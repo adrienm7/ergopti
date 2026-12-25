@@ -1,0 +1,1787 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.macos}/core/ui/ui/tooltip/**/*.lua",
+				"{ergoptia.macos}/core/ui/adapters/{tooltip_renderer,graphics_renderer,styled_title}.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/ui/tooltip_behaviour/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/adapters/test_{tooltip_renderer_port,graphics_renderer_calls,styled_title_spans}.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/core/lifecycle/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/*.lua",
+				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/{driver_control,launcher_guard,reload,shutdown}/*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.macos}/core/crypto/**/*.lua",
+				"{ergoptia.macos}/core/i18n/**/*.lua",
+				"{ergoptia.macos}/core/text/**/*.lua",
+				"{ergoptia.macos}/core/timing/**/*.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/crypto/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/i18n/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/text/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/timing/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/fs/adapters/storage/test_crypto*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.macos}/core/ui/adapters/**/*.lua",
+				"!{ergoptia.macos}/core/ui/adapters/{tooltip_renderer,graphics_renderer,styled_title}.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/ui/adapters/*.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/webview/*.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/test_system_accessibility.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.macos}/core/network/**/*.lua",
+				"!{ergoptia.macos}/core/network/engine/vscode_bridge.lua"
+			],
+			"tests": ["{ergoptia.macos}/tests/unit/core/network/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.macos}/core/fs/adapters/{file_system,ledger_append,ledger_rewrite_files,write_lock_path,json_codec,volumes}.lua"
+			],
+			"tests": ["{ergoptia.macos}/tests/unit/core/fs/adapters/{file_system,ledger,ports}/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/core/fs/engine/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/fs/engine/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/text/toml/test_openstep*.lua",
+				"{ergoptia.macos}/tests/unit/core/text/text_and_paths/**/*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.macos}/core/fs/adapters/{storage,toml_cache,legacy_folder_migration}.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/fs/adapters/storage/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/fs/adapters/legacy_folder_migration/*.lua",
+				"{ergoptia.macos}/tests/unit/core/fs/adapters/test_legacy_folder_migration.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/core/network/engine/vscode_bridge.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/core/network/engine/test_vscode_bridge*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/core/events/**/*.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/core/events/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.macos}/core/ui/ui/**/*.lua",
+				"{ergoptia.macos}/core/ui/engine/**/*.lua",
+				"!{ergoptia.macos}/core/ui/ui/tooltip/**/*.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/ui/engine/*.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/window/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/webview/*.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/ui_builder/**/*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/core/logger/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/logger/**/*.lua",
+				"{ergoptia.macos}/tests/unit/platform/system/runtime/test_boot_journal.lua"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "local KEY_WORDS = 60",
+			"original": "60",
+			"replacement": "61",
+			"reason": "One more key word is computed at the end of the schedule, and no round reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "for index = 8, KEY_WORDS - 1 do",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The further key words are computed at the end of the schedule, and no round reads them."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "if value & 0x100 ~= 0 then value = value ~ 0x11b end",
+			"original": "0x100",
+			"replacement": "257",
+			"reason": "The value was just doubled, so its lowest bit is 0 and the wider mask reads the same bit."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "local product = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The constant is added an even number of times to each byte of a column, once per rotated table, and cancels out."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "if _tables then return _tables end",
+			"original": "_tables",
+			"replacement": "false",
+			"reason": "A cache only: without it the same tables are built again, with the same content."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "if _schedule and _schedule.key_hex == key_hex then return _schedule end",
+			"original": "_schedule and _schedule.key_hex == key_hex",
+			"replacement": "false",
+			"reason": "A cache only: without it the same tables are built again, with the same content."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "if not _sextets then",
+			"original": "not _sextets",
+			"replacement": "true",
+			"reason": "A cache only: without it the same tables are built again, with the same content."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "for index = 0, 7 do enc[index] = tonumber(key_hex:sub(index * 8 + 1, index * 8 + 8), 16) end",
+			"original": "7",
+			"replacement": "8",
+			"reason": "The ninth word is written again by the schedule loop below before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "for column = 0, 3 do",
+			"original": "3",
+			"replacement": "4",
+			"reason": "A fifth column is written past the block and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "local a, b, c = raw:byte(offset, offset + 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The further byte has no variable to land in and is dropped."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "local a, b, c, d = text:byte(offset, offset + 3)",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The further byte has no variable to land in and is dropped."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "local word = (a << 16) | ((b or 0) << 8) | (c or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The missing byte only changes letters that the encoder replaces with the sign =."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "_sextets = { [61] = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value of the sign = only fills bytes that the padding then cuts off."
+		},
+		{
+			"file": "{ergoptia.macos}/core/crypto/aes_cbc.lua",
+			"source": "for index = 0, 3 do words[index + 1] = tonumber(iv_hex:sub(index * 8 + 1, index * 8 + 8), 16) end",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The fifth word is nil: the vector has thirty-two digits."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/clock.lua",
+			"source": "local _age_head = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ring of recent ages is read whole with pairs; its first slot only sets where the ring begins."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/clock.lua",
+			"source": "_age_head = 0",
+			"original": "_age_head = 0",
+			"replacement": "do end",
+			"reason": "_ages is emptied on the line above and is read whole with pairs, so the slot the next age takes cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/clock.lua",
+			"source": "_age_head = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_ages is emptied on the line above and is read whole with pairs, so the slot the next age takes cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/clock.lua",
+			"source": "and (best_age == nil or age < best_age) then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two scales give the same age only for a zero stamp, and read_stamp refuses a stamp that is not positive."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/clock.lua",
+			"source": "_age_head = _age_head % M.FLOOR_WINDOW + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The index then cycles over -1 to 30: still FLOOR_WINDOW distinct slots, each overwritten after as many stamps, read with pairs."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/clock.lua",
+			"source": "if age < floor then floor = age end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On equality the assignment gives floor the value it already has."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "local _next_id = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The identifier is only a key of _live_timers; any start keeps every key distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "_next_id = _next_id + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The identifier is only a key of _live_timers; counting down or by two keeps every key distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "_next_id = _next_id + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The identifier is only a key of _live_timers; counting down or by two keeps every key distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "if _last_monotonic_ns ~= nil and mapped < _last_monotonic_ns then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On equality the correction adds zero and mapped keeps the same value."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "handle.committed = false",
+			"original": "handle.committed = false",
+			"replacement": "do end",
+			"reason": "A committed handle holds its timer, so the cancel() on the next line sets committed to false before any other code runs."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "if handle.timer ~= nil then M.cancel(handle) end",
+			"original": "handle.timer ~= nil",
+			"replacement": "true",
+			"reason": "cancel() returns true at once when the handle holds no timer, which is what the condition skips."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "elseif handle.timer ~= nil then",
+			"original": "handle.timer ~= nil",
+			"replacement": "true",
+			"reason": "cancel() returns true at once when the handle holds no timer, which is what the condition skips."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "handle.committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A committed handle holds its timer, so the cancel() on the next line sets committed to false before any other code runs."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "local function holds_timer(handle) return handle and handle.timer ~= nil end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A handle enters _live_timers with its timer and settle_handle removes it when it clears the timer, so every live handle holds one."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "local mapped = ok and publish_monotonic_sample(\"absolute\", t) or nil",
+			"original": "\"absolute\"",
+			"replacement": "\"\"",
+			"reason": "The source name is a private key of _monotonic_sources; it only has to differ from the other one."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "local mapped = publish_monotonic_sample(\"wall\", wall * 1e9)",
+			"original": "\"wall\"",
+			"replacement": "\"\"",
+			"reason": "The source name is a private key of _monotonic_sources; it only has to differ from the other one."
+		},
+		{
+			"file": "{ergoptia.macos}/core/events/timer_scheduler.lua",
+			"source": "if mapped ~= nil then return mapped end",
+			"original": "mapped ~= nil",
+			"replacement": "false",
+			"reason": "publish_monotonic_sample stores the value it returns in _last_monotonic_ns, which the next line returns."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "local TEMP_INSTANCE_TAG = tostring({}):gsub(\"[^%w]\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The tag only has to be the same for one adapter and different from others; text between its letters changes neither."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "local _publication_receipt_owners = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "Only how long the memory of a dropped receipt is kept changes; every lookup is by a receipt its caller still holds."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "local before, before_err = capture_security_metadata(source_path, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The placeholder is replaced by the listing of the copy command before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "expected.acl = acl_from_listing(output:sub(1, separator - 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The first line of a listing holds the file's mode and name, and acl_from_listing drops it whole."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "local current, current_err = capture_security_metadata(source_path, acl_from_listing(output:sub(separator + 1)))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The first line of a listing holds the file's mode and name, and acl_from_listing drops it whole."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if type(basename) ~= \"string\" or basename == \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "NativePath.basename answers nil for a path without a last component, never an empty text."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if type(expected) ~= \"table\" then return false, \"final file identity was not captured\" end",
+			"original": "false, \"final file identity was not captured\"",
+			"replacement": "nil",
+			"reason": "Only a receipt without identity passes nil, and it compares the answer with true; the other callers captured it first."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if type(expected) ~= \"table\" then return false, \"final file identity was not captured\" end",
+			"original": "\"final file identity was not captured\"",
+			"replacement": "\"\"",
+			"reason": "Only a receipt without identity passes nil, and it compares the answer with true; the other callers captured it first."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if not resolved_path then return false, resolve_err end",
+			"original": "not resolved_path",
+			"replacement": "false",
+			"reason": "The next proof resolves the same path again and refuses with the same detail."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if dir == nil then dir = resolved_path:sub(1, 1) == \"/\" and \"/\" or \".\" end",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "A relative parent without a component has no folder to create, whatever its spelling."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "return false, \"prior staging cleanup remains pending: another cleanup owner is retained\"",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller that meets another owner has already published, and gives the detail back whatever the verdict."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if _staging_cleanup_debt == owner then _staging_cleanup_debt = nil end",
+			"original": "_staging_cleanup_debt == owner",
+			"replacement": "true",
+			"reason": "A write settles the earlier debt before it stages anything, so the debt released here is its own or none."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if not identity_ok then pcall(fh.close, fh); return false, \"error\", identity_err end",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "A cleanup of the same changed route or stage fails right after, and its own status and detail replace this answer."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "return false, \"error\", current_detail or \"destination changed before publication\"",
+			"original": "\"destination changed before publication\"",
+			"replacement": "\"\"",
+			"reason": "A cleanup of the same changed route or stage fails right after, and its own status and detail replace this answer."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if not unchanged then return false, \"error\", revalidate_err end",
+			"original": "not unchanged",
+			"replacement": "false",
+			"reason": "A cleanup of the same changed route or stage fails right after, and its own status and detail replace this answer."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if not unchanged then return false, \"error\", revalidate_err end",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "A cleanup of the same changed route or stage fails right after, and its own status and detail replace this answer."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "local close_ok, closed, close_err = false, nil, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without a close method `closed` stays nil, and the release needs it to be true as well."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "table.sort(routes, function(left, right) return left.lock_path < right.lock_path end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "lock_seen admits each lock path once, so two compared paths are never equal."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if owner.staging and owner.staging.released ~= true then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A released stage is only met here again when the lock alone is owed, and releasing it again finds nothing left."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "release_staging_owner(owner.staging, \"private publication retry\")",
+			"original": "\"private publication retry\"",
+			"replacement": "\"\"",
+			"reason": "The context is written to a log line, which a private owner replaces by its category."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "staging_area = nil",
+			"original": "staging_area = nil",
+			"replacement": "do end",
+			"reason": "Nothing reads the stage after its cleanup: the owner of the debt keeps its own reference."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "return fail_after_cleanup(\"private preimage identity failure\", \"private preimage identity changed\")",
+			"original": "\"private preimage identity failure\"",
+			"replacement": "\"\"",
+			"reason": "The context is written to a log line, which a private owner replaces by its category."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "return type(value) == \"number\" and value >= 0 and value < math.huge and value % 1 == 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The remainder of infinity by one is not zero, so the last condition refuses it already."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if status ~= \"ok\" or type(value) ~= \"table\" or value.mode ~= \"file\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The status is ok exactly when the attributes are a table, so the conditions on either side of the operator refuse together."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if status ~= \"ok\" or type(content) ~= \"string\" then return nil, nil, false end",
+			"original": "status ~= \"ok\" or type(content) ~= \"string\"",
+			"replacement": "false",
+			"reason": "The caller unpacks three values and only reads the third as a condition: nil refuses like false."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if status ~= \"ok\" or type(content) ~= \"string\" then return nil, nil, false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The caller unpacks three values and only reads the third as a condition: nil refuses like false."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if status ~= \"ok\" or type(content) ~= \"string\" then return nil, nil, false end",
+			"original": "nil, nil, false",
+			"replacement": "nil",
+			"reason": "The caller unpacks three values and only reads the third as a condition: nil refuses like false."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if status ~= \"ok\" or type(content) ~= \"string\" or #content ~= offset then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The status is ok exactly when the attributes are a table, so the conditions on either side of the operator refuse together."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "or not absolute(value.path) or not absolute(value.resolved) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every use of the record compares both paths with the absolute ones of the caller, and refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not ok or not valid(receipt, path) then return nil, nil, false end",
+			"original": "nil, nil, false",
+			"replacement": "nil",
+			"reason": "The caller unpacks three values and only reads the third as a condition: nil refuses like false."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "assert(type(cleanup) == \"function\", \"ordinary ledger publication requires a cleanup capability\")",
+			"original": "\"ordinary ledger publication requires a cleanup capability\"",
+			"replacement": "\"\"",
+			"reason": "owned() contains the raised text and writes its own fixed line; the text is never shown."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "or value.size < receipt.offset or value.size > receipt.offset + #receipt.batch then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "tail() reads from the offset to one byte past the batch and refuses any other length, a shorter or longer file included."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not before then return nil end",
+			"original": "not before",
+			"replacement": "false",
+			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not file then return nil end",
+			"original": "not file",
+			"replacement": "false",
+			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "local bytes, read_error = file:read(#receipt.batch + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One byte past the batch already proves that the file is too long; a second one proves the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not ok or not closed or ack ~= true or type(content) ~= \"string\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A raised read leaves an error text as the content, which is not the batch, so the comparison below refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not after or before.size ~= after.size or #content ~= after.size - receipt.offset",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if prefix == nil then return false end",
+			"original": "prefix == nil",
+			"replacement": "false",
+			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not file then return false end",
+			"original": "not file",
+			"replacement": "false",
+			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not written or ack ~= file or not closed or close_ack ~= true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The last line reads the file again and only answers true when the whole batch is there."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not source then return nil end",
+			"original": "not source",
+			"replacement": "false",
+			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if status ~= \"ok\" or source_status ~= \"ok\" or type(route) ~= \"table\" or route.mode ~= \"file\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The status is ok exactly when the attributes are a table, so the conditions on either side of the operator refuse together."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "or type(source) ~= \"table\" or source.mode ~= \"file\" or not integer(source.dev)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The route is a regular file with the same device and inode as the source, so the source is one too."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not expected.present or status ~= \"ok\" or source_status ~= \"ok\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The status is ok exactly when the attributes are a table, so the conditions on either side of the operator refuse together. An expected absence holds no device nor inode, which differs from any present file."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "or type(route) ~= \"table\" or route.mode ~= \"file\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The status is ok exactly when the attributes are a table, so the conditions on either side of the operator refuse together."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not valid(expected, receipt.path) or expected.version ~= 1 or expected.phase ~= \"settled\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The loop below compares the version and the phase again with every other field."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if type(today_resolved) ~= \"string\" then return false end",
+			"original": "type(today_resolved) ~= \"string\"",
+			"replacement": "false",
+			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not receipt then return false end",
+			"original": "not receipt",
+			"replacement": "false",
+			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
+			"source": "if not published then return false end",
+			"original": "not published",
+			"replacement": "false",
+			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_rewrite_files.lua",
+			"source": "flush = \"pending\"",
+			"original": "\"pending\"",
+			"replacement": "\"\"",
+			"reason": "The state is only compared with done and nil; any other text says that the flush is still running."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/legacy_folder_migration.lua",
+			"source": "if move_config then write_config_marker(home, report, ports) end",
+			"original": "move_config",
+			"replacement": "true",
+			"reason": "Without a configuration move the plan leaves the old folder out, so the report holds no moved configuration and the function returns before writing."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if _owned_writer == nil then _owned_writer = require(\"core.text.engine.toml_codec.writer\") end",
+			"original": "_owned_writer == nil",
+			"replacement": "true",
+			"reason": "require answers the module already loaded, which no production code replaces, so asking again gives the same table."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if type(key) == \"string\" then seen[key] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of the set are read: sorted_keys ignores the values."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if type(value) == \"string\" then seen[value] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of the set are read: sorted_keys ignores the values."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "_owned_generations[key] = (_owned_generations[key] or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A generation only has to differ from the captured one after a write; its first value and its step are never read."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "_owned_generations[key] = (_owned_generations[key] or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A generation only has to differ from the captured one after a write; its first value and its step are never read."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "for key in pairs(record.updates or {}) do _owned_generations[key] = (_owned_generations[key] or 0) + 1 end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A generation only has to differ from the captured one after a write; its first value and its step are never read."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "for key in pairs(record.updates or {}) do _owned_generations[key] = (_owned_generations[key] or 0) + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A generation only has to differ from the captured one after a write; its first value and its step are never read."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if not read_ok then",
+			"original": "not read_ok",
+			"replacement": "false",
+			"reason": "A raised read leaves its error text in `remaining`, which is not nil, so the next check refuses with the same level; only the log wording differs."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "assert(okay, \"native settings read refused\")",
+			"original": "\"native settings read refused\"",
+			"replacement": "\"\"",
+			"reason": "owned_guard contains the raised error and answers the same refusal; the text only reaches the log."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if not rawequal(package.loaded[\"core.fs.adapters.storage\"], M) then return nil end",
+			"original": "not rawequal(package.loaded[\"core.fs.adapters.storage\"], M)",
+			"replacement": "false",
+			"reason": "owned_live() makes the same identity check between these two lines before a receipt is issued, and no foreign code runs after it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "gate.sequence = gate.sequence + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The sequence is only compared for equality with the one of the latest capture; any step keeps the values distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "gate.sequence = gate.sequence + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sequence is only compared for equality with the one of the latest capture; any step keeps the values distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if not detached or type(backup_path) ~= \"string\" or (backup_path == \"\" or backup_path:find(\"\\0\", 1, true))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle is one NUL byte, which has no meaning in a Lua pattern, so a plain and a pattern search find the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if type(cleanup) == \"function\" then record.backup.publication_cleanup = cleanup end",
+			"original": "type(cleanup) == \"function\"",
+			"replacement": "true",
+			"reason": "publish_if_unchanged answers a function or nil, and storing nil leaves the field as it is."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if not owned_native_current(record, owned_native_cells(record.keys)) then return false end",
+			"original": "not owned_native_current(record, owned_native_cells(record.keys))",
+			"replacement": "false",
+			"reason": "Every alias was read back against the same expectations by the previous step, and no code runs between the two checks."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if record.restored then return true end",
+			"original": "record.restored",
+			"replacement": "false",
+			"reason": "A restored receipt has no change and no attempt left, so the empty-restore branch below answers true and leaves the same state."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if next(record.changed) ~= nil or record.attempt ~= nil then record.pending, gate.debt = true, record end",
+			"original": "next(record.changed) ~= nil or record.attempt ~= nil",
+			"replacement": "true",
+			"reason": "With nothing changed and no attempt, only an owed backup cleanup can refuse next, and publish_owned already left that receipt pending."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "if next(record.changed) ~= nil or record.attempt ~= nil then record.pending, gate.debt = true, record end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "With nothing changed and no attempt, only an owed backup cleanup can refuse next, and publish_owned already left that receipt pending."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "record.restored, record.pending, gate.debt = true, false, nil; return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Without the flag a second restore finds no change and no attempt left, and the empty-restore branch answers true with the same state."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
+			"source": "record.restored, record.pending, gate.debt = true, false, nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Without the flag a second restore finds no change and no attempt left, and the empty-restore branch answers true with the same state."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
+			"source": "if not f then return nil end",
+			"original": "not f",
+			"replacement": "false",
+			"reason": "Without the check the read and the close of nil raise inside the enclosing pcall, which answers the same nil."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
+			"source": "if not ok_lf or type(chunk) ~= \"function\" then _misses = _misses + 1; return nil end",
+			"original": "not ok_lf or type(chunk) ~= \"function\"",
+			"replacement": "false",
+			"reason": "loadfile answers nil for a missing or broken file, and calling nil fails the next pcall, which counts the same single miss."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
+			"source": "if not ok_lf or type(chunk) ~= \"function\" then _misses = _misses + 1; return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "loadfile answers nil for a missing or broken file, and calling nil fails the next pcall, which counts the same single miss."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
+			"source": "if not write_ok then error(written, 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An error level only prefixes a position to the text, and that text is only written to the warning of store()."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
+			"source": "if written ~= fh then error(write_error or \"snapshot write receipt refused\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An error level only prefixes a position to the text, and that text is only written to the warning of store()."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
+			"source": "if not close_ok then error(closed, 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An error level only prefixes a position to the text, and that text is only written to the warning of store()."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
+			"source": "if closed ~= true then error(close_error or \"snapshot close receipt refused\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An error level only prefixes a position to the text, and that text is only written to the warning of store()."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/dir.lua",
+			"source": "if type(dir) ~= \"string\" or dir == \"\" or dir:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle has no meaning in a Lua pattern, so a plain and a pattern search find the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/dir.lua",
+			"source": "if type(dir) ~= \"string\" or dir:sub(1, 1) ~= \"/\" or dir:find(\"\\0\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A path starting with a NUL byte is already refused because its first byte is not a slash, so the search may start one byte later."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/dir.lua",
+			"source": "if type(dir) ~= \"string\" or dir:sub(1, 1) ~= \"/\" or dir:find(\"\\0\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A path starting with a NUL byte is already refused because its first byte is not a slash, so the search may start one byte later."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/dir.lua",
+			"source": "or name:find(\"\\0\", 1, true) or name:find(\"/\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle has no meaning in a Lua pattern, so a plain and a pattern search find the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/dir.lua",
+			"source": "error(\"listing_refused\", 0)",
+			"original": "\"listing_refused\"",
+			"replacement": "\"\"",
+			"reason": "The enclosing pcall only keeps that it raised: the text and the level are dropped and the caller receives its own reason."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/dir.lua",
+			"source": "error(\"listing_refused\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The enclosing pcall only keeps that it raised: the text and the level are dropped and the caller receives its own reason."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/file_watchers.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "The caller only tests the first value for truth and the second one is nil either way."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/file_watchers.lua",
+			"source": "local lifecycle_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A generation is only compared for equality with the captured one; any start and any step keep them distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/file_watchers.lua",
+			"source": "lifecycle_generation = lifecycle_generation + 1",
+			"original": "lifecycle_generation = lifecycle_generation + 1",
+			"replacement": "do end",
+			"reason": "A generation is only compared for equality with the captured one; any start and any step keep them distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/file_watchers.lua",
+			"source": "lifecycle_generation = lifecycle_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A generation is only compared for equality with the captured one; any start and any step keep them distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/file_watchers.lua",
+			"source": "lifecycle_generation = lifecycle_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A generation is only compared for equality with the captured one; any start and any step keep them distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/file_watchers.lua",
+			"source": "local git_hold = { since = nil, reported = false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "step_git_hold sets the flag when a hold begins, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/file_watchers.lua",
+			"source": "git_hold.since, git_hold.reported = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "step_git_hold sets the flag again when a hold begins, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/file_watchers.lua",
+			"source": "msg or i18n.get(\"init.reload_files\"), \"info\")",
+			"original": "\"init.reload_files\"",
+			"replacement": "\"\"",
+			"reason": "Every caller of note_change names its message, so the fallback text is never asked."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/file_watchers.lua",
+			"source": "local SCAN_MAX_DEPTH = 16",
+			"original": "16",
+			"replacement": "17",
+			"reason": "macOS declares the bound for the check that compares both drivers and never walks a folder with it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/file_watchers.lua",
+			"source": "local lifecycle_active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "M.start sets the flag once every watcher is armed, and a callback of a watcher not yet acquired is refused by its own flag."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/openstep_plist.lua",
+			"source": "local close = text:find(\">\", pos, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle has no meaning in a Lua pattern, so a plain and a pattern search find the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/paths.lua",
+			"source": "local src = debug.getinfo(1, \"S\").source:gsub(\"^@\", \"\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Level 2 is the main chunk of the same file, so its source is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/paths.lua",
+			"source": "if _script_dir then",
+			"original": "_script_dir",
+			"replacement": "true",
+			"reason": "The driver always loads this module from a file, so its folder is known; the case of a chunk without a file is pinned by the =embedded case of test_paths_resolution, which the coverage hook cannot attribute to this file."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/volume_locality.lua",
+			"source": "local best, best_mount, best_length = nil, nil, -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any length below zero loses to the first covering mount, whose length is at least zero."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/engine/volume_locality.lua",
+			"source": "if covers and #root > best_length then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two mounts of equal length covering one folder are the same mount spelled with and without its trailing slash."
+		},
+		{
+			"file": "{ergoptia.macos}/core/i18n/engine/i18n.lua",
+			"source": "local _reload_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality with a copy taken from it; any start and any step keep the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/i18n/engine/i18n.lua",
+			"source": "_reload_generation = _reload_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is only compared for equality with a copy taken from it; any start and any step keep the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/i18n/engine/i18n.lua",
+			"source": "_reload_generation = _reload_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality with a copy taken from it; any start and any step keep the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/i18n/engine/i18n.lua",
+			"source": "LocaleScope.publish(_locale_set_fn, locale_mod, target.locale, \"native locale injector refused\")",
+			"original": "\"native locale injector refused\"",
+			"replacement": "\"\"",
+			"reason": "The scope catches the raise and answers false whatever its text; the text is never shown nor logged."
+		},
+		{
+			"file": "{ergoptia.macos}/core/lifecycle/engine/dev_source.lua",
+			"source": "local source = debug.getinfo(1, \"S\").source:gsub(\"^@\", \"\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Level 2 is the enclosing function of the same file, so the source path read is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/lifecycle/engine/driver_control.lua",
+			"source": "self.deferred[admission] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set read with pairs and by key presence; the value stored is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/core/lifecycle/engine/driver_control.lua",
+			"source": "local id, reason, echoed = Policy.parse_request(self.spec, text or \"\", self.token, Json.decode)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a JSON object, so the parser refuses both with the same reason and no identifier."
+		},
+		{
+			"file": "{ergoptia.macos}/core/lifecycle/engine/shutdown/termination_coordinator.lua",
+			"source": "if not transaction.settled then",
+			"original": "not transaction.settled",
+			"replacement": "true",
+			"reason": "The two checks, before the forced exit and in the raising readiness callback, cover each other: a settled transition is still stopped by the other one."
+		},
+		{
+			"file": "{ergoptia.macos}/core/lifecycle/engine/shutdown/termination_coordinator.lua",
+			"source": "if transaction.drain_started then return true end",
+			"original": "transaction.drain_started",
+			"replacement": "false",
+			"reason": "The local teardown resumes once, so the drain is asked for once and this safety check never finds it started."
+		},
+		{
+			"file": "{ergoptia.macos}/core/lifecycle/engine/shutdown/termination_coordinator.lua",
+			"source": "if transaction.drain_started then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The local teardown resumes once, so the drain is asked for once and this safety check never finds it started."
+		},
+		{
+			"file": "{ergoptia.macos}/core/lifecycle/engine/shutdown/termination_coordinator.lua",
+			"source": "if callback_fired then return transaction.completion_ok == true end",
+			"original": "callback_fired",
+			"replacement": "true",
+			"reason": "The answer goes back to the lease callback, which ignores it; the transition is settled or waits for the drain either way."
+		},
+		{
+			"file": "{ergoptia.macos}/core/lifecycle/engine/shutdown/termination_coordinator.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The answer goes back to the native teardown callback, which ignores it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/lifecycle/engine/shutdown/termination_coordinator.lua",
+			"source": "if teardown_once(transaction) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The answer goes back to the lease callback, which ignores it; the pending callback owns what follows."
+		},
+		{
+			"file": "{ergoptia.macos}/core/logger/adapters/log_transport.lua",
+			"source": "if fifo_count(_queue) > 0 or fifo_count(_rejected_errors) > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A line is only refused behind 8192 queued ones, which take 128 ticks to leave while the refused ones take eight: none is left alone."
+		},
+		{
+			"file": "{ergoptia.macos}/core/logger/adapters/log_transport.lua",
+			"source": "for back = 0, 2 do",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A scalar holds four bytes at most, so one that starts four bytes before the end cannot go past it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/logger/adapters/log_transport.lua",
+			"source": "if fifo_count(_queue) > 0 or fifo_count(_rejected_errors) > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A line is only refused behind 8192 queued ones, which take 128 ticks to leave while the refused ones take eight: none is left alone."
+		},
+		{
+			"file": "{ergoptia.macos}/core/logger/engine/key_event_health.lua",
+			"source": "_counts.downs_without_up, _counts.stuck, M.STUCK_MS / 1000,",
+			"original": "1000",
+			"replacement": "1001",
+			"reason": "The figure is written with one decimal: 3000 over 1001 is written 3.0 as well."
+		},
+		{
+			"file": "{ergoptia.macos}/core/logger/engine/key_event_health.lua",
+			"source": "if #pending == 0 then return end",
+			"original": "#pending == 0",
+			"replacement": "false",
+			"reason": "Without a pending line the loop writes nothing; the check only saves the summary."
+		},
+		{
+			"file": "{ergoptia.macos}/core/logger/engine/logger.lua",
+			"source": "assert(pcall(Redact.apply, \"\", rules, captured), \"logger: canonical privacy rules invalid\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The call only proves that the rules can be applied; it reads every rule whatever the text, and its answer is dropped."
+		},
+		{
+			"file": "{ergoptia.macos}/core/logger/engine/logger.lua",
+			"source": "if fh then",
+			"original": "fh",
+			"replacement": "true",
+			"reason": "A file that could not be opened has just reported its channel, so the second refusal without a file writes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/core/logger/engine/logger.lua",
+			"source": "local _modal_wait_ns = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The total is only read as a difference between two moments, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/logger/engine/logger.lua",
+			"source": "if a.ms ~= b.ms then return a.ms > b.ms end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The line runs only for two different times, so equality never reaches the comparison."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/http_client.lua",
+			"source": "local _generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality with a copy taken from it, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/http_client.lua",
+			"source": "_timeout_cleanup[handle] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set read by its keys; the value stored is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/http_client.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller compares the generation again right after, and leaves a replaced request whatever this answer is."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/info.lua",
+			"source": "local flags = line:match(\"flags=[^<]*<([^>]*)>\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text holds the UP flag between two commas, so the interface is taken as down either way."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/managed_http_worker.lua",
+			"source": "local bytes = handle:read(M.MAXIMUM_OUTPUT_BYTES + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any answer longer than the bound is refused, and reading one more byte of it changes neither the test nor the refusal."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/system_curl.lua",
+			"source": "if x ~= y then return x > y end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The line above proved that the two numbers differ, so equality never reaches this comparison."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/engine/vscode_bridge.lua",
+			"source": "if restored then entry.restore_owned = false end",
+			"original": "restored",
+			"replacement": "true",
+			"reason": "A restore that failed is staged again before any cleanup runs, and staging it marks the file as owned."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/engine/vscode_bridge.lua",
+			"source": "if not focused then return nil end",
+			"original": "not focused",
+			"replacement": "false",
+			"reason": "Without a focused element the read of its frame raises inside the same pcall, which gives the same empty frame."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/proxy_override.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The continuation has run before the prompt returns, and the shared dialog then uses its outcome and not this answer."
+		},
+		{
+			"file": "{ergoptia.macos}/core/text/engine/toml/record_editor.lua",
+			"source": "local depth, quote, comment = 0, nil, nil",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The range was closed by the scan before, and a depth only decides whether a line ends the value."
+		},
+		{
+			"file": "{ergoptia.macos}/core/text/engine/toml/record_editor.lua",
+			"source": "local before = raw:sub(1, offset - 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the blanks that end the text are read, and a value always precedes them on the line."
+		},
+		{
+			"file": "{ergoptia.macos}/core/timing/engine/paced_job.lua",
+			"source": "if elapsed > job.max_slice_ms then job.max_slice_ms = elapsed end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "On equality the assignment gives the maximum the value it already has."
+		},
+		{
+			"file": "{ergoptia.macos}/core/timing/engine/paced_job.lua",
+			"source": "job.state = \"failed\"",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "A job refused at its start is never given to the caller, so nobody can read its state."
+		},
+		{
+			"file": "{ergoptia.macos}/core/timing/engine/paced_json.lua",
+			"source": "local PIECES_PER_CHUNK = 4096",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "The size only decides when the pieces are joined; the text joined at the end is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/timing/engine/paced_json.lua",
+			"source": "if count == PIECES_PER_CHUNK then",
+			"original": "count == PIECES_PER_CHUNK",
+			"replacement": "true",
+			"reason": "The test only decides when the pieces are joined; the text joined at the end is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/timing/engine/paced_json.lua",
+			"source": "if count == PIECES_PER_CHUNK then",
+			"original": "count == PIECES_PER_CHUNK",
+			"replacement": "false",
+			"reason": "The test only decides when the pieces are joined; the text joined at the end is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/timing/engine/paced_json.lua",
+			"source": "if count == PIECES_PER_CHUNK then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The test only decides when the pieces are joined; the text joined at the end is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/timing/engine/paced_json.lua",
+			"source": "local EXACT_INTEGER_LIMIT = 2 ^ 53",
+			"original": "53",
+			"replacement": "54",
+			"reason": "Seventeen digits write every whole number up to 2^54 in full, exactly as the integer format does."
+		},
+		{
+			"file": "{ergoptia.macos}/core/timing/engine/paced_json.lua",
+			"source": "if n == math.floor(n) and math.abs(n) < EXACT_INTEGER_LIMIT then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Seventeen digits write 2^53 in full, exactly as the integer format does."
+		},
+		{
+			"file": "{ergoptia.macos}/core/timing/engine/paced_json.lua",
+			"source": "encoded = encoded + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The count is only taken modulo the values between two pauses, and going down meets the same multiples."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/adapters/ax_caret.lua",
+			"source": "if value == nil and type(err) == \"string\" and err:find(AXResponsiveness.UNANSWERED_ERROR, 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for holds no pattern character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/adapters/ax_caret.lua",
+			"source": "or (type(err) == \"string\" and err:find(AXResponsiveness.UNANSWERED_ERROR, 1, true) ~= nil)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for holds no pattern character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/adapters/ax_caret.lua",
+			"source": "if not focused_element then return nil end",
+			"original": "not focused_element",
+			"replacement": "false",
+			"reason": "Without a focused element the next read raises inside the same pcall, which gives the same empty answer."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/adapters/ax_caret_observer.lua",
+			"source": "if tostring(err):find(AXResponsiveness.UNANSWERED_ERROR, 1, true) then AXResponsiveness.mark_unanswered(pid) end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for holds no pattern character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/adapters/ax_web_accessibility.lua",
+			"source": "return type(err) == \"string\" and err:find(unanswered_error, 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for holds no pattern character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/engine/dialog_util.lua",
+			"source": "focus_timer_state[candidate] = nil",
+			"original": "focus_timer_state[candidate] = nil",
+			"replacement": "do end",
+			"reason": "A fired handle left as committed is skipped by the retry like one that is gone; only its memory is kept."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/engine/notifications.lua",
+			"source": "local _next_notification_id = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only a key of the notification's owner; any start and any step keep every key distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/engine/notifications.lua",
+			"source": "_next_notification_id = _next_notification_id + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number is only a key of the notification's owner; any start and any step keep every key distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/engine/notifications.lua",
+			"source": "_next_notification_id = _next_notification_id + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only a key of the notification's owner; any start and any step keep every key distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/builder.lua",
+			"source": "if _webkit_warmup_session ~= session then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The callers that read the answer have just checked that the session is the current one; the others ignore it."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/builder.lua",
+			"source": "local cache_key = assets_dir .. \"|\" .. html_name .. \"|\" .. active_locale .. \"|\" .. Reading.cache_key(reading)",
+			"original": "\"|\"",
+			"replacement": "\"\"",
+			"reason": "The folder and the name joined are the path that is read, so two pages whose joined text is the same are one page."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/reading_views.lua",
+			"source": "_views[wv] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set read by its keys; the value stored is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/config.lua",
+			"source": "local src = debug.getinfo(1, \"S\").source:gsub(\"^@\", \"\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Level 2 is the enclosing function of the same file, so the source path read is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/dequeue.lua",
+			"source": "if type(d) == \"number\" and d > 0 then return d end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A zero duration answers itself, 0, which is also the value of the fallback."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/dequeue.lua",
+			"source": "if expire_at and (not next_expire or expire_at < next_expire) then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On equality the assignment gives the variable the value it already has."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/dequeue.lua",
+			"source": "if not earliest or exp < earliest then earliest = exp end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On equality the assignment gives the variable the value it already has."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "local _watcher_session_active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is written by the first render before any watcher that reads it exists."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "local _watcher_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality with a copy taken from it, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "_watcher_epoch = _watcher_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "_watcher_epoch = _watcher_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "local _ui_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality with a copy taken from it, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "_ui_generation = _ui_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "_ui_generation = _ui_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "local _forced_hides = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality with a copy taken from it, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "_forced_hides = _forced_hides + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "_forced_hides = _forced_hides + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller reads every watcher again with watchers_are_active, which refuses the same broken watcher."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/hotstring.lua",
+			"source": "_visible_rows = nil",
+			"original": "_visible_rows = nil",
+			"replacement": "do end",
+			"reason": "The rows are only read while the tooltip is visible, and the line above has just ended that."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "local _publication_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality with a copy taken from it, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "_publication_generation = _publication_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "_publication_generation = _publication_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "local _surface_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality with a copy taken from it, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "_surface_generation = _surface_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "_surface_generation = _surface_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "local _forced_hide_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality with a copy taken from it, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "_forced_hide_generation = _forced_hide_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "_forced_hide_generation = _forced_hide_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "if not owns() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "run_surface_operation checks the ownership again after the callback, and refuses an answer whose owner was lost."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "if not owns() then return false end",
+			"original": "not owns()",
+			"replacement": "false",
+			"reason": "run_surface_operation checks the ownership again after the callback, and refuses an answer whose owner was lost."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/init.lua",
+			"source": "_surface_boundary_depth = math.max(0, _surface_boundary_depth - 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A forced hide only runs at depth 0, so the depth is 1 here and the maximum with 0 gives 0 for both."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "enter_validates    = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The field is only read by a watcher, and every render that installs one sets it first."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "navigation_started = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The field is only read once a prediction is shown, and a new request sets it first."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "local _watcher_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality with a copy taken from it, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "_watcher_epoch = _watcher_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "_watcher_epoch = _watcher_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "local _ui_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality with a copy taken from it, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "_ui_generation = _ui_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "_ui_generation = _ui_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "local _navigation_revision = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality with a copy taken from it, so its start value cannot be seen."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "_navigation_revision = _navigation_revision + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "_navigation_revision = _navigation_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality with a copy taken from it; any step keeps the two distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "local SIZING_PLACEHOLDER_MS = 999000",
+			"original": "999000",
+			"replacement": "999001",
+			"reason": "Both durations are written with the same number of figures, so the reserved width is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller reads every watcher again before it publishes, and refuses the same broken watcher."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "local placement = LlmLine.column_placement(state.fixed_width or column.preds_w, column.zone_w, 0, widest_line)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The third argument only sets label_x, which this caller does not read."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/llm.lua",
+			"source": "local width_info = blocks.info_st and Renderer.canvas:minimumTextSize(3, blocks.info_st).w or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The width only enters a maximum with the hint, which is always wider than one point."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/renderer.lua",
+			"source": "if active_window then",
+			"original": "active_window",
+			"replacement": "true",
+			"reason": "Without a window both reads raise inside their own pcall, which leaves the same defaults."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/renderer.lua",
+			"source": "local key    = size_tag .. \"\\0\" .. text",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "Both size tags have four letters, so the keys stay distinct without the separator."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/renderer.lua",
+			"source": "local sz = measure_styled(temp_canvas, 2, row.text, \"main\", build_text_style(row.dimmed))",
+			"original": "\"main\"",
+			"replacement": "\"\"",
+			"reason": "The tag only has to differ from the one of the small text, which an empty tag does."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/renderer.lua",
+			"source": "if sz.w > max_text_w then max_text_w = sz.w end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "On equality the assignment gives the maximum the value it already has."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/renderer.lua",
+			"source": "if gsz.w > max_glyph_w then max_glyph_w = gsz.w end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "On equality the assignment gives the maximum the value it already has."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/renderer.lua",
+			"source": "if gsz.h > max_glyph_h then max_glyph_h = gsz.h end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "On equality the assignment gives the maximum the value it already has."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/renderer.lua",
+			"source": "if lsz.w > max_label_w then max_label_w = lsz.w end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "On equality the assignment gives the maximum the value it already has."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/renderer.lua",
+			"source": "if has_glyph(row) and badge.w > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A badge is either absent, 0 wide, or as wide as a glyph and its two margins, far above one point."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/tooltip/renderer.lua",
+			"source": "if row.trigger_label and row.trigger_label ~= \"\" and label_zone > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The zone is either 0 or a label and its gap, and the gap alone is wider than one point."
+		},
+		{
+			"file": "{ergoptia.macos}/core/ui/ui/webview_close_owner.lua",
+			"source": "pending[owner] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set read by its keys; the value stored is never read."
+		}
+	]
+}
