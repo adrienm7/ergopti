@@ -689,3 +689,8 @@ The other conflicts are generated files and suite lists. I did not run the whole
 `ai-windows-engine`: `85930eae8c` replaces `769c2253dc`. Its session ran the 225 test files it adds or changes on `5ddd62265d`: 2,177 passed, none failed; the whole verify-change was not run again on this tip.
 - Fixes: `f34c4d7c46` (a tone step stopped by an unknown window leaves its log line on Windows too), `8ff594b4fb` (a `vision.json` without a field, or an answer without an id, is refused with its reason).
 - Conflicts: `data_keys.json` and `site_content.json` (regenerate); `windows-updater-original-diagnostic-cohort-inputs.json` stays deleted, and the « reseal » commits can go.
+
+## 25 December, 05:48 · mutation fleet → orchestrator
+
+`ai-macos-menu`: `93084257` replaces `e262adae`; its session reports every required gate green and its new tests green on `5ddd62265d` (92 files, 1,514 tests). The lot goes on: 94.21 % so far.
+`tools-ci`: `dce16b9e6f` can be taken now. `lint:file-headers` read no file since the drivers moved, and passed; it reads them again, with a test, and five stale headers are corrected. I ran the checks around it, not the whole verify-change.
