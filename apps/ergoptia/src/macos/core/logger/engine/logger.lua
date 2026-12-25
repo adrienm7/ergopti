@@ -1908,13 +1908,13 @@ local function shell_program_label(command)
 	local first = command:match("^%s*([^%s]+)")
 	while first and first:find("=") do
 		-- Skip leading environment assignments such as LC_ALL=C.
-		command = command:gsub("^%s*[^%s]+", "", 1)
+		command = command:gsub("^%s*[^%s]+", "")
 		first = command:match("^%s*([^%s]+)")
 	end
 	-- A quoted or escaped first word is a caller-built path: never name it.
 	if not first or not first:match("^[%w_%-%./]+$") then return "other" end
 	local base = NativePath.basename(first)
-	if base and #base <= 24 and base:match("^[%w_%-%.]+$") then return base end
+	if base and #base <= 24 then return base end
 	return "other"
 end
 
@@ -1941,31 +1941,26 @@ function M.install_runtime_error_capture()
 	_capture_installed = true
 
 	-- 1) Tee print() — captures Hammerspoon's error tracebacks and stray prints.
-	if type(_G.print) == "function" then
-		_orig_print = _G.print
-		_G.print = function(...)
-			_orig_print(...)
-			local n = select("#", ...)
-			if n == 0 then return end
-			local parts = {}
-			for i = 1, n do parts[i] = tostring((select(i, ...))) end
-			local msg = table.concat(parts, "\t")
-			if msg == "" then return end
-			-- Persist directly (never via _log) so a traceback is not eaten by the
-			-- dedup pass and cannot recurse back through print().
-			local stamp = _timestamp()
-			for subline in (msg .. "\n"):gmatch("(.-)\n") do
-				if subline ~= "" then
-					local line = stamp .. " [CONSOLE] [console] " .. subline
-					if _async_sink_active then
-						local queued, record_or_err, enqueue_err = pcall(
-							LogTransport.enqueue, line, "info")
-						if not queued or type(record_or_err) ~= "table" then
-							_async_sink_state.last_error = tostring(queued and enqueue_err or record_or_err)
-						end
-					else
-						pcall(_write_to_file, private_line(line))
+	_orig_print = _G.print
+	_G.print = function(...)
+		_orig_print(...)
+		local parts = {}
+		for i = 1, select("#", ...) do parts[i] = tostring((select(i, ...))) end
+		local msg = table.concat(parts, "\t")
+		-- Persist directly (never via _log) so a traceback is not eaten by the
+		-- dedup pass and cannot recurse back through print().
+		local stamp = _timestamp()
+		for subline in (msg .. "\n"):gmatch("(.-)\n") do
+			if subline ~= "" then
+				local line = stamp .. " [CONSOLE] [console] " .. subline
+				if _async_sink_active then
+					local queued, record_or_err, enqueue_err = pcall(
+						LogTransport.enqueue, line, "info")
+					if not queued or type(record_or_err) ~= "table" then
+						_async_sink_state.last_error = tostring(queued and enqueue_err or record_or_err)
 					end
+				else
+					pcall(_write_to_file, private_line(line))
 				end
 			end
 		end
@@ -1975,7 +1970,7 @@ function M.install_runtime_error_capture()
 	local hs_ref = rawget(_G, "hs")
 	if type(hs_ref) == "table" and type(hs_ref.timer) == "table" then
 		local timer = hs_ref.timer
-		if type(timer.absoluteTime) == "function" then _callback_clock = timer.absoluteTime end
+		_callback_clock = timer.absoluteTime
 		if type(timer.doAfter) == "function" then
 			local orig = timer.doAfter
 			timer.doAfter = function(delay, fn, ...) return orig(delay, _guard_timer_cb(fn, "doAfter"), ...) end
