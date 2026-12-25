@@ -1,0 +1,100 @@
+{
+	"id": "tap_hold.package",
+	"dir": "{packages}/features/tap-hold",
+	"moves": [
+		{
+			"from": "{ergoptia.shared}/tap_hold/data",
+			"to": "catalog/common"
+		},
+		{
+			"from": "{ergoptia.shared}/tap_hold/engine",
+			"to": "{src}/common/engine",
+			"except": ["*.ahk"]
+		},
+		{
+			"from": "{ergoptia.shared}/tap_hold/engine",
+			"to": "{src}/windows/shared",
+			"only": ["*.ahk"]
+		},
+		{
+			"from": "{ergoptia.shared}/tests/corpus/tap_hold",
+			"to": "tests/common/unit/tap_hold"
+		},
+		{
+			"from": "{ergoptia.shared}/tests/corpus/tap_dance",
+			"to": "tests/common/unit/tap_dance"
+		},
+		{
+			"from": "{ergoptia.shared}/tests/corpus/tap_hold_migrations",
+			"to": "tests/common/unit/tap_hold_migrations"
+		},
+		{
+			"from": "{ergoptia.shared}/tests/corpus/tap_hold_shared_file",
+			"to": "tests/common/unit/tap_hold_shared_file"
+		},
+		{
+			"from": "{ergoptia.shared}/tests/corpus/tap_hold_spellings",
+			"to": "tests/common/unit/tap_hold_spellings"
+		},
+		{
+			"from": "{ergoptia.windows}/tap_hold/engine",
+			"to": "{src}/windows/engine"
+		},
+		{
+			"from": "{ergoptia.macos}/tap_hold/engine",
+			"to": "{src}/macos/engine"
+		},
+		{
+			"from": "{ergoptia.linux}/tap_hold/engine",
+			"to": "{src}/linux/engine"
+		}
+	],
+	"edits": [
+		{
+			"file": "{packages}/features/tap-hold/package.json",
+			"replace": [["\t\t\"src\",\n", "\t\t\"{src}/web\",\n"]]
+		},
+		{
+			"file": "{packages}/features/tap-hold/README.md",
+			"replace": [
+				[
+					"## Public API\n",
+					"The same folder holds the desktop app's own side, which the npm package leaves\nout: the rules macOS and Linux share in `{src}/common/`, each driver's code in\n`{src}/<os>/`, the shipped settings in `catalog/common/` and the cases every driver\nreplays in `tests/common/unit/`. The app still loads them from its `tap_hold/`\nfolders, generated copies of this package: edit them here, never there.\n\n## Public API\n"
+				]
+			]
+		},
+		{
+			"file": "{packages}/features/tap-hold/README.fr.md",
+			"replace": [
+				[
+					"## API publique\n",
+					"Le même dossier contient la partie propre à l’application de bureau, que le paquet npm laisse de côté. Les règles que\npartagent macOS et Linux sont dans `{src}/common/`, et le code de chaque pilote dans `{src}/<os>/`. Les réglages livrés sont\ndans `catalog/common/`, et les cas que rejouent tous les pilotes dans `tests/common/unit/`. L’application les charge\nencore depuis ses dossiers `tap_hold/`, des copies générées de ce paquet : les modifications se font ici.\n\n## API publique\n"
+				]
+			]
+		},
+		{
+			"file": "{packages}/features/tap-hold/module.json",
+			"replace": [
+				[
+					"\"windows\": \"The Windows driver decides tap-holds in AutoHotkey (keyboard/engine/keys); this package is its browser emulation.\"",
+					"\"windows\": true"
+				],
+				[
+					"\"macos\": \"The macOS driver decides tap-holds in Karabiner, at the next key's press; this package emulates the Windows and Linux semantics.\"",
+					"\"macos\": true"
+				],
+				[
+					"\"linux\": \"The Linux driver decides tap-holds in its own Lua engine (tap_hold/engine/engine.lua); this package is its browser port.\"",
+					"\"linux\": true"
+				]
+			]
+		},
+		{
+			"file": "{tools.build}/gen-tap-hold-web-data.cjs",
+			"replace": [
+				["'packages',\n\t'features',\n\t'tap-hold',", "'tap_hold.package',"],
+				["'packages', 'features', 'tap-hold', 'src'", "'tap_hold.package', 'src'"]
+			]
+		}
+	]
+}
