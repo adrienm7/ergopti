@@ -139,3 +139,21 @@ for Name in ["a.txt.12-3.tmp", "b.txt.12-3.tmp", "A.txt.12-3.tmp", "a.txt.0-3.tm
 Told("owner of no target", () => FSAtomicTempOwnerIsGone(".12-3.tmp", ""))
 Told("move over, error kept", () => (Code := 7, FSAtomicMoveReplace("C:\a", "", &Code), Code)), Told("move over, error of Windows", () => (Code := 7, FSAtomicMoveReplace("C:\a", "C:\b", &Code), Code), "MoveFileExW1"), Told("move over, raising", () => (Code := 7, FSAtomicMoveReplace("C:\a", "C:\b", &Code) . Code), , "MoveFileExW1")
 Told("ports", () => FSConfigurationPorts())
+
+; What only the entries whose call fails, or the bytes found, tell apart.
+for Name, Work in Map("read exact", FSReadUtf8Exact, "read configuration", FSConfigReadUtf8Exact)
+	Told(Name . " of a file that does not open", Shut.Bind(Work), "CreateFileW1")
+Shut(Work) => Shown(Work("C:\b"))
+Told("move from, raising", () => FSMove("C:\a", "C:\b"), , "FileMove1"), Told("exists strict of nothing", () => FSStrictExists("C:\a"), , , "known", 0xFFFFFFFF, "error", 2)
+FakeWindows.Files["C:\d"] := "four", Told("same bytes of another length", () => FSSameBytes("C:\a", "C:\d")), Told("bytes of two letters", () => FSUtf8Bytes("a" . Chr(0xE9)).Size)
+Mine(Name, Answer, Rest*) => (FakeWindows.Say(" my " . Name), Answer)
+Told("write, its own delete", () => FSWrite("C:\b", "x", , Mine.Bind("delete", 1), Mine.Bind("write", 0))), Told("durable, its own delete", () => FSWriteDurable("C:\b", "x", , Mine.Bind("delete", 1), , Mine.Bind("write", 0)))
+Staged(Folder, Name, Attributes) => (FakeWindows.Say(" stage(" . Name . "," . Attributes . ")"), FakeWindows.Give())
+Told("replace with its own stage", Detailed.Bind((&Detail, &Receipt) => FSWriteReplaceOwned("C:\b", "x", ".t", &Detail, Staged, , , , &Receipt)))
+Told("replace that writes too much later", Detailed.Bind((&Detail, &Receipt) => FSWriteReplaceOwned("C:\b", "abcde", ".t", &Detail, , , , , &Receipt)), , , "write limit", 2, "write excess", 1)
+FS_RESTORE_COPY_BLOCK := 4
+Told("streams compared out of step", () => _FSBackupStreamsCompare(Bytes("abcdefghij"), Bytes("abcdefghij")), , , "read limit#2", 3)
+; A size at the end of what one call can hold: how much room is asked for it.
+Usual := Buffer.GetMethod("Call"), Buffer.DefineProp("Call", {call: (Self, Size := 0, Rest*) => Size > 0x10000 ? Closed("a room of " . Size) : Usual(Self, Size, Rest*)})
+for Size in [0x7FFFFFFF, 0x80000000]
+	Told("exact text that needs " . Size, () => _FSReadUtf8ExactHandle(Bytes(""), 0, false), , , "size", Size)

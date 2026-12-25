@@ -13,7 +13,7 @@
 #Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
 
 ; Texts several lines share.
-class FileGuardStepPiece {
+class FileGuardsPiece {
 	static OwnFolder := " CreateFileW(s'C:\',u0x100022,u3,p0,u3,u0x2000000,p0):p"
 	static Folder := "u0x1000A7,u3,p0,u3,u0x2000000,p0):p"
 	static Stage := "u0xC0110000,p[48],p[16],p0,u128,u0,u2,u0x200062,p0,u0):u{p#1 "
@@ -27,8 +27,8 @@ class FileGuardStepPiece {
 }
 
 ; No call for a path that names nothing.
-_FileGuardStep_Paths1() {
-	P := FileGuardStepPiece
+_FileGuards_Paths1() {
+	P := FileGuardsPiece
 	return ["append without a path", "0 |",
 		"append with a number", "0 |",
 		"bytes without a path", "ValueError A byte write" . P.Pathless,
@@ -102,8 +102,8 @@ _FileGuardStep_Paths1() {
 }
 
 ; No call for a path that names nothing.
-_FileGuardStep_Paths2() {
-	P := FileGuardStepPiece
+_FileGuards_Paths2() {
+	P := FileGuardsPiece
 	return ["read configuration without a path", "0 |",
 		"read configuration with a number", "0 |",
 		"read exact without a path", "0 |",
@@ -121,8 +121,8 @@ _FileGuardStep_Paths2() {
 }
 
 ; Each write asks the gate first.
-_FileGuardStep_Gate() {
-	P := FileGuardStepPiece
+_FileGuards_Gate() {
+	P := FileGuardsPiece
 	return ["append", "1 | gate(C:\b) FileOpen(s'C:\b',s'a',s'UTF-8-RAW') WriteFile(p#1,p[2],u1,u&0,p0):i FileClose(p#1)",
 		"append, the gate closed", "Error closed to C:\b |",
 		"bytes", "'' | gate(C:\b) FileOpen(s'C:\b',s'w',s'') FileRawWrite(p#1,p[1],u1):u FileClose(p#1)",
@@ -164,8 +164,8 @@ _FileGuardStep_Gate() {
 }
 
 ; What an odd answer or an odd name does.
-_FileGuardStep_Answers1() {
-	P := FileGuardStepPiece
+_FileGuards_Answers1() {
+	P := FileGuardsPiece
 	return ["copy from", "1 | gate(C:\b) CopyFileW(s'C:\b',s'C:\b',i1):i FileRead(s'C:\b',s'RAW') FileRead(s'C:\b',s'RAW')" . P.Same,
 		"copy from, the gate closed", "Error closed to C:\b |",
 		"copy over from", "1 | gate(C:\\x) CreateFileW(s'C:\'," . P.Folder . " CreateFileW(s'C:\b',u0x80000000,u1,p0,u3,u0,p0):p GetFileInformationByHandleEx(p#2,i0,p[40],u40):i NtCreateFile(p&0," . P.Stage . "x.ergopti-restore.tmp 42/42 size30 flags40 p0} SetFilePointerEx(p#2,l0,p0,u0):i BackupRead(p#2," . P.Block . "0):i BackupWrite(p#3,p[65536],u3,u&0,i0,i0,p&0):i BackupRead(p#2," . P.Block . "reading#2):i BackupRead(p#2,p0,u0,u&0,i1,i0,p&reading#2):i BackupWrite(p#3,p0,u0,u&0,i1,i0,p&writing#3):i SetFilePointerEx(p#2,l0,p0,u0):i SetFilePointerEx(p#3,l0,p0,u0):i BackupRead(p#2,p*,u0x10000,u&0,i0,i0,p&0):i BackupRead(p#3,p*,u0x10000,u&0,i0,i0,p&0):i RtlCompareMemory(p[65536],p[65536],q3):q BackupRead(p#2,p*,u0x10000,u&0,i0,i0,p&reading#2):i BackupRead(p#3,p*,u0x10000,u&0,i0,i0,p&reading#3):i BackupRead(p#2,p0,u0,u&0,i1,i0,p&reading#2):i BackupRead(p#3,p0,u0,u&0,i1,i0,p&reading#3):i SetFileInformationByHandle(p#3,i0,p[40],u40):i{0 0 12884901891 0 80/0} FlushFileBuffers(p#3):i NtSetInformationFile(p#3,p[16],p[24],u24,u10):u{1 p#1 x 2} FlushFileBuffers(p#3):i CloseHandle(p#3):i CloseHandle(p#2):i CloseHandle(p#1):i",
@@ -239,8 +239,8 @@ _FileGuardStep_Answers1() {
 }
 
 ; What an odd answer or an odd name does.
-_FileGuardStep_Answers2() {
-	P := FileGuardStepPiece
+_FileGuards_Answers2() {
+	P := FileGuardsPiece
 	return ["replace flushed by nobody", "'0 'owned text flush adapter is not callable' 00' |",
 		"replace checked by nobody", "'0 'owned text publication preflight is not callable' 00' |" . P.OwnFolder . " NtCreateFile(p&0," . P.Stage . "b.t 6/6 size30 flags40 p0} WriteFile(p#2,p*,u1,u&0,p0):i FlushFileBuffers(p#2):i SetFileInformationByHandle(p#2,i0,p[40],u40):i{0 0 0 0 80/0} SetFileInformationByHandle(p#2,i4,p[4],u1):i{delete 1} CloseHandle(p#2):i CloseHandle(p#1):i",
 		"replace admitted by nobody", "'0 'owned text publication final admission refused' 00' |" . P.OwnFolder . " NtCreateFile(p&0," . P.Stage . "b.t 6/6 size30 flags40 p0} WriteFile(p#2,p*,u1,u&0,p0):i FlushFileBuffers(p#2):i SetFileInformationByHandle(p#2,i0,p[40],u40):i{0 0 0 0 80/0} SetFileInformationByHandle(p#2,i4,p[4],u1):i{delete 1} CloseHandle(p#2):i CloseHandle(p#1):i",
@@ -299,12 +299,21 @@ _FileGuardStep_Answers2() {
 		"move over, error kept", "0 |",
 		"move over, error of Windows", "5 |",
 		"move over, raising", "'00' |",
-		"ports", "{admitted_remover=0,delete=Func,exact_remover=0,owner=Map,publisher=Func,reader=Func,remover=0,writer=Func} |"]
+		"ports", "{admitted_remover=0,delete=Func,exact_remover=0,owner=Map,publisher=Func,reader=Func,remover=0,writer=Func} |",
+		"read configuration of a file that does not open", "'0' |",
+		"read exact of a file that does not open", "'0' |",
+		"move from, raising", "0 |",
+		"exists strict of nothing", "0 | GetFileAttributesW(s'C:\a'):u",
+		"same bytes of another length", "0 | FileRead(s'C:\a',s'RAW') FileRead(s'C:\d',s'RAW')",
+		"replace with its own stage", "'1 '' 11' |" . P.OwnFolder . " stage(b.t,0) WriteFile(p#2,p*,u1,u&0,p0):i FlushFileBuffers(p#2):i" . P.Rename,
+		"replace that writes too much later", "'0 'owned text stage write (Win32 5): (5) |" . P.OwnFolder . " NtCreateFile(p&0," . P.Stage . "b.t 6/6 size30 flags40 p0} WriteFile(p#2,p*,u5,u&0,p0):i WriteFile(p#2,p*,u2,u&0,p0):i SetFileInformationByHandle(p#2,i0,p[40],u40):i{0 0 0 0 80/0} SetFileInformationByHandle(p#2,i4,p[4],u1):i{delete 1} CloseHandle(p#2):i CloseHandle(p#1):i",
+		"exact text that needs 2147483647", "Error closed to a room of 2147483647 held #1 | GetFileSizeEx(p#1,l&0):i",
+		"exact text that needs 2147483648", "0 held #1 | GetFileSizeEx(p#1,l&0):i"]
 }
 
 ; The held calls one by one, with the name their failure carries.
-_FileGuardStep_Held() {
-	P := FileGuardStepPiece
+_FileGuards_Held() {
+	P := FileGuardsPiece
 	return ["root folder", "1 held #1 | CreateFileW(s'C:\r'," . P.Folder,
 		"root folder without CreateFileW1", "OSError (5) at anchor folder open |",
 		"child folder", "1 held #1 #2 | NtCreateFile(p&0,u0x1000A7,p[48],p[16],p0,u16,u3,u3,u0x200021,p0,u0):u{p#1 sub 6/6 size30 flags40 p0} GetFileInformationByHandleEx(p#2,i0,p[40],u40):i",
@@ -333,16 +342,20 @@ _FileGuardStep_Held() {
 		"status C0000022 of a rename", "Error rename refused (NTSTATUS 0xC0000022) held #1 | NtSetInformationFile(p#1,p[16],p[24],u24,u10):u",
 		"discard", "'' held #1 | SetFileInformationByHandle(p#1,i0,p[40],u40):i{0 0 0 0 80/0} SetFileInformationByHandle(p#1,i4,p[4],u1):i{delete 1}",
 		"discard refused", "'; the stage stayed on disk (error 5)' held #1 |{0 0 0 0 80/0}",
-		"discard refused at the end", "'; the stage stayed on disk (error 5)' held #1 |{delete 1}"]
+		"discard refused at the end", "'; the stage stayed on disk (error 5)' held #1 |{delete 1}",
+		"bytes of two letters", "3 | RtlMoveMemory(p*,p*,q3)",
+		"write, its own delete", "0 | FileOpen(s'C:\b',s'w',s'UTF-8-RAW') my write FileClose(p#1) my delete",
+		"durable, its own delete", "0 | FileOpen(s'C:\b',s'w',s'UTF-8-RAW') my write FileClose(p#1) my delete",
+		"streams compared out of step", "'' held #1 #2 | SetFilePointerEx(p#1,l0,p0,u0):i SetFilePointerEx(p#2,l0,p0,u0):i BackupRead(p#1,p*,u4,u&0,i0,i0,p&0):i BackupRead(p#2,p*,u4,u&0,i0,i0,p&0):i RtlCompareMemory(p[4],p[4],q3):q RtlMoveMemory(p[4],p*,q1) BackupRead(p#1,p*,u3,u&0,i0,i0,p&reading#1):i BackupRead(p#2,p*,u4,u&0,i0,i0,p&reading#2):i RtlCompareMemory(p[4],p[4],q3):q RtlMoveMemory(p[4],p*,q1) BackupRead(p#1,p*,u3,u&0,i0,i0,p&reading#1):i BackupRead(p#2,p*,u4,u&0,i0,i0,p&reading#2):i RtlCompareMemory(p[4],p[4],q3):q RtlMoveMemory(p[4],p*,q1) BackupRead(p#1,p*,u3,u&0,i0,i0,p&reading#1):i BackupRead(p#2,p*,u4,u&0,i0,i0,p&reading#2):i RtlCompareMemory(p[4],p[4],q1):q BackupRead(p#1,p*,u4,u&0,i0,i0,p&reading#1):i BackupRead(p#2,p*,u4,u&0,i0,i0,p&reading#2):i BackupRead(p#1,p0,u0,u&0,i1,i0,p&reading#1):i BackupRead(p#2,p0,u0,u&0,i1,i0,p&reading#2):i"]
 }
 
-_FileGuardStep_All() {
-	Expected := _FileGuardStep_Paths1()
-	Expected.Push(_FileGuardStep_Paths2()*)
-	Expected.Push(_FileGuardStep_Gate()*)
-	Expected.Push(_FileGuardStep_Answers1()*)
-	Expected.Push(_FileGuardStep_Answers2()*)
-	Expected.Push(_FileGuardStep_Held()*)
+_FileGuards_All() {
+	Expected := _FileGuards_Paths1()
+	Expected.Push(_FileGuards_Paths2()*)
+	Expected.Push(_FileGuards_Gate()*)
+	Expected.Push(_FileGuards_Answers1()*)
+	Expected.Push(_FileGuards_Answers2()*)
+	Expected.Push(_FileGuards_Held()*)
 	AssertChildReport(Expected, TestReportOfChild("fixtures\core\fs\file_guards_body.ahk"))
 }
-Test("file guards: a path that names nothing and a closed gate both stop before Windows is called (file-guards-steps)", _FileGuardStep_All)
+Test("file guards: a path that names nothing and a closed gate both stop before Windows is called (file-guards-steps)", _FileGuards_All)
