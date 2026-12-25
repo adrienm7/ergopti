@@ -1305,6 +1305,7 @@ _LogBootProgress("loading menu_llm/persist")
 #Include unit/ai/menu/test_off_variant_selection.ahk
 #Include unit/ai/menu/test_off_variant_menus.ahk
 #Include unit/ai/menu/test_ai_graph_off.ahk
+#Include unit/ai/menu/test_ai_graph_start.ahk
 #Include unit/ai/settings/test_scope_reset_rows.ahk
 #Include unit/ai/settings/test_service_data_edges.ahk
 #Include meta/ai/menu/test_locale_source.ahk
