@@ -1081,7 +1081,8 @@ _SystemProxy_RefreshCache(Config) {
 	global _SYSTEM_PROXY_PAC_CACHE, _SYSTEM_PROXY_PAC_CONFIG
 	Identity := Config.Get("auto_detect", false) . "`n" . Config["pac_url"]
 		. "`n" . Config["proxy"] . "`n" . Config["bypass"]
-	if Identity != _SYSTEM_PROXY_PAC_CONFIG {
+	; A path is exact: a script renamed only in case is another script.
+	if Identity !== _SYSTEM_PROXY_PAC_CONFIG {
 		_SYSTEM_PROXY_PAC_CONFIG := Identity
 		_SYSTEM_PROXY_PAC_CACHE := Map()
 	}
@@ -1312,7 +1313,7 @@ _SystemProxy_FinishPac(PacRun, ExitCode, Stdout, Stderr) {
 		if Waiter.Strict {
 			try {
 				Current := _SystemProxy_Config(Waiter.Reader, true)
-				Redo := Redo || _SystemProxy_RefreshCache(Current) != PacRun.ConfigIdentity
+				Redo := Redo || _SystemProxy_RefreshCache(Current) !== PacRun.ConfigIdentity
 			} catch {
 				WaiterResolved := false
 				Redo := false
