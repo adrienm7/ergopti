@@ -120,6 +120,24 @@
 			"not_testable": "Needs a person at the PC: the ★ key, its hotstring and AltGr+Shift typed on a real keyboard."
 		},
 		{
+			"id": "new_catalogue_actions",
+			"title": "New actions of the catalogue: clicks, scrolling, windows, power, radios",
+			"checks": [],
+			"not_testable": "Needs a person at the machine: the actions move real windows, end the session, put the machine to sleep and switch its radios. The commands and their order are unit-tested."
+		},
+		{
+			"id": "workflow_action_values",
+			"title": "Workflow steps with a value",
+			"checks": [],
+			"not_testable": "A person chooses each value in the editor and watches the step act on a real desktop; the model, the nested runs, the approval and the page are tested on `_shared/tests/corpus/workflows/` and in a browser."
+		},
+		{
+			"id": "menu_row_entries",
+			"title": "Menu rows named by their entry",
+			"checks": [],
+			"not_testable": "A person binds rows of a live tray and reads the refusal once an entry is gone; the names, the runs and the refusals are unit-tested on the shared corpus and on the real menu builders."
+		},
+		{
 			"id": "user_workflows",
 			"title": "User workflows",
 			"checks": [],
@@ -739,9 +757,9 @@
 		},
 		{
 			"id": "requalify_cohorts",
-			"title": "Requalify the key-combination and updater cohorts",
+			"title": "Requalify the key-combination cohort",
 			"checks": [],
-			"not_testable": "Needs the CI lane's generated inputs and a resealed cohort, run by the cohort tools, not the field run."
+			"not_testable": "Needs the CI lane's generated inputs, run by the cohort tool, not the field run."
 		},
 		{
 			"id": "updater_install",
@@ -754,12 +772,6 @@
 			"title": "api.github.com blocked: Atom fallback",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: api.github.com blocked on the PC; field_network reaches it as any host."
-		},
-		{
-			"id": "exe_details",
-			"title": "File details of a CI-built executable",
-			"checks": [],
-			"not_testable": "Needs a person at the PC: a CI-built exe's Properties dialog read."
 		},
 		{
 			"id": "github_issue_signed_in",

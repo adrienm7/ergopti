@@ -24,6 +24,16 @@ layout editor](layout-editor.md) consumes this model through
 `layout_editor/source_io.js`; it adds no second format. The target remains
 [KbdEdit parity](../../editor/docs/layout-generator-kbdedit-parity.md).
 
+## Version and migration
+
+The version is the integer `version` of the document. People keep and exchange
+these files, so the format follows the rules of
+[Change a data format](../../../../docs/howto/change-a-format.md): an added field
+keeps version 1; a field removed, renamed or retyped, or a value whose meaning
+changes, needs version 2 and a migration that every later reader still applies.
+A reader refuses a version it does not know (`source_version`) and leaves the
+file as it is.
+
 ## Commands available now
 
 Run from the repository root with the pinned Node version and installed npm

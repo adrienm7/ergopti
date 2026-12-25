@@ -293,9 +293,29 @@ technical = "macOS provides Quick Note (Fn+Q) instead of a plain-text notes file
 kind = "os_api"
 technical = "GNOME and KDE choose display duplication in their own Super+P switcher and expose no stable client API for it on Wayland."
 
+[reasons."platform_reason.action_window_level_is_its_applications_on_macos"]
+kind = "os_api"
+technical = "NSWindow.level can only be set by the process that owns the window; Accessibility exposes no level attribute, and the private CGS call needs code injected into the Dock, which System Integrity Protection forbids."
+
+[reasons."platform_reason.action_bluetooth_power_is_not_public_on_macos"]
+kind = "os_api"
+technical = "IOBluetooth exposes no public call that sets the controller's power; IOBluetoothPreferenceSetControllerPowerState is private, and macOS ships no command line tool for it."
+
+[reasons."platform_reason.action_media_stop_key_is_not_on_macos"]
+kind = "os_api"
+technical = "The system-defined media keys of macOS (NX_KEYTYPE_PLAY, NEXT, PREVIOUS, FAST, REWIND) hold no stop key, and MediaRemote, which has a stop command, is private."
+
+[reasons."platform_reason.action_do_not_disturb_is_not_public"]
+kind = "os_api"
+technical = "Windows documents only reading its focus state (UserNotificationListener and SHQueryUserNotificationState), and macOS exposes Focus to an application only for reading (INFocusStatusCenter); neither publishes a call that switches it."
+
 [reasons."platform_reason.layer_fn_modifier_is_macos"]
 kind = "os_api"
 technical = "A PC keyboard resolves Fn in its firmware and never reports it to the OS, so Windows and Linux can neither receive nor send it."
+
+[reasons."platform_reason.accessibility_permission_is_macos"]
+kind = "os_concept"
+technical = "macOS enables a CGEventTap only for a process trusted for Accessibility (TCC); the Windows AutoHotkey hook asks for no grant, and the Linux installer adds the user to the input and uinput groups before the daemon's first start."
 
 [reasons."platform_reason.event_tap_outage_is_macos"]
 kind = "os_concept"
@@ -324,6 +344,10 @@ technical = "The Linux daemon converts stored metrics to encrypted form in the b
 [reasons."platform_reason.compose_input_method_is_linux"]
 kind = "os_concept"
 technical = "Compose sequences come from ~/.XCompose, which GTK 3 reads only in part without an input method; macOS and Windows type through their own layouts."
+
+[reasons."platform_reason.keyboards_apart_need_the_key_source"]
+kind = "os_api"
+technical = "A low-level keyboard hook blocks a key but does not name its device, and Raw Input names the device only of a key the hook let through; Karabiner matches a device in its rules and evdev reads each device apart."
 
 [reasons."platform_reason.macos_switches_input_sources_with_a_key"]
 kind = "os_concept"

@@ -122,7 +122,8 @@ helpers.describe("dictionary layer lifecycle (macOS)", function()
 end)
 
 helpers.describe("dictionary layer word boundaries (macOS)", function()
-	local charset = require("dictionary.engine.charset").load(helpers.shared("dictionary/data/charset.txt"))
+	local charset = require("dictionary.engine.charset").load(helpers.shared("dictionary/data/charset.txt"),
+		require("core.fs.adapters.file_system").read)
 
 	helpers.it("reads the letters after the last non-letter", function()
 		helpers.assert_eq(require(LAYER).trailing_word(charset, "il est tres", false), "tres")

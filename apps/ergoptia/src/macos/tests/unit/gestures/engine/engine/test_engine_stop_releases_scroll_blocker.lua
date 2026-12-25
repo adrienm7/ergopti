@@ -93,6 +93,27 @@ helpers.describe("Engine.stop(): contract", function()
 		helpers.assert_eq(Engine.stop(), true)
 	end)
 
+	-- pointer-actions: a scroll bound to the three-finger gesture that armed the
+	-- blocker is posted while those fingers are still down.
+	helpers.it("swallows the fingers' scroll but passes Ergopti's own turn of the wheel (pointer-actions)", function()
+		package.loaded["diagnostics.adapters.event_provenance"] = nil
+		package.loaded["platform.input.synthetic_input"] = nil
+		local Engine = load_engine()
+		Engine.init(state_with_tap("none"), {
+			execute_single = function() return true end,
+			execute_axis = function() return true end,
+			set_gesture_in_progress = function() end,
+		})
+		local blocker = _G.hs.eventtap.__taps[#_G.hs.eventtap.__taps]
+		Engine.process_frame({ touch(100, 100), touch(110, 100), touch(105, 110) })
+		helpers.assert_eq(Engine.is_blocking_scroll(), true)
+		local native = _G.hs.eventtap.event.newScrollEvent({ 0, 3 }, {}, "line")
+		helpers.assert_eq(blocker.fn(native), true, "the fingers' own scroll is still swallowed")
+		local owner = assert(require("platform.input.synthetic_input").prepare_scroll_event("pointer_action", 0, 3))
+		helpers.assert_eq(blocker.fn(owner.event), false, "the scroll action reaches the window")
+		helpers.assert_eq(Engine.stop(), true)
+	end)
+
 	helpers.it("retains the exact blocker when native teardown is refused", function()
 		local Engine = load_engine()
 		Engine.init(state_with_tap("none"), {

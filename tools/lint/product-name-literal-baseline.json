@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2416,
-		"total": 14422,
-		"app": 13781,
-		"reverse_dns": 226,
-		"lab": 415
+		"files": 2367,
+		"total": 13935,
+		"app": 13330,
+		"reverse_dns": 224,
+		"lab": 381
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -37,10 +37,6 @@
 		},
 		".github/workflows/accessibility.yml": {
 			"app": 2
-		},
-		".github/workflows/ci-linux.yml": {
-			"app": 215,
-			"reverse_dns": 2
 		},
 		".github/workflows/ci-macos.yml": {
 			"app": 73,
@@ -147,9 +143,6 @@
 		},
 		"apps/ergoptia/src/_shared/diagnostics/data/recent_issues.json": {
 			"app": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/sources.json": {
-			"app": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/data/defaults.json": {
 			"app": 2,
@@ -611,9 +604,6 @@
 		"apps/ergoptia/src/linux/install/config_home.sh": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/install/desktop_entry.sh": {
-			"app": 1
-		},
 		"apps/ergoptia/src/linux/install/layout_registry.sh": {
 			"app": 1
 		},
@@ -627,12 +617,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/install/standalone_launcher.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/install/start_at_login.sh": {
-			"app": 5
-		},
-		"apps/ergoptia/src/linux/install/stop_sessions.sh": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/install/xkb_helpers.sh": {
@@ -863,22 +847,7 @@
 		"apps/ergoptia/src/linux/tests/hardware/desktop/run_encryptor.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_keep_awake_logind.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_linux_dev_mode.sh": {
-			"app": 1
-		},
 		"apps/ergoptia/src/linux/tests/hardware/desktop/run_release_notes.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_take_note.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_update_restart_watcher.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_wpm_ordering.sh": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/tests/hardware/desktop/tray_panel.py": {
@@ -1228,29 +1197,7 @@
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Info.plist": {
-			"app": 1,
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/MacOS/AppCloner": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh": {
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/tint_icon.py": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/apps/Encryptor.app/Contents/Info.plist": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/apps/adapters/launcher.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/core/crypto/crypto.lua": {
@@ -2570,9 +2517,6 @@
 		"apps/ergoptia/src/windows/ai/ui/menu/init.ahk": {
 			"app": 2
 		},
-		"apps/ergoptia/src/windows/apps/bundled_app_entry.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"app": 1
 		},
@@ -2835,9 +2779,6 @@
 		},
 		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_winhttp_transport.cs": {
 			"app": 2
-		},
-		"apps/ergoptia/src/windows/tap_hold/engine/writer.ahk": {
-			"app": 1
 		},
 		"apps/ergoptia/src/windows/tests/e2e/run_e2e.ahk": {
 			"app": 2
@@ -3528,7 +3469,7 @@
 		},
 		"apps/site/src/web/lib/js/siteNavigation.js": {
 			"app": 33,
-			"lab": 7
+			"lab": 6
 		},
 		"apps/site/src/web/lib/js/tryLink.js": {
 			"app": 1
@@ -3569,58 +3510,6 @@
 		},
 		"apps/site/src/web/routes/ergopti-plus/presentation/+page.svelte": {
 			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/+page.svelte": {
-			"app": 11,
-			"lab": 1
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/analyse_ergopti_plus.svelte": {
-			"app": 26
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/comment_comparer.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/comparateurs_dispositions.svelte": {
-			"app": 5
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/corpus.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/introduction_benchmarks.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/+page.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/autocritiques.svelte": {
-			"app": 8
-		},
-		"apps/site/src/web/routes/ergopti/informations/changelog.svelte": {
-			"app": 6
-		},
-		"apps/site/src/web/routes/ergopti/informations/contact.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/genese_sources.svelte": {
-			"app": 8
-		},
-		"apps/site/src/web/routes/ergopti/informations/introduction_informations.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/licence.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/installation/+page.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/installation/installation_linux.svelte": {
-			"app": 12
-		},
-		"apps/site/src/web/routes/ergopti/installation/installation_macos.svelte": {
-			"app": 19
-		},
-		"apps/site/src/web/routes/ergopti/installation/installation_windows.svelte": {
-			"app": 6
 		},
 		"apps/site/src/web/routes/ergopti/presentation/+page.svelte": {
 			"app": 3
@@ -3755,25 +3644,6 @@
 		"apps/site/src/web/routes/ergoptia/tabs.js": {
 			"app": 1
 		},
-		"apps/site/src/web/routes/lab/+layout.svelte": {
-			"lab": 6
-		},
-		"apps/site/src/web/routes/lab/+page.svelte": {
-			"app": 2,
-			"lab": 6
-		},
-		"apps/site/src/web/routes/lab/comparer/+page.svelte": {
-			"app": 2,
-			"lab": 5
-		},
-		"apps/site/src/web/routes/lab/essayer/+page.svelte": {
-			"app": 1,
-			"lab": 5
-		},
-		"apps/site/src/web/routes/lab/optimiser/+page.svelte": {
-			"app": 1,
-			"lab": 5
-		},
 		"apps/site/src/web/routes/studio/+page.svelte": {
 			"lab": 1
 		},
@@ -3854,6 +3724,28 @@
 		"packages/analysis/optimizer/src/web/style.css": {
 			"app": 1
 		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Info.plist": {
+			"app": 1,
+			"reverse_dns": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/MacOS/AppCloner": {
+			"app": 2
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/reserve_bundle.sh": {
+			"reverse_dns": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/tint_icon.py": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/Encryptor.app/Contents/Info.plist": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/adapters/launcher.lua": {
+			"app": 1
+		},
+		"packages/features/apps/src/windows/bundled_app_entry.ahk": {
+			"app": 1
+		},
 		"packages/features/hotstrings-web/src/web/matcher.ts": {
 			"app": 1
 		},
@@ -3912,21 +3804,12 @@
 		"packages/layout/editor/src/common/layout_composer/composer_model.js": {
 			"app": 1
 		},
-		"packages/layout/editor/src/common/layout_composer/source_compiler.js": {
-			"app": 1
-		},
 		"packages/layout/editor/src/common/layout_composer/source_model.js": {
-			"app": 1
-		},
-		"packages/layout/editor/src/common/layout_editor/editor_model.js": {
 			"app": 1
 		},
 		"packages/layout/editor/src/common/layout_editor/source_io.js": {
 			"app": 1,
 			"lab": 1
-		},
-		"packages/layout/generator/src/common/utilities/rolls_mappings.py": {
-			"app": 5
 		},
 		"packages/layout/generator/src/linux/xkb_generation/generate_xkb_files.py": {
 			"app": 4
@@ -3951,9 +3834,6 @@
 		},
 		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_creation.py": {
 			"app": 8
-		},
-		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_plus_creation.py": {
-			"app": 2
 		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"app": 1
@@ -4044,6 +3924,9 @@
 		},
 		"packages/services/ai/tests/common/unit/remote_formats_vectors.json": {
 			"app": 2
+		},
+		"packages/services/clipboard/src/macos/adapters/clipboard.lua": {
+			"app": 1
 		},
 		"packages/services/i18n/locales/ar.json": {
 			"app": 2
@@ -4538,9 +4421,6 @@
 			"app": 65,
 			"lab": 1
 		},
-		"tools/ci/macos-stage-roles.cjs": {
-			"app": 1
-		},
 		"tools/ci/native_http_clock_evidence.cjs": {
 			"app": 5
 		},
@@ -4553,12 +4433,6 @@
 		"tools/ci/run-windows-key-combination-cohorts.cjs": {
 			"app": 11
 		},
-		"tools/ci/run-windows-updater-original-diagnostic-cohort.cjs": {
-			"app": 1
-		},
-		"tools/ci/seal-windows-updater-original-source.cjs": {
-			"app": 20
-		},
 		"tools/ci/shipped-av-surface.cjs": {
 			"app": 7
 		},
@@ -4566,7 +4440,7 @@
 			"app": 5
 		},
 		"tools/ci/site-artifact.cjs": {
-			"app": 6
+			"app": 5
 		},
 		"tools/ci/windows-exe-av-sites.json": {
 			"app": 2
@@ -4586,20 +4460,8 @@
 		"tools/ci/windows-test-replay.cjs": {
 			"app": 1
 		},
-		"tools/ci/windows-updater-original-diagnostic-cohort-inputs.json": {
-			"app": 20
-		},
-		"tools/ci/windows-updater-original-label-oracle.json": {
-			"app": 2
-		},
-		"tools/ci/windows-updater-original-source.cjs": {
-			"app": 2
-		},
-		"tools/ci/windows-updater-sdk-auth.cjs": {
-			"app": 1
-		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/codegen/codegen-app-dirs.cjs": {
 			"app": 2
@@ -4764,9 +4626,6 @@
 		"tools/dev/install-macos-dev-prerelease.sh": {
 			"app": 5
 		},
-		"tools/dev/linux-field-diagnostics.sh": {
-			"app": 1
-		},
 		"tools/dev/linux-field-run.sh": {
 			"app": 6
 		},
@@ -4782,11 +4641,8 @@
 		"tools/dev/remove_ahk_personal_configuration.js": {
 			"app": 1
 		},
-		"tools/dev/run-linux-dev.sh": {
-			"app": 6
-		},
 		"tools/dev/run-macos-dev-app.sh": {
-			"app": 13
+			"app": 11
 		},
 		"tools/dev/run-windows-dev.ps1": {
 			"app": 7
@@ -5255,10 +5111,10 @@
 			"app": 2
 		},
 		"tools/maintainer/windows-live-checks-list.cjs": {
-			"app": 15
+			"app": 4
 		},
 		"tools/maintainer/windows-live-checks.cjs": {
-			"app": 10
+			"app": 2
 		},
 		"tools/test/ahk-parallel.cjs": {
 			"app": 1
@@ -5310,7 +5166,7 @@
 			"app": 1
 		},
 		"tools/test/browser/site-accessibility.playwright.cjs": {
-			"app": 6,
+			"app": 4,
 			"lab": 2
 		},
 		"tools/test/browser/site-artifact-smoke.playwright.cjs": {
@@ -5318,8 +5174,7 @@
 			"lab": 1
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
-			"app": 62,
-			"lab": 4
+			"app": 62
 		},
 		"tools/test/browser/studio-controls.cjs": {
 			"app": 4
@@ -5461,9 +5316,6 @@
 			"app": 1
 		},
 		"tools/test/lib/i18n-key-sites.cjs": {
-			"app": 1
-		},
-		"tools/test/lib/locale-set.cjs": {
 			"app": 1
 		},
 		"tools/test/lib/script-assembly.cjs": {
@@ -5701,8 +5553,7 @@
 			"app": 1
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"app": 118,
-			"lab": 1
+			"app": 118
 		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
 			"app": 1
@@ -5987,9 +5838,6 @@
 		},
 		"tools/test/test-diagnostics-redaction-vectors.cjs": {
 			"app": 3
-		},
-		"tools/test/test-dictionaries.cjs": {
-			"app": 1
 		},
 		"tools/test/test-doc-paths.cjs": {
 			"app": 5
@@ -6289,7 +6137,7 @@
 			"lab": 4
 		},
 		"tools/test/test-layout-optimizer-page.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/test-layout-source-compiler.cjs": {
 			"app": 4
@@ -7153,7 +7001,6 @@
 			"lab": 1
 		},
 		"tools/test/test-studio-try.cjs": {
-			"app": 1,
 			"lab": 1
 		},
 		"tools/test/test-swift-xctest-evidence.cjs": {
@@ -7368,9 +7215,6 @@
 		},
 		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"app": 1
-		},
-		"tools/test/test-windows-updater-original-source.cjs": {
-			"app": 4
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {
 			"app": 1

@@ -5,8 +5,8 @@
  * MODULE: Personal Hotstring Editor — Trigger Insight
  * DESCRIPTION:
  * The editor's view of _shared/ui/hotstring_trigger_conflicts.js: while a trigger is
- * typed it says whether it is free, taken or shadowed (and which entry it would
- * hide), with the other entry's replacement on hover; it proposes short free
+ * typed it says whether it is free or taken, or which entry appears before it or
+ * replaces it, with the other entry's replacement on hover; it proposes short free
  * triggers built from the replacement; it marks the rows that can never fire
  * and offers a « Conflicts » filter only while such rows exist; it says how
  * many rows a filtered list shows out of how many (« 12 of 191 »).
@@ -19,7 +19,7 @@
  * 2. Only the personal library is compared: the shipped catalogue is not
  *    loaded in this page.
  * 3. Announced politely (role="status") and never blocking: the save keeps
- *    its own confirmation for a taken trigger and asks again for a shadowed one.
+ *    its own confirmation for a taken trigger, the only one that loses an entry.
  * 4. Reads the page's own state (D, edEntry, TRIGGER_CHAR, STAR) and calls
  *    back into script.js only through render(); loaded before script.js, its
  *    functions are called after the page has initialised.
@@ -34,8 +34,7 @@ var TRIGGER_INSIGHT = (function () {
 	// Literal keys, so the translation audit sees every one.
 	const SUGGESTION_KEYS = Object.freeze({
 		free: 'editor.hotstrings.suggestion_free',
-		taken: 'editor.hotstrings.suggestion_taken',
-		shadowed: 'editor.hotstrings.suggestion_shadowed'
+		taken: 'editor.hotstrings.suggestion_taken'
 	});
 
 	let conflictsOnly = false;
@@ -96,8 +95,7 @@ var TRIGGER_INSIGHT = (function () {
 		lost = HOTSTRING_TRIGGER_CONFLICTS.losses(
 			rows()
 				.map((r) => r.entry)
-				.filter(active),
-			options()
+				.filter(active)
 		);
 		if (lost.size === 0) conflictsOnly = false;
 	}
@@ -124,13 +122,13 @@ var TRIGGER_INSIGHT = (function () {
 	function badge(entry) {
 		const loss = lost.get(entry);
 		if (!loss) return '';
-		const key =
-			loss.kind === HOTSTRING_TRIGGER_CONFLICTS.VERDICT.taken
-				? 'editor.hotstrings.conflict_lost_taken'
-				: 'editor.hotstrings.conflict_lost_shadowed';
 		return (
 			'<li class="tag tag-conflict" title="' +
-			escapeHtml(say(key, loss.by) + '\n→ ' + toShown(loss.by.output || '')) +
+			escapeHtml(
+				say('editor.hotstrings.conflict_lost_taken', loss.by) +
+					'\n→ ' +
+					toShown(loss.by.output || '')
+			) +
 			'">' +
 			escapeHtml(_t('editor.hotstrings.tag_conflict')) +
 			'</li>'
@@ -224,24 +222,25 @@ var TRIGGER_INSIGHT = (function () {
 			return;
 		}
 		const result = current();
-		const V = HOTSTRING_TRIGGER_CONFLICTS.VERDICT;
 		let text = '';
 		let other = null;
-		if (result.verdict === V.taken) {
+		let shown = result.verdict;
+		if (result.taken.length) {
 			other = result.taken[0];
 			text = say('editor.hotstrings.verdict_taken', other);
-		} else if (result.verdict === V.shadowed) {
-			other = result.shadowedBy[0];
-			text = say('editor.hotstrings.verdict_shadowed', other);
-		} else if (result.shadows.length) {
-			other = result.shadows[0];
-			text = say('editor.hotstrings.verdict_shadows', other);
+		} else if (result.shorter.length) {
+			shown = 'over';
+			other = result.shorter[0];
+			text = say('editor.hotstrings.verdict_over', other);
+		} else if (result.longer.length) {
+			shown = 'under';
+			other = result.longer[0];
+			text = say('editor.hotstrings.verdict_under', other);
 		} else if (candidate().trigger) {
 			text = _t('editor.hotstrings.verdict_free');
 		}
 		out.textContent = text;
-		out.dataset.verdict =
-			result.shadows.length && result.verdict === V.free ? 'shadows' : result.verdict;
+		out.dataset.verdict = shown;
 		// Hover (and the reader's description) shows what the other entry types.
 		out.title = other ? toShown(other.output || '') : '';
 		showSuggestions();
@@ -279,26 +278,6 @@ var TRIGGER_INSIGHT = (function () {
 		});
 	}
 
-	/**
-	 * Asks before saving a trigger that would never fire.
-	 * @param {Function} save - Saves the entry; takes { off } or { other }.
-	 * @returns {boolean} True when the question was asked (the save waits).
-	 */
-	function confirmShadowed(save) {
-		const result = current();
-		if (result.verdict !== HOTSTRING_TRIGGER_CONFLICTS.VERDICT.shadowed) return false;
-		const other = result.shadowedBy[0];
-		showConfirm(escapeHtml(say('editor.hotstrings.confirm_shadowed', other)), () => save(), {
-			okLabel: _t('editor.hotstrings.btn_save_anyway'),
-			isWarning: true,
-			alternatives: [
-				{ label: _t('editor.hotstrings.btn_save_off'), run: () => save({ off: true }) },
-				{ label: _t('editor.hotstrings.btn_turn_other_off'), run: () => save({ other }) }
-			]
-		});
-		return true;
-	}
-
 	/** Wires the form's fields once the page is ready. */
 	function wire() {
 		['e-trig', 'e-out'].forEach((id) =>
@@ -317,7 +296,6 @@ var TRIGGER_INSIGHT = (function () {
 		badge,
 		afterRender,
 		showVerdict,
-		confirmShadowed,
 		wire
 	});
 })();

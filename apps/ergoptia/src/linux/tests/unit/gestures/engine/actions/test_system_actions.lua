@@ -33,6 +33,7 @@
 local helpers = require("tests.helpers")
 local SystemCommands = require("core.process.engine.system_commands")
 local ProgramBox = require("tests.support.core.program_box")
+local run_with_stubs = require("tests.support.gestures.stub_tools").run
 
 --- Runs `body` with os.execute recording instead of running.
 --- @param body function Receives the recorded command table.
@@ -93,40 +94,6 @@ local function with_modules(stubs, body)
 	if not ok then error(err, 0) end
 end
 
---- Runs `script` with `sh`, its programs moved to the folder of the stub tools.
---- Every stub appends its name and arguments to the log the result returns.
---- @param script string Shell text, as the driver would background it.
---- @param stubs table name -> shell body run after the call is logged.
---- @return string log One "name arg arg" line per stub call.
---- @return string dir The stub folder (for files a stub wrote).
-local function run_with_stubs(script, stubs)
-	local dir = os.tmpname()
-	os.remove(dir)
-	-- LuaJIT's os.execute returns the status number, Lua 5.4's a boolean.
-	local made = os.execute("mkdir '" .. dir .. "'")
-	helpers.assert_true(made == true or made == 0, "the stub folder must be created")
-	for name, body in pairs(stubs) do
-		local fh = assert(io.open(dir .. "/" .. name, "w"))
-		fh:write("#!/bin/sh\necho \"" .. name .. " $*\" >> \"" .. dir .. "/calls.log\"\n" .. body .. "\n")
-		fh:close()
-		os.execute("chmod +x '" .. dir .. "/" .. name .. "'")
-	end
-	local script_file = dir .. "/script.sh"
-	local fh = assert(io.open(script_file, "w"))
-	fh:write(ProgramBox.move(script, dir) .. "\n")
-	fh:close()
-	-- install/launch.sh creates the session lock folder the serialized toggles
-	-- flock in; the test provides it rather than depending on the host's home.
-	local session = os.execute("mkdir '" .. dir .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "'")
-	helpers.assert_true(session == true or session == 0, "the session lock folder must be created")
-	os.execute("PATH='" .. dir .. ":/usr/bin:/bin' STUBS='" .. dir .. "' XDG_RUNTIME_DIR='" .. dir
-		.. "' sh '" .. script_file .. "' </dev/null >/dev/null 2>&1")
-	local log_fh = io.open(dir .. "/calls.log", "r")
-	local log = log_fh and log_fh:read("*a") or ""
-	if log_fh then log_fh:close() end
-	return log, dir
-end
-
 --- The shell text one action backgrounds, without its backgrounding suffix.
 --- @param Gestures table
 --- @param action string
@@ -159,6 +126,8 @@ local EXPECTED = {
 		.. " \"'\\''default'\\''\"|\"'\\''prefer-light'\\''\") @{gsettings} set org.gnome.desktop.interface color-scheme prefer-dark;;"
 		.. " *) false;; esac'; }",
 
+	-- Suspended at once, the release of the triggering keys woke it again.
+	sleep_computer = "{ @{sleep} 1 && @{systemctl} suspend; }",
 	mic_mute_toggle = "{ @{pactl} set-source-mute @DEFAULT_SOURCE@ toggle; }",
 	-- The desktop and the panels belong to the desktop shell: signalling their
 	-- process removed the desktop and the panels for the session.
@@ -168,6 +137,15 @@ local EXPECTED = {
 		.. ' && pid=$(@{xdotool} getwindowpid "$win" 2>/dev/null)'
 		.. ' && [ "$pid" -gt 1 ] && [ "$pid" != "$PPID" ]'
 		.. ' && [ "$(@{xdotool} getwindowpid "$win" 2>/dev/null)" = "$pid" ] && kill -TERM "$pid"; }',
+	minimize_window = "{ win=$(@{xdotool} getactivewindow 2>/dev/null)"
+		.. ' && kind=$(@{xprop} -id "$win" _NET_WM_WINDOW_TYPE 2>/dev/null)'
+		.. ' && case "$kind" in *_NET_WM_WINDOW_TYPE_DESKTOP*|*_NET_WM_WINDOW_TYPE_DOCK*) false;; esac'
+		.. ' && @{xdotool} windowminimize "$win"; }',
+	always_on_top_toggle = "{ win=$(@{xdotool} getactivewindow 2>/dev/null)"
+		.. ' && kind=$(@{xprop} -id "$win" _NET_WM_WINDOW_TYPE 2>/dev/null)'
+		.. ' && case "$kind" in *_NET_WM_WINDOW_TYPE_DESKTOP*|*_NET_WM_WINDOW_TYPE_DOCK*) false;; esac'
+		.. ' && [ "$(@{xdotool} getwindowpid "$win" 2>/dev/null)" != "$PPID" ]'
+		.. ' && @{wmctrl} -i -r "$win" -b toggle,above; }',
 	clear_notifications = "{ @{dunstctl} close-all 2>/dev/null || @{makoctl} dismiss --all 2>/dev/null"
 		.. " || @{swaync-client} --close-all 2>/dev/null; }",
 }
@@ -186,13 +164,13 @@ helpers.describe("Linux system actions", function()
 		end)
 	end
 
-	helpers.it("the catalogue asks to confirm exactly empty_trash and force_quit_frontmost (system-actions)", function()
+	helpers.it("the catalogue asks to confirm what loses work or files, and nothing else (system-actions)", function()
 		local confirmed = {}
 		for id, meta in pairs(Catalogue.actions) do
 			if meta.confirm == true then confirmed[#confirmed + 1] = id end
 		end
 		table.sort(confirmed)
-		helpers.assert_eq(confirmed, { "empty_trash", "force_quit_frontmost" })
+		helpers.assert_eq(confirmed, { "empty_trash", "force_quit_frontmost", "log_out", "restart_computer", "shut_down" })
 	end)
 
 	-- The window and its process are read before the question: once the

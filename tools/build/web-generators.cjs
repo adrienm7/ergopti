@@ -58,7 +58,7 @@ const WEB_GENERATORS = [
 	{
 		// The browser typing recorder's [keystats] timings.
 		script: 'build/gen-metrics-web-recorder-timings.cjs',
-		outputs: ['{metrics}/_generated/web/recorder_timings.js']
+		outputs: ['{metrics}/_generated/web/recorder_timings.js', '{metrics}/_generated/web/wpm.js']
 	},
 	{
 		// The browser keylayout emulation's tables: keycodes, rows, [layout] defaults, catalogue.

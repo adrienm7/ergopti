@@ -15,59 +15,7 @@ function check(name, body) {
 	controls++;
 	console.log('PASS macos-stage-roles: ' + name);
 }
-const context = {
-	source_sha: 'a'.repeat(40),
-	run_id: '1234',
-	event_name: 'push',
-	release: false,
-	scenarios: ['clean', 'karabiner_config', 'upgraded']
-};
-const host = (cell) => ({
-	os: cell.runner === 'ubuntu-latest' ? 'linux' : 'darwin',
-	architecture: cell.architecture === 'amd64' ? 'x64' : 'arm64'
-});
-/**
- * The successful direct aggregates the job of a receiving stage's first cell
- * is given: every job of the predecessor stages, then the jobs of its own
- * stage it needs (the E2E job needs the managed Ollama build job).
- */
-function needsOf(receiver, result = 'success') {
-	const job = roles.jobOf(receiver, roles.plan(receiver, context)[0]);
-	return Object.fromEntries(
-		[
-			...roles.PREDECESSORS[receiver].flatMap((stage) => roles.STAGE_JOBS[stage]),
-			...(roles.JOB_NEEDS[job] ?? [])
-		].map((name) => [name, { result }])
-	);
-}
-/** Admits one receiving stage from its predecessors' receipts, as the workflow does. */
-function admitted(receiver, all, ctx = context, attempt = 1) {
-	// Integration and Build are single fixed cells: no human lot matrix to admit.
-	const displayed = ['integration', 'build'].includes(receiver)
-		? undefined
-		: roles.displayPlan(receiver, ctx);
-	return roles.admit(
-		receiver,
-		displayed?.matrix.lot[0],
-		displayed?.metadata,
-		needsOf(receiver),
-		ctx,
-		attempt,
-		() => roles.PREDECESSORS[receiver].flatMap((stage) => all[stage])
-	);
-}
-function complete(ctx = context, attempt = 1) {
-	const all = {};
-	for (const stage of roles.STAGES) {
-		const prior =
-			stage === 'unit' ? { context: ctx, chain: [] } : admitted(stage, all, ctx, attempt);
-		all[stage] = roles
-			.plan(stage, ctx)
-			.map((cell) => roles.record(stage, cell, 'success', prior, ctx, host(cell), attempt));
-	}
-	const proof = roles.union('testbuild', all.testbuild, 'success', ctx, attempt);
-	return { all, proof };
-}
+const { admitted, complete, context, host, needsOf } = require('./fixtures/macos-stage-chain.cjs');
 const completed = complete();
 check('exact six visible jobs with only their declared predecessor edges', () => {
 	const workflow = YAML.parse(
@@ -80,13 +28,16 @@ check('exact six visible jobs with only their declared predecessor edges', () =>
 		'e2e-hs',
 		'package-macos',
 		'launch',
+		...Object.values(roles.APPLE_JOBS),
 		'macos-ok',
+		'apple-ok',
+		'apple-unproven',
 		'macos-rows-ok'
 	];
 	assert.deepEqual(Object.keys(workflow.jobs), jobs);
 	assert.deepEqual(
 		roles.STAGES.flatMap((stage) => roles.STAGE_JOBS[stage]),
-		jobs.slice(0, -2),
+		jobs.slice(0, 6),
 		'Every stage job, in workflow order'
 	);
 	const needs = {
@@ -98,19 +49,26 @@ check('exact six visible jobs with only their declared predecessor edges', () =>
 		'e2e-hs': ['integration-hs', 'e2e-ollama-build'],
 		'package-macos': ['e2e-ollama-build', 'e2e-hs'],
 		launch: ['package-macos'],
+		// Beside the stages: no stage job, nor its verdict, needs one of these.
+		'apple-ollama-build': ['integration-hs'],
+		'apple-e2e': ['integration-hs', 'apple-ollama-build'],
+		'apple-launch': ['package-macos'],
+		'apple-ok': ['package-macos', ...Object.values(roles.APPLE_JOBS)],
+		'apple-unproven': ['apple-ok'],
 		'macos-ok': ['launch'],
 		'macos-rows-ok': ['test-hs']
 	};
 	for (const stage of roles.STAGES)
-		for (const job of roles.STAGE_JOBS[stage])
-			assert.deepEqual(
-				needs[job],
-				[
-					...roles.PREDECESSORS[stage].flatMap((name) => roles.STAGE_JOBS[name]),
-					...(roles.JOB_NEEDS[job] ?? [])
-				],
-				'The workflow edges are the stage predecessors and the same-stage needs'
-			);
+		for (const own of roles.STAGE_JOBS[stage])
+			for (const job of [own, roles.APPLE_JOBS[own]].filter(Boolean))
+				assert.deepEqual(
+					needs[job],
+					[
+						...roles.PREDECESSORS[stage].flatMap((name) => roles.STAGE_JOBS[name]),
+						...(roles.JOB_NEEDS[job] ?? [])
+					],
+					'The workflow edges are the stage predecessors and the same-stage needs'
+				);
 	for (const id of jobs) {
 		assert.deepEqual(workflow.jobs[id].needs || [], needs[id]);
 		const ids = workflow.jobs[id].steps.filter((step) => step.id).map((step) => step.id);
@@ -144,29 +102,34 @@ check('exact six visible jobs with only their declared predecessor edges', () =>
 			assert.ok(step.if.includes("steps.stage-admission.outcome == 'success'"));
 	}
 });
-check('push E2E includes every mandatory role and both managed architectures', () => {
-	assert.deepEqual(
-		roles
-			.plan('e2e', context)
-			.map((cell) => [cell.role, cell.runner, cell.scenario, cell.timeout_minutes]),
-		[
-			['e2e-hs', 'ubuntu-latest', '', 360],
-			// The Intel chain takes the first runners: its build, its XCTest
-			// cohorts and the runtime receiving that waits for the build.
-			['managed-ollama-build', 'macos-15-intel', '', 60],
-			['managed-ollama-native', 'macos-15-intel', 'xctest', 45],
-			['managed-ollama-native', 'macos-15-intel', 'runtime', 60],
-			['managed-ollama-build', 'macos-15', '', 60],
-			['managed-ollama-native', 'macos-15', '', 60],
-			// The launcher XCTest and native probes of the build host, out of Build.
-			['launcher-native', 'macos-latest', '', 30],
-			['tooltip-canvas', 'macos-15', '', 10]
-		]
-	);
-	assert.deepEqual(roles.displayPlan('e2e', context).matrix.lot.slice(2, 4), [
-		'Native XCTest (macOS 15, Intel)',
-		'Managed Ollama (macOS 15, Intel)'
-	]);
+check('E2E includes every mandatory role and both managed architectures', () => {
+	const described = (plan, release) =>
+		roles[plan]('e2e', { ...context, release }).map((cell) => [
+			cell.role,
+			cell.runner,
+			cell.scenario,
+			cell.timeout_minutes
+		]);
+	const intel = [
+		['e2e-hs', 'ubuntu-latest', '', 360],
+		// The Intel chain takes the first runners: its build, its XCTest
+		// cohorts and the runtime receiving that waits for the build.
+		['managed-ollama-build', 'macos-15-intel', '', 60],
+		['managed-ollama-native', 'macos-15-intel', 'xctest', 45],
+		['managed-ollama-native', 'macos-15-intel', 'runtime', 60]
+	];
+	// The launcher XCTest and native probes of macOS 26, out of Build, run beside the
+	// stages: Hammerspoon never answers on the Intel image.
+	const apple = [
+		['managed-ollama-build', 'macos-15', '', 60],
+		['managed-ollama-native', 'macos-15', '', 60],
+		['launcher-native', 'macos-latest', '', 30],
+		['tooltip-canvas', 'macos-15', '', 10]
+	];
+	for (const release of [false, true]) {
+		assert.deepEqual(described('plan', release), intel);
+		assert.deepEqual(described('applePlan', release), apple, 'a release holds none either');
+	}
 	for (const [architecture, scenario] of [
 		['arm64', 'runtime'],
 		['arm64', 'xctest'],
@@ -177,15 +140,22 @@ check('push E2E includes every mandatory role and both managed architectures', (
 check('managed Ollama receivers need the job of the clean builds they receive', () => {
 	// Run 44072500520: the Intel receiver, a cell of the same matrix as its
 	// build, polled for a handoff that never arrived within its bound.
-	const push = roles.displayPlan('e2e', context).matrix.lot;
-	const builds = [
-		'Managed Ollama build (macOS 15, Intel)',
-		'Managed Ollama build (macOS 15, Apple silicon)'
-	];
-	assert.deepEqual(roles.jobMatrices('e2e', context), {
-		'e2e-ollama-build': { lot: builds },
-		'e2e-hs': { lot: push.filter((lot) => !builds.includes(lot)) }
-	});
+	const lotsOf = (cells) => {
+		const lots = cells.map((cell) => roles.humanLot('e2e', cell));
+		const builds = lots.filter((lot) => lot.startsWith('Managed Ollama build'));
+		return [{ lot: builds }, { lot: lots.filter((lot) => !builds.includes(lot)) }];
+	};
+	for (const release of [false, true]) {
+		const ctx = { ...context, release };
+		const [builds, others] = lotsOf(roles.plan('e2e', ctx));
+		const [appleBuilds, appleOthers] = lotsOf(roles.applePlan('e2e', ctx));
+		assert.deepEqual(roles.jobMatrices('e2e', ctx), {
+			'e2e-ollama-build': builds,
+			'e2e-hs': others,
+			'apple-ollama-build': appleBuilds,
+			'apple-e2e': appleOthers
+		});
+	}
 	assert.equal(roles.matrixOutput('e2e', 'e2e-hs'), 'e2e_matrix');
 	assert.equal(roles.matrixOutput('e2e', 'e2e-ollama-build'), 'e2e_ollama_build_matrix');
 	assert.equal(roles.matrixOutput('testbuild', 'launch'), 'testbuild_matrix');
@@ -196,7 +166,8 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 		const build = roles
 			.plan('e2e', context)
 			.find((row) => row.role === 'managed-ollama-build' && row.architecture === cell.architecture);
-		assert.ok(roles.JOB_NEEDS[roles.jobOf('e2e', cell)].includes(roles.jobOf('e2e', build)));
+		const [job, needed] = [cell, build].map((one) => roles.jobOf('e2e', one, context));
+		assert.ok(roles.JOB_NEEDS[job].includes(needed));
 	}
 	const displayed = roles.displayPlan('e2e', context);
 	const receiver = 'Managed Ollama (macOS 15, Intel)';
@@ -257,7 +228,8 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 		workflow.jobs['e2e-hs'].if,
 		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
 	);
-	assert.equal(workflow.jobs['package-macos'].if, undefined, 'Build needs both jobs green');
+	const start = require('./fixtures/lane-start-conditions.cjs');
+	for (const id of ['package-macos', 'launch']) assert.equal(workflow.jobs[id].if, start[id], id);
 	const built = (id) =>
 		workflow.jobs[id].steps.filter((step) =>
 			(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'managed-ollama-build'")
@@ -288,17 +260,16 @@ function managedNativeSteps(workflow) {
 		(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'managed-ollama-native'")
 	);
 	const runs = (step, scenario) =>
+		(scenario === '' || !step.if.includes("ARCHITECTURE == 'arm64'")) &&
 		!(step.if ?? '').includes("env.MACOS_STAGE_SCENARIO != '" + scenario + "'");
 	return { steps, runs };
 }
 function checkManagedNativeSplit(workflow) {
 	const { steps, runs } = managedNativeSteps(workflow);
 	assert.ok(steps.length > 30, 'the managed native role keeps its steps');
-	const scenarios = roles
-		.plan('e2e', context)
+	const scenarios = [...roles.plan('e2e', context), ...roles.applePlan('e2e', context)]
 		.filter((cell) => cell.role === 'managed-ollama-native')
 		.map((cell) => cell.scenario);
-	// The plan order is owned by the runner-start order pinned above.
 	assert.deepEqual([...scenarios].sort(), ['', 'runtime', 'xctest']);
 	const xctest = steps.filter((step) =>
 		/\bswift test\b|run_logger_numeric_native\.sh/.test(step.run ?? '')
@@ -307,6 +278,7 @@ function checkManagedNativeSplit(workflow) {
 	for (const step of steps) {
 		// Apple silicon has no scenario and runs every step of the role.
 		assert.ok(runs(step, ''), step.name + ' must run in the Apple-silicon cell');
+		if (step.if.includes("ARCHITECTURE == 'arm64'")) continue;
 		assert.ok(runs(step, 'runtime') || runs(step, 'xctest'), step.name + ' must run on Intel');
 	}
 	for (const step of xctest) {
@@ -323,7 +295,6 @@ function checkManagedNativeSplit(workflow) {
 		const step = steps.find((candidate) => candidate.name === name);
 		assert.ok(step && runs(step, 'runtime') && !runs(step, 'xctest'), name + ' is runtime only');
 	}
-	// Two Intel cells must never upload one artifact name.
 	for (const step of steps.filter(
 		(candidate) =>
 			/actions\/upload-artifact/.test(candidate.uses ?? '') &&
@@ -378,53 +349,50 @@ check('manual nonrelease retains Item36 and both lease cells', () => {
 	const ctx = { ...context, event_name: 'workflow_dispatch' };
 	assert.deepEqual(
 		roles
-			.plan('e2e', ctx)
-			.slice(8)
-			.map((cell) => [cell.role, cell.runner, cell.timeout_minutes]),
+			.displayPlan('e2e', ctx)
+			.matrix.lot.filter((lot) => !roles.displayPlan('e2e', context).matrix.lot.includes(lot)),
 		[
-			['item36-native', 'macos-latest', 25],
-			['lease-silence-native', 'macos-15', 20],
-			['lease-silence-native', 'macos-15-intel', 20]
+			'Lease silence (macOS 15, Intel)',
+			'Archive update controls (macOS 26)',
+			'Lease silence (macOS 15, Apple silicon)'
 		]
 	);
-	assert.equal(complete(ctx).proof.chain[2].cells.length, 11);
+	assert.equal(complete(ctx).proof.chain[2].cells.length, 5);
 });
 check('release launch preserves both arches and every canonical supplied scenario', () => {
 	const ctx = { ...context, release: true, event_name: 'workflow_dispatch' };
-	assert.equal(roles.plan('e2e', ctx).length, 8);
-	assert.deepEqual(
-		roles
-			.plan('testbuild', ctx)
-			.map((cell) => [cell.role, cell.runner, cell.scenario, cell.timeout_minutes]),
-		[
-			// Two lots per architecture: with the cold bootstrap, five jobs at once.
-			// The last Apple silicon lot runs on macOS 26 and then receives the
-			// cold MLX bootstrap, so its bound adds 45 minutes.
-			['launch', 'macos-15', 'clean__karabiner_config', 16],
-			['launch', 'macos-latest', 'upgraded', 56],
-			['launch', 'macos-15-intel', 'clean__karabiner_config', 16],
-			['launch', 'macos-15-intel', 'upgraded', 11],
-			['cold-bootstrap-native', 'macos-15', '', 90]
-		]
-	);
-	assert.equal(complete(ctx).proof.chain[4].cells.length, 5);
+	const cells = (plan) =>
+		roles[plan]('testbuild', ctx).map((cell) => [
+			cell.role,
+			cell.runner,
+			cell.scenario,
+			cell.timeout_minutes
+		]);
+	// Two lots per architecture: with the cold bootstrap, five jobs at once.
+	assert.deepEqual(cells('plan'), [
+		['launch', 'macos-15-intel', 'clean__karabiner_config', 16],
+		['launch', 'macos-15-intel', 'upgraded', 11]
+	]);
+	// The last Apple silicon lot runs on macOS 26 and then receives the cold MLX
+	// bootstrap, so its bound adds 45 minutes.
+	assert.deepEqual(cells('applePlan'), [
+		['launch', 'macos-15', 'clean__karabiner_config', 16],
+		['launch', 'macos-latest', 'upgraded', 56],
+		['cold-bootstrap-native', 'macos-15', '', 90]
+	]);
+	assert.equal(complete(ctx).proof.chain[4].cells.length, 2);
 });
 check('complete proof preserves original mandatory native verdict map', () => {
-	assert.deepEqual(
-		roles.legacyNeeds(completed.proof, context),
-		Object.fromEntries(
-			[
-				'test-hs',
-				'integration-hs',
-				'e2e-hs',
-				'package-macos',
-				'launch',
-				'tooltip-canvas',
-				'managed-ollama-native',
-				'cold-bootstrap-native'
-			].map((id) => [id, { result: 'success' }])
-		)
-	);
+	const stages = ['test-hs', 'integration-hs', 'e2e-hs', 'package-macos', 'launch'];
+	const release = { ...context, release: true };
+	// It claims nothing of the roles its stages do not hold, in a release either.
+	for (const ctx of [context, release])
+		assert.deepEqual(
+			roles.legacyNeeds(complete(ctx).proof, ctx),
+			Object.fromEntries(
+				[...stages, 'managed-ollama-native'].map((id) => [id, { result: 'success' }])
+			)
+		);
 });
 for (const stage of roles.STAGES) {
 	for (const result of ['failure', 'cancelled', 'skipped', undefined])
@@ -543,14 +511,19 @@ for (const stage of roles.STAGES) {
 	}
 }
 check('wrong native architecture refuses', () => {
-	const rows = completed.all.e2e.map((row) => structuredClone(row));
-	// An Apple silicon cell that reports an Intel host.
-	const arm = rows.findIndex(
-		(row) => row.cell.architecture === 'arm64' && row.cell.role !== 'e2e-hs'
-	);
-	assert.ok(arm >= 0, 'an Apple silicon E2E cell exists');
-	rows[arm].host.architecture = 'x64';
-	assert.throws(() => roles.union('e2e', rows, 'success', context, 1), /Wrong architecture/);
+	// Each processor's cell that reports the other host.
+	for (const stage of ['e2e', 'build']) {
+		const rows = completed.all[stage].map((row) => structuredClone(row));
+		rows.find((row) => row.cell.architecture.endsWith('amd64')).host.architecture = 'arm64';
+		assert.throws(() => roles.union(stage, rows, 'success', context, 1), /Wrong architecture/);
+	}
+	const [apple] = roles.applePlan('e2e', context);
+	assert.equal(apple.architecture, 'arm64');
+	const prior = { context, chain: completed.all.e2e[0].prior };
+	const onHost = (architecture) => () =>
+		roles.record('e2e', apple, 'success', prior, context, { os: 'darwin', architecture }, 1);
+	assert.doesNotThrow(onHost('arm64'));
+	assert.throws(onHost('x64'), /Wrong architecture/);
 });
 check('successful earlier attempts survive a legitimate failed-jobs rerun', () => {
 	const rows = completed.all.testbuild.map((row) => structuredClone(row));
@@ -684,51 +657,43 @@ check('Unit lots are the module groups, each one complete stubbed cell', () => {
 		assert.throws(() => roles.selectUnitLot(name, context), /Missing or foreign human lot/);
 });
 check('E2E human lots retain native architectures and scoped manual roles', () => {
-	const push = [
+	const intel = [
 		'Virtual-keyboard replay (stubbed)',
 		'Managed Ollama build (macOS 15, Intel)',
 		'Native XCTest (macOS 15, Intel)',
-		'Managed Ollama (macOS 15, Intel)',
-		'Managed Ollama build (macOS 15, Apple silicon)',
-		'Managed Ollama (macOS 15, Apple silicon)',
-		'Launcher XCTest and native probes (macOS 26)',
-		'Tooltip canvas (macOS 15, Apple silicon)'
+		'Managed Ollama (macOS 15, Intel)'
 	];
-	assert.deepEqual(roles.displayPlan('e2e', context).matrix, { lot: push });
-	assert.deepEqual(
-		roles.displayPlan('e2e', { ...context, event_name: 'workflow_dispatch' }).matrix,
-		{
-			lot: [
-				...push,
-				'Archive update controls (macOS 26)',
-				'Lease silence (macOS 15, Apple silicon)',
-				'Lease silence (macOS 15, Intel)'
-			]
-		}
-	);
-	assert.deepEqual(
-		roles.displayPlan('e2e', { ...context, event_name: 'workflow_dispatch', release: true }).matrix,
-		{ lot: push }
-	);
+	const launcher = 'Launcher XCTest and native probes (macOS 26)';
+	const ollama = [
+		'Managed Ollama build (macOS 15, Apple silicon)',
+		'Managed Ollama (macOS 15, Apple silicon)'
+	];
+	const canvas = 'Tooltip canvas (macOS 15, Apple silicon)';
+	const lots = (change) => roles.displayPlan('e2e', { ...context, ...change }).matrix.lot;
+	const manual = { event_name: 'workflow_dispatch' };
+	assert.deepEqual(lots({}), [...intel, ...ollama, launcher, canvas]);
+	assert.deepEqual(lots(manual), [
+		...intel,
+		'Lease silence (macOS 15, Intel)',
+		...ollama,
+		launcher,
+		canvas,
+		'Archive update controls (macOS 26)',
+		'Lease silence (macOS 15, Apple silicon)'
+	]);
+	assert.deepEqual(lots({ ...manual, release: true }), [...intel, ...ollama, launcher, canvas]);
 });
 check('installed-app lots expose every exact scenario and release architecture', () => {
-	assert.deepEqual(roles.displayPlan('testbuild', context).matrix, {
-		lot: [
-			'Installed app: clean (macOS 15, Apple silicon)',
-			'Installed app: karabiner config (macOS 15, Apple silicon)',
-			'Installed app: upgraded, cold MLX bootstrap (macOS 26)',
-			'Cold native bootstrap (macOS 15, Apple silicon)'
-		]
-	});
-	assert.deepEqual(roles.displayPlan('testbuild', { ...context, release: true }).matrix, {
-		lot: [
-			'Installed app: clean, karabiner config (macOS 15, Apple silicon)',
-			'Installed app: upgraded, cold MLX bootstrap (macOS 26)',
-			'Installed app: clean, karabiner config (macOS 15, Intel)',
-			'Installed app: upgraded (macOS 15, Intel)',
-			'Cold native bootstrap (macOS 15, Apple silicon)'
-		]
-	});
+	for (const release of [false, true])
+		assert.deepEqual(roles.displayPlan('testbuild', { ...context, release }).matrix, {
+			lot: [
+				'Installed app: clean, karabiner config (macOS 15, Intel)',
+				'Installed app: upgraded (macOS 15, Intel)',
+				'Installed app: clean, karabiner config (macOS 15, Apple silicon)',
+				'Installed app: upgraded, cold MLX bootstrap (macOS 26)',
+				'Cold native bootstrap (macOS 15, Apple silicon)'
+			]
+		});
 });
 for (const [name, ctx] of [
 	['push', context],
@@ -738,7 +703,7 @@ for (const [name, ctx] of [
 	for (const stage of ['unit', 'e2e', 'testbuild']) {
 		check(name + ' ' + stage + ' maps each lot back to the complete old cell exactly once', () => {
 			const displayed = roles.displayPlan(stage, ctx);
-			const original = roles.plan(stage, ctx);
+			const original = [...roles.plan(stage, ctx), ...roles.applePlan(stage, ctx)];
 			assert.deepEqual(Object.keys(displayed), ['matrix', 'metadata']);
 			assert.deepEqual(Object.keys(displayed.matrix), ['lot']);
 			assert.equal(displayed.matrix.lot.length, original.length);
@@ -758,8 +723,8 @@ check(
 	'human-lot renderer refuses foreign roles, stages, native architectures and scenarios',
 	() => {
 		const selected = roles
-			.plan('e2e', context)
-			.find((cell) => cell.role === 'managed-ollama-native' && cell.architecture === 'arm64');
+			.applePlan('e2e', context)
+			.find((cell) => cell.role === 'managed-ollama-native');
 		assert.throws(() => roles.humanLot('unit', selected), /Unknown human lot stage or role/);
 		assert.throws(
 			() => roles.humanLot('e2e', { ...selected, architecture: 'host' }),
@@ -818,7 +783,12 @@ for (const [name, mutate] of [
 }
 check('whole lot metadata refuses a foreign profile and duplicate wire keys', () => {
 	assert.throws(
-		() => roles.selectLot(lotStage, selectedLot, lotPlan.metadata, context),
+		// The two profiles hold the same cells; their scenarios tell them apart.
+		() =>
+			roles.selectLot(lotStage, selectedLot, lotPlan.metadata, {
+				...context,
+				scenarios: ['clean', 'upgraded']
+			}),
 		/Complete human lot metadata map differs/
 	);
 	const { parseClosedJson } = require('../ci/dev-release-qualification.cjs');
@@ -1189,6 +1159,8 @@ function assertLiteralIntegration(source) {
 			outputs: {
 				e2e_matrix: '${{ steps.stage-plan.outputs.e2e_matrix }}',
 				e2e_ollama_build_matrix: '${{ steps.stage-plan.outputs.e2e_ollama_build_matrix }}',
+				apple_ollama_build_matrix: '${{ steps.stage-plan.outputs.apple_ollama_build_matrix }}',
+				apple_e2e_matrix: '${{ steps.stage-plan.outputs.apple_e2e_matrix }}',
 				e2e_metadata: '${{ steps.stage-plan.outputs.e2e_metadata }}'
 			}
 		},
@@ -1853,97 +1825,86 @@ function checkLaunchLotLoop(workflow) {
 		assert.equal(run.split(command).length, 2, command + ' runs once per scenario');
 	assert.ok(!names.includes('Install the package the way a user does'));
 }
+/** The launch cells of both profiles, on the fixture's scenarios and the real ones. */
+function checkLaunchCells() {
+	// Each processor family launches every scenario once across its lots, the last
+	// Apple silicon one on macOS 26; a release holds both families.
+	const families = {
+		appleSilicon: ['macos-15', 'macos-latest'],
+		intel: ['macos-15-intel']
+	};
+	const profile = (name) =>
+		JSON.parse(
+			require('node:child_process')
+				.execFileSync(
+					'python3',
+					[path.resolve(__dirname, '../diagnostics/macos_launch_gate.py'), '--print-matrix', name],
+					{ encoding: 'utf8' }
+				)
+				.trim()
+				.replace(/^scenarios=/, '')
+		);
+	for (const scenarios of [context.scenarios, profile('ci'), profile('release')]) {
+		const stage = roles.testbuildCells(scenarios);
+		const beside = roles.appleLaunches(scenarios);
+		assert.equal(stage.length + beside.length, 5, 'five macOS jobs, the runner budget');
+		const launches = [...stage, ...beside].filter((cell) => cell.role === 'launch');
+		for (const runners of Object.values(families))
+			assert.deepEqual(
+				launches
+					.filter((cell) => runners.includes(cell.runner))
+					.flatMap((cell) => roles.lotScenarios(cell.scenario)),
+				scenarios
+			);
+		assert.deepEqual(
+			[...new Set(launches.map((cell) => roles.HOSTS[cell.architecture].macos))].sort(),
+			['15', '26'],
+			'the launches cover macOS 15 and 26'
+		);
+		const newest = launches.filter((cell) => roles.macosName(cell.architecture) === 'macOS 26');
+		assert.deepEqual(
+			newest.map((cell) => cell.runner),
+			['macos-latest']
+		);
+		for (const cell of newest)
+			assert.ok(
+				roles
+					.lotScenarios(cell.scenario)
+					.every((name) => !['clean', 'karabiner_config'].includes(name)),
+				'no deferrable AppleEvent scenario launches on macOS 26'
+			);
+		assert.deepEqual(
+			beside.filter(roles.receivesColdBootstrap).map((cell) => [cell.role, cell.runner]),
+			[
+				['launch', 'macos-latest'],
+				['cold-bootstrap-native', 'macos-15']
+			],
+			'the cold bootstrap is received on macOS 26 and on macOS 15, once each'
+		);
+		assert.ok(!stage.some(roles.receivesColdBootstrap), 'Intel runs no MLX');
+	}
+}
 check(
 	'launch lots run every scenario once, four jobs at a time, from a proved fresh runner',
 	() => {
-		for (const [scenarios, runners, sizes] of [
-			[context.scenarios, 1, [1, 1, 1]],
-			[Array.from({ length: 11 }, (_, index) => 's' + index), 1, [3, 3, 2, 3]],
-			[Array.from({ length: 13 }, (_, index) => 's' + index), 2, [7, 6]],
-			[['clean'], 2, [1]]
+		for (const [scenarios, sizes] of [
+			[context.scenarios, [2, 1]],
+			[Array.from({ length: 13 }, (_, index) => 's' + index), [7, 6]],
+			[['clean'], [1]]
 		]) {
-			const lots = roles.launchLots(scenarios, runners);
+			const lots = roles.launchLots(scenarios);
 			assert.deepEqual(
 				lots.map((lot) => lot.length),
 				sizes
 			);
 			assert.deepEqual(lots.flat(), scenarios);
 		}
-		assert.throws(() => roles.launchLots(['a__b'], 1), /lot separator/);
-		assert.throws(() => roles.launchLots(['clean'], 3), /runner count/);
-		for (const release of [false, true]) {
-			const cells = roles.plan('testbuild', { ...context, release });
-			const launches = cells.filter((cell) => cell.role === 'launch');
-			assert.ok(launches.length <= 4, 'at most four launch jobs');
-			assert.deepEqual(
-				launches.flatMap((cell) => [cell.runner + '/' + roles.lotScenarios(cell.scenario)].flat()),
-				launches.map((cell) => cell.runner + '/' + roles.lotScenarios(cell.scenario))
-			);
-			// Each processor family launches every scenario once across its lots;
-			// Apple silicon spans macOS 15 and, for its last lot only, macOS 26.
-			const families = { appleSilicon: ['macos-15', 'macos-latest'], intel: ['macos-15-intel'] };
-			for (const family of release ? ['appleSilicon', 'intel'] : ['appleSilicon'])
-				assert.deepEqual(
-					launches
-						.filter((cell) => families[family].includes(cell.runner))
-						.flatMap((cell) => roles.lotScenarios(cell.scenario)),
-					context.scenarios
-				);
-			const host = launches.filter((cell) => cell.runner === 'macos-latest');
-			assert.equal(host.length, 1, 'exactly one launch lot runs on macOS 26');
-			assert.equal(
-				host[0],
-				launches.filter((cell) => families.appleSilicon.includes(cell.runner)).at(-1),
-				'the macOS 26 lot is the last Apple silicon lot'
-			);
-			assert.ok(
-				roles
-					.lotScenarios(host[0].scenario)
-					.every((name) => !['clean', 'karabiner_config'].includes(name)),
-				'no deferrable AppleEvent scenario launches on macOS 26'
-			);
-			assert.ok(cells.length <= 5, 'Install and launch holds at most five macOS jobs');
-			assert.deepEqual(
-				cells.filter(roles.receivesColdBootstrap).map((cell) => [cell.role, cell.runner]),
-				[
-					['launch', 'macos-latest'],
-					['cold-bootstrap-native', 'macos-15']
-				],
-				'the cold bootstrap is received on macOS 26 and on macOS 15, once each'
-			);
-		}
-		// The runner budget on the real profiles: five macOS jobs at once, on
-		// macOS 15 and 26, each scenario once per processor family.
-		for (const profile of ['ci', 'release']) {
-			const scenarios = JSON.parse(
-				require('node:child_process')
-					.execFileSync(
-						'python3',
-						[
-							path.resolve(__dirname, '../diagnostics/macos_launch_gate.py'),
-							'--print-matrix',
-							profile
-						],
-						{ encoding: 'utf8' }
-					)
-					.trim()
-					.replace(/^scenarios=/, '')
-			);
-			const cells = roles.testbuildCells(scenarios, profile === 'release');
-			assert.equal(cells.length, 5, profile + ': Install and launch holds five macOS jobs');
-			assert.deepEqual(
-				[...new Set(cells.map((cell) => roles.HOSTS[cell.architecture].macos))].sort(),
-				['15', '26'],
-				profile + ': Install and launch covers macOS 15 and 26'
-			);
-		}
+		assert.throws(() => roles.launchLots(['a__b']), /lot separator/);
+		checkLaunchCells();
 		// A deferrable scenario in the macOS 26 lot, or a single Apple silicon
 		// lot that would leave macOS 15 without a launch, refuses the plan.
-		assert.throws(
-			() => roles.testbuildCells(['upgraded', 'clean'], false),
-			/cannot run on macOS 26/
-		);
-		assert.throws(() => roles.testbuildCells(['upgraded'], false), /macOS 15 and a macOS 26 lot/);
+		assert.throws(() => roles.appleLaunches(['upgraded', 'clean']), /cannot run on macOS 26/);
+		assert.throws(() => roles.appleLaunches(['upgraded']), /macOS 15 and a macOS 26 lot/);
 		const workflow = YAML.parse(
 			fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
 		);
@@ -1979,7 +1940,13 @@ assert.equal(controls, 226, 'all prior 225 controls and the launch lot control e
 check('macOS cells name their version from one host table and refuse another', () => {
 	assert.deepEqual(
 		Object.fromEntries(Object.entries(roles.HOSTS).map(([key, host]) => [key, host.runner])),
-		{ stubbed: 'ubuntu-latest', arm64: 'macos-15', amd64: 'macos-15-intel', host: 'macos-latest' }
+		{
+			stubbed: 'ubuntu-latest',
+			arm64: 'macos-15',
+			amd64: 'macos-15-intel',
+			host: 'macos-latest',
+			host_amd64: 'macos-26-intel'
+		}
 	);
 	const ctx = { ...context, event_name: 'workflow_dispatch' };
 	for (const stage of ['e2e', 'testbuild']) {
@@ -1997,10 +1964,11 @@ check('macOS cells name their version from one host table and refuse another', (
 	);
 	const packaging = workflow.jobs['package-macos'];
 	assert.equal(packaging['runs-on'], build.runner);
+	assert.equal(build.runner, 'macos-26-intel');
 	assert.equal(packaging.name, 'Build (Ergoptia.app, ' + roles.macosName(build.architecture) + ')');
-	const launcher = roles.plan('e2e', context).filter((cell) => cell.role === 'launcher-native');
-	assert.equal(launcher.length, 1);
-	assert.equal(launcher[0].runner, build.runner, 'the launcher cell runs on the build host');
+	const e2e = [...roles.plan('e2e', context), ...roles.applePlan('e2e', context)];
+	const launcher = e2e.filter((cell) => cell.role === 'launcher-native');
+	assert.deepEqual([launcher[0].runner, launcher.length], ['macos-latest', 1]);
 	assert.ok(
 		workflow.jobs['e2e-hs'].steps.some(
 			(step) =>
@@ -2030,8 +1998,9 @@ check('macOS cells name their version from one host table and refuse another', (
 });
 assert.equal(controls, 227, 'all prior 226 controls and the macOS version control execute');
 
-// Build builds, packages and signs; its one test is the crash-on-launch smoke
-// test of the release archive, which gates the signature. Every test of the
+// Build builds, packages and signs. The shared action holds one test, the
+// crash-on-launch guard of the release archive, for a caller that starts it on the
+// build host; here every launch lot runs that guard. Every test of the
 // build host runs in the E2E launcher cell, and the cold MLX bootstrap in the
 // macOS 26 lot of Install and launch, from an application that lot builds.
 const BUILD_TESTS = [
@@ -2047,6 +2016,7 @@ const BUILD_TESTS = [
 	/_native_test\.py\b|_receiving(?:_test)?\.py\b/
 ];
 const BUILD_RECEIVERS = new Set(['Smoke test built Ergoptia.app (crash-on-launch guard)']);
+const LAUNCH_GUARD = 'Start the release archive as an installation (crash-on-launch guard)';
 const LOT_COLD_RECEIVER = 'Receive actual isolated cold native MLX bootstrap on macOS 26';
 /**
  * Follows the local composite actions a job runs, as GitHub does: the build of
@@ -2103,8 +2073,16 @@ check(
 		workflow.jobs['package-macos'].steps = withCompositeSteps(workflow.jobs['package-macos'].steps);
 		assert.ok(
 			workflow.jobs['package-macos'].steps.some((step) => BUILD_RECEIVERS.has(step.name)),
-			'Build keeps its crash-on-launch smoke test'
+			'the shared build keeps its crash-on-launch guard'
 		);
+		const call = workflow.jobs['package-macos'].steps.find((step) =>
+			step.uses?.endsWith('/build-macos')
+		);
+		assert.equal(call.with.launch_check, 'false', 'no panel answers on the build host');
+		const guard = workflow.jobs.launch.steps.find((step) => step.name === LAUNCH_GUARD);
+		assert.match(guard.if, /MACOS_STAGE_ROLE == 'launch' && \(inputs\.release && !cancelled\(\)\)/);
+		assert.match(guard.run, /macos-release-launch\.py/);
+		assert.match(guard.run, /exit "\$launch_status"/, 'its failure fails the lot');
 		assert.deepEqual(buildTestProblems(workflow), []);
 		const launcher = workflow.jobs['e2e-hs'].steps.filter((step) =>
 			(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'launcher-native'")
@@ -2195,6 +2173,27 @@ check(
 		}
 	}
 );
+// Outside a release, Build and every launch run after a red cell, and hand on no receipt.
+{
+	const unpublished = { release: false };
+	const needs = (tests, archives = 'success') => ({
+		'e2e-ollama-build': { result: archives },
+		'e2e-hs': { result: tests }
+	});
+	assert.equal(roles.brokenChain('build', needs('success'), unpublished), null);
+	assert.match(
+		roles.brokenChain('build', needs('failure'), unpublished),
+		/e2e-hs ended as failure/
+	);
+	assert.equal(roles.brokenChain('build', needs('failure'), { release: true }), null);
+	assert.throws(() => roles.brokenChain('build', { 'e2e-hs': { result: 'failure' } }, unpublished));
+	const built = (proven) => ({ 'package-macos': { result: 'success', outputs: { proven } } });
+	assert.equal(roles.brokenChain('testbuild', built('true'), unpublished), null);
+	assert.match(roles.brokenChain('testbuild', built('false'), unpublished), /earlier stage failed/);
+	assert.equal(roles.brokenChain('testbuild', built('false'), { release: true }), null);
+	// The other stages keep the strict chain: nothing starts the application there.
+	assert.equal(roles.brokenChain('e2e', needs('failure'), unpublished), null);
+}
 assert.equal(controls, 228, 'all prior 227 controls and the Build purity control execute');
 
 console.log('macos-stage-roles: ' + controls + ' controls passed');

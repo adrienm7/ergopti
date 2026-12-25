@@ -64,12 +64,14 @@ local ELLIPSIS = "\226\128\166"
 -- What can follow a complete name: a path separator, a quote, a line break
 local NAME_END_BYTE = "[\\/\"'\r\n]"
 
--- The bytes of an e-mail local part and of a domain
-local EMAIL_LOCAL = "[A-Za-z0-9%._%%%+%-]"
+-- The bytes of an e-mail local part, every byte of a non-ASCII character
+-- included (josé@), and of a domain
+local EMAIL_LOCAL = "[A-Za-z0-9%._%%%+%-\128-\255]"
 local EMAIL_DOMAIN = "[A-Za-z0-9%.%-]"
 
--- The bytes of the credential in front of the @ of a URL
-local URL_USERINFO = "[A-Za-z0-9%._~%%%+:=!%*%-]"
+-- The bytes that cannot be in the part of a URL that holds the credential and
+-- the host: the path, query or fragment starts there, or the text around the URL
+local URL_AUTHORITY_STOP = "[%s\"/\\?#]"
 
 -- The characters a bearer token is made of
 local BEARER_BYTE = "[A-Za-z0-9%._~%+/=%-]"
@@ -212,14 +214,19 @@ local function redact_tokens(text, rules)
 end
 
 --- Replaces the credential of a URL ("scheme://user:password@host"), keeping
---- the scheme and the host.
+--- the scheme and the host. A password can hold any character, an @ included, so
+--- the credential ends at the last @ before the path, as a browser reads it.
 --- @param text string
 --- @param rules table
 --- @return string
 local function redact_url_credentials(text, rules)
 	return replace_occurrences(text, "://", false, function(source, _, last)
-		local stop = run_end(source, last + 1, URL_USERINFO)
-		if stop <= last or not byte_is(source, stop + 1, "@") then return nil end
+		local stop, i = last, last + 1
+		while i <= #source and not byte_is(source, i, URL_AUTHORITY_STOP) do
+			if byte_is(source, i, "@") then stop = i - 1 end
+			i = i + 1
+		end
+		if stop <= last then return nil end
 		return "://" .. rules.secret_placeholder, stop
 	end)
 end
@@ -313,6 +320,23 @@ local function redact_bearer(text, rules)
 	end)
 end
 
+--- Returns the index of the last byte of a quoted value: the one before its
+--- closing quote, spaces and escaped quotes included. A value whose quote never
+--- closes (a shortened log line) ends with its line, never sooner: the rest of
+--- the line may still be the secret.
+--- @param source string
+--- @param from number Just after the opening quote.
+--- @param quote string The opening quote.
+--- @return number The value's last index, from - 1 when it is empty.
+local function quoted_value_end(source, from, quote)
+	local i = from
+	while i <= #source and source:sub(i, i) ~= quote and not byte_is(source, i, "[\r\n]") do
+		local escapes = byte_is(source, i, "\\") and i < #source and not byte_is(source, i + 1, "[\r\n]")
+		i = i + (escapes and 2 or 1)
+	end
+	return i - 1
+end
+
 --- Replaces the value of a key=value or "key": "value" secret, keeping the key.
 --- @param text string
 --- @param rules table
@@ -320,7 +344,8 @@ end
 local function redact_key_values(text, rules)
 	for _, key in ipairs(rules.secret_keys) do
 		text = replace_occurrences(text, key, true, function(source, first, last)
-			if byte_is(source, first - 1, WORD_BYTE) or byte_is(source, last + 1, WORD_BYTE) then
+			-- An underscore before the key only prefixes it (GITHUB_TOKEN)
+			if byte_is(source, first - 1, CHARSETS.alnum) or byte_is(source, last + 1, WORD_BYTE) then
 				return nil
 			end
 			local i = last + 1
@@ -328,10 +353,15 @@ local function redact_key_values(text, rules)
 			i = run_end(source, i, "[ \t]") + 1
 			if not byte_is(source, i, "[=:]") then return nil end
 			i = run_end(source, i + 1, "[ \t]") + 1
-			if byte_is(source, i, "[\"']") then i = i + 1 end
-			local stop = i
-			while stop <= #source and not byte_is(source, stop, VALUE_STOP) do stop = stop + 1 end
-			stop = stop - 1
+			local stop
+			if byte_is(source, i, "[\"']") then
+				i = i + 1
+				stop = quoted_value_end(source, i, source:sub(i - 1, i - 1))
+			else
+				stop = i
+				while stop <= #source and not byte_is(source, stop, VALUE_STOP) do stop = stop + 1 end
+				stop = stop - 1
+			end
 			if code_point_count(source:sub(i, stop)) < rules.secret_value_min_length then return nil end
 			return source:sub(first, i - 1) .. rules.secret_placeholder, stop
 		end)

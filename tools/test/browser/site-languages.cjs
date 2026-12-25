@@ -51,6 +51,8 @@ function describe() {
 		sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
 		links: links
 			.filter((link) => within(link) && !link.classList.contains('language'))
+			// A file to download is no page: it has no language to say.
+			.filter((link) => !link.hasAttribute('download'))
 			.map((link) => [link.pathname, link.hreflang])
 	};
 }
@@ -77,7 +79,6 @@ async function exercisePage(page, address, route, isTranslated) {
 	assert.deepEqual(seen.breakable, [], `${route} keeps its double signs with their words`);
 	for (const [pathname, hreflang] of seen.links) {
 		const target = local(pathname);
-		if (target.startsWith('/lab')) continue;
 		if (target === FRENCH || target.startsWith(`${FRENCH}/`))
 			assert.equal(hreflang, '', `${route} -> ${target} is in the page's language`);
 		else {

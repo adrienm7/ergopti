@@ -3,6 +3,7 @@
 import { catalogueEntries } from '#lib/server/catalogue.server.js';
 import { metricTable, ranking } from '#lib/server/data.server.js';
 import { pageHead } from '#lib/server/head.server.js';
+import { pairLinks } from '#lib/server/pairs.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { ROUTES } from '#lib/navigation.js';
 
@@ -36,10 +37,12 @@ export function load({ params }) {
 				...table,
 				ranking: ranking(
 					corpus,
-					table.rows.map((row) => row.id)
+					table.rows.map((row) => row.id),
+					params.lang
 				)
 			};
 		}),
+		pairs: pairLinks(params.lang),
 		entries: catalogueEntries(params.lang, ['layout'])
 	};
 }

@@ -45,7 +45,7 @@ ce qui a été vu.
 11. **Journaux.** Débogage › « Exporter les logs (zip) ». Attendu : une notification dit que les logs sont dans
     `~/Téléchargements` (ou `~/Downloads`), le gestionnaire de fichiers montre le fichier `Ergopti-logs_<date>.zip` et
     son chemin est dans le presse-papiers. À joindre à la fin : ce seul fichier `.zip` (les logs des trois derniers
-    jours, sans le texte tapé) et `journalctl --user -u ergopti-hotstrings -b > ~/ergopti-journal.txt`.
+    jours, sans le texte tapé) et `journalctl --user -u ergoptia -b > ~/ergopti-journal.txt`.
 
 ## To confirm on Linux
 
@@ -55,8 +55,18 @@ of them in `docs/field-reports/linux-<stamp>/todo_summary.md` (probe steps read 
 gestures in the terminal): coverage table, verdicts and what no run can test in
 [docs/tooling/linux-field-report-coverage.md](docs/tooling/linux-field-report-coverage.md). No machine is available
 yet; the first run also proves the field run without a click (53c1766514), the report marks, and `driver_reload`
-(one daemon restart under a real user manager). Container and CI proofs are not physical evidence.
+(one daemon restart under a real user manager). A container or CI run
+closes a point when it covers the whole of it; a run that covers a part only shortens its text
+([decision](docs/memory/maintainer-decisions.md), 2026-12-24).
 
+- [ ] <!-- field-point: new_catalogue_actions --> **New actions of the catalogue (2026-12-23):** on GNOME and KDE Plasma
+      under X11, bind each from the action picker. (1) Scrolls and clicks from a Ctrl shortcut: the page scrolls, never
+      zooms. (2) Halves, quarters and « center » with a GTK window (its shadow leaves no gap) and a Qt one, from a
+      maximized window too. (3) Sleep; log out, restart and shut down with an unsaved document: each asks first, and the
+      editor can still hold the session. (4) Wi-Fi and Bluetooth off, then on, without a password. (5) Under Wayland
+      the X11 ones are greyed with their reason, and « to the left screen » works. (6) « Read the selection aloud » reads
+      it and stops on the second press; « do not disturb » moves the desktop's own switch (Plasma: check both ways in its
+      notification settings); « show hidden files » in Nautilus, Dolphin and Thunar; « stop » in a music player.
 - [ ] <!-- field-point: offline_update_check --> **Offline update check is a calm notice (maintainer report 2026-12-18):** (1) Disconnect the network (`nmcli networking off`), then About › « Rechercher les mises à jour »: the window shows « Pas de connexion Internet » and its sentence, with neither « Signaler » nor « Ouvrir le journal du jour », and no error dialog opens. (2) The day's errors log gains no line (no « HTTP request failed » ERROR); the main log has an INFO « Check failed: offline, GitHub unreachable ». (3) Leave the network off past a background check and open the Versions window: no error dialog. (4) Reconnect and check again: the normal answer.
 - [ ] <!-- field-point: address_bar_retitle_keeps_word --> **A title change keeps the word being typed (maintainer, 2026-12-09: « ab » of « abc★ » was lost in an address bar):** add a personal hotstring « abc★ » → « alphabet ». In Firefox and Chromium, on X11 and on Wayland, click the address bar and type « abc★ » while the bar retitles the window (its suggestion list opens): « alphabet », nothing of « abc » left. The same in a page's search field that retitles its tab while you type. Then type « ab », Tab, « c★ »: « c’est » (Tab starts a word); the same with Shift+Tab, Enter and a click in another field, and after switching to another window. Cause: a retitle reset the engine and re-primed the field guard; an admitted, unprotected field keeps both now (`word_reset.focus_change_effect`).
 - [ ] <!-- field-point: keep_awake_wayland_region --> **Wayland region through the desktop's portal:** on GNOME 46+ Wayland and Plasma 6 Wayland with neither grim, slurp, gnome-screenshot nor spectacle installed: Ctrl+O and « Anti-veille › Bibliothèque… » › « Ajouter un bouton… » open the desktop's own region selector (the portal); draw a region: the text reaches the clipboard, the button's thumbnail appears, and no copy is left in `~/Pictures`. Escape in the selector ends it with nothing shown and no second selector. The log names each step: `Region capture: Wayland session, 4 tool(s) to try.`, then `Region captured with portal.` or `Region selection cancelled in portal.`. Uninstall `gdbus` (libglib2.0-bin) on a test VM: the next tool is tried and logged; with no tool at all the window shows « Not saved: capture_tool_missing. » and Ctrl+O its failure notice. On X11: maim, GNOME's or KDE's tool draws the region.
@@ -70,6 +80,15 @@ yet; the first run also proves the field run without a click (53c1766514), the r
 - [ ] <!-- field-point: game_chat_mode --> **Game mode and chat mode (maintainer decision, 2026-12-07):** Arch KDE Plasma Wayland, the emulation over `fr`, `us` added to the layouts; list a QWERTY-only SDL game in « Touches de jeu », chat keys « T, Enter ». (1) Focus it: the session switches to `us`, WASD moves, digits are native, no hotstring fires, its tap-holds are skipped. (2) T: the chat opens with nothing typed, the « Chat : Ergopti » notification shows, the layout goes back to `fr`; type « é è ê ç » and a hotstring ending on Enter. (3) Enter: sent, game mode, `us`, WASD moves. (4) Enter then Escape: cancelled, WASD moves. (5) Open the chat, AltGr+`: game mode, the ` never reaches the game. (6) Open the chat, Alt+Tab away: that application types Ergopti on `fr`; back: game mode on `us`. (7) « physical » with the Ergopti XKB layout installed: chat mode switches to it and back. (8) No QWERTY layout listed: the submenu shows the no-QWERTY reason and nothing switches. (9) An application in « Applications sans hotstrings » expands nothing, the dictionary and AI still work there.
 - [ ] <!-- field-point: log_export_zip --> **« Exporter les logs (zip) » (maintainer, 2026-11-25):** Débogage › « Exporter les logs (zip) » writes one `Ergopti-logs_<date>_<time>.zip` to the Downloads folder (the Desktop without one), shows it in the file manager, puts its path on the clipboard and says so in a notification; `unzip -l` lists the day logs and errors files of the last three days, `bootstrap.log` and `crash_reports/*.json` when they exist and nothing else, and no expanded hotstring text appears in it (`unzip -p <zip> | grep -c "Auto-expand: '"` is 0). The old `ErgoptiPlus_<topic>.log` files are gone from `~/.local/state/ergoptia/logs` after the first start.
 - [ ] <!-- field-point: user_workflows --> **User workflows (maintainer, 2026-11-25):** Shortcuts › « Workflows personnalisés… » opens the workflow window; create a workflow (type text, wait 500 ms, send Ctrl+A, notification), test-run it (each step is highlighted in turn), assign it to a shortcut slot, a gesture and a tap-hold key, and to a hotstring « ;wf1 » (the trigger is erased, the workflow runs) and a hotstring « ;wf2 » with « Effacer le déclencheur » unticked (« ;wf2 » and its end character stay, then the workflow runs); Escape stops a running « wait 10 s »; pressing the shortcut twice runs it once; add a shell step: it runs with no prompt; export it, delete it, import the file: its shell step is refused with a notice until « Approve » in the editor (or an edit of the step); a step that fails (open a missing file) stops with a notice naming it. On GNOME, KDE and COSMIC (X11 and Wayland). Run once a workflow with one step of every kind that does not read the screen (`send_keys`, `type_text`, `wait`, `open` of an app, a URL and a file, `focus_app`, `clipboard_get`, `clipboard_set`, `mouse_move`, `mouse_click`, `run_action`, `notify`, `shell`, `set_variable`, `if` on « app_front » and on « matches », `repeat`): each takes effect in order, and a `{{copied}}` set by `clipboard_get` is typed by `type_text`.
+- [ ] <!-- field-point: workflow_action_values --> **Workflow steps with a value (2026-12-23):** in the workflow window
+      add « Run an Ergopti action » steps: « Search the web », « Wrap with » and one AI action (« Choose the value… » opens the
+      same prompt as a shortcut's), « Run a program » (any installed one, by its full path) and « Run a custom workflow ». Run it: each step acts, the
+      nested workflow ends before the next step, and Escape stops both. « Shut down » asks first. Export it, import it
+      again: the program waits for « Approve ».
+- [ ] <!-- field-point: menu_row_entries --> **Menu rows named by their entry (2026-12-23):** in the action picker choose
+      « Run a menu command » and bind: a section of a hotstring category (« off »), « open the file » of a category, a
+      wrap symbol and an AI prompt profile. Each one does what its menu row does. Rename the section in its file, or
+      delete the custom symbol: the shortcut now says that the entry is no longer in the menu.
 - [ ] <!-- field-point: user_workflow_screen_steps --> **User workflow screen steps (maintainer, 2026-11-25):** on a window showing a button captured in the editor and the word « Envoyer »: `wait_for` the image and the text each end as soon as they show, and stop the run after `timeout_ms` with the « not found » notice naming the step when absent; `click_target` clicks the button by image and by text (left, right and middle) and the pointer lands on it; `capture` full, window and region (drawn by hand; Escape in the selection stops the run) stores a PNG path that a `notify` « {{shot}} » shows and that opens; `ocr` full, window and region puts the text read in its variable (type it into an editor); an `if` « visible » runs its « then » when the target shows and its « else » when not. On X11 and on GNOME and KDE Wayland; without `tesseract` an `ocr` step stops with the OCR notice naming it.
 - [ ] <!-- field-point: tray_suspend_row --> **« Suspendre » row (maintainer, 2026-11-24):** the tray menu shows « ⏸︎ Suspendre » right above « Recharger »; click it: the row is ticked, the header reads paused and a hotstring no longer expands; click it again, or the paused header row: the daemon resumes and the row is unticked.
 - [ ] <!-- field-point: configuration_titles --> **Configuration titles (maintainer, 2026-11-24):** the Configuration submenu reads « — Réinitialisation — » over the restore and clear rows, « — Fichiers et assistant — » over « Nettoyer config.toml », the paths and the wizard, « — Réseau — » over the download proxy and « — Accessibilité — » over the window font and spacing, each title greyed and each group set apart by one separator.
@@ -93,7 +112,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       the red row « L’extension GNOME Shell d’Ergopti ne signale pas le focus », whose click says to enable it, and the
       log has one « sends no focus report (inactive, state inactive) » line; turn it back on: the row leaves at the
       next menu open and the log says « reports focus again (after inactive) ». On a GNOME newer than the extension's
-      `shell-version` list the row says to update Ergopti+ (out_of_date); right after a first install, before a new
+      `shell-version` list the row says to update Ergoptia (out_of_date); right after a first install, before a new
       login, it says to log out and back in (absent). Note what a GNOME Shell that lists the extension active but
       sends nothing does: the row should appear 10 s after start (silent).
 - [ ] <!-- field-point: physical_acceptance --> Physical acceptance: evdev/uinput grabs, polkit, autostart, Wayland
@@ -116,17 +135,19 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       ([receipts](docs/audits/linux-container-proofs/2026-11-10-layouts/README.md)). With Neo 2 emulated
       (2026-11-20), Caps Lock holds Mod3 and AltGr Mod4, also with a user tap-hold or remap on either key: the
       tap-hold engine runs before the hook's `onHeldModifierKey`.
+      « Disposition des raccourcis » (2026-12-24), on AZERTY then on QWERTY, Ergopti emulated: Ctrl+C,
+      V, X, Z are on the keys of that keyboard in a GTK and a Qt window, Super+L locks on its L; the keys type Ergopti;
+      « Cette disposition » gives its own shortcuts back.
 - [ ] <!-- field-point: owned_gtk_host --> Owned GTK host: tap delay row and every tray dialog (ca680655d7), group
       restore and clear, open target, Backspace word start.
 - [ ] <!-- field-point: physical_shortcut_delivery --> Physical shortcut delivery (LIN-004): on a real keyboard under
       the evdev grab, a bound key is suppressed exactly once, no other owner (tap-hold, layer, hotstring, magic key)
-      acts on it, and the action's output reaches the focused window; the editor's capture and save (the picker
-      window) work.
+      acts on it, and the action's output reaches the focused window.
 - [ ] <!-- field-point: predictions_stop --> Predictions stop on activity: with a slow model, during the spinner move
       the mouse, turn the wheel, touch the touchpad (absolute pad and relative pad), switch window (the 250 ms poll),
       press F5: each cancels and hides. The validation digits and the navigation chords keep a shown prediction.
 - [ ] <!-- field-point: local_server_rows_paused --> Local server rows while paused (EDD-1, `edd1-local-server-rows`):
-      with LM Studio or oMLX running and listed in the model selector page's API group, pause Ergopti+: the server's
+      with LM Studio or oMLX running and listed in the model selector page's API group, pause Ergoptia: the server's
       models stay listed and live; choose one, then set an address (« Local server at another address ») and a key: each
       is saved at once and the page shows the choice, its rows without actions until the resume. « Search for local
       servers again » shows the paused notification once and probes nothing: no « probed » log line while paused, «
@@ -143,6 +164,12 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       MB/s on the shared WSL before the ancestry reuse and 82 MB/s after it in the cloud container, with 0.7 install
       ancestor walks per chunk instead of 14.2; a download far below the line rate points at the per-chunk fences
       again.
+- [ ] <!-- field-point: gnome_paste_wait --> **A pasted character releases the keyboard at once on GNOME's Wayland (2026-12-24):**
+      with a layout that lacks « é » (us), make the hotstring « e'★ » → « é » and type « re'★sume'★ » fast in Text
+      Editor (GTK 4), Firefox, Chromium and LibreOffice Writer: « résumé », no letter lost or moved, and no visible
+      pause after each « é ». The driver sees the paste from the caret of the field instead of waiting 120 ms; in a
+      field without accessibility (a terminal, a game) the pause stays and the text is still right. A Ctrl+V right
+      after gives what was copied before.
 - [ ] <!-- field-point: clipboard_manager_hint --> Pasted text kept out of clipboard managers (2026-11-24): on KDE
       Plasma with Klipper (X11, then Wayland) and on GNOME X11 with GPaste or CopyQ, expand a hotstring that pastes
       (a long one or one with emoji) and run an LLM paste: the manager's history does not list the payload, while a
@@ -150,12 +177,12 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       owner on this session ».
 - [ ] <!-- field-point: tray_host_missing --> No tray host (TRAY-03, fixed 2026-11-21): on GNOME (Wayland, then X11)
       without the AppIndicator extension, start the daemon with `--tray`: about 15 s after « Tray icon created » a
-      window « Ergopti+ has no tray icon on this desktop » and a notification say it in the configured language and
+      window « Ergoptia has no tray icon on this desktop » and a notification say it in the configured language and
       name `gnome-shell-extension-appindicator`, and the log holds « No tray host (watcher false, host nil, XEmbed tray
       false) ». Then enable the extension, log in again: nothing is said and the log holds « Tray host present ». On
       KDE Plasma and on an X11 panel with only an XEmbed tray (i3bar, an old XFCE panel), nothing is said either. On
-      GNOME and KDE, left-click and right-click the icon (both open the menu?) and let Orca read it: « Ergopti+ », then
-      « Ergopti+ (paused) » after a pause.
+      GNOME and KDE, left-click and right-click the icon (both open the menu?) and let Orca read it: « Ergoptia », then
+      « Ergoptia (paused) » after a pause.
 - [ ] <!-- field-point: update_windows --> Updates and download windows (UPD-02 to UPD-09, 2026-11-21), on a
       standalone install offered a newer release, Orca on: About > Check for updates; Orca reads « Checking for
       updates… » then the answer without a focus move, and Escape closes the window. Click Update: the bar moves with
@@ -191,7 +218,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
 - [ ] <!-- field-point: tray_icon_missing --> Missing tray logo (TRAY-05, 2026-11-21): on a desktop with a tray host,
       in a copy of the install, move `_shared/tray/data/ergopti_tray_paused.png` away and start the daemon with
       `--tray`: running, the usual logo; pause: the panel draws the themed warning sign, not the running logo, Orca
-      reads « Ergopti+ (paused, icon file missing, reinstall Ergopti+) » in the configured language, and the log
+      reads « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in the configured language, and the log
       holds one error naming the file, not one per pause; resume: the logo comes back. Put the file back.
 - [ ] <!-- field-point: pickers_prompts --> Pickers and prompts (PCK-03, PCK-04, PCK-06, PCK-09, 2026-11-21), Orca
       on: AI > Generation > Context length > Other value…, type « 250,5 » then Save: the window stays open and Orca
@@ -296,7 +323,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       menu from the keyboard (GNOME with its extension, KDE): Orca reads « Ergopti+ », and « Ergopti+ (en pause) »
       once paused (the icon's description, set since the third pass); every item runs. 2. The GTK dialogs (text
       entry, entry with choices, list): Orca reads each field with its caption, and a dialog opened without a
-      title is « Ergopti+ » in Alt+Tab. 3. Studio and the other WebKit windows: title read, focus inside the page
+      title is « Ergoptia » in Alt+Tab. 3. Studio and the other WebKit windows: title read, focus inside the page
       on open, Tab walks every control. 4. With the screen reader on (Super+Alt+S, so
       `org.gnome.desktop.a11y.applications screen-reader-enabled` is true): a hotstring preview and an AI
       prediction are spoken when they appear (the window is an AT-SPI notification named by its rows; check
@@ -360,15 +387,15 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       the desktop (no window) and on a fullscreen video.
 - [ ] <!-- field-point: wm_session_startup --> Startup without graphical-session.target (fixed 2026-11-25): on Xfce,
       Cinnamon, Openbox and i3 (X11) and on sway without uwsm, run `install.sh` from the session: it prints that the
-      session never starts graphical-session.target, leaves `~/.config/autostart/ergopti-hotstrings.desktop` and no
-      enabled unit (`systemctl --user is-enabled ergopti-hotstrings` says disabled). Log out and in: the tray icon
-      appears on Xfce, Cinnamon and Openbox; on i3 and sway it appears once `exec ~/.local/bin/ergopti-hotstrings`
+      session never starts graphical-session.target, leaves `~/.config/autostart/ergoptia-standalone.desktop` and no
+      enabled unit (`systemctl --user is-enabled ergoptia` says disabled). Log out and in: the tray icon
+      appears on Xfce, Cinnamon and Openbox; on i3 and sway it appears once `exec ~/.local/bin/ergoptia`
       is in their configuration. `systemctl --user show-environment` lists the session's DISPLAY (and
       WAYLAND_DISPLAY on sway only), and a later GNOME login on the same account starts one daemon, not two.
 - [ ] <!-- field-point: unit_start_limit --> Bounded restarts (fixed 2026-11-25): with the .deb installed, unload
       uinput and block it (`sudo modprobe -r uinput`, then a `blacklist uinput` file) and log in: the notification
       naming /dev/uinput appears at most five times in two minutes, then `systemctl --user status
-      ergopti-hotstrings` shows the unit failed with « start request repeated too quickly ». Clicking Quit in a
+      ergoptia` shows the unit failed with « start request repeated too quickly ». Clicking Quit in a
       healthy session brings no icon back.
 - [ ] <!-- field-point: opensuse_rpm --> The .rpm on openSUSE (fixed 2026-11-25): on Tumbleweed and on Leap 15.6
       (GNOME), `sudo zypper install ./ErgoptiPlus-linux-x86_64.rpm` resolves without a missing-package problem and
@@ -400,6 +427,12 @@ yet; the first run also proves the field run without a click (53c1766514), the r
 - [ ] <!-- field-point: optimot_download --> **Optimot, a layout the app only downloads:** « Autres… » greys Optimot and says to install it first; the
       layout manager shows its author and licence, then downloads it; « Utiliser » then types it, its dead keys included.
       A dead key pressed twice (its locked mode) works for one character only through XKB: say whether the emulation keeps it on.
+- [ ] <!-- field-point: metrics_vault --> **Metrics vault on GNOME Keyring, KWallet and without a store:** with statistics recorded by 1.2.0, update and
+      type for two minutes: a notification asks to note the recovery code, `metrics/vault.key` exists, and no typed text is
+      readable in `data.sql` once the log says that the vault pass is finished. With the store locked, then without
+      `secret-tool`: no password question opens, the menu says « not encrypted », the statistics go on; unlock it: the
+      line leaves within two minutes. Then the same without a store after an update from
+      1.2.0 with its encryption on: the menu says « former encryption », and no typed text is readable in `data.sql`.
 
 ## Layout matrix plan (code work)
 

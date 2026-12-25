@@ -31,7 +31,10 @@
 <div class="hero wrap">
 	<h1>{t('home.hero.title')}</h1>
 	<p class="lead">{t('home.hero.lead')}</p>
-	<div class="actions">
+	<div
+		class="actions"
+		data-geometry-intended="two-looks: the page's one download is larger than its tools"
+	>
 		<MainDownload windows={data.windows} />
 		<a class="more" {...link(ROUTES.layout)}>{t('home.hero.layout')}</a>
 	</div>

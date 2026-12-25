@@ -14,7 +14,7 @@
  *    pushes change: the part runs again, whole, and the plan names the red.
  *    Failed, cancelled and timed out all count as red; a job that never ran
  *    says nothing.
- * 2. Nightly and manual runs of dev count too: a red the nightly run finds is
+ * 2. Manual runs of dev count too: a red a complete run finds is
  *    carried by the next push, and its greens need no second run.
  * 3. A run a newer push replaced while it waited has no job, so it changes no
  *    entry: its files still count from the older proof.

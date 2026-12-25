@@ -270,6 +270,74 @@ helpers.describe("The shared tap_hold.toml on macOS (tap-hold-shared-file)", fun
 		end)
 	end)
 
+	helpers.it("reads the keys set apart as macOS binds them (keyboards-apart-read)", function()
+		with_folder(function(f)
+			write(f.path, '[tap_hold.keys.caps_lock]\ntap_action = "copy"\n\n'
+				.. '[keyboards.046d_c31c.keys.CapsLock]\ntap_action = "enter"\nhold_modifier = "ctrl"\ntime_activation_seconds = 0.3\n\n'
+				.. '[keyboards.046d_c31c.keys.AltLeft]\ntap_action = "copy"\n\n[keyboards.046d_c31c.keys.KeyA]\ntap_action = "copy"\n\n'
+				.. '[keyboards.046d_c31c.keys.MediaPlayPause]\ntap_action = "cut"\n\n[keyboards.046d_c31c.keys.BrowserStop]\ntap_action = "cut"\n\n'
+				.. '[keyboards.046d_c31c.chords]\nctrl_shift_KeyA = "enter"\nctrl_ShiftLeft = "copy"\nshift_ctrl_KeyB = "copy"\n\n'
+				.. '[keyboards.built_in.keys.CapsLock]\nenabled = false\n\n[keyboards.desk.keys.CapsLock]\ntap_action = "cut"\n')
+			local state = f.load()
+			local caps_only = { optional = { "caps_lock" } }
+			helpers.assert_eq(state.keyboards_apart["046d_c31c"], {
+				keys = { caps_lock = { tap = "return", hold = "ctrl", timeout_ms = 300 }, left_option = { tap = "copy", hold = "none" },
+					KeyA = { tap = "copy", hold = "none" }, MediaPlayPause = { tap = "cut", hold = "none" } },
+				definitions = {
+					{ id = "KeyA", label = "KeyA", added = true, typing = true, from = { key_code = "a", modifiers = caps_only } },
+					{ id = "MediaPlayPause", label = "MediaPlayPause", added = true, typing = true,
+						from = { consumer_key_code = "play_or_pause", modifiers = caps_only } } },
+				chords = { { name = "ctrl_shift_KeyA", mods = { ctrl = true, shift = true }, tap = "return",
+					from = { key_code = "a", modifiers = caps_only } } } })
+			helpers.assert_eq(state.keyboards_apart.built_in, { keys = { caps_lock = { tap = "none", hold = "none" } }, definitions = {}, chords = {} })
+			local all = require("tap_hold.engine.keyboards_apart").all_bindings(state)
+			helpers.assert_eq(all.caps_lock.tap, "copy")
+			helpers.assert_eq(all["tap_hold__046d_c31c__caps_lock"].tap, "return", "a reader of every binding meets it")
+			helpers.assert_eq(all["tap_hold__046d_c31c__ctrl_shift_KeyA"].tap, "return", "a chord's too")
+			local named = false
+			for _, line in ipairs(f.warnings) do named = named or line:find("keyboards.desk", 1, true) ~= nil end
+			helpers.assert_true(named, "a keyboard with no model name is named: " .. table.concat(f.warnings, " | ") .. " / " .. table.concat(f.errors, " | "))
+			write(f.path, '[tap_hold.keys.caps_lock]\ntap_action = "copy"\n')
+			state = f.load()
+			helpers.assert_nil(state.keyboards_apart)
+			helpers.assert_eq(require("tap_hold.engine.keyboards_apart").all_bindings(state), state.tap_hold_config)
+		end)
+	end)
+
+	helpers.it("a delay refused on one keyboard is named and follows the global one (keyboards-apart-delay)", function()
+		with_folder(function(f)
+			write(f.path, '[keyboards.046d_c31c.keys.CapsLock]\ntap_action = "copy"\ntime_activation_seconds = 99\n')
+			helpers.assert_eq(f.load().keyboards_apart["046d_c31c"].keys, { caps_lock = { tap = "copy", hold = "none" } })
+			helpers.assert_contains(table.concat(f.warnings, "\n"), "keyboards.046d_c31c.keys.CapsLock.time_activation_seconds")
+		end)
+	end)
+
+	helpers.it("a change of one keyboard's keys keeps every other line of the file (keyboards-editor-save)", function()
+		with_folder(function(f)
+			local rest = '# My keys\n[_meta]\nschema_version = 1\n\n[tap_hold.keys.caps_lock]\ntap_action = "copy" # the best one\n'
+			write(f.path, rest .. '\n[keyboards.046d_c31c]\nname = "Pad"\n\n[keyboards.046d_c31c.keys.KeyA]\ntap_action = "copy"\n')
+			local state = f.load()
+			state.edit_document = function(document)
+				document.keyboards["046d_c31c"].keys.KeyB = { tap_action = "cut" }
+				document.keyboards["046d_c31c"].keys.KeyA = nil
+			end
+			helpers.assert_eq(f.config.save_user_config(state, f.path), true)
+			local saved = Fixture.read(f.path)
+			helpers.assert_eq(saved:sub(1, #rest), rest, "the comments stay")
+			helpers.assert_eq(Fixture.decode(saved).keyboards, { ["046d_c31c"] = { name = "Pad", keys = { KeyB = { tap_action = "cut" } } } })
+			helpers.assert_eq(f.load().keyboards_apart["046d_c31c"].keys.KeyB, { tap = "cut", hold = "none" })
+		end)
+	end)
+
+	helpers.it("a first change creates the file with that keyboard alone (keyboards-editor-save)", function()
+		with_folder(function(f)
+			local state = f.load()
+			state.edit_document = function(document) document.keyboards = { built_in = { chords = { ctrl_KeyA = "copy" } } } end
+			helpers.assert_eq(f.config.save_user_config(state, f.path), true)
+			helpers.assert_eq(Fixture.decode(Fixture.read(f.path)).keyboards, { built_in = { chords = { ctrl_KeyA = "copy" } } })
+		end)
+	end)
+
 	helpers.it("a macOS reset replaces macOS's keys and keeps the Linux-only ones (tap-hold-shared-file)", function()
 		with_folder(function(f)
 			write(f.path, assert(read(CORPUS .. "linux_written.toml")))

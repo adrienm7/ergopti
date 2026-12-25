@@ -2,7 +2,7 @@
 type: term
 slug: zmk
 locale: fr
-translates: '50f72517eae7'
+translates: 'da290d40f6c6'
 title: ZMK
 term: ZMK
 aliases: [micrologiciel ZMK, ZMK Firmware]
@@ -17,7 +17,7 @@ et l’appairage avec plusieurs appareils.
 
 Une [keymap](term:keymap) ZMK est un fichier devicetree nommé `<keyboard>.keymap`. Chaque
 [couche](term:layer) y est une liste d’associations, une par touche, et chaque association
-appelle un « comportement »{en: behaviour}. Ainsi, `&kp A` presse A, et `&mt LSHIFT D` est une
+appelle un « comportement »{en: behavior}. Ainsi, `&kp A` presse A, et `&mt LSHIFT D` est une
 touche [mod-tap](term:mod-tap), qui tape D sur un appui bref et joue le rôle de Maj quand elle est
 maintenue.
 

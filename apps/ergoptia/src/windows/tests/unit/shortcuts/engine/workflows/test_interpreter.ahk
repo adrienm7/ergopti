@@ -41,7 +41,7 @@ _TWFM_InterpreterVectors() {
 		Id := Vector["id"]
 		Valid := WorkflowValidate(Vector["workflow"], Catalogue, Timings)
 		AssertTrue(Valid["ok"], Id . " is not a valid workflow: " . _TWFM_Show(Valid))
-		Digest := WorkflowShellDigest(Vector["workflow"])
+		Digest := WorkflowShellDigest(Vector["workflow"], Catalogue)
 		Options := Map("workflow", Vector["workflow"], "catalogue", _TWFM_WithLimits(Catalogue, Vector.Get("limits", 0)),
 			"timeouts", Timeouts)
 		if Vector.Has("approved_digest")

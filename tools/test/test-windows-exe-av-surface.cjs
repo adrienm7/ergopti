@@ -32,6 +32,7 @@ const {
 	SITES_PATH,
 	TEXT_MEMBER
 } = require('../ci/windows-exe-av-surface.cjs');
+const { compactSource } = require('../build/compact-bundle-sources.cjs');
 const { compareKnownDebt, withOrdinals } = require('./lib/known-debt.cjs');
 
 const root = path.resolve(__dirname, '../..');
@@ -550,8 +551,9 @@ assert.ok(
 );
 
 // 12. The tracked bundle holds its ceilings before any Windows build: the
-// bundle members are the builder's selection copied verbatim, so a script or a
-// locale that adds a P/Invoke declaration or a SendInput mention fails here
+// bundle members are the builder's selection, less the comments it takes out
+// (read with them, a site only a comment held was named here and gone from the
+// exe, which refused the Windows build of 2026-12-24), so a script or a locale that adds a P/Invoke declaration or a SendInput mention fails here
 // instead of on the compiled exe (the 17e9011468 Windows build exceeded both).
 const bundlePython = [
 	['python3', []],
@@ -568,12 +570,15 @@ const listing = childProcess.spawnSync(
 	{ cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
 );
 assert.equal(listing.status, 0, listing.stderr);
-const trackedMembers = JSON.parse(listing.stdout)
-	.files.filter((file) => TEXT_MEMBER.test(file.arcname))
-	.map((file) => ({
-		name: file.arcname,
-		text: fs.readFileSync(path.join(root, file.source), 'utf8')
-	}));
+const selection = JSON.parse(listing.stdout);
+const compacted = new Set(selection.compacted);
+const shippedText = ({ source }) => {
+	const text = fs.readFileSync(path.join(root, source), 'utf8');
+	return compacted.has(source) ? compactSource(source, text) : text;
+};
+const trackedMembers = selection.files
+	.filter((file) => TEXT_MEMBER.test(file.arcname))
+	.map((file) => ({ name: file.arcname, text: shippedText(file) }));
 assert.ok(trackedMembers.length > 0, 'the bundle selection lists text members');
 assert.deepEqual(
 	checkSection('bundle', trackedMembers.map((member) => member.text).join('\n'), policy.bundle)

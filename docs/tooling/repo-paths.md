@@ -67,7 +67,7 @@ baseline shrinks. A root the public map serves moves inside the folder that
 serves it, so the generators that derive its URLs still resolve it. A module
 root (a folder with `module.json`) is never movable: its folder is its name.
 
-`.github/workflows/rename-drill.yml` runs it nightly and on every `dev` push
+`.github/workflows/rename-drill.yml` runs it in every complete run of CI and on every `dev` push
 that changes `manifest/`, the mover or the drill: a Linux job moves and
 regenerates (some generators need Linux tools) and keeps the moved tree
 (`--emit`), then a Windows job (`--moved <tar> --platform windows`: the
@@ -135,6 +135,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `hotstrings_web`                 | `packages/features/hotstrings-web`                                       | `{packages}/features/hotstrings-web`                       |
 | `hotstrings`                     | `packages/features/hotstrings`                                           | `{packages}/features/hotstrings`                           |
 | `hotstrings.catalog`             | `packages/features/hotstrings/catalog`                                   | `{hotstrings}/catalog`                                     |
+| `actions.catalog`                | `packages/features/actions/catalog`                                      | `{packages}/features/actions/catalog`                      |
 | `keyviz`                         | `packages/layout/keyviz`                                                 | `{packages}/layout/keyviz`                                 |
 | `format`                         | `packages/layout/format`                                                 | `{packages}/layout/format`                                 |
 | `generator`                      | `packages/layout/generator`                                              | `{packages}/layout/generator`                              |
@@ -155,5 +156,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `layouts.windows_installers`     | `packages/layout/layouts/catalog/platforms/windows`                      | `{layouts}/catalog/platforms/windows`                      |
 | `layouts.macos_bundles`          | `packages/layout/layouts/catalog/platforms/macos/bundles`                | `{layouts}/catalog/platforms/macos/bundles`                |
 | `layouts.macos_archive`          | `packages/layout/layouts/catalog/platforms/macos/archive`                | `{layouts}/catalog/platforms/macos/archive`                |
+| `dictionary.package`             | `packages/features/dictionary`                                           | `{packages}/features/dictionary`                           |
+| `apps.package`                   | `packages/features/apps`                                                 | `{packages}/features/apps`                                 |
+| `clipboard.package`              | `packages/services/clipboard`                                            | `{packages}/services/clipboard`                            |
 
 <!-- END GENERATED: repo-paths table -->

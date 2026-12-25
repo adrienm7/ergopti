@@ -16,11 +16,11 @@ with the component, with no download.
 	import { onMount } from 'svelte';
 	import {
 		characterName,
-		keyboardLabels,
 		keyboardLook,
 		loadKeyboardLocale,
 		loadReferenceModel
 	} from '#lib/keyboard/siteKeyboard.js';
+	import { keyboardLabels } from '#lib/keyboard/keyboardLabels.js';
 	import { illustrationOptions } from '#lib/keyboard/referenceLayouts.js';
 
 	/** The drawing's id, for its element (keyboard_<id>). */

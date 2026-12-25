@@ -88,7 +88,7 @@ global _DriverDir := _AppDir . "\windows"
 #Include ../../core/ui/engine/native_dialogs.ahk
 #Include ../../core/ui/engine/style.ahk
 #Include ../../_generated/app_dirs.ahk
-#Include ../../apps/engine/folders.ahk
+#Include ../../core/fs/engine/app_folders.ahk
 #Include ../../settings/engine/migration/legacy_folder_migration.ahk
 #Include ../../core/logger/engine/wall_clock.ahk
 #Include ../../core/logger/engine/logger.ahk
@@ -123,6 +123,7 @@ global HSE_CONSUMED_DELIMITERS := HSE_TerminatorDefaultConsumedDelimiters()
 #Include ../../menu/engine/manifest_reader.ahk
 #Include ../../layouts/engine/registry/ergopti.ahk
 #Include ../../layouts/engine/accented_shortcuts.ahk
+#Include ../../layouts/engine/shortcut_layout.ahk
 #Include ../../../_shared/settings/data/features/number_row_policy.ahk
 #Include ../../../_shared/settings/data/features/layout_rows_policy.ahk
 #Include ../../layouts/engine/registry/shift_caps.ahk

@@ -1440,6 +1440,16 @@ function M.build(ctx)
 		[ConfigKeys.COMMAND.EDIT_NAV_LAYER] = function()
 			return require("layouts.ui.layout_manager").open_editor_on_nav({ karabiner = karabiner })
 		end,
+		[ConfigKeys.COMMAND.HOME_ROW_OPEN] = function()
+			return require("tap_hold.ui.home_row").open(karabiner, function(mutate)
+				return commit_menu_setting(karabiner, "Home row modifiers", mutate, update_menu)
+			end)
+		end,
+		[ConfigKeys.COMMAND.KEYBOARDS_EDITOR_OPEN] = function()
+			return require("tap_hold.ui.keyboards_editor").open(karabiner, function(mutate)
+				return commit_menu_setting(karabiner, "Keyboards editor", mutate, update_menu)
+			end)
+		end,
 	}
 
 	local render_ctx = {}

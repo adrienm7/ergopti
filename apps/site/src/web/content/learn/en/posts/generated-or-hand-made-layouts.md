@@ -3,17 +3,17 @@ type: post
 slug: generated-or-hand-made-layouts
 locale: en
 title: 'Generated or hand-made? Halmak, Graphite and Gallium'
-summary: Some layouts are found by a computer search, some are built by hand, and most are a mix. Halmak came from a genetic algorithm, Graphite from an analyser run plus months of hand-tuned punctuation, and Gallium from hand work on finger columns. The search finds letters well; people still decide what the score cannot see.
-description: How much of Halmak, Graphite and Gallium came from an optimiser, where hand work still won, and what Ergopti's Optimiser leaves to the designer.
+summary: Some layouts are found by a computer search, some are built by hand, and most are a mix. Halmak came from a genetic algorithm, Graphite from an analyzer run plus months of hand-tuned punctuation, and Gallium from hand work on finger columns. The search finds letters well; people still decide what the score cannot see.
+description: How much of Halmak, Graphite and Gallium came from an optimizer, where hand work still won, and what Ergopti's Optimizer leaves to the designer.
 related_terms:
-  - layout-optimiser
+  - layout-optimizer
   - simulated-annealing
-  - layout-analyser
+  - layout-analyzer
   - effort-model
   - weighted-score
   - corpus
 related:
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
   - post:how-ergopti-scores-a-layout
   - post:column-composition
   - post:reading-a-layout-readme-critically
@@ -80,17 +80,17 @@ last_reviewed: 2026-12-21
 Can a computer design a keyboard layout? Partly. A program can try millions of
 letter arrangements and keep the one that scores best. But it only knows the
 score it was given. Three English layouts show the range: Halmak was found by a
-genetic algorithm, Graphite came from an analyser and then months of hand
+genetic algorithm, Graphite came from an analyzer and then months of hand
 tuning, and Gallium was mostly built by hand. Here is what each method did
 well, and where people still had to step in.
 
 ## What a generator actually does
 
-A [layout optimiser](term:layout-optimiser) is a search. It starts from some
+A [layout optimizer](term:layout-optimizer) is a search. It starts from some
 arrangement, swaps keys, measures the result on a [corpus](term:corpus) with a
-[layout analyser](term:layout-analyser), and keeps the swaps that help. The
+[layout analyzer](term:layout-analyzer), and keeps the swaps that help. The
 article on
-[keyboard layout optimisation](article:what-is-keyboard-layout-optimisation)
+[keyboard layout optimization](article:what-is-keyboard-layout-optimization)
 explains the methods, such as
 [simulated annealing](term:simulated-annealing) and genetic algorithms.
 
@@ -133,15 +133,15 @@ that number in detail.
 
 What did the search get right? Exactly what it measured: effort-weighted
 travel. What did it miss? Rolls, skipgrams and redirects were not in the
-fitness. Several independent analysers later gave Halmak a much higher
+fitness. Several independent analyzers later gave Halmak a much higher
 same-finger rate than recent community layouts. The layout also swaps `C` and
 `V` against QWERTY, which breaks the copy and paste shortcuts. Nothing in the
 score knew about shortcuts.
 
-## Graphite: the analyser wins on letters, the human on punctuation
+## Graphite: the analyzer wins on letters, the human on punctuation
 
 Graphite is by the GitHub user `rdavison`. Its README says it "was generated
-through an algorithm", Oxey's analyser Oxeylyzer. In its default settings,
+through an algorithm", Oxey's analyzer Oxeylyzer. In its default settings,
 Oxeylyzer produces the Sturdy layout. The author had "a few nitpicks" with
 Sturdy, so they forked Oxeylyzer and changed its code "to try to filter out a
 few bigrams I felt were problematic". After several attempts, that gave the
@@ -152,19 +152,19 @@ months" trying letter swaps "to see whether Oxeylyzer's decisions were
 justified". The conclusion is striking: "I concluded that I was _not_ smarter
 than Oxeylyzer, and ended up reverting nearly all my swaps."
 
-But not all of them. The README names two limits of the analyser: it "does not
+But not all of them. The README names two limits of the analyzer: it "does not
 consider punctuation layers" and it "does not consider the impact of modifier
 keys such as `shift`". Two examples followed:
 
 1. Around 70 words per minute on prose, `."` (a full stop, then a quote that
-   needs Shift) turned out to be a frequent, uncomfortable pair. The analyser
+   needs Shift) turned out to be a frequent, uncomfortable pair. The analyzer
    could not see it, because it ignores Shift.
 2. Moving `.` to the pinky fixed that, but hurt in code. In `Belt.List.Set`,
    `.` is followed by a capital, so the pinky had to go from `.` straight to
    right Shift. The author moved `.` back to the middle finger.
 
 The author also kept every symbol on the same Shift level as on QWERTY. A fully
-optimised layout they had used before put `{` under `3`, so the browser
+optimized layout they had used before put `{` under `3`, so the browser
 shortcut `Cmd + {` became `Cmd + Shift + 3`, which takes a screenshot on macOS.
 That is another thing a letter score does not measure.
 
@@ -174,8 +174,8 @@ letters, and the human fixed what the model left out.
 ## Gallium: designed column by column
 
 Gallium, by GalileoBlues, "takes inspiration from nerps and tries to improve on
-it in comfort and speed". Its README names no analyser and no corpus. Its
-decisions are written as reasons, not as an optimiser's output. One example is
+it in comfort and speed". Its README names no analyzer and no corpus. Its
+decisions are written as reasons, not as an optimizer's output. One example is
 putting `H` as the index letter of the vowel hand, to lower rolls, raise
 alternation and bring the hands closer to balance. Later swaps are argued
 from frequency: `X` and `Q` swapped because `QX` "never occurs" and `XQ`
@@ -194,9 +194,9 @@ hand around columns, landed close to each other. Our reading, not the
 designers' claim: with similar goals and similar data, both methods head for
 the same few good arrangements.
 
-## What Ergopti's Optimiser leaves to the designer
+## What Ergopti's Optimizer leaves to the designer
 
-The [Optimiser in Ergopti Lab](page:lab-optimise) is built on the lessons
+The [Optimizer in Ergopti Lab](page:lab-optimise) is built on the lessons
 above. It scores every arrangement with the same engine and the same settings
 as the Comparer, so it measures nothing by itself. The post
 [how Ergopti scores a layout](post:how-ergopti-scores-a-layout) describes that
@@ -205,7 +205,7 @@ score. Several choices are left to you on purpose:
 - **What may move.** By default only letters move. Digits, punctuation,
   symbols, the AltGr level and a dead key's layer each have their own switch,
   off by default. This mirrors Graphite's experience: punctuation is where
-  analysers are weakest.
+  analyzers are weakest.
 - **What must stay.** You can pin keys, keep letters such as `z x c v` on their
   QWERTY keys, or keep a letter's Ctrl shortcut on its QWERTY key while the
   letter moves. Halmak paid for not doing that.
@@ -215,7 +215,7 @@ score. Several choices are left to you on purpose:
   keys is also available.
 - **Whether to bother.** When a run ends, the page scores the existing layouts
   of its library on the same corpus and says whether one of them would already
-  do the job, or how far the optimised layout leads.
+  do the job, or how far the optimized layout leads.
 
 The search methods include late acceptance (the default), simulated annealing,
 hill climbing, tabu search and a genetic algorithm. Given the same start,
@@ -224,7 +224,7 @@ everywhere, so it can be checked.
 
 Ergopti itself was not generated. Its genesis page tells a long hand-made
 evolution from Optimot through many numbered versions. Its changelog even
-records version 2.1, where `C` and `G` swapped although the analysers scored
+records version 2.1, where `C` and `G` swapped although the analyzers scored
 the change a little worse, because the designer found it more comfortable in
 use.
 

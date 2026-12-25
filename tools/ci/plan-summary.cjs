@@ -13,6 +13,7 @@
 
 const UnitScope = require('./unit-scope.cjs');
 const CommonScope = require('./common-scope.cjs');
+const { COMPLETE_ONLY } = require('./complete-only.cjs');
 const { LANE_TITLES } = require('./part-plan.cjs');
 
 /**
@@ -37,9 +38,8 @@ function summaryTable(scope, { lanes, site, common, features }, reds) {
 		'Scope: ' +
 			(scope.narrow
 				? 'narrowed to the changed files (' + scope.reason + ')'
-				: 'full (' + scope.reason + ')') +
+				: 'complete (' + scope.reason + ')') +
 			'.',
-		'A nightly full run on dev catches what a narrowed run left out.',
 		'',
 		row('Part', 'Decision', 'Why'),
 		row('---', '---', '---')
@@ -70,6 +70,13 @@ function summaryTable(scope, { lanes, site, common, features }, reds) {
 			: 'No feature domain touched.',
 		''
 	);
+	if (scope.narrow)
+		lines.push(
+			'Left to the complete run of CI (main, a prerelease, or a manual run):',
+			'',
+			...COMPLETE_ONLY.map((check) => '- ' + check),
+			''
+		);
 	return lines.join('\n');
 }
 

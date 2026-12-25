@@ -174,20 +174,24 @@ test('another layout of the library types its own characters', () => {
 	);
 });
 
-test('the frame takes ?layout= and the former anchors, in French, one spelling on both sides', async () => {
+test('the frame takes ?layout= and the former anchors, in the page’s language, one spelling on both sides', async () => {
 	const link = await import(
 		pathToFileURL(path.join(repoPaths.abs('site'), 'lib', 'js', 'tryLink.js')).href
 	);
 	const page = 'https://x/ui/layout_try/index.html';
-	assert.equal(link.trySrc(page, '', ''), page + '?lang=fr');
-	assert.equal(link.trySrc(page, '?layout=bepo&other=1', ''), page + '?lang=fr&layout=bepo');
+	assert.equal(link.trySrc(page, 'fr', '', ''), page + '?lang=fr');
+	assert.equal(link.trySrc(page, 'en', '', ''), page + '?lang=en');
+	assert.equal(link.trySrc(page, 'fr', '?layout=bepo&other=1', ''), page + '?lang=fr&layout=bepo');
 	assert.equal(
-		link.trySrc(page, '?layout=ergopti', '#input-text'),
+		link.trySrc(page, 'fr', '?layout=ergopti', '#input-text'),
 		page + '?lang=fr&layout=ergopti#input-text'
 	);
-	assert.equal(link.trySrc(page, '', '#keyboard_emulation'), page + '?lang=fr#keyboard_emulation');
 	assert.equal(
-		link.trySrc(page, '', '#elsewhere'),
+		link.trySrc(page, 'fr', '', '#keyboard_emulation'),
+		page + '?lang=fr#keyboard_emulation'
+	);
+	assert.equal(
+		link.trySrc(page, 'fr', '', '#elsewhere'),
 		page + '?lang=fr',
 		'an unknown anchor is not handed on'
 	);
@@ -208,20 +212,16 @@ test('the site lists the tab, frames the page and redirects the former page ther
 	const nav = await import(
 		pathToFileURL(path.join(repoPaths.abs('site'), 'lib', 'js', 'siteNavigation.js')).href
 	);
-	assert.ok(
-		nav.LAB_PAGES.some((entry) => entry.route === '/lab/essayer' && entry.label === 'Essayer'),
-		'the Studio tab bar lists « Essayer »'
-	);
 	const essayer = nav.LAYOUT_PAGES.find((entry) => entry.label === 'Essayer');
-	assert.deepEqual([essayer.route, essayer.query], ['/lab/essayer', 'layout=ergopti']);
-	assert.equal(nav.LEGACY_PAGES['/ergopti/utilisation'].target, '/lab/essayer?layout=ergopti');
+	assert.deepEqual([essayer.route, essayer.query], ['/fr/lab/essayer', 'layout=ergopti']);
+	assert.equal(nav.LEGACY_PAGES['/ergopti/utilisation'].target, '/fr/lab/essayer?layout=ergopti');
 	assert.equal(
 		nav.legacyTarget(nav.LEGACY_PAGES['/utilisation'], '#input-text'),
-		'/lab/essayer?layout=ergopti#input-text'
+		'/fr/lab/essayer?layout=ergopti#input-text'
 	);
 	assert.equal(
-		nav.resolveWithQuery('/lab/essayer?layout=ergopti', (route) => '/dev' + route),
-		'/dev/lab/essayer?layout=ergopti'
+		nav.resolveWithQuery('/fr/lab/essayer?layout=ergopti', (route) => '/dev' + route),
+		'/dev/fr/lab/essayer?layout=ergopti'
 	);
 	assert.equal(
 		nav.resolveWithQuery('/lab', (route) => '/dev' + route),
@@ -248,26 +248,27 @@ test('the site lists the tab, frames the page and redirects the former page ther
 	};
 	assert.equal(
 		forward('/ergopti/utilisation', 'https://x/dev/ergopti/utilisation'),
-		'/dev/lab/essayer?layout=ergopti'
+		'/dev/fr/lab/essayer?layout=ergopti'
 	);
 	assert.equal(
 		forward('/ergopti/utilisation', 'https://x/ergopti/utilisation/?a=1#input-text'),
-		'/lab/essayer?layout=ergopti&a=1#input-text'
+		'/fr/lab/essayer?layout=ergopti&a=1#input-text'
 	);
 	assert.equal(
 		forward('/utilisation', 'https://x/utilisation#keyboard_emulation'),
-		'/lab/essayer?layout=ergopti#keyboard_emulation'
+		'/fr/lab/essayer?layout=ergopti#keyboard_emulation'
 	);
-	assert.equal(
-		forward('/utilisation', 'https://x/utilisation#linux'),
-		'/ergopti/installation#linux'
+	assert.equal(forward('/utilisation', 'https://x/utilisation#linux'), '/fr/download#linux');
+	const site = repoPaths.abs('site');
+	const route = read(
+		path.join(site, 'routes', '(site)', '[[lang=language]]', 'lab', 'essayer', '+page.svelte')
 	);
-	const route = read(path.join(repoPaths.abs('site'), 'routes', 'lab', 'essayer', '+page.svelte'));
+	assert.ok(route.includes('folder="layout_try"'), 'the tab frames the page');
+	const frame = read(path.join(site, 'lib', 'islands', 'lab', 'index.js'));
 	assert.ok(
-		route.includes("asset('ergopti_plus/_shared/ui/layout_try/index.html')"),
-		'the tab frames the page'
+		frame.includes('data.type === TRY_LAYOUT_MESSAGE'),
+		'the tab follows the layout picked'
 	);
-	assert.ok(route.includes('TRY_LAYOUT_MESSAGE'), 'the tab follows the layout picked');
 	const former = read(
 		path.join(repoPaths.abs('site'), 'routes', 'ergopti', 'utilisation', '+page.svelte')
 	);

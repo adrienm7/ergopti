@@ -45,6 +45,7 @@ local i18n = require("core.i18n.engine.i18n")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local NativeDialog = require("core.ui.ui.native_dialog")
 local FileSelection = require("core.fs.engine.file_selection")
+local SessionActions = require("gestures.engine.session_actions")
 local Timings = require("core.timing.engine.timings")
 local SystemCommands = require("core.process.engine.system_commands")
 
@@ -63,17 +64,21 @@ local quote = ShellRunner.quote
 -- ==================================
 -- ==================================
 
---- Reads the active X11 window into `$win` and the process owning it into
---- `$pid`. `$PPID` is the daemon (the shell that runs this is its child): its
---- own windows are refused, as are pid 0 and 1, so the action can neither kill
---- the driver nor init. The desktop and the panels (EWMH DESKTOP and DOCK
---- windows) are refused too: they belong to the desktop shell (plasmashell,
---- xfdesktop…), which a clean SIGTERM exit leaves gone for the session.
-local ACTIVE_WINDOW_OWNER = "win=$(@{xdotool} getactivewindow 2>/dev/null)"
+--- Reads the active X11 window into `$win`. The desktop and the panels (EWMH
+--- DESKTOP and DOCK windows) are refused: they belong to the desktop shell
+--- (plasmashell, xfdesktop…) and are no window of the user's.
+local ACTIVE_WINDOW = "win=$(@{xdotool} getactivewindow 2>/dev/null)"
 	.. ' && kind=$(@{xprop} -id "$win" _NET_WM_WINDOW_TYPE 2>/dev/null)'
 	.. ' && case "$kind" in *_NET_WM_WINDOW_TYPE_DESKTOP*|*_NET_WM_WINDOW_TYPE_DOCK*) false;; esac'
-	.. ' && pid=$(@{xdotool} getwindowpid "$win" 2>/dev/null)'
+
+--- The same, with the process owning the window into `$pid`. `$PPID` is the daemon (the shell that runs this
+--- is its child): its own windows are refused, as are pid 0 and 1, so the action can neither kill the driver
+--- nor init. A clean SIGTERM exit of the desktop shell would leave it gone for the session.
+local ACTIVE_WINDOW_OWNER = ACTIVE_WINDOW .. ' && pid=$(@{xdotool} getwindowpid "$win" 2>/dev/null)'
 	.. ' && [ "$pid" -gt 1 ] && [ "$pid" != "$PPID" ]'
+
+--- The same for an action that signals nobody: a window without a pid (old X clients, games) is accepted.
+local ACTIVE_WINDOW_OF_ANOTHER = ACTIVE_WINDOW .. ' && [ "$(@{xdotool} getwindowpid "$win" 2>/dev/null)" != "$PPID" ]'
 
 --- The shell command that signals `$pid`, read with `$win` beforehand, only
 --- while `$win` still belongs to it.
@@ -118,7 +123,6 @@ M.EJECT_ALL_DISKS = '@{lsblk} -nrpo NAME,TYPE,RM,HOTPLUG 2>/dev/null | while rea
 	.. ' [ -n "$mnt" ] || continue; @{udisksctl} unmount -b "$part" </dev/null || exit 1; done'
 	.. ' && @{udisksctl} power-off -b "$dev" </dev/null; done'
 
-
 --- Every action this module runs as one fixed shell command, by action id.
 M.COMMANDS = {
 	-- wmctrl -m reports the EWMH "showing the desktop" mode; -k sets it.
@@ -138,6 +142,8 @@ M.COMMANDS = {
 	eject_all_disks = M.EJECT_ALL_DISKS,
 	quit_frontmost_app = window_signal("TERM"),
 	force_quit_frontmost = window_signal("KILL"),
+	minimize_window = '@{xdotool} windowminimize "$win"',
+	always_on_top_toggle = '@{wmctrl} -i -r "$win" -b toggle,above',
 }
 
 --- What an action of COMMANDS reads before it runs, by action id: the state
@@ -146,6 +152,8 @@ M.COMMANDS = {
 M.TARGETS = {
 	quit_frontmost_app = ACTIVE_WINDOW_OWNER,
 	force_quit_frontmost = ACTIVE_WINDOW_OWNER,
+	minimize_window = ACTIVE_WINDOW,
+	always_on_top_toggle = ACTIVE_WINDOW_OF_ANOTHER,
 }
 
 --- The actions of COMMANDS that read a state and write the one derived from
@@ -210,17 +218,6 @@ end
 -- ======= 2/ Handlers ==============
 -- ==================================
 -- ==================================
-
---- The emoji choosers open_emoji_picker tries, in order. Linux desktops share
---- none: KDE Plasma ships plasma-emojier, GNOME's IBus answers `ibus emoji`
---- (the panel its text fields open on Ctrl+.), and Smile is the chooser the
---- other desktops install. Each picks an emoji and copies it, so the user
---- pastes it where they were typing.
-M.EMOJI_PICKERS = {
-	{ binary = "plasma-emojier", command = "@{plasma-emojier}" },
-	{ binary = "ibus", command = "@{ibus} emoji" },
-	{ binary = "smile", command = "@{smile}" },
-}
 
 --- The colour pickers pick_color tries, by session, in order. Each lets the
 --- user click a pixel and leaves its #RRGGBB on the clipboard, as the macOS
@@ -344,6 +341,16 @@ function M.create_new_text_file(folder, write_new)
 	return nil
 end
 
+--- Places the active window (gestures/adapters/window_placement.lua).
+--- @param action string A zone id, or center_window.
+local function place_window(action)
+	return require("gestures.adapters.window_placement").run(action, {
+		shell = ShellRunner, screens = require("gestures.adapters.pointer_warp"),
+		settle_ms = Timings.ms("gestures", "window_unmaximize_settle_ms"),
+		after = require("core.events.timer_scheduler").after,
+	})
+end
+
 --- Actions that need more than one fixed command, by action id. Each
 --- receives { run_background = fn(cmd), clipboard = adapter, emit_combo = fn,
 --- sleep_ms = fn } from the executor.
@@ -359,6 +366,8 @@ M.HANDLERS = {
 	teleport_mouse = function(deps)
 		require("gestures.adapters.pointer_warp").teleport_mouse({ run_background = deps.run_background, notify = notify })
 	end,
+	-- X11 window moves (gestures/adapters/window_placement.lua); Wayland refuses.
+	center_window = function() return place_window("center_window") end,
 	-- X11 overlay (gestures/engine/pointer_spotlight.lua); Wayland refuses.
 	spotlight_mouse = function() require("gestures.engine.pointer_spotlight").spotlight_mouse() end,
 	-- Backgrounded, the command's failure is invisible: with none of the
@@ -376,16 +385,6 @@ M.HANDLERS = {
 	end,
 	hotstring_palette = function()
 		return require("core.ui.ui.webview_manager").open_app("hotstring_palette")
-	end,
-	open_emoji_picker = function(deps)
-		local command = M.first_installed(M.EMOJI_PICKERS, ShellRunner.has_command)
-		if not command then
-			Logger.error(LOG, "open_emoji_picker: none of %s is installed — no emoji chooser opened.",
-				binaries(M.EMOJI_PICKERS))
-			return
-		end
-		Logger.info(LOG, "Opening the emoji chooser.")
-		deps.run_background(command)
 	end,
 	pick_color = function(deps)
 		local session = (os.getenv("WAYLAND_DISPLAY") or "") ~= "" and "wayland" or "x11"
@@ -473,5 +472,29 @@ M.HANDLERS = {
 		end)
 	end,
 }
+
+-- The session, the radios and the applications to open (gestures/engine/session_actions.lua).
+for action, command in pairs(SessionActions.COMMANDS) do M.COMMANDS[action] = command end
+for action in pairs(SessionActions.SERIALIZED) do M.SERIALIZED[action] = true end
+for action, applications in pairs(SessionActions.APPLICATIONS) do
+	M.HANDLERS[action] = function(deps)
+		local command = M.first_installed(applications, ShellRunner.has_command)
+		if not command then
+			Logger.error(LOG, "%s: none of %s is installed — nothing opened.", action, binaries(applications))
+			return
+		end
+		Logger.info(LOG, "Running %s.", action)
+		deps.run_background(command)
+	end
+end
+
+-- The voice, « do not disturb » and the hidden files (gestures/engine/desktop_state_actions.lua).
+for action, handler in pairs(require("gestures.engine.desktop_state_actions").HANDLERS) do
+	M.HANDLERS[action] = function(deps) deps.notify, deps.timings, deps.has_command = notify, Timings, ShellRunner.has_command; return handler(deps) end
+end
+
+for zone_action in pairs(require("shortcuts.engine.actions.window_zones").ZONES) do
+	M.HANDLERS[zone_action] = function() return place_window(zone_action) end
+end
 
 return M

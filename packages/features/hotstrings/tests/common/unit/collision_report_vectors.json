@@ -10,6 +10,44 @@
 	},
 	"vectors": [
 		{
+			"id": "an-exact-identity-entry-is-a-mask",
+			"description": "An entry that matches its written casing alone masks too: iPhone, typed as written, hides phone.",
+			"records": [
+				{
+					"trigger": "iPhone",
+					"output": "iPhone",
+					"auto": false,
+					"exact": true,
+					"priority": 10,
+					"label": "names.brands",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "phone",
+					"output": "telephone",
+					"auto": false,
+					"exact": false,
+					"priority": 10,
+					"label": "words.long",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [],
+				"masks": [
+					{
+						"trigger": "iPhone",
+						"label": "names.brands",
+						"hidden": "phone",
+						"hidden_label": "words.long"
+					}
+				],
+				"line": "Hotstring collisions: 0 overridden, 1 masked; 'iPhone' names.brands masks 'phone' words.long (mask)."
+			}
+		},
+		{
 			"id": "same-trigger-equal-priority-registration-order-wins",
 			"description": "Two bundled sections register ordi★ with different outputs: the first registered wins.",
 			"records": [
@@ -324,8 +362,8 @@
 			}
 		},
 		{
-			"id": "identity-does-not-mask-a-higher-priority-rule",
-			"description": "A shorter entry of a higher priority still beats the identity.",
+			"id": "identity-masks-a-shorter-rule-of-higher-priority",
+			"description": "The longer identity masks a shorter entry whatever its priority.",
 			"records": [
 				{
 					"trigger": "prochaine",
@@ -350,8 +388,15 @@
 			],
 			"expected": {
 				"overrides": [],
-				"masks": [],
-				"line": ""
+				"masks": [
+					{
+						"trigger": "prochaine",
+						"label": "french_autocorrection.typos",
+						"hidden": "aine",
+						"hidden_label": "personal.mine"
+					}
+				],
+				"line": "Hotstring collisions: 0 overridden, 1 masked; 'prochaine' french_autocorrection.typos masks 'aine' personal.mine (mask)."
 			}
 		},
 		{

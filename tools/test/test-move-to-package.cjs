@@ -27,7 +27,8 @@ const {
 	mountsOf,
 	ignoreMounts,
 	rewriteProse,
-	rekey
+	rekey,
+	refuseIgnored
 } = require('../maintainer/move-to-package.cjs');
 
 const TRACKED = ['app/_shared/f/data/a.json', 'app/_shared/f/data/b.ahk', 'app/win/f/engine/x.ahk'];
@@ -78,7 +79,7 @@ assert.deepEqual(mountsOf(SPLIT, 'f'), [
 const IGNORE =
 	'# Package mounts: copies\n# of a package.\n**/_shared/a/\n# Owned elsewhere.\nb.md\n';
 assert.equal(
-	ignoreMounts(IGNORE, ['app/_shared/a', 'app/win/f/engine', 'app/win/one.ahk'], 'app'),
+	ignoreMounts(IGNORE, ['app/_shared/a/', 'app/win/f/engine/', 'app/win/one.ahk'], 'app'),
 	IGNORE.replace('**/_shared/a/\n', '**/_shared/a/\n**/win/f/engine/\n**/win/one.ahk\n')
 );
 assert.throws(() => ignoreMounts('b.md\n', ['app/a'], 'app'), /no « # Package mounts » block/);
@@ -109,6 +110,13 @@ assert.deepEqual(
 	{ phase: { 'pkg/f/code/windows/engine/x.ahk': 2 }, reason: { 'app/z': 1 } },
 	'one table per rule'
 );
+
+// A tracked file Git ignores would never reach the mount: the move stops first.
+assert.throws(
+	() => refuseIgnored(['app/win/f/engine/x.ahk', 'old.md'], files),
+	/tracked but ignored.*app\/win\/f\/engine\/x\.ahk\.$/
+);
+assert.doesNotThrow(() => refuseIgnored(['old.md'], files));
 
 // Every prepared move still plans on today's tree.
 const prepared = repoPaths.abs('tools.maintainer', 'package-moves');

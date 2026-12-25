@@ -12,6 +12,8 @@
  * ==============================================================================
  */
 
+import { COMPARER_LINK_PARAMS } from './comparerLink.js';
+
 /** The three products, in the header and home page order (maintainer, 2026-11-14). */
 export const PRODUCTS = Object.freeze([
 	Object.freeze({
@@ -35,7 +37,7 @@ export const PRODUCTS = Object.freeze([
 	}),
 	Object.freeze({
 		id: 'lab',
-		route: '/lab',
+		route: '/fr/lab',
 		menuLabel: 'Lab',
 		name: 'Ergopti Lab',
 		icon: 'img/logo/studio.svg',
@@ -56,27 +58,15 @@ export const LAYOUT_PAGES = Object.freeze([
 		summary: 'La disposition et ses principes : distances, SFBs, alternance, roulements, symboles.'
 	}),
 	Object.freeze({
-		route: '/lab/essayer',
+		route: '/fr/lab/essayer',
 		query: 'layout=ergopti',
 		label: 'Essayer',
 		summary: 'Taper avec la disposition dans le navigateur, dans Ergopti Lab.'
-	}),
-	Object.freeze({
-		route: '/ergopti/installation',
-		label: 'Installation',
-		summary: 'Télécharger et installer la disposition sur Windows, macOS et Linux.'
-	}),
-	Object.freeze({
-		route: '/ergopti/benchmarks',
-		label: 'Benchmarks',
-		summary: 'Comparer la disposition aux autres sur des corpus français, anglais et code.'
-	}),
-	Object.freeze({
-		route: '/ergopti/informations',
-		label: 'Informations',
-		summary: 'Genèse, autocritiques, historique des versions, licence et contact.'
 	})
 ]);
+
+/** What changed in each version of the layout. */
+export const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
 
 /** Sub-pages of the Ergoptia section (French source labels, translated by its i18n). */
 export const ERGOPTIA_PAGES = Object.freeze([
@@ -95,47 +85,6 @@ export const ERGOPTIA_PAGES = Object.freeze([
 		route: '/ergoptia/installation',
 		label: 'Installation',
 		summary: 'Démarrer en quelques étapes et télécharger pour Windows, macOS ou Linux.'
-	})
-]);
-
-/**
- * Tabs of Ergopti Lab: the editor, the layout comparison, the layout
- * optimizer and the typing try (maintainer, 2026-11-21).
- */
-export const LAB_PAGES = Object.freeze([
-	// Each tab's icon: the app window's (layout_editor_window/index.html), a
-	// 24 × 24 stroke path, decorative beside the tab's text.
-	Object.freeze({
-		route: '/lab',
-		label: 'Éditer',
-		icon: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'
-	}),
-	Object.freeze({
-		route: '/lab/comparer',
-		label: 'Analyser',
-		icon: 'M4 20V11M10 20V4M16 20v-7M2 20h20'
-	}),
-	Object.freeze({
-		route: '/lab/optimiser',
-		label: 'Optimiser',
-		// A tab of the analyser's own bar, inside the frame: the Lab's bar shows
-		// the analyser as the current tab on this address, which stays its own.
-		within: '/lab/comparer',
-		icon: 'M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8zM18 14l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z'
-	}),
-	Object.freeze({
-		route: '/lab/essayer',
-		label: 'Essayer',
-		// A keyboard: its frame, two rows of keys and the space bar.
-		icon: 'M3 7h18v10H3zM6 10h1M9 10h1M12 10h1M15 10h1M18 10h1M8 14h8'
-	}),
-	Object.freeze({
-		route: '/lab/ergotype',
-		// The typing trainer is a product of its own: the tab shows its name
-		// from manifest/products.json (../+layout.svelte), never typed here.
-		product: 'trainer',
-		// A stopwatch: its dial, its hand and its button.
-		icon: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2.5M10 2h4'
 	})
 ]);
 
@@ -171,34 +120,70 @@ const ERGOPTI_PLUS_ANCHORS = Object.freeze({
 	'ep-faq': `${APP}/help`
 });
 
+/** The former French pages about the layout, whose French pages of the new site say the same. */
+const FORMER_BENCHMARKS = Object.freeze({
+	target: '/fr/compare',
+	anchors: Object.freeze({}),
+	// The page framed the Comparer, and a comparison was shared as its address: the settings of
+	// such a link still open the same comparison, on the text and the keyboard the page began with.
+	shared: Object.freeze({
+		target: '/fr/lab/comparer',
+		settings: COMPARER_LINK_PARAMS,
+		defaults: 'corpus=fr_nemolivier&keyboard=iso'
+	})
+});
+const FORMER_INFORMATIONS = Object.freeze({
+	target: '/fr/learn/layouts/ergopti',
+	anchors: Object.freeze({
+		changelog: LAYOUT_VERSIONS,
+		licence: '/fr/learn/blog/ergopti-license-and-contact'
+	})
+});
+
+/** The former installation page: its systems are the cards of the layout on the download page. */
+const FORMER_INSTALLATION = Object.freeze({
+	target: '/fr/download#layout',
+	anchors: Object.freeze({
+		'windows-solutions': '/fr/download/windows#problems',
+		'macos-solutions': '/fr/download/macos#problems',
+		'linux-solutions': '/fr/download/linux#problems'
+	})
+});
+
 /**
  * Former top-level pages: the default target, then the anchors that moved to
- * another sub-page. An anchor not listed follows the default target.
+ * another sub-page. An anchor not listed follows the default target. A target may name an anchor
+ * of its own: a moved anchor becomes it, any other visited anchor replaces it. `shared` is where an
+ * address with one of these settings goes instead, its own settings before the defaults.
  */
 export const LEGACY_PAGES = Object.freeze({
-	'/benchmarks': Object.freeze({ target: '/ergopti/benchmarks', anchors: Object.freeze({}) }),
-	'/editeur': Object.freeze({ target: '/lab', anchors: Object.freeze({}) }),
+	'/benchmarks': FORMER_BENCHMARKS,
+	'/ergopti/benchmarks': FORMER_BENCHMARKS,
+	'/editeur': Object.freeze({ target: '/fr/lab', anchors: Object.freeze({}) }),
 	'/ergopti-plus-old': Object.freeze({ target: '/ergoptia', anchors: Object.freeze({}) }),
-	'/informations': Object.freeze({ target: '/ergopti/informations', anchors: Object.freeze({}) }),
+	'/informations': FORMER_INFORMATIONS,
+	'/ergopti/informations': FORMER_INFORMATIONS,
+	'/ergopti/installation': FORMER_INSTALLATION,
 	'/utilisation': Object.freeze({
-		target: '/ergopti/installation',
+		target: FORMER_INSTALLATION.target,
 		anchors: Object.freeze({
-			keyboard_emulation: '/lab/essayer?layout=ergopti',
-			'input-text': '/lab/essayer?layout=ergopti'
+			...FORMER_INSTALLATION.anchors,
+			keyboard_emulation: '/fr/lab/essayer?layout=ergopti',
+			'input-text': '/fr/lab/essayer?layout=ergopti'
 		})
 	}),
 	// The former « Essayer » page: Ergopti Lab's tab, on Ergopti (maintainer,
 	// 2026-11-21); its anchors name the tab's text area and keyboard.
 	'/ergopti/utilisation': Object.freeze({
-		target: '/lab/essayer?layout=ergopti',
+		target: '/fr/lab/essayer?layout=ergopti',
 		anchors: Object.freeze({})
 	}),
 	// Ergopti Studio became Ergopti Lab for v1.2.0 (maintainer, 2026-12-14): each
 	// tab's former address keeps its query (« ?layout=ergopti ») on the way.
-	'/studio': Object.freeze({ target: '/lab', anchors: Object.freeze({}) }),
-	'/studio/comparer': Object.freeze({ target: '/lab/comparer', anchors: Object.freeze({}) }),
-	'/studio/optimiser': Object.freeze({ target: '/lab/optimiser', anchors: Object.freeze({}) }),
-	'/studio/essayer': Object.freeze({ target: '/lab/essayer', anchors: Object.freeze({}) }),
+	'/studio': Object.freeze({ target: '/fr/lab', anchors: Object.freeze({}) }),
+	'/studio/comparer': Object.freeze({ target: '/fr/lab/comparer', anchors: Object.freeze({}) }),
+	'/studio/optimiser': Object.freeze({ target: '/fr/lab/optimiser', anchors: Object.freeze({}) }),
+	'/studio/essayer': Object.freeze({ target: '/fr/lab/essayer', anchors: Object.freeze({}) }),
 	// The app was renamed Ergoptia for v1.2.0 (maintainer, 2026-12-14); the
 	// layout variant keeps its name. The overview's former address
 	// also sends the anchors of the one-page site to the sub-page holding them.
@@ -234,6 +219,16 @@ export const LEGACY_PAGES = Object.freeze({
 export function legacyForwardScript(from) {
 	const legacy = LEGACY_PAGES[from];
 	if (!legacy) throw new Error('legacyForwardScript: unknown former page ' + from);
+	const { shared } = legacy;
+	const sharedForward = shared
+		? 'if(/[?&](?:' +
+			shared.settings.join('|') +
+			')=/.test(l.search)){window.__ergoptiLegacyRedirect=true;return l.replace(b+' +
+			JSON.stringify(shared.target) +
+			'+l.search+' +
+			JSON.stringify('&' + shared.defaults) +
+			'+l.hash)}'
+		: '';
 	return (
 		'<scr' +
 		'ipt>(function(){var p=' +
@@ -243,9 +238,11 @@ export function legacyForwardScript(from) {
 		',a=' +
 		JSON.stringify(legacy.anchors) +
 		',l=location,b=l.pathname.replace(/\\/+$/,"");b=b.slice(0,b.length-p.length);' +
+		sharedForward +
 		'var h=l.hash.slice(1),k=h;try{k=decodeURIComponent(h)}catch(e){}' +
-		'var d=h&&a[k]?a[k]:t,q=l.search;if(q&&d.indexOf("?")>=0)q="&"+q.slice(1);' +
-		'window.__ergoptiLegacyRedirect=true;l.replace(b+d+q+l.hash)})();</scr' +
+		'var m=h&&Object.prototype.hasOwnProperty.call(a,k)?a[k]:"",d=m||t,i=d.indexOf("#"),e=i<0?"":d.slice(i),q=l.search;if(e)d=d.slice(0,i);' +
+		'if(q&&d.indexOf("?")>=0)q="&"+q.slice(1);' +
+		'window.__ergoptiLegacyRedirect=true;l.replace(b+d+q+(m&&e||l.hash||e))})();</scr' +
 		'ipt>'
 	);
 }
@@ -279,7 +276,18 @@ export function isInSection(pathname, sectionPath) {
  * @returns {string} Route (without base path) followed by the anchor, if any.
  */
 export function legacyTarget(legacy, hash) {
-	const anchor = decodeURIComponent(String(hash).replace(/^#/, ''));
+	const raw = String(hash).replace(/^#/, '');
+	let anchor;
+	try {
+		anchor = decodeURIComponent(raw);
+	} catch (error) {
+		if (!(error instanceof URIError)) throw error;
+		// A badly escaped address is the visitor's own: keep it as written, as
+		// the inline script does.
+		anchor = raw;
+	}
 	if (!anchor) return legacy.target;
-	return (legacy.anchors[anchor] ?? legacy.target) + '#' + encodeURIComponent(anchor);
+	const moved = Object.hasOwn(legacy.anchors, anchor) ? legacy.anchors[anchor] : undefined;
+	if (moved?.includes('#')) return moved;
+	return (moved ?? legacy.target).split('#')[0] + '#' + encodeURIComponent(anchor);
 }

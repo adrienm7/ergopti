@@ -1,6 +1,12 @@
 // apps/site/src/web/routes/(site)/[[lang=language]]/download/+page.server.js
 
-import { appDownloads, DOWNLOADS, latestRelease } from '#lib/server/downloads.server.js';
+import {
+	appDownloads,
+	DOWNLOADS,
+	INSTALL_COMMAND,
+	latestRelease,
+	PRINTABLES
+} from '#lib/server/downloads.server.js';
 import { pageHead, seo } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { DEFAULT_LANGUAGE, inLanguage } from '#lib/i18n/languages.js';
@@ -18,9 +24,12 @@ export function load({ params }) {
 		}),
 		address: seo.origin + inLanguage(params.lang ?? DEFAULT_LANGUAGE, ROUTES.download).path,
 		...latestRelease(),
+		printables: Object.entries(PRINTABLES),
 		systems: appDownloads(params.lang).map((system) => ({
 			...system,
-			layout: DOWNLOADS[system.id].layout
+			layout: DOWNLOADS[system.id].layout,
+			// The files alone do not install themselves on Linux: the command does.
+			command: system.id === 'linux' ? INSTALL_COMMAND : null
 		}))
 	};
 }

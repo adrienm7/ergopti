@@ -112,7 +112,8 @@
 			"name": "native Swift XCTest evidence preserves failures and original pipeline statuses",
 			"cmd": "node",
 			"args": ["tools/test/test-swift-xctest-evidence.cjs"],
-			"repro": "npm run test:swift-xctest-evidence"
+			"repro": "npm run test:swift-xctest-evidence",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0187",
@@ -136,7 +137,8 @@
 			"name": "Linux native window receipts retain mandatory npm, planner and CI owners",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-window-switch-registration.cjs"],
-			"repro": "npm run test:linux-window-switch-registration"
+			"repro": "npm run test:linux-window-switch-registration",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0190",
@@ -152,7 +154,8 @@
 			"name": "Linux native runtime prerequisite gate retains both ABIs and mandatory receipts",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-runtime-native-registration.cjs"],
-			"repro": "npm run test:linux-runtime-native-registration"
+			"repro": "npm run test:linux-runtime-native-registration",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0192",
@@ -160,7 +163,8 @@
 			"name": "Desktop verdicts and parallel shared-core gates",
 			"cmd": "node",
 			"args": ["tools/test/test-desktop-ci-evidence.cjs"],
-			"repro": "npm run test:desktop-ci-evidence"
+			"repro": "npm run test:desktop-ci-evidence",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0193",
@@ -208,7 +212,8 @@
 			"name": "CI pipeline wiring (one root, plan outputs, lane callers, secrets and permissions, no skippable job or gate step, release preflight before any side effect)",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-pipeline-wiring.cjs"],
-			"repro": "npm run test:ci-pipeline-wiring"
+			"repro": "npm run test:ci-pipeline-wiring",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0205",
@@ -216,7 +221,8 @@
 			"name": "CI release re-runs (plan never republishes a tagged commit and bumps from every subject; the preflight resumes a half-published release or stops; the release and its feed publish what was gated)",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-release-reruns.cjs"],
-			"repro": "npm run test:ci-release-reruns"
+			"repro": "npm run test:ci-release-reruns",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0208",
@@ -305,7 +311,8 @@
 			"name": "a keyboard-source refusal after an unanswered com.apple.tsm.uiserver message is named tsm_uiserver_unanswered",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-tsm-refusal.cjs"],
-			"repro": "npm run test:macos-tsm-refusal"
+			"repro": "npm run test:macos-tsm-refusal",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0519",
@@ -464,7 +471,8 @@
 		},
 		{
 			"id": "check-scans",
-			"ordinal": 972,
+			"always": true,
+			"ordinal": 973,
 			"name": "a new file runs every JS check that reads its whole folder, though none names it",
 			"cmd": "node",
 			"args": ["tools/test/test-check-scans.cjs"],
@@ -473,7 +481,7 @@
 		{
 			"id": "package-changesets",
 			"always": true,
-			"ordinal": 973,
+			"ordinal": 974,
 			"name": "a change to a published package comes with a changeset, and the pinned tool turns it into a version and a changelog entry",
 			"cmd": "node",
 			"args": ["tools/test/test-package-changesets.cjs"],
@@ -481,12 +489,77 @@
 		},
 		{
 			"id": "release-changelog",
-			"ordinal": 974,
+			"ordinal": 975,
 			"name": "the changelog opens with the hand-written highlights the previous release did not have, in English, whatever order a merge left them in",
 			"cmd": "node",
 			"args": ["tools/test/test-release-changelog.cjs"],
 			"repro": "npm run test:release-changelog",
 			"requires": ["python3"]
+		},
+		{
+			"id": "js-managed-ollama-reuse",
+			"ordinal": 979,
+			"name": "outside a release, Build packages the Apple silicon Ollama of an earlier run for the very same sources only",
+			"cmd": "node",
+			"args": ["tools/test/test-managed-ollama-reuse.cjs"],
+			"repro": "npm run test:managed-ollama-reuse"
+		},
+		{
+			"id": "js-macos-apple-verdict",
+			"ordinal": 980,
+			"name": "the Apple silicon cells of an unpublished run hold no stage, and one no Mac ran is named, never green",
+			"cmd": "node",
+			"args": ["tools/test/test-macos-apple-verdict.cjs"],
+			"repro": "npm run test:macos-apple-verdict",
+			"requires": ["python3"]
+		},
+		{
+			"id": "dev-site-publication",
+			"ordinal": 981,
+			"name": "a dev run publishes the site it tested as soon as Common is green, without waiting for the other lanes",
+			"cmd": "node",
+			"args": ["tools/test/test-dev-site-publication.cjs"],
+			"repro": "npm run test:dev-site-publication"
+		},
+		{
+			"id": "remap-runtime-run-admission",
+			"ordinal": 982,
+			"name": "the remap runtime is published only from a build whose required jobs succeeded, each read by its name",
+			"cmd": "node",
+			"args": ["tools/test/test-remap-runtime-run-admission.cjs"],
+			"repro": "npm run test:remap-runtime-run-admission"
+		},
+		{
+			"id": "package-api",
+			"ordinal": 983,
+			"name": "packages type their whole public API and break it only in a major version",
+			"cmd": "node",
+			"args": ["tools/test/test-package-api.cjs"],
+			"repro": "npm run test:package-api"
+		},
+		{
+			"id": "package-units",
+			"ordinal": 984,
+			"name": "the packages npm receives pass their own unit tests",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": [
+				"--test",
+				"packages/analysis/corpus/tests/common/unit/*.test.js",
+				"packages/features/ergotype-engine/tests/common/unit/*.test.js",
+				"packages/layout/format/tests/common/unit/*.test.cjs",
+				"packages/layout/generator/tests/common/unit/*.test.cjs",
+				"packages/services/ai/tests/common/integration/*.test.js",
+				"packages/services/i18n/tests/common/unit/*.test.js"
+			],
+			"repro": "npm run test:package-units"
+		},
+		{
+			"id": "package-python",
+			"ordinal": 985,
+			"name": "the Python package runs on its own and converts as the repository does",
+			"cmd": "node",
+			"args": ["tools/test/test-package-python.cjs"],
+			"repro": "npm run test:package-python"
 		}
 	]
 }

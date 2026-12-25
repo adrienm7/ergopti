@@ -2,7 +2,7 @@
 type: term
 slug: tap-hold
 locale: fr
-translates: 'b7979d7c5808'
+translates: '1e1cdb93f4fa'
 title: Tap-hold
 term: Tap-hold
 aliases: [touche tap-hold, touche à double fonction, dual-role key, dual-function key, hold-tap]

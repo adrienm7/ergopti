@@ -53,7 +53,8 @@ button.la-note-info {
 	max-width: none;
 	padding: 0.625rem 0.75rem;
 	position: absolute;
-	z-index: 10;
+	/* Above the bar of tabs, which stays in view. */
+	z-index: 101;
 }
 
 .la-popover p {

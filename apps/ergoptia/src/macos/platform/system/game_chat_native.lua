@@ -14,30 +14,25 @@
 
 local M = {}
 
---- The front window, nil when none can be read.
---- @return userdata|nil window
-local function front_window()
-	local ok, window = pcall(hs.window.frontmostWindow)
-	if not ok then return nil end
-	return window
+--- One read of the front window. Without a window the read itself raises.
+--- @param kind string Lua type of a usable answer.
+--- @param read function (window) -> answer
+--- @return any|nil answer
+local function front_window(kind, read)
+	local ok, answer = pcall(function() return read(hs.window.frontmostWindow()) end)
+	return ok and type(answer) == kind and answer or nil
 end
 
 --- The front window's frame in points.
 --- @return table|nil frame { x, y, w, h }
 function M.front_window_frame()
-	local window = front_window()
-	if window == nil then return nil end
-	local read, frame = pcall(function() return window:frame() end)
-	return read and type(frame) == "table" and frame or nil
+	return front_window("table", function(window) return window:frame() end)
 end
 
 --- The front window's identifier.
 --- @return number|nil id
 function M.front_window_id()
-	local window = front_window()
-	if window == nil then return nil end
-	local read, id = pcall(function() return window:id() end)
-	return read and type(id) == "number" and id or nil
+	return front_window("number", function(window) return window:id() end)
 end
 
 return M

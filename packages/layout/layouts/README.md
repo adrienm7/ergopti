@@ -51,20 +51,21 @@ The code and the four Ergopti layouts are under the MIT licence. Two layouts are
 `.keylayout` files are unmodified, and each has its licence beside it in the package. The `sources/` of bépo
 write it in Ergopti's own format, under bépo's licence.
 
-| Layout                      | Author             | Licence                                                                                   |
-| --------------------------- | ------------------ | ----------------------------------------------------------------------------------------- |
-| [bépo](https://bepo.fr)     | The bépo community | [CC BY-SA 3.0](catalog/common/bepo/LICENSE), see its [notice](catalog/common/bepo/NOTICE) |
-| [Ergo-L](https://ergol.org) | Léo Cazenave       | [WTFPL 2](catalog/common/ergol/LICENSE)                                                   |
+| Layout                      | Author             | Licence                                     | Notice                               |
+| --------------------------- | ------------------ | ------------------------------------------- | ------------------------------------ |
+| [bépo](https://bepo.fr)     | The bépo community | [CC BY-SA 3.0](catalog/common/bepo/LICENSE) | [NOTICE](catalog/common/bepo/NOTICE) |
+| [Ergo-L](https://ergol.org) | Léo Cazenave       | [WTFPL 2](catalog/common/ergol/LICENSE)     | –                                    |
 
 ## Purpose
 
 This package holds the layout data and its web adapter. The apps on Windows,
 macOS and Linux download their layout catalogue from `catalog/common/`, and the
-website serves the KLA exports of `catalog/platforms/web/`. `src/web/` types a
-registry layout in the browser: the port of the drivers' keylayout emulation
-(`_shared/layouts/engine/composer/keylayout_emulation.lua`, the macOS and Linux
-engine, and its Windows AutoHotkey twin), held to them by the shared keystroke
-corpus. Reading and validating the
+website serves the KLA exports of `catalog/platforms/web/`.
+
+With `src/web/`, a page types a registry layout in the browser. It is the port of
+the drivers' keylayout emulation. That is
+`_shared/layouts/engine/composer/keylayout_emulation.lua` on macOS and Linux, and
+its AutoHotkey twin on Windows. The shared keystroke corpus holds the three alike. Reading and validating the
 Ergopti source format belongs to `@ergopti/format`. Turning a layout into
 `.keylayout`, XKB, KLC or DLL files belongs to `@ergopti/generator`.
 
@@ -116,15 +117,19 @@ input.addEventListener('keydown', (event) => {
   `catalog/common/index.json`; `catalogueEntry(id)` throws on an unknown id.
 - `compileLayout(text, convention, { composer })`: reads the `.keylayout` with
   `@ergopti/keyviz`'s `readKeylayout` (one parse for the drawing and the typing)
-  and compiles it; a broken action or chain throws here, never on a key.
+  and compiles it. A broken action or chain throws here, never on a key.
 - `createTypist(model, settings)`: `press(code, held, native)` returns
-  `{decision, text}` with `decision` one of `PASS` (the key is not the
-  layout's: let the browser handle it, e.g. Backspace, arrows), `TYPE` (insert
-  `text`, which is `''` while a dead key waits), `TYPE_PASS` (insert `text`,
-  then let the key act) or `SHORTCUT` (a Ctrl, Alt or Win chord: `text` is the
-  character it sends). `legend(code)`, `pending()`, `pendingText()` (the
-  waiting dead key's own character), `reset()`, `flush()`, `configure(settings)`
-  and `numberRow` (the ordering in effect and its refusal reason id).
+  `{decision, text}`, where `decision` is one of these:
+  - `PASS`: the key is not the layout's, such as Backspace or an arrow, and the
+    browser handles it;
+  - `TYPE`: insert `text`, which is `''` while a dead key waits;
+  - `TYPE_PASS`: insert `text`, then let the key act;
+  - `SHORTCUT`: a Ctrl, Alt or Win chord, whose `text` is the character it sends.
+
+  It also has `legend(code)`, `pending()`, `pendingText()` (the waiting dead key's
+  own character), `reset()`, `flush()` and `configure(settings)`. Last, `numberRow`
+  gives the ordering in effect and its refusal reason id.
+
 - `layoutSettings(overrides)` and `LAYOUT_DEFAULTS`: the `[layout]` settings
   (`base`, `alt_gr`, `number_row`, `edges`, `layout.emulate_<row>`,
   `accented`) with the features manifest's defaults.
@@ -141,9 +146,9 @@ entry per layout with its file, checksum, size, licence and metadata. Each
 layout folder it names is part of the API too: `<id>/<id>.keylayout`,
 `<id>/meta.toml`, `<id>/manifest.toml` and its extension files. Installed
 apps read this folder over raw.githubusercontent.com at the path their
-`registry.folder` names, so moving it cuts the catalogue of every app released
-before the move (the maintainer dropped the earlier paths' mirrors on
-2026-12-20), and the site serves it at `/layouts/registry/`.
+`registry.folder` names. Moving it therefore cuts the catalogue of every app
+released before the move: the maintainer dropped the earlier paths' mirrors on
+2026-12-20. The site serves the folder too, at `/layouts/registry/`.
 
 ## Data
 
@@ -157,7 +162,7 @@ before the move (the maintainer dropped the earlier paths' mirrors on
   under `/layouts/`.
 - `catalog/platforms/macos/bundles/`: the released macOS keyboard-layout
   bundles (written by `tools/build/generate_macos_keylayouts.py`, one
-  `Ergopti_vX.Y.Z.bundle` per version, zipped in `zipped_bundles/`); the macOS
+  `Ergopti_vX.Y.Z.bundle` per version, zipped in `zipped_bundles/`). The macOS
   build packages the newest one, and the Linux XKB generator converts them.
 - `catalog/platforms/macos/archive/`: the frozen .keylayout files of older
   Ergopti versions, which the site draws.
@@ -176,7 +181,7 @@ through entries of the public map of `manifest/paths.json`.
   generated from the layout editor's reference table by `npm run codegen:reference-keylayouts`. It is not in
   the registry: the apps do not offer it. Do not edit it.
 - `_generated/web/emulation_data.js`: the macOS keycode table, the physical-key
-  rows, the `[layout]` defaults and the catalogue the web adapter reads,
+  rows, the `[layout]` defaults and the catalogue the web adapter reads. It is
   generated from `_shared/layouts/data/`, the features manifest and
   `catalog/common/index.json` by `node tools/build/gen-layouts-web-emulation-data.cjs`
   (`npm run gen`). Do not edit it.
@@ -184,14 +189,14 @@ through entries of the public map of `manifest/paths.json`.
 ## What the browser cannot run
 
 - Installing or selecting a system layout: the page emulates the layout on top
-  of the visitor's own, as the drivers' emulation does; it shows the layout's
+  of the visitor's own, as the drivers' emulation does. It shows the layout's
   name and says nothing is installed.
 - A chord's effect: a `SHORTCUT` decision names the character Ctrl, Alt or Win
-  sends (Ctrl+C on the key typing c), but the browser and the OS own the
-  shortcut itself. A faithful simulation shows the chord (`Ctrl + c`) and its
+  sends (Ctrl+C on the key typing c). The browser and the OS own the shortcut
+  itself. A faithful simulation shows the chord (`Ctrl + c`) and its
   usual meaning instead of running it; Cmd/Win/Ctrl + Space stay native.
 - AltGr on macOS and on some keyboards: the browser reports Option or a
-  Ctrl+Alt pair; the page maps them to `option` itself and should offer an
+  Ctrl+Alt pair. The page maps them to `option` itself and should offer an
   on-screen AltGr latch (keyviz's latching modifiers) for visitors without one.
 - What the visitor's own layout types on a key the emulation leaves to the OS
   (the `native` argument) is only known from `KeyboardEvent.key`.
@@ -204,11 +209,12 @@ Run the module's tests from the repository root:
 npm test --workspace @ergopti/layouts
 ```
 
-`tests/web/unit/` replays the drivers' keystroke corpus
+`tests/web/unit/` replays the drivers' keystroke corpus through the web adapter, so
+the site types what every driver types. The Lua contract on macOS and Linux and the
+Windows emulation replay the same corpus
 (`_shared/tests/corpus/layouts/keylayout_vectors.json` and
-`emulation_vectors.json`, also replayed by the Lua contract on macOS and Linux
-and by the Windows emulation) through the web adapter, so the site types what
-every driver types. `tests/common/unit/` checks that the catalogue names exactly the layout
+`emulation_vectors.json`). The tests of
+`tests/common/unit/` check that the catalogue names exactly the layout
 folders, that each folder holds its `.keylayout` and `meta.toml`, and that every
 source and KLA export parses. The deeper checks (a source reproduces its
 `.keylayout`, the drivers type what the layout says) are the repository's

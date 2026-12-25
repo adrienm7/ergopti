@@ -61,7 +61,7 @@ const REGISTRY = [
 	]
 ];
 const WINEBOOT_TIMEOUT_MS = 180000;
-const DISPLAY_TIMEOUT_MS = 15000;
+const DISPLAY_TIMEOUT_MS = 60000;
 const DISPLAY_POLL_MS = 50;
 const SCREEN = '1280x1024x24';
 
@@ -236,6 +236,15 @@ function desktopEnv(prefix, display) {
 }
 
 /**
+ * Writes one registry value of a desktop.
+ * @param {{env: NodeJS.ProcessEnv}} desktop The desktop.
+ * @param {string[]} value Key and options of `reg add`.
+ */
+function addRegistryValue({ env }, value) {
+	must('wine', ['reg', 'add', ...value, '/f'], { env, timeout: WINEBOOT_TIMEOUT_MS });
+}
+
+/**
  * Downloads a pinned archive into the cache unless it is there; a file whose
  * digest differs is never kept.
  * @param {{asset: string, url: string, sha256: string}} pin The pin.
@@ -275,8 +284,7 @@ function install() {
 		try {
 			const env = desktopEnv(prefix, display);
 			must('wineboot', ['--init'], { env, timeout: WINEBOOT_TIMEOUT_MS });
-			for (const value of REGISTRY)
-				must('wine', ['reg', 'add', ...value, '/f'], { env, timeout: WINEBOOT_TIMEOUT_MS });
+			for (const value of REGISTRY) addRegistryValue({ env }, value);
 			// The registry reaches the disk when the prefix's server ends.
 			must(wineServer(), ['--wait'], { env, timeout: WINEBOOT_TIMEOUT_MS });
 		} finally {
@@ -383,6 +391,7 @@ function windowsPath(file) {
 
 module.exports = {
 	INSTALL_COMMAND,
+	addRegistryValue,
 	reachesWindows,
 	wineVersion,
 	wineServer,

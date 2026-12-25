@@ -49,7 +49,8 @@ window.LAYOUT_ANALYSIS_ANSWERS = (function () {
 		const nameOf = (result) => result.layout.name;
 
 		/** A few words of a table's head, written as a sentence. */
-		const sentence = (words) => `${words.charAt(0).toLocaleUpperCase()}${words.slice(1)}.`;
+		const sentence = (words) =>
+			`${words.charAt(0).toLocaleUpperCase(window._i18n_locale)}${words.slice(1)}.`;
 
 		/** A drawing of named values. */
 		function columns(label, head, points, write, more) {

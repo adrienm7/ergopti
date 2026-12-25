@@ -172,13 +172,9 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 		['package-linux', 'linux']
 	]) {
 		const steps = pipeline.steps(pipeline.job(job));
-		const admit = steps.findIndex((step) =>
-			(pipeline.runOf(step.body) ?? []).includes(
-				`node ${repoPaths.rel('tools.ci', 'ci-stage-status.cjs')} admit-build ${lane}`
-			)
-		);
 		const build = steps.findIndex((step) => /^ {8}uses: \.\/\.github\/actions\//m.test(step.body));
-		assert.ok(admit >= 0 && build > admit, `${job} must admit its test stages before building`);
+		assert.ok(build >= 0, `${job} builds with the shared action`);
+		assert.ok(pipeline.needsOf(pipeline.job(`${lane}-ok`)).includes(job));
 		assert.equal(
 			pipeline.stepField(steps[build].body, 'if'),
 			null,
@@ -186,8 +182,8 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 		);
 		assert.match(steps[build].body, /^ {10}release: \$\{\{ inputs\.release \}\}$/m);
 	}
-	// package-macos builds only once its E2E stage was admitted and the native
-	// qualification receipts and the qualified managed Ollama inputs arrived.
+	// package-macos builds only once its E2E stage was admitted and the qualified
+	// managed Ollama inputs arrived.
 	const macos = pipeline.steps(pipeline.job('package-macos'));
 	const at = (predicate, what) => {
 		const index = macos.findIndex(predicate);
@@ -201,14 +197,10 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 			),
 		'E2E stage admission'
 	);
-	const receipts = at(
-		(step) => step.name === 'Admit the received native qualification receipts',
-		'receipt admission'
-	);
 	const qualified = at(
 		(step) =>
 			(pipeline.runOf(step.body) ?? []).includes(
-				`node ${repoPaths.rel('tools.ci', 'managed-ollama-handoff.cjs')} await-qualified`
+				`node ${repoPaths.rel('tools.ci', 'managed-ollama-reuse.cjs')} await-qualified`
 			),
 		'qualified input wait'
 	);
@@ -216,7 +208,7 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 		(step) => pipeline.stepField(step.body, 'uses') === ACTIONS.macos,
 		'build action call'
 	);
-	assert.ok(admitted < receipts && receipts < qualified && qualified < built);
+	assert.ok(admitted < qualified && qualified < built);
 	assert.equal(
 		pipeline.stepField(macos[built].body, 'if'),
 		"${{ steps.stage-admission.outcome == 'success' }}"
@@ -637,6 +629,14 @@ try {
 		assert.equal(fast.outputs.version, '1.2.1-dev.0.fast.1');
 		const offered = plan(minor, { FAST_OFFER: 'true', FAST_OS: 'windows+linux' });
 		assert.equal(offered.outputs.tag, 'v1.2.1-dev.1');
+	});
+
+	check('the fast number follows a dev series that a request moved to a higher version', () => {
+		const major = repository('major', ['v1.2.0', 'v1.2.1-dev.7', 'v2.0.0-dev.1', 'v1.2.1']);
+		assert.equal(nextDevTag(major), 'v2.0.0-dev.2');
+		assert.equal(plan(major, {}).outputs.tag, 'v2.0.0-dev.1.fast.1');
+		const offered = plan(major, { FAST_OFFER: 'true', FAST_OS: 'windows+linux' });
+		assert.equal(offered.outputs.tag, 'v2.0.0-dev.2');
 	});
 
 	check('a taken tag is refused, never reused', () => {

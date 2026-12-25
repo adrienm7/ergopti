@@ -29,7 +29,7 @@
  * 5. 93 actions were missing from one or two drivers with nothing to say why
  *    (AGENTS.md wants every absence explained in the menu's reason text). A
  *    row that does not claim a driver must now give a localized reason, its
- *    equivalents must exist there, and the README availability table must be
+ *    equivalents must exist there, and the generated availability table must be
  *    the one the generator writes.
  * ==============================================================================
  */
@@ -37,7 +37,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -46,8 +46,8 @@ const { appPath } = require('../lib/paths.cjs');
 const {
 	generate,
 	generateShared,
-	generateReadme,
-	README_OUTPUT,
+	generateAvailability,
+	AVAILABILITY_OUTPUT,
 	parseRegistry,
 	OUTPUTS,
 	CHORD_GROUP_KEY,
@@ -156,22 +156,21 @@ rejects(
 );
 {
 	const english = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
-	const readmePath = path.join(ROOT, README_OUTPUT);
-	const readme = fs.readFileSync(readmePath, 'utf8');
-	const fresh = generateReadme(SOURCE, readme, english).text;
+	const written = fs.readFileSync(path.join(ROOT, AVAILABILITY_OUTPUT), 'utf8');
+	const fresh = generateAvailability(SOURCE, english).text;
 	check(
-		fresh === readme,
-		`${README_OUTPUT}: the availability table is stale — run npm run codegen:action-catalogue`
+		fresh === written,
+		`${AVAILABILITY_OUTPUT}: the availability table is stale — run npm run codegen:action-catalogue`
 	);
 	check(
 		/\| `lookup` \| [^|]+ \| no, R\d+ \| yes \| no, R\d+ \|/.test(fresh),
-		'the README table must list lookup as macOS-only with a reason for Windows and Linux'
+		'the availability table must list lookup as macOS-only with a reason for Windows and Linux'
 	);
 	const missing = { ...english };
 	delete missing['platform_reason.action_lookup_is_macos_dictionary'];
 	let refusal = null;
 	try {
-		generateReadme(SOURCE, readme, missing);
+		generateAvailability(SOURCE, missing);
 	} catch (err) {
 		refusal = err.message;
 	}

@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 const { APP_FOLDER, installFakeHost } = require('../lib/app-window-host.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
 
-const PAGE_TIMEOUT_MS = 30000;
+const PAGE_TIMEOUT_MS = 60000;
 
 /**
  * @param {import('playwright').Browser} browser

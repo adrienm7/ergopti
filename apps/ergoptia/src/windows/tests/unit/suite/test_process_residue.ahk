@@ -25,8 +25,49 @@ _TPR_EveryOwnerIsSeen() {
 	_TPR_Names("terminal configuration barrier", () => _ConfigWriteTerminalTryAcquire([Path]), _ConfigWriteTerminalRelease)
 	_TPR_Names("after 60000 ms", () => TimerAfter(60, () => 0), TimerCancel)
 	_TPR_Names("error window", () => _TPR_ErrorWindow(true), (*) => _TPR_ErrorWindow(false))
+	_TPR_Names("retained configuration barrier", () => _TPR_Barrier({}), (*) => _TPR_Barrier(false))
+	_TPR_Names("boot value KeyboardShortcutAssignments", () => _TPR_BootValue(Map()), (*) => _TPR_BootValue())
+	_TPR_Names("child process residue, fixture.exe", () => _TPR_Child(true), (*) => _TPR_Child(false))
 }
 Test("process residue: every owner the driver keeps for the process is seen (process-residue)", _TPR_EveryOwnerIsSeen)
+
+_TPR_Barrier(Value) {
+	global _ConfigTransitionRetainedBarrier
+	_ConfigTransitionRetainedBarrier := Value
+}
+
+_TPR_BootValue(Value := unset) {
+	global KeyboardShortcutAssignments
+	KeyboardShortcutAssignments := IsSet(Value) ? Value : unset
+}
+
+_TPR_Child(Runs) {
+	global _SR_TreeOwnedTasks
+	if Runs
+		_SR_TreeOwnedTasks["residue"] := Map("PhaseProgram", "fixture.exe")
+	else
+		_SR_TreeOwnedTasks.Delete("residue")
+}
+
+; What a test leaves in these fails another one far away, which names nothing.
+_TPR_UnownedStateIsPutBack() {
+	global LayerEnabled, _ConfigBootReadFailed
+	Path := A_Temp . "\ergopti_residue_" . A_ScriptHwnd . ".toml"
+	TOML_RefuseWrites(Path, "residue fixture")
+	_TomlReadFailures[Path] := true, _TomlUnreadableFiles[Path] := true, _ConfigBootReadFailed := true
+	LayerEnabled := true, _TH_OwnedModifiers["caps_lock"] := "LCtrl"
+	_MenuDeferredChildren[0] := "a submenu waiting for its rows"
+	KLW.ctx["ResidueApp"] := Map(), KLW.batch["app_day"]["residue"] := Map()
+	ProcessStatePutBack()
+	AssertEqual("", TOML_WriteRefusal(Path), "a refused file can be written again, as after a restart")
+	AssertEqual(0, _TomlReadFailures.Count + _TomlUnreadableFiles.Count)
+	AssertFalse(_ConfigBootReadFailed)
+	AssertFalse(LayerEnabled, "the navigation layer is off")
+	AssertEqual(0, _TH_OwnedModifiers.Count, "no tap-hold holds a modifier")
+	AssertEqual(0, _MenuDeferredChildren.Count, "no submenu waits for its rows")
+	AssertEqual(0, KLW.ctx.Count + KLW.batch["app_day"].Count, "no count waits for a ledger")
+}
+Test("process residue: the state no test owns is put back before each one (process-residue)", _TPR_UnownedStateIsPutBack)
 
 _TPR_ErrorWindow(Shown) {
 	global _ED_Busy

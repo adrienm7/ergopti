@@ -172,6 +172,7 @@ content = [
 	"layout.ergopti_base",
 	"layout.ergopti_alt_gr",
 	"layout.ergopti_variant",
+	"layout.shortcut_layout",
 	"layout.emulate_number_row",
 	"layout.emulate_top_row",
 	"layout.emulate_home_row",
@@ -181,6 +182,10 @@ content = [
 "shortcuts/engine/manager.lua" = ["shortcuts.**"]
 # Ctrl+é as Ctrl+C and Ctrl+★ as Ctrl+<letter>: decided in the keyboard hook's consumption callback.
 "shortcuts/engine/accented_shortcuts.lua" = ["shortcuts.a_grave.*", "shortcuts.e_acute.*", "shortcuts.e_circ.*", "shortcuts.e_grave.*", "shortcuts.star.*"]
+# Lists the connected keyboards, for the keys one of them sets apart.
+"tap_hold/ui/keyboards_editor.lua" = ["tap_holds.*"]
+# Has every key node of those keyboards read, their media keys' own one included.
+"tap_hold/engine/keyboards_apart.lua" = ["tap_holds.*"]
 "tap_hold/engine/manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "metrics/engine/" = ["metrics.**"]
 # Game mode and chat mode: the state machine reads the keys and the held modifiers behind the grab.
@@ -201,7 +206,7 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 
 [detection.linux.uinput.owners]
 # The layout emulation types its characters through the injector.
-"hotstrings/engine/injector.lua" = ["hotstrings.**", "llm.**", "layout.emulated_layout", "layout.ergopti_base", "layout.ergopti_alt_gr", "layout.ergopti_variant", "layout.emulate_number_row", "layout.emulate_top_row", "layout.emulate_home_row", "layout.emulate_bottom_row"]
+"hotstrings/engine/injector.lua" = ["hotstrings.**", "llm.**", "layout.emulated_layout", "layout.ergopti_base", "layout.ergopti_alt_gr", "layout.ergopti_variant", "layout.shortcut_layout", "layout.emulate_number_row", "layout.emulate_top_row", "layout.emulate_home_row", "layout.emulate_bottom_row"]
 # The template executor presses its keys and types its text through the injector.
 "hotstrings/engine/template/runner.lua" = ["hotstrings.**"]
 # The palette presses the keys of a hotstring chosen in its window.
@@ -210,6 +215,8 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 "shortcuts/engine/manager.lua" = ["shortcuts.**"]
 "tap_hold/engine/manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "gestures/engine/combo_emitter.lua" = ["gestures.**"]
+# A pointer action runs with the daemon's own modifiers released on the device.
+"gestures/engine/manager.lua" = ["gestures.**"]
 
 [detection.linux.uinput.plumbing]
 "layouts/adapters/" = "the evdev and uinput adapters the owners call"
@@ -244,6 +251,7 @@ content = ['["\x27]wmctrl[ "\x27]', 'has_command\("wmctrl"', '@\{wmctrl\}']
 [detection.linux.wmctrl.owners]
 "gestures/engine/system_actions.lua" = ["gestures.*"]
 "gestures/adapters/workspace_switcher.lua" = ["gestures.*"]
+"gestures/adapters/window_placement.lua" = ["gestures.*"]
 
 [detection.linux.wmctrl.plumbing]
 "platform/focus/window_info.lua" = "the window list answers through libxcb in process; wmctrl is only its fallback when libxcb is missing"

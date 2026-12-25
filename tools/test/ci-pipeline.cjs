@@ -22,7 +22,7 @@
  * FEATURES & RATIONALE:
  * 1. files() follows every `uses: ./.github/workflows/<file>.yml`, recursively,
  *    so a test reads what CI runs rather than a fixed list of paths. A called
- *    file that is missing or empty throws.
+ *    file that is missing or empty throws. Those called beside the lanes are left out.
  * 2. job(id) returns the unique job body across the whole pipeline and throws
  *    on zero or several matches; locate(id) also names its file and line.
  * 3. step(body, name) returns the unique step of a job and throws when it is
@@ -53,6 +53,7 @@
 const fs = require('fs');
 const path = require('path');
 const { deepFreeze, memoizeBySource } = require('../lib/script-source.cjs');
+const { WORKFLOWS: CALLED_BESIDE } = require('./lib/ci-beside-jobs.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ENTRY_REL = '.github/workflows/ci.yml';
@@ -284,7 +285,7 @@ const slicedSteps = memoizeBySource((body) => deepFreeze(sliceSteps(body)));
 
 function sliceSteps(body) {
 	const lines = body.split('\n');
-	const at = lines.findIndex((line) => /^ {4}steps:\s*$/.test(line));
+	const at = lines.findIndex((line) => /^ {4}steps:(?: &[\w-]+)?\s*$/.test(line));
 	if (at < 0) return [];
 	let end = lines.length;
 	for (let index = at + 1; index < lines.length; index++) {
@@ -543,7 +544,7 @@ function open(root) {
 	const load = () => {
 		if (cache) return cache;
 		const loaded = [];
-		const seen = new Set();
+		const seen = new Set(CALLED_BESIDE);
 		const visit = (rel, caller) => {
 			if (seen.has(rel)) return;
 			seen.add(rel);
@@ -552,8 +553,7 @@ function open(root) {
 			for (const match of text.matchAll(LOCAL_CALL)) visit(match[1], rel);
 		};
 		visit(ENTRY_REL, 'the repository');
-		if (loaded.length < 2)
-			fail(`${ENTRY_REL} calls no reusable workflow; the pipeline layout changed`);
+		if (loaded.length < 2) fail(`${ENTRY_REL} calls no reusable workflow; the layout changed`);
 		cache = loaded;
 		return loaded;
 	};

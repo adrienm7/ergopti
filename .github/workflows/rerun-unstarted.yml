@@ -2,21 +2,24 @@
 #
 # GitHub sometimes has no hosted Mac for a job: it cancels it after 15 minutes
 # without running a step, and the lane is red for no reason of the code. Beside
-# each push to dev, this waits for its CI run to end, and for the newest runs of
-# the other workflows a release depends on, then runs those jobs again,
+# a complete run of CI, this waits for its end, and for the newest runs of the
+# other workflows a release depends on, then runs those jobs again,
 # three times at most each and half an hour apart, never one that ran and failed
 # (tools/ci/rerun-unstarted.cjs decides and names them in the summary).
-# It starts with the push, not on workflow_run: GitHub reads that kind from the
-# default branch alone, and main only moves with a release, so it never ran.
-# Each push has its own wait and no concurrency group: when a newer push replaced
-# it, a day of several pushes ran nothing again. The tool ends a wait by itself
-# once a newer run has finished.
+# The run starts it (ci.yml, job follow): GitHub runs no job again before its run
+# has ended, so the wait cannot be a job of the run. A dev push starts none, for
+# it uses no machine that is rarely served.
 
 name: 'Re-run jobs GitHub never started'
+run-name: 'Re-run jobs GitHub never started (run ${{ inputs.run_id }})'
 
 on:
-  push:
-    branches: [dev]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The complete run of CI to follow
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -28,7 +31,7 @@ jobs:
     timeout-minutes: 355
     permissions:
       contents: read
-      # Reads the jobs and asks for their re-run.
+      # Reads the jobs and asks for a re-run.
       actions: write
       # Reads why GitHub cancelled a job.
       checks: read
@@ -44,5 +47,5 @@ jobs:
       - name: Run again the jobs no runner took
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ github.sha }}
+          RUN_ID: ${{ inputs.run_id }}
         run: node tools/ci/rerun-unstarted.cjs

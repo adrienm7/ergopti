@@ -49,7 +49,9 @@ function M.register(helpers, shared_path)
 				workflows = { owner = function() return owner end },
 				push = function(name, payload) pushed[#pushed + 1] = { name = name, payload = payload } end,
 				translate = function(key) return "<" .. key .. ">" end,
-				action_ids = function() return { "select_all" } end,
+				action_ids = function() return { "select_all", "open_url" } end,
+				parameter_kind = function(id) return id == "open_url" and "url" or nil end,
+				pick_parameter = function(id, value, done) done(id .. " after " .. value) end,
 				menu_items = function()
 					return { { value = "debug_menu/open_logs", label = "Debug › Open logs", type = "command" } }
 				end,
@@ -64,6 +66,9 @@ function M.register(helpers, shared_path)
 			helpers.assert_eq(pushed[1].payload.catalogue.schema_version, 1)
 			helpers.assert_eq(pushed[1].payload.actions[1].id, "select_all")
 			helpers.assert_eq(pushed[1].payload.actions[1].label, "<sg_actions.select_all>")
+			helpers.assert_nil(pushed[1].payload.actions[1].parameter)
+			helpers.assert_eq(pushed[1].payload.actions[2].parameter, "url", "the page asks for this action's value")
+			helpers.assert_eq(pushed[1].payload.executable_syntax, "posix")
 			helpers.assert_eq(pushed[1].payload.menu_items[1].value, "debug_menu/open_logs", "the tray rows a step offers")
 			helpers.assert_eq(pushed[1].payload.strings["workflows.step.shell"], "<workflows.step.shell>")
 			helpers.assert_eq(pushed[1].payload.strings["workflows.editor.save"], "<workflows.editor.save>")
@@ -96,6 +101,13 @@ function M.register(helpers, shared_path)
 			world.files["/in/shot.png"] = "GIF89a"
 			host.on_message({ action = "pick_image" })
 			helpers.assert_eq(pushed[#pushed].payload.reason, "bad_image")
+			host.on_message({ action = "pick_parameter", target = "open_url", value = "old" })
+			helpers.assert_eq(pushed[#pushed].name, "onParameterPicked")
+			helpers.assert_eq(pushed[#pushed].payload, { target = "open_url", value = "open_url after old" })
+			local count = #pushed
+			host.on_message({ action = "pick_parameter", target = "select_all", value = "" })
+			host.on_message({ action = "pick_parameter", target = "open_url" })
+			helpers.assert_eq(#pushed, count, "an action without a value asks nothing")
 			host.on_message({ action = "close" })
 			helpers.assert_eq(closed, true)
 		end)
@@ -109,6 +121,8 @@ function M.register(helpers, shared_path)
 				push = function() end,
 				translate = function(key) return key end,
 				action_ids = function() return {} end,
+				parameter_kind = function() return nil end,
+				pick_parameter = function() end,
 				menu_items = function() return {} end,
 				save_path = function() return nil end,
 				open_path = function() return nil end,

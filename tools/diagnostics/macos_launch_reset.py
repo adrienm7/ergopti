@@ -35,6 +35,7 @@ APPLICATION = Path("/Applications/Ergoptia.app")
 WATCHED = (
     "",
     ".config",
+    "Applications",
     "Documents",
     "Library/Application Support",
     "Library/Caches",

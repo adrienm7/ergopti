@@ -471,7 +471,7 @@ SendMode("Event") ; Mode of the calls that do not name a primitive: Send, Click 
 #Include _generated/log_export_data.ahk
 ; The Ergopti root and its purpose folders, and the one-time move of the folders
 ; of the builds before the single folder name (run by core/lifecycle/engine/boot.ahk).
-#Include apps/engine/folders.ahk
+#Include core/fs/engine/app_folders.ahk
 #Include settings/engine/migration/legacy_folder_migration.ahk
 #Include core/logger/engine/tick_count.ahk
 #Include core/logger/engine/wall_clock.ahk
@@ -574,6 +574,7 @@ if UIASW_IsWorkerInvocation()
 #Include core/timing/engine/reload_timing.ahk
 #Include layouts/engine/registry/ergopti.ahk
 #Include layouts/engine/accented_shortcuts.ahk
+#Include layouts/engine/shortcut_layout.ahk
 
 ; Active-app cache must come before hotstring_engine.ahk because both
 ; ``HotstringHandler`` and ``MicrosoftApps``.
@@ -932,13 +933,6 @@ BootProfile_Stamp("Script preferences applied")
 HotstringsSeedLanguageCategoryGates(CategoryEnabled)
 ReadCategoryEnabled(_IniCache)
 I18nInit(_IniCache)
-; The native startup commands and the icon's name in the configured locale,
-; then the icon: never French rows or the file name for a user of another
-; language (the Linux daemon had the same order bug, test_i18n_is_ready_before_the_tray).
-_InstallNativeStartupTray(ObjBindMethod(_TrayStartupCommands, "Request"))
-; Two icons side by side would be two drivers for the user.
-ReloadTakeOver_Own(() => TrayRevealNamed(
-	TrayStateTipText(A_IsSuspended && !BootHotkeyWindowHoldsSuspend()), _DriverRevealTrayIcon))
 BootProfile_Stamp("Config parsed (TOML + i18n)")
 
 ; Resolve _ALTGR_KANA_FIXUP: TOML override (ScriptInformation["AltGrIsKanaRemap"])
@@ -1484,12 +1478,19 @@ ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 #Include keyboard/engine/suppressive_inputhook_ownership.ahk
 
 #Include keyboard/engine/script_altgr_hotkeys.ahk
+#Include tap_hold/engine/home_row.ahk
+#Include tap_hold/engine/home_row_settings.ahk
+#Include tap_hold/engine/home_row_input.ahk
+#Include tap_hold/ui/home_row_window.ahk
 BootProfile_StageBegin("layout and remaps")
 ; Every dynamic hotkey of the stage is created suspended and the suspension
 ; lifted once: AutoHotkey re-manifests all hotkeys after each enabled creation,
 ; a cost quadratic in their number (core/lifecycle/engine/boot_hotkey_window.ahk).
 if !BootHotkeyWindowIsOpen()
 	BootHotkeyWindowOpen()
+; The home row modifiers, before any other hotkey of a letter.
+HomeRowLoad(_ConfigDir . _AhkSubDir . "tap_hold.toml")
+HomeRowKeysCreate()
 _RegisterScriptAltGrHotkeys()
 ; Update the original static slots in place: creating runtime variants would
 ; move the direct digits behind the static typing tap-hold roll variants.
@@ -1558,6 +1559,16 @@ if ReloadTakeOver_IsDone()
 ; micro-bench (tests/bench_boot_hotstrings.ahk) shows magic-key text expansion is
 ; the heaviest registration category by a wide margin.
 BootProfile_StageEnd("layout and remaps")
+BootProfile_StageBegin("tray icon")
+; Once the layout answers the keys, which waited for the locale's texts and for the
+; taskbar before. The native startup commands and the icon's name in the configured locale,
+; then the icon: never French rows or the file name for a user of another
+; language (the Linux daemon had the same order bug, test_i18n_is_ready_before_the_tray).
+_InstallNativeStartupTray(ObjBindMethod(_TrayStartupCommands, "Request"))
+; Two icons side by side would be two drivers for the user.
+ReloadTakeOver_Own(() => TrayRevealNamed(
+	TrayStateTipText(A_IsSuspended && !BootHotkeyWindowHoldsSuspend()), _DriverRevealTrayIcon))
+BootProfile_StageEnd("tray icon")
 BootProfile_Mark("Layout/shortcuts/tap-holds + AltGr registered")
 ; Clear any phantom modifier carried across a Reload BEFORE the input hook starts
 ; observing keystrokes, so a Reload that landed mid-AltGr cannot leave this fresh

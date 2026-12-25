@@ -28,7 +28,8 @@ const job = (name, conclusion, steps = 1) => ({
 	id: ++ids,
 	name,
 	conclusion,
-	steps: Array.from({ length: steps }, () => ({}))
+	steps: Array.from({ length: steps }, () => ({})),
+	completed_at: '2026-12-23T09:00:00Z'
 });
 const unstarted = (name) => ({
 	...job(name, 'cancelled', 0),
@@ -36,6 +37,12 @@ const unstarted = (name) => ({
 	completed_at: '2026-12-23T10:00:00Z'
 });
 const verdict = (lane) => job(`${lane} / Verdict (All mandatory results)`, 'failure');
+
+/** What GitHub answers for the annotations of one job. */
+function annotationsOf(jobs, endpoint) {
+	const { why } = jobs.find(({ id }) => endpoint.includes(`/${id}/`));
+	return why ? [{ message: why }] : [];
+}
 
 /** Runs the tool on a synthetic run; returns its calls and its summary. */
 async function judge({ run = {}, newer = [], jobs, workflow = 'ci.yml', newestPush = SHA }) {
@@ -53,8 +60,7 @@ async function judge({ run = {}, newer = [], jobs, workflow = 'ci.yml', newestPu
 		if (page) return { jobs: jobs.slice((page[1] - 1) * API_PAGE_SIZE, page[1] * API_PAGE_SIZE) };
 		const annotated = /^\/check-runs\/(\d+)\/annotations$/.exec(path);
 		assert.ok(annotated, `unexpected read ${endpoint}`);
-		const why = jobs.find(({ id }) => id === Number(annotated[1])).why;
-		return why ? [{ message: why }] : [];
+		return annotationsOf(jobs, path);
 	};
 	const kind = await rerunUnstarted(
 		{ repository: 'o/r', runId: String(RUN.id), workflow, sha: SHA },
@@ -81,12 +87,16 @@ async function decisions() {
 	for (const { name } of [macA, macB])
 		assert.ok(both.text.includes(`- ${name}`), `${name} is named`);
 
-	// The other followed workflows exist, and the newest push alone follows them, by
-	// the attempts GitHub counts: an earlier wait has read the refusals before.
+	// The other followed workflows exist, and they are left once a newer push
+	// changed the branch; the attempts GitHub counts are the tries of an earlier wait.
 	for (const workflow of FOLLOWED.slice(1)) {
 		const { kind } = await judge({ workflow, jobs: [macA] });
 		assert.equal(kind, 'failed-jobs', workflow);
-		for (const none of [{ newestPush: 'b'.repeat(40) }, { run: { run_attempt: 4 } }])
+		for (const none of [
+			{ newestPush: 'b'.repeat(40) },
+			{ run: { run_attempt: 4 } },
+			{ newer: [{ id: 8, conclusion: 'failure' }] }
+		])
 			assert.equal((await judge({ workflow, jobs: [macA], ...none })).kind, 'none', workflow);
 		const { on } = YAML.parse(fs.readFileSync(abs('github.workflows', workflow), 'utf8'));
 		assert.ok(on.push.branches.includes('dev'), `${workflow} runs on a push of dev`);
@@ -115,6 +125,17 @@ async function decisions() {
 	assert.match(left.text, /ran and failed[^]*Never started and not run again:[^]*Tooltip canvas/);
 }
 
+async function greenWithoutThem() {
+	// A run is green without its Apple silicon cells: they are still asked for, one by one.
+	const shown = job('macOS / Verdict (Not proven on Apple silicon)', 'failure');
+	const jobs = [green, macA, macB, verdict('macOS'), shown];
+	const run = { conclusion: 'success' };
+	const asked = await judge({ run, jobs });
+	assert.deepEqual(asked.posts, [`${PREFIX}/actions/jobs/${macA.id}/rerun`]);
+	assert.match(asked.text, /their turn comes next:[^]*Managed Ollama/);
+	assert.equal((await judge({ run, jobs: [green] })).kind, 'none');
+}
+
 async function moreDecisions() {
 	// The cell that receives a build no Mac made is red for that alone: it goes with it.
 	const build = unstarted('macOS / E2E tests (Managed Ollama build (macOS 15, Apple silicon))');
@@ -138,11 +159,31 @@ async function moreDecisions() {
 			'a real red beside a missing machine is left'
 		);
 
+	// Build waits for the archive that cell hands over: red at that very step, it goes
+	// with the missing Mac; red anywhere else, or with every Mac served, it is a red.
+	const awaits = 'Await both source-qualified native producer inputs';
+	const lane = YAML.parse(fs.readFileSync(abs('github.workflows', 'ci-macos.yml'), 'utf8'));
+	assert.ok(lane.jobs['package-macos'].steps.some(({ name }) => name === awaits));
+	const packaging = (name) => ({
+		...job(`macOS / ${lane.jobs['package-macos'].name}`, 'failure'),
+		steps: [{ name, conclusion: 'failure' }]
+	});
+	const waiting = packaging(awaits);
+	const unqualified = unstarted(receiving.name);
+	for (const jobs of [
+		[build, receiving, waiting],
+		[unqualified, waiting]
+	])
+		assert.equal((await judge({ jobs })).kind, 'failed-jobs');
+	for (const jobs of [
+		[build, packaging('Build, sign and upload the application')],
+		[macA, waiting]
+	])
+		assert.equal((await judge({ jobs })).kind, 'none');
+
 	// Whatever is not exactly that runs nothing again.
 	for (const [why, options] of [
-		['a run a newer one has tested', { newer: [{ id: 8, conclusion: 'failure' }], jobs: [macA] }],
-		['another branch', { run: { head_branch: 'main' }, jobs: [macA] }],
-		['a manual run', { run: { event: 'workflow_dispatch' }, jobs: [macA] }],
+		['a pull request', { run: { event: 'pull_request' }, jobs: [macA] }],
 		['a cancelled run', { run: { conclusion: 'cancelled' }, jobs: [macA] }],
 		['a run still going', { run: { status: 'in_progress' }, jobs: [macA] }],
 		['a job cancelled for another reason', { jobs: [job('macOS / x', 'cancelled', 0)] }],
@@ -151,12 +192,15 @@ async function moreDecisions() {
 	])
 		assert.deepEqual((await judge(options)).posts, [], `${why} is not run again`);
 
-	// A newer push that has not finished ends nothing: that is what left every Mac job missing.
-	for (const conclusion of [null, 'cancelled'])
+	// A newer push tests less than a complete run, so it ends nothing, whatever it says.
+	for (const conclusion of [null, 'cancelled', 'failure', 'success'])
 		assert.equal(
 			(await judge({ newer: [{ id: 8, conclusion }], jobs: [macA] })).kind,
 			'failed-jobs'
 		);
+	// A complete run is main's, a prerelease's or one asked by hand.
+	for (const run of [{ head_branch: 'main' }, { event: 'workflow_dispatch' }])
+		assert.equal((await judge({ run, jobs: [macA] })).kind, 'failed-jobs');
 
 	for (const [repository, runId] of [
 		['o/r; rm', '7'],
@@ -169,17 +213,14 @@ async function moreDecisions() {
 /**
  * Follows a push whose run gives, attempt after attempt, the jobs listed.
  * @param {object[][]} attempts Jobs of each attempt.
- * @param {object} [options] finished names a later push that ends during that attempt,
- *   queued how many polls one waits for a place.
+ * @param {object} [options] queued is how many polls a later push waits for a place.
  * @returns {Promise<{count: number, posts: string[], waits: number[]}>} The
  *   re-runs, and the pauses made before each and before the end.
  */
-async function follow(
-	attempts,
-	{ finished = 0, queued = 0, stuck = false, first = 1, workflow } = {}
-) {
+async function follow(attempts, { queued = 0, stuck = false, first = 1, workflow } = {}) {
 	const posts = [];
 	const waits = [];
+	const told = [];
 	let attempt = first;
 	let pauses = 0;
 	// A job tried again ends later; one that is a copy keeps its end.
@@ -194,28 +235,23 @@ async function follow(
 		conclusion: jobs().every((one) => one.conclusion === 'success') ? 'success' : 'failure'
 	});
 	const count = await followRun(
-		{ repository: 'o/r', sha: SHA, workflow },
+		{ repository: 'o/r', runId: String(RUN.id), sha: SHA, branch: 'dev', workflow },
 		{
 			read: (endpoint) => {
-				if (endpoint.includes('/ci.yml/runs?') && endpoint.includes('head_sha='))
-					return { workflow_runs: attempts.length ? [run()] : [] };
 				// Only CI starts on every push: another's newest run may be an older push's.
-				if (workflow && endpoint.includes(`/${workflow}/runs?`)) return { workflow_runs: [run()] };
+				if (workflow && endpoint.includes(`/${workflow}/runs?`))
+					return { workflow_runs: attempts.length ? [run()] : [] };
 				if (workflow && endpoint.includes('/ci.yml/runs?'))
 					return { workflow_runs: [{ id: 99, head_sha: SHA }] };
 				if (endpoint.includes('/ci.yml/runs?'))
 					return {
 						workflow_runs: [
 							{ id: 8, status: pauses < queued ? 'pending' : 'in_progress', conclusion: null },
-							...(attempt === finished ? [{ id: 9, conclusion: 'success' }] : []),
 							RUN
 						]
 					};
 				if (endpoint.includes('/jobs?')) return { jobs: jobs() };
-				if (endpoint.includes('/annotations')) {
-					const { why } = jobs().find(({ id }) => endpoint.includes(`/${id}/`));
-					return why ? [{ message: why }] : [];
-				}
+				if (endpoint.includes('/annotations')) return annotationsOf(jobs(), endpoint);
 				return run();
 			},
 			post: (endpoint) => {
@@ -223,11 +259,11 @@ async function follow(
 				waits.push(pauses);
 				attempt += 1;
 			},
-			summary: () => {},
+			summary: (text) => told.push(text),
 			sleep: async () => void (pauses += 1)
 		}
 	);
-	return { count, posts, waits: [...waits, pauses] };
+	return { count, posts, waits: [...waits, pauses], text: told.join('') };
 }
 
 /** Replays what GitHub really listed. */
@@ -276,13 +312,14 @@ async function otherWorkflows() {
 	const asked = new Set();
 	await assert.rejects(
 		followAll(
-			{ repository: 'o/r', sha: SHA },
+			{ repository: 'o/r', runId: '7' },
 			{
 				read: (endpoint) => {
-					const [, name] = /workflows\/([^/]+)\/runs/.exec(endpoint);
-					asked.add(name);
-					if (name === 'ci.yml') throw new Error('unreadable');
-					return { workflow_runs: [] };
+					const [, name] = /workflows\/([^/]+)\/runs/.exec(endpoint) ?? [];
+					// The first read of the run names its commit; the wait for its end fails.
+					if (!name && asked.has('ci.yml')) throw new Error('unreadable');
+					asked.add(name ?? 'ci.yml');
+					return name ? { workflow_runs: [] } : RUN;
 				},
 				summary: () => {},
 				sleep: async () => {}
@@ -319,16 +356,15 @@ async function waits() {
 	assert.deepEqual(turns.waits, [0, 0, 0], 'another job needs no spacing');
 	// Three tries, then it is left, beside a real red too.
 	assert.equal((await follow(Array.from({ length: 5 }, () => [macA, real]))).count, 3);
-	// A newer run that finishes takes the jobs over.
-	assert.equal((await follow([[macA], [macA], [macA]], { finished: 2 })).count, 1);
 	// A push that waits for its place keeps it: the re-run is asked once it has started.
 	assert.deepEqual((await follow([[macA], [green]], { queued: 4 })).waits, [4, 4]);
-	assert.equal((await follow([])).count, 0, 'a push without a CI run ends the wait');
+	assert.equal((await follow([], { workflow: FOLLOWED[1] })).count, 0, 'none ends the wait');
 	await assert.rejects(follow([[macA]], { stuck: true }), /did not end in time/);
-	await assert.rejects(followRun({ repository: 'o/r', sha: 'dev' }, {}), /Invalid source/);
+	await assert.rejects(followAll({ repository: 'o/r', runId: '7/x' }, {}), /Invalid run id/);
 	console.log('[OK] only jobs GitHub never started run again, three times at most, each named.');
 }
 decisions()
+	.then(greenWithoutThem)
 	.then(moreDecisions)
 	.then(recorded)
 	.then(otherWorkflows)
@@ -338,16 +374,19 @@ decisions()
 		process.exitCode = 1;
 	});
 
-// The workflow: beside each push of dev, with the least a re-run needs.
+// The workflow: started by a complete run alone, with the least a re-run needs.
 const file = rel('github.workflows', 'rerun-unstarted.yml');
 const workflow = YAML.parse(
 	fs.readFileSync(abs('github.workflows', 'rerun-unstarted.yml'), 'utf8')
 );
-assert.deepEqual(workflow.on, {
-	push: { branches: ['dev'] }
-});
-assert.equal(workflow.concurrency, undefined, 'a newer push never ends the wait of another');
+assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch'], 'no push starts a wait');
+assert.equal(workflow.on.workflow_dispatch.inputs.run_id.required, true);
+assert.equal(workflow.concurrency, undefined, 'a newer run never ends the wait of another');
 const ci = YAML.parse(fs.readFileSync(abs('github.workflows', 'ci.yml'), 'utf8'));
+assert.match(
+	ci.jobs.follow.steps[0].run,
+	/workflows\/rerun-unstarted\.yml\/dispatches"[^]*-f "inputs\[run_id\]=\$GITHUB_RUN_ID"/
+);
 assert.match(
 	ci.concurrency.group,
 	/github\.ref == 'refs\/heads\/dev' && github\.run_attempt > 1 && format\('rerun-\{0\}', github\.run_id\)/,

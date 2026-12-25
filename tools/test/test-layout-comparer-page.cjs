@@ -39,7 +39,7 @@
 
 const { fillCatalogue } = require('../lib/products.cjs');
 const { SCRIPTS, comparerMarkup } = require('./lib/comparer-page-files.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -242,7 +242,7 @@ for (const file of locales) {
 	check(format(1234.5, 1) === '1,234.5', 'format: a later language of the strings is followed');
 }
 
-// The site sizes its frame from this message (contract with apps/site/src/web/routes/lab).
+// The site sizes its frame from this message (contract with the site's lib/islands/lab).
 check(
 	page.includes("'ergopti-layout-analysis:height'") && page.includes('postMessage'),
 	'the page no longer posts its height to the framing site'
@@ -265,13 +265,11 @@ check(
 		JSON.stringify(listOf(site, 'COMPARER_LINK_PARAMS')) === JSON.stringify(pageParams),
 		`link parameters: the site hands on ${listOf(site, 'COMPARER_LINK_PARAMS')}, the page reads ${pageParams}`
 	);
-	for (const route of ['lab/comparer/+page.svelte', 'ergopti/benchmarks/+page.svelte'])
-		check(
-			fs
-				.readFileSync(path.join(repoPaths.abs('site'), 'routes', ...route.split('/')), 'utf8')
-				.includes('#lib/js/comparerLink.js'),
-			`${route} does not hand the link parameters on to the Comparer`
-		);
+	const tab = path.join(repoPaths.abs('site'), 'lib', 'islands', 'lab', 'index.js');
+	check(
+		fs.readFileSync(tab, 'utf8').includes('js/comparerLink.js'),
+		'the Lab does not hand the link parameters on to the Comparer'
+	);
 }
 
 // The app delivers « My typing » late, through this event (contract with T's bridge).
@@ -602,8 +600,8 @@ check(
 	);
 	check(
 		fs
-			.readFileSync(path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'), 'utf8')
-			.includes('#lib/js/frameTheme.js'),
+			.readFileSync(path.join(repoPaths.abs('site'), 'lib', 'islands', 'lab', 'index.js'), 'utf8')
+			.includes('js/frameTheme.js'),
 		'the Studio shell does not send the chosen theme to its frames'
 	);
 }
@@ -1171,7 +1169,7 @@ check(
 	);
 	const css = fs.readFileSync(path.join(PAGE_DIR, 'style.css'), 'utf8');
 	check(
-		css.includes('minmax(min(100%, 15rem), 1fr)'),
+		/\.la-weight-list \{[^}]*minmax\(min\(100%, [\d.]+rem\), 1fr\)/.test(css),
 		'score settings: the weight grid does not reflow to one column at 320 px'
 	);
 	for (let slot = 1; slot <= 6; slot++)
@@ -1371,14 +1369,14 @@ check(
 		(m) => m[1]
 	);
 	const shell = fs.readFileSync(
-		path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'),
+		path.join(repoPaths.abs('site'), 'lib', 'islands', 'lab', 'index.js'),
 		'utf8'
 	);
 	check(sent.length > 0, 'shell messages: corpus_files.js posts none');
+	const routed = /HAND_OFFS = Object\.freeze\(\{([^}]+)\}/.exec(shell)?.[1] ?? '';
 	for (const message of sent) {
-		const constant = (shell.match(new RegExp(`const (\\w+) = '${message}'`)) || [])[1];
 		check(
-			constant !== undefined && new RegExp(`event\\.data\\.type === ${constant}\\)`).test(shell),
+			routed.includes(`'${message}':`),
 			`shell messages: the site's Studio shell does not route ${message}`
 		);
 	}

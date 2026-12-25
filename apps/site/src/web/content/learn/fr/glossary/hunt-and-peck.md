@@ -2,7 +2,7 @@
 type: term
 slug: hunt-and-peck
 locale: fr
-translates: '0e91042c3a2d'
+translates: '7da0439958b5'
 title: Frappe à deux doigts
 term: Frappe à deux doigts
 aliases: [taper à deux doigts, taper en regardant le clavier, hunt and peck, two-finger typing]

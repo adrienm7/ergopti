@@ -41,3 +41,5 @@ and `de` are both typed by the left middle finger.
 Other layouts start from it: [QWERTZ](term:qwertz) and
 [AZERTY](term:azerty) swap a few letters, while [Dvorak](term:dvorak) and
 [Colemak](term:colemak) rearrange much more.
+
+[Was QWERTY designed to slow typists down?](article:why-is-the-keyboard-qwerty) looks at the evidence.

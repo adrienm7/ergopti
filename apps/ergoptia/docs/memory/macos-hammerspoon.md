@@ -50,15 +50,16 @@ Add a scenario to `SCENARIOS` there for every new launch failure that depends
 on existing user state: `--print-matrix` derives both profiles from it, and
 only `RELEASE_ONLY_SCENARIOS` stay out of the `ci` profile. Hosted runners
 cannot grant Accessibility without interactive approval, so healthy scenarios
-omit config.toml and complete at the first-run wizard; post-onboarding success
-and the menu Quit row remain outside the gate. v0.0.0-dev.128 passed them all
+omit config.toml and complete at the first-run wizard; `configured_symlink` alone
+has one, and its boot must complete without the permission
+(project-macos-boot-without-accessibility). The menu Quit row remains outside the
+gate. v0.0.0-dev.128 passed them all
 and still vanished for a user with config.toml: the untrusted packaged runtime
 (its own identity, never asked because onboarding was skipped) died at the
 first eventtap, and the launcher took the exit status 0 after logger readiness
 for a Quit. Never infer a clean exit from Hammerspoon's status: every fatal Lua
 path writes `diagnostics/adapters/boot_fatal.lua`'s report, which the launcher turns into
-a modal alert. `configured_symlink` now requires that named refusal, and
-`plain_open` launches without `open -n`. Logs left the configuration folder
+a modal alert, and `plain_open` launches without `open -n`. Logs left the configuration folder
 (2026-09): `symlink_logs` keeps a legacy linked `hammerspoon/logs` that must
 stay untouched, `symlink_logs_dir` points LogsDirPath through a link and checks
 the picked folder keeps its permissions, and `dangling_logs` is a LogsDirPath
@@ -825,7 +826,7 @@ A synthetic Unicode text event still names a key code, and a key-down of a key
 the user holds is lost downstream. Every text event used key code 0, the A key
 on Ergopti and QWERTY: with a rollover (Space pressed before the last A is
 released) « asa » expanded to « SA » (2026-10-28). The keymap taps report each
-physical edge to `clipboard/adapters/unicode_carrier.lua`, and text rides the first plain
+physical edge to `platform/input/unicode_carrier.lua`, and text rides the first plain
 character key not held; Return, Tab, Space, Delete, Escape and the keypad are
 never carriers because applications act on those codes. Linux releases held
 forwarded keys before typing; Windows `{Text}` (VK_PACKET) names no key. Action:
@@ -982,6 +983,25 @@ certificate hash. Action: sign every object through `sign_code` in
 costs every user one re-grant), and read the requirement the release log
 prints before blaming the driver for a lost grant.
 
+### project-macos-boot-without-accessibility
+
+The boot never waits for the Accessibility permission (2026-12-23). macOS enables
+no event tap of an untrusted process and says nothing, so one refused tap used to
+roll back its owner's transaction and the whole boot. Every tap is now built by
+`keyboard/adapters/event_tap_gate.lua`: closed, it records the starts, answers
+`isEnabled()` with what the owner asked for (so no saved switch is demoted and no
+watchdog complains), and starts them in order with the grant.
+`onboarding/engine/accessibility_monitor.lua` reads the permission every second,
+opens the gate with a grant and closes it with a removal: a live tap of an
+untrusted process can hold the keys and the clicks. Action for new code: build a
+tap through the gate (`{ waits = false }` when it serves one action), never with
+`hs.eventtap.new`; re-read in `on_change` what was missed meanwhile. A hotkey
+waits too, or it would swallow a key for an action macOS refuses, unless it passes
+`without_accessibility`. While closed, the remap rules send no F19, F20 or menu
+key signal (`state.control_signals_heard`): nothing would delete them before the
+application in front. Windows asks no permission for its hook and the Linux
+installer grants the input devices first, so neither has a gate.
+
 ### project-macos-accessibility-grant-names-the-app
 
 The launcher opens the embedded runtime (`Contents/Frameworks/Hammerspoon.app`)
@@ -991,7 +1011,7 @@ not trust the driver, which started only once `Ergoptia.app` itself was
 added with + and turned on, with "Hammerspoon" left on too. Whether the
 runtime entry is also needed is unproven: read TCC's attribution on a Mac
 (`tools/diagnostics/hs274_accessibility_diagnostics.py`) before narrowing it.
-Action: the boot wait always shows `ui/permission_dialog` steps naming the
+Action: the guided wait always shows `ui/permission_dialog` steps naming the
 launcher bundle (`accessibility_permission.grant_app_path`), never the nested
 runtime; the stale-entry reset still targets the runtime's identifier only.
 
@@ -1474,6 +1494,21 @@ Do not add repeated user-space probes that cannot change readiness. "No frame
 yet" is therefore the normal idle state, not a lost stream: the gesture health
 loop must never re-arm the startup probe for it (it warned and recycled every
 minute of idleness until 2026-10-27).
+
+### project-karabiner-a-key-set-apart-on-one-keyboard
+
+Karabiner alone knows the keyboard of a key on macOS: its core posts everything from one virtual keyboard, so no event
+tap can tell. A key that `[keyboards]` of tap_hold.toml sets apart gets the generator's own rule limited by `device_if`,
+and the general rule of that key carries `device_unless` (`keyboard/engine/runtime/keyboard_rules.lua`). Both are needed:
+every tap dance is ruled before the other tap-hold keys, because a key-down settles the pending taps in rule order, so a
+general dance stands in front of the keyboard's own plain key. Each keyboard's dance has variables of its own (`_k<n>`).
+A key combination consumes what its first key holds, so it is copied for a keyboard that holds something else there. With
+no keyboard set apart the graph is byte for byte the older one. Serial numbers need Karabiner 16.99.20, later than the
+runtime Ergopti ships: identify by vendor, product and `is_built_in_keyboard`. A key outside the tap-hold catalogue accepts Caps Lock alone, so Command+A
+stays itself when only A is set; a chord lists its modifiers as mandatory, which takes them from what its action types.
+A chord on a tap-hold key is ruled before every dance, or the key's dance would take the press. Karabiner keeps the last
+key of an action down and macOS repeats it: `once` marks it `repeat = false`. Action: whatever asks which actions a key
+can run reads `all_bindings` (`tap_hold/engine/keyboards_apart.lua`), never `tap_hold_config` alone.
 
 ### project-karabiner-unlisted-held-modifier-blocks-the-rule
 
@@ -2275,7 +2310,7 @@ keeps a new app only once its boot reports ready, as the Windows swap waits
 for its boot-ready event: it opens the app with `open --env
 ERGOPTI_UPDATER_BOOT_READY=<tmp>/ergopti-boot-ready.<x>/ready`, waits up to 60
 s for `updater/engine/boot_ready.lua` to write the launcher pid there (boot
-complete, the Accessibility wait or onboarding), then checks that pid after a
+complete, with or without the Accessibility permission, or onboarding), then checks that pid after a
 0.75 s probation. A build that never reports, reports garbage or quits is
 stopped (its pid, else every `$app/Contents/` process except the rename-lock
 role), moved to `$app.failed-<pid>` and the previous app is put back and opened
@@ -2691,13 +2726,12 @@ baseline` line (item 38).
   threshold equal the key's own delay, else the global one (PAR-15).
   `thresholds_match` fails as `mismatch_<n>:<key id>:<actual>_not_<expected>`;
   a mismatch with green unit tests means a stale or rewritten deploy.
-- The collector's own `scpt_recompile` step (no app needed) rebuilds every
-  tracked `.scpt` whose `.applescript` decompiles differently
-  (`tools/dev/recompile-applescripts.py`): `scpt_recompiled:<n>`, or
-  `scpt_failed:<path>:<reason>` (`decompile_existing`, `osacompile_exit_<n>`,
-  `decompile_rebuilt`, `roundtrip_mismatch`) with the `.scpt` untouched. The
-  rebuilt files are committed on the field branch apart from the report:
-  cherry-pick that commit to the base, as only a Mac can compile them.
+- No compiled AppleScript is committed: the macOS build compiles each droplet's
+  `main.applescript` and proves the result comes from it
+  (`tools/build/compile-macos-applescripts.py`), and `run-macos-dev-app.sh`
+  compiles it in the clone. The committed Encryptor `main.scpt` predated the fix
+  of its source and still passed the password as an `openssl` argument.
+  `test-macos-applescripts.cjs` refuses a tracked `.scpt`.
 
 ## Keyboard input sources: read the state from a fresh process
 

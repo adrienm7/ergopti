@@ -15,20 +15,20 @@ starts, then applies the same machine-checked verdict:
 4. both exact processes are still alive after the observation window;
 5. a normal application Quit ends both processes within a bounded time.
 
-Hosted runners cannot grant Accessibility without interactive approval, so a
-state that contains config.toml waits for that grant. Every other healthy
-scenario therefore omits config.toml and completes at the first-run wizard,
-which sits after config-path resolution, the logger handshake, and the
-factory-reset recovery that all of these user states exercise.
+Hosted runners cannot grant Accessibility without interactive approval. A state
+that contains config.toml boots completely all the same, its event taps waiting
+for the grant. Every other healthy scenario omits config.toml and completes at
+the first-run wizard, which sits after config-path resolution, the logger
+handshake, and the factory-reset recovery that all of these user states exercise.
 
 v0.0.0-dev.128 passed every such scenario and still vanished on a real Mac
 with a completed config.toml: the post-onboarding boot died after the logger
 handshake, and the launcher took Hammerspoon's exit status 0 for a Quit. The
 configured_symlink scenario rebuilds that user (completed config.toml in a
-symlinked, Git-versioned folder). The runner's missing Accessibility must now
-keep the application running and waiting for the grant, with that wait in the
-driver log, never an exit: a user whose grant went stale with a new build was
-otherwise told to relaunch into the same refusal. plain_open launches the way
+symlinked, Git-versioned folder). Without the runner's Accessibility the boot
+must complete and the application keep running, never exit: a user whose grant
+went stale with a new build was otherwise told to relaunch into the same
+refusal, then had an app that did nothing until the grant. plain_open launches the way
 a double-click does, without `open -n`.
 
 symlinked_applications, spaced_accented_path and translocated launch the same
@@ -104,9 +104,9 @@ from hs_native_bootstrap_probe import (
 from hs_script_scope_probe import require_summary
 
 READY_MARKER = "Onboarding wizard opened."
-# The configured boot on a runner without Accessibility waits for the grant
-# (onboarding/engine/accessibility_wait.lua) instead of reaching the wizard.
-ACCESSIBILITY_WAIT_MARKER = "Waiting for the Accessibility permission"
+# The configured boot completes on a runner without Accessibility: only the
+# event taps wait for the grant (keyboard/adapters/event_tap_gate.lua).
+BOOT_COMPLETE_MARKER = "Hammerspoon boot SUCCESSFUL."
 # The launcher's own fatal line; the Lua runtime writes "... FATAL at boot stage".
 LAUNCHER_FATAL = "FATAL:"
 LUA_FATAL = "FATAL at boot stage"
@@ -127,6 +127,8 @@ HELPER_RESOLVED = re.compile(r"Launcher helper resolved: ([/~].+)\.$")
 HELPER_REFUSED = "Launcher helper refused:"
 # How long the gate waits for one candidate bundle's launcher to appear.
 RUNNING_BUNDLE_SECONDS = 15
+# The launcher copies its whole bundle first: 6 s on an Intel runner (run 51520535953).
+OWN_COPY_SECONDS = 45
 STARTUP_TIMEOUT_SECONDS = 90
 ALIVE_WINDOW_SECONDS = 15
 QUIT_TIMEOUT_SECONDS = 10
@@ -183,7 +185,7 @@ EXPECTED_REFUSALS = {
 }
 # The completed-startup marker of a scenario that does not reach the wizard.
 READY_MARKERS = {
-    "configured_symlink": ACCESSIBILITY_WAIT_MARKER,
+    "configured_symlink": BOOT_COMPLETE_MARKER,
 }
 
 
@@ -605,14 +607,14 @@ def helper_spellings(executables, home):
     return spellings
 
 
-def running_bundle(moved, opened, timeout=RUNNING_BUNDLE_SECONDS, sleep=time.sleep):
-    """Return the relocated bundle whose launcher runs, or None after the timeout."""
+def running_bundle(find, timeout=RUNNING_BUNDLE_SECONDS, sleep=time.sleep):
+    """Return the bundle `find` sees in the process table, or None after the timeout."""
     deadline = time.monotonic() + timeout
     while True:
         table = subprocess.run(
             ["ps", "-axo", "pid=,command="], capture_output=True, text=True, check=True
         ).stdout
-        bundle = moved.find_running(opened, table)
+        bundle = find(table)
         if bundle is not None:
             return bundle
         if time.monotonic() >= deadline:
@@ -1177,7 +1179,7 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
             # macOS may run the bundle as opened, at its resolved path or from a
             # translocation mount; follow the one that runs, so every later
             # check names the real processes and the helper path they export.
-            bundle = running_bundle(moved, opened)
+            bundle = running_bundle(lambda table: moved.find_running(opened, table))
             report["running_bundle"] = str(bundle) if bundle is not None else None
             if bundle is not None:
                 launcher = bundle / "Contents/MacOS/Ergoptia"
@@ -1189,6 +1191,16 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
                 observation["launch_gate_error"] = (
                     "macOS did not run the approved download from an App Translocation mount"
                 )
+            if bundle is not None and moved.own_copy is not None:
+                own_copy = running_bundle(moved.find_own_copy, OWN_COPY_SECONDS)
+                report["own_copy"] = str(own_copy) if own_copy is not None else None
+                if own_copy is None:
+                    raise RuntimeError(
+                        "the application did not hand over to its own copy in ~/Applications"
+                    )
+                launcher = own_copy / relocation.LAUNCHER_RELATIVE
+                child = macos_engine.engine_executable(own_copy)
+                observation["launcher_helpers"] = helper_spellings([launcher], home)
         ready_at = None
         while time.monotonic() - started < STARTUP_TIMEOUT_SECONDS:
             alive = bool(processes(launcher)) and bool(processes(child))

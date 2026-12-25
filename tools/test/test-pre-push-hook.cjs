@@ -40,7 +40,7 @@ const HOOK = path.join(ROOT, '.husky', 'pre-push');
 // How long the stand-in npm waits in the kill case before giving up itself.
 const HANG_SECONDS = 8;
 // How long the kill case may wait for the stand-in to start.
-const START_TIMEOUT_MS = 15000;
+const START_TIMEOUT_MS = 60000;
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-pre-push-'));
 

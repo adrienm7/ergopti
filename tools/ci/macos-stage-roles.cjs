@@ -7,6 +7,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { parseClosedJson, LAUNCH_QUALIFICATION_MATRIX } = require('./dev-release-qualification.cjs');
+const { INTEGRATION_GROUP, unitGroups } = require('./macos-unit-groups.cjs');
+const { readBounded } = require('./bounded-image.cjs');
+const MAX_RECEIPT_BYTES = 65536;
 const STAGES = ['unit', 'integration', 'e2e', 'build', 'testbuild'];
 /**
  * The jobs of each stage, in workflow order. A matrix cell cannot need another
@@ -26,7 +29,23 @@ const STAGE_JOBS = Object.freeze({
 /** The roles a job runs when its stage has several jobs; the stage's other job runs every other role. */
 const JOB_ROLES = Object.freeze({ 'e2e-ollama-build': Object.freeze(['managed-ollama-build']) });
 /** The jobs of its own stage a job needs, beside the jobs of the predecessor stages. */
-const JOB_NEEDS = Object.freeze({ 'e2e-hs': Object.freeze(['e2e-ollama-build']) });
+const JOB_NEEDS = Object.freeze({
+	'e2e-hs': Object.freeze(['e2e-ollama-build']),
+	'apple-e2e': Object.freeze(['apple-ollama-build'])
+});
+/**
+ * The job that runs the Apple silicon cells of a stage job, with its very steps.
+ * GitHub had no Apple silicon Mac for 41 of 80 jobs on 2026-12-22 and 23, and one
+ * missing Mac hid every later stage: these jobs hold no stage, and have a verdict of
+ * their own, which names a cell that never ran (maintainer, 2026-12-23). So it is for
+ * a release too: that verdict then refuses to publish without macOS 15, and never
+ * waits for macOS 26 on Apple silicon (maintainer, 2026-12-24).
+ */
+const APPLE_JOBS = Object.freeze({
+	'e2e-ollama-build': 'apple-ollama-build',
+	'e2e-hs': 'apple-e2e',
+	launch: 'apple-launch'
+});
 /**
  * The stages each stage admits directly. The lane is strictly sequential:
  * Integration follows Unit, E2E follows Integration, Build packages only after
@@ -97,8 +116,18 @@ const HOSTS = Object.freeze({
 	stubbed: Object.freeze({ runner: 'ubuntu-latest', macos: null }),
 	arm64: Object.freeze({ runner: 'macos-15', macos: '15' }),
 	amd64: Object.freeze({ runner: 'macos-15-intel', macos: '15' }),
-	host: Object.freeze({ runner: 'macos-latest', macos: '26' })
+	host: Object.freeze({ runner: 'macos-latest', macos: '26' }),
+	host_amd64: Object.freeze({ runner: 'macos-26-intel', macos: '26' })
 });
+
+/**
+ * The build host: the same macOS, Xcode and SDK as HOSTS.host, on Intel, which GitHub
+ * has when Apple silicon is missing; the application is universal, so its processor
+ * does not matter. It only builds there: on that image Hammerspoon and the system
+ * panels never answer (run 51506311593), so the package first starts in Install and
+ * launch.
+ */
+const BUILD_HOST = 'host_amd64';
 
 function cell(role, architecture, timeout, scenario = '') {
 	assert.ok(Object.hasOwn(HOSTS, architecture), 'Unknown cell host');
@@ -133,43 +162,8 @@ function confirmMacosVersion(selected, productVersion) {
 	);
 }
 
-const MODULE_GROUPS = path.resolve(
-	__dirname,
-	'../../apps/ergoptia/src/macos/tests/support/module_groups.lua'
-);
-let unitGroupNames;
-// The module group the Integration stage runs instead of a Unit cell.
-const INTEGRATION_GROUP = 'integration';
 // Stages of one fixed cell: no human lot matrix, no lot metadata to admit.
 const SINGLE_CELL_STAGES = Object.freeze(['integration', 'build']);
-
-/**
- * The Lua runner's domain groups, in order, read from their one owner
- * (run.lua --module=<group>). Each names one Unit cell, except the integration
- * group, which the Integration cell runs; the groups partition the suite, so
- * the Unit cells and the Integration cell together run every test module once.
- */
-function unitGroups() {
-	if (unitGroupNames) return unitGroupNames.slice();
-	const source = fs.readFileSync(MODULE_GROUPS, 'utf8').replace(/\r\n/g, '\n');
-	const table = /^M\.GROUPS = \{\n([\s\S]*?)\n\}\n/m.exec(source);
-	assert.ok(table, 'module_groups.lua must declare M.GROUPS');
-	const entries = table[1].split('\n').filter((line) => /^\t\{ name = /.test(line));
-	const names = entries.map(
-		(line) => /^\t\{ name = "([a-z][a-z0-9_]*)", prefixes = /.exec(line)?.[1]
-	);
-	assert.ok(names.length > 0, 'module_groups.lua declares no group');
-	assert.ok(names.every(Boolean), 'Every module group needs a one-line literal name');
-	assert.equal(new Set(names).size, names.length, 'Duplicate module group');
-	assert.match(
-		entries[entries.length - 1],
-		/prefixes = \{\} \},?$/,
-		'The last group must be the catch-all'
-	);
-	assert.equal(names[0], INTEGRATION_GROUP, 'The integration group must claim its files first');
-	unitGroupNames = names.slice(1);
-	return unitGroupNames.slice();
-}
 
 /** Authored roles retain the original operating systems, architectures and job bounds. */
 function plan(stage, context) {
@@ -186,43 +180,56 @@ function plan(stage, context) {
 	// The Intel managed-ollama-native role runs as two cells: its XCTest cohorts
 	// ("xctest") beside the runtime receiving ("runtime"). Apple silicon keeps
 	// one cell that runs both.
-	// launcher-native runs the full launcher XCTest and the native probes on the
-	// build host, so Build only builds, packages and signs.
+	// launcher-native runs the full launcher XCTest and the native probes on
+	// macOS 26, so Build only builds, packages and signs.
 	// The account runs five macOS jobs at a time and starts each job's cells in
 	// this order: the Intel build first, the longest of the two builds (about
 	// 12 min on run 44072500520); then the Intel cells, the launcher cell (the
 	// longest E2E cell, about 16 min), and the short tooltip cell and the
-	// dispatch-only cells last.
-	if (stage === 'e2e') {
-		const rows = [
+	// dispatch-only cells last. The Apple silicon cells are those of applePlan.
+	if (stage === 'e2e')
+		return [
 			cell('e2e-hs', 'stubbed', 360),
 			cell('managed-ollama-build', 'amd64', 60),
 			cell('managed-ollama-native', 'amd64', 45, 'xctest'),
 			cell('managed-ollama-native', 'amd64', 60, 'runtime'),
-			cell('managed-ollama-build', 'arm64', 60),
-			cell('managed-ollama-native', 'arm64', 60),
-			cell('launcher-native', 'host', 30),
-			cell('tooltip-canvas', 'arm64', 10)
+			...(isManualTrial(context) ? [cell('lease-silence-native', 'amd64', 20)] : [])
 		];
-		if (context.event_name === 'workflow_dispatch' && !context.release)
-			rows.push(
-				cell('item36-native', 'host', 25),
-				cell('lease-silence-native', 'arm64', 20),
-				cell('lease-silence-native', 'amd64', 20)
-			);
-		return rows;
-	}
-	if (stage === 'build') return [cell('package-macos', 'host', 45)];
+	if (stage === 'build') return [cell('package-macos', BUILD_HOST, 45)];
 	assert.equal(stage, 'testbuild');
-	return testbuildCells(context.scenarios, context.release);
+	return testbuildCells(context.scenarios);
+}
+
+/** Whether a person started a run that publishes nothing: it adds the slow native cells. */
+const isManualTrial = (context) => context.event_name === 'workflow_dispatch' && !context.release;
+
+/** The E2E cells that need an Apple silicon Mac. */
+function appleE2eCells(context) {
+	return [
+		cell('managed-ollama-build', 'arm64', 60),
+		cell('managed-ollama-native', 'arm64', 60),
+		cell('launcher-native', 'host', 30),
+		cell('tooltip-canvas', 'arm64', 10),
+		...(isManualTrial(context)
+			? [cell('item36-native', 'host', 25), cell('lease-silence-native', 'arm64', 20)]
+			: [])
+	];
+}
+
+/** The cells the Apple silicon jobs (APPLE_JOBS) run, beside the stages. */
+function applePlan(stage, context) {
+	assert.ok(STAGES.includes(stage), 'Unknown stage');
+	validateContext(context);
+	if (stage === 'e2e') return appleE2eCells(context);
+	return stage === 'testbuild' ? appleLaunches(context.scenarios) : [];
 }
 
 /**
- * The launch jobs of one run. The account runs five macOS jobs at a time, so
- * four launch lots beside the cold bootstrap start together instead of one
- * scenario per job in waves of five.
+ * The launch jobs of each processor. The account runs five macOS jobs at a time:
+ * two lots on Intel, two on Apple silicon and the cold bootstrap start together, so
+ * that none waits for another. A lot of seven scenarios lasts about five minutes.
  */
-const LAUNCH_LOTS = 4;
+const LAUNCH_LOTS = 2;
 const LAUNCH_SETUP_MINUTES = 6;
 const LAUNCH_SCENARIO_MINUTES = 5;
 // A lot is its scenarios in canonical order, joined; no scenario name holds it.
@@ -232,31 +239,31 @@ const LOT_SEPARATOR = '__';
 const COLD_MLX_MINUTES = 45;
 
 /**
- * The Install and launch cells of one profile. Each runner launches every
- * scenario once across its lots. The last Apple silicon lot runs on the build
- * host (macOS 26) instead of macOS 15 and, after its scenarios, receives the
- * cold MLX bootstrap of an application it builds itself, the check Build used
- * to run before signing: the stage covers macOS 15 and 26 and still holds five
- * macOS jobs, the account's runner budget.
+ * The Install and launch cells of the stage. Each processor launches every
+ * scenario once across its lots: Intel here, Apple silicon beside (applePlan).
  */
-function testbuildCells(scenarios, release) {
-	assert.equal(typeof release, 'boolean', 'Invalid release profile');
-	const architectures = release ? ['arm64', 'amd64'] : ['arm64'];
-	const launches = architectures.flatMap((architecture) => {
-		const lots = launchLots(scenarios, architectures.length);
-		if (architecture !== 'arm64') return lots.map((lot) => launchCell(architecture, lot, 0));
-		assert.ok(lots.length >= 2, 'Apple silicon needs a macOS 15 and a macOS 26 lot');
-		const host = lots[lots.length - 1];
-		assert.ok(
-			host.every((name) => !LAUNCH_QUALIFICATION_MATRIX.scenarios.includes(name)),
-			'A scenario whose deferrable launch receipt names macOS 15 cannot run on macOS 26'
-		);
-		return [
-			...lots.slice(0, -1).map((lot) => launchCell(architecture, lot, 0)),
-			launchCell('host', host, COLD_MLX_MINUTES)
-		];
-	});
-	return [...launches, cell('cold-bootstrap-native', 'arm64', 90)];
+const testbuildCells = (scenarios) =>
+	launchLots(scenarios).map((lot) => launchCell('amd64', lot, 0));
+
+/**
+ * The Apple silicon launches and the cold cell. The last lot runs on macOS 26 and,
+ * after its scenarios, receives the cold MLX bootstrap of an application it builds
+ * itself, the check Build used to run before signing: the stage covers macOS 15 and
+ * 26 and still holds five macOS jobs, the account's runner budget.
+ */
+function appleLaunches(scenarios) {
+	const lots = launchLots(scenarios);
+	assert.ok(lots.length >= 2, 'Apple silicon needs a macOS 15 and a macOS 26 lot');
+	const host = lots[lots.length - 1];
+	assert.ok(
+		host.every((name) => !LAUNCH_QUALIFICATION_MATRIX.scenarios.includes(name)),
+		'A scenario whose deferrable launch receipt names macOS 15 cannot run on macOS 26'
+	);
+	return [
+		...lots.slice(0, -1).map((lot) => launchCell('arm64', lot, 0)),
+		launchCell('host', host, COLD_MLX_MINUTES),
+		cell('cold-bootstrap-native', 'arm64', 90)
+	];
 }
 
 /** One launch lot on one host, bounded by its scenarios and any cold receiving. */
@@ -282,19 +289,17 @@ function launchRunners() {
 	return ['arm64', 'amd64', 'host'].map((architecture) => HOSTS[architecture].runner);
 }
 
-/** Splits the canonical scenarios into contiguous, balanced, non-empty lots per runner. */
-function launchLots(scenarios, runnerCount) {
-	assert.ok([1, 2].includes(runnerCount), 'Unknown launch runner count');
+/** Splits the canonical scenarios into the contiguous, balanced, non-empty lots of a processor. */
+function launchLots(scenarios) {
 	assert.ok(
 		scenarios.every((name) => !name.includes(LOT_SEPARATOR)),
 		'A scenario name holds the lot separator'
 	);
-	const count = LAUNCH_LOTS / runnerCount;
 	const lots = [];
-	for (let index = 0; index < count; index++) {
+	for (let index = 0; index < LAUNCH_LOTS; index++) {
 		const lot = scenarios.slice(
-			Math.round((index * scenarios.length) / count),
-			Math.round(((index + 1) * scenarios.length) / count)
+			Math.round((index * scenarios.length) / LAUNCH_LOTS),
+			Math.round(((index + 1) * scenarios.length) / LAUNCH_LOTS)
 		);
 		if (lot.length > 0) lots.push(lot);
 	}
@@ -385,7 +390,7 @@ function roleLot(stage, role, architecture, scenario) {
 /** Separates the only matrix axis from the complete canonical cell metadata. */
 function displayPlan(stage, context) {
 	assert.ok(['unit', 'e2e', 'testbuild'].includes(stage), 'Stage has no human lot matrix');
-	const rows = plan(stage, context);
+	const rows = [...plan(stage, context), ...applePlan(stage, context)];
 	const lots = rows.map((selected) => humanLot(stage, selected));
 	assert.equal(new Set(lots).size, rows.length, 'Duplicate human lot label');
 	return {
@@ -394,8 +399,27 @@ function displayPlan(stage, context) {
 	};
 }
 
-/** The job of its stage that runs one cell: the job owning its role, else the stage's general job. */
-function jobOf(stage, selected) {
+/**
+ * The job that runs one cell: the job of its stage owning its role, else the
+ * stage's general job, or the Apple silicon job beside that one.
+ */
+function jobOf(stage, selected, context) {
+	const job = stageJobOf(stage, selected);
+	return isApple(stage, selected, context) ? APPLE_JOBS[job] : job;
+}
+
+/** Whether a cell runs beside the stages, in an Apple silicon job. */
+function isApple(stage, selected, context) {
+	return applePlan(stage, context).some((row) => identity(row) === identity(selected));
+}
+
+/** The jobs whose lots one stage plans: its own, then those beside it. */
+function plannedJobs(stage) {
+	return [...STAGE_JOBS[stage], ...STAGE_JOBS[stage].map((job) => APPLE_JOBS[job]).filter(Boolean)];
+}
+
+/** The stage job a role belongs to, whatever its Mac. */
+function stageJobOf(stage, selected) {
 	assert.ok(STAGES.includes(stage), 'Unknown stage');
 	const owners = STAGE_JOBS[stage].filter((job) => JOB_ROLES[job]?.includes(selected.role));
 	if (owners.length === 1) return owners[0];
@@ -406,18 +430,21 @@ function jobOf(stage, selected) {
 
 /** The job output carrying one job's lot matrix: the general job keeps the stage's name. */
 function matrixOutput(stage, job) {
-	assert.ok(STAGES.includes(stage) && STAGE_JOBS[stage].includes(job), 'Unknown stage job');
-	return (Object.hasOwn(JOB_ROLES, job) ? job.replace(/-/g, '_') : stage) + '_matrix';
+	assert.ok(STAGES.includes(stage) && plannedJobs(stage).includes(job), 'Unknown stage job');
+	const general = STAGE_JOBS[stage].includes(job) && !Object.hasOwn(JOB_ROLES, job);
+	return (general ? stage : job.replace(/-/g, '_')) + '_matrix';
 }
 
 /** Splits one stage's lots by the job that runs them, every job keeping the plan order. */
 function jobMatrices(stage, context) {
 	const displayed = displayPlan(stage, context);
 	const matrices = Object.fromEntries(
-		STAGE_JOBS[stage].map((job) => [
+		plannedJobs(stage).map((job) => [
 			job,
 			{
-				lot: displayed.matrix.lot.filter((lot) => jobOf(stage, displayed.metadata[lot]) === job)
+				lot: displayed.matrix.lot.filter(
+					(lot) => jobOf(stage, displayed.metadata[lot], context) === job
+				)
 			}
 		])
 	);
@@ -430,7 +457,7 @@ function jobMatrices(stage, context) {
 /** The job one admitted lot must run in, so a cell cannot run under a job that skipped its needs. */
 function lotJob(stage, lot, metadata, context) {
 	if (SINGLE_CELL_STAGES.includes(stage)) return STAGE_JOBS[stage][0];
-	return jobOf(stage, selectLot(stage, lot, metadata, context));
+	return jobOf(stage, selectLot(stage, lot, metadata, context), context);
 }
 
 /** Refuses a partial or altered map before returning the unchanged canonical cell. */
@@ -462,7 +489,7 @@ function admit(receiver, lot, metadata, needs, context, currentAttempt, receive)
 	);
 	const job = SINGLE_CELL_STAGES.includes(receiver)
 		? STAGE_JOBS[receiver][0]
-		: jobOf(receiver, selectLot(receiver, lot, metadata, context));
+		: jobOf(receiver, selectLot(receiver, lot, metadata, context), context);
 	const predecessors = PREDECESSORS[receiver];
 	const result = aggregate(needs, predecessors, JOB_NEEDS[job] ?? []);
 	assert.equal(typeof receive, 'function', 'Missing prior receipt reader');
@@ -474,15 +501,19 @@ function admit(receiver, lot, metadata, needs, context, currentAttempt, receive)
 			'Foreign stage receipt'
 		);
 	const proofs = predecessors.map((stage) =>
-		union(
-			stage,
-			receipts.filter((receipt) => receipt.stage === stage),
-			result,
-			context,
-			currentAttempt
-		)
+		union(stage, stageReceipts(stage, receipts, context), result, context, currentAttempt)
 	);
 	return join(receiver, proofs, context);
+}
+
+/**
+ * The receipts a stage proof is made of. An Apple silicon cell that finished in time
+ * published one of the same stage: it proves nothing the stage waits for.
+ */
+function stageReceipts(stage, receipts, context) {
+	return receipts.filter(
+		(receipt) => receipt.stage === stage && !isApple(stage, receipt.cell, context)
+	);
 }
 
 /** Joins admitted predecessor proofs into the receiver's exact prior chain. */
@@ -522,6 +553,32 @@ function recordLot(stage, selected, result, prior, context, host, attempt, lot, 
 	return record(stage, selected, result, prior, context, host, attempt);
 }
 
+/**
+ * Why a run that is never published builds or launches without the proof of its earlier
+ * stages, or null when the strict chain decides. A red Ollama cell once skipped Build,
+ * and with it every launch of the application, for 32 dev runs in a row (2026-12-24).
+ * Such a job hands on no receipt, so the lane's verdict, which requires them all,
+ * stays red.
+ * @param {string} receiver The receiving stage.
+ * @param {object} needs What GitHub says of the jobs it needs.
+ * @param {object} context The run.
+ * @returns {string|null}
+ */
+function brokenChain(receiver, needs, context) {
+	if (context.release) return null;
+	if (receiver === 'testbuild') {
+		const [build] = STAGE_JOBS.build;
+		return needs[build]?.outputs?.proven === 'false' ? 'an earlier stage failed' : null;
+	}
+	if (receiver !== 'build') return null;
+	const jobs = PREDECESSORS.build.flatMap((stage) => STAGE_JOBS[stage]);
+	fields(needs, jobs);
+	const red = jobs.filter((job) => needs[job].result !== 'success');
+	return red.length === 0
+		? null
+		: red.map((job) => job + ' ended as ' + needs[job].result).join(', ');
+}
+
 function identity(value) {
 	return [value.role, value.runner, value.scenario].join('/');
 }
@@ -533,7 +590,7 @@ function validateHost(host, selected) {
 		selected.runner === 'ubuntu-latest' ? 'linux' : 'darwin',
 		'Wrong OS for stage role'
 	);
-	const expected = { arm64: 'arm64', amd64: 'x64' }[selected.architecture];
+	const expected = { arm64: 'arm64', amd64: 'x64', host_amd64: 'x64' }[selected.architecture];
 	if (expected) assert.equal(host.architecture, expected, 'Wrong architecture for stage role');
 	else assert.ok(['arm64', 'x64'].includes(host.architecture), 'Unsupported host architecture');
 }
@@ -669,7 +726,9 @@ function record(stage, selected, result, prior, context, host, attempt) {
 	assert.deepEqual(prior.context, context);
 	validateChain(prior.chain, stage, context);
 	assert.ok(['success', 'failure', 'cancelled'].includes(result));
-	const wanted = plan(stage, context).find((row) => identity(row) === identity(selected));
+	const wanted = [...plan(stage, context), ...applePlan(stage, context)].find(
+		(row) => identity(row) === identity(selected)
+	);
 	assert.ok(wanted, 'Unplanned role cannot publish a receipt');
 	assert.deepEqual(selected, wanted);
 	validateHost(host, wanted);
@@ -691,63 +750,26 @@ function legacyNeeds(proof, context) {
 		fields(row, ['stage', 'cells']);
 		assert.deepEqual(row.cells, validateCells(row.stage, row.cells, context));
 	}
+	// What only Apple silicon runs is no part of the stages.
 	return Object.fromEntries(
-		[
-			'test-hs',
-			'integration-hs',
-			'e2e-hs',
-			'package-macos',
-			'launch',
-			'tooltip-canvas',
-			'managed-ollama-native',
-			'cold-bootstrap-native'
-		].map((id) => [id, { result: 'success' }])
+		['test-hs', 'integration-hs', 'e2e-hs', 'package-macos', 'launch', 'managed-ollama-native'].map(
+			(id) => [id, { result: 'success' }]
+		)
 	);
 }
 
-/** Uses publication-plan's bounded handle admission with this producer's pretty JSON image. */
+/** Reads one receipt in this producer's pretty JSON image. */
 function read(file) {
-	const before = fs.lstatSync(file, { bigint: true });
-	assert.ok(before.isFile() && !before.isSymbolicLink(), 'Stage receipt is not a regular file');
-	assert.ok(before.size > 0n && before.size <= 65536n, 'Stage receipt size is invalid');
-	const fd = fs.openSync(
-		file,
-		fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | (fs.constants.O_NOFOLLOW || 0)
+	const raw = readBounded(file, MAX_RECEIPT_BYTES, 'Stage receipt');
+	const value = parseClosedJson(raw.toString('utf8'));
+	assert.ok(
+		raw.equals(Buffer.from(JSON.stringify(value, null, 2) + '\n', 'utf8')),
+		'Stage receipt bytes are not canonical'
 	);
-	try {
-		const acquired = fs.fstatSync(fd, { bigint: true });
-		const same = (a, b) =>
-			['dev', 'ino', 'size', 'mtimeNs', 'ctimeNs'].every((key) => a[key] === b[key]);
-		assert.ok(
-			acquired.isFile() && same(before, acquired),
-			'Stage receipt changed before acquisition'
-		);
-		const bytes = Buffer.alloc(Number(acquired.size) + 1);
-		assert.equal(
-			fs.readSync(fd, bytes, 0, bytes.length, 0),
-			Number(acquired.size),
-			'Stage receipt read is incomplete or grew'
-		);
-		const after = fs.lstatSync(file, { bigint: true });
-		assert.ok(
-			after.isFile() &&
-				!after.isSymbolicLink() &&
-				same(acquired, fs.fstatSync(fd, { bigint: true })) &&
-				same(acquired, after),
-			'Stage receipt changed during reading'
-		);
-		const raw = bytes.subarray(0, Number(acquired.size));
-		const value = parseClosedJson(raw.toString('utf8'));
-		assert.ok(
-			raw.equals(Buffer.from(JSON.stringify(value, null, 2) + '\n', 'utf8')),
-			'Stage receipt bytes are not canonical'
-		);
-		return value;
-	} finally {
-		fs.closeSync(fd);
-	}
+	return value;
 }
 
+/** Reads every receipt of an artifact directory, one level of artifacts deep. */
 function readReceipts(directory, depth = 0) {
 	assert.ok(depth <= 1, 'Nested artifact directory is unexpected');
 	const metadata = fs.lstatSync(directory);
@@ -764,6 +786,7 @@ function readReceipts(directory, depth = 0) {
 	});
 }
 
+/** The run this process belongs to, as every receipt names it. */
 function environmentContext() {
 	const release = process.env.ERGOPTI_DEV_RELEASE_RELEASE;
 	assert.ok(['true', 'false'].includes(release));
@@ -804,7 +827,7 @@ function main(args) {
 		const matrices = jobMatrices(stage, context);
 		fs.appendFileSync(
 			process.env.GITHUB_OUTPUT,
-			STAGE_JOBS[stage]
+			plannedJobs(stage)
 				.map((job) => matrixOutput(stage, job) + '=' + JSON.stringify(matrices[job]) + '\n')
 				.join('') +
 				stage +
@@ -844,6 +867,17 @@ function main(args) {
 						),
 				execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8', timeout: 10000 }).trim()
 			);
+		const needs = parseClosedJson(process.env.MACOS_STAGE_NEEDS);
+		const broken = brokenChain(stage, needs, context);
+		fs.appendFileSync(process.env.GITHUB_OUTPUT, 'proven=' + (broken === null) + '\n');
+		if (broken !== null) {
+			console.log(
+				'::warning::' +
+					broken +
+					': this job only shows whether the application installs and starts, and the lane stays red.'
+			);
+			return;
+		}
 		save(
 			output,
 			admit(
@@ -852,7 +886,7 @@ function main(args) {
 				SINGLE_CELL_STAGES.includes(stage)
 					? undefined
 					: parseClosedJson(process.env.MACOS_STAGE_METADATA),
-				parseClosedJson(process.env.MACOS_STAGE_NEEDS),
+				needs,
 				context,
 				Number(process.env.GITHUB_RUN_ATTEMPT),
 				() => readReceipts(input)
@@ -883,7 +917,7 @@ function main(args) {
 		const result = aggregate(parseClosedJson(process.env.MACOS_STAGE_NEEDS), 'testbuild');
 		const proof = union(
 			'testbuild',
-			readReceipts(stage),
+			stageReceipts('testbuild', readReceipts(stage), context),
 			result,
 			context,
 			Number(process.env.GITHUB_RUN_ATTEMPT)
@@ -896,17 +930,21 @@ function main(args) {
 }
 
 module.exports = {
+	brokenChain,
 	unitGroups,
 	STAGES,
 	STAGE_JOBS,
 	JOB_ROLES,
 	JOB_NEEDS,
 	PREDECESSORS,
+	APPLE_JOBS,
 	HOSTS,
 	macosName,
 	confirmMacosVersion,
 	priorStages,
 	plan,
+	applePlan,
+	appleLaunches,
 	launchLots,
 	testbuildCells,
 	receivesColdBootstrap,
@@ -928,6 +966,8 @@ module.exports = {
 	union,
 	validateChain,
 	legacyNeeds,
+	environmentContext,
+	identity,
 	readReceipts,
 	validateContext
 };

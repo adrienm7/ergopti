@@ -49,6 +49,8 @@ local Manifest = require("menu.engine.manifest_reader")
 local ParameterLabel = require("shortcuts.engine.actions.parameter_label")
 local ProgramParameter = require("settings.engine.program_parameter")
 local ProgramOwner = require("gestures.engine.program_owner")
+local BindingSource = require("gestures.engine.binding_source")
+local StepValue = require("shortcuts.engine.workflows.step_value")
 local UserActions = require("gestures.engine.user_actions")
 local UserActionParameter = require("shortcuts.engine.actions.user_action_parameter")
 local WindowSwitch = require("shortcuts.adapters.window_switch")
@@ -60,6 +62,7 @@ local AiActions = require("shortcuts.engine.ai_actions")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local DesktopNavigation = require("keyboard.engine.desktop_navigation")
 local SystemActions = require("gestures.engine.system_actions")
+local PointerCatalogue = require("shortcuts.engine.actions.pointer_actions")
 local BackgroundCommands = require("gestures.engine.background_commands")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
@@ -453,33 +456,7 @@ local WORKSPACE_ACTIONS = {
 	desktop_next_wrap = { direction = DesktopNavigation.NEXT,     wrap = true },
 }
 
--- How long a media tool may take before its key is pressed instead.
-local MEDIA_TOOL_TIMEOUT_S = 1
-
--- The media and brightness actions: the tool that drives the system, and the
--- media key the desktop binds to the same thing, pressed when the tool is
--- missing or refuses. The fallback was `xdotool key XF86...`, which exits zero
--- and presses nothing under Wayland, so a missing brightnessctl or playerctl
--- left the action dead with no error.
-local BrightnessActions = require("shortcuts.engine.brightness_actions")
-local Brightness = BrightnessActions.load()
---- One brightness tool command, its program named for the trusted resolver.
---- @param action string Brightness action id.
---- @return string
-local function brightness_tool(action)
-	local program = Brightness.linux_program
-	return "@{" .. program .. "}" .. BrightnessActions.linux_command(Brightness, action):sub(#program + 1)
-end
-local MEDIA_ACTIONS = {
-	vol_up          = { tool = "@{pactl} set-sink-volume @DEFAULT_SINK@ +5%", key = "XF86AudioRaiseVolume" },
-	vol_down        = { tool = "@{pactl} set-sink-volume @DEFAULT_SINK@ -5%", key = "XF86AudioLowerVolume" },
-	mute            = { tool = "@{pactl} set-sink-mute @DEFAULT_SINK@ toggle", key = "XF86AudioMute" },
-	brightness_up   = { tool = brightness_tool("brightness_up"), key = Brightness.actions.brightness_up.linux_key },
-	brightness_down = { tool = brightness_tool("brightness_down"), key = Brightness.actions.brightness_down.linux_key },
-	track_play      = { tool = "@{playerctl} play-pause", key = "XF86AudioPlay" },
-	track_next      = { tool = "@{playerctl} next", key = "XF86AudioNext" },
-	track_prev      = { tool = "@{playerctl} previous", key = "XF86AudioPrev" },
-}
+local MEDIA_ACTIONS = require("gestures.engine.media_actions").ACTIONS
 
 --- The webview window each `open_*` action toggles, by action id: closed
 --- opens it, covered brings it to the front, frontmost closes it
@@ -648,13 +625,6 @@ local DIRECT_COMMANDS = {
 	["open_file_manager"] = '@{xdg-open} "$HOME"',
 }
 
---- The settings applications open_system_settings tries, in order: GNOME, KDE,
---- Xfce, Cinnamon, MATE, LXQt. Data, so the order is visible and testable.
-local SETTINGS_APPLICATIONS = {
-	"gnome-control-center", "systemsettings", "xfce4-settings-manager",
-	"cinnamon-settings", "mate-control-center", "lxqt-config",
-}
-
 --- Actions that need more than one fixed command, by action id. Each receives
 --- the binding that fired it, which parameterized actions read their value by.
 local BUILTIN_HANDLERS = {
@@ -692,17 +662,6 @@ local BUILTIN_HANDLERS = {
 		return UserActions.open_path(fields)
 	end,
 	["alt_tab_monitor"] = function(binding) return M.run_window_switch(binding) end,
-	["open_system_settings"] = function()
-		local Shell = require("core.process.adapters.shell_runner")
-		for _, application in ipairs(SETTINGS_APPLICATIONS) do
-			if Shell.has_command(application) then
-				run_background(SystemCommands.path(application))
-				return
-			end
-		end
-		Logger.error(LOG, "open_system_settings: none of %s is installed — nothing opened.",
-			table.concat(SETTINGS_APPLICATIONS, ", "))
-	end,
 	["left_click_toggle"] = function(binding)
 		if (_parameter_configuration_owner or _gesture_click_fence) and M.DEFAULT_GESTURES[binding] ~= nil then return false end
 		return _click_holds.toggle("1", binding)
@@ -743,8 +702,7 @@ local BUILTIN_HANDLERS = {
 		-- argument but only the option boundary makes it an application operand.
 		run_background(SystemCommands.path("gtk-launch") .. " -- " .. shell_quote(app))
 	end,
-	-- The selected files' paths in a file manager, otherwise what the primary
-	-- selection names: modules/shortcuts/open_selection.
+	-- The selected files' paths in a file manager, else what the primary selection names.
 	["copy_selected_path"] = function()
 		return require("shortcuts.engine.open_selection").copy_selected_path(primary_selection)
 	end,
@@ -777,6 +735,10 @@ local _action_handlers = {}
 -- only place their logical effect (an arrow word and AI-context reset, a
 -- word-capitalisation delimiter) can be published, once, after the output is certain.
 local _effect_observer = nil
+
+-- Told the evdev button of every click a pointer action sent: the mouse that
+-- did not move is not read, and the caret did.
+local _click_observer = nil
 
 local function _execute_action(action_name, go_next, binding)
 	if not action_name or action_name == "none" then return end
@@ -985,10 +947,20 @@ local function _execute_action(action_name, go_next, binding)
 			-- Handler commands can name the user's files: their stderr stays out of the log.
 			run_background = function(command) return BackgroundCommands.run(command, action_name, true) end,
 			clipboard = require("clipboard.adapters.clipboard"),
-			emit_combo = require("gestures.engine.combo_emitter").press,
-			sleep_ms = require("core.events.loop").sleep_ms,
+			emit_combo = require("gestures.engine.combo_emitter").press, sleep_ms = require("core.events.loop").sleep_ms,
+			capture_file_manager = function() return require("shortcuts.engine.open_selection").capture_file_manager() end,
 		})
 		if not ok then Logger.error(LOG, "Action '%s' failed: %s.", action_name, tostring(err)) end
+		return
+	end
+
+	if PointerCatalogue.ACTIONS[action_name] then
+		require("gestures.adapters.pointer_actions").run(action_name, {
+			holding = _click_holds.holding, on_click = _click_observer, timings = Timings, shell = ShellRunner,
+			without_modifiers = require("gestures.engine.neutral_modifiers").new({
+				writer = require("platform.input.uinput_writer"), broker = require("platform.input.modifier_broker"),
+				modifier_codes = require("gestures.engine.combo_emitter").modifier_codes,
+				emergency_stop = require("platform.input.keyboard_hook").emergency_stop }) })
 		return
 	end
 
@@ -1003,7 +975,7 @@ local function _execute_action(action_name, go_next, binding)
 		-- The tool on its own, and waited for: only its exit status says whether
 		-- the media key is still needed.
 		local media = MEDIA_ACTIONS[action_name]
-		if not ShellRunner.run(SystemCommands.path("timeout") .. " " .. MEDIA_TOOL_TIMEOUT_S .. " " .. SystemCommands.fill(media.tool) .. " >/dev/null 2>&1") then
+		if not ShellRunner.run(require("gestures.engine.media_actions").command(media)) then
 			_press_combo(media.key)
 		end
 		return
@@ -1094,6 +1066,7 @@ function M.is_runnable(action_name)
 		or BUILTIN_HANDLERS[action_name] ~= nil
 		or SystemActions.COMMANDS[action_name] ~= nil
 		or SystemActions.HANDLERS[action_name] ~= nil
+		or PointerCatalogue.ACTIONS[action_name] ~= nil
 end
 
 --- Every id the executor can run, for the catalogue parity test's reverse
@@ -1105,7 +1078,7 @@ function M.runnable_action_ids()
 	for _, source in ipairs({ MODIFIER_ACTION_COMMANDS, _EMIT_ROWS, OPEN_WINDOW, OPEN_PATH,
 		OPEN_LOG, WORKSPACE_ACTIONS, MEDIA_ACTIONS,
 		_action_handlers, SCREENSHOT_COMMANDS, DIRECT_COMMANDS, BUILTIN_HANDLERS,
-		SystemActions.COMMANDS, SystemActions.HANDLERS }) do
+		SystemActions.COMMANDS, SystemActions.HANDLERS, PointerCatalogue.ACTIONS }) do
 		for action_name in pairs(source) do
 			if not seen[action_name] then
 				seen[action_name] = true
@@ -1676,6 +1649,7 @@ function M.split_action_parameter_key(key)
 end
 
 function M.get_action_parameter(binding, action_name)
+	if binding == StepValue.BINDING then return StepValue.read(action_name) end
 	if type(binding) == "string" and (binding:sub(1, 9) == "tap_key__" or binding:sub(1, 10) == "keyboard__" or binding:sub(1, 8) == "script__" or binding:sub(1, 13) == "combination__") then
 		local fits, reason = M.action_parameter_binding_fits(binding)
 		if fits == false then
@@ -1691,10 +1665,12 @@ end
 --- The action a binding runs, its section and slot. A key combination's
 --- binding also runs the chord of the pair that owns it (maintainer decision
 --- KCD-2 of 2026-11-22): asked for an expected action its tap does not run,
---- it answers the chord, section "key_combination_chords".
+--- it answers the chord, section "key_combination_chords". A workflow step
+--- names its action itself: it has no slot, so no section.
 --- @param binding string
 --- @param expected string|nil The action the caller is about to run.
 local function binding_action(binding, expected)
+	if binding == StepValue.BINDING then return expected end
 	if M.DEFAULT_GESTURES[binding] ~= nil then return M.get_action(binding), "gestures", binding end
 	local tap_id = type(binding) == "string" and binding:match("^tap_hold__(.+)$") or nil
 	if tap_id then
@@ -1722,25 +1698,18 @@ local function binding_action(binding, expected)
 	return nil
 end
 
---- The action the canonical document stores for a binding's slot: [gestures],
---- a [shortcuts] section, or a chord's [mod_combos.config.<pair>] combo.
-local function stored_action(config, section, id)
-	if section == "gestures" then return type(config.gestures) == "table" and config.gestures[id] or nil end
-	if section == "key_combination_chords" then
-		local combos = type(config.mod_combos) == "table" and config.mod_combos.config or nil
-		local row = type(combos) == "table" and combos[id] or nil
-		return type(row) == "table" and row.combo or nil
-	end
-	local actions = type(config.shortcuts) == "table" and config.shortcuts[section] or nil
-	return type(actions) == "table" and actions[id] or nil
-end
-
---- The owner guard of a key combination's tap or chord, nil for another binding.
+-- The owner guard of a key combination's tap or chord, nil for another binding.
 local function combination_guard(binding, section, action)
 	local KeyCombinations = require("shortcuts.engine.key_combinations")
 	if section == "key_combination_taps" then return KeyCombinations.capture_action(binding, action) end
 	if section == "key_combination_chords" then return KeyCombinations.capture_chord(binding, action) end
 	return nil
+end
+
+--- Whether a binding still holds the program that was started for it. A
+--- workflow step (no section) held it only while it was dispatched.
+local function is_current_value(section, binding, scalar)
+	return section == nil or M.get_action_parameter(binding, "run_program") == scalar
 end
 
 --- Captures the actual binding and exact canonical source before native acquisition.
@@ -1761,15 +1730,14 @@ local function capture_program(binding)
 	if status ~= "ok" or type(content) ~= "string" then return nil end
 	local decoded, config = pcall(TomlCodec.decode, content)
 	if not decoded or type(config) ~= "table" then return nil end
-	local parameters = config[CONFIG_SECTION_PARAMS]
-	if stored_action(config, section, id) ~= "run_program" or type(parameters) ~= "table"
-		or parameters[parameter_key(binding, "run_program")] ~= scalar then return nil end
+	if not BindingSource.stores(config, { section = section, id = id }, "run_program", { section = CONFIG_SECTION_PARAMS,
+		key = parameter_key(binding, "run_program"), value = scalar }) then return nil end
 	local revision = _program_revision
 	return scalar, function()
 		local paused_ok, paused = pcall(_is_paused)
 		if pair_guard and pair_guard() ~= true then return false end
 		if not paused_ok or paused ~= false or revision ~= _program_revision or not admit_mutation()
-			or M.get_action_parameter(binding, "run_program") ~= scalar or binding_action(binding, "run_program") ~= "run_program" then return false end
+			or not is_current_value(section, binding, scalar) or binding_action(binding, "run_program") ~= "run_program" then return false end
 		local current, current_status = FileSystem.read_with_status(_config_path)
 		return current_status == "ok" and current == content
 	end
@@ -1856,7 +1824,7 @@ local function capture_window(binding)
 	if status ~= "ok" or type(content) ~= "string" then return nil end
 	local decoded, config = pcall(TomlCodec.decode, content)
 	if not decoded or type(config) ~= "table" then return nil end
-	if stored_action(config, section, id) ~= "alt_tab_monitor" then return nil end
+	if not BindingSource.stores(config, { section = section, id = id }, "alt_tab_monitor") then return nil end
 	local revision = _program_revision
 	return function()
 		local ok, paused = pcall(_is_paused)
@@ -2283,6 +2251,16 @@ function M.set_effect_observer(observer)
 		error("the action effect observer must be a function or nil", 2)
 	end
 	_effect_observer = observer
+end
+
+--- Installs the one observer of the clicks the pointer actions send, so the
+--- daemon treats them as the physical clicks they stand for.
+--- @param observer function|nil fn(evdev_button_code), or nil to remove.
+function M.set_click_observer(observer)
+	if observer ~= nil and type(observer) ~= "function" then
+		error("the click observer must be a function or nil", 2)
+	end
+	_click_observer = observer
 end
 
 --- Runs one action by name, whatever asked for it.

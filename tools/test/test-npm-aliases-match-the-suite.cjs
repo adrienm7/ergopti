@@ -65,6 +65,8 @@ const NOT_SUITE_ENTRIES = new Set([
 	// The stress runner repeats whole suites for hours at will; its plan has its
 	// own test, test-stress-plan.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'stress-tests.cjs'),
+	// Searches under Wine for minutes, on demand; its own test is test-find-order-culprit.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'find-order-culprit.cjs'),
 	'tools/test/test-properties.cjs', // property + mutation pass, run under --full
 	// Python suites: verify-change's xkb-python gate and linux-layout.yml run
 	// them; the JS suite stays free of a Python dependency.
@@ -175,6 +177,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium narrows, zooms and spaces every app window and fixture state
 	// (WCAG 1.4.4, 1.4.10, 1.4.12) in its own step of Core / js.
 	'tools/test/browser/app-windows-zoom.playwright.cjs',
+	// Real Chromium measures where things stand in every app window (a step of
+	// the shared UI browser lane) and site page (a job per language).
+	repoPaths.rel('tools.test', 'browser', 'visual-geometry.playwright.cjs'),
 	// Real screen readers (NVDA, VoiceOver, Orca) read the site, the Studio and
 	// the app windows in their own workflow, accessibility.yml; its tree reader
 	// runs there first, and the phrase judge is in the suite.
@@ -195,6 +200,12 @@ const NOT_SUITE_ENTRIES = new Set([
 		'browser',
 		'shortcut-sequences-editor.playwright.cjs'
 	),
+	// Real Chromium sets and tries the home row modifiers in their window; the
+	// shared UI browser lane of Core / js runs it as its own step.
+	path.posix.join(repoPaths.rel('tools.test'), 'browser', 'home-row.playwright.cjs'),
+	// Real Chromium chooses, presses and changes keys in the keyboards editor; the
+	// shared UI browser lane of Core / js runs it as its own step.
+	path.posix.join(repoPaths.rel('tools.test'), 'browser', 'keyboards-editor.playwright.cjs'),
 	// Real Chromium drives the field report window's progress, end of run and
 	// actions; the shared UI browser lane of Core / js runs it as its own step.
 	'tools/test/browser/field-report-window.playwright.cjs',

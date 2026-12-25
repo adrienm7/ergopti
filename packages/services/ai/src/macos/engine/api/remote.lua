@@ -3720,7 +3720,7 @@ local function sweep_after_scan(waiters)
 	-- A pause during the scan holds the sweep: its callers are dropped, as a
 	-- sweep the pause cut short, and the resume's menu sweeps again (EDD-1).
 	if LocalServers.is_paused() then
-		Logger.info(LOG, "Local server sweep dropped after its port scan: Ergopti+ is paused.")
+		Logger.info(LOG, "Local server sweep dropped after its port scan: Ergoptia is paused.")
 		return
 	end
 	M.refresh_local_server_views()
@@ -3803,7 +3803,7 @@ function M.detect_local_servers(on_done)
 	end
 	-- The scan and the probes are network work: a pause holds them (EDD-1)
 	if LocalServers.is_paused() then
-		Logger.info(LOG, "Local server detection refused: Ergopti+ is paused.")
+		Logger.info(LOG, "Local server detection refused: Ergoptia is paused.")
 		return false
 	end
 	if _port_scan_waiters then

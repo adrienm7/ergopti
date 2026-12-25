@@ -124,21 +124,19 @@ helpers.describe("keymap: one clock read and no wasted allocation per keystroke"
 	end)
 
 	helpers.it("builds the star buffer only when there is a bucket to match", function()
-		local src = helpers.read_driver_source("function M.resolve_magic_action")
+		local src = helpers.read_driver_source("local function auto_actions(engine")
 		local code = src:gsub("%-%-[^\n]*", "")
 
 		local bucket_at = code:find("local star_bucket", 1, true)
-		local bare_at = bucket_at and code:find("local bare_star_bucket", bucket_at, true) or nil
-		-- The gate's shape, not the magic key's spelling: 52f9bf1c08 renamed it to
-		-- typed_magic and the literal pin then failed with the gate intact.
-		local concat_at = bare_at and code:find(
-			"auto_buffer = %(star_bucket or bare_star_bucket%) and %(buffer %.%. [%a_][%w_]*%) or nil",
-			bare_at) or nil
-		helpers.assert_true(bucket_at ~= nil and bare_at ~= nil and concat_at ~= nil,
-			"the prospective resolver must still build the magic-key buffer when needed")
-		helpers.assert_true(bucket_at < bare_at and bare_at < concat_at,
-			"the concatenation must be short-circuit gated on both buckets. It ran on every keystroke, and the "
-				.. "overwhelmingly common case is an empty bucket — a string allocation bought "
+		local gate_at = bucket_at and code:find("if not wanted then return actions end", bucket_at, true) or nil
+		local concat_at = gate_at and code:find("local auto_buffer = buffer %.%. [%a_][%w_]*", gate_at) or nil
+		helpers.assert_true(bucket_at ~= nil and gate_at ~= nil and concat_at ~= nil,
+			"the magic-key buffer must be built after the return for a keystroke with no bucket. It ran on every "
+				.. "keystroke, and the overwhelmingly common case is an empty bucket — a string allocation bought "
 				.. "for nothing on the latency-critical path")
+		helpers.assert_true(code:find("local wanted = star_bucket or bare_star_bucket or literal_bucket or bare_literal_bucket",
+			bucket_at, true) ~= nil, "every bucket must keep the buffer built")
+		local _, concatenations = code:gsub("buffer %.%. spelled", "")
+		helpers.assert_eq(concatenations, 1, "no other place may build that buffer")
 	end)
 end)

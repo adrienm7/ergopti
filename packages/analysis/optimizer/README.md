@@ -32,10 +32,7 @@ const { layout } = run(search, {
 	restarts: 1
 });
 
-for (const [name, candidate] of [
-	['QWERTY', qwerty],
-	['Found', layout]
-]) {
+for (const [name, candidate] of Object.entries({ QWERTY: qwerty, Found: layout })) {
 	const { score } = analyzer.analyse(candidate, ngrams);
 	console.log(`${name}: mark ${Math.round(score.mark)}`);
 }
@@ -115,5 +112,13 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 - **[Carpalx](https://mk.bcgsc.ca/carpalx/)**, compared with Carpalx 0.12 on 2026-12-21 (Windows, macOS, Linux; source-available, free).
   - [Download and requirements](https://mk.bcgsc.ca/carpalx/?download_carpalx): Perl requirements and layout files
   - Licensed CC BY-NC-SA 4.0; the latest code archive dates from 2015.
+- **[Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer)**, compared with Oxeylyzer v0.2.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).
+  Shared facts: [packages/analysis/analyzer](../analyzer/competitors.json).
+- **[Keyboard Layout Optimizer](https://dariogoetz.github.io/keyboard_layout_optimizer/)**, compared with web, no version on 2026-12-23 (web; open-source, free).
+- **[Cyanophage optimizer](https://cyanophage.github.io/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).
+- **[AdNW optimizer (opt)](https://509.ch/opt.htm)**, compared with no version found on 2026-12-23 (Windows, macOS, Linux; open-source, free).
+- **[keygen](https://github.com/xsznix/keygen)**, compared with keygen @37ae949 (2024-09) on 2026-11-14 (Windows, macOS, Linux; licence not stated, free).
+- **[GULAG](https://github.com/RusDoomer/GULAG)**, compared with no version found on 2026-11-19 (Windows, macOS, Linux; open-source, free).
+- **[keyboard-genetics](https://github.com/MadRabbit/keyboard-genetics)**, compared with no version found on 2026-11-19 (Windows, macOS, Linux; licence not stated, free).
 
 <!-- competitors:end -->

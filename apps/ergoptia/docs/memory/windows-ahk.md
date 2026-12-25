@@ -565,6 +565,18 @@ of the launched process, never by a wall clock. Before tightening the launch
 smoke's hang bound, re-measure from the `OK: ... after N s` lines of recent
 step logs; the `windows-launch-evidence` artifact expires after 7 days.
 
+### project-compiled-boot-trusts-a-receipt
+
+Every compiled launch once read and hashed the 800 files of its bundle (52 MB) and its
+own 28 MB executable before it served a key; no source run shows such a cost. A
+complete verification leaves the size and write time of each file
+(`bundle_receipt.ahk`). A boot trusts the declared types on it, data and pages, and
+reads their bytes later; whatever Windows runs, and any type nobody declared, stays
+hashed before its first use. Take a file's path below a folder from `A_LoopFilePath`:
+`A_LoopFileFullPath` spells a short folder name (`C:\Users\RUNNER~1`) in full, so no
+prefix matched on a hosted Windows while Wine passed. Read a compiled boot from the
+stages `bench-ahk-reload --compiled` prints.
+
 ### project-bundle-stamp-rewrites-every-placeholder-copy
 
 The CI stamp replaces every literal `__BUNDLE_*__` in `bundle.ahk`, so a
@@ -734,6 +746,19 @@ and `LLM_NavEventOwner_Stop`, which joins its hook thread, waited behind that ke
 nothing slow before `ExitKeyRelease` once the exit is accepted, and code that saves
 during the exit asks `KL_CaptureHeld` or `ExitKeyReleaseHoldsSuspend`, never
 `A_IsSuspended` alone. Measure with `tools/dev/bench-ahk-reload.cjs`.
+
+### project-ahk-exit-loses-the-key-in-hand
+
+An exit asked by a successor interrupts whatever runs, the hotkey of a key included, and
+an accepted one ends that thread: the press comes out nowhere. A fast PC serves a key in
+2 ms and hides it. Three traps on the way (hosted Windows, 100 ms per key, 2026-12-24):
+that thread cannot be seen from OnExit, so only a retry from a timer lets it end; a cap
+on the retries loses the key taken by the last one unless the hooks then stay out; and
+`InstallMouseHook()` puts the keyboard hook back while hotkeys still ask for it
+(hotkey.cpp, `sWhichHookNeeded`), so a hook already out must not be removed again. Wine
+showed only the first. Action: after a change to the exit, start the benchmarks by hand
+with `reload_losses`, and read losses with `lostPresses`: a plain count lets a doubled
+character hide a lost press.
 
 ### project-webview-must-end-before-the-script-does
 

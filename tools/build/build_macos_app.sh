@@ -654,6 +654,14 @@ assemble_app() {
 	# tools/test/test-macos-bundle-payload.cjs proves every runtime reference
 	# still resolves in this set.
 	node "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"
+	# The droplets' compiled AppleScript comes from the source just staged, never
+	# from the repository: a committed one kept a password on the command line
+	# after its source was fixed. Before codesign seals the resources.
+	local action
+	for action in compile verify; do
+		python3 "$REPO_ROOT/tools/build/compile-macos-applescripts.py" "$action" "$app_root/macos" \
+			|| fail "The bundled AppleScripts failed to $action."
+	done
 	# What the swap script of an installed version looks for in this one.
 	bash "$REPO_ROOT/tools/build/add-macos-published-update-probes.sh" "$res" "$app_root/macos" \
 		|| fail "The probes of the published updaters could not be added."
@@ -672,6 +680,7 @@ assemble_app() {
 			--go "${ERGOPTI_MANAGED_OLLAMA_GO:?absolute pinned Go is required}" \
 			--release "${ERGOPTI_RELEASE:-false}" --release-tag "${ERGOPTI_RELEASE_TAG:-}" \
 			--release-version "${ERGOPTI_RELEASE_VERSION:-}" --release-channel "$ERGOPTI_CHANNEL" \
+			--reused-arm64-commit "${ERGOPTI_OLLAMA_REUSED_ARM64_COMMIT:-}" \
 			--output "$app_root/_shared/ai/data/managed_ollama_release.json"
 	fi
 	# The bundle has no .git: the stamp is how the driver's diagnostics name the
@@ -1115,7 +1124,7 @@ main() {
 	[[ $# -eq 0 ]] || fail "Expected no arguments or --native-helper-only."
 	check_dev_source_configuration
 	select_launcher_archs
-	for cmd in curl unzip zip ditto tar swift xcrun awk lipo codesign iconutil sips plutil shasum git node python3; do
+	for cmd in curl unzip zip ditto tar swift xcrun awk lipo codesign iconutil sips plutil shasum git node python3 osacompile osadecompile; do
 		require_cmd "$cmd"
 	done
 	resolve_relay_go

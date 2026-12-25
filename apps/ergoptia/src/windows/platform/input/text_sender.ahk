@@ -151,6 +151,25 @@ global _AHK_SendBatch := (Keys) => TextSender_SendBatch(Keys)
 global _AHK_SendEvent := (Keys) => SendEvent(Keys)
 global _AHK_InputHookFactory := (Options) => InputHook(Options)
 
+; Whether modifier edges go out one by one, for TextSenderKeepingHook.
+global _TextSenderKeepsHook := false
+
+/**
+ * Runs SendFn with every modifier edge it sends going out through SendEvent. The
+ * Input mode lifts AutoHotkey's keyboard hook while it sends: a key struck in that
+ * instant reaches the window with no hotkey, under a modifier about to go up. One
+ * edge has nothing to batch, so a caller that must miss no key asks for this.
+ * @param {Func} SendFn Sends the edges.
+ * @returns {Any} What SendFn returns.
+ */
+TextSenderKeepingHook(SendFn) {
+	global _TextSenderKeepsHook
+	Previous := _TextSenderKeepsHook
+	_TextSenderKeepsHook := true
+	try return SendFn.Call()
+	finally _TextSenderKeepsHook := Previous
+}
+
 /**
  * Sends Keys as one batch: Send in AutoHotkey's Input mode, the Win32 call that
  * queues the whole string before any of it reaches a window, so a physical key
@@ -532,7 +551,7 @@ _TextSenderAtSendLevel(SendFn) {
 ; strand a partially applied modifier transaction.
 ; @param ViaEvent {Boolean} Send with SendEvent (_TextSenderSustainedViaEvent).
 _TextSenderSendBatch(Keys, Operation := "batch send", LogFailure := true, ViaEvent := false) {
-	global _AHK_SendBatch, _AHK_SendEvent
+	global _AHK_SendBatch, _AHK_SendEvent, _TextSenderKeepsHook
 
 	; Every TextPressKey emission funnels through here at SendLevel 0, and the
 	; prefix watcher's InputHook is armed "V L0 I1" — so it filters these out by
@@ -567,6 +586,9 @@ _TextSenderSendBatch(Keys, Operation := "batch send", LogFailure := true, ViaEve
 			; The same filter hides the keystroke from CapsWord's own watcher.
 			if IsSet(CapsWordAutoOffObserveKeystroke)
 				CapsWordAutoOffObserveKeystroke(Keys)
+		} else if _TextSenderKeepsHook {
+			; Blind: AutoHotkey must not set the modifiers back around an edge that is one.
+			_TextSenderAtSendLevel(_AHK_SendEvent.Bind("{Blind}" . Keys))
 		} else if ViaEvent {
 			_TextSenderAtSendLevel(_AHK_SendEvent.Bind(Keys))
 		} else {

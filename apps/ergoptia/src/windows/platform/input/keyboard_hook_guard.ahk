@@ -712,10 +712,13 @@ KeyboardHookGuard_ReportStall(Guard, GapMs, InputIdleMs, Culprit, Work := 0, Evi
 ; Whether the driver holds a key or an input transaction is in flight: a
 ; synthetic hold (tap-hold modifiers and their pending releases, a held game
 ; key), a dead-key sequence, a hotstring expansion or prefix watcher holding
-; suppression, or a suppressing input hook (_EmitReachedScreen). Every name is
+; suppression, a suppressing input hook (_EmitReachedScreen), or an exit that left the
+; hooks out and is asked again in a moment. Every name is
 ; guarded: the headless harness loads a subset of the driver.
 _KeyboardHookGuardInputBusy() {
 	if _KeyboardHookGuardLedgersBusy()
+		return true
+	if IsSet(ExitKeysAreOut) && ExitKeysAreOut()
 		return true
 	if IsSet(InDeadKeySequence) && InDeadKeySequence
 		return true

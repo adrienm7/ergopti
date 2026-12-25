@@ -1063,7 +1063,9 @@ local function create_menu(deps)
 				-- Windows honoured: this menu inserted its rows as it built them, so
 				-- the model row sat ninth here and second there, from one description.
 				local group_builders = {}
-				local list_providers = {}
+				local list_providers = {
+					llm_accessibility = require("menu.ui.builder.accessibility_rows").provider("llm_menu", "llm_accessibility"),
+				}
 				local function child_group_for(id, children, disabled)
 						local rows = ManifestMenu.native_child_rows(children)
 						group_builders[id] = function()

@@ -84,7 +84,7 @@ helpers.describe("journal batch append (journal-coalesce)", function()
 			local batch = { row(1), row(2) }
 			journal.fail_next = true
 			helpers.assert_eq(rotation.append_batch(batch), false, "a refused write is not acknowledged")
-			helpers.assert_eq(rotation.has_pending_entry(batch[2]), true, "every row of the batch is owned")
+			helpers.assert_true(rawequal(rotation.pending_entries()[2], batch[2]), "every row of the batch is owned")
 			helpers.assert_eq(#rotation.pending_entries(), 2)
 			helpers.assert_eq(rotation.append_batch({ batch[1] }), false, "a different batch cannot overtake")
 			helpers.assert_eq(rotation.append_batch({ batch[1], batch[2], row(3) }), false)

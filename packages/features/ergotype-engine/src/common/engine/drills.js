@@ -146,7 +146,8 @@ var TYPING_TRAINER_DRILLS = (function () {
 
 	/**
 	 * Checks a language mix and keeps the languages that weigh something.
-	 * @param {{id: string, weight: number, words: Array, bigrams?: Array, chars?: Array}[]} languages
+	 * @param {{id: string, weight: number, words: [string, number][], bigrams?: [string, number][],
+	 *   chars?: [string, number][]}[]} languages
 	 * @returns {object[]}
 	 */
 	function checkedMix(languages) {

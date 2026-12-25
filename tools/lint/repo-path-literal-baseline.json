@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2208,
-		"total": 10396,
-		"slash": 8936,
-		"hop": 954,
-		"piecewise": 467,
+		"files": 2188,
+		"total": 10236,
+		"slash": 8788,
+		"hop": 950,
+		"piecewise": 459,
 		"backslash": 39
 	},
 	"files": {
@@ -37,15 +37,6 @@
 			"slash": 2
 		},
 		".signpath/artifact-configuration.xml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/apps/data/app_cloner/families.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/apps/data/encryptor/format.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/apps/engine/secure_apps.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml": {
@@ -111,12 +102,6 @@
 		"apps/ergoptia/src/_shared/core/ui/data/native_theme.toml": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/_shared/data/linux_app_identities.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/data/secure_apps.json": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/_shared/diagnostics/data/control/driver_control.json": {
 			"slash": 1
 		},
@@ -131,30 +116,6 @@
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/charset.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/constants.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/NOTICE.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/en.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/fr.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/sources.json": {
-			"slash": 4
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/keyboard_neighbours.txt": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/dictionary/engine/store.lua": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/gestures/engine/sensitivity.lua": {
 			"slash": 1
@@ -279,21 +240,6 @@
 		"apps/ergoptia/src/_shared/settings/engine/migration/migrate.lua": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/modifier_chords.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/script_chords.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/slot_roles.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/tap_keys.json": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/_shared/tap_hold/data/defaults.toml": {
 			"slash": 2
 		},
@@ -322,9 +268,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/diagnostics/issue_report_vectors.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/encryptor/vectors.json": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/healthcheck/form_identity_vectors.json": {
@@ -592,9 +535,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/ai/ui/menu/llm.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/apps/encryptor_core.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/core/crypto/crypto.lua": {
@@ -980,30 +920,6 @@
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Info.plist": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/MacOS/AppCloner": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/clone_app.sh": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/tint_icon.py": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/Encryptor.app/Contents/Info.plist": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/apps/adapters/launcher.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/core/crypto/crypto.lua": {
 			"slash": 1
 		},
@@ -1121,9 +1037,6 @@
 		"apps/ergoptia/src/macos/menu/ui/transactions/global_scope.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/metrics/ui/menu/metrics.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/metrics/ui/wpm/widget.lua": {
 			"slash": 1
 		},
@@ -1183,9 +1096,6 @@
 		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_port_adapter_coverage.lua": {
 			"slash": 3
-		},
-		"apps/ergoptia/src/macos/tests/meta/corpus/test_corpus_healthcheck_snapshot.lua": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/macos/tests/meta/corpus/test_corpus_hotstrings.lua": {
 			"slash": 1
@@ -1438,12 +1348,6 @@
 		},
 		"apps/ergoptia/src/windows/ai/ui/model_browser/init.ahk": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/windows/apps/adapters/bundled_apps_native.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/apps/encryptor_core.ahk": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"slash": 2
@@ -1878,9 +1782,6 @@
 		"apps/ergoptia/src/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration_receiving.ahk": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/tests/unit/test_updater.ahk": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_staging_transport.ahk": {
 			"slash": 1
 		},
@@ -1977,9 +1878,6 @@
 		"apps/site/src/web/routes/ergopti-plus/presentation/+page.js": {
 			"slash": 1
 		},
-		"apps/site/src/web/routes/ergopti/benchmarks/+page.svelte": {
-			"slash": 1
-		},
 		"apps/site/src/web/routes/ergoptia/action-platforms.js": {
 			"slash": 1
 		},
@@ -2063,6 +1961,78 @@
 		},
 		"packages/analysis/optimizer/src/common/optimizer_core.js": {
 			"slash": 2
+		},
+		"packages/features/apps/catalog/common/app_cloner/families.json": {
+			"slash": 1
+		},
+		"packages/features/apps/catalog/common/encryptor/format.json": {
+			"slash": 1
+		},
+		"packages/features/apps/catalog/common/linux_app_identities.json": {
+			"slash": 1
+		},
+		"packages/features/apps/catalog/common/secure_apps.json": {
+			"slash": 1
+		},
+		"packages/features/apps/src/common/engine/secure_apps.lua": {
+			"slash": 1
+		},
+		"packages/features/apps/src/linux/encryptor_core.lua": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Info.plist": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/MacOS/AppCloner": {
+			"slash": 2
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/clone_app.sh": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/tint_icon.py": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/Encryptor.app/Contents/Info.plist": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/Encryptor.app/Contents/Resources/encryptor_convert.sh": {
+			"slash": 1
+		},
+		"packages/features/apps/src/macos/adapters/launcher.lua": {
+			"slash": 1
+		},
+		"packages/features/apps/src/windows/adapters/bundled_apps_native.ahk": {
+			"slash": 1
+		},
+		"packages/features/apps/src/windows/encryptor_core.ahk": {
+			"slash": 1
+		},
+		"packages/features/apps/tests/common/unit/encryptor/vectors.json": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/charset.txt": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/constants.toml": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/dictionaries/NOTICE.txt": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/dictionaries/en.txt": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/dictionaries/fr.txt": {
+			"slash": 1
+		},
+		"packages/features/dictionary/catalog/common/dictionaries/sources.json": {
+			"slash": 2
+		},
+		"packages/features/dictionary/catalog/common/keyboard_neighbours.txt": {
+			"slash": 2
+		},
+		"packages/features/dictionary/src/common/engine/store.lua": {
+			"slash": 1
 		},
 		"packages/features/hotstrings/catalog/common/catalogue/collision_allowlist.json": {
 			"slash": 1
@@ -2385,6 +2355,9 @@
 		"packages/services/ai/tests/common/unit/prompt_editor_save_vectors.json": {
 			"slash": 1
 		},
+		"packages/services/clipboard/src/macos/adapters/clipboard.lua": {
+			"slash": 1
+		},
 		"packages/services/i18n/catalog/common/locale_order.json": {
 			"slash": 1
 		},
@@ -2583,7 +2556,7 @@
 		"tools/audit/structure/edits.cjs": {
 			"hop": 2,
 			"piecewise": 2,
-			"slash": 139
+			"slash": 138
 		},
 		"tools/audit/structure/plan.cjs": {
 			"hop": 1,
@@ -2985,9 +2958,6 @@
 		"tools/build/write_build_stamp.sh": {
 			"slash": 6
 		},
-		"tools/ci/ci-stage-status.cjs": {
-			"slash": 1
-		},
 		"tools/ci/dev-release-qualification.cjs": {
 			"hop": 5,
 			"slash": 12
@@ -3010,7 +2980,6 @@
 			"slash": 3
 		},
 		"tools/ci/macos-stage-roles.cjs": {
-			"hop": 1,
 			"slash": 2
 		},
 		"tools/ci/managed-ollama-handoff.cjs": {
@@ -3034,19 +3003,13 @@
 		"tools/ci/run-windows-key-combination-cohorts.cjs": {
 			"slash": 14
 		},
-		"tools/ci/run-windows-updater-original-diagnostic-cohort.cjs": {
-			"slash": 1
-		},
-		"tools/ci/seal-windows-updater-original-source.cjs": {
-			"slash": 24
-		},
 		"tools/ci/shipped-av-surface.cjs": {
 			"hop": 1,
 			"piecewise": 4,
 			"slash": 5
 		},
 		"tools/ci/shipped-av-surface.json": {
-			"slash": 6
+			"slash": 5
 		},
 		"tools/ci/site-deploy-admission.cjs": {
 			"slash": 2
@@ -3079,24 +3042,12 @@
 		"tools/ci/windows-test-replay.cjs": {
 			"slash": 2
 		},
-		"tools/ci/windows-updater-original-diagnostic-cohort-inputs.json": {
-			"slash": 21
-		},
-		"tools/ci/windows-updater-original-label-oracle.json": {
-			"slash": 2
-		},
-		"tools/ci/windows-updater-original-source.cjs": {
-			"slash": 17
-		},
-		"tools/ci/windows-updater-sdk-auth.cjs": {
-			"slash": 1
-		},
 		"tools/ci/workflow-path-filters.json": {
 			"slash": 1
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
 			"hop": 1,
-			"slash": 7
+			"slash": 5
 		},
 		"tools/codegen/codegen-adapter-errors.cjs": {
 			"slash": 1
@@ -3470,9 +3421,6 @@
 		"tools/dev/rank-graded-costs.cjs": {
 			"slash": 2
 		},
-		"tools/dev/recompile-applescripts.py": {
-			"slash": 1
-		},
 		"tools/dev/regen-staged.cjs": {
 			"hop": 1,
 			"slash": 6
@@ -3624,7 +3572,7 @@
 			"slash": 1
 		},
 		"tools/diagnostics/item36_xctest_evidence.cjs": {
-			"slash": 8
+			"slash": 7
 		},
 		"tools/diagnostics/keystats_startup_replay_test.py": {
 			"hop": 1,
@@ -3634,7 +3582,7 @@
 			"slash": 1
 		},
 		"tools/diagnostics/lease_silence_xctest_evidence.cjs": {
-			"slash": 10
+			"slash": 9
 		},
 		"tools/diagnostics/macos-release-launch.py": {
 			"hop": 1,
@@ -3817,7 +3765,7 @@
 			"slash": 8
 		},
 		"tools/diagnostics/native_pac_source_evidence.cjs": {
-			"slash": 6
+			"slash": 5
 		},
 		"tools/diagnostics/notepad-callers.ps1": {
 			"slash": 2
@@ -3861,7 +3809,7 @@
 			"slash": 2
 		},
 		"tools/diagnostics/sdk_permission_xctest_evidence.cjs": {
-			"slash": 7
+			"slash": 6
 		},
 		"tools/diagnostics/test_number_row_current_network_companion.py": {
 			"slash": 7
@@ -4085,13 +4033,10 @@
 			"slash": 4
 		},
 		"tools/maintainer/windows-live-checks-list.cjs": {
-			"piecewise": 6,
-			"slash": 4
+			"slash": 1
 		},
 		"tools/maintainer/windows-live-checks.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/ahk-ai-runtime-boundary-ledger.json": {
 			"slash": 1
@@ -4362,9 +4307,6 @@
 		},
 		"tools/test/lib/linux-private-runtime-fixture.cjs": {
 			"slash": 2
-		},
-		"tools/test/lib/locale-set.cjs": {
-			"hop": 1
 		},
 		"tools/test/lib/page-images.cjs": {
 			"slash": 1
@@ -4705,7 +4647,7 @@
 			"slash": 2
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"slash": 234
+			"slash": 207
 		},
 		"tools/test/structure-folder-bounds-ledger.json": {
 			"slash": 2
@@ -5029,8 +4971,8 @@
 		},
 		"tools/test/test-ci-pipeline-wiring.cjs": {
 			"backslash": 2,
-			"hop": 9,
-			"slash": 125
+			"hop": 8,
+			"slash": 124
 		},
 		"tools/test/test-ci-pipeline.cjs": {
 			"slash": 10
@@ -5038,9 +4980,6 @@
 		"tools/test/test-ci-release-reruns.cjs": {
 			"hop": 1,
 			"slash": 68
-		},
-		"tools/test/test-ci-stage-status.cjs": {
-			"slash": 3
 		},
 		"tools/test/test-click-lock-fix.cjs": {
 			"slash": 2
@@ -5145,7 +5084,7 @@
 		},
 		"tools/test/test-dictionaries.cjs": {
 			"hop": 1,
-			"piecewise": 3,
+			"piecewise": 2,
 			"slash": 1
 		},
 		"tools/test/test-doc-paths.cjs": {
@@ -5646,7 +5585,7 @@
 			"piecewise": 1
 		},
 		"tools/test/test-layout-comparer-page.cjs": {
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-layout-composer-model.cjs": {
 			"hop": 1,
@@ -5875,7 +5814,7 @@
 		"tools/test/test-linux-package-layout.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 48
+			"slash": 47
 		},
 		"tools/test/test-linux-package-options.cjs": {
 			"slash": 2
@@ -5966,7 +5905,7 @@
 		},
 		"tools/test/test-linux-xi2-cookie-ci-contract.cjs": {
 			"hop": 1,
-			"slash": 18
+			"slash": 17
 		},
 		"tools/test/test-llm-backend-brands-single-source.cjs": {
 			"hop": 1,
@@ -6113,7 +6052,7 @@
 			"slash": 4
 		},
 		"tools/test/test-macos-field-run-contract.cjs": {
-			"slash": 39
+			"slash": 38
 		},
 		"tools/test/test-macos-guardian-signature-flags.cjs": {
 			"hop": 1
@@ -6835,7 +6774,7 @@
 		},
 		"tools/test/test-site-languages.cjs": {
 			"hop": 1,
-			"slash": 22
+			"slash": 19
 		},
 		"tools/test/test-site-video-captions.cjs": {
 			"slash": 2
@@ -7327,9 +7266,6 @@
 		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"hop": 1,
 			"slash": 1
-		},
-		"tools/test/test-windows-updater-original-source.cjs": {
-			"slash": 17
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {
 			"hop": 1,

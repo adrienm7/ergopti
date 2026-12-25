@@ -34,6 +34,7 @@
 #Include engine/ocr_capture_action.ahk
 #Include engine/keep_awake_library_window.ahk
 #Include engine/auto_click.ahk
+#Include engine/workflows/step_value.ahk
 #Include engine/workflows/model.ahk
 #Include engine/workflows/interpreter.ahk
 #Include engine/workflows/runner.ahk

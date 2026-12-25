@@ -1079,97 +1079,6 @@
 			"reason": "An aria-hidden fake window control of a drawn title bar."
 		},
 		{
-			"file": "apps/site/src/web/routes/ergopti/benchmarks/comparateurs_dispositions.svelte",
-			"element": "div (none)",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Puts the layout select on its own line above the comparison."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/autocritiques.svelte",
-			"element": "span (none)",
-			"count": 2,
-			"kind": "language",
-			"reason": "English words inside French text, marked lang=\"en\" (WCAG 3.1.2); an i element would take the site-wide gradient text style."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/autocritiques.svelte",
-			"element": "span.path1",
-			"count": 1,
-			"kind": "icon-layer",
-			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/autocritiques.svelte",
-			"element": "span.path2",
-			"count": 1,
-			"kind": "icon-layer",
-			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/changelog.svelte",
-			"element": "span (none)",
-			"count": 2,
-			"kind": "language",
-			"reason": "English words inside French text, marked lang=\"en\" (WCAG 3.1.2); an i element would take the site-wide gradient text style."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/genese_sources.svelte",
-			"element": "span.path1",
-			"count": 3,
-			"kind": "icon-layer",
-			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/informations/genese_sources.svelte",
-			"element": "span.path2",
-			"count": 3,
-			"kind": "icon-layer",
-			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/+page.svelte",
-			"element": "div (none)",
-			"count": 2,
-			"kind": "layout",
-			"reason": "A 1rem spacer and the flex row of the two PDF links."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/installation_macos.svelte",
-			"element": "div.download-buttons",
-			"count": 1,
-			"kind": "layout",
-			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/installation_macos.svelte",
-			"element": "div (none)",
-			"count": 5,
-			"kind": "layout",
-			"reason": "Margin spacers between the download blocks of the installation steps."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/installation_macos.svelte",
-			"element": "span.nbsp",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "Draws the narrow no-break space before a colon as a visible block inside the key (typography.css .nbsp), so the reader sees where it goes."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/installation_windows.svelte",
-			"element": "div.download-buttons",
-			"count": 1,
-			"kind": "layout",
-			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergopti/installation/installation_windows.svelte",
-			"element": "div (none)",
-			"count": 3,
-			"kind": "layout",
-			"reason": "Margin spacers between the download blocks of the installation steps."
-		},
-		{
 			"file": "apps/site/src/web/routes/ergopti/presentation/ergopti_plus.svelte",
 			"element": "div (none)",
 			"count": 2,
@@ -1275,55 +1184,6 @@
 			"reason": "Centres the roll picker under the keyboard drawing; the select inside is the named control."
 		},
 		{
-			"file": "apps/site/src/web/routes/lab/+layout.svelte",
-			"element": "div.studio-shell",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The Studio shell box and its top bar flex row (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
-		},
-		{
-			"file": "apps/site/src/web/routes/lab/+layout.svelte",
-			"element": "div.studio-bar",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The Studio shell box and its top bar flex row (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
-		},
-		{
-			"file": "apps/site/src/web/routes/lab/+layout.svelte",
-			"element": "span.studio-brand",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The Studio name in the top bar (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
-		},
-		{
-			"file": "apps/site/src/web/routes/lab/+layout.svelte",
-			"element": "span.studio-brand-name",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The « Ergopti Studio » words beside the mark, hidden on a narrow shell (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
-		},
-		{
-			"file": "apps/site/src/web/routes/lab/+layout.svelte",
-			"element": "span.visually-hidden",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "Words of the menu button read by screen readers only, before the current tab (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
-		},
-		{
-			"file": "apps/site/src/web/routes/lab/+layout.svelte",
-			"element": "div.studio-menu",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The fold-out panel of the tabs and the appearance choice, which the menu button controls; it has no heading (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
-		},
-		{
-			"file": "apps/site/src/web/routes/lab/+layout.svelte",
-			"element": "span (none)",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The « Apparence » label of the theme control (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
-		},
-		{
 			"file": "apps/site/src/web/lib/components/site/Drawing.svelte",
 			"element": "div.keyviz-root",
 			"count": 1,
@@ -1380,7 +1240,7 @@
 			"reason": "The centred column of its full-width band; the band is the section, header, nav or footer around it."
 		},
 		{
-			"file": "apps/site/src/web/lib/components/site/SiteFooter.svelte",
+			"file": "apps/site/src/web/lib/components/site/ThemeChoice.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "styling-hook",

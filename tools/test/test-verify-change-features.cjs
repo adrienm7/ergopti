@@ -26,10 +26,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { expand: repoExpand } = require('#paths');
+const { expand: repoExpand, rel } = require('#paths');
 const Features = require('./lib/change-features.cjs');
 
 const APP = Features.APP_ROOT;
+const { DriverTestReaders } = require('./lib/driver-test-readers.cjs');
 const { GATE_COMMANDS, FEATURE_DRIVER_GATES, selectGates } = require('./verify-change.cjs');
 
 const ROOT = require('#paths').REPO_ROOT;
@@ -206,6 +207,31 @@ for (const [gate, driver] of Object.entries(DRIVER_OF)) {
 // The recommended navigation layer belongs to layouts, and the Linux tap-hold
 // manager's tests read it through two helpers: its change once reached dev with
 // six of them red, unseen before CI (2026-12-23).
+// A driver's suite reads tooling too: the replay's Lua test reads the macOS lane's
+// workflow, and only CI ran it (run 51466833904). A mere comment selects nothing.
+const laneScope = selectGates([rel('github.workflows', 'ci-macos.yml')]);
+assert.ok(
+	laneScope.get('hs')?.files.some((file) => file.endsWith('/test_e2e_exercises_real_dispatch.lua')),
+	'a lane edit runs the Lua test that reads it'
+);
+assert.ok(!laneScope.has('ahk-suite') && !laneScope.has('linux'), 'no other suite reads it');
+assert.ok(
+	!selectGates([rel('tools.test', 'run-ahk-wine-suite.cjs')]).has('ahk-suite'),
+	'named in comments'
+);
+
+// A test that lists folders names no file: the CapsWord single-source test was red on
+// dev for this very file, after a gate that had not picked it (run 51471683187).
+const sequenceScope = selectGates([`${APP}/linux/shortcuts/engine/sequences.lua`]);
+assert.ok(
+	sequenceScope
+		.get('linux')
+		.files.includes(
+			`${APP}/linux/tests/meta/architecture/test_caps_word_auto_off_single_source.lua`
+		),
+	'a driver source runs the tests that scan its folders'
+);
+
 const layerScope = selectGates([`${APP}/_shared/layouts/data/layers.recommended.toml`]);
 check(
 	layerScope
@@ -324,6 +350,48 @@ for (const [files, expected] of REPLAYS) {
 	for (const gate of expected)
 		check(gates.has(gate), `${files.join(', ')}: the 2026-12-16 replay must select ${gate}`);
 }
+
+// ==================================================
+// ==================================================
+// ======= 5/ AutoHotkey functions by name ==========
+// ==================================================
+// ==================================================
+
+// e25347830b moved a line of DeadKey into DeadKeyOutputs. The capture tests, in the
+// platform's folder, copy DeadKey into a script of their own: 17 were red, this gate green.
+const layoutSource = `${APP}/windows/layouts/engine/layout.ahk`;
+const captureTest = `${APP}/windows/tests/unit/platform/input/test_suppressive_capture_settlement.ahk`;
+assert(tracked.includes(captureTest), 'the replayed capture test must exist');
+check(
+	selectGates([layoutSource]).get('ahk-suite').files.includes(captureTest),
+	`${layoutSource}: the tests that extract DeadKey by name must run`
+);
+
+const probeSource = `${APP}/windows/layouts/engine/probe.ahk`;
+const probeTests = `${APP}/windows/tests/unit/platform`;
+const probeFiles = {
+	[probeSource]: 'ProbeKept(Text) {\n\treturn Text\n}\n\tProbeNested(1)\n',
+	[`${probeTests}/test_extracts.ahk`]: 'for Name in ["ProbeKept"]\n\t_DriverFuncBody(Name)\n',
+	[`${probeTests}/test_extracts_removed.ahk`]: "Body := _DriverFuncBody('ProbeRemoved')\n",
+	[`${probeTests}/test_only_mentions.ahk`]:
+		'; ProbeKept, or "ProbeKept", in a comment\nProbeKept(1)\n',
+	[`${probeTests}/test_other_name.ahk`]: 'Body := _DriverFuncBody("ProbeKeptToo")\n'
+};
+const probeReaders = new DriverTestReaders({
+	trackedFiles: () => Object.keys(probeFiles),
+	readTracked: (file) => probeFiles[file] ?? '',
+	basenameCounts: () => new Map()
+});
+const extracting = (file, changed) =>
+	probeReaders.testsExtracting(file, changed).map((test) => path.posix.basename(test));
+assert.deepEqual(extracting(probeSource), ['test_extracts.ahk'], 'a string names the function');
+assert.deepEqual(
+	extracting(probeSource, '-ProbeRemoved(Text) {\n+\treturn Text'),
+	['test_extracts.ahk', 'test_extracts_removed.ahk'],
+	'a deleted function still reaches the tests that name it'
+);
+assert.deepEqual(extracting(`${probeTests}/test_extracts.ahk`), [], 'a test defines no source');
+assert.deepEqual(extracting(probeSource.replace('.ahk', '.lua')), [], 'another language');
 
 if (failures.length > 0) {
 	console.error(`verify-change feature map: ${failures.length} problem(s):`);

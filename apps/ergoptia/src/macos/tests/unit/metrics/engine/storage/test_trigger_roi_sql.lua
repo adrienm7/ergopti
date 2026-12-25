@@ -19,9 +19,9 @@ helpers.describe("rows a vault seals (vault-history)", function()
 			local state = "unlocked"
 			package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 			package.loaded["metrics.engine.privacy.text_cipher"] = {
-				is_enabled = function() return true end, vault_state = function() return state end,
+				is_enabled = function() return state == "unlocked" end, is_sealing = function() return state == "unlocked" end, vault_state = function() return state end,
 				encrypt = function(_, _, value)
-					if state ~= "unlocked" then return nil end
+					if state ~= "unlocked" then return value end
 					return Vault.MARKER .. ":" .. value:reverse()
 				end,
 			}
@@ -39,10 +39,10 @@ helpers.describe("rows a vault seals (vault-history)", function()
 				helpers.assert_true(sql[1]:find(Vault.MARKER, 1, true) ~= nil)
 				if event.type ~= "new_trigger_candidate" then helpers.assert_true(sql[1]:find("42", 1, true) ~= nil) end
 			end
-			state = "locked"
-			helpers.assert_eq(writer.build_inserts(events[1]), {}, "nothing is stored in clear while the vault is locked")
-			state = "absent"
-			helpers.assert_true(writer.build_inserts(events[1])[1]:find("zq-one", 1, true) ~= nil)
+			for _, closed in ipairs({ "locked", "absent" }) do
+				state = closed
+				helpers.assert_true(writer.build_inserts(events[1])[1]:find("zq-one", 1, true) ~= nil, "no row is lost")
+			end
 		end)
 	end)
 end)

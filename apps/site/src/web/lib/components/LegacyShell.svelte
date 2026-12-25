@@ -16,7 +16,7 @@
 	import { page } from '$app/state';
 	import { discordLink } from '#lib/stores_infos.js';
 	import { asset, resolve } from '$app/paths';
-	import { isInSection } from '#lib/js/siteNavigation.js';
+	import { LAYOUT_VERSIONS, isInSection } from '#lib/js/siteNavigation.js';
 	import legacyHead from '#lib/legacy-head.html?raw';
 	import { shareImage } from '#lib/js/shareImage.js';
 	import products from '#manifest/products.json' with { type: 'json' };
@@ -257,7 +257,7 @@
 			</div>
 		</a>
 	{:else}
-		<a href={resolve('/ergopti/informations') + '#changelog'}>
+		<a href={resolve(LAYOUT_VERSIONS)}>
 			<span class="banner-line">NOUVEAU : Ergopti v2.2.1</span>
 			<span class="banner-line subtitle">voir les nouveautés</span>
 		</a>

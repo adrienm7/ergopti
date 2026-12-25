@@ -1,8 +1,23 @@
 // tools/test/fixtures/macos-stage-source.cjs
 'use strict';
 
+const START = require('./lane-start-conditions.cjs');
+
 // The one admission of the E2E cells: Integration green, the native builds over.
 const E2E_CONDITION = "${{ !cancelled() && needs.integration-hs.result == 'success' }}";
+// The Apple silicon jobs beside the stages, and their verdict.
+const APPLE_CONDITIONS = Object.freeze({
+	'apple-ollama-build': null,
+	'apple-e2e': E2E_CONDITION,
+	'apple-launch': START.launch,
+	'apple-ok': 'always() && inputs.tail',
+	'apple-unproven': "always() && needs.apple-ok.outputs.unproven != ''"
+});
+/** What spares the run a missing Mac: every job here but the verdict that judges failures. */
+const APPLE_TOLERANCE = 'true';
+/** The continue-on-error a job of the lane must carry; none, whatever the stage, but these. */
+const toleranceOf = (id) =>
+	Object.hasOwn(APPLE_CONDITIONS, id) && id !== 'apple-ok' ? APPLE_TOLERANCE : null;
 
 /** Selects actual guarded role steps; job graph and source predicates remain unchanged. */
 const assert = require('node:assert/strict');
@@ -21,11 +36,32 @@ const stage = Object.freeze({
 	'package-macos': 'package-macos',
 	launch: 'launch',
 	'cold-bootstrap-native': 'launch',
-	'macos-ok': 'macos-ok'
+	'macos-ok': 'macos-ok',
+	'apple-ok': 'apple-ok'
 });
-/** The condition a lane job must carry: the E2E cells' own, else its stage's. */
+/** Every job of the lane, in order: its needs and its stage. */
+const GRAPH = [
+	['test-hs', [], 'unit'],
+	['integration-hs', ['test-hs'], 'integration'],
+	// A matrix cell cannot need another cell: the managed Ollama builds run
+	// in their own E2E job, which the receiving E2E job and Build need.
+	['e2e-ollama-build', ['integration-hs'], 'e2e'],
+	['e2e-hs', ['integration-hs', 'e2e-ollama-build'], 'e2e'],
+	['package-macos', ['e2e-ollama-build', 'e2e-hs'], 'build'],
+	['launch', ['package-macos'], 'testbuild'],
+	// Beside the stages: nothing but their own verdict needs one of these.
+	['apple-ollama-build', ['integration-hs'], 'e2e'],
+	['apple-e2e', ['integration-hs', 'apple-ollama-build'], 'e2e'],
+	['apple-launch', ['package-macos'], 'testbuild'],
+	['macos-ok', ['launch'], 'verdict'],
+	// A verdict of what ran, then the cells nobody ran, shown in red beside the run.
+	['apple-ok', ['package-macos', 'apple-ollama-build', 'apple-e2e', 'apple-launch'], 'judgement'],
+	['apple-unproven', ['apple-ok'], 'verdict'],
+	['macos-rows-ok', ['test-hs'], 'rows-verdict']
+];
+/** The condition a lane job must carry: its own, else its stage's. */
 function admission(id, stageCondition) {
-	return id === 'e2e-hs' ? E2E_CONDITION : (stageCondition ?? null);
+	return { ...START, ...APPLE_CONDITIONS, 'e2e-hs': E2E_CONDITION }[id] ?? stageCondition ?? null;
 }
 function expression(value) {
 	return value
@@ -53,7 +89,7 @@ function metadata(value, role) {
 function condition(role, predicate = null) {
 	assert.ok(Object.hasOwn(stage, role), 'Unknown Mac role');
 	// The unit and integration cells run on the stubbed host without role guards.
-	if (role === 'test-hs' || role === 'integration-hs' || role === 'macos-ok') return predicate;
+	if (['test-hs', 'integration-hs', 'macos-ok', 'apple-ok'].includes(role)) return predicate;
 	const parts = ["steps.stage-admission.outcome == 'success'"];
 	if (role !== 'package-macos') parts.push("env.MACOS_STAGE_ROLE == '" + role + "'");
 	if (['item36-native', 'lease-silence-native'].includes(role))
@@ -90,7 +126,10 @@ function body(source, role) {
 	);
 }
 module.exports = {
+	APPLE_CONDITIONS,
+	toleranceOf,
 	E2E_CONDITION,
+	GRAPH,
 	admission,
 	stage,
 	metadata,

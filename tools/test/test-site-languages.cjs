@@ -30,6 +30,9 @@
  *    2026-11-21) hold no French passage in their markup, with or without
  *    lang="fr": their text goes through t(). A word at least ENGLISH_RATIO
  *    times more frequent in French than in English subtitles is French.
+ * 5. A layout or board name made of English words is in the new site's
+ *    catalogues, its English text equal to its source, so no page in another
+ *    language shows it raw.
  *
  * Text built by expressions ({…}) is out of its reach; the hand review of
  * the built pages covered it (docs/audits/accessibility/README.md).
@@ -103,13 +106,6 @@ const FRENCH_HOMOGRAPHS = new Set(['natives', 'office', 'relatives', 'replace'])
 // marked element, and its language.
 const PINNED_PASSAGES = Object.freeze([
 	['apps/site/src/web/lib/components/SFB.svelte', 'Same Finger Bigram', 'en'],
-	[
-		'apps/site/src/web/routes/ergopti/informations/autocritiques.svelte',
-		'1u Distance From Home',
-		'en'
-	],
-	['apps/site/src/web/routes/ergopti/informations/autocritiques.svelte', 'people, does', 'en'],
-	['apps/site/src/web/routes/ergopti/informations/changelog.svelte', 'features', 'en'],
 	[
 		'apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte',
 		'TYPEWRITER',
@@ -384,3 +380,46 @@ console.log(
 		PINNED_PASSAGES.length +
 		' pinned passages)'
 );
+
+// 5. The names made of words have a text in every language.
+const ENGLISH_WORDS = /\b(?:French|with|laptop|keypad|split|ortholinear)\b/i;
+
+/** Compares the described names of a source with the texts of the site's catalogues. */
+function checkTranslatedNames(what, sources, textsOf) {
+	const described = Object.entries(sources).filter(([, name]) => ENGLISH_WORDS.test(name));
+	assert.ok(described.length > 0, `no ${what} name is made of words: the check reads nothing`);
+	assert.deepEqual(textsOf('en'), Object.fromEntries(described), `the ${what} names in English`);
+	for (const [id, name] of described)
+		assert.ok(textsOf('fr')[id] && textsOf('fr')[id] !== name, `${what} ${id} in French`);
+}
+
+import('@ergopti/keyviz')
+	.then(({ GEOMETRIES }) => {
+		const catalogue = (language) =>
+			JSON.parse(
+				fs.readFileSync(repoPaths.abs('site.lib', 'i18n', 'locales', `${language}.json`), 'utf8')
+			);
+		const names = (list) => Object.fromEntries(list.map(({ id, name }) => [id, name]));
+		checkTranslatedNames(
+			'layout',
+			names(
+				JSON.parse(
+					fs.readFileSync(
+						repoPaths.abs('site', 'content/data/_generated/layout_metrics.json'),
+						'utf8'
+					)
+				).layouts
+			),
+			(language) => catalogue(language).compare.layouts.names
+		);
+		checkTranslatedNames(
+			'board',
+			names(Object.values(GEOMETRIES)),
+			(language) => catalogue(language).developers.keyviz.boards
+		);
+		console.log('the names made of words: OK');
+	})
+	.catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
+	});

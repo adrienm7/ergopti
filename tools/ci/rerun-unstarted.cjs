@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Re-run of the Jobs GitHub Never Started
  * DESCRIPTION:
- * After a red CI run of dev, runs once more the jobs no hosted runner took. In
+ * After a complete run of CI, runs once more the jobs no hosted runner took. In
  * six of seven runs of 2026-12-21 and 22 GitHub had no arm64 Mac for at least
  * one job: it was cancelled after 15 minutes without a single step, its lane
  * was red whatever the code did, and no later run could be narrowed.
@@ -15,27 +15,26 @@
  * 2. Three times at most, half an hour apart (maintainer, 2026-12-23): half the
  *    Apple silicon jobs were refused that day, and a machine is no likelier the
  *    minute after a refusal. Each job has its own count, so nothing loops.
- * 3. Each push has its own wait, which a newer push does not end: with several
- *    pushes a day nothing was ever run again. A run is left once a newer one has
- *    finished, since that one tests the same code and has a wait of its own.
+ * 3. A complete run starts its own wait (ci.yml, job follow), which nothing newer
+ *    ends: a dev push uses no machine that is rarely served, so it tests less
+ *    and takes nothing over (maintainer, 2026-12-24).
  * 4. GitHub re-runs either every failed job of a run or a single one. With a
  *    real red beside them, the missing jobs of the lanes without one are run
  *    again one after the other; those of a red lane are named as left.
  * 5. A cell that failed only because the build it receives never started is not
- *    a red of its own: it runs again with that build.
+ *    a red of its own: it runs again with that build. So does the Build of the
+ *    application, which waits for the Ollama archive of a Mac GitHub never gave.
  * 6. A re-run never takes the place of a push that waits: GitHub keeps one waiting
  *    run a group, the newest to ask. ci.yml gives a re-run a group of its own,
  *    and this still waits until no push is queued before it asks.
  * 7. Every decision is written to the run summary with the job names.
- * 8. It waits for the run from a workflow of the same push. GitHub reads a
- *    workflow_run workflow from the default branch alone, and a release is what
- *    moves main: written that way, this never ran once.
+ * 8. It waits beside the run, in a workflow of its own: GitHub runs no job again
+ *    before its run has ended.
  * 9. Beside CI, the workflows a release depends on: the remap runtime it ships
  *    and the macOS update proof. They start only when their files change, so
- *    their newest run on dev is followed, whichever push started it, by the wait
- *    of the newest push alone: two waits would each count their own tries.
+ *    their newest run on the branch is followed, whichever push started it.
  *
- * USAGE (rerun-unstarted.yml): SOURCE_SHA=<pushed commit> node <this file>
+ * USAGE (rerun-unstarted.yml): RUN_ID=<run of CI> node <this file>
  * ==============================================================================
  */
 
@@ -49,12 +48,13 @@ const Handoff = require('./managed-ollama-handoff.cjs');
 
 const NOT_ACQUIRED = /not acquired by Runner of type hosted/;
 // Jobs that run whatever happened before them and only report it.
-const REPORTS = / \/ (?:Verdict \(All mandatory results\)|Verify all lanes and original plan)$/;
+const REPORTS =
+	/ \/ (?:Verdict \((?:All mandatory results|Apple silicon|Not proven on Apple silicon)\)|Verify all lanes and original plan)$/;
 const GREEN = new Set(['success', 'skipped', 'neutral']);
 // How a run ends once it has tested the code; a cancelled one has not.
 const FINISHED = new Set(['success', 'failure']);
 
-// Every push starts the first; the others start for the files they name.
+// The complete run itself; the others start for the files they name.
 const CI = 'ci.yml';
 const FOLLOWED = [CI, 'remap-runtime-build.yml', 'macos-update-proof.yml'];
 
@@ -71,6 +71,9 @@ const WAIT_POLLS = 165;
 // Runs GitHub has not started: they hold the one waiting place of their group.
 const QUEUED = new Set(['pending', 'queued', 'waiting', 'requested']);
 
+// The step of Build that waits for the archives of the Managed Ollama cells.
+const AWAITS_ARCHIVES = 'Await both source-qualified native producer inputs';
+
 /** The lane of a job, the part of its name before the first separator. */
 const laneOf = (job) => job.name.split(' / ')[0];
 
@@ -79,11 +82,17 @@ const laneOf = (job) => job.name.split(' / ')[0];
  * refuses the missing build, so its red says nothing of the code.
  */
 function receivesMissingBuild(job, unstarted) {
-	return ['arm64', 'amd64'].some(
-		(architecture) =>
-			job.name.endsWith(` / ${Handoff.qualifierJobSuffix(architecture)}`) &&
-			unstarted.some((o) => o.name.endsWith(` / ${Handoff.producerJobSuffix(architecture)}`))
+	const isMissing = (suffix) => unstarted.some((one) => one.name.endsWith(` / ${suffix}`));
+	const isAwaiting = job.steps.some(
+		({ name, conclusion }) => name === AWAITS_ARCHIVES && conclusion === 'failure'
 	);
+	return ['arm64', 'amd64'].some((architecture) => {
+		const qualifier = Handoff.qualifierJobSuffix(architecture);
+		const isBuildMissing = isMissing(Handoff.producerJobSuffix(architecture));
+		return isAwaiting
+			? isBuildMissing || isMissing(qualifier)
+			: isBuildMissing && job.name.endsWith(` / ${qualifier}`);
+	});
 }
 
 /** How often a job was refused after its first try, by this or another re-run. */
@@ -107,27 +116,29 @@ function neverStarted(job, annotationsOf, refusals) {
 /**
  * Decides what to run again.
  * @param {object} run The completed run (Actions API).
- * @param {object[]} runs The newest runs of its workflow on dev.
+ * @param {object[]} newer Newer runs of its workflow that test the same files.
  * @param {object[]} jobs Jobs of its latest attempt.
  * @param {(job: object) => string[]} annotationsOf Annotation messages of a job.
  * @param {Map<string, Set<string>>} refusals What neverStarted has read so far.
  * @returns {{kind: 'none'|'failed-jobs'|'job', reason: string, jobs: object[], left: object[]}}
  */
-function planRerun(run, runs, jobs, annotationsOf, refusals) {
+function planRerun(run, newer, jobs, annotationsOf, refusals) {
 	const none = (reason, left = []) => ({ kind: 'none', reason, jobs: [], left });
-	if (run.event !== 'push' || run.head_branch !== 'dev') return none('not a push to dev');
-	if (run.status !== 'completed' || run.conclusion !== 'failure')
+	if (run.event === 'pull_request') return none('a pull request is never run again');
+	if (run.status !== 'completed' || !FINISHED.has(run.conclusion))
 		return none(`the run ended as ${run.conclusion}`);
 	const red = jobs.filter((job) => !GREEN.has(job.conclusion) && !REPORTS.test(job.name));
 	const unstarted = red.filter((job) => neverStarted(job, annotationsOf, refusals));
 	if (unstarted.length === 0) return none('every job got a runner');
-	if (runs.some((one) => one.id > run.id && FINISHED.has(one.conclusion)))
-		return none('a newer push has tested the same code', unstarted);
+	if (newer.some((one) => one.id > run.id && FINISHED.has(one.conclusion)))
+		return none('a newer push has tested the same files', unstarted);
 	const maySpend = (job) => triesOf(job, refusals) < MAX_RERUNS;
 	const spent = `every one was already run again ${MAX_RERUNS} times`;
 	const starved = red.filter((job) => receivesMissingBuild(job, unstarted));
 	const failed = red.filter((job) => !unstarted.includes(job) && !starved.includes(job));
-	if (failed.length === 0) {
+	// A run stays green without its Apple silicon cells, and « failed jobs » are then
+	// none: each missing one is asked for by itself.
+	if (failed.length === 0 && run.conclusion === 'failure') {
 		if (!unstarted.some(maySpend)) return none(spent, unstarted);
 		return {
 			kind: 'failed-jobs',
@@ -136,7 +147,10 @@ function planRerun(run, runs, jobs, annotationsOf, refusals) {
 			left: []
 		};
 	}
-	const reason = `${failed.length} job(s) ran and failed, and those are never run again`;
+	const reason =
+		failed.length === 0
+			? 'only Macs GitHub did not have are missing'
+			: `${failed.length} job(s) ran and failed, and those are never run again`;
 	const redLanes = new Set(failed.map(laneOf));
 	const useful = unstarted.filter((job) => !redLanes.has(laneOf(job)));
 	if (useful.length === 0) return none(reason, unstarted);
@@ -185,71 +199,85 @@ function jobsOf(prefix, id, read) {
 	}
 }
 
-/** The newest runs of a workflow on dev, the newest first. */
-const newestRuns = (prefix, workflow, read) =>
-	read(`${prefix}/actions/workflows/${workflow}/runs?branch=dev&event=push&per_page=${RECENT_RUNS}`)
-		.workflow_runs;
+/** The newest runs that pushes of a branch started, the newest first. */
+const newestRuns = (prefix, workflow, branch, read) =>
+	read(
+		`${prefix}/actions/workflows/${workflow}/runs?branch=${encodeURIComponent(branch)}&event=push&per_page=${RECENT_RUNS}`
+	).workflow_runs;
 
 /**
- * Why this wait leaves a run that no single push owns. The earlier waits read
+ * Why this wait leaves a run it does not own. The earlier waits read
  * its refusals, so here the attempts GitHub counts are the tries.
  * @returns {string|null}
  */
 function othersBusiness(run, newestPush, sha) {
-	if (newestPush?.head_sha !== sha) return 'the wait of a newer push follows it';
+	if (newestPush?.head_sha !== sha) return 'a newer push changed the branch';
 	if (run.run_attempt > MAX_RERUNS) return `the run was already repeated ${MAX_RERUNS} times`;
 	return null;
 }
 
 /**
- * Reads the run, decides and asks GitHub for the re-run.
- * @param {{repository: string, runId: string, workflow?: string, sha?: string}} target
- *   sha is the push this wait belongs to; CI's run belongs to it already.
- * @param {{read: (endpoint: string) => object, post: (endpoint: string) => void,
- *   summary: (text: string) => void, pause: () => Promise<void>}} io
- * @param {Map<string, Set<string>>} [refusals] What the earlier attempts told.
- * @returns {Promise<string>} The kind of re-run asked for.
+ * Decides, and decides again after each wait: for the spacing between two tries
+ * and for the pushes that are queued.
+ * @param {object} attempt { run, prefix, workflow, decide, refusals }: the ended
+ *   attempt, and decide(runs), its plan beside the newest runs.
+ * @param {{read: Function, pause: Function}} io
+ * @returns {Promise<object>} The plan to carry out now.
  */
-async function rerunUnstarted({ repository, runId, workflow = CI, sha }, io, refusals = new Map()) {
-	if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository || ''))
-		throw new Error('Invalid repository.');
-	if (!/^[1-9][0-9]{0,19}$/.test(runId || '')) throw new Error('Invalid run id.');
-	const { read, post, summary, pause } = io;
-	const prefix = `/repos/${repository}`;
-	const run = read(`${prefix}/actions/runs/${runId}`);
-	const jobs = jobsOf(prefix, runId, read);
-	const decide = (runs) => {
-		if (workflow !== CI) {
-			const stop = othersBusiness(run, newestRuns(prefix, CI, read)[0], sha);
-			if (stop) return { kind: 'none', reason: stop, jobs: [], left: [] };
-		}
-		return planRerun(
-			run,
-			runs,
-			jobs,
-			(job) =>
-				read(`${prefix}/check-runs/${job.id}/annotations`).map((annotation) => annotation.message),
-			refusals
-		);
-	};
-	let runs = newestRuns(prefix, workflow, read);
+async function planInTurn({ run, prefix, workflow, decide, refusals }, { read, pause }) {
+	let runs = newestRuns(prefix, workflow, run.head_branch, read);
 	let plan = decide(runs);
 	const again =
 		workflow === CI
 			? plan.jobs.some((job) => refusals.get(job.name)?.size > 1)
 			: run.run_attempt > 1;
 	const spacing = again ? SPACING_POLLS : 0;
-	// Everything may have changed after a wait, so it decides again.
-	for (
-		let poll = 0;
-		plan.kind !== 'none' &&
-		(poll < spacing || runs.some((one) => one.id !== run.id && QUEUED.has(one.status)));
-		poll += 1
-	) {
+	const isQueued = () => runs.some((one) => one.id !== run.id && QUEUED.has(one.status));
+	for (let poll = 0; plan.kind !== 'none' && (poll < spacing || isQueued()); poll += 1) {
 		await pause();
-		runs = newestRuns(prefix, workflow, read);
+		runs = newestRuns(prefix, workflow, run.head_branch, read);
 		plan = decide(runs);
 	}
+	return plan;
+}
+
+/** Refuses a name or an id that could reach another endpoint. */
+function requireTarget(repository, runId) {
+	if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository || ''))
+		throw new Error('Invalid repository.');
+	if (!/^[1-9][0-9]{0,19}$/.test(runId || '')) throw new Error('Invalid run id.');
+}
+
+/**
+ * Reads the run, decides and asks GitHub for the re-run.
+ * @param {{repository: string, runId: string, workflow?: string, sha?: string}} target
+ *   sha is the commit of the complete run this wait belongs to.
+ * @param {{read: (endpoint: string) => object, post: (endpoint: string, fields?: object) => void,
+ *   summary: (text: string) => void, pause: () => Promise<void>}} io
+ * @param {Map<string, Set<string>>} [refusals] What the earlier attempts told.
+ * @returns {Promise<string>} The kind of re-run asked for.
+ */
+async function rerunUnstarted({ repository, runId, workflow = CI, sha }, io, refusals = new Map()) {
+	requireTarget(repository, runId);
+	const { read, post, summary } = io;
+	const prefix = `/repos/${repository}`;
+	const run = read(`${prefix}/actions/runs/${runId}`);
+	const jobs = jobsOf(prefix, runId, read);
+	const decide = (runs) => {
+		if (workflow !== CI) {
+			const stop = othersBusiness(run, newestRuns(prefix, CI, run.head_branch, read)[0], sha);
+			if (stop) return { kind: 'none', reason: stop, jobs: [], left: [] };
+		}
+		return planRerun(
+			run,
+			workflow === CI ? [] : runs,
+			jobs,
+			(job) =>
+				read(`${prefix}/check-runs/${job.id}/annotations`).map((annotation) => annotation.message),
+			refusals
+		);
+	};
+	const plan = await planInTurn({ run, prefix, workflow, decide, refusals }, io);
 	summary(describe(run, plan));
 	if (plan.kind === 'failed-jobs') post(`${prefix}/actions/runs/${runId}/rerun-failed-jobs`);
 	if (plan.kind === 'job') post(`${prefix}/actions/jobs/${plan.jobs[0].id}/rerun`);
@@ -257,20 +285,20 @@ async function rerunUnstarted({ repository, runId, workflow = CI, sha }, io, ref
 }
 
 /**
- * Waits for an attempt of a run to end: CI's run of one pushed commit, or the
- * newest run on dev of a workflow that not every push starts.
- * @param {{repository: string, sha: string, workflow: string, judged: object|null}}
- *   target judged is the run as last looked at, null for none.
+ * Waits for an attempt of a run to end: the complete run of CI, or the newest
+ * run on its branch of a workflow that not every push starts.
+ * @param {{repository: string, branch: string, runId: string, workflow: string,
+ *   judged: object|null}} target judged is the run as last looked at, null for none.
  * @param {{read: (endpoint: string) => object, pause: () => Promise<void>}} io
  * @returns {Promise<object|null>} The run, or null when there is none.
  */
-async function completedRun({ repository, sha, workflow, judged }, { read, pause }) {
-	if (!/^[a-f0-9]{40}$/.test(sha || '')) throw new Error('Invalid source commit.');
-	const pushed = workflow === CI ? `&head_sha=${sha}` : '';
-	const query = `branch=dev&event=push${pushed}&per_page=1`;
+async function completedRun({ repository, branch, runId, workflow, judged }, { read, pause }) {
+	const prefix = `/repos/${repository}`;
 	for (let poll = 0; ; poll += 1) {
-		const run = read(`/repos/${repository}/actions/workflows/${workflow}/runs?${query}`)
-			.workflow_runs?.[0];
+		const run =
+			workflow === CI
+				? read(`${prefix}/actions/runs/${runId}`)
+				: newestRuns(prefix, workflow, branch, read)[0];
 		const isJudged = run?.id === judged?.id && run?.run_attempt === judged?.run_attempt;
 		if (run?.status === 'completed' && !isJudged) return run;
 		if (!run && poll >= APPEAR_POLLS) return null;
@@ -279,14 +307,14 @@ async function completedRun({ repository, sha, workflow, judged }, { read, pause
 }
 
 /**
- * Follows one workflow's run: judges each attempt once it ended, and asks for
- * the next one while only missing machines keep it red.
- * @param {{repository: string, sha: string, workflow?: string}} target
- * @param {{read: (endpoint: string) => object, post: (endpoint: string) => void,
+ * Follows one workflow's run: judges it once it ended, and asks for the next
+ * attempt while only missing machines keep it red.
+ * @param {{repository: string, runId: string, sha: string, branch: string, workflow?: string}} target
+ * @param {{read: (endpoint: string) => object, post: (endpoint: string, fields?: object) => void,
  *   summary: (text: string) => void, sleep: () => Promise<void>}} io
  * @returns {Promise<number>} How many times it was run again.
  */
-async function followRun({ repository, sha, workflow = CI }, io) {
+async function followRun({ repository, runId, sha, branch, workflow = CI }, io) {
 	let polls = 0;
 	const pause = async () => {
 		if (++polls > WAIT_POLLS) throw new Error(`The run of ${workflow} did not end in time.`);
@@ -295,7 +323,10 @@ async function followRun({ repository, sha, workflow = CI }, io) {
 	const refusals = new Map();
 	let judged = null;
 	for (let count = 0; ; count += 1) {
-		const run = await completedRun({ repository, sha, workflow, judged }, { read: io.read, pause });
+		const run = await completedRun(
+			{ repository, branch, runId, workflow, judged },
+			{ read: io.read, pause }
+		);
 		if (run === null) {
 			io.summary(`${workflow}: no run to follow.\n`);
 			return count;
@@ -306,10 +337,18 @@ async function followRun({ repository, sha, workflow = CI }, io) {
 	}
 }
 
-/** Follows every workflow; one that fails to be read leaves the others followed. */
-async function followAll(target, io) {
+/**
+ * Follows a complete run of CI and the workflows beside it; one that fails to be
+ * read leaves the others followed.
+ * @param {{repository: string, runId: string}} target
+ */
+async function followAll({ repository, runId }, io) {
+	requireTarget(repository, runId);
+	const { head_sha: sha, head_branch: branch } = io.read(
+		`/repos/${repository}/actions/runs/${runId}`
+	);
 	const ended = await Promise.allSettled(
-		FOLLOWED.map((workflow) => followRun({ ...target, workflow }, io))
+		FOLLOWED.map((workflow) => followRun({ repository, runId, sha, branch, workflow }, io))
 	);
 	const errors = ended.filter((end) => end.status === 'rejected').map((end) => end.reason);
 	if (errors.length > 0) throw new AggregateError(errors, 'A followed workflow failed.');
@@ -319,11 +358,13 @@ module.exports = { FOLLOWED, rerunUnstarted, followRun, followAll };
 
 if (require.main === module)
 	followAll(
-		{ repository: process.env.GITHUB_REPOSITORY, sha: process.env.SOURCE_SHA },
+		{ repository: process.env.GITHUB_REPOSITORY, runId: process.env.RUN_ID },
 		{
 			read: readGitHubApi,
-			post: (endpoint) =>
-				execFileSync('gh', ['api', '--method', 'POST', endpoint], { stdio: 'inherit' }),
+			post: (endpoint, fields = {}) => {
+				const values = Object.entries(fields).flatMap(([key, value]) => ['-f', `${key}=${value}`]);
+				execFileSync('gh', ['api', '--method', 'POST', endpoint, ...values], { stdio: 'inherit' });
+			},
 			summary: (text) => {
 				console.log(text);
 				if (process.env.GITHUB_STEP_SUMMARY)

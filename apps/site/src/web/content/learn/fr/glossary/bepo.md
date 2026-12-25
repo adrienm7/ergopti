@@ -2,7 +2,7 @@
 type: term
 slug: bepo
 locale: fr
-translates: '32aa74e326f3'
+translates: 'ea1925de90df'
 title: Bépo
 term: Bépo
 aliases: [BÉPO, BEPO, clavier bépo, disposition bépo]

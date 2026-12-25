@@ -89,7 +89,7 @@ character when tapped and acts as a [modifier key](term:modifier-key) when
 held. The QMK firmware documentation puts it simply: a mod-tap key "acts like
 a modifier when held, and a regular keycode when tapped". In QMK you write it
 as `MT(MOD_LCTL, KC_A)`, or with a shortcut such as `LCTL_T(KC_A)`. ZMK, another
-keyboard firmware, calls the same idea a hold-tap and ships a ready behaviour,
+keyboard firmware, calls the same idea a hold-tap and ships a ready behavior,
 `&mt`, written like `&mt LSHIFT A`.
 
 A close cousin is the [layer-tap](term:layer-tap), which switches to another
@@ -131,7 +131,11 @@ order read as a line (Shift, Ctrl, GUI, Alt) a poor choice that overloads the
 pinky. These are conventions, not rules: pick the order that puts the modifiers
 you use most on the fingers you trust most.
 
-## Why do people use home row mods?
+## Are home row mods worth it?
+
+They are worth a try if shortcuts fill your day, if your keyboard has few keys, or if you dislike
+reaching for its corners. They suit you less if you type fast and mostly prose, or if you want a
+setting that works without any tuning. People who keep them give three reasons.
 
 - **Less reaching.** Shortcuts no longer need a pinky stretched to a corner.
   Both hands stay on the home row.
@@ -145,7 +149,7 @@ you use most on the fingers you trust most.
 Some people choose them for comfort. There is no strong study showing that
 home row mods prevent pain or injury, so treat comfort claims as personal
 experience, not medical advice. If typing hurts, see a health professional;
-[Typing ergonomics and RSI](article:typing-ergonomics-and-rsi) summarises what
+[Typing ergonomics and RSI](article:typing-ergonomics-and-rsi) summarizes what
 medical sources say.
 
 ## Why do home row mods trigger by mistake?
@@ -192,7 +196,7 @@ With [permissive hold](term:permissive-hold), QMK chooses the hold as soon as
 another key is pressed _and released_ while the tap-hold key is still down,
 even before the tapping term ends. That matches a real shortcut: you hold F,
 tap C, then let go of F. A roll usually releases the first key first, so it
-stays a tap. ZMK's closest equivalent is the `balanced` flavour, and kanata's
+stays a tap. ZMK's closest equivalent is the `balanced` flavor, and kanata's
 is `tap-hold-release`. The guide says permissive hold helps with a high
 tapping term but can cause misfires with a low one.
 
@@ -202,7 +206,7 @@ tapping term but can cause misfires with a low one.
 moment any other key goes down. It makes shortcuts instant, which suits a
 thumb key or a dedicated modifier. On letters it turns every roll into a
 shortcut, which is why the guide calls it "strongly discouraged" for home row
-mods. QMK names it `HOLD_ON_OTHER_KEY_PRESS`; ZMK's `hold-preferred` flavour
+mods. QMK names it `HOLD_ON_OTHER_KEY_PRESS`; ZMK's `hold-preferred` flavor
 and kanata's `tap-hold-press` behave the same way.
 
 ### Quick tap
@@ -235,13 +239,13 @@ Several tools use that:
   other hand is pressed, using a `defhands` block that says which keys belong
   to which hand.
 - precondition's guide describes "bilateral combinations", a community
-  add-on by Manna Harbour built on the same idea.
+  add-on by Manna Harbor built on the same idea.
 
 Kanata has the same prior-idle idea, `require-prior-idle`, described in its
 configuration guide as equivalent to ZMK's.
 
 ZMK's own page includes a "timeless home row mods" example that combines the
-`balanced` flavour, `require-prior-idle-ms` and positional hold-taps.
+`balanced` flavor, `require-prior-idle-ms` and positional hold-taps.
 
 ## What else can go wrong with home row mods?
 
@@ -261,9 +265,9 @@ QMK's documentation says there is no single perfect configuration for home row
 mods. Its suggested starting point uses a 250 ms tapping term with permissive
 hold and opposite-hand rules.
 
-## Do you need a programmable keyboard?
+## Can you use home row mods on Windows or a Mac without a special keyboard?
 
-No, but it helps. There are two places where home row mods can live.
+Yes, with a program such as kanata or Karabiner-Elements, but a programmable keyboard helps. There are two places where home row mods can live.
 
 ### In the keyboard's firmware
 
@@ -286,7 +290,7 @@ it works with an ordinary laptop keyboard.
   from two parts of a rule. The part `to_if_alone` says what to send when the
   key is pressed alone. The part `to_if_held_down` says what to send when it is
   held.
-- [AutoHotkey](term:autohotkey) on Windows can script tap-hold behaviour, but
+- [AutoHotkey](term:autohotkey) on Windows can script tap-hold behavior, but
   you write the timing logic yourself.
 
 Software runs one step later than firmware, so it has to be careful not to
@@ -296,18 +300,27 @@ add delay. It also only works on computers where you installed it.
 
 [Ergoptia](page:ergoptia), the free companion app of the
 [Ergopti](term:ergopti) layout, includes its own tap-hold engine on Windows,
-macOS and Linux. It is worth being precise about what it does:
+macOS and Linux {{data:platforms.ergoptia.linux.badge}}. It is worth being precise about what it does:
 
-- **It puts tap-holds around the letters, not on them.** Its tap-hold keys are
-  at the edges of the letter block: Caps Lock, Tab, Escape, Shift, Ctrl, Alt,
+- **Home row mods, if you turn them on.** They are off by default, because a letter that waits
+  should be your choice. A window sets them: GACS on Windows and Linux and CAGS on macOS to
+  begin with, GASC and others ready-made, or your own modifier for each key.
+- **Built to avoid misfires.** By default a modifier only acts on keys of the other hand. A letter
+  typed right after another one is always a letter, and so is a key you tap and press again.
+  Otherwise the letter waits: it becomes a modifier when a key of the other hand is pressed and
+  released under it, or when you hold it long enough. You can change each delay, and the window has a field
+  where every letter you type says what it became, and why.
+- **Callum mods, for those who want no waiting at all.** Your letters stay plain, and the home row
+  gives [one-shot modifiers](term:callum-mods) while you hold a layer key.
+- **Tap-holds around the letters.** They have their own settings, and sit at the edges of the letter
+  block: Caps Lock, Tab, Escape, Shift, Ctrl, Alt,
   AltGr, Space, Enter, Backspace and Delete. Depending on the system, the
-  Windows, Command, Option or Fn keys join them. The letter keys are not in its
-  list, so it does not offer classic home row mods. Its shipped defaults turn
+  Windows, Command, Option or Fn keys join them. The shipped defaults turn
   Caps Lock into Enter when tapped and Ctrl when held (Command on macOS). They
   make the left Alt key (the left Command key on macOS) Backspace when tapped
   and a navigation layer when held. Every key, action and delay can be changed
   from the menu.
-- **One global delay.** Every key follows one tap-or-hold threshold,
+- **One delay for those keys.** They all follow one tap-or-hold threshold,
   {{data:tap_hold.ergoptia.default_activation_ms}} ms by default, until you give
   a key its own.
 - **Windows and Linux.** Ergoptia's own engine takes the hold at key-down for
@@ -320,22 +333,20 @@ macOS and Linux. It is worth being precise about what it does:
   engine is built on AutoHotkey; on Linux {{data:platforms.ergoptia.linux.badge}} it reads the keyboard
   through the kernel's evdev interface and writes through uinput.
 - **macOS.** Ergoptia generates rules for Karabiner-Elements, which handles the
-  keys below the level of applications. Karabiner cannot decide from the order
-  of releases, so on macOS very fast chords on the typing keys become taps
-  instead of holds.
+  keys below the level of applications. For the keys around the letters, these rules do not look at the order of releases, so very fast
+  chords on the typing keys become taps instead of holds.
 
-The [Ergoptia features page](page:ergoptia-features) shows the defaults for
-each system. If you want home row mods on the letters themselves, a firmware
-such as QMK or ZMK, or kanata, is the tool for that job.
+The [Ergoptia features page](page:ergoptia-features) shows the defaults for each system. If your keyboard runs QMK or ZMK, home
+row mods in the firmware have one advantage over any program: they follow the keyboard to every computer.
 
 ## How do you start with home row mods?
 
 1. **Pick a tool.** Use your keyboard's firmware if it runs QMK or ZMK.
-   Otherwise try kanata, or Karabiner-Elements on a Mac.
+   Otherwise try a program: Ergoptia, kanata, or Karabiner-Elements on a Mac.
 2. **Pick an order.** GACS on Windows and Linux, CAGS on macOS, is a common
    start. Mirror it on both hands.
 3. **Start safe.** Keep the default tapping term or a little more. Turn on the
-   options that favour taps while typing (flow tap or prior-idle, opposite-hand
+   options that favor taps while typing (flow tap or prior-idle, opposite-hand
    rules). Avoid hold on other key press on letters.
 4. **Use the other hand.** Hold the modifier on one hand and press the key on
    the other. It is the habit that makes misfires rare.
@@ -357,5 +368,6 @@ such as QMK or ZMK, or kanata, is the tool for that job.
 - Firmware (QMK, ZMK) works everywhere with a supported keyboard; software
   (kanata, Karabiner-Elements) works with any keyboard on the computer where
   it is installed.
-- [Ergoptia](page:ergoptia) offers tap-holds on the keys around the letters on
-  Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}, not on the letters themselves.
+- [Ergoptia](page:ergoptia) offers home row mods on Windows, macOS and Linux
+  {{data:platforms.ergoptia.linux.badge}}, off until you turn them on, and [Callum mods](term:callum-mods) as
+  an alternative without any waiting.

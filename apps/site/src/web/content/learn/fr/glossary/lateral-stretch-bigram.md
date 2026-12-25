@@ -2,7 +2,7 @@
 type: term
 slug: lateral-stretch-bigram
 locale: fr
-translates: '5767946f1adb'
+translates: 'f4b7ac71ccf5'
 title: Bigramme à extension latérale (LSB)
 term: Bigramme à extension latérale
 aliases: [extension latérale, extension, LSB, lateral stretch bigram, lateral stretch]

@@ -1,5 +1,56 @@
 {
 	"schema": 1,
+	"ergopti": [
+		{
+			"key": "in-browser",
+			"support": "yes",
+			"fact": "Runs in the browser, with nothing to install.",
+			"source": "{optimizer}/docs/layout-optimizer.md"
+		},
+		{
+			"key": "tunable-weights",
+			"support": "yes",
+			"fact": "The weights of its score can be changed.",
+			"source": "{optimizer}/docs/layout-optimizer.md"
+		},
+		{
+			"key": "layers",
+			"support": "yes",
+			"fact": "Searches layers and modifiers beside the letters.",
+			"source": "{optimizer}/docs/layout-optimizer.md"
+		},
+		{
+			"key": "french-text",
+			"support": "yes",
+			"fact": "Ships French text or French letter counts.",
+			"source": "{optimizer}/docs/layout-optimizer.md"
+		},
+		{
+			"key": "pinned-keys",
+			"support": "yes",
+			"fact": "Keys can be kept in place during the search.",
+			"source": "{optimizer}/docs/layout-optimizer.md"
+		},
+		{
+			"key": "desktop-app",
+			"support": "yes",
+			"fact": "Has a window of its own.",
+			"source": "{optimizer}/docs/layout-optimizer.md"
+		}
+	],
+	"ours": {
+		"description": "Our own optimizer, on this site and inside {@app}.",
+		"strengths": [
+			"Keeps chosen keys in place, and can limit how far the result is from a known layout.",
+			"Five search methods, and a seed that gives the same result again.",
+			"Uses the same measures as our analyzer, dead keys included."
+		],
+		"weaknesses": [
+			"Tries far fewer arrangements a second than the fastest tools, such as Oxeylyzer.",
+			"It looks for what our own score rewards, with weights we chose."
+		],
+		"best_for": "Improving an existing layout with a few changes."
+	},
 	"competitors": [
 		{
 			"id": "genkey",
@@ -10,6 +61,46 @@
 					"support": "yes",
 					"fact": "Analysis, generation, custom weights and heatmap output; used to create Semimak.",
 					"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md"
+				},
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "desktop-app",
+					"support": "no",
+					"fact": "Is used from a command line.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"fact": "The weights of its score can be changed.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layers",
+					"support": "no",
+					"fact": "Searches the letters of the base layer only.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "no",
+					"fact": "Ships no French text.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)",
+					"checked": "2026-11-19"
 				}
 			],
 			"better": [],
@@ -35,7 +126,18 @@
 						"why": "Perl requirements and layout files"
 					}
 				],
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout-optimizer",
+				"description": "An early optimizer, built on an effort model of three-letter sequences.",
+				"strengths": [
+					"Its model is described at length, with every parameter.",
+					"Studies partial changes to QWERTY as well as full layouts."
+				],
+				"weaknesses": [
+					"A command-line program whose last version dates from 2015.",
+					"English text and letters only; its license forbids commercial use."
+				],
+				"best_for": "Reading how a typing effort model is built."
 			},
 			"features": [
 				{
@@ -43,12 +145,414 @@
 					"support": "yes",
 					"fact": "Command-line Perl optimizer built on a typing effort model; it has no interface.",
 					"source": "https://mk.bcgsc.ca/carpalx/?download_carpalx"
+				},
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://mk.bcgsc.ca/carpalx/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "desktop-app",
+					"support": "no",
+					"fact": "Is used from a command line.",
+					"source": "https://mk.bcgsc.ca/carpalx/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"fact": "The weights of its score can be changed.",
+					"source": "https://mk.bcgsc.ca/carpalx/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layers",
+					"support": "no",
+					"fact": "Searches the letters of the base layer only.",
+					"source": "https://mk.bcgsc.ca/carpalx/",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "no",
+					"fact": "Ships no French text.",
+					"source": "https://mk.bcgsc.ca/carpalx/",
+					"checked": "2026-11-19"
 				}
 			],
 			"better": [],
 			"taken": [],
 			"differences": [],
 			"notes": "Licensed CC BY-NC-SA 4.0; the latest code archive dates from 2015."
+		},
+		{
+			"id": "oxeylyzer",
+			"product_ref": "{analyzer}",
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "desktop-app",
+					"support": "yes",
+					"fact": "Has a window of its own.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"fact": "The weights of its score can be changed.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layers",
+					"support": "no",
+					"fact": "Searches the letters of the base layer only.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "pinned-keys",
+					"support": "yes",
+					"fact": "Keys can be kept in place during the search.",
+					"source": "https://github.com/O-X-E-Y/oxeylyzer",
+					"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keyboard-layout-optimizer",
+			"product": {
+				"name": "Keyboard Layout Optimizer",
+				"url": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+				"version": "web, no version",
+				"vendor": "Dario Götz",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0-only",
+				"price": "free",
+				"source": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+				"checked": "2026-12-23",
+				"category": "layout-optimizer",
+				"activity": {
+					"when": "2026-04",
+					"source": "https://github.com/dariogoetz/keyboard_layout_optimizer",
+					"checked": "2026-11-14"
+				},
+				"description": "An optimizer that runs in the browser and handles layers, modifiers and thumbs.",
+				"strengths": [
+					"Counts what Shift and the other layers cost, on several shapes of keyboard.",
+					"Results can be sent to a public table of layouts."
+				],
+				"weaknesses": [
+					"Its settings are text files, hard to approach.",
+					"Its texts are German and English."
+				],
+				"best_for": "Optimizing a layout with several layers, for German or English."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+					"checked": "2026-12-23"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"fact": "The weights of its score can be changed.",
+					"source": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+					"checked": "2026-12-23"
+				},
+				{
+					"key": "layers",
+					"support": "yes",
+					"fact": "Searches layers and modifiers beside the letters.",
+					"source": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+					"checked": "2026-12-23"
+				},
+				{
+					"key": "french-text",
+					"support": "no",
+					"fact": "Ships no French text.",
+					"source": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+					"checked": "2026-12-23"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "cyanophage-optimizer",
+			"product": {
+				"name": "Cyanophage optimizer",
+				"url": "https://cyanophage.github.io/",
+				"version": "web, no version",
+				"vendor": "cyanophage",
+				"platforms": ["web"],
+				"price": "free",
+				"source": "https://cyanophage.github.io/",
+				"checked": "2026-12-23",
+				"category": "layout-optimizer",
+				"activity": {
+					"when": "2026-06",
+					"source": "https://github.com/cyanophage/cyanophage.github.io",
+					"checked": "2026-11-19"
+				},
+				"description": "An optimizer in the browser, beside a playground with the same measures.",
+				"strengths": [
+					"Each measure has a threshold under which it costs nothing, so no single one takes over.",
+					"Several languages, French included."
+				],
+				"weaknesses": ["One layer, without dead keys.", "Its code is visible but has no license."],
+				"best_for": "Generating letters in the browser, then adjusting them by hand."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"fact": "Runs in the browser, with nothing to install.",
+					"source": "https://github.com/cyanophage/cyanophage.github.io",
+					"version": "cyanophage.github.io @b02780b (2026-06)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "layers",
+					"support": "no",
+					"fact": "Searches the letters of the base layer only.",
+					"source": "https://github.com/cyanophage/cyanophage.github.io",
+					"version": "cyanophage.github.io @b02780b (2026-06)",
+					"checked": "2026-11-19"
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"fact": "Ships French text or French letter counts.",
+					"source": "https://github.com/cyanophage/cyanophage.github.io",
+					"version": "cyanophage.github.io @b02780b (2026-06)",
+					"checked": "2026-11-19"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "adnw-opt",
+			"product": {
+				"name": "AdNW optimizer (opt)",
+				"url": "https://509.ch/opt.htm",
+				"version": "no version found",
+				"vendor": "Andreas Wettstein",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "BSD-2-Clause",
+				"price": "free",
+				"source": "https://509.ch/opt.htm",
+				"checked": "2026-12-23",
+				"category": "layout-optimizer",
+				"description": "The program behind the German layouts AdNW and KOY.",
+				"strengths": [
+					"A complete manual, and a page that explains the model.",
+					"Letter tables for German and English are included, and others can be given."
+				],
+				"weaknesses": ["It has to be compiled, and its main page is in German."],
+				"best_for": "Repeating or adapting the work behind AdNW."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://509.ch/opt.htm",
+					"checked": "2026-12-23"
+				},
+				{
+					"key": "desktop-app",
+					"support": "no",
+					"fact": "Is used from a command line.",
+					"source": "https://509.ch/opt.htm",
+					"checked": "2026-12-23"
+				},
+				{
+					"key": "french-text",
+					"support": "no",
+					"fact": "Ships no French text.",
+					"source": "https://509.ch/opt.htm",
+					"checked": "2026-12-23"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keygen",
+			"product": {
+				"name": "keygen",
+				"url": "https://github.com/xsznix/keygen",
+				"version": "keygen @37ae949 (2024-09)",
+				"vendor": "xsznix",
+				"platforms": ["windows", "macos", "linux"],
+				"price": "free",
+				"source": "https://github.com/xsznix/keygen",
+				"checked": "2026-11-14",
+				"category": "layout-optimizer",
+				"activity": {
+					"when": "2024-09",
+					"source": "https://github.com/xsznix/keygen",
+					"checked": "2026-11-14"
+				},
+				"description": "A small command-line optimizer that also penalizes twists between fingers.",
+				"strengths": [
+					"Short code, easy to read and to change.",
+					"Looks at sequences of four letters."
+				],
+				"weaknesses": ["Letters only, without a window; no license is stated."],
+				"best_for": "Learning how such a search works."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/xsznix/keygen"
+				},
+				{
+					"key": "desktop-app",
+					"support": "no",
+					"fact": "Is used from a command line.",
+					"source": "https://github.com/xsznix/keygen"
+				},
+				{
+					"key": "layers",
+					"support": "no",
+					"fact": "Searches the letters of the base layer only.",
+					"source": "https://github.com/xsznix/keygen"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "gulag",
+			"product": {
+				"name": "GULAG",
+				"url": "https://github.com/RusDoomer/GULAG",
+				"version": "no version found",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0-only",
+				"price": "free",
+				"source": "https://github.com/RusDoomer/GULAG",
+				"checked": "2026-11-19",
+				"category": "layout-optimizer",
+				"activity": {
+					"when": "2026-10",
+					"source": "https://github.com/RusDoomer/GULAG",
+					"checked": "2026-11-19"
+				},
+				"description": "An optimizer that uses the graphics card to try many layouts at once.",
+				"strengths": ["Looks at sequences of up to four letters, with weights in a file."],
+				"weaknesses": ["Needs a suitable graphics card and a command line."],
+				"best_for": "Very large searches on a powerful computer."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/RusDoomer/GULAG"
+				},
+				{
+					"key": "desktop-app",
+					"support": "no",
+					"fact": "Is used from a command line.",
+					"source": "https://github.com/RusDoomer/GULAG"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"fact": "The weights of its score can be changed.",
+					"source": "https://github.com/RusDoomer/GULAG"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keyboard-genetics",
+			"product": {
+				"name": "keyboard-genetics",
+				"url": "https://github.com/MadRabbit/keyboard-genetics",
+				"version": "no version found",
+				"vendor": "MadRabbit",
+				"platforms": ["windows", "macos", "linux"],
+				"price": "free",
+				"source": "https://github.com/MadRabbit/keyboard-genetics",
+				"checked": "2026-11-19",
+				"category": "layout-optimizer",
+				"activity": {
+					"when": "2016",
+					"source": "https://github.com/MadRabbit/keyboard-genetics",
+					"checked": "2026-11-19"
+				},
+				"description": "The genetic program that produced the Halmak layout.",
+				"strengths": ["A clear example of a search that imitates evolution."],
+				"weaknesses": ["Unchanged since 2016, and the text it learned from is not published."],
+				"best_for": "Understanding where Halmak comes from."
+			},
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "no",
+					"fact": "Has to be installed or run from its source.",
+					"source": "https://github.com/MadRabbit/keyboard-genetics"
+				},
+				{
+					"key": "desktop-app",
+					"support": "no",
+					"fact": "Is used from a command line.",
+					"source": "https://github.com/MadRabbit/keyboard-genetics"
+				},
+				{
+					"key": "layers",
+					"support": "no",
+					"fact": "Searches the letters of the base layer only.",
+					"source": "https://github.com/MadRabbit/keyboard-genetics"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
 		}
 	]
 }

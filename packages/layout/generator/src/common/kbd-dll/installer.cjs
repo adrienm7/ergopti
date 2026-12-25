@@ -207,9 +207,12 @@ function unregistrationLines(names, checks = []) {
 		'\t\t\t${EndIf}',
 		'\t\t\tReadRegStr $2 HKCU "Keyboard Layout\\Substitutes" $1',
 		'\t\t\t${If} $2 == $KLID',
+		'\t\t\t\t; DropValues works in $0 to $2.',
 		'\t\t\t\tStrCpy $R0 $1',
+		'\t\t\t\tStrCpy $R1 $0',
 		'\t\t\t\t!insertmacro DropValues "Keyboard Layout\\Preload"',
-		'\t\t\t\tDeleteRegValue HKCU "Keyboard Layout\\Substitutes" $1',
+		'\t\t\t\tDeleteRegValue HKCU "Keyboard Layout\\Substitutes" $R0',
+		'\t\t\t\tStrCpy $0 $R1',
 		'\t\t\t${Else}',
 		'\t\t\t\tIntOp $0 $0 + 1',
 		'\t\t\t${EndIf}',
@@ -311,6 +314,7 @@ function stubFunctions(un) {
 	const refuse = (why) => [`\t\tMessageBox MB_ICONSTOP "${why}"`, '\t\tAbort'];
 	return [
 		`; ${un ? 'Uninstall' : 'Install'} side: $OK is 1 when every character of $TEXTIN is in $ALLOWED.`,
+		'; It works in $R3 to $R9: a caller takes its own values after the call.',
 		`Function ${un}OnlyChars`,
 		'\tStrCpy $OK 1',
 		'\tStrLen $R3 $TEXTIN',
@@ -365,11 +369,10 @@ function stubFunctions(un) {
 		'\t${IfNot} $READ S== $EXPECTED',
 		...refuse('layout.ini is not the file the layout editor wrote.'),
 		'\t${EndIf}',
-		'\tStrLen $R3 $DLL',
-		'\tStrCpy $R5 $DLL 1',
-		'\tStrCpy $TEXTIN $R5',
+		'\tStrCpy $TEXTIN $DLL 1',
 		'\tStrCpy $ALLOWED "abcdefghijklmnopqrstuvwxyz"',
 		`\tCall ${un}OnlyChars`,
+		'\tStrLen $R3 $DLL',
 		'\t${If} $R3 < 1',
 		'\t${OrIf} $R3 > 8',
 		'\t${OrIf} $OK != 1',
@@ -381,10 +384,10 @@ function stubFunctions(un) {
 		'\t${If} $OK != 1',
 		...refuse('layout.ini names no valid layout file.'),
 		'\t${EndIf}',
-		'\tStrLen $R3 $LCID',
 		'\tStrCpy $TEXTIN $LCID',
 		'\tStrCpy $ALLOWED "0123456789abcdef"',
 		`\tCall ${un}OnlyChars`,
+		'\tStrLen $R3 $LCID',
 		'\t${If} $R3 != 4',
 		'\t${OrIf} $OK != 1',
 		...refuse('layout.ini names no valid language.'),
@@ -405,13 +408,13 @@ function stubFunctions(un) {
 		'\t${If} $KLID == ""',
 		'\t\tReturn',
 		'\t${EndIf}',
+		'\tStrCpy $TEXTIN $KLID 2 2',
+		'\tStrCpy $ALLOWED "0123456789abcdef"',
+		`\tCall ${un}OnlyChars`,
 		'\tStrLen $R3 $KLID',
 		'\tStrCpy $R4 $KLID 2',
 		'\tStrCpy $R5 $KLID 2 2',
 		'\tStrCpy $R6 $KLID 4 4',
-		'\tStrCpy $TEXTIN $R5',
-		'\tStrCpy $ALLOWED "0123456789abcdef"',
-		`\tCall ${un}OnlyChars`,
 		'\t${If} $R3 != 8',
 		'\t${OrIfNot} $R4 S== "a0"',
 		'\t${OrIfNot} $R6 S== $LCID',
@@ -546,13 +549,7 @@ function buildStub() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kbd-stub-'));
 	try {
 		fs.writeFileSync(path.join(dir, 'stub.nsi'), script);
-		const run = spawnSync(MAKENSIS, ['-V2', '-INPUTCHARSET', 'UTF8', 'stub.nsi'], {
-			cwd: dir,
-			encoding: 'utf8'
-		});
-		if (run.error) throw new Error(`kbd_installer_tool: ${run.error.message}`);
-		if (run.status !== 0)
-			throw new Error(`kbd_installer_build: ${(run.stdout + run.stderr).trim().slice(-2000)}`);
+		compile(dir, 'stub.nsi');
 		return { script, file: STUB_FILE, bytes: fs.readFileSync(path.join(dir, STUB_FILE)) };
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });
@@ -562,6 +559,24 @@ function buildStub() {
 /** Whether makensis can be run. */
 function makensisAvailable() {
 	return spawnSync(MAKENSIS, ['-VERSION'], { encoding: 'utf8' }).status === 0;
+}
+
+/**
+ * Builds a script of a folder. In Turkish, makensis no longer reads its own keywords,
+ * which it compares without their case.
+ * @param {string} dir
+ * @param {string} script Its file name.
+ * @throws {Error} When makensis cannot be run or refuses the script.
+ */
+function compile(dir, script) {
+	const run = spawnSync(MAKENSIS, ['-V2', '-INPUTCHARSET', 'UTF8', script], {
+		cwd: dir,
+		env: { ...process.env, LC_ALL: 'C.UTF-8' },
+		encoding: 'utf8'
+	});
+	if (run.error) throw new Error(`kbd_installer_tool: ${run.error.message}`);
+	if (run.status !== 0)
+		throw new Error(`kbd_installer_build: ${(run.stdout + run.stderr).trim().slice(-2000)}`);
 }
 
 /**
@@ -596,13 +611,7 @@ function buildInstaller(model, dlls) {
 			fs.writeFileSync(path.join(dir, arch, `${model.dll_name}.dll`), bytes);
 		}
 		fs.writeFileSync(path.join(dir, 'installer.nsi'), script);
-		const run = spawnSync(MAKENSIS, ['-V2', '-INPUTCHARSET', 'UTF8', 'installer.nsi'], {
-			cwd: dir,
-			encoding: 'utf8'
-		});
-		if (run.error) throw new Error(`kbd_installer_tool: ${run.error.message}`);
-		if (run.status !== 0)
-			throw new Error(`kbd_installer_build: ${(run.stdout + run.stderr).trim().slice(-2000)}`);
+		compile(dir, 'installer.nsi');
 		return { script, file, bytes: fs.readFileSync(path.join(dir, file)) };
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });

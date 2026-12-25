@@ -250,6 +250,11 @@ body:has(> main.layout-analysis) {
 	}
 }
 
+/* With a much larger text the bar would cover nearly half of the window. */
+:where([data-a11y-text='150'], [data-a11y-text='200']) .layout-analysis .page-top {
+	position: static;
+}
+
 .layout-analysis .page-main {
 	overflow: visible;
 }
@@ -301,11 +306,10 @@ body:has(> main.layout-analysis) {
 	margin-top: 1rem;
 }
 
-@media (max-width: 60em) {
-	/* A narrow page shows the sheet alone; its button or « Close » leads back. */
-	.has-side .la-results {
-		display: none;
-	}
+/* A narrow page shows the sheet alone; its button or « Close » leads back. The
+   page measures its own room (wireSides), which a larger text narrows too. */
+.has-side-alone .la-results {
+	display: none;
 }
 
 /* A phone writes two of the longest view names on a line. */
@@ -319,30 +323,28 @@ body:has(> main.layout-analysis) {
 	}
 }
 
-@media (min-width: 60em) {
-	.layout-analysis.has-side {
-		align-items: start;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(24rem, 34%);
-	}
+.layout-analysis.has-side {
+	align-items: start;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(24rem, 34%);
+}
 
-	.has-side > .page-top {
-		grid-column: 1 / -1;
-	}
+.has-side > .page-top {
+	grid-column: 1 / -1;
+}
 
-	.has-side > .la-side {
-		grid-column: 2;
-		grid-row: 2;
-		max-height: calc(100vh - var(--la-bar) - 2rem);
-		overflow-y: auto;
-		position: sticky;
-		top: calc(var(--la-bar) + 1rem);
-	}
+.has-side > .la-side {
+	grid-column: 2;
+	grid-row: 2;
+	max-height: calc(100vh - var(--la-bar) - 2rem);
+	overflow-y: auto;
+	position: sticky;
+	top: calc(var(--la-bar) + 1rem);
+}
 
-	.has-side > .la-results {
-		grid-column: 1;
-		grid-row: 2;
-	}
+.has-side > .la-results {
+	grid-column: 1;
+	grid-row: 2;
 }
 
 /* The two layouts the views read, and the lines between the cards. */
@@ -379,6 +381,19 @@ body:has(> main.layout-analysis) {
 .la-history-button[aria-disabled='true'] {
 	cursor: default;
 	opacity: 0.55;
+}
+
+.la-history > .la-history-button,
+.la-side .la-side-close,
+.layout-analysis .page-filters-toggle {
+	border-radius: 0.625rem;
+	font-size: 0.8125rem;
+}
+
+/* A figure in a card has the card's edges. */
+.page-card .la-figure {
+	margin-top: 1.5rem;
+	padding: 0;
 }
 
 /* One figure among those of a theme. */
@@ -548,8 +563,13 @@ body:has(> main.layout-analysis) {
 	border-left-color: var(--la-accent);
 }
 
+.la-layout-item > label {
+	max-width: 100%;
+}
+
 .la-layout-name {
 	font-weight: 600;
+	overflow-wrap: anywhere;
 }
 
 .la-layout-meta {
@@ -611,9 +631,6 @@ body:has(> main.layout-analysis) {
 	display: flex;
 	gap: 0.375rem;
 	min-height: var(--theme-target-min);
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 }
 
 .la-status {
@@ -641,6 +658,11 @@ body:has(> main.layout-analysis) {
    table cell's padding, weight and centring. */
 .la-bars {
 	display: block;
+}
+
+/* Its names start under a sentence above: the rows' own padding stays outside. */
+.la-muted + .la-bars {
+	margin-inline: -0.25rem;
 }
 
 .la-chart-row > th,
@@ -875,7 +897,7 @@ body:has(> main.layout-analysis) {
 
 /* The words of the first column start under the card's title. */
 .page-card > .la-table,
-.page-card > .la-table-wrap {
+.page-card .la-table-wrap {
 	margin-inline: -0.5rem;
 }
 
@@ -970,7 +992,7 @@ body:has(> main.layout-analysis) {
 /* A keyviz board (board/keyviz_board.js) that scales with the page: its
    SVG fills the box, at most HEAT_UNIT_PX a key (the script's max-width). */
 .la-heatmap {
-	margin: 0.5rem 0 0.25rem;
+	margin: 0.5rem auto 0.25rem;
 	width: 100%;
 }
 
@@ -1007,6 +1029,12 @@ body:has(> main.layout-analysis) {
 	font-variant-numeric: tabular-nums;
 	gap: 0.25rem 0.5rem;
 	margin: 0 0 0.5rem;
+}
+
+/* Under a centred board. */
+.la-heatmap ~ .la-heat-legend,
+.la-heatmap ~ * > .la-image-buttons {
+	justify-content: center;
 }
 
 .la-heat-legend small {
@@ -1060,6 +1088,11 @@ body:has(> main.layout-analysis) {
 	border-top: 0.0625rem solid var(--la-border);
 	margin-top: 0.5rem;
 	padding: 0.25rem 0;
+}
+
+/* Folded, a target taller than its words leaves the card's foot as its head. */
+:where(.page-card, .page-card > figure) > .la-section:last-child:where(:not([open])) {
+	margin-bottom: -1rem;
 }
 
 .la-section > summary {
@@ -1221,6 +1254,10 @@ body:has(> main.layout-analysis) {
 	padding-left: 0.875rem;
 }
 
+:where(.la-settings) > .la-weights:last-child {
+	margin-bottom: 0;
+}
+
 .la-settings .la-heading h2,
 .la-group-heading {
 	align-items: center;
@@ -1243,11 +1280,6 @@ body:has(> main.layout-analysis) {
 	display: grid;
 	gap: 2rem;
 	margin-top: 1.25rem;
-}
-
-.la-weight-group {
-	border-left: 0.1875rem solid var(--la-section-accent);
-	padding: 0.125rem 0 0.125rem 0.875rem;
 }
 
 .la-group-heading {
@@ -1308,16 +1340,14 @@ body:has(> main.layout-analysis) {
    a narrow screen. */
 .la-ideal-layout {
 	align-items: center;
-	display: grid;
+	display: flex;
+	flex-wrap: wrap;
 	gap: 1rem 1.5rem;
-	grid-template-columns: minmax(0, 16.25rem) minmax(0, 1fr);
 	margin-top: 0.75rem;
 }
 
-@media (max-width: 40em) {
-	.la-ideal-layout {
-		grid-template-columns: minmax(0, 1fr);
-	}
+.la-ideal-layout > ul {
+	flex: 1 1 17rem;
 }
 
 .la-ideal-hands {
@@ -1345,7 +1375,7 @@ body:has(> main.layout-analysis) {
 	display: grid;
 	gap: 0.75rem 1rem;
 	/* One column under 240 px: the page reflows at 320 px wide. */
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
 	list-style: none;
 	margin: 0.625rem 0 0;
 	padding: 0;
@@ -1407,7 +1437,6 @@ body:has(> main.layout-analysis) {
 }
 
 .la-filters-box > summary > .la-table-count {
-	margin-left: 0.5rem;
 	overflow-wrap: anywhere;
 }
 
@@ -1983,7 +2012,7 @@ body:has(> main.layout-analysis) {
 }
 
 .la-presets h3 {
-	font-size: 1rem;
+	font-size: 1.1875rem;
 	margin: 0.375rem 0 0;
 }
 

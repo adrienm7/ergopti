@@ -46,9 +46,13 @@ Test("exit key release: a pause stays a pause (exit-key-release)", _KRX_KeepsAPa
 
 _KRX_LetsKeysThrough() {
 	Asked := []
-	AssertTrue(ExitKeysLetThrough(() => (Asked.Push("remove"), true)), "the hooks are gone")
-	AssertFalse(ExitKeysLetThrough(() => false), "a hook that stays is said")
-	ExitKeysServeAgain(() => Asked.Push("restore"))
+	State := ExitKeyReleaseNew()
+	ExitKeysServeAgain(() => Asked.Push("restore too early"), State)
+	AssertTrue(ExitKeysLetThrough(() => (Asked.Push("remove"), true), State), "the hooks are gone")
+	AssertFalse(ExitKeysLetThrough(() => false, State), "a hook that stays is said")
+	ExitKeysServeAgain(() => Asked.Push("restore"), State)
+	ExitKeysServeAgain(() => Asked.Push("restore twice"), State)
+	AssertEqual(2, Asked.Length, "the hooks come back once, and only after they went")
 	AssertEqual("remove", Asked[1])
 	AssertEqual("restore", Asked[2])
 }
@@ -62,7 +66,50 @@ _KRX_ServesTheKeyInHand() {
 		Waits += ExitKeysMustServeFirst(() => true, State)
 	AssertEqual(3, Waits, "typing cannot hold a reload back for ever")
 }
+
+_KRX_TheLastWaitTakesNoOtherKey() {
+	State := ExitKeyReleaseNew(), Restored := [], Removed := []
+	Remove() {
+		Removed.Push(A_Index)
+		return true
+	}
+	Refuse() {
+		ExitKeysLetThrough(Remove, State)
+		ExitKeysMustServeFirst(() => true, State)
+		ExitKeysServeAgain(() => Restored.Push(A_Index), State)
+	}
+	loop 2
+		Refuse()
+	AssertEqual(2, Restored.Length, "a wait puts the hooks back, so the keys stay in order")
+	Refuse()
+	AssertEqual(2, Restored.Length, "the last wait leaves them out: nothing would wait for another key")
+	AssertTrue(ExitKeysLetThrough(Remove, State), "the last request finds them out")
+	AssertEqual(3, Removed.Length, "and does not touch them: that would put them back for a moment")
+	ExitKeysLetThrough(Remove, State)
+	AssertEqual(4, Removed.Length, "the end of the exit removes what the teardown installed")
+	ExitKeysServeAgain(() => Restored.Push("refused"), State)
+	AssertEqual(3, Restored.Length, "an exit refused for good serves the keys again")
+}
+Test("exit key release: no key is taken after the last wait (exit-key-release)", _KRX_TheLastWaitTakesNoOtherKey)
 Test("exit key release: a key already taken is served first, a few times at most (exit-key-release)", _KRX_ServesTheKeyInHand)
+
+_KRX_SeesAKeyBeingServed() {
+	AssertTrue(ExitMayInterruptKey(() => 80), "a key struck just before may still be served")
+	AssertFalse(ExitMayInterruptKey(() => 60000), "nobody types")
+}
+Test("exit key release: input just before an exit may still be served (exit-key-release)", _KRX_SeesAKeyBeingServed)
+
+_KRX_TheGuardLeavesTheHooksOut() {
+	State := _ExitKeyReleaseState()
+	Saved := State["let_through"]
+	try {
+		State["let_through"] := false
+		AssertFalse(ExitKeysAreOut(), "a driver that serves the keys has its hooks")
+		State["let_through"] := true
+		AssertTrue(_KeyboardHookGuardInputBusy(), "the guard installs no hook between two requests of an exit")
+	} finally State["let_through"] := Saved
+}
+Test("exit key release: the hook guard waits while an exit has the hooks out (exit-key-release)", _KRX_TheGuardLeavesTheHooksOut)
 
 ; How often the last drain of the system events treated the driver as paused.
 _KRX_DrainPauses() {

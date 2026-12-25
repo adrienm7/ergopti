@@ -11,7 +11,9 @@
  * FEATURES & RATIONALE:
  * 1. A key that types a character is named by it, as the layout in use has it;
  *    the others by the shared key names (key_names.js).
- * 2. On a drawn key an action of the layers has its own short words
+ * 2. That character is the capital Shift types on that key, never one the browser's
+ *    language chooses: on a Turkish system the i key of a French layout read « İ ».
+ * 3. On a drawn key an action of the layers has its own short words
  *    (layer_short.*); any other shows its label, wrapped by keyviz.
  * ==============================================================================
  */
@@ -27,6 +29,8 @@ const KeyboardMapWords = (function () {
 		shift_altgr: 'keyviz.layer.shift_option'
 	});
 	const NAV_LAYER = 'nav';
+	const CAPITAL = /^\p{Lu}$/u;
+	const DOTTED_CAPITAL = 'İ';
 	const SOFT_HYPHEN = /\u00AD/g;
 	// The codes whose key name is not their own spelling (CapsLock is caps_lock).
 	const NAME_IDS = Object.freeze({
@@ -60,15 +64,39 @@ const KeyboardMapWords = (function () {
 	const hold = () => t('layout_editor.board.hold');
 	const whole = (text) => text.replace(SOFT_HYPHEN, '');
 
-	/** The character a key types alone, '' for none. */
-	function typed(of, code) {
-		const cell = (of.map.levels.base || {})[code];
+	/** The character a key types on a level of the layout, '' for none. */
+	function typed(of, code, level = 'base') {
+		const cell = (of.map.levels[level] || {})[code];
 		return (typeof cell === 'string' ? cell : (cell && cell.dead) || '').trim();
+	}
+
+	/** Whether the layout has two letters whose capital reads I, as Turkish does. */
+	const dotsItsCapital = (of) =>
+		Object.keys(of.map.levels.base || {}).filter((code) => typed(of, code).toUpperCase() === 'I')
+			.length > 1;
+
+	/** The capital of a character in a layout whose Shift level is not known. */
+	function capital(of, character) {
+		if (character === 'i' && dotsItsCapital(of)) return DOTTED_CAPITAL;
+		const upper = character.toUpperCase();
+		// ß has no capital of one letter.
+		return Array.from(upper).length === 1 ? upper : character;
+	}
+
+	/**
+	 * What the keycap of a key reads, '' for a key that types nothing: the capital
+	 * Shift types on it, or, when the system tells only what a key types alone, the
+	 * capital of that letter in this layout.
+	 */
+	function cap(of, code) {
+		const alone = typed(of, code);
+		const shifted = typed(of, code, 'shift');
+		return CAPITAL.test(shifted) ? shifted : capital(of, alone);
 	}
 
 	/** A key's whole name: « Left Alt », « É ». */
 	function keyName(of, code) {
-		if (typed(of, code)) return typed(of, code).toLocaleUpperCase();
+		if (typed(of, code)) return cap(of, code);
 		const spelled = code.replace(/(?!^)([A-Z])/g, '_$1').toLowerCase();
 		const ids = [META_IDS[of.map.os][code], NAME_IDS[code], spelled, code.toLowerCase()];
 		const id = ids.find((each) => KEY_NAMES_DATA.keys[each] || KEY_NAMES_DATA.aliases[each]);
@@ -84,10 +112,7 @@ const KeyboardMapWords = (function () {
 		data: LAYER_EDITOR_DATA,
 		t: translate,
 		legends: Object.fromEntries(
-			Object.keys(of.map.levels.base || {}).map((code) => [
-				code,
-				typed(of, code).toLocaleUpperCase()
-			])
+			Object.keys(of.map.levels.base || {}).map((code) => [code, cap(of, code)])
 		)
 	});
 
@@ -115,7 +140,7 @@ const KeyboardMapWords = (function () {
 	/** A step of a sequence: « Ctrl + K », « Shift », or that no leader is set. */
 	function step(of, { modifiers, key }) {
 		const names = modifiers.map((id) => modifierName(of, id));
-		if (key) names.push(key.code ? keyName(of, key.code) : key.character.toLocaleUpperCase());
+		if (key) names.push(key.code ? keyName(of, key.code) : capital(of, key.character));
 		return names.join(' + ') || t('shortcut_sequences.leader_unset');
 	}
 
@@ -132,7 +157,7 @@ const KeyboardMapWords = (function () {
 		if (entry.where) return entry.where;
 		if (entry.steps) return often(entry, inOrder(entry.steps.map((each) => step(of, each))));
 		const names = entry.codes.map((code, index) =>
-			code ? keyName(of, code) : entry.characters[index].toLocaleUpperCase()
+			code ? keyName(of, code) : capital(of, entry.characters[index])
 		);
 		const together = names.join(' + ');
 		if (entry.family === 'release') return t('keyboard_map.trigger.released', { keys: together });
@@ -165,6 +190,7 @@ const KeyboardMapWords = (function () {
 	}
 
 	const SAYS = {
+		cap,
 		caption,
 		effect,
 		keyName,
@@ -172,8 +198,7 @@ const KeyboardMapWords = (function () {
 		modifierName,
 		scope,
 		shortName,
-		trigger,
-		typed
+		trigger
 	};
 
 	/**

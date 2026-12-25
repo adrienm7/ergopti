@@ -93,12 +93,15 @@ if !IsSet(_AHK_QUALIFICATION_PROFILE)
 	global _AHK_QUALIFICATION_PROFILE := ""
 
 ; Optional selection flags (run_all sets them): --module=<group>,
-; --list=<file>, --files=<file>, --dump-plan=<file>, --reverse and --shuffle=<seed>.
+; --list=<file>, --list-order, --files=<file>, --dump-plan=<file>, --reverse and
+; --shuffle=<seed>.
 ; Empty or 0 means unused.
 if !IsSet(_AHK_MODULE)
 	global _AHK_MODULE := ""
 if !IsSet(_AHK_LIST_FILE)
 	global _AHK_LIST_FILE := ""
+if !IsSet(_AHK_LIST_ORDER)
+	global _AHK_LIST_ORDER := false
 if !IsSet(_AHK_FILES_LIST)
 	global _AHK_FILES_LIST := ""
 if !IsSet(_AHK_DUMP_PLAN)
@@ -870,7 +873,7 @@ Test(Name, Callback, Interactive := false) {
 ; folder must join or add a category. A category is split only when one runner
 ; would be far too long, and then by sub-domain with a name that says it.
 ; unit/test_updater.ahk, unit/updater/ and unit/test_config_scope_manifest.ahk
-; keep their flat paths because the sealed updater source roster names them.
+; keep their flat paths.
 global TEST_MODULE_GROUPS := [
 	; Source-scanning meta tests of the whole driver.
 	["meta", "^meta/"],
@@ -966,27 +969,31 @@ _SelectModule(Tests, Module) {
 
 ; Keeps the tests named in a UTF-8 file (one name per line), in registry order,
 ; to replay an exact sequence such as the tests that ran before a failure.
-_SelectListed(Tests, ListFile) {
+_SelectListed(Tests, ListFile, InListOrder := false) {
 	if ListFile == ""
 		return Tests
-	Wanted := Map()
+	Wanted := Map(), Order := []
 	loop parse, FileRead(ListFile, "UTF-8"), "`n", "`r" {
-		if A_LoopField != ""
-			Wanted[A_LoopField] := true
+		if A_LoopField != "" && !Wanted.Has(A_LoopField)
+			Wanted[A_LoopField] := true, Order.Push(A_LoopField)
 	}
 	Selected := []
 	Matched := Map()
 	for Entry in Tests {
 		if Wanted.Has(Entry.name) {
 			Selected.Push(Entry)
-			Matched[Entry.name] := true
+			if !Matched.Has(Entry.name)
+				Matched[Entry.name] := []
+			Matched[Entry.name].Push(Entry)
 		}
 	}
-	for Name in Wanted {
+	Listed := []
+	for Name in Order {
 		if !Matched.Has(Name)
 			throw ValueError("Unknown test listed for replay: " . Name)
+		Listed.Push(Matched[Name]*)
 	}
-	return Selected
+	return InListOrder ? Listed : Selected
 }
 
 ; The path of a registering test file below windows/tests/, lowercase with
@@ -1030,7 +1037,8 @@ _SelectFiles(Tests, FilesList) {
 ; Admit every replay name against the full registry before applying optional
 ; intersections. Known tests outside a requested module or filter remain valid.
 _SelectRunTests(Registry, Filter, Module, ListFile, AllowInteractive, Reverse, &Excluded, &UnmodularCount) {
-	Listed := _SelectListed(Registry, ListFile)
+	global _AHK_LIST_ORDER
+	Listed := _SelectListed(Registry, ListFile, _AHK_LIST_ORDER)
 	Selected := _SelectTests(Listed, Filter, AllowInteractive, &Excluded)
 	UnmodularCount := Selected.Length
 	return _SelectReversed(_SelectModule(Selected, Module), Reverse)

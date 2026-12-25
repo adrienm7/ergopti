@@ -26,6 +26,7 @@ local LabelValue = require("core.i18n.engine.label_value")
 local MenuUtils     = require("menu.ui.builder.utils")
 local ManifestMenu  = require("menu.engine.manifest_menu")
 local SettingEditors = require("keyboard.engine.setting_editors")
+local RowEntries = require("menu.engine.rows.row_entries")
 local WrapMutation  = require("menu.engine.wrap_mutation")
 local ShortcutUtils = require("shortcuts.ui.menu.utils")
 local KeyboardSlots = require("layouts.ui.menu.keyboard_slots")
@@ -386,7 +387,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 		for _, pair in ipairs(group_pairs) do
 			local enabled = WrapPair.is_enabled(pair, sym_states)
 			local lbl = WrapPair.label(pair)
-			group_items[#group_items + 1] = {
+			group_items[#group_items + 1] = RowEntries.switch({
 				label    = lbl,
 				checked  = enabled or nil,
 				action       = (function(member)
@@ -398,7 +399,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 						end)
 					end
 				end)(pair),
-			}
+			}, pair.left)
 		end
 
 		-- The group's name with the count of its symbols switched on (maintainer,
@@ -411,11 +412,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 		-- Check the parent group item when all of its symbols are enabled.
 		-- `items`: the renderer never reads `menu` on a provider row, so the
 		-- group used to open empty.
-		sub[#sub + 1] = {
-			label   = group_title,
-			items   = group_items,
-			checked = group_all_on or nil,
-		}
+		sub[#sub + 1] = RowEntries.mark({ label = group_title, items = group_items, checked = group_all_on or nil }, group.i18n or "menu.shortcuts.wrap_symbols_title")
 	end
 
 	-- Custom symbols: the section is always drawn, a separator then its title
@@ -440,7 +437,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 			}, getters)
 			if not del_sub then return {} end
 			-- A custom pair always wraps: its mark is the same as Windows's.
-			custom_rows[#custom_rows + 1] = { label = cs_lbl, checked = true, items = del_sub }
+			custom_rows[#custom_rows + 1] = RowEntries.mark({ label = cs_lbl, checked = true, items = del_sub }, cs.left)
 		end
 	end
 
@@ -891,6 +888,7 @@ function M.build(ctx)
 	-- assignments, so the manifest can name the section but not enumerate it. The
 	-- provider returns row DATA and the renderer draws it.
 	local list_providers = {
+		shortcuts_accessibility = require("menu.ui.builder.accessibility_rows").provider("shortcuts_menu", "shortcuts_accessibility"),
 		-- Its rows are the user's own symbol pairs, so no static entry can
 		-- enumerate them — and the manifest called this Windows-only until
 		-- 2026-08-06 while this driver had been building it all along.
@@ -1013,11 +1011,10 @@ function M.build(ctx)
 	timed_stages(list_providers)
 
 	local s_menu = ManifestMenu.build("shortcuts_menu", "Shortcuts", dyn_handlers, group_builders, sc_ctx, list_providers)
-
 	local item = receive(s_menu, { shortcuts_enabled = function() return state.shortcuts or nil end })
 	-- A pause does not grey the parent: a pause stops typing, not configuration
 	-- (EDD-1, maintainer decision 2026-11-12).
-	return item
+	return require("menu.ui.builder.accessibility_rows").decorate(item)
 end
 
 return M

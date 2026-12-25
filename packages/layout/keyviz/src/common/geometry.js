@@ -59,6 +59,31 @@ export const FUNCTION_CODES = Object.freeze([
 	...Array.from({ length: 12 }, (_, index) => `F${index + 1}`)
 ]);
 
+/**
+ * @typedef {object} GeometryKey
+ * @property {string} id
+ * @property {string} [code] - The W3C code it sends.
+ * @property {string} [legend] - A functional legend id.
+ * @property {number} x - Left edge, in key units like every length here.
+ * @property {number} y - Top edge.
+ * @property {number} [w] - Width, 1 by default.
+ * @property {number} [h] - Height, 1 by default.
+ * @property {{x: number, w: number}} [bottom] - The lower row of an L-shaped key.
+ * @property {number} [r] - Rotation in degrees, clockwise.
+ * @property {number} [rx] - Its centre.
+ * @property {number} [ry]
+ * @property {string} [hand] - One of HANDS.
+ * @property {string} [finger] - One of FINGERS.
+ */
+
+/**
+ * @typedef {object} Geometry
+ * @property {string} id
+ * @property {string} name
+ * @property {string} family
+ * @property {readonly Readonly<GeometryKey>[]} keys
+ */
+
 export const HANDS = Object.freeze(['left', 'right']);
 export const FINGERS = Object.freeze(['pinky', 'ring', 'middle', 'index', 'thumb']);
 

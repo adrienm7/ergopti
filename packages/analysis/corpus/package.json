@@ -1,12 +1,60 @@
 {
 	"name": "@ergopti/corpus",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register.",
-	"license": "MIT",
+	"description": "How often each word, letter, letter pair and triple comes in English, French, German, Spanish, Italian, Portuguese and Dutch, with the licence and credit of each table.",
+	"keywords": [
+		"word-frequency",
+		"letter-frequency",
+		"bigrams",
+		"trigrams",
+		"ngrams",
+		"corpus",
+		"linguistics",
+		"french",
+		"german",
+		"keyboard-layout"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/analysis/corpus#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/analysis/corpus"
+	},
+	"license": "SEE LICENSE IN README.md",
 	"type": "commonjs",
 	"main": "src/common/index.js",
+	"exports": {
+		".": "./src/common/index.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"src/common/index.js",
+		"src/node/index.js",
+		"catalog/common/register.json",
+		"catalog/languages/*/frequency/**",
+		"!catalog/languages/english/frequency/norvig/**",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
 	"scripts": {
 		"test": "node --test --test-reporter=spec"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/node/index.d.ts",
+				"default": "./src/node/index.js"
+			},
+			"./package.json": "./package.json"
+		}
 	}
 }

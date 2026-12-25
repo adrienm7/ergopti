@@ -12,6 +12,25 @@
 		}
 	},
 	{
+		"path": "top_level.accessibility_missing",
+		"visibility": "hide",
+		"labels": {
+			"fr": "⚠️ Autorisation Accessibilité manquante : afficher les étapes",
+			"en": "⚠️ Accessibility permission missing: show the steps"
+		},
+		"platforms": { "windows": false, "macos": true, "linux": false },
+		"reasons": {
+			"windows": {
+				"en": "Each driver's tray carries the top-level rows its platform has: the in-app updater on Linux, the suspend switch on Windows. The others reach the same ground elsewhere or not at all.",
+				"fr": "La zone de notification de chaque pilote porte les lignes de premier niveau que sa plateforme possède : le programme de mise à jour intégré sur Linux, l'interrupteur de suspension sur Windows. Les autres atteignent le même terrain ailleurs, ou pas du tout."
+			},
+			"linux": {
+				"en": "Each driver's tray carries the top-level rows its platform has: the in-app updater on Linux, the suspend switch on Windows. The others reach the same ground elsewhere or not at all.",
+				"fr": "La zone de notification de chaque pilote porte les lignes de premier niveau que sa plateforme possède : le programme de mise à jour intégré sur Linux, l'interrupteur de suspension sur Windows. Les autres atteignent le même terrain ailleurs, ou pas du tout."
+			}
+		}
+	},
+	{
 		"path": "top_level.keyboard_core_status",
 		"visibility": "hide",
 		"labels": { "fr": "Cœur du clavier dégradé", "en": "Keyboard core degraded" },
@@ -92,6 +111,22 @@
 			"linux": {
 				"en": "Each driver's tray carries the top-level rows its platform has: the in-app updater on Linux, the suspend switch on Windows. The others reach the same ground elsewhere or not at all.",
 				"fr": "La zone de notification de chaque pilote porte les lignes de premier niveau que sa plateforme possède : le programme de mise à jour intégré sur Linux, l'interrupteur de suspension sur Windows. Les autres atteignent le même terrain ailleurs, ou pas du tout."
+			}
+		}
+	},
+	{
+		"path": "llm_menu.llm_accessibility",
+		"visibility": "hide",
+		"labels": { "fr": "llm_accessibility", "en": "llm_accessibility" },
+		"platforms": { "windows": false, "macos": true, "linux": false },
+		"reasons": {
+			"windows": {
+				"en": "macOS only: macOS lets an app read the keyboard and the mouse only once the user grants it the Accessibility permission, and this row says what waits for it. Windows asks for no such permission, and the Linux installer gives Ergoptia access to the input devices before its first start.",
+				"fr": "macOS uniquement : macOS ne laisse une application lire le clavier et la souris qu’une fois l’autorisation Accessibilité accordée, et cette ligne dit ce qui l’attend. Windows ne demande aucune autorisation de ce type, et l’installateur Linux donne à Ergoptia l’accès aux périphériques d’entrée avant son premier démarrage."
+			},
+			"linux": {
+				"en": "macOS only: macOS lets an app read the keyboard and the mouse only once the user grants it the Accessibility permission, and this row says what waits for it. Windows asks for no such permission, and the Linux installer gives Ergoptia access to the input devices before its first start.",
+				"fr": "macOS uniquement : macOS ne laisse une application lire le clavier et la souris qu’une fois l’autorisation Accessibilité accordée, et cette ligne dit ce qui l’attend. Windows ne demande aucune autorisation de ce type, et l’installateur Linux donne à Ergoptia l’accès aux périphériques d’entrée avant son premier démarrage."
 			}
 		}
 	},
@@ -440,6 +475,22 @@
 		}
 	},
 	{
+		"path": "shortcuts_menu.shortcuts_accessibility",
+		"visibility": "hide",
+		"labels": { "fr": "shortcuts_accessibility", "en": "shortcuts_accessibility" },
+		"platforms": { "windows": false, "macos": true, "linux": false },
+		"reasons": {
+			"windows": {
+				"en": "macOS only: macOS lets an app read the keyboard and the mouse only once the user grants it the Accessibility permission, and this row says what waits for it. Windows asks for no such permission, and the Linux installer gives Ergoptia access to the input devices before its first start.",
+				"fr": "macOS uniquement : macOS ne laisse une application lire le clavier et la souris qu’une fois l’autorisation Accessibilité accordée, et cette ligne dit ce qui l’attend. Windows ne demande aucune autorisation de ce type, et l’installateur Linux donne à Ergoptia l’accès aux périphériques d’entrée avant son premier démarrage."
+			},
+			"linux": {
+				"en": "macOS only: macOS lets an app read the keyboard and the mouse only once the user grants it the Accessibility permission, and this row says what waits for it. Windows asks for no such permission, and the Linux installer gives Ergoptia access to the input devices before its first start.",
+				"fr": "macOS uniquement : macOS ne laisse une application lire le clavier et la souris qu’une fois l’autorisation Accessibilité accordée, et cette ligne dit ce qui l’attend. Windows ne demande aucune autorisation de ce type, et l’installateur Linux donne à Ergoptia l’accès aux périphériques d’entrée avant son premier démarrage."
+			}
+		}
+	},
+	{
 		"path": "shortcuts_menu.edit_chatgpt_url",
 		"visibility": "hide",
 		"labels": { "fr": "   ↳ Modifier l'URL ChatGPT…", "en": "   ↳ Edit ChatGPT URL…" },
@@ -662,6 +713,22 @@
 		}
 	},
 	{
+		"path": "metrics_menu.metrics_accessibility",
+		"visibility": "hide",
+		"labels": { "fr": "metrics_accessibility", "en": "metrics_accessibility" },
+		"platforms": { "windows": false, "macos": true, "linux": false },
+		"reasons": {
+			"windows": {
+				"en": "macOS only: macOS lets an app read the keyboard and the mouse only once the user grants it the Accessibility permission, and this row says what waits for it. Windows asks for no such permission, and the Linux installer gives Ergoptia access to the input devices before its first start.",
+				"fr": "macOS uniquement : macOS ne laisse une application lire le clavier et la souris qu’une fois l’autorisation Accessibilité accordée, et cette ligne dit ce qui l’attend. Windows ne demande aucune autorisation de ce type, et l’installateur Linux donne à Ergoptia l’accès aux périphériques d’entrée avant son premier démarrage."
+			},
+			"linux": {
+				"en": "macOS only: macOS lets an app read the keyboard and the mouse only once the user grants it the Accessibility permission, and this row says what waits for it. Windows asks for no such permission, and the Linux installer gives Ergoptia access to the input devices before its first start.",
+				"fr": "macOS uniquement : macOS ne laisse une application lire le clavier et la souris qu’une fois l’autorisation Accessibilité accordée, et cette ligne dit ce qui l’attend. Windows ne demande aucune autorisation de ce type, et l’installateur Linux donne à Ergoptia l’accès aux périphériques d’entrée avant son premier démarrage."
+			}
+		}
+	},
+	{
 		"path": "metrics_menu.metrics_availability",
 		"visibility": "hide",
 		"labels": { "fr": "metrics_availability", "en": "metrics_availability" },
@@ -852,6 +919,22 @@
 		}
 	},
 	{
+		"path": "hotstrings_menu.hotstrings_accessibility",
+		"visibility": "hide",
+		"labels": { "fr": "hotstrings_accessibility", "en": "hotstrings_accessibility" },
+		"platforms": { "windows": false, "macos": true, "linux": false },
+		"reasons": {
+			"windows": {
+				"en": "macOS only: macOS lets an app read the keyboard and the mouse only once the user grants it the Accessibility permission, and this row says what waits for it. Windows asks for no such permission, and the Linux installer gives Ergoptia access to the input devices before its first start.",
+				"fr": "macOS uniquement : macOS ne laisse une application lire le clavier et la souris qu’une fois l’autorisation Accessibilité accordée, et cette ligne dit ce qui l’attend. Windows ne demande aucune autorisation de ce type, et l’installateur Linux donne à Ergoptia l’accès aux périphériques d’entrée avant son premier démarrage."
+			},
+			"linux": {
+				"en": "macOS only: macOS lets an app read the keyboard and the mouse only once the user grants it the Accessibility permission, and this row says what waits for it. Windows asks for no such permission, and the Linux installer gives Ergoptia access to the input devices before its first start.",
+				"fr": "macOS uniquement : macOS ne laisse une application lire le clavier et la souris qu’une fois l’autorisation Accessibilité accordée, et cette ligne dit ce qui l’attend. Windows ne demande aucune autorisation de ce type, et l’installateur Linux donne à Ergoptia l’accès aux périphériques d’entrée avant son premier démarrage."
+			}
+		}
+	},
+	{
 		"path": "hotstrings_menu.hotstrings_taps_down",
 		"visibility": "hide",
 		"labels": { "fr": "hotstrings_taps_down", "en": "hotstrings_taps_down" },
@@ -896,6 +979,22 @@
 			"macos": {
 				"en": "Linux only: its daemon watches the hotstring files, so they can change while it runs, and this row reloads the catalogue from disk. Windows and macOS load the catalogue at launch and reload it with the Reload row.",
 				"fr": "Linux uniquement : son démon surveille les fichiers de hotstrings, qui peuvent donc changer pendant son exécution, et cette ligne recharge le catalogue depuis le disque. Windows et macOS chargent le catalogue au lancement et le rechargent avec la ligne Recharger."
+			}
+		}
+	},
+	{
+		"path": "gestures_menu.gestures_accessibility",
+		"visibility": "hide",
+		"labels": { "fr": "gestures_accessibility", "en": "gestures_accessibility" },
+		"platforms": { "windows": false, "macos": true, "linux": false },
+		"reasons": {
+			"windows": {
+				"en": "macOS only: macOS lets an app read the keyboard and the mouse only once the user grants it the Accessibility permission, and this row says what waits for it. Windows asks for no such permission, and the Linux installer gives Ergoptia access to the input devices before its first start.",
+				"fr": "macOS uniquement : macOS ne laisse une application lire le clavier et la souris qu’une fois l’autorisation Accessibilité accordée, et cette ligne dit ce qui l’attend. Windows ne demande aucune autorisation de ce type, et l’installateur Linux donne à Ergoptia l’accès aux périphériques d’entrée avant son premier démarrage."
+			},
+			"linux": {
+				"en": "macOS only: macOS lets an app read the keyboard and the mouse only once the user grants it the Accessibility permission, and this row says what waits for it. Windows asks for no such permission, and the Linux installer gives Ergoptia access to the input devices before its first start.",
+				"fr": "macOS uniquement : macOS ne laisse une application lire le clavier et la souris qu’une fois l’autorisation Accessibilité accordée, et cette ligne dit ce qui l’attend. Windows ne demande aucune autorisation de ce type, et l’installateur Linux donne à Ergoptia l’accès aux périphériques d’entrée avant son premier démarrage."
 			}
 		}
 	},
@@ -1119,6 +1218,18 @@
 			"macos": {
 				"en": "Each driver remaps the keyboard with a different engine — Windows with its own tap-hold layer, macOS with Karabiner-Elements, Linux with the tap-hold engine in its own daemon — so each carries the menu for the engine it runs, and none of them can configure another's.",
 				"fr": "Chaque pilote remappe le clavier avec un moteur différent — Windows avec sa propre couche tap-hold, macOS avec Karabiner-Elements, Linux avec le moteur tap-hold de son propre daemon — chacun porte donc le menu du moteur qu'il exécute, et aucun ne peut configurer celui d'un autre."
+			}
+		}
+	},
+	{
+		"path": "tap_holds_menu.keyboards_editor_open",
+		"visibility": "grey",
+		"labels": { "fr": "Touches d’un seul clavier…", "en": "Keys of one keyboard…" },
+		"platforms": { "windows": false, "macos": true, "linux": true },
+		"reasons": {
+			"windows": {
+				"en": "Windows names the keyboard too late: once the key is delivered, what it does can no longer change.",
+				"fr": "Windows nomme le clavier trop tard : une fois la touche transmise, ce qu’elle fait ne peut plus changer."
 			}
 		}
 	},

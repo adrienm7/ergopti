@@ -881,7 +881,7 @@ local function refresh_managed_output_set()
 		return false, "classifier-unavailable"
 	end
 	local ok, result = xpcall(function()
-		return KcBridge.refresh_managed_set(_state.tap_hold_config, M.AVAILABLE_ACTIONS)
+		return KcBridge.refresh_managed_set(require("tap_hold.engine.keyboards_apart").all_bindings(_state), M.AVAILABLE_ACTIONS)
 	end, debug.traceback)
 	if not ok or result ~= true then
 		Logger.error(LOG, "Managed-output classifier refresh failed before lease activation: %s.",
@@ -4982,6 +4982,25 @@ function M.set_tap_action(key_id, action_id)
 	return committed
 end
 
+--- Changes the tables of tap_hold.toml a window of their own edits: `[keyboards]`
+--- (tap_hold/ui/keyboards_editor.lua) and `[home_row]` (tap_hold/ui/home_row.lua),
+--- and holds what they then say.
+--- Does NOT regenerate — call M.regenerate() explicitly when ready.
+--- @param mutate function (document) Edits the decoded file in place.
+--- @return boolean committed
+function M.edit_document(mutate)
+	if not require_state("edit_document") then return false end
+	local edited
+	local committed = commit_state_mutation(function(candidate)
+		candidate.edit_document = function(document) mutate(document); edited = document end
+	end)
+	if committed then
+		_state.keyboards_apart = require("tap_hold.engine.keyboards_apart").read(edited, nil, M.TAP_HOLD_KEYS, resolve_user_config())
+		_state.home_row = require("tap_hold.engine.home_row_keys").read(edited, nil, resolve_user_config())
+	end
+	return committed
+end
+
 --- Sets the hold action for a key and saves the user config. A hold on the
 --- navigation layer brings the recommended layer file along when the
 --- configuration folder has none (NavLayer.commit_hold).
@@ -5725,6 +5744,7 @@ end
 			mod_combos_enabled = source.mod_combos_enabled ~= false, combo_symmetric = source.combo_symmetric }
 		for _, name in ipairs({ "tap_hold_config", "mod_combos_config" }) do
 			local entries = rawget(source, name)
+			if entries and name == "tap_hold_config" then entries = require("tap_hold.engine.keyboards_apart").all_bindings(source) end
 			if type(entries) ~= "table" or getmetatable(entries) ~= nil then return nil end
 			local rows = {}
 			for id, cfg in pairs(entries) do
@@ -5964,10 +5984,9 @@ end
 		if not current() then return nil end
 		local baseline, metadata, enters = frame.settings, frame.metadata, false
 		if baseline.enabled then
-			for _, definition in ipairs(metadata.taps) do
-				local cfg = baseline.tap_hold_config[definition.id] or {}
+			for id, cfg in pairs(baseline.tap_hold_config) do
 				-- Right Command stays generated for Script-Control with Tap-Holds off.
-				if baseline.tap_holds_enabled or definition.from and definition.from.key_code == "right_command" then
+				if baseline.tap_holds_enabled or id == "right_command" then
 					local Binding = require("keyboard.engine.runtime.key_binding")
 					for _, field in ipairs(Binding.action_fields()) do
 						if metadata.activators[Binding.action(cfg, field)] == true then enters = true end
@@ -6574,6 +6593,9 @@ function M.regenerate(
 	local observed, receipt = pcall(NavigationInventory.prepare, nav_layer, nav_observation, context.epoch)
 	if observed then navigation_receipt = receipt end
 
+	-- Until the taps run, no signal is sent, no script chord takes its keys and Caps Lock is the system's.
+	local signals_heard = require("keyboard.adapters.event_tap_gate").is_open()
+	_state.control_signals_heard = signals_heard
 	-- The script chords that run now, read like the layer for every build.
 	if _script_chords_source ~= nil then
 		local ok_chords, chords = pcall(_script_chords_source)
@@ -6581,7 +6603,7 @@ function M.regenerate(
 			Logger.error(LOG, "The script chords could not be read: %s.", tostring(chords))
 			return fail("script-chords-unavailable")
 		end
-		_state.script_chords = chords
+		_state.script_chords = signals_heard and chords or { normal = {}, paused = {} }
 	end
 	-- The listed games, read like the chords for every build: their tap-holds stay off.
 	if M._game_apps_source ~= nil then
@@ -6599,12 +6621,20 @@ function M.regenerate(
 			Logger.error(LOG, "The Caps Lock level could not be read: %s.", tostring(level))
 			return fail("caps-lock-level-unavailable")
 		end
-		_state.caps_lock_level = level
+		_state.caps_lock_level = level and signals_heard
 	end
 	-- A key pressed under the one it is bound with runs no tap (left Shift and
 	-- left Ctrl released together are one shortcut).
 	local sequences = package.loaded["shortcuts.engine.sequences"]
 	_state.release_pairs = sequences and sequences.pairs_for_rules() or {}
+
+	-- Before the rules that type them: the keys that relay actions, if any key does.
+	-- Loaded only for a file that sets a keyboard apart.
+	if _state.keyboards_apart or package.loaded["keyboard.engine.runtime.relayed_actions"] then
+		local Relayed = require("keyboard.engine.runtime.relayed_actions")
+		Relayed.provide(function() return require("gestures.engine.actions") end)
+		Relayed.sync(Relayed.wanted(_state.keyboards_apart, M.AVAILABLE_ACTIONS))
+	end
 
 	Phases.stop("karabiner.inputs", stage_started)
 	stage_started = Phases.now()
@@ -7348,6 +7378,8 @@ function M.init(file_system)
 		key_combinations_enabled  = user_cfg.key_combinations_enabled,
 		mod_combos_enabled        = user_cfg.mod_combos_enabled,
 		tap_hold_config           = user_cfg.tap_hold_config,
+		keyboards_apart           = user_cfg.keyboards_apart,
+		home_row                  = user_cfg.home_row,
 		mod_combos_config         = user_cfg.mod_combos_config,
 		tap_hold_timeout_ms       = user_cfg.tap_hold_timeout_ms,
 		lone_modifier_tap_max_ms  = user_cfg.lone_modifier_tap_max_ms,
@@ -7619,6 +7651,8 @@ local function stop_local_resources()
 	Logger.start(LOG, "Stopping Karabiner bridge…")
 	if clear_managed_output_set() ~= true then all_stopped = false end
 	if stop_lease_bound_inputs() ~= true then all_stopped = false end
+	local relayed = package.loaded["keyboard.engine.runtime.relayed_actions"]
+	if relayed and relayed.stop() ~= true then all_stopped = false end
 	if _layout_rebuild_timer then
 		local timer_ok, timer_result = pcall(function() return _layout_rebuild_timer:stop() end)
 		if not timer_ok or timer_result == false then

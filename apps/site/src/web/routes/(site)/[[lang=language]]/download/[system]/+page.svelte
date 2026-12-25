@@ -17,8 +17,8 @@
 	/** The problems each system meets: the app's first, then the layout's. */
 	const PROBLEMS = {
 		windows: ['blocked', 'missing_windows', 'excel'],
-		macos: ['unverified', 'permissions', 'missing_macos', 'variant'],
-		linux: ['appimage', 'keyboard', 'missing_linux', 'command', 'diagnose', 'deadkeys']
+		macos: ['unverified', 'permissions', 'missing_macos', 'variant', 'ansi', 'homebrew'],
+		linux: ['appimage', 'keyboard', 'missing_linux', 'command', 'diagnose', 'deadkeys', 'uninstall']
 	};
 	const AFTER = ['first', 'update', 'remove'];
 </script>

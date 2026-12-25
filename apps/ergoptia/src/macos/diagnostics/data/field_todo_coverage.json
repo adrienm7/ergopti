@@ -918,15 +918,6 @@
 			"not_testable": "Needs a Mac whose active driver is older than 8.5.0; field_owned_runtime names the version this Mac has."
 		},
 		{
-			"id": "scpt_recompile",
-			"title": "AppleScript recompile on the field branch",
-			"checks": [
-				{
-					"collector": "scpt_recompile"
-				}
-			]
-		},
-		{
 			"id": "predictions_stop",
 			"title": "Predictions stop on activity",
 			"checks": [
@@ -1169,6 +1160,24 @@
 			"not_testable": "Needs Ergopti quit or reloaded during a run and the next start's window looked at; the run that would check it is the one cut short. Finding the step and cause from the results folder is unit-tested (test_interrupted_in_app, test_field_report)."
 		},
 		{
+			"id": "new_catalogue_actions",
+			"title": "New actions of the catalogue: clicks, scrolling, windows, power, radios",
+			"checks": [],
+			"not_testable": "Needs a person at the machine: the actions move real windows, end the session, put the machine to sleep and switch its radios. The commands and their order are unit-tested."
+		},
+		{
+			"id": "workflow_action_values",
+			"title": "Workflow steps with a value",
+			"checks": [],
+			"not_testable": "A person chooses each value in the editor and watches the step act on a real desktop; the model, the nested runs, the approval and the page are tested on `_shared/tests/corpus/workflows/` and in a browser."
+		},
+		{
+			"id": "menu_row_entries",
+			"title": "Menu rows named by their entry",
+			"checks": [],
+			"not_testable": "A person binds rows of a live tray and reads the refusal once an entry is gone; the names, the runs and the refusals are unit-tested on the shared corpus and on the real menu builders."
+		},
+		{
 			"id": "user_workflows",
 			"title": "User workflows window, assignment, hotstring and shell approval",
 			"checks": [],
@@ -1282,10 +1291,10 @@
 			"title": "Encryptor's tagged container on the system LibreSSL",
 			"checks": [
 				{
-					"collector": "scpt_recompile"
+					"collector": "droplet_scripts"
 				}
 			],
-			"not_testable": "Encrypting and decrypting are done in the Encryptor with a typed password, which no run drives; the run only recompiles main.scpt. The tagged and former containers are shared vectors replayed on the three drivers."
+			"not_testable": "Encrypting and decrypting are done in the Encryptor with a typed password, which no run drives; the run proves the installed droplet's script comes from its source. The tagged and former containers are shared vectors replayed on the three drivers."
 		},
 		{
 			"id": "mtplx_install",
@@ -1324,6 +1333,12 @@
 			"not_testable": "The icon is drawn by Finder and Quick Look, which no run captures. The grid-shaped master is checked at build (test-macos-app-icon-shape)."
 		},
 		{
+			"id": "boot_without_accessibility",
+			"title": "The app without the Accessibility permission",
+			"checks": [],
+			"not_testable": "Needs Accessibility withdrawn and granted by hand in System Settings while the app runs; a field run needs Accessibility to run at all. The whole boot, the grant and the removal are replayed on a simulated Mac (tests/e2e/boot, boot-without-accessibility), and the launch gate boots the packaged app without the permission."
+		},
+		{
 			"id": "accessibility_guidance_app",
 			"title": "Accessibility guidance names Ergoptia.app",
 			"checks": [],
@@ -1344,12 +1359,6 @@
 				}
 			],
 			"not_testable": "The characters typed are read on screen: the guided step proves only that the emulation turned on, and the log withholds typed text."
-		},
-		{
-			"id": "update_window_right_margin",
-			"title": "Update window keeps its right margin",
-			"checks": [],
-			"not_testable": "Needs an update on offer and the window read on screen. Every locale's offer and progress windows are measured by an XCTest (CatalogUpdateUserDriverTests)."
 		},
 		{
 			"id": "log_recovery_and_placeholders",
@@ -1405,12 +1414,6 @@
 			"not_testable": "Needs a Karabiner-driven layout and a person typing in the hotstring editor's trigger field."
 		},
 		{
-			"id": "karabiner_variants_signed",
-			"title": "The eight Karabiner variants on a Developer ID build",
-			"checks": [],
-			"not_testable": "Needs a Developer ID signed build, which only the release signs."
-		},
-		{
 			"id": "config_folder_dot_config",
 			"title": "Config folder moved under ~/.config",
 			"checks": [],
@@ -1451,6 +1454,12 @@
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
 			"not_testable": "A person installs the layout from the layout manager and types its dead keys, installed as an input source too; the greyed row and the download are unit-tested."
+		},
+		{
+			"id": "metrics_vault",
+			"title": "Metrics vault created, kept across a restart, and a refused Keychain",
+			"checks": [],
+			"not_testable": "A person updates a Mac that has a 1.2 history and answers the login Keychain; the vault, its migration and a refused key are unit-tested over a scripted Keychain."
 		}
 	]
 }

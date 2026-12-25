@@ -1,10 +1,10 @@
 # .github/workflows/accessibility.yml
 #
 # Real screen readers, one per desktop OS, read what a blind user reaches:
-# NVDA on Windows, VoiceOver on macOS (main and manual runs), Orca on Linux,
+# NVDA on Windows, VoiceOver on macOS, Orca on Linux,
 # each driven by Guidepup beside a headed browser
 # (the screen-reader run.cjs). Each walks the Studio pages, every
-# WebView window of Ergopti+ (fake host and
+# WebView window of Ergoptia (fake host and
 # fixture data) and every page of the built site, and asserts what the
 # reader said: headings with their level, landmarks with their name, the
 # first Tab stops with their name, role and state, and each live region a
@@ -12,31 +12,21 @@
 # live region (the hotstring preview notice). New problems fail against
 # tools/test/screen-reader/baseline.json.
 #
-# A workflow of its own, beside CI: a reader run takes tens of minutes and
-# depends on screen-reader builds downloaded from Guidepup's releases, so it
-# neither lengthens nor gates the release pipeline; its red is still the
-# branch's red. The deterministic accessibility gates (axe, HTML_CodeSniffer,
-# reading, zoom, keyboard walks, accessibility trees) stay in CI's lanes.
+# One reader hears every target in about seven hours (148 targets, December
+# 2026), so eight machines share its walk (run.cjs --part). A complete run of CI
+# makes it (ci-complete.yml) and a dev push does not: beside every push it used
+# 11,500 machine minutes a week. The deterministic accessibility gates
+# (axe, HTML_CodeSniffer, reading, zoom, keyboard walks, accessibility trees)
+# stay in CI's lanes.
 
 name: Accessibility (screen readers)
 
 on:
-  push:
-    branches: [main, dev]
-  pull_request:
-    branches: [main, dev]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-# A reader run takes most of an hour and dev moves faster: a push waits for
-# the running walk instead of cancelling it (only a waiting run is replaced),
-# a manual run keeps a group of its own, and a pull request supersedes its
-# older runs.
-concurrency:
-  group: accessibility-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   dry:
@@ -71,8 +61,12 @@ jobs:
           if-no-files-found: warn
 
   nvda:
-    name: 'NVDA (Windows)'
+    name: 'NVDA (Windows, part ${{ matrix.part }})'
     needs: [dry]
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -145,29 +139,28 @@ jobs:
         run: |
           $ahk = Get-ChildItem "C:\AutoHotkey" -Filter "AutoHotkey64.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
           if (-not $ahk) { Write-Error "AutoHotkey64.exe not found."; exit 2 }
-          node tools/test/screen-reader/run.cjs --reader=nvda --site=build --ahk="$ahk" --report="$env:RUNNER_TEMP\screen-reader-nvda.json"
+          node tools/test/screen-reader/run.cjs --reader=nvda --site=build --part=${{ matrix.part }}/8 --ahk="$ahk" --report="$env:RUNNER_TEMP\screen-reader-nvda.json"
 
       - name: Retain the NVDA report
-        if: ${{ !cancelled() }}
+        # A walk its time limit stops keeps what it heard.
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screen-reader-nvda
+          name: screen-reader-nvda-${{ matrix.part }}
           path: ${{ runner.temp }}/screen-reader-nvda.json
           if-no-files-found: warn
 
   voiceover:
-    name: 'VoiceOver (macOS)'
+    name: 'VoiceOver (macOS, part ${{ matrix.part }})'
     needs: [dry]
-    # The account runs 5 macOS jobs at once, and this walk held one for 43 to
-    # 50 minutes of every dev push while CI's macOS E2E and Install and launch
-    # cells queued up to 10 minutes for a runner (ci-timing.md in the tooling docs).
-    # It walks every stable release candidate: pushes and pull requests to main,
-    # and a manual run on any branch. NVDA and Orca still walk every dev push.
-    if: github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: macos-15
-    # VoiceOver is heard by polling its last phrase over AppleScript: its walk
-    # of the 45 targets passed 85 minutes, and the 90 minute limit cut it.
-    timeout-minutes: 180
+    # VoiceOver is heard by polling its last phrase over AppleScript: 45 targets
+    # passed 85 minutes, and one part has 19.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -204,22 +197,26 @@ jobs:
         run: npm run build
 
       - name: Walk with VoiceOver
-        run: node tools/test/screen-reader/run.cjs --reader=voiceover --site=build --report="$RUNNER_TEMP/screen-reader-voiceover.json"
+        run: node tools/test/screen-reader/run.cjs --reader=voiceover --site=build --part=${{ matrix.part }}/8 --report="$RUNNER_TEMP/screen-reader-voiceover.json"
 
       - name: Retain the VoiceOver report
-        if: ${{ !cancelled() }}
+        # A walk its time limit stops keeps what it heard.
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screen-reader-voiceover
+          name: screen-reader-voiceover-${{ matrix.part }}
           path: ${{ runner.temp }}/screen-reader-voiceover.json
           if-no-files-found: warn
 
   orca:
-    name: 'Orca (Linux)'
+    name: 'Orca (Linux, part ${{ matrix.part }})'
     needs: [dry]
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     # Guidepup's Orca build needs Ubuntu 26.04 or later.
     runs-on: ubuntu-latest
-    # The settled walk of the 45 targets takes about 70 minutes.
     timeout-minutes: 120
     env:
       # Firefox exposes its tree on the AT-SPI bus only when asked to.
@@ -274,12 +271,13 @@ jobs:
         run: npm run build
 
       - name: Walk with Orca
-        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- node tools/test/screen-reader/run.cjs --reader=orca --site=build --report="$RUNNER_TEMP/screen-reader-orca.json"
+        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- node tools/test/screen-reader/run.cjs --reader=orca --site=build --part=${{ matrix.part }}/8 --report="$RUNNER_TEMP/screen-reader-orca.json"
 
       - name: Retain the Orca report
-        if: ${{ !cancelled() }}
+        # A walk its time limit stops keeps what it heard.
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screen-reader-orca
+          name: screen-reader-orca-${{ matrix.part }}
           path: ${{ runner.temp }}/screen-reader-orca.json
           if-no-files-found: warn

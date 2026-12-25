@@ -2,7 +2,7 @@
 type: term
 slug: finger-imbalance
 locale: fr
-translates: '20e93f5684b8'
+translates: '271c652b42dc'
 title: Déséquilibre des doigts
 term: Déséquilibre des doigts
 aliases: [équilibre des doigts, répartition entre les doigts, finger imbalance, finger balance]

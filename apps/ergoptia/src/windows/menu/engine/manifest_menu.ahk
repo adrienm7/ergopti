@@ -375,6 +375,7 @@ MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := 
 					; The provider's data and its native rows are two segments.
 					if ProbeToken
 						MenuDeferred_ProbeStep(ProbeToken, ManifestKey . "/" . Id . ":render")
+					MenuRowEntry_NameList(Rows, ManifestKey . "/" . Id)
 					Added := _MR_RenderRows(Result, Rows, Id, 1)
 					ItemCount += Added
 				} else {
@@ -740,6 +741,7 @@ _MR_RenderRows(TargetMenu, Rows, ListId, Depth, PopulationOwner := unset, Requir
 			}
 			if Row.Has("replay_group")
 				MenuReloadReplay_SetMenuIdentity(SubMenu, Row["replay_group"])
+			MenuRowEntry_NoteSubmenu(SubMenu, Row)
 			TargetMenu.Add(Label, SubMenu)
 		} else if (Row.Has("submenu") and Row["submenu"] is Menu) {
 			; A submenu this driver has ALREADY built as a native Menu.
@@ -756,6 +758,7 @@ _MR_RenderRows(TargetMenu, Rows, ListId, Depth, PopulationOwner := unset, Requir
 			; here instead of rendering an empty submenu.
 			if Row.Has("replay_group")
 				MenuReloadReplay_SetMenuIdentity(Row["submenu"], Row["replay_group"])
+			MenuRowEntry_NoteSubmenu(Row["submenu"], Row)
 			TargetMenu.Add(Label, Row["submenu"])
 		} else if (Row.Has("action") and (Row["action"] is Func
 				or Row["action"] is MenuStartupUiCommand
@@ -763,6 +766,7 @@ _MR_RenderRows(TargetMenu, Rows, ListId, Depth, PopulationOwner := unset, Requir
 			Tracked := RegisterMenuItem(TargetMenu, Label, Row["action"], Row.Get("replay_id", ""), Row.Get("checked_fn", 0))
 			if RequireTracking && Tracked != 1
 				throw Error("Native leaf command registration was refused")
+			MenuRowEntry_NoteLeaf(TargetMenu, Row)
 		} else {
 			; A row with neither a submenu nor an action is a label; AHK needs a
 			; callback regardless, so it gets an inert one and is disabled below.
@@ -772,6 +776,7 @@ _MR_RenderRows(TargetMenu, Rows, ListId, Depth, PopulationOwner := unset, Requir
 			Tracked := RegisterMenuItem(TargetMenu, Label, (*) => "", Greyed ? Row.Get("replay_id", "") : "")
 			if RequireTracking && Tracked != 1
 				throw Error("Native leaf label registration was refused")
+			MenuRowEntry_NoteLeaf(TargetMenu, Row)
 		}
 
 		; An optional per-row icon. Win32 menus can carry one and hs.menubar rows
@@ -3004,7 +3009,7 @@ _MR_AppendTemplateRowsAdmitted(Rows, Depth, Active) {
 	Active[Identity] := true
 	Fields := Map("label", true, "separator", true, "action", true, "items", true,
 		"submenu", true, "checked", true, "disabled", true, "disabled_reason_key", true, "icon", true, "replay_id", true, "replay_group", true,
-		"checked_fn", true)
+		"checked_fn", true, "entry", true)
 	loop Rows.Length {
 		if !Rows.Has(A_Index)
 			return false
@@ -3032,6 +3037,8 @@ _MR_AppendTemplateRowsAdmitted(Rows, Depth, Active) {
 		if Row.Has("checked_fn") && (!Row.Has("action") || !Row.Has("checked") || !(Row["checked_fn"] is Func))
 			return false
 		if Row.Has("icon") && Type(Row["icon"]) != "String"
+			return false
+		if Row.Has("entry") && !(Row["entry"] is MenuRowEntry)
 			return false
 		if Row.Has("disabled_reason_key") && Type(Row["disabled_reason_key"]) != "String"
 			return false
@@ -3775,7 +3782,7 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 _MR_FrameLeafAdmitted(Data) {
 	if !_MR_AppendTemplateRowsAdmitted(Data, 1, Map())
 		return false
-	Allowed := Map("label", true, "action", true, "checked", true, "disabled", true, "replay_id", true, "checked_fn", true)
+	Allowed := Map("label", true, "action", true, "checked", true, "disabled", true, "replay_id", true, "checked_fn", true, "entry", true)
 	for Row in Data {
 		for Name in Row
 			if !Allowed.Has(Name)

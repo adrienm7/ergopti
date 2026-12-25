@@ -2,7 +2,7 @@
 type: term
 slug: pinky-load
 locale: fr
-translates: '498f33c704bf'
+translates: 'f8bd08b90177'
 title: Charge des auriculaires
 term: Charge des auriculaires
 aliases: [charge des petits doigts, usage des auriculaires, pinky load, pinky usage]

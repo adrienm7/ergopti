@@ -2,7 +2,7 @@
 type: article
 slug: what-are-home-row-mods
 locale: fr
-translates: '2f3b52686cb3'
+translates: '9a357b21848c'
 title: Que sont les modificateurs sur la rangée de repos ?
 summary: 'Les modificateurs sur la rangée de repos (home-row mods) donnent un second rôle aux lettres sous les doigts. Un appui bref sur A tape « a », un appui long donne Ctrl, Maj, Alt ou la touche système. Les mains ne bougent plus, mais taper vite peut déclencher un modificateur par erreur : les délais comptent donc.'
 description: 'Les home-row mods expliqués : touches tap-hold, mod-tap, ordres GACS et CAGS, déclenchements par erreur, et réglages dans QMK, ZMK, kanata et Karabiner.'
@@ -87,7 +87,11 @@ repris tel quel (Maj, Ctrl, GUI, Alt), car il surcharge l’auriculaire. Ce sont
 conventions, pas des règles : le bon ordre est celui qui met les modificateurs les
 plus utilisés sous les doigts les plus sûrs.
 
-## Pourquoi les utilise-t-on ?
+## En valent-ils la peine ?
+
+L’essai en vaut la peine quand les raccourcis occupent une grande part de la journée, quand le clavier
+a peu de touches ou quand ses coins semblent trop loin. Ils conviennent moins à qui tape vite, surtout
+de la prose, ou cherche un réglage qui marche du premier coup. Ceux qui les gardent donnent trois raisons.
 
 - **Moins d’étirements.** Un raccourci ne demande plus de tendre l’auriculaire vers un
   coin, et les deux mains restent sur la rangée de repos.
@@ -222,9 +226,9 @@ D’après la documentation de QMK, il n’existe pas de configuration parfaite 
 Elle propose comme point de départ un délai d’appui de 250 ms, avec Permissive Hold et les
 règles de la main opposée.
 
-## Faut-il un clavier programmable ?
+## Peut-on s’en servir sous Windows ou sur un Mac sans clavier spécial ?
 
-Non, mais cela aide. Ces modificateurs peuvent se trouver à deux endroits.
+Oui, avec un programme comme kanata ou Karabiner-Elements, mais un clavier programmable aide. Ces modificateurs peuvent se trouver à deux endroits.
 
 ### Dans le micrologiciel du clavier
 
@@ -254,19 +258,28 @@ retard. De plus, il ne fonctionne que sur les ordinateurs où il est installé.
 ### Que fait Ergoptia ?
 
 [Ergoptia](page:ergoptia), l’application gratuite qui accompagne la disposition
-[Ergopti](term:ergopti), a son propre moteur de tap-hold sur Windows, macOS et Linux. Voici
+[Ergopti](term:ergopti), a son propre moteur de tap-hold sur Windows, macOS et
+Linux {{data:platforms.ergoptia.linux.badge}}. Voici
 précisément ce qu’il fait :
 
-- **Il place les tap-holds autour des lettres, pas dessus.** Ses touches tap-hold sont au bord
-  du bloc des lettres : Verr. Maj, Tab, Échap, Maj, Ctrl, Alt, AltGr, Espace, Entrée, Retour
-  arrière et Suppr. Selon le système, les touches Windows, Commande, Option ou Fn s’y ajoutent.
-  Les lettres ne sont pas dans sa liste : il ne propose donc pas de modificateurs sur la rangée
-  de repos au sens classique. D’origine, Verr. Maj donne Entrée sur un appui bref et Ctrl quand
+- **Des modificateurs sur la rangée de repos, à activer.** Ils sont désactivés par défaut, car faire
+  attendre une lettre doit rester un choix. Une fenêtre les règle : l’ordre est d’abord GACS sur Windows et Linux, et CAGS
+  sur macOS. D’autres ordres, comme GASC, sont prêts à l’emploi, et chaque touche peut aussi recevoir un
+  modificateur au choix.
+- **Des protections contre les erreurs.** Par défaut, un modificateur n’agit que sur les touches de l’autre main.
+  Une lettre tapée juste après une autre reste toujours une lettre, de même qu’une touche tapée puis aussitôt
+  pressée de nouveau. Sinon, la lettre attend. Elle devient un modificateur si une touche de l’autre main est tapée
+  pendant ce temps, ou si l’appui dure assez longtemps. Chaque délai se change, et la fenêtre a un
+  champ d’essai qui dit, pour chaque lettre, ce qu’elle est devenue et pourquoi.
+- **Les Callum mods, pour ne jamais attendre.** Les lettres restent de simples lettres, et la rangée de repos donne
+  des [modificateurs rémanents](term:callum-mods) tant qu’une touche de couche est maintenue.
+- **Des tap-holds autour des lettres.** Ils ont leurs propres réglages, et se trouvent au bord du bloc des
+  lettres : Verr. Maj, Tab, Échap, Maj, Ctrl, Alt, AltGr, Espace, Entrée, Retour
+  arrière et Suppr. Selon le système, les touches Windows, Commande, Option ou Fn s’y ajoutent. D’origine, Verr. Maj donne Entrée sur un appui bref et Ctrl quand
   on la maintient (Commande sur macOS). La touche Alt gauche (Commande gauche sur macOS) donne
   Retour arrière sur un appui bref et une couche de navigation quand on la maintient. Chaque
   touche, chaque action et chaque délai se change depuis le menu.
-- **Un seul délai pour tout.** Le même seuil sépare l’appui bref de l’appui long sur toutes les
-  touches, {{data:tap_hold.ergoptia.default_activation_ms}} ms par défaut, tant qu’une touche
+- **Un seul délai pour ces touches-là.** Le même seuil y sépare l’appui bref de l’appui long, {{data:tap_hold.ergoptia.default_activation_ms}} ms par défaut, tant qu’une touche
   n’a pas reçu le sien.
 - **Windows et Linux.** Pour la plupart des touches, le moteur d’Ergoptia choisit l’appui long
   dès que la touche s’enfonce, si bien qu’un raccourci ou un clic marche tout de suite. Le
@@ -279,18 +292,18 @@ précisément ce qu’il fait :
   {{data:platforms.ergoptia.linux.badge}}, il lit le clavier par l’interface evdev du noyau et
   écrit par uinput.
 - **macOS.** Ergoptia écrit des règles pour Karabiner-Elements, qui traite les touches en dessous
-  du niveau des applications. Karabiner ne sait pas décider d’après l’ordre des relâchements :
-  sur macOS, les combinaisons très rapides sur les touches de frappe deviennent donc des appuis
-  brefs au lieu d’appuis longs.
+  du niveau des applications. Pour les touches qui entourent les lettres, ces règles ne tiennent pas compte de l’ordre des
+  relâchements. Les combinaisons très rapides sur les touches de frappe deviennent donc des appuis brefs.
 
 La [page des fonctions d’Ergoptia](page:ergoptia-features) montre les réglages d’origine de
-chaque système. Pour avoir des modificateurs sur les lettres elles-mêmes, l’outil adapté est un
-micrologiciel comme QMK ou ZMK, ou bien kanata.
+chaque système. Si le clavier utilise QMK ou ZMK, les modificateurs de son micrologiciel gardent un avantage sur tout logiciel : ils suivent le clavier
+sur chaque ordinateur.
 
 ## Par où commencer ?
 
 1. **Choisir un outil.** Si le clavier fonctionne avec QMK ou ZMK, autant se servir de son
-   micrologiciel. Sinon, on peut essayer kanata, ou Karabiner-Elements sur un Mac.
+   micrologiciel. Sinon, un logiciel fait l’affaire : Ergoptia, kanata, ou
+   Karabiner-Elements sur un Mac.
 2. **Choisir un ordre.** GACS sur Windows et Linux, CAGS sur macOS : c’est un point de départ
    courant, à reproduire en miroir sur les deux mains.
 3. **Partir de réglages prudents.** Le délai d’appui d’origine, ou un peu plus, convient pour
@@ -317,6 +330,6 @@ micrologiciel comme QMK ou ZMK, ou bien kanata.
 - Un micrologiciel (QMK, ZMK) fonctionne partout, avec un clavier compatible ; un logiciel
   (kanata, Karabiner-Elements) fonctionne avec n’importe quel clavier, sur l’ordinateur où il est
   installé.
-- [Ergoptia](page:ergoptia) propose des tap-holds sur les touches qui entourent les lettres, sur
-  Windows, macOS et Linux {{data:platforms.ergoptia.linux.badge}}, mais pas sur les lettres
-  elles-mêmes.
+- [Ergoptia](page:ergoptia) propose ces modificateurs sur Windows, macOS et Linux
+  {{data:platforms.ergoptia.linux.badge}}, désactivés par défaut, et les [Callum mods](term:callum-mods) pour ne
+  jamais attendre.

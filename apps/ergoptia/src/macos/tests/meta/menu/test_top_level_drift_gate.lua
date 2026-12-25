@@ -33,6 +33,7 @@ local native_hotstrings_caption = nil
 -- manifest id it stands for. An id the manifest declares for macOS and this
 -- table does not know fails the gate: it has to be named here to be compared.
 local TITLE_KEYS = {
+	accessibility_missing = "menu.accessibility.missing",
 	keyboard_layout = "menu.layout.title",
 	ergopti_studio  = "menu.studio.title",
 	typing_trainer  = "menu.typing_trainer.title",
@@ -259,6 +260,19 @@ local function render_root(manifest_text, paused, command_actions)
 	return rows, lines
 end
 
+--- Renders the root as a Mac without the Accessibility permission draws it, the
+--- one state in which every row the manifest declares for macOS shows.
+--- @param manifest_text string Manifest JSON text.
+--- @return table rows, table lines As render_root().
+local function render_whole_root(manifest_text)
+	local Gate = require("keyboard.adapters.event_tap_gate")
+	Gate.close("drift gate")
+	local outcome = table.pack(pcall(render_root, manifest_text))
+	Gate.open("drift gate")
+	if not outcome[1] then error(outcome[2], 0) end
+	return outcome[2], outcome[3]
+end
+
 --- Strips a leading symbol token (emoji, arrow) and its spaces from a label.
 --- Reload and Quit replace the catalogue's emoji with a menubar-safe symbol, so
 --- the words are what identifies the row.
@@ -276,6 +290,9 @@ end
 local function id_of(row)
 	if row.title == "-" then return SEPARATOR end
 	local title = without_symbol(tostring(row.title))
+	-- A feature waiting for the Accessibility permission carries the warning dot.
+	local dot = " " .. tostring(require("menu.ui.title_status").dot("warming"))
+	if title:sub(-#dot) == dot then title = title:sub(1, -#dot - 1) end
 	local i18n = require("core.i18n.engine.i18n")
 	for id, key in pairs(TITLE_KEYS) do
 		local captions = {key, without_symbol(i18n.get(key))}
@@ -336,13 +353,18 @@ helpers.describe("menu drift gate (macOS): the tray root is the manifest's top l
 	end)
 
 	helpers.it("the shipped manifest renders in its declared order", function()
-		local rows, lines = render_root(raw)
+		local rows, lines = render_whole_root(raw)
 		assert_same_order(rows, project_for_hs(top_level), "shipped manifest")
 		local missing = {}
 		for _, line in ipairs(lines) do
 			if line:find("No builder for top-level row", 1, true) then missing[#missing + 1] = line end
 		end
 		helpers.assert_eq(#missing, 0, "rows with no builder: " .. table.concat(missing, " | "))
+	end)
+
+	helpers.it("a granted permission draws neither its row nor its separator (accessibility-rows)", function()
+		local first = id_of(render_root(raw)[1])
+		helpers.assert_true(first ~= "accessibility_missing" and first ~= SEPARATOR, "the tray opens with a feature")
 	end)
 
 	helpers.it("a reordered manifest reorders the tray, separators included", function()
@@ -355,7 +377,7 @@ helpers.describe("menu drift gate (macOS): the tray root is the manifest's top l
 		local expected = project_for_hs(shuffled)
 		helpers.assert_true(expected[1] ~= project_for_hs(top_level)[1],
 			"the shuffled top level must start with a different row")
-		local rows = render_root(with_top_level(raw, shuffled))
+		local rows = render_whole_root(with_top_level(raw, shuffled))
 		assert_same_order(rows, expected, "shuffled manifest")
 	end)
 

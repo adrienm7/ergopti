@@ -13,7 +13,8 @@
  * 1. The load check comes first and alone: a reserved word or a missing include
  *    stops the whole suite from loading, and three /validate runs show it in
  *    seconds. /validate is itself checked against a valid and a broken script
- *    before its answer is believed.
+ *    before its answer is believed. Asked for alone, the load check also starts
+ *    the real driver in three user states (lib/wine-boot.cjs).
  * 2. Files are cut into small batches served to one desktop per worker. A batch
  *    that aborts or stalls keeps the results it wrote; the file that ended it is
  *    replayed alone and the others without it, so one crash hides no neighbour. The tests of that
@@ -48,6 +49,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const wine = require('./lib/wine-host.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
+const { bootDriver } = require('./lib/wine-boot.cjs');
 const { seeded, shuffled } = require('./lib/stress-plan.cjs');
 const {
 	E2E_RUNNER,
@@ -66,6 +68,8 @@ const ENTRY_POINTS = [
 const LOAD_TIMEOUT_MS = 60000;
 // Loading the suite costs about 6 s, so a batch must hold clearly more work.
 const BATCH_FILES = 60;
+// Runs the tests given to runFiles in the order given.
+const LISTED = 'listed';
 const POLL_MS = 250;
 // The files of a menu change and every meta test take 450 s on 4 idle cores; the
 // Lua suites that run beside them in a pre-push check took them past 600 s.
@@ -184,6 +188,7 @@ async function loadCheck(session, driver) {
  * Runs some test files in one AutoHotkey process. The end-to-end runner is its
  * own single file and takes no --files list.
  * @param {object[]|null} only The tests to run; null runs every test of the files.
+ * @param {number|string} [shuffle] The seed of the order, or LISTED for the order of only.
  * @returns {Promise<{tests: object[], empty: boolean, stopped: string|null, status: number|null, output: string}>}
  */
 async function runFiles(session, desktop, tests, files, only, deadline, shuffle) {
@@ -201,7 +206,7 @@ async function runFiles(session, desktop, tests, files, only, deadline, shuffle)
 				: [RUNNER, `--files=${wine.windowsPath(at('files.txt'))}`]),
 			`--dump-plan=${wine.windowsPath(at('plan.tsv'))}`,
 			...(only ? [`--list=${wine.windowsPath(at('names.txt'))}`] : []),
-			...(shuffle ? [`--shuffle=${shuffle}`] : [])
+			...(shuffle === LISTED ? ['--list-order'] : shuffle ? [`--shuffle=${shuffle}`] : [])
 		],
 		{
 			cwd: tests,
@@ -370,7 +375,9 @@ async function main() {
 	try {
 		// The end-to-end runner reports its own load failure.
 		const failures = options.e2e ? [] : await loadCheck(session, driver);
-		for (const { file, output } of failures) console.error(`\n${file} does not load:\n${output}`);
+		if (options['load-check'] && failures.length === 0)
+			failures.push(...(await bootDriver(session, driver, (...run) => runAhk(session, ...run))));
+		for (const { file, output } of failures) console.error(`\n${file} fails:\n${output}`);
 		const report = (content) => {
 			if (options.report)
 				fs.writeFileSync(
@@ -398,7 +405,7 @@ async function main() {
 	}
 }
 
-module.exports = { allFiles };
+module.exports = { BATCH_FILES, LISTED, allFiles, runFiles };
 
 if (require.main === module)
 	main().then(

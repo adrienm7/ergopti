@@ -14,7 +14,7 @@
 
 <svelte:head>{@html data.head}</svelte:head>
 
-<article class="wrap reference">
+<article class="wrap reference" data-pagefind-filter="section:docs">
 	<header>
 		<p class="crumb"><a {...link(ROUTES.developers)}>{t('nav.developers')}</a></p>
 		<h1>{data.name}</h1>
@@ -25,12 +25,12 @@
 		</p>
 	</header>
 
-	{#if data.board}<LiveBoard svg={data.board} />{/if}
+	{#if data.board}<LiveBoard {...data.board} />{/if}
 
 	{#each data.sections as { heading, html } (heading)}
 		<section>
 			<h2>{heading}</h2>
-			<div class="prose">{@html html}</div>
+			<div class="prose readme">{@html html}</div>
 		</section>
 	{/each}
 
@@ -92,6 +92,7 @@
 		.reference {
 			display: grid;
 			gap: 3rem;
+			/* A long line of code wraps in its box, it does not widen the page. */
 			grid-template-columns: minmax(0, 1fr);
 			padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem) var(--band);
 		}

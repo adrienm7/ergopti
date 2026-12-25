@@ -214,6 +214,27 @@ end))
 
 helpers.describe("the real macOS tray: every submenu reaches the menu bar populated", LayoutFixture.scoped(function()
 	local MENU, LINES, BUILD_ERROR = build_tray()
+	-- The same tray while the Accessibility permission is missing.
+	local Gate = require("keyboard.adapters.event_tap_gate")
+	Gate.close("tray fixture")
+	local WAITING_MENU, _, WAITING_ERROR = build_tray()
+	Gate.open("tray fixture")
+
+	helpers.it("names the missing permission on every feature that waits for it (accessibility-rows)", function()
+		helpers.assert_nil(WAITING_ERROR, "the tray must build without the permission")
+		local get = require("core.i18n.engine.i18n").get
+		helpers.assert_eq(WAITING_MENU[3].title, get("menu.accessibility.missing"), "the steps come first")
+		local reasons = require("tests.support.accessibility_rows").reasons
+		for _, name in ipairs({ "hotstrings", "shortcuts", "gestures", "metrics", "llm" }) do
+			local key = "menu." .. name .. ".title"
+			local found, dotted = reasons(WAITING_MENU, key)
+			helpers.assert_eq(found, 1, key .. " says why it waits")
+			-- The AI title keeps the dot of its backend, which runs without it.
+			helpers.assert_true(dotted or name == "llm", key .. " carries the warning dot")
+			helpers.assert_eq((reasons(MENU, key)), 0, key .. " says nothing once it is granted")
+		end
+		helpers.assert_eq((reasons(WAITING_MENU, "menu.tapholds.title")), 0, "the remap engine does not wait")
+	end)
 	helpers.it("builds without raising", function()
 		helpers.assert_nil(BUILD_ERROR, "Builder.generate raised over the real menu modules")
 		helpers.assert_true(type(MENU) == "table" and #MENU > 0, "the tray must not be empty")
@@ -271,7 +292,7 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 		local untagged = {}
 		for _, key in ipairs(read("tests/corpus/menu/menu_item_ref_untagged.json").hs) do untagged[key] = true end
 		local found = {}
-		walk(MENU, function(row)
+		local function collect(row)
 			local tag = ManifestMenu.row_ref(row)
 			if tag then
 				found[(tag:gsub("=.*$", ""))] = true
@@ -279,7 +300,10 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 				helpers.assert_true(type(row.fn) == "function" or type(row.menu) == "table" or row.disabled == true,
 					tag .. " runs, opens its values, or is greyed")
 			end
-		end)
+		end
+		walk(MENU, collect)
+		-- The row of the missing permission is drawn only by the waiting tray.
+		collect(WAITING_MENU[3])
 		local drawn, missing = 0, {}
 		for _, entry in ipairs(Ref.bindable_rows(read("menu/data/menu_manifest.json"))) do
 			if Ref.for_platform(entry.item, "hs") or entry.item.unavailable == "grey" then

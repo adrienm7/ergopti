@@ -3,11 +3,10 @@
 --- ==============================================================================
 --- MODULE: Typed-Text At-Rest Migration (Hammerspoon)
 --- DESCRIPTION:
---- macOS counterpart of linux/metrics/engine/privacy/text_migration.lua. Converts
---- events_typing rows that were ALREADY stored before the at-rest setting
---- changed: ticking "Chiffrement" wrapped only the rows written from that point
---- on, so a user with a year of logs enabled a setting that left every one of
---- those rows in clear. Unticking it had the mirror defect.
+--- macOS counterpart of linux/metrics/engine/privacy/text_migration.lua. Seals
+--- the rows stored before the vault opened, in clear or under the former key:
+--- the history of a former version, and what was typed while the Keychain did
+--- not answer.
 ---
 --- WHAT IS HERE AND WHAT IS SHARED:
 --- The state machine — cursor discipline, the fail-closed rule, idempotence —
@@ -32,7 +31,7 @@
 --- restart, and the meta row that names the vault is written only at its end.
 ---
 --- FEATURES & RATIONALE:
---- 1. Cancellable. The scheduled handle is kept so the menu can stop a pass; the
+--- 1. Cancellable. The scheduled handle is kept so a stop can end a pass; the
 ---    stored cursor makes that a pause rather than a revert.
 --- 2. No direct OS API. The SQLite calls live in sqlite_writer, which already
 ---    owns the handle, and the scheduling goes through the timer adapter — so

@@ -24,9 +24,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const Verdict = require('./lib/change-verdict.cjs');
-const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
-const { loadInventory } = require('./lib/js-feature-inventory.cjs');
+const { PROBES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
+const { HOST_PREREQUISITES, loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { writeJournal } = require('./lib/journal-fixture.cjs');
 const { baseLuaPaths } = require('./lib/change-baseline.cjs');
 const { APP_ROOT } = require('./lib/change-features.cjs');
@@ -71,6 +72,43 @@ assert.deepEqual(
 	['new'],
 	'a check the base does not have cannot be pre-existing'
 );
+
+// The push of 2026-12-24 passed with two stale generated files: something in the
+// run had regenerated them, so the red drift check was green when run again.
+verdict = Verdict.classifyFailures({
+	failed: ['drift'],
+	requiresOf: none,
+	missing: none,
+	retry: () => [],
+	baseline: () => ({ failed: [], unknown: [] }),
+	changedFiles: () => ['generated.json']
+});
+assert.deepEqual(verdict.blocking, ['drift'], 'a pass on files the run changed excuses nothing');
+assert.deepEqual(verdict.passedAlone, []);
+assert.ok(
+	Verdict.describeVerdict(verdict).some((line) => line.includes('generated.json')),
+	'the changed files are named'
+);
+{
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tracked-files-'));
+	const git = (...args) =>
+		assert.equal(spawnSync('git', args, { cwd: root, encoding: 'utf8' }).status, 0);
+	try {
+		for (const name of ['edited', 'stale', 'kept']) fs.writeFileSync(path.join(root, name), 'old');
+		git('init', '--quiet');
+		git('add', '--all');
+		git('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '--quiet', '-m', 'base');
+		fs.writeFileSync(path.join(root, 'edited'), 'by the user, before the gates');
+		const changed = Verdict.watchTrackedFiles(root);
+		fs.writeFileSync(path.join(root, 'untracked'), 'a report');
+		assert.deepEqual(changed(), [], 'an edit made before the gates is not theirs');
+		fs.writeFileSync(path.join(root, 'stale'), 'regenerated');
+		fs.writeFileSync(path.join(root, 'edited'), 'and again');
+		assert.deepEqual(changed().sort(), ['edited', 'stale']);
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
+}
 
 let baselineCalls = 0;
 verdict = Verdict.classifyFailures({
@@ -119,6 +157,26 @@ assert.deepEqual(
 	'hosted CI must provide every prerequisite, so it never skips a red'
 );
 assert.throws(() => missingPrerequisites(['ruby'], { hostedCi: false, probes: absentProbes }));
+
+for (const name of HOST_PREREQUISITES)
+	assert.equal(typeof PROBES[name], 'function', `${name} may be declared, so it has a probe`);
+
+// With nothing on PATH, each command probe says what is missing. The runner's Node
+// stands in for a present python: only the name on PATH counts.
+const emptyFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-verdict-path-'));
+const realPath = process.env.PATH;
+try {
+	process.env.PATH = emptyFolder;
+	for (const command of ['lua', 'luajit', 'makensis', 'python', 'llvm', 'go'])
+		assert.match(PROBES[command](), /^no working .+ on PATH$/, command);
+	const suffix = process.platform === 'win32' ? '.exe' : '';
+	fs.copyFileSync(process.execPath, path.join(emptyFolder, `python${suffix}`));
+	assert.equal(PROBES.python(), null, 'any interpreter name serves a check that looks for one');
+	assert.notEqual(PROBES.python3(), null, 'a check that starts python3 needs that name');
+} finally {
+	process.env.PATH = realPath;
+	fs.rmSync(emptyFolder, { recursive: true, force: true });
+}
 
 const features = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-verdict-inventory-'));
 try {

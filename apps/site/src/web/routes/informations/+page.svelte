@@ -1,6 +1,6 @@
 <!-- apps/site/src/web/routes/informations/+page.svelte -->
 
-<!-- Former address of the page, now under the Disposition Ergopti section. -->
+<!-- Former address: the French page of the new site that replaced it. -->
 
 <script>
 	import LegacyRedirect from '#lib/components/LegacyRedirect.svelte';

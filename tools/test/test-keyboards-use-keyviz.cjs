@@ -168,6 +168,18 @@ const DISPLAYS = Object.freeze([
 		pages: [`${LAB_UI}/keyboard_map/index.html`]
 	},
 	{
+		id: 'app-home-row',
+		file: `${LAB_UI}/home_row/script.js`,
+		mounts: LAB_DRAW,
+		pages: [`${LAB_UI}/home_row/index.html`]
+	},
+	{
+		id: 'app-keyboards-editor',
+		file: `${LAB_UI}/keyboards_editor/script.js`,
+		mounts: LAB_DRAW,
+		pages: [`${LAB_UI}/keyboards_editor/index.html`]
+	},
+	{
 		id: 'site-keyboard',
 		file: `${SITE}/lib/keyboard/SiteKeyboard.svelte`,
 		mounts: /import \{ mountKeyviz \} from '@ergopti\/keyviz';[\s\S]*\bmountKeyviz\(/,
@@ -183,7 +195,21 @@ const DISPLAYS = Object.freeze([
 	},
 	{
 		id: 'site-picture',
-		file: `${SITE}/lib/server/data.server.js`,
+		file: `${SITE}/lib/server/layout-keys.server.js`,
+		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
+		pages: [],
+		page: []
+	},
+	{
+		id: 'site-learn-figures',
+		file: `${SITE}/lib/server/learn-keyboards.server.js`,
+		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
+		pages: [],
+		page: []
+	},
+	{
+		id: 'site-layout-page',
+		file: `${SITE}/lib/server/layouts.server.js`,
 		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
 		pages: [],
 		page: []

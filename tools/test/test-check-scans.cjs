@@ -7,6 +7,9 @@
  * On 2026-12-23 a new .ahk file with a typed delay passed two pre-push hooks and
  * turned dev red: the timer inventory reads the whole driver, names no file, and
  * so was never picked. A file planted in each folder a check scans must pick it.
+ * The next day a page of a folder of four files did the same: folders under five
+ * files were left out of the record. Every file read is now recorded, and a check
+ * that opens one its record leaves out is refused.
  * ==============================================================================
  */
 
@@ -14,12 +17,18 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { expand, REPO_ROOT } = require('#paths');
+const { expand, rel, REPO_ROOT } = require('#paths');
 const Scans = require('./lib/check-scans.cjs');
 const { APP_ROOT, loadInventory } = require('./lib/change-features.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
 const { changeCheckIds } = require('./verify-change.cjs');
-const { filesRead, scannedFolders, unscannedFolders, census } = require('./record-check-scans.cjs');
+const fs = require('node:fs');
+const os = require('node:os');
+const { spawnSync } = require('node:child_process');
+const Guard = require('./lib/read-guard.cjs');
+const Modules = require('./lib/module-reads.cjs');
+const Recorder = require('./record-check-scans.cjs');
+const { filesRead, knownPlaces, mayReadAdded, readEntries, census } = Recorder;
 
 const record = Scans.readRecord();
 const checks = loadInventory(REPO_ROOT).checks.filter((check) => check.always !== true);
@@ -32,24 +41,44 @@ for (const [driver, extension] of [
 	['macos', 'lua'],
 	['linux', 'lua']
 ])
-	assert.ok(
-		chosen(`${APP_ROOT}/${driver}/core/planted/new.${extension}`).has(TIMERS),
-		`a new ${driver} file runs the timer inventory`
-	);
+	for (const folder of ['core', 'planted'])
+		assert.ok(
+			chosen(`${APP_ROOT}/${driver}/${folder}/new.${extension}`).has(TIMERS),
+			`a new ${driver} file in ${folder} runs the timer inventory`
+		);
 
-// 2/ Every check, for a new file of every folder it was seen scanning.
+// 2/ Every check, for a new file of every folder it was seen scanning, and for one of
+// every name it reads wherever it is.
+const plantedFor = (scan) => {
+	if (Scans.isName(scan)) return `planted/${path.posix.basename(scan)}`;
+	if (!Scans.isPattern(scan)) return expand(scan);
+	return `${expand(path.posix.dirname(scan))}/planted/new${path.posix.basename(scan).slice(1)}`;
+};
 let planted = 0;
 for (const { id } of checks)
 	for (const scan of record.checks[id]?.scans ?? []) {
-		const file = `${expand(path.posix.dirname(scan))}/planted/new${path.posix.basename(scan).slice(1)}`;
+		const file = plantedFor(scan);
 		const [check] = checks.filter((one) => one.id === id);
 		const picked = Scans.checksScanning([check], [file], checkSources);
-		// An entry gone stale is judged by the source, which must name the extension.
-		const stale = Scans.sourceHash(checkSources(check)) !== record.checks[id].source;
-		assert.ok(picked.length === 1 || stale, `${file} runs ${id}`);
+		assert.equal(picked.length, 1, `${file} runs ${id}`);
 		planted++;
 	}
 assert.ok(planted > 1000, `${planted} files planted`);
+
+// The page of the small folder, and a module no check names.
+const idOf = (script) => checks.find(({ args }) => args[0]?.endsWith(`/${script}`)).id;
+assert.ok(
+	chosen(expand('{lab.ui}/layout_optimizer/optimizer_markup.js')).has(
+		idOf('test-studio-semantic-html.cjs')
+	)
+);
+
+// The registration file of a module that does not exist yet: the check that reads each
+// of them listed them one by one, and a push of 45 minutes was refused for the next.
+assert.ok(
+	chosen(`${rel('packages')}/planted/module.json`).has(idOf('test-commit-identity.cjs')),
+	'a new module runs the check that reads every module.json'
+);
 
 // 3/ A stale entry, a missing one, a folder that moved and a new place are judged by
 // the source: it lists folders and names the extension, or it is left out.
@@ -61,8 +90,8 @@ const WINDOWS = `${APP_ROOT}/windows`;
 const place = `${WINDOWS}/core/*.ahk`;
 const file = `${WINDOWS}/core/new.ahk`;
 const elsewhere = `${WINDOWS}/ai/new.ahk`;
-const pick = (entry, one, unscanned = []) =>
-	Scans.createSelection({ checks: entry ? { scanner: entry } : {}, unscanned })(
+const pick = (entry, one, known = []) =>
+	Scans.createSelection({ checks: entry ? { scanner: entry } : {}, known })(
 		[scanner],
 		[one],
 		() => sources
@@ -73,53 +102,210 @@ assert.ok(!pick(fresh, elsewhere, [`${WINDOWS}/ai/*.ahk`]), 'a place it does not
 assert.ok(pick(fresh, elsewhere), 'a place nobody had seen');
 assert.ok(pick(undefined, file), 'no entry');
 assert.ok(pick({ ...fresh, source: 'old' }, elsewhere, [place]), 'a changed check');
+const page = `${WINDOWS}/core/page.html`;
+assert.ok(pick({ ...fresh, scans: [page] }, page), 'one file');
+assert.ok(
+	!pick({ ...fresh, scans: [page] }, `${WINDOWS}/core/other.html`, [`${WINDOWS}/core/*.html`])
+);
+assert.ok(pick({ source: 'old', scans: [page] }, page), 'what a changed check read before');
 assert.ok(pick({ ...fresh, scans: [`${WINDOWS}/gone/*.ahk`] }, file), 'a moved folder');
 assert.ok(!pick(undefined, `${WINDOWS}/core/new.toml`), 'another extension');
 
-// 4/ A helper that lists folders is part of what an entry stands for; others are not.
-const helper = (source) => Scans.sourceHash([...sources, { depth: 1, source }]);
-assert.notEqual(helper('fs.readdirSync(a)'), helper('fs.readdirSync(b)'));
-assert.equal(helper('const A = 1;'), helper('const A = 2;'));
+// 4/ An entry stands for the check's own scripts, not for the helpers they load: the
+// push that edits a helper picks those checks by its name, and the guard judges them.
+const hashOf = (depth, source) =>
+	Scans.sourceHash([
+		{ depth: 0, source: 'own' },
+		{ depth, source }
+	]);
+assert.equal(hashOf(1, 'fs.readdirSync(a)'), hashOf(1, 'fs.readdirSync(b)'));
+assert.notEqual(hashOf(0, 'a'), hashOf(0, 'b'));
 
 // 5/ What strace writes: reads of any program count, copies, writes and listings do not.
 const inside = (name) => `${REPO_ROOT}/${name}`;
 const line = (pid, name, flags = 'O_RDONLY|O_CLOEXEC') =>
 	`${pid}  openat(AT_FDCWD<${REPO_ROOT}>, "${name}", ${flags}) = 3<${inside(name)}>`;
-assert.deepEqual(
-	filesRead(
-		[
-			'7  execve("/usr/bin/python3", ["python3", "x.py"], 0x7f /* 9 vars */) = 0',
-			line(7, 'a.py'),
-			line(7, 'folder', 'O_RDONLY|O_DIRECTORY'),
-			line(7, 'written.txt', 'O_WRONLY|O_CREAT'),
-			'8  execve("/usr/bin/cp", ["cp", "-r"], 0x7f /* 9 vars */) = 0',
-			line(8, 'copied.lua'),
-			'9  execve("/usr/bin/git", ["git", "grep", "x"], 0x7f /* 9 vars */) = 0',
-			line(9, 'grepped.lua'),
-			'9  openat(AT_FDCWD</tmp>, "/etc/hosts", O_RDONLY) = 4</etc/hosts>'
-		].join('\n')
-	),
-	['a.py', 'grepped.lua']
+const TRACE = [
+	'7  execve("/usr/bin/python3", ["python3", "x.py"], 0x7f /* 9 vars */) = 0',
+	line(7, 'a.py'),
+	line(7, 'R\\303\\251sultats.jpg'),
+	line(7, 'folder', 'O_RDONLY|O_DIRECTORY'),
+	line(7, 'written.txt', 'O_WRONLY|O_CREAT'),
+	'8  execve("/usr/bin/cp", ["cp", "-r"], 0x7f /* 9 vars */) = 0',
+	line(8, 'copied.lua'),
+	'9  execve("/usr/bin/git", ["git", "grep", "x"], 0x7f /* 9 vars */) = 0',
+	`7  openat(AT_FDCWD<${REPO_ROOT}>, "cut.lua", O_RDONLY <unfinished ...>`,
+	line(9, 'grepped.lua'),
+	// The packages of the checkout whose node_modules a worktree links.
+	'7  openat(AT_FDCWD</tmp>, "b.js", O_RDONLY) = 4</main/shared/b.js>',
+	`7  <... openat resumed>)             = 21<${inside('cut.lua')}>`,
+	'9  openat(AT_FDCWD</tmp>, "/etc/hosts", O_RDONLY) = 4</etc/hosts>'
+];
+const traced = filesRead(TRACE, [REPO_ROOT, '/main']).then((files) =>
+	assert.deepEqual(files, ['a.py', 'Résultats.jpg', 'grepped.lua', 'shared/b.js', 'cut.lua'])
 );
 
-// 6/ A folder counts when nearly all of it was read, the highest such one alone.
+// 6/ A folder counts when most of it was read, the highest such one alone; a file outside
+// one counts by itself, however few they are.
 const tree = ['a', 'b', 'c', 'd', 'e', 'f'].flatMap((name) => [
 	`planted/one/${name}.ahk`,
 	`planted/two/${name}.ahk`
 ]);
 const all = census(tree);
-assert.deepEqual(scannedFolders(tree, all), ['planted/*.ahk']);
+assert.deepEqual(readEntries(tree, all), ['planted/*.ahk']);
 assert.deepEqual(
-	scannedFolders(
+	readEntries(
 		tree.filter((name) => name.includes('/one/')),
 		all
 	),
 	['planted/one/*.ahk']
 );
-assert.deepEqual(scannedFolders(tree.slice(0, 3), all), [], 'a few files it names');
-assert.deepEqual(unscannedFolders([...tree, 'top.ahk'], ['planted/one/*.ahk']), [
-	'*.ahk',
+assert.deepEqual(readEntries(['planted/one/a.ahk', 'top.ahk'], all), [
+	'planted/one/a.ahk',
+	'top.ahk'
+]);
+const small = ['planted/ui/a.js', 'planted/ui/b.js', 'planted/ui/_generated/c.js'];
+assert.deepEqual(
+	readEntries(small.slice(0, 2), census(small)),
+	['planted/ui/a.js', 'planted/ui/b.js'],
+	'a small folder with a part left out'
+);
+assert.deepEqual(knownPlaces([...tree, 'top.ahk']), [
+	'./*.ahk',
+	'planted/one/*.ahk',
 	'planted/two/*.ahk'
 ]);
+assert.ok(mayReadAdded(sources, ['planted/three/*.ahk']), 'a folder added since is looked at');
+assert.ok(!mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/*.ahk']), 'held already');
+assert.ok(mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/one/*.ahk']));
+assert.ok(!mayReadAdded(sources, ['planted/three/*.toml']) && !mayReadAdded(sources, []));
 
-console.log(`[OK] ${planted} planted files each run the check that scans their folder.`);
+// 6a/ The files of one name are said once when nearly all of them were read.
+const modules = ['a', 'b', 'c', 'd'].map((name) => `planted/${name}/module.json`);
+const others = ['planted/a/x.json', 'planted/b/x.json', 'planted/c/y.json'];
+const namesOf = (scans, tracked = [...modules, ...others]) =>
+	Recorder.withNames(scans, Recorder.byName(tracked));
+assert.deepEqual(namesOf([...modules, others[0]]), ['**/module.json', others[0]]);
+assert.deepEqual(namesOf(modules.slice(1)), ['**/module.json'], 'most of them');
+assert.deepEqual(namesOf(modules.slice(2)), modules.slice(2), 'half of them');
+assert.deepEqual(namesOf(others.slice(0, 2)), others.slice(0, 2), 'two may share a name by chance');
+assert.deepEqual(
+	namesOf(['planted/a/*.json', ...modules.slice(1)]),
+	['**/module.json', 'planted/a/*.json'],
+	'those of a whole folder count, and the folder stays'
+);
+assert.deepEqual(namesOf(['**/module.json', others[0]]), ['**/module.json', others[0]]);
+
+// 6b/ An entry is incomplete once a script it holds loads a module it leaves out: the
+// check that runs the script did not change, so its own source says nothing.
+const program = rel('tools.ci', 'program.cjs');
+const loaded = Modules.modulesOf(
+	program,
+	"const a = require('./added.cjs');\nconst b = require('node:fs');\n\tconst c = require('./late.cjs');"
+);
+assert.deepEqual(loaded, [rel('tools.ci', 'added.cjs')], 'what it loads as it starts');
+const lacks = (scans, source = '') =>
+	Modules.unrecordedModules({ scans }, [{ source }], (name) => (name === program ? loaded : []));
+assert.deepEqual(lacks([program]), loaded);
+assert.deepEqual(lacks([program, loaded[0]]), [], 'recorded by its path');
+assert.deepEqual(lacks([program, rel('tools.ci', '*.cjs')]), [], 'recorded by its folder');
+assert.deepEqual(lacks([program], 'runs added.cjs'), [], 'named by the check');
+assert.deepEqual(lacks([rel('tools.ci', 'other.cjs')]), [], 'a script the check never opened');
+const [first, second] = [loaded[0], rel('tools.lib', 'second.cjs')];
+const chain = { [program]: [first], [first]: [second], [second]: [first] };
+assert.deepEqual(
+	Modules.unrecordedModules(
+		{ scans: [program] },
+		[{ source: 'names added.cjs' }],
+		(name) => chain[name] ?? []
+	),
+	[second],
+	'what a module of this branch loads, though the check names the module'
+);
+// Nor does its source speak of a file added beside those it reads by their paths.
+const scripts = (...names) => names.map((name) => rel('tools.ci', `${name}.py`));
+const beside = new Map([[scripts('new')[0], scripts('a', 'b', 'c')]]);
+const joins = (...names) => Modules.unrecordedNeighbours({ scans: scripts(...names) }, beside);
+assert.deepEqual(joins('a', 'b'), scripts('new'), 'it reads most of them');
+assert.deepEqual(joins('a'), [], 'one of three is a file it names');
+assert.deepEqual(joins('a', 'b', 'new'), [], 'already recorded');
+assert.deepEqual(joins('*'), [], 'the folder is recorded');
+assert.deepEqual(
+	Modules.unrecordedNeighbours({ scans: [] }, new Map([['planted/new.py', []]])),
+	[],
+	'the first file of its folder is judged by the sources'
+);
+// The file added beside them loads one more, which the same record must hold too.
+assert.deepEqual(
+	Modules.unrecorded({ scans: scripts('a', 'b') }, [], {
+		addedModules: (file) => (file === program ? loaded : []),
+		beside: new Map([[program, scripts('a', 'b', 'c')]])
+	}),
+	[program, ...loaded],
+	'one record leaves nothing to a second'
+);
+// So is no entry of this branch, or the guard of the whole suite says it much later.
+const branch = { addedModules: Modules.createAddedModules(), beside: Modules.addedBeside() };
+const lacking = checks.flatMap((check) =>
+	Modules.unrecorded(record.checks[check.id] ?? { scans: [] }, checkSources(check), branch).map(
+		(file) => `${check.id} reads ${file}`
+	)
+);
+assert.deepEqual(lacking, [], 'run npm run record:check-scans');
+
+// 7/ The record is JSON with one line for each check.
+const text = Recorder.recordText({ description: 'd', known: ['./*.md'], checks: { a: fresh } });
+assert.deepEqual(JSON.parse(text), {
+	description: 'd',
+	known: ['./*.md'],
+	checks: { a: fresh }
+});
+assert.equal(text.split('\n').filter((row) => row.includes(fresh.source)).length, 1);
+
+// 8/ A check that opens a tracked file nothing would run it for is refused.
+const SCRIPT = rel('tools.test', 'reader.cjs');
+const MODULE = rel('tools.lib', 'text-escape.cjs');
+const reader = { id: 'reader', args: [SCRIPT] };
+const repository = {
+	tracked: new Set(['a.lua', 'b.lua', 'package.json', SCRIPT]),
+	selects: (check, name) => name === 'a.lua'
+};
+const omitted = (...read) => Guard.omittedReads(reader, read, repository);
+assert.deepEqual(omitted('a.lua', 'b.lua'), ['b.lua']);
+assert.deepEqual(omitted('a.lua', 'untracked.lua', 'package.json', SCRIPT), []);
+assert.equal(Guard.createReadGuard('/nowhere', 'win32'), null, 'the record is made on Linux');
+
+const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'read-guard-'));
+try {
+	// The reads of a child count, through each way Node opens a file.
+	const script = `
+		const fs = require('node:fs');
+		fs.readFileSync('TODO.md');
+		fs.closeSync(fs.openSync('AGENTS.md', 'r'));
+		fs.promises.readFile('README.md');
+		require('node:child_process').spawnSync(process.execPath, ['-e',
+			"require('./${MODULE}')"]);`;
+	const guard = Guard.createReadGuard(folder, 'linux');
+	const environment = guard.environment(reader);
+	const child = spawnSync(process.execPath, ['-e', script], {
+		cwd: REPO_ROOT,
+		env: environment,
+		encoding: 'utf8'
+	});
+	assert.equal(child.status, 0, child.stderr);
+	const seen = Guard.watchedReads(environment.ERGOPTI_READ_WATCH);
+	for (const name of ['TODO.md', 'AGENTS.md', 'README.md', MODULE])
+		assert.ok(seen.includes(name), `${name} was seen`);
+	assert.match(
+		guard.refusalOf(reader),
+		/read files[^]*TODO\.md[^]*npm run record:check-scans -- reader/
+	);
+	guard.environment(reader);
+	assert.equal(guard.refusalOf(reader), null, 'nothing read');
+	guard.environment(reader);
+	assert.equal(guard.refusalOf({ ...reader, always: true }), null, 'it runs for every change');
+} finally {
+	fs.rmSync(folder, { recursive: true, force: true });
+}
+
+traced.then(() => console.log(`[OK] ${planted} planted files each run the check that reads them.`));

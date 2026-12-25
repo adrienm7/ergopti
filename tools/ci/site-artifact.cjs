@@ -35,7 +35,10 @@ const APP_PAGES = [
 	'text-expansion',
 	'text-expansion/french-autocorrection',
 	'text-expansion/variables',
+	'keys',
+	'actions',
 	'ai',
+	'statistics',
 	'settings',
 	'help'
 ].map((page) => `/${products.name('app', 'route')}/${page}`);
@@ -44,61 +47,58 @@ const APP_PAGES = [
 // are redirects that site-structure.playwright.cjs exercises.
 /** The legal pages: in no build before their publisher approves them. */
 const LEGAL_ROUTES = require(repoPaths.abs('site', 'content/legal/facts.json')).reviewed
-	? ['/legal/notice', '/legal/privacy', '/legal/licences']
+	? ['/legal/notice', '/legal/privacy', '/legal/connections', '/legal/licences']
 	: [];
+/** The pages that compare two layouts. */
+const PAIR_ROUTES = require(repoPaths.abs('site', 'content/compare/pairs.json')).pairs.map(
+	({ layouts }) => `/compare/${layouts.join('-vs-')}`
+);
 /** The pages that exist in every language, in English. */
 const TRANSLATED_ROUTES = Object.freeze([
 	'/',
 	`/${products.name('layout', 'route')}`,
+	`/${products.name('layout', 'route')}/plus`,
 	`/${products.name('app', 'route')}`,
 	...APP_PAGES,
 	'/compare',
 	'/compare/apps',
 	'/compare/trainers',
+	...PAIR_ROUTES,
+	'/compare/analyzers',
+	'/compare/optimizers',
+	'/compare/editors',
+	'/compare/text-expanders',
+	'/compare/remappers',
 	'/learn',
 	'/learn/blog',
 	'/learn/glossary',
+	'/learn/layouts',
+	'/learn/layouts/bepo',
 	'/learn/what-are-home-row-mods',
 	'/developers',
 	'/developers/keyviz',
+	'/developers/emulator',
+	'/developers/keyboard-web',
+	'/developers/layouts',
 	'/download',
 	'/changelog',
 	'/accessibility',
 	'/search',
 	'/playground',
-	...LEGAL_ROUTES
-]);
-const SITE_ROUTES = Object.freeze([
-	'/',
-	'/ergopti',
-	'/ergopti/presentation',
-	'/ergopti/installation',
-	'/ergopti/benchmarks',
-	'/ergopti/informations',
-	'/ergoptia',
-	'/ergoptia/presentation',
-	'/ergoptia/fonctionnalites',
-	'/ergoptia/installation',
-	...APP_PAGES,
 	'/lab',
 	'/lab/comparer',
 	'/lab/essayer',
 	'/lab/ergotype',
-	'/compare',
-	'/compare/apps',
-	'/compare/trainers',
-	'/developers',
-	'/developers/keyviz',
-	'/learn',
-	'/learn/blog',
-	'/learn/glossary',
-	'/learn/what-are-home-row-mods',
-	'/download',
-	'/changelog',
-	'/accessibility',
-	'/search',
-	'/playground',
-	...LEGAL_ROUTES,
+	...LEGAL_ROUTES
+]);
+const SITE_ROUTES = Object.freeze([
+	...TRANSLATED_ROUTES,
+	'/ergopti/presentation',
+	'/ergoptia/presentation',
+	'/ergoptia/fonctionnalites',
+	'/ergoptia/installation',
+	'/docs',
+	'/docs/add-a-language',
 	...TRANSLATED_ROUTES.map((route) => (route === '/' ? '/fr' : `/fr${route}`))
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);
@@ -488,6 +488,7 @@ module.exports = {
 	validateReceipt,
 	LIMITS,
 	SITE_ROUTES,
+	TRANSLATED_ROUTES,
 	SITE_BROWSERS,
 	recordTestbuild,
 	readTestbuild,

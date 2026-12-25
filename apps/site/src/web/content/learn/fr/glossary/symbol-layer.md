@@ -2,7 +2,7 @@
 type: term
 slug: symbol-layer
 locale: fr
-translates: '528913eba5fe'
+translates: 'a304edeb78eb'
 title: Couche de symboles
 term: Couche de symboles
 aliases: [couche des symboles, couche de ponctuation, symbol layer, sym layer]
@@ -31,5 +31,8 @@ Il y a deux façons courantes d’en avoir une :
 Une bonne couche de symboles regroupe les paires, comme `(` à côté de `)`, et confie les
 symboles les plus fréquents aux doigts les plus forts. Reste que la fréquence dépend de
 ce qu’on écrit : du code, de la prose ou des mathématiques.
+
+Le billet [sur les symboles du code](post:symbol-layers-for-programmers) compare les
+choix d’Arensito, de la norme française de l’AFNOR et d’Ergopti.
 
 ::demo{name="altgr-layer-demo"}

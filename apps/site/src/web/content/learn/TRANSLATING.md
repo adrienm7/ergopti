@@ -14,6 +14,9 @@ figures, quotations, typography, and that no English word changed since.
   and `changelog` come from the English page: never copy them.
 - `translates`: the print of the English words. The gate gives the right one;
   write it after reading the English page again, never before.
+- `translates: none`: an article written for French readers instead of translated, with
+  its own measures and examples. It then carries its own sources, dates and relations, and
+  the voice, the typography and the length of sentences below still hold.
 - `aliases`: the names a French reader may meet or search, French ones first,
   then the English name and its abbreviation (`SFB`).
 - `keywords`: what a French person types in a search engine, not a translation

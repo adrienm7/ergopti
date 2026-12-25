@@ -29,6 +29,7 @@ const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
 const karabinerContract = require('../diagnostics/hs_karabiner_config_contract.json');
 const { INSTALLED_ENGINE } = require('./lib/installed-macos-engine.cjs');
 const pipeline = require('./ci-full-default.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const Mac = require('./fixtures/macos-stage-source.cjs');
 const MacRoles = require('../ci/macos-stage-roles.cjs');
 const { guardianReceipt, guardianRecord } = require('./fixtures/macos-guardian-receipt.cjs');
@@ -123,7 +124,11 @@ function macRoleBody(body, role, expectedCount) {
 	assert.equal(pipeline.field(body, 'timeout-minutes'), '${{ ' + selected + '.timeout_minutes }}');
 	assert.equal(
 		pipeline.field(body, 'if'),
-		predecessors.length === 1 ? null : require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+		role === 'cold-bootstrap-native'
+			? START.launch
+			: predecessors.length === 1
+				? null
+				: require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
 	);
 	assert.equal(pipeline.field(body, 'continue-on-error'), null);
 	assert.equal(
@@ -169,19 +174,29 @@ function macRoleBody(body, role, expectedCount) {
 	assert.equal(pipeline.stepField(admission, 'if'), null);
 	assert.equal(pipeline.stepField(admission, 'continue-on-error'), null);
 	const record = pipeline.step(body, 'Record actual stage role outcome — ${{ matrix.lot }}');
-	assert.equal(pipeline.stepField(record, 'if'), 'always()');
+	assert.equal(
+		pipeline.stepField(record, 'if'),
+		stage === 'testbuild'
+			? "${{ always() && steps.stage-admission.outputs.proven != 'false' }}"
+			: 'always()'
+	);
 	assert.ok(
 		pipeline
 			.stepField(record, 'run')
 			.startsWith(`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record ` + stage + ' ')
 	);
-	const rows = MacRoles.plan(role === 'cold-bootstrap-native' ? 'testbuild' : 'e2e', {
+	const context = {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'push',
 		release: true,
 		scenarios: ['clean', 'karabiner_config', 'upgraded']
-	}).filter((row) => row.role === role);
+	};
+	const rows = ['plan', 'applePlan']
+		.flatMap((plan) =>
+			MacRoles[plan](role === 'cold-bootstrap-native' ? 'testbuild' : 'e2e', context)
+		)
+		.filter((row) => row.role === role);
 	const expected =
 		role === 'cold-bootstrap-native'
 			? [['macos-15', 'arm64', 90]]
@@ -428,45 +443,26 @@ for (const platform of ['windows', 'macos']) {
 						'e2e-hs',
 						'package-macos',
 						'launch',
-						'tooltip-canvas',
-						'managed-ollama-native',
-						'cold-bootstrap-native'
+						'managed-ollama-native'
 					];
 		const scenarios =
 			platform === 'windows' ? ['startup'] : ['clean', 'karabiner_config', 'upgraded'];
-		// Independently authored launch layout: Apple silicon launches its last
-		// lot on macOS 26 (macos-latest), Intel every scenario on macOS 15.
+		// Independently authored lots: this verdict judges Intel alone, in a release too.
+		const lots = [
+			['macos-15-intel', 'clean__karabiner_config'],
+			['macos-15-intel', 'upgraded']
+		];
 		const layout =
 			platform === 'windows'
 				? [['windows-latest', 'startup']]
-				: [
-						['macos-15', 'clean'],
-						['macos-15', 'karabiner_config'],
-						['macos-latest', 'upgraded'],
-						...(release ? scenarios.map((scenario) => ['macos-15-intel', scenario]) : [])
-					];
+				: lots.flatMap(([runner, lot]) => lot.split('__').map((scenario) => [runner, scenario]));
 		const coldOn = (runner) => ({ ...coldBootstrapRecord(), runner });
-		// Independently authored lots: four lots over one runner pair (CI), two
-		// per runner when Intel launches too (release).
-		const lots = release
-			? [
-					['macos-15', 'clean__karabiner_config'],
-					['macos-latest', 'upgraded'],
-					['macos-15-intel', 'clean__karabiner_config'],
-					['macos-15-intel', 'upgraded']
-				]
-			: [
-					['macos-15', 'clean'],
-					['macos-15', 'karabiner_config'],
-					['macos-latest', 'upgraded']
-				];
 		const state = {
 			platform,
 			release,
 			scenarios,
 			sha: 'a'.repeat(40),
-			// The macOS 15 cold cell and the macOS 26 lot each record one receipt.
-			coldBootstrap: platform === 'macos' ? [coldOn('macos-15'), coldOn('macos-latest')] : [],
+			coldBootstrap: [],
 			guardian:
 				platform === 'macos'
 					? lots.map(([runner, lot]) => ({ ...guardianRecord(), runner, lot }))
@@ -523,15 +519,16 @@ for (const platform of ['windows', 'macos']) {
 			rejects((value) => {
 				value.evidence[0].runner = 'macos-latest';
 			});
-			rejects((value) => value.coldBootstrap.pop());
-			rejects((value) => value.coldBootstrap.shift());
-			rejects((value) => value.coldBootstrap.push(structuredClone(value.coldBootstrap[0])));
-			rejects((value) => {
-				value.coldBootstrap[1].runner = 'macos-15';
+			// What the Apple silicon cells left is another verdict's, be it red.
+			const beside = { ...structuredClone(state), coldBootstrap: [coldOn('macos-latest')] };
+			beside.guardian.push({
+				...guardianRecord(),
+				runner: 'macos-15',
+				lot: 'clean__karabiner_config'
 			});
-			rejects((value) => {
-				value.coldBootstrap[1].runner = 'macos-15-intel';
-			});
+			beside.evidence.push({ ...beside.evidence[0], runner: 'macos-15', failures: ['crash'] });
+			verify(beside);
+			rejects((value) => value.coldBootstrap.push(coldOn('macos-15-intel')));
 			// One guardian acceptance per lot: none missing, duplicated, moved to
 			// another runner, from another commit or with a failed step.
 			rejects((value) => value.guardian.pop());
@@ -925,8 +922,8 @@ function checkCore(
 		body,
 		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/ubuntu_apt\.py" -y lua5\.4 lua-luv libxml2-utils/
 	);
-	// Integration follows every Unit lot; E2E follows every Integration lot.
-	assert.deepEqual(pipeline.needsOf(integration), ['shared-validation']);
+	// Every stage starts with the lane; the verdict requires each of them.
+	assert.deepEqual(pipeline.needsOf(integration), []);
 	assert.equal(pipeline.field(integration, 'if'), null);
 	assert.equal(
 		pipeline.field(integration, 'strategy'),
@@ -959,7 +956,7 @@ function checkCore(
 		'Retain captured JS integration failure output'
 	])
 		assert.equal(pipeline.stepField(pipeline.step(integration, name), 'if'), 'always()');
-	assert.deepEqual(pipeline.needsOf(browser), ['shared-validation']);
+	assert.deepEqual(pipeline.needsOf(browser), []);
 	// The change impact plan may skip the site chain; the Common verdict admits
 	// that skip only against the persisted plan (common-site-verdict.cjs).
 	assert.equal(pipeline.field(browser, 'if'), 'inputs.site');
@@ -1098,7 +1095,7 @@ for (const [job, platform] of [
 }
 /** Requires actual native Ollama inputs and receiving before Brew can fail. */
 function checkManagedOllamaNative(body, buildBody) {
-	const role = macRoleBody(body, 'managed-ollama-native', 39);
+	const role = macRoleBody(body, 'managed-ollama-native', 41);
 	// The clean source build runs in a cell of its own job, which the
 	// receiving job needs: a matrix cell cannot need another cell.
 	// The build itself is the shared build-managed-ollama action (which
@@ -2316,7 +2313,11 @@ for (const [from, to] of [
 		readCatalog(recipe, pipeline.ROOT, (program, arguments_, options) => {
 			assert.equal(program, 'python', 'the original workflow command remains the executable');
 			assert.equal(arguments_[0], '-c', 'the original catalogue script invocation is unchanged');
-			assert.equal(options.timeout, 5000, 'diagnostics never relax the native read deadline');
+			assert.equal(
+				options.timeout,
+				HANG_BOUND_MS,
+				'diagnostics never relax the native read deadline'
+			);
 			assert.equal(options.maxBuffer, 65536, 'diagnostics never relax the native stream bound');
 			return valid;
 		}),
@@ -2357,7 +2358,7 @@ for (const [from, to] of [
 		if (program === 'python') {
 			catalogueCalls++;
 			assert.equal(arguments_[0], '-c');
-			assert.equal(options.timeout, 5000);
+			assert.equal(options.timeout, HANG_BOUND_MS);
 			return { status: 0, stdout: JSON.stringify(catalog), stderr: '' };
 		}
 		assert.equal(program, 'pwsh.exe', 'only the actual native collector boundary is replaced');
@@ -2366,7 +2367,11 @@ for (const [from, to] of [
 			'-NonInteractive',
 			'-File'
 		]);
-		assert.equal(options.timeout, 30000, 'the existing native collector keeps its deadline');
+		assert.equal(
+			options.timeout,
+			HANG_BOUND_MS,
+			'the existing native collector keeps its deadline'
+		);
 		const defaultRoot = options.env.ERGOPTI_TEST_LOG_ROOT;
 		assert.equal(
 			typeof defaultRoot,
@@ -2420,6 +2425,7 @@ for (const [from, to] of [
 			require(name) {
 				if (name === 'node:child_process') return { spawnSync: nativeSpawn };
 				if (name === '../ci-pipeline.cjs') return pipeline;
+				if (name === '../lib/hang-bound.cjs') return { HANG_BOUND_MS };
 				return require(name);
 			}
 		},
@@ -2847,9 +2853,9 @@ for (const [from, to] of [
 	);
 	assert.throws(() => checkLotColdSteps(launchJob.replace(from, () => to)), from.slice(0, 60));
 }
-assert.ok(pipeline.needsOf(pipeline.job('macos-ok')).includes('launch'));
+assert.ok(pipeline.needsOf(pipeline.job('apple-ok')).includes('apple-launch'));
 assert.ok(
-	MacRoles.plan('testbuild', {
+	MacRoles.applePlan('testbuild', {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'push',
@@ -2858,7 +2864,7 @@ assert.ok(
 	}).some((row) => row.role === 'cold-bootstrap-native')
 );
 assert.match(
-	pipeline.step(pipeline.job('macos-ok'), 'Download native cold bootstrap evidence'),
+	pipeline.step(pipeline.job('apple-ok'), 'Download the cold bootstrap evidence of this run'),
 	/cold-bootstrap-native-/
 );
 console.log(

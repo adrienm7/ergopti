@@ -25,6 +25,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+// What test_framework.ahk says of a test that leaves process state behind.
+const RESIDUE = 'Test LEFT process state behind';
 const LEDGER_NAME = 'ahk-wine-ledger.json';
 const LEDGER_FILE = path.join(__dirname, '..', LEDGER_NAME);
 const RED = new Set(['fail', 'abort']);
@@ -44,6 +46,9 @@ function read() {
 	return { ...ledger, tests };
 }
 
+/** A cause excuses what Wine cannot do, never what the test leaves to the next one. */
+const excuses = (cause, { detail }) => Boolean(cause) && !(detail || '').includes(RESIDUE);
+
 /**
  * Compares results with the ledger.
  * @param {{file: string, test: string, status: string}[]} tests Run results.
@@ -59,7 +64,7 @@ function judge(tests, ledger, version) {
 	for (const test of tests) {
 		const cause = causeOf(test);
 		if (RED.has(test.status)) {
-			if (cause) listed.push({ ...test, cause });
+			if (excuses(cause, test)) listed.push({ ...test, cause });
 			else unlisted.push(test);
 		} else if (cause && test.status === 'pass' && !ledger.causes[cause].unstable)
 			stale.push({ ...test, cause });
@@ -104,7 +109,7 @@ function classifyRed(report, { retry, baseline }) {
 			(base?.loadFailures.some((failure) => failure.file === file)
 				? verdict.preExisting
 				: verdict.blocking
-			).push(`${file} does not load`);
+			).push(`${file} does not load or start`);
 		return verdict;
 	}
 	const filesOf = (tests) => [...new Set(tests.map((test) => test.file))];
@@ -151,4 +156,4 @@ function print(tests, notRun, { unlisted, listed, stale }, seconds) {
 	return unlisted.length + stale.length > 0 ? 1 : 0;
 }
 
-module.exports = { WHOLE_FILE, read, judge, classifyRed, print };
+module.exports = { RESIDUE, WHOLE_FILE, read, judge, classifyRed, print };

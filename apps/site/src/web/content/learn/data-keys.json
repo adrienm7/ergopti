@@ -820,6 +820,2022 @@
 		"corpus.fr_wikipedia_1m.char_share.’": {
 			"description": "Share (%) of the curly apostrophe among the characters of the French Wikipedia corpus (fr_wikipedia_1m).",
 			"status": "generated"
+		},
+		"analysis.azerty.home_row.fr_wikipedia_1m": {
+			"description": "azerty `home_row` (%) on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.home_row.fr_wikipedia_1m": {
+			"description": "bepo `home_row` (%) on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.colemak.home_row.en_wikipedia_1m": {
+			"description": "colemak `home_row` (%) on en_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergol.home_row.fr_wikipedia_1m": {
+			"description": "ergol `home_row` (%) on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit2": {
+			"description": "Share (%) of the presses of the Digit2 key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyK": {
+			"description": "Share (%) of the presses of the KeyK key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyV": {
+			"description": "Share (%) of the presses of the KeyV key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyW": {
+			"description": "Share (%) of the presses of the KeyW key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyZ": {
+			"description": "Share (%) of the presses of the KeyZ key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Quote": {
+			"description": "Share (%) of the presses of the Quote key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Semicolon": {
+			"description": "Share (%) of the presses of the Semicolon key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.missing": {
+			"description": "Share (%) of the characters of fr_wikipedia_1m that azerty cannot type.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyJ": {
+			"description": "Share (%) of the presses of the KeyJ key when en_wikipedia_1m is typed on qwerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyQ": {
+			"description": "Share (%) of the presses of the KeyQ key when en_wikipedia_1m is typed on qwerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyX": {
+			"description": "Share (%) of the presses of the KeyX key when en_wikipedia_1m is typed on qwerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyZ": {
+			"description": "Share (%) of the presses of the KeyZ key when en_wikipedia_1m is typed on qwerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Semicolon": {
+			"description": "Share (%) of the presses of the Semicolon key when en_wikipedia_1m is typed on qwerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.missing": {
+			"description": "Share (%) of the characters of en_wikipedia_1m that qwerty cannot type.",
+			"status": "generated"
+		},
+		"typed.azerty.Digit2.base": {
+			"description": "What the physical key Digit2 types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.Digit2.shift": {
+			"description": "What the physical key Digit2 types on azerty on its shift layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.KeyM.base": {
+			"description": "What the physical key KeyM types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.KeyQ.base": {
+			"description": "What the physical key KeyQ types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.KeyY.base": {
+			"description": "What the physical key KeyY types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.Semicolon.base": {
+			"description": "What the physical key Semicolon types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.Slash.base": {
+			"description": "What the physical key Slash types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty_be.Digit2.base": {
+			"description": "What the physical key Digit2 types on azerty_be on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty_be.KeyQ.base": {
+			"description": "What the physical key KeyQ types on azerty_be on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty_be.KeyY.base": {
+			"description": "What the physical key KeyY types on azerty_be on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty_be.Semicolon.base": {
+			"description": "What the physical key Semicolon types on azerty_be on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty_be.Slash.base": {
+			"description": "What the physical key Slash types on azerty_be on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.Digit2.base": {
+			"description": "What the physical key Digit2 types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.Digit2.shift": {
+			"description": "What the physical key Digit2 types on qwerty on its shift layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.KeyM.base": {
+			"description": "What the physical key KeyM types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.KeyQ.base": {
+			"description": "What the physical key KeyQ types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.KeyY.base": {
+			"description": "What the physical key KeyY types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.Semicolon.base": {
+			"description": "What the physical key Semicolon types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.Slash.base": {
+			"description": "What the physical key Slash types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty_spanish.Digit2.shift": {
+			"description": "What the physical key Digit2 types on qwerty_spanish on its shift layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty_spanish.KeyM.base": {
+			"description": "What the physical key KeyM types on qwerty_spanish on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty_spanish.KeyQ.base": {
+			"description": "What the physical key KeyQ types on qwerty_spanish on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty_spanish.KeyY.base": {
+			"description": "What the physical key KeyY types on qwerty_spanish on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty_spanish.Semicolon.base": {
+			"description": "What the physical key Semicolon types on qwerty_spanish on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.Digit2.base": {
+			"description": "What the physical key Digit2 types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.Digit2.shift": {
+			"description": "What the physical key Digit2 types on qwertz on its shift layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.KeyM.base": {
+			"description": "What the physical key KeyM types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.KeyQ.base": {
+			"description": "What the physical key KeyQ types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.KeyY.base": {
+			"description": "What the physical key KeyY types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.Semicolon.base": {
+			"description": "What the physical key Semicolon types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.Slash.base": {
+			"description": "What the physical key Slash types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz_ch_fr.Digit2.base": {
+			"description": "What the physical key Digit2 types on qwertz_ch_fr on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz_ch_fr.KeyQ.base": {
+			"description": "What the physical key KeyQ types on qwertz_ch_fr on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz_ch_fr.KeyY.base": {
+			"description": "What the physical key KeyY types on qwertz_ch_fr on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz_ch_fr.Semicolon.base": {
+			"description": "What the physical key Semicolon types on qwertz_ch_fr on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz_ch_fr.Slash.base": {
+			"description": "What the physical key Slash types on qwertz_ch_fr on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"analysis.colemak.sfb.fr_wikipedia_1m": {
+			"description": "colemak `sfb` (%) on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"exchange.el.azerty.fr_wikipedia_1m.sfb": {
+			"description": "azerty `sfb` (%) on fr_wikipedia_1m once the letters el have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.el.qwerty.en_wikipedia_1m.sfb": {
+			"description": "qwerty `sfb` (%) on en_wikipedia_1m once the letters el have exchanged their keys.",
+			"status": "generated"
+		},
+		"same_finger.azerty.fr_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of azerty on fr_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.azerty.fr_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of azerty on fr_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.bepo.fr_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of bepo on fr_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.bepo.fr_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of bepo on fr_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.colemak.en_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of colemak on en_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.colemak.en_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of colemak on en_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.dvorak.en_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of dvorak on en_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.dvorak.en_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of dvorak on en_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergol.fr_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of ergol on fr_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergol.fr_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of ergol on fr_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergopti.en_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of ergopti on en_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergopti.en_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of ergopti on en_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergopti.fr_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of ergopti on fr_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergopti.fr_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of ergopti on fr_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.optimot.fr_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of optimot on fr_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.optimot.fr_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of optimot on fr_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.qwerty.en_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of qwerty on en_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.qwerty.en_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of qwerty on en_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"exchange.el.azerty.fr_wikipedia_1m.hand_change": {
+			"description": "azerty `hand_change` (%) on fr_wikipedia_1m once the letters el have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.el.qwerty.en_wikipedia_1m.hand_change": {
+			"description": "qwerty `hand_change` (%) on en_wikipedia_1m once the letters el have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.em.qwerty.en_wikipedia_1m.hand_change": {
+			"description": "qwerty `hand_change` (%) on en_wikipedia_1m once the letters em have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.em.qwerty.en_wikipedia_1m.sfb": {
+			"description": "qwerty `sfb` (%) on en_wikipedia_1m once the letters em have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.or.azerty.fr_wikipedia_1m.hand_change": {
+			"description": "azerty `hand_change` (%) on fr_wikipedia_1m once the letters or have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.or.azerty.fr_wikipedia_1m.sfb": {
+			"description": "azerty `sfb` (%) on fr_wikipedia_1m once the letters or have exchanged their keys.",
+			"status": "generated"
+		},
+		"letter_pairs.en_wikipedia_1m.consonants": {
+			"description": "Share (%) of the pairs of two different letters of en_wikipedia_1m that join two consonants.",
+			"status": "generated"
+		},
+		"letter_pairs.en_wikipedia_1m.mixed": {
+			"description": "Share (%) of the pairs of two different letters of en_wikipedia_1m that join a vowel and a consonant.",
+			"status": "generated"
+		},
+		"letter_pairs.en_wikipedia_1m.vowels": {
+			"description": "Share (%) of the pairs of two different letters of en_wikipedia_1m that join two vowels.",
+			"status": "generated"
+		},
+		"letter_pairs.fr_wikipedia_1m.consonants": {
+			"description": "Share (%) of the pairs of two different letters of fr_wikipedia_1m that join two consonants.",
+			"status": "generated"
+		},
+		"letter_pairs.fr_wikipedia_1m.mixed": {
+			"description": "Share (%) of the pairs of two different letters of fr_wikipedia_1m that join a vowel and a consonant.",
+			"status": "generated"
+		},
+		"letter_pairs.fr_wikipedia_1m.vowels": {
+			"description": "Share (%) of the pairs of two different letters of fr_wikipedia_1m that join two vowels.",
+			"status": "generated"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of fr_wikipedia_1m, that azerty leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_1": {
+			"description": "One of these words on azerty, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_2": {
+			"description": "One of these words on azerty, most frequent first (word_2).",
+			"status": "generated"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_3": {
+			"description": "One of these words on azerty, most frequent first (word_3).",
+			"status": "generated"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_4": {
+			"description": "One of these words on azerty, most frequent first (word_4).",
+			"status": "generated"
+		},
+		"one_hand.bepo.fr_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of fr_wikipedia_1m, that bepo leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.bepo.fr_wikipedia_1m.word_1": {
+			"description": "One of these words on bepo, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.colemak.en_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of en_wikipedia_1m, that colemak leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_1": {
+			"description": "One of these words on colemak, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_2": {
+			"description": "One of these words on colemak, most frequent first (word_2).",
+			"status": "generated"
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_3": {
+			"description": "One of these words on colemak, most frequent first (word_3).",
+			"status": "generated"
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_4": {
+			"description": "One of these words on colemak, most frequent first (word_4).",
+			"status": "generated"
+		},
+		"one_hand.dvorak.en_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of en_wikipedia_1m, that dvorak leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.dvorak.en_wikipedia_1m.word_1": {
+			"description": "One of these words on dvorak, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of fr_wikipedia_1m, that ergol leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_1": {
+			"description": "One of these words on ergol, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_2": {
+			"description": "One of these words on ergol, most frequent first (word_2).",
+			"status": "generated"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_3": {
+			"description": "One of these words on ergol, most frequent first (word_3).",
+			"status": "generated"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_4": {
+			"description": "One of these words on ergol, most frequent first (word_4).",
+			"status": "generated"
+		},
+		"one_hand.ergopti.en_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of en_wikipedia_1m, that ergopti leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.ergopti.en_wikipedia_1m.word_1": {
+			"description": "One of these words on ergopti, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.ergopti.fr_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of fr_wikipedia_1m, that ergopti leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.ergopti.fr_wikipedia_1m.word_1": {
+			"description": "One of these words on ergopti, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.optimot.fr_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of fr_wikipedia_1m, that optimot leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.optimot.fr_wikipedia_1m.word_1": {
+			"description": "One of these words on optimot, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of en_wikipedia_1m, that qwerty leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_1": {
+			"description": "One of these words on qwerty, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_2": {
+			"description": "One of these words on qwerty, most frequent first (word_2).",
+			"status": "generated"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_3": {
+			"description": "One of these words on qwerty, most frequent first (word_3).",
+			"status": "generated"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_4": {
+			"description": "One of these words on qwerty, most frequent first (word_4).",
+			"status": "generated"
+		},
+		"analysis.qwerty.hand_change.en_wikipedia_1m": {
+			"description": "QWERTY `hand_change` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.colemak.hand_change.en_wikipedia_1m": {
+			"description": "Colemak `hand_change` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.hand_change.en_wikipedia_1m": {
+			"description": "Ergopti `hand_change` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.dvorak.hand_change.en_wikipedia_1m": {
+			"description": "Dvorak `hand_change` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.colemak.hand_imbalance.en_wikipedia_1m": {
+			"description": "Colemak `hand_imbalance` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.azerty.hand_change.fr_wikipedia_1m": {
+			"description": "AZERTY `hand_change` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergol.hand_change.fr_wikipedia_1m": {
+			"description": "Ergo-L `hand_change` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.hand_change.fr_wikipedia_1m": {
+			"description": "Bépo `hand_change` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.optimot.hand_change.fr_wikipedia_1m": {
+			"description": "Optimot `hand_change` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.hand_change.fr_wikipedia_1m": {
+			"description": "Ergopti `hand_change` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.hand_imbalance.fr_wikipedia_1m": {
+			"description": "Bépo `hand_imbalance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.hand_imbalance.fr_wikipedia_1m": {
+			"description": "Ergopti `hand_imbalance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"rolls.azerty.fr_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are rolls on azerty.",
+			"status": "generated"
+		},
+		"rolls.azerty.fr_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on azerty.",
+			"status": "generated"
+		},
+		"rolls.bepo.fr_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are rolls on bepo.",
+			"status": "generated"
+		},
+		"rolls.bepo.fr_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on bepo.",
+			"status": "generated"
+		},
+		"rolls.colemak.en_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are rolls on colemak.",
+			"status": "generated"
+		},
+		"rolls.colemak.en_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on colemak.",
+			"status": "generated"
+		},
+		"rolls.dvorak.en_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are rolls on dvorak.",
+			"status": "generated"
+		},
+		"rolls.dvorak.en_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on dvorak.",
+			"status": "generated"
+		},
+		"rolls.ergol.fr_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are rolls on ergol.",
+			"status": "generated"
+		},
+		"rolls.ergol.fr_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on ergol.",
+			"status": "generated"
+		},
+		"rolls.ergopti.en_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are rolls on ergopti.",
+			"status": "generated"
+		},
+		"rolls.ergopti.en_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on ergopti.",
+			"status": "generated"
+		},
+		"rolls.ergopti.fr_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are rolls on ergopti.",
+			"status": "generated"
+		},
+		"rolls.ergopti.fr_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on ergopti.",
+			"status": "generated"
+		},
+		"rolls.optimot.fr_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are rolls on optimot.",
+			"status": "generated"
+		},
+		"rolls.optimot.fr_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of fr_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on optimot.",
+			"status": "generated"
+		},
+		"rolls.qwerty.en_wikipedia_1m.all": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are rolls on qwerty.",
+			"status": "generated"
+		},
+		"rolls.qwerty.en_wikipedia_1m.flat": {
+			"description": "Share (%) of the key pairs of en_wikipedia_1m that are flat rolls (one row, no stretch, no pinky with ring) on qwerty.",
+			"status": "generated"
+		},
+		"analysis.dvorak.redirect.en_wikipedia_1m": {
+			"description": "Dvorak `redirect` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.azerty.redirect.fr_wikipedia_1m": {
+			"description": "AZERTY `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.redirect.fr_wikipedia_1m": {
+			"description": "Bépo `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.optimot.redirect.fr_wikipedia_1m": {
+			"description": "Optimot `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.redirect.fr_wikipedia_1m": {
+			"description": "Ergopti `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergol.redirect.fr_wikipedia_1m": {
+			"description": "Ergo-L `redirect` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"pinky.azerty.fr_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters azerty gives the pinkies on fr_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.bepo.fr_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters bepo gives the pinkies on fr_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.colemak.en_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters colemak gives the pinkies on en_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.dvorak.en_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters dvorak gives the pinkies on en_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.ergol.fr_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters ergol gives the pinkies on fr_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.ergopti.en_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters ergopti gives the pinkies on en_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.ergopti.fr_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters ergopti gives the pinkies on fr_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.optimot.fr_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters optimot gives the pinkies on fr_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"pinky.qwerty.en_wikipedia_1m.rest": {
+			"description": "Share (%) of the characters qwerty gives the pinkies on en_wikipedia_1m that sit on their resting keys.",
+			"status": "generated"
+		},
+		"analysis.ergopti.pinky_load.en_wikipedia_1m": {
+			"description": "Ergopti `pinky_load` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.colemak.pinky_load.en_wikipedia_1m": {
+			"description": "Colemak `pinky_load` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.dvorak.pinky_load.en_wikipedia_1m": {
+			"description": "Dvorak `pinky_load` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Shift": {
+			"description": "Share (%) of the presses of en_wikipedia_1m on qwerty that go to Shift.",
+			"status": "generated"
+		},
+		"analysis.ergol.pinky_load.fr_wikipedia_1m": {
+			"description": "Ergo-L `pinky_load` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.azerty.pinky_load.fr_wikipedia_1m": {
+			"description": "AZERTY `pinky_load` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.pinky_load.fr_wikipedia_1m": {
+			"description": "Ergopti `pinky_load` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.optimot.pinky_load.fr_wikipedia_1m": {
+			"description": "Optimot `pinky_load` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.pinky_load.fr_wikipedia_1m": {
+			"description": "Bépo `pinky_load` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Shift": {
+			"description": "Share (%) of the presses of fr_wikipedia_1m on azerty that go to Shift.",
+			"status": "generated"
+		},
+		"chance.azerty.fr_wikipedia_1m.distance": {
+			"description": "azerty on fr_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `distance`.",
+			"status": "generated"
+		},
+		"chance.azerty.fr_wikipedia_1m.distance_random": {
+			"description": "azerty on fr_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `distance_random`.",
+			"status": "generated"
+		},
+		"chance.azerty.fr_wikipedia_1m.same_finger": {
+			"description": "azerty on fr_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger`.",
+			"status": "generated"
+		},
+		"chance.azerty.fr_wikipedia_1m.same_finger_random": {
+			"description": "azerty on fr_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger_random`.",
+			"status": "generated"
+		},
+		"chance.qwerty.en_wikipedia_1m.distance": {
+			"description": "qwerty on en_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `distance`.",
+			"status": "generated"
+		},
+		"chance.qwerty.en_wikipedia_1m.distance_random": {
+			"description": "qwerty on en_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `distance_random`.",
+			"status": "generated"
+		},
+		"chance.qwerty.en_wikipedia_1m.same_finger": {
+			"description": "qwerty on en_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger`.",
+			"status": "generated"
+		},
+		"chance.qwerty.en_wikipedia_1m.same_finger_random": {
+			"description": "qwerty on en_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger_random`.",
+			"status": "generated"
+		},
+		"chance_rank.azerty.fr_wikipedia_1m.same_finger_beaten": {
+			"description": "azerty on fr_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger_beaten`.",
+			"status": "generated"
+		},
+		"chance_rank.qwerty.en_wikipedia_1m.same_finger_beaten": {
+			"description": "qwerty on en_wikipedia_1m, letters only, beside 4,000 random orders of the same letters: `same_finger_beaten`.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyQ": {
+			"description": "Share (%) of the presses of fr_wikipedia_1m on azerty that go to KeyQ.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyA": {
+			"description": "Share (%) of the presses of fr_wikipedia_1m on azerty that go to KeyA.",
+			"status": "generated"
+		},
+		"letters.en.a.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter a, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.a.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter a, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.a.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter a, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.b.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter b, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.b.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter b, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.b.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter b, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.c.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter c, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.c.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter c, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.c.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter c, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.count": {
+			"description": "Layouts of the library made for en, identical ones once: how many.",
+			"status": "generated"
+		},
+		"letters.en.d.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter d, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.d.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter d, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.d.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter d, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.e.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter e, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.e.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter e, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.e.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter e, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.f.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter f, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.f.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter f, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.f.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter f, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.g.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter g, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.g.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter g, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.g.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter g, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.h.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter h, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.h.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter h, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.h.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter h, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.i.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter i, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.i.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter i, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.i.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter i, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.j.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter j, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.j.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter j, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.j.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter j, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.k.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter k, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.k.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter k, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.k.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter k, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.l.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter l, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.l.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter l, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.l.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter l, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.m.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter m, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.m.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter m, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.m.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter m, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.n.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter n, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.n.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter n, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.n.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter n, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.o.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter o, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.o.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter o, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.o.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter o, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.p.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter p, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.p.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter p, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.p.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter p, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.q.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter q, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.q.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter q, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.q.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter q, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.r.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter r, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.r.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter r, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.r.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter r, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.s.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter s, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.s.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter s, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.s.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter s, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.t.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter t, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.t.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter t, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.t.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter t, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.u.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter u, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.u.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter u, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.u.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter u, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.v.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter v, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.v.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter v, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.v.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter v, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.w.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter w, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.w.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter w, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.w.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter w, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.x.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter x, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.x.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter x, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.x.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter x, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.y.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter y, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.y.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter y, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.y.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter y, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.z.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter z, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.z.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter z, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.z.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter z, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.a.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter a, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.a.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter a, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.a.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter a, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.b.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter b, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.b.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter b, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.b.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter b, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.c.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter c, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.c.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter c, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.c.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter c, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.count": {
+			"description": "Layouts of the library made for fr, identical ones once: how many.",
+			"status": "generated"
+		},
+		"letters.fr.d.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter d, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.d.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter d, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.d.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter d, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.e.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter e, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.e.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter e, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.e.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter e, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.f.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter f, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.f.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter f, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.f.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter f, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.g.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter g, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.g.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter g, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.g.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter g, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.h.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter h, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.h.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter h, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.h.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter h, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.i.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter i, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.i.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter i, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.i.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter i, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.j.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter j, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.j.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter j, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.j.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter j, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.k.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter k, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.k.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter k, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.k.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter k, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.l.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter l, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.l.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter l, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.l.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter l, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.m.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter m, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.m.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter m, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.m.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter m, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.n.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter n, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.n.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter n, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.n.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter n, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.o.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter o, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.o.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter o, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.o.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter o, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.p.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter p, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.p.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter p, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.p.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter p, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.q.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter q, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.q.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter q, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.q.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter q, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.r.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter r, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.r.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter r, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.r.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter r, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.s.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter s, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.s.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter s, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.s.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter s, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.t.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter t, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.t.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter t, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.t.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter t, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.u.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter u, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.u.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter u, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.u.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter u, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.v.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter v, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.v.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter v, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.v.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter v, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.w.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter w, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.w.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter w, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.w.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter w, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.x.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter x, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.x.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter x, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.x.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter x, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.y.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter y, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.y.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter y, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.y.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter y, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.z.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter z, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.z.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter z, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.z.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter z, `resting`.",
+			"status": "generated"
+		},
+		"real_words.en_wikipedia_1m": {
+			"description": "Real words of en_wikipedia_1m typed in a minute at 60 test words per minute.",
+			"status": "generated"
+		},
+		"real_words.fr_wikipedia_1m": {
+			"description": "Real words of fr_wikipedia_1m typed in a minute at 60 test words per minute.",
+			"status": "generated"
+		},
+		"word_length.en_wikipedia_1m": {
+			"description": "Characters a word of en_wikipedia_1m takes on average, the space after it included.",
+			"status": "generated"
+		},
+		"word_length.fr_wikipedia_1m": {
+			"description": "Characters a word of fr_wikipedia_1m takes on average, the space after it included.",
+			"status": "generated"
+		},
+		"examples.top_letters.en_wikipedia_1m": {
+			"description": "The ten most frequent letters of en_wikipedia_1m, in order.",
+			"status": "generated"
+		},
+		"code.javascript.azerty.distance": {
+			"description": "azerty `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.azerty.modifier_usage": {
+			"description": "azerty `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.azerty.sfb": {
+			"description": "azerty `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.bepo.distance": {
+			"description": "bepo `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.bepo.modifier_usage": {
+			"description": "bepo `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.bepo.sfb": {
+			"description": "bepo `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak.distance": {
+			"description": "colemak `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak.modifier_usage": {
+			"description": "colemak `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak.sfb": {
+			"description": "colemak `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.dvorak.distance": {
+			"description": "dvorak `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.dvorak.modifier_usage": {
+			"description": "dvorak `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.dvorak.sfb": {
+			"description": "dvorak `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergol.distance": {
+			"description": "ergol `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergol.modifier_usage": {
+			"description": "ergol `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergol.sfb": {
+			"description": "ergol `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergopti.distance": {
+			"description": "ergopti `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergopti.modifier_usage": {
+			"description": "ergopti `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergopti.sfb": {
+			"description": "ergopti `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.optimot.distance": {
+			"description": "optimot `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.optimot.modifier_usage": {
+			"description": "optimot `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.optimot.sfb": {
+			"description": "optimot `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.qwerty.distance": {
+			"description": "qwerty `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.qwerty.modifier_usage": {
+			"description": "qwerty `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.qwerty.sfb": {
+			"description": "qwerty `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty.distance": {
+			"description": "azerty `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty.modifier_usage": {
+			"description": "azerty `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty.sfb": {
+			"description": "azerty `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.bepo.distance": {
+			"description": "bepo `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.bepo.modifier_usage": {
+			"description": "bepo `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.bepo.sfb": {
+			"description": "bepo `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak.distance": {
+			"description": "colemak `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak.modifier_usage": {
+			"description": "colemak `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak.sfb": {
+			"description": "colemak `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.dvorak.distance": {
+			"description": "dvorak `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.dvorak.modifier_usage": {
+			"description": "dvorak `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.dvorak.sfb": {
+			"description": "dvorak `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergol.distance": {
+			"description": "ergol `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergol.modifier_usage": {
+			"description": "ergol `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergol.sfb": {
+			"description": "ergol `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergopti.distance": {
+			"description": "ergopti `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergopti.modifier_usage": {
+			"description": "ergopti `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergopti.sfb": {
+			"description": "ergopti `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.optimot.distance": {
+			"description": "optimot `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.optimot.modifier_usage": {
+			"description": "optimot `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.optimot.sfb": {
+			"description": "optimot `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.qwerty.distance": {
+			"description": "qwerty `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.qwerty.modifier_usage": {
+			"description": "qwerty `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.qwerty.sfb": {
+			"description": "qwerty `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty.distance": {
+			"description": "azerty `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty.modifier_usage": {
+			"description": "azerty `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty.sfb": {
+			"description": "azerty `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.bepo.distance": {
+			"description": "bepo `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.bepo.modifier_usage": {
+			"description": "bepo `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.bepo.sfb": {
+			"description": "bepo `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak.distance": {
+			"description": "colemak `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak.modifier_usage": {
+			"description": "colemak `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak.sfb": {
+			"description": "colemak `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.dvorak.distance": {
+			"description": "dvorak `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.dvorak.modifier_usage": {
+			"description": "dvorak `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.dvorak.sfb": {
+			"description": "dvorak `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergol.distance": {
+			"description": "ergol `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergol.modifier_usage": {
+			"description": "ergol `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergol.sfb": {
+			"description": "ergol `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergopti.distance": {
+			"description": "ergopti `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergopti.modifier_usage": {
+			"description": "ergopti `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergopti.sfb": {
+			"description": "ergopti `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.optimot.distance": {
+			"description": "optimot `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.optimot.modifier_usage": {
+			"description": "optimot `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.optimot.sfb": {
+			"description": "optimot `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.qwerty.distance": {
+			"description": "qwerty `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.qwerty.modifier_usage": {
+			"description": "qwerty `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.qwerty.sfb": {
+			"description": "qwerty `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code_symbols.javascript": {
+			"description": "Share (%) of the characters of the javascript sample that are neither letters, digits nor blanks.",
+			"status": "generated"
+		},
+		"code_symbols.python": {
+			"description": "Share (%) of the characters of the python sample that are neither letters, digits nor blanks.",
+			"status": "generated"
+		},
+		"code_symbols.rust": {
+			"description": "Share (%) of the characters of the rust sample that are neither letters, digits nor blanks.",
+			"status": "generated"
+		},
+		"first.en.distance.name": {
+			"description": "The first of the layouts made for en on `distance`: its name.",
+			"status": "generated"
+		},
+		"first.en.distance.value": {
+			"description": "The first of the layouts made for en on `distance`: its value.",
+			"status": "generated"
+		},
+		"first.en.lsb.name": {
+			"description": "The first of the layouts made for en on `lsb`: its name.",
+			"status": "generated"
+		},
+		"first.en.lsb.value": {
+			"description": "The first of the layouts made for en on `lsb`: its value.",
+			"status": "generated"
+		},
+		"first.en.pinky_load.name": {
+			"description": "The first of the layouts made for en on `pinky_load`: its name.",
+			"status": "generated"
+		},
+		"first.en.pinky_load.value": {
+			"description": "The first of the layouts made for en on `pinky_load`: its value.",
+			"status": "generated"
+		},
+		"first.en.redirect.name": {
+			"description": "The first of the layouts made for en on `redirect`: its name.",
+			"status": "generated"
+		},
+		"first.en.redirect.value": {
+			"description": "The first of the layouts made for en on `redirect`: its value.",
+			"status": "generated"
+		},
+		"first.en.scissors.name": {
+			"description": "The first of the layouts made for en on `scissors`: its name.",
+			"status": "generated"
+		},
+		"first.en.scissors.value": {
+			"description": "The first of the layouts made for en on `scissors`: its value.",
+			"status": "generated"
+		},
+		"first.en.sfb.name": {
+			"description": "The first of the layouts made for en on `sfb`: its name.",
+			"status": "generated"
+		},
+		"first.en.sfb.value": {
+			"description": "The first of the layouts made for en on `sfb`: its value.",
+			"status": "generated"
+		},
+		"first.fr.distance.name": {
+			"description": "The first of the layouts made for fr on `distance`: its name.",
+			"status": "generated"
+		},
+		"first.fr.distance.value": {
+			"description": "The first of the layouts made for fr on `distance`: its value.",
+			"status": "generated"
+		},
+		"first.fr.lsb.name": {
+			"description": "The first of the layouts made for fr on `lsb`: its name.",
+			"status": "generated"
+		},
+		"first.fr.lsb.value": {
+			"description": "The first of the layouts made for fr on `lsb`: its value.",
+			"status": "generated"
+		},
+		"first.fr.pinky_load.name": {
+			"description": "The first of the layouts made for fr on `pinky_load`: its name.",
+			"status": "generated"
+		},
+		"first.fr.pinky_load.value": {
+			"description": "The first of the layouts made for fr on `pinky_load`: its value.",
+			"status": "generated"
+		},
+		"first.fr.redirect.name": {
+			"description": "The first of the layouts made for fr on `redirect`: its name.",
+			"status": "generated"
+		},
+		"first.fr.redirect.value": {
+			"description": "The first of the layouts made for fr on `redirect`: its value.",
+			"status": "generated"
+		},
+		"first.fr.scissors.name": {
+			"description": "The first of the layouts made for fr on `scissors`: its name.",
+			"status": "generated"
+		},
+		"first.fr.scissors.value": {
+			"description": "The first of the layouts made for fr on `scissors`: its value.",
+			"status": "generated"
+		},
+		"first.fr.sfb.name": {
+			"description": "The first of the layouts made for fr on `sfb`: its name.",
+			"status": "generated"
+		},
+		"first.fr.sfb.value": {
+			"description": "The first of the layouts made for fr on `sfb`: its value.",
+			"status": "generated"
+		},
+		"ranks.en.count": {
+			"description": "Different layouts made for en in the library: how many.",
+			"status": "generated"
+		},
+		"ranks.en.unbeaten": {
+			"description": "Different layouts made for en in the library: how many no other beats or equals on every measure at once (same finger, distance, redirects, scissors, stretches, pinky load).",
+			"status": "generated"
+		},
+		"ranks.fr.count": {
+			"description": "Different layouts made for fr in the library: how many.",
+			"status": "generated"
+		},
+		"ranks.fr.unbeaten": {
+			"description": "Different layouts made for fr in the library: how many no other beats or equals on every measure at once (same finger, distance, redirects, scissors, stretches, pinky load).",
+			"status": "generated"
+		},
+		"analysis.ergopti.home_row.en_wikipedia_1m": {
+			"description": "Ergopti `home_row` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.azerty.distance.fr_wikipedia_1m": {
+			"description": "AZERTY `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.distance.fr_wikipedia_1m": {
+			"description": "Bépo `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.optimot.distance.fr_wikipedia_1m": {
+			"description": "Optimot `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.optimot.home_row.fr_wikipedia_1m": {
+			"description": "Optimot `home_row` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.distance.fr_wikipedia_1m": {
+			"description": "Ergopti `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergol.distance.fr_wikipedia_1m": {
+			"description": "Ergo-L `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.azerty_afnor.distance": {
+			"description": "azerty_afnor `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.azerty_afnor.modifier_usage": {
+			"description": "azerty_afnor `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.azerty_afnor.sfb": {
+			"description": "azerty_afnor `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak_dh.distance": {
+			"description": "colemak_dh `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak_dh.modifier_usage": {
+			"description": "colemak_dh `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak_dh.sfb": {
+			"description": "colemak_dh `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty_afnor.distance": {
+			"description": "azerty_afnor `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty_afnor.modifier_usage": {
+			"description": "azerty_afnor `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty_afnor.sfb": {
+			"description": "azerty_afnor `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak_dh.distance": {
+			"description": "colemak_dh `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak_dh.modifier_usage": {
+			"description": "colemak_dh `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak_dh.sfb": {
+			"description": "colemak_dh `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty_afnor.distance": {
+			"description": "azerty_afnor `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty_afnor.modifier_usage": {
+			"description": "azerty_afnor `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty_afnor.sfb": {
+			"description": "azerty_afnor `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak_dh.distance": {
+			"description": "colemak_dh `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak_dh.modifier_usage": {
+			"description": "colemak_dh `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak_dh.sfb": {
+			"description": "colemak_dh `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.en_wikipedia_1m.distance": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `distance` on en_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.en_wikipedia_1m.hand_change": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `hand_change` on en_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.en_wikipedia_1m.home_row": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `home_row` on en_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.en_wikipedia_1m.sfb": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `sfb` on en_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.fr_wikipedia_1m.distance": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `distance` on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.fr_wikipedia_1m.hand_change": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `hand_change` on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.fr_wikipedia_1m.home_row": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `home_row` on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet.fr_wikipedia_1m.sfb": {
+			"description": "A usual layout with its 26 letters in alphabetical order: `sfb` on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"alphabet_pairs.en_wikipedia_1m.pair_1": {
+			"description": "On that alphabetical layout, the same-finger pair number 1 of en_wikipedia_1m.",
+			"status": "generated"
+		},
+		"alphabet_pairs.en_wikipedia_1m.pair_2": {
+			"description": "On that alphabetical layout, the same-finger pair number 2 of en_wikipedia_1m.",
+			"status": "generated"
+		},
+		"alphabet_pairs.en_wikipedia_1m.pair_3": {
+			"description": "On that alphabetical layout, the same-finger pair number 3 of en_wikipedia_1m.",
+			"status": "generated"
+		},
+		"alphabet_pairs.fr_wikipedia_1m.pair_1": {
+			"description": "On that alphabetical layout, the same-finger pair number 1 of fr_wikipedia_1m.",
+			"status": "generated"
+		},
+		"alphabet_pairs.fr_wikipedia_1m.pair_2": {
+			"description": "On that alphabetical layout, the same-finger pair number 2 of fr_wikipedia_1m.",
+			"status": "generated"
+		},
+		"alphabet_pairs.fr_wikipedia_1m.pair_3": {
+			"description": "On that alphabetical layout, the same-finger pair number 3 of fr_wikipedia_1m.",
+			"status": "generated"
+		},
+		"capitals.en_wikipedia_1m.after_capital": {
+			"description": "Capital letters of en_wikipedia_1m: the share (%) of them that follow another capital.",
+			"status": "generated"
+		},
+		"capitals.en_wikipedia_1m.share": {
+			"description": "Capital letters of en_wikipedia_1m: their share (%) of the characters.",
+			"status": "generated"
+		},
+		"capitals.fr_wikipedia_1m.after_capital": {
+			"description": "Capital letters of fr_wikipedia_1m: the share (%) of them that follow another capital.",
+			"status": "generated"
+		},
+		"capitals.fr_wikipedia_1m.share": {
+			"description": "Capital letters of fr_wikipedia_1m: their share (%) of the characters.",
+			"status": "generated"
+		},
+		"common_words.en_wikipedia_1m.first_10": {
+			"description": "Share (%) of the words of en_wikipedia_1m that are among its 10 most frequent ones.",
+			"status": "generated"
+		},
+		"common_words.en_wikipedia_1m.first_100": {
+			"description": "Share (%) of the words of en_wikipedia_1m that are among its 100 most frequent ones.",
+			"status": "generated"
+		},
+		"common_words.fr_wikipedia_1m.first_10": {
+			"description": "Share (%) of the words of fr_wikipedia_1m that are among its 10 most frequent ones.",
+			"status": "generated"
+		},
+		"common_words.fr_wikipedia_1m.first_100": {
+			"description": "Share (%) of the words of fr_wikipedia_1m that are among its 100 most frequent ones.",
+			"status": "generated"
+		},
+		"moves.en.count": {
+			"description": "Different layouts made for en in the library: how many.",
+			"status": "generated"
+		},
+		"moves.en.in_line": {
+			"description": "Different layouts made for en in the library: how many keep H, J, K and L in one row under one hand.",
+			"status": "generated"
+		},
+		"moves.fr.count": {
+			"description": "Different layouts made for fr in the library: how many.",
+			"status": "generated"
+		},
+		"moves.fr.in_line": {
+			"description": "Different layouts made for fr in the library: how many keep H, J, K and L in one row under one hand.",
+			"status": "generated"
+		},
+		"counts.actions_per_os.windows": {
+			"description": "How many actions the catalog offers on Windows.",
+			"status": "generated"
+		},
+		"counts.actions_per_os.macos": {
+			"description": "How many actions the catalog offers on macOS.",
+			"status": "generated"
+		},
+		"counts.actions_per_os.linux": {
+			"description": "How many actions the catalog offers on Linux.",
+			"status": "generated"
 		}
 	}
 }

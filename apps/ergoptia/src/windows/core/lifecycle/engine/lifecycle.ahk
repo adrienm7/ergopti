@@ -677,7 +677,7 @@ Ergopti_OnSuspendEnter() {
 		; Pausing ends live mode: it is not resumed with the driver, the user
 		; turns it on again ("pause = tout éteint").
 	_LifecycleRunRequiredStep(Transition, "llm-live-mode",
-		() => LLM_Engine_LiveStop("Ergopti+ was paused"))
+		() => LLM_Engine_LiveStop("Ergoptia was paused"))
 	_LifecycleRunRequiredStep(Transition, "llm-generation-timer", LLM_Engine_CancelTimer)
 		; Stop in-flight generation AND clear the prediction cache so a suggestion
 		; produced before the pause cannot re-render after resume on a rebuilt
@@ -1068,6 +1068,7 @@ _LifecycleRefuseShutdown(Gate, RequireNativeRetirement := false, ReloadRetry := 
 	}
 	_LifecycleShutdownVetoAttempts += 1
 	if Honored {
+		try LoggerDeferStableFlush(false)
 		try ExitKeysServeAgain()
 		catch as Err
 			try LoggerError("Lifecycle", "The hooks could not be installed again after a refused exit: {1}.", Err.Message)
@@ -1251,9 +1252,30 @@ _LifecycleLogExitRequest(Reason, Code) {
 		Reason, Code, Requester, A_ThisHotkey, A_TimeSinceThisHotkey, ActiveExe)
 }
 
+; Claims a reload whose successor's request may have interrupted the hotkey of a key: it
+; can only end once OnExit has returned, so the same reload is asked again. The retry comes
+; from a timer, which starts after the hotkeys, as a plain exit: it claims nothing here.
+; @param Reason {String} The OnExit reason.
+; @returns {Boolean} Whether the caller must return this claim through a retry.
+_LifecycleReloadMayInterruptKey(Reason) {
+	return ExitMayInterruptKey() && (ReloadTerminalHandoffClaim(Reason) is Map)
+}
+
 Ergopti_OnShutdown(reason, code) {
 		global _LifecycleShutdownReason, _LifecycleAiShutdownAttempt
 		global _LifecycleReloadExitRetrying, _LifecycleExitRetryReason
+		; Before the hooks go: the key this request may have interrupted is served, and those
+		; after it. Nothing has been touched yet, so the driver goes on as it was.
+		KeyInterrupted := false
+		try KeyInterrupted := _LifecycleReloadMayInterruptKey(reason)
+		catch as Err
+			try LoggerError("Lifecycle", "The key the exit may interrupt could not be looked for: {1}.", Err.Message)
+		if KeyInterrupted {
+			_LifecycleShutdownReason := reason
+			try LoggerInfo("Lifecycle", "Reload asked again once the key it may have interrupted is served.")
+			return _LifecycleRefuseShutdown("a key it may have interrupted is not served yet", false,
+				_LifecycleReloadRetry(() => true, code))
+		}
 		; First: a key the hook took from here on would never be served.
 		try {
 			if !ExitKeysLetThrough()
@@ -1261,6 +1283,7 @@ Ergopti_OnShutdown(reason, code) {
 		} catch as Err {
 			try LoggerError("Lifecycle", "The hooks could not be removed for the exit: {1}.", Err.Message)
 		}
+		try LoggerDeferStableFlush(true)
 		if _LifecycleReloadExitRetrying {
 			_LifecycleReloadExitRetrying := false
 			reason := "Reload"
@@ -1670,6 +1693,7 @@ Ergopti_OnShutdown(reason, code) {
 		catch as Err
 			try LoggerError("Lifecycle", "Keep-awake shutdown stop failed: {1}.", Err.Message)
 		KeystatsStopped := false
+		try KL_LetNextDriverIngest(TerminalHandoff is Map)
 		try KeystatsStopped := KL_Stop()
 		catch as Err
 			try LoggerError("Lifecycle", "Terminal keystats stop failed: {1}.", Err.Message)
@@ -1713,9 +1737,12 @@ Ergopti_OnShutdown(reason, code) {
 		} catch as Err {
 			try LoggerError("Lifecycle", "Keyboard hook guard teardown failed: {1}.", Err.Message)
 		}
-		; This stop joins the native hook's thread, which a key asked about at the very
-		; moment of the release would still hold.
-		try KeyboardHookGuard_AnswerUntilQuiet()
+		; This stop joins the native hook's thread, whose keys go through AutoHotkey's hook
+		; next. The release put that one back for the hotkeys exempt from the suspension: a
+		; key struck now waited one second for each answer of this thread, which joins.
+		try ExitKeysLetThrough()
+		catch as Err
+			try LoggerError("Lifecycle", "The hooks could not be removed before the native one: {1}.", Err.Message)
 		try LLM_NavEventOwner_Stop(false, true)
 		try TooltipReleaseRenderResources()
 		try MenuPopulation_Shutdown()

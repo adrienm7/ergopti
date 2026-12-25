@@ -80,13 +80,13 @@ local function run_worker(request, callback)
 	end
 	local timer = nil
 	local task = ShellRunner.spawn(executable, { WORKER_FLAG }, function(exit_code, stdout)
-		if timer then TimerScheduler.cancel(timer) end
+		TimerScheduler.cancel(timer)
 		if exit_code ~= 0 then
 			Logger.error(LOG, "The screen vision worker (%s) exited with %s.", tostring(request.op), tostring(exit_code))
 			answer(nil, "ocr_failed")
 			return
 		end
-		local decoded = Json.decode(stdout or "")
+		local decoded = Json.decode(stdout)
 		if type(decoded) ~= "table" then
 			Logger.error(LOG, "The screen vision worker (%s) answered no JSON.", tostring(request.op))
 			answer(nil, "ocr_failed")
@@ -110,7 +110,7 @@ local function run_worker(request, callback)
 		answer(nil, "ocr_timeout")
 	end)
 	if task.start() ~= true then
-		if timer then TimerScheduler.cancel(timer) end
+		TimerScheduler.cancel(timer)
 		Logger.error(LOG, "The screen vision worker (%s) refused to start.", tostring(request.op))
 		answer(nil, "capture_unavailable")
 	end
@@ -319,7 +319,7 @@ function M.scan_window(window, request, callback)
 		ocr = #targets > 0 and request.ocr or nil }, function(answer, reason)
 		if not answer then callback(nil, reason); return end
 		local image = image_of(answer, nil)
-		local text_hits = (#targets > 0 and answer.words) and M.find_text(answer.words, targets) or {}
+		local text_hits = answer.words and M.find_text(answer.words, targets) or {}
 		callback({ image = image, hits = answer.hits or {}, refused = answer.refused or {}, text_hits = text_hits,
 			text_reason = answer.text_reason })
 	end)

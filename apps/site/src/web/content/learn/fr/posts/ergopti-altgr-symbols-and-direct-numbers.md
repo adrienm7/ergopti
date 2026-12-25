@@ -2,7 +2,7 @@
 type: post
 slug: ergopti-altgr-symbols-and-direct-numbers
 locale: fr
-translates: 'af245575b76e'
+translates: 'bca83b7cfa90'
 title: Les symboles d’Ergopti en AltGr et les chiffres en accès direct
 summary: Ergopti place tous ses symboles sur la couche AltGr, sur les trois rangées de lettres. Parenthèses, guillemets et signes mathématiques tombent ainsi sous les doigts. La plupart des caractères rares et des touches mortes du bépo et d’Optimot leur ont cédé la place, et les chiffres se tapent sans Maj.
 description: Pourquoi Ergopti garde peu de touches mortes, met tous les symboles sur la couche AltGr et tape les chiffres sans Maj, à la différence du bépo et d’Optimot.
@@ -54,6 +54,22 @@ En dehors des dispositions françaises, la plupart des dispositions alternatives
 ont les chiffres en accès direct, comme Dvorak, Colemak et Neo. C’est même le
 cas du QWERTY américain, un comble aux yeux de l’auteur pour l’une des
 dispositions les moins optimisées au monde.
+
+## Comment retenir la place des symboles ?
+
+Beaucoup de symboles sont là où une lettre ou une forme les rappelle :
+
+- **Par leur nom :** `#` est sur `H` comme hashtag, et `+` sur `P` comme plus. Le signe `&`
+  est sur `M`, comme <span lang="en">ampersand</span>, son nom anglais. La barre verticale
+  `|` est sur `V`, et `=` sur `L`, la dernière lettre d’« égal ».
+- **Par leur forme :** `*` est sur `X`, qui ressemble au signe de la multiplication. `/`,
+  `` ` `` et `^` sont sur `É`, `È` et `Ê`, dont ils rappellent les accents.
+- **Par paires, côte à côte :** `<` et `>` sont sur `A` et `I`, `{` et `}` sur `E` et
+  `U`, `(` et `)` sur `S` et `N`, `[` et `]` sur `T` et `R`. Ces quatre paires sont toutes
+  sur la rangée de repos.
+
+Quelques touches mortes suivent la même idée, avec Maj et AltGr : `E` donne les exposants,
+`T` le tréma, et `R` les lettres des ensembles de nombres, comme ℝ.
 
 ## Le revers de la médaille
 

@@ -182,17 +182,22 @@ describe('immediate expansion', () => {
 		expect(tie.match('xb', '.')?.insert).toBe('IMMEDIATE');
 	});
 
-	it('settles the two paths by priority before length', () => {
-		const ending = new HotstringMatcher([
+	it('settles the two paths by length before priority', () => {
+		const immediate = new HotstringMatcher([
 			hs('xba.', 'IMMEDIATE', { expand: 'immediate', priority: 1 }),
 			hs('a', 'ENDING', { priority: 9 })
 		]);
-		expect(ending.match('xba', '.')?.insert).toBe('ENDING.');
-		const immediate = new HotstringMatcher([
+		expect(immediate.match('xba', '.')?.insert).toBe('IMMEDIATE');
+		const ending = new HotstringMatcher([
 			hs('a.', 'IMMEDIATE', { expand: 'immediate', priority: 9 }),
 			hs('xba', 'ENDING', { priority: 1 })
 		]);
-		expect(immediate.match('xba', '.')?.insert).toBe('IMMEDIATE');
+		expect(ending.match('xba', '.')?.insert).toBe('ENDING.');
+		const equal = new HotstringMatcher([
+			hs('a.', 'IMMEDIATE', { expand: 'immediate', priority: 1 }),
+			hs('ba', 'ENDING', { priority: 9 })
+		]);
+		expect(equal.match('xba', '.')?.insert).toBe('ENDING.');
 	});
 });
 
@@ -223,7 +228,7 @@ describe('astral characters', () => {
 });
 
 describe('collisions', () => {
-	it('prefers the priority, then the longest trigger, then the first listed', () => {
+	it('prefers the longest trigger, then the priority, then the first listed', () => {
 		const matcher = new HotstringMatcher([
 			hs('w', 'short', { expand: 'immediate' }),
 			hs('ow', 'low', { expand: 'immediate', priority: 1 }),
@@ -234,12 +239,12 @@ describe('collisions', () => {
 		expect(matcher.match('x', 'w')?.insert).toBe('short');
 	});
 
-	it('lets a shorter trigger of higher priority beat a longer one, and keeps the longest at equal priority', () => {
+	it('keeps the longest trigger whatever the priorities', () => {
 		const matcher = new HotstringMatcher([
 			hs('w', 'SHORT', { expand: 'immediate', priority: 9 }),
 			hs('ow', 'LONG', { expand: 'immediate', priority: 1 })
 		]);
-		expect(matcher.match('o', 'w')?.insert).toBe('SHORT');
+		expect(matcher.match('o', 'w')?.insert).toBe('LONG');
 		const equal = new HotstringMatcher([
 			hs('w', 'short', { priority: 3 }),
 			hs('ow', 'long', { priority: 3 })

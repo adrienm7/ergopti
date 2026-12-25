@@ -57,6 +57,9 @@ global KEYLAYOUT_MAX_BASE_DEPTH := 8
 
 ; The tag starting exactly at the "<" being read, the attributes in either quote.
 global _KEYLAYOUT_TAG_RE := "SA)<(/?)([A-Za-z][A-Za-z0-9]*)((?:\s+[A-Za-z_:][\w:.-]*\s*=\s*(?:" . '"[^"]*"' . "|'[^']*'))*)\s*(/?)>"
+; The two tags that make up nine tenths of a file, as every tool writes them: read
+; whole in one match. Another spelling of them takes the two expressions around.
+global _KEYLAYOUT_PLAIN_RE := 'SA)<(key|when) (code|state)="([^"]*)" (output|action|next)="([^"]*)"\s*/>'
 global _KEYLAYOUT_ATTR_RE := "S)([A-Za-z_:][\w:.-]*)\s*=\s*(?:" . '"([^"]*)"' . "|'([^']*)')"
 global _KEYLAYOUT_ENTITY_RE := "S)&(#x[0-9A-Fa-f]+|#[0-9]+|lt|gt|amp|quot|apos)" . Chr(59)
 
@@ -193,7 +196,7 @@ _Keylayout_RefuseUnreadableTag(Body, Open) {
  * @throws {ValueError} When the file cannot be read completely.
  */
 Keylayout_ParseCanonical(Text) {
-	global _KEYLAYOUT_TAG_RE, KEYLAYOUT_NEUTRAL_STATE
+	global _KEYLAYOUT_TAG_RE, _KEYLAYOUT_PLAIN_RE, KEYLAYOUT_NEUTRAL_STATE
 	if !(Text is String)
 		throw TypeError("The .keylayout text must be a string.")
 	Body := RegExReplace(Text, "s)<!--.*?-->", "")
@@ -208,26 +211,31 @@ Keylayout_ParseCanonical(Text) {
 
 	Pos := 1
 	while (Open := InStr(Body, "<", true, Pos)) {
-		if !RegExMatch(Body, _KEYLAYOUT_TAG_RE, &M, Open) {
+		if RegExMatch(Body, _KEYLAYOUT_PLAIN_RE, &M, Open) {
+			Pos := Open + M.Len
+			Tag := M[1], SelfClosing := true
+			Attrs := Map(M[2], Keylayout_DecodeEntities(M[3]), M[4], Keylayout_DecodeEntities(M[5]))
+		} else if !RegExMatch(Body, _KEYLAYOUT_TAG_RE, &M, Open) {
 			_Keylayout_RefuseUnreadableTag(Body, Open)
 			Pos := Open + 1
 			continue
-		}
-		Pos := Open + M.Len
-		Tag := M[2]
-		if (M[1] == "/") {
-			switch Tag, true {
-				case "modifierMap": CurModifierMap := ""
-				case "keyMapSelect": CurSelect := 0
-				case "keyMapSet": CurSet := 0
-				case "keyMap": CurKeyMap := 0
-				case "action": CurAction := 0
-				case "terminators": InTerminators := false
+		} else {
+			Pos := Open + M.Len
+			Tag := M[2]
+			if (M[1] == "/") {
+				switch Tag, true {
+					case "modifierMap": CurModifierMap := ""
+					case "keyMapSelect": CurSelect := 0
+					case "keyMapSet": CurSet := 0
+					case "keyMap": CurKeyMap := 0
+					case "action": CurAction := 0
+					case "terminators": InTerminators := false
+				}
+				continue
 			}
-			continue
+			SelfClosing := (M[4] == "/")
+			Attrs := _Keylayout_Attributes(M[3])
 		}
-		SelfClosing := (M[4] == "/")
-		Attrs := _Keylayout_Attributes(M[3])
 		switch Tag, true {
 			case "keyboard":
 				Name := Attrs.Get("name", "")

@@ -22,6 +22,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const repoPaths = require('../lib/repo-paths.cjs');
 const SHARED = path.join(ROOT, 'apps/ergoptia/src/_shared');
 const MODULE = path.join(SHARED, 'ui/layout_analysis/shortcut_typing/shortcut_typing.js');
+const FORWARD = path.join(SHARED, 'ui/layout_analysis/shortcut_typing/forward_typing.js');
 const CATALOGUE = path.join(SHARED, 'ui/layout_analysis/_generated/hotstring_catalogue.js');
 const VECTORS = path.join(SHARED, 'tests/corpus/layout_analysis/shortcut_typing_vectors.json');
 const MAGIC_VECTORS = path.join(SHARED, 'tests/corpus/hotstrings/magic_key_vectors.json');
@@ -40,7 +41,7 @@ const PROPERTY_SEED = 20261126;
 
 const sandbox = {};
 vm.createContext(sandbox);
-for (const file of [CATALOGUE, MODULE])
+for (const file of [CATALOGUE, FORWARD, MODULE])
 	vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 const T = vm.runInContext('LAYOUT_SHORTCUT_TYPING', sandbox);
 const C = vm.runInContext('LAYOUT_HOTSTRING_CATALOGUE', sandbox);
@@ -236,11 +237,14 @@ check(
 	}
 );
 
-// The three drivers' collision corpus (masks, priority before length). The
+// The three drivers' collision corpus (masks, the longer one first). The
 // Studio always starts its buffer at a word start, so a vector set at an
-// unknown buffer start has no model here and is skipped.
+// unknown buffer start has no model here and is skipped, as one that presses
+// Backspace on a letter (here a Backspace only undoes an expansion) and one that
+// runs an action, which writes no text to plan for.
 for (const v of JSON.parse(fs.readFileSync(COLLISION_VECTORS, 'utf8')).vectors) {
-	if (v.start_unknown === true) continue;
+	if (v.start_unknown === true || v.typed.includes('\b')) continue;
+	if (v.rules.some((rule) => rule.action)) continue;
 	check(`collision vector ${v.id}`, () => {
 		const raw = v.rules.map((r) => ({
 			trigger: r.trigger,
@@ -385,6 +389,7 @@ const OPTION_FILES = [
 	'_generated/analysis_data.js',
 	'analysis_engine.js',
 	'_generated/hotstring_catalogue.js',
+	'shortcut_typing/forward_typing.js',
 	'shortcut_typing/shortcut_typing.js',
 	'shortcut_typing/shortcut_option.js'
 ];

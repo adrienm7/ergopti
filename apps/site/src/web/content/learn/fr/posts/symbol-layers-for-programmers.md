@@ -2,7 +2,7 @@
 type: post
 slug: symbol-layers-for-programmers
 locale: fr
-translates: 'af89cc384412'
+translates: 'ab56b36ab69f'
 title: Les symboles du code méritent une couche conçue pour eux
 summary: Parenthèses, opérateurs et guillemets ne s’enchaînent pas comme des lettres. Mieux vaut donc concevoir leur couche comme un problème à part, avec ses textes et ses règles. Ce billet montre comment Arensito, la norme française de l’AFNOR et Ergopti ont placé leurs symboles, et comment nous les mesurons sur du code.
 description: Comment Arensito, l’AZERTY de l’AFNOR et Ergopti ont placé les symboles de programmation, et pourquoi leur couche demande un corpus et des règles à part.
@@ -107,8 +107,8 @@ des caractères rares et des touches mortes du bépo et d’Optimot. Ses chiffre
 restent sur la couche de base, sans Maj. Les détails se trouvent dans [un billet
 qui leur est consacré](post:ergopti-altgr-symbols-and-direct-numbers).
 
-La version étendue, que fait tourner l’application
-[Ergoptia](page:ergoptia-features), va un cran plus loin pour le code. D’après
+La [version étendue](page:ergopti-plus), que fait tourner l’application
+Ergoptia, va un cran plus loin pour le code. D’après
 le site d’Ergoptia, elle change les « combinaisons pénibles du code » en
 roulements vers l’intérieur sur la rangée de repos d’Ergopti. Dans un tel
 roulement, une même main enchaîne les touches en direction de l’index. C’est la même

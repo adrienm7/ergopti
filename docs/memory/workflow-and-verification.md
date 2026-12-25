@@ -123,10 +123,7 @@ credentials. dev and main stay linear (maintainer, 2026-10-21): bring a
 ancestor (never a rewrite). Fetch and rebase onto origin/dev right before any
 push. Preflight before pushing dev: push HEAD to `tmp/preflight-dev` and run
 `gh workflow run ci.yml --ref tmp/preflight-dev -f os_lanes=all`; push dev
-only once that run is green. A change that touches `run_all.ahk`, `test_framework.ahk` or a sealed
-updater source requires resealing
-`tools/ci/windows-updater-original-diagnostic-cohort-inputs.json` with
-`tools/ci/seal-windows-updater-original-source.cjs`.
+only once that run is green.
 
 ### project-hook-failure-from-a-foreign-dirty-file
 
@@ -137,11 +134,10 @@ hooks still running, then move the branch with a compare-and-swap
 `git update-ref <ref> <new> <old>`. Never use `--no-verify`: it skips the gates
 for the owned paths too. Quality over speed: never weaken a test to land.
 
-### project-pre-commit-formatters-and-reseal
+### project-pre-commit-formatters
 
 Run the pinned ruff 0.15.8 and Prettier on the changed files before every
-commit. After touching a sealed Windows updater source, reseal with
-`node tools/ci/seal-windows-updater-original-source.cjs --ref <commit> --write`.
+commit.
 
 ### project-todo-checklist-conventions
 
@@ -437,7 +433,7 @@ lanes its changed files affect (`tools/ci/change-impact.cjs`, the one owner of
 the rule; verify-change prints the same plan in the pre-push hook). A dev push
 counts the changes of each part of the run (a Unit row, a lane's stages after
 Unit, a Common lot, the site chain) from the newest dev run that proved that
-part green (`job-ledger.cjs`; nightly and manual runs count). A part a newer run
+part green (`job-ledger.cjs`; manual runs count). A part a newer run
 left red runs again whole, whatever the push changes, until it is green; the run
 summary and the persisted plan name it. The stages after Unit run only when a
 change can reach a package or a launch. `impact-classes.cjs` names what breaks
@@ -450,10 +446,11 @@ lockfile, toolchain pins and unclassified paths run everything, and
 `test-ci-part-plan.cjs` fails on an unclassified tracked path. A tools file runs
 the lanes whose workflow closure reaches it; a docs, site or driver file another
 lane quotes keeps that lane. The Release preflight requires every lane the plan left out
-skipped. main, manual runs and every publishing run keep every lane, and
-`ci-nightly.yml` dispatches a full dev run each night unless the dev head is
-already proven on every lane. The run summary lists why each lane ran. The VoiceOver walk of
-`accessibility.yml` runs on main, pull requests to main and manual runs only.
+skipped. main, manual runs and every publishing run are complete:
+they keep every lane and add what `ci-complete.yml` holds (screen readers, rename
+drill, layout installer, macOS updates). No timer starts one (maintainer,
+2026-12-24: a full CI every night is computing for nothing). The run summary
+lists why each lane ran and what a push left out (`complete-only.cjs`).
 GitHub dispatches only a workflow file that exists on the default branch: to
 run a job that only a branch has (2026-10-24, the macOS Swift, Go and Karabiner
 header cells), push a throwaway `push`-triggered workflow to a
@@ -470,6 +467,15 @@ run (`verify-change --only-gates`). When the remote moves during a run without
 touching the pushed files, the hook rebases the clean current branch and
 pushes it itself (the nested hook reuses the verdict), then stops the stale
 push with exit 1: read its last line before treating that as a failure.
+
+A refused push keeps what passed (2026-12-24). Every JS check, driver test file and
+gate that passed is kept with its commit (`tools/test/lib/gate-evidence.cjs`); after
+the fix, one runs again only when a file changed since then selects it
+(`carried-evidence.cjs`), and the log names the commit it comes from. The checks of
+every change, those that read the history, and everything after a changed dependency
+or test runner run again. What only reads the tree (format, encoding, the checks of
+every change, the Lua `tests/meta`) runs first and stops the push by itself in about
+a minute.
 
 ### project-gate-speed-mechanisms
 
@@ -508,7 +514,7 @@ queues. Every native lane is strictly sequential (Unit, Integration, E2E, Build,
 Install and launch, Verdict): a failure skips every later stage and no stage
 runs beside another. Common alone runs its E2E jobs beside Integration, and
 its Build waits for both. The macOS Build used to start after Integration beside
-E2E and wait in `managed-ollama-handoff.cjs await-qualified` for both
+E2E and wait in `managed-ollama-reuse.cjs await-qualified` for both
 qualified native inputs (measured 2026-10-20: the lane was bound by the runner
 budget and by long cells, not by test time). It now needs `e2e-hs`, so the wait
 is satisfied on its first poll and is kept only as the proof that both inputs
@@ -536,14 +542,33 @@ setup) for a critical path about 7 to 10 minutes shorter.
 On a push E2E holds seven macOS cells for five runners, two builds then five
 cells, so neither of its jobs queues a macOS cell. The Intel
 managed native role still runs its XCTest cohorts in a second cell, and the
-test build runs four launch lots (scenarios in turn, a proved fresh runner
-between them via `macos_launch_reset.py`) beside the cold cell: five macOS
-jobs. The last Apple silicon lot runs on macOS 26 instead of macOS 15 and, after
+test build runs four launch lots, two for each processor (scenarios in turn, a
+proved fresh runner between them via `macos_launch_reset.py`), beside the cold
+cell: five macOS jobs.
+
+GitHub had no Apple silicon Mac for 41 of the 80 jobs that asked for one on
+2026-12-22 and 23, while `macos-26-intel` (same macOS, Xcode 26.6 and SDK 26.5)
+was served within 15 s in the four tries of a trial. That image only builds:
+Hammerspoon, `NSOpenPanel` and the application switcher never answer there (run
+51506311593). Every run, a release included since 2026-12-24, therefore builds on it and launches on
+`macos-15-intel`, and its Apple silicon cells, the launcher XCTest of macOS 26 among them, stand beside the stages in the
+`apple-*` jobs (`applePlan` of `macos-stage-roles.cjs`), which run the stage jobs'
+own steps through a YAML anchor and which no stage needs. « Verdict (Apple
+silicon) » is red for a cell that failed. One GitHub never started is « not proven
+on Apple silicon », with the last day it was proven: red for macOS 15 in a run that
+publishes and on main, never for macOS 26, which holds nothing back until GitHub
+serves it reliably. GitHub may still colour the lane « cancelled » for a Mac it did
+not have: Release reads the lane's `verdict` output, not that colour. Build packages
+the Apple silicon Ollama an earlier dev run qualified for the same sources
+(`managed-ollama-reuse.cjs`), a dev prerelease too, and waits for its own only when
+there is none; a stable release reuses nothing. The crash-on-launch guard of the
+release archive runs in each launch lot, since no panel answers on the build image.
+
+The last Apple silicon lot runs on macOS 26 instead of macOS 15 and, after
 its scenarios, receives the cold MLX bootstrap Build used to run before signing,
 from an application it builds itself (the receiver needs the build tree's pinned
 Hammerspoon archive): Install and launch covers macOS 15 and 26 without a sixth
-job, and Build keeps only the crash-on-launch smoke test that gates signing
-(measured in run 40192411091: the cold step took 17 s of Build, the cold cell
+job, and Build runs no test (measured in run 40192411091: the cold step took 17 s of Build, the cold cell
 3.5 minutes with its build). The verdict requires exactly one cold receipt per
 cold-receiving cell of the plan (`receivesColdBootstrap`), so two, from
 macos-15 and macos-latest. Action:
@@ -755,6 +780,17 @@ capture, structured parser, hash, generator, or test assertion invokes the
 child directly. The launcher may install only the pinned, checksum-verified
 user-local binary and never modifies persistent `PATH` or global hooks. CI
 must retain the raw-command fallback and never download RTK.
+
+### project-a-walk-in-a-language-must-prove-it
+
+The site pins its Lab frames to `?lang=fr`, and the typing trainer reads only
+the locale its host seeds (`window._i18n_locale`). A browser context in another
+language therefore measures the framed screens in French again: the visual
+geometry gate gave the same 77 defects in English and German before it set
+both. Action: a walk that claims a language changes the frame's address and the
+seeded locale, then asserts `document.documentElement.lang`. The fixtures of
+the app windows also receive the catalogue as it is on disk, so `{@app}` shows
+there though every real host fills it.
 
 ### project-structure-step-runner
 

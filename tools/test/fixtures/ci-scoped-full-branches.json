@@ -1603,7 +1603,7 @@
 	"receipt_republishers": [
 		{
 			"file": ".github/workflows/ci-macos.yml",
-			"job": "package-macos",
+			"job": "apple-ok",
 			"step": "Admit the received native qualification receipts",
 			"scopes": ["macos-brew-archive", "macos-shortcuts-discovery"],
 			"issuer_job": "e2e-hs",

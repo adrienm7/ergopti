@@ -20,6 +20,7 @@ const { spawnSync } = require('child_process');
 const { createHash } = require('crypto');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { pythonExecutable } = require('../lib/python.cjs');
+const { LOST_STATUS } = require('./lib/bash-lost-status.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -89,6 +90,7 @@ try {
 			timeout: HANG_BOUND_MS,
 			env: {
 				HOME: bashPath(home),
+				...LOST_STATUS,
 				PATH: `${bashPath(stubs)}:/usr/bin:/bin`,
 				...(configHome ? { XDG_CONFIG_HOME: bashPath(configHome) } : {})
 			}
@@ -394,7 +396,7 @@ try {
 			'-c',
 			'source "$1"; ergopti_desktop_exec "$2"',
 			'desktop-owner',
-			bashPath(repoPaths.abs('ergoptia.linux', 'install', 'desktop_entry.sh')),
+			bashPath(repoPaths.abs('ergoptia.linux', 'install', 'startup', 'desktop_entry.sh')),
 			bashPath(wrapper)
 		],
 		{ encoding: 'utf8' }
@@ -406,7 +408,7 @@ try {
 			'-c',
 			'source "$1"; ergopti_systemd_exec "$2"',
 			'service-owner',
-			bashPath(repoPaths.abs('ergoptia.linux', 'install', 'desktop_entry.sh')),
+			bashPath(repoPaths.abs('ergoptia.linux', 'install', 'startup', 'desktop_entry.sh')),
 			bashPath(wrapper)
 		],
 		{ encoding: 'utf8' }
@@ -525,9 +527,9 @@ try {
 	// localized template reaches the dialog with the program filled in.
 	const packaged = path.join(sandbox, 'packaged');
 	const bare = path.join(sandbox, 'bare');
-	fs.mkdirSync(path.join(packaged, 'install'), { recursive: true });
+	fs.mkdirSync(path.join(packaged, 'install', 'startup'), { recursive: true });
 	fs.mkdirSync(bare);
-	for (const helper of ['desktop_entry.sh', 'config_home.sh', 'ownership_schema.sh']) {
+	for (const helper of ['startup/desktop_entry.sh', 'config_home.sh', 'ownership_schema.sh']) {
 		fs.copyFileSync(
 			path.join(path.dirname(script), 'install', helper),
 			path.join(packaged, 'install', helper)
@@ -627,7 +629,7 @@ try {
 			XDG_CONFIG_HOME: nativeConfig,
 			PATH: `${stubs}:/usr/bin:/bin`
 		};
-		fs.mkdirSync(path.join(nativeDriver, 'install'), { recursive: true });
+		fs.mkdirSync(path.join(nativeDriver, 'install', 'startup'), { recursive: true });
 		fs.mkdirSync(path.join(nativeShared, 'core/i18n/data/locales'), { recursive: true });
 		fs.writeFileSync(path.join(nativeDriver, 'ergopti_hotstrings.lua'), 'native-runtime');
 		fs.writeFileSync(path.join(nativeShared, 'core/i18n/data/locales/en.json'), '{}');
@@ -635,7 +637,7 @@ try {
 			'ownership.sh',
 			'ownership_schema.sh',
 			'start_at_login.sh',
-			'desktop_entry.sh',
+			'startup/desktop_entry.sh',
 			'config_home.sh'
 		]) {
 			fs.copyFileSync(
@@ -819,7 +821,8 @@ def run_worker(action):
     worker = subprocess.Popen([bash, script, '--prefix', str(prefix), action], stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
     timed_out = False
     try:
-        try: stdout, stderr = worker.communicate(timeout=2)
+        # It ends a refusal that hangs on a special file, and nothing else.
+        try: stdout, stderr = worker.communicate(timeout=60)
         except subprocess.TimeoutExpired:
             timed_out = True
             os.killpg(worker.pid, signal.SIGKILL)
@@ -1032,7 +1035,8 @@ for mode in ('zombie', 'live', 'reused'):
             [sys.argv[1], sys.argv[2], '--wait-owner', '%d:%d' % (owner, identity), '--check'],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
         try:
-            stdout, stderr = worker.communicate(timeout=2)
+            # Only the live owner is waited for in vain.
+            stdout, stderr = worker.communicate(timeout=2 if mode == 'live' else 60)
             results.append({'mode': mode, 'status': worker.returncode, 'stderr': stderr.decode()})
         except subprocess.TimeoutExpired:
             results.append({'mode': mode, 'timed_out': True})

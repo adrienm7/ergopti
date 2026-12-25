@@ -1,0 +1,59 @@
+{
+	"schema": 1,
+	"ergopti": [
+		{
+			"key": "autocorrection",
+			"support": "yes",
+			"fact": "Restores a missing accent and repairs one mistyped letter, from the word lists of the languages the user types.",
+			"source": "{dictionary.package}/src/common/engine"
+		},
+		{
+			"key": "word-completion",
+			"support": "yes",
+			"fact": "Offers the most frequent word that starts with the letters typed.",
+			"source": "{dictionary.package}/src/common/engine"
+		},
+		{
+			"key": "offline",
+			"support": "yes",
+			"fact": "Everything is decided on the computer, from French and English word lists shipped with the application.",
+			"source": "{dictionary.package}/catalog/common/dictionaries"
+		}
+	],
+	"competitors": [
+		{
+			"id": "atext",
+			"product_ref": "{hotstrings}",
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Auto-correction capitalises sentences and fixes doubled capitals at the start of a word.",
+					"source": "https://www.trankynam.com/atext/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": [
+				"Our layer looks every word up in a word list and corrects a letter or an accent."
+			]
+		},
+		{
+			"id": "autohotkey",
+			"product_ref": "{hotstrings}",
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"fact": "Hotstrings expand abbreviations and autocorrect as you type.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": [
+				"An AutoHotkey correction is a pair written by hand; ours also corrects mistakes nobody listed."
+			]
+		}
+	]
+}

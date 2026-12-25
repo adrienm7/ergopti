@@ -1,5 +1,5 @@
 {
-	"provenance": "Reviewed 144 original executable blocks, frozen Mac packet b09d1147; authored stage infrastructure. Never refresh from the workflow under test. Human-lot transport transposes only the reviewed metadata bindings and adds one genuine Unit map admission; never refresh from the workflow under test. The macOS 26 launcher XCTest, native probes and build-host self-tests move from package-macos to the launcher-native E2E role as reviewed entries under its role guard; Build receives and republishes their two receipts. The cold native MLX bootstrap leaves package-macos for the last Apple silicon launch lot, which runs on macOS 26 and receives it from its own build as reviewed entries under the launch role and its host guard; Build keeps only the crash-on-launch smoke test that gates signing. The managed Ollama build role leaves the E2E matrix for its own e2e-ollama-build job, reviewed entries moved unchanged with the E2E admission and receipt steps under the workflow's read-only token (it reads no run listing): a matrix cell cannot need another cell, so the E2E job and Build need that job and its receivers no longer race a queued build. On 2026-12-18 the clean managed Ollama build of e2e-ollama-build and the application build of package-macos moved, step for step, into the shared build-managed-ollama and build-macos actions that prerelease-fast.yml also runs; each job keeps its admission and its role guard on the action call, and the inlined action steps carry only their intrinsic release predicates. The later stages run on inputs.tail and macos-rows-ok admits the Unit stage alone, both against the persisted change impact plan.",
+	"provenance": "Reviewed 144 original executable blocks, frozen Mac packet b09d1147; authored stage infrastructure. Never refresh from the workflow under test. Human-lot transport transposes only the reviewed metadata bindings and adds one genuine Unit map admission; never refresh from the workflow under test. The macOS 26 launcher XCTest, native probes and build-host self-tests move from package-macos to the launcher-native E2E role as reviewed entries under its role guard; Build receives and republishes their two receipts. The cold native MLX bootstrap leaves package-macos for the last Apple silicon launch lot, which runs on macOS 26 and receives it from its own build as reviewed entries under the launch role and its host guard; Build keeps only the crash-on-launch smoke test that gates signing. The managed Ollama build role leaves the E2E matrix for its own e2e-ollama-build job, reviewed entries moved unchanged with the E2E admission and receipt steps under the workflow's read-only token (it reads no run listing): a matrix cell cannot need another cell, so the E2E job and Build need that job and its receivers no longer race a queued build. On 2026-12-18 the clean managed Ollama build of e2e-ollama-build and the application build of package-macos moved, step for step, into the shared build-managed-ollama and build-macos actions that prerelease-fast.yml also runs; each job keeps its admission and its role guard on the action call, and the inlined action steps carry only their intrinsic release predicates. The later stages run on inputs.tail and macos-rows-ok admits the Unit stage alone, both against the persisted change impact plan. On 2026-12-23 the Apple silicon cells of a run that publishes nothing left the stages for apple-ollama-build, apple-e2e and apple-launch, which run the steps of the job named by same_steps through its YAML anchor, and for the verdict apple-ok (maintainer: a missing Apple silicon Mac holds no other result). The Apple silicon jobs spare every branch but main; apple-unproven shows, in red, the cells no Mac ran (2026-12-24). The same day the cells of a release left its stages too: Build runs on macos-26-intel, the crash-on-launch guard of the release archive moved from the shared build action to every launch lot, and apple-ok republishes the two receipts of the launcher cell, which Build did.",
 	"jobs": [
 		{
 			"id": "test-hs",
@@ -73,15 +73,17 @@
 			"id": "integration-hs",
 			"metadata": {
 				"name": "Integration tests (Lua module wiring, stubbed hs)",
+				"if": "inputs.tail",
 				"runs-on": "ubuntu-latest",
 				"timeout-minutes": 20,
 				"needs": ["test-hs"],
 				"outputs": {
 					"e2e_matrix": "${{ steps.stage-plan.outputs.e2e_matrix }}",
 					"e2e_ollama_build_matrix": "${{ steps.stage-plan.outputs.e2e_ollama_build_matrix }}",
+					"apple_ollama_build_matrix": "${{ steps.stage-plan.outputs.apple_ollama_build_matrix }}",
+					"apple_e2e_matrix": "${{ steps.stage-plan.outputs.apple_e2e_matrix }}",
 					"e2e_metadata": "${{ steps.stage-plan.outputs.e2e_metadata }}"
-				},
-				"if": "inputs.tail"
+				}
 			},
 			"steps": [
 				{
@@ -497,6 +499,16 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && github.event_name == 'workflow_dispatch' && !inputs.release && env.MACOS_STAGE_SCENARIO != 'xctest') }}"
 				},
 				{
+					"name": "Name the qualified Apple silicon inputs after their sources",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_ARCHITECTURE == 'arm64' && github.event_name != 'pull_request' && success()) }}",
+					"id": "reusable-inputs"
+				},
+				{
+					"name": "Keep the qualified Apple silicon inputs for later runs",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_ARCHITECTURE == 'arm64' && github.event_name != 'pull_request' && success()) }}"
+				},
+				{
 					"name": "Observe independent native Apple Shortcuts SDK preflight and discovery",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (!cancelled() && github.event_name == 'workflow_dispatch' && !inputs.release && env.MACOS_STAGE_SCENARIO != 'xctest') }}",
 					"timeout-minutes": 2,
@@ -716,7 +728,7 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 				},
 				{
-					"name": "Hand the source-bound native qualification receipts to Build",
+					"name": "Hand the source-bound native qualification receipts to the verdict",
 					"uses": "actions/upload-artifact@v4",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 				},
@@ -754,12 +766,14 @@
 					"actions": "read"
 				},
 				"needs": ["e2e-ollama-build", "e2e-hs"],
-				"runs-on": "macos-latest",
+				"runs-on": "macos-26-intel",
 				"timeout-minutes": 45,
 				"outputs": {
 					"scenarios": "${{ steps.profile.outputs.scenarios }}",
 					"testbuild_matrix": "${{ steps.stage-plan.outputs.testbuild_matrix }}",
-					"testbuild_metadata": "${{ steps.stage-plan.outputs.testbuild_metadata }}"
+					"apple_launch_matrix": "${{ steps.stage-plan.outputs.apple_launch_matrix }}",
+					"testbuild_metadata": "${{ steps.stage-plan.outputs.testbuild_metadata }}",
+					"proven": "${{ steps.stage-admission.outputs.proven }}"
 				},
 				"env": {
 					"ERGOPTI_DEV_RELEASE_RELEASE": "${{ inputs.release }}",
@@ -767,7 +781,8 @@
 					"ERGOPTI_DEV_RELEASE_CHANNEL": "${{ inputs.channel }}",
 					"ERGOPTI_DEV_RELEASE_TAG": "${{ inputs.tag }}",
 					"ERGOPTI_DEV_RELEASE_VERSION": "${{ inputs.version }}"
-				}
+				},
+				"if": "${{ !cancelled() && inputs.tail && needs.e2e-ollama-build.result == 'success' && (needs.e2e-hs.result == 'success' || !inputs.release) }}"
 			},
 			"steps": [
 				{
@@ -796,44 +811,29 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' }}"
 				},
 				{
-					"name": "Receive the source-bound native qualification receipts",
-					"uses": "actions/download-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
-				},
-				{
-					"name": "Admit the received native qualification receipts",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}",
-					"shell": "bash"
-				},
-				{
-					"name": "Retain source-bound package native qualification receipt",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
-				},
-				{
-					"name": "Retain source-bound Shortcuts native qualification receipt",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
-				},
-				{
 					"name": "Resolve the launch-gate scenario profile",
 					"id": "profile",
 					"if": "${{ steps.stage-admission.outcome == 'success' }}"
 				},
 				{
 					"name": "Await both source-qualified native producer inputs",
+					"id": "qualified-inputs",
 					"if": "${{ steps.stage-admission.outcome == 'success' }}",
 					"timeout-minutes": 40
 				},
 				{
 					"name": "Receive both source-qualified native producer inputs",
 					"uses": "actions/download-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+					"if": "${{ steps.stage-admission.outcome == 'success' && steps.qualified-inputs.outputs.pattern != '' }}"
 				},
 				{
 					"name": "Build, sign and upload the application",
 					"uses": "./.github/actions/build-macos",
 					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+				},
+				{
+					"name": "Select the pinned Xcode",
+					"shell": "bash"
 				},
 				{
 					"name": "Cache SwiftPM dependencies",
@@ -903,13 +903,13 @@
 				},
 				{
 					"name": "Smoke test built Ergoptia.app (crash-on-launch guard)",
-					"if": "${{ inputs.release == 'true' }}",
+					"if": "${{ inputs.release == 'true' && inputs.launch_check == 'true' }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Retain packaged application startup evidence",
 					"uses": "actions/upload-artifact@v4",
-					"if": "${{ always() && inputs.release == 'true' }}"
+					"if": "${{ always() && inputs.release == 'true' && inputs.launch_check == 'true' }}"
 				},
 				{
 					"name": "Sign declared archives with Sparkle EdDSA key",
@@ -949,12 +949,12 @@
 				},
 				{
 					"name": "Record actual stage role outcome",
-					"if": "always()"
+					"if": "${{ always() && steps.stage-admission.outputs.proven != 'false' }}"
 				},
 				{
 					"name": "Retain exact stage role outcome",
 					"uses": "actions/upload-artifact@v4",
-					"if": "always()"
+					"if": "${{ always() && steps.stage-admission.outputs.proven != 'false' }}"
 				}
 			]
 		},
@@ -977,7 +977,8 @@
 					"MACOS_STAGE_RUNNER": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}",
 					"MACOS_STAGE_ARCHITECTURE": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].architecture }}",
 					"MACOS_STAGE_SCENARIO": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].scenario }}"
-				}
+				},
+				"if": "${{ !cancelled() && needs.package-macos.result == 'success' }}"
 			},
 			"steps": [
 				{
@@ -1021,6 +1022,16 @@
 					"name": "Register and retire the installed remap guardian",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (!cancelled()) }}",
 					"timeout-minutes": 5
+				},
+				{
+					"name": "Start the release archive as an installation (crash-on-launch guard)",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (inputs.release && !cancelled()) }}",
+					"timeout-minutes": 5
+				},
+				{
+					"name": "Retain the startup evidence of the release archive",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (inputs.release && always()) }}"
 				},
 				{
 					"name": "Retain source-bound AppleEvent launch qualification receipt",
@@ -1124,14 +1135,92 @@
 				},
 				{
 					"name": "Record actual stage role outcome — ${{ matrix.lot }}",
-					"if": "always()"
+					"if": "${{ always() && steps.stage-admission.outputs.proven != 'false' }}"
 				},
 				{
 					"name": "Retain exact stage role outcome",
 					"uses": "actions/upload-artifact@v4",
-					"if": "always()"
+					"if": "${{ always() && steps.stage-admission.outputs.proven != 'false' }}"
 				}
 			]
+		},
+		{
+			"id": "apple-ollama-build",
+			"metadata": {
+				"name": "E2E tests",
+				"continue-on-error": true,
+				"needs": ["integration-hs"],
+				"runs-on": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}",
+				"timeout-minutes": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].timeout_minutes }}",
+				"strategy": {
+					"fail-fast": false,
+					"matrix": "${{ fromJSON(needs.integration-hs.outputs.apple_ollama_build_matrix) }}"
+				},
+				"env": {
+					"MACOS_STAGE_LOT": "${{ matrix.lot }}",
+					"MACOS_STAGE_METADATA": "${{ needs.integration-hs.outputs.e2e_metadata }}",
+					"MACOS_STAGE_CELL": "${{ toJSON(fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot]) }}",
+					"MACOS_STAGE_ROLE": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].role }}",
+					"MACOS_STAGE_RUNNER": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}",
+					"MACOS_STAGE_ARCHITECTURE": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].architecture }}",
+					"MACOS_STAGE_SCENARIO": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].scenario }}"
+				}
+			},
+			"same_steps": "e2e-ollama-build"
+		},
+		{
+			"id": "apple-e2e",
+			"metadata": {
+				"name": "E2E tests",
+				"continue-on-error": true,
+				"permissions": {
+					"contents": "read",
+					"actions": "read"
+				},
+				"needs": ["integration-hs", "apple-ollama-build"],
+				"runs-on": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}",
+				"timeout-minutes": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].timeout_minutes }}",
+				"if": "${{ !cancelled() && needs.integration-hs.result == 'success' }}",
+				"strategy": {
+					"fail-fast": false,
+					"matrix": "${{ fromJSON(needs.integration-hs.outputs.apple_e2e_matrix) }}"
+				},
+				"env": {
+					"MACOS_STAGE_LOT": "${{ matrix.lot }}",
+					"MACOS_STAGE_METADATA": "${{ needs.integration-hs.outputs.e2e_metadata }}",
+					"MACOS_STAGE_CELL": "${{ toJSON(fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot]) }}",
+					"MACOS_STAGE_ROLE": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].role }}",
+					"MACOS_STAGE_RUNNER": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}",
+					"MACOS_STAGE_ARCHITECTURE": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].architecture }}",
+					"MACOS_STAGE_SCENARIO": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].scenario }}"
+				}
+			},
+			"same_steps": "e2e-hs"
+		},
+		{
+			"id": "apple-launch",
+			"metadata": {
+				"name": "Install and launch",
+				"continue-on-error": true,
+				"needs": ["package-macos"],
+				"if": "${{ !cancelled() && needs.package-macos.result == 'success' }}",
+				"runs-on": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}",
+				"timeout-minutes": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].timeout_minutes }}",
+				"strategy": {
+					"fail-fast": false,
+					"matrix": "${{ fromJSON(needs.package-macos.outputs.apple_launch_matrix) }}"
+				},
+				"env": {
+					"MACOS_STAGE_LOT": "${{ matrix.lot }}",
+					"MACOS_STAGE_METADATA": "${{ needs.package-macos.outputs.testbuild_metadata }}",
+					"MACOS_STAGE_CELL": "${{ toJSON(fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot]) }}",
+					"MACOS_STAGE_ROLE": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].role }}",
+					"MACOS_STAGE_RUNNER": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}",
+					"MACOS_STAGE_ARCHITECTURE": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].architecture }}",
+					"MACOS_STAGE_SCENARIO": "${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].scenario }}"
+				}
+			},
+			"same_steps": "launch"
 		},
 		{
 			"id": "macos-ok",
@@ -1173,6 +1262,88 @@
 				},
 				{
 					"name": "Verify mandatory jobs and launch scenarios"
+				}
+			]
+		},
+		{
+			"id": "apple-ok",
+			"metadata": {
+				"name": "Verdict (Apple silicon)",
+				"permissions": {
+					"contents": "read",
+					"actions": "read"
+				},
+				"needs": ["package-macos", "apple-ollama-build", "apple-e2e", "apple-launch"],
+				"if": "always() && inputs.tail",
+				"runs-on": "ubuntu-latest",
+				"outputs": {
+					"unproven": "${{ steps.judge.outputs.unproven }}"
+				},
+				"env": {
+					"ERGOPTI_DEV_RELEASE_RELEASE": "${{ inputs.release }}",
+					"ERGOPTI_DEV_RELEASE_PRERELEASE": "${{ inputs.prerelease }}",
+					"ERGOPTI_DEV_RELEASE_CHANNEL": "${{ inputs.channel }}",
+					"ERGOPTI_DEV_RELEASE_TAG": "${{ inputs.tag }}",
+					"ERGOPTI_DEV_RELEASE_VERSION": "${{ inputs.version }}"
+				}
+			},
+			"steps": [
+				{
+					"uses": "actions/checkout@v4"
+				},
+				{
+					"uses": "actions/setup-node@v4"
+				},
+				{
+					"name": "Download the stage receipts of this run",
+					"uses": "actions/download-artifact@v4"
+				},
+				{
+					"name": "Download the launch evidence of this run",
+					"uses": "actions/download-artifact@v4"
+				},
+				{
+					"name": "Download the cold bootstrap evidence of this run",
+					"uses": "actions/download-artifact@v4"
+				},
+				{
+					"name": "Judge every Apple silicon cell",
+					"id": "judge"
+				},
+				{
+					"name": "Receive the source-bound native qualification receipts",
+					"uses": "actions/download-artifact@v4",
+					"if": "${{ inputs.release && steps.judge.outputs.receipts == 'true' }}"
+				},
+				{
+					"name": "Admit the received native qualification receipts",
+					"if": "${{ inputs.release && steps.judge.outputs.receipts == 'true' }}",
+					"shell": "bash"
+				},
+				{
+					"name": "Retain source-bound package native qualification receipt",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ inputs.release && steps.judge.outputs.receipts == 'true' }}"
+				},
+				{
+					"name": "Retain source-bound Shortcuts native qualification receipt",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ inputs.release && steps.judge.outputs.receipts == 'true' }}"
+				}
+			]
+		},
+		{
+			"id": "apple-unproven",
+			"metadata": {
+				"name": "Verdict (Not proven on Apple silicon)",
+				"continue-on-error": true,
+				"needs": ["apple-ok"],
+				"if": "always() && needs.apple-ok.outputs.unproven != ''",
+				"runs-on": "ubuntu-latest"
+			},
+			"steps": [
+				{
+					"name": "Name the cells no Apple silicon Mac ran"
 				}
 			]
 		},

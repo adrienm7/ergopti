@@ -45,6 +45,7 @@ local function parent_fixture(counts)
 		else worker.request(request); worker.publish() end
 		return true
 	end
+	function transport.announce_paste(number, length) worker.announce_paste(number, length); return true end
 	local watch = require("platform.focus.atspi_focus_watch").new({
 		now_ms = function() return worker.now end, create_transport = function() return transport end,
 		start_process = function() return operation end,
@@ -311,5 +312,73 @@ helpers.describe("resident focus worker: causal publication", function()
 		helpers.assert_eq(state.scheduled, true, "the focused field's caret move schedules one idle read")
 		helpers.assert_eq(#state.messages, 0, "a caret move changes no focus authority")
 		helpers.assert_eq(state.checks, 0, "nor asks the focus again")
+	end)
+end)
+
+helpers.describe("resident focus worker: a paste the field took (paste-field-report)", function()
+	--- The numbers of the pastes the worker reported.
+	local function pasted(state)
+		local numbers = {}
+		for _, message in ipairs(state.messages) do
+			if message.kind == "pasted" then numbers[#numbers + 1] = message.paste end
+		end
+		return numbers
+	end
+
+	helpers.it("(paste-field-report) reports the caret's jump, never the Backspaces before it", function()
+		local state = Fixture.new()
+		state.caret_moved("A", 10)
+		state.announce_paste(1, 2)
+		for _, offset in ipairs({ 9, 8, 7 }) do state.caret_moved("A", offset) end
+		helpers.assert_eq(pasted(state), {})
+		state.caret_moved("B", 40)
+		helpers.assert_eq(pasted(state), {}, "another field's caret says nothing")
+		state.caret_moved("A", 9)
+		helpers.assert_eq(pasted(state), { 1 })
+		state.caret_moved("A", 20)
+		helpers.assert_eq(pasted(state), { 1 }, "reported once")
+		helpers.assert_eq(state.offset_reads, 0, "a caret already known is not asked")
+	end)
+
+	helpers.it("(paste-field-report) asks the caret once when the focus came back for the paste", function()
+		local state = Fixture.new()
+		state.fields.A.offset = 4
+		state.publish_and_locate()
+		helpers.assert_eq(state.offset_reads, 0, "no paste is awaited")
+		state.announce_paste(1, 3)
+		helpers.assert_eq(state.offset_reads, 1)
+		-- The session's writer takes the focus and gives it back
+		state.focus("A")
+		state.fields.A.offset = 5
+		state.publish_and_locate()
+		state.caret_moved("A", 7)
+		helpers.assert_eq(pasted(state), {}, "the offset of before the change no longer counts")
+		state.caret_moved("A", 8)
+		helpers.assert_eq(pasted(state), { 1 })
+	end)
+
+	helpers.it("(paste-field-report) the parent answers for the last announced paste only", function()
+		local _, worker, _, cleanup, watch = parent_fixture()
+		local ok, reason = pcall(function()
+			worker.caret_moved("A", 10)
+			helpers.assert_eq(watch.paste_taken(), false, "no paste was announced")
+			helpers.assert_true(watch.announce_paste(3))
+			worker.caret_moved("A", 13)
+			helpers.assert_true(watch.announce_paste(5))
+			helpers.assert_eq(watch.paste_taken(), false, "a late report of the paste before")
+			worker.caret_moved("A", 18)
+			helpers.assert_true(watch.paste_taken())
+			helpers.assert_true(watch.snapshot() ~= nil, "the field's receipt is kept")
+		end)
+		cleanup()
+		if not ok then error(reason, 0) end
+		helpers.assert_eq(watch.announce_paste(3), false, "a stopped watcher announces nothing")
+	end)
+
+	helpers.it("(paste-field-report) a field without a caret reports nothing", function()
+		local state = Fixture.new()
+		state.announce_paste(1, 1)
+		helpers.assert_eq(pasted(state), {})
+		helpers.assert_nil(state.failed)
 	end)
 end)

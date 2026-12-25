@@ -11,16 +11,13 @@
 # December 2026, and an Intel one for nearly all. The published and the new
 # application are both universal, and Sparkle's work does not depend on the
 # processor.
-# Nightly on dev, on every dev push that changes the updater, the launcher or
-# the bundle, and before every release: ci-release.yml calls it, and Publish
-# waits for it.
+# In every complete run of CI, on every dev push that changes the updater, the
+# launcher or the bundle, and before every release: ci-release.yml calls it, and
+# Publish waits for it.
 
 name: macOS update proof
 
 on:
-  schedule:
-    # 03:20 UTC, 04:20 or 05:20 in Paris.
-    - cron: '20 3 * * *'
   push:
     branches: [dev]
     paths:
@@ -54,10 +51,7 @@ jobs:
     outputs:
       releases: ${{ steps.releases.outputs.releases }}
     steps:
-      # A scheduled run starts from the default branch's workflow; it proves dev.
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'schedule' && 'dev' || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -111,8 +105,6 @@ jobs:
         release: ${{ fromJSON(needs.build.outputs.releases) }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'schedule' && 'dev' || github.sha }}
 
       - uses: actions/setup-node@v4
         with:

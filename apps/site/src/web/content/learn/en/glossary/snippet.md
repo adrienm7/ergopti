@@ -41,3 +41,6 @@ Code editors offer snippets from a menu or by completion. System-wide
 [abbreviation](term:abbreviation), in every application. Ergoptia's personal
 hotstrings can act as snippets: a template entry can place the cursor with
 `{cursor}` and insert the clipboard or the date.
+
+Snippets kept in another program can move there too: see [how to import
+snippets](article:how-to-import-snippets).

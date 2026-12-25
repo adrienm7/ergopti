@@ -10,11 +10,11 @@
 --- 1. Two families. An override: two sources register the same trigger
 ---    (case-folded) for the same completion kind with different outputs, and
 ---    only one of them can ever fire. A mask: an entry whose output is its own
----    trigger (`arrê` > `arrê`) hides a shorter, lower-ranked entry that ends
+---    trigger (`arrê` > `arrê`) hides a shorter entry that ends
 ---    its trigger (`rrê` > `rru`), on purpose.
 --- 2. One order. The winner follows the collision order every engine applies
----    (project-hotstring-collision-order): effective priority, then trigger
----    length, then registration order; the reason names the deciding step, a
+---    (project-hotstring-collision-order): trigger length, then effective
+---    priority, then registration order; the reason names the deciding step, a
 ---    personal entry outranking a bundled one being its own reason.
 --- 3. One input shape. Each driver adapts its registry to the records below
 ---    and private entries never reach this module, so a trigger that is a
@@ -55,8 +55,8 @@ M.DEFAULT_LIMIT = 3
 --- @param b table
 --- @return boolean
 local function beats(a, b)
-	if a.priority ~= b.priority then return a.priority > b.priority end
 	if a.tlen ~= b.tlen then return a.tlen > b.tlen end
+	if a.priority ~= b.priority then return a.priority > b.priority end
 	return a.order < b.order
 end
 
@@ -166,7 +166,7 @@ function M.detect(records)
 				local suffix = table.concat(cps, "", start)
 				local hidden = nil
 				for _, e in ipairs(by_key[suffix .. "\0" .. kind] or {}) do
-					if not is_identity(e) and e.priority <= m.priority
+					if not is_identity(e)
 						and (not hidden or beats(e, hidden)) then
 						hidden = e
 					end

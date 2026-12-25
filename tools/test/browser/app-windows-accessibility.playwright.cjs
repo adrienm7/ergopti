@@ -63,12 +63,8 @@ const appChecks = require('../lib/app-window-checks.cjs');
 const { catalogueShape, pageRawKeys } = require('../lib/raw-locale-keys.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
 // The loopback server and the fake native host every app window test shares.
-const {
-	APP_FOLDER,
-	APP_SERVE_ROOT,
-	serveStatic,
-	installFakeHost
-} = require('../lib/app-window-host.cjs');
+const { APP_FOLDER, APP_SERVE_ROOT, serveStatic } = require('../lib/app-window-host.cjs');
+const { fillWindow, statesOf } = require('../lib/app-window-visit.cjs');
 // WCAG 2.2 level AAA is the target: the tags axe runs (A, AA and AAA).
 const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
 // The 44 px targets of WCAG 2.5.5, which axe does not measure.
@@ -343,23 +339,9 @@ async function openWindow(browser, origin, target, scheme, family) {
 		selector: cognitive.NOTICE_SELECTOR,
 		minTimedMs: cognitive.MIN_TIMED_MS
 	});
-	await page.addInitScript(installFakeHost, {
-		bridge: target.bridge,
-		family,
-		locale: 'fr',
-		host: target.host ? target.host.toString() : null
-	});
-	if (target.seed) await page.addInitScript(target.seed.script, target.seed.arg);
-	await page.goto(origin + UI + target.id + '/index.html');
-	if (target.fill) await target.fill(page);
-	await page.locator(target.ready).first().waitFor({ state: 'visible' });
-	await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'));
+	const address = origin + UI + target.id + '/index.html';
+	await fillWindow(page, address, target, { locale: 'fr', family });
 	return { context, page, errors };
-}
-
-/** The states of a window: the filled window, then each fixture state. */
-function statesOf(target) {
-	return [{ name: 'filled', enter: null }, ...(target.states || [])];
 }
 
 /**

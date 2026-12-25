@@ -16,14 +16,17 @@
  *    which are the reload being measured.
  * 3. The key is one the Ergopti emulation changes, so « served » needs the hook
  *    and the layout. A key held back while the old driver exits is counted lost.
- * 4. Report only. It takes the keyboard of its session: quit the installed
+ * 4. Report only, unless --no-loss. It takes the keyboard of its session: quit the installed
  *    driver first, and run it on a machine nobody types on.
  *
- * Usage: node bench-ahk-reload.cjs [--reloads=5] [--every=15] [--prepared] [--compiled] [--wine]
+ * Usage: node bench-ahk-reload.cjs [--reloads=5] [--every=15] [--prepared] [--compiled] [--slow-keys] [--trace] [--no-loss] [--wine]
  *   --every is the pause between two presses, in ms.
  *   --prepared turns script.prepared_reload on: the next driver boots beside this one.
  *   --compiled reloads the driver as users run it, one executable: ERGOPTI_AHK2EXE names
  *   the compiler and ERGOPTI_STATIC_BUNDLE the archive that build_static_bundle.py writes.
+ *   --slow-keys makes each key take 100 ms, as on a PC short of processor.
+ *   --no-loss fails when a press came out nowhere.
+ *   --trace says what the drivers did with the keys around each lost press.
  *   ERGOPTI_AHK_EXE names AutoHotkey64.exe when it is not installed by default.
  * ==============================================================================
  */
@@ -47,9 +50,18 @@ const {
 	describeReload,
 	readGaps,
 	readPhases,
-	servesAtTheEnd
+	servesAtTheEnd,
+	unexpectedReloads
 } = require('./ahk-reload-report.cjs');
 const { driverScript, typistScript } = require('./ahk-reload-scripts.cjs');
+const {
+	describeLosses,
+	lostPresses,
+	slowKeys,
+	readTrace,
+	traceFunctions,
+	traceKeys
+} = require('./ahk-reload-trace.cjs');
 const {
 	DEFAULT_AHK,
 	interpreterPath,
@@ -75,11 +87,17 @@ const SHOWN_LINE = 200;
 const SHOWN_STAGES = 15;
 const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
-const FLAGS = ['--prepared', '--compiled', '--wine'];
+const FLAGS = ['--prepared', '--compiled', '--slow-keys', '--trace', '--no-loss', '--wine'];
 const COMPILE_TIMEOUT_MS = 300_000;
 const BUNDLE_MODULE = 'core/lifecycle/engine/bundle.ahk';
 // The statement that reveals the driver's tray icon.
 const TRAY_ICON = '\n\t\tA_IconHidden := false';
+// A driver run from its sources may reload by itself to change its AI graph; the
+// executable users run never does. One such reload more made the count meaningless.
+const SELF_RELOAD = [
+	'\n\tif IsSet(AiOffVariant_ScheduleRefresh)\n\t\tAiOffVariant_ScheduleRefresh()',
+	'core/lifecycle/engine/lifecycle.ahk'
+];
 // Wine lacks what these call. Each would end in an error report, and a report
 // still being written refuses the reload.
 const WINE_REFUSES = [
@@ -91,7 +109,7 @@ const WINE_REFUSES = [
 /**
  * Reads the command line.
  * @param {string[]} args The arguments after the script name.
- * @returns {{reloads: number, every: number, prepared: boolean, compiled: boolean, wine: boolean}}
+ * @returns {{reloads: number, every: number, prepared: boolean, compiled: boolean, slowKeys: boolean, trace: boolean, noLoss: boolean, wine: boolean}}
  */
 function parseArgs(args) {
 	const options = { reloads: DEFAULT_RELOADS, every: DEFAULT_PRESS_MS };
@@ -101,7 +119,7 @@ function parseArgs(args) {
 		if (name && Number(value) >= 1 && Number(value) <= limits[name]) options[name] = Number(value);
 		else if (!FLAGS.includes(arg))
 			throw new Error(
-				`Usage: [--reloads=1..${MAX_RELOADS}] [--every=1..${MAX_PRESS_MS}] [--prepared] [--compiled] [--wine]`
+				`Usage: [--reloads=1..${MAX_RELOADS}] [--every=1..${MAX_PRESS_MS}] [--prepared] [--compiled] [--slow-keys] [--trace] [--no-loss] [--wine]`
 			);
 	}
 	const given = (name) => args.includes(`--${name}`);
@@ -109,6 +127,9 @@ function parseArgs(args) {
 		...options,
 		prepared: given('prepared'),
 		compiled: given('compiled'),
+		slowKeys: given('slow-keys'),
+		trace: given('trace'),
+		noLoss: given('no-loss'),
 		wine: given('wine')
 	};
 }
@@ -161,6 +182,7 @@ function createDriver(scratch, { prepared = false, wine }) {
 			fs.mkdirSync(folder, { recursive: true });
 			fs.writeFileSync(path.join(folder, 'paths.toml'), `ConfigDirPath = "${config}"\n`);
 		}
+		removeStart(code.windows, ...SELF_RELOAD);
 		if (wine) for (const start of WINE_REFUSES) removeStart(code.windows, ...start);
 		return { code, fixture };
 	} catch (error) {
@@ -184,7 +206,14 @@ function evidence(log, report, logDir) {
 	);
 	const early = path.join(logDir, AppDirs.data.logs.files.bootstrap_log);
 	if (fs.existsSync(early)) lines.push(...fs.readFileSync(early, 'utf8').split(/\r?\n/));
-	return [...lines.slice(-EVIDENCE_LINES), ...[...dialogs].slice(0, EVIDENCE_LINES)].join('\n');
+	// The last lines whatever their level: a driver that falls silent says where.
+	const last = log.trimEnd().split(/\r?\n/).slice(-EVIDENCE_LINES);
+	return [
+		...lines.slice(-EVIDENCE_LINES),
+		...[...dialogs].slice(0, EVIDENCE_LINES),
+		'The last lines of the log:',
+		...last
+	].join('\n');
 }
 
 /**
@@ -257,14 +286,14 @@ function readLog(logDir) {
 
 /**
  * Runs the driver through its reloads while the typist presses the key.
- * @param {{reloads: number, every: number, prepared: boolean, wine: boolean, compiled?: boolean, held?: string}} options
+ * @param {{reloads: number, every: number, prepared: boolean, wine: boolean, compiled?: boolean, trace?: boolean, held?: string}} options
  *   What the command line gives, and the key typistScript holds.
  * @param {(windows: string) => void} [alter] Changes the private copy of the driver
  *   before it starts.
- * @returns {Promise<{gaps: object[], phases: object[], log: string, typed: string, served: boolean}>}
+ * @returns {Promise<{gaps: object[], phases: object[], log: string, typed: string, trace: string, served: boolean}>}
  */
 async function runReloads(
-	{ reloads, every, prepared, wine, compiled = false, held = '' },
+	{ reloads, every, prepared, wine, compiled = false, trace = false, held = '' },
 	alter = () => {}
 ) {
 	if (!wine && process.platform !== 'win32')
@@ -276,10 +305,11 @@ async function runReloads(
 	try {
 		// Wine's taskbar takes the focus, and the next press, when a tray icon appears.
 		if (wine) removeStart(code.windows, TRAY_ICON);
+		if (trace) traceKeys(code.windows);
 		alter(code.windows);
 		const driver = path.join(code.windows, '.ergopti_reload_benchmark.ahk');
 		const typist = path.join(scratch, 'typist.ahk');
-		fs.writeFileSync(driver, driverScript(app.ahk, reloads));
+		fs.writeFileSync(driver, driverScript(app.ahk, reloads) + (trace ? traceFunctions() : ''));
 		fs.writeFileSync(typist, typistScript(reloads, every, held));
 		const ledger = path.join(scratch, 'ledger');
 		const report = path.join(scratch, 'report.txt');
@@ -300,8 +330,9 @@ async function runReloads(
 		};
 		// The first driver ends at the first reload; the typist outlives them all.
 		let firstEnd = 'still running';
+		const startedAt = Date.now();
 		start(executable ? { ahk: executable } : { ahk, wrapper: driver }).once('exit', (code) => {
-			firstEnd = `ended with ${code}`;
+			firstEnd = `ended with ${code} after ${Date.now() - startedAt} ms`;
 		});
 		await ended(start({ ahk, wrapper: typist }));
 		const { logDir } = benchmarkFixturePaths(fixture);
@@ -309,16 +340,19 @@ async function runReloads(
 		const typed = fs.readFileSync(report, 'utf8');
 		if (!fs.existsSync(`${ledger}.end`))
 			throw new Error(
-				`The driver did not complete its reloads before the deadline; the first process: ${firstEnd}.\n` +
+				`The driver did not complete its reloads before the deadline: ` +
+					`${fs.existsSync(ledger) ? fs.statSync(ledger).size : 0} of ${reloads} asked for; ` +
+					`the first process: ${firstEnd}.\n` +
 					evidence(log, typed, logDir)
 			);
 		const gaps = readGaps(typed);
 		const phases = readPhases(log);
 		if (gaps.length !== reloads || phases.length !== reloads)
 			throw new Error(
-				`${reloads} reloads left ${gaps.length} gaps and ${phases.length} log pairs.`
+				`${reloads} reloads left ${gaps.length} gaps and ${phases.length} log pairs:\n` +
+					unexpectedReloads(log).join('\n')
 			);
-		return { gaps, phases, log, typed, served: servesAtTheEnd(typed) };
+		return { gaps, phases, log, typed, trace: readTrace(ledger), served: servesAtTheEnd(typed) };
 	} finally {
 		code.close();
 		// Delete only the exact fresh mkdtemp tree owned by this invocation.
@@ -328,7 +362,10 @@ async function runReloads(
 
 async function main() {
 	const options = parseArgs(process.argv.slice(2));
-	const { gaps, phases, log, typed } = await runReloads(options);
+	const { gaps, phases, log, typed, trace } = await runReloads(
+		options,
+		options.slowKeys ? slowKeys : undefined
+	);
 	// A reload that fell back to the ordinary one would be measured as a prepared one.
 	const lines = log.split(/\r?\n/).filter((line) => /prepared (?:driver|reload)/.test(line));
 	const fallbacks = lines.filter((line) => line.includes('started again as an ordinary one'));
@@ -353,6 +390,12 @@ async function main() {
 		console.log(`  A press waited ${wait} ms, ${at} ms after the request:`);
 		meanwhile.forEach((line) => console.log(`    ${line.slice(0, SHOWN_LINE)}`));
 	});
+	if (options.trace)
+		for (const loss of describeLosses(typed, trace))
+			console.log(`A press came out nowhere:\n${loss}`);
+	const lost = lostPresses(typed).length;
+	console.log(`Presses lost: ${lost} in ${gaps.length} reloads.`);
+	if (options.noLoss && lost > 0) process.exitCode = 1;
 	const stages = Map.groupBy(readStages(log), ([stage]) => stage);
 	console.log('The longest stages of these boots, median:');
 	[...stages]
@@ -360,6 +403,10 @@ async function main() {
 		.sort(([a], [b]) => b - a)
 		.slice(0, SHOWN_STAGES)
 		.forEach(([wall, stage]) => console.log(`  ${wall.toFixed(1)} ms  ${stage}`));
+	log
+		.split(/\r?\n/)
+		.filter((line) => line.includes('[Bundle]'))
+		.forEach((line) => console.log(`  ${line.slice(0, SHOWN_LINE)}`));
 	for (const lines of beforeStalls(log)) {
 		const alarm = lines.pop();
 		console.log(`The driver held a key:\n  ${alarm}\n  Before it:`);

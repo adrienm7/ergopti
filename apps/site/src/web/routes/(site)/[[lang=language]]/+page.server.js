@@ -23,7 +23,7 @@ const RANKED = ['ergopti', 'optimot', 'ergol', 'bepo', 'colemak_dh', 'dvorak', '
 const FRENCH = 'fr_wikipedia_1m';
 const ARTICLES = [
 	'what-are-home-row-mods',
-	'what-is-keyboard-layout-optimisation',
+	'what-is-keyboard-layout-optimization',
 	'typing-ergonomics-and-rsi'
 ];
 
@@ -48,7 +48,7 @@ export function load({ params }) {
 		windows: DOWNLOADS.windows.app,
 		homeRow: homeRow(),
 		expansion: hotstring(list('app.expansion.shown')[0]),
-		french: ranking(FRENCH, RANKED),
+		french: ranking(FRENCH, RANKED, params.lang),
 		sfb: betterOn(FRENCH, 'sfb', RANKED),
 		entries: hotstringFamilies().reduce((sum, { count }) => sum + count, 0),
 		counts: {

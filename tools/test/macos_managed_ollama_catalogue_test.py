@@ -139,7 +139,7 @@ class PortableCatalogue(unittest.TestCase):
         }
         self.receipt_path = self.root / (self.asset.name + ".provenance.json")
 
-    def admit(self, receipt=None):
+    def admit(self, receipt=None, **reuse):
         self.receipt_path.write_text(json.dumps(self.receipt if receipt is None else receipt))
         return CATALOGUE.admit_asset(
             REPOSITORY,
@@ -154,7 +154,42 @@ class PortableCatalogue(unittest.TestCase):
             "4" * 64,
             self.repository_commit,
             sha_bytes(LICENSE),
+            **reuse,
         )
+
+    def test_an_earlier_commit_admits_only_when_it_is_the_one_named(self):
+        # An unpublished build may package the arm64 archive an earlier commit
+        # built from the very same sources.
+        self.receipt["repository_commit"] = "a" * 40
+        with self.assertRaises(ValueError):
+            self.admit()
+        with self.assertRaises(ValueError):
+            self.admit(reused_commit="b" * 40)
+        self.assertEqual(self.admit(reused_commit="a" * 40)[0], "macos-arm64")
+        self.receipt["repository_source_sha256"] = {"other": "0" * 64}
+        with self.assertRaises(ValueError):
+            self.admit(reused_commit="a" * 40)
+
+    def test_only_a_stable_release_refuses_a_reused_archive(self):
+        def admit(release, channel, commit):
+            return CATALOGUE.admit_reuse(
+                SimpleNamespace(
+                    release=release, release_channel=channel, reused_arm64_commit=commit
+                )
+            )
+
+        commit = "a" * 40
+        for release, channel in ((False, "dev"), (False, "main"), (True, "dev")):
+            with self.subTest(release=release, channel=channel):
+                self.assertEqual(admit(release, channel, commit), commit)
+        for release, channel, refused in ((True, "main", commit), (False, "dev", "abc")):
+            with self.subTest(release=release, refused=refused), self.assertRaises(ValueError):
+                admit(release, channel, refused)
+        self.assertEqual(admit(True, "main", ""), "")
+
+    def test_a_reused_commit_refuses_the_archive_of_this_one(self):
+        with self.assertRaises(ValueError):
+            self.admit(reused_commit="a" * 40)
 
     def replace_asset(self, *, binary=BINARY, library=LIBRARY, license_bytes=LICENSE, extra=None):
         # Only this test's exact owned file is replaced; original vectors remain literal.
@@ -584,6 +619,7 @@ class NativeCatalogue(unittest.TestCase):
             release_tag="",
             release_version="",
             release_channel="dev",
+            reused_arm64_commit="",
             output=self.root / "managed_ollama_release.json",
         )
 

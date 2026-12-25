@@ -36,7 +36,7 @@
 
 /**
  * Builds the key naming of one data projection.
- * @param {Readonly<Record<string, any>>} defaults The generated TAP_HOLD_DATA.
+ * @param {import('../../_generated/web/tap_hold_data.js').TapHoldData} defaults The generated TAP_HOLD_DATA.
  * @returns {KeyNames} The naming functions.
  */
 export function createKeyNames(defaults) {

@@ -73,10 +73,16 @@ _OTO_RefusalKeepsGestureHookLive() {
 	Assert(HeldPos > RecoveryPos && KeysPos > HeldPos && KeysPos < FirstIrreversiblePos
 			&& KeysPos < InStr(ShutdownBody, "UninstallCommit(", true),
 		"an accepted exit must release its keys before any teardown, those held for a game first")
-	AnswerPos := InStr(ShutdownBody, "KeyboardHookGuard_AnswerUntilQuiet()", true)
-	Assert(AnswerPos > KeysPos && AnswerPos < InStr(ShutdownBody, "LLM_NavEventOwner_Stop(", true),
-		"the keyboard hook must be answered before its thread is joined")
+	OutPos := InStr(ShutdownBody, "ExitKeysLetThrough()", true, KeysPos)
+	JoinPos := InStr(ShutdownBody, "LLM_NavEventOwner_Stop(", true)
+	Assert(OutPos > KeysPos && OutPos < JoinPos,
+		"no hook may ask this thread about a key while it joins the native hook's thread")
 	LetThroughPos := InStr(ShutdownBody, "ExitKeysLetThrough()", true)
+	DeferPos := InStr(ShutdownBody, "_LifecycleReloadMayInterruptKey(reason)", true)
+	Assert(DeferPos > 0 && DeferPos < LetThroughPos,
+		"a reload that may interrupt a key is asked again before the hooks go, so the keys stay in order")
+	Assert(DeferPos < InStr(ShutdownBody, "if _LifecycleReloadExitRetrying", true),
+		"the retry, a plain exit until it is named, must not be put off again")
 	Assert(LetThroughPos > 0 && LetThroughPos < InStr(ShutdownBody, "_LifecycleLogExitRequest(", true)
 			&& LetThroughPos < LeftPos,
 		"no hook may take a key once the exit has begun (exit-key-release)")

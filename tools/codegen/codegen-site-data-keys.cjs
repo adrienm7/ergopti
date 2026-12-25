@@ -18,6 +18,10 @@
  *    so no value is computed twice in two ways.
  * 2. Stable names: analysis.<layout>.<metric>.<corpus>,
  *    corpus.<corpus>.char_share.<char> and .bigram_share_with.<letter>,
+ *    key_use.<layout>.<corpus>.<key>, .top and .missing,
+ *    same_finger.<layout>.<corpus>.pair_<rank> and .share_<rank>,
+ *    exchange.<letters>.<layout>.<corpus>.sfb,
+ *    typed.<layout>.<key>.<layer> (<layer>_dead for a dead key's sign),
  *    examples.top_letters.<corpus>, analysis.weights.<metric>,
  *    analysis.grades.<metric>.<grade>, analysis.model.<parameter>,
  *    layout.<id>.version, tap_hold.<app slug>.default_activation_ms,
@@ -40,6 +44,9 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { writeOrCheck } = require('../lib/generated-file.cjs');
 const toml = require('smol-toml');
 const products = require('../lib/products.cjs');
+const { putKeyboardFacts } = require('../lib/site-keyboard-facts.cjs');
+const { CODE_CORPORA, putLayoutFacts } = require('../lib/site-layout-facts.cjs');
+const { putReaderFacts } = require('../lib/site-reader-facts.cjs');
 const { ANALYZER_ENGINE, loadAnalyzer } = require('../lib/site-analyzer-data.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -165,7 +172,7 @@ function putCorpus(put, id, { chars, bigrams }) {
 		);
 	const ranked = rankedLetters(chars);
 	const topKey = `examples.top_letters.${id}`;
-	put(topKey, ranked.slice(0, TOP_LETTERS).join(','), null, source, topKey);
+	put(topKey, ranked.slice(0, TOP_LETTERS).join(', ').toUpperCase(), null, source, topKey);
 	// The share of bigram occurrences holding a lower-case letter, either case typed.
 	const bigramTotal = totalOf(bigrams);
 	const holding = new Map(ranked.map((letter) => [letter, 0]));
@@ -275,10 +282,13 @@ function buildKeys() {
 	const content = readGenerated('site_content.json');
 	const slug = products.name('app', 'slug');
 	const corpusIds = metrics.corpora.map((corpus) => corpus.id);
-	const { engine, data, tables } = loadAnalyzer(corpusIds);
+	const { engine, data, tables } = loadAnalyzer([...corpusIds, ...CODE_CORPORA]);
 	const { keys, sources, put } = newTable();
 	putLayoutMetrics(put, metrics);
 	for (const id of corpusIds) putCorpus(put, id, tables[id]);
+	putKeyboardFacts(put, engine, tables);
+	putLayoutFacts(put, engine, tables);
+	putReaderFacts(put, engine, tables);
 	putScoreDefaults(put, engine);
 	putModel(put, engine, data.model);
 	putDriverData(put, slug);

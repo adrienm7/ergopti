@@ -7,9 +7,11 @@ The Windows checks only a real PC can answer; code work stays in [TODO.md](TODO.
 ## To confirm on the Windows PC
 
 Run by the PC agent from a fresh `dev` on a `fix/windows-pc-<date>` branch; push the branch, the coordinator
-integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater source and passes the Windows lane
+integrates. Every commit keeps the AHK UTF-8 BOM and passes the Windows lane
 (`gh workflow run ci.yml --ref <branch> -f os_lanes=windows`). Rules and ported work:
-[PC handoff](apps/ergoptia/docs/tooling/windows-pc-agent-handoff.md). Order:
+[PC handoff](apps/ergoptia/docs/tooling/windows-pc-agent-handoff.md). A container or CI run
+closes a point when it covers the whole of it; a run that covers a part only shortens its text
+([decision](docs/memory/maintainer-decisions.md), 2026-12-24). Order:
 
 1. The full AHK suite on 2026-11-23 (`node tools/test/ahk-parallel.cjs --fresh`, four workers, 3.3 GB free):
    19,549 of 19,561, 9 skipped; the 11 failures under load (full-snapshot-obsolete-parent, config-personal-file-
@@ -32,6 +34,15 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 ### After pulling dev on 2026-12-21
 
+- [ ] <!-- field-point: new_catalogue_actions --> **New actions of the catalogue (2026-12-23):** bind each from the
+      action picker. (1) Scroll up, down, left and right, then the three clicks and the double click, from a Ctrl
+      shortcut: the page scrolls, never zooms. (2) Top and bottom halves, the four quarters and « center » on two
+      screens of different scales, from a maximized window too: no gap at the edges, the taskbar stays free. (3) Keep
+      on top twice. (4) Sleep on a laptop with modern standby and on a desktop PC. (5) Log out, restart and shut down
+      with an unsaved Notepad document: each asks first, and Notepad can still hold the session. (6) Wi-Fi and
+      Bluetooth off, then on, without a UAC prompt. (7) « Read the selection aloud » reads it and stops on the second
+      press. (8) « Show hidden files » twice, with two Explorer windows and a tab open: each follows without F5. (9)
+      « Stop the media » in a music player.
 - [ ] <!-- field-point: tray_menu_style --> **Tray menu style (`feat-windows-menu-style`, d4babc89):** on Windows 11, the
       tray menu and every submenu have small rounded corners and a thin border, with the default reading font as well;
       with Windows in dark mode the menu and its owner-drawn rows are dark, and switching Windows to light mode (no
@@ -121,6 +132,10 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       next keys type Ergopti, dead keys (^, ¨) compose, Ctrl+C on Ergopti's C copies, a Ctrl slot on a remapped letter
       runs its action. Same with the category switch of that submenu. Then type a long paragraph and compare the
       `RemapEmit` hot-path lines of the log with a run before the flip: no slower key.
+      « Disposition des raccourcis » (2026-12-24), on AZERTY then on QWERTY, Ergopti emulated: the first
+      choice reloads the app, the next ones do not; Ctrl+C, V, X, Z are on the keys of that keyboard, Win+L locks on its
+      L, Win+Shift+S captures the screen on its S, AltGr still types; the keys type Ergopti; « Cette disposition » gives
+      its own shortcuts back.
 - [ ] <!-- field-point: live_metrics_switch --> **Metrics master switch without a reload (2026-12-12):** with metrics on and the WPM widget shown, turn
       « Métriques » off: no « Rechargement… » notice, the widget disappears, the log shows the keystats shutdown
       stages and « Metrics switched off live », and typing adds nothing to `today.log`. Turn it back on (accept the
@@ -169,8 +184,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       « KLR cache saved » in prefetch.log within an hour of the previous one (Débogage › « Niveau de log » à DEBUG). Every remaining
       stall line names a culprit such as `KL.NetWifi`, `KL.IngestTick` or `KL.Sensors`, or « no [HotPath] segment
       explains it » with its window event count: send the errors log, then wrap a selection to check it still works.
-      Stalls 15 s apart naming `KL.NetWifi` point at the Wi-Fi poll (`WlanOpenHandle` on the hook's thread): say so in
-      TODO.md's hook-stall item, which then moves that poll.
+      No stall names `KL.NetWifi`: the Wi-Fi read left the hook's thread on 2026-12-23.
 - [ ] <!-- field-point: ergopti_plus_star_key --> **Ergopti+ ★ key (maintainer, 2026-12-09):** with « Ergopti+ » chosen, the key where Ergopti has j types ★, a
       ★ hotstring fires, the key beside P types j, AltGr+Shift on that key starts the ¨ dead key (¨ then e gives ë);
       with « Ergopti », the first key types j and the second starts ¨.
@@ -184,6 +198,15 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       payloads, and the clipboard holds the user's own copy afterwards. A refusal is logged as « a clipboard reader
       kept the lock » with the holder's process; note which one if it appears.
 - [ ] <!-- field-point: user_workflows --> **User workflows (maintainer, 2026-11-25):** Shortcuts › « Workflows personnalisés… » opens the workflow window; create a workflow (type text, wait 500 ms, send Ctrl+A, notification), test-run it (each step is highlighted in turn), assign it to a shortcut slot, a gesture and a tap-hold key, and to a hotstring « ;wf1 » (the trigger is erased, the workflow runs) and a hotstring « ;wf2 » with « Effacer le déclencheur » unticked (« ;wf2 » and its end character stay, then the workflow runs); Escape stops a running « wait 10 s »; pressing the shortcut twice runs it once; add a shell step: it runs with no prompt; export it, delete it, import the file: its shell step is refused with a notice until « Approve » in the editor (or an edit of the step); a step that fails (open a missing file) stops with a notice naming it. With Narrator on, the window is usable from the keyboard alone. Run once a workflow with one step of every kind that does not read the screen (`send_keys`, `type_text`, `wait`, `open` of an app, a URL and a file, `focus_app`, `clipboard_get`, `clipboard_set`, `mouse_move`, `mouse_click`, `run_action`, `notify`, `shell`, `set_variable`, `if` on « app_front » and on « matches », `repeat`): each takes effect in order, and a `{{copied}}` set by `clipboard_get` is typed by `type_text`.
+- [ ] <!-- field-point: workflow_action_values --> **Workflow steps with a value (2026-12-23):** in the workflow window
+      add « Run an Ergopti action » steps: « Search the web », « Wrap with » and one AI action (« Choose the value… » opens the
+      same prompt as a shortcut's), « Run a program » (`C:\Windows\notepad.exe`) and « Run a custom workflow ». Run it: each step acts, the
+      nested workflow ends before the next step, and Escape stops both. « Shut down » asks first. Export it, import it
+      again: the program waits for « Approve ».
+- [ ] <!-- field-point: menu_row_entries --> **Menu rows named by their entry (2026-12-23):** in the action picker choose
+      « Run a menu command » and bind: a section of a hotstring category (« off »), « open the file » of a category, a
+      wrap symbol and an AI prompt profile. Each one does what its menu row does. Rename the section in its file, or
+      delete the custom symbol: the shortcut now says that the entry is no longer in the menu.
 - [ ] <!-- field-point: user_workflow_screen_steps --> **User workflow screen steps (maintainer, 2026-11-25):** on a window showing a button captured in the editor and the word « Envoyer »: `wait_for` the image and the text each end as soon as they show, and stop the run after `timeout_ms` with the « not found » notice naming the step when absent; `click_target` clicks the button by image and by text (left, right and middle) and the pointer lands on it; `capture` full, window and region (drawn by hand; Escape in the selection stops the run) stores a PNG path that a `notify` « {{shot}} » shows and that opens; `ocr` full, window and region puts the text read in its variable (type it into an editor); an `if` « visible » runs its « then » when the target shows and its « else » when not. On a 100 % and a 150 % monitor, through ScreenVision (`shortcuts/engine/workflows/screen.ahk`); quit Ergopti during a `wait_for`: no `powershell.exe` of the worker remains.
 - [ ] <!-- field-point: tray_reading_font --> **Tray menu in the reading font (maintainer, 2026-11-24):** in Configuration › Accessibilité pick
       « OpenDyslexic »: at the next opening the whole tray menu, submenus included, is drawn in OpenDyslexic at the
@@ -391,7 +414,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       too.
 - [ ] <!-- field-point: backspace_restore_hosts --> Backspace restore in Notepad, Edge and Windows Terminal (2026-11-19). The rules themselves pass with real keys
       in an edit control on 2026-11-23 (`node tools/maintainer/windows-live-checks.cjs --only backspace-restore-rules`:
-      `c★` gives `c`, `adn` + Space, comma or Enter gives `adn` and that terminator, a Backspace 1.5 s later or after
+      `c★` gives `c`, `asa` + Space, comma or Enter gives `asa` and that terminator, a Backspace 1.5 s later or after
       Escape and the option off each delete one character). Left: the same in those three hosts, and the window's
       choices and free entry (« Other value… », 50 to 10000 ms) taking effect without a reload.
 - [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers (2026-11-13): the sticky delay row accepts 0 and shows « no time limit », and the one-shot
@@ -486,8 +509,9 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       theirs), the administrator's hive is untouched, and the touchpad restart still reports success.
 - [ ] <!-- field-point: virtual_desktops --> Virtual desktops: on Windows 11 and Windows 10 switch desktops (Win+Ctrl+Left/Right) and confirm one
       `space_change` per switch in today.log and the dashboard's desktop-change KPI, and none from Alt+Tab.
-- [ ] <!-- field-point: encrypted_metrics --> Encrypted metrics: enable Metrics > « Encrypt logs on disk », type a unique marker in Notepad, wait for the
-      ingest and check that `by_device\<id>\today.log` holds no readable marker while the dashboard still counts it.
+- [ ] <!-- field-point: encrypted_metrics --> Encrypted metrics: update a PC that has a 1.2.0 history, type a unique marker in Notepad, wait two minutes: a
+      notification asks to note the recovery code, and neither `by_device\<id>\today.log` nor `data.sql` holds a readable
+      text once the log says « At-rest migration finished », while the dashboard keeps its totals and counts the marker.
 - [ ] <!-- field-point: metrics_linux_ledger --> Metrics ledgers: the Windows reader replays a Linux `by_device/` ledger.
 - [ ] <!-- field-point: metrics_export_purge --> Metrics export and purge (`KL_RunMetricsMaintenance`): only source contracts check that path.
 - [ ] <!-- field-point: wpm_tray_readout --> WPM notification-area readout: tick Metrics > « WPM in menu bar », type: a second icon shows the number (source
@@ -508,7 +532,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 - [ ] <!-- field-point: screen_readers --> **Accessibility with Narrator and NVDA** ([audit](docs/audits/accessibility/README.md)): CI now covers the web windows and the native windows' names, roles and states (NVDA in `accessibility.yml`, UI Automation and MSAA in `test_native_keyboard_walk.ahk`) and NVDA hearing the preview notice; this check keeps what needs the running driver: the tray, the real previews while typing, and Narrator's voice. 1. Tray: Win+B
 
-      reaches the icon; its name is « Ergopti+ », and « Ergopti+ (paused) » after a pause from the menu and after
+      reaches the icon; its name is « Ergoptia », and « Ergoptia (paused) » after a pause from the menu and after
       a pause taken while CapsLock holds the navigation layer; the menu opens with Shift+F10 or the menu key; every
       item and submenu is read and runs from the keyboard. 2. Open Studio, the metrics, the hotstring settings and
       the onboarding: the focus lands inside the page when the window opens (else call the WebView2 controller's
@@ -657,9 +681,9 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       no row shows a hint. The hints have no keyboard role: pressing Enter in the open menu still runs the row.
 - [ ] <!-- field-point: cold_tray_language --> Cold tray in the configured language (TRAY-01, 2026-11-20): with Ergopti set to English and Narrator on, start
       the driver and right-click the icon as soon as it appears: Suspend, Reload and Quit read in English, never «
-      Suspendre », « Recharger », « Quitter », and Narrator names the icon « Ergopti+ », never `ErgoptiPlus.exe`. On a
+      Suspendre », « Recharger », « Quitter », and Narrator names the icon « Ergoptia », never `ErgoptiPlus.exe`. On a
       first run (no `config.toml`), the icon shown beside the wizard reads « ErgoptiPlus — Starting… », is named «
-      Ergopti+ », and a click on it brings the wizard forward. Left-click the icon too and note what it does (TRAY-02:
+      Ergoptia », and a click on it brings the wizard forward. Left-click the icon too and note what it does (TRAY-02:
       nothing today, where macOS and Linux open the menu).
 - [ ] <!-- field-point: update_download_window --> Update download window (UPD-05, UPD-07, 2026-11-21): Update from the Updates window opens the download
       window, whose bar follows the bytes received; its Cancel stops the update, its close box does not (the update
@@ -680,26 +704,19 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       your internet connection »; nothing is replaced.
 - [ ] <!-- field-point: missing_tray_logo --> Missing tray logo (TRAY-05, 2026-11-21): in a copy of the install, move `img\logo\logo_simple_disabled.ico` away
       and start the driver: running, the usual logo; pause: the tray draws the Windows warning sign (user32.dll icon
-      101), not the running logo, Narrator names it « Ergopti+ (paused, icon file missing, reinstall Ergopti+) » in
+      101), not the running logo, Narrator names it « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in
       the configured language, and the log holds one error naming the file, not one per pause; resume: the logo
       comes back. Put the file back.
 - [ ] <!-- field-point: boot_menu_timings --> Boot and menu timings: a toggle must not rebuild 1000 rows; compare base and candidate with interleaved smoke
       boots (summed `process_cpu`); the 2026-11-16 smoke boots gave `Boot complete` between 5.9 and 8.7 s.
 - [ ] <!-- field-point: hot_path_span_lines --> Hot-path span lines: at DEBUG, switch the layout once; the field log then holds a `layout.switch` pair beside the
       `tray.fill` and `hotstring.expand` ones already seen.
-- [ ] <!-- field-point: requalify_cohorts --> Requalify the key-combination and updater cohorts after the structure migration: the native key-combination run
+- [ ] <!-- field-point: requalify_cohorts --> Requalify the key-combination cohort after the structure migration: the native key-combination run
       (`run-windows-key-combination-cohorts.cjs`) needs the CI lane's generated
-      `windows-key-combination-cohort-inputs.json`; the updater cohort
-      (`run-windows-updater-original-diagnostic-cohort.cjs --local`) refused with « source pin changed » on
-      2026-11-16: reseal its inputs, then rerun it.
+      `windows-key-combination-cohort-inputs.json`.
 - [ ] <!-- field-point: updater_install --> Updater: install a build with 5d6beccf83, update: the exe restarts, the three scripts are in
       `%LOCALAPPDATA%\Ergoptia\vendor\`, the command line shows `-File`, no `-EncodedCommand`.
 - [ ] <!-- field-point: github_api_blocked --> api.github.com blocked: the update check's Atom fallback reports the version.
-- [ ] <!-- field-point: exe_details --> Exe details (2026-11-24): right-click a CI-built `ErgoptiPlus.exe` > Properties > Details: « Copyright »
-      reads « Copyright © 2024–<year of the build> Adrien MOYAUX. MIT License. » with the © and the dash intact,
-      « Comments » names https://ergopti.fr and the issue tracker, and « File description », « Product name » and
-      « Company » are filled (`tools/ci/windows-exe-version-info.cjs`; the CI step compares every field, but the
-      Ahk2Exe `Let` regex that ends the years has only run in CI). A local, unstamped compile reads « 2024 » alone.
 - [ ] <!-- field-point: github_issue_signed_in --> "Create a GitHub issue" signed in opens the form with no "Whoops" page (4e63c54c8a).
 - [ ] <!-- field-point: developer_mode --> Developer mode: a source-mode driver ignores `taskkill /PID` without `/F` (2026-11-17; File > Exit closes it
       cleanly), and `run-windows-dev.ps1` closes the exe with the same `taskkill /IM`: check that the exe does close.
@@ -722,7 +739,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 - [ ] <!-- field-point: ai_off_variant_reload --> **AI-off variant, live reload timing (step 7 of
       `apps/ergoptia/docs/design/windows-ai-parse-split.md`):** on a source run with the AI off, then on, time a live reload (the
       boot log's stage lines) and run a field report; the off variant should save about 300 ms of parse (277 ms for
-      the graph alone, paired median). Record the figures in TODO.md's « Slowness, Windows boot ».
+      the graph alone, paired median). Record the figures in TODO.md's « Windows boot, what is left ».
 - [ ] <!-- field-point: reload_access_violation --> **No access violation at reload:** one reload of 2026-12-12 ended
       with an AutoHotkey 2.0.26 access violation (0xc0000005, offset 0xdbbd) while registering the Shift layer, not
       reproduced on 6 further reloads; through a day of reloads, a crash report under `crash_reports\` with that

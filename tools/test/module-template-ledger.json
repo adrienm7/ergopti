@@ -16,7 +16,6 @@
 		"generator:common/kbd-dll/build.cjs": "Builds the Windows layout DLL and its installer with external compilers; it belongs on the Windows side once every caller names it there.",
 		"generator:common/kbd-dll/installer.cjs": "Builds the Windows layout DLL and its installer with external compilers; it belongs on the Windows side once every caller names it there.",
 		"generator:common/utilities/keylayout_extraction.py": "Reads a layout or mapping file by path; the callers must pass its text.",
-		"generator:common/utilities/rolls_mappings.py": "Reads a layout or mapping file by path; the callers must pass its text.",
 		"hotstrings:common/dynamic/core.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
 		"hotstrings:common/dynamic/user_source.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
 		"hotstrings:common/studio_hotstrings.lua": "Reads the limits file through the driver paths; the drivers must pass the parsed limits.",
@@ -37,7 +36,6 @@
 	"entry": {
 		"generator:linux": "Command-line generators, each started by its own path from the build tools and the installers.",
 		"generator:macos": "Command-line generators, each started by its own path from the build tools and the installers.",
-		"metrics:web": "Its importers name each module by path; one entry comes with the web package of the metrics.",
 		"site:web": "A SvelteKit application, whose entry is app.html and its routes folder.",
 		"video:windows": "Two capture scripts an independent project starts by path."
 	},
@@ -45,7 +43,6 @@
 		"site:web/routes/{app.slug}/action-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/routes/{app.slug}/behavior-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/routes/{app.slug}/feature-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
-		"site:web/routes/{app.slug}/film-captions.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/routes/{app.slug}/input-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/routes/{app.slug}/menu-gaps.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/static/img/apps/app-cloner.ico": "A public file: its folder is its URL, so it cannot sit in _generated/.",

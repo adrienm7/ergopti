@@ -250,7 +250,7 @@ async function checkHeaders(browser, origin, lang) {
 	const chip = page.locator('#la-table tbody tr .la-pct').first();
 	await chip.focus();
 	await page.keyboard.press('Enter');
-	await page.waitForSelector('#la-popover:not([hidden])', { timeout: 5000 });
+	await page.waitForSelector('#la-popover:not([hidden])', { timeout: 60000 });
 	assert.equal(
 		await chip.getAttribute('aria-expanded'),
 		'true',

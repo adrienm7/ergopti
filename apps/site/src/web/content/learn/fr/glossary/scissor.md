@@ -2,7 +2,7 @@
 type: term
 slug: scissor
 locale: fr
-translates: '30441bad72f8'
+translates: 'fa70c9dba72b'
 title: Ciseau
 term: Ciseau
 aliases: [bigramme en ciseau, ciseaux, scissor, full scissor, FSB]
@@ -35,5 +35,8 @@ Dans Ergopti, `scissors` compte les bigrammes tapés par deux doigts voisins d�
 main, quand le plus long est au moins deux rangées plus bas que l’autre. Du plus long au plus court, l’ordre est majeur, annulaire, index, auriculaire. Sur une
 seule rangée d’écart, c’est un [demi-ciseau](term:half-scissor). Tout ciseau est
 aussi un [saut de rangée](term:row-jump).
+
+D’autres outils comptent d’autres mouvements sous ce nom. Le billet [Ciseaux : un mot,
+quatre définitions](post:scissors-four-definitions) les met côte à côte.
 
 ::demo{name="scissor-visualiser"}

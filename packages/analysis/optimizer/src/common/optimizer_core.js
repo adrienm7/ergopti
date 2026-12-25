@@ -174,6 +174,7 @@ var LAYOUT_OPTIMIZER = (function () {
 
 	/** A refusal with a stable code the page translates (layout_optimizer.error.<code>). */
 	class OptimizerError extends Error {
+		/** @param {string} code @param {Record<string, unknown>} values @param {string} message */
 		constructor(code, values, message) {
 			super(`layout_optimizer: ${message}`);
 			this.name = 'OptimizerError';
@@ -202,7 +203,7 @@ var LAYOUT_OPTIMIZER = (function () {
 		};
 	}
 
-	/** The seed of restart k: the run's seed mixed with k, so restarts differ. */
+	/** The seed of restart k: the run's mixed with k. @param {number} seed @param {number} k @returns {number} */
 	function restartSeed(seed, k) {
 		let h = (seed ^ Math.imul(k + 1, 0x9e3779b1)) >>> 0;
 		h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
@@ -222,6 +223,7 @@ var LAYOUT_OPTIMIZER = (function () {
 	/**
 	 * What kind of unit a pair of cells is, the first that matches of: empty,
 	 * space, digit, letter (on the base level), dead, punctuation, symbol.
+	 * @param {Array<string|{dead: string}|null>} cells - The cells, base level first.
 	 */
 	function kindOf(cells) {
 		if (cells.every((cell) => cell === null)) return 'empty';
@@ -1560,6 +1562,8 @@ var LAYOUT_OPTIMIZER = (function () {
 	/**
 	 * The best of several partial results (one per worker): highest score, then
 	 * lowest restart, so the split between workers never changes the winner.
+	 * @template {{score: number, restart: number}} Result
+	 * @param {Result[]} results @returns {Result|undefined}
 	 */
 	function bestOf(results) {
 		return results.slice().sort((a, b) => b.score - a.score || a.restart - b.restart)[0];

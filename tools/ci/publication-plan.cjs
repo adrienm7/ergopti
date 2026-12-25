@@ -5,6 +5,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { readBounded } = require('./bounded-image.cjs');
 const { selectLanes, verifyManualJobs } = require('./manual-ci-lanes.cjs');
 const { loadChannels } = require('../build/release-channel.cjs');
 const UnitScope = require('./unit-scope.cjs');
@@ -69,6 +70,14 @@ function narrows(c, p) {
 		p.release === 'false' &&
 		(c.event === 'pull_request' || (c.event === 'push' && c.ref === 'refs/heads/dev'))
 	);
+}
+
+/**
+ * Whether a plan is that of a complete run, which leaves nothing out.
+ * @param {{context: object, plan: object}} record A persisted plan.
+ */
+function isComplete(record) {
+	return !narrows(record.context, record.plan);
 }
 
 /**
@@ -213,6 +222,13 @@ function carried(plan) {
 	return plan.carried_reds === '' ? '' : ' (older reds run again: ' + plan.carried_reds + ')';
 }
 
+/**
+ * How a lane ended. A Mac GitHub did not have gives its colour to the macOS lane
+ * although nothing requires that Mac, so its two verdicts decide (ci-macos.yml).
+ */
+const laneResult = (name, job) =>
+	name === 'macos' && job?.outputs?.verdict === 'success' ? 'success' : job?.result;
+
 /** Accepts retained earlier-attempt plans only within the same source and run. */
 function receive(record, env, jobs) {
 	validate(record);
@@ -223,7 +239,8 @@ function receive(record, env, jobs) {
 		BigInt(record.context.producer_attempt) <= BigInt(current.producer_attempt),
 		'Publication plan comes from a future attempt.'
 	);
-	exactKeys(jobs, ['core', 'windows', 'macos', 'linux']);
+	exactKeys(jobs, ['core', 'windows', 'macos', 'linux', 'complete']);
+	const { complete, ...lanes } = jobs;
 	if (current.event === 'workflow_dispatch') {
 		const outputs = Object.fromEntries(
 			['windows', 'macos', 'linux'].map((os) => ['lane_' + os, record.plan['lane_' + os]])
@@ -231,67 +248,39 @@ function receive(record, env, jobs) {
 		// Common can succeed only after the validation producer succeeded. Its
 		// scheduler result and the persisted plan retain the old five-job verdict.
 		verifyManualJobs(current.event, current.selection, {
-			...jobs,
+			...lanes,
 			validate: { result: 'success', outputs }
 		});
 	} else {
-		for (const [name, job] of Object.entries(jobs))
+		for (const [name, job] of Object.entries(lanes))
 			if (name !== 'core' && laneLeftOut(record.context, record.plan, name))
 				assert.equal(job?.result, 'skipped', 'A native lane the plan left out ran.');
 			else
 				assert.equal(
-					job?.result,
+					laneResult(name, job),
 					'success',
 					'A publication lane did not succeed: ' + name + carried(record.plan)
 				);
 	}
+	// A narrowed run and a manual run of some systems leave the complete checks out.
+	const isWhole = isComplete(record) && record.context.selection === 'all';
+	assert.equal(
+		complete?.result,
+		isWhole ? 'success' : 'skipped',
+		'The complete checks did not reach their required result.'
+	);
 	return record.plan;
 }
 
 /** Reads the exact create-owned JSON image through one bounded regular handle. */
 function read(file) {
-	const before = fs.lstatSync(file, { bigint: true });
-	assert.ok(before.isFile() && !before.isSymbolicLink(), 'Publication plan is not a regular file.');
+	const raw = readBounded(file, MAX_PLAN_BYTES, 'Publication plan');
+	const parsed = JSON.parse(raw.toString('utf8'));
 	assert.ok(
-		before.size > 0n && before.size <= BigInt(MAX_PLAN_BYTES),
-		'Publication plan size is invalid.'
+		raw.equals(Buffer.from(JSON.stringify(parsed) + '\n', 'utf8')),
+		'Publication plan bytes are not canonical.'
 	);
-	const fd = fs.openSync(
-		file,
-		fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | (fs.constants.O_NOFOLLOW || 0)
-	);
-	try {
-		const acquired = fs.fstatSync(fd, { bigint: true });
-		const same = (a, b) =>
-			['dev', 'ino', 'size', 'mtimeNs', 'ctimeNs'].every((key) => a[key] === b[key]);
-		assert.ok(
-			acquired.isFile() && same(before, acquired),
-			'Publication plan changed before acquisition.'
-		);
-		const bytes = Buffer.alloc(Number(acquired.size) + 1);
-		assert.equal(
-			fs.readSync(fd, bytes, 0, bytes.length, 0),
-			Number(acquired.size),
-			'Publication plan read is incomplete or grew.'
-		);
-		const after = fs.lstatSync(file, { bigint: true });
-		assert.ok(
-			after.isFile() &&
-				!after.isSymbolicLink() &&
-				same(acquired, fs.fstatSync(fd, { bigint: true })) &&
-				same(acquired, after),
-			'Publication plan changed during reading.'
-		);
-		const raw = bytes.subarray(0, Number(acquired.size));
-		const parsed = JSON.parse(raw.toString('utf8'));
-		assert.ok(
-			raw.equals(Buffer.from(JSON.stringify(parsed) + '\n', 'utf8')),
-			'Publication plan bytes are not canonical.'
-		);
-		return parsed;
-	} finally {
-		fs.closeSync(fd);
-	}
+	return parsed;
 }
 
 /** Uses a create-only artifact and refuses missing or malformed receiving data. */
@@ -329,4 +318,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { FIELDS, create, receive, validate, read, main };
+module.exports = { FIELDS, create, isComplete, receive, validate, read, main };

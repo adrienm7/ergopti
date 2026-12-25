@@ -153,6 +153,7 @@
 			<select
 				id="bulk-sec-sel"
 				class="btn btn-s"
+				data-geometry-intended="two-looks: a list in a bar of buttons takes their text size"
 				style="margin: 0; font-weight: normal"
 				onchange="if(this.value!=='') bulkMove()"
 			>
@@ -278,7 +279,7 @@
 						<button class="magic-btn" id="magic-btn" onclick="insertMagicKey()"></button>
 					</div>
 					<output class="field-error-msg" id="trig-err" for="e-trig"></output>
-					<!-- Free, taken or shadowed: the field's description when the form opens,
+					<!-- Free, taken, or the entry it replaces or gives way to: the field's description when the form opens,
 					     said by #form-status as the trigger is typed. -->
 					<p id="trig-verdict" class="trig-verdict"></p>
 					<p

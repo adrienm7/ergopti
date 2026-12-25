@@ -2,7 +2,7 @@
 type: post
 slug: what-french-needs-from-a-layout
 locale: fr
-translates: '73cabd73dbea'
+translates: 'a4be9cb4abdb'
 title: Les besoins du français que les dispositions anglaises ignorent
 summary: 'Le français n’est pas de l’anglais avec quelques accents. Il lui faut é, è, à, ç et œ, des guillemets, une espace insécable avant ; : ? et !, et beaucoup d’apostrophes. Les outils pensés pour l’anglais écartent souvent ces caractères et cachent ainsi leur coût. Voici comment les dispositions françaises y répondent.'
 description: Les caractères et habitudes de frappe propres au français, la réponse des dispositions françaises, et pourquoi les analyseurs anglais les manquent.
@@ -121,7 +121,7 @@ avec un optimiseur, une histoire racontée dans
 
 ## Ce qu’un analyseur pensé pour l’anglais fait du français
 
-Un [analyseur de disposition](term:layout-analyser) lit un texte et compte comment une
+Un [analyseur de disposition](term:layout-analyzer) lit un texte et compte comment une
 disposition le tape. Beaucoup d’analyseurs répandus ne décrivent que 30 touches : trois
 rangées de dix. Un fichier de disposition fait pour un tel outil n’a pas de place pour é, è, à,
 ç, « ou une espace insécable. Que deviennent alors ces caractères ?

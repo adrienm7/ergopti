@@ -27,7 +27,7 @@ keywords:
   - best layout for coding symbols
 pages:
   - ergopti
-  - ergoptia-features
+  - ergopti-plus
   - lab-compare
 history:
   - path: packages/layout/layouts/docs/research/blog-ideas.md
@@ -48,7 +48,7 @@ sources:
     publisher: AFNOR
     accessed: 2026-12-22
   - title: Ergopti genesis and sources (French)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergoptia site texts (English locale)
@@ -121,7 +121,7 @@ The page says this "places the most used characters in programs under your
 fingertips, and manages to keep the layout easy to remember". Note `(` and `)`
 side by side on the right home row, and most digits on the layer's bottom row.
 
-## AFNOR: letters fixed, symbols optimised
+## AFNOR: letters fixed, symbols optimized
 
 The French standard NF Z71-300, published by AFNOR in April 2019, took the
 opposite route for its improved AZERTY ([the full story](post:the-afnor-2019-azerty-standard)).
@@ -136,7 +136,7 @@ and design layouts under constraints set, and often adjusted, by the
 standards committee. Machines computed the best positions for the characters
 to add, from very large French text corpora supplied notably by ELRA.
 
-The lesson here is that a symbol layer can be optimised even when the
+The lesson here is that a symbol layer can be optimized even when the
 letters are frozen. The letters become fixed slots, and the problem shrinks
 to placing a few dozen characters around them. The cost is that the letters
 keep their old weaknesses: an [AFNOR AZERTY](term:afnor-azerty) still has
@@ -145,12 +145,12 @@ AZERTY's letter arrangement.
 ## Ergopti: all symbols on AltGr, close to home
 
 [Ergopti](page:ergopti) puts all its symbols on the AltGr layer, on the three
-letter rows, so brackets, quotes and maths signs sit under the fingers. To
+letter rows, so brackets, quotes and math signs sit under the fingers. To
 make room, it dropped most of the rare characters and dead keys of BÉPO and
 Optimot. Its digits stay on the base layer, without Shift. The details are in
 [a post of their own](post:ergopti-altgr-symbols-and-direct-numbers).
 
-The extended version, run by the [Ergoptia](page:ergoptia-features) app, goes
+The [extended version](page:ergopti-plus), run by the Ergoptia app, goes
 one step further for code. The Ergoptia site describes it as turning
 "tedious code combinations" into inward rolls on Ergopti's home row. That is
 the same move as Arensito's Enter rule: look at what comes before and after a
@@ -158,8 +158,8 @@ symbol, not only at how often it appears.
 
 ## How we measure a symbol layer
 
-Ergopti's analyser ships three code corpora beside its prose corpora, each a
-real open-source project under the MIT licence:
+Ergopti's analyzer ships three code corpora beside its prose corpora, each a
+real open-source project under the MIT license:
 
 | Corpus id         | Language   | Source                             |
 | ----------------- | ---------- | ---------------------------------- |
@@ -167,7 +167,7 @@ real open-source project under the MIT licence:
 | `code_python`     | Python     | rich 13.7.1, four modules          |
 | `code_rust`       | Rust       | ripgrep 14.1.0, three source files |
 
-The analyser types every character of a corpus through the layout, with its
+The analyzer types every character of a corpus through the layout, with its
 modifiers. Two metrics speak directly to the symbol layer.
 `modifier_usage` is the share of characters typed with Shift or AltGr held,
 and `altgr_usage` the share typed with AltGr. Both count against a layout in
@@ -180,7 +180,7 @@ with AltGr.
 
 A share like this does not say whether a symbol is in a good place. For that,
 the same pair metrics as for letters apply: a `(` typed by the same finger as
-the letter before it is a same-finger pair like any other, and the analyser
+the letter before it is a same-finger pair like any other, and the analyzer
 counts it as one.
 
 ## What to take away
@@ -189,7 +189,7 @@ counts it as one.
   symbols.
 - Arensito measured symbols on code and placed them by what follows them,
   such as Enter.
-- AFNOR froze the letters and optimised only the other characters, under a
+- AFNOR froze the letters and optimized only the other characters, under a
   committee's constraints.
 - Ergopti groups its symbols on AltGr near the home row, and Ergoptia adds
   rolls for common code sequences.

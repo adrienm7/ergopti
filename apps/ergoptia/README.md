@@ -57,9 +57,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [Caps Word](https://docs.qmk.fm/features/caps_word): Idle timeout default
   - [Achordion](https://getreuer.info/posts/keyboards/achordion/index.html): Userspace predecessor of Chordal Hold
   - Does better: Mature tap-hold tuning (Permissive Hold, Chordal Hold) on the keyboard itself.
-  - Does better: Supports home-row mods on letter keys.
-  - Does better: Has an opposite-hand rule (Chordal Hold).
-  - Does better: Has a prior-idle rule (Flow Tap) so a key struck mid-word is always a tap.
   - Does better: Lets a tap then a hold repeat the tap key.
   - Does better: Sends the modifier speculatively for mod-click.
   - Does better: Offers a leader key, tap dance and a one-shot tap toggle.
@@ -78,9 +75,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [Behavior configuration](https://zmk.dev/docs/config/behaviors): Hold-tap property defaults
   - [Urob zmk-config](https://github.com/urob/zmk-config): Timeless home-row-mod settings
   - [ZMK Studio](https://zmk.dev/docs/features/studio): Runtime keymap editing
-  - Does better: Supports home-row mods on letter keys.
-  - Does better: Has an opposite-hand rule through positional hold-tap.
-  - Does better: Has a prior-idle rule.
   - Does better: Lets a tap then a hold repeat the tap key.
   - Does better: Offers tap dance.
   - Does better: Shows a diagram comparing its flavours against the term.
@@ -96,8 +90,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [v1.12.0 release](https://newreleases.io/project/github/jtroo/kanata/release/v1.12.0): Home-row-mod variants added
   - [KeyPath guide](https://malpern.github.io/KeyPath/guides/home-row-mods/): GUI over Kanata with typing-feel presets
   - Does better: One cross-platform config format for layers and tap-hold.
-  - Does better: Supports home-row mods on letter keys.
-  - Does better: Has opposite-hand and prior-idle rules.
   - Does better: Has an online simulator to test a configuration.
   - Does better: Reloads its configuration live.
   - Does better: One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.
@@ -111,7 +103,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 - **[KMonad](https://github.com/kmonad/kmonad)**, compared with KMonad 0.4.5 (git tag) on 2026-12-21 (Linux, Windows, macOS; open-source, free).
   - A mature remapper in the same family as Kanata.
   - [Tutorial config](https://github.com/kmonad/kmonad/blob/master/keymap/tutorial.kbd): Tap-hold variants with press and release notation
-  - Does better: Supports home-row mods on letter keys.
   - Does better: QMK-style layers and multi-tap buttons from a single config language on every system.
   - Does better: MIT licence and a long track record.
   - Deliberate difference: Its tutorial uses a compact press and release notation that maps directly to tests.
@@ -122,8 +113,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - The lightweight Linux daemon many Linux users already run.
   - [keyd manual](https://github.com/rvaiya/keyd/blob/master/docs/keyd.scdoc): Overload family, idle rule and timing defaults
   - [keyd README](https://github.com/rvaiya/keyd): Device ids and application mapper
-  - Does better: Supports home-row mods on letter keys through lettermod.
-  - Does better: Has a prior-idle rule.
   - Does better: Works on X11, Wayland and the console with very little overhead.
   - Does better: A short INI-like file is enough for layers, overloads and chords.
   - Deliberate difference: Runs as a Linux daemon below the display server, so it works under Wayland.
@@ -179,7 +168,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [Launch article](https://jonathanlefevre.com/articles/circut-beta): Why the product exists and how the beta was run (October 2026).
   - Does better: Didactic onboarding and keyboard-only UI across the whole app.
   - Taken: App polish (branch circut-polish)
-- **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
+- **[AutoHotkey](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
   Shared facts: [packages/features/hotstrings](../../packages/features/hotstrings/competitors.json).
   - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm): End characters, options, case conformity and reset rules
   - [Hotstring function](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm): Runtime options such as EndChars and MouseReset
@@ -197,7 +186,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: Visual macros with many triggers and actions, far beyond typing.
   - Does better: A one-time price with no subscription.
   - Deliberate difference: Ergoptia stays focused on typing and is free, open source and cross-platform.
-- **[Interception Tools](https://gitlab.com/interception/linux/tools)**, compared with Interception Tools 0.6.8 on 2026-12-21 (Linux; open-source, Free).
+- **[Interception Tools](https://gitlab.com/interception/linux/tools)**, compared with Interception Tools 0.6.8 on 2026-12-21 (Linux; open-source, free).
   - A minimal evdev pipeline for Linux plugins.
   - Does better: Composable, tiny and independent of the display server.
   - Deliberate difference: Ergoptia is a complete application rather than a building block, on all three systems.

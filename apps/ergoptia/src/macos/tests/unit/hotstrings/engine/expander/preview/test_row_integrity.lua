@@ -63,16 +63,15 @@ helpers.describe("preview: a no-op mapping is treated exactly like no match", fu
 	end)
 
 	helpers.it("the prospective resolver gates candidates on the expansion, not the input", function()
-		local src = helpers.read_driver_source("function M.resolve_magic_action")
+		local src = helpers.read_driver_source("function M.resolve(engine")
 		helpers.assert_true(src ~= nil and src ~= "", "prospective resolver must be locatable")
 
 		local code = src:gsub("%-%-[^\n]*", "")
-		local at = code:find("function M.resolve_magic_action", 1, true)
-		local body = code:sub(at, at + 9000)
+		local body = code
 		local _, display_gate_count = body:gsub(
 			"if action%.reachable and action%.eff_plain then", "")
-		helpers.assert_true(display_gate_count >= 2,
-			"both auto and end-character candidate ledgers must be gated on the resolved expansion")
+		helpers.assert_true(display_gate_count == 1,
+			"the one candidate ledger must be gated on the resolved expansion")
 		helpers.assert_true(body:find("if action.typed then", 1, true) == nil,
 			"typed text is truthy for a no-op and must never admit a nil-text row")
 	end)

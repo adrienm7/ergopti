@@ -208,6 +208,21 @@ const ALLOWLIST = [
 		reason: 'mouse spotlight: creates its locator overlay through the overlay adapter'
 	},
 	{
+		file: 'windows/gestures/engine/window_placement.ahk',
+		kinds: { 'win.alwaysOnTop': 2 },
+		reason: "always_on_top_toggle, for another application's window: it refuses the driver's own"
+	},
+	{
+		file: 'windows/platform/system/control.ahk',
+		kinds: { 'win.exTopmost': 2, 'win.topmost': 1 },
+		reason: 'reads and sets the flag for always_on_top_toggle, its one caller'
+	},
+	{
+		file: 'linux/gestures/engine/system_actions.lua',
+		kinds: { 'linux.keepAbove': 1 },
+		reason: "always_on_top_toggle: ACTIVE_WINDOW_OF_ANOTHER refuses the daemon's own windows"
+	},
+	{
 		file: 'windows/platform/system/vision/region_select.ahk',
 		kinds: { 'win.alwaysOnTop': 2 },
 		reason:

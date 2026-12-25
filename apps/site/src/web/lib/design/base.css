@@ -104,8 +104,8 @@
 		text-wrap: balance;
 	}
 
-	p,
-	li {
+	/* Plain text only: Safari 26 crashes on « pretty » around a padded name in code. */
+	:is(p, li):not(:has(*)) {
 		text-wrap: pretty;
 	}
 
@@ -158,6 +158,7 @@
 					.ranking li,
 					.releases *,
 					nav li,
+					.actions li,
 					.articles li,
 					.intro *,
 					.opening *,

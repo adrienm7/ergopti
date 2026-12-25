@@ -2,8 +2,68 @@
 
 # @ergopti/format
 
-The Ergopti layout source format: its specification and the loader that reads,
-validates and compiles a source.
+Read, check, write and compile keyboard layouts written in TOML.
+
+One text file describes a layout: its keys on every layer, its dead keys, tap-holds, shortcuts and custom modifiers.
+This package is its reader and its compiler.
+
+- **Read and check**: a mistake is refused with its place in the document, never guessed around.
+- **From and to macOS**: an existing `.keylayout` becomes a source, and a source compiles to one that behaves the same.
+- **Other systems**: `target()` gives a converter for Windows or Linux every key, action and dead key, and names what
+  that system cannot hold.
+
+The [specification of the format](schema/layout-source-format.md) is in the package. It runs in Node; a page can use the
+layout editor of [ergopti.fr](https://ergopti.fr) instead.
+
+```sh
+npm install @ergopti/format
+```
+
+<!-- example -->
+
+```js
+import { compileKeylayout, read, write } from '@ergopti/format';
+
+const source = read(`
+format = "ergopti-layout"
+version = 1
+
+[layout]
+id = "tiny"
+name = "Tiny"
+
+[physical]
+base = "iso"
+
+[[layers]]
+id = "base"
+required = []
+optional = ["caps_lock"]
+keys = { KeyQ = { text = "a" }, KeyW = { text = "é" } }
+
+[[layers]]
+id = "shift"
+required = ["shift"]
+optional = ["caps_lock"]
+keys = { KeyQ = { text = "A" }, KeyW = { text = "É" } }
+`);
+
+console.log(source.layout.name, source.layers?.length);
+const { text, omitted } = compileKeylayout(source);
+console.log(text.includes('output="é"'), omitted.length);
+console.log(read(write(source)).layout.id);
+```
+
+It prints:
+
+```text
+Tiny 2
+true 0
+tiny
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
@@ -30,7 +90,9 @@ The public entry is `src/common/index.js`. It exports:
   TOML codec in one vm context and returns the source API (`read`, `write`,
   `validate`, `compileKeylayout`, `compileEmulation`, `target` and the rest).
 
-It reads no file and knows no repository path. In this repository,
+npm receives `src/node/index.js`, which calls it on copies of the model, the codec and the tables.
+
+This entry reads no file and knows no repository path. In this repository,
 `tools/lib/layout-source.cjs` loads the scripts, codec and tables and calls it.
 
 ## Data

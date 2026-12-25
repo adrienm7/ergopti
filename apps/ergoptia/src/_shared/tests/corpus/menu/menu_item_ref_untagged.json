@@ -1,5 +1,5 @@
 {
-	"$description": "Bindable menu rows (menu/engine/item_ref.lua) that the whole-tray fixture of a driver does not draw with their reference tag: per-entry templates, drawn once per file, profile, key, group or application (a reference cannot say which), and rows drawn only for a state the fixture does not hold (a component problem, an update origin, a paused tray; the macOS fixture builds the LLM tree over empty panel doubles). A binding naming one is refused with « per_entry » or « not_shown ». The list only shrinks: the driver test fails on an entry the tray now tags.",
+	"$description": "Bindable menu rows (menu/engine/item_ref.lua) that the whole-tray fixture of a driver does not draw with their reference tag: per-entry templates, drawn once per file, profile, key, group or application (named with their entry where the fixture draws one), and rows drawn only for a state the fixture does not hold (a component problem, an update origin, a paused tray; the macOS fixture builds the LLM tree over empty panel doubles). A binding naming one is refused with « per_entry » or « not_shown ». The list only shrinks: the driver test fails on an entry the tray now tags.",
 	"linux": [
 		"agent_linux_disabled_app_current/agent_disabled_app_current",
 		"agent_linux_disabled_app_remove/agent_disabled_app_remove",
@@ -34,6 +34,9 @@
 		"llm_custom_profile_controls/llm_profile_delete",
 		"llm_custom_profile_controls/llm_profile_edit",
 		"llm_custom_profile_controls/llm_profile_use",
+		"metrics_vault_notice_code_rows/vault_notice",
+		"metrics_vault_notice_former_rows/vault_notice",
+		"metrics_vault_notice_recovery_rows/vault_notice",
 		"personal_directory_unavailable/personal_directory_unavailable",
 		"personal_file_controls/personal_file_color",
 		"personal_file_controls/personal_file_delay",
@@ -121,6 +124,9 @@
 		"llm_trigger_menu/llm_secure_field_filter",
 		"llm_trigger_menu/llm_url_bar_filter",
 		"llm_trigger_menu/llm_while_hotstring_tooltip",
+		"metrics_vault_notice_code_rows/vault_notice",
+		"metrics_vault_notice_former_rows/vault_notice",
+		"metrics_vault_notice_recovery_rows/vault_notice",
 		"personal_directory_unavailable/personal_directory_unavailable",
 		"personal_file_controls/personal_file_color",
 		"personal_file_controls/personal_file_delay",
