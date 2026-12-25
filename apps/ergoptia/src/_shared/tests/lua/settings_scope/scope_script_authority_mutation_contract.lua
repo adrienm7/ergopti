@@ -403,9 +403,7 @@ local function rollback_restores(helpers)
 		eq(Authority.restore_rewrite(incomplete), false, "a receipt without its published bytes proves nothing")
 		incomplete.before, incomplete.before_absent, world.disk.config = nil, true, nil
 		eq(Authority.restore_rewrite(incomplete), false)
-		local settled = 0
-		local owed = receipt(world, { before = 3, publication_cleanup = function() settled = settled + 1; return true, nil, true end })
-		eq({ Authority.restore_rewrite(owed), settled }, { false, 0 }, "a malformed receipt settles nothing")
+		eq(Authority.restore_rewrite(receipt(world, { before = 3, publication_cleanup = function() world.calls[1] = "settled" end })), false)
 		eq(world.calls, {})
 	end)
 
