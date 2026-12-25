@@ -872,6 +872,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-home-row-live.cjs"],
 			"repro": "npm run test:ahk-home-row-live"
+		},
+		{
+			"id": "file-header-lint",
+			"ordinal": 1003,
+			"name": "every driver file opens with its own path, and the header lint refuses an empty walk",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-file-header-lint.cjs"],
+			"repro": "npm run test:file-header-lint"
 		}
 	]
 }
