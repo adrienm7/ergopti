@@ -5907,20 +5907,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "owner.download_completion_seen = true",
-			"original": "owner.download_completion_seen = true",
-			"replacement": "do end",
-			"reason": "Nothing calls this function again before the operation is marked closed, which refuses a second run by itself."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "owner.download_completion_seen = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Nothing calls this function again before the operation is marked closed, which refuses a second run by itself."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
 			"source": "if owner.server_pending ~= true then return false end",
 			"original": "owner.server_pending ~= true",
 			"replacement": "false",
@@ -6523,13 +6509,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "local tail_start_committed = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "A tail that failed to start closes the operation, which refuses its later output before this flag matters."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
 			"source": "or download_owner ~= owner then return false end",
 			"original": "or",
 			"replacement": "and",
@@ -6548,13 +6527,6 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "Any cancellation that revokes the owner or releases it also closes the operation, so an earlier clause already holds."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "if not still_current() then",
-			"original": "not still_current()",
-			"replacement": "false",
-			"reason": "The freshness check before the next effect cancels the same stale attempt."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
