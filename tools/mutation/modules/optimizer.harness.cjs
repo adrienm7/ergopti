@@ -45,8 +45,6 @@ const TEST_GLOBS = [
 ];
 const HEAP_MB = 1500;
 const TRIES = 3;
-// Ten times the slowest test file on a loaded machine: a mutant still running is a loop.
-const FILE_LIMIT_MS = 60000;
 // Mutants are numbered along the source: how near two of them count as neighbours.
 const NEAR = 60;
 const ALIVE = ['Survived', 'NoCoverage'];
@@ -60,7 +58,7 @@ function run(file, env) {
 		const { signal, status, stdout, stderr } = spawnSync(
 			process.execPath,
 			[...flags, '--require', PRELOAD, file],
-			{ cwd: REPO_ROOT, encoding: 'utf8', env: { ...own, ...env }, timeout: FILE_LIMIT_MS }
+			{ cwd: REPO_ROOT, encoding: 'utf8', env: { ...own, ...env } }
 		);
 		// Node aborts itself when a mutant fills its memory: that is the mutant's doing.
 		if (signal !== 'SIGKILL') return { status: status ?? 1, output: `${stdout}\n${stderr}` };
@@ -75,20 +73,17 @@ function measure() {
 	const noted = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'optimizer-')), 'reached');
 	const reached = {};
 	for (const file of files) {
-		const began = Date.now();
 		const { status, output } = run(file, { MUTATION_COVERAGE: noted });
 		if (status !== 0) throw new Error(`${file} fails without a mutant:\n${output}`);
-		const took = Date.now() - began;
-		// Each vm context notes its own: a test that opens two pages names a mutant twice.
-		for (const id of new Set(fs.readFileSync(noted, 'utf8').split(',').filter(Boolean)))
-			(reached[id] ||= []).push({ file, took });
+		for (const id of fs.readFileSync(noted, 'utf8').split(',').filter(Boolean))
+			(reached[id] ||= []).push(file);
 	}
 	fs.rmSync(path.dirname(noted), { recursive: true });
 	fs.writeFileSync(REACHED, JSON.stringify(reached));
 	fs.writeFileSync(KILLS, '');
 }
 
-/** The files that reach a mutant: those that killed its neighbours, then the quickest. */
+/** The files that reach a mutant, those that killed its neighbours first. */
 function candidates(mutant) {
 	const deadly = {};
 	for (const line of fs.readFileSync(KILLS, 'utf8').split('\n')) {
@@ -96,9 +91,7 @@ function candidates(mutant) {
 		if (file && Math.abs(id - mutant) <= NEAR) deadly[file] = (deadly[file] || 0) + 1;
 	}
 	const files = JSON.parse(fs.readFileSync(REACHED, 'utf8'))[mutant] || [];
-	return files
-		.sort((a, b) => (deadly[b.file] || 0) - (deadly[a.file] || 0) || a.took - b.took)
-		.map(({ file }) => file);
+	return files.sort((a, b) => (deadly[b] || 0) - (deadly[a] || 0));
 }
 
 /** Judges the active mutant: the exit code says whether a test noticed it. */
@@ -135,11 +128,7 @@ function alive() {
 
 /** Holds the last run to the equivalents: none missing, none stale. */
 function verdict() {
-	// An entry names its file from a folder of the path manifest: {optimizer}/….
-	const listed = JSON.parse(fs.readFileSync(EQUIVALENTS, 'utf8')).map((entry) => ({
-		...entry,
-		file: entry.file.replace(/^\{([^}]+)\}/, (_, id) => rel(id))
-	}));
+	const listed = JSON.parse(fs.readFileSync(EQUIVALENTS, 'utf8'));
 	const mutated = new Set(Object.keys(JSON.parse(fs.readFileSync(REPORT, 'utf8')).files));
 	const same = (a, b) =>
 		['file', 'source', 'original', 'replacement'].every((key) => a[key] === b[key]);

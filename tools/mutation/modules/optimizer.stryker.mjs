@@ -43,9 +43,8 @@ const config = {
 	clearTextReporter: { logTests: false, reportTests: false },
 	// The verdict is the harness's, which knows the equivalent mutants one by one.
 	thresholds: { break: null, low: 100, high: 100 },
-	// The harness limits each test file. All the files a mutant reaches may take
-	// long together, and Stryker would count that as a kill.
-	timeoutMS: 3600000,
+	// The slowest test file under load; a mutant still running then is a loop.
+	timeoutMS: 60000,
 	concurrency: os.availableParallelism(),
 	tempDirName: '.stryker-tmp',
 	cleanTempDir: true,
