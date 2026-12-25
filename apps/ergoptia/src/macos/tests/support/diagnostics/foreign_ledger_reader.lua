@@ -11,15 +11,18 @@ local ContentDigest = require("tests.support.content_digest")
 
 local M = {}
 
---- Verifies `bytes` in one pass.
+--- Runs body(adapter, world, digest) over an in-memory ledger holding `bytes`.
+--- world.reads records each read's size; world.no_hash refuses a new digest.
 --- @param bytes string The whole ledger.
---- @return string status
---- @return table|string|nil receipt
-function M.verify(bytes)
-	local status, receipt
+--- @param body function
+function M.with(bytes, body)
 	local digest = ContentDigest.create()
+	local world = { reads = {} }
 	helpers.with_stub_scope({ "diagnostics.adapters.foreign_ledger_snapshot" }, function()
-		_G.hs = { hash = { new = digest.new } }
+		_G.hs = { hash = { new = function(algorithm)
+			if world.no_hash then return nil end
+			return digest.new(algorithm)
+		end } }
 		local adapter = require("diagnostics.adapters.foreign_ledger_snapshot")
 		local original = io.open
 		io.open = function(path, mode)
@@ -30,16 +33,26 @@ function M.verify(bytes)
 				read = function(_, count)
 					local result = bytes:sub(position + 1, position + count)
 					position = position + #result
+					world.reads[#world.reads + 1] = #result
 					return result
 				end,
 				close = function() return true end,
 			}
 		end
-		local ok, err = xpcall(function()
-			status, receipt = adapter.advance(adapter.open("/ledger", #bytes, 0))
-		end, debug.traceback)
+		local ok, err = xpcall(function() body(adapter, world, digest) end, debug.traceback)
 		io.open = original
 		if not ok then error(err, 0) end
+	end)
+end
+
+--- Verifies `bytes` in one pass.
+--- @param bytes string The whole ledger.
+--- @return string status
+--- @return table|string|nil receipt
+function M.verify(bytes)
+	local status, receipt
+	M.with(bytes, function(adapter)
+		status, receipt = adapter.advance(adapter.open("/ledger", #bytes, 0))
 	end)
 	return status, receipt
 end
