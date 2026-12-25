@@ -3,9 +3,7 @@
 	"targets": [
 		{
 			"lane": "windows",
-			"mutate": [
-				"packages/services/ai/src/windows/**/*.ahk"
-			],
+			"mutate": ["packages/services/ai/src/windows/**/*.ahk"],
 			"tests": [
 				"{ergoptia.windows}/tests/unit/ai/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/core/network/adapters/test_managed_*.ahk",
