@@ -520,6 +520,27 @@
 			"reason": "The keysym an unknown name falls back to is only looked up in the Compose table, which holds neither 0 nor 1."
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_physical_probe_epoch = _physical_probe_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The epoch is only compared for equality with the value a reading kept: any step that is never zero makes the two differ."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "_physical_probe_epoch = _physical_probe_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The epoch is only compared for equality with the value a reading kept: any step that is never zero makes the two differ."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "local plans = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "Weak keys only let an abandoned plan be collected: no plan is ever listed, and a lookup needs the token itself."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/engine/emulation/number_row_preferences.lua",
 			"source": "return M.resolve(Codec.decode(bytes or \"\")), { status = status, content = bytes }",
 			"original": "\"\"",
@@ -1027,6 +1048,13 @@
 			"file": "{ergoptia.linux}/layouts/ui/menu/layouts.lua",
 			"source": "local LOG = \"layouts.ui.menu.layouts\"",
 			"original": "\"layouts.ui.menu.layouts\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/menu/pause_layout_rows.lua",
+			"source": "local LOG = \"layouts.ui.menu.pause_layout_rows\"",
+			"original": "\"layouts.ui.menu.pause_layout_rows\"",
 			"replacement": "\"\"",
 			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
@@ -1736,6 +1764,13 @@
 			"original": "\"dead\"",
 			"replacement": "\"\"",
 			"reason": "a held key's role is only compared with nil and with 'modifier'; an empty string is neither, so press, release and reports act the same"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
+			"source": "local text, status = nil, \"invalid_name\"",
+			"original": "\"invalid_name\"",
+			"replacement": "\"\"",
+			"reason": "The word is only written in the line that logs the unreadable pointer; log wording is not a contract."
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/studio_corpus_text.lua",

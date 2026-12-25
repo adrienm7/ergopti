@@ -169,7 +169,7 @@ helpers.describe("xkb_capture injection table: refused sources", refused_sources
 
 -- The calls inside which a change can land, and whether the enumeration has run.
 local MOMENTS = { { "source_group", 1, 0 }, { "capture_group", 1, 0 }, { "inverse", 1, 1 },
-	{ "source_group", 2, 1 }, { "capture_group", 2, 1 } }
+	{ "source_group", 2, 1 }, { "capture_group", 2, 1 }, { "seal", 1, 1 } }
 
 local function changing_sources()
 	for what, change in pairs(Session.CHANGES) do
@@ -211,6 +211,17 @@ local function changing_sources()
 	helpers.it("refuses a desktop that moves right after its last observation", function()
 		Session.with_session(function(capture, state)
 			Session.during(state, "capture_group", 2, function() state.generation = 8 end)
+			assert_refused(capture, true, CHANGED)
+		end)
+	end)
+
+	helpers.it("refuses a desktop another reader saw move and come back inside the seal", function()
+		Session.with_session(function(capture, state)
+			Session.during(state, "seal", 1, function()
+				state.generation = 8
+				capture.source_generation()
+				state.generation = 7
+			end)
 			assert_refused(capture, true, CHANGED)
 		end)
 	end)
