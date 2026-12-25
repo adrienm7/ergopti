@@ -129,9 +129,10 @@ end
 --- @return number|nil
 function M.leading_number(value)
 	if type(value) == "number" then return value end
-	local digits = tostring(value or ""):match("^(%d+)")
+	local text = tostring(value)
+	local digits = text:match("^(%d+)")
 	if digits then return tonumber(digits) end
-	digits = tostring(value or ""):match("^[%a_]+:(%d+)")
+	digits = text:match("^[%a_]+:(%d+)")
 	return digits and tonumber(digits) or nil
 end
 
@@ -150,7 +151,7 @@ end
 local function rose(before, now)
 	local base = before and M.leading_number(before.value) or 0
 	local current = now and M.leading_number(now.value) or nil
-	return current ~= nil and current > (base or 0)
+	return current ~= nil and current > base
 end
 
 --- Whether the gesture happened, read from a baseline and a current report.
@@ -197,10 +198,10 @@ function M.run(step, ctx, finish)
 	local deadline_ms = ports.now_ms() + step.gesture_seconds * 1000
 	local last_report = nil
 
+	-- Every caller is a timer or check callback that has already looked at settled
 	local function settle(verdict, codes, report)
-		if settled then return end
 		settled = true
-		if timer then pcall(ports.cancel, timer); timer = nil end
+		if timer then pcall(ports.cancel, timer) end
 		pcall(ports.remove, ctx.prompt_path)
 		pcall(ports.remove, ctx.answer_path)
 		Logger.info(LOG, "Guided step '%s' settled: %s (%s).", step.id, verdict, table.concat(codes, ","))
