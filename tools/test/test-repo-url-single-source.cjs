@@ -23,7 +23,7 @@
  * Face), the bundle ids, the service labels, the Ergoptia.ahk/.exe/.app
  * names and the folder of the embedded macOS engine (app.engine_bundle).
  * Their code-line copies per file are held to
- * tools/lint/identifier-literal-baseline.json, which may only go down
+ * tools/lint/baselines/identifier-literal-baseline.json, which may only go down
  * (`--shrink` writes a lower count back). The Lua sites of macOS and Linux read
  * _shared/core/text/engine/identifiers.lua, the shell scripts _shared/core/text/data/identifiers.sh
  * (tools/test/test-shell-identifiers-sourcing.cjs), the Node tools
@@ -294,7 +294,7 @@ const { failures, scanned } = scanTrackedFiles(files, readTrackedSource);
 // ==================================================
 
 const IDENTIFIERS_REL = 'apps/ergoptia/src/_shared/core/text/data/identifiers.json';
-const BASELINE_REL = 'tools/lint/identifier-literal-baseline.json';
+const BASELINE_REL = 'tools/lint/baselines/identifier-literal-baseline.json';
 const identifiers = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_REL), 'utf8'));
 const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$/;
 // Tests, vendored code, generated copies and the maintainer's diagnostics may

@@ -118,7 +118,7 @@ paths, by consumer kind (count of occurrences, files in parentheses).
 forms (`'apps', 'ergoptia'`) are counted apart; `src/*` is the site;
 `tools/*` covers tool subfolders. Script:
 `git ls-files -z` then per-file regex counts, recorded in the phase 1a commit
-as `tools/lint/repo-path-literal-baseline.json`.
+as `tools/lint/baselines/repo-path-literal-baseline.json`.
 
 | Consumer                     | `static/*` slash | backslash | piecewise | `src/*` | `packages/` | `tools/*`     |
 | ---------------------------- | ---------------- | --------- | --------- | ------- | ----------- | ------------- |
@@ -175,7 +175,7 @@ What the numbers say:
    `literal_holders` and history globs (`docs/audits/**`,
    `docs/design/structure-plan/**`, dated entries of
    `maintainer-decisions.md`, ADRs).
-3. `tools/lint/repo-path-literal-baseline.json` records the count per file
+3. `tools/lint/baselines/repo-path-literal-baseline.json` records the count per file
    and kind. A file may only go down; a new file starts at zero; a decrease
    must be committed to the baseline in the same commit (the
    `identifier-literal-baseline.json` mechanism). Phase 1 drives it to zero

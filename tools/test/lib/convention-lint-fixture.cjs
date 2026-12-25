@@ -53,7 +53,7 @@ function plant({ write, git }) {
 	write(`${SHARED}/data.toml`, '# Comment = 1\n[Section]\nsnake_case = 1\n');
 	write(`${SHARED}/ui/changelog/script.js`, "btnGh.style.display = 'none';\n");
 	write(`${SHARED}/ui/changelog/style.css`, '.btn-github {\n\tdisplay: none;\n}\n');
-	write(rel('tools.lint') + '/hex-literal-baseline.json', '{}\n');
+	write(rel('tools.lint') + '/baselines/hex-literal-baseline.json', '{}\n');
 	git('add', '-A');
 	git('commit', '-q', '-m', 'planted');
 }
