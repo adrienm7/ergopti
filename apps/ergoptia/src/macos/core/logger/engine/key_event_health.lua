@@ -64,7 +64,7 @@ M.SLEEP_CLOCK_DRIFT_MS = 5000
 local NS_PER_MS = 1e6
 
 local _held = {}
-local _held_count = 0
+local _held_count
 local _counts = {}
 local _lease_failures = {}
 local _pending = {}
@@ -135,16 +135,16 @@ function M.flush()
 	if #pending == 0 then return end
 	local summary = M.summary()
 	for _, entry in ipairs(pending) do
-		local log = entry.level == "info" and Logger.info or Logger.warn
+		local log = entry.informational and Logger.info or Logger.warn
 		local times = entry.repeats > 1 and string.format(" (%d times)", entry.repeats) or ""
 		log(LOG, "%s%s; %s.", entry.text, times, summary)
 	end
 end
 
 --- Queues one line for the next flush(), coalescing identical texts.
---- @param level string "info" or "warn".
 --- @param text string Line without the session totals.
-local function queue(level, text)
+--- @param informational boolean|nil True for an INFO line, else a WARNING.
+local function queue(text, informational)
 	for _, entry in ipairs(_pending) do
 		if entry.text == text then
 			entry.repeats = entry.repeats + 1
@@ -152,7 +152,7 @@ local function queue(level, text)
 		end
 	end
 	if #_pending >= M.MAX_HELD then return end
-	_pending[#_pending + 1] = { level = level, text = text, repeats = 1 }
+	_pending[#_pending + 1] = { informational = informational, text = text, repeats = 1 }
 end
 
 --- Names the class of a key without naming the key.
@@ -169,7 +169,7 @@ local function sweep_stuck(now_ms)
 		if not entry.stuck and now_ms - entry.last_ms >= M.STUCK_MS then
 			entry.stuck = true
 			_counts.stuck = _counts.stuck + 1
-			queue("warn", string.format(
+			queue(string.format(
 				"A %s stayed down %.1f s with no further event: its key-up was lost before the keymap taps",
 				class_name(entry.character), (now_ms - entry.seen_ms) / 1000))
 		end
@@ -195,7 +195,7 @@ local function note_sleep(now_ms, wall_ms)
 	_held_count = 0
 	if retired == 0 then return end
 	_counts.held_across_sleep = _counts.held_across_sleep + retired
-	queue("info", "Keys held when the Mac slept were released while the keymap taps could not see it")
+	queue("Keys held when the Mac slept were released while the keymap taps could not see it", true)
 end
 
 --- Records how late one event reached the taps.
@@ -212,8 +212,8 @@ local function note_lateness(phase, lateness_ms)
 	else
 		_counts.late_ups = _counts.late_ups + 1
 	end
-	if lateness_ms > _counts.max_late_ms then _counts.max_late_ms = lateness_ms end
-	queue("warn", string.format(
+	_counts.max_late_ms = math.max(_counts.max_late_ms, lateness_ms)
+	queue(string.format(
 		"Key events reached the keymap taps %d ms or more late: the main thread held them",
 		M.LATE_CALLBACK_MS))
 end
@@ -254,7 +254,7 @@ function M.observe(phase, key, autorepeat, character, lateness_ms, stamp)
 		_counts.downs = _counts.downs + 1
 		if entry then
 			_counts.downs_without_up = _counts.downs_without_up + 1
-			queue("warn", string.format(
+			queue(string.format(
 				"A %s was pressed again while its previous key-down had no key-up: that key-up was lost before the keymap taps",
 				class_name(entry.character)))
 		elseif _held_count >= M.MAX_HELD then
@@ -277,7 +277,7 @@ function M.observe(phase, key, autorepeat, character, lateness_ms, stamp)
 			_counts.ups_after_sleep = _counts.ups_after_sleep + 1
 		else
 			_counts.ups_without_down = _counts.ups_without_down + 1
-			queue("warn", "A key-up reached the keymap taps with no key-down before it: that key-down was lost or consumed upstream")
+			queue("A key-up reached the keymap taps with no key-down before it: that key-down was lost or consumed upstream")
 		end
 		sweep_stuck(now_ms)
 		return
@@ -290,11 +290,11 @@ function M.observe(phase, key, autorepeat, character, lateness_ms, stamp)
 		if entry.crossed then
 			_counts.long_holds_across_transition = _counts.long_holds_across_transition + 1
 		end
-		queue("info", string.format(
+		queue(string.format(
 			"A character key stayed down %.0f ms for macOS (%d autorepeat(s)%s; its key-up reached the taps %s): long enough for the press-and-hold popup",
 			hold_ms, entry.repeats,
 			entry.crossed and (", across " .. entry.crossed) or "",
-			lateness_ms and string.format("%.0f ms late", lateness_ms) or "at an unknown delay"))
+			lateness_ms and string.format("%.0f ms late", lateness_ms) or "at an unknown delay"), true)
 	end
 	sweep_stuck(now_ms)
 end
@@ -312,7 +312,7 @@ end
 --- untouched instead of consuming, replaying or answering it.
 function M.note_stale_pass()
 	_counts.stale_passed = _counts.stale_passed + 1
-	queue("warn", "Key events that waited behind the main thread passed untouched: no replay, no expansion")
+	queue("Key events that waited behind the main thread passed untouched: no replay, no expansion")
 end
 
 --- Judges one physical key event for a tap that would act on it (run an action,
@@ -336,11 +336,11 @@ end
 --- @return string kind pong, ready, mode, worker_exit, heartbeat or other.
 local function lease_kind(reason)
 	local text = tostring(reason)
-	if text:find("PONG", 1, true) then return "pong" end
-	if text:find("READY", 1, true) then return "ready" end
-	if text:find("PAUSED", 1, true) or text:find("RESUMED", 1, true) then return "mode" end
-	if text:find("exited", 1, true) or text:find("exit ", 1, true) then return "worker_exit" end
-	if text:find("heartbeat", 1, true) then return "heartbeat" end
+	if text:find("PONG") then return "pong" end
+	if text:find("READY") then return "ready" end
+	if text:find("PAUSED") or text:find("RESUMED") then return "mode" end
+	if text:find("exited") or text:find("exit ") then return "worker_exit" end
+	if text:find("heartbeat") then return "heartbeat" end
 	return "other"
 end
 
@@ -352,7 +352,7 @@ function M.note_lease_failure(reason)
 	local kind = lease_kind(reason)
 	_lease_failures[kind] = (_lease_failures[kind] or 0) + 1
 	M.note_transition("a Karabiner lease fence")
-	queue("warn", "A Karabiner lease failed (" .. kind .. ")")
+	queue("A Karabiner lease failed (" .. kind .. ")")
 	-- A lease fails from a timer or a task callback, never inside a key tap.
 	M.flush()
 end

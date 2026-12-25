@@ -188,7 +188,7 @@ end
 function M.sub(label)
 	if _open_stage == nil then return nil end
 	local now = now_ns()
-	local elapsed_ms = (now - (_sub_last_ns or _stage_start_ns or now)) / NS_PER_MS
+	local elapsed_ms = (now - _sub_last_ns) / NS_PER_MS
 	_sub_last_ns = now
 	PhaseStats.add("boot_sub." .. tostring(label), elapsed_ms * NS_PER_MS)
 	if elapsed_ms >= SUB_STAGE_INFO_MS then
@@ -208,7 +208,6 @@ function M.begin()
 	_last_ns  = _start_ns
 	_start_cpu_ms = _cpu_ms()
 	_last_cpu_ms  = _start_cpu_ms
-	_stage_cpu_ms = nil
 	_open_stage, _stage_start_ns, _last_completed, _complete = nil, nil, nil, false
 	_boot_complete_ms, _boot_cpu_ms, _stage_durations = nil, nil, {}
 	pcall(Logger.info, LOG, "Boot timing started.")
