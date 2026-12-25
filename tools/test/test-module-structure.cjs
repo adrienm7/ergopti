@@ -124,6 +124,12 @@ assert.deepEqual(
 	[]
 );
 
+// The module around it is still checked, its own files alone.
+refuses([`${FEATURE}/notes.txt`, `${FEATURE}/catalog/module.json`], /zz\/notes.txt: unknown file/, [
+	{ dir: FEATURE, kind: 'package' },
+	{ dir: `${FEATURE}/catalog`, kind: 'catalog' }
+]);
+
 // A module root may hold its tool configuration, and an independent project
 // its own lockfile; any other file stays refused.
 assert.deepEqual(

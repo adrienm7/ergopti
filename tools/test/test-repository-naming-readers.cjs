@@ -23,6 +23,23 @@ const products = require('../lib/products.cjs');
 
 const { MANIFEST_REL, REPO_ROOT } = repoPaths;
 
+// The application is the one with a shared anchor, wherever its anchors stand.
+{
+	const [owner, reader] = ['repo-paths', 'paths'].map((name) =>
+		require.resolve(`../lib/${name}.cjs`)
+	);
+	const { exports: real } = require.cache[owner];
+	const anchors = { 'zz.first': 'zz', ...real.manifest.anchors };
+	delete require.cache[reader];
+	require.cache[owner].exports = { ...real, manifest: { ...real.manifest, anchors } };
+	try {
+		assert.equal(require(reader).APP_REL, paths.APP_REL);
+	} finally {
+		require.cache[owner].exports = real;
+		delete require.cache[reader];
+	}
+}
+
 // ==============================
 // ======= 1/ The root =======
 // ==============================

@@ -71,5 +71,454 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools.lib}/module-graph.cjs",
+			"source": "let counter = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The numbers are only compared with each other."
+		},
+		{
+			"file": "{tools.lib}/modules.cjs",
+			"source": "const schema = JSON.parse(fs.readFileSync(path.join(root, SCHEMA_REL), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/modules.cjs",
+			"source": "manifest: fs.readFileSync(path.join(root, f), 'utf8'),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/modules.cjs",
+			"source": "readPackage: (rel) => (fileSet.has(rel) ? fs.readFileSync(path.join(root, rel), 'utf8') : null)",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "const GAMUT_STEPS = 24;",
+			"original": "24",
+			"replacement": "25",
+			"reason": "One more step changes less than an eighth of a bit of a channel."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "const inGamut = (rgb) => rgb.every((v) => v >= -1e-6 && v <= 1 + 1e-6);",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The margin is far below the step of a channel."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "const inGamut = (rgb) => rgb.every((v) => v >= -1e-6 && v <= 1 + 1e-6);",
+			"original": "-",
+			"replacement": "",
+			"reason": "The margin is far below the step of a channel."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "const inGamut = (rgb) => rgb.every((v) => v >= -1e-6 && v <= 1 + 1e-6);",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The margin is far below the step of a channel."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "const inGamut = (rgb) => rgb.every((v) => v >= -1e-6 && v <= 1 + 1e-6);",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The margin is far below the step of a channel."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "const c = Math.min(1, Math.max(0, v));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The mapping leaves less than the margin above one, which rounds away."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "const e = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "No channel falls on the bound, and both sides agree there."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "if (!inGamut(rgb)) {",
+			"original": "!inGamut(rgb)",
+			"replacement": "true",
+			"reason": "Only the time changes: the search ends on the colour itself."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "for (let k = 0; k < GAMUT_STEPS; k++) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One step more or less changes less than an eighth of a bit of a channel."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "for (let k = 0; k < GAMUT_STEPS; k++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One step more or less changes less than an eighth of a bit of a channel."
+		},
+		{
+			"file": "{tools.lib}/oklch.cjs",
+			"source": "const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "No channel of 256 values equals the bound."
+		},
+		{
+			"file": "{tools.lib}/onboarding-page-options.cjs",
+			"source": "const readShared = (file) => JSON.parse(fs.readFileSync(shared(...file.split('/')), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/onboarding-tap-holds.cjs",
+			"source": "const actions = JSON.parse(fs.readFileSync(KARABINER_ACTIONS_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/owned-runtimes.cjs",
+			"source": "return validate(JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/owned-runtimes.cjs",
+			"source": "if (stop < 0) throw new Error(`${path.relative(ROOT, DOC_PATH)} has no \"${region}\" end marker`);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The end marker follows the begin marker: it is never the first character."
+		},
+		{
+			"file": "{tools.lib}/owned-runtimes.cjs",
+			"source": "if (stop < 0) throw new Error(`${path.relative(ROOT, DOC_PATH)} has no \"${region}\" end marker`);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The end marker follows the begin marker: it is never the first character."
+		},
+		{
+			"file": "{tools.lib}/package-links.cjs",
+			"source": "const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/products.cjs",
+			"source": "const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, MANIFEST_REL), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/quality/cross-file.cjs",
+			"source": "let end = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every start is zero or more."
+		},
+		{
+			"file": "{tools.lib}/quality/cross-file.cjs",
+			"source": "if (list.length < 2) continue;",
+			"original": "list.length < 2",
+			"replacement": "false",
+			"reason": "Only the time changes: a block alone has no twin."
+		},
+		{
+			"file": "{tools.lib}/quality/cross-file.cjs",
+			"source": "if (!file.endsWith('.lua')) continue;",
+			"original": "!file.endsWith('.lua')",
+			"replacement": "false",
+			"reason": "Only names that end in .lua are looked up."
+		},
+		{
+			"file": "{tools.lib}/quality/cross-file.cjs",
+			"source": "if (!file.endsWith('.lua')) continue;",
+			"original": "'.lua'",
+			"replacement": "''",
+			"reason": "Only names that end in .lua are looked up."
+		},
+		{
+			"file": "{tools.lib}/quality/cross-file.cjs",
+			"source": "for (let k = 0; k < parts.length; k++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The empty name it adds is never looked up."
+		},
+		{
+			"file": "{tools.lib}/quality/cross-file.cjs",
+			"source": "index: 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The numbers are only compared with each other."
+		},
+		{
+			"file": "{tools.lib}/quality/cross-file.cjs",
+			"source": "if (i < edges.length) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The node it adds stands alone, and a cycle needs two."
+		},
+		{
+			"file": "{tools.lib}/quality/css.cjs",
+			"source": "for (let i = open; i < text.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "There is no character past the end."
+		},
+		{
+			"file": "{tools.lib}/quality/css.cjs",
+			"source": "const args = balancedArguments(value, m.index + m[0].length - 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The characters before the parenthesis hold neither a token nor the word looked for."
+		},
+		{
+			"file": "{tools.lib}/quality/css.cjs",
+			"source": "const words = value.replace(/\\b[\\w-]+\\(/g, ' ').match(/(?<![\\w-])[a-zA-Z][\\w-]*/g) || [];",
+			"original": "' '",
+			"replacement": "''",
+			"reason": "A function's name never follows a word without a space."
+		},
+		{
+			"file": "{tools.lib}/quality/css.cjs",
+			"source": "for (let i = 0; i < list.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "There is no character past the end."
+		},
+		{
+			"file": "{tools.lib}/quality/css.cjs",
+			"source": "while (i < s.length && (/[\\w-]/.test(s[i]) || s.charCodeAt(i) > 127 || s[i] === '\\\\')) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A reader that ends past the end ends too."
+		},
+		{
+			"file": "{tools.lib}/quality/css.cjs",
+			"source": "while (i < s.length && (/[\\w-]/.test(s[i]) || s.charCodeAt(i) > 127 || s[i] === '\\\\')) {",
+			"original": "127",
+			"replacement": "128",
+			"reason": "A reader that ends past the end ends too."
+		},
+		{
+			"file": "{tools.lib}/quality/css.cjs",
+			"source": "const nameStart = i + (element ? 2 : 1);",
+			"original": "2",
+			"replacement": "3",
+			"reason": "An element weighs the same whatever its name."
+		},
+		{
+			"file": "{tools.lib}/quality/css.cjs",
+			"source": "const s = selector.replace(/'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/g, '\"\"');",
+			"original": "'\"\"'",
+			"replacement": "''",
+			"reason": "A quoted text stands inside brackets or arguments, which weigh the same without it."
+		},
+		{
+			"file": "{tools.lib}/quality/css.cjs",
+			"source": "const withoutComments = text.replace(/<!--[\\s\\S]*?-->/g, '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A word in place of the comment opens no style block."
+		},
+		{
+			"file": "{tools.lib}/quality/engine-floor.cjs",
+			"source": "const ast = parse(source, { sourceType: 'unambiguous', errorRecovery: true });",
+			"original": "'unambiguous'",
+			"replacement": "''",
+			"reason": "With recovery, every kind of source gives the same calls."
+		},
+		{
+			"file": "{tools.lib}/quality/engine-floor.cjs",
+			"source": "const text = html.replace(/<!--[\\s\\S]*?-->/g, (comment) => comment.replace(/[^\\n]/g, ' '));",
+			"original": "' '",
+			"replacement": "''",
+			"reason": "Only the line is told, and the line breaks stay."
+		},
+		{
+			"file": "{tools.lib}/quality/js-facts.cjs",
+			"source": "} else if (typeof value.type === 'string') out.push(value);",
+			"original": "typeof value.type === 'string'",
+			"replacement": "true",
+			"reason": "An object without a type is no node to any reader."
+		},
+		{
+			"file": "{tools.lib}/quality/js-facts.cjs",
+			"source": "if (statement.type !== 'ExpressionStatement') return [];",
+			"original": "[]",
+			"replacement": "undefined",
+			"reason": "No value and no list are read alike: no function is called there."
+		},
+		{
+			"file": "{tools.lib}/quality/js-facts.cjs",
+			"source": "return /^(Arrow)?FunctionExpression$/.test(target.type) ? target : null;",
+			"original": "/^(Arrow)?FunctionExpression$/.test(target.type)",
+			"replacement": "true",
+			"reason": "What is no function has no length to forgive: it is never looked up."
+		},
+		{
+			"file": "{tools.lib}/quality/js-facts.cjs",
+			"source": "return object === null ? null : `${object}.${node.property.name}`;",
+			"original": "object === null",
+			"replacement": "false",
+			"reason": "No exported name starts with that word."
+		},
+		{
+			"file": "{tools.lib}/quality/lua-facts.cjs",
+			"source": "const m = LONG_BRACKET.exec(text.slice(at, at + 64));",
+			"original": "64",
+			"replacement": "65",
+			"reason": "The bound is far above the text it reads."
+		},
+		{
+			"file": "{tools.lib}/quality/lua-facts.cjs",
+			"source": "const end = text.indexOf(close, at + m[0].length);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The opening mark holds no closing one."
+		},
+		{
+			"file": "{tools.lib}/quality/lua-facts.cjs",
+			"source": "while (k < lx.text.length && lx.text[k] !== quote && lx.text[k] !== '\\n')",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "There is no character past the end."
+		},
+		{
+			"file": "{tools.lib}/quality/lua-facts.cjs",
+			"source": "const m = pattern.exec(lx.text.slice(lx.i, lx.i + 256));",
+			"original": "256",
+			"replacement": "257",
+			"reason": "No name or number is that long."
+		},
+		{
+			"file": "{tools.lib}/repo-paths.cjs",
+			"source": "if (Object.hasOwn(resolved, id)) return resolved[id];",
+			"original": "Object.hasOwn(resolved, id)",
+			"replacement": "false",
+			"reason": "Only the time changes: the path is resolved again, the same."
+		},
+		{
+			"file": "{tools.lib}/repo-paths.cjs",
+			"source": "const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, MANIFEST_REL), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/script-source.cjs",
+			"source": "const end = source.indexOf(']' + long[1] + ']', at + long[0].length);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The opening mark holds no closing one."
+		},
+		{
+			"file": "{tools.lib}/script-source.cjs",
+			"source": "at = end < 0 ? source.length : end + long[1].length + 2;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The mark is never the first character: it follows the opening one."
+		},
+		{
+			"file": "{tools.lib}/script-source.cjs",
+			"source": "at = end < 0 ? source.length : end + long[1].length + 2;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The mark is never the first character: it follows the opening one."
+		},
+		{
+			"file": "{tools.lib}/script-source.cjs",
+			"source": "at = end < 0 ? source.length : end;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The mark is never the first character: it follows the opening one."
+		},
+		{
+			"file": "{tools.lib}/script-source.cjs",
+			"source": "at = end < 0 ? source.length : end;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The mark is never the first character: it follows the opening one."
+		},
+		{
+			"file": "{tools.lib}/script-source.cjs",
+			"source": "at = end < 0 ? source.length : end + 2;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The mark is never the first character: it follows the opening one."
+		},
+		{
+			"file": "{tools.lib}/script-source.cjs",
+			"source": "at = end < 0 ? source.length : end + 2;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The mark is never the first character: it follows the opening one."
+		},
+		{
+			"file": "{tools.lib}/script-source.cjs",
+			"source": "const luaScan = memoizeBySource(frozenScan('.lua'));",
+			"original": "'.lua'",
+			"replacement": "''",
+			"reason": "Any other extension than .ahk is read as Lua."
+		},
+		{
+			"file": "{tools.lib}/site-js-api.cjs",
+			"source": "for (let i = 0; i < body.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "There is no character past the end."
+		},
+		{
+			"file": "{tools.lib}/site-js-api.cjs",
+			"source": "for (let i = open; i < text.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "There is no character past the end."
+		},
+		{
+			"file": "{tools.lib}/site-js-api.cjs",
+			"source": "const body = braced(code, global.index + global[0].length - 1, where);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The characters before the brace hold no other brace, and the last return is read alone."
+		},
+		{
+			"file": "{tools.lib}/site-js-api.cjs",
+			"source": "const body = braced(code, global.index + global[0].length - 1, where);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The characters before the brace hold no other brace, and the last return is read alone."
+		},
+		{
+			"file": "{tools.lib}/modules.cjs",
+			"source": "return modules.sort((a, b) => (a.name < b.name ? -1 : 1));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/modules.cjs",
+			"source": "return modules.sort((a, b) => (a.name < b.name ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		}
+	]
 }

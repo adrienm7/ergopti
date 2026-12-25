@@ -185,6 +185,10 @@ const WEIGHTS = {
 	':local(#a)': [1, 0, 0],
 	':nth-child(2n of #a) b': [0, 1, 1],
 	':is(.a': [0, 1, 0],
+	':is(.a,#b)': [1, 0, 0],
+	// Every character past ASCII belongs to a name, the first one included.
+	'\u0080': [0, 0, 1],
+	'.a\u0080b': [0, 1, 0],
 	'.a\\:.b': [0, 2, 0],
 	'.\\:a': [0, 1, 0],
 	'#\\:a': [1, 0, 0],
