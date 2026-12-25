@@ -2011,14 +2011,13 @@ var LAYOUT_ANALYSIS = (function () {
 				: { token: t + CONTEXT_SEP + keys.join(','), keys };
 		};
 		const classMemo = new Map();
-		const tokenOf = (t, before) => {
+		// The token of t after some tokens: a text's (textTokenTable) reads as the text it types.
+		const tokenOf = (t, ...known) => {
+			const before = known.map((token) => token.split(CONTEXT_SEP)[0]).join('');
 			const memoKey = t + TOKEN_SEP + before;
-			let token = classMemo.get(memoKey);
-			if (token !== undefined) return token;
-			const found = classify(t, before);
-			token = found.token;
-			if (found.keys !== null && !tokens.has(token))
-				tokens.set(token, { char: t, keys: found.keys });
+			if (classMemo.has(memoKey)) return classMemo.get(memoKey);
+			const { token, keys } = classify(t, before);
+			if (keys !== null && !tokens.has(token)) tokens.set(token, { char: t, keys });
 			classMemo.set(memoKey, token);
 			return token;
 		};
@@ -2056,7 +2055,7 @@ var LAYOUT_ANALYSIS = (function () {
 			const n = bi.get(key) || 0;
 			let rest = n;
 			for (const [y, m] of triBefore.get(key) || []) {
-				add(counts, tokenOf(t, y + p), m);
+				add(counts, tokenOf(t, y, p), m);
 				rest -= m;
 			}
 			addRest(counts, tokenOf(t, p), rest, n);
@@ -2075,7 +2074,7 @@ var LAYOUT_ANALYSIS = (function () {
 				for (const [token, share] of given(p, t)) add(counts, token, m * share);
 				rest -= m;
 			}
-			addRest(counts, tokenOf(t, ''), rest, total);
+			addRest(counts, tokenOf(t), rest, total);
 			anyMemo.set(t, (dist = normal(counts)));
 			return dist;
 		};
@@ -2104,11 +2103,11 @@ var LAYOUT_ANALYSIS = (function () {
 			const parts = new Map();
 			let rest = n;
 			for (const [x, m] of before) {
-				const tb = tokenOf(b, x + a);
+				const tb = tokenOf(b, x, a);
 				for (const [ta, share] of given(x, a)) add(parts, pairKey(ta, tb), m * scale * share);
 				rest -= m * scale;
 			}
-			addRest(parts, pairKey(tokenOf(a, ''), tokenOf(b, a)), rest, n);
+			addRest(parts, pairKey(tokenOf(a), tokenOf(b, a)), rest, n);
 			pairMemo.set(key, (dist = normal(parts)));
 			return dist;
 		};
@@ -2128,7 +2127,7 @@ var LAYOUT_ANALYSIS = (function () {
 				triOut.push(entry);
 				continue;
 			}
-			const tc = tokenOf(c, a + b);
+			const tc = tokenOf(c, a, b);
 			const dist = pairTokens(a, b).map(([key, share]) => [key + TOKEN_SEP + tc, share]);
 			if (same(dist, entry, 3)) triOut.push(entry);
 			else for (const [key, share] of dist) triOut.push(key.split(TOKEN_SEP).concat([n * share]));
