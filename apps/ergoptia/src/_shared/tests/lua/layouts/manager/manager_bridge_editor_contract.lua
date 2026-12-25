@@ -36,7 +36,7 @@ local function register_offers(helpers)
 	local function expected(editor_window, absent)
 		local all = { source_editor = true, source_pick = true, source_export = true, nav_apply = true, emulate = true }
 		for _, name in ipairs({ "keystats", "studio_store", "studio_workspace", "lua_export", "setup_stub",
-			"studio_hotstrings", "studio_corpus_text" }) do all[name] = editor_window end
+			"studio_hotstrings", "studio_corpus_text", "source_saved" }) do all[name] = editor_window end
 		for _, name in ipairs(absent or {}) do all[name] = false end
 		return all
 	end
@@ -56,7 +56,7 @@ local function register_offers(helpers)
 				studio_remove = "studio_store", studio_profile_load = "studio_store", studio_profile_save = "studio_store",
 				studio_workspace_load = "studio_workspace", studio_workspace_save = "studio_workspace",
 				source_export_step = "lua_export", studio_setup_stub = "setup_stub", read_hotstrings = "studio_hotstrings",
-				read_corpus_text = "studio_corpus_text",
+				read_corpus_text = "studio_corpus_text", source_saved = "source_saved",
 			}
 			for collaborator, offer in pairs(needs) do
 				helpers.assert_eq(offers({ editor_window = true, without = { collaborator } }), expected(true, { offer }), collaborator)

@@ -91,6 +91,8 @@ test('a bare host mounts the editor on a copy of Ergopti with no extras', () => 
 	for (const name of [
 		'emulate',
 		'pickFile',
+		'savedSources',
+		'openSaved',
 		'applyNav',
 		'saveBinary',
 		'exportAssets',
@@ -108,6 +110,7 @@ test('a bare host mounts the editor on a copy of Ergopti with no extras', () => 
 test('each capability the host states reaches the editor', () => {
 	const { page, options } = mounted({
 		source_pick: true,
+		source_saved: true,
 		nav_apply: true,
 		emulate: true,
 		source_export: true,
@@ -116,6 +119,8 @@ test('each capability the host states reaches the editor', () => {
 		state: { platform: 'mac' }
 	});
 	assert.equal(options.pickFile, page.window.hostPick);
+	assert.equal(options.savedSources, page.window.hostSavedSources);
+	assert.equal(options.openSaved, page.window.hostOpenSaved);
 	assert.equal(options.applyNav, page.window.hostApplyNav);
 	assert.equal(options.emulate, page.window.hostEmulate);
 	assert.equal(options.saveBinary, page.window.hostSaveBinary);
@@ -128,6 +133,7 @@ test('each capability the host states reaches the editor', () => {
 test('a capability is offered only when the host says true', () => {
 	const { options } = mounted({
 		source_pick: 'yes',
+		source_saved: 1,
 		nav_apply: 1,
 		emulate: 'yes',
 		source_export: 'yes',
@@ -138,6 +144,8 @@ test('a capability is offered only when the host says true', () => {
 	for (const name of [
 		'emulate',
 		'pickFile',
+		'savedSources',
+		'openSaved',
 		'applyNav',
 		'saveBinary',
 		'exportAssets',

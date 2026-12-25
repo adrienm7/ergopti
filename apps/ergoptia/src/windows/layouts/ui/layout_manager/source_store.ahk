@@ -99,7 +99,7 @@ SourceStore_Settings(LayoutDefaults) {
 		Extensions[Extension] := true
 	}
 	Failures := Source.Get("failures", 0)
-	for Code in ["invalid", "write"]
+	for Code in ["invalid", "write", "saved"]
 		if !(Failures is Map) || !(Failures.Get(Code, 0) is String) || !RegExMatch(Failures[Code], "D)^[a-z_]+$")
 			throw Error("The source failures name no " . Code . " code.")
 	return Map("folder", Source["folder"], "last_file", Source["last_file"],
@@ -107,7 +107,8 @@ SourceStore_Settings(LayoutDefaults) {
 		"nav_file", Source["nav_file"], "compiled_suffix", Source["compiled_suffix"],
 		"compiled_format", Source["compiled_format"], "compiled_version", Source["compiled_version"],
 		"export_extensions", Extensions,
-		"max_export_suffix", Source["max_export_suffix"], "failures", Map("invalid", Failures["invalid"], "write", Failures["write"]))
+		"max_export_suffix", Source["max_export_suffix"], "failures", Map("invalid", Failures["invalid"],
+			"write", Failures["write"], "saved", Failures["saved"]))
 }
 
 /**
@@ -547,6 +548,26 @@ SourceStore_Saved(Settings, ConfigDir, ComposedText, Ports := 0) {
 }
 
 /**
+ * The text of one saved source, for the editor to open again.
+ * @param {Map} Settings - From SourceStore_Settings.
+ * @param {String} ConfigDir - Configuration folder, with its trailing backslash.
+ * @param {String} Name - The source's file name, as SourceStore_Saved lists it.
+ * @param {Map} Ports - As SourceStore_Saved.
+ * @returns {String}
+ * @throws {Error} Why it cannot be read.
+ */
+SourceStore_SavedText(Settings, ConfigDir, Name, Ports := 0) {
+	Ports := _SourceStore_Ports(Ports)
+	if !(Name is String) || !SourceStore_IsSource(Name, Settings)
+			|| SourceStore_Check(Settings, Map("filename", Name, "text", "x")) != ""
+		throw ValueError("not a saved layout source name")
+	Text := Ports["read"].Call(SourceStore_Folder(Settings, ConfigDir) . Name, Settings["max_file_bytes"])
+	if !(Text is String)
+		throw Error("the saved layout source " . Name . " is unreadable")
+	return Text
+}
+
+/**
  * What the composer needs to emulate one saved source.
  * @param {Map} Settings - From SourceStore_Settings.
  * @param {String} ConfigDir - Configuration folder, with its trailing backslash.
@@ -556,14 +577,9 @@ SourceStore_Saved(Settings, ConfigDir, ComposedText, Ports := 0) {
  * @throws {Error} Why it cannot be emulated.
  */
 SourceStore_SavedPayload(Settings, ConfigDir, Name, Ports := 0) {
+	Text := SourceStore_SavedText(Settings, ConfigDir, Name, Ports)
 	Ports := _SourceStore_Ports(Ports)
-	if !(Name is String) || !SourceStore_IsSource(Name, Settings)
-			|| SourceStore_Check(Settings, Map("filename", Name, "text", "x")) != ""
-		throw ValueError("not a saved layout source name")
 	Folder := SourceStore_Folder(Settings, ConfigDir)
-	Text := Ports["read"].Call(Folder . Name, Settings["max_file_bytes"])
-	if !(Text is String)
-		throw Error("the saved layout source " . Name . " is unreadable")
 	Compiled := _SourceStore_ReadCompiled(Settings, Folder, Name, Ports)
 	if !(Compiled is Map)
 		throw Error("the saved layout source " . Name . " has no compiled form")

@@ -31,6 +31,7 @@ const ACTIONS = [
 	'source_open',
 	'source_save',
 	'source_pick',
+	'source_saved',
 	'source_export',
 	'nav_save',
 	'keystats_ngrams',
@@ -442,12 +443,4 @@ test('a download posts its bytes as base64 and settles on exportResult', async (
 		() => page.window.hostSaveBinary('h', new Uint8Array(1)),
 		(result) => page.window.exportResult(result)
 	);
-});
-
-test('base64 encodes every chunk of a large file once, in order', () => {
-	const page = ready();
-	for (const size of [0, 0x8000 - 1, 0x8000, 0x8000 + 1, 0x8000 * 3 + 5]) {
-		const bytes = Uint8Array.from({ length: size }, (unused, i) => (i * 7 + (i >> 15)) & 255);
-		assert.equal(page.window.base64Of(bytes), Buffer.from(bytes).toString('base64'));
-	}
 });

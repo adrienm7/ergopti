@@ -2,11 +2,11 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4107,
-		"total": 17930,
+		"total": 17924,
 		"complex_function": 3099,
 		"dead_export": 543,
-		"long_function": 4912,
-		"duplicate_block": 3333,
+		"long_function": 4910,
+		"duplicate_block": 3329,
 		"long_file": 5727,
 		"import_cycle": 316
 	},
@@ -10753,7 +10753,7 @@
 		"apps/lab/src/web/layout_editor/editor_page.js": {
 			"complex_function": 4,
 			"long_file": 59,
-			"long_function": 15
+			"long_function": 14
 		},
 		"apps/lab/src/web/layout_try/try_page.js": {
 			"complex_function": 1,
@@ -13681,9 +13681,9 @@
 			"long_function": 2
 		},
 		"tools/test/browser/layout-editor.playwright.cjs": {
-			"duplicate_block": 18,
+			"duplicate_block": 14,
 			"long_file": 42,
-			"long_function": 19
+			"long_function": 18
 		},
 		"tools/test/browser/layout-optimizer.playwright.cjs": {
 			"dead_export": 3,

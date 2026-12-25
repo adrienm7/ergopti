@@ -96,6 +96,7 @@
 		"failures": {
 			"invalid": "source_invalid_file",
 			"write": "write_failed",
+			"saved": "saved_layout_unreadable",
 			"export": "target_export_refused"
 		}
 	},
