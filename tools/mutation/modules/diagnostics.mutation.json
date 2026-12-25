@@ -1348,6 +1348,195 @@
 			"original": "run.after_run = {}",
 			"replacement": "",
 			"reason": "a run ends once, so its queued work is read once"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "text = tostring(text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local text = tostring(output or \"\") .. \"\\n\" .. tostring(errors or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local text = tostring(describe_output or \"\") .. \"\\n\" .. tostring(describe_errors or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local name, ms = tostring(phases or \"\"):match(\"^([%w_%.]+)=(%d+)\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local path, line = tostring(site or \"\"):match(\"^(.-)%.lua:(%d+)$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local text = tostring(stdout or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "for key, state, value in tostring(output or \"\"):gmatch(\"step host_([%w_]+) (%a+) (%S+)\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "for id, state, value in tostring(output or \"\"):gmatch(\"step (blob_[%w_]+) (%a+) (%S+)\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local rss, cpu = tostring(output or \"\"):match(\"^%s*(%d+)%s+([%d.,]+)\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local days, rest = tostring(output or \"\"):match(\"^%s*(%d+)%-([%d:]+)%s*$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "rest = rest or tostring(output or \"\"):match(\"^%s*([%d:]+)%s*$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local number, unit = tostring(text or \"\"):match(\"^([%d.]+)([BKMG]?)$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "for line in tostring(output or \"\"):gmatch(\"[^\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local elapsed = M.parse_elapsed(start_code == 0 and start_output or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local rss, cpu = M.parse_usage(code == 0 and output or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "if text:find(\"code object is not signed at all\", 1, true) then return \"unsigned\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the searched text holds no pattern character: a plain and a pattern search agree"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "if text:find(cause[1], 1, true) then return cause[2] end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the searched text holds no pattern character: a plain and a pattern search agree"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "if #parts < 2 or #parts > 3 or rest:find(\"::\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the searched text holds no pattern character: a plain and a pattern search agree"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "local worst, worst_phases, taken = 0, nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the first probe always replaces the initial lateness, whatever it was"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "report.step(\"lua_heap_mb\", STATE.info, math.floor((tonumber(ports.lua_heap_kb()) or 0) / 1024))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "one kilobyte more never changes the whole megabytes of an unreadable heap"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "report.step(\"log_total_mb\", STATE.info, math.floor((logs.bytes or 0) / 1048576))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "one byte more never changes the whole megabytes of an empty log folder"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "text = text:gsub('^(%s*<%?xml[^>]-version%s*=%s*[\"\\'])1%.1([\"\\'])', \"%11.0%2\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the pattern is anchored at the start, so it can replace only once"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "for line in tostring(text or \"\"):gmatch(\"[^\\r\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the one caller passes the answer of the second scan, which is always a string"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "callback(code, (tostring(output or \"\"):gsub(\"%s+$\", \"\")))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the command port hands a string whenever the command succeeded, and a failed one is not read"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "if not rss then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "both assign two nils"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "if a.resident ~= b.resident then return a.resident > b.resident end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the two values differ on this branch, so both comparisons agree"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
+			"source": "if #actual <= #expected or middle == \"\" then return shape end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the middle is empty only when the text is no longer than expected, which the first condition already holds"
 		}
 	]
 }
