@@ -109,8 +109,10 @@ _HsTplRegexNumber(Characters, Index) {
 	}
 	if (Index == First)
 		return ""
-	; A count above Int64 still compares as a number above every bound.
-	return { Value: StrLen(Digits) > 15 ? Float(Digits) : Integer(Digits), Next: Index }
+	; A longer count is above every bound: a smaller number that is above them too
+	; stands for it, so that none is ever taken for « without limit ».
+	Digits := LTrim(Digits, "0")
+	return { Value: StrLen(Digits) > 15 ? 10 ** 15 : Integer("0" . Digits), Next: Index }
 }
 
 ; Parses a brace quantifier at an index pointing at "{".

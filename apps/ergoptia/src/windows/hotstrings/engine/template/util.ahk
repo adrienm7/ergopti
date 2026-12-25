@@ -157,7 +157,8 @@ HsTplTrim(Source) {
 ; @returns {Array}
 HsTplLines(Source) {
 	Normal := StrReplace(StrReplace(Source, "`r`n", "`n"), "`r", "`n")
-	return StrSplit(Normal, "`n")
+	; StrSplit gives no part at all for an empty text, which is one empty line.
+	return Normal == "" ? [""] : StrSplit(Normal, "`n")
 }
 
 ; Replaces every run of ASCII whitespace by one space.
