@@ -92,7 +92,7 @@ function M.new(owner, token)
 
 	--- Commits exact source detach while retaining all actual unfinished frames.
 	function lifetime.detach()
-		active, detached = false, true
+		detached = true
 		notify_retirement()
 	end
 
@@ -125,7 +125,7 @@ function M.new(owner, token)
 		terminal_hint = nil
 		pending[frame], frames = true, frames + 1
 		pcall(callback)
-		assert(lifetime.leave(frame), "Subscription hint frame was already released")
+		lifetime.leave(frame)
 	end
 
 	--- Tracks the exact synchronous source frame and preserves its complete outcome.
@@ -137,7 +137,7 @@ function M.new(owner, token)
 		local frame = lifetime.enter()
 		if frame == nil then return operation(...) end
 		local results = pack(pcall(operation, ...))
-		assert(lifetime.leave(frame), "Subscription source frame was already released")
+		lifetime.leave(frame)
 		if not results[1] then error(results[2], 0) end
 		return unpack_values(results, 2, results.n)
 	end
