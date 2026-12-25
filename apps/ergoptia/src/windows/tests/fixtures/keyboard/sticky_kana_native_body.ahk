@@ -32,6 +32,9 @@ LoggerWarn(Args*) {
 	global _SKN
 	_SKN.Errors.Push(Args)
 }
+; The typed-word watcher is another owner: the child keeps its two texts as they are.
+_PrefixCommitInputContext(*) => 0
+_PrefixFinishInputContext(*) => 0
 LoggerDebug(Tag, Message, Args*) {
 	global _SKN
 	if Tag == "HotstringBuffers"
