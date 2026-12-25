@@ -196,21 +196,6 @@ _KL_JournalRestoreSnapshot(Snapshot, StartIndex := 1) {
 	}
 }
 
-_KL_JournalEndsWithNewline(Path, Length) {
-	Fh := false
-	try {
-		Fh := FileOpen(Path, "r")
-		if !IsObject(Fh) or Length = 0
-			return true
-		Fh.Seek(Length - 1, 0)
-		Byte := Buffer(1)
-		return Fh.RawRead(Byte, 1) = 1 && NumGet(Byte, 0, "UChar") = 0x0A
-	} finally {
-		if IsObject(Fh)
-			try Fh.Close()
-	}
-}
-
 ; Malformed JSON may be skipped by the generic line reader. A complete typed
 ; event with a nonnumeric reserved identity must instead retain its checkpoint
 ; The refusal stays outside that decoder's deliberately contained exceptions
