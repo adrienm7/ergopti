@@ -62,6 +62,7 @@ return {
 	"tests.unit.settings.migration.test_legacy_folder_held_mutation",
 	"tests.unit.settings.migration.test_legacy_folder_locators_mutation",
 	"tests.unit.settings.migration.test_legacy_folder_moves_mutation",
+	"tests.unit.settings.migration.test_legacy_folder_partial_followers",
 	"tests.unit.settings.migration.test_legacy_folder_ports_mutation",
 	"tests.unit.settings.migration.test_legacy_folder_rollback",
 	"tests.unit.settings.migration.test_legacy_folder_run_mutation",

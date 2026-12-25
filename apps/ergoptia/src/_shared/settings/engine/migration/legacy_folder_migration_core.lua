@@ -436,6 +436,21 @@ function M.rewrite_paths_text(text, rewrites)
 	return changed and out or nil
 end
 
+--- Whether the folder, or an entry below it, could not leave it: a setting
+--- naming the folder keeps naming it until a later start moves the rest. An
+--- emptied folder that could not be removed holds nothing any more.
+--- @param report table Report from apply.
+--- @param folder string Former folder.
+--- @return boolean
+local function holds_refused(report, folder)
+	for _, entry in ipairs(report.kept) do
+		if entry.reason ~= "remove_failed" and (same_folder(entry.from, folder) or below(entry.from, folder)) then
+			return true
+		end
+	end
+	return false
+end
+
 --- Where a path went, from the moves of a report.
 ---
 --- A path that is a moved or backed-up entry, or lies below one, is the same
@@ -457,7 +472,7 @@ function M.relocated(report, path, plan)
 		end
 	end
 	for _, step in ipairs(plan or {}) do
-		if step.from_dir and same_folder(path, step.from_dir) then
+		if step.from_dir and same_folder(path, step.from_dir) and not holds_refused(report, step.from_dir) then
 			local left = #Rows.held(report, step) > 0
 			for _, dir in ipairs(report.removed) do left = left or same_folder(dir, step.from_dir) end
 			if left then return NativePath.without_trailing_separators(step.to_dir), step end
@@ -527,8 +542,8 @@ end
 --- Keeps the rewrites whose old folder did not stay where it was.
 ---
 --- A rule without a `source` is kept as it is. A rule whose source was kept
---- (its move was refused, or a backup slot was taken) is dropped: the old
---- folder still holds the data the file names. A rule whose source moved
+--- (its move was refused, or a backup slot was taken), or still holds an entry
+--- that was, is dropped: the old folder still holds the data the file names. A rule whose source moved
 --- rebases a folder chosen below it to where the source went.
 --- @param rules table Array of { key, old, new, source }.
 --- @param report table Report from apply.
@@ -543,7 +558,7 @@ function M.settle_rewrites(rules, report)
 			-- backup included; the old folder itself becomes the new default.
 			settled[#settled + 1] = { key = rule.key, old = rule.old, new = rule.new, under = entry.to,
 				renamed = rule.renamed }
-		elseif kind ~= "kept" then
+		elseif kind ~= "kept" and not (rule.source and holds_refused(report, rule.source)) then
 			settled[#settled + 1] = rule
 		end
 	end

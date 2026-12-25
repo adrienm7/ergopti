@@ -32,7 +32,7 @@ return function(helpers)
 
 		helpers.it("sends a former folder on once a single entry left it", function()
 			local step = { from_dir = "/h/old", to_dir = "/h/new" }
-			local report = { moved = { { from = "/h/old/x", to = "/h/new/x" } }, backed_up = {}, removed = {} }
+			local report = { moved = { { from = "/h/old/x", to = "/h/new/x" } }, backed_up = {}, kept = {}, removed = {} }
 			local relocated, holder = Migration.relocated(report, "/h/old", { step })
 			eq({ relocated, rawequal(holder, step) }, { "/h/new", true })
 		end)
