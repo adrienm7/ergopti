@@ -549,6 +549,13 @@
 			"original": "attempt.phase == \"requirements\"",
 			"replacement": "true",
 			"reason": "Every other phase has returned above; a token has no phase only during the synchronous preference commit, when no replay is owed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "editor_tasks[task] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The registry is only asked for its keys, and a false value is still an entry."
 		}
 	]
 }
