@@ -1181,6 +1181,132 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The surviving default is only asked HasMethod(x, \"Call\") or \"is Map\" by every consumer: 1 behaves as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "global _LLM_MenuBuildCoordinator := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both values are only tested with `is LLMMenuBuildCoordinator` (menu_main.ahk and local_server_panel.ahk), which is false for the Integers 0 and 1; the first call replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "if (Entry is Map) && Entry.Get(\"id\", \"\") == \"llm\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The result is only compared with `== \"llm\"`; neither \"\" nor \"mutated\" matches, so an entry without an id is skipped either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "Dots := Entry.Get(\"health_dot\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Dots is only used if `Dots is Map`; the Integer defaults 0 and 1 both fail that test."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "Position := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Position is only tested with `Position < 0` before being overwritten by a found index; -1 and -2 behave alike."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "LLM_Menu_BuildSubmenu(Target := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Target is only tested with `Target is Menu`; the Integers 0 and 1 both fail it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "if !(Owner is Menu) || !(TargetMenu is Menu) || TargetMenu != Owner",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "(!A && !B) || C differs from !A || !B || C only when exactly one of Owner and TargetMenu is not a Menu, and then they are different values, so C (TargetMenu != Owner) is already true."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "StagedHandle := \"\"",
+			"original": "StagedHandle := \"\"",
+			"replacement": "",
+			"reason": "StagedHandle is only read in the catch, inside `try StagedHandle.Delete()`; unset throws an UnsetError that the try swallows, exactly like the MethodError on a string, and the original failure is rethrown."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "StagedHandle := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "In the catch `try StagedHandle.Delete()` fails on any string and is swallowed; on success the value is overwritten by the built Menu."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "OpenPage := IsSet(LLM_ModelBrowser_Show) ? LLM_ModelBrowser_Show : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Without the selector page OpenPage is 0 or 1: IsObject is false for both, so the button is greyed, and calling either throws the same MethodError."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "if !(ParentAdmission is Map) || ParentAdmission.Get(\"submenu\", false) != AdmissionChild",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The default is compared with the new AdmissionChild Menu object; neither false nor true equals it, so a parent row without submenu is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "return Foreign.Has(Row.Section) && Foreign[Row.Section].Get(Row.Key, \"\") == \"LLMMenu\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The result is only compared with `== \"LLMMenu\"`; neither default matches."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "Runtime := 0",
+			"original": "Runtime := 0",
+			"replacement": "",
+			"reason": "ConfigScopeDesiredStateSwap always writes RuntimeOut before returning (or throws), and Runtime is read only afterwards; a ref to an unset variable is accepted."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "Runtime := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Runtime is overwritten by ConfigScopeDesiredStateSwap through &Runtime before any read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "Swap := ConfigScopeDesiredStateSwap(Rows, ClaimForeign, 0, &Runtime)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "DesiredTapHold is only tested with `is Map`; 0 and 1 take the same branches everywhere."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "ParentDefinition := Root.Get(\"llm_profile_parent_ahk\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value is only compared with a snapshot reached after MenuRenderer_GroupRow and MenuRenderer_TemplateRows succeeded, which both require the key to hold an Array of rows in the same manifest root; nothing runs in between that edits the root, so the default is never used. Probed: with the key absent, false or true the function returns false before and after the mutation."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "FrameDefinition := Root.Get(\"llm_profile_parent_frame_ahk\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value is only compared with a snapshot reached after MenuRenderer_GroupRow and MenuRenderer_TemplateRows succeeded, which both require the key to hold an Array of rows in the same manifest root; nothing runs in between that edits the root, so the default is never used. Probed: with the key absent, false or true the function returns false before and after the mutation."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "|| Root.Get(\"llm_profile_parent_ahk\", false) != ParentDefinition",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value is only compared with a snapshot reached after MenuRenderer_GroupRow and MenuRenderer_TemplateRows succeeded, which both require the key to hold an Array of rows in the same manifest root; nothing runs in between that edits the root, so the default is never used. Probed: with the key absent, false or true the function returns false before and after the mutation."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "|| Root.Get(\"llm_profile_parent_frame_ahk\", false) != FrameDefinition",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value is only compared with a snapshot reached after MenuRenderer_GroupRow and MenuRenderer_TemplateRows succeeded, which both require the key to hold an Array of rows in the same manifest root; nothing runs in between that edits the root, so the default is never used. Probed: with the key absent, false or true the function returns false before and after the mutation."
 		}
 	]
 }
