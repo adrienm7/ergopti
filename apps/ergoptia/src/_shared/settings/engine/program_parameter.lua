@@ -3,6 +3,7 @@
 --- Validates a private executable and literal argv without interpreting shell text.
 local Json = require("core.text.engine.json")
 local Unicode = require("core.lifecycle.engine.compat.utf8")
+local TableUtil = require("core.text.engine.table_util")
 local function clean(value)
 	return type(value) == "string" and not value:find("%z") and Unicode.len(value) ~= nil
 end
@@ -26,10 +27,8 @@ function M.parse(value, syntax)
 	if type(value) ~= "string" or not accepts then return nil end
 	local ok, data = pcall(Json.decode_lossless, value)
 	if not ok or type(data) ~= "table" then return nil end
-	local count = 0
-	for _ in pairs(data) do count = count + 1 end
 	-- Three fields with these three checked below leave room for no other.
-	if count ~= 3 or data.version ~= 1 then return nil end
+	if TableUtil.count(data) ~= 3 or data.version ~= 1 then return nil end
 	local executable = data.executable
 	if not clean(executable) or not accepts(executable) then return nil end
 	if not Json.is_array(data.arguments) then return nil end
