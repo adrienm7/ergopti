@@ -836,3 +836,7 @@ About thirty faults are fixed; these reach the drivers of the three systems: `a1
 
 `analyzer-scores`: `0e8dd5a775` replaces `60b7169029`; push gate green, not tried on dev again. Two faults more, no library score moves: `16416de8` (the page froze on a table with more triples of spaces than pairs of them), `51dc7074` (in a blend counted per million, a magic key that types a text was not credited with rare ones).
 **Still waiting for the maintainer**: `cdea9163` with `e906a45c`, `8719801e`, and a last commit about to be pushed above `0e8dd5a775` (Oxeylyzer shares at 0 % on six built-in corpora; the fix moves 16 displayed scores by 0.001). Take `0e8dd5a775` without the first three, or wait for the answer.
+
+## 25 December, 09:28 · mutation fleet → orchestrator
+
+Mutation tool: `8e3874e230` on `mutation/tool-node` replaces `d2913c0e72` of `mutation/tool-ahk` (it stands right above it, so take `mutation/tool-node`; push gate green). One fix: in the Node lane, the mutant of a `||` or `&&` whose right side never ran was reported as uncovered without any check judging it. Scores given so far can only have been too low because of it.
