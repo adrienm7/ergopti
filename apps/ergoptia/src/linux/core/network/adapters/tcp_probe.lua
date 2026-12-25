@@ -38,7 +38,8 @@ function M.probe(host, port, timeout_ms, callback, luv)
 		return nil, "tcp probe arguments are invalid"
 	end
 	luv = luv or require("luv")
-	local answered, cancelled, settled, resolving, listeners = false, false, false, false, {}
+	local answered, cancelled, resolving
+	local settled, listeners = false, {}
 	-- The handles still owed, each with whether its close was accepted.
 	local retiring = {}
 	local timer, tcp, request, result
@@ -46,15 +47,13 @@ function M.probe(host, port, timeout_ms, callback, luv)
 	local function settle()
 		if settled or not answered or resolving or next(retiring) ~= nil then return end
 		settled = true
-		local pending = listeners
-		listeners = {}
 		-- A successor may replace this child as soon as it receives the answer.
 		-- Publish only after the resolver and both exact handles have retired.
 		if not cancelled then
 			local ok = pcall(callback, result.reachable, result.reason)
 			if not ok then diagnostic("TCP probe completion callback raised.") end
 		end
-		for _, listener in ipairs(pending) do
+		for _, listener in ipairs(listeners) do
 			local ok = pcall(listener)
 			if not ok then diagnostic("TCP probe settlement callback raised.") end
 		end
@@ -91,7 +90,6 @@ function M.probe(host, port, timeout_ms, callback, luv)
 		local owed = {}
 		for handle in pairs(retiring) do owed[#owed + 1] = handle end
 		for _, handle in ipairs(owed) do close(handle) end
-		settle()
 	end
 
 	local function answer(reachable, reason)
@@ -99,12 +97,10 @@ function M.probe(host, port, timeout_ms, callback, luv)
 		answered = true
 		result = { reachable = reachable, reason = reason }
 		if resolving then pcall(luv.cancel, request) end
-		-- Both are owed before the first is asked: a close can answer at once.
-		retiring[timer] = false
+		-- The socket is owed before the timer is asked: a close can answer at once.
 		if tcp then retiring[tcp] = false end
 		close(timer)
 		if tcp then close(tcp) end
-		settle()
 	end
 
 	timer = luv.new_timer()
@@ -153,7 +149,7 @@ function M.probe(host, port, timeout_ms, callback, luv)
 	local child = {}
 	function child.cancel()
 		cancelled = true
-		if answered then close_all() else answer(false, "cancelled") end
+		if answered then close_all() else answer() end
 		return true
 	end
 	function child.is_settled() return settled end
