@@ -74,7 +74,7 @@ jobs:
               *.ahk) continue ;;
               packages/analysis/corpus/catalog/languages/*/original/*|packages/analysis/corpus/catalog/common/code/*) continue ;;
               *.gitkeep) continue ;;
-              apps/ergoptia/src/_shared/tests/corpus/tap_hold_shared_file/windows_written.toml) continue ;;
+              apps/ergoptia/src/_shared/tests/corpus/tap_hold_shared_file/windows_written.toml|packages/features/tap-hold/tests/common/unit/tap_hold_shared_file/windows_written.toml) continue ;;
               apps/ergoptia/src/_shared/tests/corpus/keystats/released_files/windows/*) continue ;;
             esac
             if [ "$(head -c 3 "$f" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then

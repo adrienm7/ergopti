@@ -15,9 +15,219 @@
 				"{tools.test}/test-lint-banner-marker-safety.cjs",
 				"{tools.test}/test-no-pinned-source-reads-linux.cjs",
 				"{tools.test}/test-no-pinned-source-reads-lua.cjs",
-				"{tools.test}/test-editor-format-on-save.cjs"
+				"{tools.test}/test-editor-format-on-save.cjs",
+				"{tools.test}/test-commit-identity.cjs",
+				"{tools.test}/test-commit-scopes.cjs",
+				"{tools.test}/test-pinned-source-read.cjs",
+				"{tools.test}/test-format-entry.cjs",
+				"{tools.test}/test-translation-audit.cjs",
+				"{tools.test}/test-gui-title-rules.cjs",
+				"{tools.test}/test-pinned-read-fixer.cjs",
+				"{tools.test}/test-gui-title-command.cjs",
+				"{tools.test}/test-convention-lint.cjs",
+				"{tools.test}/test-file-header-lint.cjs",
+				"{tools.test}/test-convention-lint-fixers.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": ["{tools}/audit/**/*.cjs"],
+			"tests": [
+				"{tools.test}/test-ahk-os-purity-platform.cjs",
+				"{tools.test}/test-keystats-sql-census.cjs",
+				"{tools.test}/test-keystats-sql-shared-spelling.cjs",
+				"{tools.test}/test-linux-nix-native.cjs",
+				"{tools.test}/test-shared-literal-inventory.cjs",
+				"{tools.test}/test-structure-ahk-basename.cjs",
+				"{tools.test}/test-structure-ahk-dir-scans.cjs",
+				"{tools.test}/test-structure-ahk-fixture-paths.cjs",
+				"{tools.test}/test-structure-ahk-scriptdir.cjs",
+				"{tools.test}/test-structure-folder-bounds.cjs",
+				"{tools.test}/test-structure-folder-gain-lists.cjs",
+				"{tools.test}/test-structure-gain-scope.cjs",
+				"{tools.test}/test-structure-guard-needles.cjs",
+				"{tools.test}/test-structure-keymap-registry.cjs",
+				"{tools.test}/test-structure-lua-name-forms.cjs",
+				"{tools.test}/test-structure-lua-prefix-sweeps.cjs",
+				"{tools.test}/test-structure-macos-installer-cohort.cjs",
+				"{tools.test}/test-structure-mkdir-ladder.cjs",
+				"{tools.test}/test-structure-module-load-sites.cjs",
+				"{tools.test}/test-structure-optional-includes.cjs",
+				"{tools.test}/test-structure-path-forms.cjs",
+				"{tools.test}/test-structure-plan-prettier.cjs",
+				"{tools.test}/test-structure-platform-markers.cjs",
+				"{tools.test}/test-structure-published-records.cjs",
+				"{tools.test}/test-structure-python-anchor.cjs",
+				"{tools.test}/test-structure-regex-tail-paths.cjs",
+				"{tools.test}/test-structure-repin.cjs",
+				"{tools.test}/test-structure-retired-readme-step.cjs",
+				"{tools.test}/test-structure-run-phase2.cjs",
+				"{tools.test}/test-structure-runtime-edit-steps.cjs",
+				"{tools.test}/test-structure-scope-ancestor.cjs",
+				"{tools.test}/test-structure-scope-overlap.cjs",
+				"{tools.test}/test-structure-shared-driver-paths.cjs",
+				"{tools.test}/test-structure-shared-root-switch.cjs",
+				"{tools.test}/test-structure-shell-paths.cjs",
+				"{tools.test}/test-structure-tool-lua-roots.cjs",
+				"{tools.test}/test-structure-widened-join.cjs",
+				"{tools.test}/test-structure-windows-tool-paths.cjs"
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools}/lint/check-commit-identity.cjs",
+			"source": "const LOG_BYTES = 256 * 1024 * 1024;",
+			"original": "256",
+			"replacement": "257",
+			"reason": "Only a git log of 256 MiB would tell one byte count near 256 MiB from another."
+		},
+		{
+			"file": "{tools}/lint/check-commit-identity.cjs",
+			"source": "const LOG_BYTES = 256 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only a git log of 256 MiB would tell one byte count near 256 MiB from another."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "const MAX_GIT_OUTPUT = 256 * 1024 * 1024;",
+			"original": "256",
+			"replacement": "257",
+			"reason": "Only a git answer of 256 MiB would tell one byte count near 256 MiB from another."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "const MAX_GIT_OUTPUT = 256 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only a git answer of 256 MiB would tell one byte count near 256 MiB from another."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "const blobs = changed.length ? blobMap(git(root, ['ls-files', '-s', '-z']), 1) : null;",
+			"original": "changed.length",
+			"replacement": "true",
+			"reason": "Only skips reading the index when no mount file changed: the mismatches are the same."
+		},
+		{
+			"file": "{tools}/lint/hex-colours.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "64",
+			"replacement": "65",
+			"reason": "Only a git answer as large as the limit itself would tell one huge byte count from another."
+		},
+		{
+			"file": "{tools}/lint/hex-colours.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only a git answer as large as the limit itself would tell one huge byte count from another."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "64",
+			"replacement": "65",
+			"reason": "Only a git answer of 64 MiB would tell one huge byte count from another."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only a git answer of 64 MiB would tell one huge byte count from another."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "const MAX_PRETTIER_WORKERS = 4;",
+			"original": "4",
+			"replacement": "5",
+			"reason": "Only changes how many processes share the whole-tree check: the files checked are the same."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "load: 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every group starts with the same load, so the lightest one is chosen as with zero."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "pretty.length === 0",
+			"original": "pretty.length === 0",
+			"replacement": "false",
+			"reason": "Only avoids starting Prettier with no file: the exit status is the same."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "if (owned.length === 0) return 0;",
+			"original": "owned.length === 0",
+			"replacement": "false",
+			"reason": "Only avoids Git calls that change nothing when no staged file has a formatter."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "depth += nesting(t);",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The depth is only compared with zero, where the opposite sign of every bracket gives the same answer."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "nested += nesting(next);",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The depth is only compared with zero, where the opposite sign of every bracket gives the same answer."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "depth += nesting(ts[end]);",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The depth is only compared with zero, where the opposite sign of every bracket gives the same answer."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "function auditSource(source, lua, locales, relative = '', names = []) {",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The default place is only compared with the delegate file's: any other value refuses the same."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "const scope = scopes.findLast((s) => s.start < i && i < s.end);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The bounds are braces or a call name, never the position compared with them."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "k > scope.start &&",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The bounds are braces or a call name, never the position compared with them."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "k < scope.end &&",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The bounds are braces or a call name, never the position compared with them."
+		},
+		{
+			"file": "{tools}/lint/fix-pinned-source-reads.cjs",
+			"source": "if (apply && converted > 0) fs.writeFileSync(file, src);",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Writing a file back with the text it already has changes nothing a developer can see."
+		},
+		{
+			"file": "{tools}/lint/lint-conventions.js",
+			"source": "i += expectedRules - above;",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Two or more rule lines separate the next title: a later restart of the walk still reaches it."
+		}
+	]
 }

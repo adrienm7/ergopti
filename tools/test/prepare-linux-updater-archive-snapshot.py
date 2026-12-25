@@ -15,6 +15,11 @@ import stat
 import subprocess
 import time
 
+# Bounds that only end a runaway: the repository had 25,063 files and 506 MB on
+# 2026-12-25, and a bound just above its size refused every update test.
+MOST_FILES = 200_000
+MOST_BYTES = 4 * 1024**3
+
 
 def sha(value):
     return hashlib.sha256(value).hexdigest()
@@ -98,10 +103,11 @@ def capture(repository, clone, output, expected):
         ):
             raise RuntimeError("Literal repository-relative index name refused")
         names.append(name)
-    if len(names) != len(set(names)) or not 0 < len(names) <= 20000:
+    known = set(names)
+    if len(names) != len(known) or not 0 < len(names) <= MOST_FILES:
         raise RuntimeError("Finite unique index inventory required")
     clone_names = git(clone, "ls-files", "-z").split(b"\0")
-    if any(name.decode("utf-8", "strict") not in names for name in clone_names if name):
+    if any(name.decode("utf-8", "strict") not in known for name in clone_names if name):
         raise RuntimeError("Staged deletion requires separate exact private prune ownership")
     output.mkdir(mode=0o700)
     frozen = output / "files"
@@ -116,7 +122,7 @@ def capture(repository, clone, output, expected):
             raise RuntimeError("Snapshot individual source bound refused")
         data = source.read_bytes()
         total += len(data)
-        if total > 512 * 1024 * 1024 or len(data) != fact.st_size:
+        if total > MOST_BYTES or len(data) != fact.st_size:
             raise RuntimeError("Snapshot source inventory bound refused")
         copied = frozen / name
         copied.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -216,5 +222,9 @@ if __name__ == "__main__":
         raise SystemExit("Snapshot source identity refused.")
     try:
         capture(args.repository, args.clone, args.output, args.expected_head)
-    except BaseException:
-        raise SystemExit("Snapshot refused; original untouched and private evidence retained.")
+    except BaseException as refusal:
+        # Its own refusals are fixed sentences; any other error is named by its kind alone.
+        reason = str(refusal) if type(refusal) is RuntimeError else type(refusal).__name__
+        raise SystemExit(
+            "Snapshot refused; original untouched and private evidence retained: " + reason
+        )
