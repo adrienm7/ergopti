@@ -1,0 +1,263 @@
+package fr.ergopti.clavier;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.os.Handler;
+import android.os.SystemClock;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.View;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Draws the keyboard and turns touches into keys. It never touches the text itself: Host does. */
+final class KeyboardView extends View {
+    interface Host {
+        void value(String v); void enter(); void back(); void move(int by); void tab(); void nextKeyboard(); void hide(); void word(); void emojis(); void list(); void settings();
+        void take(Hotstrings.Entry e);
+    }
+    private static final class Finger { Board.Key key; float x, y; boolean done, moved, inside; int typed; List<String> pick; int at; Runnable hold; RectF pop; }
+
+    final Host host; private final Handler hand = new Handler(); private final float dp;
+    private Layout layout; private Board board; private boolean sym, compact; private float unit, rowH, side, gap; private final float bar;
+    int shift, alt; private long shiftAt, altAt; String dead; List<Hotstrings.Entry> tips = new ArrayList<Hotstrings.Entry>();
+    private final List<RectF> tipBoxes = new ArrayList<RectF>(); private final RectF nameBox = new RectF(), gearBox = new RectF();
+    private final Map<Integer, Finger> fingers = new HashMap<Integer, Finger>(); private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    int cBack, cInk; private int cKey, cFn, cDim, cHit, cEnter, cEnterInk; private Runnable repeat;
+    private int HOT = 0xffff7a59, HOTINK = 0xff2b0d04; private float round, space, scale; private boolean second; private int solid;
+    private static final String[] ACCENTS = { "aàâäæáãå", "eéèêë", "iîïíì", "oôöœóòõ", "uùûüú", "cç", "nñ", "yÿý", "sß" };
+
+    KeyboardView(Context c, Host h) { super(c); host = h; dp = getResources().getDisplayMetrics().density; bar = 48 * dp; setClickable(true); setHapticFeedbackEnabled(true); }
+
+    private SharedPreferences prefs() { return Store.prefs(getContext()); }
+
+    void setLayout(Layout l) { layout = l; sym = false; dead = null; shift = alt = 0; build(getWidth()); requestLayout(); invalidate(); }
+    void rebuild() { build(getWidth()); }
+    int level() { return (shift > 0 ? 1 : 0) + (alt > 0 ? 2 : 0); }
+    void used() {
+        boolean s = false, a = false;
+        for (Finger f : fingers.values()) if (f.inside) { f.typed++; s |= f.key.kind == Board.SHIFT; a |= f.key.kind == Board.ALT; }
+        if (shift == 1 && !s) shift = 0; if (alt == 1 && !a) alt = 0;
+    }
+    /** Whether a finger is keeping a layer open. */
+    boolean kept() { for (Finger f : fingers.values()) if (f.inside) return true; return false; }
+
+    private void build(int w) {
+        if (layout == null || w == 0) return;
+        SharedPreferences s = prefs(); float wide = w / dp; String view = s.getString("view", "auto");
+        compact = view.equals("compact") || (view.equals("auto") && wide < 580);
+        side = Math.max(2, s.getInt("side", compact ? 3 : 8)) * dp;
+        float cut = wide >= 580 && !compact ? s.getInt("gap", 14) / 100f : 0;
+        gap = cut * 15 / (1 - cut);
+        board = compact ? Board.compact(layout, s.getBoolean("digits", true), sym, s.getString("rowCompact", Bottom.COMPACT)) : sym ? Board.compact(layout, false, true, "") : Board.iso(layout, gap, s.getBoolean("digits", true), s.getString("rowIso", Bottom.ISO));
+        unit = (w - 2 * side) / board.width;
+        float screen = getResources().getDisplayMetrics().heightPixels;
+        rowH = Math.min(s.getInt("height", 54) * dp, (screen * .52f - bar) / board.rows);
+        round = s.getInt("round", 8) * dp; space = s.getInt("space", 5) * dp / 2; scale = s.getInt("text", 100) / 100f; second = s.getBoolean("second", true); solid = s.getInt("solid", 100) * 255 / 100;
+        boolean night = night(getContext());
+        cBack = night ? 0xff1d1f22 : 0xffe4e7ec; cKey = night ? 0xff393b3e : 0xffffffff; cFn = night ? 0xff474a4c : 0xffcbd2dc; cInk = night ? 0xfff0f1f3 : 0xff17191c;
+        HOT = 0xffff7a59; HOTINK = 0xff2b0d04;
+        cDim = night ? 0xffb9bec5 : 0xff565d67; cHit = night ? 0xff6b7076 : 0xffb3bfd1; cEnter = night ? 0xffaec6f8 : 0xff2b5fc4; cEnterInk = night ? 0xff10284f : 0xffffffff;
+        if (s.getString("theme", "system").equals("custom")) {
+            cBack = s.getInt("cBack", 0xff0d3338); cKey = s.getInt("cKey", 0xff1f4d53); cFn = mix(cKey, cBack, .45f); HOT = cEnter = s.getInt("cHot", 0xffff7a59);
+            cInk = ink(cKey); cDim = mix(cInk, cKey, .3f); cHit = mix(cKey, cInk, .35f); HOTINK = cEnterInk = ink(HOT);
+        }
+    }
+    static boolean night(Context c) {
+        String t = Store.prefs(c).getString("theme", "system");
+        return t.equals("dark") || (!t.equals("light") && (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
+    }
+    private static int mix(int a, int b, float t) { int r = 0xff000000; for (int i = 0; i < 24; i += 8) r |= Math.round((a >> i & 255) * (1 - t) + (b >> i & 255) * t) << i; return r; }
+    private static double lum(int c) { double l = 0; double[] w = { .0722, .7152, .2126 }; for (int i = 0; i < 3; i++) { double v = (c >> i * 8 & 255) / 255.0; l += w[i] * (v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); } return l; }
+    /** Black or white, whichever reads best on a colour. */
+    static int ink(int c) { return lum(c) > .18 ? 0xff101214 : 0xffffffff; }
+    private int see(int c) { return (c & 0xffffff) | ((c >>> 24) * solid / 255) << 24; }
+    @Override protected void onMeasure(int ws, int hs) {
+        int w = MeasureSpec.getSize(ws); build(w);
+        setMeasuredDimension(w, board == null ? (int) bar : (int) (bar + board.rows * rowH + 8 * dp));
+    }
+    @Override protected void onSizeChanged(int w, int h, int ow, int oh) { build(w); }
+
+    private void box(Board.Key k, RectF r) {
+        float in = space;
+        r.set(side + k.x * unit + in, bar + k.y * rowH + in, side + (k.x + k.w) * unit - in, bar + (k.y + k.h) * rowH - in);
+    }
+    private String value(Board.Key k, int level) { return k.kind == Board.TEXT ? k.code : k.kind == Board.CHAR ? layout.at(k.code, level) : null; }
+
+    private void text(Canvas c, String s, float x, float y, float size, float max, int color, boolean bold) {
+        p.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT); p.setTextSize(size); p.setColor(color); p.setTextAlign(Paint.Align.CENTER);
+        float w = p.measureText(s); if (w > max) p.setTextSize(size * max / w);
+        c.drawText(s, x, y - (p.descent() + p.ascent()) / 2, p);
+    }
+    private String cut(String s, float max) { int n = s.length(); if (p.measureText(s) <= max) return s; while (n > 1 && p.measureText(s.substring(0, n) + "…") > max) n--; return s.substring(0, n) + "…"; }
+
+    @Override protected void onDraw(Canvas c) {
+        if (board == null) return;
+        drawBar(c);
+        RectF r = new RectF(); int lv = level();
+        for (Board.Key k : board.keys) {
+            box(k, r);
+            boolean hit = false; for (Finger f : fingers.values()) hit |= f.key == k && !f.done;
+            String v = value(k, lv); boolean isDead = Layout.isDead(v);
+            boolean on = (k.kind == Board.SHIFT && shift > 0) || (k.kind == Board.ALT && alt > 0) || (isDead && v.substring(1).equals(dead));
+            int fill = k.kind == Board.STAR ? HOT : k.kind == Board.ENTER ? cEnter : k.kind == Board.CHAR || k.kind == Board.TEXT || k.kind == Board.SPACE ? cKey : cFn;
+            int ink = k.kind == Board.STAR ? HOTINK : k.kind == Board.ENTER ? cEnterInk : cInk;
+            if (on) { fill = cInk; ink = cBack; }
+            if (hit) fill = k.kind == Board.STAR ? 0xffffb39f : cHit;
+            if (k.kind == Board.CHAR && v == null) fill = (fill & 0xffffff) | 0x55000000;
+            p.setColor(on || hit ? fill : see(fill)); c.drawRoundRect(r, round, round, p);
+            float x = r.centerX(), y = r.centerY(), w = r.width() - 4 * dp, big = Math.min(r.height() * .46f, 25 * dp) * scale;
+            if (k.kind == Board.CHAR || k.kind == Board.TEXT) {
+                String s = layout.show(v), a = second && alt == 0 && k.kind == Board.CHAR ? layout.show(layout.at(k.code, 2)) : "", u = "";
+                String b0 = layout.at(k.code == null ? "" : k.code, 0), b1 = k.kind == Board.CHAR ? layout.at(k.code, 1) : null;
+                if (second && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)) u = layout.show(b1);
+                if (a.equals(s)) a = "";
+                boolean small = r.width() < 30 * dp;
+                text(c, s, x, y, big, w, isDead && !on ? HOT : ink, false);
+                float t = Math.max(11 * dp, r.height() * .24f);
+                if (!a.isEmpty() && !small) text(c, a, r.right - 8 * dp, r.bottom - 9 * dp, t, 14 * dp, cDim, false);
+                if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, cDim, false);
+            } else if (k.kind == Board.SPACE) text(c, layout.name, x, y, 13 * dp, w, cDim, false);
+            else text(c, label(k.kind), x, y, k.kind == Board.ALT || k.kind == Board.PAGE || k.kind == Board.WORD ? 14 * dp : Math.min(big, 22 * dp), w, ink, false);
+            if ((k.kind == Board.SHIFT && shift == 2) || (k.kind == Board.ALT && alt == 2)) { p.setColor(HOT); c.drawRect(r.left + 9 * dp, r.bottom - 7 * dp, r.right - 9 * dp, r.bottom - 4 * dp, p); }
+        }
+        for (Finger f : fingers.values()) if (f.pick != null) drawPick(c, f);
+    }
+    private String label(int k) {
+        switch (k) {
+            case Board.SHIFT: return "⇧"; case Board.ALT: return "AltGr"; case Board.PAGE: return sym ? "abc" : "?123"; case Board.BACK: return "⌫"; case Board.ENTER: return "⏎";
+            case Board.STAR: return "★"; case Board.GLOBE: return "⌨"; case Board.LEFT: return "←"; case Board.RIGHT: return "→"; case Board.HIDE: return "▾"; case Board.WORD: return "⌫ mot"; case Board.EMOJI: return "☺"; default: return "⇥";
+        }
+    }
+    private void drawBar(Canvas c) {
+        float top = 5 * dp, bottom = bar - 3 * dp, w = getWidth();
+        gearBox.set(w - 48 * dp, top, w - 4 * dp, bottom); text(c, "⚙", gearBox.centerX(), gearBox.centerY(), 22 * dp, 40 * dp, cInk, false);
+        p.setTypeface(Typeface.DEFAULT_BOLD); p.setTextSize(14 * dp);
+        String n = cut(layout.name, w * .32f) + "  ▾"; float nw = p.measureText(n) + 22 * dp;
+        nameBox.set(4 * dp, top, 4 * dp + nw, bottom); p.setColor(see(cFn)); c.drawRoundRect(nameBox, round, round, p);
+        text(c, n, nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, cInk, true);
+        tipBoxes.clear(); float x = nameBox.right + 6 * dp;
+        for (Hotstrings.Entry e : tips) {
+            p.setTypeface(Typeface.DEFAULT); p.setTextSize(14 * dp);
+            String s = cut(e.trigger + "  " + e.output, 210 * dp); float sw = p.measureText(s) + 20 * dp;
+            if (x + sw > gearBox.left) break;
+            RectF r = new RectF(x, top, x + sw, bottom); p.setColor(see(cKey)); c.drawRoundRect(r, round, round, p);
+            text(c, s, r.centerX(), r.centerY(), 14 * dp, sw, cInk, false); tipBoxes.add(r); x = r.right + 5 * dp;
+        }
+    }
+    private void drawPick(Canvas c, Finger f) {
+        float cell = 46 * dp, round = 10 * dp; RectF b = f.pop; p.setColor(cInk); c.drawRoundRect(b, round, round, p);
+        for (int i = 0; i < f.pick.size(); i++) {
+            RectF r = new RectF(b.left + i * cell + 3 * dp, b.top + 3 * dp, b.left + (i + 1) * cell - 3 * dp, b.bottom - 3 * dp);
+            if (i == f.at) { p.setColor(HOT); c.drawRoundRect(r, round, round, p); }
+            text(c, layout.show(f.pick.get(i)), r.centerX(), r.centerY(), 23 * dp, cell - 8 * dp, i == f.at ? HOTINK : cBack, false);
+        }
+    }
+
+    private Board.Key find(float x, float y) {
+        Board.Key best = null; float d = 1e9f; RectF r = new RectF();
+        for (Board.Key k : board.keys) {
+            box(k, r);
+            float dx = Math.max(0, Math.max(r.left - x, x - r.right)), dy = Math.max(0, Math.max(r.top - y, y - r.bottom)), q = dx * dx + dy * dy * 4;
+            if (q < d) { d = q; best = k; }
+        }
+        return d < 26 * dp * 26 * dp ? best : null;
+    }
+    private void buzz(int kind) { if (prefs().getBoolean("vibrate", true)) performHapticFeedback(kind, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING); }
+
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        int i = e.getActionIndex(), id = e.getPointerId(i);
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN: case MotionEvent.ACTION_POINTER_DOWN: down(id, e.getX(i), e.getY(i)); break;
+            case MotionEvent.ACTION_MOVE: for (int j = 0; j < e.getPointerCount(); j++) slide(fingers.get(e.getPointerId(j)), e.getX(j), e.getY(j)); break;
+            case MotionEvent.ACTION_UP: case MotionEvent.ACTION_POINTER_UP: up(id); break;
+            case MotionEvent.ACTION_CANCEL: stop(); break;
+            default: break;
+        }
+        invalidate();
+        return true;
+    }
+    void stop() { for (Finger f : fingers.values()) if (f.hold != null) hand.removeCallbacks(f.hold); fingers.clear(); if (repeat != null) hand.removeCallbacks(repeat); invalidate(); }
+
+    private void down(int id, float x, float y) {
+        if (board == null) return;
+        // Fast typing: a second finger ends the key the first one still holds.
+        for (Finger o : fingers.values()) if (!o.done && o.pick == null && (o.key.kind == Board.CHAR || o.key.kind == Board.TEXT || o.key.kind == Board.SPACE)) fire(o);
+        if (y < bar) {
+            buzz(HapticFeedbackConstants.KEYBOARD_TAP);
+            if (nameBox.contains(x, y)) host.list(); else if (gearBox.contains(x, y)) host.settings();
+            else for (int i = 0; i < tipBoxes.size(); i++) if (tipBoxes.get(i).contains(x, y)) { host.take(tips.get(i)); break; }
+            return;
+        }
+        final Finger f = new Finger(); f.key = find(x, y); f.x = x; f.y = y;
+        if (f.key == null) return;
+        fingers.put(id, f); buzz(HapticFeedbackConstants.KEYBOARD_TAP);
+        final int kind = f.key.kind;
+        if ((kind == Board.SHIFT || kind == Board.ALT) && prefs().getBoolean("momentary", false) && (kind == Board.SHIFT ? shift : alt) != 2) { f.inside = true; f.typed = 0; if (kind == Board.SHIFT) { f.y = shift; shift = 1; } else { f.y = alt; alt = 1; } return; }
+        if (kind == Board.BACK || kind == Board.WORD || kind == Board.LEFT || kind == Board.RIGHT) {
+            f.done = true; again(kind);
+            repeat = new Runnable() { int n; public void run() { again(kind); hand.postDelayed(this, ++n > 12 ? 35 : 75); } };
+            hand.postDelayed(repeat, 400);
+        } else if (kind == Board.CHAR || kind == Board.TEXT || kind == Board.GLOBE) {
+            f.hold = new Runnable() { public void run() { hold(f); invalidate(); } };
+            hand.postDelayed(f.hold, 320);
+        }
+    }
+    private void again(int kind) { if (kind == Board.WORD) { dead = null; host.word(); } else if (kind == Board.BACK) { if (dead != null) dead = null; else host.back(); } else host.move(kind == Board.LEFT ? -1 : 1); invalidate(); }
+
+    private void hold(Finger f) {
+        if (f.done) return;
+        Set<String> s = new LinkedHashSet<String>(); int lv = level(); String now = value(f.key, lv);
+        if (now != null) s.add(now);
+        if (f.key.kind == Board.CHAR) for (int l : new int[] { 1, 2, 3, 0 }) if (layout.at(f.key.code, l) != null) s.add(layout.at(f.key.code, l));
+        if (now != null) for (String a : ACCENTS) if (a.startsWith(Hotstrings.lower(now))) for (int i = 1; i < a.length(); i++) { String q = a.substring(i, i + 1); s.add(now.equals(a.substring(0, 1)) ? q : Hotstrings.upper(q)); }
+        if (s.size() < 2) return;
+        f.pick = new ArrayList<String>(s); f.at = 1;
+        float cell = 46 * dp, w = cell * f.pick.size(), max = getWidth() - 4 * dp;
+        while (w > max) { f.pick.remove(f.pick.size() - 1); w -= cell; }
+        RectF r = new RectF(); box(f.key, r);
+        float x = Math.max(2 * dp, Math.min(getWidth() - 2 * dp - w, r.centerX() - cell * 1.5f)), y = Math.max(0, r.top - 58 * dp);
+        f.pop = new RectF(x, y, x + w, y + 54 * dp); f.x = f.pop.left + cell * 1.5f - r.centerX();
+        buzz(HapticFeedbackConstants.LONG_PRESS);
+    }
+    private void slide(Finger f, float x, float y) {
+        if (f == null) return;
+        if (f.pick != null) f.at = Math.max(0, Math.min(f.pick.size() - 1, (int) ((x + f.x - f.pop.left) / (46 * dp))));
+        else if (f.key.kind == Board.SPACE) { int n = (int) ((x - f.x) / (11 * dp)); if (n != 0 && (f.moved || Math.abs(x - f.x) > 22 * dp)) { f.moved = true; f.x += n * 11 * dp; host.move(n); } }
+    }
+    private void up(int id) { Finger f = fingers.remove(id); if (repeat != null) { hand.removeCallbacks(repeat); repeat = null; } if (f != null) fire(f); }
+
+    private void fire(Finger f) {
+        if (f.done) return;
+        f.done = true; if (f.hold != null) hand.removeCallbacks(f.hold);
+        if (f.pick != null) { String v = f.pick.get(f.at); f.pick = null; host.value(v); return; }
+        long t = SystemClock.uptimeMillis();
+        if (f.inside) { // Held as a layer: leaving it. Not used: an ordinary tap.
+            f.inside = false; if (f.typed > 0) { if (f.key.kind == Board.SHIFT) shift = 0; else alt = 0; return; }
+            if (f.key.kind == Board.SHIFT) shift = (int) f.y; else alt = (int) f.y;
+        }
+        switch (f.key.kind) {
+            case Board.CHAR: case Board.TEXT: { String v = value(f.key, level()); if (v != null) host.value(v); break; }
+            case Board.SPACE: if (!f.moved) { String v = level() > 1 ? layout.at("Space", level()) : null; host.value(v == null ? " " : v); } break;
+            case Board.STAR: host.value(Hotstrings.MAGIC); break;
+            case Board.SHIFT: shift = shift == 0 ? 1 : shift == 1 && t - shiftAt < 400 ? 2 : 0; shiftAt = t; break;
+            case Board.ALT: alt = alt == 0 ? 1 : alt == 1 && t - altAt < 400 ? 2 : 0; altAt = t; break;
+            case Board.PAGE: sym = !sym; alt = 0; build(getWidth()); requestLayout(); break;
+            case Board.ENTER: host.enter(); break;
+            case Board.TAB: host.tab(); break;
+            case Board.GLOBE: host.nextKeyboard(); break;
+            case Board.HIDE: host.hide(); break;
+            case Board.EMOJI: host.emojis(); break;
+            default: break;
+        }
+    }
+}

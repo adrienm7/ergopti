@@ -1,0 +1,134 @@
+package fr.ergopti.clavier;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** The hotstring rules of the Ergopti engine (packages/features/hotstrings-web matcher.ts), without the overlap rule. */
+final class Hotstrings {
+    static final int WORD = 1, AUTO = 2, FOLD = 4, STRICT = 8;
+    static final String MAGIC = "★", ENDS = " \t\n\r★,;.!?:";
+    private static final String QUOTES = "“”«\u00a0\u202f‘’‚„‹「『»›";
+
+    static final class Entry {
+        String trigger, output, lower; int flags, priority, seq;
+    }
+    static final class Edit {
+        /** Characters to remove before the caret, text to insert, what an undo gives back. */
+        int remove; String insert, restore, trigger;
+    }
+    private static final class Hit { Entry e; String out, typed; }
+
+    private final Map<String, List<Entry>> auto = new HashMap<String, List<Entry>>(), end = new HashMap<String, List<Entry>>();
+    final List<Entry> all = new ArrayList<Entry>();
+    private int longest = 0;
+
+    void add(String trigger, String output, int flags, int priority) {
+        Entry e = new Entry();
+        e.trigger = trigger; e.output = output; e.flags = flags; e.priority = priority; e.seq = all.size(); e.lower = lower(trigger);
+        all.add(e);
+        Map<String, List<Entry>> m = (flags & AUTO) != 0 ? auto : end;
+        String k = e.lower.replace('ς', 'σ');
+        List<Entry> l = m.get(k);
+        if (l == null) { l = new ArrayList<Entry>(); m.put(k, l); }
+        l.add(e);
+        Collections.sort(l, new Comparator<Entry>() {
+            public int compare(Entry a, Entry b) { return a.priority != b.priority ? b.priority - a.priority : a.seq - b.seq; }
+        });
+        longest = Math.max(longest, trigger.length());
+    }
+
+    private static String map(String s, boolean up) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); ) {
+            int c = s.codePointAt(i), n = Character.charCount(c);
+            String p = s.substring(i, i + n), q = up ? p.toUpperCase(java.util.Locale.ROOT) : p.toLowerCase(java.util.Locale.ROOT);
+            b.append(q.length() == p.length() ? q : p);
+            i += n;
+        }
+        return b.toString();
+    }
+    static String lower(String s) { return map(s, false); }
+    static String upper(String s) { return map(s, true); }
+    static String title(String s) {
+        if (s.isEmpty()) return s;
+        int n = Character.charCount(s.codePointAt(0));
+        return upper(s.substring(0, n)) + s.substring(n);
+    }
+    static boolean wordChar(int c) {
+        if (QUOTES.indexOf(c) >= 0) return false;
+        return c > 127 || c == '@' || c == '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+    }
+
+    private Hit best(String text, Map<String, List<Entry>> from) {
+        for (int n = Math.min(longest, text.length()); n > 0; n--) {
+            int at = text.length() - n;
+            if (at > 0 && Character.isLowSurrogate(text.charAt(at)) && Character.isHighSurrogate(text.charAt(at - 1))) continue;
+            String typed = text.substring(at), low = lower(typed);
+            List<Entry> l = from.get(low.replace('ς', 'σ'));
+            if (l == null) continue;
+            for (Entry e : l) {
+                if ((e.flags & WORD) != 0 && at > 0 && wordChar(text.codePointBefore(at))) continue;
+                String out = null;
+                if ((e.flags & STRICT) != 0) { if (typed.equals(e.trigger)) out = e.output; }
+                else if ((e.flags & FOLD) != 0) out = e.output;
+                else if (typed.equals(e.lower)) out = e.output;
+                else if (typed.equals(title(e.lower))) out = title(e.output);
+                else if (typed.equals(upper(e.lower))) out = upper(e.output);
+                if (out == null) continue;
+                Hit h = new Hit(); h.e = e; h.out = out; h.typed = typed;
+                return h;
+            }
+        }
+        return null;
+    }
+
+    private static String bare(String s) { return s.endsWith(MAGIC) ? s.substring(0, s.length() - 1) : s; }
+
+    /** What typing `key` after `before` replaces, or null when the key is typed as it is. */
+    Edit match(String before, String key) {
+        Hit im = best(before + key, auto), en = null;
+        String body = before, space = "";
+        if (key.length() == 1 && ENDS.contains(key)) {
+            if ((key.equals(":") || key.equals(";")) && (before.endsWith("\u00a0") || before.endsWith("\u202f"))) {
+                body = before.substring(0, before.length() - 1); space = before.substring(before.length() - 1);
+            }
+            en = best(body, end);
+        }
+        Edit d = new Edit();
+        if (en != null && (im == null || en.typed.length() > im.typed.length()
+                || (en.typed.length() == im.typed.length() && en.e.priority > im.e.priority))) {
+            if (en.out.equals(en.typed)) return null;
+            String echo = key.equals(MAGIC) ? "" : space + key;
+            d.remove = en.typed.length() + space.length(); d.insert = en.out + echo; d.restore = bare(en.typed) + echo; d.trigger = en.typed;
+            return d;
+        }
+        if (im == null || im.out.equals(im.typed)) return null;
+        d.remove = im.typed.length() - key.length(); d.insert = im.out; d.restore = bare(im.typed); d.trigger = im.typed;
+        return d;
+    }
+
+    /** Up to `max` entries whose trigger begins with the word being typed. */
+    List<Entry> suggest(String word, int max) {
+        List<Entry> r = new ArrayList<Entry>();
+        if (word.length() < 2) return r;
+        String w = lower(word);
+        List<Entry> c = new ArrayList<Entry>();
+        for (Entry e : all) if (e.lower.startsWith(w) && e.output.indexOf('\n') < 0 && !e.output.equals(e.trigger)) c.add(e);
+        Collections.sort(c, new Comparator<Entry>() {
+            public int compare(Entry a, Entry b) {
+                return a.priority != b.priority ? b.priority - a.priority : a.trigger.length() != b.trigger.length() ? a.trigger.length() - b.trigger.length() : a.seq - b.seq;
+            }
+        });
+        for (Entry e : c) {
+            boolean seen = false;
+            for (Entry x : r) seen |= x.output.equals(e.output);
+            if (!seen) r.add(e);
+            if (r.size() == max) break;
+        }
+        return r;
+    }
+}

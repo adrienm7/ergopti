@@ -1,0 +1,192 @@
+package fr.ergopti.clavier;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.inputmethodservice.InputMethodService;
+import android.os.SystemClock;
+import android.text.InputType;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.AdapterView;
+import android.widget.FrameLayout;
+import android.widget.ListView;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/** The keyboard Android shows in every application. */
+public class Clavier extends InputMethodService implements KeyboardView.Host, Emojis.Host, SharedPreferences.OnSharedPreferenceChangeListener {
+    private static final int UNDO_MS = 6000;
+    private KeyboardView view; private Fond fond; private FrameLayout frame; private View list;
+    private Layout layout; private Hotstrings hot; private boolean secret, dirty = true;
+    private Hotstrings.Edit last; private long lastAt;
+
+    @Override public void onCreate() { super.onCreate(); Store.prefs(this).registerOnSharedPreferenceChangeListener(this); }
+    @Override public void onDestroy() { Store.prefs(this).unregisterOnSharedPreferenceChangeListener(this); super.onDestroy(); }
+    @Override public void onSharedPreferenceChanged(SharedPreferences p, String key) { if (!"last".equals(key) && !"lastEmoji".equals(key)) { if (key == null || key.equals("layout") || key.equals("mine") || key.startsWith("family_")) dirty = true; if (view != null && isInputViewShown()) refresh(); } }
+
+    private void load() { if (dirty || layout == null) { layout = Store.layout(this); hot = Store.hotstrings(this); dirty = false; if (view != null) view.setLayout(layout); } }
+    private void refresh() { load(); view.requestLayout(); view.rebuild(); fond.refresh(view.cBack); auto(); tips(); view.invalidate(); }
+
+    @Override public View onCreateInputView() {
+        frame = new Frame(this); view = new KeyboardView(this, this); list = null; fond = new Fond(this);
+        frame.addView(fond, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        frame.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        load(); view.setLayout(layout);
+        return frame;
+    }
+    @Override public boolean onEvaluateFullscreenMode() { return false; }
+
+    @Override public void onStartInput(EditorInfo a, boolean restarting) {
+        super.onStartInput(a, restarting); last = null;
+        int c = a.inputType & InputType.TYPE_MASK_CLASS, v = a.inputType & InputType.TYPE_MASK_VARIATION;
+        secret = (c == InputType.TYPE_CLASS_TEXT && (v == InputType.TYPE_TEXT_VARIATION_PASSWORD || v == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD || v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD))
+            || (c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        if (view != null) view.dead = null;
+    }
+    @Override public void onStartInputView(EditorInfo a, boolean restarting) { super.onStartInputView(a, restarting); closeList(); view.stop(); view.shift = view.alt = 0; refresh(); fond.live(true); }
+    @Override public void onFinishInputView(boolean end) { super.onFinishInputView(end); if (view != null) view.stop(); if (fond != null) fond.live(false); }
+    @Override public void onUpdateSelection(int os, int oe, int s, int e, int cs, int ce) {
+        super.onUpdateSelection(os, oe, s, e, cs, ce);
+        if (view != null && isInputViewShown()) { auto(); tips(); view.invalidate(); }
+    }
+
+    // ----- Text -----
+
+    private String before() {
+        InputConnection c = getCurrentInputConnection(); CharSequence s = c == null ? null : c.getTextBeforeCursor(80, 0);
+        String t = s == null ? "" : s.toString();
+        return t.substring(t.lastIndexOf('\n') + 1);
+    }
+    private void put(int remove, String text) {
+        InputConnection c = getCurrentInputConnection(); if (c == null) return;
+        c.beginBatchEdit(); if (remove > 0) c.deleteSurroundingText(remove, 0); c.commitText(text, 1); c.endBatchEdit();
+    }
+    /** Types one character through the hotstrings. True when it has been written. */
+    private boolean type(String ch) {
+        if (!secret) {
+            String b = before(); Hotstrings.Edit e = hot.match(b, ch);
+            if (e != null) { put(e.remove, e.insert); last = e; lastAt = SystemClock.uptimeMillis(); return true; }
+            last = null;
+            if (ch.equals(Hotstrings.MAGIC) && !b.isEmpty()) {
+                int c = b.codePointBefore(b.length());
+                if (Character.isLetterOrDigit(c)) { put(0, new String(Character.toChars(c))); return true; }
+            }
+        }
+        if (ch.equals("\n")) return false;
+        put(0, ch);
+        return true;
+    }
+    @Override public void value(String v) {
+        if (view.dead != null) {
+            Map<String, String> t = layout.dead.get(view.dead); view.dead = null;
+            String r = t == null ? null : t.get(v);
+            if (r == null) { String alone = t == null ? null : t.get(" "); r = (alone == null || Layout.isDead(alone) ? "" : alone) + (Layout.isDead(v) ? "" : v); }
+            v = r;
+        }
+        if (Layout.isDead(v)) { view.dead = v.substring(1); view.used(); view.invalidate(); return; }
+        for (int i = 0; i < v.length(); ) { int n = Character.charCount(v.codePointAt(i)); type(v.substring(i, i + n)); i += n; }
+        done();
+    }
+    private void done() { view.used(); auto(); tips(); view.invalidate(); }
+    @Override public void enter() {
+        EditorInfo a = getCurrentInputEditorInfo(); int act = a == null ? 0 : a.imeOptions & EditorInfo.IME_MASK_ACTION;
+        boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0, no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
+        if (!secret) { Hotstrings.Edit e = hot.match(before(), "\n"); if (e != null) { String s = e.insert; put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s); } }
+        last = null; InputConnection c = getCurrentInputConnection();
+        if (c != null && !no && act != EditorInfo.IME_ACTION_NONE && act != EditorInfo.IME_ACTION_UNSPECIFIED) c.performEditorAction(act);
+        else if (multi) put(0, "\n"); else sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
+        done();
+    }
+    @Override public void back() {
+        if (last != null && SystemClock.uptimeMillis() - lastAt < UNDO_MS && before().endsWith(last.insert.substring(last.insert.lastIndexOf('\n') + 1))) { put(last.insert.length(), last.restore); last = null; }
+        else { last = null; sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL); }
+        done();
+    }
+    @Override public void word() {
+        last = null; InputConnection c = getCurrentInputConnection(); CharSequence sel = c == null ? null : c.getSelectedText(0); String b = before(); int i = b.length();
+        if ((sel != null && sel.length() > 0) || i == 0) { sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL); done(); return; }
+        while (i > 0 && Character.isWhitespace(b.charAt(i - 1))) i--;
+        int end = i; while (i > 0 && Character.isLetterOrDigit(b.codePointBefore(i))) i -= Character.charCount(b.codePointBefore(i));
+        if (i == end) while (i > 0 && !Character.isLetterOrDigit(b.codePointBefore(i)) && !Character.isWhitespace(b.charAt(i - 1))) i -= Character.charCount(b.codePointBefore(i));
+        put(b.length() - i, ""); done();
+    }
+    @Override public void move(int by) { last = null; for (int i = 0; i < Math.abs(by); i++) sendDownUpKeyEvents(by < 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT); }
+    @Override public void tab() { last = null; sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB); done(); }
+    @Override public void take(Hotstrings.Entry e) { last = null; put(current().length(), e.output + " "); done(); }
+
+    private String current() { String b = before(); int i = b.length(); while (i > 0 && !Character.isWhitespace(b.charAt(i - 1)) && b.charAt(i - 1) != '\u00a0' && b.charAt(i - 1) != '\u202f') i--; return b.substring(i); }
+    private void tips() { view.tips = secret ? new ArrayList<Hotstrings.Entry>() : hot.suggest(current(), 4); }
+    private void auto() {
+        if (view.shift == 2 || view.dead != null || view.kept()) return;
+        InputConnection c = getCurrentInputConnection(); EditorInfo a = getCurrentInputEditorInfo();
+        boolean up = c != null && a != null && !secret && a.inputType != 0 && Store.prefs(this).getBoolean("caps", true) && c.getCursorCapsMode(a.inputType) != 0;
+        view.shift = up ? 1 : 0;
+    }
+
+    // ----- Around the keys -----
+
+    @Override public void nextKeyboard() {
+        InputMethodManager m = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        m.showInputMethodPicker();
+    }
+    @Override public void hide() { requestHideSelf(0); }
+    @Override public void settings() { requestHideSelf(0); startActivity(new Intent(this, Reglages.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+    @Override public void list() {
+        view.stop(); if (list instanceof ListView) { closeList(); return; } closeList();
+        final List<Store.Item> items = Store.items(this);
+        ListView l = new ListView(this); list = l; l.setBackgroundColor(KeyboardView.night(this) ? 0xff1d1f22 : Color.WHITE); l.setFastScrollEnabled(true);
+        l.setAdapter(new Rows(this, items, layout.id, KeyboardView.night(this)));
+        l.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            public void onItemClick(AdapterView<?> p, View v, int i, long id) { closeList(); Store.choose(Clavier.this, items.get(i).id); }
+        });
+        over();
+    }
+    private void over() {
+        float dp = getResources().getDisplayMetrics().density;
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight() - (int) (48 * dp)); p.topMargin = (int) (48 * dp);
+        frame.addView(list, p);
+    }
+    @Override public void emojis() { view.stop(); closeList(); list = new Emojis(this, this, view.cBack, view.cInk); over(); }
+    @Override public void emoji(String e) { last = null; put(0, e); }
+    @Override public void close() { closeList(); done(); }
+    @Override public void erase() { back(); }
+    /** Everything has the height of the keys, or a background would fill the screen. */
+    private static final class Frame extends FrameLayout {
+        Frame(android.content.Context c) { super(c); }
+        @Override protected void onMeasure(int w, int h) {
+            View keys = getChildAt(1); keys.measure(w, h);
+            super.onMeasure(w, MeasureSpec.makeMeasureSpec(keys.getMeasuredHeight(), MeasureSpec.EXACTLY));
+        }
+    }
+    private void closeList() { if (list != null) { frame.removeView(list); list = null; } }
+
+    // ----- A physical keyboard, Bluetooth or USB: the same layout, by the place of the keys -----
+
+    private static final String[] SCAN = new String[128];
+    static {
+        String[] s = ("2 Digit1 3 Digit2 4 Digit3 5 Digit4 6 Digit5 7 Digit6 8 Digit7 9 Digit8 10 Digit9 11 Digit0 12 Minus 13 Equal 16 KeyQ 17 KeyW 18 KeyE 19 KeyR 20 KeyT 21 KeyY 22 KeyU 23 KeyI 24 KeyO 25 KeyP "
+            + "26 BracketLeft 27 BracketRight 30 KeyA 31 KeyS 32 KeyD 33 KeyF 34 KeyG 35 KeyH 36 KeyJ 37 KeyK 38 KeyL 39 Semicolon 40 Quote 41 Backquote 43 Backslash 44 KeyZ 45 KeyX 46 KeyC 47 KeyV 48 KeyB 49 KeyN 50 KeyM "
+            + "51 Comma 52 Period 53 Slash 57 Space 86 IntlBackslash").split(" ");
+        for (int i = 0; i < s.length; i += 2) SCAN[Integer.parseInt(s[i])] = s[i + 1];
+    }
+    @Override public boolean onKeyDown(int code, KeyEvent e) {
+        if (e.getScanCode() == 0 || getCurrentInputConnection() == null || getCurrentInputEditorInfo() == null || getCurrentInputEditorInfo().inputType == 0 || !Store.prefs(this).getBoolean("physical", true)) return super.onKeyDown(code, e);
+        load(); if (view == null) { view = new KeyboardView(this, this); view.setLayout(layout); }
+        boolean altgr = (e.getMetaState() & KeyEvent.META_ALT_RIGHT_ON) != 0;
+        if (e.isMetaPressed() || (e.getMetaState() & KeyEvent.META_ALT_LEFT_ON) != 0 || (e.isCtrlPressed() && !altgr)) return super.onKeyDown(code, e);
+        if (code == KeyEvent.KEYCODE_DEL && last != null) { back(); return true; }
+        int n = e.getScanCode(); String key = n < SCAN.length ? SCAN[n] : null;
+        if (key == null) return super.onKeyDown(code, e);
+        String v = layout.at(key, (e.isShiftPressed() ? 1 : 0) + (altgr ? 2 : 0));
+        if (v != null && e.isCapsLockOn() && !e.isShiftPressed() && Layout.letter(v)) v = Layout.isDead(v) ? v : Hotstrings.upper(v);
+        if (v == null) { if (!key.equals("Space")) return true; v = " "; }
+        value(v);
+        return true;
+    }
+}

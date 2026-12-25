@@ -1,0 +1,96 @@
+package fr.ergopti.clavier;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONException;
+
+/** The settings and the files of the app. */
+final class Store {
+    static final class Item { String id, name, lang, source; public String toString() { return name; } }
+    static final class Family { String id, name, hint; Family(String i, String n, String h) { id = i; name = n; hint = h; } }
+    static final Family[] FAMILIES = {
+        new Family("french_autocorrection", "Accents français", "etait → était"), new Family("french_magickey", "Abréviations françaises avec ★", "bjr★ → bonjour"),
+        new Family("autocorrection", "Marques et sigles", "youtube → YouTube"), new Family("magic_key", "Symboles et émojis avec ★", "Flèches, exposants, git"),
+        new Family("english_autocorrection", "Corrections anglaises", "recieve → receive"),
+        new Family("rolls", "Rolls", "Pensés pour Ergopti"), new Family("sfbs_reduction", "Moins de doigts répétés", "Pensé pour Ergopti"),
+        new Family("distances_reduction", "Moins de distance", "Pensé pour Ergopti"), new Family("french_distancesreduction", "Suffixes français", "Pensés pour Ergopti") };
+    private static final List<String> ON = Arrays.asList("french_autocorrection", "french_magickey", "autocorrection", "magic_key");
+
+    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("clavier", Context.MODE_PRIVATE); }
+    static boolean family(Context c, String id) { return prefs(c).getBoolean("family_" + id, ON.contains(id)); }
+
+    static String asset(Context c, String path) throws IOException {
+        InputStream in = c.getAssets().open(path);
+        try {
+            ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; int n;
+            while ((n = in.read(b)) > 0) o.write(b, 0, n);
+            return o.toString("UTF-8");
+        } finally { in.close(); }
+    }
+
+    static Layout layout(Context c) {
+        String id = prefs(c).getString("layout", "ergopti");
+        try { return Layout.parse(id, asset(c, "layouts/" + id + ".json")); }
+        catch (IOException e) { throw new IllegalStateException("layout " + id, e); }
+        catch (JSONException e) { throw new IllegalStateException("layout " + id, e); }
+    }
+
+    /** Every layout: the last ones used first, then French, then the others, by name. */
+    static List<Item> items(Context c) {
+        final List<String> last = Arrays.asList(prefs(c).getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","));
+        List<Item> r = new ArrayList<Item>();
+        try {
+            JSONArray a = new JSONArray(asset(c, "index.json"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONArray x = a.getJSONArray(i); Item t = new Item();
+                t.id = x.getString(0); t.name = x.getString(1); t.lang = x.getString(2); t.source = x.getString(3); r.add(t);
+            }
+        } catch (IOException e) { throw new IllegalStateException("index", e); }
+        catch (JSONException e) { throw new IllegalStateException("index", e); }
+        Collections.sort(r, new Comparator<Item>() {
+            private int rank(Item t) { int i = last.indexOf(t.id); return i >= 0 ? i : t.lang.equals("fr") ? 100 : 200; }
+            public int compare(Item a, Item b) { int d = rank(a) - rank(b); return d != 0 ? d : a.name.compareToIgnoreCase(b.name); }
+        });
+        return r;
+    }
+
+    static void choose(Context c, String id) {
+        StringBuilder l = new StringBuilder(id); int n = 1;
+        for (String s : prefs(c).getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(",")) if (!s.equals(id) && n++ < 10) l.append(',').append(s);
+        prefs(c).edit().putString("layout", id).putString("last", l.toString()).apply();
+    }
+
+    /** The user's own hotstrings, one « abréviation = texte » per line. */
+    static String mine(Context c) { return prefs(c).getString("mine", "mel = Je te rappelle dans cinq minutes.\n"); }
+
+    static Hotstrings hotstrings(Context c) {
+        Hotstrings h = new Hotstrings();
+        try {
+            for (Family f : FAMILIES) if (family(c, f.id)) read(h, asset(c, "hotstrings/" + f.id + ".tsv"));
+        } catch (IOException e) { throw new IllegalStateException("hotstrings", e); }
+        for (String s : mine(c).split("\n")) {
+            int i = s.indexOf('=');
+            if (i > 0 && !s.substring(0, i).trim().isEmpty() && !s.substring(i + 1).trim().isEmpty()) {
+                String t = s.substring(0, i).trim();
+                h.add(t, s.substring(i + 1).trim(), Hotstrings.WORD | (t.endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0), 50);
+            }
+        }
+        return h;
+    }
+    static void read(Hotstrings h, String tsv) {
+        for (String s : tsv.split("\n")) {
+            if (s.isEmpty()) continue;
+            String[] f = s.split("\t", -1);
+            h.add(f[0].replace("\\n", "\n").replace("\\t", "\t"), f[1].replace("\\n", "\n").replace("\\t", "\t"), Integer.parseInt(f[2]), Integer.parseInt(f[3]));
+        }
+    }
+}
