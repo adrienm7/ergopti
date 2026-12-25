@@ -47,4 +47,13 @@ assert.throws(
 	(error) => error.code === 'keylayout_malformed_tag' && /line 5/.test(error.message)
 );
 
+// A comment after the bad tag adds no line to it, however far the file starts before one.
+assert.throws(
+	() =>
+		Composer.parseModel(
+			'<keyboard name="a name long enough to outrun">\n<!--\n-->\n<key code="0" </keyboard><!--\n\n\n-->'
+		),
+	(error) => error.code === 'keylayout_malformed_tag' && /line 4$/.test(error.message)
+);
+
 console.log('editor-package composer-source-names: OK');
