@@ -36,7 +36,6 @@ local editor_tasks = {}
 
 --- Pins deferred editor openings until both callback and native timer settle.
 --- @param callback function Existing editor-opening owner.
---- @return table|nil handle Exact scheduler handle.
 --- @return boolean accepted Opening was acquired without a synchronous callback.
 local function schedule_editor(callback)
 	local task = { acquiring = true, authorized = true, callback_done = false }
@@ -58,9 +57,9 @@ local function schedule_editor(callback)
 	if accepted ~= true or task.early_callback then
 		task.authorized = false
 		if type(handle) ~= "table" or handle.timer == nil or TimerScheduler.cancel(handle) == true then editor_tasks[task] = nil end
-		return handle, false
+		return false
 	end
-	return handle, true
+	return true
 end
 
 --- Keeps an editor draft retryable until its exact profile mutation commits.
@@ -421,11 +420,6 @@ local function make_profile_candidate_owner(deps)
 			return false
 		end
 		if not settle_profile_mutation_recovery(deps) then return false end
-		if type(state) ~= "table" then
-			Logger.error(LOG, "Profile candidate activation refused because shared state is invalid.")
-			return false
-		end
-
 		local old_profiles = type(state.llm_user_profiles) == "table"
 			and state.llm_user_profiles or {}
 		local candidate_profiles = {}
@@ -498,7 +492,7 @@ local function make_profile_edit_owner(deps)
 		end
 		boundary_depth = boundary_depth + 1
 		local ok, result = xpcall(callback, debug.traceback, ...)
-		boundary_depth = math.max(0, boundary_depth - 1)
+		boundary_depth = boundary_depth - 1
 		if not ok or result ~= true then
 			Logger.error(LOG, "%s refused: %s.", label, tostring(result))
 			return false
@@ -510,11 +504,8 @@ local function make_profile_edit_owner(deps)
 		PreferencesTransaction.restore_table(debt.old_profiles, debt.old_profiles_snapshot)
 		state.llm_user_profiles = debt.old_profiles
 		state.llm_active_profile = debt.old_active
-		local registry_ok = true
-		if debt.registry_touched == true then
-			registry_ok = invoke_edit_boundary(label .. " registry",
-				llm_mod.set_user_profiles, debt.old_profiles)
-		end
+		local registry_ok = invoke_edit_boundary(label .. " registry",
+			llm_mod.set_user_profiles, debt.old_profiles)
 		local active_ok = true
 		if debt.active_touched == true then
 			active_ok = invoke_edit_boundary(label .. " active profile",
@@ -527,7 +518,6 @@ local function make_profile_edit_owner(deps)
 	end
 
 	local function restore_edit(debt)
-		recovery_debt = debt
 		local failures = {}
 		if not reassert_edit_predecessor(debt, "Profile edit rollback") then
 			failures[#failures + 1] = "runtime identities"
@@ -574,7 +564,6 @@ local function make_profile_edit_owner(deps)
 	end
 
 	local function replace_profile(original, updated)
-		if boundary_depth > 0 then return false end
 		if type(original.id) ~= "string" or updated.id ~= original.id then
 			Logger.error(LOG, "Profile edit refused because its identity changed.")
 			return false
@@ -605,7 +594,6 @@ local function make_profile_edit_owner(deps)
 				old_profiles = old_profiles,
 				old_profiles_snapshot = PreferencesTransaction.clone(old_profiles),
 				old_active = state.llm_active_profile or "basic",
-				registry_touched = true,
 				active_touched = false,
 				persistence_touched = false,
 				menu_touched = false,
@@ -640,7 +628,8 @@ local function make_profile_edit_owner(deps)
 			recovery_debt = nil
 			return true
 		end, debug.traceback)
-		boundary_depth = math.max(0, boundary_depth - 1)
+		-- xpcall settled every nested boundary, so this transaction was the last.
+		boundary_depth = 0
 		if not action_ok then
 			Logger.error(LOG, "Profile edit transaction raised: %s.",
 				tostring(action_result))
@@ -702,11 +691,10 @@ local function clone_builtin_profile(deps, state, src, activate_candidate, repla
 					or replace_profile(copy, updated) ~= true then
 					return false
 				end
-				copy = updated
 				return true
 				end))
 		end
-		local _, timer_committed = schedule_editor(open_clone_editor)
+		local timer_committed = schedule_editor(open_clone_editor)
 		if timer_committed ~= true then return false end
 	end
 	return true
@@ -1121,7 +1109,7 @@ local function build_profile_menu(
 									return true
 								end))
 						end
-						local _, timer_committed = schedule_editor(open_profile_editor)
+						local timer_committed = schedule_editor(open_profile_editor)
 						return timer_committed == true
 					end,
 				[ConfigKeys.COMMAND.LLM_PROFILE_DELETE] = function()
@@ -1165,7 +1153,6 @@ local function build_profile_menu(
 
 	local active_builtin
 	local function clone_present()
-		active_builtin = nil
 		for _, p in ipairs(llm_mod.BUILTIN_PROFILES or {}) do
 			if type(p) == "table" and p.id == state.llm_active_profile then
 				active_builtin = p
@@ -1206,7 +1193,7 @@ local function build_profile_menu(
 					return true
 				end))
 		end
-		local _, timer_committed = schedule_editor(open_create_editor)
+		local timer_committed = schedule_editor(open_create_editor)
 		if timer_committed ~= true then return false end
 		return true
 	end
