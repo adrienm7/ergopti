@@ -35,11 +35,7 @@ local function with_learning(source, body)
 	if source then write(path, source) else os.remove(path) end
 	local saved = { package.loaded[MODULE], package.loaded[LOGGER] }
 	local world = { path = path, lines = {} }
-	package.loaded[LOGGER] = setmetatable({}, { __index = function(_, level)
-		return function(tag, format, ...)
-			world.lines[#world.lines + 1] = level .. " " .. tag .. " " .. string.format(format, ...)
-		end
-	end })
+	package.loaded[LOGGER] = require("tests.support.ai.recording_logger").new(world.lines)
 	package.loaded[MODULE] = nil
 	local ok, err = pcall(function()
 		world.learning = require(MODULE)

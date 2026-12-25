@@ -20,11 +20,7 @@ local function with_delete(body)
 	local saved = {}
 	for _, name in ipairs({ MODULE, HTTP, LOGGER }) do saved[name] = package.loaded[name] end
 	local world = { sent = {}, lines = {}, started = true }
-	package.loaded[LOGGER] = setmetatable({}, { __index = function(_, level)
-		return function(tag, format, ...)
-			world.lines[#world.lines + 1] = level .. " " .. tag .. " " .. string.format(format, ...)
-		end
-	end })
+	package.loaded[LOGGER] = require("tests.support.ai.recording_logger").new(world.lines)
 	package.loaded[HTTP] = { delete_owned = function(_, _, _, _, callback)
 		local operation = { started = world.started, closed = false, callback = callback }
 		local listeners = {}

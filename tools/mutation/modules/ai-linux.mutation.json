@@ -896,6 +896,76 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "inside this branch the two ages differ, so <= orders them as < does"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "local _generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation is only ever compared for equality, so where it starts changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "local _failed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "schedule() and stop() assign _failed before any reader that could tell, and status() needs a chain key for it to matter"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if generation ~= _generation then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "schedule(), the one caller that reads arm()'s answer, passes the current generation"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if _timer then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "schedule() is the one caller that reads arm()'s answer, and its stop() has just cleared the timer"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if key == _ready_key then _chain_key = nil; return end",
+			"original": "_chain_key = nil",
+			"replacement": "do end",
+			"reason": "a target equal to the ready key answers ready and schedules nothing whatever the chain key holds"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if _request then pcall(_request.cancel, _request); request_settled() end",
+			"original": "request_settled()",
+			"replacement": "do end",
+			"reason": "pending() and status() ask the cancelled operation again themselves"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "_generation = _generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the generation is only ever compared for equality, so any step that changes it reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the generation is only ever compared for equality, so any step that changes it reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "_ready_key, _chain_key, _failed = nil, nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "stop() clears the chain key with this flag, and schedule() assigns it again before it is read"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if not _ports then return true end",
+			"original": "not _ports",
+			"replacement": "false",
+			"reason": "without ports there is no timer and no request, so the rest of stop() returns true as well"
 		}
 	]
 }

@@ -33,6 +33,7 @@ return {
 	"tests.unit.ai.engine.ollama.test_backend_brands_refusal_messages",
 	"tests.unit.ai.engine.ollama.test_bridge_contract_outcomes",
 	"tests.unit.ai.engine.ollama.test_listener_owner_proc_outcomes",
+	"tests.unit.ai.engine.ollama.test_model_warmup_log_outcomes",
 	"tests.unit.ai.engine.ollama.test_runtime_seal_native_outcomes",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_answers",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_candidates_together",
