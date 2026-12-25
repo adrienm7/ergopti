@@ -258,6 +258,10 @@ helpers.describe("AppImage update cancellation at every step", function()
 	helpers.it("(appimage-cancel) an answer that comes after a cancel starts nothing", function()
 		for _, step in ipairs({ CHECKSUM_URL, SIGNATURE_URL, DOWNLOAD_URL, "digest" }) do
 			local updater, state = Fake.build()
+			local worked = {}
+			local digest, decide = state.digest.sha256, state.gate.decide
+			state.digest.sha256 = function(...) worked[#worked + 1] = "digest" return digest(...) end
+			state.gate.decide = function(...) worked[#worked + 1] = "gate" return decide(...) end
 			local release = held(state, step)
 			local result = Fake.stage(updater, state)
 			local cancelled = {}
@@ -265,10 +269,11 @@ helpers.describe("AppImage update cancellation at every step", function()
 			state.digest.cancel = function(owner) cancelled[#cancelled + 1] = "digest " .. owner end
 			helpers.assert_eq(updater.cancel(), true)
 			helpers.assert_eq(cancelled, { "http updater.appimage", "digest updater.appimage" })
-			local calls = #state.calls
+			local calls, done = #state.calls, #worked
 			-- The held request itself is recorded once; nothing may follow it.
 			release()
 			helpers.assert_nil(result.called, step)
+			helpers.assert_eq(#worked, done, step .. ": nothing is verified any more")
 			helpers.assert_eq(#state.calls, calls + (step == "digest" and 0 or 1), step)
 		end
 	end)
@@ -278,6 +283,19 @@ helpers.describe("AppImage update cancellation at every step", function()
 			state.http.get = function(_, _, _, callback) callback({ ok = false, error = "first" }); return false end
 		end)
 		refused(result, state, "first", "download")
+	end)
+
+	helpers.it("(appimage-answer-once) a signature answered and then refused downloads once", function()
+		local result, state = broken(function(state)
+			local real = state.http.get
+			state.http.get = function(url, ...)
+				local answered = real(url, ...)
+				if url == SIGNATURE_URL then return false end
+				return answered
+			end
+		end)
+		helpers.assert_eq(result.called, 1)
+		helpers.assert_eq(state.downloads, 1)
 	end)
 
 	helpers.it("(appimage-again) a finished staging leaves the updater free", function()
@@ -349,7 +367,8 @@ helpers.describe("AppImage target and staged file", function()
 	helpers.it("(appimage-discard) a failed removal is logged, an absent file is not", function()
 		local updater, state = Fake.build()
 		local unlinked = 0
-		for _, staged in ipairs({ "x", {}, { path = 3 } }) do
+		updater.discard(nil)
+		for _, staged in ipairs({ "x", 3, {}, { path = 3 } }) do
 			state.fs.unlink = function() unlinked = unlinked + 1 return true end
 			updater.discard(staged)
 		end
@@ -414,6 +433,14 @@ helpers.describe("AppImage swap refusals", function()
 		for _, staged in ipairs({ "x", {}, { path = "/p" }, { target = {} }, { path = "/p", target = "t" } }) do
 			helpers.assert_eq({ updater.commit(staged) }, { false, "no staged AppImage" })
 		end
+	end)
+
+	helpers.it("(appimage-swap) the folder is flushed and closed after the swap", function()
+		local updater, state = Fake.build()
+		local staged = assert(Fake.stage(updater, state).staged)
+		helpers.assert_eq(updater.commit(staged), true)
+		helpers.assert_eq(state.calls[#state.calls], "fsync " .. DIRECTORY)
+		helpers.assert_eq(state.open, {})
 	end)
 
 	helpers.it("(appimage-swap) a folder that cannot be opened does not undo the swap", function()

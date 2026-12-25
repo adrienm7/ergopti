@@ -198,7 +198,6 @@ function M.new(deps)
 		end
 
 		local function verify_download(expected, signature_text, signature_error)
-			if not alive() then return end
 			local info = fs.stat(run.stage_path)
 			if type(info) ~= "table" or info.type ~= "file" then return fail("the downloaded AppImage is absent", "download") end
 			local started = deps.digest.sha256(run.stage_path, { timeout_ms = deps.timeouts.hash_ms, owner = deps.owner },
@@ -254,7 +253,6 @@ function M.new(deps)
 		end
 
 		local function after_checksum(expected)
-			if not alive() then return end
 			if type(release.signature_url) ~= "string" or release.signature_url == "" then
 				return download(expected, nil, nil)
 			end
@@ -264,7 +262,6 @@ function M.new(deps)
 				timeout_ms = deps.timeouts.checksum_ms, max_body_bytes = deps.gate.max_body_bytes,
 				owner = deps.owner, https_only = true, follow_redirects = true,
 			}, function(result)
-				if not alive() then return end
 				if type(result) == "table" and result.ok == true and type(result.body) == "string" then
 					download(expected, result.body, nil)
 				else

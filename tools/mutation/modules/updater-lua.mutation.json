@@ -213,6 +213,27 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "A lone backslash is not a pattern character, so the search is the same."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
+			"source": "local fd = fs.open(path, \"r\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Permission bits apply only when a file is created, and neither mode creates one."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
+			"source": "local fd = fs.open(run.stage_path, \"r+\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Permission bits apply only when a file is created, and neither mode creates one."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
+			"source": "local directory = fs.open(target.directory, \"r\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Permission bits apply only when a file is created, and neither mode creates one."
 		}
 	]
 }
