@@ -163,6 +163,11 @@ function wrappers() {
 		['Other("Ergopti")', clean(0)],
 		['"Gui_Create"("Ergopti")', clean(0)],
 		['Gui_Create . "(" "Ergopti")', clean(0)],
+		// A call that opens a block is a call: only a definition is left alone.
+		['if set_window_title(w, "Ergopti x") {\n}', one(`1|set_window_title|${DOUBLE}|Ergopti x`)],
+		['static WindowTitle(label) {\n}', clean(0)],
+		['WindowTitle(label) {', clean(1, 1)],
+		['Ui_MsgBox(x, "Ergopti x") {\n}', clean(0), { lua: true }],
 		// A definition is not a call.
 		['Gui_Create(a, b) {\n}', clean(0)],
 		['Gui_Create(o := "", title := "Ergopti")', clean(0)],
