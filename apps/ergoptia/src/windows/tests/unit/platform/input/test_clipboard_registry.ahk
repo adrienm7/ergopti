@@ -55,7 +55,7 @@ _CBT_SourceIsRequired() {
 			catch as Err
 				Thrown := Err
 			AssertEqual("ValueError", Type(Thrown), "an unnamed producer cannot own the clipboard")
-			AssertThrows(() => CB_TryBeginPasteTransaction(Source))
+			AssertThrows(CB_TryBeginPasteTransaction.Bind(Source))
 		}
 		AssertEqual(0, CBClipboardOwner.active.Count, "a refused source admits nothing")
 	}
