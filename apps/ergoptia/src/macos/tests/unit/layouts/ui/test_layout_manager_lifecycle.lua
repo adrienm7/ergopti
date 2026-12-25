@@ -106,15 +106,16 @@ helpers.describe("layout manager window: refused native steps", function()
 				world.refuse[case[1]] = case[2]
 				helpers.assert_eq(host[window.open](), false, label)
 				helpers.assert_nil(host[window.view](), label)
-				if case[1] ~= "geometry" and case[1] ~= "commit" then
-					helpers.assert_true(#world.errors >= 1, label .. " is reported")
-				end
+				local reported = (case[1] == "geometry" or case[1] == "commit") and 0 or case[2] == "throw" and 2 or 1
+				helpers.assert_eq(#world.errors, reported, label .. " is reported")
+				helpers.assert_eq(world.told, { start = 1 }, label)
 				if case[1] ~= "geometry" and case[1] ~= "reserve" then
 					helpers.assert_eq(world.leases[1].released, 1, label .. " releases its channel")
 				end
 				world.refuse = {}
 				helpers.assert_eq(host[window.open](), true, label .. ": then opens")
 				helpers.assert_true(host[window.view]() ~= nil, label)
+				helpers.assert_eq(world.told, { start = 2, success = 1 }, label)
 			end)
 		end
 	end)
@@ -252,7 +253,9 @@ helpers.describe("layout manager window: late callbacks", function()
 			local controller = host._controller_for(world.views[1])
 			helpers.assert_eq(controller.on_message({ action = "refresh" }), "answered")
 			world.raise = true
-			helpers.assert_true(not pcall(controller.on_message, { action = "ready" }))
+			local ok, err = pcall(controller.on_message, { action = "ready" })
+			helpers.assert_eq(ok, false)
+			helpers.assert_eq(select(2, err:gsub("%.lua:%d+:", "")), 1, "the failure keeps the place it came from, alone")
 			world.raise = false
 			helpers.assert_eq(controller.on_message({ action = "ready" }), "answered")
 			helpers.assert_eq(controller.on_message({ action = "ready" }), false)

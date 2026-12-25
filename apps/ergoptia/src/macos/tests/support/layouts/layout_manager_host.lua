@@ -144,6 +144,9 @@ local function install(world)
 	local logger = helpers.make_logger_stub()
 	logger.error = function(_, message, ...) world.errors[#world.errors + 1] = string.format(message, ...) end
 	logger.debug = function(_, message) world.debugs[#world.debugs + 1] = message end
+	for _, level in ipairs({ "start", "success", "info", "warn" }) do
+		logger[level] = function() world.told[level] = (world.told[level] or 0) + 1 end
+	end
 	package.loaded["core.logger.engine.logger"] = logger
 	package.loaded["core.fs.engine.paths"] = { shared = function(relative) return "/shared/" .. relative end }
 	package.loaded["core.fs.adapters.file_system"] = {
@@ -167,7 +170,7 @@ end
 --- @param run function run(host, world)
 function M.with_host(run)
 	helpers.with_stub_scope(NAMES, function()
-		local world = { views = {}, leases = {}, controllers = {}, deferred = {}, errors = {}, debugs = {},
+		local world = { views = {}, leases = {}, controllers = {}, deferred = {}, errors = {}, debugs = {}, told = {},
 			urls = {}, files = {}, refuse = {}, focus_result = true, answer = "answered" }
 		install(world)
 		local previous = _G.hs

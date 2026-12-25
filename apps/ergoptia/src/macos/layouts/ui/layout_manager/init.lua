@@ -136,7 +136,7 @@ end
 --- Each one owns its exact window, message channel and controller, so a late
 --- callback of one never writes into the other or into its own successor.
 --- @param spec table MANAGER_SPEC or EDITOR_SPEC.
---- @return table window { open, close, window, controller, controller_for }
+--- @return table window { open, close, window, controller_for }
 local function new_window(spec)
 	local W = {}
 
@@ -146,7 +146,7 @@ local function new_window(spec)
 	local _controller_lease = nil
 	local _controller = nil
 	local _retiring_window = nil
-	local _retiring_window_has_metadata = false
+	local _retiring_window_has_metadata
 	local _retiring_usercontent = nil
 	local _retiring_lease = nil
 	local _settling_retired_window = false
@@ -174,7 +174,7 @@ local function new_window(spec)
 				_settling_retired_window = false
 				return false
 			end
-			if _retiring_window == view then _retiring_window = nil end
+			_retiring_window = nil
 		end
 		local bridge = _retiring_usercontent
 		if bridge ~= nil then
@@ -184,7 +184,7 @@ local function new_window(spec)
 				_settling_retired_window = false
 				return false
 			end
-			if _retiring_usercontent == bridge then _retiring_usercontent, _retiring_lease = nil, nil end
+			_retiring_usercontent, _retiring_lease = nil, nil
 		end
 		_settling_retired_window = false
 		return true
@@ -436,17 +436,13 @@ local function new_window(spec)
 		}) end)
 		if not created then
 			pcall(Logger.error, LOG, "The %s native construction failed: %s.", spec.label, tostring(view))
-			view = nil
 		end
 		if view == nil or view ~= candidate then
 			-- on_webview_created transferred cleanup to this caller before the factory
 			-- could reject a required mutation. Retain that exact candidate for retry.
-			_retiring_usercontent, _retiring_lease = uc, lease
-			if candidate ~= nil then
-				_retiring_window = candidate
-				_retiring_window_has_metadata = type(candidate) == "userdata" or getmetatable(candidate) ~= nil
-			end
-			if _webview == candidate then _webview, _usercontent, _controller, _controller_lease = nil, nil, nil, nil end
+			_retiring_window, _retiring_usercontent, _retiring_lease = candidate, uc, lease
+			_retiring_window_has_metadata = type(candidate) == "userdata" or getmetatable(candidate) ~= nil
+			_webview, _usercontent, _controller, _controller_lease = nil, nil, nil, nil
 			settle_retired_window()
 			_opening_window = false
 			Logger.error(LOG, "The %s could not be created.", spec.label)
@@ -467,9 +463,6 @@ local function new_window(spec)
 
 	--- Closes the window this factory created.
 	function W.close() return close_window() end
-
-	--- The controller of the open window (nil when closed).
-	function W.controller() return _controller end
 
 	W.controller_for = controller_for
 	return W
@@ -630,9 +623,8 @@ function M.editor_menu_command()
 	end
 end
 
--- Test seams: each window's controller factory and the strings of a page.
+-- Test seams: a window's controller factory and the strings of a page.
 M._controller_for = Manager.controller_for
-M._editor_controller_for = Editor.controller_for
 M._page_strings = page_strings
 
 return M
