@@ -529,7 +529,7 @@ function fieldControl(owner, name, spec, path) {
 	control.id = id;
 	control.addEventListener('change', function () {
 		const raw = control.value;
-		if (raw === '' && !spec.required) delete owner[name];
+		if (raw === '' && (!spec.required || spec.type === 'integer')) delete owner[name];
 		else if (spec.type === 'integer') owner[name] = Number(raw);
 		else owner[name] = raw;
 		if (spec.type === 'action') {
