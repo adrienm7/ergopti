@@ -1,4 +1,4 @@
-// apps/video/src/common/scripts/prepare.mjs
+// apps/video/src/node/scripts/prepare.mjs
 //
 // Prepares everything the Remotion compositions read, from the repository's
 // own sources and never from copies:
@@ -13,7 +13,7 @@
 // writes the data file alone: a check of the data step must not hard-link
 // the repository's files into public/, since a second link to a tracked file
 // is what the macOS fixture builder refuses in the same checkout.
-// Usage: node src/common/scripts/prepare.mjs [--data-only]
+// Usage: node src/node/scripts/prepare.mjs [--data-only]
 
 import {
 	existsSync,
@@ -239,7 +239,7 @@ if (missing.length > 0) {
 const hotstrings = Object.fromEntries(
 	script.hotstrings.map((trigger) => {
 		const { output, category } = index.get(trigger);
-		if (!colors[category]) throw new Error(`No tooltip colour for category ${category}`);
+		if (!colors[category]) throw new Error(`No tooltip color for category ${category}`);
 		return [trigger, { output, category, color: colors[category] }];
 	})
 );
@@ -413,7 +413,7 @@ const menu = menuManifest.top_level.filter(onWindows).map((row) => {
 	return { id: row.id, label: menuLabel(titleKey), children: submenu ? menuRows(submenu) : [] };
 });
 if (driverBuiltLabels.size > 0) {
-	console.warn(`prepare: menu rows labelled by driver code: ${driverBuiltLabels.size}`);
+	console.warn(`prepare: menu rows labeled by driver code: ${driverBuiltLabels.size}`);
 }
 if (missingMenuKeys.size > 0) {
 	console.warn(
@@ -528,7 +528,7 @@ const data = {
 	bestOf,
 	navLayer,
 	shortcuts,
-	// The native tooltip's spec (colours, radius, padding, LLM line colours),
+	// The native tooltip's spec (colors, radius, padding, LLM line colors),
 	// so the drawn tooltips match the driver's.
 	tooltip: readToml(join(SHARED_ROOT, 'core/ui/data/tooltip/constants.toml')),
 	hotstrings

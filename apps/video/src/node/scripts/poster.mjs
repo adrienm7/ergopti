@@ -1,4 +1,4 @@
-// apps/video/src/common/scripts/poster.mjs
+// apps/video/src/node/scripts/poster.mjs
 //
 // Renders the film's poster: one still of the opening scene, once its title
 // and tagline are on screen, to the site's film folder ({site_media}/film/

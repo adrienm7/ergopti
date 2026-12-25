@@ -21,14 +21,14 @@ driver or the site shows up at the next render with no synchronization step:
 | Hotstring editor, model catalog, dashboards | The driver's real windows (`apps/ergoptia/src/_shared/ui/`), rendered live                              |
 | Data those windows show                     | `apps/site/src/web/lib/js/driverWindowHost.js`, the host module the website uses too                    |
 | Dashboard demo data                         | `<site_demo>/*_prefetch.json` (`tools/dev/site/gen-demo-metrics.cjs`)                                   |
-| Figures (2,994 hotstrings, 110 models…)     | `src/common/scripts/driver-facts.mjs`, from the driver's files                                          |
+| Figures (2,994 hotstrings, 110 models…)     | `src/node/scripts/driver-facts.mjs`, from the driver's files                                            |
 | Hotstring outputs (`pex★` → `par exemple`)  | The driver's hotstring TOML files; only the triggers live in `catalog/common/demo-script.json`          |
 | Tap-holds, action labels, gesture count     | `packages/features/tap-hold/catalog/common/defaults.toml`, `actions.toml`, `en.json`, the menu manifest |
 | Tooltip look and AI line colors             | `_shared/core/ui/data/tooltip/constants.toml`                                                           |
 | Colors, gradients, radii, fonts             | `src/common/styles/theme.css`                                                                           |
-| Music and interface sounds                  | Synthesized by `src/common/scripts/make-audio.mjs`; no licensed asset                                   |
+| Music and interface sounds                  | Synthesized by `src/node/scripts/make-audio.mjs`; no licensed asset                                     |
 
-`src/common/scripts/prepare.mjs` runs before every studio session and render. It fails
+`src/node/scripts/prepare.mjs` runs before every studio session and render. It fails
 when a demonstrated trigger, locale key or source folder no longer exists, so
 a rename in the driver cannot silently produce a wrong video.
 
@@ -56,7 +56,7 @@ not imported by other modules; it is run through the npm scripts below.
   (`apps/site/src/web/static/media/film/captions.<code>.vtt`) and the page's
   transcript; `test-video-captions` checks them.
 - `catalog/platforms/windows/scenarios.json`: the real-capture scenarios.
-- `_generated/driver-data.json`: written by `src/common/scripts/prepare.mjs`
+- `_generated/driver-data.json`: written by `src/node/scripts/prepare.mjs`
   at every run, never edited.
 
 ## Tests
@@ -98,7 +98,7 @@ npm run render
 Renders the film to `out/<asset stem>-promo.draft.mp4`, checks it for flicker
 (below), and only then moves it to `out/<asset stem>-promo.mp4`; the asset stem
 is the application's, from `manifest/products.json`, as is every name the film
-shows. `node src/common/scripts/render.mjs --out <folder>` writes elsewhere.
+shows. `node src/node/scripts/render.mjs --out <folder>` writes elsewhere.
 
 ```bash
 npm run poster
@@ -147,7 +147,7 @@ therefore, before any capture:
   redraws the window once it is idle, so charts drawn early on canvas (raw
   legend keys, half-height) reach the same final state in every tab.
 
-`src/common/scripts/check-flicker.mjs` enforces it: a picture that leaves a state for one
+`src/node/scripts/check-flicker.mjs` enforces it: a picture that leaves a state for one
 to three frames and returns to it exactly is flicker, which no real animation
 does. `npm run render` and `npm run gifs` refuse to publish a video that fails
 it; `npm run check-flicker -- <file.mp4>` checks any render. A new window or
@@ -280,4 +280,4 @@ film's order.
 
 Feature counts shown on screen (2,994 hotstrings, 110 models, 173 actions,
 335 settings, 21 languages) are the figures the sales page measures at build
-time; `src/common/scripts/prepare.mjs` reads them at every run.
+time; `src/node/scripts/prepare.mjs` reads them at every run.

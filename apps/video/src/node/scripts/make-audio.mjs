@@ -1,6 +1,6 @@
-// apps/video/src/common/scripts/make-audio.mjs
+// apps/video/src/node/scripts/make-audio.mjs
 //
-// Synthesises the film's audio into public/audio/: a soundtrack whose
+// Synthesizes the film's audio into public/audio/: a soundtrack whose
 // intensity follows the scenes of catalog/common/timeline.json, and the short
 // interface sounds the scenes trigger. Pure arithmetic, deterministic, so
 // the film needs no licensed music and re-renders identically.
@@ -87,7 +87,7 @@ function lowpass() {
 	};
 }
 
-/** Peak-normalise a buffer to a target level. */
+/** Peak-normalize a buffer to a target level. */
 function normalise(buf, level = 0.9) {
 	let peak = 0;
 	for (const v of buf) peak = Math.max(peak, Math.abs(v));

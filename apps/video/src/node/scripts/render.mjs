@@ -1,4 +1,4 @@
-// apps/video/src/common/scripts/render.mjs
+// apps/video/src/node/scripts/render.mjs
 //
 // Renders the film (the Promo composition) to <out>/<release asset name>, the
 // name manifest/paths.json release_media gives it from manifest/products.json
@@ -7,7 +7,7 @@
 // The render goes to a draft file first and becomes the final file only once
 // check-flicker passes, so a flickering film is never published. Run after
 // prepare.mjs and make-audio.mjs (npm run render does both). Usage:
-//   node src/common/scripts/render.mjs [--out <folder>]   (default: out/)
+//   node src/node/scripts/render.mjs [--out <folder>]   (default: out/)
 
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition } from '@remotion/renderer';
@@ -71,7 +71,7 @@ try {
 } finally {
 	rmSync(serveUrl, { recursive: true, force: true });
 }
-execFileSync(process.execPath, [join(VIDEO_ROOT, 'src/common/scripts/check-flicker.mjs'), draft], {
+execFileSync(process.execPath, [join(VIDEO_ROOT, 'src/node/scripts/check-flicker.mjs'), draft], {
 	stdio: 'inherit'
 });
 renameSync(draft, film);

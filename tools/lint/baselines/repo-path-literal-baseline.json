@@ -1748,7 +1748,7 @@
 		"apps/video/src/common/components/DriverWindow.tsx": {
 			"hop": 1
 		},
-		"apps/video/src/common/scripts/driver-facts.mjs": {
+		"apps/video/src/node/scripts/driver-facts.mjs": {
 			"slash": 2
 		},
 		"packages/analysis/analyzer/catalog/common/analyser_models.json": {

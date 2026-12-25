@@ -1,4 +1,4 @@
-// apps/video/src/common/scripts/action-platforms.mjs
+// apps/video/src/node/scripts/action-platforms.mjs
 
 /**
  * ==============================================================================

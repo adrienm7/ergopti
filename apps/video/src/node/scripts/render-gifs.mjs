@@ -1,10 +1,10 @@
-// apps/video/src/common/scripts/render-gifs.mjs
+// apps/video/src/node/scripts/render-gifs.mjs
 //
 // Renders the README feature GIFs: every scene flagged gif=true in
 // catalog/common/timeline.json, rendered alone from its Scene-<id> composition,
 // scaled to GIF_WIDTH, then converted with a per-clip palette by the ffmpeg
 // that Remotion ships for this platform. Usage:
-//   node src/common/scripts/render-gifs.mjs [scene-id ...]
+//   node src/node/scripts/render-gifs.mjs [scene-id ...]
 
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition } from '@remotion/renderer';
@@ -82,19 +82,15 @@ try {
 			chromiumOptions: { gl: 'angle' },
 			timeoutInMilliseconds: 60000
 		});
-		// A flickering scene never becomes a GIF (src/common/scripts/check-flicker.mjs).
-		execFileSync(
-			process.execPath,
-			[join(VIDEO_ROOT, 'src/common/scripts/check-flicker.mjs'), mp4],
-			{
-				stdio: 'inherit'
-			}
-		);
+		// A flickering scene never becomes a GIF (src/node/scripts/check-flicker.mjs).
+		execFileSync(process.execPath, [join(VIDEO_ROOT, 'src/node/scripts/check-flicker.mjs'), mp4], {
+			stdio: 'inherit'
+		});
 		// Encoded aside and moved in only within budget, so an oversized GIF never
 		// lands in the tracked folder.
 		const draft = join(WORK_DIR, `${scene.id}.gif`);
 		const gif = join(OUT_DIR, `${scene.id}.gif`);
-		// One palette per clip, error diffusion off for flat UI colours: smaller
+		// One palette per clip, error diffusion off for flat UI colors: smaller
 		// files and no crawling dither on still areas.
 		execFileSync(ffmpeg, [
 			'-y',

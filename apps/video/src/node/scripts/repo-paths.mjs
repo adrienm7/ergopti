@@ -1,4 +1,4 @@
-// apps/video/src/common/scripts/repo-paths.mjs
+// apps/video/src/node/scripts/repo-paths.mjs
 //
 // The repository's path resolver (manifest/paths.json) for this independent
 // project. It has its own package.json, so `#paths` does not resolve from

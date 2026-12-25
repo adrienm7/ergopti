@@ -1,4 +1,4 @@
-// apps/video/src/common/scripts/driver-facts.mjs
+// apps/video/src/node/scripts/driver-facts.mjs
 
 /**
  * ==============================================================================

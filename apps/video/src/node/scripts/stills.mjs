@@ -1,8 +1,8 @@
-// apps/video/src/common/scripts/stills.mjs
+// apps/video/src/node/scripts/stills.mjs
 //
 // Renders a few frames of every scene into out/stills/ for a quick visual
 // review without playing the film. Usage:
-//   node src/common/scripts/stills.mjs [scene-id ...] [--at=0.3,0.6,0.95]
+//   node src/node/scripts/stills.mjs [scene-id ...] [--at=0.3,0.6,0.95]
 
 import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';

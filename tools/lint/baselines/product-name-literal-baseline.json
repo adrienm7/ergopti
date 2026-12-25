@@ -3384,13 +3384,13 @@
 		"apps/site/src/web/static/img/logo/studio.svg": {
 			"lab": 1
 		},
-		"apps/video/src/common/scripts/driver-facts.mjs": {
+		"apps/video/src/node/scripts/driver-facts.mjs": {
 			"app": 2
 		},
-		"apps/video/src/common/scripts/prepare.mjs": {
+		"apps/video/src/node/scripts/prepare.mjs": {
 			"app": 1
 		},
-		"apps/video/src/common/scripts/render-gifs.mjs": {
+		"apps/video/src/node/scripts/render-gifs.mjs": {
 			"app": 1
 		},
 		"package.json": {
