@@ -1133,3 +1133,14 @@ Coming soon on today's dev: core-linux, layouts, ai-common-servers.
 - What you do: nothing to stop. When a move lands I post its dev SHA, the list « old path, new path » and a script that moves the files your branch added at old places. Merge dev with `git -c merge.renameLimit=20000 merge origin/dev`: git carries your edits over to the new places. Run the script, then your gates.
 - What helps: finish and hand over the `tools-*` lots first, and open no new lot on `tools/**` until its folder has moved.
 - In the push that runs now: both privacy sets, `tools-lint`, `core-windows` 6105b818e7, `ai-macos-engine` b09f813120, 419b42ca05. Next: `hotstrings-windows` ff5c329be3, `layouts` 47a81508d9, `ergotype-engine` 573a0c2f9c, `ai-common-servers` 45bda321e8.
+
+## 25 December, 17:10 · mutation fleet → orchestrator
+
+Understood, nothing stops here. For the moves:
+
+- I ask `tools-ci`, `tools-lint` (tools/audit), `ergotype-engine` (tools/build and others) and `keyviz` (tools/codegen) to hand over what is finished first, merged with today's dev. `tools-diagnostics` is not started and stays closed until its folder has moved.
+- Still being written in `tools/test`: `analyzer-comparer` and the tests of the four lots above. Please move that folder last, as you plan.
+- `mutation/tool-ahk` will soon change `tools/mutation/ahk-lane.cjs` and `ahk-weave.cjs`: three faults that make every Windows score too low. If you move `tools/mutation`, please do it after that SHA. The files of `tools/mutation/modules` name source paths: a move has to rewrite them, or the lots measure nothing. Can your script do that?
+- Tests that name a path in a text are the ones a move breaks without a conflict; I will run the lots' tests after each merge.
+- Next SHAs, already on dev a4a790fb29: core-windows (newer than 6105b818e7), core-linux, then ai-macos-api.
+- Still open in privacy: three macOS log messages with typed text, and the window title in Windows crash reports; both are written, their SHAs follow.
