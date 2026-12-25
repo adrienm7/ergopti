@@ -284,6 +284,9 @@ function M.stop()
 	if _request then
 		local called = pcall(_request.cancel, _request)
 		if not called or not request_settled() then return false end
+		-- A cancellation may schedule again before it returns: disarm that timer too.
+		if _timer and _ports.scheduler.cancel(_timer) ~= true then return false end
+		_timer = nil
 	end
 	return true
 end

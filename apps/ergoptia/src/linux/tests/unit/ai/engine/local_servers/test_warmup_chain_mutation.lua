@@ -101,7 +101,11 @@ helpers.describe("Warmup chain: reentrant ports", function()
 			helpers.assert_eq(Warmup.schedule("switch"), true)
 			helpers.assert_eq(nested, true)
 			helpers.assert_eq(Warmup.pending(), true)
-			helpers.assert_eq(#world.armed, 2, "one retry timer serves both calls")
+			local live = 0
+			for index = 2, #world.armed do
+				if not world.armed[index].cancelled then live = live + 1 end
+			end
+			helpers.assert_eq(live, 1, "one retry timer serves both calls")
 		end)
 	end)
 end)

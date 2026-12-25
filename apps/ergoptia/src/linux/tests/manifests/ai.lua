@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.local_servers.test_warmup_stop_reentry",
 	"tests.unit.ai.engine.local_servers.test_runtime_composition_mutation",
 	"tests.unit.ai.engine.local_servers.test_model_profile_mutation",
 	"tests.unit.ai.engine.local_servers.test_runtime_source_mutation",
