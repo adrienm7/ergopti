@@ -707,6 +707,34 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "the tone generation is only ever compared for equality, so any step that changes it reads the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_error_messages.lua",
+			"source": "return M.for_result({ ok = false, error = result.error, install_failure = evidence })",
+			"original": "false",
+			"replacement": "true",
+			"reason": "for_result() reads only install_failure from its argument, never ok"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "if tag then aliases[#aliases + 1] = normalise_model_name(tag) end",
+			"original": "tag",
+			"replacement": "true",
+			"reason": "without a tag, the alias added is the empty name, which find_model() never matches"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "return nil, nil",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "return nil, nil and return nil give a caller the same two values"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "if not catalogue then return \"basic\" end",
+			"original": "not catalogue",
+			"replacement": "false",
+			"reason": "the policy is nil whenever the catalogue is, and recommend_from() answers basic for a missing policy"
 		}
 	]
 }
