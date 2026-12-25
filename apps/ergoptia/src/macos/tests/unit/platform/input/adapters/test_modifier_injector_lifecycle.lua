@@ -40,7 +40,7 @@ local function check_refused_arm(hooks, cause)
 		helpers.assert_true(world.logger.count("error", cause) >= 1, "the report names the cause: " .. cause)
 		for _, tap in ipairs(world.eventtap.taps) do
 			local event = key()
-			tap.handler(event)
+			helpers.assert_eq(tap.handler(event), false, "a refused tap lets the key pass")
 			helpers.assert_eq(event.writes, 0, "a refused tap changes nothing")
 		end
 		world.eventtap.hooks = {}
@@ -131,6 +131,7 @@ local function check_retained(cause, break_tap)
 		tap.handler(event)
 		helpers.assert_eq(event.writes, 0, "a kept tap is silent")
 		helpers.assert_eq(world.injector.arm({ ctrl = true }), false, "no second tap while the first may be live")
+		helpers.assert_eq(world.logger.count("error", "refusing a successor arm"), 1)
 		helpers.assert_eq(#world.eventtap.taps, 1)
 		helpers.assert_eq(world.injector.is_armed(), false)
 		repair()
@@ -219,8 +220,57 @@ helpers.describe("modifier injector: a tap that cannot be driven", function()
 			world.eventtap.taps[1].enabled = false
 			world.eventtap.hooks.stop = EventTap.REFUSALS.answers_nothing
 			helpers.assert_eq(world.injector.arm({ ctrl = true }), false)
+			helpers.assert_eq(world.logger.count("error", "could not be released"), 1)
 			helpers.assert_eq(world.injector.is_armed(), false)
 			helpers.assert_eq(#world.eventtap.taps, 1)
+		end)
+	end)
+
+	helpers.it("names the state query a starting tap does not have", function()
+		with_injector(function(world)
+			world.eventtap.hooks.start = function(tap)
+				tap.enabled, tap.isEnabled = true, nil
+				return tap
+			end
+			helpers.assert_eq(world.injector.arm({ cmd = true }), false)
+			local named = 0
+			for _, line in ipairs(world.logger.lines) do
+				if line.text:find("did not commit", 1, true) and line.text:find("isEnabled is unavailable", 1, true) then
+					named = named + 1
+				end
+			end
+			helpers.assert_eq(named, 1, "the refused start gives its cause")
+		end)
+	end)
+end)
+
+helpers.describe("modifier injector: a successor armed inside a native step", function()
+	helpers.it("keeps the arm made while the former tap stopped", function()
+		with_injector(function(world)
+			world.injector.arm({ cmd = true })
+			world.eventtap.hooks.stop = function(tap)
+				world.eventtap.hooks.stop, tap.enabled = nil, false
+				helpers.assert_eq(world.injector.arm({ ctrl = true }), true)
+				return tap
+			end
+			helpers.assert_eq(world.injector.disarm(), true)
+			helpers.assert_eq(world.injector.is_armed(), true, "the successor is not forgotten")
+			helpers.assert_eq(world.eventtap.taps[2].enabled, true)
+		end)
+	end)
+
+	helpers.it("keeps the arm made while its own tap started", function()
+		with_injector(function(world)
+			world.eventtap.hooks.start = function(tap)
+				world.eventtap.hooks.start = nil
+				world.injector.disarm()
+				helpers.assert_eq(world.injector.arm({ ctrl = true }), true)
+				tap.enabled = true
+				return tap
+			end
+			helpers.assert_eq(world.injector.arm({ cmd = true }), false, "the outer arm lost its tap")
+			helpers.assert_eq(world.injector.is_armed(), true)
+			helpers.assert_eq(world.eventtap.taps[2].enabled, true, "the successor stays live")
 		end)
 	end)
 end)

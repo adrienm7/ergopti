@@ -7,6 +7,8 @@
 --- start and stop as Hammerspoon does, and can be made to refuse any step.
 --- ==============================================================================
 
+local World = require("tests.support.platform.input_adapters_world")
+
 local M = {}
 
 -- What a tap does instead of its healthy step, by the case that names it.
@@ -43,6 +45,17 @@ function M.make()
 	end
 
 	return eventtap
+end
+
+--- Runs a case over a fresh keyboard hook with no application in front.
+--- @param callback function Receives the hook, the fake eventtap and the logger.
+function M.with_keyboard_hook(callback)
+	local eventtap = M.make()
+	World.with_adapter("platform.input.keyboard_hook", { hs = {
+		eventtap = eventtap,
+		application = { frontmostApplication = function() return nil end },
+		timer = { secondsSinceEpoch = function() return 0 end },
+	} }, function(hook, logger) callback(hook, eventtap, logger) end)
 end
 
 return M
