@@ -99,7 +99,7 @@ _SDC_AdviceRefusals() {
 	AssertEqual(Owners, Advise("recommended", Rows, Good, 0))
 	Malformed := "TypeError: Hotstring scope delay group is malformed."
 	for Group in ["rolls", Map("sections", ["hc"], "bundled", 1), Map("id", 1, "sections", ["hc"], "bundled", 1),
-		_SDC_Group("", ["hc"]), Map("id", "rolls", "bundled", 1), _SDC_Group("rolls", "hc"),
+		_SDC_Group("", ["hc"]), Map("id", "rolls", "bundled", 1), Map("id", "rolls", "sections", ["hc"]), _SDC_Group("rolls", "hc"),
 		_SDC_Group("rolls", ["hc"], "1"), _SDC_Group("rolls", ["hc"], 2),
 		_SDC_Group("rolls", ["hc"], -1)]
 		AssertEqual(Malformed, Advise("recommended", Rows, [Group]), "malformed group " . A_Index)

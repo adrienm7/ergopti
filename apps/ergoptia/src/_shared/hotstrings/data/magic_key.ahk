@@ -39,7 +39,7 @@ MagicKeyRules(Data) {
 		throw TypeError("Magic key rules: the layout families are missing.")
 	for Family in Families {
 		if !(Family is Map) || !(Family.Get("base", 0) is Map) || Family["base"].Count == 0
-				|| !(Family.Get("default_char", "") is String) || Family["default_char"] == ""
+				|| !(Family.Get("default_char", 0) is String) || Family["default_char"] == ""
 			throw TypeError("Magic key rules: a layout family lacks its base keys or magic key.")
 	}
 	Keys := Data.Get("literal_marker_keys", 0)

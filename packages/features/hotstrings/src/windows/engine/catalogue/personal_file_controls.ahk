@@ -50,7 +50,9 @@ class PersonalFileControls {
 					throw Error("The personal source receipt changed during discovery.")
 			}
 			catch {
-				Pack["unreadable"] := true
+				; A file in another encoding reads as no text: its reason is that, not
+				; what the parser would say of the missing text.
+				Pack["unreadable"] := true, Pack["content"] := ""
 			}
 			Candidates.Push(Candidate)
 		}
