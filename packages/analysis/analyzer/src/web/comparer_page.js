@@ -4034,8 +4034,8 @@
 
 		/** Opens a layout's details in « One layout ». */
 		function showDetails(id) {
+			// The frame drops a comparison of the layout with itself as it is redrawn.
 			state.details = id;
-			if (state.versus === id) state.versus = null;
 			chooseTab(DETAILS_TAB, false);
 			$('la-frame').scrollIntoView({ block: 'nearest' });
 		}
@@ -4049,13 +4049,16 @@
 			const extent = Math.max(...entries.map(([, v]) => Math.abs(v)), 1e-9);
 			for (const [label, value] of entries) {
 				const track = el('td', 'la-chart-track la-signed');
-				const bar = el('span', value >= 0 ? 'la-bar la-bar-gain' : 'la-bar la-bar-loss');
+				// An entry is never zero (the contributions leave those out).
+				// Stryker disable next-line EqualityOperator: `>` and `>=` agree without a zero.
+				const gain = value > 0;
+				const bar = el('span', gain ? 'la-bar la-bar-gain' : 'la-bar la-bar-loss');
 				const width = (Math.abs(value) / extent) * 50;
 				// A loss grows leftwards from the middle.
 				bar.style.left = `${50 + Math.min(0, value / extent) * 50}%`;
 				bar.style.width = `${width}%`;
 				track.append(bar);
-				const text = withUnit(`${value > 0 ? '+' : ''}${format(value, digits)}`, unit);
+				const text = withUnit(`${gain ? '+' : ''}${format(value, digits)}`, unit);
 				const row = barRow(label, track, text);
 				row.title = `${label}: ${text}`;
 				box.append(row);
@@ -4351,7 +4354,7 @@
 			const thead = el('thead');
 			thead.append(head);
 			const tbody = el('tbody');
-			for (const row of rows.slice().sort((a, b) => Math.abs(b.value) - Math.abs(a.value))) {
+			for (const row of rows.sort((a, b) => Math.abs(b.value) - Math.abs(a.value))) {
 				const tr = el('tr');
 				const th = el('th', 'la-keys', keyText(layout, row.code));
 				th.scope = 'row';
@@ -4359,7 +4362,7 @@
 				tr.append(
 					th,
 					el('td', '', row.where),
-					el('td', '', row.finger ? t(`layout_analysis.finger.${row.finger}`) : ''),
+					el('td', '', t(`layout_analysis.finger.${row.finger}`)),
 					el('td', '', written)
 				);
 				tbody.append(tr);
