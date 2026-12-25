@@ -28,7 +28,8 @@
 				"!**/encryptor*.lua"
 			],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua"
+				"{ergoptia.macos}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua",
+				"{ergoptia.macos}/tests/unit/platform/system/test_accessibility_copies*.lua"
 			]
 		}
 	],
