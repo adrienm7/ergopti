@@ -62,6 +62,7 @@ return {
 	"tests.unit.core.lifecycle.driver_control.test_driver_control_native",
 	"tests.unit.core.lifecycle.driver_control.test_driver_control_session",
 	"tests.unit.core.lifecycle.reload.test_daemon_restart_contract",
+	"tests.unit.core.lifecycle.reload.test_reload_owner_answers",
 	"tests.unit.core.lifecycle.reload.test_reload_owner_contract",
 	"tests.unit.core.lifecycle.reload.test_restart_pause_contract",
 	"tests.unit.core.lifecycle.runtime.test_libuv_receipts",
