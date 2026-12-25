@@ -365,3 +365,14 @@ test('a method started again after its pass is not qualified', () => {
 		[1, 0, 14, false]
 	);
 });
+
+test('a method started again after its pass is not qualified', () => {
+	const lines = h.run({ [SUITE]: METHODS }, { root: 'All tests' });
+	const at = lines.findIndex((line) => line.includes(`${FIRST}]' passed`));
+	lines.splice(at + 1, 0, `Test Case '${darwin(FIRST)}' started.`);
+	const result = judge(h.text(lines));
+	assert.deepEqual(
+		[result.duplicate, result.ordering, result.passed, result.own_qualified],
+		[1, 0, 14, false]
+	);
+});

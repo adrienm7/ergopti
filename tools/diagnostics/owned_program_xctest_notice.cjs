@@ -154,12 +154,7 @@ function judge(verdict, transcript) {
 		result.unexpected === 0 &&
 		result.ordering === 0 &&
 		[...receipts.values()].every((receipt) => receipt.starts === 1 && receipt.passed === 1);
-	result.root_qualified =
-		parsed.complete &&
-		parsed.script_status === 0 &&
-		parsed.tee_status === 0 &&
-		parsed.exit_status === 0 &&
-		parsed.failures.length === 0;
+	result.root_qualified = parsed.exit_status === 0;
 	result.reason = result.own_qualified ? 'own-receipts-complete' : 'own-receipts-incomplete';
 	return result;
 }

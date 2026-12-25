@@ -36,7 +36,10 @@ test('the command line refuses other argument shapes', (t) => {
 	for (const args of [four.slice(0, 3), [...four, 'x'], [...four, '--other', log]]) {
 		const result = h.cli('managed_http_pac_xctest_evidence.cjs', args);
 		assert.equal(result.status, 1, args.join(' '));
-		assert.match(result.stderr, /Exact native PAC transcript and pipeline statuses required\./);
+		assert.match(
+			result.stderr,
+			/^Error: Exact native PAC transcript and pipeline statuses required\./m
+		);
 		assert(!fs.existsSync(directory + '/v'));
 	}
 });
