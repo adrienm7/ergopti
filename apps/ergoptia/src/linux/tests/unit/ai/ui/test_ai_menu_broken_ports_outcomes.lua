@@ -21,7 +21,7 @@ local with_log = World.with_log
 --- Builds the menu while `name` cannot be required.
 local function without_module(name, body)
 	local preload = package.preload[name]
-	local ok, err = pcall(with_log, function(lines, logged)
+	local ok, err = pcall(with_log, function(logged, lines)
 		with_menu({ before = function()
 			package.loaded[name] = nil
 			package.preload[name] = function() error("absent in this case") end
