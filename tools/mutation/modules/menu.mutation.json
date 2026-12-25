@@ -22,5 +22,83 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "local _glib_wait = { native = nil, context = nil, fds = nil, capacity = 0, count = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "count is written by the wait query before anything reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "if not ok_cdef and not tostring(cdef_err):find(\"redefin\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "return \"plain\"",
+			"original": "\"plain\"",
+			"replacement": "nil",
+			"reason": "The plain row kind is only compared with another result of the same function."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "return \"plain\"",
+			"original": "\"plain\"",
+			"replacement": "\"\"",
+			"reason": "The plain row kind is only compared with another result of the same function."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "for index = 1, 2 do",
+			"original": "2",
+			"replacement": "3",
+			"reason": "fill_ids holds two entries at most; a third slot is nil and skipped."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "image_failure(\"type:\" .. type(image), \"Menu row '%s' carries a %s image, not a PNG path; it is shown without it.\",",
+			"original": "\"type:\"",
+			"replacement": "\"\"",
+			"reason": "The key only needs to differ from the file: and export: keys, which it does without prefix."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "_menu_actions = {}",
+			"original": "_menu_actions = {}",
+			"replacement": "do end",
+			"reason": "Action ids are never reused, so keeping the released ids only clears nothing twice."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/menu.lua",
+			"source": "local _icon_missing = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is assigned by the icon lookup before every read."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/menu.lua",
+			"source": "_backend = nil",
+			"original": "_backend = nil",
+			"replacement": "do end",
+			"reason": "The backend is already nil on this path: it is only set after the step that failed."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/menu.lua",
+			"source": "_description = nil",
+			"original": "_description = nil",
+			"replacement": "do end",
+			"reason": "The description is assigned again before the next comparison once a tray is shown."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/status_notifier_host.lua",
+			"source": "if not ok_cdef and not tostring(cdef_err):find(\"redefin\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+		}
+	]
 }
