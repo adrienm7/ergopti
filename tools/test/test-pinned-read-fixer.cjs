@@ -82,6 +82,26 @@ const CASES = {
 			readSite('', 'text', 'core/beta.lua', BETA),
 		converted: 2
 	},
+	'a refused read beside a converted one': {
+		text:
+			'local a = io.open(root .. "core/twin.lua", "r")\n' +
+			'local x = a:read("*a")\n' +
+			'local b = io.open(root .. "core/gamma.lua", "r")\n' +
+			'local y = b:read("*a")\n' +
+			'local c = io.open(root .. "core/absent.lua", "r")\n' +
+			'local z = c:read("*a")\n',
+		fixed:
+			'local a = io.open(root .. "core/twin.lua", "r")\n' +
+			'local x = a:read("*a")\n' +
+			readSite('', 'y', 'core/gamma.lua', GAMMA) +
+			'local c = io.open(root .. "core/absent.lua", "r")\n' +
+			'local z = c:read("*a")\n',
+		converted: 1,
+		blocked: [
+			'core/twin.lua [no declaration or constant unique to it]',
+			'core/absent.lua [no declaration or constant unique to it]'
+		]
+	},
 	'a helper and its wrapper': {
 		text:
 			'\tlocal function read_source(rel, marker)\n' +

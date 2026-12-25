@@ -338,36 +338,28 @@ function convertFile(driver, file, apply) {
 	let converted = 0;
 
 	for (const shape of SHAPES) {
-		// The loop advances by neutralising each occurrence it refuses, which must
-		// happen on a SCRATCH copy only. Doing it on `src` wrote the sentinel to
-		// disk for any file holding both a convertible and a refused read.
-		let scan = src;
-		for (let m = scan.match(shape.re); m; m = scan.match(shape.re)) {
-			const indent = m[shape.indent];
-			const relTarget = moduleOf(m[shape.quoted]);
-			const srcVar = m[shape.srcVar];
-			const skip = `${indent}local __PINNED_UNRESOLVED__ = true\n`;
-
+		// Each match is judged and rewritten where it stands: a refused read stays.
+		src = src.replace(new RegExp(shape.re, 'g'), (...match) => {
+			const indent = match[shape.indent];
+			const relTarget = moduleOf(match[shape.quoted]);
+			const srcVar = match[shape.srcVar];
 			const selector = uniqueSelectorFor(driver, relTarget);
 			if (!selector) {
 				blocked.push(`${relTarget} [no declaration or constant unique to it]`);
-				scan = scan.replace(shape.re, skip);
-				continue;
+				return match[0];
 			}
-
+			converted += 1;
 			// No `if not src then return end` tail: assert_true raises, so the guard
 			// could never run — and at file scope a bare `return` would end the chunk
 			// and silently drop every test declared below it.
-			const replacement =
+			return (
 				`${indent}-- Selected by a declaration unique to ${relTarget} rather than by\n` +
 				`${indent}-- path, so moving or splitting the module cannot turn this invariant\n` +
 				`${indent}-- into a path error.\n` +
 				`${indent}local ${srcVar} = helpers.read_driver_source(${JSON.stringify(selector)})\n` +
-				`${indent}helpers.assert_true(${srcVar} ~= nil, "${relTarget} source must be locatable")\n`;
-			src = src.replace(shape.re, replacement);
-			scan = scan.replace(shape.re, skip);
-			converted += 1;
-		}
+				`${indent}helpers.assert_true(${srcVar} ~= nil, "${relTarget} source must be locatable")\n`
+			);
+		});
 	}
 
 	const viaHelper = convertHelpers(driver, src, blocked);
