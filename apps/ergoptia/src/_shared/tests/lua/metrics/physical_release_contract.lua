@@ -69,6 +69,7 @@ local function interval_cases(helpers)
 			helpers.assert_eq(Interval.permits(seen({ 1, true }, { 21, false }), 10, 20), true, "after the release")
 			helpers.assert_eq(Interval.permits(seen({ 1, true }, { 15, "yes" }), 10, 20), false)
 			helpers.assert_eq(Interval.permits(seen({ 1, "yes" }), 10, 20), false, "only true allows")
+			helpers.assert_eq(Interval.permits(seen({ 1, true }, { 15, true }, { 20, true }), 10, 20), true)
 		end)
 	end)
 end

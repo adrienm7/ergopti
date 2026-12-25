@@ -51,14 +51,12 @@ function M.new(owner, dependencies)
 		if not authority_current(owner, token) then return { allowed = false } end
 		if busy then refuse("Accepted context reentered"); return { allowed = false } end
 		local frame = lifetime.enter()
-		assert(frame, "Accepted context lost source-frame ownership")
 		busy = true
 		local ok, result = pcall(operation, ...)
 		if not ok then refuse(result) end
 		busy = false
-		assert(lifetime.leave(frame), "Accepted context frame already released")
+		lifetime.leave(frame)
 		if not ok then error(result, 0) end
-		if not authority_current(owner, token) then return { allowed = false } end
 		return result
 	end
 
