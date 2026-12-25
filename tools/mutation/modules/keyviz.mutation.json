@@ -27,6 +27,20 @@
 			"reason": "Every non-mark Hangul code point has a Hangul first code point under NFD (checked over all of Unicode), which no earlier width class matches, so it gets the same 0.92 either way."
 		},
 		{
+			"file": "{keyviz}/src/common/action_legend.js",
+			"source": "if (index === 0) return [];",
+			"original": "index === 0",
+			"replacement": "false",
+			"reason": "Only a word that starts with a soft hyphen gains a break, a lone hyphen. It is the shortest start, so any other fitting break is taken first; without one, the rest has no fitting break either and the line stays refused."
+		},
+		{
+			"file": "{keyviz}/src/common/action_legend.js",
+			"source": "y: middle + (index - (lines.length - 1) / 2) * size * ACTION.lineHeight,",
+			"original": "*",
+			"replacement": "/",
+			"reason": "ACTION.lineHeight is 1, so multiplying and dividing by it give the same place."
+		},
+		{
 			"file": "{keyviz}/src/common/geometries/build.js",
 			"source": "const owner = key.code !== undefined ? FINGER_OF.get(key.code) : undefined;",
 			"original": "key.code !== undefined",
@@ -228,6 +242,13 @@
 			"original": "!button",
 			"replacement": "false",
 			"reason": "refocus only runs with a focusId that render() kept among the view's keys, and every view key is drawn with a .keyviz-button."
+		},
+		{
+			"file": "{keyviz}/src/web/mount.js",
+			"source": "apply(nextLayerState(state.model, state.layerState, { escape: true }, overlays()), false);",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A focused key holds the tab stop the drawing or the magnifier marked, so it is drawn again and line 680 focuses the new one; refocus then only repeats that focus."
 		},
 		{
 			"file": "{keyviz}/src/web/press.js",
