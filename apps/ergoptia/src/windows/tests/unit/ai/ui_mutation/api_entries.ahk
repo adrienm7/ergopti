@@ -24,3 +24,4 @@
 #Include api_entries/test_api3_owner.ahk
 #Include api_entries/test_api3_page.ahk
 #Include api_entries/test_api3_source.ahk
+#Include api_entries/test_apikill_edges.ahk
