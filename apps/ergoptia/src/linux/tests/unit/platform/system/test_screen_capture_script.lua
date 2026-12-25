@@ -131,6 +131,8 @@ helpers.describe("capture script: a region with one interactive tool", function(
 		helpers.assert_eq(shoot("region", { maim = "echo 'Selection was cancelled' >&2; exit 1" }).code, CANCELLED)
 		helpers.assert_eq(shoot("region", { maim = "echo 'Failed to open X display' >&2; exit 5" }).code, 1)
 		helpers.assert_eq(shoot("region", {}).code, NO_TOOL)
+		local whole = shoot("region", { grim = DRAWS }, WAYLAND)
+		helpers.assert_eq({ whole.code, whole.calls, whole.picture }, { NO_TOOL, {}, nil }, "the whole screen is not taken for a region")
 	end)
 end)
 

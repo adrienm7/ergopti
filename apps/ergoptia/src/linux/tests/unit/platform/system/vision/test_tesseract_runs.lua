@@ -67,7 +67,7 @@ helpers.describe("tesseract runs: availability and languages", function()
 			helpers.assert_eq(answers, { { { "eng", "fra" } }, { { "eng", "fra" } } })
 			helpers.assert_eq(runs, { { program = helpers.program("tesseract"), args = { "--list-langs" },
 				options = { timeout_ms = Timings.ms("screen_vision", "ocr_timeout_ms") } } })
-			helpers.assert_eq(log.levels(), "info")
+			helpers.assert_eq({ log.levels(), log[1].tag }, { "info", "platform.system.vision.tesseract_ocr" })
 		end)
 	end)
 

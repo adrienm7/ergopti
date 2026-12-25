@@ -10,7 +10,7 @@
 local M = {}
 
 --- Runs a body with io.open watched.
---- @param disk table { full = "write"|"close"|nil: the call that reports a full disk }
+--- @param disk table { full = "write"|"first write"|"close"|nil: the call that reports a full disk }
 --- @param body function
 --- @return integer open How many files the body left open.
 function M.watch(disk, body)
@@ -22,7 +22,9 @@ function M.watch(disk, body)
 		local proxy = {}
 		function proxy.read(_, ...) return file:read(...) end
 		function proxy.write(_, ...)
-			if disk.full == "write" then return nil, "No space left on device", 28 end
+			local first = not proxy.written
+			proxy.written = true
+			if disk.full == "write" or disk.full == "first write" and first then return nil, "No space left on device", 28 end
 			assert(file:write(...))
 			return proxy
 		end

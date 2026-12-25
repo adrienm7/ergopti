@@ -30,7 +30,10 @@ local function counting_logger()
 	local logger = helpers.make_logger_stub()
 	local lines = { info = {}, warn = {} }
 	for level, kept in pairs(lines) do
-		logger[level] = function(_, template, ...) kept[#kept + 1] = template:format(...) end
+		logger[level] = function(tag, template, ...)
+			helpers.assert_eq(tag, "platform.focus.compositor_focus", "each line names its module")
+			kept[#kept + 1] = template:format(...)
+		end
 	end
 	return logger, lines
 end
@@ -111,6 +114,8 @@ helpers.describe("focus source: the records it admits", function()
 			{ loaded = false, answered = true } },
 		{ "an extension's state", { kind = "extension", state = "unknown", silent = true }, "extension",
 			{ state = "unknown", silent = true } },
+		{ "an extension GNOME Shell did not answer for", { kind = "extension", state = "unanswered", silent = false }, "extension",
+			{ state = "unanswered", silent = false } },
 		{ "a window without a process", focus({}), "focus", { class = "c", title = "t", id = "1" } },
 		{ "the first process id", focus({ pid = 1 }), "focus", { class = "c", title = "t", id = "1", pid = 1 } },
 		{ "the last process id", focus({ pid = 2147483647 }), "focus",
@@ -347,5 +352,124 @@ helpers.describe("focus source: a worker that does not serve", function()
 				helpers.assert_eq({ source.stop(), worker.cancelled }, { case[3], case[4] })
 			end, worker)
 		end
+	end)
+end)
+
+
+
+
+-- ======================================
+-- ======================================
+-- ======= 5/ What It Logs ==============
+-- ======================================
+-- ======================================
+
+local Identifiers = require("core.text.engine.identifiers")
+local APP, NAME = Identifiers.app.display_name, Identifiers.product_names.app .. " focus"
+
+--- One extension record as the worker writes it.
+local function extension(state, silent)
+	return ('{"kind":"extension","state":"%s","silent":%s}\n'):format(state, tostring(silent == true))
+end
+
+--- The lines a started source logs for what its worker says.
+local function logged(family, ...)
+	local kept
+	local said = { ... }
+	with_source(family, function(source, worker, lines)
+		source.start()
+		for _, text in ipairs(said) do worker.say(text) end
+		kept = lines
+	end)
+	return kept
+end
+
+helpers.describe("focus source: the line of its start and of its failure", function()
+	helpers.it("(wayland-desktop-focus) says whose reports it hears, and where", function()
+		local cosmic = '{"kind":"ready","protocol":2}\n'
+		for _, case in ipairs({ { "gnome", READY, "GNOME Shell focus reports on " .. Focus.BUS_NAME },
+			{ "kde", cosmic, "KWin focus reports on " .. Focus.BUS_NAME },
+			{ "cosmic", cosmic, "cosmic-comp focus reports on zcosmic_toplevel_info_v1 version 2" } }) do
+			helpers.assert_eq(logged(case[1], case[2]), { info = { "Listening for " .. case[3] .. "." }, warn = {} })
+		end
+	end)
+
+	helpers.it("(wayland-desktop-focus) says why there is none", function()
+		local function unavailable(reason)
+			return { "GNOME Shell focus reports unavailable (" .. reason .. ") — per-application rules are inactive for this session." }
+		end
+		for _, case in ipairs({ { "malformed worker record", "broken\n" }, { "malformed worker record", "\n" },
+			{ "duplicate worker readiness", READY .. READY }, { "focus report before readiness", FOCUS },
+			{ "worker line exceeds its bound", (" "):rep(8193) } }) do
+			helpers.assert_eq(logged("gnome", case[2]).warn, unavailable(case[1]))
+		end
+		helpers.assert_true(logged("kde", READY .. extension("active")).warn[1]:find("(extension record off GNOME)", 1, true) ~= nil)
+		local worker = fake_worker()
+		worker.start = function() end
+		with_source("gnome", function(source, _, lines)
+			source.start()
+			helpers.assert_eq(lines.warn, unavailable("worker dispatch refused"))
+		end, worker)
+		local logger, lines = counting_logger()
+		with_modules({ ["core.logger.engine.shim"] = logger }, function()
+			Focus.new({ family = "gnome", command = function() error("no interpreter", 0) end }).start()
+		end)
+		helpers.assert_eq(lines.warn, unavailable("worker command unavailable: no interpreter"))
+	end)
+
+	helpers.it("(wayland-desktop-focus) says nothing of a dispatch its owner stopped", function()
+		local worker, session = fake_worker(), nil
+		worker.start = function() session.stop() end
+		with_source("gnome", function(source, _, lines)
+			session = source
+			helpers.assert_eq({ source.start(), source.status(), lines.warn }, { false, "stopped", {} })
+		end, worker)
+	end)
+end)
+
+helpers.describe("focus source: the line of the desktop's own script", function()
+	helpers.it("(text-automation-visible) says whether KWin runs it, and where to enable it", function()
+		helpers.assert_eq(logged("kde", READY, '{"kind":"script","loaded":true,"answered":true}\n').info[2], "KWin runs the " .. NAME .. " script.")
+		for answered, state in pairs({ [true] = "not_loaded", [false] = "unanswered" }) do
+			local lines = logged("kde", READY, '{"kind":"script","loaded":false,"answered":' .. tostring(answered) .. "}\n")
+			helpers.assert_eq({ #lines.info, lines.warn }, { 1, { "KWin does not run the " .. NAME .. " script (" .. state
+				.. "): the focused application stays unknown, so per-application rules and the password-app list cannot apply. Enable '"
+				.. NAME .. "' in System Settings > Window Management > KWin Scripts." } })
+		end
+	end)
+
+	helpers.it("(gnome-focus-extension) says what keeps the extension silent, once, and that it recovered, once", function()
+		local uuid = Focus.GNOME_EXTENSION_UUID
+		for problem, hint in pairs({
+			absent = "GNOME Shell has not loaded the extension " .. uuid
+				.. ": log out and back in after an install, otherwise reinstall " .. APP .. " outside Flatpak",
+			inactive = "the extension is installed but disabled: enable it in the Extensions app or with 'gnome-extensions enable " .. uuid .. "'",
+			out_of_date = "GNOME Shell refuses the extension for this Shell version: update " .. APP .. ", then log out and back in",
+			error = "GNOME Shell failed to load the extension: 'gnome-extensions info " .. uuid .. "' and the gnome-shell journal name the error",
+			silent = "GNOME Shell sent no report although its name was taken: log out and back in so the Shell loads the installed extension",
+		}) do
+			local state = problem == "silent" and "active" or problem
+			local record = extension(state, problem == "silent")
+			local lines = logged("gnome", READY, record, record, FOCUS, FOCUS)
+			helpers.assert_eq(lines.warn, { "GNOME Shell's " .. NAME .. " extension sends no focus report (" .. problem .. ", state " .. state .. "): "
+				.. hint .. ". Per-application rules, the password-app list and the layout switch stay inactive until it does." })
+			helpers.assert_eq({ #lines.info, lines.info[2] },
+				{ 2, "GNOME Shell's " .. NAME .. " extension reports focus again (after " .. problem .. ")." })
+		end
+	end)
+
+	helpers.it("(gnome-focus-extension) says that it is there, and no recovery without a problem", function()
+		local lines = logged("gnome", READY, extension("active"), FOCUS)
+		helpers.assert_eq({ lines.warn, #lines.info, lines.info[2] }, { {}, 2, "GNOME Shell reports the " .. NAME .. " extension active." })
+	end)
+
+	helpers.it("(gnome-focus-extension) names no problem of a source that failed", function()
+		with_source("gnome", function(source, worker)
+			source.start()
+			worker.say(READY .. extension("absent"))
+			helpers.assert_eq(source.extension_problem(), "absent")
+			worker.say("broken\n")
+			helpers.assert_eq(source.extension_problem(), nil)
+		end)
 	end)
 end)
