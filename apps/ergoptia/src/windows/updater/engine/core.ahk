@@ -1761,13 +1761,13 @@ Updater_BuildIdentity() {
 	return Identity
 }
 
-; Strips a leading "v" so "v2.1.2" and "2.1.2" compare equal.
+; Strips the blanks and a leading "v" or "V" so "v2.1.2" and "2.1.2" compare equal.
 ; GitHub tag_name always carries the prefix; BUNDLE_VERSION is stamped without
 ; it (the CI strips it with `${tag#v}`). Without this normalisation the
 ; background poller fires a spurious "update available" notification even when
 ; the user is already on the latest release.
 _Updater_NormalizeTag(Tag) {
-	return (SubStr(Tag, 1, 1) == "v") ? SubStr(Tag, 2) : Tag
+	return RegExReplace(Trim(Tag, " `t`r`n"), "^[vV]")
 }
 
 ; Semver helpers — canonical algorithm in _shared/updater/data/version.js.
