@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-ollama-reuse-command.cjs",
 				"{tools.test}/test-ci-pack-package.cjs",
 				"{tools.test}/test-ci-download-policy.cjs",
 				"{tools.test}/test-ci-playwright-command.cjs",

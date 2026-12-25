@@ -1842,6 +1842,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-pack-package.cjs"],
 			"repro": "npm run test:ci-pack-package"
+		},
+		{
+			"id": "tools-ci-ci-ollama-reuse-command",
+			"ordinal": 1137,
+			"name": "the macOS build installs, writes and says exactly which managed Ollama inputs it uses",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-ollama-reuse-command.cjs"],
+			"repro": "npm run test:ci-ollama-reuse-command"
 		}
 	]
 }
