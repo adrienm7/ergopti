@@ -139,7 +139,7 @@ function M.create(journal_path, overrides)
 		local encoded, encode_detail = codec.encode({
 			version = VERSION,
 			phase = phase,
-			entries = phase == "cleared" and {} or copy_entries(entries),
+			entries = copy_entries(entries),
 		})
 		if type(encoded) ~= "string" or encoded == "" then
 			return nil, tostring(encode_detail or "JSON encoding returned no bytes")
@@ -176,19 +176,6 @@ function M.create(journal_path, overrides)
 		return record, "ok"
 	end
 
-	local function same_entries(left, right)
-		left, right = copy_entries(left), copy_entries(right)
-		if #left ~= #right then return false end
-		for index, entry in ipairs(left) do
-			local other = right[index]
-			if entry.path ~= other.path or entry.backup ~= other.backup
-				or entry.existed ~= other.existed then return false end
-			if entry.existed == true and (entry.identity.dev ~= other.identity.dev
-				or entry.identity.ino ~= other.identity.ino) then return false end
-		end
-		return true
-	end
-
 	local function transition(expected_phase, next_phase, next_entries)
 		-- Only the owner that prepared (or just read) the journal holds its
 		-- entries: a marker from any other would publish an empty recovery list.
@@ -210,12 +197,9 @@ function M.create(journal_path, overrides)
 			owner.current_record = { version = VERSION, phase = next_phase, entries = copy_entries(next_entries) }
 			return true
 		end
-		-- Preserve a late-mutation postcondition so the exact inverse can still run.
-		local observed, status = read_disk()
-		if status == "ok" and observed.phase == next_phase
-			and same_entries(observed.entries, next_entries) then
-			owner.current_record = observed
-		end
+		-- A refused write may still have landed: reading adopts the journal now on
+		-- disk, so that the exact inverse can still run.
+		read_disk()
 		return false, tostring(write_ok and write_detail or written)
 	end
 

@@ -84,7 +84,6 @@ local MISSING_PREFIX = "missing path prefix: "
 local MANAGED_PATHS_ENV = "ERGOPTI_PATHS_FILE"
 local _managed_paths_file = os.getenv(MANAGED_PATHS_ENV)
 if type(_managed_paths_file) ~= "string"
-		or _managed_paths_file == ""
 		or _managed_paths_file:sub(1, 1) ~= "/" then
 	_managed_paths_file = nil
 end
@@ -98,7 +97,9 @@ local LOGS_DIR_KEY   = AppDirs.override_key
 -- can read their adjacent paths.toml before M.init(). M.init() may override it.
 -- This module sits in settings/engine/, two folders below that root.
 local _src      = debug.getinfo(1, "S").source:sub(2)
-local _base_dir = NativePath.directory_prefix(NativePath.dirname(NativePath.dirname(_src) or "") or "") or "./"
+local _src_parent = NativePath.dirname(_src)
+local _src_root = _src_parent and NativePath.dirname(_src_parent)
+local _base_dir = _src_root and NativePath.directory_prefix(_src_root) or "./"
 
 -- Computed at module load, not in init(), for the same reason: anything written
 -- under the config dir must land outside the source tree by construction, even
@@ -116,23 +117,19 @@ end)()
 local _default_logs_dir = LogFolders.default_logs_dir(_home) or LogFolders.homeless_logs_dir()
 
 -- In-memory cache: { ConfigDirPath = "...", LogsDirPath = "..." } or {}; nil = not yet loaded.
+-- A stored folder is a non-empty string; an absent or empty one is nil.
 local _bootstrap = nil
-local _bootstrap_status = nil
+-- True after a load found paths.toml unreadable or malformed: nothing may replace it.
+local _bootstrap_unreadable = false
 local _bootstrap_snapshot = nil
 
 -- Module-load path discovery lets early consumers resolve read-only paths, but
 -- it is not lifecycle initialization. Only M.init() may publish this sentinel.
 local _initialized = false
 
--- Directories already ensured this session. get("ConfigTomlPath") runs through
--- file_in_driver_subdir on EVERY save_prefs() — i.e. on every menu toggle, on
--- the run loop that services the typing event tap — and used to fork /bin/sh for
--- a directory that exists from the first boot onwards.
-local _ensured_dirs = {}
-
 -- Paths get() resolved for the current configuration directory, by key. Every
--- answer used to cost a stat of its folder (ensure_dir rechecks a memoised
--- directory) and PersonalTomlPath re-read personal_hotstrings.toml, on callers
+-- answer used to cost a stat of its folder (ensure_dir proves it on every
+-- call) and PersonalTomlPath re-read personal_hotstrings.toml, on callers
 -- that run per keystroke (the physical-shortcut admission resolves
 -- ConfigTomlPath on each key). On a configuration folder over a network share
 -- each of those calls is one round trip on the thread that serves the event
@@ -161,7 +158,7 @@ local _resolved = {}
 --- Returns the absolute path to paths.toml.
 --- @return string
 local function paths_file()
-	return _managed_paths_file or ((_base_dir or "") .. PATHS_FILENAME)
+	return _managed_paths_file or (_base_dir .. PATHS_FILENAME)
 end
 
 --- Returns the legacy source-adjacent bootstrap path. Packaged builds prior to
@@ -169,7 +166,7 @@ end
 --- writable location; it is read once for migration, never preferred for writes.
 --- @return string
 local function legacy_paths_file()
-	return (_base_dir or "") .. PATHS_FILENAME
+	return _base_dir .. PATHS_FILENAME
 end
 
 --- True for the home-relative spelling dev.108 to dev.117 persisted.
@@ -208,7 +205,7 @@ local function normalize_config_dir_override(value, key)
 	if type(value) ~= "string" then
 		return nil, key .. " must be a string or empty"
 	end
-	if value:find("\0", 1, true) then
+	if value:find("\0") then
 		return nil, key .. " must not contain NUL"
 	end
 	if not NativePath.is_absolute(value) then
@@ -256,7 +253,7 @@ local function read_bootstrap(path)
 	-- logs nothing. Every other failure is still logged as one.
 	local failed_step = nil
 	local raw, status, detail = FileSystem.read_with_status(path, function(step) failed_step = step end)
-	if status == "error" and type(detail) == "string" and detail:find(MISSING_PREFIX, 1, true) == 1 then
+	if status == "error" and type(detail) == "string" and detail:sub(1, #MISSING_PREFIX) == MISSING_PREFIX then
 		return nil, "absent"
 	end
 	if status == "error" then
@@ -271,13 +268,11 @@ local function read_bootstrap(path)
 		if expanded == nil then return nil, "error", expand_error end
 		local normalized, validation_error = normalize_config_dir_override(expanded)
 		if normalized == nil then return nil, "error", validation_error end
-		parsed[CONFIG_DIR_KEY] = normalized
+		parsed[CONFIG_DIR_KEY] = normalized ~= "" and normalized or nil
 	end
-	if parsed[LOGS_DIR_KEY] ~= nil then
-		local normalized, validation_error = normalize_logs_dir_override(parsed[LOGS_DIR_KEY])
-		if normalized == nil then return nil, "error", validation_error end
-		parsed[LOGS_DIR_KEY] = normalized ~= "" and normalized or nil
-	end
+	local logs, logs_error = normalize_logs_dir_override(parsed[LOGS_DIR_KEY])
+	if logs == nil then return nil, "error", logs_error end
+	parsed[LOGS_DIR_KEY] = logs ~= "" and logs or nil
 	return parsed, "ok", nil, raw
 end
 
@@ -316,12 +311,10 @@ local function config_dir()
 	if _bootstrap == nil then
 		local loaded, _, status, _, snapshot = load_bootstrap()
 		_bootstrap = loaded or {}
-		_bootstrap_status = status
+		_bootstrap_unreadable = status == "error"
 		_bootstrap_snapshot = snapshot
 	end
-	local v = _bootstrap[CONFIG_DIR_KEY]
-	if type(v) == "string" and v ~= "" then return v end
-	return _default_config_dir or _base_dir or ""
+	return _bootstrap[CONFIG_DIR_KEY] or _default_config_dir or _base_dir
 end
 
 --- Hands the resolved configuration directory to the log redactor, which masks
@@ -337,41 +330,35 @@ end
 --- @return string
 local function logs_dir()
 	config_dir()
-	local v = _bootstrap[LOGS_DIR_KEY]
-	if type(v) == "string" and v ~= "" then return v end
-	return _default_logs_dir
+	return _bootstrap[LOGS_DIR_KEY] or _default_logs_dir
 end
 
 --- Ensures a directory exists (idempotent), creating parents as needed.
---- Cached paths are rechecked in-process; creation prefers hs.fs over a shell fork.
+--- An existing directory costs one stat: get("ConfigTomlPath") reaches this on
+--- the run loop that services the typing event tap, so nothing forks /bin/sh for
+--- it, and one deleted since is created again. Creation prefers hs.fs over a fork.
 --- @param path string Absolute path with trailing slash.
 --- @return boolean ensured True only when the directory exists after the call.
 local function ensure_dir(path)
 	if not path or path == "" then return false end
-	if _ensured_dirs[path] then
-		local ok, attr = pcall(hs.fs.attributes, path)
-		if ok and type(attr) == "table" and attr.mode == "directory" then return true end
-		_ensured_dirs[path] = nil
-	end
+	local ok_now, now = pcall(hs.fs.attributes, path)
+	if ok_now and type(now) == "table" and now.mode == "directory" then return true end
 
 	-- hs.fs.mkdir creates a single level only, so walk the ancestors first to
 	-- reproduce "mkdir -p" without leaving the process.
-	local made = false
-	if hs.fs and type(hs.fs.mkdir) == "function" then
-		made = true
-		local current = NativePath.is_rooted(path) and path:sub(1, 1) or ""
-		for _, segment in ipairs(NativePath.components(path)) do
-			current = current .. segment .. "/"
-			local ok_attr, attr = pcall(hs.fs.attributes, current)
-			if not (ok_attr and attr) then
-				-- hs.fs.mkdir follows LuaFileSystem semantics: it RETURNS nil plus an
-				-- error and does not raise, so the pcall status alone reports success
-				-- for a create that never happened.
-				local ok_mk, created = pcall(hs.fs.mkdir, current)
-				if not ok_mk or not created then
-					made = false
-					break
-				end
+	local made = true
+	local current = NativePath.is_rooted(path) and path:sub(1, 1) or ""
+	for _, segment in ipairs(NativePath.components(path)) do
+		current = current .. segment .. "/"
+		local ok_attr, attr = pcall(hs.fs.attributes, current)
+		if not (ok_attr and attr) then
+			-- hs.fs.mkdir follows LuaFileSystem semantics: it RETURNS nil plus an
+			-- error and does not raise, so the pcall status alone reports success
+			-- for a create that never happened.
+			local ok_mk, created = pcall(hs.fs.mkdir, current)
+			if not ok_mk or not created then
+				made = false
+				break
 			end
 		end
 	end
@@ -382,18 +369,12 @@ local function ensure_dir(path)
 		pcall(hs.execute, "/bin/mkdir -p " .. text_utils.shell_quote(path))
 	end
 
-	-- Memoise only a directory that now genuinely exists. A refused create is
-	-- usually transient (volume still mounting, TCC access not yet granted), and
-	-- remembering the failure would skip every later attempt — leaving the config
-	-- directory missing for the whole session while every save silently no-ops.
+	-- A refused create is usually transient (volume still mounting, TCC access not
+	-- yet granted): answer false so that the next use tries again.
 	local ok_final, final_attr = pcall(hs.fs.attributes, path)
-	if ok_final and type(final_attr) == "table" and final_attr.mode == "directory" then
-		_ensured_dirs[path] = true
-		return true
-	else
-		Logger.warn(LOG, "Could not create '%s' — not memoised, will retry on next use.", path)
-		return false
-	end
+	if ok_final and type(final_attr) == "table" and final_attr.mode == "directory" then return true end
+	Logger.warn(LOG, "Could not create '%s' — will retry on next use.", path)
+	return false
 end
 
 --- Serializes the bootstrap table to TOML.
@@ -403,8 +384,7 @@ end
 --- config dir), not user-facing.
 --- @return string
 local function serialize_toml()
-	local default_dir = _default_config_dir ~= "" and _default_config_dir
-		or ("~/" .. AppDirs.config.macos_relative .. "/")
+	local default_dir = _default_config_dir or ("~/" .. AppDirs.config.macos_relative .. "/")
 	local lines = { "# Custom paths — auto-generated by ErgoptiPlus." }
 	lines[#lines + 1] = "# Edit this file to point to your personal configuration folder."
 	lines[#lines + 1] = string.format(
@@ -413,7 +393,7 @@ local function serialize_toml()
 	)
 	lines[#lines + 1] = ""
 	local v = _bootstrap[CONFIG_DIR_KEY]
-	if type(v) == "string" and v ~= "" then
+	if v then
 		lines[#lines + 1] = string.format('%s = %s', CONFIG_DIR_KEY, TomlCodec.encode_value(v))
 	else
 		lines[#lines + 1] = string.format('# %s = "%s"', CONFIG_DIR_KEY, default_dir)
@@ -423,7 +403,7 @@ local function serialize_toml()
 	lines[#lines + 1] = string.format(
 		"# Logs folder. If absent or commented out, logs are written to: %s", default_logs)
 	local logs = _bootstrap[LOGS_DIR_KEY]
-	if type(logs) == "string" and logs ~= "" then
+	if logs then
 		lines[#lines + 1] = string.format('%s = %s', LOGS_DIR_KEY, TomlCodec.encode_value(logs))
 	else
 		lines[#lines + 1] = string.format('# %s = "%s"', LOGS_DIR_KEY, default_logs)
@@ -432,42 +412,13 @@ local function serialize_toml()
 	return table.concat(lines, "\n")
 end
 
---- Replaces one file atomically on macOS. The Windows branch exists solely for
---- the portable Lua suite, whose CRT cannot rename over an existing target; it
---- keeps a rollback copy so even that fallback preserves the old file on error.
---- @param temporary string Complete sibling temporary file.
---- @param target string Final paths.toml file.
---- @return boolean replaced
---- @return string|nil err
-local function replace_file(temporary, target)
-	local ok_rename, renamed, rename_err = pcall(os.rename, temporary, target)
-	if ok_rename and renamed then return true end
-	local first_err = ok_rename and rename_err or renamed
-
-	if package.config:sub(1, 1) ~= "\\" then
-		return false, tostring(first_err or "rename failed")
-	end
-
-	local backup = target .. ".bak"
-	pcall(os.remove, backup)
-	local old_moved = os.rename(target, backup)
-	local new_moved, new_err = os.rename(temporary, target)
-	if new_moved then
-		if old_moved then pcall(os.remove, backup) end
-		return true
-	end
-	if old_moved then pcall(os.rename, backup, target) end
-	return false, tostring(new_err or first_err or "rename failed")
-end
-
 --- Persists the current _bootstrap table to disk as TOML.
 --- @return boolean saved True only after write, close, and atomic publish.
 --- @return string|nil err Concrete I/O reason on failure.
 local function save_bootstrap()
 	local content = serialize_toml()
 	local target = paths_file()
-	local replaced = false
-	local write_error = nil
+	local replaced, write_error
 	if type(_bootstrap_snapshot) ~= "table" then
 		return false, "paths.toml source snapshot is unavailable"
 	end
@@ -490,7 +441,6 @@ local function save_bootstrap()
 		return false, write_error or "atomic write failed"
 	end
 
-	_bootstrap_status = "ok"
 	_bootstrap_snapshot = { status = "ok", content = content }
 	Logger.info(LOG, "Paths saved to '%s'.", target)
 	return true
@@ -499,26 +449,22 @@ end
 --- Adopts a target that demonstrably diverged from the snapshot used by the
 --- refused transaction. An ordinary I/O failure against unchanged bytes keeps
 --- the caller's in-memory rollback instead of fabricating a concurrent edit.
---- @return boolean adopted
 local function adopt_changed_bootstrap_target()
 	local expected = _bootstrap_snapshot
-	if type(expected) ~= "table" then return false end
+	if type(expected) ~= "table" then return end
 	local parsed, status, _, raw = read_bootstrap(paths_file())
-	if status ~= "ok" and status ~= "absent" then return false end
+	if status ~= "ok" and status ~= "absent" then return end
 	local changed = status ~= expected.status
 		or (status == "ok" and raw ~= expected.content)
-	if not changed then return false end
+	if not changed then return end
 	if status == "ok" then
 		_bootstrap = parsed
-		_bootstrap_status = "ok"
 		_bootstrap_snapshot = { status = "ok", content = raw }
 	else
 		_bootstrap = {}
-		_bootstrap_status = "absent"
 		_bootstrap_snapshot = { status = "absent" }
 	end
 	follow_config_dir_in_logs()
-	return true
 end
 
 
@@ -626,7 +572,7 @@ function M.init(base_dir)
 	_base_dir = base_dir
 	ensure_dir(_base_dir)
 	if _managed_paths_file then
-		ensure_dir(NativePath.directory_prefix(paths_file()) or "")
+		ensure_dir(NativePath.directory_prefix(paths_file()))
 	end
 
 	-- Read paths.toml, migrating an adjacent legacy override when present, or
@@ -634,8 +580,7 @@ function M.init(base_dir)
 	local loaded, source_path, load_status, load_detail, source_snapshot = load_bootstrap()
 	if load_status == "error" then
 		_bootstrap = {}
-		_bootstrap_status = "error"
-		_bootstrap_snapshot = nil
+		_bootstrap_unreadable = true
 		Logger.error(LOG, "paths.toml is unreadable or malformed; default publication refused (%s).",
 			tostring(load_detail))
 		return false
@@ -659,10 +604,10 @@ function M.init(base_dir)
 		else
 			_bootstrap_snapshot = { status = "ok", content = initial_content }
 		end
-		_bootstrap_status = "ok"
+		_bootstrap_unreadable = false
 	else
 		_bootstrap = loaded
-		_bootstrap_status = "ok"
+		_bootstrap_unreadable = false
 		_bootstrap_snapshot = source_snapshot
 		if source_path ~= paths_file() then
 			Logger.info(LOG, "Migrating paths from '%s' to '%s'.", source_path, paths_file())
@@ -767,10 +712,8 @@ end
 --- @return boolean kept_default
 function M.config_override_is_default(value, home)
 	if value == nil or value == "" then return true end
-	local expanded = expand_legacy_home(value, home)
-	if expanded == nil then return false end
-	local normalized = normalize_config_dir_override(expanded)
-	if normalized == nil then return false end
+	-- A value the reader refuses normalizes to nil or "", never to a folder.
+	local normalized = normalize_config_dir_override((expand_legacy_home(value, home)))
 	return normalized == (home:gsub("/+$", "")) .. "/" .. AppDirs.config.macos_relative .. "/"
 end
 
@@ -779,7 +722,7 @@ end
 --- redundant override is not written to paths.toml.
 --- @return string
 function M.get_default_config_dir()
-	return _default_config_dir or _base_dir or ""
+	return _default_config_dir or _base_dir
 end
 
 --- The configured logs folder (with trailing slash): LogsDirPath, or the OS
@@ -811,7 +754,7 @@ end
 --- @return boolean changed True when a resolved folder actually moved.
 --- @return string|nil error_message Validation or publication failure.
 function M.set_paths(new_config_dir, new_logs_dir)
-	if _bootstrap_status == "error" then
+	if _bootstrap_unreadable then
 		return false, "paths.toml is unreadable or malformed"
 	end
 	local config_value, logs_value
@@ -829,7 +772,7 @@ function M.set_paths(new_config_dir, new_logs_dir)
 	-- refuses a folder it cannot open and the start then stops, so a folder
 	-- stored without existing would keep the application from booting until
 	-- paths.toml is edited by hand.
-	if logs_value ~= nil and logs_value ~= "" and logs_value ~= (_default_logs_dir or "")
+	if logs_value ~= nil and logs_value ~= "" and logs_value ~= _default_logs_dir
 		and not ensure_dir(logs_value) then
 		return false, string.format("could not create logs directory '%s'", logs_value)
 	end
@@ -841,7 +784,7 @@ function M.set_paths(new_config_dir, new_logs_dir)
 	-- paths.toml keeps a commented-out template and a future reload follows the
 	-- OS default.
 	if config_value ~= nil then
-		if config_value == "" or config_value == (_default_config_dir or "") then
+		if config_value == "" or config_value == _default_config_dir then
 			_bootstrap[CONFIG_DIR_KEY] = nil
 		else
 			if not ensure_dir(config_value) then
@@ -851,7 +794,7 @@ function M.set_paths(new_config_dir, new_logs_dir)
 		end
 	end
 	if logs_value ~= nil then
-		if logs_value == "" or logs_value == (_default_logs_dir or "") then
+		if logs_value == "" or logs_value == _default_logs_dir then
 			_bootstrap[LOGS_DIR_KEY] = nil
 		else
 			_bootstrap[LOGS_DIR_KEY] = logs_value

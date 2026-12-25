@@ -230,7 +230,7 @@ function M.open_envelope(text, identity, hash)
 		error("registry cache envelope is malformed", 0)
 	end
 	if cached_identity ~= identity then
-		error({ stale = true, detail = "registry cache was built from another parser or registry" }, 0)
+		error({ stale = true, detail = "registry cache was built from another parser or registry" })
 	end
 	local payload = text:sub(start)
 	if checked_hash(hash, payload, "the payload") ~= checksum then error("registry cache payload checksum does not match", 0) end
@@ -315,11 +315,7 @@ local function native_list_dir(dir)
 	if not listed then
 		error("registry parser identity could not list '" .. dir .. "' (" .. tostring(detail) .. ")", 0)
 	end
-	local names = {}
-	for _, name in ipairs(entries) do
-		if name ~= "." and name ~= ".." then names[#names + 1] = name end
-	end
-	return names
+	return entries
 end
 
 --- Creates the cache folder through Hammerspoon; true when it exists.

@@ -46,7 +46,7 @@ local _state = nil
 
 -- WebView state (singleton)
 local _webview     = nil
-local _webview_committed = false
+local _webview_committed
 local _focus_owner = nil
 local _usercontent = nil
 local _closing_webview = false
@@ -139,7 +139,7 @@ end
 local function persist_config_dir(new_dir, new_logs_dir)
 	local ok, changed, save_err = xpcall(function()
 		if new_logs_dir == nil then return ConfigPaths.set_config_dir(new_dir) end
-		return ConfigPaths.set_paths(new_dir or "", new_logs_dir)
+		return ConfigPaths.set_paths(new_dir, new_logs_dir)
 	end, debug.traceback)
 	if not ok then return false, changed end
 	if save_err ~= nil then return false, tostring(save_err) end
@@ -186,9 +186,8 @@ end
 local function pick_dir(current, prompt)
 	if type(current) ~= "string" or current == "" then current = nil end
 	local default_dir = current or ConfigPaths.get_config_dir() or "/"
-	if not NativePath.has_trailing_separator(default_dir) then
-		default_dir = NativePath.directory_prefix(default_dir) or default_dir
-	end
+	-- A path ending with a separator is its own directory prefix.
+	default_dir = NativePath.directory_prefix(default_dir) or default_dir
 	local ok_attr, attr = pcall(hs.fs.attributes, default_dir)
 	if not ok_attr or not attr or attr.mode ~= "directory" then
 		default_dir = os.getenv("HOME") or "/"
@@ -221,7 +220,7 @@ local function pick_dir(current, prompt)
 	if type(r2) == "string" and r2 ~= "" then
 		return NativePath.with_trailing_separator(r2:match("^(.-)%s*$"))
 	end
-	if type(raw) == "string" and raw ~= "" then
+	if type(raw) == "string" then
 		local stripped = (raw:match('^"(.*)"$') or raw):match("^(.-)%s*$")
 		if stripped ~= "" then
 			return NativePath.with_trailing_separator(stripped)
@@ -260,7 +259,7 @@ local function close_webview()
 			_closing_webview = false
 			return false
 		end
-		if _webview == owned then _webview = nil end
+		_webview = nil
 	end
 	local bridge = _usercontent
 	if bridge then
@@ -270,7 +269,7 @@ local function close_webview()
 			_closing_webview = false
 			return false
 		end
-		if _usercontent == bridge then _usercontent = nil end
+		_usercontent = nil
 	end
 	_closing_webview = false
 	return true
@@ -300,7 +299,7 @@ local function apply_and_reload(new_dir, new_logs_dir)
 	local persisted, changed_or_err = persist_config_dir(new_dir, new_logs_dir)
 	if not persisted then
 		report_save_failure(changed_or_err)
-		return false
+		return
 	end
 
 	local changed = changed_or_err == true
@@ -308,7 +307,7 @@ local function apply_and_reload(new_dir, new_logs_dir)
 
 	if not changed then
 		Logger.debug(LOG, "Paths editor: directory unchanged, skipping reload.")
-		return true
+		return
 	end
 
 	-- No START: the reload ends this process before a SUCCESS could close it.
@@ -316,9 +315,7 @@ local function apply_and_reload(new_dir, new_logs_dir)
 	local ok_reload, reload_err = xpcall(_state.reload_fn, debug.traceback)
 	if not ok_reload or reload_err == false then
 		Logger.error(LOG, "Paths editor reload callback failed: %s.", tostring(reload_err))
-		return false
 	end
-	return true
 end
 
 --- Captures presentation authority separately from retained native cleanup state.
@@ -353,9 +350,8 @@ end
 --- Observes both native JavaScript admission and its asynchronous execution.
 --- @param owner table Captured presentation owner.
 --- @param code string JavaScript source.
---- @return boolean submitted
 local function submit_javascript(owner, code)
-	if not owner_is_current(owner) then return false end
+	if not owner_is_current(owner) then return end
 	local completed = false
 	local ok, result = pcall(function()
 		return owner.view:evaluateJavaScript(code, function(_, script_error)
@@ -367,9 +363,7 @@ local function submit_javascript(owner, code)
 	if not ok or result ~= owner.view then
 		completed = true
 		report_delivery_failure(owner, ok and "submission refused" or "submission raised")
-		return false
 	end
-	return owner_is_current(owner)
 end
 
 --- Owns deferred delivery and makes scheduling or callback failure visible.
@@ -377,9 +371,8 @@ end
 --- @param delay number Delay in seconds.
 --- @param label string Fixed scheduler label.
 --- @param callback function Owned continuation.
---- @return boolean scheduled
 local function defer_delivery(owner, delay, label, callback)
-	if not owner_is_current(owner, true) then return false end
+	if not owner_is_current(owner, true) then return end
 	local ok, scheduled = pcall(DeferredWork.after, delay, function()
 		if not owner_is_current(owner) then return end
 		local ran = pcall(callback)
@@ -387,15 +380,12 @@ local function defer_delivery(owner, delay, label, callback)
 	end, label)
 	if not ok or scheduled ~= true then
 		report_delivery_failure(owner, "scheduling refused", true)
-		return false
 	end
-	return owner_is_current(owner, true)
 end
 
 --- Builds the form data payload and injects it into the exact active webview.
 --- @param owner table Captured presentation owner.
 local function inject_init_data(owner)
-	if not owner_is_current(owner) then return end
 	local built, payload = pcall(function()
 
 		local current_dir = ConfigPaths.get_config_dir()
@@ -431,13 +421,12 @@ local function inject_init_data(owner)
 	end
 
 	Logger.debug(LOG, "Injecting initData into webview…")
-	return submit_javascript(owner, "window.initData(" .. json .. ")")
+	submit_javascript(owner, "window.initData(" .. json .. ")")
 end
 
 --- Handles an incoming message from the JavaScript frontend via usercontent bridge.
 --- @param body table The decoded message body.
 local function handle_message(body)
-	if type(body) ~= "table" then return end
 	local owner = capture_owner()
 	if not owner then return end
 	local action = body.action
@@ -465,13 +454,13 @@ local function handle_message(body)
 				return
 			end
 			Logger.success(LOG, "Folder picker completed.")
-			if picked and picked ~= "" then
+			if picked then
 				-- The native JSON extension accepts tables only; preserve this exact directory string.
 				local encoded_ok, encoded = pcall(function()
 					if type(picked) ~= "string" or not utf8.len(picked) then return nil end
 					return Json.quote(picked)
 				end)
-				if not encoded_ok or type(encoded) ~= "string" or encoded == "" then
+				if not encoded_ok or type(encoded) ~= "string" then
 					report_delivery_failure(owner, "encoding failed")
 					return
 				end
@@ -498,17 +487,16 @@ end
 --- Builds or focuses the paths editor after public lifecycle validation.
 --- @return boolean opened
 local function open_editor_impl()
-	if _closing_webview then return false, true end
 	if _webview == nil and _usercontent ~= nil and close_webview() ~= true then return false, true end
 	if _webview then
 		if _webview_committed ~= true then
 			if close_webview() ~= true then return false, true end
 		else
 			local ui_builder = require("core.ui.ui.builder")
-			local view, controller, focus_owner = _webview, _usercontent, _focus_owner
+			local view, focus_owner = _webview, _focus_owner
 			ui_builder.force_focus(view, false, { is_current = function()
+				-- Every change of the window or its bridge also drops this token.
 				return focus_owner ~= nil and _focus_owner == focus_owner
-					and _webview == view and _usercontent == controller and _webview_committed == true
 			end })
 			return true
 		end
@@ -566,7 +554,6 @@ local function open_editor_impl()
 			closed = true
 			if _closing_webview or _webview ~= candidate then return end
 			_webview = nil
-			_webview_committed = false
 			close_webview()
 		end,
 		on_navigation = function(action)
@@ -583,7 +570,6 @@ local function open_editor_impl()
 			candidate = owned
 			_webview = owned
 			_webview_committed = false
-			_usercontent = uc
 			return true
 		end,
 		is_current = function()

@@ -18,7 +18,7 @@ local PARAMETER_PREFIX = "gestures.action_parameters."
 
 local function identifier(value)
 	return type(value) == "string" and value:match("^[a-z0-9_]+$") ~= nil
-		and value:sub(1, 1) ~= "_" and value:sub(-1) ~= "_" and not value:find("__", 1, true)
+		and value:sub(1, 1) ~= "_" and value:sub(-1) ~= "_" and not value:find("__")
 end
 
 --- Creates one scope transaction with explicit native terminal acknowledgements.
@@ -76,7 +76,6 @@ function M.new(options)
 		assert(type(runtime_parameters) == "table", "scope parameter inventory is unavailable")
 		local paths = {}
 		for _, parameters in ipairs({ disk_parameters or {}, runtime_parameters }) do
-			assert(type(parameters) == "table", "scope parameter inventory is unavailable")
 			for key in pairs(parameters) do
 				assert(type(key) == "string", "scope parameter table must be a dictionary")
 				local path = PARAMETER_PREFIX .. key

@@ -149,7 +149,7 @@ helpers.describe("config paths folder creation", function()
 	end)
 
 	helpers.it("never remembers a folder that does not exist afterwards", function()
-		local warning = "warn Could not create '/a/' — not memoised, will retry on next use."
+		local warning = "warn Could not create '/a/' — will retry on next use."
 		with_paths(nil, function(f)
 			f.sealed = true
 			for _ = 1, 2 do

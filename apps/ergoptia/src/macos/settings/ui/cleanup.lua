@@ -14,20 +14,18 @@ local active, retiring
 --- Revokes callbacks before any native close operation can reenter the host.
 --- @param owner table Current window owner.
 --- @param native_closed boolean|nil Whether the native close already happened.
---- @return boolean closed
 local function close(owner, native_closed)
-	if active ~= owner then return false end
+	if active ~= owner then return end
 	active = nil
 	owner.session:close()
 	if native_closed then owner.view = nil end
 	retiring = owner
 	if not WebviewChannel.release(owner) then
 		Logger.error(LOG, "Configuration cleanup retained native close ownership.")
-		return false
+		return
 	end
 	retiring = nil
 	Logger.info(LOG, "Configuration cleanup window closed.")
-	return true
 end
 
 --- Reports one fixed failure category for an exact current page, without its data.
@@ -45,19 +43,18 @@ end
 --- Delivers a controller result only to its current native page and observes both receipts.
 --- @param owner table Window owner.
 --- @param state table Host-owned cleanup state.
---- @return boolean submitted
 local function send(owner, state)
-	if active ~= owner or not owner.view then return false end
+	if active ~= owner or not owner.view then return end
 	local view = owner.view
 	local encoded_ok, encoded = pcall(hs.json.encode, state)
 	if not encoded_ok or type(encoded) ~= "string" then
 		report_delivery_failure(owner, view, "encoding failed")
-		return false
+		return
 	end
 	if type(state.keys) == "table" and next(state.keys) == nil then
 		encoded = encoded:gsub('"keys"%s*:%s*%{%}', '"keys":[]', 1)
 	end
-	if active ~= owner or owner.view ~= view then return false end
+	if active ~= owner or owner.view ~= view then return end
 	owner.token = state.session
 	local completed = false
 	local accepted, receipt = pcall(function()
@@ -74,9 +71,7 @@ local function send(owner, state)
 	if not accepted or receipt ~= view then
 		completed = true
 		report_delivery_failure(owner, view, accepted and "submission refused" or "submission raised")
-		return false
 	end
-	return active == owner and owner.view == view
 end
 
 --- Opens or focuses the cleanup page without performing a scan or deletion.
@@ -132,11 +127,11 @@ function M.open(options)
 				owner.view = view
 				return active == owner
 			end,
-			on_close = function() if active == owner then close(owner, true) end end,
+			on_close = function() close(owner, true) end,
 		})
 	end, debug.traceback)
 	if not ok or not result or active ~= owner then
-		if active == owner then close(owner) end
+		close(owner)
 		Logger.error(LOG, "Configuration cleanup window could not open: %s.", tostring(result))
 		return false
 	end

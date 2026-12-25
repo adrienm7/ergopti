@@ -669,6 +669,34 @@
 			"original": "\"table\"",
 			"replacement": "\"\"",
 			"reason": "The guard stays in the form the menu composer shares between parts; a value that is no renderer is refused by the parent admission with or without it. Tried: a renderer that raises on load, or returns a string, a boolean, a number or an empty table; same menu rows."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/scope/preferences_scope.lua",
+			"source": "local decoded = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback is used only for an absent file; the codec decodes both texts to the same empty table (run side by side), so no parameter or gesture is read either way."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/personal_file_controls.lua",
+			"source": "if inverse(pending, \"override_forward\", \"override_inverse\", false) ~= true then return false end",
+			"original": "\"override_inverse\"",
+			"replacement": "\"\"",
+			"reason": "The string only names the progress slot of the override inverse and no other field is empty-named; 2657 refusal, acknowledgement and receipt scenarios, each with three retries, gave identical calls, writes and files."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "local sf      = screen and type(screen.frame) == \"function\" and screen:frame() or { h = 800 }",
+			"original": "800",
+			"replacement": "801",
+			"reason": "The fallback height is used only as floor(h * 0.35), which is 280 for 800 and 801, so the window is the same for every manifest height."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "local win_w   = math.min(geo.width, math.floor((sf.w or 1440) * 0.55))",
+			"original": "1440",
+			"replacement": "1441",
+			"reason": "The fallback width is used only as floor(w * 0.55), which is 792 for 1440 and 1441, so the window is the same for every manifest width."
 		}
 	]
 }
