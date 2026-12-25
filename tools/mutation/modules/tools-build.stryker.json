@@ -3,24 +3,6 @@
 	"tool": "stryker",
 	"equivalents": [
 		{
-			"file": "bench/ai-keystroke/bench.cjs",
-			"line": 247,
-			"column": 71,
-			"mutator": "StringLiteral",
-			"source": "const sentences = JSON.parse(fs.readFileSync(options.sentencesFile, 'utf8')).sentences;",
-			"replacement": "\"\"",
-			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
-		},
-		{
-			"file": "bench/ai-keystroke/bench.cjs",
-			"line": 301,
-			"column": 11,
-			"mutator": "MethodExpression",
-			"source": "host: `${os.platform()} ${os.arch()} ${os.cpus()[0]?.model || ''} ${Math.round(os.totalmem() / 2 ** 30)} GB`.trim(),",
-			"replacement": "`${os.platform()} ${os.arch()} ${os.cpus()[0]?.model || ''} ${Math.round(os.totalmem() / 2 ** 30)} GB`",
-			"reason": "the host line starts with the platform name and ends with GB: there is nothing to trim"
-		},
-		{
 			"file": "bench/ai-keystroke/lib/app-request.cjs",
 			"line": 50,
 			"column": 17,
@@ -4483,6 +4465,15 @@
 			"source": "if (at > 0) stack.length = at;",
 			"replacement": "at >= 0",
 			"reason": "the root carries no tag name a closing tag could match"
+		},
+		{
+			"file": "site-seo/lib/jsonld.js",
+			"line": 426,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (Array.isArray(node)) node.forEach(walk);",
+			"replacement": "false",
+			"reason": "walking the values of an array visits the same items in the same order"
 		},
 		{
 			"file": "site-seo/lib/llms.js",
