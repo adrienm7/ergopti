@@ -212,6 +212,9 @@ const ORCA_ENTERING =
  * @returns {string|null}
  */
 function orcaLandmarkMismatch(spoken, landmark) {
+	// « main » is also a word of the pages: a region named « … a key's main role » passed
+	// for the main landmark, and its own announcement was then missing.
+	if (landmark.role === 'main' && !/\bmain content\b/i.test(spoken)) return 'no role word for main';
 	const reason = landmarkMismatch(spoken, landmark);
 	const name = normalize(landmark.name);
 	if (reason === null || landmark.role !== 'region' || !name) return reason;
