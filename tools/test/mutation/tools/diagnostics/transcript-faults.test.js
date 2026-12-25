@@ -43,6 +43,16 @@ for (const [file, suites] of Object.entries(JUDGES)) {
 		assert.equal(complete(passing), true);
 	});
 
+	// XCTest writes « 1 test » and « 0 failure » in the singular on some hosts.
+	if (!file.startsWith('native_logger_') && !file.startsWith('native_daemon_'))
+		test(`${file}: singular count words are read`, () => {
+			const singular = passing.map((line) =>
+				line.replace(' tests,', ' test,').replace(' failures ', ' failure ')
+			);
+			assert.notDeepEqual(singular, passing);
+			assert.equal(complete(singular), true);
+		});
+
 	test(`${file}: each single fault is refused`, () => {
 		for (const [fault, lines] of faults(passing)) assert.equal(complete(lines), false, fault);
 	});
