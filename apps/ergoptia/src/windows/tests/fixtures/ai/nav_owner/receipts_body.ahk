@@ -45,7 +45,7 @@ _LNRC_Owner(Receipts*) {
 		Surface: {Name: "surface"}, Active: true, Retired: false, NativeDetached: false})
 	global _LLM_NavEventOwnerPort := Map("poll", (*) => Receipts.Length ? Receipts.RemoveAt(1) : 0, "pending", (*) => 0,
 		"complete", (Sequence, Token, Index) => (_LOCH_Note("complete " . Sequence . " " . Token . " " . Index), 1),
-		"last_error", (*) => 0, "stop", (*) => (_LOCH_Note("stop"), 1), "start", (*) => 1)
+		"last_error", (*) => 0, "stop", (*) => (_LOCH_Note("stop"), 1), "start", (*) => 1, "begin_swap", (*) => 1, "commit_swap", (*) => 1)
 	_LNRC.Answer := 1, _LNRC.During := (*) => 0, _LNLB.Journal := []
 	_LOCH_Take()
 }
@@ -154,6 +154,7 @@ _LOCH_Case("paused", _LNRC_PausedIn)
 ; ==========================
 _LNRC_Served() {
 	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerQuarantined
+	global _LLM_NavEventOwnerLifecycleResumePlan, _LLM_NavEventOwnerLifecycleResumePort
 	_LNRC_Owner(_LNRC_Receipt(1, 3, 2))
 	_LOCH_Equal(0, _LLM_NavEventOwnerOnWake(1, 2, 3, 4), "a wake is answered")
 	_LOCH_Equal("replay | complete 8 3 2 | render record surface 2", _LOCH_Take())
@@ -166,7 +167,16 @@ _LNRC_Served() {
 		_LOCH_Equal(Told . "; restarting its exact plan.", _LNLB_Errors(), "code <" . Code . ">")
 		_LOCH_Equal(false, _LLM_NavEventOwnerQuarantined)
 	}
+	; A fault without a committed plan keeps the intent an earlier stop left.
+	_LNRC_Owner()
+	_LLM_NavEventOwnerLifecycleResumePlan := ["older"], _LLM_NavEventOwnerLifecycleResumePort := _LLM_NavEventOwnerPort
+	_LLM_NavEventOwnerPort["last_error"] := _LNRC_Code.Bind(5)
+	_LLM_NavEventOwnerPort["prepare_plan"] := (Plan) => (_LOCH_Note("prepare " . Plan[1]), 0)
+	_LLM_NavEventOwnerService()
+	_LOCH_Equal(true, InStr(_LOCH_Take(), "prepare older") > 0, "the older plan is asked for again")
+	_LLM_NavEventOwnerLifecycleResumePlan := 0, _LLM_NavEventOwnerLifecycleResumePort := 0
 	_LNRC_Owner(_LNRC_Receipt(1, 3, 2))
+	_LLM_NavEventOwnerQuarantined := false
 	_LLM_NavEventOwnerStarted := false
 	_LLM_NavEventOwnerService()
 	_LOCH_Equal("replay", _LOCH_Take(), "a stopped owner drains nothing")
