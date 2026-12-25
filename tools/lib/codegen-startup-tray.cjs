@@ -15,8 +15,7 @@ function refuse() {
 function record(value, fields) {
 	if (
 		!value ||
-		typeof value !== 'object' ||
-		Array.isArray(value) ||
+		// No text, number or list has one of these two.
 		(Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null) ||
 		Object.keys(value).some((key) => !fields.includes(key))
 	)
