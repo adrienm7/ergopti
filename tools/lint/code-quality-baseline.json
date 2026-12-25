@@ -2,11 +2,11 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4102,
-		"total": 17885,
+		"total": 17883,
 		"complex_function": 3086,
 		"dead_export": 540,
 		"long_function": 4909,
-		"duplicate_block": 3321,
+		"duplicate_block": 3319,
 		"long_file": 5713,
 		"import_cycle": 316
 	},
@@ -9836,10 +9836,6 @@
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"packages/layout/generator/src/common/kbd-dll/installer.cjs": {
-			"long_file": 2,
-			"long_function": 2
-		},
 		"packages/layout/generator/src/common/kbd-dll/klc.cjs": {
 			"complex_function": 1,
 			"long_function": 2
@@ -9866,6 +9862,10 @@
 		"packages/layout/generator/src/common/windows-keyboard-layout.cjs": {
 			"complex_function": 2,
 			"long_file": 6,
+			"long_function": 2
+		},
+		"packages/layout/generator/src/windows/kbd-dll/installer.cjs": {
+			"long_file": 2,
 			"long_function": 2
 		},
 		"packages/layout/keyviz/src/common/geometries/ergonomic.js": {
@@ -10013,8 +10013,7 @@
 			"long_function": 1
 		},
 		"packages/services/ai/src/common/engine/settings/profile_selector.lua": {
-			"complex_function": 1,
-			"duplicate_block": 2
+			"complex_function": 1
 		},
 		"packages/services/ai/src/linux/engine/agent/connectors.lua": {
 			"complex_function": 4,
