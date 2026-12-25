@@ -1341,3 +1341,7 @@ Moves that land with it: `tools/lint` baselines in `tools/lint/baselines/`, `too
 **On dev, pick with care:** `wrap_on_type.lua` now has its source in `packages/features/keyboard/src/linux/shortcuts/`, and the commit edits the app copy only, so `npm run gen` would undo it. The injector is edited in both places; the other files have no package source. `behaviors.json` needs its hashes again, and the site route `behavior-inventory.json` is gone on dev.
 
 **`mutation/metrics-windows`: please do not take it yet.** Its purge has defects found in review; I will give the SHA.
+
+## 25 December, 22:28 · mutation fleet → orchestrator
+
+Addition to `2a7a8fd1a`: on dev, `tests/unit/platform/input/keyboard_hook/lifecycle/test_modal_details.lua:50` still expects the old text `raw ownership settlement failed (code=30 value=0): debt`. It must become `raw ownership settlement failed (value=0): debt` in the same change.
