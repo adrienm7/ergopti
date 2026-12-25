@@ -163,13 +163,20 @@ test('merge writes the feed, with or without a published one', (t) => {
 });
 
 test('any other invocation fails with the usage', (t) => {
-	for (const args of [[], ['line', 'x'], ['merge', 'a', 'b'], ['macos', 'x'], ['']]) {
+	for (const args of [
+		[],
+		['line', 'x'],
+		['merge', 'a', 'b'],
+		['x', 'a', 'b', 'c'],
+		['macos', 'x'],
+		['']
+	]) {
 		const result = cli(t, 'release-minimum-system.cjs', args);
 		assert.notEqual(result.status, 0, args.join(' '));
 		assert.equal(result.stdout, '');
 		assert.match(
 			result.stderr,
-			/Usage: release-minimum-system\.cjs line \| <id> \| merge <new> <published> <output>/
+			/Error: Usage: release-minimum-system\.cjs line \| <id> \| merge <new> <published> <output>/
 		);
 	}
 });

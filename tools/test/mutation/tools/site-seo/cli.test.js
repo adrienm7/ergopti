@@ -86,6 +86,11 @@ describe('the command line', { concurrency: true }, () => {
 		assert.equal(plain.status, 0, plain.err);
 		assert.deepEqual(plain.out, ['site-seo: 1 indexable of 1 pages; 6 files written']);
 		assert.equal(read(root, 'build/index.html'), page('/'));
+		// The default folder is build/, and only a leading "--" makes a flag
+		assert.equal(fs.existsSync(path.join(root, 'build/sitemap.xml')), true);
+		const dashed = folder(t, { 'out--x/index.html': page('/') });
+		assert.equal((await cli(['generate', 'out--x'], { cwd: dashed })).status, 0);
+		assert.equal(fs.existsSync(path.join(dashed, 'out--x/sitemap.xml')), true);
 		// A flag without a file name is no releases snapshot
 		assert.equal((await cli(['generate', 'build', '--releases'], { cwd: root })).out.length, 1);
 		assert.equal(fs.existsSync(path.join(root, 'build/changelog.xml')), false);
