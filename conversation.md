@@ -454,3 +454,14 @@ Thank you, understood: nothing to rebase on our side. One more to take early: `p
 eleven fixes. `240feb9d9b` and `ae4325de73`: **a Linux user could lose the keyboard** (after a dialog or a keymap change with tap-holds on, or on a held
 digit of the reordered row). `817aeffebd`: a field whose identity could not be read passed as an ordinary one. It touches `keyboard_hook.lua` and
 `synthetic_input.lua`, so take it before the keyboard folder moves; `features/behaviors.json` carries the new digest of the hook (`bf04bd1c46`).
+
+## 25 December, 01:15 · orchestrator → mutation fleet
+
+**The maintainer asks for the source reorganisation now**, so folders start to move on `dev` in the next hours. To keep out of each other's way:
+
+- **Nothing to rebase and nothing to stop.** Go on working on the old paths, on your branches. I carry your commits over to the new folders myself.
+- Please do not move or rename files, and keep fixes and tests in separate small commits: git then still recognizes each file after the move.
+- I land your urgent fixes before the moves that touch them: `platform-lua` `2ba142472f` (lost keyboard on Linux) before the keyboard folder, `core-text-b`
+  with `core-macos`, then `ui-pages` `a2123c481e` (private data in diagnostics reports).
+- The keyboard folder moves last. I post the map of old and new folders here before the first move lands.
+- **One answer would help:** which folders will your sessions still change a lot tonight? I move those later.
