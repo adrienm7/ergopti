@@ -25,6 +25,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.logger")
 local Export = require("core.logger.engine.log_export")
+local Redact = require("diagnostics.engine.reports.redact")
 local Zip = require("core.fs.engine.zip_writer")
 local AppDirs = require("core.fs.engine.app_dirs")
 
@@ -36,6 +37,7 @@ local DEFAULT_EFFECTS = {
 	logs_dir = function() return Logger.logs_dir() end,
 	default_logs_dir = function() return Logger.FALLBACK_LOG_DIR end,
 	home = function() return os.getenv("HOME") end,
+	redact = function(line) return Logger.redact_message(line) end,
 	now = function() return os.date("*t") end,
 	copy = function(text) return require("clipboard.adapters.clipboard").write(text) == true end,
 	reveal = function(path, done)
@@ -50,7 +52,7 @@ local DEFAULT_EFFECTS = {
 --- Folder path with exactly one trailing slash.
 local function folder(path) return (tostring(path):gsub("/+$", "")) .. "/" end
 
---- Builds the archive entries: each selected file, read and scrubbed.
+--- Builds the archive entries: each selected file, read, scrubbed and redacted.
 --- @param effects table
 --- @param files table The file effects.
 --- @return table|nil entries
@@ -74,7 +76,7 @@ local function collect(effects, files)
 	for _, item in ipairs(selected) do
 		local bytes, read_error = files.read(roots[item.folder] .. item.name)
 		if not bytes then return nil, "cannot read " .. item.archive .. ": " .. tostring(read_error) end
-		entries[#entries + 1] = { name = item.archive, data = Export.scrub_text(bytes) }
+		entries[#entries + 1] = { name = item.archive, data = Redact.each_line(Export.scrub_text(bytes), effects.redact) }
 	end
 	return entries
 end

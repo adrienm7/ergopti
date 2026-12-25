@@ -512,4 +512,18 @@ function M.work_counts()
 	return { folds = work.folds, rebuilds = work.rebuilds }
 end
 
+--- Redacts a copy of a file line by line, the way the logger redacts what it
+--- writes: the files other writers make (launcher and boot logs) still hold the
+--- identity of the machine. A refused line raises, so nothing leaves unredacted.
+--- @param text string
+--- @param redact_line function One line → redacted line, or nil when it cannot answer.
+--- @return string
+function M.each_line(text, redact_line)
+	return (text:gsub("[^\r\n]+", function(line)
+		local safe = redact_line(line)
+		if type(safe) ~= "string" then error("the log redactor refused a line", 0) end
+		return safe
+	end))
+end
+
 return M
