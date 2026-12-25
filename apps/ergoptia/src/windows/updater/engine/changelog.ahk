@@ -377,7 +377,7 @@ _Updater_ReleaseNotesSeed(Body, Session) {
 ; carrying its session token, may ask for anything, and open_url is the only
 ; action; _Updater_OpenManualUrl then applies the repository allowlist.
 ; WebMessageReceived bypasses native Suspend, so the pause state is captured
-; before the COM read can pump messages and revalidated by the opener.
+; before the COM read can pump messages and revalidated before opening.
 _Updater_OnReleaseNotesMessage(ExpectedSource, ExpectedSession, Handler, Args) {
 	if !_CLW_BridgeSourceMatches(Args, ExpectedSource) {
 		try LoggerWarn("Updater", "Release notes pane: rejected a message from another document.")
@@ -398,5 +398,8 @@ _Updater_OnReleaseNotesMessage(ExpectedSource, ExpectedSession, Handler, Args) {
 		try LoggerWarn("Updater", "Release notes pane: rejected a message without the session or with another action.")
 		return false
 	}
-	return _Updater_OpenManualUrl(() => Payload.Get("url", ""), Envelope.Request)
+	Request := Envelope.Request
+	if !_Updater_RequestMayPublish(Request)
+		return false
+	return _Updater_OpenManualUrl(() => Payload.Get("url", ""), Request)
 }

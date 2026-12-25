@@ -66,3 +66,18 @@ _URN_BridgeAcceptsOnlyTheSessionOpenUrl() {
 }
 Test("Updater release notes: the pane bridge accepts only its session's open_url (release-notes-bridge)",
 	_URN_BridgeAcceptsOnlyTheSessionOpenUrl)
+
+; Reading the message lets other events run: the channel may change meanwhile.
+_URN_OutdatedClickOpensNothing() {
+	global _UpdaterChannelEpoch
+	PaneSource := "https://ergopti.releasenotes/ui/release_notes/index.html?cb=1"
+	Saved := _UpdaterChannelEpoch, Asked := 0
+	Read(*) => (_UpdaterChannelEpoch += 1, '{"action":"open_url","url":"https://github.com/","session":"s1"}')
+	try Opened := UpdaterDoubles_With([[_Updater_OpenManualUrl, (*) => (Asked += 1, true)]],
+		() => _Updater_OnReleaseNotesMessage(PaneSource, "s1", 0, {Source: PaneSource, TryGetWebMessageAsString: Read}))
+	finally _UpdaterChannelEpoch := Saved
+	AssertFalse(Opened, "a click of an abandoned channel is refused")
+	AssertEqual(0, Asked, "nothing is opened for it")
+}
+Test("Updater release notes: a click outlived by its channel opens nothing (release-notes-bridge)",
+	_URN_OutdatedClickOpensNothing)
