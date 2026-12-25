@@ -415,6 +415,30 @@
 			"original": "{ saved = {}; }",
 			"replacement": "{}",
 			"reason": "saved is then undefined, and `saved && saved.imported` gives no list, as with {}."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 233,
+			"source": "return true;",
+			"original": "true",
+			"replacement": "false",
+			"reason": "change() then draws a second time; draw() is idempotent over the kept profile."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 298,
+			"source": "let ofSavedSet = false;",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Read only while the line shows an error, and every error goes through say(), which sets it first."
+		},
+		{
+			"file": "fingering_editor.js",
+			"line": 364,
+			"source": "if (!keyLine.hidden) {",
+			"original": "!keyLine.hidden",
+			"replacement": "true",
+			"reason": "Only fills a hidden line, without a selected key; all of it is filled again before the line shows."
 		}
 	]
 }
