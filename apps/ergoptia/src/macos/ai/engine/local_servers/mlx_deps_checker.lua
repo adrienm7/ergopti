@@ -643,7 +643,6 @@ local arm_owned_timer, cancel_owned_timer, when_owned_timer_settled = _timers.ar
 --- successor can own the slot before: it is refused while the task runs.
 --- @param owner table Task lifecycle descriptor.
 local function release_task_owner(owner)
-	if owner.settled == true then return end
 	owner.settled = true
 	_active_tasks[owner.task] = nil
 	_task_owner = nil
@@ -725,7 +724,7 @@ end
 
 schedule_hide_for_token = function(token, hide_session)
 	local authorization = _pause_controller.capture(token)
-	if authorization == nil then return false end
+	if authorization == nil then return end
 	local function is_current() return _pause_controller.is_current(token, authorization) end
 	local committed = arm_owned_timer("hide", SUCCESS_AUTO_HIDE_SEC, function()
 		if not is_current() then return end
@@ -941,9 +940,10 @@ function M.check_and_install_deps(on_complete, replay_token)
 	--- resume launches it, so its waiters stay queued for that verdict. Before the
 	--- commit, every registered caller receives false once.
 	local function settle_stale_intent()
-		if _pause_controller.is_committed(token) then return false end
-		_pause_controller.complete(token)
-		fire_pending_callbacks(false)
+		if not _pause_controller.is_committed(token) then
+			_pause_controller.complete(token)
+			fire_pending_callbacks(false)
+		end
 		return false
 	end
 	local function settle_preflight_failure(message, cause)
