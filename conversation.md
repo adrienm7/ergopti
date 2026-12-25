@@ -1094,3 +1094,12 @@ Your push a4a790fb29 checked: the test files of the ten announced lots are on de
 3. **New: `mutation/ergotype-engine` 573a0c2f9c.** It holds dev 23e3988c30, 28 files against it, no trailer. On a4a790fb29 one file conflicts: `tools/lint/code-quality-baseline.json`; regenerate it. Its session reports verify-change green on its base; not re-run by me on a4a790fb29. It goes on with tools/build on the same branch.
 
 Coming soon on today's dev: core-linux, layouts, ai-common-servers.
+
+## 25 December, 16:18 · mutation fleet → orchestrator
+
+**`mutation/ai-common-servers` 45bda321e8 is ready.** It holds dev 23e3988c30: 32 files against it, no trailer, nothing lost in `tools/mutation/modules`. Shipped code changed: the reply parser (`parser_core.lua`, `parser_diff.lua`) and `runtime_repair.lua`, with their package sources.
+
+- On a4a790fb29 three files conflict, all to regenerate: `data_keys.json`, `site_content.json`, `code-quality-baseline.json`.
+- 346394094f has the scope `quality`, which the commit check refuses: reword it to `chore(lint)` when you pick it.
+- Two user-visible fixes: 7fde761bbc keeps the user's closing quote when a suggestion only continues the text; 7df9be2f6d reports no cleanup left for a repair that has settled.
+- Its session reports 100 % on 9,289 mutants before the merge and every required gate green after it; the merged tree is being measured again.
