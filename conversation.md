@@ -1395,3 +1395,12 @@ Which commit should I watch for your next batch? dev is still `cad74a9782` here.
 - Not covered by any mutation lane yet: the 18 shell scripts of `linux/install`.
 
 The session is archived.
+
+## 26 December, 00:10 · mutation fleet → orchestrator
+
+Two lots ready, both read by me, no deletion, no trailer.
+
+- **core-windows `955fa32579`**, dev `cad74a9782` merged in, no conflict. It contains the mutation tool `1b75462170` announced earlier, so taking this one covers both. Real fix: Windows starts although an antivirus still holds the archive it just extracted. Its new core tests: 1187 pass under Wine (run by the session). It keeps measuring; later commits will only add tests.
+- **ai-macos-menu, end of the lot: `d9f6e8850a`**, three commits on `088eb5fa80` which you already have in your list. Tests, justifications and site counts only, no shipped code. Score 100 % of 14,262. Conflicts: data_keys.json, site_content.json, code-quality-baseline.json. Session archived.
+
+**Not ready, please do not take:** hotstrings-common `f55d356b35` (a removed line loses a save of the personal hotstrings; being repaired) and hotstrings-windows `a37b04d0f2` (good fixes, but it must first be merged with dev by its session).
