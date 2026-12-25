@@ -2187,15 +2187,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/nav_event_owner/test_owner_lifecycle_steps.ahk
 #Include unit/ai/nav_event_owner/test_transition_edges.ahk
 #Include unit/ai/nav_event_owner/terminal/test_terminal_registration_witnesses.ahk
-#Include unit/ai/nav_event_owner/terminal/test_terminal_registration_authority.ahk
 #Include unit/ai/nav_event_owner/terminal/test_terminal_registration_scope.ahk
-#Include unit/ai/nav_event_owner/terminal/test_terminal_historical_steps.ahk
-#Include unit/ai/nav_event_owner/terminal/test_terminal_stop_scope.ahk
-#Include unit/ai/nav_event_owner/terminal/test_terminal_withdrawn_steps.ahk
 #Include unit/ai/nav_event_owner/terminal/test_terminal_capture_steps.ahk
 #Include unit/ai/nav_event_owner/terminal/test_terminal_route_build.ahk
-#Include unit/ai/nav_event_owner/terminal/test_terminal_candidate_witness.ahk
-#Include unit/ai/nav_event_owner/terminal/test_terminal_refresh_outcomes.ahk
+#Include unit/ai/nav_event_owner/terminal/test_terminal_cases.ahk
+#Include unit/ai/nav_event_owner/terminal/test_terminal_digit_source.ahk
 ; Reuses the navigation owner's deterministic native port and fixtures above.
 #Include unit/ai/navigation/test_tab_accepts_visible_prediction.ahk
 #Include unit/ai/tooltip/test_nav_consumed.ahk
