@@ -640,7 +640,7 @@ LegacyFolderWriteShortcut(Path, Fields) {
 				Fields["run_state"] != "" ? Fields["run_state"] : unset)
 		Written := LegacyFolderReadShortcut(Path)
 		if (Written["arguments"] != Fields["arguments"] || Written["target"] != Fields["target"])
-				throw OSError(0, -1, "The shortcut " . Path . " did not keep its new command line.")
+				throw Error("The shortcut " . Path . " did not keep its new command line.")
 }
 
 ; Moves the App Cloner clones of one former name into the application's
