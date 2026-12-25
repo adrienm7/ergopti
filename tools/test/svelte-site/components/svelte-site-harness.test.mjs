@@ -117,6 +117,13 @@ async function followsMutatedGlobs() {
 
 	// Stryker's parser is given no template object it would read as a block.
 	assert.equal(wrapObjects('<A b={{ c: 1 }} d={[{}]} />'), '<A b={(0, { c: 1 })} d={[{}]} />');
+	// Nor a destructuring {@const}, which it cannot parse at all: one declaration per name.
+	assert.equal(
+		wrapObjects('{#if a}{@const { b, c } = a.d}{b}{c}{/if}'),
+		'{#if a}{@const __pattern0 = a.d}{@const b = __pattern0.b}{@const c = __pattern0.c}{b}{c}{/if}'
+	);
+	const renamed = '{#if a}{@const { b: e } = a}{e}{/if}';
+	assert.equal(wrapObjects(renamed), renamed, 'only plain names are rewritten');
 }
 
 /** A page: its props, events, mutant and errors. */
