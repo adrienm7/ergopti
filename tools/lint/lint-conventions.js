@@ -876,7 +876,7 @@ const FIXES = [
  */
 export function main(argv = process.argv, { root = REPO_ROOT, scans = SCANS } = {}) {
 	console.log('lint-conventions: scanning…');
-	const ahk = sources(root, scans.ahk, '.ahk', []);
+	const ahk = sources(root, scans.ahk, '.ahk');
 	const lua = sources(root, scans.lua, '.lua');
 	const toml = [
 		...sources(root, scans.toml, '.toml', ['{ergoptia.shared}']),
