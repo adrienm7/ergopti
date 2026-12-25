@@ -3,8 +3,9 @@
 --- Owns one private detached group until leader exit and native group absence.
 local ProcessGroup = require("core.lifecycle.engine.libuv_process_group")
 local Exit = require("core.lifecycle.engine.shutdown.libuv_exit")
-local loaded, Native = pcall(require, "luv")
-if not loaded then Native = nil end
+local SpawnArgs = require("core.process.engine.spawn_args")
+-- Without luv, `Native` is the reason why: no table, so nothing is supported.
+local _, Native = pcall(require, "luv")
 local M = {}
 
 function M.supported()
@@ -114,16 +115,7 @@ function M.spawn(executable, arguments, completed, admitted, native)
 	function handle.start()
 		if state ~= "prepared" or cancelled or not authorized()
 			or not M.available(executable, port) then return false end
-		if type(arguments) ~= "table" or type(completed) ~= "function" then return false end
-		local count = 0
-		for index, argument in pairs(arguments) do
-			if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or type(argument) ~= "string"
-				or argument:find("%z") then return false end
-			count = count + 1
-		end
-		for index = 1, count do if rawget(arguments, index) == nil then return false end end
-		local args = {}
-		for index = 1, count do args[index] = arguments[index] end
+		if arguments == nil or SpawnArgs.validate(executable, arguments) ~= "" or type(completed) ~= "function" then return false end
 		state = "starting"
 		local function terminal(exit_code, signal)
 			if exited then return end
@@ -132,17 +124,13 @@ function M.spawn(executable, arguments, completed, admitted, native)
 			refresh()
 		end
 		local ok, acquired, native_pid = pcall(port.spawn, executable, {
-			args = args, stdio = { nil, nil, nil }, detached = true,
+			args = { unpack(arguments) }, stdio = { nil, nil, nil }, detached = true,
 		}, terminal)
 		if not ok then state = "unknown"; return false end
 		if acquired == nil or acquired == false then state = "refused"; observe(); return false end
 		process = acquired
 		if type(native_pid) == "number" and native_pid % 1 == 0 and native_pid > 0 then pid = native_pid end
-		if pid == nil then
-			state = "unknown"
-			if exited then refresh() end
-			return false
-		end
+		if pid == nil then state = "unknown"; return false end -- Its group cannot be named.
 		state = "running"
 		if exited then refresh() end
 		if cancelled or not authorized() then handle.terminate(); return false end
