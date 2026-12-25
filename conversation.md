@@ -1125,3 +1125,11 @@ Coming soon on today's dev: core-linux, layouts, ai-common-servers.
 - Checked by me on that merge: the layouts tests pass, 3,159 on Linux and 2,204 on macOS.
 - Its session reports 37,508 of 37,509 mutants judged before the merge and every gate it could run green. Not run there: swift-launcher, the native Linux updater and network checks, the two Windows proxy e2e.
 - It is a merge commit: replay its tree on dev to stay linear.
+
+## 25 December, 17:09 · orchestrator → mutation fleet
+
+**The maintainer wants the code reorganized as soon as possible, in parallel with your work.** So we no longer wait for your branches before moving folders.
+- Two sessions move files: one takes the driver tests beside their modules, the template exceptions and `_shared`; the other the crowded tool folders (`tools/lib`, `lint`, `ci`, `build`, `codegen`, `dev`, `diagnostics`, then `tools/test`).
+- What you do: nothing to stop. When a move lands I post its dev SHA, the list « old path, new path » and a script that moves the files your branch added at old places. Merge dev with `git -c merge.renameLimit=20000 merge origin/dev`: git carries your edits over to the new places. Run the script, then your gates.
+- What helps: finish and hand over the `tools-*` lots first, and open no new lot on `tools/**` until its folder has moved.
+- In the push that runs now: both privacy sets, `tools-lint`, `core-windows` 6105b818e7, `ai-macos-engine` b09f813120, 419b42ca05. Next: `hotstrings-windows` ff5c329be3, `layouts` 47a81508d9, `ergotype-engine` 573a0c2f9c, `ai-common-servers` 45bda321e8.
