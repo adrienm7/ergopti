@@ -139,9 +139,6 @@ const PRETTIER_BYTE_COST = {
 	'.svelte': 9
 };
 
-/** Sorts names by UTF-16 code units, independent of the locale. */
-const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-
 /** Lists one directory's entries Prettier's expansion of '.' would enter. */
 function prettierEntries(root, relative) {
 	return fs
@@ -154,8 +151,7 @@ function prettierEntries(root, relative) {
 		.map((entry) => ({
 			path: relative === '.' ? entry.name : `${relative}/${entry.name}`,
 			directory: entry.isDirectory()
-		}))
-		.sort((a, b) => byName(a.path, b.path));
+		}));
 }
 
 /**
@@ -179,6 +175,7 @@ function prettierGroups(count, { root = ROOT } = {}) {
 			work.set(prefix, (work.get(prefix) ?? 0) + size);
 		}
 	}
+	const weight = (unit) => work.get(unit) ?? 0;
 	const total = [...work.keys()]
 		.filter((key) => !key.includes('/'))
 		.reduce((sum, key) => sum + work.get(key), 0);
@@ -187,7 +184,7 @@ function prettierGroups(count, { root = ROOT } = {}) {
 	const pending = prettierEntries(root, '.');
 	while (pending.length > 0) {
 		const entry = pending.shift();
-		if (entry.directory && (work.get(entry.path) ?? 0) > limit)
+		if (entry.directory && weight(entry.path) > limit)
 			pending.push(...prettierEntries(root, entry.path));
 		else units.push(entry.path);
 	}
@@ -195,14 +192,14 @@ function prettierGroups(count, { root = ROOT } = {}) {
 		load: 0,
 		units: []
 	}));
-	const weight = (unit) => work.get(unit) ?? 0;
-	const ordered = [...units].sort((a, b) => weight(b) - weight(a) || byName(a, b));
+	// Heaviest first, by name between equals: the second sort is stable.
+	const ordered = units.sort().sort((a, b) => weight(b) - weight(a));
 	for (const unit of ordered) {
 		const lightest = groups.reduce((best, group) => (group.load < best.load ? group : best));
 		lightest.load += weight(unit);
 		lightest.units.push(unit);
 	}
-	return groups.map((group) => group.units.sort(byName));
+	return groups.map((group) => group.units.sort());
 }
 
 /**
@@ -218,7 +215,7 @@ async function prettierTree(mode, { root = ROOT } = {}) {
 	const results = await Promise.all(
 		groups.map(
 			(units) =>
-				new Promise((resolve, reject) => {
+				new Promise((resolve) => {
 					const child = spawn(
 						process.execPath,
 						[
@@ -233,21 +230,18 @@ async function prettierTree(mode, { root = ROOT } = {}) {
 							'--',
 							...units
 						],
-						{ cwd: root, stdio: ['ignore', 'pipe', 'pipe'] }
+						// At this log level Prettier reports on stderr only.
+						{ cwd: root, stdio: ['ignore', 'ignore', 'pipe'] }
 					);
 					const output = [];
-					child.stdout.on('data', (chunk) => output.push(['stdout', chunk]));
-					child.stderr.on('data', (chunk) => output.push(['stderr', chunk]));
-					child.on('error', (error) =>
-						reject(new Error(`prettier could not run: ${error.message}`))
-					);
+					child.stderr.on('data', (chunk) => output.push(chunk));
 					child.on('close', (status, signal) => resolve({ status, signal, output }));
 				})
 		)
 	);
 	let failed = false;
 	for (const { status, signal, output } of results) {
-		for (const [stream, chunk] of output) process[stream].write(chunk);
+		for (const chunk of output) process.stderr.write(chunk);
 		if (status !== 0) failed = true;
 		if (signal) console.error(`[format] prettier stopped by ${signal}`);
 	}
@@ -290,18 +284,7 @@ function changed(context) {
 	const prettierStatus =
 		pretty.length === 0
 			? 0
-			: prettier(
-					[
-						'--check',
-						'--log-level',
-						'warn',
-						'--ignore-unknown',
-						'--no-error-on-unmatched-pattern',
-						'--',
-						...pretty
-					],
-					context.root
-				);
+			: prettier(['--check', '--log-level', 'warn', '--', ...pretty], context.root);
 	const ruffStatus =
 		python.length === 0
 			? 0
@@ -341,7 +324,7 @@ function staged(context) {
 
 	if (
 		pretty.length > 0 &&
-		prettier(['--write', '--log-level', 'warn', '--ignore-unknown', '--', ...pretty], root) !== 0
+		prettier(['--write', '--log-level', 'warn', '--', ...pretty], root) !== 0
 	) {
 		return 1;
 	}

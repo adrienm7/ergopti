@@ -88,7 +88,7 @@ async function commandLine() {
 		status: 0,
 		lines: [`${format.RUFF_VERSION}\n`]
 	});
-	for (const args of [[], ['--bogus'], ['--check', '--write']])
+	for (const args of [[], ['--bogus'], ['--check', '--write'], ['--che', 'ck']])
 		assert.deepEqual(await said(args), { status: 1, lines: [USAGE] }, args.join(' '));
 	assert.throws(() => format.main(['--check-changed'], { env: {} }), {
 		message: '--check-changed requires VERIFY_CHANGE_SCOPE, set by verify-change'
@@ -121,18 +121,49 @@ async function changedFiles({ root, write }) {
 	write('a.js', CLEAN);
 	write('b.py', '');
 	write('notes.txt', MESSY);
+	write('-dash.js', CLEAN);
+	write('.prettierignore', 'skipped.js\n');
+	write('skipped.js', MESSY);
 	assert.deepEqual(await check([]), { status: 0, lines: [counted(0, 0)] });
 	assert.deepEqual(await check(['a.js', 'b.py', 'notes.txt', 'gone.js']), {
 		status: 0,
 		lines: [counted(1, 1)]
 	});
 	assert.deepEqual(ran(), ['format --check --force-exclude -- b.py']);
+	assert.deepEqual(await check(['-dash.js', 'skipped.js']), {
+		status: 0,
+		lines: [counted(2, 0)]
+	});
 	const differs = 'Formatting differs: run npm run format.';
 	write('ruff-fails', '');
 	assert.deepEqual(await check(['b.py']), { status: 1, lines: [counted(0, 1), differs] });
 	write('messy.js', MESSY);
 	assert.deepEqual(await check(['messy.js']), { status: 1, lines: [counted(1, 0), differs] });
 	assert.deepEqual(ran(), ['format --check --force-exclude -- b.py']);
+	// Without a Ruff command of its own a run uses the one on PATH, and
+	// Prettier's report reaches the terminal.
+	const found = process.env.PATH;
+	process.env.PATH = '';
+	fs.writeFileSync(scope, 'b.py\0');
+	try {
+		assert.throws(
+			() => format.main(['--check-changed'], { root, env: { VERIFY_CHANGE_SCOPE: scope } }),
+			/^Error: Ruff is not installed/
+		);
+	} finally {
+		process.env.PATH = found;
+	}
+	fs.writeFileSync(scope, 'messy.js\0');
+	const printed = spawnSync(
+		process.execPath,
+		[
+			'-e',
+			`require(${JSON.stringify(require.resolve('../lint/format.cjs'))})` +
+				`.main(['--check-changed'], { root: process.cwd() })`
+		],
+		{ cwd: root, encoding: 'utf8', env: { ...process.env, VERIFY_CHANGE_SCOPE: scope } }
+	);
+	assert.match(printed.stderr, /messy\.js/);
 }
 
 /** --staged formats what is staged, stages it again and refuses a partial file. */
@@ -143,6 +174,17 @@ async function stagedFiles({ root, write, read, git }) {
 	git('add', '-A');
 	git('commit', '-q', '-m', 'base');
 	assert.deepEqual(await staged(), { status: 0, lines: [] });
+	// One kind of file at a time starts only its own formatter.
+	write('-only.js', MESSY);
+	git('add', '--', '-only.js');
+	assert.deepEqual(await staged(), { status: 0, lines: [] });
+	assert.equal(read('-only.js'), CLEAN);
+	assert.deepEqual(ran(), []);
+	write('only.py', '');
+	git('add', 'only.py');
+	assert.deepEqual(await staged(), { status: 0, lines: [] });
+	assert.deepEqual(ran(), ['format --force-exclude --quiet -- only.py']);
+	git('commit', '-q', '-m', 'one kind each');
 	write('a.js', MESSY);
 	write('b.py', 'x=1\n');
 	git('add', 'a.js', 'b.py');
@@ -179,6 +221,10 @@ async function stagedFiles({ root, write, read, git }) {
 /** --check and --write cover the whole tree with both formatters. */
 async function wholeTree({ root, write, read, remove, git }) {
 	const run = (mode, command = ruff) => said([mode], { root, ruff: command });
+	// An unknown file, an empty folder and a name that looks like an option.
+	write('notes.txt', MESSY);
+	write('-dash.js', CLEAN);
+	fs.mkdirSync(path.join(root, 'bare'));
 	write('tree/a.js', CLEAN);
 	git('add', '-A');
 	assert.deepEqual(await run('--check'), { status: 0, lines: [] });
@@ -213,8 +259,18 @@ async function wholeTree({ root, write, read, remove, git }) {
 	assert.deepEqual(ran(), [], 'another Ruff formats nothing');
 	// The one-file writer other tools use.
 	write('tree/c.js', MESSY);
-	format.prettierWrite(['tree/c.js'], root);
+	write('-e.js', MESSY);
+	format.prettierWrite(['tree/c.js', '-e.js'], root);
 	assert.equal(read('tree/c.js'), CLEAN);
+	assert.equal(read('-e.js'), CLEAN);
+	assert.throws(
+		() => format.prettierWrite(['x.js'], path.join(root, 'zz-absent')),
+		/ could not run: spawnSync .*ENOENT$/
+	);
+	assert.throws(
+		() => format.main(['--staged'], { root: tools }),
+		/^Error: git diff --cached .* failed: \S/
+	);
 	write('tree/d.js', 'const = ;\n');
 	assert.throws(() => format.prettierWrite(['tree/d.js'], root), {
 		message: 'prettier --write failed (status 2) on tree/d.js'
@@ -261,33 +317,39 @@ function sharing() {
 	assert.deepEqual(groups(4, { 'a.js': 1 }), [['a.js']]);
 	// Each type weighs its own cost per byte: two equal weights share by name.
 	const costs = { yml: 2, yaml: 2, js: 3, cjs: 3, mjs: 3, ts: 3, md: 5, css: 8, html: 8 };
+	const weighs = (anchor, size, other) => {
+		assert.deepEqual(groups(2, { [anchor]: size, [other]: 10 }), [[anchor], [other]], other);
+		assert.deepEqual(groups(2, { [anchor]: size - 1, [other]: 10 }), [[other], [anchor]], other);
+	};
 	for (const [extension, cost] of Object.entries({ ...costs, svelte: 9 }))
-		assert.deepEqual(
-			groups(2, { 'a.json': 10 * cost, [`b.${extension}`]: 10 }),
-			[['a.json'], [`b.${extension}`]],
-			extension
-		);
-	for (const extension of ['json', 'jsonc'])
-		assert.deepEqual(
-			groups(2, { 'a.yml': 5, [`b.${extension}`]: 10 }),
-			[['a.yml'], [`b.${extension}`]],
-			extension
-		);
+		weighs('a.json', 10 * cost, `b.${extension}`);
+	for (const extension of ['json', 'jsonc']) weighs('a.yml', 5, `b.${extension}`);
+	// Heaviest first, then each group in name order.
+	assert.deepEqual(groups(2, { 'a.json': 1, 'b.json': 5, 'c.json': 10 }), [
+		['c.json'],
+		['a.json', 'b.json']
+	]);
+	assert.deepEqual(groups(1, { 'a.txt': 1, 'm.json': 5, 'z.json': 10 }), [
+		['a.txt', 'm.json', 'z.json']
+	]);
 	// A file no formatter owns weighs nothing and joins the lightest group.
 	assert.deepEqual(groups(2, { 'a.json': 10, 'b.json': 10, 'c.txt': 90, 'd.txt': 90 }), [
 		['a.json', 'c.txt', 'd.txt'],
 		['b.json']
 	]);
-	// A folder heavier than a sixteenth of the work (1440 / 16 = 90) is opened.
-	const sizes = { 'big.json': 1259, 'kept/a.json': 45, 'kept/b.json': 45 };
+	// A folder heavier than a sixteenth of the work (1455 / 16) is opened.
+	const sizes = { 'big.json': 1274, 'kept/a.json': 45, 'kept/b.json': 45, 'n.txt': 900 };
 	assert.deepEqual(groups(2, { ...sizes, 'open/a.json': 46, 'open/b.json': 45 }), [
 		['big.json'],
-		['kept', 'open/a.json', 'open/b.json']
+		['kept', 'n.txt', 'open/a.json', 'open/b.json']
 	]);
-	// Neither a repository folder, installed packages nor a link is walked, and a
-	// tracked file deleted from the checkout weighs nothing.
-	const walked = groups(1, { 'z.js': 1, 'gone.js': 1, 'deep/er/a.js': 9 }, (repo) => {
-		repo.remove('gone.js');
+	// A tracked file deleted from the checkout weighs nothing.
+	assert.deepEqual(
+		groups(2, { 'a.json': 8, 'd/gone.svelte': 1 }, (repo) => repo.remove('d/gone.svelte')),
+		[['a.json'], ['d']]
+	);
+	// Neither a repository folder, installed packages nor a link is walked.
+	const walked = groups(1, { 'z.js': 1, 'deep/er/a.js': 9 }, (repo) => {
 		repo.write('node_modules/x/a.js', '');
 		for (const folder of ['.hg', '.jj', '.sl', '.svn']) repo.write(`${folder}/a.js`, '');
 		fs.symlinkSync(path.join(repo.root, 'deep'), path.join(repo.root, 'link'), 'junction');
