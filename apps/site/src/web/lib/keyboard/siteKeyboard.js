@@ -618,7 +618,7 @@ export function readNavLayer(toml, platform) {
 	for (const raw of toml.split('\n')) {
 		const line = raw.trim();
 		if (line === '' || line.startsWith('#')) continue;
-		const header = /^\[layers\.nav\.(\w+)\]$/.exec(line);
+		const header = /^\[layers\.nav\.(\w+)\]\s*(?:#.*)?$/.exec(line);
 		if (header) {
 			current = header[1];
 			tables[current] = {};
@@ -628,7 +628,7 @@ export function readNavLayer(toml, platform) {
 			current = null;
 			continue;
 		}
-		const pair = /^"(\w+)"\s*=\s*"([^"]*)"$/.exec(line);
+		const pair = /^"(\w+)"\s*=\s*"([^"]*)"\s*(?:#.*)?$/.exec(line);
 		if (current && pair) tables[current][pair[1]] = pair[2];
 	}
 	if (!tables.all) throw new Error('The navigation preset has no [layers.nav.all] table');
