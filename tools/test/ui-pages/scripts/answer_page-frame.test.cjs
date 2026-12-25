@@ -142,6 +142,9 @@ assert.throws(
 	assert.equal(p.figure.hidden, false);
 	assert.equal(p.figure.children[0].textContent, '12');
 	assert.equal(p.figure.children[1].textContent, 'wpm');
+	assert.equal(p.drawing.markup, '<svg></svg><details></details>');
+	frame.refresh();
+	assert.equal(writes(), before + 1, 'the same words are not written twice');
 	assert.equal(p.figure.dataset.figureOf, '', 'a figure of no named source');
 	answer.from = 'records';
 	answer.title = 'sourced';
@@ -150,9 +153,6 @@ assert.throws(
 	delete answer.from;
 	answer.title = 'ab';
 	frame.refresh();
-	assert.equal(p.drawing.markup, '<svg></svg><details></details>');
-	frame.refresh();
-	assert.equal(writes(), before + 1, 'the same words are not written twice');
 
 	for (const change of [
 		{ title: 'a', note: 'bc' },

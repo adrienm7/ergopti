@@ -29,10 +29,11 @@ const page = (body, title = 'T', description = 'D') =>
 const path = (language, name) => `${up(2)}content/legal/${language}/${name}.md`;
 
 /** The legal module over virtual pages and editable facts. */
-async function legal({ pages = {}, facts = {}, storage, connections = false, updated = {} } = {}) {
+async function legal({ pages = {}, facts = {}, storage, connections, updated = {} } = {}) {
 	const files = {
 		[path('en', 'contact')]: '\n  Write at {repository}.  \n\n',
 		[path('fr', 'contact')]: 'Écrire : {publisher}',
+		[path('fr', 'connections-list')]: '\n{app} se connecte.\n\n',
 		...pages
 	};
 	siteGlob(files);
@@ -43,9 +44,14 @@ async function legal({ pages = {}, facts = {}, storage, connections = false, upd
 		email: null,
 		...facts
 	};
-	const checked = [];
+	const read = [];
 	const mod = await loadSite('lib/server/legal.server.js', {
-		'node:fs': { existsSync: (file) => (checked.push(file), connections) },
+		'node:fs': {
+			readFileSync: (file) => (
+				read.push(file),
+				connections ?? 'Menu words.\n\nTheApp has no account.\n\n'
+			)
+		},
 		'$app/paths': { resolve: (href) => `/base${href}` },
 		[`${up(2)}content/data/_history/site_history.json`]: { default: { last_updated: updated } },
 		[`${up(2)}content/legal/facts.json`]: { default: sharedFacts },
@@ -70,7 +76,7 @@ async function legal({ pages = {}, facts = {}, storage, connections = false, upd
 			}
 		}
 	});
-	return { ...mod, checked, facts: sharedFacts };
+	return { ...mod, read, facts: sharedFacts };
 }
 
 /** The HTML of an English notice with this body. */
@@ -80,14 +86,14 @@ async function html(body, options = {}, language = 'en') {
 }
 
 test('a page has its title, description, body and the day of its last change', async () => {
-	const { legalPage, LEGAL_PAGES, checked } = await legal({
+	const { legalPage, LEGAL_PAGES, read } = await legal({
 		pages: {
 			[path('en', 'notice')]: page('Body of {app}.', 'A title', 'A: description'),
 			[path('en', 'privacy')]: page('x')
 		},
 		updated: { 'site/content/legal/en/notice.md': '2026-07-08' }
 	});
-	assert.deepEqual(LEGAL_PAGES, ['notice', 'privacy', 'licences']);
+	assert.deepEqual(LEGAL_PAGES, ['notice', 'privacy', 'connections', 'licences']);
 	assert.ok(Object.isFrozen(LEGAL_PAGES));
 	assert.deepEqual(legalPage('en', 'notice'), {
 		title: 'A title',
@@ -96,7 +102,7 @@ test('a page has its title, description, body and the day of its last change', a
 		updated: '2026-07-08'
 	});
 	assert.equal(legalPage('en', 'privacy').updated, null);
-	assert.equal(checked[0], '/repo/docs/network-connections.md');
+	assert.equal(read[0], '/repo/docs/network-connections.md');
 });
 
 test('every placeholder is filled from the facts', async () => {
@@ -144,17 +150,23 @@ test('an e-mail is shown only when the publisher gives one', async () => {
 	);
 });
 
-test('the list of connections is linked once the repository has it', async () => {
-	assert.equal(await html('a{network}'), '<p>a</p>\n');
-	const href = `${REPO}/blob/dev/docs/network-connections.md`;
+test('the full list of connections is linked from the page of each language', async () => {
 	assert.equal(
-		await html('{network}', { connections: true }),
-		`<p>The repository has <a href="${href}" rel="external">the full list</a>: every address, when, and what is sent.</p>\n`
+		await html('{network}'),
+		'<p><a href="/base/legal/connections">The full list</a> gives every address, when, and what is sent.</p>\n'
 	);
 	assert.equal(
-		breakable(await html('{network}', { connections: true }, 'fr')),
-		`<p>Le dépôt en donne <a href="${href}" rel="external">la liste complète, en anglais</a> : chaque adresse, quand, et ce qui est envoyé.</p>\n`
+		breakable(await html('{network}', {}, 'fr')),
+		'<p><a href="/base/fr/legal/connections">La liste complète</a> donne chaque adresse, quand, et ce qui est envoyé.</p>\n'
 	);
+});
+
+test('the connections are the repository list from its first words, translated in French', async () => {
+	assert.equal(await html('{connections}'), '<p>TheApp has no account.</p>\n');
+	assert.equal(await html('{connections}', {}, 'fr'), '<p>TheApp se connecte.</p>\n');
+	await assert.rejects(html('{connections}', { connections: 'another document' }), {
+		message: 'legal: network-connections.md no longer starts its list as expected'
+	});
 });
 
 test('French double signs take a space that never breaks, English none', async () => {

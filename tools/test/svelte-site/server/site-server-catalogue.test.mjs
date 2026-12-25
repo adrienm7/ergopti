@@ -86,7 +86,8 @@ const catalogue = await loadServerModule('catalogue.server.js', {
 		translator: (language) => ({ t: (key) => `${language}:${key}` })
 	},
 	'../i18n/languages.js': { DEFAULT_LANGUAGE: 'en' },
-	'./data.server.js': { content }
+	'./data.server.js': { content },
+	'./learn.server.js': { card: (...args) => args.join('/') }
 });
 
 test('the products of a category, by name, the presentation module left out', () => {

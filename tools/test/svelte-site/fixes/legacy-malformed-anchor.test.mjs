@@ -17,8 +17,8 @@ const site = await load('js/siteNavigation.js');
 
 test('a badly escaped anchor follows the default target', () => {
 	const legacy = site.LEGACY_PAGES['/utilisation'];
-	assert.equal(site.legacyTarget(legacy, '#%'), '/ergopti/installation#%25');
-	assert.equal(site.legacyTarget(legacy, '#%E0%A4'), '/ergopti/installation#%25E0%25A4');
+	assert.equal(site.legacyTarget(legacy, '#%'), '/fr/download#%25');
+	assert.equal(site.legacyTarget(legacy, '#%E0%A4'), '/fr/download#%25E0%25A4');
 });
 
 await run('legacy-malformed-anchor');

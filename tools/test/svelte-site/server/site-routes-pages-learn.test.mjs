@@ -47,6 +47,7 @@ test('the learn pages use the language of their address, English without one', a
 			head: plainHead(language, '/learn', 'learn'),
 			articles: [`${language}/articles/${language}-a1`, `${language}/articles/${language}-a2`],
 			posts: [0, 1, 2, 3, 4, 5].map((i) => `${language}-post${i}`),
+			layouts: 2,
 			terms: 3
 		});
 		assert.deepEqual(blog.load({ params: { lang } }), {
@@ -259,7 +260,7 @@ test('the home page reads its figures and the articles of its language', async (
 			articlesLanguage: language,
 			articles: [
 				'what-are-home-row-mods',
-				'what-is-keyboard-layout-optimisation',
+				'what-is-keyboard-layout-optimization',
 				'typing-ergonomics-and-rsi'
 			].map((slug) => `${language}/articles/${slug}`)
 		});

@@ -99,9 +99,6 @@ test('every page is prerendered and the documents ship no script', async () => {
 	for (const page of [
 		'accessibilite',
 		'lab',
-		'ergopti/benchmarks',
-		'ergopti/informations',
-		'ergopti/installation',
 		'ergopti/presentation'
 	])
 		assert.deepEqual({ ...(await loadSite(`routes/${page}/+page.js`)) }, { prerender: true }, page);
@@ -121,6 +118,9 @@ test('every forwarding page ships no client app and is written as a folder', asy
 		`${FORMER}/ia`,
 		`${FORMER}/installation`,
 		`${FORMER}/presentation`,
+		'ergopti/benchmarks',
+		'ergopti/informations',
+		'ergopti/installation',
 		'ergopti/utilisation',
 		`${APP}/configuration`,
 		`${APP}/faq`,

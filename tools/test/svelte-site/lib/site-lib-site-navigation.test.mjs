@@ -26,6 +26,38 @@ const LAB_NAME = products.name('lab', 'display');
 const FORMER = products.manifest.products.app.former.find((entry) => entry.route).route;
 
 /** The map as the header, the home page and the redirects must read it. */
+/** The settings a shared comparison link carries. */
+const SHARED_SETTINGS = [
+	...['corpus', 'keyboard', 'format', 'layouts', 'details', 'versus', 'tab', 'px', 'py'],
+	...['text', 'blend']
+];
+
+/** The former pages about the layout, each now said by a French page of the new site. */
+const FORMER_BENCHMARKS = {
+	target: '/fr/compare',
+	anchors: {},
+	shared: {
+		target: '/lab/comparer',
+		settings: SHARED_SETTINGS,
+		defaults: 'corpus=fr_nemolivier&keyboard=iso'
+	}
+};
+const FORMER_INFORMATIONS = {
+	target: '/fr/learn/layouts/ergopti',
+	anchors: {
+		changelog: '/fr/learn/blog/what-changed-in-each-ergopti-version',
+		licence: '/fr/learn/blog/ergopti-license-and-contact'
+	}
+};
+const FORMER_INSTALLATION = {
+	target: '/fr/download#layout',
+	anchors: {
+		'windows-solutions': '/fr/download/windows#problems',
+		'macos-solutions': '/fr/download/macos#problems',
+		'linux-solutions': '/fr/download/linux#problems'
+	}
+};
+
 const EXPECTED = {
 	PRODUCTS: [
 		{
@@ -72,21 +104,6 @@ const EXPECTED = {
 			query: 'layout=ergopti',
 			label: 'Essayer',
 			summary: `Taper avec la disposition dans le navigateur, dans ${LAB_NAME}.`
-		},
-		{
-			route: '/ergopti/installation',
-			label: 'Installation',
-			summary: 'Télécharger et installer la disposition sur Windows, macOS et Linux.'
-		},
-		{
-			route: '/ergopti/benchmarks',
-			label: 'Benchmarks',
-			summary: 'Comparer la disposition aux autres sur des corpus français, anglais et code.'
-		},
-		{
-			route: '/ergopti/informations',
-			label: 'Informations',
-			summary: 'Genèse, autocritiques, historique des versions, licence et contact.'
 		}
 	],
 	[`${products.name('app', 'env_prefix')}_PAGES`]: [
@@ -140,10 +157,8 @@ const EXPECTED = {
 		}
 	],
 	LEGACY_PAGES: {
-		'/benchmarks': {
-			target: '/ergopti/benchmarks',
-			anchors: {}
-		},
+		'/benchmarks': FORMER_BENCHMARKS,
+		'/ergopti/benchmarks': FORMER_BENCHMARKS,
 		'/editeur': {
 			target: '/lab',
 			anchors: {}
@@ -152,13 +167,13 @@ const EXPECTED = {
 			target: `/${APP}`,
 			anchors: {}
 		},
-		'/informations': {
-			target: '/ergopti/informations',
-			anchors: {}
-		},
+		'/informations': FORMER_INFORMATIONS,
+		'/ergopti/informations': FORMER_INFORMATIONS,
+		'/ergopti/installation': FORMER_INSTALLATION,
 		'/utilisation': {
-			target: '/ergopti/installation',
+			target: '/fr/download#layout',
 			anchors: {
+				...FORMER_INSTALLATION.anchors,
 				keyboard_emulation: '/lab/essayer?layout=ergopti',
 				'input-text': '/lab/essayer?layout=ergopti'
 			}
@@ -306,7 +321,12 @@ test('the script carries the query and the anchor, and follows a moved anchor', 
 		at('/utilisation', { hash: '#input-text', search: '?a=1' }),
 		'/lab/essayer?layout=ergopti&a=1#input-text'
 	);
-	assert.equal(at('/utilisation', { search: '?a=1' }), '/ergopti/installation?a=1');
+	assert.equal(at('/utilisation', { search: '?a=1' }), '/fr/download?a=1#layout');
+	// A link to a comparison still opens it, on the page's former text and keyboard.
+	assert.equal(
+		at('/benchmarks', { search: '?layouts=x' }),
+		'/lab/comparer?layouts=x&corpus=fr_nemolivier&keyboard=iso'
+	);
 	assert.equal(at('/ergopti/utilisation', { search: '?a=1' }), '/lab/essayer?layout=ergopti&a=1');
 	assert.equal(at('/ergopti/utilisation'), '/lab/essayer?layout=ergopti');
 });

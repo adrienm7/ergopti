@@ -55,10 +55,10 @@ const result = (layout, mark, speed, load, extra = {}) => ({
 });
 const metrics = {
 	layouts: [
-		{ id: 'ergopti', name: 'Ours' },
-		{ id: 'bepo', name: 'Bépo' },
-		{ id: 'azerty', name: 'Azerty' },
-		{ id: 'partial', name: 'Partial' }
+		{ id: 'ergopti', name: 'Ours', compared: true },
+		{ id: 'bepo', name: 'Bépo', compared: true },
+		{ id: 'azerty', name: 'Azerty', compared: true },
+		{ id: 'partial', name: 'Partial', compared: true }
 	],
 	metrics: [
 		{ id: 'speed', name: 'Speed', unit: 'wpm', better: 'higher', digits: 0 },
@@ -97,7 +97,7 @@ const references = {
 	}
 };
 
-const calls = { parse: [], view: [], render: [], paths: [], choices: [] };
+const calls = { parse: [], references: [], still: [], choices: [] };
 let svg = '';
 let choices = [];
 const LABELS = { merged: true };
@@ -145,6 +145,11 @@ const data = await loadServerModule('data.server.js', {
 	},
 	'../keyboard/siteGeometry.js': { SITE_GEOMETRY: 'site-geometry' },
 	'./driver-files.server.js': { appText, repoPaths },
+	'./layout-keys.server.js': {
+		HOME_KEYS: HOME,
+		referenceLayout: (id) => (calls.references.push(id), references[`text of ${id}`]),
+		stillBoard: (...args) => (calls.still.push(args), 'the picture')
+	},
 	'./hotstring-catalogue.server.js': { hotstringFamilies: () => families }
 });
 
@@ -291,8 +296,7 @@ test('hotstring', () => {
 test('home rows', () => {
 	assert.deepEqual(data.homeRow(), [...'asdfjkl;']);
 	assert.deepEqual(data.referenceHomeRow('azerty'), [...'01234567']);
-	assert.deepEqual(calls.paths.at(-1), ['layouts.reference', 'azerty.keylayout']);
-	assert.deepEqual(calls.parse.at(-1), ['text of azerty', { convention: 'ref-convention' }]);
+	assert.equal(calls.references.at(-1), 'azerty');
 	for (const id of ['holes', 'dead'])
 		assert.throws(() => data.referenceHomeRow(id), {
 			message: `site data: ${id} types nothing on KeyA`
@@ -312,34 +316,12 @@ test('keysTyping and keyTexts', () => {
 	assert.deepEqual(Object.keys(texts), Object.keys(model.keys));
 });
 
-test('board removes what a figure must not carry and paints the keys', () => {
-	svg = [
-		'<svg viewBox="0 0 1 1" role="img" aria-label="Keys" aria-labelledby="t" tabindex="0">',
-		'<desc id="d">a long\ndescription</desc><rect class="keyviz-cap" data-code="KeyA"/>',
-		'<desc>x</desc><rect class="keyviz-shadow" data-key-id="k1" data-other="kept"/>',
-		'<rect class="keyviz-top" aria-x=""/><rect class="keyviz-dead-hatch" id="h"/>',
-		'<svg x="1"/></svg>'
-	].join('');
+test('a board is the still picture of the layout, under its name', () => {
 	const layers = { layer: 'base' };
-	const drawn = data.board(layers);
-	assert.equal(
-		drawn,
-		'<svg aria-hidden="true" focusable="false" viewBox="0 0 1 1">' +
-			'<rect class="keyviz-cap" fill="white" stroke="black"/>' +
-			'<rect class="keyviz-shadow" fill="none" data-other="kept"/>' +
-			'<rect class="keyviz-top" fill="none"/><rect class="keyviz-dead-hatch" fill="none" id="h"/>' +
-			'<svg x="1"/></svg>'
-	);
-	const [usedModel, geometry, usedLayers] = calls.view.at(-1);
-	assert.equal(usedModel, model);
-	assert.deepEqual(geometry, { geometry: 'site-geometry' });
-	assert.equal(usedLayers, layers);
-	assert.deepEqual(calls.render.at(-1), [
-		{ view: calls.view.length },
-		{ keyRole: 'img', id: 'board' }
-	]);
+	assert.equal(data.board(layers), 'the picture');
+	assert.deepEqual(calls.still.at(-1), [model, layers, 'board']);
 	data.board(layers, 'mine');
-	assert.deepEqual(calls.render.at(-1)[1], { keyRole: 'img', id: 'mine' });
+	assert.deepEqual(calls.still.at(-1), [model, layers, 'mine']);
 });
 
 const choice = (id, deadKey = null) => ({ id, state: { deadKey, of: id } });
@@ -381,15 +363,12 @@ test('a dead key state of another shape stops the build', () => {
 
 test('layerBoard and markedBoard', () => {
 	choices = [choice('all'), choice('base'), choice('shift')];
-	svg = '<svg >drawn';
-	assert.equal(data.layerBoard('shift'), '<svg aria-hidden="true" focusable="false" >drawn');
-	assert.deepEqual(calls.view.at(-1)[2], { from: choices[2].state });
-	assert.equal(calls.render.at(-1)[1].id, 'board-shift');
-	const before = calls.render.length;
+	assert.equal(data.layerBoard('shift'), 'the picture');
+	assert.deepEqual(calls.still.at(-1), [model, { from: choices[2].state }, 'board-shift']);
+	const before = calls.still.length;
 	assert.equal(data.layerBoard('none'), undefined);
-	assert.equal(calls.render.length, before);
+	assert.equal(calls.still.length, before);
 	const keys = { KeyA: { style: {} } };
 	data.markedBoard('mine', keys);
-	assert.deepEqual(calls.view.at(-1)[2], { from: choices[1].state, keys });
-	assert.equal(calls.render.at(-1)[1].id, 'board-mine');
+	assert.deepEqual(calls.still.at(-1), [model, { from: choices[1].state, keys }, 'board-mine']);
 });

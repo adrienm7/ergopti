@@ -60,7 +60,11 @@ const fakes = {
 		DEFAULT_LANGUAGE: 'en',
 		inLanguage: (language, route) => ({ path: `/${language}${route}` })
 	},
+	// Demos and figures have tests of their own: here a demo only takes its place.
+	'./learn-demos.server.js': { learnDemo: () => '' },
+	'./learn-figures.server.js': { learnFigure: () => '' },
 	'./data.server.js': {
+		dataDigits: () => undefined,
 		dataValue: (key) => dataValues[key],
 		isPercentage: (key) => key === 'a.share'
 	}
@@ -156,7 +160,7 @@ const HTML = (language, nbsp) => {
 		`, <a href="${at('/lab')}">the lab</a>,\n`,
 		'later, <a href="http://x.test/a" rel="external">web</a>, ',
 		'<a href="https://x.test/b" rel="external">safe</a> and <a href="#http:x">here</a>.</p>\n',
-		`<p>Values${nbsp}: n1234, plain, 12${nbsp}%, ${en ? 'In beta' : 'En bêta'},\n`,
+		`<p>Values${nbsp}: n1234, plain, n12${nbsp}%, ${en ? 'In beta' : 'En bêta'},\n`,
 		`word, n0, <mark>${language}:learn.pending</mark>.</p>\n`,
 		'<p>Said “un” ',
 		quotes(1, 'first'),
@@ -185,6 +189,9 @@ test('an English page', () => {
 		published: undefined,
 		summary: 'Sum',
 		description: 'Desc',
+		madeFor: undefined,
+		measured: undefined,
+		measuredVersion: undefined,
 		reviewed: '2026-01-01',
 		sources: ['s1'],
 		minutes: 1,
@@ -275,7 +282,8 @@ test('slugs, glossary sets and cards', () => {
 		summary: 'L',
 		category: undefined,
 		aliases: [],
-		published: undefined
+		published: undefined,
+		madeFor: undefined
 	});
 	assert.deepEqual(learn.card('en', 'articles', 'first'), {
 		href: '/learn/first',
@@ -283,7 +291,8 @@ test('slugs, glossary sets and cards', () => {
 		summary: 'Sum',
 		category: 'basics',
 		aliases: ['One', 'Uno'],
-		published: undefined
+		published: undefined,
+		madeFor: undefined
 	});
 	assert.equal(learn.card('en', 'posts', 'old').published, '2025-01-02');
 });

@@ -37,6 +37,9 @@ const downloads = {
 	},
 	INSTALL_COMMAND: 'install-me',
 	OS_COMMAND: 'which-os',
+	BREW_COMMAND: 'brew-me',
+	UNINSTALL_COMMAND: 'remove-me',
+	PRINTABLES: { card: 'card.pdf' },
 	appDownloads: (lang) => [
 		{ id: 'linux', lang },
 		{ id: 'windows', lang }
@@ -56,9 +59,10 @@ test('the download page lists each system with the layout file, at its address',
 		address,
 		version: '3.0',
 		day: '2026-02-03',
+		printables: [['card', 'card.pdf']],
 		systems: [
-			{ id: 'linux', lang, layout: 'll' },
-			{ id: 'windows', lang, layout: 'wl' }
+			{ id: 'linux', lang, layout: 'll', command: 'install-me' },
+			{ id: 'windows', lang, layout: 'wl', command: null }
 		]
 	});
 	assert.deepEqual(page.load({ params: {} }), expected(undefined, 'https://example.test/download'));
@@ -78,7 +82,9 @@ test('a system page gives its file and commands, and Linux its ways to install',
 		unverified: 'xattr -dr com.apple.quarantine /Applications/Ergopti*.app',
 		appimage: 'chmod +x l.AppImage',
 		keyboard: 'sudo usermod -aG input "$USER"',
+		homebrew: 'brew-me',
 		command: 'install-me',
+		uninstall: 'remove-me',
 		diagnose: 'install-me -s -- --diagnose'
 	};
 	const common = (system, lang) => ({

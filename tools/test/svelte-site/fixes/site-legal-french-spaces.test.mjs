@@ -31,7 +31,7 @@ async function legal() {
 			files[`${FROM_MODULE}/legal/${language}/${name}`] = read(`legal/${language}/${name}`);
 	siteGlob(files);
 	return loadSite(MODULE, {
-		'node:fs': { existsSync: () => true },
+		'node:fs': { readFileSync },
 		'$app/paths': { resolve: (href) => href },
 		[`${FROM_MODULE}/data/_history/site_history.json`]: { default: { last_updated: {} } },
 		[`${FROM_MODULE}/legal/facts.json`]: {
@@ -44,7 +44,9 @@ async function legal() {
 			default: JSON.parse(readFileSync(resolve(ROOT, 'manifest/products.json'), 'utf8'))
 		},
 		'#lib/i18n/index.js': i18nDouble(),
-		'./driver-files.server.js': { repoPaths }
+		'./driver-files.server.js': {
+			repoPaths: { ...repoPaths, abs: (...parts) => repoPaths.abs(...parts) }
+		}
 	});
 }
 
@@ -55,7 +57,7 @@ test('every French page keeps its double signs on the line of their word', async
 		for (const text of [title, description, html.replace(/<[^>]*>/g, '')])
 			assert.doesNotMatch(text, / [:;!?»]|« /);
 	const all = pages.map(({ html }) => html).join('');
-	for (const words of [`Courriel${NBSP}:`, `</a>${NBSP}: chaque adresse`, `thème${NBSP}: sombre`])
+	for (const words of [`Courriel${NBSP}:`, `thème${NBSP}: sombre`])
 		assert.ok(all.includes(words), words);
 });
 

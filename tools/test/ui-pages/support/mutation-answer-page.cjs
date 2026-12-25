@@ -246,7 +246,7 @@ function buildDom(options) {
 		figure,
 		el('div', { class: 'answer-drawing' })
 	]);
-	block.clientWidth = 648;
+	block.clientWidth = 748;
 	block.spacing = 'normal';
 
 	const view = (id, tab, hue, hidden, children = []) =>

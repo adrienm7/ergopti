@@ -17,6 +17,7 @@
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import repoPaths from '../../../lib/repo-paths.cjs';
+import { loadAsset, resolveOutside } from './site-vite-imports.mjs';
 
 const SERVER_FOLDER = `/${repoPaths.rel('site.lib')}/server/`;
 const SCHEME = 'site-fake:';
@@ -39,7 +40,7 @@ registerHooks({
 					shortCircuit: true
 				};
 		}
-		return nextResolve(specifier, context);
+		return resolveOutside(specifier, context.parentURL) ?? nextResolve(specifier, context);
 	},
 	load(url, context, nextLoad) {
 		if (url.startsWith(SCHEME)) {
@@ -56,6 +57,8 @@ registerHooks({
 			].join('\n');
 			return { format: 'module', source, shortCircuit: true };
 		}
+		const asset = loadAsset(url, context);
+		if (asset) return asset;
 		const result = nextLoad(url, context);
 		const parsed = new URL(url);
 		const instance = parsed.searchParams.get('instance');

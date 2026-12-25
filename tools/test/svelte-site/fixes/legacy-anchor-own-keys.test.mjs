@@ -31,7 +31,7 @@ function forwarded(hash) {
 test('an anchor named like an object member follows the default target', () => {
 	const legacy = site.LEGACY_PAGES['/utilisation'];
 	for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
-		const expected = `/ergopti/installation#${name}`;
+		const expected = `${legacy.target.split('#')[0]}#${name}`;
 		assert.equal(site.legacyTarget(legacy, `#${name}`), expected);
 		assert.equal(forwarded(`#${name}`), expected);
 	}

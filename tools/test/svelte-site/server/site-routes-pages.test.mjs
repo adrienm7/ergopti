@@ -75,7 +75,8 @@ test('the layout comparison measures both corpora and ranks their rows', async (
 			}),
 			ranking: call('ranking')
 		},
-		'#lib/server/catalogue.server.js': { catalogueEntries: call('entries') }
+		'#lib/server/catalogue.server.js': { catalogueEntries: call('entries') },
+		'#lib/server/pairs.server.js': { pairLinks: call('pairs') }
 	});
 	const metrics = [
 		'sfb',
@@ -107,6 +108,7 @@ test('the layout comparison measures both corpora and ranks their rows', async (
 		}))
 	);
 	assert.deepEqual(data.entries, { name: 'entries', args: ['fr', ['layout']] });
+	assert.deepEqual(data.pairs, { name: 'pairs', args: ['fr'] });
 });
 
 test('the app and trainer comparisons name their categories and features', async () => {
