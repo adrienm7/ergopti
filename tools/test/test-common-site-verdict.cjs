@@ -12,6 +12,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { create } = require('../ci/publication-plan.cjs');
 const { verdict } = require('../ci/common-site-verdict.cjs');
 const { SITE_CHAIN_JOBS } = require('../ci/change-impact.cjs');
@@ -96,6 +100,73 @@ for (const [record, environment] of [
 ]) {
 	assert.throws(() => verdict(record, environment));
 	checks++;
+}
+
+// What the developer reads: the decision, or which stage is red.
+assert.equal(
+	verdict(skippedPlan, env('false', needs('skipped'))),
+	'Site chain skipped by the persisted plan: no changed file reaches a site page' +
+		'; the deployment reuses the site run 41 tested.'
+);
+const pullRequest = create({
+	...base,
+	GITHUB_EVENT_NAME: 'pull_request',
+	GITHUB_REF: 'refs/pull/7/merge',
+	CI_PLAN_COMMON_SITE: 'false'
+});
+assert.equal(
+	verdict(pullRequest, env('false', needs('skipped'))),
+	'Site chain skipped by the persisted plan: no changed file reaches a site page.'
+);
+checks += 2;
+for (const [job, stage] of [
+	['shared-validation', 'Unit'],
+	['common-integration', 'Integration']
+]) {
+	const red = env('true', { ...needs('success'), [job]: { result: 'failure' } });
+	assert.throws(() => verdict(ranPlan, red), {
+		message: new RegExp('^' + stage + ' tests did not succeed\\.')
+	});
+	checks++;
+}
+// A record that is not a publication plan decides nothing.
+assert.throws(() => verdict({ ...ranPlan, foreign: true }, env('true', needs('success'))), /shape/);
+checks++;
+
+// The command line, as the workflow runs it.
+const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'common-verdict-'));
+try {
+	const file = path.join(folder, 'publication-plan.json');
+	fs.writeFileSync(file, JSON.stringify(ranPlan) + '\n');
+	const script = path.join(__dirname, '..', 'ci', 'common-site-verdict.cjs');
+	const run = (args, results) =>
+		spawnSync(process.execPath, [script, ...args], {
+			encoding: 'utf8',
+			env: { ...process.env, ...env('true', needs(results)) }
+		});
+	const passed = run([file], 'success');
+	assert.deepEqual(
+		[passed.status, passed.stdout, passed.stderr],
+		[0, 'Site chain ran: every site job succeeded.\n', '']
+	);
+	const red = run([file], 'failure');
+	assert.equal(red.status, 1);
+	assert.equal(red.stdout, '');
+	assert.match(
+		red.stderr,
+		/^Site chain job common-[a-z0-9-]+ is failure, the plan expects success\./
+	);
+	for (const args of [[], [file, file]]) {
+		const misused = run(args, 'success');
+		assert.equal(misused.status, 1, args.length + ' arguments');
+		assert.match(
+			misused.stderr,
+			/^Usage: node \S*common-site-verdict\.cjs <publication-plan\.json>\n$/
+		);
+	}
+	checks += 4;
+} finally {
+	fs.rmSync(folder, { recursive: true, force: true });
 }
 
 console.log(`Common site chain verdict: ${checks} checks passed.`);
