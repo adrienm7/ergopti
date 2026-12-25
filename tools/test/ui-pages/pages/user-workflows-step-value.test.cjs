@@ -211,7 +211,8 @@ test('a prompted value is shown in full beside its button', () => {
 	const text = (step, extra) => {
 		const made = page(extra);
 		const row = control(step, 'f', made.page);
-		const [, shown, choose] = row.children;
+		const [label, shown, choose] = row.children;
+		assert.equal(label.textContent, '<workflows.field.parameter>');
 		return { shown, choose, made };
 	};
 	const none = text(action('cmd'));
