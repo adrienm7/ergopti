@@ -1310,7 +1310,7 @@ function M.check_and_install_deps(on_complete, replay_token)
 	end
 	--- Withdraws a launch the native side already knows: its held completion
 	--- settles it, else its process is asked to end.
-	local function abandon_launch(label)
+	local function terminate_launch(label)
 		owner.dispatching = false
 		cancel_owned_timer("deadline", "MLX dependency bootstrap deadline")
 		if owner.pending_terminal ~= nil then
@@ -1320,7 +1320,7 @@ function M.check_and_install_deps(on_complete, replay_token)
 		end
 	end
 	if TaskLifecycle.start(task, "MLX dependency bootstrap") ~= true then
-		abandon_launch("MLX dependency bootstrap start rollback")
+		terminate_launch("MLX dependency bootstrap start rollback")
 		if _pause_controller.is_current(token, authorization) then
 			_bootstrap_state = "failed"
 			_last_failure_message = i18n.get("mlx.deps_task_start_failed")
@@ -1336,7 +1336,7 @@ function M.check_and_install_deps(on_complete, replay_token)
 	end
 	owner.start_committed = true
 	if _pause_controller.commit(token) ~= true then
-		abandon_launch("MLX dependency bootstrap commit rollback")
+		terminate_launch("MLX dependency bootstrap commit rollback")
 		if not _pause_controller.is_committed(token) then
 			_pause_controller.complete(token)
 			discard_pending_callbacks()
@@ -1348,7 +1348,7 @@ function M.check_and_install_deps(on_complete, replay_token)
 	for _, args in ipairs(owner.pending_streams) do
 		if not owner_is_current()
 			or consume_stream(table.unpack(args, 1, args.n)) ~= true then
-			abandon_launch("MLX dependency bootstrap stream rollback")
+			terminate_launch("MLX dependency bootstrap stream rollback")
 			return false
 		end
 	end

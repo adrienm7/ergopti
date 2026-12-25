@@ -858,11 +858,11 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		local active_ok, active = pcall(llm_progress.is_active)
 		if not owner_is_current() then return end
 		local owns_active_window = active_ok and active == true and owns_window()
-		if not owner_is_current() then return end
+		if not owner_is_current() then return false end
 		local hide_committed = false
 		if owns_active_window then
 			pcall(llm_progress.set_step, i18n.get(daemon_ready and "ollama.deps_step_ready" or "ollama.deps_step_verified"))
-			if not owner_is_current() then return end
+			if not owner_is_current() then return false end
 			pcall(llm_progress.set_progress, 100)
 			hide_committed = schedule_hide_for_token(token, _ui_session)
 			if hide_committed ~= true then
@@ -1042,7 +1042,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	end
 	--- Withdraws a launch the native side already knows: its held completion
 	--- settles it, else its process is asked to end.
-	local function abandon_launch(label)
+	local function terminate_launch(label)
 		owner.dispatching = false
 		owner.authorized = false
 		cancel_owned_timer("deadline", "Ollama dependency bootstrap deadline")
@@ -1053,7 +1053,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		end
 	end
 	if TaskLifecycle.start(task, "Ollama bootstrap") ~= true then
-		abandon_launch("Ollama bootstrap start rollback")
+		terminate_launch("Ollama bootstrap start rollback")
 		if _pause_controller.is_current(token, authorization) then
 			_bootstrap_state = "failed"
 			_last_failure_message = i18n.get("ollama.deps_task_start_failed")
@@ -1070,7 +1070,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	owner.start_committed = true
 	if not native_context_admitted() or _pause_controller.commit(token) ~= true
 		or not native_context_admitted() then
-		abandon_launch("Ollama bootstrap commit rollback")
+		terminate_launch("Ollama bootstrap commit rollback")
 		-- No pause replays a committed intent whose choice lapsed: it ends here.
 		if not _pause_controller.is_committed(token) or _pause_controller.is_current(token, authorization) then
 			_pause_controller.complete(token)
@@ -1083,7 +1083,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	for _, args in ipairs(owner.pending_streams) do
 		if not owner_is_current()
 			or consume_stream(table.unpack(args, 1, args.n)) ~= true then
-			abandon_launch("Ollama bootstrap stream rollback")
+			terminate_launch("Ollama bootstrap stream rollback")
 			return false
 		end
 	end
