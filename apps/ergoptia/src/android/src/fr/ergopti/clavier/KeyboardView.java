@@ -56,7 +56,7 @@ final class KeyboardView extends View {
     private void build(int w) {
         if (layout == null || w == 0) return;
         SharedPreferences s = prefs(); boolean open = state.isEmpty() ? w / dp >= Store.WIDE : state.equals("open"); String e = open ? "Open" : "Fold", shape = s.getString("shape" + e, open ? "iso" : "compact");
-        compact = shape.equals("compact"); bubble = s.getBoolean("bubble", true); boolean digits = s.getBoolean("digits" + e, true);
+        compact = shape.equals("compact"); bubble = s.getBoolean("bubble", true); boolean digits = s.getBoolean("digits" + e, true); layout.hideDead = !s.getBoolean("dead" + e, true);
         side = s.getInt("side" + e, open ? 8 : 3) * dp;
         float cut = compact ? 0 : s.getInt("gap" + e, open ? 14 : 0) / 100f, size = s.getInt("width" + e, 100) / 100f; int hand = s.getInt("hand" + e, 0);
         gap = cut * 15 / (1 - cut); String row = s.getString("row" + e, open ? Bottom.ISO : Bottom.COMPACT);

@@ -117,7 +117,14 @@ public final class Reglages extends Activity implements SharedPreferences.OnShar
         sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() { public void onItemSelected(AdapterView<?> p, View v, int i, long id) { if (i != prefs.getInt(key, 0)) prefs.edit().putInt(key, i).apply(); } public void onNothingSelected(AdapterView<?> p) { } });
         slider("Écart entre les deux moitiés", "gap" + e, gap, 0, 35); slider("Hauteur des touches", "height" + e, 54, 34, 80); slider("Marge sur les côtés", "side" + e, side, 2, 80);
         toggle("Rangée des chiffres", "Masquée, les chiffres restent sur la touche ?123", "digits" + e, true);
-        final String line = "row" + e; button("Rangée du bas…", new View.OnClickListener() { public void onClick(View v) { row(line, row); } });
+        toggle("Touches mortes seules (^ et ¨)", "Masquées, elles restent sur AltGr ou l’appui long", "dead" + e, true);
+        final String line = "row" + e;
+        button("Choisir un modèle de rangée du bas…", new View.OnClickListener() { public void onClick(View v) {
+            String[] n = new String[Bottom.MODELS.length]; for (int i = 0; i < n.length; i++) n[i] = Bottom.MODELS[i][0] + "\n" + Bottom.MODELS[i][1];
+            new AlertDialog.Builder(Reglages.this).setItems(n, new android.content.DialogInterface.OnClickListener() { public void onClick(android.content.DialogInterface d, int i) { prefs.edit().putString(line, Bottom.MODELS[i][2]).apply(); } }).show(); } });
+        button("Échanger Majuscule et Entrée", new View.OnClickListener() { public void onClick(View v) {
+            String s = Bottom.swap(prefs.getString(line, row), "shift", "enter"); if (s != null) prefs.edit().putString(line, s).apply(); else android.widget.Toast.makeText(Reglages.this, "Entrée n’est pas dans la rangée du bas : ajoute-la d’abord", 1).show(); } });
+        button("Rangée du bas…", new View.OnClickListener() { public void onClick(View v) { row(line, row); } });
     }
     private void choice(String s, final String key, final String[] ids, String[] names, final String def) {
         note(s); Spinner sp = new Spinner(this); sp.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, names)); sp.setSelection(Math.max(0, Arrays.asList(ids).indexOf(prefs.getString(key, def)))); sp.setMinimumHeight((int) (48 * dp)); box.addView(sp);

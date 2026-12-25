@@ -108,7 +108,7 @@ final class Board {
                 List<String> k = new ArrayList<String>();
                 for (int i = 0; i < all[r].length; i++) {
                     boolean core = r == 2 ? i > 0 : i < 10;
-                    if (l.rows.containsKey(all[r][i]) && (core || Layout.letter(l.rows.get(all[r][i])[0]))) k.add(all[r][i]);
+                    if (l.rows.containsKey(all[r][i]) && (core || l.wanted(all[r][i]))) k.add(all[r][i]);
                 }
                 lines.add(k.toArray(new String[0]));
             }
@@ -154,7 +154,7 @@ final class Board {
             boolean known = c.equals("Space");
             if (!whole) for (String[] r : new String[][] { R0, R1, R2, R3 }) for (String x : r) known |= x.equals(c);
             for (Key q : keys) known |= c.equals(q.code);
-            if (!known && Layout.letter(l.rows.get(c)[0])) k.add(c);
+            if (!known && l.wanted(c)) k.add(c);
         }
         if (k.isEmpty()) return;
         float u = Math.min(2, w / k.size()), x = (w - u * k.size()) / 2;
