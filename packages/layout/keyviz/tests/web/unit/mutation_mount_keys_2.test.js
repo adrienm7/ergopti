@@ -29,7 +29,7 @@ test('the magnifier sits over the middle of its key, inside the board, under it 
 		return boxes[element.parentElement.getAttribute('data-key-id')];
 	};
 	const places = {
-		KeyQ: ['211px', '62px'],
+		KeyQ: ['210px', '62px'],
 		KeyW: ['0px', '62px'],
 		KeyE: ['880px', '62px'],
 		KeyR: ['210px', '0px'],

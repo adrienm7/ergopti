@@ -75,10 +75,11 @@ function declaredEntries(file) {
 	return String(count);
 }
 
-/** Runs a Bash script body and returns the child result. */
+/** Runs a Bash script body and returns the child result, its messages in English. */
 function bash(lines, cwd = ROOT) {
 	return childProcess.spawnSync(bashExecutable(), ['-c', lines.join('\n')], {
 		cwd,
+		env: { ...process.env, LC_ALL: 'C.UTF-8' },
 		encoding: 'utf8'
 	});
 }

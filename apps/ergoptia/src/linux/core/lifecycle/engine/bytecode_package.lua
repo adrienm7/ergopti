@@ -114,7 +114,7 @@ local function valid_relative(relative)
 	end
 	if relative:find("/./", 1, true) or relative:find("/../", 1, true) or relative:find("//", 1, true) then return false end
 	if relative:sub(-4) ~= ".lua" then return false end
-	return (#relative > 10 and relative:sub(1, 6) == "linux/") or (#relative > 16 and relative:sub(1, 8) == "_shared/")
+	return (#relative > 10 and relative:sub(1, 6) == "linux/") or (#relative > 12 and relative:sub(1, 8) == "_shared/")
 end
 
 
@@ -348,7 +348,8 @@ function M.compile(root, sources)
 	local entries, offset = {}, 0
 	for _, source in ipairs(sources) do
 		local filename = M.runtime_filename(root, source.relative)
-		local chunk, load_error = filename and loadfile(filename)
+		local chunk, load_error
+		if filename then chunk, load_error = loadfile(filename) end
 		if not chunk or not valid_relative(source.relative) or #tostring(source.digest) ~= names.hex_length then
 			bundle:close()
 			discard(staging)

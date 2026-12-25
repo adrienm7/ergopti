@@ -15,9 +15,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const { shared } = require('../../../lib/paths.cjs');
+const repoPaths = require('../../../lib/repo-paths.cjs');
 
 const SOURCE = shared('shortcuts', 'data', 'actions', 'brightness.json');
-const TARGET = shared('shortcuts', 'engine', 'brightness_actions_data.lua');
+const TARGET = repoPaths.abs('actions', '_generated', 'common', 'brightness_actions_data.lua');
 
 test('a lone surrogate is written as itself, a control character as a byte', () => {
 	const run = load('codegen-brightness-actions.cjs', {

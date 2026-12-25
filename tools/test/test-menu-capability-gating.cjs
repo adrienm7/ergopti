@@ -72,6 +72,8 @@ const EXEMPT = {
 		"Configuration's global restore writes every category's files; a missing runtime reads them when it starts",
 	'macos/menu/ui/transactions/global_scope.lua':
 		"Configuration's global restore and clear compose each category's scope owner, which writes files only",
+	'linux/tap_hold/ui/home_row.lua':
+		'its window opens from the gated Tap-Holds menu alone, and it writes a file the engine reads',
 	'linux/tap_hold/ui/keyboards_editor.lua':
 		'its window opens from the gated Tap-Holds menu alone, and it writes a file the engine reads',
 	'linux/onboarding/ui/bridge.lua':

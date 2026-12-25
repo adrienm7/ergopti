@@ -129,6 +129,36 @@ function M.await(ports)
 	return step()
 end
 
+--- Builds an `await` that lets one Quit wait at a time. A second click during the
+--- wait would arm a second poll, which finds the exit the first one started and
+--- tells the user it was refused while the driver is already quitting.
+--- @return function await (ports) -> state As `await`. A click during a wait answers
+---   "waiting", and on_refused gets a decision with `already_waiting` set.
+function M.single_wait()
+	local waiting = false
+	return function(ports)
+		if waiting then
+			local decision = M.decide({ owner_available = true, exit_pending = true, reload_pending = false,
+				writer_active = false, publication_pending = false })
+			decision.already_waiting = true
+			ports.on_refused(decision)
+			return "waiting"
+		end
+		local own = setmetatable({}, { __index = ports })
+		own.on_admitted = function(decision)
+			waiting = false
+			ports.on_admitted(decision)
+		end
+		own.on_refused = function(decision)
+			waiting = false
+			ports.on_refused(decision)
+		end
+		local state = M.await(own)
+		waiting = state == "waiting"
+		return state
+	end
+end
+
 --- Logs the cause of a refusal, then tells the user.
 --- @param ports table { send, info, warn } as ../../../../menu/engine/feature_notice.lua expects.
 --- @param translate function Locale lookup: key -> localized text.

@@ -63,7 +63,6 @@ function readSource(root = repoPaths.REPO_ROOT) {
  * @returns {string | null} The scope.
  */
 function folderScope(name) {
-	if (name.startsWith('_') || name.startsWith('.')) return null;
 	const scope = name.toLowerCase().replace(/_/g, '-');
 	return SCOPE_PATTERN.test(scope) ? scope : null;
 }

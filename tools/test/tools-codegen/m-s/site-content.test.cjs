@@ -20,7 +20,6 @@ const assert = require('node:assert/strict');
 const {
 	SCRIPT,
 	OUTPUT,
-	INVENTORY,
 	all,
 	tree,
 	load,
@@ -72,6 +71,7 @@ test('the head of the model names its schema, locale and product names', (t) => 
 	assert.deepEqual(m.comparison_translations, { fr: 'textes', de: 'Texte' });
 	assert.deepEqual(m.layouts, [{ id: 'l1' }, { id: 'l2' }]);
 	assert.equal(m.hotstrings.total, 42);
+	assert.deepEqual(m.recipes, [`${repoPath('{docs}')}/howto`, 'recipe index']);
 });
 
 // ===========================
@@ -348,12 +348,6 @@ test('each action is typed by its path and keeps the reason of an absent OS', (t
 
 test('an action absent from an OS without a reason stops the build', (t) => {
 	refused(t, (f) => delete f.inventory[2].reasons.linux, /layers\.nav\.up: no reason on linux/);
-});
-
-test('a missing action inventory stops the build', (t) => {
-	const repo = tree(t);
-	require('node:fs').rmSync(repo.at(INVENTORY));
-	assert.throws(() => load(repo).buildModel(), /action-inventory\.json: missing/);
 });
 
 // ==================================

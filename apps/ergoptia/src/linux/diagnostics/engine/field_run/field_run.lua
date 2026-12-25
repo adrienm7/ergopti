@@ -255,8 +255,8 @@ function M.read_declaration(path)
 	if not read or type(text) ~= "string" or not closed or not acknowledged then
 		error("field run: the declaration could not be read and closed: " .. path, 0)
 	end
-	local ok, value = pcall(Json.decode, text)
-	if not ok then error("field run: the declaration is not JSON: " .. path, 0) end
+	local value = Json.decode(text)
+	if value == nil then error("field run: the declaration is not JSON: " .. path, 0) end
 	return value
 end
 

@@ -36,6 +36,7 @@ class WindowApp {
 	static ERROR_DIALOG := "error_dialog"
 	static FIELD_REPORT := "field_report"
 	static HEALTHCHECK := "healthcheck"
+	static HOME_ROW := "home_row"
 	static HOTSTRING_EDITOR := "hotstring_editor"
 	static HOTSTRING_PALETTE := "hotstring_palette"
 	static HOTSTRINGS_CONFIG_WINDOW := "hotstrings_config_window"

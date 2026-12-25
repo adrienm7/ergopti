@@ -3,7 +3,6 @@
 <!-- Two layouts side by side: the short answer first, then each use, the figures and the sources. -->
 
 <script>
-	import { resolve } from '$app/paths';
 	import Board from '#lib/components/site/Board.svelte';
 	import CompareNav from '#lib/components/site/CompareNav.svelte';
 	import FingerLoads from '#lib/components/site/FingerLoads.svelte';
@@ -44,7 +43,9 @@
 		rows={data.facts}
 		worded
 	/>
-	<p class="column small ours">{t('compare.pair.ours')}</p>
+	<p class="column small ours">
+		{t(data.layouts.some(({ ours }) => ours) ? 'compare.pair.ours' : 'compare.pair.neither')}
+	</p>
 </Section>
 
 <Section tone="alt" kicker={kicker('uses')} title={words.uses.title} lead={words.uses.lead}>
@@ -65,7 +66,7 @@
 			<li class="card">
 				<h3>{name}</h3>
 				{#each Object.entries(words.sides.items[slug]) as [side, items] (side)}
-					<h4 class="side" class:good={side === 'strong'}>{t(`compare.pair.${side}`)}</h4>
+					<h4 class={['side', side === 'strong' ? 'good' : 'bad']}>{t(`compare.pair.${side}`)}</h4>
 					<MarkedList {items} good={side === 'strong'} />
 				{/each}
 			</li>
@@ -75,18 +76,20 @@
 
 <Section tone="alt" kicker={kicker('boards')} title={words.boards.title} lead={words.boards.lead}>
 	<ul class="boards">
-		{#each data.layouts as { slug, name, version, author, licence, homepage, ours, svg } (slug)}
+		{#each data.layouts as { slug, name, credit, author, homepage, about, ours, svg } (slug)}
 			<li>
 				<h3>{name}</h3>
 				<Board
 					{svg}
 					label={t('compare.pair.drawing', { name })}
-					caption={t('compare.pair.credit', { name, version, author, licence })}
+					caption={t('compare.pair.credit', { credit, author })}
 				/>
 				{#if ours}
 					<a class="more" {...link(ROUTES.layout)}>{t('compare.pair.page', { name })}</a>
-				{:else}
+				{:else if homepage}
 					<a class="more" href={homepage} rel="external">{t('compare.pair.site', { name })}</a>
+				{:else}
+					<a class="more" href={about} rel="external">{t('compare.pair.about', { name })}</a>
 				{/if}
 			</li>
 		{/each}
@@ -121,7 +124,7 @@
 	<FingerLoads {names} {...data.fingers} note={t('compare.pair.fingers')} even />
 	<p class="column limits">{t('compare.pair.limits')}</p>
 	<ul class="actions">
-		<li><a class="button" href={resolve(data.lab)}>{t('compare.pair.lab')}</a></li>
+		<li><a class="button" {...link(data.lab)}>{t('compare.pair.lab')}</a></li>
 		<li><a class="more" {...link(ROUTES.scoring)}>{t('compare.pair.scoring')}</a></li>
 	</ul>
 </Section>
@@ -169,14 +172,6 @@
 
 <style>
 	@layer page {
-		.side {
-			color: var(--bad);
-		}
-
-		.side.good {
-			color: var(--good);
-		}
-
 		.sources {
 			display: grid;
 			gap: 0.625rem;

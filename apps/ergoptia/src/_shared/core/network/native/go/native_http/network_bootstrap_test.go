@@ -26,6 +26,9 @@ import (
 	"time"
 )
 
+// sessionFolder is where the daemon owner writes its private files, below the home folder.
+const sessionFolder = "Library/Application Support/Ergoptia/ollama-native-sessions"
+
 func bootstrapLiteral() ([]byte, *Session, []byte, bootstrapStore) {
 	session := &Session{Version: 1, Token: strings.Repeat("01", 32), SourceCommit: strings.Repeat("a", 40), BinarySHA256: strings.Repeat("b", 64), AssetSHA256: strings.Repeat("c", 64), Device: "1", Inode: "2", Port: "11434"}
 	bytes, _ := json.Marshal(session)
@@ -132,7 +135,7 @@ func TestBootstrapRealPrivateFDAndNamespaceRefusals(t *testing.T) {
 	bytes, session, payload, store := bootstrapLiteral()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	dir := filepath.Join(home, "Library/Application Support/Ergoptia/ollama-native-sessions")
+	dir := filepath.Join(home, sessionFolder)
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		t.Fatal(err)
 	}

@@ -44,12 +44,13 @@ local LOG = "core.events.loop"
 local ok_luv, luv = pcall(require, "luv")
 if not ok_luv then luv = nil end
 
---- Completes the interpreter fallback wait or propagates its native refusal.
+--- Completes the interpreter fallback wait, or raises: every caller only asks
+--- whether it was waited.
 --- @param seconds number Wait duration in seconds.
 local function command_nap(seconds)
 	local result = os.execute(string.format("%s %.3f",
 		SystemCommands.path("sleep"), seconds))
-	if result ~= true and result ~= 0 then error("sleep command failed", 0) end
+	assert(result == true or result == 0)
 end
 
 --- A sleep that neither forks nor spins, bound once.
@@ -98,7 +99,7 @@ end
 
 local _running    = false   -- Set by run(), cleared by stop() or on exit.
 local _run_active = false   -- Retained until run() retires its owned handles.
-local _stop_generation = 0  -- Revokes detached callback batches at stop().
+local _stop_generation = {} -- Revokes detached callback batches at stop().
 local _idle_handle = nil    -- luv idle handle (only with luv).
 local _timer_handle = nil   -- luv timer handle for periodic callback (only with luv).
 local _close_acks = {}      -- Owned handles retained until libuv calls their close callbacks.
@@ -106,8 +107,8 @@ local _external_closes = {} -- A handle invalidated during startup has another c
 local _idle_handlers = {}   -- Extra per-tick idle callbacks (e.g. GTK context pump).
 local _deferred = {}        -- One-shot { fn, due_ms } callbacks, see M.defer().
 local _idle_wait = nil      -- Optional input wait supplied by run(); see _yield_idle().
-local _wake_requested = false -- The next idle tick skips its wait; see M.wake().
-local _cadence_needed = false -- An idle handler asked for the short wait this tick.
+local _wake_requested       -- The next idle tick skips its wait; see M.wake().
+local _cadence_needed       -- An idle handler asked for the short wait this tick.
 
 local Monotonic = require("core.logger.engine.monotonic")
 local Perf = require("core.logger.engine.perf_counters")
@@ -183,7 +184,7 @@ end
 -- reads one 64 KiB chunk per filesystem write acknowledgement, ran at 3 MB/s.
 -- One record, reused, so a wait allocates nothing.
 local POLLIN = 1
-local _backend_records = { [0] = { fd = -1, events = POLLIN, revents = 0 } }
+local _backend_records = { [0] = { events = POLLIN, revents = 0 } }
 
 --- Opens the libuv half of one idle wait.
 --- @return table records pollfd-shaped, indexed from 0.
@@ -231,7 +232,7 @@ local function _yield_idle()
 			return
 		end
 	end
-	if native_nap then pcall(native_nap, IDLE_YIELD_S) end
+	pcall(native_nap, IDLE_YIELD_S)
 end
 
 --- Runs the periodic callback.  Same exception isolation as _safe_idle.
@@ -259,23 +260,21 @@ end
 --- Retires only the handles owned by this loop, including partial startup.
 local function _cleanup_luv()
 	local function retire(handle, stop)
-		if not handle then return true end
-		if _close_acks[handle] ~= nil then return _close_acks[handle] end
+		if not handle or _close_acks[handle] ~= nil then return end
 		if type(luv.is_closing) == "function" then
 			local inspected, closing = pcall(luv.is_closing, handle)
-			if not inspected then return false end
+			if not inspected then return end
 			if closing then
-				if type(luv.walk) ~= "function" then return false end
-				_close_acks[handle], _external_closes[handle] = false, true
-				return false
+				if type(luv.walk) ~= "function" then return end
+				_close_acks[handle], _external_closes[handle] = false, handle
+				return
 			end
 		end
 		local called, ack, detail = pcall(stop, handle)
-		if not called or ack == nil or ack == false or detail ~= nil then return false end
+		if not called or ack == nil or ack == false or detail ~= nil then return end
 		_close_acks[handle] = false
 		called, ack, detail = pcall(luv.close, handle, function() _close_acks[handle] = true end)
-		if not called or ack == false or detail ~= nil then _close_acks[handle] = nil; return false end
-		return _close_acks[handle]
+		if not called or ack == false or detail ~= nil then _close_acks[handle] = nil end
 	end
 	retire(_idle_handle, luv.idle_stop)
 	retire(_timer_handle, luv.timer_stop)
@@ -376,14 +375,16 @@ local function _run_pump(opts)
 	-- tick slipped by as much as the callbacks blocked. Without luv the wall
 	-- clock counts whole seconds; its resolution is subtracted so a second
 	-- boundary crossed a millisecond after the last tick cannot fire early.
-	local period_ms = onPeriodic and _periodic_ms(periodSec) or 0
+	local period_ms, period_ticks
+	if onPeriodic then
+		period_ms = _periodic_ms(periodSec)
+		-- Iteration-based cadence for the coarse wall clock: a tiny test value
+		-- (0.001 s) fires on the very first idle tick while the default (0.25 s)
+		-- fires every ~250 ticks at ~1 ms each — proportional to the interval.
+		period_ticks = math.max(1, math.ceil(period_ms))
+	end
 	local last_tick = Monotonic.now_ms()
 	local iteration = 0
-
-	-- Iteration-based cadence for the coarse wall clock: a tiny test value
-	-- (0.001 s) fires on the very first idle tick while the default (0.25 s)
-	-- fires every ~250 ticks at ~1 ms each — proportional to the interval.
-	local PERIODIC_ITER_FALLBACK = math.max(1, math.ceil(period_ms))
 
 	while _running do
 		_safe_idle(onIdle)
@@ -394,7 +395,7 @@ local function _run_pump(opts)
 		-- Drive the periodic callback when enough wall-clock has elapsed.
 		local now = Monotonic.now_ms()
 		if onPeriodic and (now - last_tick - Monotonic.resolution_ms() >= period_ms
-			or iteration >= PERIODIC_ITER_FALLBACK) then
+			or iteration >= period_ticks) then
 			_safe_periodic(onPeriodic)
 			last_tick = now
 			iteration = 0
@@ -501,17 +502,14 @@ end
 function M.stop()
 	if not _running then return end
 	_running = false
-	_stop_generation = _stop_generation + 1
+	_stop_generation = {}
 	_deferred = {}
 
 	-- Retire our callbacks, then request return without closing foreign handles.
 	if luv then
-		if _idle_handle then
-			pcall(function() luv.idle_stop(_idle_handle) end)
-		end
-		if _timer_handle then
-			pcall(function() luv.timer_stop(_timer_handle) end)
-		end
+		-- Without a periodic callback there is no timer: libuv refuses the nil.
+		pcall(luv.idle_stop, _idle_handle)
+		pcall(luv.timer_stop, _timer_handle)
 		luv.stop()
 	end
 
@@ -526,7 +524,7 @@ end
 --- callback that restarts a watcher it expects to be ready at once calls this;
 --- the tick after it waits again. Safe from any callback on the loop's thread.
 function M.wake()
-	if _running then _wake_requested = true end
+	_wake_requested = true
 end
 
 --- Returns true when the event loop is running (blocking in run()).

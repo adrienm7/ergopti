@@ -41,13 +41,16 @@ local function at_home(root, body)
 	Vault._reset_for_test()
 	local kept = {}
 	Vault._set_store_for_test({
-		store = function(_, token) kept.ref = token return "ref" end,
+		probe_lock_async = function(_, on_answer) on_answer("unlocked") end,
+		store_async = function(_, token, _, on_answer) kept.ref = token on_answer("ref") end,
 		lookup_many = function() return { ref = kept.ref }, {} end,
 	}, root .. "/state")
-	Vault.open(root .. "/config/metrics", { attach_vault = function() end })
+	Vault.open(root .. "/config/metrics", { attach_vault = function() end }, function() end)
+	Vault.provision(function(ready, reason) assert(ready, reason) end)
 	local Host = require("metrics.engine.transfer.host")
 	Host._reset_for_test()
-	Host.attach({ vault_opened = function() end, is_vault_sealed = function() return true end })
+	Host.attach({ vault_opened = function() end, is_vault_sealed = function() return true end,
+		is_enabled = function() return true end })
 	local ok, failure = pcall(body, Host, Vault)
 	Host._reset_for_test()
 	Vault._reset_for_test()

@@ -50,6 +50,22 @@ const SAMPLES = [
 		]
 	],
 	[
+		'js',
+		'short-deadline',
+		[
+			'		script.runInContext(context, { timeout: 1000 });',
+			"		spawnSync(bash, ['-c', text], { encoding: 'utf8', timeout: 5_000 });",
+			'const START_TIMEOUT_MS = 15000;'
+		],
+		[
+			'		script.runInContext(context, { timeout: HANG_BOUND_MS });',
+			'	await page.waitForSelector(selector, { timeout: 120000 });',
+			'const BOOT_TIMEOUT_MS = 90_000;',
+			'const RECORD_TIMEOUT_MS = 20 * 60 * 1000;',
+			'		counts: { pass: 1, fail: 1, timeout: 1 },'
+		]
+	],
+	[
 		'ahk',
 		'wall-clock-budget',
 		[

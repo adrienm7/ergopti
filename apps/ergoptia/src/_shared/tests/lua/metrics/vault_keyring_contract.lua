@@ -7,7 +7,7 @@
 --- text cipher over in-memory ports on both Lua drivers: creation shows one
 --- recovery code, a second device opens the vault only with that code, a new
 --- code retires the old one, a tampered file or value is refused, and a vault
---- that is locked here refuses to store typed text instead of writing version 1.
+--- that is locked here loses nothing: typed text is stored in clear until it opens.
 --- ==============================================================================
 
 local M = {}
@@ -102,7 +102,6 @@ local function cipher_for(keyring)
 		decrypt = aes.decrypt,
 	})
 	cipher.attach_vault(keyring)
-	cipher.set_enabled(true)
 	return cipher
 end
 
@@ -407,7 +406,7 @@ local function cipher_cases()
 		helpers.assert_eq(cipher.decrypt("plain"), "plain")
 	end)
 
-	it("refuses to store typed text while the vault is locked", function()
+	it("(vault-always) stores typed text in clear while the vault is locked", function()
 		local shared = {}
 		local first = device(shared, "a")
 		first.load()
@@ -415,8 +414,26 @@ local function cipher_cases()
 		local other = device(shared, "b")
 		other.load()
 		local cipher = cipher_for(other)
-		helpers.assert_nil(cipher.encrypt("dev", 1, "typed"), "no version 1 fallback")
-		helpers.assert_true(not cipher.is_available(), "a locked vault is not available")
+		helpers.assert_eq(cipher.encrypt("dev", 1, "typed"), "typed")
+		helpers.assert_eq(cipher.is_enabled(), false)
+	end)
+
+	it("(vault-always) still reads its own rows when another vault took the folder", function()
+		local shared = {}
+		local keyring, store = device(shared, "a")
+		keyring.load()
+		keyring.create()
+		local sealed = cipher_for(keyring).encrypt("dev", 1, "typed before")
+		local elsewhere = {}
+		local other = device(elsewhere, "b")
+		other.load()
+		local code = assert(other.create())
+		shared.text = elsewhere.text
+		local again = device(shared, "a2", store)
+		helpers.assert_eq({ again.load() }, { "locked", "needs-recovery" })
+		helpers.assert_eq(cipher_for(again).decrypt(sealed), "typed before")
+		helpers.assert_true(again.unlock_with_recovery(code))
+		helpers.assert_eq(cipher_for(again).decrypt(sealed), "typed before", "and after the code")
 	end)
 end
 

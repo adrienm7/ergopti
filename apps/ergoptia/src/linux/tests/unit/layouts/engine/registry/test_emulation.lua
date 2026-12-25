@@ -46,6 +46,7 @@ local function fixture(layout, overrides)
 		end,
 		keycodes = function() return KEYCODES end,
 		registry = function() return REGISTRY end,
+		shortcut_layouts = function() return Json.decode(read_all(Paths.shared("layouts/data/shortcut_layouts.json"))) end,
 		type_text = function(text)
 			if not record.typable then return false end
 			record.typed[#record.typed + 1] = text
@@ -221,6 +222,26 @@ helpers.describe("layout emulation (Linux consumption)", function()
 		helpers.assert_true(M.reload())
 		helpers.assert_eq(M.status().id, "ergol")
 		helpers.assert_eq(M.accented_layout_letter("e_grave"), nil, "ergol defines no accented letter")
+	end)
+
+	helpers.it("sends the shortcuts of another layout and types its own (shortcut-layout)", function()
+		local config = { layout = { ergopti_variant = "ergopti", ergopti_base = true, shortcut_layout = "azerty" }, shortcuts = { enabled = true } }
+		local M, record = fixture({}, { read_config = function() return config end })
+		helpers.assert_true(M.reload())
+		helpers.assert_true(press(M, KEY_Q, { ctrl = true }), "Ctrl on AZERTY's A")
+		helpers.assert_true(press(M, KEY_Q, { meta = true, shift = true }), "and Super+Shift")
+		helpers.assert_eq(record.shortcuts, { "a", "a" }, "not the layout's z")
+		helpers.assert_eq(M.chord_key({ code = KEY_Q, mods = { ctrl = true } }), "a", "the shortcut slots match it")
+		helpers.assert_eq(M.accented_layout_letter("e_grave"), "a", "the menu's default row names it")
+		press(M, KEY_Q)
+		helpers.assert_eq(record.typed, { "è" }, "the key still types è")
+		config.shortcuts.e_grave = { letter = "k" }
+		helpers.assert_true(M.reload())
+		helpers.assert_eq(M.chord_key({ code = KEY_Q, mods = { ctrl = true } }), "k", "a picked letter wins")
+		config.layout.shortcut_layout = "own"
+		config.shortcuts.e_grave = nil
+		helpers.assert_true(M.reload())
+		helpers.assert_eq(M.chord_key({ code = KEY_Q, mods = { ctrl = true } }), "z", "the layout's own again")
 	end)
 
 	helpers.it("leaves the chords of a key it does not emulate to the OS layout (accented-emulated)", function()

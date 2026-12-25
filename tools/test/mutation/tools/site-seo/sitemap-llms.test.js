@@ -1,0 +1,421 @@
+// tools/test/mutation/tools/site-seo/sitemap-llms.test.js
+
+/**
+ * ==============================================================================
+ * MODULE: Sitemaps, robots.txt and llms Files Mutation Suite
+ * DESCRIPTION:
+ * Pins each generated file as exact text, the date rule, the image URLs, the
+ * sitemap reader, the llms sections and order, the Markdown of every block and
+ * the size ceiling.
+ * ==============================================================================
+ */
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import repoPaths from '../../../../lib/repo-paths.cjs';
+import { parseHtml } from '../../../../site-seo/lib/html.js';
+import {
+	buildLlmsFullTxt,
+	buildLlmsTxt,
+	llmsFullFile,
+	llmsFullLocales,
+	pageMarkdown
+} from '../../../../site-seo/lib/llms.js';
+import {
+	buildImageSitemap,
+	buildRobots,
+	buildSitemap,
+	pageImageUrls,
+	parseSitemap,
+	sitemapPages
+} from '../../../../site-seo/lib/sitemap.js';
+import { config, rawConfig } from './lib/fixtures.js';
+
+const C = rawConfig();
+
+/**
+ * A page record.
+ * @param {string} path
+ * @param {object} [more] Fields replaced.
+ * @returns {object}
+ */
+const page = (path, more = {}) => ({
+	path,
+	url: `https://seo.test${path}`,
+	base: '',
+	title: `T ${path}`,
+	description: `D ${path}`,
+	indexable: true,
+	modified: null,
+	alternates: [],
+	og: { image: null },
+	images: [],
+	scope: parseHtml(''),
+	...more
+});
+
+const URLSET = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+
+test('sitemap.xml is exactly this', () => {
+	const pages = [
+		page('/a&<>"\'', {
+			modified: '2026-01-02',
+			alternates: [{ hreflang: 'f&', href: 'u&' }]
+		}),
+		page('/hidden', { indexable: false, modified: 'junk' }),
+		page('/b')
+	];
+	assert.deepEqual(sitemapPages(pages), [pages[0], pages[2]]);
+	assert.equal(
+		buildSitemap(pages),
+		[
+			'<?xml version="1.0" encoding="UTF-8"?>',
+			`${URLSET} xmlns:xhtml="http://www.w3.org/1999/xhtml">`,
+			'\t<url>',
+			'\t\t<loc>https://seo.test/a&amp;&lt;&gt;&quot;&apos;</loc>',
+			'\t\t<lastmod>2026-01-02</lastmod>',
+			'\t\t<xhtml:link rel="alternate" hreflang="f&amp;" href="u&amp;" />',
+			'\t</url>',
+			'\t<url>',
+			'\t\t<loc>https://seo.test/b</loc>',
+			'\t</url>',
+			'</urlset>',
+			''
+		].join('\n')
+	);
+});
+
+test('lastmod must be a W3C date', () => {
+	for (const good of [
+		'2026-01-02',
+		'2026-01-02T10:20Z',
+		'2026-01-02T10:20:30+01:00',
+		'2026-01-02T10:20:30.123-05:30'
+	])
+		assert.match(buildSitemap([page('/', { modified: good })]), /<lastmod>/, good);
+	for (const bad of [
+		'x2026-01-02',
+		'2026-01-02x',
+		'26-01-02',
+		'2026-1-02',
+		'2026-01-2',
+		'2026-01-02T10:20',
+		'2026-01-02T1:20Z',
+		'2026-01-02T10:2Z',
+		'2026-01-02T10:20:3Z',
+		'2026-01-02T10:20:30.Z',
+		'2026-01-02T10:20+1:00',
+		'2026-01-02T10:20+01:0',
+		''
+	])
+		assert.throws(
+			() => buildSitemap([page('/p', { modified: bad })]),
+			{ message: `site-seo sitemap: /p has an invalid article:modified_time "${bad}"` },
+			bad
+		);
+});
+
+const picture = (src) => ({ attrs: { src } });
+
+test('page image URLs: share image first, same origin, once', () => {
+	const made = page('/d/p', {
+		og: { image: 'https://seo.test/og/p.png' },
+		images: [
+			picture(undefined),
+			picture(''),
+			picture('data:image/png;base64,x'),
+			picture('i.png'),
+			picture('/og/p.png'),
+			picture('https://cdn.test/x.png'),
+			picture('/x-data:y')
+		]
+	});
+	assert.deepEqual(pageImageUrls(C, made), [
+		'https://seo.test/og/p.png',
+		'https://seo.test/d/i.png',
+		'https://seo.test/x-data:y'
+	]);
+	assert.deepEqual(pageImageUrls(C, page('/', { og: { image: 'https://seo.test.evil/i' } })), []);
+	assert.deepEqual(pageImageUrls(C, page('/', { base: '/dev', images: [picture('/dev/i.png')] })), [
+		'https://seo.test/dev/i.png'
+	]);
+});
+
+test('sitemap-images.xml is exactly this', () => {
+	const pages = [
+		page('/a&', { images: [picture('/1&.png'), picture('/2.png')] }),
+		page('/none'),
+		page('/no', { indexable: false, images: [picture('/3.png')] })
+	];
+	assert.equal(
+		buildImageSitemap(C, pages),
+		[
+			'<?xml version="1.0" encoding="UTF-8"?>',
+			`${URLSET} xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">`,
+			'\t<url>',
+			'\t\t<loc>https://seo.test/a&amp;</loc>',
+			'\t\t<image:image><image:loc>https://seo.test/1&amp;.png</image:loc></image:image>',
+			'\t\t<image:image><image:loc>https://seo.test/2.png</image:loc></image:image>',
+			'\t</url>',
+			'</urlset>',
+			''
+		].join('\n')
+	);
+});
+
+test('parseSitemap reads locations and dates, decoding entities once', () => {
+	const found = parseSitemap(
+		'<url>\n<loc> a&apos;&apos;&quot;&quot;&gt;&gt;&lt;&lt;&amp;&amp;lt; </loc>\n' +
+			'<lastmod> 2026&amp; </lastmod></url>junk<loc>outside</loc>' +
+			'<url><lastmod>x</lastmod></url><url><loc>b</loc></url>'
+	);
+	assert.deepEqual(
+		[...found],
+		[
+			['a\'\'"">><<&&lt;', '2026&'],
+			['b', null]
+		]
+	);
+});
+
+test('robots.txt is exactly this', () => {
+	assert.equal(
+		buildRobots(C),
+		[
+			`# robots.txt of https://seo.test, generated by ${repoPaths.rel('tools', 'site-seo')} from seo.config.json.`,
+			'# Ergopti is free and open source: every search engine, answer engine and',
+			'# AI crawler is welcome to read, index, cite and learn from this site.',
+			'',
+			'User-agent: *',
+			'Allow: /',
+			'Disallow: /private',
+			'Disallow: /tmp',
+			'',
+			'# first purpose',
+			'User-agent: OneBot',
+			'Allow: /',
+			'Disallow: /private',
+			'Disallow: /tmp',
+			'',
+			'# second purpose',
+			'User-agent: TwoBot',
+			'Allow: /',
+			'Disallow: /private',
+			'Disallow: /tmp',
+			'',
+			'Sitemap: https://seo.test/sitemap.xml',
+			'Sitemap: https://seo.test/sitemap-images.xml',
+			''
+		].join('\n')
+	);
+});
+
+/** An llms.txt link line. */
+const link = (path) => `- [T ${path}](https://seo.test${path}): D ${path}`;
+const fullLine = (hreflang, file) =>
+	`- [Every page in ${hreflang}](https://seo.test/${file}): the full text, as Markdown`;
+
+test('llms.txt groups by section, in the configured order', () => {
+	const pages = [
+		page('/fr/layout'),
+		page('/zzz'),
+		page('/tool/x'),
+		page('/layouts'),
+		page('/app'),
+		page('/layout'),
+		page('/'),
+		page('/layout/skip', { indexable: false })
+	];
+	assert.equal(
+		buildLlmsTxt(C, pages),
+		[
+			'# Acme',
+			'',
+			'> Summary of Acme.',
+			'',
+			'Home page: [T /](https://seo.test/). Source code: https://forge.test/acme.',
+			'',
+			'## Full text',
+			'',
+			fullLine('en', 'llms-full.txt'),
+			fullLine('fr-FR', 'fr/llms-full.txt'),
+			'',
+			'## Layout',
+			'',
+			link('/layout'),
+			'',
+			'## App',
+			'',
+			link('/tool/x'),
+			link('/app'),
+			'',
+			'## More',
+			'',
+			link('/zzz'),
+			link('/layouts'),
+			'',
+			'## Pages in fr-FR',
+			'',
+			link('/fr/layout'),
+			''
+		].join('\n')
+	);
+});
+
+test('llms.txt orders other languages by name and omits an absent home', () => {
+	const made = config((c) =>
+		c.locales.push(
+			{ code: 'de', hreflang: 'de', og_locale: 'de_DE', prefix: '/de' },
+			{ code: 'es', hreflang: 'es', og_locale: 'es_ES', prefix: '/es' }
+		)
+	);
+	const titles = (order) =>
+		buildLlmsTxt(
+			made,
+			order.map((path) => page(path))
+		)
+			.split('\n')
+			.filter((line) => line.startsWith('## ') || line.startsWith('Home'));
+	const expected = [
+		'## Full text',
+		'## More',
+		'## Pages in de',
+		'## Pages in es',
+		'## Pages in fr-FR'
+	];
+	assert.deepEqual(titles(['/fr/', '/es/', '/de/', '/q']), expected);
+	assert.deepEqual(titles(['/de/', '/es/', '/q', '/fr/']), expected);
+	assert.deepEqual(titles(['/es/', '/fr/', '/de/', '/q']), expected);
+});
+
+/**
+ * The Markdown of a body.
+ * @param {string} html
+ * @returns {string}
+ */
+const markdown = (html) => pageMarkdown(C, page('/d/p', { scope: parseHtml(html) }));
+
+test('headings, paragraphs and loose text', () => {
+	assert.equal(
+		markdown('<h1>One</h1><h6>Six<br>line</h6><h7>no</h7><ah1>x</ah1><h1x>y</h1x><h2> </h2>'),
+		'# One\n\n###### Six line\n\nno\n\nx\n\ny'
+	);
+	for (const tag of ['p', 'figcaption', 'dt', 'dd'])
+		assert.equal(markdown(`<${tag}> a  \t&nbsp; <br>  b </${tag}><${tag}> </${tag}>`), 'a\nb', tag);
+	assert.equal(markdown('<blockquote>a<br>b</blockquote>'), '> a\n> b');
+	assert.equal(markdown('  loose  <div> </div><div>in  div</div>'), 'loose\n\nin div');
+});
+
+test('inline marks, images and links', () => {
+	assert.equal(
+		markdown(
+			'<p><code> c </code> <kbd>k</kbd> <samp>s</samp> <strong> S </strong> <b>B</b> <i>i</i> <img alt="pic"><img><code> </code><b> </b><span hidden>h</span><button>b</button>!</p>'
+		),
+		'`c` `k` `s` **S** **B** i pic!'
+	);
+	const anchor = (href, label = 'L') => markdown(`<p><a href="${href}">${label}</a></p>`);
+	assert.equal(anchor('/x'), '[L](https://seo.test/x)');
+	assert.equal(anchor('q#f'), '[L](https://seo.test/d/q#f)');
+	assert.equal(anchor('/x', '  two \n words  '), '[two words](https://seo.test/x)');
+	assert.equal(anchor('https://o.test/'), '[L](https://o.test/)');
+	assert.equal(anchor('http://o.test/'), '[L](http://o.test/)');
+	assert.equal(anchor('mailto:http:'), 'L');
+	assert.equal(anchor('/x', ' '), '');
+	assert.equal(markdown('<p><a>n</a> <a href="">e</a> <abbr href="/x">a</abbr></p>'), 'n e a');
+});
+
+test('the content that is not reading text is dropped', () => {
+	for (const tag of [
+		'script',
+		'style',
+		'template',
+		'noscript',
+		'svg',
+		'nav',
+		'header',
+		'footer',
+		'button',
+		'form',
+		'canvas',
+		'select'
+	])
+		assert.equal(markdown(`<${tag}>no</${tag}><p>a<${tag}>no</${tag}></p>`), 'a', tag);
+	assert.equal(markdown('<p aria-hidden="true">no</p><p hidden>no</p>'), '');
+});
+
+test('lists, nested depth and numbering', () => {
+	assert.equal(markdown('<ul> <li>a<br>b</li><li> </li><p>not</p><li>c</li></ul>'), '- a b\n- c');
+	assert.equal(markdown('<ol><li>a</li><li></li><li>c</li></ol>'), '1. a\n3. c');
+	assert.equal(markdown('<ul><li> </li></ul><ol></ol>'), '');
+	// A list below a loose item is indented one step
+	assert.equal(markdown('<li><ul><li>a</li></ul></li>'), '  - a');
+	assert.equal(markdown('<div><ul><li>a</li></ul></div>'), '- a');
+	assert.equal(markdown('<li><div><ol><li>a</li></ol></div></li>'), '  1. a');
+});
+
+test('code blocks keep their spacing', () => {
+	assert.equal(markdown('<pre>\n\n  a\n   <b>b</b>\n  </pre>'), '```\n  a\n   b\n```');
+	assert.equal(markdown('<pre> \n </pre>'), '');
+});
+
+test('tables pad rows and escape pipes', () => {
+	assert.equal(
+		markdown(
+			'<table> <thead><tr> <th>a|b|</th><th>c<br>d</th></tr></thead><tbody><tr><td>1</td><p>x</p></tr><tr><td></td><td>2</td></tr></tbody></table>'
+		),
+		'| a\\|b\\| | c d |\n| --- | --- |\n| 1 |  |\n|  | 2 |'
+	);
+	assert.equal(markdown('<table><caption>x</caption></table>'), '');
+	assert.equal(markdown('<table><tr><td>h</td></tr></table>'), '| h |\n| --- |');
+});
+
+test('full text locales and file names', () => {
+	const [en, fr] = C.locales;
+	assert.deepEqual(llmsFullLocales(C, [page('/fr/a'), page('/a')]), [en, fr]);
+	assert.deepEqual(llmsFullLocales(C, [page('/fr/a'), page('/a', { indexable: false })]), [fr]);
+	assert.equal(llmsFullFile(en), 'llms-full.txt');
+	assert.equal(llmsFullFile(fr), 'fr/llms-full.txt');
+});
+
+test('llms-full.txt is the pages of one language, under a ceiling', () => {
+	const [en] = C.locales;
+	const pages = [
+		page('/a', { scope: parseHtml('<p>é</p>') }),
+		page('/fr/a'),
+		page('/b'),
+		page('/c', { indexable: false })
+	];
+	const text = [
+		'# Acme',
+		'',
+		'> Summary of Acme.',
+		'',
+		'---',
+		'',
+		'Source: https://seo.test/a',
+		'',
+		'Title: T /a',
+		'',
+		'é',
+		'',
+		'---',
+		'',
+		'Source: https://seo.test/b',
+		'',
+		'Title: T /b',
+		'',
+		'',
+		''
+	].join('\n');
+	assert.equal(buildLlmsFullTxt(C, pages, en), text);
+	const bytes = Buffer.byteLength(text);
+	const at = (max) => config((c) => (c.llms.full_max_bytes = max));
+	// The locale must be the same object the configuration holds
+	const exact = at(bytes);
+	assert.equal(buildLlmsFullTxt(exact, pages, exact.locales[0]), text);
+	const under = at(bytes - 1);
+	assert.throws(() => buildLlmsFullTxt(under, pages, under.locales[0]), {
+		message: `site-seo llms-full.txt: ${bytes} bytes is over llms.full_max_bytes (${bytes - 1})`
+	});
+});

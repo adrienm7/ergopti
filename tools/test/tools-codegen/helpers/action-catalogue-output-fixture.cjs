@@ -223,7 +223,8 @@ function tree(t, registry) {
 		files: {
 			[`${SHARED}/shortcuts/data/actions/actions.toml`]: registry,
 			[`${SHARED}/core/i18n/data/locales/en.json`]: JSON.stringify(ENGLISH),
-			[`${SHARED}/shortcuts/engine/actions/.keep`]: ''
+			[`${SHARED}/shortcuts/engine/actions/.keep`]: '',
+			[`${repoPath('{actions}')}/_generated/common/.keep`]: ''
 		}
 	});
 }

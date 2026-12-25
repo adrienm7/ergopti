@@ -28,7 +28,7 @@ end
 --- @return table packet
 function M.capture(network, python, binary, receiver)
 	local packet = {}
-	require("tests.support.ai.ollama_pull_fixture").with_fixture({
+	require("tests.support.ai.ollama.ollama_pull_fixture").with_fixture({
 		network_env = network, binary_path = binary,
 	}, function(fixture)
 		helpers.assert_true(fixture.manager.pull_model("model-A", "org/model", nil, nil, {
@@ -88,7 +88,7 @@ function M.receive(network, bytes, code, mode, receiver, owner)
 	local ok, err = xpcall(function()
 		local fresh = true
 		if owner ~= "mlx" then
-			require("tests.support.ai.ollama_pull_fixture").with_fixture({
+			require("tests.support.ai.ollama.ollama_pull_fixture").with_fixture({
 				network_env = network, network_admission = port,
 				start_result = mode ~= "start_refused",
 				complete_during_start = mode == "start_refused" and code or nil,

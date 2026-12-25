@@ -94,8 +94,10 @@ function renameZsync(zsync, name) {
 		.toString('latin1', 0, end)
 		.split('\n')
 		.map((line) => {
-			const field = line.slice(0, line.indexOf(': '));
-			if (field !== 'Filename' && field !== 'URL') return line;
+			const colon = line.indexOf(': ');
+			const field = line.slice(0, colon);
+			// A line without « : » is no field: slicing at -1 would read « URLx » as URL.
+			if (colon < 0 || (field !== 'Filename' && field !== 'URL')) return line;
 			seen.add(field);
 			return `${field}: ${name}`;
 		})

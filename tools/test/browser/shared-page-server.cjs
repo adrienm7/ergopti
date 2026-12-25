@@ -12,9 +12,11 @@
 
 'use strict';
 
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { chromium } = require('playwright');
 const { shared } = require('../../lib/paths.cjs');
 const { fillCatalogue } = require('../../lib/products.cjs');
 
@@ -44,4 +46,61 @@ function serve() {
 const text = (page, selector) =>
 	page.locator(selector).evaluate((node) => node.textContent.replace(/\s+/g, ' ').trim());
 
-module.exports = { englishStrings, serve, text };
+/**
+ * Opens a window's page with its fixture's host (app-windows-fixtures.cjs), the
+ * messages it posts recorded in window.messages and the fixture's state in
+ * window.lastState.
+ * @returns {Promise<{page: object, failures: string[], last: () => Promise<any>}>}
+ */
+async function openWindow(browser, port, fixture) {
+	const page = await browser.newPage();
+	const failures = [];
+	page.on('pageerror', (error) => failures.push(error.message));
+	await page.addInitScript(
+		({ words, host, bridge }) => {
+			window._i18n_strings = words;
+			window._i18n_locale = 'en';
+			window.messages = [];
+			const answer = new Function('return ' + host)();
+			const postMessage = (message) => {
+				window.messages.push(JSON.parse(JSON.stringify(message)));
+				answer(message);
+			};
+			window.webkit = { messageHandlers: { [bridge]: { postMessage } } };
+		},
+		{ words: englishStrings(), host: fixture.host.toString(), bridge: fixture.bridge }
+	);
+	await page.goto(`http://127.0.0.1:${port}/${fixture.id}/index.html`);
+	await page.waitForSelector(fixture.ready);
+	await page.evaluate((state) => {
+		window.lastState = state;
+	}, fixture.state);
+	return { page, failures, last: () => page.evaluate(() => window.messages.at(-1)) };
+}
+
+/**
+ * Runs each case on a window of its own and ends the process with the verdict.
+ * @param {object} fixture
+ * @param {[string, (opened: object) => Promise<void>][]} cases
+ */
+async function runWindowCases(fixture, cases) {
+	const server = await serve();
+	const browser = await chromium.launch();
+	try {
+		for (const [name, run] of cases) {
+			const opened = await openWindow(browser, server.address().port, fixture);
+			await run(opened);
+			assert.deepEqual(opened.failures, [], name);
+			await opened.page.close();
+			console.log(`[OK] ${name}`);
+		}
+	} catch (error) {
+		console.error(error);
+		process.exitCode = 1;
+	} finally {
+		await browser.close();
+		server.close();
+	}
+}
+
+module.exports = { englishStrings, runWindowCases, serve, text };

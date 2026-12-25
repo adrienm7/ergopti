@@ -87,7 +87,7 @@ local _hiding = false
 local _showing = false
 local _surface_rows = nil
 local _style = nil
-local _size = { w = 0, h = 0 }
+local _size
 -- The screen frame of the last draw, and the window's top-left corner.
 local _screen = nil
 local _position = nil
@@ -213,7 +213,7 @@ local function measure_segmented_row(row, style, pango_layout)
 		width = width + w
 		height = math.max(height, h)
 	end
-	local label_w, label_h = 0, 0
+	local label_w, label_h = 0, height
 	if row.label and row.label ~= "" then
 		label_w, label_h = measure(pango_layout, row.label, style.fonts.main, style.sizes.hint)
 	end
@@ -265,7 +265,8 @@ function M.measure_rows(rows, style, pango_layout)
 
 	-- One badge column for the hotstring rows, as wide as their widest glyph, so
 	-- the outputs stay aligned; zero wide, with no gap, when none shows a glyph.
-	local glyph_w, glyph_h, glyph_widths = 0, 0, {}
+	local glyph_w, glyph_widths = 0, {}
+	local glyph_h = glyph_w
 	for i, row in ipairs(rows) do
 		if type(row.segments) ~= "table" and M.has_glyph(row) then
 			local w, h = measure(pango_layout, row.glyph, style.fonts.main, style.sizes.hint)
@@ -283,7 +284,7 @@ function M.measure_rows(rows, style, pango_layout)
 			row_h = metrics[i].height
 		else
 			local text_w, text_h = measure(pango_layout, row.text or "", style.fonts.main, style.sizes.main)
-			local label_w, label_h = 0, 0
+			local label_w, label_h = 0, text_h
 			if row.label and row.label ~= "" then
 				label_w, label_h = measure(pango_layout, row.label, style.fonts.main, style.sizes.hint)
 			end
@@ -292,7 +293,7 @@ function M.measure_rows(rows, style, pango_layout)
 			-- the badge column, the text and the label plus the gaps between them —
 			-- not as wide as the wider of them.
 			row_w = badge.zone + text_w + (label_w > 0 and (style.layout.label_gap + label_w) or 0)
-			row_h = math.max(text_h, label_h, glyph_widths[i] and badge.h or 0)
+			row_h = math.max(text_h, label_h, glyph_widths[i] and badge.h or text_h)
 
 			metrics[i] = { text_w = text_w, text_h = text_h, label_w = label_w, height = row_h,
 				text_x = style.layout.pad_x + badge.zone, badge = glyph_widths[i] and badge or nil,
@@ -363,10 +364,8 @@ local function paint_segmented_row(cr, pango_layout, row, m, style, y, panel_w)
 		cr:set_source_rgba(color.red, color.green, color.blue, 1)
 		cr:move_to(x, y + (m.height - height))
 		g.PangoCairo.show_layout(cr, pango_layout)
-		if max_w then
-			pango_layout:set_ellipsize("NONE")
-			pango_layout:set_width(-1)
-		end
+		pango_layout:set_ellipsize("NONE")
+		pango_layout:set_width(-1)
 	end
 
 	if row.prefix_color and m.prefix_w > 0 then
@@ -493,7 +492,7 @@ local function paint(cr, rows, metrics, style, size, background)
 			cr:stroke()
 		end
 
-		if row.label and row.label ~= "" then
+		if m.label_w > 0 then
 			local label_description = g.Pango.FontDescription.from_string(style.fonts.main)
 			label_description:set_size(style.sizes.hint * PANGO_SCALE)
 			pango_layout:set_font_description(label_description)
@@ -671,7 +670,6 @@ local function show_owned(rows, opts)
 	if not g or type(rows) ~= "table" or #rows == 0 then return false end
 
 	local window = ensure_window()
-	if not window then return false end
 
 	local desktop, style, size, metrics, background = prepare(g, rows, opts)
 	_style = style
@@ -705,10 +703,8 @@ end
 --- @return boolean placed False when nothing is on screen or the move failed.
 function M.move(anchor)
 	if _destroying or _hiding or _showing or not _surface_rows or not M.is_visible() then return false end
-	local before = _position
 	local called, placed = pcall(place, _window, anchor)
 	if not called or placed ~= true then
-		_position = before
 		Logger.error(LOG, "The preview could not follow the caret: %s", tostring(placed))
 		return false
 	end
@@ -741,7 +737,6 @@ end
 
 --- @return boolean True when a preview is on screen.
 function M.is_visible()
-	if not _window then return false end
 	local ok, visible = pcall(function() return _window:get_visible() end)
 	return ok and visible == true
 end

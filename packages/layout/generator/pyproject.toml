@@ -1,0 +1,55 @@
+# packages/layout/generator/pyproject.toml
+#
+# The Python part of the generator as the « ergopti » distribution of PyPI. The packer
+# (pack-python.cjs) copies the files [tool.ergopti.files] names into a source tree
+# of their own, where they form the importable package, and builds that tree.
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ergopti"
+version = "0.1.0"
+description = "Convert any macOS .keylayout keyboard layout to Linux: XKB symbols and an XCompose file, dead keys included."
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["keyboard-layout", "keylayout", "xkb", "xcompose", "linux", "macos", "dead-keys"]
+classifiers = [
+	"Private :: Do Not Upload",
+	"Operating System :: OS Independent",
+	"Programming Language :: Python :: 3",
+	"Topic :: Utilities",
+]
+dependencies = []
+
+# One name per part, so a project asks for what it uses and keeps working when a part gets a
+# dependency of its own: pip install "ergopti[xkb]".
+[project.optional-dependencies]
+xkb = []
+
+[project.scripts]
+ergopti-xkb = "ergopti.xkb:main"
+
+[project.urls]
+Homepage = "https://github.com/adrienm7/ergopti/tree/main/packages/layout/generator#readme"
+Issues = "https://github.com/adrienm7/ergopti/issues"
+
+[tool.setuptools]
+packages = ["ergopti", "ergopti.xkb", "ergopti.xkb.data"]
+
+[tool.setuptools.package-data]
+"ergopti.xkb.data" = ["*"]
+
+# Path in the source tree = its file, from an id of the paths manifest.
+[tool.ergopti.files]
+"README.md" = "{generator}/docs/pypi.md"
+"ergopti/__init__.py" = "{generator}/src/linux/xkb_package/ergopti_init.py"
+"ergopti/xkb/__init__.py" = "{generator}/src/linux/xkb_package/xkb_init.py"
+"ergopti/xkb/keylayout_to_xkb.py" = "{generator}/src/linux/xkb_generation/keylayout_to_xkb.py"
+"ergopti/xkb/data/key_sym.json" = "{generator}/src/linux/xkb_generation/data/key_sym.json"
+"ergopti/xkb/data/xkb_symbols.txt" = "{generator}/src/linux/xkb_generation/data/xkb_symbols.txt"
+"ergopti/xkb/data/xkb_types.txt" = "{generator}/src/linux/xkb_generation/data/xkb_types.txt"
+"ergopti/xkb/data/mac_keycodes.json" = "{ergoptia.shared}/layouts/data/mac_keycodes.json"

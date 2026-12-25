@@ -64,7 +64,7 @@ function validateManifest(manifest) {
 		fail('Linux CI coverage manifest must have schema_version 1 and a jobs object');
 	}
 	for (const [job, contract] of Object.entries(manifest.jobs)) {
-		if (!['mandatory', 'optional'].includes(contract.classification)) {
+		if (!['mandatory', 'optional', 'complete'].includes(contract.classification)) {
 			fail(`${job} has an invalid coverage classification`);
 		}
 		if (!contract.subjects || Object.keys(contract.subjects).length === 0) {
@@ -171,6 +171,31 @@ function scopedOutRows(plan, expectedSha) {
 	return new Set(known.filter((row) => !scope.rows.includes(row)));
 }
 
+/**
+ * What a persisted plan leaves to the complete run: the jobs the manifest
+ * classifies so, and the installation lots of the other distributions.
+ * @param {object} manifest The coverage manifest.
+ * @param {object|null} plan A read publication plan record, or null for everything.
+ * @returns {{jobs: Set<string>, keys: Set<string>}} keys are job/subject.
+ */
+function leftToComplete(manifest, plan) {
+	const { isComplete } = require('../ci/publication-plan.cjs');
+	if (plan === null || isComplete(plan)) return { jobs: new Set(), keys: new Set() };
+	const { loadPlan, lotsOfRun } = require('../ci/linux-install-matrix.cjs');
+	const install = loadPlan(path.resolve(__dirname, '../..'));
+	const kept = new Set(lotsOfRun(install, false));
+	return {
+		jobs: new Set(
+			Object.keys(manifest.jobs).filter((job) => manifest.jobs[job].classification === 'complete')
+		),
+		keys: new Set(
+			install.matrix.lot
+				.filter((lot) => !kept.has(lot))
+				.map((lot) => 'install-linux/' + install.metadata[lot].id)
+		)
+	};
+}
+
 function verifyAggregate({
 	manifest,
 	needs,
@@ -183,6 +208,7 @@ function verifyAggregate({
 	validateManifest(manifest);
 	if (!needs || Array.isArray(needs)) fail('needs must be an object');
 	const leftOut = scopedOutRows(plan, expectedSha);
+	const later = leftToComplete(manifest, plan);
 
 	const indexedEvidence = new Map();
 	const deferredEvidence = new Map();
@@ -293,12 +319,15 @@ function verifyAggregate({
 
 	for (const [job, contract] of Object.entries(manifest.jobs)) {
 		const dependency = needs[job];
+		const isRequired = contract.classification !== 'optional' && !later.jobs.has(job);
 		if (!dependency) {
-			if (contract.classification === 'mandatory')
+			if (contract.classification !== 'optional')
 				fail(`mandatory job ${job} is missing from needs`);
 			continue;
 		}
-		if (contract.classification === 'mandatory' && dependency.result !== 'success') {
+		if (later.jobs.has(job) && dependency.result !== 'skipped')
+			fail(`${job} is left to the complete run and concluded ${dependency.result}`);
+		if (isRequired && dependency.result !== 'success') {
 			fail(`mandatory job ${job} concluded ${dependency.result || 'without a result'}`);
 		}
 		if (
@@ -315,6 +344,10 @@ function verifyAggregate({
 		for (const [subject, floor] of Object.entries(contract.subjects)) {
 			const key = `${job}/${subject}`;
 			const assertions = indexedEvidence.get(key);
+			if (later.keys.has(key)) {
+				if (assertions) fail(`${key} is left to the complete run and was recorded`);
+				continue;
+			}
 			if (!assertions && (deferredEvidence.has(key) || scopedEvidence.has(key))) continue;
 			if (!assertions) fail(`successful job ${job} has no evidence for ${subject}`);
 			if (assertions < floor)

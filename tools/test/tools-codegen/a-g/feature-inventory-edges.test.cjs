@@ -17,26 +17,35 @@ const fs = require('node:fs');
 const {
 	shared,
 	SCRIPT,
-	OUT,
 	ALL,
 	input,
 	renderOf
 } = require('../helpers/feature-inventory-fixture.cjs');
 
-const published = (i, name) => JSON.parse(renderOf(i)[`${OUT}/${name}`]);
+const sourcesOf = (i) => [
+	i.features,
+	i.locales,
+	i.actions,
+	i.menu,
+	i.layers,
+	i.tapHolds,
+	i.behaviors,
+	i.hidden
+];
+const projected = (i) => require(shared.abs(SCRIPT)).project(...sourcesOf(i));
 
 test('exactly two hundred action rows are enough', () => {
 	const i = input();
 	delete i.actions.ax_actions.z;
 	i.layers = {};
-	assert.equal(published(i, 'action-inventory.json').length, 200);
+	assert.equal(projected(i).actions.length, 200);
 });
 
 test('layer source kinds and parameters are listed too', () => {
 	const i = input();
 	i.layers.source_kinds = { key: { all: 'x' } };
 	i.layers.parameters = { delay: { platforms: ['linux'], reason_key: 'why.win' } };
-	const paths = published(i, 'action-inventory.json').map((row) => row.path);
+	const paths = projected(i).actions.map((row) => row.path);
 	assert.ok(paths.includes('layers.source_kinds.key'));
 	assert.ok(paths.includes('layers.parameters.delay'));
 });
@@ -44,7 +53,7 @@ test('layer source kinds and parameters are listed too', () => {
 test('a reason key without translation on an unrestricted feature reads empty', () => {
 	const i = input();
 	i.features[3] = { ...i.features[3], platforms: ALL, reason_key: 'why.none' };
-	assert.deepEqual(published(i, 'feature-inventory.json')[3].reason, { fr: '', en: '' });
+	assert.deepEqual(projected(i).features[3].reason, { fr: '', en: '' });
 });
 
 test('a menu reason missing in English is refused', () => {
@@ -61,20 +70,11 @@ test('a hidden reason for a row that states its own is stale', () => {
 
 test('formatted outputs are cached in their own folder', () => {
 	const i = input();
-	require(shared.abs(SCRIPT)).render(
-		i.features,
-		i.locales,
-		i.actions,
-		i.menu,
-		i.layers,
-		i.tapHolds,
-		i.behaviors,
-		i.hidden
-	);
+	require(shared.abs(SCRIPT)).render(...sourcesOf(i));
 	// The cache's owner folder is named by derived-cache.cjs: the run made only it.
 	const cache = shared.abs('node_modules/.cache');
 	const [owner, ...others] = fs.readdirSync(cache);
 	assert.deepEqual(others, []);
 	const entries = fs.readdirSync(`${cache}/${owner}/formatted-outputs`);
-	assert.equal(entries.filter((name) => name.endsWith('.json')).length, 6);
+	assert.equal(entries.filter((name) => name.endsWith('.json')).length, 2);
 });

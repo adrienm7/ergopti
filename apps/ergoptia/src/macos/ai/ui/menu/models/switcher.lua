@@ -330,7 +330,7 @@ function M.new(ctx)
 
 	--- Infers whether a model is a completion model by checking for -it / -base suffixes
 	--- relative to counterpart names that exist in the preset tree.
-	--- Returns true (instruction-tuned/chat), false (base/completion), or nil (unknown).
+	--- Returns true (base/completion), false (instruction-tuned/chat), or nil (unknown).
 	--- @param model_name string Model display name.
 	--- @return boolean|nil
 	local function infer_completion_from_name_pairs(model_name)
@@ -345,6 +345,17 @@ function M.new(ctx)
 		if base_no_base ~= name_l and names[base_no_base] then return true end
 		if names[name_l .. "-base"] or names[name_l .. "_base"] then return false end
 		return nil
+	end
+
+	--- Whether a model completes raw text. A preset name pair is proof either way;
+	--- the catalogue type decides only when the names prove nothing.
+	--- @param model_name string Model display name.
+	--- @param info table Catalogue entry, possibly empty.
+	--- @return boolean
+	local function is_completion_model(model_name, info)
+		local inferred = infer_completion_from_name_pairs(model_name)
+		if inferred ~= nil then return inferred end
+		return info.type == "completion"
 	end
 
 	--- Maps the legacy/aliased profile id to its canonical power-level key.
@@ -388,9 +399,7 @@ function M.new(ctx)
 		if type(model_name) ~= "string" or model_name == "" then return PROFILE_POWER_BASIC end
 		local info              = models_mgr.get_model_info(model_name) or {}
 		local effective_params  = (get_effective_model_params(info))
-		local inferred          = infer_completion_from_name_pairs(model_name)
-		local is_completion     = (inferred ~= nil) and inferred or (info.type == "completion")
-		if is_completion then return PROFILE_POWER_RAW end
+		if is_completion_model(model_name, info) then return PROFILE_POWER_RAW end
 		if effective_params >= MODEL_BATCH_PARAMS_THRESHOLD_B    then return PROFILE_POWER_BATCH_ADVANCED end
 		if effective_params >= MODEL_ADVANCED_PARAMS_THRESHOLD_B then return PROFILE_POWER_ADVANCED end
 		return PROFILE_POWER_BASIC
@@ -406,10 +415,8 @@ function M.new(ctx)
 		end
 		local info             = models_mgr.get_model_info(model_name) or {}
 		local effective_params = (get_effective_model_params(info))
-		local inferred         = infer_completion_from_name_pairs(model_name)
-		local is_completion    = (inferred ~= nil) and inferred or (info.type == "completion")
 		local rec = "basic"
-		if is_completion then
+		if is_completion_model(model_name, info) then
 			rec = "raw"
 		elseif effective_params >= MODEL_BATCH_PARAMS_THRESHOLD_B then
 			rec = "batch_advanced"
@@ -842,7 +849,13 @@ function M.new(ctx)
 	--- @param reason string Cancellation reason for the old caller.
 	--- @return boolean settled
 	supersede_requirement_intent = function(reason)
-		if cancel_requirement_replay() ~= true then return false end
+		local stage = requirement_replay_stage
+		local was_cancelled = stage ~= nil and stage.cancelled
+		if cancel_requirement_replay() ~= true then
+			-- The newcomer is refused, so the waiting restart keeps its replay
+			if stage ~= nil then stage.cancelled = was_cancelled end
+			return false
+		end
 		local intent = requirement_intent
 		if intent == nil or intent.pending ~= true then return true end
 		-- Fence the already-dispatched manager freshness closure before publishing
@@ -975,8 +988,7 @@ function M.new(ctx)
 		local rec_profile, _   = get_recommended_profile_info(model_name)
 		local rec_label        = get_profile_label(rec_profile)
 		local model_info       = models_mgr.get_model_info(model_name) or {}
-		local inferred         = infer_completion_from_name_pairs(model_name)
-		local is_completion    = (inferred ~= nil) and inferred or (model_info.type == "completion")
+		local is_completion    = is_completion_model(model_name, model_info)
 		local _, is_moe, active_params, total_params = get_effective_model_params(model_info)
 		local display_name     = get_display_model_name(model_name)
 

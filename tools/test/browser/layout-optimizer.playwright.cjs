@@ -136,6 +136,34 @@ const PAGE_PARTS = [
 	'layout_optimizer/optimizer_answers.js'
 ];
 
+/** The Studio page's own scripts, in the order it loads them. */
+const STUDIO_SCRIPTS = [
+	// Every host of the page loads it (test-layout-optimizer-page pins
+	// both): a run that ends reads its reduced-motion choice.
+	'a11y_prefs.js',
+	'_generated/key_legend.js',
+	'layout_analysis/_generated/analysis_data.js',
+	'layout_analysis/analysis_engine.js',
+	'layout_analysis/pdf_text.js',
+	'layout_analysis/_generated/hotstring_catalogue.js',
+	'layout_analysis/shortcut_typing/forward_typing.js',
+	'layout_analysis/shortcut_typing/shortcut_typing.js',
+	'layout_analysis/shortcut_typing/shortcut_option.js',
+	'layout_analysis/info_popover.js',
+	'layout_analysis/undo_offer.js',
+	'edit_history.js',
+	// The one keyboard renderer and the Studio's adapter to it.
+	'_generated/keyviz_bundle.js',
+	'layout_analysis/board/keyviz_board.js',
+	'layout_analysis/fingering_editor.js',
+	'layout_analysis/corpus_files.js',
+	'layout_analysis/score_settings.js',
+	'layout_optimizer/optimizer_core.js',
+	'layout_optimizer/optimizer_runner.js',
+	...PAGE_PARTS,
+	'layout_optimizer/optimizer_page.js'
+];
+
 /** Shows a view of the Optimiser: prepare, result, others or swaps. */
 const showView = (page, view) => page.click(`#lo-step-${view}`);
 
@@ -1047,33 +1075,7 @@ async function main() {
 				`<script>window._i18n_strings = ${JSON.stringify(strings).replace(/</g, '\\u003c')};` +
 				'window.__workers = 0; const NativeWorker = window.Worker;' +
 				'window.Worker = function (...args) { window.__workers += 1; return new NativeWorker(...args); };</script>' +
-				[
-					// Every host of the page loads it (test-layout-optimizer-page pins
-					// both): a run that ends reads its reduced-motion choice.
-					'a11y_prefs.js',
-					'_generated/key_legend.js',
-					'layout_analysis/_generated/analysis_data.js',
-					'layout_analysis/analysis_engine.js',
-					'layout_analysis/pdf_text.js',
-					'layout_analysis/_generated/hotstring_catalogue.js',
-					'layout_analysis/shortcut_typing/shortcut_typing.js',
-					'layout_analysis/shortcut_typing/shortcut_option.js',
-					'layout_analysis/info_popover.js',
-					'layout_analysis/undo_offer.js',
-					'edit_history.js',
-					// The one keyboard renderer and the Studio's adapter to it.
-					'_generated/keyviz_bundle.js',
-					'layout_analysis/board/keyviz_board.js',
-					'layout_analysis/fingering_editor.js',
-					'layout_analysis/corpus_files.js',
-					'layout_analysis/score_settings.js',
-					'layout_optimizer/optimizer_core.js',
-					'layout_optimizer/optimizer_runner.js',
-					...PAGE_PARTS,
-					'layout_optimizer/optimizer_page.js'
-				]
-					.map((file) => `<script>${inline(file)}</script>`)
-					.join('') +
+				STUDIO_SCRIPTS.map((file) => `<script>${inline(file)}</script>`).join('') +
 				'</head><body><section id="studio-optimizer"></section></body></html>';
 			await page.route(`${origin}/studio-window.html`, (route) =>
 				route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' })
@@ -1190,33 +1192,7 @@ async function main() {
 				'<!doctype html><html><head><meta charset="utf-8" />' +
 				`<style>${inline('theme.css')}${inline('_generated/theme_scale.css')}${inline('keyviz.css')}${inline('layout_optimizer/style.css')}</style>` +
 				`<script>window._i18n_strings = ${JSON.stringify(strings).replace(/</g, '\\u003c')};</script>` +
-				[
-					// Every host of the page loads it (test-layout-optimizer-page pins
-					// both): a run that ends reads its reduced-motion choice.
-					'a11y_prefs.js',
-					'_generated/key_legend.js',
-					'layout_analysis/_generated/analysis_data.js',
-					'layout_analysis/analysis_engine.js',
-					'layout_analysis/pdf_text.js',
-					'layout_analysis/_generated/hotstring_catalogue.js',
-					'layout_analysis/shortcut_typing/shortcut_typing.js',
-					'layout_analysis/shortcut_typing/shortcut_option.js',
-					'layout_analysis/info_popover.js',
-					'layout_analysis/undo_offer.js',
-					'edit_history.js',
-					// The one keyboard renderer and the Studio's adapter to it.
-					'_generated/keyviz_bundle.js',
-					'layout_analysis/board/keyviz_board.js',
-					'layout_analysis/fingering_editor.js',
-					'layout_analysis/corpus_files.js',
-					'layout_analysis/score_settings.js',
-					'layout_optimizer/optimizer_core.js',
-					'layout_optimizer/optimizer_runner.js',
-					...PAGE_PARTS,
-					'layout_optimizer/optimizer_page.js'
-				]
-					.map((file) => `<script>${inline(file)}</script>`)
-					.join('') +
+				STUDIO_SCRIPTS.map((file) => `<script>${inline(file)}</script>`).join('') +
 				'</head><body><section id="studio-optimizer"></section></body></html>';
 			await page.route(`${origin}/no-language.html`, (route) =>
 				route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' })

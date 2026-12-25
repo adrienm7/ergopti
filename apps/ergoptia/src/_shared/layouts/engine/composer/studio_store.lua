@@ -73,7 +73,11 @@ function M.settings(layout_defaults)
 	if type(source) ~= "table" or type(studio) ~= "table" then
 		return nil, "the layout defaults have no source or studio table"
 	end
-	for _, value in ipairs({ source.folder, studio.file, studio.profile_file, studio.workspace_file }) do
+	-- Walked by owner and field: a list of the values would end at the first
+	-- missing one and accept it with every name after it.
+	for _, name in ipairs({ { source, "folder" }, { studio, "file" }, { studio, "profile_file" },
+		{ studio, "workspace_file" } }) do
+		local value = name[1][name[2]]
 		if type(value) ~= "string" or not value:match("^[A-Za-z0-9._-]+$") then
 			return nil, "the studio folder or file is not a plain name"
 		end

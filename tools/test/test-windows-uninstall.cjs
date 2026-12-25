@@ -23,6 +23,7 @@ const products = require('../lib/products.cjs');
 // TEST_NATIVE_SETTLE_TIMEOUT_MS (60 s): stay under it so a slow hosted runner
 // ends here with the real error, not as a silent parent timeout. A hosted
 // run of 2026-11-27 timed out at the former 30 s.
+// host-bound: it must end before the 60 s of the test around it.
 const POLICY_POWERSHELL_TIMEOUT_MS = 55000;
 
 const worker = repoPaths.abs('ergoptia.windows', 'vendor', 'ergopti_uninstall.ps1');

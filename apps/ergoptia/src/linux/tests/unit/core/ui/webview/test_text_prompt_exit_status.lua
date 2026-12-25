@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Native Text Prompt Exit Status
 --- DESCRIPTION:
---- A private executable exercises the real prompt and checked shell owner in a
---- separate interpreter. Its exit status remains authoritative when LuaJIT
---- acknowledges closing a cancelled child's pipe as true.
+--- A private executable exercises the real prompt, the asynchronous shell owner
+--- and the event loop in a separate interpreter. Only the child's exit status
+--- tells a cancelled dialog from a confirmed empty entry.
 --- ==============================================================================
 
 local h = require("tests.helpers")
@@ -37,13 +37,13 @@ local function probe(status, output)
 			.. "require('tests.support.core.system_commands_init')\n"
 			.. "package.loaded['core.logger.engine.shim'] = { error = function() end, warn = function() end, debug = function() end }\n"
 			-- The private executable stands in for the owned dialog host.
-			.. "package.loaded['core.ui.ui.native_dialog'] = { command = function() return "
-			.. string.format("%q", Shell.quote(executable)) .. " end }\n"
-			.. "local modal_calls = 0\n"
-			.. "package.loaded['core.ui.ui.modal'] = { run = function(fn) modal_calls = modal_calls + 1; return fn() end }\n"
-			.. "local value = require('core.ui.ui.text_prompt').ask('Caption', 'Question', 'Initial')\n"
-			.. "io.write(value == nil and 'cancelled' or 'accepted|' .. value)\n"
-			.. "io.write('|modal:' .. modal_calls)\n")
+			.. "local NativeDialog = require('core.ui.ui.native_dialog')\n"
+			.. "NativeDialog.argv = function() return " .. string.format("%q", executable) .. ", 'host' end\n"
+			.. "local opened = require('core.ui.ui.text_prompt').ask_async('Caption', 'Question', 'Initial', false, nil, function(value)\n"
+			.. "io.write(value == nil and 'cancelled' or 'accepted|' .. value .. '|')\n"
+			.. "end)\n"
+			.. "assert(opened == true, 'the dialog did not open')\n"
+			.. "require('luv').run()\n")
 		-- The executable is named only in this child. The parent interpreter's
 		-- pipe methods and production shell owner remain untouched.
 		local command = Shell.quote(arg[-1] or "luajit") .. " " .. Shell.quote(worker)
@@ -61,15 +61,15 @@ end
 
 h.describe("native text prompt status", function()
 	h.it("linux-prompt-cancel: real exit one returns cancellation", function()
-		h.assert_eq(probe(1, ""), "cancelled|modal:1")
+		h.assert_eq(probe(1, ""), "cancelled")
 	end)
 	h.it("linux-prompt-cancel: successful empty answer remains accepted", function()
-		h.assert_eq(probe(0, ""), "accepted||modal:1")
+		h.assert_eq(probe(0, ""), "accepted||")
 	end)
 	h.it("linux-prompt-cancel: successful text preserves spaces and trims line endings", function()
-		h.assert_eq(probe(0, "  exact café  \r\n"), "accepted|  exact café  |modal:1")
+		h.assert_eq(probe(0, "  exact café  \r\n"), "accepted|  exact café  |")
 	end)
 	h.it("linux-prompt-cancel: other native failure never becomes an accepted value", function()
-		h.assert_eq(probe(7, "untrusted output"), "cancelled|modal:1")
+		h.assert_eq(probe(7, "untrusted output"), "cancelled")
 	end)
 end)

@@ -46,7 +46,11 @@ function signsOf(t, added, signs) {
 	tree.write(GRAMMAR, JSON.stringify(grammar));
 	const run = tree.run(SCRIPT);
 	assert.equal(run.status, 0, run.stderr);
-	const file = path.join(tree.root, SHARED, 'shortcuts/engine/sequences/sequences_data.lua');
+	const file = path.join(
+		tree.root,
+		repoPath('{shortcuts}'),
+		'_generated/common/sequences/sequences_data.lua'
+	);
 	const chunk =
 		'local s = dofile(arg[1]).key_signs for i = 2, #arg do io.write(s[arg[i]], "\\n") end';
 	const lua = spawnSync('luajit', ['-e', chunk, '-', file, ...Object.keys(signs)], {

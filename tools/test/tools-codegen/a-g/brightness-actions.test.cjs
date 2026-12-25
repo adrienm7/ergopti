@@ -19,7 +19,8 @@ const { makeTree } = require('../helpers/script-tree-native.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-brightness-actions.cjs`;
 const SHARED = `${repoPath('{ergoptia.shared}')}/shortcuts`;
-const OUTPUT = `${SHARED}/engine/brightness_actions_data.lua`;
+const GENERATED = `${repoPath('{actions}')}/_generated/common`;
+const OUTPUT = `${GENERATED}/brightness_actions_data.lua`;
 
 const HEADER =
 	'--- _shared/shortcuts/engine/brightness_actions_data.lua\n\n' +
@@ -29,7 +30,7 @@ const HEADER =
 function generate(t, data) {
 	const tree = makeTree(t, [SCRIPT]);
 	tree.write(`${SHARED}/data/actions/brightness.json`, JSON.stringify(data));
-	tree.write(`${SHARED}/engine/.keep`, '');
+	tree.write(`${GENERATED}/.keep`, '');
 	const run = tree.run(SCRIPT);
 	assert.equal(run.status, 0, run.stderr);
 	assert.equal(run.stdout, '[OK] Generated shared native brightness data.\n');

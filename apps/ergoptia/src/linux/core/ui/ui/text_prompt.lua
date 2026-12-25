@@ -7,71 +7,27 @@
 --- the AI agent's command dialog (llm_agent_command) share it.
 ---
 --- FEATURES & RATIONALE:
---- 1. Cancel is not an empty answer. LuaJIT's pipe close acknowledgement can
----    be true even when the native child exits one. The shell authority keeps
----    the actual child status independently, so cancellation returns nil and
----    a confirmed empty entry still returns "".
---- 2. M.ask runs through core/ui/ui/modal.lua: it blocks the daemon's event loop,
----    so the keyboard is handed to the desktop while it is open, and neither
----    the emulation nor the hotstrings type in it.
---- 3. M.ask_async never blocks: the loop watches the dialog's child and keeps
----    reading the grabbed keyboard, so the dialog is typed in like any other
----    window, with the emulation and the hotstrings (maintainer decision of
----    2026-11-25: Ergopti's own fields type like any other). The tray's prompts
----    use it.
---- 4. M.run and M.await let a sequence of prompts (the model selector page's
----    API entry: address, key, model) read like straight-line code without
----    blocking: M.await suspends the sequence's coroutine until its dialog
----    answers, while the loop keeps reading the keyboard.
---- 5. Every value reaches the dialog (core/ui/ui/native_dialog.lua) as one quoted
----    shell word, or as one argument of a child started without a shell.
+--- 1. Cancel is not an empty answer: the dialog's own exit status tells them
+---    apart, so a cancelled dialog answers nil and a confirmed empty entry "".
+--- 2. No prompt blocks the daemon's event loop: the loop watches the dialog's
+---    child and keeps reading the grabbed keyboard, so the dialog is typed in
+---    like any other window, with the emulation and the hotstrings (maintainer
+---    decision of 2026-11-25: Ergopti's own fields type like any other).
+--- 3. M.run and M.await let a sequence of prompts (the model selector page's
+---    API entry: address, key, model) read like straight-line code: M.await
+---    suspends the sequence's coroutine until its dialog answers.
+--- 4. Every value reaches the dialog (core/ui/ui/native_dialog.lua) as one
+---    argument of a child started without a shell.
 --- ==============================================================================
 
 local M = {}
-local Errors = require("diagnostics.engine.adapter_errors")
-local TextUtils = require("core.text.engine.utils_core")
 
 local Logger = require("core.logger.engine.shim")
-local Modal = require("core.ui.ui.modal")
 local NativeDialog = require("core.ui.ui.native_dialog")
 local Shell = require("core.process.adapters.shell_runner")
 local WindowTitles = require("core.ui.engine.window_titles")
 
 local LOG = "core.ui.ui.text_prompt"
-
---- Quotes a value as one inert POSIX shell word.
---- @param value any
---- @return string
-local function shell_quote(value)
-	return TextUtils.shell_quote(value or "")
-end
-
---- Asks the user for a line of text.
---- @param title string Window title.
---- @param prompt string The question (Pango markup: escape user data first).
---- @param initial string|nil Pre-filled value.
---- @param hidden boolean|nil Mask the typed text (an API key).
---- @param choices table|nil Values offered in the entry's drop-down list.
---- @return string|nil The entered text, or nil when the dialog was cancelled.
-function M.ask(title, prompt, initial, hidden, choices)
-	local command = NativeDialog.command() .. " --entry --title=" .. shell_quote(WindowTitles.compose(title))
-		.. " --text=" .. shell_quote(prompt)
-		.. " --entry-text=" .. shell_quote(initial or "")
-		.. (hidden and " --hide-text" or "")
-	command = command .. " --"
-	for _, choice in ipairs(type(choices) == "table" and choices or {}) do
-		command = command .. " " .. shell_quote(choice)
-	end
-	command = command .. " 2>/dev/null"
-	local ok, value, message, reason, status = Modal.run(function() return Shell.exec_checked(command) end)
-	if ok ~= true then
-		if not (reason == Errors.COMMAND_EXITED_NONZERO and status == 1) then
-			Logger.error(LOG, "The dialog could not prompt for '%s': %s.", tostring(title), tostring(message))
-		end
-		return nil
-	end
-	return (value:gsub("[\r\n]+$", ""))
-end
 
 --- Asks the user for a line of text without blocking the daemon's event loop.
 --- @param title string Window title.

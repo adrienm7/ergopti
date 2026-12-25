@@ -101,7 +101,7 @@ field_linux_run() {
 	while [ "${waited}" -lt $((deadline + 30)) ]; do
 		[ -f "${folder}/${results}/${id}/${done}" ] && break
 		if [ -f "${folder}/${refused}" ] && grep -q "\"request_id\":\"${id}\"" "${folder}/${refused}"; then
-			printf '  ⚠️ field run refused: %s\n' "$(sed -n 's/.*"reason":"\([a-z_]*\)".*/\1/p' "${folder}/${refused}")"
+			printf '  ⚠️ field run refused: %s\n' "$(LC_ALL=C sed -n 's/.*"reason":"\([a-z_]*\)".*/\1/p' "${folder}/${refused}")"
 			printf 'field_run=refused\n'
 			return 1
 		fi

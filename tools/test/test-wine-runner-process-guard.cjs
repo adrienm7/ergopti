@@ -11,7 +11,7 @@ const { spawnSync } = require('node:child_process');
 
 assert.equal(process.platform, 'linux', 'The /proc Wine admission guard requires Linux.');
 const source = fs.readFileSync(path.join(__dirname, 'run-ahk-under-wine.sh'), 'utf8');
-const start = source.indexOf('for proc in /proc/[0-9]*; do');
+const start = source.indexOf('is_autohotkey() {');
 const end = source.indexOf('\nif [ -z "$results" ]; then', start);
 assert.ok(start >= 0 && end > start, 'the real process admission must be present');
 const guard = source.slice(start, end);

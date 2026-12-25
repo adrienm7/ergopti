@@ -27,6 +27,7 @@ local TimerScheduler = require("core.events.timer_scheduler")
 local JsonCodec = require("core.fs.adapters.json_codec")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local RequirementRegistry = require("ai.ui.menu.requirement_operation_registry")
+local ModelCatalogue = require("ai.engine.local_servers.model_catalogue")
 
 local LOG = "menu_llm.models"
 
@@ -137,14 +138,9 @@ local function get_model_info_logic(model_name, presets)
 					if type(m) == "table" and (m.name == model_name or m.name .. ":latest" == model_name) then
 						if m.type then m_type = m.type end
 						if m.parameters then
-							if type(m.parameters.total) == "string" then
-								local total_num = m.parameters.total:match("([%d%.]+)")
-								if total_num then p_count_total = tonumber(total_num) or 0 end
-							end
-							if type(m.parameters.active) == "string" then
-								local active_num = m.parameters.active:match("([%d%.]+)")
-								if active_num then p_count_active = tonumber(active_num) or 0 end
-							end
+							-- One reading of « 350M » or « 500K » for the menu and the model browser.
+							p_count_total = ModelCatalogue.parse_billions(m.parameters.total)
+							p_count_active = ModelCatalogue.parse_billions(m.parameters.active)
 						end
 						if m.capabilities and type(m.capabilities.tags) == "table" then m_tags = m.capabilities.tags end
 						break

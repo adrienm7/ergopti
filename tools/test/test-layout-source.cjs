@@ -605,7 +605,10 @@ try {
 		],
 		['duplicate key', (xml) => xml.replace('<key code="1"', '<key code="0"'), /duplicate:key:0/],
 		['ignored base', (xml) => xml.replace(' baseIndex="0"', ''), /base_without_index/],
-		['numeric alias', (xml) => xml.replace('code="1"', 'code="0.0"'), /numeric_attribute:key.code/],
+		// The reader itself refuses a decimal spelling, as parser.ahk does; the hexadecimal
+		// one every driver reads is refused by the conversion admission.
+		['decimal alias', (xml) => xml.replace('code="1"', 'code="0.0"'), /keylayout_key_code/],
+		['numeric alias', (xml) => xml.replace('code="1"', 'code="0x0"'), /numeric_attribute:key.code/],
 		['leading zero alias', (xml) => xml.replace('code="1"', 'code="00"'), /duplicate:key:0/],
 		[
 			'undefined default map',

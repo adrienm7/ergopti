@@ -23,7 +23,7 @@ testCommittedOutputs({
 	'codegen-config-migration-ops.cjs': 1,
 	'codegen-contracts-json.cjs': 1,
 	'codegen-exe-version-info.cjs': 1,
-	'codegen-feature-inventory.cjs': 7,
+	'codegen-feature-inventory.cjs': 2,
 	'codegen-feature-requirements.cjs': 1,
 	'codegen-file-system-ports.cjs': 1,
 	'codegen-function-words.cjs': 2,

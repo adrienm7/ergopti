@@ -128,11 +128,9 @@ async function run() {
 			assert.equal(smoke.githubFixture(url), null);
 	});
 	function pagePort({
-		unhydrated = false,
 		http = false,
 		invisible = false,
 		foreignNavigation = false,
-		reload = false,
 		wrongDownload = false,
 		missingDownload = false,
 		emulationState = 'ready',
@@ -143,8 +141,7 @@ async function run() {
 		let visible = false,
 			url,
 			navigationWait,
-			navigationTarget,
-			navigated = false;
+			navigationTarget;
 		const routes = [],
 			clicks = [],
 			heads = [];
@@ -171,9 +168,6 @@ async function run() {
 			frameLocator(selector) {
 				assert.equal(selector, smoke.EMULATION_FRAME);
 				return { locator: (inner) => this.locator(inner) };
-			},
-			async evaluate() {
-				return reload && navigated ? 18 : 17;
 			},
 			waitForURL(target) {
 				navigationTarget = target;
@@ -210,9 +204,8 @@ async function run() {
 						clicks.push(selector);
 						if (selector === smoke.NAVIGATION_LINK) {
 							url = navigationTarget;
-							navigated = true;
 							navigationWait();
-						} else if (!unhydrated) visible = !visible;
+						}
 					},
 					async getAttribute(name) {
 						if (selector === '#input-text') {
@@ -220,7 +213,7 @@ async function run() {
 							return name === 'data-emulation-state' ? emulationState : emulationBusy;
 						}
 						if (selector === smoke.NAVIGATION_LINK)
-							return foreignNavigation ? '/foreign' : '../lab/essayer?layout=ergopti';
+							return foreignNavigation ? '/foreign' : './lab/essayer?layout=ergopti';
 						if (wrongDownload) return '#';
 						// Release binaries are absolute; local documents render relative
 						// to the one-level download page, as SvelteKit writes them.
@@ -246,15 +239,14 @@ async function run() {
 							assert.equal(emulationBusy, 'false', 'Emulation is busy');
 							return;
 						}
-						if (selector === '#clavier-ref') assert.equal(visible, state === 'visible');
-						else assert.equal(invisible, false);
+						assert.equal(invisible, false);
 					}
 				};
 			}
 		};
 	}
 	await check(
-		'actual browser assertion body visits all authored routes and toggles twice',
+		'actual browser assertion body visits all authored routes and follows one link',
 		async () => {
 			const page = pagePort();
 			await smoke.exercisePage(page, 'http://127.0.0.1:12345', '/dev', { local: [], page: [] });
@@ -262,22 +254,18 @@ async function run() {
 				page.routes,
 				smoke.SITE_ROUTES.map((route) => 'http://127.0.0.1:12345/dev' + route)
 			);
-			assert.equal(
-				page.clicks.length,
-				smoke.SITE_ROUTES.filter(smoke.isLayoutRoute).length * 2 + 1,
-				'the reference keyboard toggles twice on each layout page, plus one navigation'
-			);
+			assert.deepEqual(page.clicks, [smoke.NAVIGATION_LINK], 'one navigation');
 		}
 	);
-	await check('client navigation retains the target prefix and document identity', async () => {
+	await check('a followed link retains the target prefix', async () => {
 		for (const base of ['', '/dev']) {
 			const page = pagePort();
 			await page.goto('http://127.0.0.1:1' + base + smoke.NAVIGATION_FROM);
 			await smoke.exerciseNavigation(page, 'http://127.0.0.1:1', base);
 			assert.equal(page.url(), 'http://127.0.0.1:1' + base + smoke.EMULATION_TARGET);
 		}
-		for (const options of [{ foreignNavigation: true }, { reload: true }]) {
-			const page = pagePort(options);
+		{
+			const page = pagePort({ foreignNavigation: true });
 			await page.goto('http://127.0.0.1:1/dev' + smoke.NAVIGATION_FROM);
 			await assert.rejects(() => smoke.exerciseNavigation(page, 'http://127.0.0.1:1', '/dev'));
 		}
@@ -317,7 +305,7 @@ async function run() {
 				assert.equal(
 					page.readinessWaits.length,
 					2,
-					'SPA and direct utilisation both await readiness'
+					'the followed link and the direct visit both await readiness'
 				);
 				assert.equal(completed, true);
 			}
@@ -347,8 +335,6 @@ async function run() {
 			assert.ok(
 				page.heads.every((url) => url.startsWith('http://127.0.0.1:1' + base + '/documents/'))
 			);
-			await smoke.exerciseDownloads(page, 'http://127.0.0.1:1', base, smoke.PLUS_DOWNLOADS_ROUTE);
-			assert.equal(page.heads.length, 2, 'remote binaries are never fetched');
 		}
 		for (const options of [{ wrongDownload: true }, { missingDownload: true }]) {
 			const page = pagePort(options);
@@ -359,8 +345,8 @@ async function run() {
 			assert.equal(page.disposed, options.missingDownload ? 1 : 0);
 		}
 	});
-	await check('unhydrated/absent UI, HTTP, page and resource errors cannot qualify', async () => {
-		for (const options of [{ unhydrated: true }, { http: true }, { invisible: true }])
+	await check('absent UI, HTTP, page and resource errors cannot qualify', async () => {
+		for (const options of [{ http: true }, { invisible: true }])
 			await assert.rejects(() =>
 				smoke.exercisePage(pagePort(options), 'http://127.0.0.1:1', '', { local: [], page: [] })
 			);
@@ -429,9 +415,10 @@ async function run() {
 		};
 		const inflight = new Set([request]);
 		let settled = false;
-		const settle = smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 2000 }).then(() => {
+		const settle = smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 60000 }).then(() => {
 			settled = true;
 		});
+		// host-bound: a wait that must not end has no event; three quiet times are enough.
 		await new Promise((resolve) => setTimeout(resolve, 150));
 		assert.equal(settled, false, 'a request in flight holds the page');
 		inflight.delete(request);
@@ -456,7 +443,7 @@ async function run() {
 		);
 		page.closed = true;
 		const inflight = new Set([cutOff]);
-		await smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 2000 });
+		await smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 60000 });
 		assert.equal(inflight.size, 0, 'the closed page request left the set');
 	});
 	await check('owned browser retirement runs on success and assertion failure', async () => {
@@ -698,17 +685,14 @@ async function run() {
 		assert.equal(closed, 1, 'actual withBrowser retires the recording context owner');
 		assert.deepEqual(options, { serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
 		const sourceRoot = path.resolve(path.dirname(sourceFile), '../../..');
-		const header = fs.readFileSync(
-			path.join(sourceRoot, 'apps/site/src/web/lib/components/Header.svelte'),
+		const styles = fs.readFileSync(
+			path.join(sourceRoot, 'apps/site/src/web/lib/design/components.css'),
 			'utf8'
 		);
-		assert.match(header, /@media\s*\(max-width:\s*1280px\)/);
-		assert.match(
-			header,
-			/header \.menu-btn:not\(\[aria-expanded='true'\]\) ~ #menu\s*\{\s*height: 0;/
-		);
+		// The menu of a narrow window: its links are behind a button there.
+		const [, narrow] = styles.match(/@media \(max-width: ([\d.]+)rem\) \{\s*\.top-row/);
 		assert.ok(
-			options.viewport.width > 1280,
+			options.viewport.width > narrow * 16,
 			'desktop navigation stays outside the closed mobile menu'
 		);
 	});
@@ -718,10 +702,7 @@ async function run() {
 		const sourceFile = path.join(__dirname, '../browser/site-artifact-smoke.playwright.cjs');
 		const source = fs.readFileSync(sourceFile, 'utf8');
 		const sourceRoot = path.resolve(path.dirname(sourceFile), '../../..');
-		// The shared template, then what LegacyShell adds to the former pages.
-		const html = ['app.html', 'lib/legacy-head.html']
-			.map((file) => fs.readFileSync(path.join(sourceRoot, 'apps/site/src/web', file), 'utf8'))
-			.join('');
+		const html = fs.readFileSync(path.join(sourceRoot, 'apps/site/src/web/app.html'), 'utf8');
 		const { startTags } = require('../lib/html-scan.cjs');
 		const authored = [];
 		for (const element of startTags(html, ['link', 'script'])) {

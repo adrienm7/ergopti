@@ -174,11 +174,6 @@ LLM_Engine_ApplySharedDefaults() {
 	if !IsSet(LLM_Defaults)
 		return
 
-	static _num := ["n_predictions", ConfigLeaf.MIN_WORDS, ConfigLeaf.MAX_WORDS, ConfigLeaf.DEBOUNCE_MS, ConfigLeaf.MIN_REQUEST_INTERVAL_MS, "ctx_chars", ConfigLeaf.PRED_INDENT]
-	static _bool := [ConfigLeaf.SHOW_INFO_BAR, "streaming", "show_all_at_once", ConfigLeaf.INSTANT_ON_WORD_END,
-		ConfigLeaf.AFTER_HOTSTRING, ConfigLeaf.RESET_ON_NAV, ConfigLeaf.AUTO_RAISE_TEMP, "disable_url_bars", "disable_password_fields"]
-	static _str := ["profile_id", "model", ConfigLeaf.VAL_MODIFIERS, ConfigLeaf.NAV_MODIFIERS, "temperature"]
-
 	; Map shared-default key names → engine key names
 	static _key_map := Map(
 		"llm_active_profile",       "profile_id",

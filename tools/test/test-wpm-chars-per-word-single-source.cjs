@@ -126,7 +126,7 @@ for (const rel of LUA_ROOTS) {
 const tracked = execFileSync(
 	'git',
 	['ls-files', '-z', '--', ...LUA_ROOTS.map((rel) => `${TREES_REL}/${rel}`)],
-	{ cwd: ROOT, encoding: 'utf8' }
+	{ maxBuffer: 64 * 1024 * 1024, cwd: ROOT, encoding: 'utf8' }
 )
 	.split('\0')
 	.filter((rel) => rel.endsWith('.lua') && !/\/(tests|vendor|node_modules)\//.test(rel))

@@ -30,9 +30,10 @@ const {
 	ENGLISH,
 	availabilityData,
 	SCRIPT,
-	SHARED,
 	tree
 } = require('../helpers/action-catalogue-output-fixture.cjs');
+
+const GENERATED = `${repoPath('{actions}')}/_generated/common`;
 
 test('the availability table states each cell, each reason once', () => {
 	const KeyNames = require('../../../lib/key-names.cjs');
@@ -123,16 +124,12 @@ test('the command writes every catalogue, the refused list and the table', (t) =
 	const expected = generate(toml.stringify(data));
 	for (const { path: file, text } of [...Object.values(expected), generateShared(source())])
 		assert.equal(repo.read(file), text, file);
-	assert.ok(repo.exists(`${SHARED}/shortcuts/engine/actions/refused_actions.lua`));
+	assert.ok(repo.exists(`${GENERATED}/refused_actions.lua`));
 	const table = generateAvailability(toml.stringify(data), ENGLISH);
 	assert.equal(repo.read(table.path), table.text);
 	assert.match(run.stdout, /action_catalogue\.ahk \(\d+ picker item\(s\), 5 action\(s\)\)/);
 	assert.match(run.stdout, /\[OK\] action catalogues generated\./);
-	const wrote = [
-		generateShared(source()).path,
-		`${SHARED}/shortcuts/engine/actions/refused_actions.lua`,
-		table.path
-	];
+	const wrote = [generateShared(source()).path, `${GENERATED}/refused_actions.lua`, table.path];
 	for (const file of wrote) assert.ok(run.stdout.includes(`  wrote ${file}\n`), run.stdout);
 });
 

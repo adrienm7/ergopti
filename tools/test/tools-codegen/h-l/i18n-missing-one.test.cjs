@@ -18,7 +18,7 @@ const { makeTree } = require('../helpers/script-tree-glossary.cjs');
 const SCRIPT = `${repoPath('{tools}')}/locale/i18n-missing.cjs`;
 
 test('one missing value fails a strict run', (t) => {
-	const tree = makeTree([SCRIPT]);
+	const tree = makeTree([SCRIPT, `${repoPath('{tools}')}/maintainer/scaffold-lib.cjs`]);
 	t.after(() => tree.remove());
 	const { LOCALES_REL } = tree.require(SCRIPT);
 	const repoPaths = tree.require(`${repoPath('{tools.lib}')}/repo-paths.cjs`);

@@ -38,6 +38,8 @@ const { requireCiEquivalentHost } = require('./lib/host-toolchain.cjs');
 const { ADDRESS_VARIABLE, hostJobs, startSlotServer } = require('./lib/job-slots.cjs');
 const { basePath, baselineContext, inDriver } = require('./lib/change-baseline.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
+const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
+const { runStaticFirst } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
@@ -55,6 +57,7 @@ const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/change-impact.cjs');
 const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const WineGate = require('./lib/wine-gate.cjs');
+const { nearestAhkTests } = require('./lib/nearest-ahk-tests.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
 const commitScopes = require('../lib/commit-scopes.cjs');
@@ -1216,6 +1219,9 @@ function driverTestScope(files, changedText) {
 		for (const driver of drivers) {
 			const selected = tests.get(driver);
 			for (const test of readers.scanningTests(driver)) selected.add(test);
+			if (driver === 'windows')
+				for (const test of readers.testsExtracting(file, changedText?.(file) ?? ''))
+					selected.add(test);
 			for (const domain of fileDomains)
 				for (const test of featureTestsWithSupport(
 					driver,
@@ -1836,6 +1842,8 @@ function main() {
 	}
 
 	const changeGates = selectGates(files, { changedText: diffTextReader(range) });
+	const suite = changeGates.get('ahk-suite');
+	if (suite?.files) suite.files = nearestAhkTests(suite.files, range);
 	let gates = all
 		? omitCoveredGates(new Map(Object.keys(GATE_COMMANDS).map((gate) => [gate, {}])))
 		: changeGates;
@@ -1882,25 +1890,36 @@ function main() {
 		// Every gate that reads the scope file runs before runGates returns; only
 		// the background Lua suites, which do not read it, may still be running.
 		// A scoped run blocks only on the reds the change introduced.
-		const baseline = all
-			? null
-			: baselineContext({
-					root: REPO_ROOT,
-					baseRef: range ? range.split(/\.{2,3}/)[0] : 'HEAD',
-					ids: REPO_IDS,
-					driverOfGate: DRIVER_OF_GATE,
-					npmScriptOf: (gate, info) =>
-						gate === 'format' && info.changedOnly
-							? 'format:check:changed'
-							: GATE_COMMANDS[gate].npm,
-					runGateIn
-				});
-		// --fresh runs again what already passed on this commit; a full audit always does.
+		const openBaseline = () =>
+			all
+				? null
+				: baselineContext({
+						root: REPO_ROOT,
+						baseRef: range ? range.split(/\.{2,3}/)[0] : 'HEAD',
+						ids: REPO_IDS,
+						driverOfGate: DRIVER_OF_GATE,
+						npmScriptOf: (gate, info) =>
+							gate === 'format' && info.changedOnly
+								? 'format:check:changed'
+								: GATE_COMMANDS[gate].npm,
+						runGateIn
+					});
+		// --fresh runs again what already passed here; a full audit always does.
 		const evidence =
 			all || args.includes('--fresh')
 				? null
-				: Evidence.openEvidence({ root: REPO_ROOT, range, files });
-		const outcome = runGates(gates, changeGates, diagnose, baseline, evidence);
+				: Evidence.openEvidence({
+						root: REPO_ROOT,
+						range,
+						files,
+						carrierOf: (earlier) => createCarrier({ earlier, files, ...carriedSelection() })
+					});
+		const run = (selected) => runGates(selected, changeGates, diagnose, openBaseline(), evidence);
+		const outcome = runStaticFirst(gates, {
+			isKept: evidence !== null,
+			always: Features.alwaysCheckIds(loadFeatureContext().inventory),
+			run
+		});
 		return outcome instanceof Promise
 			? outcome.then((code) => passed(code, gates.keys()))
 			: passed(outcome, gates.keys());
@@ -1911,6 +1930,18 @@ function main() {
 		}
 	}
 }
+
+/** How carried-evidence.cjs asks what a commit's evidence still proves for HEAD. */
+const carriedSelection = () =>
+	selectionSince({
+		checks: loadFeatureContext().inventory.checks,
+		sourcesOf: checkSources,
+		ownerOf: (gate) => GATE_COMMANDS[gate]?.coveredBy,
+		changedFiles,
+		diffTextReader,
+		selectGates,
+		changeCheckIds
+	});
 
 /**
  * Prints the native CI lanes the pushed range will run, from the planner CI
@@ -2048,6 +2079,7 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 		// A red run that names no red check failed outside any check: it blocks.
 		if (red.length === 0) return res;
 		const { inventory } = loadFeatureContext();
+		const { changedFiles = () => [] } = baseline;
 		verdict = Verdict.classifyFailures({
 			failed: red,
 			requiresOf: (id) => inventory.checks.find((check) => check.id === id)?.requires || [],
@@ -2055,10 +2087,12 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 			retry: (ids) => {
 				console.log(`verify-change: re-running ${ids.length} red JS check(s) alone...`);
 				const again = runJsChecks('test:js', [`--checks=${ids.join(',')}`]);
-				proven(again);
+				// A re-run on files the run changed is no proof about the commit.
+				if (changedFiles().length === 0) proven(again);
 				return again.status === 0 ? [] : Verdict.redChecksFromJournals(again.journal);
 			},
-			baseline: (ids) => baseline.js(ids)
+			baseline: (ids) => baseline.js(ids),
+			changedFiles
 		});
 	} else
 		verdict = Verdict.classifyFailures({
@@ -2208,8 +2242,8 @@ function runGates(selected, changeGates, diagnose, baseline = null, evidence = n
 		release();
 		return INTERRUPTED_EXIT;
 	};
-	for (const [gate, count] of reused) {
-		console.log(`  ${gate}: ${count} unit(s) already passed on this exact commit; not run again`);
+	for (const [gate, words] of reused) {
+		console.log(`  ${gate}: ${words}; not run again`);
 		if (!gates.has(gate)) classifications.push({ gate, seconds: '0.0', kind: 'pass' });
 	}
 	for (const [gate, info] of gates) {

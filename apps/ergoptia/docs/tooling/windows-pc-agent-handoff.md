@@ -135,7 +135,7 @@ readable through `archive/2026-10-31/<branch>`. Then:
 
 - Dev 3852b250 (1 November, 02:30 UTC), from the latest PC pushes:
   `tools/test/test-config-key-literals.cjs` now counts 18 hand-typed config
-  keys in `windows/keyboard/engine/keys/combinations.ahk` (0 allowed) and 25 in
+  keys in `packages/features/keyboard/src/windows/engine/keys/combinations.ahk` (0 allowed) and 25 in
   `windows/shortcuts/ui/menu/shortcuts.ahk` (22 allowed): use the generated
   `ConfigKey`/`ConfigLeaf` constants. `tools/test/test-duplicate-constant-names.cjs`:
   `WINDOW_MS` gained a copy in `packages/services/metrics/src/windows/engine/perf/hotpath_profiler.ahk`, and its
@@ -201,13 +201,13 @@ readable through `archive/2026-10-31/<branch>`. Then:
   compile-time directive cannot read it, so either drop the URL from the comment
   or give the gate a reviewed exemption for that one directive.
   `tools/test/test-config-key-literals.cjs` counts 7 hand-typed config keys in
-  `windows/keyboard/engine/keys/combinations.ahk` against a baseline of 1: use the
+  `packages/features/keyboard/src/windows/engine/keys/combinations.ahk` against a baseline of 1: use the
   generated `ConfigKey`/`ConfigLeaf` constants.
 - Three new assignable actions are `hs,linux` (`run_command`, `open_path`) and
   `hs` (`run_apple_shortcut`, macOS only) in `actions.toml`
   (`feat/actions-command-path-shortcut`). Their Windows half, under
   AutoHotkey: (1) `run_command` (kind `command`, versioned JSON pinned by
-  `_shared/tests/corpus/action_parameters/user_action_vectors.json`): run the
+  `packages/features/actions/tests/common/unit/parameters/user_action_vectors.json`): run the
   line with `cmd.exe /d /s /c` (or PowerShell, decide and document) hidden,
   bounded by `[gestures] run_command_timeout_ms` and
   `[limits] user_action_output_bytes`, exit code logged, first stderr line
@@ -321,7 +321,7 @@ downloaded again`). Ollama deletes that layer before it reports the
     `_shared/core/text/engine/number_policy.lua` `MAX_TIMER_DELAY_MS` does; replay
     `_shared/tests/corpus/timer/delay_ceiling_vectors.json` in an AHK test.
   - Build the key-chord policy on Windows from
-    `_shared/tests/corpus/tap_hold/key_combination_chords.json` (the macOS and
+    `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chords.json` (the macOS and
     Linux replay is `_shared/tests/lua/core/key_combination_chords_contract.lua`),
     with an AHK test replaying the same cases.
   - Item 109, branded debug GUI: still blocked while AHK 2.0.26 has no
@@ -419,10 +419,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   `test_buffer_snapshot_publication_owner.ahk`, and the `[keylogger]` section
   of `windows/tests/unit/core/text/toml/test_reader_publication.ahk`. Rename
   to `keystats` unless `[keylogger]` there pins a real retired section a
-  migration still reads; then say so in a comment. The macOS-only leftover is
-  the compiled comment of `packages/features/apps/src/macos/Encryptor.app/Contents/Resources/Scripts/main.scpt`
-  (its `main.applescript` source already says keystats); it needs `osacompile`
-  on a Mac, not the PC.
+  migration still reads; then say so in a comment.
 - Config policy items 33 and 42 (Windows): the cleanup (`windows/settings/engine/migration/unused_keys.ahk`)
   still cannot offer bare root keys nor an unknown `[[x]]` generation, which the
   Lua engine does (`_shared/settings/engine/migration/unused_keys.lua`, pinned by
@@ -737,7 +734,7 @@ every row that misses an OS a localized `reason_<os>` (table in
 `packages/features/actions/catalog/README.md`). These Windows rows point at an equivalent
 today, but Windows could run them itself; each one is a row of `actions.toml`
 (add `ahk` to `platform`, drop its `reason_ahk`/`equivalent_ahk`) plus a handler
-in `windows/gestures/engine/actions.ahk`:
+in `packages/features/actions/src/windows/engine/actions.ahk`:
 
 - `home`, `end`, `page_up`, `page_down`: plain keystrokes (`emit_ahk_key`
   `Home`, `End`, `PgUp`, `PgDn`).

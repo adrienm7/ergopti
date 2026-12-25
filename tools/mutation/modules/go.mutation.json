@@ -1,0 +1,270 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "go",
+			"mutate": ["{ergoptia.shared}/core/network/native/go/**/*.go", "!**/*_test.go"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/admission.go",
+			"source": "body, err := io.ReadAll(io.LimitReader(request.Body, maximumFrame+1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The read stops past the limit either way, and the length check refuses the body."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/admission.go",
+			"source": "bytes, err := io.ReadAll(io.LimitReader(file, 4097))",
+			"original": "4097",
+			"replacement": "4098",
+			"reason": "The read stops past the limit either way, and the length check refuses the file."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
+			"source": "upstreamText := flags.String(\"upstream\", \"\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The usage text is discarded with the parser's output, and no text without a scheme is an upstream."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
+			"source": "authority := flags.String(\"authority\", \"\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The usage text is discarded with the parser's output."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
+			"source": "dial := flags.Int(\"dial-timeout-ms\", 0, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The usage text is discarded with the parser's output."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
+			"source": "handshake := flags.Int(\"handshake-timeout-ms\", 0, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The usage text is discarded with the parser's output."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
+			"source": "idle := flags.Int(\"idle-timeout-ms\", 0, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The usage text is discarded with the parser's output."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
+			"source": "flags.Var(&names, \"variable\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The usage text is discarded with the parser's output."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/listener_event_linux.go",
+			"source": "flags, flagErr := unix.FcntlInt(fd, unix.F_GETFD, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Reading the descriptor flags takes no argument: the kernel ignores it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/listener_event_posix.go",
+			"source": "if guardian <= 1 || listenerGuardian(connection, guardian) != nil {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The kernel's own process has the second number and never connects, so the peer check refuses it too."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/listener_event_posix.go",
+			"source": "var extra [1]byte",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One byte or more is refused alike."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap.go",
+			"source": "data, readErr := readWhole(io.LimitReader(file, policy.CertificateBytes-received+1))",
+			"original": "-",
+			"replacement": "+",
+			"reason": "A longer read is refused by the length check that follows."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap.go",
+			"source": "data, readErr := readWhole(io.LimitReader(file, policy.CertificateBytes-received+1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The read stops past the limit either way, and the length check refuses the file."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_posix.go",
+			"source": "return os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The mode of a new file means nothing: this call never creates one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_posix.go",
+			"source": "fd, _ := syscall.Open(selected, flags|syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC|syscall.O_NONBLOCK, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The mode of a new file means nothing: this call never creates one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_posix.go",
+			"source": "data, err := readWhole(io.LimitReader(file, maximum+1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A file longer than its first size is refused whatever the read kept of it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/listen.go",
+			"source": "served := make(chan error, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One value is sent: a longer queue changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/relay.go",
+			"source": "reader := bufio.NewReaderSize(limiter, 4096)",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "The buffer size changes how many reads there are, not what is read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/relay.go",
+			"source": "buffer := make([]byte, 32*1024)",
+			"original": "32",
+			"replacement": "33",
+			"reason": "The buffer size changes how many reads there are, not what is copied."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/relay.go",
+			"source": "buffer := make([]byte, 32*1024)",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The buffer size changes how many reads there are, not what is copied."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/relay.go",
+			"source": "done := make(chan struct{}, 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Two values are sent: a longer queue changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/run.go",
+			"source": "served := make(chan error, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One value is sent: a longer queue changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/run.go",
+			"source": "waited := make(chan error, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One value is sent: a longer queue changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/run.go",
+			"source": "signals := make(chan os.Signal, 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The loop empties the queue at once; its size only matters for signals sent while it runs one step."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/tunnel.go",
+			"source": "if !(r == '-' || r == '.' || r == '_' || (r >= '0' && r <= '9') || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z')) {",
+			"original": "'Z'",
+			"replacement": "'['",
+			"reason": "An authority with a bracket in its name never splits into a host and a port."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/tunnel.go",
+			"source": "return &connection{conn: conn, limiter: limiter, reader: bufio.NewReaderSize(limiter, 4096)}, nil",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "The buffer size changes how many reads there are, not what is read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/tunnel.go",
+			"source": "c.limiter.remaining = MaxBodyBytes + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The read below stops at the same byte, one past the limit."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/tunnel.go",
+			"source": "read, drainErr := io.Copy(io.Discard, io.LimitReader(response.Body, MaxBodyBytes+1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The connection's own limit stops at the byte before, and both refusals are the same."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/tunnel.go",
+			"source": "response, err := current.exchange(authority, \"\", nil)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The scheme is only written before a token, and this call has none."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/serve_environment.go",
+			"source": "if refused := os.Setenv(name, value); refused != nil {",
+			"original": "refused != nil",
+			"replacement": "false",
+			"reason": "The system refuses only an empty name, an equal sign or a zero character, which the declaration check already refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/serve_environment.go",
+			"source": "return refused",
+			"original": "refused",
+			"replacement": "nil",
+			"reason": "The system refuses only an empty name, an equal sign or a zero character, which the declaration check already refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/transport.go",
+			"source": "bytes, err := io.ReadAll(io.LimitReader(file, maximumFrame+1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The read stops past the limit either way, and the length check refuses the file."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/transport.go",
+			"source": "idle, parseErr := strconv.ParseFloat(os.Getenv(\"ERGOPTI_OLLAMA_NATIVE_HTTP_IDLE_TIMEOUT\"), 64)",
+			"original": "64",
+			"replacement": "65",
+			"reason": "Every size but 32 reads a whole double."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/transport.go",
+			"source": "if remaining <= 0 {",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A deadline that ends on this very nanosecond is refused by the worker's own clock."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/transport.go",
+			"source": "absolute = strconv.FormatFloat(remaining, 'g', -1, 64)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every negative precision asks for the shortest exact text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/transport.go",
+			"source": "headers := make([][2]string, 0, len(request.Header)+1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The capacity only saves a copy."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/transport.go",
+			"source": "command := exec.CommandContext(request.Context(), worker, \"--managed-http-worker\", strconv.FormatFloat(t.IdleTimeout.Seconds(), 'g', -1, 64), absolute)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every negative precision asks for the shortest exact text."
+		}
+	]
+}
