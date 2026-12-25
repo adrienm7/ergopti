@@ -20,7 +20,7 @@
 //   Exit code 0 = clean (or warn-only), 1 = violations found (when --fail-on-violations).
 
 import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, extname } from 'node:path';
+import { join, relative, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import repoPaths from '#paths';
@@ -33,7 +33,7 @@ const { REPO_ROOT } = repoPaths;
 function reporter(root) {
 	const found = { root, violations: 0 };
 	found.warn = (file, line, msg) => {
-		const rel = relative(root, file).replace(/\\/g, '/');
+		const rel = relative(root, file).split(sep).join('/');
 		const loc = line != null ? `:${line}` : '';
 		console.warn(`  WARN  ${rel}${loc}  ${msg}`);
 		found.violations++;
@@ -77,7 +77,7 @@ function rewrite(file, edit) {
 	const lines = raw.replace(BOM, '').replace(/\r\n/g, '\n').split('\n');
 	if (!edit(lines)) return false;
 	const content = (raw.startsWith(BOM) ? BOM : '') + lines.join('\n');
-	writeFileSync(file, raw.includes('\r\n') ? content.replace(/\n/g, '\r\n') : content, 'utf8');
+	writeFileSync(file, raw.includes('\r\n') ? content.replace(/\n/g, '\r\n') : content);
 	return true;
 }
 
@@ -118,12 +118,12 @@ function checkFileHeader({ warn }, file) {
 export function checkNoCoAuthor(report) {
 	// Integrating either published release history must not require rewriting it.
 	// New commits, including unpublished second parents, remain in the checked set.
-	const options = { cwd: report.root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] };
+	const options = { cwd: report.root, encoding: 'utf8' };
 	// Outside a repository this fails: a history nobody read holds no proof.
 	execSync('git rev-parse --git-dir', options);
 	const exists = (ref) => {
 		try {
-			execSync(`git rev-parse --verify ${ref}`, options);
+			execSync(`git rev-parse --quiet --verify ${ref}`, options);
 			return true;
 		} catch {
 			return false;
@@ -156,8 +156,7 @@ const TOML_KEY_RE = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/;
 function checkTomlKeys({ warn }, file) {
 	const lines = readLines(file);
 	lines.forEach((line, i) => {
-		// Skip comments and section headers
-		if (/^\s*[#\[]/.test(line)) return;
+		// A comment or a section header does not start like a key.
 		const m = TOML_KEY_RE.exec(line);
 		if (!m) return;
 		const key = m[1];
@@ -229,7 +228,7 @@ const RULE = /^(;|---?) (=+)$/;
 /** The contiguous rule lines on one side of a title, nearest first. */
 function ruleRun(lines, title, step) {
 	const run = [];
-	for (let k = title + step; RULE.test(lines[k] ?? ''); k += step) run.push(k);
+	for (let k = title + step; RULE.test(lines[k]); k += step) run.push(k);
 	return run;
 }
 
@@ -351,7 +350,7 @@ function fixUnbalancedInFile(file) {
 			lines[i] = `${marker} ${'='.repeat(equals)} ${title} ${'='.repeat(equals)}`;
 			// The adjacent rule lines take this title's marker and length.
 			for (const adj of [i - 1, i + 1])
-				if (RULE.test(lines[adj] ?? '')) lines[adj] = ruleLine(marker, equals, title);
+				if (RULE.test(lines[adj])) lines[adj] = ruleLine(marker, equals, title);
 			changed = true;
 		}
 		return changed;
@@ -417,14 +416,14 @@ function checkWebUiAntiPatterns({ root, warn }) {
 	const scriptPath = join(root, repoExpand('{ergoptia.shared}/ui/changelog/script.js'));
 	const stylePath = join(root, repoExpand('{ergoptia.shared}/ui/changelog/style.css'));
 
-	const script = readFileSync(scriptPath, 'utf8');
+	const script = readFileSync(scriptPath).toString();
 	if (
 		!script.includes('btnGh.style.display = "none"') &&
 		!script.includes("btnGh.style.display = 'none'")
 	) {
 		warn(scriptPath, null, `Does not hide GitHub button on clearContent().`);
 	}
-	if (!/\.btn-github\s*\{[^}]*display:\s*none;/.test(readFileSync(stylePath, 'utf8'))) {
+	if (!/\.btn-github\s*\{[^}]*display:\s*none;/.test(readFileSync(stylePath))) {
 		warn(stylePath, null, `Does not hide .btn-github by default.`);
 	}
 }
@@ -831,11 +830,5 @@ export function main(argv = process.argv, { root = REPO_ROOT, scans = SCANS } = 
 	return 0;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-	try {
-		process.exitCode = main();
-	} catch (error) {
-		console.error(error.message);
-		process.exitCode = 1;
-	}
-}
+// A scan that cannot run ends the process with its error.
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = main();

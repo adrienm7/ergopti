@@ -10,57 +10,18 @@
 
 'use strict';
 
-// A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
-require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
-
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { rel } = require('../lib/repo-paths.cjs');
+const { rel, expand } = require('../lib/repo-paths.cjs');
+const products = require('../lib/products.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { main } = require('../lint/lint-conventions.js');
+const { SCANS: ALL } = require('../lint/lint-conventions.js');
+const fixture = require('./lib/convention-lint-fixture.cjs');
 
-const SHARED = rel('ergoptia.shared');
-const SCANS = { ahk: ['win'], lua: ['lua'], toml: ['{ergoptia.shared}'] };
-const AHK = 'win/a.ahk';
-const LUA = 'lua/b.lua';
-const rule = (marker, title, equals) => `${marker} ${'='.repeat(equals * 2 + 2 + title.length)}`;
-/** A banner as the conventions want it, after its blank lines. */
-const banner = (marker, title, equals) => {
-	const line = `${marker} ${'='.repeat(equals)} ${title} ${'='.repeat(equals)}`;
-	const rules = Array(equals === 7 ? 2 : 1).fill(rule(marker, title, equals));
-	return [...Array(equals === 7 ? 5 : 3).fill(''), ...rules, line, ...rules].join('\n');
-};
-
-/** Runs the lint on the planted checkout; returns its status, output and warnings. */
-function lint(root, ...argv) {
-	const given = typeof argv[0] === 'object' ? argv.shift() : {};
-	const printed = [];
-	const warned = [];
-	const { log, warn } = console;
-	console.log = (line) => printed.push(line);
-	console.warn = (line) => warned.push(line.replace(/^ {2}WARN {2}/, ''));
-	try {
-		return { status: main(argv, { root, scans: SCANS, ...given }), printed, warned };
-	} finally {
-		Object.assign(console, { log, warn });
-	}
-}
-
-/** A checkout that follows every convention. */
-function plant({ write, git }) {
-	write(AHK, `; win/a.ahk\n${banner(';', 'One', 7)}\n${banner(';', 'Two', 5)}\nx := 1\n`);
-	write(LUA, `--- lua/b.lua\n${banner('--', 'One', 7)}\n${banner('---', 'Two', 5)}\n`);
-	write(`${SHARED}/data.toml`, '# Comment = 1\n[Section]\nsnake_case = 1\n');
-	write(`${SHARED}/ui/changelog/script.js`, "btnGh.style.display = 'none';\n");
-	write(`${SHARED}/ui/changelog/style.css`, '.btn-github {\n\tdisplay: none;\n}\n');
-	write(rel('tools.lint') + '/hex-literal-baseline.json', '{}\n');
-	git('add', '-A');
-	git('commit', '-q', '-m', 'planted');
-}
-
-const OK = 'lint-conventions: OK — no violations found.';
+const { AHK, LUA, OK, SHARED, SMALL, banner, lint, plant, rule } = fixture;
 
 /** A clean tree, then what each check reports. */
 function checks(repo) {
@@ -191,6 +152,19 @@ const CONTENT = [
 				]
 			: []
 	]),
+	// Only the file that reads the selection is held to the guard.
+	['win/other.ahk', '; win/other.ahk\nx := GetUIASelection()\n', []],
+	// A comment is not part of the code around it.
+	[
+		'win/inputhook.ahk',
+		'; win/inputhook.ahk\nWrapSymbols_GetActivePairs()/* why */.Has(c)\nx := GetUIASelection()\n',
+		[]
+	],
+	[
+		'win/inputhook.ahk',
+		'; win/inputhook.ahk\nP :=; why\nWrapSymbols_GetActivePairs()\nP.Has(c)\nx := GetUIASelection()\n',
+		[]
+	],
 	// Blank lines before a section.
 	at(LUA, `${blank(4)}${majors('--', ['-- ===== x'])}\n`),
 	at(
@@ -228,57 +202,6 @@ const CONTENT = [
 	),
 	at(LUA, '-- ======= T =====\n', ':2  Unbalanced = counts: 7 left vs 5 right')
 ];
-
-/** Each fixer rewrites what its check reports, and keeps the mark and the endings. */
-function fixes(repo) {
-	const { root, write, read } = repo;
-	plant(repo);
-	const fixed = (flag, file, before, after, what) => {
-		write(file, before);
-		const run = lint(root, flag);
-		assert.ok(
-			run.printed.includes(`  Fixed ${what} in ${before === after ? 0 : 1} file(s).`),
-			run.printed.join('\n')
-		);
-		assert.equal(read(file), after, `${flag} ${JSON.stringify(before)}`);
-		return run;
-	};
-	const banners = (before, after) => fixed('--fix-banners', LUA, before, after, 'banners');
-	const top = `-- lua/b.lua\n${blank(5)}`;
-	const good = banner('--', 'T', 7).trimStart();
-	const title = '-- ======= T =======';
-	const fill = rule('--', 'T', 7);
-	banners(`${top}${title}\n`, `${top}${good}\n`);
-	banners(`${top}--- ${'='.repeat(3)}\n${title}\n${fill}\n-- =\nx\n`, `${top}${good}\nx\n`);
-	// Two titles: each gets its own rules, the first one's do not move the second.
-	banners(`${top}${title}\n${blank(5)}${title}\n`, `${top}${good}\n${blank(5)}${good}\n`);
-	const minor = '-- ===== T =====';
-	banners(`${top}${minor}\n`, `${top}${banner('--', 'T', 5).trimStart()}\n`);
-	// A surplus rule stays, to be read by a person; an unbalanced title is left.
-	const surplus = `${top}${fill}\n${good}\n`;
-	banners(surplus, surplus);
-	banners(`${top}-- ======= T =====\n`, `${top}-- ======= T =====\n`);
-	banners(
-		`\uFEFF${top}${title}\n`.replace(/\n/g, '\r\n'),
-		`\uFEFF${top}${good}\n`.replace(/\n/g, '\r\n')
-	);
-
-	const balance = (before, after) =>
-		fixed('--fix-unbalanced', LUA, before, after, 'unbalanced = counts');
-	balance(`${top}-- =\n-- ===== T =======\n-- =\n`, `${top}${fill}\n${title}\n${fill}\n`);
-	balance(`${top}-- ======= T =====\nx\n`, `${top}${title}\nx\n`);
-	balance(`-- ===== T =======`, title);
-	balance(`${top}${good}\n`, `${top}${good}\n`);
-
-	const space = (before, after) => fixed('--fix-spacing', LUA, before, after, 'section spacing');
-	const head = '-- lua/b.lua';
-	const two = `${fill}\n${fill}\n${title}`;
-	const one = `${rule('--', 'T', 5)}\n${minor}`;
-	space(`${head}\n${two}\n${blank(1)}${one}\n`, `${head}\n${blank(5)}${two}\n${blank(3)}${one}\n`);
-	space(`${head}\n${blank(5)}${two}\n`, `${head}\n${blank(5)}${two}\n`);
-	// A title without the room for its rules is not a section.
-	space(`${title}\n`, `${title}\n`);
-}
 
 /** Commit trailers, web pages and the hex baseline. */
 function repository(repo) {
@@ -350,10 +273,106 @@ function nested(repo) {
 	const { root, write } = repo;
 	plant(repo);
 	write('win/inner/c.ahk', 'x := 1\n');
-	const scans = { ...SCANS, ahk: ['win', 'win/inner'] };
+	const scans = { ...SMALL, ahk: ['win', 'win/inner'] };
 	const run = lint(root, { scans });
 	assert.equal(run.printed[1], '  AHK files : 2');
 	assert.equal(run.warned.length, 1, run.warned.join('\n'));
+}
+
+/** What a walk leaves out, line endings, and titles with no room above. */
+function walking(repo) {
+	const { root, write } = repo;
+	plant(repo);
+	for (const folder of ['node_modules', '.git-not', 'vendor'])
+		write(`lua/${folder}/x.lua`, 'return 1\n');
+	write('lua/deep/er/y.lua', 'return 1\n');
+	// A link to nothing is not a source. Creating one needs a privilege on Windows.
+	if (process.platform !== 'win32') fs.symlinkSync('nowhere', path.join(root, 'lua/gone.lua'));
+	write(LUA, '-- lua/b.lua\r\n\r\n-- ======= T =====\r\n');
+	assert.deepEqual(lint(root).warned.sort(), [
+		'lua/.git-not/x.lua:1  First non-empty line is not a comment: return 1',
+		'lua/b.lua:3  Unbalanced = counts: 7 left vs 5 right',
+		'lua/deep/er/y.lua:1  First non-empty line is not a comment: return 1'
+	]);
+	for (const file of ['lua/.git-not/x.lua', 'lua/deep/er/y.lua', 'lua/b.lua'])
+		write(file, '-- lua/b.lua\n');
+	// A banner that opens the file has no blank line before it, one title line has none to fix.
+	const opening = `-- ${'='.repeat(13)}\n-- ===== T =====\n-- ${'='.repeat(13)}\n`;
+	write('lua/b.lua', opening);
+	assert.deepEqual(lint(root).warned, [
+		`${LUA}:1  Header comment does not look like a file path: -- ${'='.repeat(13)}`,
+		`${LUA}:2  Minor section needs 3 blank lines before it, found 0`
+	]);
+	write(LUA, '-- ===== lua/b.lua =====\n');
+	assert.equal(lint(root).warned.length, 2, 'two missing rules, no blank-line demand');
+}
+
+/** Which history a trailer is searched in. */
+function history(repo) {
+	const { root, git } = repo;
+	plant(repo);
+	const signed = (subject) =>
+		git('commit', '-q', '--allow-empty', '-m', `${subject}\n\nCo-Authored-By: x`);
+	const empty = (count) => {
+		for (let i = 0; i < count; i++) git('commit', '-q', '--allow-empty', '-m', `n${i}`);
+	};
+	signed('old');
+	empty(20);
+	assert.deepEqual(lint(root).warned, [], 'without a release ref, the last twenty');
+	git('reset', '-q', '--hard', 'HEAD~1');
+	assert.equal(lint(root).warned.length, 1);
+	// What dev already published is accepted history.
+	git('update-ref', 'refs/remotes/origin/dev', 'HEAD');
+	assert.deepEqual(lint(root).warned, []);
+}
+
+/** Each folder of the default scan is read, and nothing beside them. */
+function layout(repo) {
+	const checkout = path.join(repo.root, 'checkout');
+	const put = (file, text) => repo.write(`checkout/${file}`, text);
+	const files = { ahk: new Set(), lua: new Set() };
+	for (const [language, extension] of [
+		['ahk', 'ahk'],
+		['lua', 'lua']
+	]) {
+		for (const dir of ALL[language]) {
+			const file = `${expand(dir)}/fixture.${extension}`;
+			files[language].add(file);
+			put(file, `${language === 'ahk' ? ';' : '--'} a/fixture.${extension}\n`);
+		}
+		put(`outside.${extension}`, 'x\n');
+	}
+	for (const dir of ALL.toml) put(`${expand(dir)}/fixture.toml`, 'a = 1\n');
+	put('outside.toml', 'A = 1\n');
+	// The maintainer's configuration repository still bears the former folder name.
+	const sibling = products.manifest.products.app.former[0].folder;
+	repo.write(`config/${sibling}/sibling.toml`, 'a = 1\n');
+	put(`${SHARED}/ui/changelog/script.js`, "btnGh.style.display = 'none';\n");
+	put(`${SHARED}/ui/changelog/style.css`, '.btn-github {\n\tdisplay: none;\n}\n');
+	put(`${rel('tools.lint')}/hex-literal-baseline.json`, '{}\n');
+	repo.git('add', '-A');
+	const run = lint(checkout, { scans: ALL });
+	assert.deepEqual(run.printed.slice(1, 4), [
+		`  AHK files : ${files.ahk.size}`,
+		`  Lua files : ${files.lua.size}`,
+		`  TOML files: ${ALL.toml.length + 1}`
+	]);
+	assert.deepEqual(run.warned, []);
+	// The shared data always holds TOML: an empty one is a stale path.
+	fs.rmSync(path.join(checkout, `${SHARED}/fixture.toml`));
+	assert.throws(() => lint(checkout, { scans: ALL }), /no \.toml found under /);
+}
+
+/** The committed checkout passes, and loading the module lints nothing. */
+function committed() {
+	const script = require.resolve('../lint/lint-conventions.js');
+	const run = spawnSync(process.execPath, [script, '--fail-on-violations'], { encoding: 'utf8' });
+	assert.equal(run.status, 0, run.stderr);
+	assert.match(run.stdout, /no violations found/);
+	const loaded = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(script)})`], {
+		encoding: 'utf8'
+	});
+	assert.deepEqual([loaded.status, loaded.stdout], [0, '']);
 }
 
 /** A folder that yields nothing is a moved folder. */
@@ -373,5 +392,7 @@ function empty(repo) {
 	});
 }
 
-for (const body of [checks, fixes, repository, nested, empty]) withScratchRepository(body);
+for (const body of [checks, repository, history, nested, walking, layout, empty])
+	withScratchRepository(body);
+committed();
 console.log('convention lint: ok');

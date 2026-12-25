@@ -13547,7 +13547,6 @@
 			"dead_export": 2
 		},
 		"tools/lint/fix-pinned-source-reads.cjs": {
-			"complex_function": 1,
 			"long_function": 1
 		},
 		"tools/lint/hex-colours.cjs": {
