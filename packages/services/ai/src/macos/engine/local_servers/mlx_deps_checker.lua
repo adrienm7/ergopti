@@ -515,7 +515,6 @@ end
 --- @param is_current function Authorization predicate.
 --- @param skipped string What the log says when another operation took the window.
 local function close_owned_window(is_current, skipped)
-	if not is_current() then return end
 	local owned = owns_window()
 	if not is_current() then return end
 	if owned then
@@ -1164,11 +1163,8 @@ function M.check_and_install_deps(on_complete, replay_token)
 			-- lines of the script blame the network whatever failed.
 			local lines = owner.output_tail.lines()
 			local context = platform_context()
-			local network_receipt = native_pty == nil and owner.network_admission.finish(exit_code) or nil
-			if network_receipt ~= nil then
-				context.network_receipt = network_receipt
-				context.network_contract = { classify = NetworkAdmission.report }
-			end
+			context.network_receipt = native_pty == nil and owner.network_admission.finish(exit_code) or nil
+			context.network_contract = { classify = NetworkAdmission.report }
 			local cause = Diagnosis.classify(lines, exit_code, context)
 			local tail = Diagnosis.summary(cause)
 			Logger.error(LOG, "MLX bootstrap failed (exit=%s, cause=%s, path=%s). Last output: %s",
@@ -1315,7 +1311,6 @@ function M.check_and_install_deps(on_complete, replay_token)
 	--- settles it, else its process is asked to end.
 	local function abandon_launch(label)
 		owner.dispatching = false
-		owner.authorized = false
 		cancel_owned_timer("deadline", "MLX dependency bootstrap deadline")
 		if owner.pending_terminal ~= nil then
 			deliver_terminal(owner.pending_terminal)
@@ -1413,12 +1408,10 @@ end
 --- @param revision number Captured get_failure_cause().failure_revision.
 --- @return boolean admitted
 function M.failure_action_admitted(revision)
-	if type(revision) ~= "number" or revision <= 0 or revision >= math.huge
-		or revision ~= math.floor(revision) or revision ~= _failure_revision
-		or (_last_failure_cause == nil and _runtime_broken == nil)
-		or _task_running == true or _task_owner ~= nil then return false end
+	-- Asked first: a pause that lands inside this read withdraws the action too.
 	if _pause_controller.is_admitted() ~= true then return false end
-	return revision == _failure_revision and _task_running ~= true and _task_owner == nil
+	return revision == _failure_revision and not _task_running
+		and (_last_failure_cause ~= nil or _runtime_broken ~= nil)
 end
 
 --- @return boolean True while a failed import probe flags the runtime broken.
