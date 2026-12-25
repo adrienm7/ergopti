@@ -7,6 +7,9 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.local_servers.test_runtime_composition_mutation",
+	"tests.unit.ai.engine.local_servers.test_model_profile_mutation",
+	"tests.unit.ai.engine.local_servers.test_runtime_source_mutation",
 	"tests.unit.ai.engine.local_servers.test_owned_timer_mutation",
 	"tests.unit.ai.engine.local_servers.test_ports_report_mutation",
 	"tests.unit.ai.engine.local_servers.test_warmup_chain_mutation",

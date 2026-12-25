@@ -824,6 +824,188 @@
 			"original": "handle",
 			"replacement": "true",
 			"reason": "With no handle, both cancelled and early are false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "return nil,nil,nil,nil",
+			"original": "nil,nil,nil,nil",
+			"replacement": "nil",
+			"reason": "Every caller assigns to fixed locals, so missing values are nil anyway."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if type(values)~='table' then return nil,nil,nil,nil end",
+			"original": "nil,nil,nil,nil",
+			"replacement": "nil",
+			"reason": "Every caller assigns to fixed locals, so missing values are nil anyway."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if not unchanged(record) then records[handle]=nil;return nil end",
+			"original": "records[handle]=nil",
+			"replacement": "do end",
+			"reason": "The handle never leaves capture, and the weak keyed entry dies with it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensation='foreign_or_stale';return false",
+			"original": "'foreign_or_stale'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensation='foreign_or_stale';return false",
+			"original": "record.compensation='foreign_or_stale'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if not ok or restored~=true then record.compensation='writer_refused';return false end",
+			"original": "'writer_refused'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if not ok or restored~=true then record.compensation='writer_refused';return false end",
+			"original": "record.compensation='writer_refused'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "or generation()~=revision then record.compensation='restore_context_changed';return false end",
+			"original": "'restore_context_changed'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "or generation()~=revision then record.compensation='restore_context_changed';return false end",
+			"original": "record.compensation='restore_context_changed'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensation='native_restore_refused';return false",
+			"original": "'native_restore_refused'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensation='native_restore_refused';return false",
+			"original": "record.compensation='native_restore_refused'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if not identity(native_get(),record,false) then record.compensation='native_restore_unknown';return false end",
+			"original": "'native_restore_unknown'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if not identity(native_get(),record,false) then record.compensation='native_restore_unknown';return false end",
+			"original": "record.compensation='native_restore_unknown'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensated=true;record.compensation='restored'",
+			"original": "'restored'",
+			"replacement": "\"\"",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "record.compensated=true;record.compensation='restored'",
+			"original": "record.compensation='restored'",
+			"replacement": "do end",
+			"reason": "record.compensation is written but never read, and the record is private."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if record.retired then record.writing=false;return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "record.retired is already true and never reset, and every reader of writing also rejects retired records."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if record.retired then record.writing=false;return false end",
+			"original": "record.writing=false",
+			"replacement": "do end",
+			"reason": "record.retired is already true and never reset, and every reader of writing also rejects retired records."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "if not read or type(body) ~= \"string\" or not closed or acknowledged ~= true then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The only new path passes a value that is no string to the decoder, which returns nil."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "if tag then aliases[#aliases + 1] = normalise_model_name(tag) end",
+			"original": "tag",
+			"replacement": "true",
+			"reason": "A nil tag normalises to an empty name, which the alias match excludes."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "return nil, nil",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "The caller assigns two locals."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
+			"source": "if not catalogue then return \"basic\" end",
+			"original": "not catalogue",
+			"replacement": "false",
+			"reason": "Without a catalogue the policy is nil too, and the recommendation is basic."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_composition.lua",
+			"source": "if type(done)=='function' then pcall(done,op.result) end",
+			"original": "type(done)=='function'",
+			"replacement": "true",
+			"reason": "Calling a value that is no function fails inside pcall, which swallows it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_composition.lua",
+			"source": "assert(name and name~='OLLAMA_HOST' and not row:find('\\0',1,true), 'managed serve environment invalid')",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The searched text has no pattern characters, so both searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_composition.lua",
+			"source": "assert(name and name~='OLLAMA_HOST' and not row:find('\\0',1,true), 'managed serve environment invalid')",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so both searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_composition.lua",
+			"source": "or not item:match('^[^=]+=' ) or item:find('\\0',1,true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so both searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_factory.lua",
+			"source": "if type(key) ~= \"string\" or type(value) ~= \"string\" or key:find(\"=\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so both searches find the same place."
 		}
 	]
 }
