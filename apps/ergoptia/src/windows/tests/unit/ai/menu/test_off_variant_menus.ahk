@@ -171,6 +171,8 @@ _LAOM_Shown(Handle, Depth := 0) {
 	loop TrayMenuHandleItemCount(Handle) {
 		Sub := TrayMenuSubmenuHandle(Handle, A_Index - 1)
 		State := TrayMenuHandleItemState(Handle, A_Index - 1) & (Sub ? 0xFF : 0xFFFF)
+		; Windows calls a separator greyed as well, Wine does not.
+		State := !Sub && (State & 0x800) ? 0x800 : State
 		Text .= Depth . " " . State . " " . TrayMenuHandleItemText(Handle, A_Index - 1) . "`n" . (Sub ? _LAOM_Shown(Sub, Depth + 1) : "")
 	}
 	return Text

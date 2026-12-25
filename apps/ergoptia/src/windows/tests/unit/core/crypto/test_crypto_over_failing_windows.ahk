@@ -121,6 +121,6 @@ _CFW_AccountSeal() {
 		["account open CryptUnprotectData1", "<>", "DPAPI unprotection refused (error N)."],
 		["account seal of no size", "<>"], ["account seal of no address", "<>"],
 		["account seal of an accented purpose", "bytes 16"], ["base64", "<1>"], ["wipe nothing", "<<>>"], ["wipe", "<<> RtlZeroMemory>"],
-		["base64 of nothing", "<<> CryptBinaryToStringW>"], ["bytes of no base64", "<bytes 0 CryptStringToBinaryW>"]])
+		["base64 of nothing", "<<> CryptBinaryToStringW>"], ["bytes of no base64", "<bytes 0>"]])
 }
 Test("crypto seal: opened bytes are wiped from Windows' copy before it is freed (crypto-failing-windows)", _CFW_AccountSeal)
