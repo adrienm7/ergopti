@@ -48,6 +48,12 @@ helpers.describe("focus worker frames", function()
 		helpers.assert_eq({ Frames.admit({ kind = "title", title = "Inbox" }, false) }, { false })
 	end)
 
+	helpers.it("admits a taken paste by its number, before the worker is ready too", function()
+		check({ kind = "pasted" }, { { { paste = 0 }, true }, { { paste = 3 }, true }, { { paste = -1 }, false },
+			{ { paste = 1.5 }, false }, { { paste = "3" }, false }, { {}, false } })
+		helpers.assert_eq({ Frames.admit({ kind = "pasted", paste = 1 }, false) }, { true })
+	end)
+
 	helpers.it("admits a caret as whole pixels of a plausible desktop", function()
 		local caret = { kind = "caret", x = 10, y = 21, w = 1, h = 17 }
 		local cases = { { {}, true }, { { h = 1 }, true }, { { h = 0 }, false }, { { w = 0 }, true }, { { w = -1 }, false } }
