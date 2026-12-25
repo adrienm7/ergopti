@@ -167,12 +167,15 @@ async function main() {
 	await checkData();
 	const classes = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-words-'));
 	try {
-		const java = ['src/android/engine', 'tests/android/unit', 'tests/android/integration'].flatMap(
-			(folder) =>
-				fs
-					.readdirSync(path.join(PACKAGE, folder))
-					.filter((file) => file.endsWith('.java'))
-					.map((file) => path.join(PACKAGE, folder, file))
+		const java = [
+			path.join('src', 'android', 'engine'),
+			path.join('tests', 'android', 'unit'),
+			path.join('tests', 'android', 'integration')
+		].flatMap((folder) =>
+			fs
+				.readdirSync(path.join(PACKAGE, folder))
+				.filter((file) => file.endsWith('.java'))
+				.map((file) => path.join(PACKAGE, folder, file))
 		);
 		run('javac', [
 			'--release',
