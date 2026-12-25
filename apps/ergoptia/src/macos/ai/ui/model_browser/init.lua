@@ -42,14 +42,14 @@ local _wv_committed = false
 local _focus_owner = nil
 local _ucc       = nil
 local _releasing_controller = false
-local _ready     = false
+local _ready
 local _queued    = {}
 local _on_select = nil   -- callback(name) invoked when the user picks a model
 local _ctx       = nil   -- last-opened context, kept for catalogue refresh
 local _selection_owner = nil
 local _javascript_failures = {}
 local _session = 0
-local _rejected_session_logged = false
+local _rejected_session_logged
 
 --- Releases a callback only after the native controller acknowledges its unref.
 --- @param controller userdata|table|nil Exact controller to release.
@@ -61,7 +61,7 @@ local function release_controller(controller)
 	local ok, result = pcall(controller.setCallback, controller, nil)
 	local released = ok and result == controller
 	if released then
-		if _ucc == controller then _ucc = nil end
+		_ucc = nil
 	else
 		Logger.error(LOG, "Model browser callback release did not commit; exact controller retained: %s.", tostring(result))
 	end
@@ -73,7 +73,7 @@ end
 -- through the single shared-tree resolver (Paths.shared); the trailing slash is
 -- preserved because ui_builder concatenates asset filenames directly onto this
 -- directory.
-local ASSETS_DIR = (Paths.shared("ui/model_browser") or "") .. "/"
+local ASSETS_DIR = Paths.shared("ui/model_browser") .. "/"
 
 -- Actions the selector page owner answers through its on_action callback.
 local PAGE_ACTIONS = {
@@ -91,19 +91,23 @@ local PAGE_ACTIONS = {
 -- ====================================
 -- ====================================
 
+--- Whether the operation still owns a committed window. A close, a reopening or
+--- a refresh ends it.
+--- @param session number Operation that captured the window.
+--- @return boolean live
+local function is_live(session)
+	return _session == session and _wv_committed == true
+end
+
 --- Reports native submission and asynchronous execution failures without payloads.
 --- @param view userdata|table The exact native recipient.
 --- @param code string Raw JavaScript to evaluate.
 --- @return boolean submitted Whether the native view accepted the script.
 local function submit_javascript(view, code)
 	local failures = _javascript_failures
-	local session, controller, focus_owner = _session, _ucc, _focus_owner
-	local function current()
-		return focus_owner ~= nil and _focus_owner == focus_owner and _wv == view
-			and _ucc == controller and _session == session and _wv_committed == true
-	end
+	local session = _session
 	local function report(category)
-		if not current() then return end
+		if not is_live(session) then return end
 		if failures[category] then return end
 		failures[category] = true
 		-- Native errors can echo the catalogue payload; report only fixed metadata
@@ -116,13 +120,12 @@ local function submit_javascript(view, code)
 	end)
 	if not ok then report("submission raised"); return false end
 	if result ~= view then report("submission refused"); return false end
-	return current()
+	return is_live(session)
 end
 
 --- Queues catalogue scripts until the native page reports readiness.
 --- @param code string Raw JavaScript to evaluate.
 local function eval(code)
-	if not _wv then return false end
 	if _ready then
 		return submit_javascript(_wv, code)
 	else
@@ -161,14 +164,14 @@ end
 --- Encodes and injects the catalogue into the page.
 --- @param ctx table The open context.
 local function inject_catalogue(ctx)
-	local session, view, controller = _session, _wv, _ucc
-	if _ctx ~= ctx or _wv_committed ~= true then return end
+	local session = _session
+	if _wv_committed ~= true then return end
 	local built, payload = pcall(build_catalogue, ctx)
 	if not built or type(payload) ~= "table" or type(payload.models) ~= "table" then
 		Logger.error(LOG, "Model catalogue could not be built; the browser was not updated.")
 		return false
 	end
-	if _ctx ~= ctx or _session ~= session or _wv ~= view or _ucc ~= controller or _wv_committed ~= true then return false end
+	if not is_live(session) then return false end
 	payload.session = session
 	local ok, json    = pcall(hs.json.encode, payload)
 	if not ok or not json then
@@ -176,7 +179,7 @@ local function inject_catalogue(ctx)
 		return
 	end
 	Logger.done(LOG, "Injecting %d model(s) (backend=%s).", #payload.models, tostring(payload.backend))
-	if _session ~= session or _wv ~= view or _ucc ~= controller or _wv_committed ~= true then return end
+	if not is_live(session) then return end
 	return eval("injectModels(" .. json .. ")")
 end
 
@@ -192,12 +195,12 @@ end
 
 --- Flushes the queued JS calls now that the page is ready.
 local function flush_queue()
-	local view, controller, session = _wv, _ucc, _session
+	local view, session = _wv, _session
 	_ready = true
 	local q = _queued
 	_queued = {}
 	for _, entry in ipairs(q) do
-		if _wv ~= view or _ucc ~= controller or _session ~= session or _wv_committed ~= true then return end
+		if not is_live(session) then return end
 		if entry.session == session then submit_javascript(view, entry.code) end
 	end
 end
@@ -224,7 +227,7 @@ local function create_ucc()
 				if _wv_committed ~= true then return end
 				local session = _session
 				flush_queue()
-				if _ucc == controller and _session == session and _wv_committed == true and _ctx then inject_catalogue(_ctx) end
+				if is_live(session) then inject_catalogue(_ctx) end
 				return
 			end
 
@@ -251,7 +254,7 @@ local function create_ucc()
 				local context, session = _ctx, _session
 				Logger.info(LOG, "Model selector action: %s.", body.action)
 				local ok, accepted = Logger.callback(LOG, "Model selector action", context.on_action, body)
-				if _ctx ~= context or _session ~= session or _wv_committed ~= true then return end
+				if not is_live(session) then return end
 				if ok and accepted == true and (body.action == "select_model" or body.action == "disable_model") then
 					M.close()
 				elseif (ok and accepted == true) or body.action == "group_action" then
@@ -266,8 +269,9 @@ local function create_ucc()
 				local selection = { context = _ctx, callback = _on_select, session = _session }
 				_selection_owner = selection
 				Logger.info(LOG, "Model selected via browser: %s.", body.name)
-				if _selection_owner ~= selection or _session ~= selection.session or _wv_committed ~= true then
-					if _selection_owner == selection then _selection_owner = nil end
+				if _selection_owner ~= selection or not is_live(selection.session) then
+					-- A selection made while the announcement ran has already settled.
+					_selection_owner = nil
 					return
 				end
 				local callback_ok, callback_result = Logger.callback(
@@ -279,7 +283,7 @@ local function create_ucc()
 					Logger.warn(LOG, "Model browser selection was refused; keeping the browser open.")
 					return
 				end
-				if _session == selection.session and _ctx == selection.context and _on_select == selection.callback then M.close() end
+				if _session == selection.session then M.close() end
 			elseif body.action == "open_url" and type(body.url) == "string" then
 				if ui_builder.open_http_url(body.url) then
 					Logger.info(LOG, "Opened model source URL.")
@@ -332,12 +336,8 @@ function M.open(ctx)
 			if M.close() ~= true then return false end
 		else
 			Logger.info(LOG, "Model browser already open — bringing to front and refreshing.")
-			local view, controller, focus_owner = _wv, _ucc, _focus_owner
-			ui_builder.force_focus(view, false, { is_current = function()
-				return focus_owner ~= nil and _focus_owner == focus_owner
-					and _wv == view and _ucc == controller and _session == session and _wv_committed == true
-			end })
-			if _session ~= session or _wv_committed ~= true then return false end
+			ui_builder.force_focus(_wv, false, { is_current = function() return is_live(session) end })
+			if not is_live(session) then return false end
 			return inject_catalogue(ctx) == true
 		end
 	end
@@ -349,7 +349,6 @@ function M.open(ctx)
 	_ucc = usercontent
 	_javascript_failures = {}
 	_ready  = false
-	_queued = {}
 
 	local final_html = ui_builder.build_injected_html(ASSETS_DIR)
 
@@ -383,9 +382,9 @@ function M.open(ctx)
 					DeferredWork.after(require("core.timing.engine.timings").sec("ui", "webview_navigation_flush_delay_ms"), function()
 						if not candidate_is_active() then return end
 						local navigation_session = _session
-						if not _ready then flush_queue() end
-						if not candidate_is_active() or _session ~= navigation_session then return end
-						if _ctx then inject_catalogue(_ctx) end
+						flush_queue()
+						if not is_live(navigation_session) then return end
+						inject_catalogue(_ctx)
 					end, "model_browser.navigation")
 				end
 				return true
@@ -396,15 +395,12 @@ function M.open(ctx)
 				_wv = nil
 				_wv_committed = false
 				release_controller(usercontent)
-				_ready = false
-				_queued = {}
 				_selection_owner = nil
 			end,
 			on_webview_created = function(owned)
 				if _wv ~= nil or _ucc ~= usercontent then return false end
 				candidate = owned
 				_wv = owned
-				_wv_committed = false
 				return true
 			end,
 			is_current = function()
@@ -428,7 +424,7 @@ function M.open(ctx)
 		if not candidate_is_active() or _ready then return end
 		local fallback_session = _session
 		flush_queue()
-		if candidate_is_active() and _session == fallback_session and _ctx then inject_catalogue(_ctx) end
+		if is_live(fallback_session) then inject_catalogue(_ctx) end
 	end, "model_browser.ready_fallback")
 
 	Logger.success(LOG, "Model browser created.")
@@ -463,9 +459,6 @@ function M.close()
 	end
 	if _wv == owned then
 		_wv = nil
-		_wv_committed = false
-		_ready = false
-		_queued = {}
 		_selection_owner = nil
 	end
 	local controller_settled = release_controller(owned_ucc)
@@ -476,7 +469,7 @@ end
 --- Re-sends the payload to the open page, after a runtime or model change.
 --- @return boolean refreshed False when no page is open.
 function M.refresh()
-	if not _wv or _wv_committed ~= true or not _ctx then return false end
+	if _wv_committed ~= true then return false end
 	return inject_catalogue(_ctx) == true
 end
 
@@ -484,7 +477,7 @@ end
 --- @param update table { backend, name, percent }.
 --- @return boolean sent False when no page is open.
 function M.inject_progress(update)
-	if not _wv or _wv_committed ~= true or type(update) ~= "table" then return false end
+	if _wv_committed ~= true or type(update) ~= "table" then return false end
 	local ok, json = pcall(hs.json.encode, { backend = update.backend, name = update.name, percent = update.percent })
 	if not ok or not json then
 		Logger.warn(LOG, "Failed to encode a download percentage as JSON.")
@@ -497,7 +490,7 @@ end
 --- @param update table { backend, percent }.
 --- @return boolean sent False when no page is open.
 function M.inject_install_progress(update)
-	if not _wv or _wv_committed ~= true or type(update) ~= "table" then return false end
+	if _wv_committed ~= true or type(update) ~= "table" then return false end
 	local ok, json = pcall(hs.json.encode, { backend = update.backend, percent = update.percent })
 	if not ok or not json then
 		Logger.warn(LOG, "Failed to encode a runtime install percentage as JSON.")
@@ -509,7 +502,7 @@ end
 --- Whether the page is open.
 --- @return boolean
 function M.is_open()
-	return _wv ~= nil and _wv_committed == true
+	return _wv_committed == true
 end
 
 -- Exposed for unit tests only — pure catalogue-normalisation helpers with no
