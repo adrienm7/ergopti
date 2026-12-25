@@ -4484,16 +4484,19 @@ var LAYOUT_ANALYSIS = (function () {
 			total: totalOf(firstLayout, compiled, walked.c, walked.counts, walked.keyCount, formValues)
 		};
 
-		/** Whether a form keeps the same cells on its keys in both layouts. */
+		/** Whether a form can type the same cells on its keys in both layouts. */
 		function sameForm(before, after, codes, missing) {
+			// The session keeps its levels, so both layouts read one table.
+			const levels = levelTable(after, board);
 			const tokens = (layout) => {
 				const out = [];
 				for (const code of codes) {
 					if (!board.index.has(code) || missing.has(code)) continue;
-					for (const cell of layout.rows[code] || []) {
+					const k = board.index.get(code);
+					(layout.rows[code] || []).forEach((cell, layer) => {
 						const token = cellToken(cell);
-						if (token !== null) out.push(token);
-					}
+						if (token !== null && reachesLevel(levels, board, k, layer)) out.push(token);
+					});
 				}
 				return out.sort().join('\u0000');
 			};
