@@ -2,10 +2,10 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4192,
-		"total": 18408,
-		"complex_function": 3143,
+		"total": 18406,
+		"complex_function": 3142,
 		"dead_export": 857,
-		"long_function": 4938,
+		"long_function": 4937,
 		"duplicate_block": 3361,
 		"long_file": 5791,
 		"import_cycle": 318
@@ -12690,8 +12690,8 @@
 			"long_function": 2
 		},
 		"packages/services/clipboard/src/linux/adapters/selection_transaction.lua": {
-			"complex_function": 3,
-			"long_function": 2
+			"complex_function": 2,
+			"long_function": 1
 		},
 		"packages/services/clipboard/src/linux/adapters/wayland_selection_counter.lua": {
 			"import_cycle": 1
