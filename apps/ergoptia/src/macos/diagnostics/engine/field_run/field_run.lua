@@ -97,7 +97,7 @@ local function is_integer(value)
 end
 
 local function name_set(list, where)
-	return SessionCore.name_set(list, where, function(message) error("field run: " .. message, 5) end)
+	return SessionCore.name_set(list, where, function(message) error("field run: " .. message, 4) end)
 end
 
 --- The longest a step is budgeted: its progress bound for a download step, its
