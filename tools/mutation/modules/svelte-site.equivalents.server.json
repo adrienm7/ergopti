@@ -173,5 +173,47 @@
 		"mutator": "StringLiteral",
 		"replacement": "\"\"",
 		"reason": "The direction is read twice: any value but « lower » takes the maximum, and any value but « none » marks the best cell."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"source": "const FRONT_MATTER = /^---\\n([\\s\\S]*?)\\n---\\n([\\s\\S]*)$/;",
+		"mutator": "Regex",
+		"replacement": "/^---\\n([\\s\\S]*?)\\n---\\n([\\s\\S]*)/",
+		"reason": "The last group is greedy and matches any character, so without the anchor it still runs to the end of the text."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"source": "const data = YAML.parse(match[1], { schema: 'core' });",
+		"mutator": "ObjectLiteral",
+		"replacement": "{}",
+		"reason": "« core » is already the schema the yaml package applies to a YAML 1.2 document when none, or an empty one, is named."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"source": "const data = YAML.parse(match[1], { schema: 'core' });",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "« core » is already the schema the yaml package applies to a YAML 1.2 document when none, or an empty one, is named."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"source": "if (!entry || language === DEFAULT_LANGUAGE) return entry;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "An English page merged with itself has the same fields, and the English typesetting changes nothing; a missing page still returns on the left operand."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"source": "terms: (data.related_terms ?? [])",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "No page is a term of that name, so it resolves to nothing and the filter drops it."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/learn.server.js",
+		"source": "related: (data.related ?? []).map((page) => resolve(language, page)).filter(Boolean),",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The string names no scheme, so it resolves to nothing and the filter drops it."
 	}
 ]
