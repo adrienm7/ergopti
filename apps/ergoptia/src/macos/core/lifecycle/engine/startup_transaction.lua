@@ -67,29 +67,22 @@ local function validate_steps(steps)
 	return true
 end
 
---- Runs one cleanup callback and reports whether ownership was settled.
+--- Runs one cleanup callback and reports one that did not settle.
 --- @param step table Startup descriptor containing name and stop callback.
---- @return boolean settled True only on the exact cleanup commit value.
 local function settle_step(step)
 	local ok, result_or_err = xpcall(step.stop, debug.traceback)
 	if not ok or result_or_err ~= true then
 		Logger.error(LOG, "Startup rollback for '%s' did not settle: %s.",
 			step.name, tostring(result_or_err))
-		return false
 	end
-	return true
 end
 
 --- Rolls back the failing step, then every committed predecessor in reverse.
 --- @param failed_step table Descriptor whose start callback refused or raised.
 --- @param committed table[] Successfully started descriptors.
---- @return boolean settled True only when every cleanup committed.
 local function rollback(failed_step, committed)
-	local settled = settle_step(failed_step)
-	for index = #committed, 1, -1 do
-		if not settle_step(committed[index]) then settled = false end
-	end
-	return settled
+	settle_step(failed_step)
+	for index = #committed, 1, -1 do settle_step(committed[index]) end
 end
 
 
