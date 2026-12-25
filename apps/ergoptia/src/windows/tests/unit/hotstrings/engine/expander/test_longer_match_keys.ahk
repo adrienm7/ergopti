@@ -282,6 +282,8 @@ _HLK_Settles() {
 		Told := _HLK_Settle("c", Short, true, Buffer)
 		AssertTrue(Told.Answer == Short && Told.Waiting == "" && Told.Asked == 0, "the text was edited: it is forgotten")
 		AssertSameText("e|0", Told.End)
+		Told := _HLK_Settle("c", _HLK_Spec("cc"), true, Buffer, "")
+		AssertTrue(Told.Answer is Object && Told.Asked == 0, "even one that covers less fires on the text as it is now")
 	}
 }
 Test("longer hotstring: the next key decides for the one that waits (longer-hotstring)", _HLK_Settles)
