@@ -82,6 +82,12 @@ MutationOrder(Ordinals, Killers) {
 }
 MutationJudge() {
 	global _TEST_RUN_STARTED
+	; Only a child script of a test loads the mutated file: a child answers once for
+	; the whole process, so it cannot judge several mutants.
+	if !IsSet(${SWITCH}) {
+		MutationTell("absent")
+		ExitApp(0)
+	}
 	_TEST_RUN_STARTED := true
 	ByName := Map()
 	ByName.CaseSense := "On"
@@ -210,6 +216,7 @@ function costOf(mutant, tests) {
 function readSteps(steps) {
 	const states = new Map();
 	let stopped = null;
+	const absent = steps.startsWith('absent');
 	for (const line of steps.split('\n').filter(Boolean)) {
 		const [number, state] = line.split('\t');
 		if (!state || number === 'unusable') continue;
@@ -219,7 +226,7 @@ function readSteps(steps) {
 			stopped = null;
 		}
 	}
-	return { states, stopped };
+	return { states, stopped, absent };
 }
 
 /** The line AutoHotkey refused to load the script for, or null. */
@@ -336,9 +343,11 @@ function halves(list) {
 /**
  * The woven mutants another process can still judge after one ended, as the
  * lists to run. One mutant the script does not load with never condemns the
- * others: its line names a few, and halves of those find it.
+ * others: its line names a few, and halves of those find it. A source this
+ * process never loads leaves all its mutants to processes of their own.
  */
-function openMutants({ woven, owners }, { states, stopped, refusedLine: line, output }) {
+function openMutants({ woven, owners }, { states, stopped, absent, refusedLine: line, output }) {
+	if (absent) return [];
 	if (line !== null) {
 		const guilty = new Set(owners[line - 1] || woven);
 		return [woven.filter((index) => !guilty.has(index)), ...halves([...guilty])];

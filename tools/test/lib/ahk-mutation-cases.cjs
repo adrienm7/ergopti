@@ -249,7 +249,8 @@ function checkBatches() {
 				[4, 'killed'],
 				[5, 'survived']
 			]),
-			stopped: 6
+			stopped: 6,
+			absent: false
 		}
 	);
 	assert.equal(readSteps('7\tstarted\n7\tdamaged\n').stopped, 7, 'damaged memory settles nothing');
@@ -265,6 +266,7 @@ function checkBatches() {
 		[[1, 3, 5]],
 		'the mutant that ended the process is left out'
 	);
+	assert.deepEqual(after(readSteps('absent\n')), [], 'a file only a child script loads');
 	assert.deepEqual(
 		after({ refusedLine: 2 }),
 		[[0, 5], [1, 2], [3]],
