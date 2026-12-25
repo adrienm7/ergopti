@@ -402,7 +402,7 @@ KL_OnPasswordWorkerTerminal(hwnd, FocusGeneration, CurrentHwndFn, ContextFn,
 				if A_IsSuspended
 						return false
 				Verdict := KL_ParsePasswordWorkerVerdict(Status, Result)
-				if !Verdict["known"] {
+				if !Verdict.Get("known", false) {
 						if (Status = "timeout" || Status = "failed")
 								try LoggerDebug("Keystats",
 										"Password UIA worker returned {1}; the verdict remains fail-closed.",
@@ -411,14 +411,15 @@ KL_OnPasswordWorkerTerminal(hwnd, FocusGeneration, CurrentHwndFn, ContextFn,
 				}
 				LiveContext := ContextFn.Call()
 				CurrentFocus := KL_PasswordFocusSnapshot()
-				if !(LiveContext is Map) || !(Context is Map)
+				if !(LiveContext is Map) || !(Context is Map) || !(Result is Map)
 						return false
 				if (CurrentFocus.Generation != FocusGeneration
 						|| CurrentHwndFn.Call() != hwnd
 						|| !UIASW_ContextMatches(Context, Result, LiveContext))
 						return false
 				KL_CommitPwCache(hwnd, A_TickCount,
-						Verdict["secure"], FocusGeneration, Verdict["element_id"])
+						Verdict.Get("secure", true), FocusGeneration,
+						Verdict.Get("element_id", ""))
 				return true
 		} finally {
 				KL_ClearPendingPasswordDetect(hwnd, FocusGeneration)

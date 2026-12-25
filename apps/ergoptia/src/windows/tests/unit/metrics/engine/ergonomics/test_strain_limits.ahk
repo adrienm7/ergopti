@@ -85,3 +85,13 @@ _KSLI_Speeds() {
 }
 Test("Typing strain: a speed is five characters a word over whole minutes (typing-strain-speed)",
 	JournalHome_Run.Bind(_KSLI_Run.Bind(_KSLI_Speeds)))
+
+; A flow and a block that lasted no time have no speed, and the key is still counted.
+_KSLI_NoTime() {
+	KLErgo.block_start := 5000, KLErgo.flow_start := 5000, KLErgo.flow_active := true, KLErgo.block_chars := 9
+	KL_Ergo_UpdateBlock(10000, 15000, "a.exe", false)
+	AssertEqual("flow_window_end duration_ms=0 wpm=0", _KSLI_Wrote())
+	AssertEqual("15000 1", KLErgo.block_start . " " . KLErgo.block_chars)
+}
+Test("Typing strain: a block that lasted no time has no speed (typing-strain-start)",
+	JournalHome_Run.Bind(_KSLI_Run.Bind(_KSLI_NoTime)))

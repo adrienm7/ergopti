@@ -213,7 +213,10 @@ KL_Ergo_UpdateBlock(delay_ms, now, app, is_bs) {
         if KLErgo.flow_active {
             flow_dur := (now - delay_ms - KLErgo.flow_start) & 0xFFFFFFFF
             block_ms_flow := (now - delay_ms - KLErgo.block_start) & 0xFFFFFFFF
-            wpm_flow := Round((KLErgo.block_chars / 5) / (block_ms_flow / 60000), 1)
+            ; A division by zero would lose the key that is being counted
+            wpm_flow := (block_ms_flow > 0)
+                ? Round((KLErgo.block_chars / 5) / (block_ms_flow / 60000), 1)
+                : 0
             KL_LogErgoEvent("flow_window_end", KLErgo.flow_app, Map(
                 "duration_ms", flow_dur,
                 "wpm",         wpm_flow
@@ -237,7 +240,7 @@ KL_Ergo_UpdateBlock(delay_ms, now, app, is_bs) {
             and ((now - KLErgo.block_start) & 0xFFFFFFFF) >= KLErgoConst.BLOCK_WARN_MS) {
         KLErgo.block_warned := true
         block_ms := (now - KLErgo.block_start) & 0xFFFFFFFF
-        wpm := Round((KLErgo.block_chars / 5) / (block_ms / 60000), 1)
+        wpm := (block_ms > 0) ? Round((KLErgo.block_chars / 5) / (block_ms / 60000), 1) : 0
         KL_LogErgoEvent("continuous_typing_block", KLErgo.block_app, Map(
             "duration_ms", block_ms,
             "chars",       KLErgo.block_chars,

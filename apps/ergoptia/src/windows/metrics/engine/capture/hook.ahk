@@ -792,6 +792,9 @@ _KL_Hook_CommitInput(Intent) {
 	; publication can consume the matching native control-character echo.
 	if IsObject(Intent.echo_of) && Intent.echo_of.recorded
 		return true
+	; Asked again under Critical by the guard below; kept here as a second barrier.
+	if !Intent.filtered && !_KL_LlmJournalPrivacyStillCurrent(Intent.privacy)
+		Intent.filtered := true
 	GuardFn := _KL_Hook_InputCurrent.Bind(Intent)
 	NoteStarted := HotPath_Now()
 	delay := KL_Hook_NoteActivity(false, !Intent.filtered, Intent.tick,
