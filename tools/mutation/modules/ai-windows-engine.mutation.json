@@ -321,6 +321,426 @@
 			"reason": "an absent body and that word are both no JSON table, which gives the same answer"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "Intents := (Entry is Map) ? Entry.Get(\"intents\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a whole number is a rank and only an object holds thresholds: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "LLM_Agent_Backend(Key, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the reason is written on every path, and only an object is a measure or a failure: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "Minutes := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a whole number is an offset: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "PauseCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "PauseMs := Automatic ? LLM_Agent_Config()[\"system1\"][\"pause_ms\"] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the pause of another mode is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "Payload[\"user\"], _LLM_Engine[\"temperature\"] + 0.0, Payload[\"max_tokens\"], Resolved[\"Extras\"],",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or subtracting nothing gives the same number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "Types := \"\"",
+			"original": "Types := \"\"",
+			"replacement": "",
+			"reason": "the list is not empty there, and its loop joins to a variable without a value as to an empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "Used := (Entry is Map) ? Entry.Get(\"used\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a whole number is a rank and only an object holds thresholds: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "_LLM_Agent_Auto[\"triaged\"][Sentence] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "_LLM_Agent_OnActions(Flow, Raw, Meta := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the reason is written on every path, and only an object is a measure or a failure: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "_LLM_Agent_OnActionsFail(Flow, Failure := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the reason is written on every path, and only an object is a measure or a failure: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "_LLM_Agent_OnBackboardJev(Config, OnTriage, Response, Usage := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the reason is written on every path, and only an object is a measure or a failure: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "_LLM_Agent_OnJevAnswers(Config, OnTriage, Answers, Usage := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the reason is written on every path, and only an object is a measure or a failure: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "_LLM_Agent_OnSystem1Answer(Config, OnTriage, Raw, Meta := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the reason is written on every path, and only an object is a measure or a failure: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "_LLM_Agent_OnSystem1Fail(OnTriage, Current, Failure := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the reason is written on every path, and only an object is a measure or a failure: neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "_LLM_Agent_SystemContext(ClockProbe := 0, RegistryKey := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object with the clock's method replaces the system's: 0 and 1 are not"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "_LLM_Agent_TimeZone(ClockProbe := 0, RegistryKey := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object with the clock's method replaces the system's: 0 and 1 are not"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_CommitFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_ConnectorFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_ContextProbe := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_Generation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_Learning := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map counts as thresholds already read: any text means not read yet"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_RebuildFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_ScheduleFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_SecureFieldFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_SourceProbe := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_StateReader := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_StateWriter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "if IsSet(LLM_Bridge_ResetAgentFeed)",
+			"original": "IsSet(LLM_Bridge_ResetAgentFeed)",
+			"replacement": "(true)",
+			"reason": "the application always loads this function"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "\"tools\", _LLM_Agent_ToolsText(Ctx.Get(\"tools\", \"\")))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent list, and only an Array is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "\"tools\", _LLM_Agent_ToolsText(Ctx.Get(\"tools\", \"\"))))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent list, and only an Array is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Actions := Candidate.Get(\"actions\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Answer := (Answers is Map) ? Answers.Get(QuestionId, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent table, and only a Map is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Best := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a probability below 0 is refused at the end, whether or not its intent was kept"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Choice := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is an intent, so an answer without a number names none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Defaults := Candidate.Get(\"default_models\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Ics := Candidate.Get(\"ics\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Intents := Candidate.Get(\"intents\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Jev := System1.Get(\"jev\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Kinds := Candidate.Get(\"source_kinds\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "LLM_Agent_ParseActions(Config, Raw, Tools, &Rejected := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the caller's variable is written before anything is read from it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "LLM_Agent_ValidateAction(Config, Action, Tools, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the caller's variable is written before anything is read from it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Learning := Candidate.Get(\"learning\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Probabilities := Answer.Get(\"probabilities\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent table, and only a Map is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Probability := Probabilities.Get(Choice, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent probability, and no text is a number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Probability := Probabilities.Get(Intent, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent probability, and no text is a number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Query := \"\"",
+			"original": "Query := \"\"",
+			"replacement": "",
+			"reason": "what follows joins to a variable without a value as to an empty text, and always joins something"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "System2 := Candidate.Get(\"system2\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Text := \"\"",
+			"original": "Text := \"\"",
+			"replacement": "",
+			"reason": "what follows joins to a variable without a value as to an empty text, and always joins something"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Value := Owner.Get(Key, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "if !(Defaults is Map) || !(Defaults.Get(\"local\", \"\") is String) || Defaults.Get(\"local\", \"\") == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the first reading only asks whether the model is a String; the second, unchanged, refuses the empty one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "if !(Jev.Get(\"criteria\", \"\") is Map)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "if !(Rule is Map) || !(Rule.Get(\"type\", \"\") is String) || !Types.Has(Rule.Get(\"type\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a field type, so an absent one is refused all the same"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "if !(Rule is Map) || !(Rule.Get(\"type\", \"\") is String) || !Types.Has(Rule.Get(\"type\", \"\"))",
+			"original": "\"type\"",
+			"replacement": "\"\"",
+			"reason": "the first reading only asks whether the type is a String; the second, unchanged, looks it up"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "if !_LLM_Agent_IsProbability(Learning.Get(Key, \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "if !_LLM_Agent_IsProbability(System1.Get(\"threshold\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent key, and the type check after it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "return LLM_Agent_ParseJevAnswers(Config, (Response is Map) ? Response.Get(\"answers\", \"\") : \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent table, and only a Map is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "static Config := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map counts as a file already read: any text means not read yet"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "static Types := Map(\"text\", true, \"datetime\", true, \"emails\", true, \"tool\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the type is read"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
 			"source": "\"stamp\", SubStr(Stamp, 1, 8) . \"T\" . SubStr(Stamp, 9, 6) . \"Z\")",
 			"original": "6",
@@ -2092,6 +2512,573 @@
 			"reason": "without a timer the next statement fails inside its own try, which leaves the same nothing done"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/ollama/deps_checker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/deps_checker.ahk",
+			"source": "_LLM_Deps_DoCheck_Result(running, t_start, captured_epoch, default_model, on_ready?, on_failed?, show_ui?, InstallerFn := 0, OwnedFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable replaces the shipped ones: 0 and 1 are not"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/deps_checker.ahk",
+			"source": "_LLM_Deps_PublishFailure(msg, on_failed?, captured_epoch := 0, PriorityFn := 0, Level := \"error\") {",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "every level but info is told as an error"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/deps_checker.ahk",
+			"source": "_LLM_Deps_PublishFailure(msg, on_failed?, captured_epoch := 0, PriorityFn := 0, Level := \"error\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable replaces the shipped ones: 0 and 1 are not"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_errors.ahk",
+			"source": "Free := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the eight bytes that are read, and what follows never is"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_errors.ahk",
+			"source": "Free := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "Windows writes the eight bytes that are read, and what follows never is"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_errors.ahk",
+			"source": "LLM_OllamaInstallErrorClass(Evidence, Data := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list of the file is accepted there, or a level by its name: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_errors.ahk",
+			"source": "LLM_OllamaPullInstallClass(PullClass, Data := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list of the file is accepted there, or a level by its name: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_errors.ahk",
+			"source": "Level := Data[\"pull_levels\"].Get(ErrorClass, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object, a text or a list of the file is accepted there, or a level by its name: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_errors.ahk",
+			"source": "if !(Data is Map) || Data.Get(\"schema_version\", 0) != 1 || !(Data.Get(\"messages\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list of the file is accepted there, or a level by its name: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_errors.ahk",
+			"source": "if !(Data.Get(\"pull\", 0) is Map) || !(Data.Get(\"pull_messages\", 0) is Map) || !(Data.Get(\"pull_levels\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list of the file is accepted there, or a level by its name: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_errors.ahk",
+			"source": "if !(Data.Get(\"unmatched\", 0) is String) || !Messages.Has(Data[\"unmatched\"])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list of the file is accepted there, or a level by its name: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_errors.ahk",
+			"source": "static Loaded := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list of the file is accepted there, or a level by its name: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_errors.ahk",
+			"source": "|| !(Data.Get(\"classes\", 0) is Array) || Data[\"classes\"].Length == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object, a text or a list of the file is accepted there, or a level by its name: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "\"task\", 0, \"building\", true, \"cancelled\", false,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "\"terminal\", 0, \"physical_busy\", false, \"physical_acked\", false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "PreviousRetired := IsSet(Retired) ? Retired : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "Record[\"on_result\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "Record[\"task\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "if !(Options is Map) || !this._Local(Options.Get(\"helper\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "if !HasMethod(Options.Get(Name, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "if !this._Local(this.Options.Get(\"download_helper\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "this.Record := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "|| !(Options.Get(\"capture_bytes\", 0) is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "|| !HasMethod(Authority.Get(\"authorize\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "|| !HasMethod(Authority.Get(\"is_current\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
+			"source": "|| !this._Local(Options.Get(\"powershell\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object is an operation, a task or an observer, and only a path or a whole number is an option: neither value is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/local_model_offer.ahk",
+			"source": "LLM_LocalModelOffer(Failure, Automatic := false, CurrentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is asked: 0 and 1 are not"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/local_model_offer.ahk",
+			"source": "Receipt[\"notified\"][NoticeKey] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the key of the set is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/local_model_offer.ahk",
+			"source": "_LLM_LocalModelOfferPublished(Receipt, Callback := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is asked: 0 and 1 are not"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "\"task\", 0, \"building\", true,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a record, a task or an observer: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "&& Target.Get(\"deadline_ms\", 0) is Integer && Target[\"deadline_ms\"] > 0 && Target[\"deadline_ms\"] <= 2147483647",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "&& Target.Get(\"origin\", \"\") == (\"http://127.0.0.1:\" . Target[\"port\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "&& Target.Get(\"started_tick\", 0) is Integer && Target[\"started_tick\"] > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "? Record[\"on_exit\"] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a record, a task or an observer: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "NativeMachine := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the number before it is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "PreviousRetired := IsSet(Retired) ? Retired : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a record, a task or an observer: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "ProcessMachine := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the number before it is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "Proxy := Options.Get(\"proxy\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "Receipt := Observation.Get(\"receipt\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "Record[\"on_exit\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a record, a task or an observer: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "Record[\"on_ready\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a record, a task or an observer: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "Record[\"task\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a record, a task or an observer: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "Report := this.Options.Get(\"on_error\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "Start(Target, Authority, OnReady := 0, OnExit := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a record, a task or an observer: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !(Options is Map) || !this._LocalPath(Options.Get(\"launcher\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !(Pid is Integer) || Pid <= 0 || !(Receipt.Get(\"launcher_pid\", 0) is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !(Pid is Integer) || Pid <= 0 || !(Receipt.Get(\"launcher_pid\", 0) is Integer) || Receipt[\"launcher_pid\"] != Pid",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !(Proxy.Get(Name, 0) is Integer) || Proxy.Get(Name, 0) <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !(Receipt.Get(Name, 0) is String) || !(Receipt[Name] == Target[Name])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !(Target is Map) || !(Target.Get(\"port\", 0) is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !HasMethod(Options.Get(\"on_retired\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !RegExMatch(Proxy.Get(Name, \"\"), \"^[0-9a-f]{64}$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !RegExMatch(Target.Get(Name, \"\"), \"^[0-9a-f]{32}$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !RegExMatch(Target.Get(Name, \"\"), \"^[0-9a-f]{8}:[0-9a-f]{16}$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !this._LocalPath(Options.Get(\"environment\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !this._LocalPath(Proxy.Get(Name, \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "if !this._LocalPath(Target.Get(Name, \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "return RegExMatch(Target.Get(\"manifest_sha256\", \"\"), \"^[0-9a-f]{64}$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "this.Record := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a record, a task or an observer: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !(Observation.Get(\"image_sha256\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !(Receipt.Get(\"child_created_filetime\", 0) is Integer) || Receipt.Get(\"child_created_filetime\", 0) <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !(Receipt.Get(\"child_pid\", 0) is Integer) || Receipt[\"child_pid\"] <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !(Receipt.Get(\"ready_file_identity\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !HasMethod(Authority.Get(\"authorize\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !HasMethod(Authority.Get(\"is_current\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !RegExMatch(Observation.Get(\"image_sha256\", \"\"), \"^[0-9a-f]{64}$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !RegExMatch(Options.Get(\"environment_sha256\", \"\"), \"^[0-9a-f]{64}$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !RegExMatch(Options.Get(\"helper_sha256\", \"\"), \"^[0-9a-f]{64}$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !RegExMatch(Proxy.Get(\"ProxyRelaySha256\", \"\"), \"^[0-9a-f]{64}$\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !RegExMatch(Receipt.Get(\"ready_file_identity\", \"\"), \"^[0-9a-f]{8}:[0-9a-f]{16}$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !this._LocalPath(Options.Get(\"helper\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| !this._True(Receipt.Get(\"leases_held\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| Receipt.Get(\"child_created_filetime\", 0) <= 0 || !this._True(Receipt.Get(\"leases_held\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| Receipt[\"child_pid\"] == Pid || !(Receipt.Get(\"child_created_filetime\", 0) is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
+			"source": "|| Receipt[\"launcher_pid\"] != Pid || !(Receipt.Get(\"child_pid\", 0) is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the check that reads it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk",
+			"source": "LLM_Menu_OllamaUninstall(ConfirmFn := Ui_MsgBox, Ports := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map of ports or something callable replaces the shipped ones: 0 and 1 are neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk",
+			"source": "if !(Receipt is Map) || Receipt.Get(\"ok\", false) != true || !(Receipt.Get(\"names\", 0) is Map) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/runtime_uninstall.ahk",
+			"source": "if !HasMethod(Ports.Get(Name, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -2426,6 +3413,153 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "the target left the ladder of levels 1 to its length, so it is 0 or past the end: never 1"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "\"driver suspended\", true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the reason is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "\"selection timeout\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the reason is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "\"source\", \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object is a source, a measure or a failure, and a reason is written or unused: neither text is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "\"superseded\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the reason is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "\"suspended\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the reason is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "Current := Flow.Get(\"requester_current\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only something callable is a requester: 0 and 1 are not"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "_LLM_Engine[\"temperature\"] + 0.0, OnSuccess, OnFail, \"\", MaxTokens, \"\", 0, CurrentFn)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or subtracting nothing gives the same number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "_LLM_Vision_OnAnswer(Flow, Index, Raw, Meta := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object is a source, a measure or a failure, and a reason is written or unused: neither text is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "_LLM_Vision_OnAnswerFail(Flow, Index, Failure := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object is a source, a measure or a failure, and a reason is written or unused: neither text is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "_LLM_Vision_OnCaptured(Flow, Ok, Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object is a source, a measure or a failure, and a reason is written or unused: neither text is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "_LLM_Vision_OnRead(Flow, Raw, Meta := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object is a source, a measure or a failure, and a reason is written or unused: neither text is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "_LLM_Vision_OnReadFail(Flow, Failure := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object is a source, a measure or a failure, and a reason is written or unused: neither text is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "_LLM_Vision_RenderIsCurrent(Generation, AuxGeneration := -1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "any negative number belongs to no life"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "_LLM_Vision_TryResolveTarget(Backend, Model, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object is a source, a measure or a failure, and a reason is written or unused: neither text is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "global _LLM_Vision_CaptureFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "global _LLM_Vision_OllamaTransport := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "global _LLM_Vision_RemoteTransport := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "global _LLM_Vision_SourceProbe := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a seam counts only when it can be called, and no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "if (ActiveId != \"\" && _LLMRemoteEntryGet(Entry, \"Id\", \"\") == ActiveId)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an entry without an identity is not the active one under either text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "if (_LLMRemoteEntryGet(Entry, \"Provider\", \"\") != ProviderId)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the identifier or the provider of an entry"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "if (_LLM_Engine.Get(\"backend\", \"ollama\") == \"api\") {",
+			"original": "\"ollama\"",
+			"replacement": "\"\"",
+			"reason": "neither text is the remote backend"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
