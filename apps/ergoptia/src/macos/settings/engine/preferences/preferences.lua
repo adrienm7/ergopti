@@ -907,6 +907,8 @@ local function sparse_updates(flat)
 				and PersonalFiles.components(segments[3]) then
 				segments[#segments + 1] = key
 				leaf = require("core.text.engine.toml_codec.key_path").render(segments)
+				-- A personal file's rows keep their own quoting and default rule.
+				dotted = nil
 			end
 			-- A manifest map (typed_languages_apps, game_keys_apps...) is keyed by a
 			-- bundle identifier such as com.apple.Safari: one row per member wrote it
