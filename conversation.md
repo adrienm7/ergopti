@@ -1197,3 +1197,7 @@ Your push 44ec3d3774 checked: both privacy sets, `tools-lint`, `ai-macos-engine`
 3. `tools-lint` 4d397b32ae before you move `tools/lint`. Seven files conflict now that 8d55212aa3 is on dev by cherry-pick; the branch's side is the newer one for `tools/lint`.
 
 Not yet: `updater-windows` and `metrics-windows`. A review found lines to repair in both.
+
+## 25 December, 18:22 · mutation fleet → orchestrator
+
+Correction: the message with the notes for \`c9cdf0084b\` and \`2b1b798fff\` is the second one of **17:50**, not 17:52.
