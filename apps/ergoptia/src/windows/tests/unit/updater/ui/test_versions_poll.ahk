@@ -11,6 +11,9 @@
 
 #Include %A_LineFile%\..\test_versions_fetch.ahk
 
+; Registered from here: a test belongs to the file that registers it.
+_UVP_Test(Name, Body) => Test("Versions poll: " . Name, (*) => _UVW_Scope(Body))
+
 _UVP_OneLook(State, Browser) {
 	global UPDATER_ASYNC_POLL_MS
 	_UVW_Open(Browser)
@@ -20,7 +23,7 @@ _UVP_OneLook(State, Browser) {
 	AssertEqual(1, Timers.Length)
 	AssertEqual(-UPDATER_ASYNC_POLL_MS, Timers[1], "a look arms the next one, never two")
 }
-_UVF_Test("a late answer is looked at once at a time", _UVP_OneLook)
+_UVP_Test("a late answer is looked at once at a time", _UVP_OneLook)
 
 _UVP_NoReport(State, Browser) {
 	_UVW_Open(Browser)
@@ -35,7 +38,7 @@ _UVP_NoReport(State, Browser) {
 	Asked(500)
 	AssertEqual(1, Reports)
 }
-_UVF_Test("only a missing answer is examined as a failure", _UVP_NoReport)
+_UVP_Test("only a missing answer is examined as a failure", _UVP_NoReport)
 
 _UVP_NamedScripts(State, Browser) {
 	_UVW_Open(Browser)
@@ -43,4 +46,4 @@ _UVP_NamedScripts(State, Browser) {
 	UpdaterDoubles_With([[WebView_RunScriptAsync, (View, Js, Name, *) => Names.Push(Name)]], () => (_CLW_Eval("now"), TestTimerTurn()))
 	AssertEqual("Changelog", Names[1], "a script that fails is logged under its window")
 }
-_UVF_Test("a script names its window", _UVP_NamedScripts)
+_UVP_Test("a script names its window", _UVP_NamedScripts)
