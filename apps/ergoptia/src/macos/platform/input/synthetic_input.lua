@@ -3804,6 +3804,8 @@ function M.cancel_reserved_successor(owner)
 		end
 		discard_unposted_suffix(batch, 1)
 		invalidate_periodic_owner(owner, "cancelled")
+		-- Without the mark its observers would hear that the output was posted.
+		owner.tx.cancelled = true
 		_owned_completion_depth = _owned_completion_depth + 1
 		pcall(finish_batch, batch, "cancelled")
 		_owned_completion_depth = _owned_completion_depth - 1
