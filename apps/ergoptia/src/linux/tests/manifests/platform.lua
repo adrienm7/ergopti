@@ -73,6 +73,7 @@ return {
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_modifier_capture",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_number_row_admission",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_number_row_delivery",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_number_row_looks",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_one_shot_lease",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_one_shot_retry",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_owned_frame",

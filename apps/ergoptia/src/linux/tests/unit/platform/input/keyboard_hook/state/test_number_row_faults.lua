@@ -35,9 +35,10 @@ local UNPROVED = {
 	["a failure"] = answering(function() error("the native port failed") end),
 }
 
---- Runs `body(s, row, arm)` with the nth write after `arm(n, fault)` faulty.
+--- Runs `body(s, row, arm)`: after `arm({ [n] = fault })` the nth write from
+--- then on goes through its fault.
 local function with_faults(body)
-	local faulty, fault, writes = nil, nil, 0
+	local faults, writes = {}, 0
 	Rows.with_rows({ prepare = function(_, s)
 		local broker = assert(Broker.attach(s.writer))
 		for _, port in ipairs({ "edge", "handoff" }) do
@@ -45,9 +46,9 @@ local function with_faults(body)
 			broker[port] = function(...)
 				local arguments = { n = select("#", ...), ... }
 				local function write() return base(unpack(arguments, 1, arguments.n)) end
-				if not faulty then return write() end
 				writes = writes + 1
-				return writes == faulty and fault(write, s) or writes ~= faulty and write() or nil
+				if faults[writes] then return faults[writes](write, s) end
+				return write()
 			end
 		end
 	end }, function(s, row)
@@ -57,13 +58,14 @@ local function with_faults(body)
 			plans[#plans + 1] = plan
 			return plan
 		end
-		body(s, row, function(nth, chosen) faulty, fault, writes = nth, chosen, 0 end)
+		body(s, row, function(chosen) faults, writes = chosen, 0 end)
 		s.edge("a", KEY_1, UP, 900)
 		for index, plan in ipairs(plans) do helpers.assert_eq(row.retired[plan], true, "native plan " .. index .. " is given back") end
 	end)
 end
 
---- Types a digit whose nth write is faulty, then releases everything.
+--- Types a digit whose nth write is faulty, then releases everything. `nth` may
+--- also be a table of faults by write.
 --- @return table seen { press, release, typed, commits, releases, restarted }
 ---   `restarted` is what the same digit types in the next capture.
 local function typed_with(held, nth, fault)
@@ -71,16 +73,17 @@ local function typed_with(held, nth, fault)
 	with_faults(function(s, row, arm)
 		if held then s.edge("a", SHIFT, DOWN, 5) end
 		Rows.wire(s)
-		arm(nth, fault)
+		arm(type(nth) == "table" and nth or { [nth] = fault })
 		s.edge("a", KEY_1, DOWN, 10)
 		seen = { press = Rows.wire(s), typed = Rows.typed(row) }
+		helpers.assert_eq(s.hook.isRunning(), seen.typed ~= "", "the press itself ends the capture unless it was proved")
 		s.edge("a", KEY_1, UP, 20)
 		seen.release = Rows.wire(s)
 		seen.commits, seen.releases = Rows.count(row, "commit"), Rows.count(row, "release")
 		helpers.assert_eq(next(s.broker.view().owners), nil, "no key stays owned")
 		helpers.assert_eq(s.broker.has_debt(), false, "the desktop's state is known")
 		helpers.assert_eq(s.hook.isRunning(), false, "the keyboard was given back")
-		arm(nil, nil)
+		arm({})
 		if held then s.edge("a", SHIFT, UP, 30) end
 		Rows.start(s, "digits")
 		Rows.wire(s)
@@ -164,13 +167,39 @@ helpers.describe("keyboard hook: a digit whose write is refused or ends the capt
 	end)
 end)
 
+helpers.describe("keyboard hook: a digit whose taking back goes wrong too", function()
+	local unproved = UNPROVED["no receipt"]
+	local function refused() return { ok = false, native_writes = 0 } end
+
+	helpers.it("tries a refused release again", function()
+		assert_seen(typed_with(false, { [2] = unproved, [3] = refused }), { "42:1 2:1 42:0 2:0", "", "", 0, 1, REORDERED }, "the key")
+		assert_seen(typed_with(false, { [2] = unproved, [4] = refused }), { "42:1 2:1 2:0 42:0", "", "", 0, 1, REORDERED }, "the Shift")
+		assert_seen(typed_with(true, { [2] = unproved, [3] = refused }), { "42:0 2:1 42:1 2:0 42:0", "", "", 0, 1, REORDERED },
+			"the key, once the held Shift is back")
+	end)
+
+	helpers.it("never presses a held Shift again after an unproved try", function()
+		assert_seen(typed_with(true, { [2] = unproved, [4] = unproved }), { "42:0 2:1 2:0 42:1 42:0", "", "", 0, 0, OWED }, "the Shift")
+	end)
+
+	helpers.it("leaves a held Shift up when its keyboard cannot be read any more", function()
+		local function losing(write, s)
+			local receipt = write()
+			local current = s.reader.source_current
+			s.reader.source_current = function(...) return current(...) end
+			return receipt
+		end
+		assert_seen(typed_with(true, 2, losing), { "42:0 2:1 2:0", "", "", 0, 0, OWED }, "the Shift")
+	end)
+end)
+
 helpers.describe("keyboard hook: a lifted Shift nobody can vouch for", function()
 	helpers.it("is owed until the virtual keyboard it was lifted on is closed", function()
 		with_faults(function(s, row, arm)
 			s.edge("a", SHIFT, DOWN, 5)
-			arm(1, UNPROVED["no receipt"])
+			arm({ UNPROVED["no receipt"] })
 			s.edge("a", KEY_1, DOWN, 10)
-			arm(nil, nil)
+			arm({})
 			helpers.assert_eq({ s.hook.release_remapped(), Rows.count(row, "close") }, { false, 0 }, "the native rows stay open")
 			assert(s.writer.close_owned(s.output))
 			helpers.assert_eq({ s.hook.release_remapped(), Rows.count(row, "close") }, { true, 1 }, "nothing is owed to a closed keyboard")
@@ -186,9 +215,9 @@ helpers.describe("keyboard hook: a digit whose repeat goes wrong", function()
 				with_faults(function(s, row, arm)
 					s.edge("a", KEY_1, DOWN, 10)
 					Rows.wire(s)
-					arm(nth, fault)
+					arm({ [nth] = fault })
 					s.edge("a", KEY_1, REPEAT, 300)
-					arm(nil, nil)
+					arm({})
 					local message = name .. " at write " .. nth
 					local ends = { "42:1 2:0 42:0", "42:1 2:2 2:0 42:0", "42:1 2:2 42:0 2:0" }
 					helpers.assert_eq({ Rows.wire(s), Rows.typed(row), s.hook.isRunning() }, { ends[nth], "1", false }, message)
