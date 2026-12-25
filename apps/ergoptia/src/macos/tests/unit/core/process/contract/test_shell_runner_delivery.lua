@@ -222,6 +222,8 @@ helpers.describe("shell runner: the chunks of a protocol", function()
 		helpers.assert_eq(#started_with(pieces, 512), World.FRAME_LIMIT)
 		pieces[#pieces + 1] = { "a", "" }
 		helpers.assert_eq(started_with(pieces, 512), { "V1 INVALID\n" })
+		pieces[#pieces + 1] = { "b", "" }
+		helpers.assert_eq(started_with(pieces, 512), { "V1 INVALID\n" })
 		helpers.assert_eq(started_with({ { string.rep("a", 512), "" } }, 512), { string.rep("a", 512) })
 		helpers.assert_eq(started_with({ { string.rep("a", 512), "b" } }, 512), { "V1 INVALID\n" })
 	end)
