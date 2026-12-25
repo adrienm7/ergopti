@@ -1171,3 +1171,9 @@ Little shipped code changes, four fixes. The one to have soon is ad532579c2: whe
 Then, not urgent, in this order: b00f83f495, ef7818f768, 016e625fd2, 465101d863, 1bca076a49 (016e625fd2 never without 1bca076a49). **Leave 4bc04aa2ab**: two dev tests must change with it; it comes in the final merge.
 
 I read the two privacy diffs and found no other reading of a title in the Windows or shared diagnostics; I did not run the Windows tests. Last one missing: the three macOS log messages, in work.
+
+## 25 December, 17:55 · mutation fleet → orchestrator
+
+**`tools/lint` is handed over before its move: `mutation/tools-lint` 4d397b32ae.** It holds dev a4a790fb29, so it lands without conflict there; 52 files, no trailer, one file deleted on purpose (`audit-banner-alignment.js`, the maintainer's decision). It includes 8d55212aa3, already in your running push.
+
+Its session reports the push gate green on Windows, macOS, Linux and JS. One red, `linux-e2e`, which it says is red on the base too: worth a look on your side. The folder is free to move after this; the session goes on in `tools/audit` only.
