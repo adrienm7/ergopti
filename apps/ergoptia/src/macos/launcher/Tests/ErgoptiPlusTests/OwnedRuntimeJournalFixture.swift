@@ -1,0 +1,98 @@
+// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeJournalFixture.swift
+
+// ==============================================================================
+// MODULE: Owned Runtime Journal Fixture
+// DESCRIPTION:
+// A real folder holding a runtime install in progress: its journal, its stage,
+// and the ledger text an interrupted helper would leave.
+// ==============================================================================
+
+import Darwin
+import Foundation
+import XCTest
+@testable import ErgoptiPlus
+
+#if ERGOPTI_GUARDIAN_TEST_SUPPORT
+final class OwnedRuntimeJournalFixture {
+	let parent: URL
+	let stage = ".runtime-install-" + UUID().uuidString
+	var ledger: URL { parent.appendingPathComponent(".runtime-install-journal") }
+	var stageURL: URL { parent.appendingPathComponent(stage) }
+
+	init() throws { parent = try OwnedRuntimeFixtureDirectory.create() }
+	deinit { try? FileManager.default.removeItem(at: parent) }
+
+	/// The number the next opened file would get: unchanged when nothing stayed open.
+	static func nextDescriptor() -> Int32 {
+		let next = Darwin.open("/dev/null", O_RDONLY)
+		Darwin.close(next)
+		return next
+	}
+
+	private func withDescriptor(_ url: URL, _ body: (Int32) throws -> Void) throws {
+		let descriptor = Darwin.open(url.path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW)
+		XCTAssertGreaterThanOrEqual(descriptor, 0, url.path)
+		defer { Darwin.close(descriptor) }
+		try body(descriptor)
+	}
+
+	func makeFolder(_ relative: String = "") throws {
+		let url = relative.isEmpty ? stageURL : stageURL.appendingPathComponent(relative)
+		try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false,
+			attributes: [.posixPermissions: 0o755])
+	}
+
+	func makeFile(_ relative: String, mode: Int = 0o644) throws {
+		let url = stageURL.appendingPathComponent(relative)
+		try Data(relative.utf8).write(to: url)
+		try FileManager.default.setAttributes([.posixPermissions: mode], ofItemAtPath: url.path)
+	}
+
+	func recordRoot(in journal: OwnedRuntimeInstallJournal) throws {
+		try withDescriptor(stageURL) { try journal.recordRoot(name: stage, descriptor: $0) }
+	}
+
+	func record(_ relative: String, in journal: OwnedRuntimeInstallJournal) throws {
+		try withDescriptor(stageURL.appendingPathComponent(relative)) {
+			try journal.recordCreated(relative: relative, descriptor: $0)
+		}
+	}
+
+	/// A journal that recorded a stage holding a folder, a file inside it and a file beside it.
+	func begin() throws -> OwnedRuntimeInstallJournal {
+		let journal = try OwnedRuntimeInstallJournal.fixtureCreate(parent: parent)
+		try makeFolder()
+		try recordRoot(in: journal)
+		try makeFolder("App")
+		try record("App", in: journal)
+		for file in ["App/main", "receipt"] {
+			try makeFile(file)
+			try record(file, in: journal)
+		}
+		return journal
+	}
+
+	func lines() throws -> [String] {
+		try String(contentsOf: ledger, encoding: .utf8).components(separatedBy: "\n").dropLast()
+	}
+
+	func writeLedger(_ text: String) throws {
+		try Data(text.utf8).write(to: ledger)
+		XCTAssertEqual(chmod(ledger.path, 0o600), 0)
+	}
+
+	func recover() throws -> OwnedRuntimeInstallJournal {
+		try OwnedRuntimeInstallJournal.fixtureRecover(parent: parent)
+	}
+
+	func contents() throws -> [String] { try FileManager.default.contentsOfDirectory(atPath: parent.path).sorted() }
+}
+
+/// Asserts the exact refusal a journal operation throws.
+func assertJournalRefuses(_ expected: OwnedRuntimeInstallFailure, _ name: String = "",
+						  line: UInt = #line, _ body: () throws -> Void) {
+	XCTAssertThrowsError(try body(), name, line: line) {
+		XCTAssertEqual($0 as? OwnedRuntimeInstallFailure, expected, name, line: line)
+	}
+}
+#endif
