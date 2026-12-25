@@ -58,7 +58,7 @@ const TEXT = [
 
 const WPM_SOURCE = '/repo/metrics/src/web/metrics_wpm.js';
 const WPM_OUT = `${DIR}/wpm.js`;
-const WPM = '// src\n/**\n * Banner\n */\n\nvar METRICS_WPM = 5;\n\n';
+const WPM = '// head\n/**\n * Banner\n */\n\nvar METRICS_WPM = 5;\n\n';
 const WPM_TEXT = [
 	'// metrics/_generated/web/wpm.js',
 	'',
