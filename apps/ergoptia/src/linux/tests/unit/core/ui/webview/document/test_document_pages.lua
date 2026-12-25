@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_document_pages.lua
+--- tests/unit/core/ui/webview/document/test_document_pages.lua
 
 --- ==============================================================================
 --- MODULE: Pages That Must Prove Which Document They Are

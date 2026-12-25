@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_window_construction.lua
+--- tests/unit/core/ui/webview/window/test_window_construction.lua
 
 --- ==============================================================================
 --- MODULE: What A Page's Window Asks GTK And WebKit For

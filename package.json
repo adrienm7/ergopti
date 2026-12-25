@@ -990,6 +990,7 @@
 		"test:windows-update-proof": "node ./tools/test/test-windows-update-proof.cjs",
 		"test:ui-pages-behaviour": "node ./tools/test/test-ui-pages-behaviour.cjs",
 		"test:svelte-site-behaviour": "node ./tools/test/test-svelte-site-behaviour.cjs",
+		"test:lua-and-nil-or": "node ./tools/test/test-lua-and-nil-or.cjs",
 		"test:linux-layout-bom-gate": "node ./tools/test/test-linux-layout-bom-gate.cjs",
 		"test:ci-jobs-install-packages": "node ./tools/test/test-ci-jobs-install-packages.cjs",
 		"test:stress-conditions": "node ./tools/test/test-stress-conditions.cjs",

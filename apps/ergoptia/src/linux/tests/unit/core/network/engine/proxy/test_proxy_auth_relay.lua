@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_proxy_auth_relay.lua
+--- tests/unit/core/network/engine/proxy/test_proxy_auth_relay.lua
 
 --- ==============================================================================
 --- MODULE: Test Proxy Sign-In Relay Policy

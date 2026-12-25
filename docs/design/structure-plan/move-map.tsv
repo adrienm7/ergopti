@@ -1770,10 +1770,10 @@ static/ergopti_plus/linux/tests/unit/infra/network/test_managed_http_queued_dead
 static/ergopti_plus/linux/tests/unit/infra/network/test_managed_network_failure.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/test_managed_network_failure.lua	S08
 static/ergopti_plus/linux/tests/unit/infra/network/test_native_descriptor_cancel.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/test_native_descriptor_cancel.lua	S08
 static/ergopti_plus/linux/tests/unit/infra/network/test_native_prepared_headers.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/test_native_prepared_headers.lua	S08
-static/ergopti_plus/linux/tests/unit/infra/network/test_network_proxy_override_contract.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/test_proxy_override_contract.lua	S08
-static/ergopti_plus/linux/tests/unit/infra/network/test_network_proxy_policy_contract.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/test_proxy_policy_contract.lua	S08
-static/ergopti_plus/linux/tests/unit/infra/network/test_network_route_plan_contract.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/test_route_plan_contract.lua	S08
-static/ergopti_plus/linux/tests/unit/infra/network/test_proxy_auth_relay.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/test_proxy_auth_relay.lua	S08
+static/ergopti_plus/linux/tests/unit/infra/network/test_network_proxy_override_contract.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/proxy/test_proxy_override_contract.lua	S08
+static/ergopti_plus/linux/tests/unit/infra/network/test_network_proxy_policy_contract.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/proxy/test_proxy_policy_contract.lua	S08
+static/ergopti_plus/linux/tests/unit/infra/network/test_network_route_plan_contract.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/proxy/test_route_plan_contract.lua	S08
+static/ergopti_plus/linux/tests/unit/infra/network/test_proxy_auth_relay.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/proxy/test_proxy_auth_relay.lua	S08
 static/ergopti_plus/linux/tests/unit/infra/network/test_release_check_physical_join.lua	static/ergopti_plus/linux/tests/unit/core/network/engine/test_release_check_physical_join.lua	S08
 static/ergopti_plus/linux/tests/unit/infra/preferences/test_app_identity_migration.lua	static/ergopti_plus/linux/tests/unit/settings/preferences/test_app_identity_migration.lua	S18
 static/ergopti_plus/linux/tests/unit/infra/preferences/test_hotstring_preferences.lua	static/ergopti_plus/linux/tests/unit/settings/preferences/test_hotstring_preferences.lua	S18

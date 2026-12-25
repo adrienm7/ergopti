@@ -2844,7 +2844,7 @@
 		"apps/ergoptia/src/linux/tests/support/document_fixture.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tests/support/focus_watch_worker_fixture.lua": {
+		"apps/ergoptia/src/linux/tests/support/platform/focus_watch_worker_fixture.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/support/gestures/touchpad_kernel_model.lua": {
@@ -3532,7 +3532,7 @@
 		"apps/ergoptia/src/linux/tests/unit/core/network/engine/test_native_descriptor_cancel.lua": {
 			"duplicate_block": 2
 		},
-		"apps/ergoptia/src/linux/tests/unit/core/network/engine/test_proxy_policy_contract.lua": {
+		"apps/ergoptia/src/linux/tests/unit/core/network/engine/proxy/test_proxy_policy_contract.lua": {
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/core/network/engine/test_release_check_physical_join.lua": {

@@ -1,4 +1,4 @@
---- tests/support/focus_watch_worker_fixture.lua
+--- tests/support/platform/focus_watch_worker_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Controlled Resident Focus Worker Callbacks

@@ -50763,7 +50763,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1010,
+			"js_checks": 1011,
 			"windows_ahk_files": 2194,
 			"macos_lua_files": 3232,
 			"linux_lua_files": 2053,

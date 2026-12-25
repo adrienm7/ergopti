@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_window_journal.lua
+--- tests/unit/core/ui/webview/window/test_window_journal.lua
 
 --- ==============================================================================
 --- MODULE: What The Journal Keeps Of A Window

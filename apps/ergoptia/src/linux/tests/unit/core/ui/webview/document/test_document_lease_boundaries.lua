@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_document_lease_boundaries.lua
+--- tests/unit/core/ui/webview/document/test_document_lease_boundaries.lua
 
 --- ==============================================================================
 --- MODULE: Native Document Lease Boundaries (Linux)

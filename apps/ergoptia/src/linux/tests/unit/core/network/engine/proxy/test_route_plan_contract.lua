@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_route_plan_contract.lua
+--- tests/unit/core/network/engine/proxy/test_route_plan_contract.lua
 
 --- ==============================================================================
 --- MODULE: Test Network Route Plan Contract

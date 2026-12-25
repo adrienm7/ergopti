@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_document_timers.lua
+--- tests/unit/core/ui/webview/document/test_document_timers.lua
 
 --- ==============================================================================
 --- MODULE: The Timer Of A Page That Must Prove Itself

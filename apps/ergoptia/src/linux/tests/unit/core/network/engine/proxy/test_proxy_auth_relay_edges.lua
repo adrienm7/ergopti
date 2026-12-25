@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_proxy_auth_relay_edges.lua
+--- tests/unit/core/network/engine/proxy/test_proxy_auth_relay_edges.lua
 
 --- ==============================================================================
 --- MODULE: Proxy Sign-In Relay Policy Boundaries

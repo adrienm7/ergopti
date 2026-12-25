@@ -1,4 +1,4 @@
---- tests/support/focus_watch_fixture.lua
+--- tests/support/platform/focus_watch_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Explicit Native Focus Watch Fixture

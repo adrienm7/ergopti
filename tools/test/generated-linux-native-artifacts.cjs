@@ -142,7 +142,7 @@ function generatedNativeRecipe(root, rev = null) {
 		rev
 			? ['ls-tree', '-r', '--name-only', rev, '--', ...INPUTS, ...RELAY_INPUTS]
 			: ['ls-files', '--', ...INPUTS, ...RELAY_INPUTS],
-		{ cwd: root, encoding: 'utf8' }
+		{ maxBuffer: 64 * 1024 * 1024, cwd: root, encoding: 'utf8' }
 	);
 	const tracked = new Set(listing.split('\n').filter(Boolean));
 	const sources = {};

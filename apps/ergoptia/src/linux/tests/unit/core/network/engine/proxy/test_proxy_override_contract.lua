@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_proxy_override_contract.lua
+--- tests/unit/core/network/engine/proxy/test_proxy_override_contract.lua
 
 --- ==============================================================================
 --- MODULE: Test Network Proxy Override Contract

@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_window_title_table.lua
+--- tests/unit/core/ui/webview/window/test_window_title_table.lua
 
 --- ==============================================================================
 --- MODULE: Generated Window Titles (Linux)

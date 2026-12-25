@@ -1416,20 +1416,13 @@
 			"platforms": ["linux", "darwin"]
 		},
 		{
-			"id": "corpus-replayed",
-			"ordinal": 1005,
-			"name": "shared tables: each is read by a check and replayed on every OS, or the ledger says why not",
+			"id": "lua-and-nil-or",
+			"always": true,
+			"ordinal": 1011,
+			"name": "Lua `and nil or` is no ternary (a success never carries the error text of its failure)",
 			"cmd": "node",
-			"args": ["tools/test/test-corpus-replayed.cjs"],
-			"repro": "npm run test:corpus-replayed"
-		},
-		{
-			"id": "windows-receiving-census",
-			"ordinal": 1006,
-			"name": "the census of the Windows receiving scenarios names every case, in order",
-			"cmd": "node",
-			"args": ["tools/test/test-windows-receiving-census.cjs"],
-			"repro": "npm run test:windows-receiving-census"
+			"args": ["tools/test/test-lua-and-nil-or.cjs"],
+			"repro": "npm run test:lua-and-nil-or"
 		}
 	]
 }

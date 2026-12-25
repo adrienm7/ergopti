@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_route_plan_edges.lua
+--- tests/unit/core/network/engine/proxy/test_route_plan_edges.lua
 
 --- ==============================================================================
 --- MODULE: Route Plan Boundaries

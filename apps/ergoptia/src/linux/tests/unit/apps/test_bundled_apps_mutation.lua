@@ -12,6 +12,9 @@ local helpers = require("tests.helpers")
 local quote = require("core.text.engine.utils_core").shell_quote
 local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
+--- The script one bundled app runs, below the driver root.
+local function app_script(name) return "apps/" .. name .. ".lua" end
+
 local LOGGER = "core.logger.engine.shim"
 
 --- Runs the body with package.loaded entries replaced.
@@ -85,9 +88,9 @@ helpers.describe("Bundled apps launcher: texts", function()
 	helpers.it("lists exactly the two bundled apps", function()
 		launcher(function(Apps)
 			helpers.assert_eq(Apps.APPS, {
-				{ id = "app-cloner", name = "App Cloner", script = "apps/cloner.lua",
+				{ id = "app-cloner", name = "App Cloner", script = app_script("cloner"),
 					description_key = "menu.apps.clone_desc" },
-				{ id = "encryptor", name = "Encryptor", script = "apps/encryptor.lua",
+				{ id = "encryptor", name = "Encryptor", script = app_script("encryptor"),
 					description_key = "menu.apps.encrypt_desc", desktop_entry = "ergopti-encryptor" },
 			})
 		end)
@@ -143,7 +146,7 @@ helpers.describe("Bundled apps launcher: texts", function()
 			helpers.assert_eq({ rows[1].label, rows[1].image },
 				{ "App Cloner — [menu.apps.clone_desc]", "/icons/app-cloner" })
 			helpers.assert_eq(rows[1].action(), true)
-			helpers.assert_eq(state.spawned[1][2][1], "/drv/apps/cloner.lua")
+			helpers.assert_eq(state.spawned[1][2][1], "/drv/" .. app_script("cloner"))
 		end)
 	end)
 end)
@@ -174,7 +177,7 @@ local function register_spawn_cases()
 			helpers.assert_eq(Apps.launch(Apps.APPS[1], deps), true)
 			local call = state.spawned[1]
 			helpers.assert_eq(call[1], "/i")
-			helpers.assert_eq(call[2], { "/drv/apps/cloner.lua", "--locales-dir", "/loc", "--locale", "fr" })
+			helpers.assert_eq(call[2], { "/drv/" .. app_script("cloner"), "--locales-dir", "/loc", "--locale", "fr" })
 			helpers.assert_eq(call[3], paths_environment())
 			helpers.assert_eq(logs, { "start apps.ui.bundled_apps Opening bundled app 'App Cloner'…",
 				"success apps.ui.bundled_apps Bundled app 'App Cloner' opened." })
@@ -190,7 +193,7 @@ local function register_spawn_cases()
 			launcher(function(Apps)
 				local deps, state = fake_deps({ locale = function() return locale or nil end })
 				Apps.launch(Apps.APPS[1], deps)
-				helpers.assert_eq(state.spawned[1][2], { "/drv/apps/cloner.lua", "--locales-dir", "/loc" })
+				helpers.assert_eq(state.spawned[1][2], { "/drv/" .. app_script("cloner"), "--locales-dir", "/loc" })
 			end)
 		end
 	end)
@@ -230,7 +233,7 @@ local function register_drop_target_cases()
 			local format = require("apps.encryptor_core").load_format()
 			helpers.assert_eq(state.writes, {
 				{ ROOT, Apps.launcher_text("/i",
-					{ "/drv/apps/encryptor.lua", "--locales-dir", "/loc", "--locale", "fr" }, deps) },
+					{ "/drv/" .. app_script("encryptor"), "--locales-dir", "/loc", "--locale", "fr" }, deps) },
 				{ "/d/applications/ergopti-encryptor.desktop", entry("application/x-ergopti-encrypted") },
 				{ "/d/applications/ergopti-encryptor-any.desktop", entry("application/octet-stream", true) },
 				{ "/d/mime/packages/ergopti-encryptor.xml", Apps.mime_package(format) },
@@ -381,7 +384,7 @@ helpers.describe("Bundled apps launcher: default native ports", function()
 				helpers.assert_eq(rows[1].action(), true)
 				local executable, settings, on_exit, handle = unpack(state.spawned[1])
 				helpers.assert_eq(executable, "/the/luajit")
-				helpers.assert_eq(settings.args, { "/the/driver/apps/cloner.lua", "--locales-dir",
+				helpers.assert_eq(settings.args, { "/the/driver/" .. app_script("cloner"), "--locales-dir",
 					"/the/shared/core/i18n/data/locales", "--locale", "de" })
 				helpers.assert_eq(settings.detached, true)
 				helpers.assert_eq(settings.stdio, {})
@@ -418,7 +421,7 @@ helpers.describe("Bundled apps launcher: default native ports", function()
 					function() return Apps.launch(Apps.APPS[2]) end), true)
 				helpers.assert_eq(#state.spawned, 1)
 				local script = read(dir .. "/" .. APP_FOLDER .. "/apps/ergopti-encryptor.sh")
-				helpers.assert_contains(script, "exec '/the/luajit' '/the/driver/apps/encryptor.lua'")
+				helpers.assert_contains(script, "exec '/the/luajit' '/the/driver/" .. app_script("encryptor") .. "'")
 				helpers.assert_contains(read(dir .. "/applications/ergopti-encryptor.desktop"),
 					"Comment=<menu.apps.encrypt_desc>\n")
 				helpers.assert_contains(read(dir .. "/mime/packages/ergopti-encryptor.xml"), "</mime-info>\n")

@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_document_csp_rewrite.lua
+--- tests/unit/core/ui/webview/document/test_document_csp_rewrite.lua
 
 --- ==============================================================================
 --- MODULE: Generated Document CSP Rewrite (Linux)

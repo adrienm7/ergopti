@@ -1,4 +1,4 @@
---- tests/unit/core/ui/webview/test_document_lease_admission.lua
+--- tests/unit/core/ui/webview/document/test_document_lease_admission.lua
 
 --- ==============================================================================
 --- MODULE: Native Document Lease Admission (Linux)

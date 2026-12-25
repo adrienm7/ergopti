@@ -124,6 +124,7 @@ const root = repoPaths.REPO_ROOT;
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
 const folders = execFileSync('git', ['ls-files', '-z', '--', '*package.json'], {
+	maxBuffer: 64 * 1024 * 1024,
 	cwd: root,
 	encoding: 'utf8'
 })

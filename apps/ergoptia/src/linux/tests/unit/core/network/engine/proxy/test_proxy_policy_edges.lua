@@ -1,4 +1,4 @@
---- tests/unit/core/network/engine/test_proxy_policy_edges.lua
+--- tests/unit/core/network/engine/proxy/test_proxy_policy_edges.lua
 
 --- ==============================================================================
 --- MODULE: Proxy Routing Policy Boundaries

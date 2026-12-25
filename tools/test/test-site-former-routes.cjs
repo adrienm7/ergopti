@@ -272,10 +272,7 @@ async function main() {
 	const files = execFileSync(
 		'git',
 		['ls-files', '-z', '--cached', '--others', '--exclude-standard', repoPaths.rel('site')],
-		{
-			cwd: REPO_ROOT,
-			encoding: 'utf8'
-		}
+		{ maxBuffer: 64 * 1024 * 1024, cwd: REPO_ROOT, encoding: 'utf8' }
 	)
 		.split('\0')
 		.filter((file) => /\.(svelte|js|json|html|css)$/.test(file))
