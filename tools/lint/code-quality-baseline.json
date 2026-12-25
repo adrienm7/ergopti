@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
+		"files": 4187,
+		"total": 18455,
 		"complex_function": 3172,
-		"dead_export": 873,
+		"dead_export": 857,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -13120,9 +13120,6 @@
 		"stryker.config.mjs": {
 			"duplicate_block": 1
 		},
-		"tools/agents/sync-skills.cjs": {
-			"dead_export": 1
-		},
 		"tools/audit/hotstring-accent-gaps.cjs": {
 			"complex_function": 1
 		},
@@ -13448,9 +13445,6 @@
 		"tools/codegen/codegen-brightness-actions.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-config-keys.cjs": {
-			"dead_export": 2
-		},
 		"tools/codegen/codegen-contracts-json.cjs": {
 			"dead_export": 1
 		},
@@ -13467,15 +13461,9 @@
 		"tools/codegen/codegen-gesture-emit-actions.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/codegen/codegen-glossary.cjs": {
-			"dead_export": 1
-		},
 		"tools/codegen/codegen-hotstring-catalogue-js.cjs": {
 			"complex_function": 1,
 			"long_function": 1
-		},
-		"tools/codegen/codegen-kbd-setup-stub-js.cjs": {
-			"dead_export": 2
 		},
 		"tools/codegen/codegen-keystats-queries.cjs": {
 			"complex_function": 1,
@@ -13495,12 +13483,9 @@
 			"long_file": 12,
 			"long_function": 1
 		},
-		"tools/codegen/codegen-linux-menu-icons.cjs": {
-			"dead_export": 1
-		},
 		"tools/codegen/codegen-linux-native-runtime.cjs": {
 			"complex_function": 1,
-			"dead_export": 3,
+			"dead_export": 1,
 			"long_file": 2,
 			"long_function": 3
 		},
@@ -13512,9 +13497,6 @@
 		},
 		"tools/codegen/codegen-log-export.cjs": {
 			"duplicate_block": 1
-		},
-		"tools/codegen/codegen-macos-app-icon.cjs": {
-			"dead_export": 1
 		},
 		"tools/codegen/codegen-managed-bootstrap.cjs": {
 			"complex_function": 1,
@@ -13568,9 +13550,6 @@
 			"complex_function": 3,
 			"duplicate_block": 4,
 			"long_function": 1
-		},
-		"tools/codegen/gen-architecture-diagram.cjs": {
-			"dead_export": 5
 		},
 		"tools/codegen/new-driver.js": {
 			"long_function": 1
@@ -13740,9 +13719,6 @@
 		"tools/diagnostics/windows_group7_trace.cjs": {
 			"complex_function": 1,
 			"long_function": 1
-		},
-		"tools/kbd-dll.cjs": {
-			"dead_export": 1
 		},
 		"tools/layout-source.cjs": {
 			"complex_function": 1,
