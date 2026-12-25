@@ -1,0 +1,42 @@
+{
+	"_comment": "The incremental swipe step rule of _shared/gestures/engine/incremental.lua, replayed by the macOS and Linux suites through that module and by the Windows suite through its port (windows/gestures/engine/incremental.ahk). Distances and steps are millimetres of travel along the swipe axis. steps = 0 below the first step (the smaller of first_step, the shared swipe minimum, and the slot's step), then 1 + floor((distance - first) / step). reverse_min is how far a swipe must come back from its last action to reverse: the larger of the engine floor and half the step. The default steps are 25 mm horizontal and diagonal and 20 mm vertical ([gestures] incremental_step_*_mm): a normal 10 to 20 mm swipe runs one action, a long sweep two to four. invalid lists inputs every consumer must refuse; non-finite numbers, which JSON cannot carry, are each consumer's own test.",
+	"first_step": 1.5,
+	"max_actions_per_frame": 100,
+	"reverse_floor_mm": 1.0,
+	"steps": [
+		{ "id": "nothing_before_any_travel", "distance": 0, "step": 25, "steps": 0 },
+		{ "id": "jitter_below_the_first_step", "distance": 1.49, "step": 25, "steps": 0 },
+		{ "id": "a_short_swipe_at_the_first_step", "distance": 1.5, "step": 25, "steps": 1 },
+		{ "id": "a_short_deliberate_swipe", "distance": 3, "step": 25, "steps": 1 },
+		{ "id": "a_normal_swipe_runs_one", "distance": 15, "step": 25, "steps": 1 },
+		{ "id": "a_long_normal_swipe_runs_one", "distance": 20, "step": 25, "steps": 1 },
+		{ "id": "horizontal_just_below_the_second", "distance": 26.49, "step": 25, "steps": 1 },
+		{ "id": "horizontal_at_the_second", "distance": 26.5, "step": 25, "steps": 2 },
+		{ "id": "horizontal_long_sweep_third", "distance": 51.5, "step": 25, "steps": 3 },
+		{ "id": "horizontal_full_sweep_fourth", "distance": 76.5, "step": 25, "steps": 4 },
+		{ "id": "vertical_normal_swipe_runs_one", "distance": 20, "step": 20, "steps": 1 },
+		{ "id": "vertical_just_below_the_second", "distance": 21.49, "step": 20, "steps": 1 },
+		{ "id": "vertical_at_the_second", "distance": 21.5, "step": 20, "steps": 2 },
+		{ "id": "vertical_full_sweep_fourth", "distance": 61.5, "step": 20, "steps": 4 },
+		{ "id": "fine_step_first_at_the_minimum", "distance": 1.5, "step": 3.5, "steps": 1 },
+		{ "id": "fine_step_before_second", "distance": 4.99, "step": 3.5, "steps": 1 },
+		{ "id": "fine_step_second", "distance": 5, "step": 3.5, "steps": 2 },
+		{ "id": "smallest_step_below_its_first", "distance": 0.99, "step": 1, "steps": 0 },
+		{ "id": "smallest_step_fires_after_one_step", "distance": 1, "step": 1, "steps": 1 },
+		{ "id": "smallest_step_full_swipe", "distance": 45, "step": 1, "steps": 45 },
+		{ "id": "largest_step_one_action", "distance": 61.49, "step": 60, "steps": 1 },
+		{ "id": "largest_step_second", "distance": 61.5, "step": 60, "steps": 2 }
+	],
+	"reverse_min": [
+		{ "id": "half_the_horizontal_step", "step": 25, "floor": 1, "reverse_min": 12.5 },
+		{ "id": "half_the_vertical_step", "step": 20, "floor": 1, "reverse_min": 10 },
+		{ "id": "half_a_fine_step", "step": 3.5, "floor": 1, "reverse_min": 1.75 },
+		{ "id": "floor_wins_over_half_a_small_step", "step": 2, "floor": 1.5, "reverse_min": 1.5 },
+		{ "id": "smallest_step_at_the_floor", "step": 1, "floor": 1, "reverse_min": 1 }
+	],
+	"invalid": [
+		{ "id": "negative_distance", "distance": -1, "step": 3.5 },
+		{ "id": "zero_step", "distance": 10, "step": 0 },
+		{ "id": "negative_step", "distance": 10, "step": -1 }
+	]
+}

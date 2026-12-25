@@ -21,6 +21,9 @@ const NAME = 'gen-metrics-web-recorder-timings.cjs';
 const SOURCE = '/repo/shared/core/timing/data/constants.toml';
 const DIR = '/repo/metrics/_generated/web';
 const OUT = `${DIR}/recorder_timings.js`;
+const WPM_SOURCE = '/repo/metrics/src/web/metrics_wpm.js';
+const WPM_OUT = `${DIR}/wpm.js`;
+const WPM_CODE = '\tvar METRICS_WPM = {};';
 const KEYS = [
 	'wpm_window_ms',
 	'wpm_min_duration_ms',
@@ -56,9 +59,6 @@ const TEXT = [
 	''
 ].join('\n');
 
-const WPM_SOURCE = '/repo/metrics/src/web/metrics_wpm.js';
-const WPM_OUT = `${DIR}/wpm.js`;
-const WPM = '// head\n/**\n * Banner\n */\n\nvar METRICS_WPM = 5;\n\n';
 const WPM_TEXT = [
 	'// metrics/_generated/web/wpm.js',
 	'',
@@ -68,7 +68,7 @@ const WPM_TEXT = [
 	`// Run: node tools.build/${NAME}`,
 	'// ==========================================',
 	'',
-	'var METRICS_WPM = 5;',
+	WPM_CODE.trim(),
 	'',
 	'export { METRICS_WPM };',
 	''
@@ -78,8 +78,8 @@ const WPM_TEXT = [
  * Loads the generator over a synthetic shared file.
  * @param {object} [options] Loader options.
  */
-function generator(options = {}) {
-	const fs = fakeFs({ [SOURCE]: toml(VALUES), [WPM_SOURCE]: options.wpm ?? WPM });
+function generator({ wpm = `/**\n * Notes.\n */\n${WPM_CODE}\n`, ...options } = {}) {
+	const fs = fakeFs({ [SOURCE]: toml(VALUES), [WPM_SOURCE]: wpm });
 	const loaded = load(NAME, {
 		...options,
 		modules: { fs, '../lib/repo-paths.cjs': fakeRepoPaths, '../lib/paths.cjs': fakePaths }
@@ -126,15 +126,15 @@ test('the command line writes the module, loading alone does not', () => {
 		['write', OUT, 'utf8'],
 		['write', WPM_OUT, 'utf8']
 	]);
-	assert.equal(fs.files.get(WPM_OUT), WPM_TEXT);
 	assert.equal(fs.files.get(OUT), TEXT);
+	assert.equal(fs.files.get(WPM_OUT), WPM_TEXT);
 	assert.deepEqual(console.logs, [
 		'[gen] 6 recorder timing(s) → metrics/_generated/web/recorder_timings.js'
 	]);
 });
 
-test('a words-per-minute script without the canon is refused', () => {
-	assert.throws(() => generator({ main: true, wpm: 'var OTHER = 1;' }), {
+test('a words-per-minute script without its canon is refused', () => {
+	assert.throws(() => generator({ main: true, wpm: 'var OTHER = {};\n' }), {
 		message: `${WPM_SOURCE} defines no METRICS_WPM`
 	});
 });

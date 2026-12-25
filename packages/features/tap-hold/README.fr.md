@@ -8,16 +8,21 @@ Des touches tap-hold pour le navigateur : sur une même touche, un appui bref et
 
 ## Rôle
 
-<!-- translates: 3393794bc294 -->
+<!-- translates: 38774633298c -->
 
 Le site permet d’essayer en direct les touches tap-hold d’Ergoptia. Ce paquet est le portage pour
-navigateur du moteur Linux (`apps/ergoptia/src/linux/tap_hold/engine/engine.lua`), qui suit les
+navigateur du moteur Linux (`packages/features/tap-hold/src/linux/engine/engine.lua`), qui suit les
 raccourcis de Windows. Il est pur : à partir des événements de touches physiques et de leur heure,
 il renvoie les touches, les actions et les changements de couche que recevraient les applications.
 Il ne dessine rien, ne lit pas le DOM et ne consulte jamais l’horloge. L’appelant décide de ce
 qu’une touche tape dans une disposition, de ce que fait une action du catalogue et de ce que
 contient la couche de navigation. Cet appelant, ce sont les modules des dispositions, des actions et des
 couches.
+
+Le même dossier contient la partie propre à l’application de bureau, que le paquet npm laisse de côté. Les règles que
+partagent macOS et Linux sont dans `src/common/`, et le code de chaque pilote dans `src/<os>/`. Les réglages livrés sont
+dans `catalog/common/`, et les cas que rejouent tous les pilotes dans `tests/common/unit/`. L’application les charge
+encore depuis ses dossiers `tap_hold/`, des copies générées de ce paquet : les modifications se font ici.
 
 ## API publique
 
@@ -72,12 +77,12 @@ besoin de `keyText`, `planText` et `oneShotResult`.
 
 ## Données
 
-<!-- translates: a9fccebece2a -->
+<!-- translates: 283979ac1499 -->
 
 Aucune n’est écrite à la main. `_generated/web/tap_hold_data.js` est généré par
 `node tools/build/gen-tap-hold-web-data.cjs` à partir de :
 
-- `_shared/tap_hold/data/defaults.toml` (le catalogue, les touches dont les appuis se
+- `packages/features/tap-hold/catalog/common/defaults.toml` (le catalogue, les touches dont les appuis se
   chevauchent, le sélecteur d’appui long, le préréglage) ;
 - `_shared/core/timing/data/constants.toml` (la durée minimale d’un appui bref, le délai
   global, l’expiration de la touche rémanente) ;
@@ -91,7 +96,7 @@ Ce fichier ne se modifie jamais à la main.
 
 ## Tests
 
-<!-- translates: abb5ca79dbc7 -->
+<!-- translates: b5cd4b340d95 -->
 
 ```sh
 npm test --workspace @ergopti/tap-hold
@@ -99,7 +104,7 @@ npm test --workspace @ergopti/tap-hold
 
 `tests/web/unit/` contient tous les tests, qui n’ont besoin que de Node. Le fichier
 `decision_corpus.test.js` rejoue tous les vecteurs de
-`_shared/tests/corpus/tap_hold/decision_vectors.json` (dont le contrat Lua fixe le nombre) et de
+`packages/features/tap-hold/tests/common/unit/tap_hold/decision_vectors.json` (dont le contrat Lua fixe le nombre) et de
 `thumb_backspace_vectors.json`, les corpus que rejoue aussi la suite Linux. De son côté,
 `engine.test.js` vérifie que les données générées sont à jour et teste le comportement propre au
 navigateur.

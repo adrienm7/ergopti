@@ -1159,8 +1159,6 @@ var LAYOUT_FORMATS = (function () {
 	function xkbLevels(body) {
 		for (const bracket of body.matchAll(/\[([^\]]*)\]/g)) {
 			const before = body.slice(0, bracket.index);
-			// An index ([Group1]) follows a name.
-			if (/\w\s*$/.test(before)) continue;
 			const statement = before.slice(before.lastIndexOf(',') + 1);
 			if (/^\s*$/.test(statement) || /^\s*symbols\s*\[\s*group1\s*\]\s*=\s*$/i.test(statement))
 				return bracket[1];
@@ -1401,6 +1399,26 @@ var LAYOUT_FORMATS = (function () {
 	}
 
 	/**
+	 * Names the states of one file's Kalamine dead keys. Names can slug alike
+	 * (*? and *!), so a later key's state is numbered and keeps its own rules.
+	 * @param {Map<string, string>} accents - Filled with state → accent.
+	 * @returns {function(string): string} A dead key id → its state.
+	 */
+	function kalamineStates(accents) {
+		const states = new Map();
+		return (id) => {
+			if (!states.has(id)) {
+				const accent = KALAMINE_DEAD[id] || `dead_${Array.from(id).slice(1).join('')}`;
+				let state = slug(accent);
+				for (let n = 2; accents.has(state); n++) state = `${slug(accent)}_${n}`;
+				accents.set(state, accent);
+				states.set(id, state);
+			}
+			return states.get(id);
+		};
+	}
+
+	/**
 	 * Reads a Kalamine JSON (x-keyboard): keymap code → [base, shift, altgr,
 	 * shift_altgr], dead keys written *^ and the custom one **.
 	 * @param {object} json - The parsed file.
@@ -1411,12 +1429,7 @@ var LAYOUT_FORMATS = (function () {
 		const name = json.name || 'Kalamine layout';
 		const result = start('kalamine_json', slug(name), name);
 		const accents = new Map();
-		const deadState = (id) => {
-			const accent = KALAMINE_DEAD[id] || `dead_${Array.from(id).slice(1).join('')}`;
-			const state = slug(accent);
-			if (!accents.has(state)) accents.set(state, accent);
-			return state;
-		};
+		const deadState = kalamineStates(accents);
 		for (const [code, levels] of Object.entries(json.keymap)) {
 			if (!Array.isArray(levels)) continue;
 			levels.slice(0, LAYERS).forEach((value, layer) => {
@@ -1458,17 +1471,12 @@ var LAYOUT_FORMATS = (function () {
 		const name = doc.name || 'Kalamine layout';
 		const result = start('kalamine_toml', slug(name), name);
 		const accents = new Map();
+		const deadState = kalamineStates(accents);
 		const odk = {};
 		const cell = (line, at) => {
 			const ch = line[at];
 			if (ch === undefined || ch === ' ') return NONE;
-			if (line[at - 1] === '*') {
-				const id = `*${ch}`;
-				const accent = KALAMINE_DEAD[id] || `dead_${ch}`;
-				const state = slug(accent);
-				accents.set(state, accent);
-				return { dead: state };
-			}
+			if (line[at - 1] === '*') return { dead: deadState(`*${ch}`) };
 			return ch;
 		};
 		/** Reads one block: left column into `left` layers, right column into `right`. */
@@ -1505,7 +1513,7 @@ var LAYOUT_FORMATS = (function () {
 						[values[2], values[3]].forEach((made, i) => {
 							if (made !== NONE && typeof plain[i] === 'string') odk[plain[i]] = made;
 						});
-					} else if (right) {
+					} else {
 						if (values[2] !== NONE) put(result, code, right[0], values[2]);
 						if (values[3] !== NONE) put(result, code, right[1], values[3]);
 					}
@@ -1575,7 +1583,6 @@ var LAYOUT_FORMATS = (function () {
 						point >= 0 && point <= MAX_CODE_POINT ? String.fromCodePoint(point) : KEYSYMS[sym];
 					if (char === undefined) char = accentedKeysym(sym);
 					if (char === undefined && Array.from(sym).length === 1) char = sym;
-					if (char === undefined && /^[0-9]$/.test(sym)) char = sym;
 					if (char === undefined)
 						result.unmapped.push({ what: 'keysym', detail: `${key[1]}:${sym}` });
 					else put(result, code, layer, char);
@@ -1610,7 +1617,7 @@ var LAYOUT_FORMATS = (function () {
 			return dead ? { dead: deadName(char.charCodeAt(0).toString(16).padStart(4, '0')) } : char;
 		};
 		for (const raw of lines) {
-			const line = raw.replace(/\/\/.*$/, '').trim();
+			const line = raw.replace(/\/\/.*$/s, '').trim();
 			if (line === '') continue;
 			const words = line.split(/\s+/);
 			const keyword = words[0].toUpperCase();
@@ -1709,12 +1716,14 @@ var LAYOUT_FORMATS = (function () {
 		);
 		const seen = new Map();
 		rows.slice(0, ROW_CODES.length).forEach((row, r) => {
-			if (!Array.isArray(row) && typeof row !== 'string') fail('format_invalid', `rows[${r}]`);
+			// Trimmed first: an indented row is still one key per character, and a tab
+			// separates keys as a space does.
+			const text = Array.isArray(row) ? '' : row.trim();
 			const chars = Array.isArray(row)
 				? row
-				: row.includes(' ')
-					? row.trim().split(/\s+/)
-					: Array.from(row.trim());
+				: /[ \t]/.test(text)
+					? text.split(/\s+/)
+					: Array.from(text);
 			chars.forEach((char, c) => {
 				if (char === undefined || char === '' || char === '~' || char === '*') return;
 				once(seen, char, { row: r + 1, column: c + 1 });
@@ -2108,7 +2117,6 @@ var LAYOUT_FORMATS = (function () {
 		if (lists.length === 0)
 			fail('format_invalid', 'kawalyzer: no essentialCorrections nor optionalCorrections');
 		const result = { format: 'kawalyzer_rules', rules: [], fallback: null, unmapped: [] };
-		const unmapped = [];
 		for (const name of lists) {
 			if (!Array.isArray(json[name])) fail('format_invalid', `kawalyzer ${name} is not a list`);
 			json[name].forEach((rule, index) => {
@@ -2181,7 +2189,6 @@ var LAYOUT_FORMATS = (function () {
 				// A damaged JSON is still JSON: its reader says where it breaks.
 				return 'kla';
 			}
-			if (!json || typeof json !== 'object') return null;
 			if (Array.isArray(json.keys)) return 'kla';
 			if (json.keymap) return 'kalamine_json';
 			if (json.layers) return 'dof';
@@ -3360,5 +3367,7 @@ var LAYOUT_FORMATS = (function () {
 	};
 })();
 
-// Node (tests, tools) reads the module through a vm context or require().
+// Node (tests, tools) runs this script in a vm context. The repository is an ES
+// module package, so require() gets nothing from it: the line below only serves
+// a host that provides a CommonJS `module`.
 if (typeof module !== 'undefined' && module.exports) module.exports = LAYOUT_FORMATS;

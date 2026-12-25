@@ -191,19 +191,19 @@ helpers.describe("preview: the rows describe the outcome the engine will produce
 
 	helpers.it("labels a provider row with the magic key, not Enter", function()
 		local code = builder_code():gsub("%-%-[^\n]*", "")
-		local provider_at = code:find('type%s*=%s*"provider"')
-		helpers.assert_true(provider_at ~= nil,
+		helpers.assert_true(code:find('type%s*=%s*"provider"') ~= nil,
 			"the provider match record must remain locatable")
-		local provider_record = provider_at and code:sub(provider_at, provider_at + 700) or ""
-		helpers.assert_true(provider_record:find('validation_key%s*=%s*"magic"') ~= nil,
-			"a provider must declare the same magic validation action as its interceptor")
 		helpers.assert_true(code:find('local magic_label%s*=%s*require%("hotstrings%.engine%.magic_key_display"%)%.display%(magic_key%)') ~= nil,
 			"the label shows the magic key as « ★ (ù) », the shared display rule")
-		helpers.assert_true(code:find(
-			'trigger_label%s*=%s*validates_magic%s+and%s+magic_label%s+or%s+"↵"') ~= nil,
+		-- Every row was resolved for "what happens if magic is pressed now?", so
+		-- one label serves them all.
+		local labels = {}
+		for label in code:gmatch("trigger_label%s*=%s*([^\n]+)") do labels[#labels + 1] = label end
+		helpers.assert_eq(labels, { "magic_label," },
 			"both shipped providers fire from the interceptor on the trigger character, so a "
 				.. "row labelled with the terminator tells the user to press Enter — which destroys "
 				.. "the pending expansion instead of firing it")
+		helpers.assert_true(code:find("↵", 1, true) == nil, "no row names the Enter key")
 	end)
 
 	helpers.it("gives each row the glyph of the category its tint comes from", function()

@@ -46,15 +46,15 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Distance des doigts aux touches (Ergopti presentation page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte
+    url: https://github.com/adrienm7/ergopti/blob/30acefd8fc2f3f7e715001fbbc42da284f3fa21c/apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Placement logique des symboles (Ergopti presentation page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/presentation/placement_logique_touches.svelte
+    url: https://github.com/adrienm7/ergopti/blob/30acefd8fc2f3f7e715001fbbc42da284f3fa21c/apps/site/src/web/routes/ergopti/presentation/placement_logique_touches.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Optimisation des roulements (Ergopti presentation page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte
+    url: https://github.com/adrienm7/ergopti/blob/30acefd8fc2f3f7e715001fbbc42da284f3fa21c/apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergopti layout source (ergopti.toml)

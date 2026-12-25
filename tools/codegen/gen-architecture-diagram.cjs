@@ -23,7 +23,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { REPO_ROOT, shared, appPath } = require('../lib/paths.cjs');
+const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 // ==============================================
 // ==============================================
@@ -66,20 +66,24 @@ function discoverDrivers() {
 		macos: 'macOS (Hammerspoon)',
 		linux: 'Linux (Lua)'
 	};
-	return fs
-		.readdirSync(DRIVERS_ROOT, { withFileTypes: true })
-		.filter((e) => e.isDirectory() && !e.name.startsWith('_'))
-		.map((e) => ({ name: e.name, root: appPath(e.name) }))
-		.map((e) => ({ ...e, dirs: adapterDirs(e.root) }))
-		.filter((e) => e.dirs.length > 0)
-		.map((e) => ({
-			name: e.name,
-			root: e.root,
-			dir: e.dirs[0],
-			prefix: e.name.toUpperCase().replace(/[^A-Z0-9]/g, '') + '_',
-			title: TITLES[e.name] || e.name.charAt(0).toUpperCase() + e.name.slice(1)
-		}))
-		.sort((a, b) => a.name.localeCompare(b.name));
+	return (
+		fs
+			.readdirSync(DRIVERS_ROOT, { withFileTypes: true })
+			.filter((e) => e.isDirectory() && !e.name.startsWith('_'))
+			// Joined to the folder just listed: appPath only knows the trees the
+			// path manifest names, so a new driver resolved beside the source tree.
+			.map((e) => ({ name: e.name, root: path.join(DRIVERS_ROOT, e.name) }))
+			.map((e) => ({ ...e, dirs: adapterDirs(e.root) }))
+			.filter((e) => e.dirs.length > 0)
+			.map((e) => ({
+				name: e.name,
+				root: e.root,
+				dir: e.dirs[0],
+				prefix: e.name.toUpperCase().replace(/[^A-Z0-9]/g, '') + '_',
+				title: TITLES[e.name] || e.name.charAt(0).toUpperCase() + e.name.slice(1)
+			}))
+			.sort((a, b) => a.name.localeCompare(b.name))
+	);
 }
 
 const DRIVERS = discoverDrivers();

@@ -50,6 +50,7 @@ helpers.describe("native boxes at the caret", function()
 		helpers.assert_eq(boxes(-1), { nil, nil, 0 })
 		helpers.assert_eq(boxes(5, failing({ keep = true })), { nil, nil, 0 })
 		helpers.assert_eq(boxes(5, failing({ silent = true })), { nil, nil, 0 })
+		helpers.assert_eq(boxes(5, failing({ value = -1, silent = true })), { nil, nil, 0 })
 		helpers.assert_eq(boxes(5, function(native)
 			native.before.atspi_text_get_caret_offset = function() error("wrong argument type") end
 		end), { nil, nil, 0 })

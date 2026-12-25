@@ -1069,12 +1069,11 @@ outputs.
 
 ### project-site-keyboards-read-keylayouts
 
-The site's keyboard drawings take every character from a `.keylayout`, parsed
-in the browser by `@ergopti/keyviz` (`packages/layout/keyviz`, an npm workspace linked
-under `node_modules/@ergopti/keyviz`). `apps/site/src/web/lib/keyboard/siteKeyboard.js`
-is the only site-specific step: it finds files in the registry's public
-`index.json` (file and key code convention), maps store values to keyviz
-options and names keys by code and legend id only. Public URLs come from
+The site's keyboard drawings take every character from a `.keylayout`, parsed by `@ergopti/keyviz` (`packages/layout/keyviz`, an npm workspace linked
+under `node_modules/@ergopti/keyviz`). The pages draw
+them at build time as still pictures (`lib/server/layout-keys.server.js`,
+`data.server.js`, `layouts.server.js`); two are live, the playground's and the
+one on keyviz's own page (`lib/islands/`). Public URLs come from
 `manifest/paths.json` (the `#manifest/*` import), never a spelled folder, which
 the path and product-name ratchets refuse. A worktree without `npm ci` needs a
 real `node_modules` folder whose entries are junctions to the main checkout's
@@ -1082,16 +1081,9 @@ plus a junction `@ergopti/keyviz` to its own `packages/layout/keyviz`; remove th
 junctions with `cmd /c rmdir` before removing the worktree. Action: change a
 keyboard's content by changing its `.keylayout`, and its look through keyviz
 options, never by typing characters (test-site-keyboard-no-typed-characters).
-The store's `layer` value is a keyviz layer state (`storeLayerState`,
-`storeLayer`): the board never changes its own layer on the site, it calls
-`onLayerState` and the store redraws the board and `KeyboardControls`, so a
-click on Shift, AltGr, Ctrl or a dead key and the layer select stay in step
-(`tools/test/browser/site-keyboard-board.cjs`). The drawings' words are the
-`keyviz.*` keys of the shared locale catalogue, fetched in the browser (never
-during SSR: a relative fetch throws `ssr_fetch_relative_url`), and the
-magnifier's character names come from the layout editor's
-`unicode_names.js`. Action: add a drawing word as a `keyviz.*` key in all 21
-locales, and a new layer as a layer-state value, not a new store string.
+The live board of `/developers/keyviz` is driven in both engines by
+`tools/test/browser/site-keyboard-board.cjs`. The former interactive keyboard,
+with its store and its controls, went with the former pages (2026-12-24).
 
 ### project-svelte-script-comment-closing-tag
 

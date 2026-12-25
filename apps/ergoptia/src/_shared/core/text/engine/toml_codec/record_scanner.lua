@@ -78,7 +78,7 @@ function M.advance(raw, depth, multiline_quote)
 				index = index + 1
 				while index <= length do
 					local stop = raw:find('[\\"]', index)
-					if stop == nil then index = length + 1; break end
+					if stop == nil then return depth end
 					if raw:byte(stop) == 0x5C then
 						index = stop + 2
 					else
@@ -87,8 +87,9 @@ function M.advance(raw, depth, multiline_quote)
 					end
 				end
 			elseif char == "'" then
-				local closing = raw:find("'", index + 1, true)
-				index = closing and (closing + 1) or (length + 1)
+				local closing = raw:find("'", index + 1)
+				if closing == nil then return depth end
+				index = closing + 1
 			elseif char == "[" or char == "{" then
 				depth = depth + 1
 				index = index + 1
@@ -109,8 +110,8 @@ local function split_lines(source)
 	local lines = {}
 	local cursor = 1
 	while cursor <= #source do
-		local cr_at = source:find("\r", cursor, true)
-		local lf_at = source:find("\n", cursor, true)
+		local cr_at = source:find("\r", cursor)
+		local lf_at = source:find("\n", cursor)
 		local eol_at = (cr_at and lf_at) and math.min(cr_at, lf_at) or cr_at or lf_at
 		if not eol_at then
 			lines[#lines + 1] = { text = source:sub(cursor), eol = "" }
@@ -156,7 +157,15 @@ function M.split_assignment(line)
 		end
 		i = i + 1
 	end
-	return nil, nil
+	return nil
+end
+
+--- The text of a one-line value without its trailing comment.
+--- @param text string One complete value, as a record holds it.
+--- @return string value
+function M.without_comment(text)
+	local _, _, comment_at = M.advance(text, 0, nil)
+	return comment_at and trim(text:sub(1, comment_at - 1)) or text
 end
 
 --- Splits a dotted bare-key path. Returns nil for anything that is not a plain
@@ -164,7 +173,6 @@ end
 --- @param text string Key or header body.
 --- @return table|nil segments
 local function bare_segments(text)
-	if text:find("[\"']") then return nil end
 	local segments = {}
 	for part in (text .. "."):gmatch("([^%.]*)%.") do
 		local segment = trim(part)
@@ -197,7 +205,6 @@ end
 --- @param prefix table
 --- @return boolean
 local function starts_with(segments, prefix)
-	if #prefix > #segments then return false end
 	for index = 1, #prefix do
 		if segments[index] ~= prefix[index] then return false end
 	end
@@ -215,7 +222,6 @@ end
 --- @return string|nil error_detail
 function M.scan_records(source, options)
 	local quoted = (options and options.quoted_headers) and true or false
-	if type(source) ~= "string" then return scan_source(source, quoted) end
 	return _scan_memo.fetch(source, quoted, function() return scan_source(source, quoted) end)
 end
 
@@ -239,16 +245,13 @@ scan_source = function(source, quoted)
 			open.value_parts[#open.value_parts + 1] = trim(raw)
 		else
 			local trimmed = trim(raw)
-			if trimmed == "" or trimmed:sub(1, 1) == "#" then
-				open = nil
-			elseif trimmed:sub(1, 1) == "[" then
+			if trimmed:sub(1, 1) == "[" then
 				current = options and options.quoted_headers and KeyPath.header(trimmed) or parse_header(trimmed)
 				current.index = index
 				current.section = current.segments and (options and options.quoted_headers
 					and KeyPath.render(current.segments) or table.concat(current.segments, ".")) or nil
 				headers[#headers + 1] = current
-				open = nil
-			else
+			elseif trimmed ~= "" and trimmed:sub(1, 1) ~= "#" then
 				local key_text, value_text = M.split_assignment(trimmed)
 				open = {
 					first = index,
@@ -308,6 +311,25 @@ scan_source = function(source, quoted)
 		end
 	end
 	return { lines = lines, headers = headers, records = records }
+end
+
+--- The semantic path of every record, in source order, quoted segments decoded:
+--- a record that is not addressable is named too. An array of tables gives its
+--- own path without a position.
+--- @param source string Complete TOML content whose values all close.
+--- @return table paths One segment list per record; empty when the text names none.
+function M.record_paths(source)
+	local paths = {}
+	for index, record in ipairs(assert(M.scan_records(source, { quoted_headers = true })).records) do
+		local path = {}
+		local key = record.key_text and KeyPath.parse(record.key_text)
+		if key and (record.header == nil or record.header.segments) then
+			for _, segment in ipairs(record.header and record.header.segments or {}) do path[#path + 1] = segment end
+			for _, segment in ipairs(key) do path[#path + 1] = segment end
+		end
+		paths[index] = path
+	end
+	return paths
 end
 
 return M

@@ -15,7 +15,6 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
-const repoPaths = require('#paths');
 const { ExitError, fakeConsole, fakeProcess, load } = require('./lib/load-source.cjs');
 const { fakeFs, fakePaths, fakeRepoPaths } = require('./lib/fake-tree.cjs');
 const { KEY, LEAF } = require('../../../../lib/_generated/config_keys.cjs');
@@ -30,8 +29,8 @@ const P = {
 	keys: '/repo/shared/layouts/data/keycodes/physical_keys.json',
 	engine: `${fakeRepoPaths.abs('ergoptia.linux')}/tap_hold/engine/engine.lua`
 };
-const OUT = '/repo/packages/features/tap-hold/_generated/web/tap_hold_data.js';
-const OUT_REL = repoPaths.rel('packages', 'features/tap-hold/_generated/web/tap_hold_data.js');
+const OUT = '/repo/tap_hold.package/_generated/web/tap_hold_data.js';
+const OUT_REL = 'tap_hold.package/_generated/web/tap_hold_data.js';
 const MODIFIERS = ['ctrl', 'shift', 'alt', 'alt_gr', 'win'];
 
 /**
@@ -337,7 +336,7 @@ test('loading the module writes and prints nothing', () => {
 test('the command line writes the module', () => {
 	const g = generator(undefined, { main: true });
 	assert.deepEqual(g.fs.ops, [
-		['mkdir', '/repo/packages/features/tap-hold/_generated/web', { recursive: true }],
+		['mkdir', '/repo/tap_hold.package/_generated/web', { recursive: true }],
 		['write', OUT, 'utf8']
 	]);
 	assert.equal(g.fs.files.get(OUT), g.api.render(g.api.collect()));

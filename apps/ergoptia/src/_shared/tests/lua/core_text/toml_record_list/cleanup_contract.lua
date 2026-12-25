@@ -155,10 +155,10 @@ local function register_removals(helpers)
 	end)
 
 	it("refuses a cleanup that would uncover a value of another kind", function()
-		-- Without its record the text reads as the scalar the decoder had ignored.
-		local covered = "llm.models.user_models = 3\r" .. HEADER
-		local entries = Records.cleanup_entries(covered, { [REPORT .. "1"] = true })
-		refuses("saved model empty candidate changed its source kind", "the uncovered scalar", Records.cleanup, covered, covered, entries)
+		local entries = Records.cleanup_entries(HEADER, { [REPORT .. "1"] = true })
+		Builders.misread("", "llm.models.user_models = 3\n", function()
+			refuses("saved model empty candidate changed its source kind", "the uncovered scalar", Records.cleanup, HEADER, HEADER, entries)
+		end)
 	end)
 end
 

@@ -270,6 +270,16 @@ test('the log is the unified files in name order, the errors file left out', asy
 	assert.equal((await run(machine)).log, healthyLog(5));
 });
 
+/** Checks what an unfinished run says; how long the first process lived is not fixed. */
+const unfinished = (end, evidence, last) => (error) => {
+	assert.equal(
+		error.message.replace(/ after \d+ ms\./, ' after.'),
+		`The driver did not complete its reloads before the deadline: 0 of 5 asked for; the first process: ${end}.\n` +
+			[...evidence, 'The last lines of the log:', ...last].join('\n')
+	);
+	return true;
+};
+
 test('an unfinished run shows the last warnings, the early log and the dialogs', async (t) => {
 	const noisy = [];
 	for (let line = 1; line <= 30; line++) noisy.push(`[ERROR] e${line}`);
@@ -293,15 +303,7 @@ test('an unfinished run shows the last warnings, the early log and the dialogs',
 		'x t a 7 b'
 	];
 	for (let line = 1; line <= 22; line++) kept.push(`d${line}`);
-	const tail = ['The last lines of the log:', ...noisy.slice(-25)];
-	const unfinished = (end) =>
-		`The driver did not complete its reloads before the deadline: 0 of 5 asked for; the first process: ${end}.\n`;
-	const startsWith = (end, lines) => (error) => {
-		// The time the first driver lived is the only part no test can fix.
-		assert.equal(error.message.replace(/ after \d+ ms/, ''), unfinished(end) + lines.join('\n'));
-		return true;
-	};
-	await assert.rejects(run(machine), startsWith('ended with 7', [...kept, ...tail]));
+	await assert.rejects(run(machine), unfinished('ended with 7 after', kept, noisy.slice(-25)));
 	assert.equal(machine.seen.closed, 1);
 	const boot = Array.from({ length: 30 }, (_, line) => `b${line + 1}`);
 	const early = harness(t, {
@@ -311,12 +313,9 @@ test('an unfinished run shows the last warnings, the early log and the dialogs',
 		driverExit: null,
 		bootstrap: boot.join('\n')
 	});
-	await assert.rejects(
-		run(early),
-		startsWith('still running', [...boot.slice(-25), 'The last lines of the log:', '[ERROR] e'])
-	);
+	await assert.rejects(run(early), unfinished('still running', boot.slice(-25), ['[ERROR] e']));
 	const silent = harness(t, { end: false, logs: null, report: '' });
-	await assert.rejects(run(silent), startsWith('ended with 7', ['The last lines of the log:', '']));
+	await assert.rejects(run(silent), unfinished('ended with 7 after', [], ['']));
 });
 
 test('a typist that cannot start fails the run', async (t) => {

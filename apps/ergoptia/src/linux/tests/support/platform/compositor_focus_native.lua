@@ -232,7 +232,7 @@ function M.script(native, module, arguments, environment)
 	local getenv, path = os.getenv, package.path
 	local swaps = {
 		{ _G, "arg", arguments },
-		{ os, "exit", function(code) outcome.code = code; error(exited, 0) end },
+		{ os, "exit", function(code) outcome.code, outcome.path = code, package.path; error(exited, 0) end },
 		{ os, "getenv", function(name)
 			if name:match("^ERGOPTI_") then return (environment or {})[name] end
 			return getenv(name)

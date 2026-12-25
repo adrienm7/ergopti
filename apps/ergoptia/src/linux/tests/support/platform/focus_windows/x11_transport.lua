@@ -73,6 +73,8 @@ function M.new(script)
 		return M.ATOMS[name]
 	end
 	function transport.property(window, atom, type_atom, max_longs)
+		-- libxcb takes numbers: another value raises before anything is sent.
+		assert(type(window) == "number" and type(atom) == "number" and type(type_atom) == "number", "a property is asked by numbers")
 		for name, held in pairs((script.windows or {})[window] or {}) do
 			if M.ATOMS[name] == atom then
 				if type_atom ~= 0 and type_atom ~= held.type then return { type = held.type, format = held.format, bytes = "" } end

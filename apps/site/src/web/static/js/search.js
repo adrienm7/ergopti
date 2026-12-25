@@ -126,14 +126,22 @@ async function run() {
 	}
 }
 
+/** The search whose next results are on their way. */
+let adding;
+
 /** Add the next results; after a failure the button stays, and asks for them again. */
 async function showMore() {
 	const search = latest;
+	// A second press while they load would add the same results again.
+	if (adding === search) return;
+	adding = search;
 	try {
 		await show(search, true);
 		if (search === latest && status.textContent === words.failed) status.textContent = summary();
 	} catch (error) {
 		fail(search, error);
+	} finally {
+		if (adding === search) adding = undefined;
 	}
 }
 

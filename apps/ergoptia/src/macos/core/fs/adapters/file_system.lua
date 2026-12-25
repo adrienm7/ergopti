@@ -93,7 +93,7 @@ local function normalize_path(path)
 	local drive = path:match("^(%a:)/")
 	local absolute = path:sub(1, 1) == "/" or drive ~= nil
 	local prefix = drive and (drive .. "/") or (absolute and "/" or "")
-	local body = drive and path:sub(4) or (path:sub(1, 1) == "/" and path:sub(2) or path)
+	local body = drive and path:sub(4) or path
 	local parts = {}
 	for part in body:gmatch("[^/]+") do
 		if part == ".." then
@@ -102,7 +102,7 @@ local function normalize_path(path)
 			elseif not absolute then
 				parts[#parts + 1] = part
 			end
-		elseif part ~= "." and part ~= "" then
+		elseif part ~= "." then
 			parts[#parts + 1] = part
 		end
 	end
@@ -165,7 +165,7 @@ end
 --- @param output string Listing of one file.
 --- @return string fingerprint
 local function acl_from_listing(output)
-	local newline = output:find("\n", 1, true)
+	local newline = output:find("\n")
 	if newline == nil then return "" end
 	return output:sub(newline + 1)
 end
@@ -292,9 +292,6 @@ local function security_metadata_equal(expected, actual, include_identity)
 
 	local expected_xattrs = expected.xattrs
 	local actual_xattrs = actual.xattrs
-	if type(expected_xattrs) ~= "table" or type(actual_xattrs) ~= "table" then
-		return false, "extended-attribute metadata is unavailable"
-	end
 	for name, value in pairs(expected_xattrs.values) do
 		if not OS_OWNED_XATTRS[name] and actual_xattrs.values[name] ~= value then
 			return false, "extended attribute changed: " .. name
@@ -333,8 +330,8 @@ local function seed_staging_metadata(source_path, staging_path)
 	if before == nil then return nil, before_err end
 	local output, copy_err = run_metadata_command(command, "metadata-preserving copy")
 	if output == nil then return nil, copy_err end
-	local separator = output:find("\0", 1, true)
-	if separator == nil or output:find("\0", separator + 1, true) ~= nil then
+	local separator = output:find("\0")
+	if separator == nil or output:find("\0", separator + 1) ~= nil then
 		return nil, "metadata-preserving copy returned malformed ACL listings"
 	end
 	local expected = before
@@ -519,7 +516,7 @@ end
 local function split_path(path)
 	local drive = path:match("^(%a:)/")
 	local root = drive and (drive .. "/") or (path:sub(1, 1) == "/" and "/" or "")
-	local body = drive and path:sub(4) or (root == "/" and path:sub(2) or path)
+	local body = drive and path:sub(4) or path
 	local components = {}
 	for component in body:gmatch("[^/]+") do components[#components + 1] = component end
 	return root, components
@@ -645,7 +642,7 @@ end
 --- prefix and a dangling final symlink are errors: neither authorizes creation.
 --- @param path string Requested pathname.
 --- @return string|nil resolved_path
---- @return string status `present`, `absent`, or `error`.
+--- @return string|nil status `present` or `absent`; nil for a failure, with its detail.
 --- @return string|nil detail
 --- @return table chain Observed symlinks for post-read revalidation.
 --- @return table|nil final_identity Final regular-file lstat observation.
@@ -656,23 +653,23 @@ local function classify_read_path(path)
 	local hop_count = 0
 	local final_link_requires_target = false
 
+	-- Each pass ends on an answer or on one more followed link.
 	while true do
 		local root, components = split_path(current)
-		if #components == 0 then return nil, "error", "pathname has no final component", chain end
+		if #components == 0 then return nil, nil, "pathname has no final component", chain end
 		local prefix = root
-		local replaced = false
 
 		for index, component in ipairs(components) do
 			local component_parent = prefix == "" and "." or prefix
 			prefix = append_component(prefix, component)
 			local attributes, attributes_err = inspect_path(prefix, component_parent, component)
-			if attributes_err ~= nil then return nil, "error", attributes_err, chain end
+			if attributes_err ~= nil then return nil, nil, attributes_err, chain end
 			if attributes == nil then
 				if index < #components then
 					return nil, "error", MISSING_PREFIX .. prefix, chain
 				end
 				if final_link_requires_target then
-					return nil, "error", "dangling final symlink resolves to: " .. prefix, chain
+					return nil, nil, "dangling final symlink resolves to: " .. prefix, chain
 				end
 				return normalize_path(prefix), "absent", nil, chain
 			end
@@ -680,14 +677,14 @@ local function classify_read_path(path)
 			if attributes.mode == "link" then
 				hop_count = hop_count + 1
 				if hop_count > MAX_SYMLINK_HOPS then
-					return nil, "error", "symlink chain exceeds " .. tostring(MAX_SYMLINK_HOPS) .. " hops", chain
+					return nil, nil, "symlink chain exceeds " .. tostring(MAX_SYMLINK_HOPS) .. " hops", chain
 				end
 				if visited_links[prefix] then
-					return nil, "error", "symlink cycle detected at " .. prefix, chain
+					return nil, nil, "symlink cycle detected at " .. prefix, chain
 				end
 				visited_links[prefix] = true
 				if type(attributes.target) ~= "string" or attributes.target == "" then
-					return nil, "error", "symlink target is unavailable for " .. prefix, chain
+					return nil, nil, "symlink target is unavailable for " .. prefix, chain
 				end
 
 				local target = resolve_link_target(prefix, attributes.target)
@@ -702,16 +699,15 @@ local function classify_read_path(path)
 					target = append_component(target, components[remainder])
 				end
 				current = normalize_path(target)
-				replaced = true
 				break
 			end
 
 			if index < #components and attributes.mode ~= "directory" then
-				return nil, "error", "non-directory path component: " .. prefix, chain
+				return nil, nil, "non-directory path component: " .. prefix, chain
 			end
 			if index == #components then
 				if attributes.mode ~= "file" then
-					return nil, "error", "pathname is not a regular file: " .. prefix, chain
+					return nil, nil, "pathname is not a regular file: " .. prefix, chain
 				end
 				return normalize_path(prefix), "present", nil, chain, {
 					path = normalize_path(prefix),
@@ -724,8 +720,6 @@ local function classify_read_path(path)
 				}
 			end
 		end
-
-		if not replaced then return nil, "error", "pathname resolution did not terminate", chain end
 	end
 end
 
@@ -738,9 +732,7 @@ end
 --- @return boolean unchanged
 --- @return string|nil error_message
 local function revalidate_read_identity(expected, content)
-	if type(expected) ~= "table" or type(expected.path) ~= "string" then
-		return false, "final file identity was not captured"
-	end
+	if type(expected) ~= "table" then return false, "final file identity was not captured" end
 	local current, inspect_err = inspect_path(expected.path)
 	if inspect_err ~= nil then return false, inspect_err end
 	if type(current) ~= "table" or current.mode ~= "file" then
@@ -950,7 +942,7 @@ function M.prepare_parent_for_create(path)
 
 	local call_ok, prepared, detail = pcall(function()
 		local resolved_path, chain, resolve_err = resolve_write_path(path)
-		if not resolved_path then return false, resolve_err or "path resolution failed" end
+		if not resolved_path then return false, resolve_err end
 
 		local unchanged, revalidate_err = revalidate_write_path(path, resolved_path, chain)
 		if not unchanged then return false, revalidate_err end
@@ -971,7 +963,6 @@ function M.prepare_parent_for_create(path)
 		return false, detail
 	end
 	if prepared ~= true then
-		detail = tostring(detail or "parent preparation failed")
 		Logger.error(LOG, "prepare_parent_for_create(): refused '%s' — %s", path, detail)
 		return false, detail
 	end
@@ -1045,8 +1036,6 @@ local function reserve_staging_area(real_path)
 			local attributes, err = symlink_attributes(lock_path)
 			return { payload_path = payload_path, lock_path = lock_path,
 				directory_identity = err == nil and staging_identity(attributes, "directory") or nil }
-		elseif not call_ok then
-			last_err = tostring(created)
 		else
 			-- A unique next candidate is cheaper and safer than trying to classify
 			-- whether this refusal was a collision, permission error, or transient
@@ -1086,7 +1075,6 @@ end
 --- @return boolean released
 --- @return string|nil error_message
 local function release_staging_area(area, payload_published)
-	if type(area) ~= "table" then return true end
 	if not staging_directory_matches(area) then return false, "staging directory identity changed" end
 	if payload_published ~= true and area.payload_removed ~= true then
 		if area.payload_identity ~= nil then
@@ -1108,7 +1096,7 @@ local function release_staging_area(area, payload_published)
 	end
 	-- A callback inside unlink must not redirect the subsequent rmdir.
 	if not staging_directory_matches(area) then return false, "staging directory identity changed" end
-	if not hs or not hs.fs or type(hs.fs.rmdir) ~= "function" then
+	if type(hs.fs.rmdir) ~= "function" then
 		return false, "hs.fs.rmdir is unavailable; staging lock retained at " .. tostring(area.lock_path)
 	end
 	local call_ok, removed, rmdir_err = pcall(hs.fs.rmdir, area.lock_path)
@@ -1149,22 +1137,18 @@ end
 --- Retains one exact staging owner after its release could not commit.
 --- @param owner table Cleanup owner.
 --- @param context string Failure phase.
---- @param reason string|nil Concrete release refusal.
+--- @param reason string Concrete release refusal.
 --- @return boolean false
 --- @return string detail Stable fail-closed result.
 local function retain_staging_cleanup_debt(owner, context, reason)
-	if type(owner) ~= "table" or type(owner.area) ~= "table" then
-		return false, "prior staging cleanup remains pending: invalid cleanup owner"
-	end
 	if _staging_cleanup_debt ~= nil and _staging_cleanup_debt ~= owner then
 		return false, "prior staging cleanup remains pending: another cleanup owner is retained"
 	end
-	owner.context = tostring(context or "release failure")
-	owner.reason = tostring(reason or "release refused")
+	owner.context, owner.reason = context, tostring(reason)
 	_staging_cleanup_debt = owner
 	OperationReporter.new(owner.on_error, Logger, LOG)("cleanup", "warn",
 		"%s(): retaining staging cleanup debt for '%s' after %s — %s.",
-		tostring(owner.operation or "write"),
+		owner.operation,
 		tostring(owner.area.lock_path),
 		owner.context,
 		owner.reason
@@ -1209,8 +1193,8 @@ local function settle_staging_cleanup_debt()
 	local write_lock, lock_err = acquire_cooperative_write_lock(owner.resolved_path)
 	if not write_lock then
 		local detail = "prior staging cleanup remains pending: "
-			.. tostring(lock_err or "cooperative write lock refused")
-		OperationReporter.new(owner.on_error, Logger, LOG)("cleanup", "error", "%s(): %s.", tostring(owner.operation or "write"), detail)
+			.. tostring(lock_err)
+		OperationReporter.new(owner.on_error, Logger, LOG)("cleanup", "error", "%s(): %s.", owner.operation, detail)
 		return false, detail
 	end
 
@@ -1220,22 +1204,22 @@ local function settle_staging_cleanup_debt()
 		local prefix = _staging_cleanup_debt == owner
 			and "prior staging cleanup remains pending: "
 			or "prior staging cleanup settled but its cooperative lock release failed: "
-		local detail = prefix .. tostring(lock_release_err or "cooperative write lock release failed")
-		OperationReporter.new(owner.on_error, Logger, LOG)("cleanup", "error", "%s(): %s.", tostring(owner.operation or "write"), detail)
+		local detail = prefix .. tostring(lock_release_err)
+		OperationReporter.new(owner.on_error, Logger, LOG)("cleanup", "error", "%s(): %s.", owner.operation, detail)
 		return false, detail
 	end
 	if not released then return false, release_err end
 	if lock_release_err ~= nil then
 		OperationReporter.new(owner.on_error, Logger, LOG)("cleanup", "warn",
 			"%s(): prior staging cleanup lock release was partial — %s.",
-			tostring(owner.operation or "write"),
+			owner.operation,
 			tostring(lock_release_err)
 		)
 	end
 	Logger.info(
 		LOG,
 		"%s(): prior staging cleanup settled for '%s'.",
-		tostring(owner.operation or "write"),
+		owner.operation,
 		tostring(owner.area.lock_path)
 	)
 	return true
@@ -1252,9 +1236,6 @@ end
 --- @return string status `created`, `exists`, or `error`.
 --- @return string|nil detail
 function M.create_if_absent(path, content)
-	if type(path) ~= "string" or path == "" then
-		return false, "error", "path must be a non-empty string"
-	end
 	content = type(content) == "string" and content or ""
 	local debt_settled, debt_err = settle_staging_cleanup_debt()
 	if not debt_settled then return false, "error", debt_err end
@@ -1266,9 +1247,8 @@ function M.create_if_absent(path, content)
 	local staging_area = nil
 	local write_lock = nil
 
-	local function cleanup_staging()
-		if staging_area == nil then return true end
-		local owner = new_staging_cleanup_owner(
+	local function stage_owner()
+		return new_staging_cleanup_owner(
 			"create_if_absent",
 			requested_path,
 			resolved_path,
@@ -1276,9 +1256,11 @@ function M.create_if_absent(path, content)
 			staging_area,
 			false
 		)
-		local released, release_err = release_staging_owner(owner, "transaction cleanup")
-		staging_area = nil
-		return released, release_err
+	end
+
+	local function cleanup_staging()
+		if staging_area == nil then return true end
+		return release_staging_owner(stage_owner(), "transaction cleanup")
 	end
 
 	local call_ok, created, status, result_detail
@@ -1297,7 +1279,7 @@ function M.create_if_absent(path, content)
 		local lock_err = nil
 		write_lock, lock_err = acquire_cooperative_write_lock(resolved_path)
 		if not write_lock then
-			return false, "error", tostring(lock_err or "cooperative write lock failed")
+			return false, "error", tostring(lock_err)
 		end
 
 		local unchanged, revalidate_err = revalidate_write_path(requested_path, resolved_path, route_chain)
@@ -1316,7 +1298,6 @@ function M.create_if_absent(path, content)
 		end
 		unchanged, revalidate_err = revalidate_write_path(requested_path, locked_path, locked_chain)
 		if not unchanged then return false, "error", revalidate_err end
-		route_chain = locked_chain
 
 		local reserve_err = nil
 		staging_area, reserve_err = reserve_staging_area(resolved_path)
@@ -1352,7 +1333,7 @@ function M.create_if_absent(path, content)
 		unchanged, revalidate_err = revalidate_write_path(requested_path, current_path, current_chain)
 		if not unchanged then return false, "error", revalidate_err end
 
-		if not hs or not hs.fs or type(hs.fs.link) ~= "function" then
+		if type(hs.fs.link) ~= "function" then
 			return false, "error", "hs.fs.link is unavailable; create-only publication is unsupported"
 		end
 		if not staging_directory_matches(staging_area)
@@ -1375,42 +1356,23 @@ function M.create_if_absent(path, content)
 
 	local cleanup_ok, cleanup_completed, cleanup_err = pcall(cleanup_staging)
 	if not cleanup_ok then
+		-- Only the release of a reserved stage can raise.
 		local unexpected_err = tostring(cleanup_completed)
-		cleanup_completed = false
-		if staging_area ~= nil then
-			local owner = new_staging_cleanup_owner(
-				"create_if_absent",
-				requested_path,
-				resolved_path,
-				route_chain,
-				staging_area,
-				false
-			)
-			staging_area = nil
-			local _, retained_err = retain_staging_cleanup_debt(
-				owner,
-				"unexpected cleanup error",
-				unexpected_err
-			)
-			cleanup_err = retained_err
-		else
-			cleanup_err = unexpected_err
-		end
+		local _, retained_err = retain_staging_cleanup_debt(stage_owner(), "unexpected cleanup error", unexpected_err)
+		cleanup_err = retained_err
 		Logger.error(LOG, "create_if_absent(): unexpected staging cleanup error for '%s' — %s.",
 			path, unexpected_err)
 	end
 	if cleanup_completed ~= true then
-		result_detail = cleanup_err or "prior staging cleanup remains pending"
+		result_detail = cleanup_err
 		if not call_ok then
 			-- The raised error is the answer; the retained stage only completes it.
-			created = tostring(created) .. "; " .. result_detail
-		elseif created ~= true or status ~= "created" then
-			created = false
+			created = tostring(created) .. "; " .. tostring(result_detail)
+		elseif created ~= true then
 			status = "error"
 		end
 	end
 	local lock_released, lock_release_err = release_cooperative_write_lock(write_lock)
-	write_lock = nil
 	if not lock_released then
 		Logger.error(LOG, "create_if_absent(): cooperative publication lock for '%s' was not released — %s",
 			tostring(resolved_path or path), tostring(lock_release_err))
@@ -1424,7 +1386,7 @@ function M.create_if_absent(path, content)
 		return false, "error", tostring(created)
 	end
 	if not lock_released then
-		return false, "error", tostring(lock_release_err or "cooperative write lock release failed")
+		return false, "error", tostring(lock_release_err)
 	end
 	return created, status, result_detail
 end
@@ -1473,13 +1435,9 @@ acquire_cooperative_write_lock = function(resolved_path)
 		return nil, tostring((open_ok and open_err) or handle or "lock open failed")
 	end
 
-	local function close_unowned_handle()
-		if type(handle.close) == "function" then pcall(handle.close, handle) end
-	end
-
 	local call_ok, locked, lock_err = pcall(hs.fs.lock, handle, "w")
 	if not call_ok or locked ~= true then
-		close_unowned_handle()
+		pcall(handle.close, handle)
 		return nil, tostring((call_ok and lock_err) or locked or "write lock refused")
 	end
 
@@ -1555,8 +1513,8 @@ function M.create_secure_temp_file()
 	if not call_ok or type(path) ~= "string" or path == "" then
 		return nil, tostring(path or "os.tmpname returned no pathname")
 	end
-	local attributes, status, detail = M.classify_no_follow(path)
-	if status ~= "ok" or type(attributes) ~= "table" or attributes.mode ~= "file" then
+	local attributes, _, detail = M.classify_no_follow(path)
+	if attributes == nil or attributes.mode ~= "file" then
 		return nil, tostring(detail or "os.tmpname did not create a regular file")
 	end
 	return path, nil, { dev = attributes.dev, ino = attributes.ino }
@@ -1583,9 +1541,7 @@ function M.acquire_write_locks(paths)
 			return nil, false, "path " .. tostring(index) .. " is invalid"
 		end
 		local resolved_path, chain, resolve_err = resolve_write_path(requested_path)
-		if type(resolved_path) ~= "string" or resolved_path == "" then
-			return nil, false, tostring(resolve_err or "path resolution failed")
-		end
+		if not resolved_path then return nil, false, resolve_err end
 		local lock_path, lock_path_err = cooperative_write_lock_path(resolved_path)
 		if lock_path == nil then return nil, false, tostring(lock_path_err) end
 		if lock_seen[lock_path] then
@@ -1613,18 +1569,14 @@ function M.acquire_write_locks(paths)
 		for _, route in ipairs(routes) do
 			group.resolved_paths[route.requested] = route.resolved
 			local lock, lock_err = acquire_cooperative_write_lock(route.resolved)
-			if not lock then
-				return false, tostring(lock_err or "cooperative write lock failed")
-			end
+			if not lock then return false, lock_err end
 			group.locks[#group.locks + 1] = { route = route, owner = lock }
 		end
 
 		for _, route in ipairs(routes) do
 			local unchanged, revalidate_err = revalidate_write_path(
 				route.requested, route.resolved, route.chain)
-			if not unchanged then
-				return false, tostring(revalidate_err or "path changed while acquiring locks")
-			end
+			if not unchanged then return false, revalidate_err end
 		end
 		return true
 	end, debug.traceback)
@@ -1650,7 +1602,6 @@ function M.release_write_locks(group)
 	if type(group) ~= "table" or type(group.locks) ~= "table" then
 		return false, "invalid cooperative write-lock group"
 	end
-	if group.released == true then return true end
 
 	local first_error = nil
 	for index = #group.locks, 1, -1 do
@@ -1660,16 +1611,12 @@ function M.release_write_locks(group)
 			if released then
 				item.owner = nil
 			elseif first_error == nil then
-				first_error = tostring(release_err or "write-lock release refused")
+				first_error = tostring(release_err)
 			end
 		end
 	end
 
-	for _, item in ipairs(group.locks) do
-		if type(item) == "table" and item.owner ~= nil then
-			return false, first_error or "write-lock release remains pending"
-		end
-	end
+	if first_error ~= nil then return false, first_error end
 	group.committed = false
 	group.released = true
 	return true
@@ -1773,7 +1720,8 @@ function M.remove_if_unchanged(path, expected_source, on_error, admission)
 			return false, release_err, removed_by_owner
 		end
 		settled = true
-		if _conditional_remove_debt == receipt then _conditional_remove_debt = nil end
+		-- No other removal is admitted while this one is owed.
+		_conditional_remove_debt = nil
 		if release_err ~= nil then report("cleanup", "warn", "Conditional removal release was partial: %s.", tostring(release_err)) end
 		return true, release_err, removed_by_owner
 	end
@@ -1781,7 +1729,6 @@ function M.remove_if_unchanged(path, expected_source, on_error, admission)
 	function receipt.retry()
 		local exact, detail = exact_route_and_source()
 		if not exact then return false, detail end
-		if settled then return true end
 		local released, release_err = retry_cleanup()
 		if not released then return false, release_err end
 		return true
@@ -1873,16 +1820,15 @@ local function private_publication_receipt(path, resolved, chain, expected, cand
 			owner.lock = acquired
 		end
 		if receipt.matches_source() ~= true then return false end
-		local cleanup = true
 		if owner.staging and owner.staging.released ~= true then
-			cleanup = release_staging_owner(owner.staging, "private publication retry") == true
+			release_staging_owner(owner.staging, "private publication retry")
 		end
 		local released, detail = release_cooperative_write_lock(owner.lock)
 		if released then owner.lock = nil end
 		if not released or detail ~= nil then
 			report("cleanup", released and "warn" or "error", "Private publication release refused: %s.", tostring(detail))
 		end
-		return cleanup and released and receipt.is_settled()
+		return receipt.is_settled()
 	end
 	owner.matches_source = methods.matches_source
 	_publication_receipt_owners[receipt] = owner
@@ -1945,7 +1891,6 @@ function M.publication_receipt_chain_restore(previous, forward, inverse)
 			and identity(restored.prior_identity, next_owner.source_identity)
 			and settled(first) and settled(next_owner) and settled(restored)
 	end
-	if not verified() then return false end
 	first.chaining, next_owner.chaining, restored.chaining = true, true, true
 	local old_identity = first.source_identity
 	local called, linked = pcall(function()
@@ -1953,9 +1898,7 @@ function M.publication_receipt_chain_restore(previous, forward, inverse)
 		-- This identity was minted by the actual inverse writer under its lock.
 		-- No post-mutation lstat/caller metadata is used to renew the old owner.
 		first.source_identity = restored.source_identity
-		if first.matches_source() ~= true or restored.matches_source() ~= true
-			or not settled(first) or not settled(next_owner) or not settled(restored) then return false end
-		return true
+		return first.matches_source() == true and restored.matches_source() == true
 	end)
 	if not called or linked ~= true then first.source_identity = old_identity end
 	if called and linked == true then restored.chain_consumed = true end
@@ -1982,9 +1925,6 @@ end
 --- @return string|nil error_message Concrete failure reason when available.
 local function write_atomic(path, content, expected_source, on_error, admission, carry_metadata)
 	local report = OperationReporter.new(on_error, Logger, LOG)
-	if admission ~= nil and type(admission) ~= "function" then
-		return false, "publication admission must be a function"
-	end
 	local function admitted()
 		if admission == nil then return true end
 		local called, allowed = pcall(admission)
@@ -2004,20 +1944,18 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 	local payload_published = false
 	local write_lock = nil
 	local expected_metadata = nil
-	local source_identity, prior_identity, prior_verified = nil, nil, false
+	local source_identity, prior_identity, prior_verified
 	local unchanged_acknowledged = false
 	local private = type(on_error) == "function" and type(expected_source) == "table"
 	local function capture_identity(attributes, source_path)
-		if type(attributes) ~= "table" or attributes.mode ~= "file"
-			or type(attributes.dev) ~= "number" or type(attributes.ino) ~= "number"
-			or attributes.dev % 1 ~= 0 or attributes.ino % 1 ~= 0 then return nil end
-		return { path = source_path, dev = attributes.dev, ino = attributes.ino }
+		local identity = staging_identity(attributes, "file")
+		return identity and { path = source_path, dev = identity.dev, ino = identity.ino }
 	end
 	local owned_staging_cleanup = nil
 
-	local function preserve_staging_area(context, reason)
-		if not staging_area then return false end
-		local owner = new_staging_cleanup_owner(
+	--- Makes the reserved stage a cleanup owner of this operation.
+	local function own_stage()
+		owned_staging_cleanup = new_staging_cleanup_owner(
 			"write",
 			path,
 			resolved_path,
@@ -2026,24 +1964,15 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 			payload_published,
 			on_error
 		)
-		owned_staging_cleanup = owner
-		staging_area = nil
-		return retain_staging_cleanup_debt(owner, context, reason)
+		return owned_staging_cleanup
+	end
+
+	local function preserve_staging_area(context, reason)
+		return retain_staging_cleanup_debt(own_stage(), context, reason)
 	end
 
 	local function cleanup_staging_if_safe(context)
-		if not staging_area then return true end
-		local owner = new_staging_cleanup_owner(
-			"write",
-			path,
-			resolved_path,
-			symlink_chain,
-			staging_area,
-			payload_published,
-			on_error
-		)
-		owned_staging_cleanup = owner
-		local released, release_err = release_staging_owner(owner, context)
+		local released, release_err = release_staging_owner(own_stage(), context)
 		staging_area = nil
 		return released, release_err
 	end
@@ -2052,7 +1981,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 		local cleaned, cleanup_err = cleanup_staging_if_safe(context)
 		if cleaned then return false, reason end
 		return false, tostring(reason) .. "; "
-			.. tostring(cleanup_err or "prior staging cleanup remains pending")
+			.. tostring(cleanup_err)
 	end
 
 	local ok, result, result_err = pcall(function()
@@ -2062,7 +1991,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 		resolved_path, symlink_chain, resolve_err = resolve_write_path(path)
 		if not resolved_path then
 			report("publication", "error", "write(): cannot resolve '%s' safely — %s", path, tostring(resolve_err))
-			return false, tostring(resolve_err or "path resolution failed")
+			return false, tostring(resolve_err)
 		end
 
 		local dir = parent_dir(resolved_path)
@@ -2072,7 +2001,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 				local reason = string.format(
 					"cannot prepare parent directory '%s': %s",
 					dir,
-					tostring(parent_err or "directory creation failed")
+					tostring(parent_err)
 				)
 				report("publication", "error", "write(): %s.", reason)
 				return false, reason
@@ -2086,13 +2015,13 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 				resolved_path,
 				tostring(resolve_err)
 			)
-			return false, tostring(resolve_err or "cooperative write lock failed")
+			return false, tostring(resolve_err)
 		end
 		local route_unchanged, route_err = revalidate_write_path(path, resolved_path, symlink_chain)
 		if not route_unchanged then
 			report("publication", "error", "write(): destination changed while acquiring its lock — %s",
 				tostring(route_err))
-			return false, tostring(route_err or "destination changed while acquiring write lock")
+			return false, tostring(route_err)
 		end
 		local destination_attributes, inspect_err = inspect_path(resolved_path)
 		if inspect_err ~= nil then
@@ -2133,7 +2062,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 				report("publication", "error", "write(): publication admission refused.")
 				return false, "publication admission refused"
 			end
-			if private and prior_identity ~= nil then
+			if prior_identity ~= nil then
 				if revalidate_read_identity(prior_identity, expected_source.content) ~= true then
 					return false, "private unchanged preimage identity changed"
 				end
@@ -2150,7 +2079,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 				resolved_path,
 				tostring(resolve_err)
 			)
-			return false, tostring(resolve_err or "staging reservation failed")
+			return false, tostring(resolve_err)
 		end
 
 		-- Stage beside the resolved target so publication stays on one filesystem.
@@ -2170,7 +2099,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 				end
 			end
 			if expected_metadata == nil then
-				local reason = tostring(resolve_err or "metadata-preserving copy failed")
+				local reason = tostring(resolve_err)
 				report("publication", "error",
 					"write(): cannot seed private staging metadata for '%s' — %s.",
 					resolved_path,
@@ -2219,7 +2148,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 		if expected_metadata ~= nil then
 			local staged_metadata, metadata_err = capture_security_metadata(tmp_path)
 			if staged_metadata == nil then
-				local reason = tostring(metadata_err or "staged metadata inspection failed")
+				local reason = tostring(metadata_err)
 				report("publication", "error", "write(): cannot verify private staging metadata — %s.", reason)
 				return fail_after_cleanup("metadata verification failure", reason)
 			end
@@ -2229,7 +2158,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 				false
 			)
 			if not metadata_matches then
-				local reason = tostring(compare_err or "staged metadata changed")
+				local reason = tostring(compare_err)
 				report("publication", "error", "write(): private staging metadata is incomplete — %s.", reason)
 				return fail_after_cleanup("metadata verification failure", reason)
 			end
@@ -2238,13 +2167,13 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 		local unchanged, revalidate_err = revalidate_write_path(path, resolved_path, symlink_chain)
 		if not unchanged then
 			report("publication", "error", "write(): destination changed before publication — %s", tostring(revalidate_err))
-			local reason = tostring(revalidate_err or "destination changed before publication")
+			local reason = tostring(revalidate_err)
 			local _, cleanup_err = preserve_staging_area(
 				"pre-publication revalidation failure",
 				revalidate_err
 			)
 			return false, reason .. "; "
-				.. tostring(cleanup_err or "prior staging cleanup remains pending")
+				.. tostring(cleanup_err)
 		end
 
 		if type(expected_source) == "table" then
@@ -2254,7 +2183,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 			local source_unchanged = current_status == expected_source.status
 				and (current_status == "absent" or current_status == "ok" and current == expected_source.content)
 			if not source_unchanged then
-				local reason = tostring(current_detail or current_status or "source changed before publication")
+				local reason = tostring(current_detail or current_status)
 				report("publication", "error",
 					"write(): source changed before publication — %s",
 					reason
@@ -2267,13 +2196,12 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 			or not staging_identity_matches(tmp_path, staging_area.payload_identity) then
 			return fail_after_cleanup("staging identity failure", "staging identity changed before publication")
 		end
-		local staged_identity
-		if private then staged_identity = capture_identity(staging_area.payload_identity, resolved_path) end
+		local staged_identity = capture_identity(staging_area.payload_identity, resolved_path)
 		if not admitted() then
 			report("publication", "error", "write(): publication admission refused.")
 			return fail_after_cleanup("publication admission refusal", "publication admission refused")
 		end
-		if private and prior_identity ~= nil then
+		if prior_identity ~= nil then
 			if expected_source.status ~= "ok"
 				or revalidate_read_identity(prior_identity, expected_source.content) ~= true then
 				return fail_after_cleanup("private preimage identity failure", "private preimage identity changed")
@@ -2292,7 +2220,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 			return fail_after_cleanup("rename failure", reason)
 		end
 		payload_published = true
-		if private then source_identity = staged_identity end
+		source_identity = staged_identity
 		unchanged, revalidate_err = revalidate_write_path(path, resolved_path, symlink_chain)
 		if not unchanged then
 			report("publication", "error",
@@ -2300,21 +2228,20 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 				resolved_path,
 				tostring(revalidate_err)
 			)
-			local reason = tostring(revalidate_err or "destination changed after publication")
+			local reason = tostring(revalidate_err)
 			local _, cleanup_err = preserve_staging_area(
 				"post-publication revalidation failure",
 				revalidate_err
 			)
 			return false, reason .. "; "
-				.. tostring(cleanup_err or "prior staging cleanup remains pending")
+				.. tostring(cleanup_err)
 		end
-		local cleanup_completed, cleanup_err = cleanup_staging_if_safe("successful publication")
+		local _, cleanup_err = cleanup_staging_if_safe("successful publication")
 		if private and revalidate_read_identity(source_identity, content) ~= true then
 			report("publication", "error", "write(): private published file identity changed.")
 			return false, "private published file identity changed"
 		end
-		if not cleanup_completed then return true, cleanup_err end
-		return true
+		return true, cleanup_err
 	end)
 	if not ok and staging_area then
 		local cleanup_ok, cleanup_completed, cleanup_err = pcall(
@@ -2323,79 +2250,46 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 		)
 		if not cleanup_ok then
 			local unexpected_err = tostring(cleanup_completed)
-			if staging_area ~= nil then
-				local owner = new_staging_cleanup_owner(
-					"write",
-					path,
-					resolved_path,
-					symlink_chain,
-					staging_area,
-					payload_published,
-					on_error
-				)
-				owned_staging_cleanup = owner
-				local _, retained_err = retain_staging_cleanup_debt(
-					owner,
-					"unexpected cleanup error",
-					unexpected_err
-				)
-				staging_area = nil
-				cleanup_err = retained_err
-			else
-				cleanup_err = unexpected_err
-			end
-			cleanup_completed = false
+			local _, retained_err = preserve_staging_area("unexpected cleanup error", unexpected_err)
+			cleanup_err = retained_err
 			report("publication", "error", "write(): unexpected cleanup error for '%s' — %s.", path, unexpected_err)
 		end
 		if cleanup_completed ~= true then
 			result = tostring(result) .. "; "
-				.. tostring(cleanup_err or "prior staging cleanup remains pending")
+				.. tostring(cleanup_err)
 		end
 	end
 
 	local native_lock = write_lock
-	local native_staging = owned_staging_cleanup
-	if native_staging and (native_staging.released == true or _staging_cleanup_debt ~= native_staging
-		or native_staging.requested_path ~= path or native_staging.on_error ~= on_error) then native_staging = nil end
+	local owed_stage = _staging_cleanup_debt == owned_staging_cleanup and owned_staging_cleanup or nil
 	local lock_released, lock_release_err = release_cooperative_write_lock(write_lock)
 	if lock_released then write_lock = nil end
 	local receipt, retry_cleanup
 	if private then
-		if native_lock and (payload_published or unchanged_acknowledged or not lock_released or native_staging ~= nil) then
+		if native_lock and (payload_published or unchanged_acknowledged or not lock_released or owed_stage ~= nil) then
 			receipt = private_publication_receipt(path, resolved_path, symlink_chain, expected_source, content,
-				payload_published, not lock_released and native_lock or nil, native_staging, on_error, source_identity, unchanged_acknowledged, prior_identity, prior_verified)
-			-- The opaque receipt becomes the sole retry owner of this operation.
-			write_lock = nil
+				payload_published, not lock_released and native_lock or nil, owed_stage, on_error, source_identity, unchanged_acknowledged, prior_identity, prior_verified)
 		end
 	else
-		if not lock_released or (payload_published and (not ok or result ~= true))
-			or (owned_staging_cleanup ~= nil and _staging_cleanup_debt == owned_staging_cleanup and result ~= true) then
+		if not lock_released or payload_published or owed_stage ~= nil then
 			-- This private callback owns only this operation's lease and staging debt.
 			-- It never repeats publication or touches a successor's live source.
-			local settled, cleanup_group = false, nil
+			local cleanup_group = nil
 			retry_cleanup = function()
-				if settled then return true, nil, payload_published end
-				if write_lock ~= nil then
-					local released, detail = release_cooperative_write_lock(write_lock)
-					if released ~= true then return false, detail end
-					write_lock = nil
-				end
-				if cleanup_group ~= nil then
-					local released, detail = M.release_write_locks(cleanup_group)
-					if released ~= true then return false, detail end
-					cleanup_group = nil
-				end
-				if owned_staging_cleanup ~= nil and _staging_cleanup_debt == owned_staging_cleanup then
-					local group, acquired, acquire_err = M.acquire_write_locks({ owned_staging_cleanup.requested_path })
+				local released, detail = release_cooperative_write_lock(write_lock)
+				if released ~= true then return false, detail end
+				write_lock = nil
+				released, detail = M.release_write_locks(cleanup_group)
+				if released ~= true then return false, detail end
+				if owed_stage ~= nil and _staging_cleanup_debt == owed_stage then
+					local group, acquired, acquire_err = M.acquire_write_locks({ owed_stage.requested_path })
 					cleanup_group = group
 					if acquired ~= true then return false, acquire_err end
-					local called, cleaned, clean_err = pcall(release_staging_owner, owned_staging_cleanup, "publication retry")
-					local released, release_err = M.release_write_locks(cleanup_group)
-					if released == true then cleanup_group = nil end
+					local called, cleaned, clean_err = pcall(release_staging_owner, owed_stage, "publication retry")
+					local group_released, release_err = M.release_write_locks(cleanup_group)
 					if not called or cleaned ~= true then return false, tostring(called and clean_err or cleaned) end
-					if released ~= true then return false, release_err end
+					if group_released ~= true then return false, release_err end
 				end
-				settled = true
 				return true, nil, payload_published
 			end
 		end
@@ -2418,11 +2312,11 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 		return finish(false, tostring(result))
 	end
 	if not lock_released then
-		return finish(false, tostring(lock_release_err or "cooperative write lock release failed"))
+		return finish(false, tostring(lock_release_err))
 	end
 	if receipt and receipt.is_settled() ~= true then return finish(false, "private publication cleanup remains pending") end
 	if result == true then return finish(true, result_err) end
-	return finish(false, result_err or "atomic write failed")
+	return finish(false, result_err)
 end
 
 --- Writes content atomically through the canonical two-argument FileSystem port.
@@ -2586,7 +2480,7 @@ function M.exists(path)
 
 	-- Fallback: stat through test(1). Opening the path instead reported an
 	-- unreadable file as absent and blocked on a FIFO without a writer.
-	if path:find("\0", 1, true) or not hs or type(hs.execute) ~= "function" then
+	if path:find("\0") or not hs or type(hs.execute) ~= "function" then
 		Logger.error(LOG, "exists(): no metadata probe can classify the path.")
 		return false
 	end

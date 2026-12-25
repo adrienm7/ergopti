@@ -5055,7 +5055,6 @@ i18n = "menu.settings.disabled"
 platforms = ["hs"]
 unavailable = "hide"
 checked_when = ["llm_modifier_disabled_checked"]
-disabled_when = ["llm_modifier_ready"]
 
 [[menu.llm_modifier_picker_frame]]
 type = "check"
@@ -5064,7 +5063,6 @@ i18n = "menu.settings.no_modifier"
 platforms = ["hs"]
 unavailable = "hide"
 checked_when = ["llm_modifier_none_checked"]
-disabled_when = ["llm_modifier_ready"]
 
 [[menu.llm_modifier_picker_frame]]
 type = "list"

@@ -67,6 +67,23 @@ helpers.describe("vision service: starting", function()
 		end)
 	end)
 
+	helpers.it("reports the sweep of a single capture too", function()
+		Vision.with_service({ entries = { "capture-1700000000-3.png" } }, function(service, _, reported)
+			service.init({ cache_dir = Vision.CACHE })
+			helpers.assert_eq(reported(), { "start " .. MODULE, "info " .. MODULE, "success " .. MODULE })
+		end)
+	end)
+
+	helpers.it("refreshes what works for a caller that waits for nothing", function()
+		Vision.with_service({}, function(service, state)
+			service.init({ cache_dir = Vision.CACHE })
+			service.refresh_availability()
+			state.answer({ ok = true, capture = { ok = true }, ocr = { ok = false, reason = "no_ocr" } })
+			helpers.assert_eq(service.availability().capture, { ok = true })
+			helpers.assert_eq(service.availability().ocr, { ok = false, reason = "no_ocr" })
+		end)
+	end)
+
 	helpers.it("deletes the captures of an earlier run and nothing else", function()
 		local entries = { "capture-1700000000-3.png", "capture-1700000000-41.png", "capture-1700000000-5.png", "capture-x-3.png",
 			"template.png", "capture-1-2.png.bak", "my-capture-1-2.png", "." }

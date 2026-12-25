@@ -12,7 +12,7 @@
 --- 1. One boundary on both Lua drivers: the macOS and Linux remote backends
 ---    each carried a copy, and the copies had drifted on IPv6 zones and on
 ---    their refusal texts. This is the Linux copy, the one its vectors pin
----    (tests/unit/ai/engine/remote/test_api_remote_base_url.lua).
+---    (tests/unit/ai/engine/remote/api_remote/test_api_remote_base_url.lua).
 --- 2. The reason is privacy-safe: it never quotes the URL.
 --- ==============================================================================
 

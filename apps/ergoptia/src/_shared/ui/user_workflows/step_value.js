@@ -303,6 +303,23 @@
 		}
 	}
 
+	/**
+	 * Whether the host's answer is still for the step that asked: the step is one
+	 * of the workflow's, at any depth, and still runs the action asked about.
+	 * @param {{step: object, action: string}|null} asking
+	 * @param {{target: string}} result
+	 * @param {{steps: Array<object>}|undefined} workflow The one being edited.
+	 * @returns {boolean}
+	 */
+	function answers(asking, result, workflow) {
+		if (result.target !== asking?.action || asking.step.action !== result.target) return false;
+		let held = false;
+		eachStep(workflow?.steps ?? [], (step) => {
+			held ||= step === asking.step;
+		});
+		return held;
+	}
+
 	/** Drops what was typed for a step whose action changed. */
 	const forget = (step) => drafts.delete(step);
 
@@ -311,6 +328,7 @@
 		missing,
 		adopt,
 		needsApproval,
+		answers,
 		forget,
 		focusStep,
 		defaultValue

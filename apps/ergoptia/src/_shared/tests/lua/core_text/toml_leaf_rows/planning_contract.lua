@@ -49,6 +49,9 @@ local INLINE_AND_HEADERS = {
 	-- U+0001 is legal in a quoted name, so it cannot separate two segments.
 	{ "a control character in a name separates nothing", '["t\\u0001a"]\nb = { x = 1 }\n',
 		{ set(2, "t", "a", "b", "x") }, { "[t.a.b] x = 2" } },
+	{ "nor does U+0000, which a quoted name may hold too", '["t\\u0000a"]\nb = { x = 1 }\n',
+		{ set(2, "t", "a", "b", "x"), set(1, "t", "a\0b", "x y"), set(3, "t", "a", "b", "c") },
+		{ "[t.a.b] x = 2", "[t.a.b] c = 3", '[t] a\0b = { "x y" = 1 }' } },
 	{ "an assignment before any header is no inline container", "g = { x = 1 }\n[t]\nh = { x = 1 }\n",
 		{ set(2, "g", "x"), set(2, "t", "h", "x") }, { "[g] x = 2", "[t] h = { x = 2 }" } },
 	{ "an inline table under another header is not this one", "[u]\ng = { x = 1 }\n",

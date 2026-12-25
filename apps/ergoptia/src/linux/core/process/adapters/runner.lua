@@ -118,7 +118,9 @@ function M.run(program, args, options, callback)
 	if not refreshed or stopping then
 		claim.constructing = false
 		claims[claim] = nil
-		return stopping and false or reject("process supervision could not start")
+		-- A shutdown that began during the refresh is no failed start.
+		if stopping then return false end
+		return reject("process supervision could not start")
 	end
 	local called, operation = pcall(OwnedProcess.start, program, args, {
 		owner = "process_runner:" .. tostring(claim), timeout_ms = claim.timeout_ms,

@@ -187,9 +187,8 @@ end
 --- @param reason string|nil Stable refusal reason.
 --- @param reload function fn() admitting the runtime again in place.
 --- @param retry function fn() running the operation again.
---- @return boolean scheduled
 local function report(offer, ok, reason, reload, retry)
-	if not ok and reason == REASON.CANCELLED then return false end
+	if not ok and reason == REASON.CANCELLED then return end
 	local own = offer.texts[FAILED_TEXT_BY_REASON[reason]]
 	local message
 	if ok then message = i18n.get(offer.texts.done)
@@ -216,7 +215,6 @@ local function report(offer, ok, reason, reload, retry)
 		Logger.error(LOG, "The owned runtime %s result could not be shown to the user.", offer.name)
 		if ok then reload() end
 	end
-	return committed == true
 end
 
 -- The owner states that mean the capture admitted the installed runtime.

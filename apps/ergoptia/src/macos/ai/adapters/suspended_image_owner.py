@@ -354,6 +354,26 @@ class SuspendedImageOwner:
                 raise ImageRefusal("protocol")
             offset += count
 
+    def _request_cancel(self, deadline):
+        """Ask once, even at an expired deadline, then end the guardian's input.
+
+        Unlike ACTIVATE, a late CANCEL grants nothing, so its first write does not
+        wait on the clock. The guardian also cancels at the end of its input: an
+        unsent CANCEL leaves only the retirement to prove, which settle() does.
+        A malformed line met here stays recorded as protocol debt.
+        """
+        data = b"CANCEL\n"
+        try:
+            try:
+                sent = os.write(self.process.stdin.fileno(), data)
+            except BlockingIOError:
+                sent = 0
+            self._send(data[sent:], deadline)
+        except (OSError, ImageRefusal):
+            pass
+        finally:
+            self._close_stream("stdin")
+
     def _parse(self, raw):
         try:
             fields = raw.decode("ascii").split(" ")
@@ -584,12 +604,7 @@ class SuspendedImageOwner:
             return False
         deadline = time.monotonic() + timeout
         if self.process.stdin is not None:
-            try:
-                self._send(b"CANCEL\n", deadline)
-            except (BrokenPipeError, OSError):
-                pass
-            finally:
-                self._close_stream("stdin")
+            self._request_cancel(deadline)
         while self._eof != {"stdout", "stderr"}:
             try:
                 self._pump(deadline)

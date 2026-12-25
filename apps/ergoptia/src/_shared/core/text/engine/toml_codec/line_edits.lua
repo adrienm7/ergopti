@@ -53,11 +53,12 @@ end
 
 --- Renders new tables, one blank line above each.
 --- @param tables table Array of `{ section, rows }`.
+--- @param eol string Line break of each added line.
 --- @return string text
-local function render_tables(tables)
+local function render_tables(tables, eol)
 	local parts = {}
 	for _, entry in ipairs(tables) do
-		parts[#parts + 1] = "\n[" .. entry.section .. "]\n" .. table.concat(entry.rows)
+		parts[#parts + 1] = eol .. "[" .. entry.section .. "]" .. eol .. table.concat(entry.rows)
 	end
 	return table.concat(parts)
 end
@@ -67,10 +68,11 @@ end
 --- @param edits table `replaced` (line index to its new bytes), `removed` (line
 ---   index to true), `added` (line index to the complete lines below it),
 ---   `tables` (array of `{ section, rows }`, rows being complete lines) and
+---   `eol` (line break of the added lines),
 ---   `list_path` (decoded path of a list whose records must keep their bytes, or nil).
 --- @return string document
 function M.apply(scan, edits)
-	local tables = render_tables(edits.tables)
+	local tables = render_tables(edits.tables, edits.eol)
 	local above = tables ~= "" and last_list_start(scan, edits.list_path) or nil
 	local out = {}
 	for index, line in ipairs(scan.lines) do
@@ -79,13 +81,13 @@ function M.apply(scan, edits)
 			-- The first line keeps its byte order mark in front of the document.
 			local bare = index == 1 and Bom.strip_prefix(text) or text
 			local joined = index == 1 or scan.lines[index - 1].text:find("^[ \t]*$") ~= nil
-			out[#out + 1] = text:sub(1, #text - #bare) .. tables:sub(joined and 2 or 1) .. "\n"
+			out[#out + 1] = text:sub(1, #text - #bare) .. tables:sub(joined and #edits.eol + 1 or 1) .. edits.eol
 			text = bare
 		end
 		if edits.replaced[index] then out[#out + 1] = edits.replaced[index]
 		elseif not edits.removed[index] then out[#out + 1] = text .. line.eol end
 		if edits.added[index] then
-			if line.eol == "" then out[#out + 1] = "\n" end
+			if line.eol == "" then out[#out + 1] = edits.eol end
 			out[#out + 1] = table.concat(edits.added[index])
 		end
 	end

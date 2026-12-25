@@ -61,6 +61,14 @@ local function register_tables(helpers)
 		end
 	end)
 
+	it("(toml-line-breaks) appends to a CRLF file with CRLF lines", function()
+		local n = HEADER .. 'backend = "n"\nname = "N"\n'
+		for _, source in ipairs({ block("a"), (block("a"):gsub("\n$", "")) }) do
+			local crlf = source:gsub("\n", "\r\n")
+			eq(edit(crlf, { rows_of(crlf)[1], fresh("n", "N") }, "reclist-crlf"), ((block("a") .. n):gsub("\n", "\r\n")))
+		end
+	end)
+
 	it("appends after an opaque last record whose line is not ended", function()
 		local bad = HEADER .. "backend = 'x'\nname = ''"
 		local n = HEADER .. 'backend = "n"\nname = "N"\n'
@@ -142,27 +150,29 @@ local function register_last_check(helpers)
 	local refuses = Builders.refuses(helpers)
 
 	it("refuses its own result when the decoder does not read the wanted fields in it", function()
-		-- The decoder ignores the line holding a lone carriage return, the scanner
-		-- edits the token it finds there: the rename would silently do nothing.
-		for field, lines in pairs({ name = "name = 'A'\nname = 'A'\rbackend = 'a'\n", backend = "backend = 'a'\nbackend = 'a'\rname = 'A'\n" }) do
-			local source = HEADER .. lines
-			local rows = rows_of(source)
-			rows[1][field] = "wanted"
-			refuses("saved model candidate differs from its requested owned fields or source kinds", "an edit of " .. field, edit, source, rows,
-				"reclist-last-check")
+		for _, row in ipairs({ fresh("a", "wanted"), fresh("wanted", "A") }) do
+			local source, rows = block("a"), rows_of(block("a"))
+			rows[1].backend, rows[1].name = row.backend, row.name
+			local written = edit(source, rows, "reclist-last-check")
+			Builders.misread(written, source, function()
+				refuses("saved model candidate differs from its requested owned fields or source kinds", "an edit read back as the old text",
+					edit, source, rows, "reclist-last-check")
+			end)
 		end
 	end)
 
 	it("refuses its own result when an addition changes how an earlier record reads", function()
-		-- A new record ends the line before it, which turns a lone carriage return
-		-- into a line end the decoder knows: it then reads a line it had ignored.
-		local wanted = fresh("n", "N")
-		local known = HEADER .. "backend = 'b'\nname = 'B'\nx = '1'\r[zone]\n"
-		refuses("saved model candidate differs from its requested owned fields or source kinds", "a new field of a kept record", edit, known,
-			{ rows_of(known)[1], wanted }, "reclist-last-check")
-		local opaque = HEADER .. "\rbackend = 'a'\n\nname = 'A'\r[zone]\n"
-		refuses("saved model candidate changed an opaque invalid record", "an invalid record that turns valid", edit, opaque, { wanted },
-			"reclist-last-check")
+		local wanted, added = fresh("n", "N"), HEADER .. 'backend = "n"\nname = "N"\n'
+		local known = block("b")
+		Builders.misread(known .. added, block("b", "x = '1'\n") .. added, function()
+			refuses("saved model candidate differs from its requested owned fields or source kinds", "a new field of a kept record", edit, known,
+				{ rows_of(known)[1], wanted }, "reclist-last-check")
+		end)
+		local opaque = HEADER .. "backend = 'a'\nname = ''\n"
+		Builders.misread(opaque .. added, block("a") .. added, function()
+			refuses("saved model candidate changed an opaque invalid record", "an invalid record that turns valid", edit, opaque, { wanted },
+				"reclist-last-check")
+		end)
 	end)
 end
 

@@ -1,0 +1,74 @@
+/* apps/video/src/common/styles/theme.css */
+
+/* The film's look: the navy ground, the gradient of the product names and the
+   inks, surfaces and accents its scenes read. Each colour derives from a hue
+   below; white is the ink of all of them. */
+@layer film {
+	:root {
+		--navy-hue: 220;
+		--navy-end-hue: 207;
+		--navy-start-hue: 205;
+		--name-azure-hue: 209.36;
+		--name-aqua-hue: 184.97;
+		--name-lavender-hue: 219.68;
+		--name-orchid-hue: 300.79;
+		--name-rose-hue: 0;
+	}
+
+	html {
+		font-size: clamp(0.875rem, 0.3vw + 0.875rem, 1.125rem);
+	}
+
+	html,
+	body,
+	.bg-blue {
+		background: linear-gradient(
+			45deg,
+			hsl(var(--navy-start-hue) 100% 5%) 0%,
+			hsl(var(--navy-hue) 100% 10%) 30%,
+			hsl(var(--navy-hue) 100% 20%) 60%,
+			hsl(var(--navy-end-hue) 100% 20%) 100%
+		);
+		background-attachment: fixed;
+		color: hsl(var(--navy-hue) 0% 100%);
+	}
+
+	.namecolor {
+		/* Room above and below for the clipped gradient, whose ends reach half
+		   an em past the name. */
+		background-clip: text;
+		background-image: linear-gradient(
+			to right,
+			hsl(var(--name-azure-hue) 100% 81.57%) 0%,
+			hsl(var(--name-aqua-hue) 100% 64.51%) 30%,
+			hsl(var(--name-lavender-hue) 100% 87.84%) 50%,
+			hsl(var(--name-orchid-hue) 100% 85.1%) 70%,
+			hsl(var(--name-rose-hue) 100% 86.67%) 100%
+		);
+		background-position: center;
+		background-size: calc(100% + 1em) 100%;
+		margin-block: -0.5em;
+		padding-block: 0.5em;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.ep-root {
+		--accent-blue-hue: 198.75;
+		--accent-cyan-hue: 184.98;
+		--family-ia-hue: 339.77;
+		--accent-blue: hsl(var(--accent-blue-hue) 100% 74.9%);
+		--accent-cyan: hsl(var(--accent-cyan-hue) 98.19% 43.33%);
+		--family-ia: hsl(var(--family-ia-hue) 81.9% 58.82%);
+		--ink: hsl(var(--navy-hue) 0% 100%);
+		--ink-soft: rgb(from var(--ink) r g b / 92%);
+		--ink-faint: rgb(from var(--ink) r g b / 88%);
+		--surface: rgb(from var(--ink) r g b / 4%);
+		--surface-strong: rgb(from var(--ink) r g b / 7%);
+		--border: rgb(from var(--ink) r g b / 10%);
+		--border-strong: rgb(from var(--ink) r g b / 18%);
+
+		color: var(--ink);
+		font-feature-settings: 'cv11', 'ss01';
+		overflow-x: clip;
+	}
+}

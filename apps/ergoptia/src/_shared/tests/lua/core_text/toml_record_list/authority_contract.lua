@@ -163,10 +163,13 @@ local function register_origins(helpers)
 	end)
 
 	it("refuses a row of a source whose list has no sure place", function()
-		-- The decoder reads this list, the scanner cannot place it.
-		local unaddressable = "[llm.models]\nuser_models = [1]\r\"user_models\" = [{ backend = 'a', name = 'Z' }]\n"
-		local row = LeafRows.decode_source(unaddressable).llm.models.user_models[1]
-		refuses("saved model source origin is stale", "an unaddressable origin", Records.prepare, block("a"), { row }, "reclist-unplaced")
+		-- The decoder reads two records, the scanner places one.
+		local source = block("a", "# old\n")
+		local row = LeafRows.decode_source(source).llm.models.user_models[1]
+		row.name = "Z"
+		Builders.misread(source, source .. block("b"), function()
+			refuses("saved model source origin is stale", "an unaddressable origin", Records.prepare, block("a"), { row }, "reclist-unplaced")
+		end)
 	end)
 end
 

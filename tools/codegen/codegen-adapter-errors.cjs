@@ -59,6 +59,11 @@ function entries(vocabulary) {
 			typeof entry.description === 'string' && entry.description.trim() !== '',
 			`adapter_errors.${id}: a description is required`
 		);
+		// It is written after `--`: a second line would be read as Lua code.
+		assert(
+			!/[\r\n]/.test(entry.description),
+			`adapter_errors.${id}: the description must be one line`
+		);
 		assert(
 			Array.isArray(vocabulary[entry.kind]) && vocabulary[entry.kind].includes(id),
 			`adapter_errors.${id}: not a member of the closed ${entry.kind} enum`

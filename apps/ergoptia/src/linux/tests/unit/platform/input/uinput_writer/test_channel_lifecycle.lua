@@ -122,19 +122,23 @@ end
 
 --- Runs one operation while each call it makes tries everything else.
 local function reserved_during(session, message, operations, body, capability)
-	local entered = 0
+	local entered, failure = 0, nil
 	for _, operation in ipairs(operations) do
 		session.always(operation, function(default)
 			entered = entered + 1
-			assert_reserved(session, message .. " during " .. operation)
-			if capability then
+			-- The Writer protects its calls: a failure in here would be swallowed.
+			local held, detail = pcall(function()
+				assert_reserved(session, message .. " during " .. operation)
+				if not capability then return end
 				helpers.assert_eq(session.writer.close_owned(capability), false, message .. ": close_owned")
 				helpers.assert_eq(session.writer.emit_owned(capability, 31, 1), false, message .. ": emit_owned")
-			end
+			end)
+			if not held then failure = failure or detail end
 			return default
 		end)
 	end
 	helpers.assert_eq(body(), true, message)
+	assert(not failure, failure)
 	for _, operation in ipairs(operations) do session.always(operation, nil) end
 	helpers.assert_true(entered >= #operations, message .. " made no call")
 	session.check()

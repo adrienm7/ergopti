@@ -95,7 +95,7 @@ local _deferred_unresolved_reason = nil
 --- @param func_name string Name of the calling function (for the error log).
 --- @return boolean True if dependencies are ready, false otherwise.
 local function require_state(func_name)
-	return InitGuard.ready(Logger, LOG, _core_llm and _get_llm_enabled, func_name, "M.init()", "dependencies not initialized")
+	return InitGuard.ready(Logger, LOG, _core_llm, func_name, "M.init()", "dependencies not initialized")
 end
 
 --- Cancels the exact warmup timer without losing a refused native handle.
@@ -116,7 +116,7 @@ local function cancel_warmup_timer(context, allow_callback_owner)
 		-- stop()/running() may synchronously install a successor.  Proving the
 		-- captured owner settled does not prove that successor settled too.
 		if _warmup_timer ~= nil and _warmup_timer ~= owned then return false end
-		if _warmup_timer == owned then _warmup_timer = nil end
+		_warmup_timer = nil
 		return true
 	end
 	Logger.error(LOG, "%s: warmup timer cleanup remains pending — %s.",
@@ -142,30 +142,23 @@ end
 --- a refusal here therefore identifies a broken adapter contract, not a branch
 --- where acquiring an overlapping fallback timer would be safe.
 --- @param owned table Exact TimerScheduler handle.
---- @param my_gen integer Retry-chain generation.
---- @param continuation function Continuation to run after settlement.
---- @return boolean registered
-local function observe_warmup_timer_settlement(owned, my_gen, continuation)
-	if type(owned) ~= "table" or type(continuation) ~= "function" then return false end
-	if _warmup_settlement_observers[owned] == true then return true end
-	if type(TimerScheduler.onSettled) ~= "function" then return false end
+--- @param continuation function Continuation to run after settlement; it drops itself
+---   when its retry chain was superseded.
+local function observe_warmup_timer_settlement(owned, continuation)
+	if _warmup_settlement_observers[owned] == true then return end
 	_warmup_settlement_observers[owned] = true
 	local ok, registered_or_err = xpcall(function()
 		return TimerScheduler.onSettled(owned, function()
 			_warmup_settlement_observers[owned] = nil
 			if _warmup_timer == owned then _warmup_timer = nil end
-			run_warmup_callback("Warmup timer settlement continuation", function()
-				if my_gen == _warmup_gen then continuation() end
-			end)
+			run_warmup_callback("Warmup timer settlement continuation", continuation)
 		end)
 	end, debug.traceback)
 	if not ok or registered_or_err ~= true then
 		_warmup_settlement_observers[owned] = nil
 		Logger.error(LOG, "Warmup timer settlement observer failed — %s.",
 			tostring(registered_or_err))
-		return false
 	end
-	return true
 end
 
 --- Reads the live LLM enable gate without letting a dependency throw escape.
@@ -241,8 +234,6 @@ function M.schedule_warmup_with_retry(reason)
 	--- @return boolean committed True only when the native timer was armed.
 	local function arm_attempt(delay, current_interval)
 		if my_gen ~= _warmup_gen then return false end
-		if cancel_warmup_timer("warmup retry acquisition", true) ~= true then return false end
-
 		local candidate
 		local authorized = false
 		local delivery_attempted = false
@@ -256,7 +247,7 @@ function M.schedule_warmup_with_retry(reason)
 					-- The adapter fences a fired one-shot before delivery, but the native
 					-- stop may still refuse. Never acquire its successor over that debt.
 					if cancel_warmup_timer("warmup timer completion", true) ~= true then
-						observe_warmup_timer_settlement(candidate, my_gen, function()
+						observe_warmup_timer_settlement(candidate, function()
 							try_warmup(current_interval)
 						end)
 					else
@@ -267,21 +258,14 @@ function M.schedule_warmup_with_retry(reason)
 		end, debug.traceback)
 		_warmup_acquisition_depth = _warmup_acquisition_depth - 1
 		candidate = handle_or_err
-		local acquisition_current = my_gen == _warmup_gen and _warmup_timer == nil
-		if type(candidate) == "table" and acquisition_current then
-			_warmup_timer = candidate
-		end
+		-- Every caller has released the previous timer, and none can be acquired
+		-- while this one is: the slot is free. A partial or stale candidate takes it
+		-- too, so that a refused rollback leaves it visible as the sole cleanup debt.
+		if type(candidate) == "table" then _warmup_timer = candidate end
 
 		if not schedule_ok or committed ~= true or type(candidate) ~= "table"
-			or delivery_attempted == true or acquisition_current ~= true then
-			if type(candidate) == "table" and _warmup_timer == nil then
-				-- Retain the exact partial/stale candidate while its native rollback
-				-- is attempted; refusal leaves it visible as the sole cleanup debt.
-				_warmup_timer = candidate
-			end
-			if _warmup_timer == candidate then
-				cancel_warmup_timer("warmup timer acquisition rollback")
-			end
+			or delivery_attempted == true or my_gen ~= _warmup_gen then
+			cancel_warmup_timer("warmup timer acquisition rollback")
 			Logger.error(LOG, "Warmup timer acquisition failed — %s.", tostring(handle_or_err))
 			return false
 		end
@@ -412,7 +396,6 @@ end
 function M.retry_deferred_warmup(source)
 	local reason = _deferred_unresolved_reason
 	if reason == nil then return true end
-	if not require_state("retry_deferred_warmup") then return false end
 	Logger.debug(LOG, "Replaying warmup deferred by '%s' after %s.", reason, tostring(source))
 	return M.schedule_warmup_with_retry(reason)
 end

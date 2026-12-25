@@ -46,10 +46,10 @@ local SIMPLE_ESCAPES = {
 -- =====================================
 
 --- Encodes one Unicode code point as UTF-8.
---- @param code integer Code point.
---- @return string|nil bytes, nil for a value outside Unicode.
+--- @param code integer Code point: four hexadecimal digits or a surrogate pair,
+---   so never outside Unicode.
+--- @return string bytes
 local function utf8_bytes(code)
-	if code < 0 or code > 0x10FFFF then return nil end
 	if code < 0x80 then return string.char(code) end
 	if code < 0x800 then
 		return string.char(0xC0 + math.floor(code / 0x40), 0x80 + code % 0x40)

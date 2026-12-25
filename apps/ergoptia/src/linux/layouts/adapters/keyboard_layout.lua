@@ -122,6 +122,11 @@ local _base = nil
 -- for diagnostics; nil until built or when the dump names no group.
 local _layout_name = nil
 
+-- The loaded dump and the 1-based group the two values above were read in, and
+-- the group of a later renewal whose labels nobody asked for yet: reading them
+-- parses the whole dump, which the keystroke that renews must not wait for.
+local _labelled_text, _labelled_group, _renewed_group = nil, nil, nil
+
 -- The spacing symbol of each dead keysym a layout puts on a key, for a label:
 -- a dead key types nothing on its own, so Keysym.to_char has no character for
 -- it, yet the key is labelled with its accent everywhere.
@@ -186,6 +191,31 @@ local function publish(built, receipt)
 end
 
 
+--- Reads the key labels and the layout's name in one group of a keymap.
+--- @param text string Keymap dump.
+--- @param group integer 1-based XKB group.
+--- @return table base evdev keycode → keysym name.
+--- @return table names Group index → layout name.
+local function labels_in(text, group)
+	return M.build_base(text, group), XkbKeymap.group_names(text)
+end
+
+--- Publishes the labels read in one group of a keymap.
+--- @param text string Keymap dump.
+--- @param group integer 1-based XKB group.
+--- @param base table From labels_in.
+--- @param names table From labels_in.
+local function publish_labels(text, group, base, names)
+	_labelled_text, _labelled_group, _renewed_group = text, group, nil
+	_base, _layout_name = base, names[group]
+end
+
+--- Reads the labels of the group the table was last renewed in, when due.
+local function follow_renewed_group()
+	if _renewed_group == nil then return end
+	publish_labels(_labelled_text, _renewed_group, labels_in(_labelled_text, _renewed_group))
+end
+
 -- New typing requests and readiness may renew the inverse after a native X11
 -- source change: a different group, or the same group with an identical
 -- server keymap (a slave-keyboard switch's new-keyboard notify, decided by the
@@ -217,11 +247,14 @@ local function typing_cohort()
 		if not selection_current() or type(built) ~= "table" or getmetatable(built) ~= nil or not receipt then return nil end
 		local count = TableUtil.count(built)
 		if count < MIN_PLAUSIBLE_ENTRIES then return nil end
+		local group = XkbCapture.inverse_receipt_group(receipt)
+		if not group then return nil end
 		local checked, current_receipt = pcall(inverse_current, receipt)
 		if not checked or current_receipt ~= true or not selection_current() then return nil end
 		local sealed, final = pcall(inverse_current, receipt, true)
 		if not sealed or final ~= true or not selection_current() then return nil end
 		publish(built, receipt)
+		_renewed_group = group ~= _labelled_group and group or nil
 		return _cohort
 	end)
 	typing_lookup = false
@@ -479,7 +512,7 @@ function M.refresh(override_path)
 	_selection_override = override_path
 	_refresh_epoch = _refresh_epoch + 1
 	local epoch = _refresh_epoch
-	_table, _base, _cohort, _layout_name = nil, nil, nil, nil
+	_table, _base, _cohort, _layout_name, _renewed_group = nil, nil, nil, nil, nil
 	Logger.start(LOG, "Resolving the active keyboard layout…")
 
 	local text, source = read_override(override_path), "override"
@@ -562,15 +595,13 @@ function M.refresh(override_path)
 		Logger.error(LOG, "Cannot read the active XKB group via %s — %s.", tostring(source), tostring(group_err))
 		return false
 	end
-	local base = M.build_base(text, group)
-	local names = XkbKeymap.group_names(text)
+	local base, names = labels_in(text, group)
 	local check = inverse_current
 	local ok, current = pcall(check, receipt)
 	if _refresh_epoch ~= epoch or XkbCapture.inverse_current ~= check or not ok or current ~= true then return false end
 	publish(built, receipt)
 	_source = source
-	_base = base
-	_layout_name = names[group]
+	publish_labels(text, group, base, names)
 	_reported_absent = false
 	Logger.success(LOG, "Layout resolved: \"%s\" (group %d of %d), %d typable character(s) via %s.",
 		_layout_name or "unnamed", group, math.max(TableUtil.count(names), group), count, tostring(source))
@@ -597,7 +628,9 @@ end
 --- loaded or the dump names no group (diagnostics only).
 --- @return string|nil
 function M.layout_name()
-	return current_cohort() and _layout_name or nil
+	if not current_cohort() then return nil end
+	follow_renewed_group()
+	return _layout_name
 end
 
 --- What produced the loaded keymap, or nil when none is loaded.
@@ -727,6 +760,7 @@ end
 --- @return table|nil { text = string, dead = boolean }; nil when no keymap is
 ---   loaded or the key types nothing printable.
 function M.base_symbol(keycode)
+	follow_renewed_group()
 	if not _base then return nil end
 	local keysym = _base[keycode]
 	if type(keysym) ~= "string" then return nil end
@@ -741,6 +775,7 @@ end
 --- @param text string|nil
 function M._load_keymap_for_test(text)
 	_refresh_epoch = _refresh_epoch + 1
+	_renewed_group = nil
 	if text == nil then
 		_table, _base, _cohort = nil, nil, nil
 	else

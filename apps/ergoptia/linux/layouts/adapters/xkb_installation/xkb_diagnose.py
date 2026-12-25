@@ -55,7 +55,6 @@ from desktop_activation import (  # noqa: E402
     xkeyboard_config_version,
 )
 from layout_package import (  # noqa: E402
-    DEFAULT_SYSTEM_ROOT,
     ERGOPTI_TYPE_NAME,
     EXIT_OK,
     InstallerRoots,
@@ -156,7 +155,7 @@ def command_output(command: list[str], timeout: int = 15) -> tuple[int | None, s
         return None, "commande introuvable"
     except (OSError, subprocess.TimeoutExpired) as error:
         return None, str(error)
-    return result.returncode, (result.stdout or "").strip()
+    return result.returncode, result.stdout.strip()
 
 
 def first_line(text: str) -> str:
@@ -328,14 +327,10 @@ def report_legacy(roots: InstallerRoots) -> None:
     ]
     for target in targets:
         mentions = count_mentions(target)
-        backups = (
-            sorted(
-                candidate.name
-                for candidate in target.parent.glob(f"{target.name}.*")
-                if candidate.name[len(target.name) + 1 :].isdigit()
-            )
-            if target.parent.is_dir()
-            else []
+        backups = sorted(
+            candidate.name
+            for candidate in target.parent.glob(f"{target.name}.*")
+            if candidate.name[len(target.name) + 1 :].isdigit()
         )
         state = "absent" if mentions is None else f"{mentions} ligne(s) mentionnant ergopti"
         item(str(target), f"{state}; sauvegardes : {', '.join(backups) or 'aucune'}")
@@ -364,27 +359,26 @@ def report_desktop_settings() -> None:
             item(f"kxkbrc {key}", output if code == 0 else f"échec (code {code})")
     else:
         item("kxkbrc", "kreadconfig absent (pas de KDE Plasma)")
-    if shutil.which("localectl"):
-        code, output = command_output(["localectl", "status"])
-        for line in output.splitlines():
-            if "X11" in line or "Keymap" in line:
-                item("localectl", line.strip())
-        # The persistent system keymap is a different thing from the session
-        # layout, and issue #84 came back through it: a machine still carrying
-        # `X11 Variant: Ergopti_v2_2_1` from an older release loads the OLD
-        # symbols, with no custom type, so Shift and AltGr are dead again.
-        stale = stale_x11_keymap(output, LayoutSpec(PACKAGE_NAME, PACKAGE_NAME))
-        if stale is not None:
-            pair = f"{stale.layout} + {stale.variant}" if stale.variant else stale.layout
-            item(
-                "localectl (obsolete)",
-                f"le clavier systeme pointe encore sur {pair} : ancienne installation "
-                "Ergopti, ses couches Shift/AltGr sont mortes",
-            )
-            item(
-                "  correction",
-                f"sudo localectl set-x11-keymap {PACKAGE_NAME} pc105 {PACKAGE_NAME}",
-            )
+    code, output = command_output(["localectl", "status"])
+    for line in output.splitlines():
+        if "X11" in line or "Keymap" in line:
+            item("localectl", line.strip())
+    # The persistent system keymap is a different thing from the session
+    # layout, and issue #84 came back through it: a machine still carrying
+    # `X11 Variant: Ergopti_v2_2_1` from an older release loads the OLD
+    # symbols, with no custom type, so Shift and AltGr are dead again.
+    stale = stale_x11_keymap(output, LayoutSpec(PACKAGE_NAME, PACKAGE_NAME))
+    if stale is not None:
+        pair = f"{stale.layout} + {stale.variant}" if stale.variant else stale.layout
+        item(
+            "localectl (obsolete)",
+            f"le clavier systeme pointe encore sur {pair} : ancienne installation "
+            "Ergopti, ses couches Shift/AltGr sont mortes",
+        )
+        item(
+            "  correction",
+            f"sudo localectl set-x11-keymap {PACKAGE_NAME} pc105 {PACKAGE_NAME}",
+        )
     if shutil.which("setxkbmap") and os.environ.get("DISPLAY"):
         code, output = command_output(["setxkbmap", "-query"])
         summary = (
@@ -404,7 +398,7 @@ def report_desktop_settings() -> None:
     if compose.is_file():
         for line in compose.read_text(encoding="utf-8", errors="replace").splitlines():
             if "include" in line or "Ergopti" in line:
-                item("  ", line.strip())
+                item("", line.strip())
 
 
 def report_compilation(roots: InstallerRoots) -> None:
@@ -480,7 +474,7 @@ def report_compilation(roots: InstallerRoots) -> None:
                 check=False,
                 env=environment,
             )
-            listing = result.stdout or ""
+            listing = result.stdout
         except (OSError, subprocess.TimeoutExpired) as error:
             listing = f"xkbcli list : {error}"
         matches = [line.strip() for line in listing.splitlines() if "ergopti" in line.lower()]
@@ -509,8 +503,6 @@ def main(argv: list[str]) -> int:
     guarded("Réglages de bureau", report_desktop_settings)
     guarded("Compilation des dispositions installées", lambda: report_compilation(roots))
     print("\n===== Fin du diagnostic =====")
-    if roots.system_root != DEFAULT_SYSTEM_ROOT and not roots.sandboxed:
-        item("Note", "racine XKB non standard")
     return EXIT_OK
 
 

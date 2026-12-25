@@ -13,6 +13,7 @@ local M = {}
 
 local PRIORITY_DEFAULT, PRIORITY_DEFAULT_IDLE = 0, 200
 local IO_IN = 1
+local _, native_ffi = pcall(require, "ffi")
 local SESSION_BUS = 2
 local NO_AUTO_START = 1
 local MAX_DISPATCHES = 5000
@@ -103,7 +104,11 @@ local function main_loop(world, symbols)
 		return add("g_unix_fd_add", { priority = PRIORITY_DEFAULT, run = function() return callback(descriptor, conditions, nil) end,
 			ready = function() return conditions == IO_IN and world.readable(descriptor) end })
 	end
-	function symbols.g_main_loop_new() return world.ledger.take("main loop", loop) end
+	function symbols.g_main_loop_new()
+		-- A NULL pointer is a true value in LuaJIT, unlike nil.
+		if world.answers.main_loop == false then return native_ffi.new("void *") end
+		return world.ledger.take("main loop", loop)
+	end
 	function symbols.g_main_loop_unref(owned) world.ledger.drop("main loop", owned) end
 	function symbols.g_main_loop_quit(owned)
 		if owned ~= loop then error("a main loop is required", 2) end

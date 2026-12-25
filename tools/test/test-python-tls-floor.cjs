@@ -59,7 +59,11 @@ assert.deepStrictEqual(
 	[1]
 );
 
-const files = execFileSync('git', ['ls-files', '-z', '--', '*.py'], { cwd: ROOT, encoding: 'utf8' })
+const files = execFileSync('git', ['ls-files', '-z', '--', '*.py'], {
+	maxBuffer: 64 * 1024 * 1024,
+	cwd: ROOT,
+	encoding: 'utf8'
+})
 	.split('\0')
 	.filter(Boolean);
 assert.ok(files.length > 0, 'git lists the tracked Python files');

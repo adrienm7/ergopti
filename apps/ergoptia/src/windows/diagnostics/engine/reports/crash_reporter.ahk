@@ -403,7 +403,7 @@ _CrashReport_ReservedPaths() {
 ; @param Timestamp {String} "YYYY-MM-DDTHH:MM:SSZ".
 ; @return {String} "YYYY-MM-DDTHH-MM-SSZ".
 _CrashReport_Stem(Timestamp) {
-	if !RegExMatch(Timestamp, "^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+	if !RegExMatch(Timestamp, "D)^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 		throw ValueError("A crash report timestamp is YYYY-MM-DDTHH:MM:SSZ, got '" . Timestamp . "'.")
 	return StrReplace(Timestamp, ":", "-")
 }
@@ -420,7 +420,7 @@ _CrashReport_FileName(Stem, Attempt := 1) {
 ; @param Name {String} File name without directory.
 ; @return {Map|Integer} { stem, attempt }, 0 when the name is not a report name.
 _CrashReport_ParseName(Name) {
-	if !RegExMatch(Name, "^(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z)(?:-([0-9]+))?\.json$", &Match)
+	if !RegExMatch(Name, "D)^(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z)(?:-([0-9]+))?\.json$", &Match)
 		return 0
 	if (Match[2] == "")
 		return Map("stem", Match[1], "attempt", 1)

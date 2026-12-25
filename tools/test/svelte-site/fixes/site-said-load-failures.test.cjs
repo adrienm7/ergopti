@@ -93,7 +93,8 @@ function sitePage(attributes = []) {
 	})
 		.on('.themes', themes)
 		.on('.settings', dialog)
-		.on('.settings-button', new Element('button'));
+		.on('.settings-button', new Element('button'))
+		.on('.language', new Element('details'));
 	const script = run('site.js', {
 		window: {},
 		document,

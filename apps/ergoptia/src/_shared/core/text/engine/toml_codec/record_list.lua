@@ -12,6 +12,7 @@ local Codec = require("core.text.engine.toml_codec.codec")
 local Scanner = require("core.text.engine.toml_codec.record_scanner")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Bom = require("core.text.engine.toml_codec.bom")
+local LineBreaks = require("core.text.engine.toml_codec.line_breaks")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
 local Models = require("settings.engine.publication.user_models")
 local ConfigKeys = require("settings.engine.keys")
@@ -64,6 +65,24 @@ local function field_spans(source, scan, starts, header)
 	return fields
 end
 
+--- Whether a record of another source image holds the same bytes. Line breaks
+--- after a record separate it from the next table: the writer adds one before a
+--- section it appends, which would otherwise extend a last record.
+--- @param element table Captured record of the current image.
+--- @param prior table Captured record at the same position of the prior image.
+--- @return boolean same
+local function same_record(element, prior)
+	if element.raw == prior.raw then return true end
+	return element.raw:gsub("[\r\n]+$", "") == prior.raw:gsub("[\r\n]+$", "")
+end
+
+--- Whether a header ends the record before it: the next record, or another table.
+--- @param segments table|nil Decoded path, nil when the header has no readable one.
+--- @return boolean
+local function ends_record(segments)
+	return not segments or same(segments, Models.PATH) or not prefix(Models.PATH, segments)
+end
+
 --- Captures canonical physical list records without granting write authority.
 --- @param source string Exact source bytes.
 --- @return table|nil capture Actual list shape and physical member boundaries.
@@ -77,11 +96,11 @@ function M.capture(source)
 	local starts = offsets(scan)
 	local result = { source = source, rows = rows, shapes = shapes, elements = {} }
 	for position, header in ipairs(scan.headers) do
-		if header.array and same(header.segments, Models.PATH) then
+		if header.array and header.segments and same(header.segments, Models.PATH) then
 			local last = #source
 			for next_index = position + 1, #scan.headers do
 				local next_header = scan.headers[next_index]
-				if same(next_header.segments, Models.PATH) or not prefix(Models.PATH, next_header.segments) then
+				if ends_record(next_header.segments) then
 					last = starts[next_header.index] - 1
 					break
 				end
@@ -186,7 +205,7 @@ local function map_rows(capture, desired, path)
 			local unchanged = okay and prior and not prior.obsolete and prior.kind == capture.kind and #prior.elements == #capture.elements
 			if unchanged then
 				for index, element in ipairs(prior.elements) do
-					if element.raw ~= capture.elements[index].raw then unchanged = false; break end
+					if not same_record(capture.elements[index], element) then unchanged = false; break end
 				end
 			end
 			if unchanged then selected = origin.path[#origin.path] end
@@ -303,6 +322,7 @@ local function end_lines(capture, kept)
 	-- record or a foreign line written after it needs that line ended, also
 	-- when the record returns from an earlier removal.
 	local final_element = capture.elements[#capture.elements]
+	local eol = LineBreaks.added(capture.source)
 	local list_end = final_element and final_element.last or capture.insert - 1
 	for position, entry in ipairs(kept) do
 		local following = kept[position + 1]
@@ -312,7 +332,7 @@ local function end_lines(capture, kept)
 		if entry.original then followed = following and not following.original
 		else followed = following or list_end < #capture.source end
 		if followed and entry.raw:sub(-1) ~= "\n" then
-			entry.raw, entry.ending = entry.raw .. "\n", "\n"
+			entry.raw, entry.ending = entry.raw .. eol, eol
 		end
 	end
 end
@@ -364,7 +384,8 @@ local function render(capture, desired, mapping, removed)
 	for _, row in ipairs(new_rows) do
 		local raw
 		if capture.kind == "aot" then
-			raw = "[[llm.models.user_models]]\nbackend = " .. Codec.encode_value(row.backend) .. "\nname = " .. Codec.encode_value(row.name) .. "\n"
+			raw = table.concat({ "[[llm.models.user_models]]", "backend = " .. Codec.encode_value(row.backend),
+				"name = " .. Codec.encode_value(row.name), "" }, LineBreaks.added(capture.source))
 		else raw = "{ backend = " .. Codec.encode_value(row.backend) .. ", name = " .. Codec.encode_value(row.name) .. " }" end
 		kept[#kept + 1] = { row = row, raw = raw }
 	end
@@ -394,7 +415,7 @@ local function matching_capture(operation, candidate)
 		and #capture.elements == #operation.capture.elements,
 		"another update collides with the saved model source owner")
 	for index, element in ipairs(capture.elements) do
-		assert(element.raw == operation.capture.elements[index].raw, "another update changed a saved model physical record")
+		assert(same_record(element, operation.capture.elements[index]), "another update changed a saved model physical record")
 	end
 	if capture.kind == "array" then
 		assert(candidate:sub(capture.first, capture.last) == operation.source:sub(operation.capture.first, operation.capture.last),
@@ -420,7 +441,7 @@ local function validate_rendered(content, kept, desired, mapping, original)
 				and capture.rows[index].name == wanted.name and extras(capture.rows[index]) == extras(wanted),
 				"saved model candidate differs from its requested owned fields or source kinds")
 		else
-			assert(not capture.elements[index].valid and capture.elements[index].raw == original.elements[element.original].raw .. element.ending,
+			assert(not capture.elements[index].valid and same_record(capture.elements[index], original.elements[element.original]),
 				"saved model candidate changed an opaque invalid record")
 		end
 	end
@@ -457,7 +478,9 @@ function M.acknowledge(row, encoded)
 			end
 		end
 	end
-	for index, element in ipairs(operation.capture.elements) do
+	-- The removed bytes are the candidate's: they end with the line break that
+	-- separates them from a section the same batch appended.
+	for index, element in ipairs(operation.applied_capture.elements) do
 		if element.valid and not retained[index] then
 			local before = #operation.kept + 1
 			-- A record returned by this same save stands before the source record

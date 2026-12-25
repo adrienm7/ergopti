@@ -424,26 +424,35 @@ local function port_from_config(config, context)
 	return port, path, nil
 end
 
+--- Splits a base URL after its host. A bracketed IPv6 literal is one host: its
+--- own colons never separate a port.
+--- @param base_url string
+--- @return string|nil scheme "http://" or "https://", nil without a host.
+--- @return string|nil host
+--- @return string|nil rest Port, path and query, as written.
+local function split_host(base_url)
+	local scheme, host, rest = base_url:match("^(https?://)(%[[^%]]+%])(.*)$")
+	if scheme then return scheme, host, rest end
+	return base_url:match("^(https?://)([^/:%[]+)(.*)$")
+end
+
 --- Replaces the port, and when asked the host, of a catalogue base URL.
 --- @param base_url string "http://127.0.0.1:8000/v1".
 --- @param port number
 --- @param host string|nil Host literal, nil to keep the catalogue's.
 --- @return string
 function M.with_port(base_url, port, host)
-	local scheme, old_host, rest = base_url:match("^(https?://)(%[[^%]]+%]):%d+(.*)$")
-	if not scheme then scheme, old_host, rest = base_url:match("^(https?://)([^/:]+):%d+(.*)$") end
-	if not scheme then
-		scheme, old_host, rest = base_url:match("^(https?://)([^/:]+)(.*)$")
-		assert(scheme, "catalogue base_url has no host: " .. tostring(base_url))
-	end
-	return scheme .. (host or old_host) .. ":" .. tostring(port) .. rest
+	local scheme, old_host, rest = split_host(base_url)
+	assert(scheme, "catalogue base_url has no host: " .. tostring(base_url))
+	return scheme .. (host or old_host) .. ":" .. tostring(port) .. (rest:match("^:%d+(.*)$") or rest)
 end
 
 --- Reads the catalogue default port of a base URL.
 --- @param base_url string
 --- @return number
 function M.default_port(base_url)
-	local port = valid_port(base_url:match("^https?://[^/]-:(%d+)"))
+	local _, _, rest = split_host(base_url)
+	local port = valid_port(rest and rest:match("^:(%d+)"))
 	assert(port, "catalogue base_url names no port: " .. tostring(base_url))
 	return port
 end
@@ -472,26 +481,6 @@ resolve_config = function(result, descriptor, base_url, context)
 	result.needs_listeners = true
 	result.detail = #problems > 0 and table.concat(problems, "; ") or nil
 	return result
-end
-
---- Reads the API key the server's own settings file requires (key_key): a
---- server started with authentication answers 401 to a keyless probe, and
---- the user never typed a key the server already holds (oMLX auth.api_key).
---- The key is only returned, never put in the result's detail nor logged.
---- @param descriptor table From M.descriptor.
---- @param context table { os, home, read_file, decode_json }.
---- @return string|nil key
-local function key_from_configs(descriptor, context)
-	for _, config in ipairs(descriptor.config_files) do
-		local applies = false
-		for _, os_name in ipairs(config.os) do applies = applies or os_name == context.os end
-		if applies and config.key_key then
-			local root = read_config(config, context)
-			local key = root and dotted_value(root, config.key_key)
-			if type(key) == "string" and key ~= "" and not key:find("[%c%s]") then return key end
-		end
-	end
-	return nil
 end
 
 --- Reads the API key the server's own settings file requires (key_key): a

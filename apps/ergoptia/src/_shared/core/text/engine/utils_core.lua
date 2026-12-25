@@ -75,15 +75,15 @@ end
 function M.get_common_prefix_utf8(s1, s2)
 	if type(s1) ~= "string" or type(s2) ~= "string" then return 0 end
 
-	-- The strict decoder ends at a malformed byte where the native iterator
-	-- raises, sometimes one character early: every runtime reports the same
+	-- The strict decoder raises on the malformed byte itself where a native
+	-- iterator can raise one character early: every runtime reports the same
 	-- prefix, the one agreed before that byte.
 	local next1, next2 = strict_utf8_lib.codes(s1), strict_utf8_lib.codes(s2)
 	local matched = 0
 	while true do
-		local _, c1 = next1()
-		local _, c2 = next2()
-		if c1 == nil or c1 ~= c2 then return matched end
+		local ok1, _, c1 = pcall(next1)
+		local ok2, _, c2 = pcall(next2)
+		if not (ok1 and ok2) or c1 == nil or c1 ~= c2 then return matched end
 		matched = matched + 1
 	end
 end
@@ -631,7 +631,8 @@ function M.trig_upper(s)
 	if cached then return cached end
 
 	local results = {""}
-	for c in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+	-- Any byte starts a unit: one that forms no character stays as it is.
+	for c in s:gmatch(".[\128-\191]*") do
 		local map_val = M.UPPER_TRIGGERS[c]
 		local uppers = {}
 

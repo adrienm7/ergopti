@@ -96,7 +96,6 @@ function M.unescape_body(value, allow_newlines)
 		local byte = value:byte(index)
 		if byte == 0x5C then
 			local escape = value:sub(index + 1, index + 1)
-			if escape == "" then return nil end
 			if escape == '"' then
 				out[#out + 1] = '"'
 				index = index + 2
@@ -109,9 +108,8 @@ function M.unescape_body(value, allow_newlines)
 			elseif escape == "u" or escape == "U" then
 				local width = escape == "u" and 4 or 8
 				local hex = value:sub(index + 2, index + 1 + width)
-				if #hex ~= width or not hex:match("^" .. string.rep("%x", width) .. "$") then
-					return nil
-				end
+				-- The slice is never longer than the width, so a match is the whole of it.
+				if not hex:match(string.rep("%x", width)) then return nil end
 				local codepoint = tonumber(hex, 16)
 				if not is_unicode_scalar(codepoint) then return nil end
 				local ok_char, decoded = pcall(utf8_lib.char, codepoint)

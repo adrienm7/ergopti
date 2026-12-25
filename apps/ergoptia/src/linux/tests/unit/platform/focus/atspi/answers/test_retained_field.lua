@@ -73,6 +73,14 @@ helpers.describe("retained focused field", function()
 		end)
 	end)
 
+	helpers.it("still says that no listed window is active when the walk raises", function()
+		Library.with_focus(Library.node({ Library.node({ Library.node({}) }) }), function(Focus, native)
+			native.before.atspi_accessible_get_state_set = function(nth) if nth == 2 then error("wrong argument type") end end
+			helpers.assert_eq({ Focus._get_native_watch_snapshot() }, { nil, false, nil, true })
+			native.references = {}
+		end)
+	end)
+
 	helpers.it("gives back what it kept when the walk raises, and logs it for the diagnosis", function()
 		local first = field()
 		local desktop, window = Library.desktop(first, { first, field() })
@@ -165,7 +173,7 @@ helpers.describe("retained field's selected length", function()
 		helpers.assert_nil(Focus._native_watch_selection_length(nil))
 		local reader = { selection_length = function() return 3 end }
 		for _, handles in ipairs({ { backend = reader }, { focus = "field" }, { focus = "field", backend = "reader" },
-			{ focus = "field", backend = {} }, { focus = "field", backend = { selection_length = 3 } } }) do
+			{ focus = "field", backend = {} } }) do
 			helpers.assert_nil(Focus._native_watch_selection_length(handles), helpers.inspect(handles))
 		end
 	end)

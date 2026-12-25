@@ -36,6 +36,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from application_logs import read_logs  # noqa: E402
 from local_github import HOSTS, NEW_TAG, command, prepare_github, serve  # noqa: E402
 from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
@@ -193,12 +194,6 @@ def digest(file):
         return hashlib.sha256(file.read_bytes()).hexdigest()
     except OSError:
         return None
-
-
-def read_logs(profile):
-    """Return everything the application logged for this profile."""
-    logs = sorted(profile.rglob("*.log"), key=lambda log: log.stat().st_mtime)
-    return "\n".join(log.read_text(encoding="utf-8", errors="replace") for log in logs)
 
 
 def judge(observed):

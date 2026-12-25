@@ -11,6 +11,7 @@
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Bom = require("core.text.engine.toml_codec.bom")
+local LineBreaks = require("core.text.engine.toml_codec.line_breaks")
 local BasicString = require("core.text.engine.toml_codec.basic_string")
 local SourceMemo = require("core.text.engine.toml_codec.source_memo")
 local TableUtil = require("core.text.engine.table_util")
@@ -482,7 +483,7 @@ local function split_top_level_commas(body, with_spans)
 			current[#current + 1] = char
 			index = index + 1
 		elseif with_spans and char == "#" then
-			local finish = body:find("\n", index, true) or (#body + 1)
+			local finish = body:find("[\r\n]", index) or (#body + 1)
 			current[#current + 1] = body:sub(index, finish - 1)
 			index = finish
 		elseif char == "," and depth == 0 then
@@ -858,8 +859,8 @@ local function decode_document(content, shapes)
 	-- text as one value.
 	local pending = nil
 	if type(content) ~= "string" or content == "" then return root end
-	content = Bom.strip_prefix(content)
-	for line in (content .. "\n"):gmatch("([^\r\n]*)\r?\n") do
+	content = LineBreaks.unify(Bom.strip_prefix(content))
+	for line in (content .. "\n"):gmatch("([^\n]*)\n") do
 		local trimmed = trim(strip_comments(line))
 
 		if pending then
@@ -1100,7 +1101,7 @@ function M.record_string_spans(raw)
 	while first <= #raw do
 		local char = raw:sub(first, first)
 		if char:match("%s") then first = first + 1
-		elseif char == "#" then first = (raw:find("\n", first, true) or #raw) + 1
+		elseif char == "#" then first = (raw:find("[\r\n]", first) or #raw) + 1
 		else break end
 	end
 	if raw:sub(first, first) ~= "{" then return nil end

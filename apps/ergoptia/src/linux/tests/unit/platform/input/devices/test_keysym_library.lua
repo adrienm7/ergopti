@@ -29,10 +29,11 @@ local KEYSYMS = {
 	{ 0x5003, "", nil },
 }
 
---- Copies text into a buffer as C does, refusing to run past its end.
+--- Copies text into a buffer as C does, refusing to run past its end. What was
+--- there before stays behind the terminator.
 local function store(buffer, size, text)
 	assert(size <= buffer.capacity, "the library would write past the buffer")
-	buffer.bytes = text:sub(1, size - 1)
+	buffer.bytes = text:sub(1, size - 1) .. "\0left over"
 end
 
 --- libxkbcommon over the keysyms above.

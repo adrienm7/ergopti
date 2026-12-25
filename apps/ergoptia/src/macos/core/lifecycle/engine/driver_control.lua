@@ -100,7 +100,7 @@ function M.new(opts)
 	assert(type(opts.request_reload) == "function", "driver control needs the termination coordinator")
 	return setmetatable({ spec = opts.spec, folder = opts.folder, pid = opts.pid,
 		request_reload = opts.request_reload, ports = opts.ports or native_ports(),
-		token = nil, started = false, active = false, watcher = nil, pending = nil, deferred = {} }, Session)
+		token = nil, started = false, active = nil, watcher = nil, pending = nil, deferred = {} }, Session)
 end
 
 function Session:path(kind)
@@ -133,7 +133,6 @@ function Session:start()
 		self.token = token
 		local request_name = self.spec.files.request
 		local watcher = self.ports.watch(self.folder, function(paths)
-			if not self.active or self.pending then return end
 			for _, changed in ipairs(type(paths) == "table" and paths or {}) do
 				if type(changed) == "string" and changed:sub(-#request_name - 1) == "/" .. request_name then
 					self:queue_request()
@@ -166,7 +165,6 @@ end
 --- @param admission table Deferred delivery owner.
 --- @return boolean stopped
 function Session:cancel_deferred(admission)
-	admission.active = false
 	if admission.handle == nil then return false end
 	local ok, stopped = pcall(self.ports.cancel, admission.handle)
 	if not ok or stopped ~= true then
@@ -181,22 +179,21 @@ end
 --- @return boolean committed
 function Session:queue_request()
 	if not self.active or self.pending then return false end
-	local admission = { active = true, activating = true }
+	local admission = { activating = true }
 	self.pending = admission
 	self.deferred[admission] = true
 	local ok, handle, committed = pcall(self.ports.defer, function()
 		if admission.activating then admission.early_delivery = true; return end
-		if not admission.active or not self.active or self.pending ~= admission then return end
+		if not self.active or self.pending ~= admission then return end
 		self.pending = nil
 		self:cancel_deferred(admission)
-		if self.active then self:handle() end
+		self:handle()
 	end)
 	admission.activating = false
 	if ok then admission.handle = handle end
 	if not ok or handle == nil or committed ~= true or admission.early_delivery
-		or not self.active or self.pending ~= admission then
-		admission.active = false
-		if self.pending == admission then self.pending = nil end
+		or not self.active then
+		self.pending = nil
 		if admission.handle ~= nil then
 			self:cancel_deferred(admission)
 		else
@@ -220,7 +217,6 @@ function Session:stop()
 	if self.stopping then return false end
 	self.stopping = true
 	local stopped = not self.starting
-	self.pending = nil
 	for admission in pairs(self.deferred) do
 		if not self:cancel_deferred(admission) then stopped = false end
 	end
@@ -248,7 +244,7 @@ function Session:stop()
 			local current, status = self.ports.read(self:path("session"))
 			if status == "absent" then return true end
 			if status ~= "ok" or type(current) ~= "string" then return false end
-			if current:find('"token":"' .. self.token .. '"', 1, true) then
+			if current:find('"token":"' .. self.token .. '"') then
 				local removed, _, _, cleanup = self.ports.remove_session(self:path("session"), { status = status, content = current })
 				if removed ~= true and type(cleanup) == "function" then self.marker_cleanup = cleanup end
 				return removed == true
@@ -318,7 +314,7 @@ function M.start(opts)
 	if _session ~= nil or _starting ~= nil then error("the local reload control already has an owner", 2) end
 	local startup = { retired = false }
 	_starting = startup
-	local ok, session_or_err = pcall(function()
+	local ok, start_err = pcall(function()
 		Logger.start(LOG, "Starting the local reload control…")
 		local declaration = opts.declaration
 			or require("core.fs.engine.paths").shared("diagnostics/data/control/driver_control.json")
@@ -333,7 +329,6 @@ function M.start(opts)
 		session:start()
 		Logger.success(LOG, "Local reload control ready.")
 		if startup.retired then error("the local reload control startup was retired", 0) end
-		return session
 	end)
 	_starting = nil
 	if not ok then
@@ -341,7 +336,7 @@ function M.start(opts)
 			local stopped = _session:stop()
 			if stopped then _session = nil end
 		end
-		Logger.error(LOG, "Local reload control could not start: %s.", tostring(session_or_err))
+		Logger.error(LOG, "Local reload control could not start: %s.", tostring(start_err))
 		return false
 	end
 	return true

@@ -177,7 +177,7 @@ function M.new(server)
 			local failing = server.failing[request]
 			if failing ~= nil then
 				if failing ~= "silent" then slot[0] = box.heap.own(ffi.new("uint8_t[32]"), request .. " error") end
-				return NULL
+				return ffi.cast(ffi.typeof("$ *", box.type(ctype)), nil)
 			end
 			return ffi.cast(ffi.typeof("$ *", box.type(ctype)), box.heap.own(ffi.new(box.type(ctype), cookie), request .. " reply"))
 		end

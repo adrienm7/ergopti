@@ -1,6 +1,6 @@
 <!-- apps/site/src/web/routes/+layout.svelte -->
 
-<!-- Each section brings its own shell: (site)/+layout.svelte for the pages, LegacyShell for the tools. Every page counts its visit, but a former address, which only forwards. -->
+<!-- The pages bring their frame, (site)/+layout.svelte. Each one counts its visit, but a former address, which only forwards. -->
 
 <script>
 	import { asset } from '$app/paths';

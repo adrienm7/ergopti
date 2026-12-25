@@ -107,6 +107,7 @@ end
 local BasicString = require("core.text.engine.toml_codec.basic_string")
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 local Bom = require("core.text.engine.toml_codec.bom")
+local LineBreaks = require("core.text.engine.toml_codec.line_breaks")
 local SourceOpen = require("core.text.engine.toml_codec.source_open")
 local NATIVE_WRITER = "core.fs.engine.regular_file_writer"
 local has_native_writer = (package.loaded["core.lifecycle.engine.literal_module_loader"] or package).searchpath(NATIVE_WRITER, package.path) ~= nil
@@ -1274,8 +1275,9 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		if key:match(literal and "^[A-Za-z0-9_%-]+$" or "^[A-Za-z0-9_%-%.]+$") then return key end
 		return KeyPath.render({ key })
 	end
+	local eol = LineBreaks.added(source)
 	local function key_line(row)
-		return key_text(row.key, row.literal_key) .. " = " .. to_toml_value(row) .. "\n"
+		return key_text(row.key, row.literal_key) .. " = " .. to_toml_value(row) .. eol
 	end
 	--- Where a number lands in the candidate: under the spelling of the header that
 	--- holds it, and one table deeper for each dot of a key written bare.
@@ -1618,7 +1620,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 				for index = #base + 1, #target do path[#path + 1] = target[index] end
 				path[#path + 1] = u.key
 				u.written_whole = true
-				at[#at + 1] = KeyPath.render(path) .. " = " .. to_toml_value(u) .. "\n"
+				at[#at + 1] = KeyPath.render(path) .. " = " .. to_toml_value(u) .. eol
 			end
 			added[owner.last] = at
 			pending[section] = nil
@@ -1631,7 +1633,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		for index, u in ipairs(pending[section]) do rows[index] = key_line(u) end
 		tables[#tables + 1] = { section = section, rows = rows }
 	end
-	local content = LineEdits.apply(scanned, { replaced = replacements, removed = removed, added = added, tables = tables,
+	local content = LineEdits.apply(scanned, { replaced = replacements, removed = removed, added = added, tables = tables, eol = eol,
 		list_path = model_row and model_path or nil })
 	if model_row then
 		local applied, candidate = pcall(require("core.text.engine.toml_codec.record_list").apply, model_row, source, content)
@@ -1819,7 +1821,10 @@ function M.retry_publication_cleanup(record)
 	if record.publication_cleanup == nil then return true, nil, record.publication_effect end
 	local called, settled, detail, published = pcall(record.publication_cleanup)
 	if not called or settled ~= true or type(published) ~= "boolean" then
-		return false, tostring(called and detail or settled or "publication cleanup remains pending")
+		-- A cleanup that raises answers its error in place of the settlement.
+		local reason = settled
+		if called then reason = detail end
+		return false, tostring(reason or "publication cleanup remains pending")
 	end
 	record.publication_cleanup, record.publication_effect = nil, published
 	return true, nil, published

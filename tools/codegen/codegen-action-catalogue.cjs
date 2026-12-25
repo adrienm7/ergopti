@@ -87,7 +87,7 @@ const PLATFORMS = ['ahk', 'hs', 'linux'];
 const LUA_PLATFORMS = ['hs', 'linux'];
 
 /** The shared catalogue data of the Lua drivers, relative to the repository root. */
-const SHARED_LUA_OUTPUT = 'apps/ergoptia/src/_shared/shortcuts/engine/actions/catalogue_data.lua';
+const SHARED_LUA_OUTPUT = repoPaths.rel('actions', '_generated', 'common', 'catalogue_data.lua');
 
 /** Locale key prefix every picker heading resolves through. */
 const HEADER_KEY_PREFIX = 'sg_actions.sg_order.header.';

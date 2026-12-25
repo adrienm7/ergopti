@@ -115,7 +115,7 @@ test('outside Git every file is listed but dot entries, links and node_modules',
 		[
 			'git',
 			['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'input'],
-			{ cwd: root, encoding: 'utf8' }
+			{ maxBuffer: 64 * 1024 * 1024, cwd: root, encoding: 'utf8' }
 		]
 	]);
 });

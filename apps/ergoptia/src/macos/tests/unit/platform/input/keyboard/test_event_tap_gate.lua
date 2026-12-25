@@ -151,6 +151,14 @@ helpers.describe("event tap gate: refusals and listeners (boot-without-accessibi
 		helpers.assert_eq(#mac.started, 0)
 	end)
 
+	helpers.it("hands its owner an answer that is no tap", function()
+		local Gate = harness(true)
+		for _, answer in ipairs({ "tap", false }) do
+			_G.hs.eventtap.new = function() return answer end
+			helpers.assert_eq(Gate.new({}, function() end), answer, "a wrapper would hide the failed construction")
+		end
+	end)
+
 	helpers.it("leaves a missing native capability missing", function()
 		local Gate = harness(true)
 		_G.hs.eventtap.new = function() return { start = function(self) return self end } end

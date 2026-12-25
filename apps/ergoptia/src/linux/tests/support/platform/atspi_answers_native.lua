@@ -113,9 +113,23 @@ local function add_ffi(native, symbols, types)
 	end
 	function ffi.string(pointer)
 		if type(pointer) == "string" then return pointer end
+		-- The real call reads address zero: no pcall survives it.
+		if pointer == nil then native.crash = "a NULL string was read" end
 		assert(native.allocations[pointer], "string read after its release")
 		return pointer.text
 	end
+end
+
+local host_ffi_loaded, host_ffi = pcall(require, "ffi")
+-- What these functions answer for « nothing »: reading a field of it ends the process.
+local RECORDS = { atspi_text_get_selection = "struct { int start_offset, end_offset; } *",
+	atspi_text_get_character_extents = "struct { int x, y, width, height; } *" }
+
+--- The NULL a library function answers, nil for one that gives no record.
+--- @param symbol string Function name.
+--- @return any null
+function M.null(symbol)
+	return host_ffi_loaded and RECORDS[symbol] and host_ffi.cast(RECORDS[symbol], nil) or nil
 end
 
 --- Builds the stand-in without any library.
@@ -141,7 +155,7 @@ function M.new()
 				assert(slot[0] == nil, "an error slot is cleared before it is used again")
 				slot[0] = native.allocate({ kind = "error" })
 			end
-			if not fault.keep then return fault.value end
+			if not fault.keep then return fault.value ~= nil and fault.value or M.null(symbol) end
 		end
 		return body(...)
 	end
@@ -187,7 +201,7 @@ function M.with(native, body)
 	package.preload["ffi"] = preload
 	restore()
 	if not ok then error(detail, 0) end
-	if native then native.assert_settled() end
+	if native then assert(not native.crash, native.crash); native.assert_settled() end
 end
 
 return M

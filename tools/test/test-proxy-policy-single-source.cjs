@@ -111,10 +111,7 @@ const isGenerated = (text) =>
 const tracked = execFileSync(
 	'git',
 	['ls-files', '-z', '--', path.posix.dirname(repoPaths.rel('ergoptia.shared'))],
-	{
-		cwd: ROOT,
-		encoding: 'utf8'
-	}
+	{ maxBuffer: 64 * 1024 * 1024, cwd: ROOT, encoding: 'utf8' }
 )
 	.split('\0')
 	.filter(Boolean)

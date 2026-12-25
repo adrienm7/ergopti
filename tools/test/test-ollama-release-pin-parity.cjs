@@ -228,7 +228,17 @@ check('every native Go source joins the producer inventory', () => {
 		.filter((name) => name.endsWith('.go'))
 		.map((name) => `${BRIDGE}/${name}`);
 	assert.ok(sources.length > 10, 'the native bridge sources must be found');
-	for (const source of sources) assert.ok(inventory.has(source), source);
+	// The producer refuses a test it did not enrol. The other tests are those of
+	// the module itself, which the Go mutation lane runs with its dependencies.
+	const lane = JSON.parse(read(repoPaths.rel('tools', 'mutation/modules/go.mutation.json')));
+	const own = new Set(
+		lane.targets.some(({ mutate }) =>
+			mutate.includes('{ergoptia.shared}/core/network/native/go/**/*.go')
+		)
+			? sources.filter((source) => source.endsWith('_test.go'))
+			: []
+	);
+	for (const source of sources) assert.ok(inventory.has(source) || own.has(source), source);
 	for (const test of [
 		'TestDestinationPolicyRefusesNonPublicBeforeNativeWorker',
 		'TestDestinationPolicyExplicitProxyHopBypassesCheckedDialer'

@@ -224,7 +224,7 @@ function M.read(device)
 	assert(type(device) == "table" and type(device.path) == "string", "the tap setting is read for one device node")
 	local kind = DisplayServer.kind()
 	if kind == DisplayServer.X11 then
-		if not Shell.has_command("xinput", true) then return unknown("xinput is not installed") end
+		if not Shell.has_command("xinput") then return unknown("xinput is not installed") end
 		local xinput = SystemCommands.path("xinput")
 		local text, err = query("/bin/sh -c " .. Shell.quote(
 			"for id in $(" .. xinput .. " list --id-only); do " .. xinput .. " list-props \"$id\"; done"))
@@ -233,7 +233,7 @@ function M.read(device)
 	end
 	if kind ~= DisplayServer.WAYLAND then return unknown("no display server is known") end
 	if env("HYPRLAND_INSTANCE_SIGNATURE") or DisplayServer.desktop_is("hyprland") then
-		if not Shell.has_command("hyprctl", true) then return unknown("hyprctl is not installed") end
+		if not Shell.has_command("hyprctl") then return unknown("hyprctl is not installed") end
 		local tap, err = query(SystemCommands.path("hyprctl") .. " -j getoption input:touchpad:tap-to-click")
 		if not tap then return unknown(err) end
 		local map, map_err = query(SystemCommands.path("hyprctl") .. " -j getoption input:touchpad:tap_button_map")
@@ -241,7 +241,7 @@ function M.read(device)
 		return M.parse_hyprland(tap, map)
 	end
 	if env("SWAYSOCK") or DisplayServer.desktop_is("sway") then
-		if not Shell.has_command("swaymsg", true) then return unknown("swaymsg is not installed") end
+		if not Shell.has_command("swaymsg") then return unknown("swaymsg is not installed") end
 		local text, err = query(SystemCommands.path("swaymsg") .. " -t get_inputs -r")
 		if not text then return unknown(err) end
 		return M.parse_sway(text, device.name)
@@ -250,7 +250,7 @@ function M.read(device)
 		local node = device.path:match("/(event%d+)$")
 		if not node then return unknown("not an event node: " .. device.path) end
 		for _, binary in ipairs(require("gestures.adapters.workspace_switcher").QDBUS_BINARIES) do
-			if Shell.has_command(binary, true) then
+			if Shell.has_command(binary) then
 				local base = SystemCommands.path(binary) .. " org.kde.KWin /org/kde/KWin/InputDevice/" .. node .. " org.kde.KWin.InputDevice."
 				return M.parse_kwin(query(base .. "tapToClick"), query(base .. "lmrTapButtonMap"), query(base .. "enabled"))
 			end
@@ -258,7 +258,7 @@ function M.read(device)
 		return unknown("no qdbus binary is installed")
 	end
 	if DisplayServer.desktop_is("gnome") then
-		if not Shell.has_command("gsettings", true) then return unknown("gsettings is not installed") end
+		if not Shell.has_command("gsettings") then return unknown("gsettings is not installed") end
 		local keys, err = query(SystemCommands.path("gsettings") .. " list-keys " .. GNOME_SCHEMA)
 		if not keys then return unknown(err) end
 		local tap = query(SystemCommands.path("gsettings") .. " get " .. GNOME_SCHEMA .. " tap-to-click")

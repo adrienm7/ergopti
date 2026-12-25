@@ -101,8 +101,8 @@ const COMMENTS = [
 const STUB_COMMENTS = [
 	...COMMENTS,
 	'; It works in $R3 to $R9: a caller takes its own values after the call.',
-	'; Install side: $OK is 1 when every character of $TEXTIN is in $ALLOWED.',
-	'; Uninstall side: $OK is 1 when every character of $TEXTIN is in $ALLOWED.',
+	'; Install side: $OK is 1 when every character of $TEXTIN is in $ALLOWED, $R3 its length.',
+	'; Uninstall side: $OK is 1 when every character of $TEXTIN is in $ALLOWED, $R3 its length.',
 	'; Reads $FOLDER\\layout.ini and refuses any file but the exact one layoutIni writes.',
 	"; Refuses a KLID out of this installer's range a001<LCID> to a0ff<LCID>."
 ];

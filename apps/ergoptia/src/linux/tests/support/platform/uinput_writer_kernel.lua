@@ -29,6 +29,7 @@ local GET_SYSNAME, DEV_SETUP, DEV_CREATE = 0x8040552c, 0x405C5503, 0x5501
 local STATX = "ErgoptiStatx107"
 -- What Linux fills even when unasked, but for the two bits asked explicitly.
 local STATX_ALWAYS, STATX_TYPE, STATX_INO = 0xfff - 0x101, 1, 0x100
+local STATX_RESERVED = 0x80000000
 
 --- Whether a flag word carries one flag.
 local function has(flags, flag) return math.floor(flags / flag) % 2 == 1 end
@@ -63,12 +64,12 @@ local function add(kernel, folder, name, kind, fields)
 end
 
 --- Reports one file into a statx buffer.
-local function report(node, mask, buffer)
+local function report(kernel, node, mask, buffer)
 	local filled = STATX_ALWAYS
 	if has(mask, STATX_TYPE) then filled = filled + STATX_TYPE end
 	if has(mask, STATX_INO) then filled = filled + STATX_INO end
 	local target = buffer[0]
-	target.mask, target.ino, target.mode = node.mask or filled, node.ino, (node.reported_kind or node.kind) + 0x1a4
+	target.mask, target.ino, target.mode = node.mask or filled, node.ino, (node.reported_kind or node.kind) + kernel.permissions
 	target.dev_major, target.dev_minor = node.dev_major, node.dev_minor
 	target.rdev_major, target.rdev_minor = node.rdev_major, node.rdev_minor
 	return 0
@@ -137,17 +138,18 @@ function calls.openat(kernel, folder, name, flags)
 end
 
 function calls.statx(kernel, folder, name, flags, mask, buffer)
+	if mask < 0 or mask >= STATX_RESERVED then return fail(kernel, EINVAL) end
 	if name == "" then
 		local held = kernel.descriptors[folder]
 		if flags ~= AT_EMPTY_PATH then return fail(kernel, M.ENOENT) end
 		if not held then return fail(kernel, EBADF) end
-		return report(held.node, mask, buffer)
+		return report(kernel, held.node, mask, buffer)
 	end
 	if flags ~= AT_SYMLINK_NOFOLLOW and flags ~= 0 then return fail(kernel, EINVAL) end
 	local node, problem = lookup(kernel, folder, name)
 	if not node then return fail(kernel, problem) end
 	if node.kind == M.SYMLINK and flags == 0 then node = node.target end
-	return report(node, mask, buffer)
+	return report(kernel, node, mask, buffer)
 end
 
 function calls.pread(kernel, descriptor, buffer, count, offset)
@@ -252,7 +254,7 @@ end
 --- @return table kernel
 function M.new()
 	local kernel = { calls = {}, plans = {}, faults = {}, types = {}, devices = {}, descriptors = {}, error = 0,
-		next_inode = 1000, next_descriptor = 100, sysname = "input7", wide = true,
+		next_inode = 1000, next_descriptor = 100, sysname = "input7", wide = true, permissions = 0x1a4,
 		layout = { size = 256, mode = 28, ino = 32, rdev_major = 128, rdev_minor = 132 } }
 	kernel.ffi = library(kernel)
 	kernel.root = file(kernel, M.DIRECTORY)

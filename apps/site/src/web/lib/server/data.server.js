@@ -388,11 +388,12 @@ export function boardLayers() {
 /**
  * The drawing of one of the layout's layers.
  * @param {string} id An id of boardLayers.
+ * @param {string} [name] The drawing's own name, when its page may hold the layer twice.
  * @returns {string|undefined} SVG, or nothing when the layout has no such layer.
  */
-export function layerBoard(id) {
+export function layerBoard(id, name = `board-${id}`) {
 	const layer = boardLayers().find((candidate) => candidate.id === id);
-	return layer && board(layerStateOptions(layer.state), `board-${id}`);
+	return layer && board(layerStateOptions(layer.state), name);
 }
 
 /**
