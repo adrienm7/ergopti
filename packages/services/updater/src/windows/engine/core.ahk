@@ -102,7 +102,6 @@ global _UpdaterAsyncAdmissionBoundary := 0
 global _UpdaterAsyncActionLeases := Map()
 global _UpdaterAsyncActionLeaseCounter := 0
 global _UpdaterChannelReloadTransition := 0
-global _UpdaterChannelReloadCounter := 0
 global UPDATER_CHANNEL_RELOAD_POLL_MS := 25
 global UPDATER_CHANNEL_RELOAD_QUIESCE_TIMEOUT_MS := 10000
 
@@ -179,10 +178,6 @@ _Updater_JsonPayloadIsFailure(Json) {
 	return !(Json is String) or Json == ""
 }
 
-_Updater_JsonPayloadIsUsable(Json) {
-	return Json is String and Json != ""
-}
-
 ; Shared visible failure terminal for updater effects. Notification itself is
 ; typed so a false, String-zero, or throwing notifier is observable upstream.
 _Updater_SurfaceFailure(MessageKey, LogMessage, NotifyFn := 0,
@@ -217,9 +212,8 @@ _Updater_BeginAsyncAdmissionBoundary(Reason) {
 	if !(Reason is String) or Reason == ""
 		throw ValueError("Updater admission boundary requires a reason")
 	Owner := { Reason: Reason }
-	PreviousCritical := A_IsCritical
 	Published := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (!IsObject(_UpdaterAsyncAdmissionBoundary)
 			and _UpdaterAsyncActionLeases.Count == 0) {
@@ -227,7 +221,7 @@ _Updater_BeginAsyncAdmissionBoundary(Reason) {
 			Published := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Published ? Owner : 0
 }
@@ -236,9 +230,8 @@ _Updater_EndAsyncAdmissionBoundary(Owner) {
 	global _UpdaterAsyncAdmissionBoundary
 	if !IsObject(Owner)
 		return false
-	PreviousCritical := A_IsCritical
 	Released := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(_UpdaterAsyncAdmissionBoundary)
 			and ObjPtr(_UpdaterAsyncAdmissionBoundary) == ObjPtr(Owner)) {
@@ -246,25 +239,14 @@ _Updater_EndAsyncAdmissionBoundary(Owner) {
 			Released := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Released
 }
 
 _Updater_AsyncAdmissionBoundaryReason() {
 	global _UpdaterAsyncAdmissionBoundary
-	PreviousCritical := A_IsCritical
-	Reason := ""
-	Critical("On")
-	try {
-		if (IsObject(_UpdaterAsyncAdmissionBoundary)
-			and _UpdaterAsyncAdmissionBoundary.HasOwnProp("Reason")
-			and _UpdaterAsyncAdmissionBoundary.Reason is String)
-			Reason := _UpdaterAsyncAdmissionBoundary.Reason
-	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
-	}
-	return Reason
+	return IsObject(_UpdaterAsyncAdmissionBoundary) ? _UpdaterAsyncAdmissionBoundary.Reason : ""
 }
 
 _Updater_AsyncAdmissionBoundaryActive() {
@@ -273,19 +255,12 @@ _Updater_AsyncAdmissionBoundaryActive() {
 
 _Updater_AsyncAdmissionBoundaryOwned(Owner) {
 	global _UpdaterAsyncAdmissionBoundary
-	if !IsObject(Owner)
-		return false
-	PreviousCritical := A_IsCritical
-	Critical("On")
-	try return IsObject(_UpdaterAsyncAdmissionBoundary)
+	return IsObject(Owner) and IsObject(_UpdaterAsyncAdmissionBoundary)
 		and ObjPtr(_UpdaterAsyncAdmissionBoundary) == ObjPtr(Owner)
-	finally Critical(PreviousCritical ? PreviousCritical : "Off")
 }
 
 _Updater_NotifyAsyncAdmissionRefusal(Action, Reason, NotifyFn := 0) {
-	if !(Action is String) or Action == ""
-		Action := "updater action"
-	if !(Reason is String) or Reason == ""
+	if Reason == ""
 		Reason := "channel transition"
 	try LoggerWarn("Updater", "{1} refused while async admission is closed ({2}).", Action, Reason)
 	try {
@@ -312,28 +287,21 @@ _Updater_AcquireAsyncActionLease(Action, NotifyFn := 0) {
 		throw ValueError("Updater action lease requires an action name")
 	Owner := 0
 	Reason := ""
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if IsObject(_UpdaterAsyncAdmissionBoundary) {
-			Reason := _UpdaterAsyncAdmissionBoundary.HasOwnProp("Reason")
-				and _UpdaterAsyncAdmissionBoundary.Reason is String
-				? _UpdaterAsyncAdmissionBoundary.Reason : "channel transition"
+			Reason := _UpdaterAsyncAdmissionBoundary.Reason
 		} else if _UpdaterAsyncActionLeases.Count > 0 {
-			for _Id, Incumbent in _UpdaterAsyncActionLeases {
-				Reason := (Type(Incumbent) == "Object"
-					and Incumbent.HasOwnProp("Action")
-					and Incumbent.Action is String)
-					? Incumbent.Action : "updater action"
-				break
-			}
+			; One action holds the lease at a time.
+			for _Id, Incumbent in _UpdaterAsyncActionLeases
+				Reason := Incumbent.Action
 		} else {
 			_UpdaterAsyncActionLeaseCounter += 1
 			Owner := { Id: _UpdaterAsyncActionLeaseCounter, Action: Action }
 			_UpdaterAsyncActionLeases[Owner.Id] := Owner
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if !IsObject(Owner)
 		_Updater_NotifyAsyncAdmissionRefusal(Action, Reason, NotifyFn)
@@ -342,11 +310,10 @@ _Updater_AcquireAsyncActionLease(Action, NotifyFn := 0) {
 
 _Updater_ReleaseAsyncActionLease(Owner) {
 	global _UpdaterAsyncActionLeases
-	if (Type(Owner) != "Object" or !Owner.HasOwnProp("Id"))
+	if !Owner.HasProp("Id")
 		return false
 	Released := false
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (_UpdaterAsyncActionLeases.Has(Owner.Id)
 			and ObjPtr(_UpdaterAsyncActionLeases[Owner.Id]) == ObjPtr(Owner)) {
@@ -354,30 +321,24 @@ _Updater_ReleaseAsyncActionLease(Owner) {
 			Released := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Released
 }
 
 _Updater_AsyncActionLeaseOwned(Owner) {
 	global _UpdaterAsyncActionLeases
-	if (Type(Owner) != "Object" or !Owner.HasOwnProp("Id"))
-		return false
-	PreviousCritical := A_IsCritical
-	Critical("On")
-	try return _UpdaterAsyncActionLeases.Has(Owner.Id)
+	return Owner.HasProp("Id") and _UpdaterAsyncActionLeases.Has(Owner.Id)
 		and ObjPtr(_UpdaterAsyncActionLeases[Owner.Id]) == ObjPtr(Owner)
-	finally Critical(PreviousCritical ? PreviousCritical : "Off")
 }
 
 _Updater_HandoffAdmissionToActionLease(BoundaryOwner, Action) {
 	global _UpdaterAsyncAdmissionBoundary, _UpdaterAsyncActionLeases
 	global _UpdaterAsyncActionLeaseCounter
-	if !IsObject(BoundaryOwner) or !(Action is String) or Action == ""
+	if !IsObject(BoundaryOwner)
 		return 0
 	Owner := 0
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(_UpdaterAsyncAdmissionBoundary)
 			and ObjPtr(_UpdaterAsyncAdmissionBoundary) == ObjPtr(BoundaryOwner)) {
@@ -387,74 +348,57 @@ _Updater_HandoffAdmissionToActionLease(BoundaryOwner, Action) {
 			_UpdaterAsyncAdmissionBoundary := 0
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Owner
 }
 
 _Updater_AsyncTerminalDeliveryActive() {
 	global _UpdaterActiveAsyncTerminalDeliveryCount
-	PreviousCritical := A_IsCritical
-	Critical("On")
-	try return _UpdaterActiveAsyncTerminalDeliveryCount > 0
-	finally Critical(PreviousCritical ? PreviousCritical : "Off")
+	return _UpdaterActiveAsyncTerminalDeliveryCount > 0
 }
 
 _Updater_BeginAsyncTerminalDelivery() {
 	global _UpdaterActiveAsyncTerminalDeliveryCount
-	PreviousCritical := A_IsCritical
-	Critical("On")
-	try _UpdaterActiveAsyncTerminalDeliveryCount += 1
-	finally Critical(PreviousCritical ? PreviousCritical : "Off")
-	return true
+	_UpdaterActiveAsyncTerminalDeliveryCount += 1
 }
 
 _Updater_EndAsyncTerminalDelivery() {
 	global _UpdaterActiveAsyncTerminalDeliveryCount
-	PreviousCritical := A_IsCritical
-	Critical("On")
-	try _UpdaterActiveAsyncTerminalDeliveryCount := Max(
+	_UpdaterActiveAsyncTerminalDeliveryCount := Max(
 		0, _UpdaterActiveAsyncTerminalDeliveryCount - 1)
-	finally Critical(PreviousCritical ? PreviousCritical : "Off")
 	_Updater_ScheduleDeferredChannelReloadIfReady()
-	return true
 }
 
 _Updater_ClaimAsyncTerminalRecord(Record) {
 	global _UpdaterActiveAsyncTerminalDeliveryCount
-	if !(Record is Map)
-		return false
-	PreviousCritical := A_IsCritical
 	Claimed := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
-		if !Record.Get("terminal_claimed", false) {
+		if !Record["terminal_claimed"] {
 			Record["terminal_claimed"] := true
 			_UpdaterActiveAsyncTerminalDeliveryCount += 1
 			Claimed := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Claimed
 }
 
 _Updater_EndAsyncTerminalRecord(Record) {
 	global _UpdaterActiveAsyncTerminalDeliveryCount
-	if !(Record is Map)
-		return false
-	PreviousCritical := A_IsCritical
 	Ended := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
-		if Record.Get("terminal_claimed", false) {
+		if Record["terminal_claimed"] {
 			Record["terminal_claimed"] := false
 			_UpdaterActiveAsyncTerminalDeliveryCount := Max(
 				0, _UpdaterActiveAsyncTerminalDeliveryCount - 1)
 			Ended := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if Ended
 		_Updater_ScheduleDeferredChannelReloadIfReady()
@@ -487,21 +431,15 @@ _Updater_InvokeAsyncOnJson(OnJson, Json, Request, Terminal := 0, Context := "asy
 
 _Updater_ChannelReloadTransitionActive() {
 	global _UpdaterChannelReloadTransition
-	PreviousCritical := A_IsCritical
-	Critical("On")
-	try return IsObject(_UpdaterChannelReloadTransition)
-	finally Critical(PreviousCritical ? PreviousCritical : "Off")
+	return IsObject(_UpdaterChannelReloadTransition)
 }
 
 _Updater_ChannelReloadQuiescent() {
 	global _UpdaterAsyncRequests, _UpdaterActiveSendLeaseCount
 	global _UpdaterActiveAsyncTerminalDeliveryCount
-	PreviousCritical := A_IsCritical
-	Critical("On")
-	try return _UpdaterAsyncRequests.Count == 0
+	return _UpdaterAsyncRequests.Count == 0
 		and _UpdaterActiveSendLeaseCount == 0
 		and _UpdaterActiveAsyncTerminalDeliveryCount == 0
-	finally Critical(PreviousCritical ? PreviousCritical : "Off")
 }
 
 ; A launched reload owns ConfigBundle until OnExit; RefusedFn hands it back.
@@ -515,7 +453,7 @@ _Updater_DefaultChannelReloadSchedule(Continuation, DelayMs) {
 }
 
 _Updater_DefaultChannelRecoverySchedule(Continuation, DelayMs) {
-	SetTimer(Continuation, -Abs(DelayMs))
+	SetTimer(Continuation, -DelayMs)
 	return true
 }
 
@@ -537,8 +475,6 @@ _Updater_InvokeLegacyConfigWriter(WriteFn, Path, Updates) {
 ; is not the only durable authority Reload may have to reconcile. The bundle's
 ; process-wide admission flag also blocks every sibling configuration store.
 _Updater_AcquireChannelConfigBundle() {
-	global ConfigurationFile
-	Bundle := 0
 	try Bundle := ConfigWriteAcquireLifecycleBundle()
 	catch as Err {
 		try LoggerError("Updater", "Could not acquire the channel-transition configuration bundle: {1}.", Err.Message)
@@ -546,10 +482,6 @@ _Updater_AcquireChannelConfigBundle() {
 	}
 	if !(Bundle is Object)
 		return false
-	if !(_ConfigWriteLeaseSelectOwner(Bundle, ConfigurationFile) is Object) {
-		_ConfigWriteTerminalRelease(Bundle)
-		return false
-	}
 	if !_Updater_ChannelConfigBundleReceipt(Bundle, "register") {
 		_ConfigWriteTerminalRelease(Bundle)
 		return false
@@ -624,10 +556,8 @@ _Updater_ReleaseChannelConfigBundle(Bundle) {
 	return _Updater_ChannelConfigBundleReceipt(Bundle, "release")
 }
 
-_Updater_RestorePrecommitCadence(FailureMessage := "", FailureErr := 0,
-	ScheduleFn := 0, StartFn := 0, PreclaimedOwner := 0) {
-	if (IsObject(PreclaimedOwner)
-		and !_Updater_AsyncActionLeaseOwned(PreclaimedOwner))
+_Updater_RestorePrecommitCadence(FailureMessage, FailureErr, ScheduleFn, StartFn, PreclaimedOwner) {
+	if !_Updater_AsyncActionLeaseOwned(PreclaimedOwner)
 		return false
 	try return _Updater_ResultSucceeded(IsObject(StartFn)
 		? StartFn.Call() : Updater_StartBackgroundChecks())
@@ -638,43 +568,32 @@ _Updater_RestorePrecommitCadence(FailureMessage := "", FailureErr := 0,
 }
 
 _Updater_FinishChannelRecovery(ActionOwner, RebuildFn := 0, *) {
-	global _UpdaterAsyncActionLeases
-	if !IsObject(ActionOwner)
-		return false
-	PreviousCritical := A_IsCritical
 	Claimed := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
-		if (ActionOwner.HasOwnProp("Id")
-			and _UpdaterAsyncActionLeases.Has(ActionOwner.Id)
-			and ObjPtr(_UpdaterAsyncActionLeases[ActionOwner.Id])
-				== ObjPtr(ActionOwner)
-			and ActionOwner.HasOwnProp("RecoveryPending")
+		if (_Updater_AsyncActionLeaseOwned(ActionOwner)
 			and ActionOwner.RecoveryPending) {
 			ActionOwner.RecoveryPending := false
 			Claimed := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if !Claimed
 		return false
-	MenuOk := false
+	MenuOk := _Updater_RebuildMenu(0, RebuildFn)
 	try {
-		MenuOk := _Updater_RebuildMenu(0, RebuildFn)
 		if !MenuOk
 			_Updater_SurfaceFailure("updater.channel_transition_failed",
 				"The updater menu could not be restored after channel transition.")
 		return MenuOk
 	} finally {
-		PreviousCritical := A_IsCritical
-		Critical("On")
+		PreviousCritical := Critical("On")
 		try {
 			ActionOwner.RecoveryCompleted := true
 			ActionOwner.RecoveryResult := MenuOk
-			ActionOwner.RecoveryContinuation := 0
 		} finally {
-			Critical(PreviousCritical ? PreviousCritical : "Off")
+			Critical(PreviousCritical)
 		}
 		_Updater_ReleaseAsyncActionLease(ActionOwner)
 		if ActionOwner.HasOwnProp("ConfigBundle")
@@ -682,8 +601,8 @@ _Updater_FinishChannelRecovery(ActionOwner, RebuildFn := 0, *) {
 	}
 }
 
-_Updater_RecoverCommittedChannelTransition(FailureMessage := "",
-	FailureErr := 0, ScheduleFn := 0, StartFn := 0,
+_Updater_RecoverCommittedChannelTransition(FailureMessage,
+	FailureErr, ScheduleFn := 0, StartFn := 0,
 	PreclaimedOwner := 0, RebuildFn := 0) {
 	; Callers release the exact channel boundary first. A short-lived action
 	; lease then excludes a successor channel transaction until cadence startup
@@ -710,52 +629,41 @@ _Updater_RecoverCommittedChannelTransition(FailureMessage := "",
 			try LoggerError("Updater", "Channel-transition cadence recovery did not start.")
 		ActionOwner.RecoveryPending := true
 		ActionOwner.RecoveryCompleted := false
-		ActionOwner.RecoveryResult := false
 		ActionOwner.RecoveryRetained := false
 		Continuation := _Updater_FinishChannelRecovery.Bind(
 			ActionOwner, RebuildFn)
-		ActionOwner.RecoveryContinuation := Continuation
 		ScheduleOk := false
 		try ScheduleOk := _Updater_ResultSucceeded(
 			ScheduleFn.Call(Continuation, 1))
 		catch as Err
 			try LoggerError("Updater", "Could not schedule channel-transition menu recovery: {1}.", Err.Message)
-		PreviousCritical := A_IsCritical
-		Critical("On")
+		PreviousCritical := Critical("On")
 		try {
-			if !ScheduleOk and !ActionOwner.RecoveryCompleted {
-				ActionOwner.RecoveryPending := false
-				ActionOwner.RecoveryContinuation := 0
-			}
-			if ScheduleOk and !ActionOwner.RecoveryCompleted {
+			if ActionOwner.RecoveryCompleted {
+				MenuOk := ActionOwner.RecoveryResult
+			} else if ScheduleOk {
 				ActionOwner.RecoveryRetained := true
 				MenuOk := true
-			} else if ActionOwner.RecoveryCompleted {
-				MenuOk := ActionOwner.RecoveryResult
+			} else {
+				ActionOwner.RecoveryPending := false
 			}
 		} finally {
-			Critical(PreviousCritical ? PreviousCritical : "Off")
+			Critical(PreviousCritical)
 		}
 		if !MenuOk
 			try LoggerError("Updater", "Channel-transition menu recovery was not scheduled.")
 		return CadenceOk and MenuOk
 	} finally {
-		if (!CallerOwnsLease
-			and (!ActionOwner.HasOwnProp("RecoveryRetained")
-				or !ActionOwner.RecoveryRetained))
+		if !CallerOwnsLease and !ActionOwner.RecoveryRetained
 			_Updater_ReleaseAsyncActionLease(ActionOwner)
 	}
 }
 
-_Updater_InvokeChannelRecovery(RecoverFn, FailureMessage, FailureErr := 0,
-	BoundaryOwner := 0, ConfigBundle := 0) {
-	HasBoundaryOwner := IsObject(BoundaryOwner)
-	RecoveryOwner := HasBoundaryOwner
+_Updater_InvokeChannelRecovery(RecoverFn, FailureMessage, FailureErr, BoundaryOwner, ConfigBundle) {
+	RecoveryOwner := IsObject(BoundaryOwner)
 		? _Updater_HandoffAdmissionToActionLease(
 			BoundaryOwner, "Channel recovery")
-		: 0
-	if !IsObject(RecoveryOwner) and !HasBoundaryOwner
-		RecoveryOwner := _Updater_AcquireAsyncActionLease("Channel recovery")
+		: _Updater_AcquireAsyncActionLease("Channel recovery")
 	if !IsObject(RecoveryOwner) {
 		try LoggerError("Updater", "Channel recovery could not acquire exact action ownership.")
 		if IsObject(ConfigBundle)
@@ -794,46 +702,39 @@ _Updater_InvokeChannelRecovery(RecoverFn, FailureMessage, FailureErr := 0,
 
 _Updater_RetireDeferredChannelReload(State) {
 	global _UpdaterChannelReloadTransition
-	if !IsObject(State)
-		return false
-	PreviousCritical := A_IsCritical
 	Retired := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(_UpdaterChannelReloadTransition)
-			and ObjPtr(_UpdaterChannelReloadTransition) == ObjPtr(State)
-			and State.Active) {
-			State.Active := false
-			State.Scheduled := false
-			State.Continuation := 0
+			and ObjPtr(_UpdaterChannelReloadTransition) == ObjPtr(State)) {
 			_UpdaterChannelReloadTransition := 0
 			Retired := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Retired
 }
 
 _Updater_FailDeferredChannelReload(State, FailureMessage, FailureErr := 0) {
-	if !IsObject(State)
-		return false
-	PreviousCritical := A_IsCritical
 	FirstFailure := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if !State.FailureDelivered {
 			State.FailureDelivered := true
 			FirstFailure := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if !FirstFailure
 		return false
 	Detail := IsObject(FailureErr) ? FailureErr.Message : FailureMessage
 	try LoggerError("Updater", "Deferred channel Reload failed: {1}.", Detail)
-	try State.FailureFn.Call(FailureMessage, FailureErr)
+	try {
+		if IsObject(State.FailureFn)
+			State.FailureFn.Call(FailureMessage, FailureErr)
+	}
 	catch as Err
 		try LoggerError("Updater", "Deferred channel Reload failure callback threw: {1}.", Err.Message)
 	try _Updater_SurfaceFailure("updater.channel_transition_failed",
@@ -850,24 +751,19 @@ _Updater_FailDeferredChannelReload(State, FailureMessage, FailureErr := 0) {
 
 _Updater_ArmDeferredChannelReload(State) {
 	global _UpdaterChannelReloadTransition, UPDATER_CHANNEL_RELOAD_POLL_MS
-	if !IsObject(State)
-		return false
 	Continuation := 0
-	Epoch := 0
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(_UpdaterChannelReloadTransition)
 			and ObjPtr(_UpdaterChannelReloadTransition) == ObjPtr(State)
-			and State.Active and !State.Scheduled) {
+			and !State.Scheduled) {
 			State.ArmEpoch += 1
 			Epoch := State.ArmEpoch
 			Continuation := _Updater_RunDeferredChannelReload.Bind(State, Epoch)
 			State.Scheduled := true
-			State.Continuation := Continuation
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if !IsObject(Continuation)
 		return false
@@ -884,14 +780,6 @@ _Updater_ArmDeferredChannelReload(State) {
 	}
 	if !ScheduleFailed
 		return true
-	PreviousCritical := A_IsCritical
-	Critical("On")
-	try {
-		if (State.Active and State.ArmEpoch == Epoch)
-			State.Scheduled := false
-	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
-	}
 	_Updater_RetireDeferredChannelReload(State)
 	_Updater_FailDeferredChannelReload(State,
 		"channel Reload continuation could not be scheduled", ScheduleErr)
@@ -903,39 +791,23 @@ _Updater_BeginDeferredChannelReload(BoundaryOwner, ReloadFn := 0,
 	StartTick := unset, TimeoutMs := unset, NotifyFn := 0,
 	ConfigBundle := 0) {
 	global _UpdaterAsyncAdmissionBoundary, _UpdaterChannelReloadTransition
-	global _UpdaterChannelReloadCounter, UPDATER_CHANNEL_RELOAD_QUIESCE_TIMEOUT_MS
-	global ConfigurationFile
+	global UPDATER_CHANNEL_RELOAD_QUIESCE_TIMEOUT_MS
 	if !IsObject(BoundaryOwner)
-		return 0
-	if !(ConfigBundle is Object)
-		return 0
-	if !(_ConfigWriteLeaseSelectOwner(ConfigBundle,
-			ConfigurationFile) is Object)
 		return 0
 	if !IsObject(ReloadFn)
 		ReloadFn := _Updater_DefaultChannelReload
 	if !IsObject(ScheduleFn)
 		ScheduleFn := _Updater_DefaultChannelReloadSchedule
-	if !IsObject(FailureFn)
-		FailureFn := (*) => true
-	if !IsObject(RecoverFn)
-		RecoverFn := _Updater_RecoverCommittedChannelTransition
-	if !IsSet(StartTick)
-		StartTick := A_TickCount
-	if !IsSet(TimeoutMs)
-		TimeoutMs := UPDATER_CHANNEL_RELOAD_QUIESCE_TIMEOUT_MS
+	TimeoutMs := TimeoutMs ?? UPDATER_CHANNEL_RELOAD_QUIESCE_TIMEOUT_MS
 	if (Type(TimeoutMs) != "Integer" or TimeoutMs <= 0)
 		throw ValueError("Channel Reload timeout must be a positive integer")
 	State := 0
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(_UpdaterAsyncAdmissionBoundary)
 			and ObjPtr(_UpdaterAsyncAdmissionBoundary) == ObjPtr(BoundaryOwner)
 			and !IsObject(_UpdaterChannelReloadTransition)) {
-			_UpdaterChannelReloadCounter += 1
 			CandidateState := {
-				Id: _UpdaterChannelReloadCounter,
 				BoundaryOwner: BoundaryOwner,
 				ConfigBundle: ConfigBundle,
 				ReloadFn: ReloadFn,
@@ -943,14 +815,11 @@ _Updater_BeginDeferredChannelReload(BoundaryOwner, ReloadFn := 0,
 				FailureFn: FailureFn,
 				RecoverFn: RecoverFn,
 				NotifyFn: NotifyFn,
-				StartTick: StartTick,
+				StartTick: StartTick ?? A_TickCount,
 				TimeoutMs: TimeoutMs,
-				Active: true,
 				Scheduled: false,
 				ArmEpoch: 0,
-				Continuation: 0,
-				FailureDelivered: false,
-				RecoveryOwned: false
+				FailureDelivered: false
 			}
 			; Retention and deferred-state publication share one Critical boundary:
 			; an ending async callback cannot arm or run the transition in between.
@@ -961,7 +830,7 @@ _Updater_BeginDeferredChannelReload(BoundaryOwner, ReloadFn := 0,
 			}
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if !IsObject(State)
 		return 0
@@ -974,31 +843,24 @@ _Updater_RunDeferredChannelReload(State, ArmEpoch := unset, NowTick := unset,
 	FailFn := _Updater_FailDeferredChannelReload,
 	ArmFn := _Updater_ArmDeferredChannelReload) {
 	global _UpdaterChannelReloadTransition
-	if !IsObject(State)
-		return false
-	if !IsSet(ArmEpoch)
-		ArmEpoch := State.ArmEpoch
-	PreviousCritical := A_IsCritical
+	ArmEpoch := ArmEpoch ?? State.ArmEpoch
 	Current := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(_UpdaterChannelReloadTransition)
 			and ObjPtr(_UpdaterChannelReloadTransition) == ObjPtr(State)
-			and State.Active and State.Scheduled
+			and State.Scheduled
 			and State.ArmEpoch == ArmEpoch) {
 			State.Scheduled := false
 			Current := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if !Current
 		return false
 	if !_Updater_ChannelReloadQuiescent() {
-		StartedTick := State.StartTick
-		if !IsSet(NowTick)
-			NowTick := A_TickCount
-		if TickExpired64(StartedTick, State.TimeoutMs, NowTick) {
+		if TickExpired64(State.StartTick, State.TimeoutMs, NowTick ?? A_TickCount) {
 			_Updater_RetireDeferredChannelReload(State)
 			FailFn.Call(State,
 				"channel reload quiescence timed out")
@@ -1011,7 +873,6 @@ _Updater_RunDeferredChannelReload(State, ArmEpoch := unset, NowTick := unset,
 	if !_Updater_RetireDeferredChannelReload(State)
 		return false
 	ReloadErr := 0
-	ReloadResult := false
 	try ReloadResult := State.ReloadFn.Call(State.ConfigBundle,
 		_Updater_OnDeferredChannelReloadRefused.Bind(State))
 	catch as Err
@@ -1049,16 +910,14 @@ _Updater_OnDeferredChannelReloadRefused(State, Reason := "") {
 
 _Updater_ScheduleDeferredChannelReloadIfReady() {
 	global _UpdaterChannelReloadTransition
-	PreviousCritical := A_IsCritical
 	State := 0
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(_UpdaterChannelReloadTransition)
-			and _UpdaterChannelReloadTransition.Active
 			and !_UpdaterChannelReloadTransition.Scheduled)
 			State := _UpdaterChannelReloadTransition
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return IsObject(State) ? _Updater_ArmDeferredChannelReload(State) : false
 }
@@ -1113,36 +972,15 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 		; None of those operations may inherit a menu caller's Critical span.
 		Critical("Off")
 		try {
-			if IsSet(Request) {
-				if IsSet(IsSuspended)
-					return Updater_SetChannel(Channel, Request, IsSuspended,
-						NotifyFn, WriteFn, ReloadFn, ReloadScheduleFn,
-						ReloadFailureFn, ReloadRecoverFn)
-				return Updater_SetChannel(Channel, Request, unset,
-					NotifyFn, WriteFn, ReloadFn, ReloadScheduleFn,
-					ReloadFailureFn, ReloadRecoverFn)
-			}
-			if IsSet(IsSuspended)
-				return Updater_SetChannel(Channel, unset, IsSuspended,
-					NotifyFn, WriteFn, ReloadFn, ReloadScheduleFn,
-					ReloadFailureFn, ReloadRecoverFn)
-			return Updater_SetChannel(Channel, unset, unset,
+			return Updater_SetChannel(Channel, Request?, IsSuspended?,
 				NotifyFn, WriteFn, ReloadFn, ReloadScheduleFn,
 				ReloadFailureFn, ReloadRecoverFn)
 		} finally Critical(InheritedCritical)
 	}
-	HasSuspendOverride := IsSet(IsSuspended)
-	if !IsSet(Request) {
-		Request := HasSuspendOverride
-			? _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended)
-			: _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	}
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-			return false
-	} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+	if !IsSet(Request)
+		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 		return false
-	}
 	; Exact registry ids only: AHK's != compares case-insensitively, which let
 	; "Main" through as a channel. Aliases are resolved where config is read.
 	if !UpdateChannels_IsKnown(Channel) {
@@ -1157,18 +995,7 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 	; Reload here would orphan the in-flight request and the partial staging
 	; file with zero log trace. Block the switch instead of racing it
 	; (updater-channel-switch-download-race).
-	BoundaryOwner := 0
-	ConfigBundle := 0
-	PreviousCritical := A_IsCritical
-	DownloadActive := false
-	CadenceWasRunning := false
-	Critical("On")
-	try {
-		DownloadActive := _UpdaterDownloadInProgress
-	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
-	}
-	if DownloadActive {
+	if _UpdaterDownloadInProgress {
 		try LoggerWarn("Updater", "Channel switch to '{1}' blocked: a download is currently in progress.", Channel)
 		if IsObject(NotifyFn)
 			_Updater_SurfaceFailure("updater.channel_switch_blocked_download",
@@ -1187,8 +1014,7 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 			NotifyFn)
 		return false
 	}
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		; A download can acquire updater-local admission while lifecycle-bundle
 		; discovery reads its journal. Recheck before closing updater admission.
@@ -1201,7 +1027,7 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 					or IsObject(_UpdaterBackgroundOwner)
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if DownloadActive {
 		_Updater_ReleaseChannelConfigBundle(ConfigBundle)
@@ -1219,7 +1045,6 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 			_Updater_ReleaseChannelConfigBundle(ConfigBundle)
 		}
 	TransitionOwned := false
-	DurablyCommitted := false
 	RestorePrecommitCadence := false
 	try {
 		; Retire the producer before the yielding write. A ready tick otherwise
@@ -1248,9 +1073,8 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 			? _Updater_InvokeLegacyConfigWriter.Bind(WriteFn) : 0
 		Updates := [{ Section: UPDATER_INI_SECTION,
 			Key: UPDATER_INI_KEY, Value: Channel }]
-		Persisted := ConfigOwner is Object
-			&& ConfigCommitBorrowedUpdates(ConfigOwner, ConfigurationFile,
-				Updates, "the updater channel", GatewayWriter, NotifyFn)
+		Persisted := ConfigCommitBorrowedUpdates(ConfigOwner, ConfigurationFile,
+			Updates, "the updater channel", GatewayWriter, NotifyFn)
 		if !Persisted {
 			try LoggerError("Updater", "Could not persist update channel '{1}'; keeping '{2}'.", Channel, UPDATER_CHANNEL)
 			return false
@@ -1259,8 +1083,7 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 		; The durable write is the point of no return. Publish channel and monotone
 		; epoch atomically, then invalidate every channel-derived cache. String
 		; equality cannot revive stale main -> dev -> main work.
-		PreviousCritical := A_IsCritical
-		Critical("On")
+		PreviousCritical := Critical("On")
 		try {
 			UPDATER_CHANNEL := Channel
 			_UpdaterChannelEpoch += 1
@@ -1268,16 +1091,14 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 			_UpdaterPendingReleaseNotification := 0
 			UPDATER_LATEST_RELEASE := unset
 		} finally {
-			Critical(PreviousCritical ? PreviousCritical : "Off")
+			Critical(PreviousCritical)
 		}
-		DurablyCommitted := true
 		RestorePrecommitCadence := false
 
 		; Producer shutdown precedes the all-origin registry swap. Closed admission
 		; prevents a ready tick or a reentrant terminal callback from publishing an
 		; owner into the replacement Map that Reload would otherwise abandon.
 		PostCommitErr := 0
-		Transition := 0
 		try {
 			_Updater_CancelAsyncChecks(UPDATER_CANCEL_REASON_CHANNEL_SWITCH)
 			Transition := _Updater_BeginDeferredChannelReload(
@@ -1321,7 +1142,7 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 		; A successful deferred owner retains the boundary until Reload or explicit
 		; recovery. Every earlier exit retires only this exact owner.
 		if !TransitionOwned {
-			if (!DurablyCommitted and RestorePrecommitCadence) {
+			if RestorePrecommitCadence {
 				PrecommitRecoverFn := IsObject(ReloadRecoverFn)
 					? ReloadRecoverFn : _Updater_RestorePrecommitCadence
 				RecoveryOk := _Updater_InvokeChannelRecovery(
@@ -1337,7 +1158,7 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 			} else {
 				_Updater_EndAsyncAdmissionBoundary(BoundaryOwner)
 			}
-			if (!_Updater_ChannelConfigBundleRetained(ConfigBundle))
+			if !_Updater_ChannelConfigBundleRetained(ConfigBundle)
 				_Updater_ReleaseChannelConfigBundle(ConfigBundle)
 		}
 	}
@@ -1387,20 +1208,7 @@ Updater_LoadCheckInterval() {
 		UPDATER_CHECK_INTERVAL := UPDATER_DEFAULT_INTERVAL
 		return
 	}
-	; IsNumber accepts magnitudes that can still overflow Integer(). Treat that
-	; malformed extreme exactly like other invalid persisted values, never let it
-	; abort the boot auto-execute path.
-	try seconds := Integer(raw + 0)
-	catch {
-		try LoggerWarn("Updater", "Ignoring out-of-range check_interval_seconds '{1}' — using default ({2} s).", raw, UPDATER_DEFAULT_INTERVAL)
-		UPDATER_CHECK_INTERVAL := UPDATER_DEFAULT_INTERVAL
-		return
-	}
-	if seconds != raw {
-		try LoggerWarn("Updater", "Ignoring non-integral check_interval_seconds '{1}' — using default ({2} s).", raw, UPDATER_DEFAULT_INTERVAL)
-		UPDATER_CHECK_INTERVAL := UPDATER_DEFAULT_INTERVAL
-		return
-	}
+	seconds := Integer(Checked["value"])
 	Snap := UpdateSchedule_SnapInterval(seconds)
 	if Snap.Snapped
 		try LoggerWarn("Updater", "check_interval_seconds {1} is not a frequency preset — using the nearest one, {2} s ({3}).",
@@ -1425,8 +1233,7 @@ _Updater_BuildCheckIntervalPlan(Seconds, MenuScheduleFn := 0) {
 		OldSeconds: OldSeconds,
 		CadenceWasRunning: CadenceWasRunning,
 		NativeChanged: false,
-		Finalized: false,
-		Published: false
+		Finalized: false
 	}
 	return {
 		updates: [{ Section: UPDATER_INI_SECTION,
@@ -1459,8 +1266,6 @@ _Updater_ScheduleCheckIntervalMenu(MenuScheduleFn := 0) {
 ; cadence and menu handoffs in the following non-yielding Critical window.
 _Updater_FinalizeCheckInterval(State, Seconds, MenuScheduleFn := 0) {
 	global UPDATER_CHECK_INTERVAL
-	if !(State is Object)
-		return false
 	State.NativeChanged := true
 	StopOk := false
 	try StopOk := _Updater_ResultSucceeded(
@@ -1469,9 +1274,7 @@ _Updater_FinalizeCheckInterval(State, Seconds, MenuScheduleFn := 0) {
 		try LoggerError("Updater", "Could not retire the previous check cadence: {1}.", Err.Message)
 	if !StopOk
 		return false
-	PreviousCritical := Critical("On")
-	try UPDATER_CHECK_INTERVAL := Seconds
-	finally Critical(PreviousCritical)
+	UPDATER_CHECK_INTERVAL := Seconds
 	StartOk := false
 	try StartOk := _Updater_ResultSucceeded(
 		Updater_StartBackgroundChecks())
@@ -1491,8 +1294,6 @@ _Updater_FinalizeCheckInterval(State, Seconds, MenuScheduleFn := 0) {
 ; before the gateway attempts the durable rollback.
 _Updater_RestoreCheckInterval(State) {
 	global UPDATER_CHECK_INTERVAL
-	if !(State is Object)
-		return false
 	if !State.NativeChanged
 		return true
 	StopOk := false
@@ -1500,9 +1301,7 @@ _Updater_RestoreCheckInterval(State) {
 		Updater_StopBackgroundChecks())
 	catch as Err
 		try LoggerError("Updater", "Could not retire the rejected check cadence: {1}.", Err.Message)
-	PreviousCritical := Critical("On")
-	try UPDATER_CHECK_INTERVAL := State.OldSeconds
-	finally Critical(PreviousCritical)
+	UPDATER_CHECK_INTERVAL := State.OldSeconds
 	RestoreOk := StopOk
 	if RestoreOk && State.CadenceWasRunning {
 		try RestoreOk := _Updater_ResultSucceeded(
@@ -1515,14 +1314,13 @@ _Updater_RestoreCheckInterval(State) {
 	if RestoreOk {
 		State.NativeChanged := false
 		State.Finalized := false
-		State.Published := false
 	}
 	return RestoreOk
 }
 
 _Updater_PublishCheckInterval(State, Seconds) {
 	global UPDATER_CHECK_INTERVAL
-	if !(State is Object) || !State.Finalized
+	if !State.Finalized
 		throw Error("Check-interval native finalization was not acknowledged")
 	; Finalization has already armed the timer from this candidate. Reassert the
 	; authoritative live value here so even a yielding injected scheduler cannot
@@ -1537,20 +1335,12 @@ _Updater_PublishCheckInterval(State, Seconds) {
 ; re-tick has to wait for the next tray rebuild — that's fine because the
 ; same item is what triggered this call (the user sees their click confirmed).
 Updater_SetCheckInterval(Seconds, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, MenuScheduleFn := 0) {
-	global UPDATER_CHECK_INTERVAL, ConfigurationFile, UPDATER_INI_SECTION, UPDATER_INI_INTERVAL_KEY
+	global ConfigurationFile
 	global UPDATER_REQUEST_ORIGIN_MANUAL
-	HasSuspendOverride := IsSet(IsSuspended)
-	if !IsSet(Request) {
-		Request := HasSuspendOverride
-			? _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended)
-			: _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	}
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-			return false
-	} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+	if !IsSet(Request)
+		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 		return false
-	}
 	; The consuming boundary checks the shared value schema's declaration. A
 	; whole number written as a string ("300", from a config migration) is
 	; still read as its number; any other string, a fraction (once truncated by
@@ -1639,7 +1429,7 @@ Updater_CurrentVersion() {
 Updater_DisplayVersion(Stamp, IsLocal) {
 	if IsLocal
 		return "local"
-	if (Stamp == "__BUNDLE_VERSION__" or Stamp == "")
+	if (Stamp == "__BUNDLE_VERSION__")
 		return "local"
 	Version := RegExReplace(Stamp, "\+.*$")
 	return (Version == "") ? "local" : Version
@@ -1697,11 +1487,10 @@ Updater_PendingVersionLabel(Label, Tag, TranslateFn := t) {
 ; @param TranslateFn {Func} Locale lookup.
 ; @returns {String}
 Updater_LastCheckRowLabel(Record, LocalTimeFn := _Updater_LocalTime, TranslateFn := t) {
-	At := (Record is Map) ? Record.Get("last_check_at", "") : ""
-	if !(At is Number)
+	if !(Record is Map) || !Record.Has("last_check_at")
 		return TranslateFn.Call("menu.about.last_check_never")
-	Success := Record.Get("last_success_at", "")
-	Key := (Success is Number && Success >= At) ? "menu.about.last_check" : "menu.about.last_check_failed"
+	At := Record["last_check_at"]
+	Key := (Record.Has("last_success_at") && Record["last_success_at"] >= At) ? "menu.about.last_check" : "menu.about.last_check_failed"
 	Stamp := LocalTimeFn.Call(At)
 	Shown := _Updater_FillRow(TranslateFn.Call("menu.about.date_time"), Map(
 		"year", SubStr(Stamp, 1, 4), "month", SubStr(Stamp, 5, 2), "day", SubStr(Stamp, 7, 2),
@@ -1713,9 +1502,10 @@ Updater_LastCheckRowLabel(Record, LocalTimeFn := _Updater_LocalTime, TranslateFn
 _Updater_LocalTime(Epoch) {
 	Stamp := DateAdd("19700101000000", Epoch, "Seconds")
 	Utc := Buffer(16, 0)
-	for Index, Part in [SubStr(Stamp, 1, 4), SubStr(Stamp, 5, 2), 0, SubStr(Stamp, 7, 2), SubStr(Stamp, 9, 2),
-			SubStr(Stamp, 11, 2), SubStr(Stamp, 13, 2)]
-		NumPut("UShort", Integer(Part), Utc, (Index - 1) * 2)
+	; Windows works the day of the week out from the date.
+	NumPut("UShort", Integer(SubStr(Stamp, 1, 4)), "UShort", Integer(SubStr(Stamp, 5, 2)), Utc)
+	NumPut("UShort", Integer(SubStr(Stamp, 7, 2)), "UShort", Integer(SubStr(Stamp, 9, 2)),
+		"UShort", Integer(SubStr(Stamp, 11, 2)), "UShort", Integer(SubStr(Stamp, 13, 2)), Utc, 6)
 	LocalTime := NativeZoneLocalFromUtc(0, Utc, Epoch)
 	return Format("{:04}{:02}{:02}{:02}{:02}{:02}", NumGet(LocalTime, 0, "UShort"), NumGet(LocalTime, 2, "UShort"),
 		NumGet(LocalTime, 6, "UShort"), NumGet(LocalTime, 8, "UShort"), NumGet(LocalTime, 10, "UShort"),
@@ -1776,15 +1566,9 @@ _Updater_ParseVersion(Tag) {
 	Norm := _Updater_NormalizeTag(Tag)
 	if !RegExMatch(Norm, "^(?P<maj>\d+)\.(?P<min>\d+)\.(?P<pat>\d+)(?:-(?P<pre>.+))?$", &M)
 		return 0
-	PreParts := 0
-	if M.pre != "" && (SubStr(M.pre, 1, 1) == "." || SubStr(M.pre, StrLen(M.pre), 1) == "." || InStr(M.pre, ".."))
+	if RegExMatch(M.pre, "^\.|\.\.|\.$")
 		return 0
-	if M.pre != "" {
-		PreParts := []
-		for , Part in StrSplit(M.pre, ".")
-			PreParts.Push(Part)
-	}
-	return { Maj: M.maj, Min: M.min, Pat: M.pat, PreParts: PreParts }
+	return { Maj: M.maj, Min: M.min, Pat: M.pat, PreParts: M.pre == "" ? 0 : StrSplit(M.pre, ".") }
 }
 
 ; Compares arbitrary-length decimal strings without numeric conversion.
@@ -1792,7 +1576,7 @@ _Updater_CompareDecimal(A, B) {
 	ai := RegExReplace(A, "^0+", ""), bi := RegExReplace(B, "^0+", "")
 	if (StrLen(ai) != StrLen(bi))
 		return StrLen(ai) > StrLen(bi) ? 1 : -1
-	Cmp := StrCompare(ai, bi, true)
+	Cmp := StrCompare(ai, bi)
 	return (Cmp > 0) ? 1 : (Cmp < 0) ? -1 : 0
 }
 
@@ -1810,21 +1594,16 @@ _Updater_ComparePreId(A, B) {
 
 ; Returns 1 if A > B, -1 if A < B, 0 if equal (semver prerelease rules).
 _Updater_ComparePre(A, B) {
-	if (A == 0 and B == 0)
-		return 0
-	if (A == 0 and B != 0)
-		return 1
-	if (A != 0 and B == 0)
+	if (A == 0)
+		return (B == 0) ? 0 : 1
+	if (B == 0)
 		return -1
-	MaxLen := Max(A.Length, B.Length)
-	loop MaxLen {
-		ai := (A_Index <= A.Length) ? A[A_Index] : ""
-		bi := (A_Index <= B.Length) ? B[A_Index] : ""
-		if (ai == "")
+	loop Max(A.Length, B.Length) {
+		if (A_Index > A.Length)
 			return -1
-		if (bi == "")
+		if (A_Index > B.Length)
 			return 1
-		Cmp := _Updater_ComparePreId(ai, bi)
+		Cmp := _Updater_ComparePreId(A[A_Index], B[A_Index])
 		if (Cmp != 0)
 			return Cmp
 	}
@@ -1891,20 +1670,17 @@ _Updater_NewRequestContext(Origin, BornSuspended := unset, Channel := unset) {
 		try LoggerError("Updater", "Invalid async request origin '{1}'.", Origin)
 		throw ValueError("Invalid updater request origin: " . Origin)
 	}
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
-		if !IsSet(BornSuspended)
-			BornSuspended := A_IsSuspended
-		if !IsSet(Channel)
-			Channel := UPDATER_CHANNEL
+		BornSuspended := BornSuspended ?? A_IsSuspended
+		Channel := Channel ?? UPDATER_CHANNEL
 		_UpdaterRequestCounter += 1
 		RequestId := _UpdaterRequestCounter
 		Generation := _UpdaterPauseGeneration
 		BackgroundGeneration := _UpdaterBackgroundGeneration
 		ChannelEpoch := _UpdaterChannelEpoch
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return {
 		RequestId: RequestId,
@@ -1938,8 +1714,7 @@ _Updater_ReadManualBridgeMessage(ReadFn) {
 ; Reject malformed callback provenance before any property read can raise.
 _Updater_RequestContextValid(Request) {
 	global UPDATER_REQUEST_ORIGIN_BACKGROUND, UPDATER_REQUEST_ORIGIN_MANUAL
-	if (Type(Request) != "Object"
-		or !Request.HasProp("RequestId")
+	if (!Request.HasProp("RequestId")
 		or !Request.HasProp("PauseTerminalState")
 		or !Request.HasProp("Origin")
 		or !Request.HasProp("BornSuspended")
@@ -1950,8 +1725,7 @@ _Updater_RequestContextValid(Request) {
 		return false
 	RequestId := Request.RequestId
 	PauseTerminalState := Request.PauseTerminalState
-	if (Type(PauseTerminalState) != "Object"
-			or !PauseTerminalState.HasProp("Claimed"))
+	if !PauseTerminalState.HasProp("Claimed")
 		return false
 	PauseTerminalClaimed := PauseTerminalState.Claimed
 	Origin := Request.Origin
@@ -1964,7 +1738,6 @@ _Updater_RequestContextValid(Request) {
 		and RequestId > 0
 		and Type(PauseTerminalClaimed) == "Integer"
 		and (PauseTerminalClaimed == 0 or PauseTerminalClaimed == 1)
-		and Origin is String
 		and (Origin == UPDATER_REQUEST_ORIGIN_BACKGROUND or Origin == UPDATER_REQUEST_ORIGIN_MANUAL)
 		and Type(BornSuspended) == "Integer"
 		and (BornSuspended == 0 or BornSuspended == 1)
@@ -1979,12 +1752,11 @@ _Updater_RequestContextValid(Request) {
 
 ; Returns the immutable request's publication policy without mutating it.
 _Updater_RequestPolicy(Request, IsSuspended := unset) {
-	global UPDATER_REQUEST_ORIGIN_BACKGROUND, UPDATER_REQUEST_ORIGIN_MANUAL
+	global UPDATER_REQUEST_ORIGIN_BACKGROUND
 	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_REQUEST_POLICY_DROP
-	global UPDATER_REQUEST_POLICY_NOTIFY, _UpdaterPauseGeneration
+	global _UpdaterPauseGeneration
 	global _UpdaterBackgroundGeneration, _UpdaterChannelEpoch
-	if !IsSet(IsSuspended)
-		IsSuspended := A_IsSuspended
+	IsSuspended := IsSuspended ?? A_IsSuspended
 	if !_Updater_RequestContextValid(Request)
 		return UPDATER_REQUEST_POLICY_DROP
 	; A monotone epoch rejects stale main -> dev -> main completions even when
@@ -1996,10 +1768,7 @@ _Updater_RequestPolicy(Request, IsSuspended := unset) {
 			or Request.Generation != _UpdaterPauseGeneration
 			or Request.BackgroundGeneration != _UpdaterBackgroundGeneration)
 			return UPDATER_REQUEST_POLICY_DROP
-		return UPDATER_REQUEST_POLICY_ALLOW
 	}
-	if (Request.Origin != UPDATER_REQUEST_ORIGIN_MANUAL)
-		return UPDATER_REQUEST_POLICY_DROP
 	; A pause stops typing, not what the user asks for (UPD-2, the maintainer's
 	; real pause, as macOS check_now and Linux check_for_updates): a manual check,
 	; window or setting runs and answers whether or not the driver is paused.
@@ -2017,8 +1786,7 @@ _Updater_RequestPolicy(Request, IsSuspended := unset) {
 _Updater_InstallRequestPolicy(Request, IsSuspended := unset) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL, UPDATER_REQUEST_POLICY_ALLOW
 	global UPDATER_REQUEST_POLICY_DROP, UPDATER_REQUEST_POLICY_NOTIFY, _UpdaterPauseGeneration
-	if !IsSet(IsSuspended)
-		IsSuspended := A_IsSuspended
+	IsSuspended := IsSuspended ?? A_IsSuspended
 	Policy := _Updater_RequestPolicy(Request, IsSuspended)
 	if (Policy != UPDATER_REQUEST_POLICY_ALLOW or Request.Origin != UPDATER_REQUEST_ORIGIN_MANUAL)
 		return Policy
@@ -2059,8 +1827,7 @@ _Updater_QueueManualPauseNotice(Request) {
 	; request owner, so exact-once deduplication needs no unbounded tombstone Map.
 	Added := false
 	PauseTerminalState := Request.PauseTerminalState
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (!PauseTerminalState.Claimed
 				and !_UpdaterPendingManualPauseNoticeIds.Has(Request.RequestId)) {
@@ -2070,7 +1837,7 @@ _Updater_QueueManualPauseNotice(Request) {
 			Added := true
 		}
 	}
-	finally Critical(PreviousCritical ? PreviousCritical : "Off")
+	finally Critical(PreviousCritical)
 	if Added
 		try LoggerWarn("Updater", "Manual update request {1} from generation {2} cancelled at a later suspend boundary; visible terminal queued.", Request.RequestId, Request.Generation)
 	return Added
@@ -2080,8 +1847,7 @@ _Updater_QueueManualPauseNotice(Request) {
 ; passes ForInstall and is held to _Updater_InstallRequestPolicy.
 _Updater_RequestMayPublish(Request, IsSuspended := unset, NotifyFn := 0, ForInstall := false) {
 	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_REQUEST_POLICY_NOTIFY
-	if !IsSet(IsSuspended)
-		IsSuspended := A_IsSuspended
+	IsSuspended := IsSuspended ?? A_IsSuspended
 	if !_Updater_RequestContextValid(Request) {
 		try LoggerError("Updater", "Async completion discarded because request provenance is missing or malformed.")
 		return false
@@ -2102,41 +1868,32 @@ _Updater_RequestMayPublish(Request, IsSuspended := unset, NotifyFn := 0, ForInst
 
 _Updater_NewAsyncCancellation(Reason := "") {
 	global UPDATER_ASYNC_TERMINAL_CANCELLED
-	if !(Reason is String)
-		Reason := ""
 	return { Kind: UPDATER_ASYNC_TERMINAL_CANCELLED, Reason: Reason }
 }
 
 _Updater_AsyncTerminalIsCancelled(Terminal) {
 	global UPDATER_ASYNC_TERMINAL_CANCELLED
-	return Type(Terminal) == "Object"
-		and Terminal.HasProp("Kind")
-		and Terminal.HasProp("Reason")
-		and Terminal.Kind is String
-		and Terminal.Kind == UPDATER_ASYNC_TERMINAL_CANCELLED
-		and Terminal.Reason is String
+	return Terminal.HasProp("Kind") and Terminal.Kind == UPDATER_ASYNC_TERMINAL_CANCELLED
 }
 
 ; Commits release state only while the originating request still owns the
 ; current lifecycle generation.
 _Updater_TryPublishRelease(Request, Release, IsSuspended := unset) {
 	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_LATEST_RELEASE
-	if !IsSet(IsSuspended)
-		IsSuspended := A_IsSuspended
-	if (Type(Release) != "Object" or !Release.HasProp("Tag")) {
+	IsSuspended := IsSuspended ?? A_IsSuspended
+	if !Release.HasProp("Tag") {
 		try LoggerError("Updater", "Release publication refused malformed release data.")
 		return false
 	}
-	PreviousCritical := A_IsCritical
 	Published := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (_Updater_RequestPolicy(Request, IsSuspended) == UPDATER_REQUEST_POLICY_ALLOW) {
 			UPDATER_LATEST_RELEASE := Release
 			Published := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if !Published
 		_Updater_RequestMayPublish(Request, IsSuspended)
@@ -2146,29 +1903,22 @@ _Updater_TryPublishRelease(Request, Release, IsSuspended := unset) {
 _Updater_TryReserveReleaseNotification(Request, Tag, IsSuspended := unset) {
 	global UPDATER_REQUEST_ORIGIN_BACKGROUND, UPDATER_REQUEST_POLICY_ALLOW
 	global UPDATER_LAST_NOTIFIED_TAG, _UpdaterPendingReleaseNotification
-	if !IsSet(IsSuspended)
-		IsSuspended := A_IsSuspended
-	if (!_Updater_RequestContextValid(Request)
-		or Type(Tag) != "String" or Tag == "")
+	IsSuspended := IsSuspended ?? A_IsSuspended
+	if (!_Updater_RequestContextValid(Request) or Tag == "")
 		return 0
-	Reservation := {
-		Tag: Tag,
-		NormalizedTag: _Updater_NormalizeTag(Tag),
-		Generation: Request.Generation
-	}
-	PreviousCritical := A_IsCritical
+	Reservation := { Tag: Tag }
 	Reserved := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (_Updater_RequestPolicy(Request, IsSuspended) == UPDATER_REQUEST_POLICY_ALLOW
 			and Request.Origin == UPDATER_REQUEST_ORIGIN_BACKGROUND
-			and _Updater_NormalizeTag(UPDATER_LAST_NOTIFIED_TAG) != Reservation.NormalizedTag
+			and _Updater_NormalizeTag(UPDATER_LAST_NOTIFIED_TAG) != _Updater_NormalizeTag(Tag)
 			and !IsObject(_UpdaterPendingReleaseNotification)) {
 			_UpdaterPendingReleaseNotification := Reservation
 			Reserved := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if !Reserved
 		_Updater_RequestMayPublish(Request, IsSuspended)
@@ -2178,13 +1928,11 @@ _Updater_TryReserveReleaseNotification(Request, Tag, IsSuspended := unset) {
 _Updater_CommitReleaseNotification(Reservation, Request, IsSuspended := unset) {
 	global UPDATER_REQUEST_POLICY_ALLOW
 	global UPDATER_LAST_NOTIFIED_TAG, _UpdaterPendingReleaseNotification
-	if !IsSet(IsSuspended)
-		IsSuspended := A_IsSuspended
+	IsSuspended := IsSuspended ?? A_IsSuspended
 	if !IsObject(Reservation)
 		return false
-	PreviousCritical := A_IsCritical
 	Committed := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(_UpdaterPendingReleaseNotification)
 			and ObjPtr(_UpdaterPendingReleaseNotification) == ObjPtr(Reservation)
@@ -2194,7 +1942,7 @@ _Updater_CommitReleaseNotification(Reservation, Request, IsSuspended := unset) {
 			Committed := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Committed
 }
@@ -2203,9 +1951,8 @@ _Updater_ReleaseNotificationReservation(Reservation) {
 	global _UpdaterPendingReleaseNotification
 	if !IsObject(Reservation)
 		return false
-	PreviousCritical := A_IsCritical
 	Released := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (IsObject(_UpdaterPendingReleaseNotification)
 			and ObjPtr(_UpdaterPendingReleaseNotification) == ObjPtr(Reservation)) {
@@ -2213,7 +1960,7 @@ _Updater_ReleaseNotificationReservation(Reservation) {
 			Released := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Released
 }
@@ -2221,16 +1968,15 @@ _Updater_ReleaseNotificationReservation(Reservation) {
 _Updater_TryPublishFetchCache(Channel, Etag, Json, Request, Index := 0) {
 	global _UpdaterFetchCache, UPDATER_REQUEST_POLICY_ALLOW
 	Entry := _Updater_NewFetchCacheEntry(Etag, Json, Index)
-	PreviousCritical := A_IsCritical
 	Published := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (_Updater_RequestPolicy(Request) == UPDATER_REQUEST_POLICY_ALLOW) {
 			_UpdaterFetchCache[Channel] := Entry
 			Published := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Published
 }
@@ -2257,8 +2003,6 @@ _Updater_ParseListCache(Text, Url) {
 	if (Parts.Length != 4 || Parts[1] != UPDATER_LIST_CACHE_MAGIC || Parts[2] == "" || Parts[2] != Url || Parts[3] == "")
 		return 0
 	Body := Parts[4]
-	if (SubStr(LTrim(Body, " `t`r`n"), 1, 1) != "[" || SubStr(RTrim(Body, " `t`r`n"), -1) != "]")
-		return 0
 	if !(_Updater_DecodeRelease(Body) is Array)
 		return 0
 	return { Etag: Parts[3], Json: Body }
@@ -2344,12 +2088,8 @@ _Updater_PersistListCache(Url, Etag, Json, StageClockFn := 0) {
 Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {
 	global _UpdaterPendingManualPauseNoticeCount, _UpdaterPendingManualPauseNoticeIds
 	global _UpdaterPauseGeneration
-	HasSuspendOverride := IsSet(IsSuspended)
-	if (_UpdaterPendingManualPauseNoticeCount <= 0) {
-		if HasSuspendOverride
-			return _Updater_ReplayPendingMenuRebuild(RebuildFn, IsSuspended)
-		return _Updater_ReplayPendingMenuRebuild(RebuildFn)
-	}
+	if (_UpdaterPendingManualPauseNoticeCount <= 0)
+		return _Updater_ReplayPendingMenuRebuild(RebuildFn, IsSuspended?)
 	try {
 		Message := t("script_control.paused")
 		Options := Map("title", t("updater.title_update"), "level", "warning")
@@ -2357,13 +2097,10 @@ Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {
 		try LoggerError("Updater", "Could not resolve paused-request notification text: {1}.", Err.Message)
 		return false
 	}
-	PreviousCritical := A_IsCritical
 	Pending := []
-	ResumeGeneration := -1
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
-		CurrentlySuspended := HasSuspendOverride ? IsSuspended : A_IsSuspended
-		if !CurrentlySuspended {
+		if !(IsSuspended ?? A_IsSuspended) {
 			for RequestId, RequestGeneration in _UpdaterPendingManualPauseNoticeIds
 				Pending.Push({ RequestId: RequestId, Generation: RequestGeneration })
 			_UpdaterPendingManualPauseNoticeIds.Clear()
@@ -2371,14 +2108,13 @@ Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {
 			ResumeGeneration := _UpdaterPauseGeneration
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	PendingCount := Pending.Length
 	if (PendingCount <= 0)
 		return false
 	loop PendingCount {
-		CurrentlySuspended := HasSuspendOverride ? IsSuspended : A_IsSuspended
-		if (CurrentlySuspended or _UpdaterPauseGeneration != ResumeGeneration) {
+		if (IsSuspended ?? A_IsSuspended) or _UpdaterPauseGeneration != ResumeGeneration {
 			_Updater_RestoreManualPauseNotices(Pending, A_Index)
 			return false
 		}
@@ -2392,28 +2128,15 @@ Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {
 			try LoggerError("Updater", "Could not surface the paused-request terminal: {1}.", Err.Message)
 			return false
 		}
-		CurrentlySuspended := HasSuspendOverride ? IsSuspended : A_IsSuspended
-		if (CurrentlySuspended or _UpdaterPauseGeneration != ResumeGeneration) {
-			Remaining := PendingCount - A_Index
-			if (Remaining > 0)
-				_Updater_RestoreManualPauseNotices(Pending, A_Index + 1)
-			return (Remaining == 0)
-		}
 	}
 	try LoggerInfo("Updater", "Surfaced {1} manual update request(s) cancelled by suspend.", PendingCount)
-	if HasSuspendOverride
-		_Updater_ReplayPendingMenuRebuild(RebuildFn, IsSuspended)
-	else
-		_Updater_ReplayPendingMenuRebuild(RebuildFn)
+	_Updater_ReplayPendingMenuRebuild(RebuildFn, IsSuspended?)
 	return true
 }
 
 _Updater_RestoreManualPauseNotices(Notices, StartIndex) {
 	global _UpdaterPendingManualPauseNoticeCount, _UpdaterPendingManualPauseNoticeIds
-	if !IsObject(Notices) or Type(StartIndex) != "Integer" or StartIndex < 1
-		return
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		loop Notices.Length - StartIndex + 1 {
 			Notice := Notices[StartIndex + A_Index - 1]
@@ -2422,7 +2145,7 @@ _Updater_RestoreManualPauseNotices(Notices, StartIndex) {
 		}
 		_UpdaterPendingManualPauseNoticeCount := _UpdaterPendingManualPauseNoticeIds.Count
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 }
 
@@ -2435,27 +2158,14 @@ _Updater_ReplayPendingMenuRebuild(RebuildFn := 0, IsSuspended := unset) {
 	global _UpdaterMenuRebuildPending, _UpdaterPauseGeneration
 	if !_UpdaterMenuRebuildPending
 		return false
-	if !IsSet(IsSuspended)
-		IsSuspended := A_IsSuspended
+	IsSuspended := IsSuspended ?? A_IsSuspended
 	if IsSuspended
 		return false
-	ResumeGeneration := _UpdaterPauseGeneration
+	; A rebuild that does not happen marks itself pending again.
 	_UpdaterMenuRebuildPending := false
-	try {
-		Result := IsObject(RebuildFn)
-			? _Updater_RunMenuRebuildForGeneration(
-				ResumeGeneration, RebuildFn)
-			: _Updater_ScheduleMenuRebuildForGeneration(ResumeGeneration)
-		if !_Updater_ResultSucceeded(Result) {
-			_UpdaterMenuRebuildPending := true
-			return false
-		}
-	} catch as Err {
-		_UpdaterMenuRebuildPending := true
-		try LoggerError("Updater", "Could not replay the deferred updater menu rebuild: {1}.", Err.Message)
-		return false
-	}
-	return true
+	return IsObject(RebuildFn)
+		? _Updater_RunMenuRebuildForGeneration(_UpdaterPauseGeneration, RebuildFn)
+		: _Updater_ScheduleMenuRebuildForGeneration(_UpdaterPauseGeneration)
 }
 
 _Updater_MenuGenerationAuthorized(Generation) {
@@ -2470,8 +2180,7 @@ _Updater_MenuRequestAuthorized(Request) {
 }
 
 _Updater_ScheduleMenuRebuildForGeneration(Generation, DelayMs := 50) {
-	global _UpdaterPauseGeneration
-	if (A_IsSuspended or Generation != _UpdaterPauseGeneration) {
+	if !_Updater_MenuGenerationAuthorized(Generation) {
 		_Updater_MarkMenuRebuildPending()
 		return false
 	}
@@ -2494,8 +2203,7 @@ _Updater_RunMenuRebuildForGeneration(Generation, WorkerFn := 0) {
 }
 
 _Updater_ScheduleMenuRebuildForRequest(Request, DelayMs := 50) {
-	global UPDATER_REQUEST_POLICY_ALLOW
-	if (_Updater_RequestPolicy(Request) != UPDATER_REQUEST_POLICY_ALLOW) {
+	if !_Updater_MenuRequestAuthorized(Request) {
 		_Updater_MarkMenuRebuildPending()
 		return false
 	}
@@ -2509,8 +2217,7 @@ _Updater_ScheduleMenuRebuildForRequest(Request, DelayMs := 50) {
 }
 
 _Updater_RunMenuRebuildForRequest(Request, WorkerFn := 0) {
-	global UPDATER_REQUEST_POLICY_ALLOW
-	if (_Updater_RequestPolicy(Request) != UPDATER_REQUEST_POLICY_ALLOW) {
+	if !_Updater_MenuRequestAuthorized(Request) {
 		_Updater_MarkMenuRebuildPending()
 		return false
 	}
@@ -2560,7 +2267,7 @@ Updater_CurrentReleaseUrl() {
 ; immutable request across either yielding operation.
 _Updater_IsAllowedManualUrl(Url) {
 	global UPDATER_GH_OWNER, UPDATER_GH_REPO
-	if !(Url is String) || Url == ""
+	if !(Url is String)
 		return false
 	if RegExMatch(Url, "[\x00-\x20\x7f]")
 		return false
@@ -2576,7 +2283,7 @@ _Updater_IsAllowedManualUrl(Url) {
 	; Browsers normalize backslashes and dot segments before navigating. Check
 	; the path separately so a query or fragment cannot disguise a traversal.
 	Path := RegExReplace(Suffix, "[?#].*", "")
-	if InStr(Path, "\") || RegExMatch(Path, "i)(?:^|/)(?:\.|%2e){1,2}(?:/|$)")
+	if RegExMatch(Path, "i)(?:^|/)(?:\.|%2e){1,2}(?:/|$)")
 		return false
 	try Decoded := UriDecode(Path)
 	catch
@@ -2584,36 +2291,21 @@ _Updater_IsAllowedManualUrl(Url) {
 	return !RegExMatch(Decoded, "(?:^|/)\.\.(?:/|$)|[\\\x00-\x1f\x7f]")
 }
 
-_Updater_OpenManualUrl(ResolveUrlFn, Request := unset, IsSuspended := unset, NotifyFn := 0, RunFn := 0) {
+_Updater_OpenManualUrl(ResolveUrlFn, Request := unset, IsSuspended := unset, NotifyFn := 0, RunFn := Run) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
-	HasSuspendOverride := IsSet(IsSuspended)
-	if !IsSet(Request) {
-		Request := HasSuspendOverride
-			? _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended)
-			: _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	}
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-			return false
-	} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+	if !IsSet(Request)
+		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 		return false
-	}
 	try {
 		Url := ResolveUrlFn.Call()
-		if HasSuspendOverride {
-			if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-				return false
-		} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
-		}
 		if !_Updater_IsAllowedManualUrl(Url) {
 			try LoggerWarn("Updater", "Refused a manual URL outside the repository HTTPS allowlist.")
 			return false
 		}
-		if IsObject(RunFn)
-			RunFn.Call(Url)
-		else
-			Run(Url)
+		RunFn.Call(Url)
 		return true
 	} catch as e {
 		try LoggerWarn("Updater", "Failed to open release URL: {1}.", e.Message)
@@ -2659,7 +2351,6 @@ Updater_OpenNetworkDocument(*) {
 Updater_FetchLatestJson(Channel) {
 	Started := A_TickCount
 	RequestOwner := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	global _UpdaterFetchCache
 	global UPDATER_HTTP_RESOLVE_TIMEOUT_MS, UPDATER_HTTP_CONNECT_TIMEOUT_MS
 	global UPDATER_HTTP_SEND_TIMEOUT_MS, UPDATER_HTTP_RECEIVE_TIMEOUT_MS
 	Url := Updater_ReleaseApiUrl()
@@ -2736,7 +2427,6 @@ _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request := unset,
 	Json := ""
 	; The list is decoded once per response (once per cached entry on a 304)
 	; and both readers below share that index.
-	Index := 0
 	if (Status == 304) {
 		Cached := _Updater_FetchCacheEntry(Channel, Url)
 		if IsObject(Cached) {
@@ -2750,15 +2440,13 @@ _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request := unset,
 		; « no connection » rather than « parse failed » (UPD-1). A body that opens
 		; JSON stays the parser's: a malformed array, or an object such as GitHub's
 		; error document, is still a malformed release response.
-		if !(Body is String) || !RegExMatch(Body, "^\x{FEFF}?\s*[\[{]") {
+		if !RegExMatch(Body, "^\x{FEFF}?\s*[\[{]") {
 			try LoggerWarn("Updater", "GitHub answered HTTP 200 without JSON for '{1}'.", Url)
 			return ""
 		}
 		Json := Body
-		if (Etag is String and Etag != ""
-			and _Updater_JsonPayloadIsUsable(Json)) {
-			if _Updater_JsonIsList(Json)
-				Index := _Updater_ReleaseListIndex(Json)
+		Index := _Updater_ReleaseListIndex(Json)
+		if (Etag is String and Etag != "") {
 			if IsSet(Request) {
 				if _Updater_TryPublishFetchCache(Channel, Etag, Json, Request, Index)
 					_Updater_PersistListCache(Url, Etag, Json, StageClockFn)
@@ -2773,7 +2461,7 @@ _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request := unset,
 		if (Detail != "") {
 			try LoggerWarn("Updater", "GitHub releases for '{1}': {2}.", Url, Detail)
 			; The check's window names the limit if the feed fails too (UPD-06)
-			if IsSet(Request) && IsObject(Request)
+			if IsSet(Request)
 				Request.RateLimited := true
 		} else {
 			try LoggerWarn("Updater", "GitHub refused the releases request (HTTP {1}) for '{2}'.", Status, Url)
@@ -2791,9 +2479,7 @@ _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request := unset,
 	; downstream parser receives a single-object JSON string. A manual check also
 	; keeps, on its request, the other channels with a newer release: the
 	; update-check window lists them.
-	if (_Updater_JsonPayloadIsUsable(Json) and _Updater_JsonIsList(Json)) {
-		if !IsObject(Index)
-			Index := _Updater_ReleaseListIndex(Json)
+	if _Updater_JsonIsList(Json) {
 		if IsSet(Request)
 			_Updater_RecordOtherChannels(Request, Json, Channel, Index)
 		Json := _Updater_SelectChannelRelease(Json, Channel, Index)
@@ -2808,7 +2494,7 @@ _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request := unset,
 ; @param Request {Object|unset} The check's request context, when it has one.
 ; @param Status {Integer} The HTTP status of the answer.
 _Updater_RecordServerUnavailable(Request?, Status := 0) {
-	if !IsSet(Request) || !IsObject(Request) || !(Status is Integer) || Status < 500 || Status > 599
+	if !IsSet(Request) || Status < 500 || Status > 599
 		return
 	Request.ServerUnavailable := true
 }
@@ -2851,15 +2537,12 @@ _Updater_ReleaseListIndex(Json) {
 ; @param Request {Object} The request context; only a manual one is annotated.
 ; @param Json {String} The release list.
 ; @param Channel {String} The checked channel.
-; @param Index {Array} The list's index when already decoded.
+; @param Index {Array} The list's index.
 ; @param FeedOnly {Boolean} The list comes from the public Atom feed.
-_Updater_RecordOtherChannels(Request, Json, Channel, Index := 0, FeedOnly := false) {
+_Updater_RecordOtherChannels(Request, Json, Channel, Index, FeedOnly := false) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
-	if (Type(Request) != "Object") || !Request.HasProp("Origin")
-		|| (Request.Origin != UPDATER_REQUEST_ORIGIN_MANUAL)
+	if (Request.Origin != UPDATER_REQUEST_ORIGIN_MANUAL)
 		return
-	if !IsObject(Index)
-		Index := _Updater_ReleaseListIndex(Json)
 	Releases := []
 	for _, Span in Index
 		Releases.Push(Map("tag", _Updater_ReleaseString(Span["members"], "tag_name"),
@@ -2915,14 +2598,14 @@ _Updater_WithheldRelease(Json, Index, Channel, FeedOnly) {
 ; The newer release a manual check withheld from this PC, or 0.
 ; @param Request {Object}
 _Updater_RequestWithheld(Request) {
-	return (Type(Request) == "Object" && Request.HasProp("Withheld")) ? Request.Withheld : 0
+	return Request.HasProp("Withheld") ? Request.Withheld : 0
 }
 
 ; The other channels a manual check found with a newer release, or none.
 ; @param Request {Object}
 ; @returns {Array} of Map("channel", Id, "tag", Tag)
 _Updater_RequestOtherChannels(Request) {
-	return (Type(Request) == "Object" && Request.HasProp("OtherChannels")) ? Request.OtherChannels : []
+	return Request.HasProp("OtherChannels") ? Request.OtherChannels : []
 }
 
 ; Returns the JSON object of a channel's latest release in a releases array,
@@ -2975,11 +2658,10 @@ _Updater_ReleaseNamesAsset(ReleaseJson, AssetName, &Notes := "") {
 	catch
 		return false
 	Notes := _Updater_ReleaseString(Members, "body")
-	Assets := Members.Get("assets", 0)
-	if !(Assets is Array)
+	if !Members.Has("assets") || !(Members["assets"] is Array)
 		return false
-	for _, Asset in Assets {
-		if (Asset is Map) && (Asset.Get("name", "") is String) && (Asset.Get("name", "") == AssetName)
+	for _, Asset in Members["assets"] {
+		if _Updater_ReleaseString(Asset, "name") == AssetName
 			return true
 	}
 	return false
@@ -3171,17 +2853,12 @@ _Updater_RegisterAsyncRequestOwner(Http, Channel, OnJson, Url, Request) {
 	NetworkStart := A_TickCount
 	global _UpdaterAsyncRequests, _UpdaterAsyncCounter
 	global _UpdaterAsyncAdmissionBoundary
-	global _UpdaterActiveAsyncTerminalDeliveryCount
 	global UPDATER_REQUEST_POLICY_ALLOW
 	if !_Updater_RequestContextValid(Request) {
 		try LoggerError("Updater", "Async request registration refused malformed provenance.")
 		return 0
 	}
-	if ((!IsObject(Http)
-			and !(Type(Http) == "Integer" and Http == 0))
-		or !IsObject(OnJson)
-		or !(Channel is String)
-		or !(Url is String)) {
+	if !IsObject(OnJson) or !(Channel is String) or !(Url is String) {
 		try LoggerError("Updater", "Async request registration refused malformed transport ownership.")
 		return 0
 	}
@@ -3198,18 +2875,14 @@ _Updater_RegisterAsyncRequestOwner(Http, Channel, OnJson, Url, Request) {
 		"terminal_claimed", false,
 		"poll_fn", 0)
 	Owner := { Id: 0, Record: Record }
-	PreviousCritical := A_IsCritical
 	AdmissionReason := ""
 	Published := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
-		if (IsObject(_UpdaterAsyncAdmissionBoundary)
-			and _UpdaterAsyncAdmissionBoundary.HasOwnProp("Reason")
-			and _UpdaterAsyncAdmissionBoundary.Reason is String) {
+		if IsObject(_UpdaterAsyncAdmissionBoundary) {
 			AdmissionReason := _UpdaterAsyncAdmissionBoundary.Reason
 			; Refusal owns a callback before registry absence becomes visible.
-			Record["terminal_claimed"] := true
-			_UpdaterActiveAsyncTerminalDeliveryCount += 1
+			_Updater_ClaimAsyncTerminalRecord(Record)
 		} else if (_Updater_RequestPolicy(Request) == UPDATER_REQUEST_POLICY_ALLOW) {
 			_UpdaterAsyncCounter += 1
 			Owner.Id := _UpdaterAsyncCounter
@@ -3217,7 +2890,7 @@ _Updater_RegisterAsyncRequestOwner(Http, Channel, OnJson, Url, Request) {
 			Published := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if Published
 		return Owner
@@ -3239,22 +2912,9 @@ _Updater_RegisterAsyncRequest(Http, Channel, OnJson, Url, Request) {
 
 _Updater_AsyncRequestOwned(Owner) {
 	global _UpdaterAsyncRequests
-	if (Type(Owner) != "Object"
-		or !Owner.HasOwnProp("Id")
-		or !Owner.HasOwnProp("Record")
-		or Owner.Id <= 0
-		or !(Owner.Record is Map))
-		return false
-	PreviousCritical := A_IsCritical
-	Owned := false
-	Critical("On")
-	try {
-		Owned := _UpdaterAsyncRequests.Has(Owner.Id)
-			and ObjPtr(_UpdaterAsyncRequests[Owner.Id]) == ObjPtr(Owner.Record)
-	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
-	}
-	return Owned
+	return Owner.HasProp("Id") and Owner.HasProp("Record") and IsObject(Owner.Record)
+		and _UpdaterAsyncRequests.Has(Owner.Id)
+		and ObjPtr(_UpdaterAsyncRequests[Owner.Id]) == ObjPtr(Owner.Record)
 }
 
 ; Acquires the exact record's operation lease. The historical "send" name is
@@ -3262,54 +2922,25 @@ _Updater_AsyncRequestOwned(Owner) {
 ; used by response polls: cancellation may detach registry admission at once,
 ; yet it must not Abort or callback while a COM frame still owns the transport.
 _Updater_AcquireAsyncSendLease(Owner) {
-	global _UpdaterAsyncRequests, _UpdaterActiveSendLeaseCount
-	if (Type(Owner) != "Object"
-		or !Owner.HasOwnProp("Id")
-		or !Owner.HasOwnProp("Record")
-		or !(Owner.Record is Map))
-		return false
-	Record := Owner.Record
-	PreviousCritical := A_IsCritical
+	global _UpdaterActiveSendLeaseCount
 	Acquired := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
-		if (_UpdaterAsyncRequests.Has(Owner.Id)
-			and ObjPtr(_UpdaterAsyncRequests[Owner.Id]) == ObjPtr(Record)
-			and !Record.Get("send_leased", false)) {
-			Record["send_leased"] := true
+		if _Updater_AsyncRequestOwned(Owner) and !Owner.Record["send_leased"] {
+			Owner.Record["send_leased"] := true
 			_UpdaterActiveSendLeaseCount += 1
 			Acquired := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Acquired
 }
 
-; The Send decision is one atomic compare-and-commit against both exact registry
-; ownership and any cancellation recorded while preparation pumped messages.
+; Whether the leased request may still be sent. A cancellation recorded while
+; preparation pumped messages has already taken it out of the registry.
 _Updater_CommitAsyncSendLease(Owner) {
-	global _UpdaterAsyncRequests
-	if (Type(Owner) != "Object"
-		or !Owner.HasOwnProp("Id")
-		or !Owner.HasOwnProp("Record")
-		or !(Owner.Record is Map))
-		return false
-	Record := Owner.Record
-	PreviousCritical := A_IsCritical
-	Committed := false
-	Critical("On")
-	try {
-		if (Record.Get("send_leased", false)
-			and !IsObject(Record.Get("cancel_terminal", 0))
-			and _UpdaterAsyncRequests.Has(Owner.Id)
-			and ObjPtr(_UpdaterAsyncRequests[Owner.Id]) == ObjPtr(Record)) {
-			Committed := true
-		}
-	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
-	}
-	return Committed
+	return _Updater_AsyncRequestOwned(Owner) and Owner.Record["send_leased"]
 }
 
 ; Holds the global count until deferred Abort and callback return. A later
@@ -3317,24 +2948,18 @@ _Updater_CommitAsyncSendLease(Owner) {
 ; the lower frame is still unwinding its exact cancellation terminal.
 _Updater_ReleaseAsyncSendLease(Owner) {
 	global _UpdaterActiveSendLeaseCount
-	if (Type(Owner) != "Object"
-		or !Owner.HasOwnProp("Record")
-		or !(Owner.Record is Map))
-		return false
 	Record := Owner.Record
-	PreviousCritical := A_IsCritical
 	Released := false
-	Cancellation := 0
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
-		if Record.Get("send_leased", false) {
+		if Record["send_leased"] {
 			Record["send_leased"] := false
-			Cancellation := Record.Get("cancel_terminal", 0)
+			Cancellation := Record["cancel_terminal"]
 			Record["cancel_terminal"] := 0
 			Released := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if !Released
 		return false
@@ -3342,11 +2967,8 @@ _Updater_ReleaseAsyncSendLease(Owner) {
 		if IsObject(Cancellation)
 			_Updater_DeliverAsyncCancellationRecord(Record, Cancellation)
 	} finally {
-		PreviousCritical := A_IsCritical
-		Critical("On")
-		try _UpdaterActiveSendLeaseCount := Max(
+		_UpdaterActiveSendLeaseCount := Max(
 			0, _UpdaterActiveSendLeaseCount - 1)
-		finally Critical(PreviousCritical ? PreviousCritical : "Off")
 		_Updater_ScheduleDeferredChannelReloadIfReady()
 	}
 	return IsObject(Cancellation)
@@ -3354,31 +2976,22 @@ _Updater_ReleaseAsyncSendLease(Owner) {
 
 _Updater_AsyncSendLeaseActive() {
 	global _UpdaterActiveSendLeaseCount
-	PreviousCritical := A_IsCritical
-	Critical("On")
-	try return _UpdaterActiveSendLeaseCount > 0
-	finally Critical(PreviousCritical ? PreviousCritical : "Off")
+	return _UpdaterActiveSendLeaseCount > 0
 }
 
 _Updater_TakeAsyncRequest(Id, ExpectedRecord) {
-	global _UpdaterAsyncRequests, _UpdaterActiveAsyncTerminalDeliveryCount
-	if (Type(Id) != "Integer" or Id <= 0 or !(ExpectedRecord is Map))
-		return false
-	PreviousCritical := A_IsCritical
+	global _UpdaterAsyncRequests
 	Taken := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (_UpdaterAsyncRequests.Has(Id)
 			and ObjPtr(_UpdaterAsyncRequests[Id]) == ObjPtr(ExpectedRecord)) {
 			_UpdaterAsyncRequests.Delete(Id)
-			if !ExpectedRecord.Get("terminal_claimed", false) {
-				ExpectedRecord["terminal_claimed"] := true
-				_UpdaterActiveAsyncTerminalDeliveryCount += 1
-			}
+			_Updater_ClaimAsyncTerminalRecord(ExpectedRecord)
 			Taken := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Taken
 }
@@ -3387,17 +3000,12 @@ _Updater_TakeAsyncRequest(Id, ExpectedRecord) {
 ; on the record lets cancellation disarm the one successor it is retiring.
 _Updater_RearmOwnedPoll(Id, ExpectedRecord, PollFn, DelayMs) {
 	global _UpdaterAsyncRequests
-	if (Type(Id) != "Integer"
-		or Id <= 0
-		or !(ExpectedRecord is Map)
-		or !IsObject(PollFn)
-		or Type(DelayMs) != "Integer"
-		or DelayMs <= 0)
+	; A period of 0 deletes a timer instead of arming it.
+	if (DelayMs <= 0)
 		return false
-	PreviousCritical := A_IsCritical
 	Armed := false
 	ArmErr := 0
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
 		if (_UpdaterAsyncRequests.Has(Id)
 			and ObjPtr(_UpdaterAsyncRequests[Id]) == ObjPtr(ExpectedRecord)) {
@@ -3411,7 +3019,7 @@ _Updater_RearmOwnedPoll(Id, ExpectedRecord, PollFn, DelayMs) {
 			}
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	if IsObject(ArmErr)
 		try LoggerError("Updater", "Could not arm async response poll: {1}.", ArmErr.Message)
@@ -3419,31 +3027,23 @@ _Updater_RearmOwnedPoll(Id, ExpectedRecord, PollFn, DelayMs) {
 }
 
 _Updater_AbortAsyncTransport(Record, Context) {
-	if !(Record is Map) or !IsObject(Record.Get("http", 0))
-		return false
-	try {
-		Record["http"].Abort()
-		return true
-	} catch as AbortErr {
+	if !IsObject(Record["http"])
+		return
+	try Record["http"].Abort()
+	catch as AbortErr
 		try LoggerError("Updater", "Async transport Abort failed during {1}: {2}.", Context, AbortErr.Message)
-		return false
-	}
 }
 
 _Updater_DeferLeasedAsyncCancellation(Record, Cancellation) {
-	if !(Record is Map) or !IsObject(Cancellation)
-		return false
-	PreviousCritical := A_IsCritical
 	Deferred := false
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try {
-		if Record.Get("send_leased", false) {
-			if !IsObject(Record.Get("cancel_terminal", 0))
-				Record["cancel_terminal"] := Cancellation
+		if Record["send_leased"] {
+			Record["cancel_terminal"] := Cancellation
 			Deferred := true
 		}
 	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
 	return Deferred
 }
@@ -3452,28 +3052,21 @@ _Updater_DeferLeasedAsyncCancellation(Record, Cancellation) {
 ; detached transport, then callback outside Critical. Leased records reach this
 ; same path only after their COM frame has returned.
 _Updater_DeliverAsyncCancellationRecord(Record, Cancellation) {
-	if !(Record is Map and Record.Has("on_json") and Record.Has("request")) {
-		try LoggerError("Updater", "Cancelled async request lacked callback provenance.")
-		if Record is Map
-			_Updater_EndAsyncTerminalRecord(Record)
-		return false
-	}
 	; Abort and callback may both pump the deferred Reload continuation. Publish
 	; terminal ownership before either effect can observe a false quiescence.
 	_Updater_ClaimAsyncTerminalRecord(Record)
-	if IsObject(Record.Get("poll_fn", 0))
+	if IsObject(Record["poll_fn"])
 		try SetTimer(Record["poll_fn"], 0)
 	_Updater_AbortAsyncTransport(Record, "async cancellation")
-	return _Updater_InvokeAsyncOnJson(Record["on_json"], "",
+	_Updater_InvokeAsyncOnJson(Record["on_json"], "",
 		Record["request"], Cancellation, "async cancellation", Record)
 }
 
 _Updater_PrepareLatestAsyncTransport(Owner, FactoryFn := 0) {
-	global _UpdaterFetchCache
 	global UPDATER_HTTP_RESOLVE_TIMEOUT_MS, UPDATER_HTTP_CONNECT_TIMEOUT_MS
 	global UPDATER_HTTP_SEND_TIMEOUT_MS, UPDATER_HTTP_RECEIVE_TIMEOUT_MS
 	Record := Owner.Record
-	if IsObject(Record["request"]) && Record["request"].HasOwnProp("NetworkFailureReport")
+	if Record["request"].HasOwnProp("NetworkFailureReport")
 		Record["request"].DeleteProp("NetworkFailureReport")
 	Req := IsObject(FactoryFn)
 		? FactoryFn.Call()
@@ -3528,7 +3121,7 @@ _Updater_PrepareReleasesListAsyncTransport(Owner, FactoryFn := 0, Accept := "app
 	global UPDATER_HTTP_RESOLVE_TIMEOUT_MS, UPDATER_HTTP_CONNECT_TIMEOUT_MS
 	global UPDATER_HTTP_SEND_TIMEOUT_MS, UPDATER_HTTP_RECEIVE_TIMEOUT_MS
 	Record := Owner.Record
-	if IsObject(Record["request"]) && Record["request"].HasOwnProp("NetworkFailureReport")
+	if Record["request"].HasOwnProp("NetworkFailureReport")
 		Record["request"].DeleteProp("NetworkFailureReport")
 	Req := IsObject(FactoryFn)
 		? FactoryFn.Call()
@@ -3564,49 +3157,34 @@ _Updater_PrepareReleasesListAsyncTransport(Owner, FactoryFn := 0, Accept := "app
 }
 
 _Updater_FailOwnedAsyncDispatch(Owner, FailureContext, FailureErr) {
-	if (Type(Owner) != "Object"
-		or !Owner.HasOwnProp("Id")
-		or !Owner.HasOwnProp("Record")
-		or !(Owner.Record is Map))
-		return false
 	Record := Owner.Record
 	if !_Updater_TakeAsyncRequest(Owner.Id, Record)
 		return false
 	_Updater_AbortAsyncTransport(Record, FailureContext)
-	Detail := IsObject(FailureErr) and FailureErr.HasProp("Message")
-		? FailureErr.Message
-		: FailureErr . ""
-	try LoggerDebug("Updater", "{1} failed: {2}.", FailureContext, Detail)
+	try LoggerDebug("Updater", "{1} failed: {2}.", FailureContext, FailureErr.Message)
 	_Updater_InvokeAsyncOnJson(Record["on_json"], "", Record["request"],
 		0, FailureContext . " failure", Record)
 	return false
 }
 
 _Updater_SendOwnedAsyncRequest(Owner, PollFn, FailureContext, PrepareFn := 0) {
-	if (Type(Owner) != "Object"
-		or !Owner.HasOwnProp("Record")
-		or !(Owner.Record is Map))
-		return false
 	if !IsObject(PollFn)
 		return _Updater_FailOwnedAsyncDispatch(
 			Owner, FailureContext, TypeError("Async request requires a poll callback"))
 	if !_Updater_AcquireAsyncSendLease(Owner)
 		return false
 	Record := Owner.Record
-	SendCommitted := false
 	SendError := 0
 	FailurePhase := "preparation"
-	CancelledDuringLease := false
 	try {
 		Http := IsObject(PrepareFn)
 			? PrepareFn.Call(Owner)
-			: Record.Get("http", 0)
+			: Record["http"]
 		if !IsObject(Http)
 			throw Error("Async transport preparation did not return a transport")
 		Record["http"] := Http
 		FailurePhase := "Send"
-		SendCommitted := _Updater_CommitAsyncSendLease(Owner)
-		if SendCommitted
+		if _Updater_CommitAsyncSendLease(Owner)
 			Http.Send()
 	} catch as Err {
 		SendError := Err
@@ -3620,26 +3198,18 @@ _Updater_SendOwnedAsyncRequest(Owner, PollFn, FailureContext, PrepareFn := 0) {
 	if IsObject(SendError)
 		return _Updater_FailOwnedAsyncDispatch(
 			Owner, FailureContext . " " . FailurePhase, SendError)
-	if !SendCommitted {
-		if _Updater_AsyncRequestOwned(Owner)
-			return _Updater_FailOwnedAsyncDispatch(
-				Owner, FailureContext . " Send commit",
-				Error("Send commit was refused without a terminal owner"))
-		return false
-	}
 	if !_Updater_AsyncRequestOwned(Owner)
 		return false
-	PollStarted := false
 	try PollStarted := _Updater_ResultSucceeded(PollFn.Call(Owner.Id))
 	catch as Err {
 		return _Updater_FailOwnedAsyncDispatch(
 			Owner, FailureContext . " poll handoff", Err)
 	}
-	if !PollStarted and _Updater_AsyncRequestOwned(Owner)
+	if !PollStarted
 		return _Updater_FailOwnedAsyncDispatch(
 			Owner, FailureContext . " poll handoff",
 			Error("Poll callback returned an unsuccessful result"))
-	return PollStarted
+	return true
 }
 
 ; Non-blocking completion poll for one in-flight async update check. Asks WinHTTP
@@ -3655,36 +3225,22 @@ _Updater_SendOwnedAsyncRequest(Owner, PollFn, FailureContext, PrepareFn := 0) {
 ; sluggishness. Two QPC reads; the log line is gated by the profiler floor.
 _Updater_PollAsync(id) {
 	global _UpdaterAsyncRequests, UPDATER_ASYNC_POLL_MS, UPDATER_ASYNC_MAX_POLLS
-	PreviousCritical := A_IsCritical
-	rec := 0
-	Critical("On")
-	try {
-		if _UpdaterAsyncRequests.Has(id)
-			rec := _UpdaterAsyncRequests[id]
-	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
-	}
-	if !(rec is Map)
+	rec := _UpdaterAsyncRequests.Has(id) ? _UpdaterAsyncRequests[id] : 0
+	if !IsObject(rec)
 		return false
 	Owner := { Id: id, Record: rec }
 	_hpUpdaterPoll := HotPath_Now()
 	if !_Updater_AcquireAsyncSendLease(Owner)
 		return false
-	ready := false
 	failed := false
 	Rearmed := false
 	ArmFailed := false
-	Status := 0
-	Body := ""
 	Etag := ""
-	RateLimit := 0
-	CancelledDuringLease := false
 	try {
-		http := rec.Get("http", 0)
+		http := rec["http"]
 		if !IsObject(http)
 			throw TypeError("Async poll record has no transport")
-		ready := http.WaitForResponse(0)
-		if !ready {
+		if !http.WaitForResponse(0) {
 			rec["polls"] += 1
 			if (rec["polls"] > UPDATER_ASYNC_MAX_POLLS) {
 				failed := true
@@ -3726,14 +3282,13 @@ _Updater_PollAsync(id) {
 	Url      := rec["url"]
 	Request  := rec["request"]
 	Json := ""
-	if (!failed and ready) {
+	if !failed {
 		try {
 			Json := rec.Get("feed", false)
 				? _Updater_InterpretFeedResponse(Status, Body, Channel, Request)
 				: _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request, RateLimit)
 		} catch as Err {
 			try LoggerDebug("Updater", "Async response read failed: {1}.", Err.Message)
-			Json := ""
 		}
 	}
 	if Json == ""
@@ -3759,10 +3314,7 @@ _Updater_PollAsync(id) {
 _Updater_SwapAsyncRequestsForBoundary(Reason, ReplacementRequests) {
 	global _UpdaterAsyncRequests, _UpdaterPauseGeneration
 	global _UpdaterBackgroundGeneration, _UpdaterPendingReleaseNotification
-	global _UpdaterActiveAsyncTerminalDeliveryCount
 	global UPDATER_CANCEL_REASON_SUSPEND, UPDATER_REQUEST_ORIGIN_MANUAL, _UpdaterDownloadRequest
-	if !(ReplacementRequests is Map)
-		throw TypeError("Updater replacement registry must be a Map")
 	PendingRequests := _UpdaterAsyncRequests
 	if (Reason == UPDATER_CANCEL_REASON_SUSPEND) {
 		_UpdaterPauseGeneration += 1
@@ -3772,8 +3324,7 @@ _Updater_SwapAsyncRequestsForBoundary(Reason, ReplacementRequests) {
 		Install := IsSet(_UpdaterDownloadRequest) ? _UpdaterDownloadRequest : 0
 		Kept := Map()
 		for Id, Record in PendingRequests {
-			if (Record is Map) && _Updater_RequestContextValid(Record.Get("request", 0))
-					&& Record["request"].Origin == UPDATER_REQUEST_ORIGIN_MANUAL
+			if Record["request"].Origin == UPDATER_REQUEST_ORIGIN_MANUAL
 					&& !(IsObject(Install) && Record["request"] == Install)
 				Kept[Id] := Record
 		}
@@ -3787,20 +3338,14 @@ _Updater_SwapAsyncRequestsForBoundary(Reason, ReplacementRequests) {
 	; Claim non-leased terminals before an empty replacement becomes visible.
 	; Leased records remain covered by the send count and claim on lease release.
 	for _Id, Record in PendingRequests {
-		if !(Record is Map) or Record.Get("send_leased", false)
-			continue
-		if !Record.Get("terminal_claimed", false) {
-			Record["terminal_claimed"] := true
-			_UpdaterActiveAsyncTerminalDeliveryCount += 1
-		}
+		if !Record["send_leased"]
+			_Updater_ClaimAsyncTerminalRecord(Record)
 	}
 	_UpdaterAsyncRequests := ReplacementRequests
 	return PendingRequests
 }
 
 _Updater_DeliverCancelledAsyncRequests(PendingRequests, Reason := "") {
-	if !(PendingRequests is Map)
-		return false
 	for _Id, Record in PendingRequests {
 		Cancellation := _Updater_NewAsyncCancellation(Reason)
 		if _Updater_DeferLeasedAsyncCancellation(Record, Cancellation)
@@ -3809,18 +3354,15 @@ _Updater_DeliverCancelledAsyncRequests(PendingRequests, Reason := "") {
 	}
 	if PendingRequests.Count > 0
 		try LoggerDebug("Updater", "Cancelled {1} in-flight async update request(s) (reason: {2}).", PendingRequests.Count, Reason == "" ? "stopped" : Reason)
-	return true
 }
 
 _Updater_CancelAsyncChecks(Reason := "") {
-	global _UpdaterAsyncRequests
-	PreviousCritical := A_IsCritical
-	Critical("On")
+	PreviousCritical := Critical("On")
 	try Pending := _Updater_SwapAsyncRequestsForBoundary(Reason, Map())
 	finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
+		Critical(PreviousCritical)
 	}
-	return _Updater_DeliverCancelledAsyncRequests(Pending, Reason)
+	_Updater_DeliverCancelledAsyncRequests(Pending, Reason)
 }
 
 ; Aborts an in-flight self-update staging worker because the process is going
@@ -3881,33 +3423,20 @@ _Updater_FetchReleasesListJsonAsync(Channel, Request, OnJson) {
 ; full — no 304 caching).
 _Updater_PollReleasesListAsync(id) {
 	global _UpdaterAsyncRequests, UPDATER_ASYNC_POLL_MS, UPDATER_ASYNC_MAX_POLLS
-	PreviousCritical := A_IsCritical
-	rec := 0
-	Critical("On")
-	try {
-		if _UpdaterAsyncRequests.Has(id)
-			rec := _UpdaterAsyncRequests[id]
-	} finally {
-		Critical(PreviousCritical ? PreviousCritical : "Off")
-	}
-	if !(rec is Map)
+	rec := _UpdaterAsyncRequests.Has(id) ? _UpdaterAsyncRequests[id] : 0
+	if !IsObject(rec)
 		return false
 	Owner := { Id: id, Record: rec }
 	if !_Updater_AcquireAsyncSendLease(Owner)
 		return false
-	ready  := false
 	failed := false
 	Rearmed := false
 	ArmFailed := false
-	Status := 0
-	Body := ""
-	CancelledDuringLease := false
 	try {
-		Req := rec.Get("http", 0)
+		Req := rec["http"]
 		if !IsObject(Req)
 			throw TypeError("Async releases-list poll record has no transport")
-		ready := Req.WaitForResponse(0)
-		if !ready {
+		if !Req.WaitForResponse(0) {
 			rec["polls"] += 1
 			if (rec["polls"] > UPDATER_ASYNC_MAX_POLLS) {
 				failed := true
@@ -3941,16 +3470,11 @@ _Updater_PollReleasesListAsync(id) {
 	Request := rec["request"]
 	Url := rec["url"]
 	Json := ""
-	if (!failed and ready) {
-		try {
-			if (Status == 200) {
-				Json := Body
-			} else {
-				try LoggerWarn("Updater", "Releases-list HTTP {1} for '{2}'.", Status, Url)
-			}
-		} catch as Err {
-			try LoggerDebug("Updater", "Async releases-list response read failed: {1}.", Err.Message)
-		}
+	if !failed {
+		if (Status == 200)
+			Json := Body
+		else
+			try LoggerWarn("Updater", "Releases-list HTTP {1} for '{2}'.", Status, Url)
 	}
 	if Json == ""
 		_Updater_AttachManagedNetworkFailure(Owner)
@@ -3965,7 +3489,7 @@ _Updater_PollReleasesListAsync(id) {
 
 ; Fetches the releases LIST endpoint (synchronous, like ``Updater_FetchLatestJson``)
 ; and returns the raw JSON array string. Returns "" on any error.
-Updater_FetchReleasesListJson(Channel := "") {
+Updater_FetchReleasesListJson(*) {
 	Started := A_TickCount
 	RequestOwner := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
 	global UPDATER_HTTP_RESOLVE_TIMEOUT_MS, UPDATER_HTTP_CONNECT_TIMEOUT_MS
@@ -4010,8 +3534,6 @@ Updater_FetchReleasesListJson(Channel := "") {
 ; @param Json {String} One release object (or, for tags, a raw release list).
 ; @returns {Map|Array|Integer|String|Object} The decoded root, or 0.
 _Updater_DecodeRelease(Json) {
-	if _Updater_JsonPayloadIsFailure(Json)
-		return 0
 	try return JsonParse(Json)
 	catch
 		return 0
@@ -4038,8 +3560,6 @@ _Updater_ReleaseString(Release, Key) {
 ; @returns {Array} Maps with "start" and "length" (the raw object span in Json)
 ;   and "members" (a Map of the named members present).
 _Updater_DecodeReleaseList(Json, Members) {
-	if _Updater_JsonPayloadIsFailure(Json) || !_Updater_JsonIsList(Json)
-		return []
 	try return JsonArrayObjectMembers(Json, Members)
 	catch
 		return []
@@ -4061,8 +3581,6 @@ _Updater_SplitReleasesArray(Json) {
 ; own Boolean true: the shared parser folds true and the number 1 into one
 ; value, so the member's own source token is the proof.
 _Updater_ParsePrerelease(Json) {
-	if _Updater_JsonPayloadIsFailure(Json)
-		return false
 	try Members := JsonObjectMemberSpans(Json)
 	catch
 		return false
@@ -4086,8 +3604,6 @@ _Updater_ParsePublishedAt(Json) {
 ; that member decoded (a release carries about 60 KB of assets and notes); ""
 ; when the document is not a complete object or the member is not a string.
 _Updater_ReleaseMember(Json, Key) {
-	if _Updater_JsonPayloadIsFailure(Json)
-		return ""
 	try return _Updater_ReleaseString(JsonObjectMembers(Json, [Key]), Key)
 	catch
 		return ""
@@ -4140,8 +3656,6 @@ _Updater_ReleaseRecordBody(Record) {
 ; Handles both a release object and a raw releases array: its first entry
 ; decides, even when that entry carries no usable tag.
 Updater_ParseTagName(Json) {
-	if _Updater_JsonPayloadIsFailure(Json)
-		return ""
 	if !_Updater_JsonIsList(Json)
 		return _Updater_ReleaseMember(Json, "tag_name")
 	Release := _Updater_DecodeRelease(Json)
@@ -4156,19 +3670,15 @@ Updater_ParseTagName(Json) {
 ; Carriage returns are kept: the shared release-notes page normalizes line
 ; endings when rendering.
 Updater_ParseBody(Json) {
-	if _Updater_JsonPayloadIsFailure(Json)
-		return ""
 	return _Updater_ReleaseMember(Json, "body")
 }
 
 _Updater_AttachManagedNetworkFailure(Owner) {
 	global UPDATER_REQUEST_POLICY_ALLOW
-	if !_Updater_AsyncRequestOwned(Owner)
-		return false
 	Request := Owner.Record["request"]
-	if !IsObject(Request) || _Updater_RequestPolicy(Request) != UPDATER_REQUEST_POLICY_ALLOW
+	if _Updater_RequestPolicy(Request) != UPDATER_REQUEST_POLICY_ALLOW
 		return false
-	Report := ManagedNetworkFailureWindows_FromTransport(Owner.Record.Get("http", 0),
+	Report := ManagedNetworkFailureWindows_FromTransport(Owner.Record["http"],
 		() => _Updater_AsyncRequestOwned(Owner) && _Updater_RequestPolicy(Request) == UPDATER_REQUEST_POLICY_ALLOW)
 	if !(Report is Map)
 		return false

@@ -34,7 +34,7 @@ _UpdaterTest_SaveRequestState() {
 	global _UpdaterActiveSendLeaseCount, _UpdaterActiveAsyncTerminalDeliveryCount
 	global _UpdaterAsyncAdmissionBoundary
 	global _UpdaterAsyncActionLeases, _UpdaterAsyncActionLeaseCounter
-	global _UpdaterChannelReloadTransition, _UpdaterChannelReloadCounter
+	global _UpdaterChannelReloadTransition
 	global _UpdaterChannelEpoch, UPDATER_CHANNEL
 	global _UpdaterPauseGeneration, _UpdaterPendingManualPauseNoticeCount
 	global _UpdaterPendingManualPauseNoticeIds
@@ -66,10 +66,6 @@ _UpdaterTest_SaveRequestState() {
 		ChannelReloadTransition: IsSet(_UpdaterChannelReloadTransition)
 			? _UpdaterChannelReloadTransition
 			: 0,
-		HadChannelReloadCounter: IsSet(_UpdaterChannelReloadCounter),
-		ChannelReloadCounter: IsSet(_UpdaterChannelReloadCounter)
-			? _UpdaterChannelReloadCounter
-			: 0,
 		HadChannelEpoch: IsSet(_UpdaterChannelEpoch),
 		ChannelEpoch: IsSet(_UpdaterChannelEpoch) ? _UpdaterChannelEpoch : 1,
 		Channel: UPDATER_CHANNEL,
@@ -88,7 +84,7 @@ _UpdaterTest_ResetRequestState() {
 	global _UpdaterActiveSendLeaseCount, _UpdaterActiveAsyncTerminalDeliveryCount
 	global _UpdaterAsyncAdmissionBoundary
 	global _UpdaterAsyncActionLeases, _UpdaterAsyncActionLeaseCounter
-	global _UpdaterChannelReloadTransition, _UpdaterChannelReloadCounter
+	global _UpdaterChannelReloadTransition
 	global _UpdaterChannelEpoch, UPDATER_CHANNEL
 	global _UpdaterPauseGeneration, _UpdaterPendingManualPauseNoticeCount
 	global _UpdaterPendingManualPauseNoticeIds
@@ -102,7 +98,6 @@ _UpdaterTest_ResetRequestState() {
 	_UpdaterAsyncActionLeases := Map()
 	_UpdaterAsyncActionLeaseCounter := 0
 	_UpdaterChannelReloadTransition := 0
-	_UpdaterChannelReloadCounter := 0
 	_UpdaterChannelEpoch := 1
 	UPDATER_CHANNEL := "main"
 	_UpdaterRequestCounter := 0
@@ -151,7 +146,7 @@ _UpdaterTest_RestoreRequestState(Saved) {
 	global _UpdaterActiveSendLeaseCount, _UpdaterActiveAsyncTerminalDeliveryCount
 	global _UpdaterAsyncAdmissionBoundary
 	global _UpdaterAsyncActionLeases, _UpdaterAsyncActionLeaseCounter
-	global _UpdaterChannelReloadTransition, _UpdaterChannelReloadCounter
+	global _UpdaterChannelReloadTransition
 	global _UpdaterChannelEpoch, UPDATER_CHANNEL
 	global _UpdaterPauseGeneration, _UpdaterPendingManualPauseNoticeCount
 	global _UpdaterPendingManualPauseNoticeIds
@@ -181,10 +176,6 @@ _UpdaterTest_RestoreRequestState(Saved) {
 		_UpdaterChannelReloadTransition := Saved.ChannelReloadTransition
 	else
 		_UpdaterChannelReloadTransition := unset
-	if Saved.HadChannelReloadCounter
-		_UpdaterChannelReloadCounter := Saved.ChannelReloadCounter
-	else
-		_UpdaterChannelReloadCounter := unset
 	if Saved.HadChannelEpoch
 		_UpdaterChannelEpoch := Saved.ChannelEpoch
 	else

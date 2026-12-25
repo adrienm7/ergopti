@@ -355,8 +355,8 @@ _UNT64_DeadlineObservation(Kind, Elapsed, ExpectedExpired, NativeNow := false) {
 				_UpdaterAsyncRequests := Map()
 				_UpdaterActiveSendLeaseCount := 0
 				_UpdaterActiveAsyncTerminalDeliveryCount := 1
-				State := { Active: true, Scheduled: true, ArmEpoch: 1,
-					StartTick: Origin, TimeoutMs: 10000, Continuation: 0,
+				State := { Scheduled: true, ArmEpoch: 1,
+					StartTick: Origin, TimeoutMs: 10000,
 					ReloadFn: _UNT64_RecordReload.Bind(Seen) }
 				_UpdaterChannelReloadTransition := State
 				AssertEqual(false, _Updater_RunDeferredChannelReload(State, 1,
@@ -365,7 +365,7 @@ _UNT64_DeadlineObservation(Kind, Elapsed, ExpectedExpired, NativeNow := false) {
 				AssertEqual(ExpectedExpired, Seen.Failures)
 				AssertEqual(!ExpectedExpired, Seen.Arms)
 				AssertEqual(0, Seen.Reloads)
-				AssertEqual(!ExpectedExpired, State.Active)
+				AssertEqual(!ExpectedExpired, _Updater_ChannelReloadTransitionActive())
 				if ExpectedExpired {
 					AssertEqual("channel reload quiescence timed out", Seen.Message)
 					AssertEqual(false, _Updater_RunDeferredChannelReload(State, 1,
@@ -505,8 +505,8 @@ _UNT64_QuiescentReloadPrecedesTimeout() {
 		_UpdaterAsyncRequests := Map()
 		_UpdaterActiveSendLeaseCount := 0
 		_UpdaterActiveAsyncTerminalDeliveryCount := 0
-		State := { Active: true, Scheduled: true, ArmEpoch: 1, StartTick: A_TickCount,
-			TimeoutMs: 10000, Continuation: 0, ConfigBundle: 0,
+		State := { Scheduled: true, ArmEpoch: 1, StartTick: A_TickCount,
+			TimeoutMs: 10000, ConfigBundle: 0,
 			ReloadFn: _UNT64_RecordReload.Bind(Seen) }
 		_UpdaterChannelReloadTransition := State
 		AssertEqual(false, _Updater_RunDeferredChannelReload(State, 1,
@@ -515,7 +515,7 @@ _UNT64_QuiescentReloadPrecedesTimeout() {
 		AssertEqual(1, Seen.Reloads, "quiescence authorizes the real reload branch")
 		AssertEqual("Reload returned false", Seen.Message)
 		AssertEqual(0, Seen.Arms)
-		AssertEqual(false, State.Active)
+		AssertEqual(false, _Updater_ChannelReloadTransitionActive())
 	} finally {
 		_UpdaterChannelReloadTransition := Saved.Transition
 		_UpdaterAsyncRequests := Saved.Requests
