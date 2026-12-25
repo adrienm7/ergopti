@@ -1,4 +1,4 @@
-﻿; tests/unit/diagnostics/ui/healthcheck/test_day_log_host.ahk
+﻿; tests/unit/diagnostics/ui/healthcheck/core/test_day_log_host.ahk
 
 ; ==============================================================================
 ; MODULE: Day Log Attachment Host

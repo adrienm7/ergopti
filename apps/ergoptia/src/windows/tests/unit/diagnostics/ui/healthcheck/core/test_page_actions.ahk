@@ -1,4 +1,4 @@
-﻿; tests/unit/diagnostics/ui/healthcheck/test_page_actions.ahk
+﻿; tests/unit/diagnostics/ui/healthcheck/core/test_page_actions.ahk
 
 ; ==============================================================================
 ; MODULE: Diagnostics Page Actions

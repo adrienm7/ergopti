@@ -1,4 +1,4 @@
-﻿; tests/unit/diagnostics/ui/healthcheck/test_session_guards.ahk
+﻿; tests/unit/diagnostics/ui/healthcheck/core/test_session_guards.ahk
 
 ; ==============================================================================
 ; MODULE: Diagnostics Window Session Guards

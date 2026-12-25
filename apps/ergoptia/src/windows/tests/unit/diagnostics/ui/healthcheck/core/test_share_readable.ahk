@@ -1,4 +1,4 @@
-﻿; tests/unit/diagnostics/ui/healthcheck/test_share_readable.ahk
+﻿; tests/unit/diagnostics/ui/healthcheck/core/test_share_readable.ahk
 
 ; ==============================================================================
 ; MODULE: Readable Diagnostics Report

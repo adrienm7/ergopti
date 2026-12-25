@@ -1,4 +1,4 @@
-﻿; tests/unit/diagnostics/ui/healthcheck/test_actions_normalized.ahk
+﻿; tests/unit/diagnostics/ui/healthcheck/core/test_actions_normalized.ahk
 
 ; ==============================================================================
 ; MODULE: Page Action Normalization

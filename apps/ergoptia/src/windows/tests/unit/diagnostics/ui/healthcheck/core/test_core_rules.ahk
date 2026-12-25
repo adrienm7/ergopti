@@ -1,4 +1,4 @@
-﻿; tests/unit/diagnostics/ui/healthcheck/test_core_rules.ahk
+﻿; tests/unit/diagnostics/ui/healthcheck/core/test_core_rules.ahk
 
 ; ==============================================================================
 ; MODULE: Diagnostics Snapshot Rules

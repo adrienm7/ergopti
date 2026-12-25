@@ -1,4 +1,4 @@
-﻿; tests/unit/diagnostics/ui/healthcheck/test_share_projection.ahk
+﻿; tests/unit/diagnostics/ui/healthcheck/core/test_share_projection.ahk
 
 ; ==============================================================================
 ; MODULE: Diagnostics Sharing Projection Rules
