@@ -74,6 +74,7 @@ return {
 	"tests.unit.core.logger.test_boot_profiler_stages",
 	"tests.unit.core.logger.test_bootstrap_record",
 	"tests.unit.core.logger.test_monotonic_backends",
+	"tests.unit.core.logger.test_perf_counter_names",
 	"tests.unit.core.logger.test_perf_counters_figures",
 	"tests.unit.core.logger.test_sink_admission",
 	"tests.unit.core.logger.test_sink_channels",
