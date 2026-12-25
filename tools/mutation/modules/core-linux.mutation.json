@@ -28,6 +28,55 @@
 			"original": "not uri",
 			"replacement": "false",
 			"reason": "A refused string leaves no index, so the next read restarts at the body's first character: that is always the opening brace, neither a comma nor a closing bracket, and the answer is nil all the same."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if relative:find(\"/./\", 1, true) or relative:find(\"/../\", 1, true) then return false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A relative path is admitted only when it starts with linux/ or _shared/, so none of these characters can stand first."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if type(relative) ~= \"string\" or relative:find(\" \", 1, true) or relative:find(\"\\t\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A relative path is admitted only when it starts with linux/ or _shared/, so none of these characters can stand first."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if type(relative) ~= \"string\" or relative:find(\" \", 1, true) or relative:find(\"\\t\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no Lua pattern character, so a pattern search and a plain one agree; the plain one is kept for the boot time of a manifest line."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if type(text) ~= \"string\" or text:sub(-1) ~= \"\\n\" or text:find(\"\\r\", 1, true) or text:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no Lua pattern character, so a pattern search and a plain one agree; the plain one is kept for the boot time of a manifest line."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "local stop = text:find(\"\\n\", position, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no Lua pattern character, so a pattern search and a plain one agree; the plain one is kept for the boot time of a manifest line."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "or relative:find(\"\\\\\", 1, true) or relative:find(\"\\0\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A relative path is admitted only when it starts with linux/ or _shared/, so none of these characters can stand first."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "or relative:find(\"\\\\\", 1, true) or relative:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text is a backslash or a NUL byte alone, neither of which is a Lua pattern on its own: a lone backslash is an ordinary character of Lua patterns, so both searches agree."
 		}
 	]
 }
