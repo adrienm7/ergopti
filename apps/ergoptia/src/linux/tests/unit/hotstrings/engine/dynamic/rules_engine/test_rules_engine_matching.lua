@@ -203,3 +203,48 @@ helpers.describe("dynamic rules: what the log keeps", function()
 		end)
 	end)
 end)
+
+--- The lines the engine logs while `body` runs, at each level.
+local function logged(body)
+	local Logger = require("core.logger.engine.shim")
+	local lines, originals = {}, { debug = Logger.debug, info = Logger.info, error = Logger.error }
+	for level in pairs(originals) do
+		Logger[level] = function(tag, fmt, ...)
+			lines[#lines + 1] = { level = level, tag = tag, text = string.format(fmt, ...) }
+		end
+	end
+	local ok, failure = pcall(body)
+	for level, original in pairs(originals) do Logger[level] = original end
+	if not ok then error(failure, 0) end
+	return lines
+end
+
+--- The one line `body` logs, checked for its level and the words it must hold.
+local function one_line(body, level, words)
+	local lines = logged(body)
+	helpers.assert_eq(#lines, 1)
+	helpers.assert_eq(lines[1].level, level)
+	helpers.assert_eq(lines[1].tag, "dynamic_hotstrings.shared")
+	for _, word in ipairs(words) do helpers.assert_contains(lines[1].text, word) end
+end
+
+helpers.describe("dynamic rules: the journal", function()
+	case("names a registered rule and the clearing of all of them", function()
+		one_line(function() Core.add_rule("zz", "section_a", says("x")) end, "debug", { "zz", "section_a" })
+		one_line(function() Core.reset_rules() end, "debug", { "cleared" })
+	end)
+
+	case("tells which reporter is in force and refuses another type", function()
+		one_line(function() Core.set_resolver_error_reporter(print) end, "debug", { "installed" })
+		one_line(function() Core.set_resolver_error_reporter(nil) end, "debug", { "direct logger" })
+		one_line(function() Core.set_resolver_error_reporter(42) end, "error", { "got number" })
+	end)
+
+	case("names the magic key the date rules were registered for", function()
+		for _, trigger in ipairs({ { nil, "'★'" }, { ";", "';'" } }) do
+			local lines = logged(function() Core.register_date_rules(trigger[1]) end)
+			helpers.assert_eq(lines[#lines].level, "info")
+			helpers.assert_contains(lines[#lines].text, trigger[2])
+		end
+	end)
+end)

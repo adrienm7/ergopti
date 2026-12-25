@@ -192,3 +192,63 @@ helpers.describe("typography menu rows", function()
 		helpers.assert_eq(writes[1][2], "fr")
 	end)
 end)
+
+--- Runs `body` and returns the lines it logged, each with its level and tag.
+local function journal(body)
+	local Logger = require("core.logger.engine.shim")
+	local lines, kept = {}, {}
+	for _, level in ipairs({ "debug", "info", "error" }) do
+		kept[level] = Logger[level]
+		Logger[level] = function(tag, fmt, ...)
+			lines[#lines + 1] = level .. " " .. tag .. " " .. string.format(fmt, ...)
+		end
+	end
+	local ok, failure = pcall(body)
+	for level, original in pairs(kept) do Logger[level] = original end
+	if not ok then error(failure, 0) end
+	return lines
+end
+
+helpers.describe("typography layer: the journal", function()
+	case("tells the lifecycle and the kind of an edit, never the text", function()
+		local lines = journal(function()
+			Layer.init({ platform = "linux", read_shared = read_shared })
+			Layer.configure({ active = false })
+			Layer.configure(SETTINGS)
+			typed("'", "motsecret l", "gedit")
+		end)
+		helpers.assert_eq(#lines, 4)
+		for index, expected in ipairs({ { "debug", "initialised" }, { "debug", "is off" },
+			{ "info", "is on (fr rules)" }, { "debug", "Edit (apostrophe)" } }) do
+			helpers.assert_contains(lines[index], expected[1] .. " hotstrings.typography ")
+			helpers.assert_contains(lines[index], expected[2])
+		end
+		helpers.assert_nil(table.concat(lines, "\n"):find("motsecret", 1, true))
+	end, false)
+
+	case("says which file was unreadable or was no JSON", function()
+		for _, broken in ipairs({ { nil, "typography.json is unreadable" },
+			{ "not json", "typography.json is not JSON" } }) do
+			Layer._reset_for_tests()
+			local lines = journal(function()
+				Layer.init({ platform = "linux", read_shared = function() return broken[1] end })
+				Layer.configure(SETTINGS)
+			end)
+			helpers.assert_contains(lines[#lines], "error hotstrings.typography ")
+			helpers.assert_contains(lines[#lines], broken[2])
+		end
+	end, false)
+
+	case("points a refused call at the line that made it", function()
+		local function refused_here(action)
+			local ok, failure = pcall(action)
+			helpers.assert_eq(ok, false)
+			local line = debug.getinfo(action, "S").linedefined
+			helpers.assert_contains(tostring(failure), "test_typography_layer.lua:" .. line .. ":")
+		end
+		refused_here(function() Layer.configure(SETTINGS) end)
+		refused_here(function() Layer.init({}) end)
+		Layer.init({ platform = "linux", read_shared = read_shared })
+		refused_here(function() Layer.init({ platform = "linux", read_shared = read_shared }) end)
+	end, false)
+end)

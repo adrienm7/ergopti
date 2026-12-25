@@ -120,3 +120,31 @@ helpers.describe("programmable source: loading", function()
 		helpers.assert_true(value:match("^%d%d:%d%d$") ~= nil)
 	end)
 end)
+
+helpers.describe("programmable source: what a script is", function()
+	local Loader = require("hotstrings.engine.dynamic.user_source")
+	local RULES = '{ { id = "a", suffix = "@c", preview = "A", callback = print } }'
+
+	local function load(content)
+		return Loader.load(function() return content, "ok" end, "/owned/rules.lua", {})
+	end
+
+	helpers.it("can find its own file", function()
+		local rules = load('local at = debug.getinfo(1, "S").source return function() return '
+			.. '{ { id = "a", suffix = "@c", preview = at, callback = print } } end')
+		helpers.assert_eq(rules[1].preview, "@/owned/rules.lua")
+	end)
+
+	helpers.it("returns a function, not something that can be called like one", function()
+		local rules, _, kind = load("return setmetatable({}, { __call = function() return "
+			.. RULES .. " end })")
+		helpers.assert_nil(rules)
+		helpers.assert_eq(kind, "source-factory")
+	end)
+
+	helpers.it("is refused when it raises, whatever it raises", function()
+		local rules, _, kind = load("error(function() return " .. RULES .. " end)")
+		helpers.assert_nil(rules)
+		helpers.assert_eq(kind, "source-factory")
+	end)
+end)

@@ -108,4 +108,6 @@ return {
 	"tests.unit.hotstrings.engine.template.rendering.test_variable_rendering",
 	"tests.unit.hotstrings.engine.template.rendering.test_blocks_and_previews",
 	"tests.unit.hotstrings.engine.template.rendering.test_category_matching",
+	"tests.unit.hotstrings.engine.dynamic.user_code.test_user_rule_debts",
+	"tests.unit.hotstrings.engine.dynamic.user_code.test_user_driver_answers",
 }

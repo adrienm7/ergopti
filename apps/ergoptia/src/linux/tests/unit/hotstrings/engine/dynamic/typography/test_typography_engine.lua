@@ -340,3 +340,122 @@ helpers.describe("typography engine: a closing mark typed by hand", function()
 		helpers.assert_eq(edit and edit.insert, rules.data.languages.fr.inner_open)
 	end)
 end)
+
+--- Text long enough that its beginning, and any quotation opened there, is no
+--- longer seen: only the engine's memory tells that one is open.
+local function scrolled(tail)
+	return string.rep("a ", rules.data.context_chars / 2) .. tail
+end
+
+--- An engine that opened a quotation itself, further back than the context.
+local function quoting(language)
+	local self = engine(language)
+	typed(self, '"', "x ")
+	return self
+end
+
+helpers.describe("typography engine: a quotation longer than the context", function()
+	helpers.it("ends when its closing mark is typed by hand", function()
+		local self = quoting("es")
+		helpers.assert_eq(typed(self, '"', scrolled("mot")).insert, "»")
+		self = quoting("es")
+		helpers.assert_nil(typed(self, "»", scrolled("mot")))
+		helpers.assert_nil(typed(self, '"', scrolled("mot")))
+	end)
+
+	helpers.it("stays open when another conversion is taken back", function()
+		local self = quoting()
+		typed(self, "?", scrolled("mot"))
+		helpers.assert_eq(typed(self, "a", scrolled("mot" .. Q .. "?")).kind, "restore")
+		helpers.assert_eq(typed(self, '"', scrolled("mot?a")).insert, CLOSE)
+	end)
+
+	helpers.it("does not nest a quote typed after a carriage return", function()
+		local self = quoting()
+		helpers.assert_nil(typed(self, "\r", "x " .. OPEN .. "mot"))
+		helpers.assert_eq(typed(self, '"', scrolled("")).insert, OPEN)
+	end)
+end)
+
+helpers.describe("typography engine: what an undo restored", function()
+	helpers.it("is forgotten when Backspace gave something else back first", function()
+		local self = engine()
+		local edit = typed(self, "?", "mot")
+		self:undone("zz")
+		self:undone(edit.erase)
+		helpers.assert_eq(typed(self, "?", "mot").insert, edit.insert)
+	end)
+
+	helpers.it("is left alone when the user deletes it and types it again", function()
+		local self = engine()
+		local edit = typed(self, '"', "")
+		self:undone(edit.erase)
+		helpers.assert_nil(typed(self, "a", '"'))
+		helpers.assert_nil(typed(self, '"', ""))
+	end)
+end)
+
+helpers.describe("typography engine: the spaces typed by habit", function()
+	helpers.it("survive a closing guillemet typed by hand", function()
+		local self = engine()
+		typed(self, '"', "")
+		helpers.assert_eq(typed(self, " ", OPEN).insert, S)
+		typed(self, "»", OPEN .. "mot ")
+		local edit = typed(self, '"', OPEN .. "mot" .. CLOSE .. " «" .. S .. "autre ")
+		helpers.assert_eq(edit.erase, ' "')
+		helpers.assert_eq(edit.insert, CLOSE)
+	end)
+
+	helpers.it("are learnt from an ordinary space only", function()
+		local self = engine()
+		typed(self, '"', "")
+		helpers.assert_eq(typed(self, S, OPEN).insert, S)
+		helpers.assert_eq(typed(self, '"', OPEN .. "mot ").insert, "“")
+	end)
+
+	helpers.it("are a French habit: an English space after a quote is kept", function()
+		helpers.assert_nil(typed(engine("en"), " ", "“" .. S))
+	end)
+end)
+
+helpers.describe("typography engine: what each language converts", function()
+	helpers.it("names an inner quote and a guillemet's space by their kind", function()
+		local opened = typed(engine("cs"), '"', "„a ")
+		helpers.assert_eq(opened.insert, "‚")
+		helpers.assert_eq(opened.kind, "quotes")
+		local closed = typed(engine("pl"), '"', "„a «b")
+		helpers.assert_eq(closed.insert, "»")
+		helpers.assert_eq(closed.kind, "quotes")
+		for _, before in ipairs({ "mot", "mot " }) do
+			helpers.assert_eq(typed(engine(), "»", before).kind, "spaces", before)
+		end
+	end)
+
+	helpers.it("leaves a quote mark typed as such where it takes no space", function()
+		helpers.assert_nil(typed(engine("pl"), "„", ""))
+	end)
+
+	helpers.it("quotes after a suffix and a no-break space, which is prose", function()
+		helpers.assert_eq(typed(engine(), '"', "le suffixe -eur" .. S).insert, OPEN)
+	end)
+
+	helpers.it("leaves a fence of four backticks as code", function()
+		helpers.assert_nil(typed(engine(), "'", "````\nl"))
+		helpers.assert_eq(typed(engine(), "'", "l").insert, "’")
+	end)
+
+	helpers.it("sets an apostrophe after a quotation left straight and closed", function()
+		helpers.assert_eq(typed(engine(), "'", "le 'a ' mot").insert, "’")
+	end)
+
+	helpers.it("points an unknown language at the line that asked for it", function()
+		local asked
+		local ok, failure = pcall(function()
+			asked = debug.getinfo(1, "l").currentline + 1
+			local made = Typography.new(rules, { language = "xx" })
+			return made
+		end)
+		helpers.assert_eq(ok, false)
+		helpers.assert_contains(tostring(failure), "test_typography_engine.lua:" .. asked .. ":")
+	end)
+end)
