@@ -936,6 +936,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-impact-classes.cjs"],
 			"repro": "npm run test:impact-classes"
+		},
+		{
+			"id": "tools-ci-change-impact-classify",
+			"ordinal": 1011,
+			"name": "Each change impact rule runs the lanes and the site chain its file needs, and says why",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-classify.cjs"],
+			"repro": "npm run test:change-impact-classify"
+		},
+		{
+			"id": "tools-ci-change-impact-run",
+			"ordinal": 1012,
+			"name": "The change impact planner writes every output a CI run reads, complete or narrowed",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-run.cjs"],
+			"repro": "npm run test:change-impact-run"
 		}
 	]
 }
