@@ -4049,6 +4049,1084 @@
 			"original": "\"_completion_refused\"",
 			"replacement": "\"\"",
 			"reason": "Every completion that answers false has already ended the operation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if not retain_current_waiters() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The timer callback, settlement observer and command completion ignore what the delivery returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "acquisition_valid = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A delivery refused during acquisition is also marked cancelled, and a committed one sets this flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "native_settled = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "native_settled of the readiness timer is written and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.delivery_seen == true or operation.retry_timer ~= owner then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A delivered owner leaves the slot, so the slot test alone refuses a second delivery."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.delivery_seen = true",
+			"original": "owner.delivery_seen = true",
+			"replacement": "do end",
+			"reason": "A delivered owner leaves the slot, so the slot test alone refuses a second delivery."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.delivery_seen = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A delivered owner leaves the slot, so the slot test alone refuses a second delivery."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.acquisition_valid ~= true",
+			"original": "owner.acquisition_valid ~= true\n\t\t\t\t\tor owner.cancel_requested == true or not owns_operation()",
+			"replacement": "false",
+			"reason": "A cancelled or finished operation also fails the waiter check just below, which releases it the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "or owner.cancel_requested == true or not owns_operation() then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancelled or finished operation also fails the waiter check just below, which releases it the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "release_operation()",
+			"original": "release_operation()",
+			"replacement": "do end",
+			"reason": "retain_current_waiters answers false only after the operation was released."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return start_probe(true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The timer callback, settlement observer and command completion ignore what the delivery returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(candidate) == \"table\" then owner.handle = candidate end",
+			"original": "type(candidate) == \"table\"",
+			"replacement": "true",
+			"reason": "A handle that is not a table is treated like a missing one by every reader."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.cancel_requested = true",
+			"original": "owner.cancel_requested = true",
+			"replacement": "do end",
+			"reason": "Both following paths cancel the timer, which marks it cancelled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.cancel_requested = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both following paths cancel the timer, which marks it cancelled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "and stdout:find('\"version\"', 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if not is_retry and not operation.restart_requested then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A retry probe runs only after a restart was requested, and the first probe runs once."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "operation.restart_requested = true",
+			"original": "operation.restart_requested = true",
+			"replacement": "do end",
+			"reason": "A retry probe runs only after a restart was requested, and the first probe runs once."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "operation.restart_requested = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A retry probe runs only after a restart was requested, and the first probe runs once."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(output) ~= \"string\" or output == \"\" then return false end",
+			"original": "type(output) ~= \"string\" or output == \"\"",
+			"replacement": "false",
+			"reason": "Searching an empty text finds nothing either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(output) ~= \"string\" or output == \"\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Searching an empty text finds nothing either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(output) ~= \"string\" or output == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Searching an empty text finds nothing either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if s:find(\"requires a newer version of ollama\", 1, true) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched texts have no pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if s:find(\"please download the latest version\", 1, true) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched texts have no pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if s:find(\"412\", 1, true) and s:find(\"newer version\", 1, true) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched texts have no pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if _installed_refresh_owner == owner then _installed_refresh_owner = nil end",
+			"original": "_installed_refresh_owner == owner",
+			"replacement": "true",
+			"reason": "One refresh is owned at a time, and the slot is read only while the loading flag is set."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if _installed_refresh_owner == owner then _installed_refresh_owner = nil end",
+			"original": "_installed_refresh_owner == owner",
+			"replacement": "false",
+			"reason": "One refresh is owned at a time, and the slot is read only while the loading flag is set."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if _installed_refresh_owner == owner then _installed_refresh_owner = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "One refresh is owned at a time, and the slot is read only while the loading flag is set."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if _installed_refresh_owner == owner then _installed_refresh_owner = nil end",
+			"original": "_installed_refresh_owner = nil",
+			"replacement": "do end",
+			"reason": "One refresh is owned at a time, and the slot is read only while the loading flag is set."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if task == owner.task then _installed_loading = false end",
+			"original": "task == owner.task",
+			"replacement": "true",
+			"reason": "The release is always called with the owner's own task."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "_active_tasks[task] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Neither caller of the refresh reads what it returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.pending_terminal = nil",
+			"original": "owner.pending_terminal = nil",
+			"replacement": "do end",
+			"reason": "The buffered terminal is read only while dispatching, which has ended."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "finish_refresh(table.unpack(terminal, 1, terminal.n))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A refused start leaves the refresh unauthorized, so its arguments are never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.authorized = false",
+			"original": "owner.authorized = false",
+			"replacement": "do end",
+			"reason": "Cancelling marks the owner unauthorized itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Cancelling marks the owner unauthorized itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "local _installed_cache_time = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial read time is used only once a cache exists, which sets it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.settled == true then return false end",
+			"original": "owner.settled == true",
+			"replacement": "false",
+			"reason": "A second release of the warm-up finds it settled by the registry already, and no caller reads the result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.settled == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A second release of the warm-up finds it settled by the registry already, and no caller reads the result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if _initial_refresh_timer_owner == owner then",
+			"original": "_initial_refresh_timer_owner == owner",
+			"replacement": "true",
+			"reason": "One warm-up is owned per manager, and its slot is read only while it is unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if _initial_refresh_timer_owner == owner then",
+			"original": "_initial_refresh_timer_owner == owner",
+			"replacement": "false",
+			"reason": "One warm-up is owned per manager, and its slot is read only while it is unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if _initial_refresh_timer_owner == owner then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "One warm-up is owned per manager, and its slot is read only while it is unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "_initial_refresh_timer_owner = nil",
+			"original": "_initial_refresh_timer_owner = nil",
+			"replacement": "do end",
+			"reason": "One warm-up is owned per manager, and its slot is read only while it is unsettled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(owner.handle) ~= \"table\" then return false end",
+			"original": "type(owner.handle) ~= \"table\"",
+			"replacement": "false",
+			"reason": "A handle that is not a table has already been refused as a timer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(owner.handle) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A handle that is not a table has already been refused as a timer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "or owner.acquiring == true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The timer callback never delivers while arming, and delivering a released owner again only finds it unauthorized or already finished."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.delivery_requested == true then return deliver_owner() end",
+			"original": "owner.delivery_requested == true",
+			"replacement": "false",
+			"reason": "A delivered warm-up was already delivered, and delivery refuses a second one."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.delivery_requested == true then return deliver_owner() end",
+			"original": "deliver_owner()",
+			"replacement": "nil",
+			"reason": "A delivered warm-up was already delivered, and delivery refuses a second one."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if not current_or_cancel() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what settling the model-load check returns once a continuation ran."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "settle_failure(\"invalid_model\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what settling the model-load check returns once a continuation ran."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "requirement_registered = false",
+			"original": "requirement_registered = false",
+			"replacement": "do end",
+			"reason": "The registered flag starts false and is set only after adoption."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "requirement_registered = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The registered flag starts false and is set only after adoption."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "local pending_cleanup = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "The mode only makes the keys weak: without it the table keeps a finished task, which no lookup asks for again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if terminal_sent then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A second terminal is refused, and no caller reads what a refusal returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.dispatching = false",
+			"original": "owner.dispatching = false",
+			"replacement": "do end",
+			"reason": "The owner of a refused construction is discarded here and never stored."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.dispatching = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The owner of a refused construction is discarded here and never stored."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if operation == nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads whether the warm-up was scheduled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.delivery_seen == true or owner.settled == true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The timer callback never delivers while arming, and delivering a released owner again only finds it unauthorized or already finished."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if timer_ok and type(handle_or_error) == \"table\" then",
+			"original": "timer_ok and type(handle_or_error) == \"table\"",
+			"replacement": "true",
+			"reason": "A failed scheduler call is refused by the check below, which releases a handle that is not a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if timer_ok and type(handle_or_error) == \"table\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A failed scheduler call is refused by the check below, which releases a handle that is not a table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return ok and result ~= false",
+			"original": "ok and result ~= false",
+			"replacement": "nil",
+			"reason": "No caller reads what settling a model-load check or a pull returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return ok and result ~= false",
+			"original": "and",
+			"replacement": "or",
+			"reason": "No caller reads what settling a model-load check or a pull returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return ok and result ~= false",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "No caller reads what settling a model-load check or a pull returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return ok and result ~= false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what settling a model-load check or a pull returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.cancel_requested then return false end",
+			"original": "owner.cancel_requested",
+			"replacement": "false",
+			"reason": "A cancelled pull is refused by the other of these two checks, and a retry is offered only after the pull ended uncancelled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "pending_cleanup[task] = nil",
+			"original": "pending_cleanup[task] = nil",
+			"replacement": "do end",
+			"reason": "After settlement the slot no longer names this task, so its cleanup entry is never looked up again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.task == task then owner.task = nil end",
+			"original": "owner.task == task",
+			"replacement": "true",
+			"reason": "Clearing or keeping the finished task changes nothing: releasing it again only clears an empty registry entry."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.task == task then owner.task = nil end",
+			"original": "owner.task == task",
+			"replacement": "false",
+			"reason": "Clearing or keeping the finished task changes nothing: releasing it again only clears an empty registry entry."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.task == task then owner.task = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Clearing or keeping the finished task changes nothing: releasing it again only clears an empty registry entry."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.task == task then owner.task = nil end",
+			"original": "owner.task = nil",
+			"replacement": "do end",
+			"reason": "Clearing or keeping the finished task changes nothing: releasing it again only clears an empty registry entry."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(maybe_release_pull_owner) == \"function\" then",
+			"original": "type(maybe_release_pull_owner) == \"function\"",
+			"replacement": "true",
+			"reason": "The release function is always defined before a task can settle."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.settled == true then return true end",
+			"original": "owner.settled == true",
+			"replacement": "false",
+			"reason": "A second release finds the owner settled, and no caller reads the result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.settled == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A second release finds the owner settled, and no caller reads the result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.retry_timer_observed == handle then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A second release finds the owner settled, and no caller reads the result."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.retry_timer == handle then owner.retry_timer = nil end",
+			"original": "owner.retry_timer == handle",
+			"replacement": "true",
+			"reason": "The observer of a retry timer fires before a successor can be armed, and the marker only spares a second registration of a dead timer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.retry_timer_observed == handle then",
+			"original": "owner.retry_timer_observed == handle",
+			"replacement": "true",
+			"reason": "The observer of a retry timer fires before a successor can be armed, and the marker only spares a second registration of a dead timer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.retry_timer_observed == handle then",
+			"original": "owner.retry_timer_observed == handle",
+			"replacement": "false",
+			"reason": "The observer of a retry timer fires before a successor can be armed, and the marker only spares a second registration of a dead timer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.retry_timer_observed == handle then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The observer of a retry timer fires before a successor can be armed, and the marker only spares a second registration of a dead timer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.retry_timer_observed = nil",
+			"original": "owner.retry_timer_observed = nil",
+			"replacement": "do end",
+			"reason": "The observer of a retry timer fires before a successor can be armed, and the marker only spares a second registration of a dead timer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return ok == true and observed == true",
+			"original": "ok == true and observed == true",
+			"replacement": "nil",
+			"reason": "No caller reads what observing or cancelling the retry timer returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return ok == true and observed == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "No caller reads what observing or cancelling the retry timer returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return ok == true and observed == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what observing or cancelling the retry timer returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return ok == true and observed == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "No caller reads what observing or cancelling the retry timer returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if handle == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what observing or cancelling the retry timer returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "maybe_release_pull_owner()",
+			"original": "maybe_release_pull_owner()",
+			"replacement": "do end",
+			"reason": "The cancelled timer's observer releases the owner, which was already released when its pull failed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.retry_started == true then return false end",
+			"original": "owner.retry_started == true",
+			"replacement": "false",
+			"reason": "A started retry also has its acquisition marked consumed, which refuses a second start."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.retry_started == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A started retry also has its acquisition marked consumed, which refuses a second start."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.task_settled ~= true then return false end",
+			"original": "owner.task_settled ~= true",
+			"replacement": "false",
+			"reason": "A running pull also occupies the shared slot, which refuses the retry on the next line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.task_settled ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A running pull also occupies the shared slot, which refuses the retry on the next line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.retry_acquisition_valid = false",
+			"original": "owner.retry_acquisition_valid = false",
+			"replacement": "do end",
+			"reason": "The flag is already false after any earlier retry."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.retry_awaiting_delivery = false",
+			"original": "owner.retry_awaiting_delivery = false",
+			"replacement": "do end",
+			"reason": "Cancelling the timer just below clears it as well."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.retry_awaiting_delivery = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Cancelling the timer just below clears it as well."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.retry_delivery_seen == true and candidate.timer == nil then",
+			"original": "owner.retry_delivery_seen == true and candidate.timer == nil",
+			"replacement": "false",
+			"reason": "A committed timer is still live here, so this immediate start cannot be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.retry_delivery_seen == true and candidate.timer == nil then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "A committed timer is still live here, so this immediate start cannot be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if owner.retry_delivery_seen == true and candidate.timer == nil then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A committed timer is still live here, so this immediate start cannot be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return launch_retry()",
+			"original": "launch_retry()",
+			"replacement": "nil",
+			"reason": "A committed timer is still live here, so this immediate start cannot be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "local digest_mismatch = pull_output:find(\"OLLAMA_PULL_ERROR digest_mismatch\", 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if out ~= \"\" then",
+			"original": "out ~= \"\"",
+			"replacement": "true",
+			"reason": "An empty chunk holds no line to read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if out ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty chunk holds no line to read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if line:len() > 0 then last_line = line end",
+			"original": "line:len() > 0",
+			"replacement": "true",
+			"reason": "The line pattern never yields an empty line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if line:len() > 0 then last_line = line end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The line pattern never yields an empty line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if line:len() > 0 then last_line = line end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The line pattern never yields an empty line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if last_line ~= \"\" then update_progress_ui(owner, pct, last_line, done, total) end",
+			"original": "last_line ~= \"\"",
+			"replacement": "true",
+			"reason": "The progress update ignores an empty line itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if last_line ~= \"\" then update_progress_ui(owner, pct, last_line, done, total) end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The progress update ignores an empty line itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if deps.active_tasks.ollama_pull_cleanup == existing.task then deps.active_tasks.ollama_pull_cleanup = nil end",
+			"original": "deps.active_tasks.ollama_pull_cleanup == existing.task",
+			"replacement": "true",
+			"reason": "One cleanup child is owned at a time, so the slot holds nothing else to protect."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if deps.active_tasks.ollama_pull_cleanup == cleanup.task then deps.active_tasks.ollama_pull_cleanup = nil end",
+			"original": "deps.active_tasks.ollama_pull_cleanup == cleanup.task",
+			"replacement": "true",
+			"reason": "One cleanup child is owned at a time, so the slot holds nothing else to protect."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "cleanup.joining = false",
+			"original": "cleanup.joining = false",
+			"replacement": "do end",
+			"reason": "A detached cleanup is refused by the identity check before this flag is read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "cleanup.joining = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A detached cleanup is refused by the identity check before this flag is read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "_active_tasks[child] = true",
+			"original": "_active_tasks[child] = true",
+			"replacement": "do end",
+			"reason": "The original pull task stays pinned until cleanup retires it, so the manager is busy either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "_active_tasks[child] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The original pull task stays pinned until cleanup retires it, so the manager is busy either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "local launched, started = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The native completion callback ignores what this receiver returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "cleanup.pending = nil",
+			"original": "cleanup.pending = nil",
+			"replacement": "do end",
+			"reason": "The buffered code is read once, right after dispatching ended."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if cleanup.callback_seen ~= true and cleanup.termination_accepted ~= true then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The accepted flag is read only by this same branch, which runs once per cleanup."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if managed_handle == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what retaining the preparation returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "_active_tasks[owner], pending_cleanup[owner] = nil, nil",
+			"original": "_active_tasks[owner], pending_cleanup[owner] = nil, nil",
+			"replacement": "do end",
+			"reason": "Releasing the requirement clears the same registry entry through the owner's task."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if deps.active_tasks.ollama_pull == owner then deps.active_tasks.ollama_pull = nil end",
+			"original": "deps.active_tasks.ollama_pull == owner",
+			"replacement": "true",
+			"reason": "One cleanup child is owned at a time, so the slot holds nothing else to protect."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "_active_tasks[owner], deps.active_tasks.ollama_pull = true, owner",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A false entry is still an entry: the manager reads only whether one exists."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.task = owner",
+			"original": "owner.task = owner",
+			"replacement": "do end",
+			"reason": "Releasing the requirement clears the same registry entry through the owner's task."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "pending_chunks = {}",
+			"original": "pending_chunks = {}",
+			"replacement": "do end",
+			"reason": "The buffered chunks and completion are not read again on this path."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "pending_completion = nil",
+			"original": "pending_completion = nil",
+			"replacement": "do end",
+			"reason": "The buffered chunks and completion are not read again on this path."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if constructed ~= true then task = nil end",
+			"original": "constructed ~= true",
+			"replacement": "false",
+			"reason": "A raising constructor assigns nothing, so the task is already nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if constructed ~= true then task = nil end",
+			"original": "task = nil",
+			"replacement": "do end",
+			"reason": "A raising constructor assigns nothing, so the task is already nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if reason == \"stale\" then return settle_cancel(reason, ...) end",
+			"original": "reason == \"stale\"",
+			"replacement": "false",
+			"reason": "A stale caller is cancelled with the same reason by the freshness check on the next line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if reason == \"stale\" then return settle_cancel(reason, ...) end",
+			"original": "\"stale\"",
+			"replacement": "\"\"",
+			"reason": "A stale caller is cancelled with the same reason by the freshness check on the next line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "local actual_model = (repo and repo ~= target_model) and repo or target_model",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Both forms give the registry name: it equals the model name whenever the first test fails."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if installed[actual_model] or installed[actual_model .. \":latest\"] or installed[repo] or installed[repo .. \":latest\"] then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The registry name equals the resolved name, so the last two lookups repeat the first two and any one of them is redundant."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if installed[actual_model] or installed[actual_model .. \":latest\"] or installed[repo] or installed[repo .. \":latest\"] then",
+			"original": "\":latest\"",
+			"replacement": "\"\"",
+			"reason": "The registry name equals the resolved name, so the last two lookups repeat the first two and any one of them is redundant."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if accepted == false then settle_cancel(\"repair_pull_refused\") end",
+			"original": "\"repair_pull_refused\"",
+			"replacement": "\"\"",
+			"reason": "Every refusal of pull_model settles the requirement through its failure continuation before it returns false."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if task_owner.pending_terminal ~= nil then",
+			"original": "task_owner.pending_terminal ~= nil",
+			"replacement": "false",
+			"reason": "A task that delivered its completion is proven stopped, which releases it the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "task_owner.pending_terminal = nil",
+			"original": "task_owner.pending_terminal = nil",
+			"replacement": "do end",
+			"reason": "The buffered terminal is read only here, once."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "settle_cancel(\"readiness_dispatch_refused\")",
+			"original": "\"readiness_dispatch_refused\"",
+			"replacement": "\"\"",
+			"reason": "A refused readiness request has already failed the waiter, which cancelled the requirement."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return table.unpack(result, 1, result.n)",
+			"original": "table.unpack(result, 1, result.n)",
+			"replacement": "nil",
+			"reason": "No caller of a deletion reads what finishing its operation returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "return table.unpack(result, 1, result.n)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No caller of a deletion reads what finishing its operation returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.timeout_handle = nil",
+			"original": "owner.timeout_handle = nil",
+			"replacement": "do end",
+			"reason": "A second cancellation finds a stopped timer and does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(handle) ~= \"table\" or handle.timer == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what cancelling the deletion timeout returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "finish_delete(table.unpack(terminal, 1, terminal.n))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The deletion is no longer authorized here, so the buffered arguments are never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if timeout_ok == true and type(timeout_handle) == \"table\" then",
+			"original": "timeout_ok == true and type(timeout_handle) == \"table\"",
+			"replacement": "true",
+			"reason": "A value that is not a handle table is skipped by the cancellation and refused just below."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if timeout_ok == true and type(timeout_handle) == \"table\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A value that is not a handle table is skipped by the cancellation and refused just below."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if operation.is_authorized() ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The readiness helper's result for a waiter is read by no caller of a deletion."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.task = task",
+			"original": "owner.task = task",
+			"replacement": "do end",
+			"reason": "The pull's task pin is released by release_task_pin, so the owner's task field is only a second route to it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if deps.active_tasks[\"ollama_pull\"] == exact_task then",
+			"original": "deps.active_tasks[\"ollama_pull\"] == exact_task",
+			"replacement": "false",
+			"reason": "Settling the pull task already clears the shared slot before the owner is released."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "deps.active_tasks[\"ollama_pull\"] = nil",
+			"original": "deps.active_tasks[\"ollama_pull\"] = nil",
+			"replacement": "do end",
+			"reason": "Settling the pull task already clears the shared slot before the owner is released."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "deps.active_tasks[\"ollama_pull\"] = nil",
+			"original": "\"ollama_pull\"",
+			"replacement": "\"\"",
+			"reason": "Settling the pull task already clears the shared slot before the owner is released."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(owner) ~= \"table\" or owner.settled == true then return false end",
+			"original": "type(owner) ~= \"table\" or owner.settled == true",
+			"replacement": "false",
+			"reason": "Releasing a released owner clears only empty entries, and the registry settlement has its own flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(owner) ~= \"table\" or owner.settled == true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Releasing a released owner clears only empty entries, and the registry settlement has its own flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(owner) ~= \"table\" or owner.settled == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Releasing a released owner clears only empty entries, and the registry settlement has its own flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(control.is_paused) ~= \"function\"",
+			"original": "type(control.is_paused) ~= \"function\"\n\t\t\tor type(control.is_pause_transition_pending) ~= \"function\"",
+			"replacement": "false",
+			"reason": "A missing pause query fails its protected call, which refuses admission all the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "or type(control.is_pause_transition_pending) ~= \"function\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A missing pause query fails its protected call, which refuses admission all the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "owner.ui_session = nil",
+			"original": "owner.ui_session = nil",
+			"replacement": "do end",
+			"reason": "Each pull has its own owner and shows its window once, so the session is still unset here."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "clean = clean:gsub(\"\\n[ \\t]*\\n\", \"\\n\")           -- Blank lines",
+			"original": "clean = clean:gsub(\"\\n[ \\t]*\\n\", \"\\n\")",
+			"replacement": "do end",
+			"reason": "Every reader of the cleaned stream skips blank lines or searches inside a line."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "settle_waiter(waiter, false, \"stale\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only a requirement check can be stale on entry, and its ready callback cancels it as stale before doing anything."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if operation.terminal_sent then return false end",
+			"original": "operation.terminal_sent",
+			"replacement": "false",
+			"reason": "A settled operation has no waiter left, and no caller reads what a second settlement returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if operation.terminal_sent then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A settled operation has no waiter left, and no caller reads what a second settlement returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "local delivered = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A settled operation has no waiter left, and no caller reads what a second settlement returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(owner.release_task_pin) == \"function\" then",
+			"original": "type(owner.release_task_pin) == \"function\"",
+			"replacement": "false",
+			"reason": "Both branches clear the same pin of the same task."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if type(owner.release_task_pin) == \"function\" then",
+			"original": "\"function\"",
+			"replacement": "\"\"",
+			"reason": "Both branches clear the same pin of the same task."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if operation.is_authorized() ~= true then return false end",
+			"original": "operation.is_authorized() ~= true",
+			"replacement": "false",
+			"reason": "A paused deletion is already failed by its pause join, which keeps this callback from running."
 		}
 	]
 }
