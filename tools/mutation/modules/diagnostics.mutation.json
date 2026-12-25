@@ -2153,6 +2153,62 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The wait is a multiple of the poll, so starting at one second reaches the bound after the same number of looks."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/field_check/init.lua",
+			"source": "\"field check: the driver root is unresolved\")",
+			"original": "\"field check: the driver root is unresolved\"",
+			"replacement": "\"\"",
+			"reason": "The module's own source always ends with this path, so the message is never shown."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/field_check/init.lua",
+			"source": "local seconds = require(\"diagnostics.engine.test_progress\").seconds_left(plan, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One millisecond elapsed disappears when the seconds left are rounded up."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/field_check/init.lua",
+			"source": "local _report_windowed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It is assigned as soon as a run is admitted, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/field_check/init.lua",
+			"source": "local windowed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The end of a run reads the run submit returns, so it cannot come before windowed is assigned."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/field_check/init.lua",
+			"source": "_report_running, _report_windowed = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A reset is followed by a run, which assigns the flag before it is read."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/snapshot.lua",
+			"source": "if text:find(\" \", 1, true) then return '\"' .. text .. '\"' end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A space is no pattern character, so both finds answer alike."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/snapshot.lua",
+			"source": "if type(home) ~= \"string\" or home == \"\" then return path end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty home is trimmed to nothing below, which keeps the path as it is."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/event_provenance.lua",
+			"source": "return nil, false",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "The callers read the second result as a boolean, and nil reads as false."
 		}
 	]
 }

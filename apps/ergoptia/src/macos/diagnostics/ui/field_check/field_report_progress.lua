@@ -137,8 +137,7 @@ function M.new(opts)
 
 	--- Pushes one message when the page is up; it is replayed at ready otherwise.
 	local function push(message)
-		if self.window == nil or not self.ready then return false end
-		return self.window.push(message) == true
+		if self.window ~= nil and self.ready then self.window.push(message) end
 	end
 
 	--- Answers one action of the page.

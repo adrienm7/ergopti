@@ -74,7 +74,6 @@ M.FIELD_REPORT_TITLE = "menu.debug." .. M.FIELD_REPORT_ROW
 --- @param path string|nil Absolute path.
 --- @return table
 local function read_json(path)
-	assert(type(path) == "string", "field check: a declaration path is unresolved")
 	local value, err = require("core.fs.adapters.json_codec").decode_file(path)
 	assert(type(value) == "table", "field check: unreadable declaration: " .. tostring(err))
 	return value
@@ -90,7 +89,7 @@ end
 --- The TODO-tests coverage of this driver's field run steps.
 --- @return table coverage
 local function coverage()
-	local source = debug.getinfo(1, "S").source or ""
+	local source = debug.getinfo(1, "S").source
 	local root = assert((source:sub(1, 1) == "@" and source:sub(2) or source):match("^(.*)/diagnostics/ui/field_check/init%.lua$"),
 		"field check: the driver root is unresolved")
 	return read_json(root .. "/diagnostics/data/field_todo_coverage.json")
