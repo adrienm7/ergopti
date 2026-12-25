@@ -149,3 +149,23 @@ helpers.describe("startup terminals: a pause or a boot that crosses them", funct
 		end)
 	end)
 end)
+
+helpers.describe("startup resume: a boot replayed from inside a pause", function()
+	helpers.it("keeps predictions locked while the replayed MLX server loads", function()
+		with_startup(function(f)
+			f.state.llm_backend = "mlx"
+			f.build()
+			f.answers.backend_name = function()
+				f.answers.backend_name = nil
+				f.pause()
+				return true
+			end
+			f.check()
+			f.forget()
+			helpers.assert_eq(f.resume(), true)
+			local calls = f.take_calls()
+			helpers.assert_eq(count(calls, "lock.acquire"), 1, "the replay locks again")
+			helpers.assert_eq(count(calls, "lock.release"), 0, "nothing unlocks the loading server")
+		end)
+	end)
+end)

@@ -1184,7 +1184,9 @@ function M.new(ctx)
 				committed = type(_restart_requirements_cycle) == "function"
 					and _restart_requirements_cycle() == true
 			elseif committed and _pause_snapshot
-				and _pause_snapshot.had_prediction_lock then
+				and _pause_snapshot.had_prediction_lock
+				-- A replayed boot now owns the lock until its own check settles
+				and not _startup_cycle_active then
 				committed = restore_startup_prediction_lock() == true
 			end
 			if committed then
