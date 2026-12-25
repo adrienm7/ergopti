@@ -71,19 +71,14 @@ local ACTIVE_WINDOW = "win=$(@{xdotool} getactivewindow 2>/dev/null)"
 	.. ' && kind=$(@{xprop} -id "$win" _NET_WM_WINDOW_TYPE 2>/dev/null)'
 	.. ' && case "$kind" in *_NET_WM_WINDOW_TYPE_DESKTOP*|*_NET_WM_WINDOW_TYPE_DOCK*) false;; esac'
 
---- The same, with the process owning the window into `$pid`. `$PPID` is the
---- daemon (the shell that runs this is its child): its own windows are refused,
---- as are pid 0 and 1, so the action can neither kill the driver nor init. A
---- clean SIGTERM exit of the desktop shell would leave it gone for the session.
-local ACTIVE_WINDOW_OWNER = ACTIVE_WINDOW
-	.. ' && pid=$(@{xdotool} getwindowpid "$win" 2>/dev/null)'
+--- The same, with the process owning the window into `$pid`. `$PPID` is the daemon (the shell that runs this
+--- is its child): its own windows are refused, as are pid 0 and 1, so the action can neither kill the driver
+--- nor init. A clean SIGTERM exit of the desktop shell would leave it gone for the session.
+local ACTIVE_WINDOW_OWNER = ACTIVE_WINDOW .. ' && pid=$(@{xdotool} getwindowpid "$win" 2>/dev/null)'
 	.. ' && [ "$pid" -gt 1 ] && [ "$pid" != "$PPID" ]'
 
---- The same, refusing the daemon's own windows alone: a window that publishes no
---- pid (the oldest X clients, some games) is not one of them, and the action
---- signals nobody.
-local ACTIVE_WINDOW_OF_ANOTHER = ACTIVE_WINDOW
-	.. ' && [ "$(@{xdotool} getwindowpid "$win" 2>/dev/null)" != "$PPID" ]'
+--- The same for an action that signals nobody: a window without a pid (old X clients, games) is accepted.
+local ACTIVE_WINDOW_OF_ANOTHER = ACTIVE_WINDOW .. ' && [ "$(@{xdotool} getwindowpid "$win" 2>/dev/null)" != "$PPID" ]'
 
 --- The shell command that signals `$pid`, read with `$win` beforehand, only
 --- while `$win` still belongs to it.
