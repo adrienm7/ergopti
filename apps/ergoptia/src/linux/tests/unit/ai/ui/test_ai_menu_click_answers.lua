@@ -52,4 +52,17 @@ helpers.describe("AI submenu (linux): what a profile click answers", function()
 				helpers.assert_eq(world.changed, 0)
 			end)
 	end)
+
+	helpers.it("writes nothing for a row clicked after the file became protected", function()
+		with_menu({ llm = { get_live = function() return nil end, set_live = function() return true end } },
+			function(world)
+				local row = use_row(world)
+				local before = world.text()
+				require("settings.engine.migration.migrate").read_only_status = function() return "newer" end
+				require("ai.engine.preferences").admit = function() return false end
+				helpers.assert_eq(row.fn(), false)
+				helpers.assert_eq(world.text(), before)
+				helpers.assert_eq(world.changed, 0)
+			end)
+	end)
 end)
