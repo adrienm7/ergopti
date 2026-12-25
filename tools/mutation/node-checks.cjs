@@ -28,7 +28,7 @@ const SCRIPT = /\.[cm]?js$/;
 const EXTENSION = /\.[cm]?js\b/g;
 const NAME_LENGTH = 100;
 const COMMENT_LINE = /^\s*(?:\*|\/\/|\/\*).*$/gm;
-const TEST_NAME = /^test-.*\.[cm]?js$/;
+const TEST_NAME = /^(?:test-.*|.*\.test)\.[cm]?js$/;
 const NODE_COMMANDS = ['node', '$NODE_EXECUTABLE'];
 
 /** The name of a script without its folder and extension. */
