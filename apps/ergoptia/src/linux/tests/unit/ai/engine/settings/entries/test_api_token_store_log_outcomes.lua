@@ -109,9 +109,9 @@ helpers.describe("api_token_store: what a stored or refused key leaves in the lo
 			{ line("error", "API key '" .. name .. "' not deleted from the secret service: denied.") })
 	end)
 
-	helpers.it("answers a background deletion of a test keyring as it did", function()
+	helpers.it("gives a background deletion a reason only when it failed", function()
 		local answers = {}
-		local function answer(ok, reason) answers[#answers + 1] = { ok = ok, reason = not ok and reason or nil } end
+		local function answer(ok, reason) answers[#answers + 1] = { ok = ok, reason = reason } end
 		against({}, function(store) store.clear_async(World.REFERENCE, 5, answer) end)
 		against({ clear = { false, "denied" } }, function(store) store.clear_async(World.REFERENCE, 5, answer) end)
 		helpers.assert_eq(answers, { { ok = true }, { ok = false, reason = "denied" } })
