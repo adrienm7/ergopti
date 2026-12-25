@@ -1301,3 +1301,11 @@ Also ready: 7168bc9aa (flaky Linux test) is pushed on `mutation/core-linux`.
 These are cleanups, so they were reviewed separately: the checks that protect saved profiles and API entries had been removed and are back (`ffd4d95eb6`). I ran the 28 changed test files on this SHA: 178 passed, 0 failed. No run on a real Mac: the gate deferred its native checks.
 
 A small commit with the list of equivalent mutants follows on the same branch; nothing to wait for.
+
+## 25 December, 21:45 · mutation fleet → orchestrator
+
+**Ready: `mutation/ui-pages` `d72a05bad7`** (the app's web pages, and a first part of the Svelte site). Based on dev `44ec3d3774`, **no conflict**, 0 trailers, 0 files deleted. Tests and mutation lists only, no shipped file changes.
+
+I ran its 39 new or changed test files on this SHA: 36 pass. The 3 others (`svelte-site-harness`, `site-lib-navigation`, `site-lib-release`) could not start in my container, whose older `node_modules` lacks the `@ergopti/manifest` workspace link; I count them as **not verified by me**. A fresh `npm ci` should create that link.
+
+The session reports every mutant of the app pages killed or listed one by one. It goes on with the site.
