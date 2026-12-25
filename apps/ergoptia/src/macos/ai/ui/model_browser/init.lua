@@ -346,7 +346,6 @@ function M.open(ctx)
 
 	local usercontent = create_ucc()
 	if usercontent == nil then return false end
-	_ucc = usercontent
 	_javascript_failures = {}
 	_ready  = false
 
@@ -409,7 +408,8 @@ function M.open(ctx)
 		})
 	end, debug.traceback)
 	local webview = show_ok and webview_or_err or nil
-	if webview == nil or webview ~= candidate or closed then
+	-- A close made during construction deletes the candidate without its on_close
+	if webview == nil or webview ~= candidate or closed or _wv ~= candidate then
 		if candidate ~= nil and _wv == candidate and M.close() ~= true then
 			Logger.error(LOG, "Model browser construction rollback remains pending.")
 		end
