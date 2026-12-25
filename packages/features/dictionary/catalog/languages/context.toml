@@ -1,7 +1,5 @@
-# packages/features/dictionary/catalog/languages/context.toml
-#
 # How words are ranked from the words before them. Read by
-# tools/build/build-word-context.cjs (the tables that choose what ships) and by
+# build-word-context.cjs (the tables that choose what ships) and by
 # every engine (the others). Scores and costs are in zipf10, like
 # catalog/common/constants.toml: 10 is ten times as likely.
 

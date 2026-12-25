@@ -1,5 +1,5 @@
 {
-	"description": "The words in context of each language ({dictionary.package}/catalog/languages/<language>/context.txt), built by tools/build/build-word-context.cjs. Each record names its input, a frozen release pinned by SHA-256, its licence and where it was read, and pins the files built from it. The words are filtered by the dictionaries, so the files carry their share-alike licence.",
+	"description": "The words in context of each language ({dictionary.package}/catalog/languages/<language>/context.txt), built by build-word-context.cjs. Each record names its input, a frozen release pinned by SHA-256, its licence and where it was read, and pins the files built from it. The words are filtered by the dictionaries, so the files carry their share-alike licence.",
 	"languages": [
 		{
 			"language": "fr",
@@ -15,7 +15,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/french/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/french/context.txt",
-				"sha256": "97f145eef3ba8e2ede43cf362aaa1294a2c194db7d0a7cee88c9fc399efc9317"
+				"sha256": "133b2c9bddfec6977d33bdd6917440da210da7e0ccb67f830781a2defd5518dc"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_fr.txt",
@@ -36,7 +36,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/english/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/english/context.txt",
-				"sha256": "81481f0187c9ae189a855fe4201c51ef5584f89dc0ad321f1ba884fbb2336f4a"
+				"sha256": "13e7ae583440b3b1061a940d05f2998435d19e5773e2f5cb25b8925c1805170c"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_en.txt",
