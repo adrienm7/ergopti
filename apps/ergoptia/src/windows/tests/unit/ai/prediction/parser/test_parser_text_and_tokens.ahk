@@ -183,7 +183,8 @@ _LPTT_Differences() {
 	for Row in [
 		["messieu", "messieurs", "=[messieu] +[rs]"], ["prefere", "préfère", "=[pr] +[éfè] =[re]"], ["aa", "aaa", "=[aa] +[a]"],
 		["aaa", "aa", "=[aa]"], ["ab", "b", "=[b]"], ["b", "ab", "+[a] =[b]"], ["a", "b", "+[b]"], ["ca", "Ca", "+[C] =[a]"],
-		["abc", "abc", "=[abc]"], ["abc", "", ""], ["", "abc", "+[abc]"], ["axb", "ayyb", "=[a] +[yy] =[b]"]
+		["abc", "abc", "=[abc]"], ["abc", "", ""], ["", "abc", "+[abc]"], ["axb", "ayyb", "=[a] +[yy] =[b]"],
+		["abxab", "ab", "=[ab]"]
 	]
 		AssertEqual(Row[3], _LPTT_Chunks(_LLM_Parser_IntraWordDiff(Row[1], Row[2])), Row[1] . " inside " . Row[2])
 }
