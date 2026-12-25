@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/windows/test_setting_editors_steps.ahk
+﻿; tests/unit/core/ui/windows/steps/test_setting_editors_steps.ahk
 
 ; ==============================================================================
 ; MODULE: Setting Editors
@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
 
 ; Texts several lines share.
 class SettingEditorStepPiece {
