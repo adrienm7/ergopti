@@ -138,6 +138,10 @@ _LogExport_StartsRecord(Line) {
 ; @returns {String}
 LogExport_ScrubLine(Line, &Withheld := false) {
 	Data := LogExportData()
+	; The earliest cut of every rule wins: one line may hold several records (a
+	; crash report keeps its log tail as one line), and nothing after the first
+	; typed text may survive
+	Kept := 0
 	for Rule in Data["rules"] {
 		Found := InStr(Line, Rule["marker"], true)
 		if !Found
@@ -148,11 +152,11 @@ LogExport_ScrubLine(Line, &Withheld := false) {
 			if CutAt
 				Keep := CutAt + StrLen(Rule["cut"]) - 1
 		}
-		Withheld := true
-		return SubStr(Line, 1, Keep) . Data["withheld"]
+		if (!Kept || Keep < Kept)
+			Kept := Keep
 	}
-	Withheld := false
-	return Line
+	Withheld := Kept > 0
+	return Withheld ? SubStr(Line, 1, Kept) . Data["withheld"] : Line
 }
 
 ; A whole file without the user's typed text: LF line endings, no BOM, and

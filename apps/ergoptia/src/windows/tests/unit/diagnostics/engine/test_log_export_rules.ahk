@@ -60,6 +60,16 @@ _LXR_LineFlag() {
 }
 Test("log export: a kept line is untouched and a quoted payload is withheld (log-export-flag)", _LXR_LineFlag)
 
+_LXR_SeveralMarkers() {
+	Withheld := LogExportData()["withheld"]
+	; A crash report keeps its whole log tail on one line, records joined by \n
+	Tail := '  "log_tail": "KEEP: keystroke p\nKEEP: keystroke w\nAuto-expand: ab -> cd"'
+	AssertEqual('  "log_tail": "KEEP: keystroke ' . Withheld, LogExport_ScrubLine(Tail),
+		"nothing after the first typed text survives, whichever rule names it")
+	AssertEqual("x Raw (3c): " . Withheld, LogExport_ScrubLine("x Raw (3c): abc Auto-expand: y"))
+}
+Test("log export: a line with several markers is cut at its first one (log-export-several)", _LXR_SeveralMarkers)
+
 _LXR_TextShape() {
 	AssertEqual("a`nb`n", LogExport_ScrubText("a`r`nb"), "line endings become LF, the last line gets one")
 	AssertEqual("a`n`nb`n", LogExport_ScrubText("a`n`nb`n"), "an inner empty line is kept")
