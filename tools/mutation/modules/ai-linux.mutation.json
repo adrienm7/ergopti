@@ -16,343 +16,343 @@
 	],
 	"equivalents": [
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_key_migration.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
 			"source": "local _generation = 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "generations are only compared for equality, so their starting value is never observed"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_key_migration.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
 			"source": "return generation == _generation and _state ~= \"stopped\"",
 			"original": "\"stopped\"",
 			"replacement": "\"\"",
 			"reason": "every path that sets the stopped state also advances the generation, which already refuses"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_key_migration.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
 			"source": "if not current(generation) then",
 			"original": "not current(generation)",
 			"replacement": "false",
 			"reason": "both callers prove the generation current immediately before calling, so this guard never fires"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_key_migration.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
 			"source": "discard(references)",
 			"original": "discard(references)",
 			"replacement": "do end",
 			"reason": "the guard around this discard never fires: both callers prove the generation current first"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_key_migration.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
 			"source": "if reference then discard({ reference }) end",
 			"original": "reference",
 			"replacement": "true",
 			"reason": "discarding a list holding nil is a loop over no element and changes nothing"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_key_migration.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
 			"source": "_generation = _generation + 1",
 			"original": "+",
 			"replacement": "-",
 			"reason": "the generation is only compared for equality, so any change of value retires the old one"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_key_migration.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
 			"source": "_generation = _generation + 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "the generation is only compared for equality, so any change of value retires the old one"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_key_migration.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
 			"source": "if _unpublished and #_unpublished > 0 then discard(_unpublished) end",
 			"original": ">",
 			"replacement": ">=",
 			"reason": "discarding an empty list is a loop over no element and changes nothing"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_key_migration.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
 			"source": "_unpublished = nil",
 			"original": "_unpublished = nil",
 			"replacement": "do end",
 			"reason": "the list is already emptied by the discard above and an empty list behaves like none"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/profiles.lua",
+			"file": "{ai.package}/src/linux/engine/settings/profiles.lua",
 			"source": "if not ok or not storage or type(storage.set) ~= \"function\" then",
 			"original": "or",
 			"replacement": "and",
 			"reason": "a missing storage with a successful require cannot happen, and a failed one yields a message without set"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/profiles.lua",
+			"file": "{ai.package}/src/linux/engine/settings/profiles.lua",
 			"source": "local default_port = HttpBridge and HttpBridge.OLLAMA_OWNED_PORT or nil",
 			"original": "or",
 			"replacement": "and",
 			"reason": "resolve_base_url falls back to the same owned port when the argument is nil"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/profiles.lua",
+			"file": "{ai.package}/src/linux/engine/settings/profiles.lua",
 			"source": "local default_host = HttpBridge and HttpBridge.OLLAMA_DEFAULT_HOST or nil",
 			"original": "or",
 			"replacement": "and",
 			"reason": "resolve_base_url falls back to the same default host when the argument is nil"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "if not dir then return nil, \"\", \"secret-tool result directory unavailable\" end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the output is not read when the status is nil"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "if type(remove) == \"function\" then pcall(remove) end",
 			"original": "type(remove) == \"function\"",
 			"replacement": "true",
 			"reason": "pcall of a non-function returns false without raising, as skipping the call does"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "if remove_err then pcall(remove_err) end",
 			"original": "remove_err",
 			"replacement": "true",
 			"reason": "pcall of nil returns false without raising, as skipping the call does"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "if remove_status then pcall(remove_status) end",
 			"original": "remove_status",
 			"replacement": "true",
 			"reason": "pcall of nil returns false without raising, as skipping the call does"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "return nil, \"\", \"secret-tool result files are unavailable\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the output is not read when the status is nil"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "local output = \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the initial output is always overwritten before it is read"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "return nil, \"\", \"the shell could not be started\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the output is not read when the status is nil"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "else exchanged, value = pcall(pipe.read, pipe, \"*a\"); output = type(value) == \"string\" and value or \"\" end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the output is not read when the status is nil"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "if not loaded or type(uv) ~= \"table\" or type(uv.os_environ) ~= \"function\" then return nil end",
 			"original": "not loaded or type(uv) ~= \"table\" or type(uv.os_environ) ~= \"function\"",
 			"replacement": "false",
 			"reason": "revision() already required luv, so this guard cannot fire, and pcall of nil answers nil anyway"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "if not loaded or type(uv) ~= \"table\" or type(uv.os_environ) ~= \"function\" then return nil end",
 			"original": "or",
 			"replacement": "and",
 			"reason": "revision() already required luv, so this guard cannot fire, and pcall of nil answers nil anyway"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "if type(key) == \"string\" and type(value) == \"string\" and not key:find(\"=\", 1, true)",
 			"original": "true",
 			"replacement": "false",
 			"reason": "the searched character has no pattern meaning, so a plain and a pattern search agree"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "and not key:find(\"\\0\", 1, true) and not value:find(\"\\0\", 1, true) and key ~= SECRET_INPUT_VARIABLE then",
 			"original": "true",
 			"replacement": "false",
 			"reason": "the NUL byte has no pattern meaning in LuaJIT, so a plain and a pattern search agree"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "if type(result) ~= \"table\" then callback(nil, \"\", \"\", \"no process result\") return end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the two output strings are not read when a reason is given"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "callback(reason == nil and result.exit_code or nil, result.stdout or \"\", result.stderr or \"\", reason)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the fallback standard output never holds the <true> or <false> marker either way"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "callback(nil, \"\", \"\", \"the process could not start: \" .. tostring(operation))",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the two output strings are not read when a reason is given"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "if status == 0 and output:find(\"<true>\", 1, true) then callback(\"locked\") return end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "the marker holds no pattern character, so a plain and a pattern search agree"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_token_store.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
 			"source": "if status == 0 and output:find(\"<false>\", 1, true) then callback(\"unlocked\") return end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "the marker holds no pattern character, so a plain and a pattern search agree"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 then return false end",
 			"original": "type(key) ~= \"number\" or key % 1 ~= 0 or key < 1",
 			"replacement": "false",
 			"reason": "only arrays decoded from JSON reach this check, and their keys are the integers 1 to n"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 then return false end",
 			"original": "or",
 			"replacement": "and",
 			"reason": "only arrays decoded from JSON reach this check, and their keys are the integers 1 to n"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 then return false end",
 			"original": "false",
 			"replacement": "true",
 			"reason": "only arrays decoded from JSON reach this check, and their keys are the integers 1 to n"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "_state.source = { status = \"absent\", content = \"\" }",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the content of an absent source is never compared: the status decides"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
 			"original": "key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\"",
 			"replacement": "true",
 			"reason": "version, entries and active_id are written over the copied extras when the image is built"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
 			"original": "\"version\"",
 			"replacement": "\"\"",
 			"reason": "version, entries and active_id are written over the copied extras when the image is built"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
 			"original": "and",
 			"replacement": "or",
 			"reason": "version, entries and active_id are written over the copied extras when the image is built"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
 			"original": "\"entries\"",
 			"replacement": "\"\"",
 			"reason": "version, entries and active_id are written over the copied extras when the image is built"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
 			"original": "\"active_id\"",
 			"replacement": "\"\"",
 			"reason": "version, entries and active_id are written over the copied extras when the image is built"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "held[entry.id] = false",
 			"original": "held[entry.id] = false",
 			"replacement": "do end",
 			"reason": "a held value of false and an absent one are read the same way"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if pending[entry.id] then entries[#entries + 1] = stored_form(entry, token_of(entry)); pending[entry.id] = nil end",
 			"original": "pending[entry.id] = nil",
 			"replacement": "do end",
 			"reason": "the new entries hold no duplicate identity, so an identity is never met twice"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "return id ~= \"\" and M.get(id) or nil",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "no entry has an empty or a placeholder identity, so both lookups answer nil"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if type(admit) ~= \"function\" then return false end",
 			"original": "type(admit) ~= \"function\"",
 			"replacement": "false",
 			"reason": "a caller passing a non-function fails in the protected call, which refuses just the same"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if current.write_refusal or current.publishing or not current.source then return nil end",
 			"original": "current.write_refusal or current.publishing or not current.source",
 			"replacement": "false",
 			"reason": "source_is_current checks the same three conditions again before the receipt is returned"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if current.write_refusal or current.publishing or not current.source then return nil end",
 			"original": "or",
 			"replacement": "and",
 			"reason": "source_is_current checks the same three conditions again before the receipt is returned"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if not M.source_is_current(receipt) then _source_receipts[receipt] = nil; return nil end",
 			"original": "_source_receipts[receipt] = nil",
 			"replacement": "do end",
 			"reason": "receipts are held by weak keys and a stale one is refused on every later check"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "for _, entry in ipairs(current.entries) do used[entry.id] = true end",
 			"original": "used[entry.id] = true",
 			"replacement": "do end",
 			"reason": "every stored identity is already in row_order, whose loop marks it as used"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if not entry then return nil, \"local API entry is not supported\" end",
 			"original": "not entry",
 			"replacement": "false",
 			"reason": "the same validation succeeded on this entry just above, so it cannot fail here"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if not entry then return nil, \"local API entry is not supported\" end",
 			"original": "nil, \"local API entry is not supported\"",
 			"replacement": "nil",
 			"reason": "the same validation succeeded on this entry just above, so it cannot fail here"
 		},
 		{
-			"file": "packages/services/ai/src/linux/engine/settings/api_entries.lua",
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if not entry then return nil, \"local API entry is not supported\" end",
 			"original": "\"local API entry is not supported\"",
 			"replacement": "\"\"",
