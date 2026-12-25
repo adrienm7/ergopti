@@ -52496,7 +52496,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1132,
+			"js_checks": 1133,
 			"windows_ahk_files": 2549,
 			"macos_lua_files": 3858,
 			"linux_lua_files": 2150,
