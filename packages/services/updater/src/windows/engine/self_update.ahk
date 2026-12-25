@@ -391,7 +391,6 @@ _Updater_ArmBackgroundOwner(Owner, DelayMs) {
 			; Stop may have retired this owner while its scheduler pumped messages.
 			; Disarm only the detached callback; never touch the replacement owner.
 			try Owner.ScheduleFn.Call(TimerFn, 0)
-			Owner.TimerFn := 0
 			Owner.LastArmError := "a channel replacement closed the timer"
 			return false
 		}
@@ -1292,8 +1291,7 @@ _Updater_CloseGui(G) {
 	; alive: freeing it unsubscribes on the controller, which fails once closed.
 	G.WVSub := 0
 	; A window closed before its page exists has none.
-	if G.HasProp("WVC")
-		try G.WVC.Close()
+	try G.WVC.Close()
 	try G.Destroy()
 	if IsPromptGui
 		_Updater_PromptGui := unset
@@ -1847,8 +1845,6 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	FeedOnly := Release.HasProp("FeedOnly") && Release.FeedOnly == true
 	Asset := FeedOnly ? {Url: AssetSignature_FeedAssetUrl(AssetName, Release.Tag)}
 		: _Updater_FindAsset(Release.RawJson, AssetName, Release.Tag)
-	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
-		return false
 	if !IsObject(Asset) || Asset.Url == "" {
 		try LoggerError("Updater", "No authenticated asset named '{1}' in release '{2}'.", AssetName, Release.Tag)
 		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
@@ -2070,8 +2066,6 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 		} finally Critical(PreviousCritical)
 		SplitPath(NewExe, , &CaptureParent)
 		Capture.Acquire(CaptureParent)
-		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-			throw Error("Curl capture allocation crossed transaction retirement.")
 		Staged := _Updater_AcquireStagingArtifacts(StagingEpoch)
 		if !(Staged is _UpdaterStagedArtifactRetirement)
 			throw Error("Staged artifact exclusive allocation was refused.")
@@ -2087,22 +2081,19 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 			_SharedDir . "\updater\data\defaults.json", AuthenticatedSize)
 		_Updater_BindStagedArtifactTransport(Transport, Staged)
 		_Updater_BindCurlCaptureTransport(Transport, Capture)
-		if _Updater_SelfUpdateEpochIsCurrent(StagingEpoch) {
-			Worker := ProxyOverride_SpawnWorker(_Updater_PowerShellPath(), Transport.Args, _OnDone, ,
-				ObjBindMethod(Capture, "OnNativeAdopt"))
-			Capture.Attach(Worker)
-			PreviousCritical := Critical("On")
-			try {
-				if (_UpdaterDownloadInProgress
-					and _UpdaterSelfUpdateEpoch == StagingEpoch) {
-					_UpdaterDownloadWorker := Worker
-				}
-			} finally {
-				Critical(PreviousCritical)
-			}
-			if _UpdaterDownloadWorker == Worker
-				Started := Worker.start()
+		Worker := ProxyOverride_SpawnWorker(_Updater_PowerShellPath(), Transport.Args, _OnDone, ,
+			ObjBindMethod(Capture, "OnNativeAdopt"))
+		Capture.Attach(Worker)
+		PreviousCritical := Critical("On")
+		try {
+			if _Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+				_UpdaterDownloadWorker := Worker
+		} finally {
+			Critical(PreviousCritical)
 		}
+		; A cancellation since then has taken the worker back: it never starts.
+		if _UpdaterDownloadWorker == Worker
+			Started := Worker.start()
 	} catch as Err {
 		StartError := Err.Message
 	} finally {
@@ -2200,9 +2191,8 @@ _Updater_PublishDownloadProgress() {
 	Progress := _UpdaterDownloadProgress
 	Artifacts := _UpdaterDownloadArtifacts
 	if !IsObject(Progress) || !Progress.Shown || Progress.Epoch != _UpdaterSelfUpdateEpoch
-		|| !IsObject(Artifacts) || !Artifacts.HasOwnProp("CurlCapture") || !Artifacts.HasOwnProp("AuthenticatedSize")
+		|| !IsObject(Artifacts) || !Artifacts.HasOwnProp("AuthenticatedSize")
 		return false
-	Received := 0
 	try Received := Artifacts.CurlCapture.ObserveBody(_UpdaterDownloadWorker, Artifacts.AuthenticatedSize)
 	catch as Err {
 		try LoggerWarn("Updater", "The update download progress could not be read: {1}.", Err.Message)
@@ -2360,8 +2350,6 @@ _Updater_EnforceDownloadDeadline(NowTick := A_TickCount, RebuildMenu := true,
 	global UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
 	PreviousCritical := Critical("On")
 	try {
-		if ExpectedEpoch && _UpdaterSelfUpdateEpoch != ExpectedEpoch
-			return false
 		if !_UpdaterDownloadInProgress || !_UpdaterDownloadStartedTick
 			return false
 		StartedTick := _UpdaterDownloadStartedTick
@@ -2817,13 +2805,10 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 			if ReservationLive {
 				Owner["ProcessHandle"] := NumGet(ProcessInfo, 0, "Ptr")
 				Owner["ThreadHandle"] := NumGet(ProcessInfo, A_PtrSize, "Ptr")
-				NumPut("Ptr", 0, "Ptr", 0, ProcessInfo)
 				Owner["ProcessInfo"] := 0
 				for Name in ["ParentHandle", "ReadyHandle",
-					"CommitHandle", "AckHandle", "FinalExitHandle"] {
+					"CommitHandle", "AckHandle", "FinalExitHandle"]
 					Owner[Name] := LocalHandles[Name]
-					LocalHandles[Name] := 0
-				}
 				Owner["Phase"] := "AwaitReady"
 				Owner["PhaseStartedTick"] := A_TickCount
 			}
@@ -2884,8 +2869,6 @@ _Updater_ClaimSwapOwner(TransactionId) {
 
 _Updater_WaitHandleState(Handle) {
 	global UPDATER_SWAP_WAIT_OBJECT_0, UPDATER_SWAP_WAIT_TIMEOUT
-	if !Handle
-		return -1
 	WaitResult := PLC_WaitHandle(Handle, 0)
 	if (WaitResult == UPDATER_SWAP_WAIT_OBJECT_0)
 		return 1
@@ -2937,9 +2920,8 @@ _Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, StagingEpoch) 
 		_Updater_CreateSuspendedSwapOwner(
 			SwapScriptPath, NewExe, CurrentExe, TransactionId, , Owner)
 	} catch as Err {
-		Claimed := _Updater_ClaimSwapOwner(TransactionId)
-		if (Claimed is Map)
-			_Updater_CloseSwapOwner(Claimed, true)
+		; The creation has closed every handle it made.
+		_Updater_ClaimSwapOwner(TransactionId)
 		try LoggerError("Updater", "Could not create the suspended swap worker: {1}.", Err.Message)
 		return false
 	}
@@ -3383,8 +3365,7 @@ _Updater_EndDownloadTransaction(StagingEpoch := 0) {
 		Critical(PreviousCritical)
 	}
 	try {
-		DiscardStaging := IsObject(Artifacts) && Artifacts.HasOwnProp("StagingRetirement")
-		_Updater_RetireCurlCaptureArtifacts(Artifacts, DiscardStaging)
+		_Updater_RetireCurlCaptureArtifacts(Artifacts, true)
 		_Updater_RebuildMenuSoon()
 	} finally _UpdaterDownloadRetirement := 0
 	return true

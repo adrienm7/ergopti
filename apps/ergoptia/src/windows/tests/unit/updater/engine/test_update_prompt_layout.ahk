@@ -84,7 +84,9 @@ _TUPL_Without() {
 		global _Updater_PromptGui
 		for Release in [_TUPR_Release({PublishedAt: ""}), UpdaterInstall_Release()] {
 			Faces := ""
-			AssertEqual(6, _TUPL_Parts(Release).Length, "no empty line for an unknown date")
+			Parts := _TUPL_Parts(Release)
+			AssertEqual(6, Parts.Length, "no empty line for an unknown date")
+			AssertEqual(14, Parts[1].X, "the margin does not depend on the face")
 			AssertEqual("Segoe UI|||", Faces, "one face for the whole window")
 			PostMessage(0x100, 0x1B, 0, , _TUPR_Button("updater.update_dialog_later"))
 			UpdaterWait_Until(_TUPR_Closed, "Escape closes the offer")

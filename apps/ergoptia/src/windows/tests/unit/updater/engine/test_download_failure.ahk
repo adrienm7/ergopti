@@ -75,7 +75,9 @@ _TDFA_Debts() {
 	AssertFalse(_Updater_ParseStagingFailure(Twice)["valid"], "a field written twice is refused")
 	Debt := (Text) => _TDFA_Parsed(Map("cleanup_debt", Text))
 	One := '{"resource":"output","receipt":{}}'
-	AssertEqual("output", Debt("[" . One . "]")["cleanup_debt"][1]["resource"])
+	Listed := Debt("[" . One . "]")["cleanup_debt"][1]
+	AssertEqual("output", Listed["resource"])
+	AssertEqual(0, Listed["receipt"].Count, "with what is known of it")
 	Seven := "", Names := ["request", "output", "input", "response", "staged_executable", "swap_worker", "staging_directory"]
 	for Name in Names
 		Seven .= (A_Index > 1 ? "," : "") . StrReplace(One, "output", Name)

@@ -794,6 +794,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_async_request_polls.ahk
 #Include unit/updater/engine/test_tray_root.ahk
 #Include unit/updater/engine/test_install_deadlines.ahk
+#Include unit/updater/engine/test_install_interruptions.ahk
 #Include unit/updater/engine/test_install_admission.ahk
 #Include unit/updater/engine/test_install_launch.ahk
 #Include unit/updater/engine/test_install_phases.ahk
@@ -810,6 +811,7 @@ InstallSendNoOps()
 #Include unit/updater/ui/test_failure_window_page.ahk
 #Include unit/updater/ui/test_terminal_failure.ahk
 #Include unit/updater/engine/test_download_failure.ahk
+#Include unit/updater/engine/test_download_ends.ahk
 #Include unit/updater/engine/test_download_completion.ahk
 #Include unit/updater/engine/test_download_watch.ahk
 #Include unit/updater/engine/test_release_install.ahk
@@ -881,6 +883,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_swap_cleanup.ahk
 #Include unit/updater/engine/test_swap_worker_owner.ahk
 #Include unit/updater/engine/test_swap_handles.ahk
+#Include unit/updater/engine/test_swap_interruptions.ahk
 #Include unit/updater/engine/test_update_at_start.ahk
 #Include unit/updater/engine/test_swap_exit.ahk
 #Include unit/gestures/engine/actions/test_emit_actions.ahk
