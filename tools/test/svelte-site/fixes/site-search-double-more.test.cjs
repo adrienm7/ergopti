@@ -12,7 +12,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { Element, settle, run, check } = require('../support/site-static-page.cjs');
+const { settle, check } = require('../support/site-static-page.cjs');
+const { openSearch } = require('../support/site-search-page.cjs');
 
 check(async () => {
 	const held = [];
@@ -24,38 +25,9 @@ check(async () => {
 				else held.push(answer);
 			})
 	}));
-	const list = new Element('ol');
-	const more = new Element('button', { hidden: true });
-	const root = new Element('search', {
-		dataset: { index: 'p.js', none: 'none', one: 'one', other: '#', failed: 'failed' }
-	})
-		.on('form', new Element('form'))
-		.on('input', new Element('input'))
-		.on('[role=status]', new Element('p'))
-		.on('ol', list)
-		.on(':scope > button', more);
-	const document = new Element('document', {
-		baseURI: 'https://s.test/',
-		createElement: (tag) => {
-			const made = new Element(tag);
-			if (tag === 'li') made.querySelector = () => null;
-			return made;
-		},
-		createDocumentFragment: () => new Element('fragment')
-	}).on('search[data-index]', root);
-	run('search.js', {
-		document,
-		location: { href: 'https://s.test/?q=a' },
-		history: { replaceState() {} },
-		clearTimeout,
-		DOMParser: class {
-			parseFromString() {
-				return { body: { childNodes: [] } };
-			}
-		},
-		__import: async () => ({ options: async () => {}, search: async () => ({ results: hits }) })
+	const { list, more } = await openSearch(hits, (tag, element) => {
+		if (tag === 'li') element.querySelector = () => null;
 	});
-	await settle();
 	assert.equal(list.children.length, 10);
 	const presses = [more.emit('click'), more.emit('click')];
 	await settle();
