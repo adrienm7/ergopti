@@ -91,6 +91,9 @@ const STUDIO_PAGES = Object.freeze([
 	{ id: 'studio/try', path: UI + 'layout_try/index.html', ready: 'main' }
 ]);
 const VIEWPORT = Object.freeze({ width: 1280, height: 900 });
+// Silent moves in a row that end a walk: Orca lands on an empty search field without a
+// word, and the landmarks after it are still to come.
+const MAX_SILENT_MOVES = 2;
 // Walks of one target before it counts as not reached.
 const HARNESS_ATTEMPTS = 3;
 // The share of targets a reader may fail to reach before the run fails: one
@@ -108,9 +111,32 @@ const whole = (said) => said.join(', ');
  * @returns {boolean}
  */
 const ended = (said, previous) =>
-	said.length === 0 ||
 	/\bno (next|more) (heading|landmark)s?\b|\bwrapping to (top|bottom)\b/i.test(said.join(' ')) ||
 	(previous !== null && whole(said) === previous);
+
+/**
+ * Repeats a move until the reader says the walk is over, or says nothing twice.
+ * @param {function(): Promise<string[]>} move
+ * @param {number} most Moves after which the walk stops anyway.
+ * @returns {Promise<{phrases: string[], spoken: number}>} One phrase per spoken move.
+ */
+async function walkMoves(move, most) {
+	const phrases = [];
+	let spoken = 0;
+	let silent = 0;
+	for (let count = 0; count < most && silent < MAX_SILENT_MOVES; count++) {
+		const said = await move();
+		spoken += said.length;
+		if (said.length === 0) {
+			silent++;
+			continue;
+		}
+		if (ended(said, phrases.at(-1) ?? null)) break;
+		silent = 0;
+		phrases.push(whole(said));
+	}
+	return { phrases, spoken };
+}
 
 /**
  * Walks one opened target with the reader and returns its problems per check.
@@ -132,31 +158,17 @@ async function walkTarget(reader, page, target) {
 	const heard = { headings: [], landmarks: [], controls: [], live: [] };
 	let spoken = 0;
 
-	const headingPhrases = [];
-	let previous = null;
-	for (let move = 0; move < maxMoves('headings'); move++) {
-		const said = await reader.nextHeading();
-		spoken += said.length;
-		if (ended(said, previous)) break;
-		previous = whole(said);
-		headingPhrases.push(previous);
-	}
-	problems.headings = phrases.headingProblems(headingPhrases, outline.headings);
-	heard.headings = headingPhrases;
+	const headings = await walkMoves(() => reader.nextHeading(), maxMoves('headings'));
+	spoken += headings.spoken;
+	problems.headings = phrases.headingProblems(headings.phrases, outline.headings);
+	heard.headings = headings.phrases;
 
 	if (reader.landmarks) {
 		await reader.toContent(page);
-		const landmarkPhrases = [];
-		previous = null;
-		for (let move = 0; move < maxMoves('landmarks'); move++) {
-			const said = await reader.nextLandmark();
-			spoken += said.length;
-			if (ended(said, previous)) break;
-			previous = whole(said);
-			landmarkPhrases.push(previous);
-		}
-		problems.landmarks = phrases.landmarkProblems(landmarkPhrases, outline.landmarks);
-		heard.landmarks = landmarkPhrases;
+		const landmarks = await walkMoves(() => reader.nextLandmark(), maxMoves('landmarks'));
+		spoken += landmarks.spoken;
+		problems.landmarks = phrases.landmarkProblems(landmarks.phrases, outline.landmarks);
+		heard.landmarks = landmarks.phrases;
 	}
 
 	// The Tab walk last: it leaves NVDA and Orca in focus mode on a field.
@@ -728,7 +740,8 @@ module.exports = {
 	ended,
 	liveCalibration,
 	partOf,
-	rowsOf
+	rowsOf,
+	walkMoves
 };
 
 if (require.main === module)
