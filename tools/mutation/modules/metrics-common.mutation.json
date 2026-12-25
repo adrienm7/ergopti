@@ -322,6 +322,13 @@
 			"original": "type(deps.stamp) == \"function\"",
 			"replacement": "true",
 			"reason": "Calling a stamp that is no function fails inside pcall, which leaves no stamp as before."
+		},
+		{
+			"file": "{metrics}/src/common/view/vault_commands.lua",
+			"source": "local at = sentence:find(slot, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "{1} and {2} hold no pattern magic: a plain and a pattern search find the same place."
 		}
 	]
 }
