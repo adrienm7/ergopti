@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_owner_worker_wayland.lua
+--- tests/unit/platform/input/synthetic_input/test_owner_worker_wayland.lua
 
 --- ==============================================================================
 --- MODULE: The Clipboard Owner on Wayland
@@ -11,8 +11,8 @@
 local h = require("tests.helpers")
 -- The native half exists under LuaJIT alone; plain Lua only has to load this file.
 if not pcall(require, "ffi") then return end
-local Native = require("tests.support.clipboard.native_double")
-local Wayland = require("tests.support.clipboard.wayland_double")
+local Native = require("tests.support.platform.input.synthetic_input.native_double")
+local Wayland = require("tests.support.platform.input.synthetic_input.wayland_double")
 local Worker = require("clipboard.adapters.owner_worker")
 
 local TARGETS = { { name = "text/plain", data = "été" }, { name = "text/html", data = "" } }

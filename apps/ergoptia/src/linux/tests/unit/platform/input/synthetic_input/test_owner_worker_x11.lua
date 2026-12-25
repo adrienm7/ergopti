@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_owner_worker_x11.lua
+--- tests/unit/platform/input/synthetic_input/test_owner_worker_x11.lua
 
 --- ==============================================================================
 --- MODULE: The Clipboard Owner on X11
@@ -11,8 +11,8 @@
 local h = require("tests.helpers")
 -- The native half exists under LuaJIT alone; plain Lua only has to load this file.
 if not pcall(require, "ffi") then return end
-local Native = require("tests.support.clipboard.native_double")
-local X11 = require("tests.support.clipboard.x11_double")
+local Native = require("tests.support.platform.input.synthetic_input.native_double")
+local X11 = require("tests.support.platform.input.synthetic_input.x11_double")
 local Worker = require("clipboard.adapters.owner_worker")
 
 local PROPERTY_CHANGE = 4194304

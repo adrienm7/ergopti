@@ -1,4 +1,4 @@
---- tests/support/clipboard/selection_double.lua
+--- tests/support/platform/input/synthetic_input/selection_double.lua
 
 --- ==============================================================================
 --- MODULE: Selection Helper Double

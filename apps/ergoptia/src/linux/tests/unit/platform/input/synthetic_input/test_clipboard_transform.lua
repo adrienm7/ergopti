@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_clipboard_transform.lua
+--- tests/unit/platform/input/synthetic_input/test_clipboard_transform.lua
 
 --- ==============================================================================
 --- MODULE: Replacing the Focused Selection
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
-local with_session = require("tests.support.clipboard.session_double").run
+local with_session = require("tests.support.platform.input.synthetic_input.session_double").run
 
 --- Runs a case over an application whose document is its selection.
 --- @param changes table|nil The session's; `here` = function deciding the destination.

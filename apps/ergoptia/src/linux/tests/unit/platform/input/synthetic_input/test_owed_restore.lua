@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_owed_restore.lua
+--- tests/unit/platform/input/synthetic_input/test_owed_restore.lua
 
 --- ==============================================================================
 --- MODULE: The Borrowed Clipboard Goes Back Once

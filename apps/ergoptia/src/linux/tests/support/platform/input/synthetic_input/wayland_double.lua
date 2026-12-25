@@ -1,4 +1,4 @@
---- tests/support/clipboard/wayland_double.lua
+--- tests/support/platform/input/synthetic_input/wayland_double.lua
 
 --- ==============================================================================
 --- MODULE: Wayland Compositor Double
@@ -12,7 +12,7 @@
 local M = {}
 
 local real = require("ffi")
-local Native = require("tests.support.clipboard.native_double")
+local Native = require("tests.support.platform.input.synthetic_input.native_double")
 
 M.SONAME = "wayland-double"
 M.CONNECTION = 6

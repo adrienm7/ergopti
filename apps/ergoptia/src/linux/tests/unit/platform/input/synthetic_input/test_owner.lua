@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_owner.lua
+--- tests/unit/platform/input/synthetic_input/test_owner.lua
 
 --- ==============================================================================
 --- MODULE: Starting the Clipboard Owner

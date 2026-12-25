@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_x11_selection_stamp.lua
+--- tests/unit/platform/input/synthetic_input/test_x11_selection_stamp.lua
 
 --- ==============================================================================
 --- MODULE: The X11 Clipboard Owner's Timestamp
@@ -11,8 +11,8 @@
 local h = require("tests.helpers")
 -- The native half exists under LuaJIT alone; plain Lua only has to load this file.
 if not pcall(require, "ffi") then return end
-local Native = require("tests.support.clipboard.native_double")
-local X11 = require("tests.support.clipboard.x11_double")
+local Native = require("tests.support.platform.input.synthetic_input.native_double")
+local X11 = require("tests.support.platform.input.synthetic_input.x11_double")
 
 local STAMP, SLEEP = "clipboard.adapters.x11_selection_stamp", "core.timing.engine.native_sleep"
 local RUNTIME = "_generated.native_runtime"

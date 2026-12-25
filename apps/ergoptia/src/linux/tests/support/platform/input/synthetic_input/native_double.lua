@@ -1,4 +1,4 @@
---- tests/support/clipboard/native_double.lua
+--- tests/support/platform/input/synthetic_input/native_double.lua
 
 --- ==============================================================================
 --- MODULE: Native Calls of the Clipboard's Children

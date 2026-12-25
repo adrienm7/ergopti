@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_selection_capture.lua
+--- tests/unit/platform/input/synthetic_input/test_selection_capture.lua
 
 --- ==============================================================================
 --- MODULE: Reading the Selection of the Focused Field
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
-local with_owner = require("tests.support.clipboard.selection_double").run
+local with_owner = require("tests.support.platform.input.synthetic_input.selection_double").run
 
 local FOCUS = "atspi::1.5:/field"
 local UNAVAILABLE = { false, "", "selection_unavailable" }

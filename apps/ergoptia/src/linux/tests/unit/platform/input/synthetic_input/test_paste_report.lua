@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_paste_report.lua
+--- tests/unit/platform/input/synthetic_input/test_paste_report.lua
 
 --- ==============================================================================
 --- MODULE: How Long a Paste Waits

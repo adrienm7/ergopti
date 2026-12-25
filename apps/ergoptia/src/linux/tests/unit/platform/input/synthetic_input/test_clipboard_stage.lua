@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_clipboard_stage.lua
+--- tests/unit/platform/input/synthetic_input/test_clipboard_stage.lua
 
 --- ==============================================================================
 --- MODULE: The Prepared Paste
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
-local with_session = require("tests.support.clipboard.session_double").run
+local with_session = require("tests.support.platform.input.synthetic_input.session_double").run
 
 local CHORD = { "29:1", "47:1", "47:0", "29:0" }
 local V = 47

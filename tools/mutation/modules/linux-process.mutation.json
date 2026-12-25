@@ -10,7 +10,6 @@
 			],
 			"tests": [
 				"{ergoptia.linux}/tests/unit/core/process/**/*.lua",
-				"{ergoptia.linux}/tests/unit/clipboard/**/*.lua",
 				"{ergoptia.linux}/tests/unit/platform/input/synthetic_input/*.lua"
 			]
 		}

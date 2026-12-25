@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_targets.lua
+--- tests/unit/platform/input/synthetic_input/test_targets.lua
 
 --- ==============================================================================
 --- MODULE: What the Clipboard's Formats Are

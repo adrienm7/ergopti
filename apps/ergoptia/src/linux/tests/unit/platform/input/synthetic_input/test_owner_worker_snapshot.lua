@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_owner_worker_snapshot.lua
+--- tests/unit/platform/input/synthetic_input/test_owner_worker_snapshot.lua
 
 --- ==============================================================================
 --- MODULE: The Clipboard Owner's Snapshot and Command Line
@@ -62,9 +62,9 @@ end)
 
 -- The rest needs the native half, which plain Lua does not have.
 if not pcall(require, "ffi") then return end
-local Native = require("tests.support.clipboard.native_double")
-local X11 = require("tests.support.clipboard.x11_double")
-local Wayland = require("tests.support.clipboard.wayland_double")
+local Native = require("tests.support.platform.input.synthetic_input.native_double")
+local X11 = require("tests.support.platform.input.synthetic_input.x11_double")
+local Wayland = require("tests.support.platform.input.synthetic_input.wayland_double")
 
 h.describe("clipboard owner probe and bad snapshots", function()
 	--- Runs one command line over both doubles.

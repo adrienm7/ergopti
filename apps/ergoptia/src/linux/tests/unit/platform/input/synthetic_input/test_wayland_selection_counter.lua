@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_wayland_selection_counter.lua
+--- tests/unit/platform/input/synthetic_input/test_wayland_selection_counter.lua
 
 --- ==============================================================================
 --- MODULE: The Wayland Clipboard Change Counter

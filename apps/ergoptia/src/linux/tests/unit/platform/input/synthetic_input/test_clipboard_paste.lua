@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_clipboard_paste.lua
+--- tests/unit/platform/input/synthetic_input/test_clipboard_paste.lua
 
 --- ==============================================================================
 --- MODULE: Pasting Through a Borrowed Clipboard
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
-local with_session = require("tests.support.clipboard.session_double").run
+local with_session = require("tests.support.platform.input.synthetic_input.session_double").run
 
 local CTRL, V = 29, 47
 local CHORD = { "29:1", "47:1", "47:0", "29:0" }

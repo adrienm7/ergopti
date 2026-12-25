@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_clipboard_commands.lua
+--- tests/unit/platform/input/synthetic_input/test_clipboard_commands.lua
 
 --- ==============================================================================
 --- MODULE: Reading And Writing the Session's Clipboard
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
-local with_session = require("tests.support.clipboard.session_double").run
+local with_session = require("tests.support.platform.input.synthetic_input.session_double").run
 
 local KINDS = { "wayland", "xclip", "xsel" }
 local NO_TOOL = "no clipboard tool installed (wl-clipboard on Wayland, xclip or xsel on X11)"

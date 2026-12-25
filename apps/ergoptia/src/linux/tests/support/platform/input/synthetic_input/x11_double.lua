@@ -1,4 +1,4 @@
---- tests/support/clipboard/x11_double.lua
+--- tests/support/platform/input/synthetic_input/x11_double.lua
 
 --- ==============================================================================
 --- MODULE: X Server Double

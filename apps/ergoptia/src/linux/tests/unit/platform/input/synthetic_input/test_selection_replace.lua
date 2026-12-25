@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_selection_replace.lua
+--- tests/unit/platform/input/synthetic_input/test_selection_replace.lua
 
 --- ==============================================================================
 --- MODULE: Replacing the Selection That Was Read
@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
-local with_owner = require("tests.support.clipboard.selection_double").run
+local with_owner = require("tests.support.platform.input.synthetic_input.selection_double").run
 
 local FOCUS = "atspi::1.5:/field"
 local ORIGINAL = { bus = ":1.5", path = "/field", role = "text", first = 4, last = 7, text = "btw" }
@@ -59,6 +59,12 @@ local function with_selection(changes, body)
 			return w.accepted
 		end
 		function w.look(observation) w.answer(observation); w.settle() end
+		--- Runs the write to its end, each look seeing what it should.
+		function w.whole()
+			w.replace()
+			if #w.told == 0 then w.look(seen()) end
+			if #w.told == 0 then w.look(seen({ text = "été" })) end
+		end
 		body(w)
 	end)
 end
@@ -95,7 +101,7 @@ h.describe("selection replace: a whole write", function()
 
 	h.it("uses a selection once", function()
 		with_selection(nil, function(w)
-			w.replace(); w.look(seen()); w.look(seen({ text = "été" }))
+			w.whole()
 			h.assert_eq({ w.replace(), w.told[2], #w.steps }, { false, { false }, 4 })
 		end)
 	end)
@@ -165,14 +171,12 @@ h.describe("selection replace: its place", function()
 
 	h.it("is checked at each step, and the first refusal ends the write", function()
 		local whole
-		with_selection(nil, function(w) w.replace(); w.look(seen()); w.look(seen({ text = "été" })); whole = w.asked end)
+		with_selection(nil, function(w) w.whole(); whole = w.asked end)
 		h.assert_true(whole > 12, tostring(whole))
 		for lost_at = 1, whole do
 			with_selection(nil, function(w)
 				w.on_authorized = function(count) if count >= lost_at then w.allowed = false end end
-				w.replace()
-				if #w.told == 0 then w.look(seen()) end
-				if #w.told == 0 then w.look(seen({ text = "été" })) end
+				w.whole()
 				h.assert_eq({ #w.told, w.told[1][1], w.owner.is_settled() }, { 1, false, true }, "lost at " .. lost_at)
 				h.assert_eq(w.steps[#w.steps], w.built and "close" or nil, "lost at " .. lost_at)
 				local typed = false
@@ -280,7 +284,9 @@ h.describe("selection replace: its stage", function()
 			end)
 		end
 	end)
+end)
 
+h.describe("selection replace: what its stage still holds", function()
 	h.it("ends when the observer of a typed text raises, and asks it for nothing else", function()
 		with_selection(nil, function(w)
 			w.replace("été", nil, function() error("cache") end)
@@ -300,7 +306,7 @@ h.describe("selection replace: its stage", function()
 			{ { ok = true, native_cleanup_ok = false }, failed(false, true), false }, { { ok = true, native_cleanup_ok = 1 }, failed(false, true), false },
 			{ setmetatable({ ok = true, native_cleanup_ok = true }, {}), failed(false, true), false }, { 7, failed(false, true), false }, { function() error("wire") end, failed(false, true), false } }) do
 			with_selection({ reselect = case[1] }, function(w)
-				w.replace(); w.look(seen()); w.look(seen({ text = "été" }))
+				w.whole()
 				h.assert_eq({ w.told, w.owner.is_settled() }, { { case[2] }, case[3] }, "case " .. index)
 			end)
 		end
@@ -309,7 +315,7 @@ h.describe("selection replace: its stage", function()
 	h.it("is owed until it closes", function()
 		for _, close in ipairs({ false, 1, function() error("busy") end }) do
 			with_selection({ close = close }, function(w)
-				w.replace(); w.look(seen()); w.look(seen({ text = "été" }))
+				w.whole()
 				h.assert_eq({ w.told, w.owner.is_settled(), w.owner.cancel() }, { { failed(false, true) }, false, false })
 				w.close = nil
 				h.assert_eq({ w.owner.cancel(), w.owner.is_settled() }, { true, true })
@@ -342,9 +348,7 @@ h.describe("selection replace: what ends it from outside", function()
 						h.assert_eq(w.owner[action](), false, "the step is still running")
 						return name == "prepare" or { ok = true, payload_written = true, native_cleanup_ok = true }
 					end
-					w.replace()
-					if #w.told == 0 then w.look(seen()) end
-					if #w.told == 0 then w.look(seen({ text = "été" })) end
+					w.whole()
 					h.assert_eq({ #w.told, w.told[1][1], w.owner.is_settled() }, { 1, false, true }, name .. " " .. action)
 				end)
 			end

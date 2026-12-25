@@ -1,4 +1,4 @@
---- tests/support/clipboard/session_double.lua
+--- tests/support/platform/input/synthetic_input/session_double.lua
 
 --- ==============================================================================
 --- MODULE: A Desktop Session's Clipboard

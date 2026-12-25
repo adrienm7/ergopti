@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_clipboard_selection.lua
+--- tests/unit/platform/input/synthetic_input/test_clipboard_selection.lua
 
 --- ==============================================================================
 --- MODULE: Reading And Replacing the Focused Selection
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
-local with_session = require("tests.support.clipboard.session_double").run
+local with_session = require("tests.support.platform.input.synthetic_input.session_double").run
 
 local URIS = "file:///a%20b\r\nfile:///c\r\n"
 
