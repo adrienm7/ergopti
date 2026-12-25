@@ -30,7 +30,7 @@ const { addExportForwards, readExports } = require('./lib/pe-export-forwards.cjs
 const { FORWARDS, completeKernel32 } = require('./lib/wine-kernel32.cjs');
 
 // The ledger's size. It only goes down: a red test is fixed, never listed.
-const LEDGER_CEILING = 404;
+const LEDGER_CEILING = 400;
 
 // ==================================================
 // ==================================================

@@ -86,18 +86,19 @@ _KL_JournalEncodeDefault(Entry) {
 
 ; The fields that hold a text, by event type, as _shared/metrics/engine/journal/
 ; seal.lua lists them. Under an open vault today.log must not keep the readable
-; copy that data.sql seals. Each field is told true when it holds a JSON value
-; rather than a text.
+; copy that data.sql seals.
 global KL_JOURNAL_SEALED_FIELDS := _KL_JournalSealedFields()
 
+; The fields of that list that hold a JSON value rather than a text.
+global KL_JOURNAL_JSON_FIELDS := Map("events", 1, "predictions", 1, "all_predictions", 1)
+
 _KL_JournalSealedFields() {
-	Rewrite := Map("trigger", false, "replacement", false)
-	Prediction := Map("context", false, "prediction", false, "deleted_text", false,
-		"predictions", true, "all_predictions", true)
-	return Map("typing", Map("text", false, "rich_text", false, "events", true),
+	Rewrite := ["trigger", "replacement"]
+	Prediction := ["context", "prediction", "predictions", "all_predictions", "deleted_text"]
+	return Map("typing", ["text", "rich_text", "events"],
 		"hotstring", Rewrite, "hotstring_suggested", Rewrite, "hotstring_dismissed", Rewrite,
 		"hotstring_near_miss", Rewrite, "manual_typed_known_trigger", Rewrite,
-		"new_trigger_candidate", Map("word", false), "trigger_halflife", Map("trigger", false),
+		"new_trigger_candidate", ["word"], "trigger_halflife", ["trigger"],
 		"llm_generation", Prediction, "llm_suggested", Prediction, "llm_dismissed", Prediction,
 		"llm_accepted", Prediction)
 }
@@ -116,10 +117,10 @@ KL_JournalSealEntry(Entry) {
 	if !KL_JOURNAL_SEALED_FIELDS.Has(Kind)
 		return Entry
 	Sealed := Entry.Clone()
-	for Name, HoldsJson in KL_JOURNAL_SEALED_FIELDS[Kind] {
+	for Name in KL_JOURNAL_SEALED_FIELDS[Kind] {
 		if !Entry.Has(Name)
 			continue
-		Plain := HoldsJson ? KL_JsonEncode(Entry[Name]) : String(Entry[Name])
+		Plain := KL_JOURNAL_JSON_FIELDS.Has(Name) ? KL_JsonEncode(Entry[Name]) : String(Entry[Name])
 		Envelope := KL_Enc_Encrypt(Plain)
 		if (Plain != "" && Envelope == Plain)
 			return Entry
@@ -137,13 +138,13 @@ KL_JournalSealEntry(Entry) {
 KL_JournalUnsealEntry(Entry) {
 	if !(Entry is Map) || !Entry.Has("_sealed")
 		return Entry
-	for Name, HoldsJson in KL_JOURNAL_SEALED_FIELDS.Get(Entry["type"], Map()) {
+	for Name in KL_JOURNAL_SEALED_FIELDS.Get(Entry.Get("type", ""), []) {
 		if !Entry.Has(Name) || !KL_Enc_IsEncrypted(Entry[Name])
 			continue
 		Plain := KL_Enc_Decrypt(Entry[Name])
 		if (Plain = "")
 			throw Error("Sealed journal field " . Name . " cannot be opened on this machine.")
-		Entry[Name] := HoldsJson ? KL_JsonDecode(Plain) : Plain
+		Entry[Name] := KL_JOURNAL_JSON_FIELDS.Has(Name) ? KL_JsonDecode(Plain) : Plain
 	}
 	Entry.Delete("_sealed")
 	return Entry

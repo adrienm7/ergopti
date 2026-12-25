@@ -118,15 +118,15 @@ _KTE_SealedFields() {
 	try {
 		for Kind, Fields in KL_JOURNAL_SEALED_FIELDS {
 			Entry := Map("type", Kind, "app", "fixture.exe")
-			for Name, HoldsJson in Fields
-				Entry[Name] := HoldsJson ? [[Name, 1]] : "secret " . Name
+			for Name in Fields
+				Entry[Name] := KL_JOURNAL_JSON_FIELDS.Has(Name) ? [[Name, 1]] : "secret " . Name
 			Sealed := KL_JournalSealEntry(Entry)
 			AssertEqual(1, Sealed["_sealed"], Kind)
 			AssertEqual("fixture.exe", Sealed["app"])
 			AssertFalse(Entry.Has("_sealed"), "the event in memory is not touched")
-			for Name, HoldsJson in Fields {
+			for Name in Fields {
 				AssertTrue(KL_Enc_IsEncrypted(Sealed[Name]), Kind . " " . Name)
-				AssertEqual(HoldsJson ? '[["' . Name . '",1]]' : "secret " . Name, KL_Enc_Decrypt(Sealed[Name]))
+				AssertEqual(InStr(" events predictions all_predictions ", " " . Name . " ") ? '[["' . Name . '",1]]' : "secret " . Name, KL_Enc_Decrypt(Sealed[Name]))
 			}
 			Opened := KL_JournalUnsealEntry(Sealed)
 			AssertFalse(Opened.Has("_sealed"))
@@ -148,9 +148,9 @@ _KTE_SealedNames() {
 	for Kind, Fields in KL_JOURNAL_SEALED_FIELDS
 		for Name in Fields
 			Names .= Kind . "." . Name . " "
-	Rewrite := "replacement trigger", Prediction := "all_predictions context deleted_text prediction predictions"
+	Rewrite := "trigger replacement", Prediction := "context prediction predictions all_predictions deleted_text"
 	Expected := ""
-	for Kind, Listed in Map("typing", "events rich_text text", "hotstring", Rewrite, "hotstring_suggested", Rewrite,
+	for Kind, Listed in Map("typing", "text rich_text events", "hotstring", Rewrite, "hotstring_suggested", Rewrite,
 		"hotstring_dismissed", Rewrite, "hotstring_near_miss", Rewrite, "manual_typed_known_trigger", Rewrite,
 		"new_trigger_candidate", "word", "trigger_halflife", "trigger", "llm_generation", Prediction,
 		"llm_suggested", Prediction, "llm_dismissed", Prediction, "llm_accepted", Prediction)
