@@ -7,5 +7,19 @@
 			"tests": ["{ergoptia.macos}/launcher/Tests/**/*.swift"]
 		}
 	],
+	"excluded": [
+		{
+			"files": [
+				"{ergoptia.macos}/launcher/Sources/*/ManagedOllamaListenerFixture.swift",
+				"{ergoptia.macos}/launcher/Sources/*/OwnedListenerEventFixture.swift",
+				"{ergoptia.macos}/launcher/Sources/*/OwnedProgramNativeFixture.swift"
+			],
+			"reason": "Processes the tests start as peers: the whole file is compiled for tests only, never in a release."
+		},
+		{
+			"files": ["{ergoptia.macos}/launcher/Sources/*/OwnedVirtualHIDDaemonReportReference.swift"],
+			"reason": "Generated from the virtual keyboard driver's catalogue and never edited by hand: its generator owns every value."
+		}
+	],
 	"equivalents": []
 }

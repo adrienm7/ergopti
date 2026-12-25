@@ -183,6 +183,22 @@ try {
 	assert.equal(parsed.mutate(`${shared}/data/a.lua`), false);
 	assert.throws(() => read({ schema: 1, targets: [target], threshold: 90 }), /unknown key/);
 	assert.throws(() => read({ schema: 1, targets: [{ ...target, lane: 'web' }] }), /unknown lane/);
+	const [partial] = read({
+		schema: 1,
+		targets: [target],
+		excluded: [
+			{ files: ['{ergoptia.shared}/tap_hold/fixture/**'], reason: 'only the tests load it' }
+		]
+	}).targets;
+	assert.equal(partial.mutate(`${shared}/engine/a.lua`), true);
+	assert.equal(partial.mutate(`${shared}/fixture/a.lua`), false);
+	for (const [entry, refusal] of [
+		[{ files: ['a.lua'] }, /"reason" is required/],
+		[{ files: ['a.lua'], reason: 'no' }, /explains nothing/],
+		[{ files: [], reason: 'only the tests load it' }, /a list is required/],
+		[{ files: ['a.lua'], reason: 'only the tests load it', lines: 3 }, /unknown key/]
+	])
+		assert.throws(() => read({ schema: 1, targets: [target], excluded: [entry] }), refusal);
 	const equivalent = { file: 'a.lua', source: 'x', original: '1', replacement: '2', reason: 'no' };
 	assert.throws(
 		() => read({ schema: 1, targets: [target], equivalents: [equivalent] }),
@@ -256,10 +272,11 @@ for (const [known, tests, expected] of [
 
 checkMutationCache();
 
-const configs = gitPaths(REPO_ROOT, ['ls-files', '-z']).filter((file) =>
-	file.endsWith(CONFIG_SUFFIX)
-);
-for (const file of configs) readConfig(path.join(REPO_ROOT, file));
+const tracked = gitPaths(REPO_ROOT, ['ls-files', '-z']);
+const configs = tracked.filter((name) => name.endsWith(CONFIG_SUFFIX));
+for (const file of configs)
+	for (const [index, excludes] of readConfig(path.join(REPO_ROOT, file)).excluded.entries())
+		assert.ok(tracked.some(excludes), `${file}: excluded ${index + 1} names no file any more`);
 
 Promise.all([checkVerdictLife(), checkKillOrder(), checkLuaCoverage()]).then(
 	() =>
