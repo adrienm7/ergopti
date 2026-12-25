@@ -275,10 +275,11 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 						-- hardcoded 0.60 cap meant a profile configured above it could never
 						-- raise temperature on a retry at all, so the retry re-sent an
 						-- effectively identical request and failed the same way.
-						local retry_tokens = tokens + _RETRY_EXTRA_TOKENS
+						-- No budget given stays no budget: the retry adds room only to one.
+						local retry_tokens = tokens and tokens + _RETRY_EXTRA_TOKENS
 						local retry_temp   = math.min(1.30, (tonumber(temp) or ApiCommon.DEFAULT_TEMPERATURE) + _RETRY_TEMP_STEP)
-						Logger.debug(LOG, "[%s] Variant %d/%d quick chat retry: tokens=%d temp=%.2f",
-							model_name, variant_index, max_attempts, retry_tokens, retry_temp)
+						Logger.debug(LOG, "[%s] Variant %d/%d quick chat retry: tokens=%s temp=%.2f",
+							model_name, variant_index, max_attempts, tostring(retry_tokens), retry_temp)
 						request_variant(attempt + 1, retry_tokens, retry_temp)
 						return
 					end

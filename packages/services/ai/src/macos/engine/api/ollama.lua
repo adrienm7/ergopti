@@ -2519,10 +2519,11 @@ function M.fetch_parallel(full_text, tail_text, model_name, temperature,
 			-- The quick retry is an attempt of the budget, as in the sequential path.
 			if attempt < 2 and attempts_started < max_attempts and not launches_stopped then
 				attempts_started = attempts_started + 1
-				local retry_tokens = tokens + _RETRY_EXTRA_TOKENS
+				-- No budget given stays no budget: the retry adds room only to one.
+				local retry_tokens = tokens and tokens + _RETRY_EXTRA_TOKENS
 				local retry_temp   = math.min(1.30, (tonumber(temp) or ApiCommon.DEFAULT_TEMPERATURE) + _RETRY_TEMP_STEP)
-				Logger.debug(LOG, "[%s] Candidate %d quick retry: tokens=%d temp=%.2f",
-					tostring(model_name), slot, retry_tokens, retry_temp)
+				Logger.debug(LOG, "[%s] Candidate %d quick retry: tokens=%s temp=%.2f",
+					tostring(model_name), slot, tostring(retry_tokens), retry_temp)
 				launch(slot, attempt + 1, retry_tokens, retry_temp)
 				return
 			end
@@ -2663,10 +2664,11 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 					-- outside it one prediction at multiplier 2 sent four requests, not two.
 					if attempt < 2 and attempt_index <= max_attempts then
 						attempt_index = attempt_index + 1
-						local retry_tokens = tokens + _RETRY_EXTRA_TOKENS
+						-- No budget given stays no budget: the retry adds room only to one.
+						local retry_tokens = tokens and tokens + _RETRY_EXTRA_TOKENS
 						local retry_temp   = math.min(1.30, (tonumber(temp) or ApiCommon.DEFAULT_TEMPERATURE) + _RETRY_TEMP_STEP)
-						Logger.debug(LOG, "[%s] Variant %d/%d quick retry: tokens=%d temp=%.2f",
-							model_name, variant_index, max_attempts, retry_tokens, retry_temp)
+						Logger.debug(LOG, "[%s] Variant %d/%d quick retry: tokens=%s temp=%.2f",
+							model_name, variant_index, max_attempts, tostring(retry_tokens), retry_temp)
 						request_variant(attempt + 1, retry_tokens, retry_temp)
 						return
 					end

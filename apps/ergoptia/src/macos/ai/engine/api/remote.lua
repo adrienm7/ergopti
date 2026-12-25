@@ -3473,7 +3473,8 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 					-- outside it one prediction at multiplier 2 sent four requests, not two.
 					if attempt < 2 and attempt_index <= max_attempts then
 						attempt_index = attempt_index + 1
-						local retry_tokens = tokens + _R_EXTRA_TOKENS
+						-- No budget given stays no budget: the retry adds room only to one.
+						local retry_tokens = tokens and tokens + _R_EXTRA_TOKENS
 						local retry_temp   = math.min(1.30, (tonumber(temp) or ApiCommon.DEFAULT_TEMPERATURE) + _R_TEMP_STEP)
 						request_variant(attempt + 1, retry_tokens, retry_temp)
 						return
