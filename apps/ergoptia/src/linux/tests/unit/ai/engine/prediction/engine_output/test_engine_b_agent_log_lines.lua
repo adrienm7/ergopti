@@ -52,8 +52,10 @@ helpers.describe("engine agent: what the log records", function()
 		end)
 		with_engine(nil, function(world)
 			world.command = "   "
-			helpers.assert_eq(world.engine.agent_command(), false)
+			-- The answer, not the call's own return: the dialog may answer later.
+			world.engine.agent_command()
 			helpers.assert_true(world.logged("info: Agent command cancelled: nothing was typed."))
+			helpers.assert_eq(#world.system2.chats, 0)
 		end)
 		with_engine(nil, function(world)
 			world.private, world.command = true, "Appelle Paul"
