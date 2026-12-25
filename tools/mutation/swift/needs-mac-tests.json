@@ -48,6 +48,7 @@
 	"ManagedLookupStageTests/testUnresolvedAutodiscoveryNamesTheDiscoveryStage": "reaches CFNetworkCopyProxiesForURL(_:_:)",
 	"ManagedNetworkBootstrapTests/testNativeCertificateDataRefusalsAndDirectory": "reaches SecCertificateCreateWithData(_:_:)",
 	"ManagedNetworkBootstrapTests/testNativeCustomAnchorsPreserveHostnameAndDefaultRefusal": "reaches SecCertificateCreateWithData(_:_:)",
+	"ManagedOllamaRoleTests/testEachStopSignalCancelsIt": "another answer of this system: an ignored signal never reaches its observer here",
 	"ManagedPACSourceTests/testRealPACSourceDeadlineRefusesAndRetiresBeforeReplacement": "another answer of this system: threw error \"refused\"",
 	"ManagedPACSourceTests/testRealPACSourceDecodersRetireEverySession": "another answer of this system: threw error \"refused\"",
 	"ManagedPACSourceTests/testRealPACSourceRedirectsHaveFreshCredentialFreeOwners": "another answer of this system: threw error \"refused\"",
