@@ -18,7 +18,7 @@ const path = require('node:path');
 const { rel, expand } = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { main, SCANS: ALL } = require('../lint/lint-conventions.js');
+const { main, TREES, checkNoCoAuthor } = require('../lint/lint-conventions.js');
 const fixture = require('./lib/convention-lint-fixture.cjs');
 
 const { AHK, LUA, OK, SHARED, SMALL, banner, plant, rule } = fixture;
@@ -245,7 +245,11 @@ function repository(repo) {
 	// Nor is a history Git cannot read a history without a trailer.
 	const gitDir = path.join(root, '.git');
 	fs.renameSync(gitDir, `${gitDir}-away`);
-	assert.throws(() => lint(root), /Command failed: git rev-parse --git-dir/);
+	assert.throws(() => lint(root), /Command failed: git ls-files/);
+	assert.throws(
+		() => checkNoCoAuthor({ root, violations: 0, warn: () => {} }),
+		/Command failed: git rev-parse --git-dir/
+	);
 	fs.renameSync(`${gitDir}-away`, gitDir);
 
 	// The hex baseline only goes down.
@@ -274,15 +278,31 @@ function repository(repo) {
 	]);
 }
 
-/** A file in a folder listed inside another listed folder is read once. */
-function nested(repo) {
+/** A folder added to a tree is read without a list; copies and foreign code are not. */
+function added(repo) {
 	const { root, write } = repo;
 	plant(repo);
-	write('win/inner/c.ahk', 'x := 1\n');
-	const scans = { ...SMALL, ahk: ['win', 'win/inner'] };
-	const run = lint(root, { scans });
+	write('win/brand/new/c.ahk', 'x := 1\n');
+	for (const file of [
+		'win/vendor/v.ahk',
+		'win/node_modules/n.ahk',
+		'win/_generated/g.ahk',
+		'win/docs/history/h.ahk',
+		'win/mounted/m.ahk',
+		'win/one.ahk',
+		'win/ignored/i.ahk'
+	])
+		write(file, 'x := 1\n');
+	write('.gitignore', 'ignored/\n');
+	const run = lint(root, { mounts: ['win/mounted', 'win/one.ahk'] });
 	assert.equal(run.printed[1], '  AHK files : 2');
-	assert.equal(run.warned.length, 1, run.warned.join('\n'));
+	assert.deepEqual(run.warned, [
+		'win/brand/new/c.ahk:1  First non-empty line is not a comment: x := 1'
+	]);
+	// A tracked file deleted from the checkout is not read.
+	repo.git('add', '-A');
+	fs.rmSync(path.join(root, 'win/brand/new/c.ahk'));
+	assert.deepEqual(lint(root, { mounts: ['win/mounted', 'win/one.ahk'] }).warned, []);
 }
 
 /** What a walk leaves out, line endings, and titles with no room above. */
@@ -332,24 +352,25 @@ function history(repo) {
 	assert.deepEqual(lint(root).warned, []);
 }
 
-/** Each folder of the default scan is read, and nothing beside them. */
+/** Each tree of the default scan is read, and nothing beside them. */
 function layout(repo) {
 	const checkout = path.join(repo.root, 'checkout');
 	const put = (file, text) => repo.write(`checkout/${file}`, text);
-	const files = { ahk: new Set(), lua: new Set() };
-	for (const [language, extension] of [
-		['ahk', 'ahk'],
-		['lua', 'lua']
+	const counts = {};
+	for (const [language, comment] of [
+		['ahk', ';'],
+		['lua', '--']
 	]) {
-		for (const dir of ALL[language]) {
-			const file = `${expand(dir)}/fixture.${extension}`;
-			files[language].add(file);
-			put(file, `${language === 'ahk' ? ';' : '--'} a/fixture.${extension}\n`);
-		}
-		put(`outside.${extension}`, 'x\n');
+		for (const tree of TREES[language])
+			put(`${expand(tree)}/fresh/fixture.${language}`, `${comment} a/fixture.${language}\n`);
+		put(`outside.${language}`, 'x\n');
+		counts[language] = TREES[language].length;
 	}
-	for (const dir of ALL.toml) put(`${expand(dir)}/fixture.toml`, 'a = 1\n');
+	for (const tree of TREES.toml) put(`${expand(tree)}/fixture.toml`, 'a = 1\n');
 	put('outside.toml', 'A = 1\n');
+	put(`${rel('ergoptia.windows')}/pyproject.toml`, 'A = 1\n');
+	// A driver's entry point names no path; a module beside it does.
+	put(`${rel('ergoptia.macos')}/init.lua`, '--- init.lua\n');
 	repo.write('config/other.toml', 'a = 1\n');
 	// The maintainer's configuration repository still bears the former folder name.
 	const sibling = products.manifest.products.app.former[0].folder;
@@ -358,16 +379,16 @@ function layout(repo) {
 	put(`${SHARED}/ui/changelog/style.css`, '.btn-github {\n\tdisplay: none;\n}\n');
 	put(`${rel('tools.lint')}/hex-literal-baseline.json`, '{}\n');
 	repo.git('add', '-A');
-	const run = lint(checkout, { scans: ALL });
+	const run = lint(checkout, { trees: TREES, mounts: undefined });
 	assert.deepEqual(run.printed.slice(1, 4), [
-		`  AHK files : ${files.ahk.size}`,
-		`  Lua files : ${files.lua.size}`,
-		`  TOML files: ${ALL.toml.length + 1}`
+		`  AHK files : ${counts.ahk}`,
+		`  Lua files : ${counts.lua + 1}`,
+		`  TOML files: ${TREES.toml.length + 1}`
 	]);
 	assert.deepEqual(run.warned, []);
 	// The shared data always holds TOML: an empty one is a stale path.
 	fs.rmSync(path.join(checkout, `${SHARED}/fixture.toml`));
-	assert.throws(() => lint(checkout, { scans: ALL }), /no \.toml found under /);
+	assert.throws(() => lint(checkout, { trees: TREES }), /no \.toml found under /);
 }
 
 /** The committed checkout passes, and loading the module lints nothing. */
@@ -399,7 +420,7 @@ function empty(repo) {
 	});
 }
 
-for (const body of [checks, repository, history, nested, walking, layout, empty])
+for (const body of [checks, repository, history, added, walking, layout, empty])
 	withScratchRepository(body);
 committed();
 console.log('convention lint: ok');
