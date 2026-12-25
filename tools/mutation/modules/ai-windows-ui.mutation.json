@@ -481,6 +481,272 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "if Raw == \"\"",
+			"original": "Raw == \"\"",
+			"replacement": "(false)",
+			"reason": "Without the early return an empty spec runs no loop iteration, leaves Key empty and returns false at the Key == \"\" check: the same answer for every input."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "if !(Parsed is Map) || !(Parsed.Get(\"modifiers\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only tested with `is Map`: 0 and 1 are both refused."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "_LLM_Menu_HotkeyKeyResolverSnapshot(KeyResolverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The resolver argument is only used if it is callable, else passed as a port only if it is a Map: 0 and 1 both become the running layout's snapshot."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "KeyResolverFn is Map ? KeyResolverFn : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The resolver argument is only used if it is callable, else passed as a port only if it is a Map: 0 and 1 both become the running layout's snapshot."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "_LLM_Menu_HotkeyResolvedDescriptor(Spec, KeyResolverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The resolver argument is only used if it is callable, else passed as a port only if it is a Map: 0 and 1 both become the running layout's snapshot."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "_LLM_Menu_HotkeyPhysicalIdentity(Spec, KeyResolverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The resolver argument is only used if it is callable, else passed as a port only if it is a Map: 0 and 1 both become the running layout's snapshot."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "? \"a\" : NavModifiers . \"+a\")",
+			"original": "\"a\"",
+			"replacement": "\"\"",
+			"reason": "ShortcutToAhk(\"\") returns \"\" and ShortcutToAhk(\"a\") returns \"a\", whose SubStr(1, -1) is \"\": an empty modifier setting yields the empty prefix either way, and the later guard only looks at non-empty settings."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "? \"a\" : ValModifiers . \"+a\")",
+			"original": "\"a\"",
+			"replacement": "\"\"",
+			"reason": "ShortcutToAhk(\"\") returns \"\" and ShortcutToAhk(\"a\") returns \"a\", whose SubStr(1, -1) is \"\": an empty modifier setting yields the empty prefix either way, and the later guard only looks at non-empty settings."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "if NavPrefix != \"\"",
+			"original": "NavPrefix != \"\"",
+			"replacement": "(true)",
+			"reason": "SubStr(\"\", 1, -1) is \"\" (probed under Wine), so trimming an empty prefix changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "if NavPrefix != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A prefix is a native spec (modifier symbols and \"a\") or \"\", never \"mutated\"; the only other value the condition can now admit is \"\", whose trim is \"\"."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "if ValPrefix != \"\"",
+			"original": "ValPrefix != \"\"",
+			"replacement": "(true)",
+			"reason": "SubStr(\"\", 1, -1) is \"\" (probed under Wine), so trimming an empty prefix changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "if ValPrefix != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A prefix is a native spec (modifier symbols and \"a\") or \"\", never \"mutated\"; the only other value the condition can now admit is \"\", whose trim is \"\"."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "Descriptor := Entry.Get(\"descriptor\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only passed to HotkeyRegistrarResolvedDescriptorIsValid, which refuses any non-Map."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "PhysicalId := Entry.Get(\"physical_id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent physical_id is compared with the descriptor identity, which the validator has already matched to ^...(vk|sc)XXXX$: neither \"\" nor \"mutated\" can equal it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "_LLM_Menu_AttachPlanPhysicalIdentities(Plan, KeyResolverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The resolver argument is only used if it is callable, else passed as a port only if it is a Map: 0 and 1 both become the running layout's snapshot."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "SeenNative[NativeId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "SeenNative and SeenPhysical are read only through .Has: the stored value is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk",
+			"source": "SeenPhysical[PhysicalId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "SeenNative and SeenPhysical are read only through .Has: the stored value is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "_LLM_Menu_ActivateFirstRestoreHotkeys(FirstRestore, ProfileFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "NavFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "_LLM_Menu_RequireFirstRestoreHotkeys(FirstRestore, ProfileFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "NavFn := 0, IsPaused := unset, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "NavFn := LLM_Menu_BindNavHotkeys.Bind(0, 0, 0, (*) => 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The bound function is the binder's LogFn, whose only caller (_LLM_Menu_LogNavBindingFailure) discards its return value."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "_LLM_Menu_DegradeFirstRestoreHotkeys(Detail, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "LLM_Menu_ActivateDeferredHotkeys(ActivateFn := 0, Attempt := 1, ScheduleFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically. The value bound into the retry is tested with HasMethod again."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "_LLM_Menu_ApplyOllamaPortAtBoot(MenuState, SetPortFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "if IsSet(_LLM_Menu_SyncToFeatures)",
+			"original": "IsSet(_LLM_Menu_SyncToFeatures)",
+			"replacement": "(true)",
+			"reason": "IsSet of a function name is always true: _LLM_Menu_SyncToFeatures is defined in the same program."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "LLM_Menu_ActivateRuntime(ActivateHotkeysFn := 0, ScheduleBackendFn := 0, HealthTimerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "LLM_Menu_ScheduleHotkeysAwaitingEnable(ScheduleFn := 0, ActivateFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/models/models.ahk",
+			"source": "if (_LLM_Menu.Get(\"backend\", \"\") == \"api\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands for a missing backend and is only compared with \"api\" or \"ollama\": neither \"\" nor \"mutated\" equals them."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/models/models.ahk",
+			"source": "if !(_LLM_Menu is Map) || (_LLM_Menu.Get(\"backend\", \"\") != \"api\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands for a missing backend and is only compared with \"api\" or \"ollama\": neither \"\" nor \"mutated\" equals them."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/models/models.ahk",
+			"source": "_LLM_Menu_PullModel(name, IsTag := false, BaseUrl := \"\", RunFn := 0, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/models/models.ahk",
+			"source": "_LLM_Menu_PromptDeleteCachedModel(name, ConfirmFn := Ui_MsgBox, TransportPort := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The port reaches only _LLM_CurlArtifactPortFn and helpers that forward it there, which test `Port is Map`: 0 and 1 both select every production function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/models/models.ahk",
+			"source": "if !(MenuOwner is Map) || MenuOwner.Get(\"backend\", \"\") != \"ollama\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands for a missing backend and is only compared with \"api\" or \"ollama\": neither \"\" nor \"mutated\" equals them."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "if (Canonical == \"\")",
+			"original": "(Canonical == \"\")",
+			"replacement": "(false)",
+			"reason": "StrSplit(\"\", \"+\") returns an empty array (length 0, probed under Wine), the same [] as the early return."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "_LLM_Menu_SyncToFeatures(FeaturesTarget := 0, MenuState := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The argument is used only if it is a Map, else replaced by the live owner: 0 and 1 are both replaced."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "WhileHotstringTooltip := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "When the tooltip key is absent the value is only tested with `is String`: false and true are both Integers."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "_LLM_Menu_AppendPersistedUpdates(Updates, MenuState := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The argument is used only if it is a Map, else replaced by the live owner: 0 and 1 are both replaced."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "Source := IsSet(FeaturesSource) ? FeaturesSource : (IsSet(Features) ? Features : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fallback is only tested with `is Map`: 0 and 1 both return the empty options."
 		}
 	]
 }
