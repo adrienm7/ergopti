@@ -112,7 +112,6 @@ class _LLM_OllamaUninstallSequence {
 		if this.Finished
 			return false
 		this.Finished := true
-		this.Index := this.Steps.Length + 1
 		Key := Ok ? (this.RemoveModels ? "done_models" : "done") : Step
 		this.OnDone.Call(Map("ok", Ok, "step", Step, "message", LLM_OLLAMA_UNINSTALL_MESSAGES[Key],
 			"steps", this.Ran))
@@ -223,7 +222,7 @@ _LLM_OllamaUninstallRemoveFiles(RemoveModels, Done, Root := "") {
 	}
 	Entries := []
 	Loop Files Root . "\*", "FDR" {
-		if InStr(A_LoopFileAttrib, "L") {
+		if InStr(FileGetAttrib(A_LoopFileFullPath), "L") {
 			LoggerError("LLM.managed", "A link sits in Ergopti's Ollama folder ({1}); nothing is removed.",
 				A_LoopFileFullPath)
 			return Done.Call(false)

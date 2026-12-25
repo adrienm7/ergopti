@@ -142,9 +142,8 @@ class OllamaInstallFilesPort {
 			if !Known
 				throw ValueError("Unknown native download argument.", -1, Name)
 		}
+		; As many known names as there are names: none is missing.
 		for Name in Names {
-			if !Request.Has(Name)
-				throw ValueError("Missing native download argument.", -1, Name)
 			Value := Request[Name]
 			if Name == "ConnectTimeoutMs" || Name == "DeadlineMs" || Name == "StartedTick" || Name == "ProgressIntervalMs" {
 				if !(Value is Integer) || Value <= 0 || (Name != "StartedTick" && Value > 2147483647)
@@ -280,8 +279,7 @@ class OllamaInstallFilesPort {
 		Record["task"] := 0
 		Record["terminal"] := Map("exit", ExitCode, "stdout", Stdout, "stderr", Stderr, "dispatched", true,
 			"exit_observed", ExitCode is Integer, "output_observed", Stdout is String && Stderr is String)
-		if !Record["building"]
-			this._PublishPhysical(Record)
+		this._PublishPhysical(Record)
 	}
 
 	_PublishPhysical(Record) {
@@ -294,7 +292,6 @@ class OllamaInstallFilesPort {
 				Record["action"], Record["request"].Clone(), Record["terminal"].Clone()))
 			catch as Err {
 				this.Options["on_error"].Call("physical retirement", Err)
-				Record["physical_acked"] := false
 			} finally Record["physical_busy"] := false
 		}
 		if !Record["physical_acked"] || !this._Owns(Record)
@@ -322,7 +319,7 @@ class OllamaInstallFilesPort {
 	}
 
 	_Owns(Record) {
-		return this.Record is Map && this.Record == Record
+		return this.Record == Record
 	}
 
 	_CleanupAction(Action) {
