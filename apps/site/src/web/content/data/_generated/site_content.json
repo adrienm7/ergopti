@@ -52496,10 +52496,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1100,
-			"windows_ahk_files": 2548,
-			"macos_lua_files": 3858,
-			"linux_lua_files": 2150,
+			"js_checks": 1122,
+			"windows_ahk_files": 2786,
+			"macos_lua_files": 3935,
+			"linux_lua_files": 2175,
 			"shared_lua_files": 4
 		}
 	},

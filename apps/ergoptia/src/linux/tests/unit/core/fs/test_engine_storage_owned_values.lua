@@ -101,6 +101,8 @@ helpers.describe("storage owned: captured identities (engine-storage-owned)", fu
 		helpers.assert_true(Owned.equal(NULL, NULL))
 		helpers.assert_eq(Owned.equal(NULL, nil), false)
 		helpers.assert_eq(Owned.equal(nil, NULL), false)
+		helpers.assert_eq(Owned.equal(NULL, {}), false, "null is not an empty table")
+		helpers.assert_eq(Owned.equal({}, NULL), false, "an empty table is not null")
 		helpers.assert_eq(Owned.equal(1, "1"), false)
 		helpers.assert_eq(Owned.equal(1, 2), false)
 		helpers.assert_true(Owned.equal("a", "a"))

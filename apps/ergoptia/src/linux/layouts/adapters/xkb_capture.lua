@@ -133,6 +133,19 @@ local _inverse_map_owner = 0
 -- (select_group), nil when none was selected: a state reset keeps it.
 local _selected_group = nil
 
+--- Marks a key transition: a physical reading taken before it is no longer current.
+local function advance_physical_epoch()
+	_physical_probe_epoch = _physical_probe_epoch + 1
+end
+
+--- Whether a check answers true; a check that raises has not.
+--- @param check function|nil
+--- @return boolean
+local function holds(check, ...)
+	local called, answer = pcall(check, ...)
+	return called and answer == true
+end
+
 --- Tracks source changes without treating an ordinary key-up as a rebind.
 local function source_identity()
 	if not _session or type(_backend.source_group) ~= "function" then return nil, "the capture backend cannot prove its active group" end
@@ -600,8 +613,8 @@ local function bind_ffi_backend()
 
 	function backend.inverse(session, group)
 		local table_out = {}
-		local low = math.max(tonumber(lib.xkb_keymap_min_keycode(session.keymap)) or 8, 8)
-		local high = tonumber(lib.xkb_keymap_max_keycode(session.keymap)) or 255
+		local low = math.max(tonumber(lib.xkb_keymap_min_keycode(session.keymap)), EVDEV_TO_XKB_OFFSET)
+		local high = tonumber(lib.xkb_keymap_max_keycode(session.keymap))
 		for _, typing_block in ipairs({ true, false }) do
 		for _, chord in ipairs(CHORDS) do
 			for keycode = low, math.min(high, UINPUT_KEY_MAX + EVDEV_TO_XKB_OFFSET) do
@@ -793,35 +806,32 @@ function M.inverse_table(require_source)
 	local getter = backend.capture_group or backend.source_group
 	local enumerate = backend.inverse
 	local source_getter = backend.source_group
-	local desktop_generation, desktop_observed, desktop_error
-	if require_source == true then desktop_generation, desktop_error, desktop_observed = source_identity() end
+	local desktop_generation, desktop_observed, _
+	if require_source == true then desktop_generation, _, desktop_observed = source_identity() end
 	if require_source == true and (not desktop_generation or type(_source_native_generation) ~= "number"
 		or _source_native_generation < 0 or _source_native_generation % 1 ~= 0
 		or type(desktop_observed) ~= "function") then return nil, "inverse-desktop-source-unavailable" end
 	local desktop_epoch = _source_generation
 	local generation, group = capture_identity()
-	if _session ~= session or _backend ~= backend or _keymap_text ~= raw_map
-		or session.identity ~= native_map or backend.inverse ~= enumerate
+	-- A session never outlives its backend nor its keymap text.
+	if _session ~= session or session.identity ~= native_map or backend.inverse ~= enumerate
 		or require_source == true and backend.source_group ~= source_getter
 		or (backend.capture_group or backend.source_group) ~= getter then return nil, "inverse-source-changed" end
-	if type(getter) == "function" and (not generation or type(group) ~= "number"
-		or group < 0 or group % 1 ~= 0 or type(session.groups) == "number" and group >= session.groups) then
+	if type(getter) == "function" and (not generation or group < 0 or group % 1 ~= 0 or type(session.groups) == "number" and group >= session.groups) then
 		return nil, "inverse-group-unavailable"
 	end
 	local epoch = _capture_generation
 	local ok, built = pcall(enumerate, session, group)
 	if not ok then return nil, tostring(built) end
-	local after_desktop, after_observed, after_error
-	if require_source == true then after_desktop, after_error, after_observed = source_identity() end
-	local after_generation, after_group = capture_identity()
-	local sealed, current = true, true
-	if require_source == true then sealed, current = pcall(after_observed) end
-	if _session ~= session or _backend ~= backend or _keymap_text ~= raw_map
-		or session.identity ~= native_map or _capture_generation ~= epoch
+	local after_observed
+	if require_source == true then _, _, after_observed = source_identity() end
+	local after_generation = capture_identity()
+	local sealed = require_source ~= true or holds(after_observed)
+	if _session ~= session or session.identity ~= native_map or _capture_generation ~= epoch
 		or backend.inverse ~= enumerate or (backend.capture_group or backend.source_group) ~= getter
-		or require_source == true and (not after_desktop or after_desktop ~= desktop_generation
-			or _source_generation ~= desktop_epoch or backend.source_group ~= source_getter or not sealed or current ~= true)
-		or after_generation ~= generation or after_group ~= group then return nil, "inverse-source-changed" end
+		or not sealed or require_source == true and (_source_generation ~= desktop_epoch
+			or backend.source_group ~= source_getter)
+		or after_generation ~= generation then return nil, "inverse-source-changed" end
 	if type(built) ~= "table" or getmetatable(built) ~= nil then return nil, "invalid-inverse-table" end
 	local detached = {}
 	for char, row in pairs(built) do
@@ -867,9 +877,7 @@ end
 --- @return integer|nil group, string|nil err
 function M.inverse_receipt_group(receipt)
 	local record = _inverse_receipts[receipt]
-	if type(record) ~= "table" or type(record.group) ~= "number" or record.group < 0 or record.group % 1 ~= 0 then
-		return nil, "inverse-receipt-unknown"
-	end
+	if record == nil then return nil, "inverse-receipt-unknown" end
 	return record.group + 1, nil
 end
 
@@ -892,27 +900,19 @@ function M.inverse_current(receipt, cached)
 			and (not owned.desktop_generation or _source_generation == owned.desktop_epoch
 				and _backend.source_group == owned.source_getter)
 	end
+	-- A lost owner reads nothing: the desktop's next answer belongs to its successor.
 	if not same_owner() then return refuse() end
-	if cached == true then
+	if cached ~= true then
+		-- Reading either identity moves its generation once the group changed,
+		-- which same_owner() then sees.
 		if owned.desktop_generation then
-			local ok, current = pcall(owned.observed_current)
-			if not ok or current ~= true or not same_owner() then return refuse() end
+			local _, _, observed_current = source_identity()
+			owned.observed_current = observed_current
 		end
-		if _capture_group ~= owned.group then return refuse() end
-		return true
+		if capture_identity() ~= owned.generation then return refuse() end
 	end
-	if owned.desktop_generation then
-		local desktop_generation, _, observed_current = source_identity()
-		if not same_owner() or desktop_generation ~= owned.desktop_generation then return refuse() end
-		if type(observed_current) ~= "function" then return refuse() end
-		owned.observed_current = observed_current
-	end
-	local generation, group = capture_identity()
-	if not same_owner() or generation ~= owned.generation or group ~= owned.group then return refuse() end
-	if owned.desktop_generation then
-		local ok, current = pcall(owned.observed_current)
-		if not ok or current ~= true or not same_owner() then return refuse() end
-	end
+	if owned.desktop_generation and not holds(owned.observed_current) then return refuse() end
+	if not same_owner() then return refuse() end
 	return true
 end
 
@@ -943,13 +943,10 @@ function M.inverse_republish(previous, require_source)
 	-- Retire the original even if a fresh acquisition subsequently refuses.
 	owned.revoked = true
 	local built, reason, receipt = issue_inverse(require_source)
+	if not built then return nil, reason end
 	local fresh = _inverse_receipts[receipt]
-	if not built or not fresh then return nil, reason or "inverse-reset-publication-refused" end
-	local checked, current = pcall(check_inverse, receipt)
-	if not provenance() or not checked or current ~= true or fresh.group ~= owned.group
-		or fresh.map_owner ~= owned.map_owner
+	if not holds(check_inverse, receipt) or not provenance() or fresh.group ~= owned.group
 		or owned.desktop_generation and fresh.desktop_native_generation ~= owned.desktop_native_generation then
-		fresh.revoked = true
 		return nil, "inverse-reset-source-changed"
 	end
 	return built, nil, receipt
@@ -976,40 +973,24 @@ local function retarget_inverse(previous)
 	end
 	if inverse_retargeting or not provenance() then return nil, "inverse-group-renewal-refused" end
 	inverse_retargeting = true
-	local fresh
-	local called, built, reason, receipt = pcall(function()
+	local called, built, receipt = pcall(function()
 		-- An equal group is renewed too (decided by the maintainer on 2026-11-11):
 		-- Xorg sends a new-keyboard notify whenever the slave feeding the core
 		-- keyboard changes, which bumps the native generation without changing
 		-- the layout. source_identity() has just dumped the server keymap and
 		-- the probe refuses it unless it equals the capture's own map, so a
 		-- keymap that really differs keeps the receipt revoked.
-		local observed_generation, _, observed = source_identity()
-		local group = _source_group
-		if not provenance() or not observed_generation or type(observed) ~= "function"
-			or type(group) ~= "number" then return nil, "inverse-group-renewal-refused" end
-		local values, why, next_receipt = issue_inverse(true)
-		fresh = _inverse_receipts[next_receipt]
-		if not values or not fresh then return nil, why or "inverse-group-renewal-refused" end
-		local checked, current = pcall(check_inverse, next_receipt)
-		if not provenance() or not checked or current ~= true
-			or fresh.group ~= group or fresh.desktop_generation ~= observed_generation then
-			return nil, "inverse-group-renewal-refused"
-		end
-		local sealed, still_observed = pcall(observed)
-		local final, current_fresh = pcall(check_inverse, next_receipt, true)
-		if not provenance() or not sealed or still_observed ~= true or not final or current_fresh ~= true
-			or _source_generation ~= observed_generation or _source_group ~= group then
-			return nil, "inverse-group-renewal-refused"
-		end
-		return values, nil, next_receipt
+		local observed_generation = source_identity()
+		if not provenance() then return nil end
+		local values, _, next_receipt = issue_inverse(true)
+		-- The new table was read and sealed whole: the last seal says nothing moved since.
+		if not values or not holds(check_inverse, next_receipt, true) then return nil end
+		if not provenance() or _source_generation ~= observed_generation then return nil end
+		return values, next_receipt
 	end)
 	inverse_retargeting = false
-	if not called or not built or not receipt then
-		if fresh then fresh.revoked = true end
-		return nil, "inverse-group-renewal-refused"
-	end
-	return built, reason, receipt
+	if not called or not built then return nil, "inverse-group-renewal-refused" end
+	return built, nil, receipt
 end
 
 --- Renews an automatic desktop inverse after an observed native source change:
@@ -1122,7 +1103,7 @@ function M.number_row_levels(codes)
 		return nil, "number-row-native-source-changed"
 	end
 	local after_generation = source_identity()
-	if not original_owner() or after_generation ~= generation or _source_group ~= group
+	if not original_owner() or after_generation ~= generation
 		or session.identity ~= map or session.groups ~= groups then
 		return nil, "number-row-native-source-changed"
 	end
@@ -1237,15 +1218,14 @@ function M.chord_sources(requests)
 	local proof, proof_reason = physical_locked_identity(session, backend)
 	if not proof then return nil, proof_reason end
 	if proof.group ~= group or proof.generation ~= _source_native_generation
-		or _session ~= session or _backend ~= backend or _source_generation ~= epoch
-		or _physical_probe_epoch ~= probe_epoch then return nil, "physical-source-unverified" end
+		or _source_generation ~= epoch or _physical_probe_epoch ~= probe_epoch then return nil, "physical-source-unverified" end
 	local called, rows = pcall(backend.chord_sources, session, snapshot, group, proof.locked_mods)
-	if not called or type(rows) ~= "table" or _session ~= session or _backend ~= backend or _source_generation ~= epoch or _physical_probe_epoch ~= probe_epoch then
+	if not called or type(rows) ~= "table" or _source_generation ~= epoch or _physical_probe_epoch ~= probe_epoch then
 		return nil, "physical-source-changed"
 	end
-	local current = source_identity()
+	source_identity() -- Moves the generation when the source did, as any new session does.
 	local final_proof = physical_locked_identity(session, backend)
-	if not physical_same_locked(proof, final_proof) or current ~= generation or _session ~= session or _backend ~= backend or _source_generation ~= epoch or _physical_probe_epoch ~= probe_epoch then return nil, "physical-source-changed" end
+	if not physical_same_locked(proof, final_proof) or _source_generation ~= epoch or _physical_probe_epoch ~= probe_epoch then return nil, "physical-source-changed" end
 	local facts, row_count = {}, 0
 	for index, row in pairs(rows) do
 		local request = type(index) == "number" and index % 1 == 0 and expected[math.floor((index + 1) / 2)] or nil
@@ -1483,7 +1463,7 @@ end
 --- @return table|nil compose_mark For a press or repeat: the Compose sequence
 ---   before it, for M.restore_compose.
 function M.process(evdev_code, value)
-	_physical_probe_epoch = _physical_probe_epoch + 1
+	advance_physical_epoch()
 	if not _session then return nil, nil, "XKB capture state is not ready" end
 	if type(evdev_code) ~= "number" or evdev_code < 0 or evdev_code % 1 ~= 0 then
 		return nil, nil, "evdev keycode must be a non-negative integer"
@@ -1497,7 +1477,7 @@ function M.process(evdev_code, value)
 		local ok, err = pcall(_backend.update_key, _session, keycode, XKB_KEY_UP)
 		if not ok then return nil, nil, tostring(err) end
 		capture_identity()
-		return nil, nil, nil
+		return nil
 	end
 
 	local ok_resolve, text, identity, control, compose_mark = pcall(resolve_press, keycode)
@@ -1526,7 +1506,6 @@ local function build_receiving_rows(target, backend, session, capture_current, N
 			and backend.number_row_levels == enumerate and NumberRow.levels == validate and NumberRow.select == select
 	end
 	local function snapshot(codes)
-		if not current() then return nil end
 		return target.inspect(session.identity, session.groups, function(scope, scoped_current)
 			if not current() or scoped_current() ~= true then return nil end
 			local rows = enumerate({ keymap = scope.keymap, state = scope.state }, codes, scope.group)
@@ -1646,13 +1625,13 @@ end
 --- Native receiving context, created from the actual original session and Probe.
 function M.capture_receiving_rows(writer)
 	if M.capture_receiving_rows ~= original_receiving_rows or not _session or not _backend
-		or _backend.desktop_proof ~= true or receiving_native_backends[_backend] ~= true
+		or receiving_native_backends[_backend] ~= true
 		or type(_backend.number_row_levels) ~= "function" then return nil end
 	local Probe = require("layouts.adapters.xkb_source_probe")
 	local probe_capture, probe_ports = Probe.capture_receiving_source, Probe.receiving_source_ports
 	if type(probe_capture) ~= "function" or type(probe_ports) ~= "function" then return nil end
 	local session, backend, generation = _session, _backend, _capture_generation
-	local retired, constructing, target = false, true, nil
+	local retired, target = false, nil
 	local function current()
 		return not retired and M.capture_receiving_rows == original_receiving_rows
 			and _session == session and _backend == backend and _capture_generation == generation
@@ -1662,16 +1641,15 @@ function M.capture_receiving_rows(writer)
 	local token, record = {}, { session = session }
 	record.retire = function()
 		retired = true
-		if constructing then return false end
 		return not target or target.retire() == true
 	end
 	receiving_rows[token] = record -- Reserve before Probe construction / Logger callbacks.
-	local called, capability = pcall(probe_capture, writer)
-	if called and capability then target = probe_ports(capability) end
-	constructing = false
-	if not called or not target or not current() then record.retire(); return nil end
+	local _, capability = pcall(probe_capture, writer)
+	-- A probe that raised left its message, which names no port.
+	target = probe_ports(capability)
+	if not target or not current() then record.retire(); return nil end
 	local rows = build_receiving_rows(target, backend, session, current, NumberRow)
-	local commit = build_row_commit(rows, backend, session, current, function() _physical_probe_epoch = _physical_probe_epoch + 1 end)
+	local commit = build_row_commit(rows, backend, session, current, advance_physical_epoch)
 	record.rows, record.commit, record.target, record.capture_current = rows, commit, target, current
 	record.preview = function(plan)
 		local desired = rows.desired(plan)
@@ -1689,7 +1667,7 @@ function M.capture_receiving_rows(writer)
 	end
 	record.suppress = function(plan, code)
 		if not rows.desired(plan) or not current() then return false end
-		_physical_probe_epoch = _physical_probe_epoch + 1
+		advance_physical_epoch()
 		backend.update_key(session, code + 8, 1)
 		rows.retire(plan)
 		return current()

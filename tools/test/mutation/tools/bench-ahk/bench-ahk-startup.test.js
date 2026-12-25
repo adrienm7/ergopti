@@ -397,3 +397,51 @@ test('run as a script, an error is printed and fails the process', async (t) => 
 	idle.run();
 	assert.equal(idle.seen.fixtures.length, 0);
 });
+
+test('menu latency reads old logs by characters and leaves the reused fixture as the driver left it', async (t) => {
+	let run;
+	run = harness(t, {
+		args: ['--menu-latency', '--samples=1', '--warmup=1'],
+		// A first log that is longer in bytes than in characters, then bare line feeds.
+		logLines: (index) => (index === 0 ? ['é'.repeat(200)] : ['[BootProfile] second\n[Perf] third']),
+		outcome: (index) => {
+			const fixture = run.seen.boots[index].options.env.LOCALAPPDATA;
+			if (index === 0) fs.writeFileSync(path.join(fixture, 'config', 'written-by-boot'), '1');
+			else
+				assert.equal(
+					fs.readFileSync(path.join(fixture, 'config', 'config.toml'), 'utf8'),
+					'changed'
+				);
+			if (index === 0) fs.writeFileSync(path.join(fixture, 'config', 'config.toml'), 'changed');
+			return { status: 0 };
+		}
+	});
+	await run.run().main();
+	assert.deepEqual(records(run.logs)[1].timing, ['[BootProfile] second', '[Perf] third']);
+});
+
+test('the configuration path is written with forward slashes', async (t) => {
+	const home = fs.mkdtempSync(path.join(os.tmpdir(), 'startup-slash-'));
+	const backslashed = path.join(home, 'a\\b');
+	fs.mkdirSync(backslashed);
+	const before = process.env.TMPDIR;
+	t.after(() => {
+		if (before === undefined) delete process.env.TMPDIR;
+		else process.env.TMPDIR = before;
+		fs.rmSync(home, { recursive: true, force: true });
+	});
+	process.env.TMPDIR = backslashed;
+	const run = harness(t, { args: ['--samples=1', '--warmup=0'] });
+	await run.run().main();
+	const [boot] = run.seen.boots;
+	const config = path.join(boot.options.env.LOCALAPPDATA, 'config');
+	assert.equal(boot.paths, `ConfigDirPath = "${config.replaceAll('\\', '/')}"\n`);
+});
+
+test('every measured boot of a profile counts, the warm-up does not', async (t) => {
+	// Three measured boots report 1, 2 and 3 ms: their middle is 2.
+	const run = harness(t, { args: ['--profile', '--samples=3'] });
+	await run.run().main();
+	const [total] = run.logs.slice(-2);
+	assert.match(total, /\n {5}2\.0 ms {4}900 call\(s\) {2}Busy$/);
+});

@@ -1813,7 +1813,7 @@ than the page. Owners: macOS `notify_synthetic` (`metrics/engine/init.lua`,
 the reference), Linux `LiveWpm.retract` (`_shared/metrics/engine/wpm/live_wpm.lua`)
 from `record_hotstring` and `record_synthetic_output`, Windows `WPMRing_Retract`
 (`metrics/ui/wpm/produced_text.ahk`) through `WPMWidget_Retract` from
-`KL_LogHotstring`, the `_HotstringDispatch` fallback and the AI commit.
+`KL_LogHotstring` and the AI commit.
 Windows and Linux replay
 `packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json`. The
 dashboards' saved-keystrokes figures are unchanged: they measure savings, not

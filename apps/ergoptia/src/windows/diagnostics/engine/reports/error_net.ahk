@@ -404,12 +404,17 @@ _CrashReport_CheapSnapshot(Exc) {
 	UptimeSec := -1
 	if IsSet(_HealthCheckStartMs)
 		UptimeSec := (A_TickCount - _HealthCheckStartMs) // 1000
-	ActiveWindowTitle := ""
+	; The application only: a window's title can name a document or a person
 	ActiveWindowProcess := ""
-	try ActiveWindowTitle := WinGetTitle("A")
 	try ActiveWindowProcess := WinGetProcessName("A")
 	StuckMods := []
-	for _, ModKey in ["LControl", "RControl", "LShift", "RShift", "LAlt", "RAlt", "LWin", "RWin"] {
+	ModKeys := ["LControl", "RControl", "LShift", "RShift", "LAlt", "RAlt", "LWin", "RWin"]
+	; A Kana-style layout holds AltGr on SC138, not on RAlt
+	try {
+		if (KS_AltGrKeyName() != "RAlt")
+			ModKeys.Push(KS_AltGrKeyName())
+	}
+	for _, ModKey in ModKeys {
 		try {
 			if GetKeyState(ModKey, "P")
 				StuckMods.Push(ModKey)
@@ -446,7 +451,7 @@ _CrashReport_CheapSnapshot(Exc) {
 		"locale", A_Language, "script_dir", A_ScriptDir, "git_hash", BuiltCommit,
 		"commit_source", BuiltCommit != "" ? "build" : "unknown",
 		"uptime_sec", String(UptimeSec),
-		"active_title", ActiveWindowTitle,
+		"active_title", "",
 		"active_app", ActiveWindowProcess,
 		"stuck_modifiers", StuckMods.Length ? _CrashReport_JoinArr(StuckMods) : "none",
 		"adapters_ok", AdapterState["validated"],
@@ -466,7 +471,7 @@ _CrashReport_WorkerDone(ReleaseDedup, ExitCode, Stdout, Stderr) {
 	Text := Trim(Stdout . "`n" . Stderr)
 	if (ExitCode = 0 and RegExMatch(Text, "m)^OK:(.+)$", &Match)) {
 		try LoggerSuccess("CrashReporter", "Crash report saved by worker: {1}.", Match[1])
-		try NotifierSend(Match[1], Map("title", t("crash.report.saved_title"), "level", "info"))
+		try NotifierSend(Match[1], Map("title", t("crash.report.saved_title")))
 		; The worker writes the report out of process; the cap is enforced here,
 		; where the logger owns the folder.
 		try CrashReport_PruneReports()

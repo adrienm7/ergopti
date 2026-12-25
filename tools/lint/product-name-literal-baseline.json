@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2309,
-		"total": 13329,
-		"app": 12756,
+		"files": 2308,
+		"total": 13311,
+		"app": 12738,
 		"reverse_dns": 224,
 		"lab": 349
 	},
@@ -153,7 +153,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/menu.lua": {
-			"app": 8
+			"app": 4
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/settings.lua": {
 			"app": 7
@@ -4922,14 +4922,11 @@
 		"tools/lint/config-key-literal-baseline.json": {
 			"app": 1
 		},
-		"tools/lint/fix-pinned-source-reads.cjs": {
-			"app": 1
-		},
 		"tools/lint/hex-literal-baseline.json": {
 			"app": 15
 		},
 		"tools/lint/lint-conventions.js": {
-			"app": 11
+			"app": 1
 		},
 		"tools/lint/locale-identical-to-english-allowlist.json": {
 			"app": 1
@@ -5987,7 +5984,7 @@
 			"app": 39
 		},
 		"tools/test/test-lint-banner-marker-safety.cjs": {
-			"app": 5
+			"app": 2
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
 			"app": 16
