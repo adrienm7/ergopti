@@ -2676,6 +2676,214 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "lone-cr-separates-two-settings",
+			"group": "toml-line-breaks",
+			"source": "[a]\nx = 1\ry = 2\nz = 3\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "z",
+					"value": 4
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\nx = 1\ry = 2\nz = 4\n",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["a", "y"],
+						"value": 2
+					},
+					{
+						"path": ["a", "z"],
+						"value": 4
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-only-file-keeps-every-line",
+			"group": "toml-line-breaks",
+			"source": "[a]\rx = 1\r\r[b]\ry = 2\r",
+			"rows": [
+				{
+					"section": "b",
+					"key": "y",
+					"value": 3
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\rx = 1\r\r[b]\ry = 3\r",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["b", "y"],
+						"value": 3
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-ends-a-comment",
+			"group": "toml-line-breaks",
+			"source": "[a]\n# note\rx = 1\nz = 3 # end\ry = 2\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "new",
+					"value": true
+				}
+			],
+			"expect": {
+				"ok": true,
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["a", "y"],
+						"value": 2
+					},
+					{
+						"path": ["a", "z"],
+						"value": 3
+					},
+					{
+						"path": ["a", "new"],
+						"value": true
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-ends-a-header",
+			"group": "toml-line-breaks",
+			"source": "[a]\rx = 1\n[b] # note\ry = 2\n",
+			"rows": [
+				{
+					"section": "b",
+					"key": "y",
+					"value": 3
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\rx = 1\n[b] # note\ry = 3\n",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["b", "y"],
+						"value": 3
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-before-a-crlf",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\r\nx = 1\r\r\ny = 2\r\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "y",
+					"value": 3
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\r\r\nx = 1\r\r\ny = 3\r\n",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["a", "y"],
+						"value": 3
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-inside-an-array",
+			"group": "toml-line-breaks",
+			"source": "[a]\nx = [1, # one\r2]\rz = 3\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "z",
+					"value": 4
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\nx = [1, # one\r2]\rz = 4\n",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": [1, 2]
+					},
+					{
+						"path": ["a", "z"],
+						"value": 4
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-inside-a-multiline-string-is-a-line-feed",
+			"group": "toml-line-breaks",
+			"source": "[a]\nx = \"\"\"b\rc\\\r  d\"\"\"\nz = 3\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "z",
+					"value": 4
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\nx = \"\"\"b\rc\\\r  d\"\"\"\nz = 4\n",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": "b\ncd"
+					},
+					{
+						"path": ["a", "z"],
+						"value": 4
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-inside-a-one-line-string-is-refused",
+			"group": "toml-line-breaks",
+			"source": "[a]\nx = \"b\rc\"\nz = 3\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "z",
+					"value": 4
+				}
+			],
+			"expect": {
+				"ok": false
+			}
 		}
 	]
 }

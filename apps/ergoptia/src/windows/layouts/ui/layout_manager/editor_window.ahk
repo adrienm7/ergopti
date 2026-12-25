@@ -870,7 +870,7 @@ _LayEdWin_PersonalFileRows(Owner, Section) {
 	global HS_TOML_SECTION_HEADER_PATTERN, _HOTSTRING_ENTRY_PATTERN, _HOTSTRING_SIMPLE_ENTRY_PATTERN
 	Rows := []
 	Current := ""
-	loop parse, Owner.parsedContent, "`n", "`r" {
+	loop parse, Owner.parsedContent, "`n`r" {
 		Line := Trim(A_LoopField, " `t")
 		if (Line == "") || (SubStr(Line, 1, 1) == "#")
 			continue

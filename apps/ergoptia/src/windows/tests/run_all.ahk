@@ -1367,6 +1367,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/toml/test_section_filter.ahk
 #Include unit/core/text/toml/test_nested_arrays.ahk
 #Include unit/core/text/toml/test_float_roundtrip.ahk
+#Include unit/core/text/toml/test_line_breaks.ahk
 #Include unit/core/text/toml/test_incomplete_write.ahk
 #Include unit/core/text/toml/test_stage_cleanup.ahk
 #Include unit/settings/engine/persistence/test_typed_producers.ahk

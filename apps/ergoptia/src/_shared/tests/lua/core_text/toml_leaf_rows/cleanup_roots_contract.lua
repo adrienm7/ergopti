@@ -32,10 +32,20 @@ local DIFFERENT = {
 	{ "{x=[]}", "{x={}}" }, { "{x={}}", "{x=[]}" }, { "[[], {}]", "[{}, []]" }, { "[nan]", "[1]" },
 }
 
--- Before the removal k holds `before`; the removal takes that line along
--- with b, and the hidden `after` line becomes the value of k.
-local function swap(before, after)
-	return "b.q=1\nk=" .. after .. "\r[b]\rk=" .. before .. "\n", "k=" .. after .. "\r"
+--- Runs one removal whose candidate the decoder reads as another text: the last
+--- check of a removal is there for a decoder and a scanner that disagree.
+--- @param after string Text decoded in place of the candidate.
+--- @param run function
+local function reading_candidate_as(after, run)
+	local Codec = require("core.text.engine.toml_codec")
+	local decode, calls = Codec.decode_with_shapes, 0
+	Codec.decode_with_shapes = function(source)
+		calls = calls + 1
+		return decode(calls % 2 == 0 and after or source)
+	end
+	local ok, detail = pcall(run)
+	Codec.decode_with_shapes = decode
+	if not ok then error(detail, 0) end
 end
 
 --- Builds the two checks of a render on the modules the running suite has loaded.
@@ -95,10 +105,9 @@ local function register_scan(helpers, tools)
 	helpers.it("refuses a source whose roots cannot be proven", function()
 		local cases = {
 			{ "a=1\na=2\n", "the source is not valid TOML", "a duplicated key" },
-			{ "k=[\ra=1\n", "unterminated TOML assignment", "a value the scanner never sees closed" },
-			{ "[bad\ra=1\n", "the source has an unproven table identity", "a header without a readable path" },
+			{ "junk [\na=1\n", "unterminated TOML assignment", "a value the scanner never sees closed" },
+			{ "[bad\v]\na=1\n", "the source has an unproven table identity", "a header without a readable path" },
 			{ "junk\na=1\n", "the source has an unproven root assignment", "a line without a key" },
-			{ "a b=1\ra=1\n", "the source has an unproven root assignment", "a key that is no key path" },
 		}
 		for _, case in ipairs(cases) do
 			local receipt, detail = Roots.scan(case[1])
@@ -148,12 +157,16 @@ local function register_refusals(helpers, tools)
 	end)
 
 	helpers.it("refuses a candidate that brings hidden text to life", function()
-		refuses("x=\rb=2\n", { "b" }, "the cleanup candidate is not valid TOML", "a hidden broken line")
-		refuses("hidden=1\rb=2\n", { "b" }, "the cleanup candidate invents a root", "a hidden root")
-		refuses("[z]\ra=1\n", { "a" }, "the cleanup candidate retains a selected root", "a root the scan files elsewhere")
-		refuses("[z]\ra=false\n", { "a" }, "the cleanup candidate retains a selected root", "a retained false")
-		refuses("k.x=1\rb=2\n\nk.y=2\n", { "b" }, CHANGED, "a hidden key joins a surviving table")
-		refuses("b=1\n[b.c]\rk=1\n", { "b" }, CHANGED, "a surviving root disappears")
+		for _, case in ipairs({
+			{ "x=\n", "the cleanup candidate is not valid TOML", "a broken line" },
+			{ "k=1\nhidden=1\n", "the cleanup candidate invents a root", "a hidden root" },
+			{ "k=1\nb=2\n", "the cleanup candidate retains a selected root", "a retained root" },
+			{ "k=1\nb=false\n", "the cleanup candidate retains a selected root", "a retained false" },
+			{ "k.x=1\n", CHANGED, "a surviving root of another kind" },
+			{ "", CHANGED, "a surviving root disappears" },
+		}) do
+			reading_candidate_as(case[1], function() refuses("k=1\nb=2\n", { "b" }, case[2], case[3]) end)
+		end
 	end)
 end
 
@@ -189,24 +202,28 @@ end
 local function register_typed_values(helpers, tools)
 	local refuses, leaves = tools.refuses, tools.leaves
 
+	--- Removes b beside a k that the decoder reads as `after` in the candidate.
+	local function reads_as(before, after, same, label)
+		local kept = "k=" .. before .. "\n"
+		reading_candidate_as("k=" .. after .. "\n", function()
+			if same then leaves(kept .. "b=1\n", { "b" }, kept, label)
+			else refuses(kept .. "b=1\n", { "b" }, CHANGED, label) end
+		end)
+	end
+
 	helpers.it("accepts a surviving root only when its typed value is identical", function()
 		for _, case in ipairs(SAME) do
-			local source, expected = swap(case[1], case[2])
-			leaves(source, { "b" }, expected, case[1] .. " equals " .. case[2])
+			reads_as(case[1], case[2], true, case[1] .. " equals " .. case[2])
 		end
 		for _, case in ipairs(DIFFERENT) do
-			local source = swap(case[1], case[2])
-			refuses(source, { "b" }, CHANGED, case[1] .. " differs from " .. case[2])
+			reads_as(case[1], case[2], false, case[1] .. " differs from " .. case[2])
 		end
 	end)
 
 	helpers.it("tells an integer from a float where the runtime can", function()
 		for _, case in ipairs({ { "1", "1.0" }, { "1.0", "1" }, { "[2]", "[2.0]" }, { "0", "0.0" } }) do
-			local source, expected = swap(case[1], case[2])
-			local label = case[1] .. " against " .. case[2]
-			if math.type then refuses(source, { "b" }, CHANGED, label .. " on Lua 5.4")
 			-- LuaJIT has one number type: both spellings are the same value.
-			else leaves(source, { "b" }, expected, label .. " on LuaJIT") end
+			reads_as(case[1], case[2], math.type == nil, case[1] .. " against " .. case[2])
 		end
 	end)
 end

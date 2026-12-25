@@ -283,7 +283,7 @@ _ParseTomlFileImpl(Path, UseCache, StoreCache, ProvidedContent := unset,
 		; Values decoded by this parse, published per parse for the boot budget.
 		Decoded := 0
 
-		loop parse, Content, "`n", "`r" {
+		loop parse, Content, "`n`r" {
 				Line := Trim(A_LoopField)
 
 				; --- Continuation of a multi-line array ---

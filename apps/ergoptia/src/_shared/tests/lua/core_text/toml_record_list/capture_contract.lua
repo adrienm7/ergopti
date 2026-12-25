@@ -64,21 +64,22 @@ local function register_refusals(helpers)
 	end)
 
 	it("refuses a list the decoder and the line scanner place differently", function()
-		-- A lone carriage return ends a line for the scanner only, so the bytes
-		-- it finds are not the bytes that were decoded: writing there would
-		-- damage the file.
+		-- The bytes the scanner finds would then not be the bytes that were decoded:
+		-- writing there would damage the file.
 		local header, address = "[llm.models]\n", "saved model list cannot be physically addressed"
-		local list, span = "\r\"user_models\" = [" .. cell("a") .. "]\n", "saved model owned string span is missing"
-		for source, message in pairs({
-			["[[llm.models.user_models]]\r" .. HEADER] = "saved model array record census differs from the canonical decoder",
-			[header .. "[\ruser_models = []\n"] = address, [header .. "user_models = [1, 2]" .. list] = address,
-			[header .. "user_models = [{ backend = 'a' }]" .. list] = span, [header .. "user_models = [{ name = 'A' }]" .. list] = span,
-			[header .. "\"user_models\" =\ruser_models = [1]\n"] = "saved model array has no canonical source spans",
-			["{\n" .. HEADER] = "unterminated TOML assignment",
-			["llm = {}\r\r\n" .. header .. "user_models = [1]\n"] = "saved model inline parent cannot address the list",
+		local whole, span = header .. "user_models = [" .. cell("a") .. "]\n", "saved model owned string span is missing"
+		for index, case in ipairs({
+			{ HEADER .. HEADER, HEADER, "saved model array record census differs from the canonical decoder" },
+			{ header .. "x = 1\n", header .. "user_models = []\n", address },
+			{ header .. "user_models = [1, 2]\n", whole, address },
+			{ header .. "user_models = [{ backend = 'a' }]\n", whole, span },
+			{ header .. "user_models = [{ name = 'A' }]\n", whole, span },
+			{ header .. "user_models = 3\n", header .. "user_models = [1]\n", "saved model array has no canonical source spans" },
+			{ "llm = {}\n", header .. "user_models = [1]\n", "saved model inline parent cannot address the list" },
 		}) do
-			refuses(message, source, Records.capture, source)
+			Builders.misread(case[1], case[2], function() refuses(case[3], "case " .. index, Records.capture, case[1]) end)
 		end
+		refuses("unterminated TOML assignment", "a brace the decoder passes over", Records.capture, "{\n" .. HEADER)
 	end)
 end
 

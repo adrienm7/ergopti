@@ -980,7 +980,7 @@ _ConfigMigrateStampCandidate(Source, Version, Scan) {
 	Depth := 0
 	Quote := ""
 	Escaped := false
-	loop parse, Text, "`n" {
+	loop parse, TOML_LoneReturnsAsLineFeeds(Text), "`n" {
 		Row := A_LoopField
 		Line := Trim(Row, " `t`r")
 		if Depth > 0 {
