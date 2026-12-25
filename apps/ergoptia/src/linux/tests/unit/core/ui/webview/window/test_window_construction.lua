@@ -281,6 +281,10 @@ helpers.describe("a window whose construction is refused (Linux)", function()
 		end
 	end)
 
+end)
+
+helpers.describe("the page inside a new window (Linux)", function()
+
 	helpers.it("accepts the first signal identity GObject gives", function()
 		Double.with(nil, function(manager, native)
 			helpers.assert_eq(manager._create_gtk_window("ergotype", "<html/>", { bridge_name = "ergotype_bridge" }), true)
