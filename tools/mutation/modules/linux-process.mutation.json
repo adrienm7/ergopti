@@ -51,6 +51,13 @@
 			"reason": "Only open and closed are ever compared: any other text says the same, a close that was asked and not yet acknowledged."
 		},
 		{
+			"file": "{ergoptia.linux}/core/process/adapters/program_runner.lua",
+			"source": "state = \"unknown\"",
+			"original": "\"unknown\"",
+			"replacement": "\"\"",
+			"reason": "Only prepared, running, exited and refused are ever compared or looked up: any other text says the same, a start nobody can name."
+		},
+		{
 			"file": "{ergoptia.linux}/core/process/adapters/shell_runner.lua",
 			"source": "local refusal = M.validate_spawn_args(\"sh\", { \"-c\", command })",
 			"original": "\"-c\"",
