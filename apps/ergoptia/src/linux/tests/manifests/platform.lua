@@ -100,6 +100,7 @@ return {
 	"tests.unit.platform.input.keyboard_hook.state.test_consumption_receipts",
 	"tests.unit.platform.input.keyboard_hook.state.test_lease_currency",
 	"tests.unit.platform.input.keyboard_hook.state.test_number_row_currency",
+	"tests.unit.platform.input.keyboard_hook.state.test_number_row_faults",
 	"tests.unit.platform.input.keyboard_hook.state.test_number_row_failures",
 	"tests.unit.platform.input.keyboard_hook.state.test_number_row_typing",
 	"tests.unit.platform.input.keyboard_hook.state.test_plain_engine_upkeep",
