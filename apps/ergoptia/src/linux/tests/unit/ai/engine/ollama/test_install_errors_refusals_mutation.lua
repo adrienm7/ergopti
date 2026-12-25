@@ -53,11 +53,11 @@ local NO_PULLS = "ollama_install_errors.json names no pull classes"
 
 
 
--- ===============================
--- ===============================
--- ======= 1/ The Data File ======
--- ===============================
--- ===============================
+-- ================================
+-- ================================
+-- ======= 1/ The Data File =======
+-- ================================
+-- ================================
 
 helpers.describe("a malformed install error file", function()
 	local rows = {
@@ -160,7 +160,7 @@ helpers.describe("install error arguments", function()
 			for _, wrong in ipairs({ "1", -1, 0.5 }) do
 				local sizes = { 1, 1, 1, 10 }
 				sizes[position] = wrong
-				helpers.assert_eq(blamed(function() Errors.fits(unpack(sizes, 1, 4)) ; return end),
+				helpers.assert_eq(blamed(function() Errors.fits((table.unpack or unpack)(sizes, 1, 4)) ; return end),
 					"free-space inputs must be non-negative integers")
 			end
 		end

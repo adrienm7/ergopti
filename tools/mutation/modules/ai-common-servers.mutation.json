@@ -6,18 +6,14 @@
 			"mutate": [
 				"{ai.package}/src/common/engine/{api,bootstrap,local_servers,ollama,runtimes}/**/*.lua"
 			],
-			"tests": [
-				"{ergoptia.linux}/tests/unit/**/*.lua"
-			]
+			"tests": ["{ergoptia.linux}/tests/unit/**/*.lua"]
 		},
 		{
 			"lane": "macos",
 			"mutate": [
 				"{ai.package}/src/common/engine/{api,bootstrap,local_servers,ollama,runtimes}/**/*.lua"
 			],
-			"tests": [
-				"{ergoptia.macos}/tests/unit/**/*.lua"
-			]
+			"tests": ["{ergoptia.macos}/tests/unit/**/*.lua"]
 		}
 	],
 	"equivalents": [
