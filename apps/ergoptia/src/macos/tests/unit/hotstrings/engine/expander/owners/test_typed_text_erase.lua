@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/expander/erase/test_typed_text_erase.lua
+--- tests/unit/hotstrings/engine/expander/owners/test_typed_text_erase.lua
 
 --- ==============================================================================
 --- MODULE: Erasing a Text Typed by Hand

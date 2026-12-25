@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/expander/languages/test_language_filter_owner.lua
+--- tests/unit/hotstrings/engine/expander/owners/test_language_filter_owner.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Language Filter, Its Owner (macOS)

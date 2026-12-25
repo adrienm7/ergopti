@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/expander/capture/test_game_chat_capture_refusals.lua
+--- tests/unit/hotstrings/engine/expander/owners/test_game_chat_capture_refusals.lua
 
 --- ==============================================================================
 --- MODULE: Game Chat Capture, Every Refusal
