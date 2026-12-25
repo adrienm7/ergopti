@@ -33,5 +33,12 @@
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "The list is replaced on the next statement by the known systems it or the action names, which drops any other string."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/docs.server.js",
+		"source": "return /^.*?[.:](?=\\s|$)/.exec(plain)?.[0].replace(/:$/, '.') ?? plain;",
+		"mutator": "Regex",
+		"replacement": "/.*?[.:](?=\\s|$)/",
+		"reason": "Every run of white space, line ends included, is already one space, so a lazy match found anywhere is also found from the first character."
 	}
 ]
