@@ -229,5 +229,19 @@
 		"mutator": "StringLiteral",
 		"replacement": "\"Stryker was here!\"",
 		"reason": "The fallback is only tested against the vowel pattern: a sentence is refused as the empty string is."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/learn-demos.server.js",
+		"source": "const missing = events.some((event) => !found.some((step) => step.events.includes(event)));",
+		"mutator": "MethodExpression",
+		"replacement": "events.every(event => !found.some(step => step.events.includes(event)))",
+		"reason": "The value is read only when the page names one movement, where some and every are the same."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/learn-demos.server.js",
+		"source": "const badge = [marks[code].badge, i + 1].filter(Boolean).join('');",
+		"mutator": "MethodExpression",
+		"replacement": "[marks[code].badge, i + 1]",
+		"reason": "The only falsy item is the missing badge, which join already writes as nothing."
 	}
 ]
