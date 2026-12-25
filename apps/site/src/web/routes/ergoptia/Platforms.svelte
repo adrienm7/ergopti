@@ -224,7 +224,7 @@ under another configuration path.
 		</details>
 
 		<details class="table-wrap" use:reveal bind:open={tablesOpen[4]}>
-			<summary>{t('Options de menu propres à certains systèmes')} ({actions.length})</summary>
+			<summary>{t('Options de menu propres à certains systèmes')} ({menuGaps.length})</summary>
 			{#if tablesOpen[4]}
 				<table class="matrix">
 					<thead>
