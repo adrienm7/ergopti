@@ -97,8 +97,10 @@ helpers.describe("owned program protocol: any other line", function()
 				for _, call in ipairs(f.took()) do if call == "close_input" then closes = closes + 1 end end
 				helpers.assert_eq(closes >= 1, true, lines)
 				helpers.assert_eq(handle.hasCleanupDebt(), true)
-				f.write("V1 RETIRED 0\n")
-				helpers.assert_eq({ f.took(), f.take() }, { { "close_input" }, {} }, "each later line closes it again")
+				for _, later in ipairs({ "V1", "V1 RETIRED 0\n" }) do
+					f.write(later)
+					helpers.assert_eq({ f.took(), f.take() }, { { "close_input" }, {} }, "each later text closes it again")
+				end
 				f.exit(0)
 				helpers.assert_eq({ handle.isSettled(), handle.hasCleanupDebt(), f.results }, { false, true, {} }, lines)
 			end)
