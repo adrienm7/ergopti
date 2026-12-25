@@ -243,9 +243,12 @@ local function build_ffi_backend()
 		int close(int fd);
 		int ioctl(int fd, unsigned long request, ...);
 		long read(int fd, void *buf, unsigned long count);
-		struct pollfd { int fd; short events; short revents; };
+		struct pollfd;
 		int poll(struct pollfd *fds, unsigned long nfds, int timeout);
 	]])
+	-- On its own: a refused struct drops the whole text it is in, and with the
+	-- accessibility transport loaded first the reader had no ioctl: no keyboard.
+	pcall(ffi.cdef, "struct pollfd { int fd; short events; short revents; };")
 	-- A second require would redefine the same symbols; that raises rather than
 	-- being a no-op, and it is not an error.
 	if not ok_cdef and not tostring(cdef_err):find("redefin", 1, true) then

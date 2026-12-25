@@ -655,6 +655,17 @@ helpers.describe("evdev_reader: device identity (linux-media-key-metrics)", func
 		helpers.assert_eq(select(2, reader.device_identity("keyboard:/dev/input/event3")), "no device-number port")
 	end)
 
+	helpers.it("(evdev-cdef-order) binds its backend after another module declared poll's structure", function()
+		if not pcall(require, "ffi") then return end
+		-- A process of its own: what this suite already declared would hide the refusal.
+		local quote = require("core.text.engine.utils_core").shell_quote
+		local script = "package.path=" .. string.format("%q", package.path)
+			.. ";require('ffi').cdef('struct pollfd { int fd; short events; short revents; };')"
+			.. ";os.exit(require('platform.input.evdev_reader').use_ffi_backend() and 0 or 1)"
+		local status = os.execute("luajit -e " .. quote(script))
+		helpers.assert_true(status == 0 or status == true, "the keyboard reader has its system calls")
+	end)
+
 	helpers.it("reads st_rdev of a character device through fstat on the real descriptor", function()
 		local ok_uv, uv = pcall(require, "luv")
 		local ok_ffi = pcall(require, "ffi")
