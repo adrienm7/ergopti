@@ -2740,7 +2740,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/servers/test_ollama_webview_msgsub_retained.ahk
 #Include meta/gestures/test_open_downloads_catch.ahk
 #Include meta/gestures/test_takenote_winmaximize_guard.ahk
-#Include meta/hotstrings/engine/personal/test_info_combo_generation.ahk
 #Include meta/hotstrings/engine/personal/test_combo_letters_guard.ahk
 #Include meta/suite/test_driver_pid_single_source.ahk
 #Include meta/keyboard/tap_hold/test_taphold_timings_load_order.ahk

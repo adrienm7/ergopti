@@ -233,7 +233,6 @@ _HotstringsOverridesMigrateLegacyDelays(BaseWriterFn := 0) {
 						continue
 				}
 				Clone := _HotstringsCloneOverrideCategory(Entry)
-				Clone.Sections := Map()
 				_HotstringsRecordAdoptLegacy(Clone)
 				for Sec, SectionRecord in Entry.Sections {
 						SectionClone := _HotstringsCloneOverrideSection(SectionRecord)
@@ -306,8 +305,7 @@ _HotstringsOverridesMigrateLegacyDelays(BaseWriterFn := 0) {
 ; @returns {Integer} True once the leaf is durable and the overrides are rebased.
 HotstringsSetBaseDelay(Seconds) {
 		global Features, _HotstringsOverrides
-		if !ValueCheckValue(ValueCheckEntryFor(ConfigKey.HOTSTRINGS_EXPANSION_DELAY), Seconds)["ok"]
-				or !TickTryDurationMsFromSeconds(Seconds, &DelayMs) {
+		if !ValueCheckValue(ValueCheckEntryFor(ConfigKey.HOTSTRINGS_EXPANSION_DELAY), Seconds)["ok"] {
 				try LoggerError("HotstringsConfig",
 						"SetBaseDelay: the base delay is refused by its shared declaration, got '{1}'.",
 						IsObject(Seconds) ? Type(Seconds) : Seconds)
@@ -383,84 +381,31 @@ _HotstringsResolveUncached(CategoryName, SectionName := "") {
 				? TomlCfg.Sections[Sec]
 				: ""
 
-		Delay := ""
-		if (UserSec != "" and UserSec.Delay != "") {
-				Delay := UserSec.Delay
-		} else if (UserCat != "" and UserCat.Delay != "") {
-				Delay := UserCat.Delay
-		} else if ((Declared := HotstringsSectionDeclaredDelay(Cat, Sec)) != "") {
-				Delay := Declared
-		} else if (TomlSec != "" and TomlSec.Delay != "") {
-				Delay := TomlSec.Delay
-		} else if (TomlCfg.Delay != "") {
-				Delay := TomlCfg.Delay
-		} else {
-				; The base expansion delay (hotstrings.expansion_delay): the user's
-				; value, else the shared default. A user delay above is stored as an
-				; offset of it.
+		; The nearest level that sets a field decides. A TOML without the field, or a
+		; level that is absent, leaves it to the next one.
+		Delay := _HotstringsFirstSet("Delay", UserSec, UserCat)
+		if (Delay == "")
+				Delay := HotstringsSectionDeclaredDelay(Cat, Sec)
+		if (Delay == "")
+				Delay := _HotstringsFirstSet("Delay", TomlSec, TomlCfg)
+		; The base expansion delay (hotstrings.expansion_delay): the user's value, else
+		; the shared default. A user delay above is stored as an offset of it.
+		if (Delay == "")
 				Delay := HotstringsBaseDelay()
-		}
-
-		Color := ""
-		if (UserSec != "" and UserSec.Color != "") {
-				Color := UserSec.Color
-		} else if (UserCat != "" and UserCat.Color != "") {
-				Color := UserCat.Color
-		} else if (TomlSec != "" and TomlSec.Color != "") {
-				Color := TomlSec.Color
-		} else if (TomlCfg.Color != "") {
-				Color := TomlCfg.Color
-		} else {
-				; Nothing in user overrides or TOML _meta — fall back to the
-				; per-category default first (e.g. personal → orange) then to the
-				; single global default. ``HotstringsResolveExt`` already lands
-				; here; ``HotstringsResolve`` now matches so a resolved color is
-				; never empty, regardless of category.
-				CatKey := StrLower(CategoryName)
-				Color := HOTSTRINGS_CATEGORY_DEFAULT_COLORS.Has(CatKey)
-						? HOTSTRINGS_CATEGORY_DEFAULT_COLORS[CatKey]
-						: GLOBAL_DEFAULT_COLOR
-		}
-
-		; ShowTooltip — explicit false anywhere in the chain suppresses the tooltip.
-		; Default when unset at every level is true.
-		ShowTooltip := true
-		if (UserSec != "" and UserSec.ShowTooltip != "") {
-				ShowTooltip := UserSec.ShowTooltip
-		} else if (UserCat != "" and UserCat.ShowTooltip != "") {
-				ShowTooltip := UserCat.ShowTooltip
-		} else if (TomlSec != "" and TomlSec.ShowTooltip != "") {
-				ShowTooltip := TomlSec.ShowTooltip
-		} else if (TomlCfg.ShowTooltip != "") {
-				ShowTooltip := TomlCfg.ShowTooltip
-		}
-
-		; Priority — same cascade as Delay (section > category override, then TOML
-		; section > category default), falling back to the source default (personal
-		; 50 > package 30 > common 10) so a resolved priority is never empty. The
-		; individual per-hotstring level sits ABOVE this, applied in the TOML loader.
-		; HasOwnProp guards the TOML-config structs, which may predate the field.
-		; HasOwnProp guards every level: Priority is the newest override field, so a
-		; struct built before it existed (or a hand-rolled test mock) may lack it.
-		Priority := ""
-		if (UserSec != "" and UserSec.HasOwnProp("Priority") and UserSec.Priority != "") {
-				Priority := UserSec.Priority
-		} else if (UserCat != "" and UserCat.HasOwnProp("Priority") and UserCat.Priority != "") {
-				Priority := UserCat.Priority
-		} else if (TomlSec != "" and TomlSec.HasOwnProp("Priority") and TomlSec.Priority != "") {
-				Priority := TomlSec.Priority
-		} else if (TomlCfg.HasOwnProp("Priority") and TomlCfg.Priority != "") {
-				Priority := TomlCfg.Priority
-		} else {
+		; Nothing set: the category's own default (personal → orange), then the global one.
+		Color := _HotstringsFirstSet("Color", UserSec, UserCat, TomlSec, TomlCfg)
+		if (Color == "")
+				Color := HOTSTRINGS_CATEGORY_DEFAULT_COLORS.Get(Cat, GLOBAL_DEFAULT_COLOR)
+		ShowTooltip := _HotstringsFirstSet("ShowTooltip", UserSec, UserCat, TomlSec, TomlCfg)
+		if (ShowTooltip == "")
+				ShowTooltip := true
+		; The source default (personal 50 > package 30 > common 10) ends the cascade, so
+		; that a resolved priority is never empty. The individual per-hotstring level
+		; sits above all this, in the TOML loader.
+		Priority := _HotstringsFirstSet("Priority", UserSec, UserCat, TomlSec, TomlCfg)
+		if (Priority == "")
 				Priority := _HSE_SourcePriority(CategoryName)
-		}
-
-		HasOverride := false
-		if (UserSec != "" and (UserSec.Delay != "" or UserSec.Color != "" or UserSec.ShowTooltip != "" or (UserSec.HasOwnProp("Priority") and UserSec.Priority != ""))) {
-				HasOverride := true
-		} else if (UserCat != "" and (UserCat.Delay != "" or UserCat.Color != "" or UserCat.ShowTooltip != "" or (UserCat.HasOwnProp("Priority") and UserCat.Priority != ""))) {
-				HasOverride := true
-		}
+		HasOverride := _HotstringsHasOverride(UserSec, UserCat)
 
 		Glyph := _HotstringsResolveGlyph(CategoryName, TomlCfg)
 		return { Delay: Delay, Color: Color, ShowTooltip: ShowTooltip, Priority: Priority, HasOverride: HasOverride,
@@ -508,70 +453,42 @@ HotstringsResolveExt(ExtId, TomlPath, SectionName := "") {
 				? TomlCfg.Sections[Sec]
 				: ""
 
-		Delay := ""
-		if (UserSec != "" and UserSec.Delay != "") {
-				Delay := UserSec.Delay
-		} else if (UserCat != "" and UserCat.Delay != "") {
-				Delay := UserCat.Delay
-		} else if (TomlSec != "" and TomlSec.Delay != "") {
-				Delay := TomlSec.Delay
-		} else if (TomlCfg.Delay != "") {
-				Delay := TomlCfg.Delay
-		} else {
-				; The base expansion delay (hotstrings.expansion_delay): the user's
-				; value, else the shared default. A user delay above is stored as an
-				; offset of it.
+		Delay := _HotstringsFirstSet("Delay", UserSec, UserCat, TomlSec, TomlCfg)
+		if (Delay == "")
 				Delay := HotstringsBaseDelay()
-		}
-
-		Color := ""
-		if (UserSec != "" and UserSec.Color != "") {
-				Color := UserSec.Color
-		} else if (UserCat != "" and UserCat.Color != "") {
-				Color := UserCat.Color
-		} else if (TomlSec != "" and TomlSec.Color != "") {
-				Color := TomlSec.Color
-		} else if (TomlCfg.Color != "") {
-				Color := TomlCfg.Color
-		} else {
+		Color := _HotstringsFirstSet("Color", UserSec, UserCat, TomlSec, TomlCfg)
+		if (Color == "")
 				Color := GLOBAL_DEFAULT_COLOR
-		}
-
-		ShowTooltip := true
-		if (UserSec != "" and UserSec.ShowTooltip != "") {
-				ShowTooltip := UserSec.ShowTooltip
-		} else if (UserCat != "" and UserCat.ShowTooltip != "") {
-				ShowTooltip := UserCat.ShowTooltip
-		} else if (TomlSec != "" and TomlSec.ShowTooltip != "") {
-				ShowTooltip := TomlSec.ShowTooltip
-		} else if (TomlCfg.ShowTooltip != "") {
-				ShowTooltip := TomlCfg.ShowTooltip
-		}
-
-		; Priority — same cascade as Delay, with the extension source default
-		; (package tier 30) as the final fallback so a resolved priority is never
-		; empty. HasOwnProp guards structs (TOML config / test mocks) predating the
-		; field. The individual per-hotstring level sits above this, in the loader.
-		Priority := ""
-		if (UserSec != "" and UserSec.HasOwnProp("Priority") and UserSec.Priority != "") {
-				Priority := UserSec.Priority
-		} else if (UserCat != "" and UserCat.HasOwnProp("Priority") and UserCat.Priority != "") {
-				Priority := UserCat.Priority
-		} else if (TomlSec != "" and TomlSec.HasOwnProp("Priority") and TomlSec.Priority != "") {
-				Priority := TomlSec.Priority
-		} else if (TomlCfg.HasOwnProp("Priority") and TomlCfg.Priority != "") {
-				Priority := TomlCfg.Priority
-		} else {
-				Priority := _HSE_SourcePriority("ext." . StrLower(ExtId))
-		}
-
-		HasOverride := (UserSec != "" and (UserSec.Delay != "" or UserSec.Color != "" or UserSec.ShowTooltip != "" or (UserSec.HasOwnProp("Priority") and UserSec.Priority != "")))
-				or  (UserCat != "" and (UserCat.Delay != "" or UserCat.Color != "" or UserCat.ShowTooltip != "" or (UserCat.HasOwnProp("Priority") and UserCat.Priority != "")))
+		ShowTooltip := _HotstringsFirstSet("ShowTooltip", UserSec, UserCat, TomlSec, TomlCfg)
+		if (ShowTooltip == "")
+				ShowTooltip := true
+		Priority := _HotstringsFirstSet("Priority", UserSec, UserCat, TomlSec, TomlCfg)
+		if (Priority == "")
+				Priority := _HSE_SourcePriority(OverrideKey)
+		HasOverride := _HotstringsHasOverride(UserSec, UserCat)
 		Glyph := _HotstringsResolveGlyph(OverrideKey, TomlCfg)
 		return { Delay: Delay, Color: Color, ShowTooltip: ShowTooltip, Priority: Priority, HasOverride: HasOverride,
 				Glyph: Glyph.Glyph, GlyphNameKey: Glyph.NameKey }
 }
 
+
+; The value of a field at the first level that sets it, "" when none does.
+; @param Field {String} "Delay", "Color", "ShowTooltip" or "Priority".
+; @param Levels {Object|String} The levels, nearest first; "" for an absent one.
+_HotstringsFirstSet(Field, Levels*) {
+		for Level in Levels
+				if (IsObject(Level) and Level.HasOwnProp(Field) and Level.%Field% != "")
+						return Level.%Field%
+		return ""
+}
+
+; Whether the user set any field at one of these levels.
+_HotstringsHasOverride(Levels*) {
+		for Field in ["Delay", "Color", "ShowTooltip", "Priority"]
+				if (_HotstringsFirstSet(Field, Levels*) != "")
+						return true
+		return false
+}
 
 ; Copy the mutable category branch used by one candidate transaction. The
 ; top-level Map and Sections Map use copy-on-write, while untouched section
@@ -930,7 +847,6 @@ HotstringsConfigReload(ParseFn := 0) {
 ; and exact path in the tiny Critical span that swaps the Map and generation.
 ; ParseFn is an internal test seam for yielded/re-entrant parser behaviour.
 _HotstringsConfigReloadOwned(OwnerToken, BoundPath, ParseFn := 0) {
-		Candidate := 0
 		try Candidate := HasMethod(ParseFn, "Call")
 				? ParseFn.Call(BoundPath) : _ParseOverrides(BoundPath)
 		catch as Err {

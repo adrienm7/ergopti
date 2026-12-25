@@ -107,76 +107,12 @@ _HS_RegisterTextExpansionAndDynamic(DeferHeavy := false) {
 			PersonalInformationHotstrings[InfoKey] := PersonalInformation[InfoValue]
 		}
 
-		; Register the single-letter combos only. The length is fixed at 1
-		; (maintainer decision 2026-11-16, which retired pattern_max_length):
-		; 13 registrations cost nothing at boot, while 13^n grew to 13.5 s at 4
-		; and never ended at 16. Longer combos resolve at fire time.
-		GeneratePersonalInformationHotstrings(
-			PersonalInformationHotstrings,
-			PersonalInformationLetters
-		)
-
-		GeneratePersonalInformationHotstrings(hotstrings, fieldsByLetter) {
-			keys := []
-			; ``hotstrings`` is a Map keyed by the alias LETTER (n, t, …); the combo
-			; generator needs those keys, not the personal-data values. The 2-var Map
-			; enumerator binds (key, value), so iterate `k, _` and push the KEY -- a
-			; mechanical `for _, k` rewrite once seeded the values here and killed every
-			; @<letter> combo (a Map is not an Array)
-			for k, _ in hotstrings
-				keys.Push(k)
-			Generate(keys, hotstrings, fieldsByLetter, "", 1)
-		}
-
-		; In case email is "^a" we want to send raw string and not Ctrl + A.
-		; The transform itself is SendEscapeLiteral (core/text/engine/utils.ahk): the
-		; fire-time @-combo resolver needs the same escaping on the same values, and
-		; a nested copy here would be a second implementation to keep in step.
-		EscapeSpecialChars(text) {
-			return SendEscapeLiteral(text)
-		}
-
-		Generate(keys, hotstrings, fieldsByLetter, combo, len) {
-			if (len == 0) {
-				value := ""
-				PreviewFields := []
-				PreviewValues := []
-				Complete := true
-				loop parse, combo {
-					; The fire-time resolver (HSE_TryPersonalInfoCombo) declines the
-					; WHOLE combo for an unknown letter or an empty field, so a typo
-					; or a cleared field cannot type a partial identity into a form.
-					; Registered combos follow the same rule.
-					if (!hotstrings.Has(A_LoopField) or !fieldsByLetter.Has(A_LoopField)
-							or hotstrings[A_LoopField] == "") {
-						Complete := false
-						break
-					}
-					if (value != "") {
-						value := value . "{Tab}"
-					}
-
-					; Each value is escaped on its own: the separator between fields
-					; must stay an interpreted {Tab}, while a value that itself holds
-					; braces or modifier symbols must stay literal.
-					value := value . EscapeSpecialChars(hotstrings[A_LoopField])
-					PreviewFields.Push(fieldsByLetter[A_LoopField])
-					PreviewValues.Push(hotstrings[A_LoopField])
-				}
-				if (Complete and value != "") {
-					CreateHotstringCombo(combo, value, PreviewFields, PreviewValues)
-				}
-				return
-			}
-			for _, key in keys {
-				Generate(keys, hotstrings, fieldsByLetter, combo . key, len - 1)
-			}
-		}
-
-		; Registration is one letter long, so each combo is one letter tag.
-		CreateHotstringCombo(combo, value, PreviewFields, PreviewValues) {
-			PersonalInfoRegisterLetterTag(combo, PreviewFields[1], PreviewValues[1])
-		}
+		; Register the single letters only (maintainer decision 2026-11-16, which
+		; retired pattern_max_length): longer combos resolve at fire time. As they
+		; do, a letter whose field is empty types nothing.
+		for InfoKey, InfoField in PersonalInformationLetters
+			if (PersonalInformation[InfoField] != "")
+				PersonalInfoRegisterLetterTag(InfoKey, InfoField, PersonalInformation[InfoField])
 
 		; Every combo LONGER than one letter is resolved at fire time by
 		; HSE_TryPersonalInfoCombo instead of being registered here.
@@ -190,7 +126,7 @@ _HS_RegisterTextExpansionAndDynamic(DeferHeavy := false) {
 		;
 		; Two behaviours changed with it, both toward the other drivers:
 		;   - No trailing Tab. The hand-listed combos appended one after the LAST
-		;     field; Generate() below never did, and neither does macOS
+		;     field; neither does macOS
 		;     (modules/dynamic_hotstrings/personal_info.lua fires its tab only while
 		;     `i < #parts`). The bubble never showed one either, so preview and fire
 		;     now agree where they used to differ by a keystroke.
