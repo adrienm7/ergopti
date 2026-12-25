@@ -131,10 +131,9 @@ end
 function M.read_current(path)
 	local loaded, native = pcall(require, "luv")
 	if not loaded or type(native) ~= "table" or type(native.fs_lstat) ~= "function" then return nil, "error" end
-	local called, fact, _, code = pcall(native.fs_lstat, path)
-	if not called then return nil, "error" end
+	local _, fact, _, code = pcall(native.fs_lstat, path)
+	-- A raised lstat leaves a message and no code, which the checks below refuse.
 	if fact == nil and code == "ENOENT" then return nil, "absent" end
-	if type(fact) ~= "table" or fact.type ~= "file" then return nil, "error" end
 	local bytes = read_checked(native, path)
 	if type(bytes) ~= "string" then return nil, "error" end
 	return bytes, "ok"

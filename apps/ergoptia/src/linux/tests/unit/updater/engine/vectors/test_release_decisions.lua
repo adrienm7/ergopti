@@ -268,3 +268,20 @@ helpers.describe("release archive selection", function()
 		end
 	end)
 end)
+
+helpers.describe("release decision edges", function()
+	helpers.it("(minimum-system) many floors are written in name order", function()
+		local floors = {}
+		for _, name in ipairs({ "h", "c", "a", "g", "e", "b", "f", "d" }) do floors[name] = "1" end
+		helpers.assert_eq(MinimumSystem.line(floors),
+			MinimumSystem.LABEL .. " a 1, b 1, c 1, d 1, e 1, f 1, g 1, h 1")
+	end)
+
+	helpers.it("(release-assets) an asset list with a named entry is refused, not an error", function()
+		local assets = { asset("app.zip") }
+		assets.extra = asset("app.tar.xz")
+		local ok, chosen = pcall(ReleaseAssets.select, release(assets), identity())
+		helpers.assert_eq(ok, true)
+		helpers.assert_nil(chosen)
+	end)
+end)

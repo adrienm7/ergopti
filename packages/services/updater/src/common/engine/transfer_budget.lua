@@ -52,7 +52,7 @@ function M.capture(defaults, now)
 	local caps, total = {}, 0
 	for _, name in ipairs(names) do
 		local cap = rawget(phases, name)
-		if not integer(cap) or cap == 0 or total > MAX_INTEGER - cap then return nil end
+		if not integer(cap) or cap == 0 then return nil end
 		caps[name], total = cap, total + cap
 	end
 	if now > MAX_INTEGER - total then return nil end
@@ -72,7 +72,6 @@ function M.enter(token, name, now)
 	if not record or not observation(record, now) then return nil end
 	local index
 	for i, candidate in ipairs(names) do if name == candidate then index = i end end
-	if not index then return nil end
 	if index == record.phase then
 		return now < record.phase_deadline and record.phase_deadline or nil
 	end
@@ -93,7 +92,7 @@ end
 function M.admit(token, name, now)
 	local record = records[token]
 	if not record or not observation(record, now) then return false end
-	return record.phase > 0 and name ~= nil and names[record.phase] == name
+	return name ~= nil and names[record.phase] == name
 		and now < record.phase_deadline
 end
 

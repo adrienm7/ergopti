@@ -14,72 +14,39 @@ local helpers = require("tests.helpers")
 local Receipt = helpers.load_module("updater.engine.ownership_receipt")
 local Crypto = require("core.crypto.crypto")
 local uv = require("luv")
+local Tree = require("tests.support.receipt_tree")
 
-local SCHEMA_PATH = helpers.driver_root() .. "/install/ownership_schema.sh"
+local SCHEMA_TEXT, write, mkdirs = Tree.SCHEMA_TEXT, Tree.write, Tree.mkdirs
 
-local function read(path)
-	local handle = assert(io.open(path, "rb"))
-	local bytes = handle:read("*a")
-	handle:close()
-	return bytes
-end
 
-local SCHEMA_TEXT = read(SCHEMA_PATH)
-
-local function write(path, bytes)
-	local handle = assert(io.open(path, "wb"))
-	handle:write(bytes)
-	handle:close()
-end
-
-local function mkdirs(base, relative)
-	local path = base
-	for part in relative:gmatch("[^/]+") do
-		path = path .. "/" .. part
-		uv.fs_mkdir(path, 448)
-	end
-end
-
-local function remove(path)
-	local stat = uv.fs_lstat(path)
-	if not stat then return end
-	if stat.type ~= "directory" then return assert(uv.fs_unlink(path)) end
-	local request = assert(uv.fs_scandir(path))
-	while true do
-		local name = uv.fs_scandir_next(request)
-		if not name then break end
-		remove(path .. "/" .. name)
-	end
-	assert(uv.fs_rmdir(path))
-end
 
 local PAYLOAD = {
 	["bin/ergopti-hotstrings"] = "#!/bin/sh\n",
 	["linux/ergopti_hotstrings.lua"] = "return 1\n",
 	["linux/sub/deep/a.lua"] = "return 2\n",
 	["_shared/core/i18n/data/locales/en.json"] = "{}\n",
+	["linux/empty_marker"] = "",
 }
 
 --- Builds an installed tree with its receipt, and the active installation
 --- holding the schema, both in one scratch folder.
 local function with_tree(body)
-	local base = assert(uv.fs_mkdtemp((os.getenv("TMPDIR") or "/tmp") .. "/receipt.XXXXXX"))
-	local root, current = base .. "/old", base .. "/current"
-	mkdirs(base, "old")
-	mkdirs(base, "current/linux/install")
-	write(current .. "/linux/install/ownership_schema.sh", SCHEMA_TEXT)
-	local rows = {}
-	for path, bytes in pairs(PAYLOAD) do
-		mkdirs(root, (path:match("^(.*)/[^/]+$")))
-		write(root .. "/" .. path, bytes)
-		rows[#rows + 1] = Crypto.sha256(bytes) .. "\t" .. path .. "\n"
-	end
-	table.sort(rows)
-	rows[#rows + 1] = Crypto.sha256("external") .. "\t@wrapper\n"
-	write(root .. "/.ergopti-owned-files", table.concat(rows))
-	local ok, failure = pcall(body, root, current, rows)
-	remove(base)
-	if not ok then error(failure, 0) end
+	Tree.scratch(function(base)
+		local root, current = base .. "/old", base .. "/current"
+		mkdirs(base, "old")
+		mkdirs(base, "current/linux/install")
+		write(current .. "/linux/install/ownership_schema.sh", SCHEMA_TEXT)
+		local rows = {}
+		for path, bytes in pairs(PAYLOAD) do
+			mkdirs(root, (path:match("^(.*)/[^/]+$")))
+			write(root .. "/" .. path, bytes)
+			rows[#rows + 1] = Crypto.sha256(bytes) .. "\t" .. path .. "\n"
+		end
+		table.sort(rows)
+		rows[#rows + 1] = Crypto.sha256("external") .. "\t@wrapper\n"
+		write(root .. "/.ergopti-owned-files", table.concat(rows))
+		body(root, current, rows)
+	end)
 end
 
 local function identity(path)

@@ -52,7 +52,8 @@ helpers.describe("update check wording", function()
 		local function refusal(call, message)
 			local ok, reason = pcall(function() call() end)
 			helpers.assert_eq(ok, false)
-			helpers.assert_true(reason:find("test_check_wording%.lua:%d+: " .. message) ~= nil, reason)
+			local line = debug.getinfo(call, "S").linedefined
+			helpers.assert_true(reason:find("test_check_wording%.lua:" .. line .. ": " .. message) ~= nil, reason)
 		end
 		refusal(function() Notice.body(nil, get, channel) end, "an update%-check notice needs the check's answer")
 		refusal(function() Notice.body({ state = "error" }, get, channel) end, "a failed check carries no reason key")
@@ -78,7 +79,8 @@ helpers.describe("update check wording", function()
 		local function refusal(call, message)
 			local ok, reason = pcall(function() call() end)
 			helpers.assert_eq(ok, false)
-			helpers.assert_true(reason:find("test_check_wording%.lua:%d+: " .. message) ~= nil, reason)
+			local line = debug.getinfo(call, "S").linedefined
+			helpers.assert_true(reason:find("test_check_wording%.lua:" .. line .. ": " .. message) ~= nil, reason)
 		end
 		refusal(function() Label.format("nightly", "1", "c", words) end, "unknown build kind 'nightly'")
 		refusal(function() Label.format("local", "1", "c", nil) end, "the version row needs a translator")
@@ -178,5 +180,20 @@ helpers.describe("update check wording", function()
 		helpers.assert_eq(ok, false)
 		helpers.assert_contains(reason, "not a page of this repository: " .. root .. "dev/a b")
 		helpers.assert_true(Url.NETWORK_DOCUMENT:find("network%-connections%.md$") ~= nil)
+	end)
+end)
+
+helpers.describe("update check wording edges", function()
+	helpers.it("(rate-limit) an odd reset time is as readable as an even one", function()
+		helpers.assert_eq(RateLimit.exhausted_detail(403, 0, 61),
+			"HTTP 403: the GitHub API rate limit is exhausted, it resets at 1970-01-01 00:01:01 UTC")
+	end)
+
+	helpers.it("(repository-url) an owner or a name holding a separator opens nothing", function()
+		local host = "https://" .. Identifiers.hosts.github .. "/"
+		for _, case in ipairs({ { "a/b", "r" }, { "o", "r?x" }, { "a b", "r" }, { "o", "" } }) do
+			local url = host .. case[1] .. "/" .. case[2]
+			helpers.assert_eq(Url.is_repository_url(url, case[1], case[2]), false, url)
+		end
 	end)
 end)

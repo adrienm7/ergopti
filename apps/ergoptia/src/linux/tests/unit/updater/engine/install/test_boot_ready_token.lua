@@ -161,3 +161,21 @@ helpers.describe("boot ready token", function()
 		helpers.assert_contains(reason, "the boot-ready token needs its logger and tag")
 	end)
 end)
+
+helpers.describe("boot ready token and the update watcher", function()
+	helpers.it("(boot-token) a Quit is reported with the word the watcher compares", function()
+		local built, state = reporter(nil, ENV, "7")
+		built.report_quit()
+		helpers.assert_eq(state.files[PATH], "quit\n")
+	end)
+
+	helpers.it("(boot-token) short folder names are ordinary, a climbing path is foreign", function()
+		local function admitted(value) return { Token.admitted(function() return value end) } end
+		for _, path in ipairs({ "/a/ergopti-boot-ready.a1/ready", "/ab/ergopti-boot-ready.a1/ready" }) do
+			helpers.assert_eq(admitted(path), { path })
+		end
+		for _, path in ipairs({ "/./ergopti-boot-ready.a1/ready", "/../ergopti-boot-ready.a1/ready" }) do
+			helpers.assert_eq(admitted(path), { nil, true }, path)
+		end
+	end)
+end)

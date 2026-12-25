@@ -157,3 +157,39 @@ helpers.describe("release install budget", function()
 		helpers.assert_nil(Install.capture_listing("defaults"))
 	end)
 end)
+
+helpers.describe("update budget edges", function()
+	helpers.it("(transfer-budget) the largest exact millisecond is a usable bound", function()
+		helpers.assert_eq(Transfer.archive_limits(transfer_policy({ archive_idle_timeout_ms = 1 },
+			{ archive = MAX })), { absolute_ms = MAX, idle_ms = 1 })
+		helpers.assert_eq(Transfer.archive_limits(transfer_policy({ archive_idle_timeout_ms = 1 },
+			{ archive = 1 })), { absolute_ms = 1, idle_ms = 1 })
+		local budget = Transfer.capture(transfer_policy(), 0)
+		helpers.assert_true(Transfer.enter(budget, "checksum", 0) ~= nil)
+		-- A clock that jumped to its end is remembered: an earlier reading is refused.
+		helpers.assert_eq(Transfer.admit(budget, "checksum", MAX), false)
+		helpers.assert_eq(Transfer.admit(budget, "checksum", 1), false)
+	end)
+
+	helpers.it("(transfer-budget) no phase starts at the end of the total budget", function()
+		local budget = Transfer.capture(transfer_policy(), 0)
+		helpers.assert_nil(Transfer.enter(budget, "checksum", 600))
+	end)
+
+	helpers.it("(install-budget) an odd cap is as good as an even one", function()
+		helpers.assert_true(Install.capture(install_policy(3, 1), 0) ~= nil)
+	end)
+
+	helpers.it("(update-budgets) a dropped budget is not kept alive by the module", function()
+		for label, capture in pairs({
+			transfer = function() return Transfer.capture(transfer_policy(), 0) end,
+			install = function() return Install.capture(install_policy(3, 1), 0) end,
+		}) do
+			local held = setmetatable({ capture() }, { __mode = "v" })
+			helpers.assert_true(held[1] ~= nil, label)
+			collectgarbage("collect")
+			collectgarbage("collect")
+			helpers.assert_nil(held[1], label)
+		end
+	end)
+end)

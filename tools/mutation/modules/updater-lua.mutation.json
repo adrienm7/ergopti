@@ -178,6 +178,41 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "The size only bounds the buffer; the record is never empty and its length is passed apart."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/ownership_receipt.lua",
+			"source": "or path:sub(1, 1) == \"/\" or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) then return false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A path starting with // is already refused by its first byte."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/ownership_receipt.lua",
+			"source": "or path:sub(1, 1) == \"/\" or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Two slashes hold no pattern character, so the search is the same."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/ownership_receipt.lua",
+			"source": "if type(bytes) ~= \"string\" or bytes == \"\" or bytes:find(\"[%z\\r]\") or bytes:sub(-1) ~= \"\\n\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Empty text has no final newline and is still refused; tried with an empty receipt."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/repository_url.lua",
+			"source": "if path:find(\"\\\\\", 1, true) or path:find(\"%c\") then return false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The path starts with / ? or #, so its first byte is never a backslash."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/repository_url.lua",
+			"source": "if path:find(\"\\\\\", 1, true) or path:find(\"%c\") then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone backslash is not a pattern character, so the search is the same."
 		}
 	]
 }

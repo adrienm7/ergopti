@@ -317,3 +317,19 @@ helpers.describe("update signature refusals", function()
 		helpers.assert_contains(reason, "signature_gate: bad dependencies")
 	end)
 end)
+
+helpers.describe("update signature refusals", function()
+	helpers.it("(signature-alphabet) text that is not Base64 never reaches the decoder", function()
+		local name = "core.lifecycle.engine.compat.base64"
+		local real, seen = package.loaded[name], {}
+		package.loaded[name] = { encode = real.encode,
+			decode = function(text) seen[#seen + 1] = text; return real.decode(text) end }
+		package.loaded[MODULE] = nil
+		local fresh = require(MODULE)
+		local answer = { fresh.verify("aaaa", record(), "not base64!") }
+		package.loaded[name] = real
+		package.loaded[MODULE] = nil
+		helpers.assert_eq(answer, { false, fresh.REFUSALS.malformed_signature })
+		helpers.assert_eq(seen, {})
+	end)
+end)
