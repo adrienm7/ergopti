@@ -672,7 +672,7 @@ TOML_CoerceValue(raw, PreserveBooleanLiterals := false) {
 		if (StrLower(raw) = "false")
 				return PreserveBooleanLiterals ? TOML_Bool(false) : false
 		; Quoted string.
-		if (SubStr(raw, 1, 1) = '"' && SubStr(raw, -1) = '"')
+		if (StrLen(raw) >= 2 && SubStr(raw, 1, 1) = '"' && SubStr(raw, -1) = '"')
 				return TOML_Unescape(SubStr(raw, 2, StrLen(raw) - 2))
 		; Array of strings: [ "a", "b", ... ]
 		if (SubStr(raw, 1, 1) = "[" && SubStr(raw, -1) = "]") {
