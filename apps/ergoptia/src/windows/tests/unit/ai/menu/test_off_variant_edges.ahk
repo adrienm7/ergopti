@@ -72,7 +72,10 @@ _LAOE_Folder() {
 		AssertEqual(Root . "\off.tmp|" . Root . "\off|R", _LMCT_Joined(Moves[1]), "renamed in one step, never copied file by file")
 		DirCreate(Root . "\off")
 		AssertTrue(_LNQF_Refusal(_AiOffVariant_Select) != "", "a folder without its file is no selection, and is not hidden")
-		AssertFalse(FileExist(Root . "\off\ai\graph.ahk"))
+		Written := 0
+		loop files, Root . "\off\*", "FR"
+			Written += 1
+		AssertEqual(0, Written, "and nothing is written in it")
 	}
 	Text := StrSplit(AiOffVariant_ForwarderText(), "`n")
 	AssertContains(Text[1], "Written by", "a reader of the file learns where it comes from")

@@ -149,12 +149,21 @@ Test("AI-off selection: the refresh waits its delay and reports its failure", _L
 ; ================================
 ; ================================
 
+; The one file below Folder.
+_LAOV_Only(Folder) {
+	Found := []
+	loop files, Folder . "\*", "FR"
+		Found.Push(A_LoopFileFullPath)
+	AssertEqual(1, Found.Length, "one file is written")
+	return Found[1]
+}
+
 _LAOV_Forwarder() {
 	_LAOV_InFolder(Body)
 	Body(Root) {
-		File := Root . "\off\ai\graph.ahk"
 		DirCreate(Root . "\off.tmp\stale")
 		_AiOffVariant_Select()
+		File := _LAOV_Only(AiOffVariant_Dir())
 		AssertEqual(SubStr(AiOffVariant_ForwarderText(), 2), FileRead(File, "UTF-8"), "the forwarder, its mark read as such")
 		AssertFalse(DirExist(Root . "\off.tmp"), "nothing is left of the staging folder")
 		AssertFalse(DirExist(Root . "\off\stale"), "nor of an interrupted one")
