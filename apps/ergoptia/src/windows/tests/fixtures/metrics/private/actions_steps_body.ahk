@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/menu/actions_steps_body.ahk
+﻿; tests/fixtures/metrics/private/actions_steps_body.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Actions Steps Child

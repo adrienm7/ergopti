@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/menu/vault_rows_body.ahk
+﻿; tests/fixtures/metrics/private/vault_rows_body.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Vault Rows Child
