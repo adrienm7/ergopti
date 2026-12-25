@@ -32,8 +32,8 @@ last line.
 
 |                                   | French | French news | English | English dialogs |
 | --------------------------------- | ------ | ----------- | ------- | --------------- |
-| Next word, first choice right     | 20.5   | 11.1        | 19.7    | 13.6            |
-| Next word, among three            | 32.7   | 18.5        | 31.7    | 22.8            |
+| Next word, first choice right     | 20.6   | 11.1        | 19.7    | 13.6            |
+| Next word, among three            | 32.8   | 18.5        | 31.7    | 22.8            |
 | Keys saved, one suggestion        | 32.6   | 18.4        | 33.5    | 28.7            |
 | Keys saved, one suggestion, today | 13.3   | 13.2        | 11.3    | 11.8            |
 | Keys saved, three suggestions     | 41.8   | 26.3        | 43.1    | 37.9            |
@@ -58,13 +58,14 @@ How to read it:
 - News holds many names. Prediction is worth less there, and nothing here tells
   how it does in text messages.
 - The next letter, for key areas that follow it: the likeliest one is right for
-  60.9 % of the letters in French and 58.4 % in English, and the right one is
+  61.0 % of the letters in French and 58.4 % in English, and the right one is
   among three for 80.1 % and 78.1 %.
 - Telling a correction where the finger fell helps little: of the words with a
   simulated slip, 63.0 % are repaired against 62.2 % in French, 77.0 % against
   75.3 % in English.
 - A question takes 0.01 to 0.03 ms in the middle, and under 0.25 ms 99 times out
-  of 100; loading a language takes about half a second and 14 MB. That is a
+  of 100; loading a language takes about a quarter of a second and 4.3 MB of
+  memory. That is a
   server's processor: a phone is to be measured.
 
 `npm run test:word-context` measures the first and third columns again and

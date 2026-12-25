@@ -33,8 +33,8 @@ public final class ReplayContextCases {
 		user = new UserWords(letters, rules);
 		for (String source : sources) {
 			String[] sides = source.split("=");
-			languages.put(sides[0], new Vocabulary(read(catalog.resolve("common/dictionaries/" + sides[0] + ".txt")),
-				read(catalog.resolve("languages/" + sides[1] + "/context.txt")), letters));
+			languages.put(sides[0], new Vocabulary(Files.readAllBytes(catalog.resolve("common/dictionaries/" + sides[0] + ".txt")),
+				Files.readAllBytes(catalog.resolve("languages/" + sides[1] + "/context.txt")), letters));
 		}
 	}
 

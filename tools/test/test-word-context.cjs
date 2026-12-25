@@ -9,12 +9,12 @@
  * 1. the committed files are the ones the builder pinned, attributed, and hold
  *    no word that must never be offered;
  * 2. the Java engine, compiled for the oldest Java the Android app accepts,
- *    gives the answer of every case (they move to tests/common/unit once the
+ *    gives the answer of every case (they become common cases once the
  *    desktop engines replay them too);
  * 3. on sentences the data never learned from, the quality stays at least at
  *    the recorded floors (context_quality.json), which only rise.
  *
- * USAGE: node tools/test/test-word-context.cjs [--print]
+ * USAGE: npm run test:word-context [-- --print]
  * --print shows the answers of the engine for each case instead of comparing.
  * ==============================================================================
  */

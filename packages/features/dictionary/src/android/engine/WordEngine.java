@@ -254,8 +254,9 @@ public final class WordEngine {
 		}
 		// One more than the bar holds: the typed word itself is not offered.
 		int[] best = new int[offered + 1];
+		byte[] plainBytes = Vocabulary.bytes(plain);
 		int found = 0;
-		for (int i = vocabulary.firstFold(plain); i < vocabulary.foldCount() && vocabulary.fold(i).startsWith(plain); i++) {
+		for (int i = vocabulary.firstFold(plainBytes); vocabulary.foldStarts(i, plainBytes); i++) {
 			int alone = vocabulary.aloneAtFold(i);
 			int word = vocabulary.placeAtFold(i);
 			if (found == best.length && !comesBefore(vocabulary, alone, word, best[found - 1])) continue;
@@ -291,7 +292,8 @@ public final class WordEngine {
 			if (prefix.isEmpty()) continue;
 			int best = -1;
 			int highest = NEVER;
-			for (int i = vocabulary.firstFold(prefix); i < vocabulary.foldCount() && vocabulary.fold(i).startsWith(prefix); i++) {
+			byte[] prefixBytes = Vocabulary.bytes(prefix);
+			for (int i = vocabulary.firstFold(prefixBytes); vocabulary.foldStarts(i, prefixBytes); i++) {
 				if (vocabulary.aloneAtFold(i) <= highest) continue;
 				highest = vocabulary.aloneAtFold(i);
 				best = vocabulary.placeAtFold(i);
@@ -377,7 +379,8 @@ public final class WordEngine {
 		double[] known = kept ? afterStart.get(key) : null;
 		if (known != null) return known;
 		double[] byLetter = new double[letters.all().length()];
-		for (int i = vocabulary.firstFold(plain); i < vocabulary.foldCount() && vocabulary.fold(i).startsWith(plain); i++) {
+		byte[] plainBytes = Vocabulary.bytes(plain);
+		for (int i = vocabulary.firstFold(plainBytes); vocabulary.foldStarts(i, plainBytes); i++) {
 			addNext(byLetter, vocabulary.word(vocabulary.placeAtFold(i)), typed, vocabulary.aloneAtFold(i));
 		}
 		if (kept) afterStart.put(key, byLetter);
@@ -518,7 +521,8 @@ public final class WordEngine {
 	/** The words that differ by accents or an apostrophe alone. */
 	private void compareSameLetters(Place place, String plain, Contest contest) {
 		Vocabulary vocabulary = place.vocabulary;
-		for (int i = vocabulary.firstFold(plain); i < vocabulary.foldCount() && vocabulary.fold(i).equals(plain); i++) {
+		byte[] plainBytes = Vocabulary.bytes(plain);
+		for (int i = vocabulary.firstFold(plainBytes); vocabulary.foldIs(i, plainBytes); i++) {
 			int word = vocabulary.placeAtFold(i);
 			contest.add(vocabulary.word(word), vocabulary.shown(word), Kind.ACCENT, place.score(word));
 		}

@@ -97,8 +97,8 @@ public final class Measure {
 		Letters letters = new Letters(read(common.resolve("charset.txt")));
 		Rules rules = new Rules(read(catalog.resolve("languages/context.toml")));
 		long start = System.nanoTime();
-		Vocabulary vocabulary = new Vocabulary(read(common.resolve("dictionaries/" + language + ".txt")),
-			read(catalog.resolve("languages/" + arguments[2] + "/context.txt")), letters);
+		Vocabulary vocabulary = new Vocabulary(Files.readAllBytes(common.resolve("dictionaries/" + language + ".txt")),
+			Files.readAllBytes(catalog.resolve("languages/" + arguments[2] + "/context.txt")), letters);
 		System.out.printf("load %.0f ms%n", (System.nanoTime() - start) / NANOS_PER_MILLI);
 		boolean french = language.equals("fr");
 		List<KeyNeighbours.Key> keys = french ? keys(AZERTY, AZERTY_SHIFT) : keys(QWERTY, QWERTY_SHIFT);
