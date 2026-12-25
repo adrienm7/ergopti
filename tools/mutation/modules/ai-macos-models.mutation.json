@@ -1410,6 +1410,27 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "Only API group rows carry an entry_id or local_server; that group is greyed only when config.toml refuses writes, which returns before this line, and find_row guarantees a group."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "if not current_or_cancel() then return false end",
+			"original": "not current_or_cancel()",
+			"replacement": "false",
+			"reason": "do_check has one caller, which runs this same guard immediately before with nothing in between; the later guards still stop a caller that went stale during the scan."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value do_check returns only reaches the native task callback, whose adapter discards it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
+			"source": "model_name = type(model_name) == \"string\" and model_name or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A name that is not a string is only compared with preset names and searched for reasoning markers; neither the empty string nor this word matches."
 		}
 	]
 }
