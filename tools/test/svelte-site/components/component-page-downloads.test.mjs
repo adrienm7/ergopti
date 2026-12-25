@@ -17,9 +17,11 @@ import {
 	classes,
 	elements,
 	given,
+	MARKED_PATHS,
 	hrefs,
 	only,
 	renderPage,
+	stubsOf,
 	texts
 } from '../support/component-page.mjs';
 
@@ -336,10 +338,22 @@ function playgroundSections(out, t) {
 	assert.equal(only(out, 'a').text, t('playground.limits.link'));
 }
 
+/** The live part's script is asked for from the root page, wherever the site is served. */
+async function playgroundAddress() {
+	const { out } = await renderPage('playground', {
+		data: { head: '', board: '', words: '{}' },
+		stubbed: PLAY_STUBS,
+		options: { stubs: { ...stubsOf(PLAY_STUBS), ...MARKED_PATHS } }
+	});
+	const live = elements(out, 'section').find((section) => section.attributes['data-playground']);
+	assert.equal(live.attributes['data-playground'], '/at[/]js/playground/index.js');
+}
+
 await run('download page', async () => {
 	await downloadTop();
 	await downloadLayout();
 	for (const id of Object.keys(PROBLEMS)) await systemPage(id);
 	await searchPage();
 	await playgroundPage();
+	await playgroundAddress();
 });

@@ -90,3 +90,15 @@ export async function renderPage(path, setup = {}) {
 	const { html, head } = await page.site.render(file, props);
 	return { ...page, out: html, head };
 }
+
+/**
+ * `$app/paths` whose addresses say which route or file they were asked for: on the real site
+ * both depend on the folder the page is served from.
+ */
+export const MARKED_PATHS = {
+	'$app/paths': {
+		resolve: (route) => `/at[${route}]`,
+		asset: (file) => `/asset[${file}]`,
+		base: ''
+	}
+};
