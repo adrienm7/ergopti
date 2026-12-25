@@ -1,4 +1,4 @@
---- core/text/engine/toml_codec/inline_updates.lua
+--- _shared/core/text/engine/toml_codec/inline_updates.lua
 
 --- ==============================================================================
 --- MODULE: TOML Inline Updates (shared)
