@@ -63,6 +63,7 @@ _HTRR_RecordReasons() {
 Test("delimiter rules: each refused delimiter names its place and its reason (terminator-record-rules)", _HTRR_RecordReasons)
 
 _HTRR_NamespaceReasons() {
+	global HSE_Terminators
 	for Row in [["invalid_namespace", "hotstrings = 5"], ["invalid_list", "hotstrings.terminators = 5"],
 			["invalid_states", "hotstrings.terminator_states = 5"], ["invalid_consume_states", "hotstrings.terminator_consume = 5"]] {
 		Resolved := _HTRR_Resolve(Row[2])
@@ -73,9 +74,13 @@ _HTRR_NamespaceReasons() {
 		AssertTrue(Resolved.Builtin["space"].Enabled, "the shipped delimiters keep their state")
 		AssertFalse(Resolved.Builtin["slash"].Enabled)
 		AssertTrue(Resolved.Builtin["star"].Consume)
+		for Definition in HSE_Terminators.all()
+			AssertEqual(Definition["chars"].Length > 0, Resolved.Builtin.Has(Definition["key"]), "a line of the menu is no delimiter")
 		AssertEqual(0, Resolved.Stored["enabled"].Count)
 		AssertEqual(0, Resolved.Stored["consume"].Count)
 	}
+	Gap := HotstringsTerminatorRecordsResolve(Map("hotstrings", Map("terminators", [, Map("key", "a")])))
+	AssertExact("invalid_list", Gap.Rejected[1]["reason"], "a list with a hole in it")
 	_HTRR_Refuses("TypeError", "typed configuration document", () => HotstringsTerminatorRecordsResolve("text"),
 		"a text is not a document")
 }
@@ -163,6 +168,8 @@ _HTRR_DisplayedRow() {
 			}
 		_HotstringsTerminatorRecords := 0
 		AssertTrue(HotstringsTerminatorRecordCurrent(Shown) == false, "after its owner is gone")
+		Shown.Owner := 0
+		AssertTrue(HotstringsTerminatorRecordCurrent(Shown) == false, "and no owner is not its owner")
 	}
 }
 Test("delimiter rules: a displayed row is current only while nothing of it changed (terminator-record-rules)", _HTRR_DisplayedRow)
@@ -183,6 +190,7 @@ _HTRR_RowInAnotherSource() {
 				List(Map("consume", "false")), List() . "hotstrings.terminator_states.mine = false`n", "other = 1`n"]
 			_HTRR_Refuses("ValueError", "changed before editing", Edit.Bind(Source), "the row changed in the file: " . Source)
 		_HTRR_Refuses("ValueError", "changed before editing", Edit.Bind(List(), "remove", "else"), "another key")
+		_HTRR_Refuses("ValueError", "changed before editing", () => HotstringsTerminatorRecordPlan(List(), Map("mode", "remove", "admission", Shown)), "no key")
 		_HTRR_Refuses("ValueError", "changed before editing", Edit.Bind(List(), "upsert"), "a row is removed or switched")
 	}
 }

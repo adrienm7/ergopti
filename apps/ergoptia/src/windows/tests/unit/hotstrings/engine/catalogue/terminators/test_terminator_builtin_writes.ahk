@@ -69,7 +69,7 @@ _HTBW_WrongChanges() {
 		global _HSDT_WriteCalls
 		for Row in [["TypeError", "require a Map", "comma"], ["ValueError", "'5' is not", Map(5, Map("enabled", 1))],
 				["ValueError", "'mine' is not", Map("mine", Map("enabled", 1))], ["TypeError", "requires a Map", Map("comma", 1)],
-				["TypeError", "enabled state", Map("comma", Map("enabled", "1"))], ["TypeError", "enabled state", Map("comma", Map("enabled", 2))],
+				["TypeError", "A delimiter enabled state is a strict Boolean.", Map("comma", Map("enabled", "1"))], ["TypeError", "enabled state", Map("comma", Map("enabled", 2))],
 				["TypeError", "consume state", Map("comma", Map("consume", -1))]]
 			_HTRR_Refuses(Row[1], Row[2], HotstringsTerminatorBuiltinCommit.Bind(Row[3], _HSDT_AcceptWriter), Row[2])
 		AssertEqual(0, _HSDT_WriteCalls, "a wrong request writes nothing")

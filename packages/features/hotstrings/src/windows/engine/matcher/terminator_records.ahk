@@ -34,6 +34,16 @@ HotstringsTerminatorRecordCharacter(Value) {
 	return First >= 0xD800 && First <= 0xDBFF && Last >= 0xDC00 && Last <= 0xDFFF
 }
 
+/** The shipped delimiters, without the menu separators: those have no character. */
+_HotstringsTerminatorShipped() {
+	global HSE_Terminators
+	Shipped := []
+	for Definition in HSE_Terminators.all()
+		if Definition["chars"].Length
+			Shipped.Push(Definition)
+	return Shipped
+}
+
 /** Resolves the same ordered key/character collision policy as both Lua drivers. */
 HotstringsTerminatorRecordsResolve(Document) {
 	global HSE_Terminators
@@ -59,27 +69,12 @@ HotstringsTerminatorRecordsResolve(Document) {
 	Builtin := _HotstringsTerminatorBuiltinResolve(States, Consumption, Rejected)
 	Keys := Map(), Characters := Map()
 	for Definition in HSE_Terminators.all() {
-		if Definition.Has("key")
-			Keys[Definition["key"]] := Definition["key"]
-		for Character in Definition.Get("chars", [])
+		Keys[Definition["key"]] := Definition["key"]
+		for Character in Definition["chars"]
 			Characters[Character] := Character
 	}
 	for RecordOrdinal, Record in Stored {
-		Reason := ""
-		if !(Record is Map)
-			Reason := "invalid_record"
-		else if !(Record.Get("key", 0) is String) || Record["key"] == ""
-			Reason := "invalid_key"
-		else if Keys.Has(Record["key"])
-			Reason := "key_collision"
-		else if !HotstringsTerminatorRecordCharacter(Record.Get("char", 0))
-			Reason := "invalid_character"
-		else if !(Record.Get("label", 0) is String) || Record["label"] == ""
-			Reason := "invalid_label"
-		else if !(Record.Get("consume", 0) is TOML_Bool)
-			Reason := "invalid_consume"
-		else if Characters.Has(Record["char"])
-			Reason := "character_collision"
+		Reason := _HotstringsTerminatorRecordReason(Record, Keys, Characters)
 		if Reason != "" {
 			Rejected.Push(Map("index", RecordOrdinal, "reason", Reason))
 			continue
@@ -98,6 +93,24 @@ HotstringsTerminatorRecordsResolve(Document) {
 	return { Records: Records, Rejected: Rejected, Builtin: Builtin.State, Stored: Builtin.Stored }
 }
 
+/** Why a stored record is refused beside the Keys and Characters already taken, "" when it is not. */
+_HotstringsTerminatorRecordReason(Record, Keys, Characters) {
+	if !(Record is Map)
+		return "invalid_record"
+	Key := Record.Get("key", ""), Label := Record.Get("label", "")
+	if !(Key is String) || Key == ""
+		return "invalid_key"
+	if Keys.Has(Key)
+		return "key_collision"
+	if !Record.Has("char") || !HotstringsTerminatorRecordCharacter(Record["char"])
+		return "invalid_character"
+	if !(Label is String) || Label == ""
+		return "invalid_label"
+	if !Record.Has("consume") || !(Record["consume"] is TOML_Bool)
+		return "invalid_consume"
+	return Characters.Has(Record["char"]) ? "character_collision" : ""
+}
+
 /** The settings of a configuration whose delimiter namespace cannot be read: the catalogue alone. */
 _HotstringsTerminatorRecordsRefused(Reason) {
 	Rejected := [Map("index", 0, "reason", Reason)]
@@ -111,11 +124,8 @@ _HotstringsTerminatorRecordsRefused(Reason) {
  * returns to its default instead of leaving a redundant key.
  */
 _HotstringsTerminatorBuiltinResolve(States, Consumption, Rejected) {
-	global HSE_Terminators
 	State := Map(), Stored := Map("enabled", Map(), "consume", Map())
-	for Definition in HSE_Terminators.all() {
-		if Definition.Get("type", "") == "separator" || !Definition.Has("key")
-			continue
+	for Definition in _HotstringsTerminatorShipped() {
 		Key := Definition["key"]
 		Enabled := !!Definition["default_enabled"], Consumed := !!Definition["consume"]
 		if States.Has(Key) {
@@ -123,14 +133,14 @@ _HotstringsTerminatorBuiltinResolve(States, Consumption, Rejected) {
 				Enabled := !!States[Key].Value
 				Stored["enabled"][Key] := Enabled
 			} else
-				Rejected.Push(Map("index", 0, "key", Key, "reason", "invalid_state"))
+				Rejected.Push(Map("key", Key, "reason", "invalid_state"))
 		}
 		if Consumption.Has(Key) {
 			if Consumption[Key] is TOML_Bool {
 				Consumed := !!Consumption[Key].Value
 				Stored["consume"][Key] := Consumed
 			} else
-				Rejected.Push(Map("index", 0, "key", Key, "reason", "invalid_consume"))
+				Rejected.Push(Map("key", Key, "reason", "invalid_consume"))
 		}
 		State[Key] := { Enabled: Enabled, Consume: Consumed }
 	}
@@ -185,12 +195,10 @@ _HotstringsTerminatorRecordsPublish(Source, Document) {
  * @returns {Object} Word and Consumed strings.
  */
 HotstringsTerminatorStrings() {
-	global HSE_Terminators, _HotstringsTerminatorRecords
+	global _HotstringsTerminatorRecords
 	Owner := _HotstringsTerminatorRecords
 	Word := "", Consumed := ""
-	for Definition in HSE_Terminators.all() {
-		if Definition.Get("type", "") == "separator" || !Definition.Has("key")
-			continue
+	for Definition in _HotstringsTerminatorShipped() {
 		if Owner is Object && Owner.Builtin.Has(Definition["key"])
 			State := Owner.Builtin[Definition["key"]]
 		else
@@ -219,7 +227,7 @@ HotstringsTerminatorStrings() {
 HotstringsTerminatorRecordCapture(Record) {
 	global _HotstringsTerminatorRecords
 	Owner := _HotstringsTerminatorRecords
-	if !(Owner is Object) || !HasProp(Owner, "Source") || !(Owner.Source is String)
+	if !(Owner is Object)
 		throw ValueError("A displayed terminator requires its initialized source owner.")
 	for OwnedRecord in Owner.Records {
 		if OwnedRecord == Record
@@ -233,14 +241,11 @@ HotstringsTerminatorRecordCapture(Record) {
 /** Refuses a retired owner or changed record before a retained menu can acquire effects. */
 HotstringsTerminatorRecordCurrent(Admission) {
 	global _HotstringsTerminatorRecords
-	if !(Admission is Object)
-		return false
 	for Field in ["Owner", "Record", "Source", "Key", "Char", "Label", "Consume", "Enabled"]
 		if !HasProp(Admission, Field)
 			return false
 	if !(Admission.Owner is Object) || Admission.Owner != _HotstringsTerminatorRecords
-			|| !(Admission.Record is Object) || !(Admission.Source is String)
-			|| !HasProp(Admission.Owner, "Source") || Admission.Owner.Source !== Admission.Source
+			|| Admission.Owner.Source !== Admission.Source
 		return false
 	for Record in Admission.Owner.Records {
 		if Record == Admission.Record
@@ -258,8 +263,6 @@ HotstringsTerminatorRecordCurrent(Admission) {
  * the given source, so what those writes stored survives the edit.
  */
 _HotstringsTerminatorSourceHoldsDisplayed(Source, Admission) {
-	if Source == Admission.Source
-		return true
 	for Record in HotstringsTerminatorRecordsResolve(TOML_ParseDocument(Source)).Records {
 		if Record.Key == Admission.Key
 			return Record.Char == Admission.Char && Record.Label == Admission.Label
@@ -268,15 +271,22 @@ _HotstringsTerminatorSourceHoldsDisplayed(Source, Admission) {
 	return false
 }
 
+/** The value of one field of an edit, which must be there and of the Kind asked for. */
+_HotstringsTerminatorRequested(Request, Field, Kind, Refusal) {
+	if !(Request is Map) || !Request.Has(Field) || !(Request[Field] is Kind)
+		throw TypeError(Refusal)
+	return Request[Field]
+}
+
 /** Builds a detached list edit; unknown fields and quarantined rows survive. */
 HotstringsTerminatorRecordPlan(Source, Operation) {
-	if !(Operation is Map) || !(Operation.Get("mode", 0) is String)
-		throw TypeError("A terminator edit requires an explicit operation map.")
+	RecordEditMode := _HotstringsTerminatorRequested(Operation, "mode", String,
+		"A terminator edit requires an explicit operation map.")
 	if Operation.Has("admission") {
 		Admission := Operation["admission"]
 		if !HotstringsTerminatorRecordCurrent(Admission)
-				|| (Operation["mode"] != "remove" && Operation["mode"] != "state")
-				|| Operation.Get("key", 0) !== Admission.Key
+				|| (RecordEditMode != "remove" && RecordEditMode != "state")
+				|| !Operation.Has("key") || Operation["key"] !== Admission.Key
 				|| !_HotstringsTerminatorSourceHoldsDisplayed(Source, Admission)
 			throw ValueError("The displayed terminator source owner changed before editing.")
 	}
@@ -291,19 +301,17 @@ HotstringsTerminatorRecordPlan(Source, Operation) {
 	Next := ManifestCloneValue(Stored)
 	States := ManifestCloneValue(Hotstrings.Get("terminator_states", _TOML_DocumentTable()))
 	HasStates := Hotstrings.Has("terminator_states")
-	RecordEditMode := Operation["mode"]
 	if RecordEditMode == "add" {
-		Record := ManifestCloneValue(Operation.Get("record", 0))
-		if !(Record is Map)
-			throw TypeError("Adding a terminator requires a record.")
-		Record["key"] := _HotstringsTerminatorFreshKey(Stored, States, Record.Get("key", 0))
+		Record := ManifestCloneValue(_HotstringsTerminatorRequested(Operation, "record", Map,
+			"Adding a terminator requires a record."))
+		Record["key"] := _HotstringsTerminatorFreshKey(Stored, States, Record.Get("key", ""))
 		; Add owns a new active slot, never an update of an existing key/state.
 		States[Record["key"]] := TOML_Bool(true), HasStates := true
 		Next.Push(Record)
 	} else if RecordEditMode == "upsert" {
-		Record := Operation.Get("record", 0)
-		if !(Record is Map) || !(Record.Get("key", 0) is String)
-			throw TypeError("A terminator edit requires a keyed record.")
+		KeyRefusal := "A terminator edit requires a keyed record."
+		Record := _HotstringsTerminatorRequested(Operation, "record", Map, KeyRefusal)
+		_HotstringsTerminatorRequested(Record, "key", String, KeyRefusal)
 		Selected := 0
 		for Entry in Before.Records
 			if Entry.Key == Record["key"]
@@ -316,9 +324,9 @@ HotstringsTerminatorRecordPlan(Source, Operation) {
 		} else
 			Next.Push(ManifestCloneValue(Record))
 	} else if RecordEditMode == "remove" {
-		RecordMemberKey := Operation.Get("key", 0), Selected := 0
-		if !(RecordMemberKey is String)
-			throw TypeError("Removing a terminator requires its exact key.")
+		RecordMemberKey := _HotstringsTerminatorRequested(Operation, "key", String,
+			"Removing a terminator requires its exact key.")
+		Selected := 0
 		for Entry in Before.Records
 			if Entry.Key == RecordMemberKey
 				Selected := Entry.Index
@@ -326,9 +334,11 @@ HotstringsTerminatorRecordPlan(Source, Operation) {
 			throw ValueError("The requested terminator has no admitted record owner.")
 		Next.RemoveAt(Selected)
 	} else if RecordEditMode == "state" {
-		RecordMemberKey := Operation.Get("key", 0), Enabled := Operation.Get("enabled", -1)
-		if !(RecordMemberKey is String) || !(Enabled is Integer) || (Enabled != 0 && Enabled != 1)
-			throw TypeError("A terminator state requires a key and strict Boolean.")
+		StateRefusal := "A terminator state requires a key and strict Boolean."
+		RecordMemberKey := _HotstringsTerminatorRequested(Operation, "key", String, StateRefusal)
+		Enabled := _HotstringsTerminatorRequested(Operation, "enabled", Integer, StateRefusal)
+		if Enabled != 0 && Enabled != 1
+			throw TypeError(StateRefusal)
 		Selected := 0
 		for Entry in Before.Records
 			if Entry.Key == RecordMemberKey
@@ -348,8 +358,7 @@ HotstringsTerminatorRecordPlan(Source, Operation) {
 	if RecordEditMode == "upsert" || RecordEditMode == "add" {
 		Admitted := false
 		for Entry in After.Records
-			if Entry.Key == Record["key"] && Entry.Char == Record.Get("char", "")
-					&& (RecordEditMode != "add" || Entry.Enabled)
+			if Entry.Key == Record["key"] && Record.Has("char") && Entry.Char == Record["char"]
 				Admitted := true
 		if !Admitted
 			throw ValueError("The proposed terminator record violates the catalogue policy.")
@@ -376,7 +385,7 @@ HotstringsTerminatorRecordPlan(Source, Operation) {
 	return { Content: Candidate, Settings: After }
 }
 
-/** Chooses a new exact key within the finite occupied-key cardinality bound. */
+/** Chooses a key no record, state or shipped delimiter holds: the preferred one, else it with a number. */
 _HotstringsTerminatorFreshKey(Stored, States, Preferred) {
 	global HSE_Terminators
 	if !_HotstringsTerminatorRecordDenseArray(Stored) || !(States is Map)
@@ -385,23 +394,19 @@ _HotstringsTerminatorFreshKey(Stored, States, Preferred) {
 		throw TypeError("Adding a terminator requires a nonempty preferred key.")
 	OccupiedKeys := Map()
 	for ExistingRecord in Stored {
-		if ExistingRecord is Map && ExistingRecord.Get("key", 0) is String
+		if ExistingRecord is Map && ExistingRecord.Has("key")
 			OccupiedKeys[ExistingRecord["key"]] := ExistingRecord["key"]
 	}
 	for ExistingStateKey in States
 		OccupiedKeys[ExistingStateKey] := ExistingStateKey
-	for PredefinedRecord in HSE_Terminators.all() {
-		if PredefinedRecord.Has("key")
-			OccupiedKeys[PredefinedRecord["key"]] := PredefinedRecord["key"]
-	}
-	; N occupied keys cannot cover N+1 distinct candidates. No random fallback,
-	; fixed retry ceiling or cached menu snapshot participates in this choice.
-	loop OccupiedKeys.Count + 1 {
+	for PredefinedRecord in HSE_Terminators.all()
+		OccupiedKeys[PredefinedRecord["key"]] := PredefinedRecord["key"]
+	; The occupied keys are finite and every candidate differs, so one is free.
+	loop {
 		CandidateKey := A_Index == 1 ? Preferred : Preferred . "_" . (A_Index - 1)
 		if !OccupiedKeys.Has(CandidateKey)
 			return CandidateKey
 	}
-	throw Error("The finite fresh terminator key proof was violated.")
 }
 
 /** Replaces only a direct list assignment or its complete table-array subtree. */
@@ -411,10 +416,10 @@ _HotstringsTerminatorRecordImage(Physical, Records, States, HasStates) {
 	if HasStates
 		Leaves .= "terminator_states = " . TOML_RenderValue(States) . "`n"
 	for PhysicalRecordRow in Physical {
-		Section := PhysicalRecordRow.Section == "" ? [] : TOML_ParseKeyPath(PhysicalRecordRow.Section, true)
+		Section := PhysicalRecordRow.Section == "" ? [] : TOML_ParseKeyPath(PhysicalRecordRow.Section)
 		Parts := Section.Clone()
 		if PhysicalRecordRow.Kind == "assignment" {
-			for StateMemberKey in TOML_ParseKeyPath(PhysicalRecordRow.Key, true)
+			for StateMemberKey in TOML_ParseKeyPath(PhysicalRecordRow.Key)
 				Parts.Push(StateMemberKey)
 			if Parts.Length == 1 && Parts[1] == "hotstrings" {
 				InlineChanges := Map()
@@ -470,7 +475,7 @@ HotstringsTerminatorRecordsEdit(Operation, Options := unset) {
 		Locator := Options.Get("locator", _PathsFile)
 		Port := Options.Get("port", 0)
 		ReloadFn := Options.Get("reload", ReloadPreservingSuspend)
-		Receipt := Map("status", "refused", "scope", "terminator_records")
+		Receipt := Map("status", "refused")
 		if TOML_WriteRefusal(Path) != "" {
 			Receipt["error"] := "source_write_refused"
 			LoggerError("HotstringsConfig", "Custom terminator editing refused a session-protected source.")
@@ -512,7 +517,7 @@ HotstringsTerminatorRecordsEdit(Operation, Options := unset) {
 		}
 		Refused(*) {
 			if Receipt["status"] != "pending"
-				return false
+				return
 			Retained := true
 			try Retained := Rollback()
 			finally {
@@ -565,11 +570,8 @@ HotstringsTerminatorRecordsEdit(Operation, Options := unset) {
  * @returns {Map} Key -> { Enabled, Consume }.
  */
 _HotstringsTerminatorDefaults() {
-	global HSE_Terminators
 	Defaults := Map()
-	for Definition in HSE_Terminators.all() {
-		if Definition.Get("type", "") == "separator" || !Definition.Has("key")
-			continue
+	for Definition in _HotstringsTerminatorShipped() {
 		Defaults[Definition["key"]] := { Enabled: !!Definition["default_enabled"], Consume: !!Definition["consume"] }
 	}
 	return Defaults
@@ -602,7 +604,6 @@ _HotstringsTerminatorBuiltinPlan(Owner, Changes) {
 			Wanted := Change[Field]
 			if !(Wanted is Integer) || (Wanted != 0 && Wanted != 1)
 				throw TypeError("A delimiter " . Field . " state is a strict Boolean.")
-			Wanted := !!Wanted
 			DefaultValue := Field == "enabled" ? Defaults[Key].Enabled : Defaults[Key].Consume
 			Section := "hotstrings." . Leaf
 			if Wanted == DefaultValue {
@@ -611,7 +612,7 @@ _HotstringsTerminatorBuiltinPlan(Owner, Changes) {
 					Stored[Field].Delete(Key)
 				}
 			} else if !Stored[Field].Has(Key) || Stored[Field][Key] != Wanted {
-				Updates.Push({ Section: Section, Key: Key, Value: TOML_Bool(Wanted ? 1 : 0) })
+				Updates.Push({ Section: Section, Key: Key, Value: TOML_Bool(Wanted) })
 				Stored[Field][Key] := Wanted
 			}
 			if Field == "enabled"
@@ -634,9 +635,7 @@ _HotstringsTerminatorPublishBuiltin(Owner, State, Stored) {
 	Strings := HotstringsTerminatorStrings()
 	HSE_WORD_TERMINATORS := Strings.Word
 	HSE_CONSUMED_DELIMITERS := Strings.Consumed
-	if IsSet(HSE_AdvanceRuntimeDecisionGeneration)
-		HSE_AdvanceRuntimeDecisionGeneration()
-	return 1
+	HSE_AdvanceRuntimeDecisionGeneration()
 }
 
 /**
@@ -648,7 +647,7 @@ _HotstringsTerminatorPublishBuiltin(Owner, State, Stored) {
  * @param {Func} NotifyFn Optional failure notifier seam.
  * @returns {Integer} 1 when persisted or already stored, otherwise 0.
  */
-HotstringsTerminatorBuiltinCommit(Changes, WriterFn := 0, NotifyFn := 0) {
+HotstringsTerminatorBuiltinCommit(Changes, WriterFn := unset, NotifyFn := unset) {
 	global ConfigurationFile, _HotstringsTerminatorRecords
 	Owner := _HotstringsTerminatorRecords
 	if !(Owner is Object) {
@@ -658,7 +657,7 @@ HotstringsTerminatorBuiltinCommit(Changes, WriterFn := 0, NotifyFn := 0) {
 	Plan := _HotstringsTerminatorBuiltinPlan(Owner, Changes)
 	if Plan.Updates.Length == 0
 		return 1
-	if !ConfigCommitUpdates(ConfigurationFile, Plan.Updates, "the word expander settings", WriterFn, NotifyFn,
+	if !ConfigCommitUpdates(ConfigurationFile, Plan.Updates, "the word expander settings", WriterFn?, NotifyFn?,
 			_HotstringsTerminatorPublishBuiltin.Bind(Owner, Plan.State, Plan.Stored))
 		return 0
 	; The file changed: record edits compare against its exact source. The reader
@@ -669,22 +668,21 @@ HotstringsTerminatorBuiltinCommit(Changes, WriterFn := 0, NotifyFn := 0) {
 		Owner.Source := Source
 	else
 		LoggerError("HotstringsConfig", "The delimiter source could not be re-read after the write.")
-	if IsSet(HSE_InvalidateRuntimeDecisionProjection)
-		HSE_InvalidateRuntimeDecisionProjection()
+	HSE_InvalidateRuntimeDecisionProjection()
 	return 1
 }
 
 /** Toggles one built-in delimiter entry by key. */
-HotstringsTerminatorToggle(Key, WriterFn := 0, NotifyFn := 0) {
+HotstringsTerminatorToggle(Key, WriterFn := unset, NotifyFn := unset) {
 	global _HotstringsTerminatorRecords
 	Owner := _HotstringsTerminatorRecords
 	if !(Owner is Object) || !Owner.Builtin.Has(Key)
 		return 0
-	return HotstringsTerminatorBuiltinCommit(Map(Key, Map("enabled", !Owner.Builtin[Key].Enabled)), WriterFn, NotifyFn)
+	return HotstringsTerminatorBuiltinCommit(Map(Key, Map("enabled", !Owner.Builtin[Key].Enabled)), WriterFn?, NotifyFn?)
 }
 
 /** Enables or disables every built-in delimiter; the user's own records are untouched. */
-HotstringsTerminatorSetAll(Enable, WriterFn := 0, NotifyFn := 0) {
+HotstringsTerminatorSetAll(Enable, WriterFn := unset, NotifyFn := unset) {
 	global _HotstringsTerminatorRecords
 	Owner := _HotstringsTerminatorRecords
 	if !(Owner is Object)
@@ -692,11 +690,11 @@ HotstringsTerminatorSetAll(Enable, WriterFn := 0, NotifyFn := 0) {
 	Changes := Map()
 	for Key in Owner.Builtin
 		Changes[Key] := Map("enabled", Enable ? 1 : 0)
-	return HotstringsTerminatorBuiltinCommit(Changes, WriterFn, NotifyFn)
+	return HotstringsTerminatorBuiltinCommit(Changes, WriterFn?, NotifyFn?)
 }
 
 /** Returns every built-in delimiter to its catalogue state and consumption. */
-HotstringsTerminatorRestoreBuiltin(WriterFn := 0, NotifyFn := 0) {
+HotstringsTerminatorRestoreBuiltin(WriterFn := unset, NotifyFn := unset) {
 	global _HotstringsTerminatorRecords
 	Owner := _HotstringsTerminatorRecords
 	if !(Owner is Object)
@@ -705,7 +703,7 @@ HotstringsTerminatorRestoreBuiltin(WriterFn := 0, NotifyFn := 0) {
 	Changes := Map()
 	for Key, Default in Defaults
 		Changes[Key] := Map("enabled", Default.Enabled ? 1 : 0, "consume", Default.Consume ? 1 : 0)
-	return HotstringsTerminatorBuiltinCommit(Changes, WriterFn, NotifyFn)
+	return HotstringsTerminatorBuiltinCommit(Changes, WriterFn?, NotifyFn?)
 }
 
 /**
@@ -717,69 +715,64 @@ HotstringsTerminatorRestoreBuiltin(WriterFn := 0, NotifyFn := 0) {
  * @param {String} LegacyConsumed Stored consumed_delimiters, "" when absent.
  * @returns {Integer} 1 when the leaves hold the choices, otherwise 0.
  */
-HotstringsTerminatorMigrateStrings(LegacyWord, LegacyConsumed, WriterFn := 0, NotifyFn := 0) {
-	global ConfigurationFile, _HotstringsTerminatorRecords, HSE_Terminators
+HotstringsTerminatorMigrateStrings(LegacyWord, LegacyConsumed, WriterFn := unset, NotifyFn := unset) {
+	global ConfigurationFile, _HotstringsTerminatorRecords
 	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
 	Owner := _HotstringsTerminatorRecords
 	if !(Owner is Object) {
 		LoggerError("HotstringsConfig", "Delimiter migration refused: the terminator owner is not initialized.")
 		return 0
 	}
-	Defaults := _HotstringsTerminatorDefaults()
 	Word := LegacyWord != "" ? LegacyWord : HSE_TerminatorDefaultWordDelimiters()
 	Consumed := LegacyConsumed != "" ? LegacyConsumed : HSE_TerminatorDefaultConsumedDelimiters()
-	Changes := Map(), Owned := ""
-	for Definition in HSE_Terminators.all() {
-		if Definition.Get("type", "") == "separator" || !Definition.Has("key")
-			continue
+	Changes := Map()
+	; The characters that need no new record: the shipped ones and the user's own.
+	KnownChars := Map()
+	for Definition in _HotstringsTerminatorShipped() {
 		Key := Definition["key"]
 		for Character in Definition["chars"]
-			Owned .= Character
+			KnownChars[Character] := Character
 		Change := Map()
 		if !Owner.Stored["enabled"].Has(Key)
 			Change["enabled"] := HSE_TerminatorEntryEnabled(Definition["chars"], Word) ? 1 : 0
 		if !Owner.Stored["consume"].Has(Key)
 			Change["consume"] := HSE_TerminatorAnyCharIn(Definition["chars"], Consumed) ? 1 : 0
-		if Change.Count
-			Changes[Key] := Change
+		Changes[Key] := Change
 	}
 	Plan := _HotstringsTerminatorBuiltinPlan(Owner, Changes)
 	Updates := Plan.Updates
 	; Every other character of the old string is a delimiter of the user's own.
-	RecordChars := Map()
 	for Record in Owner.Records
-		RecordChars[Record.Char] := Record.Char
+		KnownChars[Record.Char] := Record.Char
 	; Reserve the same raw record/state namespace as ordinary UI additions.
 	; Reconstruct it from the exact admitted source, including quarantined rows
 	; and future state leaves that do not appear in the effective projection.
 	Document := TOML_ParseDocument(Owner.Source)
 	Hotstrings := Document.Get("hotstrings", _TOML_DocumentTable())
-	Stored := (Hotstrings is Map) ? Hotstrings.Get("terminators", []) : 0
-	States := (Hotstrings is Map) ? Hotstrings.Get("terminator_states", _TOML_DocumentTable()) : 0
-	if !_HotstringsTerminatorRecordDenseArray(Stored) || !(States is Map) {
+	if !(Hotstrings is Map)
+			|| !_HotstringsTerminatorRecordDenseArray(Stored := Hotstrings.Get("terminators", []))
+			|| !((States := Hotstrings.Get("terminator_states", _TOML_DocumentTable())) is Map) {
 		LoggerError("HotstringsConfig", "Delimiter migration refused: the record/state namespace is not addressable.")
 		return 0
 	}
 	Next := ManifestCloneValue(Stored)
-	AddedCount := 0
 	for Character in _TextCodepoints(Word) {
-		if Character == "`r" || Character == "`n" || InStr(Owned, Character, true) || RecordChars.Has(Character)
+		if KnownChars.Has(Character)
 			continue
 		if !HotstringsTerminatorRecordCharacter(Character) {
 			LoggerWarn("HotstringsConfig", "A delimiter of the old word_delimiters string is not a single character and is dropped.")
 			continue
 		}
-		RecordChars[Character] := Character
+		KnownChars[Character] := Character
 		Key := _HotstringsTerminatorFreshKey(Next, States, "custom_" . Format("{:X}", Ord(Character)))
 		Next.Push(Map("key", Key, "char", Character,
-			"label", Character, "consume", TOML_Bool(InStr(Consumed, Character, true) ? 1 : 0)))
-		AddedCount += 1
+			"label", Character, "consume", TOML_Bool(InStr(Consumed, Character, true))))
 	}
-	if AddedCount
+	if Next.Length != Stored.Length
 		Updates.Push({ Section: "hotstrings", Key: "terminators", Value: Next })
 	if Updates.Length == 0
 		return 1
-	if !ConfigCommitUpdates(ConfigurationFile, Updates, "the word expander migration", WriterFn, NotifyFn)
+	if !ConfigCommitUpdates(ConfigurationFile, Updates, "the word expander migration", WriterFn?, NotifyFn?)
 		return 0
 	try {
 		Source := FSReadUtf8Exact(ConfigurationFile)

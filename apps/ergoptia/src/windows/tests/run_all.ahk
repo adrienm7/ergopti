@@ -666,6 +666,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/prefix/test_visible_suggestion_epoch.ahk
 #Include unit/hotstrings/engine/preview/test_index_covers_every_registration.ahk
 #Include unit/hotstrings/engine/preview/test_index_rules.ahk
+#Include unit/hotstrings/engine/preview/test_index_sources.ahk
 #Include unit/hotstrings/engine/preview/test_defers_to_engine.ahk
 #Include unit/hotstrings/engine/preview/test_no_repeat_preview.ahk
 #Include unit/hotstrings/engine/preview/test_shows.ahk
@@ -705,6 +706,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/test_terminator_records.ahk
 #Include unit/hotstrings/engine/catalogue/terminators/test_terminator_record_rules.ahk
 #Include unit/hotstrings/engine/catalogue/terminators/test_terminator_record_edits.ahk
+#Include unit/hotstrings/engine/catalogue/terminators/test_terminator_record_publication.ahk
 #Include unit/hotstrings/engine/catalogue/terminators/test_terminator_builtin_writes.ahk
 #Include unit/hotstrings/engine/catalogue/terminators/test_terminator_write_outcomes.ahk
 #Include unit/hotstrings/engine/catalogue/test_terminator_builtin_state.ahk
