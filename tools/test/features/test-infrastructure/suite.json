@@ -880,6 +880,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-file-header-lint.cjs"],
 			"repro": "npm run test:file-header-lint"
+		},
+		{
+			"id": "pinned-source-read",
+			"ordinal": 1004,
+			"name": "one definition of a pinned driver source read, on planted files",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-pinned-source-read.cjs"],
+			"repro": "npm run test:pinned-source-read"
 		}
 	]
 }

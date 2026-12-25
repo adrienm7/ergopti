@@ -48,20 +48,17 @@ const DRIVERS_REL = path.posix.dirname(SHARED_REL);
 // tokens. The package itself lies outside the driver tree.
 const KEYVIZ_COPIES = [
 	`${repoPaths.rel('lab.ui')}/keyviz.css`,
-	...require('../codegen/codegen-keyviz-bundle.cjs').BUNDLES.flatMap(({ output, style }) =>
-		style ? [output, style] : [output]
-	)
+	// A bundle without a stylesheet names none: no file is the undefined it lists.
+	...require('../codegen/codegen-keyviz-bundle.cjs').BUNDLES.flatMap(({ output, style }) => [
+		output,
+		style
+	])
 ];
 
 // A path matching one of these never counts: test fixtures (`tests/`, and the
 // shared Lua contract suites under `test/`), the archived layouts, vendored
 // third-party code and the keyviz copies.
-const EXCLUDED_PATHS = [
-	/(^|\/)tests?\//,
-	new RegExp(`^${DRIVERS_REL}/old/`),
-	/(^|\/)vendor\//,
-	...KEYVIZ_COPIES.map((copy) => new RegExp(`^${copy.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
-];
+const EXCLUDED_PATHS = [/(^|\/)tests?\//, new RegExp(`^${DRIVERS_REL}/old/`), /(^|\/)vendor\//];
 
 // How each scanned extension hides its comments. `quoted` languages open a
 // comment with `#` itself, so only a literal inside quotes can be a colour.
@@ -118,7 +115,7 @@ function stripComments(text, language) {
 	if (language === 'lua') {
 		out = out.replace(/--\[(=*)\[[\s\S]*?\]\1\]/g, keepLines).replace(/--[^\n]*/g, '');
 	}
-	if (language === 'ahk') out = out.replace(/(^|[ \t]);[^\n]*/gm, '$1');
+	if (language === 'ahk') out = out.replace(/(^|[ \t]);[^\n]*/gm, '');
 	return out;
 }
 
@@ -131,7 +128,7 @@ function stripComments(text, language) {
 function scanText(text, extension) {
 	const language = LANGUAGE_BY_EXTENSION.get(extension);
 	if (!language) throw new Error(`hex-colours: no scanning rule for "${extension}" files.`);
-	const code = stripComments(text.replace(/\r\n/g, '\n'), language);
+	const code = stripComments(text, language);
 	const pattern = language === 'quoted' ? QUOTED_HEX_LITERAL : HEX_LITERAL;
 	const found = [];
 	for (const match of code.matchAll(pattern)) {
@@ -140,6 +137,9 @@ function scanText(text, extension) {
 	}
 	return found;
 }
+
+/** The tracked paths of the driver tree do not fit the default 1 MiB. */
+const LISTING_BYTES = 64 * 1024 * 1024;
 
 /**
  * Lists the tracked files the scan covers.
@@ -150,13 +150,13 @@ function scannedFiles(root) {
 	const listed = execFileSync('git', ['ls-files', '-z', '--', DRIVERS_REL], {
 		cwd: root,
 		encoding: 'utf8',
-		maxBuffer: 64 * 1024 * 1024
+		maxBuffer: LISTING_BYTES
 	});
 	const files = listed
 		.split('\0')
-		.filter((file) => file !== '')
 		.filter((file) => LANGUAGE_BY_EXTENSION.has(path.posix.extname(file)))
 		.filter((file) => !EXCLUDED_PATHS.some((pattern) => pattern.test(file)))
+		.filter((file) => !KEYVIZ_COPIES.includes(file))
 		// A tracked file deleted in the working tree is not source any more.
 		.filter((file) => fs.existsSync(path.join(root, file)))
 		.sort();
@@ -240,7 +240,7 @@ function census(root) {
 function formatCensus(result) {
 	const areas = (byArea) =>
 		Object.entries(byArea)
-			.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+			.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 			.map(([area, count]) => `${area} ${count}`)
 			.join(', ');
 	const accentValues = [...new Set(result.accents.map((accent) => accent.value))].sort();
