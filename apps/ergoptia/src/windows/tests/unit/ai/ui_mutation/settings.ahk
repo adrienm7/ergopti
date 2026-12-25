@@ -24,3 +24,7 @@
 #Include settings/test_hotkeys_plan.ahk
 #Include settings/test_g2kill_identity.ahk
 #Include settings/test_g2kill_persist.ahk
+#Include settings/test_g4kill_menus.ahk
+#Include settings/test_g4kill_snapshots.ahk
+#Include settings/test_g4kill_prompts.ahk
+#Include settings/test_g4kill_predict.ahk
