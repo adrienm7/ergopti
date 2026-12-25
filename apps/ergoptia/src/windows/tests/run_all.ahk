@@ -789,6 +789,8 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_install_deadlines.ahk
 #Include unit/updater/engine/test_channel_bundle.ahk
 #Include unit/updater/engine/test_asset_signature.ahk
+#Include unit/updater/engine/test_asset_signature_refusals.ahk
+#Include unit/updater/engine/test_asset_signature_transport.ahk
 #Include unit/updater/engine/test_managed_failure.ahk
 #Include unit/updater/engine/test_release_install.ahk
 #Include unit/updater/engine/test_config_restore_custody.ahk
@@ -800,8 +802,10 @@ InstallSendNoOps()
 #Include meta/core/lifecycle/engine/shutdown/test_uninstall_shutdown_gate.ahk
 #Include meta/core/lifecycle/engine/shutdown/test_exit_retires_native_hooks.ahk
 #Include unit/updater/engine/test_channel_registry.ahk
+#Include unit/updater/engine/test_channel_registry_refusals.ahk
 #Include unit/updater/engine/test_minimum_system.ahk
 #Include unit/updater/engine/test_schedule_vectors.ahk
+#Include unit/updater/engine/test_schedule_refusals.ahk
 #Include unit/updater/engine/test_version_label_vectors.ahk
 #Include unit/updater/engine/test_last_check_vectors.ahk
 #Include unit/updater/engine/test_network_document_url.ahk

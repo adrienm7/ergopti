@@ -1,0 +1,17 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": [
+				"packages/services/updater/src/windows/**/*.ahk",
+				"{ergoptia.windows}/updater/ui/**/*.ahk"
+			],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/test_updater.ahk",
+				"{ergoptia.windows}/tests/unit/updater/**/*.ahk"
+			]
+		}
+	],
+	"equivalents": []
+}

@@ -1,0 +1,114 @@
+﻿; tests/support/updater/scripted_request.ahk
+
+; ==============================================================================
+; MODULE: Scripted Updater Request
+; DESCRIPTION:
+; What the updater's tests put in place of the network and of the log: a request
+; that answers what the test wrote, and a capture of the lines a call logs.
+;
+; FEATURES & RATIONALE:
+; 1. No byte leaves the machine: the double replaces the curl request the updater
+;    builds, so a download is the text the test chose.
+; 2. The double keeps what the updater asked for (address, budgets, owner), since
+;    a request without a deadline or without an owner is a defect of its own.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+; A curl request that never leaves the process.
+class ScriptedUpdaterRequest {
+	; @param Answer {Object} Status, Text, and optionally Sent, Arrives and EncodingValid.
+	__New(Answer) {
+		this.Answer := Answer
+		this.Status := Answer.Status
+		this.ResponseText := Answer.HasOwnProp("Text") ? Answer.Text : ""
+		this.ResponseEncodingValid := Answer.HasOwnProp("EncodingValid") ? Answer.EncodingValid : true
+		this.Arrives := Answer.HasOwnProp("Arrives") ? Answer.Arrives : true
+		this.Aborted := false
+		this.Sends := 0
+		this.Headers := Map()
+		this.OutputPath := ""
+	}
+
+	SetManagedRouting(SettingsReader := 0, OwnerCurrent := 0) {
+		this.SettingsReader := SettingsReader
+		this.OwnerCurrent := OwnerCurrent
+	}
+
+	SetDeadline(StartTick, TimeoutMs) {
+		this.DeadlineStart := StartTick
+		this.DeadlineMs := TimeoutMs
+	}
+
+	Open(Method, Url, Async := true) {
+		this.Method := Method
+		this.Url := Url
+		this.Async := Async
+	}
+
+	SetRequestHeader(Name, Value) => this.Headers[Name] := Value
+
+	SetTimeouts(Budgets*) => this.Timeouts := Budgets
+
+	SetOutputFile(Path) => this.OutputPath := Path
+
+	Send(Body := "") {
+		this.Sends += 1
+		if this.OutputPath != ""
+			FileAppend(this.ResponseText, this.OutputPath, "UTF-8-RAW")
+		return this.Answer.HasOwnProp("Sent") ? this.Answer.Sent : true
+	}
+
+	WaitForResponse(TimeoutSeconds := 0) => this.Arrives
+
+	Abort() => this.Aborted := true
+
+	_ManagedIsLive() => this.Arrives
+
+	_Remaining() => 1
+}
+
+; Runs Fn while every request the updater builds is Request.
+; @returns {Any} What Fn returned.
+ScriptedUpdaterRequest_Serve(Request, Fn) {
+	Had := CurlAsyncRequest.HasOwnProp("Call")
+	Saved := Had ? CurlAsyncRequest.GetOwnPropDesc("Call") : 0
+	CurlAsyncRequest.DefineProp("Call", {Call: (*) => Request})
+	try
+		return Fn.Call()
+	finally {
+		if Had
+			CurlAsyncRequest.DefineProp("Call", Saved)
+		else
+			CurlAsyncRequest.DeleteProp("Call")
+	}
+}
+
+; Runs Fn and returns the lines it logged, each as "[LEVEL] [module] text",
+; joined by line feeds. Nothing is folded and nothing reaches a file.
+; @param Fn {Func}
+; @returns {String}
+UpdaterLog_Of(Fn) {
+	global LOGGER_LOG_PATH, LOGGER_ERRORS_LOG_PATH, LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY
+	global _LOGGER_REPEAT_ENABLED, _LOGGER_TEST_SINK
+	Saved := {Path: LOGGER_LOG_PATH, Errors: LOGGER_ERRORS_LOG_PATH, Level: LOGGER_MIN_LEVEL,
+		Repeat: _LOGGER_REPEAT_ENABLED, Sink: _LOGGER_TEST_SINK}
+	Text := ""
+	Keep(Line) {
+		Text .= RegExReplace(Line, "^[^\[]*") . "`n"
+		; The next identical line is a line of its own, not a repeat.
+		_LOGGER_DEDUP_KEY := ""
+	}
+	try {
+		LOGGER_LOG_PATH := "", LOGGER_ERRORS_LOG_PATH := "", LOGGER_MIN_LEVEL := "TRACE"
+		_LOGGER_DEDUP_KEY := "", _LOGGER_REPEAT_ENABLED := false
+		_LoggerRefreshFastFlags()
+		_LOGGER_TEST_SINK := Keep
+		Fn.Call()
+	} finally {
+		LOGGER_LOG_PATH := Saved.Path, LOGGER_ERRORS_LOG_PATH := Saved.Errors, LOGGER_MIN_LEVEL := Saved.Level
+		_LOGGER_REPEAT_ENABLED := Saved.Repeat, _LOGGER_TEST_SINK := Saved.Sink
+		_LoggerRefreshFastFlags()
+	}
+	return Text
+}
