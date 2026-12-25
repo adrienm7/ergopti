@@ -472,6 +472,27 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "local _add_gen = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Lease numbers are only compared for equality with each other, so the starting value is free."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "_add_gen = _add_gen + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Leases only need to differ, and counting down gives distinct values too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "_add_gen = _add_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Leases only need to differ, and a step of two gives distinct values too."
 		}
 	]
 }

@@ -95,16 +95,14 @@ function M.new(ctx)
 	--- @return any clone
 	local clone_value = TableUtil.deep_copy_with_keys
 
-	--- Compares two normalized shortcut values without relying on table identity.
-	--- @param left table|boolean|nil First shortcut.
-	--- @param right table|boolean|nil Second shortcut.
+	--- Compares a saved shortcut with a normalized one without relying on table identity.
+	--- @param left any Saved shortcut, whose modifier list may be missing.
+	--- @param right table|nil Normalized shortcut.
 	--- @return boolean equal
 	local function shortcuts_equal(left, right)
 		if type(left) ~= "table" or type(right) ~= "table" then return left == right end
 		if left.key ~= right.key then return false end
-		if type(left.mods) ~= "table" or type(right.mods) ~= "table" then
-			return left.mods == right.mods
-		end
+		if type(left.mods) ~= "table" then return false end
 		if #left.mods ~= #right.mods then return false end
 		for index, modifier in ipairs(left.mods) do
 			if right.mods[index] ~= modifier then return false end
@@ -169,7 +167,7 @@ function M.new(ctx)
 
 	--- Releases one nested preference-restore fence.
 	local function close_restore_fence()
-		if restore_fence > 0 then restore_fence = restore_fence - 1 end
+		restore_fence = restore_fence - 1
 	end
 
 	--- Changes native delivery without publishing the record's callback gate.
@@ -178,7 +176,6 @@ function M.new(ctx)
 	--- @param label string Boundary label.
 	--- @return boolean settled
 	local function set_record_enabled(record, enabled, label)
-		if type(record) ~= "table" or record.handle == nil then return false end
 		return invoke_hotkey_boundary(label, Hotkeys.setEnabled, record.handle, enabled)
 	end
 
@@ -196,30 +193,23 @@ function M.new(ctx)
 			record.release_pending = Hotkeys.release_pending(record.handle) == true
 			return false
 		end
-		record.release_pending = nil
 		handle_records[record.handle] = nil
 		record.handle = nil
 		return true
 	end
 
 	--- Retains an inert record whose native release must be retried.
-	--- @param record table Owned record.
+	--- @param record table Owned record that release_record could not settle.
 	local function retain_cleanup_debt(record)
-		if type(record) ~= "table" or record.handle == nil or record.cleanup_queued then return end
-		record.committed = false
-		record.cleanup_queued = true
 		cleanup_debts[#cleanup_debts + 1] = record
 	end
 
 	--- Retries every inert candidate/retired handle before admitting new work.
 	--- @return boolean settled
 	local function settle_cleanup_debts()
-		if #cleanup_debts == 0 then return true end
 		local pending = {}
 		for _, record in ipairs(cleanup_debts) do
-			record.cleanup_queued = false
 			if not release_record(record, "Retained LLM shortcut cleanup") then
-				record.cleanup_queued = true
 				pending[#pending + 1] = record
 			end
 		end
@@ -281,17 +271,12 @@ function M.new(ctx)
 	--- @return boolean settled
 	local function restore_record(record, should_deliver)
 		if not record then return true end
-		if record.release_pending == true then return false end
+		record.committed = false
 		if should_deliver ~= true then
-			record.committed = false
 			return set_record_enabled(record, false, "LLM shortcut rollback disable")
 		end
-		if not set_record_enabled(record, true, "LLM shortcut rollback enable") then
-			record.committed = false
-			return false
-		end
-		record.committed = true
-		return true
+		record.committed = set_record_enabled(record, true, "LLM shortcut rollback enable")
+		return record.committed
 	end
 
 	--- Restores a rejected shortcut transition and retains unsettled compensation.
@@ -312,12 +297,10 @@ function M.new(ctx)
 			debt.restore_preference()
 		end
 
-		if debt.candidate then
-			if not release_record(debt.candidate, "LLM shortcut candidate rollback") then
-				retain_cleanup_debt(debt.candidate)
-			end
-			debt.candidate = nil
+		if not release_record(debt.candidate, "LLM shortcut candidate rollback") then
+			retain_cleanup_debt(debt.candidate)
 		end
+		debt.candidate = nil
 
 		if debt.old_restore then
 			if restore_record(debt.old_record, debt.old_should_deliver) then
@@ -440,11 +423,9 @@ function M.new(ctx)
 			return true
 		end
 
-		if profile_restore_debt ~= nil then
-			if set_profile_exact("Profile recovery", profile_restore_debt) ~= true then
-				return false
-			end
-			profile_restore_debt = nil
+		if profile_restore_debt ~= nil
+			and set_profile_exact("Profile recovery", profile_restore_debt) ~= true then
+			return false
 		end
 		profile_trigger_in_progress = true
 
@@ -509,10 +490,9 @@ function M.new(ctx)
 	--- @param spec table Slot-specific getters/setters and log label.
 	--- @param normalized table|nil Desired normalized shortcut.
 	--- @param callback function Candidate press callback.
-	--- @param opts table|nil Transition options.
+	--- @param opts table Transition options: activate, persist, bind.
 	--- @return boolean committed
 	local function apply_shortcut_transition(spec, normalized, callback, opts)
-		opts = type(opts) == "table" and opts or {}
 		if not settle_debts() then return false end
 		if restore_fence > 0 then
 			Logger.error(LOG, "%s refused while another exact shortcut transaction is unsettled.",
@@ -579,7 +559,7 @@ function M.new(ctx)
 			candidate = candidate,
 			old_preference = old_preference,
 			old_record = old_record,
-			old_restore = false,
+			old_restore = true,
 			old_should_deliver = old_record and old_record.committed == true or false,
 			menu = false,
 			persistence = false,
@@ -588,9 +568,7 @@ function M.new(ctx)
 
 		if old_record then
 			old_record.committed = false
-			debt.old_restore = true
 			if not set_record_enabled(old_record, false, spec.label .. " prior-owner suspension") then
-				recovery_debt = debt
 				restore_transition(debt)
 				return false
 			end
@@ -600,7 +578,6 @@ function M.new(ctx)
 		if opts.persist == true then
 			debt.persistence = true
 			if not persist_shortcuts(spec.label .. " preference commit") then
-				recovery_debt = debt
 				restore_transition(debt)
 				return false
 			end
@@ -609,7 +586,6 @@ function M.new(ctx)
 		if opts.persist == true then
 			debt.menu = true
 			if not refresh_menu(spec.label .. " menu refresh") then
-				recovery_debt = debt
 				restore_transition(debt)
 				return false
 			end
@@ -619,11 +595,9 @@ function M.new(ctx)
 			if old_record and not release_record(old_record, spec.label .. " prior-owner release") then
 				return false
 			end
-			debt.old_restore = false
 			if candidate then
 				spec.set_handle(candidate.handle)
 				candidate.committed = should_deliver
-				debt.candidate = nil
 			else
 				spec.set_handle(nil)
 			end
@@ -632,12 +606,11 @@ function M.new(ctx)
 			return true
 		end
 		if not finish_release() then
-			recovery_debt = debt
 			if old_record.release_pending == true then
 				-- Persistence and menu already acknowledged this candidate. The old
 				-- native owner is gone, so retain completion rather than re-enable it.
-				debt.old_restore = false
 				debt.finish_release = finish_release
+				recovery_debt = debt
 			else
 				restore_transition(debt)
 			end
@@ -725,7 +698,6 @@ function M.new(ctx)
 						end
 					end,
 				}
-				recovery_debt = debt
 				restore_transition(debt)
 				return nil
 			end
@@ -914,7 +886,7 @@ function M.new(ctx)
 			if inst.apply_llm_profile_shortcut(profile_id, shortcut.mods, shortcut.key,
 				{ persist = false }) ~= true then
 				settled = false
-			elseif get_profile_hks()[profile_id] ~= nil then
+			else
 				armed = armed + 1
 			end
 		end
@@ -935,8 +907,7 @@ function M.new(ctx)
 			local mods = type(shortcut) == "table" and shortcut.mods or nil
 			local key = type(shortcut) == "table" and shortcut.key or nil
 			if inst.apply_llm_profile_shortcut(profile_id, mods, key,
-				{ persist = false, bind = false }) ~= true
-				or get_profile_hks()[profile_id] ~= nil then
+				{ persist = false, bind = false }) ~= true then
 				settled = false
 			else
 				released = released + 1
@@ -952,7 +923,6 @@ function M.new(ctx)
 		if restore_fence > 0 or recovery_debt ~= nil or #cleanup_debts > 0
 			or profile_trigger_in_progress or profile_restore_debt ~= nil then return nil end
 		local function capture(handle)
-			if handle == nil then return false end
 			local record = handle_records[handle]
 			if not record or record.handle == nil then return nil end
 			return { mods = clone_value(record.mods), key = record.key, enabled = record.committed == true }
@@ -973,12 +943,12 @@ function M.new(ctx)
 	function inst.apply_configuration(snapshot)
 		if type(snapshot) ~= "table" or type(snapshot.llm_profile_shortcuts) ~= "table"
 			or restore_fence > 0 or not settle_debts() then return false end
-		local ids = {}
-		for id in pairs(get_profile_hks()) do ids[id] = true end
-		for id in pairs(snapshot.llm_profile_shortcuts) do ids[id] = true end
-		for id in pairs(ids) do
-			local entry = snapshot.llm_profile_shortcuts[id]
-			if entry ~= nil and entry ~= false and type(entry) ~= "table" then return false end
+		-- A live hotkey the snapshot does not name is released, like a false entry
+		local wanted = {}
+		for id in pairs(get_profile_hks()) do wanted[id] = false end
+		for id, entry in pairs(snapshot.llm_profile_shortcuts) do wanted[id] = entry end
+		for id, entry in pairs(wanted) do
+			if entry ~= false and type(entry) ~= "table" then return false end
 			if inst.apply_llm_profile_shortcut(id, type(entry) == "table" and entry.mods or nil,
 				type(entry) == "table" and entry.key or nil,
 				{ persist = false, activate = type(entry) == "table" and entry.enabled ~= false }) ~= true then return false end
