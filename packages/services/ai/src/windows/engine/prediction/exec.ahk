@@ -168,7 +168,7 @@ _LLM_Engine_RequestAcceptSourceForRender(RequestId := "") {
 	return Map(
 		"hwnd", Hwnd,
 		"control", ControlToken,
-		"request_id", Source.Get("request_id", 0),
+		"request_id", RequestId,
 		"app_name", Source.Get("app_name", "")
 	)
 }
@@ -188,7 +188,7 @@ _LLM_Engine_AppNameForAcceptSource(Source) {
 ; flat string array; the defensive type check keeps the hot path fail-closed if
 ; a future internal writer bypasses that boundary.
 _LLM_Engine_AppIsExcluded(AppId, Apps) {
-	if !(AppId is String) || AppId == ""
+	if !(AppId is String)
 		return true
 	if !(Apps is Array)
 		return true
@@ -393,8 +393,7 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 	backend_now := _LLM_Engine.Has("backend") ? _LLM_Engine["backend"] : "ollama"
 	if (backend_now = "ollama" and IsSet(LLM_OllamaAllowInference) and !LLM_OllamaAllowInference()) {
 		static _LLM_LastDeferLogTick := 0
-		; Wrap-safe tick delta: A_TickCount overflows at ~49.7 days
-		if (((A_TickCount - _LLM_LastDeferLogTick + 0x100000000) & 0xFFFFFFFF) > 5000) {
+		if TickElapsed(_LLM_LastDeferLogTick) > 5000 {
 			_LLM_LastDeferLogTick := A_TickCount
 			try LoggerInfo("LLM", "Ollama warmup in progress — prediction deferred (retry shortly).")
 		}
@@ -429,7 +428,6 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 		ConfigLeaf.NUM_PREDICTIONS,      request_n_predictions,
 		"temperature",          _LLM_Engine["temperature"] + 0.0,
 		ConfigLeaf.AUTO_RAISE_TEMP,      _LLM_Engine[ConfigLeaf.AUTO_RAISE_TEMP],
-		"language",             _LLM_Engine["language"],
 		; The user's llm_context_length. Omitting it is why the setting had no
 		; effect on the automatic path: the menu wrote it, the manual trigger
 		; shortcut honoured it, and every automatic prediction ignored it.
@@ -455,10 +453,8 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 			try LoggerWarn("LLM", "Prompt prediction dropped: the prompt '{1}' no longer exists.",
 				effective_profile_id)
 			if IsLive {
-				Receipt := Map("profile_id", effective_profile_id)
-				if Override[ConfigLeaf.NUM_PREDICTIONS] > 0
-					Receipt[ConfigLeaf.NUM_PREDICTIONS] := Override[ConfigLeaf.NUM_PREDICTIONS]
-				Decision := LLM_Live_Decide(LLM_Live_Config(), Receipt, _LLM_Engine["n_predictions"], profile)
+				Decision := LLM_Live_Decide(LLM_Live_Config(), Map("profile_id", effective_profile_id),
+					_LLM_Engine["n_predictions"], profile)
 				LLM_Engine_LiveStop(Decision["cause"])
 			}
 			return
@@ -493,7 +489,7 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 		max_tokens := LLM_Rewrite_MaxTokens(tail)
 	}
 
-	if (tail == "" or StrLen(tail) < 2) {
+	if StrLen(tail) < 2 {
 		try LoggerInfo("LLM", "Context too short — prediction skipped.")
 		return
 	}
@@ -580,7 +576,7 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 	; save energy). When it blocks, re-arm for the remaining gap so the next attempt
 	; fires at exactly the right moment instead of being lost. An explicit request
 	; is never held.
-	backend := _LLM_Engine.Has("backend") ? _LLM_Engine["backend"] : "ollama"
+	backend := backend_now
 	FloorDecision := _LLM_Engine_DispatchDecision(Override, A_TickCount)
 	if (FloorDecision["action"] == "defer") {
 		remaining := Max(1, FloorDecision["delay_ms"])
@@ -648,11 +644,8 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 	; and a streaming one (Ollama only; remote providers' streaming APIs
 	; have a different shape that the engine doesn't speak yet — same
 	; constraint as HS where the remote backend stays non-stream).
-	model_tag := ""
-	log_model := ""
 	; The API provider id, for the latency line only; "" for Ollama.
 	provider_id := ""
-	dispatch_fn := ""
 	dispatch_stream_fn := ""
 	; A rewrite is shown whole or not at all: a streamed partial is the raw
 	; "REWRITE: …" text, which carries no erasure and would be typed as is.
