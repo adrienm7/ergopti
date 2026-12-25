@@ -73,8 +73,10 @@ helpers.describe("synthetic mouse: a prepared event", function()
 	end)
 
 	helpers.it("sets no property the caller did not ask for", function()
-		with_mouse(nil, function(synthetic, built)
+		local asked = {}
+		with_mouse({ set = function(_, property) asked[#asked + 1] = property end }, function(synthetic, built)
 			synthetic.prepare_mouse_event("unit.click", DOWN, HERE, { phase = "down" })
+			assert_eq(asked, { Fixture.USER_DATA }, "Quartz is asked for the mark alone")
 			synthetic.prepare_mouse_event("unit.click", DOWN, HERE, { phase = "down", click_state = 1 })
 			assert_eq(built[1].properties, { [Fixture.USER_DATA] = World.tag_of(built[1]) }, "bare event")
 			assert_eq(built[2].properties[World.CLICK_STATE], 1, "a single click is a valid click state")

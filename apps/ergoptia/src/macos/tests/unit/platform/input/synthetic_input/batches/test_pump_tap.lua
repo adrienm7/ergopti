@@ -220,7 +220,9 @@ helpers.describe("synthetic input batches: a pump that dies between two batches"
 					if first_probe then first_probe = false; return native(self) end
 					return case.refuse()
 				end
+				local posted = world.fixture.trigger_posts
 				helpers.assert_eq(send(world), "failed", case.name .. ": the batch must fail")
+				helpers.assert_eq(world.fixture.trigger_posts, posted, case.name .. ": nothing is sent to a pump that is closing")
 				helpers.assert_true(#world.logged("error", case.cause) >= 1, case.name .. " must name its cause")
 				helpers.assert_eq(#world.fixture.taps, 1, case.name .. ": no second tap may be opened")
 				helpers.assert_eq(world.input.stats().pump_started, false,
