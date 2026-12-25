@@ -23,14 +23,16 @@ import java.util.Set;
 final class KeyboardView extends View {
     interface Host {
         void value(String v); void enter(); void back(); void move(int by); void tab(); void nextKeyboard(); void hide(); void word(); void emojis(); void list(); void settings();
-        void take(Hotstrings.Entry e);
+        void take(Hotstrings.Entry e); void tool(int i);
+        /** A key was tapped in the preview. */
+        void edit(String code);
     }
     private static final class Finger { Board.Key key; float x, y; boolean done, moved, inside; int typed; List<String> pick; int at; Runnable hold; RectF pop; }
 
     final Host host; private final Handler hand = new Handler(); private final float dp;
-    private Layout layout; private Board board; private boolean sym, compact; private float unit, rowH, side, gap; private final float bar;
+    private Layout layout; private Board board; private boolean sym, compact; String state = ""; private boolean bubble, still; private float unit, rowH, side, gap, shiftX; private final float bar;
     int shift, alt; private long shiftAt, altAt; String dead; List<Hotstrings.Entry> tips = new ArrayList<Hotstrings.Entry>();
-    private final List<RectF> tipBoxes = new ArrayList<RectF>(); private final RectF nameBox = new RectF(), gearBox = new RectF();
+    private final List<RectF> tipBoxes = new ArrayList<RectF>(), toolBoxes = new ArrayList<RectF>(); static final String[] TOOLS = { "Annuler", "Tout", "Copier", "Coller" }; private final RectF nameBox = new RectF(), gearBox = new RectF();
     private final Map<Integer, Finger> fingers = new HashMap<Integer, Finger>(); private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     int cBack, cInk; private int cKey, cFn, cDim, cHit, cEnter, cEnterInk; private Runnable repeat;
     private int HOT = 0xffff7a59, HOTINK = 0xff2b0d04; private float round, space, scale; private boolean second; private int solid;
@@ -53,15 +55,16 @@ final class KeyboardView extends View {
 
     private void build(int w) {
         if (layout == null || w == 0) return;
-        SharedPreferences s = prefs(); float wide = w / dp; String view = s.getString("view", "auto");
-        compact = view.equals("compact") || (view.equals("auto") && wide < 580);
-        side = Math.max(2, s.getInt("side", compact ? 3 : 8)) * dp;
-        float cut = wide >= 580 && !compact ? s.getInt("gap", 14) / 100f : 0;
-        gap = cut * 15 / (1 - cut);
-        board = compact ? Board.compact(layout, s.getBoolean("digits", true), sym, s.getString("rowCompact", Bottom.COMPACT)) : sym ? Board.compact(layout, false, true, "") : Board.iso(layout, gap, s.getBoolean("digits", true), s.getString("rowIso", Bottom.ISO));
-        unit = (w - 2 * side) / board.width;
+        SharedPreferences s = prefs(); boolean open = state.isEmpty() ? w / dp >= Store.WIDE : state.equals("open"); String e = open ? "Open" : "Fold", shape = s.getString("shape" + e, open ? "iso" : "compact");
+        compact = shape.equals("compact"); bubble = s.getBoolean("bubble", true); boolean digits = s.getBoolean("digits" + e, true);
+        side = s.getInt("side" + e, open ? 8 : 3) * dp;
+        float cut = compact ? 0 : s.getInt("gap" + e, open ? 14 : 0) / 100f, size = s.getInt("width" + e, 100) / 100f; int hand = s.getInt("hand" + e, 0);
+        gap = cut * 15 / (1 - cut); String row = s.getString("row" + e, open ? Bottom.ISO : Bottom.COMPACT);
+        board = compact || sym ? Board.compact(layout, digits, sym, row) : shape.equals("iso") || shape.equals("ansi") ? Board.iso(layout, gap, digits, row, shape.equals("ansi")) : Board.columns(layout, Store.board(getContext(), shape), cut * 12 / (1 - cut), digits, row);
+        float all = w - 2 * side, used = all * size; shiftX = hand == 1 ? 0 : hand == 2 ? all - used : (all - used) / 2; side += shiftX;
+        unit = used / board.width;
         float screen = getResources().getDisplayMetrics().heightPixels;
-        rowH = Math.min(s.getInt("height", 54) * dp, (screen * .52f - bar) / board.rows);
+        rowH = Math.min(s.getInt("height" + e, 54) * dp, (Math.max(screen * .55f, 260 * dp) - bar) / board.height());
         round = s.getInt("round", 8) * dp; space = s.getInt("space", 5) * dp / 2; scale = s.getInt("text", 100) / 100f; second = s.getBoolean("second", true); solid = s.getInt("solid", 100) * 255 / 100;
         boolean night = night(getContext());
         cBack = night ? 0xff1d1f22 : 0xffe4e7ec; cKey = night ? 0xff393b3e : 0xffffffff; cFn = night ? 0xff474a4c : 0xffcbd2dc; cInk = night ? 0xfff0f1f3 : 0xff17191c;
@@ -83,7 +86,7 @@ final class KeyboardView extends View {
     private int see(int c) { return (c & 0xffffff) | ((c >>> 24) * solid / 255) << 24; }
     @Override protected void onMeasure(int ws, int hs) {
         int w = MeasureSpec.getSize(ws); build(w);
-        setMeasuredDimension(w, board == null ? (int) bar : (int) (bar + board.rows * rowH + 8 * dp));
+        setMeasuredDimension(w, board == null ? (int) bar : (int) (bar + board.height() * rowH + 8 * dp));
     }
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) { build(w); }
 
@@ -112,7 +115,7 @@ final class KeyboardView extends View {
             int fill = k.kind == Board.STAR ? HOT : k.kind == Board.ENTER ? cEnter : k.kind == Board.CHAR || k.kind == Board.TEXT || k.kind == Board.SPACE ? cKey : cFn;
             int ink = k.kind == Board.STAR ? HOTINK : k.kind == Board.ENTER ? cEnterInk : cInk;
             if (on) { fill = cInk; ink = cBack; }
-            if (hit) fill = k.kind == Board.STAR ? 0xffffb39f : cHit;
+            if (hit && !still) fill = k.kind == Board.STAR ? 0xffffb39f : cHit;
             if (k.kind == Board.CHAR && v == null) fill = (fill & 0xffffff) | 0x55000000;
             p.setColor(on || hit ? fill : see(fill)); c.drawRoundRect(r, round, round, p);
             float x = r.centerX(), y = r.centerY(), w = r.width() - 4 * dp, big = Math.min(r.height() * .46f, 25 * dp) * scale;
@@ -131,6 +134,10 @@ final class KeyboardView extends View {
             if ((k.kind == Board.SHIFT && shift == 2) || (k.kind == Board.ALT && alt == 2)) { p.setColor(HOT); c.drawRect(r.left + 9 * dp, r.bottom - 7 * dp, r.right - 9 * dp, r.bottom - 4 * dp, p); }
         }
         for (Finger f : fingers.values()) if (f.pick != null) drawPick(c, f);
+            else if (bubble && !f.done && f.key.kind == Board.CHAR && value(f.key, lv) != null) {
+                box(f.key, r); float w = Math.max(r.width(), 50 * dp), x = Math.max(w / 2 + 2 * dp, Math.min(getWidth() - w / 2 - 2 * dp, r.centerX())), y = Math.max(0, r.top - 62 * dp);
+                RectF b = new RectF(x - w / 2, y, x + w / 2, y + 58 * dp); p.setColor(cInk); c.drawRoundRect(b, 12 * dp, 12 * dp, p); text(c, layout.show(value(f.key, lv)), x, b.centerY(), 30 * dp, w - 8 * dp, cBack, false);
+            }
     }
     private String label(int k) {
         switch (k) {
@@ -153,6 +160,13 @@ final class KeyboardView extends View {
             RectF r = new RectF(x, top, x + sw, bottom); p.setColor(see(cKey)); c.drawRoundRect(r, round, round, p);
             text(c, s, r.centerX(), r.centerY(), 14 * dp, sw, cInk, false); tipBoxes.add(r); x = r.right + 5 * dp;
         }
+        toolBoxes.clear();
+        if (tips.isEmpty() && !still) {
+            float room = (gearBox.left - x) / TOOLS.length, tw = Math.min(room - 5 * dp, 96 * dp);
+            if (tw > 40 * dp) for (int i = 0; i < TOOLS.length; i++) {
+                RectF r = new RectF(x, top, x + tw, bottom); text(c, TOOLS[i], r.centerX(), r.centerY(), 14 * dp, tw - 6 * dp, cDim, false); toolBoxes.add(r); x += tw + 5 * dp;
+            }
+        }
     }
     private void drawPick(Canvas c, Finger f) {
         float cell = 46 * dp, round = 10 * dp; RectF b = f.pop; p.setColor(cInk); c.drawRoundRect(b, round, round, p);
@@ -172,9 +186,17 @@ final class KeyboardView extends View {
         }
         return d < 26 * dp * 26 * dp ? best : null;
     }
-    private void buzz(int kind) { if (prefs().getBoolean("vibrate", true)) performHapticFeedback(kind, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING); }
+    private void buzz(int kind) {
+        if (prefs().getBoolean("sound", false)) ((android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE)).playSoundEffect(android.media.AudioManager.FX_KEYPRESS_STANDARD);
+        if (prefs().getBoolean("vibrate", true)) performHapticFeedback(kind, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING); }
 
+    /** A picture of the keyboard for the app's page: a tap on a key asks to change it. */
+    void preview(String state) { this.state = state; still = true; }
     @Override public boolean onTouchEvent(MotionEvent e) {
+        if (still) {
+            if (e.getActionMasked() == MotionEvent.ACTION_UP && board != null) { Board.Key k = find(e.getX(), e.getY()); if (k != null && k.kind == Board.CHAR) host.edit(k.code); else if (e.getY() < bar) host.list(); }
+            return true;
+        }
         int i = e.getActionIndex(), id = e.getPointerId(i);
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN: case MotionEvent.ACTION_POINTER_DOWN: down(id, e.getX(i), e.getY(i)); break;
@@ -195,7 +217,8 @@ final class KeyboardView extends View {
         if (y < bar) {
             buzz(HapticFeedbackConstants.KEYBOARD_TAP);
             if (nameBox.contains(x, y)) host.list(); else if (gearBox.contains(x, y)) host.settings();
-            else for (int i = 0; i < tipBoxes.size(); i++) if (tipBoxes.get(i).contains(x, y)) { host.take(tips.get(i)); break; }
+            else for (int i = 0; i < tipBoxes.size(); i++) if (tipBoxes.get(i).contains(x, y)) { host.take(tips.get(i)); return; }
+            for (int i = 0; i < toolBoxes.size(); i++) if (toolBoxes.get(i).contains(x, y)) { host.tool(i); return; }
             return;
         }
         final Finger f = new Finger(); f.key = find(x, y); f.x = x; f.y = y;

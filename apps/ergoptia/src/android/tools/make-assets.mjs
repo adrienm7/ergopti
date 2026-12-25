@@ -71,7 +71,19 @@ function layouts() {
 		return [layout.id, layout.name, layout.language ?? '', source];
 	});
 	fs.writeFileSync(path.join(ASSETS, 'index.json'), JSON.stringify(index));
+	boards(data.boards);
 	return index.length;
+}
+
+/** The column keyboards the app draws: « code x y row » per key, without the thumb keys. */
+function boards(all) {
+	const thumbs = 5;
+	const out = {};
+	for (const [id, board] of Object.entries(all))
+		out[id] = Object.entries(board.keys)
+			.filter(([code, key]) => key.row < thumbs && code !== 'Space')
+			.map(([code, key]) => [code, key.x, key.y, key.row].join(' '));
+	fs.writeFileSync(path.join(ASSETS, 'boards.json'), JSON.stringify(out));
 }
 
 const SHIPPED_ON = ['french_autocorrection', 'french_magickey', 'autocorrection', 'magic_key'];

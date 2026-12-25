@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 /** The settings and the files of the app. */
 final class Store {
@@ -24,6 +25,22 @@ final class Store {
         new Family("rolls", "Rolls", "Pensés pour Ergopti"), new Family("sfbs_reduction", "Moins de doigts répétés", "Pensé pour Ergopti"),
         new Family("distances_reduction", "Moins de distance", "Pensé pour Ergopti"), new Family("french_distancesreduction", "Suffixes français", "Pensés pour Ergopti") };
     private static final List<String> ON = Arrays.asList("french_autocorrection", "french_magickey", "autocorrection", "magic_key");
+
+    /** From this width in dp the screen counts as open. */
+    static final int WIDE = 580;
+    static final String[] SHAPES = { "iso", "ansi", "compact", "planck", "corne", "ergodox", "moonlander", "kinesis_advantage" };
+    static final String[] SHAPE_NAMES = { "ISO", "ANSI", "Compact (lettres seules)", "Orthogonal, Planck 4 × 12", "Colonnes décalées, Corne", "ErgoDox", "Moonlander", "Kinesis Advantage" };
+    private static JSONObject boards;
+    /** The keys of a column keyboard: code, x, y, row. */
+    static String[][] board(Context c, String id) {
+        try {
+            if (boards == null) boards = new JSONObject(asset(c, "boards.json"));
+            JSONArray a = boards.getJSONArray(id); String[][] r = new String[a.length()][];
+            for (int i = 0; i < r.length; i++) r[i] = a.getString(i).split(" ");
+            return r;
+        } catch (IOException e) { throw new IllegalStateException("board " + id, e); }
+        catch (JSONException e) { throw new IllegalStateException("board " + id, e); }
+    }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("clavier", Context.MODE_PRIVATE); }
     static boolean family(Context c, String id) { return prefs(c).getBoolean("family_" + id, ON.contains(id)); }
@@ -39,10 +56,21 @@ final class Store {
 
     static Layout layout(Context c) {
         String id = prefs(c).getString("layout", "ergopti");
-        try { return Layout.parse(id, asset(c, "layouts/" + id + ".json")); }
+        try {
+            Layout l = Layout.parse(id, asset(c, "layouts/" + id + ".json")); JSONObject own = own(c, id);
+            for (java.util.Iterator<String> i = own.keys(); i.hasNext(); ) {
+                String k = i.next(); JSONArray a = own.getJSONArray(k); String[] v = new String[4];
+                for (int j = 0; j < 4; j++) v[j] = a.isNull(j) ? null : a.getString(j);
+                l.rows.put(k, v); if (v[2] != null) l.altgr = true;
+            }
+            return l;
+        }
         catch (IOException e) { throw new IllegalStateException("layout " + id, e); }
         catch (JSONException e) { throw new IllegalStateException("layout " + id, e); }
     }
+
+    /** The keys the user changed in a layout: code → four levels. */
+    static JSONObject own(Context c, String id) { try { return new JSONObject(prefs(c).getString("own_" + id, "{}")); } catch (JSONException e) { throw new IllegalStateException("own keys of " + id, e); } }
 
     /** Every layout: the last ones used first, then French, then the others, by name. */
     static List<Item> items(Context c) {

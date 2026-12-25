@@ -28,7 +28,7 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
 
     @Override public void onCreate() { super.onCreate(); Store.prefs(this).registerOnSharedPreferenceChangeListener(this); }
     @Override public void onDestroy() { Store.prefs(this).unregisterOnSharedPreferenceChangeListener(this); super.onDestroy(); }
-    @Override public void onSharedPreferenceChanged(SharedPreferences p, String key) { if (!"last".equals(key) && !"lastEmoji".equals(key)) { if (key == null || key.equals("layout") || key.equals("mine") || key.startsWith("family_")) dirty = true; if (view != null && isInputViewShown()) refresh(); } }
+    @Override public void onSharedPreferenceChanged(SharedPreferences p, String key) { if (!"last".equals(key) && !"lastEmoji".equals(key)) { if (key == null || key.equals("layout") || key.equals("mine") || key.startsWith("own_") || key.startsWith("family_")) dirty = true; if (view != null && isInputViewShown()) refresh(); } }
 
     private void load() { if (dirty || layout == null) { layout = Store.layout(this); hot = Store.hotstrings(this); dirty = false; if (view != null) view.setLayout(layout); } }
     private void refresh() { load(); view.requestLayout(); view.rebuild(); fond.refresh(view.cBack); auto(); tips(); view.invalidate(); }
@@ -117,6 +117,11 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
         put(b.length() - i, ""); done();
     }
     @Override public void move(int by) { last = null; for (int i = 0; i < Math.abs(by); i++) sendDownUpKeyEvents(by < 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT); }
+    @Override public void tool(int i) {
+        InputConnection c = getCurrentInputConnection(); if (c == null) return; last = null;
+        c.performContextMenuAction(new int[] { android.R.id.undo, android.R.id.selectAll, android.R.id.copy, android.R.id.paste }[i]);
+    }
+    @Override public void edit(String code) { }
     @Override public void tab() { last = null; sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB); done(); }
     @Override public void take(Hotstrings.Entry e) { last = null; put(current().length(), e.output + " "); done(); }
 
@@ -157,7 +162,7 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
     @Override public void close() { closeList(); done(); }
     @Override public void erase() { back(); }
     /** Everything has the height of the keys, or a background would fill the screen. */
-    private static final class Frame extends FrameLayout {
+    static final class Frame extends FrameLayout {
         Frame(android.content.Context c) { super(c); }
         @Override protected void onMeasure(int w, int h) {
             View keys = getChildAt(1); keys.measure(w, h);
