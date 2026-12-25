@@ -164,12 +164,26 @@ const second = { places: again.places, patterns, exists: folders(after), late: t
 const late = (text) => rewriteFile(text, 'kit/box/a.cjs', 'kit/box/one/a.cjs', second);
 assert.equal(late(`require('${UP}/${UP}/lib/u.cjs')`), `require('${UP}/${UP}/lib/u.cjs')`);
 assert.equal(late(`require('${UP}/lib/v.cjs')`), `require('${UP}/${UP}/lib/v.cjs')`);
+// Written from the new folder, before the file it names moved in its turn.
+assert.equal(late(`require('${UP}/x-list.json')`), `require('${UP}/lists/x-list.json')`);
 assert.equal(late("join(__dirname, 'x-list.json')"), `join(__dirname, '${UP}/lists/x-list.json')`);
 assert.equal(
 	rewriteFile('kit/box/x-list.json', 'main.cjs', 'main.cjs', { ...second, late: false }),
 	'kit/box/lists/x-list.json',
 	'a file moved by a * row keeps its old name known'
 );
+
+// kit/box/lists.cjs went into the folder that has its name: that name is the folder's now.
+const same = planSplit(parseMap('kit/box/lists.cjs\tkit/box/lists/lists.cjs\n'), [
+	'kit/box/lists/lists.cjs'
+]).places;
+const settled = { places: same, patterns: rootedPatterns(same, ids), exists: () => false };
+for (const text of [
+	'kit/box/lists/lists.cjs',
+	'{kit.box}/lists/lists.cjs',
+	"rel('kit.box', 'lists', 'lists.cjs')"
+])
+	assert.equal(rewriteFile(text, 'main.cjs', 'main.cjs', settled), text);
 
 // Names a script may build go to a person, and so does a pattern over an emptied folder.
 const names = new Map([['a.cjs', 'kit/box/one']]);

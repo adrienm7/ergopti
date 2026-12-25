@@ -29,6 +29,22 @@ const LONGEST_FOLDER = 80;
 /** What a reference may leave out of a script's name. */
 const IMPLIED_EXTENSIONS = ['.cjs', '.js', '.mjs', '.json'];
 
+const targets = new WeakMap();
+/**
+ * The folders the moved files went to, with those above them. One may have the name
+ * of a moved file without its extension: kit/box.cjs, and kit/box/ after the split.
+ * @param {Map<string, string>} places Old to new.
+ * @returns {Set<string>}
+ */
+function foldersOf(places) {
+	if (targets.has(places)) return targets.get(places);
+	const folders = new Set();
+	for (const to of places.values())
+		for (let dir = posix.dirname(to); dir !== '.'; dir = posix.dirname(dir)) folders.add(dir);
+	targets.set(places, folders);
+	return folders;
+}
+
 /**
  * Finds a moved file from a reference that may omit its extension.
  * @param {Map<string, string>} places Old to new.
@@ -37,6 +53,7 @@ const IMPLIED_EXTENSIONS = ['.cjs', '.js', '.mjs', '.json'];
  */
 function placeOf(places, old) {
 	if (places.has(old)) return places.get(old);
+	if (foldersOf(places).has(old)) return null;
 	for (const extension of IMPLIED_EXTENSIONS) {
 		const to = places.get(old + extension);
 		if (to) return to.slice(0, -extension.length);
@@ -247,8 +264,13 @@ function climbFromPython(text, depth) {
 function rewriteRelative(text, oldFile, newFile, places, exists, late) {
 	const oldDir = posix.dirname(oldFile);
 	const newDir = posix.dirname(newFile);
+	// A file an earlier run moved already writes its links from its new folder.
+	const followed = (chain) => {
+		const next = late && placeOf(places, posix.join(newDir, chain));
+		return next ? spelled(posix.relative(newDir, next), chain) : null;
+	};
 	const point = (chain, anchored = false) =>
-		repoint(chain, oldDir, newDir, places, exists, late, anchored);
+		followed(chain) || repoint(chain, oldDir, newDir, places, exists, late, anchored);
 	const dirname =
 		/(__dirname|import\.meta\.dirname|fileURLToPath\(import\.meta\.url\)\)|os\.path\.dirname\(os\.path\.abspath\(__file__\)\))((?:\s*,\s*(['"])(?:(?!\3)[^\\\n])*\3)+)/g;
 	const held = [];
