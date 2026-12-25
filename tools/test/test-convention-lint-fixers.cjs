@@ -14,7 +14,10 @@
 const assert = require('node:assert/strict');
 
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { LUA, OK, banner, lint, plant, rule } = require('./lib/convention-lint-fixture.cjs');
+const { main } = require('../lint/lint-conventions.js');
+const { LUA, OK, banner, plant, rule, runner } = require('./lib/convention-lint-fixture.cjs');
+
+const lint = runner(main);
 
 const blank = (count) => '\n'.repeat(count);
 

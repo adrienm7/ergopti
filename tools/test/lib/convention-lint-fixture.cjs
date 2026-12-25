@@ -5,7 +5,8 @@
  * MODULE: Convention Lint Fixture
  * DESCRIPTION:
  * A planted checkout that follows every convention, the banners it is written
- * with, and a run of the lint that keeps what it prints.
+ * with, and a run of the lint that keeps what it prints. Each test passes the
+ * lint in: a fixture that loaded it would hide it from the read recorder.
  * ==============================================================================
  */
 
@@ -15,7 +16,6 @@
 require('./isolated-git-env.cjs').isolateProcessGitEnv();
 
 const { rel } = require('../../lib/repo-paths.cjs');
-const { main } = require('../../lint/lint-conventions.js');
 
 const SHARED = rel('ergoptia.shared');
 const SMALL = { ahk: ['win'], lua: ['lua'], toml: ['{ergoptia.shared}'] };
@@ -30,19 +30,21 @@ const banner = (marker, title, equals) => {
 };
 
 /** Runs the lint on the planted checkout; returns its status, output and warnings. */
-function lint(root, ...argv) {
-	const given = typeof argv[0] === 'object' ? argv.shift() : {};
-	const printed = [];
-	const warned = [];
-	const { log, warn } = console;
-	console.log = (line) => printed.push(line);
-	console.warn = (line) => warned.push(line.replace(/^ {2}WARN {2}/, ''));
-	try {
-		return { status: main(argv, { root, scans: SMALL, ...given }), printed, warned };
-	} finally {
-		Object.assign(console, { log, warn });
-	}
-}
+const runner =
+	(main) =>
+	(root, ...argv) => {
+		const given = typeof argv[0] === 'object' ? argv.shift() : {};
+		const printed = [];
+		const warned = [];
+		const { log, warn } = console;
+		console.log = (line) => printed.push(line);
+		console.warn = (line) => warned.push(line.replace(/^ {2}WARN {2}/, ''));
+		try {
+			return { status: main(argv, { root, scans: SMALL, ...given }), printed, warned };
+		} finally {
+			Object.assign(console, { log, warn });
+		}
+	};
 
 /** A checkout that follows every convention. */
 function plant({ write, git }) {
@@ -58,4 +60,4 @@ function plant({ write, git }) {
 
 const OK = 'lint-conventions: OK — no violations found.';
 
-module.exports = { AHK, LUA, OK, SHARED, SMALL, banner, lint, plant, rule };
+module.exports = { AHK, LUA, OK, SHARED, SMALL, banner, plant, rule, runner };
