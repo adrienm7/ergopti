@@ -1028,6 +1028,7 @@ _LLM_Deps_State := "ready"
 #Include unit/metrics/engine/journal/test_sql_write_compensation.ahk
 #Include unit/metrics/engine/journal/test_flush_retry.ahk
 #Include unit/metrics/engine/journal/test_ledger_row_format.ahk
+#Include unit/metrics/engine/journal/test_row_cuts.ahk
 #Include unit/metrics/engine/journal/test_owner.ahk
 #Include unit/metrics/engine/journal/test_owner_validation.ahk
 #Include unit/metrics/engine/journal/test_scope.ahk
@@ -1723,6 +1724,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/ergonomics/test_walker_histogram_partitions.ahk
 #Include unit/metrics/engine/journal/test_sql.ahk
 #Include unit/metrics/engine/journal/test_sql_literal_controls.ahk
+#Include unit/metrics/engine/journal/test_event_rows.ahk
 #Include unit/metrics/engine/privacy/test_text_cipher.ahk
 #Include unit/metrics/engine/privacy/test_vault.ahk
 #Include unit/metrics/engine/privacy/test_transfer.ahk
