@@ -3,10 +3,11 @@
 ; ==============================================================================
 ; MODULE: Typography, The Same On The Three Systems
 ; DESCRIPTION:
-; 382 odd texts typed key by key: quotes, apostrophes, signs, code, pauses and
+; 460 odd texts typed key by key: quotes, apostrophes, signs, code, pauses and
 ; Backspaces in any order. Each row of the file is the text, the settings, the
 ; screen and the edits the shared Lua rules of macOS and Linux gave for it. They
-; were picked among 60,000 random texts for the different paths they take there.
+; were picked among 60,000 random texts for the different paths they take there;
+; the last 78 were written or picked for one rule each.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -24,7 +25,7 @@
 _TSL_SameAsLua() {
 	Data := _TypographyJson("\hotstrings\data\typography.json")
 	Rows := JsonParse(FileRead(A_ScriptDir . "\fixtures\hotstrings\typography_texts.json", "UTF-8"))
-	AssertEqual(382, Rows.Length)
+	AssertEqual(460, Rows.Length)
 	for Row in Rows {
 		Trace := [], Edits := ""
 		Screen := _TypographyReplay(Data, Row[1], Row[2], Trace)
@@ -45,3 +46,45 @@ _TSL_Refused() {
 	AssertExact("Error: Typography: unknown language FR.", _EXP_Answer(Typography_New.Bind(Data, Settings)))
 }
 Test("typography: rules that are not whole are refused (typography-odd-texts)", _TSL_Refused)
+
+; What a second apostrophe at the same place gives after Between(Engine) ran.
+_TSL_Again(Between) {
+	Engine := Typography_New(_TypographyJson("\hotstrings\data\typography.json"),
+		{ Language: "fr", Apostrophe: true, Quotes: true, Spaces: true, Ellipsis: true, Dashes: true })
+	AssertExact("’", Typography_Typed(Engine, "'", "l", true).Insert)
+	Between(Engine)
+	Edit := Typography_Typed(Engine, "'", "l", true)
+	return IsObject(Edit) ? Edit.Insert : Edit
+}
+
+_TSL_Undone() {
+	AssertExact("", _TSL_Again((Engine) => Typography_Undone(Engine, "'")), "what Backspace gave back stays as typed")
+	AssertExact("’", _TSL_Again((Engine) => Typography_Undone(Engine, '"')), "another text was undone")
+	AfterAKey(Engine) {
+		Typography_Typed(Engine, "a", "l’", true)
+		Typography_Undone(Engine, "'")
+	}
+	AssertExact("’", _TSL_Again(AfterAKey), "the edit is no longer the last key")
+	AfterAReset(Engine) {
+		Typography_Forget(Engine)
+		Typography_Undone(Engine, "'")
+	}
+	AssertExact("’", _TSL_Again(AfterAReset), "the caret went elsewhere")
+}
+Test("typography: only the last edit, undone, is left alone (typography-odd-texts)", _TSL_Undone)
+
+_TSL_Forgets() {
+	Long := ""
+	loop 80
+		Long .= "mot "
+	Closes(Between) {
+		Engine := Typography_New(_TypographyJson("\hotstrings\data\typography.json"),
+			{ Language: "fr", Apostrophe: true, Quotes: true, Spaces: true, Ellipsis: true, Dashes: true })
+		Typography_Typed(Engine, '"', "", true)
+		Between(Engine)
+		return IsObject(Typography_Typed(Engine, '"', Long . "fin", true))
+	}
+	AssertTrue(Closes((*) => 0), "the quotation opened before a long text is closed")
+	AssertFalse(Closes(Typography_Forget), "none is open in the text the caret went to")
+}
+Test("typography: a quotation left behind is not closed elsewhere (typography-odd-texts)", _TSL_Forgets)
