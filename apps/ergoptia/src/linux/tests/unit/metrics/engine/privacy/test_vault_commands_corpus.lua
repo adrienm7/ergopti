@@ -12,3 +12,4 @@ local aes = require("tests.support.metrics.native_aes")
 
 require("tests.lua.metrics.vault_commands_contract").register(helpers,
 	{ aes = aes, random = require("core.crypto.engine.random_source").bytes })
+require("tests.lua.metrics.vault_refusals_contract").register(helpers)
