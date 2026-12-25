@@ -43,30 +43,6 @@
 			"repro": "npm run test:automation-query-ci-publisher"
 		},
 		{
-			"id": "js-0007",
-			"ordinal": 19,
-			"name": "dev156 qualification deferrals retain full default execution and strict accounting",
-			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-dev-release-qualification.cjs"],
-			"repro": "npm run test:dev-release-qualification"
-		},
-		{
-			"id": "js-0008",
-			"ordinal": 20,
-			"name": "macOS launch qualification retains strict source and lifecycle evidence",
-			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-launch-qualification.cjs"],
-			"repro": "node tools/test/test-macos-launch-qualification.cjs"
-		},
-		{
-			"id": "js-0009",
-			"ordinal": 21,
-			"name": "macOS launch qualification models restore environment and owned resources",
-			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-launch-qualification-lifetime.cjs"],
-			"repro": "node tools/test/test-macos-launch-qualification-lifetime.cjs"
-		},
-		{
 			"id": "js-0010",
 			"ordinal": 22,
 			"name": "source toolchain admission preserves genuine compiler, headers and checkout",

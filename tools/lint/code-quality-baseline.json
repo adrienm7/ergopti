@@ -13035,12 +13035,6 @@
 			"import_cycle": 1,
 			"long_file": 9
 		},
-		"tools/ci/dev-release-qualification.cjs": {
-			"complex_function": 4,
-			"import_cycle": 1,
-			"long_file": 6,
-			"long_function": 3
-		},
 		"tools/ci/download-sites.cjs": {
 			"complex_function": 1,
 			"dead_export": 1
@@ -13054,7 +13048,6 @@
 		"tools/ci/macos-stage-roles.cjs": {
 			"complex_function": 1,
 			"dead_export": 1,
-			"import_cycle": 1,
 			"long_file": 5,
 			"long_function": 1
 		},
@@ -13333,8 +13326,7 @@
 		},
 		"tools/diagnostics/managed_http_pac_xctest_evidence.cjs": {
 			"complex_function": 2,
-			"duplicate_block": 5,
-			"import_cycle": 1,
+			"duplicate_block": 4,
 			"long_function": 1
 		},
 		"tools/diagnostics/native_daemon_log_xctest_evidence.cjs": {
@@ -13371,7 +13363,7 @@
 		},
 		"tools/diagnostics/native_pac_source_evidence.cjs": {
 			"complex_function": 2,
-			"duplicate_block": 6,
+			"duplicate_block": 5,
 			"long_function": 1
 		},
 		"tools/diagnostics/owned_program_xctest_notice.cjs": {
@@ -13383,9 +13375,7 @@
 			"duplicate_block": 2
 		},
 		"tools/diagnostics/swift_xctest_evidence.cjs": {
-			"complex_function": 3,
-			"import_cycle": 1,
-			"long_file": 2,
+			"complex_function": 2,
 			"long_function": 2
 		},
 		"tools/diagnostics/test_windows_group7_trace.cjs": {
@@ -13774,9 +13764,6 @@
 		"tools/test/fixtures/archive-contract-filesystem.cjs": {
 			"long_function": 1
 		},
-		"tools/test/fixtures/ci-scoped-full-branches.cjs": {
-			"long_function": 1
-		},
 		"tools/test/fixtures/common-unit-admission-controls.cjs": {
 			"long_file": 1,
 			"long_function": 1
@@ -13959,9 +13946,8 @@
 			"long_function": 1
 		},
 		"tools/test/linux-ci-evidence.cjs": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"dead_export": 1,
-			"long_file": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-feature-parity.cjs": {
@@ -14044,7 +14030,7 @@
 			"long_function": 1
 		},
 		"tools/test/run-linux-window-switch-receipts.cjs": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"dead_export": 1,
 			"long_function": 2
 		},
@@ -14235,20 +14221,19 @@
 			"long_function": 1
 		},
 		"tools/test/test-ci-full-default.cjs": {
-			"complex_function": 3,
+			"complex_function": 1,
 			"duplicate_block": 2,
-			"long_file": 12,
-			"long_function": 1
+			"long_file": 2
 		},
 		"tools/test/test-ci-pipeline-wiring.cjs": {
 			"complex_function": 13,
-			"long_file": 95,
+			"long_file": 92,
 			"long_function": 13
 		},
 		"tools/test/test-ci-release-reruns.cjs": {
 			"complex_function": 1,
-			"long_file": 23,
-			"long_function": 3
+			"long_file": 21,
+			"long_function": 2
 		},
 		"tools/test/test-click-lock-fix.cjs": {
 			"duplicate_block": 1
@@ -14291,10 +14276,6 @@
 			"duplicate_block": 3,
 			"long_file": 29,
 			"long_function": 4
-		},
-		"tools/test/test-dev-release-qualification.cjs": {
-			"long_file": 14,
-			"long_function": 1
 		},
 		"tools/test/test-dev-tool-paths.cjs": {
 			"long_function": 1
@@ -14401,7 +14382,7 @@
 		},
 		"tools/test/test-homebrew-cask.cjs": {
 			"duplicate_block": 8,
-			"long_file": 14,
+			"long_file": 13,
 			"long_function": 6
 		},
 		"tools/test/test-hotstring-catalogue-collisions.cjs": {
@@ -14590,8 +14571,7 @@
 		},
 		"tools/test/test-linux-ci-evidence.cjs": {
 			"complex_function": 1,
-			"long_file": 30,
-			"long_function": 1
+			"long_file": 30
 		},
 		"tools/test/test-linux-dev-script.cjs": {
 			"duplicate_block": 1
@@ -14741,13 +14721,6 @@
 		"tools/test/test-macos-dev-app-script.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/test/test-macos-dev-qualification-deferral.cjs": {
-			"complex_function": 4,
-			"duplicate_block": 2,
-			"import_cycle": 1,
-			"long_file": 13,
-			"long_function": 4
-		},
 		"tools/test/test-macos-field-run-contract.cjs": {
 			"duplicate_block": 3,
 			"long_file": 10,
@@ -14759,8 +14732,14 @@
 		"tools/test/test-macos-native-pac-qualification.cjs": {
 			"complex_function": 1,
 			"import_cycle": 1,
-			"long_file": 1,
-			"long_function": 2
+			"long_function": 1
+		},
+		"tools/test/test-macos-native-selectors.cjs": {
+			"complex_function": 3,
+			"duplicate_block": 2,
+			"import_cycle": 1,
+			"long_file": 8,
+			"long_function": 3
 		},
 		"tools/test/test-macos-opaque-network-admission.cjs": {
 			"complex_function": 1,
@@ -15019,8 +14998,8 @@
 		},
 		"tools/test/test-release-body-sections.cjs": {
 			"complex_function": 1,
-			"long_file": 8,
-			"long_function": 4
+			"long_file": 6,
+			"long_function": 2
 		},
 		"tools/test/test-release-install-contract.cjs": {
 			"duplicate_block": 1
@@ -15156,9 +15135,7 @@
 			"complex_function": 1
 		},
 		"tools/test/test-swift-xctest-evidence.cjs": {
-			"complex_function": 1,
-			"long_file": 13,
-			"long_function": 3
+			"long_file": 6
 		},
 		"tools/test/test-tap-hold-key-catalog-single-source.cjs": {
 			"complex_function": 3,

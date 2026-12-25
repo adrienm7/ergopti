@@ -11,7 +11,7 @@ const { cleanTranscript, evaluate: fullEvaluate } = require('./swift_xctest_evid
 const { readBoundedRegular } = require('./native_pac_source_evidence.cjs');
 const { sourceReceipt: trackedSourceReceipt } = require('./item36_xctest_evidence.cjs');
 const { context } = require('./native_daemon_log_xctest_evidence.cjs');
-const { parseClosedJson } = require('../ci/dev-release-qualification.cjs');
+const { parseClosedJson } = require('../lib/closed-json.cjs');
 const METHODS = Object.freeze({
 	LoggerDatagramWorkerTests: Object.freeze([
 		'testAcceptedRecordFansOutOnceAndDuplicateOnlyAcknowledges',
@@ -62,14 +62,12 @@ const NAMES = Object.freeze(
 const FILTER = "--filter '(^|[.])(LoggerDatagramWorkerTests|OwnedLogDirectoryTests)([/.]|$)'";
 const INPUTS = Object.freeze([
 	'.github/workflows/ci-macos.yml',
-	'.github/ci/dev_release_qualification_exceptions.json',
-	'.github/ci/stable_release_qualification_exception.json',
 	'tools/diagnostics/native_logger_regression_xctest_evidence.cjs',
 	'tools/diagnostics/native_daemon_log_xctest_evidence.cjs',
 	'tools/diagnostics/swift_xctest_evidence.cjs',
 	'tools/diagnostics/native_pac_source_evidence.cjs',
 	'tools/diagnostics/item36_xctest_evidence.cjs',
-	'tools/ci/dev-release-qualification.cjs',
+	'tools/lib/closed-json.cjs',
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift',
 	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift',

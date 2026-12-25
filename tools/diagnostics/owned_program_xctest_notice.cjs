@@ -3,12 +3,7 @@
 'use strict';
 
 const fs = require('node:fs');
-const {
-	cleanTranscript,
-	evaluate,
-	readPacQualification,
-	readBrewQualification
-} = require('./swift_xctest_evidence.cjs');
+const { cleanTranscript, evaluate } = require('./swift_xctest_evidence.cjs');
 
 // Fixed reviewed inventory, deliberately independent of source discovery/generation.
 const EXPECTED = Object.freeze([
@@ -75,7 +70,7 @@ function empty(reason) {
 	};
 }
 
-function judge(verdict, transcript, admission = null, brewAdmission = null) {
+function judge(verdict, transcript) {
 	const result = empty('invalid-evidence');
 	if (
 		!verdict ||
@@ -101,14 +96,7 @@ function judge(verdict, transcript, admission = null, brewAdmission = null) {
 	result.script = verdict.script_status;
 	result.capture = verdict.tee_status;
 	result.collector = verdict.exit_status;
-	const parsed = evaluate(
-		transcript,
-		verdict.script_status,
-		verdict.tee_status,
-		undefined,
-		admission,
-		brewAdmission
-	);
+	const parsed = evaluate(transcript, verdict.script_status, verdict.tee_status);
 	const sameSummary =
 		(verdict.summary === null && parsed.summary === null) ||
 		(verdict.summary &&
@@ -118,10 +106,6 @@ function judge(verdict, transcript, admission = null, brewAdmission = null) {
 			));
 	if (
 		!sameSummary ||
-		JSON.stringify(verdict.qualification) !== JSON.stringify(parsed.qualification) ||
-		JSON.stringify(verdict.brew_qualification) !== JSON.stringify(parsed.brew_qualification) ||
-		JSON.stringify(verdict.owned_runtime_qualification) !==
-			JSON.stringify(parsed.owned_runtime_qualification) ||
 		verdict.complete !== parsed.complete ||
 		verdict.exit_status !== parsed.exit_status ||
 		verdict.failures.length !== parsed.failures.length ||
@@ -171,29 +155,23 @@ function judge(verdict, transcript, admission = null, brewAdmission = null) {
 		result.ordering === 0 &&
 		[...receipts.values()].every((receipt) => receipt.starts === 1 && receipt.passed === 1);
 	result.root_qualified =
-		parsed.qualification === undefined &&
-		parsed.brew_qualification === undefined &&
-		parsed.owned_runtime_qualification === undefined &&
-		parsed.exit_status === 0;
+		parsed.complete &&
+		parsed.script_status === 0 &&
+		parsed.tee_status === 0 &&
+		parsed.exit_status === 0 &&
+		parsed.failures.length === 0;
 	result.reason = result.own_qualified ? 'own-receipts-complete' : 'own-receipts-incomplete';
 	return result;
 }
 
 function main(args = process.argv.slice(2), log = console.log) {
 	let result = empty('input-unavailable');
-	const validArgs =
-		args.length === 3 ||
-		([5, 7].includes(args.length) &&
-			args[3] === '--pac-qualification-receipt' &&
-			(args.length === 5 || args[5] === '--brew-qualification-receipt'));
-	const sha = validArgs && /^[0-9a-f]{40}$/.test(args[2]) ? args[2] : 'unknown';
+	const sha = args.length === 3 && /^[0-9a-f]{40}$/.test(args[2]) ? args[2] : 'unknown';
 	if (sha !== 'unknown') {
 		try {
 			result = judge(
 				JSON.parse(fs.readFileSync(args[0], 'utf8')),
-				fs.readFileSync(args[1], 'utf8'),
-				args.length >= 5 ? readPacQualification(args[4]) : null,
-				args.length === 7 ? readBrewQualification(args[6]) : null
+				fs.readFileSync(args[1], 'utf8')
 			);
 		} catch {
 			result = empty('invalid-evidence');

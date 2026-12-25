@@ -87895,7 +87895,7 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 1111,
+			"value": 1108,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
@@ -87911,7 +87911,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2716,
+			"value": 2715,
 			"unit": null
 		},
 		"counts.ui_languages.count": {
