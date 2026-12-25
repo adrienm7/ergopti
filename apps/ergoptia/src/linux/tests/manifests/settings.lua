@@ -20,6 +20,7 @@ return {
 	"tests.unit.apps.test_desktop_opener_mutation",
 	"tests.unit.apps.test_desktop_opener_worker_mutation",
 	"tests.unit.apps.test_dialogs_strings_mutation",
+	"tests.unit.apps.test_encryptor_write_close",
 	"tests.unit.apps.test_parameter_mutation",
 	"tests.unit.apps.test_program_provider_picker_mutation",
 	"tests.unit.apps.test_program_providers_mutation",
