@@ -99,32 +99,32 @@ helpers.describe("typing dashboard requests: export and purge", function()
 	end
 end)
 
-helpers.describe("typing dashboard requests: cache reset", function()
-	--- Counts snapshot unlinks while the scenario runs.
-	local function with_removals(during, scenario)
-		Page.run(function(desk)
-			local original, removals = os.remove, {}
-			os.remove = function(path)
-				removals[#removals + 1] = path
-				if during then during(desk, #removals) end
-				return true
-			end
-			local ok, err = xpcall(function() scenario(desk, removals) end, debug.traceback)
-			os.remove = original
-			if not ok then error(err, 0) end
-		end)
-	end
-
-	local function reset(desk, id) desk.post({ action = "clear_cache", reset_id = id }) end
-
-	local function cleared(desk)
-		local total = 0
-		for _, line in ipairs(desk.info) do
-			if line == "Caches cleared by user reset." then total = total + 1 end
+--- Counts snapshot unlinks while the scenario runs.
+local function with_removals(during, scenario)
+	Page.run(function(desk)
+		local original, removals = os.remove, {}
+		os.remove = function(path)
+			removals[#removals + 1] = path
+			if during then during(desk, #removals) end
+			return true
 		end
-		return total
-	end
+		local ok, err = xpcall(function() scenario(desk, removals) end, debug.traceback)
+		os.remove = original
+		if not ok then error(err, 0) end
+	end)
+end
 
+local function reset(desk, id) desk.post({ action = "clear_cache", reset_id = id }) end
+
+local function cleared(desk)
+	local total = 0
+	for _, line in ipairs(desk.info) do
+		if line == "Caches cleared by user reset." then total = total + 1 end
+	end
+	return total
+end
+
+helpers.describe("typing dashboard requests: cache reset", function()
 	helpers.it("answers a repeated request without deleting again, and ignores an older one", function()
 		with_removals(nil, function(desk, removals)
 			reset(desk, 2)
@@ -151,7 +151,9 @@ helpers.describe("typing dashboard requests: cache reset", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("typing dashboard requests: a reset superseded or unheard", function()
 	helpers.it("lets a newer reset made during the deletion alone answer the page", function()
 		with_removals(function(desk, removal)
 			if removal == 1 then reset(desk, 2) end

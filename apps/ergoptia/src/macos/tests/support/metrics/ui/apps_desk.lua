@@ -14,8 +14,8 @@ local Json = require("core.text.engine.json")
 
 local M = {}
 
-M.CONFIG_DIR = "/virtual/config/"
-M.CACHE_MARK = "ergopti_metrics_apps_cache"
+local CONFIG_DIR = "/virtual/config/"
+local CACHE_MARK = "ergopti_metrics_apps_cache"
 M.DAY = "2026-09-01"
 
 local OWNERS = {
@@ -69,7 +69,7 @@ local function install_files(desk)
 		read_with_status = function(path, on_error)
 			if desk.on_read then desk.on_read(path, on_error) end
 			local content = desk.categories
-			if path:find(M.CACHE_MARK, 1, true) then content = desk.cache end
+			if path:find(CACHE_MARK, 1, true) then content = desk.cache end
 			if content == nil then return nil, "absent" end
 			return content, "ok"
 		end,
@@ -227,7 +227,7 @@ end
 --- A fresh desk holding one day of history for one application.
 local function new_desk()
 	return {
-		config_dir = M.CONFIG_DIR, categories = '{"Code":{"score":1,"type":"Work"}}', cache = nil,
+		config_dir = CONFIG_DIR, categories = '{"Code":{"score":1,"type":"Work"}}', cache = nil,
 		category_writes = 0, cache_writes = {}, timers = {}, evaluations = {}, views = {}, choosers = {},
 		prompts = {}, answers = {}, alerts = {}, logs = {}, icons = {}, icon_lookups = 0,
 		revision = 1, complete = true, manifest_reads = 0, subscriptions = 0, released = 0,
@@ -238,7 +238,7 @@ end
 --- Captures the disk cache the dashboard writes, leaving other files alone.
 local function intercept_cache_writes(desk, original_open)
 	return function(path, mode)
-		if not tostring(path):find(M.CACHE_MARK, 1, true) then return original_open(path, mode) end
+		if not tostring(path):find(CACHE_MARK, 1, true) then return original_open(path, mode) end
 		local file = {}
 		function file:write(body)
 			if desk.cache_write then return desk.cache_write(self, body) end

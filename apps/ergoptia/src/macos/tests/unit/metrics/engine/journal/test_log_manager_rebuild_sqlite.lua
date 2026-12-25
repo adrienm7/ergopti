@@ -161,7 +161,6 @@ end
 if arg and arg[0] and arg[0]:match('test_log_manager_rebuild_sqlite%.lua$') then child(); return end
 
 local helpers = require('tests.helpers')
-local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')
 helpers.describe('a fresh cache rebuilt from the ledger on real SQLite', function()
  helpers.it('counts each row once, replaces every derived table and rereads for a new key', function()
@@ -183,10 +182,7 @@ with tempfile.TemporaryDirectory(prefix='rebuild-ledger-') as tmp:
  assert r['new_keys']==0 and r['marks']==0,('a new key rebuilds the totals',r)
 print('PASS')
 ]]
-  local lua = os.getenv('LUA') or arg[-1]
-  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root())
-   .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
-  local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
-  helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS\n')
+  require('tests.support.metrics.python_fixture').assert_script(script,
+   { helpers.driver_root(), os.getenv('LUA') or arg[-1], source }, 'PASS\n')
  end)
 end)

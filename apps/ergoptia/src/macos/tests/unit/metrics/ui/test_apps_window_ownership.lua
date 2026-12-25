@@ -98,6 +98,9 @@ helpers.describe("apps dashboard window: closing", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("apps dashboard window: its callback release", function()
 	helpers.it("refuses to close or reopen from inside its own callback release", function()
 		Desk.load(function(dashboard, desk)
 			local answers = {}
