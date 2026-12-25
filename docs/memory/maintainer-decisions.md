@@ -3586,7 +3586,7 @@ The French sticky-modifier labels say « rémanent »: `📌 Maj rémanente`,
 the delay strings say « modificateur rémanent ». Other Latin-script locales keep
 their own wording. Since 2026-11-03 each `sg_actions.sticky_<mods>` value is a
 template (`📌 {1} rémanents`) whose `{1}` the modifiers fill from the key name
-table on the platform that shows it (`_shared/shortcuts/engine/actions/sticky_label.lua`,
+table on the platform that shows it (`packages/features/actions/src/common/engine/actions/sticky_label.lua`,
 Win and Alt on Windows); keep the gender and number agreement in the template.
 The French rows of
 `_shared/tests/corpus/menus/script_action_original_catalogue_projection.json`

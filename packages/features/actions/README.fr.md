@@ -2,14 +2,14 @@
 
 # @ergopti/actions
 
-<!-- translates: 0 -->
+<!-- translates: e56b4bc8db89 -->
 
 Exécute les actions que lance un raccourci, un geste, une touche maintenue ou un hotstring : fenêtres, son et vidéo,
 captures d’écran, texte, applications et commandes.
 
 ## Rôle
 
-<!-- translates: 0 -->
+<!-- translates: 40f4bfa81df9 -->
 
 Une action est une chose que l’application sait faire : déplacer une fenêtre, baisser le son, lire le texte d’une zone
 de l’écran, ouvrir le chemin sélectionné, lancer une commande. L’utilisateur l’attribue à une touche, à un geste ou à
@@ -31,7 +31,7 @@ montage, que `npm run gen` et le hook pre-commit réécrivent.
 
 ## API publique
 
-<!-- translates: 0 -->
+<!-- translates: 500acbd94715 -->
 
 Le point d’entrée public est `src/common/engine/actions/catalogue.lua`, la liste des actions que lisent les pilotes Lua. La
 partie propre à chaque pilote est dans `src/<os>/engine/` et `src/<os>/adapters/`. Les copies Lua
@@ -39,14 +39,14 @@ qu’écrivent les générateurs sont dans `_generated/common/`.
 
 ## Données
 
-<!-- translates: 0 -->
+<!-- translates: 1e6d62f02a41 -->
 
 Le module n’a pas de données propres : `catalog/`, qui est un paquet à part, nomme les actions et les systèmes qui les
 proposent.
 
 ## Tests
 
-<!-- translates: 0 -->
+<!-- translates: c47222272684 -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -60,7 +60,7 @@ dans son dossier `tests/` et s’exécutent sur son propre système.
 
 ## Comment ajouter…
 
-<!-- translates: 0 -->
+<!-- translates: a8337e08b5ad -->
 
 - Ce que fait une action sur un système : modifier sa fonction dans `src/<os>/engine/`, puis son cas dans les tests de
   ce pilote.

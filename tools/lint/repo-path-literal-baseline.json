@@ -2,8 +2,8 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2189,
-		"total": 10249,
-		"slash": 8793,
+		"total": 10248,
+		"slash": 8792,
 		"hop": 951,
 		"piecewise": 466,
 		"backslash": 39
@@ -983,9 +983,6 @@
 		"apps/ergoptia/src/macos/diagnostics/engine/field_run/field_run.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/gestures/engine/actions.lua": {
-			"slash": 2
-		},
 		"apps/ergoptia/src/macos/hotstrings/ui/hotstring_editor/init.lua": {
 			"slash": 1
 		},
@@ -1065,12 +1062,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/pyproject.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/mouse_control.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/text.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/shortcuts/engine/keyboard_shortcuts.lua": {
@@ -1421,9 +1412,6 @@
 		"apps/ergoptia/src/windows/gestures/adapters/raw_touchpad.ahk": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/gestures/engine/actions.ahk": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/windows/gestures/engine/config.ahk": {
 			"slash": 1
 		},
@@ -1518,9 +1506,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/windows/settings/engine/migration/migrate.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/adapters/mouse_control.ahk": {
 			"slash": 2
 		},
 		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.c": {
@@ -1961,6 +1946,21 @@
 		},
 		"packages/analysis/optimizer/src/common/optimizer_core.js": {
 			"slash": 2
+		},
+		"packages/features/actions/src/macos/adapters/mouse_control.lua": {
+			"slash": 1
+		},
+		"packages/features/actions/src/macos/engine/actions.lua": {
+			"slash": 2
+		},
+		"packages/features/actions/src/macos/engine/shortcuts/text.lua": {
+			"slash": 1
+		},
+		"packages/features/actions/src/windows/adapters/mouse_control.ahk": {
+			"slash": 2
+		},
+		"packages/features/actions/src/windows/engine/actions.ahk": {
+			"slash": 1
 		},
 		"packages/features/apps/catalog/common/app_cloner/families.json": {
 			"slash": 1
@@ -3050,7 +3050,7 @@
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/codegen/codegen-adapter-errors.cjs": {
 			"slash": 1
