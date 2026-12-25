@@ -246,3 +246,33 @@ from its own last green since 2026-12-23). Over the 30
 finished dev pushes from 2026-12-20 14:13 to 2026-12-22 11:38 no lane had one:
 Common, Windows and Linux had a real red in all 30, macOS in 26. Seven runs
 lacked a machine for at least one job; it was the only red of macOS in four.
+
+## Measured: thirty dev runs since the narrowing (2026-12-22 21:25 to 2026-12-24 11:01)
+
+Every dev run finished in that window, first attempts only, from the first job
+started to the last one ended.
+
+| Runs                 | Count | Wall clock, median (range) | Runner minutes, median |
+| -------------------- | ----: | -------------------------: | ---------------------: |
+| before (16 December) |     2 |                     70 min |                    575 |
+| with the site chain  |     9 |             52 min (42-65) |                    487 |
+| without it           |    21 |             40 min (25-63) |                    268 |
+| all                  |    30 |             42 min (25-65) |                    278 |
+
+| Lane    | Ran in | End, median | Runner minutes, median | Ended last in |
+| ------- | -----: | ----------: | ---------------------: | ------------: |
+| Common  |     30 |      22 min |                     48 |             9 |
+| macOS   |     30 |      40 min |                     54 |            16 |
+| Linux   |     28 |      27 min |                     84 |             1 |
+| Windows |     27 |      29 min |                    103 |             4 |
+
+- **The site chain is what narrowing saves.** Left out of 21 runs of 30, it halves
+  the runner minutes. Common ends at 52 min with it and at 20 without.
+- **A native lane is rarely left out:** Windows three times, Linux twice, macOS
+  never. A dev push carries the commits of several sessions, and one shared file
+  is enough to run all three. A skipped lane shows when a push is small.
+- **macOS ends last without the site chain** (15 runs of 21). Its later stages waited
+  for its Apple silicon cells, which queue longest; the lane that builds and launches
+  on Intel outside a release leaves them beside the stages. Measure it once dev has it.
+- **All thirty were red,** so nothing here says what a green run costs, and the
+  release checks of a skipped lane have not run to their end yet.

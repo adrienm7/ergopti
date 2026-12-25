@@ -216,7 +216,7 @@ Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, Erg
 
 ### lab
 
-The layout workshop of the app window and of the site's /lab page: it assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page. (app, `@ergopti/lab`)
+The layout workshop of the app window and of the site's /lab page. It assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page. (app, `@ergopti/lab`)
 
 - The module: [`apps/lab`](../apps/lab)
 - Change the Lab's layout editor page: [`apps/lab/src/web/layout_editor/editor_page.js`](../apps/lab/src/web/layout_editor/editor_page.js)

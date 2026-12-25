@@ -28,7 +28,7 @@ const zlib = require('node:zlib');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { shared } = require('../lib/paths.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { LAB_PAGES, localePacks } = require('../build/site-locale-packs.cjs');
 
@@ -51,7 +51,7 @@ const framed = new Set(
 		Array.from(
 			fs
 				.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8')
-				.matchAll(/_shared\/ui\/([a-z_]+)\/index\.html'/g),
+				.matchAll(/<LabTool [^>]*folder="([a-z_]+)"/g),
 			(match) => match[1]
 		)
 	)

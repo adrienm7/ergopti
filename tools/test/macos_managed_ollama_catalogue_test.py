@@ -170,6 +170,23 @@ class PortableCatalogue(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.admit(reused_commit="a" * 40)
 
+    def test_only_a_stable_release_refuses_a_reused_archive(self):
+        def admit(release, channel, commit):
+            return CATALOGUE.admit_reuse(
+                SimpleNamespace(
+                    release=release, release_channel=channel, reused_arm64_commit=commit
+                )
+            )
+
+        commit = "a" * 40
+        for release, channel in ((False, "dev"), (False, "main"), (True, "dev")):
+            with self.subTest(release=release, channel=channel):
+                self.assertEqual(admit(release, channel, commit), commit)
+        for release, channel, refused in ((True, "main", commit), (False, "dev", "abc")):
+            with self.subTest(release=release, refused=refused), self.assertRaises(ValueError):
+                admit(release, channel, refused)
+        self.assertEqual(admit(True, "main", ""), "")
+
     def test_a_reused_commit_refuses_the_archive_of_this_one(self):
         with self.assertRaises(ValueError):
             self.admit(reused_commit="a" * 40)

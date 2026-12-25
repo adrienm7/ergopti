@@ -6,8 +6,8 @@
 			"id": "js-0031",
 			"ordinal": 43,
 			"name": "domain pipeline (manifest, parity, ports, schema, read-sites, drift)",
-			"cmd": "npm",
-			"args": ["run", "--silent", "build:domain"],
+			"cmd": "node",
+			"args": ["tools/test/run-writer-in-private-copy.cjs", "build-domain.cjs"],
 			"repro": "npm run build:domain"
 		},
 		{
@@ -57,7 +57,7 @@
 			"ordinal": 252,
 			"name": "generator registry runs (npm run gen: every declared output is produced)",
 			"cmd": "node",
-			"args": ["tools/build/gen-all.cjs"],
+			"args": ["tools/test/run-writer-in-private-copy.cjs"],
 			"repro": "npm run gen",
 			"requires": ["makensis"]
 		},

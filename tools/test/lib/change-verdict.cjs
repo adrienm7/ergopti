@@ -51,9 +51,18 @@ const BASE_WORKTREE_FOLDER = path.join('.claude', 'worktrees');
  * @param {(names: string[]) => {name: string, why: string}[]} input.missing Missing prerequisites.
  * @param {((ids: string[]) => string[])|null} input.retry Re-runs ids alone; returns the still red.
  * @param {(ids: string[]) => {failed: string[], unknown: string[]}} input.baseline Runs ids on the base.
- * @returns {{environment: object[], passedAlone: string[], preExisting: string[], blocking: string[]}}
+ * @param {() => string[]} [input.changedFiles] Tracked files changed since the gates
+ *   started (watchTrackedFiles): a pass on such a tree says nothing about the commit.
+ * @returns {{environment: object[], passedAlone: string[], preExisting: string[], blocking: string[], changedFiles: string[]}}
  */
-function classifyFailures({ failed, requiresOf, missing, retry, baseline }) {
+function classifyFailures({
+	failed,
+	requiresOf,
+	missing,
+	retry,
+	baseline,
+	changedFiles = () => []
+}) {
 	const environment = [];
 	const remaining = [];
 	for (const id of failed) {
@@ -61,16 +70,54 @@ function classifyFailures({ failed, requiresOf, missing, retry, baseline }) {
 		if (absent.length > 0) environment.push({ id, missing: absent });
 		else remaining.push(id);
 	}
-	const stillRed = remaining.length > 0 && retry ? retry(remaining) : remaining;
+	let stillRed = remaining.length > 0 && retry ? retry(remaining) : remaining;
+	const changed = stillRed.length < remaining.length ? changedFiles() : [];
+	if (changed.length > 0) stillRed = remaining;
 	const passedAlone = remaining.filter((id) => !stillRed.includes(id));
-	if (stillRed.length === 0) return { environment, passedAlone, preExisting: [], blocking: [] };
+	if (stillRed.length === 0)
+		return { environment, passedAlone, preExisting: [], blocking: [], changedFiles: changed };
 	const base = baseline(stillRed);
 	const redOnBase = new Set(base.failed.filter((id) => !base.unknown.includes(id)));
 	return {
 		environment,
 		passedAlone,
 		preExisting: stillRed.filter((id) => redOnBase.has(id)),
-		blocking: stillRed.filter((id) => !redOnBase.has(id))
+		blocking: stillRed.filter((id) => !redOnBase.has(id)),
+		changedFiles: changed
+	};
+}
+
+/**
+ * Remembers the tracked files of a checkout. A check that regenerates a stale
+ * file in place turns the red that reported it green when it runs again.
+ * @param {string} root Checkout the gates run in.
+ * @returns {() => string[]} Tracked files whose content changed since the call.
+ */
+function watchTrackedFiles(root) {
+	const read = () => {
+		const edited = spawnSync('git', ['diff', '--name-only', '--no-renames', '-z', 'HEAD', '--'], {
+			cwd: root,
+			encoding: 'utf8',
+			env: isolatedGitEnv()
+		});
+		if (edited.status !== 0)
+			throw new Error(`the tracked files of ${root} cannot be read: ${edited.stderr}`);
+		return new Map(
+			edited.stdout
+				.split('\0')
+				.filter(Boolean)
+				.map((file) => {
+					const full = path.join(root, file);
+					return [file, fs.existsSync(full) ? fs.readFileSync(full, 'base64') : null];
+				})
+		);
+	};
+	const before = read();
+	return () => {
+		const now = read();
+		return [...new Set([...before.keys(), ...now.keys()])].filter(
+			(file) => before.get(file) !== now.get(file)
+		);
 	};
 }
 
@@ -141,6 +188,10 @@ function describeVerdict(verdict) {
 	for (const item of verdict.environment)
 		lines.push(
 			`not run here (runs in CI): ${item.id} — ${item.missing.map((entry) => `${entry.name}: ${entry.why}`).join('; ')}`
+		);
+	if (verdict.changedFiles?.length > 0)
+		lines.push(
+			`a re-run proves nothing: tracked files changed during the run: ${verdict.changedFiles.join(', ')}`
 		);
 	if (verdict.passedAlone.length > 0)
 		lines.push(`passed when re-run alone: ${verdict.passedAlone.join(', ')}`);
@@ -260,5 +311,6 @@ module.exports = {
 	classifyLuaFiles,
 	createBaseWorktree,
 	describeVerdict,
-	redChecksFromJournals
+	redChecksFromJournals,
+	watchTrackedFiles
 };

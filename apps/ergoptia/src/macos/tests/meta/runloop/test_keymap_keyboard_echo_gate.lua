@@ -60,7 +60,7 @@ local function keydown_slices(source)
 	local raw_end = raw_pos and source:find("\nlocal function merge_returned_events", raw_pos, true)
 	local wrapper_pos = source:find("local function onKeyDown%(e%)")
 	local wrapper_end = wrapper_pos and source:find(
-		"\ntap = eventtap.new({ eventtap.event.types.keyDown }, onKeyDown)", wrapper_pos, true)
+		"\ntap = EventTapGate.new({ eventtap.event.types.keyDown }, onKeyDown)", wrapper_pos, true)
 	helpers.assert_not_nil(raw_pos, "raw keyDown handler must remain locatable")
 	helpers.assert_not_nil(raw_end, "raw keyDown handler must remain independently bounded")
 	helpers.assert_not_nil(wrapper_pos, "keyDown wrapper must remain locatable")

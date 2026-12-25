@@ -92,10 +92,9 @@ function M.advance(raw, depth, multiline_quote)
 			elseif char == "[" or char == "{" then
 				depth = depth + 1
 				index = index + 1
-			elseif char == "]" or char == "}" then
-				depth = math.max(0, depth - 1)
-				index = index + 1
 			else
+				-- Only a closing bracket or brace is left of the characters searched
+				depth = math.max(0, depth - 1)
 				index = index + 1
 			end
 		end
@@ -172,7 +171,7 @@ local function bare_segments(text)
 		if not segment:match("^[%w_%-]+$") then return nil end
 		segments[#segments + 1] = segment
 	end
-	return #segments > 0 and segments or nil
+	return segments
 end
 
 --- Parses a table header line.

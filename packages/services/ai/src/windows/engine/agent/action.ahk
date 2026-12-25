@@ -797,7 +797,7 @@ _LLM_Agent_TimeZone(ClockProbe := 0, RegistryKey := unset) {
 
 /**
  * Tells whether the automatic mode watches the typing: its mode is "auto", the
- * AI is on and Ergopti+ is not paused. While the prediction bridge is stopped it
+ * AI is on and Ergoptia is not paused. While the prediction bridge is stopped it
  * feeds LLM_Agent_OnTyping on this alone; the agent's mode, the AI switch and the
  * pause start and stop that feed.
  * @returns {Boolean}
@@ -1145,7 +1145,7 @@ _LLM_Agent_StopAuto(Reason) {
  * @returns {Boolean} True, the lifecycle step's contract.
  */
 LLM_Agent_OnSuspend() {
-	_LLM_Agent_Withdraw("Ergopti+ was paused")
+	_LLM_Agent_Withdraw("Ergoptia was paused")
 	return true
 }
 

@@ -34,8 +34,7 @@ letter. The difference is in how many capitals come in a row.
 ## How often do capitals come in a row?
 
 Rarely. In a million sentences of English Wikipedia, capitals are {{data:capitals.en_wikipedia_1m.share}} of all characters. Only
-{{data:capitals.en_wikipedia_1m.after_capital}} of them come right after another capital, as in _USA_. The others stand alone, at the
-start of a sentence or a name.
+{{data:capitals.en_wikipedia_1m.after_capital}} of them come right after another capital, as in _USA_. Nearly all the others start a sentence or a name.
 
 ## What does each one cost?
 
@@ -45,7 +44,7 @@ start of a sentence or a name.
 | A word in capitals | Shift held all along, or pressed again for each hand | 2 extra presses, whatever the length |
 
 For a single capital, Shift wins. For a word such as _WARNING_, Shift ties up one hand while the other types, so Caps Lock is
-more comfortable. The tipping point is around three letters.
+more comfortable. If you press Shift again for each letter, the two cost the same for two capitals, and Caps Lock wins beyond that.
 
 Caps Lock has another cost, which does not show in the count: you can forget it. A press too many, and the next
 sentence COMES OUT LIKE THIS, or a password is refused for no visible reason.
@@ -74,5 +73,5 @@ You could also type the word in small letters, then change its case. Most word p
 ## What else could the Caps Lock key do?
 
 A great deal. It sits right beside A, under your little finger, and it types nothing. People often turn it into
-Ctrl, Escape or Backspace, which they need far more often. That is [remapping](term:key-remapping), and it needs no
-new keyboard.
+Ctrl, Escape or Backspace, which they need far more often. That is
+[remapping](article:remap-caps-lock), and it needs no new keyboard.

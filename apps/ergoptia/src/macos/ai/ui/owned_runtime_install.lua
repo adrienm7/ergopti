@@ -131,12 +131,29 @@ local OFFERS = {
 		failed_cleanup_pending = "karabiner.owned_install.failed_cleanup_pending",
 		failed_busy = "karabiner.owned_install.failed_busy",
 	} },
+	-- The same install, offered by a start whose earlier component no longer fits.
+	update = { operation = "install_owned_runtime", name = "update", texts = {
+		title = "karabiner.owned_update.title", body = "karabiner.owned_update.body",
+		permission = "karabiner.owned_update.permission",
+		confirm = "karabiner.owned_update.confirm", done = "karabiner.owned_install.done",
+		done_title = "karabiner.owned_install.done_title",
+		failed = "karabiner.owned_install.failed",
+		failed_cleanup_pending = "karabiner.owned_install.failed_cleanup_pending",
+		failed_busy = "karabiner.owned_install.failed_busy",
+	} },
 	repair = { operation = "repair_owned_runtime", name = "service repair", texts = {
 		title = "karabiner.owned_repair.title", body = "karabiner.owned_repair.body",
 		confirm = "karabiner.owned_repair.confirm", done = "karabiner.owned_repair.done",
 		failed = "karabiner.owned_repair.failed",
 	} },
 }
+
+--- Whether an offer runs the install, whose success the owner must confirm.
+--- @param offer table OFFERS entry.
+--- @return boolean
+local function installs(offer)
+	return offer.operation == OFFERS.install.operation
+end
 
 --- Checks the remap facade before any side effect.
 --- @param remap table Remap facade.
@@ -145,7 +162,7 @@ local function validate(remap, offer)
 	if type(remap) ~= "table" or type(remap[offer.operation]) ~= "function" then
 		error("owned_runtime_install: remap must provide " .. offer.operation, 3)
 	end
-	if offer == OFFERS.install and (type(remap.owned_runtime_status) ~= "function"
+	if installs(offer) and (type(remap.owned_runtime_status) ~= "function"
 		or type(remap.OWNED_INSTALL_REASONS) ~= "table") then
 		error("owned_runtime_install: remap must provide owned_runtime_status and OWNED_INSTALL_REASONS", 3)
 	end
@@ -308,7 +325,7 @@ local function run_offer(offer, remap, reload, journal)
 	record(journal, count, M.OUTCOME.RUNNING)
 	-- The detail is logged by keyboard/adapters/runtime/install.lua and never shown.
 	local started = remap[offer.operation](function(ok, reason)
-		if ok == true and offer == OFFERS.install then
+		if ok == true and installs(offer) then
 			-- The helper's success is not the user's: only the readmitted owner's admission is (field report
 			-- 2026-12-20: « installed » while the capture's proof refused the fresh tree).
 			local settle_progress = admission_progress()
@@ -349,19 +366,23 @@ end
 --- @param remap table Remap facade.
 --- @param reload function|nil fn() admitting the runtime again; defaults to default_readmit.
 --- @param journal table|nil Attempt journal { read, write, clear } of the install offer.
+--- @param permission_due boolean|nil Whether the body also announces the Accessibility request.
 --- @return boolean started
-local function open_offer(offer, remap, reload, journal)
+--- @return boolean|nil postponed True when the user chose « Later ».
+local function open_offer(offer, remap, reload, journal, permission_due)
 	validate(remap, offer)
 	reload = reload or default_readmit(remap)
-	if not journal and offer == OFFERS.install and type(remap.owned_install_journal) == "function" then
+	if not journal and installs(offer) and type(remap.owned_install_journal) == "function" then
 		journal = remap.owned_install_journal()
 	end
 	local confirm = i18n.get(offer.texts.confirm)
+	local body = i18n.get(offer.texts.body)
+	if permission_due then body = body .. "\n\n" .. i18n.get(offer.texts.permission) end
 	local clicked = require("core.ui.engine.dialog_util").block_alert(i18n.get(offer.texts.title),
-		i18n.get(offer.texts.body), confirm, i18n.get("common.later"), "informational")
+		body, confirm, i18n.get("common.later"), "informational")
 	if clicked ~= confirm then
 		Logger.info(LOG, "Owned runtime %s postponed.", offer.name)
-		return false
+		return false, true
 	end
 	Logger.info(LOG, "Owned runtime %s confirmed by the user.", offer.name)
 	return run_offer(offer, remap, reload, journal)
@@ -381,6 +402,17 @@ end
 --- @return boolean started True when the install started.
 function M.open(remap, reload, journal)
 	return open_offer(OFFERS.install, remap, reload, journal)
+end
+
+--- Tells that the component an earlier version installed must be updated, and
+--- why, in the one message of an update of the app: it also announces that
+--- macOS asks for Accessibility again when that is due.
+--- @param remap table Remap facade, as for M.open.
+--- @param permission_due boolean Whether the Accessibility permission is missing.
+--- @return boolean started True when the update started.
+--- @return boolean|nil postponed True when the user chose « Later ».
+function M.open_update(remap, permission_due)
+	return open_offer(OFFERS.update, remap, nil, nil, permission_due == true)
 end
 
 --- The sentence a later launch shows for an earlier attempt, or nil when that

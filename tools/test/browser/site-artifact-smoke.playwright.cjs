@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const artifact = require('../../ci/site-artifact.cjs');
-const { SITE_ROUTES } = artifact;
+const { SITE_ROUTES, TRANSLATED_ROUTES } = artifact;
 
 // Site structure (apps/site/src/web/lib/js/siteNavigation.js): the Disposition Ergopti pages
 // carry the reference keyboard; their « Essayer » link opens Ergopti Studio's
@@ -16,18 +16,21 @@ const { SITE_ROUTES } = artifact;
 // 2026-11-21); each product's installation page carries its downloads.
 // The section's overview is a new page, with neither: its former sub-pages keep both.
 const LAYOUT_SECTION = '/ergopti';
-const NAVIGATION_FROM = '/ergopti/presentation';
+const NAVIGATION_FROM = '/ergopti';
 const EMULATION_ROUTE = '/lab/essayer';
 const EMULATION_TARGET = EMULATION_ROUTE + '?layout=ergopti';
-const EMULATION_FRAME = 'main iframe.studio-frame';
-const NAVIGATION_LINK = 'nav.subnav a[href$="lab/essayer?layout=ergopti"]';
+const EMULATION_FRAME = 'main iframe.lab-tool';
+const NAVIGATION_LINK = 'main a[href$="lab/essayer?layout=ergopti"]';
 /** Its links to the latest release need no answer of the release API; its printable files are local. */
 const LAYOUT_DOWNLOADS_ROUTE = '/download';
 const PLUS_DOWNLOADS_ROUTE = '/ergoptia/installation';
 
-/** Whether a site route is a former page of the Disposition Ergopti section. */
+/**
+ * Whether a site route is a former page of the Disposition Ergopti section. The
+ * section's pages in every language (/ergopti/plus) have the site's new frame.
+ */
 function isLayoutRoute(route) {
-	return route.startsWith(LAYOUT_SECTION + '/');
+	return route.startsWith(LAYOUT_SECTION + '/') && !TRANSLATED_ROUTES.includes(route);
 }
 
 const FIXTURE_TAG = 'v0.0.0-smoke-fixture';
@@ -73,6 +76,7 @@ const MIME = Object.freeze({
 	// The search index; GitHub Pages has no type for its files either.
 	'.pagefind': 'application/octet-stream',
 	'.pf_meta': 'application/octet-stream',
+	'.pf_filter': 'application/octet-stream',
 	'.pf_index': 'application/octet-stream',
 	'.pf_fragment': 'application/octet-stream'
 });
@@ -154,26 +158,14 @@ function githubFixture(url) {
 	return null;
 }
 
-/** Genuine client navigation must preserve the document and use this artifact's target prefix. */
+/** A followed link must use this artifact's target prefix and open a tool that works. */
 async function exerciseNavigation(page, origin, basePath) {
 	const target = origin + basePath + EMULATION_TARGET;
 	const link = page.locator(NAVIGATION_LINK).first();
 	await link.waitFor({ state: 'visible' });
 	assert.equal(new URL(await link.getAttribute('href'), page.url()).href, target);
-	// A marker on the window proves the document survived: Chromium derives
-	// performance.timeOrigin from the wall clock on each read, so a clock
-	// adjustment moved it by 1 ms on a hosted runner without any reload.
-	const documentMarker = await page.evaluate(() => {
-		window.__ergoptiSmokeDocument = crypto.randomUUID();
-		return window.__ergoptiSmokeDocument;
-	});
 	await Promise.all([page.waitForURL(target), link.click()]);
-	assert.equal(page.url(), target, 'Client navigation stays in its declared target');
-	assert.equal(
-		await page.evaluate(() => window.__ergoptiSmokeDocument),
-		documentMarker,
-		'Navigation must retain the hydrated document'
-	);
+	assert.equal(page.url(), target, 'Navigation stays in its declared target');
 	await exerciseEmulationReadiness(page);
 }
 

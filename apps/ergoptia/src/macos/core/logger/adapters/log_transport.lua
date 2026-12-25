@@ -550,7 +550,8 @@ local function begin_notification_preparation(item)
 	end
 	local module_ok, module_name = pcall(tostring, notification.module_name)
 	local message_ok, message = pcall(tostring, notification.message)
-	if not module_ok or not message_ok then
+	local template_ok, template = pcall(tostring, notification.template)
+	if not module_ok or not message_ok or not template_ok then
 		set_error("notification text conversion failed", true)
 		return false
 	end
@@ -558,6 +559,14 @@ local function begin_notification_preparation(item)
 		{ name = "module_name", raw = module_name, cursor = 1, pieces = {} },
 		{ name = "message", raw = message, cursor = 1, pieces = {} },
 	}
+	-- The error window signs an error by its template and recognizes the ones it
+	-- holds for a recovery by it, so it must cross the transport too. Without
+	-- arguments it is the message itself: preparing it twice would spend the
+	-- tick's byte budget on the same text and hold the ready head back.
+	item.template_is_message = notification.template ~= nil and template == message
+	if notification.template ~= nil and not item.template_is_message then
+		item.notification_fields[3] = { name = "template", raw = template, cursor = 1, pieces = {} }
+	end
 	item.notification_field_index = 1
 	item.safe_notification = {}
 	item.preparation_stage = "notification"
@@ -609,6 +618,7 @@ local function prepare_item_step(item)
 
 	local field = item.notification_fields[item.notification_field_index]
 	if field == nil then
+		if item.template_is_message then item.safe_notification.template = item.safe_notification.message end
 		item.notification_fields = nil
 		item.notification_field_index = nil
 		item.prepared = true

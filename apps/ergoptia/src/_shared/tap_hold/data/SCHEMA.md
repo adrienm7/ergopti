@@ -9,7 +9,7 @@ one OS to another works as it did, Cmd versus Ctrl aside.
 
 | Home            | What it holds                                                                                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tap_hold.toml` | `[_meta]`, `[tap_hold]` `inherit_defaults` and the global delay, `[tap_hold.keys.<key id>]`, `[keyboards.<keyboard>]`, macOS `[karabiner]`                                            |
+| `tap_hold.toml` | `[_meta]`, `[tap_hold]` `inherit_defaults` and the global delay, `[tap_hold.keys.<key id>]`, `[keyboards.<keyboard>]`, `[home_row]`, macOS `[karabiner]`                              |
 | `config.toml`   | every `[[features.*]]` row: `[tap_holds]` `enabled`, `lone_modifier_tap_max_ms`, `sticky_timeout_ms`; the whole `[mod_combos]`; `[category_enabled]`; `[shortcuts.key_combination_*]` |
 
 | Driver  | File                                 | Reader and writer                                                                                                     |
@@ -150,6 +150,45 @@ delivered, so it cannot, and leaves the table as it is.
 
 `_shared/tap_hold/engine/keyboards.lua` owns these names. The window that edits
 the table is `_shared/ui/keyboards_editor`, its session `keyboards_editor.lua`.
+
+### `[home_row]` (every driver)
+
+The home row modifiers: a letter of the home row types itself when tapped and is
+a modifier while held. Off until the user turns it on. The defaults, the bounds,
+the keys of each hand and the ready-made orders are `home_row.toml` beside this
+page; `home_row_settings.lua` reads the table and `home_row.lua` decides.
+
+| Field             | Type    | Meaning                                                                                                                    |
+| ----------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`         | boolean | The home row keys are modifiers while held.                                                                                |
+| `opposite_hand`   | boolean | A modifier acts on the keys of the other hand only; a key of its own hand makes both letters. On by default.               |
+| `hold_ms`         | integer | How long a key held alone waits before it is its modifier.                                                                 |
+| `prior_idle_ms`   | integer | A letter struck sooner than this after the one before is always a letter; `0`: no such rule.                               |
+| `quick_tap_ms`    | integer | Tapped and struck again within this time, the key is its letter and repeats; `0`: no such rule.                            |
+| `layer_one_shots` | boolean | While a layer is held, the home row keys are one-shot modifiers (« Callum mods »), in place of what the layer does there.  |
+| `one_shot_hand`   | string  | Whose keys those are: `left`, `right` or `both`.                                                                           |
+| `preset`          | string  | A ready-made order of `home_row.toml` `[presets]`. Absent: the system's own, which has Cmd on macOS on the finger of Ctrl. |
+| `keys`            | table   | `[home_row.keys]` `<key> = "<modifier>"` (`ctrl`, `shift`, `alt`, `super`), the whole choice in place of a preset.         |
+| `hands`           | table   | `[home_row.hands]` `<key> = "left"` or `"right"`: the keys the user types with the other hand than `home_row.toml` says.   |
+
+- Keys are named by their W3C `KeyboardEvent.code`, so the same places work on
+  every layout. `super` is the Windows key, Super, or Cmd.
+- What decides, in this order: a real modifier or a layer is held, the other hand
+  already holds one, the key was just tapped, or the user is typing: a letter at
+  once. Else the letter waits: released first it is a letter, a key of the other
+  hand struck and released under it makes the modifier, and so does `hold_ms`.
+- Several keys of one hand add up. A key with no hand (Space, the arrows, the
+  function keys) is for both. The middle columns belong to the index that reaches
+  them: T, G and B to the left hand, Y, H and N to the right.
+- A modifier nothing used and released within `lone_modifier_tap_max_ms` still
+  types its letter.
+- A key a keyboard sets apart (`[keyboards]`) is that keyboard's own there.
+- The table needs no new file version: a build that does not know it keeps it.
+- The window that sets and tries it is `_shared/ui/home_row`, its session
+  `home_row_editor.lua`. It writes only what differs from the defaults.
+
+`_shared/tests/corpus/home_row/` holds the streams every driver must decide alike
+(`vectors.json`) and what each table must be read as (`settings.json`).
 
 ## The config.toml rows
 

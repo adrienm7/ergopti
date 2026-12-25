@@ -642,9 +642,6 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset,
 		; the row. Check its immutable preimage after that call, before allocating.
 		if FrozenClosing && !_KL_IsFrozenSessionClose(entry, FrozenClose, PublishCommit?)
 			return false
-		if (entry["type"] == "new_trigger_candidate" || entry["type"] == "trigger_halflife")
-			&& !KL_Roi_AdmitTextEntry(entry)
-			return false
 		KL_AssignStableEventId(entry)
 		if FrozenClosing && !_KL_IsFrozenSessionClose(entry, FrozenClose, PublishCommit?, true)
 			return false
@@ -1014,7 +1011,10 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 
 #Include privacy/vault.ahk
 #Include privacy/text_cipher.ahk
+#Include privacy/text_migration_sql.ahk
+#Include privacy/text_migration_check.ahk
 #Include privacy/text_migration.ahk
+#Include privacy/vault_keeper.ahk
 #Include ../adapters/transfer_files.ahk
 #Include transfer/transfer.ahk
 #Include transfer/backup.ahk
@@ -1033,6 +1033,7 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 #Include journal/ingest.ahk
 
 #Include journal/rollover.ahk
+#Include journal/next_driver.ahk
 
 KL_MidnightCheck() {
     global _ConfigDir
@@ -1044,6 +1045,7 @@ KL_MidnightCheck() {
         KL_Hook_SplitContextAtMidnight(Keystats.today_log_date)
         KL_DayRollover()
     }
+    KL_VaultKeeper_Tick()
     KL_Backup_Daily(KL_MetricsDirFor(_ConfigDir), _ConfigDir)
 }
 
@@ -1406,8 +1408,12 @@ KL_Stop(Token := 0) {
 	    ; pending drain, and there is no next tick left to defer to. Looped because
 	    ; each pass drains at most INGEST_BATCH_LINES and the RAM-only queue is only
 	    ; flushed once the reader reaches EOF, so a backlog has to be walked out.
-		IngestComplete := false
-	    loop KeystatsConst.SHUTDOWN_INGEST_MAX_PASSES {
+		LeftToNext := KL_NextDriverIngests()
+		if LeftToNext
+			try LoggerInfo("Keystats", "The next driver ingests today.log from byte {1}: its last events are on the disk.",
+				Keystats.today_log_offset)
+		IngestComplete := LeftToNext
+	    loop LeftToNext ? 0 : KeystatsConst.SHUTDOWN_INGEST_MAX_PASSES {
 	        ingest_result := KL_IngestOnce(true, false, Scope.Token)
 	        ; A rollover result carries no "eof" key — nothing left to walk either way.
 			if !ingest_result["ok"] {
@@ -1420,7 +1426,7 @@ KL_Stop(Token := 0) {
 	            break
 			}
 	    }
-		StateSaved := KL_SaveState()
+		StateSaved := LeftToNext || KL_SaveState()
 		_KL_StopTimingMark("ingest_and_state", Timing)
 		HandleClosed := KL_CloseTodayFh(Scope.Token)
 		_KL_StopTimingMark("handle", Timing)

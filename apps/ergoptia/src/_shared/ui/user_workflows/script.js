@@ -134,7 +134,7 @@ function newStep(kind) {
 	const fields = _catalogue.kinds[kind].fields;
 	for (const [name, spec] of Object.entries(fields)) {
 		if (!spec.required) continue;
-		step[name] = defaultValue(spec, name);
+		step[name] = StepValue.defaultValue(spec, name, _actions);
 	}
 	if (kind === 'menu_command' && _menuItems.length > 0) applyMenuItem(step, _menuItems[0]);
 	return step;
@@ -185,39 +185,9 @@ function menuItemControl(owner, id) {
 		if (!row) return;
 		applyMenuItem(owner, row);
 		// The switch and value controls follow the row just picked.
-		renderEditor();
-		const again = document.getElementById(id);
-		if (again) again.focus();
+		renderEditorFrom(id);
 	});
 	return control;
-}
-
-/**
- * @param {object} spec A field declaration of steps.json.
- * @param {string} name
- * @returns {*} A starting value the user then edits.
- */
-function defaultValue(spec, name) {
-	switch (spec.type) {
-		case 'integer':
-			return Math.max(spec.min, name === 'count' ? 1 : spec.min);
-		case 'enum':
-			return spec.values[0];
-		case 'shortcut':
-			return 'ctrl+a';
-		case 'variable':
-			return 'text';
-		case 'action':
-			return _actions.length > 0 ? _actions[0].id : 'select_all';
-		case 'steps':
-			return [];
-		case 'target':
-			return { type: 'text', text: '' };
-		case 'condition':
-			return { type: 'app_front', app: '' };
-		default:
-			return '';
-	}
 }
 
 /**
@@ -262,14 +232,35 @@ function renderList() {
 	document.getElementById('btn-stop').disabled = !_running;
 }
 
+/** Cancels the deletion the first press of Delete asked for. */
+function disarmDelete() {
+	const button = document.getElementById('btn-delete');
+	button.dataset.armed = 'false';
+	button.textContent = _t('workflows.editor.delete');
+}
+
 /**
- * Selects a workflow and draws its editor.
+ * Selects a workflow and draws its editor. A pending deletion names the
+ * workflow it was asked for, so it ends here: WebKit gives a clicked button no
+ * focus, and the blur that cancels it elsewhere may never come.
  * @param {number} index
  */
 function select(index) {
+	disarmDelete();
 	_selected = index;
 	renderList();
 	renderEditor();
+}
+
+/**
+ * Redraws the editor after a control changed which fields show, and gives the
+ * focus back to that control: the redraw replaced the element that held it.
+ * @param {string} id The control's id.
+ */
+function renderEditorFrom(id) {
+	renderEditor();
+	const again = document.getElementById(id);
+	if (again) again.focus();
 }
 
 /** Draws the editor of the selected workflow. */
@@ -377,9 +368,7 @@ function moveStep(steps, from, to, path) {
 	renderEditor();
 	const moved = path.replace(/\d+$/, String(to + 1));
 	const target = document.getElementById(stepElementId(moved));
-	const button = target && target.querySelector(to < from ? '.btn-up' : '.btn-down');
-	if (button && !button.disabled) button.focus();
-	else if (target) target.querySelector('button').focus();
+	if (target) StepValue.focusStep(target, to < from ? '.btn-up' : '.btn-down');
 	showStatus(_fill(_t('workflows.editor.moved'), [moved]), false);
 }
 
@@ -437,7 +426,7 @@ function addStepRow(steps, prefix) {
 		steps.push(newStep(choose.value));
 		renderEditor();
 		const added = document.getElementById(stepElementId(prefix + steps.length));
-		if (added) added.querySelector('button').focus();
+		if (added) StepValue.focusStep(added);
 	});
 	row.append(label, choose, add);
 	return row;
@@ -601,10 +590,10 @@ function typedControl(owner, name, spec, path) {
 		const fresh = { type: choose.value };
 		const fields = table[choose.value].fields || table[choose.value];
 		for (const [field, fieldSpec] of Object.entries(fields)) {
-			if (fieldSpec.required) fresh[field] = defaultValue(fieldSpec, field);
+			if (fieldSpec.required) fresh[field] = StepValue.defaultValue(fieldSpec, field, _actions);
 		}
 		owner[name] = fresh;
-		renderEditor();
+		renderEditorFrom(id);
 	});
 	row.append(label, choose);
 	box.append(legend, row);
@@ -696,7 +685,8 @@ function bindButtons() {
 		const copy = JSON.parse(JSON.stringify(current()));
 		copy.id = newId();
 		copy.name = _fill(_t('workflows.editor.copy_name'), [copy.name]);
-		copy.origin = 'local';
+		// The copy keeps its origin: a duplicate shows no command to the user, so it
+		// approves none. Its own approval is asked for, as it has its own id.
 		_doc.workflows.push(copy);
 		select(_doc.workflows.length - 1);
 	});
@@ -711,16 +701,11 @@ function bindButtons() {
 			deleteButton.textContent = _fill(_t('workflows.editor.confirm_delete'), [workflow.name]);
 			return;
 		}
-		deleteButton.dataset.armed = 'false';
-		deleteButton.textContent = _t('workflows.editor.delete');
 		_doc.workflows.splice(_selected, 1);
 		select(Math.min(_selected, _doc.workflows.length - 1));
 		showStatus(_fill(_t('workflows.editor.deleted'), [workflow.name]), false);
 	});
-	deleteButton.addEventListener('blur', function () {
-		deleteButton.dataset.armed = 'false';
-		deleteButton.textContent = _t('workflows.editor.delete');
-	});
+	deleteButton.addEventListener('blur', disarmDelete);
 	document.getElementById('input-name').addEventListener('input', function (event) {
 		current().name = event.target.value;
 		renderList();

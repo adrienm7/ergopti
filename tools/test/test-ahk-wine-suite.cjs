@@ -23,6 +23,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const suite = require('./run-ahk-wine-suite.cjs');
 const batches = require('./lib/wine-batch-results.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
+const { bootProblem, foreignErrors } = require('./lib/wine-boot.cjs');
 const wine = require('./lib/wine-host.cjs');
 const { pinnedNodeVersion } = require('./lib/host-toolchain.cjs');
 const { addExportForwards, readExports } = require('./lib/pe-export-forwards.cjs');
@@ -188,7 +189,7 @@ verdict = ledger.classifyRed(report([], [red]), {
 assert.match(verdict.blocking[0], /remove it from the ledger/);
 const broken = [{ file: 'tests/run_all.ahk', output: 'x' }];
 verdict = ledger.classifyRed(report([], [], broken), { retry: never, baseline: () => report([]) });
-assert.deepEqual(verdict.blocking, ['tests/run_all.ahk does not load']);
+assert.deepEqual(verdict.blocking, ['tests/run_all.ahk does not load or start']);
 verdict = ledger.classifyRed(report([], [], broken), {
 	retry: never,
 	baseline: () => report([], [], broken)
@@ -287,6 +288,38 @@ try {
 	process.env.PATH = hostPath;
 	fs.rmSync(wineFolder, { recursive: true, force: true });
 }
+
+// The budget cuts from the end: a probe that composes a changed function by its
+// quoted name must run before it (2026-12-25, five reds only Windows saw).
+const Nearest = require('./lib/nearest-ahk-tests.cjs');
+const functions = Nearest.changedFunctions(
+	[
+		'--- a/x.ahk',
+		'+++ b/x.ahk',
+		'@@ -5,0 +6 @@ FeedReset(Args*) {',
+		'+	LongerForget()',
+		'@@ -9 +10,2 @@ global State := 0',
+		'+LongerForget() {',
+		'-Former(Key) {',
+		'+	Called(Key)'
+	].join('\n')
+);
+assert.deepEqual([...functions], ['FeedReset', 'LongerForget', 'Former']);
+const bodies = {
+	'a.ahk': 'Called()',
+	'b.ahk': 'for Name in ["Other", "FeedReset"]',
+	'c.ahk': 'FeedReset()',
+	'd.ahk': ''
+};
+assert.deepEqual(
+	Nearest.nearestFirst(Object.keys(bodies), {
+		changed: new Set(['d.ahk']),
+		functions,
+		read: (file) => bodies[file]
+	}),
+	['d.ahk', 'b.ahk', 'a.ahk', 'c.ahk'],
+	'the changed test, the probe that names the function, then the others in their order'
+);
 const { provenUnits } = require('./lib/gate-evidence.cjs');
 const ran = (notRun) => ({ status: 0, wine: { ...report([]), notRun } });
 assert.deepEqual(provenUnits('ahk-suite', { files: ['a.ahk'] }, ran([])), ['a.ahk']);
@@ -416,5 +449,21 @@ try {
 const { windows_node: windowsNode } = require('../dev/cloud-host-pins.json');
 assert.equal(windowsNode.version, pinnedNodeVersion(), 'windows_node must follow .node-version');
 assert.ok(windowsNode.url.includes(`/v${windowsNode.version}/`), 'the address is of that version');
+
+// The start of the driver: only what Wine lacks is forgiven, and each end is named.
+const ended = { status: 0, stopped: null, output: '' };
+const logged = (text) => `2026-12-24 14:38:42:922 [ERROR] ${text}`;
+const wineOnly = logged(
+	'[TrayMenuStyle] uxtheme exports no ordinal 135 or 136; the menus stay light.'
+);
+assert.equal(bootProblem(ended, true, `${wineOnly}\n[INFO] [Boot] ready`), null);
+assert.deepEqual(foreignErrors([wineOnly, logged('[TrayMenuStyle] other')].join('\n')), [
+	logged('[TrayMenuStyle] other')
+]);
+assert.match(bootProblem(ended, true, logged('[Menu] broken')), /1 error\(s\):\n.*\[Menu\] broken/);
+assert.match(bootProblem(ended, false, 'last line'), /without its ready receipt:\nlast line/);
+const crashed = { ...ended, status: 3, output: 'This global variable has not been assigned' };
+assert.match(bootProblem(crashed, false, ''), /exited 3\.\nThis global variable/);
+assert.match(bootProblem({ ...ended, stopped: 'stall' }, false, 'last line'), /window:\nlast line/);
 
 console.log(`Wine suite: result reading, verdicts, ${entries} ledger entries and the gate passed.`);

@@ -638,7 +638,7 @@ function sourceProblems(pkg, mac, rootCaller) {
 		preflight.length !== 1 ||
 		pipeline.field(preflight[0].body, 'uses') !== './.github/workflows/ci-release.yml' ||
 		JSON.stringify(pipeline.needsOf(preflight[0].body).sort()) !==
-			JSON.stringify(['core', 'macos', 'windows', 'linux'].sort())
+			JSON.stringify(['core', 'macos', 'windows', 'linux', 'complete'].sort())
 	)
 		errors.push('release-needs');
 	if (
@@ -1259,7 +1259,7 @@ function run({ includeLeafControls = true } = {}) {
 	assert.equal(passed, 77);
 	runInputSourceControls({ workflow, admitNativeSdkSelector });
 	let publicationControls = 0;
-	for (const lane of ['core', 'macos', 'windows', 'linux']) {
+	for (const lane of ['core', 'macos', 'windows', 'linux', 'complete']) {
 		const entry = `      - ${lane}\n`;
 		assert.equal(publicationNeedsBlock.split(entry).length, 2);
 		for (const changedBlock of [
@@ -1287,19 +1287,19 @@ function run({ includeLeafControls = true } = {}) {
 	);
 	publicationControls++;
 	for (const lanes of [
-		['core', 'macos', 'windows', 'linux'],
-		['macos', 'windows', 'linux', 'core']
+		['complete', 'core', 'macos', 'windows', 'linux'],
+		['macos', 'windows', 'linux', 'core', 'complete']
 	]) {
 		const reordered = '    needs:\n' + lanes.map((lane) => `      - ${lane}\n`).join('');
 		assert.deepEqual(
 			sourceProblems(packageSource, workflow, caller.replace(publicationNeedsBlock, reordered)),
 			[],
-			'Changing declaration order preserves the same four release prerequisites.'
+			'Changing declaration order preserves the same release prerequisites.'
 		);
 		publicationControls++;
 	}
-	assert.equal(publicationControls, 11);
-	console.log('PASS: publication lane membership controls=11; no release or native execution.');
+	assert.equal(publicationControls, 13);
+	console.log('PASS: publication lane membership controls=13; no release or native execution.');
 	console.log(
 		'PASS: Mac qualification deferral source/typed-receipt controls=77; Swift/native execution unqualified.'
 	);

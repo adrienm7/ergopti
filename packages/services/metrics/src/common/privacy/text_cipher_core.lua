@@ -4,38 +4,40 @@
 --- MODULE: Typed-Text Cipher Core (Shared)
 --- DESCRIPTION:
 --- The policy of the at-rest encryption of typed text on macOS and Linux
---- (metrics/engine/privacy/text_cipher.lua): when a value is encrypted, the cached
---- key, and what a failure means. The
+--- (metrics/engine/privacy/text_cipher.lua): when a value is sealed, the cached
+--- key of the values stored before the vault, and what a failure means. The
 --- AES primitive, the machine identity and the key derivation are platform
 --- code, so each driver supplies them as ports; the envelope format is the
 --- shared codec (text_crypto.lua), so a database written on one machine reads
 --- on the other.
 ---
 --- FEATURES & RATIONALE:
---- 1. Fail CLOSED on encryption, OPEN on decryption. If encryption is enabled
----    but impossible, the caller is told so and must not store the plaintext it
----    was about to protect. A value that is not an envelope decrypts to itself,
----    so a database written before the feature was enabled still reads; an
----    envelope that cannot be read becomes the empty string, never garbage.
+--- 1. Losing a statistic is the one thing that is never acceptable. Under an open
+---    vault (vault_keyring.lua) every value is sealed; without one, or when a
+---    value cannot be sealed, it is stored in clear, the menu says so, and the
+---    pass that follows the opening of the vault seals it. A value that is not
+---    an envelope decrypts to itself; an envelope that cannot be read becomes
+---    the empty string, never garbage.
 --- 2. The key is derived at most once per process: a derivation costs about half
 ---    a second, so a failed one is latched instead of retried on every flush.
---- 3. Disabled is genuinely disabled: with the toggle off, encrypt() returns the
----    plaintext untouched and starts nothing.
---- 4. encrypt() receives raw input, so it seals every nonempty value, even one
+--- 3. Whoever had turned encryption on before the vault existed never ends up in
+---    clear (never_clear): while the vault cannot open, their values are sealed
+---    under the former key, and without that key they wait in memory.
+--- 4. The key store of the system can take a moment to answer at a start. Until
+---    then the driver holds its rows in memory (is_waiting), rather than write
+---    them in clear and seal the whole ledger again.
+--- 5. encrypt() receives raw input, so it seals every nonempty value, even one
 ---    whose bytes look like an envelope: a content prefix proves nothing about
 ---    where a value came from. Not double-wrapping a STORED envelope belongs to
 ---    the migration, the one caller that reads stored values.
---- 5. Version 2 (the metrics vault, vault_keyring.lua) takes over once a vault
----    exists: values are sealed under the folder key with a MAC, and a vault
----    that exists but is locked on this device refuses to store typed text
----    rather than falling back to the version 1 machine-id key. Version 1 and
----    plaintext values stay readable, and a version 2 value whose MAC fails is
----    refused, never decrypted. A vault also stays on: whatever the toggle says,
----    encryption is enabled while one exists.
+--- 6. Version 1, sealed under a key made from the machine's identifier, is read,
+---    and written for never_clear alone. A version 2 value whose MAC fails is refused, never
+---    decrypted.
 --- ==============================================================================
 
 local TextCrypto = require("metrics.engine.privacy.text_crypto")
 local VaultCodec = require("metrics.engine.privacy.vault_codec")
+local PENDING = require("metrics.engine.privacy.vault_keyring").PENDING
 
 local M = {}
 
@@ -52,7 +54,7 @@ local M = {}
 --- @param ports table {
 ---   logger = central logger, log = log namespace,
 ---   sha256 = function(bytes) -> string|nil: the driver's native hex digest, for
----     the version 1 IV and the vault envelope's MAC,
+---     the vault envelope's MAC,
 ---   derive_key = function() -> string|nil: the 64-hex key; logs its own failure,
 ---   ready = function(action) -> boolean: whether the AES primitive can serve
 ---     "encrypt" or "decrypt" (logs why not),
@@ -60,7 +62,7 @@ local M = {}
 ---     nil after logging a refusal,
 ---   decrypt = function(key, iv, payload) -> string|nil: the plaintext, nil after
 ---     logging a refusal }
---- @return table cipher { set_enabled, is_enabled, is_available, encrypt, decrypt, reset_key }
+--- @return table cipher { is_enabled, is_sealing, is_waiting, set_never_clear, encrypt, decrypt, attach_vault, vault_state, legacy_available, readable_keys, reset_key }
 function M.new(ports)
 	assert(type(ports) == "table" and type(ports.logger) == "table" and type(ports.log) == "string",
 		"a text cipher needs a logger and a log namespace")
@@ -69,9 +71,12 @@ function M.new(ports)
 	end
 	local Logger, LOG = ports.logger, ports.log
 	local cipher = {}
-	-- The metrics vault's keyring (vault_keyring.lua), once attached; until
-	-- then only version 1 is written.
+	-- The metrics vault's keyring (vault_keyring.lua), once attached.
 	local vault = nil
+	-- Whether this person's texts may never be written in clear.
+	local never_clear = false
+	-- The former key, once derived (ensure_key below).
+	local former_key
 
 	--- The raw digest the vault codec takes, from the driver's native one: every
 	--- stored value is hashed whole, too much for a digest written in Lua.
@@ -85,24 +90,26 @@ function M.new(ports)
 	--- @return string|nil envelope, nil after logging the refusal.
 	local function encrypt_v2(device_id, event_id, plaintext)
 		local key_hex, key_id, mac_key = vault.active()
-		if not key_hex then
-			local _, reason = vault.state()
-			Logger.error(LOG, "The metrics vault is locked on this device (%s) — refusing to store typed text.",
-				tostring(reason))
-			return nil
-		end
 		local iv = vault.random_iv()
 		if not iv then
-			Logger.error(LOG, "No random IV for %s/%s — refusing to store plaintext.",
-				tostring(device_id), tostring(event_id))
+			Logger.error(LOG, "No random IV for %s/%s.", tostring(device_id), tostring(event_id))
 			return nil
 		end
 		local payload = ports.encrypt(key_hex, iv, plaintext)
 		if payload == nil then return nil end
 		local sealed, envelope = pcall(VaultCodec.wrap, key_id, iv, payload, mac_key, digest)
 		if sealed then return envelope end
-		Logger.error(LOG, "A vault value could not be sealed (%s) — refusing to store typed text.", tostring(envelope))
+		Logger.error(LOG, "A vault value could not be sealed (%s).", tostring(envelope))
 		return nil
+	end
+
+	--- Seals one value as a version 1 envelope under the former key.
+	--- @return string|nil envelope, nil after logging the refusal.
+	local function encrypt_v1(plaintext)
+		local key = former_key()
+		local iv = key and vault and vault.random_iv()
+		local payload = iv and ports.ready("encrypt") and ports.encrypt(key, iv, plaintext) or nil
+		return payload and TextCrypto.wrap(iv, payload) or nil
 	end
 
 	--- Opens one version 2 envelope; "" when it cannot be read.
@@ -128,9 +135,6 @@ function M.new(ports)
 		return plaintext
 	end
 
-	-- Whether at-rest encryption is active. Off by default, matching the shared
-	-- manifest's metrics.encrypt.
-	local enabled = false
 	-- Cached derived key (64 hex characters). nil until first use.
 	local key_hex = nil
 	-- Set once a derivation has failed, so a broken install does not re-run a
@@ -151,6 +155,7 @@ function M.new(ports)
 		Logger.success(LOG, "At-rest key derived (cached for this session).")
 		return key_hex
 	end
+	former_key = ensure_key
 
 	--- Attaches the metrics vault's keyring. Once only: two keyrings would seal
 	--- under two folder keys.
@@ -169,24 +174,35 @@ function M.new(ports)
 		derivation_failed = false
 	end
 
-	--- Turns at-rest encryption on or off.
-	--- @param value boolean
-	--- @return boolean acknowledged
-	function cipher.set_enabled(value)
-		enabled = (value == true)
-		Logger.debug(LOG, "At-rest encryption: %s.", tostring(enabled))
-		return true
-	end
-
-	--- Whether a vault exists on this device, open or not.
-	local function vault_present()
-		return vault ~= nil and vault.state() ~= "absent"
-	end
-
-	--- Returns whether at-rest encryption is active: the toggle, or a vault.
+	--- Whether what is stored now is sealed: the vault is open.
 	--- @return boolean
 	function cipher.is_enabled()
-		return enabled or vault_present()
+		return vault ~= nil and vault.state() == "unlocked"
+	end
+
+	--- Whether what is stored now is sealed, by the vault or under the former key.
+	--- @return boolean
+	function cipher.is_sealing()
+		return cipher.is_enabled() or (never_clear and ensure_key() ~= nil)
+	end
+
+	--- Forbids or allows clear values while the vault is not open.
+	--- @param forbidden boolean The preference metrics.never_clear.
+	function cipher.set_never_clear(forbidden)
+		assert(type(forbidden) == "boolean", "set_never_clear needs a boolean")
+		never_clear = forbidden
+	end
+
+	--- Whether the driver keeps its rows: the vault may open in a moment, or nothing
+	--- can seal them and they may not be written in clear.
+	--- @param last boolean|nil True for the last write of the process, which no longer
+	---   waits for the vault.
+	--- @return boolean
+	function cipher.is_waiting(last)
+		if never_clear and not cipher.is_sealing() then return true end
+		if last or not vault then return false end
+		local state, reason = vault.state()
+		return state == "locked" and reason == PENDING
 	end
 
 	--- The attached vault's state, "absent" when none is attached.
@@ -202,45 +218,32 @@ function M.new(ports)
 		return ensure_key() ~= nil
 	end
 
-	--- Reports whether a usable key can be derived on this machine. Used by the
-	--- menu to refuse to tick a box the backend cannot honour.
-	--- @return boolean
-	function cipher.is_available()
-		if vault_present() then return vault.state() == "unlocked" end
-		return ensure_key() ~= nil
-	end
-
-	--- Encrypts one value for storage.
+	--- Seals one value for storage.
 	--- @param device_id string Owning device.
 	--- @param event_id number|string Row identifier, unique per device.
 	--- @param plaintext string Raw value to protect, never an already stored value.
-	--- @return string|nil The envelope, the untouched plaintext when disabled, or
-	---   nil when encryption is enabled but impossible: the caller must NOT store
-	---   the plaintext in that case.
+	--- @return string|nil stored The envelope, or the value itself when it cannot be
+	---   sealed; nil when it then may not be written at all.
 	function cipher.encrypt(device_id, event_id, plaintext)
-		if not cipher.is_enabled() then return plaintext end
-		if type(plaintext) ~= "string" or plaintext == "" then return plaintext end
+		if type(plaintext) ~= "string" or plaintext == "" or not (never_clear or cipher.is_enabled()) then return plaintext end
 		-- No envelope-prefix shortcut here: this is the raw-input API, and typed
 		-- text may legitimately begin with the marker or copy a whole envelope.
 		-- Only the migration, which reads stored values, skips stored envelopes
-		-- (text_migration.needs_conversion) before it calls this.
-		if not ports.ready("encrypt") then return nil end
-		if vault_present() then return encrypt_v2(device_id, event_id, plaintext) end
-
-		local key = ensure_key()
-		if not key then return nil end
-
-		local iv = TextCrypto.iv_for(device_id, event_id, ports.sha256)
-		if not iv then
-			Logger.error(LOG, "Cannot derive an IV for %s/%s — refusing to store plaintext.",
-				tostring(device_id), tostring(event_id))
+		-- (text_migration_core.needs_seal) before it calls this.
+		local sealed = cipher.is_enabled() and ports.ready("encrypt") and encrypt_v2(device_id, event_id, plaintext) or nil
+		sealed = sealed or (never_clear and encrypt_v1(plaintext)) or nil
+		if sealed then return sealed end
+		if never_clear then
+			Logger.error(LOG, "A text was not stored: it could not be sealed, and may not be written in clear.")
 			return nil
 		end
-
-		local payload = ports.encrypt(key, iv, plaintext)
-		if payload == nil then return nil end
-		return (TextCrypto.wrap(iv, payload))
+		Logger.error(LOG, "A text was stored in clear: it could not be sealed. The next start seals it.")
+		return plaintext
 	end
+
+	--- Which folder keys can be read with now (vault_keyring.lua, known_ids).
+	--- @return string
+	function cipher.readable_keys() return vault and vault.known_ids() or "" end
 
 	--- Decrypts one stored value.
 	--- @param value any Stored column value.

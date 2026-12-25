@@ -56,7 +56,7 @@ function M.apply(engine, result, deps)
 		engine:apply_expansion(result)
 		-- The caret has not moved: a quotation around the hotstring stays open.
 		if not result.is_private then require("hotstrings.engine.dynamic.typography.layer").hold(engine:current_buffer()) end
-		engine:reset(nil, nil, "keep", "here")
+		engine:forget_final_output(function() engine:reset(nil, nil, "keep", "here") end)
 	else
 		engine:apply_expansion(result)
 	end

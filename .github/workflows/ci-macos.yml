@@ -2,27 +2,27 @@
 #
 # macOS lane, strictly sequential: Unit -> Integration -> E2E -> Build ->
 # Install and launch -> Verdict. A failing stage skips every later one, and no
-# stage runs beside another. A run that publishes nothing builds and launches on
-# Intel; the cells only an Apple silicon Mac can run stand beside its stages, in
-# the apple-* jobs, with a verdict of their own. Native roles stay parallel inside their authored
-# stage matrices; inside E2E, the clean managed Ollama builds run first, in the
-# e2e-ollama-build job that the E2E job needs.
+# stage runs beside another. The stages build and launch on Intel; the cells only an
+# Apple silicon Mac can run stand beside them, in the apple-* jobs, with a verdict
+# of their own. Native roles stay parallel inside their authored stage matrices;
+# inside E2E, the clean managed Ollama builds run first, in the e2e-ollama-build job
+# that the E2E job needs.
 # Lua unit and stubbed engine E2E tests run on Ubuntu. Every macOS cell names
 # its macOS version (tools/ci/macos-stage-roles.cjs HOSTS owns the runner
 # labels and versions, and each cell's admission refuses a runner of another
 # version): the E2E cells, the cold cell and most launch lots run on macOS 15
-# (Apple silicon macos-15, Intel macos-15-intel); the E2E launcher cell, Build
-# and the last Apple silicon launch lot on macOS 26 (macos-latest, but
-# macos-26-intel for the Build of a run that publishes nothing). The Swift
+# (Apple silicon macos-15, Intel macos-15-intel); the E2E launcher cell and the
+# last Apple silicon launch lot on macOS 26 (macos-latest), Build on macOS 26 too
+# (macos-26-intel). The Swift
 # launcher XCTest classes the Managed Ollama cells run on macOS 15 run again
 # in the launcher cell on macOS 26: that repetition is
 # deliberate cross-version coverage, not duplicated work; do not deduplicate
-# it. Build only builds, packages and signs, after the crash-on-launch smoke
-# test of the release archive that gates the signature. The launch matrix
+# it. Build only builds, packages and signs. The launch matrix
 # installs the exact uploaded archive over the canonical user-state profile on
 # Apple silicon (macOS 15 and 26) and Intel; the Apple silicon macOS 26 lot
 # and the cold cell each receive the cold MLX bootstrap of an application they
-# build. The verdict checks every expected runner/scenario, cold receipt and commit.
+# build. In a release each lot also starts the archive as an installation. The
+# verdict checks every expected runner/scenario, cold receipt and commit.
 # Every stage is a job of this workflow, so GitHub renders it in two levels,
 # "macOS / <Stage> (<lot>)": a matrix job keeps a static stage name and GitHub
 # appends its lot, and a single job names its subject in parentheses.
@@ -32,6 +32,12 @@ name: macOS
 
 on:
   workflow_call:
+    outputs:
+      # A job no Mac took ends as cancelled and may give its colour to the whole
+      # lane, although its verdicts hold: Release reads them, not the colour.
+      verdict:
+        description: success once both verdicts of the lane passed, whatever Mac was missing beside them
+        value: ${{ jobs.macos-ok.result == 'success' && jobs.apple-ok.result == 'success' && 'success' || 'unproven' }}
     inputs:
       release:
         description: True when ci.yml's plan resolved a free release tag
@@ -2298,10 +2304,10 @@ jobs:
           path: ${{ runner.temp }}/layout-bundle-native
           if-no-files-found: error
 
-      # Build republishes these two receipts as release assets, byte for byte,
-      # after admitting them: they record the deferral this cell actually
-      # applied, so Build never derives a second disposition of its own.
-      - name: Hand the source-bound native qualification receipts to Build
+      # « Verdict (Apple silicon) » republishes these two receipts as release assets,
+      # byte for byte, after admitting them: they record the deferral this cell
+      # actually applied, so it never derives a second disposition of its own.
+      - name: Hand the source-bound native qualification receipts to the verdict
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
         uses: actions/upload-artifact@v4
         with:
@@ -2366,23 +2372,27 @@ jobs:
 
   package-macos:
     name: Build (Ergoptia.app, macOS 26)
-    # Runs only after every E2E cell of its stage succeeded. It reads this run's jobs and
-    # artifacts for the qualified native inputs and the native qualification
-    # receipts those cells uploaded. It builds, packages and signs; the
-    # launcher XCTest and the native probes of macOS 26 are the E2E cell
+    # In a release, runs only after every E2E cell of its stage succeeded. It reads this
+    # run's jobs and artifacts for the qualified native inputs. It builds, packages and
+    # signs; the launcher XCTest and the native probes of macOS 26 are the E2E cell
     # "Launcher XCTest and native probes (macOS 26)".
-    # Outside a release it runs on Intel, which GitHub had when Apple silicon was
-    # missing: the application is universal, and the two images have the same macOS
-    # and Xcode (host_amd64 of macos-stage-roles.cjs).
+    # It runs on Intel, which GitHub had when Apple silicon was missing: the application
+    # is universal, and the two images have the same macOS and Xcode (BUILD_HOST of
+    # macos-stage-roles.cjs).
     permissions:
       contents: read
       actions: read
     needs:
       - e2e-ollama-build
       - e2e-hs
-    runs-on: ${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}
+    # Outside a release a red cell never hides whether the application starts: Build,
+    # which needs the Ollama archives alone, and every launch still run. They hand on
+    # no receipt, so the verdict stays red (macos-stage-roles.cjs brokenChain).
+    if: ${{ !cancelled() && inputs.tail && needs.e2e-ollama-build.result == 'success' && (needs.e2e-hs.result == 'success' || !inputs.release) }}
+    runs-on: macos-26-intel
     timeout-minutes: 45
     outputs:
+      proven: ${{ steps.stage-admission.outputs.proven }}
       scenarios: ${{ steps.profile.outputs.scenarios }}
       testbuild_matrix: ${{ steps.stage-plan.outputs.testbuild_matrix }}
       apple_launch_matrix: ${{ steps.stage-plan.outputs.apple_launch_matrix }}
@@ -2423,45 +2433,6 @@ jobs:
         with:
           python-version: '3.13'
 
-      # The E2E launcher cell decided each deferral where its tests ran; Build
-      # admits exactly its two receipts for this source and republishes them,
-      # unchanged, as release assets. Only a release can defer, and publishes; the
-      # launcher cell of any other run stands beside the stages and hands nothing.
-      - name: Receive the source-bound native qualification receipts
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        uses: actions/download-artifact@v4
-        with:
-          name: macos-native-qualification-${{ github.sha }}-${{ github.run_id }}
-          path: ${{ runner.temp }}/native-qualification
-
-      - name: Admit the received native qualification receipts
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          received="$RUNNER_TEMP/native-qualification"
-          test "$(find "$received" -type f | sort)" = "$(printf '%s\n' "$received/stable-macos-brew-archive.json" "$received/stable-macos-shortcuts-discovery.json")"
-          for scope in macos-brew-archive macos-shortcuts-discovery; do
-              mode="$(node tools/ci/dev-release-qualification.cjs --scope "$scope" --validate-scope-receipt "$received/stable-$scope.json")"
-              echo "$scope: $mode"
-          done
-
-      - name: Retain source-bound package native qualification receipt
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: assets-qualification-package-macos
-          path: ${{ runner.temp }}/native-qualification/stable-macos-brew-archive.json
-          if-no-files-found: error
-
-      - name: Retain source-bound Shortcuts native qualification receipt
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: assets-qualification-shortcuts-macos
-          path: ${{ runner.temp }}/native-qualification/stable-macos-shortcuts-discovery.json
-          if-no-files-found: error
-
       # The only list of launch scenarios lives in macos_launch_gate.py; the
       # launch matrix below reads it from this output.
       - name: Resolve the launch-gate scenario profile
@@ -2471,12 +2442,10 @@ jobs:
           PROFILE: ${{ inputs.release && 'release' || 'ci' }}
         run: python3 tools/diagnostics/macos_launch_gate.py --print-matrix "$PROFILE" >> "$GITHUB_OUTPUT"
 
-      # Build runs after E2E, so both "Managed Ollama" cells already succeeded
-      # and uploaded the qualified native inputs it packages: this wait is
-      # satisfied on its first poll. It stays as the explicit proof that both
-      # source-qualified inputs of this run and attempt exist before packaging.
-      # Outside a release, the Apple silicon ones may be those an earlier dev run
-      # qualified for the same sources; a release always qualifies its own.
+      # The Intel "Managed Ollama" cells already succeeded, so their qualified
+      # inputs are there. The Apple silicon ones come from the cells beside the
+      # stages, which this waits for, or from an earlier dev run that qualified the
+      # same sources; a stable release always qualifies its own.
       - name: Await both source-qualified native producer inputs
         id: qualified-inputs
         if: ${{ steps.stage-admission.outcome == 'success' }}
@@ -2485,7 +2454,7 @@ jobs:
         run: node tools/ci/managed-ollama-reuse.cjs await-qualified
         timeout-minutes: 40
       - name: Receive both source-qualified native producer inputs
-        if: ${{ steps.stage-admission.outcome == 'success' }}
+        if: ${{ steps.stage-admission.outcome == 'success' && steps.qualified-inputs.outputs.pattern != '' }}
         uses: actions/download-artifact@v4
         with:
           pattern: ${{ steps.qualified-inputs.outputs.pattern }}
@@ -2504,6 +2473,7 @@ jobs:
           tag: ${{ inputs.tag }}
           channel: ${{ inputs.channel }}
           source_sha: ${{ github.sha }}
+          launch_check: 'false'
           build_number: ${{ github.run_number }}
           sparkle_public_key: ${{ secrets.SPARKLE_PUBLIC_KEY }}
           sparkle_ed_private_key: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
@@ -2522,16 +2492,16 @@ jobs:
           MACOS_LAUNCH_SCENARIOS: ${{ steps.profile.outputs.scenarios }}
         run: node tools/ci/macos-stage-roles.cjs plan testbuild
       - name: Record actual stage role outcome
-        if: always()
+        if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         env:
-          MACOS_STAGE_CELL: ${{ format('{{"role":"package-macos","runner":"{0}","architecture":"{1}","timeout_minutes":45,"scenario":""}}', inputs.release && 'macos-latest' || 'macos-26-intel', inputs.release && 'host' || 'host_amd64') }}
+          MACOS_STAGE_CELL: '{"role":"package-macos","runner":"macos-26-intel","architecture":"host_amd64","timeout_minutes":45,"scenario":""}'
           MACOS_STAGE_RESULT: ${{ job.status }}
         run: node tools/ci/macos-stage-roles.cjs record build "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
-        if: always()
+        if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         uses: actions/upload-artifact@v4
         with:
-          name: macos-stage-build-package-macos-${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}-default-${{ github.run_id }}
+          name: macos-stage-build-package-macos-macos-26-intel-default-${{ github.run_id }}
           path: ${{ runner.temp }}/macos-stage-output/receipt.json
           if-no-files-found: error
           retention-days: 7
@@ -2541,6 +2511,7 @@ jobs:
     name: Install and launch
     needs:
       - package-macos
+    if: ${{ !cancelled() && needs.package-macos.result == 'success' }}
     runs-on: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}
     timeout-minutes: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].timeout_minutes }}
     strategy:
@@ -2751,6 +2722,34 @@ jobs:
           node tools/test/desktop-ci-evidence.cjs record-guardian-macos \
               "$output/receipt.json" "$MACOS_STAGE_SCENARIO" "$output/guardian-evidence.json"
         timeout-minutes: 5
+
+      # A release archive that crashes on launch is never published. Build ran this
+      # guard before signing while it had an Apple silicon Mac; its Intel image never
+      # answers a panel, so each launch lot runs it on its own processor.
+      - name: Start the release archive as an installation (crash-on-launch guard)
+        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (inputs.release && !cancelled()) }}
+        run: |
+          set -euo pipefail
+          # It refuses an application already there.
+          node tools/build/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications \
+              > "$RUNNER_TEMP/release-install.json"
+          app="$(basename "$RUNNER_TEMP"/package/*.app.ci-receipt.json .ci-receipt.json)"
+          set +e
+          python3 tools/diagnostics/macos-release-launch.py "/Applications/$app" "$RUNNER_TEMP/release-launch"
+          launch_status=$?
+          set -e
+          python3 tools/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"
+          exit "$launch_status"
+        timeout-minutes: 5
+
+      - name: Retain the startup evidence of the release archive
+        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (inputs.release && always()) }}
+        uses: actions/upload-artifact@v4
+        with:
+          overwrite: true
+          name: macos-package-startup-${{ env.MACOS_STAGE_RUNNER }}-${{ env.MACOS_STAGE_SCENARIO }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/release-launch
+          if-no-files-found: warn
 
       - name: Retain source-bound AppleEvent launch qualification receipt
         env:
@@ -2993,13 +2992,13 @@ jobs:
             ${{ runner.temp }}/native-cold-bootstrap/cold-bootstrap-evidence.json
 
       - name: Record actual stage role outcome — ${{ matrix.lot }}
-        if: always()
+        if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         env:
           MACOS_STAGE_CELL: ${{ env.MACOS_STAGE_CELL }}
           MACOS_STAGE_RESULT: ${{ job.status }}
         run: node tools/ci/macos-stage-roles.cjs record testbuild "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
-        if: always()
+        if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-stage-testbuild-${{ env.MACOS_STAGE_ROLE }}-${{ env.MACOS_STAGE_RUNNER }}-${{ env.MACOS_STAGE_SCENARIO || 'default' }}-${{ github.run_id }}
@@ -3009,19 +3008,18 @@ jobs:
           overwrite: true
 
   # ======================================================================
-  # Outside a release, the cells only an Apple silicon Mac can run stand beside
-  # the stages: GitHub often has no such Mac, and one missing cell used to hide
+  # The cells only an Apple silicon Mac can run stand beside the stages, in a
+  # release too: GitHub often has no such Mac, and one missing cell used to hide
   # Build, every launch and their failures. They run the very steps of the stage
   # job they left, and hold no stage; « Verdict (Apple silicon) » is theirs, so
   # that alone turns the run red: GitHub's queue is not a defect of the code
-  # (maintainer, 2026-12-24). On main it stays one.
+  # (maintainer, 2026-12-24).
   # ======================================================================
   apple-ollama-build:
     name: E2E tests
-    continue-on-error: ${{ github.ref_name != 'main' }}
+    continue-on-error: true
     needs:
       - integration-hs
-    if: ${{ !inputs.release }}
     runs-on: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}
     timeout-minutes: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].timeout_minutes }}
     strategy:
@@ -3039,7 +3037,7 @@ jobs:
 
   apple-e2e:
     name: E2E tests
-    continue-on-error: ${{ github.ref_name != 'main' }}
+    continue-on-error: true
     permissions:
       contents: read
       actions: read
@@ -3048,7 +3046,7 @@ jobs:
       - apple-ollama-build
     runs-on: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}
     timeout-minutes: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].timeout_minutes }}
-    if: ${{ !cancelled() && !inputs.release && needs.integration-hs.result == 'success' }}
+    if: ${{ !cancelled() && needs.integration-hs.result == 'success' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.integration-hs.outputs.apple_e2e_matrix) }}
@@ -3064,10 +3062,10 @@ jobs:
 
   apple-launch:
     name: Install and launch
-    continue-on-error: ${{ github.ref_name != 'main' }}
+    continue-on-error: true
     needs:
       - package-macos
-    if: ${{ !inputs.release }}
+    if: ${{ !cancelled() && needs.package-macos.result == 'success' }}
     runs-on: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}
     timeout-minutes: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].timeout_minutes }}
     strategy:
@@ -3132,10 +3130,11 @@ jobs:
           RELEASE: ${{ inputs.release }}
         run: node tools/test/desktop-ci-evidence.cjs verify macos "$RUNNER_TEMP/launch-evidence"
 
-  # The Apple silicon cells of an unpublished run: red when one ran and failed. One
-  # GitHub never started is « not proven »: the job after this one shows it in red
-  # beside a run it does not fail, but on main, where it fails this verdict. The
-  # Intel verdict above waits for none of them.
+  # The Apple silicon cells: red when one ran and failed. One GitHub never started is
+  # « not proven »: the job after this one shows it in red beside a run it does not
+  # fail. A run that publishes, and main, need the macOS 15 ones, so a missing one
+  # fails this verdict there; macOS 26 on Apple silicon holds nothing back
+  # (maintainer, 2026-12-24). The Intel verdict above waits for none of them.
   apple-ok:
     name: Verdict (Apple silicon)
     permissions:
@@ -3146,7 +3145,7 @@ jobs:
       - apple-ollama-build
       - apple-e2e
       - apple-launch
-    if: always() && inputs.tail && !inputs.release
+    if: always() && inputs.tail
     runs-on: ubuntu-latest
     outputs:
       unproven: ${{ steps.judge.outputs.unproven }}
@@ -3172,13 +3171,13 @@ jobs:
       - name: Download the launch evidence of this run
         uses: actions/download-artifact@v4
         with:
-          pattern: launch-gate-ci-*
+          pattern: launch-gate-${{ inputs.release && 'release' || 'ci' }}-*
           path: ${{ runner.temp }}/launch-evidence
 
       - name: Download the cold bootstrap evidence of this run
         uses: actions/download-artifact@v4
         with:
-          pattern: cold-bootstrap-native-ci-*
+          pattern: cold-bootstrap-native-${{ inputs.release && 'release' || 'ci' }}-*
           path: ${{ runner.temp }}/launch-evidence/cold-bootstrap-native
 
       - name: Judge every Apple silicon cell
@@ -3187,9 +3186,48 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node tools/ci/macos-apple-verdict.cjs "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/launch-evidence"
 
+      # The launcher cell of macOS 26 decided each deferral where its tests ran; this
+      # admits exactly its two receipts for this source and republishes them,
+      # unchanged, as release assets. Only a release can defer, and publishes; one no
+      # such Mac was served for has none, and the report above says so.
+      - name: Receive the source-bound native qualification receipts
+        if: ${{ inputs.release && steps.judge.outputs.receipts == 'true' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-native-qualification-${{ github.sha }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/native-qualification
+
+      - name: Admit the received native qualification receipts
+        if: ${{ inputs.release && steps.judge.outputs.receipts == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          received="$RUNNER_TEMP/native-qualification"
+          test "$(find "$received" -type f | sort)" = "$(printf '%s\n' "$received/stable-macos-brew-archive.json" "$received/stable-macos-shortcuts-discovery.json")"
+          for scope in macos-brew-archive macos-shortcuts-discovery; do
+              mode="$(node tools/ci/dev-release-qualification.cjs --scope "$scope" --validate-scope-receipt "$received/stable-$scope.json")"
+              echo "$scope: $mode"
+          done
+
+      - name: Retain source-bound package native qualification receipt
+        if: ${{ inputs.release && steps.judge.outputs.receipts == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: assets-qualification-package-macos
+          path: ${{ runner.temp }}/native-qualification/stable-macos-brew-archive.json
+          if-no-files-found: error
+
+      - name: Retain source-bound Shortcuts native qualification receipt
+        if: ${{ inputs.release && steps.judge.outputs.receipts == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: assets-qualification-shortcuts-macos
+          path: ${{ runner.temp }}/native-qualification/stable-macos-shortcuts-discovery.json
+          if-no-files-found: error
+
   apple-unproven:
     name: Verdict (Not proven on Apple silicon)
-    continue-on-error: ${{ github.ref_name != 'main' }}
+    continue-on-error: true
     needs:
       - apple-ok
     if: always() && needs.apple-ok.outputs.unproven != ''

@@ -658,7 +658,7 @@ local function start_watchers()
 	-- and scrolls are sufficient for dismissal; pure mouse movement should not
 	-- interfere with input delivery.
 	local ok_mouse, watcher_mouse
-	ok_mouse, watcher_mouse = pcall(hs.eventtap.new,
+	ok_mouse, watcher_mouse = pcall(require("keyboard.adapters.event_tap_gate").new,
 		{ event_types.leftMouseDown, event_types.rightMouseDown, event_types.scrollWheel },
 		function(event)
 			if not _watcher_session_active or watcher_epoch ~= _watcher_epoch then return false end
@@ -687,7 +687,7 @@ local function start_watchers()
 	-- Left shift + Tab  → previous prediction (-1)
 	-- Right shift + Tab → next prediction    (+1)
 	local ok_flags, watcher_flags
-	ok_flags, watcher_flags = pcall(hs.eventtap.new, { event_types.flagsChanged }, function(event)
+	ok_flags, watcher_flags = pcall(require("keyboard.adapters.event_tap_gate").new, { event_types.flagsChanged }, function(event)
 		if not _watcher_session_active or watcher_epoch ~= _watcher_epoch then return false end
 		local provenance, status, fence = EventProvenance.classify_with_fence(
 			event, "tooltip.llm_flags")
@@ -732,7 +732,7 @@ local function start_watchers()
 	end
 
 	local ok_key, watcher_key
-	ok_key, watcher_key = pcall(hs.eventtap.new, { event_types.keyDown }, function(event)
+	ok_key, watcher_key = pcall(require("keyboard.adapters.event_tap_gate").new, { event_types.keyDown }, function(event)
 		if not _watcher_session_active or watcher_epoch ~= _watcher_epoch then return false end
 		local provenance, status, fence = EventProvenance.classify_with_fence(
 			event, "tooltip.llm_key")
@@ -1329,7 +1329,9 @@ local function hide_impl(log_callsite, expected_session, commit_guard)
 		-- Debug lens for the "prediction vanished the instant it appeared" class of
 		-- bug: record WHO hid the tooltip. The action-epoch path uses hide_silent()
 		-- because Logger.debug may write synchronously from the keyboard eventtap.
-		local info = debug.getinfo(3, "Sl")
+		-- M.hide and M.hide_session return this call as a tail call, which leaves no
+		-- frame of theirs: the caller is the second level, not the third.
+		local info = debug.getinfo(2, "Sl")
 		local caller = info and (tostring(info.short_src) .. ":" .. tostring(info.currentline)) or "?"
 		Logger.debug(LOG, "HIDE predictions tooltip (was showing %d) — caller %s.",
 			type(_state.raw_predictions) == "table" and #_state.raw_predictions or 0, caller)

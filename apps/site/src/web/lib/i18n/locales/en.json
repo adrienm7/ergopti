@@ -171,7 +171,8 @@
 		"changelog": "Changelog",
 		"download": "Download",
 		"search": "Search",
-		"playground": "Playground"
+		"playground": "Playground",
+		"docs": "Documentation"
 	},
 	"home": {
 		"title": "{@layout}: ergonomic keyboard layout for French and English",
@@ -272,6 +273,15 @@
 			"lead": "A free app that expands abbreviations, corrects typos and gives your keys a second role. It works in every program, on the layout you already use.",
 			"more": "See what it does"
 		},
+		"film": {
+			"kicker": "In motion",
+			"title": "See it at work.",
+			"lead": "A short film with captions. It loads when you play it, not before.",
+			"play": "Play the film",
+			"name": "Presentation film of {@app}, with captions",
+			"transcript": "Read what the film shows",
+			"failed": "The latest version has no film yet. Its text is below."
+		},
 		"expansion": {
 			"kicker": "Text expansion",
 			"title": "A few letters. A whole phrase.",
@@ -297,11 +307,20 @@
 			"gestures": {
 				"title": "Shortcuts and gestures",
 				"text": "{count} actions to put on a key or a trackpad gesture. Each one says which systems have it.",
-				"link": "What you can change"
+				"link": "All the actions"
 			},
 			"metrics": {
 				"title": "Typing metrics",
-				"text": "Speed, accuracy and tired fingers, on a private dashboard. Off until you turn it on."
+				"text": "Speed, accuracy and tired fingers, on a private dashboard. Off until you turn it on.",
+				"link": "Open the dashboards"
+			},
+			"wrap": {
+				"title": "Wrap a selection",
+				"text": "Select some text and type a parenthesis or a quote: the text goes between the two."
+			},
+			"tools": {
+				"title": "Two small tools",
+				"text": "One makes a second copy of an app, with its own profile. The other encrypts a file with a password."
 			}
 		},
 		"taphold": {
@@ -316,7 +335,9 @@
 			"alt_tap": "Backspace",
 			"alt_hold": "Arrows and navigation",
 			"mac": "On a Mac, Caps Lock held is Command, and the left Command key does the job of left Alt. Every key, action and delay can be changed.",
-			"kicker": "Tap-hold keys"
+			"letters": "The letters of the home row can also be Ctrl, Shift or another modifier when held, on every system. This is off at first.",
+			"kicker": "Tap-hold keys",
+			"link": "Every key and gesture"
 		},
 		"privacy": {
 			"title": "What it does not do.",
@@ -365,6 +386,28 @@
 		"figures": {
 			"kicker": "In numbers",
 			"title": "Ready when you are."
+		},
+		"readers": {
+			"kicker": "For whom",
+			"title": "Useful in more than one job.",
+			"items": {
+				"code": {
+					"title": "Writing code",
+					"text": "Snippets, symbols and an AI that keeps your code on your computer."
+				},
+				"writing": {
+					"title": "Writing all day",
+					"text": "Typos fixed as you go, and whole phrases from a few letters."
+				},
+				"languages": {
+					"title": "Several languages",
+					"text": "Accents and typography follow the language, and the app speaks yours."
+				},
+				"comfort": {
+					"title": "Sparing your hands",
+					"text": "Fewer keys, shorter reaches, and figures that show the difference."
+				}
+			}
 		}
 	},
 	"learn": {
@@ -682,11 +725,29 @@
 				"title": "Symbols by family",
 				"text": "Brackets, operators and quotes sit together under AltGr."
 			},
+			"kicker": "The layout",
+			"rolls": {
+				"title": "Letters that roll",
+				"text": "Frequent sequences run across neighboring fingers: CH, NT and TR on the right, AI, IE and OU on the left."
+			},
+			"extended": {
+				"title": "Even smoother with the app",
+				"text": "{@layout_plus} adds rolls, a comma that writes J and arrows for code.",
+				"link": "What {@layout_plus} adds"
+			},
 			"keyboards": {
 				"title": "Your keyboard, as it is",
 				"text": "Versions for European (ISO) and American (ANSI) keyboards. Nothing to buy."
 			},
-			"kicker": "The layout"
+			"emulated": {
+				"title": "Without installing the layout",
+				"text": "{@app} can type {@layout} on top of the layout already there. Handy on a computer you do not manage.",
+				"link": "Get the app"
+			},
+			"borrowed": {
+				"title": "Only the best parts",
+				"text": "On AZERTY, QWERTY or another layout, {@app} can add the symbols of its AltGr layer and digits without Shift."
+			}
 		},
 		"honest": {
 			"kicker": "Honestly",
@@ -704,6 +765,19 @@
 			"title": "See it next to the others.",
 			"text": "Same text, same analyser, same weights. QWERTY is 100, higher is better.",
 			"link": "All measures, layout by layout"
+		},
+		"punctuation": {
+			"kicker": "Punctuation",
+			"title": "Shift for French. AltGr for everything else.",
+			"lead": "French sets a no-break space before some signs. English and code do not. Each has its own key.",
+			"shift": {
+				"board": "The Shift layer, with the keys of the semicolon, the colon, the question mark and the exclamation mark marked",
+				"caption": "With Shift, ; : ? and ! bring their no-break space."
+			},
+			"option": {
+				"board": "The AltGr layer, with the keys of the semicolon, the colon, the question mark and the exclamation mark marked",
+				"caption": "With AltGr (Option on a Mac), the same four signs come alone."
+			}
 		}
 	},
 	"compare": {
@@ -761,7 +835,10 @@
 				"title": "Then the ones that matter to you.",
 				"lead": "We chose the weights of the score, so read the measures too. Bold marks the best value of a column."
 			},
-			"facts_lead": "From their own pages, with the day we read them."
+			"facts_lead": "From their own pages, with the day we read them.",
+			"names": {
+				"qwerty_fr_us_dead": "QWERTY French (US with dead keys)"
+			}
 		},
 		"analyzers": {
 			"title": "Keyboard layout analyzers compared, with what each lacks",
@@ -937,11 +1014,51 @@
 				"sources": "Sources"
 			},
 			"ours": "{@layout} is our layout: its author made this site. The figures come from our own analyzer. Where the other layout is better, the page says so.",
+			"neither": "Neither layout is ours, but the figures come from our own analyzer. Our layout is {@layout}.",
 			"choose": "Choose {name}",
 			"facts": {
 				"title": "At a glance",
 				"fact": "Fact",
-				"caption": "The main facts of the two layouts; the better value is in bold and green"
+				"caption": "The main facts of the two layouts; the better value is in bold and green",
+				"rows": {
+					"english_mark": "Score in English, average of five texts",
+					"french_mark": "Score in French, average of five texts",
+					"code_mark": "Score on code, average of three projects",
+					"english_sfb": "Two letters in a row with one finger, in English",
+					"french_sfb": "Two letters in a row with one finger, in French",
+					"english_lsb": "Index in the middle of the keyboard, in English",
+					"french_lsb": "Index in the middle of the keyboard, in French",
+					"english_alternation": "Hands taking turns, in English",
+					"english_rolls": "Rolls toward the index, in English",
+					"french_redirect": "One hand changing direction, in French",
+					"french_home": "Keys of the home row, in French",
+					"english_home": "Keys of the home row, in English",
+					"english_distance": "Finger travel per character, in English",
+					"english_pinky": "Work of the little fingers, in English",
+					"french_pinky": "Work of the little fingers, in French",
+					"pinky_ring": "Little finger then ring finger, or the reverse, in French",
+					"kept": "Letters in the same place as on QWERTY",
+					"kept_azerty": "Letters in the same place as on AZERTY",
+					"shortcuts": "Ctrl with Z, X, C, V in the left hand",
+					"accents": "French accents",
+					"capitals": "Accented capitals without a code",
+					"punctuation": "Period without Shift",
+					"characters": "Characters",
+					"year": "First version",
+					"license": "License",
+					"open_source": "Open source",
+					"commercial": "Selling the layout",
+					"digits": "Digits without Shift",
+					"columns": "Version for column keyboards",
+					"compact": "Version for compact keyboards",
+					"dead_key": "Dead keys, per hundred characters",
+					"windows": "Comes with Windows",
+					"macos": "Comes with macOS",
+					"linux": "Comes with Linux",
+					"standard": "Official standard",
+					"printed": "Printed on the keyboards sold",
+					"community": "Community"
+				}
 			},
 			"uses": {
 				"french": "Writing in French",
@@ -951,7 +1068,10 @@
 				"learning": "Learning it",
 				"shortcuts": "Shortcuts",
 				"systems": "Systems and support",
-				"community": "Community and history"
+				"community": "Community and history",
+				"speed": "Speed",
+				"accents": "Accents and signs",
+				"keyboards": "The keyboard"
 			},
 			"strong": "Does well",
 			"weak": "Does less well",
@@ -962,7 +1082,8 @@
 			},
 			"languages": {
 				"fr": "French",
-				"en": "English"
+				"en": "English",
+				"code": "code"
 			},
 			"texts": {
 				"fr_wikipedia_1m": "Wikipedia",
@@ -974,7 +1095,10 @@
 				"en_news_1m": "News",
 				"en_books_words": "Books (word list, by frequency)",
 				"en_subtitles_words": "Film subtitles (word list, by frequency)",
-				"en_tatoeba_all": "Tatoeba sentences"
+				"en_tatoeba_all": "Tatoeba sentences",
+				"code_javascript": "JavaScript (lodash)",
+				"code_python": "Python (rich)",
+				"code_rust": "Rust (ripgrep)"
 			},
 			"measures": {
 				"title": "What the fingers do, on Wikipedia",
@@ -999,18 +1123,20 @@
 			"lab": "Open both layouts in {@lab}",
 			"scoring": "How we score a layout",
 			"drawing": "The keys of {name}, without Shift",
-			"credit": "{name} {version}, by {author}, {licence}.",
+			"credit": "{credit}, by {author}.",
 			"site": "Website of {name}",
+			"about": "{name} on Wikipedia",
 			"texts_used": "The texts and their licenses",
 			"read_on": "read on {date}",
 			"all": "All the layouts compared",
 			"index": {
 				"kicker": "Two by two",
+				"pair": "{first} or {second}",
 				"title": "Torn between two?",
 				"lead": "One page for each pair: the short answer, then the figures and the sources."
 			},
 			"page": "The page of {name}",
-			"near": "Bold marks the better value. A gap under {gap} stays plain: it is nearly a tie."
+			"near": "Bold and green mark the better value. A gap under {gap} stays plain: it is nearly a tie."
 		}
 	},
 	"developers": {
@@ -1060,7 +1186,18 @@
 			"lead": "Choose a keyboard and a layer. A press on Shift, on Option or on a dead key shows what it gives.",
 			"layout": "{@layout}",
 			"drawing": "The {@layout} layout drawn on a compact Mac keyboard",
-			"other": "This is a library for web pages. It is not Keyviz, the desktop app that shows the keys you press."
+			"other": "This is a library for web pages. It is not Keyviz, the desktop app that shows the keys you press.",
+			"boards": {
+				"iso_laptop": "ISO (laptop)",
+				"ansi_laptop": "ANSI (laptop)",
+				"apple_iso_keypad": "Apple ISO (with keypad)",
+				"apple_ansi_keypad": "Apple ANSI (with keypad)",
+				"ortho_4x12": "Ortholinear 4×12 (Planck)",
+				"ortho_5x12": "Ortholinear 5×12 (Preonic)",
+				"split_3x6_3": "Split 3×6+3 (Corne)",
+				"split_4x6_5": "Split 4×6+5 (Lily58, Sofle)",
+				"ergo": "Ergo (ortholinear, Ergo-L)"
+			}
 		},
 		"code_title": "Draw any layout as an accessible SVG",
 		"start": {
@@ -1068,6 +1205,33 @@
 			"title": "From a layout file to a drawing.",
 			"lead": "None is on npm yet: clone the repository to use them."
 		}
+	},
+	"docs": {
+		"title": "Documentation: recipes and modules of {@layout} and {@app}",
+		"description": "How to add a language, a layout or a package to {@app}, and what each app and package of the repository does, from the files of the code itself.",
+		"heading": "Build it with us.",
+		"lead": "Written beside the code, and published from it.",
+		"search": {
+			"label": "Search the documentation",
+			"submit": "Search"
+		},
+		"recipes": {
+			"kicker": "Recipes",
+			"title": "One task, step by step.",
+			"lead": "The files to change and the checks to run."
+		},
+		"apps": {
+			"kicker": "Apps",
+			"title": "What the project ships."
+		},
+		"packages": {
+			"kicker": "Packages",
+			"title": "The parts, one by one.",
+			"lead": "Each one has its page, with its functions and its changes."
+		},
+		"start": "How to contribute",
+		"source": "This page on GitHub",
+		"app_title": "{name}: app of the {@layout} project"
 	},
 	"changelog": {
 		"title": "Changelog: every {@app} and {@layout} release",
@@ -1387,7 +1551,8 @@
 		"one": "1 page found.",
 		"other": "# pages found.",
 		"failed": "The search could not load. Check your connection, then try again.",
-		"noscript": "The search needs JavaScript. These lists do not:"
+		"noscript": "The search needs JavaScript. These lists do not:",
+		"docs": "Documentation only"
 	},
 	"expansion": {
 		"name": "Text expansion",
@@ -1501,6 +1666,302 @@
 				"dictionary": {
 					"title": "The dictionary is off",
 					"text": "It corrects typing mistakes and suggests the end of a word, offline. Turn it on if you want it; a word to leave alone goes on your list."
+				}
+			}
+		}
+	},
+	"keys": {
+		"name": "Keys and gestures",
+		"title": "Double-role keys, navigation layer and gestures in {@app}",
+		"description": "The settings {@app} proposes: what each key does when tapped or held on Windows, Mac and Linux, the navigation layer key by key, and trackpad gestures.",
+		"heading": "Ready-made keys.",
+		"lead": "Here is what {@app} proposes for the keys around the letters and for the trackpad. It asks before it turns them on, and every one can be changed.",
+		"roles": {
+			"kicker": "Double-role keys",
+			"title": "Tap for an action. Hold for the usual key.",
+			"lead": "The keys at the edge of the keyboard are easy to reach and rarely pressed alone. A short press gives them a job.",
+			"pc": "Windows and Linux",
+			"mac": "Mac",
+			"key": "Key",
+			"tap": "Tapped",
+			"twice": "Tapped twice",
+			"hold": "Held"
+		},
+		"names": {
+			"tab": "Tab",
+			"caps_lock": "Caps Lock",
+			"left_shift": "Left Shift",
+			"left_ctrl": "Left Ctrl",
+			"left_alt": "Left Alt",
+			"alt_gr": "AltGr",
+			"right_ctrl": "Right Ctrl",
+			"fn": "Fn",
+			"left_control": "Left Control",
+			"left_option": "Left Option",
+			"left_command": "Left Command",
+			"right_command": "Right Command",
+			"right_option": "Right Option"
+		},
+		"taps": {
+			"none": "—",
+			"enter": "Enter",
+			"return": "Enter",
+			"copy": "Copy",
+			"cut": "Cut",
+			"paste": "Paste",
+			"paste_plain": "Paste without formatting",
+			"backspace": "Backspace",
+			"delete_fwd": "Delete",
+			"tab": "Tab",
+			"one_shot_shift": "Shift for the next letter",
+			"sticky_shift": "Shift for the next letter",
+			"alt_tab_monitor": "Previous window on this screen"
+		},
+		"holds": {
+			"ctrl": "Ctrl",
+			"shift": "Shift",
+			"alt": "Alt",
+			"alt_gr": "AltGr",
+			"altgr": "AltGr",
+			"cmd": "Command",
+			"cmd_shift": "Command and Shift",
+			"nav": "Navigation layer",
+			"layer": "Navigation layer"
+		},
+		"layer": {
+			"kicker": "Navigation layer",
+			"title": "Arrows under your fingers.",
+			"lead": "Hold left Alt (left Command on a Mac) and the letters move the cursor, select text and arrange windows.",
+			"board": "The navigation layer on a {layout} keyboard",
+			"caption": "The small letter in a corner is the one the key types on {layout}. A key that shows only its letter stays as it is.",
+			"list": "The same as a list",
+			"key": "Key on {layout}",
+			"systems": "The wheel changes the volume. On Windows and Linux, a digit repeats the next action that many times. On a Mac, the digits are the function keys."
+		},
+		"gestures": {
+			"kicker": "Gestures",
+			"title": "Three fingers for tabs, four for windows.",
+			"lead": "The content follows your fingers: swipe left to see what is on the right.",
+			"caption": "Gestures and their action on each system",
+			"gesture": "Gesture",
+			"system": "Left to the system",
+			"note": "On Linux, the desktop already uses these swipes, so {@app} proposes only the taps. On a Mac, macOS must first let go of a gesture it uses: the menu shows which ones.",
+			"names": {
+				"tap_2": "Two-finger tap",
+				"tap_3": "Three-finger tap",
+				"tap_4": "Four-finger tap",
+				"tap_5": "Five-finger tap",
+				"swipe_2_left": "Two fingers left",
+				"swipe_2_right": "Two fingers right",
+				"swipe_2_up": "Two fingers up",
+				"swipe_2_down": "Two fingers down",
+				"swipe_2_left_up": "Two fingers up and left",
+				"swipe_2_left_down": "Two fingers down and left",
+				"swipe_2_right_up": "Two fingers up and right",
+				"swipe_2_right_down": "Two fingers down and right",
+				"swipe_3_left": "Three fingers left",
+				"swipe_3_right": "Three fingers right",
+				"swipe_3_up": "Three fingers up",
+				"swipe_3_down": "Three fingers down",
+				"swipe_3_left_up": "Three fingers up and left",
+				"swipe_3_left_down": "Three fingers down and left",
+				"swipe_3_right_up": "Three fingers up and right",
+				"swipe_3_right_down": "Three fingers down and right",
+				"swipe_4_left": "Four fingers left",
+				"swipe_4_right": "Four fingers right",
+				"swipe_4_up": "Four fingers up",
+				"swipe_4_down": "Four fingers down",
+				"swipe_4_left_up": "Four fingers up and left",
+				"swipe_4_left_down": "Four fingers down and left",
+				"swipe_4_right_up": "Four fingers up and right",
+				"swipe_4_right_down": "Four fingers down and right",
+				"swipe_5_left": "Five fingers left",
+				"swipe_5_right": "Five fingers right",
+				"swipe_5_up": "Five fingers up",
+				"swipe_5_down": "Five fingers down",
+				"swipe_5_left_up": "Five fingers up and left",
+				"swipe_5_left_down": "Five fingers down and left",
+				"swipe_5_right_up": "Five fingers up and right",
+				"swipe_5_right_down": "Five fingers down and right"
+			}
+		}
+	},
+	"actions": {
+		"name": "Actions",
+		"title": "Every action {@app} can run from a key or a gesture",
+		"description": "The {count} actions a key, a shortcut or a trackpad gesture can run in {@app}: windows, text, screenshots, AI, sound. With the systems that have each one.",
+		"heading": "One key. Any action.",
+		"lead": "{count} actions to give to a key, a shortcut or a gesture, chosen from a menu.",
+		"ways": {
+			"kicker": "How to run them",
+			"title": "Three ways to start an action.",
+			"items": {
+				"keys": {
+					"title": "A key",
+					"text": "Tap Caps Lock, Space or another key around the letters to run an action. Held, the same key does something else."
+				},
+				"shortcuts": {
+					"title": "A shortcut",
+					"text": "Two keys together, or one after the other. A window records them while you press them."
+				},
+				"gestures": {
+					"title": "A gesture",
+					"text": "A tap or a swipe with two to five fingers on the trackpad. Your system decides which ones {@app} can use."
+				}
+			}
+		},
+		"find": {
+			"label": "An action, or a system",
+			"results": "Actions found",
+			"none": "No action holds these words.",
+			"one": "1 action found.",
+			"other": "# actions found.",
+			"first": "# actions found. The first % are shown.",
+			"failed": "The list could not be read. Reload the page.",
+			"tries": ["screenshot", "window", "volume"]
+		},
+		"columns": {
+			"action": "Action",
+			"systems": "Systems"
+		},
+		"to_set": "you set what",
+		"own_part": "{@app}: {part}",
+		"sliding": "Swipes that follow the finger",
+		"sticky": "Sticky modifier: Shift, Ctrl, Alt or several, for the next key"
+	},
+	"plus": {
+		"title": "{@layout_plus}: rolls, a comma key and code symbols on {@layout}",
+		"description": "What {@app} adds on the {@layout} layout: comfortable rolls for sk, ck and wh, a comma that writes J, one key for QU, short suffixes and arrows for code.",
+		"heading": "{@layout_plus}: type what is easy, get the right word.",
+		"lead": "{@app} knows where the letters of {@layout} are. It turns easy movements into the letters you meant. Each group can be switched off in the menu.",
+		"board": "The {@layout} keyboard, with {keys} numbered in the order they are pressed",
+		"caption": "Press {keys}: {@app} writes {written}.",
+		"caption_option": "Hold AltGr (Option on a Mac) and press {keys}: {@app} writes {written}.",
+		"examples": "Examples",
+		"groups": {
+			"rolls": {
+				"kicker": "Rolls",
+				"title": "Awkward pairs become rolls.",
+				"lead": "An easy movement of one hand replaces two keys that did not go well together."
+			},
+			"comma": {
+				"kicker": "The comma",
+				"title": "A comma that knows it is not one.",
+				"lead": "In a text, a comma is followed by a space. Followed by a letter, it becomes a way to type J, K, Z and the pairs one finger would type twice."
+			},
+			"qu": {
+				"kicker": "Q",
+				"title": "The U comes by itself.",
+				"lead": "Q is almost always followed by U. {@app} adds it when a vowel comes after Q."
+			},
+			"suffixes": {
+				"kicker": "Endings",
+				"title": "Two keys for a whole ending.",
+				"lead": "À never comes before these letters inside a word. That makes it a short way to write common endings."
+			},
+			"circumflex": {
+				"kicker": "Circumflex",
+				"title": "The accent before the vowel.",
+				"lead": "The Ê key followed by a vowel puts the circumflex on it, for French. Other letters give more symbols."
+			},
+			"vowels": {
+				"kicker": "Accented vowels",
+				"title": "The last pairs typed by one finger.",
+				"lead": "These keys follow each other easily, where the letters you want would take the same finger twice."
+			},
+			"code": {
+				"kicker": "Code",
+				"title": "Arrows and tags, rolled.",
+				"lead": "The symbols of code sit under your fingers with AltGr. Two of them in a row write the ones programs need."
+			}
+		},
+		"lists": {
+			"kicker": "In full",
+			"title": "Every replacement.",
+			"lead": "These lists are the app’s own files. The ★ key, which repeats a letter and expands abbreviations, works on any layout.",
+			"link": "See the abbreviations"
+		},
+		"find": {
+			"label": "Keys to press, or letters to get",
+			"results": "Entries found",
+			"none": "No entry has these characters.",
+			"one": "1 entry found.",
+			"other": "# entries found.",
+			"first": "# entries found. The first % are shown.",
+			"failed": "The list did not load. Check the connection and type again.",
+			"tries": ["qu", "tion", "=>"]
+		},
+		"then": " then "
+	},
+	"statistics": {
+		"name": "Statistics",
+		"title": "Typing statistics: speed, errors, fingers and time per app | {@app}",
+		"description": "Try the typing dashboards of {@app} on example data: words per minute, errors, finger load, keys saved, time per application. Everything stays on your computer.",
+		"heading": "See how you really type.",
+		"lead": "{@app} can measure your typing, on your own computer. It is off until you turn it on.",
+		"live": {
+			"kicker": "Try it here",
+			"title": "The real windows, on example data.",
+			"lead": "These are the two dashboards of the app, not pictures of them. Change the period, open the tabs, search for a measure.",
+			"name": "The open dashboard",
+			"typing": "Open the typing dashboard",
+			"apps": "Open the time per application",
+			"loading": "Loading…",
+			"opened": "The dashboard is open below.",
+			"failed": "The dashboard could not be loaded. Check your connection and try again.",
+			"noscript": "The live dashboards need JavaScript. The text below does not.",
+			"note": "The person, the text and the figures are made up. A few buttons need the app and do nothing here."
+		},
+		"measures": {
+			"kicker": "What it measures",
+			"title": "From one key to a whole day.",
+			"items": {
+				"speed": {
+					"title": "Your speed",
+					"text": "Words per minute, day by day and app by app. Your records and your longest streak too."
+				},
+				"errors": {
+					"title": "Your errors",
+					"text": "The share of keys you correct, the pairs of keys you miss most, and the time each slip costs."
+				},
+				"fingers": {
+					"title": "Your fingers",
+					"text": "The load and the distance of each finger, on a drawing of the keyboard. Awkward sequences and long sessions are counted."
+				},
+				"saved": {
+					"title": "What you did not type",
+					"text": "The keys and the time that abbreviations and local AI saved you, and the ones you forget to use."
+				},
+				"sequences": {
+					"title": "Your most typed words",
+					"text": "Tables of characters, sequences of keys, words and shortcuts, sorted as you like."
+				},
+				"apps": {
+					"title": "Your days",
+					"text": "The time spent in each application, by hour and by category, and how often you switch."
+				}
+			},
+			"widget": "While you type, a small floating window can show your speed. You choose its place, its size and its colors."
+		},
+		"privacy": {
+			"kicker": "Privacy",
+			"title": "Your keystrokes are nobody else’s business.",
+			"items": {
+				"off": {
+					"title": "Off by default",
+					"text": "Nothing is measured before you turn it on in the menu."
+				},
+				"local": {
+					"title": "On your computer",
+					"text": "The measures are files on your disk. The app sends them to nobody."
+				},
+				"skipped": {
+					"title": "Private moments are skipped",
+					"text": "Password fields, private browsing and system sign-in are ignored from the start. You can add the apps of your choice."
+				},
+				"encrypted": {
+					"title": "Encrypted, if you want",
+					"text": "An option encrypts the typed text on the disk. It can no longer be read back: only the totals remain."
 				}
 			}
 		}
@@ -1700,6 +2161,44 @@
 			"remove": {
 				"question": "How do I remove it?",
 				"answer": "Choose Uninstall in its menu. It tells you where your data is, then asks if you want to keep it or erase it."
+			}
+		}
+	},
+	"lab": {
+		"menu": "Tools of the Lab",
+		"open_menu": "{tool}: open the tools of the Lab",
+		"noscript": "The tools of the Lab need JavaScript. Everything they do stays in your browser.",
+		"tools": {
+			"lab": "Edit",
+			"labCompare": "Analyze",
+			"labTry": "Try",
+			"trainer": "{@trainer}"
+		},
+		"pages": {
+			"lab": {
+				"heading": "{@lab}: edit a layout",
+				"title": "{@lab}: a free keyboard layout editor in your browser",
+				"description": "Create a keyboard layout or change an existing one, see it scored as you go, and export it for Windows, macOS and Linux. Nothing leaves your browser."
+			},
+			"labCompare": {
+				"heading": "{@lab}: analyze and compare layouts",
+				"title": "Compare keyboard layouts side by side | {@lab}",
+				"description": "Compare QWERTY, AZERTY, Dvorak, Colemak, bépo and many more on French, English or code: same-finger pairs, rolls, distance and finger load."
+			},
+			"labOptimize": {
+				"heading": "{@lab}: optimize a layout",
+				"title": "Keyboard layout optimizer in your browser | {@lab}",
+				"description": "Let your browser search for the letter placement that scores best on the text of your choice, with the keys and shortcuts you want to keep."
+			},
+			"labTry": {
+				"heading": "{@lab}: try a layout",
+				"title": "Try a keyboard layout online without installing it | {@lab}",
+				"description": "Type with {@layout}, Colemak, Dvorak, bépo or any layout of the library on the keyboard you have, right in the page."
+			},
+			"trainer": {
+				"heading": "{@trainer}, the typing trainer",
+				"title": "{@trainer}: practice typing on any layout, free",
+				"description": "Learn to type on {@layout}, Colemak, bépo or any other layout with lessons that follow your weak keys. Free, no account, in your browser."
 			}
 		}
 	},

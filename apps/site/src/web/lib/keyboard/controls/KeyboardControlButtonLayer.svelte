@@ -1,6 +1,7 @@
 <script>
 	import * as stores_infos from '#lib/stores_infos.js';
-	import { keyboardLabels, layerChoices, loadKeyboardLocale } from '#lib/keyboard/siteKeyboard.js';
+	import { keyboardLabels } from '#lib/keyboard/keyboardLabels.js';
+	import { layerChoices, loadKeyboardLocale } from '#lib/keyboard/siteKeyboard.js';
 	import { onDestroy, onMount } from 'svelte';
 
 	export let id;

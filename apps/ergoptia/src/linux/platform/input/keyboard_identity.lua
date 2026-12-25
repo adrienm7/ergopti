@@ -29,7 +29,7 @@ local PORTABLE_CHASSIS = { [8] = true, [9] = true, [10] = true, [11] = true, [14
 function M.portable_chassis()
 	local fh = io.open(CHASSIS_TYPE_PATH, "r")
 	if not fh then return false end
-	local kind = tonumber(fh:read("*l") or "")
+	local kind = fh:read("*n")
 	fh:close()
 	return PORTABLE_CHASSIS[kind] == true
 end

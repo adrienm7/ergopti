@@ -1,0 +1,76 @@
+{
+	"_comment": "The shared tables an OS does not replay, by reason (test-corpus-replayed.cjs). It only shrinks: replay a table on the OS named, then take its line away. to_replay is owed work and to_decide an open question, not a justification.",
+	"reasons": {
+		"shared_page": {
+			"why": "A shared page or a build tool holds this code, once for every OS, and a JS check replays it.",
+			"tables": {
+				"contract_conversion_ledger.json": ["windows", "macos", "linux"],
+				"hotstring_palette/search_vectors.json": ["windows", "macos", "linux"],
+				"hotstrings/catalogue_regression_vectors.json": ["windows", "macos", "linux"],
+				"layout_analysis/analyser_vectors.json": ["windows", "macos", "linux"],
+				"layout_analysis/analysers/ergol_corpus_en_fr.json": ["windows", "macos", "linux"],
+				"layout_analysis/library_golden.json": ["windows", "macos", "linux"],
+				"layout_analysis/metric_vectors.json": ["windows", "macos", "linux"],
+				"layout_analysis/shortcut_typing_vectors.json": ["windows", "macos", "linux"],
+				"layouts/source/shortcut_keys/kbdshort.scancodes.json": ["windows", "macos", "linux"],
+				"metrics/app_categories_vectors.json": ["windows", "macos", "linux"],
+				"updater/release_body_vectors.json": ["windows", "macos", "linux"]
+			}
+		},
+		"windows_facts": {
+			"why": "The table holds how Windows hosts, screens, scan codes or AutoHotkey itself behave.",
+			"tables": {
+				"hotstrings/backspace_step_vectors.json": ["macos", "linux"],
+				"keystats/composite_key_vectors.json": ["macos", "linux"],
+				"keystats/roi_lowercase_vectors.json": ["macos", "linux"],
+				"layouts/row_options_vectors.json": ["macos", "linux"],
+				"tooltip/caret_monitor_vectors.json": ["macos", "linux"]
+			}
+		},
+		"one_go_program": {
+			"why": "The rule is in the Go program the application ships for every OS, whose own test replays the table.",
+			"tables": {
+				"network/route_plan_vectors.json": ["windows"],
+				"network/proxy_auth_relay_probe_vectors.json": ["windows", "macos"]
+			}
+		},
+		"sparkle": {
+			"why": "Sparkle verifies the macOS update, with its own signature (update-signing.md).",
+			"tables": {
+				"updater/asset_signature_vectors.json": ["macos"],
+				"updater/feed_install_vectors.json": ["macos"]
+			}
+		},
+		"mlx": {
+			"why": "MLX runs on macOS alone, and a JS check replays the table on its Python helper.",
+			"tables": {
+				"network/mlx_truststore_activation_vectors.json": ["windows", "macos", "linux"]
+			}
+		},
+		"to_replay": {
+			"why": "The OS named implements the rule and does not replay the table yet.",
+			"tables": {
+				"keystats/wpm_vectors.json": ["windows"],
+				"llm/ollama_pull_error_vectors.json": ["macos"],
+				"metrics/live_wpm_produced_text_vectors.json": ["macos"]
+			}
+		},
+		"to_decide": {
+			"why": "Found when this gate was written on 2026-12-24: nobody has said yet whether the OS named must replay it.",
+			"tables": {
+				"action_parameters/program_vectors.json": ["macos"],
+				"keystats/query_results.json": ["macos", "linux"],
+				"layer_editor/layer_keys.json": ["linux"],
+				"layouts/installed_record_outdated.json": ["macos", "linux"],
+				"layouts/number_row_levels.json": ["linux"],
+				"layouts/source/context_emulation.json": ["windows"],
+				"menu_row_text_allowlist.json": ["windows"],
+				"native_presentations/original_captions.json": ["linux"],
+				"network/download_retry_vectors.json": ["windows", "macos"],
+				"shortcuts/physical_slots.json": ["windows"],
+				"toml/coercion_vectors.json": ["linux"],
+				"updater/release_archives.json": ["windows", "linux"]
+			}
+		}
+	}
+}

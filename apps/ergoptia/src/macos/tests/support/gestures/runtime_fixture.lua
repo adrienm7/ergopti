@@ -29,6 +29,7 @@ local MODULE_NAMES = {
 	"hs.caffeinate.watcher",
 	"core.logger.engine.logger",
 	"menu.engine.manifest_reader",
+	"keyboard.adapters.event_tap_gate",
 	"core.ui.engine.notifications",
 	"core.timing.engine.timings",
 	"gestures.engine",

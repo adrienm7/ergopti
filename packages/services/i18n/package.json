@@ -1,8 +1,53 @@
 {
 	"name": "@ergopti/i18n",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "Loads the user-facing strings of every locale with their fallback cascade, for the three drivers and the WebView pages.",
+	"description": "The interface strings of a keyboard app in 21 languages, with their fallback cascade: keys, layers, shortcuts, settings and typing statistics.",
+	"keywords": [
+		"i18n",
+		"translations",
+		"localization",
+		"locales",
+		"keyboard",
+		"shortcuts",
+		"typing"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/services/i18n#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/services/i18n"
+	},
 	"license": "MIT",
-	"main": "src/common/core.lua"
+	"type": "commonjs",
+	"main": "src/common/core.lua",
+	"exports": {
+		".": "./src/node/index.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"src/node/index.js",
+		"locales",
+		"catalog/common/locale_names.json",
+		"catalog/common/locale_order.json",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/node/index.d.ts",
+				"default": "./src/node/index.js"
+			},
+			"./package.json": "./package.json"
+		}
+	}
 }

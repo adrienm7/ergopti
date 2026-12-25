@@ -26,7 +26,7 @@ const { WINDOWS } = require('./browser/app-windows-fixtures.cjs');
 const { AUDITED_ROUTES } = require('./browser/site-accessibility.playwright.cjs');
 const { RULES } = require('./lib/visual-geometry/index.cjs');
 const { PROOFS, ruleOf } = require('./lib/visual-geometry/proofs.cjs');
-const { settleRequests } = require('./lib/site-visit.cjs');
+const { dropReplacedNavigations, settleRequests } = require('./lib/site-visit.cjs');
 const { LANGUAGES, TEXT_CHECKS } = require('./lib/visual-geometry/views.cjs');
 const { together } = require('./lib/visual-geometry/walks.cjs');
 const {
@@ -192,6 +192,23 @@ async function checkSettling() {
 		() => settleRequests(page, new Set([ask('stuck.js')]), limits),
 		/No request moved .*stuck\.js/
 	);
+	// A pressed link was still leaving when the page was opened again: its request
+	// never ends, and only the page's own newer navigation counts.
+	const frame = { page: () => page, isDetached: () => false, url: () => '/lab/comparer' };
+	page.mainFrame = () => frame;
+	const leaving = (name) => ({
+		url: () => name,
+		isNavigationRequest: () => true,
+		frame: () => frame
+	});
+	const [pressed, shown, script] = [
+		leaving('/lab/optimiser'),
+		leaving('/lab/comparer'),
+		ask('a.js')
+	];
+	const inflight = new Set([pressed, shown, script]);
+	dropReplacedNavigations(page, inflight, shown);
+	assert.deepEqual([...inflight], [shown, script], 'Only the replaced navigation is forgotten');
 }
 
 for (const check of [

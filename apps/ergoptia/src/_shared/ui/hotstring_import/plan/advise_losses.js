@@ -4,14 +4,13 @@
  * ==============================================================================
  * MODULE: Hotstring Import — Advice on Lost Triggers
  * DESCRIPTION:
- * Finds the triggers another one fires before (",d" at once hides ",date"),
- * judged by the editor's own rules (_shared/ui/hotstring_trigger_conflicts.js)
- * over what would be on after the import, with the imported one of the two to
- * turn off.
+ * Finds the triggers another entry has already (« Adr » beside « adr »), judged
+ * by the editor's own rules (_shared/ui/hotstring_trigger_conflicts.js) over what
+ * would be on after the import, with the imported one of the two to turn off.
  * ==============================================================================
  */
 
-/* global HOTSTRING_IMPORT_PARTS, HOTSTRING_TRIGGER_CONFLICTS, DEFAULT_TERMINATOR_CHARS */
+/* global HOTSTRING_IMPORT_PARTS, HOTSTRING_TRIGGER_CONFLICTS */
 (function (parts) {
 	'use strict';
 
@@ -42,12 +41,10 @@
 		const active = (data.sections || [])
 			.flatMap((section) => section.entries || [])
 			.filter((entry) => entry.enabled !== false && !replaced.has(entry.trigger));
-		const lost = HOTSTRING_TRIGGER_CONFLICTS.losses([...active, ...imported], {
-			terminators: [...DEFAULT_TERMINATOR_CHARS]
-		});
+		const lost = HOTSTRING_TRIGGER_CONFLICTS.losses([...active, ...imported]);
 		return [...lost]
 			.map(([entry, { by }]) => ({
-				code: parts.ADVICE.SHADOWED,
+				code: parts.ADVICE.SAME_TRIGGER,
 				triggers: [entry.trigger, by.trigger],
 				off: [entry, by].find((candidate) => imported.has(candidate))
 			}))

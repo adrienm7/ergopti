@@ -49,6 +49,7 @@ local function started_emulation()
 		registry = function()
 			return Json.decode_lossless(read_all(Paths.shared("layouts/data/keycodes/physical_keys.json")))
 		end,
+		shortcut_layouts = function() return Json.decode(read_all(Paths.shared("layouts/data/shortcut_layouts.json"))) end,
 		type_text = function() return true end,
 		dispatch_char = function() end,
 		emit_shortcut = function() return true end,
@@ -255,6 +256,39 @@ helpers.describe("layout to emulate: one choice, None turns it off (layout-emula
 			end
 			helpers.assert_eq(table.concat(ticked, ","), label_for(choice), "one tick, on the click's choice")
 		end
+		rawset(_G, "i18n_safe", original_safe)
+		os.remove(config)
+	end)
+
+	helpers.it("the shortcuts of another layout are one choice, applied to the running emulation (shortcut-layout)", function()
+		local config = fresh_config()
+		local Emulation = started_emulation()
+		Emulation.reload()
+		apply(Emulation, "ergopti")
+		local original_safe = rawget(_G, "i18n_safe")
+		rawset(_G, "i18n_safe", function(key) return key end)
+		local I18n = require("core.i18n.engine.i18n")
+		local title, changes = I18n.get("menu.layout.shortcut_layout"), 0
+		local function choices()
+			local root = require("layouts.ui.menu.layouts").build({ on_menu_changed = function() changes = changes + 1 end })
+			for _, row in ipairs(root.submenu) do
+				if type(row.title) == "string" and row.title:find(title, 1, true) == 1 then return row.menu end
+			end
+			error("no shortcut layout row")
+		end
+		local KEY_Q = 16
+		local values = { "own", "azerty", "qwerty" }
+		for index, sent in ipairs({ "z", "a", "q" }) do
+			choices()[index].fn()
+			helpers.assert_eq(changes, index, "the menu is redrawn")
+			helpers.assert_eq(Emulation.chord_key({ code = KEY_Q, mods = { ctrl = true } }), sent,
+				"Ctrl on the Q key right after choosing " .. values[index])
+			for position, row in ipairs(choices()) do
+				helpers.assert_eq(row.title, I18n.get("menu.layout.shortcut_layout_" .. values[position]))
+				helpers.assert_eq(row.checked == true, position == index, "one tick, on the click's choice")
+			end
+		end
+		helpers.assert_contains(read_all(config), 'shortcut_layout = "qwerty"', "the choice is stored")
 		rawset(_G, "i18n_safe", original_safe)
 		os.remove(config)
 	end)

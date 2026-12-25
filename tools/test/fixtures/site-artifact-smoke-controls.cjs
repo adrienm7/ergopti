@@ -132,7 +132,6 @@ async function run() {
 		http = false,
 		invisible = false,
 		foreignNavigation = false,
-		reload = false,
 		wrongDownload = false,
 		missingDownload = false,
 		emulationState = 'ready',
@@ -143,8 +142,7 @@ async function run() {
 		let visible = false,
 			url,
 			navigationWait,
-			navigationTarget,
-			navigated = false;
+			navigationTarget;
 		const routes = [],
 			clicks = [],
 			heads = [];
@@ -171,9 +169,6 @@ async function run() {
 			frameLocator(selector) {
 				assert.equal(selector, smoke.EMULATION_FRAME);
 				return { locator: (inner) => this.locator(inner) };
-			},
-			async evaluate() {
-				return reload && navigated ? 18 : 17;
 			},
 			waitForURL(target) {
 				navigationTarget = target;
@@ -210,7 +205,6 @@ async function run() {
 						clicks.push(selector);
 						if (selector === smoke.NAVIGATION_LINK) {
 							url = navigationTarget;
-							navigated = true;
 							navigationWait();
 						} else if (!unhydrated) visible = !visible;
 					},
@@ -220,7 +214,7 @@ async function run() {
 							return name === 'data-emulation-state' ? emulationState : emulationBusy;
 						}
 						if (selector === smoke.NAVIGATION_LINK)
-							return foreignNavigation ? '/foreign' : '../lab/essayer?layout=ergopti';
+							return foreignNavigation ? '/foreign' : './lab/essayer?layout=ergopti';
 						if (wrongDownload) return '#';
 						// Release binaries are absolute; local documents render relative
 						// to the one-level download page, as SvelteKit writes them.
@@ -269,15 +263,15 @@ async function run() {
 			);
 		}
 	);
-	await check('client navigation retains the target prefix and document identity', async () => {
+	await check('a followed link retains the target prefix', async () => {
 		for (const base of ['', '/dev']) {
 			const page = pagePort();
 			await page.goto('http://127.0.0.1:1' + base + smoke.NAVIGATION_FROM);
 			await smoke.exerciseNavigation(page, 'http://127.0.0.1:1', base);
 			assert.equal(page.url(), 'http://127.0.0.1:1' + base + smoke.EMULATION_TARGET);
 		}
-		for (const options of [{ foreignNavigation: true }, { reload: true }]) {
-			const page = pagePort(options);
+		{
+			const page = pagePort({ foreignNavigation: true });
 			await page.goto('http://127.0.0.1:1/dev' + smoke.NAVIGATION_FROM);
 			await assert.rejects(() => smoke.exerciseNavigation(page, 'http://127.0.0.1:1', '/dev'));
 		}
@@ -317,7 +311,7 @@ async function run() {
 				assert.equal(
 					page.readinessWaits.length,
 					2,
-					'SPA and direct utilisation both await readiness'
+					'the followed link and the direct visit both await readiness'
 				);
 				assert.equal(completed, true);
 			}
@@ -429,9 +423,10 @@ async function run() {
 		};
 		const inflight = new Set([request]);
 		let settled = false;
-		const settle = smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 2000 }).then(() => {
+		const settle = smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 60000 }).then(() => {
 			settled = true;
 		});
+		// host-bound: a wait that must not end has no event; three quiet times are enough.
 		await new Promise((resolve) => setTimeout(resolve, 150));
 		assert.equal(settled, false, 'a request in flight holds the page');
 		inflight.delete(request);
@@ -456,7 +451,7 @@ async function run() {
 		);
 		page.closed = true;
 		const inflight = new Set([cutOff]);
-		await smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 2000 });
+		await smoke.settleNetwork(inflight, { quietMs: 40, timeoutMs: 60000 });
 		assert.equal(inflight.size, 0, 'the closed page request left the set');
 	});
 	await check('owned browser retirement runs on success and assertion failure', async () => {

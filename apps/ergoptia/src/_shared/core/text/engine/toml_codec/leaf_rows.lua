@@ -48,7 +48,7 @@ end
 --- Ordinary model tables cannot create array receipts by resembling empty arrays.
 function M.decode_source(content)
 	local document, shapes = Codec.decode_with_shapes(content)
-	if not document then return nil, nil end
+	-- A refused source is nil here, which retains nothing and is returned as nil.
 	local function retain(value, path)
 		if type(value) ~= "table" then return end
 		provenance[value] = { source = content, path = path, array = shapes.arrays[value] == true,
@@ -95,6 +95,15 @@ function M.value_literal(value)
 	return Codec.encode_value_with_shapes(value, shape_receipt(value))
 end
 
+--- Whether a row still carries the very value it was prepared with. NaN is
+--- the one value that differs from itself, so it is recognized by that.
+--- @param value any Value the row carries now.
+--- @param prepared any Value recorded at preparation.
+--- @return boolean
+local function same_value(value, prepared)
+	return rawequal(value, prepared) or (value ~= value and prepared ~= prepared)
+end
+
 --- Validates this owner's exact row, source and still-unchanged desired value.
 --- Copying the exposed opaque token never authenticates a replacement row.
 function M.publication_literal(row, content)
@@ -103,7 +112,7 @@ function M.publication_literal(row, content)
 	assert(publication and row.source_shape == publication.token, "unowned TOML source-shape capability")
 	assert(content == publication.source, "TOML source-shape capability belongs to another source")
 	assert(row.section == publication.section and row.key == publication.key and row.delete == publication.delete
-		and rawequal(row.value, publication.value), "TOML source-shape row ownership changed")
+		and same_value(row.value, publication.value), "TOML source-shape row ownership changed")
 	local literal = not row.delete and M.value_literal(row.value) or nil
 	assert(literal == publication.literal, "TOML source-shape desired value changed after preparation")
 	return literal
@@ -166,7 +175,8 @@ local function apply_inside(root, rest, operation)
 		ancestry[#ancestry + 1] = { parent = target, key = rest[index] }
 		target = child
 	end
-	if operation.delete then target[rest[#rest]] = nil else target[rest[#rest]] = clone(operation.value) end
+	-- A deletion carries no value, so it clears the leaf.
+	target[rest[#rest]] = clone(operation.value)
 	for index = #ancestry, 1, -1 do
 		local node = ancestry[index]
 		if next(node.parent[node.key]) ~= nil then break end
@@ -202,24 +212,23 @@ function M.prepare(content, operations)
 	end
 
 	-- A new inline container is chosen once per absent ancestor, so a bare
-	-- sibling cannot create a table header that duplicates it.
+	-- sibling cannot create a table header that duplicates it. An ancestor below
+	-- an inline table may be listed too: planning meets the inline table first.
 	local created = {}
 	for _, operation in ipairs(operations) do
 		local path = operation.path
 		if not operation.delete and not is_bare(path[#path]) then
-			local anchor, folded = nil, false
-			for depth = 1, #path - 1 do
-				if inline[identity(path, depth)] then folded = true; break end
-			end
 			for depth = 2, #path - 1 do
-				if folded then break end
-				if lookup(decoded, path, depth) == nil then anchor = depth; break end
+				if lookup(decoded, path, depth) == nil then created[identity(path, depth)] = true; break end
 			end
-			if anchor then created[identity(path, anchor)] = anchor end
 		end
 	end
 
 	local candidates, order, rows = {}, {}, {}
+	-- Every path, parents included, an earlier operation of this batch planned. A
+	-- removal lists nothing new: it is planned only where the source or an
+	-- earlier set holds the leaf, and so every parent of it.
+	local written = {}
 	local function fold(anchor_path, operation)
 		local key = identity(anchor_path)
 		if not candidates[key] then
@@ -238,8 +247,12 @@ function M.prepare(content, operations)
 		-- A leaf the source does not hold has nothing to remove, including one
 		-- whose parent is a scalar another reader keeps at that name. No row is
 		-- planned, so the file keeps those bytes exactly as they are.
-		if operation.delete and lookup(decoded, path) == nil then return end
-		for depth = 1, #path - 1 do
+		-- One an earlier operation of this batch wrote is held by then: skipping
+		-- its removal would write a value the caller took back.
+		if operation.delete and lookup(decoded, path) == nil and not written[identity(path)] then return end
+		-- Containers and leaves sit below a table: no path of one segment counts.
+		for depth = 2, #path do written[identity(path, depth)] = true end
+		for depth = 2, #path - 1 do
 			if inline[identity(path, depth)] or created[identity(path, depth)] then anchor = depth; break end
 		end
 		if anchor then

@@ -25,6 +25,9 @@ const APP = identifiers.app.ahk;
 const FILES = AppDirs.data.logs.files;
 const DIALOG = 'diagnostics/ui/error_dialog.ahk';
 const BUNDLE = 'core/lifecycle/engine/bundle.ahk';
+const LIFECYCLE = 'core/lifecycle/engine/lifecycle.ahk';
+const SELF_RELOAD =
+	'\n\tif IsSet(AiOffVariant_ScheduleRefresh)\n\t\tAiOffVariant_ScheduleRefresh()';
 const TRAY = '\n\t\tA_IconHidden := false';
 const ENTRY = `a\n${keystroke.POWERSHELL_CHECK}\nKeyboardHookGuard_Start()\nif x {${TRAY}\n}\n`;
 
@@ -186,7 +189,8 @@ function fakeFixture(seen, { entry, dialog, module }) {
 			for (const [file, text] of [
 				[APP, entry],
 				[DIALOG, dialog],
-				[BUNDLE, module]
+				[BUNDLE, module],
+				[LIFECYCLE, `Boot() {${SELF_RELOAD}\n}\n`]
 			]) {
 				fs.mkdirSync(path.dirname(path.join(windows, file)), { recursive: true });
 				fs.writeFileSync(path.join(windows, file), text);

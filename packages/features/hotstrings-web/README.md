@@ -107,7 +107,7 @@ if (e) {
 - `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`
   reads v2 and Ergopti's v1 personal format; `serializeHotstrings(list): string` writes v2.
 - `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null` where
-  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`.
+  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`, and `applied(before)`.
 - `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.
 - `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.
 - `HotstringEditor.svelte` (entry `@ergopti/hotstrings-web/HotstringEditor.svelte`): props
@@ -119,10 +119,14 @@ if (e) {
 - **When it fires.** `expand = "terminator"` (default) fires on a terminator typed after the
   trigger: Ergopti's defaults are space, Tab, Enter, `★`, `,` `;` `.` `!` `?` `:`.
   `immediate` fires on the trigger's own last character; `enter`, `tab`, `key` only on that key.
-  The higher `priority` wins, then the longest trigger, then the first listed, so a shorter
-  trigger of higher priority beats a longer one. When an immediate and a terminator trigger
-  both fire, the terminator one wins on a higher priority, or at equal priority only when it is
-  strictly longer.
+  The longest trigger wins, then the higher `priority`, then the first listed. When an immediate
+  and a terminator trigger both fire, the terminator one wins when it is strictly longer, or at
+  equal length on a higher priority.
+- **The longer one wins.** With `ab` and `abc`, `ab` fires at once; typing `c` right after takes
+  its text back and writes the one of `abc`. The matcher keeps the letters typed for this, as long
+  as `before` reads what its last answer left: a Backspace, a click or an edit elsewhere ends it.
+  When you insert another text than `insert` (a placeholder filled in), tell it with
+  `applied(before)`.
 - **Terminator.** `echo` (default) types it after the output, `consume` swallows it. The magic
   key `★` is always consumed. A no-break or narrow no-break space before `:` or `;` is tolerated.
   An echoed key with no character (a custom key such as `F2`) comes back with

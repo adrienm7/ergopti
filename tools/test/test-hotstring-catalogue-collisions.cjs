@@ -47,10 +47,10 @@ const LIMIT = 3;
 // ==============================
 
 const beats = (a, b) =>
-	a.priority !== b.priority
-		? a.priority > b.priority
-		: a.tlen !== b.tlen
-			? a.tlen > b.tlen
+	a.tlen !== b.tlen
+		? a.tlen > b.tlen
+		: a.priority !== b.priority
+			? a.priority > b.priority
 			: a.order < b.order;
 
 const reasonOf = (winner, loser) =>
@@ -112,7 +112,7 @@ function detect(records) {
 		for (let start = 1; start < cps.length; start++) {
 			let hidden = null;
 			for (const e of byKey.get(`${cps.slice(start).join('')}\u0000${m.auto ? 'a' : 'e'}`) ?? [])
-				if (!isIdentity(e) && e.priority <= m.priority && (!hidden || beats(e, hidden))) hidden = e;
+				if (!isIdentity(e) && (!hidden || beats(e, hidden))) hidden = e;
 			if (hidden) {
 				masks.push({
 					trigger: m.trigger,

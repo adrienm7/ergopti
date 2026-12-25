@@ -7,10 +7,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { HANG_BOUND_MS } = require('./hang-bound.cjs');
 
 /** Requires a real successful child; missing tools and signals remain failures. */
 function successful(command, args, options, spawn = spawnSync) {
-	const result = spawn(command, args, { ...options, timeout: 30000 });
+	const result = spawn(command, args, { ...options, timeout: HANG_BOUND_MS });
 	if (result.error) throw result.error;
 	assert.equal(result.signal, null, `${command} terminated by ${result.signal}.`);
 	assert.equal(result.status, 0, `${command} exited with ${result.status}.`);

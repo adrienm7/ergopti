@@ -235,8 +235,10 @@ _AiOffVariant_Dump(Section, Handle, Depth) {
  */
 AiOffVariant_ReadSnapshot() {
 	Path := AiOffVariant_SnapshotPath()
-	if !FileExist(Path)
+	if !FileExist(Path) {
+		LoggerInfo("AiOffVariant", "No AI-off menu snapshot is recorded.")
 		return false
+	}
 	Snapshot := Map("prompt", [], "vision", [], "llm", [], "agent", [])
 	for Line in StrSplit(FSReadStrict(Path), "`n", "`r") {
 		if Line == ""
@@ -244,8 +246,12 @@ AiOffVariant_ReadSnapshot() {
 		Fields := StrSplit(Line, "|")
 		switch Fields[1] {
 			case "key":
-				if SubStr(Line, 5) != AiOffVariant_SnapshotKey()
+				Current := AiOffVariant_SnapshotKey()
+				if SubStr(Line, 5) != Current {
+					LoggerInfo("AiOffVariant", "The AI-off menu snapshot was recorded for « {1} », this start is « {2} ».",
+						SubStr(Line, 5), Current)
 					return false
+				}
 			case "n_predictions":
 				Snapshot["n_predictions"] := Integer(Fields[2])
 			case "prompt":

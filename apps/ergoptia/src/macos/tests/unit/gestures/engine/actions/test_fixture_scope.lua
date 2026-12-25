@@ -10,6 +10,7 @@ local helpers = require("tests.helpers")
 -- Stateless modules every owner now reads (generated constants, the window opener); loaded
 -- before any snapshot so they are not mistaken for residue of the fixture under test.
 require("settings.engine.keys")
+require("keyboard.adapters.event_tap_gate")
 require("core.ui.engine.window_opener")
 local Fixture = require("tests.support.gestures.actions_fixture")
 

@@ -1,0 +1,150 @@
+{
+	"title": "Bépo vs AZERTY: should French typists switch?",
+	"description": "Bépo cuts pairs on one finger by more than two thirds in French, but no letter stays in place. Figures, accents, shortcuts, work computers and learning.",
+	"heading": "Bépo or AZERTY: is it worth switching?",
+	"lead": "Bépo asks far less of the fingers and types correct French. AZERTY is everywhere, and leaving it means relearning every letter.",
+	"choose": {
+		"title": "Comfort against habit.",
+		"lead": "The measures all but agree. The rest depends on where the typing happens.",
+		"items": {
+			"bepo": [
+				"For someone who writes in French for hours: {fewer.fr.sfb.bepo} fewer pairs on one finger.",
+				"For accented capitals, « » and œ without a code.",
+				"For someone ready to type slowly for several weeks."
+			],
+			"azerty": [
+				"For a shared computer, or one where nothing may be changed.",
+				"For someone who types little, or looks at the keys.",
+				"For the usual shortcuts, all in the left hand."
+			]
+		}
+	},
+	"facts": {
+		"kept_azerty": {
+			"bepo": "None",
+			"azerty": "All"
+		},
+		"accents": {
+			"bepo": "All, capitals included",
+			"azerty": "Small letters only"
+		},
+		"shortcuts": {
+			"bepo": "No",
+			"azerty": "Yes"
+		},
+		"digits": {
+			"bepo": "No",
+			"azerty": "No"
+		},
+		"standard": {
+			"bepo": "NF Z71-300, in {quoted.norm_year}",
+			"azerty": "No"
+		},
+		"windows": {
+			"bepo": "Recent Windows 11 only",
+			"azerty": "Yes"
+		},
+		"printed": {
+			"bepo": "Rarely",
+			"azerty": "Nearly everywhere"
+		}
+	},
+	"uses": {
+		"title": "In real life.",
+		"lead": "What the fingers gain, and what the day complicates.",
+		"items": {
+			"french": {
+				"verdict": "Bépo, without a doubt",
+				"text": "On French texts, bépo averages {average.bepo.fr} and AZERTY {average.azerty.fr}, just under QWERTY. Fingers stay on the home row for {fr.home_row.bepo} of the keys, against {fr.home_row.azerty}. They cover {fr.distance.bepo} per character instead of {fr.distance.azerty}."
+			},
+			"accents": {
+				"verdict": "Bépo",
+				"text": "On bépo, É, È, À and Ç are Shift and the key of the small letter. French quotes have their own keys, and some thirty dead keys open the other languages of Europe. The AZERTY of Windows has none of those capitals."
+			},
+			"english": {
+				"verdict": "Bépo, with a weak spot",
+				"text": "Even in English, which it was not made for, bépo averages {average.bepo.en} against {average.azerty.en}. But W, at the far right, pushes the work of its little fingers to {en.pinky_load.bepo}."
+			},
+			"learning": {
+				"verdict": "AZERTY, already learned",
+				"text": "Not one letter has the same key, so it is a full restart, with a few painful weeks. We found no serious study of how long it takes. Learning to type without looking at the keys, on either, already helps."
+			},
+			"shortcuts": {
+				"verdict": "AZERTY",
+				"text": "C and V go under the right hand with bépo, Z too, and only X stays on the left. Copying with the mouse in hand becomes less handy."
+			},
+			"systems": {
+				"verdict": "AZERTY, but bépo is no outsider",
+				"text": "Linux and Windows 11 include bépo; on macOS or an older Windows, it takes a file or a program that runs without administrator rights. The real obstacle is other people’s computers: in a LinuxFr poll, {quoted.poll_azerty} of {quoted.poll_votes} voters typed on AZERTY, and {quoted.poll_bepo} on bépo."
+			}
+		}
+	},
+	"sides": {
+		"title": "What each has going for it.",
+		"lead": "Measured on French.",
+		"items": {
+			"bepo": {
+				"strong": [
+					"Rarely the same finger twice: {fr.sfb.bepo} of pairs, against {fr.sfb.azerty}.",
+					"Hands that share the work: they alternate on {fr.alternation.bepo} of three-letter runs, against {fr.alternation.azerty}.",
+					"A period without Shift, and correct French without tricks."
+				],
+				"weak": [
+					"Little fingers work more: {fr.pinky_load.bepo} of the keys, against {fr.pinky_load.azerty}.",
+					"Keyboards with its labels are rare: typing without looking is nearly required."
+				]
+			},
+			"azerty": {
+				"strong": [
+					"Nothing to learn, nothing to install, nothing to explain.",
+					"Fingers roll toward the index more often: {fr.roll_in.azerty} of pairs, {fr.roll_in.bepo} on bépo."
+				],
+				"weak": [
+					"A single finger types {fr.sfb.azerty} of the pairs of letters.",
+					"The index fingers step sideways on {fr.lsb.azerty} of pairs, against {fr.lsb.bepo}.",
+					"No accented capitals, no French quotes, no œ."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "One of the widest gaps we measure.",
+		"lead": "The scale starts from QWERTY, at {reference.fr}. AZERTY is close to it, since it moves only a few of its letters."
+	},
+	"boards": {
+		"title": "Not a single letter in common.",
+		"lead": "No key has a frame: none types the same letter on both.",
+		"note": "Under the resting fingers, bépo puts A U I E and T S R N, eight of the most frequent letters of French. AZERTY puts Q S D F and J K L M there, while E, the most frequent, is a row higher."
+	},
+	"story": {
+		"title": "An inheritance and a project.",
+		"text": [
+			"Nobody knows exactly who drew AZERTY. It appeared at the end of the nineteenth century, as a French cousin of QWERTY, and typewriter schools settled it.",
+			"Bépo is the opposite, a layout whose every choice was discussed in public from {quoted.bepo_start} on. Its name is simply its first letters, B É P O. In {quoted.norm_year}, the French keyboard standard took it in, beside an improved AZERTY."
+		]
+	},
+	"questions": {
+		"title": "Before the jump.",
+		"items": [
+			{
+				"question": "How long does it take to learn bépo?",
+				"answer": "It varies too much for an honest figure. A few weeks of daily practice are common for typing again without searching, and more for the old speed."
+			},
+			{
+				"question": "Can AZERTY be kept for other computers?",
+				"answer": "Yes, many people keep both, above all when AZERTY is typed while looking at the keys and bépo without looking."
+			},
+			{
+				"question": "Is a special keyboard needed?",
+				"answer": "No. Any French keyboard works, since the layout is a setting of the system. The labels will just no longer match."
+			},
+			{
+				"question": "Are there more recent choices?",
+				"answer": "Yes: Optimot, Ergo‑L and {@layout} try to go beyond its limits, each in its own way. None is a standard."
+			}
+		]
+	},
+	"sources": {
+		"title": "Where the facts come from."
+	}
+}

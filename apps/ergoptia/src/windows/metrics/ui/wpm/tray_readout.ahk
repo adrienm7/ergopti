@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: WPM Notification-Area Readout (Windows)
 ; DESCRIPTION:
-; The live typing speed in the notification area, beside the Ergopti+ icon:
+; The live typing speed in the notification area, beside the Ergoptia icon:
 ; the Windows counterpart of the macOS menu bar readout and of
 ; linux/metrics/ui/wpm/tray_readout.lua. A second notification icon appears while the
 ; user types, shows the number on the source's colour, and hides when typing

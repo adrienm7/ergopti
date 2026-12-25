@@ -17,7 +17,7 @@
  * ==============================================================================
  */
 
-const SLOT = /\{([a-z][\w]*(?:\.\w+)+)\}/g;
+const SLOT = /\{([a-z]\w*(?:\.[\w-]+)+)\}/g;
 /** The overall score, which the dataset keeps apart from the measures. */
 const MARK = { id: 'mark', better: 'higher', digits: 1, unit: null };
 /** The text each language is measured on when the words name no other. */
@@ -108,6 +108,19 @@ export function averageMark(data, language, layout) {
 }
 
 /**
+ * Which of two layouts has the better mean score in a language.
+ * @param {object} data The generated measures.
+ * @param {string} language The language of the texts.
+ * @param {{slug: string, metrics: string}[]} pair The two layouts.
+ * @returns {string} The slug of one of them, or LEVEL on a near tie.
+ */
+export function aheadOnAverage(data, language, pair) {
+	const [first, second] = pair.map(({ metrics }) => averageMark(data, language, metrics).value);
+	if (Math.abs(first - second) <= MARK_BASE * NEAR_TIE) return LEVEL;
+	return pair[first > second ? 0 : 1].slug;
+}
+
+/**
  * Check which layouts the words call better on the mean score of a language.
  * @param {object} data The generated measures.
  * @param {Record<string, string[]>} claims A language to layouts of the measures, best first.
@@ -121,6 +134,20 @@ export function checkAverages(data, claims) {
 			if (gap <= MARK_BASE * NEAR_TIE)
 				throw new Error(`layout comparison: in ${language}, ${order[i]} does not beat ${worse}`);
 		}
+}
+
+/**
+ * Check the mean scores the words call level.
+ * @param {object} data The generated measures.
+ * @param {string[]} languages The languages of the texts.
+ * @param {{slug: string, metrics: string}[]} pair The two layouts.
+ * @throws {Error} When one of the two is ahead.
+ */
+export function checkLevelAverages(data, languages, pair) {
+	for (const language of languages) {
+		const ahead = aheadOnAverage(data, language, pair);
+		if (ahead !== LEVEL) throw new Error(`layout comparison: in ${language}, ${ahead} is ahead`);
+	}
 }
 
 /**

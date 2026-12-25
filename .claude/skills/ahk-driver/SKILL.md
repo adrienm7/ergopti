@@ -1,6 +1,6 @@
 ---
 name: ahk-driver
-description: Apply the Windows driver's AutoHotkey v2 invariants (BOM and LF, backtick escapes, Map lookups, IsSet before pre-pump globals, load-time hotkeys, Suspend gaps) and reseal the sealed updater sources. Use when writing, editing, or reviewing any .ahk file, after editing run_all.ahk, test_framework.ahk or an updater source, or for "corrige le driver Windows", "bug AHK", "reseal", "fix the Windows driver".
+description: Apply the Windows driver's AutoHotkey v2 invariants (BOM and LF, backtick escapes, Map lookups, IsSet before pre-pump globals, load-time hotkeys, Suspend gaps). Use when writing, editing, or reviewing any .ahk file, after editing run_all.ahk, test_framework.ahk or an updater source, or for "corrige le driver Windows", "bug AHK", "reseal", "fix the Windows driver".
 ---
 
 # AutoHotkey v2 foot-guns
@@ -109,32 +109,6 @@ See `project-suspend-pause-invariant` in `apps/ergoptia/docs/memory/windows-ahk.
 - **Never swallow errors.** `try … catch` with an empty body violates the
   fail-fast contract in `AGENTS.md`. Log via the project logger (see the
   `logger` skill) or let it propagate to the global `OnError` handler.
-
-## Sealed updater sources
-
-The Windows updater's original-diagnostic cohort pins the SHA-256 of 21
-sources in `tools/ci/windows-updater-original-diagnostic-cohort-inputs.json`:
-the updater engine (`updater/updater.ahk`, `updater/engine/*.ahk`), the
-settings I/O and migration files it reads, the two `_generated/update_*.ahk`
-tables, and the test harness itself (`tests/run_all.ahk`,
-`tests/test_framework.ahk`, `tests/unit/test_updater.ahk` and two more). The
-roster is the `sourcePaths` list of
-`tools/ci/seal-windows-updater-original-source.cjs`.
-
-Adding a test's `#Include` to `run_all.ahk` therefore changes a sealed file.
-After any such change:
-
-1. Commit the source change (the seal reads it from an immutable commit, and
-   the worktree copy must be byte-identical to it).
-2. `node tools/ci/seal-windows-updater-original-source.cjs --ref "$(git rev-parse HEAD)" --write`
-   (a full 40-character SHA; `--check` verifies without writing).
-3. Commit the rewritten inputs file on its own.
-
-When an integration batch touches several sealed sources, reseal once at the
-end, from the batch's last commit. Guard:
-`tools/test/test-windows-updater-original-source.cjs`. The sealer refuses a
-changed roster, oracle or protected field: those are reviewed decisions, not
-something to regenerate.
 
 ## Guard the whole class
 

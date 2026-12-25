@@ -38,7 +38,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -67,6 +67,7 @@ const SCRIPTS = [
 	// « Typed with the Ergopti+ shortcuts »: the hotstring sections, the
 	// transform and the option the Comparer shares.
 	'../layout_analysis/_generated/hotstring_catalogue.js',
+	'../layout_analysis/shortcut_typing/forward_typing.js',
 	'../layout_analysis/shortcut_typing/shortcut_typing.js',
 	'../layout_analysis/shortcut_typing/shortcut_option.js',
 	// The fingering profiles the score reads, and what they need.
@@ -348,14 +349,14 @@ for (const file of locales) {
 // ======= 3/ Studio =======
 // =========================
 
-const navigation = read(path.join(repoPaths.abs('site'), 'lib', 'js', 'siteNavigation.js'));
-check(navigation.includes("route: '/lab/optimiser'"), 'the Studio lists « Optimiser »');
-const route = read(path.join(repoPaths.abs('site'), 'routes', 'lab', 'optimiser', '+page.svelte'));
+const site = (...parts) => read(path.join(repoPaths.abs('site'), ...parts));
 check(
-	route.includes("asset('ergopti_plus/_shared/ui/layout_optimizer/index.html')"),
-	'the tab frames the page'
+	site('lib', 'navigation.js').includes("labOptimize: '/lab/optimiser'"),
+	'the site knows the address of the optimizer'
 );
-const shell = read(path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'));
+const route = site('routes', '(site)', '[[lang=language]]', 'lab', 'optimiser', '+page.svelte');
+check(route.includes('folder="layout_optimizer"'), 'the tab frames the page');
+const shell = site('lib', 'islands', 'lab', 'index.js');
 const files = read(shared('ui', 'layout_analysis', 'corpus_files.js'));
 const openEditor = (files.match(/OPEN_EDITOR_MESSAGE = '([^']+)'/) || [])[1];
 check(

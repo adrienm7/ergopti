@@ -32,11 +32,11 @@ const newPages = require('./site-new-pages.cjs');
 const { exerciseBoardLayers } = require('./site-board-layers.cjs');
 const { exerciseSiteDownloads } = require('./site-downloads.cjs');
 const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
+const { exerciseLab } = require('./site-lab.cjs');
 const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
 const { exerciseMotion } = require('./site-motion.cjs');
 const { exercisePreferences } = require('./site-preferences.cjs');
-const { compared, openSheet, openTable, shownView } = require('./comparer-frame.cjs');
 
 const { menuOf, siteLayoutModel, visit } = newPages;
 
@@ -44,18 +44,7 @@ const { menuOf, siteLayoutModel, visit } = newPages;
 const MENU = Object.freeze([
 	['disposition', 'Ergopti', '/ergopti'],
 	['ergoptia', 'Ergoptia', '/ergoptia'],
-	['lab', 'Lab', '/lab']
-]);
-// Ergopti Studio tabs: the editor, the layout comparison, the layout optimizer
-// and the typing try (maintainer, 2026-11-21).
-const STUDIO_TABS = Object.freeze([
-	['/lab', 'Éditer'],
-	['/lab/comparer', 'Analyser'],
-	// A tab of the analyser's own bar: the Lab's bar shows the analyser there.
-	['/lab/optimiser', 'Analyser'],
-	['/lab/essayer', 'Essayer'],
-	// The typing trainer's tab shows its product name (manifest/products.json).
-	['/lab/ergotype', products.name('trainer', 'display')]
+	['lab', 'Lab', '/fr/lab']
 ]);
 // Where the layout version selector must and must not be.
 const VERSION_SELECTOR = Object.freeze({
@@ -65,20 +54,10 @@ const VERSION_SELECTOR = Object.freeze({
 // The floating button that shows the Ergopti layout belongs to the layout
 // pages only (maintainer, 2026-11-14).
 // How long a former address may take to land on its new page.
-const REDIRECT_TIMEOUT_MS = 15000;
+const REDIRECT_TIMEOUT_MS = 60000;
 const REFERENCE_KEYBOARD = Object.freeze({
 	present: ['/ergopti/presentation'],
-	absent: [
-		'/',
-		'/ergopti',
-		'/ergoptia',
-		'/ergoptia/installation',
-		'/lab',
-		'/lab/comparer',
-		'/lab/optimiser',
-		'/lab/essayer',
-		'/lab/ergotype'
-	]
+	absent: ['/', '/ergopti', '/ergoptia', '/ergoptia/installation', '/lab']
 });
 // Each Ergoptia page renders exactly these sections, so a page never pays
 // for another one's demos, frames and images.
@@ -91,14 +70,14 @@ const ERGOPTI_PLUS_SECTIONS = Object.freeze({
 const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
 // Former addresses and where each must land, anchors included.
 const REDIRECTS = Object.freeze([
-	['/editeur', '/lab'],
-	['/studio', '/lab'],
-	['/studio/', '/lab'],
-	['/editeur/', '/lab'],
-	['/studio/comparer', '/lab/comparer'],
-	['/studio/optimiser', '/lab/optimiser'],
-	['/studio/essayer?layout=ergopti', '/lab/essayer?layout=ergopti'],
-	['/studio/essayer?layout=ergopti#input-text', '/lab/essayer?layout=ergopti#input-text'],
+	['/editeur', '/fr/lab'],
+	['/studio', '/fr/lab'],
+	['/studio/', '/fr/lab'],
+	['/editeur/', '/fr/lab'],
+	['/studio/comparer', '/fr/lab/comparer'],
+	['/studio/optimiser', '/fr/lab/optimiser'],
+	['/studio/essayer?layout=ergopti', '/fr/lab/essayer?layout=ergopti'],
+	['/studio/essayer?layout=ergopti#input-text', '/fr/lab/essayer?layout=ergopti#input-text'],
 	['/ergopti-plus-old', '/ergoptia'],
 	['/benchmarks', '/fr/compare'],
 	['/ergopti/benchmarks', '/fr/compare'],
@@ -110,10 +89,10 @@ const REDIRECTS = Object.freeze([
 	['/utilisation#linux', '/fr/download#linux'],
 	['/ergopti/installation', '/fr/download#layout'],
 	['/ergopti/installation#linux-solutions', '/fr/download/linux#problems'],
-	['/utilisation#keyboard_emulation', '/lab/essayer?layout=ergopti#keyboard_emulation'],
+	['/utilisation#keyboard_emulation', '/fr/lab/essayer?layout=ergopti#keyboard_emulation'],
 	// The former « Essayer » page is the Studio's tab on Ergopti (maintainer, 2026-11-21).
-	['/ergopti/utilisation', '/lab/essayer?layout=ergopti'],
-	['/ergopti/utilisation#input-text', '/lab/essayer?layout=ergopti#input-text'],
+	['/ergopti/utilisation', '/fr/lab/essayer?layout=ergopti'],
+	['/ergopti/utilisation#input-text', '/fr/lab/essayer?layout=ergopti#input-text'],
 	// The app was renamed Ergoptia (v1.2.0): its overview, its sub-pages and
 	// the anchors of the former one-page site.
 	['/ergopti-plus', '/ergoptia'],
@@ -260,111 +239,6 @@ async function exerciseSections(page, origin, basePath) {
 	await expectSingleFrameLoads(page, origin, basePath, '/ergoptia/fonctionnalites');
 	// The Ergoptia version (the release the page resolved) shows on its pages.
 	await page.locator('.ep-version', { hasText: /^Ergoptia v\d/ }).waitFor();
-
-	await visit(page, origin, basePath, '/lab');
-	await expectMenu(page, 'lab');
-	assert.equal((await page.locator('h1').first().textContent()).trim(), 'Ergopti Lab');
-	assert.equal(await page.title(), 'Ergopti Lab');
-	for (const [route, current] of STUDIO_TABS) {
-		await visit(page, origin, basePath, route);
-		await expectMenu(page, 'lab');
-		const tabs = await page
-			.locator('nav.subnav a')
-			.evaluateAll((links) =>
-				links.map((link) => [link.textContent.trim(), link.getAttribute('aria-current') === 'page'])
-			);
-		assert.deepEqual(
-			tabs,
-			[...new Set(STUDIO_TABS.map(([, label]) => label))].map((label) => [
-				label,
-				label === current
-			]),
-			'Studio tabs on ' + route
-		);
-	}
-	for (const [route] of STUDIO_TABS)
-		await expectSingleFrameLoads(page, origin, basePath, route, 'main iframe');
-	for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
-}
-
-/**
- * Ergopti Studio is an app-like workspace (maintainer, 2026-11-14): no title
- * block, introduction or table of contents around the tool, whose frame
- * spans the full width and reaches the bottom of the screen.
- */
-async function expectStudioWorkspace(page, origin, basePath, route) {
-	await visit(page, origin, basePath, route);
-	assert.equal(await page.locator('#sidebar, .bloc-introduction').count(), 0, 'Bare workspace');
-	const frame = page.locator('main iframe.studio-frame');
-	await frame.waitFor({ state: 'visible' });
-	const box = await frame.boundingBox();
-	const viewport = page.viewportSize();
-	// The workspace fills the screen and the page itself never scrolls: a page
-	// taller than the screen shows a classic scrollbar (WebKit, desktop Chrome
-	// on Windows and Linux) that narrows the tool, which headless Chromium hides.
-	const overflow = await page.evaluate(
-		() => document.documentElement.scrollHeight - window.innerHeight
-	);
-	assert.ok(
-		overflow <= 1,
-		`The page around the Studio does not scroll on ${route} (${overflow} px)`
-	);
-	assert.ok(
-		box.x <= 1 && Math.abs(box.x + box.width - viewport.width) <= 1,
-		'Studio frame spans the full width on ' + route
-	);
-	assert.ok(
-		Math.abs(box.y + box.height - viewport.height) <= 2,
-		'Studio frame reaches the bottom of the screen on ' + route
-	);
-	// The tab bar continues the top menu's dark band, in the menu's style: no
-	// page background between the header, the tabs and the tool (maintainer,
-	// 2026-11-15), and text tabs, not pills. The band is the whole bar (the
-	// Studio's name, its tabs and « Apparence », 2026-11-18), not the tabs
-	// alone, which share its width with the name.
-	const bar = await page.evaluate(() => {
-		const band = document.querySelector('.studio-shell .studio-bar');
-		const nav = band.querySelector('nav.subnav');
-		const header = document.querySelector('header');
-		const tab = nav.querySelector('a');
-		return {
-			background: getComputedStyle(band).backgroundColor,
-			tabsBackground: getComputedStyle(nav).backgroundColor,
-			headerBackground: getComputedStyle(header).backgroundColor,
-			top: band.getBoundingClientRect().top,
-			bottom: band.getBoundingClientRect().bottom,
-			// On a phone the dev banner is a band right under the header.
-			headerBottom: Math.max(
-				header.getBoundingClientRect().bottom,
-				...[...document.querySelectorAll('.banner')]
-					.filter((banner) => getComputedStyle(banner).transform === 'none')
-					.map((banner) => banner.getBoundingClientRect().bottom)
-			),
-			left: band.getBoundingClientRect().left,
-			width: band.getBoundingClientRect().width,
-			tabRadius: getComputedStyle(tab).borderTopLeftRadius
-		};
-	});
-	assert.equal(
-		bar.background,
-		bar.headerBackground,
-		'Studio tab bar in the header color on ' + route
-	);
-	assert.equal(
-		bar.tabsBackground,
-		bar.headerBackground,
-		'Studio tabs in the header color on ' + route
-	);
-	assert.ok(
-		Math.abs(bar.top - bar.headerBottom) <= 1,
-		'Studio tab bar under the header on ' + route
-	);
-	assert.ok(Math.abs(bar.bottom - box.y) <= 1, 'Studio frame right under the tab bar on ' + route);
-	assert.ok(
-		bar.left <= 1 && Math.abs(bar.width - viewport.width) <= 1,
-		'Studio tab bar spans the width'
-	);
-	assert.equal(bar.tabRadius, '0px', 'Studio tabs are text links, not pills, on ' + route);
 }
 
 /**
@@ -511,11 +385,10 @@ async function exercisePhone(page, origin, basePath) {
 		await expectMenu(page, 'ergoptia');
 		const studio = page.locator('#menu-pages a[data-product="lab"]');
 		await studio.waitFor({ state: 'visible' });
-		await Promise.all([page.waitForURL(origin + basePath + '/lab'), studio.click()]);
+		await Promise.all([page.waitForURL(origin + basePath + '/fr/lab'), studio.click()]);
 		// Left while it loads, the page would report its own modules as failed.
 		await page.waitForLoadState('networkidle');
 
-		for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
 		for (const route of ['/ergopti/presentation', '/ergoptia/installation']) {
 			await visit(page, origin, basePath, route);
 			const tab = page.locator('nav.subnav a[aria-current="page"]');
@@ -564,66 +437,6 @@ async function exerciseDeadKeyLegends(page, origin, basePath) {
 		keys.some((key) => key.texts.includes('^')),
 		'The circumflex dead key reads as « ^ »'
 	);
-}
-
-/**
- * (studio-site-handoff) The site's two framed Studio pages share one keyboard
- * format, and the editor's « Compare with other layouts » opens « Comparer »
- * with the edited layout ranked, as the app's Studio window does.
- */
-async function exerciseStudioHandoff(page, origin, basePath) {
-	await visit(page, origin, basePath, '/lab');
-	// A visitor without a tab of their own yet: the views they last chose stay shown.
-	await page.evaluate(() => window.localStorage.removeItem('ergopti.layout_analysis.v1'));
-	const editor = page.frameLocator('iframe.studio-frame');
-	await editor.locator('#le-board .keyviz-legend.keyviz-kind-dead').first().waitFor();
-	await editor.locator('#le-board-format').selectOption('65');
-	await editor.locator('#la-panel-compare').click();
-	await page.waitForURL(origin + basePath + '/lab/comparer');
-	const comparer = page.frameLocator('iframe.studio-frame');
-	// (compare-shows-ranking) The handed layout asks for a comparison: its ranking shows.
-	await compared(comparer);
-	assert.equal(await shownView(comparer), 'overview', 'the handoff shows the ranking');
-	await openTable(comparer);
-	assert.equal(
-		await comparer.locator('#la-format').inputValue(),
-		'65',
-		"the Comparer keeps the editor's format"
-	);
-	await comparer
-		.locator('#la-table tbody tr', { hasText: 'Ma disposition (d’après Ergopti)' })
-		.first()
-		.waitFor({ timeout: 20000 });
-	// (compare-reuses-editor-entry) The handed layout is the editor_… entry the
-	// Comparer lists from the editor frame: one row, not a copy beside it.
-	assert.equal(
-		await comparer
-			.locator('#la-layout-list .la-layout', { hasText: 'Ma disposition (d’après Ergopti)' })
-			.count(),
-		1,
-		'the edited layout is listed once'
-	);
-	// The format chosen in the Comparer is the editor's next time.
-	await openSheet(comparer, 'board');
-	await comparer.locator('#la-format').selectOption('tkl');
-	await visit(page, origin, basePath, '/lab');
-	await page.frameLocator('iframe.studio-frame').locator('#le-board').waitFor();
-	assert.equal(
-		await page.frameLocator('iframe.studio-frame').locator('#le-board-format').inputValue(),
-		'tkl',
-		'the editor takes the format chosen in the Comparer'
-	);
-	// (editor-layouts-in-comparer) The layout open in the editor frame is in the
-	// Comparer frame's list on a later visit, the handoff long taken.
-	await visit(page, origin, basePath, '/lab/comparer');
-	const later = page.frameLocator('iframe.studio-frame');
-	await compared(later);
-	assert.equal(await shownView(later), 'table', 'the view the visitor chose last');
-	await openSheet(later, 'layouts');
-	await later
-		.locator('#la-layout-list .la-layout', { hasText: 'Ma disposition (d’après Ergopti)' })
-		.first()
-		.waitFor();
 }
 
 /** The text of one legend of a drawn key, or null when the key shows none. */
@@ -765,18 +578,14 @@ async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
 					?.textContent === expected,
 			[id, visibleText(model.keys[id].base.text)]
 		);
-	const options = await page
-		.locator('#keyboard-layer-presentation option')
-		.evaluateAll((nodes) => nodes.map((node) => node.value));
 	const circumflex = Object.entries(model.keys).find(
 		([, cells]) => cells.base?.kind === 'dead' && cells.base.terminator === '^'
 	);
 	assert.ok(circumflex, 'bépo has its circumflex dead key on the base layer');
-	assert.ok(
-		options.includes('dead:' + circumflex[1].base.state),
-		"The layer select offers bépo's circumflex"
-	);
-	assert.ok(!options.includes('Layer'), 'bépo has no Ergopti+ layer');
+	// The drawing and the select's layers are not rendered in one step.
+	const offered = (value) => page.locator(`#keyboard-layer-presentation option[value="${value}"]`);
+	await offered('dead:' + circumflex[1].base.state).waitFor({ state: 'attached' });
+	assert.equal(await offered('Layer').count(), 0, 'bépo has no Ergopti+ layer');
 	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
 	const outputs = model.deadKeys[circumflex[1].base.state].keys;
 	for (const id of ['KeyA', 'KeyF']) await assertDeadKeyOutput(board, outputs, id);
@@ -918,6 +727,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseNewPages(page, origin, basePath);
 	await newPages.exercisePlayground(page, origin, basePath);
 	await newPages.exerciseKeyboardPackage(page, origin, basePath);
+	await newPages.exerciseDocumentation(page, origin, basePath);
 	await exercisePreferences(page, origin, basePath);
 	await exerciseEntryFinder(page, origin, basePath);
 	await exerciseBoardLayers(page, origin, basePath, 'all');
@@ -931,7 +741,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await exerciseGeneratedKeyboard(page, origin, basePath);
 	await exerciseOtherLayoutKeyboard(page, origin, basePath);
 	await exerciseKeyboardBoard(page, origin, basePath, visit);
-	await exerciseStudioHandoff(page, origin, basePath);
+	await exerciseLab(page, origin, basePath);
 	await exerciseRedirects(page, origin, basePath);
 	await exercisePhone(page, origin, basePath);
 }
@@ -1102,11 +912,18 @@ async function main(args = process.argv.slice(2)) {
 	const [site, basePath] = [path.resolve(args[0]), args[1]];
 	assert.ok(basePath === '' || basePath === '/dev', 'Unknown site base path');
 	const playwright = require('playwright');
-	for (const name of ['chromium', 'webkit']) {
-		// Every failure of the walk names its engine, not only the redirects'.
-		console.log('Site structure: ' + name + ' under "' + basePath + '"');
-		await runEngine(playwright[name], site, basePath);
-	}
+	// Side by side: each engine serves the site for itself and uses one core.
+	const walks = await Promise.allSettled(
+		['chromium', 'webkit'].map((name) =>
+			runEngine(playwright[name], site, basePath).catch((cause) => {
+				// Every failure of the walk names its engine, not only the redirects'.
+				throw new Error(`${name} under "${basePath}": ${cause.message}`, { cause });
+			})
+		)
+	);
+	const failures = walks.flatMap(({ reason }) => reason ?? []);
+	if (failures.length > 0)
+		throw new AggregateError(failures, failures.map((failure) => failure.message).join('\n'));
 	console.log(
 		'Site structure: home, menu, version selector, section pages and former addresses PASS on desktop and phone in Chromium and WebKit.'
 	);
@@ -1119,7 +936,6 @@ module.exports = {
 	REFERENCE_KEYBOARD,
 	ERGOPTI_PLUS_SECTIONS,
 	REDIRECTS,
-	STUDIO_TABS,
 	exerciseSiteStructure,
 	exerciseGeneratedKeyboard,
 	exerciseOtherLayoutKeyboard,

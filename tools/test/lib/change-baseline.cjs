@@ -211,7 +211,7 @@ function baseHasGate(checkout, script, info) {
  *   The npm script a gate runs.
  * @param {(root: string, gate: string, info: object) => 'red'|'green'|null} options.runGateIn
  *   Runs a whole gate in a checkout.
- * @returns {{js: Function, lua: Function, gate: Function, wine: Function, dispose: () => void}}
+ * @returns {{js: Function, lua: Function, gate: Function, wine: Function, changedFiles: () => string[], dispose: () => void}}
  */
 function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptOf, runGateIn }) {
 	const checkout = baseCheckout(root, baseRef, repoIds);
@@ -227,6 +227,7 @@ function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptO
 			);
 	};
 	return {
+		changedFiles: Verdict.watchTrackedFiles(root),
 		js(ids) {
 			const asked = ids.filter((id) => known().get('js', id) === null);
 			let ran = { failed: [], unknown: [] };

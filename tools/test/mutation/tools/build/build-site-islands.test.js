@@ -100,6 +100,10 @@ test('the command line bundles each island in turn', async () => {
 		['start', config('playground')],
 		['end'],
 		['start', config('keyviz')],
+		['end'],
+		['start', config('dashboards')],
+		['end'],
+		['start', config('lab')],
 		['end']
 	]);
 	assert.deepEqual(console.errors, []);

@@ -72,7 +72,6 @@ test('each loss shows what both sides did within 250 ms, in order', () => {
 });
 
 test('the constants a caller reads', () => {
-	assert.equal(api.TRACE_SUFFIX, '.keys');
 	assert.equal(api.SLOW_KEY_MS, 100);
 });
 
@@ -82,7 +81,7 @@ test('the traced driver writes one line per event, in the ledger of the run', ()
 		code,
 		/^_ReloadTrace\(What\) \{\n\tFileAppend\(A_TickCount \. " " \. ProcessExist\(\)/
 	);
-	assert.ok(code.includes('EnvGet("ERGOPTI_RELOAD_BENCH_LEDGER") . ".keys")'));
+	assert.ok(code.includes('EnvGet("ERGOPTI_RELOAD_BENCH_LEDGER") . ".keys" . ProcessExist())'));
 	assert.ok(code.includes('\n_ReloadTraceQueued() {\n'));
 	assert.ok(code.includes('"UInt", 0x400, "UInt", 0x401, "UInt", 0)'));
 	assert.ok(code.endsWith('NumGet(Msg, 32, "UInt"))\n}\n'));
@@ -146,4 +145,15 @@ test('a statement missing or present twice is refused', (t) => {
 		});
 		assert.equal(read(root, SERVER), text);
 	}
+});
+
+test('the traces of every driver of one ledger are read together, and no other file', (t) => {
+	const root = copy(t, {
+		ledger: 'x',
+		'ledger.keys7': 'a\n',
+		'ledger.keys9': 'b\n',
+		'ledger.end': 'done',
+		'other.keys7': 'no\n'
+	});
+	assert.equal(api.readTrace(path.join(root, 'ledger')), 'a\nb\n');
 });

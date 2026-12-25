@@ -43,7 +43,7 @@ const CSV = [
 	'shortcut,phrase,folder',
 	'sig★,Autre signature,Signatures',
 	'tel,0601020304,Perso',
-	':hi there,shadowed,Perso',
+	':HI,same,Perso',
 	'oops'
 ].join('\n');
 
@@ -79,14 +79,14 @@ async function checkPreview(page, label) {
 			['!off', 'off'],
 			['sig★', 'keep'],
 			['tel', 'add'],
-			[':hi there', 'add']
+			[':HI', 'add']
 		],
 		`${label}: the preview judges every entry`
 	);
 	assert.match(await group(page, 'base.yml').textContent(), /Not imported \(2\)/);
 	assert.match(await group(page, 'export.csv').textContent(), /Unreadable lines \(1\)/);
 	await page
-		.locator('.import-advice li', { hasText: '« :hi there » would never fire: « :hi »' })
+		.locator('.import-advice li', { hasText: '« :HI » would never fire: « :hi »' })
 		.locator('button')
 		.click();
 	// The keyboard alone changes a row, and stays on it.
@@ -113,13 +113,13 @@ async function checkImport(page, label, rows) {
 	assert.equal(await saves(page), 1, `${label}: one save`);
 	const imported = Object.values((await sent(page, 'save')).at(-1).sections)
 		.flatMap((s) => s.entries.map((e) => [s.description, e.trigger, e.output, e.enabled ?? null]))
-		.filter((row) => [':hi', '!off', ':hi there', 'tel'].includes(row[1]));
+		.filter((row) => [':hi', '!off', ':HI', 'tel'].includes(row[1]));
 	assert.deepEqual(
 		imported.sort(),
 		[
 			['Imported', '!off', 'never', false],
 			['Imported', ':hi', 'Hello {clipboard}', null],
-			['Perso', ':hi there', 'shadowed', false]
+			['Perso', ':HI', 'same', false]
 		],
 		`${label}: the rows arrive in their categories, on or off`
 	);

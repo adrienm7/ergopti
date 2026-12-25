@@ -155,8 +155,8 @@ test('the computed outputs come from their owners', () => {
 	const outputs = (script) => entriesOf(GENERATORS, script).flatMap((entry) => entry.outputs);
 	assert.deepEqual(outputs('codegen/codegen-workflow-path-filters.cjs'), ['workflows/ci.yml']);
 	assert.ok(
-		outputs('codegen/codegen-video-captions.cjs').includes(
-			'site.routes@/app-route/film-captions.json'
+		outputs('codegen/codegen-video-captions.cjs').some((output) =>
+			output.endsWith('/content/data/_generated/film-captions.json')
 		)
 	);
 	assert.deepEqual(

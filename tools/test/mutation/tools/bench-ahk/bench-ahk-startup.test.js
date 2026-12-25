@@ -245,7 +245,7 @@ test('the AI-off interleave prepares once, then alternates and pairs the graphs'
 	assert.equal(path.basename(prepare.argv[1]), '.ergopti_startup_benchmark_prepare_4242.ahk');
 	assert.equal(
 		prepare.wrapper,
-		`\uFEFF#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := _BenchAiOffSelect\n#Include ${APP}\n_BenchAiOffSelect(*) {\n\tif !AiOffVariant_Refresh()\n\t\tthrow Error("the AI-off variant was not selected")\n}\n`
+		`\uFEFF#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := _BenchAiOffSelect\n#Include ${APP}\n_BenchAiOffSelect(*) {\n\tSetTimer(_AiOffVariant_RefreshTimer, 0)\n\tif !AiOffVariant_Refresh()\n\t\tthrow Error("the AI-off variant was not selected")\n}\n`
 	);
 	assert.equal(path.basename(prepare.options.env.LOCALAPPDATA), 'prepare');
 	assert.deepEqual(

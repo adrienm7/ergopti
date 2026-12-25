@@ -37,6 +37,8 @@ const LEDGER = require('../ci/package-tarballs.json').packages;
 const SCOPE = '@ergopti/';
 // The domains RFC 2606 reserves for examples; any other address is a person's.
 const EXAMPLE_DOMAIN = /(^|\.)example(\.(com|net|org))?$/;
+// What reads as an address and is none: the example of a Teams link, a GNOME extension's id.
+const NOT_A_PERSON = new Set(['foo@bar.com', 'focus@ergopti.fr']);
 const ADDRESS = /[\w.+-]+@([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})\b/gi;
 // How a package may be resolved: by Node itself and by every bundler.
 const RESOLUTIONS = [
@@ -123,8 +125,9 @@ async function checkExample(project, installed, name) {
 function checkPrivacy(installed, files, name) {
 	for (const file of files) {
 		const text = fs.readFileSync(path.join(installed, file), 'utf8');
-		for (const [, domain] of text.matchAll(ADDRESS))
-			assert.match(domain.toLowerCase(), EXAMPLE_DOMAIN, `${name}: ${file} holds an address`);
+		for (const [address, domain] of text.matchAll(ADDRESS))
+			if (!NOT_A_PERSON.has(address))
+				assert.match(domain.toLowerCase(), EXAMPLE_DOMAIN, `${name}: ${file} holds an address`);
 	}
 }
 
@@ -304,17 +307,25 @@ async function selfTest(work) {
  * @returns {Promise<void>}
  */
 async function selfTestClassicScripts(work) {
-	const pack = async (keep) => {
+	const pack = async (keep, exported = { global: 'ENGINE' }) => {
 		const dir = fs.mkdtempSync(path.join(work, 'classic-'));
 		const classicScripts = {
 			scripts: ['engine.js'],
-			global: 'ENGINE',
+			...exported,
 			data: { script: 'data.js', global: 'DATA', keep }
 		};
 		const target = './dist/index.mjs';
 		const pkg = { name: 'zz-classic', version: '0.1.0', files: ['dist'] };
 		pkg.publishConfig = { exports: { '.': target }, classicScripts };
 		fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
+		fs.writeFileSync(
+			path.join(dir, 'library.js'),
+			"function helper() { return 'library'; }\nexports.name = helper();\n"
+		);
+		fs.writeFileSync(
+			path.join(dir, 'user.js'),
+			'var ENGINE = { ids: () => [LIBRARY.name], keys: () => [typeof helper] };\n'
+		);
 		fs.writeFileSync(
 			path.join(dir, 'data.js'),
 			"var DATA = { list: [{ id: 'ours' }, { id: 'theirs' }], secret: 1, unit: 2 };\n"
@@ -328,11 +339,22 @@ async function selfTestClassicScripts(work) {
 		const file = path.join(project, 'use.mjs');
 		fs.writeFileSync(
 			file,
-			"import { ids, keys } from 'zz-classic';\nconsole.log(ids().join(), keys().join());\n"
+			exported.global
+				? "import { ids, keys } from 'zz-classic';\nconsole.log(ids().join(), keys().join());\n"
+				: "import { engine } from 'zz-classic';\nconsole.log(engine.ids().join());\n"
 		);
 		return Packer.runNode(file, [], project);
 	};
 	assert.equal(await pack({ unit: true, list: ['ours'] }), 'ours unit,list\n');
+	assert.equal(await pack({ list: ['ours'] }, { globals: { engine: 'ENGINE' } }), 'ours\n');
+	// A CommonJS library's exports become a global; a name of its own stays its own.
+	const commonjs = { 'library.js': 'LIBRARY' };
+	const library = { scripts: ['library.js', 'user.js'], global: 'ENGINE', commonjs };
+	assert.equal(await pack({ list: ['ours'] }, library), 'library undefined\n');
+	await assert.rejects(
+		pack({ list: ['ours'] }, { globals: { engine: 'GONE' } }),
+		/the scripts define no GONE/
+	);
 	await assert.rejects(pack({ gone: true }), /has no « gone »/);
 	await assert.rejects(pack({ list: ['gone'] }), /has no « gone »/);
 }

@@ -23,7 +23,7 @@ keywords:
   - boo layout autohotkey
 pages:
   - ergoptia
-  - ergoptia-features
+  - ergopti-plus
 history:
   - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     text: 'Atouts d'

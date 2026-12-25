@@ -43,7 +43,6 @@ function M.parse(text, canonical)
 			index = index + 1
 		else
 			local start = index
-			local pattern = canonical and "[A-Za-z0-9_:%-]" or "[A-Za-z0-9_%-]"
 			index = text:find(canonical and "[^A-Za-z0-9_:%-]" or "[^A-Za-z0-9_%-]", index) or (#text + 1)
 			if start == index then return nil end
 			value = text:sub(start, index - 1)

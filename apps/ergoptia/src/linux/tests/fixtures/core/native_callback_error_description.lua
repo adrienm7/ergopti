@@ -5,6 +5,8 @@
 --- Runs one actual libuv callback path per interpreter so an uncaught native
 --- callback error cannot prevent the remaining registered cases from executing.
 --- Bounded real successor/watchdog timers prove continuation and exact cleanup.
+--- The watchdog ends a hang after a minute. It is short only where it must fire or be
+--- overdue: 30 ms everywhere turned the test red on a loaded machine.
 --- A supplied throwing error-object formatter is an explicit callback input.
 --- ==============================================================================
 
@@ -22,15 +24,19 @@ local bad_calls, sibling_calls, watchdog_calls, formatter_calls = 0, 0, 0, 0
 local object = arg[2] == "string" and "owned ordinary callback failure" or setmetatable({}, { __tostring = function() formatter_calls = formatter_calls + 1; error("owned error formatter failure", 0) end })
 local bad_token, sibling, watchdog, admission
 local watchdog_armed = false
-local function arm_watchdog()
-	if watchdog_armed then return end
-	watchdog_armed = true
+local HANG_MS, OVERDUE_MS = 60000, 30
+local function start_watchdog(delay_ms)
 	uv.update_time()
-	assert(uv.timer_start(watchdog, 30, 0, function()
+	assert(uv.timer_start(watchdog, delay_ms, 0, function()
 		watchdog_calls = watchdog_calls + 1
 		Scheduler.cancelAll()
 		if Loop.isRunning() then Loop.stop() else uv.stop() end
 	end) == 0)
+end
+local function arm_watchdog()
+	if watchdog_armed then return end
+	watchdog_armed = true
+	start_watchdog(arg[3] == "no_callback" and OVERDUE_MS or HANG_MS)
 end
 local function bad()
 	arm_watchdog()
@@ -44,8 +50,12 @@ local function bad()
 			if bad_token then assert(Scheduler.cancel(bad_token)) end
 			if Loop.isRunning() then Loop.stop() else uv.stop() end
 		end)
-		-- A real blocked callback can make both continuation and watchdog due.
-		if arg[3] == "blocked_callback" then uv.sleep(40) end
+		-- A real blocked callback makes both due. The watchdog is started after the
+		-- continuation and for longer, so it stays the later one however slow the host is.
+		if arg[3] == "blocked_callback" then
+			start_watchdog(OVERDUE_MS)
+			uv.sleep(OVERDUE_MS + 10)
+		end
 	end
 	error(object, 0)
 end
@@ -69,6 +79,8 @@ assert(uv.prepare_start(admission, function()
 	assert(uv.prepare_stop(admission) == 0)
 	uv.close(admission)
 	arm_watchdog()
+	-- The machine stalls between the start of the watchdog and the callback.
+	if arg[4] == "stalled_loop" then uv.sleep(OVERDUE_MS + 10) end
 end) == 0)
 if arg[3] == "no_callback" then
 	assert(scenario == "periodic", "missing callback control requires the periodic path")

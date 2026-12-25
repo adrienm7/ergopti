@@ -27,7 +27,7 @@ keywords:
   - best layout for coding symbols
 pages:
   - ergopti
-  - ergoptia-features
+  - ergopti-plus
   - lab-compare
 history:
   - path: packages/layout/layouts/docs/research/blog-ideas.md
@@ -150,7 +150,7 @@ make room, it dropped most of the rare characters and dead keys of BÉPO and
 Optimot. Its digits stay on the base layer, without Shift. The details are in
 [a post of their own](post:ergopti-altgr-symbols-and-direct-numbers).
 
-The extended version, run by the [Ergoptia](page:ergoptia-features) app, goes
+The [extended version](page:ergopti-plus), run by the Ergoptia app, goes
 one step further for code. The Ergoptia site describes it as turning
 "tedious code combinations" into inward rolls on Ergopti's home row. That is
 the same move as Arensito's Enter rule: look at what comes before and after a

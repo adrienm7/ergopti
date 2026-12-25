@@ -101,6 +101,7 @@ return {
 		flatpak = "/app/bin/ergoptia",
 	},
 	linux_desktop = {
+		former_command = "ergopti-hotstrings",
 		gnome_extension_uuid = "focus@ergopti.fr",
 		secret_service_application = "ErgoptiPlus",
 		gnome_switch_path = "/fr/ergopti/InputSource",

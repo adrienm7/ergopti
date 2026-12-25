@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Accessibility Wait
 --- DESCRIPTION:
---- Walks the user through the Accessibility grant at boot and resumes the boot
---- by itself once macOS trusts the process, instead of exiting and asking for a
---- relaunch.
+--- Walks the user through the Accessibility grant while the rest of the app
+--- runs, and tells its caller once macOS trusts the process: the features that
+--- wait then start by themselves, with no relaunch.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Stale grant first, once per install: a new build or update can have a
@@ -27,13 +27,11 @@
 ---    switch at every reload. When the probe finds such copies the entry is
 ---    left alone and the steps also name their paths; a failed probe falls
 ---    back to the reset, which a lone copy needs.
---- 4. No relaunch and no reload: trust is polled, and the boot continues as
+--- 4. No relaunch and no reload: trust is polled, and the event taps start as
 ---    soon as it is granted. The user is never asked to reload a runtime whose
 ---    menu they do not know.
---- 5. No deadline: the user may refuse, or grant it the next day. The wait
----    used to end the app after ten minutes, since it left a process with no
----    menu; it now shows its own menu-bar item (ui/accessibility_menu.lua),
----    which names the missing permission and quits.
+--- 5. No deadline: the user may refuse, or grant it the next day. The app has
+---    its full menu meanwhile, whose first row brings the steps back.
 --- 6. Never a dead end: the prompt and the steps can be dismissed. The menu's
 ---    rows (show_steps) and opening ErgoptiPlus again bring them back.
 --- ==============================================================================
@@ -202,12 +200,12 @@ local function finish(state, opts, continuation)
 	end
 	if state.stop_reopen_watch ~= nil then state.stop_reopen_watch() end
 	if state.close_guide ~= nil then state.close_guide() end
-	-- The continuation is the rest of the boot (about a second of work): run
-	-- inside the poll timer's callback it held the main thread under that timer
-	-- (field report 2026-12-18, 1185 ms at this poll), so it runs as its own
-	-- deferred work once the poll callback has returned.
+	-- The continuation starts every waiting input owner: run inside the poll
+	-- timer's callback such work held the main thread under that timer (field
+	-- report 2026-12-18, 1185 ms at this poll), so it runs as its own deferred
+	-- work once the poll callback has returned.
 	if opts.defer(continuation) ~= true then
-		Logger.error(LOG, "The boot continuation could not be deferred; running it inside the poll callback.")
+		Logger.error(LOG, "The work that waited for the grant could not be deferred; running it inside the poll callback.")
 		continuation()
 	end
 end
@@ -242,9 +240,9 @@ function M.start(opts)
 		state.elapsed = state.elapsed + poll_seconds
 		local trusted, detail = opts.permission.is_trusted()
 		-- A still-running tccutil can revoke trust after an apparently successful
-		-- poll. Boot must not arm input taps until that reset has settled.
+		-- poll. No input tap may start until that reset has settled.
 		if trusted == true and not state.reset_pending then
-			Logger.success(LOG, "Accessibility granted after %d s; resuming boot.", state.elapsed)
+			Logger.success(LOG, "Accessibility granted after %d s.", state.elapsed)
 			finish(state, opts, opts.on_trusted)
 			return
 		end
@@ -278,7 +276,7 @@ function M.start(opts)
 	return true
 end
 
---- Asks macOS for its prompt and shows the steps again, from the wait's menu.
+--- Asks macOS for its prompt and shows the steps again, from the menu's first row.
 --- @return boolean asked False when no wait runs.
 function M.ask_again()
 	if _active == nil then return false end

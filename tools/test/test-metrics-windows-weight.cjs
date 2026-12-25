@@ -24,11 +24,11 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const UI = repoPaths.abs('lab.ui');
-// Bytes measured on 2026-12-23. The typing window is 98 KB lighter than before its
+// Bytes measured on 2026-12-24. The typing window is 98 KB lighter than before its
 // redesign: it loads the keyboard drawing alone, not the whole keyviz bundle, and that
-// drawing has no legend for the keys that run an action.
+// drawing has no legend for the keys that run an action, nor the package's comments.
 // The screen-time window draws without Chart.js: a third lighter.
-const BUDGET = Object.freeze({ metrics_typing: 1033200, metrics_apps: 336854 });
+const BUDGET = Object.freeze({ metrics_typing: 1012888, metrics_apps: 336830 });
 
 /**
  * The files a page loads, itself first.

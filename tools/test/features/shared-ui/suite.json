@@ -1105,7 +1105,7 @@
 		{
 			"id": "hotstring-trigger-conflicts",
 			"ordinal": 918,
-			"name": "the personal hotstring editor says whether a trigger is free, taken or shadowed by an entry that fires first (\",d\" at once hides \",date\"), lists the entries that can never fire and proposes short free triggers",
+			"name": "the personal hotstring editor says whether a trigger is free or taken, or which entry appears before it or replaces it (\",d\" at once, then \",date\"), lists the entries that can never fire and proposes short free triggers",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-trigger-conflicts.cjs"],
 			"repro": "npm run test:hotstring-trigger-conflicts"
@@ -1224,7 +1224,7 @@
 		},
 		{
 			"id": "site-compared-pairs",
-			"ordinal": 985,
+			"ordinal": 995,
 			"name": "the site's layout comparisons type no figure by hand, claim nothing the data contradicts and never share a sentence",
 			"cmd": "node",
 			"args": ["tools/test/test-site-compared-pairs.cjs"],
@@ -1232,15 +1232,31 @@
 		},
 		{
 			"id": "visual-geometry",
-			"ordinal": 986,
+			"ordinal": 996,
 			"name": "every rule of the visual geometry gate has its planted page and its list only names walked screens",
 			"cmd": "node",
 			"args": ["tools/test/test-visual-geometry.cjs"],
 			"repro": "npm run test:visual-geometry"
 		},
 		{
+			"id": "layout-letters-type-alone",
+			"ordinal": 997,
+			"name": "in every published layout of the three systems, a letter types itself at once and is never a dead key",
+			"cmd": "node",
+			"args": ["tools/test/test-layout-letters-type-alone.cjs"],
+			"repro": "npm run test:layout-letters-type-alone"
+		},
+		{
+			"id": "ui-pages-behaviour",
+			"ordinal": 1001,
+			"name": "the shared pages, page scripts and page strings behave as their tests state",
+			"cmd": "node",
+			"args": ["tools/test/test-ui-pages-behaviour.cjs"],
+			"repro": "npm run test:ui-pages-behaviour"
+		},
+		{
 			"id": "ergotype-behaviour",
-			"ordinal": 989,
+			"ordinal": 1007,
 			"name": "the typing trainer and the diagnostics, versions and first-run pages keep every behaviour their tests state",
 			"cmd": "node",
 			"args": ["tools/test/test-ergotype-behaviour.cjs"],

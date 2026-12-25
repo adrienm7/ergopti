@@ -21,6 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
 const pipeline = require('./ci-pipeline.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const { verifyAggregate } = require('./linux-ci-evidence.cjs');
 
@@ -188,13 +189,9 @@ function problems(text, manifest = MANIFEST) {
 		if (run.split(fragment).length !== 3)
 			found.push('both the executed and the deferred record must carry ' + fragment);
 
-	// Downstream: the build, the verdict and the release wait for every row.
-	if (JSON.stringify(workflow.jobs['package-linux']?.needs) !== JSON.stringify([JOB]))
-		found.push('package-linux must need ' + JOB + ' (the whole matrix)');
-	// No job-level if: the default admission requires the aggregate matrix result
-	// to be a success, on a manual dispatch as well.
-	if (workflow.jobs['package-linux']?.if !== undefined)
-		found.push('package-linux must require the aggregate matrix result alone');
+	// Downstream: the verdict, and the release after it, wait for every row.
+	if (!workflow.jobs['linux-ok']?.needs?.includes(JOB))
+		found.push('linux-ok must need ' + JOB + ' (the whole matrix)');
 	return found;
 }
 
@@ -222,13 +219,20 @@ assert.deepEqual(
 // The scheduler and the verdict still treat e2e-linux as one mandatory job.
 assert.deepEqual(
 	require('../ci/ci-stage-status.cjs').JOBS.linux,
-	['test-linux', 'integration-linux', 'e2e-linux', 'package-linux', 'install-linux'],
-	'the Linux scheduler chain keeps e2e-linux as one link'
+	[
+		'test-linux',
+		'integration-linux',
+		'integration-linux-distros',
+		'e2e-linux',
+		'package-linux',
+		'install-linux'
+	],
+	'the Linux verdict reads e2e-linux as one job'
 );
-assert.deepEqual(pipeline.needsOf(pipeline.job(JOB)), ['integration-linux']);
+assert.deepEqual(pipeline.needsOf(pipeline.job(JOB)), []);
 assert.equal(MANIFEST.jobs[JOB].classification, 'mandatory');
-assert.deepEqual(pipeline.needsOf(pipeline.job('package-linux')), [JOB]);
-assert.deepEqual(pipeline.needsOf(pipeline.job('linux-ok')), ['install-linux']);
+assert.deepEqual(pipeline.needsOf(pipeline.job('package-linux')), []);
+assert.ok(pipeline.needsOf(pipeline.job('linux-ok')).includes(JOB));
 
 // ─────────────────────────────────────────────────
 // Each refusal fires on a mutated copy of the real workflow
@@ -257,13 +261,6 @@ function replaced(before, after) {
 	return WORKFLOW.replace(before, after);
 }
 const mutations = [
-	[
-		'a build admitted after a failed matrix on manual dispatch',
-		replaced(
-			"  package-linux:\n    name: 'Build (.deb, .rpm, AppImage and archive)'\n    runs-on: ubuntu-latest\n    needs: [e2e-linux]\n",
-			"  package-linux:\n    name: 'Build (.deb, .rpm, AppImage and archive)'\n    runs-on: ubuntu-latest\n    needs: [e2e-linux]\n    if: ${{ !cancelled() && (needs.e2e-linux.result == 'success' || github.event_name == 'workflow_dispatch') }}\n"
-		)
-	],
 	[
 		'a harness moved to another row',
 		withIf(
@@ -321,10 +318,7 @@ const mutations = [
 			''
 		)
 	],
-	[
-		'the build no longer waits for E2E',
-		replaced('    needs: [e2e-linux]\n', '    needs: [test-linux]\n')
-	],
+	['the verdict no longer waits for E2E', replaced('      - e2e-linux\n', '')],
 	['the shard variable unbound', replaced('      LINUX_E2E_SHARD: ${{ matrix.shard }}\n', '')]
 ];
 for (const [what, text] of mutations) {

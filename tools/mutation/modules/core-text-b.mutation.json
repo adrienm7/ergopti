@@ -1,0 +1,26 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.shared}/core/text/engine/[n-z]*.lua",
+				"{ergoptia.shared}/core/text/engine/[n-z]*/**/*.lua",
+				"!{ergoptia.shared}/core/text/engine/unicode_case/data.lua",
+				"!{ergoptia.shared}/core/text/engine/repo_paths.lua"
+			],
+			"tests": ["{ergoptia.macos}/tests/unit/core/text/**/test_*_contracts.lua"]
+		},
+		{
+			"lane": "linux",
+			"mutate": [
+				"{ergoptia.shared}/core/text/engine/[n-z]*.lua",
+				"{ergoptia.shared}/core/text/engine/[n-z]*/**/*.lua",
+				"!{ergoptia.shared}/core/text/engine/unicode_case/data.lua",
+				"!{ergoptia.shared}/core/text/engine/repo_paths.lua"
+			],
+			"tests": ["{ergoptia.linux}/tests/unit/core/text/**/test_*_contracts.lua"]
+		}
+	],
+	"equivalents": []
+}

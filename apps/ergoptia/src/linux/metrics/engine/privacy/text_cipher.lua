@@ -6,7 +6,8 @@
 --- Supplies the ports of the shared cipher policy
 --- (_shared/metrics/engine/privacy/text_cipher_core.lua), which runs the shared at-rest codec
 --- (_shared/metrics/engine/privacy/text_crypto.lua) against the columns that hold literal
---- typed text, using a key derived once from this machine's ID.
+--- typed text. The metrics vault gives the key of what is stored now; one derived
+--- once from this machine's ID opens what older versions stored.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The key is derived ONCE and cached. `openssl enc -pbkdf2 -iter 600000`
@@ -16,13 +17,7 @@
 --- 2. The machine ID is read by openssl itself via `-pass file:/etc/machine-id`.
 ---    Passing it as an argument would publish it in the process table, and
 ---    piping it through a shell would put it in a command line too.
---- 3. Fail CLOSED on encryption, OPEN on decryption. If encryption is enabled but
----    the key cannot be derived, the caller is told so and must not store the
----    plaintext it was about to protect. Decryption of a value that is not an
----    envelope returns it unchanged, so a database written before the feature was
----    enabled still reads.
---- 4. Disabled is genuinely disabled: with the toggle off, encrypt() returns the
----    plaintext untouched and spawns nothing at all.
+--- 3. What a refusal means is the shared policy's: nothing is ever lost for it.
 --- ==============================================================================
 
 local M = {}
@@ -120,7 +115,7 @@ end
 local function ready(action)
 	if NativeCipher.available then return true end
 	if action == "encrypt" then
-		Logger.error(LOG, "Native AES unavailable — refusing to store plaintext.")
+		Logger.error(LOG, "Native AES unavailable.")
 	else
 		Logger.warn(LOG, "Encrypted row cannot be read: native AES unavailable.")
 	end
@@ -132,7 +127,7 @@ end
 local function encrypt_value(key, iv, plaintext)
 	local ciphertext = NativeCipher.encrypt(key, iv, plaintext)
 	if type(ciphertext) ~= "string" or ciphertext == "" then
-		Logger.error(LOG, "Native encryption refused — refusing to store plaintext.")
+		Logger.error(LOG, "Native encryption refused.")
 		return nil
 	end
 
@@ -188,20 +183,15 @@ function M._set_machine_id_path(path)
 	Cipher.reset_key()
 end
 
-M.set_enabled = Cipher.set_enabled
 M.is_enabled = Cipher.is_enabled
-
---- Reports whether a usable key can be derived on this machine. Used by the menu
---- to refuse to tick a box the backend cannot honour.
---- @return boolean
-function M.is_available()
-	return NativeCipher.available and Cipher.is_available()
-end
-
+M.is_waiting = Cipher.is_waiting
+M.is_sealing = Cipher.is_sealing
+M.set_never_clear = Cipher.set_never_clear
 M.encrypt = Cipher.encrypt
 M.decrypt = Cipher.decrypt
 M.attach_vault = Cipher.attach_vault
 M.vault_state = Cipher.vault_state
 M.legacy_available = Cipher.legacy_available
+M.readable_keys = Cipher.readable_keys
 
 return M

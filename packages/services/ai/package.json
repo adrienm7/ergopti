@@ -1,8 +1,56 @@
 {
 	"name": "@ergopti/ai",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver.",
+	"description": "A catalogue to let users choose a language model: 50 remote providers and their API dialects, the local servers, and the open models with the memory each needs.",
+	"keywords": [
+		"llm",
+		"ai",
+		"ollama",
+		"mlx",
+		"openai",
+		"models",
+		"providers",
+		"local-llm",
+		"catalogue"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/services/ai#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/services/ai"
+	},
 	"license": "MIT",
-	"main": "catalog/common/models.json"
+	"type": "commonjs",
+	"main": "catalog/common/models.json",
+	"exports": {
+		".": "./src/common/index.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"src/common/index.js",
+		"catalog/common/api_providers.json",
+		"catalog/common/local_servers.json",
+		"catalog/common/models.json",
+		"!catalog/common/README.md",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/common/index.d.ts",
+				"default": "./src/common/index.js"
+			},
+			"./package.json": "./package.json"
+		}
+	}
 }

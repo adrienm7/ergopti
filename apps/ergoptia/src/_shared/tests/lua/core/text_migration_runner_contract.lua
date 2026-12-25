@@ -20,6 +20,7 @@ function M.register(helpers)
 	local Runner = require("metrics.engine.privacy.text_migration_runner")
 	local Plan = require("metrics.engine.privacy.text_migration_core")
 	local TextCrypto = require("metrics.engine.privacy.text_crypto")
+	local VaultCodec = require("metrics.engine.privacy.vault_codec")
 
 	local IV = string.rep("a", TextCrypto.IV_HEX_LENGTH or 32)
 	local DEVICE = "local-device"
@@ -28,25 +29,7 @@ function M.register(helpers)
 		return TextCrypto.wrap(IV, "wrapped:" .. plain)
 	end
 
-	--- A cipher that wraps on encrypt and unwraps on decrypt.
-	--- @param behaviour table|nil { passthrough = true } returns plaintext; { empty = true } decrypts to "".
-	local function cipher(behaviour)
-		behaviour = behaviour or {}
-		local seen = { encrypt = 0, decrypt = 0 }
-		return {
-			seen = seen,
-			encrypt = function(_, _, value)
-				seen.encrypt = seen.encrypt + 1
-				if behaviour.passthrough then return value end
-				return envelope(value)
-			end,
-			decrypt = function(value)
-				seen.decrypt = seen.decrypt + 1
-				if behaviour.empty then return "" end
-				return (value:gsub("^.*wrapped:", ""))
-			end,
-		}
-	end
+	local function cipher(options) return VaultCipher.new(envelope, options) end
 
 	--- A logger recording the level of every line.
 	local function logger()
@@ -137,20 +120,20 @@ function M.register(helpers)
 			local store = backend(plain_rows(1))
 			store.port.fetch = function() return { { id = 9007199254740992, values = { text = "wrong", events_json = "[]" } } } end
 			local runner = new_runner(store)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
+			helpers.assert_true(runner.start(DEVICE))
 			helpers.assert_eq(runner.pump(), false)
 			helpers.assert_eq(#store.applied, 0)
-			helpers.assert_eq(store.cursor, "encrypt:0")
+			helpers.assert_eq(store.cursor, "vault:0")
 		end)
 
 		helpers.it("(text-migration-runner-contract) does not report old converted rows when the next start has a corrupt cursor", function()
 			local store = backend(plain_rows(1))
 			local runner, log = new_runner(store)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
+			helpers.assert_true(runner.start(DEVICE))
 			runner.pump()
 			helpers.assert_eq(runner.get_progress().converted, 1)
-			store.cursor = "encrypt:9.007199254741e+15"
-			helpers.assert_eq(runner.start(Plan.MODE_ENCRYPT, DEVICE), false)
+			store.cursor = "vault:9.007199254741e+15"
+			helpers.assert_eq(runner.start(DEVICE), false)
 			helpers.assert_eq(runner.get_progress().converted, 0)
 			helpers.assert_eq(runner.get_progress().scanned, 0)
 			helpers.assert_contains(log.lines[#log.lines].text, "after 0 row(s)")
@@ -163,16 +146,16 @@ function M.register(helpers)
 			helpers.assert_eq(Plan.iv_event_id("100000000000001", "events_json"), "100000000000001j")
 			helpers.assert_true(Plan.iv_event_id(100000000000000, "text") ~= Plan.iv_event_id(100000000000001, "text"), "adjacent exact ids must not share an IV input")
 			helpers.assert_contains(Plan.update_row_sql(DEVICE, maximum, {{ name = "text", value = "x" }}), "id = " .. maximum)
-			local store = backend({}, { cursor = "encrypt:" .. maximum })
+			local store = backend({}, { cursor = "vault:" .. maximum })
 			local runner = new_runner(store)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
-			helpers.assert_eq(store.cursor, "encrypt:" .. maximum)
-			helpers.assert_eq(runner.pump(), false)
-			helpers.assert_eq(store.cursor, "encrypt:" .. maximum)
-			for _, cursor in ipairs({ "encrypt:9007199254740992", "encrypt:9.007199254741e+15", "encrypt:not-a-number" }) do
+			helpers.assert_true(runner.start(DEVICE))
+			helpers.assert_eq(store.cursor, "vault:" .. maximum)
+			runner.pump()
+			helpers.assert_eq(store.sets[1], "vault:" .. maximum)
+			for _, cursor in ipairs({ "vault:9007199254740992", "vault:9.007199254741e+15", "vault:not-a-number" }) do
 				local bad = backend({}, { cursor = cursor })
 				local other = new_runner(bad)
-				helpers.assert_eq(other.start(Plan.MODE_ENCRYPT, DEVICE), false)
+				helpers.assert_eq(other.start(DEVICE), false)
 				helpers.assert_eq(bad.cursor, cursor)
 				helpers.assert_eq(#bad.order, 0)
 			end
@@ -187,206 +170,141 @@ function M.register(helpers)
 			helpers.assert_nil(Runner.new({ logger = logger(), log_tag = "T", cipher = cipher() }))
 		end)
 
-		helpers.it("(text-migration-runner-contract) refuses to start for an unknown mode, no device or no database", function()
+		helpers.it("(text-migration-runner-contract) refuses to start for no device or no database", function()
 			local runner, log = new_runner(backend(plain_rows(1)))
-			helpers.assert_eq(runner.start("rot13", DEVICE), false)
-			helpers.assert_eq(runner.start(Plan.MODE_ENCRYPT, ""), false)
-			helpers.assert_eq(runner.start(Plan.MODE_ENCRYPT, nil), false, "a pass over every device's rows is never allowed")
+			helpers.assert_eq(runner.start(""), false)
+			helpers.assert_eq(runner.start(nil), false, "a pass over every device's rows is never allowed")
 			helpers.assert_eq(runner.is_running(), false)
 			helpers.assert_eq(log.lines[1].level, "error")
 			local closed, closed_log = new_runner(backend(plain_rows(1), { available = false }))
-			helpers.assert_eq(closed.start(Plan.MODE_ENCRYPT, DEVICE), false)
+			helpers.assert_eq(closed.start(DEVICE), false)
 			helpers.assert_eq(closed_log.lines[1].level, "warn")
 			helpers.assert_eq(closed.is_running(), false)
 		end)
 
-		helpers.it("(text-migration-runner-contract) encrypts every column of every row and only then advances the cursor", function()
+		helpers.it("(text-migration-runner-contract) seals every column of every row and only then advances the cursor", function()
 			local rows = plain_rows(3)
 			local store = backend(rows)
 			local runner = new_runner(store)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
-			helpers.assert_eq(drain(runner), 0, "a short first batch finishes the pass at once")
+			helpers.assert_true(runner.start(DEVICE))
+			helpers.assert_eq(drain(runner), 3, "a short first batch goes on with the next table at once")
 			helpers.assert_eq(runner.is_running(), false)
 			for _, row in ipairs(rows) do
-				helpers.assert_true(TextCrypto.is_encrypted(row.values.text))
-				helpers.assert_true(TextCrypto.is_encrypted(row.values.events_json))
+				helpers.assert_true(VaultCodec.is_envelope(row.values.text))
+				helpers.assert_true(VaultCodec.is_envelope(row.values.events_json))
 			end
-			helpers.assert_eq(store.order, { "cursor", "apply", "cursor", "cursor" },
+			helpers.assert_eq(store.order, { "cursor", "apply", "cursor", "cursor", "cursor", "cursor", "cursor" },
 				"initial durable intent precedes work; only committed batches advance progress")
-			helpers.assert_eq(store.clears, 1, "the formatted copy is cleared once per encrypt pass")
+			helpers.assert_eq(store.clears, 1, "the formatted copy is cleared once per pass")
 			helpers.assert_eq(store.cleared_device, DEVICE, "only the local device's formatted copy is cleared")
-			helpers.assert_eq(store.sets, { "encrypt:0", "encrypt:3", "encrypt:3" })
+			helpers.assert_eq(store.sets, { "vault:0", "vault:3", "vault:events_hotstring:0", "vault:events_roi:0",
+				"vault:events_llm:0", "vault:finished:3:0:0:0" }, "each table is read to its end")
 			local progress = runner.get_progress()
 			helpers.assert_eq(progress.converted, 3)
 			helpers.assert_eq(progress.scanned, 3)
 			helpers.assert_eq(progress.running, false)
 		end)
 
-		helpers.it("(text-migration-runner-contract) refuses an encrypt pass whose formatted copy stays in clear", function()
+		helpers.it("(text-migration-runner-contract) refuses a pass whose formatted copy stays in clear", function()
 			local store = backend(plain_rows(2), { clear_fails = true })
 			local runner, log = new_runner(store)
-			helpers.assert_eq(runner.start(Plan.MODE_ENCRYPT, DEVICE), false)
+			helpers.assert_eq(runner.start(DEVICE), false)
 			helpers.assert_eq(runner.is_running(), false)
 			helpers.assert_eq(store.clears, 1)
 			helpers.assert_eq(store.order, {}, "no cursor and no row rewrite after a refused clear")
 			helpers.assert_eq(log.lines[#log.lines].level, "error")
-
-			local decrypting = backend(plain_rows(1))
-			helpers.assert_true(new_runner(decrypting).start(Plan.MODE_DECRYPT, DEVICE))
-			helpers.assert_nil(decrypting.cleared_device, "a decrypt pass never touches the formatted copy")
 
 			local sql = Plan.clear_rich_text_sql("it's")
 			helpers.assert_eq(sql, "UPDATE events_typing SET rich_text = NULL WHERE device_id = 'it''s' "
 				.. "AND rich_text IS NOT NULL;")
 		end)
 
-		helpers.it("(text-migration-runner-contract) round-trips back to the exact original values", function()
-			local rows = plain_rows(2)
-			rows[1].values.text = "h\xC3\xA9llo\n"
-			local original = { rows[1].values.text, rows[1].values.events_json, rows[2].values.text }
-			local store = backend(rows)
-			local runner = new_runner(store)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE)); drain(runner)
-			for _, row in ipairs(rows) do
-				for _, spec in ipairs(Plan.COLUMNS) do
-					helpers.assert_true(TextCrypto.is_encrypted(row.values[spec.name]), "the round trip must convert before restoring")
-				end
-			end
-			store.cursor = nil
-			helpers.assert_true(runner.start(Plan.MODE_DECRYPT, DEVICE)); drain(runner)
-			helpers.assert_eq(rows[1].values.text, original[1])
-			helpers.assert_eq(rows[1].values.events_json, original[2])
-			helpers.assert_eq(rows[2].values.text, original[3])
-		end)
-
 		helpers.it("(text-migration-runner-contract) walks full batches before the short one and keeps the pass in flight between them", function()
 			local rows = plain_rows(Plan.DEFAULT_BATCH_SIZE + 1)
 			local store = backend(rows)
 			local runner = new_runner(store)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
+			helpers.assert_true(runner.start(DEVICE))
 			helpers.assert_eq(runner.pump(), true, "a full batch means more rows may follow")
-			helpers.assert_eq(store.cursor, "encrypt:" .. Plan.DEFAULT_BATCH_SIZE)
+			helpers.assert_eq(store.cursor, "vault:" .. Plan.DEFAULT_BATCH_SIZE)
 			helpers.assert_eq(runner.is_running(), true)
-			helpers.assert_eq(runner.pump(), false)
+			drain(runner)
 			helpers.assert_eq(runner.get_progress().converted, Plan.DEFAULT_BATCH_SIZE + 1)
 		end)
 
 		helpers.it("(text-migration-runner-contract) skips values already in the target state so a restart converges", function()
-			local rows = { { id = 1, values = { text = envelope("a"), events_json = "[1]" } } }
 			local double = cipher()
+			local rows = { { id = 1, values = { text = double.seal("a"), events_json = "[1]" } } }
 			local runner = new_runner(backend(rows), double)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE)); drain(runner)
-			helpers.assert_eq(double.seen.encrypt, 1, "only the clear column is encrypted")
-			helpers.assert_eq(rows[1].values.text, envelope("a"), "an envelope is never wrapped twice")
+			helpers.assert_true(runner.start(DEVICE)); drain(runner)
+			helpers.assert_eq(double.sealed, 1, "only the clear column is sealed")
+			helpers.assert_eq(rows[1].values.text, double.seal("a"), "an envelope is never wrapped twice")
 		end)
 
-		helpers.it("(text-migration-runner-contract) fails closed when encryption hands back plaintext", function()
+		helpers.it("(text-migration-runner-contract) replaces nothing when the cipher hands the text back", function()
 			local rows = plain_rows(2)
 			local store = backend(rows)
-			local runner, log = new_runner(store, cipher({ passthrough = true }))
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
+			local runner, log = new_runner(store, cipher({ refuses = true }))
+			helpers.assert_true(runner.start(DEVICE))
 			helpers.assert_eq(runner.pump(), false)
 			helpers.assert_eq(store.order, { "cursor" }, "only initial intent is durable; refused conversion cannot advance it")
-			helpers.assert_eq(store.cursor, "encrypt:0")
+			helpers.assert_eq(store.cursor, "vault:0")
 			helpers.assert_eq(rows[1].values.text, "t1")
 			helpers.assert_eq(runner.is_running(), false)
 			helpers.assert_eq(log.lines[#log.lines].level, "error")
 		end)
 
-		helpers.it("(text-migration-runner-contract) fails closed when decryption hands back the empty string", function()
-			local rows = { { id = 1, values = { text = envelope("a"), events_json = envelope("[1]") } } }
-			local store = backend(rows)
-			local runner = new_runner(store, cipher({ empty = true }))
-			helpers.assert_true(runner.start(Plan.MODE_DECRYPT, DEVICE))
-			helpers.assert_eq(runner.pump(), false)
-			helpers.assert_eq(store.order, { "cursor" })
-			helpers.assert_eq(store.cursor, "decrypt:0", "failed conversion cannot advance the initial intent")
-			helpers.assert_eq(rows[1].values.text, envelope("a"), "the envelope is not replaced by an empty value")
-		end)
-
 		helpers.it("(text-migration-runner-contract) stops without moving the cursor when a batch cannot be read or written", function()
 			local failing_write = backend(plain_rows(2), { apply_fails = true })
 			local runner = new_runner(failing_write)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
+			helpers.assert_true(runner.start(DEVICE))
 			helpers.assert_eq(runner.pump(), false)
 			helpers.assert_eq(failing_write.order, { "cursor", "apply" }, "an unwritten batch cannot advance the initial intent")
-			helpers.assert_eq(failing_write.cursor, "encrypt:0")
+			helpers.assert_eq(failing_write.cursor, "vault:0")
 			helpers.assert_eq(runner.is_running(), false)
 			local failing_read = backend(plain_rows(2), { fetch_fails = true })
 			runner = new_runner(failing_read)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
+			helpers.assert_true(runner.start(DEVICE))
 			helpers.assert_eq(runner.pump(), false)
 			helpers.assert_eq(failing_read.order, { "cursor" })
-			helpers.assert_eq(failing_read.cursor, "encrypt:0")
+			helpers.assert_eq(failing_read.cursor, "vault:0")
 		end)
 
-		helpers.it("(text-migration-runner-contract) resumes after a stored cursor of the same direction only", function()
-			local store = backend(plain_rows(5), { cursor = "encrypt:3" })
+		helpers.it("(text-migration-runner-contract) (vault-update) goes on after its own cursor and ignores an older version's", function()
+			local store = backend(plain_rows(5), { cursor = "vault:3" })
 			local runner = new_runner(store)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
+			helpers.assert_true(runner.start(DEVICE))
 			helpers.assert_eq(runner.get_progress().cursor, 3)
 			runner.pump()
 			helpers.assert_eq(store.applied[1].id, 4, "rows at or below the cursor are not reread")
 			local other = backend(plain_rows(5), { cursor = "decrypt:3" })
 			runner = new_runner(other)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
-			helpers.assert_eq(runner.get_progress().cursor, 0, "the other direction's cursor says nothing here")
-		end)
-
-		helpers.it("(text-migration-runner-contract) reports an invalid durable cursor without resuming or rewriting it", function()
-			for _, value in ipairs({ "encrypt:9.007199254741e+15", "encrypt:9007199254740992" }) do
-				local store = backend(plain_rows(1), { cursor = value })
-				local crypt = cipher()
-				local runner, log = new_runner(store, crypt)
-				helpers.assert_eq(runner.resume(Plan.MODE_ENCRYPT, DEVICE), false)
-				helpers.assert_eq(runner.is_running(), false)
-				helpers.assert_eq(runner.pump(), false)
-				helpers.assert_eq(store.cursor, value)
-				helpers.assert_eq(#store.order, 0)
-				helpers.assert_eq(crypt.seen.encrypt, 0)
-				helpers.assert_eq(#store.applied, 0)
-				helpers.assert_eq(log.lines[#log.lines].level, "error")
-				helpers.assert_contains(log.lines[#log.lines].text, "could not resume")
-			end
-		end)
-
-		helpers.it("(text-migration-runner-contract) resumes at start-up only a pass that was left unfinished", function()
-			local runner = new_runner(backend(plain_rows(2)))
-			helpers.assert_eq(runner.resume(Plan.MODE_ENCRYPT, DEVICE), false, "no stored cursor means nothing to resume")
-			runner = new_runner(backend(plain_rows(2), { cursor = "decrypt:1" }))
-			helpers.assert_eq(runner.resume(Plan.MODE_ENCRYPT, DEVICE), false)
-			runner = new_runner(backend(plain_rows(2), { cursor = "encrypt:1" }))
-			helpers.assert_eq(runner.resume(Plan.MODE_ENCRYPT, DEVICE), true)
-			helpers.assert_eq(runner.is_running(), true)
-			runner = new_runner(backend(plain_rows(2), { cursor = "encrypt:1", available = false }))
-			helpers.assert_eq(runner.resume(Plan.MODE_ENCRYPT, DEVICE), false)
+			helpers.assert_true(runner.start(DEVICE))
+			helpers.assert_eq(runner.get_progress().cursor, 0, "an older pass's cursor says nothing here")
 		end)
 
 		helpers.it("(text-migration-runner-contract) is a pause when cancelled, never a revert", function()
 			local rows = plain_rows(Plan.DEFAULT_BATCH_SIZE + 1)
 			local store = backend(rows)
 			local runner = new_runner(store)
-			helpers.assert_true(runner.start(Plan.MODE_ENCRYPT, DEVICE))
+			helpers.assert_true(runner.start(DEVICE))
 			runner.pump()
 			runner.cancel()
 			helpers.assert_eq(runner.is_running(), false)
 			helpers.assert_eq(runner.pump(), false, "a cancelled pass does no more work")
-			helpers.assert_true(TextCrypto.is_encrypted(rows[1].values.text), "converted rows stay converted")
-			helpers.assert_eq(store.cursor, "encrypt:" .. Plan.DEFAULT_BATCH_SIZE, "the cursor lets a later call resume")
+			helpers.assert_true(VaultCodec.is_envelope(rows[1].values.text), "converted rows stay converted")
+			helpers.assert_eq(store.cursor, "vault:" .. Plan.DEFAULT_BATCH_SIZE, "the cursor lets a later call resume")
 			runner.cancel()
 		end)
 
-		local function vault_cipher(options) return VaultCipher.new(envelope, options) end
-
-		helpers.it("(vault-migration) seals clear and version 1 values and leaves sealed ones alone", function()
-			local double = vault_cipher()
+			helpers.it("(vault-migration) seals clear and version 1 values and leaves sealed ones alone", function()
+			local double = cipher()
 			local store = backend({
 				{ id = 1, values = { text = "clear", events_json = "[1]" } },
 				{ id = 2, values = { text = envelope("old"), events_json = envelope("[2]") } },
 				{ id = 3, values = { text = double.seal("new"), events_json = double.seal("[3]") } },
 			})
 			local runner = new_runner(store, double)
-			helpers.assert_true(runner.start(Plan.MODE_VAULT, DEVICE))
+			helpers.assert_true(runner.start(DEVICE))
 			helpers.assert_eq(store.clears, 1, "the formatted copy is cleared")
 			drain(runner)
 			for id, text in ipairs({ "clear", "old", "new" }) do
@@ -394,9 +312,9 @@ function M.register(helpers)
 				helpers.assert_eq(store.rows[id].values.events_json, double.seal("[" .. id .. "]"))
 			end
 			helpers.assert_eq(#store.applied, 2, "the sealed row is not written again")
-			helpers.assert_eq(store.cursor, "vault:events_llm:0", "every table was read to its end")
-			helpers.assert_eq(runner.get_progress().completed, Plan.MODE_VAULT)
-			helpers.assert_true(runner.start(Plan.MODE_VAULT, DEVICE))
+			helpers.assert_eq(store.cursor, "vault:finished:3:0:0:0", "every table was read to its end")
+			helpers.assert_eq(runner.get_progress().completed, true)
+			helpers.assert_true(runner.start(DEVICE))
 			drain(runner)
 			helpers.assert_eq(double.sealed, 4, "a second pass seals nothing")
 		end)
@@ -407,43 +325,56 @@ function M.register(helpers)
 				events_roi = { { id = 1, values = { meta_json = '{"word":"clear"}' } } },
 				events_llm = { { id = 9, values = { context = "clear", prediction = "" } } },
 			}
-			local double = vault_cipher()
+			local double = cipher()
 			local store = backend({ { id = 7, values = { text = "clear", events_json = "" } } }, { others = others })
 			local runner = new_runner(store, double)
-			helpers.assert_true(runner.start(Plan.MODE_VAULT, DEVICE))
+			helpers.assert_true(runner.start(DEVICE))
 			helpers.assert_eq(runner.get_progress().total, 4)
 			drain(runner)
 			helpers.assert_eq(others.events_hotstring[1].values.trigger, double.seal("btw"), "a lower id than the typed rows'")
 			helpers.assert_eq(others.events_hotstring[1].values.replacement, double.seal("by the way"))
 			helpers.assert_eq(others.events_roi[1].values.meta_json, double.seal('{"word":"clear"}'))
 			helpers.assert_eq(others.events_llm[1].values.context, double.seal("clear"))
-			helpers.assert_eq(store.cursor, "vault:events_llm:9")
-
-			-- The version 1 option keeps its scope
-			others.events_hotstring[1].values.trigger = "btw"
-			local plain = backend({}, { others = others })
-			runner = new_runner(plain)
-			runner.start(Plan.MODE_ENCRYPT, DEVICE)
-			drain(runner)
-			helpers.assert_eq(others.events_hotstring[1].values.trigger, "btw")
+			helpers.assert_eq(store.cursor, "vault:finished:7:2:1:9")
 		end)
 
 		helpers.it("(vault-migration) resumes in the table where it stopped", function()
 			local others = { events_hotstring = { { id = 1, values = { trigger = "a", replacement = "b" } },
 				{ id = 2, values = { trigger = "c", replacement = "d" } } } }
-			local double = vault_cipher()
+			local double = cipher()
 			local store = backend({ { id = 5, values = { text = "clear", events_json = "" } } },
 				{ others = others, cursor = "vault:events_hotstring:1" })
 			local runner = new_runner(store, double)
-			helpers.assert_true(runner.resume(Plan.MODE_VAULT, DEVICE))
+			helpers.assert_true(runner.start(DEVICE))
 			drain(runner)
 			helpers.assert_eq(store.rows[1].values.text, "clear", "an earlier table is not read again")
 			helpers.assert_eq(others.events_hotstring[1].values.trigger, "a")
 			helpers.assert_eq(others.events_hotstring[2].values.trigger, double.seal("c"))
-			for _, cursor in ipairs({ "vault:devices:1", "vault:events_roi:", "vault:events_roi:1:2" }) do
+			for _, cursor in ipairs({ "vault:devices:1", "vault:events_roi:", "vault:events_roi:1:2", "vault:finished:1:2:3", "vault:finished:1:2:3:x" }) do
 				runner = new_runner(backend({}, { cursor = cursor }), double)
-				helpers.assert_eq(runner.start(Plan.MODE_VAULT, DEVICE), false, cursor)
+				helpers.assert_eq(runner.start(DEVICE), false, cursor)
 			end
+		end)
+
+		helpers.it("(vault-always) a finished pass goes on after its last row in every table", function()
+			local others = { events_hotstring = { { id = 1, values = { trigger = "a", replacement = "b" } } } }
+			local double = cipher()
+			local rows = { { id = 2, values = { text = "one", events_json = "" } } }
+			local store = backend(rows, { others = others })
+			local runner = new_runner(store, double)
+			runner.start(DEVICE)
+			drain(runner)
+			-- The vault was closed for a while: both tables got a row in clear
+			rows[2] = { id = 3, values = { text = "two", events_json = "" } }
+			others.events_hotstring[2] = { id = 4, values = { trigger = "c", replacement = "d" } }
+			local before = double.sealed
+			runner = new_runner(store, double)
+			helpers.assert_true(runner.start(DEVICE))
+			drain(runner)
+			helpers.assert_eq(rows[2].values.text, double.seal("two"), "an earlier table than the last one")
+			helpers.assert_eq(others.events_hotstring[2].values.trigger, double.seal("c"))
+			helpers.assert_eq(double.sealed - before, 3, "the rows of the first pass are not read again")
+			helpers.assert_eq(store.cursor, "vault:finished:3:4:0:0")
 		end)
 
 		helpers.it("(vault-migration) keeps a version 1 value this machine cannot open and goes on", function()
@@ -452,9 +383,9 @@ function M.register(helpers)
 				{ id = 1, values = { text = foreign, events_json = "[1]" } },
 				{ id = 2, values = { text = "clear", events_json = "[2]" } },
 			})
-			local double = vault_cipher()
+			local double = cipher()
 			local runner, log = new_runner(store, double)
-			runner.start(Plan.MODE_VAULT, DEVICE)
+			runner.start(DEVICE)
 			drain(runner)
 			helpers.assert_eq(store.rows[1].values.text, foreign, "the row is not lost")
 			helpers.assert_eq(store.rows[1].values.events_json, double.seal("[1]"))
@@ -468,23 +399,23 @@ function M.register(helpers)
 				no_key = { no_legacy_key = true } }) do
 				local old = name == "no_key" and envelope("old") or "clear"
 				local store = backend({ { id = 1, values = { text = old, events_json = "" } } })
-				local runner = new_runner(store, vault_cipher(options))
-				runner.start(Plan.MODE_VAULT, DEVICE)
+				local runner = new_runner(store, cipher(options))
+				runner.start(DEVICE)
 				helpers.assert_eq(runner.pump(), false, name)
 				helpers.assert_eq(store.rows[1].values.text, old, name)
 				helpers.assert_eq(store.cursor, "vault:0", name)
-				helpers.assert_nil(runner.get_progress().completed, name)
+				helpers.assert_eq(runner.get_progress().completed, false, name)
 			end
 		end)
 
 		helpers.it("(vault-migration) cuts a batch at its time budget without skipping a row", function()
 			local store, now = backend(plain_rows(7)), 0
-			local double = vault_cipher()
+			local double = cipher()
 			local seal = double.encrypt
 			double.encrypt = function(...) now = now + 5 return seal(...) end
 			local runner = Runner.new({ logger = logger(), log_tag = "TEST", cipher = double, backend = store.port,
 				slice = { now_ms = function() return now end, budget_ms = 20 } })
-			runner.start(Plan.MODE_VAULT, DEVICE)
+			runner.start(DEVICE)
 			helpers.assert_true(runner.pump())
 			helpers.assert_eq(store.cursor, "vault:2", "two rows of two values spend the budget")
 			drain(runner)

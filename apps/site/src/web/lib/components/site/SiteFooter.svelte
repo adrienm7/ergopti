@@ -1,15 +1,11 @@
 <!-- apps/site/src/web/lib/components/site/SiteFooter.svelte -->
 
-<!--
-The footer. Its theme choice is plain radio buttons the token stylesheet reads
-with :has(), so it works without a script, for the page; js/site.js keeps it for
-the next ones, under the key the tools of the site use too.
--->
+<!-- The footer: every section, the community, the legal pages and the theme. -->
 
 <script>
 	import CommunityLinks from '#lib/components/site/CommunityLinks.svelte';
+	import ThemeChoice from '#lib/components/site/ThemeChoice.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
-	import { THEME_CHOICES, THEME_STORAGE_KEY } from '#lib/js/frameTheme.js';
 	import { FOOTER, LEGAL, ROUTES } from '#lib/navigation.js';
 
 	/** @type {{counted: boolean}} Whether visits are counted. */
@@ -32,15 +28,7 @@ the next ones, under the key the tools of the site use too.
 				{/each}
 			</ul>
 		</nav>
-		<fieldset class="themes" data-theme={THEME_STORAGE_KEY}>
-			<legend>{t('site.footer.theme')}</legend>
-			{#each THEME_CHOICES as theme, i (theme)}
-				<label>
-					<input type="radio" name="theme" value={theme} checked={i === 0} />
-					<span>{t(`site.footer.theme_${theme}`)}</span>
-				</label>
-			{/each}
-		</fieldset>
+		<ThemeChoice />
 		<p>
 			{t('site.footer.licence')}
 			{t('site.footer.privacy')}

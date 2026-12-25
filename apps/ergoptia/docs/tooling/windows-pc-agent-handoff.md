@@ -419,10 +419,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   `test_buffer_snapshot_publication_owner.ahk`, and the `[keylogger]` section
   of `windows/tests/unit/core/text/toml/test_reader_publication.ahk`. Rename
   to `keystats` unless `[keylogger]` there pins a real retired section a
-  migration still reads; then say so in a comment. The macOS-only leftover is
-  the compiled comment of `packages/features/apps/src/macos/Encryptor.app/Contents/Resources/Scripts/main.scpt`
-  (its `main.applescript` source already says keystats); it needs `osacompile`
-  on a Mac, not the PC.
+  migration still reads; then say so in a comment.
 - Config policy items 33 and 42 (Windows): the cleanup (`windows/settings/engine/migration/unused_keys.ahk`)
   still cannot offer bare root keys nor an unknown `[[x]]` generation, which the
   Lua engine does (`_shared/settings/engine/migration/unused_keys.lua`, pinned by

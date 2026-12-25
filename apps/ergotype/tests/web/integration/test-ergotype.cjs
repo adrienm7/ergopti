@@ -53,6 +53,7 @@ const SCRIPTS = [
 	'../layout_analysis/_generated/analysis_data.js',
 	'../layout_analysis/board/library_layouts.js',
 	'../layout_analysis/info_popover.js',
+	'../layout_analysis/shortcut_typing/forward_typing.js',
 	'../layout_analysis/shortcut_typing/shortcut_typing.js',
 	'../layout_analysis/corpus_files.js',
 	'../metrics_wpm.js',
@@ -536,26 +537,24 @@ for (const name of locales) {
 }
 
 // The site lists the tab and frames the page.
-const nav = fs.readFileSync(
-	path.join(REPO_ROOT, repoPaths.rel('site.lib'), 'js', 'siteNavigation.js'),
-	'utf8'
+const readSite = (...parts) =>
+	fs.readFileSync(path.join(REPO_ROOT, repoPaths.rel('site'), ...parts), 'utf8');
+assert.ok(
+	/LAB_TOOLS = [^;]*\{ name: 'trainer' \}/.test(readSite('lib', 'navigation.js')),
+	'the Lab lists the trainer'
 );
 assert.ok(
-	nav.includes("route: '/lab/ergotype'") && nav.includes("product: 'trainer'"),
-	'the Lab lists the trainer under its product name'
-);
-const route = fs.readFileSync(
-	path.join(REPO_ROOT, repoPaths.rel('site.routes'), 'lab', 'ergotype', '+page.svelte'),
-	'utf8'
-);
-assert.ok(
-	route.includes("publicRoot(repoPaths, 'lab.ui')}/ergotype/index.html"),
+	readSite('routes', '(site)', '[[lang=language]]', 'lab', 'ergotype', '+page.svelte').includes(
+		'folder="ergotype"'
+	),
 	'the tab frames the page'
 );
-assert.ok(
-	route.includes('products.trainer.current.display'),
-	'the tab names the product from the manifest'
-);
+for (const locale of ['en', 'fr'])
+	assert.equal(
+		JSON.parse(readSite('lib', 'i18n', 'locales', `${locale}.json`)).lab.tools.trainer,
+		'{@trainer}',
+		'the tab names the product from the manifest'
+	);
 
 keyvizReady
 	.then(() =>

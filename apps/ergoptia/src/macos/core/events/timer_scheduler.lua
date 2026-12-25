@@ -80,18 +80,12 @@ local function publish_monotonic_sample(source, raw_ns)
 	end
 	local state = _monotonic_sources[source]
 	if state == nil then
-		state = {
-			offset = _last_monotonic_ns and (_last_monotonic_ns - raw_ns) or 0,
-			raw = raw_ns,
-		}
+		state = { offset = _last_monotonic_ns and (_last_monotonic_ns - raw_ns) or 0 }
 		_monotonic_sources[source] = state
-	elseif raw_ns < state.raw then
-		state.offset = state.offset + (state.raw - raw_ns)
-		state.raw = raw_ns
-	else
-		state.raw = raw_ns
 	end
 
+	-- A sample behind the timeline, a source that went back included, moves its
+	-- source's offset so that this sample lands on the last timestamp.
 	local mapped = raw_ns + state.offset
 	if _last_monotonic_ns ~= nil and mapped < _last_monotonic_ns then
 		state.offset = state.offset + (_last_monotonic_ns - mapped)

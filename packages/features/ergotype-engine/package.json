@@ -1,12 +1,68 @@
 {
 	"name": "@ergopti/ergotype-engine",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "The typing trainer's engine: strokes of a layout, exercise drills on corpus frequencies, the strict or insert typing session and its measures.",
+	"description": "The engine of a typing trainer: exercises from word and letter-pair frequencies, a strict or insert typing session, and its speed and accuracy.",
+	"keywords": [
+		"typing",
+		"typing-trainer",
+		"typing-test",
+		"touch-typing",
+		"wpm",
+		"accuracy",
+		"exercises",
+		"keyboard"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/features/ergotype-engine#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/features/ergotype-engine"
+	},
 	"license": "MIT",
-	"type": "commonjs",
 	"main": "src/common/index.js",
+	"exports": {
+		".": "./src/common/index.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
 	"scripts": {
 		"test": "node --test --test-reporter=spec"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./dist/index.d.mts",
+				"default": "./dist/index.mjs"
+			},
+			"./package.json": "./package.json"
+		},
+		"classicScripts": {
+			"scripts": [
+				"src/common/engine/keys.js",
+				"src/common/engine/drills.js",
+				"src/common/engine/session.js",
+				"src/common/engine/stats.js",
+				"src/common/engine/board.js"
+			],
+			"globals": {
+				"keys": "TYPING_TRAINER_KEYS",
+				"drills": "TYPING_TRAINER_DRILLS",
+				"session": "TYPING_TRAINER_SESSION",
+				"stats": "TYPING_TRAINER_STATS",
+				"board": "TYPING_TRAINER_BOARD"
+			}
+		}
 	}
 }

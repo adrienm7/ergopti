@@ -66,6 +66,7 @@
 	"tests:helpers": "macos",
 	"tests:integration": "macos",
 	"tests:live": "windows",
+	"tests:manifests": "linux",
 	"tests:meta": "linux+macos+windows",
 	"tests:meta/ai": "windows",
 	"tests:meta/architecture": "linux+macos",

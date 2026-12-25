@@ -20,13 +20,7 @@
 		},
 		{
 			"id": "site",
-			"path": [
-				"{site}/**",
-				"{corpus}/**",
-				"{layouts.registry}/**",
-				"{benchmarks}/**",
-				"{packages}/**"
-			]
+			"path": ["{site}/**", "{corpus}/**", "{layouts.registry}/**", "{packages}/**"]
 		},
 		{
 			"id": "tools",
@@ -217,7 +211,7 @@
 				"{layouts.registry}/**",
 				"{site}/**",
 				"{corpus}/**",
-				"{benchmarks}/**"
+				"{analyzer}/docs/layout-analysers/**"
 			],
 			"why": "The layout's own trees and the site, which presents the layout under the project brand."
 		},

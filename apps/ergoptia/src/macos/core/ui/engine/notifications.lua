@@ -58,7 +58,7 @@ end)
 -- ===================================
 -- ===================================
 
---- Safely loads and caches the Ergopti+ logo image for notifications.
+--- Safely loads and caches the Ergoptia logo image for notifications.
 --- @return userdata|nil The hs.image object, or nil if loading fails.
 local function _get_logo()
 	if not _logo_image and _logo_path ~= "" then
@@ -119,7 +119,7 @@ local function release_notification(owner_id)
 	end
 end
 
---- Sends a system notification with the Ergopti+ branding.
+--- Sends a system notification with the Ergoptia branding.
 --- An optional `kind` parameter ("success", "error", "warning", "info") prepends
 --- the matching emoji to the title so notifications are scannable at a glance.
 --- @param title_or_msg string Main title when body is provided, or message when body is omitted.
@@ -240,7 +240,7 @@ function M.debugLog(...)
 	local msg = table.concat(parts, " ")
 	
 	local ok, err = xpcall(function()
-		return hs.console.printStyledtext("[Ergopti+] " .. os.date("%H:%M:%S") .. " " .. msg)
+		return hs.console.printStyledtext("[Ergoptia] " .. os.date("%H:%M:%S") .. " " .. msg)
 	end, debug.traceback)
 	if not ok then
 		Logger.warn(LOG, "Styled debug console output failed: %s.", tostring(err))

@@ -400,7 +400,12 @@ function modifierMatches(entry, down) {
 	return true;
 }
 
-/** The keyMap index the modifierMap selects when exactly `pressed` are down. */
+/**
+ * The keyMap index the modifierMap selects when exactly `pressed` are down.
+ * @param {object} canonical - The canonical form of a layout.
+ * @param {string[]|Set<string>} pressed - The modifiers down.
+ * @returns {number}
+ */
 export function selectIndex(canonical, pressed) {
 	const down = new Set(pressed);
 	for (const select of canonical.selects)

@@ -202,6 +202,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-home-row-hotkeys.cjs',
+		outputs: ['{ergoptia.windows}/_generated/home_row_hotkeys.ahk']
+	},
+	{
 		script: 'codegen/codegen-hotstring-template-registry.cjs',
 		outputs: ['{ergoptia.shared}/ui/_generated/hotstring_template_registry.js']
 	},
@@ -249,7 +253,7 @@ const GENERATORS = [
 		outputs: [
 			'{site_media}/film/captions.en.vtt',
 			'{site_media}/film/captions.fr.vtt',
-			`{site.routes}/${products.name('app', 'route')}/film-captions.json`
+			'{site}/content/data/_generated/film-captions.json'
 		]
 	},
 	{
