@@ -5,7 +5,7 @@
 			"lane": "windows",
 			"mutate": ["{ergoptia.windows}/core/**/*.ahk", "!{ergoptia.windows}/core/process/**"],
 			"tests": [
-				"{ergoptia.windows}/tests/unit/core/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
 				"!{ergoptia.windows}/tests/unit/core/process/**"
 			]
 		}
