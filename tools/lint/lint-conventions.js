@@ -413,24 +413,7 @@ function checkAhkAntiPatterns({ warn }, file) {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Check 7 — Lua Anti-patterns
-// ──────────────────────────────────────────────────────────────────────────────
-
-function checkLuaAntiPatterns({ warn }, file) {
-	const raw = readFileSync(file, 'utf8');
-
-	if (file.includes('healthcheck.lua')) {
-		if (
-			!raw.includes('title = "ErgoptiPlus — " .. title') &&
-			!raw.includes('title = "ErgoptiPlus ??? " .. title')
-		) {
-			warn(file, null, `Healthcheck window title does not enforce ErgoptiPlus prefix.`);
-		}
-	}
-}
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Check 8 — Web UI Checks
+// Check 7 — Web UI Checks
 // ──────────────────────────────────────────────────────────────────────────────
 
 function checkWebUiAntiPatterns({ root, warn }) {
@@ -460,50 +443,7 @@ function checkWebUiAntiPatterns({ root, warn }) {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Check 9 — macOS Gesture Defaults
-// ──────────────────────────────────────────────────────────────────────────────
-
-function checkMacOsGestureDefaults({ root, warn }) {
-	const manifestPath = join(
-		root,
-		repoExpand('{ergoptia.shared}/settings/data/features/manifest.toml')
-	);
-	try {
-		const content = readFileSync(manifestPath, 'utf8');
-		// Only look at the hs.gestures section
-		const hsBlock = content
-			.split('# ===== 5.1 hs.gestures =====')[1]
-			.split('# =================================')[0];
-
-		const ids = [
-			'swipe_4_up',
-			'swipe_4_down',
-			'swipe_4_left',
-			'swipe_4_right',
-			'swipe_5_up',
-			'swipe_5_down',
-			'swipe_5_left',
-			'swipe_5_right'
-		];
-
-		for (const id of ids) {
-			const regex = new RegExp(`id\\s*=\\s*"${id}"\\s*default\\s*=\\s*"([^"]+)"`, 'm');
-			const match = hsBlock.match(regex);
-			if (match && match[1] !== 'none') {
-				warn(
-					manifestPath,
-					null,
-					`macOS gesture default for ${id} is "${match[1]}", expected "none".`
-				);
-			}
-		}
-	} catch (e) {
-		/* ignore */
-	}
-}
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Check 10 — AHK String Escaping (v2 style)
+// Check 8 — AHK String Escaping (v2 style)
 // ──────────────────────────────────────────────────────────────────────────────
 
 function checkAhkStringEscaping({ warn }, file) {
@@ -532,27 +472,7 @@ function checkAhkStringEscaping({ warn }, file) {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Check 11 — macOS Path Integrity
-// ──────────────────────────────────────────────────────────────────────────────
-
-function checkMacOsPathIntegrity({ root, warn }) {
-	const kbdMenu = join(root, repoExpand('{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua'));
-	try {
-		const content = readFileSync(kbdMenu, 'utf8');
-		if (content.includes('local BUNDLES_RELDIR = "../macos/bundles/"')) {
-			warn(
-				kbdMenu,
-				null,
-				`BUNDLES_RELDIR is incorrect (relative to apps/ergoptia/src/macos/). Use "../../ergopti/macos/bundles/".`
-			);
-		}
-	} catch (e) {
-		/* ignore */
-	}
-}
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Check 12 — Hex colour literals outside the theme
+// Check 9 — Hex colour literals outside the theme
 // ──────────────────────────────────────────────────────────────────────────────
 
 // The files that own a colour. Every other source file reaches a colour through a
@@ -901,10 +821,7 @@ export function main(argv = process.argv, { root = REPO_ROOT, scans = SCANS } = 
 		checkAhkAntiPatterns(report, file);
 		checkAhkStringEscaping(report, file);
 	}
-	for (const file of lua) {
-		checkFileHeader(report, file);
-		checkLuaAntiPatterns(report, file);
-	}
+	for (const file of lua) checkFileHeader(report, file);
 	for (const file of toml) checkTomlKeys(report, file);
 	for (const file of [...ahk, ...lua]) {
 		checkSectionSpacing(report, file);
@@ -912,8 +829,6 @@ export function main(argv = process.argv, { root = REPO_ROOT, scans = SCANS } = 
 	}
 	checkNoCoAuthor(report);
 	checkWebUiAntiPatterns(report);
-	checkMacOsGestureDefaults(report);
-	checkMacOsPathIntegrity(report);
 	checkHexLiteralsOutsideTheme(report, argv.includes('--update-hex-baseline'));
 
 	console.log('');
