@@ -2376,7 +2376,6 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 					throw ValueError("The terminal source must be an original plain Map.")
 				for Name in ObjOwnProps(Source)
 					throw ValueError("The terminal source cannot invoke a map observer.")
-				GuardScope()
 				_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
 			} catch as Err {
 				CheckCurrent()
@@ -2404,7 +2403,6 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			Frame["bindings"] := Witness
 			try {
 				RegisterFn := _LLM_NavEventOwnerPortFn("register_terminal_routes", Port)
-				GuardScope()
 				_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
 			} catch as Err {
 				CheckCurrent()
@@ -2416,8 +2414,6 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 					NativeScope["custom"].Call()
 					Status := RegisterFn.Call(Frame["owner"], Generation, Candidate["layout_id"], Bindings, Candidate["routes"].Length)
 				} else {
-					if Object.Prototype.HasOwnProp.Call(OriginalNativeRegister, "Call")
-						throw Error("The original native registration helper was withdrawn.")
 					Status := OriginalNativeRegister.Call(Frame["owner"], Generation,
 						Candidate["layout_id"], Bindings, Candidate["routes"].Length, NativeScope["native"])
 				}
