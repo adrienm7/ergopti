@@ -580,7 +580,8 @@ function M.spawn(executable, args, on_done, on_chunk, environment, private, owne
 		_task = nil
 		_lifecycle = "completed"
 		if not private then
-			_record_exit(RuntimeLog.program_name(executable), exit_code, _started_ms and now_ms() - _started_ms or 0)
+			local program = RuntimeLog.program_name(executable)
+			_record_exit(program, exit_code, _started_ms and now_ms() - _started_ms or 0)
 		end
 		if _start_dispatching then
 			_pending_completion = table.pack(exit_code, stdout, stderr)
