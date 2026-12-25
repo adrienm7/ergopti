@@ -73,7 +73,7 @@ end
 --- @param setting string Dotted name of the refused setting.
 --- @param admission function|nil Original page admission.
 --- @param legacy_notice boolean Whether to update the historical notice channel.
---- @return boolean shown
+--- @return boolean|nil shown Nil for a repeat on the historical channel.
 local function report_case_twin(setting, admission, legacy_notice)
 	if case_twin_reporter == nil then return false end
 	if not notice_admitted(admission) then return false end
@@ -81,7 +81,8 @@ local function report_case_twin(setting, admission, legacy_notice)
 	local elapsed = now - case_twin_noticed.at
 	if legacy_notice and case_twin_noticed.setting == setting and elapsed >= 0 and elapsed < CASE_TWIN_NOTICE_GAP_SECONDS then
 		case_twin_shown, case_twin_shown_at = setting, now
-		return true
+		-- The historical channel acknowledges nothing, so nobody reads an answer.
+		return
 	end
 	local message = i18n.get("dialog.config_save.case_twin")
 	-- A notice that cannot name the setting leaves the user no way to find it.
@@ -1603,7 +1604,7 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 	for _, owned in ipairs(finite_owned) do
 		local path = written_path(owned.row)
 		local actual = value_at(content_value, path)
-		if type(actual) ~= "number" or actual ~= owned.value
+		if actual ~= owned.value
 			or 1 / actual ~= 1 / owned.value
 			or not numeric_source_matches(content_value, candidate_shapes, path, owned.value) then
 			return false, "the numeric scalar candidate differs from the requested value"
