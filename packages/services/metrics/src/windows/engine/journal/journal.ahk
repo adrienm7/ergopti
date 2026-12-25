@@ -318,6 +318,9 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 		try LoggerError("Keystats", "Cannot read today.log for ingest: {1}.",
 			Err.Message)
 		return _KL_JournalUnread(Offset)
+	} finally {
+		if IsSet(Fh)
+			Fh.Close()
 	}
 }
 

@@ -73,6 +73,9 @@ _KL_RolloverPrepare(Token, Date) {
 	} catch as Err {
 		try LoggerError("Keystats", "Rollover preparation refused ({1}).", Err.Message)
 		return false
+	} finally {
+		if IsSet(Reader)
+			Reader.Close()
 	}
 }
 
@@ -141,6 +144,9 @@ _KL_RolloverResume(Token, BeforeDeleteFn := 0) {
 	} catch as Err {
 		try LoggerError("Keystats", "Pending rollover recovery refused ({1}).", Err.Message)
 		return false
+	} finally {
+		if IsSet(Reader)
+			Reader.Close()
 	}
 }
 
