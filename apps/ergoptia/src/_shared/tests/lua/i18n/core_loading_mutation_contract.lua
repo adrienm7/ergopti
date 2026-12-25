@@ -179,6 +179,21 @@ local function real_file_cases(helpers)
 		os.remove(path)
 	end)
 
+	helpers.it("closes the file it read", function()
+		local path = "/locales/closed.json"
+		local closed, real_open = 0, io.open
+		io.open = function(name, mode)
+			if name ~= path then return real_open(name, mode) end
+			return { read = function() return "body" end, close = function() closed = closed + 1 end }
+		end
+		local ok, detail = pcall(with_files, path, function(Core)
+			helpers.assert_eq(Core.get("a"), "from disk")
+			helpers.assert_eq(closed, 1)
+		end)
+		io.open = real_open
+		if not ok then error(detail, 0) end
+	end)
+
 	helpers.it("reports a missing file and a directory as unreadable", function()
 		local missing = os.tmpname()
 		os.remove(missing)

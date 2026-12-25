@@ -40,7 +40,7 @@ local _state = nil
 
 -- ========================================
 -- ========================================
--- ======= 1/ Init & Guard ================
+-- ======= 1/ Init ========================
 -- ========================================
 -- ========================================
 
@@ -80,7 +80,7 @@ function M.init(opts)
 		strings_en  = nil,
 		strings_fr  = nil,
 		locale      = "fr",
-		display_text = nil,
+		display_text = function(text) return text end,
 		json_decode         = opts.json_decode,
 		resolve_locale_path = opts.resolve_locale_path,
 		read_file  = type(opts.read_file) == "function" and opts.read_file or nil,
@@ -91,17 +91,6 @@ function M.init(opts)
 		log_error  = type(opts.log_error)  == "function" and opts.log_error  or nil,
 	}
 end
-
---- Guards public functions against being called before M.init().
---- @param func_name string Name of the calling function for the error log.
---- @return boolean False if not yet initialised.
-local function require_init(func_name)
-	if not _state then
-		return false
-	end
-	return true
-end
-
 
 
 
@@ -166,7 +155,6 @@ local function load_locale(code)
 			report_load_failure(code, "error", "Locale '%s' names an unknown product: %s.", code, tostring(fill_err))
 			return nil
 		end
-		_state.load_failure_reported[code] = nil
 		if _state.log_debug then
 			_state.log_debug("locale", "Locale '%s' loaded (%d key(s)).", code, TableUtil.count(data))
 		end
@@ -190,15 +178,12 @@ end
 --- Ensures both fallback locales are loaded, for a miss or the full catalogue.
 local function ensure_fallbacks()
 	ensure_loaded()
+	-- ensure_loaded() already aliased the fallback that is the active locale.
 	if _state.locale ~= "en" then
 		_state.strings_en = _state.strings_en or load_locale("en")
-	else
-		_state.strings_en = _state.strings
 	end
 	if _state.locale ~= "fr" then
 		_state.strings_fr = _state.strings_fr or load_locale("fr")
-	else
-		_state.strings_fr = _state.strings
 	end
 end
 
@@ -221,7 +206,7 @@ end
 --- @param key string Dot-notation key.
 --- @return boolean
 function M.has(key)
-	if not require_init("has") then return false end
+	if not _state then return false end
 	ensure_loaded()
 	local active = _state.strings
 	if active then
@@ -242,7 +227,7 @@ end
 --- @param key string Dot-notation key.
 --- @return string
 function M.get(key)
-	if not require_init("get") then return "" end
+	if not _state then return "" end
 	ensure_loaded()
 	local s = _state.strings and _state.strings[key]
 	if type(s) ~= "string" or s == "" then
@@ -253,10 +238,8 @@ function M.get(key)
 		s = _state.strings_fr and _state.strings_fr[key]
 	end
 	if type(s) ~= "string" then return "" end
-	if _state.display_text then
-		local ok, shown = pcall(_state.display_text, s, key)
-		if ok and type(shown) == "string" then s = shown end
-	end
+	local ok, shown = pcall(_state.display_text, s, key)
+	if ok and type(shown) == "string" then s = shown end
 	return s
 end
 
@@ -288,7 +271,7 @@ end
 --- keeps the ★ of a literal marker key.
 --- @param fn function (text, key) -> string.
 function M.set_display_provider(fn)
-	if not require_init("set_display_provider") then return end
+	if not _state then return end
 	if type(fn) == "function" then
 		_state.display_text = fn
 	end
@@ -297,7 +280,7 @@ end
 --- Switches the active locale and clears the string cache.
 --- @param code string A locale code, e.g. "en".
 function M.set_locale(code)
-	if not require_init("set_locale") then return end
+	if not _state then return end
 	if type(code) ~= "string" or code == "" then return end
 	_state.locale     = code
 	_state.strings    = nil
@@ -309,7 +292,7 @@ end
 --- Returns all loaded strings as a flat table (for inspection/testing).
 --- @return table
 function M.all()
-	if not require_init("all") then return {} end
+	if not _state then return {} end
 	ensure_loaded()
 	return _state.strings or {}
 end
@@ -322,7 +305,7 @@ end
 --- The ★ placeholder is left as is, like the locale files a page fetches.
 --- @return table
 function M.catalogue()
-	if not require_init("catalogue") then return {} end
+	if not _state then return {} end
 	ensure_fallbacks()
 	local merged = {}
 	-- A locale file that failed to load leaves an empty layer, never a hole that

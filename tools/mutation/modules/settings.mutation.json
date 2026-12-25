@@ -263,6 +263,48 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "retirement_debt is a set read only through next and the keys of pairs, and emptied with nil: the stored boolean is never read. Tried: old and mutated module side by side over 100000 scripted sessions with refused and raising retirements; identical native calls and outcomes."
+		},
+		{
+			"file": "{i18n.package}/src/common/product_names.lua",
+			"source": "if not text:find(\"{@\", 1, true) then return text end",
+			"original": "not text:find(\"{@\", 1, true)",
+			"replacement": "false",
+			"reason": "The early return only skips a rewrite that changes nothing, kept for speed. Tried: all 8403 values of en.json with and without it, no difference."
+		},
+		{
+			"file": "{i18n.package}/src/common/product_names.lua",
+			"source": "if not text:find(\"{@\", 1, true) then return text end",
+			"original": "\"{@\"",
+			"replacement": "\"\"",
+			"reason": "An empty needle is always found, so only the speed shortcut is lost. Tried: all 8403 values of en.json through the rewrite alone, same texts."
+		},
+		{
+			"file": "{i18n.package}/src/common/product_names.lua",
+			"source": "if not text:find(\"{@\", 1, true) then return text end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Neither brace nor @ is pattern magic. Tried: empty, plain and partial placeholder texts give the same verdict plain or as a pattern."
+		},
+		{
+			"file": "{i18n.package}/src/macos/i18n.lua",
+			"source": "local _reload_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Generations are only compared for equality. Tried: 40000 random operation scripts, identical traces."
+		},
+		{
+			"file": "{i18n.package}/src/macos/i18n.lua",
+			"source": "_reload_generation = _reload_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A generation only has to differ from the earlier ones. Tried: each remaining increment separately over 40000 random operation scripts, identical traces."
+		},
+		{
+			"file": "{i18n.package}/src/macos/i18n.lua",
+			"source": "LocaleScope.publish(_locale_set_fn, locale_mod, target.locale, \"native locale injector refused\")",
+			"original": "\"native locale injector refused\"",
+			"replacement": "\"\"",
+			"reason": "The scope owner catches the raised text and discards it. Tried: an injector answering false; same result, locale, backend and log count."
 		}
 	]
 }

@@ -264,7 +264,7 @@ local function settle_locale_storage_inner(keep)
 			local removed, _, _, retry = debt.files.remove_if_unchanged(debt.backup_path,
 				{ status = "ok", content = debt.backup_bytes })
 			if removed ~= true then
-				if type(retry) == "function" then debt.backup_cleanup = retry end
+				debt.backup_cleanup = retry
 				return false
 			end
 		elseif status ~= "absent" then return false end
@@ -273,6 +273,8 @@ local function settle_locale_storage_inner(keep)
 	return true
 end
 
+--- @param keep boolean|nil Whether the change is kept. Only the change's own
+---   transaction decides it; a later retry of the same debt passes nothing.
 local function settle_locale_storage(keep)
 	local ok, settled = pcall(settle_locale_storage_inner, keep)
 	return ok and settled == true
@@ -280,7 +282,6 @@ end
 
 local function persist_selected_locale(code)
 	local debt = _locale_storage_debt
-	if not debt or debt.backup_path then return false end
 	local path = require("settings.engine.paths").get("ConfigTomlPath")
 	if type(path) ~= "string" or path == "" then return false end
 	_locale_storage_serial = _locale_storage_serial + 1
@@ -303,7 +304,6 @@ end
 local function arm_locale_reload(generation, code)
 	local handle
 	local committed
-	local predecessor = _reload_timer
 	handle, committed = TimerScheduler.after(RELOAD_DEBOUNCE_SEC, function()
 		if generation ~= _reload_generation or _reload_timer ~= handle then return end
 		if _locale_write_active then
@@ -311,7 +311,7 @@ local function arm_locale_reload(generation, code)
 			return
 		end
 		_locale_write_active = true
-		local ready = settle_locale_storage(true) and _locale_rewrite_debt == nil
+		local ready = settle_locale_storage() and _locale_rewrite_debt == nil
 		_locale_write_active = false
 		if handle.timer ~= nil and TimerScheduler.cancel(handle) ~= true then
 			Logger.error(LOG, "Locale reload is blocked by retained timer cleanup.")
@@ -328,19 +328,17 @@ local function arm_locale_reload(generation, code)
 		Logger.success(LOG, "Locale set to '%s' — reloading.", code)
 		Logger.pcall(LOG, hs.reload)
 	end)
-	if generation ~= _reload_generation or _reload_timer ~= predecessor then
+	-- Every caller clears _reload_timer first, and only a newer switch, which
+	-- takes a newer generation, can arm one while the scheduler runs.
+	if generation ~= _reload_generation then
 		if handle and handle.timer ~= nil and TimerScheduler.cancel(handle) ~= true then
 			Logger.error(LOG, "Superseded locale reload timer retains native cleanup debt.")
 		end
 		return false
 	end
-	if handle and handle.timer ~= nil then _reload_timer = handle end
-	if committed ~= true then
-		if not handle or handle.timer == nil then _reload_timer = nil end
-		return false
-	end
-	_reload_timer = handle
-	return true
+	-- A refused timer that could not stop stays owned, so a later switch stops it.
+	if handle.timer ~= nil then _reload_timer = handle end
+	return committed == true
 end
 
 local function resume_deferred_reload()
@@ -362,7 +360,7 @@ local function locale_transaction(action)
 	if _locale_write_active then return false end
 	_locale_write_active = true
 	local ok, result = xpcall(function()
-		if not settle_locale_storage(false) or not settle_locale_rewrite() then return false end
+		if not settle_locale_storage() or not settle_locale_rewrite() then return false end
 		local owner = {}
 		if Storage.acquire_owned(owner, { SETTINGS_KEY }) ~= true then return false end
 		_locale_storage_debt = { owner = owner }
@@ -397,18 +395,14 @@ end
 --- Re-arms the reload an accepted earlier switch still owed after a refused
 --- later switch cancelled it: refusing the later locale must not also drop the
 --- reload that applies the accepted one.
---- @return boolean rearmed
 local function restore_superseded_reload()
 	if _reload_timer ~= nil then
 		Logger.error(LOG, "The accepted locale reload waits behind retained timer cleanup.")
-		return false
+		return
 	end
-	_reload_generation = _reload_generation + 1
 	if not arm_locale_reload(_reload_generation, _locale) then
 		Logger.error(LOG, "The accepted locale reload could not be rescheduled.")
-		return false
 	end
-	return true
 end
 
 --- @param code string A known locale code.

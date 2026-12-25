@@ -31,7 +31,7 @@ Core.init({
 	json_decode = JsonCodec.decode,
 	resolve_locale_path = function(code)
 		local path = Paths.shared("core/i18n/data/locales/" .. code .. ".json")
-		if path and path ~= "" then
+		if path then
 			-- Verify the file exists — fail-fast if not found
 			local f = io.open(path, "r")
 			if f then f:close(); return path end
