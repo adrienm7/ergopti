@@ -3,9 +3,7 @@
 	"targets": [
 		{
 			"lane": "python",
-			"mutate": [
-				"{ergoptia.linux}/layouts/adapters/xkb_installation/*.py"
-			],
+			"mutate": ["{ergoptia.linux}/layouts/adapters/xkb_installation/*.py"],
 			"tests": [
 				"{ergoptia.linux}/layouts/adapters/xkb_installation/tests/test_*.py",
 				"{ergoptia.linux}/tests/unit/layouts/xkb_installation/test_*.py"
@@ -17,9 +15,7 @@
 				"{ergoptia.shared}/core/network/adapters/*.py",
 				"{ergoptia.macos}/core/network/adapters/*.py"
 			],
-			"tests": [
-				"{tools.test}/python-network/test_*.py"
-			]
+			"tests": ["{tools.test}/python-network/test_*.py"]
 		}
 	],
 	"equivalents": [

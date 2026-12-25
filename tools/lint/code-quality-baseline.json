@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4117,
-		"total": 18028,
-		"complex_function": 3147,
-		"dead_export": 558,
-		"long_function": 4921,
-		"duplicate_block": 3343,
-		"long_file": 5743,
+		"files": 4109,
+		"total": 17962,
+		"complex_function": 3117,
+		"dead_export": 544,
+		"long_function": 4917,
+		"duplicate_block": 3335,
+		"long_file": 5733,
 		"import_cycle": 316
 	},
 	"files": {
@@ -568,122 +568,6 @@
 		},
 		"apps/ergoptia/src/_shared/settings/engine/value_check.lua": {
 			"complex_function": 2
-		},
-		"packages/features/actions/src/common/engine/actions/parameter_validation.lua": {
-			"complex_function": 1
-		},
-		"packages/features/actions/src/common/engine/actions/user_action_parameter.lua": {
-			"dead_export": 6
-		},
-		"packages/features/actions/src/common/engine/brightness_actions.lua": {
-			"complex_function": 1
-		},
-		"packages/features/shortcuts/src/common/engine/catalogue.lua": {
-			"dead_export": 1
-		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/auto_click_matcher.lua": {
-			"complex_function": 2,
-			"long_file": 1
-		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/auto_click_policy.lua": {
-			"dead_export": 1
-		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/auto_click_session.lua": {
-			"long_function": 1
-		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/library.lua": {
-			"long_function": 1
-		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/library_host.lua": {
-			"complex_function": 1,
-			"dead_export": 1,
-			"long_function": 1
-		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/menu.lua": {
-			"dead_export": 2
-		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/presets.lua": {
-			"complex_function": 2,
-			"dead_export": 1
-		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/text_target.lua": {
-			"complex_function": 1
-		},
-		"packages/features/actions/src/common/engine/open_target.lua": {
-			"complex_function": 3,
-			"dead_export": 1
-		},
-		"packages/features/shortcuts/src/common/engine/physical_availability.lua": {
-			"complex_function": 1
-		},
-		"packages/features/shortcuts/src/common/engine/physical_conflicts.lua": {
-			"complex_function": 1
-		},
-		"packages/features/shortcuts/src/common/engine/physical_slots.lua": {
-			"complex_function": 2,
-			"long_function": 1
-		},
-		"packages/features/shortcuts/src/common/engine/star_slot_core.lua": {
-			"complex_function": 1
-		},
-		"packages/features/workflows/src/common/engine/editor_host.lua": {
-			"dead_export": 1,
-			"long_function": 1
-		},
-		"packages/features/workflows/src/common/engine/effects.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"packages/features/workflows/src/common/engine/interpreter.lua": {
-			"complex_function": 1,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/features/workflows/src/common/engine/model.lua": {
-			"complex_function": 2,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/features/workflows/src/common/engine/owner.lua": {
-			"dead_export": 1,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/features/workflows/src/common/engine/runner.lua": {
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/features/workflows/src/common/engine/screen.lua": {
-			"long_function": 1
-		},
-		"packages/features/workflows/src/common/engine/store.lua": {
-			"complex_function": 1,
-			"dead_export": 3,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/features/tap-hold/src/common/engine/copy_check.lua": {
-			"complex_function": 1
-		},
-		"packages/features/tap-hold/src/common/engine/key_catalog.lua": {
-			"complex_function": 2
-		},
-		"packages/features/tap-hold/src/common/engine/key_combinations.lua": {
-			"complex_function": 3,
-			"long_function": 1
-		},
-		"packages/features/tap-hold/src/common/engine/migrate.lua": {
-			"complex_function": 2
-		},
-		"packages/features/tap-hold/src/common/engine/one_shot_timeout.lua": {
-			"dead_export": 2
-		},
-		"packages/features/tap-hold/src/common/engine/shared_file.lua": {
-			"complex_function": 8,
-			"long_file": 4
-		},
-		"packages/features/tap-hold/src/common/engine/unknown_hold_notice.lua": {
-			"import_cycle": 1
 		},
 		"apps/ergoptia/src/_shared/tests/conformance/wrap_mutation.lua": {
 			"long_function": 2
@@ -1407,7 +1291,7 @@
 		},
 		"apps/ergoptia/src/linux/core/fs/adapters/storage.lua": {
 			"complex_function": 7,
-			"duplicate_block": 3,
+			"duplicate_block": 2,
 			"import_cycle": 1,
 			"long_file": 7
 		},
@@ -1438,8 +1322,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/driver_control.lua": {
-			"complex_function": 2,
-			"duplicate_block": 1
+			"complex_function": 2
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/installation.lua": {
 			"import_cycle": 1
@@ -1484,10 +1367,10 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua": {
-			"complex_function": 13,
+			"complex_function": 9,
 			"import_cycle": 1,
-			"long_file": 15,
-			"long_function": 5
+			"long_file": 13,
+			"long_function": 3
 		},
 		"apps/ergoptia/src/linux/core/network/adapters/digest_probe.lua": {
 			"duplicate_block": 1
@@ -1543,13 +1426,10 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/managed_http.lua": {
-			"complex_function": 11,
+			"complex_function": 8,
 			"import_cycle": 1,
-			"long_file": 7,
-			"long_function": 5
-		},
-		"apps/ergoptia/src/linux/core/network/engine/managed_http_deadline.lua": {
-			"complex_function": 1
+			"long_file": 6,
+			"long_function": 4
 		},
 		"apps/ergoptia/src/linux/core/network/engine/managed_redirect_policy.lua": {
 			"complex_function": 1,
@@ -1659,9 +1539,9 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/ui/ui/webview_manager.lua": {
-			"complex_function": 8,
+			"complex_function": 6,
 			"import_cycle": 1,
-			"long_file": 13,
+			"long_file": 12,
 			"long_function": 3
 		},
 		"apps/ergoptia/src/linux/diagnostics/engine/field_check/session_check.lua": {
@@ -2070,34 +1950,6 @@
 		},
 		"apps/ergoptia/src/linux/shortcuts/ui/user_workflows_bridge.lua": {
 			"duplicate_block": 1
-		},
-		"packages/features/tap-hold/src/linux/engine/engine.lua": {
-			"complex_function": 6,
-			"long_file": 13,
-			"long_function": 2
-		},
-		"packages/features/tap-hold/src/linux/engine/loader.lua": {
-			"complex_function": 2,
-			"import_cycle": 1,
-			"long_file": 1,
-			"long_function": 1
-		},
-		"packages/features/tap-hold/src/linux/engine/manager.lua": {
-			"complex_function": 16,
-			"import_cycle": 1,
-			"long_file": 9,
-			"long_function": 2
-		},
-		"packages/features/tap-hold/src/linux/engine/migration.lua": {
-			"import_cycle": 1
-		},
-		"packages/features/tap-hold/src/linux/engine/scope.lua": {
-			"long_function": 1
-		},
-		"packages/features/tap-hold/src/linux/engine/writer.lua": {
-			"complex_function": 3,
-			"import_cycle": 1,
-			"long_file": 5
 		},
 		"apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua": {
 			"complex_function": 1,
@@ -5042,7 +4894,6 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/activation_pause_owner.lua": {
-			"complex_function": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/init.lua": {
@@ -5208,8 +5059,8 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/file_system.lua": {
-			"complex_function": 19,
-			"long_file": 22,
+			"complex_function": 17,
+			"long_file": 21,
 			"long_function": 5
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/ledger_append.lua": {
@@ -5220,7 +5071,6 @@
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/storage.lua": {
 			"complex_function": 3,
-			"duplicate_block": 3,
 			"long_file": 2
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/toml_cache.lua": {
@@ -5241,9 +5091,6 @@
 		"apps/ergoptia/src/macos/core/fs/engine/volume_locality.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/macos/core/lifecycle/engine/driver_control.lua": {
-			"duplicate_block": 2
-		},
 		"apps/ergoptia/src/macos/core/lifecycle/engine/launcher_environment.lua": {
 			"complex_function": 1
 		},
@@ -5256,30 +5103,26 @@
 		},
 		"apps/ergoptia/src/macos/core/lifecycle/engine/shutdown/termination_coordinator.lua": {
 			"complex_function": 2,
-			"long_file": 6,
+			"long_file": 5,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/logger/adapters/log_transport.lua": {
-			"complex_function": 10,
-			"long_file": 10,
+			"complex_function": 7,
+			"long_file": 9,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/core/logger/engine/key_event_health.lua": {
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/core/logger/engine/logger.lua": {
-			"complex_function": 7,
+			"complex_function": 3,
 			"import_cycle": 1,
-			"long_file": 16,
-			"long_function": 1
+			"long_file": 16
 		},
 		"apps/ergoptia/src/macos/core/network/adapters/http_client.lua": {
-			"complex_function": 4,
+			"complex_function": 3,
 			"long_file": 6,
 			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/core/network/adapters/info.lua": {
-			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/core/network/engine/http_header_policy.lua": {
 			"complex_function": 1
@@ -5288,8 +5131,8 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/core/network/engine/vscode_bridge.lua": {
-			"complex_function": 2,
-			"long_file": 6
+			"complex_function": 1,
+			"long_file": 5
 		},
 		"apps/ergoptia/src/macos/core/process/adapters/lifecycle.lua": {
 			"complex_function": 1,
@@ -5320,9 +5163,6 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/core/timing/engine/paced_json.lua": {
-			"complex_function": 1
-		},
 		"apps/ergoptia/src/macos/core/timing/engine/timings.lua": {
 			"import_cycle": 1
 		},
@@ -5336,7 +5176,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/builder.lua": {
-			"complex_function": 5,
+			"complex_function": 4,
 			"duplicate_block": 2,
 			"long_file": 8,
 			"long_function": 3
@@ -5345,7 +5185,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/tooltip/hotstring.lua": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"duplicate_block": 8,
 			"long_file": 4,
 			"long_function": 1
@@ -5354,15 +5194,15 @@
 			"long_file": 1
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/tooltip/llm.lua": {
-			"complex_function": 8,
+			"complex_function": 6,
 			"duplicate_block": 6,
-			"long_file": 12,
+			"long_file": 11,
 			"long_function": 5
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/tooltip/renderer.lua": {
 			"complex_function": 2,
 			"dead_export": 1,
-			"long_file": 6,
+			"long_file": 5,
 			"long_function": 4
 		},
 		"apps/ergoptia/src/macos/core/ui/ui/webview_close_owner.lua": {
@@ -5443,7 +5283,7 @@
 		},
 		"apps/ergoptia/src/macos/diagnostics/engine/field_run/field_run.lua": {
 			"complex_function": 4,
-			"duplicate_block": 3,
+			"duplicate_block": 2,
 			"import_cycle": 1,
 			"long_file": 6,
 			"long_function": 2
@@ -5892,9 +5732,6 @@
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 3
-		},
-		"packages/features/tap-hold/src/macos/engine/file.lua": {
-			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
 			"complex_function": 1,
@@ -11914,6 +11751,60 @@
 		"packages/features/shortcuts/src/macos/engine/tap_keys.lua": {
 			"dead_export": 1,
 			"import_cycle": 1
+		},
+		"packages/features/tap-hold/src/common/engine/copy_check.lua": {
+			"complex_function": 1
+		},
+		"packages/features/tap-hold/src/common/engine/key_catalog.lua": {
+			"complex_function": 2
+		},
+		"packages/features/tap-hold/src/common/engine/key_combinations.lua": {
+			"complex_function": 3,
+			"long_function": 1
+		},
+		"packages/features/tap-hold/src/common/engine/migrate.lua": {
+			"complex_function": 2
+		},
+		"packages/features/tap-hold/src/common/engine/one_shot_timeout.lua": {
+			"dead_export": 2
+		},
+		"packages/features/tap-hold/src/common/engine/shared_file.lua": {
+			"complex_function": 8,
+			"long_file": 4
+		},
+		"packages/features/tap-hold/src/common/engine/unknown_hold_notice.lua": {
+			"import_cycle": 1
+		},
+		"packages/features/tap-hold/src/linux/engine/engine.lua": {
+			"complex_function": 6,
+			"long_file": 13,
+			"long_function": 2
+		},
+		"packages/features/tap-hold/src/linux/engine/loader.lua": {
+			"complex_function": 2,
+			"import_cycle": 1,
+			"long_file": 1,
+			"long_function": 1
+		},
+		"packages/features/tap-hold/src/linux/engine/manager.lua": {
+			"complex_function": 16,
+			"import_cycle": 1,
+			"long_file": 9,
+			"long_function": 2
+		},
+		"packages/features/tap-hold/src/linux/engine/migration.lua": {
+			"import_cycle": 1
+		},
+		"packages/features/tap-hold/src/linux/engine/scope.lua": {
+			"long_function": 1
+		},
+		"packages/features/tap-hold/src/linux/engine/writer.lua": {
+			"complex_function": 3,
+			"import_cycle": 1,
+			"long_file": 5
+		},
+		"packages/features/tap-hold/src/macos/engine/file.lua": {
+			"complex_function": 1
 		},
 		"packages/features/workflows/src/common/engine/editor_host.lua": {
 			"dead_export": 1,

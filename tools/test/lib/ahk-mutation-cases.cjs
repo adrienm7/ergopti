@@ -120,6 +120,12 @@ function checkCoverage() {
 		},
 		'the coverage kept of a source names its own functions only'
 	);
+	checkKeptCoverage();
+	checkLogs();
+}
+
+/** Coverage kept from an earlier run counts only for the very tests it was measured with. */
+function checkKeptCoverage() {
 	const tests = [
 		{ test: 'a', ms: 1 },
 		{ test: 'b', ms: 2 }
@@ -140,6 +146,10 @@ function checkCoverage() {
 	);
 	assert.ok(!isOf(kept, tests.slice(0, 1)), 'fewer tests: the numbers name other ones');
 	assert.ok(!isOf(undefined, tests));
+}
+
+/** What the runner and the child scripts of its tests wrote is read together. */
+function checkLogs() {
 	const logs = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-logs-'));
 	try {
 		assert.deepEqual(
