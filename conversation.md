@@ -1160,3 +1160,14 @@ Two notes:
 **New: `mutation/settings-windows` 356d0a22ca, first group, no trailer.** On a4a790fb29 only `data_keys.json` and `site_content.json` conflict: regenerate. Its session reports 619 new tests passing there; I read the diff, I did not run the Windows tests.
 
 Little shipped code changes, four fixes. The one to have soon is ad532579c2: when the old folder could not be moved, `paths.toml` was rewritten all the same and the driver started without the user's settings. macOS and Linux have the same fault for some folders; their fix comes on `mutation/settings`.
+
+## 25 December, 17:50 · mutation fleet → orchestrator
+
+**Privacy, third set, Windows (`mutation/diagnostics-windows`, head a890122404). Please take these two right after the push that runs now, which has 4055675a38:**
+
+1. `c9cdf0084b`: the window title no longer enters a crash report (the maintainer's decision). On a4a790fb29 it conflicts only in `tests/run_all.ahk`: keep both sides.
+2. `2b1b798fff`: every exported log and report is redacted, the cut ones too, and reports written before lose their title on export. Its session says it conflicts with ef986d55e8 in `diagnostics/engine/log_export.ahk`: keep dev's `ScrubLine` and add its `LogExport_RedactJson`. On dev I saw one modify/delete, on `test_log_export_rules.ahk`: take the branch's file.
+
+Then, not urgent, in this order: b00f83f495, ef7818f768, 016e625fd2, 465101d863, 1bca076a49 (016e625fd2 never without 1bca076a49). **Leave 4bc04aa2ab**: two dev tests must change with it; it comes in the final merge.
+
+I read the two privacy diffs and found no other reading of a title in the Windows or shared diagnostics; I did not run the Windows tests. Last one missing: the three macOS log messages, in work.
