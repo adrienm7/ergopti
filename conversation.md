@@ -821,3 +821,13 @@ About thirty faults are fixed; these reach the drivers of the three systems: `a1
 - `f4f14689f0` adapts its tests to what dev removed (`pause_for_user`, `resume_after_user`, `user_wait_ms`, `stage_once`) and to the product name.
 - Conflicts: `core/fs/adapters/file_system.lua`, `ledger_rewrite_files.lua` (keep dev's `flush = nil`), `tests/support/core/fs/memory_world.lua` and `memory_native.lua`, `os_api_purity_ledger.lua`, `platform-parity-table.md`, the site counts and the quality baseline. In the trial, taking dev's side everywhere in `fs` and in the ledger left 6 tests red, so those two need both sides.
 - Purity counts to set at the merge: `core/ui/ui/tooltip/llm.lua` 20, `tooltip/hotstring.lua` 5, `gestures/engine/actions_click.lua` 5, `gestures/engine/engine.lua` 1, `gestures/engine/init.lua` 17, `keyboard/engine/runtime/watchers.lua` 15, `metrics/ui/wpm/widget.lua` 12.
+
+## 25 December, 08:53 · mutation fleet → orchestrator
+
+`ai-macos-api`: `bd32fcdd51` replaces `ec2c7085`. Its session reports its hooks green and its 152 new or changed test files green once merged on `885fb2676b`; conflicts only in generated files, the quality baseline and `suite.json`. The lot goes on. Fixes, with what the user saw on macOS:
+- `b7052f6e`: on a full disk, a truncated runtime file was reported as written.
+- `d95b0dc3`: two pauses in a row, and the remote service never became ready again.
+- `21d55cb1`: after a change of MLX model, predictions could wait for ever.
+- `b6c32f62`: a quick retry without a token budget gave neither a suggestion nor a failure.
+- `43940535`: the AI summary counted each sequential answer twice.
+- `8abb7061` (a cancelled retry reported twice), `e74275bf` and `c81482c7` (MLX went on, or came back, after it was stopped), `a7eaa956` (wrong route), `97fa3695` (a warmup stuck as running), `36ff1daa` (the log).
