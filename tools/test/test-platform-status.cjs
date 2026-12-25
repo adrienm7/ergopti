@@ -86,6 +86,7 @@ function checkReader() {
 			/must be followed by status/
 		);
 	assert.throws(() => status.statusOf('amiga'), /no platform/);
+	assert.throws(() => status.titleOf('linux', ''), /reword its text/);
 	const run = (...args) =>
 		execFileSync(process.execPath, [repoPaths.abs('tools.lib', 'platform-status.cjs'), ...args], {
 			encoding: 'utf8',

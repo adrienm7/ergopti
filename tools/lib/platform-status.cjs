@@ -18,7 +18,7 @@
  *
  * USAGE:
  *   node {tools.lib}/platform-status.cjs <os>            # « alpha », or an empty line
- *   node {tools.lib}/platform-status.cjs <os> --title    # « Alpha »
+ *   node {tools.lib}/platform-status.cjs <os> --title    # « Alpha »; fails when none is declared
  * ==============================================================================
  */
 
@@ -81,12 +81,24 @@ function fillMarkers(text, read = statusOf) {
 	});
 }
 
+/**
+ * The maturity as a sentence starts with it.
+ * @param {string} os One of PLATFORMS.
+ * @param {string} [toml] The text of the source, for tests.
+ * @returns {string} Such as « Alpha ».
+ * @throws {Error} When the platform declares none: the text around it is then false.
+ */
+function titleOf(os, toml) {
+	const status = statusOf(os, toml);
+	if (status === null) throw new Error(`${os} has no platform_status any more: reword its text`);
+	return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
 if (require.main === module) {
 	const [os, option, ...rest] = process.argv.slice(2);
 	if (!os || rest.length || (option !== undefined && option !== '--title'))
 		throw new Error(`usage: ${path.basename(__filename)} <${PLATFORMS.join('|')}> [--title]`);
-	const status = statusOf(os) ?? '';
-	console.log(option ? status.charAt(0).toUpperCase() + status.slice(1) : status);
+	console.log(option ? titleOf(os) : (statusOf(os) ?? ''));
 }
 
-module.exports = Object.freeze({ MARKER, PLATFORMS, SOURCE, fillMarkers, statusOf });
+module.exports = Object.freeze({ MARKER, PLATFORMS, SOURCE, fillMarkers, statusOf, titleOf });

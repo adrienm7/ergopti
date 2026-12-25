@@ -587,12 +587,9 @@ runs:
         # Read by the installed apps before they offer this release; its form is
         # fixed (_shared/updater/data/minimum_system.json).
         minimum_system="$(node tools/build/release-minimum-system.cjs line)"
-        # The maturity is stated in one place, which the site reads too.
+        # The maturity is stated in one place, which the site reads too; the
+        # command fails when Linux declares none, and its paragraph is reworded.
         linux_status="$(node tools/lib/platform-status.cjs linux --title)"
-        if [ -z "$linux_status" ]; then
-            echo "::error::Linux has no platform_status any more: reword its paragraph in the release notes."
-            exit 1
-        fi
         # The downloads come first and the changelog last, folded. A "skip to
         # downloads" link could not work: the releases list page truncates long
         # notes (the anchor after the changelog was not there), and from the

@@ -403,6 +403,11 @@ function buildCiBody(
 			env.minimum_system = require('../build/release-minimum-system.cjs').line();
 			continue;
 		}
+		// The maturity of Linux comes from its one reader, like the site's badge.
+		if (/^linux_status="\$\(node \S+\/platform-status\.cjs linux --title\)"$/.test(trimmed)) {
+			env.linux_status = require('../lib/platform-status.cjs').titleOf('linux');
+			continue;
+		}
 		// The cask token comes from the real generator the step runs.
 		if (trimmed === 'cask="$(node tools/build/homebrew-cask.cjs --token "$CHANNEL")"') {
 			env.cask = require(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs')).tokenForChannel(
