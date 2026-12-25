@@ -15,5 +15,1084 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "fillCatalogue(JSON.parse(fs.readFileSync(ENGLISH_LOCALE, 'utf8')))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "fs.writeFileSync(abs, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "fs.writeFileSync(path.join(ROOT, rel), text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "fs.writeFileSync(table, availability.text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-adapter-errors.cjs",
+			"source": "const items = entries(JSON.parse(fs.readFileSync(VOCABULARY, 'utf8')));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-adapter-errors.cjs",
+			"source": "fs.writeFileSync(TARGET, emitLua(items), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-app-dirs.cjs",
+			"source": "fs.writeFileSync(abs, content.replace(/\\r\\n/g, '\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-bootstrap-retry.cjs",
+			"source": "JSON.parse(fs.readFileSync(path.join(root, proxyPrecedence.SOURCE), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-brightness-actions.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(source, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-commit-scopes.cjs",
+			"source": "fs.writeFileSync(file, `${JSON.stringify(rendered[key], null, '\\t')}\\n`, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-commit-scopes.cjs",
+			"source": "return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "const extras = JSON.parse(fs.readFileSync(path.join(root, EXTRAS), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "const manifest = JSON.parse(fs.readFileSync(path.join(root, MENU_MANIFEST), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "const schema = JSON.parse(fs.readFileSync(path.join(root, SCHEMA), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "fs.writeFileSync(abs, content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-migration-ops.cjs",
+			"source": "fs.writeFileSync(TARGET, emitAhk(ops), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-contracts-json.cjs",
+			"source": "const vocabulary = JSON.parse(fs.readFileSync(shared(VOCABULARY_REL), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-contracts-json.cjs",
+			"source": "fs.writeFileSync(OUTPUT_PATH, out, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-exe-version-info.cjs",
+			"source": "fs.writeFileSync(output, renderInclude(), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-feature-inventory.cjs",
+			"source": "JSON.parse(fs.readFileSync(repoPaths.abs('i18n', `data/locales/${lang}.json`), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-feature-inventory.cjs",
+			"source": "return JSON.parse(fs.readFileSync(path.join(ROOT, OUT_HIDDEN_REASONS), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-feature-requirements.cjs",
+			"source": "fs.writeFileSync(Requirements.TABLE_PATH, rendered, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-file-system-ports.cjs",
+			"source": "fs.writeFileSync(TARGET, render(spec), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-function-words.cjs",
+			"source": "fs.writeFileSync(target, content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-game-keys.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(shared('layouts', 'data', 'game_keys.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-game-keys.cjs",
+			"source": "fs.writeFileSync(shared('..', 'windows', '_generated', 'game_keys_names.ahk'), ahk, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-game-keys.cjs",
+			"source": "fs.writeFileSync(shared('layouts', 'engine', 'emulation', 'game_keys_data.lua'), lua, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-gesture-emit-actions-hs.cjs",
+			"source": "fs.writeFileSync(OUT, lines.join('\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-gesture-emit-actions-linux.cjs",
+			"source": "fs.writeFileSync(OUT, lines.join('\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-gesture-emit-actions.cjs",
+			"source": "fs.writeFileSync(OUT, lines.join('\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-glossary.cjs",
+			"source": "const source = JSON.parse(fs.readFileSync(path.join(repoPaths.REPO_ROOT, SOURCE_REL), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-glossary.cjs",
+			"source": "fs.writeFileSync(file, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hid-key-identity-hs.cjs",
+			"source": "const hidData = JSON.parse(fs.readFileSync(HID_USAGES, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hid-key-identity-hs.cjs",
+			"source": "const registry = JSON.parse(fs.readFileSync(REGISTRY, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hid-key-identity-hs.cjs",
+			"source": "fs.writeFileSync(OUT, lines.join('\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hotstring-catalogue-js.cjs",
+			"source": "const en = fillCatalogue(JSON.parse(fs.readFileSync(EN_LOCALE_PATH, 'utf8')));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hotstring-catalogue-js.cjs",
+			"source": "const magic = JSON.parse(fs.readFileSync(MAGIC_KEY_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hotstring-catalogue-js.cjs",
+			"source": "const tiers = JSON.parse(fs.readFileSync(PRIORITY_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hotstring-families.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hotstring-import-sources.cjs",
+			"source": "const catalogue = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hotstring-import-sources.cjs",
+			"source": "fs.writeFileSync(OUTPUT, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hotstring-template-registry.cjs",
+			"source": "const registry = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hotstring-template-registry.cjs",
+			"source": "fs.writeFileSync(OUTPUT, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-identifiers.cjs",
+			"source": "const source = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-identifiers.cjs",
+			"source": "fs.writeFileSync(file, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-insertion-policy.cjs",
+			"source": "const outputs = render(JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8')));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-insertion-policy.cjs",
+			"source": "fs.writeFileSync(target, content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-kbd-setup-stub-js.cjs",
+			"source": "const defaults = JSON.parse(fs.readFileSync(shared('layouts', 'data', 'defaults.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-key-names.cjs",
+			"source": "fs.writeFileSync(shared('..', 'windows', '_generated', 'key_names.ahk'), ahk, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-key-names.cjs",
+			"source": "fs.writeFileSync(shared('platform', 'input', 'keycodes', 'key_names_data.lua'), lua, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-key-names.cjs",
+			"source": "fs.writeFileSync(shared('ui', '_generated', 'key_names.js'), js, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keycode-data-js.cjs",
+			"source": "const parsed = JSON.parse(fs.readFileSync(MEDIA_JSON_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keycode-data-js.cjs",
+			"source": "fs.writeFileSync(outPath, normalized, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-queries.cjs",
+			"source": "fs.writeFileSync(target, content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-roi-case.cjs",
+			"source": "const profile = JSON.parse(fs.readFileSync(path.join(ROOT, SOURCE), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-tokens.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-tokens.cjs",
+			"source": "fs.writeFileSync(path.join(ROOT, file), content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keyviz-bundle.cjs",
+			"source": "const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keyviz-bundle.cjs",
+			"source": "fs.writeFileSync(file, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layer-editor-data-js.cjs",
+			"source": "fs.writeFileSync(OUT_PATH, source, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const { layouts } = JSON.parse(fs.readFileSync(KEYCRAFT_REFERENCE_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const { owner, repo } = JSON.parse(fs.readFileSync(REPOSITORY_DEFAULTS_PATH, 'utf8')).github;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const analysers = checkAnalysers(JSON.parse(fs.readFileSync(ANALYSERS_PATH, 'utf8')).analysers);",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const boards = JSON.parse(fs.readFileSync(BOARDS_PATH, 'utf8')).boards;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const bound = JSON.parse(fs.readFileSync(LAYOUT_DEFAULTS_PATH, 'utf8')).studio",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const bundle = JSON.parse(fs.readFileSync(AV_POLICY_PATH, 'utf8')).bundle;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const credits = JSON.parse(fs.readFileSync(CREDITS_PATH, 'utf8')).credits;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const host = JSON.parse(fs.readFileSync(IDENTIFIERS_PATH, 'utf8')).hosts.github;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const manifest = JSON.parse(fs.readFileSync(CORPORA_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const model = JSON.parse(fs.readFileSync(MODEL_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const physical = JSON.parse(fs.readFileSync(PHYSICAL_KEYS_PATH, 'utf8')).keys;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const raw = JSON.parse(fs.readFileSync(INFO_SOURCES_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const register = JSON.parse(fs.readFileSync(CORPUS_REGISTER_PATH, 'utf8')).files;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const registry = JSON.parse(fs.readFileSync(PHYSICAL_KEYS_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "const weights = JSON.parse(fs.readFileSync(WEIGHTS_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-analysis-data-js.cjs",
+			"source": "JSON.parse(fs.readFileSync(ANALYSERS_PATH, 'utf8')).analysers",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-composer-check.cjs",
+			"source": "const declaration = JSON.parse(fs.readFileSync(DECLARATION_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-composer-corpus.cjs",
+			"source": "const declaration = JSON.parse(fs.readFileSync(DECLARATION_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-composer-data-js.cjs",
+			"source": "const physical = JSON.parse(fs.readFileSync(PHYSICAL_KEYS_PATH, 'utf8')).keys;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-composer-data-js.cjs",
+			"source": "const table = JSON.parse(fs.readFileSync(MAC_KEYCODES_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-editor-export-assets-js.cjs",
+			"source": "keysyms: JSON.parse(fs.readFileSync(path.join(XKB_DATA, 'key_sym.json'), 'utf8')),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-layout-editor-tables-js.cjs",
+			"source": "for (const [name, file] of TABLES) data[name] = JSON.parse(fs.readFileSync(shared(file), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-ledger-rows.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-linux-native-runtime.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(path.join(ROOT, SOURCE), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-linux-shell-messages.cjs",
+			"source": "JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${code}.json`), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-locale-tables.cjs",
+			"source": "fs.writeFileSync(abs, content.replace(/\\r\\n/g, '\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-log-export.cjs",
+			"source": "fs.writeFileSync(abs, content.replace(/\\r\\n/g, '\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-managed-python-release.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-managed-python-release.cjs",
+			"source": "const identifiers = JSON.parse(fs.readFileSync(path.join(root, IDENTIFIERS), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-managed-python-release.cjs",
+			"source": "fs.writeFileSync(target, contents, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-menu-row-order.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(source, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-menu-section-header.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(source, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-metrics-vault.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-native-theme.cjs",
+			"source": "fs.writeFileSync(AHK_TARGET, emitAhk(theme, accentColors), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-native-theme.cjs",
+			"source": "fs.writeFileSync(TARGET, emit(theme, accentColors), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-native-theme.cjs",
+			"source": "validate(theme, fillCatalogue(JSON.parse(fs.readFileSync(LOCALE_SOURCE, 'utf8'))), accentColors);",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "const localeNames = JSON.parse(fs.readFileSync(LOCALE_NAMES_PATH, 'utf8')).locales;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-owned-runtimes.cjs",
+			"source": "fs.writeFileSync(Registry.DOC_PATH, next, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-personal-file-descriptors.cjs",
+			"source": "const policy = JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-personal-file-descriptors.cjs",
+			"source": "fs.writeFileSync(path.join(root, file), content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-personal-info-defaults.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-personal-info-defaults.cjs",
+			"source": "fs.writeFileSync(path.join(root, file), content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-proxy-precedence.cjs",
+			"source": "const policy = JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-reference-keylayouts.cjs",
+			"source": "fs.writeFileSync(file, buildSource(id), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-repo-paths.cjs",
+			"source": "fs.writeFileSync(file, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-second-launch.cjs",
+			"source": "JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${code}.json`), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-secure-apps.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(path.join(CATALOG, source), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-shortcut-sequences.cjs",
+			"source": "const readShared = (...parts) => JSON.parse(fs.readFileSync(shared(...parts), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-shortcut-sequences.cjs",
+			"source": "fs.writeFileSync(file, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-site-data-keys.cjs",
+			"source": "for (const layout of JSON.parse(fs.readFileSync(path.join(ROOT, registryRel), 'utf8')).layouts)",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-site-data-keys.cjs",
+			"source": "return JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-slot-roles.cjs",
+			"source": "fs.writeFileSync(shared('..', 'windows', '_generated', 'slot_roles.ahk'), ahk, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-slot-roles.cjs",
+			"source": "fs.writeFileSync(shared('shortcuts', 'engine', 'slot_roles_data.lua'), lua, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-studio-ngrams-contract.cjs",
+			"source": "JSON.parse(fs.readFileSync(path.join(repoPaths.REPO_ROOT, SOURCE_REL), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-subject-hues.cjs",
+			"source": "fs.writeFileSync(TARGET, render(colours), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-terminal-chords.cjs",
+			"source": "fs.writeFileSync(OUTPUTS.linux, lua(chords.linux), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-terminal-chords.cjs",
+			"source": "fs.writeFileSync(OUTPUTS.windows, ahk(chords.windows), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-terminators.cjs",
+			"source": "fs.writeFileSync(filePath, content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-touchpad-registry.cjs",
+			"source": "fs.writeFileSync(output.path, output.content.replace(/\\r\\n/g, '\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "fs.writeFileSync(AHK_OUT, ahk, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "fs.writeFileSync(OUT, lines.join('\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-update-channels.cjs",
+			"source": "const registry = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-update-channels.cjs",
+			"source": "fs.writeFileSync(output.path, output.content.replace(/\\r\\n/g, '\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-update-schedule.cjs",
+			"source": "const defaults = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-update-schedule.cjs",
+			"source": "fs.writeFileSync(output.path, output.content.replace(/\\r\\n/g, '\\n'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-value-schema.cjs",
+			"source": "const schema = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-value-schema.cjs",
+			"source": "fs.writeFileSync(file, content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-video-captions.cjs",
+			"source": "return JSON.parse(fs.readFileSync(repoPaths.abs('video', ...segments), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-web-theme-scale.cjs",
+			"source": "fs.writeFileSync(AHK_TARGET, renderAhk(scale), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-web-theme-scale.cjs",
+			"source": "fs.writeFileSync(LUA_TARGET, renderLua(scale), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-web-theme-scale.cjs",
+			"source": "fs.writeFileSync(TARGET, render(scale), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-where.cjs",
+			"source": "fs.writeFileSync(file, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-window-titles.cjs",
+			"source": "const manifest = JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-window-titles.cjs",
+			"source": "fs.writeFileSync(target, content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-windows-keyboard-layout.cjs",
+			"source": "const keycodes = JSON.parse(fs.readFileSync(KEYCODES_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-windows-keyboard-layout.cjs",
+			"source": "const physicalKeys = JSON.parse(fs.readFileSync(PHYSICAL_KEYS_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-windows-keyboard-layout.cjs",
+			"source": "const spec = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-workflow-path-filters.cjs",
+			"source": "fs.writeFileSync(abs, after, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-workflow-path-filters.cjs",
+			"source": "return JSON.parse(fs.readFileSync(path.join(paths.REPO_ROOT, SPEC_REL), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/gen-architecture-diagram.cjs",
+			"source": "fs.writeFileSync(OUT_FILE, markdown, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/gen-architecture-svg.cjs",
+			"source": "fs.writeFileSync(out, svg, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/new-driver.js",
+			"source": "fs.writeFileSync(adapterPath, buildAdapterStub(driverName, port, lang), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/agents/audit-skills.cjs",
+			"source": "scripts: JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).scripts,",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools}/layout-source.cjs",
+			"source": "fs.writeFileSync(output, `${JSON.stringify(payload)}\\n`, { encoding: 'utf8', flag: 'wx' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/layout-source.cjs",
+			"source": "fs.writeFileSync(output, source.write(document), { encoding: 'utf8', flag: 'wx' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/layout-source.cjs",
+			"source": "fs.writeFileSync(output, xml, { encoding: 'utf8', flag: 'wx' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/layout-source.cjs",
+			"source": "fs.writeFileSync(path.join(output, 'report.json'), text, { encoding: 'utf8', flag: 'wx' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/layout-source.cjs",
+			"source": "fs.writeFileSync(target, content, { encoding: 'utf8', flag: 'wx' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/locale/i18n-missing.cjs",
+			"source": "const allow = JSON.parse(fs.readFileSync(path.join(root, ALLOWLIST_REL), 'utf8')).entries;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools}/locale/i18n-missing.cjs",
+			"source": "fillCatalogue(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools}/locale/inject-locales.cjs",
+			"source": "fs.writeFileSync(filePath, JSON.stringify(sorted, null, '\\t') + '\\n', 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/locale/report-identical-to-english.cjs",
+			"source": "const allow = JSON.parse(fs.readFileSync(ALLOWLIST, 'utf8')).entries;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools}/locale/report-identical-to-english.cjs",
+			"source": "fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8')))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		}
+	]
 }
