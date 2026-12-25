@@ -374,13 +374,13 @@ function checkAhkAntiPatterns({ warn }, file) {
 		warn(file, null, `JSON.parse() is not valid AHK. Use JsonParse() instead.`);
 	}
 
-	// Check for UIA wrapper guard in hotstring_prefix_watcher.ahk.
+	// Check for UIA wrapper guard where the selection is read, inputhook.ahk.
 	// The guard was originally _UIA_WRAP_PAIRS.Has; after the refactor to
 	// WrapSymbols_GetActivePairs() the equivalent check is .Has(Char) on that call.
 	// The map may also be snapshotted into a local first — `X := WrapSymbols_GetActivePairs()`
 	// then `X.Has(Char)` — which is the preferred form (one lookup, consistent
 	// membership-vs-value read), so that pattern counts as a valid guard too.
-	if (file.includes('hotstring_prefix_watcher.ahk')) {
+	if (file.includes('inputhook.ahk')) {
 		const hasUiaCall = codeOnly.includes('GetUIASelection');
 		const hasOldGuard = codeOnly.includes('_UIA_WRAP_PAIRS.Has');
 		const hasNewGuard = codeOnly.includes('WrapSymbols_GetActivePairs().Has');
