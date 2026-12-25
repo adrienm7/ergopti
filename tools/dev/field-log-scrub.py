@@ -26,10 +26,6 @@ import re
 import sys
 import tomllib
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
-
-from tools.lib.paths import shared  # noqa: E402
-
 EXPANSION = re.compile(
     r"(?P<head>(?:Auto|Terminator)-expand: )'(?P<trigger>.*?)' → '(?P<repl>.*?)'\.$"
 )
@@ -68,17 +64,83 @@ WITHHELD = tuple(
     )
 )
 # Where the typed text of a line may begin: the markers of the rules the drivers
-# apply to their exported archive, so both scrubbers know the same lines. A line
-# that holds several records is read from the first of these, never in the order
-# of the patterns. A marker no pattern above reads withholds the rest of its line.
-with shared("core", "logger", "data", "log_export.toml").open("rb") as _handle:
-    MARKER = re.compile(
-        # "PROMPT (" is the drivers' substring; here the record starts at STREAM_.
-        "|".join(
-            [r"STREAM_PROMPT \("]
-            + [re.escape(rule["marker"]) for rule in tomllib.load(_handle)["scrub"]["rules"]]
-        )
-    )
+# apply to their exported archive (log_export.toml). This script is copied and run
+# on its own by the field collectors, so it spells them; the log export contract
+# fails when a rule is missing here. A line that holds several records is read from
+# the first of these, never in the order of the patterns. A marker no pattern above
+# reads withholds the rest of its line.
+MARKERS = (
+    "STREAM_PROMPT (",
+    "Auto-expand: ",
+    "Terminator-expand: ",
+    "Dictionary correction: ",
+    "Dictionary completion: ",
+    "Repeat feature: repeated '",
+    "KL_LogHotstring: trigger=",
+    "Fire-log drain failed for trigger ",
+    "PROMPT (",
+    "STREAM chunk (",
+    "KEEP: keystroke ",
+    "DISMISS: keystroke ",
+    "OnChar error for char ",
+    "UIA wrap error for char ",
+    "DBG calling TooltipShow: ",
+    "Raw (",
+    "Opening the selected ",
+    "Handed the selected ",
+    "Registry navigation to ",
+    "inject(): bc=",
+    "Cannot deliver '",
+    "selection window opened — typing ",
+    "«",
+    "Synthetic payload '",
+    "[LLM] Synthetic ",
+    "HSE.Dispatch detail: ",
+    "ActivateHotstrings: committing '",
+    "could not open '",
+    "Could not open '",
+    "The notice for '",
+    "Hotstring '",
+    "Applying prediction #",
+    "RAW (",
+    "STREAM_DONE (",
+    "SSE line: ",
+    "prédiction ignorée",
+    "Opened the selected path '",
+    "LLM bridge initialized (buffer: ",
+    "MLX server: ",
+    "MTPLX server [",
+    "server_msg=",
+    "' failed in ",
+    "Backboard assistant creation failed: ",
+    "Hotstring collisions: ",
+    "Window '",
+    "wmctrl -lp line ignored: ",
+    "[notification] ",
+    "# roll: last sent '",
+    "Script shortcut key after '",
+    "wrap key=",
+    "Invalid active wrap pair for key ",
+    "Typed value '",
+    "Typed delay '",
+    "Invalid idle delay '",
+    "Invalid Backspace undo window '",
+    "Invalid idle reset '",
+    "Invalid Backspace restore window '",
+    "set_mlx_port: invalid input '",
+    "Delay input dialog: ",
+    "Sticky delay input: ",
+    "Simultaneous threshold input: ",
+    "Opened the application '",
+    "The application '",
+    "Open application ",
+    "open_app refused an invalid application '",
+    "Terminal opened in '",
+    "terminal could not be opened in '",
+    "text file '",
+    "new text files are taken in '",
+)
+MARKER = re.compile("|".join(map(re.escape, MARKERS)))
 # What a serialized log tail puts between two records: the escaped line break, or
 # the next record's timestamp.
 JOINED = re.compile(r"\\n|\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
