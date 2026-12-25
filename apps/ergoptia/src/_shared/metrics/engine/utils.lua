@@ -49,6 +49,9 @@ end
 --- are signs: ª (U+00AA), µ (U+00B5) and º (U+00BA).
 local LATIN1_LETTERS = { ["\194\170"] = true, ["\194\181"] = true, ["\194\186"] = true }
 
+--- The signs that sit among the accented letters of U+00C0 to U+00FF: × and ÷.
+local LATIN1_SIGNS = { ["\195\151"] = true, ["\195\183"] = true }
+
 --- UTF-8-aware character classifier. Categorises a single (possibly multi-byte)
 --- character into one of five buckets used by the typing-metrics pipeline.
 ---
@@ -63,7 +66,7 @@ function M.char_class(c)
 	if b >= 48 and b <= 57 then return "digit" end
 	if (b >= 65 and b <= 90) or (b >= 97 and b <= 122) then return "letter" end
 	-- From U+00C0 to U+05FF: accented Latin, Greek, Cyrillic, Armenian, Hebrew
-	if LATIN1_LETTERS[c] or (b >= 0xC3 and b <= 0xD7) then return "letter" end
+	if LATIN1_LETTERS[c] or (b >= 0xC3 and b <= 0xD7 and not LATIN1_SIGNS[c]) then return "letter" end
 	if c:sub(1, 1) == "[" and c:sub(-1) == "]" then return "other" end
 	if c:match("^[%p<>=+*/\\\\|%-]$") then return "punct" end
 	return "other"

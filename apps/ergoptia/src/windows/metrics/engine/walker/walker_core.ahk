@@ -247,8 +247,8 @@ KLW_CharClass(c) {
 				return "digit"
 		if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122))
 				return "letter"
-		; Latin Extended (BMP) — feeds the breakdown chart, accuracy non-critical.
-		if (code >= 0xC0 && code <= 0x024F)
+		; Latin Extended (BMP), but for × and ÷: signs that sit among the letters.
+		if (code >= 0xC0 && code <= 0x024F && code != 0xD7 && code != 0xF7)
 				return "letter"
 		; Bracket markers like [BS], [TAB] from the keystats pipeline.
 		if (SubStr(c, 1, 1) = "[" && SubStr(c, -1) = "]")

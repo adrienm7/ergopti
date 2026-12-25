@@ -991,6 +991,14 @@
 			{
 				"input": "é",
 				"expect": "letter"
+			},
+			{
+				"input": "×",
+				"expect": "other"
+			},
+			{
+				"input": "÷",
+				"expect": "other"
 			}
 		],
 		"pop_utf8": [
