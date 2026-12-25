@@ -43,14 +43,14 @@ local function world()
 			on_cancel = function(listener)
 				w.subscriptions = w.subscriptions + 1
 				w.listener = listener
-				if w.on_subscribe then w.on_subscribe(listener) end
+				if w.on_cancel then w.on_cancel(listener) end
 				return w.receipt
 			end,
 		},
 	}
 	function w.done(result) w.results[#w.results + 1] = result end
 	function w.start() return w.Phase.start(w.ports, w.options, w.done) end
-	function w.admitted() return w.captured.authorized() end
+	function w.authorized() return w.captured.authorized() end
 	return w
 end
 
@@ -154,7 +154,7 @@ helpers.describe("install phase admission", function()
 			local w = world()
 			row[2](w)
 			w.start()
-			helpers.assert_eq(w.admitted(), false)
+			helpers.assert_eq(w.authorized(), false)
 		end)
 	end
 
@@ -162,28 +162,30 @@ helpers.describe("install phase admission", function()
 		local w = world()
 		w.remaining, w.options.timeout_ms = 1, 1
 		w.start()
-		helpers.assert_eq(w.admitted(), true)
-		helpers.assert_eq(w.admitted(), true)
+		helpers.assert_eq(w.authorized(), true)
+		helpers.assert_eq(w.authorized(), true)
 		helpers.assert_eq(w.subscriptions, 1)
 	end)
 
 	helpers.it("admits nothing while it is still subscribing", function()
 		local w = world()
 		local inner
-		w.on_subscribe = function() inner = w.admitted() end
+		w.on_cancel = function() inner = w.authorized() end
 		w.start()
-		helpers.assert_eq(w.admitted(), true)
+		helpers.assert_eq(w.authorized(), true)
 		helpers.assert_eq(inner, false)
 		helpers.assert_eq(w.subscriptions, 1)
 	end)
+end)
 
+helpers.describe("install phase cancellation", function()
 	helpers.it("stays refused after a refused subscription", function()
 		local w = world()
 		w.start()
 		w.receipt = false
-		helpers.assert_eq(w.admitted(), false)
+		helpers.assert_eq(w.authorized(), false)
 		w.receipt = true
-		helpers.assert_eq(w.admitted(), false)
+		helpers.assert_eq(w.authorized(), false)
 		helpers.assert_eq(w.subscriptions, 1)
 		helpers.assert_eq(w.sources, 0)
 	end)
@@ -191,10 +193,10 @@ helpers.describe("install phase admission", function()
 	helpers.it("asks the source nothing once cancelled", function()
 		local w = world()
 		w.start()
-		w.admitted()
+		w.authorized()
 		w.listener()
 		local asked = w.sources
-		helpers.assert_eq(w.admitted(), false)
+		helpers.assert_eq(w.authorized(), false)
 		helpers.assert_eq(w.sources, asked)
 		helpers.assert_eq(w.cancels, 1)
 	end)
@@ -202,8 +204,8 @@ helpers.describe("install phase admission", function()
 	helpers.it("accepts a cancellation before the installer answered", function()
 		local w = world()
 		local heard
-		w.on_subscribe = function(listener) heard = pcall(listener) end
-		w.during_start = function() w.admitted() end
+		w.on_cancel = function(listener) heard = pcall(listener) end
+		w.during_start = function() w.authorized() end
 		w.start()
 		helpers.assert_eq(heard, true)
 		helpers.assert_eq(w.cancels, 1)
@@ -213,7 +215,7 @@ helpers.describe("install phase admission", function()
 		local w = world()
 		w.settled = true
 		w.receipt = false
-		w.during_start = function() w.admitted() end
+		w.during_start = function() w.authorized() end
 		w.start()
 		w.listener()
 		helpers.assert_eq(w.cancels, 0)
