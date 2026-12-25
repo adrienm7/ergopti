@@ -14,5 +14,41 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "apps/ergoptia/src/_shared/core/fs/engine/file_selection.lua",
+			"source": "return path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The first byte is already known to be a slash, so a NUL search may start at byte 2."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/core/fs/engine/file_selection.lua",
+			"source": "return path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL byte has no pattern meaning on LuaJIT or Lua 5.4: plain and pattern search agree."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/core/fs/engine/sqlite/literal.lua",
+			"source": "quote = literal:find(\"'\", from, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A single quote has no pattern meaning, so plain and pattern search find the same byte."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/core/fs/engine/storage_owned.lua",
+			"source": "and (value ~= 0 or 1 / decoded == 1 / value), \"numeric backup cannot round-trip\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Reached only for zero, where any positive numerator gives the same signed infinity."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/core/fs/engine/storage_owned.lua",
+			"source": "if type(alias) ~= \"string\" or alias == \"\" or alias:find(\"\\0\", 1, true) or seen[alias] or not logical_key(alias) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL byte has no pattern meaning on LuaJIT or Lua 5.4: plain and pattern search agree."
+		}
+	]
 }
