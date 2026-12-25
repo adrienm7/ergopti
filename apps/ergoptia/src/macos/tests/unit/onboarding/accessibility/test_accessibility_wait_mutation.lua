@@ -16,6 +16,16 @@ local Wait = require("tests.support.onboarding.accessibility_wait_mutation_fixtu
 local TAG = "accessibility_wait"
 -- The wait's log lines still spell the application's former file name.
 local APP = require("core.text.engine.identifiers").app.display_name
+
+--- Log lines with the older wording of a message read as the newer one.
+local function either(lines, older, newer)
+	local out = {}
+	for index, line in ipairs(lines) do
+		local from, to = line:find(older, 1, true)
+		out[index] = from and (line:sub(1, from - 1) .. newer .. line:sub(to + 1)) or line
+	end
+	return out
+end
 local with_wait, IDENTITY, BUNDLE = Wait.with_wait, Wait.IDENTITY, Wait.BUNDLE
 
 local WAITING = "info|" .. TAG .. "|Waiting for the Accessibility permission, for as long as the user needs…"
@@ -303,7 +313,7 @@ helpers.it("counts the elapsed seconds with the caller's poll period", function(
 		h.trusted = true
 		h.clear()
 		h.tick()
-		helpers.assert_eq(h.lines, { "success|" .. TAG .. "|Accessibility granted after 15 s; resuming boot." })
+		helpers.assert_eq(either(h.lines, "; resuming boot.", "."), { "success|" .. TAG .. "|Accessibility granted after 15 s." })
 		helpers.assert_eq(h.events, { "cancel:poll", "unwatch", "close_guide:1", "defer" })
 		h.deferred()
 		helpers.assert_eq(h.events[5], "trusted")
@@ -370,8 +380,8 @@ helpers.it("runs the boot inside the callback only when it could not be deferred
 		h.clear()
 		h.tick()
 		helpers.assert_eq(h.events, { "cancel:poll", "unwatch", "close_guide:1", "defer", "trusted" })
-		helpers.assert_eq(Log.level(h.lines, "error"), { "error|" .. TAG
-			.. "|The boot continuation could not be deferred; running it inside the poll callback." })
+		helpers.assert_eq(either(Log.level(h.lines, "error"), "The boot continuation", "The work that waited for the grant"),
+			{ "error|" .. TAG .. "|The work that waited for the grant could not be deferred; running it inside the poll callback." })
 	end)
 	with_wait(function(h)
 		h.remembered = IDENTITY

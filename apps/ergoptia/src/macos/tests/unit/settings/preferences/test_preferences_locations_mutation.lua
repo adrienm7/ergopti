@@ -45,7 +45,6 @@ local SCALARS = {
 	idle_reset_seconds = "hotstrings.idle_reset_seconds",
 	keymap = "hotstrings.enabled",
 	keystats_enabled = "metrics.enabled",
-	keystats_encrypt = "metrics.encrypt",
 	keystats_float_colors = "metrics.wpm_widget_colors",
 	keystats_float_graph = "metrics.wpm_widget_graph",
 	keystats_float_wpm = "metrics.wpm_widget_visible",
