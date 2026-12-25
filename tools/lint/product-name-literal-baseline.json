@@ -461,9 +461,6 @@
 		"apps/ergoptia/src/_shared/tests/corpus/native_presentations/original_captions.json": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/tap_hold_shared_file/linux_written.toml": {
-			"app": 1
-		},
 		"apps/ergoptia/src/_shared/tests/lua/core/log_export_contract.lua": {
 			"app": 1
 		},
@@ -704,9 +701,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/platform/input/keyboard_hook.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/writer.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua": {
@@ -3653,6 +3647,12 @@
 			"app": 1
 		},
 		"packages/features/shortcuts/src/linux/engine/script_chords.lua": {
+			"app": 1
+		},
+		"packages/features/tap-hold/src/linux/engine/writer.lua": {
+			"app": 1
+		},
+		"packages/features/tap-hold/tests/common/unit/tap_hold_shared_file/linux_written.toml": {
 			"app": 1
 		},
 		"packages/layout/editor/src/common/layer_editor/layer_model.js": {

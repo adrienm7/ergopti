@@ -195,6 +195,16 @@ tools/data/check-scans.json
 **/macos/shortcuts/engine/
 **/macos/shortcuts/adapters/
 **/linux/shortcuts/engine/
+**/_shared/tap_hold/data/
+**/_shared/tap_hold/engine/
+**/_shared/tests/corpus/tap_hold/
+**/_shared/tests/corpus/tap_dance/
+**/_shared/tests/corpus/tap_hold_migrations/
+**/_shared/tests/corpus/tap_hold_shared_file/
+**/_shared/tests/corpus/tap_hold_spellings/
+**/windows/tap_hold/engine/
+**/macos/tap_hold/engine/
+**/linux/tap_hold/engine/
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/_shared/shortcuts/data/actions/
 **/_shared/tests/corpus/hotstrings/

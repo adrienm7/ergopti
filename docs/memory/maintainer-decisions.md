@@ -46,7 +46,7 @@ layouts (2.1, 2.0, 1.1) get no plus drawing of their own: the standard one with 
 Decided by the maintainer on 2026-12-22.
 
 - A key counts up to five taps, and the number is written once:
-  `max_tap_count` in `_shared/tap_hold/data/shared_file.toml` `[tap_dance]`.
+  `max_tap_count` in `packages/features/tap-hold/catalog/common/shared_file.toml` `[tap_dance]`.
   The fields, menu rows, JSON Schema, messages and tests derive from it, a field
   past it is refused when the file is read, and
   `test-tap-dance-fields-single-source.cjs` refuses another copy.
@@ -2002,7 +2002,7 @@ The lone window keeps applying to a key pressed alone. Regression:
 
 Decided by the maintainer on 2026-11-21 (THD-3): a key struck under a key
 combination whose hold is the navigation layer cancels the pair's tap on every
-OS, as the shared pair policy (`_shared/tap_hold/engine/key_combinations.lua`,
+OS, as the shared pair policy (`packages/features/tap-hold/src/common/engine/key_combinations.lua`,
 `activity`) and Karabiner's `to_if_alone` already did. Windows
 `TapHoldOwnImmediateLayer` judged that tap on its release time alone (a
 defect); it now takes an optional `CancelTapFn`, which the pair's `own_layer`
@@ -2023,7 +2023,7 @@ Karabiner generator gives that tap one manipulator per variant
 (`thumb_backspace_variants`), claiming the flags it reads so they are lifted
 around the deletion, as TextPressKey lifts them; the variants are marked
 `KEEPS_OWN_FLAGS` so the control-output rewrite's exact-modifier split keeps
-their flags. `_shared/tests/corpus/tap_hold/thumb_backspace_vectors.json` pins
+their flags. `packages/features/tap-hold/tests/common/unit/tap_hold/thumb_backspace_vectors.json` pins
 the three drivers; add any new variant there first.
 
 ## The left thumb types on one key (2026-11-21)
@@ -2134,7 +2134,7 @@ off only the chords.
 - KCD-1: « Copy tap → combo » under symmetry writes each order's own chord on
   the three OS, the shared `plan_chord_copy` rule; Windows
   `KeyCombinationChordCopyRows` follows it. Vectors:
-  `_shared/tests/corpus/tap_hold/key_combination_chord_copy.json`.
+  `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chord_copy.json`.
 - KCD-2: a program launch and the monitor Alt-Tab run in a chord on the
   three OS; superseded on 2026-11-22 (see « A key chord runs a program launch
   and the monitor Alt-Tab » above), the first answer greyed them on Windows
@@ -2158,9 +2158,9 @@ off only the chords.
   chord included, joined by « / », or « disabled » when none is (the
   maintainer confirmed the chord's name in the text on 2026-11-22, for example
   « Copier / Ctrl / Coller »):
-  `_shared/tap_hold/engine/combination_labels.lua` `summary` and Windows
+  `packages/features/tap-hold/src/common/engine/combination_labels.lua` `summary` and Windows
   `KeyCombinationPairSummary`, both replaying
-  `_shared/tests/corpus/tap_hold/key_combination_pair_rows.json`.
+  `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_pair_rows.json`.
 
 ## The number-row XCTest cohort selects through the shared fixture (2026-11-21)
 
@@ -2744,7 +2744,7 @@ symmetry and `[mod_combos.config.<first>_then_<second>]`), beside
 `tap_hold.toml` holds the keys and what only they read: `[tap_hold]`
 `inherit_defaults`, the global delay `time_activation_seconds`,
 `[tap_hold.keys.<id>]`, its `[_meta]` stamp, and the macOS-only `[karabiner]`
-section (`_shared/tap_hold/data/SCHEMA.md`).
+section (`packages/features/tap-hold/catalog/common/SCHEMA.md`).
 
 - One migration step moves the old homes: `v21_to_v22` of
   `_shared/settings/data/config_schema/migrations.toml`, op `import_companion`, for
@@ -2756,7 +2756,7 @@ section (`_shared/tap_hold/data/SCHEMA.md`).
   of that file. The config stamp makes it run once; a value left in
   `tap_hold.toml` by a crash between the two writes is never read and is
   warned as outdated.
-- A cross-driver corpus (`_shared/tests/corpus/tap_hold_shared_file/`) holds
+- A cross-driver corpus (`packages/features/tap-hold/tests/common/unit/tap_hold_shared_file/`) holds
   the two files each driver writes; each suite pins its own and reads the
   others'. Do not move a manifest row back into `tap_hold.toml`.
 - TCL-004, decided by the maintainer on 2026-11-12, « follow the position »: a
@@ -2764,7 +2764,7 @@ section (`_shared/tap_hold/data/SCHEMA.md`).
   shared file names the catalogue's positional PC id: the Mac `left_command`
   is `left_alt`, `right_command` is `alt_gr` and `right_option` is
   `right_ctrl`, after the order of `[tap_hold.catalog]`; the table is
-  `_shared/tap_hold/data/shared_file.toml` `[thumb_positions]`.
+  `packages/features/tap-hold/catalog/common/shared_file.toml` `[thumb_positions]`.
   `shared_file.lua` maps the Mac thumb ids to those ids on read and write, so
   Linux and Windows honour a key a Mac bound; a file still holding a Mac thumb
   id is read as its positional key by the three drivers (Windows:
@@ -3672,7 +3672,7 @@ rows are the same on every OS.
   release exe, flagged or not by a corporate proxy.
 - **Windows builds the timer-delay ceiling and key-chord policies** that macOS
   and Linux replay (`_shared/tests/corpus/timer/delay_ceiling_vectors.json`,
-  `_shared/tests/corpus/tap_hold/key_combination_chords.json`); the work is in
+  `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chords.json`); the work is in
   the PC handoff.
 - **`dev` history is kept as it is**: the October 22 commits whose message
   belongs to another change are not rewritten.
@@ -4050,7 +4050,7 @@ their equivalent. Linux arms them in the tap-hold engine
 the next key that is not a modifier goes down wrapped, once, each modifier
 toggling on its own as on macOS. Their timeout is the one-shot Shift's,
 `[tap_holds] sticky_timeout_ms`, where 0 means no time limit
-(`_shared/tap_hold/engine/one_shot_timeout.lua`, AHK `TapHoldValidOneShotTimeoutMs`).
+(`packages/features/tap-hold/src/common/engine/one_shot_timeout.lua`, AHK `TapHoldValidOneShotTimeoutMs`).
 
 ## An immediate Backspace restores the trigger on every OS (6 November 2026)
 

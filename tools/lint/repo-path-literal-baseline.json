@@ -2,9 +2,9 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2174,
-		"total": 9998,
+		"total": 9997,
 		"slash": 8554,
-		"hop": 946,
+		"hop": 945,
 		"piecewise": 459,
 		"backslash": 39
 	},
@@ -234,15 +234,6 @@
 		"apps/ergoptia/src/_shared/settings/engine/migration/migrate.lua": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/_shared/tap_hold/data/defaults.toml": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/tap_hold/data/one_shot_shift.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/tap_hold/engine/hold_options.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/_shared/tests/conformance/manifest.json": {
 			"slash": 2
 		},
@@ -371,9 +362,6 @@
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/security/keystats_no_persist_vectors.json": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/tap_hold_migrations/cases.toml": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tests/lua/core/hotpath_segments_contract.lua": {
 			"slash": 1
@@ -625,9 +613,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/settings/engine/preferences/owned_programs.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/loader.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/tests/distro/run_in_docker.sh": {
@@ -1487,9 +1472,6 @@
 		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_winhttp_transport.cs": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/tap_hold/engine/writer.ahk": {
-			"slash": 2
-		},
 		"apps/ergoptia/src/windows/tests/fixtures/diagnostic_collection_controls.ps1": {
 			"slash": 5
 		},
@@ -2114,6 +2096,24 @@
 		},
 		"packages/features/shortcuts/tests/common/unit/shortcuts/neutral_slots.json": {
 			"slash": 2
+		},
+		"packages/features/tap-hold/catalog/common/defaults.toml": {
+			"slash": 2
+		},
+		"packages/features/tap-hold/catalog/common/one_shot_shift.json": {
+			"slash": 1
+		},
+		"packages/features/tap-hold/src/common/engine/hold_options.lua": {
+			"slash": 1
+		},
+		"packages/features/tap-hold/src/linux/engine/loader.lua": {
+			"slash": 1
+		},
+		"packages/features/tap-hold/src/windows/engine/writer.ahk": {
+			"slash": 2
+		},
+		"packages/features/tap-hold/tests/common/unit/tap_hold_migrations/cases.toml": {
+			"slash": 1
 		},
 		"packages/features/workflows/tests/common/unit/validation_vectors.json": {
 			"slash": 1
@@ -3829,7 +3829,6 @@
 			"slash": 2
 		},
 		"tools/lib/feature-requirements.cjs": {
-			"hop": 1,
 			"slash": 4
 		},
 		"tools/lib/git-bash.cjs": {

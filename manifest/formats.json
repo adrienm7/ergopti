@@ -564,6 +564,43 @@
 			"data_keys": ["key_signs"]
 		},
 		{
+			"id": "tap-hold-defaults",
+			"files": ["{tap_hold.package}/catalog/common/defaults.toml"],
+			"version": 1
+		},
+		{
+			"id": "tap-hold-hid-usage-keys",
+			"files": ["{tap_hold.package}/catalog/common/hid_usage_keys.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "tap-hold-home-row",
+			"files": ["{tap_hold.package}/catalog/common/home_row.toml"],
+			"version": 1
+		},
+		{
+			"id": "tap-hold-keyboard-only-keys",
+			"files": ["{tap_hold.package}/catalog/common/keyboard_only_keys.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "tap-hold-migrations",
+			"files": ["{tap_hold.package}/catalog/common/migrations.toml"],
+			"version": 1
+		},
+		{
+			"id": "tap-hold-one-shot-shift",
+			"files": ["{tap_hold.package}/catalog/common/one_shot_shift.json"],
+			"version": 1
+		},
+		{
+			"id": "tap-hold-shared-file",
+			"files": ["{tap_hold.package}/catalog/common/shared_file.toml"],
+			"version": 1
+		},
+		{
 			"id": "updater-asset-signing",
 			"files": ["{updater.package}/catalog/common/asset_signing.json"],
 			"version": 1,

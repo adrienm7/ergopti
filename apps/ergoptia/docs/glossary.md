@@ -212,7 +212,7 @@ action dictionary. See `packages/features/keyboard/catalog/platforms/macos/mod_c
 **Hold Action**
 The action emitted when a **→ Tap-Hold** key is held past the activation
 threshold. Can be a modifier key (`hold_modifier`) or a layer switch
-(`hold_layer`). See `_shared/tap_hold/data/defaults.toml`.
+(`hold_layer`). See `packages/features/tap-hold/catalog/common/defaults.toml`.
 
 **Karabiner-Elements**
 The macOS kernel-extension tool used by Ergoptia to implement **→ Tap-Hold**
@@ -224,7 +224,7 @@ via `platform/remap/generator.lua`.
 A virtual keyboard mode activated by holding a designated key. While the layer
 is active, other keys emit different characters or actions. A tap-hold key
 names the layer it activates (`hold_layer`, one of
-`[tap_hold.hold_picker].layers` in `_shared/tap_hold/data/defaults.toml`); what the
+`[tap_hold.hold_picker].layers` in `packages/features/tap-hold/catalog/common/defaults.toml`); what the
 layer does is data keyed by physical key: Ergopti's preset in
 `_shared/layouts/data/layers.recommended.toml` and the user's `layers.toml` in the
 configuration folder, written in the vocabulary of
@@ -235,7 +235,7 @@ configuration folder, written in the vocabulary of
 navigation layer from the user's `layers.toml` (no file = no binding): Windows
 registers hotkeys (`packages/features/keyboard/src/windows/engine/layers/nav_layer_table.ahk`) and macOS
 deploys a Karabiner rule (`packages/features/keyboard/src/macos/engine/layers/nav_layer.lua`). Linux runs
-its navigation layer in `linux/tap_hold/engine/engine.lua`; connecting
+its navigation layer in `packages/features/tap-hold/src/linux/engine/engine.lua`; connecting
 the shared layer file to that native engine remains pending. Linux has no
 Kanata runtime or generated Kanata configuration. The preset reproduces the
 Windows layer key for key.
@@ -249,15 +249,15 @@ processing while a layer is engaged.
 **Tap Action**
 The action emitted when a **→ Tap-Hold** key is pressed and released quickly,
 below the activation threshold. Declared as `tap_action` in
-`_shared/tap_hold/data/defaults.toml`.
+`packages/features/tap-hold/catalog/common/defaults.toml`.
 
 **Tap-Hold**
 A key-behaviour mode where a short press (tap) and a long press (hold) on the
 same physical key emit different actions. No key ships a threshold: all follow
 the global delay (the timing registry's `tap_hold.default_activation_ms`) until
 the user changes it or gives a key its own `time_activation_seconds`. Test vectors:
-`_shared/tests/corpus/tap_hold/vectors.json` for the configuration and
-`_shared/tests/corpus/tap_hold/decision_vectors.json` for the decision itself.
+`packages/features/tap-hold/tests/common/unit/tap_hold/vectors.json` for the configuration and
+`packages/features/tap-hold/tests/common/unit/tap_hold/decision_vectors.json` for the decision itself.
 
 ---
 

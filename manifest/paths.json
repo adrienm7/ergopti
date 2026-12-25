@@ -86,7 +86,8 @@
 		"actions": "{packages}/features/actions",
 		"gestures": "{packages}/features/gestures",
 		"keyboard.package": "{packages}/features/keyboard",
-		"shortcuts": "{packages}/features/shortcuts"
+		"shortcuts": "{packages}/features/shortcuts",
+		"tap_hold.package": "{packages}/features/tap-hold"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -1183,6 +1184,46 @@
 			"to": "{ergoptia.shared}/shortcuts/engine/slot_roles_data.lua",
 			"from": ["{shortcuts}/_generated/common/slot_roles_data.lua"],
 			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/tap_hold/data",
+			"from": ["{tap_hold.package}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/common/engine", "{tap_hold.package}/src/windows/shared"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_dance",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_dance"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold_migrations",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold_migrations"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold_shared_file",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold_shared_file"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold_spellings",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold_spellings"]
+		},
+		{
+			"to": "{ergoptia.windows}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/linux/engine"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],

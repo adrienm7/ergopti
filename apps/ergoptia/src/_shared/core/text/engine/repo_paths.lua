@@ -96,6 +96,7 @@ return {
 		["gestures"] = "packages/features/gestures",
 		["keyboard.package"] = "packages/features/keyboard",
 		["shortcuts"] = "packages/features/shortcuts",
+		["tap_hold.package"] = "packages/features/tap-hold",
 	},
 	products = {
 		["reverse_dns"] = "fr.ergopti",

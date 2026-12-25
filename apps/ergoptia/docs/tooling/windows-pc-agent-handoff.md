@@ -321,7 +321,7 @@ downloaded again`). Ollama deletes that layer before it reports the
     `_shared/core/text/engine/number_policy.lua` `MAX_TIMER_DELAY_MS` does; replay
     `_shared/tests/corpus/timer/delay_ceiling_vectors.json` in an AHK test.
   - Build the key-chord policy on Windows from
-    `_shared/tests/corpus/tap_hold/key_combination_chords.json` (the macOS and
+    `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chords.json` (the macOS and
     Linux replay is `_shared/tests/lua/core/key_combination_chords_contract.lua`),
     with an AHK test replaying the same cases.
   - Item 109, branded debug GUI: still blocked while AHK 2.0.26 has no

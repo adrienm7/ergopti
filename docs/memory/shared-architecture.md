@@ -64,7 +64,7 @@ the same Lua name.
 
 ### project-the-tap-hold-file-is-one-layout-translated-at-the-boundary
 
-`tap_hold.toml` has one layout on every OS (`_shared/tap_hold/data/SCHEMA.md`):
+`tap_hold.toml` has one layout on every OS (`packages/features/tap-hold/catalog/common/SCHEMA.md`):
 catalogue key ids, seconds, `+`-joined modifiers. It holds the keys and the
 global delay only; every manifest row (`[tap_holds]` switch and timings,
 `[mod_combos]` with its `<first>_then_<second>` pairs) lives in `config.toml`
@@ -73,14 +73,14 @@ A reader warns once about such a row left in `tap_hold.toml` and never reads
 it; step `v21_to_v22` (op `import_companion`, M.run `companions`) moved them.
 macOS keeps merging its old Karabiner model in
 `platform/remap/config.lua` and translates only at the file boundary
-(`platform/remap/tap_hold_file.lua`, `_shared/tap_hold/engine/shared_file.lua`):
+(`platform/remap/tap_hold_file.lua`, `packages/features/tap-hold/src/common/engine/shared_file.lua`):
 a save compares the model it started from with the one it ends with and
 writes only the leaves that differ, so another driver's keys, fields and
 spellings survive. Every writer stamps `[_meta] schema_version`: an unstamped
 file is version 0 and the v0_to_v1 step drops delays equal to the retired
 ones, so a macOS file without the stamp would lose a user's 350 ms on Linux.
 Change the layout in SCHEMA.md, `shared_file.toml` and the corpus
-`_shared/tests/corpus/tap_hold_shared_file/` together; each suite (Linux,
+`packages/features/tap-hold/tests/common/unit/tap_hold_shared_file/` together; each suite (Linux,
 macOS, Windows) pins its own writers' pair byte for byte (`tap_hold.toml`) and
 by value (`.config.toml` rows) and reads all three pairs.
 
@@ -840,7 +840,7 @@ feature row still needs the mark there.
 
 ### project-tap-hold-key-catalogue
 
-`[tap_hold.catalog] keys` in `_shared/tap_hold/data/defaults.toml` owns which keys
+`[tap_hold.catalog] keys` in `packages/features/tap-hold/catalog/common/defaults.toml` owns which keys
 each Tap-Hold tray lists, in which order, under which hand and with which
 label key. Each driver column (`ahk`, `hs`, `linux`) must equal the keys its
 engine can remap — the Windows `platform/remap/*.ahk` hotkeys, macOS
@@ -894,7 +894,7 @@ never waits. For a key struck in the flow of text that rule types the next
 letter under the hold: with Shift on the hold of Space, « word, Space, a »
 gave « wordA » (Windows, then the space; Linux, no space at all, the other
 key cancelling the tap). The keys of `[tap_hold.rollover]` in
-`_shared/tap_hold/data/defaults.toml` (Escape, Tab, Enter, Space, Backspace,
+`packages/features/tap-hold/catalog/common/defaults.toml` (Escape, Tab, Enter, Space, Backspace,
 Delete) that keep their own key on a tap and have a hold therefore stay
 undecided: a tap when the key comes up first or a second key is struck
 before either came up, the hold when the key struck under it comes up first
@@ -911,9 +911,9 @@ shared list, and on Windows the block of `tap_hold_roll_keys.ahk`;
 
 ### project-a-tap-dance-is-decided-by-one-machine
 
-`_shared/tap_hold/engine/tap_dance.lua` decides a key that counts its taps;
-`TapDanceMachine` (`windows/tap_hold/engine/tap_dance.ahk`) ports it and both
-replay `_shared/tests/corpus/tap_dance/vectors.json`. Five traps of the hosts
+`packages/features/tap-hold/src/common/engine/tap_dance.lua` decides a key that counts its taps;
+`TapDanceMachine` (`packages/features/tap-hold/src/windows/engine/tap_dance.ahk`) ports it and both
+replay `packages/features/tap-hold/tests/common/unit/tap_dance/vectors.json`. Five traps of the hosts
 around it, each a bug found once:
 
 - An action the dance counted before a key must leave before that key. The Linux

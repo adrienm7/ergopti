@@ -20,7 +20,6 @@
 --- there is no driver-side fallback table (would mask a broken install).
 --- ==============================================================================
 
-local FileHead = require("core.fs.engine.file_head")
 local TomlReader = require("core.text.engine.toml.reader")
 local NativePath = require("core.fs.engine.native_path")
 
@@ -112,7 +111,7 @@ end
 
 local sections = load_sections()
 
-D.rollover_keys = require("tap_hold.engine.key_catalog").load_rollover(shared_defaults_path(), "hs", FileHead.read)
+D.rollover_keys = require("tap_hold.engine.key_catalog").load_rollover(shared_defaults_path(), "hs")
 
 -- ----- Timeouts + flags ([hs_timeouts]) -----
 local timeouts = require_section(sections, "hs_timeouts")
@@ -138,9 +137,9 @@ D.combo_symmetric            = timeouts.combo_symmetric            -- A+B == B+A
 do
 	local KeyCatalog = require("tap_hold.engine.key_catalog")
 	local path = shared_defaults_path():gsub("defaults%.toml$", "shared_file.toml")
-	D.tap_dance_fields = require("tap_hold.engine.tap_dance_fields").parse(KeyCatalog.read_toml(path, FileHead.read).tap_dance)
+	D.tap_dance_fields = require("tap_hold.engine.tap_dance_fields").parse(KeyCatalog.read_toml(path).tap_dance)
 	D.tap_dance_at_once_keys, D.tap_dance_risky_keys = {}, {}
-	for _, entry in ipairs(KeyCatalog.for_platform(KeyCatalog.read_toml(shared_defaults_path(), FileHead.read), "hs")) do
+	for _, entry in ipairs(KeyCatalog.for_platform(KeyCatalog.read_toml(shared_defaults_path()), "hs")) do
 		D.tap_dance_at_once_keys[entry.id] = D.tap_dance_fields.at_once[entry.key]
 		D.tap_dance_risky_keys[entry.id] = D.tap_dance_fields.risky[entry.key]
 	end
