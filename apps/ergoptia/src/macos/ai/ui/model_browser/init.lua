@@ -55,7 +55,6 @@ local _rejected_session_logged
 --- @param controller userdata|table|nil Exact controller to release.
 --- @return boolean released Refusals retain cleanup-only ownership.
 local function release_controller(controller)
-	if _releasing_controller then return false end
 	if controller == nil or _ucc ~= controller then return true end
 	_releasing_controller = true
 	local ok, result = pcall(controller.setCallback, controller, nil)
@@ -153,11 +152,9 @@ local function build_catalogue(ctx)
 	local backend = ctx.active_backend or "mlx"
 	return ModelCatalogue.build(ctx.presets, backend, ctx.active_model,
 		function(display_name)
-			if not ctx.models_mgr or type(ctx.models_mgr.is_model_installed) ~= "function" then
-				return false
-			end
-			local ok, installed = pcall(ctx.models_mgr.is_model_installed, display_name)
-			return ok and installed == true
+			-- build() protects this probe and counts only an explicit true: a
+			-- missing manager or probe reads as not installed
+			return ctx.models_mgr.is_model_installed(display_name)
 		end)
 end
 
@@ -165,7 +162,6 @@ end
 --- @param ctx table The open context.
 local function inject_catalogue(ctx)
 	local session = _session
-	if _wv_committed ~= true then return end
 	local built, payload = pcall(build_catalogue, ctx)
 	if not built or type(payload) ~= "table" or type(payload.models) ~= "table" then
 		Logger.error(LOG, "Model catalogue could not be built; the browser was not updated.")
@@ -322,8 +318,6 @@ function M.open(ctx)
 		Logger.error(LOG, "M.open() requires a context table.")
 		return false
 	end
-	if _releasing_controller then return false end
-	if not _wv and not release_controller(_ucc) then return false end
 	_session = _session + 1
 	_rejected_session_logged = false
 	local session = _session
@@ -331,16 +325,15 @@ function M.open(ctx)
 	_on_select = type(ctx.on_select) == "function" and ctx.on_select or nil
 
 	-- Singleton: reuse the existing window and just refresh the catalogue.
-	if _wv then
-		if _wv_committed ~= true then
-			if M.close() ~= true then return false end
-		else
-			Logger.info(LOG, "Model browser already open — bringing to front and refreshing.")
-			ui_builder.force_focus(_wv, false, { is_current = function() return is_live(session) end })
-			if not is_live(session) then return false end
-			return inject_catalogue(ctx) == true
-		end
+	if _wv_committed == true then
+		Logger.info(LOG, "Model browser already open — bringing to front and refreshing.")
+		ui_builder.force_focus(_wv, false, { is_current = function() return is_live(session) end })
+		if not is_live(session) then return false end
+		return inject_catalogue(ctx) == true
 	end
+	-- Nothing is committed: retire what a refused close or release left behind.
+	-- close() also refuses an opening made while a controller is being released.
+	if M.close() ~= true then return false end
 
 	Logger.start(LOG, "Opening model browser (backend=%s)…", tostring(ctx.active_backend))
 

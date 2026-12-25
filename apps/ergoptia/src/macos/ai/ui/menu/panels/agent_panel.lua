@@ -325,12 +325,12 @@ local function system_rows(ctx, system, selection)
 	if installed == true then
 		model_rows = ManifestMenu.template_rows("agent_system_model_installed_controls", model_commands, {
 			agent_system_model_ready = function() return parsed ~= nil end,
-			agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
+			agent_system_model_caption = function() return model end,
 		})
 	elseif installed == false then
 		model_rows = ManifestMenu.template_rows("agent_system_model_missing_controls", model_commands, {
 			agent_system_model_ready = function() return parsed ~= nil end,
-			agent_system_model_caption = function() return model or i18n.get("menu.agent.off") end,
+			agent_system_model_caption = function() return model end,
 		})
 	else
 		model_rows = ManifestMenu.template_rows("agent_system_model_controls", model_commands, {
@@ -456,7 +456,7 @@ function M.build(ctx)
 		commands = { agent_mode = function(id) return set_mode(ctx, id) end },
 		state_getters = {
 			[require("settings.engine.keys").KEY.LLM_AGENT_MODE] = function() return ctx.state.llm_agent_mode end,
-			agent_mode_ready = function() return type(ctx.settings_mgr) == "table" and type(ctx.settings_mgr.apply_setting_transaction) == "function" end,
+			agent_mode_ready = function() return type(ctx.settings_mgr.apply_setting_transaction) == "function" end,
 		},
 	}, {
 		[require("settings.engine.keys").LEAF.AGENT_SYSTEM1] = listed(function() return system_rows(ctx, SYSTEMS.agent_system1, selections.agent_system1) end),
