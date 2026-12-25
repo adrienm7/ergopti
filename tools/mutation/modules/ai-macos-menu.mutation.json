@@ -269,6 +269,90 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The stored counts are integers, so above zero and above one differ only at one, which reads \"1\" either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/requirement_operation_registry.lua",
+			"source": "for operation in pairs(pending) do operation.observers[observer] = nil end",
+			"original": "operation.observers[observer] = nil",
+			"replacement": "do end",
+			"reason": "An inactive listener ignores every check, so forgetting to drop the reference only delays collection."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/requirement_operation_registry.lua",
+			"source": "pending = {}",
+			"original": "pending = {}",
+			"replacement": "do end",
+			"reason": "An inactive listener ignores every check, so forgetting to drop the reference only delays collection."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/requirement_operation_registry.lua",
+			"source": "operation.observers[observer] = nil",
+			"original": "operation.observers[observer] = nil",
+			"replacement": "do end",
+			"reason": "An inactive listener ignores every check, so forgetting to drop the reference only delays collection."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/requirement_operation_registry.lua",
+			"source": "pending[operation] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is only walked with pairs, so a false value keeps the same key."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/requirement_operation_registry.lua",
+			"source": "operation.observers[observer] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is only walked with pairs, so a false value keeps the same key."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/requirement_operation_registry.lua",
+			"source": "operations[operation] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is only walked with pairs, so a false value keeps the same key."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/agent_panel.lua",
+			"source": "epochs[key] = (epochs[key] or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Epochs are only compared for equality, so any step that changes the number revokes the same questions."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/agent_panel.lua",
+			"source": "epochs[key] = (epochs[key] or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Epochs are only compared for equality, so any step that changes the number revokes the same questions."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/agent_panel.lua",
+			"source": "epochs[key] = (epochs[key] or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Epochs are only compared for equality, so any step that changes the number revokes the same questions."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/agent_panel.lua",
+			"source": "if not ok then refused_frame = true; error(rows, 0) end",
+			"original": "error(rows, 0)",
+			"replacement": "do end",
+			"reason": "refused_frame already discards the whole menu, whatever the renderer receives."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/agent_panel.lua",
+			"source": "if not ok then refused_frame = true; error(rows, 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "refused_frame already discards the whole menu, whatever the renderer receives."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/agent_panel.lua",
+			"source": "if rows == nil then refused_frame = true; return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "refused_frame already discards the whole menu, whatever the renderer receives."
 		}
 	]
 }
