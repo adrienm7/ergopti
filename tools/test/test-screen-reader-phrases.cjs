@@ -143,6 +143,21 @@ check(
 	sr.landmarkProblems([nested], [footer[1], footer[0]]).length === 1,
 	'nested landmarks keep their order'
 );
+// Orca leaves the role of a region its own heading names to that heading.
+const region = [{ role: 'region', name: 'Settings' }];
+const orcaSays = (phrase, reader = 'orca') => sr.landmarkProblems([phrase], region, reader).length;
+check(orcaSays('leaving region., Settings, heading 2') === 0, 'a region said by its heading');
+check(orcaSays('Settings, heading 2', 'nvda') === 1, 'NVDA always says the region');
+check(orcaSays('Names, heading 2, Settings, button') === 1, 'another heading names no region');
+check(orcaSays('Settings, button') === 1, 'a name without its heading is no region');
+check(
+	sr.landmarkProblems(
+		['main content, Settings, heading 2, a box'],
+		[{ role: 'main', name: '' }, ...region],
+		'orca'
+	).length === 0,
+	'a region that starts its page is said with it'
+);
 check(
 	sr.headingProblems(['One, heading, level 1, Two, heading, level 2'], headings).length === 1,
 	'a heading move announces one heading'

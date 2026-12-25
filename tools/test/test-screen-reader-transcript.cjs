@@ -244,11 +244,17 @@ function fakeReader() {
 	// Orca says « heading 3 » apart from the text: two in a row are two headings, the
 	// same move twice is the end, and a text without its role is asked about.
 	{
-		const { ended } = require('./screen-reader/run.cjs');
+		const { ended, walkMoves } = require('./screen-reader/run.cjs');
 		const { headingIsWhole } = require('./screen-reader/readers.cjs');
 		assert.equal(ended(['Ergo-L', 'heading 3'], 'AZERTY AFNOR, heading 3'), false);
 		assert.equal(ended(['Ergo-L', 'heading 3'], 'Ergo-L, heading 3'), true);
-		assert.equal(ended([], null), true);
+		const walked = async (moves) => {
+			const left = [...moves];
+			return (await walkMoves(async () => left.shift() ?? [], 9)).phrases;
+		};
+		assert.deepEqual(await walked([['main'], [], ['search']]), ['main', 'search']);
+		assert.deepEqual(await walked([['main'], [], [], ['late']]), ['main']);
+		assert.deepEqual(await walked([['a'], ['b', 'c'], ['b', 'c'], ['d']]), ['a', 'b, c']);
 		assert.equal(ended(['No more headings.'], 'One'), true);
 		assert.equal(headingIsWhole(['The comma']), false);
 		assert.equal(headingIsWhole([]), false);
