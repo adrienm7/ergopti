@@ -44,3 +44,24 @@ _TMCB_RepeatedDescriptions() {
 	AssertEqual("Same #2 #2", Labels["d"], "a description that reads like a suffix stays distinct")
 }
 Test("menu counts: repeated section descriptions get distinct labels", _TMCB_RepeatedDescriptions)
+
+_TMCB_EntryOfUntrackedLeaf() {
+	global _MenuRowEntryLeaves, _MenuDispatchTokens, _MenuDispatchTokenCounter
+	Saved := [_MenuRowEntryLeaves, _MenuDispatchTokens, _MenuDispatchTokenCounter]
+	Native := Menu()
+	Native.Add("never registered", (*) => 0)
+	try {
+		_MenuRowEntryLeaves := Map(), _MenuDispatchTokens := Map(), _MenuDispatchTokenCounter := 1
+		Row := Map("entry", MenuRowEntry("one", false))
+		MenuRowEntry_NoteLeaf(Native, Row)
+		AssertEqual(0, _MenuRowEntryLeaves.Count, "an item the dispatcher never registered takes no entry")
+		_MenuRowEntryLeaves[7] := {Token: 1, Entry: Row["entry"]}
+		AssertEqual(0, MenuRowEntry_OfLeaf(7), "a retired item keeps no entry")
+		_MenuDispatchTokens[7] := 1
+		AssertTrue(MenuRowEntry_OfLeaf(7) == Row["entry"], "a live one does")
+	} finally {
+		_MenuRowEntryLeaves := Saved[1], _MenuDispatchTokens := Saved[2], _MenuDispatchTokenCounter := Saved[3]
+		Native.Delete()
+	}
+}
+Test("menu counts: an entry belongs only to a row the tray holds (menu-row-entries)", _TMCB_EntryOfUntrackedLeaf)

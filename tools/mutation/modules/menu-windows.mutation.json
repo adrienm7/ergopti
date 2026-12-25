@@ -11,5 +11,27 @@
 			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
+			"source": "throw ValueError(\"A menu row entry needs its stable key.\", -2)",
+			"original": "-",
+			"replacement": "",
+			"reason": "The offset only picks the caller named in the error; a construction with no key raises either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
+			"source": "throw ValueError(\"A menu row entry needs its stable key.\", -2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The offset only picks the caller named in the error; a construction with no key raises either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
+			"source": "Bytes := Buffer(Size + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One spare byte more in the buffer: the loop reads only the bytes of the key."
+		}
+	]
 }
