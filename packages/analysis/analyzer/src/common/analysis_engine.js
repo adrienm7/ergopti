@@ -4998,7 +4998,8 @@ var LAYOUT_ANALYSIS = (function () {
 					const k = rest % KEY_BASE;
 					if (!top.has(k)) top.set(k, []);
 					const list = top.get(k);
-					if (list.length && list[list.length - 1][0] === id) continue;
+					// The key types twice in this group: listed once.
+					if (list.some(([group]) => group === id)) continue;
 					if (list.length === WORST_GROUPS && list[WORST_GROUPS - 1][1] >= n) continue;
 					list.push([id, n]);
 					list.sort((x, y) => y[1] - x[1] || x[0] - y[0]);
