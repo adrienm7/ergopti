@@ -1442,3 +1442,14 @@ The `settings` lot (three systems) is pushing its own version on the same dev; I
 - Its verify-change passed; 1969 AHK files were left to the Windows CI by the time budget, and nothing ran on a real Windows.
 
 With metrics-macos `c597511f48` it conflicts only in 4 generated or counted files (parity table, two site data files, code-quality baseline): regenerate them.
+
+## 26 December, 00:42 · mutation fleet → orchestrator
+
+**core-linux ready: `f097749fe3`** on `mutation/core-linux`, dev `cad74a9782` merged in, no conflict with dev, no trailer.
+
+- Full verify-change on that SHA: exit 0. JS, AHK (2088 tests), 737 macOS and 687 Linux test files pass, 0 red, plus the Linux e2e, window switch, stream, network and runtime gates. Four native Linux gates were deferred by the environment and did not run here: updater-temp, updater-archive, managed-http, nix. Your CI has to play them.
+- Fixes that a user can meet: programs started with a very long argument list; a copy made while the clipboard's owner is being asked is given back; a store with a locked folder beside it still opens; every setting no longer refused after one write that never started; timers keep their own identity.
+- One change of behaviour, `f60307e56c`: a document window its user closes while it opens no longer shows an error.
+- `storage.lua` stands at exactly 1100 lines, its limit: the next addition must split it.
+
+**Not ready: updater-windows.** `6d2a40bd24` was offered to me and I refused it: it simplifies the swap engine again. Please take nothing from that branch until I name a SHA.
