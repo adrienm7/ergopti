@@ -3311,9 +3311,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/steps/test_toml_canonical_steps.ahk
 #Include unit/core/text/toml/steps/test_toml_editing_steps.ahk
 #Include unit/core/text/toml/steps/test_toml_reading_steps.ahk
-#Include unit/core/text/toml/test_config_file_steps.ahk
-#Include unit/core/text/toml/test_hotstring_files_steps.ahk
-#Include unit/core/text/toml/test_turned_off_count.ahk
+#Include unit/core/text/toml/steps/test_config_file_steps.ahk
+#Include unit/core/text/toml/steps/test_hotstring_files_steps.ahk
+#Include unit/core/text/toml/steps/test_turned_off_count.ahk
 #Include unit/core/timing/test_first_calls.ahk
 #Include unit/core/ui/pages/test_browser_warmup_stories.ahk
 #Include unit/core/ui/pages/test_page_look_steps.ahk

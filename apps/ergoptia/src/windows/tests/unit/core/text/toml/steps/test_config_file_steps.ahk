@@ -1,4 +1,4 @@
-﻿; tests/unit/core/text/toml/test_config_file_steps.ahk
+﻿; tests/unit/core/text/toml/steps/test_config_file_steps.ahk
 
 ; ==============================================================================
 ; MODULE: Configuration File Reads and Writes
@@ -9,8 +9,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
-#Include %A_LineFile%\..\..\..\..\..\unit\core\fs\scratch_folder.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\unit\core\fs\scratch_folder.ahk
 
 ; Texts several lines share.
 class ConfigFileStepPiece {

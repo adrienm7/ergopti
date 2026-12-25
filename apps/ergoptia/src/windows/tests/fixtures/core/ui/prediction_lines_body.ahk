@@ -52,8 +52,9 @@ Marked(Mark, Slot) {
 Tell("awaited by its mark", Marked.Bind("mark", "mark")), Tell("awaited by another mark", Marked.Bind("mark", "…wait")), Tell("awaited by the usual mark", Marked.Bind("", "…wait"))
 for Name, List in Map("none", [], "all", ["", " "], "all but one", ["", "a", ""])
 	Tell("awaited slots, " . Name, _LLM_AllSlotsPlaceholder.Bind(List))
+Colours(Role) => _LLM_SegmentColorHex(Role, 1) . " " . _LLM_SegmentColorHex(Role, 0)
 for Role in ["typed", "corrected", "next"]
-	Tell("colour " . Role, () => _LLM_SegmentColorHex(Role, 1) . " " . _LLM_SegmentColorHex(Role, 0))
+	Tell("colour " . Role, Colours.Bind(Role))
 
 ; Chords, in words.
 for Mods in ["", "none", "alt", "ctrl+alt", " shift + CTRL ", "alt++ctrl", "+", "win"]
