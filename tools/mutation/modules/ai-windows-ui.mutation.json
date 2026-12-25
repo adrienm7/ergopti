@@ -173,6 +173,13 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "if !HasMethod(this.ErrorFn, \"Call\")",
+			"original": "!HasMethod(this.ErrorFn, \"Call\")",
+			"replacement": "(false)",
+			"reason": "The call that follows is inside a try: without a reporter it throws and is discarded, which is what the early return does."
 		}
 	]
 }
