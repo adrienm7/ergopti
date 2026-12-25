@@ -123,6 +123,13 @@ helpers.describe("ZIP writer: exact bytes (engine-zip-writer)", function()
 end)
 
 helpers.describe("ZIP writer: refusals (engine-zip-writer)", function()
+	helpers.it("refuses a name whose first byte is a backslash or a NUL", function()
+		for _, name in ipairs({ "\\a", "\0a" }) do
+			refused(function() local out = build({ { name = name, data = "" } }); return out end,
+				"zip_writer.build: invalid or repeated entry name " .. name)
+		end
+	end)
+
 	helpers.it("refuses a non-string CRC input", function()
 		refused(function() local crc = Zip.crc32(12); return crc end, "zip_writer.crc32: data must be a string")
 	end)
