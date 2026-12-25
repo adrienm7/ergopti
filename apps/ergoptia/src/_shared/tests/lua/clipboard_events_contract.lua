@@ -84,6 +84,21 @@ function M.register(helpers)
 			helpers.assert_eq(tracker.paste(900, "kate")[1].meta.copy_lag_ms, 0, "a clock read before the copy")
 		end)
 
+		helpers.it("clipboard-meta: every field a row carries is listed for storage, and no other", function()
+			local tracker = ClipboardEvents.new({ window_ms = paste_window_ms })
+			local rows = { tracker.copy(0, "firefox")[1] }
+			for at = 1, ClipboardEvents.PASTE_BURST_THRESHOLD do
+				for _, row in ipairs(tracker.paste(at, "kate")) do rows[#rows + 1] = row end
+			end
+			helpers.assert_eq(rows[#rows].kind, "paste_burst")
+			for _, row in ipairs(rows) do
+				local carried, listed = {}, {}
+				for key in pairs(row.meta) do carried[key] = true end
+				for _, key in ipairs(ClipboardEvents.KINDS[row.kind]) do listed[key] = true end
+				helpers.assert_eq(listed, carried, row.kind)
+			end
+		end)
+
 		helpers.it("clipboard-inputs: an unreadable chord is no action, a bad observation is refused", function()
 			helpers.assert_eq(ClipboardEvents.classify_chord(nil, { primary = true }), nil)
 			helpers.assert_eq(ClipboardEvents.classify_chord("v", nil), nil)

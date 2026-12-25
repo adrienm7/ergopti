@@ -57,6 +57,25 @@ function M.register(helpers)
 			helpers.assert_eq(both_sides.mods, { super = true }, "left and right collapse to one modifier")
 		end)
 
+		helpers.it("(physical-position-observation) names each modifier usage, left and right", function()
+			local names = { [0xE0] = "ctrl", [0xE1] = "shift", [0xE2] = "alt", [0xE3] = "super",
+				[0xE4] = "ctrl", [0xE5] = "shift", [0xE6] = "alt", [0xE7] = "super" }
+			for usage, name in pairs(names) do
+				helpers.assert_eq(Observation.facts(press({ modifier(usage) })).mods, { [name] = true }, name .. " " .. usage)
+				helpers.assert_eq(Observation.primary(7, usage, 0), false, "a modifier is never primary " .. usage)
+			end
+			helpers.assert_true(Observation.primary(7, 4, 1), "an odd keycode is a whole keycode")
+		end)
+
+		helpers.it("(physical-position-observation) refuses a press without a readable identity", function()
+			local unnamed = press(); unnamed.device, unnamed.held[1].device = 3, 3
+			helpers.assert_nil(Observation.facts(unnamed), "a device that is not an identifier")
+			local anonymous = press(); anonymous.cookie, anonymous.held[1].cookie = "7", "7"
+			helpers.assert_nil(Observation.facts(anonymous), "a cookie that is not a number")
+			local foreign = press({ modifier(0xE0, { keyboard_type = 41 }) })
+			helpers.assert_nil(Observation.facts(foreign))
+		end)
+
 		helpers.it("(physical-position-observation) refuses a press it cannot prove", function()
 			helpers.assert_nil(Observation.facts(nil))
 			helpers.assert_nil(Observation.facts(setmetatable(press(), {})), "a press with a metatable is not closed")
