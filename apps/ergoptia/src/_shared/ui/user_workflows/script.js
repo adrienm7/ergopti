@@ -290,7 +290,8 @@ function renderEditor() {
 function adoptEditedCommand(owner) {
 	const workflow = current();
 	const runs = owner.kind === 'shell' || owner.kind === 'run_action';
-	if (!runs || workflow.origin !== 'import' || !StepValue.needsApproval([owner], _catalogue))
+	// A late edit can arrive after its workflow was deleted.
+	if (!runs || workflow?.origin !== 'import' || !StepValue.needsApproval([owner], _catalogue))
 		return;
 	workflow.origin = 'local';
 	document.getElementById('import-banner').hidden = true;
