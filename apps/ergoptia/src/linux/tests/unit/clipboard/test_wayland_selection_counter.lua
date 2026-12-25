@@ -114,7 +114,9 @@ h.describe("Wayland clipboard counter", function()
 			end)
 		end
 	end)
+end)
 
+h.describe("Wayland clipboard counter: a watcher that ended", function()
 	h.it("stops counting when the watcher no longer runs", function()
 		with_watcher({}, function(world)
 			local running = true

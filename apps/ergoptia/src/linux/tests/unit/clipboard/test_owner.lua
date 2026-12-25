@@ -65,7 +65,7 @@ end
 
 --- The child's command line up to its arguments.
 local function child()
-	return SystemCommands.fill("@{timeout}") .. " 3 '/run time/luajit' '" .. Paths.driver_root() .. "/clipboard/adapters/owner_worker.lua' "
+	return SystemCommands.fill("@{timeout}") .. " 3 '/run time/luajit' '" .. Paths.driver_root() .. "/" .. ("clipboard.adapters.owner_worker"):gsub("%.", "/") .. ".lua' "
 end
 
 h.describe("clipboard owner availability", function()

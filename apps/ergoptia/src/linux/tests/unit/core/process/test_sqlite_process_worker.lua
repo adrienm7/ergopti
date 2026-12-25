@@ -14,7 +14,7 @@ if not pcall(require, "ffi") then return end
 local real = require("ffi")
 local run = require("tests.support.core.network.probe_script").run
 
-local SCRIPT = "/opt/driver/core/process/adapters/sqlite_process_worker.lua"
+local SCRIPT = "/opt/driver/" .. ("core.process.adapters.sqlite_process_worker"):gsub("%.", "/") .. ".lua"
 local ADMISSION, PROGRAMS = "core.fs.engine.private_sqlite_file", "settings.engine.preferences.owned_programs"
 
 --- Starts the launcher as a program.

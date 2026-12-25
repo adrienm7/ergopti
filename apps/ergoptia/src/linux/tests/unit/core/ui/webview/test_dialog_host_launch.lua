@@ -13,7 +13,7 @@ local run = require("tests.support.core.network.probe_script").run
 local Host = require("core.ui.ui.dialog_host")
 
 local PATHS = "core.fs.engine.paths"
-local SCRIPT = "/core/ui/ui/dialog_host.lua"
+local SCRIPT = "/" .. ("core.ui.ui.dialog_host"):gsub("%.", "/") .. ".lua"
 local UNREADABLE = "ergopti dialog: the --text-file cannot be read and removed\n"
 
 --- Starts the host as the program at a path, on a request it must refuse unopened.

@@ -29,7 +29,7 @@ local function native(changes)
 		fs_stat = function(path) if path == PROGRAM then return { type = "file", mode = 493 } end end,
 		kill = function(pid, signal)
 			world.kills[#world.kills + 1] = { pid, signal }
-			if world.kill_refused then return nil, "EPERM: refused", "EPERM" end
+			if world.refused then return nil, "EPERM: refused", "EPERM" end
 			if not world.alive then return nil, "ESRCH: gone", "ESRCH" end
 			return 0
 		end,
@@ -163,11 +163,11 @@ h.describe("program runner: when it is over", function()
 	end)
 
 	h.it("(program-runner) asks the group again while the system refuses to tell", function()
-		local world = native({ kill_refused = true })
+		local world = native({ refused = true })
 		local handle = started(world)
 		world.exit(0, 0)
 		h.assert_eq({ handle.isSettled(), world.closes }, { false, 0 })
-		world.kill_refused = false
+		world.refused = false
 		finish(world, 0, 0)
 		h.assert_eq(handle.isSettled(), true)
 	end)
@@ -230,7 +230,7 @@ h.describe("program runner: ending it", function()
 		local kills = #world.kills
 		world.exit(0, 0)
 		h.assert_eq({ handle.isSettled(), #world.kills }, { true, kills })
-		world = native({ kill_refused = true })
+		world = native({ refused = true })
 		handle = started(world)
 		h.assert_eq({ handle.terminate() }, { false, "refused" })
 	end)
