@@ -151,15 +151,37 @@ function M.resolve(config, default_for, report)
 	return { choice = choice, apps = copy }
 end
 
---- The stored entry of an application (none for no identity), whatever case it was written in on an
---- OS whose identities ignore case.
-local function stored_entry(settings, platform, key)
-	if settings.apps[key] ~= nil then return key, settings.apps[key] end
-	if platform == "macos" then return nil end
-	for app, choice in pairs(settings.apps) do
-		if app:lower() == key then return app, choice end
+--- What a table by application holds for one, whatever case it was written in
+--- on an OS whose identities ignore case.
+--- @param apps table identity -> value.
+--- @param platform string
+--- @param app any The application's identity.
+--- @return any value nil for no identity or no entry.
+function M.stored(apps, platform, app)
+	local key = M.app_key(platform, app)
+	if key == nil then return nil end
+	if apps[key] ~= nil then return apps[key] end
+	for name, value in pairs(apps) do
+		if M.app_key(platform, name) == key then return value end
 	end
 	return nil
+end
+
+--- A table by application after one's value changes, every spelling of it replaced.
+--- @param apps table identity -> value.
+--- @param platform string
+--- @param app any The application's identity.
+--- @param value any|nil nil removes the application.
+--- @return table|nil apps A new table; nil for no identity.
+function M.replaced(apps, platform, app, value)
+	local key = M.app_key(platform, app)
+	if key == nil then return nil end
+	local result = {}
+	for name, kept in pairs(apps) do
+		if M.app_key(platform, name) ~= key then result[name] = kept end
+	end
+	result[key] = value
+	return result
 end
 
 --- The choice in force for an application.
@@ -169,7 +191,7 @@ end
 --- @return string choice
 --- @return boolean overridden True when the application has its own choice.
 function M.choice_for(settings, platform, app)
-	local _, choice = stored_entry(settings, platform, M.app_key(platform, app))
+	local choice = M.stored(settings.apps, platform, app)
 	if choice ~= nil then return choice, true end
 	return settings.choice, false
 end
@@ -190,16 +212,9 @@ end
 --- @param choice string|nil Its own choice; nil to follow the global choice again.
 --- @return table apps A new table.
 function M.apps_with(settings, platform, app, choice)
-	local key = M.app_key(platform, app)
-	if key == nil then error("An application identity is required to set its game keys.") end
 	if choice ~= nil and not M.valid_choice(choice) then error("Not a game-key choice: " .. tostring(choice)) end
-	local stored = stored_entry(settings, platform, key)
-	local apps = {}
-	for name, value in pairs(settings.apps) do
-		if name ~= stored then apps[name] = value end
-	end
-	apps[key] = choice
-	return apps
+	return M.replaced(settings.apps, platform, app, choice)
+		or error("An application identity is required to set its game keys.")
 end
 
 --- The leaves a menu choice writes: the global choice when app is nil, else

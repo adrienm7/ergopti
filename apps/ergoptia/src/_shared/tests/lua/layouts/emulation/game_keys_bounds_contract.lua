@@ -124,6 +124,15 @@ local function app_cases(helpers)
 		helpers.assert_eq(select(2, GameKeys.choice_for(settings, "linux", nil)), false)
 	end)
 
+	-- The user wrote the game by hand beside the menu's own entry.
+	helpers.it("forgets a game under every spelling its OS takes for one", function()
+		local settings = { choice = "physical", apps = { ["Game.exe"] = "letters", ["game.exe"] = "letters", b = "letters" } }
+		helpers.assert_eq(GameKeys.apps_with(settings, "linux", "GAME.EXE", nil), { b = "letters" })
+		helpers.assert_eq(GameKeys.apps_with(settings, "macos", "Game.exe", nil), { ["game.exe"] = "letters", b = "letters" })
+		helpers.assert_eq(GameKeys.apps_with(settings, "linux", "Game.exe", "physical"), { ["game.exe"] = "physical", b = "letters" })
+		helpers.assert_nil(GameKeys.replaced(settings.apps, "linux", " ", "letters"))
+	end)
+
 	helpers.it("logs one error for a choice the menu may not write", function()
 		local Logger = require("core.logger.engine.shim")
 		local settings = { choice = "physical", apps = {} }

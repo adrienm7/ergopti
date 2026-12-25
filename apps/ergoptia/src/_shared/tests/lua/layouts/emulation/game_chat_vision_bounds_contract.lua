@@ -63,7 +63,7 @@ local function resolve_cases(helpers)
 		local low, high = presets()[1], presets()[#presets()]
 		local stored = { game = ref() }
 		local reports = {}
-		local function report(segments) reports[#reports + 1] = table.concat(segments, ".") end
+		local function report(segments, detail) reports[#reports + 1] = table.concat(segments, ".") .. ": " .. detail end
 		for _, interval in ipairs({ low, high }) do
 			local settings = Vision.resolve({ layout = { game_chat_vision = stored,
 				game_chat_vision_interval_ms = interval } }, default_for, report)
@@ -77,7 +77,7 @@ local function resolve_cases(helpers)
 			reports = {}
 			local settings = Vision.resolve({ layout = { game_chat_vision_interval_ms = interval } }, default_for, report)
 			helpers.assert_eq(settings.interval_ms, 1234)
-			helpers.assert_eq(reports[1], "layout.game_chat_vision_interval_ms")
+			helpers.assert_eq(reports[1], "layout.game_chat_vision_interval_ms: the value is not one of the intervals")
 			helpers.assert_eq(Vision.resolve({ layout = { game_chat_vision_interval_ms = interval } },
 				default_for).interval_ms, 1234)
 		end
@@ -90,8 +90,8 @@ local function resolve_cases(helpers)
 		for _, apps in ipairs({ "apps", { [""] = ref() }, { [1] = ref() }, { game = ref({ x = 2 }) } }) do
 			local reports = {}
 			local settings = Vision.resolve({ layout = { game_chat_vision = apps } }, default_for,
-				function(segments) reports[#reports + 1] = table.concat(segments, ".") end)
-			helpers.assert_eq(reports[1], "layout.game_chat_vision")
+				function(segments, detail) reports[#reports + 1] = table.concat(segments, ".") .. ": " .. detail end)
+			helpers.assert_eq(reports[1], "layout.game_chat_vision: the table holds something other than games to references")
 			helpers.assert_nil(next(settings.apps))
 			helpers.assert_nil(next(Vision.resolve({ layout = { game_chat_vision = apps } }, default_for).apps))
 		end
@@ -135,8 +135,11 @@ local function write_cases(helpers)
 		values = Vision.write_values(settings, "macos", "Game.exe", nil)["layout.game_chat_vision"]
 		helpers.assert_nil(values["Game.exe"])
 		helpers.assert_true(values.other == two)
-		helpers.assert_eq(pcall(Vision.write_values, settings, "linux", " ", new), false)
-		helpers.assert_eq(pcall(Vision.write_values, settings, "linux", "a", ref({ x = 2 })), false)
+		for _, case in ipairs({ { " ", new, "required to set its chat reference" }, { "a", ref({ x = 2 }), "Not a chat reference" } }) do
+			local written, reason = pcall(Vision.write_values, settings, "linux", case[1], case[2])
+			helpers.assert_eq(written, false)
+			helpers.assert_contains(tostring(reason), case[3])
+		end
 	end)
 
 	helpers.it("publishes a reference, or refuses it with one error", function()
@@ -150,7 +153,9 @@ local function write_cases(helpers)
 		helpers.assert_eq(#published, 1)
 		helpers.assert_eq(errors[1], "tag")
 		helpers.assert_eq(Vision.image_name("linux", "My Game!.exe"), "my_game_.exe.png")
-		helpers.assert_eq(pcall(Vision.image_name, "linux", " "), false)
+		local named, reason = pcall(Vision.image_name, "linux", " ")
+		helpers.assert_eq(named, false)
+		helpers.assert_contains(tostring(reason), "required to name its chat reference")
 		helpers.assert_eq(Vision.FOLDER, "game_chat")
 		helpers.assert_eq(Vision.TEMPLATE_ID, "chat")
 	end)
@@ -293,8 +298,14 @@ local function tracker_cases(helpers)
 		helpers.assert_eq(result.stop, "capture_empty")
 		helpers.assert_eq(tracker.refused, "capture_empty")
 		helpers.assert_eq(tracker.seen, 0)
-		helpers.assert_eq(pcall(Vision.observe, tracker, Chat.GAME, nil, 1000, LIMITS), false)
-		for _, interval in ipairs({ 0, -1, "1" }) do helpers.assert_eq(pcall(Vision.new, interval), false) end
+		local observed, reason = pcall(Vision.observe, tracker, Chat.GAME, nil, 1000, LIMITS)
+		helpers.assert_eq(observed, false)
+		helpers.assert_contains(tostring(reason), "needs its outcome")
+		for _, interval in ipairs({ 0, -1, "1" }) do
+			local built, refusal = pcall(Vision.new, interval)
+			helpers.assert_eq(built, false)
+			helpers.assert_contains(tostring(refusal), "needs its interval")
+		end
 		helpers.assert_eq(pcall(Vision.new, 1), true)
 	end)
 

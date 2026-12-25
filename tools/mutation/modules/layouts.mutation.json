@@ -2193,6 +2193,13 @@
 			"reason": "Without any modifier both sides read level 1, since the base mapping was just asserted, so it never differs."
 		},
 		{
+			"file": "{ergoptia.shared}/layouts/engine/emulation/game_chat.lua",
+			"source": "local LOG = \"layouts.game_chat\"",
+			"original": "\"layouts.game_chat\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
 			"file": "{ergoptia.shared}/layouts/engine/emulation/game_keys.lua",
 			"source": "local LOG = \"layouts.game_keys\"",
 			"original": "\"layouts.game_keys\"",

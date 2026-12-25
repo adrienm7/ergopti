@@ -67,7 +67,7 @@ function M.limits(timings)
 end
 
 local function fraction(value, positive)
-	if type(value) ~= "number" or value ~= value or value < 0 or value > 1 then return false end
+	if type(value) ~= "number" or value ~= value or value < 0 then return false end
 	return not positive or value > 0
 end
 
@@ -140,14 +140,7 @@ end
 --- @param app string|nil
 --- @return table|nil ref
 function M.ref_for(settings, platform, app)
-	local key = GameKeys.app_key(platform, app)
-	if key == nil then return nil end
-	if settings.apps[key] ~= nil then return settings.apps[key] end
-	if platform == "macos" then return nil end
-	for name, ref in pairs(settings.apps) do
-		if name:lower() == key then return ref end
-	end
-	return nil
+	return GameKeys.stored(settings.apps, platform, app)
 end
 
 --- Saves or removes a game's chat reference through a driver's publisher:
@@ -176,16 +169,9 @@ end
 --- @param ref table|nil nil removes the game's reference.
 --- @return table values path -> value
 function M.write_values(settings, platform, app, ref)
-	local key = GameKeys.app_key(platform, app)
-	if key == nil then error("A game identity is required to set its chat reference.") end
 	if ref ~= nil and not M.valid_ref(ref) then error("Not a chat reference.") end
-	local apps = {}
-	for name, value in pairs(settings.apps) do
-		if (platform == "macos" and name ~= key) or (platform ~= "macos" and name:lower() ~= key) then
-			apps[name] = value
-		end
-	end
-	if ref ~= nil then apps[key] = ref end
+	local apps = GameKeys.replaced(settings.apps, platform, app, ref)
+		or error("A game identity is required to set its chat reference.")
 	return { [KEY.LAYOUT_GAME_CHAT_VISION] = apps }
 end
 
@@ -207,8 +193,7 @@ end
 --- @return table|nil ref nil when the region is not inside the window.
 --- @return string|nil reason
 function M.ref_of_selection(selection, frame, image)
-	if type(selection) ~= "table" or type(frame) ~= "table" or frame.width <= 0 or frame.height <= 0
-		or selection.width <= 0 or selection.height <= 0 then
+	if type(selection) ~= "table" or type(frame) ~= "table" or selection.width <= 0 or selection.height <= 0 then
 		return nil, M.REASON_OUTSIDE_WINDOW
 	end
 	if selection.x < frame.x or selection.y < frame.y or selection.x + selection.width > frame.x + frame.width
@@ -233,7 +218,7 @@ end
 --- @return table|nil rect { x, y, width, height } in whole pixels.
 --- @return string|nil reason
 function M.region(ref, frame, limits)
-	if type(frame) ~= "table" or frame.width <= 0 or frame.height <= 0 then return nil, M.REASON_OUTSIDE_WINDOW end
+	if type(frame) ~= "table" then return nil, M.REASON_OUTSIDE_WINDOW end
 	local margin_x = math.floor(ref.width * frame.width * 0.25 + 0.5)
 	local margin_y = math.floor(ref.height * frame.height * 0.25 + 0.5)
 	local left = math.max(frame.x, math.floor(frame.x + ref.x * frame.width + 0.5) - margin_x)
@@ -331,7 +316,7 @@ end
 function M.next_delay(tracker, elapsed_ms, limits)
 	if elapsed_ms > limits.budget_ms then
 		tracker.interval_ms = math.min(tracker.interval_ms * 2, limits.max_interval_ms)
-	elseif tracker.interval_ms > tracker.base_ms then
+	else
 		tracker.interval_ms = math.max(tracker.base_ms, math.floor(tracker.interval_ms / 2))
 	end
 	return tracker.interval_ms

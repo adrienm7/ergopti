@@ -174,17 +174,6 @@ function M.resolve(config, default_for, report)
 	return { default_keys = defaults, apps = copy, resync_key = resync }
 end
 
---- The stored entry of a game, whatever case it was written in on an OS whose
---- identities ignore case.
-local function stored_entry(settings, platform, key)
-	if settings.apps[key] ~= nil then return key, settings.apps[key] end
-	if platform == "macos" then return nil, nil end
-	for app, codes in pairs(settings.apps) do
-		if app:lower() == key then return app, codes end
-	end
-	return nil, nil
-end
-
 --- The chat keys of a game.
 --- @param settings table M.resolve's result.
 --- @param platform string "windows", "macos" or "linux".
@@ -192,11 +181,8 @@ end
 --- @return table codes
 --- @return boolean own True when the game has its own keys.
 function M.keys_for(settings, platform, app)
-	local key = GameKeys.app_key(platform, app)
-	if key ~= nil then
-		local _, codes = stored_entry(settings, platform, key)
-		if codes ~= nil then return codes, true end
-	end
+	local codes = GameKeys.stored(settings.apps, platform, app)
+	if codes ~= nil then return codes, true end
 	return settings.default_keys, false
 end
 
@@ -208,17 +194,11 @@ end
 --- @param codes table|nil
 --- @return table|nil values path -> value; nil for a refused edit (logged).
 function M.write_values(settings, platform, app, codes)
-	local key = GameKeys.app_key(platform, app)
-	if key == nil or (codes ~= nil and not M.valid_keys(codes)) then
+	local apps = GameKeys.replaced(settings.apps, platform, app, codes)
+	if apps == nil or (codes ~= nil and not M.valid_keys(codes)) then
 		Logger.error(LOG, "Refused chat keys for %s.", tostring(app))
 		return nil
 	end
-	local stored = stored_entry(settings, platform, key)
-	local apps = {}
-	for name, value in pairs(settings.apps) do
-		if name ~= stored then apps[name] = value end
-	end
-	if codes ~= nil then apps[key] = codes end
 	return { [KEY.LAYOUT_GAME_CHAT_KEYS] = apps }
 end
 
@@ -232,10 +212,7 @@ function M.app_listed(list, platform, app)
 	local key = GameKeys.app_key(platform, app)
 	if key == nil or type(list) ~= "table" then return false end
 	for _, entry in ipairs(list) do
-		if type(entry) == "string" then
-			local stored = GameKeys.app_key(platform, entry)
-			if stored == key then return true end
-		end
+		if GameKeys.app_key(platform, entry) == key then return true end
 	end
 	return false
 end
