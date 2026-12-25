@@ -141,10 +141,33 @@ function unrecordedNeighbours({ scans }, beside) {
 		.map(([file]) => file);
 }
 
+/**
+ * What an entry leaves out, whole: a file added beside those it holds loads modules
+ * of its own, which one pass alone left to the guard.
+ * @param {{scans: string[]}} entry What a check reads.
+ * @param {{source: string}[]} sources Sources of its check.
+ * @param {{addedModules: (file: string) => string[], beside: Map<string, string[]>}} branch
+ *   From createAddedModules and addedBeside.
+ * @returns {string[]} Repo-relative paths.
+ */
+function unrecorded({ scans }, sources, { addedModules, beside }) {
+	const missing = [];
+	for (;;) {
+		const held = { scans: [...scans, ...missing] };
+		const more = [
+			...unrecordedModules(held, sources, addedModules),
+			...unrecordedNeighbours(held, beside)
+		];
+		if (more.length === 0) return missing;
+		missing.push(...new Set(more));
+	}
+}
+
 module.exports = {
 	addedBeside,
 	createAddedModules,
 	modulesOf,
+	unrecorded,
 	unrecordedModules,
 	unrecordedNeighbours
 };
