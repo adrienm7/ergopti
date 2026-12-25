@@ -135,4 +135,13 @@ return {
 	"tests.unit.platform.input.test_modifier_custody_behaviour_contract",
 	"tests.unit.platform.input.test_modifier_custody_channel_behaviour_contract",
 	"tests.unit.platform.input.test_send_input_behaviour_contract",
+	"tests.unit.platform.input.devices.test_keysym_alphabet",
+	"tests.unit.platform.input.uinput_writer.test_kernel_source_issuer",
+	"tests.unit.platform.focus.compositor_focus.test_desktop_endings",
+	"tests.unit.platform.focus.compositor_focus.test_worker_start",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_due_holds",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_key_callbacks",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_layer_pointer_custody",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_lost_sources",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_ordered_journal",
 }
