@@ -66,8 +66,7 @@ local M = {}
 
 --- Returns true when the table `t` looks like a 1-based dense numeric array.
 local function is_array_like(t)
-	local n = 0
-	for _ in pairs(t) do n = n + 1 end
+	local n = TableUtil.count(t)
 	if n == 0 then return false end -- Empty table → treat as map
 	-- As many slots as keys: any other key leaves one of them empty.
 	for i = 1, n do
