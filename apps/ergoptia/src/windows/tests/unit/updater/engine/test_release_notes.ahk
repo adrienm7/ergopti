@@ -19,6 +19,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\..\support\updater\scripted_request.ahk
+
 _URN_SeedKeepsTheBodyAsData() {
 	Body := "</script><script>window.auditCanary=1</script> " . '"quoted" \ ' . Chr(0x2028) . "é"
 	Seed := _Updater_ReleaseNotesSeed(Body, "session-token")
@@ -43,21 +45,22 @@ _URN_BridgeAcceptsOnlyTheSessionOpenUrl() {
 	PaneSource := "https://ergopti.releasenotes/ui/release_notes/index.html?cb=1"
 	Url := "https://github.com/adrienm7/ergopti/pull/1"
 	Opened := []
-	OpenFn := (Target, *) => Opened.Push(Target)
+	Bridge(Arguments*) => UpdaterDoubles_With([[_Updater_OpenManualUrl, (Resolve, *) => Opened.Push(Resolve())]],
+		() => _Updater_OnReleaseNotesMessage(Arguments*))
 	Good := '{"action":"open_url","url":"' . Url . '","session":"s1"}'
 
-	_Updater_OnReleaseNotesMessage(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource . "x", Good), OpenFn)
+	Bridge(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource . "x", Good))
 	AssertEqual(0, Opened.Length, "a message from another document must be ignored")
-	_Updater_OnReleaseNotesMessage(PaneSource, "s1", 0,
-		_URN_FakeArgs(PaneSource, '{"action":"open_url","url":"' . Url . '","session":"s2"}'), OpenFn)
+	Bridge(PaneSource, "s1", 0,
+		_URN_FakeArgs(PaneSource, '{"action":"open_url","url":"' . Url . '","session":"s2"}'))
 	AssertEqual(0, Opened.Length, "a message with another session must be ignored")
-	_Updater_OnReleaseNotesMessage(PaneSource, "s1", 0,
-		_URN_FakeArgs(PaneSource, '{"action":"fetch","url":"' . Url . '","session":"s1"}'), OpenFn)
+	Bridge(PaneSource, "s1", 0,
+		_URN_FakeArgs(PaneSource, '{"action":"fetch","url":"' . Url . '","session":"s1"}'))
 	AssertEqual(0, Opened.Length, "an action other than open_url must be ignored")
-	_Updater_OnReleaseNotesMessage(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource, "not json"), OpenFn)
+	Bridge(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource, "not json"))
 	AssertEqual(0, Opened.Length, "an unreadable message must be ignored")
 
-	_Updater_OnReleaseNotesMessage(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource, Good), OpenFn)
+	Bridge(PaneSource, "s1", 0, _URN_FakeArgs(PaneSource, Good))
 	AssertEqual(1, Opened.Length, "the session's open_url must reach the manual URL opener")
 	AssertEqual(Url, Opened.Length ? Opened[1] : "", "the opener must receive the clicked URL")
 }

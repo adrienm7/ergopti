@@ -1,0 +1,329 @@
+﻿; tests/unit/updater/engine/test_config_backup_files.ahk
+
+; ==============================================================================
+; MODULE: Configuration Backup File Tests
+; DESCRIPTION:
+; The backup of the user's settings on real files of a temporary folder: what is
+; copied and listed, what a failure leaves behind, which backup is offered and
+; what putting it back changes. A backup that is not whole is never used.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+#Include %A_LineFile%\..\..\..\..\support\updater\scripted_request.ahk
+
+
+
+
+
+; ==============================
+; ==============================
+; ======= 1/ The fixture =======
+; ==============================
+; ==============================
+
+; Runs Fn(Folder, Rules) with an empty temporary settings folder.
+_UpdBkf_With(Fn) {
+	static Sequence := 0
+	Sequence += 1
+	Root := A_Temp . "\updater_backup_" . DllCall("GetCurrentProcessId", "UInt") . "_" . A_TickCount . "_" . Sequence
+	try {
+		DirCreate(Root . "\settings")
+		Fn.Call(Root . "\settings", ConfigBackup_Rules())
+	} finally {
+		if DirExist(Root)
+			DirDelete(Root, true)
+	}
+}
+
+_UpdBkf_Write(Path, Text) {
+	SplitPath(Path, , &Dir)
+	DirCreate(Dir)
+	if FileExist(Path)
+		FileDelete(Path)
+	FileAppend(Text, Path, "UTF-8-RAW")
+}
+
+; A clock stopped at one second of the same day.
+_UpdBkf_Clock(Second := 0) => () => Map("stamp", Format("20260102-0304{:02}", Second),
+	"iso", Format("2026-01-02T03:04:{:02}Z", Second))
+
+_UpdBkf_Join(List) {
+	Text := ""
+	for Item in List
+		Text .= (Text == "" ? "" : " ") . Item
+	return Text
+}
+
+; What Fn refuses with, "" when it returns.
+_UpdBkf_Refusal(Fn) {
+	try Fn.Call()
+	catch Error as Refusal
+		return Refusal.Message
+	return ""
+}
+
+
+
+
+
+; =========================
+; =========================
+; ======= 2/ Saving =======
+; =========================
+; =========================
+
+_UpdBkf_Saved(Folder, Rules) {
+	for Name in ["config.toml", "B.JSON", "notes.txt", ".toml", "sub\a.toml", "sub\metrics\kept.toml", "sub\deep\c.json",
+		"metrics\counts.toml", "Backups\old\config\config.toml"]
+		_UpdBkf_Write(Folder . "\" . Name, Name)
+	Record := 0
+	Log := UpdaterLog_Of(() => Record := ConfigBackup_Create(Folder, "pre_install", "v1/2 é", "1.0", Rules, _UpdBkf_Clock()))
+	Path := Folder . "\backups\pre-install-20260102-030400-v12"
+	AssertEqual("[START] [ConfigBackup] Backing up the configuration (pre_install)…`n"
+		. "[SUCCESS] [ConfigBackup] Configuration backed up to " . Path . " (5 file(s)).`n", Log)
+	AssertEqual("pre-install-20260102-030400-v12", Record["id"], "a tag's odd characters stay out of the folder name")
+	AssertEqual(Path, Record["path"])
+	AssertEqual("pre_install 2026-01-02T03:04:00Z v1/2 é 1.0", Record["kind"] . " " . Record["created_at"] . " " . Record["tag"]
+		. " " . Record["from_version"])
+	Files := Record["files"]
+	AssertEqual(5, Files.Length)
+	Seen := Map(), Seen.CaseSense := "Off"
+	Listed := ""
+	for File in Files {
+		Seen[File] := true
+		AssertEqual(StrReplace(File, "/", "\"), FileRead(Path . "\config\" . StrReplace(File, "/", "\"), "UTF-8"), "the bytes")
+		Listed .= (A_Index > 1 ? "," : "") . '{"root":"config","path":"' . File . '"}'
+	}
+	for File in ["config.toml", "B.JSON", "sub/a.toml", "sub/metrics/kept.toml", "sub/deep/c.json"]
+		AssertTrue(Seen.Has(File), "saved: " . File)
+	AssertEqual('{"schema_version":1,"id":"' . Record["id"] . '","kind":"pre_install","created_at":"2026-01-02T03:04:00Z",'
+		. '"tag":"v1/2 é","from_version":"1.0","files":[' . Listed . "]}", FileRead(Path . "\backup.json", "UTF-8"))
+	Plain := ConfigBackup_Create(Folder, "pre_restore")
+	AssertTrue(RegExMatch(Plain["id"], "^pre-restore-\d{8}-\d{6}$") > 0, "without a tag: " . Plain["id"])
+	AssertEqual("", Plain["tag"] . Plain["from_version"])
+	AssertEqual(5, Plain["files"].Length, "earlier backups are not saved again")
+	AssertEqual("Unknown configuration backup kind 'other'.",
+		_UpdBkf_Refusal(() => ConfigBackup_Create(Folder, "other", , , Rules)))
+}
+Test("Settings backup: every settings file is copied and listed (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Saved))
+
+_UpdBkf_Links(Folder, Rules) {
+	_UpdBkf_Write(Folder . "\config.toml", "a")
+	_UpdBkf_Write(Folder . "\linked\b.toml", "b")
+	_UpdBkf_Write(Folder . "\sub\linked\c.toml", "c")
+	_UpdBkf_Write(Folder . "\sub\d.toml", "d")
+	Files := 0
+	IsLink(Path) => RegExMatch(Path, "\\linked$") > 0
+	Log := UpdaterLog_Of(() => UpdaterDoubles_With([[FSIsReparsePoint, IsLink]], () => Files := _ConfigBackup_Walk(Folder, Rules)))
+	AssertEqual("config.toml sub/d.toml", _UpdBkf_Join(Files))
+	AssertEqual("[WARNING] [ConfigBackup] Backup skips '" . Folder . "\linked': a link is never walked.`n"
+		. "[WARNING] [ConfigBackup] Backup skips '" . Folder . "\sub\linked': a link is never walked.`n", Log)
+}
+Test("Settings backup: a link is never followed (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Links))
+
+_UpdBkf_NotSaved(Folder, Rules) {
+	_UpdBkf_Write(Folder . "\config.toml", "a")
+	Save(Second) => ConfigBackup_Create(Folder, "pre_install", , , Rules, _UpdBkf_Clock(Second))
+	Path(Second) => Folder . "\backups\pre-install-20260102-0304" . Format("{:02}", Second)
+	Without(Fn, Second) => _UpdBkf_Refusal(() => UpdaterDoubles_With([[Fn, (*) => false]], () => Save(Second)))
+	AssertEqual("Configuration backup failed copying 'config.toml' to '" . Path(1) . "\config\config.toml'.",
+		Without(FSCopyCreateVerified, 1))
+	AssertEqual("Configuration backup failed writing its manifest in '" . Path(2) . "'.", Without(FSWriteCreateDurable, 2))
+	AssertEqual("Configuration backup failed verifying its manifest.", Without(FSUtf8ExactMatches, 3))
+	AssertFalse(FileExist(Path(1) . "\backup.json"), "a backup cut short has no list")
+	AssertFalse(FileExist(Path(2) . "\backup.json"))
+	Unreadable(*) {
+		throw Error("the disk is busy")
+	}
+	AssertEqual("Configuration backup failed verifying its manifest.",
+		_UpdBkf_Refusal(() => UpdaterDoubles_With([[FSUtf8ExactMatches, Unreadable]], () => Save(4))))
+	AssertEqual("the disk is busy",
+		_UpdBkf_Refusal(() => UpdaterDoubles_With([[FSListDirectoryStrict, Unreadable]], () => Save(5))))
+}
+Test("Settings backup: one that is not whole is a failure (config-backup-files)", () => _UpdBkf_With(_UpdBkf_NotSaved))
+
+_UpdBkf_Names(Folder, Rules) {
+	Saves := Folder . "\saves"
+	DirCreate(Saves)
+	Next() => _ConfigBackup_NextId(Saves, "a")
+	AssertEqual("a", Next())
+	for Name in ["ab", "b-7", "a-", "a-x", "a-07", "a-0", "a-3x", "ab-9"]
+		DirCreate(Saves . "\" . Name)
+	AssertEqual("a", Next(), "other names leave the first one free")
+	DirCreate(Saves . "\A")
+	AssertEqual("a-2", Next())
+	FileAppend("x", Saves . "\a-4")
+	DirCreate(Saves . "\a-2")
+	AssertEqual("a-5", Next(), "a file takes a number as a folder does")
+	DirDelete(Saves . "\A")
+	AssertEqual("a-5", Next(), "and a number once passed is not used again")
+	DirCreate(Saves . "\a-9223372036854775807")
+	AssertEqual("Configuration backup collision counter cannot be incremented.", _UpdBkf_Refusal(Next))
+	DirCreate(Saves . "\a-9223372036854775808")
+	AssertEqual("Configuration backup collision counter exceeds the supported Integer range.", _UpdBkf_Refusal(Next))
+}
+Test("Settings backup: each one has a name of its own (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Names))
+
+
+
+
+
+; ===================================
+; ===================================
+; ======= 3/ Finding the last =======
+; ===================================
+; ===================================
+
+; The stored list with one change is no backup any more.
+_UpdBkf_Lists(Folder, Rules) {
+	_UpdBkf_Write(Folder . "\a.toml", "a"), _UpdBkf_Write(Folder . "\b.toml", "b")
+	Saved := ConfigBackup_Create(Folder, "pre_install", "t", "f", Rules, _UpdBkf_Clock())
+	Id := Saved["id"], List := Saved["path"] . "\backup.json"
+	Text := FileRead(List, "UTF-8")
+	Read(Name := Id) => _ConfigBackup_Load(Folder, Name, Rules)
+	Record := Read()
+	AssertEqual(Id . " " . Saved["path"] . " pre_install 2026-01-02T03:04:00Z t f a.toml b.toml", Record["id"] . " " . Record["path"]
+		. " " . Record["kind"] . " " . Record["created_at"] . " " . Record["tag"] . " " . Record["from_version"] . " "
+		. _UpdBkf_Join(Record["files"]))
+	Row := '{"root":"config","path":"a.toml"}'
+	for Pair in [['"schema_version":1,', ""], ['"schema_version":1,', '"schema_version":2,'], ['"schema_version":1,', '"schema_version":true,'],
+		['"id":"' . Id . '",', ""], ['"id":"' . Id, '"id":"x'], ['"kind":"pre_install",', ""], ['"kind":"pre_install"', '"kind":"other"'],
+		['"tag":"t",', ""], ['"tag":"t"', '"tag":7'], ['"from_version":"f",', ""], ['"created_at":"2026-01-02T03:04:00Z",', ""],
+		["03:04:00Z", "03:04:00"], ["2026-01", "x2026-01"], [Row . ",", '"a",'], [Row, '{"path":"a.toml"}'],
+		[Row, '{"root":"other","path":"a.toml"}'], [Row, '{"root":"config"}'], ['"a.toml"', '"../a.toml"'], ['"a.toml"', '"C:/a.toml"'],
+		['"a.toml"', '"B.toml"'], ["{", ""], ["]}", '],"x":}']] {
+		Changed := StrReplace(Text, Pair[1], Pair[2], true, &Count, 1)
+		AssertEqual(1, Count, "case " . A_Index)
+		_UpdBkf_Write(List, Changed)
+		AssertEqual(0, Read(), "refused, case " . A_Index)
+	}
+	_UpdBkf_Write(List, RegExReplace(Text, ',"files":.*\]', ""))
+	AssertEqual(0, Read(), "without its files")
+	_UpdBkf_Write(List, RegExReplace(Text, '"files":.*\]', '"files":{}'))
+	AssertEqual(0, Read())
+	_UpdBkf_Write(List, "[]")
+	AssertEqual(0, Read())
+	_UpdBkf_Write(List, Text)
+	AssertTrue(IsObject(Read()))
+	_UpdBkf_Write(Folder . "\backups\in\" . Id . "\backup.json", Text)
+	for Name in ["", "..", "in/" . Id, "in\" . Id, 7, "missing"]
+		AssertEqual(0, Read(Name), "no backup is named so, case " . A_Index)
+}
+Test("Settings backup: a damaged list is no backup (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Lists))
+
+_UpdBkf_Newest(Folder, Rules) {
+	Last(Kind := "pre_install") => ConfigBackup_Latest(Folder, Kind, Rules)
+	AssertEqual(0, Last(), "no backup yet")
+	_UpdBkf_Write(Folder . "\a.toml", "a"), _UpdBkf_Write(Folder . "\b.toml", "b")
+	Save(Kind, Second) => ConfigBackup_Create(Folder, Kind, , , Rules, _UpdBkf_Clock(Second))
+	First := Save("pre_install", 1), Third := Save("pre_install", 3), Second := Save("pre_install", 2)
+	Undo := Save("pre_restore", 9)
+	AssertEqual(Third["id"], Last()["id"])
+	AssertEqual(Undo["id"], Last("pre_restore")["id"])
+	AssertEqual(Third["id"], ConfigBackup_Latest(Folder, "pre_install")["id"])
+	; A folder of one kind whose list says the other.
+	List := FileRead(Third["path"] . "\backup.json", "UTF-8")
+	_UpdBkf_Write(Third["path"] . "\backup.json", StrReplace(List, '"kind":"pre_install"', '"kind":"pre_restore"'))
+	AssertEqual(Second["id"], Last()["id"])
+	AssertEqual(Undo["id"], Last("pre_restore")["id"])
+	FileDelete(Second["path"] . "\config\b.toml")
+	AssertEqual(First["id"], Last()["id"], "a backup without all its files is passed over")
+	FileDelete(First["path"] . "\config\a.toml")
+	AssertEqual(0, Last())
+	_UpdBkf_Write(Third["path"] . "\backup.json", List)
+	AssertEqual(Third["id"], Last()["id"])
+}
+Test("Settings backup: the newest whole one is offered (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Newest))
+
+
+
+
+
+; ===============================
+; ===============================
+; ======= 4/ Putting back =======
+; ===============================
+; ===============================
+
+; Runs Fn while each file is put back by a plain copy, the native replacement
+; having its own tests; Held is the one file another program keeps open.
+_UpdBkf_Replacing(Folder, Fn, Held := "") {
+	Replace(This, Source, Root, Relative, &Detail) {
+		AssertEqual(Folder, Root)
+		if Relative == Held {
+			Detail := "another program holds it"
+			return false
+		}
+		_UpdBkf_Write(Root . "\" . StrReplace(Relative, "/", "\"), FileRead(Source, "UTF-8"))
+		return true
+	}
+	; Named parameters: a list of arguments would lose the variable of the reason.
+	FSCopyReplaceAtomic.DefineProp("Call", {Call: Replace})
+	try return Fn.Call()
+	finally FSCopyReplaceAtomic.DeleteProp("Call")
+}
+
+_UpdBkf_Restored(Folder, Rules) {
+	_UpdBkf_Write(Folder . "\config.toml", "old"), _UpdBkf_Write(Folder . "\sub\a.toml", "old a")
+	Saved := ConfigBackup_Create(Folder, "pre_install", "t", "1.0", Rules, _UpdBkf_Clock(1))
+	_UpdBkf_Write(Folder . "\config.toml", "new"), _UpdBkf_Write(Folder . "\later.toml", "later")
+	FileDelete(Folder . "\sub\a.toml")
+	Result := 0
+	Log(Id := Saved["id"], Second := 2) => UpdaterLog_Of(() => Result := ConfigBackup_Restore(Folder, Id, Rules, _UpdBkf_Clock(Second)))
+	Start := "[START] [ConfigBackup] Restoring the configuration backup " . Saved["id"] . "…`n"
+	Text := _UpdBkf_Replacing(Folder, () => Log())
+	AssertEqual(Start, SubStr(Text, 1, StrLen(Start)))
+	AssertContains(Text, "[SUCCESS] [ConfigBackup] Configuration restored from " . Saved["path"] . " (2 file(s)).`n")
+	AssertTrue(Result["ok"])
+	AssertEqual("", Result["reason"])
+	AssertEqual("old|old a|later", FileRead(Folder . "\config.toml") . "|" . FileRead(Folder . "\sub\a.toml") . "|"
+		. FileRead(Folder . "\later.toml"), "a file made since then stays")
+	Undo := Result["pre"]
+	AssertEqual("pre-restore-20260102-030402 pre_restore 1.0", Undo["id"] . " " . Undo["kind"] . " " . Undo["from_version"])
+	AssertEqual("", Undo["tag"])
+	AssertEqual("new", FileRead(Undo["path"] . "\config\config.toml"), "what was replaced can be put back too")
+	AssertEqual(StrReplace(Start, Saved["id"], "x") . "[ERROR] [ConfigBackup] Restore refused: backup 'x' is incomplete or invalid.`n",
+		Log("x"))
+	AssertEqual(false, Result["ok"])
+	AssertEqual("missing", Result["reason"])
+	AssertEqual(0, Result["pre"])
+	FileDelete(Saved["path"] . "\config\sub\a.toml")
+	_UpdBkf_Write(Folder . "\config.toml", "newer")
+	AssertEqual(Start . "[ERROR] [ConfigBackup] Restore refused: 'sub/a.toml' is missing from the backup.`n", Log(, 3))
+	AssertEqual(false, Result["ok"])
+	AssertEqual("missing", Result["reason"])
+	AssertEqual(0, Result["pre"])
+	AssertEqual("newer", FileRead(Folder . "\config.toml"), "nothing is replaced by half a backup")
+	AssertFalse(DirExist(Folder . "\backups\pre-restore-20260102-030403"))
+}
+Test("Settings backup: putting one back saves the current settings first (config-backup-files)",
+	() => _UpdBkf_With(_UpdBkf_Restored))
+
+_UpdBkf_NotRestored(Folder, Rules) {
+	_UpdBkf_Write(Folder . "\a.toml", "old a"), _UpdBkf_Write(Folder . "\b.toml", "old b")
+	Saved := ConfigBackup_Create(Folder, "pre_install", , , Rules, _UpdBkf_Clock(1))
+	_UpdBkf_Write(Folder . "\a.toml", "new a"), _UpdBkf_Write(Folder . "\b.toml", "new b")
+	Result := 0
+	Log(Second) => UpdaterLog_Of(() => Result := ConfigBackup_Restore(Folder, Saved["id"], Rules, _UpdBkf_Clock(Second)))
+	Full(*) {
+		throw Error("the disk is full")
+	}
+	Text := UpdaterDoubles_With([[FSWriteCreateDurable, Full]], () => Log(2))
+	AssertContains(Text, "[ERROR] [ConfigBackup] Restore refused: the current configuration could not be backed up (the disk is full).`n")
+	AssertEqual(false, Result["ok"])
+	AssertEqual("backup", Result["reason"])
+	AssertEqual(0, Result["pre"])
+	AssertEqual("new a", FileRead(Folder . "\a.toml"), "nothing is replaced without a way back")
+	Text := _UpdBkf_Replacing(Folder, () => Log(3), "b.toml")
+	Undo := Folder . "\backups\pre-restore-20260102-030403"
+	AssertContains(Text, "[ERROR] [ConfigBackup] Restore failed writing 'b.toml': another program holds it; the replaced "
+		. "configuration is in " . Undo . ".`n")
+	AssertEqual(false, Result["ok"])
+	AssertEqual("write", Result["reason"])
+	AssertEqual(Undo, Result["pre"]["path"])
+	AssertEqual("old a|new b", FileRead(Folder . "\a.toml") . "|" . FileRead(Folder . "\b.toml"))
+	AssertEqual("new a", FileRead(Undo . "\config\a.toml"))
+}
+Test("Settings backup: one that cannot be put back says where the settings are (config-backup-files)",
+	() => _UpdBkf_With(_UpdBkf_NotRestored))

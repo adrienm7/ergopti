@@ -110,8 +110,7 @@ Updater_OneClickUpdate(*) {
 
 ; @param CheckOnly {Boolean} The answer comes from the public Atom feed: a release
 ;   it names is announced, never installable.
-; @param FeedFn {Func|Integer} Replaces _Updater_FetchFeedJsonAsync (tests only).
-_Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly := false, FeedFn := 0) {
+_Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly := false) {
 	global _UpdaterCheckInProgress
 	_UpdaterCheckInProgress := false
 	; Physical menu state must be reconciled even when the result is discarded
@@ -136,19 +135,18 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 		try LoggerInfo("Updater", "One-click check: the GitHub API gave no list; reading the public Atom feed.")
 		_UpdaterCheckInProgress := true
 		_Updater_ScheduleMenuRebuildForRequest(Request)
-		OnFeed := (FeedJson, CompletedRequest, FeedTerminal := 0) => _Updater_OneClickUpdateCallback(
-			FeedJson, Current, CompletedRequest, FeedTerminal, true)
-		(IsObject(FeedFn) ? FeedFn : _Updater_FetchFeedJsonAsync).Call(Request.Channel, Request, OnFeed)
+		_Updater_FetchFeedJsonAsync(Request.Channel, Request,
+			(FeedJson, CompletedRequest, FeedTerminal := 0) => _Updater_OneClickUpdateCallback(
+				FeedJson, Current, CompletedRequest, FeedTerminal, true))
 		return
 	}
 	Others := _Updater_RequestOtherChannels(Request)
 	if _Updater_JsonPayloadIsFailure(Json) {
-		RateLimited := Request.HasOwnProp("RateLimited") && Request.RateLimited == true
-		ServerUnavailable := Request.HasOwnProp("ServerUnavailable") && Request.ServerUnavailable == true
+		RateLimited := Request.HasOwnProp("RateLimited")
+		ServerUnavailable := Request.HasOwnProp("ServerUnavailable")
 		Report := Request.HasOwnProp("NetworkFailureReport") ? Request.NetworkFailureReport : 0
 		_Updater_LogUnreachedCheck(RateLimited, ServerUnavailable, Report)
 		try LoggerDone("Updater", "One-click update check finished without a network response.")
-		_Updater_ScheduleMenuRebuildForRequest(Request)
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
 		; The API's exhausted rate limit, an HTTP 5xx or the network cause the
@@ -160,7 +158,6 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 	}
 	if _Updater_JsonIsNoChannelRelease(Json) {
 		try LoggerDone("Updater", "One-click update check: no release on channel {1} yet.", Request.Channel)
-		_Updater_ScheduleMenuRebuildForRequest(Request)
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
 		UpdateCheck_ShowResult(Request, Map("state", "no_release", "current", Current, "others", Others,
@@ -171,7 +168,6 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 	if (Latest == "") {
 		try LoggerWarn("Updater", "One-click check: tag parse failed.")
 		try LoggerDone("Updater", "One-click update check finished with invalid release metadata.")
-		_Updater_ScheduleMenuRebuildForRequest(Request)
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
 		UpdateCheck_ShowResult(Request, Map("state", "error", "current", Current,
@@ -181,7 +177,6 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 	if !UpdateChannels_ShouldOffer(
 		Latest, Current, Request.Channel, _Updater_InstalledChannel()) {
 		try LoggerSuccess("Updater", "One-click check: already up to date ({1}).", Current)
-		_Updater_ScheduleMenuRebuildForRequest(Request)
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
 		UpdateCheck_ShowResult(Request, Map("state", "up_to_date", "current", Current,
@@ -200,7 +195,6 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 	if CheckOnly {
 		; Not published to the tray row: installing needs the API's asset list.
 		try LoggerInfo("Updater", "One-click check: {1} found through the public feed, check only.", Latest)
-		_Updater_ScheduleMenuRebuildForRequest(Request)
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
 		UpdateCheck_ShowResult(Request, Map("state", "available", "current", Current, "latest", Latest,
@@ -234,64 +228,29 @@ _Updater_LogUnreachedCheck(RateLimited, ServerUnavailable, Report) {
 ; Publish a release that a "Check for updates" click found and offer it in the
 ; update-check window. The user asked to check, not to install: the download
 ; starts only from the window's Update button.
-; @param OfferFn {Func} Test seam called as (Release, Request); production
-;        shows it with UpdateCheck_ShowAvailable.
 ; @return {Boolean} True when the release was published and offered.
-_Updater_PublishOneClickRelease(Release, Request, IsSuspended := unset, RebuildFn := 0, NotifyFn := 0, OfferFn := 0) {
-	HasSuspendOverride := IsSet(IsSuspended)
-	if HasSuspendOverride {
-		if !_Updater_TryPublishRelease(Request, Release, IsSuspended)
-			return false
-	} else if !_Updater_TryPublishRelease(Request, Release) {
+_Updater_PublishOneClickRelease(Release, Request) {
+	if !_Updater_TryPublishRelease(Request, Release)
 		return false
-	}
-	if IsObject(RebuildFn)
-		RebuildFn.Call()
-	else
-		_Updater_ScheduleMenuRebuildForRequest(Request)
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended)
-			return false
-	} else if !_Updater_RequestMayPublish(Request) {
+	_Updater_ScheduleMenuRebuildForRequest(Request)
+	if !_Updater_RequestMayPublish(Request)
 		return false
-	}
 	try LoggerInfo("Updater", "One-click check: new version {1} found — offering it before any download.", Release.Tag)
-	if IsObject(OfferFn)
-		OfferFn.Call(Release, Request)
-	else
-		UpdateCheck_ShowAvailable(Release, Request)
+	UpdateCheck_ShowAvailable(Release, Request)
 	return true
 }
 
-_Updater_ActivateCachedRelease(Release, Request, IsSuspended := unset, NotifyFn := 0, InstallFn := 0, SuccessFn := 0) {
-	HasSuspendOverride := IsSet(IsSuspended)
+_Updater_ActivateCachedRelease(Release, Request) {
 	; The self-update transaction still stops at a pause (its staging monitor,
 	; completion and swap), so an install asked while paused is refused visibly
 	; rather than started and cancelled (UPD-2 leaves installs to a follow-up).
-	if (HasSuspendOverride ? IsSuspended : A_IsSuspended)
-		return _Updater_RefuseInstallWhileSuspended(NotifyFn)
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended)
-			return false
-	} else if !_Updater_RequestMayPublish(Request) {
+	if A_IsSuspended
+		return _Updater_RefuseInstallWhileSuspended()
+	if !_Updater_RequestMayPublish(Request)
 		return false
-	}
-	Tag := Release.HasProp("Tag") ? Release.Tag : ""
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended)
-			return false
-	} else if !_Updater_RequestMayPublish(Request) {
+	if !Updater_DownloadAndInstall(Release, Request)
 		return false
-	}
-	Started := IsObject(InstallFn)
-		? InstallFn.Call(Release)
-		: Updater_DownloadAndInstall(Release, Request)
-	if !Started
-		return false
-	if IsObject(SuccessFn)
-		SuccessFn.Call(Tag)
-	else
-		try LoggerSuccess("Updater", "One-click check: new version {1} found — installing.", Tag)
+	try LoggerSuccess("Updater", "One-click check: new version {1} found — installing.", Release.Tag)
 	return true
 }
 
@@ -313,7 +272,7 @@ _Updater_StartObservedInstall(Release, Observer, Request, ExpectedFailureOwner :
 		return false
 	Started := false
 	try {
-		Started := Updater_DownloadAndInstall(Release, Request, , 0, 0, ExpectedFailureOwner) == true
+		Started := Updater_DownloadAndInstall(Release, Request, , , , ExpectedFailureOwner) == true
 	} finally {
 		if !Started
 			_Updater_RestoreInstallObserver(Admission)
@@ -329,11 +288,9 @@ _Updater_AdmitInstallObserver(Release, Observer, Request, ExpectedFailureOwner :
 		if !(ExpectedFailureOwner is Map) && ExpectedFailureOwner != 0
 			return 0
 		if ExpectedFailureOwner is Map
-			&& (_Updater_GetManagedFailureOwnerFor(Request, Release) != ExpectedFailureOwner
-				|| !_Updater_ManagedFailureOwnerIsCurrent(ExpectedFailureOwner))
+			&& _Updater_GetManagedFailureOwnerFor(Request, Release) != ExpectedFailureOwner
 			return 0
-		Admission := Map("previous", _UpdaterInstallObserver, "observer", Observer,
-			"epoch", ++_UpdaterInstallObserverEpoch)
+		Admission := Map("previous", _UpdaterInstallObserver, "epoch", ++_UpdaterInstallObserverEpoch)
 		_UpdaterInstallObserver := Observer
 		return Admission
 	} finally {
@@ -341,13 +298,13 @@ _Updater_AdmitInstallObserver(Release, Observer, Request, ExpectedFailureOwner :
 	}
 }
 
-; An older refusal cannot clear a successor, even when both reuse one callback.
+; An older refusal cannot clear a successor, even when both reuse one callback:
+; every change of the observer takes a new epoch.
 _Updater_RestoreInstallObserver(Admission) {
 	global _UpdaterInstallObserver, _UpdaterInstallObserverEpoch
 	PreviousCritical := Critical("On")
 	try {
-		if !(Admission is Map) || Admission["epoch"] != _UpdaterInstallObserverEpoch
-			|| _UpdaterInstallObserver != Admission["observer"]
+		if Admission["epoch"] != _UpdaterInstallObserverEpoch
 			return false
 		_UpdaterInstallObserver := Admission["previous"]
 		_UpdaterInstallObserverEpoch += 1
@@ -420,15 +377,14 @@ _Updater_ReleaseNotesSeed(Body, Session) {
 ; carrying its session token, may ask for anything, and open_url is the only
 ; action; _Updater_OpenManualUrl then applies the repository allowlist.
 ; WebMessageReceived bypasses native Suspend, so the pause state is captured
-; before the COM read can pump messages and revalidated before opening.
-; OpenFn is a test seam replacing that opener.
-_Updater_OnReleaseNotesMessage(ExpectedSource, ExpectedSession, Handler, Args, OpenFn := 0) {
+; before the COM read can pump messages and revalidated by the opener.
+_Updater_OnReleaseNotesMessage(ExpectedSource, ExpectedSession, Handler, Args) {
 	if !_CLW_BridgeSourceMatches(Args, ExpectedSource) {
 		try LoggerWarn("Updater", "Release notes pane: rejected a message from another document.")
 		return false
 	}
 	Envelope := _Updater_ReadManualBridgeMessage(() => Args.TryGetWebMessageAsString())
-	if (!IsObject(Envelope) or !Envelope.Ok)
+	if !Envelope.Ok
 		return false
 	try {
 		Payload := JsonParse(Envelope.Message)
@@ -442,11 +398,5 @@ _Updater_OnReleaseNotesMessage(ExpectedSource, ExpectedSession, Handler, Args, O
 		try LoggerWarn("Updater", "Release notes pane: rejected a message without the session or with another action.")
 		return false
 	}
-	Request := Envelope.Request
-	if !_Updater_RequestMayPublish(Request)
-		return false
-	Url := Payload.Get("url", "")
-	if IsObject(OpenFn)
-		return OpenFn.Call(Url, Request)
-	return _Updater_OpenManualUrl(() => Url, Request)
+	return _Updater_OpenManualUrl(() => Payload.Get("url", ""), Envelope.Request)
 }

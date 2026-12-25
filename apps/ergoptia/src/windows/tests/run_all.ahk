@@ -811,6 +811,13 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_download_failure.ahk
 #Include unit/updater/engine/test_download_completion.ahk
 #Include unit/updater/engine/test_release_install.ahk
+#Include unit/updater/engine/test_release_install_refusals.ahk
+#Include unit/updater/engine/test_release_install_actions.ahk
+#Include unit/updater/engine/test_config_backup_rules.ahk
+#Include unit/updater/engine/test_config_backup_files.ahk
+#Include unit/updater/engine/test_capture_files.ahk
+#Include unit/updater/engine/test_capture_files_end.ahk
+#Include unit/updater/engine/test_staged_files.ahk
 #Include unit/updater/engine/test_config_restore_custody.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall_source_run.ahk
@@ -857,6 +864,8 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_about_menu_version_row.ahk
 #Include unit/updater/engine/test_changelog_subscribe_channel.ahk
 #Include unit/updater/engine/test_release_notes.ahk
+#Include unit/updater/engine/test_manual_check.ahk
+#Include unit/updater/engine/test_offered_install.ahk
 #Include unit/updater/engine/test_staging_transport.ahk
 #Include unit/updater/engine/test_swap_transaction.ahk
 #Include unit/updater/engine/test_swap_receiving.ahk

@@ -80,10 +80,9 @@ _UpdaterTest_ExplicitChannelTransitionUsesReleasePolicy() {
 			UPDATER_REQUEST_ORIGIN_MANUAL, false, "dev")
 		Release := { Tag: DevCandidate, RawJson: "{}" }
 		State := { Rebuilds: 0, Offers: 0, Tag: "" }
-		AssertEqual(true, Publish.Call(
-			Release, Request, false,
-			_UpdaterTest_RecordCrossChannelRebuild.Bind(State),
-			0, _UpdaterTest_RecordConsentOffer.Bind(State)),
+		AssertEqual(true, UpdaterDoubles_With([
+			[_Updater_ScheduleMenuRebuildForRequest, (*) => _UpdaterTest_RecordCrossChannelRebuild(State)],
+			[UpdateCheck_ShowAvailable, _UpdaterTest_RecordConsentOffer.Bind(State)]], () => Publish.Call(Release, Request)),
 			"the selected dev candidate must cross publication into the consent prompt")
 		AssertEqual(1, State.Rebuilds,
 			"candidate publication must refresh the visible updater state once")
@@ -251,8 +250,8 @@ _UpdaterTest_CheckStopsAtTheConsentPrompt() {
 			State.Request := OfferRequest
 			return true
 		}
-		AssertEqual(true, _Updater_PublishOneClickRelease(
-			Release, Request, false, (*) => true, 0, Offer),
+		AssertEqual(true, UpdaterDoubles_With([[_Updater_ScheduleMenuRebuildForRequest, (*) => true],
+			[UpdateCheck_ShowAvailable, Offer]], () => _Updater_PublishOneClickRelease(Release, Request)),
 			"a newer release found by a check must be offered")
 		AssertEqual(1, State.Offers, "the check must open the consent prompt exactly once")
 		AssertEqual("v9.9.9", State.Tag, "the prompt must offer the release the check found")

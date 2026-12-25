@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\..\support\updater\scripted_request.ahk
+
 global _TUCO_CorpusDir := A_LineFile . "\..\..\..\..\..\..\_shared\tests\corpus\updater\"
 
 _TUCO_Read(Name) {
@@ -90,6 +92,11 @@ _TUCO_RejectMalformedCachedList() {
 }
 Test("updater check-only: reject malformed stored list before revalidation", _TUCO_RejectMalformedCachedList)
 
+; Completes a manual check whose public feed is asked through Feed, not the network.
+_TUCO_Complete(Json, Request, Feed) {
+	UpdaterDoubles_With([[_Updater_FetchFeedJsonAsync, Feed]], () => _Updater_OneClickUpdateCallback(Json, "1.0.0", Request))
+}
+
 ; Drives the manual check's completion with the window captured.
 _TUCO_ManualCase(Scenario) {
 	global _UC_PresentFn, _UC_RequestId, _UC_State, _UC_Release, UPDATER_LATEST_RELEASE, _UpdaterCheckInProgress
@@ -118,7 +125,7 @@ _TUCO_ManualCase(Scenario) {
 _TUCO_ApiFailureAsksTheFeed(Request, Shown) {
 	global UPDATER_LATEST_RELEASE, _UpdaterCheckInProgress
 	Feed := []
-	_Updater_OneClickUpdateCallback("", "1.0.0", Request, 0, false,
+	_TUCO_Complete("", Request,
 		(Channel, FeedRequest, OnJson) => Feed.Push(Map("channel", Channel, "on_json", OnJson)))
 	AssertEqual(1, Feed.Length, "an API failure reads the feed")
 	AssertEqual("main", Feed[1]["channel"])
@@ -145,7 +152,7 @@ Test("updater check-only: an API failure reads the feed and announces without an
 
 _TUCO_FeedFailureIsTheFailure(Request, Shown) {
 	Feed := []
-	_Updater_OneClickUpdateCallback("", "1.0.0", Request, 0, false,
+	_TUCO_Complete("", Request,
 		(Channel, FeedRequest, OnJson) => Feed.Push(OnJson))
 	Feed[1].Call("", Request)
 	Answer := Shown[Shown.Length]
@@ -162,7 +169,7 @@ _TUCO_HtmlOkAsksTheFeed(Request, Shown) {
 	Feed := []
 	Json := _Updater_InterpretResponse(200, "<html><body>Sign in to the network</body></html>", "", "main",
 		"test://portal")
-	_Updater_OneClickUpdateCallback(Json, "1.0.0", Request, 0, false,
+	_TUCO_Complete(Json, Request,
 		(Channel, FeedRequest, OnJson) => Feed.Push(OnJson))
 	AssertEqual(1, Feed.Length, "an HTML 200 reads the feed")
 	Feed[1].Call("", Request)
@@ -175,7 +182,7 @@ Test("updater check-only: an HTML 200 requests the feed and answers no connectio
 
 _TUCO_ApiListNeverAsksTheFeed(Request, Shown) {
 	Feed := []
-	_Updater_OneClickUpdateCallback('{"tag_name":"v1.0.0"}', "1.0.0", Request, 0, false,
+	_TUCO_Complete('{"tag_name":"v1.0.0"}', Request,
 		(Channel, FeedRequest, OnJson) => Feed.Push(OnJson))
 	AssertEqual(0, Feed.Length, "an API answer ends the check")
 	AssertEqual(0, InStr(_UpdateCheck_StateJson(Shown[Shown.Length]), "check_only"), "the API's answer is installable")
