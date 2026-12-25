@@ -403,7 +403,7 @@ test('a suite or the bundle closes once', () => {
 	reopened.splice(suite.at + 2, 0, opening, ...suite.block);
 	assert.deepEqual(errors(reopened), ['three-complete-native-suites', 'serial-native-cohort']);
 	const twice = transcript();
-	const bundle = closing(twice, 'ErgoptiPlusPackageTests.xctest');
+	const bundle = closing(twice, BUNDLE);
 	twice.splice(bundle.at + 2, 0, ...bundle.block);
 	assert.deepEqual(errors(twice), ['serial-native-cohort']);
 });
