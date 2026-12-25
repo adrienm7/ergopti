@@ -99,6 +99,13 @@ function prepareLintFixture() {
 	fs.mkdirSync(path.join(shared, '.'), { recursive: true });
 	fs.writeFileSync(path.join(shared, 'fixture.lua'), '-- lua/fixture.lua\nreturn {}\n');
 	fs.writeFileSync(path.join(shared, 'fixture.toml'), 'enabled = true\n');
+	// The changelog page the lint reads.
+	fs.mkdirSync(path.join(shared, 'ui/changelog'), { recursive: true });
+	fs.writeFileSync(path.join(shared, 'ui/changelog/script.js'), "btnGh.style.display = 'none';\n");
+	fs.writeFileSync(
+		path.join(shared, 'ui/changelog/style.css'),
+		'.btn-github {\n\tdisplay: none;\n}\n'
+	);
 	for (const args of [
 		['init', '-q'],
 		['add', '-A']

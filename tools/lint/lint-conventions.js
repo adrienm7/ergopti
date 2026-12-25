@@ -116,28 +116,25 @@ function checkFileHeader({ warn }, file) {
 // ──────────────────────────────────────────────────────────────────────────────
 
 export function checkNoCoAuthor(report) {
-	let log = '';
-	try {
-		// Integrating either published release history must not require rewriting it.
-		// New commits, including unpublished second parents, remain in the checked set.
-		const options = {
-			cwd: report.root,
-			encoding: 'utf8',
-			stdio: ['pipe', 'pipe', 'pipe']
-		};
-		const published = ['refs/remotes/origin/dev', 'refs/remotes/origin/main'].filter((ref) => {
-			try {
-				execSync(`git rev-parse --verify ${ref}`, options);
-				return true;
-			} catch {
-				return false;
-			}
-		});
-		const range = published.length ? `HEAD --not ${published.join(' ')}` : '-20';
-		log = execSync(`git log ${range} --format=%B`, options);
-	} catch {
-		return; // git not available
-	}
+	// Integrating either published release history must not require rewriting it.
+	// New commits, including unpublished second parents, remain in the checked set.
+	const options = { cwd: report.root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] };
+	// Outside a repository this fails: a history nobody read holds no proof.
+	execSync('git rev-parse --git-dir', options);
+	const exists = (ref) => {
+		try {
+			execSync(`git rev-parse --verify ${ref}`, options);
+			return true;
+		} catch {
+			return false;
+		}
+	};
+	// A repository before its first commit has no message yet.
+	if (!exists('HEAD')) return;
+	// A checkout without a release ref keeps that history checked.
+	const published = ['refs/remotes/origin/dev', 'refs/remotes/origin/main'].filter(exists);
+	const range = published.length ? `HEAD --not ${published.join(' ')}` : '-20';
+	const log = execSync(`git log ${range} --format=%B`, options);
 
 	const lines = log.split('\n');
 	lines.forEach((line, i) => {
@@ -420,25 +417,15 @@ function checkWebUiAntiPatterns({ root, warn }) {
 	const scriptPath = join(root, repoExpand('{ergoptia.shared}/ui/changelog/script.js'));
 	const stylePath = join(root, repoExpand('{ergoptia.shared}/ui/changelog/style.css'));
 
-	try {
-		const script = readFileSync(scriptPath, 'utf8');
-		if (
-			!script.includes('btnGh.style.display = "none"') &&
-			!script.includes("btnGh.style.display = 'none'")
-		) {
-			warn(scriptPath, null, `Does not hide GitHub button on clearContent().`);
-		}
-	} catch (e) {
-		/* ignore if missing */
+	const script = readFileSync(scriptPath, 'utf8');
+	if (
+		!script.includes('btnGh.style.display = "none"') &&
+		!script.includes("btnGh.style.display = 'none'")
+	) {
+		warn(scriptPath, null, `Does not hide GitHub button on clearContent().`);
 	}
-
-	try {
-		const style = readFileSync(stylePath, 'utf8');
-		if (!style.match(/\.btn-github\s*\{[^}]*display:\s*none;/)) {
-			warn(stylePath, null, `Does not hide .btn-github by default.`);
-		}
-	} catch (e) {
-		/* ignore if missing */
+	if (!/\.btn-github\s*\{[^}]*display:\s*none;/.test(readFileSync(stylePath, 'utf8'))) {
+		warn(stylePath, null, `Does not hide .btn-github by default.`);
 	}
 }
 
