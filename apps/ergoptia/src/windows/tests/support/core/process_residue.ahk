@@ -15,8 +15,8 @@
 ; for their rows, the registered hotstrings, an expansion the next Backspace would
 ; undo, the time of the last key, the application in front, the one the metrics
 ; time and the counts they have not written, the log's level and the lines it holds
-; back, the pollers of finished child processes, the open latency frames and the
-; hotstring categories a menu build added.
+; back, the pollers of finished child processes, the open latency frames, the
+; hotstring categories a menu build added and the owners of the keyboard output.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -111,6 +111,25 @@ ProcessStatePutBack() {
 	; A frame a test left open holds back the slow line of every later segment.
 	_HotPathResetForTest()
 	_ProcessResidueCategoriesPutBack()
+	_ProcessResidueOutputOwnersPutBack()
+}
+
+; A keyboard owner left "started" on a test's port refuses the hide of every later
+; tooltip, and an expansion left pending takes the keys of the next test.
+_ProcessResidueOutputOwnersPutBack() {
+	global
+	static NAMES := ["_LLM_NavEventOwnerStarted", "_LLM_NavEventOwnerQuarantined", "_LLM_NavEventOwnerStarting",
+		"_LLM_NavEventOwnerStartRollbackPending", "_LLM_NavEventOwnerStopping", "_LLM_NavEventOwnerStopPending",
+		"_LLM_NavEventOwnerPendingStopRecovery", "_LLM_NavEventOwnerLifecycleQuiesced", "_LLM_NavEventOwnerPort",
+		"_HSE_TerminalOwner", "_HSE_TerminalReplayPending", "_HSE_TerminalReplaying", "_PrefixWatcherSuppressed"]
+	static AtStart := Map()
+	local Name
+	for Name in NAMES {
+		if AtStart.Has(Name)
+			%Name% := AtStart[Name]
+		else
+			AtStart[Name] := %Name%
+	}
 }
 
 ; The menu build adds the categories of the languages to these tables, in place.
