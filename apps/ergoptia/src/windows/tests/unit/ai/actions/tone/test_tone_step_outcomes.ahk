@@ -328,6 +328,7 @@ _LTSO_DispatchRefusals() {
 			case "unknown focus":
 				Focus := ""
 				Screen.Focus := ""
+				Logged := ["WARNING", "the focused window cannot be identified"]
 			case "profile":
 				ProfileId := "tone_absent"
 				Logged := ["ERROR", "the built-in prompt 'tone_absent' is missing"]
