@@ -135,7 +135,11 @@ function alive() {
 
 /** Holds the last run to the equivalents: none missing, none stale. */
 function verdict() {
-	const listed = JSON.parse(fs.readFileSync(EQUIVALENTS, 'utf8'));
+	// An entry names its file from a folder of the path manifest: {optimizer}/….
+	const listed = JSON.parse(fs.readFileSync(EQUIVALENTS, 'utf8')).map((entry) => ({
+		...entry,
+		file: entry.file.replace(/^\{([^}]+)\}/, (_, id) => rel(id))
+	}));
 	const mutated = new Set(Object.keys(JSON.parse(fs.readFileSync(REPORT, 'utf8')).files));
 	const same = (a, b) =>
 		['file', 'source', 'original', 'replacement'].every((key) => a[key] === b[key]);
