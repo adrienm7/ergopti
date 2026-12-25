@@ -26,6 +26,7 @@ local DECIMALS = 10
 -- A double holds this many digits faithfully: past them the decimals are noise
 -- (1234567.89 printed with ten decimals reads 1234567.8899999999).
 local SIGNIFICANT_DIGITS = 15
+local INTEGRAL_FLOOR = 2 ^ 52
 
 
 
@@ -160,9 +161,10 @@ local function evaluate(node)
 			if values[position] == nil then return nil end
 		end
 		local name = node.name
-		if name == "round" then return math.floor(values[1] + 0.5) end
-		if name == "floor" then return math.floor(values[1]) end
-		if name == "ceil" then return math.ceil(values[1]) end
+		-- « + 0.0 »: Lua 5.4 rounds to a 64-bit integer, whose products wrap round.
+		if name == "round" then return math.floor(values[1] + 0.5) + 0.0 end
+		if name == "floor" then return math.floor(values[1]) + 0.0 end
+		if name == "ceil" then return math.ceil(values[1]) + 0.0 end
 		if name == "abs" then return math.abs(values[1]) end
 		if name == "sqrt" then return values[1] >= 0 and math.sqrt(values[1]) or nil end
 		local best = values[1]
@@ -190,7 +192,9 @@ end
 --- @param integer_max number Below it an integral result prints without decimals (registry limits.calc_integer_max).
 --- @return string
 local function format(value, integer_max)
-	local rounded = math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE
+	-- From 2^52 on a double holds no decimals, and rounding them would only blur it.
+	local rounded = value
+	if math.abs(value) < INTEGRAL_FLOOR then rounded = math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE end
 	if rounded == 0 then return "0" end
 	if rounded == math.floor(rounded) and math.abs(rounded) < integer_max then
 		return string.format("%.0f", rounded)

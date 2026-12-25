@@ -44,6 +44,7 @@ var HOTSTRING_TEMPLATE = (function () {
 	const DECIMALS = 10;
 	// A double holds this many digits faithfully: past them the decimals are noise.
 	const SIGNIFICANT_DIGITS = 15;
+	const INTEGRAL_FLOOR = 2 ** 52;
 	const FILTERABLE_FAMILY = new Set(['text', 'time', 'generators']);
 	const ACTIONS = new Set([
 		'key',
@@ -654,7 +655,11 @@ var HOTSTRING_TEMPLATE = (function () {
 	}
 
 	function formatNumber(value, integerMax) {
-		const rounded = Math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE;
+		// From 2^52 on a double holds no decimals, and rounding them would only blur it.
+		const rounded =
+			Math.abs(value) < INTEGRAL_FLOOR
+				? Math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE
+				: value;
 		if (rounded === 0) return '0';
 		if (rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax)
 			return rounded.toFixed(0);
