@@ -18,7 +18,11 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const unit = `${repoPaths.rel('metrics')}/tests/web/unit`;
 
 runFolders(
-	['analyser_parity.test.js', 'live_wpm.test.js', 'recorder.test.js', 'session_events.test.js'].map(
-		(name) => ({ glob: `${unit}/${name}`, atLeast: 1 })
-	)
+	[
+		'analyser_parity.test.js',
+		'live_wpm.test.js',
+		'page_text.test.js',
+		'recorder.test.js',
+		'session_events.test.js'
+	].map((name) => ({ glob: `${unit}/${name}`, atLeast: 1 }))
 );
