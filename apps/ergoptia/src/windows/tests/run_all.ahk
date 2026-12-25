@@ -1535,6 +1535,12 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/test_toml_inline_multiline_array.ahk
 #Include unit/apps/test_encryptor_short_write.ahk
 #Include unit/settings/engine/migration/test_legacy_folder_migration_receiving.ahk
+#Include unit/settings/engine/migration/test_legacy_folder_entry_moves.ahk
+#Include unit/settings/engine/migration/test_legacy_folder_paths_rewrite.ahk
+#Include unit/settings/engine/migration/test_legacy_folder_paths_publication.ahk
+#Include unit/settings/engine/migration/test_legacy_folder_clones_and_store.ahk
+#Include unit/settings/engine/migration/test_unused_keys_boundaries.ahk
+#Include unit/settings/engine/migration/test_transition_runtime_answers.ahk
 #Include unit/settings/engine/migration/test_journal_boot.ahk
 #Include unit/settings/engine/migration/test_journal_ai_admission.ahk
 #Include unit/settings/engine/migration/test_journal_settlement.ahk
