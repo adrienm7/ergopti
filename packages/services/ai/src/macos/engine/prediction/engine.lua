@@ -332,18 +332,13 @@ local function schedule_deferred_telemetry(callback)
 
 	local function deliver_callback()
 		if owner.callback_pending ~= true or owner.callback_consumed == true
-			or owner.native_settled ~= true then
-			return false
-		end
-		if owner.committed ~= true then return false end
-		if owner.authorized ~= true
-			or generation ~= _deferred_telemetry_generation then
+			or owner.native_settled ~= true or owner.committed ~= true
+			or owner.authorized ~= true or generation ~= _deferred_telemetry_generation then
 			return false
 		end
 		owner.callback_consumed = true
 		owner.callback_running = true
 		local ok, detail = xpcall(callback, debug.traceback)
-		owner.callback_running = false
 		if not ok then
 			Logger.error(LOG, "Prediction telemetry callback raised: %s", tostring(detail))
 		end
@@ -360,7 +355,6 @@ local function schedule_deferred_telemetry(callback)
 
 	--- Withdraws an owner whose timer did not commit; one that will not stop stays owned.
 	local function withdraw_owner()
-		owner.authorized = false
 		local cancel_ok, settled = xpcall(function()
 			return owner.handle == nil or TimerScheduler.cancel(owner.handle)
 		end, debug.traceback)
