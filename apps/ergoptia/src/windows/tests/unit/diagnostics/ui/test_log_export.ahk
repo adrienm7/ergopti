@@ -224,6 +224,33 @@ _LEX_ExportsOneScrubbedArchiveBody() {
 	}
 }
 
+_LEX_CrashReportRedacted() {
+	_LEX_Isolated(_LEX_CrashReportRedactedBody)
+}
+
+_LEX_CrashReportRedactedBody() {
+	State := { Temp: _LEX_Folder("temp") }
+	LogsDir := _LEX_Folder("logs"), DefaultDir := _LEX_Folder("default"), Destination := _LEX_Folder("downloads")
+	try {
+		DirCreate(LogsDir . AppDirsCrashReportsDir())
+		FileAppend('{`n  "config_dir": "C:\\Users\\Zoeline\\cfg",`n  "active_title": "notes of zoeline@host.org - \"draft\"",`n'
+			. '  "driver": "autohotkey"`n}`n', LogsDir . AppDirsCrashReportsDir() . "\crash.json", "UTF-8")
+		Seams := _LEX_Seams(State, LogsDir, DefaultDir, RTrim(Destination, "\"))
+		Seams["redaction_context"] := () => Map("home", "C:\Users\Zoeline", "user", "Zoeline", "case_insensitive", true)
+
+		AssertTrue(LogExport_Command(Seams), "the export succeeds")
+
+		Report := JsonParse(State.Staged)
+		AssertEqual("~\cfg", Report["config_dir"], "the home folder does not leave")
+		AssertEqual('notes of <email> - "draft"', Report["active_title"], "nor does an address in a window title")
+		AssertEqual("autohotkey", Report["driver"], "the report stays a readable document")
+	} finally {
+		for Dir in [State.Temp, LogsDir, DefaultDir, Destination]
+			try DirDelete(Dir, true)
+	}
+}
+Test("log export: a crash report is redacted before it is archived (log-export-crash-redacted)", _LEX_CrashReportRedacted)
+
 _LEX_TellsAnEmptyFolder() {
 	_LEX_Isolated(_LEX_TellsAnEmptyFolderBody)
 }

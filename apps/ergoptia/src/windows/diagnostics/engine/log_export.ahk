@@ -159,6 +159,25 @@ LogExport_ScrubLine(Line, &Withheld := false) {
 	return Withheld ? SubStr(Line, 1, Kept) . Data["withheld"] : Line
 }
 
+; A JSON document with every string value redacted, its keys and layout kept:
+; a crash report is written whole on this machine and only redacted on leaving
+; it. A path is escaped in the file, so each value is decoded before it is read.
+; @param Text {String} File contents.
+; @param Passes {Array} A Redact_Prepare result.
+; @returns {String}
+LogExport_RedactJson(Text, Passes) {
+	static STRING_LITERAL := '"(?:[^"\\]++|\\.)*+"'
+	Out := "", Position := 1
+	while Found := RegExMatch(Text, STRING_LITERAL, &Match, Position) {
+		Literal := Match[0]
+		if !RegExMatch(Text, "\G\s*:", , Found + StrLen(Literal))
+			Literal := JsonStringLiteral(Redact_ApplyPrepared(JsonParse(Literal), Passes))
+		Out .= SubStr(Text, Position, Found - Position) . Literal
+		Position := Found + StrLen(Match[0])
+	}
+	return Out . SubStr(Text, Position)
+}
+
 ; A whole file without the user's typed text: LF line endings, no BOM, and
 ; the continuation lines of a withheld record dropped.
 ; @param Text {String} File contents.
