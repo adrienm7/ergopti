@@ -48,8 +48,30 @@ DllCall(Target, Args*) {
 	return _LNLB.Answers.Has(Name) ? _LNLB.Answers[Name].Call(Args) : 0
 }
 
-; A report raised while the thread is uninterruptible comes at once here.
-SetTimer(Callback, Period := 250, *) => Period == -1 ? Callback.Call() : 0
+; What was armed since the last question, once a case asks for it. Before that, a
+; report raised while the thread is uninterruptible comes at once.
+global _LNLB_Hooks := 0
+SetTimer(Callback, Period := 250, *) {
+	if IsObject(_LNLB_Hooks)
+		_LNLB_Hooks.Push(["timer", Callback, Period])
+	else if Period == -1
+		Callback.Call()
+}
+OnMessage(Number, Callback, MaxThreads := 1) {
+	if IsObject(_LNLB_Hooks)
+		_LNLB_Hooks.Push(["message", Number, Callback, MaxThreads])
+}
+TimingsGet(Section, Key) => Section . "/" . Key
+
+; Checks what was armed since the last question, each as [kind, values...].
+_LNLB_AssertHooks(Label, Expected*) {
+	global _LNLB_Hooks
+	Armed := _LNLB_Hooks, _LNLB_Hooks := []
+	_LOCH_Equal(Expected.Length, Armed.Length, Label . ": the count")
+	for Index, Hook in Expected
+		for Field, Value in Hook
+			_LOCH_Equal(true, Armed[Index][Field] == Value, Label . ": hook " . Index . " field " . Field)
+}
 _LNLB_Told(Level, Template, Values*) => _LNLB.Journal.Push(Level . " " . Format(Template, Values*))
 LoggerDebug(Tag, Template, Values*) => _LNLB_Told("debug", Template, Values*)
 LoggerWarn(Tag, Template, Values*) => _LNLB_Told("warn", Template, Values*)

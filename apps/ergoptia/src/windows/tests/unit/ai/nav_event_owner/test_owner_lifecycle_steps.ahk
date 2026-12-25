@@ -1,0 +1,18 @@
+﻿; tests/unit/ai/nav_event_owner/test_owner_lifecycle_steps.ahk
+
+; ==============================================================================
+; MODULE: Owner Lifecycle Steps
+; DESCRIPTION:
+; What the navigation owner holds at rest, arms at a start and takes away at a
+; stop, and which change during a start leaves it unpublished. A private child
+; records its timers and its wake message.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+for _LNGV_Row in [["rest", "nothing runs before a start"], ["reported", "a failure is told once a minute"],
+	["service", "a timer needs its service"], ["started", "a start listens and serves until its stop"],
+	["refused", "a refused start is stopped"], ["invalidated", "a change during a start leaves it unpublished"],
+	["quarantined", "a quarantine stops outside the critical section"]]
+	Test("owner lifecycle: " . _LNGV_Row[2] . " (nav-owner-lifecycle)",
+		_LOCH_Verdict.Bind(_LNGV_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner\lifecycle_body.ahk"))

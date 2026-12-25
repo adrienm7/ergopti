@@ -1,0 +1,233 @@
+﻿; tests/fixtures/ai/nav_owner/lifecycle_body.ahk
+
+; ==============================================================================
+; MODULE: Navigation Owner Lifecycle Child
+; DESCRIPTION:
+; Runs the shipped navigation owner over recorded timers, messages and a port:
+; what it holds before anything starts, what a start arms, what a refused start
+; leaves, and what a stop takes away.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+#Include %A_LineFile%\..\library_standins.ahk
+; Read while the script loads, before any case.
+global _LNGC_Rest := _LNGC_State()
+
+
+
+
+
+; ========================
+; ========================
+; ======= 1/ State =======
+; ========================
+; ========================
+; The owner's flags that are raised, by name, then its counters and what it holds.
+_LNGC_State() {
+	Raised := ""
+	for Name in ["Started", "Quarantined", "Starting", "StartCancelled", "StartRollbackPending", "Stopping", "StopPending",
+			"PendingStopRecovery", "LifecycleQuiesced", "LifecycleResuming", "ProfileEffectActive", "ShutdownFenced",
+			"DrainActive", "ServiceArmed", "TerminalRouteRefreshing"]
+		if _LLM_NavEventOwner%Name%
+			Raised .= Name . " "
+	Counts := ""
+	for Name in ["NextStartTicket", "ActiveStartTicket", "NextToken", "ActiveProfileToken", "RuntimeEpoch", "Module",
+			"LastQuarantineStopAttemptTick", "TerminalRouteGeneration", "TerminalRouteNextRecipe", "TerminalRouteNextLayout"]
+		Counts .= _LLM_NavEventOwner%Name% . " "
+	Held := ""
+	for Name in ["Port", "ClaimedReceipt", "WakeFn", "ServiceFn", "CommittedPlan", "LifecycleResumePlan",
+			"LifecycleResumePort", "TerminalRouteUnknown"]
+		Held .= IsObject(_LLM_NavEventOwner%Name%) ? Name . " " : _LLM_NavEventOwner%Name%
+	Sizes := ""
+	for Name in ["Records", "ProfileOwners", "PendingRepaints", "RepaintFailures", "ProfileFailures", "Exports", "PreparedPlans",
+			"ReportTimes", "TerminalRouteRecipes", "TerminalRouteModels"]
+		Sizes .= _LLM_NavEventOwner%Name%.Count
+	return Raised . "| " . Counts . "| " . Held . " | " . Sizes
+}
+
+_LNGC_AtRest() {
+	_LOCH_Equal("| 0 0 0 0 0 0 0 0 0 1 | 00000000 | 0000000000", _LNGC_Rest, "nothing is started, held or counted")
+	_LOCH_Equal("", _LLM_NavEventOwnerLastStartFailure)
+	_LOCH_Equal(0x8057, _LLM_NavEventOwnerWakeMessage, "a private message wakes the drain")
+	_LOCH_Equal(A_ScriptHwnd, _LLM_NavEventOwnerTerminalRouteOwner)
+	_LOCH_Equal("1 1000 3 3", LLM_NAV_EVENT_OWNER_INPUT_LEVEL . " " . LLM_NAV_EVENT_OWNER_QUARANTINE_RETRY_MS . " "
+		. LLM_NAV_EVENT_OWNER_REPAINT_MAX_ATTEMPTS . " " . LLM_NAV_EVENT_OWNER_PROFILE_MAX_ATTEMPTS)
+	Parked := LLM_NAV_EVENT_OWNER_PARKED_CYCLE_ROUTES
+	_LOCH_Equal(2, Parked.Length, "one route up and one down")
+	for Index, Modifiers in [15, 14] {
+		_LOCH_Equal(3, Parked[Index].Count)
+		_LOCH_Equal(2, Parked[Index]["axis"], "a scan code"), _LOCH_Equal(256, Parked[Index]["code"], "no key makes extended zero")
+		_LOCH_Equal(Modifiers, Parked[Index]["modifiers"], "the two stay distinct")
+	}
+	Coverage := LLM_NavEventOwner_TerminalRouteCoverage()
+	_LOCH_Equal(6, Coverage.Count)
+	for Name in ["generation", "layout_id", "registered", "cohort_complete", "transformed_output_enabled"]
+		_LOCH_Equal(0, Coverage[Name], Name)
+	_LOCH_Equal(1, Coverage["unconverted"].Length)
+	_LOCH_Equal("unregistered terminal route cohorts", Coverage["unconverted"][1])
+}
+_LOCH_Case("rest", _LNGC_AtRest)
+
+_LNGC_Reported() {
+	global _LNLB_Hooks := [], _LLM_NavEventOwnerReportTimes := Map()
+	_LLM_NavEventOwnerReport("first."), _LLM_NavEventOwnerReport("first"), _LLM_NavEventOwnerReport("second")
+	_LOCH_Equal("first. | second.", _LNGC_Told(), "one text is told once")
+	for Age, Text in Map(59000, "", 60000, "first.") {
+		_LLM_NavEventOwnerReportTimes["first"] := (A_TickCount - Age) & 0xFFFFFFFF
+		_LLM_NavEventOwnerReport("first")
+		_LOCH_Equal(Text, _LNGC_Told(), "after " . Age . " ms")
+	}
+	_LNLB_AssertHooks("an interruptible thread logs at once")
+	_LNLB_Critical(() => _LLM_NavEventOwnerReport("later"))
+	_LOCH_Equal("", _LNGC_Told(), "an uninterruptible thread does not log")
+	Armed := _LNLB_Hooks[1]
+	_LOCH_Equal(-1, Armed[3], "it logs as soon as it can")
+	Armed[2].Call()
+	_LOCH_Equal("later.", _LNGC_Told())
+}
+; The errors told since the last question, whatever the owner remembers of them.
+_LNGC_Told() {
+	Text := ""
+	for Line in _LNLB.Journal
+		if SubStr(Line, 1, 6) == "error "
+			Text .= (Text == "" ? "" : " | ") . SubStr(Line, StrLen("error Keyboard arbiter failure: ") + 1)
+	_LNLB.Journal := []
+	return Text
+}
+_LOCH_Case("reported", _LNGC_Reported)
+
+
+
+
+
+; =================================
+; =================================
+; ======= 2/ Start and stop =======
+; =================================
+; =================================
+; A port whose start and stop answer ``Start`` and ``Stop``, and note their call.
+_LNGC_Port(Start, Stop := 1) {
+	return Map("start", (Args*) => (_LOCH_Note("start " . (Args[1] == A_ScriptHwnd) . " " . Args[2]), Start),
+		"stop", (*) => (_LOCH_Note("stop"), Stop), "begin_swap", (*) => 1, "commit_swap", (*) => 1)
+}
+
+; The steps since the last question, without the counters a stop writes in the log.
+_LNGC_Take() => RTrim(StrReplace(_LOCH_Take(), "ErgoptiNav_GetHookOrderStats | ErgoptiNav_GetKeyLedgerHealth"), " |")
+
+global _LNGC_HEARD := ["message", 0x8057, _LLM_NavEventOwnerOnWake, 1]
+global _LNGC_ARMED := ["timer", _LLM_NavEventOwnerService, "adapters/nav_event_owner_service_poll_ms"]
+global _LNGC_DISARMED := ["timer", _LLM_NavEventOwnerService, 0]
+global _LNGC_UNHEARD := ["message", 0x8057, _LLM_NavEventOwnerOnWake, 0]
+
+_LNGC_Service() {
+	global _LNLB_Hooks := [], _LLM_NavEventOwnerServiceArmed, _LLM_NavEventOwnerServiceFn
+	_LLM_NavEventOwnerServiceArmed := true
+	_LOCH_Equal(false, _LLM_NavEventOwnerSetServiceTimer(true), "no service to arm")
+	_LOCH_Equal(false, _LLM_NavEventOwnerServiceArmed)
+	_LOCH_Equal(true, _LLM_NavEventOwnerSetServiceTimer(false), "nothing to disarm")
+	_LNLB_AssertHooks("without a service")
+	_LLM_NavEventOwnerServiceFn := _LLM_NavEventOwnerService
+	_LOCH_Equal(true, _LLM_NavEventOwnerSetServiceTimer(true))
+	_LOCH_Equal(true, _LLM_NavEventOwnerServiceArmed)
+	_LOCH_Equal(true, _LLM_NavEventOwnerSetServiceTimer(false))
+	_LOCH_Equal(false, _LLM_NavEventOwnerServiceArmed)
+	_LNLB_AssertHooks("armed then disarmed", _LNGC_ARMED, _LNGC_DISARMED)
+	_LLM_NavEventOwnerServiceFn := 0
+}
+_LOCH_Case("service", _LNGC_Service)
+
+_LNGC_Started() {
+	global _LNLB_Hooks := []
+	_LNLB_Loader(), _LOCH_Take()
+	_LOCH_Equal(true, LLM_NavEventOwner_EnsureStarted(_LNGC_Port(1)), "started: " . _LLM_NavEventOwnerLastStartFailure)
+	_LOCH_Equal("start 1 32855", _LNGC_Take())
+	_LNLB_AssertHooks("a start listens then serves", _LNGC_HEARD, _LNGC_ARMED)
+	Running := "Started ServiceArmed | 1 0 0 0 1 77 0 0 0 1 | Port 0WakeFn ServiceFn 0000 | "
+	_LOCH_Equal(Running, SubStr(_LNGC_State(), 1, StrLen(Running)))
+	_LOCH_Equal(true, LLM_NavEventOwner_EnsureStarted(), "a started owner is not started again")
+	_LOCH_Equal("", _LNGC_Take())
+	_LOCH_Equal(true, LLM_NavEventOwner_Stop())
+	_LOCH_Equal("stop", _LNGC_Take())
+	_LNLB_AssertHooks("a stop takes both away", _LNGC_DISARMED, _LNGC_UNHEARD)
+	Stopped := "| 1 0 0 0 2 77 0 0 0 1 | 00000000 | 00000"
+	_LOCH_Equal(Stopped, SubStr(_LNGC_State(), 1, StrLen(Stopped)))
+}
+_LOCH_Case("started", _LNGC_Started)
+
+_LNGC_Refused() {
+	global _LNLB_Hooks := [], _LLM_NavEventOwnerReportTimes := Map()
+	_LNLB.Journal := []
+	for Status in [0, "1", 2] {
+		_LOCH_Equal(false, LLM_NavEventOwner_EnsureStarted(_LNGC_Port(Status)))
+		_LOCH_Equal("start 1 32855 | stop", _LNGC_Take(), "an unproved start is stopped")
+		_LOCH_Equal("Navigation event owner start was not acknowledged.", _LLM_NavEventOwnerLastStartFailure)
+		_LNLB_AssertHooks("nothing is left armed", _LNGC_DISARMED, _LNGC_UNHEARD)
+	}
+	_LOCH_Equal("Navigation event owner start was not acknowledged.", _LNGC_Told())
+	; A refused stop keeps the service, which asks for it again.
+	_LOCH_Equal(false, LLM_NavEventOwner_EnsureStarted(_LNGC_Port(0, 0)))
+	_LNLB_AssertHooks("the service stays", _LNGC_HEARD, _LNGC_ARMED)
+	Quarantined := "Started Quarantined StartRollbackPending ServiceArmed | "
+	_LOCH_Equal(Quarantined, SubStr(_LNGC_State(), 1, StrLen(Quarantined)))
+	_LOCH_Equal(0, _LLM_NavEventOwnerActiveStartTicket)
+	_LNGC_Take(), _LNGC_Told()
+	_LLM_NavEventOwnerPort["stop"] := (*) => 1
+	_LOCH_Equal(true, _LLM_NavEventOwnerRecoverStartRollback())
+	_LNLB_AssertHooks("the later stop", _LNGC_DISARMED, _LNGC_UNHEARD)
+	_LOCH_Equal("| ", SubStr(_LNGC_State(), 1, 2), "no flag is left")
+}
+_LOCH_Case("refused", _LNGC_Refused)
+
+; What happens while the native start runs decides whether it is published.
+_LNGC_Invalidated() {
+	global _LNLB_Hooks := [], _LLM_NavEventOwnerReportTimes
+	Change := 0, Port := _LNGC_Port(1)
+	Port["start"] := (*) => (Change.Call(), 1)
+	for Name in ["StartRollbackPending", "Stopping", "StopPending", "PendingStopRecovery", "LifecycleQuiesced", "StartCancelled"]
+		Refuse(Name, true)
+	Refuse("Starting", false), Refuse("ActiveStartTicket", 99), Refuse("RuntimeEpoch", 77)
+	Refuse(Name, Value) {
+		_LNGC_Told()
+		Change := _LNGC_Set.Bind(Name, Value)
+		_LLM_NavEventOwnerReportTimes := Map()
+		_LOCH_Equal(false, LLM_NavEventOwner_EnsureStarted(Port), Name)
+		_LOCH_Equal("Navigation event owner startup was invalidated.", _LNGC_Told(), Name)
+		for Hook in _LNLB_Hooks
+			_LOCH_Equal(false, Hook[1] == "message" && Hook[4] == 1 && _LLM_NavEventOwnerStarted == false, Name . " is not listened to")
+		_LNLB_Hooks := []
+		_LNGC_Reset()
+	}
+}
+_LNGC_Set(Name, Value) {
+	global
+	_LLM_NavEventOwner%Name% := Value
+}
+_LNGC_Reset() {
+	for Name in ["Started", "Quarantined", "Starting", "StartCancelled", "StartRollbackPending", "Stopping", "StopPending",
+			"PendingStopRecovery", "LifecycleQuiesced", "ServiceArmed"]
+		_LNGC_Set(Name, false)
+	for Name in ["ActiveStartTicket", "RuntimeEpoch", "Port", "WakeFn", "ServiceFn"]
+		_LNGC_Set(Name, 0)
+	_LNGC_Take()
+}
+_LOCH_Case("invalidated", _LNGC_Invalidated)
+
+_LNGC_Quarantined() {
+	global _LNLB_Hooks := []
+	_LNGC_Reset()
+	LLM_NavEventOwner_EnsureStarted(_LNGC_Port(1)), _LNGC_Take(), _LNLB_Hooks := []
+	_LNLB_Critical(() => _LOCH_Equal(false, _LLM_NavEventOwnerQuarantine("lost")))
+	_LOCH_Equal("", _LNGC_Take(), "an uninterruptible thread does not join the hook")
+	_LOCH_Equal("Quarantined", RTrim(SubStr(_LNGC_State(), 1, 12)))
+	_LOCH_Equal(_LLM_NavEventOwnerQuarantineNow, _LNLB_Hooks[2][2])
+	_LOCH_Equal(-1, _LNLB_Hooks[2][3], "the stop comes as soon as it can")
+	_LNLB_Hooks[2][2].Call(), _LNLB_Hooks := []
+	_LOCH_Equal("stop", _LNGC_Take())
+	_LOCH_Equal("| ", SubStr(_LNGC_State(), 1, 2), "a stopped owner is no longer quarantined")
+	_LOCH_Equal(true, _LLM_NavEventOwnerQuarantineNow(), "nothing to stop")
+	_LOCH_Equal("", _LNGC_Take())
+}
+_LOCH_Case("quarantined", _LNGC_Quarantined)
+
+_LOCH_RunAll()
