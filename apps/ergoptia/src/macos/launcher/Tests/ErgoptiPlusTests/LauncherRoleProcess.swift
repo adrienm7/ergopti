@@ -24,8 +24,11 @@ final class LauncherRoleProcess {
 	///   - name: The program's name when it is not its own path.
 	///   - socket: Gives it a socket at descriptor 3, the one the test then talks through.
 	///   - errors: The file its error output goes to.
-	init(_ arguments: [String], named name: String? = nil, socket: Bool = false, errors: String? = nil) throws {
-		let program = try OwnedProgramForwardingTests.launcherExecutable().path
+	///   - place: Another copy of the launcher to start, for a role that looks at its own bundle.
+	///   - changes: Variables added to the test's own environment.
+	init(_ arguments: [String], named name: String? = nil, socket: Bool = false, errors: String? = nil, at place: String? = nil,
+		 changes: [String: String] = [:]) throws {
+		let program = try place ?? OwnedProgramForwardingTests.launcherExecutable().path
 		var feed: [Int32] = [-1, -1], read: [Int32] = [-1, -1], pair: [Int32] = [-1, -1]
 		XCTAssertEqual(pipe(&feed), 0)
 		XCTAssertEqual(pipe(&read), 0)
@@ -47,7 +50,7 @@ final class LauncherRoleProcess {
 		if socket { XCTAssertEqual(posix_spawn_file_actions_adddup2(&actions, theirs[2], 3), 0) }
 		if let errors { XCTAssertEqual(posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, errors, O_WRONLY | O_CREAT | O_TRUNC, 0o600), 0) }
 		var argv = ([name ?? program] + arguments).map { strdup($0) } + [nil]
-		var envp = ProcessInfo.processInfo.environment.map { strdup($0.key + "=" + $0.value) } + [nil]
+		var envp = ProcessInfo.processInfo.environment.merging(changes) { $1 }.map { strdup($0.key + "=" + $0.value) } + [nil]
 		defer { (argv + envp).forEach { free($0) } }
 		let error = posix_spawn(&child, program, &actions, nil, &argv, &envp)
 		guard error == 0 else { throw POSIXError(POSIXErrorCode(rawValue: error) ?? .EIO) }

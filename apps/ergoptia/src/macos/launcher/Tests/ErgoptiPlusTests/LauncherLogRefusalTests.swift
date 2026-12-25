@@ -170,7 +170,7 @@ final class LauncherLogRefusalTests: XCTestCase {
 	// =================================
 
 	func testAFieldRunNamesACloneOfThisUser() throws {
-		let clone = folder.appendingPathComponent("clone"), data = clone.appendingPathComponent("apps/ergoptia/src/macos/diagnostics/data")
+		let clone = folder.appendingPathComponent("clone"), data = clone.appendingPathComponent(LuaSourceSelection.driverSubpath + "/diagnostics/data")
 		let declaration = data.appendingPathComponent("field_run.json")
 		func rebuild() throws {
 			try? FileManager.default.removeItem(at: clone)
