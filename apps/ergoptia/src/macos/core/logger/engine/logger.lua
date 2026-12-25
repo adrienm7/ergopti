@@ -588,7 +588,7 @@ function M.init_log_path(log_dir, max_age_days)
 
 	-- Close any handle open on the old path so the next write resolves the new
 	-- folder's files, also after a refused file left no handle to close.
-	if _file_handle then pcall(function() _file_handle:close() end) end
+	pcall(function() _file_handle:close() end)
 	_file_handle   = nil
 	_last_log_date = nil
 
@@ -786,7 +786,6 @@ function M.set_async_sink_failure_handler(fn)
 	end
 	if owner.pending_failure == pending then owner.pending_failure = nil end
 	owner.failure_handler_error = nil
-	_remember_retired_sink_failure(owner)
 	return true
 end
 
@@ -891,23 +890,18 @@ end
 -- which is indistinguishable from two literals that have already drifted apart.
 
 -- Runtime error-capture state (installed by Section 7). Forward-declared here so
--- _driver_sink() routes every console write through
--- _console_out(), which the print() tee uses to tell the Logger's own output
--- (already written to the file) apart from foreign prints (Hammerspoon error
--- tracebacks, stray print()s) that must be captured into the file too.
-local _emitting   = false
+-- _driver_sink() routes every console write through _console_out(), past the
+-- print() tee: the Logger's own output is already written to the file, and only
+-- foreign prints (Hammerspoon error tracebacks, stray print()s) must be captured
+-- into the file too.
 local _orig_print = nil
 
---- Writes one line to the console via the ORIGINAL print, flagging _emitting so
---- the print() tee installed by M.install_runtime_error_capture() skips it (the
---- line is already persisted by _write_to_file). Falls back to the live print
---- before capture is installed.
+--- Writes one line to the console via the ORIGINAL print, never through the tee
+--- installed by M.install_runtime_error_capture() (the line is already persisted
+--- by _write_to_file). Falls back to the live print before capture is installed.
 --- @param line string Fully-formatted console line.
 local function _console_out(line)
-	_emitting = true
-	local p = _orig_print or print
-	pcall(p, line)
-	_emitting = false
+	pcall(_orig_print or print, line)
 end
 
 -- Channels whose refusal was already reported; cleared by the next success so a
@@ -935,8 +929,7 @@ end
 --- @param fn function Performs the operations; returns a message on refusal.
 --- @return string|nil detail
 local function _sink_refusal(fn)
-	local ok, detail = pcall(fn)
-	if not ok then return tostring(detail) end
+	local _, detail = pcall(fn)
 	return detail
 end
 
@@ -971,23 +964,20 @@ end
 --- core reads this field through a closure installed by M.claim_core_hooks().
 M.timestamp_fn = _timestamp
 
+-- DEBUG lines written to the open handle since its last flush.
+local _unflushed_debug = nil
+
 --- Returns an open append handle to the current daily log file, re-opening on
 --- day rollover or after init_log_path() re-points the folder.
 local function _ensure_log_file()
 	local today = os.date("%Y-%m-%d")
+	if _file_handle and _last_log_date == today then return _file_handle end
 	local previous_date = _last_log_date
-	-- Recompute the dated paths when the calendar date changes so midnight
-	-- rollovers write to the new day's file rather than reopening yesterday's.
-	if _last_log_date ~= today then
-		_last_log_path, _errors_path = _dated_log_paths(_log_dir, today)
-	end
-	if _file_handle and _last_log_date == today then
-		return _file_handle
-	end
-	if _file_handle then
-		pcall(function() _file_handle:close() end)
-		_file_handle = nil
-	end
+	-- Resolved again here so a midnight rollover writes to the new day's file
+	-- rather than reopening yesterday's.
+	_last_log_path, _errors_path = _dated_log_paths(_log_dir, today)
+	pcall(function() _file_handle:close() end)
+	_file_handle = nil
 	local ok, fh, open_err = pcall(io.open, _last_log_path, "a")
 	if not ok or not fh then
 		_report_sink_refusal("unified", ok and open_err or fh)
@@ -1004,15 +994,13 @@ local function _ensure_log_file()
 		return nil
 	end
 	_file_handle   = fh
+	_unflushed_debug = 0
 	_last_log_date = today
 	if previous_date and previous_date ~= today and _log_retention_days then
 		_schedule_log_purge(_log_dir, _log_retention_days, false)
 	end
 	return _file_handle
 end
-
--- DEBUG lines written since the last flush.
-local _unflushed_debug = 0
 
 --- Buffered DEBUG lines allowed before the handle is flushed anyway. A COUNT
 --- rather than a deadline so this needs no clock read of its own: the exposure
@@ -1054,7 +1042,7 @@ local function _write_to_file(line, immediate)
 		end)
 		if refusal then
 			-- Retire the refusing handle; the next line reopens a repaired file.
-			if _file_handle == fh then _file_handle = nil end
+			_file_handle = nil
 			pcall(function() fh:close() end)
 			_report_sink_refusal("unified", refusal)
 		else
@@ -1083,7 +1071,7 @@ _driver_sink = function(line, variant)
 	if _async_sink_active then
 		-- An explicitly installed test sink is the sole synchronous observation
 		-- allowed here. Production never registers one.
-		if _test_sink then pcall(_test_sink, line, variant) end
+		pcall(_test_sink, line, variant)
 
 		-- The eventtap boundary ends here: enqueue() only appends one immutable
 		-- in-memory record. Routing, JSON, UDP, console, notification and every
@@ -1114,7 +1102,7 @@ _driver_sink = function(line, variant)
 	_console_out(line)
 
 	-- Forward to the test sink when registered (never in production builds).
-	if _test_sink then pcall(_test_sink, line, variant) end
+	pcall(_test_sink, line, variant)
 
 	-- Only the DEBUG-class variants defer their flush; see _write_to_file. Those
 	-- are the ones emitted per keystroke, and also the ones whose loss in a crash
@@ -1195,10 +1183,7 @@ function M.start_async_sink(scheduler, transport_overrides)
 				.. tostring(ok and close_err or closed)
 		end
 		_file_handle = nil
-		_last_log_date = nil
 	end
-	_unflushed_debug = 0
-
 	_async_sink_generation = _async_sink_generation + 1
 	local owner = { generation = _async_sink_generation, handler = _async_sink_state.handler }
 	local options = {
@@ -1260,7 +1245,6 @@ function M.begin_async_sink_shutdown(on_done)
 			debug.traceback)
 		if not ok then
 			owner.last_error = "inactive shutdown callback failed: " .. _async_failure_text(callback_err)
-			_remember_retired_sink_failure(owner)
 			return false, owner.last_error
 		end
 		return true
@@ -1359,7 +1343,6 @@ Core.set_level(Core.LEVELS.DEBUG)
 ---   decision, so a deduped line does not produce a side effect the log suppressed.
 _log = function(variant_key, module_name, msg, ...)
 	local variant = VARIANTS[variant_key]
-	if not variant then return false end
 	if variant.level < M.current_level then
 		-- This dispatcher is the driver's one severity filter (the core's stays at
 		-- its floor), so the refusal is counted here for the log-volume figures.
@@ -1367,9 +1350,7 @@ _log = function(variant_key, module_name, msg, ...)
 		return false
 	end
 
-	local core_fn = Core[CORE_VARIANT[variant_key]]
-	if not core_fn then return false end
-	return core_fn(module_name, msg, ...) ~= nil
+	return Core[CORE_VARIANT[variant_key]](module_name, msg, ...) ~= nil
 end
 
 
@@ -1453,8 +1434,7 @@ function M.warn(module_name, msg, ...) _log("WARNING", module_name, msg, ...) en
 --- @param msg string Message or format string.
 --- @param ... any Optional format arguments.
 function M.error(module_name, msg, ...)
-	local ok, base = pcall(tostring, msg)
-	local text = ok and base or "???"
+	local text = tostring(msg)
 	local text_template = text
 	if select("#", ...) > 0 then
 		local ok_f, formatted = pcall(string.format, text, ...)
@@ -1728,21 +1708,26 @@ local _modal_wait_ns = 0
 function M.run_modal(fn, ...)
 	if type(fn) ~= "function" then error("Logger.run_modal: a function is required", 2) end
 	local started = nil
-	if _callback_clock then
-		local ok_start, value = pcall(_callback_clock)
-		if ok_start and type(value) == "number" then started = value end
-	end
+	local ok_start, value = pcall(_callback_clock)
+	if ok_start and type(value) == "number" then started = value end
 	local function settle(ok, ...)
 		if started then
 			local ok_end, finished = pcall(_callback_clock)
-			if ok_end and type(finished) == "number" and finished > started then
-				_modal_wait_ns = _modal_wait_ns + (finished - started)
+			if ok_end and type(finished) == "number" then
+				_modal_wait_ns = _modal_wait_ns + math.max(0, finished - started)
 			end
 		end
 		if not ok then error((...), 0) end
 		return ...
 	end
 	return settle(pcall(fn, ...))
+end
+
+--- @param fn function
+--- @return string site "path:line" where the function is defined.
+local function definition_site(fn)
+	local info = debug.getinfo(fn, "S")
+	return info.short_src .. ":" .. info.linedefined
 end
 
 --- Names the source line of the function a timer callback runs.
@@ -1752,18 +1737,17 @@ end
 --- @param fn function Callback handed to the hs.timer constructor.
 --- @return string site "path:line" of the owner's function.
 local function describe_callback_site(fn)
-	local info = debug.getinfo(fn, "S")
-	local site = info and (tostring(info.short_src) .. ":" .. tostring(info.linedefined)) or "?"
-	if not (info and tostring(info.short_src):find("timer_scheduler", 1, true)) then return site end
-	for index = 1, 16 do
-		local name, value = debug.getupvalue(fn, index)
-		if name == nil then break end
+	local site = definition_site(fn)
+	if not site:find("timer_scheduler") then return site end
+	local index = 1
+	local name, value = debug.getupvalue(fn, index)
+	while name ~= nil do
 		if type(value) == "function" then
-			local inner = debug.getinfo(value, "S")
-			if inner and not tostring(inner.short_src):find("timer_scheduler", 1, true) then
-				return tostring(inner.short_src) .. ":" .. tostring(inner.linedefined)
-			end
+			local inner = definition_site(value)
+			if not inner:find("timer_scheduler") then return inner end
 		end
+		index = index + 1
+		name, value = debug.getupvalue(fn, index)
 	end
 	return site
 end
@@ -1815,12 +1799,8 @@ end
 local function account_timer_callback(fn, started, modal_before)
 	local ok_now, now = pcall(_callback_clock)
 	if not ok_now or type(now) ~= "number" then return end
-	local site = _accounting_sites[fn]
-	if site == nil then
-		local ok_site, described = pcall(describe_callback_site, fn)
-		site = ok_site and described or "?"
-		_accounting_sites[fn] = site
-	end
+	local site = _accounting_sites[fn] or describe_callback_site(fn)
+	_accounting_sites[fn] = site
 	local entry = _callback_accounting[site]
 	if entry == nil then
 		entry = { count = 0, ns = 0 }
@@ -1848,15 +1828,14 @@ local function report_slow_timer_callback(fn, kind, started, modal_before, heap_
 			or "runtime.timer_hold_over_250ms")
 	end
 	if held_ms < SLOW_TIMER_CALLBACK_COUNT_MS then return end
-	local ok_site, site = pcall(describe_callback_site, fn)
-	site = ok_site and site or "?"
+	local site = describe_callback_site(fn)
 	if _worst_hold == nil or held_ms > _worst_hold.ms then _worst_hold = { ms = held_ms, site = site } end
 	local previous = _slow_callback_reported_at[site]
 	local now_sec = now / NANOSECONDS_PER_MILLISECOND / MILLISECONDS_PER_SECOND
 	if previous and now_sec - previous < SLOW_TIMER_CALLBACK_REPEAT_SEC then return end
 	_slow_callback_reported_at[site] = now_sec
 	local phases = PhaseStats.recent_since(started)
-	local heap = string.format(" Lua heap %d->%d MB.", math.floor((heap_before_kb or 0) / 1024),
+	local heap = string.format(" Lua heap %d->%d MB.", math.floor(heap_before_kb / 1024),
 		math.floor(collectgarbage("count") / 1024))
 	phases = (phases and (" Phases inside the hold: " .. phases .. ".") or "") .. heap
 	if held_ms < SLOW_TIMER_CALLBACK_REPORT_MS then
@@ -1896,10 +1875,8 @@ local function _guard_timer_cb(fn, kind)
 		local started = nil
 		local modal_before = _modal_wait_ns
 		local heap_before_kb = collectgarbage("count")
-		if _callback_clock then
-			local ok_start, value = pcall(_callback_clock)
-			if ok_start and type(value) == "number" then started = value end
-		end
+		local ok_start, value = pcall(_callback_clock)
+		if ok_start and type(value) == "number" then started = value end
 		local ok, err = xpcall(fn, debug.traceback, ...)
 		if not ok then
 			-- Never tostring() a caught object: its own __tostring may raise again.
@@ -1909,10 +1886,7 @@ local function _guard_timer_cb(fn, kind)
 		-- event taps and cost the Karabiner lease in issue #99 (13.4 s inside one
 		-- ingest flush). Naming the callback makes the next log say which one.
 		if started and _callback_accounting ~= nil then
-			local accounted, account_err = pcall(account_timer_callback, fn, started, modal_before)
-			if not accounted then
-				M.error("runtime", "Timer callback accounting failed: %s", ErrorDescription.describe(account_err))
-			end
+			account_timer_callback(fn, started, modal_before)
 		end
 		if started then
 			local reported, report_err = pcall(report_slow_timer_callback, fn, kind, started, modal_before, heap_before_kb)
@@ -1932,7 +1906,7 @@ end
 local function shell_program_label(command)
 	if type(command) ~= "string" then return "other" end
 	local first = command:match("^%s*([^%s]+)")
-	while first and first:find("=", 1, true) do
+	while first and first:find("=") do
 		-- Skip leading environment assignments such as LC_ALL=C.
 		command = command:gsub("^%s*[^%s]+", "", 1)
 		first = command:match("^%s*([^%s]+)")
@@ -1957,8 +1931,8 @@ end
 ---      Hammerspoon's runloop and never reaches lib.logger.
 ---   2. print() is teed into the file so foreign output (Hammerspoon's own error
 ---      reporter, third-party modules) is captured too. The Logger's own console
----      writes go through _console_out and are flagged via _emitting, so they are
----      never double-written.
+---      writes go through _console_out, past the tee, so they are never
+---      double-written.
 ---
 --- Idempotent and best-effort: every patch is guarded so capture can never block
 --- boot, and it no-ops cleanly under the headless test harness (no hs.timer).
@@ -1971,8 +1945,6 @@ function M.install_runtime_error_capture()
 		_orig_print = _G.print
 		_G.print = function(...)
 			_orig_print(...)
-			-- Skip the Logger's own console writes (already persisted to file).
-			if _emitting then return end
 			local n = select("#", ...)
 			if n == 0 then return end
 			local parts = {}
