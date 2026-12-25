@@ -1282,6 +1282,24 @@
 		},
 		{
 			"file": "build/import-kalamine-layouts.cjs",
+			"line": 683,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (Object.keys(rules).length > 0) deadRules[state] = rules;",
+			"replacement": "true",
+			"reason": "the pruning that follows removes a state without rules"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 683,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (Object.keys(rules).length > 0) deadRules[state] = rules;",
+			"replacement": "Object.keys(rules).length >= 0",
+			"reason": "the pruning that follows removes a state without rules"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
 			"line": 726,
 			"column": 27,
 			"mutator": "EqualityOperator",
@@ -2317,6 +2335,69 @@
 		},
 		{
 			"file": "dev/gen-demo-metrics.cjs",
+			"line": 843,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (present.length === 0) continue;",
+			"replacement": "false",
+			"reason": "two applications have a weekday and one a weekend presence of one, so no day is empty"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 925,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (hs_input_chars > 0) {",
+			"replacement": "true",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 925,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (hs_input_chars > 0) {",
+			"replacement": "hs_input_chars >= 0",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 930,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (llm_input_chars > 0) {",
+			"replacement": "true",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 930,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (llm_input_chars > 0) {",
+			"replacement": "llm_input_chars >= 0",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1162,
+			"column": 41,
+			"mutator": "ArithmeticOperator",
+			"source": "sequenceTotal(BIGRAM_WEIGHTS, c_dict, totals.chars * 0.8),",
+			"replacement": "totals.chars / 0.8",
+			"reason": "the letter counts cap the total below the wanted share, which a larger share does not change"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1174,
+			"column": 42,
+			"mutator": "ArithmeticOperator",
+			"source": "sequenceTotal(TRIGRAM_WEIGHTS, c_dict, totals.chars * 0.55),",
+			"replacement": "totals.chars / 0.55",
+			"reason": "the letter counts cap the total below the wanted share, which a larger share does not change"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
 			"line": 1219,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2332,6 +2413,15 @@
 			"source": "if (count <= 0) return;",
 			"replacement": "count < 0",
 			"reason": "every count passed here comes from a table that holds it above zero"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1221,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!kc_dict[key]) kc_dict[key] = ngram_item(0, 0, 0, 0, 0);",
+			"replacement": "true",
+			"reason": "each keycode is added once: the characters and the special keys map to different codes"
 		},
 		{
 			"file": "dev/gen-demo-metrics.cjs",
@@ -2965,12 +3055,30 @@
 		},
 		{
 			"file": "site-seo/lib/browser-budget.js",
+			"line": 63,
+			"column": 46,
+			"mutator": "StringLiteral",
+			"source": "sitePath = sitePath.slice(base.length) || '/';",
+			"replacement": "\"\"",
+			"reason": "fileForPath strips the leading slashes, so \"\" and \"/\" both name the index"
+		},
+		{
+			"file": "site-seo/lib/browser-budget.js",
 			"line": 73,
 			"column": 84,
 			"mutator": "StringLiteral",
 			"source": "if (COMPRESSIBLE.test(type) && /gzip/.test(request.headers['accept-encoding'] ?? '')) {",
 			"replacement": "\"Stryker was here!\"",
 			"reason": "neither placeholder names gzip"
+		},
+		{
+			"file": "site-seo/lib/browser-budget.js",
+			"line": 187,
+			"column": 11,
+			"mutator": "StringLiteral",
+			"source": "{ base = '', chromium, log = () => {} } = {}",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "pages are requested below their own base, which the placeholder never matches"
 		},
 		{
 			"file": "site-seo/lib/browser-budget.js",
