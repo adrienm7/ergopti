@@ -1,11 +1,11 @@
-// tools/mutation/modules/analyzer-comparer.stryker.mjs
+// tools/mutation/modules/analyzer-comparer.stryker.cjs
 
 /**
  * ==============================================================================
  * MODULE: Stryker Configuration of the Lot analyzer-comparer
  * DESCRIPTION:
  * Mutates the Comparer's page (comparer_page.js and comparer/) and runs, for
- * each area of it, the behaviour tests of tools/test/analyzer-comparer/ that
+ * each area of it, the behaviour tests of the analyzer-comparer folder that
  * drive that area.
  *
  * FEATURES & RATIONALE:
@@ -18,15 +18,17 @@
  * ==============================================================================
  */
 
-import fs from 'node:fs';
+'use strict';
 
-import paths from '../../lib/paths.cjs';
+const fs = require('node:fs');
+const path = require('node:path').posix;
 
-const { sharedRel } = paths;
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { sharedRel } = require('../../lib/paths.cjs');
 
-const PAGE_DIR = sharedRel('ui/layout_analysis');
-const PAGE = `${PAGE_DIR}/comparer_page.js`;
-const TESTS = 'tools/test/analyzer-comparer';
+const PAGE_DIR = path.join(sharedRel('ui'), 'layout_analysis');
+const PAGE = path.join(PAGE_DIR, 'comparer_page.js');
+const TESTS = path.join(repoPaths.rel('tools.test'), 'analyzer-comparer');
 
 // comparer_page.js in file order: the area, the function it starts at (null:
 // the file's first line) and the prefixes of its test files.
@@ -86,7 +88,7 @@ function areaOf(name) {
 	const area = FILE_AREAS[name];
 	if (!area) throw new Error(`analyzer-comparer: set AREA to one of the areas, not ${name}`);
 	return {
-		mutate: area.files.map((file) => `${PAGE_DIR}/comparer/${file}`),
+		mutate: area.files.map((file) => path.join(PAGE_DIR, 'comparer', file)),
 		prefixes: area.prefixes
 	};
 }
@@ -102,27 +104,17 @@ if (tests.length === 0) throw new Error(`analyzer-comparer: the area ${name} has
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
 	testRunner: 'command',
-	commandRunner: { command: tests.map((file) => `node ${TESTS}/${file}`).join(' && ') },
+	commandRunner: { command: tests.map((file) => `node ${path.join(TESTS, file)}`).join(' && ') },
 	mutate,
 	reporters: ['json', 'clear-text', 'progress'],
 	clearTextReporter: { allowColor: false, logTests: false, maxTestsToLog: 0 },
-	jsonReporter: { fileName: `reports/mutation/analyzer-comparer-${name}.json` },
+	jsonReporter: { fileName: path.join('reports', `analyzer-comparer-${name}.json`) },
 	thresholds: { break: 100, low: 100, high: 100 },
 	timeoutMS: 30000,
 	concurrency: Number(process.env.JOBS || 4),
-	tempDirName: `.stryker-tmp/analyzer-comparer-${name}`,
+	tempDirName: path.join('.stryker-tmp', name),
 	cleanTempDir: true,
-	ignorePatterns: [
-		'reports',
-		'.stryker-tmp',
-		'.claude',
-		'.git',
-		'docs',
-		'apps/site',
-		'apps/video',
-		'apps/ergotype',
-		'apps/lab'
-	]
+	ignorePatterns: ['reports', '.stryker-tmp', '.claude', '.git', 'docs']
 };
 
-export default config;
+module.exports = config;
