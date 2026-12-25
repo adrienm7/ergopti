@@ -2694,10 +2694,6 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 			throw Error("The original held-query constructor was withdrawn.")
 		if !OriginalLoader.Call("guard_frame", Frame)
 			throw Error("The original held-query Frame was withdrawn.")
-		if !(Source is Map) || ObjGetBase(Source) != Map.Prototype
-			throw Error("The held-query source is not a plain Map.")
-		for Name in ObjOwnProps(Source)
-			throw Error("The held-query source cannot invoke a map observer.")
 	}
 	RetainUnknown() {
 		Func.Prototype.Call.Call(OriginalUnknown, Frame)
