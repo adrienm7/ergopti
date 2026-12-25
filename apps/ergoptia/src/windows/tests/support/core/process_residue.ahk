@@ -50,6 +50,9 @@ ProcessResidueHeld() {
 			. SubStr(State.Get("Command", ""), -COMMAND_TAIL)] := true
 	if _LLM_Remote_Async.Count
 		Held["AI request in flight"] := true
+	; Asked once more first: a debt that settles now is nobody's.
+	if !LLM_AuxRetryCleanupDebt()
+		Held["AI helper request owing its cleanup"] := true
 	if SFD_FIELD_CACHE.Get("focus_tracking_active", false) || SFD_FIELD_CACHE.Get("focus_hook", 0)
 		Held["password field observer"] := true
 	Held["interface language " . _I18nLocale] := true

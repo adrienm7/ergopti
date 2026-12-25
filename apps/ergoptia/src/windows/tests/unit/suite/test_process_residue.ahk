@@ -27,6 +27,7 @@ _TPR_EveryOwnerIsSeen() {
 	_TPR_Names("error window", () => _TPR_ErrorWindow(true), (*) => _TPR_ErrorWindow(false))
 	_TPR_Names("retained configuration barrier", () => _TPR_Barrier({}), (*) => _TPR_Barrier(false))
 	_TPR_Names("boot value KeyboardShortcutAssignments", () => _TPR_BootValue(Map()), (*) => _TPR_BootValue())
+	_TPR_Names("AI helper request owing", () => _TPR_AuxDebt(true), (*) => _TPR_AuxDebt(false))
 	_TPR_Names("child process residue, fixture.exe", () => _TPR_Child(true), (*) => _TPR_Child(false))
 }
 Test("process residue: every owner the driver keeps for the process is seen (process-residue)", _TPR_EveryOwnerIsSeen)
@@ -39,6 +40,14 @@ _TPR_Barrier(Value) {
 _TPR_BootValue(Value := unset) {
 	global KeyboardShortcutAssignments
 	KeyboardShortcutAssignments := IsSet(Value) ? Value : unset
+}
+
+_TPR_AuxDebt(Owed) {
+	global _LLM_AuxCleanupDebt
+	if Owed
+		_LLM_AuxCleanupDebt["residue"] := Map("resources", Map("cancel", (*) => false), "cancel_work", true, "running", false)
+	else
+		_LLM_AuxCleanupDebt.Delete("residue")
 }
 
 _TPR_Child(Runs) {
