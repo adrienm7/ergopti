@@ -22,7 +22,7 @@ local CTRL_DOWN, CTRL_UP = { code = CTRL, value = 1, holder = "pair" }, { code =
 --- Runs one journal for a press of A.
 --- @param build function (token, log) -> steps, frame fields
 --- @param options table|nil { on_tap?, no_tap?, answers?, after?(s, seen) }
---- @return table seen { wire, log, taps, running, stop, frame, engine }
+--- @return table seen { wire, log, taps, running, stop, frame, engine, retired }
 local function journal(build, options)
 	options = options or {}
 	local seen = { log = {}, taps = {} }
@@ -38,6 +38,7 @@ local function journal(build, options)
 	Dispatch.session({ engine = engine, on_tap = not options.no_tap and on_tap or nil }, function(s)
 		s.type({ KEY_A, 1 })
 		seen.wire, seen.running, seen.engine = s.written(), s.hook.isRunning(), engine
+		seen.retired = require("platform.input.modifier_broker").for_channel(s.writer).output_retired()
 		seen.stop = not seen.running and s.hook.last_stop().reason or nil
 		if options.after then options.after(s, seen) end
 	end)
@@ -224,9 +225,7 @@ helpers.describe("ordered journal: an engine replaced meanwhile", function()
 				return value
 			end
 		end
-		local broker
-		local seen = journal(function(token, log)
-			broker = require("platform.input.modifier_broker").for_channel(package.loaded["platform.input.uinput_writer"])
+		return journal(function(token, log)
 			local step = Engines.step(token, log, fields)
 			local original = step[place]
 			step[place] = function(...)
@@ -235,15 +234,14 @@ helpers.describe("ordered journal: an engine replaced meanwhile", function()
 			end
 			return { step, Engines.step(token, log, { tap = "later" }) }
 		end)
-		return seen, broker
 	end
 
 	helpers.it("runs nothing more and retires the output it no longer owns", function()
 		for _, case in ipairs({ { "ack" }, { "admit" }, { "fresh" }, { "finish" }, { "run", { tap = "copy" } }, { "restore" } }) do
-			local seen, broker = swapped(case[1], case[2])
+			local seen = swapped(case[1], case[2])
 			assert_eq(seen.log[#seen.log]:match("^%a+"), case[1], "nothing follows " .. case[1])
 			assert_eq(seen.frame.handed, 1, case[1])
-			assert_eq(broker.output_retired(), true, case[1] .. ": the old output is closed")
+			assert_eq(seen.retired, true, case[1] .. ": the old output is closed")
 		end
 	end)
 

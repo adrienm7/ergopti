@@ -172,3 +172,18 @@ helpers.describe("keyboard hook: XKB answers that fail", function()
 		end)
 	end)
 end)
+
+helpers.describe("keyboard hook: a word locked while the hand holds CapsLock", function()
+	helpers.it("outlives the release of that key and ends on its next press", function()
+		with_caps({}, function(s, caps)
+			local lost = {}
+			s.type({ 58, 1 })
+			caps.locked = false
+			assert_eq(s.hook.lock_caps_for_word(emitter(true), function(reason) lost[#lost + 1] = reason end), true)
+			s.type({ 58, 0 })
+			assert_eq({ s.hook.caps_word_lock_held(), lost }, { true, {} })
+			s.type({ 58, 1 })
+			assert_eq({ s.hook.caps_word_lock_held(), lost }, { false, { "CapsLock pressed" } })
+		end)
+	end)
+end)

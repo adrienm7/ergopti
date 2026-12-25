@@ -133,7 +133,7 @@ local function install(s, options)
 	s.perf = require(PERF)
 	s.layout = options.layout or Readers.replaceable(layout_ports(s), on.layout)
 	-- The hook accepts this port only from the layout adapter's own file.
-	s.layout.source_generation = s.layout.source_generation or assert(loadstring("local answer = ... return function() return answer() end",
+	s.layout.source_generation = s.layout.source_generation or options.layout_source or assert(loadstring("local answer = ... return function() return answer() end",
 		"@" .. helpers.driver_module_path(XKB)))(function() return s.source_generation() end)
 	package.loaded[XKB] = s.layout
 	s.finder = Readers.replaceable(finder_ports(s), on.finder)
@@ -244,7 +244,7 @@ local function close(s, saved, preloaded)
 end
 
 --- Runs `body(session)` with the hook capturing the scripted keyboard.
---- @param options table|nil { start?, engine?, on_tap?, observe?, keyboards?, pointers?, layout?, before?(s), idle? }
+--- @param options table|nil { start?, engine?, on_tap?, observe?, keyboards?, pointers?, layout?, layout_source?, before?(s), idle? }
 ---   `start` adds or replaces start options (false removes a recorder), `idle`
 ---   leaves the hook stopped.
 --- @param body function
