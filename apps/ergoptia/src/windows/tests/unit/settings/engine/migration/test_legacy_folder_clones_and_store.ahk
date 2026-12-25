@@ -333,3 +333,108 @@ _LFC_MessagesKeepTheUsersLocale() {
 	}
 }
 Test("legacy folder messages: they name the paths and leave the locale alone", _LFC_MessagesKeepTheUsersLocale)
+
+; A native clone's shortcut names no profile, and is often the only one.
+_LFC_LoneNativeShortcut() {
+	_LFC_WithClones(Body)
+	Body(Scene) {
+		_LFC_Shortcut(Scene, "Native", "--plain")
+		_LFC_Run(Scene)
+		AssertEqual("--plain", _LFC_Arguments(Scene["new_menu"] . "\Native.lnk"))
+		AssertEqual(1, Scene["report"]["moved"].Length)
+		AssertEqual(0, Scene["report"]["warnings"].Length)
+	}
+}
+Test("legacy folder clones: a lone native shortcut moves", _LFC_LoneNativeShortcut)
+
+_LFC_UnwritableNativeShortcutStays() {
+	_LFC_WithClones(Body)
+	Body(Scene) {
+		Old := _LFC_Shortcut(Scene, "Native", "--plain")
+		_LFC_Run(Scene, Map("write_shortcut", (Path, Fields) => _LFC_Refuse()))
+		AssertEqual(1, Scene["report"]["warnings"].Length, "a warning, the old shortcut keeps working")
+		AssertEqual(0, Scene["report"]["kept"].Length, "nothing to restore, so the boot goes on")
+		AssertTrue(FileExist(Old))
+	}
+}
+_LFC_Refuse() {
+	throw Error("shortcut refused")
+}
+Test("legacy folder clones: a native shortcut that cannot be written only warns", _LFC_UnwritableNativeShortcutStays)
+
+_LFC_BlankRunStateIsWritten() {
+	_LFC_WithClones(Body)
+	Body(Scene) {
+		Fields := LegacyFolderReadShortcut(_LFC_Shortcut(Scene, "blank", "--a"))
+		Fields["run_state"] := ""
+		Fields["icon_number"] := ""
+		Copy := Scene["new_menu"] . "\blank.lnk"
+		LegacyFolderWriteShortcut(Copy, Fields)
+		AssertEqual("--a", _LFC_Arguments(Copy))
+	}
+}
+Test("legacy folder clones: blank numeric fields are left out of the shortcut", _LFC_BlankRunStateIsWritten)
+
+; The shell rewrites a dotted target, so the shortcut read back is another one.
+_LFC_ChangedCommandIsRefused() {
+	_LFC_WithClones(Body)
+	Body(Scene) {
+		Fields := LegacyFolderReadShortcut(_LFC_Shortcut(Scene, "dotted", "--a"))
+		Fields["target"] := A_WinDir . "\..\" . SubStr(A_WinDir, 4) . "\notepad.exe"
+		Copy := Scene["new_menu"] . "\dotted.lnk"
+		Said := ""
+		try LegacyFolderWriteShortcut(Copy, Fields)
+		catch as Err
+			Said := Err.Extra
+		AssertContains(Said, Copy, "the refusal names the shortcut")
+		AssertContains(Said, "did not keep its new command line")
+	}
+}
+Test("legacy folder clones: a shortcut that does not keep its command is refused", _LFC_ChangedCommandIsRefused)
+
+; Without a test seam the boot shows a blocking dialog and exits, so a private
+; child runs it with passive translation and dialog ports.
+_LFC_DefaultStopShowsDialogAndExits() {
+	global _DriverDir
+	Root := TestLongTemp() . "\driver_test_legacy_stop_" . A_TickCount
+	DirCreate(Root)
+	try {
+		Script := Root . "\subject.ahk", Output := Root . "\out.txt"
+		FileAppend('#Requires AutoHotkey v2.0`n#Warn All, Off`n'
+			. '#Include ' . _DriverDir . '\settings\engine\migration\legacy_folder_migration.ahk`n'
+			. 'global _I18nLocale := "en", _I18nCacheLoaded := false`n'
+			. 't(Key) => Key`n_I18nDetectSystemLocale() => "en"`nLoggerError(*) => 0`n'
+			. 'Ui_MsgBox(Text, Title := "", Options := "") => FileAppend("DIALOG " Options " " Text "``n", "*")`n'
+			. 'OnError((Failure, *) => (FileAppend("THREW " Failure.Message "``n", "*"), ExitApp(9)))`n'
+			. 'LegacyFolderMigrationStopOnFailure(Map("kept", [Map("from", "old", "to", "new",`n'
+			. '`t"reason", "rename_failed")]))`n'
+			. 'ExitApp(0)`n', Script, "UTF-8")
+		Code := RunWait(A_ComSpec . ' /c ""' . A_AhkPath . '" /ErrorStdOut=UTF-8 "' . Script
+			. '" > "' . Output . '" 2>&1"', , "Hide")
+		Said := FileRead(Output, "UTF-8")
+		AssertContains(Said, "DIALOG Iconx launcher.fatal.title", "a blocking error dialog led by the fatal title")
+		AssertEqual(1, Code, "then the process exits, so the next start retries: " . Said)
+	} finally DirDelete(Root, true)
+}
+Test("legacy folder migration: a refused move shows a dialog then exits (legacy-folder-migration-fail-fast)",
+	_LFC_DefaultStopShowsDialogAndExits)
+
+; A folder chosen below <old root>\config follows its data to the backup when
+; the new configuration folder is already taken.
+_LFC_ChosenBelowOldRootConfigFollowsItsData() {
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		Name := _LFM_Newest()
+		Old := Local_ . "\" . Name . "\config"
+		_LFM_Put(Roaming . "\" . Name . "\paths.toml", 'ConfigDirPath = "' . StrReplace(Old, "\", "/") . '/mine/"`n')
+		_LFM_Put(Old . "\mine\config.toml", "PERSONAL")
+		_LFM_Put(RTrim(AppFoldersDefaultConfigDir(), "\") . "\config.toml", "NEWER")
+		LegacyFolderMigrationRun(AppFoldersPathsFile())
+		Text := FileRead(AppFoldersPathsFile(), "UTF-8")
+		AssertTrue(RegExMatch(Text, '"([^"]+)"', &Chosen), Text)
+		AssertEqual("PERSONAL", _LFC_Read(RTrim(StrReplace(Chosen[1], "/", "\"), "\") . "\config.toml"),
+			"paths.toml names the folder that now holds the chosen configuration")
+	}
+}
+Test("legacy folder migration: a chosen folder under the old root config follows its data",
+	_LFC_ChosenBelowOldRootConfigFollowsItsData)

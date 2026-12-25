@@ -1532,6 +1532,8 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_webview_bridge.ahk
 #Include unit/onboarding/test_webview_host.ahk
 #Include unit/onboarding/test_start_at_login_gaps.ahk
+#Include unit/onboarding/test_finish_logs.ahk
+#Include unit/onboarding/test_gesture_worker_start.ahk
 #Include unit/hotstrings/test_import_detection.ahk
 #Include unit/gestures/engine/test_gestures.ahk
 #Include unit/gestures/engine/test_menu_command_action.ahk
@@ -2303,6 +2305,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/apps/test_encryptor_gaps.ahk
 #Include unit/apps/test_apps_native_gaps.ahk
 #Include unit/apps/test_app_picker_gaps.ahk
+#Include unit/apps/test_bundled_apps_launch.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
 ; Regression: no separator doubles up in any manifest menu.

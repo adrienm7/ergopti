@@ -234,3 +234,15 @@ _SALG_Failure() {
 	AssertEqual('Icon!', Notices[2][3])
 }
 Test('startup gaps: an approval to give is information, anything else a failure', _SALG_Failure)
+
+; The message is what the toggle's failure log shows the user.
+_SALG_UnresolvedReason(Folder) {
+	Link := Folder . '\mine.lnk'
+	AssertTrue(SetStartupShortcut(true, Link, Folder . '\host.exe'))
+	Said := ''
+	try StartupShortcutOwned(Link, Folder . '\gone.exe')
+	catch as Err
+		Said := Err.Message
+	AssertContains(Said, 'cannot be resolved', 'a missing executable is named as the reason')
+}
+Test('startup gaps: a missing executable is refused with its reason', _SALG_WithFolder.Bind(_SALG_UnresolvedReason))
