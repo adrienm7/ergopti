@@ -587,11 +587,17 @@
 		outline: var(--hairline) solid var(--line);
 	}
 
-	/* The flag alone stands on the button where the header is full; its name stays read aloud. */
+	/* The flag alone stands on the button where the header is full; its name stays read aloud.
+	   It is hidden as .spoken is: left at its full width, the unseen name let a phone with
+	   enlarged text scroll sideways. */
 	@media (max-width: 29.99rem), (min-width: 80rem) and (max-width: 87.99rem) {
 		.language summary bdi {
+			block-size: 0.0625rem;
 			clip-path: inset(50%);
+			inline-size: 0.0625rem;
+			overflow: hidden;
 			position: absolute;
+			white-space: nowrap;
 		}
 	}
 
