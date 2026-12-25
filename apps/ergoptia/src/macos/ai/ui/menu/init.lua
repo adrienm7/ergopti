@@ -90,19 +90,6 @@ local function pcall_log(name, fn, ...)
 	return ok, err
 end
 
---- Starts the runtime of the backend the AI is being enabled with. Enabling
---- the AI is a selection of that backend, so this reuses an installed runtime
---- and otherwise goes through the one consent-gated install path.
---- @param backend string Either "mlx" or "ollama".
---- @param on_complete function|nil Receives the terminal runtime result.
---- @return boolean completed True when dispatch was accepted.
-local function check_backend_deps(backend, on_complete)
-	if backend ~= "mlx" and backend ~= "ollama" then return true end
-	local ok, accepted = pcall_log("runtime_install_offer.select",
-		runtime_install_offer.select, backend, on_complete)
-	return ok == true and accepted == true
-end
-
 -- Holds the active models manager so M.stop_mlx_server() can reach it from any context
 -- (e.g., the Hammerspoon shutdown callback) without requiring a reference chain.
 local _active_models_mgr = nil
@@ -1078,27 +1065,6 @@ local function create_menu(deps)
 								require("settings.engine.migration.migrate"))
 				end
 				local blocked_reason = config_reason()
-				--- Builds one native parent over a submenu that writes config.toml.
-				--- @param id string Manifest row id, for the renderer's warnings.
-				--- @param title string Parent caption.
-				--- @param menu table Native submenu, kept by identity.
-				--- @param disabled boolean|nil Greying unrelated to the file.
-				--- @return table|nil row
-				local function config_parent(id, title, menu, disabled)
-						ConfigGuard.protect(menu, config_reason)
-						-- The renderer materialises the parent in both states, so an
-						-- enabled parent is not a row this driver builds by hand.
-						local native = ManifestMenu.render_rows({ {
-								label = title, disabled = disabled or blocked_reason ~= nil or nil,
-								disabled_reason_key = blocked_reason, submenu = menu,
-						} }, id)
-						if #native ~= 1 or not rawequal(native[1].menu, menu) then
-								Logger.error(LOG, "Greyed AI parent '%s' handoff refused.", id)
-								return nil
-						end
-						return native[1]
-				end
-
 
 				-- The Backend chooser, the API entries and the local servers moved to
 				-- the model selector page with the model list (maintainer, 2026-10-27):
@@ -1767,15 +1733,11 @@ local function create_menu(deps)
 								return publish_activation_once()
 						end
 
-						local function finish_activation(skip_deps_check)
+						local function finish_activation()
 								local authorization = activation_controller.capture(token)
 								if authorization == nil or not activation_is_current(authorization) then
 										Logger.debug(LOG, "Discarding stale LLM activation completion.")
 										return false
-								end
-								if not skip_deps_check
-									and check_backend_deps(state.llm_backend) ~= true then
-										return compensate_activation("dependency bootstrap refused")
 								end
 								if state.llm_model and state.llm_model ~= "" then
 										return dispatch_requirements()
@@ -1799,7 +1761,7 @@ local function create_menu(deps)
 										return activation_controller.complete(token) == true
 								end
 								if attempt.phase == "committed" then
-										return finish_activation(state.llm_backend == "ollama")
+										return finish_activation()
 								end
 								if attempt.phase == "preflight" then return request_admission() end
 								if attempt.phase == "repair" then
@@ -1817,7 +1779,7 @@ local function create_menu(deps)
 												return compensate_activation("runtime bootstrap reported failure")
 										end
 										attempt.phase = "requirements"
-										return finish_activation(true)
+										return finish_activation()
 								end
 								if attempt.phase == "requirements" then
 										local requirements_terminal = attempt.requirements_terminal
@@ -1886,7 +1848,7 @@ local function create_menu(deps)
 										end
 										return true
 								else
-										return finish_activation(runtime_backend == "ollama")
+										return finish_activation()
 								end
 						end
 
