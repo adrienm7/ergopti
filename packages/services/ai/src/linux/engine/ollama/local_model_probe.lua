@@ -39,7 +39,6 @@ local Bridge = require("ai.engine.bridge")
 function M.verify(base_url, model, owner, on_done, runtime_receipt)
 	local engine = ResponseEngine
 	local capture, current = ResponseCapture, ResponseCurrent
-	if type(capture) ~= "function" or type(current) ~= "function" then return false end
 	local receipt = runtime_receipt
 	if receipt == nil then receipt = capture() end
 	local function admitted()
