@@ -67,7 +67,6 @@ function M.char_class(c)
 	if (b >= 65 and b <= 90) or (b >= 97 and b <= 122) then return "letter" end
 	-- From U+00C0 to U+05FF: accented Latin, Greek, Cyrillic, Armenian, Hebrew
 	if LATIN1_LETTERS[c] or (b >= 0xC3 and b <= 0xD7 and not LATIN1_SIGNS[c]) then return "letter" end
-	if c:sub(1, 1) == "[" and c:sub(-1) == "]" then return "other" end
 	if c:match("^[%p<>=+*/\\\\|%-]$") then return "punct" end
 	return "other"
 end
