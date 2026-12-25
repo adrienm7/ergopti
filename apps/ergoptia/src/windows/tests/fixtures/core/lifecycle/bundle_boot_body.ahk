@@ -12,7 +12,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
-#Include ..\stories\stories.ahk
+#Include ..\stand_ins\stories.ahk
 
 LEGACY_EXE_NAME := "Older.exe"
 AppDirsWindowsSupportRelative() => "App"

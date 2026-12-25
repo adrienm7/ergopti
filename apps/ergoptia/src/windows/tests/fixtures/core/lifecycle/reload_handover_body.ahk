@@ -11,7 +11,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
-#Include ..\stories\stories.ahk
+#Include ..\stand_ins\stories.ahk
 
 class Identifiers {
 	class App {

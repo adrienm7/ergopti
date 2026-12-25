@@ -11,7 +11,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
-#Include ..\fs\fake_windows.ahk
+#Include ..\stand_ins\fake_windows.ahk
 #Include ..\..\..\..\core\events\boot_clock.ahk
 
 class ClockCalls {

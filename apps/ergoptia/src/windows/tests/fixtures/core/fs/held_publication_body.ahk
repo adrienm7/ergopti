@@ -11,7 +11,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
-#Include fake_windows.ahk
+#Include ..\stand_ins\fake_windows.ahk
 #Include ..\..\..\..\core\fs\adapters\file_system.ahk
 
 ; Blocks of eight bytes, so that twelve bytes take two.
