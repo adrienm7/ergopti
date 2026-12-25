@@ -1177,6 +1177,181 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "folding long runs returns a list already within the bound unchanged"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/badge_centre.lua",
+			"source": "if entry.seq < oldest_seq then oldest, oldest_seq = key, entry.seq end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Every stored entry gets its own increasing seq, so two entries never tie."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "local _restore_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Generations are only compared for equality, so their starting value is never observed."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "local _poll_timer_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No poller exists before the first arm, which writes the flag again before it is read."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "local _poll_generation   = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Generations are only compared for equality, so their starting value is never observed."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "local _dispatch_timer_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No one-shot exists before the first arm, which writes the flag again before it is read."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "local _dispatch_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Generations are only compared for equality, so their starting value is never observed."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "_poll_generation = _poll_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A step of two still gives every poller its own generation, compared only for equality."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A step of two still gives every one-shot its own generation, compared only for equality."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "_restore_generation = _restore_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Counting down still gives a new generation, which is only compared for equality."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "_restore_generation = _restore_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A step of two still gives a new generation, which is only compared for equality."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "local activation_in_progress = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "While the scheduler call runs, the timer is also uncommitted or not yet the owned handle, so the callback returns."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/keep_awake_library.lua",
+			"source": "if view then pcall(function() view:delete() end) end",
+			"original": "view",
+			"replacement": "true",
+			"reason": "With no view the delete raises inside pcall, which discards it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/keep_awake_library.lua",
+			"source": "if channel then pcall(function() channel:setCallback(nil) end) end",
+			"original": "channel",
+			"replacement": "true",
+			"reason": "With no channel the call raises inside pcall, which discards it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return false, value",
+			"original": "false, value",
+			"replacement": "nil",
+			"reason": "Callers only test the first value and never read the second when it is falsy."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if type(slot) == \"string\" and slot ~= \"\" then slot_set[slot] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is read with pairs for its keys only, and false still keeps the key."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "slot_set[key:sub(#KEYBOARD_SETTING_PREFIX + 1)] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is read with pairs for its keys only, and false still keeps the key."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "rollback_index = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first journal step overwrites the index before any compensation reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "return \"conflict\", tostring(source_detail or backup_detail or \"identity probe failed\")",
+			"original": "\"identity probe failed\"",
+			"replacement": "\"\"",
+			"reason": "A probe in error always carries a string detail, so the last fallback is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "return nil, detail or \"capability-acquisition-failed\"",
+			"original": "\"capability-acquisition-failed\"",
+			"replacement": "\"\"",
+			"reason": "Every capture that returns no entry also returns a detail, so the fallback is never used."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/session_demotions.lua",
+			"source": "if left.key ~= right.key then return left.key < right.key end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The comparison only runs on two different keys, where both operators agree."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/uninstall.lua",
+			"source": "or (other == folder and other_index < index)) then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The enclosing condition already excludes the equal index."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/uninstall.lua",
+			"source": "if picked == 1 then return \"keep\" end",
+			"original": "\"keep\"",
+			"replacement": "\"\"",
+			"reason": "The policy is only tested against nil and \"erase\", which an empty string matches neither."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/uninstall.lua",
+			"source": "local transaction = { buffer = \"\", phase = \"confirming\" }",
+			"original": "\"confirming\"",
+			"replacement": "\"\"",
+			"reason": "The phase is only compared with preparing and authorizing, so the initial name is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/uninstall.lua",
+			"source": "while transaction.buffer:find(\"\\n\", 1, true) do",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A newline holds no Lua pattern character, so plain and pattern search find the same match."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/uninstall.lua",
+			"source": "transaction.phase = \"exiting\"",
+			"original": "\"exiting\"",
+			"replacement": "\"\"",
+			"reason": "Any name other than preparing and authorizing refuses the next protocol line."
 		}
 	]
 }

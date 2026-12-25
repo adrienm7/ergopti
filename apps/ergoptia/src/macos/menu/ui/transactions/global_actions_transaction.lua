@@ -96,7 +96,6 @@ function M.create(deps)
 	local script_defaults = type(deps.script_defaults) == "table" and deps.script_defaults or {}
 	local active_transaction = nil
 	local external_writer = nil
-	local external_writer_generation = 0
 
 	--- Calls a synchronous boundary that must return literal true.
 	--- @param label string Stable diagnostic label.
@@ -247,7 +246,6 @@ function M.create(deps)
 			rollback_index = 0,
 			karabiner_attempted = false,
 			karabiner_restored = false,
-			settled = false,
 		}
 	end
 
@@ -321,6 +319,15 @@ function M.create(deps)
 		return true
 	end
 
+	--- Records the inverse of one step ahead of its attempt.
+	--- @param transaction table Active transaction.
+	--- @param label string Step label.
+	--- @param rollback function Inverse function.
+	local function journal_step(transaction, label, rollback)
+		transaction.journal[#transaction.journal + 1] = { label = label, rollback = rollback }
+		transaction.rollback_index = #transaction.journal
+	end
+
 	--- Appends and executes one synchronous journal step.
 	--- @param transaction table Active transaction.
 	--- @param label string Step label.
@@ -328,9 +335,7 @@ function M.create(deps)
 	--- @param rollback function Inverse function.
 	--- @return boolean committed
 	local function run_step(transaction, label, apply, rollback)
-		local step = { label = label, rollback = rollback }
-		transaction.journal[#transaction.journal + 1] = step
-		transaction.rollback_index = #transaction.journal
+		journal_step(transaction, label, rollback)
 		return call_exact(label, apply)
 	end
 
@@ -418,12 +423,11 @@ function M.create(deps)
 		end
 
 		for _, entry in ipairs(entries) do
-			if run_step(
+			journal_step(
 				transaction,
 				"Retained reset capability '" .. entry.path .. "'",
-				function() return true end,
 				function() return deps.file_mover.restore(entry) end
-			) ~= true then return false end
+			)
 			if run_step(
 				transaction,
 				"Recoverable reset move '" .. entry.path .. "'",
@@ -447,11 +451,10 @@ function M.create(deps)
 	--- @param reason string Candidate failure reason.
 	--- @return boolean Always false for the rejected candidate.
 	local function reject_transaction(transaction, reason)
-		if transaction.settled or active_transaction ~= transaction then return false end
-		transaction.failure_reason = tostring(reason or "candidate-refused")
+		if active_transaction ~= transaction then return false end
 		transaction.phase = "rollback"
 		Logger.error(LOG, "Global %s transaction failed; exact compensation retained: %s.",
-			transaction.kind, transaction.failure_reason)
+			transaction.kind, reason)
 		recover_transaction(transaction)
 		return false
 	end
@@ -465,20 +468,17 @@ function M.create(deps)
 	local function dispatch_async(transaction, label, method, on_terminal)
 		local callback_seen = false
 		local dispatching = true
-		local queued_ok = false
-		local queued_detail = nil
+		local queued_ok, queued_detail
 		local function deliver_terminal(ok, detail)
-			local callback_ok, callback_result = xpcall(function()
-				return on_terminal(ok == true, detail)
+			local callback_ok, callback_error = xpcall(function()
+				on_terminal(ok == true, detail)
 			end, debug.traceback)
 			if not callback_ok then
 				reject_transaction(
 					transaction,
-					label .. " callback raised: " .. tostring(callback_result)
+					label .. " callback raised: " .. tostring(callback_error)
 				)
-				return false
 			end
-			return callback_result
 		end
 		local function terminal(ok, detail)
 			if callback_seen then
@@ -517,16 +517,16 @@ function M.create(deps)
 	--- @param transaction table Active transaction.
 	--- @param committed boolean Exact terminal state.
 	--- @param detail any Terminal detail.
-	--- @return boolean committed_action
 	local function handle_candidate_terminal(transaction, committed, detail)
-		if transaction.settled or active_transaction ~= transaction then return false end
 		if committed ~= true then
 			transaction.completion_result = false
-			return reject_transaction(transaction, "Karabiner terminal refused: " .. tostring(detail))
+			reject_transaction(transaction, "Karabiner terminal refused: " .. tostring(detail))
+			return
 		end
 		if apply_post_karabiner_steps(transaction) ~= true then
 			transaction.completion_result = false
-			return reject_transaction(transaction, "recoverable file move refused")
+			reject_transaction(transaction, "recoverable file move refused")
+			return
 		end
 		transaction.phase = "reload-handoff"
 		-- The START's terminal: nothing may log after request_reload() (below),
@@ -535,9 +535,6 @@ function M.create(deps)
 		Logger.success(LOG, "Global %s transaction applied; handing off to the reload.", transaction.kind)
 		local reload_ok, reload_result = xpcall(function()
 			return deps.request_reload(function(abort_detail)
-				if transaction.settled or active_transaction ~= transaction then
-					return false
-				end
 				transaction.completion_result = false
 				return reject_transaction(
 					transaction,
@@ -547,13 +544,12 @@ function M.create(deps)
 		end, debug.traceback)
 		if not reload_ok or reload_result ~= true then
 			transaction.completion_result = false
-			return reject_transaction(transaction, "reload handoff refused: " .. tostring(reload_result))
+			reject_transaction(transaction, "reload handoff refused: " .. tostring(reload_result))
 		end
 		-- Ownership now belongs jointly to this retained global mutation fence and
 		-- the controlled reload coordinator. Do not clear the owner, notify,
 		-- refresh the menu, or log after request_reload(): a synchronous coordinator
 		-- may already have finalized every local capability before hs.reload returns.
-		return true
 	end
 
 	--- Dispatches the candidate Karabiner bulk mutation.
@@ -568,7 +564,7 @@ function M.create(deps)
 			transaction,
 			"Global " .. transaction.kind .. " Karabiner deployment",
 			method,
-			function(ok, detail) return handle_candidate_terminal(transaction, ok, detail) end
+			function(ok, detail) handle_candidate_terminal(transaction, ok, detail) end
 		)
 		if accepted ~= true then return reject_transaction(transaction, "Karabiner request refused") end
 		if transaction.completion_result ~= nil then return transaction.completion_result end
@@ -579,7 +575,6 @@ function M.create(deps)
 	--- @param transaction table Active failed transaction.
 	--- @return boolean settled
 	recover_transaction = function(transaction)
-		if active_transaction ~= transaction or transaction.settled then return false end
 		if transaction.recovery_pending or transaction.recovery_running then return false end
 		transaction.recovery_running = true
 		local function finish(result)
@@ -588,7 +583,6 @@ function M.create(deps)
 		end
 		local karabiner_index = transaction.karabiner_journal_index
 			or transaction.rollback_index
-		transaction.phase = "post-karabiner-journal-inverse"
 		while transaction.rollback_index > karabiner_index do
 			local step = transaction.journal[transaction.rollback_index]
 			if call_exact(step.label .. " inverse", step.rollback) ~= true then
@@ -598,7 +592,6 @@ function M.create(deps)
 			transaction.rollback_index = transaction.rollback_index - 1
 		end
 		if transaction.karabiner_attempted and not transaction.karabiner_restored then
-			transaction.phase = "karabiner-inverse"
 			transaction.recovery_pending = true
 			local accepted = dispatch_async(
 				transaction,
@@ -613,23 +606,20 @@ function M.create(deps)
 					transaction.recovery_pending = false
 					if ok ~= true then
 						Logger.error(LOG, "Global Karabiner inverse remains pending: %s.", tostring(detail))
-						return false
+						return
 					end
 					transaction.karabiner_restored = true
-					if transaction.recovery_running then return true end
-					return recover_transaction(transaction)
+					-- A no-op while the request is still on the stack: that run resumes.
+					recover_transaction(transaction)
 				end
 			)
 			if accepted ~= true then
 				transaction.recovery_pending = false
 				return finish(false)
 			end
-			if transaction.settled then return finish(true) end
-			if transaction.recovery_pending then return finish(false) end
 			if not transaction.karabiner_restored then return finish(false) end
 		end
 
-		transaction.phase = "journal-inverse"
 		while transaction.rollback_index > 0 do
 			local step = transaction.journal[transaction.rollback_index]
 			if call_exact(step.label .. " inverse", step.rollback) ~= true then
@@ -638,9 +628,7 @@ function M.create(deps)
 			end
 			transaction.rollback_index = transaction.rollback_index - 1
 		end
-		transaction.settled = true
-		transaction.phase = "rolled-back"
-		if active_transaction == transaction then active_transaction = nil end
+		active_transaction = nil
 		Logger.info(LOG, "Global %s transaction rolled back exactly.", transaction.kind)
 		return finish(true)
 	end
@@ -655,10 +643,7 @@ function M.create(deps)
 			return false
 		end
 		if active_transaction then
-			if active_transaction.phase == "rollback"
-				or active_transaction.phase == "post-karabiner-journal-inverse"
-				or active_transaction.phase == "karabiner-inverse"
-				or active_transaction.phase == "journal-inverse" then
+			if active_transaction.phase == "rollback" then
 				if recover_transaction(active_transaction) ~= true then return false end
 			else
 				Logger.warn(LOG, "Global %s action refused while '%s' is pending.",
@@ -670,14 +655,11 @@ function M.create(deps)
 		local snapshot_owner = {
 			kind = kind,
 			phase = "terminal-preflight",
-			settled = false,
 		}
 		active_transaction = snapshot_owner
 		local pending_ok, terminal_pending = xpcall(
 			deps.terminal_pending, debug.traceback)
-		if active_transaction ~= snapshot_owner then return false end
 		if not pending_ok or type(terminal_pending) ~= "boolean" or terminal_pending then
-			snapshot_owner.settled = true
 			active_transaction = nil
 			Logger.warn(LOG,
 				"Global %s action refused because terminal quiescence was not proved: %s.",
@@ -687,9 +669,7 @@ function M.create(deps)
 		snapshot_owner.phase = "snapshot"
 		Logger.start(LOG, "Starting global %s transaction…", kind)
 		local transaction = build_plan(kind)
-		if active_transaction ~= snapshot_owner then return false end
 		if not transaction then
-			snapshot_owner.settled = true
 			active_transaction = nil
 			return false
 		end
@@ -732,9 +712,7 @@ function M.create(deps)
 				tostring(label))
 			return false
 		end
-		external_writer_generation = external_writer_generation + 1
 		local token = {
-			generation = external_writer_generation,
 			label = label,
 			owner = retained_owner,
 		}
@@ -742,7 +720,7 @@ function M.create(deps)
 		local pending_ok, terminal_pending = xpcall(
 			deps.terminal_pending, debug.traceback)
 		if not pending_ok or type(terminal_pending) ~= "boolean" or terminal_pending then
-			if external_writer == token then external_writer = nil end
+			external_writer = nil
 			if pending_ok and terminal_pending == true then
 				-- Expected: a file burst that arrives while the reload or quit it
 				-- triggered is under way (field run 2026-10-27 19:47:04, ledger L45).
@@ -761,9 +739,7 @@ function M.create(deps)
 			local checked, pending = pcall(retained_owner.pending)
 			settled = checked and pending == false
 		end
-		if external_writer == token then
-			if settled then external_writer = nil else token.retained = true end
-		end
+		if settled then external_writer = nil else token.retained = true end
 		if not settled then return false end
 		if not ok then
 			Logger.error(LOG, "Global external writer '%s' raised: %s.",
@@ -791,7 +767,7 @@ function M.create(deps)
 	--- @return boolean pending
 	function owner.is_pending()
 		return external_writer ~= nil
-			or (active_transaction ~= nil and not active_transaction.settled)
+			or active_transaction ~= nil
 	end
 
 	return owner

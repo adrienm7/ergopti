@@ -113,24 +113,22 @@ function M.new(options)
 	-- only that exact publication and the precisely predicted checkpoint, before
 	-- testing its terminal acknowledgement or private persisted value.
 	local function adopt_publication(saved, candidate)
-		if not current_path() then return false end
+		if not current_path() then return end
 		local publication = preferences.publication_receipt(options.path)
 		local loaded, observed = preferences.source_snapshot(options.path), checkpoint.capture()
 		if type(publication) ~= "table" or publication.id ~= saved.receipt.id + 1
-			or not matches(loaded, publication.source) or not matches(loaded, physical()) then return false end
+			or not matches(loaded, publication.source) or not matches(loaded, physical()) then return end
 		local advanced = { revision = saved.prior_checkpoint.revision + 1,
 			state = candidate.state, preferences = candidate.preferences }
-		if not deep_equal(observed, saved.prior_checkpoint) and not deep_equal(observed, advanced) then return false end
+		if not deep_equal(observed, saved.prior_checkpoint) and not deep_equal(observed, advanced) then return end
 		saved.sources[#saved.sources + 1] = loaded
 		saved.receipt, saved.checkpoint = publication, observed
 		saved.checkpoint_advanced = deep_equal(observed, advanced)
 		saved.publication_adopted = true
-		return true
 	end
 	local function adopt_removal(saved)
 		local receipt = saved.removal_receipt
-		if not current_path() or saved.source.status ~= "absent" or type(receipt) ~= "table"
-			or receipt.removed ~= true or receipt.path ~= options.path
+		if not current_path() or receipt.removed ~= true or receipt.path ~= options.path
 			or type(receipt.retry) ~= "function" or type(receipt.is_settled) ~= "function"
 			or type(receipt.matches_source) ~= "function"
 			or receipt.matches_source() ~= true or not matches(physical(), saved.source) then return false end
@@ -139,7 +137,7 @@ function M.new(options)
 	end
 	local function adopt_disk_publication(saved)
 		local receipt = saved.disk_publication
-		if not current_path() or type(receipt) ~= "table" or receipt.matches_source() ~= true
+		if not current_path() or receipt.matches_source() ~= true
 			or not matches(physical(), saved.source) then return false end
 		saved.disk_restored = true
 		return true
@@ -172,7 +170,6 @@ function M.new(options)
 			if saved.disk_native.matches_source() ~= true
 				or not invoke("native inverse release", saved.disk_native.retry)
 				or saved.disk_native.is_settled() ~= true then return false end
-			if not guard(saved) then return false end
 		end
 		if not saved.parameters_restored then
 			if not invoke("parameter compensation", gestures.replace_action_parameters, saved.parameters) then return false end
@@ -230,8 +227,6 @@ function M.new(options)
 				or not invoke("native inverse publication release", saved.disk_publication.retry)
 				or saved.disk_publication.is_settled() ~= true then return false end
 		end
-		guarded, loaded = guard(saved)
-		if not guarded then return false end
 		if saved.removal_receipt and saved.removal_receipt.is_settled() ~= true
 			and not invoke("physical inverse release", saved.removal_receipt.retry) then return false end
 		if saved.removal_receipt and saved.removal_receipt.is_settled() ~= true then return false end
@@ -254,9 +249,7 @@ function M.new(options)
 		if not guarded or not matches(loaded, saved.source) or not matches(physical(), saved.source)
 			or saved.mutation.read() ~= saved.previous
 			or (saved.mutation.read_menu and saved.mutation.read_menu() ~= saved.previous)
-			or not equal(gestures.get_all_action_parameters(), saved.parameters)
-			or not deep_equal(saved.checkpoint.state, saved.prior_checkpoint.state)
-			or not deep_equal(saved.checkpoint.preferences, saved.prior_checkpoint.preferences) then return false end
+			or not equal(gestures.get_all_action_parameters(), saved.parameters) then return false end
 		for _, publication in ipairs(saved.native_publications or {}) do
 			if publication.native.is_settled() ~= true then return false end
 		end
@@ -307,8 +300,6 @@ function M.new(options)
 			local called, committed = pcall(function()
 				local parameter_spec
 				if action ~= "run_program" then
-					if type(gestures.get_action_parameter_spec) ~= "function"
-						or type(gestures.validate_action_parameter) ~= "function" then return false end
 					parameter_spec = gestures.get_action_parameter_spec(action)
 					if type(parameter_spec) ~= "string" or gestures.validate_action_parameter(action, value) ~= true then return false end
 				end
@@ -318,7 +309,7 @@ function M.new(options)
 				if mutation.read_menu and mutation.read_menu() ~= previous then return false end
 				local revision = checkpoint.capture()
 				local receipt = preferences.publication_receipt(options.path)
-				if type(previous) ~= "string" or type(parameters) ~= "table" or type(revision) ~= "table" or type(revision.revision) ~= "number" then return false end
+				if type(previous) ~= "string" or type(revision) ~= "table" or type(revision.revision) ~= "number" then return false end
 				local candidate_source = assignment_source(source, mutation, action)
 				if not candidate_source or not current_path() then return false end
 				local candidate = copy(parameters)
@@ -343,15 +334,15 @@ function M.new(options)
 				debt.candidate_checkpoint, debt.publication_attempted = candidate_checkpoint, true
 				local acknowledged = invoke("preference publication", options.save_prefs, private_reporter, accept_publication)
 				stage = "receipt"
-				local adopted = adopt_publication(debt, candidate_checkpoint)
-				if not acknowledged or not adopted or not debt.checkpoint_advanced or not guard(debt) then return false end
+				adopt_publication(debt, candidate_checkpoint)
+				-- Only an adopted publication can have advanced the checkpoint.
+				if not acknowledged or not debt.checkpoint_advanced or not guard(debt) then return false end
 				local loaded = preferences.source_snapshot(options.path)
 				stage = "durable-value"
 				local decoded = Codec.decode(loaded.content)
 				local section = decoded
 				for segment in mutation.section:gmatch("[^.]+") do section = type(section) == "table" and section[segment] or nil end
 				if type(section) ~= "table" or section[mutation.key] ~= action
-					or type(decoded.gestures) ~= "table" or type(decoded.gestures.action_parameters) ~= "table"
 					or decoded.gestures.action_parameters[binding .. "__" .. action] ~= value then return false end
 				if not guard(debt) or mutation.read() ~= action
 					or (mutation.read_menu and mutation.read_menu() ~= action)

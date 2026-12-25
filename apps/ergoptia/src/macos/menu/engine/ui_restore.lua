@@ -220,10 +220,9 @@ local arm_poll_timer
 local arm_dispatch_timer
 
 --- Cancels the exact poller capability and retains it when cleanup refuses.
---- The generation is fenced before crossing the async cancellation boundary.
+--- The poller is uncommitted before crossing the async cancellation boundary.
 --- @return boolean settled True only when no native poller remains owned.
 local function cancel_poll_timer()
-	_poll_generation = _poll_generation + 1
 	_poll_timer_committed = false
 	if not _poll_timer then return true end
 	local handle = _poll_timer
@@ -242,7 +241,6 @@ end
 --- Cancels the exact re-entrant dispatch timer and retains stop debt.
 --- @return boolean settled True only when no native dispatch timer remains.
 local function cancel_dispatch_timer()
-	_dispatch_generation = _dispatch_generation + 1
 	_dispatch_timer_committed = false
 	if not _dispatch_timer then return true end
 	local handle = _dispatch_timer
@@ -404,7 +402,6 @@ arm_poll_timer = function()
 
 	if type(handle) == "table" then _poll_timer = handle end
 	if not schedule_ok or type(handle) ~= "table" or committed ~= true then
-		_poll_timer_committed = false
 		_pending_reload_fn = nil
 		cancel_poll_timer()
 		Logger.error(LOG,
@@ -421,15 +418,14 @@ end
 --- Arms a one-shot dispatch for a reload queued by a re-entrant callback.
 --- A held one-shot admits no replacement, so its reload runs at once: left
 --- pending it would have no timer, and later requests would only join it.
---- @return boolean committed True only when the dispatch timer was armed.
 arm_dispatch_timer = function()
-	if _dispatch_timer and _dispatch_timer_committed == true then return true end
+	if _dispatch_timer and _dispatch_timer_committed == true then return end
 	if _dispatch_timer and not cancel_dispatch_timer() then
 		Logger.error(LOG, "Re-entrant reload dispatch blocked by timer cleanup debt; firing immediately.")
 		local fn = _pending_reload_fn
 		_pending_reload_fn = nil
 		if fn then invoke_reload(fn, "dispatch cleanup-debt fallback") end
-		return false
+		return
 	end
 
 	_dispatch_generation = _dispatch_generation + 1
@@ -464,17 +460,15 @@ arm_dispatch_timer = function()
 	handle = candidate
 	if type(handle) == "table" then _dispatch_timer = handle end
 	if not schedule_ok or type(handle) ~= "table" or committed ~= true then
-		_dispatch_timer_committed = false
 		cancel_dispatch_timer()
 		local fn = _pending_reload_fn
 		_pending_reload_fn = nil
 		Logger.error(LOG, "Re-entrant reload dispatch timer unavailable: %s.",
 			timer_refusal(schedule_ok, candidate, committed))
 		if fn then invoke_reload(fn, "dispatch fallback") end
-		return false
+		return
 	end
 	_dispatch_timer_committed = true
-	return true
 end
 
 --- Wraps a reload callback with UI-awareness: fires immediately when no

@@ -123,7 +123,7 @@ function M.layout_participant(synchronous, layout, defer)
 	local function reload_emulation() EmulationReload.reload(layout.emulation, Logger, LOG) end
 	--- Brings the typing layout to the stored rows; settle(ok, code).
 	local function load(settle)
-		local dispatched = layout.live.apply(layout.rows(), function(applied, code)
+		layout.live.apply(layout.rows(), function(applied, code)
 			local function answer()
 				if applied then return settle(true, nil) end
 				if code == layout.live.REASON_NO_SOURCE then return settle(true, code) end
@@ -131,7 +131,6 @@ function M.layout_participant(synchronous, layout, defer)
 			end
 			if defer(answer) ~= true then answer() end
 		end)
-		return dispatched
 	end
 	function participant.pending() return applying or synchronous.pending() end
 	function participant.apply(mode, done)

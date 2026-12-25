@@ -130,7 +130,7 @@ function M.run(deps)
 		policy == "erase" and "will be erased" or "kept")
 	transaction.phase = "preparing"
 	transaction.task = shell.spawn(executable, arguments, function(code)
-		if owner == transaction then fail("native worker exited with status " .. tostring(code)) end
+		fail("native worker exited with status " .. tostring(code))
 	end, function(_, stdout)
 		if owner ~= transaction then return false end
 		transaction.buffer = transaction.buffer .. (stdout or "")

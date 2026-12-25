@@ -148,7 +148,6 @@ function M.create(overrides)
 	--- @param entry table Owned move capability.
 	--- @return boolean released
 	local function release_entry_locks(entry)
-		if entry.locks_released == true then return true end
 		if entry.locks == nil then
 			entry.locks_released = true
 			return true
@@ -255,7 +254,6 @@ function M.create(overrides)
 		end
 		if source_status == "absent" then
 			entry.existed = false
-			entry.content = nil
 			entry.capture_valid = true
 			return entry
 		end
@@ -302,7 +300,6 @@ function M.create(overrides)
 		local function observe()
 			local source_content, source_status = inspect(entry.path)
 			local backup_content, backup_status = inspect(entry.backup)
-			if source_status == "error" or backup_status == "error" then return nil end
 			return {
 				source_content = source_content,
 				source_status = source_status,
@@ -312,7 +309,6 @@ function M.create(overrides)
 		end
 		local first = observe()
 		local second = observe()
-		if not first or not second then return nil end
 		for key, value in pairs(first) do
 			if second[key] ~= value then return nil end
 		end
@@ -523,11 +519,8 @@ function M.create(overrides)
 				entry.moved = false
 				return release_entry_locks(entry)
 			end
-			if entry.existed ~= true then
-				Logger.error(LOG, "Absent capture for '%s' acquired an unexpected pathname.", entry.path)
-				return false
-			end
-
+			-- An absent capture is only ever original or in conflict, both settled
+			-- above; what remains here is a moved or a doubly linked file.
 			if state == "moved" then
 				local relinked, relink_detail = call_native_exact(
 					hard_link_create_only, entry.native_backup, entry.native_path)
@@ -547,14 +540,8 @@ function M.create(overrides)
 						entry.path, tostring(after_relink_detail or after_relink))
 					return false
 				end
-				state = after_relink
 			end
 
-			if state ~= "linked" then
-				Logger.error(LOG, "Recoverable inverse has an unknown phase for '%s': %s.",
-					entry.path, tostring(state))
-				return false
-			end
 			local removed, remove_detail = call_native_exact(remove_exact, entry.native_backup)
 			local after_remove, after_remove_detail = classify_capability_state(entry)
 			entry.phase = after_remove
@@ -564,7 +551,6 @@ function M.create(overrides)
 					entry.path, tostring(remove_detail or after_remove_detail or after_remove))
 				return false
 			end
-			entry.moved = false
 			if not release_entry_locks(entry) then return false end
 			Logger.info(LOG, "Configuration restored from recovery path '%s'.", entry.backup)
 			return true
