@@ -196,6 +196,8 @@ _LSDB_Construction() {
 	AssertEqual(0, Controller.Result("a"))
 	AssertEqual(0, Controller.Detected().Length)
 	AssertTrue(Controller.IsStale(), "a controller that never searched is stale")
+	Controller.Options["clock"] := _LSDB_Boom
+	AssertTrue(Controller.IsStale(), "which no clock has to tell")
 	Options["order"].Push("b")
 	Options["clock"] := 0
 	AssertEqual(1, Controller.Order.Length, "the order is the controller's own copy")

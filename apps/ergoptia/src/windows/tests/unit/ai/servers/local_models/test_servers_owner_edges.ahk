@@ -87,6 +87,22 @@ _LSOE_AtomicPoll(World) {
 }
 Test("local server owner edges: a poll takes and gives its turn back in one step", _LSWC_With.Bind(_LSOE_AtomicPoll))
 
+; The poll of a waiting job reads the request in its way where nothing else runs.
+_LSOE_AtomicWait(World) {
+	World.Native.Rescan()
+	World.Native.Jobs["alpha"]["phase"] := "waiting"
+	Reads := []
+	World.Native.Models.Records.DefineProp("Get", {Call: _LSOE_ReadRecord.Bind(Reads)})
+	World.Tick("alpha")
+	AssertTrue(Reads.Length > 0)
+	AssertTrue(Reads[1] > 0, "the request in the way is read where no other thread runs")
+}
+_LSOE_ReadRecord(Reads, Records, Key, Default := 0) {
+	Reads.Push(A_IsCritical)
+	return Map.Prototype.Get.Call(Records, Key, Default)
+}
+Test("local server owner edges: a waiting poll reads the request in its way in one step", _LSWC_With.Bind(_LSOE_AtomicWait))
+
 _LSOE_AtomicView(World) {
 	World.Native.Options["entries_bound"] := ObjBindMethod(World, "Batch")
 	World.Sweep()
@@ -101,6 +117,7 @@ _LSOE_AtomicView(World) {
 Test("local server owner edges: a row and a menu are published in one step", _LSWC_With.Bind(_LSOE_AtomicView))
 
 _LSOE_AtomicChange(Saved, World) {
+	AssertFalse(World.Native.WriteClaim is Map, "nobody writes yet")
 	if Saved
 		World.Entries["alpha"] := _LSWC_Entry()
 	Receipt := World.Native.Capture("alpha")
@@ -200,6 +217,15 @@ _LSOE_Stopped(World) {
 }
 Test("local server owner edges: a stopped search keeps only the request it owes", _LSWC_With.Bind(_LSOE_Stopped))
 
+_LSOE_StoppedOnce(World) {
+	World.Native.Rescan()
+	Job := World.Native.Jobs["alpha"]
+	World.Transport.Settles := false
+	AssertEqual(false, World.Call("Cancel"))
+	_LSOE_AssertReleased(Job, "a stopped probe nothing replaced")
+}
+Test("local server owner edges: a stopped search answers nobody", _LSWC_With.Bind(_LSOE_StoppedOnce))
+
 _LSOE_Rows(World) {
 	World.Sweep()
 	World.Native.Capture("alpha")
@@ -276,6 +302,19 @@ _LSOE_StopDropsWaiting(World) {
 	AssertEqual(0, World.Transport.Probes.Length)
 }
 Test("local server owner edges: a stop withdraws the waiting search", _LSWC_With.Bind(_LSOE_StopDropsWaiting))
+
+; A search asked while a waiting one is served waits in its turn.
+_LSOE_StillBusy(World) {
+	Waiting := []
+	World.Arm("capture", 1, () => (World.Native.Rescan(),
+		World.Arm("capture", 1, () => (World.Native.Rescan(), Waiting.Push(World.Native.QueuedRescan is Map)))))
+	AssertEqual(true, World.Native.Rescan())
+	AssertEqual(1, Waiting.Length)
+	AssertEqual(true, Waiting[1], "the second search does not start inside the first")
+	AssertEqual(3, World.Count("capture"), "each search is served once")
+	AssertEqual(false, World.Native.RescanBusy)
+}
+Test("local server owner edges: a search asked during a waiting one waits too", _LSWC_With.Bind(_LSOE_StillBusy))
 
 ; The owner closes while the rows of a changed catalogue are read.
 _LSOE_RowsClosed(World) {

@@ -240,6 +240,8 @@ _LSPB_Matches() {
 	for Command in ["srv", "srv --port 1", "/usr/bin/srv", "C:\a\srv.exe", "SRV.EXE -v", "xsrv /opt/srv",
 			"srvx \srv", "python /x/SERVE.py --a", "python -m mod"]
 		AssertTrue(LocalServerPortsMatches(Descriptor, Command), Command)
+	AssertTrue(LocalServerPortsMatches(_LSPB_Descriptor(Map("process_names", ["/"])), "//"),
+		"the name is looked for again from the very next character")
 	for Command in ["", "xsrv", "srvx", "/srv/other", "run srv", "srv.exe.bak", "xsrv.exe", "serve", "python -mmod"]
 		AssertFalse(LocalServerPortsMatches(Descriptor, Command), Command)
 }
