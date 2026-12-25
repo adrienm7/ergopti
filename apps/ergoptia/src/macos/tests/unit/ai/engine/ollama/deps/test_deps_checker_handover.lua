@@ -146,6 +146,20 @@ helpers.describe("Ollama checker between the script and the daemon", function()
 		end)
 	end)
 
+	helpers.it("asks a window nothing more once a pause lands while it is looked at", function()
+		F.run({}, function(state, checker)
+			checker.check_and_install_deps(nil)
+			state.tasks[1]:chunk("OLLAMA_INSTALLING\n", "")
+			state.tasks[1]:complete(0)
+			local window = package.loaded["updater.ui.download_window"]
+			window.is_active = function() pause(state); return true end
+			local before = #F.ui(state, "session_id")
+			state.daemon_requests[1].on_settled(true)
+			helpers.assert_eq(state.paused, true)
+			helpers.assert_eq(#F.ui(state, "session_id"), before)
+		end)
+	end)
+
 	helpers.it("shows a last line the script left without its end", function()
 		F.run({}, function(state, checker)
 			checker.check_and_install_deps(nil)

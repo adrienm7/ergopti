@@ -466,7 +466,7 @@ schedule_hide_for_token = function(token, hide_session)
 	end
 	if not is_current() then
 		cancel_owned_timer("hide", "Ollama bootstrap auto-hide rollback")
-		return false
+		return
 	end
 	_resume_intent = { kind = "hide", session = hide_session }
 	return true
