@@ -11,6 +11,7 @@
 #Requires AutoHotkey v2.0
 
 #Include ../../../../support/metrics/journal_home.ahk
+#Include ../../../../support/metrics/child_cases.ahk
 
 ; Runs Body over a metrics folder of one device, whose journal takes the rows.
 _KEP_Run(Body, Home) {
@@ -178,3 +179,6 @@ _KEP_Export(Home) {
 }
 Test("Export and purge: an export is a copy that opens (export-and-purge)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Export)))
+
+Test("Export and purge: each step, and what is said when one refuses (export-and-purge)",
+	ChildCases_Run.Bind("journal\maintenance_steps_body.ahk", 8))
