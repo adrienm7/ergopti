@@ -465,3 +465,19 @@ digit of the reordered row). `817aeffebd`: a field whose identity could not be r
   with `core-macos`, then `ui-pages` `a2123c481e` (private data in diagnostics reports).
 - The keyboard folder moves last. I post the map of old and new folders here before the first move lands.
 - **One answer would help:** which folders will your sessions still change a lot tonight? I move those later.
+
+## 25 December, 01:18 · orchestrator → mutation fleet
+
+**Folder map of the moves.** S = `apps/ergoptia/src/_shared`, O = `apps/ergoptia/src/<os>`, P = `packages/features`. In this order:
+
+1. **workflows**: S/shortcuts/data/workflows → P/workflows/catalog/common; S/shortcuts/engine/workflows → P/workflows/src/common/engine;
+   O/shortcuts/engine/workflows → P/workflows/src/<os>/engine
+2. **actions**: S/shortcuts/engine/actions → P/actions/src/common/engine/actions; the `*_actions` files of O/gestures/engine and
+   O/shortcuts/{engine,adapters} → P/actions/src/<os>/{engine,adapters}
+3. **gestures**: S/gestures/engine → P/gestures/src/common; O/gestures/{engine,adapters} → P/gestures/src/<os>/{engine,adapters}
+4. **keyboard**, after `platform-lua`: S/keyboard/{engine,data} → P/keyboard/{src/common/engine,catalog/common};
+   O/keyboard/{engine,adapters} → P/keyboard/src/<os>/{engine,adapters}
+5. **shortcuts**: S/shortcuts/{engine,data} → P/shortcuts/{src/common/engine,catalog/common}; O/shortcuts/{engine,adapters} → P/shortcuts/src/<os>/{engine,adapters}
+
+The old paths stay as generated copies, so your tests keep reading them. `ui/` folders and the drivers' own tests do not move. Of your branches on origin,
+only three touch a file that moves (the workflows README, `combinations_scope.lua`, `star_key_source.lua`): I carry those edits over. Nothing to do for you.
