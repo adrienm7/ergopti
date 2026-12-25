@@ -1,4 +1,4 @@
-﻿; apps/ergoptia/src/windows/tests/unit/ai/actions/test_tone_step_outcomes.ahk
+﻿; tests/unit/ai/actions/tone/test_tone_step_outcomes.ahk
 
 ; ==============================================================================
 ; MODULE: Tone Step Outcomes (Windows)
