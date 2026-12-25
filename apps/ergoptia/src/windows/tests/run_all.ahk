@@ -692,6 +692,7 @@ InstallSendNoOps()
 #Include unit/menu/test_manifest_menu_declarations_are_read.ahk
 #Include unit/menu/test_manifest_menu_declared_groups.ahk
 #Include unit/menu/test_manifest_menu_captions.ahk
+#Include unit/menu/test_hotstring_menu_row_clicks.ahk
 #Include unit/menu/test_manifest_menu_parent_groups.ahk
 #Include unit/core/i18n/test_language_deferred_declared_parent.ahk
 #Include unit/menu/test_manifest_menu_checked_when.ahk
