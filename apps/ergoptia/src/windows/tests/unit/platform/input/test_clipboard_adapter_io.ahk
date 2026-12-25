@@ -224,7 +224,7 @@ _CBT_BoundedOpen() {
 			AssertEqual(0, Refusals.Count, "a free lock reports no refusal")
 			Started := A_TickCount
 			AssertFalse(CB_OpenClipboardWithin(A_ScriptHwnd, () => Refusals.Count += 1))
-			AssertTrue(TickElapsed(Started) < 80, "a borrowed lock is answered at once")
+			AssertTrue(TickElapsed(Started) < 80, "a borrowed lock is answered at once")  ; host-bound: only time shows no wait happened
 			AssertEqual(1, Refusals.Count)
 			DllCall("User32\CloseClipboard", "Int")
 			_CBT_WhileOtherWindowHolds(_Held)
@@ -233,7 +233,7 @@ _CBT_BoundedOpen() {
 			Started := A_TickCount
 			AssertFalse(CB_OpenClipboardWithin(A_ScriptHwnd, () => Refusals.Count += 1))
 			AssertTrue(TickElapsed(Started) >= 60, "another holder is waited for up to the bound")
-			AssertTrue(TickElapsed(Started) < 900)
+			AssertTrue(TickElapsed(Started) < 900)  ; host-bound: the 80 ms bound, ten times over
 			AssertEqual(2, Refusals.Count, "the refusal is reported once per call")
 		}
 	}
@@ -285,7 +285,7 @@ _CBT_OwnHoldersNeverDelayPaste() {
 			AssertFalse(_CB_RefusalMayPass(), "a caller lower on this stack will not release")
 			Started := A_TickCount
 			AssertTrue(CB_AwaitPasteReaders())
-			AssertTrue(TickElapsed(Started) < CB_PASTE_READER_WAIT_MS)
+			AssertTrue(TickElapsed(Started) < CB_PASTE_READER_WAIT_MS)  ; host-bound: only time shows no wait happened
 		}
 		_Windowless() {
 			AssertTrue(_CB_RefusalMayPass(), "a windowless holder may let go")

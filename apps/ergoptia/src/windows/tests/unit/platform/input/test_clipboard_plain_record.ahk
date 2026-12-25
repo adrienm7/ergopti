@@ -119,7 +119,7 @@ _CBT_HeldLockRefusesWrite() {
 		global CB_PASTE_READER_WAIT_MS
 		Sequence := 0, Elapsed := 0
 		_CBT_WhileOtherWindowHolds((Hwnd) => _Write())
-		AssertTrue(Elapsed < CB_PASTE_READER_WAIT_MS, "an own holder is not retried")
+		AssertTrue(Elapsed < CB_PASTE_READER_WAIT_MS, "an own holder is not retried")  ; host-bound: only time shows no retry
 		AssertFalse(CBClipboardOwner.restore_debt is Map, "an unchanged clipboard owes nothing")
 		AssertEqual("original", CB_Read())
 		Token2 := CB_TryBeginPasteTransaction("second")
