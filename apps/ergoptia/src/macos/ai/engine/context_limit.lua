@@ -6,8 +6,8 @@ local M = { MAX_CHARS = require("ai.engine.policy.context_buffer").MAX_CONTEXT_L
 --- @return boolean valid
 function M.valid(value)
 	local number = tonumber(value)
-	return number ~= nil and number == number and number ~= math.huge
-		and number ~= -math.huge and number % 1 == 0 and number <= M.MAX_CHARS
+	-- The remainder of a number that is not finite is not a number either.
+	return number ~= nil and number % 1 == 0 and number <= M.MAX_CHARS
 end
 
 return M
