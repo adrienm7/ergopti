@@ -102,11 +102,11 @@ JsonParseShared(Key, Text) {
 JsonParse(text) {
 	_JsonCountDocumentPass(&text)
 	pos := 1
-	val := _JsonParseValue(&text, &pos, 0, , _JsonDecodePatterns(
+	val := _JsonParseValue(&text, &pos, 0, _JsonDecodePatterns(
 		NativeTextIsWellFormedUtf16(StrPtr(text), StrLen(text))))
 	_JsonSkipWs(&text, &pos)
 	if (pos <= StrLen(text))
-		throw Error("JSON: unexpected trailing data at position " . pos . ".", -1)
+		throw _JsonRefusal("unexpected trailing data", pos)
 	return val
 }
 
@@ -123,10 +123,10 @@ JsonParseLossless(text) {
 	_JsonCountDocumentPass(&text)
 	pos := 1
 	; The fast scalar patterns decode literals to AutoHotkey booleans: the exact walk only.
-	val := _JsonParseValue(&text, &pos, 0, , 0, true)
+	val := _JsonParseValue(&text, &pos, 0, 0, true)
 	_JsonSkipWs(&text, &pos)
 	if (pos <= StrLen(text))
-		throw Error("JSON: unexpected trailing data at position " . pos . ".", -1)
+		throw _JsonRefusal("unexpected trailing data", pos)
 	return val
 }
 
@@ -241,7 +241,7 @@ _JsonValidateDocument(&text) {
 	_JsonSkipValue(&text, &position, 0, wellFormed)
 	_JsonSkipWs(&text, &position)
 	if (position <= StrLen(text))
-		throw Error("JSON: unexpected trailing data at position " . position . ".", -1)
+		throw _JsonRefusal("unexpected trailing data", position)
 	return wellFormed
 }
 
@@ -426,13 +426,13 @@ JsonArrayElementSpans(text) {
 				break
 			}
 			if (c != ",")
-				throw Error("JSON: expected ',' or ']' at position " . position . ".", -1)
+				throw _JsonRefusal("expected ',' or ']'", position)
 			position++
 		}
 	}
 	_JsonSkipWs(&text, &position)
 	if (position <= StrLen(text))
-		throw Error("JSON: unexpected trailing data at position " . position . ".", -1)
+		throw _JsonRefusal("unexpected trailing data", position)
 	return spans
 }
 
@@ -491,13 +491,13 @@ JsonArrayObjectMembers(text, memberKeys) {
 				break
 			}
 			if (c != ",")
-				throw Error("JSON: expected ',' or ']' at position " . position . ".", -1)
+				throw _JsonRefusal("expected ',' or ']'", position)
 			position++
 		}
 	}
 	_JsonSkipWs(&text, &position)
 	if (position <= StrLen(text))
-		throw Error("JSON: unexpected trailing data at position " . position . ".", -1)
+		throw _JsonRefusal("unexpected trailing data", position)
 	return spans
 }
 
@@ -526,7 +526,7 @@ JsonObjectMembers(text, memberKeys) {
 	members := _JsonParseObject(&text, &position, 0, selection, wellFormed)
 	_JsonSkipWs(&text, &position)
 	if (position <= StrLen(text))
-		throw Error("JSON: unexpected trailing data at position " . position . ".", -1)
+		throw _JsonRefusal("unexpected trailing data", position)
 	return members
 }
 
@@ -670,14 +670,26 @@ JsonStringDecodeContents(contents) {
 ; ==================================
 ; ==================================
 
+; The refusal of a text: what is wrong with it, and where. It names the function
+; that met the fault, as a crash report shows it.
+; @param Reason {String} What is wrong.
+; @param Position {Integer} One-based code unit, 0 when the reason says it.
+; @returns {Error} To throw.
+_JsonRefusal(Reason, Position := 0) {
+	return Error("JSON: " . Reason . (Position ? " at position " . Position : "") . ".", -2)
+}
+
+; The code units of some characters as the NUL-terminated UTF-16 set a native
+; scan takes.
+_JsonUnitSet(Chars) {
+	Units := Buffer(StrPut(Chars, "UTF-16"))
+	StrPut(Chars, Units, "UTF-16")
+	return Units
+}
+
 ; The NUL-terminated UTF-16 set of JSON insignificant whitespace.
 _JsonWhitespaceUnits() {
-	static Units := 0
-	if !Units {
-		Units := Buffer(10, 0)
-		for Index, Unit in [0x20, 0x09, 0x0D, 0x0A]
-			NumPut("UShort", Unit, Units, (Index - 1) * 2)
-	}
+	static Units := _JsonUnitSet(" `t`r`n")
 	return Units
 }
 
@@ -695,41 +707,27 @@ _JsonSkipWs(&text, &pos) {
 ; Fast, when given, is the anchored pattern set of _JsonDecodePatterns that the
 ; containers below decode their plain members and elements with. Lossless
 ; (JsonParseLossless) decodes true and false to their sentinels, at every depth.
-_JsonParseValue(&text, &pos, depth, &kind := "", Fast := 0, Lossless := false) {
+_JsonParseValue(&text, &pos, depth, Fast := 0, Lossless := false) {
 	global JSON_MAX_NESTING_DEPTH, JSON_TRUE, JSON_FALSE
-	if (depth > JSON_MAX_NESTING_DEPTH)
-		throw Error("JSON: maximum nesting depth exceeded at position " . pos . ".", -1)
 	_JsonSkipWs(&text, &pos)
 	if (pos > StrLen(text))
-		throw Error("JSON: unexpected end of input.", -1)
+		throw _JsonRefusal("unexpected end of input")
 	c := SubStr(text, pos, 1)
 	if (depth == JSON_MAX_NESTING_DEPTH and (c == "{" or c == "["))
-		throw Error("JSON: maximum nesting depth exceeded at position " . pos . ".", -1)
-	; Report the canonical dispatch kind before native Boolean/number aliases
-	; erase it. Ordinary JsonParse callers keep their existing decoded values.
-	if (c == "{") {
-		kind := "object"
+		throw _JsonRefusal("maximum nesting depth exceeded", pos)
+	if (c == "{")
 		return _JsonParseObject(&text, &pos, depth, 0, false, Fast, Lossless)
-	}
-	if (c == "[") {
-		kind := "array"
+	if (c == "[")
 		return _JsonParseArray(&text, &pos, depth, Fast, Lossless)
-	}
-	if (c == '"') {
-		kind := "string"
+	if (c == '"')
 		return _JsonParseString(&text, &pos)
-	}
 	if (c == "t" or c == "f") {
-		kind := "boolean"
 		if !Lossless
 			return _JsonParseBool(&text, &pos)
 		return _JsonParseBool(&text, &pos) ? JSON_TRUE : JSON_FALSE
 	}
-	if (c == "n") {
-		kind := "null"
+	if (c == "n")
 		return _JsonParseNull(&text, &pos)
-	}
-	kind := "number"
 	return _JsonParseNumber(&text, &pos)
 }
 
@@ -782,7 +780,7 @@ _JsonParseObject(&text, &pos, depth, selection := 0, WellFormed := false, Fast :
 			if found {
 				Tally.StringUnits += match.Len[1]
 				pos += match.Len
-				obj[match[1]] := _JsonParseValue(&text, &pos, depth + 1, , Fast, Lossless)
+				obj[match[1]] := _JsonParseValue(&text, &pos, depth + 1, Fast, Lossless)
 				_JsonSkipWs(&text, &pos)
 				c := SubStr(text, pos, 1)
 				if (c == ",") {
@@ -793,7 +791,7 @@ _JsonParseObject(&text, &pos, depth, selection := 0, WellFormed := false, Fast :
 					pos++
 					return obj
 				}
-				throw Error("JSON: expected ',' or '}' at position " . pos . ".", -1)
+				throw _JsonRefusal("expected ',' or '}'", pos)
 			}
 		}
 		if useRun {
@@ -811,14 +809,14 @@ _JsonParseObject(&text, &pos, depth, selection := 0, WellFormed := false, Fast :
 		}
 		_JsonSkipWs(&text, &pos)
 		if (SubStr(text, pos, 1) != '"')
-			throw Error("JSON: expected string key at position " . pos . ".", -1)
+			throw _JsonRefusal("expected string key", pos)
 		key := _JsonParseString(&text, &pos, true)
 		_JsonSkipWs(&text, &pos)
 		if (SubStr(text, pos, 1) != ":")
-			throw Error("JSON: expected ':' at position " . pos . ".", -1)
+			throw _JsonRefusal("expected ':'", pos)
 		pos++  ; consume :
 		if (!selective || wanted.Has(key))
-			obj[key] := _JsonParseValue(&text, &pos, depth + 1, , Fast, Lossless)
+			obj[key] := _JsonParseValue(&text, &pos, depth + 1, Fast, Lossless)
 		else
 			_JsonSkipValue(&text, &pos, depth + 1, WellFormed)
 		_JsonSkipWs(&text, &pos)
@@ -831,7 +829,7 @@ _JsonParseObject(&text, &pos, depth, selection := 0, WellFormed := false, Fast :
 			pos++
 			return obj
 		}
-		throw Error("JSON: expected ',' or '}' at position " . pos . ".", -1)
+		throw _JsonRefusal("expected ',' or '}'", pos)
 	}
 }
 
@@ -860,7 +858,7 @@ _JsonParseArray(&text, &pos, depth, Fast := 0, Lossless := false) {
 				continue
 			}
 		}
-		val := _JsonParseValue(&text, &pos, depth + 1, , Fast, Lossless)
+		val := _JsonParseValue(&text, &pos, depth + 1, Fast, Lossless)
 		arr.Push(val)
 		_JsonSkipWs(&text, &pos)
 		c := SubStr(text, pos, 1)
@@ -872,7 +870,7 @@ _JsonParseArray(&text, &pos, depth, Fast := 0, Lossless := false) {
 			pos++
 			return arr
 		}
-		throw Error("JSON: expected ',' or ']' at position " . pos . ".", -1)
+		throw _JsonRefusal("expected ',' or ']'", pos)
 	}
 }
 
@@ -1065,21 +1063,19 @@ _JsonSkipValue(&text, &pos, depth, WellFormed := false) {
 				pos++
 				stack.Pop()
 			} else if (open == 0x7B) {
-				throw Error("JSON: expected ',' or '}' at position " . pos . ".", -1)
+				throw _JsonRefusal("expected ',' or '}'", pos)
 			} else {
-				throw Error("JSON: expected ',' or ']' at position " . pos . ".", -1)
+				throw _JsonRefusal("expected ',' or ']'", pos)
 			}
 			continue
 		}
 		if (expect == 1) {
 			level := depth + stack.Length
-			if (level > JSON_MAX_NESTING_DEPTH)
-				throw Error("JSON: maximum nesting depth exceeded at position " . pos . ".", -1)
 			if (pos > len)
-				throw Error("JSON: unexpected end of input.", -1)
+				throw _JsonRefusal("unexpected end of input")
 			if (code == 0x7B || code == 0x5B) {  ; { or [
 				if (level == JSON_MAX_NESTING_DEPTH)
-					throw Error("JSON: maximum nesting depth exceeded at position " . pos . ".", -1)
+					throw _JsonRefusal("maximum nesting depth exceeded", pos)
 				pos++
 				code2 := NumGet(ptr, (pos - 1) * 2, "UShort")
 				if (code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09) {
@@ -1108,7 +1104,7 @@ _JsonSkipValue(&text, &pos, depth, WellFormed := false) {
 			isKey := false
 		} else {
 			if (pos > len || code != 0x22)
-				throw Error("JSON: expected string key at position " . pos . ".", -1)
+				throw _JsonRefusal("expected string key", pos)
 			isKey := true
 		}
 		; A string token, validated as _JsonParseString decodes it.
@@ -1116,12 +1112,12 @@ _JsonSkipValue(&text, &pos, depth, WellFormed := false) {
 		loop {
 			pos += NativeTextSpanExcluding(ptr + (pos - 1) * 2, Delimiters)
 			if (pos > len)
-				throw Error("JSON: unterminated string starting near position " . pos . ".", -1)
+				throw _JsonRefusal("unterminated string starting near position " . pos)
 			code := NumGet(ptr, (pos - 1) * 2, "UShort")
 			if (code == 0x22)
 				break
 			if (code < 0x20)
-				throw Error("JSON: unescaped control character at position " . pos . ".", -1)
+				throw _JsonRefusal("unescaped control character", pos)
 			pos++
 			if (code == 0x60)  ; a backtick is plain text
 				continue
@@ -1131,7 +1127,7 @@ _JsonSkipValue(&text, &pos, depth, WellFormed := false) {
 			if (esc == "u")
 				_JsonParseUnicodeEscape(&text, &pos, isKey)
 			else if (esc == "" || !InStr('"\/bfnrt', esc, true))
-				throw Error("JSON: invalid escape sequence at position " . pos . ".", -1)
+				throw _JsonRefusal("invalid escape sequence", pos)
 		}
 		pos++  ; consume closing "
 		if !isKey {
@@ -1144,7 +1140,7 @@ _JsonSkipValue(&text, &pos, depth, WellFormed := false) {
 			code := NumGet(ptr, (pos - 1) * 2, "UShort")
 		}
 		if (pos > len || code != 0x3A)
-			throw Error("JSON: expected ':' at position " . pos . ".", -1)
+			throw _JsonRefusal("expected ':'", pos)
 		pos++  ; consume :
 		expect := 1
 	}
@@ -1156,13 +1152,10 @@ _JsonSkipValue(&text, &pos, depth, WellFormed := false) {
 _JsonStringRunDelimiters() {
 	static Delimiters := 0
 	if !Delimiters {
-		Units := [0x22, 0x5C, 0x60]
+		Chars := '"\``'
 		loop 31
-			Units.Push(A_Index)
-		Set := Buffer((Units.Length + 1) * 2, 0)
-		for Index, Unit in Units
-			NumPut("UShort", Unit, Set, (Index - 1) * 2)
-		Delimiters := Set
+			Chars .= Chr(A_Index)
+		Delimiters := _JsonUnitSet(Chars)
 	}
 	return Delimiters
 }
@@ -1173,28 +1166,28 @@ _JsonStringRunDelimiters() {
 _JsonParseUnicodeEscape(&text, &pos, ObjectKey) {
 	hex := SubStr(text, pos, 4)
 	if !RegExMatch(hex, "^[0-9A-Fa-f]{4}$")
-		throw Error("JSON: invalid \u escape at position " . pos . ".", -1)
+		throw _JsonRefusal("invalid \u escape", pos)
 	pos += 4
 	cp := Integer("0x" . hex)
 	; Native Map truncates keys at NUL, silently aliasing distinct
 	; JSON fields. Refuse that representation before assigning a value.
 	if ObjectKey && cp = 0
-		throw Error("JSON: NUL object key cannot be represented at position " . (pos - 4) . ".", -1)
+		throw _JsonRefusal("NUL object key cannot be represented", (pos - 4))
 	; UTF-16 surrogate pair: high surrogate (D800-DBFF) must be followed
 	; by a low surrogate (DC00-DFFF) to form a non-BMP codepoint.
 	if (cp >= 0xD800 and cp <= 0xDBFF) {
 		if (SubStr(text, pos, 2) != "\u")
-			throw Error("JSON: high surrogate without low surrogate at position " . pos . ".", -1)
+			throw _JsonRefusal("high surrogate without low surrogate", pos)
 		hex2 := SubStr(text, pos + 2, 4)
 		if !RegExMatch(hex2, "^[0-9A-Fa-f]{4}$")
-			throw Error("JSON: invalid low surrogate at position " . (pos + 2) . ".", -1)
+			throw _JsonRefusal("invalid low surrogate", (pos + 2))
 		low := Integer("0x" . hex2)
 		if (low < 0xDC00 or low > 0xDFFF)
-			throw Error("JSON: high surrogate without low surrogate at position " . pos . ".", -1)
+			throw _JsonRefusal("high surrogate without low surrogate", pos)
 		pos += 6
 		cp := 0x10000 + (cp - 0xD800) * 0x400 + (low - 0xDC00)
 	} else if (cp >= 0xDC00 and cp <= 0xDFFF) {
-		throw Error("JSON: isolated low surrogate at position " . (pos - 4) . ".", -1)
+		throw _JsonRefusal("isolated low surrogate", (pos - 4))
 	}
 	return cp
 }
@@ -1208,7 +1201,7 @@ _JsonParseString(&text, &pos, ObjectKey := false) {
 	while (pos <= len) {
 		c := SubStr(text, pos, 1)
 		if (Ord(c) < 0x20)
-			throw Error("JSON: unescaped control character at position " . pos . ".", -1)
+			throw _JsonRefusal("unescaped control character", pos)
 		if (c == '"') {
 			pos++
 			Tally.StringUnits += StrLen(out)
@@ -1236,7 +1229,7 @@ _JsonParseString(&text, &pos, ObjectKey := false) {
 					; Standard JSON \uXXXX escape — decode with surrogate-pair support.
 					out .= Chr(_JsonParseUnicodeEscape(&text, &pos, ObjectKey))
 				default:
-					throw Error("JSON: invalid escape sequence at position " . pos . ".", -1)
+					throw _JsonRefusal("invalid escape sequence", pos)
 			}
 		} else {
 			; Fast-path: copy the whole run of plain characters up to the next
@@ -1253,22 +1246,16 @@ _JsonParseString(&text, &pos, ObjectKey := false) {
 			runStart := pos
 			pos += NativeTextSpanExcluding(StrPtr(text) + (pos - 1) * 2, Delimiters)
 			if (pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)
-				throw Error("JSON: unescaped control character at position " . pos . ".", -1)
+				throw _JsonRefusal("unescaped control character", pos)
 			out .= SubStr(text, runStart, pos - runStart)
 		}
 	}
-	throw Error("JSON: unterminated string starting near position " . pos . ".", -1)
+	throw _JsonRefusal("unterminated string starting near position " . pos)
 }
 
 ; The NUL-terminated UTF-16 set a number's candidate run is made of.
 _JsonNumberRunUnits() {
-	static Units := 0
-	if !Units {
-		Chars := "0123456789.eE+-"
-		Units := Buffer((StrLen(Chars) + 1) * 2, 0)
-		loop StrLen(Chars)
-			NumPut("UShort", Ord(SubStr(Chars, A_Index, 1)), Units, (A_Index - 1) * 2)
-	}
+	static Units := _JsonUnitSet("0123456789.eE+-")
 	return Units
 }
 
@@ -1285,16 +1272,16 @@ _JsonParseNumber(&text, &pos) {
 	; propagating to AHK's + 0 coercion which surfaces a confusing internal error.
 	; JSON number: -?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?
 	if (s == "" or !RegExMatch(s, "^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$"))
-		throw Error("JSON: invalid number at position " . start . ".", -1)
+		throw _JsonRefusal("invalid number", start)
 	if !InStr(s, ".") and !InStr(s, "e") and !InStr(s, "E") {
 		if !NumberTryParseSignedInteger(s, &value)
-			throw Error("JSON: integer out of range at position " . start . ".", -1)
+			throw _JsonRefusal("integer out of range", start)
 		return value
 	}
 	; AHK publishes +/-infinity for an overflowing decimal float. Infinity is
 	; not a JSON number and later numeric validators otherwise accept +infinity.
 	if !NumberTryParseFiniteFloat(s, &value)
-		throw Error("JSON: number must be finite at position " . start . ".", -1)
+		throw _JsonRefusal("number must be finite", start)
 	return value
 }
 
@@ -1307,7 +1294,7 @@ _JsonParseBool(&text, &pos) {
 		pos += 5
 		return false
 	}
-	throw Error("JSON: expected boolean literal at position " . pos . ".", -1)
+	throw _JsonRefusal("expected boolean literal", pos)
 }
 
 _JsonParseNull(&text, &pos) {
@@ -1315,5 +1302,5 @@ _JsonParseNull(&text, &pos) {
 		pos += 4
 		return JSON_NULL
 	}
-	throw Error("JSON: expected 'null' literal at position " . pos . ".", -1)
+	throw _JsonRefusal("expected 'null' literal", pos)
 }
