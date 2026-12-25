@@ -24,25 +24,23 @@ end
 
 --- Captures a private discovery owner without making discovery a picker prerequisite.
 --- @param adapter table Native provider factory.
---- @return table state Private owner and public, path-free inventory.
+--- @return table|nil state Private owner and public, path-free inventory; nil when discovery is unavailable.
 local function capture(adapter)
-	local state = { packet = { unavailable = true } }
 	for owner in pairs(retirement_debt) do
 		local ok, retired = pcall(owner.invalidate)
 		if ok and retired == true then retirement_debt[owner] = nil end
 	end
-	if next(retirement_debt) ~= nil then return state end
-	if type(adapter) ~= "table" or type(adapter.create) ~= "function" then return state end
+	if next(retirement_debt) ~= nil then return nil end
+	if type(adapter) ~= "table" or type(adapter.create) ~= "function" then return nil end
 	local ok, owner = pcall(adapter.create)
 	if not ok or type(owner) ~= "table" or type(owner.discover) ~= "function"
-		or type(owner.resolve) ~= "function" or type(owner.invalidate) ~= "function" then return state end
+		or type(owner.resolve) ~= "function" or type(owner.invalidate) ~= "function" then return nil end
 	local discovered, packet = pcall(owner.discover)
 	if not discovered or type(packet) ~= "table" then
 		M.close({ owner = owner })
-		return state
+		return nil
 	end
-	state.owner, state.packet = owner, packet
-	return state
+	return { owner = owner, packet = packet }
 end
 
 --- Serializes native factory callbacks so discovery cannot acquire overlapping owners.
@@ -133,12 +131,9 @@ end
 --- @param state table|nil Discovery state.
 function M.close(state)
 	if not state then return true end
-	local automation_retired = true
-	if state.automation then
-		local automation = state.automation
-		state.automation = nil
-		automation_retired = M.close(automation)
-	end
+	local automation = state.automation
+	state.automation = nil
+	local automation_retired = M.close(automation)
 	if not state.owner then return automation_retired end
 	local owner = state.owner
 	if type(owner.invalidate) ~= "function" then return false end

@@ -256,6 +256,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Only the number of replacements is read. Tried: empty, ASCII, accented, three-byte and stray continuation texts; same verdicts."
+		},
+		{
+			"file": "{ergoptia.shared}/apps/engine/program_provider_picker.lua",
+			"source": "retirement_debt[owner] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "retirement_debt is a set read only through next and the keys of pairs, and emptied with nil: the stored boolean is never read. Tried: old and mutated module side by side over 100000 scripted sessions with refused and raising retirements; identical native calls and outcomes."
 		}
 	]
 }
