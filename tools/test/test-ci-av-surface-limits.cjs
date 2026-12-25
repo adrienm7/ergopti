@@ -17,6 +17,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -65,10 +66,13 @@ function eachHeaderIsKnownInEachSpelling() {
 	]);
 	for (let shift = 0; shift < 3; shift++) {
 		const encoded = Buffer.from(`${'x'.repeat(shift)}${SENTENCE}xyz`).toString('base64');
-		assert.equal(Gate.embeddedExecutables(encoded).length, 1, `alignment ${shift}`);
+		// The match starts past the characters shared with what precedes the sentence.
+		assert.deepEqual(Gate.embeddedExecutables(encoded), [
+			`the PE DOS stub sentence at ${[0, 2, 3][shift]}`
+		]);
 	}
-	for (const part of ['This program', 'cannot be run', 'in DOS mode'])
-		assert.deepEqual(Gate.embeddedExecutables(part), [], part);
+	const parts = ['This program', 'cannot be run', 'in DOS mode', 'This program cannot be run '];
+	for (const part of parts) assert.deepEqual(Gate.embeddedExecutables(part), [], part);
 }
 
 const why = 'heuristics flag this as a dropper';
@@ -103,6 +107,12 @@ function aMalformedPolicyIsRefused() {
 		refused(policy(rule({ allow: [allow] })), /needs a path and a positive count/);
 	for (const reason of [undefined, 'x'.repeat(19)])
 		refused(policy(rule({ allow: [{ ...entry, reason }] })), /r: a needs a reason/);
+	const invalid = { schema: 2, rules: [] };
+	assert.throws(
+		() => Gate.check(invalid, { shipped: [], tracked: [] }, () => ''),
+		shape,
+		'a check runs on a valid policy only'
+	);
 	const whole = policy(
 		rule({ why: 'x'.repeat(20), allow: [{ ...entry, reason: 'x'.repeat(20) }] }),
 		rule({ id: 's', kind: 'embedded', scope: 'tracked' })
@@ -160,7 +170,7 @@ function scriptsAreReadAsTheyCompile(root) {
 	assert.equal(Gate.stripAhkComments(script), compiled);
 	fs.writeFileSync(path.join(root, 'a.ahk'), script);
 	fs.writeFileSync(path.join(root, 'a.txt'), script);
-	fs.writeFileSync(path.join(root, 'binary'), Buffer.from([1, 0, 2]));
+	fs.writeFileSync(path.join(root, 'binary'), Buffer.from([0x41, 0, 0x42]));
 	assert.equal(Gate.readText(root, 'a.ahk'), compiled);
 	assert.equal(Gate.readText(root, 'a.txt'), script);
 	assert.equal(Gate.readText(root, 'binary'), null);
@@ -173,12 +183,13 @@ const SHARED = rel('ergoptia.shared');
 const BUILD = [
 	`LINUX_SRC="\${REPO_ROOT}/${LINUX}"`,
 	`SHARED_SRC="\${REPO_ROOT}/${SHARED}"`,
-	'copy_tree "${LINUX_SRC}" "out" --exclude tests \\',
-	'  --exclude keep.lua',
-	'copy_tree "${SHARED_SRC}/core/" "out/core"',
+	'copy_tree "${LINUX_SRC}" "out" --exclude tests\\',
+	'--exclude keep.lua',
+	'copy_tree "${SHARED_SRC}/core/" "out/core" --exclude left.lua',
+	'copy_tree "${REPO_ROOT}/extra" "out/extra"',
 	''
 ].join('\n');
-const HELPERS = `XKB_HELPERS_DATA_FILES=("a.json" 'b.json')\nXKB_HELPERS_INSTALLER_FILES=(c.py\n d.py)\n`;
+const HELPERS = `XKB_HELPERS_INSTALLER_FILES=(c.py\n d.py)\nXKB_HELPERS_DATA_FILES=("a.json" 'b.json')\n`;
 
 /** The Linux bundle is what the build copies from the tracked files. */
 function theLinuxBundleIsReadFromItsScripts(root) {
@@ -192,6 +203,8 @@ function theLinuxBundleIsReadFromItsScripts(root) {
 		write(`${LINUX}/${file}`, '\n');
 	write(`${SHARED}/core/core.lua`, '\n');
 	write(`${SHARED}/other.lua`, '\n');
+	write(`${SHARED}/core/left.lua`, '\n');
+	write('extra/x.lua', '\n');
 	commit('bundle');
 	const data = rel('ergopti.linux.xkb_generation', 'data');
 	const installer = rel('ergopti.linux.xkb_installation');
@@ -204,7 +217,8 @@ function theLinuxBundleIsReadFromItsScripts(root) {
 			`${data}/a.json`,
 			`${data}/b.json`,
 			`${installer}/c.py`,
-			`${installer}/d.py`
+			`${installer}/d.py`,
+			'extra/x.lua'
 		].sort()
 	);
 	const refused = (file, text, message) => {
@@ -220,6 +234,71 @@ function theLinuxBundleIsReadFromItsScripts(root) {
 	refused(helpers, 'XKB_HELPERS_DATA_FILES=()\n', /declares no XKB_HELPERS_INSTALLER_FILES/);
 }
 
+const SCRIPT = require.resolve('../ci/shipped-av-surface.cjs');
+
+/** A POSIX script standing for an interpreter, answering the builder's file list. */
+function interpreter(name, prefix) {
+	const only = prefix ? `[ "$1" = "${prefix}" ] || exit 1\n` : '';
+	return `#!/bin/sh\n${only}echo '{"files":[{"source":"by-${name}"}]}'\n`;
+}
+
+/** The Windows bundle is listed by its builder, run with whichever Python is there. */
+function theWindowsBundleNeedsItsBuilder(root) {
+	const builder = path.join(root, rel('tools.build'), 'build_static_bundle.py');
+	fs.mkdirSync(path.dirname(builder), { recursive: true });
+	fs.writeFileSync(builder, 'import sys\nsys.exit("no bundle here")\n');
+	assert.throws(() => Gate.windowsFiles(root), /build_static_bundle\.py --list: no bundle here/);
+	// Windows starts no shell script as an interpreter.
+	if (process.platform === 'win32') return;
+	const bin = path.join(root, 'bin');
+	const listed = (commands) => {
+		fs.rmSync(bin, { recursive: true, force: true });
+		fs.mkdirSync(bin);
+		for (const [name, prefix] of commands)
+			fs.writeFileSync(path.join(bin, name), interpreter(name, prefix), { mode: 0o755 });
+		const inherited = process.env.PATH;
+		process.env.PATH = bin;
+		try {
+			return Gate.windowsFiles(root);
+		} finally {
+			process.env.PATH = inherited;
+		}
+	};
+	assert.deepEqual(listed([['py', '-3']]), ['by-py']);
+	assert.deepEqual(listed([['python', '']]), ['by-python']);
+	assert.throws(() => listed([]), /Python 3 is required to list the Windows bundle/);
+}
+
+/** The command on this checkout, then with a policy the checkout does not satisfy. */
+function theCommandPassesOrNamesTheFiles(root) {
+	const passed = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8' });
+	assert.equal(passed.status, 0, passed.stderr);
+	for (const { id } of JSON.parse(fs.readFileSync(Gate.POLICY_PATH, 'utf8')).rules)
+		assert.match(passed.stdout, new RegExp(`^  ${id}: \\d+ file\\(s\\) allowed$`, 'm'));
+	const counted =
+		/^\[OK\] shipped antivirus surface: [1-9]\d* shipped files \(Windows [1-9]\d*, macOS [1-9]\d*, Linux [1-9]\d*\) and [1-9]\d* tracked files$/m;
+	assert.match(passed.stdout, counted);
+	const stub = path.join(root, 'policy.cjs');
+	const strict = policy(rule({ id: 'strict', pattern: 'MODULE', scope: 'tracked' }));
+	fs.writeFileSync(
+		stub,
+		`const fs = require('node:fs');
+const read = fs.readFileSync;
+fs.readFileSync = (file, ...more) =>
+	file === ${JSON.stringify(Gate.POLICY_PATH)}
+		? ${JSON.stringify(JSON.stringify(strict))}
+		: read(file, ...more);
+`
+	);
+	const failed = spawnSync(process.execPath, ['--require', stub, SCRIPT], {
+		encoding: 'utf8',
+		maxBuffer: 1 << 26
+	});
+	assert.equal(failed.status, 1);
+	assert.match(failed.stderr, /^\[FAIL\] shipped antivirus surface:\n  strict: /);
+	assert.doesNotMatch(failed.stdout, /\[OK\]/);
+}
+
 const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'av-surface-'));
 try {
 	eachHeaderIsKnownInEachSpelling();
@@ -227,7 +306,9 @@ try {
 	theErrorsCountEachOccurrence();
 	scriptsAreReadAsTheyCompile(root);
 	theLinuxBundleIsReadFromItsScripts(root);
-	assertSilentImport(require.resolve('../ci/shipped-av-surface.cjs'));
+	theWindowsBundleNeedsItsBuilder(root);
+	theCommandPassesOrNamesTheFiles(root);
+	assertSilentImport(SCRIPT);
 	console.log('PASS shipped antivirus surface: its headers, its refusals and its file lists');
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
