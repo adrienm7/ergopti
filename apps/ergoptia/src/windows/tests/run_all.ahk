@@ -2924,6 +2924,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/i18n/test_locale_boundary_rules.ahk
 #Include unit/core/crypto/test_crypto_over_failing_windows.ahk
 #Include unit/core/text/test_json_first_calls.ahk
+#Include unit/core/fs/refusals/test_file_changes_steps.ahk
+#Include unit/core/fs/refusals/test_file_reads_steps.ahk
+#Include unit/core/fs/refusals/test_held_publication_steps.ahk
+#Include unit/core/fs/refusals/test_new_file_publication_steps.ahk
+#Include unit/core/fs/refusals/test_private_handoff_steps.ahk
+#Include unit/core/fs/refusals/test_storage_and_folder_refusals.ahk
+#Include unit/core/fs/sqlite/test_copy_on_write_steps.ahk
+#Include unit/core/fs/sqlite/test_wrapper_refusals.ahk
 
 ; Watchdog: kill the process if RunTests() never returns (e.g. a corpus
 ; consumer blocks on a synchronous HTTP call, an InputHook with no timeout,
