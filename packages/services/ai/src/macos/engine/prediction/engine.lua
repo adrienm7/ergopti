@@ -1325,6 +1325,16 @@ local function plan_arm(delay_override, ends_word)
 	return nil
 end
 
+--- Withdraws the plan token of a start whose predecessor could not stop. That
+--- native stop can let another start in: the plan then holds the newer timer's
+--- token, which must keep its authority.
+--- @return boolean started Always false.
+local function withdraw_refused_start()
+	local owner = _inactivity_timer
+	if not (owner and owner.authorized) then _plan:on_cancel() end
+	return false
+end
+
 --- Arms the inactivity debounce timer to fire perform_check() after silence.
 --- @param delay_override number|nil Override in seconds; the configured debounce if nil.
 --- @param ends_word boolean|nil True when the buffer just ended a word.
@@ -1333,11 +1343,7 @@ local function start_inactivity_timer(delay_override, ends_word)
 	local arm = plan_arm(delay_override, ends_word)
 	if arm == nil then return false end
 	if stop_inactivity_timer(true) ~= true then
-		-- The native stop can let another start in: the plan then holds that newer
-		-- timer's token, which must keep its authority.
-		local owner = _inactivity_timer
-		if not (owner and owner.authorized) then _plan:on_cancel() end
-		return false
+		return withdraw_refused_start()
 	end
 	local delay = arm.delay_ms / 1000
 	local generation = _inactivity_generation + 1
