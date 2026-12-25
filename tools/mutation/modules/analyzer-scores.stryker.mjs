@@ -5,11 +5,9 @@
  * MODULE: Analyzer Scores Mutation Configuration
  * DESCRIPTION:
  * Mutates the layout analysis engine and the other analysers' scorers, and
- * runs the analyzer package's unit tests against every mutant:
- *
- *   npx stryker run tools/mutation/modules/analyzer-scores.stryker.mjs
- *
- * A range (`--mutate "<file>:<from>-<to>"`) serves the work in progress.
+ * runs the analyzer package's unit tests against every mutant, with
+ * « npx stryker run » and this file. A range (`--mutate "<file>:<from>-<to>"`)
+ * serves the work in progress.
  *
  * FEATURES & RATIONALE:
  * 1. The harness beside this file runs only the test files that reach a
@@ -31,12 +29,13 @@ import repoPaths from '#paths';
 
 const EQUIVALENTS = new URL('./analyzer-scores.equivalents.json', import.meta.url);
 const COMMON = repoPaths.rel('analyzer', 'src', 'common');
+const MUTATION = repoPaths.rel('tools', 'mutation');
 // All the sandbox needs: the package, the path resolver and the key legend.
 const SANDBOX = [
 	`${repoPaths.rel('analyzer')}/**`,
 	repoPaths.rel('ergoptia.shared', 'ui', '_generated', 'key_legend.js'),
-	'tools/mutation/**',
-	'tools/lib/**',
+	`${MUTATION}/**`,
+	`${repoPaths.rel('tools.lib')}/**`,
 	'manifest/**',
 	'package.json'
 ];
@@ -91,7 +90,7 @@ class EquivalentsReporter {
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
 	testRunner: 'command',
-	commandRunner: { command: 'node tools/mutation/modules/analyzer-scores.harness.cjs' },
+	commandRunner: { command: `node ${MUTATION}/modules/analyzer-scores.harness.cjs` },
 	mutate: [`${COMMON}/analysis_engine.js`, `${COMMON}/analyser_scores.js`],
 	ignorePatterns: ['**', ...SANDBOX.map((pattern) => `!${pattern}`)],
 	plugins: ['@stryker-mutator/*', import.meta.url],
