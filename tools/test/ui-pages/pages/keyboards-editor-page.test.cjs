@@ -508,3 +508,11 @@ test('a redraw moves the focus only from a control that was redrawn', () => {
 	page.receive({ keyboards: [] });
 	assert.notEqual(page.document.focusedId, 'press', 'no keyboard is left to go to');
 });
+
+test('a state with no answer to say leaves the status as it was', () => {
+	const page = openPage({ keyboards: [SET] });
+	page.click('set-KeyA');
+	const said = page.status();
+	page.receive({ keyboards: [SET] });
+	assert.deepEqual(page.status(), said);
+});

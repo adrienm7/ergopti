@@ -1608,5 +1608,12 @@
 		"mutator": "ArrayDeclaration",
 		"replacement": "[\"Stryker was here\"]",
 		"reason": "the page asks for key names only, never who opens a layer"
+	},
+	{
+		"file": "keyboards_editor/script.js",
+		"source": "if (target && !target.hidden && target !== document.activeElement) target.focus();",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "focusing a hidden control, or the one that has the focus already, does nothing in a browser"
 	}
 ]
