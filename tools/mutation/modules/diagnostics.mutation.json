@@ -1243,6 +1243,111 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the fallback is reached only without the installed shared tree, where no page can be built either way"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "or (size == current.download_gb and model.name < current.name)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "model names are unique, so two candidates never compare equal"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "local ok, running = pcall(Json.decode, text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither the empty text nor the other word decodes to a table: both are refused alike"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "local ok, resume = pcall(Json.decode, text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither the empty text nor the other word decodes to a table: both are refused alike"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "local running_ok, running = pcall(Json.decode, running_text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither the empty text nor the other word decodes to a table: both are refused alike"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "busy = function() return TerminationCoordinator.terminal_in_progress() end,",
+			"original": "TerminationCoordinator.terminal_in_progress()",
+			"replacement": "nil",
+			"reason": "nil and false are read alike by the one caller"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "no caller reads the answer of a started run"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "run.timers = {}",
+			"original": "run.timers = {}",
+			"replacement": "",
+			"reason": "a run cancels its timers once, when it is abandoned: nothing reads the set afterwards"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "if timer then pcall(ports.cancel, timer); run.timers[timer] = nil; timer = nil end",
+			"original": "timer = nil",
+			"replacement": "",
+			"reason": "the handle of a fired timer is never used again: cancelling it later changes nothing"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "timer = nil",
+			"original": "timer = nil",
+			"replacement": "",
+			"reason": "the handle of a fired timer is never used again: cancelling it later changes nothing"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "if timer then run.timers[timer] = nil end",
+			"original": "timer",
+			"replacement": "true",
+			"reason": "the handle of a fired timer is never used again: cancelling it later changes nothing"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "if timer then run.timers[timer] = nil end",
+			"original": "timer",
+			"replacement": "false",
+			"reason": "the handle of a fired timer is never used again: cancelling it later changes nothing"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "if timer then run.timers[timer] = nil end",
+			"original": "run.timers[timer] = nil",
+			"replacement": "",
+			"reason": "the handle of a fired timer is never used again: cancelling it later changes nothing"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "elapsed_ms = math.floor(fields.elapsed_ms or 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every caller passes the elapsed time"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "return finished",
+			"original": "finished",
+			"replacement": "nil",
+			"reason": "no caller reads the answer of the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "run.after_run = {}",
+			"original": "run.after_run = {}",
+			"replacement": "",
+			"reason": "a run ends once, so its queued work is read once"
 		}
 	]
 }
