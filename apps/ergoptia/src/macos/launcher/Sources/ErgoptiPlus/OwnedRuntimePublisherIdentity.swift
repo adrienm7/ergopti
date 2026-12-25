@@ -33,15 +33,43 @@ enum OwnedRuntimePublisherSignature {
 		case installedSource = "fr.ergopti.ergoptia.installed-physical-source"
 	}
 	static let strict = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
-	private static func requirement(_ role: Role, leaf: Data? = nil) -> SecRequirement? {
+	/// What Security answers about code and its signature. A requirement travels as its text; a nil answer means
+	/// Security could not compile it.
+	struct SystemAnswers {
+		var file: (SecStaticCode, String) -> OSStatus? = { code, text in
+			requirement(text).map { SecStaticCodeCheckValidity(code, strict, $0) }
+		}
+		var running: (SecCode, String?) -> OSStatus? = { code, text in
+			let flags = SecCSFlags(rawValue: kSecCSStrictValidate)
+			guard let text else { return SecCodeCheckValidity(code, flags, nil) }
+			return requirement(text).map { SecCodeCheckValidity(code, flags, $0) }
+		}
+		var staticCode: (SecCode) -> (OSStatus, SecStaticCode?) = { principal in
+			var code: SecStaticCode?
+			return (SecCodeCopyStaticCode(principal, [], &code), code)
+		}
+		var information: (SecStaticCode) -> (OSStatus, [String: Any]?) = { code in
+			var fields: CFDictionary?
+			let copied = SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &fields)
+			return (copied, fields as? [String: Any])
+		}
+		/// The signer's own certificate among the signing information.
+		var certificate: ([String: Any]) -> Data? = { fields in
+			(fields[kSecCodeInfoCertificates as String] as? [SecCertificate])?.first.map { SecCertificateCopyData($0) as Data }
+		}
+		private static func requirement(_ text: String) -> SecRequirement? {
+			var result: SecRequirement?
+			return SecRequirementCreateWithString(text as CFString, [], &result) == errSecSuccess ? result : nil
+		}
+	}
+	/// The requirement code of this role must meet, signed by this certificate when one is given.
+	static func requirement(_ role: Role, leaf: Data? = nil) -> String {
 		var expression = "identifier \"" + role.rawValue + "\""
 		if let leaf {
 			let digest = Insecure.SHA1.hash(data: leaf).map { String(format: "%02x", $0) }.joined()
 			expression += " and certificate leaf = H\"" + digest + "\""
 		}
-		var result: SecRequirement?
-		guard SecRequirementCreateWithString(expression as CFString, [], &result) == errSecSuccess else { return nil }
-		return result
+		return expression
 	}
 	/// Why a signature check refused, from Security's own status: an unsigned image, a requirement it does not meet
 	/// (another identifier or leaf) or any other invalid signature keep their own refusal.
@@ -57,55 +85,48 @@ enum OwnedRuntimePublisherSignature {
 	/// - Parameters:
 	///   - code: The static code to inspect.
 	///   - role: The closed role its identifier must be.
+	///   - system: The system's answers.
 	/// - Returns: The signing information, or the exact check that refused it.
-	static func inspect(_ code: SecStaticCode, role: Role) -> Result<[String: Any], OwnedRuntimePublisherRefusal> {
-		guard let identity = requirement(role) else { return .failure(.requirementUnavailable) }
-		let valid = SecStaticCodeCheckValidity(code, strict, identity)
+	static func inspect(_ code: SecStaticCode, role: Role, system: SystemAnswers = SystemAnswers())
+		-> Result<[String: Any], OwnedRuntimePublisherRefusal> {
+		guard let valid = system.file(code, requirement(role)) else { return .failure(.requirementUnavailable) }
 		guard valid == errSecSuccess else { return .failure(refusal(valid)) }
-		var result: CFDictionary?
-		let copied = SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &result)
-		guard copied == errSecSuccess, let fields = result as? [String: Any] else { return .failure(.signatureInvalid(copied)) }
+		let (copied, information) = system.information(code)
+		guard copied == errSecSuccess, let fields = information else { return .failure(.signatureInvalid(copied)) }
 		guard fields[kSecCodeInfoIdentifier as String] as? String == role.rawValue else { return .failure(.requirementMismatch) }
 		// An ad hoc signature carries no CMS and no certificate: it is the one genuinely unsigned launcher.
 		guard let cms = fields[kSecCodeInfoCMS as String] as? Data, !cms.isEmpty,
 			let flags = fields[kSecCodeInfoFlags as String] as? NSNumber, flags.uint32Value & ergopti_owned_runtime_signature_adhoc_flag() == 0,
-			let certificates = fields[kSecCodeInfoCertificates as String] as? [SecCertificate], let certificate = certificates.first else {
+			let leaf = system.certificate(fields) else {
 			return .failure(.unsigned)
 		}
-		let leaf = SecCertificateCopyData(certificate) as Data
-		guard !leaf.isEmpty, let sameLeaf = requirement(role, leaf: leaf) else { return .failure(.requirementUnavailable) }
-		let sameLeafValid = SecStaticCodeCheckValidity(code, strict, sameLeaf)
+		guard !leaf.isEmpty, let sameLeafValid = system.file(code, requirement(role, leaf: leaf)) else { return .failure(.requirementUnavailable) }
 		guard sameLeafValid == errSecSuccess else { return .failure(refusal(sameLeafValid)) }
 		return .success(fields)
 	}
 	static func information(_ code: SecStaticCode, role: Role) -> [String: Any]? { try? inspect(code, role: role).get() }
-	static func leaf(_ code: SecStaticCode, role: Role) -> Data? {
-		guard let fields = information(code, role: role),
-			let certificates = fields[kSecCodeInfoCertificates as String] as? [SecCertificate], let first = certificates.first else { return nil }
-		return SecCertificateCopyData(first) as Data
+	static func leaf(_ code: SecStaticCode, role: Role, system: SystemAnswers = SystemAnswers()) -> Data? {
+		(try? inspect(code, role: role, system: system).get()).flatMap(system.certificate)
 	}
 	/// The running code's leaf, after the dynamic and static checks of every slice.
 	/// - Parameters:
 	///   - principal: The running code (SecCodeCopySelf).
 	///   - role: The closed role its identifier must be.
+	///   - system: The system's answers.
 	/// - Returns: The certificate leaf, or the exact check that refused it.
-	static func inspectCurrent(_ principal: SecCode, role: Role) -> Result<Data, OwnedRuntimePublisherRefusal> {
-		let running = SecCodeCheckValidity(principal, SecCSFlags(rawValue: kSecCSStrictValidate), nil)
+	static func inspectCurrent(_ principal: SecCode, role: Role, system: SystemAnswers = SystemAnswers())
+		-> Result<Data, OwnedRuntimePublisherRefusal> {
+		guard let running = system.running(principal, nil) else { return .failure(.requirementUnavailable) }
 		guard running == errSecSuccess else { return .failure(refusal(running)) }
-		var code: SecStaticCode?
-		let copied = SecCodeCopyStaticCode(principal, [], &code)
-		guard copied == errSecSuccess, let code else { return .failure(.codeUnavailable(copied)) }
+		let (copied, observed) = system.staticCode(principal)
+		guard copied == errSecSuccess, let code = observed else { return .failure(.codeUnavailable(copied)) }
 		let fields: [String: Any]
-		switch inspect(code, role: role) {
+		switch inspect(code, role: role, system: system) {
 		case .success(let inspected): fields = inspected
 		case .failure(let refused): return .failure(refused)
 		}
-		guard let certificates = fields[kSecCodeInfoCertificates as String] as? [SecCertificate], let first = certificates.first else {
-			return .failure(.unsigned)
-		}
-		let leaf = SecCertificateCopyData(first) as Data
-		guard let sameLeaf = requirement(role, leaf: leaf) else { return .failure(.requirementUnavailable) }
-		let sameLeafRunning = SecCodeCheckValidity(principal, SecCSFlags(rawValue: kSecCSStrictValidate), sameLeaf)
+		guard let leaf = system.certificate(fields) else { return .failure(.unsigned) }
+		guard let sameLeafRunning = system.running(principal, requirement(role, leaf: leaf)) else { return .failure(.requirementUnavailable) }
 		guard sameLeafRunning == errSecSuccess else { return .failure(refusal(sameLeafRunning)) }
 		return .success(leaf)
 	}
@@ -199,29 +220,48 @@ enum OwnedRuntimePublisherRefusal: Error, Equatable {
 /// Only the actual executing fixed launcher or its explicitly administrator-staged helper can create this owner.
 /// Self-signed CMS is supported for owned code; the official Apple/pqrs dependency has a separate trust policy.
 final class OwnedRuntimePublisherIdentity {
+	/// What the running code is told about itself.
+	struct Surroundings {
+		var users: () -> (real: uid_t, effective: uid_t) = { (getuid(), geteuid()) }
+		var bundle: () -> URL = { Bundle.main.bundleURL.standardizedFileURL }
+		var identifier: () -> String? = { Bundle.main.bundleIdentifier }
+		var executable: () -> URL? = { Bundle.main.executableURL?.standardizedFileURL }
+		var principal: () -> (OSStatus, SecCode?) = {
+			var code: SecCode?
+			return (SecCodeCopySelf([], &code), code)
+		}
+		/// Where Security says that code is.
+		var path: (SecStaticCode) -> URL? = { code in
+			var path: CFURL?
+			return SecCodeCopyPath(code, [], &path) == errSecSuccess ? path as URL? : nil
+		}
+		var system = OwnedRuntimePublisherSignature.SystemAnswers()
+	}
 	private static let stageParent = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
+	private static let executableLimit: off_t = 268_435_456
 	private let principal: SecCode, role: OwnedRuntimePublisherSignature.Role, tree: OwnedRuntimeInstallTree
 	private let executable: URL, descriptor: Int32, identity: stat, bundle: URL
-	private let creator = getpid(), originalUID: uid_t
+	private let creator = getpid(), originalUID: uid_t, surroundings: Surroundings
 	let leaf: Data
 	private let lock = NSRecursiveLock()
 	private var revoked = false, closeAttempted = false, closeRefused = false
 	private init(principal: SecCode, role: OwnedRuntimePublisherSignature.Role, tree: OwnedRuntimeInstallTree,
-		executable: URL, descriptor: Int32, identity: stat, bundle: URL, leaf: Data) {
+		executable: URL, descriptor: Int32, identity: stat, bundle: URL, leaf: Data, surroundings: Surroundings) {
 		self.principal = principal; self.role = role; self.tree = tree; self.executable = executable
-		self.descriptor = descriptor; self.identity = identity; self.bundle = bundle; self.leaf = leaf; originalUID = getuid()
+		self.descriptor = descriptor; self.identity = identity; self.bundle = bundle; self.leaf = leaf
+		self.surroundings = surroundings; originalUID = surroundings.users().real
 	}
 	static func currentLauncher() -> OwnedRuntimePublisherIdentity? { try? acquireLauncher().get() }
 	/// The running launcher's identity, or the exact guard that refused it (the install role reports it).
-	static func acquireLauncher() -> Result<OwnedRuntimePublisherIdentity, OwnedRuntimePublisherRefusal> {
-		acquire(role: .launcher, protected: false)
+	static func acquireLauncher(in surroundings: Surroundings = Surroundings()) -> Result<OwnedRuntimePublisherIdentity, OwnedRuntimePublisherRefusal> {
+		acquire(role: .launcher, protected: false, in: surroundings)
 	}
 	/// The staged helper writes its refusal on the install trail: the administrator shell relays it.
-	static func currentStagedInstaller() -> OwnedRuntimePublisherIdentity? {
-		switch acquire(role: .installer, protected: true) {
+	static func currentStagedInstaller(in surroundings: Surroundings = Surroundings()) -> OwnedRuntimePublisherIdentity? {
+		switch acquire(role: .installer, protected: true, in: surroundings) {
 		case .success(let owner): return owner
 		case .failure(let refusal):
-			if Bundle.main.bundleIdentifier == Identifiers.SigningIds.runtimeInstaller {
+			if surroundings.identifier() == Identifiers.SigningIds.runtimeInstaller {
 				OwnedRuntimeInstallTrail.note("publisher-refused-" + refusal.token)
 			}
 			return nil
@@ -232,12 +272,13 @@ final class OwnedRuntimePublisherIdentity {
 	/// - Parameter bundle: The running bundle's path.
 	/// - Returns: True for a translocated copy.
 	static func isTranslocated(_ bundle: String) -> Bool { bundle.contains("/AppTranslocation/") }
-	private static func acquire(role: OwnedRuntimePublisherSignature.Role, protected: Bool)
-		-> Result<OwnedRuntimePublisherIdentity, OwnedRuntimePublisherRefusal> {
-		let bundle = Bundle.main.bundleURL.standardizedFileURL
-		guard getuid() == geteuid(), (protected ? getuid() == 0 : getuid() != 0) else { return .failure(.processIdentity) }
-		guard Bundle.main.bundleIdentifier == role.rawValue else { return .failure(.identifierMismatch) }
-		guard bundle.pathExtension == "app", let executable = Bundle.main.executableURL?.standardizedFileURL else {
+	/// The place this role may run from, before anything asks about its signature.
+	private static func place(role: OwnedRuntimePublisherSignature.Role, protected: Bool, in surroundings: Surroundings)
+		-> Result<(bundle: URL, executable: URL), OwnedRuntimePublisherRefusal> {
+		let bundle = surroundings.bundle(), users = surroundings.users()
+		guard users.real == users.effective, (protected ? users.real == 0 : users.real != 0) else { return .failure(.processIdentity) }
+		guard surroundings.identifier() == role.rawValue else { return .failure(.identifierMismatch) }
+		guard bundle.pathExtension == "app", let executable = surroundings.executable() else {
 			return .failure(.notApplicationBundle)
 		}
 		if protected {
@@ -249,15 +290,33 @@ final class OwnedRuntimePublisherIdentity {
 		} else if isTranslocated(bundle.path) {
 			return .failure(.translocated)
 		}
-		var principal: SecCode?
-		let copied = SecCodeCopySelf([], &principal)
-		guard copied == errSecSuccess, let principal else { return .failure(.codeUnavailable(copied)) }
+		return .success((bundle, executable))
+	}
+	/// Why this open file cannot be the main executable, or nil.
+	static func executableRefusal(_ identity: stat, protected: Bool) -> OwnedRuntimePublisherRefusal? {
+		if identity.st_mode & mode_t(S_IFMT) != mode_t(S_IFREG) { return .executableRefused("kind-" + String(identity.st_mode & mode_t(S_IFMT), radix: 8)) }
+		if identity.st_nlink != 1 { return .executableRefused("links-" + String(identity.st_nlink)) }
+		if identity.st_size <= 0 || identity.st_size > executableLimit { return .executableRefused("size-" + String(identity.st_size)) }
+		if protected && (identity.st_uid != 0 || identity.st_mode & 0o6022 != 0) {
+			return .executableRefused("owner-" + String(identity.st_uid) + "-mode-" + String(identity.st_mode & 0o7777, radix: 8))
+		}
+		return nil
+	}
+	static func acquire(role: OwnedRuntimePublisherSignature.Role, protected: Bool, in surroundings: Surroundings)
+		-> Result<OwnedRuntimePublisherIdentity, OwnedRuntimePublisherRefusal> {
+		let bundle: URL, executable: URL
+		switch place(role: role, protected: protected, in: surroundings) {
+		case .success(let found): (bundle, executable) = found
+		case .failure(let refusal): return .failure(refusal)
+		}
+		let (copied, running) = surroundings.principal()
+		guard copied == errSecSuccess, let principal = running else { return .failure(.codeUnavailable(copied)) }
 		let leaf: Data
-		switch OwnedRuntimePublisherSignature.inspectCurrent(principal, role: role) {
+		switch OwnedRuntimePublisherSignature.inspectCurrent(principal, role: role, system: surroundings.system) {
 		case .success(let observed): leaf = observed
 		case .failure(let refusal): return .failure(refusal)
 		}
-		guard nativePath(principal, bundle: bundle, executable: executable) else { return .failure(.pathMismatch) }
+		guard nativePath(principal, bundle: bundle, executable: executable, in: surroundings) else { return .failure(.pathMismatch) }
 		let tree: OwnedRuntimeInstallTree
 		OwnedRuntimeInstallTrail.clearLastRefusal()
 		do { tree = try OwnedRuntimeInstallTree(root: bundle, protected: protected, includeChildren: false) }
@@ -268,28 +327,21 @@ final class OwnedRuntimePublisherIdentity {
 			_ = tree.releaseOwnedDescriptors(); return .failure(failure)
 		}
 		var identity = stat()
-		let refusal: OwnedRuntimePublisherRefusal?
-		if fstat(descriptor, &identity) != 0 { refusal = .executableRefused("fstat-errno-" + String(errno)) }
-		else if identity.st_mode & mode_t(S_IFMT) != mode_t(S_IFREG) { refusal = .executableRefused("kind-" + String(identity.st_mode & mode_t(S_IFMT), radix: 8)) }
-		else if identity.st_nlink != 1 { refusal = .executableRefused("links-" + String(identity.st_nlink)) }
-		else if identity.st_size <= 0 || identity.st_size > 268_435_456 { refusal = .executableRefused("size-" + String(identity.st_size)) }
-		else if protected && (identity.st_uid != 0 || identity.st_mode & 0o6022 != 0) {
-			refusal = .executableRefused("owner-" + String(identity.st_uid) + "-mode-" + String(identity.st_mode & 0o7777, radix: 8))
-		} else { refusal = nil }
+		let refusal = fstat(descriptor, &identity) == 0 ? executableRefusal(identity, protected: protected)
+			: .executableRefused("fstat-errno-" + String(errno))
 		if let refusal { Darwin.close(descriptor); _ = tree.releaseOwnedDescriptors(); return .failure(refusal) }
 		let owner = OwnedRuntimePublisherIdentity(principal: principal, role: role, tree: tree, executable: executable,
-			descriptor: descriptor, identity: identity, bundle: bundle, leaf: leaf)
+			descriptor: descriptor, identity: identity, bundle: bundle, leaf: leaf, surroundings: surroundings)
 		if let changed = owner.currentRefusal() { _ = owner.retire(); return .failure(changed) }
 		return .success(owner)
 	}
-	private static func nativePath(_ principal: SecCode, bundle: URL, executable: URL) -> Bool {
-		var code: SecStaticCode?, path: CFURL?, information: CFDictionary?
-		guard SecCodeCopyStaticCode(principal, [], &code) == errSecSuccess, let code,
-			SecCodeCopyPath(code, [], &path) == errSecSuccess, let path,
-			SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &information) == errSecSuccess,
-			let fields = information as? [String: Any], let main = fields[kSecCodeInfoMainExecutable as String] as? URL,
+	private static func nativePath(_ principal: SecCode, bundle: URL, executable: URL, in surroundings: Surroundings) -> Bool {
+		let (copied, observed) = surroundings.system.staticCode(principal)
+		guard copied == errSecSuccess, let code = observed, let path = surroundings.path(code) else { return false }
+		let (read, fields) = surroundings.system.information(code)
+		guard read == errSecSuccess, let main = fields?[kSecCodeInfoMainExecutable as String] as? URL,
 			main.standardizedFileURL == executable else { return false }
-		let actual = (path as URL).standardizedFileURL
+		let actual = path.standardizedFileURL
 		return actual == bundle || actual == executable
 	}
 	private static func sameImage(_ before: stat, _ after: stat) -> Bool {
@@ -304,13 +356,14 @@ final class OwnedRuntimePublisherIdentity {
 	func currentRefusal() -> OwnedRuntimePublisherRefusal? {
 		lock.lock(); defer { lock.unlock() }
 		guard !revoked else { return .imageChanged }
-		guard getpid() == creator, getuid() == originalUID, geteuid() == originalUID else { return .processIdentity }
-		guard Bundle.main.bundleURL.standardizedFileURL == bundle else { return .pathMismatch }
-		switch OwnedRuntimePublisherSignature.inspectCurrent(principal, role: role) {
+		let users = surroundings.users()
+		guard getpid() == creator, users.real == originalUID, users.effective == originalUID else { return .processIdentity }
+		guard surroundings.bundle() == bundle else { return .pathMismatch }
+		switch OwnedRuntimePublisherSignature.inspectCurrent(principal, role: role, system: surroundings.system) {
 		case .success(let observed): if observed != leaf { return .leafChanged }
 		case .failure(let refusal): return refusal
 		}
-		guard Self.nativePath(principal, bundle: bundle, executable: executable) else { return .pathMismatch }
+		guard Self.nativePath(principal, bundle: bundle, executable: executable, in: surroundings) else { return .pathMismatch }
 		OwnedRuntimeInstallTrail.clearLastRefusal()
 		do { try tree.verifyAnchor() } catch { return .treeRefused(OwnedRuntimeInstallTrail.lastRefusal(or: error)) }
 		var held = stat(), named = stat()
@@ -334,32 +387,43 @@ final class OwnedRuntimePublisherIdentity {
 final class OwnedRuntimeInstalledPublisher {
 	private static let runtime = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime", isDirectory: true)
 	private static let coreRelative = "Ergoptia-Remap-Core.app"
-	private let tree: OwnedRuntimeInstallTree, code: SecStaticCode
+	/// Where the runtime is installed, and what the system answers about the programs there.
+	struct Installation {
+		var runtime = OwnedRuntimeInstalledPublisher.runtime, protected = true
+		var code: (URL) -> SecStaticCode? = { path in
+			var code: SecStaticCode?
+			return SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess ? code : nil
+		}
+		var leaf: (SecStaticCode) -> Data? = { OwnedRuntimePublisherSignature.leaf($0, role: .core) }
+		var validate: (URL, Data) throws -> Void = { try OwnedRuntimeInstallOwner.validateInstalledProductsForPeer(at: $0, leaf: $1) }
+	}
+	private let tree: OwnedRuntimeInstallTree, code: SecStaticCode, observe: (SecStaticCode) -> Data?
 	let leaf: Data
 	private let lock = NSLock()
 	private var retired = false, closeRefused = false
-	private init(tree: OwnedRuntimeInstallTree, code: SecStaticCode, leaf: Data) { self.tree = tree; self.code = code; self.leaf = leaf }
-	static func acquire() -> OwnedRuntimeInstalledPublisher? {
+	private init(tree: OwnedRuntimeInstallTree, code: SecStaticCode, leaf: Data, observe: @escaping (SecStaticCode) -> Data?) {
+		self.tree = tree; self.code = code; self.leaf = leaf; self.observe = observe
+	}
+	static func acquire(_ installation: Installation = Installation()) -> OwnedRuntimeInstalledPublisher? {
 		do {
-			let tree = try OwnedRuntimeInstallTree(root: runtime, protected: true)
+			let tree = try OwnedRuntimeInstallTree(root: installation.runtime, protected: installation.protected)
 			var admitted = false; defer { if !admitted { _ = tree.releaseOwnedDescriptors() } }
-			var code: SecStaticCode?
-			guard SecStaticCodeCreateWithPath(runtime.appendingPathComponent(coreRelative) as CFURL, [], &code) == errSecSuccess,
-				let code, let leaf = OwnedRuntimePublisherSignature.leaf(code, role: .core) else { return nil }
-			try OwnedRuntimeInstallOwner.validateInstalledProductsForPeer(at: runtime, leaf: leaf); try tree.verify()
-			let owner = OwnedRuntimeInstalledPublisher(tree: tree, code: code, leaf: leaf)
+			guard let code = installation.code(installation.runtime.appendingPathComponent(coreRelative)),
+				let leaf = installation.leaf(code) else { return nil }
+			try installation.validate(installation.runtime, leaf); try tree.verify()
+			let owner = OwnedRuntimeInstalledPublisher(tree: tree, code: code, leaf: leaf, observe: installation.leaf)
 			admitted = true
 			guard owner.current() else { _ = owner.retire(); return nil }; return owner
 		} catch { return nil }
 	}
 	func current() -> Bool {
 		lock.lock(); defer { lock.unlock() }; guard !retired else { return false }
-		do { return try Self.observeOriginalTree(tree, code: code, role: .core, expected: leaf) } catch { return false }
+		do { return try Self.observeOriginalTree(tree, expected: leaf, observe: { observe(code) }) } catch { return false }
 	}
-	private static func observeOriginalTree(_ tree: OwnedRuntimeInstallTree, code: SecStaticCode,
-		role: OwnedRuntimePublisherSignature.Role, expected: Data, afterObservation: (() throws -> Void)? = nil) throws -> Bool {
+	private static func observeOriginalTree(_ tree: OwnedRuntimeInstallTree, expected: Data,
+		observe: () -> Data?, afterObservation: (() throws -> Void)? = nil) throws -> Bool {
 		try tree.verify()
-		let observed = OwnedRuntimePublisherSignature.leaf(code, role: role)
+		let observed = observe()
 		try afterObservation?()
 		// Security is a foreign boundary: an original tree must still be current after its signature observation.
 		try tree.verify()
@@ -376,7 +440,8 @@ final class OwnedRuntimeInstalledPublisher {
 		let tree = try OwnedRuntimeInstallTree(root: root, protected: false)
 		defer { _ = tree.releaseOwnedDescriptors() }
 		guard let leaf = OwnedRuntimePublisherSignature.leaf(code, role: .launcher) else { throw OwnedRuntimeInstallFailure.traced(.signature) }
-		return try observeOriginalTree(tree, code: code, role: .launcher, expected: leaf, afterObservation: afterObservation)
+		return try observeOriginalTree(tree, expected: leaf, observe: { OwnedRuntimePublisherSignature.leaf(code, role: .launcher) },
+			afterObservation: afterObservation)
 	}
 	#endif
 }
