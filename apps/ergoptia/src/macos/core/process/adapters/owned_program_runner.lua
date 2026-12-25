@@ -16,7 +16,8 @@ local LOG = "core.process.adapters.owned_program_runner"
 M.MAX_PROTOCOL_BYTES = require("_generated.registry_limits").count("limits", "owned_program_protocol_bytes")
 local MAX_PROTOCOL_BYTES = M.MAX_PROTOCOL_BYTES
 local MAX_PROTOCOL_LINE = 64
-local MAX_STATUS = 2147483647
+-- The largest status a native 32-bit signed integer carries.
+local INT32_MAX = math.maxinteger >> 32
 M._active_tasks = {}
 
 local function refused()
@@ -121,7 +122,7 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 		elseif value:match("^V1 PENDING %d+$") and begun then
 			local text = value:match("^V1 PENDING (%d+)$")
 			local numeric = tonumber(text)
-			if pending_seen or numeric > MAX_STATUS or tostring(numeric) ~= text then fail(); return end
+			if pending_seen or numeric > INT32_MAX or tostring(numeric) ~= text then fail(); return end
 			pending_seen = true
 			cancel()
 		else
@@ -129,7 +130,7 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 			local numeric = tonumber(retired or refusal)
 			if retired and tostring(numeric) == retired and numeric <= 255 and (request_sent or cancelled) then
 				receipt, status = true, numeric
-			elseif refusal and tostring(numeric) == refusal and numeric <= MAX_STATUS and not held_seen and not pending_seen and begun then
+			elseif refusal and tostring(numeric) == refusal and numeric <= INT32_MAX and not held_seen and not pending_seen and begun then
 				receipt = true
 			else fail(); return end
 		end
