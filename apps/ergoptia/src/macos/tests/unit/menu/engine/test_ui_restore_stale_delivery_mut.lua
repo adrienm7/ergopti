@@ -73,7 +73,7 @@ helpers.describe("ui_restore: one live poller per batch", function()
 			end)
 			world.fire(world.after[1])
 			world.editor_open = true
-			ui.defer_reload(reload(ran, "next"))
+			helpers.assert_eq(ui.defer_reload(reload(ran, "next")), true)
 			helpers.assert_eq(#world.every, 1, "a second poller would leave the first one running for ever")
 			world.editor_open = false
 			world.every[1].callback()
