@@ -179,49 +179,15 @@ end
 --- ====================================
 --- ====================================
 
---- Collects the exact raw records of a [__global__] table. No key of it is
---- owned (the word and consumed delimiter strings moved to config.toml leaves), so
---- a table an earlier build or another tool wrote is preserved byte-for-byte by
---- the serializer. This is deliberately not a second TOML parser: it only needs
---- to know whether the next physical line is still part of an array, inline table
---- or multiline string, to tell a continuation from a new header.
---- @param content string Exact override source bytes.
---- @return string[] global_passthrough Exact raw records of the [__global__] table.
-local function global_records(content)
-	local records = {}
-	local in_global = false
-	-- Open array, inline table or multiline string of the current record, in or out of the global table.
-	local depth, multiline_quote = 0, nil
-	for raw in (content .. "\n"):gmatch("([^\n]*)\n") do
-		raw = raw:gsub("\r$", "")
-		local line = TextUtils.trim(raw)
-		-- A header-looking line can legally occur inside an open multiline value:
-		-- consume continuations before interpreting any header syntax.
-		local open = depth > 0 or multiline_quote ~= nil
-		if open then
-			if in_global then records[#records + 1] = raw end
-			depth, multiline_quote = TomlRecordEditor.advance_continuation(raw, depth, multiline_quote)
-		elseif line == "[__global__]" then
-			in_global = true
-		elseif line:sub(1, 1) == "[" then
-			in_global = false
-		else
-			if in_global then records[#records + 1] = raw end
-			depth, multiline_quote = TomlRecordEditor.advance_continuation(raw, 0, nil)
-		end
-	end
-	return records
-end
-
---- Parses the user override TOML file into two structures:
---- - overrides: { [category] = { delay_offset = n, color = s, sections = { [name] = { ... } } } }
----   read by the shared parser (hotstrings.overrides), which raises on invalid TOML;
---- - global_passthrough: the raw records of a [__global__] table.
+--- Parses the user override TOML file with the shared parser
+--- (hotstrings.overrides), which raises on invalid TOML:
+--- { [category] = { delay_offset = n, color = s, sections = { [name] = { ... } } } }.
+--- A table it does not own, [__global__] included, stays in the file: a save
+--- patches the changed leaves only (prepare_override_content).
 --- @param content string Exact override source bytes.
 --- @return table overrides The parsed overrides.
---- @return string[] global_passthrough Exact raw records of the [__global__] table.
 local function parse_override_content(content)
-	return Overrides.parse(content, Overrides.POLICIES.lowercase_bare), global_records(content)
+	return Overrides.parse(content, Overrides.POLICIES.lowercase_bare)
 end
 
 --- Checks every captured logical field without entering a path callback.
@@ -296,162 +262,79 @@ end
 --- @return table overrides The parsed overrides.
 --- @return string status `committed`, `absent`, or `error`.
 --- @return table|nil source_snapshot Exact classified bytes used to build the result.
---- @return string[] global_passthrough Exact raw records for unowned [__global__] keys.
 --- @return boolean|nil common_admitted Exact common activation admission after migration.
 local function parse_overrides(path)
-	if not begin_publication_attempt() then return {}, "error", nil, {} end
+	if not begin_publication_attempt() then return {}, "error", nil end
 	local Migration = require("hotstrings.engine.catalogue.common_autocorrection_migration")
 	local read_ok, migrated = pcall(Migration.run, path, Paths.shared(Migration.POLICY_PATH), FileSystem,
 		_state.on_publication_error, _state.recovery.publish)
 	local accepted = read_ok and type(migrated) == "table"
 		and (migrated.status == "absent" or migrated.status == "current" or migrated.status == "migrated")
-	if not finish_publication_attempt(accepted) then return {}, "error", nil, {} end
+	if not finish_publication_attempt(accepted) then return {}, "error", nil end
 	local content = read_ok and migrated.content or nil
 	local read_status = read_ok and migrated.status or "error"
 	local read_detail = read_ok and migrated.detail or tostring(migrated)
 	if not read_ok or read_status == "error" then
 		Logger.error(LOG, "Override source read did not commit: %s.",
 			tostring(read_ok and read_detail or content))
-		return {}, "error", nil, {}
+		return {}, "error", nil
 	end
 	if read_status == "absent" then
-		return {}, "absent", { status = "absent" }, {}, true
+		return {}, "absent", { status = "absent" }, true
 	end
 	if (read_status ~= "current" and read_status ~= "migrated") or type(content) ~= "string" then
 		Logger.error(LOG, "Override source returned an invalid read status: %s.", tostring(read_status))
-		return {}, "error", nil, {}
+		return {}, "error", nil
 	end
-	local parsed, result, global_passthrough = pcall(parse_override_content, content)
+	local parsed, result = pcall(parse_override_content, content)
 	if not parsed then
 		Logger.error(LOG, "Override source is not valid TOML: %s.", tostring(result))
-		return {}, "error", nil, {}
+		return {}, "error", nil
 	end
-	return result, "committed", { status = "ok", content = content }, global_passthrough, migrated.common_admitted ~= false
+	return result, "committed", { status = "ok", content = content }, migrated.common_admitted ~= false
 end
 
---- The delay lines of one override rung: an offset of the base expansion delay,
---- or the flag of an unlimited delay.
+--- Why one override rung cannot be written, or nil.
 --- @param rung table Override rung.
---- @return table lines Zero, one or two lines.
---- @return string|nil error_detail Validation failure.
-local function delay_lines(rung)
-	local lines = {}
-	if rung.delay_offset ~= nil then
-		if not ConfigSchema.is_delay_offset(rung.delay_offset) then
-			return lines, "override delay offset must be a finite number"
-		end
-		lines[#lines + 1] = string.format("delay_offset = %." .. DelayResolver.DELAY_DECIMALS .. "f", rung.delay_offset)
+--- @return string|nil refusal
+local function rung_refusal(rung)
+	if rung.delay_offset ~= nil and not ConfigSchema.is_delay_offset(rung.delay_offset) then
+		return "override delay offset must be a finite number"
 	end
-	if rung.delay_unlimited ~= nil then
-		if rung.delay_unlimited ~= true then return lines, "override unlimited delay must be true when present" end
-		lines[#lines + 1] = "delay_unlimited = true"
+	if rung.delay_unlimited ~= nil and rung.delay_unlimited ~= true then
+		return "override unlimited delay must be true when present"
 	end
-	return lines
+	if rung.color ~= nil and type(rung.color) ~= "string" then return "override color must be a string" end
+	return nil
 end
 
---- Serializes the in-memory override table back to TOML.
+--- Why one category's sections cannot be written, or nil.
+local function sections_refusal(sections)
+	if sections == nil then return nil end
+	if type(sections) ~= "table" then return "override sections must be a table" end
+	for name, rung in pairs(sections) do
+		if not ConfigSchema.is_section(name) then return "override section must be a bare supported identifier" end
+		if type(rung) ~= "table" then return "override section entry must be a table" end
+		local refusal = rung_refusal(rung)
+		if refusal then return refusal end
+	end
+	return nil
+end
+
+--- Why a candidate override table cannot be written, without untrusted bytes.
 --- @param overrides table The override table (same shape as parse_overrides).
---- @param global_passthrough string[] Exact raw records of the [__global__] table.
---- @return string|nil content The serialized TOML content.
---- @return string|nil error_detail Validation failure without untrusted bytes.
-local function serialize_overrides(overrides, global_passthrough)
-	if type(overrides) ~= "table" then return nil, "override root must be a table" end
-	local out = {
-		"# Hotstrings — overrides utilisateur",
-		"# Édité depuis la fenêtre « Délais & couleurs hotstrings ».",
-		"# Ne pas mélanger les sections : chaque [category] et [category.section]",
-		"# ne doit apparaître qu'une seule fois.",
-		"",
-	}
-
-	-- [__global__] is re-emitted FIRST. parse_overrides returns it as a separate
-	-- value from the category table, so a save that only wrote the categories
-	-- would silently discard whatever the table holds. A round trip that reads
-	-- more than it writes destroys whatever it did not read.
-	local has_passthrough = type(global_passthrough) == "table" and #global_passthrough > 0
-	if has_passthrough then
-		table.insert(out, "[__global__]")
-		for _, assignment in ipairs(global_passthrough or {}) do
-			table.insert(out, assignment)
+--- @return string|nil refusal
+local function overrides_refusal(overrides)
+	if type(overrides) ~= "table" then return "override root must be a table" end
+	for category, entry in pairs(overrides) do
+		if not ConfigSchema.is_category(category) then
+			return "override category must be a bare supported identifier"
 		end
-		table.insert(out, "")
+		if type(entry) ~= "table" then return "override category entry must be a table" end
+		local refusal = rung_refusal(entry) or sections_refusal(entry.sections)
+		if refusal then return refusal end
 	end
-
-	-- Stable ordering: alphabetical category, alphabetical section.
-	local cats = {}
-	for cat, entry in pairs(overrides) do
-		if not ConfigSchema.is_category(cat) then
-			return nil, "override category must be a bare supported identifier"
-		end
-		if type(entry) ~= "table" then return nil, "override category entry must be a table" end
-		table.insert(cats, cat)
-	end
-	table.sort(cats)
-
-	for _, cat in ipairs(cats) do
-		local entry = overrides[cat]
-		local has_file_level = entry.delay_offset ~= nil or entry.delay_unlimited ~= nil or entry.color ~= nil
-			or entry.show_tooltip ~= nil or entry.priority ~= nil
-		if has_file_level then
-			table.insert(out, string.format("[%s]", cat))
-			local delay_line, delay_error = delay_lines(entry)
-			if delay_error then return nil, delay_error end
-			for _, line in ipairs(delay_line) do table.insert(out, line) end
-			if entry.color ~= nil then
-				local encoded = ConfigSchema.encode_basic_string(entry.color)
-				if not encoded then return nil, "override color must be a string" end
-				table.insert(out, "color = " .. encoded)
-			end
-			if entry.show_tooltip ~= nil then
-				table.insert(out, string.format("show_tooltip = %s", entry.show_tooltip and "true" or "false"))
-			end
-			if entry.priority ~= nil then
-				table.insert(out, string.format("priority = %d", math.floor(entry.priority)))
-			end
-			table.insert(out, "")
-		end
-
-		if entry.sections ~= nil and type(entry.sections) ~= "table" then
-			return nil, "override sections must be a table"
-		end
-		if entry.sections then
-			local secs = {}
-			for sec, section_entry in pairs(entry.sections) do
-				if not ConfigSchema.is_section(sec) then
-					return nil, "override section must be a bare supported identifier"
-				end
-				if type(section_entry) ~= "table" then
-					return nil, "override section entry must be a table"
-				end
-				table.insert(secs, sec)
-			end
-			table.sort(secs)
-			for _, sec in ipairs(secs) do
-				local s_entry = entry.sections[sec]
-				if s_entry.delay_offset ~= nil or s_entry.delay_unlimited ~= nil or s_entry.color ~= nil
-					or s_entry.show_tooltip ~= nil or s_entry.priority ~= nil then
-					table.insert(out, string.format("[%s.%s]", cat, sec))
-					local delay_line, delay_error = delay_lines(s_entry)
-					if delay_error then return nil, delay_error end
-					for _, line in ipairs(delay_line) do table.insert(out, line) end
-					if s_entry.color ~= nil then
-						local encoded = ConfigSchema.encode_basic_string(s_entry.color)
-						if not encoded then return nil, "override color must be a string" end
-						table.insert(out, "color = " .. encoded)
-					end
-					if s_entry.show_tooltip ~= nil then
-						table.insert(out, string.format("show_tooltip = %s", s_entry.show_tooltip and "true" or "false"))
-					end
-					if s_entry.priority ~= nil then
-						table.insert(out, string.format("priority = %d", math.floor(s_entry.priority)))
-					end
-					table.insert(out, "")
-				end
-			end
-		end
-	end
-
-	return table.concat(out, "\n")
+	return nil
 end
 
 --- Clones an override tree so a setter can build an unpublished candidate.
@@ -478,7 +361,7 @@ local function refresh_after_failed_publication()
 		_state.writes_blocked = true
 		return false
 	end
-	local overrides, read_status, source_snapshot, global_passthrough, common_admitted =
+	local overrides, read_status, source_snapshot, common_admitted =
 		parse_overrides(_state.path)
 	if read_status == "error" then
 		_state.common_admitted = false
@@ -501,7 +384,6 @@ local function refresh_after_failed_publication()
 		return false
 	end
 	_state.overrides       = overrides
-	_state.global_passthrough = global_passthrough
 	_state.source_snapshot = source_snapshot
 	_state.epoch = _state.epoch + 1
 	_state.common_admitted = common_admitted
@@ -622,19 +504,17 @@ local function save_to_disk(overrides)
 		Logger.error(LOG, "Override save refused because the source read did not commit.")
 		return false
 	end
-	local content, serialize_err = serialize_overrides(overrides, _state.global_passthrough)
-	if not content then
-		Logger.error(LOG, "Override save refused because the candidate schema is invalid: %s.",
-			tostring(serialize_err))
+	local refusal = overrides_refusal(overrides)
+	if refusal then
+		Logger.error(LOG, "Override save refused because the candidate schema is invalid: %s.", refusal)
 		return false
 	end
-	local prepared, prepare_error = prepare_override_content(overrides)
-	if not prepared then
+	local content, prepare_error = prepare_override_content(overrides)
+	if not content then
 		Logger.error(LOG, "Override source preparation refused: %s.", tostring(prepare_error))
 		refresh_after_failed_publication()
 		return false
 	end
-	content = prepared
 	local previous_common_admission = _state.common_admitted
 	if not begin_publication_attempt() then return false end
 	local function publish()
@@ -775,7 +655,6 @@ function M.init(opts)
 		delay_transaction = opts.delay_transaction,
 		base_delay      = opts.base_delay,
 		overrides       = {},
-		global_passthrough = {},
 		common_admitted = false,
 		writes_blocked  = true,
 		epoch = 1,
@@ -794,7 +673,7 @@ function M.init(opts)
 	state.recovery = PublicationRecovery.new({ files = FileSystem,
 		capture = function() return capture_publication_owner(state) end,
 		current = publication_owner_current })
-	local overrides, read_status, source_snapshot, global_passthrough, common_admitted =
+	local overrides, read_status, source_snapshot, common_admitted =
 		parse_overrides(opts.override_path)
 	if read_status == "error" then
 		Logger.error(LOG, "Initialization degraded: override source is unreadable and writes are blocked.")
@@ -807,7 +686,6 @@ function M.init(opts)
 		return false
 	end
 	_state.overrides = overrides
-	_state.global_passthrough = global_passthrough
 	_state.source_snapshot = source_snapshot
 	_state.epoch = _state.epoch + 1
 	_state.common_admitted = common_admitted == true
@@ -1321,7 +1199,7 @@ end
 --- @return boolean
 function M.reload()
 	if not require_state("reload") or not scope_admits("reload") then return false end
-	local overrides, read_status, source_snapshot, global_passthrough, common_admitted =
+	local overrides, read_status, source_snapshot, common_admitted =
 		parse_overrides(_state.path)
 	if read_status == "error" then
 		_state.common_admitted = false
@@ -1337,7 +1215,6 @@ function M.reload()
 		return false
 	end
 	_state.overrides       = overrides
-	_state.global_passthrough = global_passthrough
 	_state.source_snapshot = source_snapshot
 	_state.epoch = _state.epoch + 1
 	_state.common_admitted = common_admitted
@@ -1352,7 +1229,7 @@ end
 --- @return table overrides Category key to override entry.
 function M.parse_override_content(content)
 	assert(type(content) == "string", "override content must be a string")
-	return (parse_override_content(content))
+	return parse_override_content(content)
 end
 
 --- The delay resolver of one override tree, as the registry projection runs it.
@@ -1501,7 +1378,7 @@ function M.adopt_scope_source(owner, source, publish)
 	assert(type(source) == "table" and (source.status == "absent"
 		or (source.status == "ok" and type(source.content) == "string")), "scope override source is not classified")
 	assert(type(publish) == "function", "scope override adoption needs its publication")
-	local parsed, overrides, global_passthrough = pcall(parse_override_content, source.content or "")
+	local parsed, overrides = pcall(parse_override_content, source.content or "")
 	if not parsed then
 		Logger.error(LOG, "Scope override source is not valid TOML: %s.", tostring(overrides))
 		return false
@@ -1520,7 +1397,6 @@ function M.adopt_scope_source(owner, source, publish)
 		return false
 	end
 	_state.overrides          = overrides
-	_state.global_passthrough = global_passthrough
 	_state.source_snapshot    = source.status == "ok" and { status = "ok", content = source.content }
 		or { status = "absent" }
 	_state.epoch = _state.epoch + 1

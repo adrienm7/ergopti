@@ -390,14 +390,16 @@ helpers.describe("hotstrings config: override inputs stay data", function()
 	helpers.it("escapes strings even when a hostile internal candidate reaches serialization", function()
 		local path = fixture_path("serializer_defense")
 		local mod = fresh_module(path, true)
-		local serialize = find_upvalue(mod.set_override, "serialize_overrides")
+		local serialize = find_upvalue(mod.set_override, "prepare_override_content")
+		local refusal = find_upvalue(mod.set_override, "overrides_refusal")
 		helpers.assert_type(serialize, "function",
 			"the public setter must retain the production serializer")
+		helpers.assert_type(refusal, "function", "and its schema refusal")
 		local hostile = '#abc"\n[injected]\nvalue = "owned'
 			.. string.char(1) .. string.char(127)
 		local content, serialize_err = serialize({
 			rolls = { color = hostile, sections = {} },
-		}, nil, {})
+		})
 		helpers.assert_nil(serialize_err)
 		helpers.assert_type(content, "string")
 
@@ -419,9 +421,7 @@ helpers.describe("hotstrings config: override inputs stay data", function()
 			{ ['rolls]\n[injected'] = { color = "#abcdef", sections = {} } },
 			{ rolls = { sections = { ['safe]\n[injected'] = { color = "#abcdef" } } } },
 		}) do
-			local rejected, rejection = serialize(hostile_tree, nil, {})
-			helpers.assert_nil(rejected, "hostile identifiers must fail closed")
-			helpers.assert_type(rejection, "string")
+			helpers.assert_type(refusal(hostile_tree), "string", "hostile identifiers must fail closed")
 		end
 		os.remove(path)
 	end)
