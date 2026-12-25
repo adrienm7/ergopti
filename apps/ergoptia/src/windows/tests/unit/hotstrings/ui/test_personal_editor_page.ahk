@@ -35,7 +35,7 @@ _PEP_WithEditor(Told, Body, Extra := 0) {
 		try _HUI_With(Fakes, Body)
 		finally Window.Destroy()
 	}
-	_EDM_WithState(Run)
+	_HEM_WithState(Run)
 }
 
 _PEP_Preferences(Values) => [_EditorPrefGet, (Key, Default) => Values.Get(Key, Default)]
@@ -365,6 +365,6 @@ _PEP_OpenNew() {
 			AssertEqual("The editor request of the palette is empty.", Refusal)
 		}
 	}
-	_EDO_Closed(() => _EDM_WithState(() => _HUI_With(Fakes, Body)))
+	_EDO_Closed(() => _HEM_WithState(() => _HUI_With(Fakes, Body)))
 }
 Test("personal editor page: a request opens the editor on its form, once (personal-editor-page)", _PEP_OpenNew)

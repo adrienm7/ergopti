@@ -22,7 +22,7 @@
 ; ===========================
 
 ; Runs Body with the editors' own state put back afterwards.
-_EDM_WithState(Body) {
+_HEM_WithState(Body) {
 	global _HCWWeb_Gui, _HCWWeb_ResetDone, _HCWWeb_SessionEpoch, _HsEdWeb_Gui, _HsEdWeb_ResetDone, _HsEdWeb_SessionEpoch
 	global _PiEdWeb_Gui, _PiEdWeb_ResetDone, _PiEdWeb_SessionEpoch, _PiEdWeb_EditorSource, _HsEdWeb_OpeningSource
 	global _HsEdWeb_PendingIntentJs, _HsEdWeb_OpenMode, _HCW_CATEGORY_LIST
@@ -42,7 +42,7 @@ _EDM_WithState(Body) {
 	}
 }
 
-_EDM_Owners() {
+_HEM_Owners() {
 	Body() {
 		global _HCWWeb_Gui, _HCWWeb_ResetDone, _HCWWeb_SessionEpoch, _HsEdWeb_Gui, _HsEdWeb_ResetDone, _HsEdWeb_SessionEpoch
 		Window := {}, Other := {}
@@ -56,11 +56,11 @@ _EDM_Owners() {
 			AssertEqual("000", _HsEdWeb_OpeningCurrent(6) . _HsEdWeb_StartupCurrent(6, Window) . _HsEdWeb_RefusalCurrent(6))
 		}
 	}
-	_EDM_WithState(Body)
+	_HEM_WithState(Body)
 }
-Test("editor messages: an opening, a window and a refusal each belong to their session (editor-messages)", _EDM_Owners)
+Test("editor messages: an opening, a window and a refusal each belong to their session (editor-messages)", _HEM_Owners)
 
-_EDM_Calls() {
+_HEM_Calls() {
 	Body() {
 		global _HCWWeb_SessionEpoch, _HsEdWeb_SessionEpoch, _PiEdWeb_SessionEpoch
 		_HCWWeb_SessionEpoch := 7, _HsEdWeb_SessionEpoch := 7, _PiEdWeb_SessionEpoch := 7
@@ -71,9 +71,9 @@ _EDM_Calls() {
 			AssertEqual("ran:a|2", _HUI_Join(Calls))
 		}
 	}
-	_EDM_WithState(Body)
+	_HEM_WithState(Body)
 }
-Test("editor messages: a call of a closed window is dropped (editor-messages)", _EDM_Calls)
+Test("editor messages: a call of a closed window is dropped (editor-messages)", _HEM_Calls)
 
 
 
@@ -87,7 +87,7 @@ Test("editor messages: a call of a closed window is dropped (editor-messages)", 
 
 ; Hands Text to one editor's message handler and returns what it then ran:
 ; « Name(value of "x")@delay », after the browser's call returned.
-_EDM_Post(Editor, Text, Epoch := 7) {
+_HEM_Post(Editor, Text, Epoch := 7) {
 	global _HCWWeb_SessionEpoch, _HsEdWeb_SessionEpoch, _PiEdWeb_SessionEpoch
 	Timers := [], Ran := "", Raised := 0
 	Args := {}
@@ -101,7 +101,7 @@ _EDM_Post(Editor, Text, Epoch := 7) {
 		"_HsEdWeb_Close", "_HsEdWeb_BackupNow", "_HsEdWeb_NewClipboard", "_HsEdWeb_ExportFile", "_HsEdWeb_StoreRead", "_HsEdWeb_StoreWrite"],
 		"information", ["_PiEdWeb_PushInitData", "_PiEdWeb_Save", "_PiEdWeb_Close"])
 	for Name in Names[Editor]
-		Fakes.Push([%Name%, _EDM_Ran.Bind((Word) => Ran .= Word, StrSplit(Name, "_")[3])])
+		Fakes.Push([%Name%, _HEM_Ran.Bind((Word) => Ran .= Word, StrSplit(Name, "_")[3])])
 	_HCWWeb_SessionEpoch := 7, _HsEdWeb_SessionEpoch := 7, _PiEdWeb_SessionEpoch := 7
 	Handler := Editor == "settings" ? _HCWWeb_OnWebMessage : Editor == "personal" ? _HsEdWeb_OnWebMessage : _PiEdWeb_OnWebMessage
 	Loaded := Editor == "settings" ? _HCWWeb_OnNavigationCompleted : Editor == "personal" ? _HsEdWeb_OnNavigationCompleted
@@ -121,14 +121,14 @@ _EDM_Post(Editor, Text, Epoch := 7) {
 	return Ran
 }
 
-_EDM_Ran(Note, Name, Args*) {
+_HEM_Ran(Note, Name, Args*) {
 	Text := ""
 	for Value in Args
 		Text .= (A_Index == 1 ? "" : ",") . (Value is Map ? "x=" . Value.Get("x", "none") : Value)
 	Note.Call(Name . "(" . Text . ")")
 }
 
-_EDM_Messages() {
+_HEM_Messages() {
 	global _EDO_HOSTS
 	Body() {
 		for Row in [["settings", '{"action":"ready"}', "PushState()@-1"], ["settings", '{"action":"close","x":3}', "Dispatch(x=3)@-1"],
@@ -144,33 +144,33 @@ _EDM_Messages() {
 				["personal", '{"action":"other"}', ""], ["personal", '{"data":{}}', ""], ["information", '{"action":"ready"}', "PushInitData()@-1"],
 				["information", '{"action":"cancel"}', "Close()@-1"], ["information", '{"action":"other"}', ""], ["information", '{}', ""],
 				["information", "loaded", "PushInitData()@-1"]] {
-			AssertEqual(Row[3], _EDM_Post(Row[1], Row[2]), Row[1] . " " . Row[2])
+			AssertEqual(Row[3], _HEM_Post(Row[1], Row[2]), Row[1] . " " . Row[2])
 			if InStr(Row[3], "@") || InStr(Row[3], "keys")
-				AssertEqual("", _EDM_Post(Row[1], Row[2], 6), "a page of a closed " . Row[1] . " window")
+				AssertEqual("", _HEM_Post(Row[1], Row[2], 6), "a page of a closed " . Row[1] . " window")
 		}
 		for Editor in ["settings", "personal", "information"]
 			for Text in ["not JSON", "[1]", '"text"', {}]
-				AssertEqual("", _EDM_Post(Editor, Text), Editor . ": an unreadable message")
+				AssertEqual("", _HEM_Post(Editor, Text), Editor . ": an unreadable message")
 	}
-	_EDM_WithState(Body)
+	_HEM_WithState(Body)
 }
-Test("editor messages: each message runs its own work once the browser has returned (editor-messages)", _EDM_Messages)
+Test("editor messages: each message runs its own work once the browser has returned (editor-messages)", _HEM_Messages)
 
-_EDM_InformationSave() {
+_HEM_InformationSave() {
 	Body() {
 		global _PiEdWeb_EditorSource, _PiEdWeb_ResetDone
 		_PiEdWeb_ResetDone := false
 		_PiEdWeb_EditorSource := Map("x", "source", "active", 1, "web_epoch", 7)
 		_HUI_With([[_PersonalInfoEditorPathCurrent, (Source) => true]], () => (
-			AssertEqual("Save(x=9,0,0,0,0,0,0,x=source)@-1", _EDM_Post("information", '{"action":"save","values":{"x":9}}')),
-			AssertEqual("Save(x=none,0,0,0,0,0,0,x=source)@-1", _EDM_Post("information", '{"action":"save","values":3}')),
-			AssertEqual("Save(x=none,0,0,0,0,0,0,x=source)@-1", _EDM_Post("information", '{"action":"save"}'))))
+			AssertEqual("Save(x=9,0,0,0,0,0,0,x=source)@-1", _HEM_Post("information", '{"action":"save","values":{"x":9}}')),
+			AssertEqual("Save(x=none,0,0,0,0,0,0,x=source)@-1", _HEM_Post("information", '{"action":"save","values":3}')),
+			AssertEqual("Save(x=none,0,0,0,0,0,0,x=source)@-1", _HEM_Post("information", '{"action":"save"}'))))
 		AssertEqual("", _HUI_With([[_PersonalInfoEditorPathCurrent, (Source) => false]],
-			() => _EDM_Post("information", '{"action":"save","values":{"x":9}}')), "the file the window showed is no longer the one in use")
+			() => _HEM_Post("information", '{"action":"save","values":{"x":9}}')), "the file the window showed is no longer the one in use")
 	}
-	_EDM_WithState(Body)
+	_HEM_WithState(Body)
 }
-Test("editor messages: personal information is saved from the file the window showed (editor-messages)", _EDM_InformationSave)
+Test("editor messages: personal information is saved from the file the window showed (editor-messages)", _HEM_InformationSave)
 
 
 
@@ -182,7 +182,7 @@ Test("editor messages: personal information is saved from the file the window sh
 ; ====================================
 ; ====================================
 
-_EDM_Resize() {
+_HEM_Resize() {
 	Body() {
 		global _HCWWeb_Controller, _HsEdWeb_Controller, _PiEdWeb_Controller
 		Fitted := []
@@ -198,11 +198,11 @@ _EDM_Resize() {
 			_HCWWeb_OnResize(0, -1, 0, 0), _HsEdWeb_OnResize(0, -1, 0, 0), _PiEdWeb_OnResize(0, -1, 0, 0)))
 		AssertEqual("settings|personal|information", _HUI_Join(Fitted), "a page follows its window, not a minimized one")
 	}
-	_EDM_WithState(Body)
+	_HEM_WithState(Body)
 }
-Test("editor messages: the page follows the size of its window (editor-messages)", _EDM_Resize)
+Test("editor messages: the page follows the size of its window (editor-messages)", _HEM_Resize)
 
-_EDM_Scripts() {
+_HEM_Scripts() {
 	Body() {
 		global _HCWWeb_WebView, _HsEdWeb_WebView
 		Told := []
@@ -225,11 +225,11 @@ _EDM_Scripts() {
 		AssertEqual("copy", Told[7])
 		AssertEqual(7, Told.Length, "a window closed during the copy hears nothing")
 	}
-	_EDM_WithState(Body)
+	_HEM_WithState(Body)
 }
-Test("editor messages: each page is told in its own words (editor-messages)", _EDM_Scripts)
+Test("editor messages: each page is told in its own words (editor-messages)", _HEM_Scripts)
 
-_EDM_Closing() {
+_HEM_Closing() {
 	Calls := []
 	_HUI_With([[_HCWWeb_Close, _HUI_Note(Calls, "settings")], [_HsEdWeb_Close, _HUI_Note(Calls, "personal", "closed")],
 		[_PiEdWeb_Close, _HUI_Note(Calls, "information")]], () => (
@@ -254,6 +254,6 @@ _EDM_Closing() {
 		AssertTrue(_HCWWeb_Close() == false && _HsEdWeb_Close() == false && _HCWWeb_Reset() == false && _HsEdWeb_Reset() == false, "once")
 		AssertEqual("8 8", _HCWWeb_SessionEpoch . " " . _HsEdWeb_SessionEpoch)
 	}
-	_EDM_WithState(Body)
+	_HEM_WithState(Body)
 }
-Test("editor messages: only the window that closed is closed (editor-messages)", _EDM_Closing)
+Test("editor messages: only the window that closed is closed (editor-messages)", _HEM_Closing)
