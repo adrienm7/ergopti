@@ -2,9 +2,9 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4193,
-		"total": 18445,
+		"total": 18444,
 		"complex_function": 3170,
-		"dead_export": 849,
+		"dead_export": 848,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -2117,7 +2117,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/platform/focus/cosmic_toplevel_worker.lua": {
-			"dead_export": 6,
+			"dead_export": 5,
 			"duplicate_block": 5,
 			"long_file": 1,
 			"long_function": 2
