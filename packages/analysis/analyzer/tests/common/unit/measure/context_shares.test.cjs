@@ -69,6 +69,22 @@ check('counts that add up but for a rounding leave no character over', () => {
 	}
 });
 
+check('one count in a billion is the most a rounding takes', () => {
+	// The x that no a precedes is typed by nothing, once it is more than that.
+	const whole = 1e9;
+	for (const [left, expected] of [
+		[1, 0],
+		[2, 2]
+	]) {
+		const { metrics } = engine.measure(layoutAfter('a'), {
+			chars: { a: whole, x: whole },
+			bigrams: { ax: whole - left },
+			trigrams: {}
+		});
+		near((metrics.unsupported / 100) * 2 * whole, expected);
+	}
+});
+
 check('a table cut to its most frequent n-grams keeps its pairs whole', () => {
 	// The triples hold 49 « xb » for one in the pairs: they are scaled to it, and
 	// the F then U it gives is the one pair, though 1 - 49/49 rounds above 0.
