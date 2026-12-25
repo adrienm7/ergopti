@@ -33,6 +33,9 @@
  *    chain), so it appears in no source; only a coincidental prefix literal
  *    used to keep the folded French autocorrection labels alive.
  *
+ * 5. Every function takes the checkout's root, so the tests run it on planted
+ *    trees.
+ *
  * USAGE:  node tools/lint/audit-translations.cjs [--write-baseline]
  * ==============================================================================
  */
@@ -45,15 +48,21 @@ const { shared, sharedRel, appPath } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { readManifestLabelRows, resolvedLabelKey } = require('../lib/manifest-label-keys.cjs');
 
-const REPO_ROOT = path.resolve(__dirname, '../../');
-const DRIVERS_DIR = repoPaths.abs('ergoptia', 'src');
-const LOCALES_DIR = shared('core/i18n/data/locales');
+const { REPO_ROOT } = repoPaths;
+/** The path, in this checkout or another, of a file named here. */
+const at = (root, file) => path.join(root, path.relative(REPO_ROOT, file));
+const LOCALE_PATH = shared('core/i18n/data/locales/en.json');
 const MANIFEST_PATH = shared('menu/data/menu_manifest.json');
-const BASELINE_PATH = path.join(__dirname, 'audit-translations-unused-baseline.json');
-const IDENTICAL_ALLOWLIST_PATH = path.join(__dirname, 'locale-identical-to-english-allowlist.json');
-// The antivirus surface inventory names each locale row that spells a flagged
-// word; it lists keys as bundle sites, it does not read them.
-const AV_SITES_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'windows-exe-av-sites.json');
+const BASELINE_PATH = repoPaths.abs('tools.lint', 'audit-translations-unused-baseline.json');
+// These name keys without using them. The antivirus surface inventory lists
+// each locale row that spells a flagged word as a bundle site.
+const NOT_READERS = [
+	BASELINE_PATH,
+	repoPaths.abs('tools.lint', 'locale-identical-to-english-allowlist.json'),
+	repoPaths.abs('tools', 'ci', 'windows-exe-av-sites.json')
+];
+// A file this large is data, not a source that names keys.
+const LARGEST_SOURCE_BYTES = 3e6;
 
 // Directories that never carry user-facing source.
 const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git', '_generated', 'tests', 'vendor']);
@@ -108,30 +117,20 @@ const USAGE_SKIPPED = new Set([
 
 /**
  * Lists the files of a tree with one of the given extensions.
- * @param {string} dir Directory to walk.
+ * @param {string} dir Directory to walk; it must exist.
  * @param {string[]} extensions Extensions with their dot.
  * @param {Set<string>} skipped Directory names never entered.
  * @param {string[]} out Accumulator.
  * @returns {string[]} The matching absolute paths.
  */
 function walkFiles(dir, extensions, skipped = SKIPPED_DIRECTORIES, out = []) {
-	let entries;
-	try {
-		entries = fs.readdirSync(dir);
-	} catch {
-		return out;
-	}
-	for (const entry of entries) {
+	for (const entry of fs.readdirSync(dir)) {
 		if (skipped.has(entry)) continue;
 		const full = path.join(dir, entry);
-		let stat;
-		try {
-			stat = fs.statSync(full);
-		} catch {
-			continue;
-		}
-		if (stat.isDirectory()) walkFiles(full, extensions, skipped, out);
-		else if (extensions.includes(path.extname(entry))) out.push(full);
+		// A link to nothing has no content to read.
+		const stat = fs.statSync(full, { throwIfNoEntry: false });
+		if (stat?.isDirectory()) walkFiles(full, extensions, skipped, out);
+		else if (stat && extensions.includes(path.extname(entry))) out.push(full);
 	}
 	return out;
 }
@@ -163,10 +162,8 @@ function extractKeys(content, extension, extended) {
 	const patterns = extended ? [EXTENDED_CALL, HTML_ATTRIBUTE] : [CORE_CALL];
 	const keys = [];
 	for (const pattern of patterns) {
-		pattern.lastIndex = 0;
-		let match;
-		while ((match = pattern.exec(clean)) !== null) {
-			const key = match[match.length - 1];
+		for (const match of clean.matchAll(pattern)) {
+			const key = match.at(-1);
 			// Dynamic keys (a format placeholder or a computed family) cannot be audited statically.
 			if (key.includes('%') || key.startsWith('category.')) continue;
 			keys.push(key);
@@ -175,54 +172,62 @@ function extractKeys(content, extension, extended) {
 	return keys;
 }
 
+/** Each tree the missing-key direction reads, with its call shapes. */
+const SCANNED = [
+	{ app: 'windows', extensions: ['.ahk'], extended: false },
+	{ app: 'macos', extensions: ['.lua'], extended: false },
+	{ app: 'linux', extensions: ['.lua'], extended: true },
+	{ app: '_shared', extensions: ['.lua', '.js', '.html'], extended: true }
+];
+
 /**
  * The files the missing-key direction scans, with the call shapes that apply.
+ * @param {string} [root] The checkout.
  * @returns {{file: string, extended: boolean}[]} The scan plan.
  */
-function scanPlan() {
-	const plan = [];
-	for (const file of walkFiles(appPath('windows'), ['.ahk'])) {
-		plan.push({ file, extended: false });
-	}
-	for (const file of walkFiles(appPath('macos'), ['.lua'])) {
-		plan.push({ file, extended: false });
-	}
-	for (const file of walkFiles(appPath('linux'), ['.lua'])) {
-		plan.push({ file, extended: true });
-	}
-	for (const file of walkFiles(appPath('_shared'), ['.lua', '.js', '.html'])) {
-		plan.push({ file, extended: true });
-	}
-	return plan;
+function scanPlan(root = REPO_ROOT) {
+	return SCANNED.flatMap(({ app, extensions, extended }) => {
+		const tree = at(root, appPath(app));
+		const files = walkFiles(tree, extensions);
+		if (files.length === 0) {
+			throw new Error(`audit-translations: no source file under ${path.relative(root, tree)}.`);
+		}
+		return files.map((file) => ({ file, extended }));
+	});
 }
+
+/** A JSON file of the checkout, with or without a byte order mark. */
+const readJson = (root, file) =>
+	JSON.parse(fs.readFileSync(at(root, file), 'utf8').replace(/^\uFEFF/, ''));
 
 /**
  * Loads the English catalogue.
+ * @param {string} [root] The checkout.
  * @returns {Set<string>} Its keys.
  */
-function loadAvailableKeys() {
-	const raw = fs.readFileSync(path.join(LOCALES_DIR, 'en.json'), 'utf8').replace(/^﻿+/, '');
-	return new Set(Object.keys(JSON.parse(raw)));
+function loadAvailableKeys(root = REPO_ROOT) {
+	return new Set(Object.keys(readJson(root, LOCALE_PATH)));
 }
 
 /**
  * Finds the keys the code and the menu manifest use but en.json lacks.
  * @param {Set<string>} available The English keys.
+ * @param {string} [root] The checkout.
  * @returns {Map<string, string[]>} Missing key to the files naming it.
  */
-function findMissingKeys(available) {
+function findMissingKeys(available, root = REPO_ROOT) {
 	const missing = new Map();
 	const note = (key, where) => {
 		if (!missing.has(key)) missing.set(key, []);
 		missing.get(key).push(where);
 	};
-	for (const { file, extended } of scanPlan()) {
-		const content = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
+	for (const { file, extended } of scanPlan(root)) {
+		const content = fs.readFileSync(file, 'utf8');
 		for (const key of extractKeys(content, path.extname(file), extended)) {
-			if (!available.has(key)) note(key, path.relative(REPO_ROOT, file));
+			if (!available.has(key)) note(key, path.relative(root, file));
 		}
 	}
-	const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8').replace(/^﻿+/, ''));
+	const manifest = readJson(root, MANIFEST_PATH);
 	const visit = (node) => {
 		if (Array.isArray(node)) node.forEach(visit);
 		else if (typeof node === 'object' && node !== null) {
@@ -242,14 +247,12 @@ function findMissingKeys(available) {
  * underscores, dropping the `menu.` and `hotstrings.` prefixes), so no source
  * names them literally: `menu.hotstrings.autocorrection.minus_apostrophe`
  * reads `autocorrection.minusapostrophe`.
- * @returns {string[]} One resolved key per labelled row.
+ * @param {string} root The checkout.
+ * @returns {(string|null)[]} One resolved key per labelled row, null for a row shown raw.
  */
-function manifestLabelKeys() {
-	const raw = fs.readFileSync(path.join(LOCALES_DIR, 'en.json'), 'utf8').replace(/^﻿+/, '');
-	const catalogue = JSON.parse(raw);
-	return readManifestLabelRows(REPO_ROOT)
-		.map((row) => resolvedLabelKey(row, catalogue))
-		.filter((key) => key !== null);
+function manifestLabelKeys(root) {
+	const catalogue = readJson(root, LOCALE_PATH);
+	return readManifestLabelRows(root).map((row) => resolvedLabelKey(row, catalogue));
 }
 
 /**
@@ -272,45 +275,33 @@ function builtPrefixes(content) {
 /**
  * Finds the keys of en.json that no source names.
  * @param {Set<string>} available The English keys.
+ * @param {string} [root] The checkout.
  * @returns {string[]} The unused keys, sorted.
  */
-function findUnusedKeys(available) {
+function findUnusedKeys(available, root = REPO_ROOT) {
 	const literals = new Set();
 	const prefixes = new Set();
+	const notReaders = new Set(NOT_READERS.map((file) => at(root, file)));
 	const literal = /["'`]([A-Za-z0-9_.-]+)["'`]/g;
 	// The drivers and tools, the site and the packages it renders with: each
 	// reads the shared catalogue.
-	const roots = [DRIVERS_DIR, ...['tools', 'site', 'packages'].map((id) => repoPaths.abs(id))];
-	for (const root of roots) {
-		for (const file of walkFiles(root, [...USAGE_EXTENSIONS], USAGE_SKIPPED)) {
-			let stat;
-			try {
-				stat = fs.statSync(file);
-			} catch {
-				continue;
-			}
-			// The baseline, the equal-to-English allowlist and the antivirus site
-			// inventory name keys without using them.
-			if (
-				stat.size > 3e6 ||
-				file === BASELINE_PATH ||
-				file === IDENTICAL_ALLOWLIST_PATH ||
-				file === AV_SITES_PATH
-			) {
-				continue;
-			}
+	const roots = [
+		repoPaths.abs('ergoptia', 'src'),
+		...['tools', 'site', 'packages'].map((id) => repoPaths.abs(id))
+	];
+	for (const tree of roots) {
+		for (const file of walkFiles(at(root, tree), [...USAGE_EXTENSIONS], USAGE_SKIPPED)) {
+			if (notReaders.has(file) || fs.statSync(file).size > LARGEST_SOURCE_BYTES) continue;
 			const content = fs.readFileSync(file, 'utf8');
-			let match;
-			literal.lastIndex = 0;
-			while ((match = literal.exec(content)) !== null) {
-				literals.add(match[1]);
-				if (match[1].endsWith('.')) prefixes.add(match[1]);
+			for (const [, named] of content.matchAll(literal)) {
+				literals.add(named);
+				if (named.endsWith('.')) prefixes.add(named);
 			}
 			for (const prefix of builtPrefixes(content)) prefixes.add(prefix);
 			// The other HTML attributes are quoted, so the literal scan already saw them.
 		}
 	}
-	for (const key of manifestLabelKeys()) literals.add(key);
+	for (const key of manifestLabelKeys(root)) literals.add(key);
 	const unused = [];
 	for (const key of available) {
 		if (literals.has(key)) continue;
@@ -321,35 +312,33 @@ function findUnusedKeys(available) {
 }
 
 /**
- * Reads the recorded unused keys.
- * @returns {string[]} The baseline, sorted.
- */
-function readBaseline() {
-	return JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
-}
-
-/**
  * The required dynamic keys: families no static call names.
+ * @param {string} root The checkout.
  * @returns {string[]} The keys.
  */
-function requiredDynamicKeys() {
+function requiredDynamicKeys(root) {
 	// The frequency rows build their key from the shared presets, so the keys come
 	// from the same list the drivers read instead of a copy of it.
-	const updaterDefaults = JSON.parse(fs.readFileSync(shared('updater/data/defaults.json'), 'utf8'));
-	const frequencyKeys = updaterDefaults.timing.check_interval_presets.map(
+	const defaults = readJson(root, shared('updater/data/defaults.json'));
+	const frequencyKeys = defaults.timing.check_interval_presets.map(
 		(preset) => `menu.about.frequency.${preset.code}`
 	);
 	if (frequencyKeys.length === 0) {
 		throw new Error('defaults.json declares no check_interval_presets.');
 	}
-	return [...frequencyKeys];
+	return frequencyKeys;
 }
 
-/** Runs the audit as a command. */
-function main() {
-	const available = loadAvailableKeys();
-	const missing = findMissingKeys(available);
-	for (const key of requiredDynamicKeys()) {
+/**
+ * Runs the audit as a command.
+ * @param {string[]} [argv] Arguments.
+ * @param {string} [root] The checkout.
+ * @returns {number} The exit status.
+ */
+function main(argv = process.argv.slice(2), root = REPO_ROOT) {
+	const available = loadAvailableKeys(root);
+	const missing = findMissingKeys(available, root);
+	for (const key of requiredDynamicKeys(root)) {
 		if (!available.has(key)) {
 			if (!missing.has(key)) missing.set(key, []);
 			missing.get(key).push('Dynamic key check');
@@ -365,13 +354,14 @@ function main() {
 		}
 	}
 
-	const unused = findUnusedKeys(available);
-	if (process.argv.includes('--write-baseline')) {
-		fs.writeFileSync(BASELINE_PATH, JSON.stringify(unused, null, '\t') + '\n');
-		console.log(`wrote ${path.relative(REPO_ROOT, BASELINE_PATH)} (${unused.length} key(s))`);
-		return;
+	const unused = findUnusedKeys(available, root);
+	const baselinePath = at(root, BASELINE_PATH);
+	if (argv.includes('--write-baseline')) {
+		fs.writeFileSync(baselinePath, JSON.stringify(unused, null, '\t') + '\n');
+		console.log(`wrote ${path.relative(root, baselinePath)} (${unused.length} key(s))`);
+		return 0;
 	}
-	const baseline = new Set(readBaseline());
+	const baseline = new Set(readJson(root, BASELINE_PATH));
 	const fresh = unused.filter((key) => !baseline.has(key));
 	const stale = [...baseline].filter((key) => !unused.includes(key));
 	if (fresh.length > 0) {
@@ -388,11 +378,19 @@ function main() {
 		);
 		stale.forEach((key) => console.error(`  - ${key}`));
 	}
-	if (failed) process.exit(1);
+	if (failed) return 1;
 	console.log('\x1b[32m[OK] All static translation keys are present in en.json.\x1b[0m');
 	console.log(`\x1b[32m[OK] ${baseline.size} unused key(s) are baselined; none is new.\x1b[0m`);
+	return 0;
 }
 
-if (require.main === module) main();
+if (require.main === module) process.exitCode = main();
 
-module.exports = { extractKeys, findMissingKeys, findUnusedKeys, scanPlan, loadAvailableKeys };
+module.exports = {
+	extractKeys,
+	findMissingKeys,
+	findUnusedKeys,
+	scanPlan,
+	loadAvailableKeys,
+	main
+};

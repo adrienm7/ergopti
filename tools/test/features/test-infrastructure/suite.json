@@ -896,6 +896,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-format-entry.cjs"],
 			"repro": "npm run test:format-entry"
+		},
+		{
+			"id": "translation-audit",
+			"ordinal": 1006,
+			"name": "the translation audit on a planted checkout: what it reads, reports and writes, and a driver that yields no file",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-translation-audit.cjs"],
+			"repro": "npm run test:translation-audit"
 		}
 	]
 }
