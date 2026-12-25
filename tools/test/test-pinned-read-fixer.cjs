@@ -202,10 +202,12 @@ const CASES = {
 	},
 	'a converted helper given a path again': {
 		text:
+			'local function read_source(selector)\n\treturn helpers.read_driver_source(selector)\nend\n' +
 			'local function pinned(selector)\n\treturn read_source(selector)\nend\n' +
 			'local function check(rel)\n\treturn pinned(rel)\nend\n' +
 			'pinned("core/beta.lua")\ncheck("core/gamma.lua")\n',
 		fixed:
+			'local function read_source(selector)\n\treturn helpers.read_driver_source(selector)\nend\n' +
 			'local function pinned(selector)\n\treturn read_source(selector)\nend\n' +
 			helperDoc('') +
 			'local function check(selector)\n\treturn pinned(selector)\nend\n' +
@@ -441,4 +443,11 @@ const run = spawnSync(
 );
 assert.equal(run.status, 0, run.stderr);
 assert.match(run.stdout, /survey: \d+ auto-convertible, \d+ need a human/);
+// Loading the module for its functions fixes nothing.
+const loaded = spawnSync(
+	process.execPath,
+	['-e', `require(${JSON.stringify(require.resolve('../lint/fix-pinned-source-reads.cjs'))})`],
+	{ encoding: 'utf8' }
+);
+assert.deepEqual([loaded.status, loaded.stdout], [0, '']);
 console.log('pinned source-read fixer: ok');

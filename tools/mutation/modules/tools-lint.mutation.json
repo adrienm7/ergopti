@@ -205,6 +205,20 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The bounds are braces or a call name, never the position compared with them."
+		},
+		{
+			"file": "{tools}/lint/fix-pinned-source-reads.cjs",
+			"source": "if (apply && converted > 0) fs.writeFileSync(file, src);",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Writing a file back with the text it already has changes nothing a developer can see."
+		},
+		{
+			"file": "{tools}/lint/lint-conventions.js",
+			"source": "i += expectedRules - above;",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Two or more rule lines separate the next title: a later restart of the walk still reaches it."
 		}
 	]
 }

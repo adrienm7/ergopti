@@ -165,6 +165,11 @@ const CONTENT = [
 		'; win/inputhook.ahk\nP :=; why\nWrapSymbols_GetActivePairs()\nP.Has(c)\nx := GetUIASelection()\n',
 		[]
 	],
+	at(
+		AHK,
+		`\n\n; ${'='.repeat(13)}\n; ===== T =====\n; ${'='.repeat(13)}\n`,
+		':5  Minor section needs 3 blank lines before it, found 2'
+	),
 	// Blank lines before a section.
 	at(LUA, `${blank(4)}${majors('--', ['-- ===== x'])}\n`),
 	at(
@@ -283,7 +288,7 @@ function nested(repo) {
 function walking(repo) {
 	const { root, write } = repo;
 	plant(repo);
-	for (const folder of ['node_modules', '.git-not', 'vendor'])
+	for (const folder of ['node_modules', '.git-not', 'vendor', '.git'])
 		write(`lua/${folder}/x.lua`, 'return 1\n');
 	write('lua/deep/er/y.lua', 'return 1\n');
 	// A link to nothing is not a source. Creating one needs a privilege on Windows.
@@ -344,6 +349,7 @@ function layout(repo) {
 	}
 	for (const dir of ALL.toml) put(`${expand(dir)}/fixture.toml`, 'a = 1\n');
 	put('outside.toml', 'A = 1\n');
+	repo.write('config/other.toml', 'a = 1\n');
 	// The maintainer's configuration repository still bears the former folder name.
 	const sibling = products.manifest.products.app.former[0].folder;
 	repo.write(`config/${sibling}/sibling.toml`, 'a = 1\n');
