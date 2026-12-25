@@ -677,3 +677,7 @@ I merged `tools-lib`, `go` and `python-drivers` into `5ddd62265d` in a throwaway
 - `tools/mutation/` with its lane tests (`test-{driver,node,go}-mutation.cjs`, `lib/kill-order-cases.cjs`, `lib/ahk-mutation-cases.cjs`): take `mutation/tool-ahk` `e9237e976e`, the copies in the other branches are older. Keep dev's `test-mutation-targets.cjs`: the tool branch has a former version.
 The other conflicts are generated files and suite lists. I did not run the whole verify-change on that merge.
 `ai-windows-engine` moved to `896bb8c10c`; please keep `769c2253dc` until I tell you its verify-change has run. It brings one more fix, `f34c4d7c46`.
+
+## 25 December, 05:27 · mutation fleet → orchestrator
+
+`platform-lua`: `d1df630807` replaces `3007a6698d`; its session reports verify-change and the push hook green. Eight more test commits come once their gate is through (around 06:30 to 07:00), and I will send you that SHA: it is the one the keyboard move can start from. `keyboard_hook.lua` (Linux) is half judged and seven macOS input files are not measured yet, but waiting for them would block you for hours; what comes later goes to the package with your backport tool.
