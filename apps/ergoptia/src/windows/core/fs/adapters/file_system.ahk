@@ -1081,10 +1081,10 @@ FSOpenReadStrict(Path) {
 ; Opens a file for STREAMED reading and hands the handle back.
 ; FSRead loads a whole file; the at-rest migration walks data.sql, which can be
 ; hundreds of megabytes, and would have to hold all of it in memory to rewrite
-; two columns of a few statements. The handle is UTF-8-RAW so a byte-exact
-; passthrough is possible: the byte-order mark, if any, arrives as content and
-; leaves as content instead of being stripped on one side and re-added on the
-; other.
+; two columns of a few statements. The handle is UTF-8-RAW and moved back to the
+; first byte, where opening skipped a byte-order mark, so a byte-exact passthrough
+; is possible: the mark, if any, arrives as content and leaves as content instead
+; of being stripped on one side and re-added on the other.
 ; @param Path {String} Absolute path to the file.
 ; @return {Object|String} An AHK file object, or "" on any error.
 FSOpenRead(Path) {
@@ -1092,7 +1092,10 @@ FSOpenRead(Path) {
 		return ""
 	try {
 		local FH := FileOpen(Path, "r", "UTF-8-RAW")
-		return IsObject(FH) ? FH : ""
+		if !IsObject(FH)
+			return ""
+		FH.Pos := 0
+		return FH
 	} catch {
 		return ""
 	}
