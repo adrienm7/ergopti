@@ -15,11 +15,10 @@ local Json = require("core.text.engine.json")
 
 local function hash(name) return "#" .. #name end
 
---- Registers the contract cases.
---- @param helpers table The driver's test helpers.
-function M.register(helpers)
-	local Name = require("metrics.engine.privacy.network_name")
+local Name = require("metrics.engine.privacy.network_name")
 
+--- One event, in its fields and in its stored text.
+local function event_cases(helpers)
 	helpers.describe("metrics.engine.privacy.network_name: no stored Wi-Fi name stays readable", function()
 		helpers.it("replaces the name by its hash and keeps the other fields", function()
 			local event = { ssid = "Home", action = "wifi_change", signal = 3 }
@@ -66,7 +65,12 @@ function M.register(helpers)
 			helpers.assert_nil(converted)
 			helpers.assert_eq(reason, "a name could not be hashed")
 		end)
+	end)
+end
 
+--- The ledger statements and the mark left on a cleaned cache.
+local function ledger_cases(helpers)
+	helpers.describe("metrics.engine.privacy.network_name: stored ledgers and caches", function()
 		helpers.it("marks a cleaned cache under the key stored ones already carry", function()
 			helpers.assert_eq(Name.CLEANED, { key = "network_names_hashed", value = "1" })
 		end)
@@ -107,6 +111,13 @@ function M.register(helpers)
 			helpers.assert_true(Family.of("My Clients") ~= "My Clients")
 		end)
 	end)
+end
+
+--- Registers the contract cases.
+--- @param helpers table The driver's test helpers.
+function M.register(helpers)
+	event_cases(helpers)
+	ledger_cases(helpers)
 end
 
 return M
