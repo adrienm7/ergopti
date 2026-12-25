@@ -96,6 +96,7 @@ helpers.describe("SQLite batch worker: its start", function()
 			local worker = ports.workers[1]
 			helpers.assert_eq(worker.executable, "/owned/luajit")
 			local script = assert(io.open(worker.args[1], "r"), "the worker script exists")
+			helpers.assert_contains(script:read("*a"), "sqlite3")
 			script:close()
 			helpers.assert_eq({ worker.args[1]:sub(1, 1), worker.args[2], worker.args[3], #worker.args }, { "/", "1234", "/data/db", 3 })
 			helpers.assert_eq({ worker.options.capture_output, worker.options.max_output_bytes }, { false, PRINT_BOUND })
@@ -414,6 +415,19 @@ helpers.describe("SQLite batch worker: the ownership of its input", function()
 			helpers.assert_eq(input:on_settled(function() told[#told + 1] = "late"; error("a listener's own failure") end), true)
 			helpers.assert_eq(told[3], "late")
 		end)
+	end)
+
+	helpers.it("tells its listeners at once when nothing is pending", function()
+		for _, ending in ipairs({ "release", "cancel" }) do
+			with_input(function(input, ports)
+				local told = 0
+				input:on_settled(function() told = told + 1 end)
+				ports.writes[1].callback(nil)
+				helpers.assert_eq(told, 0, ending)
+				input[ending](input)
+				helpers.assert_eq({ told, input:is_settled() }, { 1, true }, ending)
+			end)
+		end
 	end)
 
 	helpers.it("counts one receipt per write, however often it is given", function()
