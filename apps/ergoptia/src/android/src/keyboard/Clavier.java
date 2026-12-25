@@ -44,6 +44,7 @@ public class Clavier
 	private long lastAt;
 	private Captures captures;
 	private Clips clips;
+	private Learned learned;
 	private Dictee dictee;
 	private Lecture lecture;
 	private volatile Words[] words = new Words[0];
@@ -54,6 +55,7 @@ public class Clavier
 		super.onCreate();
 		captures = new Captures(this, this);
 		clips = new Clips(this);
+		learned = new Learned(this);
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
 		words();
@@ -75,6 +77,7 @@ public class Clavier
 		if (!"last".equals(key) && !"lastEmoji".equals(key) && !"captureSeen".equals(key)) {
 			if (key != null && key.startsWith("words")) words();
 			if ("clipDays".equals(key)) clips.save();
+			if (LEARNED.equals(key)) learned = new Learned(this);
 			if (
 				key == null || key.equals("layout") || key.equals("mine") || key.startsWith("own_") || key.startsWith("family_")
 			) dirty = true;
@@ -160,6 +163,16 @@ public class Clavier
 	private boolean mails, mailField, siteField, learns;
 	private String token = "";
 
+	/** Changed by the settings when they rewrote the learned words. */
+	static final String LEARNED = "learnedAt";
+
+	/** Counts the word that `ch` ends. */
+	private void count(String before, String ch) {
+		if (!learns || before.isEmpty() || !Character.isLetter(before.codePointBefore(before.length()))) return;
+		int c = ch.codePointAt(0);
+		if (!Character.isLetterOrDigit(c) && "'’-_@★".indexOf(c) < 0) learned.typed(before);
+	}
+
 	/** Keeps the address just finished. */
 	private void remember() {
 		if (learns && !secret) Mails.learn(Store.prefs(this), token);
@@ -170,6 +183,7 @@ public class Clavier
 	public void onFinishInputView(boolean end) {
 		super.onFinishInputView(end);
 		remember();
+		learned.save();
 		captures.stop();
 		if (dictee.on()) dictee.stop();
 		view.listening = false;
@@ -228,6 +242,8 @@ public class Clavier
 		if (!secret) {
 			String b = before();
 			Hotstrings.Edit e = hot.match(b, ch);
+			if (e == null && accept(b, ch)) return true;
+			if (e == null) count(b, ch);
 			if (e != null) {
 				put(e.remove, e.insert);
 				last = e;
@@ -370,6 +386,7 @@ public class Clavier
 		if (c == null) return;
 		last = null;
 		if (i == 7) act("hands");
+		else if (i == 8) emojis();
 		else if (i == 4) clips();
 		else if (i == 5) speak();
 		else if (i == 6) voice();
@@ -543,16 +560,37 @@ public class Clavier
 			);
 		}
 		final String t = Words.tail(w);
+		for (final String s : learned.suggest(Learned.last(w), most))
+			l.add(
+				new Tip("", s, null) {
+					public void run() {
+						take(Learned.last(w).length(), s);
+					}
+				}
+			);
+		if (w.isEmpty()) for (final String s : learned.next(before(), most))
+			l.add(
+				new Tip("", s, null) {
+					public void run() {
+						take(0, s);
+					}
+				}
+			);
 		Words[] lists = words;
 		for (Words x : lists)
 			for (final String s : x.suggest(t, lists.length > 1 ? (most + 1) / 2 : most))
-				l.add(
+				if (!offered(l, s)) l.add(
 					new Tip("", s, null) {
 						public void run() {
 							take(t.length(), s);
 						}
 					}
 				);
+	}
+
+	private static boolean offered(List<Tip> l, String s) {
+		for (Tip t : l) if (t.label.equals(s)) return true;
+		return false;
 	}
 
 	/** Tells the keys which letters the words of the user's languages expect. */
@@ -565,8 +603,33 @@ public class Clavier
 			}
 	}
 
+	/** Ends the word with the first learned suggestion, when the user chose this key for it. */
+	private boolean accept(String before, String ch) {
+		String how = Store.prefs(this).getString(Learned.TAKE, Learned.TAKES[0]);
+		if (!(how.equals("star") && ch.equals(Hotstrings.MAGIC)) && !(how.equals("space") && ch.equals(" "))) return false;
+		String w = Learned.last(before);
+		List<String> l = learned.suggest(w, 1);
+		if (l.isEmpty() || (how.equals("space") && known(w))) return false;
+		Hotstrings.Edit e = new Hotstrings.Edit();
+		e.insert = l.get(0) + (ch.equals(" ") ? ch : "");
+		e.restore = w + (ch.equals(" ") ? ch : "");
+		put(w.length(), e.insert);
+		last = e;
+		lastAt = SystemClock.uptimeMillis();
+		return true;
+	}
+
+	/** Whether this is already a whole word, that Space must leave alone. */
+	private boolean known(String w) {
+		if (learned.known().contains(Hotstrings.lower(w)) || learned.known().contains(w)) return true;
+		for (Words x : words) if (x.has(w)) return true;
+		return false;
+	}
+
 	private void take(int remove, String text) {
 		last = null;
+		String b = before();
+		if (learns && b.length() >= remove) learned.typed(b.substring(0, b.length() - remove) + text);
 		put(remove, Store.prefs(this).getBoolean("tipSpace", true) ? text + " " : text);
 		done();
 	}

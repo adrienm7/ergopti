@@ -200,7 +200,7 @@ public class KeyboardTest {
 		eq("bonjour il ");
 		chars("zz★");
 		eq("bonjour il zzz");
-		tap(15, null);
+		k.tool(8);
 		lay();
 		ShadowLooper.idleMainLooper();
 		lay();
@@ -748,6 +748,10 @@ public class KeyboardTest {
 		k.onUpdateSelection(0, 0, 2, 2, -1, -1);
 		lay();
 		shot(fr, "casing");
+		Store.prefs(k).edit().putBoolean("tipInput", true).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "casing_input");
 	}
 
 	@Test
@@ -1075,10 +1079,8 @@ public class KeyboardTest {
 			if (q.y < y - .01f) continue;
 			if (q.kind == Board.SPACE) space = Math.min(space, q.w);
 			else {
-				// Emojis and ★ are a little narrower than the others.
-				float full = q.kind == Board.EMOJI || q.kind == Board.STAR ? q.w / .8f : q.w;
-				if (one == 0) one = full;
-				else Assert.assertEquals(shape, one, full, .01f);
+				if (one == 0) one = q.w;
+				else Assert.assertEquals(shape, one, q.w, .01f);
 			}
 		}
 		Assert.assertTrue(shape + " " + space + " " + one, space > one * 1.4f);
@@ -1129,7 +1131,7 @@ public class KeyboardTest {
 		Store.prefs(k).edit().putInt("heightWhole", 70).commit();
 		ShadowLooper.idleMainLooper();
 		float tall = (float) g("rowH");
-		tap(Board.EMOJI, null);
+		k.tool(8);
 		k.close();
 		k.act("hands");
 		ShadowLooper.idleMainLooper();
@@ -1197,5 +1199,64 @@ public class KeyboardTest {
 		Assert.assertTrue(Mails.field(hint));
 		hint.hintText = "Message";
 		Assert.assertFalse(Mails.field(hint));
+	}
+
+	void write(String t) {
+		for (int i = 0; i < t.length(); i++) k.value(t.substring(i, i + 1));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void learned() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("words_fr", false).putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		write("le Zorblax vert, ");
+		write("un zorb");
+		Assert.assertEquals("", bar());
+		write("i et le Zorblax vert ");
+		write("zor");
+		Assert.assertTrue(bar(), bar().contains(":Zorblax;"));
+		lay();
+		shot(fr, "learned");
+		v.tips.get(0).run();
+		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().endsWith("vert Zorblax "));
+		Assert.assertTrue(bar(), bar().contains(":vert;"));
+		// Kept on the phone, and forgotten on demand.
+		k.onFinishInputView(true);
+		Assert.assertEquals("[Zorblax, vert]", new Learned(k).known().toString());
+		// ★ ends the word only when asked to; Backspace gives back what was typed.
+		k.f.e.clear();
+		write("zor★");
+		eq("zorr");
+		Store.prefs(k).edit().putString(Learned.TAKE, "star").commit();
+		ShadowLooper.idleMainLooper();
+		k.f.e.clear();
+		write("zor★");
+		eq("Zorblax");
+		k.back();
+		eq("zor");
+		Store.prefs(k).edit().putString(Learned.TAKE, "space").commit();
+		ShadowLooper.idleMainLooper();
+		k.f.e.clear();
+		write("zor vert ");
+		eq("Zorblax vert ");
+		// Codes, passwords and fields without learning teach nothing.
+		k.f.e.clear();
+		write("abc123 abc123 abc123 ");
+		k.i.inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
+		k.onStartInput(k.i, false);
+		write("secretix secretix secretix ");
+		k.i.inputType = InputType.TYPE_CLASS_TEXT;
+		k.i.imeOptions |= EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
+		k.onStartInput(k.i, false);
+		write("discret discret discret ");
+		k.onFinishInputView(true);
+		Assert.assertEquals(2, new Learned(k).known().size());
+		new Learned(k).forget("Zorblax");
+		Assert.assertEquals("[vert]", new Learned(k).known().toString());
+		Learned.clear(k);
+		Assert.assertEquals(0, new Learned(k).known().size());
 	}
 }

@@ -593,7 +593,7 @@ public final class Reglages
 		ui.card("Partir d’un modèle");
 		ui.link(
 			"Modèles",
-			"Quatre rangées toutes prêtes",
+			"Des rangées toutes prêtes",
 			"",
 			new Act() {
 				void run() {
@@ -629,13 +629,7 @@ public final class Reglages
 			"− et + changent la largeur, les flèches déplacent. Dictée, emojis, copier, réglages ou un texte au choix : tout peut s’ajouter."
 		);
 		final String even = "even" + mode.key;
-		ui.toggle(
-			"Même largeur pour toutes",
-			"Emojis et ★ un peu plus petits, Espace prend la place qui reste",
-			even,
-			true,
-			again
-		);
+		ui.toggle("Même largeur pour toutes", "Espace prend la place qui reste", even, true, again);
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
 		LinearLayout card = ui.column();
@@ -808,7 +802,12 @@ public final class Reglages
 			ui.card("Ses boutons", "Quand il n’y a rien à proposer. La place manque ? Les premiers cèdent la leur.");
 			ui.toggle("Bouton de la disposition", "", "barName", true);
 			ui.toggle("Bouton des réglages", "", "barGear", true);
-			for (int i = 0; i < KeyboardView.TOOLS.length; i++) ui.toggle(KeyboardView.TOOL_NAMES[i], "", "tool" + i, true);
+			for (int i = 0; i < KeyboardView.TOOLS.length; i++) ui.toggle(
+				KeyboardView.TOOL_NAMES[i],
+				"",
+				"tool" + i,
+				KeyboardView.TOOLS_ON.contains(i)
+			);
 			ui.card("Taille");
 			ui.slider("Hauteur de la barre", "", "barHeight", 48, 36, 64, 1);
 		}
@@ -1005,6 +1004,54 @@ public final class Reglages
 			3
 		);
 		ui.toggle("Espace après une suggestion", "", "tipSpace", true);
+		ui.toggle("Montrer l’abréviation", "bjr★ → bonjour, au lieu de bonjour seul", "tipInput", false);
+		ui.card(
+			"Ce que je tape souvent",
+			"Un mot tapé plusieurs fois est proposé ensuite. Tout reste dans l’application ; rien ne vient des mots de passe, des adresses ni des codes."
+		);
+		ui.toggle("Apprendre mes mots", "", Learned.ON, true, again);
+		if (prefs.getBoolean(Learned.ON, true)) {
+			ui.numbers(
+				"Proposer un mot après",
+				"",
+				Learned.TIMES,
+				new int[] { 1, 2, 3, 5 },
+				new String[] { "1 fois", "2 fois", "3 fois", "5 fois" },
+				Learned.TWICE
+			);
+			ui.toggle("Proposer aussi le mot suivant", "D’après ce qui suit d’habitude", Learned.NEXT, true);
+			ui.choice(
+				"Accepter la première proposition avec",
+				"Effacer juste après rend ce qui était tapé",
+				Learned.TAKE,
+				Learned.TAKES,
+				Learned.TAKE_NAMES,
+				Learned.TAKES[0],
+				null
+			);
+			final Learned learned = new Learned(this);
+			ui.link(
+				"Mots appris",
+				"Voir, oublier",
+				"" + learned.known().size(),
+				new Act() {
+					void run() {
+						learned(learned);
+					}
+				}
+			);
+		}
+		ui.link(
+			"Tout oublier",
+			"",
+			"",
+			new Act() {
+				void run() {
+					Learned.clear(Reglages.this);
+					relearn();
+				}
+			}
+		);
 		ui.card("Adresses e-mail");
 		ui.toggle(
 			"Reconnaître une adresse",
@@ -1029,6 +1076,34 @@ public final class Reglages
 			);
 		ui.card("Prédiction par IA");
 		ui.note("Pas encore disponible sur Android. Elle aura ici son interrupteur et le choix du modèle.");
+	}
+
+	/** Tells the keyboard that the learned words changed here. */
+	private void relearn() {
+		prefs.edit().putLong(Clavier.LEARNED, System.currentTimeMillis()).apply();
+		show(page);
+	}
+
+	/** The learned words; a tap forgets one. */
+	private void learned(final Learned learned) {
+		final List<String> all = learned.known();
+		if (all.isEmpty()) {
+			ui.say("Aucun mot appris pour l’instant");
+			return;
+		}
+		new AlertDialog.Builder(this)
+			.setTitle("Un appui oublie le mot")
+			.setItems(
+				all.toArray(new String[0]),
+				new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface d, int i) {
+						learned.forget(all.get(i));
+						relearn();
+					}
+				}
+			)
+			.setNegativeButton("Fermer", null)
+			.show();
 	}
 
 	// ----- Gestures -----

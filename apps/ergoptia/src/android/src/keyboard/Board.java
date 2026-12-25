@@ -462,12 +462,9 @@ final class Board {
 	private static final float SPACE_LEAST = 1.5f,
 		SAME_MOST = 1.3f;
 
-	/** Emojis and ★ stand out by their drawing and are pressed less: they give a part of their width to the others. */
-	private static final float SMALLER = .8f;
-
 	/** How many keys wide this one is when the row has one width: Space counts for none, it takes what is left. */
 	private static float share(Bottom.Cell c) {
-		return c.id.equals("|") || c.id.equals("space") ? 0 : c.id.equals("emoji") || c.id.equals("star") ? SMALLER : 1;
+		return c.id.equals("|") || c.id.equals("space") ? 0 : 1;
 	}
 
 	private static int spaces(List<Bottom.Cell> l) {

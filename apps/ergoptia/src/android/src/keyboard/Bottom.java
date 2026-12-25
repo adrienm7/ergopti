@@ -6,31 +6,32 @@ import java.util.List;
 /** The last row, as the user arranged it: « key:width » separated by commas, « | » where the open foldable cuts it. */
 final class Bottom {
 
-	static final String ISO = "alt:1.5,emoji:1.2,shift:1.3,space:3.25,|,space:2,back:1.7,word:1.5,alt:1.3,globe:1.25";
-	static final String COMPACT = "alt:1.3,emoji:1,star:1.2,shift:1.5,space:2.9,back:1.6,word:1.1,enter:1.4";
+	static final String ISO = "alt:1.4,shift:1.6,space:3.4,|,space:2,back:1.7,word:1.5,alt:1.3,globe:1.25";
+	static final String COMPACT = "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4";
 	/** Put before a row, it gives its keys one width, Space aside. */
 	static final String EVEN = "even,";
 	/** Ready-made rows: name, why, row. */
 	static final String[][] MODELS = {
-		{
-			"A. Sous les pouces",
-			"Majuscule et Effacer touchent Espace, les rares sont aux bords",
-			"alt:1.3,emoji:1,star:1.2,shift:1.5,space:2.9,back:1.6,word:1.1,enter:1.4",
-		},
+		{ "A. Sous les pouces", "★ et Effacer touchent Espace, les rares sont aux bords", COMPACT },
 		{
 			"B. Majuscule à gauche",
-			"Majuscule, AltGr, emojis, ★ à gauche ; effacer et Entrée à droite",
-			"shift:1.4,alt:1.3,emoji:1,star:1.1,space:2.9,back:1.5,word:1.1,enter:1.4",
+			"Comme sur les autres claviers de téléphone",
+			"shift:1.4,alt:1.3,star:1.1,space:3,back:1.5,word:1.1,enter:1.4",
 		},
 		{
 			"C. Une Majuscule par main",
-			"Comme sur un clavier d’ordinateur, sans emojis ni « effacer un mot »",
+			"Comme sur un clavier d’ordinateur, sans « effacer un mot »",
 			"shift:1.4,alt:1.3,star:1.2,space:3.2,back:1.5,enter:1.4,shift:1.4",
 		},
 		{
 			"D. Grand Espace",
-			"Moins de touches, plus larges ; sans emojis ni « effacer un mot »",
+			"Moins de touches, plus larges ; sans « effacer un mot »",
 			"alt:1.4,shift:1.6,star:1.2,space:4,back:1.7,enter:1.5",
+		},
+		{
+			"E. Avec les emojis",
+			"Le modèle A et la touche des emojis",
+			"alt:1.3,emoji:1,shift:1.5,star:1.2,space:2.9,back:1.6,word:1.1,enter:1.4",
 		},
 	};
 	/** A key of the user's own: « text=what it types=its label », both URL encoded. */

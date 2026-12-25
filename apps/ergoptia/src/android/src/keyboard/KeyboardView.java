@@ -94,6 +94,7 @@ final class KeyboardView extends View {
 			Icons.SPEAK,
 			Icons.VOICE,
 			Icons.HANDS,
+			Icons.EMOJI,
 		},
 		TOOL_NAMES = {
 			"Annuler",
@@ -104,7 +105,12 @@ final class KeyboardView extends View {
 			"Lire à voix haute",
 			"Dictée",
 			"Deux mains ou fusionné",
+			"Emojis",
 		};
+	/** The tools from left to right, and those the bar shows until the user chooses. */
+	private static final int EMOJI_TOOL = 8;
+	private static final int[] TOOL_ORDER = { EMOJI_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
+	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(4, 6, 7, EMOJI_TOOL);
 	/** The tool a narrow screen has no use for. */
 	private static final int HANDS_TOOL = 7;
 	private final List<Integer> tools = new ArrayList<Integer>();
@@ -650,29 +656,46 @@ final class KeyboardView extends View {
 			float pic = e.picture == null ? 0 : bottom - top - 8 * dp;
 			boolean copied = e.hint.equals(Icons.CLIPS);
 			if (copied) pic = 24 * dp;
-			String s = cut((e.hint.isEmpty() || copied ? "" : e.hint + "  ") + e.label, 210 * dp);
-			float sw = p.measureText(s) + 22 * dp + pic;
+			// A hotstring stands out by a shade of the accent; what was typed is only recalled when the user asks for it.
+			boolean hot = !e.hint.isEmpty() && !copied;
+			String from = hot && prefs().getBoolean("tipInput", false) ? e.hint + "  →  " : "",
+				s = cut(e.label, 210 * dp);
+			float fw = p.measureText(from),
+				lw = p.measureText(s),
+				sw = fw + lw + 24 * dp + pic;
 			if (x + sw > gearBox.left) break;
-			RectF r = new RectF(x, top, x + sw, bottom);
-			p.setColor(see(colors.key));
-			c.drawRoundRect(r, round, round, p);
+			RectF r = new RectF(x, top + 2 * dp, x + sw, bottom - 2 * dp);
+			float pill = Math.max(round, r.height() / 2);
+			p.setColor(see(hot ? colors.enter : colors.key));
+			c.drawRoundRect(r, pill, pill, p);
 			if (e.picture != null) c.drawBitmap(
 				e.picture,
 				null,
-				new RectF(x + 4 * dp, top + 4 * dp, x + 4 * dp + pic, bottom - 4 * dp),
+				new RectF(x + 8 * dp, top + 5 * dp, x + 6 * dp + pic, bottom - 5 * dp),
 				p
 			);
 			if (copied) Icons.draw(c, Icons.CLIPS, x + 20 * dp, r.centerY(), 20 * dp, colors.ink, false);
-			text(c, s, r.centerX() + pic / 2, r.centerY(), 14 * dp, sw, colors.ink, false);
+			float at = x + 12 * dp + pic;
+			if (!from.isEmpty()) text(
+				c,
+				from,
+				at + fw / 2,
+				r.centerY(),
+				14 * dp,
+				sw,
+				Palette.mix(colors.enterInk, colors.enter, .25f),
+				false
+			);
+			text(c, s, at + fw + lw / 2, r.centerY(), 14 * dp, sw, hot ? colors.enterInk : colors.ink, false);
 			tipBoxes.add(r);
 			x = r.right + 5 * dp;
 		}
 		if (!tips.isEmpty()) return;
-		for (int i = 0; i < TOOLS.length; i++) if (
-			prefs().getBoolean("tool" + i, true) && (wide || i != HANDS_TOOL)
-		) tools.add(i);
+		for (int i : TOOL_ORDER)
+			if (prefs().getBoolean("tool" + i, TOOLS_ON.contains(i)) && (wide || i != HANDS_TOOL)) tools.add(i);
 		// On a narrow screen the last ones stay: copy and paste are in the page of copied texts and in every application.
-		while (!tools.isEmpty() && (gearBox.left - x) / tools.size() < 40 * dp) tools.remove(0);
+		while (!tools.isEmpty() && (gearBox.left - x) / tools.size() < 40 * dp)
+			tools.remove(tools.size() > 1 && tools.get(0) == EMOJI_TOOL ? 1 : 0);
 		for (int t : tools) {
 			float tw = Math.min((gearBox.left - x) / (tools.size() - toolBoxes.size()), 80 * dp);
 			RectF r = new RectF(x, top, x + tw, bottom);

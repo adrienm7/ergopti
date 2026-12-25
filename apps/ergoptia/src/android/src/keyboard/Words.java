@@ -81,6 +81,18 @@ final class Words {
 		return typed.substring(i);
 	}
 
+	/** Whether this is a word of the list, accents counted. */
+	boolean has(String typed) {
+		Word key = new Word();
+		key.fold = fold(typed);
+		int i = Collections.binarySearch(all, key, ORDER);
+		if (i < 0) return false;
+		while (i > 0 && all.get(i - 1).fold.equals(key.fold)) i--;
+		String l = typed.toLowerCase(java.util.Locale.ROOT);
+		for (; i < all.size() && all.get(i).fold.equals(key.fold); i++) if (all.get(i).text.equals(l)) return true;
+		return false;
+	}
+
 	/** Up to `max` words beginning with `typed`, accents aside, the most frequent first, in its casing. */
 	List<String> suggest(String typed, int max) {
 		List<String> r = new ArrayList<String>();

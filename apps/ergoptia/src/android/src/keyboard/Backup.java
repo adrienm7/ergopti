@@ -15,7 +15,14 @@ import org.json.JSONObject;
 final class Backup {
 
 	private static final int FORMAT = 1;
-	private static final List<String> LOCAL = Arrays.asList("back", "backAt", "captureSeen", "lastEmoji", Mails.KNOWN);
+	private static final List<String> LOCAL = Arrays.asList(
+		"back",
+		"backAt",
+		"captureSeen",
+		"lastEmoji",
+		Mails.KNOWN,
+		Clavier.LEARNED
+	);
 
 	private Backup() {}
 
