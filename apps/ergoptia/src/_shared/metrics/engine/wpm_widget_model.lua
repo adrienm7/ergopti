@@ -442,7 +442,6 @@ local function snap_to_parity(height, side)
 		low = (height - (low - 1) <= (low + 1) - height) and low - 1 or low + 1
 	end
 	local ceiling = side - 2
-	if (side - ceiling) % 2 ~= 0 then ceiling = ceiling - 1 end
 	return math.max((side % 2 == 0) and 2 or 1, math.min(low, ceiling))
 end
 
