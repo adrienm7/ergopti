@@ -1,0 +1,51 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools}/ci/*.cjs"
+			],
+			"tests": [
+				"{tools.test}/test-change-impact.cjs",
+				"{tools.test}/test-ci-part-plan.cjs",
+				"{tools.test}/test-unit-scope.cjs",
+				"{tools.test}/test-common-site-verdict.cjs",
+				"{tools.test}/test-accepted-advisories.cjs",
+				"{tools.test}/test-package-size-budgets.cjs",
+				"{tools.test}/test-ci-stage-status.cjs",
+				"{tools.test}/test-dev-release-qualification.cjs",
+				"{tools.test}/test-download-sites.cjs",
+				"{tools.test}/test-github-api-read.cjs",
+				"{tools.test}/test-rerun-unstarted.cjs",
+				"{tools.test}/test-ubuntu-ci-acquisition.cjs",
+				"{tools.test}/test-js-feature-results.cjs",
+				"{tools.test}/test-mutation-rehearsal.cjs",
+				"{tools.test}/test-desktop-ci-evidence.cjs",
+				"{tools.test}/test-linux-ci-evidence.cjs",
+				"{tools.test}/test-macos-apple-verdict.cjs",
+				"{tools.test}/test-managed-ollama-handoff.cjs",
+				"{tools.test}/test-managed-ollama-reuse.cjs",
+				"{tools.test}/test-package-tarballs.cjs",
+				"{tools.test}/test-package-python.cjs",
+				"{tools.test}/test-package-changesets.cjs",
+				"{tools.test}/test-package-publication.cjs",
+				"{tools.test}/test-publication-plan.cjs",
+				"{tools.test}/test-remap-runtime-run-admission.cjs",
+				"{tools.test}/test-rename-drill.cjs",
+				"{tools.test}/test-contributor-templates.cjs",
+				"{tools.test}/test-issue-templates.cjs",
+				"{tools.test}/test-report.cjs",
+				"{tools.test}/test-shipped-av-surface.cjs",
+				"{tools.test}/test-dev-site-publication.cjs",
+				"{tools.test}/test-windows-exe-av-surface.cjs",
+				"{tools.test}/test-windows-exe-version-info.cjs",
+				"{tools.test}/test-windows-stable-signing-retirement.cjs",
+				"{tools.test}/test-release-body-sections.cjs",
+				"{tools.test}/test-ahk-suite-manifest.cjs",
+				"{tools.test}/test-ahk-module-matrix.cjs"
+			]
+		}
+	],
+	"equivalents": []
+}
