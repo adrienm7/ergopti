@@ -19,8 +19,18 @@
 ; ========================
 ; ========================
 
+; This suite records what is sent, so the engine is read alone, as the driver loads it.
 _EGR_Hookless() {
-	AssertExact("0|0", _HUI_Join(InstallHotstringHooks()), "the driver sends and registers by itself")
+	global _DriverDir
+	Stem := A_Temp . "\hotstring_engine_alone_" . A_ScriptHwnd . "_" . A_TickCount
+	try {
+		FileAppend("#Requires AutoHotkey v2.0`n#NoTrayIcon`n#Warn All, Off`n#Include " . _DriverDir . "\hotstrings\engine\matcher\engine.ahk`n"
+			. "FileAppend(String(_HotstringRegistrar) . String(_SendHook), A_Args[1])`n", Stem . ".ahk", "UTF-8")
+		RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Stem . '.ahk" "' . Stem . '.txt"', , "Hide")
+		AssertExact("00", FileRead(Stem . ".txt"), "the driver sends and registers by itself")
+	} finally {
+		try FileDelete(Stem . ".*")
+	}
 }
 Test("engine rules: nothing stands between the engine and the keyboard (engine-rules)", _EGR_Hookless)
 
