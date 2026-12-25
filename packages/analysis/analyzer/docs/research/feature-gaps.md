@@ -1,11 +1,11 @@
 <!-- packages/analysis/analyzer/docs/research/feature-gaps.md -->
 
-# Analyser, Lab and trainer features others have and we lack
+# Analyzer, Lab and trainer features others have and we lack
 
 What the layout research of this folder found in other tools and layout
-projects that Ergopti's analyser, Lab and typing trainer (Ergotype) do not
+projects that Ergopti's analyzer, Lab and typing trainer (Ergotype) do not
 offer, ranked by value to the project. It builds on, and does not repeat, three
-earlier studies: the analyser study
+earlier studies: the analyzer study
 (`packages/analysis/analyzer/docs/layout-analysers/report.md`, section 10 « Ideas from the other
 analysers »), the UX study (`packages/analysis/analyzer/docs/layout-analysers/ux-study.md`,
 section 7 « Top 15 ») and the trainer review
@@ -25,22 +25,22 @@ document (`packages/analysis/analyzer/docs/layout-analysis.md`) and the trainer 
 
 | #   | Feature                                                     | Area     | Seen in                               | Priority | Effort |
 | --- | ----------------------------------------------------------- | -------- | ------------------------------------- | -------- | ------ |
-| 1   | AKL-comparable view (their denominators and classes)        | Analyser | cmini, genkey, Oxeylyzer [S]          | P1       | M      |
-| 2   | Reference reproductions of published tables in the tool     | Analyser | AKL doc, cmini [S]                    | P1       | S      |
-| 3   | Skipgrams of gap 2+ with a decay                            | Analyser | genkey, Oxeylyzer [S]                 | P1       | L      |
-| 4   | AKL trigram sub-classes (2 + 1 roll, alternation-SFS)       | Analyser | cmini, Oxeylyzer [S]                  | P2       | S      |
-| 5   | Per-key effort grid models (BEAKL, Mod-DH, carpalx)         | Analyser | BEAKL, Mod-DH, carpalx [1][2][3]      | P2       | M      |
-| 6   | Centre-column and per-finger SFB statistics                 | Analyser | Mod-DH, Workman, Oxeylyzer [2][4][S]  | P2       | S      |
+| 1   | AKL-comparable view (their denominators and classes)        | Analyzer | cmini, genkey, Oxeylyzer [S]          | P1       | M      |
+| 2   | Reference reproductions of published tables in the tool     | Analyzer | AKL doc, cmini [S]                    | P1       | S      |
+| 3   | Skipgrams of gap 2+ with a decay                            | Analyzer | genkey, Oxeylyzer [S]                 | P1       | L      |
+| 4   | AKL trigram sub-classes (2 + 1 roll, alternation-SFS)       | Analyzer | cmini, Oxeylyzer [S]                  | P2       | S      |
+| 5   | Per-key effort grid models (BEAKL, Mod-DH, carpalx)         | Analyzer | BEAKL, Mod-DH, carpalx [1][2][3]      | P2       | M      |
+| 6   | Center-column and per-finger SFB statistics                 | Analyzer | Mod-DH, Workman, Oxeylyzer [2][4][S]  | P2       | S      |
 | 7   | Finger-column pair table (column composition)               | Lab      | Recurva, Gallium [5][6]               | P2       | S      |
-| 8   | Personal bigram cost from the user's own timings            | Analyser | Engram, Semimak, MTGAP [7][8][9]      | P2       | L      |
+| 8   | Personal bigram cost from the user's own timings            | Analyzer | Engram, Semimak, MTGAP [7][8][9]      | P2       | L      |
 | 9   | Layout design log beside each library layout                | Lab      | Canary, Graphite, Recurva [10][11][5] | P2       | M      |
 | 10  | Downloadable pinned reference corpora                       | Corpus   | genkey, cmini, Ergo-L [S]             | P2       | M      |
 | 11  | Weak-pair drills from the layout's own analysis             | Ergotype | Keybr, ngram-type [T]                 | P2       | M      |
 | 12  | Migration drills from the user's current layout             | Ergotype | Colemak Mod-DH, Workman learners [T]  | P3       | M      |
 | 13  | French typography corpus mode (no-break spaces, guillemets) | Corpus   | bépo, Ergo-L [12][13]                 | P3       | S      |
-| 14  | Combo and adaptive-key modelling                            | Analyser | Hands Down [14]                       | P3       | M      |
+| 14  | Combo and adaptive-key modeling                             | Analyzer | Hands Down [14]                       | P3       | M      |
 
-## Analyser
+## Analyzer
 
 ### 1. AKL-comparable view — P1, M
 
@@ -50,7 +50,7 @@ document (`packages/analysis/analyzer/docs/layout-analysis.md`) and the trainer 
 - **Why.** The same layout on the same text reads 1.53 % SFB in cmini and
   1.20 % in genkey; designers quote these tools' numbers in their READMEs, so
   our figures look « wrong » until the reader knows the denominator [S].
-- **Have.** The Lab already shows each analyser's own score beside ours
+- **Have.** The Lab already shows each analyzer's own score beside ours
   (`analyser_scores.js`, packages/analysis/analyzer/docs/analyser-scores.md) and reproduces cmini
   and a200 to floating point. The gap is the metric-by-metric view on the
   layout page, not the computation.
@@ -68,7 +68,7 @@ document (`packages/analysis/analyzer/docs/layout-analysis.md`) and the trainer 
 
 ### 3. Longer skipgrams — P1, L
 
-Already ranked in the analyser study (section 10, item 6): it needs skipgram
+Already ranked in the analyzer study (section 10, item 6): it needs skipgram
 tables in the corpus format. The layout research adds weight to it: Semimak,
 APT, Recurva and Focal all publish « DSFB » figures that include gaps above 1
 under genkey (see [semimak.md](../../../../layout/layouts/docs/research/semimak.md), [aptv3.md](../../../../layout/layouts/docs/research/aptv3.md),
@@ -98,10 +98,10 @@ under genkey (see [semimak.md](../../../../layout/layouts/docs/research/semimak.
 ### 6. Centre-column and per-finger SFB statistics — P2, S
 
 - **What.** The share of presses on the index's inner column (Mod-DH's
-  centre-column figure: 7.80 % against 14.78 %, see
-  [colemak-dh.md](../../../../layout/layouts/docs/research/colemak-dh.md)), and SFB totalled per finger.
+  center-column figure: 7.80 % against 14.78 %, see
+  [colemak-dh.md](../../../../layout/layouts/docs/research/colemak-dh.md)), and SFB totaled per finger.
 - **Have.** Each key's SFB part (`keys`) and the pinky and outer-column
-  loads; the finger totals and the centre column are one sum away.
+  loads; the finger totals and the center column are one sum away.
 
 ### 8. Personal bigram cost — P2, L
 
@@ -118,7 +118,7 @@ under genkey (see [semimak.md](../../../../layout/layouts/docs/research/semimak.
 Hands Down removes residual SFBs with combos and Adaptive Keys (`AH` typed as
 `AU`), and proposes French combos for accented letters [14]. The engine models
 the layout's own repeat and magic keys (`context_key_usage`); combos (two keys
-pressed together) are not modelled.
+pressed together) are not modeled.
 
 ## Lab
 
@@ -146,7 +146,7 @@ pressed together) are not modelled.
 
 The numbers designers quote come from MonkeyRacer, shai-iweb, cmini's
 `french` and Ergo-L's `en`/`fr` texts [S]. Offering them as selectable corpora
-(downloaded at run time, never stored until their licences are checked, as
+(downloaded at run time, never stored until their licenses are checked, as
 the corpus register requires) would let a user reproduce a README's table in
 the Lab.
 
@@ -166,7 +166,7 @@ differently [12][13].
   (`wordEfforts`, the worst SFB groups), weighted by corpus frequency.
 - **Have.** Ergotype draws the language's most frequent bigrams and words,
   restricted to the keys of a row, hand or finger (`drills.js`); it does not
-  read the analyser. The trainer review ranks Keybr's adaptive letters and
+  read the analyzer. The trainer review ranks Keybr's adaptive letters and
   ngram-type's n-gram drills highly [T].
 
 ### 12. Migration drills — P3, M

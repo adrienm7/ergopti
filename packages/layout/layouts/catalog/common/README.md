@@ -94,7 +94,7 @@ Adding a layout is a data-only change:
    layout is made for when its family ships one layout per board (Ergopti and
    Ergopti ANSI): the Studio's Comparer ticks by default the variant of the
    chosen keyboard's geometry.
-3. Ship the licence text next to the layout unless it is MIT, and credit the
+3. Ship the license text next to the layout unless it is MIT, and credit the
    author in `author`.
 4. Run `npm run build:layouts-index` and commit the folder with `index.json`.
 

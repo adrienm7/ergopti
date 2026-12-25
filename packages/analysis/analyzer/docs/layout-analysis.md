@@ -21,7 +21,7 @@ definition and of the default weights, is
 | `packages/analysis/analyzer/catalog/common/sources.json`                     | The references behind every metric and sourced value, shown by the « i » popovers.                                          |
 | `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/metric_vectors.json` | Hand-computed reference vectors; `npm run test:layout-analysis-engine`.                                                     |
 | `packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js`   | A text typed with the user's Ergopti+ shortcuts ([Typed with the Ergopti+ shortcuts](#typed-with-the-ergopti-shortcuts)).   |
-| `packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js`      | The option the Comparer, the editor's panel and the Optimiser share (same section).                                         |
+| `packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js`      | The option the Comparer, the editor's panel and the Optimizer share (same section).                                         |
 | `packages/analysis/analyzer/_generated/hotstring_catalogue.js`               | Generated hotstring sections it types with; `npm run codegen:hotstring-catalogue:js`.                                       |
 
 Key geometry comes from `_shared/layouts/data/keycodes/physical_keys.json`; the
@@ -46,7 +46,7 @@ on the same keys and the same digits as a layout already in the library
 (`same_as`); a duplicate only credits that layout when it has no credit. The
 codegen refuses a `same_as` the library does not hold. What the rules cannot
 find is stated in the importer, so a rerun reproduces the library: files left
-out by judgement with their reason and replacing layout (`LEFT_OUT`),
+out by judgment with their reason and replacing layout (`LEFT_OUT`),
 duplicates whose entry names the XKB layout replacing them or the layout they
 repeat beyond a copy (`STATED_DUPLICATES`), and an entry's fields the import
 does not produce (BvoFRak's `dead_keys`), kept from the library; credits are
@@ -98,12 +98,12 @@ All functions are on `LAYOUT_ANALYSIS`. Every invalid input throws.
   breaks and tabs cut the text: no n-gram of the main tables spans them and
   they are not counted there. `breaks` holds, apart, the n-grams of the whole
   text that contain a line break (CR LF and CR read as LF) or a tab, for the
-  analysers that type Enter and Tab (KLA, KLAnext); our own metrics never read
+  analyzers that type Enter and Tab (KLA, KLAnext); our own metrics never read
   it. Main tables and `breaks` together count every n-gram of the text.
 - `prepareNgrams(ngrams)` → the tables as arrays, cached per object. Call it
   once per corpus and pass the result to every analysis: this is what makes a
   comparison instant. A table's `analysers` (the counts only a text gives some
-  analysers, `LAYOUT_ANALYSER_SCORES.textTables`,
+  analyzers, `LAYOUT_ANALYSER_SCORES.textTables`,
   [analyser-scores.md](analyser-scores.md#api)) is kept as is.
 - `hashText(text)` → FNV-1a 32-bit hex, the cache key of a corpus's tables.
 - `libraryLayouts()` → the library (registry, reference and imported layouts).
@@ -169,7 +169,7 @@ shortcut_key_ease}`; `shortcuts(table)` → `table` checked (the model's
   ```
 
   `typing.cost` is the points the keystroke metrics take along the path typed
-  (what the choice minimises), `alternatives` the corpus characters with
+  (what the choice minimizes), `alternatives` the corpus characters with
   several ways, `changed` the % of the typed characters typed otherwise than
   their cheapest way alone, `paths` each such character's ways
   (`{kind: direct|shift|altgr|dead|chord|substitution, steps: [[code, level]],
@@ -278,20 +278,20 @@ unsupported}`: a text of at most `TRACE_MAX_CHARS` (2,000) code points typed
   each class its direction: the metric's, else `MOVEMENT_BETTER` (a
   discordant row change and a same-finger end are costs; a row change as such
   and a concordant one are neither, and their chip is neutral: « higher than »
-  instead of « better than », in the text colour). Shown, never scored; a new
+  instead of « better than », in the text color). Shown, never scored; a new
   comparison or new weights drop the chips until the next request.
 - `wordsWithKeys(layout, words, codes, {keyboard?, profile?, limit?})` →
   `{words, occurrences}`: the words of a word table whose key stream (each
   character its cheapest way, the ways compiled once) holds the given two or
   three codes in a row, the most frequent first. The trace's « Corpus words »
-  button opens them under each penalised pair or triple (the drill-down of the
+  button opens them under each penalized pair or triple (the drill-down of the
   Layouts Wiki playground's Keystrokes and Words views).
 - `blendNgrams(parts)` → `{chars, bigrams, trigrams, breaks, words}`: a
   weighted blend of corpora `{ngrams, weight}` (an idea seen in the Layouts
   Wiki playground's corpus blends). Each part is scaled so its characters
   make its weight's share of `BLEND_CHARS` (1,000,000), whatever its size, then
   summed, `breaks` too; the word tables are mixed the same way on their own
-  totals and cut to the 1,000 most frequent. The other analysers' text counts
+  totals and cut to the 1,000 most frequent. The other analyzers' text counts
   cannot be mixed and are left out (their scorers read the tables, as for a
   corpus of counts). A part of weight 0 is skipped; no part, a negative
   weight or all weights 0 throw. The Comparer's « Home » offers it under the
@@ -367,8 +367,8 @@ contributions, weights, floors, grades}`; the given weights, floors and grades o
 - `compare(layouts, ngrams, options)` → the results ranked best first, each
   with `rank`: every complete layout before every incomplete one, each group
   by score (`rankOrder`, below).
-- `rank(results)` → the same ranking of results analysed apart (the
-  Comparer's text modes analyse some layouts on another table); `rankOrder(a,
+- `rank(results)` → the same ranking of results analyzed apart (the
+  Comparer's text modes analyze some layouts on another table); `rankOrder(a,
 b)` → its order, negative when `a` ranks first; a result without a boolean
   `incomplete` is refused.
 - `rescore(results, weights, floors?, grades?)` → the same results re-scored
@@ -376,7 +376,7 @@ b)` → its order, negative when `a` ranks first; a result without a boolean
   weight editing). It refuses an access
   weight (`ACCESS_WEIGHTS`) other than the one the results' ways were chosen by
   (`result.typing.access`): those weights change the typing, so the layouts are
-  analysed again ([Ways of typing](#ways-of-typing)).
+  analyzed again ([Ways of typing](#ways-of-typing)).
 - `ACCESS_WEIGHTS` → `['modifier_usage', 'altgr_usage', 'dead_key_usage']`;
   `accessWeights(weights?)` → those three, each default replaced by the given
   weight.
@@ -395,14 +395,14 @@ form_weights}`, every weight of the score (a metric is in the score when its
   `score_settings.js`) and the user's own, saved under a name with the
   Comparer's settings. `readScoreConfig(json)` reads such a file whole or not
   at all: an entry missing (`config_missing`, a weight included) or unknown
-  (`config_unknown_key`), another format, version or analyser
+  (`config_unknown_key`), another format, version or analyzer
   (`config_format`, `config_version`, `config_analyser`), a value of the wrong
   type (`config_weight_type`) or a negative weight (`config_weight_range`) is
   refused, as is an ideal load, shortcut table or form factor weights the
   engine refuses. The app saves the export through its download path
   (`LAYOUT_ANALYSIS_HOST.saveFile`, `source_export`: the Downloads folder on
   Windows, macOS and Linux), the site as a browser download; an import is
-  applied and analysed again (the access weights may change), and « Reset all
+  applied and analyzed again (the access weights may change), and « Reset all
   to defaults » restores every score setting with an « Undo ».
 - `diff(a, b)` → `{metrics: {id: {a, b, delta, verdict}}, score: {a, b, delta,
 verdict}}`: two results side by side, `delta = a − b`, `verdict` `better` or
@@ -534,7 +534,7 @@ and trigrams with the keys before and after it.
 
 **Keyboards.** `iso`, `ansi` and `ortho` (ISO geometry with the row stagger
 removed), `iso_angle` (the angle-mod fingering: Z by the ring finger, X by the
-middle, C by the index). An angle-mod library layout analysed on `iso` uses
+middle, C by the index). An angle-mod library layout analyzed on `iso` uses
 `iso_angle`. Fingers: `lp lr lm li lt rt ri rm rr rp`. The space bar is
 pressed by the left thumb and Digit6 by the right index (maintainer,
 2026-11-14). Shift is pressed by the pinky of the other hand (ShiftRight for a
@@ -568,7 +568,7 @@ that hold it for a key of the left hand (`for_left_hand`) and of the right hand
 and the thumbs (`for_right_hand`), first the one pressed, then the one a board
 without it presses. The first four levels keep the default shape (none, Shift,
 a modifier set, Shift with that set), so the readers, exports and other
-analysers that know four levels read them as base, Shift, AltGr and
+analyzers that know four levels read them as base, Shift, AltGr and
 Shift+AltGr; the others follow (the Neo family: Mod3 on Caps Lock and the ISO
 key left of Enter, Mod4 on the key right of left Shift and on AltGr, held by
 the other hand; Mod3+Mod4 is level 6). A held modifier is costed as AltGr is:
@@ -594,7 +594,7 @@ and `ortho`, the keyboards include `corne`, `planck`, `ergodox`, `moonlander` an
   variant of a family for them (`layout_geometry`). Adding them changed no ISO or ANSI
   result (`library_golden.json` unchanged).
 
-- Each board records the centre of each key in key units, its logical row,
+- Each board records the center of each key in key units, its logical row,
   its default finger and each finger's home key.
 - The row is the key's rank in its column, so a column stagger keeps its real
   height for distances while rows and scissors count along the column.
@@ -660,7 +660,7 @@ board's missing number row.
   the left one on every board but the Kinesis (the convention since
   2026-11-14, kept). So on JIS a letter on NonConvert beside a space on the
   bar is the left thumb's second key, missing; one on Convert is typed and
-  makes no thumb pair. Travel is measured between key centres, as everywhere.
+  makes no thumb pair. Travel is measured between key centers, as everywhere.
 - The optimizer never moves a character onto a thumb key unless its
   `thumbKeys` option names a keyboard that has them
   ([layout-optimizer.md](../../optimizer/docs/layout-optimizer.md)).
@@ -773,7 +773,7 @@ numbers.
   distance from each finger's own home key, the rows relative to each
   finger's home row (a staggered index still counts as home), and the
   lateral keys.
-- A lateral key is an index key at least 0.75 key toward the centre of the
+- A lateral key is an index key at least 0.75 key toward the center of the
   index's home column, or a pinky key that far outward of the pinky's, on
   the column grid with the stagger removed. On the default boards this rule
   reproduces exactly the list it replaced.
@@ -795,7 +795,7 @@ metric a share of the typed characters.
 | `sfb`               | %     | lower  | Same-finger bigram: two consecutive keys on one finger, different keys (two keys of one thumb too, the space with a thumb letter of its thumb).                                                                                                                                                                                                                                                                                                                                                           |
 | `repeat`            | %     | none   | The same key twice.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `sfs`               | %     | lower  | Same-finger skipgram: first and third key of a trigram on one finger, different keys.                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `sfb_distance`      | mm    | lower  | Same-finger travel: Σ over the SFBs of n × the distance between the two keys' centres (mm, the `distance` metric's geometry) × the finger's `same_finger_factor` (pinky 1.7, ring 1.3, middle and index 1), per 100 key bigrams, plus 0.5 × the same sum over the SFS (first to third key) per 100 key trigrams. genkey's finger speed, Oxeylyzer's SFB × distance / finger weight and the Keyboard Layout Optimizer's `finger_repeats`; the finger factors are Cyanophage's. Weight 0.26 beside `sfb` 5. |
+| `sfb_distance`      | mm    | lower  | Same-finger travel: Σ over the SFBs of n × the distance between the two keys' centers (mm, the `distance` metric's geometry) × the finger's `same_finger_factor` (pinky 1.7, ring 1.3, middle and index 1), per 100 key bigrams, plus 0.5 × the same sum over the SFS (first to third key) per 100 key trigrams. genkey's finger speed, Oxeylyzer's SFB × distance / finger weight and the Keyboard Layout Optimizer's `finger_repeats`; the finger factors are Cyanophage's. Weight 0.26 beside `sfb` 5. |
 | `lsb`               | %     | lower  | Lateral stretch bigram: one hand, adjacent fingers, one key lateral (index inner column Digit5/T/G/B, Digit6/Y/H/N; pinky outer keys Backquote, IntlBackslash, Minus, Equal, brackets, Quote, Backslash).                                                                                                                                                                                                                                                                                                 |
 | `scissors`          | %     | lower  | Full scissor: one hand, adjacent fingers, the longer finger two or more rows below the shorter one (lengths: middle > ring > index > pinky).                                                                                                                                                                                                                                                                                                                                                              |
 | `half_scissors`     | %     | lower  | Half scissor: the same, one row apart.                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -837,7 +837,7 @@ metric a share of the typed characters.
 `contribution(m) = sign(m) × weight(m) × value(m)`, with `sign = +1` when higher
 is better and `−1` when lower is better; `total = Σ contributions`. A penalty
 metric (lower is better) counts only its part above its floor:
-`value(m) = max(0, metric − floor(m))` (Cyanophage's optimiser, so tiny
+`value(m) = max(0, metric − floor(m))` (Cyanophage's optimizer, so tiny
 differences between good layouts do not decide the rank). The floors are
 `floors` in `score_weights.json`, all 0 (the whole value) by default;
 `analyse()`, `scoreSession()`, `score()`, `rescore()` and `keyScoreCost()`
@@ -845,7 +845,7 @@ take `floors` (metric → floor, the defaults for the others), and a key's cost
 is its share of the part above the floor. The pair matrix and the word
 efforts give per-unit points without floors (a floor belongs to a whole
 text's share), and the ways of typing choose by the default weights alone. Every weight
-is a finite number ≥ 0, in points per percentage point (or per millimetre).
+is a finite number ≥ 0, in points per percentage point (or per millimeter).
 The defaults and their justification are in the study, section « Default
 weights »; the maintainer set `sfb` 5 with `sfb_distance` 0.26 (a 1 u SFB
 keeps costing about 10, 5 + 0.26 × 19.05 mm, and a longer one more), `altgr_usage` 5 and `dead_key_usage` 3
@@ -905,7 +905,7 @@ so the weight stays the base and its grades the scale:
 each finger type's part of the travel (mm per character, adding up to
 `distance`) and a same-hand run's chances (`hand_run`: start, carry,
 keystrokes); `score()` weighs `Σ factor × part`, so a grade edited in the
-Comparer re-scores without analysing, and `rescore()` shows `hand_run` again
+Comparer re-scores without analyzing, and `rescore()` shows `hand_run` again
 by its scale. With every factor at 1, the alternation rewarded and the
 `row_jump` and `hand_run` weights at 0 (`flatGrades()`), the score is the
 single weights' one to the last bit (pinned by
@@ -914,7 +914,7 @@ the default grades, as by the default weights. The Comparer edits every grade
 in its metric's weight card (« Réglages du score »: a number per factor or
 multiplier, a checkbox for the switch, each checked by `scoreGrades`), and its
 settings file carries them. The proposed scale, its grounding in the other
-analysers and its ranking impact on the library are in
+analyzers and its ranking impact on the library are in
 [the graded costs report](layout-analysers/graded-costs-ranking.md).
 
 ### Mark
@@ -950,9 +950,9 @@ cost), and every layout has one. On Don Quichotte Ergopti+ marks 195.93.
 
 **QWERTY's cost at or below 0.** The index needs QWERTY to cost points: on a
 toy text (« asdf » on the home row) or with settings that reward more than
-they penalise (every weight at 0, rewards alone), QWERTY's total is at or
+they penalize (every weight at 0, rewards alone), QWERTY's total is at or
 above 0 and `markIndex` refuses it as `mark_reference_cost` with the cost;
-`analyse()` refuses the analysis, and the Comparer and the Optimiser say so
+`analyse()` refuses the analysis, and the Comparer and the Optimizer say so
 in words (`layout_analysis.error.mark_reference_cost`), the results left as
 they were. QWERTY costs points on every built-in corpus with the default
 settings (pinned on each, section 9). `measure()` gives the measures alone
@@ -976,7 +976,7 @@ fixed path keeps it, but it is never a context alternative. The pair metrics
 leave the space out, so such a way would hide an SFB behind an extra press no
 typist makes.
 
-**Cost.** The choice minimises the score points the keystroke metrics take,
+**Cost.** The choice minimizes the score points the keystroke metrics take,
 by the default weights `w` (`score_weights.json`; not the user's, so a way of
 typing does not follow the ranking weights and `rescore` stays exact), except
 the three **access weights** `a` (`ACCESS_WEIGHTS`), which are the user's
@@ -1015,21 +1015,21 @@ included, and its pairs by the pair weights (an SFB from the letter before to
 the dead key, Ergo-L's « ié »). By default, per character and in points per
 percentage point: an AltGr chord costs 5.5 plus the AltGr thumb's reach; a
 dead key 3 plus its press (its reach, a pinky or outer-column key, its pairs),
-so less than AltGr; a direct key off the centre about 1 to 1.7 (outer column
-1, pinky 0.3, its reach); an SFB 5 plus 0.26 per millimetre of its travel
+so less than AltGr; a direct key off the center about 1 to 1.7 (outer column
+1, pinky 0.3, its reach); an SFB 5 plus 0.26 per millimeter of its travel
 (`sfb_distance`: 10.1 for E to D, 1 u down, and 23.0 for a pinky's Q to Z).
-So a direct key, even off the centre, beats a dead key, a dead key beats
+So a direct key, even off the center, beats a dead key, a dead key beats
 AltGr, and both beat an SFB. The user decides otherwise by these weights: `altgr_usage` below `dead_key_usage` prefers AltGr, a larger
-`dead_key_usage` prefers an off-centre key. A chained dead key pays
+`dead_key_usage` prefers an off-center key. A chained dead key pays
 `dead_key_usage` once and its further presses through their positions and
 pairs.
 
 They are the user's in the choice, unlike the other weights, because they
 state how the user types rather than how a layout is ranked. An edit of one
-therefore types the layouts again: the Comparer analyses again instead of
+therefore types the layouts again: the Comparer analyzes again instead of
 re-scoring, `rescore` refuses results chosen by other access weights, and
 `scoreSession` (the optimizer) plans by the same weights as `analyse()`, so
-its objective stays exact. The other analysers' scorers (`keyNgrams`) type by
+its objective stays exact. The other analyzers' scorers (`keyNgrams`) type by
 the default access weights.
 
 Measured on the Nemolivier anthology (ISO): Ergo-L's SFB is 1.79 % typed the
@@ -1050,7 +1050,7 @@ own(v) + across(wa, v) + across(v, wc) + triple(wa, v, wc)
        + Σz P(z | a, b) × triple(wz, wa, v) + Σd P(d | b, c) × triple(v, wc, wd)
 ```
 
-where `wa`, `wc`, `wz`, `wd` are the neighbours' cheapest ways, `across` the key
+where `wa`, `wc`, `wz`, `wd` are the neighbors' cheapest ways, `across` the key
 pair and triples between two ways (the walk's own step), and
 `P(z | a, b) = tri(z, a, b) / bi(a, b)`. At a segment edge the missing side is
 left out; a tie keeps the earlier way, so a layout with one way per
@@ -1098,7 +1098,7 @@ text, after the rule's context, into one token (`text` CONTEXT_SEP `t<index>`)
 that only the magic key types, and the characters, pairs and triples of the
 text leave the counts as the token enters them (`textRuleTable` is the
 inspection door). A context and text of up to three characters are the
-table's own counts; longer ones and the neighbours beside them are estimated as a
+table's own counts; longer ones and the neighbors beside them are estimated as a
 second-order Markov chain (P(c | a, b) = tri(a, b, c) / bi(a, b)), as
 `tokenTable` does for a fourth character, so a corpus where a character does
 not follow its two before it gets an estimate, not a count. A fallback text
@@ -1123,7 +1123,7 @@ that such keys type after the characters before it becomes a context token
 whose ways are its own (its cheapest out of context first) then the keys';
 the characters before a pair's first token and a triple's first two are read
 from the triples, so the tables keep every count. The choice then weighs
-those ways like any other. It weighs each with its neighbours typed their
+those ways like any other. It weighs each with its neighbors typed their
 cheapest way out of context, so two such ways in a row can meet on one finger
 unforeseen: the plan keeps the context tokens only when its whole path
 (`typing.cost`) costs less than the plan without them. The repeat or magic
@@ -1155,7 +1155,7 @@ not the best of the layouts compared, so a layout's value never depends on the
 others and the optimizer's objective stays stable; 1,000 is past every
 layout but bépo (1,771) and Ergo-L (557), Ergopti 480, AZERTY 129, QWERTY 95.
 Its weight, 0.05, makes the whole bonus worth 5 points, less than one point
-of SFB (5 flat and 0.26 per millimetre of travel, at least 9.95 for a one-key
+of SFB (5 flat and 0.26 per millimeter of travel, at least 9.95 for a one-key
 move): the gate checks that a toy layout of 1,094 characters with
 SFBs ranks below one of 2 characters without. The older `char_coverage` (share
 of `reference_characters`) is unchanged.
@@ -1179,7 +1179,7 @@ half included); every way of each character is tried. Weight 0.03: at most 3
 points. Left out as not objective enough: a shifted sign « related » to its
 base sign (no rule says which relations count), « consistent layer logic
 across letters » (no definition that does not encode one layout's design),
-and « few distinct mechanisms » (counting mechanisms penalises a dead key that
+and « few distinct mechanisms » (counting mechanisms penalizes a dead key that
 adds characters, against the coverage bonus, and has no sourced scale).
 
 ## Credits
@@ -1195,14 +1195,14 @@ credit is the author its file names (`collection`: KLA's « author » field,
 which can be the person who submitted the layout). The « Comparer »
 shows the credit and the link in each layout's details.
 
-## Other analysers' scores
+## Other analyzers' scores
 
 `packages/analysis/analyzer/src/common/analyser_scores.js` (global `LAYOUT_ANALYSER_SCORES`,
 loaded after the engine) gives each layout's score as KLA, its SteveP fork,
 KLAnext, a200, carpalx, keygen, genkey, Oxeylyzer, Keyboard Layout Optimizer,
-the Cyanophage optimiser, keycraft, cmini and the Ergo-L analyser compute it,
+the Cyanophage optimizer, keycraft, cmini and the Ergo-L analyzer compute it,
 on the same cached tables; its
-formulas, sources, licences and fidelity are in
+formulas, sources, licenses and fidelity are in
 [analyser-scores.md](analyser-scores.md). The engine's `keyNgrams(layout,
 ngrams, {keyboard})` exposes the expanded key stream `analyse` measures
 (presses, key bigrams and trigrams as sparse counts), cached per prepared
@@ -1210,13 +1210,13 @@ table, layout object and keyboard.
 
 ## Built-in corpora
 
-`packages/analysis/corpus/catalog/common/register.json` is the licence register of every text under
+`packages/analysis/corpus/catalog/common/register.json` is the license register of every text under
 `packages/analysis/corpus/catalog/languages/<language>/original` and `packages/analysis/corpus/catalog/common/code`. For each text it records what it is, its source, its
-licence, the attribution it requires, a status and the evidence. The status is
+license, the attribution it requires, a status and the evidence. The status is
 `ship`, `hold` (waits for the maintainer) or `refused`.
 
 `packages/analysis/analyzer/catalog/common/corpora.json` lists the built-in corpora by
-file. Their licence, attribution and source are read from the register, so the
+file. Their license, attribution and source are read from the register, so the
 register is the one source for them. The codegen enforces three rules:
 
 - it refuses a text with no register entry;
@@ -1225,11 +1225,11 @@ register is the one source for them. The codegen enforces three rules:
 
 The codegen counts the n-grams of each built-in corpus with the engine's own
 `ngramsFromText` and writes only the tables (with their `breaks` and the
-analysers' own counts, `analysers`, for a text; a word list or a count table
+analyzers' own counts, `analysers`, for a text; a word list or a count table
 has none). Each corpus gets its own file,
 `_generated/corpus_<id>.js`, loaded when the corpus is chosen, with the
-licence and attribution in its header. `LAYOUT_ANALYSIS_DATA.corpora` lists
-the corpora with their licence, attribution, source and size, and the page
+license and attribution in its header. `LAYOUT_ANALYSIS_DATA.corpora` lists
+the corpora with their license, attribution, source and size, and the page
 shows them under the corpus picker. Each entry of `corpora.json` also says
 what sort of text it is (`kind`: `literature`, `encyclopedia`, `news`,
 `sentences`, `words` for a word list or word frequencies, `code`), which the
@@ -1252,10 +1252,10 @@ Shipped as of 2026-11-14:
   space on either side, so their n-grams stay inside words and at word
   boundaries. The page says so under the corpus picker.
 - Code: JavaScript (lodash 4.17.21), Python (four modules of rich 13.7.1) and
-  Rust (three files of ripgrep 14.1.0), all MIT, each with its licence text at
+  Rust (three files of ripgrep 14.1.0), all MIT, each with its license text at
   the top of the file.
 
-- Project Gutenberg books, without its header and licence footer: _Les
+- Project Gutenberg books, without its header and license footer: _Les
   Misérables_ I (Hugo), _Germinal_ (Zola), _Le Tour du monde en
   quatre-vingts jours_ (Verne), _Madame Bovary_ (Flaubert), _Pride and
   Prejudice_ (Austen), _Alice's Adventures in Wonderland_ (Carroll) and _The
@@ -1289,7 +1289,7 @@ Shipped as of 2026-11-14:
   States) and its author dead more than 70 years before (European Union).
 - Tatoeba: the first 30,000 French and English sentences of the « detailed »
   exports, CC BY 2.0 FR. Each line keeps its sentence id and author, as the
-  licence asks. Their `format` is `tsv`, and `tsv_text_column` picks the
+  license asks. Their `format` is `tsv`, and `tsv_text_column` picks the
   sentence.
 
 - Count tables (`format` `count_table`, « ergopti-count-table » version 2),
@@ -1311,7 +1311,7 @@ Shipped as of 2026-11-14:
   or holds anything but lower-case words of two letters or more. Their
   titles describe rather than name a work, so each has a localized name
   (`title_key`, `layout_analysis.corpus.name.<id>`, in the 21 locales) that
-  the Comparer, the analysis panel and the Optimiser show. Each table is
+  the Comparer, the analysis panel and the Optimizer show. Each table is
   0.3 to 0.8 MB of JSON, and its generated `corpus_<id>.js` is loaded only
   when its corpus is chosen.
   `tools/build/import-count-tables.cjs` rebuilds them from the archives pinned
@@ -1333,7 +1333,7 @@ Shipped as of 2026-11-14:
   (`tatoeba_sentences`, CC BY 2.0 FR, « Tatoeba contributors » credited with a
   link to the export naming each author; bzip2 unpacked by the `bzip2`
   program, as Node has no codec), counted as text; Peter Norvig's
-  `count_1w.txt` (`word_counts`, 333,333 English Web words, no data licence
+  `count_1w.txt` (`word_counts`, 333,333 English Web words, no data license
   stated, derived from Google's Web 1T, shipped with that credit), counted by
   the word-list rule; and the chat corpus, Taskmaster-1's 7,708 written
   dialogs (`taskmaster_dialogs`, CC BY 4.0, Google), each utterance one line
@@ -1349,7 +1349,7 @@ Shipped as of 2026-11-14:
   `min_count` (100); tagged copies (« livre_NOUN ») and tokens with digits or
   signs are left out, capitals are kept. Shards add up by own keys: a token
   such as « constructor » is a word, not an `Object` member. Portuguese and
-  Dutch wait for a library layout and an Optimiser label (TODO.md, « More
+  Dutch wait for a library layout and an Optimizer label (TODO.md, « More
   Leipzig languages »).
 
 `packages/analysis/corpus/catalog/languages/<language>/frequency/` holds the downloaded frequency lists and count
@@ -1357,7 +1357,7 @@ tables, which the register covers like the texts.
 
 Each word table is counted from the same shipped text as its n-grams (the
 sentence column of a Tatoeba export, the « word count » lines of a frequency
-list, each word as often as the list says), so it carries the same licence and
+list, each word as often as the list says), so it carries the same license and
 attribution, written in the generated file's header; a count table's word
 table comes from the same archive as its n-grams. `LAYOUT_ANALYSIS_DATA.corpora[].words`
 gives how many words each corpus keeps.
@@ -1386,7 +1386,7 @@ all is refused with a stable code (`format_unknown`, `format_invalid`,
 | `fromRows(input)`                            | cmini JSON, plain rows                                 | base layer, upper case on Shift; a key off the three rows (a cmini thumb) is reported.                                                                                                                                                                                               |
 | `fromKbe(bytes)`                             | KbdEdit .kbe                                           | header checked, then refused (`format_kbe_encrypted`): the body is encrypted with a key only KbdEdit holds (below).                                                                                                                                                                  |
 | `fromCyanophage(text)`                       | cyanophage playground link or string                   | the `layout=` value: 34 characters (three rows of 11, the 11th keys on BracketLeft, Quote and the key left of Z, then the thumb), 33 or 35, or 30 (three rows of 10); `^` is Shift, `$` is `=`; a thumb letter goes on the left thumb rest key (NonConvert), a 35th key is reported. |
-| `read(name, text, tools)`                    | any of the above                                       | recognised by content and extension (Oxeylyzer's legacy `.kb` as rows); a file that places no character is refused.                                                                                                                                                                  |
+| `read(name, text, tools)`                    | any of the above                                       | recognized by content and extension (Oxeylyzer's legacy `.kb` as rows); a file that places no character is refused.                                                                                                                                                                  |
 | `readText(text, tools)`                      | any of the above, pasted or dropped as text            | `detect(text)` names the format from the content alone (a line of 30 characters is three rows); the pages show it as the user types, by `formatNameKey`.                                                                                                                             |
 | `readBytes(name, bytes, tools)`              | any of the above, from a picked file's bytes           | a .kbe by its header, else `decode(bytes)` (UTF-16 by its byte-order mark, else UTF-8) then `read`.                                                                                                                                                                                  |
 
@@ -1414,7 +1414,7 @@ its content is a genkey layout.
 KLAnext's boards beyond KLA's are its `matrix`, `janiso` and `ergolinear`,
 all read. The matrix key set is the key each index of KLAnext's own QWERTY
 matrix layout types (`layouts/qwerty.en.matrix.json`, `kb.js`
-`KB.keyMap.matrix`), its centre block, thumb, page and arrow keys reported
+`KB.keyMap.matrix`), its center block, thumb, page and arrow keys reported
 when they carry a character. `janiso` is no JIS board despite its name
 (`KB.keyMap.janiso`: four unstaggered split rows of 14 keys and 11 bottom
 keys); it is read the same way from KLAnext's QWERTY on it
@@ -1445,8 +1445,8 @@ refuses a .kbe with that reason and points to KbdEdit's .keylayout export; for
 KbdEdit, the Studio's .keylayout and KLC downloads are what it imports.
 
 The standard accents (grave, acute, circumflex, tilde, diaeresis, cedilla…) a
-format names without a table compose by Unicode normalisation: the letter
-followed by the accent's combining mark, normalised to one character. Writers:
+format names without a table compose by Unicode normalization: the letter
+followed by the accent's combining mark, normalized to one character. Writers:
 `toSource(layout)` gives an Ergopti layout source the source model validates;
 `toKla(layout, fingering)` a KLA JSON on the european board; `toKalamineToml`
 a Kalamine ISO `full` drawing, listing what Kalamine cannot hold (another dead
@@ -1463,7 +1463,7 @@ each level as a layer of its id held by Shift and its modifiers, so the
 source format needs no new field and stays at version 1; a dead key typed in
 another one's state is an `input_dead_key` rule. `fromSource(doc, fingering,
 codes)` reads such a source back (`sourceHoldSets` says whether it has such
-levels): each modifier labelled by its id (`mod3` → « Mod3 ») and pressed,
+levels): each modifier labeled by its id (`mod3` → « Mod3 ») and pressed,
 for a key of either hand, by its keys of the other hand first, as the
 library declares them. The editor's reading of its document
 (`analysis_panel.js` `layoutFromEditorDoc`, which the editor's exports, its
@@ -1486,7 +1486,7 @@ source compiler from the source `toSource` builds (the editor's macOS
 download). `tools/test/test-layout-formats.cjs` holds the readers to the
 repository's own files of Ergopti 1DK v2.1.2 (its Kalamine TOML, JSON, KLC,
 XKB and .keylayout) and to third-party files (xkeyboard-config's XKB, Colemak
-Mod-DH's KLC, libdof's DOF, their sources and licences in
+Mod-DH's KLC, libdof's DOF, their sources and licenses in
 `tools/test/fixtures/layout-formats/third-party/README.md`), and holds import,
 export, import to the same layout on every committed KLAnext JSON (ISO and
 ErgoDox), on bépo's, Ergopti's and KbdEdit's own .keylayout files and, for
@@ -1524,8 +1524,8 @@ writes one, kept with the conveniences) on the Principal layout and the
 optional Comparison one (`E.traceText`): the events of the text side by side with their
 difference, then for each layout a strip of characters over their keys (each
 key in its finger's hue with its finger printed under it, a key of a
-penalised pair or triple outlined; aria-hidden), the same keystroke by
-keystroke as a table, and the penalised pairs and triples in words.
+penalized pair or triple outlined; aria-hidden), the same keystroke by
+keystroke as a table, and the penalized pairs and triples in words.
 « Copy the link » on either tab carries it (`tab`), the Pareto values
 (`px`, `py`) or the trace's text, with the frame's two layouts (`details`,
 `versus`), so a shared view opens as it was. Every result tab but « One
@@ -1555,7 +1555,7 @@ Layouts Wiki playground, whose views show Main, Comp or their difference).
 Under the filters, every frame tab but the trace (which counts its own
 difference per event) opens a folding table of the Principal and Comparison
 layouts on its values, with their difference (Principal − Comparison) and
-which one it favours in words (▲ better, ▼ worse, = equal, not scored): the
+which one it favors in words (▲ better, ▼ worse, = equal, not scored): the
 mark and the overview's leading metrics, a themed tab's metrics, each
 finger's share of the presses on « Fingers » and « Heat maps » (better the
 closer to the ideal load), the Pareto tab's two values. Without a Comparison
@@ -1581,7 +1581,7 @@ browser with three examples on a first visit, named in the page's language
 until renamed. The Help tab's « Write your own metric » documents the
 language.
 
-**Tap-holds analysed as holds** (2026-11-25, an idea seen in the Layouts Wiki
+**Tap-holds analyzed as holds** (2026-11-25, an idea seen in the Layouts Wiki
 playground, which models tap and hold keys). An editor document's tap-holds
 reach the analysis through `LAYOUT_FORMATS.withTapHolds`, on top of either
 reader (the compiled .keylayout or `fromSource`): each layer a tap-hold holds
@@ -1591,13 +1591,13 @@ the layout's own modifiers (or Right Alt, as AltGr, on a layout with levels)
 adds its key to that modifier's. Such a key is in its modifier's `tap_keys`:
 it types its tap when tapped (its tap text, else the base character of the key
 it taps), and the engine accepts that a modifier key types only for those. A
-key never holds its own level to type (`offerCells`). Not analysed: a
+key never holds its own level to type (`offerCells`). Not analyzed: a
 tap-hold holding Shift, Control or a modifier with no level, or Right Alt on a
 layout of four levels with no held layer. `E.tapHoldReport` gives each
 tap-hold key's taps, holds, the share of its taps rolled into a key of its
 hand (a fast roll reads as a hold: the misfire risk of home-row mods) and the
 share of its holds typed by its own hand; the editor's panel and « One
-layout » show it, never scored. The other analysers read a layout of its own
+layout » show it, never scored. The other analyzers read a layout of its own
 levels on its first four (`analyser_scores.js` `fourLevels`).
 
 **Help tab** (2026-11-25, an idea seen in the Layouts Wiki playground's Docs
@@ -1606,16 +1606,16 @@ section per common task: compare two layouts, rank on a metric, read the
 Pareto frontier, see where a cost comes from, find the words behind a bad
 pair, blend corpora, share a view. Static text through `layout_analysis.help.*`
 in every locale, its prose kept under 80 characters a line; no filter or
-layout frame applies to it. The editor and the Optimiser have theirs too: the
+layout frame applies to it. The editor and the Optimizer have theirs too: the
 editor's last tool, « Help » (`HELP_TOPICS` of `editor_page.js`, start, change
 a key, layers, undo, versions, the live score, save, use the layout), and a
-folded card under the Optimiser's header (`#lo-help`, its heading the
+folded card under the Optimizer's header (`#lo-help`, its heading the
 disclosure's label: corpus and start, what may move, run, read the result, use
 it, compare with what exists). Their texts quote each locale's own button
 labels, so a renamed button and its help agree.
 
 **Corpus picker.** One native `<select>` (`#la-corpus`), shared by the
-Comparer, the editor's panel (`#la-panel-corpus`) and the Optimiser
+Comparer, the editor's panel (`#la-panel-corpus`) and the Optimizer
 (`#lo-corpus`) through `LAYOUT_ANALYSIS_FILES.fillCorpusPicker`: the user's own
 texts first under « On this PC » (« My typing », listed at once while the app
 reads it, then the pasted text or file), then one `optgroup` per language of
@@ -1637,7 +1637,7 @@ worth it past some hundred entries, not here. « My typing » stays first in
 « On this PC » and is not a language: the keystats store mixes every language
 and code the user types. The filters' saved `corpusFilter` is no longer read
 or written; the chosen corpus stays `corpus`, so saved choices load as they
-were. The Optimiser's own « Language » select went the same way (its saved
+were. The Optimizer's own « Language » select went the same way (its saved
 `language` is ignored).
 
 **Layout list.** One column in alphabetical order under a heading per first
@@ -1670,7 +1670,7 @@ the default columns »; saved in `table`.
 layouts face to face, the metrics. Each has one hue
 (`_generated/subject_hues.css`) and one or more views (`#view_<name>`, in
 `comparer/views_markup.js`); the chosen tab and view carry `aria-current`, a
-bar and heavier text, so colour is never the only cue. The last view the
+bar and heavier text, so color is never the only cue. The last view the
 visitor chose is saved as `tab`; a link naming `details` opens « One layout ».
 A view opens on its answer: one sentence, one figure and one chart computed
 from the comparison on screen (`comparer/answers.js`), with the chart's values
@@ -1691,7 +1691,7 @@ field finds a metric and opens the view that holds it.
   QWERTY's cost), with ▲ or ▼ and the
   verdict in words (`E.diff`); the sort stays on the values. The reference
   is `reference_layout` of the model (`E.referenceLayout`): QWERTY on every
-  corpus (maintainer, 2026-11-23); it is analysed on the same text when it
+  corpus (maintainer, 2026-11-23); it is analyzed on the same text when it
   is not compared. A metric reads as a difference, not a ratio (Alt Alpha
   Ranker divides by QWERTY's value): it stays defined where the reference's
   value is 0 (QWERTY's unsupported share on English, its direct digits). The
@@ -1709,24 +1709,24 @@ field finds a metric and opens the view that holds it.
   per layout; rows adds the row usage stacked bar (the home row's value
   written) and each finger's travel as a heat table on the heat scale.
 - **Heat maps**: the first 2 to 12 layouts shown side by side
-  (`#la-heats-count`, 6 by default), each key coloured by the presses, the
+  (`#la-heats-count`, 6 by default), each key colored by the presses, the
   score or any per-key metric (`#la-heats-metric`), on one scale for all
   (`#la-heats-shared`, the default) or each its own. The space bar's share of
   the presses dwarfs every letter, so the scale is the other keys' and the
   legend's strong end reads « ≥ »; the space bar is drawn at that end. Each
   board has its values as a folded table and opens the layout's details.
-- **Other analysers**: `comparer/analyser_tab.js`, below.
+- **Other analyzers**: `comparer/analyser_tab.js`, below.
 - **One layout**: the details, a list of the compared layouts on top
   (`#la-details-layout`).
 
 Every chart is read as a table by assistive technology (rows of row header and
 cell, named by its heading), and every figure has a table: the themed tabs'
 sortable tables, the stacked figures' and boards' folded tables. The user's
-own layouts take the accent colour in the bars and an accent edge in the tables
+own layouts take the accent color in the bars and an accent edge in the tables
 and tiles. In the Comparer every figure is drawn in its tab's hue: a heat
-scale runs from the card's colour to that hue (`--la-heat-1` to `5`), the parts
+scale runs from the card's color to that hue (`--la-heat-1` to `5`), the parts
 of a stacked figure are shades of it, each named by its legend, and a loss is
-grey with its sign. The editor's key colours keep the heat scale of theme.css
+gray with its sign. The editor's key colors keep the heat scale of theme.css
 (`--theme-chart-heat-*`, the maintainer's request of 2026-11-18), from blue for
 the least through green, yellow and orange to red for the most. Each scale
 keeps its legend, tooltips and table (`tools/test/test-heat-scale.cjs`). At phone width a bar takes the whole width under its label
@@ -1742,7 +1742,7 @@ page; its « Level shown » choice (`#la-heat-level`, and `#la-heats-level` for
 the side-by-side heat maps) lists every level of the layouts drawn (Base,
 Shift, AltGr, Shift + AltGr, and Neo's Mod3, Shift + Mod3, Mod4, Shift + Mod4,
 Mod3 + Mod4, from `levelsOf`), each key showing what it types there (nothing
-where it types nothing) while the colours stay the key's value over all its
+where it types nothing) while the colors stay the key's value over all its
 levels; each key's name and tooltip also list what it types on every level
 (`layout-levels.cjs` `exerciseComparerLevels`); under it each finger's share of the non-thumb presses (its ideal load
 marked), hands and rows under it and the contributions beside it; every
@@ -1753,11 +1753,11 @@ twelve most frequent characters concerned, each way with its share,
 The ranking has a column each for the distinct characters (a count), the
 coverage bonus and the simplicity bonus. An incomplete layout keeps its rank
 after the complete ones in the chart and the table, carries « incomplete:
-lacks … » beside its name (in words, not by colour alone; its bar is faded),
-and its details say why it ranks there. The chart colours are tokens of
+lacks … » beside its name (in words, not by color alone; its bar is faded),
+and its details say why it ranks there. The chart colors are tokens of
 `style.css` checked with the dataviz palette validator in light and dark.
 
-The other analysers' view (`comparer/analyser_tab.js`) shows each analyser's score, or
+The other analyzers' view (`comparer/analyser_tab.js`) shows each analyzer's score, or
 its rank of the layouts scored so far (`#la-analysers-view`: 1 for its best,
 ties shared, the cell on the blue ramp with the rank written); every column
 sorts from a header button that says its order in `aria-sort`.
@@ -1766,7 +1766,7 @@ Two folded figures follow the worst pairs (row jumps are among their events
 and the heatmap's choices):
 
 - « Key pair matrix » (`#la-matrix`, from `bigramMatrix`): the 32 busiest keys
-  on both axes, first key by row and second by column, each cell coloured by
+  on both axes, first key by row and second by column, each cell colored by
   its share of the pairs (the heat scale) or by its score points
   (gained blue with « + », lost orange with « − », into the neutral surface),
   with a legend and units. It scrolls inside its own focusable box, never the
@@ -1786,7 +1786,7 @@ app), or `LAYOUT_ANALYSIS_HOST.shareUrl`. It names `corpus` (a built-in one),
 `keyboard`, `format`, `layouts` (comma-separated ids of the library layouts
 ticked), `details` and `versus`. The user's own layouts and texts never go in
 it, and the message says so. A link's layouts are shown without replacing
-the visitor's saved selection until they tick or untick one.
+the visitor's saved selection until they check or uncheck one.
 
 `packages/analysis/analyzer/src/web/index.html` is the « Comparer » tab: corpus
 (built-in, pasted text, or a .txt, .md, .csv, .html, .docx, .odt or .pdf file (`pdf_text.js`: its text, no library; a locked or scanned PDF refused) read in
@@ -1826,7 +1826,7 @@ Data that arrives after load (the app's keystats tables, fetched on the user's
 request; the user's own layouts) goes through
 `window.LAYOUT_ANALYSIS_COMPARER`: `setCorpus({id, title?, tables, default?})`
 adds a corpus, listed first and selected when `default` is true, or replaces
-the tables of a listed one without changing the chosen corpus (analysed again
+the tables of a listed one without changing the chosen corpus (analyzed again
 only when it is the chosen one), and
 `addLayouts([layout, ...])` adds or replaces layouts, ticked, and `setFormat(id)`
 chooses the keyboard format (the app's Studio passes the editor's « Format »). The
@@ -1839,12 +1839,12 @@ layouts (ids `editor_<layout id>`), ticked when they appear: the editor sends
 each tab's analysis layout after its autosave delay (`publishEditorLayouts`),
 and the Comparer follows (`onEditorLayouts`: the same page through an event, the
 site's other frame through localStorage and its `storage` event).
-Until the user ticks or unticks a layout, the ticked layouts follow the
+Until the user checks or unchecks a layout, the checked layouts follow the
 keyboard: every layout listed (maintainer, 2026-11-18: the whole library, the
 references and the user's own), but of a family that ships one layout per
 board (registry `geometry`: Ergopti and Ergopti ANSI) only the one of the
 keyboard's geometry, ISO for a split or ortholinear board; the other stays
-listed, unticked. A saved selection stays the user's. Scoring the whole
+listed, unchecked. A saved selection stays the user's. Scoring the whole
 library (649 layouts on 2026-11-19) takes 2.5 to 7.6 s of engine time (V8:
 some 3 to 10 ms a layout, a book to a million Wikipedia sentences), too long
 for one task, so `analyse` scores one frame's worth of layouts at a time (`page_turn.js`), at
@@ -1860,7 +1860,7 @@ had cost 300 to 800 ms each time: Chromium took 9.3 s (a book) and 25.8 s
 The chart keeps its 40 best bars (`CHART_MAX_BARS`); the table sorts, its
 « Layouts shown » filters narrow it and the user's layouts keep their accent.
 The final table of every layout is still one task of up to 0.5 s (a
-virtualised table would remove it). The page also
+virtualized table would remove it). The page also
 listens for the app's `studio-ngrams` DOM event (`detail` = the keystats tables)
 and turns it into the « My typing » corpus (`my_typing`), the default in the
 app. A host that inlines its pages defines `loadCorpus(id)` (a promise resolved
@@ -1900,12 +1900,12 @@ and `studio-headers.cjs` hold this in the rendered pages.
 corpus with a text as an Ergopti+ user types it: each part of the text one of
 the user's hotstrings writes is replaced by its trigger (« C’était très cool,
 c’est vrai » becomes « Ct★ t★ cool, c★ vrai »), the rest is kept as written. The editor's analysis panel
-(`#la-panel-shortcuts`, saved with the panel's choices) and the Optimiser
+(`#la-panel-shortcuts`, saved with the panel's choices) and the Optimizer
 (`#lo-shortcuts`, saved with its choices and in its undo history) offer the
 same option; the three pages share one module,
 `packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js` (global
 `LAYOUT_SHORTCUT_OPTION`): the hotstrings read (`activeHotstrings`, the host's
-`loadHotstrings` or the ticked sections, which the panel and the Optimiser
+`loadHotstrings` or the ticked sections, which the panel and the Optimizer
 take from the Comparer until ticked there), the refusals, the transform and
 its cache (`createTyper`), each layout's tables (`tablesFor`, `countsFor`),
 its presses saved (`layoutSaving`), and the option's markup and report
@@ -2013,7 +2013,7 @@ without the cascade and the tiers), the cascade changing nothing of the shipped
 catalogue's total (its tables hold almost no chain); the golden vectors
 (`cascade_*`, `priority_*`, `own_end_*`) prove each rule.
 
-**Choice.** `toTyped(text, registry)` picks, by a dynamic programme over the
+**Choice.** `toTyped(text, registry)` picks, by a dynamic program over the
 text, the replacements that save the most keystrokes in all, never
 overlapping: an output is replaced only where its trigger fires (word
 boundary, and for a trigger that waits for an end character, the next
@@ -2038,16 +2038,16 @@ totals and the ten most used.
 **Presses saved per layout.** A character is not a press: a capital costs
 Shift, an accent a dead key, the magic key AltGr on some layouts. `run` also
 counts the text typed as written by the same rule (`plain`: the text, or each
-word of a list followed by its space), and each layout is analysed on both:
+word of a list followed by its space), and each layout is analyzed on both:
 its presses saved are its `coverage.presses` (every press, modifiers and dead
 keys included) on the text as written, less those on the keys typed, less one
 Backspace per undo, with their share of the first (`layoutSaving`). A layout
 that cannot type its magic key character has none (its left-out presses would
 count as saved) and is named by `trigger_not_typeable` instead. The Comparer
 lists every compared layout's (one more analysis per layout while the option
-is on), the panel the edited layout's, the Optimiser the start layout's.
+is on), the panel the edited layout's, the Optimizer the start layout's.
 
-**In the Optimiser** the search's tables are fixed for a run: the magic key is
+**In the Optimizer** the search's tables are fixed for a run: the magic key is
 typed with the character the start layout gives it for the whole run, which
 the page says (`layout_optimizer.plus_typing.magic_char`), and the library
 comparison after the run reads the same tables. A built-in text needs its
@@ -2058,7 +2058,7 @@ pasted or opened text keeps the page's size limits.
 with the character its drivers give the magic key (`layoutMagicChar`, the
 `magic_key.json` rule: ù on an AZERTY base, ; on a QWERTY one, ★ elsewhere,
 replayed against `magic_key_vectors.json`), so the tables are renamed per
-character (`withMagicChar`) before that layout is analysed. A layout that
+character (`withMagicChar`) before that layout is analyzed. A layout that
 cannot type that character is named in the report with its count
 (`trigger_not_typeable`): the engine leaves those presses out of its measures
 as unsupported characters, and the report says so instead of counting them
@@ -2131,7 +2131,7 @@ the space, « où » typed « ,x », types none). « My typing » already holds 
 transform takes about 1.5 to 2 s per 300,000 characters (Swann, every section),
 so it runs in a Web Worker (`shortcut_typing_worker.js`, the job
 `LAYOUT_SHORTCUT_TYPING.run`, which also counts the n-grams there), as the
-Optimiser's search does, and on the page itself where no worker can start (a
+Optimizer's search does, and on the page itself where no worker can start (a
 page a host inlines has no URL to load one from); the last one is kept for the
 same text and hotstrings.
 
@@ -2148,7 +2148,7 @@ a layout without its magic key character left out);
 `tools/test/browser/studio-controls.cjs` drives the option in Chromium on a
 pasted text in the Comparer (`plus-typing`, with each layout's presses saved),
 on a built-in text in the editor's panel (`panel-plus-typing`) and on a pasted
-text in the Optimiser, « My typing » refused (`optimizer-plus-typing`).
+text in the Optimizer, « My typing » refused (`optimizer-plus-typing`).
 
 ### Text modes
 
@@ -2170,7 +2170,7 @@ typing »:
   Ergopti+ hotstrings: QWERTY against QWERTY+, Optimot against Optimot+, in one
   ranking. The « + » box is its own tick, so a layout can rank with, without or
   beside its « + » twin. Both kinds rank together (`E.rank`, incomplete layouts
-  last), and the details, the key pair matrix and the other analysers' scores
+  last), and the details, the key pair matrix and the other analyzers' scores
   of a « + » layout are measured on the keys typed (`onResults` gives each
   result's tables through `tablesOf`).
 
@@ -2178,7 +2178,7 @@ Only a corpus of two texts tells them apart: « My typing » since schema 2 of
 the keystats payload (keys typed at the top level, the final text under
 `final`; [Keystats input](#keystats-input)), which every host sends (the
 Windows reader and the shared Lua projection of macOS and Linux,
-`studio_ngrams.json`). A read of one text (schema 1) greys the choice and the
+`studio_ngrams.json`). A read of one text (schema 1) grays the choice and the
 « + » boxes with the reason; a built-in corpus, a pasted text or a file hides
 them, and every layout types that text. The raw text of a built-in corpus is
 not derived from its tables, because that is not sound at n-gram level: an
@@ -2204,14 +2204,14 @@ onResults}`. A second mount throws.
 
 « Doigté » (`fingering_editor.js`, global `LAYOUT_ANALYSIS_FINGERING`, styled
 by `fingering_editor.css`) edits the fingering profile under the Comparer's
-weights and in the layout editor's analysis panel. It draws a key map coloured by
+weights and in the layout editor's analysis panel. It draws a key map colored by
 finger, with the home keys marked; the user clicks a key, then picks its
 finger or makes it that finger's home key. It also has a base fingering
 (standard or angle mod), reset, and JSON export and import.
 
 - Each keyboard model (ISO, ANSI, ortholinear, each split board) has its own
   profile: `current(keyboard)` is the one every analysis on that keyboard
-  passes (the Comparer, the editor's panel and the other analysers' scores),
+  passes (the Comparer, the editor's panel and the other analyzers' scores),
   null for the keyboard's defaults; reset, export and import act on the
   keyboard shown. `onChange(listener)` tells them which keyboard changed.
 - What is stored is `{version: 2, profiles: {<keyboard>: profile}}`; the single
@@ -2235,7 +2235,7 @@ licence}`. Its id is `user_<slug>`, or `user_<slug>_<n>` when that id is
 taken. The host stores and returns layouts unchanged and keys them by `id`.
 
 Framed by the site (`/studio/comparer`, owned by the site routes), the page
-needs no bridge: it uses relative URLs only, honours `?lang=<code>` (French by
+needs no bridge: it uses relative URLs only, honors `?lang=<code>` (French by
 default), makes no request outside the site and posts
 `{type: 'ergopti-layout-analysis:height', height}` to its parent on load and on
 every resize so the frame fits its content.
@@ -2250,7 +2250,7 @@ app's browser) defines `LAYOUT_ANALYSIS_HOST.openLink(url)`; otherwise links
 open in a new tab.
 
 The ideal finger load is editable under the weights: eight targets, their
-total shown, analysed again once they sum to 100 %, « restore the defaults ».
+total shown, analyzed again once they sum to 100 %, « restore the defaults ».
 The codegen refuses a default that breaks the maintainer's rule (each hand at
 50 %, index ≥ middle ≥ ring ≥ pinky, pinkies under 8 %); an edited load keeps
 the order, which the engine enforces, while its hand shares and pinkies are the
@@ -2287,7 +2287,7 @@ does not load the panel's scripts gets no panel.
   `LayoutComposer.parseSource`, then `layoutFromComposerSource`
   (`layoutFromEditorDoc`). A document the compiler refuses shows the refusal's
   code instead of a score.
-- Each edit is analysed 150 ms after the last change. In Chromium the
+- Each edit is analyzed 150 ms after the last change. In Chromium the
   conversion takes about 0.3 ms and the analysis about 5 ms.
 - The headline and the editor's chip show the layout's mark ([Mark](#mark)),
   and its change since the last edit in marks (each 1 % of QWERTY's cost).
@@ -2311,26 +2311,26 @@ does not load the panel's scripts gets no panel.
   made (green better, red worse), a « typed via » line (the share typed
   otherwise than the cheapest way alone, and the three most frequent
   characters concerned with their ways), then the finger load.
-- Then every analyser's score (`LAYOUT_ANALYSER_SCORES.score`, see
+- Then every analyzer's score (`LAYOUT_ANALYSER_SCORES.score`, see
   [analyser-scores.md](analyser-scores.md)): the official score is drawn with
   the analysis, the score with the user's finger model on the next tick, so
   the panel paints first. An analysis started since drops the late half.
-  Each row has the analyser's « i » button (`analyser.<id>`); an analyser
+  Each row has the analyzer's « i » button (`analyser.<id>`); an analyzer
   without a score shows its headline statistics. About 50 ms per half in
-  Node for the 11 analysers.
+  Node for the 11 analyzers.
 - `addSection(draw)` adds a view drawn after each analysis with
   `(container, {layout, tables, keyboard, result})`.
 - « Key colours » (`#la-panel-heat`, saved with the corpus and keyboard): the
   global score (the default, `keyScoreCost` with the Comparer's weights), the
-  presses, or one metric of `KEY_COST_METRICS`. The edited layout is analysed
+  presses, or one metric of `KEY_COST_METRICS`. The edited layout is analyzed
   with `keyGroups: true`, and `onHeat(listener)` receives after each analysis
   `{metric, values: {code: value}, max, titles: {code: text}}`, or `null` when
-  the colours are « None », the panel is folded or the layout cannot be
-  analysed. The editor colours its board's keys from green (0) to red (the
+  the colors are « None », the panel is folded or the layout cannot be
+  analyzed. The editor colors its board's keys from green (0) to red (the
   key that costs the most) and adds the title to each key's tooltip: the
   key's part of the metric and its worst pairs or trigrams, written with the
   characters on those keys, or for the global score the points it loses and
-  the three metrics that cost the most. Every edit re-analyses and recolours
+  the three metrics that cost the most. Every edit re-analyses and recolors
   (150 ms after the last change), on the site and in the app, which load the
   same panel.
 
@@ -2376,7 +2376,7 @@ per key n-gram and passed to the visitor once, in the order they first came,
 so its integer sums and map orders are those of the n-gram-by-n-gram walk (a
 chord table, with fractional counts, is walked entry by entry).
 `trigramPoints` (the context choice) and the trigram rule (`tripleKind`) are
-memoised per board, forms that take away the same keys share one reachability
+memoized per board, forms that take away the same keys share one reachability
 pass, and the dead-key compile builds a chained way in full only once `offer`
 keeps it. Measured warm, 165 layouts, on a heavily loaded PC: the library
 2.5 → 1.0 s of CPU (fastest wall time 3.2 → 1.2 s), QWERTY 12 → 6 ms, bépo
@@ -2452,7 +2452,7 @@ form with the score's own weights, typed alone (no space around it); a word
 table keeps 1,000 words.
 
 Decided by the agent on 2026-11-19, to review by the maintainer, for the
-analyser study's ideas (report section 10): the skipgram half of
+analyzer study's ideas (report section 10): the skipgram half of
 `sfb_distance` is 0.5 (genkey's and Oxeylyzer's discount of gap 1 under an
 SFB); `pinky_ring` counts the same row too (Oxeylyzer); the relative view
 was a difference to AZERTY on French and QWERTY otherwise (QWERTY on every

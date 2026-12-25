@@ -329,7 +329,7 @@ as is an ANSI key typing nothing where the rule types something. A printable key
 at a macOS code no key table names (Ergo-L's code 66, a legacy keypad position)
 is named `MacCode<n>`: the macOS target places it, XKB and KLC list it as
 `mac_only_key_code_not_in_<platform>`. An action with an empty id that no key
-reaches (Bépo declares one) has no behaviour and is not imported. Each `keyMapSelect` becomes a layer named after its first
+reaches (Bépo declares one) has no behavior and is not imported. Each `keyMapSelect` becomes a layer named after its first
 selector's required modifiers, its unfolded tokens kept (`shift` is the left
 Shift, `anyShift` either). Action and state names survive where the compiler
 would not derive them. System keys typing their standard control output are left
