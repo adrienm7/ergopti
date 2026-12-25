@@ -313,8 +313,13 @@ function repository(repo) {
 
 /** A folder that yields nothing is a moved folder. */
 function empty(repo) {
-	const { root } = repo;
+	const { root, write } = repo;
 	plant(repo);
+	fs.rmSync(path.join(root, LUA));
+	write(LUA, '-- lua/b.lua\n');
+	fs.rmSync(path.join(root, AHK));
+	assert.throws(() => lint(root), /no \.ahk found under win\./);
+	write(AHK, '; win/a.ahk\n');
 	fs.rmSync(path.join(root, LUA));
 	assert.throws(() => lint(root), {
 		message:

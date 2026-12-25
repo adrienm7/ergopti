@@ -90,6 +90,11 @@ function prepareLintFixture() {
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.writeFileSync(target, `-- ${directory}/fixture.lua\nreturn {}\n`);
 	}
+	for (const dir of SCANS.ahk) {
+		const target = path.join(FIXTURE_ROOT, Paths.expand(dir), 'fixture.ahk');
+		fs.mkdirSync(path.dirname(target), { recursive: true });
+		fs.writeFileSync(target, '; fixture/fixture.ahk\n');
+	}
 	const shared = path.join(FIXTURE_ROOT, 'apps/ergoptia/src/_shared');
 	fs.mkdirSync(path.join(shared, '.'), { recursive: true });
 	fs.writeFileSync(path.join(shared, 'fixture.lua'), '-- lua/fixture.lua\nreturn {}\n');
