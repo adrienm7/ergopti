@@ -497,7 +497,11 @@ _Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset) {
 		return _Bundle_TarPath()
 			. " is missing or returned non-zero (Windows 10 version 1803 or later is required)."
 	}
-	FileDelete(TmpZip)
+	; Only for the disk space: a virus scanner can still hold an archive just written,
+	; and the workspace takes it away with the rest.
+	try FileDelete(TmpZip)
+	catch as Err
+		OutputDebug("[bundle] The archive stays until the workspace goes: " . Err.Message)
 	if !_Bundle_VerifyStaging(StagingDir, Inventory?) or !_Bundle_WriteMarker(StagingDir) {
 		_Bundle_RetireWorkspace(Workspace)
 		return "staging verification."
