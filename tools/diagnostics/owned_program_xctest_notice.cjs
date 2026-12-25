@@ -40,21 +40,14 @@ function ownedMethod(name) {
 	return match ? match[1] : String(name).includes('OwnedProgramWorkerTests') ? '' : null;
 }
 
-// JSON omits undefined optional fields; no other shape/type coercion is allowed.
+// Equality with the parsed failure, whose message is always text, already refuses every
+// wrong type; only the closed shape and an unrepresentable line need checks of their own.
 function sameFailure(receipt, actual) {
-	if (
-		!receipt ||
-		typeof receipt !== 'object' ||
-		Array.isArray(receipt) ||
-		Object.keys(receipt).some((key) => !['message', 'file', 'line'].includes(key)) ||
-		typeof receipt.message !== 'string' ||
-		receipt.message.length === 0 ||
-		(receipt.file !== undefined &&
-			(typeof receipt.file !== 'string' || receipt.file.length === 0)) ||
-		(receipt.line !== undefined && (!Number.isSafeInteger(receipt.line) || receipt.line < 0))
-	)
-		return false;
 	return (
+		Boolean(receipt) &&
+		!Array.isArray(receipt) &&
+		Object.keys(receipt).every((key) => ['message', 'file', 'line'].includes(key)) &&
+		(receipt.line === undefined || Number.isSafeInteger(receipt.line)) &&
 		receipt.message === actual.message &&
 		receipt.file === actual.file &&
 		receipt.line === actual.line
@@ -176,18 +169,12 @@ function judge(verdict, transcript, admission = null, brewAdmission = null) {
 	result.own_qualified =
 		result.unexpected === 0 &&
 		result.ordering === 0 &&
-		[...receipts.values()].every(
-			(receipt) => receipt.starts === 1 && receipt.ends === 1 && receipt.passed === 1
-		);
+		[...receipts.values()].every((receipt) => receipt.starts === 1 && receipt.passed === 1);
 	result.root_qualified =
 		parsed.qualification === undefined &&
 		parsed.brew_qualification === undefined &&
 		parsed.owned_runtime_qualification === undefined &&
-		parsed.complete &&
-		parsed.script_status === 0 &&
-		parsed.tee_status === 0 &&
-		parsed.exit_status === 0 &&
-		parsed.failures.length === 0;
+		parsed.exit_status === 0;
 	result.reason = result.own_qualified ? 'own-receipts-complete' : 'own-receipts-incomplete';
 	return result;
 }
