@@ -550,9 +550,8 @@ end
 
 --- Asks the retained focused field one count, nil when it has no readable text interface.
 local function ask_count(handles, question)
-	local backend = handles and handles.focus and handles.backend
-	if type(backend) ~= "table" or type(backend[question]) ~= "function" then return nil end
-	local count = backend[question](handles.focus)
+	local ask = type(handles and handles.focus and handles.backend) == "table" and handles.backend[question]
+	local count = type(ask) == "function" and ask(handles.focus)
 	return type(count) == "number" and count >= 0 and count % 1 == 0 and count or nil
 end
 
