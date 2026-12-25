@@ -159,11 +159,15 @@ TomlConfigGestureSlotCatalogue() {
 		throw ValueError("gestures: invalid published slot catalogue")
 	Slots := Map()
 	Slots.CaseSense := "On"
+	Count := 0
 	for Index, Slot in Ids {
 		if Type(Slot) != "String" || Slot == "" || InStr(Slot, "__", true) || Slots.Has(Slot)
 			throw ValueError("gestures: invalid published slot catalogue")
 		Slots[Slot] := true
+		Count += 1
 	}
+	if Count != Ids.Length
+		throw ValueError("gestures: invalid published slot catalogue")
 	return Map("prefix", GestureBindingId("gesture", ""), "slots", Slots)
 }
 
@@ -570,20 +574,29 @@ TomlConfigExpectedType(CurrentSection, Key, &Entry) {
 	ExpectedType := ""
 	Entry := ManifestFindEntryByPath(CurrentSection . "." . Key)
 	if !(Entry is Map) {
+		if (InStr(CurrentSection, "hotstrings.personal.") == 1) {
+			if (Key == "enabled")
+				ExpectedType := "boolean"
+			else if (Key == ConfigLeaf.TIME_ACTIVATION_SECONDS)
+				ExpectedType := "non-negative number"
+			else
+				return ""
+		} else {
 		; Feature entries own a nested value table while their manifest path ends
 		; at the feature id itself. These domains mirror config.schema.json: a
 		; negative delay disables the downstream gate. Any other leaf, such as the
 		; retired personal-info pattern_max_length, is unused and offered for
 		; cleanup.
-		Entry := ManifestFindEntryByPath(CurrentSection)
-		if !(Entry is Map) || Entry.Get("type", "") != "feature"
-			return ""
-		if Key == "enabled"
-			ExpectedType := "boolean"
-		else if Key == ConfigLeaf.TIME_ACTIVATION_SECONDS
-			ExpectedType := "non-negative number"
-		else
-			return ""
+			Entry := ManifestFindEntryByPath(CurrentSection)
+			if !(Entry is Map) || Entry.Get("type", "") != "feature"
+				return ""
+			if Key == "enabled"
+				ExpectedType := "boolean"
+			else if Key == ConfigLeaf.TIME_ACTIVATION_SECONDS
+				ExpectedType := "non-negative number"
+			else
+				return ""
+		}
 	} else
 		ExpectedType := Entry.Get("type", "")
 	return ExpectedType

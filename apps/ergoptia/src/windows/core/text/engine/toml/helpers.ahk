@@ -950,8 +950,7 @@ _TOML_AdmitExactPrefixCandidate(Source, Before, After, Candidate, Updates, Prefi
 	Document := TOML_ParseDocument(Source, , &Physical)
 	if !TOML_SameValue(Document, _TOML_FlatDocument(Before))
 		return TOML_AdmitWriterCandidate(Source, Before, After, Candidate, Updates, Prefixes)
-	; Its byte order mark is no record: the admission gives it back.
-	FilteredSource := ""
+	FilteredSource := SubStr(Source, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
 	for Record in Physical {
 		if (Record.Kind == "header" || Record.Kind == "assignment")
 				&& _TOML_ExactSectionDropped(Record.Section, Prefixes)
