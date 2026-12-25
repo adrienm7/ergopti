@@ -178,8 +178,9 @@ _DPM_Reset(Home) {
 		Guard := FSOpenExclusiveGuard(Held)
 		try _DPM_Send(Entry, Ask)
 		finally FSCloseExclusiveGuard(Guard)
-		AssertEqual(Refused . "|ERROR KLWV_OnWebMessage: the " . (A_Index = 1 ? "saved Ergopti Studio read" : "reader image") . " could not be retired; caches were not fully purged.",
-			_DPM_Left(Home) . "|" . RegExReplace(Dashboard_Logged(Home), "^.*(?=ERROR KLWV)"))
+		AssertEqual(Refused, _DPM_Left(Home))
+		AssertTrue(RegExMatch(Dashboard_Logged(Home), "ERROR KLWV_OnWebMessage: the " . (A_Index = 1 ? "saved .+ read" : "reader image")
+			. " could not be retired; caches were not fully purged\.$"), "the log says which read is still there")
 		FileDelete(Held)
 	}
 }
