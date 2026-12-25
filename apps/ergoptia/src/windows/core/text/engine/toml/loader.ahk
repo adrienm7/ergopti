@@ -501,6 +501,12 @@ _TomlWarmFileCounts(FilePath) {
 		} finally _TomlLoaderEndCacheRead(Owner)
 }
 
+; Whether a table describes the file, [_meta] or one below it, and holds no
+; hotstring. « a_meta.b » is a section of the user's.
+TomlIsMetaTable(Name) {
+		return Name = "_meta" || InStr(Name, "_meta.") == 1
+}
+
 /**
  * Counts the hotstring entries of every section of a TOML text, the way the
  * menu counts a file no cache admitted.
@@ -542,7 +548,7 @@ TomlCountSectionEntries(Content) {
 			; LoadExtTomlFile) or the simple key="value" entry (LoadExtTomlFile
 			; fallback). A looser `key =` test over-counted non-entry lines, so the
 			; displayed count could exceed the registered/cached row count.
-			if (CurrentSec != "" and CurrentSec != "_meta" and !InStr(CurrentSec, "_meta.")) {
+			if (CurrentSec != "" and !TomlIsMetaTable(CurrentSec)) {
 					if (RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN)
 					or RegExMatch(TOML_StripInlineComment(Line), _HOTSTRING_SIMPLE_ENTRY_PATTERN)) {
 							Counts[CurrentSec] := Counts[CurrentSec] + 1
@@ -1027,7 +1033,7 @@ LoadExtTomlFile(FilePath, CategoryLabel, SelectedSection := "", PersonalSource :
 				; the file — they are NOT hotstrings. Skip them so a key like
 				; description="Hotstrings personnels" or a section label never registers as
 				; an expandable trigger (mirrors CountTomlSection and _HotstringsCacheBuildRows).
-				if (CurrentSection == "_meta" or InStr(CurrentSection, "_meta.")) {
+				if TomlIsMetaTable(CurrentSection) {
 						continue
 				}
 				if IsSet(AdoptedOwner) && !AdoptedOwner.Enabled(CurrentSection)
