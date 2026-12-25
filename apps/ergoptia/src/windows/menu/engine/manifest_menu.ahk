@@ -958,7 +958,8 @@ _MR_NativeDistinctRows(Rows) {
 		loop {
 			Merged := false
 			for Earlier in Bucket {
-				if StrCompare(Earlier, Label, "Locale") == 0 && StrCompare(Earlier, Label) != 0 {
+				; Case included: the native menu names « alpha » and « Alpha » one item.
+				if StrCompare(Earlier, Label, "Locale") == 0 && StrCompare(Earlier, Label, true) != 0 {
 					Merged := true
 					break
 				}
