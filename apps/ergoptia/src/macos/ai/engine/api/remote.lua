@@ -459,7 +459,6 @@ local _warmup_explicitly_stopped = false
 local _warmup_resume_timer = nil
 local _warmup_resume_observers = {}
 local _warmup_resume_activation_pending = false
--- The acquisition report of the resume in flight; a newer warmup takes it over.
 local _warmup_resume_activation = nil
 local _warmup_token_lease = nil
 local WARMUP_RESUME_COMMIT_DELAY_SEC = 0.05
@@ -639,7 +638,6 @@ local function arm_warmup_resume(epoch)
 		if type(handle) == "table" and handle.timer ~= nil then
 			observe_warmup_resume_settlement(handle, epoch, generation)
 		end
-		-- `ok and committed or error` would drop a refusal's own false or nil.
 		local cause = arm_error
 		if arm_ok then cause = committed end
 		Logger.error(LOG, "Remote warmup resume staging failed: %s.", tostring(cause))
@@ -1935,8 +1933,7 @@ function M.is_ready()
 	return _is_ready
 end
 
---- A warmup over a resume still waiting for its key cancels that read: it then
---- answers for the resume, which stays owed until a probe is really sent.
+--- A warmup that replaces a resume's key read answers for it, so it stays owed.
 --- @param on_acquired function|nil The caller's own acquisition report.
 --- @return function|nil report
 local function take_over_resume_report(on_acquired)
@@ -3490,7 +3487,6 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 					-- outside it one prediction at multiplier 2 sent four requests, not two.
 					if attempt < 2 and attempt_index <= max_attempts then
 						attempt_index = attempt_index + 1
-						-- No budget given stays no budget: the retry adds room only to one.
 						local retry_tokens = tokens and tokens + _R_EXTRA_TOKENS
 						local retry_temp   = math.min(1.30, (tonumber(temp) or ApiCommon.DEFAULT_TEMPERATURE) + _R_TEMP_STEP)
 						request_variant(attempt + 1, retry_tokens, retry_temp)
