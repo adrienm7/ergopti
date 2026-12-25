@@ -40,5 +40,12 @@
 		"mutator": "Regex",
 		"replacement": "/.*?[.:](?=\\s|$)/",
 		"reason": "Every run of white space, line ends included, is already one space, so a lazy match found anywhere is also found from the first character."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/layout-extras.server.js",
+		"source": "const at = written === undefined ? -1 : word.indexOf(written);",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "indexOf(undefined) searches the text « undefined », which none of the words written in this module holds, so it answers -1 and the same error is thrown."
 	}
 ]
