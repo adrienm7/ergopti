@@ -180,6 +180,21 @@ helpers.describe("shared matcher: where a longer hotstring is searched", functio
 	end)
 end)
 
+helpers.describe("shared matcher: a retired catalogue", function()
+	helpers.it("lets a bucket that was searched be collected", function()
+		local Matcher = require("hotstrings.engine.matcher")
+		local probe = setmetatable({}, { __mode = "v" })
+		do
+			local bucket = { { trigger = "a", tlen = 1, replacement = "b", auto_expand = true } }
+			probe[1] = bucket
+			Matcher.best_match_at({ "a" }, { a = bucket }, 1, true, true)
+		end
+		collectgarbage("collect")
+		collectgarbage("collect")
+		helpers.assert_nil(probe[1], "a reload must not keep the retired catalogue")
+	end)
+end)
+
 helpers.describe("shared matcher: single keys, words and delimiters", function()
 	helpers.it("offers what a single typed character completes", function()
 		local rows = Candidates.at(function() return "out" end, { a = { { trigger = "a", auto_expand = true } } },
