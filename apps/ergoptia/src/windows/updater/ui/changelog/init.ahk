@@ -112,22 +112,20 @@ Changelog_Open(Channel) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	; A pause stops typing, not the changelog (UPD-2).
 	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	return _CLW_OpenCapturedRequest(Channel, Request)
+	_CLW_OpenCapturedRequest(Channel, Request)
 }
 
 _CLW_OpenCapturedRequest(Channel, Request) {
 	global _CLW_Gui, _CLW_Channel, _CLW_Ready, _CLW_Queue
 	global _CLW_Request
 	if !_Updater_RequestMayPublish(Request)
-		return false
+		return
 
 	; Singleton: reuse the existing window.
 	if IsSet(_CLW_Gui) {
-		if !_Updater_RequestMayPublish(Request)
-			return false
 		WMPresentWindow(_CLW_Gui)
 		if !_Updater_RequestMayPublish(Request)
-			return false
+			return
 		_CLW_Channel := Channel
 		_CLW_Request := Request
 		_CLW_FetchAndInject(Channel, Request)
@@ -141,10 +139,8 @@ _CLW_OpenCapturedRequest(Channel, Request) {
 
 	; There is no native Versions window: without WebView2 the opening refuses
 	; in words before building anything (maintainer decision 2026-11-21).
-	if !WebView_RequireAvailable("Versions window")
-		return false
-
-	_CLW_BuildWindow(Channel, Request)
+	if WebView_RequireAvailable("Versions window")
+		_CLW_BuildWindow(Channel, Request)
 }
 
 /**
@@ -152,11 +148,8 @@ _CLW_OpenCapturedRequest(Channel, Request) {
  */
 Changelog_Close() {
 	; Reset claims and detaches the exact closing owner before any COM callout.
-	SavedGui := _CLW_Reset()
-	try {
-		if SavedGui
-			SavedGui.Destroy()
-	}
+	if SavedGui := _CLW_Reset()
+		try SavedGui.Destroy()
 }
 
 
@@ -170,20 +163,17 @@ Changelog_Close() {
 ; =================================
 
 _CLW_BuildWindow(Channel, Request) {
-	global _CLW_Gui, _CLW_Controller, _CLW_WebView, _CLW_ResetDone, _VendorDir
+	global _CLW_Gui, _CLW_Controller, _CLW_WebView, _CLW_MsgSub, _VendorDir
 	global _CLW_BridgeSessionToken, _CLW_WindowEpoch
-	if !_Updater_RequestMayPublish(Request)
-		return false
 
 	; Allocate the session identity before any deferred page work is queued.
 	; This also aborts a request retained by an incompletely torn-down session.
+	; A closure or another opening moves _CLW_WindowEpoch away from this one.
 	WindowEpoch := _CLW_BeginWindowSession()
 
 	WinTitle := t("changelog_window.window_title")
 	g := Gui_Create("+Resize +MinSize860x540", WinTitle)
 	WebView_DressWindow(g)
-	g.MarginX   := 0
-	g.MarginY   := 0
 
 	; Full-window placeholder that WebView2.Fill() will cover.
 	; Geometry mirrors _shared/ui/apps.manifest.json (changelog 860x620, SSoT);
@@ -199,35 +189,29 @@ _CLW_BuildWindow(Channel, Request) {
 	Published := false
 	PreviousCritical := Critical("On")
 	try {
-		if WindowEpoch == _CLW_WindowEpoch && !IsSet(_CLW_Gui) {
+		if WindowEpoch == _CLW_WindowEpoch {
 			_CLW_Gui := g
-			_CLW_ResetDone := false
 			Published := true
 		}
 	} finally Critical(PreviousCritical)
 	if !Published {
-		try g.Destroy()
-		return false
+		g.Destroy()
+		return
 	}
 	try g.Show("w860 h620")
 	catch as Err {
 		; Native destruction during Show is an ordinary retired opening.
-		if WindowEpoch != _CLW_WindowEpoch || !IsSet(_CLW_Gui) || _CLW_Gui != g
-			return false
+		if WindowEpoch != _CLW_WindowEpoch
+			return
 		; This Show failed while its exact native host was still current.
-		; Reset first, then destroy only that host: Destroy may open a successor.
-		SavedGui := _CLW_Reset(g, WindowEpoch)
-		try {
-			if SavedGui
-				SavedGui.Destroy()
-		}
+		_CLW_OnClose(g)
 		throw Err
 	}
-	if WindowEpoch != _CLW_WindowEpoch || !IsSet(_CLW_Gui) || _CLW_Gui != g
-		return false
+	if WindowEpoch != _CLW_WindowEpoch
+		return
 	if !_Updater_RequestMayPublish(Request) {
 		_CLW_OnClose(g)
-		return false
+		return
 	}
 
 	; Spin up WebView2 now that the Hwnd is valid.
@@ -238,39 +222,30 @@ _CLW_BuildWindow(Channel, Request) {
 		; second Chromium process boots and reopens are near-instant.
 		CreatedController := WebView2.create(Placeholder.Hwnd, , WebView_SharedEnvironment(loader))
 	} catch as Err {
-		try LoggerError("Changelog", "WebView2 create failed: {1}.", Err.Message)
-		if WindowEpoch != _CLW_WindowEpoch || !IsSet(_CLW_Gui) || _CLW_Gui != g
-			return false
+		LoggerError("Changelog", "WebView2 create failed: {1}.", Err.Message)
+		if WindowEpoch != _CLW_WindowEpoch
+			return
 		; Retire this opening before destroying its native host, which may pump.
-		SavedGui := _CLW_Reset(g, WindowEpoch, &ResetEpoch)
-		try {
-			if SavedGui
-				SavedGui.Destroy()
-		}
+		SavedGui := _CLW_Reset(, &ResetEpoch)
+		try SavedGui.Destroy()
 		; The epoch belongs to this retirement, before any abort/COM/native callout:
 		; only this exact failed opening refuses, a newer one speaks for itself.
-		if SavedGui && ResetEpoch == _CLW_WindowEpoch && !IsSet(_CLW_Gui)
+		if ResetEpoch == _CLW_WindowEpoch
 			WebView_RefuseUnavailable("Versions window", Err.Message)
-		return false
+		return
 	}
-	RequestCurrent := _Updater_RequestMayPublish(Request)
-	if WindowEpoch != _CLW_WindowEpoch || !IsSet(_CLW_Gui) || _CLW_Gui != g {
+	if WindowEpoch != _CLW_WindowEpoch {
 		CreatedController.Close()
 		LoggerInfo("Changelog", "Changelog opening cancelled after its window was closed or replaced.")
-		return false
+		return
 	}
-	if !RequestCurrent {
+	if !_Updater_RequestMayPublish(Request) {
 		CreatedController.Close()
-		if WindowEpoch == _CLW_WindowEpoch && IsSet(_CLW_Gui) && _CLW_Gui == g
-			_CLW_OnClose(g)
-		return false
+		_CLW_OnClose(g)
+		return
 	}
 	_CLW_Controller := CreatedController
 	_CLW_WebView := CreatedController.CoreWebView2
-	; This controller/webview pair is fresh — re-arm the Reset() guard so this
-	; session's close actually tears it down instead of short-circuiting on a flag
-	; left behind by an earlier _CLW_Reset() call.
-	_CLW_ResetDone := false
 
 	; Harden the webview — no devtools, no context menu, no status bar.
 	try {
@@ -291,16 +266,12 @@ _CLW_BuildWindow(Channel, Request) {
 	; exactly as ollama_webview.ahk does. Also inject repo config, the channel
 	; shown first and the subscribed one. A channel change reloads the driver,
 	; so the page asks the user to confirm before it requests one.
-	locales_url := _CLW_LocalesUrl()
-	locale_code := _I18nLocale
-	gh_owner    := UPDATER_GH_OWNER
-	gh_repo     := UPDATER_GH_REPO
-	session     := _CLW_BridgeSessionToken
-	seed := "window.__i18n_base='" . locales_url . "';"
-		. "window._i18n_locale='" . locale_code . "';"
+	session := _CLW_BridgeSessionToken
+	seed := "window.__i18n_base='" . _CLW_LocalesUrl() . "';"
+		. "window._i18n_locale='" . _I18nLocale . "';"
 		. ReadingPrefs_SeedScript()
-		. "window.__changelog_gh_owner='" . gh_owner . "';"
-		. "window.__changelog_gh_repo='"  . gh_repo  . "';"
+		. "window.__changelog_gh_owner='" . UPDATER_GH_OWNER . "';"
+		. "window.__changelog_gh_repo='"  . UPDATER_GH_REPO  . "';"
 		. "window.__changelog_channel="  . _CLW_JsStr(Channel)  . ";"
 		. "window.__subscribed_channel=" . _CLW_JsStr(UPDATER_CHANNEL) . ";"
 		. "window.__channel_switch_restarts=true;"
@@ -313,21 +284,18 @@ _CLW_BuildWindow(Channel, Request) {
 	html_url := _CLW_HtmlUrl()
 	; Bind immutable document/session provenance into this subscription. A stale
 	; controller callback cannot adopt the globals of a reopened changelog.
-	global _CLW_MsgSub := _CLW_WebView.WebMessageReceived(
+	_CLW_MsgSub := _CLW_WebView.WebMessageReceived(
 		_CLW_OnWebMessage.Bind(WindowEpoch, session, html_url))
-	try LoggerStart("Changelog", "Navigating to {1}…", html_url)
-	NavOk := false
-	try {
-		_CLW_WebView.Navigate(html_url)
-		NavOk := true
-	} catch as e {
-		try LoggerError("Changelog", "Navigate failed for {1}: {2}.", html_url, e.Message)
-	}
+	LoggerStart("Changelog", "Navigating to {1}…", html_url)
 	; Close the pair on both paths. The START above had no reachable SUCCESS
 	; anywhere in this file, so a Navigate that threw — swallowed by the bare try
 	; it used to sit in — looked exactly like one still in flight, forever.
-	if NavOk
-		try LoggerSuccess("Changelog", "Navigation issued for {1}.", html_url)
+	try {
+		_CLW_WebView.Navigate(html_url)
+		LoggerSuccess("Changelog", "Navigation issued for {1}.", html_url)
+	} catch as e {
+		LoggerError("Changelog", "Navigate failed for {1}: {2}.", html_url, e.Message)
+	}
 
 	; Fill the WebView2 to cover the entire window client area.
 	try _CLW_Controller.Fill()
@@ -353,31 +321,21 @@ _CLW_BuildWindow(Channel, Request) {
 /**
  * Evaluates JS in the WebView, queuing it until the page signals "ready".
  * @param {string} Js - JavaScript expression.
- * @param {object|integer} Context - Optional immutable fetch context.
+ * @param {object} Context - Optional immutable fetch context.
  */
-_CLW_Eval(Js, Context := 0, NotifyFn := 0) {
-	global _CLW_WebView, _CLW_Ready, _CLW_Queue, _CLW_WindowEpoch
+_CLW_Eval(Js, Context := unset) {
+	global _CLW_Ready, _CLW_Queue, _CLW_WindowEpoch
 	global UPDATER_REQUEST_POLICY_ALLOW
-	ShouldSchedule := false
-	AcceptWork := true
-	NeedsRequestTerminal := false
-	Request := 0
 	PreviousCritical := Critical("On")
 	try {
-		if IsObject(Context) {
-			Request := Context.HasProp("Request") ? Context.Request : 0
-			NeedsRequestTerminal := _Updater_RequestPolicy(Request) != UPDATER_REQUEST_POLICY_ALLOW
-			AcceptWork := !NeedsRequestTerminal && _CLW_RequestEpochIsCurrent(Context)
-		}
-
-		if AcceptWork {
-			Work := {
-				Js: Js,
-				WindowEpoch: _CLW_WindowEpoch,
-				RequestEpoch: IsObject(Context) ? Context.RequestEpoch : 0,
-				Request: Request
-			}
-			ShouldSchedule := _CLW_Ready && IsSet(_CLW_WebView)
+		NeedsRequestTerminal := IsSet(Context) && _Updater_RequestPolicy(Context.Request) != UPDATER_REQUEST_POLICY_ALLOW
+		if !NeedsRequestTerminal {
+			if IsSet(Context) && !_CLW_RequestEpochIsCurrent(Context)
+				return false
+			Work := IsSet(Context)
+				? {Js: Js, WindowEpoch: _CLW_WindowEpoch, RequestEpoch: Context.RequestEpoch, Request: Context.Request}
+				: {Js: Js, WindowEpoch: _CLW_WindowEpoch, RequestEpoch: 0}
+			ShouldSchedule := _CLW_Ready
 			if !ShouldSchedule {
 				_CLW_Queue.Push(Work)
 				; Cap the queue to avoid unbounded growth if the page never becomes ready.
@@ -389,12 +347,9 @@ _CLW_Eval(Js, Context := 0, NotifyFn := 0) {
 		Critical(PreviousCritical)
 	}
 	if NeedsRequestTerminal {
-		_Updater_RequestMayPublish(Request, , NotifyFn)
+		_Updater_RequestMayPublish(Context.Request)
 		return false
 	}
-	if !AcceptWork
-		return false
-
 	if ShouldSchedule {
 		; Run OUTSIDE the current call stack via a one-shot timer. ExecuteScript
 		; is ExecuteScriptAsync().await(), which spins a NESTED message loop;
@@ -414,44 +369,33 @@ _CLW_Eval(Js, Context := 0, NotifyFn := 0) {
  * the same nested-message-loop wedge _CLW_Eval's deferral avoids.
  * @param {object} Work - Script plus its bound window/request epochs.
  */
-_CLW_RunScript(Work, NotifyFn := 0) {
+_CLW_RunScript(Work) {
 	global _CLW_WebView
 	global UPDATER_REQUEST_POLICY_ALLOW
-	ShouldRun := false
-	NeedsRequestTerminal := false
-	Request := 0
 	PreviousCritical := Critical("On")
 	try {
-		if IsObject(Work) {
-			Request := Work.HasProp("Request") ? Work.Request : 0
-			if IsObject(Request)
-				NeedsRequestTerminal := _Updater_RequestPolicy(Request) != UPDATER_REQUEST_POLICY_ALLOW
-			ShouldRun := !NeedsRequestTerminal
-				&& _CLW_ScriptWorkEpochIsCurrent(Work)
-				&& IsSet(_CLW_WebView)
-			if ShouldRun {
-				; Capture the controller-owned WebView in the same atomic read that
-				; validates its session.  The COM call itself remains off-Critical.
-				WebView := _CLW_WebView
-			}
+		NeedsRequestTerminal := Work.HasProp("Request") && _Updater_RequestPolicy(Work.Request) != UPDATER_REQUEST_POLICY_ALLOW
+		if !NeedsRequestTerminal {
+			if !_CLW_ScriptWorkEpochIsCurrent(Work)
+				return
+			; Capture the controller-owned WebView in the same atomic read that
+			; validates its session.  The COM call itself remains off-Critical.
+			WebView := _CLW_WebView
 		}
 	} finally {
 		Critical(PreviousCritical)
 	}
-	if NeedsRequestTerminal {
-		_Updater_RequestMayPublish(Request, , NotifyFn)
-		return
-	}
-	if !ShouldRun
-		return
-	WebView_RunScriptAsync(WebView, Work.Js, "Changelog")
+	if NeedsRequestTerminal
+		_Updater_RequestMayPublish(Work.Request)
+	else
+		WebView_RunScriptAsync(WebView, Work.Js, "Changelog")
 }
 
 /**
  * Flushes all queued JS calls now that the page is ready.
  */
 _CLW_FlushQueue(ExpectedWindowEpoch, OnlyIfUnready := false) {
-	global _CLW_WindowEpoch, _CLW_Ready, _CLW_Queue, _CLW_WebView
+	global _CLW_WindowEpoch, _CLW_Ready, _CLW_Queue
 	PreviousCritical := Critical("On")
 	try {
 		if ExpectedWindowEpoch != _CLW_WindowEpoch
@@ -482,21 +426,12 @@ _CLW_FlushQueue(ExpectedWindowEpoch, OnlyIfUnready := false) {
  * through this one for the same reason.
  */
 _CLW_OnPageReady(ExpectedWindowEpoch, OnlyIfUnready := false) {
-	global _CLW_WindowEpoch, _CLW_Channel, _CLW_Request
+	global _CLW_Channel, _CLW_Request
 	if !_CLW_FlushQueue(ExpectedWindowEpoch, OnlyIfUnready)
 		return false
-	PreviousCritical := Critical("On")
-	try {
-		if ExpectedWindowEpoch != _CLW_WindowEpoch
-			return false
-		Channel := _CLW_Channel
-		Request := IsSet(_CLW_Request) ? _CLW_Request : 0
-	} finally {
-		Critical(PreviousCritical)
-	}
 	; Kick off the first fetch from AHK so the page receives data immediately.
-	if IsObject(Request) && _Updater_RequestMayPublish(Request)
-		return _CLW_FetchAndInject(Channel, Request, ExpectedWindowEpoch)
+	if IsSet(_CLW_Request)
+		_CLW_FetchAndInject(_CLW_Channel, _CLW_Request, ExpectedWindowEpoch)
 	return true
 }
 
@@ -505,10 +440,8 @@ _CLW_OnPageReady(ExpectedWindowEpoch, OnlyIfUnready := false) {
  * postMessage from JS never arrives (e.g. navigation error).
  */
 _CLW_SafetyFlush(ExpectedWindowEpoch) {
-	if !_CLW_OnPageReady(ExpectedWindowEpoch, true)
-		return false
-	try LoggerWarn("Changelog", "No 'ready' message from the page after the safety delay — flushing and fetching anyway.")
-	return true
+	if _CLW_OnPageReady(ExpectedWindowEpoch, true)
+		LoggerWarn("Changelog", "No 'ready' message from the page after the safety delay — flushing and fetching anyway.")
 }
 
 /**
@@ -534,28 +467,21 @@ _CLW_OnWebMessage(ExpectedWindowEpoch, ExpectedSession, ExpectedSource, Handler,
 	; Capture entry-time pause provenance before the COM read can pump messages.
 	Envelope := _Updater_ReadManualBridgeMessage(
 		() => Args.TryGetWebMessageAsString())
-	if (!IsObject(Envelope) or !Envelope.Ok)
+	if !Envelope.Ok
 		return
 	if !_CLW_BridgeSessionIsCurrent(ExpectedWindowEpoch, ExpectedSession)
 		return
 	Request := Envelope.Request
-	Msg := Envelope.Message
 	; Try to parse as JSON action payload.
-	try Payload := JsonParse(Msg)
-	if !IsSet(Payload)
+	try Payload := JsonParse(Envelope.Message)
+	catch
 		return
-	if !IsObject(Payload)
+	if !(Payload is Map)
 		return
-	if !Payload.Has("session") || !(Payload["session"] is String) {
+	if !Payload.Has("session") || Payload["session"] !== ExpectedSession {
 		_CLW_ReportRejectedBridgeMessage()
 		return
 	}
-	if Payload["session"] !== ExpectedSession {
-		_CLW_ReportRejectedBridgeMessage()
-		return
-	}
-	if !_CLW_BridgeSessionIsCurrent(ExpectedWindowEpoch, ExpectedSession)
-		return
 
 	Action := Payload.Has("action") ? Payload["action"] : ""
 	; Page-lifecycle signals are deliberately NOT pause-gated. The exact source
@@ -572,7 +498,7 @@ _CLW_OnWebMessage(ExpectedWindowEpoch, ExpectedSession, ExpectedSource, Handler,
 	if (Action == "fetch") {
 		Ch := Payload.Has("channel") ? Payload["channel"] : _CLW_Channel
 		if !UpdateChannels_IsKnown(Ch) {
-			try LoggerWarn("Changelog", "Refused a fetch for a channel outside the registry.")
+			LoggerWarn("Changelog", "Refused a fetch for a channel outside the registry.")
 			return
 		}
 		_CLW_Channel := Ch
@@ -585,8 +511,7 @@ _CLW_OnWebMessage(ExpectedWindowEpoch, ExpectedSession, ExpectedSource, Handler,
 			LoggerWarn("ExternalUrl", "Refusing external URL: only absolute HTTP and HTTPS URLs are allowed.")
 			return
 		}
-		if (Url != "")
-			_Updater_OpenManualUrl(() => Url, Request)
+		_Updater_OpenManualUrl(() => Url, Request)
 	} else if (Action == "install_release") {
 		; Only this click installs a chosen release: nothing else calls the sequence.
 		Tag := (Payload.Has("tag") && Payload["tag"] is String) ? Payload["tag"] : ""
@@ -611,23 +536,16 @@ _CLW_OnWebMessage(ExpectedWindowEpoch, ExpectedSession, ExpectedSource, Handler,
  * @param {func} EvalFn - Test seam replacing _CLW_Eval.
  * @returns {boolean} Whether the channel owner accepted the change.
  */
-_CLW_SubscribeChannel(Channel, Request, SetChannelFn := 0, EvalFn := 0) {
+_CLW_SubscribeChannel(Channel, Request, SetChannelFn := Updater_SetChannel, EvalFn := _CLW_Eval) {
 	global UPDATER_CHANNEL
 	Accepted := false
 	if (Channel is String) && UpdateChannels_IsKnown(Channel) {
-		Accepted := IsObject(SetChannelFn)
-			? SetChannelFn.Call(Channel, Request)
-			: Updater_SetChannel(Channel, Request)
+		Accepted := SetChannelFn.Call(Channel, Request) == true
 	} else {
-		try LoggerWarn("Changelog", "Refused a subscription to a channel outside the registry.")
+		LoggerWarn("Changelog", "Refused a subscription to a channel outside the registry.")
 	}
-	Accepted := Accepted == true
-	Script := "setSubscribedChannel(" . _CLW_JsStr(Accepted ? Channel : UPDATER_CHANNEL) . ","
-		. (Accepted ? "true" : "false") . ")"
-	if IsObject(EvalFn)
-		EvalFn.Call(Script)
-	else
-		_CLW_Eval(Script)
+	EvalFn.Call("setSubscribedChannel(" . _CLW_JsStr(Accepted ? Channel : UPDATER_CHANNEL) . ","
+		. (Accepted ? "true" : "false") . ")")
 	return Accepted
 }
 
@@ -646,38 +564,29 @@ _CLW_SubscribeChannel(Channel, Request, SetChannelFn := 0, EvalFn := 0) {
  * Defers to next message-loop tick; every network phase stays off the AHK thread.
  * @param {string} Channel - Registry channel id.
  */
-_CLW_FetchAndInject(Channel, Request := unset, ExpectedWindowEpoch := 0) {
-	global UPDATER_REQUEST_ORIGIN_MANUAL
-	if !IsSet(Request)
-		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
+_CLW_FetchAndInject(Channel, Request, ExpectedWindowEpoch := 0) {
 	if !_Updater_RequestMayPublish(Request)
-		return false
-	Context := _CLW_BeginFetchRequest(Channel, Request, ExpectedWindowEpoch)
-	if !IsObject(Context)
-		return false
+		return
 	; Defer to a fresh call stack so the WebMessage callback returns immediately.
-	SetTimer(_CLW_DoFetch.Bind(Context), -1)
-	return true
+	if Context := _CLW_BeginFetchRequest(Channel, Request, ExpectedWindowEpoch)
+		SetTimer(_CLW_DoFetch.Bind(Context), -1)
 }
 
-_CLW_DoFetch(Context, Port := 0) {
+_CLW_DoFetch(Context, Port := Map()) {
 	SourceStart := A_TickCount
 	global CHANGELOG_SOURCE_TIMEOUT_MS, CHANGELOG_CONNECT_TIMEOUT_MS
 	global UPDATER_HTTP_RESOLVE_TIMEOUT_MS
 	if !_CLW_RequestIsCurrent(Context)
 		return
-	Channel := Context.Channel
 	Url := _CLW_SourceUrl(Context.Stage)
-	Req := 0
 	try {
-		CreateFn := Port is Map ? Port.Get("create_http", 0) : 0
-		Req := IsObject(CreateFn) ? CreateFn.Call() : CurlAsyncRequest()
+		Req := Port.Has("create_http") ? Port["create_http"].Call() : CurlAsyncRequest()
 		; Publish immediately after construction, before any effect can reenter.
 		if !_CLW_RegisterActiveRequest(Context, Req) {
 			_CLW_AbortRequest(Req)
 			return
 		}
-		Req.SetManagedRouting(Port is Map ? Port.Get("managed_settings", 0) : 0,
+		Req.SetManagedRouting(Port.Get("managed_settings", 0),
 			() => _CLW_ManagedOwnerCurrent(Context))
 		Req.SetDeadline(SourceStart, CHANGELOG_SOURCE_TIMEOUT_MS)
 		Req.Open("GET", Url, true)
@@ -687,36 +596,23 @@ _CLW_DoFetch(Context, Port := 0) {
 		Req.SetTimeouts(UPDATER_HTTP_RESOLVE_TIMEOUT_MS,
 			CHANGELOG_CONNECT_TIMEOUT_MS - UPDATER_HTTP_RESOLVE_TIMEOUT_MS, 0,
 			CHANGELOG_SOURCE_TIMEOUT_MS - CHANGELOG_CONNECT_TIMEOUT_MS)
-		if !_CLW_RequestIsCurrent(Context) {
+		Sent := Req.Send()
+	} catch
+		Sent := false
+	if !Sent {
+		if IsSet(Req)
 			_CLW_AbortRequest(Req)
-			_CLW_ReleaseActiveRequest(Context)
-			return
-		}
-		if !Req.Send()
-			throw Error("The exact managed Versions request refused dispatch.")
-	} catch as Err {
-		_CLW_AbortRequest(Req)
 		_CLW_ReleaseActiveRequest(Context)
-		if !_CLW_RequestIsCurrent(Context)
-			return
-		_CLW_SourceFailed(Context, 0, "managed dispatch refused")
+		if _CLW_RequestIsCurrent(Context)
+			_CLW_SourceFailed(Context, 0, "managed dispatch refused")
 		return
 	}
-	if !_CLW_RequestIsCurrent(Context) {
-		_CLW_AbortRequest(Req)
-		_CLW_ReleaseActiveRequest(Context)
-		return
-	}
-	PollFn := Port is Map ? Port.Get("poll", 0) : 0
-	if IsObject(PollFn)
-		PollFn.Call(Req, Context, 0)
-	else
-		_CLW_PollFetch(Req, Context, 0)
+	Port.Get("poll", _CLW_PollFetch).Call(Req, Context, 0)
 }
 
 _CLW_ManagedOwnerCurrent(Context) {
 	global UPDATER_REQUEST_POLICY_ALLOW
-	return _CLW_RequestEpochIsCurrent(Context) && IsObject(Context) && Context.HasProp("Request")
+	return _CLW_RequestEpochIsCurrent(Context)
 		&& _Updater_RequestPolicy(Context.Request) == UPDATER_REQUEST_POLICY_ALLOW
 }
 
@@ -757,7 +653,7 @@ _CLW_SourceFailed(Context, Status, Reason) {
 	if (Context.Stage == "api") {
 		; Expected without a token (HTTP 403 rate limit): the feed serves the
 		; list, and only exhausted sources are a warning.
-		try LoggerInfo("Changelog", "GitHub API release list failed ({1}); trying the Atom feed (channel={2}).",
+		LoggerInfo("Changelog", "GitHub API release list failed ({1}); trying the Atom feed (channel={2}).",
 			Reason, Channel)
 		Feed := {
 			WindowEpoch: Context.WindowEpoch,
@@ -778,10 +674,10 @@ _CLW_SourceFailed(Context, Status, Reason) {
 	; A rate limit is GitHub answering: only an unanswered feed proves the
 	; network missing, as in the shared Lua owner (release_sources.lua)
 	if (!RateLimited && _CLW_NetworkOffline(Context)) {
-		try LoggerInfo("Changelog", "Release sources unreachable, the network is offline (cause {1}): API ({2}), Atom feed ({3}) (channel={4}).",
+		LoggerInfo("Changelog", "Release sources unreachable, the network is offline (cause {1}): API ({2}), Atom feed ({3}) (channel={4}).",
 			Context.NetworkReport["cause"], Context.ApiFailure, Reason, Channel)
 	} else {
-		try LoggerWarn("Changelog", "Release sources exhausted: API failed ({1}), Atom feed failed ({2}) (channel={3}).",
+		LoggerWarn("Changelog", "Release sources exhausted: API failed ({1}), Atom feed failed ({2}) (channel={3}).",
 			Context.ApiFailure, Reason, Channel)
 	}
 	global _CLW_LastList := 0
@@ -819,9 +715,7 @@ _CLW_PollFetch(Req, Context, Polls) {
 	}
 	Channel := Context.Channel
 
-	ready  := false
 	failed := false
-	Reason := ""
 	try {
 		ready := Req.WaitForResponse(0)
 	} catch as Err {
@@ -875,10 +769,10 @@ _CLW_PollFetch(Req, Context, Polls) {
 		; An offline PC is no fault (maintainer report 2026-12-18): INFO keeps the
 		; errors file for real failures.
 		if (_CLW_NetworkOffline(Context)) {
-			try LoggerInfo("Changelog", "Release source {1} returned HTTP {2}, the network is offline: {3} (channel={4}).",
+			LoggerInfo("Changelog", "Release source {1} returned HTTP {2}, the network is offline: {3} (channel={4}).",
 				Context.Stage, Status, Reason, Channel)
 		} else {
-			try LoggerWarn("Changelog", "Release source {1} returned HTTP {2}: {3} (channel={4}).",
+			LoggerWarn("Changelog", "Release source {1} returned HTTP {2}: {3} (channel={4}).",
 				Context.Stage, Status, Reason, Channel)
 		}
 		_CLW_SourceFailed(Context, Status, Reason)
@@ -891,12 +785,12 @@ _CLW_PollFetch(Req, Context, Polls) {
 	global _CLW_LastList := Map("kind", Context.Stage == "feed" ? "feed" : "json", "json", Json,
 		"request_epoch", Context.RequestEpoch)
 	if (Context.Stage == "feed") {
-		try LoggerDone("Changelog", "Injecting releases from the Atom feed (channel={1}; API failed: {2})…",
+		LoggerDone("Changelog", "Injecting releases from the Atom feed (channel={1}; API failed: {2})…",
 			Channel, Context.ApiFailure)
 		_CLW_Eval("injectReleasesFeed(" . _CLW_JsStr(Json) . "," . _CLW_JsStr(Channel) . ")", Context)
 		return
 	}
-	try LoggerDone("Changelog", "Injecting releases from the GitHub API (channel={1})…", Channel)
+	LoggerDone("Changelog", "Injecting releases from the GitHub API (channel={1})…", Channel)
 	_CLW_Eval("injectReleasesJson(" . _CLW_JsStr(Json) . "," . _CLW_JsStr(Channel) . ")", Context)
 }
 
@@ -923,7 +817,7 @@ _CLW_InstallSeed() {
 			BackupJson := ReleaseInstall_MessageJson(Map("id", Latest["id"],
 				"created_at", Latest["created_at"], "tag", Latest["tag"]))
 	} catch as Err {
-		try LoggerError("Changelog", "The restorable configuration backup could not be read: {1}.", Err.Message)
+		LoggerError("Changelog", "The restorable configuration backup could not be read: {1}.", Err.Message)
 	}
 	return "window.__installed_version=" . _CLW_JsStr(Updater_CurrentVersion()) . ";"
 		. "window.__install_blocked_key=" . _CLW_JsStr(_CLW_InstallBlocked()) . ";"
@@ -970,9 +864,8 @@ _CLW_InstallDeps(Request) {
 _CLW_ManagedFailureCurrent(Current) {
 	global _CLW_LastList, _CLW_RequestEpoch
 	Owner := Current["native_owner"]
-	return Owner is Map && IsObject(Owner["list"]) && (_CLW_LastList is Map)
-		&& _CLW_LastList.Get("request_epoch", 0) == _CLW_RequestEpoch
-		&& ObjPtr(Owner["list"]) == ObjPtr(_CLW_LastList)
+	return _CLW_LastList is Map && Owner["list"] == _CLW_LastList
+		&& _CLW_LastList["request_epoch"] == _CLW_RequestEpoch
 		&& _CLW_BridgeSessionIsCurrent(Owner["window_epoch"], Owner["session"])
 		&& _Updater_ManagedFailureOwnerIsCurrent(Current["stage_owner"])
 }
@@ -990,7 +883,7 @@ _CLW_RetryUpdatePath(Owner, Observer) {
  */
 _CLW_ReleaseAsset(Release) {
 	global BUNDLE_RELEASE_ASSET
-	if Release.HasProp("FeedOnly") && Release.FeedOnly == true {
+	if Release.HasProp("FeedOnly") && Release.FeedOnly {
 		Url := AssetSignature_FeedAssetUrl(BUNDLE_RELEASE_ASSET, Release.Tag)
 		return Url == "" ? 0 : {Url: Url}
 	}
@@ -1005,18 +898,16 @@ _CLW_ReleaseAsset(Release) {
  * key every row keeps the no-details refusal.
  * @param {string} Tag
  * @param {string} Channel - Registry channel on screen, posted by the page.
- * @param {Func|Integer} AvailableFn - Replaces the signing-key probe (tests only).
+ * @param {Func} AvailableFn - Replaces the signing-key probe (tests only).
  * @returns {Map} Map("release", Release) or Map("reason", page locale key).
  */
-_CLW_FindFeedRelease(Tag, Channel, AvailableFn := 0) {
+_CLW_FindFeedRelease(Tag, Channel, AvailableFn := AssetSignature_FeedInstallAvailable) {
 	global _CLW_LastList, RELEASE_INSTALL_REASONS, UPDATER_GH_OWNER, UPDATER_GH_REPO
-	if !(IsObject(AvailableFn) ? AvailableFn.Call() : AssetSignature_FeedInstallAvailable())
+	if !AvailableFn.Call()
 		return Map("reason", RELEASE_INSTALL_REASONS["no_details"])
-	if !(Channel is String) || Channel == "" || UpdateChannels_ForTag(Tag) == ""
+	if Channel == "" || UpdateChannels_ForTag(Tag) == ""
 		return Map("reason", RELEASE_INSTALL_REASONS["unknown_release"])
-	List := _Updater_ParseReleaseFeed(_CLW_LastList["json"], UPDATER_GH_OWNER, UPDATER_GH_REPO, &Detail)
-	if (List == "")
-		return Map("reason", RELEASE_INSTALL_REASONS["unknown_release"])
+	List := _Updater_ParseReleaseFeed(_CLW_LastList["json"], UPDATER_GH_OWNER, UPDATER_GH_REPO)
 	Wanted := _Updater_NormalizeTag(Tag)
 	Listed := false
 	for _, Row in Updater_ParseReleasesList(List)
@@ -1025,14 +916,13 @@ _CLW_FindFeedRelease(Tag, Channel, AvailableFn := 0) {
 	if !Listed
 		return Map("reason", RELEASE_INSTALL_REASONS["unknown_release"])
 	Newest := _Updater_SelectChannelRelease(List, Channel, _Updater_ReleaseListIndex(List), true)
-	NewestTag := (Newest is String && Newest != "") ? Updater_ParseTagName(Newest) : ""
-	if (NewestTag == "" || _Updater_NormalizeTag(NewestTag) != Wanted
+	NewestTag := Updater_ParseTagName(Newest)
+	if (_Updater_NormalizeTag(NewestTag) != Wanted
 			|| !UpdateChannels_ShouldOffer(NewestTag, Updater_CurrentVersion(), Channel, _Updater_InstalledChannel()))
 		return Map("reason", RELEASE_INSTALL_REASONS["feed_not_newest"])
-	try LoggerInfo("Changelog", "Release {1} is the newest of channel {2} in the public feed: it installs only once its detached signature verifies.",
+	LoggerInfo("Changelog", "Release {1} is the newest of channel {2} in the public feed: it installs only once its detached signature verifies.",
 		NewestTag, Channel)
-	return Map("release", {Tag: NewestTag, RawJson: Newest, FeedOnly: true, Body: "",
-		HtmlUrl: "", PublishedAt: "", Prerelease: false})
+	return Map("release", {Tag: NewestTag, RawJson: Newest, FeedOnly: true})
 }
 
 /**
@@ -1043,7 +933,7 @@ _CLW_FindFeedRelease(Tag, Channel, AvailableFn := 0) {
  */
 _CLW_FindRelease(Tag, Channel := "") {
 	global _CLW_LastList, _CLW_RequestEpoch, RELEASE_INSTALL_REASONS
-	if !(_CLW_LastList is Map) || _CLW_LastList.Get("request_epoch", 0) != _CLW_RequestEpoch
+	if !(_CLW_LastList is Map) || _CLW_LastList["request_epoch"] != _CLW_RequestEpoch
 		return Map("reason", RELEASE_INSTALL_REASONS["unknown_release"])
 	; The Atom feed carries no asset list and no digest.
 	if (_CLW_LastList["kind"] != "json")
@@ -1067,8 +957,6 @@ _CLW_FindRelease(Tag, Channel := "") {
  */
 _CLW_StartUpdatePath(Release, Observer, Request) {
 	Admission := _Updater_AdmitInstallObserver(Release, Observer, Request)
-	if !(Admission is Map)
-		return false
 	Started := false
 	try {
 		Started := Updater_DownloadAndInstall(Release, Request) == true
@@ -1105,8 +993,8 @@ _CLW_RestoreBackup(Id) {
 		return false
 	}
 	Bundle := ConfigWriteAcquireLifecycleBundle()
-	if !(Bundle is Object) {
-		try LoggerError("Changelog", "Configuration restore refused because another configuration transaction owns admission.")
+	if !IsObject(Bundle) {
+		LoggerError("Changelog", "Configuration restore refused because another configuration transaction owns admission.")
 		_CLW_RestoreReportFailure()
 		return false
 	}
@@ -1115,7 +1003,7 @@ _CLW_RestoreBackup(Id) {
 		; The pre-restore backup must include every earlier accepted RAM edit.
 		; Keep the same terminal barrier until its replacement process takes over.
 		if !_ConfigFullSaveSettleTerminal(Bundle) {
-			try LoggerError("Changelog", "Configuration restore refused because an earlier accepted full save remains non-durable.")
+			LoggerError("Changelog", "Configuration restore refused because an earlier accepted full save remains non-durable.")
 			_CLW_RestoreReportFailure()
 			return false
 		}
@@ -1140,7 +1028,7 @@ _CLW_RestoreBackup(Id) {
 		try Armed := TimerArmOneShotMs(_CLW_ReloadRestoredConfiguration.Bind(Attempt), 400)
 		catch as Err {
 			if Attempt.state == "handed_off" {
-				try LoggerWarn("Changelog", "The restore timer raised after its exact reload handoff: {1}.", Err.Message)
+				LoggerWarn("Changelog", "The restore timer raised after its exact reload handoff: {1}.", Err.Message)
 				return true
 			}
 			_CLW_RestoreReloadRefused(Attempt, "The restore reload timer failed: " . Err.Message)
@@ -1148,13 +1036,13 @@ _CLW_RestoreBackup(Id) {
 		}
 		if Attempt.state == "handed_off"
 			return true
-		if !((Armed is Integer) && Armed == 1) {
+		if (Armed != 1) {
 			_CLW_RestoreReloadRefused(Attempt, "The restore reload timer did not acknowledge admission.")
 			return false
 		}
 		return Attempt.state == "waiting"
 	} catch as Err {
-		try LoggerError("Changelog", "Configuration restore raised: {1}.", Err.Message)
+		LoggerError("Changelog", "Configuration restore raised: {1}.", Err.Message)
 		_CLW_RestoreReportFailure(Attempt.pre_path)
 		return false
 	} finally {
@@ -1183,7 +1071,7 @@ _CLW_ReloadRestoredConfiguration(Attempt, *) {
 	} finally Critical(PreviousCritical)
 	if !_ConfigWriteTerminalOwnsExact(Attempt.bundle, Attempt.path) {
 		Attempt.state := "retired"
-		try LoggerWarn("Changelog", "A queued restore reload no longer owns its exact terminal bundle.")
+		LoggerWarn("Changelog", "A queued restore reload no longer owns its exact terminal bundle.")
 		return false
 	}
 	try Accepted := ReloadPreservingSuspend(0, Attempt.bundle, _CLW_RestoreReloadRefused.Bind(Attempt))
@@ -1191,7 +1079,7 @@ _CLW_ReloadRestoredConfiguration(Attempt, *) {
 		_CLW_RestoreReloadRefused(Attempt, "The restored configuration reload raised: " . Err.Message)
 		return false
 	}
-	if !((Accepted is Integer) && Accepted == 1) {
+	if (Accepted != 1) {
 		_CLW_RestoreReloadRefused(Attempt, "The restored configuration reload was refused before handoff.")
 		return false
 	}
@@ -1205,24 +1093,22 @@ _CLW_ReloadRestoredConfiguration(Attempt, *) {
 
 /** Keeps restored disk authoritative when the live old runtime survives. */
 _CLW_RestoreReloadRefused(Attempt, Reason) {
-	Stale := false
 	PreviousCritical := Critical("On")
 	try {
 		if Attempt.state == "refused"
 			return false
-		if !_ConfigWriteTerminalOwnsExact(Attempt.bundle, Attempt.path)
-			Stale := true
-		else {
+		Stale := !_ConfigWriteTerminalOwnsExact(Attempt.bundle, Attempt.path)
+		if !Stale {
 			if !ConfigTransitionRetainBarrier(Attempt.bundle)
 				throw Error("The restored configuration terminal barrier could not be retained.")
 			Attempt.state := "refused"
 		}
 	} finally Critical(PreviousCritical)
 	if Stale {
-		try LoggerDebug("Changelog", "A stale restore refusal cannot retain another configuration transition.")
+		LoggerDebug("Changelog", "A stale restore refusal cannot retain another configuration transition.")
 		return false
 	}
-	try LoggerError("Changelog", "The restored configuration remains protected until Reload or Exit succeeds ({1}).", Reason)
+	LoggerError("Changelog", "The restored configuration remains protected until Reload or Exit succeeds ({1}).", Reason)
 	try _CLW_RestoreReportFailure(Attempt.pre_path)
 	finally ReloadRefusedNotify()
 	return true
@@ -1250,43 +1136,29 @@ _CLW_NewBridgeSessionToken() {
 }
 
 _CLW_BridgeSourceMatches(Args, ExpectedSource) {
-	if !(ExpectedSource is String) || ExpectedSource == ""
-		return false
 	try Source := Args.Source
-	catch {
+	catch
 		return false
-	}
-	return (Source is String) && Source == ExpectedSource
+	return Source == ExpectedSource
 }
 
 _CLW_BridgeSessionIsCurrent(ExpectedWindowEpoch, ExpectedSession) {
 	global _CLW_WindowEpoch, _CLW_BridgeSessionToken
-	PreviousCritical := Critical("On")
-	try {
-		return Type(ExpectedWindowEpoch) == "Integer"
-			&& ExpectedWindowEpoch == _CLW_WindowEpoch
-			&& ExpectedSession is String
-			&& ExpectedSession != ""
-			&& ExpectedSession == _CLW_BridgeSessionToken
-	} finally {
-		Critical(PreviousCritical)
-	}
+	return ExpectedWindowEpoch == _CLW_WindowEpoch && ExpectedSession != ""
+		&& ExpectedSession == _CLW_BridgeSessionToken
 }
 
 _CLW_ReportRejectedBridgeMessage() {
 	global _CLW_BridgeRejectionReported
-	ShouldLog := false
 	PreviousCritical := Critical("On")
 	try {
-		if !_CLW_BridgeRejectionReported {
-			_CLW_BridgeRejectionReported := true
-			ShouldLog := true
-		}
+		if _CLW_BridgeRejectionReported
+			return
+		_CLW_BridgeRejectionReported := true
 	} finally {
 		Critical(PreviousCritical)
 	}
-	if ShouldLog
-		try LoggerWarn("Changelog", "Rejected a bridge message with invalid document/session provenance.")
+	LoggerWarn("Changelog", "Rejected a bridge message with invalid document/session provenance.")
 }
 
 /**
@@ -1298,7 +1170,6 @@ _CLW_BeginWindowSession() {
 	global _CLW_ActiveRequest, _CLW_ActiveRequestEpoch
 	global _CLW_BridgeSessionToken, _CLW_BridgeRejectionReported
 	NewSession := _CLW_NewBridgeSessionToken()
-	OldRequest := 0
 	PreviousCritical := Critical("On")
 	try {
 		_CLW_ResetDone := false
@@ -1338,7 +1209,6 @@ _CLW_BeginFetchRequest(Channel, Request := unset, ExpectedWindowEpoch := 0) {
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
 	if !_Updater_RequestContextValid(Request)
 		throw TypeError("Invalid changelog updater request provenance")
-	OldRequest := 0
 	PreviousCritical := Critical("On")
 	try {
 		if ExpectedWindowEpoch && ExpectedWindowEpoch != _CLW_WindowEpoch
@@ -1364,51 +1234,28 @@ _CLW_BeginFetchRequest(Channel, Request := unset, ExpectedWindowEpoch := 0) {
 }
 
 _CLW_RequestIsCurrent(Context) {
-	if (!IsObject(Context) or !Context.HasProp("Request")
-			or !_Updater_RequestMayPublish(Context.Request))
-		return false
-	return _CLW_RequestEpochIsCurrent(Context)
-}
-
-_CLW_ScriptWorkIsCurrent(Work) {
-	if !IsObject(Work)
-		return false
-	if (Work.HasProp("Request") and IsObject(Work.Request)
-			and !_Updater_RequestMayPublish(Work.Request))
-		return false
-	return _CLW_ScriptWorkEpochIsCurrent(Work)
+	return _Updater_RequestMayPublish(Context.Request) && _CLW_RequestEpochIsCurrent(Context)
 }
 
 ; Epoch-only predicates are safe under a caller's short Critical transaction.
 ; Pause terminals and logging stay in the side-effecting wrappers above.
 _CLW_RequestEpochIsCurrent(Context) {
 	global _CLW_WindowEpoch, _CLW_RequestEpoch
-	if (!IsObject(Context)
-			or !Context.HasProp("WindowEpoch")
-			or !Context.HasProp("RequestEpoch"))
-		return false
 	return Context.WindowEpoch == _CLW_WindowEpoch
 		&& Context.RequestEpoch == _CLW_RequestEpoch
 }
 
 _CLW_ScriptWorkEpochIsCurrent(Work) {
 	global _CLW_WindowEpoch, _CLW_RequestEpoch
-	if (!IsObject(Work)
-			or !Work.HasProp("WindowEpoch")
-			or !Work.HasProp("RequestEpoch"))
-		return false
-	if (Work.WindowEpoch != _CLW_WindowEpoch)
-		return false
-	return Work.RequestEpoch == 0 || Work.RequestEpoch == _CLW_RequestEpoch
+	return Work.WindowEpoch == _CLW_WindowEpoch
+		&& (Work.RequestEpoch == 0 || Work.RequestEpoch == _CLW_RequestEpoch)
 }
 
 _CLW_RegisterActiveRequest(Context, Request) {
-	global _CLW_WindowEpoch, _CLW_RequestEpoch
 	global _CLW_ActiveRequest, _CLW_ActiveRequestEpoch
 	PreviousCritical := Critical("On")
 	try {
-		if (Context.WindowEpoch != _CLW_WindowEpoch
-				|| Context.RequestEpoch != _CLW_RequestEpoch)
+		if !_CLW_RequestEpochIsCurrent(Context)
 			return false
 		_CLW_ActiveRequest := Request
 		_CLW_ActiveRequestEpoch := Context.RequestEpoch
@@ -1422,7 +1269,7 @@ _CLW_ReleaseActiveRequest(Context) {
 	global _CLW_ActiveRequest, _CLW_ActiveRequestEpoch
 	PreviousCritical := Critical("On")
 	try {
-		if (IsObject(Context) && _CLW_ActiveRequestEpoch == Context.RequestEpoch) {
+		if (_CLW_ActiveRequestEpoch == Context.RequestEpoch) {
 			_CLW_ActiveRequest := 0
 			_CLW_ActiveRequestEpoch := 0
 		}
@@ -1465,8 +1312,7 @@ _CLW_I18nApplyScript() {
 	global _SharedDir, _I18nLocale
 	json_path := _SharedDir . "\core\i18n\data\locales\" . _I18nLocale . ".json"
 	json_str  := "{}"
-	if FileExist(json_path)
-		try json_str := FileRead(json_path, "UTF-8")
+	try json_str := FileRead(json_path, "UTF-8")
 	return "window._i18n_strings=" . json_str
 		. ";if(typeof window.i18n_apply==='function')window.i18n_apply(window._i18n_strings);"
 }
@@ -1483,19 +1329,16 @@ _CLW_JsStr(s) {
 /**
  * Resets all module-level state after window close.
  */
-_CLW_Reset(ExpectedGui := unset, ExpectedWindowEpoch := unset, &RetiredEpoch := 0) {
+_CLW_Reset(ExpectedGui := unset, &RetiredEpoch := 0) {
 	global _CLW_Gui, _CLW_WebView, _CLW_Controller, _CLW_MsgSub, _CLW_Ready, _CLW_Queue, _CLW_ResetDone
 	global _CLW_Request, _CLW_WindowEpoch, _CLW_RequestEpoch
 	global _CLW_ActiveRequest, _CLW_ActiveRequestEpoch
 	global _CLW_BridgeSessionToken, _CLW_BridgeRejectionReported
-	RetiredEpoch := 0
 	PreviousCritical := Critical("On")
 	try {
 		if _CLW_ResetDone
 			return 0
 		if IsSet(ExpectedGui) && (!IsSet(_CLW_Gui) || _CLW_Gui != ExpectedGui)
-			return 0
-		if IsSet(ExpectedWindowEpoch) && ExpectedWindowEpoch != _CLW_WindowEpoch
 			return 0
 		; Keep every old strong reference alive through the RAM-only detach.
 		; Subscription destruction, HTTP abort and controller Close may all reenter.
@@ -1503,8 +1346,6 @@ _CLW_Reset(ExpectedGui := unset, ExpectedWindowEpoch := unset, &RetiredEpoch := 
 		SavedWebView := IsSet(_CLW_WebView) ? _CLW_WebView : 0
 		SavedController := IsSet(_CLW_Controller) ? _CLW_Controller : 0
 		SavedSubscription := IsSet(_CLW_MsgSub) ? _CLW_MsgSub : 0
-		SavedRequest := IsSet(_CLW_Request) ? _CLW_Request : 0
-		SavedQueue := _CLW_Queue
 		SavedActiveRequest := _CLW_ActiveRequest
 		_CLW_ResetDone := true
 		_CLW_WindowEpoch += 1
@@ -1524,7 +1365,7 @@ _CLW_Reset(ExpectedGui := unset, ExpectedWindowEpoch := unset, &RetiredEpoch := 
 	} finally Critical(PreviousCritical)
 	_CLW_AbortRequest(SavedActiveRequest)
 	; Unsubscribe while this exact old controller is still alive.
-	try SavedSubscription := unset
+	SavedSubscription := unset
 	if SavedController
 		try SavedController.Close()
 	return SavedGui
@@ -1543,11 +1384,8 @@ _CLW_Reset(ExpectedGui := unset, ExpectedWindowEpoch := unset, &RetiredEpoch := 
 _CLW_OnClose(GuiObj := unset, *) {
 	; Native Close/Escape supplies its originating Gui. A delayed event from A
 	; must never claim the replacement B published by a teardown callout.
-	SavedGui := IsSet(GuiObj) ? _CLW_Reset(GuiObj) : _CLW_Reset()
-	try {
-		if SavedGui
-			SavedGui.Destroy()
-	}
+	if SavedGui := _CLW_Reset(GuiObj?)
+		try SavedGui.Destroy()
 }
 
 _CLW_OnResize(GuiObj, MinMax, Width, Height) {

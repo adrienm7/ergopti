@@ -12,9 +12,12 @@
 
 class ManagedDownloadFailureSession {
 	static Counter := 0
+	; The page compares these numbers as JavaScript numbers: above this one two
+	; different sessions or failures could read as equal.
+	static LARGEST_PAGE_INTEGER := 9007199254740991
+	; Moves at every publication and retirement: it alone names the failure held.
 	Epoch := 0
 	Owner := 0
-	Receipt := 0
 	Report := 0
 	IsCurrentFn := 0
 	RetryFn := 0
@@ -23,7 +26,7 @@ class ManagedDownloadFailureSession {
 
 	__New() {
 		this.Id := ++ManagedDownloadFailureSession.Counter
-		if this.Id > 9007199254740991
+		if this.Id > ManagedDownloadFailureSession.LARGEST_PAGE_INTEGER
 			throw Error("Managed download failure session exceeds the page integer range")
 	}
 
@@ -36,18 +39,17 @@ class ManagedDownloadFailureSession {
 	; @returns {Boolean} True only while the captured failure is still current.
 	Publish(Receipt, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0) {
 		EntryEpoch := this.Epoch
-		if this.Closed || !(Receipt is Map) || !IsObject(Owner)
-			|| !HasMethod(IsCurrentFn, "Call") || !_ManagedNetworkWindows_Current(IsCurrentFn)
+		if !(Receipt is Map) || !IsObject(Owner) || !_ManagedNetworkWindows_Current(IsCurrentFn)
 			return false
 		PreviousCritical := Critical("On")
 		try {
+			; The admission above may pump messages and publish a newer failure.
 			if this.Closed || this.Epoch != EntryEpoch
 				return false
 			ExpectedEpoch := ++this.Epoch
-			if ExpectedEpoch > 9007199254740991
+			if ExpectedEpoch > ManagedDownloadFailureSession.LARGEST_PAGE_INTEGER
 				throw Error("Managed download failure epoch exceeds the page integer range")
 			this.Owner := Owner
-			this.Receipt := Receipt
 			this.Report := 0
 			this.IsCurrentFn := IsCurrentFn
 			this.RetryFn := RetryFn
@@ -61,7 +63,7 @@ class ManagedDownloadFailureSession {
 			return false
 		PreviousCritical := Critical("On")
 		try {
-			if this.Closed || this.Owner != Owner || this.Epoch != ExpectedEpoch
+			if this.Epoch != ExpectedEpoch
 				return false
 			this.Report := Report
 			return true
@@ -73,110 +75,93 @@ class ManagedDownloadFailureSession {
 	; Rebuild actions from native capabilities instead of trusting report rows.
 	PublishReport(Report, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0) {
 		EntryEpoch := this.Epoch
-		if this.Closed || !IsObject(Owner) || !ManagedNetworkFailureWindows_CanonicalReport(Report)
+		if !IsObject(Owner) || !ManagedNetworkFailureWindows_CanonicalReport(Report)
 			|| !_ManagedNetworkWindows_Current(IsCurrentFn)
 			return false
-		Snapshot := JsonParse(ManagedNetworkFailureWindows_ReportJson(Report))
+		Report := Map("cause", Report["cause"], "message_key", Report["message_key"], "evidence", Report["evidence"])
 		PreviousCritical := Critical("On")
 		try {
+			; The admission above may pump messages and publish a newer failure.
 			if this.Closed || this.Epoch != EntryEpoch
 				return false
 			ExpectedEpoch := ++this.Epoch
-			if ExpectedEpoch > 9007199254740991
-				throw Error("Managed failure epoch exceeds the page integer range")
+			if ExpectedEpoch > ManagedDownloadFailureSession.LARGEST_PAGE_INTEGER
+				throw Error("Managed download failure epoch exceeds the page integer range")
 			this.Owner := Owner
-			this.Receipt := 0
 			this.Report := 0
 			this.IsCurrentFn := IsCurrentFn
 			this.RetryFn := RetryFn
 			this.OwnedFolderFn := OwnedFolderFn
-		} finally Critical(PreviousCritical)
+		} finally {
+			Critical(PreviousCritical)
+		}
 		CurrentFn := this.IsCurrent.Bind(this, Owner, ExpectedEpoch)
-		Actions := ManagedNetworkFailureWindows_CurrentActions(Snapshot["cause"], CurrentFn, RetryFn, OwnedFolderFn)
+		Report["actions"] := ManagedNetworkFailureWindows_CurrentActions(Report["cause"], CurrentFn, RetryFn, OwnedFolderFn)
 		if !this.IsCurrent(Owner, ExpectedEpoch)
 			return false
 		PreviousCritical := Critical("On")
 		try {
-			if this.Closed || this.Owner != Owner || this.Epoch != ExpectedEpoch
+			if this.Epoch != ExpectedEpoch
 				return false
-			this.Report := Map("cause", Snapshot["cause"], "message_key", Snapshot["message_key"], "evidence", Snapshot["evidence"], "actions", Actions)
+			this.Report := Report
 			return true
-		} finally Critical(PreviousCritical)
+		} finally {
+			Critical(PreviousCritical)
+		}
 	}
 
 	; The native admission callback may pump messages; recheck this private intent afterward.
 	IsCurrent(ExpectedOwner, ExpectedEpoch) {
-		if this.Closed || this.Owner != ExpectedOwner || this.Epoch != ExpectedEpoch
-			|| !HasMethod(this.IsCurrentFn, "Call")
+		if this.Owner != ExpectedOwner || this.Epoch != ExpectedEpoch || !HasMethod(this.IsCurrentFn, "Call")
 			return false
-		Admitted := _ManagedNetworkWindows_True(this.IsCurrentFn.Call())
-		return Admitted && !this.Closed && this.Owner == ExpectedOwner && this.Epoch == ExpectedEpoch
+		return _ManagedNetworkWindows_True(this.IsCurrentFn.Call()) && this.Epoch == ExpectedEpoch
 	}
 
 	; Every action passes through fresh shared policy and native capability admission.
 	; @param Payload {Map} action/id/session/epoch only; private targets are ignored.
 	; @returns {Boolean} True only when the admitted native action starts.
 	Handle(Payload, PresentationCurrentFn := 0) {
-		if this.Closed || !(this.Report is Map) || !(Payload is Map)
+		if !(this.Report is Map) || !(Payload is Map)
 			return false
 		Session := _ManagedNetwork_Get(Payload, "session")
 		Epoch := _ManagedNetwork_Get(Payload, "epoch")
 		if !(Session is Integer) || Session != this.Id || !(Epoch is Integer) || Epoch != this.Epoch
 			|| !_ManagedNetwork_Equal(_ManagedNetwork_Get(Payload, "action"), "failure_action")
 			return false
-		Id := _ManagedNetwork_Get(Payload, "id")
-		if !(Id is String)
-			return false
-		Owner := this.Owner
-		if !this.IsCurrent(Owner, Epoch)
-			return false
-		CurrentFn := this._Admission.Bind(this, Owner, Epoch, PresentationCurrentFn)
-		RetryFn := HasMethod(this.RetryFn, "Call") ? this._Retry.Bind(this, Owner, Epoch, this.RetryFn, PresentationCurrentFn) : 0
-		return ManagedNetworkFailureWindows_PerformAction(this.Report["cause"], Id,
-			CurrentFn, RetryFn, this.OwnedFolderFn)
+		return ManagedNetworkFailureWindows_PerformAction(this.Report["cause"], _ManagedNetwork_Get(Payload, "id"),
+			this._Admission.Bind(this, this.Owner, Epoch, PresentationCurrentFn),
+			HasMethod(this.RetryFn, "Call") ? this._Retry.Bind(this, Epoch, this.RetryFn) : 0, this.OwnedFolderFn)
 	}
 
 	; Native host callbacks admit the actual controller/document on every capability probe.
 	_Admission(ExpectedOwner, ExpectedEpoch, PresentationCurrentFn) {
-		if !this.IsCurrent(ExpectedOwner, ExpectedEpoch)
-			return false
 		if HasMethod(PresentationCurrentFn, "Call") && !_ManagedNetworkWindows_True(PresentationCurrentFn.Call())
 			return false
-		return !this.Closed && this.Owner == ExpectedOwner && this.Epoch == ExpectedEpoch
+		return this.IsCurrent(ExpectedOwner, ExpectedEpoch)
 	}
 
-	_Retry(ExpectedOwner, ExpectedEpoch, RetryFn, PresentationCurrentFn := 0) {
-		if !this._Admission(ExpectedOwner, ExpectedEpoch, PresentationCurrentFn)
-			return false
+	_Retry(ExpectedEpoch, RetryFn) {
 		; Consume the exact page intent atomically before native retry can fail synchronously.
 		PreviousCritical := Critical("On")
 		try {
-			if this.Closed || this.Owner != ExpectedOwner || this.Epoch != ExpectedEpoch
+			if this.Epoch != ExpectedEpoch
 				return false
-			this.Retire(ExpectedOwner)
-		} finally {
-			Critical(PreviousCritical)
-		}
+			this.Retire()
+		} finally Critical(PreviousCritical)
 		return _ManagedNetworkWindows_True(RetryFn.Call())
 	}
 
-	; Retires only the supplied exact producer; zero means this session's own teardown.
-	Retire(ExpectedOwner := 0) {
+	; Forgets the failure held: no page message can act on it any more.
+	Retire() {
 		PreviousCritical := Critical("On")
 		try {
-			if IsObject(ExpectedOwner) && this.Owner != ExpectedOwner
-				return false
 			this.Epoch += 1
 			this.Owner := 0
-			this.Receipt := 0
 			this.Report := 0
 			this.IsCurrentFn := 0
 			this.RetryFn := 0
 			this.OwnedFolderFn := 0
-			return true
-		} finally {
-			Critical(PreviousCritical)
-		}
+		} finally Critical(PreviousCritical)
 	}
 
 	Close() {

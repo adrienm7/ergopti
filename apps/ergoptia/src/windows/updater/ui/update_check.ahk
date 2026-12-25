@@ -122,26 +122,26 @@ UpdateCheck_Begin(Request, Current) {
 ;   release object for "available".
 ; @returns {Boolean} shown
 UpdateCheck_ShowResult(Request, Answer) {
-	global _UC_RequestId, _UC_Release, _UC_State, UC_ANSWER_STATES, UC_REASONS
+	global _UC_Release, _UC_State, UC_ANSWER_STATES, UC_REASONS
 	Owner := _UpdateCheck_CaptureActionOwner()
 	if (Request.RequestId != Owner.request) {
 		LoggerDebug("UpdateCheck", "Discarded the answer of a superseded update check.")
 		return false
 	}
 	Phase := Answer.Get("state", "")
-	if !UC_ANSWER_STATES.Has(Phase)
+	if !UC_ANSWER_STATES.Get(Phase, false)
 		throw ValueError("Unknown update-check answer: " . Phase)
 	State := Map("state", Phase, "channel", Request.Channel,
 		"current", Answer.Get("current", ""), "latest", Answer.Get("latest", ""),
-		"others", Answer.Get("others", []), "withheld", Answer.Get("withheld", 0))
+		"others", Answer.Get("others", []))
+	if Answer.Has("withheld")
+		State["withheld"] := Answer["withheld"]
 	if (Phase == "offline" || Phase == "unavailable")
 		throw ValueError("An update-check failure names its reason, not its phase: " . Phase)
 	if (Phase == "error") {
 		Reason := Answer.Get("reason", "")
-		if !UC_REASONS.Has(Reason)
-			throw ValueError("Unknown update-check failure reason: " . Reason)
-		Failure := UpdateCheck_ClassifyFailure(Reason, Answer.Get("rate_limited", false) == true,
-			Answer.Get("server_unavailable", false) == true, Answer.Get("network_report", 0))
+		Failure := UpdateCheck_ClassifyFailure(Reason, Answer.Get("rate_limited", false),
+			Answer.Get("server_unavailable", false), Answer.Get("network_report", Map()))
 		Key := Failure["key"]
 		Phase := Failure["state"]
 		State["state"] := Phase
@@ -165,19 +165,18 @@ UpdateCheck_ShowResult(Request, Answer) {
 	try {
 		if !_UpdateCheck_ActionCurrent(Owner)
 			return false
-		FailureOwner := ManagedNetworkTerminalFailure.Owners.Get("updater_check", 0)
+		; An object nobody owns stands for no failure: retiring it does nothing.
+		FailureOwner := ManagedNetworkTerminalFailure.Owners.Get("updater_check", {})
 		_UC_Release := Release
 		_UC_State := State
 	} finally Critical(PreviousCritical)
-	Current := () => _UC_RequestId == Request.RequestId && _UC_State == State && _UC_Release == Release
+	Current := () => _UC_State == State
 	Accepted := _UpdateCheck_Present(State, false, Current)
-	if !Current.Call()
-		return false
 	; Only the app's error opens the managed failure window; an offline or
 	; unavailable notice stays in the update-check window alone
-	if Accepted && Phase == "error" && ManagedNetworkFailureWindows_CanonicalReport(Answer.Get("network_report", 0))
+	if Accepted && Phase == "error" && ManagedNetworkFailureWindows_CanonicalReport(Answer.Get("network_report", Map()))
 		_UpdateCheck_ShowManagedFailure(Request, State, Answer["network_report"])
-	else if IsObject(FailureOwner)
+	else
 		ManagedNetworkTerminalFailure.Retire("updater_check", FailureOwner)
 	return Accepted
 }
@@ -191,7 +190,7 @@ UpdateCheck_ShowResult(Request, Answer) {
 ; @param RateLimited {Boolean} The API answered with an exhausted rate limit.
 ; @param Report {Map|Integer} The canonical managed-network report, or 0.
 ; @returns {String} key
-UpdateCheck_FailureKey(Reason, RateLimited := false, Report := 0, ServerUnavailable := false) {
+UpdateCheck_FailureKey(Reason, RateLimited := false, Report := Map(), ServerUnavailable := false) {
 	return UpdateCheck_ClassifyFailure(Reason, RateLimited, ServerUnavailable, Report)["key"]
 }
 
@@ -207,7 +206,7 @@ UpdateCheck_FailureKey(Reason, RateLimited := false, Report := 0, ServerUnavaila
 ; @param ServerUnavailable {Boolean} The API answered an HTTP 5xx.
 ; @param Report {Map|Integer} The canonical managed-network report, or 0.
 ; @returns {Map} { key, state } where state is "error", "offline" or "unavailable".
-UpdateCheck_ClassifyFailure(Reason, RateLimited := false, ServerUnavailable := false, Report := 0) {
+UpdateCheck_ClassifyFailure(Reason, RateLimited := false, ServerUnavailable := false, Report := Map()) {
 	global UC_REASONS, UC_NOTICES, UC_GENERIC_OFFLINE_CAUSES
 	if !UC_REASONS.Has(Reason)
 		throw ValueError("Unknown update-check failure reason: " . Reason)
@@ -217,15 +216,15 @@ UpdateCheck_ClassifyFailure(Reason, RateLimited := false, ServerUnavailable := f
 		return Map("key", UC_REASONS["rate_limited"], "state", "unavailable")
 	if ServerUnavailable
 		return Map("key", UC_NOTICES["unavailable"], "state", "unavailable")
-	NetworkKey := ManagedNetworkFailureWindows_MessageKey(Report)
+	; A kind proves that the report and its sentence are canonical
 	Kind := ManagedNetworkFailureWindows_Kind(Report)
-	if (NetworkKey != "" && Kind != "" && Report.Get("cause", "") != "unknown") {
+	if (Kind != "" && Report["cause"] != "unknown") {
 		if (Kind == "offline")
-			return Map("key", UC_GENERIC_OFFLINE_CAUSES.Has(Report["cause"]) ? UC_NOTICES["offline"] : NetworkKey,
-				"state", "offline")
+			return Map("key", UC_GENERIC_OFFLINE_CAUSES.Get(Report["cause"], false) ? UC_NOTICES["offline"]
+				: Report["message_key"], "state", "offline")
 		if (Kind == "unavailable")
 			return Map("key", UC_NOTICES["unavailable"], "state", "unavailable")
-		return Map("key", NetworkKey, "state", "error")
+		return Map("key", Report["message_key"], "state", "error")
 	}
 	return Map("key", UC_REASONS[Reason], "state", "error")
 }
@@ -246,8 +245,8 @@ UpdateCheck_ShowAvailable(Release, Request) {
 ; (cancelled at a suspend boundary or by a channel switch).
 ; @param Request {Object}
 UpdateCheck_Abandon(Request) {
-	global _UC_RequestId, _UC_ResetDone
-	if (Request.RequestId != _UC_RequestId) || _UC_ResetDone
+	global _UC_RequestId
+	if (Request.RequestId != _UC_RequestId)
 		return
 	LoggerInfo("UpdateCheck", "The update check was cancelled; its window closes.")
 	_UpdateCheck_CloseWindow()
@@ -301,11 +300,12 @@ _UpdateCheck_StateJson(State) {
 		. ',"others":[' . Others . ']'
 	if State.Get("check_only", false)
 		Json .= ',"check_only":true'
-	Withheld := State.Get("withheld", 0)
-	if IsObject(Withheld)
+	if State.Has("withheld") && IsObject(State["withheld"]) {
+		Withheld := State["withheld"]
 		Json .= ',"withheld":{"tag":' . JsonStringLiteral(Withheld["tag"])
 			. ',"name":' . JsonStringLiteral(Withheld["name"])
 			. ',"minimum":' . JsonStringLiteral(Withheld["minimum"]) . '}'
+	}
 	if State.Has("notes") {
 		Notes := State["notes"]
 		Json .= ',"notes":{"body":' . JsonStringLiteral(Notes["body"], true)
@@ -360,15 +360,13 @@ UpdateCheck_Perform(Name, Channel := "", Effects := 0, BornSuspended := false, A
 		return Outcome
 	}
 	Effect(Key, Default) => (Effects is Map && Effects.Has(Key)) ? Effects[Key] : Default
-	if (BornSuspended && UC_INSTALL_ACTIONS.Has(Name)) {
+	if (BornSuspended && UC_INSTALL_ACTIONS.Get(Name, false)) {
 		Effect("refuse_paused", _Updater_RefuseInstallWhileSuspended).Call()
 		return Outcome
 	}
 
 	switch Name {
 		case "close":
-			if !_UpdateCheck_ActionCurrent(Owner)
-				return Outcome
 			Effect("close", _UpdateCheck_CloseWindow).Call()
 			Outcome["ok"] := true, Outcome["closed"] := true
 		case "update":
@@ -376,10 +374,7 @@ UpdateCheck_Perform(Name, Channel := "", Effects := 0, BornSuspended := false, A
 				LoggerWarn("UpdateCheck", "Refused an update of a release only the public feed announced.")
 				return Outcome
 			}
-			Install := Effect("install", (Release) => _UpdateCheck_Install(Release, Owner))
-			if !_UpdateCheck_ActionCurrent(Owner)
-				return Outcome
-			if Install.Call(Owner.release) {
+			if Effect("install", _UpdateCheck_Install).Call(Owner.release) {
 				Outcome["ok"] := true
 				; A synchronous install callback can open a new check. Its window
 				; never inherits the old action's completion/close authority.
@@ -389,19 +384,14 @@ UpdateCheck_Perform(Name, Channel := "", Effects := 0, BornSuspended := false, A
 				}
 			}
 		case "whats_new":
-			if !_UpdateCheck_ActionCurrent(Owner)
-				return Outcome
 			Effect("changelog", Changelog_Open).Call(State["channel"])
 			Outcome["ok"] := true
 		case "open_url":
-			Opener := Effect("open_url", _UpdateCheck_OpenUrl)
-			if !_UpdateCheck_ActionCurrent(Owner)
-				return Outcome
-			Outcome["ok"] := Opener.Call(Url) ? true : false
+			Outcome["ok"] := Effect("open_url", _UpdateCheck_OpenUrl).Call(Url) ? true : false
 		case "switch_channel":
 			if !_UpdateCheck_Lists(Channel, State) {
 				LoggerWarn("UpdateCheck", "Refused a switch to '{1}': the answer did not list it.", Channel)
-			} else if _UpdateCheck_ActionCurrent(Owner) && Effect("set_channel", Updater_SetChannel).Call(Channel) {
+			} else if Effect("set_channel", Updater_SetChannel).Call(Channel) {
 				Outcome["ok"] := true
 				if _UpdateCheck_ActionCurrent(Owner) {
 					; The channel owner reloads the application on the new channel.
@@ -413,12 +403,8 @@ UpdateCheck_Perform(Name, Channel := "", Effects := 0, BornSuspended := false, A
 			Record := Map("kind", "error", "module", "Updater",
 				"message", "Update check failed on channel " . State["channel"] . ": " . State["detail"],
 				"time", FormatTime(, "yyyy-MM-dd HH:mm:ss"))
-			if !_UpdateCheck_ActionCurrent(Owner)
-				return Outcome
 			Outcome["ok"] := Effect("report", ErrorDialog_Report).Call(Record) ? true : false
 		case "open_log":
-			if !_UpdateCheck_ActionCurrent(Owner)
-				return Outcome
 			Outcome["ok"] := Effect("open_log", LogOpeners_OpenTodayLog).Call() ? true : false
 	}
 	return Outcome
@@ -427,29 +413,25 @@ UpdateCheck_Perform(Name, Channel := "", Effects := 0, BornSuspended := false, A
 ; An action retains the answer the page displays, not whatever a timer finds
 ; later. Direct synchronous callers capture the same owner at their entry.
 _UpdateCheck_CaptureActionOwner() {
-	global _UC_WindowEpoch, _UC_RequestId, _UC_State, _UC_Release, _UC_ResetDone
+	global _UC_RequestId, _UC_State, _UC_Release
 	PreviousCritical := Critical("On")
-	try return {epoch: _UC_WindowEpoch, request: _UC_RequestId, state: _UC_State,
-		release: _UC_Release, reset: _UC_ResetDone}
+	try return {request: _UC_RequestId, state: _UC_State, release: _UC_Release}
 	finally Critical(PreviousCritical)
 }
 
+; Every new check and every answer is a state of its own, and a closed window
+; holds none: the state alone names the answer an action was asked on.
 _UpdateCheck_ActionCurrent(Owner) {
-	global _UC_WindowEpoch, _UC_RequestId, _UC_State, _UC_Release, _UC_ResetDone
-	return Type(Owner) == "Object" && Owner.HasOwnProp("epoch") && Owner.HasOwnProp("request")
-		&& Owner.HasOwnProp("state") && Owner.HasOwnProp("release") && Owner.HasOwnProp("reset")
-		&& Owner.state is Map && _UC_WindowEpoch == Owner.epoch && _UC_RequestId == Owner.request
-		&& _UC_State == Owner.state && _UC_Release == Owner.release && _UC_ResetDone == Owner.reset
+	global _UC_State
+	return Owner.state is Map && _UC_State == Owner.state
 }
 
 ; Whether the answer lists a channel as having a newer release.
 ; @param Channel {String}
-; @param State {Map} Optional captured answer; otherwise the current answer.
+; @param State {Map} The answer.
 ; @returns {Boolean}
-_UpdateCheck_Lists(Channel, State := unset) {
-	global _UC_State
-	Answer := IsSet(State) ? State : _UC_State
-	for Entry in Answer.Get("others", []) {
+_UpdateCheck_Lists(Channel, State) {
+	for Entry in State["others"] {
 		if (Entry["channel"] == Channel)
 			return true
 	}
@@ -467,19 +449,10 @@ _UpdateCheck_OpenUrl(Url) {
 ; Installs the offered release: the user's click is the consent the tray's
 ; "Update to vX" row also gives.
 ; @param Release {Object}
-; @param Owner {Object} The exact offered answer retained by the click.
 ; @returns {Boolean} started
-_UpdateCheck_Install(Release, Owner) {
+_UpdateCheck_Install(Release) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
-	if !_UpdateCheck_ActionCurrent(Owner) || Release != Owner.release
-		return false
-	if (Type(Release) != "Object") {
-		LoggerError("UpdateCheck", "Update refused: the window holds no offered release.")
-		return false
-	}
 	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	if !_UpdateCheck_ActionCurrent(Owner)
-		return false
 	return _Updater_ActivateCachedRelease(Release, Request) == true
 }
 
@@ -506,33 +479,21 @@ _UpdateCheck_NewWindow() {
 ; @param Current {Func|0} Optional exact-state publication predicate.
 ; @returns {Boolean} shown
 _UpdateCheck_Present(State, Reopen := false, Current := 0) {
-	global _UC_State, _UC_ResetDone, _UC_WindowEpoch, _UC_PresentFn, _UC_Gui
-	PreviousCritical := Critical("On")
-	try {
-		if IsObject(Current) && !Current.Call()
-			return false
-		_UC_State := State
-	} finally Critical(PreviousCritical)
+	global _UC_State, _UC_ResetDone, _UC_PresentFn, _UC_Gui
+	_UC_State := State
 	if HasMethod(_UC_PresentFn, "Call") {
 		Accepted := _UC_PresentFn.Call(State) ? true : false
 		return Accepted && (!IsObject(Current) || Current.Call())
 	}
 	if !_UC_ResetDone {
-		Epoch := _UC_WindowEpoch
-		Json := _UpdateCheck_StateJson(State)
-		if IsObject(Current) && !Current.Call()
-			return false
-		_UpdateCheck_Send(Epoch, Json)
-		if IsObject(Current) && !Current.Call()
-			return false
+		_UpdateCheck_Send(_UpdateCheck_StateJson(State))
 		; A result updates the window where it is; only the user's new click
 		; brings a covered window back.
-		if Reopen && IsSet(_UC_Gui) && IsObject(_UC_Gui)
+		if Reopen && IsSet(_UC_Gui)
 			WMPresentWindow(_UC_Gui)
 		return !IsObject(Current) || Current.Call()
 	}
-	Accepted := _UpdateCheck_Open()
-	return Accepted && (!IsObject(Current) || Current.Call())
+	return _UpdateCheck_Open()
 }
 
 ; Opens the window: the shared page in WebView2. Without WebView2 it refuses
@@ -541,11 +502,8 @@ _UpdateCheck_Present(State, Reopen := false, Current := 0) {
 _UpdateCheck_Open() {
 	global _VendorDir, _SharedDir, _I18nLocale, UC_VHOST, UC_HOST_ACCESS_ALLOW
 	global _UC_Gui, _UC_Controller, _UC_WebView, _UC_MsgSub, _UC_ResetDone, _UC_WindowEpoch
-	global _UC_PendingHost, _UC_RequestId
-	Owner := _UpdateCheck_CaptureActionOwner()
+	global _UC_PendingHost, _UC_RequestId, _UC_State, _UC_Release
 	LoggerStart("UpdateCheck", "Opening the update-check window…")
-	if !_UpdateCheck_ActionCurrent(Owner)
-		return false
 	_UC_WindowEpoch += 1
 	Epoch := _UC_WindowEpoch
 	; A refused window drops its check: a late answer may not refuse again.
@@ -553,29 +511,18 @@ _UpdateCheck_Open() {
 		_UC_RequestId := 0
 		return false
 	}
-	if Epoch != _UC_WindowEpoch
-		return false
 	Geo := WebViewHost.AppGeometry("update_check")
 	G := _UpdateCheck_NewWindow()
-	Host := {gui: G, controller: 0, view: 0, subscription: 0, closing: false,
-		building: true, cancelled: false, epoch: Epoch}
+	Host := {gui: G, closing: false, building: true}
 	PreviousCritical := Critical("On")
 	try {
-		if Epoch != _UC_WindowEpoch {
-			Host.cancelled := true
-			_UpdateCheck_QueueHost(Host)
-		} else {
-			_UC_PendingHost := Host
-			_UC_Gui := G
-			_UC_ResetDone := false
-		}
+		_UC_PendingHost := Host
+		_UC_Gui := G
+		_UC_ResetDone := false
 	} finally Critical(PreviousCritical)
-	Failed := false, FailureReason := ""
+	Failed := false
 	try {
-		if !_UpdateCheck_StartupCurrent(Host)
-			return false
 		WebView_DressWindow(G)
-		G.MarginX := 0, G.MarginY := 0
 		ContentCtl := G.Add("Text", "x0 y0 w" . Geo.w . " h" . Geo.h, "")
 		G.OnEvent("Close", (*) => _UpdateCheck_CloseWindow(Epoch))
 		G.OnEvent("Escape", (*) => _UpdateCheck_CloseWindow(Epoch))
@@ -590,11 +537,11 @@ _UpdateCheck_Open() {
 		Host.controller := WebView2.create(ContentCtl.Hwnd, , Environment)
 		if !_UpdateCheck_StartupCurrent(Host)
 			return false
-		Host.view := Host.controller.CoreWebView2
+		View := Host.controller.CoreWebView2
 		if !_UpdateCheck_StartupCurrent(Host)
 			return false
 		try {
-			Settings := Host.view.Settings
+			Settings := View.Settings
 			Settings.AreDevToolsEnabled := false
 			Settings.AreDefaultContextMenusEnabled := false
 			Settings.IsStatusBarEnabled := false
@@ -602,26 +549,25 @@ _UpdateCheck_Open() {
 		}
 		if !_UpdateCheck_StartupCurrent(Host)
 			return false
-		Locale := IsSet(_I18nLocale) ? _I18nLocale : "en"
-		ReadingPrefs_Track(Host.view)
-		try Host.view.AddScriptToExecuteOnDocumentCreated(
-			"window.__i18n_base='https://" . UC_VHOST . "/core/i18n/data/locales/';window._i18n_locale='" . Locale . "';"
+		ReadingPrefs_Track(View)
+		try View.AddScriptToExecuteOnDocumentCreated(
+			"window.__i18n_base='https://" . UC_VHOST . "/core/i18n/data/locales/';window._i18n_locale='" . _I18nLocale . "';"
 			. ReadingPrefs_SeedScript())
 		if !_UpdateCheck_StartupCurrent(Host)
 			return false
-		Host.subscription := Host.view.WebMessageReceived(_UpdateCheck_OnWebMessage.Bind(Epoch))
+		Host.subscription := View.WebMessageReceived(_UpdateCheck_OnWebMessage.Bind(Epoch))
 		PreviousCritical := Critical("On")
 		try {
 			if !_UpdateCheck_StartupCurrent(Host)
 				return false
 			_UC_Controller := Host.controller
-			_UC_WebView := Host.view
+			_UC_WebView := View
 			_UC_MsgSub := Host.subscription
 		} finally Critical(PreviousCritical)
-		try Host.view.SetVirtualHostNameToFolderMapping(UC_VHOST, _SharedDir, UC_HOST_ACCESS_ALLOW)
+		try View.SetVirtualHostNameToFolderMapping(UC_VHOST, _SharedDir, UC_HOST_ACCESS_ALLOW)
 		if !_UpdateCheck_StartupCurrent(Host)
 			return false
-		try Host.view.Navigate("https://" . UC_VHOST . "/ui/update_check/index.html?cb=" . A_TickCount)
+		try View.Navigate("https://" . UC_VHOST . "/ui/update_check/index.html?cb=" . A_TickCount)
 		if !_UpdateCheck_StartupCurrent(Host)
 			return false
 		try Host.controller.Fill()
@@ -631,7 +577,7 @@ _UpdateCheck_Open() {
 		if !_UpdateCheck_StartupCurrent(Host)
 			return false
 		LoggerSuccess("UpdateCheck", "Update-check window opened.")
-		return _UpdateCheck_StartupCurrent(Host)
+		return true
 	} catch as Err {
 		Failed := _UpdateCheck_StartupCurrent(Host)
 		FailureReason := Err.Message
@@ -640,21 +586,20 @@ _UpdateCheck_Open() {
 		PreviousCritical := Critical("On")
 		try {
 			Host.building := false
-			if Failed && _UpdateCheck_StartupCurrent(Host) {
+			if Failed {
 				_UC_Gui := unset
 				_UC_Controller := unset
 				_UC_WebView := unset
 				_UC_MsgSub := unset
 			}
-			if !_UpdateCheck_StartupCurrent(Host) || Failed {
-				Host.cancelled := true
+			Retired := Failed || !_UpdateCheck_StartupCurrent(Host)
+			if Retired
 				_UpdateCheck_QueueHost(Host)
-			}
 			if _UC_PendingHost == Host
 				_UC_PendingHost := 0
 		} finally Critical(PreviousCritical)
-		if Host.cancelled && IsObject(Host.gui)
-			try Host.gui.Hide()
+		if Retired
+			Host.gui.Hide()
 		_UpdateCheck_RetireHosts()
 	}
 	if !Failed
@@ -664,14 +609,14 @@ _UpdateCheck_Open() {
 	; controller close still owns its HWND: its record stays retryable.
 	Owned := Epoch == _UC_WindowEpoch && !_UC_ResetDone
 	if Owned
-		_UC_ResetDone := true, _UC_RequestId := 0
-	return (Owned && !IsObject(Host.gui)) ? WebView_RefuseUnavailable("update-check window", FailureReason) : false
+		_UC_ResetDone := true, _UC_RequestId := 0, _UC_State := 0, _UC_Release := 0
+	return (Owned && !Host.HasOwnProp("gui")) ? WebView_RefuseUnavailable("update-check window", FailureReason) : false
 }
 
 _UpdateCheck_StartupCurrent(Host) {
-	global _UC_PendingHost, _UC_Gui, _UC_ResetDone, _UC_WindowEpoch
-	return !Host.cancelled && _UC_PendingHost == Host && !_UC_ResetDone
-		&& Host.epoch == _UC_WindowEpoch && IsSet(_UC_Gui) && _UC_Gui == Host.gui
+	global _UC_PendingHost
+	; Closing the window forgets the host it was opening.
+	return _UC_PendingHost == Host
 }
 
 ; Caller holds Critical; native disposal is always deferred to the drain.
@@ -692,22 +637,23 @@ _UpdateCheck_CloseWindow(ExpectedEpoch := unset) {
 	try {
 		if IsSet(ExpectedEpoch) && ExpectedEpoch != _UC_WindowEpoch
 			return false
-		RetryOnly := _UC_ResetDone && !IsSet(_UC_Gui) && !IsSet(_UC_Controller) && _UC_RequestId == 0
+		RetryOnly := _UC_ResetDone
 		if !RetryOnly {
 			; Retain references before detaching: native unsubscribe and Close may
 			; pump messages and open a successor, which this stack must never clear.
-			SavedGui := IsSet(_UC_Gui) ? _UC_Gui : 0
-			SavedController := IsSet(_UC_Controller) ? _UC_Controller : 0
-			SavedView := IsSet(_UC_WebView) ? _UC_WebView : 0
-			SavedSub := IsSet(_UC_MsgSub) ? _UC_MsgSub : 0
-			SavedFailure := ManagedNetworkTerminalFailure.Owners.Get("updater_check", 0)
-			if IsObject(_UC_PendingHost) && _UC_PendingHost.gui == SavedGui {
+			SavedFailure := ManagedNetworkTerminalFailure.Owners.Get("updater_check", {})
+			if IsObject(_UC_PendingHost) {
 				Host := _UC_PendingHost
-				Host.cancelled := true
 				_UC_PendingHost := 0
-			} else
-				Host := {gui: SavedGui, controller: SavedController, view: SavedView,
-					subscription: SavedSub, closing: false}
+			} else {
+				Host := {closing: false, building: false}
+				if IsSet(_UC_Gui)
+					Host.gui := _UC_Gui
+				if IsSet(_UC_Controller)
+					Host.controller := _UC_Controller
+				if IsSet(_UC_MsgSub)
+					Host.subscription := _UC_MsgSub
+			}
 			_UpdateCheck_QueueHost(Host)
 			_UC_ResetDone := true
 			_UC_WindowEpoch += 1
@@ -722,12 +668,9 @@ _UpdateCheck_CloseWindow(ExpectedEpoch := unset) {
 	} finally Critical(PreviousCritical)
 	if RetryOnly
 		return _UpdateCheck_RetireHosts()
-	; The retained host now owns the subscription's last reference.
-	SavedSub := 0
-	if Host.HasOwnProp("building") && Host.building && IsObject(Host.gui)
-		try Host.gui.Hide()
-	if IsObject(SavedFailure)
-		ManagedNetworkTerminalFailure.Retire("updater_check", SavedFailure)
+	if Host.building
+		Host.gui.Hide()
+	ManagedNetworkTerminalFailure.Retire("updater_check", SavedFailure)
 	Retired := _UpdateCheck_RetireHosts()
 	LoggerInfo("UpdateCheck", "Update-check window closed.")
 	return Retired
@@ -742,22 +685,22 @@ _UpdateCheck_RetireHosts() {
 	for Host in _UC_RetiredHosts.Clone() {
 		PreviousCritical := Critical("On")
 		try {
-			if Host.closing || (Host.HasOwnProp("building") && Host.building) {
+			if Host.closing || Host.building {
 				AllRetired := false
 				continue
 			}
 			Host.closing := true
 		} finally Critical(PreviousCritical)
 		try {
-			Host.subscription := 0
-			if IsObject(Host.controller) {
+			; A part that is gone leaves its host, so a retry never closes it twice.
+			Host.DeleteProp("subscription")
+			if Host.HasOwnProp("controller") {
 				Host.controller.Close()
-				Host.controller := 0
+				Host.DeleteProp("controller")
 			}
-			Host.view := 0
-			if IsObject(Host.gui) {
+			if Host.HasOwnProp("gui") {
 				Host.gui.Destroy()
-				Host.gui := 0
+				Host.DeleteProp("gui")
 			}
 			PreviousCritical := Critical("On")
 			try {
@@ -777,11 +720,10 @@ _UpdateCheck_RetireHosts() {
 }
 
 ; Sends one message into the window's page.
-; @param Epoch {Integer}
 ; @param Json {String}
-_UpdateCheck_Send(Epoch, Json) {
-	global _UC_WebView, _UC_WindowEpoch, _UC_ResetDone
-	if _UC_ResetDone || (Epoch != _UC_WindowEpoch) || !IsSet(_UC_WebView)
+_UpdateCheck_Send(Json) {
+	global _UC_WebView
+	if !IsSet(_UC_WebView)
 		return
 	WebView_RunScriptAsync(_UC_WebView, "if(window.receiveUpdateCheck)window.receiveUpdateCheck(" . Json . ")",
 		"UpdateCheck")
@@ -790,8 +732,8 @@ _UpdateCheck_Send(Epoch, Json) {
 ; Receives the page's messages. WebMessageReceived is a COM callback: the
 ; message is read here and handled on a fresh stack, bound to its window.
 _UpdateCheck_OnWebMessage(Epoch, Handler, Args) {
-	global _UC_WindowEpoch, _UC_ResetDone
-	if _UC_ResetDone || (Epoch != _UC_WindowEpoch)
+	global _UC_WindowEpoch
+	if (Epoch != _UC_WindowEpoch)
 		return
 	; The callback bypasses native Suspend: whether the driver was paused is read
 	; before the COM read can pump messages. The page still loads and closes
@@ -803,8 +745,6 @@ _UpdateCheck_OnWebMessage(Epoch, Handler, Args) {
 		LoggerWarn("UpdateCheck", "An update-check message could not be read: {1}.", Err.Message)
 		return
 	}
-	if !_UpdateCheck_ActionCurrent(Owner)
-		return
 	SetTimer(_UpdateCheck_HandleMessage.Bind(Epoch, Raw, BornSuspended, 0, Owner), -1)
 }
 
@@ -815,50 +755,36 @@ _UpdateCheck_OnWebMessage(Epoch, Handler, Args) {
 ; @param Effects {Map|Integer} Replacements of the effects (tests only).
 ; @param ActionOwner {Object} Optional exact answer retained before the COM read.
 _UpdateCheck_HandleMessage(Epoch, Raw, BornSuspended := false, Effects := 0, ActionOwner := unset) {
-	global _UC_WindowEpoch, _UC_ResetDone, _UC_State, UC_PAGE_ACTIONS
-	if _UC_ResetDone || (Epoch != _UC_WindowEpoch) || !(_UC_State is Map)
-		return
+	global _UC_WindowEpoch, _UC_State, UC_PAGE_ACTIONS
 	Owner := IsSet(ActionOwner) ? ActionOwner : _UpdateCheck_CaptureActionOwner()
-	if !_UpdateCheck_ActionCurrent(Owner)
+	if (Epoch != _UC_WindowEpoch) || !_UpdateCheck_ActionCurrent(Owner)
 		return
 	if (Raw == "ready") {
-		_UpdateCheck_Send(Epoch, _UpdateCheck_StateJson(_UC_State))
+		_UpdateCheck_Send(_UpdateCheck_StateJson(_UC_State))
 		return
 	}
-	Name := "", Channel := "", Url := ""
-	try {
-		Message := JsonParse(Raw)
-		if (Message is Map) {
-			Name := Message.Get("action", "")
-			Channel := Message.Get("channel", "")
-			Url := Message.Get("url", "")
-		}
-	}
-	if !(Name is String) || !UC_PAGE_ACTIONS.Has(Name) || !(Channel is String) || !(Url is String) {
+	try Message := JsonParse(Raw)
+	catch
+		Message := 0
+	if Message is Map
+		Channel := Message.Get("channel", ""), Url := Message.Get("url", "")
+	if !(Message is Map) || !Message.Has("action") || !UC_PAGE_ACTIONS.Has(Message["action"])
+		|| !(Channel is String) || !(Url is String) {
 		LoggerWarn("UpdateCheck", "Refused an update-check message that is not one of its actions.")
 		return
 	}
-	_UpdateCheck_Act(Epoch, Name, Channel, BornSuspended, Effects, Owner, Url)
+	_UpdateCheck_Act(Message["action"], Channel, BornSuspended, Effects, Owner, Url)
 }
 
 ; Performs one action and answers it in the page.
-; @param Epoch {Integer}
 ; @param Name {String}
 ; @param Channel {String}
 ; @param BornSuspended {Boolean} Whether the driver was paused at the click.
 ; @param Effects {Map|Integer} Replacements of the effects (tests only).
-; @param ActionOwner {Object} Optional exact answer retained by the event source.
+; @param Owner {Object} The exact answer retained by the event source.
 ; @param Url {String} The clicked link of an open_url action.
-_UpdateCheck_Act(Epoch, Name, Channel, BornSuspended := false, Effects := 0, ActionOwner := unset, Url := "") {
-	global _UC_WindowEpoch, _UC_ResetDone
-	if _UC_ResetDone || (Epoch != _UC_WindowEpoch)
-		return
-	Owner := IsSet(ActionOwner) ? ActionOwner : _UpdateCheck_CaptureActionOwner()
-	if !_UpdateCheck_ActionCurrent(Owner)
-		return
+_UpdateCheck_Act(Name, Channel, BornSuspended, Effects, Owner, Url) {
 	LoggerInfo("UpdateCheck", "Update-check window action: {1}.", Name)
-	if !_UpdateCheck_ActionCurrent(Owner)
-		return
 	try Outcome := UpdateCheck_Perform(Name, Channel, Effects, BornSuspended, Owner, Url)
 	catch as Err {
 		LoggerError("UpdateCheck", "The update-check action '{1}' failed: {2}", Name, Err.Message)
@@ -866,28 +792,25 @@ _UpdateCheck_Act(Epoch, Name, Channel, BornSuspended := false, Effects := 0, Act
 	}
 	if Outcome["closed"] || !_UpdateCheck_ActionCurrent(Owner)
 		return
-	_UpdateCheck_Send(Epoch, '{"type":"action","action":' . JsonStringLiteral(Name)
+	_UpdateCheck_Send('{"type":"action","action":' . JsonStringLiteral(Name)
 		. ',"ok":' . (Outcome["ok"] ? "true" : "false")
 		. ',"missing":' . (Outcome["missing"] ? "true" : "false") . '}')
 }
 
-_UpdateCheck_ManagedCurrent(Owner) {
-	global _UC_ResetDone, _UC_WindowEpoch, _UC_RequestId, _UC_State, UPDATER_REQUEST_POLICY_ALLOW
-	return !_UC_ResetDone && _UC_WindowEpoch == Owner.epoch && _UC_RequestId == Owner.request.RequestId
-		&& _UC_State == Owner.state && _UC_State is Map && _UC_State.Get("state", "") == "error"
-		&& _Updater_RequestPolicy(Owner.request) == UPDATER_REQUEST_POLICY_ALLOW
+; Whether a failed check is still the one the window shows.
+_UpdateCheck_ManagedCurrent(Request, State) {
+	global _UC_State, UPDATER_REQUEST_POLICY_ALLOW
+	return _UC_State == State && _Updater_RequestPolicy(Request) == UPDATER_REQUEST_POLICY_ALLOW
 }
 
 _UpdateCheck_ShowManagedFailure(Request, State, Report, PresentFn := 0) {
-	global _UC_WindowEpoch
-	Owner := {request: Request, state: State, epoch: _UC_WindowEpoch}
-	return ManagedNetworkTerminalFailure.Publish("updater_check", Report, () => _UpdateCheck_ManagedCurrent(Owner),
-		"update_check.window_title", () => _UpdateCheck_RetryManaged(Owner), PresentFn)
+	return ManagedNetworkTerminalFailure.Publish("updater_check", Report, () => _UpdateCheck_ManagedCurrent(Request, State),
+		"update_check.window_title", _UpdateCheck_RetryManaged, PresentFn)
 }
 
-_UpdateCheck_RetryManaged(Owner) {
-	if !_UpdateCheck_ManagedCurrent(Owner)
-		return false
+; Checks again as the tray row does.
+; @returns {Boolean} Whether a new check opened in the window.
+_UpdateCheck_RetryManaged() {
 	global _UC_RequestId, _UC_ResetDone
 	BeforeRequest := _UC_RequestId
 	Updater_OneClickUpdate()

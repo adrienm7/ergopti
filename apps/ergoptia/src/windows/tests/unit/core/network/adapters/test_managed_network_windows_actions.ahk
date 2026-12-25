@@ -206,7 +206,7 @@ class _MNW_Window extends ManagedDownloadFailureWindow {
 		this.TimerFn := _MNW_Timer.Bind(State)
 		this.Epoch := 1
 		this.Ready := true
-		this.Opts := Map()
+		this.Opts := Map("Title", "")
 		ManagedDownloadFailureWindow.Current := this
 	}
 	_LocaleScript() {
@@ -395,7 +395,7 @@ _MNW_SynchronousRetryFailure(State) {
 	Host := _MNW_Window(State)
 	State["retry_hook"] := _MNW_SuccessorOnRetry.Bind(State, Host)
 	AssertTrue(Host.Deliver(Host.Epoch, _MNW_Action(Host.Failure, "retry")))
-	AssertTrue(!Host.Cancelled, "the old retry completion cannot close its synchronous successor failure")
+	AssertTrue(!Host.Failure.Closed, "the old retry completion cannot close its synchronous successor failure")
 	AssertEqual("proxy", Host.Failure.Report["cause"])
 	AssertEqual(3, Host.Failure.Epoch)
 	AssertEqual(1, State["retries"])
@@ -418,13 +418,11 @@ Test("managed Windows failures: close and reopen never reuse the old request tok
 
 _MNW_StaleNativeCompletion(State) {
 	Old := _MNW_Window(State)
-	WindowEpoch := Old.Epoch
-	Owner := Old.Failure.Owner
 	FailureEpoch := Old.Failure.Epoch
 	Old.Close()
 	Next := _MNW_Window(State)
-	Old._ScriptSettled(WindowEpoch, Owner, FailureEpoch, false)
-	AssertTrue(!Next.Cancelled, "old native script failure cannot fallback over the replacement window")
+	Old._ScriptSettled(FailureEpoch, false)
+	AssertTrue(!Next.Failure.Closed, "old native script failure cannot fallback over the replacement window")
 	AssertEqual(Next, ManagedDownloadFailureWindow.Current)
 }
 Test("managed Windows failures: late native outcome cannot fallback over a successor", (*) => _MNW_Scope(_MNW_StaleNativeCompletion))
@@ -709,7 +707,7 @@ _MNW_NativeSourceReentry(State) {
 Test("managed Windows failures: native source reentry is fenced before deferred dispatch", (*) => _MNW_Scope(_MNW_NativeSourceReentry))
 
 _MNW_CloseSuccessor(State, Old) {
-	AssertTrue(Old.Cancelled && Old.Failure.Closed, "private retirement precedes the physical cancellation/native callback")
+	AssertTrue(Old.Failure.Closed && ManagedDownloadFailureWindow.Current != Old, "private retirement precedes the physical cancellation/native callback")
 	AssertEqual(0, A_IsCritical, "physical work never runs inside the retirement reservation")
 	State["owner"] := Map("request", "successor")
 	Current := _MNW_Window(State)
@@ -726,7 +724,7 @@ _MNW_CancelReentry(State) {
 	Current := State["successor_window"]
 	AssertTrue(ManagedDownloadFailureWindow.Current == Current)
 	AssertTrue(WebViewHost._Instances["download_window"] == Current)
-	AssertTrue(!Current.Failure.Closed && !Current.Cancelled && IsObject(Current.RenderWork))
+	AssertTrue(!Current.Failure.Closed && IsObject(Current.RenderWork))
 	AssertTrue(!_MNW_TimerCancelled(State, Current.RenderWork.ack_timer), "old cancellation cannot consume the newly registered timer")
 	AssertTrue(!Old._RenderAcknowledgementExpired(OldWork))
 }

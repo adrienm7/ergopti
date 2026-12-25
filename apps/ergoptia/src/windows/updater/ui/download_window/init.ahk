@@ -16,15 +16,10 @@
 ; @param Owner {Map} Exact private terminal updater request.
 ; @returns {Boolean} True when a current failure window is created or refreshed.
 _Updater_ShowManagedDownloadFailure(Failure, Owner) {
-	if !(Failure is Map) || !(Owner is Map)
-		|| !(_ManagedNetwork_Equal(Failure.Get("reason", ""), "download")
-			|| _ManagedNetwork_Equal(Failure.Get("reason", ""), "deadline"))
+	if (Failure["reason"] != "download" && Failure["reason"] != "deadline")
 		|| !_Updater_ManagedFailureOwnerIsCurrent(Owner)
 		return false
-	Receipt := _ManagedNetworkWindows_True(Failure.Get("valid", false)) ? Failure.Get("receipt", Map()) : Map()
-	if !(Receipt is Map)
-		Receipt := Map()
-	return ManagedDownloadFailureWindow.Show(Receipt, Owner,
+	return ManagedDownloadFailureWindow.Show(Failure["valid"] ? Failure["receipt"] : Map(), Owner,
 		_Updater_ManagedFailureOwnerIsCurrent.Bind(Owner), _Updater_RetryManagedFailure.Bind(Owner))
 }
 
@@ -39,9 +34,7 @@ _Updater_RetireManagedDownloadFailure(Owner) {
 class ManagedDownloadFailureWindow extends WebViewHost {
 	static Current := 0
 	Building := false
-	Cancelled := false
 	DocumentUrl := ""
-	DocumentPrefix := ""
 	RenderedEpoch := 0
 	RenderWork := 0
 	RenderBudget := 0
@@ -51,7 +44,7 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 	static Show(Receipt, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0, SafeReport := false, TitleKey := "download_window.window_title", ClosedFn := 0) {
 		_ManagedNetworkWindows_RequireInitialized()
 		Existing := ManagedDownloadFailureWindow.Current
-		if IsObject(Existing) && !Existing.ResetDone && !Existing.Cancelled {
+		if IsObject(Existing) {
 			PublishFn := SafeReport ? Existing.Failure.PublishReport.Bind(Existing.Failure) : Existing.Failure.Publish.Bind(Existing.Failure)
 			if Existing.Building || !PublishFn.Call(Receipt, Owner, IsCurrentFn, RetryFn, OwnedFolderFn)
 				return false
@@ -77,20 +70,17 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 		; 2026-11-21): without WebView2 the failure stays visible as a notice.
 		if (WebView_UnavailableReason() != "") {
 			ManagedNetworkFailureWindows_ShowNotice(Host.Failure.Report["message_key"], Host.Failure.IsCurrentFn)
-			Host.Failure.Close()
 			return false
 		}
-		if !Host._ReserveCurrent(Existing) {
-			Host.Failure.Close()
+		if !Host._ReserveCurrent(Existing)
 			return false
-		}
 		MessageKey := Host.Failure.Report["message_key"], ProducerCurrent := Host.Failure.IsCurrentFn
 		try Built := Host._Build()
 		catch Any as Err {
 			LoggerWarn("ManagedDownload", "The failure window could not be built (error_type={1}).", Type(Err))
 			Built := false
 		}
-		if !Built || Host.Cancelled || !Host._FailureIsCurrent(Owner, Host.Failure.Epoch) {
+		if !Built || !Host._FailureIsCurrent(Owner, Host.Failure.Epoch) {
 			UserClosed := Host.CloseRequested
 			Host.Close()
 			; No native window stands in for the page (maintainer decision
@@ -101,7 +91,7 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 		}
 		PreviousCritical := Critical("On")
 		try {
-			Admitted := ManagedDownloadFailureWindow.Current == Host && !WebViewHost._Instances.Has("download_window")
+			Admitted := !WebViewHost._Instances.Has("download_window")
 			if Admitted
 				WebViewHost._Instances["download_window"] := Host
 		} finally {
@@ -139,18 +129,16 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 		this.Building := true
 		this.DocumentPrefix := "https://" . this._VhostName() . "/ui/download_window/index.html?cb="
 		try {
-			return super._Build() && !this.Cancelled
+			return super._Build() && ManagedDownloadFailureWindow.Current == this
 		} finally {
 			this.Building := false
-			if this.Cancelled
-				this.Close()
 		}
 	}
 
 	_HostIsCurrent(ExpectedWindowEpoch) {
-		return !A_IsSuspended && !this.ResetDone && !this.Cancelled && !this.Building
-			&& ExpectedWindowEpoch == this.Epoch && ManagedDownloadFailureWindow.Current == this
-			&& this.HasOwnProp("WebView")
+		; A closed or replaced window is never the current one.
+		return !A_IsSuspended && !this.Building && ExpectedWindowEpoch == this.Epoch
+			&& ManagedDownloadFailureWindow.Current == this
 	}
 
 	_NativeIsCurrent(ExpectedWindowEpoch) {
@@ -160,43 +148,35 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 	; Navigate is asynchronous: capture its admitted actual URL only after navigation.
 	; Every subsequent callback and script uses this exact immutable document URL.
 	_CaptureDocument(Source, ExpectedWindowEpoch) {
-		if !this._HostIsCurrent(ExpectedWindowEpoch) || !(Source is String)
+		if !this._HostIsCurrent(ExpectedWindowEpoch)
 			return false
 		if this.DocumentUrl != ""
-			return StrCompare(Source, this.DocumentUrl, true) == 0
-		Prefix := this.DocumentPrefix
-		if Prefix == "" || SubStr(Source, 1, StrLen(Prefix)) != Prefix
-			|| !RegExMatch(SubStr(Source, StrLen(Prefix) + 1), "^[0-9]+$")
+			return Source == this.DocumentUrl
+		if !RegExMatch(Source, "^\Q" . this.DocumentPrefix . "\E[0-9]+$")
 			return false
 		this.DocumentUrl := Source
-		return this._NativeIsCurrent(ExpectedWindowEpoch)
+		return true
 	}
 
 
 	; COM reads can pump replacement, navigation, or producer retirement.
 	_DocumentIsCurrent(ExpectedWindowEpoch, ExpectedController) {
-		if !this._NativeIsCurrent(ExpectedWindowEpoch) || this.WebView != ExpectedController
-			return false
 		try Source := ExpectedController.Source
 		catch
 			return false
 		return this._NativeIsCurrent(ExpectedWindowEpoch) && this.WebView == ExpectedController
-			&& Source is String && StrCompare(Source, this.DocumentUrl, true) == 0
+			&& Source == this.DocumentUrl
 	}
 
 	_PresentationAdmission(ExpectedWindowEpoch, ExpectedController, Owner, FailureEpoch) {
 		Work := this.RenderWork
-		if IsObject(Work) && Work.owner == Owner && Work.failure_epoch == FailureEpoch
-			&& TickExpired64(Work.start_tick, Work.duration_ms, ManagedNetworkFailureWindows_Now()) {
-			this._RenderAcknowledgementExpired(Work)
+		if IsObject(Work) && Work.failure_epoch == FailureEpoch && this._RenderDeadlineRemaining(Work) == 0 {
+			this._SurfaceNotice(FailureEpoch)
 			return false
 		}
-		if !this._FailureIsCurrent(Owner, FailureEpoch) || !this._DocumentIsCurrent(ExpectedWindowEpoch, ExpectedController)
-			return false
-		; Recheck the native producer after COM reentry, then reread its document.
-		if !this.Failure.IsCurrent(Owner, FailureEpoch) || !this._DocumentIsCurrent(ExpectedWindowEpoch, ExpectedController)
-			return false
-		return !this.Failure.Closed && this.Failure.Owner == Owner && this.Failure.Epoch == FailureEpoch
+		; The producer is asked last: reading the document may have retired it.
+		return this._DocumentIsCurrent(ExpectedWindowEpoch, ExpectedController)
+			&& this.Failure.IsCurrent(Owner, FailureEpoch)
 	}
 
 	_FailureIsCurrent(Owner, FailureEpoch) {
@@ -209,19 +189,18 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 			return
 		; The vendored wrapper creates a fresh sender facade for COM callbacks.
 		; Compare its actual native pointer, not AHK wrapper object identity.
-		if !IsObject(Handler) || !HasProp(Handler, "Ptr") || !HasProp(this.WebView, "Ptr") || Handler.Ptr != this.WebView.Ptr
+		if Handler.Ptr != this.WebView.Ptr
 			return
 		ExpectedController := this.WebView
 		try Source := Args.Source
 		catch
 			return
-		if !this._CaptureDocument(Source, ExpectedWindowEpoch) || !this._NativeIsCurrent(ExpectedWindowEpoch) || this.WebView != ExpectedController
+		if !this._CaptureDocument(Source, ExpectedWindowEpoch)
 			return
 		try Raw := Args.TryGetWebMessageAsString()
 		catch
 			return
-		if !this._NativeIsCurrent(ExpectedWindowEpoch) || this.WebView != ExpectedController || !(Raw is String)
-			|| StrLen(Raw) > 2048 || _ManagedNetworkWindows_HasStoredNul(Raw)
+		if StrLen(Raw) > 2048 || _ManagedNetworkWindows_HasStoredNul(Raw)
 			return
 		if _ManagedNetwork_Equal(Raw, "ready") {
 			this._FlushQueue()
@@ -236,13 +215,10 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 	}
 
 	_OnNavigationCompleted(Handler, Args) {
-		ExpectedWindowEpoch := this.Epoch
-		if !this._HostIsCurrent(ExpectedWindowEpoch)
-			return
 		try Source := this.WebView.Source
 		catch
 			return
-		if this._CaptureDocument(Source, ExpectedWindowEpoch)
+		if this._CaptureDocument(Source, this.Epoch)
 			this._FlushQueue()
 	}
 
@@ -263,44 +239,23 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 				|| !CurrentFn.Call()
 				return false
 			Work := this.RenderWork
-			if !IsObject(Work) || Work.owner != Owner || Work.failure_epoch != FailureEpoch || Work.window_epoch != ExpectedWindowEpoch
+			if !IsObject(Work) || Work.failure_epoch != FailureEpoch
 				return false
-			if TickExpired64(Work.start_tick, Work.duration_ms, ManagedNetworkFailureWindows_Now()) {
-				this._RenderAcknowledgementExpired(Work)
+			if !_ManagedNetworkWindows_True(_ManagedNetwork_Get(Payload, "ok")) {
+				this._SurfaceNotice(FailureEpoch)
 				return false
 			}
-			if !CurrentFn.Call() || this.RenderWork != Work
-				return false
-			if _ManagedNetworkWindows_True(_ManagedNetwork_Get(Payload, "ok")) {
-				PreviousCritical := Critical("On")
-				try {
-					if !this._HostIsCurrent(ExpectedWindowEpoch) || this.Failure.Owner != Owner || this.Failure.Epoch != FailureEpoch || this.RenderWork != Work
-						return false
-					; A_TickCount is native monotonic and does not perform COM/I/O.
-					Expired := TickExpired64(Work.start_tick, Work.duration_ms, ManagedNetworkFailureWindows_Now())
-					if this.RenderWork != Work || this.Failure.Owner != Owner || this.Failure.Epoch != FailureEpoch
-						return false
-					if !Expired
-						this.RenderedEpoch := FailureEpoch
-				} finally {
-					Critical(PreviousCritical)
-				}
-				if Expired {
-					this._RenderAcknowledgementExpired(Work)
-					return false
-				}
-				this._CancelRenderAcknowledgement(Work)
-				return true
-			}
-			this._SurfaceNotice(ExpectedWindowEpoch, Owner, FailureEpoch, Work)
-			return false
+			this.RenderedEpoch := FailureEpoch
+			this._CancelRenderAcknowledgement()
+			return true
 		}
 		try Accepted := this.Failure.Handle(Payload, CurrentFn)
 		catch Any as Err {
 			LoggerWarn("ManagedDownload", "The failure action was refused (error_type={1}).", Type(Err))
 			return false
 		}
-		if this.Failure.Owner == 0 && this.Failure.Epoch == FailureEpoch + 1
+		; A retry consumed the failure without publishing another: nothing is left to show.
+		if this.Failure.Owner == 0
 			this.Close()
 		return Accepted
 	}
@@ -316,19 +271,12 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 		if !this._FailureIsCurrent(Owner, FailureEpoch)
 			return false
 		Report := this.Failure.Report
-		LocaleScript := this._LocaleScript()
-		if !this._FailureIsCurrent(Owner, FailureEpoch)
-			return false
-		Js := "(function(){let ok=false;try{" . LocaleScript
-			. "window.clearNetworkFailure();setKind('app_update'," . JsonStringLiteral(this.Opts.Get("Title", t("download_window.window_title"))) . ",null," . this.Failure.Id . ");"
+		Js := "(function(){let ok=false;try{" . this._LocaleScript()
+			. "window.clearNetworkFailure();setKind('app_update'," . JsonStringLiteral(this.Opts["Title"]) . ",null," . this.Failure.Id . ");"
 			. "done(false,window._i18n_strings[" . JsonStringLiteral(Report["message_key"]) . "]);"
 			. "ok=window.showNetworkFailure(" . ManagedNetworkFailureWindows_ReportJson(Report) . "," . this.Failure.Id . "," . FailureEpoch . ")===true;"
 			. "}catch(error){ok=false;}makeHostBridge('dl_bridge')({action:'failure_rendered',session:"
 			. this.Failure.Id . ",epoch:" . FailureEpoch . ",ok});})();"
-		if !this._FailureIsCurrent(Owner, FailureEpoch)
-			return false
-		if !this._FailureIsCurrent(Owner, FailureEpoch)
-			return false
 		Work := {window_epoch: this.Epoch, failure_epoch: FailureEpoch, owner: Owner, js: Js}
 		if this.Ready
 			this.TimerFn.Call(this._RunFailureScript.Bind(this, Work), -1)
@@ -338,67 +286,52 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 	}
 
 	_RunFailureScript(Work) {
-		if !this._NativeIsCurrent(Work.window_epoch) || !this._FailureIsCurrent(Work.owner, Work.failure_epoch)
-			return false
-		try Source := this.WebView.Source
-		catch
-			return false
-		if !this._CaptureDocument(Source, Work.window_epoch) || !this._FailureIsCurrent(Work.owner, Work.failure_epoch)
-			return false
-		if !this._ArmRenderAcknowledgement(Work)
-			return false
-		if !this._NativeIsCurrent(Work.window_epoch) || !this._FailureIsCurrent(Work.owner, Work.failure_epoch)
+		if !this._NativeIsCurrent(Work.window_epoch) || !this._DocumentIsCurrent(Work.window_epoch, this.WebView)
+			|| !this.Failure.IsCurrent(Work.owner, Work.failure_epoch) || !this._ArmRenderAcknowledgement(Work)
 			return false
 		return WebView_RunScriptAsync(this.WebView, Work.js, "ManagedDownload.Failure",
-			this._ScriptSettled.Bind(this, Work.window_epoch, Work.owner, Work.failure_epoch))
+			this._ScriptSettled.Bind(this, Work.failure_epoch))
 	}
 
 
 	; Retain the exact timer callback so teardown cancels its physical registration.
 	_ArmRenderAcknowledgement(Work) {
 		this._CancelRenderAcknowledgement()
-		if !this._NativeIsCurrent(Work.window_epoch) || !this._FailureIsCurrent(Work.owner, Work.failure_epoch)
-			return false
-		Budget := this.RenderBudget
-		if !IsObject(Budget) || Budget.owner != Work.owner || Budget.failure_epoch != Work.failure_epoch || Budget.window_epoch != Work.window_epoch {
-			Budget := {owner: Work.owner, failure_epoch: Work.failure_epoch, window_epoch: Work.window_epoch,
-				start_tick: ManagedNetworkFailureWindows_Now(), duration_ms: ManagedNetworkFailureWindows_RenderAckTimeout()}
-			this.RenderBudget := Budget
-		}
-		Work.start_tick := Budget.start_tick
-		Work.duration_ms := Budget.duration_ms
+		; The same failure shown again keeps the deadline of its first script.
+		if !IsObject(this.RenderBudget) || this.RenderBudget.failure_epoch != Work.failure_epoch
+			this.RenderBudget := {failure_epoch: Work.failure_epoch, start_tick: ManagedNetworkFailureWindows_Now(),
+				duration_ms: ManagedNetworkFailureWindows_RenderAckTimeout()}
+		Work.start_tick := this.RenderBudget.start_tick
+		Work.duration_ms := this.RenderBudget.duration_ms
 		Work.ack_timer := this._RenderAcknowledgementExpired.Bind(this, Work)
 		this.RenderWork := Work
-		Remaining := TickRemaining64(Work.start_tick, Work.duration_ms, ManagedNetworkFailureWindows_Now())
+		Remaining := this._RenderDeadlineRemaining(Work)
 		if Remaining == 0 {
-			this._RenderAcknowledgementExpired(Work)
+			this._SurfaceNotice(Work.failure_epoch)
 			return false
 		}
 		try this.TimerFn.Call(Work.ack_timer, -Remaining)
 		catch Any as Err {
 			LoggerWarn("ManagedDownload", "The rendering deadline could not be registered (error_type={1}).", Type(Err))
-			this._SurfaceNotice(Work.window_epoch, Work.owner, Work.failure_epoch, Work)
+			this._SurfaceNotice(Work.failure_epoch)
 			return false
 		}
 		return true
 	}
 
-	_CancelRenderAcknowledgement(ExpectedWork := 0) {
-		PreviousCritical := Critical("On")
-		try {
-			Work := this.RenderWork
-			if IsObject(ExpectedWork) && Work != ExpectedWork
-				return false
-			this.RenderWork := 0
-		} finally {
-			Critical(PreviousCritical)
-		}
+	_RenderDeadlineRemaining(Work) {
+		return TickRemaining64(Work.start_tick, Work.duration_ms, ManagedNetworkFailureWindows_Now())
+	}
+
+	_CancelRenderAcknowledgement() {
+		Work := this.RenderWork
+		this.RenderWork := 0
 		return this._ReleaseRenderAcknowledgement(Work)
 	}
 
 	; Detach the self-capturing callback before physical cancellation can reenter.
 	_ReleaseRenderAcknowledgement(Work) {
-		if !IsObject(Work) || !Work.HasOwnProp("ack_timer")
+		if !IsObject(Work)
 			return true
 		Timer := Work.ack_timer
 		Work.DeleteProp("ack_timer")
@@ -413,32 +346,30 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 	_RenderAcknowledgementExpired(Work) {
 		if this.RenderWork != Work
 			return false
-		Remaining := TickRemaining64(Work.start_tick, Work.duration_ms, ManagedNetworkFailureWindows_Now())
-		if this.RenderWork != Work
-			return false
+		Remaining := this._RenderDeadlineRemaining(Work)
 		if Remaining > 0 {
 			try this.TimerFn.Call(Work.ack_timer, -Remaining)
 			catch
-				return this._SurfaceNotice(Work.window_epoch, Work.owner, Work.failure_epoch, Work)
+				return this._SurfaceNotice(Work.failure_epoch)
 			return false
 		}
 		; Pause suppresses the notice, never retirement of expired action consent.
-		return this._SurfaceNotice(Work.window_epoch, Work.owner, Work.failure_epoch, Work)
+		return this._SurfaceNotice(Work.failure_epoch)
 	}
 
-	_ScriptSettled(ExpectedWindowEpoch, Owner, FailureEpoch, NativeSucceeded) {
+	_ScriptSettled(FailureEpoch, NativeSucceeded) {
 		if !NativeSucceeded
-			this._SurfaceNotice(ExpectedWindowEpoch, Owner, FailureEpoch)
+			this._SurfaceNotice(FailureEpoch)
 	}
 
 	; A page that cannot render its failure closes, and the failure stays a notice.
-	_SurfaceNotice(ExpectedWindowEpoch, Owner, FailureEpoch, ExpectedWork := 0) {
-		Detached := this._DetachForClose(ExpectedWindowEpoch, Owner, FailureEpoch, ExpectedWork)
+	_SurfaceNotice(FailureEpoch) {
+		Detached := this._DetachForClose(FailureEpoch)
 		if !IsObject(Detached)
 			return false
 		this._FinishClose(Detached)
 		; The captured producer admission is separate from the retired presentation.
-		return ManagedNetworkFailureWindows_ShowNotice(Detached.message_key, Detached.producer_current)
+		return ManagedNetworkFailureWindows_ShowNotice(Detached.report["message_key"], Detached.producer_current)
 	}
 
 	_FlushQueue() {
@@ -452,41 +383,31 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 	}
 
 	_SafetyFlush() {
-		ExpectedWindowEpoch := this.Epoch
-		if this.Ready || !this._HostIsCurrent(ExpectedWindowEpoch)
+		if this.Ready || !this._HostIsCurrent(this.Epoch)
 			return
 		try Source := this.WebView.Source
-		catch
-			Source := ""
-		if this._CaptureDocument(Source, ExpectedWindowEpoch)
+		if IsSet(Source) && this._CaptureDocument(Source, this.Epoch)
 			this._FlushQueue()
 		else
-			this._SurfaceNotice(ExpectedWindowEpoch, this.Failure.Owner, this.Failure.Epoch)
+			this._SurfaceNotice(this.Failure.Epoch)
 	}
 
 	; All private consent and work is detached before any cancellation or native call.
-	_DetachForClose(ExpectedWindowEpoch := unset, Owner := 0, FailureEpoch := 0, ExpectedWork := 0) {
+	; @param FailureEpoch {Integer} Only while the window still shows this failure; omitted, always.
+	_DetachForClose(FailureEpoch := unset) {
 		PreviousCritical := Critical("On")
 		try {
-			if IsSet(ExpectedWindowEpoch) {
-				if this.ResetDone || this.Cancelled || ExpectedWindowEpoch != this.Epoch
-					|| ManagedDownloadFailureWindow.Current != this || this.Failure.Closed
-					|| this.Failure.Owner != Owner || this.Failure.Epoch != FailureEpoch
-					|| !(this.Failure.Report is Map) || (IsObject(ExpectedWork) && this.RenderWork != ExpectedWork)
-					return 0
-			}
+			if IsSet(FailureEpoch) && (ManagedDownloadFailureWindow.Current != this
+				|| this.Failure.Epoch != FailureEpoch || !(this.Failure.Report is Map))
+				return 0
 			Detached := {work: this.RenderWork, gui: this.Gui, building: this.Building,
-				message_key: this.Failure.Report is Map ? this.Failure.Report["message_key"] : "",
-				producer_current: this.Failure.IsCurrentFn, closed_fn: this.TerminalClosedFn}
+				report: this.Failure.Report, producer_current: this.Failure.IsCurrentFn, closed_fn: this.TerminalClosedFn}
 			this.RenderWork := 0
-			this.RenderBudget := 0
 			this.TerminalClosedFn := 0
-			this.Cancelled := true
-			if !this.Failure.Closed
-				this.Failure.Close()
+			this.Failure.Close()
 			if ManagedDownloadFailureWindow.Current == this
 				ManagedDownloadFailureWindow.Current := 0
-			if WebViewHost._Instances.Has(this.AppId) && WebViewHost._Instances[this.AppId] == this
+			if WebViewHost._Instances.Get(this.AppId, 0) == this
 				WebViewHost._Instances.Delete(this.AppId)
 			return Detached
 		} finally {
@@ -499,21 +420,12 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 			Detached.closed_fn.Call()
 		this._ReleaseRenderAcknowledgement(Detached.work)
 		if Detached.building {
-			if Detached.gui
-				try Detached.gui.Hide()
+			try Detached.gui.Hide()
 			return
 		}
 		this._Reset(true)
-		if Detached.gui
-			try Detached.gui.Destroy()
+		try Detached.gui.Destroy()
 		this.Gui := 0
-		PreviousCritical := Critical("On")
-		try {
-			if WebViewHost._Instances.Has(this.AppId) && WebViewHost._Instances[this.AppId] == this
-				WebViewHost._Instances.Delete(this.AppId)
-		} finally {
-			Critical(PreviousCritical)
-		}
 	}
 
 	Close() {
@@ -527,7 +439,7 @@ class ManagedNetworkTerminalFailure {
 	static Intents := Map()
 
 	static Current(Scope, Owner) {
-		if !IsObject(Owner) || this.Owners.Get(Scope, 0) != Owner || !HasMethod(Owner.CurrentFn, "Call")
+		if this.Owners.Get(Scope, 0) != Owner
 			return false
 		try Admitted := _ManagedNetworkWindows_True(Owner.CurrentFn.Call())
 		catch
@@ -538,29 +450,22 @@ class ManagedNetworkTerminalFailure {
 	static Invalidate(Scope, Expected) {
 		PreviousCritical := Critical("On")
 		try {
-			if this.Owners.Get(Scope, 0) != Expected
-				return false
-			this.Owners.Delete(Scope)
-			Expected.CurrentFn := 0
-			return true
+			if this.Owners.Get(Scope, 0) == Expected
+				this.Owners.Delete(Scope)
 		} finally Critical(PreviousCritical)
 	}
 
 	static Retire(Scope, Expected := 0) {
-		PreviousCritical := Critical("On")
-		try {
-			if !IsObject(Expected)
-				this.Intents[Scope] := this.Intents.Get(Scope, 0) + 1
-			else if this.Owners.Get(Scope, 0) != Expected
-				return false
-		} finally Critical(PreviousCritical)
+		if !IsObject(Expected)
+			this.Intents[Scope] := this.Intents.Get(Scope, 0) + 1
 		return this._RetireOwner(Scope, Expected)
 	}
 
 	static _RetireOwner(Scope, Expected := 0) {
 		Owner := this.Owners.Get(Scope, 0)
-		if !IsObject(Owner) || (IsObject(Expected) && Expected != Owner) || !this.Invalidate(Scope, Owner)
+		if !IsObject(Owner) || (IsObject(Expected) && Expected != Owner)
 			return false
+		this.Invalidate(Scope, Owner)
 		Host := ManagedDownloadFailureWindow.Current
 		if IsObject(Host) && Host.Failure.Owner == Owner
 			Host.Close()
@@ -568,8 +473,7 @@ class ManagedNetworkTerminalFailure {
 	}
 
 	static Publish(Scope, Report, SourceCurrent, TitleKey, RetryFn := 0, PresentFn := 0) {
-		if !(Scope is String) || Scope == "" || !HasMethod(SourceCurrent, "Call")
-			|| !_ManagedNetworkWindows_Current(SourceCurrent) || !ManagedNetworkFailureWindows_CanonicalReport(Report)
+		if !_ManagedNetworkWindows_Current(SourceCurrent) || !ManagedNetworkFailureWindows_CanonicalReport(Report)
 			return false
 		PreviousCritical := Critical("On")
 		try {
@@ -577,12 +481,12 @@ class ManagedNetworkTerminalFailure {
 			this.Intents[Scope] := Intent
 		} finally Critical(PreviousCritical)
 		this._RetireOwner(Scope)
-		if this.Intents.Get(Scope, 0) != Intent || !_ManagedNetworkWindows_Current(SourceCurrent)
+		if !_ManagedNetworkWindows_Current(SourceCurrent)
 			return false
-		Owner := {CurrentFn: SourceCurrent, Report: JsonParse(ManagedNetworkFailureWindows_ReportJson(Report)), TitleKey: TitleKey}
+		Owner := {CurrentFn: SourceCurrent}, SafeReport := JsonParse(ManagedNetworkFailureWindows_ReportJson(Report))
 		PreviousCritical := Critical("On")
 		try {
-			if this.Intents.Get(Scope, 0) != Intent || this.Owners.Has(Scope)
+			if this.Intents[Scope] != Intent
 				return false
 			this.Owners[Scope] := Owner
 		} finally Critical(PreviousCritical)
@@ -591,8 +495,8 @@ class ManagedNetworkTerminalFailure {
 		Retry := HasMethod(RetryFn, "Call") ? () => ManagedNetworkTerminalFailure.Retry(Scope, Owner, RetryFn) : 0
 		try {
 			Accepted := HasMethod(PresentFn, "Call")
-				? PresentFn.Call(Owner.Report, Owner, CurrentFn, Retry, ClosedFn)
-				: ManagedDownloadFailureWindow.Show(Owner.Report, Owner, CurrentFn, Retry, 0, true, TitleKey, ClosedFn)
+				? PresentFn.Call(SafeReport, Owner, CurrentFn, Retry, ClosedFn)
+				: ManagedDownloadFailureWindow.Show(SafeReport, Owner, CurrentFn, Retry, 0, true, TitleKey, ClosedFn)
 		} catch {
 			Accepted := false
 		}
@@ -604,8 +508,9 @@ class ManagedNetworkTerminalFailure {
 	}
 
 	static Retry(Scope, Owner, RetryFn) {
-		if !this.Current(Scope, Owner) || !this.Retire(Scope, Owner)
+		if !this.Current(Scope, Owner)
 			return false
+		this.Retire(Scope, Owner)
 		return _ManagedNetworkWindows_True(RetryFn.Call())
 	}
 }
