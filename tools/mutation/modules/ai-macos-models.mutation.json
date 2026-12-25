@@ -2495,6 +2495,20 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Without an exit code the login fails whatever the launched flag says."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if ok == true then return result == true end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The result of opening the prompt is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
+			"source": "if ok == true then return result == true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The result of opening the prompt is read by no caller."
 		}
 	]
 }

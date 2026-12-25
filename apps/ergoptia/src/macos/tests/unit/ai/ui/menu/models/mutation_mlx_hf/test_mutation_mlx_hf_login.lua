@@ -158,6 +158,8 @@ helpers.describe("MLX HuggingFace login task (1)", function()
 			helpers.assert_eq(task.executable, "/resolved/python3")
 			helpers.assert_eq(#task.args, 3)
 			helpers.assert_eq({ task.args[1], task.args[2] }, { "-u", "-c" })
+			helpers.assert_true(task.args[3]:find("sys.stdin.readline", 1, true) ~= nil,
+				"the script reads the token from stdin")
 			helpers.assert_eq(task.inputs, { "hf_secret\n" })
 			local order = {}
 			for _, kind in ipairs(fx.kinds()) do
