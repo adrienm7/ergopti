@@ -16,6 +16,7 @@ for _LNGV_Row in [["rest", "nothing runs before a start"], ["reported", "a failu
 	["quarantined", "a quarantine stops outside the critical section"], ["cleared", "a stop leaves nothing raised or held"],
 	["rolledback", "a rollback ends its own start only"], ["withdrawn", "a stop refuses a changed owner"],
 	["replayed", "a replay owes its plan until it is proved"], ["committed", "only a resume commits under a pause"],
-	["paused", "a pause during a commit leaves a safe boundary"]]
+	["paused", "a pause during a commit leaves a safe boundary"],
+	["profiled", "a profile swap keeps or gives back its owner"]]
 	Test("owner lifecycle: " . _LNGV_Row[2] . " (nav-owner-lifecycle)",
 		_LOCH_Verdict.Bind(_LNGV_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner\lifecycle_body.ahk"))

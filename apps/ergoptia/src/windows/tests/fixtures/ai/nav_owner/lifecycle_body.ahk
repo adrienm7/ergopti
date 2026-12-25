@@ -399,4 +399,37 @@ _LNGC_Lost(Stop, *) {
 }
 _LOCH_Case("paused", _LNGC_Paused)
 
+; A profile swap over nine keys, whose begin answers ``Mask`` as the pending keys.
+_LNGC_BeginProfiles(Port, Mask := 0) {
+	Plan := []
+	Loop 9
+		Plan.Push(Map("profile_idx", A_Index, "physical_id", "key" . A_Index))
+	Port["begin_profile_swap"] := (Args*) => (_LOCH_Note("begin " . Args[1] . " " . Args[3] . " " . Args[4]), Map("ticket", 5, "pending_mask", Mask))
+	Port["abort_profile_swap"] := (Ticket) => (_LOCH_Note("abort " . Ticket), 1)
+	return LLM_NavEventOwner_BeginProfileSwap(Plan, ["a", "b"], 1, ["a", "b"], Port)
+}
+
+_LNGC_Profiled() {
+	global _LNLB_Hooks := [], _LLM_NavEventOwnerReportTimes
+	Port := _LNGC_Planned((*) => 1)
+	_LNGC_Set("NextToken", 0), _LNGC_Set("ProfileOwners", Map())
+	Transaction := _LNGC_BeginProfiles(Port)
+	_LOCH_Equal("start 1 32855 | begin 0 1 2", _LNGC_Take())
+	_LOCH_Equal(1, _LLM_NavEventOwnerProfileOwners.Count, "the first owner is kept")
+	_LOCH_Equal(2, _LLM_NavEventOwnerProfileOwners[1].Order.Length)
+	_LOCH_Equal("5 0 1", Transaction["ticket"] . " " . Transaction["old_token"] . " " . Transaction["new_token"])
+	for Mask in [-1, 0x200, "1"] {
+		_LNLB.Journal := [], _LLM_NavEventOwnerReportTimes := Map()
+		_LOCH_Equal(0, _LNGC_BeginProfiles(Port, Mask), "mask <" . Mask . ">")
+		_LOCH_Equal("begin 0 " . (A_Index + 1) . " 2 | abort 5", _LNGC_Take(), "its ticket is given back")
+		_LOCH_Equal("Profile hotkey owner preparation returned an invalid pending mask.", _LNGC_Told())
+		_LOCH_Equal(1, _LLM_NavEventOwnerProfileOwners.Count, "no owner is added")
+	}
+	_LNGC_Set("Quarantined", true)
+	_LOCH_Equal(0, _LNGC_BeginProfiles(Port), "a quarantined owner begins nothing")
+	_LOCH_Equal("", _LNGC_Take())
+	_LNGC_Planned(0), _LNGC_Set("ProfileOwners", Map())
+}
+_LOCH_Case("profiled", _LNGC_Profiled)
+
 _LOCH_RunAll()
