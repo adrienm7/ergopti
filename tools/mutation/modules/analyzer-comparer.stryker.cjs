@@ -97,9 +97,13 @@ const name = process.env.AREA;
 const { mutate, prefixes } = areaOf(name);
 const tests = fs
 	.readdirSync(TESTS)
-	.filter((file) => file.endsWith('.test.cjs') && prefixes.some((p) => file.startsWith(p)))
+	.filter(
+		(file) =>
+			file.endsWith('.test.cjs') && [...prefixes, 'contract-'].some((p) => file.startsWith(p))
+	)
 	.sort();
-if (tests.length === 0) throw new Error(`analyzer-comparer: the area ${name} has no test`);
+if (!tests.some((file) => prefixes.some((p) => file.startsWith(p))))
+	throw new Error(`analyzer-comparer: the area ${name} has no test`);
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
