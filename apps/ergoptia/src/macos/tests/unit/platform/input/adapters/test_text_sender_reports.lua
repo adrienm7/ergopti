@@ -35,9 +35,9 @@ helpers.describe("text sender reports: a paste refused by one step", function()
 	for _, case in ipairs({
 		{ "its snapshot", { read = function() return nil end }, "snapshot" },
 		{ "its first count", { count = function() return nil end }, "unavailable" },
-		{ "its payload", { write = answers_false }, "payload refused", "acknowledged" },
-		{ "its timer", { after = function() return { timer = nil }, false end }, "timer refused", "no committed handle" },
-		{ "its keystroke", { emit = answers_false }, "keystroke refused", "false" },
+		{ "its payload", { write = answers_false }, "— clipboard payload refused: ", "acknowledged" },
+		{ "its timer", { after = function() return { timer = nil }, false end }, "— clipboard restore timer refused: ", "no committed handle" },
+		{ "its keystroke", { emit = answers_false }, "— synthetic paste keystroke refused: ", "false" },
 		{ "its seal", { seal = answers_false }, "seal refused" },
 	}) do
 		helpers.it("names " .. case[1], function()
@@ -82,13 +82,13 @@ helpers.describe("text sender reports: a paste refused by one step", function()
 	end)
 end)
 
-helpers.describe("text sender reports: a paste refused by the one before", function()
-	--- Pastes a first text up to the moment its restore is due.
-	local function first_paste(sender, world)
-		helpers.assert_eq(sender.send("first", CLIPBOARD), true)
-		world.settle_paste("complete", {}, "dispatched")
-	end
+--- Pastes a first text up to the moment its restore is due.
+local function first_paste(sender, world)
+	helpers.assert_eq(sender.send("first", CLIPBOARD), true)
+	world.settle_paste("complete", {}, "dispatched")
+end
 
+helpers.describe("text sender reports: a paste refused by the one before", function()
 	helpers.it("names the paste that is still being read", function()
 		with_sender(function(sender, world)
 			first_paste(sender, world)
@@ -103,7 +103,7 @@ helpers.describe("text sender reports: a paste refused by the one before", funct
 			world.now = world.now + DELAY
 			world.hooks.cancel_timer = answers_false
 			sender.send("second", CLIPBOARD)
-			assert_report(world, "timer cleanup")
+			assert_report(world, "— prior clipboard timer cleanup remains pending: ")
 		end)
 	end)
 
@@ -114,7 +114,7 @@ helpers.describe("text sender reports: a paste refused by the one before", funct
 				world.hooks.restore = case[1]
 				world.fire_timers(DELAY)
 				sender.send("second", CLIPBOARD)
-				assert_report(world, "recovery remains pending: ", "restore returned " .. case[2])
+				assert_report(world, "— previous clipboard recovery remains pending: ", "restore returned " .. case[2])
 			end)
 		end
 	end)
@@ -145,6 +145,21 @@ helpers.describe("text sender reports: a paste refused by the one before", funct
 		end)
 	end)
 
+	helpers.it("says that nobody can read whose copy it is, even without a reason", function()
+		with_sender(function(sender, world)
+			first_paste(sender, world)
+			world.now = world.now + DELAY
+			local adapter = package.loaded["clipboard.adapters.clipboard"]
+			local count = adapter._change_count
+			adapter._change_count = function() return nil end
+			sender.send("second", CLIPBOARD)
+			assert_report(world, "native clipboard ownership cannot be read")
+			adapter._change_count = count
+		end)
+	end)
+end)
+
+helpers.describe("text sender reports: a paste refused by the one before, part 2", function()
 	helpers.it("says that a payload whose owner was never known is one", function()
 		with_sender(function(sender, world)
 			world.hooks.write = function() world.hooks.count = function() return nil end; return true end
