@@ -601,7 +601,7 @@ function Session:run_step(index, step, continue)
 			return
 		end
 		settled = true
-		if timer then pcall(ports.cancel, timer); run.timers[timer] = nil; timer = nil end
+		if timer then pcall(ports.cancel, timer); run.timers[timer] = nil end
 		if run.abandoned then return end
 		if not spec.verdict_set[verdict] then
 			Logger.error(LOG, "Field run step '%s' gave an undeclared verdict %s.", step.id, tostring(verdict))
@@ -733,11 +733,12 @@ function Session:take_resume()
 	local text, status = self.ports.read(path)
 	if status == "absent" then return nil end
 	self.ports.remove(path)
-	local ok, resume = pcall(Json.decode, text or "")
+	-- A decode failure leaves a message, which the table checks below refuse
+	local _, resume = pcall(Json.decode, text or "")
 	local running_text = self.ports.read(self:path("running"))
-	local running_ok, running = pcall(Json.decode, running_text or "")
-	if not ok or type(resume) ~= "table" or not is_request_id(self.spec, resume.request_id)
-		or not running_ok or type(running) ~= "table" or running.request_id ~= resume.request_id
+	local _, running = pcall(Json.decode, running_text or "")
+	if type(resume) ~= "table" or not is_request_id(self.spec, resume.request_id)
+		or type(running) ~= "table" or running.request_id ~= resume.request_id
 		or type(resume.steps) ~= "table" or not is_integer(resume.index) then
 		Logger.warn(LOG, "An unusable field run resume file was left; the run is closed as interrupted.")
 		return nil
