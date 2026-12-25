@@ -10,9 +10,7 @@
 
 local helpers = require("tests.helpers")
 
-local SLOTS = { "metrics.engine.journal.rotation", "metrics.engine.journal.set_aside",
-	"metrics.engine.privacy.text_cipher", "core.logger.engine.logger", "hs.fs", "hs.json", "hs.sqlite3",
-	"hs.timer" }
+local journal = require("tests.support.metrics.journal_ports")
 
 local ROW = '{"type":"shortcut","timestamp":"2026-03-04 10:00:00.000","key":"k"}\n'
 
@@ -37,18 +35,12 @@ end
 --- @param options table { bytes, faults = { r = {}, ["a+"] = {} } }
 --- @param body function Receives the rotation, its path, the warnings and the calls.
 local function with_rotation(options, body)
-	helpers.with_stub_scope(SLOTS, function()
-		helpers.load_with_stubs("core.logger.engine.logger")
+	helpers.with_stub_scope(journal.SLOTS, function()
 		local warnings = {}
 		local logger = helpers.make_logger_stub()
 		logger.warn = function(_, message) warnings[#warnings + 1] = message end
 		logger.error = logger.warn
-		package.loaded["core.logger.engine.logger"] = logger
-		for _, name in ipairs({ "fs", "json", "sqlite3", "timer" }) do package.loaded["hs." .. name] = _G.hs[name] end
-		package.loaded["metrics.engine.privacy.text_cipher"] = { is_enabled = function() return false end,
-			is_sealing = function() return false end, is_waiting = function() return false end,
-			vault_state = function() return "absent" end, encrypt = function(_, _, text) return text end,
-			decrypt = function(text) return text end }
+		journal.install(logger)
 		local path = os.tmpname()
 		if options.bytes then
 			local file = assert(io.open(path, "wb"))

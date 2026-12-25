@@ -13,9 +13,7 @@
 
 local helpers = require("tests.helpers")
 
-local SLOTS = { "metrics.engine.journal.rotation", "metrics.engine.journal.set_aside",
-	"metrics.engine.privacy.text_cipher", "core.logger.engine.logger", "core.fs.adapters.ledger_append",
-	"hs.fs", "hs.json", "hs.sqlite3", "hs.timer" }
+local journal = require("tests.support.metrics.journal_ports")
 
 local STAMP = "2026-03-04 10:00:00.000"
 
@@ -42,15 +40,8 @@ end
 --- @param options table|nil { before = string, offset = integer, date = string, ledger = table }
 local function with_rotation(options, body)
 	options = options or {}
-	helpers.with_stub_scope(SLOTS, function()
-		helpers.load_with_stubs("core.logger.engine.logger")
-		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-		for _, name in ipairs({ "fs", "json", "sqlite3", "timer" }) do package.loaded["hs." .. name] = _G.hs[name] end
-		package.loaded["metrics.engine.privacy.text_cipher"] = {
-			is_enabled = function() return false end, is_sealing = function() return false end,
-			is_waiting = function() return false end, vault_state = function() return "absent" end,
-			encrypt = function(_, _, text) return text end, decrypt = function(text) return text end,
-		}
+	helpers.with_stub_scope(journal.SLOTS, function()
+		journal.install()
 		if options.ledger then package.loaded["core.fs.adapters.ledger_append"] = options.ledger end
 		local path = os.tmpname()
 		if options.before then write_file(path, options.before) else os.remove(path) end

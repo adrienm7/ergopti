@@ -8,6 +8,8 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Every port records its calls; none of them decides what the manager does.
+--- 2. A case may replace the clock, the file attributes, the file contents or a
+---    Hammerspoon module through the world it receives.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -52,10 +54,11 @@ end
 
 local function journal(world)
 	return {
-		init = function() end,
+		init = function(options) world.rotation_init = options end,
 		is_initialized = function() return true end,
 		append_batch = function(entries)
 			if world.disk_full then return false end
+			if world.on_append then world.on_append() end
 			for _, entry in ipairs(entries) do world.appended[#world.appended + 1] = entry end
 			return true
 		end,
@@ -169,7 +172,7 @@ local function ports(world, db)
 			if file == nil then return nil, "absent" end
 			return file, "ok"
 		end,
-		read = function() return nil end,
+		read = function(path) if world.read then return world.read(path) end end,
 		exists = function() return true end,
 	}
 	package.loaded["metrics.engine.journal.rotation"] = journal(world)
@@ -200,7 +203,7 @@ return function(body, before_init)
 		local world = {
 			appended = {}, created = {}, files = {}, devices = {}, settled = 0, pending_aggregate = false, turns = {}, rollovers = {}, published = {}, order = {}, timers = {},
 			walked = {}, foreign = {}, rows = { aggregate_cache_revision = { { value = "6" } } },
-			offset = 0, reads = 0, opened = 0, batch_resets = 0, ctx_resets = 0, ctx = {},
+			offset = 0, clock = 5000000000, reads = 0, opened = 0, batch_resets = 0, ctx_resets = 0, ctx = {},
 			rollover_accepts = true, vault_waiting = false, now = 1700000000.25, native = { running = false },
 		}
 		local db = database(world)
@@ -214,9 +217,14 @@ return function(body, before_init)
 			self.running = false
 			return self
 		end
-		local manager = helpers.load_with_stubs("metrics.engine.journal.log_manager", {
+		local state = new_state()
+		if before_init then before_init(world, state) end
+		local overrides = {
 			fs = {
-				attributes = function() return { mode = "file", size = 1 } end,
+				attributes = function(path)
+					if world.attributes then return world.attributes(path) end
+					return { mode = "file", size = 1 }
+				end,
 				dir = function()
 					local index = 0
 					return function() index = index + 1; return world.devices[index] end
@@ -224,12 +232,12 @@ return function(body, before_init)
 			},
 			execute = function() return "HOST-UUID-1234\n" end,
 			timer = {
-				absoluteTime = function() return 5000000000 end,
+				absoluteTime = function() return world.clock end,
 				new = function(_, callback) native.callback = callback; return native end,
 			},
-		})
-		local state = new_state()
-		if before_init then before_init(world, state) end
+		}
+		for name, module in pairs(world.hs or {}) do overrides[name] = module end
+		local manager = helpers.load_with_stubs("metrics.engine.journal.log_manager", overrides)
 		world.initialised = manager.init(state)
 		db.sql = {}
 		body(manager, world, state)
