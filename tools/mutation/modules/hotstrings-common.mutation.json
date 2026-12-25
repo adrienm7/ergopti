@@ -1263,34 +1263,6 @@
 			"reason": "A reader that raises gives no status, so the next test refuses it with the same answer."
 		},
 		{
-			"file": "{hotstrings}/src/common/dynamic/user_source.lua",
-			"source": "if _VERSION == \"Lua 5.1\" then",
-			"original": "_VERSION == \"Lua 5.1\"",
-			"replacement": "false",
-			"reason": "LuaJIT's load accepts a source string with the same chunk name and environment, and Lua 5.4 never takes this branch."
-		},
-		{
-			"file": "{hotstrings}/src/common/dynamic/user_source.lua",
-			"source": "if _VERSION == \"Lua 5.1\" then",
-			"original": "\"Lua 5.1\"",
-			"replacement": "\"\"",
-			"reason": "LuaJIT's load accepts a source string with the same chunk name and environment, and Lua 5.4 never takes this branch."
-		},
-		{
-			"file": "{hotstrings}/src/common/dynamic/user_source.lua",
-			"source": "if chunk then setfenv(chunk, _G) end",
-			"original": "chunk",
-			"replacement": "false",
-			"reason": "loadstring already binds the thread's globals, which the drivers never replace."
-		},
-		{
-			"file": "{hotstrings}/src/common/dynamic/user_source.lua",
-			"source": "if chunk then setfenv(chunk, _G) end",
-			"original": "setfenv(chunk, _G)",
-			"replacement": "do end",
-			"reason": "loadstring already binds the thread's globals, which the drivers never replace."
-		},
-		{
 			"file": "{hotstrings}/src/common/personal_info/mask.lua",
 			"source": "if type(value) ~= \"string\" or value == \"\" then return value end",
 			"original": "\"\"",
