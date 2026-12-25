@@ -38,6 +38,7 @@
 
 local M = {}
 
+local FileHead = require("core.fs.engine.file_head")
 local Logger = require("core.logger.engine.shim")
 local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
@@ -401,7 +402,7 @@ end
 local function retired_delays()
 	-- init() reads it; the wizard import runs without an init, so it reads on demand.
 	if _retired == nil then
-		_retired = KeyCatalog.load_retired_delays(Paths.shared("tap_hold/data/defaults.toml"), "linux")
+		_retired = KeyCatalog.load_retired_delays(Paths.shared("tap_hold/data/defaults.toml"), "linux", FileHead.read)
 	end
 	return _retired
 end

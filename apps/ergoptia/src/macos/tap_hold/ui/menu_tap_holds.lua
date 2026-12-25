@@ -31,6 +31,7 @@
 
 local M = {}
 
+local FileHead = require("core.fs.engine.file_head")
 local Logger      = require("core.logger.engine.logger")
 local LabelValue  = require("core.i18n.engine.label_value")
 local ManifestMenu = require("menu.engine.manifest_menu")
@@ -433,7 +434,7 @@ local _key_catalog = nil
 --- @return table Array of { id, key, hand, label_key } in tray order.
 local function key_catalog()
 	if _key_catalog == nil then
-		_key_catalog = KeyCatalog.load(Paths.shared("tap_hold/data/defaults.toml"), "hs")
+		_key_catalog = KeyCatalog.load(Paths.shared("tap_hold/data/defaults.toml"), "hs", FileHead.read)
 	end
 	return _key_catalog
 end
