@@ -120,13 +120,15 @@ ProcessStatePutBack() {
 }
 
 ; A keyboard owner left "started" on a test's port refuses the hide of every later
-; tooltip, and an expansion left pending takes the keys of the next test.
+; tooltip, and an expansion left pending takes the keys of the next test. A Tab joins
+; a prediction being accepted: left so, it types nothing.
 _ProcessResidueOutputOwnersPutBack() {
 	global
 	static NAMES := ["_LLM_NavEventOwnerStarted", "_LLM_NavEventOwnerQuarantined", "_LLM_NavEventOwnerStarting",
 		"_LLM_NavEventOwnerStartRollbackPending", "_LLM_NavEventOwnerStopping", "_LLM_NavEventOwnerStopPending",
 		"_LLM_NavEventOwnerPendingStopRecovery", "_LLM_NavEventOwnerLifecycleQuiesced", "_LLM_NavEventOwnerPort",
-		"_HSE_TerminalOwner", "_HSE_TerminalReplayPending", "_HSE_TerminalReplaying", "_PrefixWatcherSuppressed"]
+		"_HSE_TerminalOwner", "_HSE_TerminalReplayPending", "_HSE_TerminalReplaying", "_PrefixWatcherSuppressed",
+		"_LLM_AcceptInProgress"]
 	static AtStart := Map()
 	local Name
 	for Name in NAMES {
