@@ -18,19 +18,19 @@ Edit `_shared/settings/data/features/behaviors.json` after reviewing the named o
 
 ## hotstrings.repeat_fallback
 
-- windows: [apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk](../src/windows/hotstrings/engine/matcher/engine_main.ahk) — `HSE_TryRepeatKey(MagicKey)`, SHA-256 `3a82cb79f1b388bc8df99fff5b5622a3d2f2d9eceb9672ae40639a8a836731b3`.
+- windows: [apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk](../src/windows/hotstrings/engine/matcher/engine_main.ahk) — `HSE_TryRepeatKey(MagicKey)`, SHA-256 `e9e40ea824487a7f00d393b9a52d6f905452f94ee14652646cf52f0a465d6290`.
 - macos: [apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua](../src/macos/hotstrings/engine/expander/expander.lua) — `function M.try_repeat_feature`, SHA-256 `cae6af50d12682dce97926382de76c93c62b179640b3a0afce5e9134da3b92c6`.
 - linux: [apps/ergoptia/src/linux/hotstrings/engine/repeat_key.lua](../src/linux/hotstrings/engine/repeat_key.lua) — `function M.resolve`, SHA-256 `fdb04b78a2858b8745045e5331bb96d7a08cbea67cd41ebd9a812bd3da2d4516`; [apps/ergoptia/src/linux/ergopti_hotstrings.lua](../src/linux/ergopti_hotstrings.lua) — `local undo = _undoable`, SHA-256 `91abfd04847d902e0a4b761c7626ae40db330ae025934647eb4cd6d591f45093`.
 
 ## hotstrings.backspace_restore
 
-- windows: [apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk](../src/windows/hotstrings/engine/matcher/inputhook.ahk) — `_OnPrefixKeyDown`, SHA-256 `6d7c69a3d682e4d39df258e13f051e83eae44698ea808c7db1fa7f2ea299e11a`; [apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk](../src/windows/hotstrings/engine/matcher/dispatch.ahk) — `HSE_UndoExpansion(Undo`, SHA-256 `36dbddc7acd804095c43f55d0f30403000e532c8a1499f8f1774c54827883df6`.
+- windows: [apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk](../src/windows/hotstrings/engine/matcher/inputhook.ahk) — `_OnPrefixKeyDown`, SHA-256 `6d7c69a3d682e4d39df258e13f051e83eae44698ea808c7db1fa7f2ea299e11a`; [apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk](../src/windows/hotstrings/engine/matcher/dispatch.ahk) — `HSE_UndoExpansion(Undo`, SHA-256 `51820c5c5a946ffa61769ce084fd545473872ad851a8293efb5f392be4867c71`.
 - macos: [apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua](../src/macos/hotstrings/engine/expander/init.lua) — `hotstrings.shortcut_resets_word`, SHA-256 `8ac1143acee3e8eb578728353397689db63f813b4f46de710a0eab6a4d8182fc`; [apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua](../src/macos/hotstrings/engine/expander/expander.lua) — `function M.undo_on_backspace`, SHA-256 `cae6af50d12682dce97926382de76c93c62b179640b3a0afce5e9134da3b92c6`.
 - linux: [apps/ergoptia/src/linux/ergopti_hotstrings.lua](../src/linux/ergopti_hotstrings.lua) — `local undo = _undoable`, SHA-256 `91abfd04847d902e0a4b761c7626ae40db330ae025934647eb4cd6d591f45093`.
 
 ## hotstrings.repeat_activation_window
 
-- windows: [apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk](../src/windows/hotstrings/engine/matcher/engine_main.ahk) — `HSE_TryRepeatKey(MagicKey)`, SHA-256 `3a82cb79f1b388bc8df99fff5b5622a3d2f2d9eceb9672ae40639a8a836731b3`.
+- windows: [apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk](../src/windows/hotstrings/engine/matcher/engine_main.ahk) — `HSE_TryRepeatKey(MagicKey)`, SHA-256 `e9e40ea824487a7f00d393b9a52d6f905452f94ee14652646cf52f0a465d6290`.
 - macos: [apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua](../src/macos/hotstrings/engine/expander/expander.lua) — `function M.try_repeat_feature`, SHA-256 `cae6af50d12682dce97926382de76c93c62b179640b3a0afce5e9134da3b92c6`; [apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua](../src/macos/hotstrings/engine/expander/init.lua) — `hotstrings.shortcut_resets_word`, SHA-256 `8ac1143acee3e8eb578728353397689db63f813b4f46de710a0eab6a4d8182fc`.
 - linux: [apps/ergoptia/src/linux/hotstrings/engine/repeat_key.lua](../src/linux/hotstrings/engine/repeat_key.lua) — `function M.resolve`, SHA-256 `fdb04b78a2858b8745045e5331bb96d7a08cbea67cd41ebd9a812bd3da2d4516`; [apps/ergoptia/src/linux/ergopti_hotstrings.lua](../src/linux/ergopti_hotstrings.lua) — `local undo = _undoable`, SHA-256 `91abfd04847d902e0a4b761c7626ae40db330ae025934647eb4cd6d591f45093`.
 

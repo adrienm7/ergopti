@@ -695,19 +695,6 @@ _PersonalTomlCaptureOverrides(FilePath, OpeningSource := 0) {
 	return Captured
 }
 
-_PersonalTomlAppendOverrides(Lines, Overrides) {
-	if !(Overrides is Map)
-		return 0
-	Added := 0
-	for Field in _PersonalTomlOverrideFields() {
-		if !Overrides.Has(Field)
-			continue
-		Lines.Push(Field . " = " . Overrides[Field])
-		Added += 1
-	}
-	return Added
-}
-
 ; Pure final admission for the personal-hotstring native rename. Earlier source
 ; reads and arbitrary authorization callbacks stay outside the native span.
 ; A missing owner is retained only for the existing direct atomic-helper API.

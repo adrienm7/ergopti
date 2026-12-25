@@ -1959,14 +1959,6 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 		return Decision
 }
 
-; Compatibility accessor for tests and callers interested only in selection.
-; It still routes through the complete decision, so a timed/case/dynamic mapping
-; that dispatch would decline is never reported as a match.
-HSE_PreviewNextMatch(Buffer, NextChar) {
-		Decision := HSE_PreviewNextDecision(Buffer, NextChar)
-		return IsObject(Decision) ? Decision.Spec : ""
-}
-
 ; match.ahk filters candidates by the typed languages and dispatch.ahk notes the
 ; entry each fire produced, so the matcher owns that dependency instead of
 ; relying on the catalogue loader having been included first.

@@ -964,18 +964,6 @@ _HS_GetOrCreateNode(Root, PathParts) {
 	return Node
 }
 
-; True when the personal hotstrings' gate is open (it follows the Hotstrings
-; master) and every section HS_TogglePersonalAllSections switches is on: the tick
-; of the personal « all sections » checkbox.
-_HS_PersonalSectionsAllOn(TomlData) {
-	Paths := []
-	for _, SecName in TomlData["sections_order"] {
-		if (SecName != "-")
-			Paths.Push("hotstrings.personal." . StrLower(SecName))
-	}
-	return _HS_ScopeAllOn(["Personal"], Paths)
-}
-
 ; The editor has no input-master prerequisite and is configuration: it opens
 ; while suspended (EDD-1, a pause stops typing, not configuration).
 _HS_PersonalEditorRow(OpenFn) {

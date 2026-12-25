@@ -108,14 +108,6 @@ _TypographyLayer_Load(Layer) {
 	Layer.Data := Data
 }
 
-/**
- * Releases the layer and forgets it (driver shutdown, test isolation).
- */
-TypographyLayer_Shutdown() {
-	global _TypographyLayer
-	_TypographyLayer := 0
-}
-
 ; A leaf of the section as the user set it; a value of another shape is outdated
 ; configuration, read as its default.
 _TypographyLayer_Setting(Path) {

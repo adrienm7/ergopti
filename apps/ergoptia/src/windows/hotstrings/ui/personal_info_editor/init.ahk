@@ -397,14 +397,6 @@ _PiEdWeb_HtmlUrl() {
 ; =====================================
 ; =====================================
 
-; Fire-and-forget script eval (never await inside a WebView2 callback).
-_PiEdWeb_Eval(Js) {
-	global _PiEdWeb_WebView
-	if !IsSet(_PiEdWeb_WebView)
-		return
-	WebView_RunScriptAsync(_PiEdWeb_WebView, Js, "PersonalInfoEditor")
-}
-
 ; Returns a quoted, escaped JS string literal for safe interpolation.
 _PiEdWeb_JsStr(s) {
 	return JsonStringLiteral(s)

@@ -341,10 +341,6 @@ _HSE_PublicationGuardCurrent(Spec) {
 		return false
 }
 
-_HSE_PublishGuarded(Spec, SendFn) {
-	return _HSE_PublicationGuardCurrent(Spec) ? SendFn.Call() : false
-}
-
 _HSE_TerminalOwnerIsCurrent(Owner) {
 	global _HSE_TerminalOwner, HSE_RegistryGeneration, HSE_RuntimeDecisionGeneration
 	global _PrefixInputContextGeneration, _PrefixDeferredGeneration, HSE_Buffer

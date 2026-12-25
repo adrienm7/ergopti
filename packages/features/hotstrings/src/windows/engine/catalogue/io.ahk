@@ -299,10 +299,6 @@ HotstringsDelimitersBoot(MigrateFn := 0) {
 		return true
 }
 
-_EscapeTomlString(S) {
-		return TOML_EscapeBasicStringContents(S)
-}
-
 _HotstringsOverrideIdentifiersAreValid(CategoryName, SectionName := "") {
 		; The loader reserves bare ext for extension tables, never a category.
 		if !(CategoryName is String) || CategoryName == "__global__"
