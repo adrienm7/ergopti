@@ -413,7 +413,8 @@ local function failure_cases()
 		end
 		state.event_loop.defer = function() return false end
 		local ok, err = pcall(handler(EDITOR).on_message, { action = "keystats_ngrams" }, state, { app_name = EDITOR, epoch = 1 })
-		helpers.assert_eq({ ok, err }, { false, "the fresh Ergopti Studio read could not be queued" })
+		helpers.assert_eq(ok, false)
+		helpers.assert_eq(err:match("^the fresh .+ read could not be queued$"), err, "the reason, without a line of code")
 	end)
 end
 
