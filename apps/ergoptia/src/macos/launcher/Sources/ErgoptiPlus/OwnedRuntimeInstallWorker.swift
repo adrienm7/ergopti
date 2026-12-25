@@ -250,6 +250,11 @@ final class OwnedRuntimeInstallTree {
 			&& a.st_mtimespec.tv_sec == b.st_mtimespec.tv_sec && a.st_mtimespec.tv_nsec == b.st_mtimespec.tv_nsec
 			&& a.st_ctimespec.tv_sec == b.st_ctimespec.tv_sec && a.st_ctimespec.tv_nsec == b.st_ctimespec.tv_nsec
 	}
+	/// The same folder with the same rights. Its size and dates are left out: the folders above an install belong
+	/// to the whole computer, and a file another program adds there is not a change of the install.
+	private func sameFolder(_ a: stat, _ b: stat) -> Bool {
+		a.st_dev == b.st_dev && a.st_ino == b.st_ino && a.st_mode == b.st_mode && a.st_uid == b.st_uid && a.st_gid == b.st_gid
+	}
 	private func protection(_ descriptor: Int32, _ value: stat) throws {
 		guard value.st_mode & 0o022 == 0, value.st_mode & 0o6000 == 0 else {
 			throw OwnedRuntimeInstallFailure.traced(.protection, "mode-" + String(value.st_mode & 0o7777, radix: 8))
@@ -309,7 +314,7 @@ final class OwnedRuntimeInstallTree {
 			let descriptor = openat(parent, part, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW)
 			guard descriptor >= 0 else { throw OwnedRuntimeInstallFailure.refusedSource("ancestor-open-" + OwnedRuntimeDescriptorBudget.errnoDetail(errno) + "-" + part) }
 			ancestors.append(descriptor)
-			guard fstat(descriptor, &observed) == 0, same(named, observed) else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
+			guard fstat(descriptor, &observed) == 0, sameFolder(named, observed) else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
 			if protected { try protection(descriptor, observed) }
 			ancestorNames.append((parent: parent, name: part, observed: observed))
 			parent = descriptor
@@ -379,10 +384,7 @@ final class OwnedRuntimeInstallTree {
 		guard let root = entries.first else { throw OwnedRuntimeInstallFailure.refusedSource("anchor-no-root") }
 		var held = stat(), named = stat()
 		guard fstat(root.descriptor, &held) == 0, fstatat(root.parent, root.name, &named, AT_SYMLINK_NOFOLLOW) == 0,
-			held.st_dev == root.observed.st_dev, held.st_ino == root.observed.st_ino,
-			named.st_dev == held.st_dev, named.st_ino == held.st_ino,
-			held.st_mode == root.observed.st_mode, held.st_uid == root.observed.st_uid,
-			held.st_gid == root.observed.st_gid else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
+			sameFolder(held, root.observed), sameFolder(named, held) else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
 		try protection(root.descriptor, held)
 		for descriptor in ancestors {
 			var current = stat()
@@ -393,9 +395,7 @@ final class OwnedRuntimeInstallTree {
 		for ancestor in ancestorNames {
 			var current = stat()
 			guard fstatat(ancestor.parent, ancestor.name, &current, AT_SYMLINK_NOFOLLOW) == 0,
-				current.st_dev == ancestor.observed.st_dev, current.st_ino == ancestor.observed.st_ino,
-				current.st_mode == ancestor.observed.st_mode, current.st_uid == ancestor.observed.st_uid,
-				current.st_gid == ancestor.observed.st_gid else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
+				sameFolder(current, ancestor.observed) else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
 		}
 	}
 	func verify() throws {
@@ -403,9 +403,7 @@ final class OwnedRuntimeInstallTree {
 		for ancestor in ancestorNames {
 			var named = stat()
 			guard fstatat(ancestor.parent, ancestor.name, &named, AT_SYMLINK_NOFOLLOW) == 0,
-				named.st_dev == ancestor.observed.st_dev, named.st_ino == ancestor.observed.st_ino,
-				named.st_mode == ancestor.observed.st_mode, named.st_uid == ancestor.observed.st_uid,
-				named.st_gid == ancestor.observed.st_gid else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
+				sameFolder(named, ancestor.observed) else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
 		}
 		for descriptor in ancestors {
 			var current = stat(); guard fstat(descriptor, &current) == 0 else { throw OwnedRuntimeInstallFailure.traced(.mutated) }
