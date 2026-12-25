@@ -233,7 +233,6 @@ LLM_NavEventOwner_EnsureStarted(Port := 0, AllowLifecycleResume := false) {
 			PublishedEpoch := _LLM_NavEventOwnerRuntimeEpoch
 			_LLM_NavEventOwnerStarted := true
 			_LLM_NavEventOwnerQuarantined := false
-			_LLM_NavEventOwnerStopPending := false
 			_LLM_NavEventOwnerWakeFn := _LLM_NavEventOwnerOnWake
 			_LLM_NavEventOwnerServiceFn := _LLM_NavEventOwnerService
 			try {
@@ -869,15 +868,10 @@ LLM_NavEventOwner_QuiesceForLifecycle(Suspended) {
 			&& _LLM_NavEventOwnerRuntimeEpoch == RuntimeEpoch
 	}
 	if Succeeded {
-		if Suspended {
+		if Suspended
 			KeepQuiesced := true
-		} else {
-			PreviousCritical := Critical("On")
-			try {
-				_LLM_NavEventOwnerLifecycleResumePlan := 0
-				_LLM_NavEventOwnerLifecycleResumePort := 0
-			} finally Critical(PreviousCritical)
-		}
+		else
+			_LLM_NavEventOwnerLifecycleResumePort := 0
 		return true
 	}
 	_LLM_NavEventOwnerReport(
@@ -1392,7 +1386,7 @@ LLM_NavEventOwner_BeginProfileSwap(Plan, Order, Enabled, CandidateIds,
 			"Profile hotkey owner preparation returned no abortable ticket.")
 	if !(CurrentMask is Integer) || CurrentMask < 0
 			|| CurrentMask > 0x1FF {
-		MalformedTransaction := Map("native", true, "ticket", Ticket, "new_token", 0, "port", Port)
+		MalformedTransaction := Map("native", true, "ticket", Ticket, "port", Port)
 		if !LLM_NavEventOwner_AbortProfileSwap(MalformedTransaction)
 			return false
 		_LLM_NavEventOwnerReport(
@@ -1498,8 +1492,7 @@ LLM_NavEventOwner_AttachRecord(Record, Surface) {
 	try {
 		if Record.HasOwnProp("NavOwnerToken") {
 			ExistingToken := Record.NavOwnerToken
-			if (ExistingToken is Integer) && ExistingToken > 0
-					&& _LLM_NavEventOwnerRecords.Has(ExistingToken) {
+			if _LLM_NavEventOwnerRecords.Has(ExistingToken) {
 				Existing := _LLM_NavEventOwnerRecords[ExistingToken]
 				return ObjPtr(Existing.Record) == ObjPtr(Record)
 					&& ObjPtr(Existing.Surface) == ObjPtr(Surface)
@@ -1604,8 +1597,7 @@ LLM_NavEventOwner_CommitSurfaceSwap(Transaction, KeepRetiredSurface := false) {
 	}
 	OldToken := Transaction.Get("old_token", 0)
 	NewToken := Transaction.Get("new_token", 0)
-	if Transaction.Get("native", false) && NewToken > 0
-			&& _LLM_NavEventOwnerRecords.Has(NewToken) {
+	if Transaction.Get("native", false) && _LLM_NavEventOwnerRecords.Has(NewToken) {
 		New := _LLM_NavEventOwnerRecords[NewToken]
 		if !LLM_NavEventOwner_SyncRecord(New.Record,
 				Transaction.Get("allow_lifecycle_resume", false))
@@ -1974,13 +1966,12 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 			Token := Candidate["token"]
 			Entry := Candidate["entry"]
 			RepaintFailure := ""
-			PauseWon := false
 			Ready := false
 			DegradeNeeded := false
 			PreviousCritical := Critical("On")
 			try {
 				if A_IsSuspended || _LLM_NavEventOwnerLifecycleQuiesced {
-					PauseWon := true
+					break
 				} else if !_LLM_NavEventOwnerPendingRepaints.Has(Token)
 						|| ObjPtr(_LLM_NavEventOwnerPendingRepaints[Token])
 							!= ObjPtr(Entry) {
@@ -1994,8 +1985,6 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 					Ready := true
 				}
 			} finally Critical(PreviousCritical)
-			if PauseWon
-				break
 			if !Ready
 				continue
 			RenderResult := 0
@@ -2020,7 +2009,7 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 						_LLM_NavEventOwnerPendingRepaints.Delete(Token)
 						_LLM_NavEventOwnerRepaintFailures.Delete(Token)
 					} else {
-						Attempts := _LLM_NavEventOwnerRepaintFailures.Get(Token, 0) + 1
+						Attempts := _LLM_NavEventOwnerRepaintFailures[Token] + 1
 						_LLM_NavEventOwnerRepaintFailures[Token] := Attempts
 						if Attempts >= LLM_NAV_EVENT_OWNER_REPAINT_MAX_ATTEMPTS {
 							; Retire the expensive GUI debt before crossing the hide
@@ -2231,9 +2220,7 @@ _LLM_NavEventOwnerPublishCurrentSurface(AllowLifecycleResume := false) {
 				&& Record.Lifecycle.HasOwnProp("Outcome")
 				&& Record.Lifecycle.Outcome != ""
 			return true
-		Token := _LLM_NavEventOwnerTokenFromSurface(Surface)
-		if !_LLM_NavEventOwnerRecords.Has(Token)
-			LLM_NavEventOwner_AttachRecord(Record, Surface)
+		LLM_NavEventOwner_AttachRecord(Record, Surface)
 	}
 	Transaction := LLM_NavEventOwner_BeginSurfaceSwap(
 		0, Surface, AllowLifecycleResume)
@@ -2646,7 +2633,7 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 		if !HasMethod(HeldFn, "Call") {
 			RegisterFn := _LLM_NavEventOwnerPortFn("register_terminal_routes", Port)
 			if HasMethod(RegisterFn, "Call")
-				return false
+				return
 		}
 		HeldBuffer := Buffer(64 * 8, 0)
 		GuardFrame()
@@ -2734,14 +2721,10 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 	static OriginalRefsCurrent := _LLM_NavEventOwnerTerminalRegistrationRefsCurrent
 
 	FunctionsCurrent() {
-		for Pair in [[OriginalSource, DigitRow_BindingSource],
-			[OriginalCapture, DigitRow_CaptureBinding], [OriginalMode, NumberRowEffectiveMode],
-			[OriginalSelf, _LLM_NavEventOwnerCaptureDigitSource],
-			[OriginalPlainMap, _LLM_NavEventOwnerTerminalRegistrationPlainMap],
-			[OriginalRefsCurrent, _LLM_NavEventOwnerTerminalRegistrationRefsCurrent],
-			[NativeCall, Func.Prototype.Call], [NativeBind, Func.Prototype.Bind]]
-			if !(Pair[1] is Func) || Pair[1] != Pair[2]
-					|| Object.Prototype.HasOwnProp.Call(Pair[1], "Call")
+		; A function's name always holds the same function; its call can be replaced.
+		for Original in [OriginalSource, OriginalCapture, OriginalMode, OriginalSelf,
+			OriginalPlainMap, OriginalRefsCurrent, NativeCall, NativeBind]
+			if Object.Prototype.HasOwnProp.Call(Original, "Call")
 				return false
 		return true
 	}
@@ -2792,26 +2775,21 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 		if !NativeCall.Call(OriginalRefsCurrent, Cell, CellImage)
 				|| !NativeCall.Call(OriginalRefsCurrent, Rows, RowRefs)
 			return false
-		if !NativeCall.Call(OriginalPlainMap, Rows) || !NativeCall.Call(OriginalPlainMap, Images)
-			return false
 		if Mode != "digits"
-			return Rows.Count == 0 && Images.Count == 0
+			return true
 		if NativeCall.Call(OriginalSource) != Factory || !FunctionsCurrent()
 			return false
 		if Factory is Integer
-			return Factory == 0 && Rows.Count == 0 && Images.Count == 0
-		if Rows.Count != 10 || Images.Count != 10
-			return false
+			return true
 		Loop 10 {
 			Scan := A_Index + 1
-			if !Rows.Has(Scan) || !Images.Has(Scan)
-					|| !NativeCall.Call(OriginalRefsCurrent, Rows[Scan], Images[Scan])
+			if !NativeCall.Call(OriginalRefsCurrent, Rows[Scan], Images[Scan])
 				return false
 			Observed := NativeCall.Call(OriginalCapture, Factory, Scan)
 			if !FunctionsCurrent() || !NativeCall.Call(OriginalRefsCurrent, Observed, Images[Scan])
 				return false
 		}
-		return FunctionsCurrent() && NativeCall.Call(OriginalRefsCurrent, Cell, CellImage)
+		return NativeCall.Call(OriginalRefsCurrent, Cell, CellImage)
 			&& NativeCall.Call(OriginalRefsCurrent, Rows, RowRefs)
 	}
 
@@ -2839,12 +2817,8 @@ _LLM_NavEventOwnerCaptureTerminalCandidate(Candidate, DigitCell, CanonicalSource
 	static NativeCall := Func.Prototype.Call, NativeBind := Func.Prototype.Bind
 
 	FunctionsCurrent() {
-		for Pair in [[OriginalPlain, _LLM_NavEventOwnerTerminalRegistrationPlainMap],
-			[OriginalRefs, _LLM_NavEventOwnerTerminalRegistrationRefsCurrent],
-			[OriginalSelf, _LLM_NavEventOwnerCaptureTerminalCandidate],
-			[NativeCall, Func.Prototype.Call], [NativeBind, Func.Prototype.Bind]]
-			if !(Pair[1] is Func) || Pair[1] != Pair[2]
-					|| Object.Prototype.HasOwnProp.Call(Pair[1], "Call")
+		for Original in [OriginalPlain, OriginalRefs, OriginalSelf, NativeCall, NativeBind]
+			if Object.Prototype.HasOwnProp.Call(Original, "Call")
 				return false
 		return true
 	}
@@ -2861,7 +2835,7 @@ _LLM_NavEventOwnerCaptureTerminalCandidate(Candidate, DigitCell, CanonicalSource
 		; Only the original frame supplies this private loader-issued witness.
 		; Digit bindings and natural modifiers have their own non-KLE sources.
 		if !NativeCall.Call(OriginalPlain, CanonicalSource)
-				|| !(CanonicalSource.Get("active", 0) is Integer) || CanonicalSource["active"] != 1
+				|| !(CanonicalSource.Get("active", 0) is Integer) || CanonicalSource.Get("active", 0) != 1
 				|| !(CanonicalSource.Get("model", 0) is Map)
 				|| Recipe.Get("model", 0) != CanonicalSource["model"]
 				|| !(Recipe.Get("layout_id", 0) is String)
@@ -2922,11 +2896,9 @@ _LLM_NavEventOwnerCaptureTerminalCandidate(Candidate, DigitCell, CanonicalSource
 			RequireCanonicalRecipe(Recipe, Route)
 		} else if !(Recipe is Integer) || Recipe != 0
 			throw ValueError("A natural or digit admission cannot borrow a canonical model recipe.")
-		if Route.Get("kind", 0) == 6 {
+		if Kind == 6 {
 			Scan := Route.Get("code", 0)
-			if !(Scan is Integer) || Scan < 0x02 || Scan > 0x0B || Digits.Has(Scan)
-					|| !(Recipe is Integer) || Recipe != 0
-					|| DigitCell.Get("mode", "") != "digits"
+			if Digits.Has(Scan) || DigitCell.Get("mode", "") != "digits"
 					|| !(DigitCell.Get("factory", 0) is BoundFunc)
 					|| !NativeCall.Call(OriginalPlain, DigitCell.Get("rows", 0))
 					|| !DigitCell["rows"].Has(Scan)
@@ -2988,7 +2960,7 @@ _LLM_NavEventOwnerCaptureTerminalCandidate(Candidate, DigitCell, CanonicalSource
 
 _LLM_NavEventOwnerTerminalRouteSource() {
 	global KLE_Model, KLE_Id, KLE_KeyCodes, KLE_State
-	Caps := GetKeyState("CapsLock", "T") ? 1 : 0
+	Caps := GetKeyState("CapsLock", "T")
 	if !IsSet(KLE_Model) || !(KLE_Model is Map)
 		return Map("active", false, "caps", Caps)
 	return Map("active", KeylayoutEmulation_LayerIsActive(ConfigLeaf.ERGOPTI_BASE) ? 1 : 0,
@@ -3045,14 +3017,12 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 			|| !(Source["caps"] is Integer) || Source["caps"] < 0 || Source["caps"] > 1
 			|| !(Generation is Integer) || Generation <= 0
 		throw ValueError("Terminal route source ownership is invalid.")
-	Guard()
 	LayoutId := Source["active"] && Source.Has("model") && Source["model"] is Map
 		? _LLM_NavEventOwnerTerminalRouteLayoutId(Source["model"]) : 1
 	if Frame is Map {
 		Frame["build_model_key"] := 0
 		if Source["active"] && Source.Has("model") && Source["model"] is Map {
 			Key := ObjPtr(Source["model"]), Identity := _LLM_NavEventOwnerTerminalRouteModels[Key]
-			Guard()
 			if !_LLM_NavEventOwnerTerminalRegistrationPlainMap(Identity)
 				throw ValueError("The allocated terminal model identity is malformed.")
 			Frame["build_model_key"] := Key
@@ -3066,7 +3036,6 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 		"shortcut chords", "prefix layers", "direct-digit overrides", "pre-registration holds"]
 	DigitRows := 0
 	if Frame is Map && IsSet(ScopeGuard) {
-		Guard()
 		Cell := Frame["digit_source"]
 		if Cell["mode"] == "digits" && Cell["factory"] is BoundFunc
 			DigitRows := Cell["rows"]
@@ -3074,14 +3043,11 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 	AppendDirectDigits() {
 		if !(DigitRows is Map)
 			return
-		Guard()
 		; Marshal rejects an oversized composed registry before either registration boundary.
 		Loop 10 {
-			Guard()
 			Scan := A_Index + 1
 			Binding := DigitRows[Scan].Clone()
 			Id := _LLM_NavEventOwnerTerminalRouteNextRecipeId()
-			Guard()
 			Route := _LLM_NavEventOwnerTerminalRouteDescriptor(Id, Routes.Length + 1, 2, Scan, 6)
 			Routes.Push(Route)
 			Recipes[Id] := Map("recipe", 0, "binding", Binding, "route", Route.Clone(),
@@ -3094,9 +3060,7 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 			[0xA1, 0x20, 0x036], [0x5B, 0x40, 0x15B], [0x5C, 0x80, 0x15C]] {
 		NaturalScans[Modifier[3]] := true
 		for Axis in [2, 1] {
-			Guard()
 			Id := _LLM_NavEventOwnerTerminalRouteNextRecipeId()
-			Guard()
 			Route := _LLM_NavEventOwnerTerminalRouteDescriptor(
 				Id, Routes.Length + 1, Axis, Axis == 2 ? Modifier[3] : Modifier[1],
 				4, 0, Modifier[2], Axis == 1 ? Modifier[1] : 0, Axis == 2 ? Modifier[3] : 0)
@@ -3133,14 +3097,11 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 	}
 	Loop Parse, Sort(RTrim(Names, "`n")), "`n" {
 		Sc := A_LoopField
-		if Sc == ""
-			continue
 		if NaturalScans.Has(Integer("0x" . SubStr(Sc, 3))) {
 			Unconverted.Push(Sc . ":natural modifier identity")
 			continue
 		}
 		for Shift in [0, 1] {
-			Guard()
 			Scan := Integer("0x" . SubStr(Sc, 3))
 			if DigitRows is Map && !Shift && Scan >= 0x02 && Scan <= 0x0B {
 				Unconverted.Push(Sc . ":base:direct-digit source, output unconverted")
@@ -3152,9 +3113,7 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 				Unconverted.Push(Sc . (Shift ? ":Shift" : ":base") . ":another owner")
 				continue
 			}
-			Guard()
 			Recipe := Source["capture"].Call(Sc, Shift, false, false)
-			Guard()
 			if !(Recipe is Map) || !Recipe.Has("model") || !(Recipe["model"] is Map)
 					|| ObjPtr(Recipe["model"]) != ObjPtr(Source["model"])
 					|| Recipe.Get("layout_id", 0) != Source["layout_name"]
@@ -3164,15 +3123,12 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 			RecipeModel := Recipe["model"], RecipeIndex := Recipe["index"], RecipeCode := Recipe["keycode"]
 			Guard()
 			Resolved := Keylayout_Resolve(RecipeModel, RecipeIndex, RecipeCode)
-			Guard()
 			if Resolved["Kind"] != "text" {
 				Unconverted.Push(Sc . (Shift ? ":Shift" : ":base") . ":" . Resolved["Kind"])
 				continue
 			}
-			Guard()
 			Id := _LLM_NavEventOwnerTerminalRouteNextRecipeId()
 			Kind := RegExMatch(Resolved["Text"], "^[0-9]$") ? 2 : 1
-			Guard()
 			Route := _LLM_NavEventOwnerTerminalRouteDescriptor(
 				Id, Routes.Length + 1, 2, Integer("0x" . SubStr(Sc, 3)), Kind, Shift ? 4 : 0)
 			Routes.Push(Route)
@@ -3180,7 +3136,6 @@ _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame := 0, ScopeGuard 
 				"generation", Generation, "layout_id", LayoutId)
 		}
 	}
-	Guard()
 	AppendDirectDigits()
 	return Map("layout_id", LayoutId, "routes", Routes,
 		"recipes", Recipes, "unconverted", Unconverted)
@@ -3339,8 +3294,7 @@ _LLM_NavEventOwnerTerminalRouteDecode(Receipt, ExpectedToken := 0) {
 			throw ValueError("The terminal route registration identity overflowed.")
 	for Name in ["composition_before", "composition_after"] {
 		Composition := Snapshot[Name]
-		if Composition["generation"] < 0 || Composition["layout_id"] < 0
-				|| (Composition["dead_key_id"] == 0
+		if (Composition["dead_key_id"] == 0
 					&& (Composition["generation"] != 0 || Composition["layout_id"] != 0))
 				|| (Composition["dead_key_id"] != 0
 					&& (Composition["generation"] <= 0 || Composition["layout_id"] <= 0))
@@ -3443,7 +3397,6 @@ _LLM_NavEventOwnerNativeStart(Hwnd, WakeMessage) {
 		throw Error("The original native start constructor was withdrawn.")
 	if !OriginalLoader.Call("allows_native_admission")
 		throw Error("Native start cannot cross private stop admission.")
-	_LLM_NavEventOwnerNativeEnsureLoaded()
 	Status := DllCall(_LLM_NavEventOwnerNativeExport("ErgoptiNav_Start"),
 		"UInt64", Hwnd, "UInt", WakeMessage, "Int")
 	; Read the original Win32 error before Stop resets native semantic state.
@@ -3483,7 +3436,7 @@ _LLM_NavEventOwnerNativeStop(NativeOperation := unset) {
 			"ErgoptiNav_GetLastOsError"), "UInt")
 		Suffix := NativeErrorCode ? " (Win32 " . NativeErrorCode . ")" : ""
 		_LLM_NavEventOwnerReport(
-			"Navigation owner stopped with a teardown diagnostic" . Suffix . ".")
+			"Navigation owner stopped with a teardown diagnostic" . Suffix)
 		return 1
 	}
 	_LLM_NavEventOwnerNativeRequireOk(Status,
@@ -3803,9 +3756,7 @@ _LLM_NavEventOwnerNativeBeginProfileSwap(ExpectedToken, Plan, NewToken,
 			Bindings, Offset)
 	}
 	Owner := Buffer(24, 0)
-	if NewToken > 0
-		NumPut("UInt64", NewToken, "UInt64", NewToken,
-			"UChar", ProfileCount, Owner, 0)
+	NumPut("UInt64", NewToken, "UInt64", NewToken, "UChar", ProfileCount, Owner, 0)
 	Ticket := 0
 	PendingMask := 0
 	Status := DllCall(_LLM_NavEventOwnerNativeExport(
@@ -4208,10 +4159,8 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 
 	CanonicalOwnersCurrent() {
 		; Source admission is deliberately separate from native retirement custody.
-		for Pair in [[OriginalCanonicalCapture, KeylayoutEmulation_CaptureCanonicalSource],
-			[OriginalCanonicalOwner, _KLE_CanonicalSourceOwner], [CanonicalCall, Func.Prototype.Call]]
-			if !(Pair[1] is Func) || Pair[1] != Pair[2]
-					|| Object.Prototype.HasOwnProp.Call(Pair[1], "Call")
+		for Original in [OriginalCanonicalCapture, OriginalCanonicalOwner, CanonicalCall]
+			if Object.Prototype.HasOwnProp.Call(Original, "Call")
 				return false
 		return true
 	}
