@@ -108,6 +108,14 @@ _UpdBkf_Saved(Folder, Rules) {
 }
 Test("Settings backup: every settings file is copied and listed (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Saved))
 
+_UpdBkf_Empty(Folder, Rules) {
+	Record := ConfigBackup_Create(Folder, "pre_install", , , Rules, _UpdBkf_Clock())
+	AssertEqual(0, Record["files"].Length)
+	AssertContains(FileRead(Record["path"] . "\backup.json", "UTF-8"), ',"files":[]}')
+	AssertEqual(Record["id"], ConfigBackup_Latest(Folder, "pre_install", Rules)["id"])
+}
+Test("Settings backup: a new user's empty settings are a backup too (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Empty))
+
 _UpdBkf_Links(Folder, Rules) {
 	_UpdBkf_Write(Folder . "\config.toml", "a")
 	_UpdBkf_Write(Folder . "\linked\b.toml", "b")
@@ -206,6 +214,11 @@ _UpdBkf_Lists(Folder, Rules) {
 	AssertEqual(0, Read())
 	_UpdBkf_Write(List, Text)
 	AssertTrue(IsObject(Read()))
+	; A whole list outside the backups folder, or deeper in it, under its own name.
+	for Name in ["..", "deep/one"] {
+		_UpdBkf_Write(Folder . "\backups\" . StrReplace(Name, "/", "\") . "\backup.json", StrReplace(Text, Id, Name))
+		AssertEqual(0, Read(Name), "a backup is one folder of the backups: " . Name)
+	}
 	_UpdBkf_Write(Folder . "\backups\in\" . Id . "\backup.json", Text)
 	for Name in ["", "..", "in/" . Id, "in\" . Id, 7, "missing"]
 		AssertEqual(0, Read(Name), "no backup is named so, case " . A_Index)
@@ -222,6 +235,14 @@ _UpdBkf_Newest(Folder, Rules) {
 	AssertEqual(Third["id"], Last()["id"])
 	AssertEqual(Undo["id"], Last("pre_restore")["id"])
 	AssertEqual(Third["id"], ConfigBackup_Latest(Folder, "pre_install")["id"])
+	; A later one, in a folder of a kind's name only in part.
+	for Name in ["mine", "pre-installed"] {
+		Later := StrReplace(StrReplace(FileRead(Third["path"] . "\backup.json", "UTF-8"), Third["id"], Name), "T03:", "T09:")
+		_UpdBkf_Write(Folder . "\backups\" . Name . "\backup.json", Later)
+		for File in Third["files"]
+			_UpdBkf_Write(Folder . "\backups\" . Name . "\config\" . File, "x")
+		AssertEqual(Third["id"], Last()["id"], "a folder that is not named as a backup: " . Name)
+	}
 	; A folder of one kind whose list says the other.
 	List := FileRead(Third["path"] . "\backup.json", "UTF-8")
 	_UpdBkf_Write(Third["path"] . "\backup.json", StrReplace(List, '"kind":"pre_install"', '"kind":"pre_restore"'))
@@ -233,6 +254,9 @@ _UpdBkf_Newest(Folder, Rules) {
 	AssertEqual(0, Last())
 	_UpdBkf_Write(Third["path"] . "\backup.json", List)
 	AssertEqual(Third["id"], Last()["id"])
+	; A tag puts an older one after it in the folder's order.
+	Other := ConfigBackup_Create(Folder, "pre_install", "z", , Rules, () => Map("stamp", "20260102-030409", "iso", "2025-01-02T03:04:09Z"))
+	AssertEqual(Third["id"], Last()["id"], "the date decides, not the name of " . Other["id"])
 }
 Test("Settings backup: the newest whole one is offered (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Newest))
 

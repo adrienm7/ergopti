@@ -122,6 +122,7 @@ _UpdIns_Stopped(Install) {
 	}
 	Install.Saved := Error("disk full")
 	Failed("backup", "Install of v1 refused: the configuration backup failed (disk full).", "v1 backing_up, v1 failed backup")
+	AssertEqual(false, Install.Message.Has("backup_path"), "no backup is named when there is none")
 	Install.Saved := Map("path", "C:\backup"), Install.Asset := Error("no list")
 	Failed("unexpected", "Install of v1 refused: the release asset resolver failed.",
 		"v1 backing_up, v1 failed unexpected C:\backup")
@@ -205,6 +206,7 @@ _UpdIns_Replaced(Install) {
 	Start()
 	_ReleaseInstallTag := "V1"
 	AssertEqual(false, Install.Observer.Call("installing"), "another tag, even by its case")
+	AssertEqual("", UpdaterLog_Of(() => Install.Observer.Call("restarting")), "the log says nothing of an install that is over")
 	_ReleaseInstallTag := "v1", _ReleaseInstallOperation += 1
 	AssertEqual(false, Install.Observer.Call("installing"))
 	_ReleaseInstallOperation -= 1
@@ -230,6 +232,7 @@ Test("Chosen release: an install that was replaced tells nobody (chosen-release-
 _UpdIns_Message() {
 	Encode(Pairs*) => ReleaseInstall_MessageJson(Map(Pairs*))
 	AssertEqual("{}", Encode())
+	AssertEqual('{"managed_failure":true}', Encode("managed_failure", true))
 	AssertEqual('{"tag":"v1","phase":"p","reason_key":"r","backup_path":"C:\\b","id":"i","created_at":"c"}',
 		Encode("created_at", "c", "id", "i", "backup_path", "C:\b", "reason_key", "r", "phase", "p", "tag", "v1", "other", "x"))
 	AssertEqual('{"phase":"p"}', Encode("phase", "p", "tag", 7, "id", Map()), "only a text is a text")

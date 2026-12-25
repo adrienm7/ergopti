@@ -21,6 +21,15 @@
 ; ===============================
 ; ===============================
 
+_UpdMck_Fresh() {
+	global UPDATER_LATEST_RELEASE
+	Latest := IsSet(UPDATER_LATEST_RELEASE) ? UPDATER_LATEST_RELEASE : unset
+	UPDATER_LATEST_RELEASE := unset
+	try AssertEqual("idle", Updater_GetUpdateState())
+	finally UPDATER_LATEST_RELEASE := IsSet(Latest) ? Latest : unset
+}
+Test("Manual check: the row can be clicked as soon as the program starts (updater-manual-check)", _UpdMck_Fresh)
+
 _UpdMck_Row(Check) {
 	global UPDATER_LATEST_RELEASE, _UpdaterCheckInProgress, _UpdaterDownloadInProgress
 	Row(State, Label) {

@@ -61,6 +61,7 @@ _UpdCen_OneFile(Folder) {
 		AssertTrue(Entry["handle"] != 0 && !Entry.Has("retired"), Label)
 		return Entry
 	}
+	Without(NativeRules_Refuse("GetFileInformationByHandle", 1), "a file Windows does not describe")
 	Without(NativeRules_Refuse("CreateFileW", 1, 5, -1), "a file another program holds")
 	Without(NativeRules_Refuse("CreateFileW", 1, 2, -1), "a name that is gone while the file is not")
 	Without(NativeRules_Refuse("SetFileInformationByHandle"), "a file Windows will not delete")
@@ -169,6 +170,12 @@ _UpdCen_Later(Folder) {
 	AssertEqual(false, NativeRules_With(NativeRules_Refuse("CloseHandle", 6), () => Capture.Retire()), "a hold that does not close")
 	AssertFalse(Capture.Retired)
 	AssertEqual(1, Capture.ProbeCloseDebt.Length)
+	; A file moved away is not removed, and keeps its empty folder.
+	Moved := CaptureFiles_New(Folder)
+	for Name, Entry in Moved.Files
+		FileMove(Entry["path"], Folder . "\kept_" . Name)
+	AssertEqual(false, Moved.Retire())
+	AssertTrue(DirExist(Moved.Path) != "" && Moved.Directory["handle"] != 0)
 	; The folder now has another file of somebody else.
 	Shared := CaptureFiles_New(Folder)
 	FileAppend("not mine", Shared.Path . "\other.txt")

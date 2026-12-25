@@ -80,7 +80,8 @@ _UpdStg_Made(Folder) {
 	AssertEqual(false, Owner.Validate(), "nothing is made yet")
 	Latched := []
 	Owner.Change := (*) => Latched.Push(Owner.Acquiring)
-	AssertEqual("", UpdaterLog_Of(() => AssertTrue(Owner.AcquireExclusive())))
+	AssertEqual("folder 0 7 3, folder 0 3 3, file 0 7 1, file 0 7 1",
+		CaptureFiles_Openings(() => AssertEqual("", UpdaterLog_Of(() => AssertTrue(Owner.AcquireExclusive())))))
 	Owner.Change := 0
 	AssertTrue(Latched.Length > 0 && Latched[1], "not removed while they are made")
 	AssertFalse(Owner.Acquiring)
@@ -106,9 +107,9 @@ Test("Prepared update: its two files are new and side by side (updater-staged-fi
 _UpdStg_NotMade(Folder) {
 	DirCreate(Folder . "\sub")
 	for Pair in [["", Folder . "\s1"], [Folder . "\a1", Folder . "\sub\s1"], ["a1.exe", "s1.ps1"], [Folder . "\a1", 7],
-		[Folder . "\none\a1", Folder . "\none\s1"]] {
+		[Folder . "\a1" . Chr(0) . "x", Folder . "\s1"]] {
 		Owner := _UpdStg_New(Pair[1], Pair[2])
-		AssertEqual(false, Owner.AcquireExclusive(), "case " . A_Index)
+		AssertEqual("", CaptureFiles_Openings(() => AssertEqual(false, Owner.AcquireExclusive())), "nothing is opened")
 		AssertFalse(Owner.Acquiring)
 		AssertEqual(0, Owner.Files.Count, "case " . A_Index)
 	}
@@ -122,6 +123,11 @@ _UpdStg_NotMade(Folder) {
 	AssertEqual(false, Owner.AcquireExclusive())
 	Owner.ProbeCloseDebt := []
 	AssertFalse(FileExist(Folder . "\a2"))
+	; A folder that does not open leaves nothing to remove.
+	Owner := _UpdStg_New(Folder . "\none\a1", Folder . "\none\s1")
+	AssertEqual(false, Owner.AcquireExclusive())
+	AssertEqual(0, Owner.Files.Count)
+	AssertEqual(true, Owner.Retire())
 	; A name already taken is somebody else's file.
 	FileAppend("not mine", Folder . "\s3")
 	Owner := _UpdStg_New(Folder . "\a3", Folder . "\s3")
@@ -289,6 +295,27 @@ _UpdStg_Removed(Folder) {
 }
 Test("Prepared update: its files go after the process that fills them (updater-staged-files)",
 	() => CaptureFiles_With(_UpdStg_Removed))
+
+; The process that fills the files is stopped even while they cannot be removed.
+_UpdStg_StoppedFirst(Folder) {
+	Capture := CaptureFiles_New(Folder)
+	Worker := CaptureFiles_Worker()
+	Capture.Attach(Worker)
+	Owner := _UpdStg_New(Folder . "\new.exe", Folder . "\swap.ps1", Capture)
+	Owner.AcquireExclusive()
+	Capture.ProbeCloseDebt.Push(1)
+	AssertEqual(false, Owner.Retire())
+	AssertEqual(1, Worker.Terminated)
+	Capture.ProbeCloseDebt := []
+	AssertEqual(true, Owner.Retire())
+	Second := _UpdStg_New(Folder . "\new.exe", Folder . "\swap.ps1")
+	Second.AcquireExclusive()
+	AssertEqual(false, NativeRules_With(NativeRules_Refuse("CreateFileW", 1, , -1), () => Second.Retire()))
+	AssertTrue(FileExist(Folder . "\new.exe") != "" && FileExist(Folder . "\swap.ps1") != "", "no file goes without the folder")
+	AssertEqual(0, Second.ProbeCloseDebt.Length)
+}
+Test("Prepared update: its process is stopped before anything is removed (updater-staged-files)",
+	() => CaptureFiles_With(_UpdStg_StoppedFirst))
 
 _UpdStg_Later(Folder) {
 	Number := 0

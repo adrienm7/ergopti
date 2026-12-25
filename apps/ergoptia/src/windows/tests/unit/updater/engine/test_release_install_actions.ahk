@@ -14,11 +14,11 @@
 #Include %A_LineFile%\..\..\..\..\support\updater\chosen_install.ahk
 
 ; An install whose download failed with Receipt, its actions offered.
-_UpdRty_Failed(Install, Receipt := 0) {
+_UpdRty_Failed(Install, Receipt?) {
 	Install.OfferActions()
 	AssertTrue(ReleaseInstall_Start("v1", "dev", Install.Ports))
 	Install.TakeTold(), Install.Done := ""
-	return Install.Observer.Call("failed", RELEASE_INSTALL_REASONS["download"], Receipt)
+	return Install.Observer.Call("failed", RELEASE_INSTALL_REASONS["download"], Receipt?)
 }
 
 
@@ -57,6 +57,29 @@ _UpdRty_Offer(Install) {
 Test("Failed download: its actions are offered with the failure they are for (failed-release-download)",
 	() => ChosenInstall_With(_UpdRty_Offer))
 
+; A window that names neither itself nor the download that failed.
+_UpdRty_WithoutOwners(Install) {
+	global _ReleaseInstallTag, _ReleaseInstallCurrent
+	_ReleaseInstallTag := "", Install.Starts := true
+	Install.Ports.Delete("failure_stage_owner")
+	Owner := Install.Ports.Delete("failure_owner")
+	ReleaseInstall_Start("v1", "dev", Install.Ports)
+	Install.Ports["failure_owner"] := Owner
+	AssertEqual(0, _ReleaseInstallCurrent["native_owner"])
+	for Receipt in [0, Map("stage", "connect")]
+		_UpdRty_WithReceipt(Install, Receipt)
+	Install.Retry.Call()
+	AssertEqual(0, Install.RetriedStage)
+	_ReleaseInstallTag := ""
+}
+
+_UpdRty_WithReceipt(Install, Receipt) {
+	global _ReleaseInstallTag
+	_ReleaseInstallTag := "v1"
+	Install.Observer.Call("failed", RELEASE_INSTALL_REASONS["download"], Receipt)
+	AssertEqual(Receipt is Map ? 1 : 0, Install.Receipt.Count)
+}
+
 ; Another reason, or a window without actions, only tells the failure.
 _UpdRty_NoOffer(Install) {
 	ReleaseInstall_Start("v1", "dev", Install.Ports)
@@ -72,6 +95,9 @@ _UpdRty_NoOffer(Install) {
 	AssertEqual(false, ReleaseInstall_Start("v1", "dev", Install.Ports))
 	AssertEqual(1, Install.Message["managed_failure"], "a download that did not start offers them too")
 	AssertEqual(0, Install.Receipt.Count, "without a receipt")
+	Install.Retry.Call()
+	AssertEqual(0, Install.RetriedStage, "and without an earlier download to go on from")
+	_UpdRty_WithoutOwners(Install)
 	Install.Starts := true, Install.Classified := Error("no policy")
 	Failed := "[ERROR] [ReleaseInstall] Install of v1 stopped: changelog_window.install_error_download.`n"
 	Install.TakeTold()
@@ -85,6 +111,14 @@ Test("Failed download: without actions it is still told (failed-release-download
 	() => ChosenInstall_With(_UpdRty_NoOffer))
 
 ; Another install starts while the failure of the first is examined.
+_UpdRty_Undivided(Install) {
+	ChosenInstall_Undivided(() => _UpdRty_Failed(Install))
+	Install.Classified := Error("no policy")
+	ChosenInstall_Undivided(() => _UpdRty_Failed(Install))
+}
+Test("Failed download: no other install slips into its end (failed-release-download)",
+	() => ChosenInstall_With(_UpdRty_Undivided))
+
 _UpdRty_Overtaken(Install) {
 	global _ReleaseInstallTag, _ReleaseInstallCurrent, _ReleaseInstallOperation, _ReleaseInstallTerminal
 	Fails := false, Clears := false
@@ -156,6 +190,8 @@ _UpdRty_EndedByCheck(Install) {
 	global _ReleaseInstallTerminal, _ReleaseInstallTag
 	_UpdRty_Failed(Install)
 	Install.Ports["failure_current"] := (*) => (_ReleaseInstallTerminal := 0, true)
+	AssertEqual(false, Install.IsCurrent.Call())
+	Install.Ports["failure_current"] := (*) => AssertTrue(false, "a failure that is over is not checked again")
 	AssertEqual(false, Install.IsCurrent.Call())
 	_UpdRty_Failed(Install)
 	Install.Ports["failure_current"] := (*) => (_ReleaseInstallTag := "v2", true)

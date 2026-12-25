@@ -71,7 +71,7 @@ global _ReleaseInstallFailureEpoch := 0
 ; @returns {Boolean} True when the backup is made and the update path started.
 ReleaseInstall_Start(Tag, Channel, Deps) {
 	global _ReleaseInstallTag, RELEASE_INSTALL_REASONS
-	global _ReleaseInstallCurrent, _ReleaseInstallTerminal, _ReleaseInstallOperation
+	global _ReleaseInstallCurrent, _ReleaseInstallOperation
 	if !(Tag is String) || Tag == "" {
 		try LoggerError("ReleaseInstall", "Refused an install request without a release tag.")
 		return false
@@ -107,7 +107,6 @@ ReleaseInstall_Start(Tag, Channel, Deps) {
 		return false
 	}
 	Release := Found["release"]
-	_ReleaseInstallTerminal := 0
 	_ReleaseInstallOperation += 1
 	Current := Map("id", _ReleaseInstallOperation, "tag", Tag, "channel", Channel, "deps", Deps,
 		"native_owner", Deps.Has("failure_owner") ? Deps["failure_owner"].Call() : 0,
@@ -133,8 +132,8 @@ ReleaseInstall_Start(Tag, Channel, Deps) {
 		return _ReleaseInstall_Fail(Deps, Tag, "no_asset", BackupPath, Current)
 	}
 	_ReleaseInstall_Report(Deps, Map("tag", Tag, "phase", "downloading", "backup_path", BackupPath))
-	Observer := (Phase, ReasonKey := "", FailureReceipt := 0) =>
-		_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey, FailureReceipt, Current)
+	Observer := (Phase, ReasonKey?, FailureReceipt?) =>
+		_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey?, FailureReceipt?, Current)
 	Started := false
 	try Started := Deps["install"].Call(Release, Observer) == true
 	catch as Err
@@ -157,12 +156,12 @@ ReleaseInstall_Busy() {
 _ReleaseInstall_OwnerCurrent(Current, Tag) {
 	global _ReleaseInstallCurrent, _ReleaseInstallOperation, _ReleaseInstallTag
 	return Current is Map && _ReleaseInstallCurrent == Current
-		&& Current.Get("id", 0) == _ReleaseInstallOperation && StrCompare(_ReleaseInstallTag, Tag, true) == 0
+		&& Current["id"] == _ReleaseInstallOperation && StrCompare(_ReleaseInstallTag, Tag, true) == 0
 }
 
-_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey := "", FailureReceipt := 0, Expected := 0) {
+_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey?, FailureReceipt?, Expected?) {
 	global _ReleaseInstallTag, RELEASE_INSTALL_REASONS, _ReleaseInstallCurrent
-	Current := IsObject(Expected) ? Expected : _ReleaseInstallCurrent
+	Current := Expected ?? _ReleaseInstallCurrent
 	if !_ReleaseInstall_OwnerCurrent(Current, Tag)
 		return false
 	if Phase == "failed" {
@@ -181,7 +180,7 @@ _ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey := "", FailureRe
 			Known ? ReasonKey : RELEASE_INSTALL_REASONS["unexpected"])
 		Message := Map("tag", Tag, "phase", "failed", "backup_path", BackupPath,
 			"reason_key", Known ? ReasonKey : RELEASE_INSTALL_REASONS["unexpected"])
-		if !_ReleaseInstall_ManagedFailure(Current, Message, FailureReceipt, StageOwner)
+		if !_ReleaseInstall_ManagedFailure(Current, Message, FailureReceipt?, StageOwner)
 			return false
 		_ReleaseInstall_Report(Deps, Message)
 		return true
@@ -208,13 +207,13 @@ _ReleaseInstall_Fail(Deps, Tag, Reason, BackupPath, Current) {
 	Message := Map("tag", Tag, "phase", "failed", "reason_key", RELEASE_INSTALL_REASONS[Reason])
 	if BackupPath != ""
 		Message["backup_path"] := BackupPath
-	if _ReleaseInstall_ManagedFailure(Current, Message, 0)
+	if _ReleaseInstall_ManagedFailure(Current, Message)
 		_ReleaseInstall_Report(Deps, Message)
 	return false
 }
 
 ; Retain only the captured transaction/terminal epoch across capability probes.
-_ReleaseInstall_ManagedFailure(Current, Message, Receipt, StageOwner := 0) {
+_ReleaseInstall_ManagedFailure(Current, Message, Receipt?, StageOwner := 0) {
 	global _ReleaseInstallTerminal, _ReleaseInstallFailureEpoch, RELEASE_INSTALL_REASONS
 	Deps := Current["deps"]
 	PreviousCritical := Critical("On")
@@ -225,7 +224,7 @@ _ReleaseInstall_ManagedFailure(Current, Message, Receipt, StageOwner := 0) {
 			return true
 		ExpectedEpoch := ++_ReleaseInstallFailureEpoch
 		Current["epoch"] := ExpectedEpoch
-		Current["receipt"] := Receipt is Map ? Receipt : Map()
+		Current["receipt"] := IsSet(Receipt) && Receipt is Map ? Receipt : Map()
 		Current["stage_owner"] := StageOwner
 		_ReleaseInstallTerminal := Current
 	} finally Critical(PreviousCritical)
@@ -263,6 +262,8 @@ _ReleaseInstall_FailureCurrent(Current) {
 	return Admitted && _ReleaseInstall_OwnerCurrent(Current, "") && _ReleaseInstallTerminal == Current
 }
 
+; A new install or attempt has its own identity, so the failure of an earlier one
+; is refused without being forgotten first.
 ; Exact terminal IDs are necessary but do not replace fresh native admission.
 ReleaseInstall_FailureAction(Operation, Epoch, Id) {
 	global _ReleaseInstallTerminal
@@ -279,11 +280,10 @@ ReleaseInstall_FailureAction(Operation, Epoch, Id) {
 ; Retry preserves the initial backup and the native staging owner's consent,
 ; authenticated asset/digest, pause provenance and channel policy.
 _ReleaseInstall_Retry(Previous) {
-	global _ReleaseInstallTerminal, _ReleaseInstallCurrent, _ReleaseInstallTag, _ReleaseInstallOperation
+	global _ReleaseInstallCurrent, _ReleaseInstallTag, _ReleaseInstallOperation
 	if !_ReleaseInstall_FailureCurrent(Previous)
 		return false
 	Deps := Previous["deps"]
-	_ReleaseInstallTerminal := 0
 	_ReleaseInstallOperation += 1
 	Current := Map("id", _ReleaseInstallOperation, "tag", Previous["tag"], "channel", Previous["channel"],
 		"backup_path", Previous["backup_path"], "deps", Deps, "native_owner", Previous["native_owner"], "release", Previous["release"])
@@ -291,8 +291,8 @@ _ReleaseInstall_Retry(Previous) {
 	Tag := Current["tag"], BackupPath := Current["backup_path"]
 	_ReleaseInstallTag := Tag
 	_ReleaseInstall_Report(Deps, Map("tag", Tag, "phase", "downloading", "backup_path", BackupPath))
-	Observer := (Phase, ReasonKey := "", FailureReceipt := 0) =>
-		_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey, FailureReceipt, Current)
+	Observer := (Phase, ReasonKey?, FailureReceipt?) =>
+		_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey?, FailureReceipt?, Current)
 	if !_ReleaseInstall_OwnerCurrent(Current, Tag)
 		return false
 	Started := false
@@ -326,19 +326,19 @@ _ReleaseInstall_Report(Deps, Message) {
 ; @param Message {Map} Public phase strings, integer epochs and canonical safe report.
 ; @returns {String}
 ReleaseInstall_MessageJson(Message) {
-	Text := "{", Index := 0
+	Text := ""
 	for Key in ["tag", "phase", "reason_key", "backup_path", "id", "created_at"] {
 		if !Message.Has(Key) || !(Message[Key] is String)
 			continue
-		Text .= (Index++ ? "," : "") . JsonStringLiteral(Key) . ":" . JsonStringLiteral(Message[Key])
+		Text .= "," . JsonStringLiteral(Key) . ":" . JsonStringLiteral(Message[Key])
 	}
 	for Key in ["operation", "failure_epoch"] {
 		if !Message.Has(Key) || !(Message[Key] is Integer) || Message[Key] < 1
 			continue
-		Text .= (Index++ ? "," : "") . JsonStringLiteral(Key) . ":" . Message[Key]
+		Text .= "," . JsonStringLiteral(Key) . ":" . Message[Key]
 	}
 	if Message.Has("managed_failure") && Message["managed_failure"] == true
-		Text .= (Index++ ? "," : "") . '"managed_failure":true'
+		Text .= ',"managed_failure":true'
 	if Message.Has("failure_report") && Message["failure_report"] is Map {
 		Report := Message["failure_report"]
 		Public := '{"cause":' . JsonStringLiteral(Report["cause"])
@@ -346,7 +346,7 @@ ReleaseInstall_MessageJson(Message) {
 		for I, Action in Report["actions"]
 			Public .= (I > 1 ? "," : "") . '{"id":' . JsonStringLiteral(Action["id"])
 				. ',"label_key":' . JsonStringLiteral(Action["label_key"]) . '}'
-		Text .= (Index++ ? "," : "") . '"failure_report":' . Public . "]}"
+		Text .= ',"failure_report":' . Public . "]}"
 	}
-	return Text . "}"
+	return "{" . LTrim(Text, ",") . "}"
 }

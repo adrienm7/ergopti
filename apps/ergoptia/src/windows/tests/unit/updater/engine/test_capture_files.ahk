@@ -233,8 +233,42 @@ _UpdCap_Openings(Folder) {
 	CaptureFiles_Known().Push(Capture)
 	AssertEqual("folder 0 7 3, file 0 7 1, file 0 7 1", CaptureFiles_Openings(() => Capture.Acquire(Folder)))
 	AssertEqual("folder 0 3 3, file 0 3 3, file 0 3 3", CaptureFiles_Openings(() => Capture.ValidatePaths()))
-	AssertEqual("folder 65536 3 3, file 65536 3 3, file 65536 3 3", CaptureFiles_Openings(() => Capture.Retire()))
+	AssertEqual("folder 65536 3 3, file 65536 3 3, delete 1, file 65536 3 3, delete 1, delete 1", CaptureFiles_Openings(() => Capture.Retire()))
 }
+; What a file is, and the folder its number names.
+_UpdCap_Read(Folder) {
+	Capture := CaptureFiles_Ledger()
+	CaptureFiles_Known().Push(Capture)
+	Number(Name, Arguments) {
+		if Name != "CoCreateGuid"
+			return ""
+		loop 16
+			NumPut("UChar", (A_Index - 1) * 17, Arguments[3], A_Index - 1)
+		return 0
+	}
+	NativeRules_With(Number, () => Capture.Acquire(Folder))
+	AssertEqual(Folder . "\curl.00112233445566778899aabbccddeeff", Capture.Path, "the whole number names the folder")
+	Entry := Capture.Files["artifact.bin"]
+	FileSetAttrib("+R", Entry["path"])
+	Seen := Capture.Snapshot(Entry["handle"])
+	FileSetAttrib("-R", Entry["path"])
+	AssertTrue(Seen["ok"], "a read-only file is no link")
+	AssertEqual(false, Seen["directory"], "nor a folder")
+	; A failure while the folder is held gives it back and is told as it is.
+	Broken(Snapshot, Handle, Count) {
+		if Count == 2
+			throw Error("no memory")
+	}
+	Capture.Readings := 0, Capture.Opened := 0, Capture.Closed := 0, Capture.Change := Broken
+	AssertEqual("no memory", _UpdCap_Refusal(() => Capture.AcquireDirectoryLease()))
+	AssertEqual("1 1", Capture.Opened . " " . Capture.Closed)
+	Capture.Change := 0
+	AssertEqual(0, NativeRules_With(NativeRules_Refuse("CreateFileW", 1, , -1), () => Capture.AcquireDirectoryLease()))
+	AssertEqual(0, Capture.ProbeCloseDebt.Length, "a folder that did not open is not left to close")
+}
+Test("Download files: a file is read as Windows describes it (updater-capture-files)",
+	() => CaptureFiles_With(_UpdCap_Read))
+
 Test("Download files: each is opened with the rights its use needs (updater-capture-files)",
 	() => CaptureFiles_With(_UpdCap_Openings))
 
@@ -347,6 +381,15 @@ _UpdCap_Progress(Folder) {
 	FileAppend("12345", Body, "UTF-8-RAW")
 	AssertEqual(5, Size())
 	AssertEqual(5, Size(6))
+	AssertEqual("", CaptureFiles_Openings(() => Size(0)), "no file is looked at for a download of nothing")
+	AssertEqual("folder 0 3 3, file 0 3 3", CaptureFiles_Openings(() => Size(1)))
+	Capture.Change := (Seen, *) => Seen["size"] := 1
+	AssertEqual(1, Size(), "its first byte counts")
+	Capture.Change := 0, Capture.Worker := {}
+	AssertEqual(0, Size(, Capture.Worker), "a worker that names no process")
+	Capture.Worker := Worker, Worker.Id := 1
+	AssertEqual(5, Size())
+	Worker.Id := 4321
 	for Expected in [5, 4, 0, -1, "10"]
 		AssertEqual(0, Size(Expected), "of a whole of " . Expected)
 	AssertEqual(0, Size(, _UpdCap_Worker()), "another process")

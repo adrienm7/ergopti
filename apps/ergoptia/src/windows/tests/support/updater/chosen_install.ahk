@@ -70,6 +70,24 @@ class ChosenInstall {
 	}
 }
 
+; Runs Fn while each critical section that ends must have begun: the interpreter
+; would otherwise let another install in between a check and what it decides.
+ChosenInstall_Undivided(Fn) {
+	Native := Func.Prototype.Call
+	Ended := 0
+	Answer(This, Asked) {
+		if Asked != "On" {
+			AssertTrue(A_IsCritical, "a section ends that had not begun")
+			Ended += 1
+		}
+		return Native.Call(This, Asked)
+	}
+	Critical.DefineProp("Call", {Call: Answer})
+	try Fn.Call()
+	finally Critical.DeleteProp("Call")
+	AssertTrue(Ended > 0)
+}
+
 ; Runs Fn(Install) as if no release had been installed from the window yet.
 ChosenInstall_With(Fn) {
 	global _ReleaseInstallTag, _ReleaseInstallCurrent, _ReleaseInstallTerminal, _ReleaseInstallOperation

@@ -39,15 +39,21 @@ class CaptureFiles_Ledger extends _UpdaterCurlCaptureLedger {
 }
 
 ; How Fn opened files and folders, each as "folder" or "file" and the access,
-; the sharing and the disposition it asked Windows for.
+; the sharing and the disposition it asked Windows for, and each deletion as
+; "delete" and the length of its request, one byte.
 CaptureFiles_Openings(Fn) {
 	Openings := ""
 	Record(Name, Arguments) {
 		; A folder is opened with "backup semantics", which a file must not ask for:
 		; a folder put in its place would open too. Neither follows a link.
 		static OF_FOLDER := 0x02200000, OF_FILE := 0x00200080
+		if Name == "SetFileInformationByHandle" {
+			Openings .= ", delete " . Arguments[9]
+			return ""
+		}
 		if Name != "CreateFileW"
 			return ""
+		AssertEqual(0, Arguments[15], "no other file lends its attributes")
 		Flags := Arguments[13]
 		Openings .= (Openings == "" ? "" : ", ") . (Flags == OF_FOLDER ? "folder" : Flags == OF_FILE ? "file" : "flags " . Flags)
 			. " " . Arguments[5] . " " . Arguments[7] . " " . Arguments[11]
