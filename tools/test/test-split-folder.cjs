@@ -116,6 +116,8 @@ for (const [before, after] of [
 	["require('./' + name)", "require('./' + name)"],
 	["name.replace(/^box\\./, '')", "name.replace(/^box\\./, '')"],
 	[`'- ${UP}/{}/: the logs'.format(LOGS)`, `'- ${UP}/{}/: the logs'.format(LOGS)`],
+	[`'$ORIGIN/${UP}/lib'`, `'$ORIGIN/${UP}/lib'`],
+	[`'@loader_path/${UP}/lib'`, `'@loader_path/${UP}/lib'`],
 	[`write('sources = "${UP}/${UP}/text/a"')`, `write('sources = "${UP}/${UP}/text/a"')`],
 	[`resolve(__dirname, '${UP}', '${UP}')`, `resolve(__dirname, '${UP}', '${UP}', '${UP}')`],
 	[`resolve(__dirname, '${UP}/${UP}')`, `resolve(__dirname, '${UP}/${UP}/${UP}')`],
@@ -177,6 +179,17 @@ assert.equal(
 const same = planSplit(parseMap('kit/box/lists.cjs\tkit/box/lists/lists.cjs\n'), [
 	'kit/box/lists/lists.cjs'
 ]).places;
+const out = planSplit(parseMap('kit/box/in/z.cjs\tkit/box/far/in/z.cjs\n'), [
+	'kit/box/in/z.cjs'
+]).places;
+const leaving = { places: out, patterns: rootedPatterns(out, ids), exists: () => false };
+for (const [before, after] of [
+	['{kit}/box/in/z.cjs', '{kit}/box/far/in/z.cjs'],
+	['{kit.box}/in/z.cjs', '{kit.box}/far/in/z.cjs'],
+	["rel('kit.box') + '/in/z.cjs'", "rel('kit.box') + '/far/in/z.cjs'"],
+	["rel('kit.box', 'in', 'z.cjs')", "rel('kit.box', 'far/in/z.cjs')"]
+])
+	assert.equal(rewriteFile(before, 'main.cjs', 'main.cjs', leaving), after, 'it left its folder');
 const settled = { places: same, patterns: rootedPatterns(same, ids), exists: () => false };
 for (const text of [
 	'kit/box/lists/lists.cjs',

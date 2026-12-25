@@ -75,8 +75,9 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * a path id. Each pattern captures what stands before the name, then the name.
  * @param {string} folder The crowded folder.
  * @param {Record<string, string>} ids Path ids and their folders.
- * @returns {{re: RegExp, whole: boolean}[]} `whole` when the folder itself is
- *   part of the match, so the new path may leave it.
+ * @returns {{re: RegExp, whole: boolean, root: string}[]} `whole` when the folder
+ *   itself is part of the match, so the new path may leave it; `root` is the folder
+ *   that stands before the name otherwise.
  */
 function spellings(folder, ids) {
 	const at = escapeRegExp(folder);
@@ -102,13 +103,20 @@ function spellings(folder, ids) {
 		const listed = between ? `${pieces(between)}(?:/|${next})` : '';
 		const key = escapeRegExp(id);
 		list.push(
-			{ re: `(?<head>\\{${key}\\}(?:['"]\\)\\}?(?:\\s*\\+\\s*['"])?)?/${slash})${name}` },
-			{ re: `(?<head>(?:rel|abs)\\(['"]${key}['"]\\)\\}/${slash})${name}` },
-			{ re: `(?<head>(?:rel|abs)\\(['"]${key}['"]\\)\\s*\\+\\s*['"]/${slash})${name}` },
-			{ re: `(?<head>(?<q>['"])${key}${next}${listed})${name}(?=\\k<q>)` }
+			{
+				re: `(?<head>\\{${key}\\}(?:['"]\\)\\}?(?:\\s*\\+\\s*['"])?)?/)${slash}${name}`,
+				root: dir
+			},
+			{ re: `(?<head>(?:rel|abs)\\(['"]${key}['"]\\)\\}/)${slash}${name}`, root: dir },
+			{ re: `(?<head>(?:rel|abs)\\(['"]${key}['"]\\)\\s*\\+\\s*['"]/)${slash}${name}`, root: dir },
+			{ re: `(?<head>(?<q>['"])${key}${next})${listed}${name}(?=\\k<q>)`, root: dir }
 		);
 	}
-	return list.map(({ re, whole = false }) => ({ re: new RegExp(re, 'g'), whole }));
+	return list.map(({ re, whole = false, root: from = folder }) => ({
+		re: new RegExp(re, 'g'),
+		whole,
+		root: from
+	}));
 }
 
 /**
@@ -116,18 +124,18 @@ function spellings(folder, ids) {
  * path, an `{id}` template, a rel() or abs() call and a list of path segments.
  * @param {string} text
  * @param {Map<string, string>} places Old to new.
- * @param {{folder: string, re: RegExp, whole: boolean}[]} patterns
+ * @param {{folder: string, re: RegExp, whole: boolean, root: string}[]} patterns
  * @returns {string}
  */
 function rewriteRooted(text, places, patterns) {
 	let out = text;
-	for (const { folder, re, whole } of patterns)
+	for (const { folder, re, whole, root } of patterns)
 		out = out.replace(re, (match, ...rest) => {
 			const { head, name } = rest.at(-1);
 			const [word, tail] = splitTail(name);
 			const to = placeOf(places, `${folder}/${word}`);
-			if (!to || !(whole || to.startsWith(`${folder}/`))) return match;
-			return head + (whole ? to : to.slice(folder.length + 1)) + tail;
+			if (!to || !(whole || to.startsWith(`${root}/`))) return match;
+			return head + (whole ? to : to.slice(root.length + 1)) + tail;
 		});
 	return out;
 }
@@ -287,8 +295,10 @@ function rewriteRelative(text, oldFile, newFile, places, exists, late) {
 		held.push(done);
 		return `\0${held.length - 1}\0`;
 	});
-	// A name built after the dots ('../{}/') is no path this can follow.
-	const relative = /(?<![\w.*\\])\.\.?\/(?:[\w@.-]+\/)*[\w@.-]*(?![\w@.{$<%*-])/g;
+	// A name built after the dots ('../{}/') is no path this can follow, and a path
+	// after $ORIGIN or @loader_path starts at the built program.
+	const relative =
+		/(?<![\w.*\\])(?<!(?:\$ORIGIN|@\w+_path)\/)\.\.?\/(?:[\w@.-]+\/)*[\w@.-]*(?![\w@.{$<%*-])/g;
 	out = out.replace(relative, (match) => {
 		const [chain, tail] = /^[./]+$/.test(match) ? [match, ''] : splitTail(match);
 		const to = point(chain);
