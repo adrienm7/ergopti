@@ -1,4 +1,4 @@
---- tests/unit/clipboard/test_borrowers.lua
+--- tests/unit/core/fs/adapters/storage/test_clipboard_borrowers.lua
 
 --- ==============================================================================
 --- MODULE: Clipboard Borrowing Admission Answers
