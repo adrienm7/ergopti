@@ -31,6 +31,15 @@ _TAST_Fetch(Answer, &Request := 0, Owner := unset) {
 	return ScriptedUpdaterRequest_Serve(Request, () => _AssetSignature_Fetch("https://example.invalid/x.sig", Context))
 }
 
+; What a refused call says, for the log.
+_TAST_Why(Fn) {
+	try
+		Fn()
+	catch as Failure
+		return Failure.Message
+	return "nothing"
+}
+
 _TAST_SignatureAnswer() {
 	global ASSET_SIGNATURE_BODY_LIMIT
 	AssertEqual("c2ln", _TAST_Fetch({Status: 200, Text: "c2ln"}, &Request))
@@ -49,10 +58,10 @@ _TAST_SignatureAnswer() {
 		"a request that never left", {Status: 200, Text: "c2ln", Sent: false},
 		"a request without an answer", {Status: 200, Text: "c2ln", Arrives: false})
 		AssertThrows(_TAST_Fetch.Bind(Answer), Name . " is no signature")
-	try
-		_TAST_Fetch({Status: 503})
-	catch as Failure
-		AssertContains(Failure.Message, "503", "the refusal names the server's answer")
+	Why(Answer) => _TAST_Why(() => _TAST_Fetch(Answer))
+	AssertEqual("HTTP 503", Why({Status: 503}))
+	AssertEqual("the request did not complete", Why({Status: 200, Arrives: false}))
+	AssertEqual("the response is not a signature", Why({Status: 200, EncodingValid: false}))
 }
 
 Test("AssetSignature: only a complete, short text answer is a signature (asset-signature)", _TAST_SignatureAnswer)
@@ -145,10 +154,8 @@ _TAST_AssetDownload() {
 		AssertEqual(0, Request.SettingsReader, "the proxy settings are the driver's own")
 		for Answer in [{Status: 404}, {Status: 206}, {Status: 200, Sent: false}, {Status: 200, Arrives: false}]
 			AssertThrows(_TAST_DownloadTo.Bind(Answer, Path), "an incomplete download is refused")
-		try
-			_TAST_DownloadTo({Status: 503}, Path)
-		catch as Failure
-			AssertContains(Failure.Message, "503", "the refusal names the server's answer")
+		AssertEqual("HTTP 503", _TAST_Why(() => _TAST_DownloadTo({Status: 503}, Path)))
+		AssertEqual("the request did not complete", _TAST_Why(() => _TAST_DownloadTo({Status: 200, Sent: false}, Path)))
 	}
 }
 
@@ -232,6 +239,17 @@ _TAST_FeedSaysWhy() {
 		AssertFalse(InStr(Refused.Log, "[SUCCESS]"), "a refusal is not reported as a success")
 		AssertFalse(InStr(Refused.Log, "could not be removed"), "nothing is left to remove")
 	}
+	Asked := 0
+	Unsigned(Ports) => (Ports.Fetch := (*) => "", Ports.Download := (*) => Asked += 1)
+	_TAST_FeedLog(Unsigned)
+	AssertEqual(0, Asked, "a release without a signature is not downloaded")
+	Path := ""
+	Cut(Url, Target, *) {
+		FileAppend("half", Path := Target, "UTF-8-RAW")
+		throw Error("HTTP 418")
+	}
+	_TAST_FeedLog((C) => C.Download := Cut)
+	AssertEqual("", FileExist(Path), "half a download is removed")
 	AssertContains(_TAST_FeedLog(Refusals[2][1]).Log, "The update signing policy could not be read: HTTP 418.")
 	Unread := UpdaterLog_Of(() => AssertFalse(AssetSignature_FeedInstallAvailable(Offline)))
 	AssertEqual("[ERROR] [Updater] The update signing policy could not be read: HTTP 418.`n", Unread)
@@ -252,6 +270,9 @@ _TAST_ShippedPolicyIsRead() {
 	Log := UpdaterLog_Of(() => ScriptedUpdaterRequest_Serve(Request, () => AssetSignature_AllowsInstall(
 		V["valid"]["name"], Good, _TAS_Release(V), Owner, () => _TAS_Policy(V))))
 	AssertEqual("[INFO] [Updater] Update signature verified.`n", Log, "the published signature is downloaded")
+	Ended := ScriptedUpdaterRequest({Status: 200, Text: " `t" . V["valid"]["signature_base64"] . "`r`n"})
+	AssertTrue(ScriptedUpdaterRequest_Serve(Ended, () => AssetSignature_AllowsInstall(
+		V["valid"]["name"], Good, _TAS_Release(V), Owner, () => _TAS_Policy(V))), "a file ends with a line feed")
 	F := _TAS_FeedVectors()
 	Url := AssetSignature_FeedAssetUrl(F["windows"]["name"], "v9.9.9")
 	Request := ScriptedUpdaterRequest({Status: 200, Text: F["windows"]["content"]})

@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\..\support\updater\scripted_request.ahk
+
 ; What validating the shipped timing says after one change, or "" when admitted.
 _UpdSchedRef_Refusal(Change) {
 	Timing := UpdateScheduleData()
@@ -59,6 +61,7 @@ _UpdSchedRef_Presets() {
 	Refused(Presets) => _UpdSchedRef_Refusal(
 		(Timing) => (Timing["check_interval_presets"] := Presets, Timing["default_check_interval_sec"] := 3600, ""))
 	AssertEqual("", Refused([Hour(), Never()]), "one frequency and never are enough")
+	AssertEqual("", Refused([Map("code", "1s", "seconds", 1), Hour(), Never()]), "a second is the shortest frequency")
 	Few := "check_interval_presets needs at least two presets"
 	Cases := [[Few, 0], [Few, Map()], [Few, [Never()]],
 		["preset #1 has no valid code", ["text", Never()]],
@@ -88,13 +91,25 @@ _UpdSchedRef_Intervals() {
 	try UpdateSchedule_SnapInterval(-1)
 	catch ValueError as Refusal
 		AssertContains(Refusal.Message, "whole number of seconds")
+	Longest := UpdateSchedule_Presets()[UpdateSchedule_Presets().Length - 1]
+	Snap := UpdateSchedule_SnapInterval(0x7FFFFFFFFFFFFFFF)
+	AssertEqual(Longest["code"] . " 1", Snap.Code . " " . Snap.Snapped, "an absurd interval becomes the longest one")
+	Tied := () => [Map("code", "a", "seconds", 100), Map("code", "b", "seconds", 400), Map("code", "never", "seconds", 0)]
+	AssertEqual("b", UpdaterDoubles_With([[UpdateSchedule_Presets, Tied]], () => UpdateSchedule_SnapInterval(200)).Code,
+		"between two frequencies as far, the longer one")
 	AssertEqual("1h", UpdateSchedule_PresetCode(3600))
 	AssertEqual("", UpdateSchedule_PresetCode(3601), "a retired interval has no code")
 	AssertEqual(ObjPtr(UpdateSchedule_Timing()), ObjPtr(UpdateSchedule_Timing()), "the timing is validated once")
 	Never := UpdateSchedule_NextDue(1000, 0, 0, Map())
 	AssertEqual("/never", Never.DueAt . "/" . Never.Reason)
+	Boot := UpdateSchedule_Timing()["boot_check_delay_sec"]
+	AssertEqual("first_check", UpdateSchedule_NextDue(1000, 0, 1, Map()).Reason, "a second is a frequency")
+	Due := UpdateSchedule_NextDue(1000, 1000 - Boot, 9, Map("last_check_at", 991, "seed", "s"))
+	AssertEqual("1000 scheduled", Due.DueAt . " " . Due.Reason, "a check due as the driver has started is on time")
 	; No jitter when the period is too short to hold a second of it.
 	AssertEqual(0, UpdateSchedule_JitterSeconds("seed", 1700000000, 9))
+	; Counted by hand over the UTF-8 bytes of the text, as on the other systems.
+	AssertEqual(744, UpdateSchedule_JitterSeconds("é", 1700000000, 86400))
 }
 Test("Update schedule: an interval is a whole number of seconds", _UpdSchedRef_Intervals)
 
@@ -103,6 +118,7 @@ _UpdSchedRef_Records() {
 	Next := UpdateSchedule_RecordCheck(Map("foreign", 1), 1700000000, false)
 	AssertEqual(1, Next["failures"], "the first failure counts as one")
 	AssertFalse(Next.Has("foreign"), "only the record's own fields are kept")
+	AssertEqual(0, UpdateSchedule_SanitizeState("").Dropped.Length, "a first start drops nothing")
 	Whole := UpdateSchedule_SanitizeState(7)
 	AssertEqual(1, Whole.Dropped.Length)
 	AssertEqual("check_state", Whole.Dropped[1], "a record that is no record is dropped whole")

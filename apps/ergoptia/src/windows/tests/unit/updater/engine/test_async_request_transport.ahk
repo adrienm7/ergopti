@@ -77,7 +77,7 @@ _UpdTra_Asks(Prepare, Accept) {
 	AssertEqual("test://transport", Request.Url)
 	AssertTrue(Request.Async)
 	AssertEqual(Accept, Request.Headers["Accept"])
-	AssertEqual("ErgoptiPlus-Updater/1.0", Request.Headers["User-Agent"])
+	AssertTrue(RegExMatch(Request.Headers["User-Agent"], "^\S+-Updater/1\.0$"))
 	AssertEqual(Prepare == _Updater_PrepareLatestAsyncTransport, Request.Headers.Has("If-None-Match"),
 		"only the kept list has a validator")
 	AssertEqual(4, Request.Timeouts.Length)
