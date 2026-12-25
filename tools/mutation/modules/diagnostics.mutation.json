@@ -2321,6 +2321,13 @@
 			"original": "NativeClose.disarm(webview)",
 			"replacement": "do end",
 			"reason": "Binding the close owner disarms the window again before it is shown."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "if session.closing then return false end",
+			"original": "session.closing",
+			"replacement": "false",
+			"reason": "The page of a closing window is ignored and no window opens meanwhile, so no other close reaches it during the deletion."
 		}
 	]
 }
