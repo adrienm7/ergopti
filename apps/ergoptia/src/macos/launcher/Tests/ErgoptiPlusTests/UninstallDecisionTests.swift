@@ -54,6 +54,14 @@ final class UninstallDecisionTests: XCTestCase {
 		XCTAssertTrue(try answer(to: "COMMIT\nmore").accepted, "what follows is not read")
 	}
 
+	func testAnUninstallAskedBadlyRemovesNothing() {
+		for arguments in [["launcher"], ["launcher", "--uninstall"], ["launcher", "--uninstall", "a"], ["launcher", "--uninstall", "a", "b", "c"],
+						  ["launcher", "--uninstall-erase-all", "a", "b", "c"], ["launcher", "--other", "a", "b"]] {
+			XCTAssertNil(UninstallWorker.parse(arguments: arguments), "\(arguments)")
+			XCTAssertEqual(UninstallWorker.run(arguments: arguments), 64, "\(arguments)")
+		}
+	}
+
 	func testASilentDriverIsNotWaitedForForever() throws {
 		let started = ProcessInfo.processInfo.systemUptime
 		let refused = try answer(to: "COMM", seconds: 0.3)
