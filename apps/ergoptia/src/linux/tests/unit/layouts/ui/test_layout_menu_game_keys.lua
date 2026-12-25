@@ -219,6 +219,18 @@ local function menu_cases()
 	end)
 end
 
+helpers.describe("layout submenu: without the menu renderer", function()
+	helpers.it("draws no layout row when the renderer cannot load or is no module", function()
+		local renderer, menu = "menu.engine.manifest_menu", "layouts.ui.menu.layouts"
+		local saved = { package.loaded[renderer], package.loaded[menu], package.preload[renderer] }
+		for _, broken in ipairs({ function() error("no manifest", 0) end, function() return true end }) do
+			package.loaded[renderer], package.loaded[menu], package.preload[renderer] = nil, nil, broken
+			local ok, item = pcall(function() return require(menu).build({}) end)
+			helpers.assert_eq({ ok, item }, { true, nil })
+		end
+		package.loaded[renderer], package.loaded[menu], package.preload[renderer] = saved[1], saved[2], saved[3]
+	end)
+end)
 helpers.describe("layout submenu: what the game keys rows know", port_cases)
 helpers.describe("layout submenu: what a game keys row changes", change_cases)
 helpers.describe("layout submenu: choices and commands", menu_cases)
