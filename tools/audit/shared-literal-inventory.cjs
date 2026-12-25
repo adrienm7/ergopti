@@ -347,7 +347,11 @@ function counts(inv) {
 }
 
 function proposedName(it) {
-	const section = it.domain.split('/').pop();
+	// A Lua pair's domain is its shared home, which ends in engine/.
+	const section = it.domain
+		.replace(/\/engine\/$/, '')
+		.split('/')
+		.pop();
 	return `[${section}] ${it.name.toLowerCase()}`;
 }
 

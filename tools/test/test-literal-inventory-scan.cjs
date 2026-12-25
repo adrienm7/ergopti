@@ -318,7 +318,7 @@ function report(repo) {
 	assert.equal(
 		rows.find((row) => row.includes('\tlua_table\t')),
 		'macos/core/logic.lua:7 = linux/core/logic.lua\t7\tlua_table\tDATA\tsimilarity 1.00\t' +
-			'_shared/core/engine/\t[] data\tshared data file (AHK can read it) or one Lua module'
+			'_shared/core/engine/\t[core] data\tshared data file (AHK can read it) or one Lua module'
 	);
 	const markdown = repo.read(`${folder}rule-a-duplicates.md`);
 	assert.match(markdown, /^<!-- [^\n]+rule-a-duplicates\.md -->\n\n# Cross-driver duplicates/);
