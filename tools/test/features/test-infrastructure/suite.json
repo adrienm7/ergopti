@@ -1818,6 +1818,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-av-surface-limits.cjs"],
 			"repro": "npm run test:ci-av-surface-limits"
+		},
+		{
+			"id": "tools-ci-ci-playwright-command",
+			"ordinal": 1134,
+			"name": "the browser preparation command runs what it says, waits what it says and refuses before any process",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-playwright-command.cjs"],
+			"repro": "npm run test:ci-playwright-command"
 		}
 	]
 }

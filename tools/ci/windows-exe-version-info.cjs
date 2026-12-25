@@ -5,12 +5,9 @@
 // windows/_generated/exe_version_info.ahk; the version is the build's stamped
 // BUNDLE_VERSION and the copyright ends at its stamped BUNDLE_BUILD_YEAR.
 'use strict';
-const path = require('node:path');
-
 const { app } = require('../lib/identifiers.cjs');
 const metadata = require('../lib/app-metadata.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const ENTRY = `apps/ergoptia/src/windows/${app.ahk}`;
 const BUNDLE = 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk';
 const INCLUDE = 'apps/ergoptia/src/windows/_generated/exe_version_info.ahk';

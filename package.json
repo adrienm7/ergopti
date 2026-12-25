@@ -732,6 +732,7 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
+		"test:ci-playwright-command": "node ./tools/test/test-ci-playwright-command.cjs",
 		"test:ci-av-surface-limits": "node ./tools/test/test-ci-av-surface-limits.cjs",
 		"test:ci-changesets-command": "node ./tools/test/test-ci-changesets-command.cjs",
 		"test:ci-rerun-limits": "node ./tools/test/test-ci-rerun-limits.cjs",
