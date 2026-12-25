@@ -1,4 +1,4 @@
-﻿; tests/unit/metrics/engine/prefetch_edges/test_request_edges.ahk
+﻿; tests/unit/metrics/engine/journal_edges/test_request_edges.ahk
 
 ; ==============================================================================
 ; MODULE: Dashboard Request Edge Tests
