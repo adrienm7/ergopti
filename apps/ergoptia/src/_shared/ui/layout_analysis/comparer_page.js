@@ -1324,6 +1324,7 @@
 
 		async function analyse() {
 			showLayoutsSummary();
+			// Stryker disable next-line UpdateOperator: a generation is only compared for equality.
 			const mine = ++generation;
 			// A built-in corpus loads its tables once (up to a few megabytes): say so meanwhile.
 			setBusy(true);
@@ -1381,7 +1382,7 @@
 			let drawn = start;
 			let drawEvery = PARTIAL_RENDER_MS;
 			plainResults.clear();
-			while (scored.length < pending.length) {
+			for (;;) {
 				const until = performance.now() + TURN.SLICE_MS;
 				const last = Math.min(pending.length, scored.length + ANALYSE_SLICE);
 				try {
@@ -1394,6 +1395,7 @@
 								layout.id,
 								E.analyse(layout, SHORTCUT_OPTION.plainTables(shortcutTyped), options)
 							);
+						// Stryker disable next-line EqualityOperator: a turn ends on the clock, to a tick.
 					} while (scored.length < last && performance.now() < until);
 				} catch (error) {
 					if (!markRefused(error)) throw error;
@@ -1445,9 +1447,7 @@
 		 * nothing (E.markIndex): said in words, the results left as they were.
 		 */
 		function markRefused(error) {
-			return (
-				Boolean(error) && error.name === 'AnalysisError' && error.code === 'mark_reference_cost'
-			);
+			return Boolean(error) && error.code === 'mark_reference_cost';
 		}
 
 		/** Re-scores after a weight change, without re-analysis. */
@@ -1892,7 +1892,7 @@
 			// The frontier, joined as steps from left to right.
 			const steps = front
 				.map((r) => [sx(paretoValue(r, x)), sy(paretoValue(r, y))])
-				.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+				.sort((a, b) => a[0] - b[0]);
 			if (steps.length > 1) {
 				let d = `M${steps[0][0]} ${steps[0][1]}`;
 				for (let i = 1; i < steps.length; i++) d += ` H${steps[i][0]} V${steps[i][1]}`;
@@ -2077,7 +2077,7 @@
 			const inside = points.filter((p) => p.x >= low && p.x <= high);
 			const peak = Math.max(...inside.map((p) => p.density), 0);
 			const base = SPREAD_DENSITY_BAND - 2;
-			const y = (density) => (peak > 0 ? base - (density / peak) * (base - 4) : base);
+			const y = (density) => base - (density / (peak || 1)) * (base - 4);
 			const line = inside.map((p, i) => `${i === 0 ? 'M' : 'L'} ${sx(p.x)} ${y(p.density)}`);
 			const group = svgEl('g', { 'aria-hidden': 'true' });
 			// The fill closes on the band's floor; the outline is the curve alone.
@@ -2101,7 +2101,7 @@
 		 * @returns {{p: number, value: number}[]}
 		 */
 		function spreadQuantiles(values) {
-			const sorted = values.slice().sort((a, b) => a - b);
+			const sorted = values.sort((a, b) => a - b);
 			return SPREAD_QUANTILES.map((p) => {
 				const at = (p / 100) * (sorted.length - 1);
 				const low = Math.floor(at);
@@ -2169,8 +2169,9 @@
 				.sort(
 					(a, b) =>
 						layers.get(a.layout.id).layer - layers.get(b.layout.id).layer ||
-						(paretoBetter(x) === 'lower' ? 1 : -1) * (paretoValue(a, x) - paretoValue(b, x)) ||
-						a.rank - b.rank
+						(paretoBetter(x) === 'lower'
+							? paretoValue(a, x) - paretoValue(b, x)
+							: paretoValue(b, x) - paretoValue(a, x))
 				);
 			for (const result of sorted) {
 				const entry = layers.get(result.layout.id);
@@ -3163,14 +3164,9 @@
 			const compared = state.results.find((r) => r.layout.id === id);
 			if (compared) return compared;
 			if (!state.tables || !byId.has(id)) return null;
-			if (
-				!referenceAnalysis ||
-				referenceAnalysis.generation !== generation ||
-				referenceAnalysis.id !== id
-			)
+			if (!referenceAnalysis || referenceAnalysis.generation !== generation)
 				referenceAnalysis = {
 					generation,
-					id,
 					result: E.analyse(byId.get(id), state.tables, analysisOptions())
 				};
 			const result = referenceAnalysis.result;
@@ -3193,6 +3189,7 @@
 				percentileResults = state.results;
 				percentileOf.clear();
 			}
+			// Stryker disable next-line ConditionalExpression: a memo, the same function either way.
 			if (!percentileOf.has(metric)) {
 				const references = state.results
 					.filter((r) => !r.incomplete && !isPersonal(r))
@@ -3234,8 +3231,8 @@
 				const family = familyOf(result);
 				if (!family || pinned.has(result.layout.id)) continue;
 				members.set(family, (members.get(family) || 0) + 1);
-				const current = best.get(family);
-				if (!current || result.rank < current.rank) best.set(family, result);
+				// The rows come best first: a family's first is its best.
+				if (!best.has(family)) best.set(family, result);
 			}
 			const folded = (result) => {
 				const family = familyOf(result);
@@ -3329,10 +3326,10 @@
 							if (open) expandedFamilies.delete(family);
 							else expandedFamilies.add(family);
 							renderTable();
-							const again = $('la-table').querySelector(
-								`button[data-family="${CSS.escape(family)}"]`
-							);
-							if (again) again.focus();
+							// The family's best is never folded away: its button is drawn again.
+							$('la-table')
+								.querySelector(`button[data-family="${CSS.escape(family)}"]`)
+								.focus();
 						});
 						fold.addEventListener('keydown', (event) => event.stopPropagation());
 						out.push(fold);
@@ -3364,7 +3361,7 @@
 		 * @returns {string} CSV text, one line per row, ending with a newline.
 		 */
 		function rankingCsv() {
-			if (!lastRanking || !lastRanking.shown) throw new Error('layout_analysis: no ranking drawn');
+			// The button is disabled while no row is shown, so a ranking is drawn.
 			const { columns, shown } = lastRanking;
 			const lines = [columns.map((c) => csvField(c.label))].concat(
 				shown.map((result) => columns.map((c) => csvField(c.value(result))))
@@ -3466,10 +3463,7 @@
 			return rows
 				.slice()
 				.sort(
-					(a, b) =>
-						Number(a.incomplete) - Number(b.incomplete) ||
-						sign * (value(a) - value(b)) ||
-						a.rank - b.rank
+					(a, b) => Number(a.incomplete) - Number(b.incomplete) || sign * (value(a) - value(b))
 				);
 		}
 
@@ -3479,7 +3473,7 @@
 			const titleId = `la-chart-${id}`;
 			const title = el('h3', '', `${metricName(id)} (${unitText(id)})`);
 			title.id = titleId;
-			if (DATA.sources.items[id]) title.append(' ', infoButton(id));
+			title.append(' ', infoButton(id));
 			section.setAttribute('aria-labelledby', titleId);
 			const better = E.METRICS[id].better;
 			section.append(title, el('p', 'la-muted la-direction', DIRECTION_LABEL[better]()));

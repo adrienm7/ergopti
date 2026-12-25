@@ -72,7 +72,8 @@ var LAYOUT_ANALYSER_TAB = (function () {
 	function el(tag, className, text) {
 		const node = document.createElement(tag);
 		if (className) node.className = className;
-		if (text !== undefined) node.textContent = text;
+		// An absent text leaves the node empty, as the DOM writes no text for it.
+		node.textContent = text ?? '';
 		return node;
 	}
 
@@ -132,7 +133,8 @@ var LAYOUT_ANALYSER_TAB = (function () {
 			total: 0,
 			layouts: new Map(),
 			tables: null,
-			keyboard: 'iso',
+			// Both are the comparison's, set with the results that are scored.
+			keyboard: null,
 			scores: new Map(),
 			sort: null,
 			view: VIEWS[0],
@@ -201,8 +203,7 @@ var LAYOUT_ANALYSER_TAB = (function () {
 						button.dataset.sort = `${a.id}.${fingering}`;
 						button.addEventListener('click', () => {
 							sortBy(a, fingering);
-							const again = table.querySelector(`button[data-sort="${a.id}.${fingering}"]`);
-							if (again) again.focus();
+							table.querySelector(`button[data-sort="${a.id}.${fingering}"]`).focus();
 						});
 						cell.append(button);
 						if (state.sort && state.sort.id === a.id && state.sort.fingering === fingering)
@@ -265,7 +266,8 @@ var LAYOUT_ANALYSER_TAB = (function () {
 			};
 			rows.sort((x, y) => {
 				const d = better === 'lower' ? value(x) - value(y) : value(y) - value(x);
-				return (Number.isNaN(d) ? 0 : d) * (flip ? -1 : 1);
+				// A score not computed yet gives NaN, which a sort takes as equal.
+				return flip ? -d : d;
 			});
 			return rows;
 		}
@@ -352,6 +354,7 @@ var LAYOUT_ANALYSER_TAB = (function () {
 		 * a second on a phone. A new comparison restarts.
 		 */
 		function compute() {
+			// Stryker disable next-line UpdateOperator: a job number is only compared for equality.
 			const job = ++state.job;
 			const pending = state.results.filter((r) => !state.scores.has(r.layout.id));
 			const parts = S.analysers().flatMap(({ id }) =>

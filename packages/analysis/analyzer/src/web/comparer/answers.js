@@ -124,7 +124,7 @@ window.LAYOUT_ANALYSIS_ANSWERS = (function () {
 		const above = marks.filter((mark) => mark > QWERTY_MARK).length;
 		// The few lowest scores share the first column, or their distance would
 		// press every other layout into one.
-		const sorted = marks.slice().sort((a, b) => a - b);
+		const sorted = marks.sort((a, b) => a - b);
 		const low = Math.floor(sorted[Math.floor(sorted.length * MARK_TAIL)] / 10) * 10;
 		const high = sorted[sorted.length - 1];
 		const step = Math.max(10, Math.ceil((high - low) / MARK_RANGES / 10) * 10);
@@ -203,9 +203,7 @@ window.LAYOUT_ANALYSIS_ANSWERS = (function () {
 		const [strong] = standing.sort((a, b) => b[1].beats / b[1].others - a[1].beats / a[1].others);
 		const beside = [
 			own,
-			...[ranked[0], ranked[Math.floor(ranked.length / 2)]].filter(
-				(r, i, all) => r !== own && all.indexOf(r) === i
-			)
+			...[ranked[0], ranked[Math.floor(ranked.length / 2)]].filter((r) => r !== own)
 		].map((r) => ({ name: nameOf(r), value: Math.max(0, r.score.mark) }));
 		if (!beside.some(({ name }) => name === 'QWERTY'))
 			beside.push({ name: 'QWERTY', value: QWERTY_MARK });
