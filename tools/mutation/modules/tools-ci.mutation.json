@@ -3,9 +3,7 @@
 	"targets": [
 		{
 			"lane": "node",
-			"mutate": [
-				"{tools}/ci/*.cjs"
-			],
+			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
 				"{tools.test}/test-change-impact.cjs",
 				"{tools.test}/test-ci-part-plan.cjs",
