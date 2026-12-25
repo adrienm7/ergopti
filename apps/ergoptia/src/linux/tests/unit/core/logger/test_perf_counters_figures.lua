@@ -29,6 +29,7 @@ local function with_perf(body)
 		["core.logger.engine.monotonic"] = { now_ms = function() return W.clock end },
 		["core.timing.engine.timings"] = { ms = function(section, key)
 			assert(section == "logger" and key == "hotpath_slow_ms", "unknown threshold " .. tostring(key))
+			W.asked = (W.asked or 0) + 1
 			return W.slow_ms
 		end },
 		luv = { gettimeofday = function() return W.wall[1], W.wall[2] end },
@@ -244,6 +245,14 @@ helpers.describe("linux-perf-interval", function()
 			helpers.assert_eq(Perf.snapshot().spans["input.dispatch"], { n = 0, sum_ms = 0, max_ms = 0, slow = 0 })
 			W.clock = W.clock + 10 * Perf.FLUSH_INTERVAL_MS
 			helpers.assert_eq(Perf.maybe_flush(), false)
+		end)
+	end)
+
+	helpers.it("asks the registry for its threshold at the first span, and never again on the key path", function()
+		with_perf(function(Perf, W)
+			helpers.assert_nil(W.asked)
+			for _ = 1, 3 do timed(Perf, W, "input.dispatch", 9) end
+			helpers.assert_eq(W.asked, 1)
 		end)
 	end)
 end)
