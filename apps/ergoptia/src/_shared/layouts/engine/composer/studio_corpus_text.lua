@@ -93,7 +93,7 @@ function M.check(settings, payload)
 	if type(payload) ~= "table" then return nil, "the corpus text request is not a table" end
 	local path = payload.path
 	local ext = type(path) == "string" and path:match("^corpus/[%w_%-/%.]+%.(%a+)$") or nil
-	if not ext or not EXTENSIONS[ext] or path:find("..", 1, true) or path:find("//", 1, true) then
+	if not ext or not EXTENSIONS[ext] or path:find("..", 1, true) or path:find("//") then
 		return nil, "the path does not name a corpus text"
 	end
 	local sha256 = payload.sha256

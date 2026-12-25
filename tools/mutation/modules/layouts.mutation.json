@@ -933,6 +933,13 @@
 			"reason": "The fallback of an absent output is only searched for lines that open with a brace, which neither text holds, so no report is read either way."
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/registry.lua",
+			"source": "shipped_noun = \"driver\",",
+			"original": "\"driver\"",
+			"replacement": "\"\"",
+			"reason": "The noun is only written in the error that the shipped index is unusable; log wording is not a contract."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/engine/registry/system_install.lua",
 			"source": "local _, depth = driver:gsub(\"[^/]+\", \"\")",
 			"original": "\"\"",
@@ -1750,6 +1757,13 @@
 			"original": "\"dead\"",
 			"replacement": "\"\"",
 			"reason": "a held key's role is only compared with nil and with 'modifier'; an empty string is neither, so press, release and reports act the same"
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_export.lua",
+			"source": "if not placed[key.code] then untouched[key.code] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are read, by sorted_keys: any value that is not nil lists the code."
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",

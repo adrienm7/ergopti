@@ -95,15 +95,13 @@ function M.xkb(input)
 		if Utf8.len(action) ~= 1 then unreachable[action] = true end
 	end
 	projection.unreachable_actions = TableUtil.sorted_keys(unreachable)
-	if #projection.unreachable_actions > 0 then
-		local kept = {}
-		for key, value in pairs(canonical) do kept[key] = value end
-		kept.actions = {}
-		for _, action in ipairs(canonical.actions) do
-			if not unreachable[action.id] then kept.actions[#kept.actions + 1] = action end
-		end
-		canonical = kept
+	local kept = {}
+	for key, value in pairs(canonical) do kept[key] = value end
+	kept.actions = {}
+	for _, action in ipairs(canonical.actions) do
+		if not unreachable[action.id] then kept.actions[#kept.actions + 1] = action end
 	end
+	canonical = kept
 	local result, conversion_error = Converter.convert(canonical, {
 		keycodes = codes, keysyms = input.keysyms, locale_extended_prefixes = input.locale_extended_prefixes,
 		template = input.template, layout_id = input.layout_id, display_name = input.display_name,

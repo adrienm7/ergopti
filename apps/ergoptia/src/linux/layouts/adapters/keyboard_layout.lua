@@ -175,7 +175,7 @@ local function current_cohort(cached)
 		local ok, current = pcall(cohort.check, cohort.receipt, cached)
 		if not ok or current ~= true then return refuse() end
 	end
-	if _cohort ~= cohort then return refuse() end
+	if _cohort ~= cohort then return nil end
 	return cohort
 end
 
