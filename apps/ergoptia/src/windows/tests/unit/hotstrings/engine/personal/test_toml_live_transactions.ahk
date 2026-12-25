@@ -783,13 +783,7 @@ _PT102_WithCase(Mode, Body, OwnDirectory := false) {
 				"the neighboring scalar description must stay intact")
 			if !FSWriteDurable(Path, RawSeed)
 				throw Error("opening-source fixture metadata publication refused")
-			SeedOverrides := _PersonalTomlCaptureOverrides(Path)
-			AssertTrue(SeedOverrides["ok"], "opening-source metadata seed must be readable")
-			AssertTrue(SeedOverrides["sections"].Has("alpha"), "opening-source metadata seed must own alpha")
-			for Field, Literal in Map("delay", "0.125", "color", '"#123456"', "priority", "23", "show_tooltip", "false")
-				AssertEqual(Literal, SeedOverrides["file"][Field], "file metadata must exist before the editor opens")
-			for Field, Literal in Map("delay", "0.75", "color", '"#ABCDEF"', "priority", "42", "show_tooltip", "true")
-				AssertEqual(Literal, SeedOverrides["sections"]["alpha"][Field], "section metadata must exist before the editor opens")
+			_PT102_AssertOverrides(Path, "before the editor opens")
 		}
 		if Mode == "cached"
 			_ReadPersonalTomlCache := _PTIOCR_Model("cached")
@@ -983,17 +977,21 @@ for Mode in ["deleted", "new-session", "copied-receipt", "invalid-presence"]
 	Test("personal-opening-source: actual owner refuses " . Mode . " consent",
 		_PT102_WithCase.Bind(Mode, _PT102_ConsentIdentityRefusal))
 
+; The settings window's own keys, in the file and in the section "alpha".
+_PT102_AssertOverrides(Path, When) {
+	Meta := TOML_ParseDocument(FSReadUtf8Exact(Path))["_meta"]
+	for Field, Literal in Map("delay", "0.125", "color", '"#123456"', "priority", "23", "show_tooltip", "false")
+		AssertEqual(Literal, TOML_RenderValue(Meta[Field]), "file " . Field . " " . When)
+	for Field, Literal in Map("delay", "0.75", "color", '"#ABCDEF"', "priority", "42", "show_tooltip", "true")
+		AssertEqual(Literal, TOML_RenderValue(Meta["sections"]["alpha"][Field]), "section " . Field . " " . When)
+}
+
 _PT102_KnownOverrides(Context) {
 	global PERSONAL_TOML_COMMIT_OK
 	AssertEqual(Chr(0xFEFF), SubStr(Context.source["content"], 1, 1))
 	Result := _PT102_Commit(Context, _PTIOCR_Model("updated"))
 	AssertEqual(PERSONAL_TOML_COMMIT_OK, Result)
-	Captured := _PersonalTomlCaptureOverrides(Context.path)
-	AssertTrue(Captured["ok"])
-	for Field, Literal in Map("delay", "0.125", "color", '"#123456"', "priority", "23", "show_tooltip", "false")
-		AssertEqual(Literal, Captured["file"][Field])
-	for Field, Literal in Map("delay", "0.75", "color", '"#ABCDEF"', "priority", "42", "show_tooltip", "true")
-		AssertEqual(Literal, Captured["sections"]["alpha"][Field])
+	_PT102_AssertOverrides(Context.path, "after the save")
 	AssertEqual(FSReadUtf8Exact(Context.path), Context.source["content"])
 	AssertEqual("updated-beta", Context.live["beta"])
 }
