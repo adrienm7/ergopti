@@ -86,11 +86,12 @@ export function layerStateAvailable(model, state, overlays = {}) {
 /**
  * The state after an action, or the same state when the action is refused.
  * @param {object} model - From parseKeylayout.
- * @param {{layer: string, deadKey: string|null}} state - The current state.
+ * @param {{layer: string, deadKey: string|null, view?: 'base'}} state - The current
+ *   state; `view` is the view its modifiers were latched from.
  * @param {{modifier?: string, deadKey?: string, escape?: boolean, select?: object}} action -
  *   A modifier key clicked, a dead key clicked, Escape, or a state picked.
  * @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
- * @returns {{layer: string, deadKey: string|null}}
+ * @returns {{layer: string, deadKey: string|null, view?: 'base'}}
  * @throws {Error} On an unknown action or modifier.
  */
 export function nextLayerState(model, state, action, overlays = {}) {
@@ -115,9 +116,12 @@ export function nextLayerState(model, state, action, overlays = {}) {
 			modifiers = on ? [...kept, modifier] : kept;
 		}
 		const deadKey = modifier === 'shift' ? state.deadKey : null;
-		next = { layer: layerOf(modifiers), deadKey };
-		// Releasing the last modifier of a base view returns to that view.
-		if (next.layer === 'all' && state.layer === 'base') next = { ...next, layer: 'base' };
+		// Modifiers latched from the base view remember it, to return there once
+		// all of them are released.
+		const fromBase = state.layer === 'base' || state.view === 'base';
+		if (!fromBase) next = { layer: layerOf(modifiers), deadKey };
+		else if (modifiers.length === 0) next = { layer: 'base', deadKey };
+		else next = { layer: layerOf(modifiers), deadKey, view: 'base' };
 	} else throw new Error('keyviz: unknown layer action');
 	return layerStateAvailable(model, next, overlays) ? next : state;
 }

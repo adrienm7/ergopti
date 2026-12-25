@@ -97,27 +97,6 @@
 			"reason": "For 'all' and 'base' the following split and COMBINING filter already return an empty list, the same as the early return."
 		},
 		{
-			"file": "{keyviz}/src/common/layers.js",
-			"source": "if (next.layer === 'all' && state.layer === 'base') next = { ...next, layer: 'base' };",
-			"original": "next.layer === 'all' && state.layer === 'base'",
-			"replacement": "false",
-			"reason": "The branch is unreachable: a state on layer 'base' has no latched modifier, so the clicked modifier is switched on and the next layer is never 'all' (nor can state.layer be '' when it is)."
-		},
-		{
-			"file": "{keyviz}/src/common/layers.js",
-			"source": "if (next.layer === 'all' && state.layer === 'base') next = { ...next, layer: 'base' };",
-			"original": "'all'",
-			"replacement": "''",
-			"reason": "The branch is unreachable: a state on layer 'base' has no latched modifier, so the clicked modifier is switched on and the next layer is never 'all' (nor can state.layer be '' when it is)."
-		},
-		{
-			"file": "{keyviz}/src/common/layers.js",
-			"source": "if (next.layer === 'all' && state.layer === 'base') next = { ...next, layer: 'base' };",
-			"original": "'base'",
-			"replacement": "''",
-			"reason": "The branch is unreachable: a state on layer 'base' has no latched modifier, so the clicked modifier is switched on and the next layer is never 'all' (nor can state.layer be '' when it is)."
-		},
-		{
 			"file": "{layouts}/src/web/keylayout_emulation.js",
 			"source": "return point === undefined ? '' : String.fromCodePoint(point);",
 			"original": "''",
