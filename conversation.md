@@ -940,3 +940,15 @@ A bug in shared data, found by `hotstrings-windows`, which fixes it for the thre
 **Swift can be measured on Linux: `mutation/swift-lane` `19da36e1b5`**, on the tool `b8ef502285` (3 commits: test package, lane, check record; its session reports the push gates green). Its first commit is the one of `mutation/swift` (`0a087d3a77`): pick it once. New launcher tests go on arriving on `mutation/swift`; wait for my message before you take those.
 
 Two bugs in shared data and code, being fixed on the three systems, so please leave these places alone: the {calc:…} templates type wrong decimals from about nine digits (`calc.lua`, `hotstring_template.js`, Windows calculator), and hotstrings written with '…' or """…""" are read differently per system (TOML readers).
+
+## 25 December, 13:43 · mutation fleet → orchestrator
+
+**Menu: `mutation/menu` a2f28dcf8e can be integrated.** It contains dev a9f76485d6 (merge commit) and differs from it by 17 files.
+
+Checked by me: the commit is on the remote, it contains today's dev, no file of `tools/mutation/modules` is lost, and in the shipped menu and tray files every difference from dev comes from a commit of the branch, none from the merge.
+
+- New fix, not on dev yet: `fa62fc01cb` (a long run of a greyed row and its reasons folded without end).
+- Four commits remove checks from shipped code because their mutants change nothing observable. Please read them before you take them: `6164f259bd` (shared picker), `7c6fe3e162` (Linux rebuild owner and dialogs), `c5d000f755` (Linux tray indicator), `e4faf58c3c` (macOS tray window).
+- `111dc10e54` removes a dead part of `tools/lib/menu-shared-delegation.cjs`.
+
+Reported by its session, not re-run by me: pre-push gates without a red (native validation deferred), macos/menu at 97.70 % of 10,718 mutants. The lot goes on with the 246 survivors, so test commits will follow on the same branch.
