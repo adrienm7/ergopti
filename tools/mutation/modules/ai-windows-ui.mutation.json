@@ -180,6 +180,307 @@
 			"original": "!HasMethod(this.ErrorFn, \"Call\")",
 			"replacement": "(false)",
 			"reason": "The call that follows is inside a try: without a reporter it throws and is discarded, which is what the early return does."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/agent.ahk",
+			"source": "return MenuRenderer_Build(\"agent_menu\", \"Agent\", Map(), \"\", Map(",
+			"original": "\"Agent\"",
+			"replacement": "\"\"",
+			"reason": "agent_menu declares only choice, list, command and separator rows, so the renderer never reads the category name or the group builders."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/agent.ahk",
+			"source": "return MenuRenderer_Build(\"agent_menu\", \"Agent\", Map(), \"\", Map(",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "agent_menu declares only choice, list, command and separator rows, so the renderer never reads the category name or the group builders."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "&& _LLM_Menu.Get(\"backend\", \"\") == \"ollama\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both fallbacks differ from \"ollama\", so a state without a backend is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "_LLM_Menu_ServiceDeleteReconcile(BuildFn := 0, WarnFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "_LLM_Menu_AuxBuild(BuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "_LLM_Menu_PrepareOllamaPortCandidate(Candidate, StopGenerationFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "InvalidateFn := 0, CancelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "PublishFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "_LLM_Menu_OnHealthProbeDone(reachable, Owner := 0, BuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "Previous := _LLM_Menu.Get(\"last_health_status\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both fallbacks differ from \"ok\" and \"ko\", so the first status always counts as a change."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "_LLM_Menu_OnInstalledTagsProbeDone(tags, Owner := 0, BuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "if IsSet(LLM_Menu_EnsureModelReady)",
+			"original": "IsSet(LLM_Menu_EnsureModelReady)",
+			"replacement": "(true)",
+			"reason": "The function is defined by an included module, so IsSet is always true in the driver."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "if IsSet(LLM_Menu_ResumeBackendLifecycleAfterTags)",
+			"original": "IsSet(LLM_Menu_ResumeBackendLifecycleAfterTags)",
+			"replacement": "(true)",
+			"reason": "The function is defined by an included module, so IsSet is always true in the driver."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "_LLM_Menu_OnDeleteCachedModelDone(name, tag, ok, Owner := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An owner of 0 or 1 is no live auxiliary ticket and is refused alike."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "BuildFn := 0, WarnFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "global _LLM_BackendLifecycleEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is only compared for equality with a captured one, so its starting number cannot be seen."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_BackendLifecycleInvalidate(CancelOllama := false, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_ApplyModelLifecycleCommitted(Candidate, ApplyFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "ScheduleFn := 0, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "Entries := _LLM_Menu.Get(\"api_entries\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fallback is only tested with `is Array`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "Match := 0",
+			"original": "Match := 0",
+			"replacement": "",
+			"reason": "The matched entry is read only when exactly one match assigned it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "Match := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The matched entry is read only when exactly one match assigned it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "_LLM_Menu_BackendIsReadyForUse(DepsReadyFn := 0, ApiReadyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "Backend := _LLM_Menu.Get(\"backend\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both fallbacks differ from \"api\" and \"ollama\", so a state without a backend is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_ScheduleBackendLifecycle(ShowUi := true, ScheduleFn := 0, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_BootstrapCurrentBackend(ShowUi := true, Port := 0, Intent := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_RunBackendLifecycle(Intent, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_BootstrapOllama(ShowUi := true, Port := 0, Intent := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_OnDepsReady(Intent := 0, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "if !_LLM_Menu_BackendLifecycleIntentIsCurrent(Continuation[\"intent\"])",
+			"original": "!_LLM_Menu_BackendLifecycleIntentIsCurrent(Continuation[\"intent\"])",
+			"replacement": "(false)",
+			"reason": "LLM_Menu_OnDepsReady checks the same intent again and returns false before any effect."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_OnDepsFailed(Message, Intent := 0, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "Intent := _LLM_Menu_CaptureBackendLifecycleIntent(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The captured show_ui flag is never read on the failure path."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "global _LLM_Menu_EnableAdmission := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "Before := Captured.Get(\"bytes\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fallback is only tested with `is Buffer`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "After := Current.Get(\"bytes\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fallback is only tested with `is Buffer`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "AuxOwner := Request.Get(\"aux\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "LLM_Menu_RequestEnableAdmission(Port := 0, CancelPending := true) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "\"port\", Port, \"aux\", 0)",
+			"original": "\"aux\"",
+			"replacement": "\"\"",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail. The later write to the aux key makes its initial name unused."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "\"port\", Port, \"aux\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "_LLM_Menu_EnableProbe(Callback, Owner, ProbeFn := 0, StartOwnedFn := 0, OwnedFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "Token := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "if !(Built is Map) || Built.Get(\"status\", \"\") != \"ok\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both fallbacks differ from \"ok\", so a result without a status is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "_LLM_Menu_EnableApplyCommitted(Candidate, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
 		}
 	]
 }
