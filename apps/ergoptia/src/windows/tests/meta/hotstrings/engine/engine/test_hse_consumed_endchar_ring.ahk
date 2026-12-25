@@ -22,7 +22,7 @@ _HCER_AssertNotepadBranchDoesNotCorruptRing() {
 		"native ring commit must load the exact visible literal, not a control sequence")
 	Guard := InStr(Code, "if !A_IsCritical")
 	Mirror := InStr(Code, "_HSE_MirrorCanonicalEffectToLlm(Effect)")
-	Ring := InStr(Code, "UpdateLastSentCharacter(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)))")
+	Ring := InStr(Code, "UpdateLastSentCharacter(_HSE_LastCharacter(InsertedText))")
 	Assert(Guard > 0 && Load.Pos > Guard && Mirror > Load.Pos && Ring > Mirror,
 		"native Notepad ring must commit the scalar tail after its canonical mirror under Critical")
 	Assert(!RegExMatch(Code, "i)\bSendNewResult\s*\("),

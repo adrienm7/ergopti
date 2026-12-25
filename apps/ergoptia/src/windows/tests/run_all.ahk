@@ -638,6 +638,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/engine/test_terminal_output_owner.ahk
 #Include unit/hotstrings/engine/engine/test_notepad_output_owner.ahk
 #Include unit/hotstrings/engine/engine/test_dispatch_rules.ahk
+#Include unit/hotstrings/engine/engine/test_dispatch_outputs.ahk
 #Include unit/hotstrings/engine/engine/test_undo_and_bursts.ahk
 #Include unit/hotstrings/engine/engine/test_engine_expansion.ahk
 #Include unit/hotstrings/engine/engine/test_engine_input_generations.ahk

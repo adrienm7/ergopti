@@ -84,8 +84,46 @@ HSE_ExpansionWithheld() {
 		global _HSE_SecureFieldProbe
 		if HasMethod(_HSE_SecureFieldProbe, "Call")
 				return _HSE_SecureFieldProbe.Call() ? true : false
-		; IsSet-guarded: a headless runner may load the matcher without the detector.
-		return IsSet(SFD_WithholdsExpansion) && SFD_WithholdsExpansion()
+		return SFD_WithholdsExpansion()
+}
+
+; Whether what an entry types may not be recorded.
+_HSE_SpecIsPrivate(Spec) => Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate
+
+; The last character of Text, a pair of units included; "" when it has none.
+_HSE_LastCharacter(Text) => SubStr(Text, -_TextTailCodeUnits(Text, 1))
+
+; Whether a word can start right after Text; false when it is empty.
+_HSE_TextOpensWord(Text) => _HSE_CharOpensWord(_HSE_LastCharacter(Text), _HSE_WordBoundarySet())
+
+; Counts a refusal by the gate that made it, with no text of the input.
+_HSE_NoteRefusal(Gate) {
+		HotPath_RecordLatency("HSE.Refused." . Gate, 0, 5)
+}
+
+; Claims the driver's own output before it is typed: the prefix watcher ignores
+; its characters, so they neither pollute the typed text nor the tooltip, and the
+; keystats keeps them out of the manual count, unrecorded when they are private
+; (its own InputHook sees every character of the burst).
+; @param IsPrivate {Boolean} Whether the text may not be recorded.
+; @returns {Integer} The keystats' marker, 0 when it gave none.
+_HSE_ClaimOutput(IsPrivate) {
+		PrefixWatcherSuppress(true)
+		try return KL_MarkSynthetic("hotstring", IsPrivate)
+		return 0
+}
+
+; Gives back _HSE_ClaimOutput's claim: at once when nothing was typed, else once
+; the message loop drained the typed characters, or they would look manual.
+_HSE_ReleaseOutput(SyntheticOwner, Typed) {
+		global HSE_SUPPRESS_RELEASE_DELAY_MS
+		if Typed {
+				SetTimer((*) => PrefixWatcherSuppress(false), -HSE_SUPPRESS_RELEASE_DELAY_MS)
+				SetTimer((*) => KL_ClearSynthetic(SyntheticOwner), -HSE_SUPPRESS_RELEASE_DELAY_MS)
+		} else {
+				PrefixWatcherSuppress(false)
+				KL_ClearSynthetic(SyntheticOwner)
+		}
 }
 
 /** Known terminal executables need no cross-process caption to select pacing. */
@@ -107,9 +145,8 @@ _HSE_IsTerminalInputHost(Exe, Title := "") {
 ; Build explicit key tokens because AHK does not apply SetKeyDelay between the
 ; internal repetitions of compact ``{BackSpace N}`` syntax.
 _HSE_BuildTerminalBurst(BSCount, Tail) {
-		BSCount := Max(0, Floor(BSCount))
 		Burst := ""
-		loop BSCount
+		loop Floor(BSCount)
 				Burst .= "{BackSpace}"
 		return Burst . Tail
 }
@@ -160,23 +197,20 @@ _HSE_SendBurstUnpaced(Burst) {
 		PreviousKeyDelay := A_KeyDelay
 		PreviousKeyDuration := A_KeyDuration
 		SetKeyDelay(-1, -1)
-		Captures := 0
+		Captures := []
 		try {
-				Captures := _HSE_BurstCaptures()
+				Known := _HSE_BurstCaptures()
 				; A burst sent while another holds the keys leaves them to that one,
 				; which types them after both.
-				if _HSE_BurstCaptureRunning(Captures)
-						Captures := 0
-				else
-						; The oldest first: the last started receives keys first.
-						loop Captures.Length
-								Captures[Captures.Length - A_Index + 1].Start()
+				if !_HSE_BurstCaptureRunning(Known)
+						Captures := Known
+				; The oldest first: the last started receives keys first.
+				loop Captures.Length
+						Captures[Captures.Length - A_Index + 1].Start()
 				return _TextSenderAtSendLevel(_AHK_SendBatch.Bind(Burst))
 		} finally {
-				try {
-						if IsObject(Captures)
-								_HSE_ReleaseBurstCaptures(Captures)
-				} finally SetKeyDelay(PreviousKeyDelay, PreviousKeyDuration)
+				try _HSE_ReleaseBurstCaptures(Captures)
+				finally SetKeyDelay(PreviousKeyDelay, PreviousKeyDuration)
 		}
 }
 
@@ -394,7 +428,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 		EndCharEmitted: Owner["EndCharPart"] != "",
 		EndCharText: ClearAll ? "" : Owner["EndCharPart"],
 		KnownBoundaryAfter: !ClearAll && InsertedText != "" && (Owner.Get("OpensWord", false)
-			|| _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet()))
+			|| _HSE_TextOpensWord(InsertedText))
 	}
 	BufferCritical := Critical("On")
 	PreviousBuffer := HSE_Buffer
@@ -408,10 +442,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 				HSE_PrivateAncestry := ""
 				HSE_StartIsWordBoundary := false
 			} else {
-				CurrentLength := StrLen(HSE_Buffer)
-				HSE_Buffer := CurrentLength >= DeleteCount
-					? SubStr(HSE_Buffer, 1, CurrentLength - DeleteCount) : ""
-				HSE_Buffer .= InsertedText
+				HSE_Buffer := SubStr(HSE_Buffer, 1, Max(0, StrLen(HSE_Buffer) - DeleteCount)) . InsertedText
 				_HSE_TrimBufferToCapacity()
 				HSE_PrivateAncestry := Effect.IsPrivate ? HSE_Buffer : ""
 				if Owner.Get("OutputIsFinal", false)
@@ -438,27 +469,21 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 	}
 	try {
 		if Owner["OnlyText"]
-			UpdateLastSentCharacter(SubStr(
-				TrailingText != "" ? TrailingText : InsertedText,
-		-_TextTailCodeUnits(TrailingText != "" ? TrailingText : InsertedText, 1)))
+			UpdateLastSentCharacter(_HSE_LastCharacter(TrailingText != "" ? TrailingText : InsertedText))
 		else
 			_LSCResetFrom([])
 	} catch as Err {
 		try LoggerError("HSE", "Terminal last-character publication failed: {1}.", Err.Message)
 	}
-	if IsSet(_PrefixCommitPostFireEffect) {
-		try _PrefixCommitPostFireEffect(Effect)
-		catch as Err
-			try LoggerError("HSE", "Terminal prefix publication failed: {1}.", Err.Message)
-	}
-	if Owner["IsPrivate"] && IsSet(_PrefixPrivateResidue)
+	try _PrefixCommitPostFireEffect(Effect)
+	catch as Err
+		try LoggerError("HSE", "Terminal prefix publication failed: {1}.", Err.Message)
+	if Owner["IsPrivate"]
 		_PrefixPrivateResidue := true
-	if IsSet(_HSE_QueueFireLog) {
-		try _HSE_QueueFireLog(Owner["Trigger"], Owner["ReplacementForLog"],
-				Owner["HType"], Owner["Category"], Owner["Section"], Owner["IsPrivate"])
-		catch as Err
-			try LoggerError("HSE", "Terminal fire-log publication failed: {1}.", Err.Message)
-	}
+	try _HSE_QueueFireLog(Owner["Trigger"], Owner["ReplacementForLog"],
+			Owner["HType"], Owner["Category"], Owner["Section"], Owner["IsPrivate"])
+	catch as Err
+		try LoggerError("HSE", "Terminal fire-log publication failed: {1}.", Err.Message)
 	return Effect
 }
 
@@ -472,12 +497,9 @@ _HSE_CommitTerminalRawOwner(Owner, TrailingText := "") {
 	try {
 		try {
 			BufferLength := StrLen(HSE_Buffer)
-			Backspaces := Max(0, Min(
-				Owner["EraseUnits"] + StrLen(TrailingText), BufferLength))
+			Backspaces := Min(Owner["EraseUnits"] + StrLen(TrailingText), BufferLength)
 			InsertedText := RawEffect.Ins
-			HSE_Buffer := (BufferLength >= Backspaces
-				? SubStr(HSE_Buffer, 1, BufferLength - Backspaces) : "")
-				. InsertedText
+			HSE_Buffer := SubStr(HSE_Buffer, 1, BufferLength - Backspaces) . InsertedText
 			if Owner["IsPrivate"]
 				TypedWordWithheld := true
 			_HSE_TrimBufferToCapacity()
@@ -487,8 +509,7 @@ _HSE_CommitTerminalRawOwner(Owner, TrailingText := "") {
 				DeleteFromEnd: Backspaces,
 				InsertedText: InsertedText,
 				EndCharEmitted: false,
-				KnownBoundaryAfter: HSE_Buffer != ""
-					&& _HSE_CharOpensWord(SubStr(HSE_Buffer, -_TextTailCodeUnits(HSE_Buffer, 1)), _HSE_WordBoundarySet())
+				KnownBoundaryAfter: _HSE_TextOpensWord(HSE_Buffer)
 			}
 			_HSE_MirrorCanonicalEffectToLlm(Effect)
 		} catch {
@@ -497,25 +518,45 @@ _HSE_CommitTerminalRawOwner(Owner, TrailingText := "") {
 			throw
 		}
 	} finally Critical(BufferCritical)
-	try UpdateLastSentCharacter(SubStr(
-		TrailingText != "" ? TrailingText : InsertedText,
-		-_TextTailCodeUnits(TrailingText != "" ? TrailingText : InsertedText, 1)))
+	try UpdateLastSentCharacter(_HSE_LastCharacter(TrailingText != "" ? TrailingText : InsertedText))
 	catch as Err
 		try LoggerError("HSE", "Terminal raw last-character publication failed: {1}.", Err.Message)
-	if IsSet(_PrefixCommitPostFireEffect) {
-		try _PrefixCommitPostFireEffect(Effect)
-		catch as Err
-			try LoggerError("HSE", "Terminal raw prefix publication failed: {1}.", Err.Message)
-	}
-	if Owner["IsPrivate"] && IsSet(_PrefixPrivateResidue)
+	try _PrefixCommitPostFireEffect(Effect)
+	catch as Err
+		try LoggerError("HSE", "Terminal raw prefix publication failed: {1}.", Err.Message)
+	if Owner["IsPrivate"]
 		_PrefixPrivateResidue := true
-	if IsSet(_HSE_QueueFireLog) {
-		try _HSE_QueueFireLog(Owner["Trigger"], Owner["ReplacementForLog"],
-				Owner["HType"], Owner["Category"], Owner["Section"], Owner["IsPrivate"])
-		catch as Err
-			try LoggerError("HSE", "Terminal raw fire-log publication failed: {1}.", Err.Message)
-	}
+	try _HSE_QueueFireLog(Owner["Trigger"], Owner["ReplacementForLog"],
+			Owner["HType"], Owner["Category"], Owner["Section"], Owner["IsPrivate"])
+	catch as Err
+		try LoggerError("HSE", "Terminal raw fire-log publication failed: {1}.", Err.Message)
 	return Effect
+}
+
+; The answer of a begun terminal output: the owner while it types, then whether
+; the text is on the screen; false when it was not admitted.
+_HSE_TerminalVerdict(Begun) {
+	return IsObject(Begun) && !Begun["Pending"] ? Begun["FinalSucceeded"] : Begun
+}
+
+; Records a terminal burst under Name where a test harness reads the output, 0 in
+; production, where SendEvent types it.
+_HSE_TerminalEmitter(Name) {
+	global _SendHook
+	Hook := _SendHook
+	return Hook ? (Payload) => Hook(Name, Payload, false) : 0
+}
+
+; Whether a raw callback prepared an edit: a true verdict, how many characters to
+; erase and what to type, one of them at least.
+_HSE_RawEditIsReady(Prepared) {
+	if !IsObject(Prepared)
+		return false
+	for Name in ["Prepared", "Ok", "Bs", "Ins"]
+		if !Prepared.HasOwnProp(Name)
+			return false
+	return (Prepared.Prepared is Integer) && Prepared.Prepared == true && (Prepared.Ok is Integer) && Prepared.Ok == true
+		&& (Prepared.Bs is Integer) && Prepared.Bs >= 0 && (Prepared.Ins is String) && (Prepared.Bs || Prepared.Ins != "")
 }
 
 _HSE_DispatchTerminalRawCallback(Spec, EndChar, OutputHost, SchedulerFn := 0,
@@ -523,45 +564,22 @@ _HSE_DispatchTerminalRawCallback(Spec, EndChar, OutputHost, SchedulerFn := 0,
 	global _HSE_TerminalOwnerSerial, HSE_Buffer
 	global HSE_RegistryGeneration, HSE_RuntimeDecisionGeneration
 	global _PrefixInputContextGeneration, _PrefixDeferredGeneration
-	global _SendHook
-	Prepared := 0
 	try Prepared := (Spec.Callback)(EndChar, true)
 	catch as Err {
 		try LoggerError("HSE", "Terminal raw callback preparation failed: {1}.", Err.Message)
 		return false
 	}
-	if !(IsObject(Prepared) && Prepared.HasOwnProp("Prepared")
-			&& Prepared.Prepared && Prepared.HasOwnProp("Ok") && Prepared.Ok
-			&& Prepared.HasOwnProp("Bs") && Prepared.HasOwnProp("Ins"))
+	if !_HSE_RawEditIsReady(Prepared)
 		return false
-	if Prepared.Bs <= 0 && Prepared.Ins == ""
-		return false
-	if IsSet(PrefixWatcherSuppress)
-		PrefixWatcherSuppress(true)
-	else
-		HSE_Suppress(true)
-	SyntheticOwner := KL_MarkSynthetic("hotstring",
-		Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate)
-	if HasMethod(EmitOverride, "Call")
-		EmitFn := EmitOverride
-	else if _SendHook {
-		Hook := _SendHook
-		EmitFn := (Payload) => Hook("SendTerminalResult", Payload, false)
-	} else
-		EmitFn := 0
 	Owner := Map(
 		"Id", ++_HSE_TerminalOwnerSerial,
-		"Pending", true,
 		"Backspaces", Prepared.Bs,
 		"EraseUnits", _TextTailCodeUnits(HSE_Buffer, Prepared.Bs),
 		"PlainInsertedText", Prepared.Ins,
-		"SendPayload", "{Text}" . Prepared.Ins,
-		"EndCharPart", "",
 		"OnlyText", true,
 		"RawEffect", Prepared,
 		"DelayMs", TimingsGet("debounce", "terminal_hotstring_key_delay_ms"),
-		"EmitFn", EmitFn,
-		"DelayFn", 0,
+		"EmitFn", HasMethod(EmitOverride, "Call") ? EmitOverride : _HSE_TerminalEmitter("SendTerminalResult"),
 		"BufferSnapshot", HSE_Buffer,
 		"Hwnd", OutputHost["Hwnd"],
 		"Pid", OutputHost["Pid"],
@@ -571,19 +589,13 @@ _HSE_DispatchTerminalRawCallback(Spec, EndChar, OutputHost, SchedulerFn := 0,
 		"LifecycleGeneration", _PrefixDeferredGeneration,
 		"Trigger", Spec.HasOwnProp("Trigger") ? Spec.Trigger : "",
 		"ReplacementForLog", Prepared.Ins,
-		"HType", IsSet(_ResolveFireHType) ? _ResolveFireHType(Spec) : "star",
+		"HType", _ResolveFireHType(Spec),
 		"Category", _ResolveFireCategory(Spec),
 		"Section", Spec.HasOwnProp("Section") ? Spec.Section : "",
-		"IsPrivate", Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate,
-		"SyntheticOwner", SyntheticOwner,
-		"Port", 0)
-	try {
-		Result := _HSE_BeginOwnedTerminalTransaction(Owner, SchedulerFn)
-		if Result is Map {
-			return Result["Pending"] ? Result : Result["FinalSucceeded"]
-		}
-		return false
-	} catch as Err {
+		"IsPrivate", _HSE_SpecIsPrivate(Spec),
+		"SyntheticOwner", _HSE_ClaimOutput(_HSE_SpecIsPrivate(Spec)))
+	try return _HSE_TerminalVerdict(_HSE_BeginOwnedTerminalTransaction(Owner, SchedulerFn))
+	catch as Err {
 		try LoggerError("HSE", "Terminal raw callback scheduling failed: {1}.", Err.Message)
 		return false
 	}
@@ -602,8 +614,14 @@ _HSE_ReleaseTerminalCapture(Owner, Committed) {
 		"ObservedChars", [],
 		"ReplayVisibleFn", Owner.Get("ReplayVisibleFn", 0))
 	_HSE_TerminalReplayPending := Replay
+	return _HSE_GiveBackHeldKeys(Replay)
+}
+
+; Frees the keys the capture held, then feeds the ones that were visible, unless
+; another output took its place. Refused, the replay waits for the next try.
+_HSE_GiveBackHeldKeys(Replay) {
+	global _HSE_TerminalReplayPending, _HSE_TerminalReplaying
 	_HSE_TerminalReplaying := true
-	Released := false
 	PreviousCritical := Critical("On")
 	try {
 		Released := LLM_NavEventOwner_ReleaseTerminalCapture(
@@ -613,36 +631,18 @@ _HSE_ReleaseTerminalCapture(Owner, Committed) {
 			_HSE_ReplayVisibleTerminalChars(
 				_HSE_TerminalReplayChars(Replay), Replay["ReplayVisibleFn"])
 		}
-	}
-	finally {
+		return Released
+	} finally {
 		_HSE_TerminalReplaying := false
 		Critical(PreviousCritical)
 	}
-	return Released
 }
 
 _HSE_RetryTerminalReplay() {
 	global _HSE_TerminalReplayPending, _HSE_TerminalReplaying
 	if !(_HSE_TerminalReplayPending is Map) || _HSE_TerminalReplaying
 		return true
-	Replay := _HSE_TerminalReplayPending
-	_HSE_TerminalReplaying := true
-	Released := false
-	PreviousCritical := Critical("On")
-	try {
-		Released := LLM_NavEventOwner_ReleaseTerminalCapture(
-			Replay["Token"], Replay["Committed"], Replay["Port"])
-		if Released && _HSE_TerminalReplayPending == Replay {
-			_HSE_TerminalReplayPending := 0
-			_HSE_ReplayVisibleTerminalChars(
-				_HSE_TerminalReplayChars(Replay), Replay["ReplayVisibleFn"])
-		}
-	}
-	finally {
-		_HSE_TerminalReplaying := false
-		Critical(PreviousCritical)
-	}
-	return Released
+	return _HSE_GiveBackHeldKeys(_HSE_TerminalReplayPending)
 }
 
 _HSE_RetainTerminalReplayChar(Char) {
@@ -675,18 +675,12 @@ _HSE_ReplayVisibleTerminalChars(Chars, ReplayFn := 0) {
 }
 
 _HSE_ClearTerminalOutputOwnership(Owner) {
-	try {
-		if IsSet(PrefixWatcherSuppress)
-			PrefixWatcherSuppress(false)
-		else
-			HSE_Suppress(false)
-	} catch as Err {
+	try PrefixWatcherSuppress(false)
+	catch as Err
 		try LoggerError("HSE", "Terminal prefix ownership release failed: {1}.", Err.Message)
-	}
-	try KL_ClearSynthetic(Owner.Get("SyntheticOwner", 0))
-	catch as Err {
+	try KL_ClearSynthetic(Owner["SyntheticOwner"])
+	catch as Err
 		try LoggerError("HSE", "Terminal synthetic ownership release failed: {1}.", Err.Message)
-	}
 	return true
 }
 
@@ -729,8 +723,8 @@ _HSE_RunOwnedTerminalTransaction(Owner) {
 	global HSE_Buffer
 	RunnerCritical := Critical("On")
 	try {
-		if Owner.Get("RunnerClaimed", false)
-			return Owner.Get("FinalSucceeded", false)
+		if Owner["RunnerClaimed"]
+			return Owner["FinalSucceeded"]
 		Owner["RunnerClaimed"] := true
 	} finally Critical(RunnerCritical)
 	OutputSucceeded := false
@@ -739,9 +733,8 @@ _HSE_RunOwnedTerminalTransaction(Owner) {
 		if _HSE_TerminalOwnerIsCurrent(Owner) {
 			TrailingText := SubStr(
 				HSE_Buffer, StrLen(Owner["BufferSnapshot"]) + 1)
-			if TrailingText != Owner.Get("TrailingText", "")
+			if TrailingText !== Owner["TrailingText"]
 				return _HSE_FinishTerminalOwner(Owner, false)
-			Owner["TrailingText"] := TrailingText
 			Tail := Owner["OnlyText"]
 				? "{Text}" . Owner["PlainInsertedText"] . TrailingText
 				: Owner["SendPayload"]
@@ -753,7 +746,7 @@ _HSE_RunOwnedTerminalTransaction(Owner) {
 				Owner["Backspaces"] + _TextCodepointLength(TrailingText),
 				Tail, Owner["DelayMs"],
 				Owner.Has("PublicationCurrent") ? _HSE_EmitOwnedTerminalBurst.Bind(Owner) : Owner["EmitFn"],
-				Owner["DelayFn"])
+				Owner.Get("DelayFn", 0))
 			if !OutputSucceeded
 				try LoggerError("HSE", "Terminal expansion sender refused an event.")
 		}
@@ -819,10 +812,6 @@ _HSE_CaptureNotepadDispatchState() {
 	global _PrefixInputContextGeneration, _PrefixDeferredGeneration, _PrefixContentGeneration
 	PreviousCritical := Critical("On")
 	try {
-		if !IsSet(HSE_Buffer) || !IsSet(HSE_RegistryGeneration)
-				|| !IsSet(HSE_RuntimeDecisionGeneration) || !IsSet(_PrefixInputContextGeneration)
-				|| !IsSet(_PrefixDeferredGeneration) || !IsSet(_PrefixContentGeneration)
-			return 0
 		return Map("Buffer", HSE_Buffer, "RegistryGeneration", HSE_RegistryGeneration,
 			"DecisionGeneration", HSE_RuntimeDecisionGeneration,
 			"InputGeneration", _PrefixInputContextGeneration,
@@ -841,14 +830,10 @@ _HSE_NewNotepadOwner(Spec, Replacement, EndCharPart, EraseUnits, Backspaces,
 	if !(EraseUnits is Integer) || EraseUnits < 0 || EraseUnits > StrLen(Snapshot)
 		throw ValueError("The Notepad erasure must fit the captured hotstring buffer.")
 	Owner := Map(
-		"Id", ++_HSE_TerminalOwnerSerial, "Pending", true, "NativeLiteral", true,
-		"FinalSucceeded", false, "Committed", false, "CompletionClaimed", false,
-		"OutputOwnershipReleased", false, "EraseUnits", EraseUnits,
+		"Id", ++_HSE_TerminalOwnerSerial, "EraseUnits", EraseUnits,
 		"Backspaces", Backspaces, "BufferSnapshot", Snapshot,
 		"DeletedText", EraseUnits ? SubStr(Snapshot, StrLen(Snapshot) - EraseUnits + 1) : "",
 		"PlainInsertedText", Replacement . EndCharPart, "EndCharPart", EndCharPart,
-		"FinalizerClaimed", false, "CaptureAdmitted", false,
-		"OnlyText", true, "TrailingText", "", "TrailingChars", [],
 		"Hwnd", OutputHost["Hwnd"], "Pid", OutputHost["Pid"],
 		"RegistryGeneration", DispatchState["RegistryGeneration"],
 		"DecisionGeneration", DispatchState["DecisionGeneration"],
@@ -856,16 +841,26 @@ _HSE_NewNotepadOwner(Spec, Replacement, EndCharPart, EraseUnits, Backspaces,
 		"ContentGeneration", DispatchState["ContentGeneration"],
 		"LifecycleGeneration", DispatchState["LifecycleGeneration"],
 		"Trigger", Spec.Trigger, "ReplacementForLog", Replacement,
-		"HType", IsSet(_ResolveFireHType) ? _ResolveFireHType(Spec) : "star",
+		"HType", _ResolveFireHType(Spec),
 		"Category", _ResolveFireCategory(Spec),
 		"Section", Spec.HasOwnProp("Section") ? Spec.Section : "",
-		"IsPrivate", Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate,
+		"IsPrivate", _HSE_SpecIsPrivate(Spec),
 		"SyntheticOwner", SyntheticOwner)
+	_HSE_StartNotepadOwner(Owner)
 	if Spec.HasOwnProp("PublicationCurrent")
 		Owner["PublicationCurrent"] := Spec.PublicationCurrent
 	if Spec.HasOwnProp("UserCodeGeneration")
 		Owner["UserCodeOwned"] := true
 	return Owner
+}
+
+/** Every Notepad output starts wanted, with nothing done, held or claimed yet. */
+_HSE_StartNotepadOwner(Owner) {
+	for Name in ["Pending", "NativeLiteral", "OnlyText"]
+		Owner[Name] := true
+	for Name in ["FinalSucceeded", "Committed", "CompletionClaimed", "OutputOwnershipReleased", "FinalizerClaimed", "CaptureAdmitted"]
+		Owner[Name] := false
+	Owner["TrailingText"] := "", Owner["TrailingChars"] := []
 }
 
 /** Admission preserves the original suffix; a later visible character revokes it. */
@@ -917,7 +912,7 @@ _HSE_CommitNotepadOwner(Owner) {
 		InsertedText: InsertedText, EndCharEmitted: Owner["EndCharPart"] != "",
 		EndCharText: Owner["EndCharPart"],
 		KnownBoundaryAfter: InsertedText != "" && (Owner.Get("OpensWord", false)
-			|| _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet())) }
+			|| _HSE_TextOpensWord(InsertedText)) }
 	PreviousBuffer := HSE_Buffer
 	PreviousAncestry := HSE_PrivateAncestry
 	PreviousBoundary := HSE_StartIsWordBoundary
@@ -928,7 +923,7 @@ _HSE_CommitNotepadOwner(Owner) {
 		if Owner.Get("OutputIsFinal", false)
 			_HSE_ForgetFinalOutput(Effect)
 		_HSE_MirrorCanonicalEffectToLlm(Effect)
-		UpdateLastSentCharacter(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)))
+		UpdateLastSentCharacter(_HSE_LastCharacter(InsertedText))
 	} catch {
 		HSE_Buffer := PreviousBuffer
 		HSE_PrivateAncestry := PreviousAncestry
@@ -966,7 +961,7 @@ _HSE_FinishNotepadCommit(Owner) {
 }
 
 /** An unverified edit invalidates mirrors; it never retries or reports a fire. */
-_HSE_RecoverNotepadOwner(Owner, CommitError := "") {
+_HSE_RecoverNotepadOwner(Owner, *) {
 	if !A_IsCritical
 		throw Error("The Notepad mirror recovery requires a Critical transaction.")
 	Owner["Committed"] := false
@@ -978,12 +973,10 @@ _HSE_RecoverNotepadOwner(Owner, CommitError := "") {
 }
 
 /** Claims completion once; native worker memory remains backend-owned. */
-_HSE_CompleteNotepadOwner(Owner, Ok := true, ErrorMessage := "") {
+_HSE_CompleteNotepadOwner(Owner, Ok, ErrorMessage := "") {
 	global _HSE_TerminalOwner, HSE_Buffer, _PrefixContentGeneration
 	global HSE_RegistryGeneration, HSE_RuntimeDecisionGeneration
 	global _PrefixInputContextGeneration, _PrefixDeferredGeneration
-	AppendTrigger := false
-	Yielded := false
 	PreviousCritical := Critical("On")
 	try {
 		if Owner["CompletionClaimed"]
@@ -1025,14 +1018,12 @@ _HSE_CompleteNotepadOwner(Owner, Ok := true, ErrorMessage := "") {
 		else if ErrorMessage != ""
 			LoggerWarn("HSE", "Notepad expansion completed with a non-retryable warning: {1}.", ErrorMessage)
 	} finally {
-		if !Owner["OutputOwnershipReleased"] {
-			Owner["OutputOwnershipReleased"] := true
-			_HSE_ClearTerminalOutputOwnership(Owner)
-			; Keys held during the edit replay only now, after its canonical commit
-			; or refusal, so they land after the expansion and never revoke it.
-			if Owner["CaptureAdmitted"]
-				_HSE_ReleaseTerminalCapture(Owner, Owner["FinalSucceeded"])
-		}
+		Owner["OutputOwnershipReleased"] := true
+		_HSE_ClearTerminalOutputOwnership(Owner)
+		; Keys held during the edit replay only now, after its canonical commit
+		; or refusal, so they land after the expansion and never revoke it.
+		if Owner["CaptureAdmitted"]
+			_HSE_ReleaseTerminalCapture(Owner, Owner["FinalSucceeded"])
 	}
 	return Owner["FinalSucceeded"]
 }
@@ -1138,8 +1129,7 @@ _HSE_MirrorCanonicalEffectToLlm(Effect) {
 		; Every canonical hotstring edit passes here with its exact inserted text,
 		; which the auto-off InputHook never sees (SendLevel 0, SendInput, paste):
 		; a checked delimiter in an expansion ends CapsWord as if typed.
-		if IsSet(CapsWordAutoOffObserveOutput)
-				CapsWordAutoOffObserveOutput(Effect.InsertedText)
+		CapsWordAutoOffObserveOutput(Effect.InsertedText)
 		; The screen/matcher keeps the committed replacement. AI contexts restart
 		; after private output, so no later prompt can inherit that expansion.
 		ClearContext := Effect.IsPrivate or (Effect.HasOwnProp("ClearAll") and Effect.ClearAll)
@@ -1173,38 +1163,19 @@ _HSE_DispatchNotepadRawCallback(Spec, EndChar, OutputHost, DispatchState,
 		LoggerError("HSE", "Notepad raw preparation failed; exception detail withheld.")
 		return false
 	}
-	if !IsObject(Prepared) || !Prepared.HasOwnProp("Prepared")
-			|| !(Prepared.Prepared is Integer) || Prepared.Prepared != true
-			|| !Prepared.HasOwnProp("Ok") || !(Prepared.Ok is Integer) || Prepared.Ok != true
-			|| !Prepared.HasOwnProp("Bs") || !(Prepared.Bs is Integer) || Prepared.Bs < 0
-			|| !Prepared.HasOwnProp("Ins") || !(Prepared.Ins is String)
-		return false
-	if Prepared.Bs > _TextCodepointLength(DispatchState["Buffer"])
-			|| (Prepared.Bs == 0 && Prepared.Ins == "")
+	if !_HSE_RawEditIsReady(Prepared) || Prepared.Bs > _TextCodepointLength(DispatchState["Buffer"])
 		return false
 	EraseUnits := _TextTailCodeUnits(DispatchState["Buffer"], Prepared.Bs)
-	if IsSet(PrefixWatcherSuppress)
-		PrefixWatcherSuppress(true)
-	else
-		HSE_Suppress(true)
-	SyntheticOwner := 0
+	SyntheticOwner := _HSE_ClaimOutput(_HSE_SpecIsPrivate(Spec))
 	Transferred := false
 	try {
-		SyntheticOwner := KL_MarkSynthetic("hotstring",
-			Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate)
 		Owner := _HSE_NewNotepadOwner(Spec, Prepared.Ins, "", EraseUnits,
 			Prepared.Bs, OutputHost, SyntheticOwner, DispatchState)
 		Transferred := true
 		return _HSE_BeginOwnedNotepadTransaction(Owner, SendFn?)
 	} finally {
-		if !Transferred {
-			try {
-				if IsSet(PrefixWatcherSuppress)
-					PrefixWatcherSuppress(false)
-				else
-					HSE_Suppress(false)
-			} finally KL_ClearSynthetic(SyntheticOwner)
-		}
+		if !Transferred
+			_HSE_ReleaseOutput(SyntheticOwner, false)
 	}
 }
 
@@ -1220,35 +1191,16 @@ _HSE_DispatchNotepadRawCallback(Spec, EndChar, OutputHost, DispatchState,
 ; A_InputLevel dependency remains, so it registers on the normal (and live-rebuild)
 ; path like every other section.
 _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
-		global HSE_SUPPRESS_RELEASE_DELAY_MS, HSE_Buffer, HSE_MAX_BUFFER_LEN, HSE_StartIsWordBoundary
-		global TypedWordWithheld
+		global HSE_Buffer, TypedWordWithheld
 		CommittedEffect := 0
-		if !(Spec.HasOwnProp("Callback") and Spec.Callback) {
+		if !Spec.HasOwnProp("Callback") || !Spec.Callback
 				return false
-		}
 		; Whether the callback actually expanded. A raw callback is allowed to DECLINE
 		; (the E-circumflex deadkey guard refuses in the wrong context) by
 		; returning {Ok:false, Bs:0, Ins:""} — the caller must not then log a fire or
 		; strip the preview buffer for an expansion the user never saw.
 		Fired := false
-		; Route through PrefixWatcherSuppress when available — it delegates to
-		; HSE_Suppress internally, so a SINGLE matched pair (true/false) keeps
-		; HSE_Suppressed balanced at depth 1. The direct HSE_Suppress(true) path is
-		; the fallback for contexts where the prefix watcher is not loaded (tools/,
-		; standalone tests). Mixing both paths would double-increment HSE_Suppressed
-		; to 2, requiring two release timers to fire — a timing assumption that breaks
-		; in CI environments where timer ordering is not guaranteed.
-		if IsSet(PrefixWatcherSuppress) {
-				try PrefixWatcherSuppress(true)
-		} else {
-				HSE_Suppress(true)
-		}
-		; The privacy flag rides along: the keystats's InputHook observes the
-		; characters this callback is about to type, and without it they land in
-		; the typing row verbatim.
-		SyntheticOwner := 0
-		try SyntheticOwner := KL_MarkSynthetic("hotstring",
-			Spec.HasOwnProp("IsPrivate") and Spec.IsPrivate)
+		SyntheticOwner := _HSE_ClaimOutput(_HSE_SpecIsPrivate(Spec))
 		try {
 				Effect := (Spec.Callback)(EndChar)
 				; A falsy Effect means the callback declined to expand — leave the buffer
@@ -1273,19 +1225,18 @@ _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 								_BufferCrit := Critical("On")
 								try {
 										HSE_Buffer := SubStr(HSE_Buffer, 1, BufLen - EraseUnits) . Ins
-										if (Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate)
+										if _HSE_SpecIsPrivate(Spec)
 												TypedWordWithheld := true
 										; Mirror HSE_ApplyExpansion's cap so a future raw callback with a large
 										; Ins can never grow the buffer unbounded or drift the boundary flag.
 										_HSE_TrimBufferToCapacity()
 										CanonicalEffect := {
-												IsPrivate: Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate,
+												IsPrivate: _HSE_SpecIsPrivate(Spec),
 												ClearAll: false,
 												DeleteFromEnd: EraseUnits,
 												InsertedText: Ins,
 												EndCharEmitted: false,
-												KnownBoundaryAfter: HSE_Buffer != ""
-														and _HSE_CharOpensWord(SubStr(HSE_Buffer, -_TextTailCodeUnits(HSE_Buffer, 1)), _HSE_WordBoundarySet())
+												KnownBoundaryAfter: _HSE_TextOpensWord(HSE_Buffer)
 										}
 										_HSE_MirrorCanonicalEffectToLlm(CanonicalEffect)
 										CommittedEffect := CanonicalEffect
@@ -1300,28 +1251,9 @@ _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 				; them (the branch above leaves it untouched). Wiping the preview anyway
 				; made the tooltip describe a word the engine was still matching against,
 				; so the suggestion vanished for text that would still have expanded.
-				if (Fired and IsSet(_ResetPrefixBuffer)) {
-						try _ResetPrefixBuffer(true)
-				}
-				; Release via the same path used to suppress — a single matched pair keeps
-				; HSE_Suppressed balanced. The PrefixWatcherSuppress path handles both the
-				; prefix-watcher counter and HSE_Suppressed in one call.
-				if IsSet(PrefixWatcherSuppress) {
-						if Fired
-								SetTimer((*) => PrefixWatcherSuppress(false), -HSE_SUPPRESS_RELEASE_DELAY_MS)
-						else
-								PrefixWatcherSuppress(false)
-				} else {
-						if Fired
-								SetTimer((*) => HSE_Suppress(false), -HSE_SUPPRESS_RELEASE_DELAY_MS)
-						else
-								HSE_Suppress(false)
-				}
 				if Fired
-						SetTimer((*) => KL_ClearSynthetic(SyntheticOwner),
-							-HSE_SUPPRESS_RELEASE_DELAY_MS)
-				else
-						KL_ClearSynthetic(SyntheticOwner)
+						try _ResetPrefixBuffer(true)
+				_HSE_ReleaseOutput(SyntheticOwner, Fired)
 		}
 		return Fired
 }
@@ -1426,17 +1358,17 @@ HSE_TimeGateExpired(Spec, BufferAfterCompletion, EndChar, TypoNbspStripped := fa
 ; after the user presses the completion key.
 ; @param FrozenResolvedBase Optional value captured by a decision that is still
 ;   visibly presented. When supplied, the callable is not invoked a second time.
-; @return Canonical decision object, or "" when dispatch must decline.
+; @return Canonical decision object, or nothing when dispatch must decline.
 _HSE_PrepareDispatchDecision(Spec, BufferAfterCompletion, EndChar,
 		TypoNbspStripped := false, FrozenResolvedBase := unset, NowTick := unset) {
 		if !IsObject(Spec) or !Spec.HasOwnProp("Replacement")
-				return ""
+				return
 		if (Spec.HasOwnProp("RawCallback") and Spec.RawCallback)
-				return ""
+				return
 
 		if !_HSE_EvaluateTimeGate(Spec, BufferAfterCompletion, EndChar, TypoNbspStripped,
 				&GateOriginTick, &GateDurationMs, &RemainingMs, NowTick?)
-				return ""
+				return
 
 		if IsSet(FrozenResolvedBase) {
 				ResolvedBase := FrozenResolvedBase
@@ -1445,14 +1377,14 @@ _HSE_PrepareDispatchDecision(Spec, BufferAfterCompletion, EndChar,
 				if HasMethod(ResolvedBase) {
 						try ResolvedBase := ResolvedBase.Call()
 						catch as Err {
-						try LoggerError("HSE", "Resolving a dynamic replacement failed; exception detail withheld.")
-								return ""
+								try LoggerError("HSE", "Resolving a dynamic replacement failed; exception detail withheld.")
+								return
 						}
 				}
 		}
 		if !(ResolvedBase is String) {
 				try LoggerError("HSE", "A hotstring replacement resolved to '{1}', not String; dispatch declined.", Type(ResolvedBase))
-				return ""
+				return
 		}
 
 		IsConform := Spec.HasOwnProp("CaseConform") and Spec.CaseConform
@@ -1463,16 +1395,14 @@ _HSE_PrepareDispatchDecision(Spec, BufferAfterCompletion, EndChar,
 				TriggerStart := StrLen(BufferAfterCompletion)
 						- CompletionStripLen - Spec.Length + 1
 				if (TriggerStart < 1)
-						return ""
+						return
 				TypedTrigger := SubStr(BufferAfterCompletion, TriggerStart, Spec.Length)
-				DoFire := true
 				Replacement := _HSE_ConformReplacement(ResolvedBase, TypedTrigger, Spec.Trigger,
 						(Spec.HasOwnProp("ConformOneChar") and Spec.ConformOneChar), &DoFire)
 				if !DoFire
-						return ""
-				if PreviewOutput != ""
-						PreviewOutput := _HSE_ConformReplacement(PreviewOutput, TypedTrigger, Spec.Trigger,
-								(Spec.HasOwnProp("ConformOneChar") and Spec.ConformOneChar), &DoFire)
+						return
+				PreviewOutput := _HSE_ConformReplacement(PreviewOutput, TypedTrigger, Spec.Trigger,
+						(Spec.HasOwnProp("ConformOneChar") and Spec.ConformOneChar), &DoFire)
 		}
 
 		return {
@@ -1569,7 +1499,7 @@ _HSE_ApplyActionEntryEffect(Spec, Plan) {
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
 		HSE_StartIsWordBoundary := false
-		return { IsPrivate: Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate ? true : false, ClearAll: true,
+		return { IsPrivate: _HSE_SpecIsPrivate(Spec), ClearAll: true,
 				DeleteFromEnd: 0, InsertedText: Plan["text"] . Plan["tail"], EndCharEmitted: Plan["tail"] != "",
 				EndCharText: "", KnownBoundaryAfter: false }
 }
@@ -1581,13 +1511,12 @@ _HSE_ScheduleEntryAction(Fields) {
 		global _HSE_EntryActionHook
 		if _HSE_EntryActionHook
 				return _HSE_EntryActionHook.Call(Fields)
-		if !IsSet(WorkflowsRunEntryAction) {
-				LoggerError("HSE", "The action '{1}' of a hotstring cannot run: no action executor is loaded.",
-						Fields["action"])
-				return
-		}
-		Executor := WorkflowsRunEntryAction
-		TimerArmOneShotMs(() => Executor(Fields), 1)
+		TimerArmOneShotMs(() => WorkflowsRunEntryAction(Fields), 1)
+}
+
+; The decision the tooltip shows for this very match, nothing when it shows none.
+_HSE_ClaimVisibleDecision(Spec, EndChar, MatchedBuffer) {
+		try return HotstringPrefixWatcherClaimVisibleDecision(Spec, EndChar, MatchedBuffer)
 }
 
 ; The outcome of one HSE_DispatchMatch verdict for the « hotstring.expand » span
@@ -1626,7 +1555,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		; Nothing expands in a password field or a password manager, whatever fired
 		; it: a hotstring, the repeat key, the dictionary or the user's own code.
 		if HSE_ExpansionWithheld() {
-				HotPath_RecordLatency("HSE.Refused.secure_field", 0, 5)
+				_HSE_NoteRefusal("secure_field")
 				return false
 		}
 		; « Ne plus jamais corriger ce mot » offers the last bundled entry fired, and
@@ -1652,9 +1581,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 				return _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect)
 		}
 		if !Spec.HasOwnProp("Replacement") {
-				if Spec.HasOwnProp("Callback") and Spec.Callback {
-						try return _SendVerdictSucceeded((Spec.Callback)(EndChar))
-				}
+				try return _SendVerdictSucceeded((Spec.Callback)(EndChar))
 				return false
 		}
 
@@ -1666,11 +1593,8 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		; when its registry identity and exact input context still match. Preflight
 		; then rechecks the live time/case gates while reusing that shown value.
 		DispatchState := _HSE_CaptureNotepadDispatchState()
-		VisibleDecision := 0
 		PreflightStarted := HotPath_Now()
-		if IsSet(HotstringPrefixWatcherClaimVisibleDecision)
-				try VisibleDecision := HotstringPrefixWatcherClaimVisibleDecision(
-						Spec, EndChar, MatchedBuffer)
+		VisibleDecision := _HSE_ClaimVisibleDecision(Spec, EndChar, MatchedBuffer)
 		GateTick := GateNowTick > 0 ? GateNowTick : A_TickCount
 		Prepared := IsObject(VisibleDecision)
 				? _HSE_PrepareDispatchDecision(Spec, MatchedBuffer, EndChar,
@@ -1679,9 +1603,8 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 						Spec, MatchedBuffer, EndChar, HSE_TypoNbspStripped, , GateTick)
 		HotPath_LogIfSlow("HSE.Preflight", PreflightStarted, "")
 		; A refusal changes nothing on screen, and the caller only knows it happened.
-		; These counts name the gate behind each one, with no text of the input.
 		if !IsObject(Prepared) {
-				HotPath_RecordLatency("HSE.Refused.preflight", 0, 5)
+				_HSE_NoteRefusal("preflight")
 				return false
 		}
 		; What cannot be taken back waits for the next key while a longer one is possible.
@@ -1733,42 +1656,13 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		OutputHost := OutputHostResolve(_HSE_OutputHostNeedsTitle)
 		HotPath_LogIfSlow("HSE.OutputHost", HostStarted, "raw=false")
 		if !OutputHost["Valid"] {
-			HotPath_RecordLatency("HSE.Refused.output_host", 0, 5)
+			_HSE_NoteRefusal("output_host")
 			return false
 		}
 
 		Fired := false
-		DeferredOwner := 0
 		TerminalOwnershipTransferred := false
-		; Route through PrefixWatcherSuppress when available — it delegates to
-		; HSE_Suppress internally, so a SINGLE matched pair (true/false) keeps
-		; HSE_Suppressed balanced at depth 1. The direct HSE_Suppress(true) path is
-		; the fallback for contexts where the prefix watcher is not loaded (tools/,
-		; standalone tests). Mixing both paths would double-increment HSE_Suppressed
-		; to 2, requiring two release timers to fire — a timing assumption that breaks
-		; in CI environments where timer ordering is not guaranteed.
-		; Mute the prefix watcher for the duration of the send burst so the
-		; backspaces and replacement characters do not pollute _PrefixBuffer and stale
-		; the tooltip state. Without this, calling HSE_DispatchMatch from outside the
-		; InputHook callback (e.g. SpaceTapHold) leaves _PrefixBuffer pointing at
-		; the pre-expansion context, causing incorrect tooltip lookups afterward.
-		if IsSet(PrefixWatcherSuppress) {
-				try PrefixWatcherSuppress(true)
-		} else {
-				HSE_Suppress(true)
-		}
-		; Tag the backspace+replacement burst as synthetic so the keystats keeps
-		; it out of the manual `chars` count and attributes the resulting n-grams
-		; to the hotstring source (esrc). Released on the same deferred timer as
-		; the suppression below so it covers the OS message-loop flush window.
-		;
-		; The second argument is not bookkeeping: the burst below is typed through
-		; the OS, the keystats's own InputHook sees every character of it, and the
-		; typing row it writes is a SECOND sink for the same secret the fire row
-		; already redacts.
-		SyntheticOwner := 0
-		try SyntheticOwner := KL_MarkSynthetic("hotstring",
-			Spec.HasOwnProp("IsPrivate") and Spec.IsPrivate)
+		SyntheticOwner := _HSE_ClaimOutput(_HSE_SpecIsPrivate(Spec))
 		try {
 				; A Kana-style layout's AltGr modifies every character typed while it is
 				; down, so each branch below sends through _HSE_SendWithAltGrUp: the
@@ -1812,15 +1706,13 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					; deferred owner (insertion_output.ahk). An action entry keeps its
 					; burst: the soft line breaks alone are taken from the plan.
 					InsertionRule := InsertionPolicyRule(exe)
-					InsertionSteps := (IsNotepadApp || IsTerminalApp) ? 0
-						: HSE_InsertionSteps(InsertionRule, Replacement, OnlyText)
-					if (InsertionSteps is Array) && IsObject(EntryAction) {
+					InsertionSteps := HSE_InsertionSteps(InsertionRule, Replacement, OnlyText)
+					IsInSteps := InsertionSteps is Array && !IsNotepadApp && !IsTerminalApp
+					IsInsertion := IsInSteps && !IsObject(EntryAction)
+					if IsInSteps && !IsInsertion {
 						Replacement := InsertionPolicyTypedKeys(InsertionSteps)
 						OnlyText := false
-						InsertionSteps := 0
 					}
-					IsInsertion := InsertionSteps is Array
-					SentBurst := ""   ; exactly what we injected — captured for the fire-trace
 					ReplacementPart := OnlyText ? ("{Text}" . Replacement) : Replacement
 					; Consume the end-char when it is explicitly listed as consumed —
 					; otherwise always re-inject it so the user sees what they typed.
@@ -1854,18 +1746,11 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 						TerminalDelayMs := (IsInlineProbe || IsInsertion) ? 1 : TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
 						_AtCrit := Critical("On")
 						try {
-								if _SendHook {
-										Hook := _SendHook
-										HookName := IsInlineProbe ? "SendInlineCompletionResult" : "SendTerminalResult"
-										EmitFn := (Payload) => Hook(HookName, Payload, false)
-								} else if IsInlineProbe {
+								EmitFn := _HSE_TerminalEmitter(IsInlineProbe ? "SendInlineCompletionResult" : "SendTerminalResult")
+								if IsInlineProbe && !EmitFn
 										EmitFn := _HSE_SendInlineBurst
-								} else {
-										EmitFn := 0
-								}
 								DeferredOwner := Map(
 									"Id", ++_HSE_TerminalOwnerSerial,
-									"Pending", true,
 									"Backspaces", BSCount,
 									"EraseUnits", EraseUnits,
 									"PlainInsertedText", Plan["buffer_suffix"],
@@ -1878,7 +1763,6 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									"Longer", { Spec: Spec, Covered: LongerCovered, Letters: LongerLetters },
 									"DelayMs", TerminalDelayMs,
 									"EmitFn", EmitFn,
-									"DelayFn", 0,
 									"BufferSnapshot", HSE_Buffer,
 									"Hwnd", OutputHost["Hwnd"],
 									"Pid", OutputHost["Pid"],
@@ -1888,12 +1772,11 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									"LifecycleGeneration", _PrefixDeferredGeneration,
 									"Trigger", Spec.HasOwnProp("Waited") ? Spec.Waited.Trigger : Spec.Trigger,
 									"ReplacementForLog", Spec.Replacement,
-									"HType", IsSet(_ResolveFireHType) ? _ResolveFireHType(Spec) : (EndChar != "" ? "endchar" : "star"),
+									"HType", _ResolveFireHType(Spec),
 									"Category", _ResolveFireCategory(Spec),
 									"Section", Spec.HasOwnProp("Section") ? Spec.Section : "",
-									"IsPrivate", Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate,
-									"SyntheticOwner", SyntheticOwner,
-									"Port", 0
+									"IsPrivate", _HSE_SpecIsPrivate(Spec),
+									"SyntheticOwner", SyntheticOwner
 								)
 								if Spec.HasOwnProp("PublicationCurrent")
 									DeferredOwner["PublicationCurrent"] := Spec.PublicationCurrent
@@ -1907,21 +1790,17 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									DeferredOwner["InsertionTail"] := Plan["tail"]
 								}
 								TerminalOwnershipTransferred := true
-								BeginResult := IsInlineProbe
+								Fired := _HSE_TerminalVerdict(IsInlineProbe
 									? _HSE_BeginOwnedTerminalTransaction(DeferredOwner,
 										HSE_InlineCompletionSchedule.Bind(DeferredOwner, OutputHost))
-									: _HSE_BeginOwnedTerminalTransaction(DeferredOwner)
-								if BeginResult is Map {
-									Fired := BeginResult["Pending"]
-										? BeginResult : BeginResult["FinalSucceeded"]
-								}
+									: _HSE_BeginOwnedTerminalTransaction(DeferredOwner))
 						} catch as Err {
 								try LoggerError("HSE", "Terminal expansion scheduling failed: {1}", Err.Message)
 						} finally {
 								Critical(_AtCrit)
 						}
 						if !Fired {
-								HotPath_RecordLatency("HSE.Refused.terminal_admission", 0, 5)
+								_HSE_NoteRefusal("terminal_admission")
 								return false
 						}
 						; Admission is not output success. The timer owner revalidates,
@@ -1984,17 +1863,14 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 								return false
 						}
 						if OnlyText
-								UpdateLastSentCharacter(SubStr(EndCharPart != "" ? EndCharPart : Replacement,
-									-_TextTailCodeUnits(EndCharPart != "" ? EndCharPart : Replacement, 1)))
+								UpdateLastSentCharacter(_HSE_LastCharacter(EndCharPart != "" ? EndCharPart : Replacement))
 						else
 								_LSCResetFrom([])
-						SentBurst := Burst
 				}
 
 				; ── Diagnostic fire-trace (debug only) ──────────────────────────────────
-				; One line per expansion capturing the shape of the injected burst, its
-				; branch and context, so a reproduction of an interleave/drop can be
-				; read straight off the log. Debug-gated so normal
+				; One line per atomic expansion capturing the shape of the injected burst,
+				; so a reproduction of an interleave/drop can be read straight off the log. Debug-gated so normal
 				; typing stays silent; enable via tray Debug -> Log level -> DEBUG.
 				if LoggerIsDebugEnabled() {
 						; The burst IS the replacement (plus the erase sequence) and the
@@ -2002,10 +1878,8 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 						; exactly the level a user is asked to switch on when reporting a bug.
 						; The shape of the fire is enough to read an interleave or a drop.
 						try LoggerDebug("HSEFire",
-								"FIRE trigger={1} char(s) end={2} char(s) bs={3} branch={4} conform={5} burst={6} char(s).",
-								StrLen(Spec.Trigger), StrLen(EndChar), BSCount,
-								IsNotepadApp ? "notepad-clip" : (IsTerminalApp ? "terminal-paced" : "atomic"),
-								IsConform ? 1 : 0, StrLen(SentBurst))
+								"FIRE trigger={1} char(s) end={2} char(s) bs={3} conform={4} burst={5} char(s).",
+								StrLen(Spec.Trigger), StrLen(EndChar), BSCount, IsConform, StrLen(Burst))
 				}
 
 					; The engine computes the one canonical screen edit, including consumed
@@ -2037,34 +1911,12 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 				; Suppress(false) fires so that PrefixWatcherSuppress(false) does not
 				; find a stale buffer and clear it 60 ms later — which would erase the
 				; first keystrokes of the next word if the user types quickly.
-				if (!TerminalOwnershipTransferred and Fired and IsSet(_ResetPrefixBuffer)) {
-						try _ResetPrefixBuffer(true)
-				}
-				; Release via the same path used to suppress — a single matched pair keeps
-				; HSE_Suppressed balanced. The PrefixWatcherSuppress path handles both the
-				; prefix-watcher counter and HSE_Suppressed in one call.
-				if TerminalOwnershipTransferred {
-						; The deferred transaction owns both releases.
-				} else if IsSet(PrefixWatcherSuppress) {
+				; A transferred output is released by its deferred transaction.
+				if !TerminalOwnershipTransferred {
 						if Fired
-								SetTimer((*) => PrefixWatcherSuppress(false), -HSE_SUPPRESS_RELEASE_DELAY_MS)
-						else
-								PrefixWatcherSuppress(false)
-				} else {
-						if Fired
-								SetTimer((*) => HSE_Suppress(false), -HSE_SUPPRESS_RELEASE_DELAY_MS)
-						else
-								HSE_Suppress(false)
+								try _ResetPrefixBuffer(true)
+						_HSE_ReleaseOutput(SyntheticOwner, Fired)
 				}
-				; Release the synthetic flag on the same flush window as the suppression
-				; — clearing inline would let trailing replacement keystrokes look manual.
-				if TerminalOwnershipTransferred {
-						; The deferred transaction owns the synthetic marker.
-				} else if Fired
-						SetTimer((*) => KL_ClearSynthetic(SyntheticOwner),
-							-HSE_SUPPRESS_RELEASE_DELAY_MS)
-				else
-						KL_ClearSynthetic(SyntheticOwner)
 		}
 		; Reached only when the replacement was actually emitted.
 		if IsObject(EntryAction)
@@ -2132,8 +1984,7 @@ _HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd
 				throw Error("An undoable hotstring effect must say which terminator it typed (EndCharText).")
 		; hotstrings.backspace_restore_enabled off: the Backspace stays a Backspace.
 		if (TriggerUnits < 1 or Effect.ClearAll or Effect.InsertedText == ""
-				or !HSE_BackspaceRestoreEnabledCurrent()
-				or !IsSet(_PrefixInputContextGeneration) or !IsSet(_PrefixFocusedControlToken))
+				or !HSE_BackspaceRestoreEnabledCurrent())
 				return
 		Deleted := Effect.DeleteFromEnd
 		if IsObject(Letters)
@@ -2143,17 +1994,15 @@ _HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd
 		if (Start < 1 or TriggerUnits > Deleted)
 				return
 		Trigger := SubStr(BufferBefore, Start, TriggerUnits)
-		MagicKey := (IsSet(ScriptInformation) and ScriptInformation.Has("MagicKey"))
-				? ScriptInformation["MagicKey"] : ""
 		HSE_Undoable := {
 				Trigger: Trigger,
 				; What the Backspace types back: the trigger less a final magic key,
 				; then the terminator typed after the output (decision of 2026-11-19).
-				Restored: HSE_BackspaceRestoredText(Trigger, MagicKey, Effect.EndCharText),
+				Restored: HSE_BackspaceRestoredText(Trigger, ScriptInformation["MagicKey"], Effect.EndCharText),
 				CommittedTick: A_TickCount,
 				; What the buffer held before the trigger, and its word start.
 				BufferBeforeTrigger: SubStr(BufferBefore, 1, Start - 1),
-				BoundaryBefore: BoundaryBefore ? true : false,
+				BoundaryBefore: BoundaryBefore,
 				Typed: Effect.InsertedText,
 				IsPrivate: Effect.IsPrivate,
 				BufferAfter: HSE_Buffer,
@@ -2189,7 +2038,7 @@ _HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd
 ;   the trigger went out or is going out, or a failure left the context reset.
 HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn := 0, NowTick := unset) {
 		global HSE_Buffer, _PrefixInputContextGeneration, _PrefixFocusedControlToken
-		if !IsObject(Undo) or A_IsSuspended or !IsSet(_PrefixInputContextGeneration)
+		if !IsObject(Undo) or A_IsSuspended
 				return false
 		; An erased text (reminder.ahk) keeps its own window, the banner's.
 		WindowMs := Undo.HasOwnProp("WindowMs") ? Undo.WindowMs : HSE_BackspaceRestoreWindowMsCurrent()
@@ -2243,10 +2092,8 @@ HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn 
 ; @param What {String} What the edit is, for the failure log.
 ; @returns {Boolean} False, logged, when the sender refused or raised.
 _HSE_SendOwnedBurst(Burst, IsPrivate, What) {
-		global HSE_SUPPRESS_RELEASE_DELAY_MS, _SendHook
-		PrefixWatcherSuppress(true)
-		SyntheticOwner := 0
-		try SyntheticOwner := KL_MarkSynthetic("hotstring", IsPrivate)
+		global _SendHook
+		SyntheticOwner := _HSE_ClaimOutput(IsPrivate)
 		Sent := false
 		SendError := ""
 		try {
@@ -2263,8 +2110,7 @@ _HSE_SendOwnedBurst(Burst, IsPrivate, What) {
 		} catch as Err {
 				SendError := Type(Err)
 		} finally {
-				SetTimer((*) => PrefixWatcherSuppress(false), -HSE_SUPPRESS_RELEASE_DELAY_MS)
-				SetTimer((*) => KL_ClearSynthetic(SyntheticOwner), -HSE_SUPPRESS_RELEASE_DELAY_MS)
+				_HSE_ReleaseOutput(SyntheticOwner, true)
 		}
 		if !Sent
 				LoggerError("HSE", "{1}: the edit was not sent ({2}); the context is reset.", What,
@@ -2304,21 +2150,15 @@ _HSE_ApplyRestoredBuffer(Undo) {
 				HSE_FinalNoOpPending := false
 				_HSE_TrimBufferToCapacity()
 				_PrefixSetBuffer(_PrefixWordTail(HSE_Buffer))
-				if IsSet(TypographyLayer_Undone)
-						TypographyLayer_Undone(Undo.Restored)
+				TypographyLayer_Undone(Undo.Restored)
 		} finally Critical(PreviousCritical)
 		if Undo.HasOwnProp("OnUndone")
 				Undo.OnUndone.Call()
 		; The restored characters are the last ones sent, stamped now: the time
 		; gate of a trigger typed again (« ★ » after « adn ») measures from them,
 		; as it measures from the letters when the trigger is typed.
-		Tail := _TextTailWithinUnits(HSE_Buffer, _HSE_UNDO_LSC_UNITS)
-		Position := 1
-		while Position <= StrLen(Tail) {
-				Units := (Ord(SubStr(Tail, Position, 1)) >= 0xD800 and Ord(SubStr(Tail, Position, 1)) <= 0xDBFF) ? 2 : 1
-				UpdateLastSentCharacter(SubStr(Tail, Position, Units))
-				Position += Units
-		}
+		for Character in _TextCodepoints(_TextTailWithinUnits(HSE_Buffer, _HSE_UNDO_LSC_UNITS))
+				UpdateLastSentCharacter(Character)
 }
 
 ; Sends the undo through Notepad's verified editor. The physical Backspace may
@@ -2389,32 +2229,22 @@ _HSE_LogUndoRestored(Undo) {
 _HSE_UndoThroughOwner(Undo, Erased, Left, Host, NativeSendFn := unset, SchedulerFn := 0) {
 		global _HSE_TerminalOwnerSerial, HSE_Buffer, HSE_RegistryGeneration, HSE_RuntimeDecisionGeneration
 		global _PrefixInputContextGeneration, _PrefixDeferredGeneration, _PrefixContentGeneration
-		global _SendHook
 		; The Notepad editor replaces the exact text, counted in code points; the
 		; terminal types one Backspace per step.
-		Owner := Map("Id", ++_HSE_TerminalOwnerSerial, "Pending", true, "UndoRestore", true,
+		Owner := Map("Id", ++_HSE_TerminalOwnerSerial, "UndoRestore", true,
 			"Backspaces", Undo.Route == "notepad" ? _TextCodepointLength(Left) : Erased,
-			"EraseUnits", 0, "DeletedText", Left,
-			"PlainInsertedText", Undo.Restored, "SendPayload", "{Text}" . Undo.Restored,
-			"EndCharPart", "", "OnlyText", true, "TrailingText", "", "TrailingChars", [],
-			"Hwnd", Host["Hwnd"], "Pid", Host["Pid"], "IsPrivate", Undo.IsPrivate, "Port", 0)
+			"DeletedText", Left, "PlainInsertedText", Undo.Restored, "OnlyText", true,
+			"Hwnd", Host["Hwnd"], "Pid", Host["Pid"])
 		if Undo.Route == "notepad" {
-			for Name, Value in Map("NativeLiteral", true, "FinalSucceeded", false, "Committed", false,
-					"CompletionClaimed", false, "OutputOwnershipReleased", false,
-					"FinalizerClaimed", false, "CaptureAdmitted", false)
-				Owner[Name] := Value
+			_HSE_StartNotepadOwner(Owner)
 			Owner["CommitFn"] := _HSE_CommitUndoNotepadOwner.Bind(Owner, Undo)
 		} else {
-			Hook := _SendHook
 			Owner["DelayMs"] := TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
-			Owner["EmitFn"] := Hook ? (Payload) => Hook("SendTerminalResult", Payload, false) : 0
-			Owner["DelayFn"] := 0
+			Owner["EmitFn"] := _HSE_TerminalEmitter("SendTerminalResult")
 			Owner["CommitFn"] := _HSE_CommitUndoTerminalOwner.Bind(Undo)
 		}
 		; From here the owner holds both releases, as for the expansion.
-		PrefixWatcherSuppress(true)
-		Owner["SyntheticOwner"] := 0
-		try Owner["SyntheticOwner"] := KL_MarkSynthetic("hotstring", Undo.IsPrivate)
+		Owner["SyntheticOwner"] := _HSE_ClaimOutput(Undo.IsPrivate)
 		_HSE_ResetUndoContext(true)
 		Owner["BufferSnapshot"] := HSE_Buffer
 		Owner["RegistryGeneration"] := HSE_RegistryGeneration

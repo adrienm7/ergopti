@@ -333,12 +333,14 @@ Test("keystats: bracket markers survive the private-expansion redaction (persona
 ; every path that types an expansion. Source-level because each of the two
 ; needs a live Spec, a running InputHook and an OS that accepts SendInput.
 _STRP_EveryFirePathForwardsTheFlag() {
+	Claim := _DriverFuncBody("_HSE_ClaimOutput")
+	Assert(InStr(Claim, 'KL_MarkSynthetic("hotstring", IsPrivate)'), "the claim every path makes must hand the flag it was given to the keystats")
 	Match := _DriverFuncBody("HSE_DispatchMatch")
-	Assert(RegExMatch(Match, 's)KL_MarkSynthetic\("hotstring",\s*Spec\.'),
+	Assert(RegExMatch(Match, "SyntheticOwner := _HSE_ClaimOutput\(_HSE_SpecIsPrivate\(Spec\)\)"),
 		"HSE_DispatchMatch — the path every InputHook fire takes — must hand KL_MarkSynthetic the Spec's privacy flag, or the burst it is about to type lands in the typing row verbatim")
 
 	Raw := _DriverFuncBody("_HSE_DispatchRawCallback")
-	Assert(RegExMatch(Raw, 's)KL_MarkSynthetic\("hotstring",\s*Spec\.'),
+	Assert(RegExMatch(Raw, "SyntheticOwner := _HSE_ClaimOutput\(_HSE_SpecIsPrivate\(Spec\)\)"),
 		"the raw-callback path must forward it too: it is a fire like any other, and a marker applied to one path out of two is the shape this driver keeps repeating")
 }
 Test("meta keystats: every hotstring fire path forwards the privacy flag to the keystats (personal-info-typing-row-leak)",

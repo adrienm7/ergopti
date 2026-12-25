@@ -325,7 +325,7 @@ _PCA_DeadKeyChunk(Scenario) {
 		SimulateRegularApp()
 		CategoryEnabled := Map("Hotstrings", true)
 		Features := Map()
-		ScriptInformation := Scenario.HasOwnProp("Magic") ? Map("MagicKey", Scenario.Magic) : Map()
+		ScriptInformation := Map("MagicKey", Scenario.HasOwnProp("Magic") ? Scenario.Magic : "★")
 		if Scenario.HasOwnProp("Magic") {
 			HSE_RepeatEnabled := true
 			HSE_PersonalInfoCombosEnabled := false

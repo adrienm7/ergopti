@@ -22,7 +22,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk",
 			"symbol": "HSE_UndoExpansion(Undo",
-			"sha256": "9b10b4b0b68b3506a3fe9a7fd5de0f2e9008488606717f15a0a0645129cce173"
+			"sha256": "74b61bbe6e150e128fbf6f9d63c4736dd6bf471588ef36a6c7e029c4a47a1c1b"
 		},
 		{
 			"id": "macos-repeat",

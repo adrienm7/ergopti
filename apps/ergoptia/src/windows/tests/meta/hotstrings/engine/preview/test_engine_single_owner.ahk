@@ -185,7 +185,9 @@ _PESO_VisibleDynamicValueCrossesIntoDispatch() {
 	Current := _StripFullLineComments(_DriverFuncBody("_PrefixFireDecisionStillCurrent"))
 	Assert(Dispatch != "" and Claim != "" and Publish != "" and Current != "",
 		"dispatch and both visible-decision ownership boundaries must exist")
-	Assert(InStr(Dispatch, "HotstringPrefixWatcherClaimVisibleDecision") > 0
+	Claimed := _StripFullLineComments(_DriverFuncBody("_HSE_ClaimVisibleDecision"))
+	Assert(InStr(Dispatch, "VisibleDecision := _HSE_ClaimVisibleDecision(Spec, EndChar, MatchedBuffer)") > 0
+		and InStr(Claimed, "return HotstringPrefixWatcherClaimVisibleDecision(Spec, EndChar, MatchedBuffer)") > 0
 		and InStr(Dispatch, "VisibleDecision.ResolvedBase") > 0,
 		"dispatch must claim and reuse the exact dynamic base that produced the visible row")
 	Assert(InStr(Claim, "SpecIdentity") > 0
