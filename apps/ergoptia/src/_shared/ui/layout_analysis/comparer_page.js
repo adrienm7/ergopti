@@ -5865,8 +5865,7 @@
 				let shown = location;
 				try {
 					// The site frames this page; the link is the framing page's.
-					if (window.top !== window && window.top.location.origin === location.origin)
-						shown = window.top.location;
+					if (window.top.location.origin === location.origin) shown = window.top.location;
 				} catch {
 					// A frame from another origin: this page's own address.
 				}
@@ -5882,7 +5881,6 @@
 			// A blend of built-in corpora travels; one holding the user's own text does not.
 			const blendShared =
 				state.corpus === BLEND_ID &&
-				state.blendRecipe !== null &&
 				state.blendRecipe.every((part) => corpora.some((c) => c.id === part.id && c.builtin));
 			if (blendShared)
 				query.set('blend', state.blendRecipe.map((part) => `${part.id}:${part.weight}`).join(','));
@@ -5963,12 +5961,7 @@
 			for (const corpus of corpora.filter((c) => !c.builtin))
 				mine.push({
 					id: corpus.id,
-					label:
-						corpus.id === CUSTOM_ID
-							? t('layout_analysis.corpus.custom')
-							: corpus.id === MY_TYPING_ID && !corpus.title
-								? t('layout_analysis.corpus.my_typing')
-								: corpus.title
+					label: ownCorpusLabel(corpus)
 				});
 			window.LAYOUT_ANALYSIS_FILES.fillCorpusPicker($('la-corpus'), {
 				mine,
@@ -6073,7 +6066,7 @@
 			});
 			state.blendRecipe = parts.map((part) => ({ id: part.corpus.id, weight: part.weight }));
 			state.corpus = BLEND_ID;
-			setCorpus({ id: BLEND_ID, title, tables, default: true });
+			setCorpus({ id: BLEND_ID, title, tables });
 			// A blend of the user's own text stays on this device: no link carries it.
 			status.textContent = parts.every((part) => part.corpus.builtin)
 				? t('layout_analysis.blend.done', { title })
@@ -6152,14 +6145,13 @@
 
 		/** Text as the layout search compares it: lower case, without accents. */
 		function folded(text) {
+			// Stryker disable next-line MethodExpression: both sides of every comparison are folded here, so either case serves
 			return String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 		}
 
 		/** The words the layout search reads: the name, id, family and authors. */
 		function searchText(layout) {
-			const authors = Array.isArray(layout.authors)
-				? layout.authors.join(' ')
-				: layout.authors || '';
+			const authors = layout.authors.join(' ');
 			return folded([layout.name, layout.id, layout.family || '', authors].join(' '));
 		}
 
@@ -6174,9 +6166,9 @@
 
 		/** Whether the layout list's filters (text, origin, language) show a layout. */
 		function pickShows(layout) {
-			const filter = folded($('la-filter').value.trim());
+			const filter = folded($('la-filter').value);
 			return (
-				(!filter || filter.split(/\s+/).every((word) => searchText(layout).includes(word))) &&
+				(!filter || filter.split(/\s/).every((word) => searchText(layout).includes(word))) &&
 				(!state.pick.origin || originOf(layout) === state.pick.origin) &&
 				(!state.pick.language || layout.language === state.pick.language)
 			);
@@ -6258,7 +6250,7 @@
 				analyse();
 			});
 			label.append(box, el('b', 'la-layout-name', layout.name));
-			const authors = Array.isArray(layout.authors) ? layout.authors.join(', ') : '';
+			const authors = layout.authors.join(', ');
 			// The authors beside the label, so the box is named by the layout alone.
 			item.append(label);
 			if (own.has(layout.id)) {
@@ -6405,8 +6397,8 @@
 				await HOST.store.remove(id);
 				return;
 			}
-			const at = imported.findIndex((entry) => entry.id === id);
-			if (at >= 0) imported.splice(at, 1);
+			const kept = imported.filter((entry) => entry.id !== id);
+			imported.splice(0, imported.length, ...kept);
 			save();
 		}
 
@@ -6486,8 +6478,6 @@
 			own.delete(id);
 			state.selected.delete(id);
 			state.plus.delete(id);
-			if (state.details === id) state.details = null;
-			if (state.versus === id) state.versus = null;
 			save();
 			fillLayouts();
 			analyse();
@@ -8240,8 +8230,7 @@
 	function openLinkLayouts() {
 		let hash = location.hash;
 		try {
-			if (window.top !== window && window.top.location.origin === location.origin)
-				hash = window.top.location.hash;
+			if (window.top.location.origin === location.origin) hash = window.top.location.hash;
 		} catch {
 			// A frame from another origin: this page's own address.
 		}
