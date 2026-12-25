@@ -8,12 +8,7 @@
 				"{tools.lib}/menu-publication-readers.cjs",
 				"{tools.lib}/menu-row-availability.cjs",
 				"{tools.lib}/menu-shared-delegation.cjs",
-				"{tools.lib}/menu-source.cjs",
-				"{tools.lib}/menu-template-binding.cjs",
-				"{tools.lib}/menu-native-download-binding.cjs",
-				"{tools.lib}/menu-native-personal-info-binding.cjs",
-				"{tools.lib}/menu-native-startup-binding.cjs",
-				"{tools.lib}/menu-native-layout-binding.cjs"
+				"{tools.lib}/menu-source.cjs"
 			],
 			"tests": [
 				"{tools.test}/test-menu-declaration-rules.cjs",
