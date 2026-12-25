@@ -2851,7 +2851,7 @@ local function fold_long_runs(items, limit)
 				chunk[#chunk + 1] = out[index]
 				index = index + 1
 			end
-			rebuilt[#rebuilt + 1] = { title = fold_row_head(chunk[1]) .. " … " .. fold_row_head(chunk[#chunk]), menu = M.fold_tall_menus(chunk, limit) }
+			rebuilt[#rebuilt + 1] = { title = fold_row_head(chunk[1]) .. " … " .. fold_row_head(chunk[#chunk]), menu = #chunk < #out and M.fold_tall_menus(chunk, limit) or chunk }
 		end
 		for rest = last + 1, #out do rebuilt[#rebuilt + 1] = out[rest] end
 		if #rebuilt >= #out then break end
