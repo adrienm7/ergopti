@@ -23,6 +23,34 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "the loop's first two passes compare the first and second presets whatever it starts from, and keep the same one: tried with intervals below, between, at the tie of and above two presets"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "global _ReleaseInstallFailureEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		}
 	]
 }
