@@ -732,6 +732,7 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
+		"test:ci-bounded-readers": "node ./tools/test/test-ci-bounded-readers.cjs",
 		"test:common-lot-scope": "node ./tools/test/test-common-lot-scope.cjs",
 		"test:repository-labels": "node ./tools/test/test-repository-labels.cjs",
 		"test:change-impact-command": "node ./tools/test/test-change-impact-command.cjs",

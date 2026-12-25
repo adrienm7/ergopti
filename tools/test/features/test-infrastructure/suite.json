@@ -1706,6 +1706,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-common-lot-scope.cjs"],
 			"repro": "npm run test:common-lot-scope"
+		},
+		{
+			"id": "tools-ci-ci-bounded-readers",
+			"ordinal": 1120,
+			"name": "the pipeline reads a small file whole or not at all, and names the macOS Unit cells from well formed groups",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-bounded-readers.cjs"],
+			"repro": "npm run test:ci-bounded-readers"
 		}
 	]
 }

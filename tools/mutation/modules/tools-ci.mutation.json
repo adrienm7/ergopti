@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-bounded-readers.cjs",
 				"{tools.test}/test-common-lot-scope.cjs",
 				"{tools.test}/test-repository-labels.cjs",
 				"{tools.test}/test-managed-ollama-no-cloud.cjs",
@@ -300,6 +301,27 @@
 			"original": "loaded === null",
 			"replacement": "true",
 			"reason": "A cache: reading the inventory again gives the same inventory."
+		},
+		{
+			"file": "{tools}/ci/bounded-image.cjs",
+			"source": "fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | (fs.constants.O_NOFOLLOW || 0)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Linux and macOS define O_NOFOLLOW, so the fallback is never used where the reader runs."
+		},
+		{
+			"file": "{tools}/ci/bounded-image.cjs",
+			"source": "fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | (fs.constants.O_NOFOLLOW || 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Linux and macOS define O_NOFOLLOW, so the fallback is never used where the reader runs."
+		},
+		{
+			"file": "{tools}/ci/bounded-image.cjs",
+			"source": "const bytes = Buffer.alloc(Number(acquired.size) + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any buffer longer than the file shows that it grew."
 		}
 	]
 }

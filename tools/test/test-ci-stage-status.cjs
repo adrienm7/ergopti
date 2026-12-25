@@ -108,4 +108,13 @@ const red = command(needsOf('windows', { 'e2e-ahk': 'failure' }));
 assert.equal(red.status, 1);
 assert.equal(red.stdout, '', 'a refused lane hands nothing to the next reader');
 assert.match(red.stderr, /::error::e2e-ahk ended as failure/);
+for (const args of [[], ['complete'], ['complete', 'windows', 'extra'], ['finish', 'windows']]) {
+	const refused = spawnSync(process.execPath, [abs('tools.ci', 'ci-stage-status.cjs'), ...args], {
+		encoding: 'utf8',
+		env: { ...process.env, NEEDS: JSON.stringify(needsOf('windows')), COMPLETE: 'true' }
+	});
+	assert.equal(refused.status, 1, args.join(' '));
+	assert.match(refused.stderr, /::error::Use complete and one OS/);
+	assert.equal(refused.stdout, '');
+}
 console.log('[OK] the Windows and Linux verdicts read every job of their lane.');
