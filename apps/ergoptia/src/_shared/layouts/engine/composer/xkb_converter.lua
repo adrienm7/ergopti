@@ -437,7 +437,6 @@ local function new_converter(layout, keycodes, hints, keysyms, private_states, p
 	local self = setmetatable({}, Converter)
 	self.layout = layout
 	self.type_name = plan.name
-	self.levels = plan.levels
 	-- Dead states whose trigger is borrowed instead of standard, see M.convert.
 	self.private_states = private_states
 	self.keycodes = keycodes
@@ -755,10 +754,6 @@ function Converter:compose()
 	end
 
 	local explicit = self:explicit_state_keysyms()
-	local chain_heads = {}
-	for _, seqs in pairs(sequences) do
-		for _, seq in ipairs(seqs) do chain_heads[table.concat(seq, " ")] = true end
-	end
 	local first = true
 	local emitted = {}
 	local conflicts = {}
@@ -788,12 +783,10 @@ function Converter:compose()
 				end
 				if is_printable(terminator) then
 					local explicit_here = explicit[state] or {}
-					local prefix_key = table.concat(prefix, " ")
 					for _, pair in ipairs(self:typed_texts()) do
 						local keysym, text = pair[1], pair[2]
 						local sequence = head .. " <" .. keysym .. ">"
-						if emitted[sequence] == nil and not explicit_here[keysym]
-							and not chain_heads[prefix_key .. " " .. keysym] then
+						if emitted[sequence] == nil and not explicit_here[keysym] then
 							emitted[sequence] = terminator .. text
 							lines[#lines + 1] = sequence .. "\t: " .. compose_string(terminator .. text)
 						end
@@ -946,17 +939,13 @@ local function convert_once(canonical, options, private_states)
 		local rows_report = options.rows ~= nil and converter:apply_rows(options.rows) or nil
 		-- Dead triggers first, in state order, so borrowed keysyms do not depend on the
 		-- order keys happen to be listed in.
-		local states, seen = {}, {}
+		local dead = {}
 		for _, key in ipairs(options.keycodes) do
 			for _, cell in ipairs(converter.grid[key[1]]) do
-				if cell.kind == "dead" and not seen[cell.state] then
-					seen[cell.state] = true
-					states[#states + 1] = cell.state
-				end
+				if cell.kind == "dead" then dead[cell.state] = true end
 			end
 		end
-		table.sort(states)
-		for _, state in ipairs(states) do converter:dead_trigger(state) end
+		for _, state in ipairs(TableUtil.sorted_keys(dead)) do converter:dead_trigger(state) end
 		local symbols_text = converter:symbols(options.template, options.layout_id, options.display_name,
 			options.level5 and options.level5.keys)
 		local compose_text = converter:compose()

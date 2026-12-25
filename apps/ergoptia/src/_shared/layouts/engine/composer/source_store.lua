@@ -345,7 +345,7 @@ function M.new(env)
 				data.text, data.filename = text, name
 			else
 				env.log("error", "The last layout source named by %s is unreadable (%s).", pointer,
-					type(text) == "string" and status == "ok" and "not UTF-8 text" or tostring(status))
+					status == "ok" and "not UTF-8 text" or tostring(status))
 			end
 		end
 		on_done(data)
