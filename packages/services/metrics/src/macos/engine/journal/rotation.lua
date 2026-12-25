@@ -546,6 +546,10 @@ function M.read_new_entries()
 	if #sealed > 0 and not _set_aside.keep(sealed) then
 		return {}, _today_log_offset, M.READ_STATUS_FAILED
 	end
+	-- Bytes without a usable row (rows set aside, a line torn by a crash) are
+	-- consumed here: no ingest follows, and the rotation retires only a journal
+	-- read to its end
+	if #out == 0 then _today_log_offset = new_offset end
 	return out, new_offset, reached_eof and M.READ_STATUS_EOF or M.READ_STATUS_BATCH
 end
 
