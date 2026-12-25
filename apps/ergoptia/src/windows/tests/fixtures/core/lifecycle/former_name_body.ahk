@@ -13,7 +13,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
-#Include ..\stories\stories.ahk
+#Include ..\stand_ins\stories.ahk
 
 class Identifiers {
 	class App {

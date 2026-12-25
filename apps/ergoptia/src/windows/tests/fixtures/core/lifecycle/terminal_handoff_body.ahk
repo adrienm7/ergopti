@@ -13,7 +13,7 @@
 #SingleInstance Off
 #NoTrayIcon
 
-#Include ..\stories\stories.ahk
+#Include ..\stand_ins\stories.ahk
 
 class Reload {
 	static Armed := [], Now := 0, Bundle := {}, Record := 0

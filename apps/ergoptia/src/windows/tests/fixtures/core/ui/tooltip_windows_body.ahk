@@ -12,7 +12,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
-#Include ..\fs\fake_windows.ahk
+#Include ..\stand_ins\fake_windows.ahk
 
 HotPath_Now() => 0
 HotPath_BreakdownBegin() => []

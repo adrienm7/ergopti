@@ -1,4 +1,4 @@
-﻿; tests/fixtures/core/timing/first_calls_body.ahk
+﻿; tests/fixtures/core/events/first_calls_body.ahk
 
 ; ==============================================================================
 ; MODULE: Timings Before The Boot

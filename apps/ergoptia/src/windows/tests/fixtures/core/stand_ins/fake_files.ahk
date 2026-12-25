@@ -1,4 +1,4 @@
-﻿; tests/fixtures/core/fs/fake_files.ahk
+﻿; tests/fixtures/core/stand_ins/fake_files.ahk
 
 ; ==============================================================================
 ; MODULE: Fake Files For The File Adapter

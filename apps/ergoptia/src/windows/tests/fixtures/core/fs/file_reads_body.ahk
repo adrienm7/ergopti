@@ -12,8 +12,8 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
-#Include fake_windows.ahk
-#Include fake_files.ahk
+#Include ..\stand_ins\fake_windows.ahk
+#Include ..\stand_ins\fake_files.ahk
 #Include ..\..\..\..\core\fs\adapters\file_system.ahk
 
 class ReadsCalls {

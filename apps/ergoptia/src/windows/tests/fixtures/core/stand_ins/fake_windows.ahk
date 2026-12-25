@@ -1,4 +1,4 @@
-﻿; tests/fixtures/core/fs/fake_windows.ahk
+﻿; tests/fixtures/core/stand_ins/fake_windows.ahk
 
 ; ==============================================================================
 ; MODULE: Fake Windows For The File Adapter

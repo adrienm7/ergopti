@@ -1,4 +1,4 @@
-﻿; tests/fixtures/core/stories/stories.ahk
+﻿; tests/fixtures/core/stand_ins/stories.ahk
 
 ; ==============================================================================
 ; MODULE: Stories
@@ -35,6 +35,9 @@ class Story {
 		Answer := this.Said.Get(Step, Usual)
 		if Answer is Error
 			throw Answer
+		; What happens elsewhere while the call lasts; its answer is the call's own.
+		if Answer is Func
+			return Answer.Call()
 		return Answer
 	}
 	; Runs Work and writes one line: what it gives, then the calls after the faulty one.
@@ -48,10 +51,11 @@ class Story {
 	}
 	; From, a pattern, leaves out the calls before the first one it names.
 	static One(Label, Work, Said := 0, From := "") => (this.Reset(Said), this.Tell(Label, Work, From))
-	; Except is the pattern of the calls whose fault changes nothing worth telling.
-	static Each(Label, Work, Said := 0, Except := "^$") {
+	; Except is the pattern of the calls whose fault changes nothing worth telling, Kinds
+	; the faults that do.
+	static Each(Label, Work, Said := 0, Except := "^$", Kinds := [0, "raise"]) {
 		this.One(Label, Work, Said), Steps := this.Order
-		for Kind in [0, "raise"]
+		for Kind in Kinds
 			for Step in Steps
 				if !(Step ~= Except)
 					this.Reset(Said, Step, Kind), this.Tell(Label . " without " . Step . (Kind == "raise" ? " raising" : ""), Work)

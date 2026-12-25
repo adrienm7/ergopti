@@ -13,7 +13,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
-#Include ..\stories\stories.ahk
+#Include ..\stand_ins\stories.ahk
 
 Words := A_Args.Length > 1 ? A_Args[2] : "", Said := Map()
 for Word in StrSplit(Words, " ")

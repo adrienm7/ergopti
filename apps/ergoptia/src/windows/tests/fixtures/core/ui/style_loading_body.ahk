@@ -12,7 +12,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
-#Include ..\stories\stories.ahk
+#Include ..\stand_ins\stories.ahk
 
 ; The keys in the order they are asked: a colour is « #232323 » for the 35th, a number is 35.
 class StyleFile {
