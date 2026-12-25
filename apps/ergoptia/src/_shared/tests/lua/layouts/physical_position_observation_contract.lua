@@ -12,25 +12,49 @@
 
 local M = {}
 
+--- A closed press: the pressed key is part of its own roster.
+local function press(held)
+	local own = { device = "kbd", cookie = 7, page = 7, usage = 4, keyboard_type = 40 }
+	local roster = { own }
+	for _, key in ipairs(held or {}) do roster[#roster + 1] = key end
+	return { page = 7, usage = 4, keycode = 0, device = "kbd", cookie = 7, keyboard_type = 40, held = roster }
+end
+
+--- A held modifier on the same keyboard.
+local function modifier(usage, overrides)
+	local key = { device = "kbd", cookie = 9, page = 7, usage = usage, keyboard_type = 40 }
+	for field, value in pairs(overrides or {}) do key[field] = value end
+	return key
+end
+
+--- What only the whole modifier table and a readable identity show.
+local function identity_cases(helpers, Observation)
+	helpers.describe("physical position observation: modifiers and identity (physical-position-observation)", function()
+		helpers.it("(physical-position-observation) names each modifier usage, left and right", function()
+			local names = { [0xE0] = "ctrl", [0xE1] = "shift", [0xE2] = "alt", [0xE3] = "super",
+				[0xE4] = "ctrl", [0xE5] = "shift", [0xE6] = "alt", [0xE7] = "super" }
+			for usage, name in pairs(names) do
+				helpers.assert_eq(Observation.facts(press({ modifier(usage) })).mods, { [name] = true }, name .. " " .. usage)
+				helpers.assert_eq(Observation.primary(7, usage, 0), false, "a modifier is never primary " .. usage)
+			end
+			helpers.assert_true(Observation.primary(7, 4, 1), "an odd keycode is a whole keycode")
+		end)
+
+		helpers.it("(physical-position-observation) refuses a press without a readable identity", function()
+			local unnamed = press(); unnamed.device, unnamed.held[1].device = 3, 3
+			helpers.assert_nil(Observation.facts(unnamed), "a device that is not an identifier")
+			local anonymous = press(); anonymous.cookie, anonymous.held[1].cookie = "7", "7"
+			helpers.assert_nil(Observation.facts(anonymous), "a cookie that is not a number")
+			local foreign = press({ modifier(0xE0, { keyboard_type = 41 }) })
+			helpers.assert_nil(Observation.facts(foreign))
+		end)
+	end)
+end
+
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	local Observation = require("metrics.engine.capture.physical_position_observation")
-
-	--- A closed press: the pressed key is part of its own roster.
-	local function press(held)
-		local own = { device = "kbd", cookie = 7, page = 7, usage = 4, keyboard_type = 40 }
-		local roster = { own }
-		for _, key in ipairs(held or {}) do roster[#roster + 1] = key end
-		return { page = 7, usage = 4, keycode = 0, device = "kbd", cookie = 7, keyboard_type = 40, held = roster }
-	end
-
-	--- A held modifier on the same keyboard.
-	local function modifier(usage, overrides)
-		local key = { device = "kbd", cookie = 9, page = 7, usage = usage, keyboard_type = 40 }
-		for field, value in pairs(overrides or {}) do key[field] = value end
-		return key
-	end
 
 	helpers.describe("physical position observation (physical-position-observation)", function()
 		helpers.it("(physical-position-observation) admits only a letter-block primary key with a whole native keycode", function()
@@ -55,25 +79,6 @@ function M.register(helpers)
 			helpers.assert_eq(Observation.facts(press()), { native_code = 0, mods = {} })
 			local both_sides = Observation.facts(press({ modifier(0xE3), modifier(0xE7) }))
 			helpers.assert_eq(both_sides.mods, { super = true }, "left and right collapse to one modifier")
-		end)
-
-		helpers.it("(physical-position-observation) names each modifier usage, left and right", function()
-			local names = { [0xE0] = "ctrl", [0xE1] = "shift", [0xE2] = "alt", [0xE3] = "super",
-				[0xE4] = "ctrl", [0xE5] = "shift", [0xE6] = "alt", [0xE7] = "super" }
-			for usage, name in pairs(names) do
-				helpers.assert_eq(Observation.facts(press({ modifier(usage) })).mods, { [name] = true }, name .. " " .. usage)
-				helpers.assert_eq(Observation.primary(7, usage, 0), false, "a modifier is never primary " .. usage)
-			end
-			helpers.assert_true(Observation.primary(7, 4, 1), "an odd keycode is a whole keycode")
-		end)
-
-		helpers.it("(physical-position-observation) refuses a press without a readable identity", function()
-			local unnamed = press(); unnamed.device, unnamed.held[1].device = 3, 3
-			helpers.assert_nil(Observation.facts(unnamed), "a device that is not an identifier")
-			local anonymous = press(); anonymous.cookie, anonymous.held[1].cookie = "7", "7"
-			helpers.assert_nil(Observation.facts(anonymous), "a cookie that is not a number")
-			local foreign = press({ modifier(0xE0, { keyboard_type = 41 }) })
-			helpers.assert_nil(Observation.facts(foreign))
 		end)
 
 		helpers.it("(physical-position-observation) refuses a press it cannot prove", function()
@@ -104,6 +109,7 @@ function M.register(helpers)
 				"fn held on the vendor page")
 		end)
 	end)
+	identity_cases(helpers, Observation)
 end
 
 return M
