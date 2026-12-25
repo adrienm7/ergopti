@@ -240,9 +240,10 @@ assert.deepEqual(
 		]
 	}
 );
-assert.deepEqual(luaApi('--- A.\r\nfunction M.a() end\r\n', 'm.lua').items, [
-	item('a', 'a()', { description: 'A.' })
-]);
+assert.deepEqual(
+	luaApi('--- A.\r\n--- @param a string The a.\r\nfunction M.a(a) end\r\n', 'm.lua').items,
+	[item('a', 'a(a)', { description: 'A.', params: [param('a', 'string', 'The a.')] })]
+);
 
 // ==============================
 // ======= 4/ Translated READMEs =======

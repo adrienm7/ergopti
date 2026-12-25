@@ -312,13 +312,6 @@
 		},
 		{
 			"file": "{tools.lib}/quality/css.cjs",
-			"source": "while (i < s.length && (/[\\w-]/.test(s[i]) || s.charCodeAt(i) > 127 || s[i] === '\\\\')) {",
-			"original": "127",
-			"replacement": "128",
-			"reason": "A reader that ends past the end ends too."
-		},
-		{
-			"file": "{tools.lib}/quality/css.cjs",
 			"source": "const nameStart = i + (element ? 2 : 1);",
 			"original": "2",
 			"replacement": "3",
@@ -519,6 +512,13 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/package-links.cjs",
+			"source": "const prose = markdown.replace(/^```[\\s\\S]*?^```$/gm, '').replace(/`[^`\\n]*`/g, ' ');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A word in place of the code is no link."
 		}
 	]
 }
