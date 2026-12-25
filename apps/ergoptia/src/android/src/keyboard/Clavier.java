@@ -832,32 +832,37 @@ public class Clavier
 	@Override
 	public void list() {
 		view.stop();
-		if (list instanceof ListView) {
+		if (list instanceof Chooser) {
 			closeList();
 			return;
 		}
 		closeList();
-		final List<Store.Item> items = Store.items(this);
-		ListView l = new ListView(this);
-		list = l;
-		l.setBackgroundColor(view.colors.back);
-		l.setFastScrollEnabled(true);
-		l.setAdapter(
-			new Rows(
-				this,
-				items,
-				layout.id,
-				view.colors.contrastOnBack(),
-				Palette.readable(view.colors.accent, view.colors.back, Palette.TEXT)
-			)
-		);
-		l.setOnItemClickListener(
-			new AdapterView.OnItemClickListener() {
-				public void onItemClick(AdapterView<?> p, View v, int i, long id) {
+		list = new Chooser(
+			this,
+			new Chooser.Host() {
+				public void chosen(String id) {
 					closeList();
-					Store.choose(Clavier.this, items.get(i).id);
+					Store.choose(Clavier.this, id);
 				}
-			}
+
+				public Runnable search() {
+					return new Runnable() {
+						public void run() {
+							closeList();
+							requestHideSelf(0);
+							startActivity(
+								new Intent(Clavier.this, Reglages.class)
+									.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+									.putExtra(Reglages.CHOOSE, true)
+							);
+						}
+					};
+				}
+			},
+			view.colors.back,
+			view.colors.special,
+			view.colors.contrastOnBack(),
+			Palette.readable(view.colors.accent, view.colors.back, Palette.TEXT)
 		);
 		over();
 	}

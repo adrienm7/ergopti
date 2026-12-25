@@ -68,7 +68,7 @@ final class Rows extends BaseAdapter {
 		boolean on = t.id.equals(current);
 		a.setText((on ? "✓ " : "") + t.name);
 		a.setTextColor(on ? strong : ink);
-		b.setText(language(t.lang) + " · " + t.source);
+		b.setText(language(t.lang) + " · " + (t.note.isEmpty() ? t.source : t.note));
 		b.setTextColor(ink);
 		return l;
 	}

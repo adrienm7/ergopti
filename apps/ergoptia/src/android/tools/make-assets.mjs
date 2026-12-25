@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import repoPaths from '#paths';
+import ranking from '../../../../../tools/build/site-library-ranking.cjs';
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
@@ -168,10 +169,31 @@ function words(language) {
 	);
 }
 
+/** The corpora the layouts are measured on, by language. */
+const MEASURED = { fr: 'fr_wikipedia_1m', en: 'en_wikipedia_1m' };
+/** The columns Scores.java reads, in its order: the analyzer's score, then its metrics. */
+const METRICS = ['sfb', 'lsb', 'distance', 'alternation', 'roll_in', 'unsupported'];
+
+/** What the analyzer finds for every layout, on the site's default settings: one line per layout and language. */
+function scores() {
+	const lines = Object.entries(MEASURED).flatMap(([language, corpus]) => {
+		const { columns, ids } = ranking.defaultRanking(corpus);
+		return ids.map((id, i) =>
+			[
+				id,
+				language,
+				...[columns.total[i], ...METRICS.map((m) => columns.metrics[m][i])].map((v) => v.toFixed(2))
+			].join('\t')
+		);
+	});
+	fs.writeFileSync(path.join(ASSETS, 'scores.tsv'), lines.join('\n'));
+}
+
 fs.rmSync(ASSETS, { recursive: true, force: true });
 for (const folder of ['layouts', 'hotstrings', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
 for (const language of ['fr', 'en']) words(language);
+scores();
 for (const file of ['emoji.txt', 'families.json'])
 	fs.copyFileSync(path.join(ANDROID, 'data', file), path.join(ASSETS, file));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

@@ -20,6 +20,8 @@ final class Store {
 	static final class Item {
 
 		String id, name, lang, source;
+		/** What the order of a list measures, or nothing. */
+		String note = "";
 
 		public String toString() {
 			return name;

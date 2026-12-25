@@ -39,43 +39,32 @@ final class Dialogues {
 	}
 
 	void layouts(final Act then) {
-		final List<Store.Item> all = Store.items(ui.a),
-			shown = new ArrayList<Store.Item>(all);
-		LinearLayout v = column();
-		ui.begin(v);
-		final EditText q = ui.field("Chercher un nom, une langue, une source", false);
-		ListView l = new ListView(ui.a);
-		l.setFastScrollEnabled(true);
-		l.setDivider(null);
-		final Rows r = new Rows(ui.a, shown, ui.prefs.getString("layout", Store.LAYOUT), ui.ink, ui.hot);
-		l.setAdapter(r);
-		v.addView(l, new LinearLayout.LayoutParams(-1, -2));
-		final AlertDialog d = new AlertDialog.Builder(ui.a)
-			.setTitle(all.size() + " dispositions")
+		final AlertDialog[] d = new AlertDialog[1];
+		Chooser v = new Chooser(
+			ui.a,
+			new Chooser.Host() {
+				public void chosen(String id) {
+					Store.choose(ui.a, id);
+					d[0].dismiss();
+					then.run();
+				}
+
+				public Runnable search() {
+					return null;
+				}
+			},
+			ui.card,
+			ui.page,
+			ui.ink,
+			ui.hot
+		);
+		d[0] = new AlertDialog.Builder(ui.a)
+			.setTitle("Dispositions")
+			.setMessage("Mesures du Comparateur : dix doigts sur un clavier d’ordinateur.")
 			.setView(v)
 			.setNegativeButton("Fermer", null)
 			.create();
-		q.addTextChangedListener(
-			new Typed() {
-				void typed(String s) {
-					String w = Words.fold(s.trim());
-					shown.clear();
-					for (Store.Item t : all)
-						if (Words.fold(t.name + " " + t.source + " " + Rows.language(t.lang)).contains(w)) shown.add(t);
-					r.notifyDataSetChanged();
-				}
-			}
-		);
-		l.setOnItemClickListener(
-			new AdapterView.OnItemClickListener() {
-				public void onItemClick(AdapterView<?> a, View x, int i, long id) {
-					Store.choose(ui.a, shown.get(i).id);
-					d.dismiss();
-					then.run();
-				}
-			}
-		);
-		d.show();
+		d[0].show();
 	}
 
 	/** Only the text matters after a change. */

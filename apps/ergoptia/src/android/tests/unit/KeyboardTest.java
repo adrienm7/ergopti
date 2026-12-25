@@ -1433,4 +1433,62 @@ public class KeyboardTest {
 			}
 		}
 	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void chooser() throws Exception {
+		start(1170);
+		SharedPreferences p = Store.prefs(k);
+		k.list();
+		lay();
+		Chooser c = (Chooser) fr.getChildAt(2);
+		int all = c.listed().size();
+		Assert.assertTrue(all > 800);
+		Assert.assertEquals("ergopti", c.listed().get(0).id);
+		k.close();
+		p.edit().putInt("pickFilter", 1).putInt("pickOrder", 2).commit();
+		k.list();
+		lay();
+		ShadowLooper.idleMainLooper();
+		lay();
+		c = (Chooser) fr.getChildAt(2);
+		shot(fr, "chooser");
+		Assert.assertTrue(c.listed().size() < all);
+		Scores s = Scores.of(k);
+		float last = Float.POSITIVE_INFINITY;
+		for (Store.Item t : c.listed()) {
+			Assert.assertEquals("fr", t.lang);
+			float v = s.value(t.id, "fr", Scores.TOTAL);
+			if (Float.isNaN(v)) continue;
+			Assert.assertTrue(t.id, v <= last);
+			last = v;
+		}
+		Assert.assertTrue(s.value("ergopti", "fr", Scores.TOTAL) > s.value("azerty", "fr", Scores.TOTAL));
+		k.close();
+		p.edit().putInt("pickFilter", 3).putInt("pickOrder", 3).commit();
+		k.list();
+		c = (Chooser) fr.getChildAt(2);
+		Assert.assertTrue(c.listed().size() > 20);
+		Assert.assertTrue(s.value(c.listed().get(0).id, "", 1) <= s.value(c.listed().get(1).id, "", 1));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void barWhileTyping() throws Exception {
+		start(1170);
+		chars("bjr");
+		shot(fr, "bar_typing");
+		Assert.assertTrue(((RectF) g("nameBox")).isEmpty());
+		RectF first = (RectF) ((java.util.List) g("tipBoxes")).get(0);
+		Assert.assertTrue(first.left < 60 * 3);
+		RectF more = (RectF) g("moreBox");
+		ev(0, more.centerX(), more.centerY());
+		ev(1, more.centerX(), more.centerY());
+		shot(fr, "bar_more");
+		Assert.assertFalse(((RectF) g("nameBox")).isEmpty());
+		Assert.assertFalse(((java.util.List) g("toolBoxes")).isEmpty());
+		k.value("★");
+		shot(fr, "x");
+		eq("bonjour");
+	}
 }

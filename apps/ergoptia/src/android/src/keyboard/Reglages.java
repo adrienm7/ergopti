@@ -185,6 +185,23 @@ public final class Reglages
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
 		setContentView(root);
 		show(page);
+		choose(getIntent());
+	}
+
+	/** Asks, from the keyboard, for the list of layouts and its search. */
+	static final String CHOOSE = "choose";
+
+	private void choose(Intent i) {
+		if (i == null || !i.getBooleanExtra(CHOOSE, false)) return;
+		i.removeExtra(CHOOSE);
+		show(LAYOUTS);
+		list();
+	}
+
+	@Override
+	protected void onNewIntent(Intent i) {
+		super.onNewIntent(i);
+		choose(i);
 	}
 
 	private LinearLayout column(int width) {
@@ -438,7 +455,7 @@ public final class Reglages
 		ui.card("Disposition");
 		ui.link(
 			"Disposition utilisée",
-			"Plus de 800 au choix, avec recherche",
+			"Plus de 800 : chercher, filtrer par langue, trier par performance",
 			Store.layout(this).name,
 			new Act() {
 				void run() {
@@ -878,6 +895,12 @@ public final class Reglages
 			ui.card("Ses boutons", "Quand il n’y a rien à proposer. La place manque ? Les premiers cèdent la leur.");
 			ui.toggle("Bouton de la disposition", "", "barName", true);
 			ui.toggle("Bouton des réglages", "", "barGear", true);
+			ui.toggle(
+				"Garder les boutons pendant la frappe",
+				"Sinon, toute la barre va aux propositions ; la flèche à gauche les ramène",
+				"barStay",
+				false
+			);
 			for (int i = 0; i < KeyboardView.TOOLS.length; i++) ui.toggle(
 				KeyboardView.TOOL_NAMES[i],
 				"",

@@ -208,6 +208,18 @@ final class KeyboardView extends View {
 				)
 			);
 		}
+		if (!moreBox.isEmpty()) l.add(
+			part(
+				shownTools ? "Propositions" : "Boutons de la barre",
+				moreBox,
+				new Runnable() {
+					public void run() {
+						shownTools = !shownTools;
+						invalidate();
+					}
+				}
+			)
+		);
 		if (geared && !gearBox.isEmpty()) l.add(
 			part(
 				"Réglages du clavier",
@@ -296,7 +308,12 @@ final class KeyboardView extends View {
 		return (shift > 0 ? 1 : 0) + (alt > 0 ? 2 : 0);
 	}
 
+	/** Shows the buttons of the bar over the suggestions, until the next key. */
+	private boolean shownTools;
+	private final RectF moreBox = new RectF();
+
 	void used() {
+		shownTools = false;
 		boolean s = false,
 			a = false;
 		for (Finger f : fingers.values())
@@ -695,20 +712,37 @@ final class KeyboardView extends View {
 			bottom = bar - 3 * dp,
 			w = getWidth(),
 			round = Math.min(this.round, (bottom - top) / 2);
-		gearBox.set(geared ? w - 48 * dp : w - 4 * dp, top, w - 4 * dp, bottom);
-		if (geared) Icons.draw(c, Icons.SETTINGS, gearBox.centerX(), gearBox.centerY(), 24 * dp, colors.ink, false);
-		if (named) {
+		// While something is offered the whole bar goes to it; the arrow brings the buttons back until the next key.
+		boolean typing = !tips.isEmpty() && !still && !prefs().getBoolean("barStay", false),
+			all = !typing || shownTools;
+		moreBox.setEmpty();
+		if (typing) {
+			moreBox.set(2 * dp, top, 38 * dp, bottom);
+			Icons.draw(
+				c,
+				all ? Icons.LESS : Icons.NEXT,
+				moreBox.centerX(),
+				moreBox.centerY(),
+				22 * dp,
+				colors.contrastOnBack(),
+				false
+			);
+		}
+		float left = typing ? 40 * dp : 4 * dp;
+		gearBox.set(geared && all ? w - 48 * dp : w - 4 * dp, top, w - 4 * dp, bottom);
+		if (geared && all) Icons.draw(c, Icons.SETTINGS, gearBox.centerX(), gearBox.centerY(), 24 * dp, colors.ink, false);
+		if (named && all) {
 			p.setTypeface(bold);
 			p.setTextSize(14 * dp);
 			String n = cut(layout.name, w * .32f) + "  ▾";
 			float nw = p.measureText(n) + 22 * dp;
-			nameBox.set(4 * dp, top, 4 * dp + nw, bottom);
+			nameBox.set(left, top, left + nw, bottom);
 			p.setColor(see(colors.special));
 			c.drawRoundRect(nameBox, round, round, p);
 			text(c, n, nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.ink, true);
 		}
-		float x = named ? nameBox.right + 6 * dp : 4 * dp;
-		for (Tip e : tips) {
+		float x = named && all ? nameBox.right + 6 * dp : left;
+		if (!typing || !shownTools) for (Tip e : tips) {
 			p.setTypeface(face);
 			p.setTextSize(14 * dp);
 			float pic = e.picture == null ? 0 : bottom - top - 8 * dp;
@@ -748,7 +782,7 @@ final class KeyboardView extends View {
 			tipBoxes.add(r);
 			x = r.right + 5 * dp;
 		}
-		if (!tips.isEmpty()) return;
+		if (!tips.isEmpty() && !(typing && shownTools)) return;
 		for (int i : TOOL_ORDER)
 			if (prefs().getBoolean("tool" + i, TOOLS_ON.contains(i)) && (wide || i != HANDS_TOOL)) tools.add(i);
 		// On a narrow screen the last ones stay: copy and paste are in the page of copied texts and in every application.
@@ -929,6 +963,10 @@ final class KeyboardView extends View {
 			) fire(o);
 		if (y < bar) {
 			buzz(HapticFeedbackConstants.KEYBOARD_TAP);
+			if (moreBox.contains(x, y)) {
+				shownTools = !shownTools;
+				return;
+			}
 			if (nameBox.contains(x, y)) host.list();
 			else if (gearBox.contains(x, y)) host.settings();
 			else for (int i = 0; i < tipBoxes.size(); i++) if (tipBoxes.get(i).contains(x, y)) {
