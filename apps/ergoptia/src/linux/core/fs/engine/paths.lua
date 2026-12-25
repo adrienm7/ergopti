@@ -68,11 +68,8 @@ local _installed_refusals_reported = {}
 --- Native cwd queries also preserve legal newline bytes in directory names.
 --- @return string|nil
 function M.current_directory()
-	local _, uv = pcall(require, "luv")
-	if type(uv.cwd) == "function" then
-		local ok, cwd = pcall(uv.cwd)
-		if ok and type(cwd) == "string" and cwd ~= "" then return cwd end
-	end
+	local ok_uv, native = pcall(function() return require("luv").cwd() end)
+	if ok_uv and type(native) == "string" and native ~= "" then return native end
 	local asked, cwd = pcall(function()
 		local ffi = require("ffi")
 		pcall(ffi.cdef, "char *getcwd(char *buf, size_t size);")
@@ -123,7 +120,7 @@ end
 --- The driver root (…/apps/ergoptia/src/linux), derived from this file.
 --- @return string Absolute native path with no trailing slash.
 local function driver_root()
-	local src = debug.getinfo(1, "S").source
+	local src = debug.getinfo(absolute, "S").source
 	if src:sub(1, 1) == "@" then src = src:sub(2) end
 	src = M.normalize_native_separators(src)
 	-- src is <driver root>/core/fs/engine/paths.lua

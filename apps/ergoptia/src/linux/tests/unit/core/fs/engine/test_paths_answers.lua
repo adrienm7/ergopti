@@ -136,6 +136,10 @@ helpers.describe("paths: the driver's own root", function()
 		local ok, answer = pcall(function() return { Paths.normalize_native_separators("a\\b\\c") } end)
 		package.config = config
 		helpers.assert_eq({ ok, answer }, { true, { "a/b/c" } })
+		package.config = "\\" .. config:sub(2)
+		ok, answer = pcall(function() return loaded_as("@C:\\x\\linux\\core\\fs\\engine\\paths.lua").driver_root() end)
+		package.config = config
+		helpers.assert_eq({ ok, answer }, { true, "C:/x/linux" })
 	end)
 
 	helpers.it("refuses a path that is not text", function()
