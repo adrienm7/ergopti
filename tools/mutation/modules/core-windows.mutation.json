@@ -160,6 +160,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Creation := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
 			"source": "Creation := Buffer(8, 0), Unused := Buffer(8, 0), Now := Buffer(8, 0)",
 			"original": "0",
 			"replacement": "1",
@@ -174,10 +181,234 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Handles := Buffer(512 * A_PtrSize, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
 			"source": "Handles := Buffer(Needed, 0)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Kernel := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Name := Buffer(520, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "User := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Delay := Max(1, Round(Abs(TimerRequireDelayMs(DelayMs + 0, \"TimerArmOneShotMs\"))))",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Adding or removing zero turns the same text into the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0, CleanupFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0, RollbackFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Handle := Map(\"Fn\", 0, \"Interval\", 0, \"Fired\", false,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both are set a few lines below, before the handle is given to anybody."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Id := Handle.Get(\"Id\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The registry is then asked whether that number holds this very handle, which it cannot when the handle has none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "OldRequeuedFn := BoundHandle.Get(\"RequeuedFn\", 0)",
+			"original": "\"RequeuedFn\"",
+			"replacement": "\"\"",
+			"reason": "The variable only keeps a reference: AutoHotkey itself holds the callback it is running."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "OldRequeuedFn := BoundHandle.Get(\"RequeuedFn\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The variable only keeps a reference: AutoHotkey itself holds the callback it is running."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "OldRequeuedFn := BoundHandle.Get(\"RequeuedFn\", 0)",
+			"original": "OldRequeuedFn := BoundHandle.Get(\"RequeuedFn\", 0)",
+			"replacement": "",
+			"reason": "The variable only keeps a reference: AutoHotkey itself holds the callback it is running."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "if !(TimerDelayMsFromSeconds(DurationSec + 0) is Number)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Adding or removing zero turns the same text into the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "if BoundHandle.Get(\"Priority\", 0) == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every one-shot handle holds its priority. The other 0 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "if Handle.Get(\"Kind\", \"\") != \"after\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the only kind that can be armed again."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "if IsObject(CleanupFailure)",
+			"original": "IsObject(CleanupFailure)",
+			"replacement": "(true)",
+			"reason": "The next line reads its message inside a try: without a failure it says nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "if IsObject(Failure)",
+			"original": "IsObject(Failure)",
+			"replacement": "(true)",
+			"reason": "The next line reads its message inside a try: without a failure it says nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "|| !_TimerAdapterFitsNative(PeriodMs + 0)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Adding or removing zero turns the same text into the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "Disposition := Buffer(1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer of two bytes: Windows is told that one counts. The change of the byte itself, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "Info := Buffer(NameOffset + NameBytes + 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer one byte longer, zeroed: the name and its length are the same for Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "LengthOffset := A_PtrSize == 8 ? 16 : 8",
+			"original": "8",
+			"replacement": "9",
+			"reason": "This is the offset of a 32-bit process, which no build of the driver is. The other 8 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "Reader := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number stands for « no file »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "Reader := 0, Writer := -1, Renamed := false, WriterClosed := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number stands for « no file »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "StrPut(Destination, Info.Ptr + NameOffset, NameBytes // 2 + 1, \"UTF-16\")",
+			"original": "//",
+			"replacement": "*",
+			"reason": "StrPut stops at the end of the text: a larger limit writes the same characters."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "StrPut(Destination, Info.Ptr + NameOffset, NameBytes // 2 + 1, \"UTF-16\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "StrPut stops at the end of the text: a larger limit writes the same characters."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "WasCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "Written := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The write sets it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "if !Created.Get(\"ok\", false) || Created[\"size\"] != ExpectedSize",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A snapshot without « ok » has no size either: reading it raises, and the catch gives the same empty receipt."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "if !IsObject(Reader)",
+			"original": "!IsObject(Reader)",
+			"replacement": "(false)",
+			"reason": "The next line uses the missing file as an object, which raises, and the catch gives the same empty receipt."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "if !Observed.Get(\"ok\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A snapshot without « ok » has no size either: reading it raises, and the catch gives the same empty receipt."
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -430,6 +661,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FileObject := FileOpen(Path, \"a\", \"UTF-8-RAW\")",
+			"original": "\"UTF-8-RAW\"",
+			"replacement": "\"\"",
+			"reason": "Nothing is written through this handle, so how it would write a text does not matter."
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
