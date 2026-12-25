@@ -174,7 +174,7 @@ _LOCH_Complete(State, Code, Output, ErrorText) {
 
 /**
  * Runs one production module with a fixture's stand-ins in a private child, once.
- * @param {String} Symbol A function of the production module, or its file below the driver.
+ * @param {String} Symbol A function of the production module, its file below the driver, or a full path.
  * @param {String} Body The fixture below tests\fixtures\ai.
  * @param {String} Leading Source placed before the module.
  * @returns {Map} Each case's name and its "" or failure.
@@ -185,7 +185,7 @@ _LOCH_Report(Symbol, Body, Leading := "") {
 	if Reports.Has(Body)
 		return Reports[Body]
 	; The AI-off port repeats the runtime's names, so the census leaves it out: it is named by its file.
-	Owner := Symbol ~= "\.ahk$" ? _DriverDir . "\" . Symbol : _DriverProductionFileForSymbol(Symbol)
+	Owner := Symbol ~= "^\w:\\" ? Symbol : Symbol ~= "\.ahk$" ? _DriverDir . "\" . Symbol : _DriverProductionFileForSymbol(Symbol)
 	Fixtures := _DriverDir . "\tests\fixtures\ai\"
 	AssertTrue(Owner != "" && FileExist(Fixtures . Body) != "", "the child needs its module and fixture: " . Body)
 	Source := "#Requires AutoHotkey v2.0`n#NoTrayIcon`n#SingleInstance Off`n#Warn All, Off`n" . Leading
