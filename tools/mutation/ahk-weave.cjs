@@ -13,18 +13,18 @@
  * 1. Only whole expressions and whole statements inside a function body are
  *    woven. What runs once or as the script loads (static values, defaults,
  *    top-level code) is left to a process of its own.
- * 2. The number also comes from the environment, so a child process a test
- *    starts from the same source runs the same mutant.
+ * 2. The number also comes from a file the script includes (ahk-child.cjs), so a
+ *    child process a test starts from the same source runs the same mutant.
  * ==============================================================================
  */
 
 'use strict';
 
+const { TOLD } = require('./ahk-child.cjs');
 const { tokenize } = require('./tokens.cjs');
 const { CLOSERS, closing, expressionEnd, headEnd, listFunctions } = require('./ahk-syntax.cjs');
 
 const SWITCH = 'MutationSwitch';
-const VARIABLE = 'ERGOPTI_MUTANT';
 // AutoHotkey refuses a logical line of 16,384 characters.
 const LONGEST = 12000;
 // What choosing one variant adds to its text.
@@ -233,12 +233,13 @@ function placeMutants(source, mutants, slots) {
  * Weaves mutants of one source file into it.
  * @param {string} source File text.
  * @param {object[]} mutants Its mutants; the number of each is its index plus one.
+ * @param {string} include The line that brings what a child script is told.
  * @returns {{text: string, woven: number[], full: number[], apart: number[], owners: number[][]}}
  *   The script, and the indexes it holds, those a further script may hold, and
  *   those only a process of their own can judge. owners[i] lists the mutants
  *   on line i + 1 of the script, to find the one it refuses to load for.
  */
-function weave(source, mutants) {
+function weave(source, mutants, include) {
 	const slots = listSlots(source).map((slot) => ({ ...slot, variants: [], size: 0 }));
 	const placed = placeMutants(source, mutants, slots);
 	const pieces = [];
@@ -258,8 +259,8 @@ function weave(source, mutants) {
 			owners[owned] = [...(owners[owned] || []), ...slot.variants.map(({ number }) => number - 1)];
 		at = slot.end;
 	}
-	const own = `class ${SWITCH} {\n\tstatic On := Integer(EnvGet("${VARIABLE}") || 0)\n}\n`;
+	const own = `${include}\nclass ${SWITCH} {\n\tstatic On := ${TOLD}.Mutant\n}\n`;
 	return { text: `${pieces.join('')}${source.slice(at)}\n${own}`, ...placed, owners };
 }
 
-module.exports = { listSlots, SWITCH, VARIABLE, weave };
+module.exports = { listSlots, SWITCH, weave };

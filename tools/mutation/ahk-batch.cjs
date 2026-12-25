@@ -23,8 +23,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const wine = require('../test/lib/wine-host.cjs');
+const { childFile, childInclude, forgetChildren, tellChildren, TOLD } = require('./ahk-child.cjs');
 const { runScript } = require('./ahk-process.cjs');
-const { SWITCH, VARIABLE, weave } = require('./ahk-weave.cjs');
+const { SWITCH, weave } = require('./ahk-weave.cjs');
 const { KillOrder } = require('./kill-order.cjs');
 
 const START = '\nRunTests()';
@@ -44,7 +45,11 @@ MutationTell(Line) {
 	FileAppend(Line . "\`n", EnvGet("ERGOPTI_MUTATION_STEPS"), "UTF-8-RAW")
 }
 MutationSet(Number) {
-	EnvSet("${VARIABLE}", Number)
+	; What the child scripts of the next test read as they load (ahk-child.cjs).
+	static Told := EnvGet("ERGOPTI_MUTATION_TOLD")
+	Held := FileOpen(Told, "w", "UTF-8-RAW")
+	Held.Write("class ${TOLD} {\`n\`tstatic Mutant := " . Number . ", Log := ''\`n}\`n")
+	Held.Close()
 	${SWITCH}.On := Number
 }
 ; The verdict of one test, by the rules of RunTests.
@@ -160,14 +165,15 @@ function judging(runner) {
  * Judges some mutants in one process.
  * @param {object} session Open wine-host session.
  * @param {object} desktop One of its desktops.
- * @param {string} runner Absolute path of a judging runner.
+ * @param {{runner: string, told: string}} scripts Absolute paths of a judging runner
+ *   and of the file its child scripts read (ahk-child.cjs).
  * @param {{file: string, test: string, ms: number}[]} tests Every test the batch needs; file is below tests/.
  * @param {{number: number, tests: number[]}[]} mutants Their switch numbers and the
  *   indexes of their tests, in the order to run them.
  * @returns {Promise<{states: Map<number, string>, stopped: number|null, refusedLine: number|null, output: string}>}
  *   states holds the settled mutants; stopped is the one the process ended on.
  */
-async function judgeBatch(session, desktop, runner, tests, mutants) {
+async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
 	const dir = fs.mkdtempSync(path.join(session.root, 'batch-'));
 	const at = (name) => path.join(dir, name);
 	// The suite's own key of a test file (_TestFileKey).
@@ -192,6 +198,7 @@ async function judgeBatch(session, desktop, runner, tests, mutants) {
 			ERGOPTI_MUTATION_TESTS: wine.windowsPath(at('tests.txt')),
 			ERGOPTI_MUTATION_PLAN: wine.windowsPath(at('plan.txt')),
 			ERGOPTI_MUTATION_STEPS: wine.windowsPath(at('steps.txt')),
+			ERGOPTI_MUTATION_TOLD: wine.windowsPath(told),
 			ERGOPTI_AHK_RESULTS_FILE: wine.windowsPath(at('results.tap'))
 		},
 		stop: () => {
@@ -290,7 +297,8 @@ class BatchJudge {
 	async settleOnce(worker, jobs, record) {
 		const cloth = weave(
 			jobs[0].mutant.source,
-			jobs.map(({ mutant }) => mutant)
+			jobs.map(({ mutant }) => mutant),
+			childInclude(this.roots[worker])
 		);
 		const result = await this.run(worker, jobs, cloth);
 		for (const [number, state] of result.states) record(jobs[number - 1], state);
@@ -319,9 +327,18 @@ class BatchJudge {
 		const files = [...new Set(listed.map(({ file }) => file))].sort();
 		fs.writeFileSync(runner, judging(this.runner.write(files)));
 		this.tree.write(worker, mutant.paths, text);
+		tellChildren(this.roots[worker]);
+		const scripts = { runner, told: childFile(this.roots[worker]) };
 		try {
-			return await judgeBatch(this.session, this.session.desktops[worker], runner, listed, mutants);
+			return await judgeBatch(
+				this.session,
+				this.session.desktops[worker],
+				scripts,
+				listed,
+				mutants
+			);
 		} finally {
+			forgetChildren(this.roots[worker]);
 			this.tree.write(worker, mutant.paths, mutant.source);
 			// A mutant can delete the runner itself.
 			fs.rmSync(runner, { force: true });
