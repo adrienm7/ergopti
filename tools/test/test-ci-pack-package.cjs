@@ -143,7 +143,6 @@ const classic = (name, classicScripts, files) =>
 		'data.js': 'var DATA = { all: 1, list: [{ id: "one" }, { id: "two" }], extra: 2 };\n',
 		// Ends in a comment with no new line: the join must not swallow what follows.
 		'vendor.js': 'const local = "v";\nexports.value = local; // end',
-		'dist/old.txt': 'a folder of an earlier build',
 		...files
 	});
 
@@ -151,7 +150,14 @@ async function classicScriptsBecomeOneModule() {
 	const data = { script: 'data.js', global: 'DATA', keep: { list: ['two'], all: true } };
 	const shape = { scripts: ['vendor.js', 'lib.js'], commonjs: { 'vendor.js': 'Vendor' }, data };
 	const source = 'var Lib = { read: () => JSON.stringify(DATA) + Vendor.value, two: 2 };\n';
-	const named = await packed(classic('named', { ...shape, global: 'Lib' }, { 'lib.js': source }));
+	const named = await packed(
+		classic(
+			'named',
+			{ ...shape, global: 'Lib' },
+			// A folder left by an earlier build is written into, not refused.
+			{ 'lib.js': source, 'dist/old.txt': 'old' }
+		)
+	);
 	assert.equal(JSON.parse(named.inside('package.json')).type, 'module');
 	const module = await import(pathToFileURL(path.join(named.root, 'dist/index.mjs')).href);
 	assert.deepEqual(Object.keys(module).sort(), ['read', 'two']);
@@ -160,8 +166,9 @@ async function classicScriptsBecomeOneModule() {
 	const globals = await packed(
 		classic(
 			'globals',
-			{ scripts: ['lib.js'], globals: { first: 'One', second: 'Two' } },
-			{ 'lib.js': 'var One = { n: 1 };\nvar Two = { n: 2 };\n' }
+			{ scripts: ['one.js', 'two.js'], globals: { first: 'One', second: 'Two' } },
+			// The first ends in a comment with no new line, which must not swallow the next.
+			{ 'one.js': 'var One = { n: 1 }; // end', 'two.js': 'var Two = { n: 2 };\n' }
 		)
 	);
 	const both = await import(pathToFileURL(path.join(globals.root, 'dist/index.mjs')).href);
