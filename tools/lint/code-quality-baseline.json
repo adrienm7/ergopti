@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4192,
-		"total": 18433,
-		"complex_function": 3157,
+		"total": 18422,
+		"complex_function": 3152,
 		"dead_export": 860,
 		"long_function": 4938,
-		"duplicate_block": 3367,
-		"long_file": 5793,
+		"duplicate_block": 3363,
+		"long_file": 5791,
 		"import_cycle": 318
 	},
 	"files": {
@@ -1474,14 +1474,13 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/fs/adapters/storage.lua": {
-			"complex_function": 5,
-			"duplicate_block": 3,
+			"complex_function": 3,
 			"import_cycle": 1,
-			"long_file": 7
+			"long_file": 6
 		},
 		"apps/ergoptia/src/linux/core/fs/engine/file_watchers.lua": {
-			"complex_function": 9,
-			"long_file": 7,
+			"complex_function": 6,
+			"long_file": 6,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/fs/engine/network_volume.lua": {
@@ -5511,7 +5510,7 @@
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/storage.lua": {
 			"complex_function": 3,
-			"duplicate_block": 3,
+			"duplicate_block": 2,
 			"long_file": 2
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/toml_cache.lua": {
