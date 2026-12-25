@@ -22,6 +22,7 @@
 
 local M          = {}
 local text_utils = require("core.text.engine.utils_core")
+local UnicodeCase = require("core.text.engine.unicode_case")
 local LOG        = "layouts.engine.utils"
 
 --- Tests one complete character against the overlap spacing contract.
@@ -167,7 +168,7 @@ function M.resolve_prediction_overlap(buffer, pred_deletes, pred_to_type)
 			["ù"] = "u", ["û"] = "u", ["ü"] = "u",
 			["ç"] = "c", ["œ"] = "oe", ["æ"] = "ae", ["\u{200B}"] = "",
 		}
-		s = s:lower():gsub("\u{2019}", "'")
+		s = UnicodeCase.lower(s):gsub("\u{2019}", "'")
 		local chars = text_utils.utf8_chars(s)
 		for k, c in ipairs(chars) do chars[k] = map[c] or c end
 		return table.concat(chars)

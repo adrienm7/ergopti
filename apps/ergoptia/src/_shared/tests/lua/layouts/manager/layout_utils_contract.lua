@@ -135,6 +135,10 @@ local function register_overlaps(helpers)
 		{ "replaces the longest typed run, not the first that matches", "le papa", 0, "papaye", 4, "papaye" },
 		{ "replaces the parser's own deletions", "le pet", 1, "petit", 3, "petit" },
 		{ "ignores the case of the typed letters", "le PET", 0, "petit", 3, "petit" },
+		-- string.lower knows ASCII alone, so « É » never met « é » (overlap-accented-capital).
+		{ "ignores the case of a typed accented letter", "une É", 0, "école", 1, "école" },
+		{ "ignores the case of a suggested accented letter", "une éco", 0, "École", 3, "École" },
+		{ "ignores the case of a typed ligature", "un Œ", 0, "œuf", 1, "œuf" },
 		{ "takes a typographic apostrophe for a straight one", "de l" .. CURLY, 0, "l'eau", 2, "l'eau" },
 		{ "takes a straight apostrophe for a typographic one", "de l'", 0, "l" .. CURLY .. "eau", 2, "l" .. CURLY .. "eau" },
 		{ "counts the marker between two typed letters", "je c" .. ZWSP .. "o", 0, "col", 3, "col" },
