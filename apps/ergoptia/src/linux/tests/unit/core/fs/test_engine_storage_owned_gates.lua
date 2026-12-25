@@ -363,3 +363,23 @@ helpers.describe("storage owned: guarded native step (engine-storage-owned)", fu
 		end)
 	end)
 end)
+
+helpers.describe("storage owned: exact alias bytes and pending markers (engine-storage-owned)", function()
+	helpers.it("refuses an alias that starts with a NUL byte", function()
+		with_owned(function(owned)
+			helpers.assert_nil(owned.alias_list({ "\0a" }))
+			helpers.assert_eq(owned.acquire({}, { "\0a" }), false)
+		end)
+	end)
+
+	helpers.it("holds the gate while pending is not a plain function, even a callable object", function()
+		with_owned(function(owned)
+			local owner = {}
+			helpers.assert_true(owned.acquire(owner, { "a" }))
+			owner.pending = setmetatable({}, { __call = function() return false end })
+			helpers.assert_eq(owned.release(owner), false)
+			owner.pending = function() return false end
+			helpers.assert_eq(owned.release(owner), true)
+		end)
+	end)
+end)

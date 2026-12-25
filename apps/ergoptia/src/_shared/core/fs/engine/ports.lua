@@ -33,43 +33,52 @@ local TableUtil = require("core.text.engine.table_util")
 
 local M = {}
 
---- Methods every owner offers.
+--- Methods every owner offers, each with the signature callers rely on.
 M.CONTRACTS = {
 	FileSystem = {
-		read = "read(path) -> string|nil: exact bytes, nil on any failure.",
-		write = "write(path, content) -> boolean: replaces the file.",
-		append = "append(path, content) -> boolean: appends, creating the file.",
-		exists = "exists(path) -> boolean: metadata only, no readable stream needed.",
-		delete = "delete(path) -> boolean: true when removed or already absent.",
-		read_with_status = "read_with_status(path, on_error) -> content|nil, status, detail: a classified "
-			.. "source (present, absent, unreadable) the publication can later be conditioned on.",
-		write_if_unchanged = "write_if_unchanged(path, content, expected, on_error) -> committed, detail: "
-			.. "atomic replacement, refused when the file no longer matches the classified `expected` source.",
-		write_if_unchanged_admitted = "write_if_unchanged_admitted(path, content, expected, on_error, admission) "
-			.. "-> committed, detail: the same publication with a final logical admission checked just before commit.",
-		configuration_ports = "configuration_ports() -> owner, reader, writer, publisher, remover, "
-			.. "admitted_remover, exact_remover, delete, ...: the owner's own method identities, without IO.",
+		-- Exact bytes, nil on any failure.
+		read = "read(path) -> string|nil",
+		-- Replaces the file.
+		write = "write(path, content) -> boolean",
+		-- Creates the file when it is missing.
+		append = "append(path, content) -> boolean",
+		-- Metadata only, no readable stream needed.
+		exists = "exists(path) -> boolean",
+		-- True when removed or already absent.
+		delete = "delete(path) -> boolean",
+		-- A classified source (present, absent, unreadable) the publication can
+		-- later be conditioned on.
+		read_with_status = "read_with_status(path, on_error) -> content|nil, status, detail",
+		-- Atomic replacement, refused when the file no longer matches the
+		-- classified `expected` source.
+		write_if_unchanged = "write_if_unchanged(path, content, expected, on_error) -> committed, detail",
+		-- The same publication with a final logical admission checked just before commit.
+		write_if_unchanged_admitted = "write_if_unchanged_admitted(path, content, expected, on_error, admission) -> committed, detail",
+		-- The owner's own method identities, without IO.
+		configuration_ports = "configuration_ports() -> owner, reader, writer, publisher, remover, ...",
 	},
 }
 
 --- Optional capabilities: an owner offers every method of one, or none.
 M.CAPABILITIES = {
 	ConditionalRemoval = {
-		remove_if_unchanged = "remove_if_unchanged(path, expected_source, on_error, admission) -> removed, detail.",
-		remove_if_unchanged_admitted = "remove_if_unchanged_admitted(path, expected_source, on_error, admission) "
-			.. "-> removed, detail: the removal with a final logical admission.",
-		remove_exact = "remove_exact(path) -> removed, detail: removes only the exact file it classified.",
+		remove_if_unchanged = "remove_if_unchanged(path, expected_source, on_error, admission) -> removed, detail",
+		-- The removal with a final logical admission.
+		remove_if_unchanged_admitted = "remove_if_unchanged_admitted(path, expected_source, on_error, admission) -> removed, detail",
+		-- Removes only the exact file it classified.
+		remove_exact = "remove_exact(path) -> removed, detail",
 	},
 	WriteLease = {
-		acquire_write_locks = "acquire_write_locks(paths) -> group|nil, acquired|err: a lease on every path, "
-			.. "or none of them.",
-		release_write_locks = "release_write_locks(group) -> boolean: returns a lease; the lock file stays.",
+		-- A lease on every path, or on none of them.
+		acquire_write_locks = "acquire_write_locks(paths) -> group|nil, acquired|err",
+		-- Returns a lease; the lock file stays.
+		release_write_locks = "release_write_locks(group) -> boolean",
 	},
 	PublicationReceipts = {
-		publication_receipt_view = "publication_receipt_view(receipt, path, expected, candidate, on_error) "
-			.. "-> view|nil: reads an opaque receipt the owner issued.",
-		publication_receipt_chain_restore = "publication_receipt_chain_restore(previous, forward, inverse) "
-			.. "-> receipt|nil: the exact rename-inverse lineage of a publication.",
+		-- Reads an opaque receipt the owner issued.
+		publication_receipt_view = "publication_receipt_view(receipt, path, expected, candidate, on_error) -> view|nil",
+		-- The exact rename-inverse lineage of a publication.
+		publication_receipt_chain_restore = "publication_receipt_chain_restore(previous, forward, inverse) -> receipt|nil",
 	},
 }
 
