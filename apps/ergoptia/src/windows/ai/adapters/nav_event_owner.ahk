@@ -238,8 +238,7 @@ LLM_NavEventOwner_EnsureStarted(Port := 0, AllowLifecycleResume := false) {
 			_LLM_NavEventOwnerServiceFn := _LLM_NavEventOwnerService
 			try {
 				; The routes registered during this start join the published epoch.
-				if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-						|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+				if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 					throw Error("The original start epoch owner was withdrawn.")
 				OriginalLoader.Call("publish_start_epoch",
 					Map("from", StartEpoch, "to", PublishedEpoch))
@@ -346,8 +345,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 	StopScope := 0, AdmissionFailure := ""
 
 	GuardScope() {
-		if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-				|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+		if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 			throw Error("The original native stop constructor was withdrawn.")
 		if !OriginalLoader.Call("owns_scope", StopScope)
 			throw Error("The native stop scope was not genuinely issued.")
@@ -364,8 +362,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 				return false
 			_LLM_NavEventOwnerStopping := true
 			try {
-				if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-						|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+				if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 					throw Error("The original native stop constructor was withdrawn.")
 				RetirementFrame := _LLM_NavEventOwnerTerminalRouteUnknown
 				StopScope := OriginalLoader.Call("begin_stop", RetirementFrame)
@@ -408,8 +405,7 @@ LLM_NavEventOwner_Stop(PreserveResumeIntent := false, ForceLifecycleReset := fal
 					DispatchCritical := Critical("On")
 					try {
 						GuardScope()
-						if _LLM_NavEventOwnerNativeStop != OriginalNativeStop
-								|| Object.Prototype.HasOwnProp.Call(OriginalNativeStop, "Call")
+						if Object.Prototype.HasOwnProp.Call(OriginalNativeStop, "Call")
 							throw Error("The original native stop helper was withdrawn.")
 						StopResult := OriginalNativeStop.Call(StopScope["native"])
 					} finally Critical(DispatchCritical)
@@ -2347,8 +2343,7 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 	static OriginalUnknown := _LLM_NavEventOwnerTerminalRegistrationUnknown
 
 	GuardScope() {
-		if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-				|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+		if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 			throw Error("The original registration constructor was withdrawn.")
 		if !OriginalLoader.Call("owns_scope", NativeScope)
 			throw Error("The registration scope was not genuinely issued.")
@@ -2382,8 +2377,7 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			throw Error("Uncertain terminal registration retains its original native owner.")
 		_LLM_NavEventOwnerTerminalRouteRefreshing := true
 		try {
-			if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-					|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+			if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 				throw Error("The original registration constructor was withdrawn.")
 			NativeScope := OriginalLoader.Call("begin_frame")
 			GuardScope()
@@ -2449,8 +2443,7 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 					Status := RegisterFn.Call(Frame["owner"], Generation, Candidate["layout_id"], Bindings, Candidate["routes"].Length)
 				} else {
 					GuardScope()
-					if _LLM_NavEventOwnerNativeRegisterTerminalRoutes != OriginalNativeRegister
-							|| Object.Prototype.HasOwnProp.Call(OriginalNativeRegister, "Call")
+					if Object.Prototype.HasOwnProp.Call(OriginalNativeRegister, "Call")
 						throw Error("The original native registration helper was withdrawn.")
 					Status := OriginalNativeRegister.Call(Frame["owner"], Generation,
 						Candidate["layout_id"], Bindings, Candidate["routes"].Length, NativeScope["native"])
@@ -2551,8 +2544,7 @@ _LLM_NavEventOwnerTerminalRegistrationRefsCurrent(Owned, Snapshot) {
 
 _LLM_NavEventOwnerTerminalRegistrationCurrent(Frame, CheckModels := true, CheckIds := true) {
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 			|| !OriginalLoader.Call("digit_current", Frame)
 		return false
 	global _LLM_NavEventOwnerTerminalRouteOwner, _LLM_NavEventOwnerTerminalRouteGeneration
@@ -2731,8 +2723,7 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
 	static OriginalUnknown := _LLM_NavEventOwnerTerminalRegistrationUnknown
 	GuardFrame() {
-		if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-				|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+		if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 			throw Error("The original held-query constructor was withdrawn.")
 		if !OriginalLoader.Call("guard_frame", Frame)
 			throw Error("The original held-query Frame was withdrawn.")
@@ -3360,8 +3351,7 @@ _LLM_NavEventOwnerTerminalRouteValidate(Route) {
 
 _LLM_NavEventOwnerTerminalRouteMarshal(Routes) {
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 		throw Error("The original terminal route storage owner was withdrawn.")
 	if !(Routes is Array)
 		throw ValueError("A typed terminal route registry is required.")
@@ -3485,8 +3475,7 @@ _LLM_NavEventOwnerTerminalRouteDecode(Receipt, ExpectedToken := 0) {
 		Snapshot["route"] := _LLM_NavEventOwnerTerminalRouteRead(Receipt, 144)
 	} else
 		Snapshot["route"] := 0
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 		throw Error("The original historical metadata owner was withdrawn.")
 	; A derived stamp binds decoded diagnostic copies to one admitted lifetime.
 	Snapshot["admission_stamp"] := OriginalLoader.Call("stamp_historical", Snapshot)
@@ -3518,8 +3507,7 @@ LLM_NavEventOwner_PeekTerminalRoute(Token, Index, Port := 0) {
  */
 LLM_NavEventOwner_StepTerminalRoute(Snapshot, State) {
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 		throw Error("The original historical row owner was withdrawn.")
 	Step := OriginalLoader.Call("step_historical", Map("snapshot", Snapshot, "state", State))
 	return Map("Next", Step["Next"], "Output", Step["Output"],
@@ -3532,8 +3520,7 @@ _LLM_NavEventOwnerNativeRegisterTerminalRoutes(Owner, Generation, LayoutId, Bind
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
 	if _LLM_NavEventOwnerStopping || _LLM_NavEventOwnerStopPending
 		throw Error("Native terminal registration cannot cross stop admission.")
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 		throw Error("The original native registration constructor was withdrawn.")
 	if !OriginalLoader.Call("allows_native_admission")
 		throw Error("Native terminal registration cannot cross private stop admission.")
@@ -3571,8 +3558,7 @@ _LLM_NavEventOwnerNativeStart(Hwnd, WakeMessage) {
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
 	if _LLM_NavEventOwnerStopping || _LLM_NavEventOwnerStopPending
 		throw Error("Native start cannot cross stop admission.")
-	if _LLM_NavEventOwnerNativeEnsureLoaded != OriginalLoader
-			|| Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
+	if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 		throw Error("The original native start constructor was withdrawn.")
 	if !OriginalLoader.Call("allows_native_admission")
 		throw Error("Native start cannot cross private stop admission.")
@@ -4142,26 +4128,9 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		LLM_NavEventOwner_RefreshTerminalRoutes, LLM_NavEventOwner_Stop]
 
 	OwnersCurrent() {
-		Current := [_LLM_NavEventOwnerNativeEnsureLoaded, _LLM_NavEventOwnerNativeExport,
-			_LLM_NavEventOwnerNativeRegisterTerminalRoutes, _LLM_NavEventOwnerNativeStop,
-			_LLM_NavEventOwnerNativeStart,
-			_LLM_NavEventOwnerNativeRequireOk, _LLM_NavEventOwnerPortFn,
-			_LLM_NavEventOwnerTerminalRegistrationCapture, _LLM_NavEventOwnerTerminalRegistrationRetain,
-			_LLM_NavEventOwnerTerminalRegistrationPlainMap, _LLM_NavEventOwnerTerminalRegistrationCurrent,
-			_LLM_NavEventOwnerTerminalRegistrationRequire, _LLM_NavEventOwnerTerminalRegistrationUnknown,
-			_LLM_NavEventOwnerTerminalRegistrationRefsCurrent, _LLM_NavEventOwnerTerminalRegistrationObjectsCurrent,
-			_LLM_NavEventOwnerTerminalRegistrationBuildModelsCurrent, _LLM_NavEventOwnerTerminalRegistrationBytesCurrent,
-			_LLM_NavEventOwnerTerminalRegistrationStatusKnown, _LLM_NavEventOwnerTerminalRoutePrune,
-			_LLM_NavEventOwnerTerminalRegistrationAdvance, _LLM_NavEventOwnerTerminalRouteBuild,
-			_LLM_NavEventOwnerTerminalRouteMarshal,
-			_LLM_NavEventOwnerTerminalRouteSource, _LLM_NavEventOwnerTerminalRouteValidate,
-			_LLM_NavEventOwnerTerminalRouteNextRecipeId, _LLM_NavEventOwnerTerminalRouteDescriptor,
-			_LLM_NavEventOwnerTerminalRouteLayoutId, Keylayout_Resolve,
-			_LLM_NavEventOwnerNativeListTerminalHeldRecipes,
-			LLM_NavEventOwner_RefreshTerminalRoutes, LLM_NavEventOwner_Stop]
-		for Index, Owner in OriginalOwners
-			if Owner != Current[Index] || !(Owner is Func)
-					|| Object.Prototype.HasOwnProp.Call(Owner, "Call")
+		; A function's name cannot be given another function; its call can be replaced.
+		for Owner in OriginalOwners
+			if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 				return false
 		return true
 	}
@@ -4292,8 +4261,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				|| Event["repeat"] < 0 || Event["repeat"] > 1
 			throw ValueError("The terminal recipe event provenance is unsupported.")
 		Route := Snapshot.Get("route", 0)
-		if !PlainMap(Route) || _LLM_NavEventOwnerTerminalRouteValidate != OriginalHistoricalValidate
-				|| Object.Prototype.HasOwnProp.Call(OriginalHistoricalValidate, "Call")
+		if !PlainMap(Route) || Object.Prototype.HasOwnProp.Call(OriginalHistoricalValidate, "Call")
 			throw ValueError("The original terminal descriptor validator was withdrawn.")
 		OriginalHistoricalValidate.Call(Route)
 		if (Route["axis"] == 2 && Event["scan"] != Route["code"])
@@ -4442,13 +4410,11 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 			if State.DigitTried
 				throw Error("The registration frame already attempted source capture.")
 			State.DigitTried := true
-			if _LLM_NavEventOwnerCaptureDigitSource != OriginalDigitCapture
-					|| Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
+			if Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
 				throw Error("The original direct-digit capture helper was withdrawn.")
 			Issued := OriginalDigitCapture.Call()
 			GuardFrame()
-			if _LLM_NavEventOwnerCaptureDigitSource != OriginalDigitCapture
-					|| Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
+			if Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
 					|| !PlainMap(Issued) || Issued.Count != 3
 					|| !PlainMap(Issued.Get("source", 0))
 					|| !(Issued.Get("current", 0) is BoundFunc)
@@ -4472,14 +4438,12 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 			if !State.DigitCaptured || State.CandidateTried || State.Mode != "unselected"
 				throw Error("The original candidate witness cannot be issued twice.")
 			State.CandidateTried := true
-			if _LLM_NavEventOwnerCaptureTerminalCandidate != OriginalCandidateCapture
-					|| Object.Prototype.HasOwnProp.Call(OriginalCandidateCapture, "Call")
+			if Object.Prototype.HasOwnProp.Call(OriginalCandidateCapture, "Call")
 				throw Error("The original candidate witness constructor was withdrawn.")
 			Candidate := Frame["candidate"]
 			Witness := OriginalCandidateCapture.Call(Candidate, State.DigitCell, State.CanonicalSource)
 			GuardFrame()
-			if _LLM_NavEventOwnerCaptureTerminalCandidate != OriginalCandidateCapture
-					|| Object.Prototype.HasOwnProp.Call(OriginalCandidateCapture, "Call")
+			if Object.Prototype.HasOwnProp.Call(OriginalCandidateCapture, "Call")
 					|| !(Witness is BoundFunc) || Object.Prototype.HasOwnProp.Call(Witness, "Call")
 					|| !Witness.Call()
 				throw Error("The original terminal candidate changed before witness issuance.")
