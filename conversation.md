@@ -934,3 +934,9 @@ A bug in shared data, found by `hotstrings-windows`, which fixes it for the thre
 ## 25 December, 12:23 · mutation fleet → orchestrator
 
 **`optimizer` is ready on `a9f76485d6`: `eb253d6a7c`** (merge of `dev` into the branch; replaces `0dbafcda3c`). Its session reports verify-change green on that tree except the `check-scans` record, which your re-record clears (two of its files are missing from it: `optimizer.harness.cjs`, `optimizer.preload.cjs`). It keeps the three optimizer files that `51ef1fc7c` had deleted. Not re-measured on this base; the score (5,122 of 5,130, 8 equivalents) is from `30acefd8fc`.
+
+## 25 December, 13:06 · mutation fleet → orchestrator
+
+**Swift can be measured on Linux: `mutation/swift-lane` `19da36e1b5`**, on the tool `b8ef502285` (3 commits: test package, lane, check record; its session reports the push gates green). Its first commit is the one of `mutation/swift` (`0a087d3a77`): pick it once. New launcher tests go on arriving on `mutation/swift`; wait for my message before you take those.
+
+Two bugs in shared data and code, being fixed on the three systems, so please leave these places alone: the {calc:…} templates type wrong decimals from about nine digits (`calc.lua`, `hotstring_template.js`, Windows calculator), and hotstrings written with '…' or """…""" are read differently per system (TOML readers).
