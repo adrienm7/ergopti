@@ -42,6 +42,34 @@
 			"original": "1024",
 			"replacement": "1025",
 			"reason": "Only a git log of 256 MiB would tell one byte count near 256 MiB from another."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "const MAX_GIT_OUTPUT = 256 * 1024 * 1024;",
+			"original": "256",
+			"replacement": "257",
+			"reason": "Only a git answer of 256 MiB would tell one byte count near 256 MiB from another."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "const MAX_GIT_OUTPUT = 256 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only a git answer of 256 MiB would tell one byte count near 256 MiB from another."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "const MAX_GIT_OUTPUT = 256 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only a git answer of 256 MiB would tell one byte count near 256 MiB from another."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "const blobs = changed.length ? blobMap(git(root, ['ls-files', '-s', '-z']), 1) : null;",
+			"original": "changed.length",
+			"replacement": "true",
+			"reason": "Only skips reading the index when no mount file changed: the mismatches are the same."
 		}
 	]
 }
