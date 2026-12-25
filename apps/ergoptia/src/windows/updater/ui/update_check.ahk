@@ -587,6 +587,9 @@ _UpdateCheck_Open() {
 		try {
 			Host.building := false
 			if Failed {
+				; The check goes with its window: a click during the disposal
+				; below opens a window of its own.
+				_UC_ResetDone := true, _UC_RequestId := 0, _UC_State := 0, _UC_Release := 0
 				_UC_Gui := unset
 				_UC_Controller := unset
 				_UC_WebView := unset
@@ -607,10 +610,7 @@ _UpdateCheck_Open() {
 	; The environment's boot pumps messages: a window the user closed meanwhile
 	; stays closed and a window opened since then speaks for itself. A refused
 	; controller close still owns its HWND: its record stays retryable.
-	Owned := Epoch == _UC_WindowEpoch && !_UC_ResetDone
-	if Owned
-		_UC_ResetDone := true, _UC_RequestId := 0, _UC_State := 0, _UC_Release := 0
-	return (Owned && !Host.HasOwnProp("gui")) ? WebView_RefuseUnavailable("update-check window", FailureReason) : false
+	return (Epoch == _UC_WindowEpoch && !Host.HasOwnProp("gui")) ? WebView_RefuseUnavailable("update-check window", FailureReason) : false
 }
 
 _UpdateCheck_StartupCurrent(Host) {

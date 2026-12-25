@@ -265,6 +265,19 @@ _UUC_NoBrowser(State, Browser) {
 }
 _UUC_Test("without a browser it refuses in words", _UUC_NoBrowser)
 
+_UUC_RefusedThenReopened(State, Browser) {
+	global _UC_RequestId, _UC_ResetDone
+	Next := _UUC_Request()
+	Browser.Hooks["messages"] := _UUC_Refuse
+	Browser.Hooks["close"] := () => UpdateCheck_Begin(Next, "1.0.0")
+	AssertEqual(false, UpdateCheck_Begin(_UUC_Request(), "1.0.0"))
+	AssertEqual(0, State["boxes"].Length, "the window that opened meanwhile speaks for itself")
+	AssertTrue(_UC_RequestId == Next.RequestId && !_UC_ResetDone)
+	Browser.Page.Post("ready")
+	AssertEqual("checking", _UUC_Received(Browser.Page)["state"])
+}
+_UUC_Test("a check begun while the browser is refused stays", _UUC_RefusedThenReopened)
+
 
 
 
