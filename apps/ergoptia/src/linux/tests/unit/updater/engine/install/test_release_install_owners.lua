@@ -117,7 +117,8 @@ helpers.describe("install transaction admission", function()
 	helpers.it("(versions-admission) an unreadable native owner fails the install", function()
 		local w = world({ failure_owner = function() error("gone") end })
 		helpers.assert_eq(w.session.install("v2"), false)
-		helpers.assert_eq({ w.last().reason_key, w.session.busy(), w.count("backup") }, { Install.REASON.unexpected, false, 0 })
+		helpers.assert_eq({ w.last(), w.session.busy(), w.count("backup") },
+			{ { tag = "v2", phase = "failed", reason_key = Install.REASON.unexpected }, false, 0 })
 		helpers.assert_true(w.said("error tag The Versions native failure owner could not be inspected."))
 		local closed
 		closed = world({ failure_owner = function() closed.session.retire(); error("gone") end })
@@ -216,10 +217,35 @@ helpers.describe("bounded wait of an installed release", function()
 				done_once = true
 				w.session.complete_restart()
 			end
+			if port == "report" then
+				local tell = overrides.report
+				overrides.report = function(message) w.reports[#w.reports + 1] = message; tell(message) end
+			end
 			w = world(overrides)
 			w.run()
-			helpers.assert_eq({ restarts, armed, w.session.pending() }, { 2 }, port)
+			helpers.assert_eq({ restarts, armed, w.session.pending(), w.last().phase }, { 2, nil, nil, "restarting" }, port)
 		end
+	end)
+
+	helpers.it("(versions-pending) a restart asked again from inside the restart counts once", function()
+		local w, inner
+		local restarts = 0
+		w = world({ restart = function()
+			restarts = restarts + 1
+			if restarts == 2 then inner = w.session.complete_restart() end
+			return restarts > 1
+		end })
+		w.run()
+		local shown = #w.reports
+		helpers.assert_eq({ w.session.complete_restart(), inner, restarts, #w.reports - shown }, { false, true, 3, 1 })
+	end)
+
+	helpers.it("(versions-pending) a page that cannot be told of the held release is logged", function()
+		local w = refused_restart({ pending_changed = function() end })
+		helpers.assert_eq({ w.said("could not be told"), w.said("could not be announced") }, { false, false })
+		w.ports.report = function() error("page gone") end
+		w.session.install("v3")
+		helpers.assert_true(w.said("error tag The Versions page could not be told the install phase:"))
 	end)
 
 	helpers.it("(versions-pending) a menu that cannot redraw is logged", function()

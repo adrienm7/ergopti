@@ -181,6 +181,8 @@ helpers.describe("install download", function()
 		local shown = #w.reports
 		for _, done in ipairs({ -1, 0.5, "1" }) do w.progress(done, 10) end
 		helpers.assert_eq(#w.reports, shown)
+		w.progress(3, 4)
+		helpers.assert_eq(w.last().bytes_done, 3)
 		w.progress(0, 1)
 		helpers.assert_eq(w.last(), { tag = "v2", phase = "downloading", backup_path = "/backup", bytes_done = 0,
 			bytes_total = 1 })

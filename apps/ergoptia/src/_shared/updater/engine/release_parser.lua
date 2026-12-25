@@ -140,7 +140,7 @@ end
 --- @return table|nil decoded The decoded list the spans were checked against.
 local function split(json)
 	local out = {}
-	if type(json) ~= "string" or json == "" then return out end
+	if type(json) ~= "string" then return out end
 	local trimmed = json:match("^%s*(.*)$") or json
 	local decoded = Json.decode(json)
 	if type(decoded) ~= "table" then return out end

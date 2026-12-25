@@ -155,7 +155,7 @@ function M.new(ports)
 	--- Sends one phase to the page, never letting a page failure unwind here.
 	--- @param message table
 	local function report(message, operation)
-		if operation and (retired or last_operation ~= operation) then return false end
+		if operation and (retired or last_operation ~= operation) then return end
 		local retained = operation or running or terminal
 		local native_owner = retained and retained.native_owner or nil
 		local ok, err = pcall(ports.report, message, native_owner)
@@ -167,7 +167,7 @@ function M.new(ports)
 	--- @param reason string Locale key.
 	--- @param backup table|nil The backup made before the failure.
 	local function fail(tag, reason, backup, receipt, current)
-		local operation = current or running
+		local operation = current
 		if not operation or running ~= operation or last_operation ~= operation then return end
 		if not KNOWN_REASON[reason] then reason = M.REASON.unexpected end
 		running = nil
@@ -195,15 +195,14 @@ function M.new(ports)
 					message.operation, message.failure_epoch = current.id, current.epoch
 					message.failure_report = safe
 				else
-					if terminal == current then terminal = nil end
+					terminal = nil
 					Logger.error(LOG, "Managed-network native capability inspection failed; no failure actions admitted.")
 				end
 			else
 				Logger.error(LOG, "The canonical managed-network policy is unavailable; no failure actions admitted.")
 			end
 		end
-		-- Logging may invoke a native observer; never publish into its successor.
-		if not publication_current() then return end
+		-- report() drops this message when a native observer replaced the operation.
 		report(message, operation)
 	end
 
@@ -378,9 +377,7 @@ function M.new(ports)
 			if not owner_ok then
 				if running == current then running = nil end
 				Logger.error(LOG, "The Versions native failure owner could not be inspected.")
-				if not retired and last_operation == current and running == nil then
-					report({ tag = tag, phase = "failed", reason_key = M.REASON.unexpected }, current)
-				end
+				report({ tag = tag, phase = "failed", reason_key = M.REASON.unexpected }, current)
 				return false
 			end
 			current.native_owner = native_owner

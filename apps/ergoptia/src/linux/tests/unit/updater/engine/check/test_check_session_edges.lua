@@ -49,6 +49,7 @@ local function window(overrides)
 	w.ports = ports
 	function w.answer(value) w.session.start(); w.answers[#w.answers](value) end
 	function w.ack() return w.pushed[#w.pushed] end
+	function w.errors() return select(2, ("\n" .. table.concat(w.logs, "\n")):gsub("\nerror ", "")) end
 	function w.said(text) return table.concat(w.logs, "\n"):find(text, 1, true) ~= nil end
 	return w
 end
@@ -93,6 +94,13 @@ helpers.describe("update window check", function()
 		helpers.assert_true(w.said("info Update check window: available (channel main)."))
 		w.session.on_message("ready")
 		helpers.assert_eq({ #w.pushed, w.pushed[3] }, { 3, w.pushed[2] })
+		w.session.on_message({ action = "whats_new" })
+		helpers.assert_eq(w.errors(), 0)
+		w.session.start()
+		helpers.assert_nil(w.session.result())
+		local quiet = window()
+		quiet.session.on_message("ready")
+		helpers.assert_eq(#quiet.pushed, 0)
 	end)
 
 	helpers.it("(update-window) shows no notes without a release or a repository identity", function()
@@ -127,6 +135,9 @@ helpers.describe("update window check", function()
 		end
 	end)
 
+end)
+
+helpers.describe("update window failed checks", function()
 	helpers.it("(update-window) an answer without a known phase is an app error of the same check", function()
 		for _, odd in ipairs({ 7, { state = "maybe" } }) do
 			local w = window()
@@ -134,6 +145,7 @@ helpers.describe("update window check", function()
 			helpers.assert_eq({ w.ack().state, w.ack().reason_key, w.ack().channel, w.ack().current },
 				{ "error", "update_check.error_unexpected", "main", "v1" })
 			helpers.assert_true(w.said("error The update check answered without a known phase."))
+			helpers.assert_eq(w.session.result().detail, "the check answered without a known phase")
 		end
 	end)
 
@@ -142,7 +154,12 @@ helpers.describe("update window check", function()
 			local w = window({ check = check })
 			helpers.assert_eq(w.session.start(), false)
 			helpers.assert_eq(w.ack().state, "error")
+			local detail = w.session.result().detail
+			helpers.assert_true(detail == "the check was not dispatched" or detail:find("no transport", 1, true) ~= nil, detail)
 		end
+		local refused = window({ check = function() return false end })
+		refused.session.start()
+		helpers.assert_eq(refused.session.result().detail, "the check was not dispatched")
 		local answered
 		local w = window({ check = function(_, answer)
 			answer(available())
@@ -266,24 +283,24 @@ end)
 
 local ERROR = { state = "error", reason_key = "updater.parse_failed" }
 
+local function reporting(report)
+	local w = window({ report = report })
+	w.answer(ERROR)
+	w.session.on_message({ action = "report" })
+	return w
+end
+
+--- A report port holding its request: it records cancellations.
+local function held()
+	local port = { cancels = 0 }
+	function port.report(result, complete, current)
+		port.result, port.complete, port.current = result, complete, current
+		return { cancel = function() port.cancels = port.cancels + 1 end }
+	end
+	return port
+end
+
 helpers.describe("update window report", function()
-	local function reporting(report)
-		local w = window({ report = report })
-		w.answer(ERROR)
-		w.session.on_message({ action = "report" })
-		return w
-	end
-
-	--- A report port holding its request: it records cancellations.
-	local function held()
-		local port = { cancels = 0 }
-		function port.report(result, complete, current)
-			port.result, port.complete, port.current = result, complete, current
-			return { cancel = function() port.cancels = port.cancels + 1 end }
-		end
-		return port
-	end
-
 	helpers.it("(update-report) acknowledges the outcome once, when it arrives", function()
 		local port = held()
 		local w = reporting(port.report)
@@ -292,7 +309,9 @@ helpers.describe("update window report", function()
 		helpers.assert_eq(w.ack(), ack("report", true))
 		local shown = #w.pushed
 		port.complete(false)
-		helpers.assert_eq({ #w.pushed, port.cancels }, { shown, 0 })
+		helpers.assert_eq({ #w.pushed, port.cancels, w.errors() }, { shown, 0, 0 })
+		w.session.retire()
+		helpers.assert_eq({ port.cancels, w.errors() }, { 1, 0 })
 	end)
 
 	helpers.it("(update-report) is cancelled and silenced by what replaces it", function()
@@ -328,10 +347,48 @@ helpers.describe("update window report", function()
 		end)
 		helpers.assert_eq({ w.ack(), cancels }, { ack("report", true), 1 })
 		w.session.retire()
-		helpers.assert_eq(cancels, 1)
+		helpers.assert_eq({ cancels, w.errors() }, { 1, 0 })
 		local raised = reporting(function(_, complete) complete(true); error("after") end)
 		helpers.assert_eq(raised.ack(), ack("report", true))
 		helpers.assert_true(raised.said("error The completed report port failed:"))
+	end)
+
+end)
+
+helpers.describe("update window replaced while reporting", function()
+	helpers.it("(update-report) a cancellation that replaces the window wins over what asked for it", function()
+		for _, case in ipairs({ { "start", "start" }, { "start", "retire" }, { "answer", "start" }, { "answer", "retire" },
+			{ "action", "start" }, { "action", "retire" } }) do
+			local w
+			w = window({ report = function()
+				return { cancel = function() w.session[case[2]]() end }
+			end })
+			w.answer(ERROR)
+			w.session.on_message({ action = "report" })
+			local checks, shown = #w.answers, #w.pushed
+			if case[1] == "start" then
+				helpers.assert_eq(w.session.start(), false, case[2])
+			elseif case[1] == "answer" then
+				w.answers[1](available())
+			else
+				w.session.on_message({ action = "open_log" })
+			end
+			local restarted = case[2] == "start" and 1 or 0
+			helpers.assert_eq({ #w.answers - checks, #w.pushed - shown, #w.calls }, { restarted, restarted, 0 },
+				case[1] .. " then " .. case[2])
+		end
+	end)
+
+	helpers.it("(update-window) a window closed while its answer is prepared shows nothing", function()
+		local w
+		w = window({ repository = function() w.session.retire(); return REPOSITORY end })
+		w.answer(available())
+		helpers.assert_eq(#w.pushed, 1)
+		local closing
+		closing = window({ install = function() closing.session.retire(); return false end })
+		closing.answer(available())
+		closing.session.on_message({ action = "update" })
+		helpers.assert_eq(#closing.pushed, 2)
 	end)
 
 	helpers.it("(update-report) a port that replaces the window while dispatching is cancelled", function()

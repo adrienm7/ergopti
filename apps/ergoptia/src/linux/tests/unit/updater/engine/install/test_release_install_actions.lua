@@ -71,6 +71,30 @@ helpers.describe("managed-network failure of an install", function()
 		helpers.assert_true(w.said("error tag Managed-network native capability inspection failed"))
 	end)
 
+end)
+
+helpers.describe("managed-network failure overtaken by a newer one", function()
+	helpers.it("(versions-failure) an older classification that fails leaves the newer failure its actions", function()
+		local w, nested
+		w = World.world({ failure_current = function() return true end, failure_action = function() return true end,
+			failure_contract = function()
+			local contract = World.contract(w)
+			local classify = contract.classify
+			contract.classify = function(receipt, capabilities)
+				if nested then return classify(receipt, capabilities) end
+				nested, w.done = true, nil
+				w.session.install("v3")
+				w.done(nil, "network", "x", World.RECEIPT)
+				error("bad receipt")
+			end
+			return contract
+		end })
+		w.run("v2", nil, "network", "x", World.RECEIPT)
+		local message = w.last()
+		helpers.assert_eq(message.tag, "v3")
+		helpers.assert_eq(w.session.failure_action(message.operation, message.failure_epoch, "settings"), true)
+	end)
+
 	helpers.it("(versions-failure) a newer page or install silences the older failure", function()
 		local function silenced(overrides, on_log, expected)
 			local w
@@ -79,10 +103,26 @@ helpers.describe("managed-network failure of an install", function()
 			w = World.world(w_overrides)
 			if on_log then w.on_log = function(level) on_log(w, level) end end
 			w.run("v2", nil, "network", "x", World.RECEIPT)
-			helpers.assert_eq(w.phases(), expected)
+			helpers.assert_eq({ w.phases(), #w.receipts }, { expected, 0 })
 		end
-		silenced(function(get) return { failure_contract = function() get().session.retire() end } end, nil,
-			"backing_up downloading")
+		silenced(function(get)
+			return { failure_contract = function()
+				get().session.retire()
+				return World.contract(get())
+			end }
+		end, nil, "backing_up downloading")
+		silenced(function(get)
+			local started
+			return { failure_contract = function()
+				local w = get()
+				if not started then
+					started, w.done = true, nil
+					w.session.install("v3")
+					w.done("/file")
+				end
+				return World.contract(w)
+			end }
+		end, nil, "backing_up downloading backing_up downloading installing restarting")
 		silenced(function(get) return { failure_contract = function()
 			local w = get()
 			return { classify = function() w.session.retire(); return {} end }
@@ -100,9 +140,9 @@ helpers.describe("managed-network failure of an install", function()
 	end)
 end)
 
-helpers.describe("failure action", function()
-	local function ids(w) local m = w.last(); return m.operation, m.failure_epoch end
+local function ids(w) local m = w.last(); return m.operation, m.failure_epoch end
 
+helpers.describe("failure action", function()
 	helpers.it("(versions-action) dispatches an offered action to its own native owner", function()
 		local w = failed()
 		local operation, epoch = ids(w)
@@ -166,6 +206,37 @@ helpers.describe("failure action", function()
 		local operation, epoch = ids(w)
 		w.session.failure_action(operation, epoch, "settings")
 		helpers.assert_eq({ w.asked[2].owner_alive, w.asked[2].retry_available }, { false, false })
+	end)
+
+end)
+
+helpers.describe("failure action overtaken", function()
+	helpers.it("(versions-action) a probe that failed a newer install leaves the older action refused", function()
+		local w, nested
+		w = failed({ failure_capabilities = function()
+			if w and w.probe and not nested then
+				nested, w.done = true, nil
+				w.session.install("v3")
+				w.done(nil, "network", "x", World.RECEIPT)
+			end
+			return {}
+		end })
+		local operation, epoch = ids(w)
+		w.probe = true
+		helpers.assert_eq(w.session.failure_action(operation, epoch, "settings"), false)
+		helpers.assert_nil(w.acted)
+	end)
+
+	helpers.it("(versions-retry) a retry the host refuses is not offered twice", function()
+		local admitted = true
+		local w = failed({ acceptance_owner = function() return 1 end,
+			acceptance_current = function() return admitted end })
+		local operation, epoch = ids(w)
+		admitted = false
+		helpers.assert_eq(w.session.failure_action(operation, epoch, "retry"), false)
+		admitted = true
+		helpers.assert_eq(w.session.failure_action(operation, epoch, "retry"), false)
+		helpers.assert_eq(w.count("backup"), 1)
 	end)
 
 	helpers.it("(versions-retry) retries the same release once", function()

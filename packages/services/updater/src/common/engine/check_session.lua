@@ -105,13 +105,11 @@ function M.new(opts)
 
 	--- Sends the current phase to the page.
 	local function publish()
-		if retired or message == nil then return false end
+		if retired or message == nil then return end
 		local ok, sent = pcall(opts.push, message)
 		if not ok or sent ~= true then
 			opts.log("error", "The update-check window could not be updated: %s.", tostring(sent))
-			return false
 		end
-		return true
 	end
 
 	--- Sends the outcome of one action to the page.
@@ -280,7 +278,7 @@ function M.new(opts)
 			elseif called and type(handle) == "table" and type(handle.cancel) == "function" then
 				handle.cancel()
 			end
-		elseif name == "open_log" then
+		else
 			local ok, missing = opts.open_log()
 			acknowledge(name, ok, missing)
 		end
@@ -322,7 +320,6 @@ function M.new(opts)
 	function session.retire()
 		retired = true
 		cancel_report()
-		generation = generation + 1
 	end
 
 	--- The page's current state message (nil before start).
