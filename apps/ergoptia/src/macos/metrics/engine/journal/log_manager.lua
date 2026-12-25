@@ -2666,6 +2666,9 @@ function M.ingest_once()
 		return false
 	end
 	if #entries == 0 then
+		-- Bytes without a usable row (rows set aside, a line torn by a crash)
+		-- are consumed too: the rotation retires only a journal read to its end.
+		Rotation.set_offset(new_offset, Rotation.get_date())
 		if #foreign_devices > 0 then _notify_ingest_listeners() end
 		trace.finish()
 		-- Nothing deferred, the data.sql outbox empty and today.log read to its
@@ -2947,21 +2950,25 @@ function M.day_rollover()
 	local committed_eof = nil
 	local prev_offset = Rotation.get_offset()
 	for _ = 1, MAX_ROLLOVER_DRAIN_ITERS do
-		local pending, _, read_status = Rotation.read_new_entries()
+		local pending, read_offset, read_status = Rotation.read_new_entries()
 		if read_status == "failed" then
 			Logger.warn(LOG,
 				"day_rollover: tail read failed — preserving today.log.")
 			break
 		elseif #pending == 0 then
+			-- Bytes without a usable row are consumed by the read itself
+			Rotation.set_offset(read_offset, Rotation.get_date())
 			if read_status == "eof" then
 				drained = true
 				committed_eof = read_status
-			else
+				break
+			elseif read_offset == prev_offset then
 				Logger.warn(LOG,
 					"day_rollover: tail read did not commit EOF — preserving today.log.")
+				break
 			end
-			break
-		end
+			prev_offset = read_offset
+		else
 		local ingest_ok = Logger.callback(LOG, "Day-rollover ingest", M.ingest_once)
 		if not ingest_ok then break end
 		local new_offset = Rotation.get_offset()
@@ -2974,6 +2981,7 @@ function M.day_rollover()
 			break
 		end
 		prev_offset = new_offset
+		end
 	end
 
 	if not drained then
