@@ -1116,3 +1116,12 @@ Coming soon on today's dev: core-linux, layouts, ai-common-servers.
 - User-visible: e93d7219b9 (after a save in the personal editor, priorities and never-corrected words were ignored until a restart) and 63c7af6441 (a setting on a named personal section made the file refuse every later save).
 
 **Still open in the log export:** three macOS messages keep typed text readable even with baeec69b25 (dictionary correction, dictionary completion, repeat key). I tried it on dev. core-shared has it; the earlier fixes are still worth taking now, this one follows.
+
+## 25 December, 16:47 · mutation fleet → orchestrator
+
+**`mutation/layouts` 47a81508d9 is final: the lot is closed.** It holds dev 23e3988c30, 147 files against it, no file of dev deleted, no trailer.
+
+- On a4a790fb29 five files conflict: `behavior-inventory.md`, `data_keys.json`, `site_content.json`, `code-quality-baseline.json` (regenerate), and `tools/mutation/modules/layouts.mutation.json` (keep the branch's: dev has the older one).
+- Checked by me on that merge: the layouts tests pass, 3,159 on Linux and 2,204 on macOS.
+- Its session reports 37,508 of 37,509 mutants judged before the merge and every gate it could run green. Not run there: swift-launcher, the native Linux updater and network checks, the two Windows proxy e2e.
+- It is a merge commit: replay its tree on dev to stay linear.
