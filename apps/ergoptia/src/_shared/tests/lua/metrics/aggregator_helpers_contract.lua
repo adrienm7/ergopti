@@ -191,6 +191,40 @@ local function day_cases(helpers)
 	end)
 end
 
+--- The smallest figures: one of anything still counts.
+local function edge_cases(helpers)
+	helpers.describe("metrics.engine.aggregator.helpers: the smallest figures", function()
+		helpers.it("counts a one-character burst and labels it past a single boundary", function()
+			local batch = Helpers.new_batch()
+			Helpers.finalize_burst(batch, "d", "a", { char_count = 1, sum_delays = 1, sum_delays_sq = 1 }, 1)
+			helpers.assert_eq({ batch.bursts["d\1a"].count_total, batch.bursts["d\1a"].max_cpm }, { 1, 60000 })
+			helpers.assert_eq(Helpers.burst_length_bucket(9, { 2 }), "2+")
+		end)
+
+		helpers.it("keeps the fastest burst, not the latest", function()
+			local batch = Helpers.new_batch()
+			for _, delays in ipairs({ 1000, 4000 }) do
+				Helpers.finalize_burst(batch, "d", "a", { char_count = 10, sum_delays = delays, sum_delays_sq = 0 })
+			end
+			helpers.assert_eq(batch.bursts["d\1a"].max_cpm, 600)
+		end)
+
+		helpers.it("records no length for a session that lasted no time", function()
+			local batch = Helpers.new_batch()
+			Helpers.finalize_session(batch, "d", "a", { char_count = 1, total_ms = 0 })
+			helpers.assert_eq(batch.sessions["d\1a"].longest_ms, 0)
+		end)
+
+		helpers.it("times a one-millisecond key and keeps an application starting with the separator apart", function()
+			local batch = Helpers.new_batch()
+			Helpers.push_ngram(batch, "ngram_chars", "d", "a", "t", 1, false, "none")
+			helpers.assert_eq(batch.ngram.ngram_chars["d\1a\1t"].cd, 1)
+			Helpers.push_ngram(batch, "ngram_chars", "d", "\1a", "t", 1, false, "none")
+			helpers.assert_eq(batch.ngram.ngram_chars["\0021:d2:\1at"].identity, { date = "d", app = "\1a", token = "t" })
+		end)
+	end)
+end
+
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
@@ -198,6 +232,7 @@ function M.register(helpers)
 	cursor_cases(helpers)
 	row_cases(helpers)
 	day_cases(helpers)
+	edge_cases(helpers)
 end
 
 return M

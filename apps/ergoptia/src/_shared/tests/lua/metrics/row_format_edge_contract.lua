@@ -53,6 +53,14 @@ function M.register(helpers)
 			helpers.assert_eq({ Rows.segment({}) }, { {}, {} })
 		end)
 
+		helpers.it("compares the whole date and nothing past it", function()
+			local function sizes(first, second)
+				return (Rows.segment({ { token = "a", gap_ms = 0, at = first }, { token = "b", gap_ms = 0, at = second } }))
+			end
+			helpers.assert_eq(sizes("2026-05-05 10:00:00.000", "3026-05-05 10:00:00.000"), { 1, 1 })
+			helpers.assert_eq(sizes("2026-05-05 10:00:00.000", "2026-05-05T10:00:01.000"), { 2 })
+		end)
+
 		helpers.it("opens no empty row when the context changes after a closing key", function()
 			local sizes = Rows.segment({ { token = "\n", gap_ms = 0, context = "a" }, { token = "b", gap_ms = 0, context = "c" } })
 			helpers.assert_eq(sizes, { 1, 1 })

@@ -113,11 +113,28 @@ local function ledger_cases(helpers)
 	end)
 end
 
+--- Text that only resembles the stored field is none of the rule's business.
+local function lookalike_cases(helpers)
+	local NetworkName = require("metrics.engine.privacy.network_name")
+	helpers.describe("metrics.engine.privacy.network_name: what only looks like a name", function()
+		helpers.it("says nothing about a key that only ends like the field", function()
+			helpers.assert_eq({ NetworkName.scrub_text('{"bssid":', function() return "h" end) }, {})
+		end)
+
+		helpers.it("passes a statement without the field untouched, readable or not", function()
+			local convert = NetworkName.statement_converter(function() return "h" end)
+			local sql = "INSERT OR IGNORE INTO events_system (broken"
+			helpers.assert_eq({ convert(sql) }, { sql, 0, 0 })
+		end)
+	end)
+end
+
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	event_cases(helpers)
 	ledger_cases(helpers)
+	lookalike_cases(helpers)
 end
 
 return M
