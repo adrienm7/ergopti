@@ -80,3 +80,53 @@ _LNTE_QuarantinedPause(State) {
 }
 Test("LLM nav event owner edges: a paused quarantine refuses an exit",
 	(*) => _LNAF_WithOwner(_LNTE_QuarantinedPause))
+
+
+
+
+
+; ===============================
+; ===============================
+; ======= 3/ Told By Name =======
+; ===============================
+; ===============================
+
+; Each step of a swap, as its port entry, its call and the name its failure takes.
+_LNTE_Steps() {
+	Swap() => Map("native", true, "ticket", 3, "old_token", 0, "new_token", 0)
+	return [["commit_profile_swap", () => LLM_NavEventOwner_CommitProfileSwap(Swap()), "Profile hotkey owner commit"],
+		["abort_profile_swap", () => LLM_NavEventOwner_AbortProfileSwap(Swap()), "Profile hotkey owner abort"],
+		["commit_swap", () => LLM_NavEventOwner_CommitSurfaceSwap(Swap()), "Navigation owner surface commit"],
+		["abort_swap", () => LLM_NavEventOwner_AbortSurfaceSwap(Swap()), "Navigation owner surface abort"],
+		["begin_swap", () => LLM_NavEventOwner_BeginSurfaceSwap(0, 0), "Navigation owner surface preparation"]]
+}
+
+_LNTE_StepFails(Step, Answer, Told, State) {
+	_LNAF_Answer(State, Step[1], Answer)
+	AssertEqual(false, Step[2].Call(), Step[1] . " is not proved")
+	_LNAF_AssertReported(Step[3] . Told, Step[1] . " names itself")
+	AssertTrue(_LLM_NavEventOwnerStarted == false, "an ambiguous owner is not trusted")
+}
+for Step in _LNTE_Steps() {
+	Test("LLM nav event owner edges: a failing " . Step[1] . " is told by name",
+		((Case_, *) => _LNAF_WithOwner(Case_)).Bind(_LNTE_StepFails.Bind(Step, Error("step failed"), " raised an error: step failed")))
+	Test("LLM nav event owner edges: a refused " . Step[1] . " is told by name",
+		((Case_, *) => _LNAF_WithOwner(Case_)).Bind(_LNTE_StepFails.Bind(Step, 0, " was not acknowledged")))
+}
+
+; A profile key whose selection keeps failing is given up, and says so.
+_LNTE_ProfileGivenUp(State) {
+	global _LLM_NavEventOwnerProfileOwners
+	_LLM_NavEventOwnerProfileOwners[5] := {Order: ["p"], Active: true, Retired: false}
+	Receipt := Map("action", 3, "seq", 9, "owner_token", 5, "owner_epoch", 5, "target_idx", 1)
+	_LNAF_Answer(State, "complete", 1)
+	loop 2
+		AssertEqual(false, _LLM_NavEventOwnerApplyProfileReceipt(Receipt, _LNTE_Throw))
+	_LNAF_AssertReported("Profile hotkey selection raised an error: step failed", "a first failure is told")
+	AssertEqual(true, _LLM_NavEventOwnerApplyProfileReceipt(Receipt, _LNTE_Throw), "the third one frees the key")
+	_LNAF_AssertReported("Profile hotkey selection raised an error: step failed. Retiring the receipt after 3 attempts; "
+		. "the profile is unchanged and the key is released", "and tells it")
+	AssertEqual(0, _LLM_NavEventOwnerProfileFailures.Count, "its count is over")
+}
+Test("LLM nav event owner edges: a profile key that cannot be served is released",
+	(*) => _LNAF_WithOwner(_LNTE_ProfileGivenUp))
