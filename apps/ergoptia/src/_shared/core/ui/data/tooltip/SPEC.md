@@ -1,7 +1,7 @@
-# Ergopti+ — Tooltip Engine Specification (cross-driver)
+# Ergoptia — Tooltip Engine Specification (cross-driver)
 
 This folder is the **single source of truth** for the tooltip visual contract
-shared by all Ergopti+ drivers. Every driver implementation MUST conform to
+shared by all Ergoptia drivers. Every driver implementation MUST conform to
 the constants, algorithms, and draw_calls[] IR defined here.
 
 ---
@@ -31,7 +31,7 @@ Driver-side files that MUST stay in sync with this spec:
 
 ## 2. Visual Design
 
-The Ergopti+ tooltip is a **dark, semi-transparent, rounded-rectangle overlay**
+The Ergoptia tooltip is a **dark, semi-transparent, rounded-rectangle overlay**
 that appears near the text insertion point. It shows:
 
 - **Stacked rows** (hotstring tooltip): one row per expansion candidate, each

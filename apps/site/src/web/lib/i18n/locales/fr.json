@@ -171,7 +171,8 @@
 		"changelog": "Versions",
 		"download": "Télécharger",
 		"search": "Rechercher",
-		"playground": "Essai en ligne"
+		"playground": "Essai en ligne",
+		"docs": "Documentation"
 	},
 	"home": {
 		"title": "{@layout} : disposition de clavier ergonomique pour le français",
@@ -272,6 +273,15 @@
 			"lead": "Une application gratuite qui développe les abréviations, corrige les fautes de frappe et donne un second rôle aux touches. Dans tous les programmes, avec n’importe quelle disposition.",
 			"more": "Voir ce qu’elle fait"
 		},
+		"film": {
+			"kicker": "En images",
+			"title": "À voir en action.",
+			"lead": "Un film court, avec sous-titres. Il se charge au moment de le lancer, pas avant.",
+			"play": "Lancer le film",
+			"name": "Film de présentation d’{@app}, sous-titré",
+			"transcript": "Lire ce que montre le film",
+			"failed": "La dernière version n’a pas encore de film. Son texte est ci-dessous."
+		},
 		"expansion": {
 			"kicker": "Abréviations",
 			"title": "Quelques lettres. Une phrase entière.",
@@ -297,11 +307,20 @@
 			"gestures": {
 				"title": "Raccourcis et gestes",
 				"text": "{count} actions à placer sur une touche ou sur un geste du pavé tactile. Chacune indique les systèmes qui l’ont.",
-				"link": "Ce qui peut se régler"
+				"link": "Toutes les actions"
 			},
 			"metrics": {
 				"title": "Statistiques de frappe",
-				"text": "Vitesse, précision et doigts fatigués, sur un tableau de bord privé. Il reste éteint tant que personne ne l’active."
+				"text": "Vitesse, précision et doigts fatigués, sur un tableau de bord privé. Il reste éteint tant que personne ne l’active.",
+				"link": "Ouvrir les tableaux de bord"
+			},
+			"wrap": {
+				"title": "Entourer une sélection",
+				"text": "Une parenthèse ou un guillemet tapé sur du texte sélectionné se place de chaque côté."
+			},
+			"tools": {
+				"title": "Deux petits outils",
+				"text": "L’un fait une seconde copie d’une application, avec son propre profil. L’autre chiffre un fichier avec un mot de passe."
 			}
 		},
 		"taphold": {
@@ -316,7 +335,9 @@
 			"alt_tap": "Retour arrière",
 			"alt_hold": "Flèches et navigation",
 			"mac": "Sur un Mac, Verr. Maj maintenue devient Commande, et la touche Commande de gauche fait le travail d’Alt gauche. Chaque touche, action et délai se règle.",
-			"kicker": "Tap-holds"
+			"letters": "Maintenues, les lettres de la rangée de repos peuvent aussi devenir Ctrl, Maj ou un autre modificateur, sur tous les systèmes. Ce réglage est désactivé au départ.",
+			"kicker": "Tap-holds",
+			"link": "Toutes les touches et tous les gestes"
 		},
 		"privacy": {
 			"title": "Ce qu’elle ne fait pas.",
@@ -365,6 +386,28 @@
 		"figures": {
 			"kicker": "En chiffres",
 			"title": "Prête à l’emploi."
+		},
+		"readers": {
+			"kicker": "Pour qui",
+			"title": "Utile dans plus d’un métier.",
+			"items": {
+				"code": {
+					"title": "Pour le code",
+					"text": "Des modèles, des symboles et une IA qui garde le code sur l’ordinateur."
+				},
+				"writing": {
+					"title": "Pour écrire toute la journée",
+					"text": "Les fautes corrigées au passage, et des phrases entières en quelques lettres."
+				},
+				"languages": {
+					"title": "Pour plusieurs langues",
+					"text": "Les accents et la typographie suivent la langue, et l’application existe en plusieurs langues."
+				},
+				"comfort": {
+					"title": "Pour ménager ses mains",
+					"text": "Moins de touches, des gestes plus courts, et des chiffres qui montrent la différence."
+				}
+			}
 		}
 	},
 	"learn": {
@@ -498,7 +541,7 @@
 				"caption": "La place des lettres {letters} avec {layout}."
 			},
 			"letter_fingers": {
-				"table": "Le doigt qui tape chaque lettre de {letters}"
+				"table": "Le doigt qui tape chacune des lettres {letters}"
 			},
 			"same_keys": {
 				"table": "Ce qu’écrivent, avec chaque disposition, les touches {letters} d’un clavier américain",
@@ -682,11 +725,29 @@
 				"title": "Les symboles par famille",
 				"text": "Parenthèses, opérateurs et guillemets sont réunis sous AltGr."
 			},
+			"kicker": "La disposition",
+			"rolls": {
+				"title": "Des lettres qui roulent",
+				"text": "Les suites fréquentes passent d’un doigt à son voisin : CH, NT et TR à droite, AI, IE et OU à gauche."
+			},
+			"extended": {
+				"title": "Plus fluide encore avec l’application",
+				"text": "{@layout_plus} ajoute des roulements, une virgule qui écrit J et des flèches pour le code.",
+				"link": "Ce qu’ajoute {@layout_plus}"
+			},
 			"keyboards": {
 				"title": "N’importe quel clavier, tel qu’il est",
 				"text": "Des versions pour les claviers européens (ISO) et américains (ANSI). Rien à acheter."
 			},
-			"kicker": "La disposition"
+			"emulated": {
+				"title": "Sans installer la disposition",
+				"text": "{@app} peut taper en {@layout} par-dessus la disposition déjà en place. Pratique sur un ordinateur géré par quelqu’un d’autre.",
+				"link": "Télécharger l’application"
+			},
+			"borrowed": {
+				"title": "Seulement le meilleur",
+				"text": "En AZERTY, en QWERTY ou en bépo, {@app} peut ajouter les symboles de la couche AltGr et les chiffres sans Maj."
+			}
 		},
 		"honest": {
 			"kicker": "En toute franchise",
@@ -704,6 +765,19 @@
 			"title": "À côté des autres.",
 			"text": "Même texte, même analyseur, mêmes poids. QWERTY vaut 100, plus haut est mieux.",
 			"link": "Toutes les mesures, disposition par disposition"
+		},
+		"punctuation": {
+			"kicker": "Ponctuation",
+			"title": "Maj pour le français. AltGr pour le reste.",
+			"lead": "Le français met une espace insécable devant certains signes. L’anglais et le code, non. À chacun sa touche.",
+			"shift": {
+				"board": "La couche Maj, avec les touches du point-virgule, du deux-points, du point d’interrogation et du point d’exclamation en évidence",
+				"caption": "Avec Maj, les signes ; : ? et ! viennent avec leur espace insécable."
+			},
+			"option": {
+				"board": "La couche AltGr, avec les touches du point-virgule, du deux-points, du point d’interrogation et du point d’exclamation en évidence",
+				"caption": "Avec AltGr (Option sur Mac), les quatre mêmes signes viennent seuls."
+			}
 		}
 	},
 	"compare": {
@@ -761,7 +835,10 @@
 				"title": "Puis celles qui comptent pour chacun.",
 				"lead": "Nous avons choisi les poids de la note : les mesures méritent donc d’être lues aussi. Le gras marque la meilleure valeur d’une colonne."
 			},
-			"facts_lead": "D’après leurs propres pages, avec le jour où nous les avons lues."
+			"facts_lead": "D’après leurs propres pages, avec le jour où nous les avons lues.",
+			"names": {
+				"qwerty_fr_us_dead": "QWERTY français (US avec touches mortes)"
+			}
 		},
 		"analyzers": {
 			"title": "Analyseurs de disposition de clavier : le comparatif",
@@ -937,11 +1014,51 @@
 				"sources": "Sources"
 			},
 			"ours": "{@layout} est notre disposition : son auteur a fait ce site. Les chiffres viennent de notre propre analyseur. Là où l’autre disposition est meilleure, la page le dit.",
+			"neither": "Aucune de ces deux dispositions n’est la nôtre, mais les chiffres viennent de notre propre analyseur. Notre disposition est {@layout}.",
 			"choose": "Choisir {name}",
 			"facts": {
 				"title": "En un coup d’œil",
 				"fact": "Critère",
-				"caption": "L’essentiel des deux dispositions ; la meilleure valeur est en gras et en vert"
+				"caption": "L’essentiel des deux dispositions ; la meilleure valeur est en gras et en vert",
+				"rows": {
+					"english_mark": "Note en anglais, moyenne de cinq textes",
+					"french_mark": "Note en français, moyenne de cinq textes",
+					"code_mark": "Note sur du code, moyenne de trois projets",
+					"english_sfb": "Deux lettres de suite avec le même doigt, en anglais",
+					"french_sfb": "Deux lettres de suite avec le même doigt, en français",
+					"english_lsb": "L’index au milieu du clavier, en anglais",
+					"french_lsb": "L’index au milieu du clavier, en français",
+					"english_alternation": "Alternance des mains, en anglais",
+					"english_rolls": "Roulements vers l’index, en anglais",
+					"french_redirect": "Changements de sens d’une même main, en français",
+					"french_home": "Touches de la rangée de repos, en français",
+					"english_home": "Touches de la rangée de repos, en anglais",
+					"english_distance": "Distance parcourue par caractère, en anglais",
+					"english_pinky": "Travail des auriculaires, en anglais",
+					"french_pinky": "Travail des auriculaires, en français",
+					"pinky_ring": "Auriculaire puis annulaire, ou l’inverse, en français",
+					"kept": "Lettres à la même place qu’en QWERTY",
+					"kept_azerty": "Lettres à la même place qu’en AZERTY",
+					"shortcuts": "Ctrl et Z, X, C, V de la main gauche",
+					"accents": "Accents du français",
+					"capitals": "Majuscules accentuées sans code",
+					"punctuation": "Point sans Maj",
+					"characters": "Caractères",
+					"year": "Première version",
+					"license": "Licence",
+					"open_source": "Open source",
+					"commercial": "Vente de la disposition",
+					"digits": "Chiffres sans Maj",
+					"columns": "Version pour les claviers en colonnes",
+					"compact": "Version pour clavier compact",
+					"dead_key": "Touches mortes, sur cent caractères",
+					"windows": "Fournie avec Windows",
+					"macos": "Fournie avec macOS",
+					"linux": "Fournie avec Linux",
+					"standard": "Norme officielle",
+					"printed": "Gravée sur les claviers vendus",
+					"community": "Communauté"
+				}
 			},
 			"uses": {
 				"french": "Écrire en français",
@@ -951,7 +1068,10 @@
 				"learning": "L’apprentissage",
 				"shortcuts": "Les raccourcis",
 				"systems": "Systèmes et prise en charge",
-				"community": "Communauté et histoire"
+				"community": "Communauté et histoire",
+				"speed": "La vitesse",
+				"accents": "Accents et signes",
+				"keyboards": "Le clavier"
 			},
 			"strong": "Ce qu’elle fait bien",
 			"weak": "Ce qu’elle fait moins bien",
@@ -962,7 +1082,8 @@
 			},
 			"languages": {
 				"fr": "français",
-				"en": "anglais"
+				"en": "anglais",
+				"code": "code"
 			},
 			"texts": {
 				"fr_wikipedia_1m": "Wikipédia",
@@ -974,7 +1095,10 @@
 				"en_news_1m": "Presse",
 				"en_books_words": "Livres (liste de mots, selon leur fréquence)",
 				"en_subtitles_words": "Sous-titres de films (liste de mots, selon leur fréquence)",
-				"en_tatoeba_all": "Phrases de Tatoeba"
+				"en_tatoeba_all": "Phrases de Tatoeba",
+				"code_javascript": "JavaScript (lodash)",
+				"code_python": "Python (rich)",
+				"code_rust": "Rust (ripgrep)"
 			},
 			"measures": {
 				"title": "Ce que font les doigts, sur Wikipédia",
@@ -999,18 +1123,20 @@
 			"lab": "Ouvrir les deux dans {@lab}",
 			"scoring": "Comment nous notons une disposition",
 			"drawing": "Les touches de la disposition {name}, sans Maj",
-			"credit": "{name} {version}, par {author}, {licence}.",
+			"credit": "{credit}, par {author}.",
 			"site": "Site de la disposition {name}",
+			"about": "{name} sur Wikipédia",
 			"texts_used": "Les textes et leurs licences",
 			"read_on": "lu le {date}",
 			"all": "Toutes les dispositions comparées",
 			"index": {
 				"kicker": "Deux à deux",
+				"pair": "{first} ou {second}",
 				"title": "Une hésitation entre deux dispositions ?",
 				"lead": "Une page par paire : la réponse courte, puis les chiffres et les sources."
 			},
 			"page": "La page de la disposition {name}",
-			"near": "En gras, la meilleure valeur. Un écart de moins de {gap} reste en maigre : c’est presque une égalité."
+			"near": "La meilleure valeur est en gras et en vert. Un écart de moins de {gap} reste en maigre : c’est presque une égalité."
 		}
 	},
 	"developers": {
@@ -1060,7 +1186,18 @@
 			"lead": "Le clavier et la couche se choisissent. Un appui sur Maj, sur Option ou sur une touche morte montre ce qu’elle donne.",
 			"layout": "{@layout}",
 			"drawing": "La disposition {@layout} dessinée sur un clavier de Mac compact",
-			"other": "C’est une bibliothèque pour les pages web, pas Keyviz, l’application de bureau qui montre les touches pressées."
+			"other": "C’est une bibliothèque pour les pages web, pas Keyviz, l’application de bureau qui montre les touches pressées.",
+			"boards": {
+				"iso_laptop": "ISO (portable)",
+				"ansi_laptop": "ANSI (portable)",
+				"apple_iso_keypad": "Apple ISO (avec pavé numérique)",
+				"apple_ansi_keypad": "Apple ANSI (avec pavé numérique)",
+				"ortho_4x12": "Ortholinéaire 4×12 (Planck)",
+				"ortho_5x12": "Ortholinéaire 5×12 (Preonic)",
+				"split_3x6_3": "Scindé 3×6+3 (Corne)",
+				"split_4x6_5": "Scindé 4×6+5 (Lily58, Sofle)",
+				"ergo": "Ergo (ortholinéaire, Ergo-L)"
+			}
 		},
 		"code_title": "Dessiner n’importe quelle disposition en SVG accessible",
 		"start": {
@@ -1068,6 +1205,33 @@
 			"title": "D’un fichier de disposition à un dessin.",
 			"lead": "Aucun n’est encore sur npm : pour les utiliser, il faut cloner le dépôt."
 		}
+	},
+	"docs": {
+		"title": "Documentation : recettes et modules de {@layout} et {@app}",
+		"description": "Comment ajouter une langue, une disposition ou un paquet à {@app}, et ce que fait chaque application et chaque paquet du dépôt, d’après les fichiers du code.",
+		"heading": "À construire ensemble.",
+		"lead": "Écrite à côté du code, et publiée depuis lui.",
+		"search": {
+			"label": "Chercher dans la documentation",
+			"submit": "Chercher"
+		},
+		"recipes": {
+			"kicker": "Recettes",
+			"title": "Une tâche, étape par étape.",
+			"lead": "Les fichiers à modifier et les vérifications à lancer."
+		},
+		"apps": {
+			"kicker": "Applications",
+			"title": "Ce que le projet publie."
+		},
+		"packages": {
+			"kicker": "Paquets",
+			"title": "Les parties, une par une.",
+			"lead": "Chacune a sa page, avec ses fonctions et ses changements."
+		},
+		"start": "Comment contribuer",
+		"source": "Cette page sur GitHub",
+		"app_title": "{name} : application du projet {@layout}"
 	},
 	"changelog": {
 		"title": "Versions d’{@app} et d’{@layout}, avec leurs dates",
@@ -1387,7 +1551,8 @@
 		"one": "1 page trouvée.",
 		"other": "# pages trouvées.",
 		"failed": "La recherche n’a pas pu être chargée. Il faut vérifier la connexion, puis réessayer.",
-		"noscript": "La recherche demande JavaScript. Pas ces listes :"
+		"noscript": "La recherche demande JavaScript. Pas ces listes :",
+		"docs": "Documentation seulement"
 	},
 	"expansion": {
 		"name": "Abréviations",
@@ -1501,6 +1666,302 @@
 				"dictionary": {
 					"title": "Le dictionnaire est éteint",
 					"text": "Il corrige les fautes de frappe et propose la fin des mots, hors ligne. Il s’active dans le menu, et un mot à laisser tel quel va sur une liste personnelle."
+				}
+			}
+		}
+	},
+	"keys": {
+		"name": "Touches et gestes",
+		"title": "Tap-holds, couche de navigation et gestes dans {@app}",
+		"description": "Les réglages que propose {@app} : ce que fait chaque touche, brève ou maintenue, sur Windows, Mac et Linux, la couche de navigation touche par touche, et les gestes.",
+		"heading": "Des touches prêtes à l’emploi.",
+		"lead": "Voici ce que propose {@app} pour les touches autour des lettres et pour le pavé tactile. Elle demande avant de les activer, et chacune peut se changer.",
+		"roles": {
+			"kicker": "Tap-holds",
+			"title": "Un appui bref pour agir. Un appui long pour la touche habituelle.",
+			"lead": "Les touches du bord du clavier sont faciles à atteindre et servent rarement seules. Un appui bref leur donne un rôle.",
+			"pc": "Windows et Linux",
+			"mac": "Mac",
+			"key": "Touche",
+			"tap": "Appui bref",
+			"twice": "Deux appuis brefs",
+			"hold": "Appui long"
+		},
+		"names": {
+			"tab": "Tab",
+			"caps_lock": "Verr. Maj",
+			"left_shift": "Maj gauche",
+			"left_ctrl": "Ctrl gauche",
+			"left_alt": "Alt gauche",
+			"alt_gr": "AltGr",
+			"right_ctrl": "Ctrl droite",
+			"fn": "Fn",
+			"left_control": "Contrôle gauche",
+			"left_option": "Option gauche",
+			"left_command": "Commande gauche",
+			"right_command": "Commande droite",
+			"right_option": "Option droite"
+		},
+		"taps": {
+			"none": "—",
+			"enter": "Entrée",
+			"return": "Entrée",
+			"copy": "Copier",
+			"cut": "Couper",
+			"paste": "Coller",
+			"paste_plain": "Coller sans mise en forme",
+			"backspace": "Retour arrière",
+			"delete_fwd": "Suppr.",
+			"tab": "Tab",
+			"one_shot_shift": "Maj pour la lettre suivante",
+			"sticky_shift": "Maj pour la lettre suivante",
+			"alt_tab_monitor": "Fenêtre précédente sur cet écran"
+		},
+		"holds": {
+			"ctrl": "Ctrl",
+			"shift": "Maj",
+			"alt": "Alt",
+			"alt_gr": "AltGr",
+			"altgr": "AltGr",
+			"cmd": "Commande",
+			"cmd_shift": "Commande et Maj",
+			"nav": "Couche de navigation",
+			"layer": "Couche de navigation"
+		},
+		"layer": {
+			"kicker": "Couche de navigation",
+			"title": "Les flèches sous les doigts.",
+			"lead": "Alt gauche maintenue (Commande gauche sur Mac), les lettres déplacent le curseur, sélectionnent du texte et rangent les fenêtres.",
+			"board": "La couche de navigation sur un clavier {layout}",
+			"caption": "La petite lettre dans un coin est celle que tape la touche en {layout}. Une touche qui ne montre que sa lettre reste comme elle est.",
+			"list": "La même chose en liste",
+			"key": "Touche en {layout}",
+			"systems": "La molette change le volume. Sur Windows et Linux, un chiffre répète autant de fois l’action suivante. Sur Mac, les chiffres sont les touches de fonction."
+		},
+		"gestures": {
+			"kicker": "Gestes",
+			"title": "Trois doigts pour les onglets, quatre pour les fenêtres.",
+			"lead": "Le contenu suit les doigts : glisser vers la gauche montre ce qui est à droite.",
+			"caption": "Les gestes et leur action sur chaque système",
+			"gesture": "Geste",
+			"system": "Laissé au système",
+			"note": "Sur Linux, le bureau se sert déjà de ces glissements : {@app} n’y propose que les appuis. Sur Mac, macOS doit d’abord libérer un geste qu’il utilise ; le menu indique lesquels.",
+			"names": {
+				"tap_2": "Appui à deux doigts",
+				"tap_3": "Appui à trois doigts",
+				"tap_4": "Appui à quatre doigts",
+				"tap_5": "Appui à cinq doigts",
+				"swipe_2_left": "Deux doigts vers la gauche",
+				"swipe_2_right": "Deux doigts vers la droite",
+				"swipe_2_up": "Deux doigts vers le haut",
+				"swipe_2_down": "Deux doigts vers le bas",
+				"swipe_2_left_up": "Deux doigts vers le haut à gauche",
+				"swipe_2_left_down": "Deux doigts vers le bas à gauche",
+				"swipe_2_right_up": "Deux doigts vers le haut à droite",
+				"swipe_2_right_down": "Deux doigts vers le bas à droite",
+				"swipe_3_left": "Trois doigts vers la gauche",
+				"swipe_3_right": "Trois doigts vers la droite",
+				"swipe_3_up": "Trois doigts vers le haut",
+				"swipe_3_down": "Trois doigts vers le bas",
+				"swipe_3_left_up": "Trois doigts vers le haut à gauche",
+				"swipe_3_left_down": "Trois doigts vers le bas à gauche",
+				"swipe_3_right_up": "Trois doigts vers le haut à droite",
+				"swipe_3_right_down": "Trois doigts vers le bas à droite",
+				"swipe_4_left": "Quatre doigts vers la gauche",
+				"swipe_4_right": "Quatre doigts vers la droite",
+				"swipe_4_up": "Quatre doigts vers le haut",
+				"swipe_4_down": "Quatre doigts vers le bas",
+				"swipe_4_left_up": "Quatre doigts vers le haut à gauche",
+				"swipe_4_left_down": "Quatre doigts vers le bas à gauche",
+				"swipe_4_right_up": "Quatre doigts vers le haut à droite",
+				"swipe_4_right_down": "Quatre doigts vers le bas à droite",
+				"swipe_5_left": "Cinq doigts vers la gauche",
+				"swipe_5_right": "Cinq doigts vers la droite",
+				"swipe_5_up": "Cinq doigts vers le haut",
+				"swipe_5_down": "Cinq doigts vers le bas",
+				"swipe_5_left_up": "Cinq doigts vers le haut à gauche",
+				"swipe_5_left_down": "Cinq doigts vers le bas à gauche",
+				"swipe_5_right_up": "Cinq doigts vers le haut à droite",
+				"swipe_5_right_down": "Cinq doigts vers le bas à droite"
+			}
+		}
+	},
+	"actions": {
+		"name": "Actions",
+		"title": "Toutes les actions d’{@app}, par touche ou par geste",
+		"description": "Les {count} actions qu’une touche, un raccourci ou un geste peut lancer dans {@app} : fenêtres, texte, captures, IA, son. Et les systèmes qui les ont.",
+		"heading": "Une touche. Toutes les actions.",
+		"lead": "{count} actions à donner à une touche, à un raccourci ou à un geste, choisies dans un menu.",
+		"ways": {
+			"kicker": "Comment les lancer",
+			"title": "Trois façons de lancer une action.",
+			"items": {
+				"keys": {
+					"title": "Une touche",
+					"text": "Un appui bref sur Verr. Maj, Espace ou une autre touche autour des lettres lance une action. Maintenue, la même touche fait autre chose."
+				},
+				"shortcuts": {
+					"title": "Un raccourci",
+					"text": "Deux touches ensemble, ou l’une après l’autre. Une fenêtre les enregistre pendant qu’on les presse."
+				},
+				"gestures": {
+					"title": "Un geste",
+					"text": "Un appui ou un glissement de deux à cinq doigts sur le pavé tactile. Le système décide de ceux que {@app} peut utiliser."
+				}
+			}
+		},
+		"find": {
+			"label": "Une action, ou un système",
+			"results": "Actions trouvées",
+			"none": "Aucune action ne contient ces mots.",
+			"one": "1 action trouvée.",
+			"other": "# actions trouvées.",
+			"first": "# actions trouvées. Les % premières sont affichées.",
+			"failed": "La liste n’a pas pu être lue. Il faut recharger la page.",
+			"tries": ["capture", "fenêtre", "volume"]
+		},
+		"columns": {
+			"action": "Action",
+			"systems": "Systèmes"
+		},
+		"to_set": "à régler",
+		"own_part": "{@app} : {part}",
+		"sliding": "Glissements qui suivent le doigt",
+		"sticky": "Modificateur rémanent : Maj, Ctrl, Alt ou plusieurs, pour la touche suivante"
+	},
+	"plus": {
+		"title": "{@layout_plus} : roulements, touche virgule et symboles de code sur {@layout}",
+		"description": "Ce qu’{@app} ajoute à la disposition {@layout} : des roulements pour sk, ck et wh, une virgule qui écrit J, le U après Q, des suffixes courts et des flèches de code.",
+		"heading": "{@layout_plus} : un geste facile, le bon mot.",
+		"lead": "{@app} sait où sont les lettres d’{@layout}. Elle change des gestes faciles en lettres voulues. Chaque groupe peut se couper dans le menu.",
+		"board": "Le clavier {@layout}, avec {keys} : les touches sont numérotées dans l’ordre",
+		"caption": "Presser {keys} écrit {written}.",
+		"caption_option": "Presser {keys} en maintenant AltGr (Option sur Mac) écrit {written}.",
+		"examples": "Exemples",
+		"groups": {
+			"rolls": {
+				"kicker": "Roulements",
+				"title": "Les paires pénibles deviennent des roulements.",
+				"lead": "Un mouvement facile, d’une seule main, remplace deux touches qui s’enchaînaient mal."
+			},
+			"comma": {
+				"kicker": "La virgule",
+				"title": "Une virgule qui sait quand elle n’en est pas une.",
+				"lead": "Dans un texte, une espace suit la virgule. Suivie d’une lettre, elle sert à taper J, Ç, K, Z et les paires qu’un seul doigt taperait deux fois."
+			},
+			"qu": {
+				"kicker": "Le Q",
+				"title": "Le U arrive tout seul.",
+				"lead": "En français, U suit presque toujours Q. {@app} l’ajoute quand une voyelle vient après Q."
+			},
+			"suffixes": {
+				"kicker": "Terminaisons",
+				"title": "Deux touches pour toute une terminaison.",
+				"lead": "À ne vient jamais devant ces lettres dans un mot. C’est donc un moyen court d’écrire les terminaisons courantes."
+			},
+			"circumflex": {
+				"kicker": "Accent circonflexe",
+				"title": "L’accent d’abord, la voyelle ensuite.",
+				"lead": "La touche Ê suivie d’une voyelle lui donne son accent circonflexe. D’autres lettres donnent d’autres symboles."
+			},
+			"vowels": {
+				"kicker": "Voyelles accentuées",
+				"title": "Les dernières paires tapées d’un seul doigt.",
+				"lead": "Ces touches se suivent facilement, là où les lettres voulues demandaient deux fois le même doigt."
+			},
+			"code": {
+				"kicker": "Code",
+				"title": "Flèches et balises, en un roulement.",
+				"lead": "Les symboles du code sont sous les doigts avec AltGr. Deux d’entre eux à la suite écrivent ceux dont les programmes ont besoin."
+			}
+		},
+		"lists": {
+			"kicker": "En entier",
+			"title": "Tous les remplacements.",
+			"lead": "Ces listes sont les fichiers mêmes de l’application. La touche ★, qui répète une lettre et développe les abréviations, marche sur toutes les dispositions.",
+			"link": "Voir les abréviations"
+		},
+		"find": {
+			"label": "Des touches à presser, ou des lettres à obtenir",
+			"results": "Entrées trouvées",
+			"none": "Aucune entrée ne contient ces caractères.",
+			"one": "1 entrée trouvée.",
+			"other": "# entrées trouvées.",
+			"first": "# entrées trouvées. Les % premières sont affichées.",
+			"failed": "La liste n’a pas pu être chargée. Il faut vérifier la connexion, puis taper à nouveau.",
+			"tries": ["qu", "tion", "=>"]
+		},
+		"then": " puis "
+	},
+	"statistics": {
+		"name": "Statistiques",
+		"title": "Statistiques de frappe : vitesse, erreurs, doigts et temps par application | {@app}",
+		"description": "Les tableaux de bord d’{@app} à essayer sur des données d’exemple : mots par minute, erreurs, charge des doigts, temps par application. Tout reste sur l’ordinateur.",
+		"heading": "Voir sa frappe telle qu’elle est.",
+		"lead": "{@app} peut mesurer la frappe, sur l’ordinateur même. La mesure reste éteinte tant que personne ne l’active.",
+		"live": {
+			"kicker": "À essayer ici",
+			"title": "Les vraies fenêtres, sur des données d’exemple.",
+			"lead": "Ce sont les deux tableaux de bord de l’application, et non des images. La période se change, les onglets s’ouvrent et chaque mesure se cherche.",
+			"name": "Le tableau de bord ouvert",
+			"typing": "Ouvrir le tableau de bord de frappe",
+			"apps": "Ouvrir le temps par application",
+			"loading": "Chargement…",
+			"opened": "Le tableau de bord est ouvert plus bas.",
+			"failed": "Le tableau de bord n’a pas pu être chargé. Il faut vérifier la connexion, puis réessayer.",
+			"noscript": "Les tableaux de bord demandent JavaScript. Pas le texte plus bas.",
+			"note": "La personne, le texte et les chiffres sont inventés. Quelques boutons ont besoin de l’application et ne font rien ici."
+		},
+		"measures": {
+			"kicker": "Ce qui est mesuré",
+			"title": "D’une seule touche à une journée entière.",
+			"items": {
+				"speed": {
+					"title": "La vitesse",
+					"text": "Les mots par minute, jour par jour et application par application. Avec les records et la plus longue série de jours."
+				},
+				"errors": {
+					"title": "Les erreurs",
+					"text": "La part des touches corrigées, les paires de touches les plus souvent ratées et le temps que coûte chaque faute."
+				},
+				"fingers": {
+					"title": "Les doigts",
+					"text": "La charge et la distance de chaque doigt, sur un dessin du clavier. Les enchaînements pénibles et les longues séances sont comptés."
+				},
+				"saved": {
+					"title": "Ce qui n’a pas été tapé",
+					"text": "Les touches et le temps économisés par les abréviations et l’IA locale, et les abréviations oubliées."
+				},
+				"sequences": {
+					"title": "Les mots les plus tapés",
+					"text": "Des tableaux de caractères, de suites de touches, de mots et de raccourcis, à trier librement."
+				},
+				"apps": {
+					"title": "Les journées",
+					"text": "Le temps passé dans chaque application, par heure et par catégorie, et le nombre de passages de l’une à l’autre."
+				}
+			},
+			"widget": "Pendant la frappe, une petite fenêtre flottante peut afficher la vitesse. Sa place, sa taille et ses couleurs se choisissent."
+		},
+		"privacy": {
+			"kicker": "Confidentialité",
+			"title": "Ce qui est tapé ne regarde personne d’autre.",
+			"items": {
+				"off": {
+					"title": "Éteintes par défaut",
+					"text": "Rien n’est mesuré avant d’activer les statistiques dans le menu."
+				},
+				"local": {
+					"title": "Sur l’ordinateur",
+					"text": "Les mesures sont des fichiers sur le disque. L’application ne les envoie à personne."
+				},
+				"skipped": {
+					"title": "Les moments privés sont ignorés",
+					"text": "Les mots de passe, la navigation privée et les authentifications du système sont ignorés dès le départ. D’autres applications peuvent s’y ajouter."
+				},
+				"encrypted": {
+					"title": "Chiffrées, au choix",
+					"text": "Une option chiffre le texte tapé sur le disque. Il ne peut plus être relu : seuls les totaux restent."
 				}
 			}
 		}
@@ -1700,6 +2161,44 @@
 			"remove": {
 				"question": "Comment la retirer ?",
 				"answer": "Il suffit de choisir Désinstaller dans son menu. Elle dit où sont les données, puis demande s’il faut les garder ou les effacer."
+			}
+		}
+	},
+	"lab": {
+		"menu": "Outils du Lab",
+		"open_menu": "{tool} : ouvrir les outils du Lab",
+		"noscript": "Les outils du Lab demandent JavaScript. Tout ce qu’ils font reste dans le navigateur.",
+		"tools": {
+			"lab": "Éditer",
+			"labCompare": "Analyser",
+			"labTry": "Essayer",
+			"trainer": "{@trainer}"
+		},
+		"pages": {
+			"lab": {
+				"heading": "{@lab} : éditer une disposition",
+				"title": "{@lab} : un éditeur de dispositions de clavier gratuit, en ligne",
+				"description": "Créer une disposition de clavier ou en modifier une, voir sa note au fur et à mesure, et l’exporter pour Windows, macOS et Linux. Rien ne quitte le navigateur."
+			},
+			"labCompare": {
+				"heading": "{@lab} : analyser et comparer des dispositions",
+				"title": "Comparer des dispositions de clavier | {@lab}",
+				"description": "AZERTY, bépo, Dvorak, Colemak et bien d’autres, comparées sur du français, de l’anglais ou du code : paires d’un même doigt, roulements, distance, charge des doigts."
+			},
+			"labOptimize": {
+				"heading": "{@lab} : optimiser une disposition",
+				"title": "Optimiseur de disposition de clavier en ligne | {@lab}",
+				"description": "Le navigateur cherche la place des lettres la mieux notée sur un texte au choix, en gardant les touches et les raccourcis voulus."
+			},
+			"labTry": {
+				"heading": "{@lab} : essayer une disposition",
+				"title": "Essayer une disposition de clavier en ligne, sans l’installer | {@lab}",
+				"description": "Taper en {@layout}, bépo, Colemak, Dvorak ou toute autre disposition de la bibliothèque, dans la page, avec son propre clavier."
+			},
+			"trainer": {
+				"heading": "{@trainer}, l’entraînement à la frappe",
+				"title": "{@trainer} : s’entraîner à taper sur toutes les dispositions",
+				"description": "Apprendre à taper en {@layout}, en bépo, en AZERTY ou sur une autre disposition, avec des leçons qui suivent les touches difficiles. Gratuit, sans compte."
 			}
 		}
 	},

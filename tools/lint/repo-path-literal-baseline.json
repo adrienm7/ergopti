@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2202,
-		"total": 10364,
-		"slash": 8906,
-		"hop": 953,
+		"files": 2189,
+		"total": 10248,
+		"slash": 8792,
+		"hop": 951,
 		"piecewise": 466,
 		"backslash": 39
 	},
@@ -116,9 +116,6 @@
 		},
 		"apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/gestures/engine/sensitivity.lua": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/keyboard/engine/layers/script_chords.lua": {
 			"slash": 1
@@ -396,9 +393,6 @@
 		"apps/ergoptia/src/_shared/tests/corpus/tap_hold_migrations/cases.toml": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/workflows/validation_vectors.json": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/_shared/tests/lua/core/hotpath_segments_contract.lua": {
 			"slash": 1
 		},
@@ -590,15 +584,6 @@
 		},
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"slash": 3
-		},
-		"apps/ergoptia/src/linux/gestures/engine/manager.lua": {
-			"slash": 3
-		},
-		"apps/ergoptia/src/linux/gestures/engine/mt_decoder.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/gestures/engine/tap_detector.lua": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/linux/install/ergopti-hotstrings": {
 			"slash": 1
@@ -986,9 +971,6 @@
 		"apps/ergoptia/src/macos/diagnostics/engine/field_run/field_run.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/gestures/engine/actions.lua": {
-			"slash": 2
-		},
 		"apps/ergoptia/src/macos/hotstrings/ui/hotstring_editor/init.lua": {
 			"slash": 1
 		},
@@ -1037,9 +1019,6 @@
 		"apps/ergoptia/src/macos/menu/ui/transactions/global_scope.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/metrics/ui/menu/metrics.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/metrics/ui/wpm/widget.lua": {
 			"slash": 1
 		},
@@ -1071,12 +1050,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/pyproject.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/mouse_control.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/text.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/shortcuts/engine/keyboard_shortcuts.lua": {
@@ -1421,18 +1394,6 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/field_check/network_check.ahk": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/gestures/adapters/precision_touchpad_registry.toml": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/gestures/adapters/raw_touchpad.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/actions.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/config.ahk": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"slash": 3
 		},
@@ -1524,9 +1485,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/windows/settings/engine/migration/migrate.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/adapters/mouse_control.ahk": {
 			"slash": 2
 		},
 		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.c": {
@@ -1788,9 +1746,6 @@
 		"apps/ergoptia/src/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration_receiving.ahk": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/tests/unit/test_updater.ahk": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_staging_transport.ahk": {
 			"slash": 1
 		},
@@ -1971,6 +1926,21 @@
 		"packages/analysis/optimizer/src/common/optimizer_core.js": {
 			"slash": 2
 		},
+		"packages/features/actions/src/macos/adapters/mouse_control.lua": {
+			"slash": 1
+		},
+		"packages/features/actions/src/macos/engine/actions.lua": {
+			"slash": 2
+		},
+		"packages/features/actions/src/macos/engine/shortcuts/text.lua": {
+			"slash": 1
+		},
+		"packages/features/actions/src/windows/adapters/mouse_control.ahk": {
+			"slash": 2
+		},
+		"packages/features/actions/src/windows/engine/actions.ahk": {
+			"slash": 1
+		},
 		"packages/features/apps/catalog/common/app_cloner/families.json": {
 			"slash": 1
 		},
@@ -2041,6 +2011,27 @@
 			"slash": 2
 		},
 		"packages/features/dictionary/src/common/engine/store.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/common/sensitivity.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/linux/engine/manager.lua": {
+			"slash": 3
+		},
+		"packages/features/gestures/src/linux/engine/mt_decoder.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/linux/engine/tap_detector.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/windows/adapters/precision_touchpad_registry.toml": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/windows/adapters/raw_touchpad.ahk": {
+			"slash": 1
+		},
+		"packages/features/gestures/src/windows/engine/config.ahk": {
 			"slash": 1
 		},
 		"packages/features/hotstrings/catalog/common/catalogue/collision_allowlist.json": {
@@ -2165,6 +2156,9 @@
 		},
 		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
 			"slash": 2
+		},
+		"packages/features/workflows/tests/common/unit/validation_vectors.json": {
+			"slash": 1
 		},
 		"packages/layout/editor/src/common/layer_editor/layer_model.js": {
 			"slash": 1
@@ -2565,7 +2559,7 @@
 		"tools/audit/structure/edits.cjs": {
 			"hop": 2,
 			"piecewise": 2,
-			"slash": 139
+			"slash": 138
 		},
 		"tools/audit/structure/plan.cjs": {
 			"hop": 1,
@@ -2967,9 +2961,6 @@
 		"tools/build/write_build_stamp.sh": {
 			"slash": 6
 		},
-		"tools/ci/ci-stage-status.cjs": {
-			"slash": 1
-		},
 		"tools/ci/dev-release-qualification.cjs": {
 			"hop": 5,
 			"slash": 12
@@ -3015,19 +3006,13 @@
 		"tools/ci/run-windows-key-combination-cohorts.cjs": {
 			"slash": 14
 		},
-		"tools/ci/run-windows-updater-original-diagnostic-cohort.cjs": {
-			"slash": 1
-		},
-		"tools/ci/seal-windows-updater-original-source.cjs": {
-			"slash": 24
-		},
 		"tools/ci/shipped-av-surface.cjs": {
 			"hop": 1,
 			"piecewise": 4,
 			"slash": 5
 		},
 		"tools/ci/shipped-av-surface.json": {
-			"slash": 6
+			"slash": 5
 		},
 		"tools/ci/site-deploy-admission.cjs": {
 			"slash": 2
@@ -3060,24 +3045,12 @@
 		"tools/ci/windows-test-replay.cjs": {
 			"slash": 2
 		},
-		"tools/ci/windows-updater-original-diagnostic-cohort-inputs.json": {
-			"slash": 21
-		},
-		"tools/ci/windows-updater-original-label-oracle.json": {
-			"slash": 2
-		},
-		"tools/ci/windows-updater-original-source.cjs": {
-			"slash": 17
-		},
-		"tools/ci/windows-updater-sdk-auth.cjs": {
-			"slash": 1
-		},
 		"tools/ci/workflow-path-filters.json": {
 			"slash": 1
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/codegen/codegen-adapter-errors.cjs": {
 			"slash": 1
@@ -3451,9 +3424,6 @@
 		"tools/dev/rank-graded-costs.cjs": {
 			"slash": 2
 		},
-		"tools/dev/recompile-applescripts.py": {
-			"slash": 1
-		},
 		"tools/dev/regen-staged.cjs": {
 			"hop": 1,
 			"slash": 6
@@ -3605,7 +3575,7 @@
 			"slash": 1
 		},
 		"tools/diagnostics/item36_xctest_evidence.cjs": {
-			"slash": 8
+			"slash": 7
 		},
 		"tools/diagnostics/keystats_startup_replay_test.py": {
 			"hop": 1,
@@ -3615,7 +3585,7 @@
 			"slash": 1
 		},
 		"tools/diagnostics/lease_silence_xctest_evidence.cjs": {
-			"slash": 10
+			"slash": 9
 		},
 		"tools/diagnostics/macos-release-launch.py": {
 			"hop": 1,
@@ -3798,7 +3768,7 @@
 			"slash": 8
 		},
 		"tools/diagnostics/native_pac_source_evidence.cjs": {
-			"slash": 6
+			"slash": 5
 		},
 		"tools/diagnostics/notepad-callers.ps1": {
 			"slash": 2
@@ -3842,7 +3812,7 @@
 			"slash": 2
 		},
 		"tools/diagnostics/sdk_permission_xctest_evidence.cjs": {
-			"slash": 7
+			"slash": 6
 		},
 		"tools/diagnostics/test_number_row_current_network_companion.py": {
 			"slash": 7
@@ -4344,9 +4314,6 @@
 		"tools/test/lib/linux-private-runtime-fixture.cjs": {
 			"slash": 2
 		},
-		"tools/test/lib/locale-set.cjs": {
-			"hop": 1
-		},
 		"tools/test/lib/page-images.cjs": {
 			"slash": 1
 		},
@@ -4686,7 +4653,7 @@
 			"slash": 2
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"slash": 221
+			"slash": 207
 		},
 		"tools/test/structure-folder-bounds-ledger.json": {
 			"slash": 2
@@ -5010,7 +4977,7 @@
 		},
 		"tools/test/test-ci-pipeline-wiring.cjs": {
 			"backslash": 2,
-			"hop": 9,
+			"hop": 8,
 			"slash": 124
 		},
 		"tools/test/test-ci-pipeline.cjs": {
@@ -5019,9 +4986,6 @@
 		"tools/test/test-ci-release-reruns.cjs": {
 			"hop": 1,
 			"slash": 68
-		},
-		"tools/test/test-ci-stage-status.cjs": {
-			"slash": 3
 		},
 		"tools/test/test-click-lock-fix.cjs": {
 			"slash": 2
@@ -5627,7 +5591,7 @@
 			"piecewise": 1
 		},
 		"tools/test/test-layout-comparer-page.cjs": {
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-layout-composer-model.cjs": {
 			"hop": 1,
@@ -5947,7 +5911,7 @@
 		},
 		"tools/test/test-linux-xi2-cookie-ci-contract.cjs": {
 			"hop": 1,
-			"slash": 18
+			"slash": 17
 		},
 		"tools/test/test-llm-backend-brands-single-source.cjs": {
 			"hop": 1,
@@ -6094,7 +6058,7 @@
 			"slash": 4
 		},
 		"tools/test/test-macos-field-run-contract.cjs": {
-			"slash": 39
+			"slash": 38
 		},
 		"tools/test/test-macos-guardian-signature-flags.cjs": {
 			"hop": 1
@@ -7308,9 +7272,6 @@
 		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"hop": 1,
 			"slash": 1
-		},
-		"tools/test/test-windows-updater-original-source.cjs": {
-			"slash": 17
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {
 			"hop": 1,

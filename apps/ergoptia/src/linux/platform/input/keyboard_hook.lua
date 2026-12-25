@@ -53,7 +53,7 @@ local RuntimeGuard = require("core.lifecycle.engine.runtime_guard")
 -- compatibility but supplies no evidence that these authority exports are original.
 local original_reader_load = package.loaded["platform.input.evdev_reader"] == nil
 local EvdevReader = require("platform.input.evdev_reader")
-local INPUT_READER_PORT_NAMES = { "capture_event", "event_view", "event_current", "source_current", "reconcile_sources",
+local INPUT_READER_PORT_NAMES = { "capture_event", "event_view", "event_current", "retain_event", "source_current", "reconcile_sources",
 	"capture_source_owner", "source_owner_current", "retire_source", "open", "close", "grab", "ungrab", "event_capabilities", "use_ffi_backend", "_set_backend", "_reset_backend" }
 local _input_reader_ports = {}
 for _, name in ipairs(INPUT_READER_PORT_NAMES) do
@@ -66,6 +66,7 @@ local Perf = require("core.logger.engine.perf_counters")
 local InputEvent = require("platform.input.event")
 local XkbCapture = require("layouts.adapters.xkb_capture")
 local ModifierBroker = require("platform.input.modifier_broker")
+local _home_row = require("platform.input.home_row_stage")
 local installed_output_broker = ModifierBroker.for_channel
 local INPUT_OUTPUT_PORT_NAMES = { "capture_output", "capture_output_observer", "output_view", "acquire_transaction", "transaction_view", "transaction_current",
 	"transaction_emit", "dispatch_transaction", "commit_transaction", "retire_transaction", "close_owned" }
@@ -1255,6 +1256,9 @@ end
 --- @param ev table A decoded event.
 --- @return number
 local function _event_time_ms(ev)
+	-- An event the home row stage held back keeps its time and moves no clock.
+	local struck_at = _home_row.struck_at(ev)
+	if struck_at then return struck_at end
 	local at_ms
 	if type(ev.timestamp_us) == "number" and ev.timestamp_us > 0 then
 		at_ms = ev.timestamp_us / 1000
@@ -2489,6 +2493,15 @@ local function _dispatch_event(ev, source)
 	if _sync_dropped[source] then return end
 	if ev.type ~= EVDEV_TYPE_KEY then return LayerPointer.relay_tilt(ev, source) end
 
+	-- The home row before everything, what a key is down on included: a key it
+	-- holds back goes down for the driver when it is let go.
+	if _intercept and not ev.remapped and _home_row.active() then
+		local at_ms = _event_time_ms(ev)
+		_tick_remapper(at_ms)
+		if not _running or _home_row.take(ev, source, at_ms,
+			_remapper and _remapper.key_code and _remapper:key_code(ev.code, source) or ev.code) then return end
+	end
+
 	-- Tap-holds first: what the engine hands back is dispatched as if the user
 	-- had pressed it, so the modifier state, the hotstring buffer and the
 	-- virtual keyboard all see one consistent stream.
@@ -2737,6 +2750,7 @@ local function _remapper_batch_current(exact, generation, output)
 end
 
 _release_remapped = function()
+	_home_row.release_all()
 	if _retired_input_context then
 		if not _settle_retired_input(_retired_input_context) then return false end
 		_retired_input_context = nil
@@ -3015,6 +3029,7 @@ local function _dispatch_pointer(ev, slot)
 	if ev.type == EVDEV_TYPE_KEY and ev.code >= 1 and not pointer_key then
 		-- A mouse may also expose keyboard/media keys on the same node. Those
 		-- keys reach the desktop and count as activity for a held tap-hold.
+		_home_row.pointer()
 		if _remapper then
 			_remapper:activity()
 			local at_ms = _event_clock_now_ms(); if at_ms then _tick_remapper(at_ms) end
@@ -3024,6 +3039,7 @@ local function _dispatch_pointer(ev, slot)
 		-- and so does the release of one, as on Windows (hook_dispatcher's
 		-- _OnLUp ... _OnX2Up): a click begun before the tap ends inside it.
 		-- A finger landing on a touchpad (BTN_TOUCH, BTN_TOOL_*) is neither.
+		if InputEvent.is_pointer_button(ev.code) then _home_row.pointer() end
 		if _remapper and InputEvent.is_pointer_button(ev.code) and ev.value ~= InputEvent.VALUE_REPEAT then
 			_remapper:activity()
 			local at_ms=_event_clock_now_ms(); if at_ms then _tick_remapper(at_ms) end
@@ -3053,11 +3069,12 @@ local function _dispatch_pointer(ev, slot)
 			if not _running or _capture_session ~= session then return end
 			_call_callback("pointer callback", _on_click, ev.code)
 		end
-	elseif ev.type == InputEvent.EV_REL and InputEvent.REL_WHEEL_AXES[ev.code] and _remapper then
+	elseif ev.type == InputEvent.EV_REL and InputEvent.REL_WHEEL_AXES[ev.code] and (_remapper or _home_row.active()) then
+		_home_row.pointer()
 		-- So does a wheel turn: Ctrl+wheel must not paste on release. Only the
 		-- wheel, as on Windows and macOS: every EV_REL used to count, so a hand
 		-- that merely moved the mouse while tapping CapsLock typed no Enter.
-		_remapper:activity()
+		if _remapper then _remapper:activity() end
 		local at_ms=_event_clock_now_ms(); if at_ms then _tick_remapper(at_ms) end
 	end
 	if not _running or _capture_session ~= session then return end
@@ -3306,7 +3323,10 @@ function LayerPointer.pump_once()
 	-- and read after it came out under the hold.
 	if drained and _running then
 		local now_ms = _event_clock_now_ms()
-		if now_ms then _tick_remapper(now_ms) end
+		if now_ms then
+			_home_row.tick(now_ms)
+			_tick_remapper(now_ms)
+		end
 	end
 end
 
@@ -5079,6 +5099,25 @@ function M.set_remapper(engine, on_tap)
 	_on_tap = type(on_tap) == "function" and on_tap or nil
 	_number_row.construct()
 	return true
+end
+
+--- Installs (or removes, with nil) the home row modifiers. They stand in front
+--- of the tap-hold engine: what they hold back reaches it once decided.
+--- @param settings table|nil home_row_settings.machine's, its keys in evdev codes.
+--- @param trace function|nil trace(key, became, why, waited_ms) at each decision.
+function M.set_home_row(settings, trace)
+	_home_row.set(settings, {
+		dispatch = function(event, source) return _dispatch_event(event, source or _device) end,
+		layer_active = function() return _remapper ~= nil and (_remapper.layer_depth or 0) > 0 end,
+		-- A typing key still undecided decides by the order of the letters after it.
+		modifier_held = function()
+			return next(M.held_modifiers()) ~= nil or (_remapper ~= nil and _remapper.undecided ~= nil)
+		end,
+		now_ms = function() return _event_clock_now_ms() or 0 end, trace = trace,
+		retain = function(event, held)
+			if _event_receipts[event] then _input_reader_ports.retain_event(_event_receipts[event], held) end
+		end,
+	})
 end
 
 --- Releases every key the tap-hold engine holds (pause, feature switch).

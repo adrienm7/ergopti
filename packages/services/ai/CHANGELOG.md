@@ -2,6 +2,6 @@
 
 # @ergopti/ai
 
-## Unreleased
+## 0.1.0
 
-- Created from the ai folders of the app tree; the AI menus and windows stay in the app.
+- First version: the providers, the local servers and the open models, with their memory needs.

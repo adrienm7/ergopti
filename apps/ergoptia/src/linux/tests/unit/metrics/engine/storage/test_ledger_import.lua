@@ -14,10 +14,9 @@
 local helpers = require("tests.helpers")
 local it = helpers.it
 
-local HAS_SQLITE = (function()
-	local status = os.execute("command -v sqlite3 >/dev/null 2>&1")
-	return status == true or status == 0
-end)()
+local Store = require("tests.support.metrics.ledger_store")
+local HAS_SQLITE = Store.available
+local sqlite, schema_sql = Store.sqlite, Store.schema_sql
 
 local Import = require("metrics.engine.ledger_import")
 local Rebuild = require("metrics.engine.ledger_rebuild")
@@ -37,27 +36,6 @@ local function shared_sql(name)
 	local text = handle:read("*a")
 	handle:close()
 	return text
-end
-
-local function schema_sql()
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/metrics/data/db/schema.sql", "rb"))
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
-
-local function sqlite(db, script)
-	local input = os.tmpname()
-	local handle = assert(io.open(input, "wb"))
-	handle:write(script)
-	handle:close()
-	local pipe = assert(io.popen("sqlite3 -bail -noheader " .. quote(db) .. " < " .. quote(input) .. " 2>&1; echo \"#$?\""))
-	local output = pipe:read("*a")
-	pipe:close()
-	os.remove(input)
-	local body, status = output:match("^(.*)#(%d+)\n$")
-	if status ~= "0" then return nil, body end
-	return body
 end
 
 local function write(path, text, mode)
@@ -104,9 +82,10 @@ local function fixture(options)
 			rebuild_calls = rebuild_calls + 1
 			if options.rebuild_fails and rebuild_calls == 1 then error("simulated rebuild failure") end
 			return Rebuild.render({ store = store, device_id = device_id, schema = schema,
-				decrypt = function(value) return value end,
+				decrypt = function(value) return options.decrypt and options.decrypt(value) or value end,
 				statement = require("metrics.engine.journal.sqlite_writer").derived_statement })
 		end,
+		readable_keys = function() return options.keys or "" end,
 		now_ts = function() return "2026-11-06 10:00:00.000" end,
 		logger = { info = function() end, debug = function() end,
 			warn = function(_, fmt, ...) warnings[#warnings + 1] = string.format(fmt, ...) end },
@@ -411,6 +390,29 @@ helpers.describe("Linux foreign metrics ledger import", function()
 		helpers.assert_eq(scalar(f.db, "SELECT count(*) FROM agg_app_day WHERE date='2026-11-05';"), "0")
 		helpers.assert_eq(scalar(f.db, "SELECT count(*) FROM events_app_switch WHERE device_id='" .. FOREIGN .. "';"), "1",
 			"a row after the tombstone must survive")
+	end)
+
+	it("linux-import-sealed-rows: a row no key opens hides nothing else, and is read again once a key is added", function()
+		local options = { keys = "aaaa" }
+		options.decrypt = function(value)
+			if value ~= "sealed" then return value end
+			return options.keys:find("bbbb", 1, true) and EVENTS or ""
+		end
+		local f = fixture(options)
+		write(f.ledger, HEADER .. batch(typing(1, EVENTS), typing(2, "sealed")))
+		drain(f)
+		local count = "SELECT c FROM ngram_chars WHERE token='h';"
+		helpers.assert_eq(scalar(f.db, count), "1", "the readable row counts")
+		helpers.assert_eq(scalar(f.db, "SELECT value FROM meta WHERE key LIKE 'linux_ledger_unread:%';"), "aaaa")
+		helpers.assert_eq(#f.warnings, 1)
+		assert(f.importer:reread())
+		drain(f)
+		helpers.assert_eq(#f.warnings, 1, "the same keys are not tried twice")
+		options.keys = "aaaa,bbbb"
+		assert(f.importer:reread())
+		drain(f)
+		helpers.assert_eq(scalar(f.db, count), "2")
+		helpers.assert_eq(scalar(f.db, "SELECT count(*) FROM meta WHERE key LIKE 'linux_ledger_unread:%';"), "0")
 	end)
 
 	it("linux-import-purge-from-sibling: a sibling's tombstone purges every device, Linux rows in UTC", function()

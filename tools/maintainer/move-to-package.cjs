@@ -12,7 +12,8 @@
  *               the reason of a module nothing compares with, and `edits`, the
  *               replacements in the files that name a moved one by its place in
  *               the repository (a generator, a test), applied after the move;
- *               `needs` names the package another branch must bring first;
+ *               `formats` adds to the register entry of a catalogue file, such
+ *               as `data_keys`, and `needs` names the package another branch must bring first;
  *   README.md   a new package's README;
  *   README.fr.md  its French page, whose prints are written here;
  *   competitors.json  for a user-facing package (manifest/competitors.schema.json),
@@ -51,6 +52,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const toml = require('smol-toml');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const modules = require('../lib/modules.cjs');
@@ -74,6 +76,8 @@ const {
 	refuseIgnored,
 	refuseStrangers,
 	refuseWritten,
+	offerModule,
+	registerFormats,
 	withoutMounted
 } = require('../lib/package-move.cjs');
 const { readmeParts } = require('../lib/site-content.cjs');
@@ -92,6 +96,12 @@ const RATCHETS = Object.freeze(['test-repo-path-literals.cjs', 'test-product-nam
 const CODE_DIR = 'src';
 /** Counted where the application holds the file, its mount, so a move leaves it alone. */
 const MOUNT_BASELINE = 'hex-literal-baseline.json';
+/** The issue form a contributor names a module in. */
+const CONTRIBUTOR_FORM = Object.freeze(['ISSUE_TEMPLATE', 'contributor_task.yml']);
+/** The register of versioned formats, the shapes recorded for it and its gate. */
+const FORMATS_REL = 'manifest/formats.json';
+const SHAPES_REL = 'manifest/format-shapes.json';
+const FORMATS_GATE = repoPaths.abs('tools.test', 'test-format-versions.cjs');
 /** Where the repository's owner and name are written, and the branch links read. */
 const REPOSITORY_FILE = Object.freeze(['updater', 'data', 'defaults.json']);
 const DEV_BRANCH = 'dev';
@@ -308,6 +318,10 @@ function applyChanges(move) {
 		edit(repoPaths.rel('tools.lib', 'competitors.cjs'), (text) =>
 			declareInternal(text, path.posix.basename(move.dir), move.internal)
 		);
+	if (move.module)
+		edit(repoPaths.rel('github', ...CONTRIBUTOR_FORM), (text) =>
+			offerModule(text, path.posix.basename(move.dir))
+		);
 	for (const { file, replace } of move.edits ?? []) {
 		const target = repoPaths.expand(file);
 		// @{id} is the place of a path id, where the text spells it whole.
@@ -315,6 +329,24 @@ function applyChanges(move) {
 		edit(target, (text) => editText(text, texts, target));
 	}
 	return edited;
+}
+
+/**
+ * Enters the moved data files in the register of versioned formats.
+ * @param {object} move The move.
+ * @param {{from: string, to: string}[]} files The file moves.
+ * @returns {string[]} The register and its record, when they changed.
+ */
+function enterFormats(move, files) {
+	const register = JSON.parse(fs.readFileSync(path.join(ROOT, FORMATS_REL), 'utf8'));
+	const read = (file) => {
+		const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+		return file.endsWith('.toml') ? toml.parse(text) : JSON.parse(text);
+	};
+	const next = registerFormats(register, files, move, read);
+	if (!next) return [];
+	writeJson(FORMATS_REL, next);
+	return [FORMATS_REL, SHAPES_REL];
 }
 
 /**
@@ -426,7 +458,8 @@ function main(argv) {
 		repoPaths.MANIFEST_REL,
 		...(move.module ? writeModuleFiles(move, prepared) : []),
 		...followReferences(move, files, tracked),
-		...applyChanges(move)
+		...applyChanges(move),
+		...enterFormats(move, files)
 	];
 	const prettier = require.resolve('prettier/bin/prettier.cjs');
 	run(process.execPath, [
@@ -438,6 +471,7 @@ function main(argv) {
 	]);
 	// A new page, or one whose two languages the prepared edits changed together.
 	if (written.includes(`${move.dir}/${FRENCH_README}`)) tieFrenchPage(move.dir);
+	if (written.includes(FORMATS_REL)) run(process.execPath, [FORMATS_GATE, '--record']);
 	const outputs = regenerate();
 	const preparedRel = path.relative(ROOT, prepared).split(path.sep).join('/');
 	fs.rmSync(prepared, { recursive: true });

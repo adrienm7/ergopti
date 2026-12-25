@@ -346,6 +346,22 @@ TestLT_AltGrEuroKey() {
 Test("ALTGR_NUMBER_ROW: SC029 (euro/currency) entry is present and callable",
 	TestLT_AltGrEuroKey)
 
+TestLT_DeadKeyOutputs() {
+	Umlaut := Map(" ", "¨", "a", "ä")
+	Joined(Texts) {
+		Out := ""
+		for Text in Texts
+			Out .= "[" . Text . "]"
+		return Out
+	}
+	AssertEqual("[ä]", Joined(DeadKeyOutputs(Umlaut, "a")), "a key it combines with")
+	AssertEqual("[¨][q]", Joined(DeadKeyOutputs(Umlaut, "q")), "another key keeps the dead key's own character, first")
+	AssertEqual("[¨]", Joined(DeadKeyOutputs(Umlaut, " ")), "Space types it alone")
+	AssertEqual("[q]", Joined(DeadKeyOutputs(Map("a", "ä"), "q")), "a dead key without a character of its own")
+}
+Test("dead key: a key it does not combine with is typed after its own character (deadkey-unmapped-absorbs-base-char)",
+	TestLT_DeadKeyOutputs)
+
 TestLT_AltGrSuperscriptRow() {
 	for SC in ["SC002", "SC003", "SC004", "SC005", "SC006",
 	              "SC007", "SC008", "SC009", "SC00A", "SC00B"] {

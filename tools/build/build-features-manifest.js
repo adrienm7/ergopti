@@ -32,7 +32,6 @@ import scopeMetadata from '../lib/configuration-scopes.cjs';
 import configKeys from '../lib/_generated/config_keys.cjs';
 import ConfigTemplate from '../lib/config-template-projection.cjs';
 import familyRule from '../lib/feature-family-rule.cjs';
-import luaText from '../lib/lua-literal.cjs';
 
 const { KEY } = configKeys;
 const { familyRuleViolations, NEUTRAL_VALUES } = familyRule;
@@ -513,6 +512,36 @@ function renderAhkManifest(manifest, sections, features) {
 // ========================================
 // ========================================
 
+function luaEscapeString(s) {
+	return String(s)
+		.replace(/\\/g, '\\\\')
+		.replace(/"/g, '\\"')
+		.replace(/\r/g, '\\r')
+		.replace(/\n/g, '\\n')
+		.replace(/\t/g, '\\t');
+}
+
+// Renders a JS value as an inline Lua literal (objects and arrays stay on one
+// line). loadfile parses inline tables identically to multi-line ones, so this
+// only affects the committed file's size/readability, never the resolved data.
+function luaLiteral(value) {
+	if (value === null || value === undefined) return 'nil';
+	if (typeof value === 'boolean') return value ? 'true' : 'false';
+	if (typeof value === 'number') return String(value);
+	if (typeof value === 'string') return `"${luaEscapeString(value)}"`;
+	if (Array.isArray(value)) {
+		return `{ ${value.map((v) => luaLiteral(v)).join(', ')} }`;
+	}
+	if (typeof value === 'object') {
+		const entries = Object.entries(value).map(([k, v]) => {
+			const keyLit = /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(k) ? k : `["${luaEscapeString(k)}"]`;
+			return `${keyLit} = ${luaLiteral(v)}`;
+		});
+		return `{ ${entries.join(', ')} }`;
+	}
+	throw new Error(`cannot represent ${typeof value} in Lua literal`);
+}
+
 /**
  * The manifest row one Lua driver sees for a feature.
  * @param {object} f Flattened feature.
@@ -589,15 +618,15 @@ function renderLuaManifest(manifest, sections, features, platform) {
 	lines.push('');
 	lines.push('local M = {}');
 	lines.push('');
-	lines.push(`M.version = ${luaText.luaLiteral(model.version)}`);
+	lines.push(`M.version = ${luaLiteral(model.version)}`);
 	lines.push('');
-	lines.push(`M.section_order = ${luaText.luaLiteral(model.section_order)}`);
-	lines.push(`M.scopes = ${luaText.luaLiteral(model.scopes)}`);
+	lines.push(`M.section_order = ${luaLiteral(model.section_order)}`);
+	lines.push(`M.scopes = ${luaLiteral(model.scopes)}`);
 	lines.push('');
 	lines.push('M.sections = {');
 	for (const s of model.sections) {
 		const { path, ...meta } = s;
-		lines.push(`\t["${luaText.luaEscapeString(path)}"] = ${luaText.luaLiteral(meta)},`);
+		lines.push(`\t["${luaEscapeString(path)}"] = ${luaLiteral(meta)},`);
 	}
 	lines.push('}');
 	lines.push('');
@@ -625,7 +654,7 @@ function renderLuaManifest(manifest, sections, features, platform) {
 // depth-based) still walk each block correctly.
 function pushLuaRow(lines, row) {
 	const fields = Object.entries(row)
-		.map(([k, v]) => `${k} = ${luaText.luaLiteral(v)}`)
+		.map(([k, v]) => `${k} = ${luaLiteral(v)}`)
 		.join(', ');
 	lines.push('\t{');
 	lines.push(`\t\t${fields},`);
@@ -683,12 +712,12 @@ function renderSharedLuaData(manifest, sections, features) {
 	lines.push('');
 	lines.push('local M = {}');
 	lines.push('');
-	lines.push(`M.version = ${luaText.luaLiteral(manifest.manifest.version)}`);
+	lines.push(`M.version = ${luaLiteral(manifest.manifest.version)}`);
 	lines.push('');
 	lines.push(
-		`M.section_order = ${luaText.luaLiteral((manifest.sections && manifest.sections.order) || [])}`
+		`M.section_order = ${luaLiteral((manifest.sections && manifest.sections.order) || [])}`
 	);
-	lines.push(`M.scopes = ${luaText.luaLiteral(manifest.scopes)}`);
+	lines.push(`M.scopes = ${luaLiteral(manifest.scopes)}`);
 	lines.push('');
 	lines.push('M.sections = {');
 	for (const s of sections) {
@@ -697,7 +726,7 @@ function renderSharedLuaData(manifest, sections, features) {
 			platforms: s.platforms,
 			subsections: s.subsections
 		};
-		lines.push(`\t["${luaText.luaEscapeString(s.path)}"] = ${luaText.luaLiteral(meta)},`);
+		lines.push(`\t["${luaEscapeString(s.path)}"] = ${luaLiteral(meta)},`);
 	}
 	lines.push('}');
 	lines.push('');

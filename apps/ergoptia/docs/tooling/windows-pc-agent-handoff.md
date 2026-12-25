@@ -207,7 +207,7 @@ readable through `archive/2026-10-31/<branch>`. Then:
   `hs` (`run_apple_shortcut`, macOS only) in `actions.toml`
   (`feat/actions-command-path-shortcut`). Their Windows half, under
   AutoHotkey: (1) `run_command` (kind `command`, versioned JSON pinned by
-  `_shared/tests/corpus/action_parameters/user_action_vectors.json`): run the
+  `packages/features/actions/tests/common/unit/parameters/user_action_vectors.json`): run the
   line with `cmd.exe /d /s /c` (or PowerShell, decide and document) hidden,
   bounded by `[gestures] run_command_timeout_ms` and
   `[limits] user_action_output_bytes`, exit code logged, first stderr line
@@ -419,10 +419,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   `test_buffer_snapshot_publication_owner.ahk`, and the `[keylogger]` section
   of `windows/tests/unit/core/text/toml/test_reader_publication.ahk`. Rename
   to `keystats` unless `[keylogger]` there pins a real retired section a
-  migration still reads; then say so in a comment. The macOS-only leftover is
-  the compiled comment of `packages/features/apps/src/macos/Encryptor.app/Contents/Resources/Scripts/main.scpt`
-  (its `main.applescript` source already says keystats); it needs `osacompile`
-  on a Mac, not the PC.
+  migration still reads; then say so in a comment.
 - Config policy items 33 and 42 (Windows): the cleanup (`windows/settings/engine/migration/unused_keys.ahk`)
   still cannot offer bare root keys nor an unknown `[[x]]` generation, which the
   Lua engine does (`_shared/settings/engine/migration/unused_keys.lua`, pinned by
@@ -737,7 +734,7 @@ every row that misses an OS a localized `reason_<os>` (table in
 `packages/features/actions/catalog/README.md`). These Windows rows point at an equivalent
 today, but Windows could run them itself; each one is a row of `actions.toml`
 (add `ahk` to `platform`, drop its `reason_ahk`/`equivalent_ahk`) plus a handler
-in `windows/gestures/engine/actions.ahk`:
+in `packages/features/actions/src/windows/engine/actions.ahk`:
 
 - `home`, `end`, `page_up`, `page_down`: plain keystrokes (`emit_ahk_key`
   `Home`, `End`, `PgUp`, `PgDn`).

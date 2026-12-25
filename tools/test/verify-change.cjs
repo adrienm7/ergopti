@@ -38,6 +38,8 @@ const { requireCiEquivalentHost } = require('./lib/host-toolchain.cjs');
 const { ADDRESS_VARIABLE, hostJobs, startSlotServer } = require('./lib/job-slots.cjs');
 const { basePath, baselineContext, inDriver } = require('./lib/change-baseline.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
+const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
+const { runStaticFirst } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
@@ -1216,6 +1218,9 @@ function driverTestScope(files, changedText) {
 		for (const driver of drivers) {
 			const selected = tests.get(driver);
 			for (const test of readers.scanningTests(driver)) selected.add(test);
+			if (driver === 'windows')
+				for (const test of readers.testsExtracting(file, changedText?.(file) ?? ''))
+					selected.add(test);
 			for (const domain of fileDomains)
 				for (const test of featureTestsWithSupport(
 					driver,
@@ -1882,25 +1887,36 @@ function main() {
 		// Every gate that reads the scope file runs before runGates returns; only
 		// the background Lua suites, which do not read it, may still be running.
 		// A scoped run blocks only on the reds the change introduced.
-		const baseline = all
-			? null
-			: baselineContext({
-					root: REPO_ROOT,
-					baseRef: range ? range.split(/\.{2,3}/)[0] : 'HEAD',
-					ids: REPO_IDS,
-					driverOfGate: DRIVER_OF_GATE,
-					npmScriptOf: (gate, info) =>
-						gate === 'format' && info.changedOnly
-							? 'format:check:changed'
-							: GATE_COMMANDS[gate].npm,
-					runGateIn
-				});
-		// --fresh runs again what already passed on this commit; a full audit always does.
+		const openBaseline = () =>
+			all
+				? null
+				: baselineContext({
+						root: REPO_ROOT,
+						baseRef: range ? range.split(/\.{2,3}/)[0] : 'HEAD',
+						ids: REPO_IDS,
+						driverOfGate: DRIVER_OF_GATE,
+						npmScriptOf: (gate, info) =>
+							gate === 'format' && info.changedOnly
+								? 'format:check:changed'
+								: GATE_COMMANDS[gate].npm,
+						runGateIn
+					});
+		// --fresh runs again what already passed here; a full audit always does.
 		const evidence =
 			all || args.includes('--fresh')
 				? null
-				: Evidence.openEvidence({ root: REPO_ROOT, range, files });
-		const outcome = runGates(gates, changeGates, diagnose, baseline, evidence);
+				: Evidence.openEvidence({
+						root: REPO_ROOT,
+						range,
+						files,
+						carrierOf: (earlier) => createCarrier({ earlier, files, ...carriedSelection() })
+					});
+		const run = (selected) => runGates(selected, changeGates, diagnose, openBaseline(), evidence);
+		const outcome = runStaticFirst(gates, {
+			isKept: evidence !== null,
+			always: Features.alwaysCheckIds(loadFeatureContext().inventory),
+			run
+		});
 		return outcome instanceof Promise
 			? outcome.then((code) => passed(code, gates.keys()))
 			: passed(outcome, gates.keys());
@@ -1911,6 +1927,18 @@ function main() {
 		}
 	}
 }
+
+/** How carried-evidence.cjs asks what a commit's evidence still proves for HEAD. */
+const carriedSelection = () =>
+	selectionSince({
+		checks: loadFeatureContext().inventory.checks,
+		sourcesOf: checkSources,
+		ownerOf: (gate) => GATE_COMMANDS[gate]?.coveredBy,
+		changedFiles,
+		diffTextReader,
+		selectGates,
+		changeCheckIds
+	});
 
 /**
  * Prints the native CI lanes the pushed range will run, from the planner CI
@@ -2208,8 +2236,8 @@ function runGates(selected, changeGates, diagnose, baseline = null, evidence = n
 		release();
 		return INTERRUPTED_EXIT;
 	};
-	for (const [gate, count] of reused) {
-		console.log(`  ${gate}: ${count} unit(s) already passed on this exact commit; not run again`);
+	for (const [gate, words] of reused) {
+		console.log(`  ${gate}: ${words}; not run again`);
 		if (!gates.has(gate)) classifications.push({ gate, seconds: '0.0', kind: 'pass' });
 	}
 	for (const [gate, info] of gates) {

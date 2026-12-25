@@ -202,6 +202,38 @@ helpers.describe("core.fs.adapters.toml_cache: snapshot round-trip + invalidatio
 		end)
 	end)
 
+	-- The cache folder is writable by any program of the user, and a snapshot ran
+	-- as ordinary Lua with the driver's Accessibility rights.
+	helpers.it("(toml-cache-data-only) runs nothing a planted snapshot calls and refuses bytecode", function()
+		cur_mtime, cur_size = 1000.5, 4242
+		helpers.assert_true(cache.store(SRC, SAMPLE, assert(cache.capture_source(SRC))))
+		local path = snapshot_path(SRC)
+		local file = assert(io.open(path, "rb"))
+		local genuine = assert(file:read("*a")); assert(file:close())
+		helpers.assert_true(cache.load(SRC) ~= nil, "the genuine snapshot is served")
+		local function plant(content)
+			local out = assert(io.open(path, "wb")); assert(out:write(content)); assert(out:close())
+			_G.toml_cache_planted = nil
+			local loaded = cache.load(SRC)
+			local ran = rawget(_G, "toml_cache_planted")
+			_G.toml_cache_planted = nil
+			helpers.assert_nil(ran, "a planted snapshot reaches no global")
+			return loaded
+		end
+		plant("toml_cache_planted = true " .. genuine)
+		helpers.assert_nil(plant("_G.toml_cache_planted = true " .. genuine), "naming a global is a miss")
+		helpers.assert_nil(plant('os.execute("true") ' .. genuine), "so is calling the system")
+		helpers.assert_nil(plant(string.dump(assert(load(genuine)))), "bytecode is never loaded")
+	end)
+
+	helpers.it("keeps an infinite number without naming a global", function()
+		cur_mtime, cur_size = 1000.5, 4242
+		helpers.assert_true(cache.store(SRC, { up = math.huge, down = -math.huge }, assert(cache.capture_source(SRC))))
+		local loaded = assert(cache.load(SRC), "the snapshot is served")
+		helpers.assert_eq(loaded.up, math.huge)
+		helpers.assert_eq(loaded.down, -math.huge)
+	end)
+
 	helpers.it("is a no-op when the cache was never initialised", function()
 		local disabled = helpers.load_with_stubs("core.fs.adapters.toml_cache", { fs = fs_override })
 		-- init() not called → _cache_dir nil.

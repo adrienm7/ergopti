@@ -20,7 +20,10 @@
  *    a return to an earlier app).
  * 2. The list is closed and only names folders: each entry is still resolved by
  *    the fixed bundle identifier and compared with the live process.
- * 3. The capture module ships inside the app whose folder it checks, so it
+ * 3. The pinned runtime, not only the source, admits the app's folder: users
+ *    install the pin, and a runtime published before the rename knows the
+ *    former folder only. The rename therefore waits for the new pin.
+ * 4. The capture module ships inside the app whose folder it checks, so it
  *    accepts that app's folder only.
  * ==============================================================================
  */
@@ -43,6 +46,26 @@ const ENGINE_FOLDER = IDENTIFIERS.app.engine_bundle;
 // The folder of every app released before the engine took the application's name.
 const RENAMED_FOLDER = `${products.name('app', 'file_stem')}Engine.app`;
 const FORMER_FOLDER = 'Hammerspoon.app';
+// The first runtime revision (RUNTIME_REVISION, remap_runtime_publish.py) that admits RENAMED_FOLDER.
+const RENAMED_FOLDER_REVISION = 11;
+const PINNED_VERSION = JSON.parse(
+	fs.readFileSync(abs('ergoptia.macos', 'vendor/remap-runtime/manifest.json'), 'utf8')
+).runtime.version;
+
+/**
+ * Lists the engine folders a published runtime admits.
+ * @param {string} version Runtime version, `<upstream>-<app slug>.<revision>`.
+ * @returns {string[]} The folders.
+ */
+function admittedFolders(version) {
+	const revision = new RegExp(
+		String.raw`^\d+\.\d+\.\d+-${products.name('app', 'slug')}\.(\d+)$`
+	).exec(version);
+	assert.ok(revision, `the pinned runtime version ${version} has no revision this check can read`);
+	return Number(revision[1]) >= RENAMED_FOLDER_REVISION
+		? [RENAMED_FOLDER, FORMER_FOLDER]
+		: [FORMER_FOLDER];
+}
 
 const lineage = fs.readFileSync(LINEAGE, 'utf8');
 const declared = /std::array<const char\*, (\d+)> engine_folders\{([^}]*)\};/.exec(lineage);
@@ -57,6 +80,17 @@ assert.deepEqual(
 assert.ok(
 	folders.includes(ENGINE_FOLDER),
 	`the runtime would refuse the capture of this app, whose engine folder is ${ENGINE_FOLDER}`
+);
+
+assert.deepEqual(
+	admittedFolders(`16.3.0-${products.name('app', 'slug')}.${RENAMED_FOLDER_REVISION - 1}`),
+	[FORMER_FOLDER],
+	'a runtime published before the rename admits the former folder only'
+);
+assert.ok(
+	admittedFolders(PINNED_VERSION).includes(ENGINE_FOLDER),
+	`the pinned runtime ${PINNED_VERSION} refuses the capture of an app whose engine folder is ${ENGINE_FOLDER}, ` +
+		`so every tap-hold would stop: pin revision ${RENAMED_FOLDER_REVISION} or later first`
 );
 
 // Each folder goes through the identifier, the main executable and the live process path.

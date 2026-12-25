@@ -7,7 +7,8 @@
  * `npm run i18n:missing` prints the translator's work list of the shared
  * catalogue (the locales/ of the i18n package): per locale, the keys en.json
  * has and the locale lacks, the empty values, the values still equal to the
- * English source that the allowlist does not cover. Placeholder drift is not
+ * English source that the allowlist does not cover, or covers only as a pending
+ * translation (what new:locale-key writes). Placeholder drift is not
  * reported: test-locale-catalogue-complete.cjs records why that rule was
  * measured and rejected (a correct translation may drop a %s).
  *
@@ -30,6 +31,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
+const { PENDING } = require('../maintainer/scaffold-lib.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const LOCALES_REL = path.posix.join(repoPaths.rel('i18n.package'), 'locales');
@@ -40,15 +42,20 @@ const CATEGORIES = Object.freeze(['absent', 'empty', 'untranslated']);
 /**
  * Builds the work list of every locale.
  * @param {Map<string, Record<string, string>>} catalogues Locale code to catalogue.
- * @param {Record<string, {locales: string|string[]}>} allow The allowlist entries.
+ * @param {Record<string, {reason?: string, locales: string|string[]}>} allow The allowlist entries.
  * @returns {Record<string, Record<string, string[]>>} Locale to category to keys.
  */
 function missingTranslations(catalogues, allow) {
 	const reference = catalogues.get(REFERENCE);
 	if (!reference) throw new Error(`no ${REFERENCE} catalogue`);
+	// A pending entry keeps the shrink-only gate green; it is still work for a translator.
 	const listed = (key, code) => {
 		const entry = allow[key];
-		return entry !== undefined && (entry.locales === '*' || entry.locales.includes(code));
+		return (
+			entry !== undefined &&
+			entry.reason !== PENDING &&
+			(entry.locales === '*' || entry.locales.includes(code))
+		);
 	};
 	const report = {};
 	for (const [code, catalogue] of catalogues) {

@@ -22,12 +22,12 @@ _HotstringRegistryScope(Restore := 0) {
 	global HSE_PRIORITY_PACKAGE, HSE_PRIORITY_PERSONAL, HSE_Buffer, HSE_FinalNoOpPending, HSE_FinalNoOpFound
 	global HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_RegistryByLastChar, HSE_RegistryByGroup, HSE_DisabledGroups
 	global HSE_SeqCounter, HSE_RegistryGeneration, HSE_RuntimeDecisionGeneration, HSE_RegistryTransitionDepth, HSE_StarSpecs
-	global HSE_StarPrefixSetCI, HSE_StarPrefixSetCS, HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_MaxStarTriggerLen
+	global HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_MaxStarTriggerLen
 	global HSE_EndByTriggerCI, HSE_EndByTriggerCS, HSE_MaxEndTriggerLen, HSE_Suppressed, HSE_LastMatch
 	global HSE_LastEndChar, HSE_RepeatEnabled, HSE_IdleResetSeconds, HSE_ClickResetsWord, HSE_CascadeMaxArrows
 	global HSE_CASCADE_MIN_ARROWS, HSE_CASCADE_MAX_ARROWS, HSE_ArrowResetsWord, HSE_ShortcutResetsWord, HSE_TapHoldResetsWord
 	global HSE_PersonalInfoCombosEnabled, HSE_TypoNbspStripped
-	Names := ["HSE_MAX_BUFFER_LEN", "HSE_WORD_TERMINATORS", "HSE_RebuildInProgress", "HSE_CONSUMED_DELIMITERS", "HSE_PRIORITY_COMMON", "HSE_PRIORITY_PACKAGE", "HSE_PRIORITY_PERSONAL", "HSE_Buffer", "HSE_FinalNoOpPending", "HSE_FinalNoOpFound", "HSE_StartIsWordBoundary", "HSE_StartIsLineStart", "HSE_RegistryByLastChar", "HSE_RegistryByGroup", "HSE_DisabledGroups", "HSE_SeqCounter", "HSE_RegistryGeneration", "HSE_RuntimeDecisionGeneration", "HSE_RegistryTransitionDepth", "HSE_StarSpecs", "HSE_StarPrefixSetCI", "HSE_StarPrefixSetCS", "HSE_StarByTriggerCI", "HSE_StarByTriggerCS", "HSE_MaxStarTriggerLen", "HSE_EndByTriggerCI", "HSE_EndByTriggerCS", "HSE_MaxEndTriggerLen", "HSE_Suppressed", "HSE_LastMatch", "HSE_LastEndChar", "HSE_RepeatEnabled", "HSE_IdleResetSeconds", "HSE_ClickResetsWord", "HSE_CascadeMaxArrows", "HSE_CASCADE_MIN_ARROWS", "HSE_CASCADE_MAX_ARROWS", "HSE_ArrowResetsWord", "HSE_ShortcutResetsWord", "HSE_TapHoldResetsWord", "HSE_PersonalInfoCombosEnabled", "HSE_TypoNbspStripped"]
+	Names := ["HSE_MAX_BUFFER_LEN", "HSE_WORD_TERMINATORS", "HSE_RebuildInProgress", "HSE_CONSUMED_DELIMITERS", "HSE_PRIORITY_COMMON", "HSE_PRIORITY_PACKAGE", "HSE_PRIORITY_PERSONAL", "HSE_Buffer", "HSE_FinalNoOpPending", "HSE_FinalNoOpFound", "HSE_StartIsWordBoundary", "HSE_StartIsLineStart", "HSE_RegistryByLastChar", "HSE_RegistryByGroup", "HSE_DisabledGroups", "HSE_SeqCounter", "HSE_RegistryGeneration", "HSE_RuntimeDecisionGeneration", "HSE_RegistryTransitionDepth", "HSE_StarSpecs", "HSE_StarByTriggerCI", "HSE_StarByTriggerCS", "HSE_MaxStarTriggerLen", "HSE_EndByTriggerCI", "HSE_EndByTriggerCS", "HSE_MaxEndTriggerLen", "HSE_Suppressed", "HSE_LastMatch", "HSE_LastEndChar", "HSE_RepeatEnabled", "HSE_IdleResetSeconds", "HSE_ClickResetsWord", "HSE_CascadeMaxArrows", "HSE_CASCADE_MIN_ARROWS", "HSE_CASCADE_MAX_ARROWS", "HSE_ArrowResetsWord", "HSE_ShortcutResetsWord", "HSE_TapHoldResetsWord", "HSE_PersonalInfoCombosEnabled", "HSE_TypoNbspStripped"]
 	if IsObject(Restore) {
 		; Real section publications arm the auxiliary 120 ms index timer.
 		; Its genuine callback returns before touching state while no watcher
@@ -70,8 +70,6 @@ _HotstringRegistryScope(Restore := 0) {
 	HSE_RuntimeDecisionGeneration := 0
 	HSE_RegistryTransitionDepth := 0
 	HSE_StarSpecs := []
-	HSE_StarPrefixSetCI := Map()
-	HSE_StarPrefixSetCS := Map()
 	HSE_StarByTriggerCI := Map()
 	HSE_StarByTriggerCS := Map()
 	HSE_MaxStarTriggerLen := 0

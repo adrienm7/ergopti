@@ -2,8 +2,39 @@
 
 # @ergopti/updater
 
-Finds, checks and installs the app's new releases on each update channel,
-with the signed assets and the version ordering every driver shares.
+Decides whether a release is newer than the installed one, and when to look for one.
+
+- **Version ordering**: the SemVer order, prereleases included, exact even for numbers above 2^53. A tag that is not
+  a version is never « newer », so an odd tag cannot start an update.
+- **Check schedule** (`@ergopti/updater/schedule`): when the next check is due, from the last success, the failures
+  since and the time the app started.
+
+Both are pure functions: no network, no timer, no dependency. Downloading and installing stay yours.
+
+```sh
+npm install @ergopti/updater
+```
+
+<!-- example -->
+
+```js
+import { compareVersions, isNewerVersion } from '@ergopti/updater';
+
+console.log(isNewerVersion('v2.5.0', '2.5.0-dev.4'));
+console.log(isNewerVersion('nightly', '2.5.0'));
+console.log(['2.5.0', '2.5.0-dev.10', '2.4.9', '2.5.0-dev.9'].sort(compareVersions).join(' < '));
+```
+
+It prints:
+
+```text
+true
+false
+2.4.9 < 2.5.0-dev.9 < 2.5.0-dev.10 < 2.5.0
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
@@ -30,6 +61,8 @@ ordering every driver replays (`catalog/common/version_vectors.json`);
 `src/common/data/schedule.js` is the check schedule. `src/common/engine/` is
 the shared Lua engine, and `src/<os>/engine/` and `src/<os>/adapters/` hold
 each driver's side (`src/linux/native/` the archive publication helper in C).
+
+npm receives the two JavaScript files alone.
 
 ## Data
 

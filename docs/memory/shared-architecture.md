@@ -465,7 +465,7 @@ manifest remains authoritative for ordering and entries.
 No driver parses `_shared/shortcuts/data/actions/actions.toml`: run
 `npm run codegen:action-catalogue` after editing it, and each driver loads its
 platform-filtered `_generated/action_catalogue.*`. The macOS and Linux files
-only call `_shared/shortcuts/engine/actions/catalogue.lua`, which filters the one shared
+only call `packages/features/actions/src/common/engine/actions/catalogue.lua`, which filters the one shared
 `catalogue_data.lua` (every entry lists the Lua drivers that keep it, heading
 pruning already decided by the generator) and adds the driver's own extras;
 `tools/test/test-action-catalogue-shared-projection.cjs` loads both in Lua and

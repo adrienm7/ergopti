@@ -143,7 +143,11 @@ const CORNER_POSITIONS = Object.freeze({
 
 const n = (value) => Number(value.toFixed(3));
 
-/** The width of a text in ems, from the kind of each character. */
+/**
+ * The width of a text in ems, from the kind of each character.
+ * @param {string} text
+ * @returns {number}
+ */
 export function textEms(text) {
 	let ems = 0;
 	for (const char of Array.from(text)) {
@@ -190,6 +194,11 @@ function scaleStep(entry, scale) {
  * The font size of a legend, shrunk until it fits the room it has, and the
  * forced length when even the smallest size would overflow. The scale is
  * TYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look; `width` measures it.
+ * @param {object} entry - The legend, from the view model.
+ * @param {number} room - Pixels it may take across.
+ * @param {number} unit - Pixels of one key unit.
+ * @param {object} [scale]
+ * @param {(entry: object) => (number|undefined)} [width] - Its width in ems, when measured.
  * @returns {{size: number, length: number|null, step: string}} Sizes in pixels.
  */
 export function fitLegend(entry, room, unit, scale = TYPE_SCALE, width) {

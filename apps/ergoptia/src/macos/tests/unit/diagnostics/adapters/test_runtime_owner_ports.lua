@@ -134,8 +134,11 @@ helpers.describe("owned runtime ports", function()
 			helpers.assert_eq(scheduled, 0, "no launch schedules the install dialog")
 			helpers.assert_eq(opened, 0)
 			helpers.assert_eq(#shown, 0, "a runtime never installed raises no notice at each launch")
+			-- One an earlier version installed is another matter: its update is offered (test_component_update).
 			observe("failed", "capture_identity_refused")
-			helpers.assert_eq(opened, 0, "a refused identity is not offered by itself either")
+			helpers.assert_eq(scheduled, 1, "the update of a refused component is offered at once")
+			helpers.assert_eq(#shown, 0, "its message replaces the notice")
+			observe("unavailable", "runtime_job_not_loaded")
 			helpers.assert_eq(shown, { "notify.karabiner.owned_blocked" }, "an installed runtime that broke is told once")
 		end)
 		for name, value in pairs(saved) do package.loaded[name] = value or nil end

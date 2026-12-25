@@ -37,7 +37,8 @@ export function load({ params }) {
 				...table,
 				ranking: ranking(
 					corpus,
-					table.rows.map((row) => row.id)
+					table.rows.map((row) => row.id),
+					params.lang
 				)
 			};
 		}),

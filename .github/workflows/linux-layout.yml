@@ -39,13 +39,15 @@ on:
       - 'apps/ergoptia/src/_shared/layouts/data/**'
       - '.github/workflows/linux-layout.yml'
       # END GENERATED path filter: layout-installer
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: linux-layout-${{ github.ref }}
+  # A complete run of CI has its own group: a dev push never cancels its checks.
+  group: linux-layout-${{ github.ref }}-${{ github.workflow == 'Linux layout installer' && 'automatic' || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -62,7 +64,8 @@ jobs:
       # Exclusions: historical corpus texts are data, not code; .gitkeep
       # placeholders inside committed bundle fixtures must stay byte-stable;
       # the tap-hold shared-file corpus pins the bytes the Windows writers
-      # produce (their UTF-8 BOM included) and the Linux readers read them.
+      # produce (their UTF-8 BOM included) and the Linux readers read them;
+      # the released metrics files are the ones 1.2.0 wrote on Windows.
       - name: Reject UTF-8 BOM in tracked non-AHK text files
         run: |
           bad=""
@@ -72,6 +75,7 @@ jobs:
               packages/analysis/corpus/catalog/languages/*/original/*|packages/analysis/corpus/catalog/common/code/*) continue ;;
               *.gitkeep) continue ;;
               apps/ergoptia/src/_shared/tests/corpus/tap_hold_shared_file/windows_written.toml) continue ;;
+              apps/ergoptia/src/_shared/tests/corpus/keystats/released_files/windows/*) continue ;;
             esac
             if [ "$(head -c 3 "$f" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
               bad="$bad$f\n"

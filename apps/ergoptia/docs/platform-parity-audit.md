@@ -1,6 +1,6 @@
 <!-- apps/ergoptia/docs/platform-parity-audit.md -->
 
-# Ergopti+ platform parity audit
+# Ergoptia platform parity audit
 
 This audit describes the source tree at the time of the change. The generated
 [entry-by-entry review queue](feature-inventory.md) is updated from the actual

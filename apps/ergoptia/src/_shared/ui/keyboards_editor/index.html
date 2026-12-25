@@ -31,7 +31,8 @@
 		<main>
 			<section class="bar" aria-labelledby="keyboards-title">
 				<p id="keyboards-empty" class="note" data-i18n="keyboards_editor.empty" hidden></p>
-				<fieldset id="current" class="group" aria-labelledby="keyboards-title">
+				<fieldset id="current" class="group">
+					<legend class="theme-sr-only" data-i18n="keyviz.geometry_selector"></legend>
 					<p class="field">
 						<label id="keyboards-title" for="keyboard" data-i18n="keyviz.geometry_selector"></label>
 						<select id="keyboard"></select>
@@ -47,9 +48,10 @@
 						data-i18n="keyboards_editor.forget"
 					></button>
 				</fieldset>
-				<fieldset id="adding" class="group" aria-labelledby="adding-title">
+				<fieldset id="adding" class="group">
+					<legend class="theme-sr-only" data-i18n="keyboards_editor.add"></legend>
 					<p class="field">
-						<label id="adding-title" for="connected" data-i18n="keyboards_editor.add"></label>
+						<label for="connected" data-i18n="keyboards_editor.add"></label>
 						<select id="connected"></select>
 					</p>
 					<button
@@ -70,8 +72,9 @@
 						aria-describedby="press-note"
 						data-i18n="keyboards_editor.press"
 					></button>
-					<fieldset id="modifiers" class="modifiers" aria-labelledby="modifiers-title">
-						<p id="modifiers-title" data-i18n="keyboard_map.with"></p>
+					<fieldset id="modifiers" class="modifiers">
+						<legend class="theme-sr-only" data-i18n="keyboard_map.with"></legend>
+						<p aria-hidden="true" data-i18n="keyboard_map.with"></p>
 					</fieldset>
 					<p class="drawing">
 						<label for="form" data-i18n="keyboards_editor.drawing"></label>
@@ -80,8 +83,9 @@
 				</div>
 				<p id="press-note" class="note press-note" data-i18n="keyboards_editor.press_note"></p>
 				<details class="numbered">
-					<summary id="numbered-title" data-i18n="keyboards_editor.unnamed"></summary>
-					<fieldset class="group" aria-labelledby="numbered-title">
+					<summary data-i18n="keyboards_editor.unnamed"></summary>
+					<fieldset class="group">
+						<legend class="theme-sr-only" data-i18n="keyboards_editor.unnamed"></legend>
 						<p class="field">
 							<label for="number" data-i18n="keyboards_editor.number"></label>
 							<input

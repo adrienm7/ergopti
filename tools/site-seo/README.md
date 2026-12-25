@@ -28,10 +28,10 @@ and `validateConfig` fills it from the two manifests.
 <script>
 	import paths from '#manifest/paths.json';
 	import products from '#manifest/products.json';
-	import seoConfig from '../../../../tools/site-seo/seo.config.json';
-	import { validateConfig } from '../../../../tools/site-seo/lib/config.js';
-	import { headTags } from '../../../../tools/site-seo/lib/head.js';
-	import * as ld from '../../../../tools/site-seo/lib/jsonld.js';
+	import seoConfig from '#site-seo/seo.config.json';
+	import { validateConfig } from '#site-seo/lib/config.js';
+	import { headTags } from '#site-seo/lib/head.js';
+	import * as ld from '#site-seo/lib/jsonld.js';
 
 	const config = validateConfig(seoConfig, { products, paths });
 	const head = headTags(config, {

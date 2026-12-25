@@ -1,0 +1,74 @@
+# .github/ISSUE_TEMPLATE/contributor_task.yml
+#
+# A piece of work described well enough for someone new to the code to take it.
+# The maintainer adds « good first issue » once the description holds alone.
+# The options are the modules (module.json) and the areas outside them
+# (repository-labels.cjs); test-contributor-templates.cjs refuses a missing one. The
+# answer gives the issue its module label (labels.yml workflow).
+
+name: Task for a contributor
+description: A piece of work someone new to the code can take.
+title: '[Task] '
+labels: ['help wanted']
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      description: The part of the repository the work is in. WHERE.md, in docs, says what each one holds.
+      options:
+        - actions
+        - actions-catalog
+        - ai
+        - analyzer
+        - app
+        - apps
+        - clipboard
+        - corpus
+        - dictionary
+        - editor
+        - emulator
+        - ergotype
+        - ergotype-engine
+        - format
+        - generator
+        - gestures
+        - hotstrings
+        - hotstrings-catalog
+        - hotstrings-web
+        - i18n
+        - keyboard-web
+        - keyviz
+        - lab
+        - layout-optimot
+        - layouts
+        - metrics
+        - optimizer
+        - site
+        - tap-hold
+        - updater
+        - video
+        - workflows
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What is different for users or contributors once it is done.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where to start
+      description: The files to read first, and a similar change to copy.
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: How to know it works
+      description: The test to add or the command to run.
+    validations:
+      required: true

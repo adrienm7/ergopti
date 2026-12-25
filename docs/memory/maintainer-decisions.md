@@ -15,6 +15,19 @@ delays the release). The Ergopti layout keeps its own number,
 2.2.2: a text that shows both says which is the app's. Action: set the number with a `Release-As: 2.0.0` commit (skill
 `release-to-main`) only when the maintainer asks for the release.
 
+## A container or CI run closes a manual check when it covers the whole point (2026-12-24)
+
+A box of `TODO-tests-linux.md`, `TODO-tests-macos.md` or `TODO-tests-windows.md` closes on a container proof or a CI
+run that covers everything the box asks. A run that covers a part only shortens the text, and what is left (a real
+key, a real screen, a permission a hosted machine cannot give) stays for a person. This widens the 2026-11-10 decision
+below to the three systems and replaces the sentence « container and CI proofs are not physical evidence » of the
+Linux file. Which box a machine could take: [audit of 2026-12-24](../audits/todo-tests-2026-12-24/README.md).
+
+## Without the Accessibility permission: for the first 2.0 prerelease (2026-12-24)
+
+On macOS, everything that does not need Accessibility starts before it is granted. This lands for the first prerelease
+of 2.0.0, not after the release.
+
 ## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
 
 Every parameterised action (run a program, search the web, wrap the selection, the AI ones…) can be a step of a
@@ -871,12 +884,22 @@ Studio port:
 
 - An identity rule (output equal to the trigger) is a mask on every OS: it wins
   with no edit and blocks shorter rules, as Windows always did.
-- Priority first, then trigger length: the higher effective priority (entry >
-  section > file > source tier) wins even against a longer trigger; at equal
-  priority the longer trigger wins; then group order, then registration order.
-  The end-character/immediate rule follows the same order, and a final
-  end-character entry of strictly higher priority holds an immediate one back
-  whatever its length. Mechanisms: `text-input-and-config.md`,
+- Order of priority and length: replaced on 2026-12-24, below.
+
+## Overlapping hotstrings: the longer one wins (2026-12-24)
+
+Decided by the maintainer on 2026-12-24, for Windows, macOS, Linux and the web
+engines, in place of « priority first » (2026-12-04):
+
+- When two hotstrings cover the same letters (`ab` and `ab` with a space), the
+  longer trigger wins, whatever the priorities. Priority decides between equal
+  lengths, then group order, then registration order.
+- The short one fires at once, so nothing is lost when no key follows. When the
+  longer one completes on the letters typed, it takes back what the short one
+  wrote. Nothing depends on the typing speed.
+- A Backspace, a click, an arrow or a change of window ends the longer one's
+  chance. Only a result that cannot be taken back (an action, a pressed key)
+  waits for the next key instead. Mechanisms: `text-input-and-config.md`,
   `project-hotstring-collision-order`.
 
 ## Studio: shortcut typing models the cascade, magic tables stand alone (2026-11-26)
@@ -1185,8 +1208,8 @@ Answers of the maintainer's QCM of 2026-11-25:
   (`packages/features/hotstrings/tests/common/unit/action_entry_vectors.json`).
 
 The step model, validator and interpreter contract are one shared definition
-(`_shared/shortcuts/data/workflows/`) replayed by every driver from
-`_shared/tests/corpus/workflows/`; only the OS effects are per-driver
+(`packages/features/workflows/catalog/common/`) replayed by every driver from
+`packages/features/workflows/tests/common/unit/`; only the OS effects are per-driver
 adapters. Screen capture, OCR and image or text detection reuse the per-OS
 services of the auto-clicker and OCR capture work (`feat/keep-awake-autoclick`),
 never a second matcher.
@@ -2894,7 +2917,7 @@ reader the driver owns: `RegisterRawInputDevices` for usage page 0x0D, usage
 `platform/system/raw_input.ahk`), contact X/Y and contact count read with `HidP_*`
 from the preparsed descriptor, travel turned into millimetres with the
 descriptor's logical-to-physical scale, and the shared step and reversal rule
-ported to AutoHotkey and pinned by `_shared/tests/corpus/gestures/incremental_steps.json`.
+ported to AutoHotkey and pinned by `packages/features/gestures/tests/common/unit/incremental_steps.json`.
 `platform_reason.gesture_modes_and_steps_need_finger_travel` is retired; the
 two- and five-finger, diagonal and axis entries keep
 `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`.
@@ -3563,7 +3586,7 @@ The French sticky-modifier labels say « rémanent »: `📌 Maj rémanente`,
 the delay strings say « modificateur rémanent ». Other Latin-script locales keep
 their own wording. Since 2026-11-03 each `sg_actions.sticky_<mods>` value is a
 template (`📌 {1} rémanents`) whose `{1}` the modifiers fill from the key name
-table on the platform that shows it (`_shared/shortcuts/engine/actions/sticky_label.lua`,
+table on the platform that shows it (`packages/features/actions/src/common/engine/actions/sticky_label.lua`,
 Win and Alt on Windows); keep the gender and number agreement in the template.
 The French rows of
 `_shared/tests/corpus/menus/script_action_original_catalogue_projection.json`
@@ -3867,7 +3890,7 @@ swipe whose own direction slot is unbound runs the axis slot's action; a bound
 actions. Diagonals, vertical swipes, taps and two fingers have no axis slot.
 The decoder's shared direction thresholds apply unchanged, and Linux fires once
 per completed gesture (no incremental repeat: modes and sensitivities stay
-macOS only). `linux/gestures/engine/manager.lua` (`dispatch_gesture`) owns the
+macOS only). `packages/features/gestures/src/linux/engine/manager.lua` (`dispatch_gesture`) owns the
 rule and `test_gesture_axis_slots.lua` pins it from evdev frames. The macOS
 engine does not read the axis slots yet (it resolves only direction slots);
 bringing it onto the same rule is a separate TODO item, not a reason to change
@@ -3919,7 +3942,7 @@ for macOS and Linux, `LLM_ApiCommon_IsAuthenticationFailure` for Windows, both
 replaying `packages/services/ai/tests/common/unit/auth_failure_vectors.json`.
 
 rule and `test_gesture_axis_slots.lua` pins it from evdev frames. macOS applies the same rule
-(`resolveSwipeSlot` in `macos/gestures/engine/engine.lua`, on the commit and
+(`resolveSwipeSlot` in `packages/features/gestures/src/macos/engine/engine.lua`, on the commit and
 live paths; `test_gesture_axis_slots.lua`). Windows has no axis slots: the OS
 recognises its gestures. No `swipe_N_vert` slot exists on any OS.
 
@@ -4163,11 +4186,26 @@ dev prerelease' --trailer 'Dev-Prerelease: yes'`); the maintainer did not want
 one release per commit. The publication path stays push-only (the persisted
 plan, the qualification policies and the changelog all bind to `push`), so the
 request is a trailer, not a `workflow_dispatch` input. Any other value fails
-the plan; `main` ignores the line. The request carries until a dev tag exists,
+the plan, except a version (next decision); `main` ignores the line. The request carries until a dev tag exists,
 so a red or cancelled requested run is published by the next push. Action: ask
 for a prerelease before the complete field report, which installs one
 (`collect-macos-field-report.sh --installed`); keep the opt-in pinned by
 `test-ci-release-reruns.cjs`.
+
+## A dev prerelease can name a higher version (2026-12-24)
+
+The maintainer wanted a prerelease called 2.0.0, which the "next patch" rule
+could never number. `Dev-Prerelease: 2.0.0` requests one: the tag is
+`v2.0.0-dev.1`, and later `yes` requests stay on the highest core the series
+reached (`v2.0.0-dev.2`) until a stable release reaches it (after `v2.0.0`:
+`v2.0.1-dev.1`). The version is `MAJOR.MINOR.PATCH`, strictly greater than the
+last stable tag and never lower than the newest dev core; anything else fails
+the plan until a newer commit names a valid one. `Release-As` stays `main`'s
+only. Consequence: people on the dev channel then run `2.0.0-dev.N`, so a
+stable 1.2.x hotfix published later is older to all three updaters and never
+reaches them (the `major_dev_*` vectors of `channel_vectors.json`). Action: name
+a version only when `main` will release at least it, and publish a dev
+prerelease beside any hotfix of the former series.
 
 ## The field report tests the branch; --installed adds Karabiner (2026-11-08)
 
@@ -4780,6 +4818,13 @@ installed (`runtime_not_installed`, `virtual_hid_absent`) raises no launch notic
 raises the one block notice. Action: never schedule the install dialog from `runtime_owner_ports.automatic_observer`
 or any other start path. Windows and Linux install no privileged remap service, so they have no counterpart.
 
+Revised on 2026-12-24 for 2.0, whose users must install a new component whatever its engine is called: a component an
+EARLIER version installed and this one refuses (a former folder, or a failed identity proof) is told at the first
+start, in one message that also announces the Accessibility request, with one button for the update
+(`keyboard/engine/runtime/component_update.lua`). « Later » is remembered for the pinned version; a cancelled prompt
+or a failed install is offered again by the next start. A Mac that never had the component still meets no offer at
+launch.
+
 ## macOS script chords read the right Option key the system receives (2026-12-19)
 
 The maintainer decided that the macOS script-management chords (Suspend, Reload, Quit, the Delete slot) are the right
@@ -4941,6 +4986,8 @@ screenshot.
 - The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
 - A job GitHub never started is run again up to three times, half an hour apart, with a token limited to that; a job
   that ran and failed never is (once until 2026-12-23, when half the Apple silicon jobs were refused).
+- Nothing waits for macOS 26 on Apple silicon, on dev, a prerelease or a release (2026-12-24). To publish, macOS 15 on
+  both processors is required, and a missing one is tried again; Build runs on macOS 26 Intel.
 - The recommended set protects English for every language and layout: « Je tape aussi en anglais » starts ticked in the
   wizard (2026-12-23). Principle: prefer a targeted repair to turning a useful rule off whenever the wrong form is no
   word; turn a rule off only when both readings are real words (« même » and « meme », « RIB » and « rib »). So the
@@ -5068,3 +5115,56 @@ word per idea; `tools/lib/french-voice.cjs` is the check.
 - Out of 2.0: a whole layout, hotstrings and gestures per keyboard.
 
 Action: never promise it on Windows without a new system interface, and never key an entry on a port or a serial number.
+
+## The metrics vault is always on (2026-12-24)
+
+- Whoever has statistics on has a vault: no option turns encryption on or off, and no menu line speaks of it. The menu
+  keeps what a person can use: a new recovery code, the transfer to a new computer, the import, the copy folder, and a
+  reminder until the code has been noted.
+- An update from any former version seals what is already written, in clear or in version 1, and recording goes on.
+- Linux without a system key store goes on recording in clear behind a visible warning, and seals as soon as a store is
+  there: losing statistics is the one thing that is never acceptable.
+- One exception (orchestrator, 2026-12-24): whoever had turned encryption on before never ends up in clear. The update
+  sets `metrics.never_clear` for them; while the vault cannot open, the former encryption goes on, and without its key
+  the rows wait in memory.
+- The same rule holds wherever the vault cannot open: a Keychain or a DPAPI key that refuses, a folder another computer
+  sealed. A row no key opens leaves the totals and the day's journal whole for the others, and counts once a key is added.
+- No dialog opens by itself: a recovery code must not appear on a screen being shared. A notification and the menu say
+  that one is to be noted.
+- One rule cuts the ledger's rows on the three systems (`packages/services/metrics/catalog/common/ledger_rows.json`),
+  with a bound on the bytes a keystroke may cost.
+
+Action: add no switch for encryption, and never drop, stop or refuse a recording because it cannot be sealed yet.
+
+## A rewritten ledger replaces nothing before it is read back whole (2026-12-24)
+
+`data.sql` is the only copy of the statistics on macOS and Windows; on Linux it is a projection of the SQLite store. A
+rewrite builds the new file beside it and moves it only after three proofs: the bytes to publish are flushed to disk, a
+flush made before a late write counts for nothing, and the whole file compared with the old one statement by statement
+gives the same bytes or an envelope that opens to exactly the text it replaces. Any refusal leaves the old file and the
+pass runs again. The check is never persisted: a power cut is what it guards against.
+
+Action: a new conversion goes through `packages/services/metrics/src/common/journal/ledger_rewrite.lua` (macOS),
+`src/windows/engine/privacy/text_migration.ahk` or `src/linux/engine/journal/ledger_publication.lua`, and its test cuts the
+pass after every step.
+
+## No trusted launcher for the updater's diagnostics (2026-12-24)
+
+The maintainer chose to retire the « original23 » collector of the October 2026 Windows audit (item 36) rather than build
+a signed native program to start it. No CI had ever run it, its 23 tests are in the driver's suite, and its source seal
+cost one more commit for each batch that touched the updater, the settings or the test harness. Action: propose no new
+seal of driver sources and no launcher for a diagnostic script; keep the updater's PowerShell named by its whole System32
+path, which `test_staging_transport.ahk` checks.
+
+## Four open questions closed for 2.0.0 (2026-12-24)
+
+Closed by the coordination of 2.0.0; the maintainer can reopen any of them.
+
+- A tray setting says its effect in its own label. No help window, tooltip or second row is added.
+- One `SendInput` stays in the compiled Windows script: the Win32 call that types an accepted prediction in a terminal.
+  It counts the packets Windows really inserted, which AutoHotkey's `Send` does not report. Hiding its name would look
+  worse to an antivirus than the call.
+- The Linux package keeps the files the updaters of v1.0.9 and older look for. They leave in a release after 2.0.0.
+- A `layout.game_chat_vision` table that macOS 1.1.3 split is not rebuilt: its entry is ignored with a warning.
+
+Action: add no `SendInput` call, and remove the Linux probes only in a release after 2.0.0.

@@ -17,10 +17,12 @@
 const products = require('../../lib/products.cjs');
 
 const TRAINER_ROUTE = `/lab/${products.name('trainer', 'route')}`;
+/** The trainer's page in each language. */
+const isTrainer = (route) => [TRAINER_ROUTE, `/fr${TRAINER_ROUTE}`].includes(route);
 const TRAINER_FIELD = '#tr-input';
 const TRAINER_FRAME = '**/ergotype/index.html*';
 /** The visitor's own stop, before the trainer is there. */
-const VISITOR_STOP = '.skip-link';
+const VISITOR_STOP = '.skip';
 /** Longer than the trainer takes to be ready. */
 const READY_TIMEOUT_MS = 15000;
 
@@ -49,7 +51,7 @@ function releaseFocus(page) {
  * @returns {Promise<string[]>}
  */
 async function focusProblems(page, route) {
-	const wanted = route === TRAINER_ROUTE ? TRAINER_FIELD : null;
+	const wanted = isTrainer(route) ? TRAINER_FIELD : null;
 	const focused = await focusedElement(page);
 	if (focused !== null) await releaseFocus(page);
 	if (focused === wanted) return [];

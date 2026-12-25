@@ -10,14 +10,18 @@ Apply them in this order, one commit each, because a later folder also holds
 files an earlier move takes:
 
 1. `workflows`
-2. `actions`, which needs the action branch on `dev`: it names the files that
-   branch adds to the gesture folders, and the generated list it rewrites.
-3. `keyboard`, which takes the CapsWord files of the shortcuts.
-4. `shortcuts`, which needs the same branch.
-5. `gestures`
+2. `actions`
+3. `gestures`
+4. `keyboard`, which takes the CapsWord files of the shortcuts.
+5. `shortcuts`
+
+From a clean tree, this applies the ones named, one commit each:
 
 ```sh
-node tools/maintainer/move-to-package.cjs tools/maintainer/package-moves/workflows --apply
+for move in workflows actions gestures keyboard shortcuts; do
+	node tools/maintainer/move-to-package.cjs "tools/maintainer/package-moves/$move" --apply &&
+		git commit -m "refactor($move): move the feature into its package" || break
+done
 ```
 
 A file added since the preparation stops the move with its name: give it a place

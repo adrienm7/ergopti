@@ -2,6 +2,7 @@
 	"$comment": "Product pages the Learn content may link to as [text](page:<id>). The renderer maps each id to the route of the current locale; the lead owns the routes and updates them here when a page moves.",
 	"home": { "route": "/", "title": "Ergopti home page" },
 	"ergopti": { "route": "/ergopti", "title": "The Ergopti layout" },
+	"ergopti-plus": { "route": "/ergopti/plus", "title": "What Ergoptia adds to Ergopti" },
 	"ergopti-installation": {
 		"route": "/download",
 		"title": "Install the Ergopti layout"
@@ -9,7 +10,7 @@
 	"ergopti-benchmarks": { "route": "/compare", "title": "Ergopti benchmarks" },
 	"ergoptia": { "route": "/ergoptia", "title": "Ergoptia, the app" },
 	"ergoptia-hotstrings": { "route": "/ergoptia/text-expansion", "title": "Ergoptia hotstrings" },
-	"ergoptia-features": { "route": "/ergoptia", "title": "Ergoptia features" },
+	"ergoptia-features": { "route": "/ergoptia/keys", "title": "Keys and gestures in Ergoptia" },
 	"ergoptia-installation": { "route": "/download", "title": "Install Ergoptia" },
 	"lab": { "route": "/lab", "title": "Ergopti Lab" },
 	"lab-compare": { "route": "/lab/comparer", "title": "Compare layouts in Ergopti Lab" },

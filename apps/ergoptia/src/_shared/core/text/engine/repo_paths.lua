@@ -91,6 +91,9 @@ return {
 		["dictionary.package"] = "packages/features/dictionary",
 		["apps.package"] = "packages/features/apps",
 		["clipboard.package"] = "packages/services/clipboard",
+		["workflows"] = "packages/features/workflows",
+		["actions"] = "packages/features/actions",
+		["gestures"] = "packages/features/gestures",
 	},
 	products = {
 		["reverse_dns"] = "fr.ergopti",

@@ -258,25 +258,27 @@ end
 --- @param text string
 --- @param reported boolean|nil True to learn when an application takes the text.
 --- @return boolean
---- @return table|nil report The owner's report (owner.lua), nil when none can be had.
+--- @return table|nil report The owner's report (owner.lua) or the focused field's,
+---   nil when none can be had.
 local function write_transient_checked(selected_backend, text, reported)
-	if not _transient_armed then return write_backend_checked(selected_backend, text) end
-	if _transient_owner == nil then
+	if _transient_armed and _transient_owner == nil then
 		_transient_owner = require("clipboard.adapters.owner").available() == true
 		if not _transient_owner then
 			Logger.info(LOG, "No multi-format clipboard owner on this session: pasted text is not hidden from clipboard managers.")
 		end
 	end
-	if not _transient_owner then return write_backend_checked(selected_backend, text) end
-	local taken, report = require("clipboard.adapters.owner").write(M.transient_targets(text), reported)
-	if taken == true then return true, report end
-	-- A probe that passes does not prove the owner can keep the selection: on
-	-- KDE Plasma's Wayland it was refused on every paste, each refusal costing
-	-- its timeout. The session's writer carries the payload from then on.
-	_transient_owner = false
-	Logger.warn(LOG, "The multi-format clipboard owner failed: pasted text goes through %s from now on"
-		.. " and is no longer hidden from clipboard managers.", selected_backend.name)
-	return write_backend_checked(selected_backend, text)
+	if _transient_owner then
+		local taken, report = require("clipboard.adapters.owner").write(M.transient_targets(text), reported)
+		if taken == true then return true, report end
+		-- A probe that passes does not prove the owner can keep the selection: on
+		-- KDE Plasma's Wayland it was refused on every paste, each refusal costing
+		-- its timeout. The session's writer carries the payload from then on.
+		_transient_owner = false
+		Logger.warn(LOG, "The multi-format clipboard owner failed: pasted text goes through %s from now on"
+			.. " and is no longer hidden from clipboard managers.", selected_backend.name)
+	end
+	if not write_backend_checked(selected_backend, text) then return false end
+	return true, reported and require("clipboard.adapters.field_report").open(text) or nil
 end
 
 --- Restores the unarmed state (test seam).

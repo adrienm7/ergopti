@@ -85,14 +85,12 @@ end
 --- @return table|nil parsed { columns = {..}, rows = { { column = value } } }, nil when refused.
 local function write(events)
 	local command = require("metrics.engine.journal.sqlite_command")
-	local Cipher = require("metrics.engine.privacy.text_cipher")
-	local previous_build, previous_cipher = command.build, Cipher.is_enabled()
+	local previous_build = command.build
 	local previous_execute, previous_popen = os.execute, io.popen
 	local statement, body = nil, ""
 	local path = os.tmpname()
 	local seed = assert(io.open(path, "w"))
 	assert(seed:write("owned native fixture") and seed:close())
-	Cipher.set_enabled(false)
 	command.build = function(selected, sql, options)
 		if sql:find("INSERT OR IGNORE INTO events_llm", 1, true) then statement = sql end
 		body = ""
@@ -117,7 +115,6 @@ local function write(events)
 	command.build = previous_build
 	os.execute, io.popen = previous_execute, previous_popen
 	require("core.process.engine.system_commands")._set_available(nil)
-	Cipher.set_enabled(previous_cipher)
 	if writer then writer.close_db() end
 	os.remove(path)
 	if not ok then error(reason, 0) end

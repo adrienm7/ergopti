@@ -148,6 +148,7 @@ function selfTest(today) {
 		'last_reviewed'
 	);
 	refuses(valid.replace('same finger.', 'same finger'), 'x\n', 'ending with a period');
+	refuses(valid.replace('finger.', `${'so '.repeat(30)}on.`), 'x\n', 'summary: a sentence of');
 	refuses(valid.replace('slug: sfb', 'slug: other'), 'x\n', 'is not the file name');
 	refuses(
 		valid.replace('related_terms: [roll]', 'related_terms: [nope]'),

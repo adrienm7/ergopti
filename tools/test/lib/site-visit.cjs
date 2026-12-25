@@ -176,7 +176,12 @@ async function settleRequests(
  * @param {string} address - The page's whole address.
  */
 async function loadSitePage(page, inflight, address) {
-	const response = await page.goto(address, { waitUntil: 'networkidle' });
+	const open = () => page.goto(address, { waitUntil: 'networkidle' });
+	const response = await open().catch((error) => {
+		// The press before may still be leaving for another page: that one arrives first.
+		if (!/interrupted by another navigation/.test(error.message)) throw error;
+		return page.waitForLoadState('networkidle').then(open);
+	});
 	assert.ok(response?.ok(), 'Address refused: ' + address);
 	await page.locator('main').first().waitFor({ state: 'visible' });
 	await smoke.settleFrames(page);

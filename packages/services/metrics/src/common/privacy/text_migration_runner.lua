@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Typed-Text Migration Runner (shared)
 --- DESCRIPTION:
---- The state machine that walks events_typing in batches and converts each row
---- between clear text and the at-rest envelope. Linux and macOS both instantiate
+--- The state machine that walks the ledger's text tables in batches and seals each
+--- value stored before the metrics vault opened. Linux and macOS both instantiate
 --- it; only the database access and the scheduling differ between them, and both
 --- are injected.
 ---
@@ -19,17 +19,12 @@
 --- 1. The cursor advances only AFTER the batch it covers has been written. A
 ---    cursor that ran ahead of the write would skip those rows forever, which is
 ---    the one failure mode that looks like success.
---- 2. Fail CLOSED in both directions, checked against what SUCCESS looks like
----    rather than against an error code: encrypt() hands back the plaintext when
----    the toggle is off, and decrypt() hands back the empty string when the key
----    is missing, so "it returned something" proves nothing.
----    A vault pass goes further: the new envelope is opened again and must give
----    back the exact text before the old form is replaced. A version 1 value
----    this machine's key cannot open is kept as it is and counted: rewriting it
----    would lose it, and stopping there would leave every later row in clear.
---- 3. Idempotent, therefore restart-safe. needs_conversion() skips a value
----    already in the target state, so a re-run after an interruption converges
----    whether or not the stored cursor survived.
+--- 2. The new envelope is opened again and must give back the exact text before the
+---    old form is replaced. A version 1 value this machine's key cannot open is
+---    kept as it is and counted: rewriting it would lose it, and stopping there
+---    would leave every later row in clear.
+--- 3. Idempotent, therefore restart-safe. A sealed value is skipped, so a re-run
+---    after an interruption converges whether or not the stored cursor survived.
 --- 4. One table after another. A vault seals four of them
 ---    (text_migration_core.VAULT_TABLES); the resume point names the one it
 ---    stands in, and their ids are never compared with each other.
@@ -40,9 +35,11 @@
 
 local M = {}
 
-local Plan       = require("metrics.engine.privacy.text_migration_core")
-local TextCrypto = require("metrics.engine.privacy.text_crypto")
-local VaultCodec = require("metrics.engine.privacy.vault_codec")
+local Plan = require("metrics.engine.privacy.text_migration_core")
+
+--- First field of the stored resume point.
+local CURSOR_NAME = require("metrics.engine.privacy.vault_data").migration.mode
+local FINISHED = "finished"
 
 
 
@@ -54,9 +51,12 @@ local VaultCodec = require("metrics.engine.privacy.vault_codec")
 -- ============================
 -- ============================
 
---- meta key holding "<mode>:<cursor>", or "<mode>:<table>:<cursor>" past the
---- first table, so a restart resumes instead of re-reading every row. Stored in the database rather than beside it: a sidecar file could
---- describe a database that has since been replaced.
+--- meta key holding "vault:<cursor>", or "vault:<table>:<cursor>" past the first
+--- table, so a restart resumes instead of re-reading every row. Stored in the
+--- database rather than beside it: a sidecar file could describe a database that
+--- has since been replaced. A finished pass leaves "vault:finished:<id>:<id>…",
+--- the last id read in each table: rows can be stored in clear after it, while the
+--- vault is closed, and the next pass reads those of every table.
 M.CURSOR_META_KEY = "text_migration_cursor"
 
 --- Separator inside that value. Neither field can contain it.
@@ -80,8 +80,7 @@ local PROGRESS_LOG_INTERVAL_ROWS = 500
 --- @param deps table Must contain:
 ---   logger  table    The driver's logger (error/warn/info/start/success).
 ---   log_tag string   Tag passed as the logger's first argument.
----   cipher  table    The driver's text_cipher (encrypt/decrypt, and
----                    legacy_available for a vault pass).
+---   cipher  table    The driver's text_cipher (encrypt, decrypt, legacy_available).
 ---   backend table    available()/count(device, table)/fetch(device, after_id, limit, table)/
 ---                    apply(device, updates, table)/get_cursor/set_cursor/clear_rich_text.
 ---   slice   table|nil { now_ms = function, budget_ms = number }: a batch stops at
@@ -111,51 +110,65 @@ function M.new(deps)
 	-- Declared before every closure that reads them: in Lua the scope of a local
 	-- starts AFTER its declaration, so a closure written above one of these would
 	-- capture a nil GLOBAL of the same name and silently never see the state.
-	local mode = nil
+	local running = false
 	local device_id = nil
 	local cursor = 0
-	-- The tables of this pass, and the one the cursor stands in.
-	local tables = {}
+	-- The tables of a pass, and the one the cursor stands in.
+	local tables = Plan.TABLES
 	local position = 1
+	-- The last id read in each table, 0 for one this pass did not read.
+	local read_up_to = {}
 	local scanned = 0
 	local converted = 0
-	-- Values a vault pass left in version 1 because their key is not this machine's.
+	-- Values the pass left in version 1 because their key is not this machine's.
 	local kept = 0
 	local total = 0
 	local last_logged = 0
-	-- The direction of the last pass that reached the end of the table.
-	local completed = nil
+	-- Whether the last pass reached the end of the last table.
+	local completed = false
 
 	local runner = {}
 
+	--- The ids a finished pass left, one per table.
+	--- @return table|nil ids nil when the fields are not that.
+	local function parse_finished(fields)
+		if fields[2] ~= FINISHED or #fields ~= 2 + #tables then return nil end
+		local ids = {}
+		for index = 1, #tables do
+			ids[index] = Plan.exact_id(fields[2 + index])
+			if ids[index] == nil then return nil end
+		end
+		return ids
+	end
+
 	--- Splits a stored resume point.
-	--- @return string|nil mode, number|nil cursor, integer|nil position of its table
+	--- @return table|nil ids Where each table is read from, integer|nil position of the first one to read
 	local function parse_cursor(stored)
 		if type(stored) ~= "string" then return nil end
 		local fields = {}
 		for field in (stored .. CURSOR_SEPARATOR):gmatch("([^" .. CURSOR_SEPARATOR .. "]*)" .. CURSOR_SEPARATOR) do
 			fields[#fields + 1] = field
 		end
-		if #fields < 2 or #fields > 3 or not Plan.MODES[fields[1]] then return nil end
+		if fields[1] ~= CURSOR_NAME then return nil end
+		local finished = parse_finished(fields)
+		if finished then return finished, 1 end
 		local exact = Plan.exact_id(fields[#fields])
-		if exact == nil then return nil end
-		if #fields == 2 then return fields[1], exact, 1 end
-		for index, name in ipairs(Plan.tables_for(fields[1])) do
-			if name == fields[2] then return fields[1], exact, index end
+		if exact == nil or #fields < 2 or #fields > 3 then return nil end
+		if #fields == 2 then return { exact }, 1 end
+		for index, name in ipairs(tables) do
+			if name == fields[2] then return { [index] = exact }, index end
 		end
 		return nil
 	end
 
-	--- Reads the resume point for a direction.
-	--- @return number|nil cursor, integer|nil position
-	local function read_cursor(for_mode)
+	--- Reads the resume point.
+	--- @return table|nil ids, integer|nil position
+	local function read_cursor()
 		local stored = backend.get_cursor()
-		if stored == nil then return 0, 1 end
-		local stored_mode, exact, at = parse_cursor(stored)
-		if not stored_mode then return nil end
-		-- A cursor from the other direction says nothing about this pass.
-		if stored_mode ~= for_mode then return 0, 1 end
-		return exact, at
+		-- An older version left the cursor of another pass, which says nothing here
+		if stored == nil or tostring(stored):match("^encrypt" .. CURSOR_SEPARATOR)
+			or tostring(stored):match("^decrypt" .. CURSOR_SEPARATOR) then return {}, 1 end
+		return parse_cursor(stored)
 	end
 
 	--- Persists the resume point. Advances cover only committed rows; the initial
@@ -163,56 +176,39 @@ function M.new(deps)
 	--- @return boolean acknowledged Only an explicit committed receipt succeeds.
 	local function write_cursor()
 		local owner = position > 1 and tables[position] .. CURSOR_SEPARATOR or ""
-		return backend.set_cursor(mode .. CURSOR_SEPARATOR .. owner .. string.format("%.0f", cursor)) == true
+		return backend.set_cursor(CURSOR_NAME .. CURSOR_SEPARATOR .. owner .. string.format("%.0f", cursor)) == true
 	end
 
 	--- Stops the pass, leaving every already-converted row converted.
 	local function abort(reason)
 		Logger.error(LOG, "At-rest migration stopped after %d row(s): %s. "
 			.. "Remaining rows are unchanged and still readable.", converted, reason)
-		mode = nil
+		running = false
 		return false
 	end
 
 	--- Goes on with the next table, or marks the pass finished.
 	--- @return boolean True when there is more to do.
 	local function finish()
+		read_up_to[position] = cursor
 		if position < #tables then
-			position, cursor = position + 1, 0
+			position = position + 1
+			cursor = read_up_to[position] or 0
 			if not write_cursor() then return abort("the resume point of the next table could not be written") end
 			return true
 		end
-		if not write_cursor() then return abort("the final resume point could not be written") end
+		local ids = {}
+		for index = 1, #tables do ids[index] = string.format("%.0f", read_up_to[index] or 0) end
+		if backend.set_cursor(table.concat({ CURSOR_NAME, FINISHED, table.concat(ids, CURSOR_SEPARATOR) }, CURSOR_SEPARATOR)) ~= true then
+			return abort("the final resume point could not be written")
+		end
 		Logger.success(LOG, "At-rest migration finished: %d row(s) converted, %d scanned.",
 			converted, scanned)
 		if kept > 0 then
 			Logger.warn(LOG, "%d stored value(s) were sealed on another machine or are damaged; they were kept unchanged.", kept)
 		end
-		completed = mode
-		mode = nil
+		completed, running = true, false
 		return false
-	end
-
-	--- Converts ONE column value, or returns nil when it cannot be converted.
-	--- @return string|nil result, boolean|nil keep True when the value stays as it is.
-	local function convert_value(value, row_id, column)
-		local iv_event_id = Plan.iv_event_id(row_id, column, tables[position])
-		if not iv_event_id then return nil end
-		if mode == Plan.MODE_VAULT then return Plan.seal(Cipher, device_id, iv_event_id, value) end
-
-		if mode == Plan.MODE_ENCRYPT then
-			local wrapped = Cipher.encrypt(device_id, iv_event_id, value)
-			-- encrypt() returns the plaintext untouched when the toggle is off, so
-			-- only the envelope marker proves anything actually happened.
-			if type(wrapped) ~= "string" or not TextCrypto.is_encrypted(wrapped) then return nil end
-			return wrapped
-		end
-
-		local plain = Cipher.decrypt(value)
-		-- An envelope never wraps an empty value (encrypt skips those), so an empty
-		-- result means the decryption failed. Writing it would erase the row.
-		if type(plain) ~= "string" or plain == "" then return nil end
-		return plain
 	end
 
 	--- Lists the rewrites one row needs.
@@ -221,8 +217,10 @@ function M.new(deps)
 		local assignments = {}
 		for _, spec in ipairs(Plan.SEALED_TABLES[tables[position]].columns) do
 			local value = values[spec.name]
-			if Plan.needs_conversion(mode, value, TextCrypto.is_encrypted, VaultCodec.is_envelope) then
-				local result, keep = convert_value(value, row_id, spec.name)
+			if Plan.needs_seal(value) then
+				local iv_event_id = Plan.iv_event_id(row_id, spec.name, tables[position])
+				if not iv_event_id then return nil, true end
+				local result, keep = Plan.seal(Cipher, device_id, iv_event_id, value)
 				if keep then
 					kept = kept + 1
 				elseif result == nil then
@@ -235,15 +233,10 @@ function M.new(deps)
 		return assignments, false
 	end
 
-	--- Starts a pass.
-	--- @param wanted_mode string One of Plan.MODES.
-	--- @param owner       string The LOCAL device; foreign rows are never touched.
+	--- Starts a pass, from where a former one stopped.
+	--- @param owner string The LOCAL device; foreign rows are never touched.
 	--- @return boolean True when a pass is now in flight.
-	function runner.start(wanted_mode, owner)
-		if not Plan.MODES[wanted_mode] then
-			Logger.error(LOG, "start(): unknown migration mode '%s'.", tostring(wanted_mode))
-			return false
-		end
+	function runner.start(owner)
 		if type(owner) ~= "string" or owner == "" then
 			Logger.error(LOG, "start(): a device id is required — refusing to touch every device's rows.")
 			return false
@@ -253,48 +246,33 @@ function M.new(deps)
 			return false
 		end
 
-		mode        = wanted_mode
+		running     = true
 		device_id   = owner
 		scanned     = 0
 		converted   = 0
 		kept        = 0
 		last_logged = 0
-		completed   = nil
-		tables      = Plan.tables_for(wanted_mode)
-		cursor, position = read_cursor(wanted_mode)
-		if cursor == nil then return abort("the stored resume point is not an exact supported integer") end
+		completed   = false
+		read_up_to, position = read_cursor()
+		if read_up_to == nil then
+			read_up_to, position = {}, 1
+			return abort("the stored resume point is not an exact supported integer")
+		end
+		cursor = read_up_to[position] or 0
 		total       = 0
 		for index = position, #tables do total = total + backend.count(owner, tables[index]) end
 
-		-- The formatted copy has no decrypting reader, so an encrypting pass empties
+		-- The formatted copy has no decrypting reader, so the pass empties
 		-- it before anything else rather than leave typed text in clear.
-		if wanted_mode ~= Plan.MODE_DECRYPT and backend.clear_rich_text(owner) ~= true then
+		if backend.clear_rich_text(owner) ~= true then
 			return abort("the formatted copy of the typed text could not be cleared")
 		end
 
 		-- Boot resumes only durable intent. The daemon may stop before its first
 		-- periodic slice, so accepting a RAM-only pass would strand old rows.
 		if not write_cursor() then return abort("the initial resume point could not be written") end
-		Logger.start(LOG, "At-rest migration (%s) over %d row(s), resuming after id %d…",
-			wanted_mode, total, cursor)
+		Logger.start(LOG, "At-rest migration over %d row(s), resuming after id %d…", total, cursor)
 		return true
-	end
-
-	--- Resumes a pass a previous run left unfinished, and ONLY that.
-	--- Used at start-up, where an unconditional start() would re-read every row of
-	--- a year-long history on machines that never enabled the setting at all.
-	--- @return boolean True when a pass is now in flight.
-	function runner.resume(wanted_mode, owner)
-		if not backend.available() then return false end
-		local stored = backend.get_cursor()
-		if type(stored) ~= "string" or type(wanted_mode) ~= "string" then return false end
-		local prefix = wanted_mode .. CURSOR_SEPARATOR
-		if stored:sub(1, #prefix) ~= prefix then return false end
-		if parse_cursor(stored) == nil then
-			Logger.error(LOG, "At-rest migration could not resume: the stored resume point is not an exact supported integer.")
-			return false
-		end
-		return runner.start(wanted_mode, owner)
 	end
 
 	--- Plans the writes of a batch, up to the time budget.
@@ -329,7 +307,7 @@ function M.new(deps)
 	--- Converts one bounded batch. A no-op when no pass is in flight.
 	--- @return boolean True when there is more to do.
 	function runner.pump()
-		if not mode then return false end
+		if not running then return false end
 
 		local rows = backend.fetch(device_id, cursor, Plan.DEFAULT_BATCH_SIZE, tables[position])
 		if rows == nil then return abort("the batch could not be read") end
@@ -354,23 +332,22 @@ function M.new(deps)
 	--- Stops the pass. Already-converted rows stay converted and the stored cursor
 	--- lets a later call resume from there, so this is a pause and not a revert.
 	function runner.cancel()
-		if not mode then return end
+		if not running then return end
 		Logger.info(LOG, "At-rest migration cancelled after %d converted row(s).", converted)
-		mode = nil
+		running = false
 	end
 
 	--- Whether a pass is in flight.
 	--- @return boolean
 	function runner.is_running()
-		return mode ~= nil
+		return running
 	end
 
 	--- Snapshot of the pass, for the menu and for diagnostics.
 	--- @return table
 	function runner.get_progress()
 		return {
-			running   = mode ~= nil,
-			mode      = mode,
+			running   = running,
 			scanned   = scanned,
 			converted = converted,
 			kept      = kept,

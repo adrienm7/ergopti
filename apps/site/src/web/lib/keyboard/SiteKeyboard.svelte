@@ -21,7 +21,6 @@ contrast look instead, and the drawing follows that setting as it changes.
 		GEOMETRY_CHOICES,
 		NAV_LAYER,
 		characterName,
-		keyboardLabels,
 		keyboardLook,
 		keyboardOptions,
 		loadKeyboardLocale,
@@ -30,6 +29,7 @@ contrast look instead, and the drawing follows that setting as it changes.
 		storeLayer,
 		unregisterKeyboard
 	} from '#lib/keyboard/siteKeyboard.js';
+	import { keyboardLabels } from '#lib/keyboard/keyboardLabels.js';
 
 	/** The store of this drawing, by name. */
 	export let id;

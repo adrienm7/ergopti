@@ -51,6 +51,21 @@
 		min-block-size: var(--target);
 	}
 
+	/* A tool under the header takes the rest of the screen and scrolls inside itself. */
+	body:has(.workspace) {
+		block-size: 100dvh;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.workspace {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		/* Zoomed to 400 %, the header alone fills the screen: the page then scrolls to the tool. */
+		min-block-size: min(20rem, 100dvh);
+	}
+
 	.top {
 		background: var(--surface);
 		font-size: var(--text-small);
@@ -294,6 +309,8 @@
 		align-items: center;
 		color: inherit;
 		display: flex;
+		/* The language mark goes under a word it does not fit beside. */
+		flex-wrap: wrap;
 		min-block-size: var(--target);
 		min-inline-size: var(--target);
 		text-decoration: none;

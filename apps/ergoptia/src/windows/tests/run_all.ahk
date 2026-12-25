@@ -357,6 +357,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../keyboard/engine/script_altgr_hotkeys.ahk
 #Include ../layouts/engine/registry/ergopti.ahk
 #Include ../layouts/engine/accented_shortcuts.ahk
+#Include ../layouts/engine/shortcut_layout.ahk
 #Include ../../_shared/settings/data/features/number_row_policy.ahk
 #Include ../../_shared/settings/data/features/layout_rows_policy.ahk
 #Include ../../_shared/settings/data/features/caps_word_auto_off_policy.ahk
@@ -564,6 +565,7 @@ InstallSendNoOps()
 #Include unit/platform/input/dispatch/test_hook_dispatcher.ahk
 #Include unit/platform/input/test_own_injection_is_not_activity.ahk
 #Include unit/core/logger/test_logger.ahk
+#Include unit/core/logger/test_exit_stable_flush.ahk
 #Include unit/core/logger/test_shutdown_sinks.ahk
 #Include unit/platform/input/dispatch/test_wall_clock_snapshot.ahk
 #Include unit/platform/input/dispatch/test_field_run_utc.ahk
@@ -874,6 +876,7 @@ InstallSendNoOps()
 #Include ../metrics/ui/menu/actions.ahk
 #Include ../metrics/ui/menu/vault.ahk
 #Include unit/metrics/engine/metrics/test_shortcut_named_key.ahk
+#Include unit/metrics/engine/metrics/test_next_driver_ingest.ahk
 #Include unit/settings/engine/persistence/test_shortcuts_types.ahk
 #Include unit/metrics/engine/metrics/test_preferences_global_barrier.ahk
 #Include unit/metrics/engine/metrics/test_master_live.ahk
@@ -1024,6 +1027,7 @@ _LLM_Deps_State := "ready"
 #Include unit/shortcuts/engine/test_accented_shortcuts.ahk
 #Include unit/layouts/engine/composer/test_keylayout_emulation.ahk
 #Include unit/layouts/engine/registry/test_emulation_hotkeys.ahk
+#Include unit/layouts/engine/test_shortcut_layout.ahk
 #Include unit/layouts/engine/test_game_keys.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_vision.ahk
@@ -1437,6 +1441,7 @@ global _AhkSubDir := ""
 ; Event-ID recovery is a pure module extracted from keystats.ahk so its real
 ; tail parser can be exercised without loading the OS-hooking entry module.
 #Include ../metrics/engine/journal/event_id.ahk
+#Include ../metrics/engine/journal/next_driver.ahk
 #Include unit/metrics/engine/journal/test_event_id.ahk
 #Include unit/metrics/engine/capture/test_device_uuid.ahk
 #Include unit/metrics/engine/test_full_id_recovery.ahk
@@ -1448,7 +1453,11 @@ global _AhkSubDir := ""
 ; keystats_text_migration.ahk (the data.sql rewrite that converts rows stored
 ; before the setting changed) is likewise pure definitions: its only side effect
 ; is armed by a timer from KL_Init, which the runner never calls.
+#Include ../metrics/engine/privacy/text_migration_sql.ahk
+#Include ../metrics/engine/privacy/text_migration_check.ahk
 #Include ../metrics/engine/privacy/text_migration.ahk
+#Include ../metrics/engine/privacy/vault_keeper.ahk
+#Include support/metrics/open_vault.ahk
 #Include ../metrics/adapters/transfer_files.ahk
 #Include ../metrics/engine/transfer/transfer.ahk
 #Include ../metrics/engine/transfer/backup.ahk
@@ -1502,6 +1511,8 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/privacy/test_transfer.ahk
 #Include unit/metrics/engine/journal/test_sealing.ahk
 #Include unit/metrics/engine/privacy/test_text_migration.ahk
+#Include unit/metrics/engine/privacy/test_text_migration_check.ahk
+#Include unit/metrics/engine/privacy/test_released_files_update.ahk
 #Include unit/settings/engine/migration/test_native_write.ahk
 #Include unit/settings/engine/migration/test_open_refusal.ahk
 #Include unit/settings/engine/migration/test_keystats_migration_read_refusal.ahk
@@ -1629,6 +1640,10 @@ global _AhkSubDir := ""
 #Include ../keyboard/engine/keys/constants.ahk
 #Include ../tap_hold/engine/roll.ahk
 #Include ../tap_hold/engine/tap_dance.ahk
+#Include ../tap_hold/engine/home_row.ahk
+#Include ../tap_hold/engine/home_row_settings.ahk
+#Include ../tap_hold/engine/home_row_input.ahk
+#Include ../tap_hold/ui/home_row_window.ahk
 #Include ../keyboard/engine/keys/altgr_criteria.ahk
 #Include ../keyboard/engine/keys/copilot/copilot_chord.ahk
 #Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
@@ -1642,6 +1657,7 @@ global _AhkSubDir := ""
 #Include unit/keyboard/engine/tap_hold/test_one_shot_timeout.ahk
 #Include unit/keyboard/engine/tap_hold/test_shared_file.ahk
 #Include unit/keyboard/engine/tap_hold/test_tap_dance.ahk
+#Include unit/keyboard/engine/tap_hold/test_home_row.ahk
 #Include unit/keyboard/engine/keys/test_timings_config.ahk
 _LogBootProgress("keystats modules + tests included")
 
@@ -1945,6 +1961,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_tap_hold.ahk
 #Include meta/corpus/test_corpus_tap_hold_decisions.ahk
 #Include meta/keyboard/tap_hold/test_corpus_tap_dance.ahk
+#Include meta/keyboard/tap_hold/test_corpus_home_row.ahk
 #Include meta/corpus/test_corpus_keymap_layers.ahk
 #Include meta/corpus/test_corpus_hotstring_matcher.ahk
 ; LLM parser corpus -- tests LLM_ParseOllamaResponse and _LLMRemoteParseResponse
@@ -2222,7 +2239,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/text/test_toml_coerce_quoted_commas.ahk
 #Include meta/core/i18n/test_setlocale_resets_fallback.ahk
 #Include meta/shortcuts/engine/test_ws_save_atomic.ahk
-#Include meta/keyboard/tap_hold/test_tapholdwriter_int_before_bool.ahk
 #Include meta/ai/menu/test_toggle_reentrancy.ahk
 #Include meta/ai/menu/test_tab_source_hwnd.ahk
 #Include meta/keyboard/keys/test_space_taphold_configurable.ahk
@@ -2289,7 +2305,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/test_text_sender_completion_status.ahk
 #Include unit/core/ui/windows/test_native_editor_completion.ahk
 #Include unit/platform/input/test_text_sender_sendinput_failure.ahk
-#Include meta/keyboard/layers/test_deadkey_unmapped_base_char.ahk
 #Include meta/settings/persistence/test_savefullconfig_no_delete.ahk
 #Include meta/metrics/engine/test_scan_max_id_tail.ahk
 #Include meta/gestures/test_screenshot_no_tempfile.ahk
@@ -2385,7 +2400,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/servers/test_deps_installer_pid_captured.ahk
 #Include meta/ai/api/test_parse_billions_null_guard.ahk
 #Include meta/keyboard/keys/test_toggle_capslock_calls_disable_capsword.ahk
-#Include meta/keyboard/tap_hold/test_writer_inherit_defaults.ahk
 #Include meta/keyboard/tap_hold/test_persist_before_publish.ahk
 #Include meta/keyboard/tap_hold/test_global_transaction.ahk
 #Include meta/ai/navigation/test_nav_loop_ten.ahk
@@ -2456,7 +2470,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/settings/persistence/test_discarded_config_is_reported.ahk
 #Include meta/metrics/engine/journal/test_sql_replay_is_idempotent.ahk
 #Include meta/keyboard/key_combinations/test_shortcut_slots_roundtrip.ahk
-#Include meta/settings/persistence/test_failures_are_surfaced.ahk
 #Include meta/diagnostics/adapters/test_crash_report_not_suppressed.ahk
 #Include meta/menu/test_submenu_survives_publish.ahk
 #Include meta/keyboard/layers/test_keymap_hotpath_guards.ahk
@@ -2573,7 +2586,7 @@ _LogBootProgress("keystats modules + tests included")
 ; GestureGetCyclableWindows TOCTOU guard (commit 7b701020d).
 #Include meta/platform/focus/test_window_adapters_catch.ahk
 #Include meta/onboarding/test_onbweb_singleton_guard.ahk
-#Include meta/settings/persistence/test_reset_config_writes_meta_placeholder.ahk
+#Include meta/onboarding/test_run_gates_on_config_file.ahk
 #Include meta/core/ui/webview/test_shared_env_reentrancy_guard.ahk
 #Include unit/core/ui/webview/test_host_pause.ahk
 ; AltTabMonitor bare-try-no-catch fix (F37) — sibling of the
@@ -2764,6 +2777,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/keyboard/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
 #Include unit/keyboard/engine/tap_hold/test_global_transaction.ahk
 #Include unit/keyboard/engine/tap_hold/test_duration_transaction.ahk
+#Include unit/keyboard/engine/tap_hold/test_home_row_window.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk

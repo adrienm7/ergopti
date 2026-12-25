@@ -31,6 +31,8 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
+// The command and its systemd unit bear the application's name.
+const COMMAND = require('../lib/products.cjs').name('app', 'slug');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -72,7 +74,7 @@ const TODO_SUMMARY_SOURCES = [
 const RUN_STEPS = 'apps/ergoptia/src/linux/diagnostics/data/field_run_steps.json';
 const SHELL_CHECKS = 'tools/dev/linux-field-shell-checks.sh';
 const FIELD_RUN = 'tools/dev/linux-field-run.sh';
-const SERVICE = 'apps/ergoptia/src/linux/ergopti-hotstrings.service';
+const SERVICE = `apps/ergoptia/src/linux/${COMMAND}.service`;
 // The analyser and the declarations it reads its budgets from.
 const ANALYSER = 'tools/dev/field-log-analyse.py';
 // The step runner, the machine diagnostics and the facts builder.

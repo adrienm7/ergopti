@@ -1304,14 +1304,21 @@ function M.capture_event(event, slot)
 	return capability
 end
 
+--- Holds back a current event across later reads, or lets it go: a home row key
+--- still undecided keeps the ones after it. The session it was read in revokes it.
+--- @param capability table Opaque native-origin receipt.
+--- @param held boolean
+function M.retain_event(capability, held)
+	if not held or M.event_current(capability) then _receipts[capability].retained = held or nil end
+end
+
 --- Observes this exact event before the next read, without native callbacks.
 --- @param capability table Opaque native-origin receipt.
 --- @return boolean current
 function M.event_current(capability)
 	local record = _receipts[capability]
 	return record ~= nil and rawequal(capability, record.refs.capability)
-		and record.read_epoch == record.state.read_epoch
-		and native_session_current(record) and original_row(record)
+		and (record.retained or record.read_epoch == record.state.read_epoch) and native_session_current(record) and original_row(record)
 end
 
 --- Returns detached original facts while the exact event/session is current.
@@ -1320,7 +1327,7 @@ end
 function M.event_view(capability)
 	local record = _receipts[capability]
 	if not record or not rawequal(capability, record.refs.capability)
-		or record.read_epoch ~= record.state.read_epoch
+		or not record.retained and record.read_epoch ~= record.state.read_epoch
 		or not native_session_current(record) or not original_row(record) then return nil end
 	local view = { source = record.path, slot = record.slot, generation = record.generation,
 		read_epoch = record.read_epoch, origin = "native-evdev" }

@@ -79,7 +79,6 @@ async function exercisePage(page, address, route, isTranslated) {
 	assert.deepEqual(seen.breakable, [], `${route} keeps its double signs with their words`);
 	for (const [pathname, hreflang] of seen.links) {
 		const target = local(pathname);
-		if (target.startsWith('/lab')) continue;
 		if (target === FRENCH || target.startsWith(`${FRENCH}/`))
 			assert.equal(hreflang, '', `${route} -> ${target} is in the page's language`);
 		else {

@@ -65,6 +65,8 @@ const EXTRA_MODULE_DIRS = Object.freeze([repoPaths.expand('{ergoptia}')]);
  * covers the comparison.
  */
 const INTERNAL_MODULES = Object.freeze({
+	actions:
+		'The actions a shortcut or a gesture runs; {ergoptia} compares them with the other apps.',
 	corpus: 'Internal text corpora the analyzer and optimizer read; the analysis modules compare.',
 	format: 'The internal layout file format; the layouts and editor modules compare.',
 	generator: 'The build step that emits driver layout files; the layouts module compares.',

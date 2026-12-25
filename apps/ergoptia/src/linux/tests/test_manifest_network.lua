@@ -1,0 +1,61 @@
+--- tests/test_manifest_network.lua
+
+--- ==============================================================================
+--- MODULE: Linux Network Test Module Manifest
+--- DESCRIPTION:
+--- The network checks of test_manifest.lua (tests/unit/core/network), which joins
+--- them after its own unit modules.
+--- ==============================================================================
+
+return {
+	"tests.unit.core.network.engine.test_http_headers",
+	"tests.unit.core.network.engine.test_native_prepared_headers",
+	"tests.unit.core.network.adapters.test_managed_prepared_queue",
+	"tests.unit.core.network.engine.test_managed_construction_terminal",
+	"tests.unit.core.network.engine.test_native_descriptor_cancel",
+	"tests.unit.core.network.engine.test_managed_descriptor_cancel",
+	"tests.unit.core.network.engine.test_curl_identity_exact",
+	"tests.unit.core.network.adapters.test_system_proxy_exact_identity",
+	"tests.unit.core.network.adapters.test_system_proxy_probe_policy_limits",
+	"tests.unit.core.network.adapters.test_pac_runtime",
+	"tests.unit.core.network.adapters.test_system_proxy_probe_stdout",
+	"tests.unit.core.network.adapters.test_managed_http_exact_forwarding",
+	"tests.unit.core.network.adapters.test_curl_identity_helper",
+	"tests.unit.core.network.adapters.test_managed_http_public",
+	"tests.unit.core.network.adapters.test_http_failure_log_level",
+	"tests.unit.core.network.adapters.test_http_get_operation",
+	"tests.unit.core.network.adapters.test_http_not_modified_answer",
+	"tests.unit.core.network.adapters.test_managed_get_redirect_boundaries",
+	"tests.unit.core.network.adapters.test_managed_get_redirect_policy",
+	"tests.unit.core.network.adapters.test_managed_get_redirect_receipts",
+	"tests.unit.core.network.adapters.test_managed_etag_receipts",
+	"tests.unit.core.network.adapters.test_managed_get_redirects",
+	"tests.unit.core.network.adapters.test_managed_owned_authorization",
+	"tests.unit.core.network.adapters.test_system_proxy_callbacks",
+	"tests.unit.core.network.adapters.test_system_proxy_runtime_executable",
+	"tests.unit.core.network.engine.test_curl_identity_forwarding",
+	"tests.unit.core.network.engine.test_cancelled_boolean_successor",
+	"tests.unit.core.network.adapters.test_public_cancelled_boolean_successor",
+	"tests.unit.core.network.engine.test_managed_http",
+	"tests.unit.core.network.engine.test_managed_http_cancelled_admission",
+	"tests.unit.core.network.engine.test_managed_fractional_budget",
+	"tests.unit.core.network.engine.test_managed_http_deadline",
+	"tests.unit.core.network.engine.test_managed_http_deadline_native",
+	"tests.unit.core.network.engine.test_managed_http_queued_deadline",
+	"tests.unit.core.network.engine.test_proxy_policy_contract",
+	"tests.unit.core.network.engine.test_download_resume_native",
+	"tests.unit.core.network.engine.test_download_retry_contract",
+	"tests.unit.core.network.engine.test_route_plan_contract",
+	"tests.unit.core.network.engine.test_proxy_auth_relay",
+	"tests.unit.core.network.engine.test_proxy_override_contract",
+	"tests.unit.core.network.adapters.test_tcp_probe",
+	"tests.unit.core.network.adapters.test_http_client_curl_native_post_redirect",
+	"tests.unit.core.network.adapters.test_http_client_curl_asynchronous_ownership",
+	"tests.unit.core.network.adapters.test_http_client_curl_file_digest_asynchronous",
+	"tests.unit.core.network.adapters.test_http_client_curl_native_private_managed",
+	"tests.unit.core.network.adapters.test_http_client_curl_captured_owned_source",
+	"tests.unit.core.network.engine.test_managed_network_failure",
+	"tests.unit.core.network.engine.test_release_check_physical_join",
+	"tests.unit.core.network.adapters.test_check",
+	"tests.unit.core.network.adapters.test_policy_read_admission",
+}

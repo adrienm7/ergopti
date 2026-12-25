@@ -842,7 +842,7 @@
 		},
 		{
 			"id": "js-linux-session-bench",
-			"ordinal": 982,
+			"ordinal": 986,
 			"name": "Linux session bench: the pasted expansions have a daemon of their own and their own budgets",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-session-bench.cjs"],
@@ -850,11 +850,28 @@
 		},
 		{
 			"id": "js-find-order-culprit",
-			"ordinal": 983,
+			"ordinal": 987,
 			"name": "the search for the earlier test that turns one red names exactly the tests that are needed",
 			"cmd": "node",
 			"args": ["tools/test/test-find-order-culprit.cjs"],
 			"repro": "npm run test:find-order-culprit"
+		},
+		{
+			"id": "js-letters-in-every-language",
+			"ordinal": 988,
+			"name": "no shell script or shared page compares letters by the user's language (Turkish leaves i out of a-z and turns I into ı)",
+			"cmd": "node",
+			"args": ["tools/test/test-letters-in-every-language.cjs"],
+			"repro": "npm run test:letters-in-every-language",
+			"always": true
+		},
+		{
+			"id": "ahk-home-row-live",
+			"ordinal": 991,
+			"name": "the home row modifiers of the real Windows driver type timed streams right, on the system layout and the emulated one",
+			"cmd": "node",
+			"args": ["tools/test/test-ahk-home-row-live.cjs"],
+			"repro": "npm run test:ahk-home-row-live"
 		}
 	]
 }

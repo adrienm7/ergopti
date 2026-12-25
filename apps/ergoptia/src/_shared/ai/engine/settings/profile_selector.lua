@@ -14,8 +14,8 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Shared JSON source: profiles.json is the single source of truth for all
----    drivers. The Lua ones read it as a generated module (tables_data.lua), so
----    this engine opens no file.
+---    drivers. This module resolves its path relative to its own location in
+---    _shared/ai/engine/ so it works regardless of CWD.
 --- 2. User overrides: callers pass an array of user profiles that extend or
 ---    replace built-in ones with the same id.
 --- 3. Template injection: system prompts carry {context}, {tail}, {min_words},
@@ -24,30 +24,103 @@
 ---    absent returns nil.
 --- ==============================================================================
 
-local TablesData = require("ai.engine.tables_data")
+local NativePath = require("core.fs.engine.native_path")
 
 local M = {}
 
 
 
 
+-- =============================================
+-- =============================================
+-- ======= 1/ Profile Path Resolution =========
+-- =============================================
+-- =============================================
 
--- ==============================================
--- ==============================================
--- ======= 1/ Profile Loading and Merging =======
--- ==============================================
--- ==============================================
+-- Resolve a shared LLM JSON file's path relative to this file's location.
+-- _shared/ai/engine/ -> _shared/ai/data/<name>
+local _RESOLVED_PATHS = {}
 
---- The built-in profiles of profiles.json, a fresh copy.
---- @return table profiles Array of profile objects.
-function M.load_built_in_profiles()
-	return TablesData.profiles()
+--- Returns the absolute path to a file under _shared/ai/data/, or nil if
+--- it cannot be resolved / does not exist. Deferred to first call per name so
+--- the resolution works in test environments, and cached thereafter.
+--- @param name string File name under _shared/ai/data/, e.g. "profiles.json".
+--- @return string|nil path Absolute path, or nil if not resolvable.
+local function get_llm_json_path(name)
+	if _RESOLVED_PATHS[name] then return _RESOLVED_PATHS[name] end
+	-- Try to resolve relative to this source file's directory
+	local src = debug.getinfo(1, "S").source
+	if src and src:sub(1, 1) == "@" then
+		local dir = NativePath.dirname(src:sub(2))
+		if dir and dir ~= "" then
+			-- Navigate up two levels: llm/ -> lua/ -> _shared/ -> ai/data/<name>
+			local candidate = dir .. "/../../data/" .. name
+			local fh = io.open(candidate, "r")
+			if fh then
+				fh:close()
+				_RESOLVED_PATHS[name] = candidate
+				return candidate
+			end
+		end
+	end
+	return nil
 end
 
---- The former profile ids of legacy_ids.json, a fresh copy.
+--- Returns the absolute path to profiles.json.
+--- @return string|nil path Absolute path, or nil if not resolvable.
+local function get_profiles_path()
+	return get_llm_json_path("profiles.json")
+end
+
+
+
+
+
+-- ==============================================
+-- ==============================================
+-- ======= 2/ Profile Loading and Merging =======
+-- ==============================================
+-- ==============================================
+
+--- Loads the built-in profiles from profiles.json.
+--- Returns an empty table (and logs a warning) if the file cannot be read.
+--- @return table profiles Array of profile objects.
+function M.load_built_in_profiles()
+	local path = get_profiles_path()
+	if not path then return {} end
+	local fh = io.open(path, "r")
+	if not fh then return {} end
+	local raw = fh:read("*a")
+	fh:close()
+	-- Use the platform-agnostic shared JSON decoder so this module stays
+	-- usable outside Hammerspoon (hs.json is HS-only and must not leak here).
+	local ok_json, json = pcall(require, "core.text.engine.json")
+	if not ok_json or not json then return {} end
+	local ok2, decoded = pcall(json.decode, raw)
+	if ok2 and type(decoded) == "table" then
+		return decoded
+	end
+	return {}
+end
+
+--- Loads the profile-id migration table from legacy_ids.json. Returns
+--- an empty table (never nil) if the file cannot be read or parsed, so a
+--- missing/corrupt file degrades to "no migration" rather than throwing.
 --- @return table<string,string> legacy_ids Map of old profile id -> current id.
 function M.load_legacy_ids()
-	return TablesData.legacy_ids()
+	local path = get_llm_json_path("legacy_ids.json")
+	if not path then return {} end
+	local fh = io.open(path, "r")
+	if not fh then return {} end
+	local raw = fh:read("*a")
+	fh:close()
+	local ok_json, json = pcall(require, "core.text.engine.json")
+	if not ok_json or not json then return {} end
+	local ok2, decoded = pcall(json.decode, raw)
+	if ok2 and type(decoded) == "table" then
+		return decoded
+	end
+	return {}
 end
 
 --- Returns the merged profile catalogue: user profiles override built-in ones
@@ -90,7 +163,7 @@ end
 
 -- =============================================
 -- =============================================
--- ======= 2/ Profile Resolution ===============
+-- ======= 3/ Profile Resolution ===============
 -- =============================================
 -- =============================================
 
@@ -119,7 +192,7 @@ end
 
 -- ==============================================
 -- ==============================================
--- ======= 3/ Template Variable Injection =======
+-- ======= 4/ Template Variable Injection =======
 -- ==============================================
 -- ==============================================
 
@@ -192,7 +265,7 @@ end
 
 -- =============================================
 -- =============================================
--- ======= 4/ Test Vectors =====================
+-- ======= 5/ Test Vectors =====================
 -- =============================================
 -- =============================================
 

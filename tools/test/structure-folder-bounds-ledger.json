@@ -51,7 +51,6 @@
 			"macos/tests/fixtures/toml_samples",
 			"macos/tests/stubs",
 			"macos/tests/support/apps",
-			"macos/tests/support/core/fs",
 			"macos/tests/support/core/lifecycle",
 			"macos/tests/support/core/network",
 			"macos/tests/support/keymap",
@@ -77,7 +76,6 @@
 		"entries": [
 			"linux/tests/hardware/fixtures/wayland",
 			"linux/tests/hardware/keyboard",
-			"linux/tests/support/core/fs",
 			"linux/tests/support/core/network",
 			"linux/tests/support/e2e",
 			"linux/tests/support/fixtures",

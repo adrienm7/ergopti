@@ -3,7 +3,7 @@
 # ==============================================================================
 # SCHEMA: WPM Widget Visual Constants — Cross-Driver Canon
 # DESCRIPTION:
-# Single source of truth for how the Ergopti+ typing-speed readouts look on
+# Single source of truth for how the Ergoptia typing-speed readouts look on
 # every driver: the floating pill, its real-time graph mode, and the menu bar
 # (macOS) or tray (Windows, Linux) readout.
 #

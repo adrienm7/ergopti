@@ -21,7 +21,7 @@ local table_unpack = table.unpack or unpack
 --- DESCRIPTION:
 --- Platform-neutral UTF-8 string manipulation, advanced surgical diffing
 --- for AI text prediction, and complex case-conversion logic for hotstrings.
---- Shared across all Ergopti+ drivers (Hammerspoon, Linux, and future platforms).
+--- Shared across all Ergoptia drivers (Hammerspoon, Linux, and future platforms).
 --- Designed to fail safely (using pcall and type checks) even with malformed strings.
 ---
 --- FEATURES & RATIONALE:

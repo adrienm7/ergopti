@@ -1,7 +1,7 @@
-# Ergopti+ — Domain Modules Specification (Hexagonal Architecture — Step 2)
+# Ergoptia — Domain Modules Specification (Hexagonal Architecture — Step 2)
 
 This folder contains the **pure domain module** specifications and reference
-implementations for Ergopti+. Domain modules contain business logic that is
+implementations for Ergoptia. Domain modules contain business logic that is
 completely platform-agnostic — no OS API calls, no driver-specific imports.
 
 ---

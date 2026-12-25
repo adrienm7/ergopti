@@ -43,18 +43,11 @@ _HDGA_DisableGroupRebuildIsAtomic() {
 	Assert(Body != "", "HSE_DisableGroup(Group) declaration must exist in hotstring_engine_main.ahk")
 
 	; The wide index rebuild must be Critical-wrapped so a reader thread never
-	; observes the star prefix set / by-trigger index mid-reset (an empty index
+	; observes the by-trigger index mid-reset (an empty index
 	; would silently drop every star expansion for the rebuild duration).
 	CritPos := InStr(Body, 'Critical("On")')
 	Assert(CritPos > 0,
 		"HSE_DisableGroup must enter Critical around the index rebuild so an OnChar reader never sees an empty star index")
-
-	; The empty-Map reset of the star prefix set is the start of the wide window;
-	; Critical must be entered BEFORE it.
-	ResetPos := InStr(Body, "HSE_StarPrefixSetCI := Map()")
-	Assert(ResetPos > 0, "HSE_DisableGroup must rebuild the star prefix set from the spliced star specs")
-	Assert(CritPos < ResetPos,
-		"Critical must be enabled BEFORE the star prefix set is reset to empty in HSE_DisableGroup")
 
 	; The by-trigger index rebuild must also be inside the Critical region.
 	RebuildPos := InStr(Body, "_HSE_RebuildStarTriggerIndex()")

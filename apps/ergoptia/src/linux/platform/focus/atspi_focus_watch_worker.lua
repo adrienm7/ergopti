@@ -31,6 +31,8 @@ end
 --- password field: the worker asks the field its role again on each caret move
 --- it reads, so from the first character typed there, and at the latest one
 --- receipt lease after its last answer.
+--- The same moves say when the field took a paste ("P<n>:<length>", announced
+--- where no clipboard owner can tell): offsets alone (atspi/paste_watch.lua).
 --- The session's lock and sleep signals (session_signals.lua) come by the same pipe.
 --- ==============================================================================
 
@@ -41,75 +43,6 @@ local M = {}
 M.EVENT_TYPES = { "object:state-changed:focused", "window:activate", "window:deactivate",
 	"object:property-change:accessible-name", "object:property-change:accessible-role",
 	"object:text-caret-moved" }
-
-local G_BUS_TYPE_SESSION = 2
-local A11Y_BUS, A11Y_PATH, A11Y_STATUS = "org.a11y.Bus", "/org/a11y/bus", "org.a11y.Status"
-
---- Turns the session's accessibility switch on when it is off, the supported
---- way an on-screen keyboard or a screen reader does: org.a11y.Status IsEnabled
---- on the session bus. Qt, Chromium and Firefox put their windows on the
---- accessibility bus only while it is on, and a window that is not there has no
---- field the password check could read (decided 2026-11-25, see TODO.md).
---- @param ffi table LuaJIT FFI, with the worker's GLib declarations loaded.
---- @param glib table libglib-2.0.
---- @param gobject table libgobject-2.0.
---- @param timeout_ms number Bound of each bus call.
---- @return string status "enabled", "enabled_now" or "unavailable".
-function M.ensure_accessibility(ffi, glib, gobject, timeout_ms)
-	local loaded, gio = pcall(ffi.load, "libgio-2.0.so.0")
-	if not loaded then return "unavailable" end
-	ffi.cdef([[
-		void *g_bus_get_sync(int bus_type, void *cancellable, void **error);
-		void *g_dbus_connection_call_sync(void *connection, const char *bus_name, const char *path,
-			const char *iface, const char *method, void *parameters, void *reply_type, int flags,
-			int timeout_ms, void *cancellable, void **error);
-		void *g_variant_new_string(const char *value);
-		void *g_variant_new_boolean(int value);
-		void *g_variant_new_variant(void *value);
-		void *g_variant_new_tuple(void **children, size_t count);
-		void *g_variant_get_child_value(void *value, size_t index);
-		void *g_variant_get_variant(void *value);
-		int g_variant_get_boolean(void *value);
-		const char *g_variant_get_type_string(void *value);
-		void g_variant_unref(void *value);
-	]])
-	local error_slot = ffi.new("void *[1]")
-	local connection = gio.g_bus_get_sync(G_BUS_TYPE_SESSION, nil, error_slot)
-	if error_slot[0] ~= nil then glib.g_error_free(error_slot[0]) end
-	if connection == nil then return "unavailable" end
-	local function call(method, children)
-		local slot = ffi.new("void *[1]")
-		local arguments = ffi.new("void *[?]", #children)
-		for index, child in ipairs(children) do arguments[index - 1] = child end
-		local reply = gio.g_dbus_connection_call_sync(connection, A11Y_BUS, A11Y_PATH,
-			"org.freedesktop.DBus.Properties", method, glib.g_variant_new_tuple(arguments, #children),
-			nil, 0, timeout_ms, nil, slot)
-		if slot[0] ~= nil then glib.g_error_free(slot[0]) end
-		return reply
-	end
-	local status = "unavailable"
-	local reply = call("Get", { glib.g_variant_new_string(A11Y_STATUS), glib.g_variant_new_string("IsEnabled") })
-	if reply ~= nil then
-		local enabled = nil
-		if ffi.string(glib.g_variant_get_type_string(reply)) == "(v)" then
-			local boxed = glib.g_variant_get_child_value(reply, 0)
-			local value = glib.g_variant_get_variant(boxed)
-			if ffi.string(glib.g_variant_get_type_string(value)) == "b" then enabled = glib.g_variant_get_boolean(value) ~= 0 end
-			glib.g_variant_unref(value)
-			glib.g_variant_unref(boxed)
-		end
-		glib.g_variant_unref(reply)
-		if enabled == true then
-			status = "enabled"
-		elseif enabled == false then
-			local set = call("Set", { glib.g_variant_new_string(A11Y_STATUS), glib.g_variant_new_string("IsEnabled"),
-				glib.g_variant_new_variant(glib.g_variant_new_boolean(1)) })
-			if set ~= nil then glib.g_variant_unref(set); status = "enabled_now" end
-		end
-	end
-	gobject.g_object_unref(connection)
-	return status
-end
 
 --- Owns one native AT-SPI listener until its parent or accessibility bus leaves.
 --- @param pipe_path string Private daemon-owned FIFO.
@@ -133,7 +66,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		int atspi_init(void);
 		int atspi_exit(void);
 		typedef struct _AtspiAccessible AtspiAccessible;
-		typedef struct { char *type; AtspiAccessible *source; } ErgoptiAtspiEventPrefix;
+		typedef struct { char *type; AtspiAccessible *source; int detail1; } ErgoptiAtspiEventPrefix;
 		AtspiAccessible *atspi_get_desktop(int index);
 		void atspi_accessible_clear_cache(AtspiAccessible *object);
 		void atspi_set_timeout(int timeout, int startup_timeout);
@@ -184,9 +117,9 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local registered = {}
 
 	local accessibility, session_signals = nil, false
-	local function emit(kind, snapshot, caret, title)
+	local function emit(kind, snapshot, caret, title, paste)
 		sequence = sequence + 1
-		local message = { kind = kind, sequence = sequence, request = request, at_ms = Monotonic.now_ms() }
+		local message = { kind = kind, sequence = sequence, request = request, at_ms = Monotonic.now_ms(), paste = paste }
 		if kind == "ready" then message.accessibility, message.session_signals = accessibility, session_signals end
 		if caret then
 			message.x, message.y, message.w, message.h = caret.x, caret.y, caret.w, caret.h
@@ -203,6 +136,9 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		assert(ffi.C.write(descriptor, encoded, #encoded) == #encoded, "private focus pipe write failed")
 	end
 	local handles = nil
+	local paste_watch = require("platform.focus.atspi.paste_watch").new(
+		function() return Focus._native_watch_caret_offset(handles) end,
+		function(number) emit("pasted", nil, nil, nil, number) end)
 	local needs_scan = true
 	local focus_generation, publishing = 0, false
 	--- Sends the active window's new title with the field it holds. An oversized
@@ -324,6 +260,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		publish()
 		if handles and (handles ~= located_handles or focus_generation ~= located_generation) then
 			located_handles, located_generation = handles, focus_generation
+			paste_watch.focused()
 			schedule_caret()
 		end
 	end
@@ -332,7 +269,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		-- Before the listener starts: an application that registers on the
 		-- switch then appears in the first scan. A refused switch is reported,
 		-- never fatal: GTK windows are on the bus either way.
-		local switched, status = pcall(M.ensure_accessibility, ffi, glib, gobject, timeout_ms)
+		local switched, status = pcall(require("platform.focus.atspi_switch").turn_on, ffi, glib, gobject, timeout_ms)
 		accessibility = switched and status or "unavailable"
 		local watched, subscribed = pcall(require("platform.system.session_signals").watch, ffi, glib,
 			function() emit("session_left") end)
@@ -366,7 +303,10 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				local kind = native.type ~= nil and ffi.string(native.type) or ""
 				-- A caret move changes no focus: only the focused field's own is read.
 				if kind == "object:text-caret-moved" then
-					if handles and handles.focus == native.source then schedule_caret() end
+					if handles and handles.focus == native.source then
+						paste_watch.moved(tonumber(native.detail1))
+						schedule_caret()
+					end
 					return
 				end
 				-- Names of child controls or background windows do not change the
@@ -381,6 +321,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				if kind == "object:property-change:accessible-role"
 					and (not handles or handles.focus ~= native.source) then return end
 				focus_generation = focus_generation + 1
+				paste_watch.forget()
 				emit("unknown"); schedule()
 			end)
 			gobject.g_boxed_free(atspi.atspi_event_get_type(), event)
@@ -397,6 +338,17 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		end
 
 		local control_buffer, control_pending = ffi.new("char[4096]"), ""
+		--- Runs one line of the daemon: a focus request, or a paste to look for.
+		local function obey(line)
+			local paste, length = line:match("^P(%d+):(%d+)$")
+			if paste then paste_watch.announce(tonumber(paste), tonumber(length)); return end
+			local kind, number = line:match("^([RS])(%d+)$")
+			local next_request = tonumber(number)
+			assert(next_request and next_request > request, "native focus request sequence invalid")
+			request = next_request
+			selection_request = kind == "S" and next_request or nil
+			schedule()
+		end
 		control_callback = ffi.cast("int (*)(int, int, void *)", function()
 			local accepted = pcall(function()
 				local count = tonumber(ffi.C.read(control, control_buffer, 4096))
@@ -407,14 +359,9 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				while true do
 					local newline = control_pending:find("\n", 1, true)
 					if not newline then break end
-					local kind, number = control_pending:sub(1, newline - 1):match("^([RS])(%d+)$")
-					local next_request = tonumber(number)
-					assert(next_request and next_request > request, "native focus request sequence invalid")
-					request = next_request
-					selection_request = kind == "S" and next_request or nil
+					obey(control_pending:sub(1, newline - 1))
 					control_pending = control_pending:sub(newline + 1)
 				end
-				schedule()
 			end)
 			if not accepted then abort(); control_source = nil; return 0 end
 			return 1

@@ -143,7 +143,7 @@ _HTTP_CurlRuntimeLimitSupported(CurlExe, VersionFn := 0) {
 		HTTP_CURL_RUNTIME_LIMIT_MIN_VERSION)
 }
 
-; The system curl the loopback requests start. Ergopti+ keeps it rather than
+; The system curl the loopback requests start. Ergoptia keeps it rather than
 ; pinning a copy (maintainer decision): the start check below refuses in words.
 ; @returns {String} Its absolute path.
 HTTP_SystemCurlPath() {

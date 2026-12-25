@@ -70,6 +70,7 @@ return {
 	"tests.meta.corpus.test_corpus_api_model_listing",
 	"tests.meta.corpus.test_corpus_temperature",
 	"tests.meta.corpus.test_corpus_process_prediction",
+	"tests.meta.corpus.test_corpus_home_row",
 	"tests.meta.corpus.test_corpus_tap_dance",
 	"tests.meta.harness.test_logger_fixture_identity",
 	"tests.meta.harness.test_notify_send_guard",

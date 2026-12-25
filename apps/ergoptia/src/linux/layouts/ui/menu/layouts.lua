@@ -212,6 +212,18 @@ local function _build_layouts(ctx)
 	providers["layout_features_altgr"] = function()
 		return { switch_rows(require("settings.engine.keys").KEY.LAYOUT_ERGOPTI_ALT_GR, "layout.ergoptialtgr") }
 	end
+	-- « Shortcuts of »: whose shortcuts the emulated layout sends, typing nothing else.
+	local ConfigKeys = require("settings.engine.keys")
+	render_ctx.state_getters = {}
+	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end
+	render_ctx.state_getters[ConfigKeys.KEY.LAYOUT_SHORTCUT_LAYOUT] = function()
+		return current_emulation_settings().shortcut_layout
+	end
+	render_ctx.commands[ConfigKeys.COMMAND.SHORTCUT_LAYOUT] = function(choice)
+		local committed = require("layouts.engine.registry.emulation_preferences").set_shortcut_layout(choice)
+		emulation_changed(committed)
+		return committed
+	end
 	render_ctx.feature_rows = {}
 	for path, row in pairs(ctx.feature_rows or {}) do render_ctx.feature_rows[path] = row end
 	for _, row in ipairs({ "number_row", "top_row", "home_row", "bottom_row" }) do

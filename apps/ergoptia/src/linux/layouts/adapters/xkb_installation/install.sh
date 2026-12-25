@@ -192,7 +192,7 @@ confirm() {
     if [ "$WANT_YES" = true ]; then
         return 0
     fi
-    local answer=""
+    local answer="" LC_ALL=C
     if [ -r /dev/tty ] && [ -w /dev/tty ]; then
         printf "%s [O/n] " "$1" > /dev/tty
         read -r answer < /dev/tty || answer="n"
@@ -203,6 +203,18 @@ confirm() {
         "" | o | oui | y | yes) return 0 ;;
         *) return 1 ;;
     esac
+}
+
+# In Turkish, [a-z] leaves the letter i out.
+is_branch_name() {
+    local LC_ALL=C
+    [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]
+}
+
+# Lowers a file name the same way in every language: in Turkish, ANSI would become « ansı ».
+lower_ascii() {
+    local LC_ALL=C
+    printf '%s' "${1,,}"
 }
 
 # An unexpected failure under `set -e` used to end the script without a word.
@@ -574,7 +586,7 @@ if [ "$WANT_YES" = true ] && [ "$WANT_UNINSTALL" != true ] && [ "$WANT_DIAGNOSE"
         && { [ -z "$SELECTED_VERSION_ARG" ] || [ -z "$SELECTED_VARIANT_ARG" ]; }; then
     usage_error "--yes requiert --version et --variant"
 fi
-if [[ ! "$SELECTED_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]; then
+if ! is_branch_name "$SELECTED_BRANCH"; then
     usage_error "Branche invalide : $SELECTED_BRANCH"
 fi
 case "$SELECTED_BRANCH" in
@@ -879,7 +891,7 @@ HAS_PLUS=false
 HAS_STANDARD=false
 while IFS= read -r file; do
     filename=$(basename "$file")
-    filename_lower="${filename,,}"
+    filename_lower="$(lower_ascii "$filename")"
     [[ "$filename_lower" != *.xkb ]] && continue
     case "$filename_lower" in
         *_plus_plus*) : ;; # Ergopti++ n'est plus proposé à l'installation
@@ -932,10 +944,10 @@ printf "${LOG_INDENT}${GREEN}➡️  Variante : $SELECTED_VARIANT_RAW${NO_COLOR}
 # standard variant then depended on the order find lists the directory in.
 FORM_SUFFIX=""
 [ "$WANT_ANSI" = true ] && FORM_SUFFIX="_ansi"
-EXPECTED_XKB_LOWER="ergopti_${REAL_NAME,,}${SUFFIX}${FORM_SUFFIX}.xkb"
+EXPECTED_XKB_LOWER="ergopti_$(lower_ascii "$REAL_NAME")${SUFFIX}${FORM_SUFFIX}.xkb"
 XKB_FILENAME=""
 while IFS= read -r candidate; do
-    candidate_lower=$(basename "${candidate,,}")
+    candidate_lower=$(lower_ascii "$(basename "$candidate")")
     [[ "$candidate_lower" == "$EXPECTED_XKB_LOWER" ]] && { XKB_FILENAME="$candidate"; break; }
 done <<< "$FILE_LIST"
 

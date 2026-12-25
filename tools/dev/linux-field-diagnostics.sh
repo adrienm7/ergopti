@@ -218,7 +218,7 @@ field_linux_service_state() {
 # Prints the owner, mode and size of Ergopti's folders (no content).
 field_linux_app_folders() {
 	local dir
-	for dir in "${HOME}/.local/bin/ergopti-hotstrings" "${XDG_DATA_HOME:-${HOME}/.local/share}/ergopti" \
+	for dir in "${HOME}/.local/bin/ergoptia" "${HOME}/.local/bin/ergopti-hotstrings" "${XDG_DATA_HOME:-${HOME}/.local/share}/ergopti" \
 		"${XDG_CONFIG_HOME:-${HOME}/.config}/ergopti" "${XDG_STATE_HOME:-${HOME}/.local/state}/ergopti" \
 		"${XDG_CACHE_HOME:-${HOME}/.cache}/ergopti"; do
 		if [ -e "${dir}" ]; then

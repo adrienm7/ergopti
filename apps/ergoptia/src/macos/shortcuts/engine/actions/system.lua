@@ -806,7 +806,7 @@ acquire_tap = function(types, callback, label)
 	end
 
 	local create_ok, tap_or_err = xpcall(function()
-		return eventtap.new(types, guarded_callback)
+		return require("keyboard.adapters.event_tap_gate").new(types, guarded_callback)
 	end, debug.traceback)
 	if not create_ok or tap_or_err == nil or tap_or_err == false then
 		Logger.error(LOG, "Eventtap '%s' construction failed: %s.", label, tostring(tap_or_err))
