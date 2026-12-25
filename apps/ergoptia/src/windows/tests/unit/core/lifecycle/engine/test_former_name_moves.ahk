@@ -17,7 +17,7 @@ class FormerNamePiece {
 	; The Send To shortcuts keep their arguments, folder, text and icon.
 	static SendTo := " folder(ROAMING\Microsoft\Windows\SendTo) list(ROAMING\Microsoft\Windows\SendTo) shortcut(SendTo\a.lnk=HERE\App.exe,D:\,--app a,A,HERE\App.exe,3) I<The Send To shortcut 'a.lnk' now starts 'HERE\App.exe'.> shortcut(SendTo\b.lnk=HERE\App.exe,D:\,--app b,B,none,none) I<The Send To shortcut 'b.lnk' now starts 'HERE\App.exe'.> shortcut(SendTo\d.lnk=HERE\App.exe,,,,d.ico,1) I<The Send To shortcut 'd.lnk' now starts 'HERE\App.exe'.> I<3 Send To shortcut(s) moved to 'HERE\App.exe'.>"
 	; A shortcut the user named keeps its name.
-	static Mine := " shortcut(Startup\mine.lnk=HERE\App.exe,HERE,,Ergopti login startup,none,none) owned(Startup\mine.lnk,HERE\App.exe,,HERE) I<The login shortcut 'mine.lnk' now starts 'HERE\App.exe'.> I<2 login shortcut(s) moved to 'HERE\App.exe'.>"
+	static Mine := " shortcut(Startup\mine.lnk=HERE\App.exe,HERE,,DESCRIPTION,none,none) owned(Startup\mine.lnk,HERE\App.exe,,HERE) I<The login shortcut 'mine.lnk' now starts 'HERE\App.exe'.> I<2 login shortcut(s) moved to 'HERE\App.exe'.>"
 	static Started := ' launch("HERE\App.exe",HERE,HERE\FORMER,1)'
 	static Leave := " I<Started 'HERE\App.exe'; this copy exits so that it can remove 'HERE\FORMER'.> note(the move to App.exe) exit(0)"
 	static Key := "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"

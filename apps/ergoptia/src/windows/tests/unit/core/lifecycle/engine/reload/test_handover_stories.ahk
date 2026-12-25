@@ -17,7 +17,7 @@ class HandoverStoryPiece {
 	static Ordinary := " I<This reload replaces the driver without preparing the next one: "
 	static Asks := " I<The prepared driver asks for the keys: ready.> process(12,100000) open(Local\AppKeysReleased-12-34) ask(34)"
 	static Closed := " close(21) close(12)"
-	static Stopped := " guard-stop watcher-stop dispatcher-stop answer navigation-stop(0,1) remove"
+	static Stopped := " guard-stop watcher-stop dispatcher-stop remove navigation-stop(0,1)"
 	static Taken := " keep window answer sleep(-1) answer sleep(-1) answer sleep(-1)"
 	static Parsed := " parsed(SCRIPT\_generated\personal_shortcuts.ahk,555) parsed(C:\cfg\autohotkey\personal_shortcuts.ahk,555) folder(C:\cfg but C:\cfg\metrics,D:\logs)"
 }

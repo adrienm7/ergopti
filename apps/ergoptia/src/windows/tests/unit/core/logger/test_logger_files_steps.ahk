@@ -32,16 +32,16 @@ class LoggerFileStepPiece {
 ; The privacy rules every line passes.
 _LoggerFileStep_Rules() {
 	P := LoggerFileStepPiece
-	return ["privacy", "{case_insensitive=1,config_dir=V:\conf,home=C:\Users\me,user=runner}<name> V:\shared" . P.Settled . P.Rules . " redact",
-		"privacy without read1", "{case_insensitive=1,config_dir=V:\conf,home=C:\Users\me,user=runner}<name> V:\shared" . P.Settled . " parse(0) env(USERPROFILE) redact",
+	return ["privacy", "{case_insensitive=1,config_dir=V:\conf,home=C:\Users\me,user=" . A_UserName . "}<name> V:\shared" . P.Settled . P.Rules . " redact",
+		"privacy without read1", "{case_insensitive=1,config_dir=V:\conf,home=C:\Users\me,user=" . A_UserName . "}<name> V:\shared" . P.Settled . " parse(0) env(USERPROFILE) redact",
 		"privacy without parse1", 'raised PropertyError This value of type "Integer" has no property named "__Item". | env(USERPROFILE) redact',
-		"privacy without env1", "{case_insensitive=1,config_dir=V:\conf,home=0,user=runner}<name> V:\shared" . P.Settled . " redact",
-		"privacy without redact1", "{case_insensitive=1,config_dir=V:\conf,home=C:\Users\me,user=runner}<name> V:\shared" . P.Settled,
+		"privacy without env1", "{case_insensitive=1,config_dir=V:\conf,home=0,user=" . A_UserName . "}<name> V:\shared" . P.Settled . " redact",
+		"privacy without redact1", "{case_insensitive=1,config_dir=V:\conf,home=C:\Users\me,user=" . A_UserName . "}<name> V:\shared" . P.Settled,
 		"privacy without read1 raising", "raised Error no read1 |",
 		"privacy without parse1 raising", "raised Error no parse1 |",
 		"privacy without env1 raising", "raised Error no env1 |",
 		"privacy without redact1 raising", "raised Error no redact1 |",
-		"privacy twice", "{case_insensitive=1,config_dir=V:\conf,home=C:\Users\me,user=runner}<name> V:\shared" . P.Settled . P.Rules . " redact",
+		"privacy twice", "{case_insensitive=1,config_dir=V:\conf,home=C:\Users\me,user=" . A_UserName . "}<name> V:\shared" . P.Settled . P.Rules . " redact",
 		"privacy of another folder", "raised Error Logger privacy source changed after admission. |" . P.Rules . " redact",
 		"privacy whose folder went", "raised Error Logger privacy source changed after admission. |" . P.Rules . " redact",
 		"privacy of nothing", "0" . P.Settled,
@@ -49,7 +49,7 @@ _LoggerFileStep_Rules() {
 		"privacy without a home", "raised Error Logger privacy identity is unavailable. |" . P.Rules,
 		"mask before the rules", "raised Error Logger privacy policy is not initialized. |",
 		"mask of a number", "raised TypeError The user-chosen name to mask must be a string. |",
-		"privacy without a configuration folder", "{case_insensitive=1,config_dir=,home=C:\Users\me,user=runner}<name> V:\shared" . P.Settled . P.Rules . " redact"]
+		"privacy without a configuration folder", "{case_insensitive=1,config_dir=,home=C:\Users\me,user=" . A_UserName . "}<name> V:\shared" . P.Settled . P.Rules . " redact"]
 }
 
 ; The two queues, flushed.

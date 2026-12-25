@@ -24,6 +24,7 @@ class LogFile {
 FileOpen(Path, Flags, Encoding) => Story.Ask("open", LogFile(Path), Path . "," . Flags . "," . Encoding)
 _FSWriteUtf8Bytes(File, Text, WriteFn) => Story.Ask("write", 1, Told(Text) . "," . (HasMethod(WriteFn) ? "own" : WriteFn))
 FSFlushFileBuffers(File) => Story.Ask("sync", 1, File.Path)
+FSFlushPath(Path) => Story.Ask("force", 1, Path)
 DllCall(Name, Parts*) {
 	; The counter is called by its address.
 	if Name is Integer || Name == "QueryPerformanceFrequency" {

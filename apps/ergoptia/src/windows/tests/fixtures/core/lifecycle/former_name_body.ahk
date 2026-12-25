@@ -47,6 +47,7 @@ FileCreateShortcut(Target, Path, Dir := "", Arguments := "", Text := "", Icon :=
 }
 _StartupExecutablePath(Path) => Path == A_ScriptFullPath ? "FORMER" : Path
 _StartupShortcutTargetMatches(Target, Expected) => Target == Expected
+StartupShortcutDescription() => "DESCRIPTION"
 StartupShortcutOwned(Path, Target, Arguments, Dir) => Story.Ask("owned", 1, Tidy(Links.Shown(Path) . "," . Target . "," . Arguments . "," . Dir))
 SetStartupShortcut(Enabled, Path, Target, Arguments, Dir) => Story.Ask("login", 1, Tidy(Enabled . "," . Links.Shown(Path) . "," . Target . "," . Arguments . "," . Dir))
 StartupLinkName() => "App.lnk"

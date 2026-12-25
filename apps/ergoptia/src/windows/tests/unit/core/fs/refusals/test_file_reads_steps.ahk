@@ -50,7 +50,7 @@ _ReadStep_Texts() {
 		"bounded by 0", "0 |",
 		"bounded by 0.5", "0 |" . P.Opened . P.Shut,
 		"bounded by x", "0 |",
-		"stream", "1 held #1 |" . P.Opened . " place0",
+		"stream", "1 held #1 |" . P.Opened,
 		"stream refused", "<> |",
 		"stream raised", "<> |",
 		"reader", "1 held #1 | FileOpen(s'C:\a',s'r',s'UTF-8')"]
