@@ -35,6 +35,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { quoteAhk, quoteLua } = require('../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = appPath('_shared');
@@ -90,7 +91,7 @@ const HEADER_WHY = [
 function emitMacos() {
 	const rows = order.map((c) => {
 		const e = names[c];
-		return `\t{ code = "${c}", flag = "${e.flag}", name = ${padToken('"' + e.name + '"', 14)} },`;
+		return `\t{ code = ${quoteLua(c)}, flag = ${quoteLua(e.flag)}, name = ${padToken(quoteLua(e.name), 14)} },`;
 	});
 	return (
 		'--- _generated/locale_table.lua\n' +
@@ -116,7 +117,8 @@ function emitMacos() {
 
 function emitLinux() {
 	const rows = order.map(
-		(c) => `\t{ code = "${c}", flag = "${names[c].flag}", name = "${names[c].name}" },`
+		(c) =>
+			`\t{ code = ${quoteLua(c)}, flag = ${quoteLua(names[c].flag)}, name = ${quoteLua(names[c].name)} },`
 	);
 	return (
 		'--- _generated/locale_table.lua\n' +
@@ -143,7 +145,7 @@ function emitLinux() {
 function emitWindows() {
 	const rows = order.map(
 		(c) =>
-			`\t\t{ Code: "${c}", Tag: "[${c.toUpperCase()}]", Name: ${padToken('"' + names[c].name + '"', 14)} },`
+			`\t\t{ Code: ${quoteAhk(c)}, Tag: ${quoteAhk(`[${c.toUpperCase()}]`)}, Name: ${padToken(quoteAhk(names[c].name), 14)} },`
 	);
 	return (
 		'﻿; _generated/locale_table.ahk\n' +
