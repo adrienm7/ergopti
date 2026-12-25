@@ -173,18 +173,28 @@ LogExport_ScrubLine(Line, &Withheld := false) {
 ; A JSON document with every string value redacted, its keys and layout kept:
 ; a crash report is written whole on this machine and only redacted on leaving
 ; it. A path is escaped in the file, so each value is decoded before it is read.
+; A string that never closes (the PC stopped while writing) cannot be decoded:
+; it and what follows are withheld. A window title an older report holds is
+; emptied, since a title can name a document or a person.
 ; @param Text {String} File contents.
 ; @param Passes {Array} A Redact_Prepare result.
 ; @returns {String}
 LogExport_RedactJson(Text, Passes) {
-	static STRING_LITERAL := '"(?:[^"\\]++|\\.)*+"'
-	Out := "", Position := 1
-	while Found := RegExMatch(Text, STRING_LITERAL, &Match, Position) {
+	static STRING_LITERAL := '\G"(?:[^"\\]++|\\.)*+"'
+	Out := "", Position := 1, Key := ""
+	while Found := InStr(Text, '"', true, Position) {
+		Out .= SubStr(Text, Position, Found - Position)
+		if !RegExMatch(Text, STRING_LITERAL, &Match, Found)
+			return Out . '"' . LogExportData()["withheld"]
 		Literal := Match[0]
-		if !RegExMatch(Text, "\G\s*:", , Found + StrLen(Literal))
-			Literal := JsonStringLiteral(Redact_ApplyPrepared(JsonParse(Literal), Passes))
-		Out .= SubStr(Text, Position, Found - Position) . Literal
-		Position := Found + StrLen(Match[0])
+		Position := Found + StrLen(Literal)
+		if RegExMatch(Text, "\G\s*:", , Position) {
+			Key := JsonParse(Literal)
+			Out .= Literal
+			continue
+		}
+		Value := (Key == "active_title") ? "" : Redact_ApplyPrepared(JsonParse(Literal), Passes)
+		Out .= JsonStringLiteral(Value)
 	}
 	return Out . SubStr(Text, Position)
 }

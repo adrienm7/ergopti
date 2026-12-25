@@ -234,6 +234,7 @@ _LEX_CrashReportRedactedBody() {
 	try {
 		DirCreate(LogsDir . AppDirsCrashReportsDir())
 		FileAppend('{`n  "config_dir": "C:\\Users\\Zoeline\\cfg",`n  "active_title": "notes of zoeline@host.org - \"draft\"",`n'
+			. '  "error_msg": "mail to zoeline@host.org - \"draft\"",`n'
 			. '  "driver": "autohotkey"`n}`n', LogsDir . AppDirsCrashReportsDir() . "\crash.json", "UTF-8")
 		Seams := _LEX_Seams(State, LogsDir, DefaultDir, RTrim(Destination, "\"))
 		Seams["redaction_context"] := () => Map("home", "C:\Users\Zoeline", "user", "Zoeline", "case_insensitive", true)
@@ -242,7 +243,8 @@ _LEX_CrashReportRedactedBody() {
 
 		Report := JsonParse(State.Staged)
 		AssertEqual("~\cfg", Report["config_dir"], "the home folder does not leave")
-		AssertEqual('notes of <email> - "draft"', Report["active_title"], "nor does an address in a window title")
+		AssertEqual("", Report["active_title"], "a title an older report holds does not leave")
+		AssertEqual('mail to <email> - "draft"', Report["error_msg"], "nor does an address")
 		AssertEqual("autohotkey", Report["driver"], "the report stays a readable document")
 	} finally {
 		for Dir in [State.Temp, LogsDir, DefaultDir, Destination]
@@ -250,6 +252,32 @@ _LEX_CrashReportRedactedBody() {
 	}
 }
 Test("log export: a crash report is redacted before it is archived (log-export-crash-redacted)", _LEX_CrashReportRedacted)
+
+_LEX_DailyLogRedacted() {
+	_LEX_Isolated(_LEX_DailyLogRedactedBody)
+}
+
+; The logger does not know the configuration folder, so the names a user chose
+; under it are still in the lines it wrote.
+_LEX_DailyLogRedactedBody() {
+	State := { Temp: _LEX_Folder("temp") }
+	LogsDir := _LEX_Folder("logs"), DefaultDir := _LEX_Folder("default"), Destination := _LEX_Folder("downloads")
+	try {
+		FileAppend("2026-11-25 10:00:00:000 [INFO] [Hotstrings] Loaded D:\cfg\hotstrings\MyClinic\a.toml (2 entries)`n",
+			LogsDir . AppDirsLogUnifiedPrefix() . "2026-11-25" . AppDirsLogExtension(), "UTF-8")
+		Seams := _LEX_Seams(State, LogsDir, DefaultDir, RTrim(Destination, "\"))
+		Seams["redaction_context"] := () => Map("home", "C:\Users\Zoeline", "user", "Zoeline",
+			"config_dir", "D:\cfg", "case_insensitive", true)
+
+		AssertTrue(LogExport_Command(Seams), "the export succeeds")
+
+		AssertContains(State.Staged, "[INFO] [Hotstrings] Loaded <config>\hotstrings\<name>\<name> (2 entries)")
+	} finally {
+		for Dir in [State.Temp, LogsDir, DefaultDir, Destination]
+			try DirDelete(Dir, true)
+	}
+}
+Test("log export: a daily log is redacted before it is archived (log-export-log-redacted)", _LEX_DailyLogRedacted)
 
 _LEX_TellsAnEmptyFolder() {
 	_LEX_Isolated(_LEX_TellsAnEmptyFolderBody)
