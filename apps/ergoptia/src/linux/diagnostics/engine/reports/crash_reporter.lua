@@ -169,11 +169,12 @@ end
 --- The session counters and the log ring buffer, the fields that explain a crash.
 --- @return table fields Keys session_warnings, session_errors, log_tail.
 local function _session_facts()
-	local fields = {}
+	-- Unknown until the logger gives them: « 0 » would claim a clean session
+	local fields = { session_warnings = "unknown", session_errors = "unknown" }
 	local ok_issues, issues = pcall(Logger.session_issues)
 	if ok_issues and type(issues) == "table" then
-		fields.session_warnings = issues.warn_count
-		fields.session_errors = issues.err_count
+		fields.session_warnings = issues.warn_count or "unknown"
+		fields.session_errors = issues.err_count or "unknown"
 	end
 	local ok_ring, ring = pcall(Logger.ring_buffer_snapshot)
 	if ok_ring and type(ring) == "table" then

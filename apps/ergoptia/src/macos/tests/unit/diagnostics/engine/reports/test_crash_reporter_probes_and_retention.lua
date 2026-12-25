@@ -73,7 +73,7 @@ helpers.describe("crash reporter: system details on request", function()
 		reporting(probed({ sections = {} }), function(Reporter)
 			local record = Reporter.report("e", { system_probes = true })
 			helpers.assert_eq({ record.os_version, record.screen_res, record.uptime_sec, record.adapters_ok,
-				record.session_warnings, record.session_errors }, { "unknown", "unknown", "0", "", "0", "0" })
+				record.session_warnings, record.session_errors }, { "unknown", "unknown", "0", "", "unknown", "unknown" })
 		end)
 	end)
 
