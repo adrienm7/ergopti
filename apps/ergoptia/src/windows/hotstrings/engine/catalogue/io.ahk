@@ -673,8 +673,6 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 		_SortStringsInPlace(Cats)
 
 		for _, Cat in Cats {
-				if (Cat == "__global__")   ; reserved: no key of it is written any more
-						continue
 				Entry := Source[Cat]
 				; Extension keys are stored as "ext.name" — the header must be written
 				; as [ext.name] (2 segments), not [ext.name] which would be ambiguous
