@@ -16,6 +16,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local TableUtil = require("core.text.engine.table_util")
 
 local LOG = "core.lifecycle.engine.startup_transaction"
 
@@ -39,9 +40,7 @@ local function validate_steps(steps)
 	end
 	-- ipairs stops at a hole: the steps after it would be neither judged nor
 	-- started, and the transaction would still answer that it committed.
-	local entries = 0
-	for _ in pairs(steps) do entries = entries + 1 end
-	for index = 1, entries do
+	for index = 1, TableUtil.count(steps) do
 		if steps[index] == nil then
 			Logger.error(LOG, "Startup steps must be a dense array.")
 			return false

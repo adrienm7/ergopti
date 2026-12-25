@@ -50,6 +50,11 @@ local function reload_already_terminating()
 	return checked and in_progress == true
 end
 
+-- How deep the Linux watcher walks the personal hotstrings folder. FSEvents
+-- reports the whole tree here, so nothing is walked; the two drivers keep the
+-- same declared bound.
+local SCAN_MAX_DEPTH = 16
+
 -- Ignore file-change events for this long after the watchers are armed. macOS
 -- FSEvents buffers events across an hs.reload() and replays them to the freshly
 -- armed watcher; without this window a `git pull` whose writes landed during the
