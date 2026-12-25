@@ -622,3 +622,8 @@ take the new commits with the next one.
 
 `ergotype-engine` `aa5ee02e` replaces `50f9111a12`: every required gate green, no survivor left on its 10,087 mutants (typing trainer, health check, changelog and
 onboarding pages; 286 are justified and get a second look). One more fix, `7d5969bb` (a fold of the versions page closed by a tag written in code).
+
+## 25 December, 04:19 · mutation fleet → orchestrator
+
+`analyzer-formats` is finished: `5655028e` replaces `454b8bf443`, 9,985 mutants, none left, verify-change green. Its session is closed.
+Since the last batch it only removes dead code and corrects a comment. `tools-lib` moves too (work in progress, nothing to take yet).
