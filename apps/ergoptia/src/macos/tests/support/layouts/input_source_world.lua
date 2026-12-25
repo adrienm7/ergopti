@@ -14,8 +14,8 @@
 --- 2. told() answers which levels were logged since the last call, so a case can
 ---    require that a failure was reported without pinning a sentence.
 --- 3. The whole run is a stub scope: modules and globals are put back, and a
----    task or timer still owned at the end, or a call of a missing callback,
----    fails the case.
+---    task or timer still owned at the end, a call of a missing callback or
+---    an observer that raised fails the case.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -99,7 +99,11 @@ local function new_logger(world)
 	local logger = helpers.make_logger_stub()
 	for _, level in ipairs({ "debug", "start", "info", "success", "warn", "error" }) do
 		logger[level] = function(component, message, ...)
-			if component ~= LOG then return end
+			if component ~= LOG then
+				-- The process runner and the timers report a raising observer and go on.
+				if message:find("raised", 1, true) then world.raised = string.format(message, ...) end
+				return
+			end
 			world.lines[#world.lines + 1] = { level = level, text = string.format(message, ...) }
 		end
 	end
@@ -193,6 +197,7 @@ function M.run(options, body)
 		blind(world)
 		body(require("layouts.engine.input_sources"), world)
 		helpers.assert_nil(world.uncallable, "only a callback or a waiter is called")
+		helpers.assert_nil(world.raised, "no observer raises")
 		for _, task in ipairs(world.tasks) do helpers.assert_eq(task.live, false, "a child was left running") end
 		for _, timer in ipairs(world.timers) do helpers.assert_eq(timer.armed, false, "a timer was left armed") end
 	end)

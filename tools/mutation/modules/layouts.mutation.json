@@ -905,6 +905,62 @@
 			"reason": "The expression is only an argument of the warning's text; it changes log wording and nothing else."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "publish(false, nil, \"construction_failed\", nil)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller also requires the child's printed answer, which is nil here, before it calls the change a success."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "publish(false, nil, \"timeout\", nil)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller also requires the child's printed answer, which is nil here, before it calls the change a success."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "publish(false, nil, \"deadline_unavailable\", nil)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller also requires the child's printed answer, which is nil here, before it calls the change a success."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "publish(false, nil, \"start_failed\", nil)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller also requires the child's printed answer, which is nil here, before it calls the change a success."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "if not lower:find(\"ergopti\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "'ergopti' holds no pattern character, so a plain and a pattern search find it alike."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "if type(id) == \"string\" and id:lower():find(\"ergopti\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "'ergopti' holds no pattern character, so a plain and a pattern search find it alike."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "localised_name or kl_name, tis_id)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
+			"source": "tostring(reason or \"invalid_output\"))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/engine/pending_layout_activation.lua",
 			"source": "_revisions[id] = (_revisions[id] or 0) + 1",
 			"original": "0",
