@@ -378,6 +378,41 @@
 			"original": "list == nil",
 			"replacement": "false",
 			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
+			"source": "if saved and ((saved.value == v and (v ~= 0 or 1 / saved.value == 1 / v))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
+			"source": "if shapes and v == 0 and (1 / v == -math.huge",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
+			"source": "return 1 / v == -math.huge and \"-0.0\" or \"0.0\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
+			"source": "return (_document_memo.fetch(content, false, function() return decode_document(content) end))",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The option key only separates two readings of one text, and this memo holds one: any constant does."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
+			"source": "shapes = _shape_memo.fetch(content, false, build)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The option key only separates two readings of one text, and this memo holds one: any constant does."
 		}
 	]
 }

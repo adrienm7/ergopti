@@ -200,9 +200,9 @@
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/codec.lua": {
-			"complex_function": 10,
-			"long_file": 7,
-			"long_function": 3
+			"complex_function": 7,
+			"long_file": 6,
+			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/key_path.lua": {
 			"complex_function": 2

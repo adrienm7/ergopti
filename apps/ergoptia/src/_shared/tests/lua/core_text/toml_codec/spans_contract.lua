@@ -183,6 +183,9 @@ local function register_records(helpers)
 			end
 			helpers.assert_eq(Codec.record_string_spans("{a='x',b=\"y\"}"),
 				{ a = { first = 4, last = 6 }, b = { first = 10, last = 12 } })
+			for _, raw in ipairs({ "{}", "{ }", "{ a = 1 }" }) do
+				helpers.assert_eq(Codec.record_string_spans(raw), {}, "no string field in " .. raw)
+			end
 		end)
 
 		helpers.it("(toml-codec-spans) refuses what is not exactly one record", function()
