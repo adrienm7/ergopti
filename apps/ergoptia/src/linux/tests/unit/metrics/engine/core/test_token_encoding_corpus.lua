@@ -16,3 +16,4 @@ local vectors = assert(Json.decode(handle:read("*a")), "the token vectors must d
 handle:close()
 
 require("tests.lua.metrics.token_encoding_contract").register(helpers, { vectors = vectors })
+require("tests.lua.metrics.token_encoding_edge_contract").register(helpers)
