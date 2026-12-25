@@ -191,6 +191,7 @@ return {
 	"tests.unit.core.ui.webview.test_page_message_routing",
 	"tests.unit.core.ui.webview.test_session_window",
 	"tests.unit.core.ui.webview.test_text_prompt_arguments",
+	"tests.unit.core.ui.webview.test_text_prompt_blocking",
 	"tests.unit.core.ui.webview.test_tray_command_pages",
 	"tests.unit.core.ui.webview.window.test_manager_start_and_stop",
 	"tests.unit.core.ui.webview.window.test_native_retirement",
