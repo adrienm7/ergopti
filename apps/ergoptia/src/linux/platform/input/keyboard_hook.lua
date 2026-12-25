@@ -3190,13 +3190,7 @@ local function _read_source(source)
 			M.emergency_stop("could not release keys from failed source: " .. tostring(release_err))
 			return nil
 		end
-		local any_open = false
-		for _, path in ipairs(_devices) do
-			if EvdevReader.is_open(keyboard_slot(path)) then
-				any_open = true
-				break
-			end
-		end
+		local any_open = _source_recovery.any_open(_devices)
 		if not any_open and not LayerPointer.release_for_recovery(session) then return nil end
 		_running = any_open
 		_reacquiring = true
@@ -3743,6 +3737,16 @@ local function _all_keyboards_open(paths)
 		if not EvdevReader.is_open(keyboard_slot(path)) then return false end
 	end
 	return true
+end
+
+--- Whether one keyboard of the set can still be read.
+--- @param paths table Keyboard source paths.
+--- @return boolean
+function _source_recovery.any_open(paths)
+	for _, path in ipairs(paths) do
+		if EvdevReader.is_open(keyboard_slot(path)) then return true end
+	end
+	return false
 end
 
 local function _all_pointers_open(paths)
@@ -4506,8 +4510,10 @@ function M.check_device()
 				return false
 			end
 			if tx.managed then return false end
-			_running = _all_keyboards_open(_devices)
-			_reacquiring = not _running
+			-- A keyboard that still works stays grabbed, so it must stay read
+			-- while the one that was lost cannot be opened yet.
+			_running = _source_recovery.any_open(_devices)
+			_reacquiring = not _all_keyboards_open(_devices)
 			tx.changed = false; tx.waiting = true
 		end
 		return true

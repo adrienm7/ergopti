@@ -104,6 +104,7 @@ return {
 	"tests.unit.platform.input.keyboard_hook.lifecycle.test_move_refusals",
 	"tests.unit.platform.input.keyboard_hook.lifecycle.test_move_state",
 	"tests.unit.platform.input.keyboard_hook.lifecycle.test_modal_details",
+	"tests.unit.platform.input.keyboard_hook.lifecycle.test_partial_loss",
 	"tests.unit.platform.input.keyboard_hook.state.test_action_arms",
 	"tests.unit.platform.input.keyboard_hook.state.test_buffered_press",
 	"tests.unit.platform.input.keyboard_hook.state.test_caps_word_faults",
