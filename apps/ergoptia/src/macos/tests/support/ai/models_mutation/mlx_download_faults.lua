@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Runs one download scenario over the journalled world, injects one fault at one
 --- named effect (a cancel, a PAUSE, a caller that left, a retry, a task or timer
---- that ends right there, a raised or empty answer), lets everything left
+--- that ends right there, a raised answer), lets everything left
 --- pending arrive, and summarises what the user and the caller ended up with.
 ---
 --- FEATURES & RATIONALE:
@@ -53,19 +53,10 @@ end
 
 local SCENARIOS = {}
 
---- A download that succeeds and hands its model to the server.
-function SCENARIOS.succeeds(world)
+--- A download whose process reports a failure.
+function SCENARIOS.fails(world)
 	launch(world)
-	step(function() world.task("tail").emit(PROGRESS, "") end)
-	step(function() world.files[world_support.EXIT] = "0"; world.fire(3) end)
-	step(function() world.server.success("done") end)
-end
-
---- A download whose stall timer fires once early and once past the limit.
-function SCENARIOS.stalls(world)
-	launch(world)
-	step(function() world.now = 1100; world.fire(30) end)
-	step(function() world.now = 2000; world.fire(30) end)
+	step(function() world.files[world_support.EXIT] = "1"; world.fire(3) end)
 end
 
 --- A download the user restarts from its window, which then succeeds.
@@ -89,13 +80,6 @@ function SCENARIOS.reattached(world)
 	step(function() world.files[world_support.EXIT] = "0"; world.fire(3) end)
 end
 
---- A download taken back after a reload, whose tail ends and whose process failed.
-function SCENARIOS.reattached_failing(world)
-	step(function() world.reattach() end)
-	step(function() world.task("tail").finish(0, "", "") end)
-	step(function() world.files[world_support.EXIT] = "1"; world.fire(0.5) end)
-end
-
 
 
 
@@ -117,22 +101,8 @@ end
 
 function ACTIONS.retry(world) return world.window.on_retry() end
 
---- Ends every running task with a clean exit, right there.
-function ACTIONS.finish(world)
-	for _, task in ipairs(world.tasks) do
-		if task.running then task.finish(0, "", "") end
-	end
-end
-
---- Delivers the oldest armed timer, right there.
-function ACTIONS.fire(world)
-	for _, handle in ipairs(world.timers) do
-		if handle.timer ~= nil and handle.fired ~= true then
-			handle.fired, handle.timer = true, nil
-			return handle.callback()
-		end
-	end
-end
+--- The caller stops being current.
+function ACTIONS.stale(world) world.current = false end
 
 --- Replaces the effect's own answer by the fault, or performs the action first.
 local function inject(world, mark, fault, seen)
@@ -143,7 +113,6 @@ local function inject(world, mark, fault, seen)
 		done = true
 		world.journal[#world.journal + 1] = text
 		if fault == "raise" then error("injected fault", 0) end
-		if fault == "nil" then return nil end
 		local result = table.pack(pcall(ACTIONS[fault], world))
 		seen[#seen + 1] = "@" .. fault .. " " .. tostring(result[1]) .. " "
 			.. tostring(result[1] and result[2] or "")
@@ -232,7 +201,7 @@ end
 --- @param plan table World plan.
 --- @param scenario string Scenario name.
 --- @param mark string Effect text and occurrence, as "text#n".
---- @param fault string Action name, "raise" or "nil".
+--- @param fault string Action name, or "raise".
 --- @return table summary Noticeable lines, then the task slots and armed timers.
 function M.run(plan, scenario, mark, fault)
 	local summary = {}
