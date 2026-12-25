@@ -362,7 +362,9 @@ _LT_PauseForgetsTypedWord() {
 	Source := SubStr(Source, 1, StrLen(Source) - StrLen(Footer))
 	Reset := _DriverFuncBody("HSE_HardReset")
 	Assert(Reset != "", "the real engine reset must exist")
-	Source .= Reset . "`n#Include " . _DriverDir . "\tests\fixtures\core\pause_typed_word_body.ahk`n"
+	Forget := _DriverFuncBody("HSE_LongerForget")
+	Assert(Forget != "", "the reset's own step for a longer trigger must exist")
+	Source .= Reset . "`n" . Forget . "`n#Include " . _DriverDir . "\tests\fixtures\core\pause_typed_word_body.ahk`n"
 	State := { Calls: 0, Code: -1, Output: "", ErrorText: "" }
 	Script := A_Temp . "\ergopti_pause_typed_word_" . A_ScriptHwnd . "_" . A_TickCount . ".ahk"
 	Handle := 0

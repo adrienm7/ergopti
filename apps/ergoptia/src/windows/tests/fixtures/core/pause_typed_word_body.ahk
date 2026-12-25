@@ -12,6 +12,7 @@
 
 global HSE_Buffer := "", HSE_PrivateAncestry := "", HSE_FinalNoOpPending := false
 global HSE_StartIsWordBoundary := true, HSE_StartIsLineStart := true
+global HSE_LongerRecord := "", HSE_LongerWin := "", HSE_LongerWaiting := ""
 global _PrefixBuffer := ""
 
 Assert(Value, Message := "") => _LCPC_Require(Value, Message)
@@ -24,6 +25,14 @@ _ResetPrefixBuffer() {
 	return _LCPC_Pass("prefix-buffer")
 }
 
+; Names the owners that refused a transition.
+_PTW_Debts(Phase) {
+	Owners := ""
+	for Debt in LifecycleTransitionDebtSnapshot(Phase)
+		Owners .= Debt.owner . " (" . Debt.message . ") "
+	return RTrim(Owners)
+}
+
 _PTW_Main() {
 	global _LCPC_World, HSE_Buffer, HSE_PrivateAncestry, HSE_StartIsWordBoundary, HSE_StartIsLineStart
 	global _PrefixBuffer
@@ -34,13 +43,13 @@ _PTW_Main() {
 	HSE_Buffer := "a", HSE_PrivateAncestry := "a", _PrefixBuffer := "a"
 	try {
 		Suspend(true)
-		_LCPC_Require(Ergopti_OnSuspendEnter() == 1, "The pause must settle.")
+		_LCPC_Require(Ergopti_OnSuspendEnter() == 1, "The pause must settle: " . _PTW_Debts("suspend"))
 		_LCPC_Require(HSE_Buffer == "" && HSE_PrivateAncestry == "",
 			"The pause must forget the word being typed.")
 		_LCPC_Require(!HSE_StartIsWordBoundary && !HSE_StartIsLineStart,
 			"What sits left of the caret after a pause is unknown.")
 		Suspend(false)
-		_LCPC_Require(Ergopti_OnSuspendResume() == 1, "The resume must settle.")
+		_LCPC_Require(Ergopti_OnSuspendResume() == 1, "The resume must settle: " . _PTW_Debts("resume"))
 		_LCPC_Require(_PrefixBuffer == "", "The preview must forget the word with the engine.")
 	} finally {
 		Suspend(false)
