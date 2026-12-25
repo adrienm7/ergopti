@@ -43,27 +43,21 @@ local function native_open(path, mode)
 		local fd, detail, code = uv.fs_open(path, flags, 438) -- 0666, subject to the process umask.
 		if not fd then return nil, detail, code end
 		local identity
+		local function same_owned()
+			local current = uv.fs_lstat(path)
+			-- Native IDs must be nonnegative exact integers, including LuaJIT doubles.
+			return identity and current and current.type == "file"
+				and type(identity.ino) == "number" and type(identity.dev) == "number"
+				and identity.ino >= 0 and identity.dev >= 0 and identity.ino % 1 == 0 and identity.dev % 1 == 0
+				and identity.ino < 2 ^ 53 and identity.dev < 2 ^ 53
+				and current.ino == identity.ino and current.dev == identity.dev or false
+		end
 		return fd, {
 			regular = function() identity = uv.fs_fstat(fd); return identity and identity.type == "file" end,
 			close = function() return uv.fs_close(fd) end,
 			regular_path = function() local current = lstat(path); return current and current.type == "file" end,
-			same_owned = function()
-				local current = uv.fs_lstat(path)
-				return identity and current and current.type == "file"
-					and type(identity.ino) == "number" and type(identity.dev) == "number"
-					and identity.ino >= 0 and identity.dev >= 0 and identity.ino % 1 == 0 and identity.dev % 1 == 0
-					and identity.ino < 2 ^ 53 and identity.dev < 2 ^ 53
-					and current.ino == identity.ino and current.dev == identity.dev or false
-			end,
-			remove_owned = function()
-				local current = uv.fs_lstat(path)
-				-- Native IDs must be nonnegative exact integers, including LuaJIT doubles.
-				if not identity or not current or current.type ~= "file" or type(identity.ino) ~= "number" or type(identity.dev) ~= "number"
-					or identity.ino < 0 or identity.dev < 0 or identity.ino % 1 ~= 0 or identity.dev % 1 ~= 0
-					or identity.ino >= 2 ^ 53 or identity.dev >= 2 ^ 53
-					or current.ino ~= identity.ino or current.dev ~= identity.dev then return false end
-				return uv.fs_unlink(path) == true
-			end,
+			same_owned = same_owned,
+			remove_owned = function() return same_owned() and uv.fs_unlink(path) == true end,
 		}
 	end
 	local ok_ffi, ffi = pcall(require, "ffi")
@@ -94,11 +88,18 @@ local function native_open(path, mode)
 	-- FFI varargs require the exact C integer type for the creation mode.
 	local fd = ffi.C.ergopti_write_open(path, flags, ffi.new("unsigned int", 438))
 	if fd < 0 then local errno = ffi.errno(); return nil, "native open refused", errno end
+	local function same_owned()
+		local current = ffi.new("struct ergopti_write_statx")
+		return identity ~= nil and math.floor(tonumber(identity.mask) / STATX_INO) % 2 == 1
+			and statx(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, mask, current) == 0
+			and math.floor(tonumber(current.mask) / STATX_INO) % 2 == 1
+			and current.inode == identity.inode and current.dev_major == identity.dev_major
+			and current.dev_minor == identity.dev_minor
+	end
 	return fd, {
 		regular = function()
 			local record = ffi.new("struct ergopti_write_statx")
-			assert(ffi.sizeof(record) == 256 and ffi.offsetof("struct ergopti_write_statx", "mode") == 28,
-				"unexpected native statx record layout")
+			assert(ffi.sizeof(record) == 256 and ffi.offsetof("struct ergopti_write_statx", "mode") == 28)
 			if statx(fd, "", AT_EMPTY_PATH, mask, record) ~= 0 or tonumber(record.mask) % 2 ~= 1 then return false end
 			identity = record
 			local mode_bits = tonumber(record.mode)
@@ -111,23 +112,8 @@ local function native_open(path, mode)
 			local mode_bits = tonumber(record.mode)
 			return mode_bits - mode_bits % 4096 == S_IFREG
 		end,
-		same_owned = function()
-			local current = ffi.new("struct ergopti_write_statx")
-			return identity ~= nil and math.floor(tonumber(identity.mask) / STATX_INO) % 2 == 1
-				and statx(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, mask, current) == 0
-				and math.floor(tonumber(current.mask) / STATX_INO) % 2 == 1
-				and current.inode == identity.inode and current.dev_major == identity.dev_major
-				and current.dev_minor == identity.dev_minor
-		end,
-		remove_owned = function()
-			local current = ffi.new("struct ergopti_write_statx")
-			if not identity or math.floor(tonumber(identity.mask) / STATX_INO) % 2 ~= 1
-				or statx(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, mask, current) ~= 0
-				or math.floor(tonumber(current.mask) / STATX_INO) % 2 ~= 1
-				or current.inode ~= identity.inode or current.dev_major ~= identity.dev_major
-				or current.dev_minor ~= identity.dev_minor then return false end
-			return ffi.C.unlink(path) == 0
-		end,
+		same_owned = same_owned,
+		remove_owned = function() return same_owned() and ffi.C.unlink(path) == 0 end,
 	}
 end
 
@@ -158,11 +144,14 @@ function M.open(path, mode, keep_created_on_failure)
 	local fd, operations, errno = native_open(path, mode)
 	if not fd then return nil, operations, errno end
 	local inspected, regular = pcall(operations.regular)
-	local opened, stream, detail, open_errno = true, nil, "destination is not a regular file", EINVAL
-	if inspected and regular == true then
+	local stream, detail, open_errno = nil, "destination is not a regular file", EINVAL
+	if not inspected then detail, open_errno = "native file classification failed", EIO
+	elseif regular == true then
 		-- The alias addresses the admitted inode even after a competing rename.
 		-- Only here may mode "w" truncate; mode "a" retains native append behavior.
+		local opened
 		opened, stream, detail, open_errno = pcall(io.open, "/proc/self/fd/" .. tostring(fd), mode == "wx" and "w" or mode)
+		if not opened then stream, detail, open_errno = nil, "native stream open raised", EIO end
 	end
 	if mode == "wx" and keep_created_on_failure and stream then
 		-- Closing a buffered stream after a failed write could flush old bytes
@@ -176,7 +165,7 @@ function M.open(path, mode, keep_created_on_failure)
 	-- A diagnostic create keeps the original descriptor alive until the caller
 	-- finishes comparing the destination. Otherwise an unlinked inode can be
 	-- reused for a successor before its identity is checked.
-	local pinned = mode == "wx" and keep_created_on_failure and opened and not not stream
+	local pinned = mode == "wx" and keep_created_on_failure and stream ~= nil
 	local close_ok, closed = true, true
 	if not pinned then close_ok, closed = pcall(operations.close) end
 	local function release_pin()
@@ -194,18 +183,14 @@ function M.open(path, mode, keep_created_on_failure)
 		local called, removed = pcall(operations.remove_owned)
 		return called and removed == true
 	end
-	if mode == "wx" and not keep_created_on_failure
-		and (not inspected or not regular or not opened or not stream or not close_ok or not closed) then
-		remove_owned()
-	end
-	if not close_ok or not closed then
-		if mode == "wx" and keep_created_on_failure then diagnostic_close_debt = { descriptor = fd } end
+	local close_refused = not close_ok or not closed
+	if close_refused then detail, open_errno = "native write descriptor close failed", EIO end
+	if close_refused or not stream then
+		if mode == "wx" and not keep_created_on_failure then remove_owned()
+		elseif mode == "wx" and close_refused then diagnostic_close_debt = { descriptor = fd } end
 		if stream then pcall(stream.close, stream) end
-		return nil, "native write descriptor close failed", EIO
+		return nil, detail, open_errno
 	end
-	if not inspected then return nil, "native file classification failed", EIO end
-	if not opened then return nil, "native stream open raised", EIO end
-	if mode == "wx" and not stream then return nil, detail, open_errno end
 	if mode == "wx" then
 		local function current_image(expected_bytes)
 			if type(expected_bytes) ~= "string" then return false end
