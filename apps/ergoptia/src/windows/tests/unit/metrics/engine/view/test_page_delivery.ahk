@@ -168,14 +168,14 @@ _DWD_Strings(Home) {
 		KLWV_InjectI18n("apps")
 		AssertEqual(0, Home.Scripts.Length, "never within the page's own call")
 	} finally Critical(Previous)
-	Sleep(20)
+	Dashboard_LetTimersRun()
 	Text := FileRead(_SharedDir . "\core\i18n\data\locales\" . I18nGetLocale() . ".json", "UTF-8")
 	AssertEqual("window._i18n_strings=" . Text . ";if(typeof window.i18n_apply==='function')window.i18n_apply(window._i18n_strings);", Home.Scripts[1].Text)
 	Saved := _SharedDir
 	try {
 		_SharedDir := Home.Root . "none"
 		KLWV_InjectI18n("apps", 4)
-		Sleep(20)
+		Dashboard_LetTimersRun()
 	} finally _SharedDir := Saved
 	AssertEqual("window._i18n_strings={};", SubStr(Home.Scripts[2].Text, 1, 24))
 	AssertEqual("0 0", KLWV_RunScript("apps", "x", "fr", 3) . " " . KLWV_RunScript("typing", "x", "fr"))

@@ -286,7 +286,7 @@ _DWF_Push(Home) {
 		for Period in [10, -10] {
 			Ticks := 0
 			AssertEqual(1, Arm(Tick, Period))
-			Sleep(60)
+			Dashboard_LetTimersRun(60)
 			AssertEqual(1, Ticks, Arm.Name . " runs once whatever the sign")
 		}
 }

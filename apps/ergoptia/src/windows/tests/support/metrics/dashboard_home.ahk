@@ -156,3 +156,16 @@ Dashboard_Snapshot(Home, Day := unset) {
 	Seed := Map("version", 2, "store", Home.Root, "day", IsSet(Day) ? Day : Home.Day, "projection_format", KLR_CACHE_FORMAT_VERSION, "walker_timings", KL_JsonEncode(KLW_TimingValues()), "ledgers", Map())
 	return '{"_history_seed":' . KL_JsonEncode(Seed) . ",`n" . '"a":1}'
 }
+
+; Lets every timer due by now run: a later one is armed and awaited.
+; @param DelayMs {Integer} How much later.
+Dashboard_LetTimersRun(DelayMs := 20) {
+	Ran := 0, Last := () => Ran := 1
+	SetTimer(Last, -DelayMs)
+	try {
+		Started := A_TickCount
+		while !Ran && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(5)
+		AssertTrue(Ran, "the last timer ran")
+	} finally SetTimer(Last, 0)
+}

@@ -103,7 +103,7 @@ _DPM_Ready(Home) {
 	KLPF_RequestBuild("apps", Home.Root, "full")
 	_DPM_Send(Entry, '{"action":"ready"}')
 	AssertEqual('apps:prefetch:full:1/{"type":"prefetch","blob":{"a":1}}/ 0', _DPM_Left(Home) . " " . Entry["first_paint_done"], "the build under way will paint")
-	Sleep(20)
+	Dashboard_LetTimersRun()
 	AssertTrue(Home.Scripts.Length > 0 && InStr(Home.Scripts[1].Text, "window._i18n_strings={") = 1, "the page gets its strings first")
 }
 Test("Page messages: a loaded page is painted from the last read (message-ready)", Dashboard_Run.Bind(_DPM_Ready))
@@ -198,7 +198,7 @@ Test("Page messages: a reset forgets every saved read, or says it could not (mes
 _DPM_Maintenance(Home) {
 	Entry := Dashboard_Window(Home), KLMaintenance.active := true
 	_DPM_Send(Entry, '{"action":"metrics_export"}')
-	Sleep(20)
+	Dashboard_LetTimersRun()
 	AssertEqual("//", _DPM_Left(Home), "a request without a number")
 	for Kind in ["metrics_export", "metrics_purge"] {
 		; No timer runs meanwhile
@@ -207,9 +207,7 @@ _DPM_Maintenance(Home) {
 			_DPM_Send(Entry, '{"action":"' . Kind . '","maintenance_id":5}')
 			AssertEqual("//", _DPM_Left(Home), "not within the page's own call")
 		} finally Critical(Previous)
-		Limit := A_TickCount + 2000
-		while !Home.Posts.Length && A_TickCount < Limit
-			Sleep(5)
+		Dashboard_LetTimersRun()
 		AssertEqual('/{"type":"metrics_maintenance","maintenance_id":5,"ok":false,"path":""}/', _DPM_Left(Home))
 	}
 	AssertEqual("00 0", KLWV_RunMaintenance("apps", 2, "export", 5, Home.Root) . KLWV_RunMaintenance("typing", 1, "export", 5, Home.Root) . " " . Home.Posts.Length)
