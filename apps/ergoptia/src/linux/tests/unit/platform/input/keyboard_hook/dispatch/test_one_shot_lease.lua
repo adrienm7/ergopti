@@ -157,6 +157,18 @@ helpers.describe("one-shot lease: withdrawn before use", function()
 	end)
 end)
 
+helpers.describe("one-shot lease: spent, then a key of another keyboard", function()
+	helpers.it("ends the capture without telling the engine that time passed", function()
+		combination({ keyboards = { Dispatch.KEYBOARD, Dispatch.SECOND } }, function(s, engine)
+			s.owner_state = "consumed"
+			local ticks = Engines.count(engine, "tick")
+			s.queue(Dispatch.SECOND_SLOT, { Dispatch.EV_KEY, KEY_S, 1 })
+			s.hook.pump()
+			assert_eq({ s.hook.isRunning(), Engines.count(engine, "tick") - ticks }, { false, 0 })
+		end)
+	end)
+end)
+
 helpers.describe("one-shot lease: spent by the next key", function()
 	--- The engine's answer to S: Shift around it, consuming the arm.
 	local function spending(after)

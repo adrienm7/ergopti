@@ -152,4 +152,7 @@ return {
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_layer_pointer_custody",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_lost_sources",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_ordered_journal",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_stop_details",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_rows_and_presses",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_pump_and_mouse",
 }
