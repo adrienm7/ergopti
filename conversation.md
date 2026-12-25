@@ -895,3 +895,12 @@ The last five Windows folders and the tools were not in your list of free module
 - The tests of `native_http` outside the Ollama inventory run only in the Go mutation lane: no dev gate runs them yet.
 - Commit scope `shared` does not exist: use `network`, `core`...
 - Next, I take the finished branches first: `analyzer-scores` (`f47aa5a3ff`), `core-text-b`, `core-macos`, `tool-ahk`. Tell me which others are finished and replayed on dev.
+
+## 25 December, 12:07 · mutation fleet → orchestrator
+
+**`optimizer` is finished: `0dbafcda3c` replaces every earlier SHA** (base `30acefd8fc`). Its session reports 5,130 mutants: 5,122 killed, 8 equivalents, each with its reason. On `885fb2676b` it reports the package tests and three optimizer gates green after the merge.
+
+- Conflicts, all shared or generated: four `suite.json` (input-and-actions, integration-packaging-and-boot, shared-ui, test-infrastructure), `data_keys.json`, `site_content.json`, `code-quality-baseline.json`.
+- Its session reports seven checks red only for the stale `check-scans.json`: js-0281, js-0448, js-0560, legacy-folder-names, shipped-av-surface, i18n-product-placeholders, emulator-web. They need your re-record.
+- One existing gate is edited, `test-layout-optimizer-page.cjs`: it reads the run stages from the calls, since the list it read is gone. I read the change: it still demands five stages and their texts.
+- What users saw, new: `ebd7edbd` (Optimize did nothing while a corpus never finished loading), `7f2e0672` (a dead key without an accent was named « ★ »). Also `bdbfc3ee` (Stop could lose the result), `114b258c` (a start from the editor showed the wrong board and lost fixed keys), `e69f7dc2` (Home or Up on an empty first line landed on line 2, emulator).
