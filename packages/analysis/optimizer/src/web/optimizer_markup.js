@@ -18,7 +18,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 	<h1 id="lo-title" data-i18n="layout_analysis.title"></h1>
 	${window.LAYOUT_ANALYSIS_TABS('lo', 'optimize')}
 	<button type="button" id="lo-filters-toggle" class="page-filters-toggle" aria-expanded="false" aria-controls="lo-filters" data-i18n="ui_typing.page_filters"></button>
-	<section id="lo-filters" class="page-filters lo-header" aria-labelledby="lo-filters-toggle">
+	<section id="lo-filters" class="page-filters lo-header" data-i18n-aria-label="ui_typing.page_filters">
 		<p class="lo-filter"><label for="lo-corpus" data-i18n="layout_analysis.corpus.label"></label>
 			<select id="lo-corpus"></select></p>
 		<p class="lo-filter"><label for="lo-keyboard" data-i18n="layout_optimizer.keyboard"></label>

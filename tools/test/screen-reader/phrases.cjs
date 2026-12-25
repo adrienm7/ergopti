@@ -229,22 +229,45 @@ function controlMismatch(spoken, control) {
  * @param {object[]} expected
  * @param {function(string, object): (string|null)} mismatch
  * @param {function(object): string} describe
+ * @param {{nested?: boolean}} [options] - nested: one phrase may announce an item, then
+ *   those that start inside it, each in the words the one before left.
  * @returns {string[]} One problem per expected item no later phrase announced.
  */
-function subsequenceProblems(phrases, expected, mismatch, describe) {
+function subsequenceProblems(phrases, expected, mismatch, describe, { nested = false } = {}) {
 	const problems = [];
+	const left = [...phrases];
 	let next = 0;
 	for (const item of expected) {
 		let found = -1;
-		for (let index = next; index < phrases.length; index++)
-			if (mismatch(phrases[index], item) === null) {
+		for (let index = next; index < left.length; index++)
+			if (mismatch(left[index], item) === null) {
 				found = index;
 				break;
 			}
 		if (found === -1) problems.push('not announced in order: ' + describe(item));
-		else next = found + 1;
+		else if (nested) {
+			left[found] = afterItem(left[found], item, mismatch);
+			next = found;
+		} else next = found + 1;
 	}
 	return problems;
+}
+
+/**
+ * What a phrase still says after the shortest beginning that announces an item.
+ * NVDA says a landmark and the one that starts inside it in one move (« content info
+ * landmark, Site map, navigation landmark »), and its next move is past both.
+ * @param {string} phrase
+ * @param {object} item
+ * @param {function(string, object): (string|null)} mismatch
+ * @returns {string}
+ */
+function afterItem(phrase, item, mismatch) {
+	const parts = phrase.split(',');
+	for (let count = 1; count <= parts.length; count++)
+		if (mismatch(parts.slice(0, count).join(','), item) === null)
+			return parts.slice(count).join(',');
+	return '';
 }
 
 /**
@@ -273,7 +296,8 @@ function landmarkProblems(phrases, landmarks) {
 		phrases,
 		landmarks.filter((landmark) => LANDMARK_ROLES.includes(landmark.role)),
 		landmarkMismatch,
-		(landmark) => landmark.role + (landmark.name ? ' « ' + landmark.name + ' »' : '')
+		(landmark) => landmark.role + (landmark.name ? ' « ' + landmark.name + ' »' : ''),
+		{ nested: true }
 	);
 }
 
