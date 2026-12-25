@@ -684,6 +684,9 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/test_override_global_transaction.ahk
 #Include unit/hotstrings/engine/catalogue/test_terminators.ahk
 #Include unit/hotstrings/engine/catalogue/test_terminator_records.ahk
+#Include unit/hotstrings/engine/catalogue/test_terminator_record_rules.ahk
+#Include unit/hotstrings/engine/catalogue/test_terminator_record_edits.ahk
+#Include unit/hotstrings/engine/catalogue/test_terminator_builtin_writes.ahk
 #Include unit/hotstrings/engine/catalogue/test_terminator_builtin_state.ahk
 #Include unit/hotstrings/engine/catalogue/test_terminator_admission.ahk
 #Include unit/hotstrings/engine/personal/test_toml_editor.ahk
