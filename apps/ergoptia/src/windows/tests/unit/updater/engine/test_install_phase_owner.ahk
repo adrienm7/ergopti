@@ -253,7 +253,7 @@ class _UIPO_Fixture {
 		Old := this.Admit(this.OldFn, "foreign initial bytes", false)
 		Artifacts := _UpdaterDownloadArtifacts
 		_Updater_StartStagingWorker("https://example.invalid/refused.exe", "", this.NewExe, this.SwapPath,
-			this.Root . "\current.exe", "v1.0.0", Old.Epoch, 0, Old.Request, , 0)
+			this.Root . "\current.exe", "v1.0.0", Old.Epoch, 0, Old.Request, _Updater_CaptureInstallObservation(), 0)
 		AssertFalse(_UpdaterDownloadInProgress, "invalid authenticated metadata must settle the real reservation")
 		AssertFalse(Artifacts.HasOwnProp("StagingRetirement"), "invalid metadata refuses before any native file acquisition")
 		AssertEqual("foreign initial bytes", FileRead(this.NewExe, "UTF-8"))

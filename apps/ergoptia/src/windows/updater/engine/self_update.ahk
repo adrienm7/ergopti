@@ -1457,31 +1457,15 @@ Updater_ShowUpdatePrompt(Release, Request := unset) {
 		_Updater_CloseGui(G)
 }
 
-_Updater_OpenPromptReleaseUrl(Release, IsSuspended := unset, NotifyFn := 0, RunFn := 0) {
+_Updater_OpenPromptReleaseUrl(Release, IsSuspended := unset, NotifyFn := 0, RunFn := Run) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
-	HasSuspendOverride := IsSet(IsSuspended)
-	Request := HasSuspendOverride
-		? _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended)
-		: _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended)
-			return false
-	} else if !_Updater_RequestMayPublish(Request) {
-		return false
-	}
+	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
 	Url := (Type(Release) == "Object" and Release.HasProp("HtmlUrl") and Release.HtmlUrl != "")
 		? Release.HtmlUrl : Updater_ReleasesPageUrl()
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended)
-			return false
-	} else if !_Updater_RequestMayPublish(Request) {
+	if !_Updater_RequestMayPublish(Request, IsSuspended?)
 		return false
-	}
 	try {
-		if IsObject(RunFn)
-			RunFn.Call(Url)
-		else
-			Run(Url)
+		RunFn(Url)
 	} catch as Err {
 		try LoggerError("Updater", "Could not open update URL '{1}': {2}.", Url, Err.Message)
 		return false
@@ -2125,33 +2109,23 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	global _UpdaterRecoveryPublishTarget, UPDATER_REQUEST_ORIGIN_MANUAL, UPDATER_REQUEST_POLICY_ALLOW
 	global _UpdaterInstallObserver
 	InstallObserver := _Updater_CaptureInstallObservation()
-	HasSuspendOverride := IsSet(IsSuspended)
 	; The self-update transaction still stops at a pause (its staging monitor,
 	; completion and swap), so an install asked while paused is refused visibly
 	; rather than started and cancelled (UPD-2 leaves installs to a follow-up).
-	if (HasSuspendOverride ? IsSuspended : A_IsSuspended)
+	if (IsSuspended ?? A_IsSuspended)
 		return _Updater_RefuseInstallWhileSuspended(NotifyFn)
-	if !IsSet(Request) {
-		Request := HasSuspendOverride
-			? _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended)
-			: _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
-	}
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-			return false
-	} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+	if !IsSet(Request)
+		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 		return false
-	}
 	; A manual check may have run while paused, or across a pause (UPD-2): the
 	; install the user asks for now, unpaused, owns a request born now, since the
 	; install itself stays pause-sensitive (_Updater_InstallRequestPolicy). A
 	; retry keeps the exact request its failure owner holds.
 	if !(ExpectedFailureOwner is Map) && Request.Origin == UPDATER_REQUEST_ORIGIN_MANUAL
-			&& _Updater_InstallRequestPolicy(Request, HasSuspendOverride ? IsSuspended : A_IsSuspended)
+			&& _Updater_InstallRequestPolicy(Request, IsSuspended?)
 				!= UPDATER_REQUEST_POLICY_ALLOW
-		Request := HasSuspendOverride
-			? _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended)
-			: _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
+		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
 	ActionOwner := _Updater_AcquireAsyncActionLease(
 		"Update install", NotifyFn)
 	if !IsObject(ActionOwner)
@@ -2159,23 +2133,15 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	try {
 	if (_UpdaterRecoveryPublishTarget != "") {
 		try LoggerWarn("Updater", "Update-now refused while the rollback recovery lease is repairing the canonical executable.")
-		if HasSuspendOverride {
-			if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-				return false
-		} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
-		}
 		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_busy", "Icon!", 0, InstallObserver)
 		return false
 	}
 	if (Type(Release) != "Object" or !Release.HasProp("RawJson")) {
 		try LoggerError("Updater", "Install request refused malformed release data.")
-		if HasSuspendOverride {
-			if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-				return false
-		} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
-		}
 		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_unexpected", "Icon!", 0, InstallObserver)
 		return false
 	}
@@ -2200,36 +2166,21 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	FeedOnly := Release.HasProp("FeedOnly") && Release.FeedOnly == true
 	Asset := FeedOnly ? {Url: AssetSignature_FeedAssetUrl(AssetName, Release.Tag)}
 		: _Updater_FindAsset(Release.RawJson, AssetName, Release.Tag)
-	if FeedOnly && Asset.Url == ""
-		Asset := 0
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-			return false
-	} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 		return false
-	}
-	if !IsObject(Asset) {
+	if !IsObject(Asset) || Asset.Url == "" {
 		try LoggerError("Updater", "No authenticated asset named '{1}' in release '{2}'.", AssetName, Release.Tag)
-		if HasSuspendOverride {
-			if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-				return false
-		} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
-		}
 		_Updater_ReportInstallFailure("updater.install_error_no_asset", "changelog_window.install_error_no_asset", "Icon!", 0, InstallObserver)
 		return false
 	}
-	AssetUrl := Asset.Url
 	if Updater_IsLocalSource() {
 		; Running from source — replacing the .ahk would be wrong, and the
 		; user is almost certainly developing on this very tree. Bail with a
 		; friendly note rather than silently doing nothing.
-		if HasSuspendOverride {
-			if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-				return false
-		} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
-		}
 		_Updater_ReportInstallFailure("updater.install_local_source", "changelog_window.install_error_unexpected", "Iconi", 0, InstallObserver)
 		return false
 	}
@@ -2240,44 +2191,23 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	; required signature covers; the staging worker then enforces both.
 	if FeedOnly {
 		Asset := AssetSignature_AuthenticateFeedAsset(AssetName, Release.Tag, Request)
-		if HasSuspendOverride {
-			if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-				return false
-		} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
-		}
 		if !IsObject(Asset) {
 			_Updater_ReportInstallFailure("updater.install_error_signature", "changelog_window.install_error_feed_signature", "Icon!", 0, InstallObserver)
 			return false
 		}
-		AssetUrl := Asset.Url
 	}
 	SignatureAllows := FeedOnly ? true : AssetSignature_AllowsInstall(AssetName, Asset, Release, Request)
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-			return false
-	} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
+	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 		return false
-	}
 	; A refused signature is named as one, never as an unexpected error (UPD-10)
 	if !SignatureAllows {
 		_Updater_ReportInstallFailure("updater.install_error_signature", "changelog_window.install_error_signature", "Icon!", 0, InstallObserver)
 		return false
 	}
 
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-			return false
-	} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
-		return false
-	}
 	LocalAppData := ResolveLocalAppDataDir()
-	if HasSuspendOverride {
-		if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
-			return false
-	} else if !_Updater_RequestMayPublish(Request, , NotifyFn) {
-		return false
-	}
 	if (LocalAppData == "") {
 		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_install", "Icon!", 0, InstallObserver)
 		return false
@@ -2289,9 +2219,9 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	; START precedes owner publication. A logger sink can pump Pause; that callback
 	; must see no transaction until START has returned and the reservation below
 	; atomically claims the exact request + epoch.
-	BoundarySuspended := HasSuspendOverride ? IsSuspended : A_IsSuspended
+	BoundarySuspended := IsSuspended ?? A_IsSuspended
 	Reservation := _Updater_BeginDownloadTransaction(
-		Request, BoundarySuspended, Release.Tag, AssetUrl, ExpectedFailureOwner, InstallObserver)
+		Request, BoundarySuspended, Release.Tag, Asset.Url, ExpectedFailureOwner, InstallObserver)
 	if Reservation.RetryStale
 		return false
 	if Reservation.ShouldDrop {
@@ -2318,7 +2248,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		return false
 	}
 
-	_Updater_StartStagingWorker(AssetUrl, Asset.Digest, NewExe, SwapScriptPath,
+	_Updater_StartStagingWorker(Asset.Url, Asset.Digest, NewExe, SwapScriptPath,
 		CurrentExe, Release.Tag, StagingEpoch, Release, Request, InstallObserver, Asset.Size)
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return false
@@ -2447,18 +2377,12 @@ _Updater_ClearStagingTransport(Transport) {
 		try EnvSet(Pair.Name, "")
 }
 
-_Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, CurrentExe, Tag, StagingEpoch, Release := 0, Request := 0, InstallObserver := unset, AuthenticatedSize := 0) {
+_Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, CurrentExe, Tag, StagingEpoch, Release, Request, Observation, AuthenticatedSize) {
 	global _UpdaterDownloadWorker, UPDATER_HTTP_DOWNLOAD_RECEIVE_TIMEOUT_MS, UPDATER_MIN_EXE_SIZE_BYTES
 	global _VendorDir, _SharedDir, UPDATER_HTTP_DOWNLOAD_DEADLINE_MS, _UpdaterDownloadStartedTick
 	global _UpdaterDownloadInProgress, _UpdaterSelfUpdateEpoch, _UpdaterDownloadArtifacts
 	StagingWorker := _Updater_StagingWorkerPath()
 	SwapWorker := _Updater_SwapWorkerPath()
-	Observation := IsSet(InstallObserver) ? InstallObserver
-		: _Updater_ArtifactInstallObservation(_UpdaterDownloadArtifacts)
-	if !_Updater_InstallObservationValid(Observation) {
-		_Updater_CancelSelfUpdateTransaction("Staging launch lacked its original install observation.", false, false, StagingEpoch)
-		return
-	}
 	FailureOwner := _Updater_NewManagedFailureOwner(Release, Request, AssetUrl,
 		ExpectedSha256, StagingEpoch, Observation.Observer, Observation.Epoch)
 	_OnDone := (ExitCode, Stdout, Stderr) => _Updater_PollDownloadAsync(
@@ -2473,21 +2397,19 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 	try {
 		if !(AuthenticatedSize is Integer) || AuthenticatedSize <= 0
 			throw Error("Authenticated release byte length is required before staging allocation.")
-		if AuthenticatedSize > 0 {
-			Capture := _UpdaterCurlCaptureLedger()
-			PreviousCritical := Critical("On")
-			try {
-				if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch) || !IsObject(_UpdaterDownloadArtifacts)
-					throw Error("Curl capture transaction is no longer current.")
-				_UpdaterDownloadArtifacts.CurlCapture := Capture
-				; The authenticated length is the progress's denominator (UPD-07)
-				_UpdaterDownloadArtifacts.AuthenticatedSize := AuthenticatedSize
-			} finally Critical(PreviousCritical)
-			SplitPath(NewExe, , &CaptureParent)
-			Capture.Acquire(CaptureParent)
-			if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-				throw Error("Curl capture allocation crossed transaction retirement.")
-		}
+		Capture := _UpdaterCurlCaptureLedger()
+		PreviousCritical := Critical("On")
+		try {
+			if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch) || !IsObject(_UpdaterDownloadArtifacts)
+				throw Error("Curl capture transaction is no longer current.")
+			_UpdaterDownloadArtifacts.CurlCapture := Capture
+			; The authenticated length is the progress's denominator (UPD-07)
+			_UpdaterDownloadArtifacts.AuthenticatedSize := AuthenticatedSize
+		} finally Critical(PreviousCritical)
+		SplitPath(NewExe, , &CaptureParent)
+		Capture.Acquire(CaptureParent)
+		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
+			throw Error("Curl capture allocation crossed transaction retirement.")
 		Staged := _Updater_AcquireStagingArtifacts(StagingEpoch)
 		if !(Staged is _UpdaterStagedArtifactRetirement)
 			throw Error("Staged artifact exclusive allocation was refused.")
@@ -2502,14 +2424,11 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 			_SharedDir . "\core\network\data\proxy_policy.json",
 			_SharedDir . "\updater\data\defaults.json", AuthenticatedSize)
 		_Updater_BindStagedArtifactTransport(Transport, Staged)
-		if IsObject(Capture)
-			_Updater_BindCurlCaptureTransport(Transport, Capture)
+		_Updater_BindCurlCaptureTransport(Transport, Capture)
 		if _Updater_SelfUpdateEpochIsCurrent(StagingEpoch) {
-			NativeAdopt := IsObject(Capture) ? ObjBindMethod(Capture, "OnNativeAdopt") : 0
-			Worker := ProxyOverride_SpawnWorker(
-				_Updater_PowerShellPath(), Transport.Args, _OnDone, , NativeAdopt)
-			if IsObject(Capture)
-				Capture.Attach(Worker)
+			Worker := ProxyOverride_SpawnWorker(_Updater_PowerShellPath(), Transport.Args, _OnDone, ,
+				ObjBindMethod(Capture, "OnNativeAdopt"))
+			Capture.Attach(Worker)
 			PreviousCritical := Critical("On")
 			try {
 				if (_UpdaterDownloadInProgress
@@ -2521,9 +2440,7 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 				Critical(PreviousCritical)
 			}
 			if Published
-				Started := IsObject(Worker) and Worker.start()
-			else if IsObject(Worker)
-				try Worker.terminate()
+				Started := Worker.start()
 		}
 	} catch as Err {
 		StartError := Err.Message
