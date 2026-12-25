@@ -53,7 +53,7 @@ _TPR_Child(Runs) {
 _TPR_UnownedStateIsPutBack() {
 	global LayerEnabled, _ConfigBootReadFailed, _FLAT_HOTSTRING_V1_CATS, _V1CatToV2CatMap, _LegacyTopCategoryMap
 	global _SR_TreePollRunning, _SR_PollRunning
-	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerPort, _HSE_TerminalOwner
+	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerPort, _HSE_TerminalOwner, _LLM_Ollama_WarmupRetryFn
 	Path := A_Temp . "\ergopti_residue_" . A_ScriptHwnd . ".toml"
 	TOML_RefuseWrites(Path, "residue fixture")
 	_TomlReadFailures[Path] := true, _TomlUnreadableFiles[Path] := true, _ConfigBootReadFailed := true
@@ -67,6 +67,7 @@ _TPR_UnownedStateIsPutBack() {
 	_LLM_NavEventOwnerStarted := true, _LLM_NavEventOwnerPort := Map(), _HSE_TerminalOwner := Map()
 	HotPath_Now()
 	_SR_TreeEnsurePoller(), _SR_EnsurePoller()
+	_LLM_Ollama_WarmupRetryFn := () => 0
 	ProcessStatePutBack()
 	AssertEqual(Categories, _FLAT_HOTSTRING_V1_CATS.Length, "the categories a menu build added are gone")
 	AssertFalse(_V1CatToV2CatMap.Has("Residue") || _LegacyTopCategoryMap.Has("Residue"), "from the three tables")
@@ -74,7 +75,11 @@ _TPR_UnownedStateIsPutBack() {
 	Assert(_LLM_NavEventOwnerPort == Port, "nor with a test's port")
 	AssertEqual(0, _HSE_TerminalOwner, "no expansion waits to be written")
 	AssertEqual(0, _HotPathNestingOwner().Tracker.Depth, "no latency frame stays open")
-	AssertFalse(_SR_TreePollRunning || _SR_PollRunning, "no poller waits to stop in a later test")
+	AssertFalse(IsSet(_LLM_Ollama_WarmupRetryFn), "no warm-up is asked again in a later test")
+	; A capture folder still held by a child that just ended keeps its poller busy.
+	Owed := _SR_TreeOwnedTasks.Count + _SR_TreeNativeDebts.Count + _SR_TreeCaptureDebts.Count
+		+ _SR_ActiveTasks.Count + _SR_LegacyReleaseOwners.Count + _SR_PendingCallbacks.Count
+	AssertTrue(Owed > 0 || !(_SR_TreePollRunning || _SR_PollRunning), "no idle poller waits to stop in a later test")
 	AssertEqual("", TOML_WriteRefusal(Path), "a refused file can be written again, as after a restart")
 	AssertEqual(0, _TomlReadFailures.Count + _TomlUnreadableFiles.Count)
 	AssertFalse(_ConfigBootReadFailed)

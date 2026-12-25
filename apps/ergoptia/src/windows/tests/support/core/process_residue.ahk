@@ -15,7 +15,7 @@
 ; for their rows, the registered hotstrings, an expansion the next Backspace would
 ; undo, the time of the last key, the application in front, the one the metrics
 ; time and the counts they have not written, the log's level and the lines it holds
-; back, the pollers of finished child processes, the open latency frames, the
+; back, the pollers of finished child processes, a warm-up to ask again, the open latency frames, the
 ; hotstring categories a menu build added and the owners of the keyboard output.
 ; ==============================================================================
 
@@ -70,6 +70,7 @@ ProcessStatePutBack() {
 	global _TomlReadFailures, _TomlUnreadableFiles, _ConfigBootReadFailed, LayerEnabled, _TH_OwnedModifiers
 	global _MenuDeferredChildren
 	global LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT, _SR_TreePollRunning, _SR_PollRunning
+	global _LLM_Ollama_WarmupRetryFn
 	static MinLevel := LOGGER_MIN_LEVEL
 	; A file whose read once failed refuses every write until a restart. Each test
 	; stands for one: a refusal left on the suite's own config.toml failed forty
@@ -102,6 +103,10 @@ ProcessStatePutBack() {
 	; Counts no ledger has taken yet: the next reader wrote them into its own database.
 	KLW_ResetBatch()
 	KLW.ctx := Map()
+	; A warm-up asked again seconds later sends its request from another test, whose
+	; own children it then joins.
+	if IsSet(_LLM_Ollama_WarmupRetryFn) && _LLM_Ollama_WarmupRetryFn
+		LLM_OllamaCancelWarmupRetry(true)
 	; A poller with nobody left to watch stops itself at its next tick: that tick fell
 	; in a later test, which read the stop as one of its own timers.
 	if _SR_TreePollRunning
