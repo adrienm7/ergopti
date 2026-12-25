@@ -934,6 +934,7 @@
 		"test:hotstring-editor-collapsed-sections": "node ./tools/test/test-hotstring-editor-collapsed-sections.cjs",
 		"test:hotstring-editor-trigger-sort": "node ./tools/test/test-hotstring-editor-trigger-sort.cjs",
 		"test:generators-registered": "node ./tools/test/test-generators-registered.cjs",
+		"test:run-writer-in-private-copy": "node ./tools/test/run-writer-in-private-copy.cjs",
 		"test:personal-editor-initialization": "node ./tools/test/test-personal-editor-initialization.cjs",
 		"test:metrics-app-unicode-search": "node ./tools/test/test-metrics-app-unicode-search.cjs",
 		"test:token-prompt-focus": "node ./tools/test/test-token-prompt-focus.cjs",
