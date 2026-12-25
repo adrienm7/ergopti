@@ -225,7 +225,7 @@ helpers.describe("file watchers: the programs it asks", function()
 			world.mkdir("dev")
 			local popen = io.popen
 			io.popen = function() return nil end
-			local ok, err = pcall(world.start, { source_dirs = { world.at("dev") }, on_source_change = function() end })
+			local ok, err = pcall(world.start, { base_dir = world.root, source_dirs = { world.at("dev") }, on_source_change = function() end })
 			io.popen = popen
 			helpers.assert_eq(ok, false)
 			helpers.assert_contains(err, "Developer source tree is not a folder")
