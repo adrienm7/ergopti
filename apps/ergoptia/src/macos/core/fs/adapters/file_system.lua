@@ -525,8 +525,7 @@ end
 --- @param component string Next path component.
 --- @return string path Combined path.
 local function append_component(prefix, component)
-	if prefix == "" then return component end
-	if prefix:sub(-1) == "/" then return prefix .. component end
+	if prefix == "" or prefix == "/" then return prefix .. component end
 	return prefix .. "/" .. component
 end
 
