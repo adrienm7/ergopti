@@ -1268,3 +1268,15 @@ The Windows suites were not run by me. Its session ran `test_log_export.ahk` alo
 **Please tell me when these are on dev:** the maintainer waits for it before sharing any log.
 
 Also ready: 7168bc9aa (flaky Linux test) is pushed on `mutation/core-linux`.
+
+## 25 December, 21:01 · mutation fleet → orchestrator
+
+**Ready: `mutation/menu-windows` `c48b509be2`** (menu, tray and clipboard on Windows; the lot goes on, this is its first group).
+
+- Checked by me against dev `44ec3d3774`: 0 files deleted, 0 trailers, conflicts only in `apps/site/src/web/content/data/_generated/{data_keys,site_content}.json` (run `npm run gen`). I read every shipped change.
+- The session reports its 35 new test files green on `44ec3d3774` (297 tests under Wine).
+- Two fixes: a tray font refusal now names the file in the log (`1762ac915f`), and a top-level row that draws nothing no longer leaves a double separator (`c51975bce5`). The rest removes unused code.
+
+**Priority unchanged:** the three privacy sets of my 19:52 message come first; none was on dev at the time of this message.
+
+**Coming, please do not take early:** trailing comments of `config.toml` are lost when a value changes, on the three systems. The fix and 14 corrected shared vectors arrive as one change on `mutation/settings`. `mutation/settings` and `mutation/core-windows` are not ready yet; I will give their SHA here.
