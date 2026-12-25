@@ -2,9 +2,9 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2164,
-		"total": 9516,
+		"total": 9515,
 		"slash": 8102,
-		"hop": 919,
+		"hop": 918,
 		"piecewise": 456,
 		"backslash": 39
 	},
@@ -3257,14 +3257,41 @@
 		"tools/deploy/fix-ahk-encoding.cjs": {
 			"hop": 1
 		},
-		"tools/dev/measure/klanext-reference.json": {
-			"slash": 1
-		},
 		"tools/dev/ahk/bench-ahk-parse.cjs": {
 			"slash": 2
 		},
 		"tools/dev/ahk/bench-ahk-startup.cjs": {
 			"slash": 1
+		},
+		"tools/dev/ahk/install-ahk-watcher.js": {
+			"hop": 1,
+			"piecewise": 1,
+			"slash": 1
+		},
+		"tools/dev/ahk/remove_ahk_personal_configuration.js": {
+			"slash": 1
+		},
+		"tools/dev/ahk/sync-private-ahk.js": {
+			"piecewise": 2,
+			"slash": 1
+		},
+		"tools/dev/ahk/uninstall-ahk-watcher.js": {
+			"hop": 1,
+			"slash": 1
+		},
+		"tools/dev/ahk/watch-ahk.js": {
+			"hop": 1,
+			"piecewise": 1,
+			"slash": 1
+		},
+		"tools/dev/coordinator/cherry-pick-list.sh": {
+			"slash": 1
+		},
+		"tools/dev/coordinator/integration-sweep.sh": {
+			"slash": 5
+		},
+		"tools/dev/coordinator/renumber-suite-ordinals.cjs": {
+			"slash": 3
 		},
 		"tools/dev/field-report/collect-linux-field-report.sh": {
 			"hop": 1,
@@ -3277,15 +3304,6 @@
 		"tools/dev/field-report/collect-windows-field-report.ps1": {
 			"piecewise": 1,
 			"slash": 17
-		},
-		"tools/dev/coordinator/cherry-pick-list.sh": {
-			"slash": 1
-		},
-		"tools/dev/coordinator/integration-sweep.sh": {
-			"slash": 5
-		},
-		"tools/dev/coordinator/renumber-suite-ordinals.cjs": {
-			"slash": 3
 		},
 		"tools/dev/field-report/field-guided.py": {
 			"slash": 2
@@ -3321,19 +3339,6 @@
 			"hop": 1,
 			"slash": 18
 		},
-		"tools/dev/site/gen-demo-metrics.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/dev/ahk/install-ahk-watcher.js": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
-		},
-		"tools/dev/run-app/install-macos-dev-prerelease.sh": {
-			"hop": 1,
-			"slash": 2
-		},
 		"tools/dev/field-report/machine/linux-field-diagnostics.sh": {
 			"slash": 3
 		},
@@ -3343,21 +3348,14 @@
 		"tools/dev/field-report/machine/linux-field-shell-checks.sh": {
 			"slash": 3
 		},
-		"tools/dev/run-app/macos-accept-xcode-license.sh": {
-			"slash": 1
-		},
-		"tools/dev/run-app/macos-dev-go.json": {
-			"slash": 1
-		},
 		"tools/dev/field-report/machine/macos-field-diagnostics.sh": {
 			"slash": 2
 		},
 		"tools/dev/field-report/machine/macos-field-shell-checks.sh": {
 			"slash": 3
 		},
-		"tools/dev/run-app/macos_dev_go.py": {
-			"hop": 1,
-			"slash": 2
+		"tools/dev/measure/klanext-reference.json": {
+			"slash": 1
 		},
 		"tools/dev/measure/measure-issue-url-limits.cjs": {
 			"hop": 1
@@ -3365,12 +3363,27 @@
 		"tools/dev/measure/rank-graded-costs.cjs": {
 			"slash": 2
 		},
+		"tools/dev/measure/verify-analyser-scores.cjs": {
+			"piecewise": 7,
+			"slash": 6
+		},
 		"tools/dev/regen-staged.cjs": {
 			"hop": 1,
 			"slash": 6
 		},
-		"tools/dev/ahk/remove_ahk_personal_configuration.js": {
+		"tools/dev/run-app/install-macos-dev-prerelease.sh": {
+			"hop": 1,
+			"slash": 2
+		},
+		"tools/dev/run-app/macos-accept-xcode-license.sh": {
 			"slash": 1
+		},
+		"tools/dev/run-app/macos-dev-go.json": {
+			"slash": 1
+		},
+		"tools/dev/run-app/macos_dev_go.py": {
+			"hop": 1,
+			"slash": 2
 		},
 		"tools/dev/run-app/reset-macos-owned-runtime.sh": {
 			"hop": 1,
@@ -3388,31 +3401,17 @@
 			"backslash": 3,
 			"slash": 2
 		},
+		"tools/dev/run-app/stage-macos-dev-ollama-catalogue.py": {
+			"hop": 1,
+			"slash": 7
+		},
 		"tools/dev/scrub-release-notes.py": {
 			"hop": 1,
 			"piecewise": 1,
 			"slash": 2
 		},
-		"tools/dev/run-app/stage-macos-dev-ollama-catalogue.py": {
+		"tools/dev/site/gen-demo-metrics.cjs": {
 			"hop": 1,
-			"slash": 7
-		},
-		"tools/dev/ahk/sync-private-ahk.js": {
-			"piecewise": 2,
-			"slash": 1
-		},
-		"tools/dev/ahk/uninstall-ahk-watcher.js": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/dev/measure/verify-analyser-scores.cjs": {
-			"hop": 1,
-			"piecewise": 7,
-			"slash": 6
-		},
-		"tools/dev/ahk/watch-ahk.js": {
-			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/diagnostics/ahk-line-sampler.ahk": {
