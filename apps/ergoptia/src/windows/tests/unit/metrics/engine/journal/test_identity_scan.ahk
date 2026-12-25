@@ -28,6 +28,8 @@ _KLIS_Pieces() {
 		AssertEqual(Row[2], _KLIS_Piece(Row[1]), "piece " . A_Index)
 	AssertEqual("12|", _KLIS_Piece("2)", "VALUES ('dev',1"), "the kept start comes first")
 	AssertEqual("0|", _KLIS_Piece("text", "VALUES ('dev'"), "and is dropped when nothing follows it")
+	Carry := ""
+	AssertEqual("0|VALUES ('dev',12", _KL_ScanEventIdChunk("VALUES ('dev',12", _KLIS_DEVICE, &Carry) . "|" . Carry, "more may follow, unless it is said to be the last")
 	for Row in [["VALUES ('dev',12", "12|"], ["VALUES ('dev',", "0|"], ["x VALUES", "0|"]]
 		AssertEqual(Row[2], _KLIS_Piece(Row[1], , true), "the last piece " . A_Index)
 	AssertEqual(0, KL_ScanMaxEventId("INSERT 'dev',9;", _KLIS_DEVICE))
