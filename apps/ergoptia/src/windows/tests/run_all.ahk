@@ -1092,6 +1092,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/layout_manager/test_source_store_behaviour.ahk
 #Include unit/layouts/layout_manager/test_source_store_operations_behaviour.ahk
 #Include unit/layouts/layout_manager/test_kbd_register_core_behaviour.ahk
+#Include unit/layouts/layout_manager/test_kbd_register_entry_behaviour.ahk
 #Include unit/layouts/layout_manager/test_composer_check_window_behaviour.ahk
 #Include unit/layouts/layout_manager/test_layout_manager_behaviour.ahk
 #Include unit/layouts/layout_manager/test_layout_manager_pages_behaviour.ahk
