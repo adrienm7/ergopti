@@ -1353,6 +1353,13 @@
 			"reason": "Unreachable: a refresh outcome without an index always carries its error table, so this fallback is never read."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/rows_build.lua",
+			"source": "code_or_result.build and code_or_result.build.name or \"the source layout\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the name written in the success line changes: that the line is logged, and what on_done receives, stay the same."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/ui/emulation_picker.lua",
 			"source": "local window = SessionWindow.new({ app_id = Session.APP_ID, bridge = Session.BRIDGE_NAME, name = \"emulation picker\",",
 			"original": "\"emulation picker\"",
