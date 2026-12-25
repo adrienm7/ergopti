@@ -157,7 +157,6 @@ local function assign_parameterized_action(ctx, gestures, binding, action, assig
 		local committed = finish(require("shortcuts.ui.user_action_editor").collect(gestures, action, spec, prior))
 		outcome = committed
 		if waiting and type(on_done) == "function" then on_done(committed) end
-		return committed
 	end)
 	waiting = true
 	if not ran then return false end

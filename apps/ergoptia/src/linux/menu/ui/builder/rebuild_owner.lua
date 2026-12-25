@@ -104,7 +104,7 @@ function M.new(options)
 		held[#held + 1] = { path = path, desired = ClickIntent.desired(checked), args = { n = select("#", ...), ... } }
 		Logger.info(LOG, "Menu click on '%s' held while the menu refreshes; it runs on the refreshed menu.", label)
 		-- A stale reference to an older row: the successor is already live.
-		if not pumping and not dirty and published == generation and live(generation) then replay() end
+		replay()
 		return false
 	end
 
@@ -113,7 +113,7 @@ function M.new(options)
 		local lost = {}
 		while #held > 0 do
 			local epoch = published
-			if pumping or dirty or epoch ~= generation or not live(epoch) then break end
+			if pumping or not live(epoch) then break end
 			local click = table.remove(held, 1)
 			local label = ClickIntent.describe(click.path)
 			local row = ClickIntent.find(published_rows, click.path)
@@ -149,7 +149,6 @@ function M.new(options)
 		ancestors[items] = true
 		local rows = {}
 		for index, item in ipairs(items) do
-			assert(type(item) == "table", "menu rows must be tables")
 			local row = {}
 			for key, value in pairs(item) do row[key] = value end
 			if carry_ref then carry_ref(row, item) end
@@ -214,7 +213,7 @@ function M.new(options)
 		local retained = live(epoch)
 		pumping = false
 		if not retained then return false, "retired" end
-		if #held > 0 then replay() end
+		replay()
 		return true
 	end
 
@@ -223,9 +222,8 @@ function M.new(options)
 	--- and off is the current state.
 	--- @return table|nil rows Nil while the menu is stopped or cannot publish.
 	function owner.published_tree()
-		if stopped then return nil end
-		if dirty then owner.pump() end
-		if dirty or published ~= generation or not live(generation) then return nil end
+		owner.pump()
+		if not live(published) then return nil end
 		return published_rows
 	end
 
@@ -237,8 +235,7 @@ function M.new(options)
 	--- Permanently retires queued work and every action without touching GTK.
 	--- @return boolean acknowledged No resource is acquired by this owner.
 	function owner.stop()
-		if not stopped then generation = generation + 1 end
-		stopped, dirty, published, published_rows = true, false, nil, nil
+		stopped, published_rows = true, nil
 		for _, click in ipairs(held) do
 			Logger.warn(LOG, "Held menu click on '%s' dropped: the tray menu stopped before it could run.",
 				ClickIntent.describe(click.path))
