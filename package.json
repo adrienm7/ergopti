@@ -721,6 +721,7 @@
 		"test:shared-lua-gate-coverage": "node ./tools/test/test-shared-lua-gate-coverage.cjs",
 		"test:verify-change-git-paths": "node ./tools/test/test-verify-change-git-paths.cjs",
 		"test:file-header-lint": "node ./tools/test/test-file-header-lint.cjs",
+		"test:parity-census": "node ./tools/test/test-parity-census.cjs",
 		"test:log-vocabulary-census": "node ./tools/test/test-log-vocabulary-census.cjs",
 		"test:accent-gap-census": "node ./tools/test/test-accent-gap-census.cjs",
 		"test:audit-workflow-worktrees": "node ./tools/test/test-audit-workflow-worktrees.cjs",

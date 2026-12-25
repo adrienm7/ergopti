@@ -1722,6 +1722,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-log-vocabulary-census.cjs"],
 			"repro": "npm run test:log-vocabulary-census"
+		},
+		{
+			"id": "parity-census",
+			"ordinal": 1122,
+			"name": "the parity census says which campaigns cover each area and how far it drifted since",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-parity-census.cjs"],
+			"repro": "npm run test:parity-census"
 		}
 	]
 }

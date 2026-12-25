@@ -81,7 +81,8 @@
 				"{tools.test}/test-audit-workflow-reports.cjs",
 				"{tools.test}/test-audit-workflow-worktrees.cjs",
 				"{tools.test}/test-accent-gap-census.cjs",
-				"{tools.test}/test-log-vocabulary-census.cjs"
+				"{tools.test}/test-log-vocabulary-census.cjs",
+				"{tools.test}/test-parity-census.cjs"
 			]
 		}
 	],

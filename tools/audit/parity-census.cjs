@@ -70,9 +70,9 @@ const DECLARED_SCOPE = {
 	]
 };
 
-/** Runs git in the repository and returns stdout as a string. */
-function git(args) {
-	return execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8', maxBuffer: MAX_BUFFER });
+/** Runs git in a checkout and returns stdout as a string. */
+function git(root, args) {
+	return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: MAX_BUFFER });
 }
 
 /** Expands {a,b} braces: `x.{lua,sh}` gives `x.lua` and `x.sh`. */
@@ -111,7 +111,7 @@ function campaignTokens(dir) {
 }
 
 /** The commit a campaign pinned: its report's pin line, else the commit that added the report. */
-function campaignPin(dir) {
+function campaignPin(root, dir) {
 	const files = fs
 		.readdirSync(dir)
 		.filter((name) => name.endsWith('.md'))
@@ -120,12 +120,12 @@ function campaignPin(dir) {
 		const match = PIN_LINE.exec(fs.readFileSync(path.join(dir, name), 'utf8'));
 		if (match)
 			return {
-				sha: git(['rev-parse', '--verify', `${match[1]}^{commit}`]).trim(),
+				sha: git(root, ['rev-parse', '--verify', `${match[1]}^{commit}`]).trim(),
 				source: 'pin line'
 			};
 	}
-	const report = path.relative(ROOT, path.join(dir, files[0])).replace(/\\/g, '/');
-	const added = git(['log', '--diff-filter=A', '--format=%H', '--', report])
+	const report = path.relative(root, path.join(dir, files[0])).replace(/\\/g, '/');
+	const added = git(root, ['log', '--diff-filter=A', '--format=%H', '--', report])
 		.trim()
 		.split('\n')
 		.pop();
@@ -145,11 +145,6 @@ function pathOnlyPair(before, after) {
 	const b = split(after);
 	if (a.length !== b.length) return false;
 	return a.every((token, index) => token === b[index] || (pathLike(token) && pathLike(b[index])));
-}
-
-/** Strips the a/ or b/ prefix git puts on a patch header path. */
-function headerPath(text) {
-	return text.replace(/^"|"$/g, '').slice(2);
 }
 
 /**
@@ -176,11 +171,12 @@ function patchParser() {
 	const line = (text) => {
 		if (text.startsWith('diff --git ')) {
 			flush();
+			// A header whose paths Git has to quote is refused, not misread.
 			const match = /^diff --git (a\/.+) (b\/.+)$/.exec(text);
 			if (!match) throw new Error(`unparsed patch header: ${text}`);
 			file = {
-				from: headerPath(match[1]),
-				to: headerPath(match[2]),
+				from: match[1].slice(2),
+				to: match[2].slice(2),
 				lines: 0,
 				behaviour: 0,
 				added: false,
@@ -206,10 +202,10 @@ function patchParser() {
 }
 
 /** Diff between a pin and the census commit: rename map and drift per census path. */
-function driftSince(sha, head) {
+function driftSince(root, sha, head) {
 	const args = [
 		'-C',
-		ROOT,
+		root,
 		'-c',
 		'diff.renameLimit=0',
 		'-c',
@@ -258,8 +254,8 @@ function headPath(drift, oldPath) {
 }
 
 /** Line count of every census member, read in one cat-file batch. */
-function memberLines(members) {
-	const raw = execFileSync('git', ['-C', ROOT, 'cat-file', '--batch'], {
+function memberLines(root, members) {
+	const raw = execFileSync('git', ['-C', root, 'cat-file', '--batch'], {
 		input: members.map((member) => member.git_blob).join('\n') + '\n',
 		maxBuffer: MAX_BUFFER
 	});
@@ -400,12 +396,19 @@ function parseArguments(argv) {
 	return options;
 }
 
-/** Builds the reconciliation and writes it with a one-line summary. */
-async function main() {
-	const options = parseArguments(process.argv.slice(2));
+/**
+ * Builds the reconciliation and writes it with a one-line summary.
+ * @param {string[]} [argv] The command line.
+ * @param {{root?: string}} [input] The checkout read, this repository by default.
+ */
+async function main(argv = process.argv.slice(2), { root = ROOT } = {}) {
+	const options = parseArguments(argv);
 	const census = JSON.parse(fs.readFileSync(options.census, 'utf8'));
 	const head = census.audited_sha;
-	const lines = memberLines(census.areas.flatMap((area) => area.members));
+	const lines = memberLines(
+		root,
+		census.areas.flatMap((area) => area.members)
+	);
 	const memberIndex = new Map();
 	for (const area of census.areas)
 		for (const member of area.members)
@@ -413,15 +416,15 @@ async function main() {
 
 	const own = path.basename(path.dirname(path.resolve(options.census)));
 	const campaigns = fs
-		.readdirSync(path.join(ROOT, CAMPAIGNS_DIR), { withFileTypes: true })
+		.readdirSync(path.join(root, CAMPAIGNS_DIR), { withFileTypes: true })
 		.filter(
 			(entry) => entry.isDirectory() && /^\d{4}-\d{2}-\d{2}/.test(entry.name) && entry.name !== own
 		)
 		.map((entry) => entry.name)
 		.sort()
 		.map((name) => {
-			const dir = path.join(ROOT, CAMPAIGNS_DIR, name);
-			return { name, dir, pin: campaignPin(dir) };
+			const dir = path.join(root, CAMPAIGNS_DIR, name);
+			return { name, dir, pin: campaignPin(root, dir) };
 		});
 	const previous = options.previous ? JSON.parse(fs.readFileSync(options.previous, 'utf8')) : null;
 	const shas = [
@@ -431,14 +434,22 @@ async function main() {
 		])
 	];
 	const drifts = new Map(
-		await pool(shas, PARALLEL_DIFFS, async (sha) => [sha, await driftSince(sha, head)])
+		await pool(shas, PARALLEL_DIFFS, async (sha) => [sha, await driftSince(root, sha, head)])
 	);
 
 	const coverage = new Map();
 	const campaignRows = [];
 	for (const campaign of campaigns) {
 		const { sha, source } = campaign.pin;
-		const tree = git(['ls-tree', '-r', '--name-only', '--full-tree', sha, '--', BASE.slice(0, -1)])
+		const tree = git(root, [
+			'ls-tree',
+			'-r',
+			'--name-only',
+			'--full-tree',
+			sha,
+			'--',
+			BASE.slice(0, -1)
+		])
 			.split('\n')
 			.filter(Boolean)
 			.map((file) => file.slice(BASE.length));
@@ -493,7 +504,10 @@ async function main() {
 	);
 }
 
-main().catch((error) => {
-	process.stderr.write(`parity-census: ${error.stack || error}\n`);
-	process.exitCode = 1;
-});
+if (require.main === module)
+	main().catch((error) => {
+		process.stderr.write(`parity-census: ${error.stack || error}\n`);
+		process.exitCode = 1;
+	});
+
+module.exports = { main, patchParser, pathOnlyPair, expandBraces };
