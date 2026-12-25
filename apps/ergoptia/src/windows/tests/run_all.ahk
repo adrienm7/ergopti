@@ -527,6 +527,18 @@ InstallSendNoOps()
 #Include unit/platform/system/test_adapter_contract_vectors_system.ahk
 #Include unit/platform/system/test_notifier_send.ahk
 #Include unit/platform/system/test_app_identity.ahk
+#Include unit/platform/system/test_app_identity_bounds.ahk
+#Include unit/platform/system/test_game_chat_ports.ahk
+#Include unit/platform/system/test_second_launch_native.ahk
+#Include unit/platform/system/test_time_zone_locale.ahk
+#Include unit/platform/system/test_raw_input.ahk
+#Include unit/platform/system/test_raw_input_hub.ahk
+#Include unit/platform/system/test_accessibility_native.ahk
+#Include unit/platform/system/test_notifier_notices.ahk
+#Include unit/platform/input/test_probe_native.ahk
+#Include unit/platform/input/test_keyboard_hook_port.ahk
+#Include unit/platform/system/test_region_select.ahk
+#Include unit/platform/input/test_key_names.ahk
 #Include unit/platform/input/test_clipboard_paste_transaction_ownership.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
@@ -601,6 +613,7 @@ InstallSendNoOps()
 #Include unit/diagnostics/ui/healthcheck/test_owner_snapshots.ahk
 #Include unit/diagnostics/engine/input_probe/test_input_probe.ahk
 #Include unit/diagnostics/engine/test_test_progress.ahk
+#Include unit/diagnostics/engine/reports/test_redact_edges.ahk
 #Include unit/core/ui/tooltip/test_tint_contract.ahk
 #Include unit/core/ui/tooltip/test_border_alpha.ahk
 #Include unit/core/ui/tooltip/test_border_pool.ahk
@@ -840,6 +853,8 @@ InstallSendNoOps()
 #Include unit/shortcuts/engine/test_ocr_capture.ahk
 #Include unit/shortcuts/engine/test_keep_awake_library_window.ahk
 #Include unit/platform/system/test_screen_vision.ahk
+#Include unit/platform/system/test_screen_vision_lifecycle.ahk
+#Include unit/platform/system/test_screen_vision_requests.ahk
 #Include unit/shortcuts/engine/workflows/test_model.ahk
 #Include unit/shortcuts/engine/workflows/test_interpreter.ahk
 #Include unit/shortcuts/engine/workflows/test_runner.ahk
@@ -1079,6 +1094,20 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_source_emulation.ahk
 #Include unit/diagnostics/ui/test_network_check.ahk
 #Include unit/diagnostics/ui/test_field_report.ahk
+#Include unit/diagnostics/ui/field_check/test_field_report_text.ahk
+#Include unit/diagnostics/ui/field_check/test_field_report_files.ahk
+#Include unit/diagnostics/ui/field_check/test_field_report_progress.ahk
+#Include unit/diagnostics/ui/field_check/test_field_report_command.ahk
+#Include unit/diagnostics/ui/field_check/test_network_check_edges.ahk
+#Include unit/diagnostics/ui/field_check/test_network_check_polls.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_declaration.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_documents.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_session.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_interrupted.ahk
+#Include unit/diagnostics/engine/field_run/test_startup_smoke.ahk
+#Include unit/diagnostics/engine/progress/test_test_progress_edges.ahk
+#Include unit/diagnostics/engine/input_probe/test_input_probe_pure.ahk
+#Include unit/diagnostics/engine/input_probe/test_input_probe_owner.ahk
 #Include unit/hotstrings/engine/expander/test_ergopti_keylayout_tables.ahk
 #Include unit/layouts/engine/registry/test_supersession.ahk
 ; parser.ahk (the AHK semantic-diff parser) was previously exercised by no suite,
@@ -2564,6 +2593,19 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/test_os_name_windows11.ahk
 #Include unit/diagnostics/ui/healthcheck/test_issues_from_errors_file.ahk
 #Include unit/diagnostics/ui/healthcheck/test_report_issue.ahk
+#Include unit/diagnostics/ui/healthcheck/test_share_projection.ahk
+#Include unit/diagnostics/ui/healthcheck/test_share_error_facts.ahk
+#Include unit/diagnostics/ui/healthcheck/test_share_readable.ahk
+#Include unit/diagnostics/ui/healthcheck/test_report_effects.ahk
+#Include unit/diagnostics/ui/healthcheck/test_day_log_host.ahk
+#Include unit/diagnostics/ui/healthcheck/test_configuration_rules.ahk
+#Include unit/diagnostics/ui/healthcheck/test_actions_bounds.ahk
+#Include unit/diagnostics/ui/healthcheck/test_collectors.ahk
+#Include unit/diagnostics/ui/healthcheck/test_probe_answers.ahk
+#Include unit/diagnostics/ui/healthcheck/test_core_rules.ahk
+#Include unit/diagnostics/ui/healthcheck/test_session_guards.ahk
+#Include unit/diagnostics/ui/healthcheck/test_collection_rules.ahk
+#Include unit/diagnostics/ui/healthcheck/test_probe_transport.ahk
 #Include meta/corpus/test_corpus_diagnostics.ahk
 
 ; Guards the _HsEdWeb_Reset() idempotency fix for the live-log access-violation
