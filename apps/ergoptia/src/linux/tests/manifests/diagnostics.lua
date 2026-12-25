@@ -40,6 +40,8 @@ return {
 	"tests.unit.diagnostics.engine.reports.test_issue_link_behaviour_contract",
 	"tests.unit.diagnostics.engine.reports.test_issue_report_behaviour_contract",
 	"tests.unit.diagnostics.engine.reports.test_redact_behaviour_contract",
+	"tests.unit.diagnostics.engine.reports.test_crash_reporter_no_window_title",
+	"tests.unit.diagnostics.engine.reports.test_crash_reporter_unknown_counts",
 	"tests.unit.diagnostics.engine.reports.test_snapshot_behaviour",
 	"tests.unit.diagnostics.engine.test_adapter_errors_behaviour_contract",
 	"tests.unit.diagnostics.engine.test_control_driver_control_behaviour_contract",
