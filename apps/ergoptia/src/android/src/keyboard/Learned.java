@@ -153,6 +153,11 @@ final class Learned {
 		return Character.isLetterOrDigit(x) || x == '\'' || x == '’' || x == '-';
 	}
 
+	/** Whether a word was typed often enough to be the user's own. */
+	boolean owns(String word) {
+		return known().contains(word) || known().contains(Hotstrings.lower(word));
+	}
+
 	/** A word has just ended: `before` is the text up to its last letter. */
 	void typed(String before) {
 		if (!prefs().getBoolean(ON, true)) return;

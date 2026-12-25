@@ -14,6 +14,11 @@ final class Center {
 	/** Ready-made centers: name, why, rows. */
 	static final String[][] MODELS = {
 		{
+			"Effacer et se déplacer",
+			"À gauche ce qui va vers la gauche, à droite vers la droite : par mot, puis par lettre",
+			"-/word:1.5,deleteword:1.5/back:1.5,delete:1.5/wordleft:1.5,wordright:1.5/left:1,updown:1,right:1",
+		},
+		{
 			"Flèches et suppressions",
 			"En bas, sous les pouces ; le haut reste libre",
 			"-/-/-/delete:1.5,deleteword:1.5/left:1,updown:1,right:1",
@@ -163,6 +168,18 @@ final class Center {
 			end = Math.max(end, k.x + k.w);
 		}
 		return best;
+	}
+
+	/** Whether these rows remove a letter and a word, so that the last row need not. */
+	static boolean erases(String s) {
+		boolean back = false,
+			word = false;
+		for (Row r : parse(s))
+			for (Bottom.Cell c : r.cells) {
+				back |= c.id.equals("back");
+				word |= c.id.equals("word");
+			}
+		return back && word;
 	}
 
 	/** The model these rows are, or -1 when the user changed them. */

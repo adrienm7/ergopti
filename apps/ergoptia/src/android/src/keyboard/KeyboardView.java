@@ -381,6 +381,28 @@ final class KeyboardView extends View {
 	private Mode shown;
 	private boolean wide;
 
+	/** For each letter of the layout, those whose keys touch its own. */
+	Map<Character, String> neighbours() {
+		Map<Character, String> r = new HashMap<Character, String>();
+		if (board == null) return r;
+		for (Board.Key a : board.keys) {
+			String x = a.kind == Board.CHAR ? layout.at(a.code, 0) : null;
+			if (x == null || x.length() != 1) continue;
+			StringBuilder s = new StringBuilder();
+			for (Board.Key b : board.keys) {
+				String y = b.kind == Board.CHAR && b != a ? layout.at(b.code, 0) : null;
+				if (y == null || y.length() != 1) continue;
+				double far = Math.hypot(b.x + b.w / 2 - a.x - a.w / 2, b.y - a.y);
+				if (far < TOUCHING * Math.min(a.w, b.w)) s.append(y);
+			}
+			r.put(x.charAt(0), s.toString());
+		}
+		return r;
+	}
+
+	/** Two keys touch when their centers are at most this many keys apart; those across a corner of a grid are not. */
+	private static final float TOUCHING = 1.3f;
+
 	private void build(int w) {
 		SharedPreferences s = prefs();
 		colors(s);
@@ -401,7 +423,7 @@ final class KeyboardView extends View {
 		String center = sym ? "" : mode.center(s);
 		float least = Center.gap(center);
 		gap = Math.max(least, (cut * 15) / (1 - cut));
-		String row = (s.getBoolean("even" + e, true) ? Bottom.EVEN : "") + s.getString("row" + e, mode.row);
+		String row = (s.getBoolean("even" + e, true) ? Bottom.EVEN : "") + mode.row(s);
 		third = s.getString("third", THIRDS[0]);
 		board = sym
 			? Board.signs()
@@ -716,6 +738,10 @@ final class KeyboardView extends View {
 				return Icons.ARROW_UP;
 			case Board.ARROW_DOWN:
 				return Icons.ARROW_DOWN;
+			case Board.WORD_LEFT:
+				return Icons.WORD_LEFT;
+			case Board.WORD_RIGHT:
+				return Icons.WORD_RIGHT;
 			case Board.LEFT:
 				return Icons.LEFT;
 			case Board.RIGHT:
@@ -797,8 +823,8 @@ final class KeyboardView extends View {
 			boolean copied = e.hint.equals(Icons.CLIPS);
 			if (copied) pic = 24 * dp;
 			// A hotstring stands out by a shade of the accent; what was typed is only recalled when the user asks for it.
-			boolean hot = !e.hint.isEmpty() && !copied;
-			String from = hot && prefs().getBoolean("tipInput", false) ? e.hint + "  →  " : "",
+			boolean hot = e.sure || (!e.hint.isEmpty() && !copied);
+			String from = !e.hint.isEmpty() && !copied && prefs().getBoolean("tipInput", false) ? e.hint + "  →  " : "",
 				s = cut(e.label, 210 * dp);
 			float fw = p.measureText(from),
 				lw = p.measureText(s),
@@ -1190,7 +1216,9 @@ final class KeyboardView extends View {
 			kind == Board.DELETE ||
 			kind == Board.DELETE_WORD ||
 			kind == Board.ARROW_UP ||
-			kind == Board.ARROW_DOWN
+			kind == Board.ARROW_DOWN ||
+			kind == Board.WORD_LEFT ||
+			kind == Board.WORD_RIGHT
 		);
 	}
 
@@ -1209,7 +1237,9 @@ final class KeyboardView extends View {
 					? "deleteword"
 					: kind == Board.ARROW_UP
 						? "lineup"
-						: "linedown"
+						: kind == Board.ARROW_DOWN
+							? "linedown"
+							: Bottom.id(kind)
 		);
 		invalidate();
 	}

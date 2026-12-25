@@ -154,7 +154,7 @@ public class EngineCheck {
 				"import " + id + ": " + same + " same, " + dif + " different, dead " + ds + " same, " + dd + " different" + ex
 			);
 		}
-		Words fr = new Words(new String(Files.readAllBytes(Paths.get("out/assets/words/fr.txt")), "UTF-8"));
+		Words fr = new Words("fr", new String(Files.readAllBytes(Paths.get("out/assets/words/fr.txt")), "UTF-8"));
 		long z = System.nanoTime();
 		for (String q : new String[] { "ete", "Bonj", "ETR", "maiso", "aujo", "zzzz", "oeu" })
 			System.out.print(q + "=" + fr.suggest(q, 3) + " ");

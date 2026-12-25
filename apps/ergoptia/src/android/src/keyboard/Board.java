@@ -39,7 +39,9 @@ final class Board {
 		HANDS = 29,
 		CAPS = 30,
 		CUT = 31,
-		REDO = 32;
+		REDO = 32,
+		WORD_LEFT = 33,
+		WORD_RIGHT = 34;
 
 	static final class Key {
 

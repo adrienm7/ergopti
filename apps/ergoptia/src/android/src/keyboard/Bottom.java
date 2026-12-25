@@ -8,6 +8,8 @@ final class Bottom {
 
 	/** Two hands: each thumb finds Space, and Enter ends the right hand. */
 	static final String HANDS = "alt,shift,star,space:3,|,space:3,back,word,enter";
+	/** The same while the keys between the hands already erase: what they leave free goes to emojis and dictation. */
+	static final String HANDS_FREE = "alt,shift,star,space:3,|,space:3,emoji,voice,enter";
 	/** The column at the left edge of a wide keyboard, from top to bottom. */
 	static final String SIDE = "undo,cut,copy,paste";
 	/** One keyboard across a wide screen: what removes after the cursor on the right, the arrows on the left. */
@@ -76,6 +78,8 @@ final class Bottom {
 		"caps",
 		"cut",
 		"redo",
+		"wordleft",
+		"wordright",
 		UP_DOWN,
 		"|",
 		TEXT,
@@ -112,6 +116,8 @@ final class Bottom {
 		"Verrouiller les majuscules",
 		"Couper",
 		"Rétablir",
+		"Mot précédent",
+		"Mot suivant",
 		"Haut et bas, une demi-touche chacun",
 		"Coupure du pliable",
 		"Bouton personnalisé",
@@ -148,6 +154,8 @@ final class Bottom {
 		Board.CAPS,
 		Board.CUT,
 		Board.REDO,
+		Board.WORD_LEFT,
+		Board.WORD_RIGHT,
 		-1,
 		-1,
 		Board.TEXT,

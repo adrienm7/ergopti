@@ -15,6 +15,7 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
@@ -123,6 +124,10 @@ public final class Reglages
 	private View right;
 	private Clavier.Frame frame;
 	private KeyboardView picture;
+	/** Whether the page shows the picture of the keyboard, and whether the real one is open, which takes its place. */
+	private boolean pictured, typing;
+	/** Under Android 11, what covers more than this at the bottom is a keyboard. */
+	private static final int KEYBOARD_DP = 100;
 	private Fond ground;
 	private Switch captures;
 
@@ -186,6 +191,18 @@ public final class Reglages
 		root.setFitsSystemWindows(true);
 		root.addView(panes, new LinearLayout.LayoutParams(-1, 0, 1));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
+		root.setOnApplyWindowInsetsListener(
+			new View.OnApplyWindowInsetsListener() {
+				public WindowInsets onApplyWindowInsets(View v, WindowInsets w) {
+					typing =
+						android.os.Build.VERSION.SDK_INT >= 30
+							? w.isVisible(WindowInsets.Type.ime())
+							: w.getSystemWindowInsetBottom() > w.getStableInsetBottom() + ui.px(KEYBOARD_DP);
+					picture();
+					return v.onApplyWindowInsets(w);
+				}
+			}
+		);
 		setContentView(root);
 		show(page);
 		choose(getIntent());
@@ -256,7 +273,8 @@ public final class Reglages
 		if (wide || i == MENU) menu();
 		menus.setVisibility(wide || i == MENU ? View.VISIBLE : View.GONE);
 		right.setVisibility(i == MENU ? View.GONE : View.VISIBLE);
-		frame.setVisibility(i >= LAYOUTS && i <= STYLE ? View.VISIBLE : View.GONE);
+		pictured = i >= LAYOUTS && i <= STYLE;
+		picture();
 		if (!both && mode != Mode.now(prefs, wide)) state(Mode.now(prefs, wide));
 		if (i == MENU) return;
 		body.removeAllViews();
@@ -324,6 +342,10 @@ public final class Reglages
 				}
 			}
 		);
+	}
+
+	private void picture() {
+		frame.setVisibility(pictured && !typing ? View.VISIBLE : View.GONE);
 	}
 
 	private void state(Mode mode) {
@@ -613,7 +635,7 @@ public final class Reglages
 
 	private void row() {
 		final String line = "row" + mode.key,
-			row = mode.row;
+			row = mode.row(prefs);
 		ui.card("Partir d’un modèle");
 		ui.link(
 			"Modèles",
@@ -1196,6 +1218,19 @@ public final class Reglages
 		);
 		ui.toggle("Espace après une suggestion", "", "tipSpace", true);
 		ui.toggle("Montrer l’abréviation", "bjr★ → bonjour, au lieu de bonjour seul", "tipInput", false);
+		ui.card(
+			"Correction automatique",
+			"Un mot du dictionnaire n’est jamais changé, ni un nom propre, ni un mot que tu tapes souvent. Le mot qui sera écrit est en couleur dans la barre."
+		);
+		ui.choice(
+			"Fautes de frappe et accents",
+			"Effacer juste après rend ce qui était tapé",
+			Clavier.CORRECT,
+			Clavier.CORRECTS,
+			Clavier.CORRECT_NAMES,
+			Clavier.CORRECTS[0],
+			null
+		);
 		ui.card(
 			"Ce que je tape souvent",
 			"Un mot tapé plusieurs fois est proposé ensuite. Tout reste dans l’application ; rien ne vient des mots de passe, des adresses ni des codes."

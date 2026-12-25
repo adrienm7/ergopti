@@ -41,6 +41,11 @@ enum Mode {
 		return this == WHOLE ? "" : p.getString("center" + key, this == SPLIT ? Center.MODELS[0][2] : "");
 	}
 
+	/** The last row; until the user changes it, it leaves Backspace to the keys between the hands when they have it. */
+	String row(SharedPreferences p) {
+		return p.getString("row" + key, this == SPLIT && Center.erases(center(p)) ? Bottom.HANDS_FREE : row);
+	}
+
 	String edge(SharedPreferences p) {
 		return p.getString("edge" + key, this == SPLIT ? Bottom.SIDE : "");
 	}

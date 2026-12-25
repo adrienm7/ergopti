@@ -7,6 +7,8 @@ abstract class Tip implements Runnable {
 
 	final String hint, label;
 	final Bitmap picture;
+	/** Whether Space will write it. */
+	boolean sure;
 
 	Tip(String hint, String label, Bitmap picture) {
 		this.hint = hint;

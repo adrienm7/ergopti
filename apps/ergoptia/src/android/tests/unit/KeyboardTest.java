@@ -969,7 +969,7 @@ public class KeyboardTest {
 	public void aim() throws Exception {
 		start(1170);
 		idle();
-		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		Store.prefs(k).edit().putBoolean("caps", false).putString(Clavier.CORRECT, "off").commit();
 		ShadowLooper.idleMainLooper();
 		v.shift = 0;
 		lay();
@@ -1053,7 +1053,7 @@ public class KeyboardTest {
 		Store.prefs(k)
 			.edit()
 			.putString("shapeOpen", "iso")
-			.putString("centerOpen", Center.MODELS[5][2])
+			.putString("centerOpen", Center.MODELS[6][2])
 			.putBoolean("caps", false)
 			.putBoolean("words_fr", false)
 			.commit();
@@ -1571,5 +1571,192 @@ public class KeyboardTest {
 			for (int i = 1; i < q.length; i++) Assert.assertTrue(q[i], java.util.Arrays.asList(Gestes.IDS).contains(q[i]));
 		}
 		Assert.assertEquals(Gestes.IDS.length, Gestes.NAMES.length);
+	}
+
+	static String text(String file) throws Exception {
+		return new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(file)), "UTF-8");
+	}
+
+	static Corrector corrector() throws Exception {
+		return new Corrector(
+			text("out/assets/words/charset.txt"),
+			new org.json.JSONObject(text("out/assets/words/correction.json"))
+		);
+	}
+
+	static Corrector.Book book(String l) throws Exception {
+		return new Corrector.Book(l, text("out/assets/words/" + l + ".txt"), text("out/assets/words/" + l + "-all.txt"));
+	}
+
+	/** The decisions of the computers, on the same words. */
+	@Test
+	public void correctionVectors() throws Exception {
+		String shared = "../../../../packages/features/dictionary/";
+		Corrector c = corrector();
+		java.util.Map<Character, String> near = new java.util.HashMap<Character, String>();
+		for (String line : text(shared + "catalog/common/keyboard_neighbours.txt").split("\n"))
+			if (!line.startsWith("#")) near.put(line.charAt(0), line.substring(2));
+		c.near = near;
+		java.util.Map<String, Corrector.Book> books = new java.util.HashMap<String, Corrector.Book>();
+		for (String l : new String[] { "fr", "en" }) books.put(l, book(l));
+		org.json.JSONObject all = new org.json.JSONObject(text(shared + "tests/common/unit/dictionary_vectors.json"));
+		org.json.JSONArray q = all.getJSONArray("correct");
+		int seen = 0;
+		for (int i = 0; i < q.length(); i++) {
+			org.json.JSONObject o = q.getJSONObject(i),
+				setup = all.getJSONObject("setups").getJSONObject(o.getString("setup"));
+			java.util.List<Corrector.Book> from = new java.util.ArrayList<Corrector.Book>(),
+				guards = new java.util.ArrayList<Corrector.Book>();
+			boolean whole = true;
+			for (String list : new String[] { "selected", "typed" })
+				for (int j = 0; j < setup.getJSONArray(list).length(); j++) {
+					Corrector.Book b = books.get(setup.getJSONArray(list).getString(j));
+					whole &= b != null;
+					if (list.equals("selected")) from.add(b);
+					guards.add(b);
+				}
+			// A language without a dictionary: the keyboard decides it from the layout, before asking.
+			if (!whole) continue;
+			seen++;
+			String typed = o.getString("typed");
+			Corrector.Answer a = c.correct(typed, from, guards);
+			Assert.assertEquals(typed, o.isNull("output") ? null : o.getString("output"), a.output);
+			Assert.assertEquals(typed, o.isNull("reason") ? null : o.getString("reason"), a.reason);
+		}
+		Assert.assertTrue(seen > 25);
+		long t = System.nanoTime();
+		for (int i = 0; i < 200; i++) c.near("developement", books(books), books(books), 3);
+		System.out.println("KeyboardTest correction " + (System.nanoTime() - t) / 200000 + " us");
+	}
+
+	private static java.util.List<Corrector.Book> books(java.util.Map<String, Corrector.Book> m) {
+		return new java.util.ArrayList<Corrector.Book>(m.values());
+	}
+
+	void ready() throws Exception {
+		for (int i = 0; i < 200 && f(k, "corrector") == null; i++) Thread.sleep(50);
+		Assert.assertNotNull(f(k, "corrector"));
+		ShadowLooper.idleMainLooper();
+	}
+
+	String after(String typed) {
+		k.f.e.clear();
+		write(typed);
+		return k.f.e.toString();
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void correction() throws Exception {
+		start(1170);
+		SharedPreferences p = Store.prefs(k);
+		p.edit().putBoolean("caps", false).commit();
+		ready();
+		Assert.assertEquals("la maison ", after("la maisno "));
+		Assert.assertEquals("la maison, ", after("la maisno, "));
+		Assert.assertEquals("Bonjour ", after("Bonjuor "));
+		Assert.assertEquals("l’appeler ", after("l’apeler "));
+		// Real words, English ones, names, codes and addresses stay.
+		for (String s : new String[] {
+			"la maison ",
+			"the ",
+			"avec Maisno ",
+			"x.maisno ",
+			"maisno2 ",
+			"chein ",
+			"bonj ",
+			"cœur ",
+		})
+			Assert.assertEquals(s, after(s));
+
+		Assert.assertEquals("cœur ", after("cœru "));
+
+		// The bar shows what Space will write, then a way to keep what was typed.
+		after("la maisno");
+		Assert.assertEquals("maison", v.tips.get(0).label);
+		Assert.assertTrue(v.tips.get(0).sure);
+		Assert.assertEquals("« maisno »", v.tips.get(1).label);
+		lay();
+		shot(fr, "correction");
+		v.tips.get(1).run();
+		eq("la maisno ");
+		Assert.assertEquals("la maisno ", after("la maisno "));
+
+		// Backspace gives back what was typed, and the word is then left alone.
+		after("un bonjuor ");
+		eq("un bonjour ");
+		k.back();
+		eq("un bonjuor ");
+		Assert.assertEquals("un bonjuor ", after("un bonjuor "));
+
+		// A doubt is only offered.
+		after("un chein");
+		Assert.assertTrue(bar(), bar().contains(":chien;"));
+		Assert.assertFalse(v.tips.get(0).sure);
+
+		p.edit().putString(Clavier.CORRECT, "offer").commit();
+		Assert.assertEquals("recevior ", after("recevior "));
+		after("recevior");
+		Assert.assertTrue(bar(), bar().contains(":recevoir;"));
+		p.edit().putString(Clavier.CORRECT, "off").commit();
+		after("recevior");
+		Assert.assertFalse(bar(), bar().contains(":recevoir;"));
+		p.edit().remove(Clavier.CORRECT).commit();
+
+		// A layout for a language without a dictionary, and a field that asks for no correction.
+		k.i.inputType |= InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+		k.onStartInput(k.i, false);
+		Assert.assertEquals("recevior ", after("recevior "));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void neighbours() throws Exception {
+		start(1170);
+		Store.choose(k, "azerty");
+		ShadowLooper.idleMainLooper();
+		lay();
+		String a = v.neighbours().get('e');
+		Assert.assertTrue(a, a.indexOf('z') >= 0 && a.indexOf('r') >= 0 && a.indexOf('p') < 0);
+	}
+
+	/** The settings show a picture of the keyboard, except while the real one is open. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void onePicture() throws Exception {
+		Reglages a = page();
+		a.show(Reglages.SHAPE);
+		java.lang.reflect.Field f = Reglages.class.getDeclaredField("frame");
+		f.setAccessible(true);
+		View picture = (View) f.get(a),
+			root = (View) picture.getParent();
+		Assert.assertEquals(View.VISIBLE, picture.getVisibility());
+		for (boolean open : new boolean[] { true, false }) {
+			root.dispatchApplyWindowInsets(
+				new android.view.WindowInsets.Builder().setVisible(android.view.WindowInsets.Type.ime(), open).build()
+			);
+			Assert.assertEquals(open ? View.GONE : View.VISIBLE, picture.getVisibility());
+			a.show(Reglages.SHAPE);
+			Assert.assertEquals(open ? View.GONE : View.VISIBLE, picture.getVisibility());
+		}
+	}
+
+	/** The open keyboard erases and moves from its center; the last row gives the place to emojis and dictation. */
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void centerErases() throws Exception {
+		start(1838);
+		shot(fr, "center_default");
+		for (int kind : new int[] { Board.BACK, Board.WORD, Board.WORD_LEFT, Board.WORD_RIGHT, Board.EMOJI, Board.VOICE })
+			at(kind, null);
+		int backs = 0;
+		for (Board.Key q : ((Board) g("board")).keys) if (q.kind == Board.BACK) backs++;
+		Assert.assertEquals(1, backs);
+		// Without them in the center, Backspace comes back to the last row.
+		Store.prefs(k).edit().putString("centerOpen", "").commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		at(Board.BACK, null);
+		at(Board.WORD, null);
 	}
 }

@@ -54,13 +54,13 @@ final class Words {
 			: Normalizer.normalize(l, Normalizer.Form.NFD).replaceAll("\\p{M}", "").replace("œ", "oe").replace("æ", "ae");
 	}
 
-	/** One line per frequency, the most frequent first: words separated by spaces. */
-	Words(String text) {
+	/** One line per frequency, the most frequent first: the frequency, a tab, then words separated by spaces. */
+	Words(String language, String text) {
 		int rank = 0;
-		for (String w : text.split("\\s+"))
-			if (!w.isEmpty()) {
+		for (String line : text.split("\n"))
+			for (String w : line.substring(line.indexOf('\t') + 1).split(" ")) {
 				Word x = new Word();
-				x.text = w;
+				x.text = Corrector.spelled(w, language.equals("fr"));
 				x.fold = fold(w);
 				x.rank = rank++;
 				all.add(x);

@@ -73,8 +73,6 @@ final class Layers {
 
 	/** The sign of an action no key has. */
 	static String icon(String action) {
-		if (action.equals("wordleft")) return Icons.WORD_LEFT;
-		if (action.equals("wordright")) return Icons.WORD_RIGHT;
 		if (action.equals("start") || action.equals("backtab")) return Icons.TO_START;
 		if (action.equals("end")) return Icons.TO_END;
 		if (action.equals("selectleft")) return Icons.SELECT_LEFT;

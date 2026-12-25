@@ -237,6 +237,13 @@ final class Store {
 		return r;
 	}
 
+	/** Whether the layout in use writes a language whose words are all known here. */
+	static boolean known(Context c) {
+		String id = prefs(c).getString("layout", LAYOUT);
+		for (Item t : items(c)) if (t.id.equals(id)) return t.lang.equals("fr") || t.lang.equals("en");
+		return false;
+	}
+
 	static void choose(Context c, String id) {
 		StringBuilder l = new StringBuilder(id);
 		int n = 1;
