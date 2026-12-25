@@ -234,7 +234,8 @@
 			}
 			return { text: text, state: state };
 		}
-		if (probeId && (!result || result.state !== 'ok')) return probeState(result, t);
+		// An "ok" probe without a value reads as unknown, as any other state does.
+		if (probeId) return probeState(result, t);
 		return { text: t('healthcheck.value.unknown'), state: 'muted' };
 	}
 
@@ -428,7 +429,7 @@
 	 */
 	function problemText(problem, t) {
 		var args = problem.args.map(function (arg) {
-			return arg && typeof arg === 'object' && arg.key ? t(arg.key) : arg;
+			return arg && arg.key ? t(arg.key) : arg;
 		});
 		return t.apply(null, [problem.key].concat(args));
 	}
@@ -690,7 +691,7 @@
 				html +=
 					' ' +
 					actionButton('open_settings', problem.action.id, t('healthcheck.action.open_settings'));
-			} else if (problem.action && problem.action.name === 'open_path') {
+			} else if (problem.action) {
 				html += ' ' + actionButton('open_path', problem.action.id, t('healthcheck.action.open'));
 			}
 			html += '</li>';
@@ -753,7 +754,7 @@
 	function fenceFor(text) {
 		var longest = 0;
 		(text.match(/`+/g) || []).forEach(function (run) {
-			if (run.length > longest) longest = run.length;
+			longest = Math.max(longest, run.length);
 		});
 		return new Array(Math.max(3, longest + 1) + 1).join('`');
 	}
@@ -1047,7 +1048,8 @@
 			if (!Array.isArray(value)) return [];
 			var items = [];
 			for (var entry of value) {
-				if (rule.max_items !== undefined && items.length >= rule.max_items) break;
+				// Without a limit the comparison is with undefined and never holds.
+				if (items.length >= rule.max_items) break;
 				var kept = projectShare(entry, rule.item);
 				if (kept !== undefined) items.push(kept);
 			}
@@ -1062,8 +1064,7 @@
 			return undefined;
 		}
 		if (rule.kind === 'number' || rule.kind === 'integer')
-			return typeof value === 'number' &&
-				Number.isFinite(value) &&
+			return Number.isFinite(value) &&
 				Math.abs(value) <= Number.MAX_SAFE_INTEGER &&
 				(rule.minimum === undefined || value >= rule.minimum) &&
 				(rule.maximum === undefined || value <= rule.maximum) &&
@@ -1104,9 +1105,8 @@
 			return undefined;
 		}
 		if (rule.kind === 'hash') return /^[a-fA-F0-9]{7,64}$/.test(value) ? value : undefined;
-		if (rule.kind === 'utc')
-			return /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(value) ? value : undefined;
-		throw new Error('Unknown diagnostic sharing rule');
+		// "utc", the one kind left: unknown kinds are refused above.
+		return /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(value) ? value : undefined;
 	}
 
 	/** Closed log facts contain no raw message, path, generation token or inferred cause. */
@@ -1266,7 +1266,6 @@
 	 * @returns {string}
 	 */
 	function shareNumber(value) {
-		if (value === Math.floor(value)) return String(value);
 		return value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
 	}
 
@@ -1350,7 +1349,7 @@
 			issues: function () {
 				var lines = fieldLines('issues');
 				var recent = sections.issues && sections.issues.recent_error_facts;
-				if (recent && recent.examined_entries !== undefined) {
+				if (recent) {
 					// An unread source is no count: "0" would say the log held no error
 					lines.push(
 						label('healthcheck.export.recent_errors_read') +

@@ -466,7 +466,7 @@
 		// A file not created yet, such as today's errors file before the day's
 		// first warning, is nothing to open rather than a failure
 		if (isTrue(message.missing)) {
-			setStatus(t('healthcheck.status.missing'), 'info');
+			setStatus(t('healthcheck.status.missing'));
 			return;
 		}
 		if (!isTrue(message.ok)) {
@@ -492,7 +492,7 @@
 				);
 				break;
 			default:
-				setStatus('', 'info');
+				setStatus('');
 		}
 	}
 
@@ -525,7 +525,7 @@
 				state.snapshot = message.snapshot;
 				resetDayLog();
 				startChecks();
-				setStatus('', 'info');
+				setStatus('');
 				render();
 				break;
 			case 'probe':
@@ -599,7 +599,7 @@
 		},
 		'btn-cancel': cancelRequestedChecks,
 		'btn-refresh': function () {
-			setStatus(t('healthcheck.status.loading'), 'info');
+			setStatus(t('healthcheck.status.loading'));
 			refreshRequest();
 		}
 	};
@@ -649,7 +649,7 @@
 			state.snapshot = Model.withoutOptIn(state.snapshot, state.config.schema);
 			render();
 		}
-		setStatus(t('healthcheck.status.loading'), 'info');
+		setStatus(t('healthcheck.status.loading'));
 		refreshRequest();
 	});
 

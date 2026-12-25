@@ -75,7 +75,8 @@
 				mask[i] = true;
 				i++;
 			}
-			if (i < lines.length) mask[i] = true;
+			// Past the last line when the fence is unclosed: harmless, never read.
+			mask[i] = true;
 		}
 		return mask;
 	}
@@ -136,7 +137,6 @@
 		for (var i = 0; i < lines.length; i++) {
 			var open = mask[i] ? null : MARKER_OPEN.exec(lines[i]);
 			if (open) {
-				sawMarker = true;
 				if (current !== null || SECTION_NAMES.indexOf(open[1]) === -1 || sections[open[1]]) {
 					return null;
 				}
@@ -183,14 +183,14 @@
 		if (anchors.changelog === undefined && anchors.downloads === undefined) return null;
 
 		var last = _nextContentBackward(lines, lines.length - 1);
-		if (last !== -1 && !mask[last] && FOOTER_LINE.test(lines[last])) {
+		// A section heading precedes it, so both lookups below find a line.
+		if (!mask[last] && FOOTER_LINE.test(lines[last])) {
 			var rule = _nextContentBackward(lines, last - 1);
-			anchors.footer = rule !== -1 && !mask[rule] && THEMATIC_BREAK.test(lines[rule]) ? rule : last;
+			anchors.footer = THEMATIC_BREAK.test(lines[rule]) ? rule : last;
 		}
 
-		var order = Object.keys(anchors).sort(function (a, b) {
-			return anchors[a] - anchors[b];
-		});
+		// Anchors are recorded as the lines are read, so their order is the body's.
+		var order = Object.keys(anchors);
 		var sections = { intro: lines.slice(0, anchors[order[0]]) };
 		var leftover = [];
 		order.forEach(function (name, index) {
@@ -202,7 +202,7 @@
 			}
 			sections[name] = (sections[name] || []).concat(span);
 		});
-		if (_nextContent(leftover, 0) !== -1) sections.footer = leftover.concat(sections.footer || []);
+		sections.footer = leftover.concat(sections.footer || []);
 		return sections;
 	}
 
@@ -240,20 +240,20 @@
 	function _unwrapFold(lines) {
 		var trimmed = _trim(lines);
 		var mask = _fenceMask(trimmed);
-		if (trimmed.length < 3 || !DETAILS_OPEN.test(trimmed[0])) return trimmed;
+		if (!DETAILS_OPEN.test(trimmed[0])) return trimmed;
 		if (_foldEnd(trimmed, mask, 0) !== trimmed.length - 1) return trimmed;
 		// An unclosed fold ends on the last line too: a </details> there may be code.
 		var last = trimmed.length - 1;
 		if (mask[last] || !DETAILS_CLOSE.test(trimmed[last])) return trimmed;
 		var summary = _nextContent(trimmed, 1);
-		if (summary === -1 || !SUMMARY.test(trimmed[summary])) return trimmed;
+		if (!SUMMARY.test(trimmed[summary])) return trimmed;
 		return trimmed.slice(summary + 1, trimmed.length - 1);
 	}
 
 	/** Drops the section's own heading when the page supplies its title. */
 	function _dropHeading(lines, heading) {
 		var trimmed = _trim(lines);
-		return trimmed.length > 0 && heading.test(trimmed[0]) ? trimmed.slice(1) : trimmed;
+		return heading.test(trimmed[0]) ? trimmed.slice(1) : trimmed;
 	}
 
 	// =========================================
@@ -300,7 +300,7 @@
 
 		var title = '';
 		intro = _trim(intro);
-		if (intro.length > 0 && TITLE_HEADING.test(intro[0])) {
+		if (TITLE_HEADING.test(intro[0])) {
 			title = H2.exec(intro[0])[1];
 			intro = intro.slice(1);
 		}

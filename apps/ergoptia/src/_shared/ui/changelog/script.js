@@ -108,18 +108,19 @@ var CHANGELOG_WATCHDOG_MS = 45000;
 // release_sources.source_timeout_sec in the same defaults file.
 var CLIENT_FETCH_TIMEOUT_MS = 15000;
 // The install phases a host reports, in order; 'failed' ends any of them.
-var INSTALL_PHASES = {
-	handed_off: true,
-	backing_up: true,
-	downloading: true,
-	installing: true,
-	restarting: true,
-	// Installed (or armed for the quit), waiting for a restart the host refused.
-	restart_pending: true,
-	failed: true
-};
+// "restart_pending": installed (or armed for the quit), waiting for a restart
+// the host refused.
+var INSTALL_PHASES = [
+	'handed_off',
+	'backing_up',
+	'downloading',
+	'installing',
+	'restarting',
+	'restart_pending',
+	'failed'
+];
 // The restore phases a host reports.
-var RESTORE_PHASES = { restoring: true, restored: true, failed: true };
+var RESTORE_PHASES = ['restoring', 'restored', 'failed'];
 // The only locale keys a host may name for an install or a restore: a host
 // message is data, so any other key shows the generic failure instead.
 var INSTALL_REASON_KEY = /^changelog_window\.install_error_[a-z_]+$/;
@@ -235,16 +236,15 @@ if (hostHasCapability('document_bridge')) {
 		if (!response || typeof response !== 'object') return;
 		if (response.action === 'open_url') {
 			if (!response.opened) {
-				injectError(response.error || _t('changelog_window.error_network'));
+				// injectError says the network failed when the host names no reason.
+				injectError(response.error);
 			}
 			return;
 		}
 		if (response.action === 'releases_error') {
 			// Only changelog keys are looked up; anything else shows the network error.
-			var key = /^changelog_window\.error_[a-z_]+$/.test(response.error_key || '')
-				? response.error_key
-				: 'changelog_window.error_network';
-			injectError(_t(key));
+			var allowed = /^changelog_window\.error_[a-z_]+$/.test(response.error_key);
+			injectError(allowed ? _t(response.error_key) : null);
 			return;
 		}
 		if (response.action === 'channel_changed') {
@@ -260,15 +260,11 @@ if (hostHasCapability('document_bridge')) {
 			return;
 		}
 		// Release answers also say what this build can install and restore.
-		if (response.install && typeof response.install === 'object') {
-			setInstallContext(response.install);
-		}
+		setInstallContext(response.install);
 		// Release answers also say which channel the user receives updates from;
 		// they leave a pending subscription request to its own answer.
-		if (typeof response.subscribed_channel === 'string') {
-			_adoptSubscription(response.subscribed_channel);
-			_renderSubscribeBanner();
-		}
+		_adoptSubscription(response.subscribed_channel);
+		_renderSubscribeBanner();
 		if (response.action !== 'releases') return;
 		if (response.cache_miss) {
 			// The Linux host seeds nothing before the page runs: its answer to
@@ -329,10 +325,9 @@ function injectReleases(releases, channel, partial, fromFeed) {
 		injectError(_t('changelog_window.error_parse'));
 		return;
 	}
-	// Remote records are data of unknown shape; only objects are listed.
-	var records = releases.filter(function (r) {
-		return r !== null && typeof r === 'object';
-	});
+	// Remote records are data of unknown shape: empty ones are dropped here, and
+	// a record without a release tag is listed by no channel.
+	var records = releases.filter(Boolean);
 	_endLoad();
 	hideError();
 	_allReleases = partial === true ? null : records;
@@ -389,10 +384,6 @@ function injectReleasesJson(text, channel) {
 		releases = JSON.parse(text);
 	} catch (error) {
 		releases = null;
-	}
-	if (!Array.isArray(releases)) {
-		injectError(_t('changelog_window.error_parse'));
-		return;
 	}
 	injectReleases(releases, channel);
 }
@@ -500,8 +491,7 @@ window.i18n_apply = function (strings) {
 	if (typeof _orig_i18n_apply === 'function') _orig_i18n_apply(strings);
 	applyLabels();
 };
-// Also apply immediately in case strings are already present.
-if (window._i18n_strings) applyLabels();
+// Strings already present are applied when the page starts, at the end of this file.
 
 // ========================================
 // ========================================
@@ -519,7 +509,7 @@ function setChannel(channel) {
 	if (!shown) return;
 	if (shown === _currentChannel && _releases.length > 0) return;
 	// The complete list is already here and no load replaces it: filter it.
-	if (_allReleases !== null && _watchdogTimer === null) {
+	if (_allReleases !== null) {
 		if (_subscribeState !== 'pending') _subscribeState = 'idle';
 		_showReleases(_allReleases, shown);
 		return;
@@ -679,10 +669,10 @@ function retry() {
 function _beginLoad() {
 	_loadToken += 1;
 	var token = _loadToken;
-	if (_watchdogTimer) clearTimeout(_watchdogTimer);
+	clearTimeout(_watchdogTimer);
 	showLoading();
+	// Every later load or answer clears this timer: it only fires for its own.
 	_watchdogTimer = setTimeout(function () {
-		if (token !== _loadToken) return;
 		_watchdogTimer = null;
 		showError(_t('changelog_window.error_timeout') || _t('changelog_window.error_network') || '');
 	}, CHANGELOG_WATCHDOG_MS);
@@ -691,10 +681,8 @@ function _beginLoad() {
 
 /** Disarms the watchdog once the active load has produced data or an error. */
 function _endLoad() {
-	if (_watchdogTimer) {
-		clearTimeout(_watchdogTimer);
-		_watchdogTimer = null;
-	}
+	clearTimeout(_watchdogTimer);
+	_watchdogTimer = null;
 }
 
 /**
@@ -728,16 +716,12 @@ function _clientFetch(channel, token) {
 		.then(function (data) {
 			clearTimeout(timer);
 			if (token !== _loadToken) return;
-			if (!Array.isArray(data)) {
-				injectError(_t('changelog_window.error_parse'));
-				return;
-			}
 			injectReleases(data, channel);
 		})
 		.catch(function (err) {
 			clearTimeout(timer);
 			if (token !== _loadToken) return;
-			var status = err && typeof err.status === 'number' ? err.status : 0;
+			var status = err && err.status;
 			var key =
 				status === 403 || status === 429
 					? 'changelog_window.error_rate_limited'
@@ -909,9 +893,7 @@ function selectRelease(idx) {
 		_nameHiddenReleaseTag();
 	}
 	if (metaEl) {
-		var parts = [];
-		if (release.published_at) parts.push(_formatDate(release.published_at));
-		metaEl.textContent = parts.join('  ·  ');
+		metaEl.textContent = _formatDate(release.published_at);
 	}
 	if (btnGh) {
 		btnGh.style.display = _currentReleaseUrl ? 'block' : 'none';
@@ -1174,9 +1156,9 @@ function _installStatusText() {
 function _renderInstallControls() {
 	var button = document.getElementById('btn-install');
 	var note = document.getElementById('install-note');
-	var release = _selectedIndex >= 0 ? _releases[_selectedIndex] : null;
+	var release = _releases[_selectedIndex];
 	// No host announced its build: nothing on this page can install.
-	var offered = release !== null && release !== undefined && _installedVersion !== null;
+	var offered = !!release && _installedVersion !== null;
 	var installed = offered && _isInstalled(release);
 	var handoff = offered && !installed && release === _handoffRelease();
 	var refusal = offered && !installed ? _installRefusalText(release) : '';
@@ -1214,8 +1196,9 @@ function _renderInstallControls() {
 	var bar = document.getElementById('install-bar');
 	if (bar) {
 		var percent = _install && _install.transfer ? _install.transfer.percent : null;
-		bar.hidden = !(_install && _install.phase === 'downloading' && percent !== null);
-		bar.value = percent === null ? 0 : Math.min(percent, 99);
+		// Only a downloading install carries a transfer, so only it has a percentage.
+		bar.hidden = percent === null;
+		bar.value = Math.min(percent, 99);
 	}
 	if (retryButton) {
 		retryButton.textContent = _t('changelog_window.retry') || '';
@@ -1237,7 +1220,7 @@ function _renderInstallControls() {
  * asked: no confirmation, since the host backs the configuration up first.
  */
 function requestInstall() {
-	var release = _selectedIndex >= 0 ? _releases[_selectedIndex] : null;
+	var release = _releases[_selectedIndex];
 	if (!release || _installedVersion === null || _isInstalled(release)) return;
 	if (_installRefused(release) || _installRunning()) return;
 	if (release === _handoffRelease()) {
@@ -1329,7 +1312,7 @@ function _postHandoff(tag, channel) {
 function setInstallProgress(message) {
 	if (!message || typeof message !== 'object') return;
 	var tag = _hostString(message.tag);
-	if (!tag || !Object.prototype.hasOwnProperty.call(INSTALL_PHASES, message.phase)) return;
+	if (!tag || INSTALL_PHASES.indexOf(message.phase) < 0) return;
 	var transfer = _installTransfer(tag, message);
 	_install = {
 		tag: tag,
@@ -1341,14 +1324,10 @@ function setInstallProgress(message) {
 			(_install !== null && _install.tag === tag && _install.handoff === true),
 		reasonKey: _hostKey(message.reason_key, INSTALL_REASON_KEY),
 		backupPath: _hostString(message.backup_path) || '',
-		operation:
-			Number.isSafeInteger(message.operation) && message.operation > 0 ? message.operation : 0,
-		failureEpoch:
-			Number.isSafeInteger(message.failure_epoch) && message.failure_epoch > 0
-				? message.failure_epoch
-				: 0,
-		managedFailure:
-			message.phase === 'failed' && (message.managed_failure === true || !!message.failure_report),
+		// Both are read only with a failure report, whose check validates them.
+		operation: message.operation,
+		failureEpoch: message.failure_epoch,
+		managedFailure: message.managed_failure === true || !!message.failure_report,
 		failureReport: message.phase === 'failed' ? _installFailureReport(message) : null,
 		transfer: transfer
 	};
@@ -1375,8 +1354,8 @@ function _installTransfer(tag, message) {
 	if (!_installMeter || _installMeter.tag !== tag) {
 		_installMeter = { tag: tag, meter: TransferProgress.create() };
 	}
-	var total = typeof message.bytes_total === 'number' ? message.bytes_total : null;
-	return _installMeter.meter.sample(done, total);
+	// The meter ignores a total that is not a positive number.
+	return _installMeter.meter.sample(done, message.bytes_total);
 }
 
 /** Accepts only the translated public report, never native failure metadata. */
@@ -1421,13 +1400,14 @@ function _renderInstallFailureActions() {
 	box.replaceChildren();
 	var current = _install;
 	box.style.display = current && current.failureReport ? 'flex' : 'none';
-	if (!current || current.phase !== 'failed' || !current.failureReport) return;
+	// Only a failed install carries a report, and a record is replaced, never edited.
+	if (!current || !current.failureReport) return;
 	current.failureReport.actions.forEach(function (action) {
 		var button = document.createElement('button');
 		button.type = 'button';
 		button.textContent = _t(action.label_key) || '';
 		button.addEventListener('click', function () {
-			if (_install !== current || current.phase !== 'failed' || _installBlockedKey !== '') return;
+			if (_install !== current || _installBlockedKey !== '') return;
 			_postChangelogMessage({
 				action: 'install_failure_action',
 				id: action.id,
@@ -1456,9 +1436,7 @@ function setInstallContext(context) {
 	if (context.system && typeof context.system === 'object') _runningSystem = context.system;
 	_adoptPendingInstall(_hostPendingInstall(context.pending));
 	renderReleaseList();
-	if (_selectedIndex >= 0) {
-		_markSelectedRelease();
-	}
+	_markSelectedRelease();
 	_renderInstallControls();
 	_renderRestoreBanner();
 }
@@ -1471,7 +1449,6 @@ function setInstallContext(context) {
 
 /** Formats a backup's ISO time for the banner. */
 function _formatBackupTime(iso) {
-	if (!iso) return '';
 	var date = new Date(iso);
 	if (isNaN(date.getTime())) return iso;
 	return date.toLocaleString(undefined, {
@@ -1533,12 +1510,7 @@ function requestRestore() {
  * @param {Object} message
  */
 function setRestoreProgress(message) {
-	if (
-		!message ||
-		typeof message !== 'object' ||
-		!Object.prototype.hasOwnProperty.call(RESTORE_PHASES, message.phase)
-	)
-		return;
+	if (!message || typeof message !== 'object' || RESTORE_PHASES.indexOf(message.phase) < 0) return;
 	_restoreState = message.phase;
 	_restoreReasonKey = _hostKey(message.reason_key, RESTORE_REASON_KEY);
 	_restorePath = _hostString(message.backup_path) || '';
