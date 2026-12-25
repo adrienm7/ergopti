@@ -41,9 +41,10 @@ local NativeDirectory = require("core.fs.engine.native_directory")
 local LOG = "core.process.adapters.lifecycle"
 
 
--- Focus poll interval and process-list poll interval (in seconds)
-local FOCUS_POLL_S   = 0.25
+-- The caller's tick, and how often a tick also reads the process table.
+local FOCUS_POLL_S = 0.25
 local PROCESS_POLL_S = 2.0
+local PROCESS_EVERY_TICKS = PROCESS_POLL_S / FOCUS_POLL_S
 
 
 
@@ -57,22 +58,15 @@ local PROCESS_POLL_S = 2.0
 local _focus_callbacks  = {}
 local _launch_callbacks = {}
 local _quit_callbacks   = {}
-local _running          = false
-local _generation       = 0
-local _polling          = false
-local _last_focus_key   = nil
--- The application and native window of the last focus key, without its title:
--- whether a change moved the focus or only retitled the same window.
-local _last_window_key  = nil
-local _last_processes   = {}   -- set: process_name -> true
--- Whether _last_processes came from a real snapshot. Without a baseline the
--- first successful read would report every running process as launched.
-local _have_proc_baseline = false
-
--- Timer handles (LuaJIT/luaposix compatible; we use a simple background thread
--- via coroutine + os.time for portability across LuaJIT versions)
-local _focus_thread   = nil
-local _process_thread = nil
+-- What the running poll last saw, nil while stopped; a restarted poll is another
+-- table, so a callback that stops or restarts retires the poll it runs in:
+--   focus_key   Changes with the focused window or its title.
+--   window_key  The same without the title: whether the focus moved, or only
+--               retitled the same window.
+--   processes   Set of process names, nil until one snapshot succeeded: diffing
+--               a first read would report every running process as launched.
+local _run = nil
+local _polling = false
 
 
 
@@ -83,7 +77,7 @@ local _process_thread = nil
 -- =========================================
 -- =========================================
 
---- Returns { appId, windowTitle } for the focused window, both "" when unknown.
+--- Answers for the focused window, every field "" when unknown.
 ---
 --- Delegates rather than asking X11 itself. This file used to carry a second,
 --- independent xdotool implementation — and it was the one that fed the
@@ -94,10 +88,8 @@ local _process_thread = nil
 local function _focused_identity()
 	local ok, info, native = pcall(WindowInfo.focused_snapshot)
 	if not ok or type(info) ~= "table" then return "", "", "" end
-	if type(native) ~= "string" then native = "" end
-	local app_id = type(info.appId) == "string" and info.appId or ""
-	local title = type(info.windowTitle) == "string" and info.windowTitle or ""
-	return app_id, title, native
+	local function text(value) return type(value) == "string" and value or "" end
+	return text(info.appId), text(info.windowTitle), text(native)
 end
 
 --- A value that changes exactly when the focused window's identity changes.
@@ -118,61 +110,49 @@ end
 local PROC_ROOT = "/proc"
 local _proc_root = PROC_ROOT
 
--- errno a process that exited between the listing and its read answers with.
-local ENOENT = 2
-local ESRCH = 3
+-- errno a process that exited between the listing and its read answers with:
+-- ENOENT and ESRCH.
+local GONE = { [2] = true, [3] = true }
+-- Scheduler states of a process that has exited: a zombie, or a dead task.
+local EXITED = { Z = true, X = true, x = true }
 
---- The name and scheduler state of one /proc/<pid>/stat line,
---- "<pid> (<comm>) <state> ...". The name sits between the first "(" and the
---- LAST ")": comm may itself hold parentheses, spaces and any byte but NUL.
---- @param line string
---- @return string|nil name, string|nil state
-local function _parse_stat(line)
-	local open = line:find("(", 1, true)
-	local close = line:match("^.*()%)")
-	if open == nil or close == nil or close <= open then return nil end
-	if line:sub(close + 1, close + 1) ~= " " then return nil end
-	local state = line:sub(close + 2, close + 2)
-	if not state:match("^[%uxt]$") then return nil end
-	return line:sub(open + 1, close - 1), state
-end
-
---- Returns a set (name -> true) of the names of running processes, read from
---- /proc/<pid>/stat in this process, or nil when the snapshot could not be
---- taken. A failed snapshot must never read as an empty machine: diffing one
---- would fire a quit event for every known process, then a launch event for
---- every one of them when the table is readable again. A process that exits
---- between the listing and its read is simply absent; any other refusal fails
---- the whole snapshot. A zombie (Z) or dead (X) process has exited, so its
---- application quit even before its parent reaps it.
-local function _snapshot_processes()
-	local entries = NativeDirectory.entries(_proc_root)
-	if entries == nil then return nil end
+--- Reads the names of the running processes from /proc/<pid>/stat, in this
+--- process. Raises when any of it cannot be read: a failed snapshot must never
+--- read as an empty machine, since diffing one would fire a quit event for every
+--- known process, then a launch event for every one of them when the table is
+--- readable again. A process that exits between the listing and its read is
+--- simply absent. A zombie or dead process has exited, so its application quit
+--- even before its parent reaps it.
+--- @return table snapshot name -> true
+local function _read_processes()
 	local snapshot = {}
-	for _, entry in ipairs(entries) do
-		if entry.kind == "directory" and entry.name:match("^%d+$") then
-			local file, _, open_errno = io.open(_proc_root .. "/" .. entry.name .. "/stat", "rb")
-			if file == nil then
-				if open_errno ~= ENOENT and open_errno ~= ESRCH then return nil end
+	for _, entry in ipairs(assert(NativeDirectory.entries(_proc_root))) do
+		if entry.name:match("^%d+$") then
+			local file, _, errno = io.open(_proc_root .. "/" .. entry.name .. "/stat", "rb")
+			local read, line = true, nil
+			if file then
+				read, line, _, errno = pcall(file.read, file, "*a")
+				assert(file:close() and read)
+			end
+			if line then
+				-- "<pid> (<comm>) <state> ...": the name ends at the LAST ")", since
+				-- comm may itself hold parentheses, spaces and any byte but NUL. An
+				-- incomplete record is not proof that the process exited.
+				local name, state = line:match("^%d+ %((.*)%) ([%uxt])")
+				if assert(name) ~= "" and not EXITED[state] then snapshot[name] = true end
 			else
-				local read_ok, line, _, read_errno = pcall(file.read, file, "*a")
-				local close_ok, closed = pcall(file.close, file)
-				if not read_ok or not close_ok or closed ~= true then return nil end
-				if line == nil then
-					if read_errno ~= ESRCH then return nil end
-				elseif line == "" then
-					-- An incomplete record is not proof that the process exited.
-					return nil
-				else
-					local name, state = _parse_stat(line)
-					if name == nil then return nil end
-					if name ~= "" and state ~= "Z" and state ~= "X" and state ~= "x" then snapshot[name] = true end
-				end
+				assert(GONE[errno])
 			end
 		end
 	end
-	if next(snapshot) == nil then return nil end
+	assert(next(snapshot)) -- This process at least is running.
 	return snapshot
+end
+
+--- @return table|nil snapshot nil when the table could not be read.
+local function _snapshot_processes()
+	local read, snapshot = pcall(_read_processes)
+	return read and snapshot or nil
 end
 
 
@@ -206,152 +186,87 @@ end
 --- Returns identity information about the currently focused application window.
 --- @return table { appId: string, windowTitle: string } — fields are "" on error.
 function M.getForegroundApp()
-	local empty = { appId = "", windowTitle = "" }
-	local ok, result = pcall(function()
-		local app_name, title = _focused_identity()
-		return { appId = app_name, windowTitle = title }
-	end)
-	if not ok then
-		Logger.error(LOG, "getForegroundApp(): unexpected error — %s", tostring(result))
-		return empty
-	end
-	return result or empty
+	local app_name, title = _focused_identity()
+	return { appId = app_name, windowTitle = title }
 end
 
---- Starts the focus and process-list polling loops.
---- Idempotent: has no effect when the loops are already running.
+--- Whether anyone asked for the process table. The daemon subscribes only to
+--- focus: enumerating the whole machine has no consumer until then.
+--- @return boolean
+local function _processes_wanted() return #_launch_callbacks + #_quit_callbacks > 0 end
+
+--- Starts the polling, which the daemon's main loop drives by calling M.tick()
+--- every FOCUS_POLL_S seconds.
+--- Idempotent: has no effect when it already runs.
 function M.start()
-	if _running then return end
-	_running = true
-	_generation = _generation + 1
-	local generation = _generation
+	if _run then return end
+	local run = {}
+	_run = run
 	local app_name, title, native = _focused_identity()
-	if not _running or generation ~= _generation then return end
-	_last_focus_key = _focus_key(app_name, title, native)
+	run.focus_key = _focus_key(app_name, title, native)
 	-- The window too: without it the first retitle after start read as a move
 	-- to another window and started a word mid-word (same-window-reset-mid-word).
-	_last_window_key = _focus_key(app_name, "", native)
-	-- The daemon subscribes only to focus. Enumerating the whole machine has
-	-- no consumer until a launch/quit observer explicitly asks for it.
-	local seed
-	if #_launch_callbacks > 0 or #_quit_callbacks > 0 then
-		local ok, snapshot = pcall(_snapshot_processes)
-		if ok then seed = snapshot else Logger.debug(LOG, "start(): process snapshot failed — retrying on poll.") end
-	end
-	if not _running or generation ~= _generation then return end
-	_last_processes = seed or {}
-	_have_proc_baseline = seed ~= nil
-
-	-- Focus polling loop: runs as a background coroutine ticked by the caller.
-	-- For environments without an event loop, we spawn a shell background poll
-	-- via a detached sub-process that writes to a named pipe — simpler and more
-	-- portable than embedding a LuaJIT thread. The coroutine approach is kept
-	-- as a comment for future native implementations.
-	--
-	-- Current implementation: the daemon's main loop must call M.tick() at
-	-- FOCUS_POLL_S intervals to drive focus-change detection.
-	Logger.debug(LOG, "start(): polling adapters started (call M.tick() at %.2f s).",
-		FOCUS_POLL_S)
+	run.window_key = _focus_key(app_name, "", native)
+	if _processes_wanted() then run.processes = _snapshot_processes() end
+	Logger.debug(LOG, "start(): polling adapters started (call M.tick() at %.2f s).", FOCUS_POLL_S)
 end
 
 --- Points the process snapshot at a fixture tree laid out like /proc, or back
 --- at /proc with nil. Test seam only.
 --- @param path string|nil
-function M._set_proc_root_for_test(path)
-	if path ~= nil and (type(path) ~= "string" or path == "") then
-		error("process_lifecycle: the process table root must be a nonempty path", 2)
-	end
-	_proc_root = path or PROC_ROOT
-end
+function M._set_proc_root_for_test(path) _proc_root = path or PROC_ROOT end
 
---- Stops the polling loops and releases resources.
+--- Stops the polling and forgets what it saw.
 --- Idempotent: has no effect when already stopped.
 function M.stop()
-	if not _running then return end
-	_running = false
-	_generation = _generation + 1
-	_last_focus_key = nil
-	_last_window_key = nil
-	_last_processes = {}
-	_have_proc_baseline = false
+	if not _run then return end
+	_run = nil
 	Logger.debug(LOG, "stop(): polling adapters stopped.")
 end
 
---- Drives the focus-change and process-list detection. Must be called periodically
---- by the host event loop (typically at FOCUS_POLL_S intervals for focus,
---- and every PROCESS_POLL_S / FOCUS_POLL_S ticks for process detection).
---- @param tick_count number Monotonically incrementing tick counter (used to throttle process polling).
-local function tick_once(tick_count)
-	if not _running then return end
-	local generation = _generation
-	local function current() return _running and _generation == generation end
-	tick_count = tonumber(tick_count) or 0
-
-	-- Focus-change check (every tick)
-	local ok_f = pcall(function()
-		local app_name, title, native = _focused_identity()
-		if not current() then return end
-		local key = _focus_key(app_name, title, native)
-		if key ~= _last_focus_key then
-			local window_key = _focus_key(app_name, "", native)
-			local moved = window_key ~= _last_window_key
-			_last_focus_key = key
-			_last_window_key = window_key
-			for _, cb in ipairs(_focus_callbacks) do
-				if not current() then return end
-				pcall(cb, app_name, title, moved)
-			end
-		end
-	end)
-	if not ok_f then
-		Logger.debug(LOG, "tick(): focus poll error — suppressed.")
-	end
-	if not current() then return end
-
-	-- Process-list check (every N ticks to stay within PROCESS_POLL_S)
-	local process_every = math.max(1, math.floor(PROCESS_POLL_S / FOCUS_POLL_S))
-	if (#_launch_callbacks > 0 or #_quit_callbacks > 0) and tick_count % process_every == 0 then
-		local ok_p = pcall(function()
-			local current = _snapshot_processes()
-			if not _running or _generation ~= generation then return end
-			-- A failed snapshot keeps the last known set: there is nothing to
-			-- diff it against, and diffing an empty set would report the whole
-			-- desktop as quit.
-			if not current then return end
-			if not _have_proc_baseline then
-				-- The table was unreadable at start: adopt the first successful read silently.
-				-- Diffing it against nothing would report every running process
-				-- as launched.
-				_last_processes = current
-				_have_proc_baseline = true
-				return
-			end
-			-- Launched: in current but not in last
-			for name in pairs(current) do
-				if not _last_processes[name] then
-					for _, cb in ipairs(_launch_callbacks) do
-						if not _running or _generation ~= generation then return end
-						pcall(cb, name)
-					end
-				end
-			end
-			-- Quit: in last but not in current
-			for name in pairs(_last_processes) do
-				if not current[name] then
-					for _, cb in ipairs(_quit_callbacks) do
-						if not _running or _generation ~= generation then return end
-						pcall(cb, name)
-					end
-				end
-			end
-			if _running and _generation == generation then _last_processes = current end
-		end)
-		if not ok_p then
-			Logger.debug(LOG, "tick(): process poll error — suppressed.")
-		end
+--- Tells callbacks something, until one of them ends this poll.
+--- @param run table The poll that tells.
+--- @param callbacks table
+local function _tell(run, callbacks, ...)
+	for _, callback in ipairs(callbacks) do
+		if _run ~= run then return end
+		pcall(callback, ...)
 	end
 end
 
+--- Tells callbacks each name one set holds and the other does not.
+local function _tell_missing(run, callbacks, names, others)
+	for name in pairs(names) do
+		if not others[name] then _tell(run, callbacks, name) end
+	end
+end
+
+--- One poll: the focus each time, the process table every PROCESS_EVERY_TICKS.
+--- @param tick_count number
+local function tick_once(tick_count)
+	local run = _run
+	if not run then return end
+	local app_name, title, native = _focused_identity()
+	local key, window_key = _focus_key(app_name, title, native), _focus_key(app_name, "", native)
+	if key ~= run.focus_key then
+		local moved = window_key ~= run.window_key
+		run.focus_key, run.window_key = key, window_key
+		_tell(run, _focus_callbacks, app_name, title, moved)
+	end
+
+	if _run ~= run or not _processes_wanted() or tick_count % PROCESS_EVERY_TICKS ~= 0 then return end
+	local processes, known = _snapshot_processes(), run.processes
+	-- A failed snapshot keeps the last known set, and the first one is only learnt.
+	if not processes then return end
+	run.processes = processes
+	if not known then return end
+	_tell_missing(run, _launch_callbacks, processes, known)
+	_tell_missing(run, _quit_callbacks, known, processes)
+end
+
+--- Drives the focus-change and process-list detection. Called by the host event
+--- loop every FOCUS_POLL_S seconds.
+--- @param tick_count number Monotonically incrementing tick counter (used to throttle process polling).
 function M.tick(tick_count)
 	if _polling then return end
 	_polling = true
