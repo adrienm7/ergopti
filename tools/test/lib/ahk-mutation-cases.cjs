@@ -18,6 +18,7 @@ const path = require('node:path');
 const { judging, openMutants, readSteps, refusedLine } = require('../../mutation/ahk-batch.cjs');
 const {
 	instrument,
+	isEmpty,
 	isOf,
 	listDigest,
 	readLogs,
@@ -129,6 +130,12 @@ function checkKeptCoverage() {
 		{ test: 'a', ms: 1 },
 		{ test: 'b', ms: 2 }
 	];
+	assert.ok(isEmpty(['a.ahk'], '1..0'), 'a file can only include the tests of others');
+	assert.ok(
+		!isEmpty(['a.ahk'], 'a.ahk (3) : ==> Missing operand.'),
+		'one that does not load is no such file'
+	);
+	assert.ok(!isEmpty(['a.ahk', 'b.ahk'], '1..0'));
 	const kept = { reached: [[1, [0]]], loading: [], of: listDigest(tests) };
 	assert.ok(
 		isOf(kept, [

@@ -190,6 +190,11 @@ function isOf(shared, tests) {
 	return shared !== undefined && shared.of === listDigest(tests);
 }
 
+/** Whether a run without a result is that of one file that loaded and holds no test. */
+function isEmpty(files, output) {
+	return files.length === 1 && !/ : ==> |^not ok 0 /m.test(output);
+}
+
 /** Measures which functions each test enters. */
 class Coverage {
 	/** @param {object} parts session, roots, suite, runner, hashes, cache and each of the lane. */
@@ -323,8 +328,12 @@ class Coverage {
 				env: { [REACHED]: wine.windowsPath(log) }
 			}
 		);
-		if (results.length === 0)
-			throw new Error(`the coverage of ${files[0]} ran nothing:\n${output.slice(-QUOTED_OUTPUT)}`);
+		if (results.length === 0) {
+			const said = output.slice(-QUOTED_OUTPUT);
+			if (!isEmpty(files, output))
+				throw new Error(`the coverage of ${files[0]} ran nothing:\n${said}`);
+			console.log(`  windows: ${files[0]} registers no test of its own`);
+		}
 		const written = readLogs(folder, path.basename(log));
 		fs.rmSync(folder, { recursive: true, force: true });
 		return { results, ...written };
@@ -341,6 +350,7 @@ class Coverage {
 }
 
 module.exports = {
+	isEmpty,
 	isOf,
 	listDigest,
 	Coverage,
