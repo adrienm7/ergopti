@@ -1414,6 +1414,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-replayed.cjs"],
 			"repro": "npm run test:corpus-replayed"
+		},
+		{
+			"id": "windows-receiving-census",
+			"ordinal": 1004,
+			"name": "the census of the Windows receiving scenarios names every case, in order",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-receiving-census.cjs"],
+			"repro": "npm run test:windows-receiving-census"
 		}
 	]
 }

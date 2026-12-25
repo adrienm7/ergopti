@@ -685,6 +685,7 @@
 		"test:wpm-chars-per-word-single-source": "node ./tools/test/test-wpm-chars-per-word-single-source.cjs",
 		"test:prompt-builder-constants-parity": "node ./tools/test/test-prompt-builder-constants-parity.cjs",
 		"test:corpus-replayed": "node ./tools/test/test-corpus-replayed.cjs",
+		"test:windows-receiving-census": "node ./tools/test/test-windows-receiving-census.cjs",
 		"test:corpus-fields-are-read": "node ./tools/test/test-corpus-fields-are-read.cjs",
 		"test:packaging-paths-exist": "node ./tools/test/test-packaging-paths-exist.cjs",
 		"test:app-windows-engine-floor": "node ./tools/test/test-app-windows-engine-floor.cjs",
