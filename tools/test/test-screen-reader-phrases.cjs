@@ -364,6 +364,26 @@ check(
 	'a word cut in two refused'
 );
 
+// VoiceOver says the depth of a heading's parts between them (run 51742288564).
+const parts = [{ name: '247 actions to assign. To any key or gesture.', level: 3 }];
+const partsSaid =
+	'heading level 3 247 level 2 actions to assign. To any key or gesture. level 2 2 items';
+const voiceOverSays = (phrase, reader = 'voiceover') =>
+	sr.headingProblems([phrase], parts, reader).length;
+check(voiceOverSays(partsSaid) === 0, 'a heading said in parts');
+check(voiceOverSays(partsSaid, 'nvda') === 1, 'only VoiceOver says the depth');
+check(voiceOverSays(partsSaid.replace('247', '246')) === 1, 'another number refused');
+check(voiceOverSays(partsSaid.replace('to assign', '')) === 1, 'a missing part refused');
+check(voiceOverSays(partsSaid.replace('level 3', 'level 2')) === 1, 'another level refused');
+check(
+	sr.headingProblems(
+		['heading level 3 Navigation layer level 2 (hold level 2 LAlt level 2 ) level 2 4 items'],
+		[{ name: 'Navigation layer (hold LAlt )', level: 3 }],
+		'voiceover'
+	).length === 0,
+	'a key in a heading'
+);
+
 // A control named by a glyph alone (the hotstring settings' « ↺ » reset buttons,
 // NVDA run 49051796138) is refused even when the reader says the glyph.
 check(
