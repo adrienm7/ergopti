@@ -139,7 +139,9 @@ h.describe("program provider identity", function()
 			h.assert_eq({ ports.identity("/a") }, REFUSED)
 		end)
 	end)
+end)
 
+h.describe("program provider identity it can trust", function()
 	h.it("(provider-ports) refuses a file that changes while it looks", function()
 		local other = entry({ ino = 3 })
 		for name, hook in pairs({
@@ -316,7 +318,9 @@ h.describe("program provider catalogue and folder of scripts", function()
 			end)
 		end
 	end)
+end)
 
+h.describe("program provider ports", function()
 	h.it("(provider-ports) reads nothing more while a catalogue is being read or closed", function()
 		for _, step in ipairs({ "fs_open", "fs_read", "fs_close" }) do
 			with_ports(function(create, world)
