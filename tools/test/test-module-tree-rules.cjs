@@ -239,13 +239,14 @@ function structural(own, { more = [], kind = 'package', ...input } = {}) {
 }
 const ROOT_DIRS = '_generated, catalog, docs, locales, schema, src, tests';
 const ROOT_FILES = structure.ROOT_FILES.join(', ');
-const SIDES = 'common, windows, macos, linux, web';
+const TEST_SIDES = 'common, windows, macos, linux, web';
+const SIDES = `${TEST_SIDES}, node`;
 const OWN = [
 	['x/a', `x/: unknown folder (allowed: ${ROOT_DIRS})`],
 	['x', `x: unknown file (allowed: ${ROOT_FILES})`],
 	[`${SRC}/x/a`, `${SRC}/x/: unknown folder (allowed: ${SIDES})`],
 	[`${SRC}/a`, `${SRC}/a: unknown file (allowed: none)`],
-	['tests/x/a', `tests/x/: unknown folder (allowed: ${SIDES})`],
+	['tests/x/a', `tests/x/: unknown folder (allowed: ${TEST_SIDES})`],
 	['tests/web/x/a', 'tests/web/x/: unknown folder (allowed: unit, integration, e2e)'],
 	['tests/web/a', 'tests/web/a: unknown file (allowed: none)'],
 	['catalog/x/a', 'catalog/x/: unknown folder (allowed: common, languages, platforms)'],

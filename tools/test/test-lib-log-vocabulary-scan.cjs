@@ -34,6 +34,9 @@ require.cache[mountModule].exports = {
 };
 const scan = require('../lib/log-vocabulary-scan.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { isolateProcessGitEnv } = require('./lib/isolated-git-env.cjs');
+
+isolateProcessGitEnv();
 const PACKAGES = repoPaths.rel('packages');
 const TOOLS = repoPaths.rel('tools');
 

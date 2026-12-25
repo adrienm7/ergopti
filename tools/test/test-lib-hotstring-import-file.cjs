@@ -95,12 +95,12 @@ try {
 
 	const source = (id, locations) => ({ id, name: `Tool ${id}`, locations });
 	const seen = new Set([
-		'/home/me/a/match',
-		'/home/me/lib/apple',
-		'/home/me/lib',
-		'/home/me/lib/app-2',
-		'/home/me/lib/app-1/x',
-		'/home/me/lib/app-1',
+		'/people/me/a/match',
+		'/people/me/lib/apple',
+		'/people/me/lib',
+		'/people/me/lib/app-2',
+		'/people/me/lib/app-1/x',
+		'/people/me/lib/app-1',
 		'/set/only'
 	]);
 	const detect = (sources, extra = {}) =>
@@ -109,10 +109,10 @@ try {
 			{
 				platform: 'linux',
 				env: { SET: '/set', RELATIVE: 'here' },
-				home: '/home/me',
+				home: '/people/me',
 				exists: (file) => seen.has(file),
 				list: (folder) => {
-					assert.equal(folder, '/home/me/lib', 'only an existing folder is listed');
+					assert.equal(folder, '/people/me/lib', 'only an existing folder is listed');
 					return ['other', 'app-2', 'apple', 'app-1'];
 				},
 				...extra
@@ -132,11 +132,11 @@ try {
 			{ id: 'bare', name: 'Bare' }
 		]),
 		[
-			{ id: 'first', name: 'Tool first', path: '/home/me/a/match' },
+			{ id: 'first', name: 'Tool first', path: '/people/me/a/match' },
 			{ id: 'unset', name: 'Tool unset', path: '/set/only' },
-			{ id: 'star', name: 'Tool star', path: '/home/me/lib/app-1' },
-			{ id: 'star', name: 'Tool star', path: '/home/me/lib/app-2' },
-			{ id: 'inside', name: 'Tool inside', path: '/home/me/lib/app-1/x' }
+			{ id: 'star', name: 'Tool star', path: '/people/me/lib/app-1' },
+			{ id: 'star', name: 'Tool star', path: '/people/me/lib/app-2' },
+			{ id: 'inside', name: 'Tool inside', path: '/people/me/lib/app-1/x' }
 		]
 	);
 	assert.deepEqual(

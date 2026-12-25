@@ -203,7 +203,9 @@ test('a tree with tracked files is left untouched', (t) => {
 	const root = tree(t, { 'a.lua': '  a' });
 	const run = main([root], { status: 0, stdout: 'a.lua\n' });
 	assert.throws(run.attempt, { message: `Refusing to compact tracked sources: ${root}` });
-	assert.deepEqual(run.calls, [['git', ['-C', root, 'ls-files', '--', '.'], { encoding: 'utf8' }]]);
+	assert.deepEqual(run.calls, [
+		['git', ['-C', root, 'ls-files', '--', '.'], { maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' }]
+	]);
 	assert.equal(fs.readFileSync(path.join(root, 'a.lua'), 'utf8'), '  a');
 });
 

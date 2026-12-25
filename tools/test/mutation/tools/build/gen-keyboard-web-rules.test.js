@@ -176,7 +176,9 @@ const EXPECTED_RULES =
 	'// isHotstringWordChar: _shared/core/text/engine/utils_core.lua\n' +
 	'// is_hotstring_word_char. layoutMagicChar: magic_key_rules.lua layout_default.\n\n' +
 	"const QUOTE_WORD_BOUNDARIES = new Set(['\\u00A0', '\\u0061', '\\u202F']);\n\n" +
+	'/** @type {(char: string|null|undefined) => boolean} */\n' +
 	`export const isHotstringWordChar = ${WORD_SOURCE.replace(/\n\t/g, '\n')};\n\n` +
+	'/** @type {(baseOf: (code: string) => (string|null), magicKey: {families: object[], fallback: string}) => string} */\n' +
 	`export const layoutMagicChar = ${MAGIC_SOURCE.replace(/\n\t/g, '\n')};\n`;
 
 test('build renders both outputs exactly', () => {

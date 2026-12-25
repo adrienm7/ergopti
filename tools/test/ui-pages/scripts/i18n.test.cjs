@@ -32,7 +32,9 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 /** An element carrying attributes. */
 function element(attributes, extra = {}) {
-	return { tagName: 'SPAN', ...extra, getAttribute: (name) => attributes[name] ?? null };
+	const made = { tagName: 'SPAN', ...extra, getAttribute: (name) => attributes[name] ?? null };
+	made.setAttribute = (name, value) => (made[name] = value);
+	return made;
 }
 const text = (key, extra) => element({ 'data-i18n': key }, extra);
 const titled = (key) => element({ 'data-i18n-title': key });

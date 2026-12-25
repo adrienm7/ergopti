@@ -208,7 +208,7 @@ try {
 			capabilities: () => TARGETS.map((target) => ({ target, status: 'pure' })),
 			exportMacos: (document, options, icons) => answers.macos(document, options, icons),
 			targetKeylayout: (document, target) => answers.keylayout(document, target),
-			compileEmulation: (document, options) => answers.emulation(document, options)
+			driverOmissions: (document, platform, omitted) => answers.driver(document, platform, omitted)
 		})
 	});
 	plant('../lib/layout-source-xkb.cjs', { exportXkb: (document) => answers.linux(document) });
@@ -220,10 +220,10 @@ try {
 		linux: () => ({ report: report('linux') }),
 		windows: () => ({ report: report('windows') }),
 		keylayout: (_document, target) => {
-			assert.equal(target, 'macos');
+			assert.ok(['macos', 'linux'].includes(target));
 			return { omitted: [omission('action_not_in_keylayout'), omission('lost')] };
 		},
-		emulation: (_document, { platform }) => ({ not_emulated: [omission(`not on ${platform}`)] })
+		driver: (_document, platform, omitted) => [...omitted.slice(1), omission(`not on ${platform}`)]
 	};
 	const of = (change, document = {}) => {
 		answers = { ...good, ...change };
@@ -247,33 +247,22 @@ try {
 			blockers: [],
 			omitted: [omission('lost'), omission(`not on ${platform}`)]
 		});
-	const emulated = [
-		'custom_modifier_not_in_keylayout',
-		'modifier_not_in_keylayout',
-		'shortcut_output_not_in_keylayout',
-		'shortcut_key_types_nothing_in_keylayout',
-		'shortcut_level_types_text_in_keylayout',
-		'tap_hold_not_in_keylayout',
-		'system_or_modifier_key_remap',
-		'key_chord_not_in_keylayout',
-		'action_not_in_keylayout',
-		'context_key_not_in_keylayout'
-	];
-	const complete = of({
-		keylayout: () => ({ omitted: emulated.map(omission) }),
-		emulation: () => ({ not_emulated: [] })
-	});
+	const complete = of({ driver: () => [] });
 	assert.deepEqual([complete.driver_macos.status, complete.driver_macos.omitted], ['emulated', []]);
 
 	const imported = of(
 		{
-			emulation: () => assert.fail('an import has no emulation'),
+			driver: () => assert.fail('an import has no emulation'),
 			macos: () => assert.fail('an import keeps its own file')
 		},
 		{ imported_keylayout: '<xml>' }
 	);
 	assert.deepEqual(imported.macos, { target: 'macos', status: 'pure' });
-	assert.deepEqual(imported.driver_linux.omitted, [omission('lost')]);
+	assert.deepEqual(
+		imported.driver_linux.omitted,
+		[omission('action_not_in_keylayout'), omission('lost')],
+		'with no table beside it, nothing is performed by the engine'
+	);
 
 	const fail = (error) => () => {
 		throw error;

@@ -22,6 +22,9 @@ const os = require('node:os');
 const path = require('node:path');
 const paths = require('../lib/paths.cjs');
 const metadata = require('../lib/app-metadata.cjs');
+const { isolateProcessGitEnv } = require('./lib/isolated-git-env.cjs');
+
+isolateProcessGitEnv();
 
 const SOURCE = paths.shared('core', 'text', 'data', 'app_metadata.json');
 const SCRIPT = require.resolve('../lib/app-metadata.cjs');

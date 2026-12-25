@@ -40,6 +40,9 @@ require.cache[require.resolve('../lib/modules.cjs')].exports = {
 	}
 };
 const competitors = require('../lib/competitors.cjs');
+const { isolateProcessGitEnv } = require('./lib/isolated-git-env.cjs');
+
+isolateProcessGitEnv();
 const PACKAGES = repoPaths.rel('packages');
 
 const { COMPETITORS_FILE, INTERNAL_MODULES, EXTRA_MODULE_DIRS, SCHEMA_REL } = competitors;

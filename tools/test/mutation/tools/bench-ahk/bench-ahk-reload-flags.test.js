@@ -17,7 +17,7 @@ import { APP, harness } from './lib/reload-machine.js';
 /** A trace module that records its calls and reports one loss. */
 function fakeTracing(calls, lost) {
 	return {
-		TRACE_SUFFIX: '.keys',
+		readTrace: () => '',
 		traceKeys: (windows) => calls.push(['traceKeys', windows]),
 		traceFunctions: () => '; traced\n',
 		slowKeys: (windows) => calls.push(['slowKeys', windows]),

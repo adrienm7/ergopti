@@ -156,7 +156,7 @@ test('the computed outputs come from their owners', () => {
 	assert.deepEqual(outputs('codegen/codegen-workflow-path-filters.cjs'), ['workflows/ci.yml']);
 	assert.ok(
 		outputs('codegen/codegen-video-captions.cjs').includes(
-			'site.routes@/app-route/film-captions.json'
+			'site@/content/data/_generated/film-captions.json'
 		)
 	);
 	assert.deepEqual(
