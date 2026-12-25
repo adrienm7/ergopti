@@ -165,6 +165,22 @@ function headingMismatch(spoken, heading) {
 }
 
 /**
+ * Why VoiceOver's phrase does not announce one heading, or null when it does. A heading
+ * made of several parts (a number, a key, a link) is said whole, with the depth of the
+ * parts, one less than the heading's level, around each: « heading level 3 247 level 2
+ * actions to assign. level 2 2 items » is « 247 actions to assign. » at level 3.
+ * @param {string} spoken
+ * @param {{name: string, level: number}} heading
+ * @returns {string|null}
+ */
+function voiceOverHeadingMismatch(spoken, heading) {
+	const reason = headingMismatch(spoken, heading);
+	if (reason === null) return null;
+	const depth = new RegExp('(?<!heading )\\blevel ' + (heading.level - 1) + '\\b', 'g');
+	return headingMismatch(normalize(spoken).replace(depth, ' '), heading);
+}
+
+/**
  * Why one spoken phrase does not announce one landmark, or null when it does.
  * @param {string} spoken
  * @param {{role: string, name: string}} landmark
@@ -298,13 +314,14 @@ function afterItem(phrase, item, mismatch) {
  * The headings a reader's next-heading walk did not announce.
  * @param {string[]} phrases
  * @param {{name: string, level: number}[]} headings
+ * @param {string} [reader] - The reader's name: VoiceOver words a heading's parts its own way.
  * @returns {string[]}
  */
-function headingProblems(phrases, headings) {
+function headingProblems(phrases, headings, reader = '') {
 	return subsequenceProblems(
 		phrases,
 		headings,
-		headingMismatch,
+		reader === 'voiceover' ? voiceOverHeadingMismatch : headingMismatch,
 		(heading) => 'heading level ' + heading.level + ' « ' + heading.name + ' »'
 	);
 }

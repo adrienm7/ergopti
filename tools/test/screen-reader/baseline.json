@@ -263,9 +263,6 @@
 		"window/metrics_typing | live | app-filter: live region not said: « Reading the selected period… »"
 	],
 	"voiceover": [
-		"site/ergoptia/fonctionnalites | headings | not announced in order: heading level 2 « 36 gesture slots. 3 continuous axes. »",
-		"site/ergoptia/fonctionnalites | headings | not announced in order: heading level 3 « 216 actions to assign. To any key or gesture. »",
-		"site/ergoptia/fonctionnalites | headings | not announced in order: heading level 3 « Navigation layer (hold LAlt ) »",
 		"site/ergopti/presentation | headings | not announced in order: heading level 3 « Conservation des raccourcis Ctrl + X , C , V et Z »",
 		"window/action_picker | headings | not announced in order: heading level 1 « Action de la touche »",
 		"window/changelog | headings | not announced in order: heading level 1 « Releases »",
