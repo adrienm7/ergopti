@@ -44,8 +44,8 @@ function Fixture.run(scenario)
 
 		local logger = helpers.make_logger_stub()
 		for _, level in ipairs({ "debug", "info", "warn", "error", "start", "success" }) do
-			logger[level] = function(_, template, ...)
-				world.logs[#world.logs + 1] = { level = level, text = string.format(template, ...) }
+			logger[level] = function(tag, template, ...)
+				world.logs[#world.logs + 1] = { level = level, tag = tag, text = string.format(template, ...) }
 			end
 		end
 		package.loaded["core.logger.engine.logger"] = logger
