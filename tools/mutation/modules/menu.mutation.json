@@ -1891,6 +1891,20 @@
 			"original": "type(updateMenu) == \"function\"",
 			"replacement": "true",
 			"reason": "updateMenu is assigned long before these options are built, so the type test is always true"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "_poll_generation = _poll_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is only compared for equality, so counting down stays unique."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is only compared for equality, so counting down stays unique."
 		}
 	]
 }
