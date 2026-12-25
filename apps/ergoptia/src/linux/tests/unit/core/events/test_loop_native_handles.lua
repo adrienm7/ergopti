@@ -144,6 +144,9 @@ helpers.describe("event loop handles: pending closes", function()
 				held.idle, held.timer = state.handles[1], state.handles[2]
 			end
 			state.handles = {}
+			-- LuaJIT's compiled traces hold the closures they were specialised on, and
+			-- through the close callback the idle handle: which one is a matter of timing.
+			if jit then jit.flush() end
 			collectgarbage("collect")
 			collectgarbage("collect")
 			helpers.assert_eq({ held.wait == nil, held.idle == nil, held.timer == nil }, { true, true, true })
