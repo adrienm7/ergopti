@@ -904,6 +904,202 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "Inside the block a non-space character exists at or after start, so the loop never reaches start under '>='; under 'or' the negative indices walk back to the same last non-space character, giving the same slice."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_cleanup.py",
+			"source": "sys.modules[name] = module",
+			"original": "sys.modules[name] = module",
+			"replacement": "pass",
+			"reason": "Nothing looks the loaded module up by that name, so registering it changes no behaviour."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_cleanup.py",
+			"source": "chunk = os.read(sys.stdin.fileno(), 4096)",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "Only the size of one read changes; the same bytes are collected and bounded afterwards."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_cleanup.py",
+			"source": "if len(data) > 65536:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A document of exactly 65536 bytes is refused anyway by the smaller limit that follows."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_hint.py",
+			"source": "progress()",
+			"original": "progress()",
+			"replacement": "pass",
+			"reason": "The read that follows calls progress() before anything else, raising the same refusal."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_hint.py",
+			"source": "raise POLICY.RuntimeRefusal(\"unavailable\")",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The reason of this refusal is never printed: the line logged names the type and place only."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_hint.py",
+			"source": "if host is None:",
+			"original": "host is None",
+			"replacement": "False",
+			"reason": "argparse restricts the architecture to the two keys of the table, so host is never None."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_proxy_relay.py",
+			"source": "or not authority.endswith(\":443\")",
+			"original": "\":443\"",
+			"replacement": "\"\"",
+			"reason": "Without the suffix test the authority rebuilt below still fails to match and refuses."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_proxy_relay.py",
+			"source": "status, detail = \"refused\", UNAVAILABLE",
+			"original": "\"refused\"",
+			"replacement": "\"\"",
+			"reason": "Any status other than not_needed or required refuses with the same detail."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_pull.py",
+			"source": "sys.modules[name] = module",
+			"original": "sys.modules[name] = module",
+			"replacement": "pass",
+			"reason": "Nothing looks the loaded module up by that name, so registering it changes no behaviour."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_pull.py",
+			"source": "chunk = os.read(sys.stdin.fileno(), 4096)",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "Only the size of one read changes; the same bytes are collected and bounded afterwards."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_pull.py",
+			"source": "for interruption in (getattr(error, \"primary\", None), getattr(error, \"cleanup\", None)):",
+			"original": "\"cleanup\"",
+			"replacement": "\"\"",
+			"reason": "An error carrying a cleanup attribute was already raised above, so this name finds nothing."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_pull.py",
+			"source": "retired = False",
+			"original": "retired = False",
+			"replacement": "pass",
+			"reason": "retired is already False when the handler runs; only a success sets it."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_pull.py",
+			"source": "raise POLICY.RuntimeRefusal(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"reason": "The handler around this refusal records a status and never reads its reason."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "sys.modules[name] = module",
+			"original": "sys.modules[name] = module",
+			"replacement": "pass",
+			"reason": "Nothing looks the loaded module up by that name, so registering it changes no behaviour."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "chunk = os.read(self._header_fd, 4096)",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "Only the size of one read changes; the same bytes are collected and bounded afterwards."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "if stream is not None and not stream.closed:",
+			"original": "stream is not None and not stream.closed",
+			"replacement": "True",
+			"reason": "The stream is never None here, and closing a closed stream does nothing."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "if stream is not None and not stream.closed:",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The stream is never None here, and closing a closed stream does nothing."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "home = os.environ.get(\"HOME\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any default not starting with a slash is refused alike by the next line."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "status = os.stat(target, follow_symlinks=False)",
+			"original": "False",
+			"replacement": "True",
+			"reason": "A link or a missing folder was refused just before, so both settings read the same entry."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "resolved = target.resolve(strict=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "A link or a missing folder was refused just before, so both settings read the same entry."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "or parsed.path.rsplit(\"/\", 1)[-1] != asset[\"filename\"]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the split limit changes; the element read afterwards is the same."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "current = None",
+			"original": "current = None",
+			"replacement": "pass",
+			"reason": "current already holds None when the reading fails."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "if current == expected_receipt or target.is_symlink() or not target.is_dir():",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A linked folder is refused by the earlier-install check with the same reason."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
+			"source": "identity = os.stat(binary, follow_symlinks=False)",
+			"original": "False",
+			"replacement": "True",
+			"reason": "A link or a missing folder was refused just before, so both settings read the same entry."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_serve.py",
+			"source": "super().__init__(reason)",
+			"original": "super().__init__(reason)",
+			"replacement": "pass",
+			"reason": "BaseException.__new__ already keeps the reason as the arguments of the error."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_serve.py",
+			"source": "while chunk := os.pread(self.source_fd, 65536, offset):",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "Only the size of one read changes; the same bytes are collected and bounded afterwards."
+		},
+		{
+			"file": "{generator}/src/common/utilities/mappings_functions.py",
+			"source": "if mixed1 not in [",
+			"original": "mixed1 not in [\n                trigger.lower(),\n                trigger.upper(),\n                trigger.capitalize(),\n            ]",
+			"replacement": "True",
+			"reason": "The mixed form of two cased characters never equals the lower, upper or capitalized trigger."
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/ollama_daemon_authority.py",
+			"source": "\"daemon_bound_sessions\",",
+			"original": "\"daemon_bound_sessions\"",
+			"replacement": "\"\"",
+			"reason": "A label of the loaded module: nothing looks it up or reads it."
 		}
 	]
 }
