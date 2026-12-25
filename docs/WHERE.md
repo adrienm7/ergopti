@@ -165,6 +165,15 @@ Turns a keyboard layout into the files each system installs: the Windows KLC and
 - Change the macOS .keylayout and bundle generator: [`packages/layout/generator/src/macos/keylayout_generation`](../packages/layout/generator/src/macos/keylayout_generation)
 - Change the Linux XKB generator: [`packages/layout/generator/src/linux/xkb_generation`](../packages/layout/generator/src/linux/xkb_generation)
 
+### gestures
+
+Turns touchpad taps and swipes into the actions the user assigned: the shared direction, step and sensitivity rules, and each driver's reader and engine. (package, `@ergopti/gestures`)
+
+- The module: [`packages/features/gestures`](../packages/features/gestures)
+- Change how a swipe direction is decided: [`packages/features/gestures/src/common/direction.lua`](../packages/features/gestures/src/common/direction.lua)
+- Change the steps of a continuous gesture: [`packages/features/gestures/src/common/incremental.lua`](../packages/features/gestures/src/common/incremental.lua)
+- Add a gesture case every driver must replay: [`packages/features/gestures/tests/common/unit`](../packages/features/gestures/tests/common/unit)
+
 ### hotstrings
 
 The shared hotstring engine the macOS and Linux drivers run (matching, cascades, templates, personal sources) and the cross-driver vectors every engine replays. (package, `@ergopti/hotstrings`)

@@ -2927,7 +2927,7 @@ reader the driver owns: `RegisterRawInputDevices` for usage page 0x0D, usage
 `platform/system/raw_input.ahk`), contact X/Y and contact count read with `HidP_*`
 from the preparsed descriptor, travel turned into millimetres with the
 descriptor's logical-to-physical scale, and the shared step and reversal rule
-ported to AutoHotkey and pinned by `_shared/tests/corpus/gestures/incremental_steps.json`.
+ported to AutoHotkey and pinned by `packages/features/gestures/tests/common/unit/incremental_steps.json`.
 `platform_reason.gesture_modes_and_steps_need_finger_travel` is retired; the
 two- and five-finger, diagonal and axis entries keep
 `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`.
@@ -3900,7 +3900,7 @@ swipe whose own direction slot is unbound runs the axis slot's action; a bound
 actions. Diagonals, vertical swipes, taps and two fingers have no axis slot.
 The decoder's shared direction thresholds apply unchanged, and Linux fires once
 per completed gesture (no incremental repeat: modes and sensitivities stay
-macOS only). `linux/gestures/engine/manager.lua` (`dispatch_gesture`) owns the
+macOS only). `packages/features/gestures/src/linux/engine/manager.lua` (`dispatch_gesture`) owns the
 rule and `test_gesture_axis_slots.lua` pins it from evdev frames. The macOS
 engine does not read the axis slots yet (it resolves only direction slots);
 bringing it onto the same rule is a separate TODO item, not a reason to change
@@ -3952,7 +3952,7 @@ for macOS and Linux, `LLM_ApiCommon_IsAuthenticationFailure` for Windows, both
 replaying `packages/services/ai/tests/common/unit/auth_failure_vectors.json`.
 
 rule and `test_gesture_axis_slots.lua` pins it from evdev frames. macOS applies the same rule
-(`resolveSwipeSlot` in `macos/gestures/engine/engine.lua`, on the commit and
+(`resolveSwipeSlot` in `packages/features/gestures/src/macos/engine/engine.lua`, on the commit and
 live paths; `test_gesture_axis_slots.lua`). Windows has no axis slots: the OS
 recognises its gestures. No `swipe_N_vert` slot exists on any OS.
 

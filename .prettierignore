@@ -155,6 +155,14 @@ tools/data/check-scans.json
 **/linux/shortcuts/engine/script_actions.lua
 **/linux/shortcuts/adapters/window_switch.lua
 **/linux/shortcuts/adapters/window_switch_worker.lua
+**/_shared/gestures/engine/
+**/windows/gestures/engine/
+**/windows/gestures/adapters/
+**/macos/gestures/engine/
+**/macos/gestures/adapters/
+**/linux/gestures/engine/
+**/linux/gestures/adapters/
+**/_shared/tests/corpus/gestures/
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/_shared/shortcuts/data/actions/
 **/_shared/tests/corpus/hotstrings/

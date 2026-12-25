@@ -727,7 +727,7 @@ correspondant du plan. Si l'écart vous choque, c'est l'intérêt du plan.
    `python tools/locale/check_locales.py --fix` pour la propager aux 20 autres locales.
 3. `packages/features/actions/src/windows/engine/actions.ahk` : ajouter la lambda dans `GESTURE_ACTIONS`.
 4. `packages/features/actions/src/macos/engine/actions.lua` : ajouter l'entrée `sg(...)`.
-5. `linux/gestures/engine/manager.lua` : ajouter une branche `elseif` dans
+5. `packages/features/gestures/src/linux/engine/manager.lua` : ajouter une branche `elseif` dans
    `_execute_action` **et** une entrée dans la table `ACTION_LABELS` (français en dur).
 6. Pour la lier à un accord clavier : `windows/settings/engine/preferences/feature_state.ahk`
    `KEYBOARD_SHORTCUT_DEFAULTS`, **plus** un support de préfixe dans

@@ -307,10 +307,10 @@
 			"duplicate_block": 2,
 			"long_file": 1
 		},
-		"apps/ergoptia/src/_shared/gestures/engine/contact_join.lua": {
+		"packages/features/gestures/src/common/contact_join.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/gestures/engine/direction.lua": {
+		"packages/features/gestures/src/common/direction.lua": {
 			"duplicate_block": 2
 		},
 		"apps/ergoptia/src/_shared/keyboard/engine/caps_word_auto_off.lua": {
@@ -1729,58 +1729,58 @@
 			"long_file": 40,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/linux/gestures/adapters/pointer_warp.lua": {
+		"packages/features/gestures/src/linux/adapters/pointer_warp.lua": {
 			"dead_export": 3,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/gestures/adapters/touchpad_finder.lua": {
+		"packages/features/gestures/src/linux/adapters/touchpad_finder.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/linux/gestures/adapters/workspace_switcher.lua": {
+		"packages/features/gestures/src/linux/adapters/workspace_switcher.lua": {
 			"import_cycle": 1
 		},
 		"packages/features/actions/src/linux/engine/background_commands.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/click_hold.lua": {
+		"packages/features/gestures/src/linux/engine/click_hold.lua": {
 			"complex_function": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/combo_emitter.lua": {
+		"packages/features/gestures/src/linux/engine/combo_emitter.lua": {
 			"complex_function": 3,
 			"dead_export": 1,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/incremental_tracker.lua": {
+		"packages/features/gestures/src/linux/engine/incremental_tracker.lua": {
 			"complex_function": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/manager.lua": {
+		"packages/features/gestures/src/linux/engine/manager.lua": {
 			"complex_function": 18,
 			"duplicate_block": 4,
 			"import_cycle": 1,
 			"long_file": 27,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/mt_decoder.lua": {
+		"packages/features/gestures/src/linux/engine/mt_decoder.lua": {
 			"complex_function": 2,
 			"dead_export": 3,
 			"long_file": 2,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/linux/gestures/engine/pointer_spotlight.lua": {
+		"packages/features/gestures/src/linux/engine/pointer_spotlight.lua": {
 			"dead_export": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/program_owner.lua": {
+		"packages/features/gestures/src/linux/engine/program_owner.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/scope.lua": {
+		"packages/features/gestures/src/linux/engine/scope.lua": {
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -1788,7 +1788,7 @@
 			"dead_export": 5,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/tap_detector.lua": {
+		"packages/features/gestures/src/linux/engine/tap_detector.lua": {
 			"complex_function": 2,
 			"long_function": 1
 		},
@@ -5716,24 +5716,24 @@
 			"complex_function": 1,
 			"dead_export": 2
 		},
-		"apps/ergoptia/src/macos/gestures/engine/conflicts.lua": {
+		"packages/features/gestures/src/macos/engine/conflicts.lua": {
 			"complex_function": 2,
 			"dead_export": 1,
 			"long_file": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/gestures/engine/engine.lua": {
+		"packages/features/gestures/src/macos/engine/engine.lua": {
 			"complex_function": 5,
 			"long_file": 11,
 			"long_function": 4
 		},
-		"apps/ergoptia/src/macos/gestures/engine/init.lua": {
+		"packages/features/gestures/src/macos/engine/init.lua": {
 			"complex_function": 3,
 			"dead_export": 2,
 			"long_file": 12,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/gestures/engine/sticky_modifiers.lua": {
+		"packages/features/gestures/src/macos/engine/sticky_modifiers.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},

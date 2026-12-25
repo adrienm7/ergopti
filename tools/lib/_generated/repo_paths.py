@@ -95,6 +95,7 @@ IDS = {
     "clipboard.package": "packages/services/clipboard",
     "workflows": "packages/features/workflows",
     "actions": "packages/features/actions",
+    "gestures": "packages/features/gestures",
 }
 
 PRODUCTS = {
