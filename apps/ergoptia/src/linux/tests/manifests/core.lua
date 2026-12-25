@@ -177,6 +177,7 @@ return {
 	"tests.unit.core.ui.webview.test_manager_start_and_stop",
 	"tests.unit.core.ui.webview.test_modal",
 	"tests.unit.core.ui.webview.test_native_dialog_command",
+	"tests.unit.core.ui.webview.test_native_retirement",
 	"tests.unit.core.ui.webview.test_page_building",
 	"tests.unit.core.ui.webview.test_page_message_routing",
 	"tests.unit.core.ui.webview.test_session_window",
