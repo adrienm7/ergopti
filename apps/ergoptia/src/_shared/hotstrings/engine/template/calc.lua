@@ -130,7 +130,6 @@ function M.parse(source)
 		return left
 	end
 
-	if text == "" then return nil end
 	local tree = parse_sum()
 	if not tree or index <= #text then return nil end
 	return tree
