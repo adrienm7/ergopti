@@ -573,6 +573,720 @@
 			"reason": "the two more characters hold the closing mark and what follows it, never a whole quoted name or value"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "\"backboard\", Map(\"chat\", true,  \"images\", false),",
+			"original": "\"images\"",
+			"replacement": "\"\"",
+			"reason": "an absent use reads as « not served », like the false it names"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "\"decisions\", Map(\"chat\", false, \"images\", false))",
+			"original": "\"chat\"",
+			"replacement": "\"\"",
+			"reason": "an absent use reads as « not served », like the false it names"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "\"decisions\", Map(\"chat\", false, \"images\", false))",
+			"original": "\"images\"",
+			"replacement": "\"\"",
+			"reason": "an absent use reads as « not served », like the false it names"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "? (Seen[Id] := true, Models.Push(Map(\"model\", Id, \"listed\", Listed))) : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "what the helper returns is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "? (Seen[Id] := true, Models.Push(Map(\"model\", Id, \"listed\", Listed))) : 0)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the identifier is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Body := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a JSON listing, so an unread body lists no model"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "CurrentFn := ProxySelection.Get(\"current\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "DecisionsTest := root.Has(\"decisions_test\") ? root[\"decisions_test\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map is a section, and no text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Decoded := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or an Array is a listing, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Exchange := Entry.Get(\"backboard_exchange\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "ExchangeOwner := ExchangeStage is Map ? ExchangeStage.Get(\"owner\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Extras .= (Extras == \"\" ? \"\" : \"`n\") . Id",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "one more line break only adds an empty identifier, which is not kept"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Field := LLM_ThinkingOffRefusedField(Info.Get(\"status\", 0), Info.Get(\"message\", \"\"), Added)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number is the status of a refused field"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Fmt := Resolved.Get(\"Format\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is one of the three formats"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Http.SetManagedRouting(Port is Map ? Port.Get(\"managed_settings\", 0) : 0, () => _LLMRemote_ReadyOwnerIsCurrent(Owner))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Id := Item.Has(\"id\") ? Item[\"id\"] : (Item.Has(\"name\") ? Item[\"name\"] : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key, and no number is a table, a list or an identifier"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Kind := Block.Get(\"type\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an absent field is no String, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Kind := Chunk.Get(\"type\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an absent field is no String, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_API_PROVIDERS := Map()",
+			"original": "LLM_API_PROVIDERS := Map()",
+			"replacement": "",
+			"reason": "the tables are declared empty, and a load only fills them once it is whole"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_API_PROVIDER_ORDER := []",
+			"original": "LLM_API_PROVIDER_ORDER := []",
+			"replacement": "",
+			"reason": "the tables are declared empty, and a load only fills them once it is whole"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_ModelCapsFinish(_LLM_RemoteCapabilities, ProviderId, \"\", _LLMRemoteEpochNow())",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map is a listing to keep, and no text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_REMOTE_DECISIONS_TEST := Map()",
+			"original": "LLM_REMOTE_DECISIONS_TEST := Map()",
+			"replacement": "",
+			"reason": "the tables are declared empty, and a load only fills them once it is whole"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_REMOTE_MODEL_PRICES := Map()",
+			"original": "LLM_REMOTE_MODEL_PRICES := Map()",
+			"replacement": "",
+			"reason": "the tables are declared empty, and a load only fills them once it is whole"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_REMOTE_TEST_REQUEST := Map()",
+			"original": "LLM_REMOTE_TEST_REQUEST := Map()",
+			"replacement": "",
+			"reason": "the tables are declared empty, and a load only fills them once it is whole"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_RemoteBackboardChat_Async(Resolved, System, Text, on_success, on_fail, Kind := \"\", TimeoutMs := 0, CurrentFn := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an omitted kind is only compared with the kind a cancel spares, and neither text is it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_RemoteBackboard_Async(Resolved, Spec, on_success, on_fail, Kind := \"\", TimeoutMs := 0, CurrentFn := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an omitted kind is only compared with the kind a cancel spares, and neither text is it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_RemoteCancelAllAsync(SpareKind := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the kind of a request, so none is spared"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_RemoteDecisions_Async(Resolved, State, Questions, on_success, on_fail, Kind := \"\", TimeoutMs := 0, CurrentFn := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an omitted kind is only compared with the kind a cancel spares, and neither text is it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_RemoteGenerate_Async(Entry, SystemPrompt, FullText, Temperature, on_success, on_fail, TailText := \"\", max_tokens := \"\", Kind := \"\", TimeoutMs := 0, CurrentFn := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an omitted kind is only compared with the kind a cancel spares, and neither text is it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_RemoteIsReady_Async(Entry, on_result, Owner := 0, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map counts as an owner or a port, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_RemotePostBody_Async(Resolved, Url, Payload, on_success, on_fail, TimeoutMs := 0, Kind := \"\", ExchangeStage := 0, CurrentFn := 0, TransportPort := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an omitted kind is only compared with the kind a cancel spares, and neither text is it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LLM_RemotePostBody_Async(Resolved, Url, Payload, on_success, on_fail, TimeoutMs := 0, Kind := \"\", ExchangeStage := 0, CurrentFn := 0, TransportPort := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map counts as a stage or a transport, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "List := Decoded is Map && Decoded.Has(Field) ? Decoded[Field] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key, and no number is a table, a list or an identifier"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Listed[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the identifier is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "OriginalSuccess, Fail, timeout_ms, Kind, 0, CurrentFn))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Questions := Section.Get(\"questions\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map holds questions, and no text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Records := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map is a listing to keep, and no text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Report := Failure is Map ? Failure.Get(\"network_report\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Resolved := 0, CurrentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Retry := Map(\"retried\", false, \"added\", [], \"body\", \"\")",
+			"original": "\"added\"",
+			"replacement": "\"\"",
+			"reason": "the list is replaced before the request leaves, and nothing reads it without a body"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Scan := LLM_LOCAL_SERVER_SCANS.Get(ProviderId, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Seen[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the identifier is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "SetTimer(DeadlineFn, -Max(1, TimerRequireDelayMs(timeout_ms, \"LLM remote proxy deadline\")))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the delay is at least one millisecond, and only that one becomes two"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "State := Listing is Map ? Listing.Get(\"state\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a format or a state looked for"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "TimeoutMs, Kind, 0, CurrentFn)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "TimerSetCallback(Deadline, -Max(1, Integer(Round(Delay))))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the delay is at least one millisecond, and only that one becomes two"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "TimerSetCallback(reservation[\"access_deadline\"], -Max(1, Integer(Round(Delay))))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the delay is at least one millisecond, and only that one becomes two"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "Verdict := LocalServerPortsDescriptor(Id, LocalRoot[\"servers\"][Id].Get(\"discovery\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent key, and no number is a table, a list or an identifier"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemoteApplyThinkingOff(Resolved, Body, &Added := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the output is given its value before the return"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemoteBuildPayload(Fmt, Model, SystemPrompt, UserText, Temperature, max_tokens := \"\", Extras := Map(), RequestFields := Map()) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a number is a token limit, and no text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemoteClassifyResponse(Format, Body, Model := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an unnamed model has no price, whichever text stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemoteClassifyTerminal(Format, Terminal, Model := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an unnamed model has no price, whichever text stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemoteCompleteBody(Resolved, Body, &Added := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the output is given its value before the return"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemote_CancelCurlReservation(req_id, reservation, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map counts as a port, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemote_DispatchCurl.Bind(req_id, resolved, Url, Payload, on_success, on_fail, timeout_ms, 0, reservation))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemote_DispatchManagedCurl(req_id, reservation, resolved, Url, Payload, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemote_DispatchManagedReady(Owner, on_result, PingUrl, ProvFmt, Token, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemote_FailInfo(Reason, Status := 0, Message := \"\", NetworkReport := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemote_OnBackboardAssistant(Exchange, Resolved, Key, Spec, on_success, on_fail, Kind, TimeoutMs, Body, Usage := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the argument is only read when it is a Map, and no text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemote_OnBackboardAssistantFail(on_fail, Info := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the argument is only read when it is a Map, and no text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemote_PollCurl(req_id, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemote_PollReady(Http, on_result, start_tick, timeout_ms, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemote_QueueCurlReservationCancel(req_id, reservation, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map counts as a port, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "entry.Has(\"model_id_at_dispatch\") ? entry[\"model_id_at_dispatch\"] : \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an unnamed model has no price, whichever text stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "global LLM_REMOTE_RAW_FORMATS := Map(\"backboard\", true, \"decisions\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is a set: only the presence of the format is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "global _LLM_ThinkingRefused := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map counts as refusals already read, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if !(Body is String) || Body == \"\"",
+			"original": "!(Body is String) || Body == \"\"",
+			"replacement": "(false)",
+			"reason": "decoding what is no text, or an empty one, fails inside the try below with the same empty answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if !(Body is String) || Body == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "decoding what is no text, or an empty one, fails inside the try below with the same empty answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if !(Body is String) || Body == \"\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "decoding what is no text, or an empty one, fails inside the try below with the same empty answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if (Format == \"decisions\") {",
+			"original": "\"decisions\"",
+			"replacement": "\"\"",
+			"reason": "the header of a decisions key is written like the common one just below"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if (Format == \"decisions\") {",
+			"original": "(Format == \"decisions\")",
+			"replacement": "(false)",
+			"reason": "the header of a decisions key is written like the common one just below"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if (Format == \"decisions\") {",
+			"original": "(Format == \"decisions\")",
+			"replacement": "(true)",
+			"reason": "the header of a decisions key is written like the common one just below"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if (Format == \"decisions\") {",
+			"original": "==",
+			"replacement": "!==",
+			"reason": "the header of a decisions key is written like the common one just below"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if (Port != \"\" && (Digits == \"\" || StrLen(Digits) > 5 || Integer(Digits) > 65535))",
+			"original": "5",
+			"replacement": "6",
+			"reason": "six digits without a leading zero are past the greatest port as well"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if (State == \"listed\" && Listing.Get(\"ids\", 0) is Array && Listing[\"ids\"].Length > 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an Array is a list, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if (View.Get(\"format\", \"\") == \"decisions\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a format or a state looked for"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if (body == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "decoding the empty text fails inside the try below, which gives the same empty usage"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if (body == \"\")",
+			"original": "(body == \"\")",
+			"replacement": "(false)",
+			"reason": "decoding the empty text fails inside the try below, which gives the same empty usage"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if (id < oldest_id)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "no two requests have the same number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if IsSet(Http)",
+			"original": "IsSet(Http)",
+			"replacement": "(true)",
+			"reason": "without a transport the next statement fails inside its own try, which leaves the same nothing done"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if Provider.Get(\"Auth\", \"\") is Map {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map is an exchange description, and no text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if Remaining <= 0 || !Cleaned",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "without time left the request sent again fails for the same reason at once"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if Type(Block.Get(\"text\", 0)) != \"String\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an absent field is no String, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if Type(Chunk.Get(\"text\", 0)) != \"String\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an absent field is no String, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if Value is Float && Value >= 0 && Value < 0x7FFFFFFFFFFFFFFF",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a number from 0 to 1 is cut to 0 as well"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if Value is Float && Value >= 0 && Value < 0x7FFFFFFFFFFFFFFF",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "a number from 0 to 1 is cut to 0 as well"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if entry.Has(\"http\")",
+			"original": "entry.Has(\"http\")",
+			"replacement": "(true)",
+			"reason": "without a transport the next statement fails inside its own try, which leaves the same nothing done"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "if oldest_entry.Has(\"http\")",
+			"original": "oldest_entry.Has(\"http\")",
+			"replacement": "(true)",
+			"reason": "without a transport the next statement fails inside its own try, which leaves the same nothing done"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "model_id   := entry.Has(\"model_id_at_dispatch\") ? entry[\"model_id_at_dispatch\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an unnamed model has no price, whichever text stands for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "on_fail, timeout_ms, 0, reservation))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "return FileExist(CurlExe) != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without the program its version cannot be read, which the next check refuses"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "return Value >= 0 ? Value : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and what replaces it give the same count"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "return Value >= 0 ? Value : 0",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "0 and what replaces it give the same count"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "return value is Number and value >= 0 and value <= 1.7976931348623157e308",
+			"original": "1.7976931348623157e308",
+			"replacement": "1.7976931348623157e+308",
+			"reason": "both spellings are the same number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "throw Error(\"The exact readiness Job refused dispatch.\")",
+			"original": "\"The exact readiness Job refused dispatch.\"",
+			"replacement": "\"\"",
+			"reason": "the error only leaves the block: its text is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "throw Error(\"The owned managed transport refused dispatch.\")",
+			"original": "\"The owned managed transport refused dispatch.\"",
+			"replacement": "\"\"",
+			"reason": "the error only leaves the block: its text is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "timeout_ms, A_TickCount, 0, CurrentFn)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "timeout_ms, Port := 0, Reservation := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "timeout_ms, Port := 0, Reservation := 0, ProxySelection := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map or something that can be called counts here, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "try Decoded := JsonParse(Answer.Get(\"body\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is JSON, so an absent body lists nothing"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "} else if InStr(sys, \"{context}\") {",
+			"original": "InStr(sys, \"{context}\")",
+			"replacement": "(true)",
+			"reason": "replacing a mark the text does not hold changes nothing"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
 			"source": "Child := 0, ChildId := 0",
 			"original": "0",
@@ -683,6 +1397,125 @@
 			"original": "+",
 			"replacement": "-",
 			"reason": "adding or subtracting 0 turns the digits into the same number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "\"ticket\", Current, \"settle\", Settle, \"request\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check beside it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "Held := this.Records.Get(Record[\"id\"], 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check beside it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "Id := Target.Get(\"id\", \"\"), Url := Target.Get(\"base_url\", \"\"), Token := Target.Get(\"token\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the identifier of a server or a web address"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "Record := Map(\"id\", Id, \"generation\", ++this.Generation,",
+			"original": "++",
+			"replacement": "--",
+			"reason": "the generation only has to change at each request, in either direction"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "Record := this.Records.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check beside it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "Report := this.Options.Get(\"on_error\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check beside it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "if !(Options is Map) || !(Options.Get(\"servers\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check beside it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "this.Generation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation only has to change at each request, whatever it starts from"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "|| !(Options.Get(\"poll_ms\", 0) is Integer) || Options[\"poll_ms\"] <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check beside it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "|| !(Options.Get(\"timeout_ms\", 0) is Integer) || Options[\"timeout_ms\"] <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check beside it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
+			"source": "|| !HasMethod(Ticket.Get(\"is_current\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only stands for an absent value, and the type check beside it refuses it whatever its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/port_scan.ahk",
+			"source": "Finish.Call(0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a String is an output, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/port_scan.ahk",
+			"source": "State := Map(\"settled\", false, \"handle\", 0, \"timer\", 0)",
+			"original": "\"handle\"",
+			"replacement": "\"\"",
+			"reason": "the handle is only read once the start gave it its value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/port_scan.ahk",
+			"source": "State := Map(\"settled\", false, \"handle\", 0, \"timer\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no number is a process or a timer, so nothing is ended or withdrawn"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/port_scan.ahk",
+			"source": "State[\"handle\"] := Spawn.Call(Executable, Args, (ExitCode, Stdout, *) => Finish.Call(ExitCode == 0 ? Stdout : 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a String is an output, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/port_scan.ahk",
+			"source": "if State[\"timer\"]",
+			"original": "State[\"timer\"]",
+			"replacement": "(true)",
+			"reason": "without a timer the next statement fails inside its own try, which leaves the same nothing done"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/webview.ahk",
