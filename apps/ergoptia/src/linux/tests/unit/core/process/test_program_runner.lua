@@ -11,7 +11,8 @@
 local h = require("tests.helpers")
 local Runner = require("core.process.adapters.program_runner")
 
-local PROGRAM = "/usr/bin/program"
+local PROGRAM = "/bin/sh"
+local ABSENT = "/" .. PROGRAM:reverse()
 
 --- A native port holding one program.
 --- @param changes table|nil Fields of the world replaced for the case.
@@ -81,10 +82,10 @@ h.describe("program runner: what may start", function()
 			h.assert_eq(available(mode), expected, "mode " .. mode)
 		end
 		h.assert_eq({ available(493, "directory"), available("493"), available(nil) }, { false, false, false })
-		for _, path in ipairs({ "program", "", "/usr/bin/a\0b" }) do h.assert_eq(available(493, "file", path), false) end
+		for _, path in ipairs({ "sh", "", "/bin/s\0h" }) do h.assert_eq(available(493, "file", path), false) end
 		h.assert_eq({ Runner.available(nil, native().port), Runner.available(7, native().port) }, { false, false })
 		h.assert_eq(Runner.available(PROGRAM, { spawn = print, kill = print, fs_stat = function() error("denied") end }), false)
-		h.assert_eq(Runner.available("/gone", native().port), false)
+		h.assert_eq(Runner.available(ABSENT, native().port), false)
 	end)
 
 	h.it("(program-runner) needs each native call it makes", function()
@@ -112,7 +113,7 @@ h.describe("program runner: what may start", function()
 
 	h.it("(program-runner) starts nothing for a request it cannot pass on", function()
 		for name, options in pairs({ hole = { arguments = { "a", nil, "c" } }, named = { arguments = { x = "a" } }, number = { arguments = { 1 } },
-			nul = { arguments = { "a\0" } }, text = { arguments = "a" }, ["no callback"] = { completed = "x" }, absent = { executable = "/gone" },
+			nul = { arguments = { "a\0" } }, text = { arguments = "a" }, ["no callback"] = { completed = "x" }, absent = { executable = ABSENT },
 			refused = { admitted = function() return 1 end }, raising = { admitted = function() error("gone") end } }) do
 			local world = native()
 			local handle, told = handle_of(world, options)
