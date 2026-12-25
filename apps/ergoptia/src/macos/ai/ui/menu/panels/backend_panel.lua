@@ -26,23 +26,19 @@ local runtime_install_offer = require("ai.ui.menu.runtime_install_offer")
 local mlx_repair_offer = require("ai.ui.menu.models.mlx_repair_offer")
 local BackendLabels = require("ai.ui.menu.backend_labels")
 
--- Survives menu rebuilds so a deferred settlement callback from an older row
--- cannot publish a backend after a newer selection has taken ownership.
-local _backend_transition_generation = 0
--- Changes only after the previous debt has settled and a new selection has
--- actually acquired the publication boundary. Reentrant successors invalidate
--- stale callers without letting a refused sibling revoke an in-flight MLX stop.
-local _backend_action_generation = 0
+-- Identity of the newest publication attempt. It changes only after the previous
+-- debt has settled, so a refused sibling cannot revoke an in-flight MLX stop.
+local _backend_attempt = nil
 -- Opaque setters and preference writers can resume and mutate after a nested
 -- action returns. Do not let a sibling acquire while any such callback is on
--- the stack; post-call CAS alone cannot undo the outer callback's tail.
+-- the stack; checking the attempt afterwards cannot undo the outer callback's tail.
 local _backend_boundary_depth = 0
 -- A rejected setter may still have changed the runtime identity. Keep the exact
 -- prior state/runtime pair until every compensating boundary returns true.
 local _backend_recovery_debt = nil
 -- Every backend row click takes a new generation. A runtime install settles
 -- minutes later, so its deferred switch must yield to any newer selection.
-local _runtime_selection_generation = 0
+local _runtime_selection = nil
 
 --- Runs an opaque callback while nested backend selections are fenced.
 --- @param callback function
@@ -52,7 +48,7 @@ local _runtime_selection_generation = 0
 local function run_backend_boundary(callback, ...)
 	_backend_boundary_depth = _backend_boundary_depth + 1
 	local ok, result = xpcall(callback, debug.traceback, ...)
-	_backend_boundary_depth = math.max(0, _backend_boundary_depth - 1)
+	_backend_boundary_depth = _backend_boundary_depth - 1
 	return ok, result
 end
 
@@ -82,63 +78,51 @@ local function invoke_backend_boundary(label, callback, ...)
 end
 
 --- Reads the independently observable core backend identity.
---- @return boolean observed
---- @return string|nil backend
+--- @return string|nil backend Nil when it cannot be observed.
 local function read_runtime_backend()
 	if type(llm_mod.get_backend) ~= "function" then
 		Logger.error(LOG, "Cannot snapshot the core backend: getter is unavailable.")
-		return false, nil
+		return nil
 	end
 	local ok, backend = run_backend_boundary(llm_mod.get_backend)
 	if not ok or type(backend) ~= "string" or backend == "" then
 		Logger.error(LOG, "Cannot snapshot the core backend: %s.", tostring(backend))
-		return false, nil
+		return nil
 	end
-	return true, backend
+	return backend
 end
 
 --- Restores an uncommitted backend transition without losing partial debt.
 --- @param debt table Exact transition ledger.
---- @return boolean settled
+--- @return boolean|nil settled Nil when this ledger is not free to compensate.
 local function restore_backend_transition(debt)
-	if not owns_backend_debt(debt) or debt.settlement_active == true then
-		return false
-	end
+	if not owns_backend_debt(debt) or debt.settlement_active == true then return end
 	debt.settlement_active = true
 	local failures = {}
 	local runtime_failed = false
 	debt.state.llm_backend = debt.previous_state
 
-	local function lost_ownership()
-		if owns_backend_debt(debt) then return false end
-		debt.settlement_active = false
-		return true
-	end
-
 	local function restore_runtime(label)
-		if debt.runtime_touched ~= true then return true end
 		local committed = invoke_backend_boundary(label, llm_mod.set_backend,
 			debt.previous_runtime)
-		if lost_ownership() then return false end
 		if committed then
 			if runtime_failed ~= true then debt.runtime_pending = false end
-			return true
+			return
 		end
 		runtime_failed = true
 		debt.runtime_pending = true
 		failures[#failures + 1] = label
-		return false
 	end
 
 	if debt.runtime_pending == true then
 		restore_runtime("Backend runtime rollback")
-		if lost_ownership() then return false end
+		if not owns_backend_debt(debt) then return false end
 	end
 	if debt.persistence_pending == true then
 		debt.state.llm_backend = debt.previous_state
 		local committed = invoke_backend_boundary(
 			"Backend preference rollback", debt.save_prefs)
-		if lost_ownership() then return false end
+		if not owns_backend_debt(debt) then return false end
 		if committed then
 			debt.persistence_pending = false
 		else
@@ -146,13 +130,13 @@ local function restore_backend_transition(debt)
 		end
 		debt.state.llm_backend = debt.previous_state
 		restore_runtime("Backend post-preference runtime reassertion")
-		if lost_ownership() then return false end
+		if not owns_backend_debt(debt) then return false end
 	end
 	if debt.backend_label_pending == true then
 		local committed = invoke_backend_boundary(
 			"Backend label rollback", debt.set_backend_label,
 			debt.previous_backend_label)
-		if lost_ownership() then return false end
+		if not owns_backend_debt(debt) then return false end
 		if committed then
 			debt.backend_label_pending = false
 		else
@@ -162,29 +146,24 @@ local function restore_backend_transition(debt)
 	if debt.menu_pending == true then
 		local committed = invoke_backend_boundary(
 			"Backend menu rollback", debt.update_menu)
-		if lost_ownership() then return false end
+		if not owns_backend_debt(debt) then return false end
 		if committed then
 			debt.menu_pending = false
 		else
 			failures[#failures + 1] = "menu"
 		end
 	end
-	if lost_ownership() then return false end
 	debt.state.llm_backend = debt.previous_state
-	if runtime_failed then debt.runtime_pending = true end
 
-	if #failures > 0 or debt.runtime_pending == true
-		or debt.persistence_pending == true
-		or debt.backend_label_pending == true
-		or debt.menu_pending == true then
-		_backend_recovery_debt = debt
+	-- Every refused step above keeps its own part of the debt pending
+	if debt.runtime_pending == true or debt.persistence_pending == true
+		or debt.backend_label_pending == true or debt.menu_pending == true then
 		debt.settlement_active = false
 		Logger.error(LOG, "Backend rollback remains unsettled at: %s.",
 			table.concat(failures, ", "))
 		return false
 	end
-	if owns_backend_debt(debt) then _backend_recovery_debt = nil end
-	debt.settlement_active = false
+	_backend_recovery_debt = nil
 	return true
 end
 
@@ -201,27 +180,16 @@ local function settle_backend_recovery()
 	return restore_backend_transition(_backend_recovery_debt)
 end
 
---- Acquires a new publication attempt after any older debt settles. A callback
---- that reenters during settlement may itself acquire the slot; the generation
---- check then fences this stale caller before it can publish anything.
---- @return integer|nil token
+--- Acquires a new publication attempt once any older debt has settled.
+--- @return table|nil token Identity of the attempt; nil when it is refused.
 local function acquire_backend_attempt()
 	if _backend_boundary_depth > 0 then
 		Logger.warn(LOG, "Refusing a reentrant backend selection inside a boundary.")
 		return nil
 	end
-	local observed_generation = _backend_action_generation
 	if not settle_backend_recovery() then return nil end
-	if observed_generation ~= _backend_action_generation then return nil end
-	_backend_action_generation = _backend_action_generation + 1
-	return _backend_action_generation
-end
-
---- Returns whether a caller still owns the active publication generation.
---- @param token integer
---- @return boolean current
-local function owns_backend_attempt(token)
-	return token == _backend_action_generation
+	_backend_attempt = {}
+	return _backend_attempt
 end
 
 --- Returns whether the current machine has Apple Silicon.
@@ -242,12 +210,18 @@ local function is_apple_silicon()
 			_is_apple_silicon = info == "arm64"
 		else
 			local ok, out = pcall(function() return hs.execute("/usr/bin/uname -m") end)
-			_is_apple_silicon = ok and (out or ""):find("arm64") ~= nil
+			_is_apple_silicon = ok and type(out) == "string" and out:find("arm64") ~= nil
 		end
 	end
 	return _is_apple_silicon
 end
 M.is_apple_silicon = is_apple_silicon
+
+-- The log label and the install offer's entry of each backend with a local runtime
+local RUNTIME_SELECTIONS = {
+	mlx = { label = "MLX runtime selection", entry = "select_mlx" },
+	ollama = { label = "Ollama runtime selection", entry = "select_ollama" },
+}
 
 --- Starts the runtime of the backend the user just selected. This is the
 --- menu's only install path: an installed runtime is reused, and a missing one
@@ -255,21 +229,15 @@ M.is_apple_silicon = is_apple_silicon
 --- runtime is missing goes through switch_after_install() instead.
 --- @param backend string Either "mlx" or "ollama".
 local function check_backend_deps(backend)
-	if backend == "mlx" then
-		return invoke_backend_boundary(
-			"MLX runtime selection", runtime_install_offer.select_mlx)
-	elseif backend == "ollama" then
-		return invoke_backend_boundary(
-			"Ollama runtime selection", runtime_install_offer.select_ollama)
-	end
-	return false
+	local selection = RUNTIME_SELECTIONS[backend]
+	return invoke_backend_boundary(selection.label, runtime_install_offer[selection.entry])
 end
 
 --- Claims the newest backend selection, fencing any older deferred switch.
---- @return integer generation
+--- @return table selection Token of this exact selection.
 local function claim_runtime_selection()
-	_runtime_selection_generation = _runtime_selection_generation + 1
-	return _runtime_selection_generation
+	_runtime_selection = {}
+	return _runtime_selection
 end
 
 --- Installs a missing runtime first and switches the backend only after the
@@ -284,7 +252,7 @@ end
 ---   would refuse a nested check.
 --- @return boolean accepted True when the install (or its offer) was accepted.
 local function switch_after_install(backend, select_runtime, switch)
-	local generation = claim_runtime_selection()
+	local selection = claim_runtime_selection()
 	local dispatching = true
 	local early_result = nil
 	local function on_installed(ok)
@@ -292,7 +260,7 @@ local function switch_after_install(backend, select_runtime, switch)
 			early_result = ok == true
 			return true
 		end
-		if generation ~= _runtime_selection_generation then
+		if selection ~= _runtime_selection then
 			Logger.info(LOG, "The %s runtime settled after a newer backend selection; not switching.",
 				tostring(backend))
 			return false
@@ -381,7 +349,7 @@ function M.build(ctx)
 	end
 
 	local function transition_is_current(token, debt)
-		return owns_backend_attempt(token) and owns_backend_debt(debt)
+		return token == _backend_attempt and owns_backend_debt(debt)
 	end
 
 	local backend_runtime_label = M.runtime_label
@@ -408,31 +376,30 @@ function M.build(ctx)
 		return invoke_backend_boundary("Backend menu publication", update_menu)
 	end
 
+	--- Names the model a backend selects, or nil when it cannot be resolved.
 	local function resolve_backend_model(model_name)
 		if type(get_display_model_name) ~= "function" then
 			Logger.error(LOG, "Backend model identity resolver is unavailable.")
-			return false, nil
+			return nil
 		end
 		local ok, display_name = run_backend_boundary(
 			get_display_model_name, model_name)
 		if not ok or type(display_name) ~= "string" then
 			Logger.error(LOG, "Backend model identity resolution was refused: %s.",
 				tostring(display_name))
-			return false, nil
+			return nil
 		end
-		return true, display_name
+		return display_name
 	end
 
 	--- Acquires the core identity before any state, preference, or health
 	--- publication. The returned debt remains the only authority to compensate.
-	local function begin_runtime_transition(target_backend, token)
+	local function begin_runtime_transition(target_backend)
 		local previous_backend = state.llm_backend
-		local runtime_ok, previous_runtime = read_runtime_backend()
-		if not owns_backend_attempt(token) then return nil end
-		if not runtime_ok then return nil end
+		local previous_runtime = read_runtime_backend()
+		if previous_runtime == nil then return nil end
 		local preflight_ok = invoke_backend_boundary(
 			"Backend preference preflight", save_prefs)
-		if not owns_backend_attempt(token) then return nil end
 		if not preflight_ok then
 			state.llm_backend = previous_backend
 			return nil
@@ -443,16 +410,13 @@ function M.build(ctx)
 			state = state,
 			previous_state = previous_backend,
 			previous_runtime = previous_runtime,
-			runtime_touched = true,
 			runtime_pending = true,
 			persistence_pending = false,
 			save_prefs = save_prefs,
-			token = token,
 		}
 		_backend_recovery_debt = debt
 		local runtime_committed = invoke_backend_boundary(
 			"Backend runtime publication", llm_mod.set_backend, target_backend)
-		if not transition_is_current(token, debt) then return nil end
 		if not runtime_committed then
 			restore_backend_transition(debt)
 			return nil
@@ -462,7 +426,6 @@ function M.build(ctx)
 
 	--- Publishes the state and preferences for an already acquired core identity.
 	local function finish_backend_transition(target_backend, token, debt, on_committed)
-		if not transition_is_current(token, debt) then return false end
 		state.llm_backend = target_backend
 		debt.persistence_pending = true
 		local persistence_committed = invoke_backend_boundary(
@@ -472,34 +435,22 @@ function M.build(ctx)
 			restore_backend_transition(debt)
 			return false
 		end
-		debt.persistence_pending = false
 
-		local current_ok, current_runtime = read_runtime_backend()
+		local current_runtime = read_runtime_backend()
 		if not transition_is_current(token, debt) then return false end
-		if current_ok ~= true or current_runtime ~= target_backend
-			or state.llm_backend ~= target_backend then
-			debt.persistence_pending = true
+		if current_runtime ~= target_backend or state.llm_backend ~= target_backend then
 			restore_backend_transition(debt)
 			return false
 		end
 		local health_invalidated = invalidate_llm_health()
 		if not transition_is_current(token, debt) then return false end
 		if not health_invalidated then
-			debt.persistence_pending = true
 			restore_backend_transition(debt)
 			return false
 		end
-		current_ok, current_runtime = read_runtime_backend()
+		current_runtime = read_runtime_backend()
 		if not transition_is_current(token, debt) then return false end
-		if current_ok ~= true or current_runtime ~= target_backend
-			or state.llm_backend ~= target_backend then
-			debt.persistence_pending = true
-			restore_backend_transition(debt)
-			return false
-		end
-		if type(on_committed) ~= "function" then
-			Logger.error(LOG, "Backend successor transaction is unavailable.")
-			debt.persistence_pending = true
+		if current_runtime ~= target_backend or state.llm_backend ~= target_backend then
 			restore_backend_transition(debt)
 			return false
 		end
@@ -507,19 +458,17 @@ function M.build(ctx)
 			"Backend successor transaction", on_committed, debt)
 		if not transition_is_current(token, debt) then return false end
 		if not successor_committed then
-			debt.persistence_pending = true
 			restore_backend_transition(debt)
 			return false
 		end
-		debt.runtime_pending = false
-		if owns_backend_debt(debt) then _backend_recovery_debt = nil end
+		_backend_recovery_debt = nil
 		return true
 	end
 
 	local function publish_backend(target_backend, on_committed)
 		local token = acquire_backend_attempt()
 		if token == nil then return false end
-		local debt = begin_runtime_transition(target_backend, token)
+		local debt = begin_runtime_transition(target_backend)
 		if debt == nil then return false end
 		return finish_backend_transition(target_backend, token, debt, on_committed)
 	end
@@ -530,7 +479,7 @@ function M.build(ctx)
 	local function leave_mlx(target_backend, on_committed)
 		local token = acquire_backend_attempt()
 		if token == nil then return false end
-		local debt = begin_runtime_transition(target_backend, token)
+		local debt = begin_runtime_transition(target_backend)
 		if debt == nil then return false end
 		if type(models_mgr.stop_mlx_server_if_needed) ~= "function" then
 			Logger.error(LOG, "Cannot switch MLX to %s: exact stop primitive is unavailable.",
@@ -538,15 +487,12 @@ function M.build(ctx)
 			restore_backend_transition(debt)
 			return false
 		end
-		_backend_transition_generation = _backend_transition_generation + 1
-		local generation = _backend_transition_generation
 		local stop_returned = false
 		local terminal_buffered = false
 		local terminal_result = nil
 		debt.stop_pending = true
 
 		local function finish_terminal()
-			if generation ~= _backend_transition_generation then return false end
 			if not transition_is_current(token, debt) then return false end
 			debt.stop_pending = false
 			Logger.debug(LOG, "MLX server cleanup proved before %s publication.",
@@ -568,10 +514,9 @@ function M.build(ctx)
 			end, { kind = "backend" })
 		end)
 		stop_returned = true
-		if not transition_is_current(token, debt) then return false end
 		if not ok_stop or accepted ~= true then
 			Logger.error(LOG, "Cannot switch MLX to %s: stop signal was refused (%s).",
-				tostring(target_backend), tostring(ok_stop and accepted or accepted))
+				tostring(target_backend), tostring(accepted))
 			if terminal_buffered then return finish_terminal() end
 			debt.stop_pending = false
 			restore_backend_transition(debt)
@@ -617,9 +562,9 @@ function M.build(ctx)
 						return false
 					end
 					if not publish_backend_label(debt, "mlx") then return false end
-					local model_ok, target_model = resolve_backend_model(
+					local target_model = resolve_backend_model(
 						state.llm_model_mlx or llm_mod.DEFAULT_STATE.llm_model_mlx or "")
-					if not model_ok then return false end
+					if target_model == nil then return false end
 					if target_model ~= "" then
 						if not invoke_backend_boundary(
 							"MLX model successor", switch_model, target_model) then
@@ -671,9 +616,9 @@ function M.build(ctx)
 						return false
 					end
 					if not publish_backend_label(debt, "ollama") then return false end
-					local model_ok, target_model = resolve_backend_model(
+					local target_model = resolve_backend_model(
 						state.llm_model_ollama or llm_mod.DEFAULT_STATE.llm_model_ollama or "")
-					if not model_ok then return false end
+					if target_model == nil then return false end
 					if target_model ~= "" then
 						if not invoke_backend_boundary(
 							"Ollama model successor", switch_model, target_model) then
@@ -729,38 +674,36 @@ function M.build(ctx)
 			end
 			return nil
 		end
-		if state.llm_backend ~= "api" then
-			Logger.info(LOG, "Activating remote API backend…")
-			local function finish_api_switch(debt)
-				if not publish_backend_label(debt, "api") then return false end
-				if not invoke_backend_boundary(
-					"API entries reload", llm_mod.load_api_entries) then
-					return false
-				end
-				if not publish_backend_menu(debt) then return false end
-				if not invoke_backend_boundary(
-					"API backend warmup", WarmupCtrl and WarmupCtrl.warmup,
-					"api_backend_switch") then
-					return false
-				end
-				-- The old local server is expendable only after every exact target
-				-- successor has committed.
-				if state.llm_enabled ~= false then
-					local ApiOllama = require("ai.engine.api.ollama")
-					if not invoke_backend_boundary("Owned Ollama retirement", ApiOllama.stop_owned_server) then
-						Logger.warn(LOG, "The prior owned Ollama daemon retains retirement debt.")
-					end
-				end
-				if type(on_committed) == "function" then
-					invoke_backend_boundary("API backend successor", on_committed)
-				end
-				return true
+		Logger.info(LOG, "Activating remote API backend…")
+		local function finish_api_switch(debt)
+			if not publish_backend_label(debt, "api") then return false end
+			if not invoke_backend_boundary(
+				"API entries reload", llm_mod.load_api_entries) then
+				return false
 			end
-			if state.llm_backend == "mlx" then
-				return leave_mlx("api", finish_api_switch)
+			if not publish_backend_menu(debt) then return false end
+			if not invoke_backend_boundary(
+				"API backend warmup", WarmupCtrl and WarmupCtrl.warmup,
+				"api_backend_switch") then
+				return false
 			end
-			return publish_backend("api", finish_api_switch)
+			-- The old local server is expendable only after every exact target
+			-- successor has committed.
+			if state.llm_enabled ~= false then
+				local ApiOllama = require("ai.engine.api.ollama")
+				if not invoke_backend_boundary("Owned Ollama retirement", ApiOllama.stop_owned_server) then
+					Logger.warn(LOG, "The prior owned Ollama daemon retains retirement debt.")
+				end
+			end
+			if type(on_committed) == "function" then
+				invoke_backend_boundary("API backend successor", on_committed)
+			end
+			return true
 		end
+		if state.llm_backend == "mlx" then
+			return leave_mlx("api", finish_api_switch)
+		end
+		return publish_backend("api", finish_api_switch)
 	end
 	table.insert(rows, {
 		label    = BackendLabels.option("api"),
