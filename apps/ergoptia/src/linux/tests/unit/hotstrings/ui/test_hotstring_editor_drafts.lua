@@ -7,7 +7,8 @@
 ---
 --- ROOT CAUSE ENCODED: the page drops the draft a form completes as soon as it
 --- has sent the save, without waiting for the answer, so a refused save left
---- neither the hotstring nor its draft.
+--- neither the hotstring nor its draft. A drafts file that could not be written
+--- was only logged, while the page had already closed the form.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -131,6 +132,18 @@ helpers.describe("hotstring editor: a draft and a refused save", function()
 			world.store = "not json"
 			world.send("store_write", { content = store({}) })
 			helpers.assert_eq(world.store, store({}))
+		end)
+	end)
+end)
+
+helpers.describe("hotstring editor: a drafts file that cannot be written", function()
+	helpers.it("tells the user in the window", function()
+		with_drafts(function(world)
+			world.send("store_write", { content = store({}) })
+			helpers.assert_eq(world.alerts, 0)
+			world.refuse_store = true
+			world.send("store_write", { content = store({}) })
+			helpers.assert_eq(world.alerts, 1)
 		end)
 	end)
 end)

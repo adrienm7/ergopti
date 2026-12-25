@@ -19,6 +19,7 @@ local LOG = "bridge.hsEditor"
 --- @param host table { push = function(name, payload) -> boolean: calls the page,
 ---   personal_path = function() -> string|nil: the personal hotstrings file,
 ---   save_refused = function() -> boolean: whether the page's last save was,
+---   store_failed = function(): tells the user their drafts were not written,
 ---   save_title = function() -> string: the save dialog's title }
 --- @return table ports
 function M.new(host)
@@ -51,8 +52,12 @@ function M.new(host)
 				local FileSystem = require("core.fs.adapters.file_system")
 				local content, status = FileSystem.read_with_status(target)
 				if status == "ok" and host.save_refused() then text = EditorRequests.keep_drafts(content, text) end
-				return FileSystem.write_if_unchanged(target, text, { status = status, content = content }) == true
+				if FileSystem.write_if_unchanged(target, text, { status = status, content = content }) == true then
+					return true
+				end
 			end
+			-- The page has closed its form and lists the draft already.
+			host.store_failed()
 			return false
 		end,
 	}
