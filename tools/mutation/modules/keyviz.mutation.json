@@ -1,0 +1,149 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{keyviz}/src/**/*.js",
+				"{layouts}/src/**/*.js",
+				"{format}/src/**/*.js",
+				"!**/_generated/**"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{keyviz}/src/common/action_legend.js",
+			"source": "const char = /\\p{Script=Hangul}/u.test(composed) ? composed : composed.normalize('NFD')[0];",
+			"original": "/\\p{Script=Hangul}/u.test(composed)",
+			"replacement": "false",
+			"reason": "Every non-mark Hangul code point has a Hangul first code point under NFD (checked over all of Unicode), which no earlier width class matches, so it gets the same 0.92 either way."
+		},
+		{
+			"file": "{keyviz}/src/common/action_legend.js",
+			"source": "const char = /\\p{Script=Hangul}/u.test(composed) ? composed : composed.normalize('NFD')[0];",
+			"original": "/\\p{Script=Hangul}/u",
+			"replacement": "/(?!)/",
+			"reason": "Every non-mark Hangul code point has a Hangul first code point under NFD (checked over all of Unicode), which no earlier width class matches, so it gets the same 0.92 either way."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/build.js",
+			"source": "const owner = key.code !== undefined ? FINGER_OF.get(key.code) : undefined;",
+			"original": "key.code !== undefined",
+			"replacement": "true",
+			"reason": "FINGER_OF holds no undefined key, so get(undefined) returns the same undefined as the guarded branch."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/build.js",
+			"source": "if (key.bottom) Object.freeze(key.bottom);",
+			"original": "key.bottom",
+			"replacement": "true",
+			"reason": "Object.freeze(undefined) returns undefined without error, so freezing a missing bottom legend does nothing."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/ergonomic.js",
+			"source": "dy: ERGODOX_STAGGER[0],",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the built geometry is identical."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/ergonomic.js",
+			"source": "left.push({ id: 'L_B0', x: 0.5, y: 4 + ERGODOX_STAGGER[0], hand: 'left', finger: 'pinky' });",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the built geometry is identical."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/ergonomic.js",
+			"source": "right.push({ id: 'R_B0', x: 17, y: 4 + ERGODOX_STAGGER[0], hand: 'right', finger: 'pinky' });",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the built geometry is identical."
+		},
+		{
+			"file": "{keyviz}/src/common/geometry.js",
+			"source": "for (let i = 0; i < flat.length; i++)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At i === flat.length the inner loop starts at length + 1 and never runs, so flat[i] is never read."
+		},
+		{
+			"file": "{keyviz}/src/common/keylayout.js",
+			"source": "return { closing, name: name[0], attrs, selfClosing, next: position + 1 };",
+			"original": "+",
+			"replacement": "-",
+			"reason": "next only starts the following search for '<'; one or two characters before '>' belong to this tag (name, space, quote, slash), never a '<', so the same tag is found next."
+		},
+		{
+			"file": "{keyviz}/src/common/keylayout.js",
+			"source": "const match = /^<\\/?([A-Za-z][A-Za-z0-9]*)[\\s/>]/.exec(text.slice(at, at + 64));",
+			"original": "64",
+			"replacement": "65",
+			"reason": "Only walked element names (at most about a dozen characters) can answer true, and their match ends far before 64, so one more character changes no answer."
+		},
+		{
+			"file": "{keyviz}/src/common/keylayout.js",
+			"source": "if (actions.has(attrs.id)) action = { whens: new Map(), discarded: true };",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The discarded flag is never read: the duplicate action object is not stored in the actions map, so its value changes nothing."
+		},
+		{
+			"file": "{keyviz}/src/common/layers.js",
+			"source": "if (VIEWS.includes(layer)) return [];",
+			"original": "VIEWS.includes(layer)",
+			"replacement": "false",
+			"reason": "For 'all' and 'base' the following split and COMBINING filter already return an empty list, the same as the early return."
+		},
+		{
+			"file": "{keyviz}/src/common/layers.js",
+			"source": "if (next.layer === 'all' && state.layer === 'base') next = { ...next, layer: 'base' };",
+			"original": "next.layer === 'all' && state.layer === 'base'",
+			"replacement": "false",
+			"reason": "The branch is unreachable: a state on layer 'base' has no latched modifier, so the clicked modifier is switched on and the next layer is never 'all' (nor can state.layer be '' when it is)."
+		},
+		{
+			"file": "{keyviz}/src/common/layers.js",
+			"source": "if (next.layer === 'all' && state.layer === 'base') next = { ...next, layer: 'base' };",
+			"original": "'all'",
+			"replacement": "''",
+			"reason": "The branch is unreachable: a state on layer 'base' has no latched modifier, so the clicked modifier is switched on and the next layer is never 'all' (nor can state.layer be '' when it is)."
+		},
+		{
+			"file": "{keyviz}/src/common/layers.js",
+			"source": "if (next.layer === 'all' && state.layer === 'base') next = { ...next, layer: 'base' };",
+			"original": "'base'",
+			"replacement": "''",
+			"reason": "The branch is unreachable: a state on layer 'base' has no latched modifier, so the clicked modifier is switched on and the next layer is never 'all' (nor can state.layer be '' when it is)."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return point === undefined ? '' : String.fromCodePoint(point);",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Only empty text reaches this branch; its one caller compares the result with the text and returns '' both for '' and for a different string."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "if (mac === undefined || index === undefined) return '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The only caller has already refused a code without a mac keycode and passes ctrl, alt or win, whose levels compileLevels always sets, so the branch is unreachable."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return { char: null, emulated: false };",
+			"original": "{ char: null, emulated: false }",
+			"replacement": "undefined",
+			"reason": "chordChar is private and decide calls it only with a modifier held and a code in macCodes, so this first refusal is unreachable."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return { char: null, emulated: false };",
+			"original": "false",
+			"replacement": "true",
+			"reason": "chordChar is private and decide calls it only with a modifier held and a code in macCodes, so this first refusal is unreachable."
+		}
+	]
+}
