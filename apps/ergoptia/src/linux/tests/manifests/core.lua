@@ -217,6 +217,7 @@ return {
 	"tests.unit.core.ui.webview.window.test_window_reentry",
 	"tests.unit.core.ui.webview.window.test_window_unavailable_answers",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_commands",
+	"tests.unit.platform.input.synthetic_input.test_clipboard_edges",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_paste",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_selection",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_stage",
