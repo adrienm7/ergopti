@@ -19,9 +19,10 @@
 			"mutate": ["{ergoptia.shared}/layouts/**/*.lua", "{ergoptia.macos}/layouts/**/*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/layouts/**/*.lua",
-				"{ergoptia.macos}/tests/unit/keyboard/engine/**/*.lua",
+				"{ergoptia.macos}/tests/unit/keyboard/engine/layout/*.lua",
 				"{ergoptia.macos}/tests/unit/platform/input/keyboard/**/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/**/*.lua",
+				"!{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/test_karabiner_*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/about/test_quit_layout.lua",
 				"{ergoptia.macos}/tests/unit/core/ui/editors/**/*.lua"
 			]
