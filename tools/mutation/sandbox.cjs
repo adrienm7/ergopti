@@ -36,6 +36,15 @@ function treeFiles() {
 	]).filter((file) => fs.existsSync(path.join(REPO_ROOT, file)));
 }
 
+/** Removes the copies. A child still writing there must not cost the report of a whole run. */
+function removeSandboxes(base) {
+	try {
+		fs.rmSync(base, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 });
+	} catch (error) {
+		console.warn(`The sandboxes stay in ${base}: ${error.message}`);
+	}
+}
+
 /**
  * Copies the working tree once per worker.
  * @param {number} count Workers.
@@ -67,7 +76,7 @@ function openSandboxes(count, files) {
 		if (fs.existsSync(modules)) fs.symlinkSync(modules, path.join(root, 'node_modules'));
 		roots.push(root);
 	}
-	return { roots, dispose: () => fs.rmSync(base, { recursive: true, force: true }) };
+	return { roots, dispose: () => removeSandboxes(base) };
 }
 
 /**
