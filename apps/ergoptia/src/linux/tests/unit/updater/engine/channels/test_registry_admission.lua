@@ -210,13 +210,17 @@ helpers.describe("update channel registry admission", function()
 		helpers.assert_eq(called, false)
 		helpers.assert_true(reason:find("test_registry_admission%.lua:%d+: pick_latest_with needs a carries predicate") ~= nil,
 			"the error points at the caller: " .. reason)
+		called, reason = pcall(function() loaded.newer_elsewhere({}, "main", "v1.0.0", "carries") end)
+		helpers.assert_eq(called, false)
+		helpers.assert_true(reason:find(
+			"test_registry_admission%.lua:%d+: newer_elsewhere's carries must be a predicate") ~= nil, reason)
 	end)
 
 	helpers.it("(channel-registry) loading the shared file names why it failed", function()
 		local valid = registry({ channel("main") })
 		local function load(path, raw, decoded, decode_err)
 			return pcall(Channels.load_shared, path,
-				function(asked) return asked == "registry.json" and raw or nil end,
+				function(asked) return asked ~= "missing.json" and raw or nil end,
 				function(text)
 					helpers.assert_eq(text, raw)
 					return decoded, decode_err

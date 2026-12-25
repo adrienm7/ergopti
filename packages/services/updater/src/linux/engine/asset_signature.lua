@@ -182,7 +182,6 @@ function M.evaluate(policy, asset, signature_base64)
 	if not record then return policy.enforcement == "required" and "refused" or "not_enforced", why end
 	if policy.enforcement == "off" then
 		if policy.public_key_spki_base64 == "" then return "not_enforced", "policy_off" end
-		if signature_base64 == nil then return "not_enforced", M.REFUSALS.no_signature end
 		-- A published signature is still checked when a key exists, and a failure
 		-- is reported although it does not stop the update while the policy is off.
 		local ok, reason = M.verify(policy.public_key_spki_base64, record, signature_base64)
