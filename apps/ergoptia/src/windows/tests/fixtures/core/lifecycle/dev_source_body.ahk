@@ -14,6 +14,8 @@
 #Warn VarUnset, Off
 #Include ..\stand_ins\stories.ahk
 
+; Where the driver lies in a clone, and what it shares there, as this file tells it.
+global Windows := RegExReplace(A_LineFile, "i)^.*(\\apps\\[^\\]+\\src\\windows)\\.*$", "$1"), Common := StrReplace(Windows, "\windows", "\_shared")
 global Home := A_Args[2], _SharedDir := Home . "\shared", Clock := 1000
 Updater_IsLocalSource() => Story.Ask("local", 1)
 TimingsGet(Section, Key) => Map("dev_source_bulk_threshold", 2, "dev_source_bulk_settle_ms", 500, "dev_source_git_hold_report_ms", 700)[Key]
@@ -24,7 +26,7 @@ FSChangeNotificationClose(Notice) => Story.Ask("unwatch", 1, Notice)
 #Include ..\..\..\..\core\logger\engine\tick_count.ahk
 #Include ..\..\..\..\core\text\engine\json.ahk
 #Include ..\..\..\..\core\lifecycle\engine\dev_source.ahk
-Tidy(Text) => RegExReplace(StrReplace(Text, Home, "HOME"), "Win32 \d+", "Win32 N")
+Tidy(Text) => RegExReplace(StrReplace(StrReplace(Text, Home, "HOME"), Windows, "\DRIVER"), "Win32 \d+", "Win32 N")
 Story.Tidy := Tidy
 
 Put(Path, Text := "x") {
@@ -45,9 +47,8 @@ Run(Label, Work, Said := 0, Every := false) => Every ? Story.Each(Label, () => G
 Named(Text) => (Put("shared\core\text\data\identifiers.json", Text), DevSource_EnvironmentName(_SharedDir))
 for Name, Text in Map("whole", '{"dev_source":{"environment":"DEV"}}', "empty", '{"dev_source":{"environment":""}}', "a number", '{"dev_source":{"environment":5}}', "absent", "{}")
 	Run("name, " . Name, Named.Bind(Text))
-Windows := "\apps\ergoptia\src\windows"
-Clone(Marker := ".git\HEAD", Declared := true) => (Drop("clone"), Marker == "" ? 0 : Put("clone\" . Marker), Declared ? Put("clone\apps\ergoptia\src\_shared\core\text\data\identifiers.json") : DirCreate(Home . "\clone\apps\ergoptia\src\_shared"), Home . "\clone")
-Run("clone, installed", () => DevSource_ResolveRoot("C:\a", "C:\b", false)), Run("clone, derived", () => DevSource_ResolveRoot("", Clone() . Windows, true)), Run("clone, derived in slashes", () => DevSource_ResolveRoot("", StrReplace(Clone() . Windows, "\", "/"), true)), Run("clone, derived in capitals", () => DevSource_DeriveRoot(Clone() . StrUpper(Windows))), Run("clone, elsewhere", () => DevSource_DeriveRoot(Clone() . "\apps")), Run("clone, without Git", () => DevSource_DeriveRoot(Clone("") . Windows)), Run("clone, without its shared folder", () => DevSource_DeriveRoot(Clone(, false) . Windows)), Run("clone, its declaration a folder", () => (Root := Clone(, false), DirCreate(Root . "\apps\ergoptia\src\_shared\core\text\data\identifiers.json"), DevSource_DeriveRoot(Root . Windows)))
+Clone(Marker := ".git\HEAD", Declared := true) => (Drop("clone"), Marker == "" ? 0 : Put("clone\" . Marker), Declared ? Put("clone" . Common . "\core\text\data\identifiers.json") : DirCreate(Home . "\clone" . Common), Home . "\clone")
+Run("clone, installed", () => DevSource_ResolveRoot("C:\a", "C:\b", false)), Run("clone, derived", () => DevSource_ResolveRoot("", Clone() . Windows, true)), Run("clone, derived in slashes", () => DevSource_ResolveRoot("", StrReplace(Clone() . Windows, "\", "/"), true)), Run("clone, derived in capitals", () => DevSource_DeriveRoot(Clone() . StrUpper(Windows))), Run("clone, elsewhere", () => DevSource_DeriveRoot(Clone() . "\apps")), Run("clone, without Git", () => DevSource_DeriveRoot(Clone("") . Windows)), Run("clone, without its shared folder", () => DevSource_DeriveRoot(Clone(, false) . Windows)), Run("clone, its declaration a folder", () => (Root := Clone(, false), DirCreate(Root . Common . "\core\text\data\identifiers.json"), DevSource_DeriveRoot(Root . Windows)))
 for Name, Pair in Map("named", ["C:\dev", "C:\dev"], "named in slashes", ["C:/dev", "C:/dev"], "named in another case", ["c:\DEV", "C:\dev"], "named on a server", ["\\host\dev", "\\host\dev"], "named by a drive", ["C:\", "C:"], "named with an end", ["C:\dev\", "C:\dev"], "named beside", ["dev", "dev"], "named by one slash", ["\dev", "\dev"], "named elsewhere", ["C:\dev", "C:\other"])
 	Run("clone, " . Name, DevSource_ResolveRoot.Bind(Pair[1], Pair[2] . Windows, true))
 Run("origin of none", () => DevSource_RootOrigin("", "x")), Run("origin named", () => DevSource_RootOrigin("r", "x")), Run("origin derived", () => DevSource_RootOrigin("r", ""))

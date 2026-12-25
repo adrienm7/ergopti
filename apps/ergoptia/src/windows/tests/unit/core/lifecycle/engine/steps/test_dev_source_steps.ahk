@@ -38,7 +38,7 @@ __DSS_Clone() {
 		"clone, named beside", "raised ValueError The developer root is not a plain absolute clone path: dev |",
 		"clone, named by a drive", "raised ValueError The developer root is not a plain absolute clone path: C:\ |",
 		"clone, named by one slash", "raised ValueError The developer root is not a plain absolute clone path: \dev |",
-		"clone, named elsewhere", "raised ValueError The developer root names the clone C:\dev, but this driver runs from C:\other\apps\ergoptia\src\windows |",
+		"clone, named elsewhere", "raised ValueError The developer root names the clone C:\dev, but this driver runs from C:\other\DRIVER |",
 		"clone, named in another case", "c:\DEV |",
 		"clone, named in slashes", "C:\dev |",
 		"clone, named on a server", "\\host\dev |",
