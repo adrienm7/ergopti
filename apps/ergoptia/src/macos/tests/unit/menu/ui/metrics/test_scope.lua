@@ -14,7 +14,7 @@ local function clone(value)
 end
 
 local function fixture(demoted)
-	local original = '[metrics]\nenabled = true\nprivate_filter_enabled = false\nencrypt = true\nwpm_widget_colors = false\nfuture = { keep = 9 }\nshortcut = { mods = ["cmd"], key = "m", future = 7 } # legacy typing\napps_shortcut = "unsupported" # legacy apps\n[llm]\nenabled = true\napi_key = "untouched"\n'
+	local original = '[metrics]\nenabled = true\nprivate_filter_enabled = false\nwpm_widget_colors = false\nfuture = { keep = 9 }\nshortcut = { mods = ["cmd"], key = "m", future = 7 } # legacy typing\napps_shortcut = "unsupported" # legacy apps\n[llm]\nenabled = true\napi_key = "untouched"\n'
 	local files, control, writes = { config = original, history = "private historical bytes" }, {}, 0
 	local adapter = {
 		read_with_status = function(path) return files[path], files[path] and "ok" or "absent" end,
@@ -37,10 +37,10 @@ local function fixture(demoted)
 		state[Preferences.flat_key_for(path)] = clone(Manifest.default_for(path))
 	end
 	state.keystats_enabled, state.keystats_private_filter_enabled = not demoted, false
-	state.keystats_encrypt, state.keystats_float_colors = true, false
+	state.keystats_float_colors = false
 	local demotions = require("menu.ui.transactions.session_demotions").new()
 	if demoted then demotions.record({ feature = "metrics", key = MetricsState.ENABLED, persisted = true, demoted = false }) end
-	local native = { enabled = not demoted, options = { encrypt = true }, cipher_enabled = true,
+	local native = { enabled = not demoted, options = {},
 		disabled_apps = {}, private_filter_enabled = false, secure_field_filter_enabled = true,
 		system_auth_filter_enabled = true }
 	local core, starts = {}, 0

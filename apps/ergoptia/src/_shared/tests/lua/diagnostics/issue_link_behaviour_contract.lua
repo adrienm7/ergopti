@@ -125,7 +125,7 @@ local function budget_cases(helpers, IssueLink, url_of)
 			helpers.assert_eq(url_of(limits, { one = "abcdefgh" }), BASE .. "&one=a%20")
 		end)
 
-		helpers.it("gives each budget only its own excess when a marker weighs them differently", function()
+		helpers.it("gives each budget its own room when a marker weighs them differently", function()
 			-- A space takes 3 bytes and 5 in the redirect; the letters of a marker take the same in both
 			local function cut(value, marker, url_slack, redirect_slack)
 				local whole = BASE .. "&one=" .. IssueLink.percent_encode(value)
@@ -134,9 +134,12 @@ local function budget_cases(helpers, IssueLink, url_of)
 					max_redirect_bytes = #LOGIN + #whole + 2 * reserved + redirect_slack }, { one = value })
 			end
 			helpers.assert_eq(cut("b ", "xyz", 0, -1), BASE .. "&one=bxyz")
-			helpers.assert_eq(cut("bc ", "wxyz", 1, -1), BASE .. "&one=bwxyz")
+			helpers.assert_eq(cut("bc ", "wxyz", 0, -1), BASE .. "&one=bwxyz")
+			-- The byte the URL budget has left holds one more letter
+			helpers.assert_eq(cut("bc ", "wxyz", 1, -1), BASE .. "&one=bcwxyz")
 			helpers.assert_eq(cut("baaaaa", " ", -2, 0), BASE .. "&one=b%20")
-			helpers.assert_eq(cut("bcaaaa", " ", -1, 1), BASE .. "&one=b%20")
+			helpers.assert_eq(cut("bcaaaa", " ", -2, 1), BASE .. "&one=b%20")
+			helpers.assert_eq(cut("bcaaaa", " ", -1, 1), BASE .. "&one=bc%20")
 		end)
 
 		helpers.it("drops one field after another until the address fits", function()

@@ -209,6 +209,11 @@ end
 local SyntheticInput     = require("platform.input.synthetic_input")
 local AccessibilityPermission = require("onboarding.adapters.accessibility_permission")
 local AccessibilityWait       = require("onboarding.engine.accessibility_wait")
+local AccessibilityMonitor    = require("onboarding.engine.accessibility_monitor")
+local EventTapGate            = require("keyboard.adapters.event_tap_gate")
+-- Settled before the first module that starts an event tap as it loads: without
+-- the permission every tap waits at the gate, and the rest of the boot goes on.
+if AccessibilityPermission.is_trusted() == false then EventTapGate.close("not granted at start") end
 local LOG                = "init"
 
 -- Single source of truth (F-LOW-11): ke_lifecycle.lua owns and exports this
@@ -1570,8 +1575,8 @@ local function accessibility_install_identity()
 end
 
 --- Calls on_reopen each time the user opens ErgoptiPlus again during the wait.
---- There is no menu yet and the launcher has no window, so without this a
---- closed dialog could not come back. A refusal only costs that shortcut.
+--- The launcher has no window: opening the app again is what a user who closed
+--- the steps tries first. A refusal only costs that shortcut.
 --- @param on_reopen function Called on each reopen.
 --- @return function|nil stop Stops watching; nil when refused.
 --- @return string|nil detail Exact refusal when stop is nil.
@@ -1619,19 +1624,13 @@ do
 	if not engine_noticed then Logger.error(LOG, "The renamed engine's permission notice failed: %s", tostring(engine_result))
 	elseif engine_result == true then permissions_assistant_forced = true end
 end
--- stage_once: when the wait below grants trust, this function runs again from
--- inside this very stage, which must resume rather than open twice.
-Boot.stage_once("Accessibility permission")
--- Every input owner below is an eventtap, and an untrusted process gets taps
--- that never enable. The packaged runtime is its own app identity, so a user
--- whose onboarding was skipped (config.toml already present) may never have
--- been asked; v0.0.0-dev.128 then died here with a generic pre-start refusal.
--- Each ad hoc signed build also invalidates the previous grant while System
--- Settings still shows it checked, so exiting with instructions left users
--- stuck. The wait clears that stale entry once per install, unless another copy
--- signed differently can hold the switch (it then names that copy), shows
--- macOS's own prompt, opens the pane, shows the steps that add and turn on
--- Ergoptia.app, and runs this boot again once macOS trusts the process.
+Boot.stage("Accessibility permission")
+-- macOS runs an event tap only for a process trusted for Accessibility. The boot
+-- never waits for the grant: the taps wait at the gate, everything else starts,
+-- and the monitor opens the gate with the grant, today or next week, without a
+-- restart. It closes it again when the permission is removed while running.
+-- Windows and Linux need no such gate: Windows asks no permission for a keyboard
+-- hook, and the Linux installer grants the input devices before the first start.
 local accessibility_trusted, accessibility_err = AccessibilityPermission.is_trusted()
 if accessibility_trusted == nil then
 	emergency_exit_after_runtime_failure("accessibility",
@@ -1639,21 +1638,45 @@ if accessibility_trusted == nil then
 		"startup.accessibility_required")
 	return
 end
-if accessibility_trusted ~= true then
-	local install_identity, identity_err = accessibility_install_identity()
-	if install_identity == nil then
-		emergency_exit_after_runtime_failure("accessibility",
-			"Accessibility wait has no install identity: " .. tostring(identity_err),
-			"startup.accessibility_required")
-		return
+
+--- Bounds the Accessibility calls before any input owner runs: a call to a hung
+--- application must fail within a second, not hold every event tap for six.
+local function bound_accessibility_calls()
+	local bounded, bound_err = AccessibilityPermission.bound_messaging_timeout()
+	if bounded ~= true then
+		Logger.error(LOG, "Accessibility calls stay unbounded (macOS waits up to 6 s per hung application): %s.",
+			tostring(bound_err))
 	end
-	local waiting, wait_err = AccessibilityWait.start({
+end
+
+--- Opens the permissions assistant once per install when another required
+--- permission is still missing (a first install, the renamed app, a grant macOS
+--- dropped), instead of a feature failing later with a pointer to the docs.
+local function offer_missing_permissions()
+	local offered, offer_err = xpcall(require("onboarding.ui.permission_dialog.assistant").offer_once, debug.traceback, {
+		install_identity = accessibility_install_identity(),
+		force = permissions_assistant_forced,
+	})
+	if not offered then Logger.error(LOG, "The permissions check could not run: %s", tostring(offer_err)) end
+end
+
+--- Walks the user through the grant while the app runs. An ad hoc signed build
+--- also invalidates the previous grant while System Settings still shows it
+--- checked: the wait clears that stale entry once per install, unless another
+--- copy signed differently can hold the switch (it then names that copy), and
+--- shows macOS's own prompt, the pane and the steps that add Ergoptia.app.
+--- @return boolean started
+--- @return string|nil detail Exact refusal; the monitor still sees a grant.
+local function guide_accessibility_grant()
+	local install_identity, identity_err = accessibility_install_identity()
+	if install_identity == nil then return false, "no install identity: " .. tostring(identity_err) end
+	return AccessibilityWait.start({
 		permission = AccessibilityPermission,
 		every = TimerScheduler.every,
 		cancel = TimerScheduler.cancel,
-		-- The rest of the boot runs after the poll callback returns, never inside it.
+		-- The input owners start after the poll callback returns, never inside it.
 		defer = function(fn)
-			return require("core.timing.engine.deferred_work").after(0, fn, "accessibility_wait.resume_boot")
+			return require("core.timing.engine.deferred_work").after(0, fn, "accessibility_wait.granted")
 		end,
 		watch_reopen = watch_launcher_reopen,
 		-- The steps name the app to add with + at its install path; another copy
@@ -1678,56 +1701,46 @@ if accessibility_trusted ~= true then
 			get = function() return Storage.get(ACCESSIBILITY_RESET_STORAGE_KEY) end,
 			set = function(identity) return Storage.set(ACCESSIBILITY_RESET_STORAGE_KEY, identity) end,
 		},
-		-- Same guard as the first run below: a raise ends in the named exit.
-		on_trusted = function()
-			Boot.resume_after_user()
-			require("onboarding.ui.accessibility_menu").starting(i18n.get)
-			local resumed_ok, resumed_error = xpcall(finish_boot_after_onboarding, debug.traceback)
-			if resumed_ok ~= true then
-				emergency_exit_after_runtime_failure("boot", resumed_error)
-			end
-		end,
+		on_trusted = AccessibilityMonitor.check,
 	})
-	if not waiting then
-		emergency_exit_after_runtime_failure("accessibility",
-			"Accessibility wait could not start: " .. tostring(wait_err),
-			"startup.accessibility_required")
-		return
-	end
-	-- The wait lasts as long as the user needs, so it has a menu-bar item of its own.
-	local WaitMenu = require("onboarding.ui.accessibility_menu")
-	WaitMenu.show(WaitMenu.production_deps({
-		open_settings = AccessibilityPermission.open_settings,
-		show_steps = AccessibilityWait.ask_again,
-		quit = function() return TerminationCoordinator.request_user_exit("menu_quit") end,
-	}))
-	-- The time the user takes to grant Accessibility is not boot time (field
-	-- report 2026-12-18: « Over budget: boot took 221745 ms »).
-	Boot.pause_for_user("Accessibility permission")
-	-- A new signature waits for the user's grant: a release swap keeps this build.
-	require("updater.engine.boot_ready").report("waiting for Accessibility")
-	return
 end
-Logger.info(LOG, "Accessibility permission is granted; arming input owners.")
--- Before any input owner: an Accessibility call to a hung application must
--- fail within a second instead of holding every event tap for six.
-local ax_bounded, ax_bound_err = AccessibilityPermission.bound_messaging_timeout()
-if ax_bounded ~= true then
-	Logger.error(LOG, "Accessibility calls stay unbounded (macOS waits up to 6 s per hung application): %s.",
-		tostring(ax_bound_err))
+
+if accessibility_trusted then
+	Logger.info(LOG, "Accessibility permission is granted; arming input owners.")
+	bound_accessibility_calls()
+	offer_missing_permissions()
+else
+	Logger.warn(LOG, "Accessibility permission is missing; everything but the event taps starts now.")
+	local guided, guide_err = guide_accessibility_grant()
+	if guided ~= true then
+		Logger.error(LOG, "The Accessibility steps could not be shown: %s.", tostring(guide_err))
+	end
+end
+local monitored, monitor_err = AccessibilityMonitor.start({
+	permission = AccessibilityPermission,
+	gate = EventTapGate,
+	every = TimerScheduler.every,
+	poll_seconds = AccessibilityWait.POLL_SECONDS,
+	-- While the stale entry is being reset, a grant can still be revoked.
+	may_open = function() return not AccessibilityWait.is_waiting() end,
+	before_open = bound_accessibility_calls,
+	after_open = offer_missing_permissions,
+	after_removal = function()
+		require("core.ui.engine.notifications").notify(
+			i18n.get("startup.permission_missing", i18n.get("permission_assistant.accessibility.name")),
+			i18n.get("menu.accessibility.waiting"), "warning")
+	end,
+})
+-- The menu's first row brings the steps back: the running wait's, else the
+-- assistant (the permission was removed while the app ran).
+require("menu.ui.builder.accessibility_rows").set_steps(function()
+	return AccessibilityWait.ask_again() or require("onboarding.ui.permission_dialog.assistant").open({
+		focus = "accessibility", start = "guide", floating = true })
+end)
+if monitored ~= true then
+	Logger.error(LOG, "The Accessibility permission is not followed: %s.", tostring(monitor_err))
 end
 Boot.mark("Accessibility permission")
--- A required permission still missing (a first install, the renamed app, a grant
--- macOS dropped) opens the permissions assistant once per install, instead of a
--- feature failing later with a pointer to the documentation.
-do
-	local identity = accessibility_install_identity()
-	local offered, offer_err = xpcall(require("onboarding.ui.permission_dialog.assistant").offer_once, debug.traceback, {
-		install_identity = identity,
-		force = permissions_assistant_forced,
-	})
-	if not offered then Logger.error(LOG, "The permissions check could not run: %s", tostring(offer_err)) end
-end
 Boot.stage("Shortcuts pre-start")
 
 local prestart_committed = StartupTransaction.run({
@@ -1754,7 +1767,8 @@ if prestart_committed ~= true then
 	error("input subsystem pre-start did not commit")
 end
 Logger.info(LOG, "Main modules initialized successfully.")
-boot_note("First eventtap armed: the script-control panic-button tap is enabled.")
+boot_note(EventTapGate.is_open() and "First eventtap armed: the script-control panic-button tap is enabled."
+	or "The script-control panic-button tap waits for the Accessibility permission.")
 Boot.mark("Script control engine started (panic-button eventtap)")
 Boot.stage("MLX server cleanup started asynchronously")
 
@@ -2559,6 +2573,11 @@ do
 			tostring(registered))
 	end
 end
+-- The rules signal the event taps only while these can hear them; the boot's own
+-- deploy, below, already reads the gate.
+EventTapGate.on_change("remap_rules", function()
+	if Boot.is_complete() and karabiner.get_enabled() then karabiner.regenerate() end
+end)
 Boot.mark("UI: karabiner.init")
 Boot.stage("UI: menu.start (menubar + state sync + engines + LLM handler)")
 

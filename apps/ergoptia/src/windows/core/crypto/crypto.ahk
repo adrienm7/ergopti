@@ -292,6 +292,10 @@ CryptoRandomInteger(Low, High) {
 	if (High < Low)
 		throw ValueError("CryptoRandomInteger needs a range that is not empty")
 	Span := High - Low + 1
+	; A wider range leaves no draw to keep: the loop below would never end. The width
+	; of the widest ones wraps to zero or below.
+	if (Span < 1 || Span > Range)
+		throw ValueError("CryptoRandomInteger needs a range no wider than its random bits")
 	Limit := Range - Mod(Range, Span)
 	Bytes := Buffer(8, 0)
 	Loop {

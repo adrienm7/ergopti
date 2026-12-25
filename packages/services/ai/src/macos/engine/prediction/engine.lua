@@ -166,12 +166,8 @@ local predictions_visible = false
 -- a stale true costs one extra revocation, never a missed one.
 local _work_pending = false
 
--- Incremented each time a new LLM request is triggered; stale async callbacks
+-- Incremented each time a request starts or is retired; stale async callbacks
 -- capture this value at request time and discard themselves when it changes
-local llm_request_counter = 0
-
--- Tracks the currently active streaming fetch; finer-grained than llm_request_counter
--- because it resets on every individual fetch call, not only on new user input
 local fetch_request_counter = 0
 
 -- What the request in flight or the tooltip shown belongs to: { kind, fetch }.
@@ -209,7 +205,6 @@ local last_buffer_signature = nil
 
 -- Fires perform_check() after inactivity_debounce_sec of silence
 local _inactivity_timer = nil
-local timer_running
 local stop_inactivity_timer
 local _inactivity_generation = 0
 
@@ -1176,13 +1171,11 @@ function M.set_llm_debounce(seconds)
 		Logger.error(LOG, "Debounce '%s' refused (%s).", tostring(seconds), checked.reason)
 		return false
 	end
-	inactivity_debounce_sec = seconds
-	if _inactivity_timer then
-		if stop_inactivity_timer() ~= true then
-			Logger.error(LOG, "Debounce update rejected because the active timer could not be stopped.")
-			return false
-		end
+	if _inactivity_timer and stop_inactivity_timer() ~= true then
+		Logger.error(LOG, "Debounce update rejected because the active timer could not be stopped.")
+		return false
 	end
+	inactivity_debounce_sec = seconds
 	Logger.debug(LOG, "Inactivity timer delay updated: %.3fs.", inactivity_debounce_sec)
 	return true
 end
@@ -1328,6 +1321,16 @@ local function plan_arm(delay_override, ends_word)
 	return nil
 end
 
+--- Withdraws the plan token of a start whose predecessor could not stop. That
+--- native stop can let another start in: the plan then holds the newer timer's
+--- token, which must keep its authority.
+--- @return boolean started Always false.
+local function withdraw_refused_start()
+	local owner = _inactivity_timer
+	if not (owner and owner.authorized) then _plan:on_cancel() end
+	return false
+end
+
 --- Arms the inactivity debounce timer to fire perform_check() after silence.
 --- @param delay_override number|nil Override in seconds; the configured debounce if nil.
 --- @param ends_word boolean|nil True when the buffer just ended a word.
@@ -1336,8 +1339,7 @@ local function start_inactivity_timer(delay_override, ends_word)
 	local arm = plan_arm(delay_override, ends_word)
 	if arm == nil then return false end
 	if stop_inactivity_timer(true) ~= true then
-		_plan:on_cancel()
-		return false
+		return withdraw_refused_start()
 	end
 	local delay = arm.delay_ms / 1000
 	local generation = _inactivity_generation + 1
@@ -1450,24 +1452,6 @@ local function start_inactivity_timer(delay_override, ends_word)
 	Logger.trace(LOG, "Inactivity timer started (%s: %.3fs).", overridden and "override" or "debounce", delay)
 	return true
 end
---- Reads a timer's native running state.
---- @param timer table|userdata Timer candidate.
---- @return boolean readable True when the probe completed.
---- @return boolean|string running_or_error Running state, or a diagnostic.
-timer_running = function(timer)
-	local timer_type = type(timer)
-	if timer_type ~= "table" and timer_type ~= "userdata" then
-		return false, "invalid timer"
-	end
-	local probe = timer.running
-	if type(probe) == "function" then
-		local ok, running_or_err = pcall(probe, timer)
-		if not ok then return false, tostring(running_or_err) end
-		return true, running_or_err == true
-	end
-	if type(probe) == "boolean" then return true, probe end
-	return false, "running-state probe unavailable"
-end
 
 
 --- Cancels the exact inactivity timer without firing the LLM check.
@@ -1512,58 +1496,6 @@ stop_inactivity_timer = function(plan_superseded)
 	if _inactivity_timer == descriptor then _inactivity_timer = nil end
 	Logger.done(LOG, "Inactivity timer stopped.")
 	return withdrawn()
-end
-
-
---- Verifies ownership of a newly created one-shot timer.
---- @param timer table|userdata Timer candidate.
---- @param label string Diagnostic label.
---- @return boolean committed True only when the timer is running.
-local function verify_started_timer(timer, label)
-	local timer_type = type(timer)
-	if timer_type ~= "table" and timer_type ~= "userdata" then
-		Logger.error(LOG, "%s timer creation returned %s.", tostring(label), timer_type)
-		return false
-	end
-	local status_ok, running_or_err = timer_running(timer)
-	if not status_ok then
-		Logger.error(LOG, "Cannot verify started %s timer: %s", tostring(label), tostring(running_or_err))
-		return false
-	end
-	if not running_or_err then
-		Logger.error(LOG, "%s timer was created stopped.", tostring(label))
-		return false
-	end
-	return true
-end
-
-
---- Stops one owned timer and preserves its handle until native state commits.
---- @param timer table|userdata|nil Timer handle.
---- @param label string Diagnostic label.
---- @return boolean stopped True only when no live callback remains.
-local function stop_timer_handle(timer, label)
-	if timer == nil then return true end
-	local timer_type = type(timer)
-	if (timer_type ~= "table" and timer_type ~= "userdata") or type(timer.stop) ~= "function" then
-		Logger.error(LOG, "Cannot stop %s timer: stop() is unavailable.", tostring(label))
-		return false
-	end
-	local stop_ok, stop_err = xpcall(function() timer:stop() end, debug.traceback)
-	if not stop_ok then
-		Logger.error(LOG, "Cannot stop %s timer: %s", tostring(label), tostring(stop_err))
-		return false
-	end
-	local status_ok, running_or_err = timer_running(timer)
-	if not status_ok then
-		Logger.error(LOG, "Cannot verify stopped %s timer: %s", tostring(label), tostring(running_or_err))
-		return false
-	end
-	if running_or_err then
-		Logger.error(LOG, "%s timer remained running after stop().", tostring(label))
-		return false
-	end
-	return true
 end
 
 
@@ -1788,7 +1720,6 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 	-- mode keeps its offer (it rewrites what is typed).
 	local inline = inline_autotype == true and live == nil
 	if inline then request_count = 1 end
-	local entry_request_counter = llm_request_counter
 	local entry_fetch_counter = fetch_request_counter
 
 	--- Revalidates an optional timer owner after crossing a dependency boundary.
@@ -1827,7 +1758,6 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 	--- @return boolean current True while no re-entrant boundary invalidated the check.
 	local function predispatch_is_current()
 		return owner_is_current()
-			and llm_request_counter == entry_request_counter
 			and fetch_request_counter == entry_fetch_counter
 	end
 
@@ -2066,7 +1996,6 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 
 	local num_preds       = params.num_preds
 
-	llm_request_counter   = llm_request_counter + 1
 	fetch_request_counter = fetch_request_counter + 1
 	local my_fetch_id     = fetch_request_counter
 	_activity = { kind = (force_trigger or live) and "explicit" or "automatic", fetch = my_fetch_id }
@@ -2334,23 +2263,23 @@ local MANUAL_REFUSAL_KEYS = {
 
 --- Decides why a manual prediction request cannot run, if it cannot.
 --- @return string|nil reason A key of MANUAL_REFUSAL_KEYS, or nil when ready.
---- @return string context The context the prediction would complete.
+--- @return string|nil context The context the prediction would complete, when ready.
 local function manual_refusal()
 	local sc = package.loaded["shortcuts.engine.script_control"]
-	if sc and type(sc.is_paused) == "function" and sc.is_paused() then return "paused", "" end
+	if sc and type(sc.is_paused) == "function" and sc.is_paused() then return "paused" end
 	-- A hidden preview is the AI switched off as far as the user can see: the
 	-- request would run and paint nothing.
-	if not is_llm_enabled or not is_ai_preview_enabled then return "disabled", "" end
+	if not is_llm_enabled or not is_ai_preview_enabled then return "disabled" end
 	local model_ok, model = xpcall(core_llm.get_current_model, debug.traceback)
 	if not model_ok or type(model) ~= "string" or model == "" then
-		return "backend_not_ready", ""
+		return "backend_not_ready"
 	end
 	if type(core_llm.is_backend_ready) == "function" and not core_llm.is_backend_ready() then
-		return "backend_not_ready", ""
+		return "backend_not_ready"
 	end
 	local buffer = _state.llm_buffer
 	if type(buffer) ~= "string" then buffer = _state.buffer end
-	if type(buffer) ~= "string" or buffer == "" then return "empty_context", "" end
+	if type(buffer) ~= "string" or buffer == "" then return "empty_context" end
 	return nil, buffer
 end
 
@@ -2675,7 +2604,6 @@ function M.open_answer_surface(label)
 	pending_predictions = {}
 	predictions_visible = false
 	last_buffer_signature = nil
-	llm_request_counter = llm_request_counter + 1
 	local previous_activity = _activity
 	fetch_request_counter = fetch_request_counter + 1
 	local session = fetch_request_counter
@@ -2947,7 +2875,6 @@ function M.reset(options)
 	predictions_visible = false
 	_work_pending = false
 	last_buffer_signature = nil
-	llm_request_counter = llm_request_counter + 1
 	fetch_request_counter = fetch_request_counter + 1
 	local reset_generation = fetch_request_counter
 	local cancelled_log_id = retire_request_log(_request_log_id)
@@ -2968,18 +2895,15 @@ function M.reset(options)
 	--- @param stage string Diagnostic stage label.
 	--- @param fn function Cleanup operation.
 	--- @param require_true boolean Whether the operation has a strict commit result.
-	--- @return boolean committed True when this stage completed as required.
 	local function cleanup_stage(stage, fn, require_true)
-		if not reset_is_current() then return false end
+		if not reset_is_current() then return end
 		local ok, result = xpcall(fn, debug.traceback)
-		if not reset_is_current() then return false end
+		if not reset_is_current() then return end
 		if not ok or (require_true and result ~= true) then
 			cleanup_committed = false
 			Logger.error(LOG, "Prediction reset stage '%s' did not commit (result: %s).",
 				tostring(stage), tostring(result))
-			return false
 		end
-		return true
 	end
 
 	if suppress_telemetry then
@@ -3134,7 +3058,6 @@ function M.consume(idx)
 	predictions_visible = false
 	pending_predictions = {}
 	last_buffer_signature = nil
-	llm_request_counter = llm_request_counter + 1
 	fetch_request_counter = fetch_request_counter + 1
 	local cancelled_log_id = retire_request_log(_request_log_id)
 	log_request_cancellation(cancelled_log_id, "consume")
@@ -3196,12 +3119,10 @@ function M.arm_chain()
 	--- Rolls back only this arm attempt; a re-entrant successor owns the globals.
 	--- @param label string Cleanup label.
 	local function rollback_arm(label)
-		descriptor.authorized = false
-		if descriptor.generation ~= _chain_generation then return true end
+		if descriptor.generation ~= _chain_generation then return end
 		chain_pending = false
 		_chain_generation = _chain_generation + 1
-		if get_chain_timer("fallback") ~= descriptor then return true end
-		return settle_chain_timer("fallback", label)
+		settle_chain_timer("fallback", label)
 	end
 
 	local suppress_ok, suppress_result = xpcall(function()
@@ -3422,7 +3343,6 @@ function M.has_pending_work() return _work_pending end
 function M.revoke_for_activity()
 	if not _work_pending then return nil end
 	_work_pending = false
-	llm_request_counter = llm_request_counter + 1
 	fetch_request_counter = fetch_request_counter + 1
 	chain_pending = false
 	_chain_generation = _chain_generation + 1

@@ -109,6 +109,6 @@
 		"max_threshold": 0.95
 	},
 	"ics": {
-		"prodid": "-//Ergopti+//Agent//EN"
+		"prodid": "-//Ergoptia//Agent//EN"
 	}
 }

@@ -27,6 +27,9 @@
 --- 3. Fail-safe: every filesystem call is wrapped in pcall. A read-only cache
 ---    dir, a partial write, or a syntax error in a snapshot degrades to a parse,
 ---    never to a crash or — worse — stale data.
+--- 4. Data only: a snapshot is loaded as text, with no global in reach, so a file
+---    another program plants in the cache folder cannot act with this driver's
+---    rights.
 --- ==============================================================================
 
 local M = {}
@@ -62,7 +65,8 @@ local LOG    = "core.fs.adapters.toml_cache"
 --- that the previous reader acknowledged instead of retaining a healthy source.
 --- Version 7 requires the exact source bytes instead of a colliding 32-bit hash.
 --- Version 8 carries an entry's `conflicts` tag, which version 7 lost.
-local CACHE_VERSION = 8
+--- Version 9 keeps a whole float a float, which version 8 read back as an integer.
+local CACHE_VERSION = 9
 
 --- Read granularity for collecting complete source bytes. Equality is byte-exact;
 --- neither timestamps nor a fixed-width digest can certify the parsed document.
@@ -115,14 +119,16 @@ local function serialize(v, out)
 		if v ~= v then
 			out[#out + 1] = "(0/0)"          -- NaN (never produced, defensive)
 		elseif v == math.huge then
-			out[#out + 1] = "math.huge"
+			out[#out + 1] = "1e999"          -- Overflows to infinity: a snapshot names no global.
 		elseif v == -math.huge then
-			out[#out + 1] = "-math.huge"
+			out[#out + 1] = "-1e999"
 		elseif math.type(v) == "integer" then
 			out[#out + 1] = string.format("%d", v)
 		else
-			-- %.17g round-trips an IEEE-754 double exactly.
-			out[#out + 1] = string.format("%.17g", v)
+			-- %.17g round-trips an IEEE-754 double exactly, but writes 1.0 as "1",
+			-- which would load back as an integer.
+			local text = string.format("%.17g", v)
+			out[#out + 1] = text:find("[.e]") and text or text .. ".0"
 		end
 	elseif t == "table" then
 		out[#out + 1] = "{"
@@ -176,7 +182,6 @@ local function read_source_bytes(path)
 			while true do
 				local chunk, read_error = f:read(SOURCE_CHUNK_BYTES)
 				if chunk == nil then return read_error == nil end
-				if #chunk == 0 then return true end
 				chunks[#chunks + 1] = chunk
 			end
 		end)
@@ -247,7 +252,6 @@ end
 --- @param dir string Absolute directory path.
 --- @return boolean True when the directory exists or was created.
 local function ensure_dir(dir)
-	if type(dir) ~= "string" or dir == "" then return false end
 	local ok = pcall(function()
 		local accum = dir:sub(1, 1) == "/" and "" or "."
 		for _, seg in ipairs(NativePath.components(dir)) do
@@ -298,7 +302,11 @@ function M.load(path)
 	if not attr then _misses = _misses + 1; return nil end
 
 	local file = snapshot_path(path)
-	local ok_lf, chunk = pcall(loadfile, file)
+	-- Any program of the user can write in the cache folder, and this one holds
+	-- the Accessibility rights: a snapshot is data. "t" refuses bytecode, which
+	-- Lua does not verify, and the empty environment leaves a planted chunk no
+	-- function to call.
+	local ok_lf, chunk = pcall(loadfile, file, "t", {})
 	if not ok_lf or type(chunk) ~= "function" then _misses = _misses + 1; return nil end
 
 	local ok_run, snap = pcall(chunk)
@@ -346,7 +354,6 @@ end
 --- @param token table Opaque identity returned by capture_source().
 --- @return string|nil source Captured bytes, or nil for a foreign token or path.
 function M.read_snapshot(path, token)
-	if not _cache_dir or type(path) ~= "string" or type(token) ~= "table" then return nil end
 	local identity = _source_tokens[token]
 	if not identity or identity.path ~= path then return nil end
 	return identity.source

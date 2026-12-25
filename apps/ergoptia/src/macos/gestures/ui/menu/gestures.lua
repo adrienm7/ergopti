@@ -563,6 +563,7 @@ function M.build(ctx)
 	}
 
 	local providers = {
+		gestures_accessibility = require("menu.ui.builder.accessibility_rows").provider("gestures_menu", "gestures_accessibility"),
 		["system_gesture_status"] = function()
 			local conflicts = gestures.system_gesture_conflicts()
 			local rows = {}
@@ -631,7 +632,7 @@ function M.build(ctx)
 	local item = receive(gm, { gestures_enabled = function() return state.gestures or nil end })
 	-- A pause does not grey the parent: a pause stops typing, not configuration
 	-- (EDD-1, maintainer decision 2026-11-12).
-	return item
+	return require("menu.ui.builder.accessibility_rows").decorate(item)
 end
 
 return M

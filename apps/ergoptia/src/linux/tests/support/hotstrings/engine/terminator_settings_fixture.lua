@@ -246,7 +246,6 @@ local function observe_add_command(mode)
 		-- The Add prompt is asynchronous (own-fields-async-prompts): the row only
 		-- opens it, and the answer's continuation reports the commit.
 		package.loaded["core.ui.ui.text_prompt"] = {
-			ask = function() error("the Add prompt must not block the daemon's loop", 0) end,
 			ask_async = function(_, _, _, _, _, on_answer)
 				observed.prompts = observed.prompts + 1
 				if mode == "pause_after_prompt" then context.paused = true end

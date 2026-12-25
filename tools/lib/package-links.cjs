@@ -52,7 +52,7 @@ function isSitePage(address) {
  * @returns {string[]} The targets, anchors included.
  */
 function linksOf(markdown) {
-	const prose = markdown.replace(/^```[\s\S]*?^```$/gm, '').replace(/`[^`\n]*`/g, '');
+	const prose = markdown.replace(/^```[\s\S]*?^```$/gm, '').replace(/`[^`\n]*`/g, ' ');
 	return [...prose.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]);
 }
 
@@ -66,7 +66,6 @@ function linksOf(markdown) {
  */
 function deadReason(link, dir, { isPage, root }) {
 	const [target] = link.split('#');
-	if (target === '') return null;
 	const exists = (base, rel) => fs.existsSync(path.join(base, decodeURIComponent(rel)));
 	if (!/^[a-z]+:/i.test(target)) return exists(dir, target) ? null : 'no such file';
 	const { origin, pathname } = new URL(target);

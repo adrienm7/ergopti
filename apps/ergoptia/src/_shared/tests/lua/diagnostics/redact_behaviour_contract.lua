@@ -110,8 +110,9 @@ local function credential_cases(helpers, Redact, redact, raises)
 
 	helpers.describe("redaction behaviour: URL credentials", function()
 		helpers.it("accepts exactly the bytes of a credential", function()
+			-- A password holds any byte but a space, a quote and what starts the path, query or fragment
 			helpers.assert_eq(bytes_where(function(char) return redact("x://" .. char .. "@h") == "x://<secret>@h" end),
-				ranges("!!", "%%", "**", "++", "--", "..", "09", "::", "==", "AZ", "__", "az", "~~"))
+				all_but("\t\n\v\f\r \"/\\?#"))
 		end)
 
 		helpers.it("needs a credential in front of the @", function()
@@ -144,7 +145,9 @@ local function secret_cases(helpers, redact)
 		end)
 
 		helpers.it("needs a whole key", function()
-			helpers.assert_eq(bytes_where(function(char) return redact(char .. "pin=ab") ~= char .. "pin=<secret>" end), WORD)
+			-- An underscore only prefixes the key (DOOR_PIN), it does not end another word
+			helpers.assert_eq(bytes_where(function(char) return redact(char .. "pin=ab") ~= char .. "pin=<secret>" end),
+				ranges("09", "AZ", "az"))
 			helpers.assert_eq(redact("pins=ab pin_=ab pin4=ab"), "pins=ab pin_=ab pin4=ab")
 		end)
 
@@ -165,7 +168,7 @@ local function secret_cases(helpers, redact)
 	helpers.describe("redaction behaviour: e-mail addresses", function()
 		helpers.it("accepts exactly the bytes of a local part and of a domain", function()
 			helpers.assert_eq(bytes_where(function(char) return redact(char .. "@b.cd") == "<email>" end),
-				ranges("%%", "++", "--", "..", "09", "AZ", "__", "az"))
+				ranges("%%", "++", "--", "..", "09", "AZ", "__", "az", "\128\255"))
 			helpers.assert_eq(bytes_where(function(char) return redact("a@" .. char .. "b.cd") == "<email>" end),
 				ranges("--", "..", "09", "AZ", "az"))
 		end)

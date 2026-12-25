@@ -11,15 +11,12 @@
 # 2026-12-16) renames the application to a dummy name the same way: the Linux
 # job renames, runs the product gates and the Linux folder-migration tests and
 # keeps the renamed tree, and the Windows and macOS jobs run their
-# folder-migration tests in it. Nightly on dev, and on every dev push that
-# changes the manifests, the maintainer tools or the drill itself.
+# folder-migration tests in it. In every complete run of CI, and on every
+# dev push that changes the manifests, the maintainer tools or the drill itself.
 
 name: Rename drill
 
 on:
-  schedule:
-    # 02:40 UTC, 03:40 or 04:40 in Paris.
-    - cron: '40 2 * * *'
   push:
     branches: [dev]
     paths:
@@ -29,13 +26,15 @@ on:
       - 'tools/ci/rename-drill.cjs'
       - '.github/workflows/rename-drill.yml'
       # END GENERATED path filter: rename-drill
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: rename-drill-${{ github.ref }}
+  # A complete run of CI has its own group: a dev push never replaces its drill.
+  group: rename-drill-${{ github.ref }}-${{ github.workflow == 'Rename drill' && 'automatic' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -44,10 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # A scheduled run starts from the default branch's workflow; it drills dev.
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
 
       - uses: actions/setup-node@v4
         with:
@@ -91,8 +87,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
 
       - uses: actions/setup-node@v4
         with:
@@ -150,8 +144,6 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
 
       - uses: actions/setup-node@v4
         with:

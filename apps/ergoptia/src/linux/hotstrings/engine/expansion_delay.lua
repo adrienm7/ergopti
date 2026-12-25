@@ -20,7 +20,7 @@
 
 local M = {}
 
-local Engine = require("hotstrings.engine.engine")
+local DelayRules = require("hotstrings.engine.matcher.delay_rules")
 local Timings = require("core.timing.engine.timings")
 
 --- Whether the match is still inside its expansion delay.
@@ -32,13 +32,13 @@ local Timings = require("core.timing.engine.timings")
 --- @param group string|nil The match's category; autocorrections are never widened.
 --- @return boolean allowed
 function M.allows(result, delay_sec, resolution_ms, expander_complex, reference_complex, group)
-	local factor = Engine.complex_delay_multiplier(
+	local factor = DelayRules.complex_delay_multiplier(
 		expander_complex == true, reference_complex == true,
 		type(result) == "table" and tonumber(result.expander_gap_ms) or nil,
 		Timings.count("hotstrings", "complex_key_delay_multiplier"),
 		Timings.ms("hotstrings", "complex_key_carry_ms"),
 		group ~= "autocorrection")
-	return Engine.within_expansion_delay(result, delay_sec, resolution_ms, factor)
+	return DelayRules.within_expansion_delay(result, delay_sec, resolution_ms, factor)
 end
 
 return M

@@ -23,7 +23,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
 
 (async () => {
-	const { releaseAsset, releaseMediaSource, releaseMediaUrl } = await import(
+	const { releaseAsset, releaseMediaUrl } = await import(
 		pathToFileURL(repoPaths.abs('site.lib', 'releaseMedia.js')).href
 	);
 	const paths = {
@@ -51,23 +51,6 @@ const products = require('../lib/products.cjs');
 			),
 		/needs \{tag\} and \{asset\}/
 	);
-
-	// The page's two states: a release with the film plays it, and no release
-	// or a release without the film (a dev build, an older release) keeps the
-	// poster with the reason to log.
-	const carrying = (tag, names) => ({ tag, url: (name) => (names.includes(name) ? 'x' : null) });
-	assert.deepEqual(releaseMediaSource(paths, named('E'), 'film', carrying('v2', ['E-promo.mp4'])), {
-		src: 'https://example.test/releases/download/v2/E-promo.mp4',
-		reason: null
-	});
-	assert.deepEqual(releaseMediaSource(paths, named('E'), 'film', carrying('v1', ['E.exe'])), {
-		src: null,
-		reason: 'release v1 has no E-promo.mp4'
-	});
-	assert.deepEqual(releaseMediaSource(paths, named('E'), 'film', null), {
-		src: null,
-		reason: 'no release could be read for this channel'
-	});
 
 	// The committed manifests name the film from the application's asset stem.
 	const film = releaseAsset(repoPaths.manifest, products.manifest, 'promo_film');

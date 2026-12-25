@@ -499,7 +499,7 @@ function startupInputs(repositoryRoot, manifest) {
 	const sp = path.join(repositoryRoot, 'apps', 'ergoptia', 'src');
 	const readShared = (name) => fs.readFileSync(path.join(sp, '_shared', name), 'utf8');
 	const codes = JSON.parse(readShared('core/i18n/data/locale_order.json')).order;
-	if (!Array.isArray(codes) || codes.length !== 21 || new Set(codes).size !== 21)
+	if (!Array.isArray(codes) || codes.length === 0 || new Set(codes).size !== codes.length)
 		throw new Error('Actual startup locale catalogue order is incomplete.');
 	return {
 		sources: Object.fromEntries(

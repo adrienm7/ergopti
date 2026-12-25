@@ -480,6 +480,10 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			'windows',
 			'linux',
 			'core',
+			'complete',
+			'unstable',
+			'follow',
+			'dev-site',
 			'publication'
 		],
 		'ci-release.yml': ['publication-plan', 'promo-film', 'macos-update', 'release'],
@@ -488,6 +492,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			'common-integration',
 			'common-e2e',
 			'common-e2e-studio',
+			'common-site-plan',
 			'common-build',
 			'common-site-a11y',
 			'common-testbuild',
@@ -522,6 +527,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		'ci-linux.yml': [
 			'test-linux',
 			'integration-linux',
+			'integration-linux-distros',
 			'e2e-linux',
 			'package-linux',
 			'install-linux',
@@ -542,6 +548,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		// The site chain runs unless the persisted change impact plan skipped it.
 		'common-e2e': 'inputs.site',
 		'common-e2e-studio': 'inputs.site',
+		'common-site-plan': 'inputs.site',
 		// The Wine load gate belongs to the Windows lane.
 		'windows-load': "needs.validate.outputs.lane_windows == 'true'",
 		// A lane whose changes only reach its Unit rows stops there: its later
@@ -550,6 +557,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		'integration-hs': 'inputs.tail',
 		// Its cells wait for the native builds to end, whatever their result.
 		'e2e-hs': require('./fixtures/macos-stage-source.cjs').E2E_CONDITION,
+		...require('./fixtures/lane-start-conditions.cjs'),
+		...require('./lib/ci-beside-jobs.cjs').CONDITIONS,
 		...require('./fixtures/macos-stage-source.cjs').APPLE_CONDITIONS,
 		'integration-linux': 'inputs.tail',
 		'windows-ok': 'always() && inputs.tail',
@@ -632,8 +641,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			)
 		);
 	}
-	assert.equal(jobs - 1, 48);
-	assert.equal(jobs, 49);
+	assert.equal(jobs, 55);
 	assert(steps > 150, 'full step inventory cannot be vacuous');
 	const rootSource = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 	const rootJobs = pipeline.jobsOfText(rootSource, '.github/workflows/ci.yml');
@@ -659,7 +667,13 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 	const publication = rootJobs.find((job) => job.id === 'publication');
 	assert(publication, 'the caller of the publication preflight is retained');
 	assert.equal(pipeline.field(publication.body, 'uses'), './.github/workflows/ci-release.yml');
-	assert.deepEqual(pipeline.needsOf(publication.body), ['macos', 'windows', 'linux', 'core']);
+	assert.deepEqual(pipeline.needsOf(publication.body), [
+		'macos',
+		'windows',
+		'linux',
+		'core',
+		'complete'
+	]);
 	const owner = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-retired-fast-cli-'));
 	try {
 		for (const event of ['push', 'pull_request', 'workflow_dispatch']) {

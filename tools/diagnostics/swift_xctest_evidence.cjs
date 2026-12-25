@@ -347,7 +347,8 @@ function evaluate(
 				message: diagnostic[3]
 			});
 		}
-		if (/^error: /.test(line)) failures.push({ message: line.slice(7) });
+		if (/^error: /.test(line))
+			failures.push({ message: line.slice(7) || 'An error was reported without a message.' });
 		const starting = /^Test Case '(.+)' started\.$/.exec(line);
 		if (starting) started.add(starting[1]);
 		const testcase = /^Test Case '(.+)' (passed|failed|skipped) \(/.exec(line);

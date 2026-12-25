@@ -122,6 +122,7 @@ local function count_keys(seconds, callback)
 		unreadable = 0 }
 	local selftest_tags = {}
 	local property = hs.eventtap.event.properties.keyboardEventAutorepeat
+	-- ungated-tap-ok: measures the native tap itself, for the field check
 	local tap = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function(event)
 		local ok, repeated = pcall(event.getProperty, event, property)
 		if ok and repeated ~= nil and repeated ~= 0 then

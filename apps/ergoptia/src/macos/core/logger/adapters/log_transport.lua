@@ -91,7 +91,6 @@ local ACCEPTED_VARIANTS = {
 
 local _active = false
 local _accepting = false
-local _configured = false
 local _socket = nil
 local _bootstrap_socket = nil
 local _timer_handle = nil
@@ -99,9 +98,6 @@ local _scheduler = nil
 local _port = nil
 local _token = nil
 local _session = nil
-local _previous_session = nil
-local _log_dir = nil
-local _retention_days = nil
 local _prepare_line = nil
 local _batch_record_limit = MAX_BATCH_RECORDS
 local _on_delivered = nil
@@ -109,18 +105,12 @@ local _on_rejected = nil
 local _on_ready = nil
 local _on_stall_recovered = nil
 local _clock = nil
-local _queue = {}
-local _queue_head = 1
-local _queue_tail = 0
-local _queued_noncritical = 0
-local _rejected_errors = {}
-local _rejected_error_head = 1
-local _rejected_error_tail = 0
+local _queued_noncritical = nil
 local _dropped_total = 0
 local _dropped_critical = 0
 local _dropped_by_variant = {}
 local _rejected_error_overflow = 0
-local _next_sequence = 1
+local _next_sequence = nil
 local _inflight = nil
 local _drain_callback = nil
 local _drain_deadline = nil
@@ -139,69 +129,29 @@ local _pending_recovery = nil
 -- frozen run loop (see report_exhausted_stall_budget).
 local _last_pump_at = nil
 
-local function queue_count()
-	if _queue_tail < _queue_head then return 0 end
-	return _queue_tail - _queue_head + 1
+--- Creates one first-in, first-out list.
+--- @return table fifo
+local function new_fifo() return { items = {}, head = 1, tail = 0 } end
+
+local function fifo_count(fifo) return fifo.tail - fifo.head + 1 end
+
+local function fifo_push(fifo, record)
+	fifo.tail = fifo.tail + 1
+	fifo.items[fifo.tail] = record
 end
 
-local function queue_peek()
-	if _queue_tail < _queue_head then return nil end
-	return _queue[_queue_head]
-end
-
-local function queue_push(record)
-	_queue_tail = _queue_tail + 1
-	_queue[_queue_tail] = record
-end
-
-local function queue_pop()
-	local record = queue_peek()
-	if record == nil then return nil end
-	if record.critical ~= true then
-		_queued_noncritical = math.max(0, _queued_noncritical - 1)
-	end
-	_queue[_queue_head] = nil
-	_queue_head = _queue_head + 1
-	if _queue_head > _queue_tail then
-		_queue = {}
-		_queue_head = 1
-		_queue_tail = 0
-	elseif _queue_head > 1024 then
-		local compacted = {}
-		local tail = 0
-		for index = _queue_head, _queue_tail do
-			tail = tail + 1
-			compacted[tail] = _queue[index]
-		end
-		_queue = compacted
-		_queue_head = 1
-		_queue_tail = tail
-	end
+--- Takes the oldest record of a list that holds one.
+local function fifo_pop(fifo)
+	local record = fifo.items[fifo.head]
+	fifo.items[fifo.head] = nil
+	fifo.head = fifo.head + 1
 	return record
 end
 
-local function rejected_error_count()
-	if _rejected_error_tail < _rejected_error_head then return 0 end
-	return _rejected_error_tail - _rejected_error_head + 1
-end
-
-local function rejected_error_push(record)
-	_rejected_error_tail = _rejected_error_tail + 1
-	_rejected_errors[_rejected_error_tail] = record
-end
-
-local function rejected_error_pop()
-	if _rejected_error_tail < _rejected_error_head then return nil end
-	local record = _rejected_errors[_rejected_error_head]
-	_rejected_errors[_rejected_error_head] = nil
-	_rejected_error_head = _rejected_error_head + 1
-	if _rejected_error_head > _rejected_error_tail then
-		_rejected_errors = {}
-		_rejected_error_head = 1
-		_rejected_error_tail = 0
-	end
-	return record
-end
+-- Records the native worker has not acknowledged, and the ERROR lines a full
+-- queue refused, which still owe their error window.
+local _queue = new_fifo()
+local _rejected_errors = new_fifo()
 
 local function dropped_by_variant_snapshot()
 	local snapshot = {}
@@ -210,9 +160,7 @@ local function dropped_by_variant_snapshot()
 end
 
 local function now()
-	local clock = _clock
-	if type(clock) ~= "function" then return os.time() end
-	local ok, value = pcall(clock)
+	local ok, value = pcall(_clock)
 	if ok and type(value) == "number" then return value end
 	-- A wall clock can jump, but it still advances while the process is idle. On
 	-- monotonic-clock failure an early retry/timeout is safer than an unbounded
@@ -241,7 +189,6 @@ local function remember_retired_failure(owner)
 end
 
 local function invoke_failure_callback(owner)
-	owner = owner or _diagnostics
 	if owner.last_error == nil or owner.last_error == owner.reported_error or type(owner.on_failed) ~= "function" then
 		return
 	end
@@ -253,7 +200,7 @@ end
 
 local function set_error(message, report_from_async_boundary, owner)
 	owner = owner or _diagnostics
-	local detail = error_text(message or "unknown transport error")
+	local detail = error_text(message)
 	if owner.last_error ~= detail then owner.failure_callback_error = nil end
 	owner.last_error = detail
 	-- A drain is a durability verdict, not merely an empty-deque observation.
@@ -265,11 +212,9 @@ local function set_error(message, report_from_async_boundary, owner)
 end
 
 local function parsed_peer(sockaddr)
-	local udp = hs and hs.socket and hs.socket.udp
-	if type(udp) ~= "table" or type(udp.parseAddress) ~= "function" then return nil end
-	local ok, parsed = pcall(udp.parseAddress, sockaddr)
+	local ok, parsed = pcall(function() return hs.socket.udp.parseAddress(sockaddr) end)
 	if not ok or type(parsed) ~= "table" then return nil end
-	local host = tostring(parsed.host or "")
+	local host = tostring(parsed.host)
 	local port = tonumber(parsed.port)
 	if host ~= "127.0.0.1" and host ~= "::1" and host ~= "::ffff:127.0.0.1" then
 		return nil
@@ -279,9 +224,7 @@ local function parsed_peer(sockaddr)
 end
 
 local function decode_response(data, token, session)
-	if type(data) ~= "string" or data == "" then return nil end
-	local json = hs and hs.json
-	if type(json) ~= "table" or type(json.decode) ~= "function" then return nil end
+	local json = hs.json
 	local ok, decoded = pcall(json.decode, data)
 	if not ok or type(decoded) ~= "table" then return nil end
 	if decoded.v ~= PROTOCOL_VERSION or decoded.token ~= token or decoded.session ~= session then
@@ -297,21 +240,17 @@ local function decode_response(data, token, session)
 		}
 	end
 	if decoded.kind ~= "ack" then return nil end
-	local sequence = tonumber(decoded.ack)
-	if sequence == nil or sequence < 0 or sequence ~= math.floor(sequence) then return nil end
-	return { kind = "ack", sequence = sequence }
+	return { kind = "ack", sequence = tonumber(decoded.ack) }
 end
 
 local function finish_drain_if_ready()
-	if type(_drain_callback) ~= "function" then return end
+	if _drain_callback == nil then return end
 	local owner = _diagnostics
-	if queue_count() > 0 or rejected_error_count() > 0 or _inflight ~= nil then
-		if type(_drain_deadline) == "number" and now() >= _drain_deadline then
+	-- A batch in flight stays in the queue until its ACK.
+	if fifo_count(_queue) > 0 or fifo_count(_rejected_errors) > 0 then
+		if now() >= _drain_deadline then
 			local callback = _drain_callback
 			_drain_callback = nil
-			_drain_deadline = nil
-			_drain_error = nil
-			_accepting = true
 			set_error("native logger drain timed out with retained records")
 			local ok, callback_err = xpcall(callback, debug.traceback, false, owner.last_error)
 			if not ok then set_error("drain callback failed: " .. error_text(callback_err), false, owner) end
@@ -321,8 +260,6 @@ local function finish_drain_if_ready()
 	local callback = _drain_callback
 	local drain_error = _drain_error
 	_drain_callback = nil
-	_drain_deadline = nil
-	_drain_error = nil
 	-- Lua callbacks cannot interleave. Fencing producers at the exact empty-queue
 	-- pump boundary still lets a reload request be upgraded to quit (and enqueue
 	-- its quit-only teardown diagnostics) while the earlier drain is pending.
@@ -334,12 +271,12 @@ end
 
 -- Dequeue retires native persistence, not the remaining notification callbacks.
 -- Keep that second owner alive until every callback and its diagnostics settle.
+-- Every callback runs protected, so the lease always ends.
 local function with_delivery_lease(callback)
 	local previous = _delivery_active
 	_delivery_active = true
-	local ok, delivery_err = xpcall(callback, debug.traceback)
+	callback()
 	_delivery_active = previous
-	if not ok then error(delivery_err, 0) end
 end
 
 local function deliver_record(callback, record, label)
@@ -356,11 +293,9 @@ local function deliver_record(callback, record, label)
 end
 
 local function deliver_rejected_errors()
-	if rejected_error_count() == 0 then return end
 	with_delivery_lease(function()
-		for _ = 1, MAX_REJECTED_DELIVERIES_PER_TICK do
-			local record = rejected_error_pop()
-			if record == nil then return end
+		for _ = 1, math.min(MAX_REJECTED_DELIVERIES_PER_TICK, fifo_count(_rejected_errors)) do
+			local record = fifo_pop(_rejected_errors)
 			if type(_on_rejected) == "function" then deliver_record(_on_rejected, record, "rejected-record") end
 		end
 	end)
@@ -376,19 +311,15 @@ local function handle_response(data, sockaddr)
 			response.reason,
 			response.expected and (" (expected sequence " .. tostring(response.expected) .. ")") or ""
 		))
-		if type(_inflight) == "table" then _inflight.sent_at = now() end
+		if _inflight ~= nil then _inflight.sent_at = now() end
 		return
 	end
-	local sequence = response.sequence
-	if type(_inflight) ~= "table" or sequence ~= _inflight.sequence then return end
-	for offset, completed in ipairs(_inflight.completed_items or {}) do
-		if _queue[_queue_head + offset - 1] ~= completed then
-			set_error("ACK matched the in-flight batch but not its retained producer prefix")
-			return
-		end
-	end
+	if _inflight == nil or response.sequence ~= _inflight.sequence then return end
 	local batch = _inflight
-	for _ = 1, #(batch.completed_items or {}) do queue_pop() end
+	-- Only an ACK takes from the queue, so its head is still the batch's.
+	for _ = 1, batch.completed_count do
+		if not fifo_pop(_queue).critical then _queued_noncritical = _queued_noncritical - 1 end
+	end
 	_inflight = nil
 	if _stalled_since ~= nil then
 		-- The worker answered after a stall. Its report is user code, so it is
@@ -403,7 +334,7 @@ local function handle_response(data, sockaddr)
 	end
 	if type(_on_delivered) == "function" then
 		with_delivery_lease(function()
-			for _, delivery_record in ipairs(batch.deliveries or {}) do
+			for _, delivery_record in ipairs(batch.deliveries) do
 				deliver_record(_on_delivered, delivery_record, "delivery")
 			end
 		end)
@@ -420,11 +351,8 @@ local function socket_callback(owner, data, sockaddr)
 end
 
 local function encode_json(payload)
-	local json = hs and hs.json
-	if type(json) ~= "table" or type(json.encode) ~= "function" then
-		return nil, "hs.json.encode is unavailable"
-	end
-	local ok, encoded = pcall(json.encode, payload)
+	if type(hs.json.encode) ~= "function" then return nil, "hs.json.encode is unavailable" end
+	local ok, encoded = pcall(hs.json.encode, payload)
 	if not ok or type(encoded) ~= "string" then
 		return nil, "log datagram JSON encoding failed: " .. tostring(encoded)
 	end
@@ -505,16 +433,13 @@ local function sanitize_utf8(value)
 		if width ~= nil then
 			index = index + width
 		else
-			if literal_start < index then
-				pieces[#pieces + 1] = value:sub(literal_start, index - 1)
-			end
+			pieces[#pieces + 1] = value:sub(literal_start, index - 1)
 			pieces[#pieces + 1] = string.format("\\x%02X", string.byte(value, index))
 			index = index + 1
 			literal_start = index
 		end
 	end
-	if literal_start <= #value then pieces[#pieces + 1] = value:sub(literal_start) end
-	if #pieces == 0 then return value end
+	pieces[#pieces + 1] = value:sub(literal_start)
 	return table.concat(pieces)
 end
 
@@ -526,18 +451,11 @@ end
 --- @return integer finish Inclusive end byte.
 local function next_fragment_finish(value, cursor)
 	local finish = math.min(#value, cursor + MAX_RECORD_LINE_BYTES - 1)
-	if finish >= #value then return finish end
-	local sequence_start = finish
-	local walked = 0
-	while sequence_start > cursor and walked < 3 do
-		local byte = string.byte(value, sequence_start)
-		if byte == nil or byte < 0x80 or byte > 0xBF then break end
-		sequence_start = sequence_start - 1
-		walked = walked + 1
-	end
-	local width = valid_utf8_width(value, sequence_start)
-	if width ~= nil and sequence_start + width - 1 > finish then
-		finish = sequence_start - 1
+	-- A scalar holds four bytes at most: only one that starts in the last three
+	-- can go past the end, and the fragment then stops before it.
+	for back = 0, 2 do
+		local width = valid_utf8_width(value, finish - back)
+		if width ~= nil and width > back + 1 then return finish - back - 1 end
 	end
 	return finish
 end
@@ -550,7 +468,8 @@ local function begin_notification_preparation(item)
 	end
 	local module_ok, module_name = pcall(tostring, notification.module_name)
 	local message_ok, message = pcall(tostring, notification.message)
-	if not module_ok or not message_ok then
+	local template_ok, template = pcall(tostring, notification.template)
+	if not module_ok or not message_ok or not template_ok then
 		set_error("notification text conversion failed", true)
 		return false
 	end
@@ -558,9 +477,16 @@ local function begin_notification_preparation(item)
 		{ name = "module_name", raw = module_name, cursor = 1, pieces = {} },
 		{ name = "message", raw = message, cursor = 1, pieces = {} },
 	}
+	-- The error window signs an error by its template and recognizes the ones it
+	-- holds for a recovery by it, so it must cross the transport too. Without
+	-- arguments it is the message itself: preparing it twice would spend the
+	-- tick's byte budget on the same text and hold the ready head back.
+	item.template_is_message = notification.template ~= nil and template == message
+	if notification.template ~= nil and not item.template_is_message then
+		item.notification_fields[3] = { name = "template", raw = template, cursor = 1, pieces = {} }
+	end
 	item.notification_field_index = 1
 	item.safe_notification = {}
-	item.preparation_stage = "notification"
 	return true
 end
 
@@ -569,10 +495,9 @@ end
 --- the timer boundary; enqueue() publishes the original string reference and
 --- its O(1) admission-time calendar fallback.
 --- @param item table Retained producer record.
---- @return boolean progressed_or_ready False only on a contained preparation error.
+--- @return integer|nil bytes Bytes scanned, nil only on a contained preparation error.
 local function prepare_item_step(item)
-	if item.prepared == true then return true, 0 end
-	if item.preparation_stage == nil then
+	if item.prepare_cursor == nil then
 		local privacy_bytes = 0
 		-- Canonical privacy transforms run only on the owned timer, before
 		-- fragmentation or native publication. Producer admission stays O(1).
@@ -581,20 +506,19 @@ local function prepare_item_step(item)
 			local ok, prepared = pcall(_prepare_line, item.line)
 			if not ok or type(prepared) ~= "string" or prepared == "" or #prepared > MAX_ENQUEUED_LINE_BYTES then
 				set_error("log privacy preparation refused", true)
-				return false, 0
+				return nil
 			end
 			item.line = prepared
 		end
-		item.preparation_stage = "line"
 		item.prepare_cursor = 1
 		item.fragment_count = 0
 		item.calendar_date = item.line:match("^(%d%d%d%d%-%d%d%-%d%d) ")
 			or item.enqueue_calendar_date
 		-- Charge the original input even when secrets shrink to short placeholders.
-		if privacy_bytes > 0 then return true, privacy_bytes end
+		if privacy_bytes > 0 then return privacy_bytes end
 	end
 
-	if item.preparation_stage == "line" then
+	if item.notification_fields == nil then
 		local cursor = item.prepare_cursor
 		local finish = next_fragment_finish(item.line, cursor)
 		item.fragment_count = item.fragment_count + 1
@@ -602,22 +526,16 @@ local function prepare_item_step(item)
 		if item.prepare_cursor > #item.line then
 			item.emit_cursor = 1
 			item.fragment_index = 1
-			if not begin_notification_preparation(item) then return false, 0 end
+			if not begin_notification_preparation(item) then return nil end
 		end
-		return true, finish - cursor + 1
+		return finish - cursor + 1
 	end
 
 	local field = item.notification_fields[item.notification_field_index]
 	if field == nil then
-		item.notification_fields = nil
-		item.notification_field_index = nil
+		if item.template_is_message then item.safe_notification.template = item.safe_notification.message end
 		item.prepared = true
-		return true, 0
-	end
-	if field.raw == "" then
-		item.safe_notification[field.name] = ""
-		item.notification_field_index = item.notification_field_index + 1
-		return true, 0
+		return 0
 	end
 	local cursor = field.cursor
 	local finish = next_fragment_finish(field.raw, cursor)
@@ -627,29 +545,28 @@ local function prepare_item_step(item)
 		item.safe_notification[field.name] = table.concat(field.pieces)
 		item.notification_field_index = item.notification_field_index + 1
 	end
-	return true, finish - cursor + 1
+	return finish - cursor + 1
 end
 
 --- Prepares a FIFO prefix with a strict per-tick scan budget. The largest
 --- admitted producer line can consume one complete tick but never more, while
 --- ordinary records fill one native batch per tick.
---- @return boolean ready Whether the retained head is ready for encoding.
 local function prepare_ready_prefix()
 	local step_budget = MAX_PREPARE_STEPS_PER_TICK
 	local byte_budget = MAX_PREPARE_BYTES_PER_TICK
 	local ready_fragments = 0
-	local queue_index = _queue_head
-	while step_budget > 0 and byte_budget > 0 and queue_index <= _queue_tail
+	local queue_index = _queue.head
+	while step_budget > 0 and byte_budget > 0 and queue_index <= _queue.tail
 		and ready_fragments < _batch_record_limit do
-		local item = _queue[queue_index]
+		local item = _queue.items[queue_index]
 		if item.prepared ~= true then
 			-- Whole-record privacy work must fit the remaining scan budget before
 			-- it begins; subtraction after the callback would admit excess work.
-			if _prepare_line and item.preparation_stage == nil and #item.line > byte_budget then break end
-			local progressed, consumed = prepare_item_step(item)
-			if not progressed then return false end
+			if _prepare_line and item.prepare_cursor == nil and #item.line > byte_budget then break end
+			local consumed = prepare_item_step(item)
+			if consumed == nil then return end
 			step_budget = step_budget - 1
-			byte_budget = byte_budget - (consumed or 0)
+			byte_budget = byte_budget - consumed
 		end
 		if item.prepared == true then
 			ready_fragments = ready_fragments
@@ -657,8 +574,6 @@ local function prepare_ready_prefix()
 			queue_index = queue_index + 1
 		end
 	end
-	local head = queue_peek()
-	return type(head) == "table" and head.prepared == true
 end
 
 local function configure_payload(token, session, previous_session, log_dir, retention_days)
@@ -679,12 +594,12 @@ local function build_next_batch()
 	local deliveries = {}
 	local progress = {}
 	local local_states = {}
-	local queue_index = _queue_head
+	local queue_index = _queue.head
 	local safe_line_bytes = 0
 
-	while #wire_records < _batch_record_limit and queue_index <= _queue_tail do
-		local item = _queue[queue_index]
-		if type(item) ~= "table" or item.prepared ~= true then break end
+	while #wire_records < _batch_record_limit and queue_index <= _queue.tail do
+		local item = _queue.items[queue_index]
+		if not item.prepared then break end
 		local state = local_states[item]
 		if state == nil then
 			state = { cursor = item.emit_cursor, index = item.fragment_index }
@@ -707,7 +622,7 @@ local function build_next_batch()
 		-- text budget. Thus 64 short records cost one encode, while 8 KiB
 		-- fragments cannot make this timer callback prepare half a megabyte only
 		-- to discover that UDP can carry a small prefix.
-		if #wire_records > 0 and safe_line_bytes + #safe_line > MAX_DATAGRAM_BYTES then break end
+		if safe_line_bytes + #safe_line > MAX_DATAGRAM_BYTES then break end
 		local completes_item = finish >= #item.line
 		local sequence = _next_sequence + #wire_records
 		local delivery = {
@@ -756,16 +671,11 @@ local function build_next_batch()
 	end
 
 	local chosen_count = #wire_records
-	local payload, encode_err, encode_kind = encode_prefix(chosen_count)
-	if payload == nil and encode_kind ~= "too_large" then
-		set_error(encode_err, true)
-		return nil
-	end
+	local payload, encode_err = encode_prefix(chosen_count)
 	if payload == nil then
 		local low = 1
-		local high = chosen_count - 1
-		local best_count = 0
-		local best_payload = nil
+		local high = chosen_count
+		local best_count, best_payload
 		while low <= high do
 			local middle = math.floor((low + high) / 2)
 			local candidate, candidate_err, candidate_kind = encode_prefix(middle)
@@ -789,12 +699,12 @@ local function build_next_batch()
 	end
 
 	local accepted_updates = {}
-	local accepted_completed = {}
+	local completed_count = 0
 	local accepted_deliveries = {}
 	for index = 1, chosen_count do
 		local step = progress[index]
 		accepted_updates[step.item] = { cursor = step.cursor, index = step.index }
-		if step.completed then accepted_completed[#accepted_completed + 1] = step.item end
+		if step.completed then completed_count = completed_count + 1 end
 		accepted_deliveries[index] = deliveries[index]
 	end
 	for item, update in pairs(accepted_updates) do
@@ -806,16 +716,17 @@ local function build_next_batch()
 		sequence = _next_sequence - 1,
 		payload = payload,
 		deliveries = accepted_deliveries,
-		completed_items = accepted_completed,
+		completed_count = completed_count,
 		attempts = 0,
+		waited = 0,
 	}
 end
 
 --- Returns how long to wait for an ACK after the given number of sends.
---- @param sends integer|nil Accepted sends of the retained batch so far.
+--- @param sends integer Accepted sends of the retained batch so far.
 --- @return number seconds
 local function resend_interval(sends)
-	local doublings = math.max(0, (tonumber(sends) or 0) - 1)
+	local doublings = math.max(0, sends - 1)
 	return math.min(ACK_RETRY_SEC * (2 ^ doublings), ACK_RETRY_CAP_SEC)
 end
 
@@ -826,8 +737,8 @@ end
 --- @param gap number Seconds since the previous pump tick.
 local function count_stall_wait(gap)
 	local batch = _inflight
-	if type(batch) ~= "table" or type(batch.first_sent_at) ~= "number" then return end
-	batch.waited = (batch.waited or 0) + math.min(math.max(gap, 0), ACK_RETRY_CAP_SEC)
+	if batch == nil then return end
+	batch.waited = batch.waited + math.min(math.max(gap, 0), ACK_RETRY_CAP_SEC)
 end
 
 --- Reports, once, a retained batch that stayed unacknowledged for the whole
@@ -835,14 +746,12 @@ end
 --- @param run_loop_live boolean Whether the previous tick ran shortly before.
 local function report_exhausted_stall_budget(run_loop_live)
 	local batch = _inflight
-	if type(batch) ~= "table" or batch.failure_reported == true
-		or type(batch.first_sent_at) ~= "number" then return end
-	if (batch.waited or 0) < STALL_FATAL_SEC then return end
+	if batch.failure_reported or batch.waited < STALL_FATAL_SEC then return end
 	-- After a frozen run loop this timer can fire before the socket callback
 	-- that holds the awaited ACK, so that tick hands the verdict to the next
 	-- one. Only once per batch: under App Nap or a saturated main thread every
 	-- tick is late, and waiting for a live one would never report a dead worker.
-	if not run_loop_live and batch.stall_verdict_deferred ~= true then
+	if not run_loop_live and not batch.stall_verdict_deferred then
 		batch.stall_verdict_deferred = true
 		return
 	end
@@ -850,8 +759,8 @@ local function report_exhausted_stall_budget(run_loop_live)
 	set_error(string.format(
 		"native logger did not ACK retained sequence %d within the %d ms stall budget (%d sends)",
 		batch.sequence,
-		math.floor(STALL_FATAL_SEC * 1000 + 0.5),
-		batch.attempts or 0
+		STALL_FATAL_SEC * 1000,
+		batch.attempts
 	), true)
 end
 
@@ -874,9 +783,7 @@ local function deliver_stall_recovery()
 end
 
 local function pump(owner)
-	if owner ~= _diagnostics then return end
-	if _delivery_active then return end
-	if not _active or _socket == nil then return end
+	if _delivery_active or not _active then return end
 	local tick_at = now()
 	local gap = _last_pump_at ~= nil and (tick_at - _last_pump_at) or 0
 	local run_loop_live = _last_pump_at ~= nil and gap <= ACK_RETRY_SEC
@@ -887,25 +794,18 @@ local function pump(owner)
 	deliver_rejected_errors()
 	deliver_stall_recovery()
 	finish_drain_if_ready()
-	if owner ~= _diagnostics then return end
-	if not _active or type(_drain_callback) ~= "function"
-		and queue_count() == 0 and rejected_error_count() == 0 then return end
+	if owner ~= _diagnostics or not _active or fifo_count(_queue) == 0 then return end
 
 	if _inflight ~= nil then
-		local sent_at = _inflight.sent_at
-		if sent_at ~= nil and (tick_at - sent_at) < resend_interval(_inflight.attempts) then
+		if tick_at - _inflight.sent_at < resend_interval(_inflight.attempts) then
 			report_exhausted_stall_budget(run_loop_live)
 			return
 		end
 		-- The retained batch missed its ACK deadline: the worker is stalled
 		-- until an exact ACK arrives, and low-importance producers shed.
-		if _stalled_since == nil then _stalled_since = _inflight.first_sent_at or tick_at end
+		_stalled_since = _stalled_since or _inflight.first_sent_at
 	else
-		if queue_peek() == nil then
-			finish_drain_if_ready()
-			return
-		end
-		if not prepare_ready_prefix() then return end
+		prepare_ready_prefix()
 		_inflight = build_next_batch()
 		if _inflight == nil then return end
 	end
@@ -919,12 +819,12 @@ local function pump(owner)
 		_inflight.sequence
 	)
 	_inflight.sent_at = now()
-	if _inflight.first_sent_at == nil then _inflight.first_sent_at = _inflight.sent_at end
-	if not ok or sent_or_err == nil or sent_or_err == false then
+	_inflight.first_sent_at = _inflight.first_sent_at or _inflight.sent_at
+	if not ok or not sent_or_err then
 		set_error("UDP send was refused: " .. tostring(sent_or_err), true)
 		return
 	end
-	_inflight.attempts = (_inflight.attempts or 0) + 1
+	_inflight.attempts = _inflight.attempts + 1
 	report_exhausted_stall_budget(run_loop_live)
 end
 
@@ -936,7 +836,6 @@ end
 
 local function valid_session(value)
 	return type(value) == "string"
-		and value ~= ""
 		and #value <= MAX_SESSION_BYTES
 		and value:match("^[%w_-]+$") ~= nil
 end
@@ -982,7 +881,6 @@ local function prepare_session(options, settings)
 			if not clear_setting_exact(settings, PENDING_SESSION_SETTING_KEY) then
 				return nil, nil, "committed logger session residue could not be cleared"
 			end
-			pending = nil
 		elseif previous == committed then
 			return pending.current, committed
 		else
@@ -1027,7 +925,7 @@ local function close_bootstrap_socket()
 		return false
 	end
 	local ok, result = pcall(_bootstrap_socket.close, _bootstrap_socket)
-	if not ok or result == false or result == nil then
+	if not ok or not result then
 		set_error("bootstrap UDP socket refused close: " .. tostring(result))
 		return false
 	end
@@ -1099,18 +997,12 @@ local function close_runtime_socket()
 		return false
 	end
 	local ok, result = pcall(_socket.close, _socket)
-	if not ok or result == false or result == nil then
+	if not ok or not result then
 		set_error("logger UDP socket refused close: " .. tostring(result))
 		return false
 	end
 	_socket = nil
 	return true
-end
-
-local function rollback_runtime_candidate(candidate)
-	_socket = candidate
-	if close_runtime_socket() then return true end
-	return false
 end
 
 --- Starts the authenticated channel and proves native readiness before returning.
@@ -1192,9 +1084,6 @@ function M.start(options)
 	_port = port
 	_token = token
 	_session = session
-	_previous_session = previous_session
-	_log_dir = options.log_dir
-	_retention_days = retention_days
 	_prepare_line = options.prepare_line
 	_batch_record_limit = batch_record_limit
 	_on_delivered = options.on_delivered
@@ -1210,14 +1099,9 @@ function M.start(options)
 		-- scheduler's monotonic Mach clock instead; this function is called only by
 		-- the timer-owned pump/drain boundary, never by enqueue() on HID.
 		_clock = function() return options.scheduler.now_ns() / 1000000000 end
-	elseif type(options.scheduler.now) == "function" then
+	else
 		_clock = options.scheduler.now
 	end
-	-- Native configuration has committed, but the public readiness bit belongs to
-	-- the whole Lua transaction (bound receive socket + committed pump timer).
-	_configured = false
-	_inflight = nil
-	_drain_error = nil
 	local predecessor = _diagnostics
 	_diagnostics = { generation = predecessor.generation + 1, on_failed = options.on_failed }
 	remember_retired_failure(predecessor)
@@ -1236,17 +1120,17 @@ function M.start(options)
 	-- first send. Bind port zero explicitly so the native ACK always has a live
 	-- receive endpoint before the runtime pump can transmit sequence one.
 	if type(candidate.listen) ~= "function" or type(candidate.receive) ~= "function" then
-		rollback_runtime_candidate(candidate)
+		close_runtime_socket()
 		return false, "UDP socket has no listen/receive method"
 	end
 	local listen_ok, listening_or_err = pcall(candidate.listen, candidate, 0)
 	if not listen_ok or listening_or_err == nil or listening_or_err == false then
-		rollback_runtime_candidate(candidate)
+		close_runtime_socket()
 		return false, "UDP ephemeral bind failed: " .. tostring(listening_or_err)
 	end
 	local receive_ok, receiving_or_err = pcall(candidate.receive, candidate)
 	if not receive_ok or receiving_or_err == nil or receiving_or_err == false then
-		rollback_runtime_candidate(candidate)
+		close_runtime_socket()
 		return false, "UDP receive activation failed: " .. tostring(receiving_or_err)
 	end
 
@@ -1271,9 +1155,6 @@ function M.start(options)
 	-- in-flight owner empty, so sequence one is both necessary and safe here.
 	_next_sequence = 1
 	_queued_noncritical = 0
-	_rejected_errors = {}
-	_rejected_error_head = 1
-	_rejected_error_tail = 0
 	_dropped_total = 0
 	_dropped_critical = 0
 	_dropped_by_variant = {}
@@ -1286,7 +1167,6 @@ function M.start(options)
 	_last_pump_at = nil
 	_active = true
 	_accepting = true
-	_configured = true
 	if type(_on_ready) == "function" then
 		local callback = _on_ready
 		_on_ready = nil
@@ -1330,7 +1210,7 @@ function M.enqueue(line, variant)
 		-- that would recreate the same unbounded residency outside the main queue.
 		return nil, _diagnostics.last_error
 	end
-	if queue_count() + 1 > MAX_QUEUED_RECORDS
+	if fifo_count(_queue) + 1 > MAX_QUEUED_RECORDS
 		or (not critical and _queued_noncritical + 1 > MAX_NONCRITICAL_QUEUED_RECORDS) then
 		_dropped_total = _dropped_total + 1
 		if critical then _dropped_critical = _dropped_critical + 1 end
@@ -1343,8 +1223,8 @@ function M.enqueue(line, variant)
 				critical = true,
 				rejected = true,
 			}
-			if rejected_error_count() < MAX_REJECTED_ERROR_RECORDS then
-				rejected_error_push(rejected_record)
+			if fifo_count(_rejected_errors) < MAX_REJECTED_ERROR_RECORDS then
+				fifo_push(_rejected_errors, rejected_record)
 			else
 				_rejected_error_overflow = _rejected_error_overflow + 1
 				rejected_record = nil
@@ -1359,7 +1239,7 @@ function M.enqueue(line, variant)
 		critical = critical,
 		enqueue_calendar_date = os.date("%Y-%m-%d"),
 	}
-	queue_push(record)
+	fifo_push(_queue, record)
 	if not critical then _queued_noncritical = _queued_noncritical + 1 end
 	return record
 end
@@ -1394,8 +1274,8 @@ function M.stop()
 		set_error("logger stop refused while delivery callbacks remain")
 		return false
 	end
-	if queue_count() > 0 or rejected_error_count() > 0
-		or _inflight ~= nil or _drain_callback ~= nil then
+	if fifo_count(_queue) > 0 or fifo_count(_rejected_errors) > 0
+		or _drain_callback ~= nil then
 		set_error("logger stop refused while retained records or a drain remain")
 		return false
 	end
@@ -1404,7 +1284,7 @@ function M.stop()
 	-- appended beside a transport that no longer owns a timer.
 	_accepting = false
 	if _timer_handle ~= nil then
-		if _scheduler == nil or type(_scheduler.cancel) ~= "function" then
+		if type(_scheduler.cancel) ~= "function" then
 			set_error("logger pump timer has no cancellation owner")
 			return false
 		end
@@ -1418,17 +1298,6 @@ function M.stop()
 	if not close_runtime_socket() then return false end
 	if not close_bootstrap_socket() then return false end
 	_active = false
-	_accepting = false
-	_configured = false
-	_socket = nil
-	_timer_handle = nil
-	_scheduler = nil
-	_inflight = nil
-	_drain_error = nil
-	_stalled_since = nil
-	_stall_shed = 0
-	_pending_recovery = nil
-	_last_pump_at = nil
 	return true
 end
 
@@ -1437,15 +1306,15 @@ function M.status()
 	return {
 		active = _active,
 		accepting = _accepting,
-		configured = _configured,
+		configured = _active,
 		delivery_active = _delivery_active,
-		queued = queue_count(),
+		queued = fifo_count(_queue),
 		max_record_bytes = MAX_ENQUEUED_LINE_BYTES,
 		dropped_total = _dropped_total,
 		dropped_noncritical = _dropped_total - _dropped_critical,
 		dropped_critical = _dropped_critical,
 		dropped_by_variant = dropped_by_variant_snapshot(),
-		rejected_error_fallback_queued = rejected_error_count(),
+		rejected_error_fallback_queued = fifo_count(_rejected_errors),
 		rejected_error_fallback_overflow = _rejected_error_overflow,
 		inflight_sequence = _inflight and _inflight.sequence or nil,
 		inflight_sends = _inflight and _inflight.attempts or nil,

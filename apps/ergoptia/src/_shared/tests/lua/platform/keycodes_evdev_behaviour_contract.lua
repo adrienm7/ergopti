@@ -49,7 +49,9 @@ local function reading_cases(helpers, Evdev, Json)
 		helpers.it("asks an injected reader for the file of its own shared tree", function()
 			local asked
 			Evdev.load(Json.decode, function(path) asked = path end)
-			helpers.assert_true(asked:find("/_shared/layouts/data/keycodes/evdev.json", 1, true) ~= nil, asked)
+			-- The runner's search path may double a separator in front of the tree's folder.
+			local path = asked:gsub("/+", "/")
+			helpers.assert_true(path:find("/_shared/layouts/data/keycodes/evdev.json", 1, true) ~= nil, asked)
 		end)
 
 		helpers.it("refuses a missing decoder", function()

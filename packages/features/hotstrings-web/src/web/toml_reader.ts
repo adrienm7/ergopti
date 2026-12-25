@@ -66,7 +66,11 @@ class Reader {
 	private readonly defined = new Set<TomlTable>();
 	private readonly doc: TomlDocument;
 
-	constructor(private readonly text: string) {
+	private readonly text: string;
+
+	/** @param source The file's text; a CRLF pair and a carriage return alone each end a line. */
+	constructor(source: string) {
+		this.text = source.replace(/\r\n?/g, '\n');
 		const root = newTable();
 		this.current = root;
 		this.doc = { root, tableLines: new Map(), keyLines: new Map(), errors: [] };
@@ -113,7 +117,7 @@ class Reader {
 			const ch = this.peek();
 			if (ch === ' ' || ch === '\t') this.advance();
 			else if (ch === '#') this.skipComment();
-			else if (lines && (ch === '\n' || ch === '\r')) this.advance();
+			else if (lines && ch === '\n') this.advance();
 			else return;
 		}
 	}
@@ -131,7 +135,6 @@ class Reader {
 
 	private endOfLine(): void {
 		this.skipBlank(false);
-		if (this.startsWith('\r\n')) this.pos += 1;
 		if (this.pos < this.text.length && this.peek() !== '\n')
 			this.fail('expected the end of the line');
 	}
@@ -296,7 +299,6 @@ class Reader {
 
 	/** Skips the newline that directly follows an opening triple quote. */
 	private skipOpeningNewline(): void {
-		if (this.startsWith('\r\n')) this.pos += 1;
 		if (this.peek() === '\n') this.advance();
 	}
 
@@ -321,8 +323,8 @@ class Reader {
 			const ch = this.advance();
 			if (ch !== '\\') {
 				out += ch;
-			} else if (/^[ \t]*\r?\n/.test(this.text.slice(this.pos))) {
-				while (/[ \t\r\n]/.test(this.peek())) this.advance();
+			} else if (/^[ \t]*\n/.test(this.text.slice(this.pos))) {
+				while (/[ \t\n]/.test(this.peek())) this.advance();
 			} else {
 				out += this.escape();
 			}

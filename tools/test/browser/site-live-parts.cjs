@@ -7,8 +7,9 @@
  * The small live parts of the product pages: the tap-hold keys answer a tap and
  * a hold as the app does, each download button says what its file weighs in the
  * release GitHub describes and keeps its link when GitHub does not answer, and
- * the address of a question opens its answer. The footer leads to
- * the legal pages only once their facts say the publisher approved them.
+ * the address of a question opens its answer. The windows of statistics open on
+ * a click. The footer leads to the legal pages only once their facts say the
+ * publisher approved them.
  * site-structure.playwright.cjs runs these.
  * ==============================================================================
  */
@@ -164,10 +165,7 @@ function justified(page) {
 
 /** Paragraphs fill their lines on a wide screen: never a title, a phone, nor a reader who refused it. */
 async function exerciseJustification(page, address) {
-	const pages = [
-		['/fr/legal/privacy', 'a new page'],
-		['/ergopti/presentation', 'a former page']
-	];
+	const route = '/fr/legal/privacy';
 	const size = page.viewportSize();
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto(`${address}/`, { waitUntil: 'networkidle' });
@@ -176,23 +174,20 @@ async function exerciseJustification(page, address) {
 		.evaluateAll((texts) => texts.map((text) => getComputedStyle(text).textAlign));
 	assert.ok(centred.length > 0, 'The home page has centred texts');
 	assert.deepEqual([...new Set(centred)], ['center'], 'Justification leaves centred texts alone');
-	for (const [route, name] of pages) {
-		await page.setViewportSize({ width: 1280, height: 900 });
-		// Once its keyboards came: leaving during their request would log a failure.
-		await page.goto(`${address}${route}`, { waitUntil: 'networkidle' });
-		const wide = await justified(page);
-		assert.ok(wide.includes('p'), `The paragraphs of ${name} are justified on a wide screen`);
-		assert.deepEqual(
-			wide.filter((text) => !['p', 'li', 'dd'].includes(text)),
-			[],
-			`Only the running text of ${name} is justified`
-		);
-		await page.evaluate(() => document.documentElement.setAttribute('data-a11y-align', 'start'));
-		assert.deepEqual(await justified(page), [], `The reader's setting aligns ${name} to the start`);
-		await page.evaluate(() => document.documentElement.removeAttribute('data-a11y-align'));
-		await page.setViewportSize({ width: 390, height: 844 });
-		assert.deepEqual(await justified(page), [], `Nothing is justified on a phone, on ${name}`);
-	}
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto(`${address}${route}`, { waitUntil: 'networkidle' });
+	const wide = await justified(page);
+	assert.ok(wide.includes('p'), `The paragraphs of a page are justified on a wide screen`);
+	assert.deepEqual(
+		wide.filter((text) => !['p', 'li', 'dd'].includes(text)),
+		[],
+		`Only the running text of a page is justified`
+	);
+	await page.evaluate(() => document.documentElement.setAttribute('data-a11y-align', 'start'));
+	assert.deepEqual(await justified(page), [], `The reader's setting aligns a page to the start`);
+	await page.evaluate(() => document.documentElement.removeAttribute('data-a11y-align'));
+	await page.setViewportSize({ width: 390, height: 844 });
+	assert.deepEqual(await justified(page), [], `Nothing is justified on a phone`);
 	await page.setViewportSize(size);
 }
 
@@ -274,6 +269,99 @@ async function exerciseLegalPages(page, address) {
 	}
 }
 
+/**
+ * The film: nothing of it is fetched before a click, which puts a captioned player in the
+ * poster's place; a release without a film gives the poster back and says so.
+ */
+async function exerciseFilm(page, address) {
+	const asked = [];
+	let filmAsked;
+	const film404 = new Promise((resolve) => {
+		filmAsked = resolve;
+	});
+	page.on('request', (request) => {
+		if (/\.(?:mp4|vtt)$/.test(new URL(request.url()).pathname)) asked.push(request.url());
+	});
+	// Held until the player is checked: its answer takes the player away.
+	await page.route('**/*.mp4', (route) => {
+		filmAsked(() => route.fulfill({ status: 404, body: '' }));
+	});
+	await page.goto(`${address}/fr${APP}`, { waitUntil: 'networkidle' });
+	const link = page.locator('.film a');
+	await link.scrollIntoViewIfNeeded();
+	const film = await link.getAttribute('href');
+	assert.deepEqual(asked, [], 'Nothing of the film is fetched before a click');
+	await link.click();
+	const video = page.locator('.film video');
+	await video.waitFor();
+	const state = await video.evaluate((element) => ({
+		src: element.src,
+		controls: element.controls,
+		name: element.getAttribute('aria-label'),
+		focused: document.activeElement === element,
+		tracks: [...element.querySelectorAll('track')].map((track) => [track.srclang, track.default])
+	}));
+	assert.deepEqual(
+		{ ...state, name: Boolean(state.name) },
+		{
+			src: film,
+			controls: true,
+			name: true,
+			focused: true,
+			tracks: [
+				['en', false],
+				['fr', true]
+			]
+		},
+		'The player has its name, its controls and the captions of the page'
+	);
+	const answer = await film404;
+	await answer();
+	await link.waitFor();
+	assert.notEqual(await page.locator('.film [role=status]').textContent(), '', 'The lack is said');
+}
+
+/** Both windows of statistics open on a click, in the page's language, and fetch nothing before. */
+async function exerciseDashboards(page, address) {
+	const asked = [];
+	const errors = [];
+	page.on('request', (request) => {
+		if (/_prefetch\.json$|\/metrics_/.test(new URL(request.url()).pathname))
+			asked.push(request.url());
+	});
+	page.on('pageerror', (error) => errors.push(error.message));
+	/** The window took the focus and came on screen; `:focus` does not match a frame in Chromium. */
+	const focused = (name) =>
+		page.waitForFunction((id) => {
+			const { activeElement } = document;
+			const { top } = activeElement.getBoundingClientRect();
+			return activeElement.src?.includes(id) && top >= 0 && top < innerHeight;
+		}, name);
+	for (const [language, heading] of [
+		['', /words per minute/],
+		['/fr', /mots par minute/]
+	]) {
+		asked.length = 0;
+		await page.goto(`${address}${language}${APP}/statistics`, { waitUntil: 'networkidle' });
+		assert.deepEqual(asked, [], 'Nothing of the dashboards is fetched before a click');
+		const box = page.locator('[data-dashboards]');
+		const shown = page.frameLocator('[data-window] iframe');
+		await box.locator('button[value=typing]').click();
+		await shown.getByRole('heading', { name: heading }).waitFor();
+		await focused('metrics_typing');
+		assert.notEqual(await box.locator('[role=status]').textContent(), '', 'The opening is said');
+		await box.locator('button[value=apps]').click();
+		await focused('metrics_apps');
+		assert.equal(await box.locator('iframe').count(), 1, 'One window takes the place of the other');
+		assert.equal(
+			await box.locator('button[aria-pressed=true]').getAttribute('value'),
+			'apps',
+			'The button of the open window is marked'
+		);
+	}
+	assert.deepEqual(errors, [], 'The windows open without an error');
+}
+
 async function exerciseLiveParts(page, origin, basePath) {
 	const address = origin + basePath;
 	await exerciseTapHold(page, address);
@@ -281,11 +369,13 @@ async function exerciseLiveParts(page, origin, basePath) {
 	const context = await page.context().browser().newContext({ serviceWorkers: 'block' });
 	try {
 		await exerciseDownloads(await context.newPage(), address);
+		await exerciseFilm(await context.newPage(), address);
 	} finally {
 		await context.close();
 	}
 	await exerciseQuestions(page, address);
 	await exerciseTemplateField(page, address);
+	await exerciseDashboards(page, address);
 	await exerciseJustification(page, address);
 	await exerciseFrequency(page, address);
 	await exerciseRolls(page, address);

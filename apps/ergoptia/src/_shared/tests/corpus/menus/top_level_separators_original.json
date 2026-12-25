@@ -1,11 +1,11 @@
 {
 	"original_sha": "98572fe1a57dde86c6e8591e79112fc5400ec819",
 	"original_manifest_sha256": "fe948041332bf62f862ee84a38e0e2ba11ee4b7c0a3a8c9a593580e067b8c745",
-	"separator_positions": [2, 7, 13, 16, 18, 22],
+	"separator_positions": [2, 4, 9, 15, 18, 20, 24],
 	"visible_positions": {
-		"hs": [7, 13, 16, 18, 22],
-		"linux": [7, 13, 16, 18, 22]
+		"hs": [2, 9, 15, 18, 20, 24],
+		"linux": [9, 15, 18, 20, 24]
 	},
 	"normalization_titles": ["First", "-", "Second", "-", "Third"],
-	"policy": "Original declared top_level boundaries; existing normalize_separators removes leading/trailing/adjacent separators, callbacks unchanged; Linux moves Quit last, right after Debug, with no boundary of its own (maintainer, 2026-11-25). Positions follow the « Anti-veille » group leaving the top level for Configuration on 2026-11-26 and the typing trainer row joining the Studio group on 2026-12-20, and « See my keyboard » opening the keyboard group on 2026-12-23."
+	"policy": "Original declared top_level boundaries; existing normalize_separators removes leading/trailing/adjacent separators, callbacks unchanged; Linux moves Quit last, right after Debug, with no boundary of its own (maintainer, 2026-11-25). Positions follow the « Anti-veille » group leaving the top level for Configuration on 2026-11-26 and the typing trainer row joining the Studio group on 2026-12-20, and « See my keyboard » opening the keyboard group on 2026-12-23, and the macOS Accessibility row opening the menu with its own boundary on 2026-12-23."
 }

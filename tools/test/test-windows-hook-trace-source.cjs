@@ -9,6 +9,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const NATIVE = 'apps/ergoptia/src/windows/platform/native/';
 const EXISTING = [
@@ -881,7 +882,7 @@ function checkPortableCompilerHostPreparation(
 			for (const flag of ['/TC', '/std:c11', '/W4', '/WX', '/UNDEBUG'])
 				assert.ok(compilation.args.includes(flag));
 			assert.equal(compilation.options.stdio, 'inherit');
-			assert.equal(compilation.options.timeout, 30000);
+			assert.equal(compilation.options.timeout, HANG_BOUND_MS);
 			assert.equal(
 				recording.calls.at(-1).args.length,
 				0,

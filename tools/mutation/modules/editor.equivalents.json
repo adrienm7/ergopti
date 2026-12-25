@@ -1,0 +1,873 @@
+{
+	"_comment": "Mutants of the lot « editor » no input can observe, found by the run of 2026-12-25. Each names its source line and the replacement (Stryker: original, mutated).",
+	"equivalents": [
+		{
+			"file": "source_compiler.js",
+			"line": "const deadById = new Map((source.dead_keys || []).map((dead) => [dead.id, dead]));",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (to === '') keys[from] = { disabled: true };",
+			"reason": "Every reader tests only that the field exists, and layerKeys results stay in the module.",
+			"mutants": [["true", "false"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "const custom = new Set((source.modifiers || []).map((modifier) => modifier.id));",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [
+				["[]", "[\"Stryker was here\"]"],
+				["(modifier) => modifier.id", "() => undefined"],
+				["[]", "[\"Stryker was here\"]"]
+			]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "(source.layers || []).forEach((layer) => {",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (!pairs.length) return null;",
+			"reason": "With no pairs the loops change nothing and !rows.size returns null.",
+			"mutants": [["!pairs.length", "false"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "return layers[layers.length - 1];",
+			"reason": "The only caller discards the return value.",
+			"mutants": [["layers.length - 1", "layers.length + 1"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "for (const layer of source.layers || []) {",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (!actions.has(action)) actions.set(action, { output: '', next: stateOf(id) });",
+			"reason": "Rewrites an equal value; Map.set keeps the key position.",
+			"mutants": [["!actions.has(action)", "true"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "for (const input of ruleInputs) if (!actions.has(input)) textAction(input, input, 'dead_keys');",
+			"reason": "The path is used only on a conflict, which !actions.has(input) rules out.",
+			"mutants": [["'dead_keys'", "\"\""]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (seen.has(when.state)) continue;",
+			"reason": "Validation already refuses a repeated state, so no state is seen twice.",
+			"mutants": [["seen.has(when.state)", "false"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (states.has(state)) continue;",
+			"reason": "Validation already refuses a repeated state, so no state is seen twice.",
+			"mutants": [["states.has(state)", "false"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "const byId = new Map((source.dead_keys || []).map((dead) => [dead.id, dead]));",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "for (const dead of source.dead_keys || []) {",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (typeof emulated === 'string') return emulated;",
+			"reason": "A reason string has no own dead_key or text, so it is returned unchanged at the end.",
+			"mutants": [
+				["typeof emulated === 'string'", "false"],
+				["'string'", "\"\""]
+			]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (own(emulated, 'text')) composing.push([emulated, LayoutSource.composeIdentity(mapping)]);",
+			"reason": "Without a text both the identity and emulated.text are undefined, so nothing is written.",
+			"mutants": [["own(emulated, 'text')", "true"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "const layers = (source.layers || []).map((layer) => {",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "const keys = layerKeys(source, layer, platform, 'iso', table);",
+			"reason": "layerKeys only compares the variant with \"ansi\".",
+			"mutants": [["'iso'", "\"\""]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "modifiers: modifiers.slice(),",
+			"reason": "The array is fresh per key and the other field still holds a copy, so nothing is shared.",
+			"mutants": [["modifiers.slice()", "modifiers"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "send_modifiers: modifiers.slice()",
+			"reason": "The array is fresh per key and the other field still holds a copy, so nothing is shared.",
+			"mutants": [["modifiers.slice()", "modifiers"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (to !== '' && MODIFIER_KEYS.has(to)) skip(path, 'modifier_target_not_emulated');",
+			"reason": "MODIFIER_KEYS never holds \"\", and no key can have the other value.",
+			"mutants": [
+				["to !== ''", "true"],
+				["''", "\"Stryker was here!\""]
+			]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "for (const entry of tapHolds) if (own(entry.tap, 'magic')) magicIds.add(entry.tap.magic);",
+			"reason": "A tap with a magic key is refused earlier, and no mapping has a \"\" field.",
+			"mutants": [
+				["own(entry.tap, 'magic')", "false"],
+				["'magic'", "\"\""]
+			]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "for (const table of source.magic || [])",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "for (const token of keys.split(/[ \\t]+/)) {",
+			"reason": "The extra empty tokens are skipped by the next line.",
+			"mutants": [["/[ \\t]+/", "/[ \\t]/"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (!own(FROM_TOKEN, name)) fail('source_import_modifier', `${path}:${token}`);",
+			"reason": "Unreachable: an earlier validation or parse already refuses every input that would reach it. (parseModel refuses any other modifier token.)",
+			"mutants": [
+				["!own(FROM_TOKEN, name)", "false"],
+				["'source_import_modifier'", "\"\""],
+				["`${path}:${token}`", "``"]
+			]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "layerKeys(source, layer, 'macos', variant, table)",
+			"reason": "An imported source has no platform_keys, so the platform name selects nothing.",
+			"mutants": [["'macos'", "\"\""]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "const isTaken = (id) => declared.has(id) || taken.some((ids) => ids.has(id));",
+			"reason": "The ANSI variant of an import only moves keys (no ansi_keys), so both variants hold the same names: some and every agree.",
+			"mutants": [["taken.some((ids) => ids.has(id))", "taken.every(ids => ids.has(id))"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (record.action_id === undefined && derived.some(isTaken)) {",
+			"reason": "The ANSI variant of an import only moves keys (no ansi_keys), so both variants hold the same names: some and every agree.",
+			"mutants": [["derived.some(isTaken)", "derived.every(isTaken)"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (name === undefined && neutral.next === '' && LayoutComposer.isPrintable(neutral.output))",
+			"reason": "A mapping with a next state has an empty output, which isPrintable already refuses.",
+			"mutants": [["neutral.next === ''", "true"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "readSelector(keys, `keyMapSelect[${position}].modifier[${index}]`)",
+			"reason": "Unreachable: an earlier validation or parse already refuses every input that would reach it. (parseModel refuses any other modifier token.)",
+			"mutants": [["`keyMapSelect[${position}].modifier[${index}]`", "``"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "if (name === undefined) continue;",
+			"reason": "Both sides are then undefined, so the next comparison skips the entry anyway.",
+			"mutants": [["name === undefined", "false"]]
+		},
+		{
+			"file": "source_compiler.js",
+			"line": "const compiled = compileKeylayout(source, tables, { variant: 'iso', platform });",
+			"reason": "compileKeylayout falls back to \"iso\" for an empty variant.",
+			"mutants": [["'iso'", "\"\""]]
+		},
+		{
+			"file": "composer_model.js",
+			"line": "const match = INTEGER_PATTERN.exec(value === undefined ? '' : value);",
+			"reason": "Neither \"undefined\" nor \"\" nor any other text outside the pattern matches it.",
+			"mutants": [
+				["value === undefined", "false"],
+				["''", "\"Stryker was here!\""]
+			]
+		},
+		{
+			"file": "composer_model.js",
+			"line": "const number = match ? Number(match[2]) * (match[1] === '-' ? -1 : 1) : NaN;",
+			"reason": "x * 1 == x / 1 and x * -1 == x / -1.",
+			"mutants": [
+				[
+					"Number(match[2]) * (match[1] === '-' ? -1 : 1)",
+					"Number(match[2]) / (match[1] === '-' ? -1 : 1)"
+				]
+			]
+		},
+		{
+			"file": "composer_model.js",
+			"line": "for (const token of keys.split(/[ \\t]+/)) {",
+			"reason": "The extra empty tokens are skipped by the next line.",
+			"mutants": [["/[ \\t]+/", "/[ \\t]/"]]
+		},
+		{
+			"file": "composer_model.js",
+			"line": "mapSet: '',",
+			"reason": "parseModel overwrites both initial values before returning; a throwing path never exposes the model.",
+			"mutants": [["''", "\"Stryker was here!\""]]
+		},
+		{
+			"file": "composer_model.js",
+			"line": "selects: [],",
+			"reason": "parseModel overwrites both initial values before returning; a throwing path never exposes the model.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "composer_model.js",
+			"line": "const stored = rows && ROW_ORDERS.includes(rows.order) ? rows.order : 'native';",
+			"reason": "rowEffective returns the native row for any stored value outside ROW_ORDERS.",
+			"mutants": [["'native'", "\"\""]]
+		},
+		{
+			"file": "composer_model.js",
+			"line": ": '';",
+			"reason": "Read only behind edgesStored, so the value is never seen.",
+			"mutants": [["''", "\"Stryker was here!\""]]
+		},
+		{
+			"file": "composer_model.js",
+			"line": "if (taken && taken.dead) taken = null;",
+			"reason": "A dead taken cell is either replaced by an override or cleared two lines later.",
+			"mutants": [["taken && taken.dead", "false"]]
+		},
+		{
+			"file": "composer_model.js",
+			"line": "if (hasOwn(actions, name)) return name;",
+			"reason": "Copying an action again rebuilds the same content under the same name; the queue is deduplicated separately.",
+			"mutants": [["hasOwn(actions, name)", "false"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "const tables = (next.magic || []).slice();",
+			"reason": "next is already a private deep copy and tables is assigned back to it.",
+			"mutants": [["(next.magic || []).slice()", "next.magic || []"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "for (const layer of doc.layers || []) {",
+			"reason": "A string has no keys, ansi_keys, platform_keys, tap or modifiers, so nothing is visited.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "for (const entry of doc.tap_holds || []) visit({ tap: entry.tap });",
+			"reason": "A string has no keys, ansi_keys, platform_keys, tap or modifiers, so nothing is visited.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "? (mapping.modifiers || []).includes(id)",
+			"reason": "Only a modifier id equal to the placeholder text could match, and that is no valid id.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "const entry = existing || { id, terminator: '', rules: [] };",
+			"reason": "Overwritten by the next line.",
+			"mutants": [["''", "\"Stryker was here!\""]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "entry.id !== layerId &&",
+			"reason": "The wanted selector always differs from the layer's own, and layer ids are unique.",
+			"mutants": [["entry.id !== layerId", "true"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "const text = mapping && typeof mapping.text === 'string' ? mapping.text : null;",
+			"reason": "setMapping already refused non-string text; a missing one is treated like null.",
+			"mutants": [["typeof mapping.text === 'string'", "true"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "const partner = text && [...text].length === 1 ? caseLayer(next, layerId) : null;",
+			"reason": "No code point has an empty case mapping, and the later length check returns the same document.",
+			"mutants": [["[...text].length === 1", "true"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "LayoutSource.BUILTIN_MODIFIERS.includes(id) ? id.replace(/_(left|right)$/, '') : id;",
+			"reason": "Only built-in ids reach the replace, and their _left/_right is at the end.",
+			"mutants": [["/_(left|right)$/", "/_(left|right)/"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "const deadKeys = new Map((doc.dead_keys || []).map((entry) => [entry.id, entry]));",
+			"reason": "Adds only an entry under the key undefined, which no document can name.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "for (const id of held) if (own(EMULATION_BUILTINS, id)) ids.add(EMULATION_BUILTINS[id]);",
+			"reason": "An unknown id adds undefined or an inherited function, which the engine's REPORTED filter drops.",
+			"mutants": [["own(EMULATION_BUILTINS, id)", "true"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "up: (code, now) => entries(LayoutSourceEmulation.release(session, code, now).actions, []),",
+			"reason": "entries() never reads its held argument.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "tick: (now) => entries(LayoutSourceEmulation.tick(session, now), []),",
+			"reason": "entries() never reads its held argument.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "editor_model.js",
+			"line": "const layersOf = (doc) => new Map((doc.layers || []).map((layer) => [layer.id, layer]));",
+			"reason": "Adds only an entry under the key undefined, which no document can name.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "if (typeof value.magic === 'string' && magic.has(value.magic)) {",
+			"reason": "The sets hold only strings, so a non-string is never found and the same refusal follows.",
+			"mutants": [["typeof value.magic === 'string'", "true"]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "if (typeof value.dead_key === 'string' && deadKeys.has(value.dead_key))",
+			"reason": "The sets hold only strings, so a non-string is never found and the same refusal follows.",
+			"mutants": [["typeof value.dead_key === 'string'", "true"]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "const points = Array.from(before.slice(-2 * mapping.repeat));",
+			"reason": "The last repeat code points take at most 2*repeat UTF-16 units, so they lie inside the slice.",
+			"mutants": [["before.slice(-2 * mapping.repeat)", "before"]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "const set = new Set(held || []);",
+			"reason": "The set is only read through REPORTED.filter, which drops the placeholder.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "return REPORTED.filter((id) => set.has(id)).concat([...session.active].sort());",
+			"reason": "Order has no effect: the ids are only read by every, some and filter.",
+			"mutants": [["[...session.active].sort()", "[...session.active]"]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "if (mapping.text === undefined) return null;",
+			"reason": "A mapping without text has no compose identity and finds no input, so the result is still null.",
+			"mutants": [["mapping.text === undefined", "false"]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "const down = id !== undefined && !stillHeld(session, id);",
+			"reason": "down is only read after the early return for an undefined id.",
+			"mutants": [["id !== undefined", "true"]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "if (id === undefined) return;",
+			"reason": "With id undefined, custom.has(undefined) and down are both false: nothing is pushed.",
+			"mutants": [["id === undefined", "false"]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "return selectorMatches({ required: shortcut.modifiers, optional: [] }, chord);",
+			"reason": "Only a custom modifier with the placeholder id could tell, and it is no valid id.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "session.heldKeys.set(code, 'tap_hold');",
+			"reason": "heldKeys values are compared only with \"modifier\" and undefined.",
+			"mutants": [["'tap_hold'", "\"\""]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "if (mapping.deadKey !== undefined) session.heldKeys.set(code, 'dead');",
+			"reason": "heldKeys values are compared only with \"modifier\" and undefined.",
+			"mutants": [["'dead'", "\"\""]]
+		},
+		{
+			"file": "source_emulation.js",
+			"line": "if (native.deadKey !== undefined) session.heldKeys.set(code, 'dead');",
+			"reason": "heldKeys values are compared only with \"modifier\" and undefined.",
+			"mutants": [["'dead'", "\"\""]]
+		},
+		{
+			"file": "layer_model.js",
+			"line": "const KEY_VALUE = /^(?:([A-Za-z0-9_-]+)|\"((?:[^\"\\\\]|\\\\.)*)\"|'([^']*)')[ \\t]*=[ \\t]*(.*)$/s;",
+			"reason": "The s flag stays, so the greedy last group takes the whole rest with or without the $ anchor.",
+			"mutants": [
+				[
+					"/^(?:([A-Za-z0-9_-]+)|\"((?:[^\"\\\\]|\\\\.)*)\"|'([^']*)')[ \\t]*=[ \\t]*(.*)$/s",
+					"/^(?:([A-Za-z0-9_-]+)|\"((?:[^\"\\\\]|\\\\.)*)\"|'([^']*)')[ \\t]*=[ \\t]*(.*)/s"
+				]
+			]
+		},
+		{
+			"file": "layer_model.js",
+			"line": "const FN_NAMES = { windows: 'Fn', macos: 'fn', linux: 'Fn' };",
+			"reason": "Never read: modifierName answers macOS from OS_MODIFIER_GLYPHS first.",
+			"mutants": [["'fn'", "\"\""]]
+		},
+		{
+			"file": "layer_model.js",
+			"line": "line = line.replace(/^[ \\t]+|[ \\t]+$/g, '');",
+			"reason": "The leading run is stripped first; every later pattern accepts trailing blanks.",
+			"mutants": [["/^[ \\t]+|[ \\t]+$/g", "/^[ \\t]+|[ \\t]$/g"]]
+		},
+		{
+			"file": "layer_model.js",
+			"line": "kinds.set(path, 'implicit');",
+			"reason": "The kind is only compared with \"value\", \"table\" and undefined.",
+			"mutants": [["'implicit'", "\"\""]]
+		},
+		{
+			"file": "layer_model.js",
+			"line": "if (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)))",
+			"reason": "Number.isFinite is already false for every non-number.",
+			"mutants": [["typeof value === 'number'", "true"]]
+		},
+		{
+			"file": "layer_model.js",
+			"line": "a === data.layer ? -1 : b === data.layer ? 1 : a < b ? -1 : a > b ? 1 : 0",
+			"reason": "The sorted keys are distinct and V8 only tests result < 0.",
+			"mutants": [
+				["a < b", "a <= b"],
+				["a > b", "true"],
+				["a > b", "false"],
+				["a > b", "a <= b"],
+				["a > b", "a >= b"]
+			]
+		},
+		{
+			"file": "layer_model.js",
+			"line": "const tokens = String(label).trim().split(/\\s+/).filter(Boolean);",
+			"reason": "The extra empty tokens are removed by filter, or by the trim; an empty label joins to \"\".",
+			"mutants": [
+				[
+					"String(label).trim().split(/\\s+/).filter(Boolean)",
+					"String(label).trim().split(/\\s+/)"
+				],
+				["String(label).trim()", "String(label)"],
+				["/\\s+/", "/\\s/"]
+			]
+		},
+		{
+			"file": "layer_model.js",
+			"line": "sign: (action && action.sign) || icon.replace(/\\s+/g, ''),",
+			"reason": "Replacing each space or each run with \"\" gives the same string.",
+			"mutants": [["/\\s+/g", "/\\s/g"]]
+		},
+		{
+			"file": "layer_model.js",
+			"line": "return codes.filter((code) => typeof code === 'string' && keyEntry(code, data) !== undefined);",
+			"reason": "Registry codes are strings, so a lookup of anything else is undefined.",
+			"mutants": [["typeof code === 'string'", "true"]]
+		},
+		{
+			"file": "lua_runner.js",
+			"line": "lua.lua_getfield(L, -1, to_luastring('preload'));",
+			"reason": "On a new Lua state both indexes name the same stack slot.",
+			"mutants": [["-1", "+1"]]
+		},
+		{
+			"file": "lua_runner.js",
+			"line": "lua.lua_setfield(L, -2, to_luastring(name));",
+			"reason": "On a new Lua state both indexes name the same stack slot.",
+			"mutants": [["-2", "+2"]]
+		},
+		{
+			"file": "lua_runner.js",
+			"line": "const text = lua.lua_tojsstring(L, -1);",
+			"reason": "On a new Lua state both indexes name the same stack slot.",
+			"mutants": [["-1", "+1"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "required: level.required.slice()",
+			"reason": "The array is private and copied again before it leaves.",
+			"mutants": [["level.required.slice()", "level.required"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "const loaded = typeof exports === 'object' && exports !== null ? exports : null;",
+			"reason": "When exports is null the value is null either way.",
+			"mutants": [["exports !== null", "true"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "const root = files[0].path.split('/')[0].replace(/\\.keylayout$/, '');",
+			"reason": "The string is only compared with a pattern or name that neither value matches.",
+			"mutants": [["''", "\"Stryker was here!\""]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "for (let i = 16; i < 64; i++) {",
+			"reason": "The extra typed-array write is out of range and ignored.",
+			"mutants": [["i < 64", "i <= 64"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "for (let i = 0; i < 8; i++) h[i] = (h[i] + sums[i]) >>> 0;",
+			"reason": "The extra typed-array write is out of range and ignored.",
+			"mutants": [["i < 8", "i <= 8"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "const match = /^(kbd_[a-z_]+): (.*)$/.exec((error && error.message) || '');",
+			"reason": "The string is only compared with a pattern or name that neither value matches.",
+			"mutants": [["''", "\"Stryker was here!\""]]
+		},
+		{
+			"file": "source_io.js",
+			"line": ".replace(/^_+|_+$/g, '');",
+			"reason": "The previous replace leaves no two underscores in a row.",
+			"mutants": [
+				["/^_+|_+$/g", "/^_|_+$/g"],
+				["/^_+|_+$/g", "/^_+|_$/g"]
+			]
+		},
+		{
+			"file": "source_io.js",
+			"line": "const ids = new Set((converted[field] || []).map((entry) => entry.id));",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "const beside = field === 'dead_keys' ? kept.map((entry) => besideDeadKey(entry, file)) : kept;",
+			"reason": "A layer has no state or action_id, so the copy equals the layer.",
+			"mutants": [["field === 'dead_keys'", "true"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "const queue = [...stateIds.keys()];",
+			"reason": "Dead code: the later loop visits the same states in the same order (Map iteration reaches added entries).",
+			"mutants": [["[...stateIds.keys()]", "[]"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "for (let index = 0; index < queue.length; index++)",
+			"reason": "Dead code: the later loop visits the same states in the same order (Map iteration reaches added entries).",
+			"mutants": [["index < queue.length", "false"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "for (const rule of Object.values(parsed.compositions[queue[index]] || {}))",
+			"reason": "Dead code: the later loop visits the same states in the same order (Map iteration reaches added entries).",
+			"mutants": [
+				["parsed.compositions[queue[index]] || {}", "true"],
+				["parsed.compositions[queue[index]] || {}", "false"]
+			]
+		},
+		{
+			"file": "source_io.js",
+			"line": "if (rule.next && !stateIds.has(rule.next)) {",
+			"reason": "Dead code: the later loop visits the same states in the same order (Map iteration reaches added entries).",
+			"mutants": [
+				["rule.next && !stateIds.has(rule.next)", "false"],
+				["{\n\t\t\t\t\tdeadId(rule.next);\n\t\t\t\t\tqueue.push(rule.next);\n\t\t\t\t}", "{}"]
+			]
+		},
+		{
+			"file": "source_io.js",
+			"line": "if (typeof entry.text === 'string') {",
+			"reason": "A non-string text makes the importer throw a SourceError that is caught: the flow is the same.",
+			"mutants": [["typeof entry.text === 'string'", "true"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "for (const entry of supplied || []) {",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "const layer = (doc.layers || []).find((l) => l.id === NAV_LAYER);",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "if (Object.keys(all).length) sections[LayerModel.SECTION_ALL] = all;",
+			"reason": "Only adds an empty section, which serialize skips.",
+			"mutants": [["Object.keys(all).length", "true"]]
+		},
+		{
+			"file": "source_io.js",
+			"line": "if (Object.keys(out).length) sections[os] = out;",
+			"reason": "Only adds an empty section, which serialize skips.",
+			"mutants": [["Object.keys(out).length", "true"]]
+		},
+		{
+			"file": "source_model.js",
+			"line": "['base'],",
+			"reason": "The next statement refuses the missing field with the same code and path.",
+			"mutants": [["['base']", "[]"]]
+		},
+		{
+			"file": "source_model.js",
+			"line": "Array.from(text).length >= 1 &&",
+			"reason": "Every caller passes a non-empty string here.",
+			"mutants": [["Array.from(text).length >= 1", "true"]]
+		},
+		{
+			"file": "source_model.js",
+			"line": "['format'],",
+			"reason": "The next statement refuses the missing field with the same code and path.",
+			"mutants": [["['format']", "[]"]]
+		},
+		{
+			"file": "source_model.js",
+			"line": "if (own(macos, field))",
+			"reason": "The pattern accepts the text \"undefined\".",
+			"mutants": [["own(macos, field)", "true"]]
+		},
+		{
+			"file": "source_model.js",
+			"line": "if ((EXPORT_TABLES[target] || []).includes(key)) {",
+			"reason": "The key is restricted to the allowed field names.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "source_model.js",
+			"line": "layout: { id, name: 'import' },",
+			"reason": "Overwritten before anything reads it.",
+			"mutants": [["'import'", "\"\""]]
+		},
+		{
+			"file": "source_model.js",
+			"line": "for (let mask = 1; mask < 1 << SHORTCUT_MODIFIERS.length; mask++) {",
+			"reason": "Mask 16 selects no modifier, and the empty set is skipped.",
+			"mutants": [
+				["mask < 1 << SHORTCUT_MODIFIERS.length", "mask <= 1 << SHORTCUT_MODIFIERS.length"]
+			]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "const custom = (source.modifiers || []).find((modifier) => modifier.id === id);",
+			"reason": "The fallback stands for a list that exists whenever it is read, or adds only an entry nothing looks up.",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "if (custom) return { mode: custom.mode, keys: custom.keys.slice() };",
+			"reason": "The returned keys are only read.",
+			"mutants": [["custom.keys.slice()", "custom.keys"]]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "const missing = layerIds(layer).filter((id) => !own(tokens, id) || tokens[id] === null);",
+			"reason": "Every candidate gets a token or a refusal, so the refused ids are exactly those without a token.",
+			"mutants": [
+				[
+					"layerIds(layer).filter((id) => !own(tokens, id) || tokens[id] === null)",
+					"layerIds(layer)"
+				],
+				["!own(tokens, id) || tokens[id] === null", "true"]
+			]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "for (const id of missing) if (refused.has(id)) return refused.get(id);",
+			"reason": "Every candidate gets a token or a refusal, so the refused ids are exactly those without a token.",
+			"mutants": [["refused.has(id)", "true"]]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "return missing.length ? taken : 'modifier_not_in_target';",
+			"reason": "Every candidate gets a token or a refusal, so the refused ids are exactly those without a token.",
+			"mutants": [["'modifier_not_in_target'", "\"\""]]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "if (id === 'kana' && held.keys.every((key) => key === DEFAULT_KANA_KEY)) {",
+			"reason": "The Kana holder always has exactly one key.",
+			"mutants": [
+				[
+					"held.keys.every((key) => key === DEFAULT_KANA_KEY)",
+					"held.keys.some(key => key === DEFAULT_KANA_KEY)"
+				]
+			]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "const match = entry && /^SC([0-9A-F]{3})$/.exec(entry.ahk || '');",
+			"reason": "Neither text matches the scan code pattern.",
+			"mutants": [["''", "\"Stryker was here!\""]]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "Number(!(free.includes(a) && a !== 'kana')) - Number(!(free.includes(b) && b !== 'kana'))",
+			"reason": "Candidates already exclude kana, and no id is empty.",
+			"mutants": [
+				["a !== 'kana'", "true"],
+				["'kana'", "\"\""],
+				["b !== 'kana'", "true"],
+				["'kana'", "\"\""]
+			]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "const bit = free.includes(id) && id !== 'kana' ? id : free[0];",
+			"reason": "Candidates already exclude kana, and no id is empty.",
+			"mutants": [
+				["id !== 'kana'", "true"],
+				["'kana'", "\"\""]
+			]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "taken: 'xkb_level5_taken',",
+			"reason": "Unreachable: each planner refuses every missing id with a reason of its own.",
+			"mutants": [["'xkb_level5_taken'", "\"\""]]
+		},
+		{
+			"file": "target_compiler.js",
+			"line": "taken: 'klc_modifier_bits_taken',",
+			"reason": "Unreachable: each planner refuses every missing id with a reason of its own.",
+			"mutants": [["'klc_modifier_bits_taken'", "\"\""]]
+		},
+		{
+			"file": "target_export.js",
+			"line": "for (let mask = 0; mask < 32; mask++) {",
+			"reason": "Mask 32 has neither Control nor Command, so it is skipped.",
+			"mutants": [["mask < 32", "mask <= 32"]]
+		},
+		{
+			"file": "target_export.js",
+			"line": "for (let index = 0; index < body.length; index++) {",
+			"reason": "The extra write is out of range and ignored.",
+			"mutants": [["index < body.length", "index <= body.length"]]
+		},
+		{
+			"file": "unicode_names.js",
+			"line": "const control = (data.aliases.get(point) || []).find((entry) => entry.type === 'control');",
+			"reason": "A string has no type \"control\".",
+			"mutants": [["[]", "[\"Stryker was here\"]"]]
+		},
+		{
+			"file": "unicode_names.js",
+			"line": "if (chars.length === 1 && !/^[A-Za-z0-9*?]$/.test(query)) return chars[0].codePointAt(0);",
+			"reason": "The input is one code point: one UTF-16 unit, or a surrogate pair with no ASCII in it.",
+			"mutants": [
+				["/^[A-Za-z0-9*?]$/", "/[A-Za-z0-9*?]$/"],
+				["/^[A-Za-z0-9*?]$/", "/^[A-Za-z0-9*?]/"]
+			]
+		},
+		{
+			"file": "unicode_names.js",
+			"line": "while (r < rules.length && rules[r][0] < point) {",
+			"reason": "The generated tables keep explicit names and rules disjoint.",
+			"mutants": [["rules[r][0] < point", "rules[r][0] <= point"]]
+		},
+		{
+			"file": "unicode_names.js",
+			"line": "for (; w < waiting.length && waiting[w][0] < code; w++) yield aliased(waiting[w]);",
+			"reason": "Results are de-duplicated by code point and the order is unchanged.",
+			"mutants": [["waiting[w][0] < code", "waiting[w][0] <= code"]]
+		},
+		{
+			"file": "unicode_names.js",
+			"line": "const byAlias = w < waiting.length && waiting[w][0] === code;",
+			"reason": "Results are de-duplicated by code point and the order is unchanged.",
+			"mutants": [["w < waiting.length && waiting[w][0] === code", "false"]]
+		},
+		{
+			"file": "unicode_names.js",
+			"line": "if (byAlias) w++;",
+			"reason": "Results are de-duplicated by code point and the order is unchanged.",
+			"mutants": [["byAlias", "false"]]
+		},
+		{
+			"file": "unicode_names.js",
+			"line": "const terms = raw.toUpperCase().split(/\\s+/).map(termPattern);",
+			"reason": "The extra empty terms compile to a pattern that matches everything.",
+			"mutants": [["/\\s+/", "/\\s/"]]
+		},
+		{
+			"file": "workspace.js",
+			"line": "if (!data || typeof data !== 'object' || data.schema !== SCHEMA)",
+			"reason": "A truthy primitive has no schema, so it is refused with the same error.",
+			"mutants": [["typeof data !== 'object'", "false"]]
+		},
+		{
+			"file": "zip_writer.js",
+			"line": "for (let n = 0; n < 256; n++) {",
+			"reason": "The extra typed-array write is out of range and ignored.",
+			"mutants": [["n < 256", "n <= 256"]]
+		},
+		{
+			"file": "zip_writer.js",
+			"line": "if (!crcTable) {",
+			"reason": "The table is rebuilt with the same values.",
+			"mutants": [["!crcTable", "true"]]
+		},
+		{
+			"file": "zip_writer.js",
+			"line": "for (let i = 0; i < text.length; i++) {",
+			"reason": "The extra typed-array write is out of range and ignored.",
+			"mutants": [["i < text.length", "i <= text.length"]]
+		},
+		{
+			"file": "zip_writer.js",
+			"line": "local.view.setUint16(8, 0, true);",
+			"reason": "The value written is 0: both byte orders give the same bytes.",
+			"mutants": [["true", "false"]]
+		},
+		{
+			"file": "zip_writer.js",
+			"line": "local.view.setUint16(10, DOS_TIME, true);",
+			"reason": "The value written is 0: both byte orders give the same bytes.",
+			"mutants": [["true", "false"]]
+		},
+		{
+			"file": "zip_writer.js",
+			"line": "local.view.setUint16(28, 0, true);",
+			"reason": "The value written is 0: both byte orders give the same bytes.",
+			"mutants": [["true", "false"]]
+		},
+		{
+			"file": "zip_writer.js",
+			"line": "record.view.setUint16(10, 0, true);",
+			"reason": "The value written is 0: both byte orders give the same bytes.",
+			"mutants": [["true", "false"]]
+		},
+		{
+			"file": "zip_writer.js",
+			"line": "record.view.setUint16(12, DOS_TIME, true);",
+			"reason": "The value written is 0: both byte orders give the same bytes.",
+			"mutants": [["true", "false"]]
+		}
+	]
+}

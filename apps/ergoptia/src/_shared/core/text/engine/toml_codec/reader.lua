@@ -33,7 +33,9 @@ if not _ok_log or type(Logger) ~= "table" then
 end
 local LOG    = "toml_reader"
 local Bom    = require("core.text.engine.toml_codec.bom")
+local LineBreaks = require("core.text.engine.toml_codec.line_breaks")
 local BasicString = require("core.text.engine.toml_codec.basic_string")
+local Codec = require("core.text.engine.toml_codec.codec")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 local SourceOpen = require("core.text.engine.toml_codec.source_open")
@@ -66,9 +68,6 @@ local PARSE_ERROR = {}
 --- @param i number The starting index.
 --- @return string|nil, number Returns parsed string and next index.
 local function parse_dq_string(s, i)
-	if type(s) ~= "string" or type(i) ~= "number" then return nil, i end
-	if s:sub(i, i) ~= "\"" then return nil, i end
-
 	-- Most strings hold no escape: the first quote or backslash is their end.
 	local close = s:find('[\\"]', i + 1)
 	if close == nil then return nil, i end
@@ -103,12 +102,32 @@ local function parse_dq_string(s, i)
 	return nil, i
 end
 
+--- Parses a quoted value starting at an index: a one-line string, or a
+--- triple-quoted text, whose first two quotes read alone would be an empty string.
+--- @param s string The input string.
+--- @param i number The starting index.
+--- @return string|nil, number Returns parsed string and next index.
+local function parse_string_value(s, i)
+	if s:sub(i, i + 2) ~= '"""' then return parse_dq_string(s, i) end
+	local j = s:find('[\\"]', i + 3)
+	while j do
+		if s:sub(j, j + 2) == '"""' then
+			local finish = RecordScanner.closing_quote_end(s, j)
+			-- The codec owns the text's grammar: its first newline, continuations, escapes.
+			local document = Codec.decode("text = " .. s:sub(i, finish - 1))
+			if document == nil then return nil, i end
+			return document.text, finish
+		end
+		j = s:find('[\\"]', j + (s:sub(j, j) == "\\" and 2 or 1))
+	end
+	return nil, i
+end
+
 --- Skips whitespace at a position and returns the new position.
 --- @param s string The input string.
 --- @param i number The starting index.
 --- @return number The index after skipping whitespace.
 local function skip_ws(s, i)
-	if type(s) ~= "string" or type(i) ~= "number" then return i end
 	if i > #s then return i end
 	return s:find("%S", i) or (#s + 1)
 end
@@ -118,11 +137,8 @@ end
 --- @return table A list of strings.
 local function parse_string_array(s)
 	local result = {}
-	if type(s) ~= "string" then return result end
 
 	local i = skip_ws(s, 1)
-	if s:sub(i, i) ~= "[" then return result end
-
 	i = skip_ws(s, i + 1)
 	while i <= #s do
 		if s:sub(i, i) == "]" then break end
@@ -130,7 +146,7 @@ local function parse_string_array(s)
 		if s:sub(i, i) == "," then
 			i = skip_ws(s, i + 1)
 		elseif s:sub(i, i) == "\"" then
-			local val, ni = parse_dq_string(s, i)
+			local val, ni = parse_string_value(s, i)
 			if val then
 				result[#result + 1] = val
 				i = skip_ws(s, ni)
@@ -159,7 +175,7 @@ local function parse_entry_string_array(s, i)
 		local c = s:sub(i, i)
 		if c == "]" then return list, i + 1 end
 		if c ~= "\"" then return nil, i end
-		local val, ni = parse_dq_string(s, i)
+		local val, ni = parse_string_value(s, i)
 		if val == nil then return nil, i end
 		list[#list + 1] = val
 		i = skip_ws(s, ni)
@@ -193,8 +209,6 @@ local QUOTE, OPENING_BRACKET = string.byte("\"[", 1, 2)
 --- @param hotstring boolean|nil Whether the line belongs to a hotstring section.
 --- @return table|nil Returns a structured table, PARSE_ERROR, or nil.
 local function parse_entry(line, hotstring)
-	if type(line) ~= "string" then return nil end
-
 	local i = skip_ws(line, 1)
 	local trigger, j
 	if line:sub(i, i) == "\"" then
@@ -214,7 +228,7 @@ local function parse_entry(line, hotstring)
 
 	i = skip_ws(line, i + 1)
 	if hotstring and line:sub(i, i) == "\"" then
-		local output, k = parse_dq_string(line, i)
+		local output, k = parse_string_value(line, i)
 		if output == nil then return PARSE_ERROR end
 		local rest = skip_ws(line, k)
 		if rest <= #line and line:sub(rest, rest) ~= "#" then return PARSE_ERROR end
@@ -244,7 +258,7 @@ local function parse_entry(line, hotstring)
 
 		local first = line:byte(i)
 		if first == QUOTE then
-			local val, ni = parse_dq_string(line, i)
+			local val, ni = parse_string_value(line, i)
 			if val == nil then return PARSE_ERROR end
 			result[key] = val
 			i = ni
@@ -316,7 +330,6 @@ end
 --- @param i number The starting index (must point at '{').
 --- @return table|nil, number Returns parsed table and next index, or nil on failure.
 local function parse_inline_table(s, i)
-	if type(s) ~= "string" or s:sub(i, i) ~= "{" then return nil, i end
 	local result = {}
 	local seen = {}
 	i = skip_ws(s, i + 1)
@@ -344,7 +357,7 @@ local function parse_inline_table(s, i)
 		local val, ni
 		local c = s:sub(i, i)
 		if c == "\"" then
-			val, ni = parse_dq_string(s, i)
+			val, ni = parse_string_value(s, i)
 			if val == nil then return PARSE_ERROR, i end
 		elseif s:sub(i, i + 3) == "true" then
 			val, ni = true, i + 4
@@ -374,8 +387,6 @@ end
 --- @param line string The line to parse.
 --- @return string|nil, string|table|nil Returns key and value.
 local function parse_kv_string(line)
-	if type(line) ~= "string" then return nil, nil end
-
 	local i = skip_ws(line, 1)
 	local key, j
 	local quoted_key = line:sub(i, i) == "\""
@@ -385,7 +396,7 @@ local function parse_kv_string(line)
 		if key == nil then return nil, PARSE_ERROR end
 	else
 		j = i
-		while j <= #line and line:sub(j, j):match("[%w_]") do j = j + 1 end
+		while j <= #line and line:sub(j, j):match("[%w_%-]") do j = j + 1 end
 		key = line:sub(i, j - 1)
 	end
 
@@ -404,7 +415,7 @@ local function parse_kv_string(line)
 	end
 	if line:sub(i, i) ~= "\"" then return nil, nil end
 
-	local val = select(1, parse_dq_string(line, i))
+	local val = select(1, parse_string_value(line, i))
 	if val == nil then return key, PARSE_ERROR end
 	return key, val
 end
@@ -414,8 +425,6 @@ end
 --- @param line string The line to parse.
 --- @return string|nil, any Returns key and typed value.
 local function parse_kv_value(line)
-	if type(line) ~= "string" then return nil, nil end
-
 	local i = skip_ws(line, 1)
 	local key, j
 	local quoted_key = line:sub(i, i) == "\""
@@ -425,7 +434,7 @@ local function parse_kv_value(line)
 		if key == nil then return nil, PARSE_ERROR end
 	else
 		j = i
-		while j <= #line and line:sub(j, j):match("[%w_]") do j = j + 1 end
+		while j <= #line and line:sub(j, j):match("[%w_%-]") do j = j + 1 end
 		key = line:sub(i, j - 1)
 	end
 
@@ -443,7 +452,7 @@ local function parse_kv_value(line)
 		local tbl = select(1, parse_inline_table(line, i))
 		return key, tbl
 	elseif c == "\"" then
-		local val = select(1, parse_dq_string(line, i))
+		local val = select(1, parse_string_value(line, i))
 		if val == nil then return key, PARSE_ERROR end
 		return key, val
 	elseif line:sub(i, i + 3) == "true" then
@@ -532,6 +541,7 @@ local function parse_lines(lines)
 	local semantic_ok      = true
 	local section_definitions = {}
 	local value_depth, value_quote = 0, nil
+	local value_lines = {}   -- The lines of the open value, without their comments
 
 	local function claim_section_definition(section, key)
 		local seen = section_definitions[section]
@@ -554,15 +564,26 @@ local function parse_lines(lines)
 
 			-- A table-looking physical line inside an assignment is value data.
 			-- Share the writer's lexical state instead of interpreting it as a header.
+			-- The lines of one value are read together once it closes: its first line
+			-- alone would give a list without its names.
+			local fragment, comment = raw_line, nil
 			if value_depth > 0 or value_quote ~= nil then
-				value_depth, value_quote = RecordScanner.advance(raw_line, value_depth, value_quote)
+				value_depth, value_quote, comment = RecordScanner.advance(raw_line, value_depth, value_quote)
+			elseif not line or line == "" or line:sub(1, 1) == "#" then
+				-- Skip blank lines and TOML comments outside an open value.
 				goto continue
-			end
-			-- Skip blank lines and TOML comments outside an open value.
-			if not line or line == "" or line:sub(1, 1) == "#" then goto continue end
-			if line:sub(1, 1) ~= "[" then
+			elseif line:sub(1, 1) ~= "[" then
 				local _, value = RecordScanner.split_assignment(line)
-				if value then value_depth, value_quote = RecordScanner.advance(value, 0, nil) end
+				if value then
+					value_depth, value_quote, comment = RecordScanner.advance(value, 0, nil)
+					fragment, comment = line, comment and #line - #value + comment
+				end
+			end
+			if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then
+				value_lines[#value_lines + 1] = comment and fragment:sub(1, comment - 1) or fragment
+				if value_depth > 0 or value_quote ~= nil then goto continue end
+				line = trim_line(table.concat(value_lines, "\n"))
+				value_lines = {}
 			end
 
 			-- Only a line that opens with a bracket can be a header: an entry, of which
@@ -623,8 +644,8 @@ local function parse_lines(lines)
 					goto continue
 				end
 
-				-- Hotstring table array: [[name]]
-				local sec_name = line:match("^%[%[(.-)%]%]$")
+				-- A hotstring table array, [[name]], or a simple table, [name]
+				local sec_name = line:match("^%[%[(.-)%]%]$") or line:match("^%[([%w_%-]+)%]$")
 				if sec_name then
 					mode        = "section"
 					current_sec = sec_name
@@ -634,21 +655,6 @@ local function parse_lines(lines)
 						local desc = (type(existing_meta) == "table") and existing_meta.description or ""
 						result.sections[current_sec] = {
 							description = desc,
-							entries     = {},
-						}
-					end
-					goto continue
-				end
-
-				-- Simple table header: [name]
-				local simple_sec_name = line:match("^%[([%w_%-]+)%]$")
-				if simple_sec_name then
-					mode        = "section"
-					current_sec = simple_sec_name
-					if not result.sections[current_sec] then
-						table.insert(file_order, current_sec)
-						result.sections[current_sec] = {
-							description = "",
 							entries     = {},
 						}
 					end
@@ -751,7 +757,8 @@ local function parse_lines(lines)
 							semantic_ok = false
 							return
 						end
-						result.sections[current_sec][key] = val
+						-- The section keeps its entry list under this name.
+						if key ~= "entries" then result.sections[current_sec][key] = val end
 					end
 				end
 			end
@@ -812,7 +819,7 @@ end
 --- @return boolean committed Whether the complete text was accepted.
 function M.parse_text(content)
 	if type(content) ~= "string" then return empty_document(), false end
-	return parse_lines(function() return (content .. "\n"):gmatch("([^\n]*)\n") end)
+	return parse_lines(function() return (LineBreaks.unify(content) .. "\n"):gmatch("([^\n]*)\n") end)
 end
 
 --- Parses a given TOML file and returns a structured table.
@@ -861,7 +868,7 @@ function M.parse(path)
 			Logger.warn(LOG, "TOML file open failed (failure content withheld).")
 			return empty_document(), false
 		end
-		result, committed = parse_lines(function() return f:lines() end)
+		result, committed = parse_lines(function() return LineBreaks.lines(f:lines()) end)
 		local close_ok, closed = pcall(f.close, f)
 		if not close_ok or closed ~= true then committed = false end
 	end

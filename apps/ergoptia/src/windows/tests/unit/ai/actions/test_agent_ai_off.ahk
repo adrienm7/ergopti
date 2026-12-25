@@ -506,3 +506,48 @@ for _LAG_CaretKey in ["Left", "Up", "Right", "Down", "Home", "End", "PgUp", "PgD
 		_LAG_CaretContext.Bind(_LAG_CaretKey, true))
 Test("LLM agent off: modifier preserves the typing location (agent-caret-context)",
 	_LAG_CaretContext.Bind("LShift", false))
+
+; An edit the driver cannot follow retires what the AI believes the field holds;
+; an arrow only moves the caret and follows reset_on_nav, off here.
+_LAG_UnknownEdit(Active, Edit, Forgets) {
+	_LAG_Run(_LAG_Menu(Active ? "off" : "auto", "cerebras", "cerebras"), _LTN_Screen(""), _Body)
+	_Body(Fx, Lines, Sent) {
+		_LAG_WithBridgeOff(Fx, _Typing)
+		_Typing() {
+			global _LLM_Bridge_Active, _LLM_Bridge_Buffer, _LLM_Bridge_AgentBuffer, _LLM_Engine
+			global _PrefixModifierIsDown, HSE_ShortcutResetsWord
+			Saved := { Mods: _PrefixModifierIsDown, Shortcut: HSE_ShortcutResetsWord }
+			try {
+				_LLM_Bridge_Active := Active
+				if Active
+					_LLM_Bridge_ClearBuffer()
+				_LLM_Engine["enabled"] := false
+				_LLM_Engine[ConfigLeaf.RESET_ON_NAV] := false
+				HSE_ShortcutResetsWord := true
+				_LAG_TypeThroughBridge(Fx, "old text")
+				AssertEqual("old text", Active ? _LLM_Bridge_Buffer : _LLM_Bridge_AgentBuffer,
+					"the AI must hold the typed text before the edit")
+				_PrefixModifierIsDown := (Name) => Name == "LControl"
+				Edit.Call()
+				_PrefixModifierIsDown := (*) => false
+				_LAG_TypeThroughBridge(Fx, "new")
+				AssertEqual(Forgets ? "new" : "old textnew", Active ? _LLM_Bridge_Buffer : _LLM_Bridge_AgentBuffer,
+					"the AI must read only what the field still holds")
+			} finally {
+				LLM_Bridge_CancelPrefixObserver()
+				_PrefixModifierIsDown := Saved.Mods
+				HSE_ShortcutResetsWord := Saved.Shortcut
+				_PrefixInvalidateDeferredEffects()
+				HSE_TestReset()
+			}
+		}
+	}
+}
+for _LAG_EditActive in [true, false]
+	for _LAG_EditCase in [
+		["Ctrl+Backspace", () => _OnPrefixKeyDown(0, 0x08, 0x0E), true],
+		["Ctrl+V", () => _OnPrefixKeyDown(0, 0x56, 0x2F), true],
+		["a sent Enter", () => HS_RunSyntheticInputTransaction("{Enter}", () => true), true],
+		["a sent Left arrow", () => HS_RunSyntheticInputTransaction("{Left}", () => true), false]]
+		Test("AI typing context after " . _LAG_EditCase[1] . (_LAG_EditActive ? ", predictions on" : ", agent only")
+			. " (WRSW-002)", _LAG_UnknownEdit.Bind(_LAG_EditActive, _LAG_EditCase[2], _LAG_EditCase[3]))

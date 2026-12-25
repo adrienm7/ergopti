@@ -67,6 +67,9 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- Windows renderer used to insert this separator itself, beside the switch it
 	-- also inserted by hand, and the Lua drivers drew none.
 	"---",
+	-- What waits for the macOS Accessibility permission (2026-12-23); empty once
+	-- it is granted.
+	"list:hotstrings_accessibility",
 	-- Why nothing expands while a typing event tap stays disabled, right under
 	-- the switch's head (maintainer, 2026-11-25); macOS only, empty while the
 	-- taps run.
@@ -189,6 +192,8 @@ local CANONICAL_LAYOUT_MENU = {
 	-- « The layout menu regrouped: emulation keeps its layers »).
 	"list:layout_features_base",
 	"list:layout_features_altgr",
+	-- 2026-12-24: whose shortcuts the emulated layout sends (keyboard_layout.lua registers its command).
+	"choice:shortcut_layout",
 	"group:layout_emulated_rows",
 	"---",
 	"section_header:menu.layout.header_tuning",

@@ -1,0 +1,61 @@
+{
+	"schema": 1,
+	"ergopti": [
+		{
+			"key": "workflows",
+			"support": "yes",
+			"fact": "A list of steps runs from a shortcut, a gesture, a held key or a hotstring, on Windows, macOS and Linux.",
+			"source": "{ergoptia.shared}/shortcuts/data/workflows/steps.json"
+		}
+	],
+	"competitors": [
+		{
+			"id": "keyboard-maestro",
+			"product_ref": "{ergoptia}",
+			"features": [
+				{
+					"key": "workflows",
+					"support": "yes",
+					"fact": "A macro runs a list of actions, with conditions and loops, from one or more triggers.",
+					"source": "https://wiki.keyboardmaestro.com/manual/Macros",
+					"checked": "2026-12-24"
+				}
+			],
+			"better": [
+				"Records what you do to create the actions of a macro.",
+				"Runs a macro at a set time."
+			],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "power-automate-desktop",
+			"product": {
+				"name": "Power Automate for desktop",
+				"url": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction",
+				"version": "Power Automate for desktop 2.69",
+				"version_source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/install",
+				"vendor": "Microsoft",
+				"platforms": ["windows"],
+				"licence": "proprietary",
+				"price": "included in Windows 11",
+				"source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/getting-started-windows-11",
+				"checked": "2026-12-24"
+			},
+			"features": [
+				{
+					"key": "workflows",
+					"support": "yes",
+					"fact": "A desktop flow is built by drag and drop or recorded, and acts on windows, images or coordinates.",
+					"source": "https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction"
+				}
+			],
+			"better": [
+				"Records what you do to create a flow.",
+				"Acts on the buttons and fields of a window, not only on its image."
+			],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

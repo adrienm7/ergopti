@@ -184,8 +184,6 @@ function M.build_params(buffer, config)
 	local language             = config.language             or "fr"
 	local context_window_chars = config.context_window_chars or 0
 
-	if temperature == nil then temperature = 0.1 end
-
 	local _, tail   = extract_tail(buffer)
 	local context   = cap_context(buffer, max_words, context_window_chars)
 

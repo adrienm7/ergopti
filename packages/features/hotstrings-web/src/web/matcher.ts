@@ -8,10 +8,13 @@
  * engine/matcher/init.lua and core/text/engine/utils_core.lua):
  * 1. Two paths. An `immediate` trigger fires on its own last character; any
  *    other waits for its key, and the body it matches excludes that key. When
- *    both fire, the end-key trigger wins on a higher `priority`, or at equal
- *    priority only when it is strictly longer (matcher.end_beats_auto).
- * 2. The higher `priority` first, then the longest trigger, then the first
- *    listed (maintainer decision 2026-12-04, the shared vectors.json).
+ *    both fire, the end-key trigger wins when it is strictly longer, or at equal
+ *    length on a higher `priority` (matcher.end_beats_auto).
+ * 2. The longest trigger first, then the higher `priority`, then the first
+ *    listed. A trigger fires at once even while a longer one that covers it can
+ *    still be typed; that one is matched on the letters as typed, kept while
+ *    `before` reads what the last answer left, and takes the shorter one's text back
+ *    (maintainer decision 2026-12-24, collision_priority_vectors.json).
  * 3. Case: strict compares exactly; the default conforms the output to a lower,
  *    Title or UPPER typed trigger and fires nothing on another casing; the
  *    literal mode (`conformCase: false`) folds and keeps the output verbatim.
@@ -56,6 +59,7 @@ interface Entry {
 	mode: CaseMode;
 	/** The trigger compared in `mode`: as written, folded, or lower-cased. */
 	compared: string;
+	folded: string;
 	priority: number;
 }
 
@@ -72,14 +76,36 @@ interface Candidate {
 	depth: number;
 }
 
-/**
- * Says whether the end-key candidate beats the immediate one when both fire:
- * the higher priority, then the strictly longer trigger; a full tie keeps the
- * immediate one (matcher.end_beats_auto).
- */
+/** What a key fires in a text. */
+interface Fired {
+	entry: Entry;
+	/** Where its trigger starts. */
+	start: number;
+	/** The edit, or null for an output equal to what was typed. */
+	edit: Expansion | null;
+}
+
+/** The letters a hotstring replaced, while a longer one that covers them is possible. */
+interface Covered {
+	entry: Entry;
+	/** The text as typed, and where the hotstring's trigger starts in it. */
+	raw: string;
+	start: number;
+	/** The text shown, and how much of its beginning is also that of `raw`. */
+	shown: string;
+	stable: number;
+}
+
+/** Whether the end-key candidate wins; a full tie keeps the immediate one. */
 function endBeatsImmediate(ending: Candidate, immediate: Candidate): boolean {
-	const byPriority = ending.entry.priority - immediate.entry.priority;
-	return byPriority > 0 || (byPriority === 0 && ending.depth > immediate.depth);
+	const longer = ending.depth - immediate.depth;
+	return longer > 0 || (longer === 0 && ending.entry.priority > immediate.entry.priority);
+}
+
+/** The text an edit or a plain key leaves, and how much of its beginning it did not touch. */
+function shownBy(before: string, edit: Expansion | null, text: string) {
+	const stable = before.length - (edit?.deleteCount ?? 0);
+	return { shown: before.slice(0, stable) + (edit?.insert ?? text), stable };
 }
 
 function newNode(): TrieNode {
@@ -187,7 +213,7 @@ function conform(output: string, typed: string, lower: string): string | null {
 	return null;
 }
 
-/** Validates one hotstring; throws on a shape the matcher cannot run. */
+/** Throws on a shape the matcher cannot run. */
 function validate(hotstring: Hotstring, index: number): void {
 	if (typeof hotstring.trigger !== 'string' || hotstring.trigger === '') {
 		throw new TypeError(`hotstring ${index}: the trigger must be a non-empty string`);
@@ -200,7 +226,7 @@ function validate(hotstring: Hotstring, index: number): void {
 	}
 }
 
-/** Maps the key names Enter and Tab to their characters. */
+/** The character of the key names Enter and Tab. */
 function keyText(key: string): string {
 	if (key === 'Enter') return '\n';
 	if (key === 'Tab') return '\t';
@@ -213,6 +239,10 @@ export class HotstringMatcher {
 	private readonly terminators: Set<string>;
 	private readonly consumed: Set<string>;
 	private readonly magicKey: string;
+	private readonly entries: Entry[] = [];
+	/** The longer triggers that contain a folded one, searched the first time it fires. */
+	private readonly longer = new Map<string, Entry[]>();
+	private covered: Covered | null = null;
 
 	/**
 	 * @param list The hotstrings; their order breaks the last ties.
@@ -236,9 +266,12 @@ export class HotstringMatcher {
 		else if (hotstring.conformCase === false) mode = 'fold';
 		// A fold entry never reads its compared text: `decide` compares the folded trigger during the walk.
 		const compared = mode === 'exact' ? hotstring.trigger : lowerCase(hotstring.trigger);
-		const entry: Entry = { hotstring, seq, mode, compared, priority: hotstring.priority ?? 0 };
+		const folded = foldCase(hotstring.trigger);
+		const priority = hotstring.priority ?? 0;
+		const entry: Entry = { hotstring, seq, mode, compared, folded, priority };
+		this.entries.push(entry);
 		let node = this.root;
-		const points = codePoints(foldCase(hotstring.trigger));
+		const points = codePoints(folded);
 		for (let i = points.length - 1; i >= 0; i -= 1) {
 			const point = points[i]!;
 			let child = node.children.get(point);
@@ -279,10 +312,8 @@ export class HotstringMatcher {
 			start = from;
 			levels.push({ node, start });
 		}
-		// Each node's entries are sorted by priority, so its first one that fires is
-		// its best; a shorter trigger replaces a longer one only with a strictly
-		// higher priority, so equal priorities keep the longest.
-		let best: Candidate | null = null;
+		// The deepest node holds the longest triggers, and each node's entries are
+		// sorted by priority: the first one that fires is the best.
 		for (let depth = levels.length; depth > 0; depth -= 1) {
 			const level = levels[depth - 1]!;
 			const typed = text.slice(level.start);
@@ -290,12 +321,10 @@ export class HotstringMatcher {
 			const prev = text.slice(previousStart(text, level.start), level.start) || null;
 			for (const entry of pick(level.node)) {
 				const output = this.decide(entry, typed, prev);
-				if (output === null) continue;
-				if (!best || entry.priority > best.entry.priority) best = { entry, output, typed, depth };
-				break;
+				if (output !== null) return { entry, output, typed, depth };
 			}
 		}
-		return best;
+		return null;
 	}
 
 	/** The output an entry gives for a typed tail, or null when it does not fire (decide). */
@@ -348,15 +377,8 @@ export class HotstringMatcher {
 		};
 	}
 
-	/**
-	 * Says which hotstring the key just typed fires.
-	 * @param before The text before the caret on the line.
-	 * @param typed The key just typed: one character, or a key name (Enter, Tab, ...).
-	 * @returns The edit to make, or null when nothing fires.
-	 */
-	match(before: string, typed: string): Expansion | null {
-		const key = keyText(typed);
-		const isChar = codePoints(key).length === 1;
+	/** Finds what a key, its text or its name, fires in the text before the caret. */
+	private fire(before: string, key: string, isChar: boolean): Fired | null {
 		const immediate = isChar ? this.best(before + key, (node) => node.immediate) : null;
 
 		const isTerminator = isChar && this.terminators.has(key);
@@ -365,8 +387,7 @@ export class HotstringMatcher {
 			if (expand === 'terminator') return isTerminator;
 			if (expand === 'enter') return key === '\n';
 			if (expand === 'tab') return key === '\t';
-			const own = entry.hotstring.key as string;
-			return keyText(own) === key;
+			return keyText(entry.hotstring.key as string) === key;
 		};
 		let body = before;
 		let spacing = '';
@@ -376,16 +397,102 @@ export class HotstringMatcher {
 		}
 		const ending = this.best(body, (node) => node.ending.filter(fires));
 
-		const end = ending && (!immediate || endBeatsImmediate(ending, immediate)) ? ending : null;
-		const winner = end ?? immediate;
-		if (!winner || winner.output === winner.typed) return null;
-		if (end) return this.endEdit(end, key, isChar, spacing);
-		return {
-			hotstring: winner.entry.hotstring,
-			deleteCount: winner.typed.length - key.length,
-			insert: winner.output,
+		if (ending && (!immediate || endBeatsImmediate(ending, immediate))) {
+			const edit =
+				ending.output === ending.typed ? null : this.endEdit(ending, key, isChar, spacing);
+			return { entry: ending.entry, start: body.length - ending.typed.length, edit };
+		}
+		if (!immediate) return null;
+		const { entry, typed, output } = immediate;
+		const deleteCount = typed.length - key.length;
+		const edit = {
+			hotstring: entry.hotstring,
+			deleteCount,
+			insert: output,
 			consumedKey: true,
-			restore: this.withoutMagic(winner.typed)
+			restore: this.withoutMagic(typed)
 		};
+		return { entry, start: before.length - deleteCount, edit: output === typed ? null : edit };
+	}
+
+	/** Keeps the letters if a longer hotstring that covers the fired one can still be typed on them. */
+	private keep(covered: Covered): void {
+		const { raw, start } = covered;
+		const { folded } = covered.entry;
+		let longer = this.longer.get(folded);
+		// Stryker disable next-line ConditionalExpression: searching again gives the same list.
+		if (!longer) {
+			longer = this.entries.filter((other) => other.folded.length > folded.length);
+			// Stryker disable next-line all: the loop below looks for the shorter trigger anyway, so this only spares it.
+			longer = longer.filter((other) => other.folded.includes(folded));
+			// Stryker disable next-line all: a list that is not kept is searched again.
+			this.longer.set(folded, longer);
+		}
+		const possible = longer.some((other) => {
+			const wanted = other.mode === 'exact' ? other.compared : other.folded;
+			let at = other.folded.indexOf(folded);
+			for (; at !== -1; at = other.folded.indexOf(folded, at + 1)) {
+				const from = start - at;
+				if (from < 0) return false;
+				const typed = other.mode === 'exact' ? raw.slice(from) : foldCase(raw.slice(from));
+				// One typed whole still waits for its key.
+				const whole = typed.length === wanted.length && other.hotstring.expand === 'immediate';
+				if (whole || !wanted.startsWith(typed)) continue;
+				const prev = raw.slice(previousStart(raw, from), from);
+				if (!other.hotstring.wordStart || !isWordChar(prev)) return true;
+			}
+			return false;
+		});
+		this.covered = possible ? covered : null;
+	}
+
+	/** The edit of a longer hotstring over the text a shorter one shows; `key` is '' without a character. */
+	private takeBack(covered: Covered, { entry, start, edit }: Fired, key: string): Expansion {
+		const { raw, shown, stable } = covered;
+		const keep = Math.min(start, stable);
+		const before = raw.slice(keep, start);
+		return {
+			hotstring: entry.hotstring,
+			deleteCount: shown.length - keep,
+			// A word to protect gets its letters back; its undo is a plain Backspace.
+			insert: edit ? before + edit.insert : raw.slice(keep) + key,
+			consumedKey: edit ? edit.consumedKey : key !== '',
+			restore: edit ? before + edit.restore : raw.slice(keep)
+		};
+	}
+
+	/**
+	 * Says which hotstring the key just typed fires.
+	 * @param before The text before the caret on the line.
+	 * @param typed The key just typed: one character, or a key name (Enter, Tab, ...).
+	 * @returns The edit to make, or null when nothing fires.
+	 */
+	match(before: string, typed: string): Expansion | null {
+		const key = keyText(typed);
+		const isChar = codePoints(key).length === 1;
+		const text = isChar ? key : '';
+		const covered = this.covered?.shown === before ? this.covered : null;
+		this.covered = null;
+		const over = covered && this.fire(covered.raw, key, isChar);
+		if (covered && over && over.start <= covered.start) {
+			const edit = this.takeBack(covered, over, text);
+			this.keep({ ...over, raw: covered.raw + text, ...shownBy(before, edit, text) });
+			return edit;
+		}
+		const fired = this.fire(before, key, isChar);
+		const edit = fired?.edit ?? null;
+		const { shown, stable } = shownBy(before, edit, text);
+		// Something that fires on the shorter one's text only changes what is shown.
+		if (covered) {
+			const raw = covered.raw + text;
+			this.keep({ ...covered, raw, shown, stable: Math.min(stable, covered.stable) });
+		}
+		if (!this.covered && fired && edit) this.keep({ ...fired, raw: before + text, shown, stable });
+		return edit;
+	}
+
+	/** Tells the text before the caret when the caller wrote another one than `insert`. */
+	applied(before: string): void {
+		if (this.covered) this.covered = { ...this.covered, shown: before };
 	}
 }

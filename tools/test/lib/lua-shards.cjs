@@ -39,7 +39,7 @@ const WSL_LUA = { macos: 'lua5.4', linux: 'luajit' };
 // bridge. The Linux system PATH alone is what a Linux host gives them.
 const WSL_LINUX_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
 // A broken WSL startup must not hold the push for minutes.
-const WSL_PROBE_TIMEOUT_MS = 30000;
+const WSL_PROBE_TIMEOUT_MS = 60000;
 // A shard this long repays its start-up many times over.
 const SHARD_SECONDS = 10;
 const RUNNER = 'tests/run.lua';
@@ -84,8 +84,8 @@ function wslPath(file) {
 }
 
 /**
- * Lists the modules of the Linux manifest, in its order: its own, then those of
- * each list it requires.
+ * Lists the modules of the Linux manifest, in its order: its own and those of
+ * each list it joins.
  * @param {string} driverRoot Driver folder of the checkout under test.
  * @param {string} module The manifest or one of its lists.
  * @returns {string[]}
@@ -93,12 +93,12 @@ function wslPath(file) {
 function linuxManifest(driverRoot, module = 'tests.test_manifest') {
 	const file = path.join(driverRoot, `${module.replaceAll('.', '/')}.lua`);
 	const source = fs.readFileSync(file, 'utf8');
-	const own = [...source.matchAll(/^\s*"(tests\.[^"]+)"/gm)];
-	const lists = [...source.matchAll(/\brequire\("(tests\.[^"]+)"\)/g)];
-	return [
-		...own.map((match) => match[1]),
-		...lists.flatMap((match) => linuxManifest(driverRoot, match[1]))
-	];
+	const own = [...source.matchAll(/^\s*"(tests\.[^"]+)"/gm)].map((match) => match[1]);
+	const joined = /\bipairs\(\{([^}]*)\}\)/.exec(source);
+	if (!joined) return own;
+	return [...joined[1].matchAll(/\brequire\("(tests\.[^"]+)"\)|\bMODULES\b/g)].flatMap((part) =>
+		part[1] ? linuxManifest(driverRoot, part[1]) : own
+	);
 }
 
 /**

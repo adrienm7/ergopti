@@ -9,15 +9,16 @@ import keylayout from '#layouts-registry/ergopti/ergopti.keylayout?raw';
  * it: its own look, its own selectors, the layout the site is about.
  * @param {HTMLElement} target The box it fills.
  * @param {string} name The layout's name.
+ * @param {object} [labels] The board's words in the page's language, the package's own when left out.
  */
-export function start(target, name) {
+export function start(target, name, labels) {
 	target.replaceChildren();
-	// The package's own words, whatever the language of the page.
-	target.lang = 'en';
+	// The package's own words are English.
+	if (!labels) target.lang = 'en';
 	mountKeyviz(target, {
 		model: parseKeylayout(keylayout, { convention: 'iso' }),
 		geometry: getGeometry(SITE_GEOMETRY),
-		options: { name },
+		options: labels ? { name, labels } : { name },
 		controls: { layers: true, geometries: Object.keys(GEOMETRIES) },
 		exports: true,
 		colorLegend: 'fingers'

@@ -1,0 +1,20 @@
+{
+	"about": [
+		"Metrics files written by the released code of 1.2.0 (tag v1.2.0), for the update to the metrics vault.",
+		"1.2.1-dev.7 writes the same bytes: its metrics journal and privacy code differ only in where the time zone is read.",
+		"Each text gives three events, in this order: typing, hotstring (replacement is the text and '!'), accepted LLM prediction.",
+		"Linux and Windows number the events from 1; macOS does too, and journals the last text without reading it back.",
+		"clear: metrics.encrypt off. v1: on from the start. mixed: turned on after the third text, and stopped inside the conversion.",
+		"The machine identifier the former key comes from was replaced by machine_id."
+	],
+	"machine_id": "0123456789abcdef0123456789abcdef",
+	"states": ["clear", "v1", "mixed"],
+	"texts": [
+		"phrase tapée avant le coffre",
+		"l'apostrophe d''usage; -- DROP",
+		"deux\nlignes\tet une tabulation \\ \"guillemets\"",
+		"emoji 🎉 et 漢字",
+		"ergopti-enc-v1:un texte qui ressemble à un ancien sceau",
+		"très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété très long texte répété "
+	]
+}

@@ -137,6 +137,19 @@ const board = geometry.plan(geometryTexts, {
 	name: "Probe's board",
 	from: 'ortho_4x12'
 });
+// The npm package's file list names the new module, or the tarball gate refuses it.
+const packed = (texts) =>
+	JSON.parse(texts[geometry.TARBALLS_REL]).packages['@ergopti/keyviz'].files;
+const [packedBefore, packedAfter] = [packed(geometryTexts), packed(board)];
+for (const [before, after, name] of [
+	[packedBefore, packedAfter, 'zz-probe-board.js'],
+	[packedBefore.types, packedAfter.types, 'zz-probe-board.d.ts']
+])
+	assert.deepEqual(
+		after.src.common.geometries,
+		{ ...before.src.common.geometries, [name]: true },
+		`the npm file list gains ${name} alone`
+	);
 const keyviz = path.join(ROOT, repoPaths.rel('packages'), 'layout', 'keyviz');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-new-geometry-'));
 try {
@@ -147,6 +160,7 @@ try {
 	});
 	const keyvizRel = path.relative(ROOT, keyviz).split(path.sep).join('/');
 	for (const [rel, text] of Object.entries(board)) {
+		if (!rel.startsWith(`${keyvizRel}/`)) continue;
 		const target = path.join(copy, rel.slice(keyvizRel.length + 1));
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.writeFileSync(target, text, 'utf8');
@@ -169,7 +183,7 @@ try {
 }
 
 // ----- 4. new:action -----
-const actionTexts = { ...lib.readTexts(ROOT, [action.CATALOGUE_REL]), ...localeTexts };
+const actionTexts = lib.readTexts(ROOT, action.inputs(ROOT));
 const request = {
 	id: 'zz_probe_action',
 	group: 'edition',
@@ -190,6 +204,19 @@ assert.deepEqual(JSON.parse(JSON.stringify(parsedCatalogue.sg_actions.zz_probe_a
 	emit_hs_mods: ['cmd', 'shift'],
 	emit_linux: 'ctrl+shift+F9'
 });
+// The macOS menu test replays a frozen projection: the action has its row in every language.
+const frozen = JSON.parse(actionTexts[action.PROJECTION_REL]);
+const projected = JSON.parse(added[action.PROJECTION_REL]);
+assert.equal(projected.entries_per_locale, frozen.entries_per_locale + 1);
+for (const [code, { rows }] of Object.entries(projected.locales)) {
+	const at = rows.findIndex(([name]) => name === 'zz_probe_action');
+	assert.deepEqual(rows[at], [
+		'zz_probe_action',
+		code === 'fr' ? 'Action sonde' : 'Probe action',
+		'action'
+	]);
+	assert.deepEqual(rows.toSpliced(at, 1), frozen.locales[code].rows, `${code}: the others stay`);
+}
 const items = parsedCatalogue.sg_order.items;
 assert.ok(
 	items.indexOf('zz_probe_action') > items.indexOf('##edition'),

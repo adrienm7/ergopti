@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Mandatory macOS Tooltip Canvas Admission Tests
  * DESCRIPTION:
- * Requires the native canvas job before desktop admission and keeps its execution
+ * Requires the native canvas job before a run may publish and keeps its execution
  * unconditional on a separate Mac host. Missing GUI or cleanup cannot be hidden
- * behind a skipped job, while packaged launch evidence remains mandatory. Pure
- * Python and Lua observer controls inspect receipts, never native pixels.
+ * behind a skipped job. Pure Python and Lua observer controls inspect receipts,
+ * never native pixels.
  * ==============================================================================
  */
 
@@ -15,92 +15,39 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { verify } = require('./desktop-ci-evidence.cjs');
-const { coldBootstrapRecord } = require('./fixtures/macos-cold-bootstrap-receipt.cjs');
-const { guardianRecordsForPlan } = require('./fixtures/macos-guardian-receipt.cjs');
+const { isRed, judge } = require('../ci/macos-apple-verdict.cjs');
+const { admitted, complete, context, host } = require('./fixtures/macos-stage-chain.cjs');
 const pipeline = require('./ci-full-default.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const macPlans = require('../ci/macos-stage-roles.cjs');
 const { run } = require('./run-macos-tooltip-canvas-tests.cjs');
 const { selectGates, GATE_COMMANDS } = require('./verify-change.cjs');
 
-/** Deliberately omits all image/package evidence to identify the first admission debt. */
-function state(needs) {
-	return {
-		platform: 'macos',
-		// Only a release's stages hold the canvas cell; « Verdict (Apple silicon) »
-		// judges it for any other run.
-		release: true,
-		sha: 'a'.repeat(40),
-		scenarios: ['clean', 'karabiner_config', 'upgraded'],
-		evidence: [],
-		// Both cold-receiving cells (macOS 15 and the macOS 26 lot) recorded.
-		coldBootstrap: [coldBootstrapRecord(), { ...coldBootstrapRecord(), runner: 'macos-latest' }],
-		guardian: guardianRecordsForPlan(
-			'a'.repeat(40),
-			['clean', 'karabiner_config', 'upgraded'],
-			true
-		),
-		needs
-	};
-}
-
-const oldJobs = ['test-hs', 'integration-hs', 'e2e-hs', 'package-macos', 'launch'];
-const oldNeeds = Object.fromEntries(oldJobs.map((job) => [job, { result: 'success' }]));
-// Independent transport/bootstrap jobs remain mandatory while this fixture
-// isolates canvas refusal ahead of missing launch/package observations.
-const independentNeeds = {
-	'managed-ollama-native': { result: 'success' },
-	'cold-bootstrap-native': { result: 'success' }
-};
-// This first control rejects the original four-job admission before artifact
-// checks, so missing-canvas refusal is causal rather than another missing PNG.
-assert.throws(() => verify(state(oldNeeds)), /Mandatory jobs differ/);
-assert.throws(() => verify(state({ ...oldNeeds, ...independentNeeds })), /Mandatory jobs differ/);
-for (const result of ['failure', 'cancelled', 'skipped', undefined]) {
-	assert.throws(
-		() =>
-			verify(
-				state({
-					...oldNeeds,
-					...independentNeeds,
-					'tooltip-canvas': { result }
-				})
-			),
-		/tooltip-canvas did not succeed/
-	);
-}
-assert.throws(
-	() =>
-		verify(
-			state({
-				...oldNeeds,
-				...independentNeeds,
-				'tooltip-canvas': { result: 'success' }
-			})
-		),
-	/Missing, duplicate or unexpected launch evidence/,
-	'green canvas must not replace the original package/install observations'
-);
-
-// The supplementary native successes isolate this canvas fixture; they never
-// turn a failed supplementary job into desktop admission.
-for (const job of ['managed-ollama-native', 'cold-bootstrap-native']) {
-	for (const result of ['failure', 'cancelled', 'skipped', undefined]) {
-		assert.throws(
-			() =>
-				verify(
-					state({
-						...oldNeeds,
-						...independentNeeds,
-						'tooltip-canvas': { result: 'success' },
-						[job]: { result }
-					})
-				),
-			new RegExp(`${job} did not succeed`)
-		);
-	}
-}
+// The canvas cell runs beside the stages, and « Verdict (Apple silicon) » judges it: a
+// run that publishes is refused without it, whatever kept it from passing.
+const { all } = complete();
+const beside = ['e2e', 'testbuild'].flatMap((stage) => {
+	const prior = admitted(stage, all);
+	return macPlans
+		.applePlan(stage, context)
+		.map((cell) => macPlans.record(stage, cell, 'success', prior, context, host(cell), 1));
+});
+const isCanvas = ({ cell }) => cell.role === 'tooltip-canvas';
+const others = beside.filter((receipt) => !isCanvas(receipt));
+const canvasReceipt = beside.find(isCanvas);
+const canvasJob = (steps) => ({
+	name: `macOS / E2E tests (${macPlans.humanLot('e2e', canvasReceipt.cell)})`,
+	steps
+});
+assert.equal(isRed(judge(beside, [], context), true), false, 'every cell passed');
+for (const result of ['failure', 'cancelled'])
+	assert.equal(isRed(judge([...others, { ...canvasReceipt, result }], [], context), true), true);
+for (const [reason, jobs] of [
+	['it ran and left no receipt', [canvasJob([{}])]],
+	['no Mac was served', [canvasJob([])]],
+	['its job is gone', []]
+])
+	assert.equal(isRed(judge(others, jobs, context), true), true, reason);
 
 const canvasStage = pipeline.job('e2e-hs');
 const canvas = macRole.body(pipeline.file('.github/workflows/ci-macos.yml'), 'tooltip-canvas');
@@ -120,8 +67,7 @@ assert.equal(
 );
 for (const release of [false, true])
 	for (const event_name of ['push', 'pull_request', 'workflow_dispatch']) {
-		// Its cell stands in the stage of a release, and beside it for any other run.
-		const cells = (release ? macPlans.plan : macPlans.applePlan)('e2e', {
+		const cells = macPlans.applePlan('e2e', {
 			source_sha: 'a'.repeat(40),
 			run_id: '1',
 			event_name,

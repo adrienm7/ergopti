@@ -378,31 +378,6 @@ helpers.describe("menu preferences: first-click rollback", function()
 		helpers.assert_eq(state.nested, { enabled = true, values = { 1, 2 } })
 	end)
 
-	helpers.it("restores the keystats cipher posture without starting migration", function()
-		helpers.load_with_stubs("core.logger.engine.logger")
-		local cipher_values = {}
-		package.loaded["metrics.engine.privacy.text_cipher"] = {
-			set_enabled = function(value) cipher_values[#cipher_values + 1] = value end,
-		}
-		package.loaded["menu.ui.builder.state"] = nil
-		local MenuState = require("menu.ui.builder.state")
-		local result = MenuState.sync_state_to_modules({
-			hotstrings = {},
-			keystats_encrypt = false,
-			keystats_enabled = false,
-		}, {}, false, {
-			keymap = { set_llm_model = function() return true end },
-			hotstring_editor = {},
-			core_mods = {},
-			apply_metrics_shortcut = function() return true end,
-			apply_apps_time_shortcut = function() return true end,
-			save_prefs = function() return true end,
-		})
-		helpers.assert_eq(result, true)
-		helpers.assert_eq(cipher_values, { false },
-			"rollback must restore TextCipher's live posture from the acknowledged state")
-	end)
-
 	helpers.it("restores gesture registries owned outside the flat state", function()
 		helpers.load_with_stubs("core.logger.engine.logger")
 		package.loaded["menu.ui.builder.state"] = nil

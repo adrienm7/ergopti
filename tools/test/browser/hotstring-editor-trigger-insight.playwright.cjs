@@ -7,12 +7,11 @@
  * Opens the real personal hotstring editor in Chromium (WebView2, Windows) and
  * WebKit (WKWebView and WebKitGTK, macOS and Linux) behind the fake host and
  * checks what _shared/ui/hotstring_editor/trigger_insight.js adds: the verdict
- * said while a trigger is typed (free, taken, shadowed, hides another), the
+ * said while a trigger is typed (free, taken, the entry it replaces or gives way to), the
  * trigger suggestions built from the replacement, the « Conflicts » filter
  * shown only while some row can never fire, the row badge, the « N of M »
- * count of a filtered list, and the question asked before saving a trigger
- * that would never fire. Before, the editor only warned about an exact
- * duplicate at save time.
+ * count of a filtered list, and a longer trigger saved without a question,
+ * since it takes the shorter one's text back.
  * ==============================================================================
  */
 
@@ -63,22 +62,28 @@ checkEditor('trigger insight', async ({ openEditor, label }) => {
 	assert.match(v.text, /sig★/);
 	assert.match(v.title, /Cordialement/);
 
-	// « adr★ » expands at once, so « adr★x » can never fire.
+	// « adr★ » expands at once: it appears first in « adr★x », which replaces it.
 	await page.keyboard.press('Backspace');
 	await page.keyboard.press('Backspace');
 	await page.keyboard.press('Backspace');
 	await page.keyboard.press('Backspace');
 	await page.keyboard.type('adr★x');
 	v = await verdict(page);
-	assert.equal(v.kind, 'shadowed', `${label}: a longer trigger behind an « at once » one`);
+	assert.equal(v.kind, 'over', `${label}: a longer trigger behind an « at once » one`);
 	assert.match(v.title, /Lyon/);
 
-	// Saving it asks first; Save anyway keeps it and the filter appears.
+	// Saving it asks nothing, and neither of the two is lost.
 	await page.click('#e-out');
 	await page.keyboard.type('Ailleurs');
 	await saveForm(page);
+	await page.locator('#entry-modal:not(.on)').waitFor({ state: 'attached' });
+	assert.equal(await page.locator('.tag-conflict').count(), 0, `${label}: nothing is lost`);
+	assert.equal(await page.locator('#conflicts-filter').isHidden(), true, `${label}: still none`);
+
+	// The trigger of the first one again, redefined: one of the two never fires.
+	await typeTrigger(page, 'adr★', 'Encore');
+	await saveForm(page);
 	await page.locator('#confirm-modal.on').waitFor();
-	assert.match(await page.textContent('#confirm-text'), /never fire/);
 	await page.click('#confirm-ok');
 	await page.locator('#entry-modal:not(.on)').waitFor({ state: 'attached' });
 	assert.equal(await page.locator('#conflicts-filter').isVisible(), true, `${label}: filter`);
@@ -88,10 +93,10 @@ checkEditor('trigger insight', async ({ openEditor, label }) => {
 	// The filter narrows the list and the count says so.
 	await page.click('#conflicts-filter');
 	assert.equal(await page.locator('.entry-row').count(), 1);
-	assert.equal(await page.textContent('#list-count'), `1 of ${total + 1}`);
+	assert.equal(await page.textContent('#list-count'), `1 of ${total + 2}`);
 	assert.equal(await page.getAttribute('#conflicts-filter', 'aria-pressed'), 'true');
 	await page.click('#conflicts-filter');
-	assert.equal(await page.locator('.entry-row').count(), total + 1);
+	assert.equal(await page.locator('.entry-row').count(), total + 2);
 
 	// A reader hears the verdict of a typed trigger, from a region that was there
 	// empty; a form that opens says nothing and describes its field instead.

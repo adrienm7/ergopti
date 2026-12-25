@@ -5,8 +5,10 @@
  * tracked file but AutoHotkey sources and a few declared exceptions. The
  * tap-hold shared-file corpus pins the bytes the Windows writers produce, BOM
  * included, so the job stayed red on dev from the structure move on. The job's
- * own script runs here in a scratch repository: the Windows-written corpus file
- * passes, while a BOM in a Lua module or in a sibling corpus file still fails.
+ * own script runs here in a scratch repository: every corpus file the
+ * repository keeps with its BOM passes, so a new Windows-written fixture is
+ * refused here and not in the complete run, while a BOM in a Lua module or in a
+ * sibling corpus file still fails.
  */
 'use strict';
 
@@ -31,6 +33,23 @@ const script = pipeline.runOf(
 	pipeline.step(job.body, 'Reject UTF-8 BOM in tracked non-AHK text files')
 );
 assert.ok(script && script.length > 0, 'the BOM gate has a script');
+
+/**
+ * Every shared corpus file but the AutoHotkey ones that starts with a BOM.
+ * @returns {Object<string, Buffer>} Repository path to content.
+ */
+function corpusFilesWithBom() {
+	const base = path.join(pipeline.ROOT, path.posix.dirname(CORPUS));
+	const found = {};
+	for (const entry of fs.readdirSync(base, { recursive: true, withFileTypes: true })) {
+		if (!entry.isFile() || entry.name.endsWith('.ahk')) continue;
+		const file = path.join(entry.parentPath, entry.name);
+		const content = fs.readFileSync(file);
+		if (content.subarray(0, 3).equals(BOM))
+			found[path.relative(pipeline.ROOT, file).split(path.sep).join('/')] = content;
+	}
+	return found;
+}
 
 const real = fs.readFileSync(path.join(pipeline.ROOT, CORPUS, 'windows_written.toml'));
 assert.ok(real.subarray(0, 3).equals(BOM), 'the Windows-written corpus file keeps its BOM');
@@ -68,6 +87,15 @@ const corpus = { [`${CORPUS}/windows_written.toml`]: real };
 
 assert.equal(gate({ ...clean, ...corpus }).status, 0, 'the Windows-written corpus file passes');
 
+const kept = corpusFilesWithBom();
+assert.ok(`${CORPUS}/windows_written.toml` in kept, 'the corpus walk finds the BOM files');
+const keptRun = gate({ ...clean, ...kept });
+assert.equal(
+	keptRun.status,
+	0,
+	`the gate refuses a corpus file kept with its BOM: ${keptRun.stdout}`
+);
+
 const lua = gate({
 	...clean,
 	...corpus,
@@ -83,4 +111,4 @@ const sibling = gate({
 assert.equal(sibling.status, 1, 'the exception names one file, not its folder');
 assert.match(sibling.stdout, /linux_written\.toml/);
 
-console.log('[OK] Linux layout BOM gate: 3 checks passed.');
+console.log('[OK] Linux layout BOM gate: 4 checks passed.');

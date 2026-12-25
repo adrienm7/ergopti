@@ -48,6 +48,11 @@ const sg = toml.parse(fs.readFileSync(CATALOGUE, 'utf8')).sg_actions || {};
 const rows = [];
 for (const [id, entry] of Object.entries(sg)) {
 	if (!entry || typeof entry !== 'object' || !entry.emit_hs_key) continue;
+	// A line break or NUL would end the Lua string, leaving an unloadable module.
+	if (/\p{Cc}/u.test(id + entry.emit_hs_key)) {
+		console.error(`[ERROR] ${id}: emit_hs_key or its id holds a control character.`);
+		process.exit(1);
+	}
 	const mods = entry.emit_hs_mods || [];
 	for (const m of mods) {
 		if (!ALLOWED_MODS.has(m)) {

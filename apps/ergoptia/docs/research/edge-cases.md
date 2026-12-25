@@ -22,7 +22,7 @@ Status words:
 ## 1. Tap-hold decisions
 
 The vectors are in
-`apps/ergoptia/src/_shared/tests/corpus/tap_hold/decision_vectors.json`, replayed
+`packages/features/tap-hold/tests/common/unit/tap_hold/decision_vectors.json`, replayed
 by `windows/tests/meta/corpus/test_corpus_tap_hold_decisions.ahk`,
 `macos/tests/meta/corpus/test_corpus_tap_hold_decisions.lua` and
 `linux/tests/meta/corpus/test_corpus_tap_hold_decisions.lua`.

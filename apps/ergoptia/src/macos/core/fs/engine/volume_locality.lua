@@ -21,15 +21,6 @@
 
 local M = {}
 
---- Removes trailing separators, keeping the root.
---- @param path string
---- @return string
-local function trimmed(path)
-	local value = path:gsub("/+$", "")
-	if value == "" then return "/" end
-	return value
-end
-
 --- Classifies the volume holding a folder.
 --- @param path string Absolute folder path.
 --- @param volumes table|nil { [mount_point] = { NSURLVolumeIsLocalKey = boolean, ... } }.
@@ -45,12 +36,12 @@ function M.classify(path, volumes, resolve)
 		local resolved = resolve(path)
 		if type(resolved) == "string" and resolved:sub(1, 1) == "/" then target = resolved end
 	end
-	target = trimmed(target)
 	local best, best_mount, best_length = nil, nil, -1
 	for mount, info in pairs(volumes) do
 		if type(mount) == "string" and mount:sub(1, 1) == "/" then
-			local root = trimmed(mount)
-			local covers = root == "/" or target == root or target:sub(1, #root + 1) == root .. "/"
+			-- The disk root becomes "", a prefix of every absolute path.
+			local root = mount:gsub("/+$", "")
+			local covers = target == root or target:sub(1, #root + 1) == root .. "/"
 			if covers and #root > best_length then
 				best, best_mount, best_length = info, mount, #root
 			end

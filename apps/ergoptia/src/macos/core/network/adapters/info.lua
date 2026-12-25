@@ -90,16 +90,13 @@ end
 --- @param stdout string Complete ifconfig output.
 --- @return boolean
 local function has_active_vpn_interface(stdout)
-	if type(stdout) ~= "string" then return false end
-
 	local current_tunnel_is_up = false
-	for raw_line in (stdout .. "\n"):gmatch("(.-)\n") do
-		local line = raw_line:gsub("\r$", "")
+	for line in (stdout .. "\n"):gmatch("(.-)\n") do
 		local interface = line:match("^([^%s:]+):")
 		if interface then
 			local flags = line:match("flags=[^<]*<([^>]*)>") or ""
 			current_tunnel_is_up = is_tunnel_interface(interface)
-				and ("," .. flags .. ","):find(",UP,", 1, true) ~= nil
+				and ("," .. flags .. ","):find(",UP,") ~= nil
 		elseif current_tunnel_is_up then
 			local ipv4 = line:match("^%s*inet%s+([%d%.]+)")
 			if ipv4 and not ipv4:match("^169%.254%.") then return true end

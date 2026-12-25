@@ -165,7 +165,7 @@ function snapInterval(seconds, timing) {
 
 /**
  * Keeps the valid fields of a stored check record.
- * @param {*} raw - The value read from the driver's Storage port.
+ * @param {unknown} raw - The value read from the driver's Storage port.
  * @return {{state: Object, dropped: string[]}} dropped names every invalid field.
  */
 function sanitizeState(raw) {

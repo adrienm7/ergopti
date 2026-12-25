@@ -44,6 +44,10 @@ on:
         description: True when the change impact plan runs the stages after Unit (always outside a narrowed run)
         required: true
         type: boolean
+      complete:
+        description: True in a complete run; this lane makes the same checks in both
+        required: true
+        type: boolean
     secrets:
       WINDOWS_SIGNING_CERTIFICATE_BASE64:
         description: Code-signing PFX, base64; passed on release runs only
@@ -532,14 +536,8 @@ jobs:
   # the longest of them rather than their sum.
   integration-ahk:
     name: 'Integration tests'
-    needs: [test-ahk]
     if: inputs.tail
     runs-on: windows-latest
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
     strategy:
       fail-fast: false
       matrix:
@@ -884,13 +882,8 @@ jobs:
 
   e2e-ahk:
     name: 'E2E tests (Engine E2E corpus)'
-    needs: [integration-ahk]
+    if: inputs.tail
     runs-on: windows-latest
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
 
     steps:
       - uses: actions/checkout@v4
@@ -1025,19 +1018,13 @@ jobs:
   # alters; nothing here disables or restores Defender.
   package-windows:
     name: 'Build (Ergoptia.exe and layout installer)'
-    needs: [e2e-ahk]
+    if: inputs.tail
     runs-on: windows-latest
     # The SignPath action hands this job's token to SignPath, which reads the
     # job details and downloads the unsigned artifact with it.
     permissions:
       contents: read
       actions: read
-
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
 
     steps:
       # A shallow clone: no step of this job reads git history.
@@ -1049,14 +1036,8 @@ jobs:
           node-version-file: '.node-version'
           cache: 'npm'
 
-      - name: Admit genuine preceding scheduler results
-        shell: bash
-        env:
-          NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/ci-stage-status.cjs admit-build windows
-
       # The build itself is the shared build-windows action, which
-      # prerelease-fast.yml runs too; this job adds only the admission above.
+      # prerelease-fast.yml runs too; this job adds nothing to it.
       # SignPath still reads this job's run and artifact: the action's steps
       # run inside it.
       - name: Build, sign and upload the app and layout installer
@@ -1081,11 +1062,6 @@ jobs:
     name: 'Install and launch (Compiled Ergoptia.exe)'
     needs: [package-windows]
     runs-on: windows-latest
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
 
     steps:
       - uses: actions/checkout@v4
@@ -1601,12 +1577,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PYTHONIOENCODING: utf-8
         run: |
-          python -B tools/diagnostics/windows_update_proof.py run \
+          # The steps above started the application on this runner.
+          python -B tools/diagnostics/windows_update_proof.py run --disposable \
               "$RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" "$RUNNER_TEMP/update-proof"
 
   windows-ok:
     name: 'Verdict (All mandatory results)'
-    needs: [launch-windows]
+    needs: [test-ahk, integration-ahk, e2e-ahk, package-windows, launch-windows]
     if: always() && inputs.tail
     runs-on: ubuntu-latest
     steps:
@@ -1628,6 +1605,7 @@ jobs:
       - name: Verify mandatory jobs and launch scenarios
         env:
           NEEDS: ${{ toJSON(needs) }}
+          COMPLETE: ${{ inputs.complete }}
           RELEASE: ${{ inputs.release }}
         run: |
           set -euo pipefail

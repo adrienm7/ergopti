@@ -68,7 +68,7 @@ async function exerciseMotion(page, origin, basePath) {
 	const address = `${origin}${basePath}/`;
 	const context = await page.context().browser().newContext({ serviceWorkers: 'block' });
 	try {
-		await assertInstantColours(context.browser(), rel('site', 'lib', 'css', 'accessibility.css'));
+		await assertInstantColours(context.browser(), rel('site.lib', 'design', 'settings.css'));
 		const visitor = await open(context, address);
 		assert.equal(await started(visitor), 0, 'The first screen does not move');
 		assert.equal(

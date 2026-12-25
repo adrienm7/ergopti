@@ -23,7 +23,8 @@
  * 2. None is interactive: no pointer handler (addEventListener, on… property
  *    or attribute, an on… key of a builder's attributes), no interactive role,
  *    no role computed at run time, no tabindex other than -1.
- * 3. The reader finds each form on a sample and the judgement refuses each
+ * 3. A named section says role="region" (semantic.regionProblems).
+ * 4. The reader finds each form on a sample and the judgement refuses each
  *    failure, so the gate cannot pass vacuously.
  * Run with --inventory to print the current elements as rows.
  * ==============================================================================
@@ -48,13 +49,17 @@ function inventoryOf(file, text) {
 function measureStudio(root = reader.ROOT) {
 	const measured = new Map();
 	const interactive = [];
+	const rolelessRegions = [];
 	const files = reader.studioFiles(root);
 	for (const file of files) {
-		const inventory = inventoryOf(file, fs.readFileSync(path.join(root, file), 'utf8'));
+		const text = fs.readFileSync(path.join(root, file), 'utf8');
+		const inventory = inventoryOf(file, text);
 		if (inventory.counts.size) measured.set(file, inventory.counts);
 		interactive.push(...inventory.interactive);
+		for (const { line, problem } of semantic.regionProblems(text, path.extname(file).slice(1)))
+			rolelessRegions.push(`${file}:${line}: ${problem}`);
 	}
-	return { files, measured, interactive };
+	return { files, measured, interactive, rolelessRegions };
 }
 
 /** The reader sees each form and the judgement refuses each failure. */
@@ -143,7 +148,7 @@ function checkTheChecker() {
 
 function main(args = process.argv.slice(2)) {
 	checkTheChecker();
-	const { files, measured, interactive } = measureStudio();
+	const { files, measured, interactive, rolelessRegions } = measureStudio();
 	if (args.includes('--inventory')) {
 		for (const [file, counts] of measured)
 			for (const [element, count] of counts) console.log(`${file}\t${element}\t${count}`);
@@ -154,6 +159,7 @@ function main(args = process.argv.slice(2)) {
 	assert.deepEqual(allowlist.svelteIgnores, [], 'the Studio has no Svelte file');
 	assert.ok(files.length > 20, 'the Studio files are found');
 	assert.deepEqual(interactive, [], 'no div or span of the Studio is interactive');
+	assert.deepEqual(rolelessRegions, [], 'every named section of the Studio says it is a region');
 	assert.deepEqual(
 		semantic.compareWithAllowlist(measured, allowlist),
 		[],

@@ -26,6 +26,11 @@ local RESET_MODULES = {
 	"menu.engine.manifest_reader", "core.i18n.engine.i18n", "core.ui.engine.dialog_util",
 	"metrics.engine.metrics", "hotstrings.engine.expander",
 }
+-- What the real journal writer requires by name. Left to an earlier file of the same
+-- process, four cases were red whenever this one ran first.
+local HS_MODULES = { "fs", "json", "sqlite3" }
+local prior_hs_modules = {}
+for _, name in ipairs(HS_MODULES) do prior_hs_modules[name] = package.loaded["hs." .. name] end
 
 
 local function noop() end
@@ -320,6 +325,7 @@ local function load_fixture()
 	}
 	_G.hs = hs_stub
 	package.loaded["hs"] = hs_stub
+	for _, name in ipairs(HS_MODULES) do package.loaded["hs." .. name] = hs_stub[name] end
 
 	local epoch = {}
 	local handoff_time_ms = 250
@@ -647,3 +653,4 @@ helpers.describe("keystats action epochs", function()
 end)
 
 for _, name in ipairs(RESET_MODULES) do package.loaded[name] = nil end
+for _, name in ipairs(HS_MODULES) do package.loaded["hs." .. name] = prior_hs_modules[name] end

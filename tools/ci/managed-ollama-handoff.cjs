@@ -380,6 +380,20 @@ function carriedHandoff(artifacts, context, before) {
 }
 
 /**
+ * The cell that qualifies one architecture's inputs, or undefined before GitHub lists it.
+ * @param {Array<{name: string}>} jobs
+ * @param {string} architecture
+ */
+function qualifierCell(jobs, architecture) {
+	const suffix = qualifierJobSuffix(architecture);
+	const cells = jobs.filter(
+		(job) => job.name === suffix || String(job.name).endsWith(' / ' + suffix)
+	);
+	assert.ok(cells.length <= 1, 'Duplicate managed Ollama qualifying cells');
+	return cells[0];
+}
+
+/**
  * Lets the application build, which runs after E2E, wait for the native
  * inputs it packages. An architecture is ready only once its qualifying cell
  * has completed successfully, so the build never packages an input whose
@@ -397,11 +411,7 @@ function selectQualified(jobs, artifacts, context, architectures = Object.keys(L
 	const names = [];
 	for (const architecture of architectures) {
 		const suffix = qualifierJobSuffix(architecture);
-		const cells = jobs.filter(
-			(job) => job.name === suffix || String(job.name).endsWith(' / ' + suffix)
-		);
-		assert.ok(cells.length <= 1, 'Duplicate managed Ollama qualifying cells');
-		const cell = cells[0];
+		const cell = qualifierCell(jobs, architecture);
 		if (cell === undefined || cell.status !== 'completed') {
 			waiting.push(architecture);
 			continue;
@@ -544,6 +554,7 @@ async function main(args) {
 module.exports = {
 	EVERY_ARCHITECTURE,
 	LABELS,
+	api,
 	awaitArtifact,
 	contractOf,
 	fetchArtifact,
@@ -556,6 +567,7 @@ module.exports = {
 	producerJobSuffix,
 	qualifierJobSuffix,
 	qualifiedArtifactName,
+	qualifierCell,
 	verify,
 	seal,
 	select,
