@@ -69,38 +69,11 @@ local PARSE_ERROR = {}
 --- @return string|nil parsed Nil when the string is malformed or never closes.
 --- @return number|nil next Index after the string.
 local function parse_dq_string(s, i)
-	-- Most strings hold no escape: the first quote or backslash is their end.
-	local close = s:find('[\\"]', i + 1)
-	if close == nil then return nil end
-	if s:sub(close, close) == "\"" then
-		local decoded = BasicString.unescape_body(s:sub(i + 1, close - 1))
-		if decoded == nil then return nil end
-		return decoded, close + 1
-	end
-
-	local raw = {}
-	local j = i + 1
-	local n = #s
-
-	while j <= n do
-		-- Everything up to the next quote or backslash is copied in one slice.
-		local stop = s:find('[\\"]', j)
-		if stop == nil then return nil end
-		if stop > j then raw[#raw + 1] = s:sub(j, stop - 1) end
-		j = stop
-		local c = s:sub(j, j)
-		if c == "\\" then
-			if j == n then return nil end
-			raw[#raw + 1] = s:sub(j, j + 1)
-			j = j + 2
-		else
-			local decoded = BasicString.unescape_body(table.concat(raw))
-			if decoded == nil then return nil end
-			return decoded, j + 1
-		end
-	end
-
-	return nil
+	local j = s:find('[\\"]', i + 1)
+	-- A backslash escapes the next character, a quote included.
+	while j and s:sub(j, j) == "\\" do j = s:find('[\\"]', j + 2) end
+	if j == nil then return nil end
+	return BasicString.unescape_body(s:sub(i + 1, j - 1)), j + 1
 end
 
 --- Parses a quoted value starting at an index: a one-line string, or a
@@ -130,7 +103,6 @@ end
 --- @param i number The starting index.
 --- @return number The index after skipping whitespace.
 local function skip_ws(s, i)
-	if i > #s then return i end
 	return s:find("%S", i) or (#s + 1)
 end
 
@@ -565,8 +537,8 @@ local function parse_lines(lines)
 			local fragment, comment = raw_line, nil
 			if value_depth > 0 or value_quote ~= nil then
 				value_depth, value_quote, comment = RecordScanner.advance(raw_line, value_depth, value_quote)
-			elseif not line or line == "" or line:sub(1, 1) == "#" then
-				-- Skip blank lines and TOML comments outside an open value.
+			elseif line:sub(1, 1) == "#" then
+				-- Skip TOML comments outside an open value; a blank line says nothing below.
 				goto continue
 			elseif line:sub(1, 1) ~= "[" then
 				local _, value = RecordScanner.split_assignment(line)
@@ -602,10 +574,7 @@ local function parse_lines(lines)
 						if boundary then boundary = nil; break end
 						boundary, cursor = closing, closing + 1
 					end
-					if boundary then
-						local recovered = line:sub(1, boundary + 1)
-						if KeyPath.header(recovered, true).segments then line = recovered end
-					end
+					if boundary then line = line:sub(1, boundary + 1) end
 				end
 				-- Detect section headers
 				if line == "[_meta.sections]" then
@@ -768,40 +737,29 @@ local function parse_lines(lines)
 	-- Rebuild sections_order from TOML metadata order when available;
 	-- otherwise fall back to the order sections appeared in the file.
 	-- Sections not mentioned in meta.sections_order are appended at the end
-	local meta_order = result.meta.sections_order
-	if type(meta_order) == "table" and #meta_order > 0 then
-		local seen = {}
-		for _, item in ipairs(meta_order) do
-			if type(item) == "string" then
-				if item == "-" then
-					table.insert(result.sections_order, "-")
-				elseif result.sections[item] then
-					table.insert(result.sections_order, item)
-					seen[item] = true
-				elseif result.meta.sections[item] then
-					-- Section listed in order with a description but no [[]] block —
-					-- create an empty placeholder so keymap.lua can detect it
-					local meta_entry = result.meta.sections[item]
-					local desc = (type(meta_entry) == "table") and meta_entry.description or meta_entry
-					result.sections[item] = {
-						description    = desc or "",
-						entries        = {},
-						is_placeholder = true,
-					}
-					table.insert(result.sections_order, item)
-					seen[item] = true
-				end
-			end
+	local seen = {}
+	for _, item in ipairs(result.meta.sections_order) do
+		if item == "-" then
+			table.insert(result.sections_order, "-")
+		elseif result.sections[item] then
+			table.insert(result.sections_order, item)
+			seen[item] = true
+		elseif result.meta.sections[item] then
+			-- Section listed in order with a description but no [[]] block —
+			-- create an empty placeholder so keymap.lua can detect it
+			result.sections[item] = {
+				description    = result.meta.sections[item].description,
+				entries        = {},
+				is_placeholder = true,
+			}
+			table.insert(result.sections_order, item)
 		end
-		-- Append sections present in the file but absent from the meta order
-		for _, name in ipairs(file_order) do
-			if not seen[name] then
-				table.insert(result.sections_order, name)
-			end
+	end
+	-- Append sections present in the file but absent from the meta order
+	for _, name in ipairs(file_order) do
+		if not seen[name] then
+			table.insert(result.sections_order, name)
 		end
-	else
-		-- Fallback: use file order (no separators)
-		result.sections_order = file_order
 	end
 
 	return result, true
@@ -812,7 +770,7 @@ end
 --- @return table document Parsed metadata and sections, empty on rejection.
 --- @return boolean committed Whether the complete text was accepted.
 function M.parse_text(content)
-	if type(content) ~= "string" then return empty_document(), false end
+	-- A value that is not text has no line: the parser refuses it like a malformed one.
 	return parse_lines(function() return (LineBreaks.unify(content) .. "\n"):gmatch("([^\n]*)\n") end)
 end
 

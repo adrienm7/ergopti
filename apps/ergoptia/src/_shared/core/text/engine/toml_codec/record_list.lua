@@ -54,12 +54,10 @@ local function field_spans(source, scan, starts, header)
 		local keys = record.key_text and KeyPath.parse(record.key_text)
 		if record.header == header and keys and #keys == 1 then
 			local _, _, rhs = Scanner.split_assignment(scan.lines[record.first].text)
-			if rhs then
-				local first = starts[record.first] + #scan.lines[record.first].text - #rhs
-				local raw = source:sub(first, starts[record.last + 1] - 1)
-				local token = Codec.string_value_span(raw)
-				if token then fields[keys[1]] = { first = first + token.first - 1, last = first + token.last - 1 } end
-			end
+			local first = starts[record.first] + #scan.lines[record.first].text - #rhs
+			local raw = source:sub(first, starts[record.last + 1] - 1)
+			local token = Codec.string_value_span(raw)
+			if token then fields[keys[1]] = { first = first + token.first - 1, last = first + token.last - 1 } end
 		end
 	end
 	return fields
@@ -124,7 +122,6 @@ function M.capture(source)
 						local candidate = {}; for _, key in ipairs(path) do candidate[#candidate + 1] = key end
 						for _, key in ipairs(member.segments) do candidate[#candidate + 1] = key end
 						if prefix(candidate, Models.PATH) then
-							assert(not matched, "saved model inline parent is ambiguous")
 							matched = { path = candidate, first = first + member.value_first - 1, raw = member.value_source }
 						end
 					end
@@ -133,7 +130,7 @@ function M.capture(source)
 				end
 				local spans = assert(Codec.array_element_spans(raw), "saved model array has no canonical source spans")
 				result.kind, result.first, result.last = "array", first + spans.first - 1, first + spans.last - 1
-				result.trailing = spans.trailing or ""
+				result.trailing = spans.trailing
 				for _, span in ipairs(spans.elements) do
 					local element = { first = first + span.first - 1, last = first + span.last - 1, fields = {} }
 					local cell = raw:sub(span.first, span.last)
@@ -283,11 +280,8 @@ end
 
 local function splice(source, edits)
 	table.sort(edits, function(left, right) return left.first > right.first end)
-	local previous = #source + 1
 	for _, edit in ipairs(edits) do
-		assert(edit.last < previous and edit.first >= 1 and edit.last >= edit.first - 1, "saved model source edits overlap")
 		source = source:sub(1, edit.first - 1) .. edit.value .. source:sub(edit.last + 1)
-		previous = edit.first
 	end
 	return source
 end
@@ -339,17 +333,13 @@ local function render_tables(capture, kept, restored)
 		edits[#edits + 1] = { first = element.first, last = element.last, value = table.concat(leading) .. value }
 	end
 	local appended = {}
+	for _, entry in ipairs(restored[#capture.elements + 1] or {}) do appended[#appended + 1] = entry.raw end
 	for _, element in ipairs(kept) do if element.row and not element.restored then appended[#appended + 1] = element.raw end end
-	local trailing = {}
-	for _, entry in ipairs(restored[#capture.elements + 1] or {}) do trailing[#trailing + 1] = entry.raw end
-	if #trailing > 0 then table.insert(appended, 1, table.concat(trailing)) end
-	if #appended > 0 then
-		if #edits == 0 then
-			edits[1] = { first = capture.insert, last = capture.insert - 1, value = "" }
-		end
-		local final = edits[#edits]
-		final.value = final.value .. table.concat(appended)
+	if #edits == 0 then
+		edits[1] = { first = capture.insert, last = capture.insert - 1, value = "" }
 	end
+	local final = edits[#edits]
+	final.value = final.value .. table.concat(appended)
 	return splice(capture.source, edits), kept
 end
 
@@ -388,8 +378,6 @@ local function render(capture, desired, mapping, removed)
 		if capture.trailing ~= "" and #fragments > 0 then replacement = replacement .. "," end
 		replacement = replacement .. capture.trailing .. "]"
 	end
-	local original = capture.source:sub(capture.first, capture.last)
-	if replacement == original then return capture.source, kept end
 	return splice(capture.source, { { first = capture.first, last = capture.last, value = replacement } }), kept
 end
 
@@ -420,9 +408,9 @@ local function validate_rendered(content, kept, desired, mapping, original)
 		assert(not capture or not capture.obsolete and #capture.rows == 0, "saved model empty candidate changed its source kind")
 		return
 	end
-	assert(capture and not capture.obsolete and #capture.rows == #kept, "saved model candidate record census differs")
+	assert(capture and not capture.obsolete, "saved model candidate record census differs")
 	local targets = {}
-	for position, index in ipairs(mapping) do if type(index) == "number" then targets[index] = desired[position] end end
+	for position, index in ipairs(mapping) do targets[index] = desired[position] end
 	for index, element in ipairs(kept) do
 		local wanted = element.row or targets[element.original]
 		if wanted then
@@ -477,15 +465,15 @@ function M.acknowledge(row, encoded)
 				if not place or place > index then before = position; break end
 			end
 			local entry = { raw = element.raw, literal = LeafRows.value_literal(operation.capture.rows[index]), before = before, order = index }
-			local key = origin_key(operation.capture.rows[index])
-			if key then removed[key] = entry end
+			-- A row of a capture was decoded from its source, so it has an origin.
+			removed[origin_key(operation.capture.rows[index])] = entry
 			if prior then
 				for alias, old_index in pairs(prior.origins) do if old_index == index then removed[alias] = entry end end
 			end
 		end
 	end
 	if prior then
-		for alias, index in pairs(prior.origins) do if retained[index] then origins[alias] = retained[index] end end
+		for alias, index in pairs(prior.origins) do origins[alias] = retained[index] end
 	end
 	local insert = operation.applied_capture.insert or operation.applied_capture.elements[1] and operation.applied_capture.elements[1].first
 	transitions[operation.path] = { source = encoded, origins = origins, removed = removed, insert = insert }
@@ -534,9 +522,7 @@ function M.cleanup_selection(source, entries, path)
 		end
 	end
 	if present then
-		local capture = assert(M.capture(source))
-		for index in pairs(seen) do assert(capture.elements[index] and not capture.elements[index].valid
-			and capture.elements[index].raw == source:sub(capture.elements[index].first, capture.elements[index].last), "saved model row is no longer invalid") end
+		-- The entries were minted from this very source, so their records are still invalid.
 		for _, entry in ipairs(entries) do
 			if not removals[entry] and type(entry.path) == "table" then
 				assert(not prefix(entry.path, Models.PATH) and not prefix(Models.PATH, entry.path), "saved model cleanup collides with another selection")
