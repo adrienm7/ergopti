@@ -97,13 +97,20 @@ const HARNESS_ATTEMPTS = 3;
 // lost window is the reader's timing, a fifth of them is a broken set-up.
 const MAX_UNREACHED_SHARE = 0.2;
 
-/** The phrase said last in a move, or the empty string. */
-const last = (said) => (said.length ? said[said.length - 1] : '');
-/** Whether a move's phrases say the walk reached its end. */
+/** All a move said: Orca says a name and its « heading 3 » apart. */
+const whole = (said) => said.join(', ');
+/**
+ * Whether a move's phrases say the walk reached its end. The whole move is compared
+ * with the one before: by their last phrases, two headings of one level in a row were
+ * the same, and the walk of 22 targets of 144 stopped there (2026-12-25).
+ * @param {string[]} said
+ * @param {string|null} previous The whole of the previous move.
+ * @returns {boolean}
+ */
 const ended = (said, previous) =>
 	said.length === 0 ||
 	/\bno (next|more) (heading|landmark)s?\b|\bwrapping to (top|bottom)\b/i.test(said.join(' ')) ||
-	(previous !== null && last(said) === previous);
+	(previous !== null && whole(said) === previous);
 
 /**
  * Walks one opened target with the reader and returns its problems per check.
@@ -131,8 +138,8 @@ async function walkTarget(reader, page, target) {
 		const said = await reader.nextHeading();
 		spoken += said.length;
 		if (ended(said, previous)) break;
-		previous = last(said);
-		headingPhrases.push(said.join(', '));
+		previous = whole(said);
+		headingPhrases.push(previous);
 	}
 	problems.headings = phrases.headingProblems(headingPhrases, outline.headings);
 	heard.headings = headingPhrases;
@@ -145,8 +152,8 @@ async function walkTarget(reader, page, target) {
 			const said = await reader.nextLandmark();
 			spoken += said.length;
 			if (ended(said, previous)) break;
-			previous = last(said);
-			landmarkPhrases.push(said.join(', '));
+			previous = whole(said);
+			landmarkPhrases.push(previous);
 		}
 		problems.landmarks = phrases.landmarkProblems(landmarkPhrases, outline.landmarks);
 		heard.landmarks = landmarkPhrases;
@@ -718,6 +725,7 @@ module.exports = {
 	CALIBRATION_TEXTS,
 	baselineFromReport,
 	compare,
+	ended,
 	liveCalibration,
 	partOf,
 	rowsOf
