@@ -20,17 +20,17 @@
 
 'use strict';
 
-const { kbdDll, kbdSource } = require('./lib/generator.cjs');
+const { kbdDll, kbdSource, windowsBuild } = require('./lib/generator.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { fromKlc } = kbdDll('klc.cjs');
 const Model = kbdDll('model.cjs');
-const { buildDlls } = kbdDll('build.cjs');
+const { buildDlls } = windowsBuild('build.cjs');
 const PeWriter = kbdDll('pe-writer.cjs');
 const { readDll } = kbdDll('reader.cjs');
 const { compareLayout } = kbdDll('compare.cjs');
 const KbdSource = kbdSource;
-const { buildInstaller } = kbdDll('installer.cjs');
+const { buildInstaller } = windowsBuild('installer.cjs');
 const { loadLayoutSource } = require('./lib/layout-source.cjs');
 
 /**

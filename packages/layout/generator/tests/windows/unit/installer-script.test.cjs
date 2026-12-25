@@ -1,4 +1,4 @@
-// packages/layout/generator/tests/common/unit/installer-script.test.cjs
+// packages/layout/generator/tests/windows/unit/installer-script.test.cjs
 
 /**
  * ==============================================================================
@@ -16,10 +16,10 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const Installer = require('../../../src/common/kbd-dll/installer.cjs');
+const Installer = require('../../../src/windows/kbd-dll/installer.cjs');
 const LayoutIni = require('../../../src/common/kbd-dll/layout-ini.cjs');
-const { baseModel } = require('./lib/model-fixtures.cjs');
-const Nsis = require('./lib/installer-fixtures.cjs');
+const { baseModel } = require('../../common/unit/lib/model-fixtures.cjs');
+const Nsis = require('../../common/unit/lib/installer-fixtures.cjs');
 
 const { LAYOUTS, UNINSTALL } = Nsis;
 const OUT = 'ergopti-setup.exe';

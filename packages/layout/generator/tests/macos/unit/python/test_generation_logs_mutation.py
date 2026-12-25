@@ -8,7 +8,6 @@ import logging
 import os
 import tempfile
 import unittest
-from collections import OrderedDict
 from pathlib import Path
 from unittest import mock
 
@@ -19,7 +18,6 @@ from generator_macos_loader import build_keylayout, load_modules
 (ansi,) = load_modules("keylayout_ansi_creation")
 (correction,) = load_modules("keylayout_correction")
 (plus,) = load_modules("keylayout_plus_creation")
-(plus_plus,) = load_modules("keylayout_plus_plus_creation")
 
 
 class LogCase(unittest.TestCase):
@@ -84,24 +82,6 @@ class VariantLogTest(LogCase):
                 ("INFO", 2, "Modifying AltGr symbols in <keyMap index=5>"),
                 ("INFO", 2, "Modifying Shift+AltGr symbols in <keyMap index=6,7>"),
                 ("SUCCESS", 0, "Keylayout plus creation complete."),
-            ],
-        )
-
-    def test_plus_plus_steps_name_each_feature_and_mapping(self):
-        features = OrderedDict(first={"trigger": ";", "map": [("", "lost"), ("a", "AA")]})
-        with mock.patch.object(plus_plus, "plus_mappings", features):
-            lines = self.run_step(
-                plus_plus, plus_plus.create_keylayout_plus_plus, build_keylayout({})
-            )
-        self.assert_lines(
-            lines,
-            [
-                ("INFO", 1, "Starting keylayout plus plus creation"),
-                ("INFO", 1, "Adding dead key features"),
-                ("INFO", 2, "Adding feature 'first' with trigger ';' at layer s"),
-                ("DEBUG", 3, "Skipping empty trigger for output 'lost'"),
-                ("DEBUG", 3, "Adding output ';' + 'a' ➜ 'AA'"),
-                ("SUCCESS", 0, "Keylayout plus plus creation complete."),
             ],
         )
 

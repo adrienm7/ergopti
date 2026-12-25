@@ -1,4 +1,4 @@
-// packages/layout/generator/tests/common/unit/installer-build.test.cjs
+// packages/layout/generator/tests/windows/unit/installer-build.test.cjs
 
 /**
  * ==============================================================================
@@ -14,9 +14,9 @@
 
 const assert = require('node:assert/strict');
 const { after, afterEach, describe, test } = require('node:test');
-const Installer = require('../../../src/common/kbd-dll/installer.cjs');
-const { baseModel } = require('./lib/model-fixtures.cjs');
-const { makensisSandbox } = require('./lib/installer-makensis.cjs');
+const Installer = require('../../../src/windows/kbd-dll/installer.cjs');
+const { baseModel } = require('../../common/unit/lib/model-fixtures.cjs');
+const { makensisSandbox } = require('../../common/unit/lib/installer-makensis.cjs');
 
 const SKIP =
 	process.platform === 'win32' &&

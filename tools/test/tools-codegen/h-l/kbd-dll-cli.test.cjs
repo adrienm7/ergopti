@@ -70,6 +70,7 @@ const modules = {
 module.exports = {
 	state,
 	kbdDll: (name) => modules[name],
+	windowsBuild: (name) => modules[name],
 	kbdSource: { fromSource: (document) => ({ model: { ...MODEL, from: document }, omitted: ['k'] }) }
 };
 const MODEL = {

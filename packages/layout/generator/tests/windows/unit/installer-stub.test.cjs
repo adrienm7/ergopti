@@ -1,4 +1,4 @@
-// packages/layout/generator/tests/common/unit/installer-stub.test.cjs
+// packages/layout/generator/tests/windows/unit/installer-stub.test.cjs
 
 /**
  * ==============================================================================
@@ -14,8 +14,8 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const Installer = require('../../../src/common/kbd-dll/installer.cjs');
-const Nsis = require('./lib/installer-fixtures.cjs');
+const Installer = require('../../../src/windows/kbd-dll/installer.cjs');
+const Nsis = require('../../common/unit/lib/installer-fixtures.cjs');
 
 const { ACCEPTED, ARCHS, GOOD, iniText, utf16, packaged, installDir, record } = Nsis;
 const { SCRIPT, install, uninstall } = Nsis.stubRunner(Installer.emitStubNsis());
