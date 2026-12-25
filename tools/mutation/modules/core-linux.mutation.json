@@ -72,11 +72,25 @@
 			"reason": "The next number is O_RDWR + O_CREAT + O_EXCL: the file is created just as exclusively and the module only writes to it."
 		},
 		{
+			"file": "{ergoptia.linux}/core/fs/engine/regular_file_reader.lua",
+			"source": "local fd, detail, code = uv.fs_open(path, O_NONBLOCK + O_CLOEXEC, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The permission argument is read only when an open creates a file, and this one never does."
+		},
+		{
 			"file": "{ergoptia.linux}/core/fs/engine/sqlite_batch_process.lua",
 			"source": "request.received = \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "After an overflow only a text shorter than one token is kept, and no text that short can end the script or overflow again before it is cancelled."
+		},
+		{
+			"file": "{ergoptia.linux}/core/i18n/engine/i18n.lua",
+			"source": "LocaleScope.publish(locale_mod.set_locale, locale_mod, target.locale, \"native translation backend refused\")",
+			"original": "\"native translation backend refused\"",
+			"replacement": "\"\"",
+			"reason": "The configuration scope turns this raised refusal into its own false answer; the text reaches neither a caller nor the log."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
