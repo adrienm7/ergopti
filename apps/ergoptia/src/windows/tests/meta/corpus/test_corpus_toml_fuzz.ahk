@@ -165,12 +165,12 @@ _TomlFuzz_Oracles(LongKey) {
 		"FUZZ-014", O('{"key":s:"bom-test"}', Empty, '{"fuzz":{"key":s:"bom-test"}}'),
 		"FUZZ-015", O('{"key":s:"crlf","other":i:1}', Empty, '{"fuzz":{"key":s:"crlf","other":i:1}}'),
 		"FUZZ-016", O('{"key":s:"lf","other":i:1}', Empty, '{"fuzz":{"key":s:"lf","other":i:1}}'),
-		"FUZZ-017", O('{"big":s:"99999999999999999999999999999999999999999999999999"}', Empty,
+		"FUZZ-017", O("reject:line 1: an integer is outside the signed 64-bit range", Empty,
 			'{"fuzz":{"big":s:"99999999999999999999999999999999999999999999999999"}}',
-			"an out-of-range integer stays raw text instead of being rejected"),
-		"FUZZ-018", O('{"neg":s:"-99999999999999999999999999999999999999999999999999"}', Empty,
+			"the flat reader keeps an out-of-range integer as raw text"),
+		"FUZZ-018", O("reject:line 1: an integer is outside the signed 64-bit range", Empty,
 			'{"fuzz":{"neg":s:"-99999999999999999999999999999999999999999999999999"}}',
-			"an out-of-range integer stays raw text instead of being rejected"),
+			"the flat reader keeps an out-of-range integer as raw text"),
 		"FUZZ-019", O('{"parent":{"child":{"nested":i:2},"key":i:1}}',
 			'{"parent":{"key":i:1},"parent.child":{"nested":i:2}}',
 			'{"fuzz":{},"parent":{"key":i:1},"parent.child":{"nested":i:2}}'),
@@ -397,8 +397,7 @@ _TomlFuzz_RunAll() {
 
 ; Every vector needs exactly one oracle, and the semantic reader must honour
 ; the shared corpus's expect unless the oracle names the departure. A note may
-; also sit on an honoured vector: the corpus's "ok" only means "must not
-; crash", so an accepted out-of-range integer still departs from TOML 1.0.
+; also sit on an honoured vector, for what the flat reader does with it.
 _TomlFuzz_AssertCorpusConsistency(Data, Oracles) {
 	Seen := Map()
 	for Vec in Data {

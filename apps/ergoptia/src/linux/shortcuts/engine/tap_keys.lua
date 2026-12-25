@@ -258,7 +258,7 @@ function M.set_action(id, action_id)
 	local bytes, status = TomlWriter.read_classified(path)
 	if status ~= "ok" and status ~= "absent" then return false end
 	local ok, expected = pcall(function()
-		return M.configuration_candidate(TomlCodec.decode(bytes or "")).assignments
+		return M.configuration_candidate((TomlCodec.decode(bytes or ""))).assignments
 	end)
 	if not ok or type(expected) ~= "table" or _assignments ~= assignments
 		or _dispatch_generation ~= generation or _configuration_owner ~= nil then return false end
@@ -491,7 +491,7 @@ function M.capture_collision_inventory()
 	local path = route("config.toml")
 	local bytes, status = read(path)
 	if status ~= "ok" and status ~= "absent" then return nil end
-	local expected = M.configuration_candidate(TomlCodec.decode(bytes or "")).assignments
+	local expected = M.configuration_candidate((TomlCodec.decode(bytes or ""))).assignments
 	local actual, keys, epoch, active = _assignments, TapKeys.loaded_keys(), _dispatch_generation, _is_active
 	local key_source = {}; for index, key in ipairs(keys) do key_source[index] = { row = key, id = key.id, code = key.linux } end
 	local function runtime()

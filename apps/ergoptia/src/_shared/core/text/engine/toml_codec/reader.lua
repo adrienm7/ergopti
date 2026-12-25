@@ -52,6 +52,9 @@ local TextUtils = require("core.text.engine.utils_core")
 local _cache_provider = nil
 local PARSE_ERROR = {}
 
+-- A priority goes from 0 to this value (the schema of the hotstring files).
+local HIGHEST_PRIORITY = 100
+
 
 
 
@@ -62,12 +65,29 @@ local PARSE_ERROR = {}
 -- ========================================
 -- ========================================
 
---- Parses a TOML double-quoted string starting at an index.
+local QUOTE, APOSTROPHE, OPENING_BRACKET = string.byte("\""), string.byte("'"), string.byte("[")
+
+--- Whether a text, basic or literal, opens at an index.
+--- @param s string The input string.
+--- @param i number The index.
+--- @return boolean
+local function opens_text(s, i)
+	local first = s:byte(i)
+	return first == QUOTE or first == APOSTROPHE
+end
+
+--- Parses a one-line TOML string starting at an index: "…" or '…'.
 --- @param s string The input string.
 --- @param i number The starting index.
 --- @return string|nil parsed Nil when the string is malformed or never closes.
 --- @return number|nil next Index after the string.
-local function parse_dq_string(s, i)
+local function parse_one_line_string(s, i)
+	if s:byte(i) == APOSTROPHE then
+		-- A literal text has no escape: it ends at the next apostrophe.
+		local closing = s:find("'", i + 1, true)
+		if closing == nil then return nil end
+		return s:sub(i + 1, closing - 1), closing + 1
+	end
 	local j = s:find('[\\"]', i + 1)
 	-- A backslash escapes the next character, a quote included.
 	while j and s:sub(j, j) == "\\" do j = s:find('[\\"]', j + 2) end
@@ -82,19 +102,33 @@ end
 --- @return string|nil parsed Nil when the string is malformed or never closes.
 --- @return number|nil next Index after the string.
 local function parse_string_value(s, i)
-	if s:sub(i, i + 2) ~= '"""' then return parse_dq_string(s, i) end
-	local j = s:find('[\\"]', i + 3)
+	local opening = s:sub(i, i + 2)
+	if opening ~= '"""' and opening ~= "'''" then return parse_one_line_string(s, i) end
+	-- Only a basic text has escapes, whose quotes close nothing.
+	local stops = opening == '"""' and '[\\"]' or "'"
+	local j = s:find(stops, i + 3)
 	while j do
-		if s:sub(j, j + 2) == '"""' then
+		if s:sub(j, j + 2) == opening then
 			local finish = RecordScanner.closing_quote_end(s, j)
 			-- The codec owns the text's grammar: its first newline, continuations, escapes.
 			local document = Codec.decode("text = " .. s:sub(i, finish - 1))
 			if document == nil then return nil end
 			return document.text, finish
 		end
-		j = s:find('[\\"]', j + (s:sub(j, j) == "\\" and 2 or 1))
+		j = s:find(stops, j + (s:sub(j, j) == "\\" and 2 or 1))
 	end
 	return nil
+end
+
+--- What a malformed key or text answers: it refuses the file, as it always did,
+--- unless it opens with an apostrophe. Such a line was skipped alone before the
+--- literal texts were read, and still is, as on Windows.
+--- @param s string The input string.
+--- @param i number Index of its first character.
+--- @return table|nil refusal PARSE_ERROR, or nil for the line alone.
+local function malformed(s, i)
+	if s:byte(i) == APOSTROPHE then return nil end
+	return PARSE_ERROR
 end
 
 --- Skips whitespace at a position and returns the new position.
@@ -105,7 +139,22 @@ local function skip_ws(s, i)
 	return s:find("%S", i) or (#s + 1)
 end
 
---- Parses a TOML inline array of double-quoted strings.
+--- Reads the priority of an entry, a section or a file. Any other value than a whole
+--- number of the priorities' range is no priority, as on Windows: the entry keeps
+--- its section's, and never wins over every other one by a number out of range.
+--- @param raw string The value as written.
+--- @return number|nil priority
+local function parse_priority(raw)
+	local value = raw:find("^%d+$") and tonumber(raw)
+	if not value and (raw:find("^[+%d][%d_]*$") or raw:find("^0[xob]")) then
+		-- The codec owns the other spellings: separators, a sign, a radix.
+		local document = Codec.decode("priority = " .. raw)
+		value = document and document.priority
+	end
+	return type(value) == "number" and value <= HIGHEST_PRIORITY and value or nil
+end
+
+--- Parses a TOML inline array of strings.
 --- @param s string The input string.
 --- @return table A list of strings.
 local function parse_string_array(s)
@@ -116,7 +165,7 @@ local function parse_string_array(s)
 	while i <= #s do
 		if s:sub(i, i) == "," then
 			i = skip_ws(s, i + 1)
-		elseif s:sub(i, i) == "\"" then
+		elseif opens_text(s, i) then
 			local val, ni = parse_string_value(s, i)
 			if val then
 				result[#result + 1] = val
@@ -132,7 +181,7 @@ local function parse_string_array(s)
 	return result
 end
 
---- Parses an inline array of double-quoted strings inside an entry's table.
+--- Parses an inline array of strings inside an entry's table.
 --- An entry's `conflicts = ["de", "en"]` is the one array member; the bare-value
 --- branch would cut it at its first comma and misread every later member.
 --- @param s string The entry line.
@@ -145,7 +194,7 @@ local function parse_entry_string_array(s, i)
 	while i <= #s do
 		local c = s:sub(i, i)
 		if c == "]" then return list, i + 1 end
-		if c ~= "\"" then return nil end
+		if not opens_text(s, i) then return nil end
 		local val, ni = parse_string_value(s, i)
 		if val == nil then return nil end
 		list[#list + 1] = val
@@ -165,8 +214,6 @@ end
 -- ===============================
 -- ===============================
 
-local QUOTE, OPENING_BRACKET = string.byte("\""), string.byte("[")
-
 --- Parses a hotstring entry line.
 --- In a hotstring section (`hotstring`, a section the document's
 --- `[_meta] sections_order` lists) the two short forms Windows' toml_loader.ahk
@@ -181,10 +228,11 @@ local QUOTE, OPENING_BRACKET = string.byte("\""), string.byte("[")
 --- @return table|nil Returns a structured table, PARSE_ERROR, or nil.
 local function parse_entry(line, hotstring)
 	local i = skip_ws(line, 1)
+	local start = i
 	local trigger, j
-	if line:sub(i, i) == "\"" then
-		trigger, j = parse_dq_string(line, i)
-		if trigger == nil then return PARSE_ERROR end
+	if opens_text(line, i) then
+		trigger, j = parse_one_line_string(line, i)
+		if trigger == nil then return malformed(line, i) end
 	elseif hotstring then
 		local bare = line:match("^[A-Za-z0-9_%-]+", i)
 		if not bare then return nil end
@@ -195,14 +243,14 @@ local function parse_entry(line, hotstring)
 
 	i = j
 	i = skip_ws(line, i)
-	if line:sub(i, i) ~= "=" then return PARSE_ERROR end
+	if line:sub(i, i) ~= "=" then return malformed(line, start) end
 
 	i = skip_ws(line, i + 1)
-	if hotstring and line:sub(i, i) == "\"" then
+	if hotstring and opens_text(line, i) then
 		local output, k = parse_string_value(line, i)
-		if output == nil then return PARSE_ERROR end
+		if output == nil then return malformed(line, i) end
 		local rest = skip_ws(line, k)
-		if rest <= #line and line:sub(rest, rest) ~= "#" then return PARSE_ERROR end
+		if rest <= #line and line:sub(rest, rest) ~= "#" then return malformed(line, i) end
 		return {
 			trigger = trigger, output = output,
 			is_word = true, auto_expand = false, is_case_sensitive = false,
@@ -228,9 +276,9 @@ local function parse_entry(line, hotstring)
 		i = value_at
 
 		local first = line:byte(i)
-		if first == QUOTE then
+		if first == QUOTE or first == APOSTROPHE then
 			local val, ni = parse_string_value(line, i)
-			if val == nil then return PARSE_ERROR end
+			if val == nil then return malformed(line, i) end
 			result[key] = val
 			i = ni
 		elseif first == OPENING_BRACKET then
@@ -251,7 +299,7 @@ local function parse_entry(line, hotstring)
 			local vs = i
 			i = line:find("[,}]", i) or (#line + 1)
 			local raw = TextUtils.trim(line:sub(vs, i - 1))
-			result[key] = tonumber(raw) or result[key]
+			if key == "priority" then result[key] = parse_priority(raw) else result[key] = tonumber(raw) end
 		end
 	end
 
@@ -326,10 +374,9 @@ local function parse_inline_table(s, i)
 
 		-- Parse the value (quoted string, number, or boolean)
 		local val, ni
-		local c = s:sub(i, i)
-		if c == "\"" then
+		if opens_text(s, i) then
 			val, ni = parse_string_value(s, i)
-			if val == nil then return PARSE_ERROR end
+			if val == nil then return malformed(s, i) end
 		elseif s:sub(i, i + 3) == "true" then
 			val, ni = true, i + 4
 		elseif s:sub(i, i + 4) == "false" then
@@ -359,12 +406,13 @@ end
 --- @return string|nil, string|table|nil Returns key and value.
 local function parse_kv_string(line)
 	local i = skip_ws(line, 1)
+	local start = i
 	local key, j
-	local quoted_key = line:sub(i, i) == "\""
+	local quoted_key = opens_text(line, i)
 
 	if quoted_key then
-		key, j = parse_dq_string(line, i)
-		if key == nil then return nil, PARSE_ERROR end
+		key, j = parse_one_line_string(line, i)
+		if key == nil then return nil, malformed(line, i) end
 	else
 		j = i
 		while j <= #line and line:sub(j, j):match("[%w_%-]") do j = j + 1 end
@@ -375,7 +423,7 @@ local function parse_kv_string(line)
 
 	i = skip_ws(line, j)
 	if line:sub(i, i) ~= "=" then
-		if quoted_key then return nil, PARSE_ERROR end
+		if quoted_key then return nil, malformed(line, start) end
 		return nil
 	end
 
@@ -383,25 +431,28 @@ local function parse_kv_string(line)
 	if line:sub(i, i) == "{" then
 		return key, parse_inline_table(line, i)
 	end
-	if line:sub(i, i) ~= "\"" then return nil end
+	if not opens_text(line, i) then return nil end
 
 	local val = parse_string_value(line, i)
-	if val == nil then return key, PARSE_ERROR end
+	if val == nil then return key, malformed(line, i) end
 	return key, val
 end
 
 --- Parses a key=value line where the value can be a quoted string, a number,
 --- or a boolean. Used for the `_meta` scalar fields (`defaut`, `color`).
 --- @param line string The line to parse.
+--- @param metadata boolean|nil Whether the line describes the file or a section,
+---   whose `priority` is a hotstring priority and not a number of its own.
 --- @return string|nil, any Returns key and typed value.
-local function parse_kv_value(line)
+local function parse_kv_value(line, metadata)
 	local i = skip_ws(line, 1)
+	local start = i
 	local key, j
-	local quoted_key = line:sub(i, i) == "\""
+	local quoted_key = opens_text(line, i)
 
 	if quoted_key then
-		key, j = parse_dq_string(line, i)
-		if key == nil then return nil, PARSE_ERROR end
+		key, j = parse_one_line_string(line, i)
+		if key == nil then return nil, malformed(line, i) end
 	else
 		j = i
 		while j <= #line and line:sub(j, j):match("[%w_%-]") do j = j + 1 end
@@ -412,7 +463,7 @@ local function parse_kv_value(line)
 
 	i = skip_ws(line, j)
 	if line:sub(i, i) ~= "=" then
-		if quoted_key then return nil, PARSE_ERROR end
+		if quoted_key then return nil, malformed(line, start) end
 		return nil
 	end
 	i = skip_ws(line, i + 1)
@@ -420,9 +471,9 @@ local function parse_kv_value(line)
 	local c = line:sub(i, i)
 	if c == "{" then
 		return key, parse_inline_table(line, i)
-	elseif c == "\"" then
+	elseif opens_text(line, i) then
 		local val = parse_string_value(line, i)
-		if val == nil then return key, PARSE_ERROR end
+		if val == nil then return key, malformed(line, i) end
 		return key, val
 	elseif line:sub(i, i + 3) == "true" then
 		return key, true
@@ -437,6 +488,7 @@ local function parse_kv_value(line)
 			k = k + 1
 		end
 		local raw = line:sub(i, k - 1)
+		if metadata and key == "priority" then return key, parse_priority(raw) end
 		return key, tonumber(raw)
 	end
 end
@@ -639,7 +691,7 @@ local function parse_lines(lines)
 					result.meta.sections_order = order
 					for _, name in ipairs(order) do hotstring_sections[name] = true end
 				else
-					local key, val = parse_kv_value(line)
+					local key, val = parse_kv_value(line, true)
 					if val == PARSE_ERROR then semantic_ok = false; return end
 					if key == "description" and (type(val) == "string" or type(val) == "table") then
 						result.meta.description = val
@@ -671,7 +723,7 @@ local function parse_lines(lines)
 				end
 
 			elseif mode == "meta_section" then
-				local key, val = parse_kv_value(line)
+				local key, val = parse_kv_value(line, true)
 				if val == PARSE_ERROR then semantic_ok = false; return end
 				local entry = ensure_meta_section(current_meta_sec)
 				if key == "description" and (type(val) == "string" or type(val) == "table") then

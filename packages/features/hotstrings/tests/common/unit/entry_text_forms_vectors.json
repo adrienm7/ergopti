@@ -1,0 +1,481 @@
+{
+	"description": "What a hotstring file written by hand loads, whichever of the four TOML forms its texts use and whatever its priorities hold. toml is the whole file; entries is every hotstring it gives, in file order: the trigger, the text it types, the other results of a template (alternatives), and the priority of its own (null: none that counts, so the entry takes its section's). One bad priority never drops an entry nor its neighbours. The macOS and Linux reader answers the entries; Windows registers them.",
+	"version": 1,
+	"cases": [
+		{
+			"id": "literal-output",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = 'C:\\temp\\new \"x\"', is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "C:\\temp\\new \"x\""
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "literal-trigger",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n'aa' = { output = \"two\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "two"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "literal-trigger-holding-a-quote",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n'a\"a' = { output = 'three', is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "a\"a",
+					"output": "three"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "literal-output-after-the-flags",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, output = 'it is {x}, # no comment' }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "it is {x}, # no comment"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "literal-output-without-spaces",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\"={output='tight',is_word=true,auto_expand=false,is_case_sensitive=false,final_result=false}\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "tight"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "literal-short-form",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = 'plain text'\n'bb' = 'both'\ncc = 'bare key'\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "plain text"
+				},
+				{
+					"trigger": "bb",
+					"output": "both"
+				},
+				{
+					"trigger": "cc",
+					"output": "bare key"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "literal-short-form-before-a-comment",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = 'text'  # it's \"a\" comment\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "text"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "basic-texts-holding-apostrophes",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"it's\" = { output = \"l'été, = 'x' and [ 'y'\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"aa\" = 'kept'\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "it's",
+					"output": "l'été, = 'x' and [ 'y'"
+				},
+				{
+					"trigger": "aa",
+					"output": "kept"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "basic-triple-on-one-line",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"\"\"say \"hi\" now\"\"\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "say \"hi\" now"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "basic-triple-short-form",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = \"\"\"one \"two\"\"\"\" # note\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "one \"two\""
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "basic-triple-ending-with-quotes",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"\"\"ends \"\"\"\"\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "ends \"\""
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "basic-triple-on-several-lines",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"\"\"\nfirst\\tline\nsecond \\\n      joined\n\"\"\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "first\tline\nsecond joined\n"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "basic-triple-short-form-on-several-lines",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = \"\"\"\nfirst\nsecond\"\"\"\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "first\nsecond"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "literal-triple-on-one-line",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = '''it's \"C:\\new\"''', is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "it's \"C:\\new\""
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "literal-triple-ending-with-apostrophes",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = '''ends ''''\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "ends '"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "literal-triple-on-several-lines",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = '''\nfirst \\\n  second''', is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "first \\\n  second"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "lines-of-a-text-are-no-lines-of-the-file",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = '''\n[[other]]\n# kept\n\"no\" = \"entry\"\n'''\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "[[other]]\n# kept\n\"no\" = \"entry\"\n"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "triple-with-carriage-returns",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = \"\"\"\r\nfirst\r\nsecond\"\"\"\r\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "first\nsecond"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "alternatives-in-every-form",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = 'one \"1\"', template = true, alternatives = [\"two\", 'th\\ree', \"\"\"fo\"ur\"\"\", '''fi've'''], pick = 'choose', is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "one \"1\"",
+					"alternatives": ["two", "th\\ree", "fo\"ur", "fi've"]
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "a-trigger-is-never-triple-quoted-text-in-a-comment",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n# it's \"\"\" and ''' here\n\"aa\" = 'kept' # and ''' there\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "a-section-name-holding-an-apostrophe",
+			"toml": "[_meta]\nsections_order = [\"s\", \"Équipe d'été\"]\n\n[[s]]\n\"zz\" = \"before\"\n[[Équipe d'été]]\n\"aa\" = 'kept'\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "zz",
+					"output": "before"
+				},
+				{
+					"trigger": "aa",
+					"output": "kept"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "metadata-in-literal-texts",
+			"toml": "[_meta]\ndescription = 'My file'\ncolor = '#aabbcc'\nsections_order = ['s']\n\n[[s]]\n\"aa\" = 'kept'\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept"
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "priority-in-range",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"kept\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, priority = 75 }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept",
+					"priority": 75
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "priority-with-a-separator",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"kept\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, priority = 7_5 }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept",
+					"priority": 75
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "priority-in-hexadecimal",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"kept\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, priority = 0x10 }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept",
+					"priority": 16
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "priority-out-of-the-integer-range",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"kept\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, priority = 99999999999999999999 }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept",
+					"priority": null
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "priority-out-of-the-prefixed-integer-range",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"kept\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, priority = 0xFFFFFFFFFFFFFFFFFF }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept",
+					"priority": null
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "priority-above-the-highest",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"kept\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, priority = 101 }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept",
+					"priority": null
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "priority-below-the-lowest",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"kept\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, priority = -5 }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept",
+					"priority": null
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "priority-not-whole",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"kept\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, priority = 1.5 }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept",
+					"priority": null
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "priority-that-is-text",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"kept\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, priority = \"high\" }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept",
+					"priority": null
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		},
+		{
+			"id": "priority-that-is-a-boolean",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"kept\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, priority = true }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "kept",
+					"priority": null
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
+		}
+	]
+}

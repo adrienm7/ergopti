@@ -1187,10 +1187,10 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 		end
 	end
 	updates = ordinary
-	local decoded_ok, decoded, source_shapes = pcall(require("core.text.engine.toml_codec.leaf_rows").decode_source, source or "")
+	local decoded_ok, decoded, source_shapes, refusal = pcall(require("core.text.engine.toml_codec.leaf_rows").decode_source, source or "")
 	if not decoded_ok or type(decoded) ~= "table" or type(source_shapes) ~= "table"
 		or type(source_shapes.numbers) ~= "table" then
-		return false, "the existing destination is not valid TOML"
+		return false, Codec.refusal("the existing destination is not valid TOML", refusal)
 	end
 	if read_status == "absent" then source = "" end
 	local seeds = {}

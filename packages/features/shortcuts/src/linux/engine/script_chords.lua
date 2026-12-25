@@ -338,7 +338,7 @@ local function persist(key, value)
 	local bytes, status = TomlWriter.read_classified(path)
 	if status ~= "ok" and status ~= "absent" then return false end
 	local ok, expected = pcall(function()
-		return M.configuration_candidate(TomlCodec.decode(bytes or ""))
+		return M.configuration_candidate((TomlCodec.decode(bytes or "")))
 	end)
 	if not ok or type(expected) ~= "table" or type(expected.assignments) ~= "table"
 		or _assignments ~= assignments or _chords_on ~= enabled or _dispatch_generation ~= generation

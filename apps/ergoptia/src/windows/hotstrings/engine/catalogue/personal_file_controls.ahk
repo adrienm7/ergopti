@@ -27,9 +27,10 @@ class PersonalFileControls {
 		} finally Handle.Close()
 	}
 
-	/** Parsing excludes the UTF-8 BOM; ownership retains it in the exact source receipt. */
+	/** The text the line readers scan: no BOM, one form of text. Ownership and every
+	 * write keep the exact source. */
 	static ParseContent(Content) {
-		return SubStr(Content, 1, 1) == Chr(0xFEFF) ? SubStr(Content, 2) : Content
+		return TOML_OneLineTexts(SubStr(Content, 1, 1) == Chr(0xFEFF) ? SubStr(Content, 2) : Content)
 	}
 
 	/** Decode quoted native section identifiers without splitting a literal dotted name. */
@@ -86,7 +87,8 @@ class PersonalFileControls {
 			global HS_TOML_SECTION_HEADER_PATTERN, _HOTSTRING_ENTRY_PATTERN, _HOTSTRING_SIMPLE_ENTRY_PATTERN
 			ExactContent := Packs[Index].Get("content", "")
 			try {
-				Document := TOML_ParseDocument(ExactContent, &ParsedRecords, &PhysicalRecords)
+				; One priority out of range must not cost the user every hotstring of the file.
+				Document := TOML_ParseHotstringDocument(ExactContent, &ParsedRecords, &PhysicalRecords)
 				for PhysicalRecord in PhysicalRecords {
 					if PhysicalRecord.Kind == "opaque"
 						throw Error("The source has an unaddressable TOML record.")

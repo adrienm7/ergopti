@@ -147,16 +147,18 @@ _TDRC_Ones(Digit, Count) {
 _TDRC_SpelledIntegers() {
 	Rows := [["i:5", "+5"], ["i:0", "+0"], ["i:1000", "1_000"], ["i:-10", "-1_0"], ["i:31", "0x1F"], ["i:0", "0x0"],
 		["i:65535", "0xff_ff"], ["i:15", "0o17"], ["i:5", "0b1_01"],
-		["i:999999999999999999", "+999999999999999999"], ["s:+1000000000000000000", "+1000000000000000000"],
+		["i:999999999999999999", "+999999999999999999"], ["i:1000000000000000000", "+1000000000000000000"],
 		["i:1152921504606846975", "0x" . _TDRC_Ones("F", 15)], ["i:1152921504606846975", "0o" . _TDRC_Ones("7", 20)],
-		["i:4611686018427387903", "0b" . _TDRC_Ones("1", 62)]]
-	for Text in ["0x" . _TDRC_Ones("F", 16), "0o" . _TDRC_Ones("7", 21), "0b" . _TDRC_Ones("1", 63),
+		["i:4611686018427387903", "0b" . _TDRC_Ones("1", 62)], ["i:9223372036854775807", "0b" . _TDRC_Ones("1", 63)],
+		["i:9223372036854775807", "0o" . _TDRC_Ones("7", 21)], ["i:9223372036854775807", "0x7" . _TDRC_Ones("F", 15)]]
+	; Past 64 bits a value alone stays text; the document that holds it is refused.
+	for Text in ["0x" . _TDRC_Ones("F", 16), "0o1" . _TDRC_Ones("0", 21), "0b1" . _TDRC_Ones("0", 63),
 			"1__0", "_1", "1_", "0x", "0x_1", "0x1_", "0o8", "0b2", "0X1F", "0xG", "+-5", "x0x1"]
 		Rows.Push(["s:" . Text, Text])
 	_TLSB_Rows(_TOML_DocumentValue, Rows)
 	AssertEqual("", _TOML_DocumentSpelledInteger("5"), "a plain decimal belongs to the ordinary reader")
 }
-Test("toml document: signs, separators and radix prefixes spell integers up to 62 bits", _TDRC_SpelledIntegers)
+Test("toml document: signs, separators and radix prefixes spell integers up to the largest one", _TDRC_SpelledIntegers)
 
 _TDRC_Members() {
 	Empty := "ValueError: Empty TOML inline table member"

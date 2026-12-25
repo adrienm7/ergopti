@@ -339,20 +339,65 @@ _TOML_DocumentValue(Raw) {
 
 ; TOML spells an integer with a sign, digit separators or a radix prefix too: read
 ; as text, a same-value write would rewrite the token and a number could not replace
-; it. A value that may not fit 63 bits stays what it was. "" when Raw is none of these.
+; it. "" when Raw is none of these, or does not fit 64 bits.
 _TOML_DocumentSpelledInteger(Raw) {
-	if RegExMatch(Raw, "^[+-]?\d+(_\d+)*$") && RegExMatch(Raw, "[+_]") && StrLen(RegExReplace(Raw, "\D")) <= 18
-		return Integer(StrReplace(StrReplace(Raw, "_"), "+"))
-	if !RegExMatch(Raw, "^0([xob])([0-9A-Fa-f]+(?:_[0-9A-Fa-f]+)*)$", &Match)
-		return ""
-	Digits := StrReplace(Match[2], "_")
-	Bits := Match[1] == "x" ? 4 : (Match[1] == "o" ? 3 : 1)
-	if StrLen(Digits) * Bits > 62 || (Bits < 4 && RegExMatch(Digits, Bits == 3 ? "[^0-7]" : "[^01]"))
-		return ""
+	return RegExMatch(Raw, "[+_xob]") && _TOML_ReadInteger(Raw, &Value) && Value is Integer ? Value : ""
+}
+
+/**
+ * Reads a TOML integer of any spelling.
+ * @param {String} Raw The token.
+ * @param {Integer} Value Set to its value, "" when it is past the signed 64-bit range.
+ * @returns {Boolean} Whether the token is an integer.
+ */
+_TOML_ReadInteger(Raw, &Value) {
+	static Largest := Map("x", "7FFFFFFFFFFFFFFF", "o", "777777777777777777777", "b", StrReplace(Format("{:063}", 0), "0", "1"))
+	static Bits := Map("x", 4, "o", 3, "b", 1)
+	Value := ""
+	if RegExMatch(Raw, "^[+-]?\d+(?:_\d+)*$") {
+		TOML_TryParseInteger(StrReplace(StrReplace(Raw, "_"), "+"), &Value)
+		return true
+	}
+	if !RegExMatch(Raw, "^0(?:(x)[0-9A-Fa-f]+(?:_[0-9A-Fa-f]+)*|(o)[0-7]+(?:_[0-7]+)*|(b)[01]+(?:_[01]+)*)$", &Match)
+		return false
+	Radix := Match[1] . Match[2] . Match[3]
+	Digits := StrUpper(LTrim(StrReplace(SubStr(Raw, 3), "_"), "0"))
+	Limit := Largest[Radix]
+	; The digits are compared, not the number they give: past this value it wraps round.
+	if StrLen(Digits) > StrLen(Limit) || (StrLen(Digits) == StrLen(Limit) && StrCompare(Digits, Limit, true) > 0)
+		return true
 	Value := 0
 	loop parse Digits
-		Value := (Value << Bits) | Integer("0x" . A_LoopField)
-	return Value
+		Value := (Value << Bits[Radix]) | Integer("0x" . A_LoopField)
+	return true
+}
+
+; A run of digits long enough to be past the signed 64-bit range.
+_TOML_WideDigitRun() {
+	return "\d[\d_]{18}|0x[0-9A-Fa-f_]{16}|0o[0-7_]{22}|0b[01_]{64}"
+}
+
+/**
+ * Refuses an assignment whose value holds an integer past the signed 64-bit range:
+ * read as text it would silently be a setting of another kind.
+ * @param {String} Raw The value, without its comments.
+ * @param {String} Source The document.
+ * @param {Integer} Start Where the assignment starts, to name its line.
+ */
+_TOML_DocumentRefuseWideInteger(Raw, Source, Start) {
+	static Texts := 's)"{3}(?:[^"\\]++|\\.|"(?!"{2}))*+"{3,5}|\x27{3}(?:[^\x27]++|\x27(?!\x27\x27))*+\x27{3,5}|"(?:[^"\\]++|\\.)*+"|\x27[^\x27]*+\x27'
+	; A whole integer that is a value: not a key, a float, a date or part of a word.
+	static Token := "(?<![\w.:+-])[+-]?(?:0[xob][0-9A-Fa-f_]+|(?:0|[1-9]\d*(?:_\d+)*))(?![\w.:+-])(?!\s*=)"
+	if !RegExMatch(Raw, _TOML_WideDigitRun())
+		return
+	Plain := RegExReplace(Raw, Texts, '""'), Position := 1
+	while RegExMatch(Plain, Token, &Match, Position) {
+		if _TOML_ReadInteger(Match[0], &Value) && !(Value is Integer) {
+			StrReplace(SubStr(Source, 1, Start - 1), "`n", "", , &LinesBefore)
+			throw ValueError("line " . (LinesBefore + 1) . ": an integer is outside the signed 64-bit range")
+		}
+		Position := Match.Pos + Match.Len
+	}
 }
 
 _TOML_DocumentSealed(Value, Sealed) {
@@ -389,9 +434,11 @@ _TOML_DocumentContainer(Root, Parts, Limit, Arrays, Sealed) {
  * @param {String} Source - TOML source observed by its existing I/O owner.
  * @param {Array} Records - Receives typed assignment identities and raw values.
  * @param {Array} Physical - Receives exact lexical record spans in source order.
+ * @param {Boolean} KeepWideIntegers - Read an integer past the signed 64-bit range
+ *   as its text instead of refusing the document (TOML_ParseHotstringDocument).
  * @returns {Map} Case-sensitive semantic document; malformed namespaces throw.
  */
-TOML_ParseDocument(Source, &Records := 0, &Physical := 0) {
+TOML_ParseDocument(Source, &Records := 0, &Physical := 0, KeepWideIntegers := false) {
 	global _TOML_DocumentParses, _TOML_DocumentSlowSteps
 	if !(Source is String)
 		throw TypeError("TOML document source must be a String")
@@ -401,17 +448,32 @@ TOML_ParseDocument(Source, &Records := 0, &Physical := 0) {
 	_TOML_ParseRepeatNote("document", Source)
 	PerfCount("toml.document_chars", StrLen(Source))
 	SlowStepsBefore := _TOML_DocumentSlowSteps
-	try return _TOML_ParseDocumentRecords(Source, &Records, &Physical)
+	try return _TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers)
 	finally PerfCount("toml.document_slow_steps", _TOML_DocumentSlowSteps - SlowStepsBefore)
 }
 
-_TOML_ParseDocumentRecords(Source, &Records, &Physical) {
+/**
+ * Reads a hotstring file to list or show it. One entry whose priority is no
+ * integer must not hide the other hotstrings of the file, so that number stays
+ * text; a save reads the file through TOML_ParseDocument, which refuses it.
+ * @param {String} Source - The file's text.
+ * @param {Array} Records - As TOML_ParseDocument.
+ * @param {Array} Physical - As TOML_ParseDocument.
+ * @returns {Map} The document.
+ */
+TOML_ParseHotstringDocument(Source, &Records := 0, &Physical := 0) {
+	return TOML_ParseDocument(Source, &Records, &Physical, true)
+}
+
+_TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers) {
 	static Patterns := _TOML_DocumentSimpleMemberPatterns()
 	if SubStr(Source, 1, 1) == Chr(0xFEFF)
 		Source := SubStr(Source, 2)
 	; Records are found in the text whose line breaks all end in a line feed, and
 	; their physical text is cut from the exact source at the same positions.
 	Exact := Source, Source := TOML_LoneReturnsAsLineFeeds(Source)
+	; No configuration holds such digits: one look at the text spares every value.
+	MayBeWide := !KeepWideIntegers && RegExMatch(Source, _TOML_WideDigitRun())
 	Root := _TOML_DocumentTable(), Current := Root, CurrentPath := [], NativeSection := ""
 	Declared := Map(), Dotted := Map(), Arrays := Map(), Sealed := Map()
 	Records := [], Physical := [], Position := 1
@@ -439,6 +501,8 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 			Position := LineEnd ? LineEnd + 1 : LineStop
 			RawRecord := SubStr(Exact, Start, Position - Start)
 			KeyText := Assignment["key"], Raw := Assignment["value"]
+			if MayBeWide
+				_TOML_DocumentRefuseWideInteger(Raw, Source, Start)
 			_TOML_DocumentAssign(Current, CurrentPath, NativeSection, KeyText, Raw, RawRecord,
 				Declared, Dotted, Arrays, Sealed, Records, Physical)
 			continue
@@ -486,6 +550,8 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 			continue
 		}
 		Raw := Trim(SubStr(Record, SplitPosition), " " . Chr(9) . Chr(13) . Chr(10))
+		if MayBeWide
+			_TOML_DocumentRefuseWideInteger(Raw, Source, Start)
 		_TOML_DocumentAssign(Current, CurrentPath, NativeSection, KeyText, Raw, RawRecord,
 			Declared, Dotted, Arrays, Sealed, Records, Physical)
 	}

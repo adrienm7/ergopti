@@ -714,6 +714,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/test_terminator_admission.ahk
 #Include unit/hotstrings/engine/personal/test_toml_editor.ahk
 #Include unit/hotstrings/engine/personal/test_editor_requests.ahk
+#Include unit/hotstrings/engine/personal/test_entry_text_forms.ahk
 #Include unit/hotstrings/engine/personal/saving/test_file_as_read.ahk
 #Include unit/hotstrings/engine/personal/saving/test_saved_text.ahk
 #Include unit/hotstrings/engine/personal/saving/test_refused_saves.ahk
@@ -1651,6 +1652,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/toml/test_numeric_strings.ahk
 #Include unit/core/text/toml/test_array_element_types.ahk
 #Include unit/core/text/toml/test_inline_tables.ahk
+#Include unit/core/text/toml/test_integer_range.ahk
 #Include unit/core/text/toml/test_document_quoted_runs.ahk
 #Include unit/core/text/toml/test_document_simple_members.ahk
 #Include unit/core/text/toml/test_section_filter.ahk

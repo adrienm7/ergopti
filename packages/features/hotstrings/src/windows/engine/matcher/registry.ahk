@@ -121,7 +121,7 @@ _RegisterCategoryTriggers(Category, IndexTarget := unset, SetTarget := unset, Pa
 	; Whether the lines read belong to a section to index: never before the first.
 	Indexed := false
 	Count := 0
-	FileContent := ReadTomlFile(Path)
+	FileContent := HotstringsFileText(Path)
 	loop parse, FileContent, "`n`r" {
 		Line := Trim(A_LoopField, " `t")
 		; Match the runtime loader: header comments cannot erase catalogue rows.
@@ -137,8 +137,12 @@ _RegisterCategoryTriggers(Category, IndexTarget := unset, SetTarget := unset, Pa
 			Indexed := false
 			continue
 		}
-		if !Indexed || !RegExMatch(Line, HS_PREFIX_ENTRY_PATTERN, &Match) {
+		if !Indexed
 			continue
+		if !RegExMatch(Line, HS_PREFIX_ENTRY_PATTERN, &Match) {
+			Line := HS_ShortEntryAsTable(Line)
+			if !RegExMatch(Line, HS_PREFIX_ENTRY_PATTERN, &Match)
+				continue
 		}
 		Trigger := UnescapeTomlString(Match[1])
 		Output  := UnescapeTomlString(Match[2])
@@ -256,7 +260,7 @@ _RegisterExtPackTriggers(Path, Label, IndexTarget, SetTarget, SelectedSection :=
 
 	CurrentSection := ""
 	Count := 0
-	Content := IsSet(AdoptedOwner) ? AdoptedOwner.parsedContent : ReadTomlFile(Path)
+	Content := IsSet(AdoptedOwner) ? AdoptedOwner.parsedContent : HotstringsFileText(Path)
 	MagicKey := _RegistryMagicKey()
 	loop parse, Content, "`n`r" {
 		Line := Trim(A_LoopField, " `t")

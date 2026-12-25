@@ -431,7 +431,7 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	; quoted keys. Reading only the legacy flat block would display a fallback
 	; and overwrite the untouched description on the next editor save.
 	try {
-		TypedDocument := TOML_ParseDocument(FileContent)
+		TypedDocument := TOML_ParseHotstringDocument(FileContent)
 		TypedMeta := TypedDocument.Get("_meta", 0)
 		if TypedMeta is Map {
 			TypedOrder := TypedMeta.Get("sections_order", 0)
@@ -463,7 +463,8 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	LineIndex := 0
 	FileSectionOrder := []
 
-	loop parse, FileContent, "`n" {
+	; One form of text per line; the lines keep their numbers, which address the rows.
+	loop parse, TOML_OneLineTexts(FileContent), "`n" {
 		LineIndex++
 		Line := Trim(A_LoopField, " `t")
 		if (Line == "" or SubStr(Line, 1, 1) == "#") {

@@ -651,9 +651,9 @@ function M.load_registry(path, file_adapter)
 	if status ~= "ok" or type(content) ~= "string" then
 		return nil, "the registry '" .. path .. "' could not be read (" .. tostring(detail or status) .. ")"
 	end
-	local ok, decoded = pcall(TomlCodec.decode, content)
+	local ok, decoded, refusal = pcall(TomlCodec.decode, content)
 	if not ok or type(decoded) ~= "table" then
-		return nil, "the registry '" .. path .. "' is not valid TOML"
+		return nil, TomlCodec.refusal("the registry '" .. path .. "' is not valid TOML", refusal)
 	end
 	return M.validate_registry(decoded)
 end
@@ -686,8 +686,10 @@ end
 --- @return table|string scan_or_error The record scan, or a failure detail.
 function M.model_from_source(source)
 	if type(source) ~= "string" then return nil, "no source" end
-	local decoded_ok, decoded = pcall(TomlCodec.decode, source)
-	if not decoded_ok or type(decoded) ~= "table" then return nil, "the file is not valid TOML" end
+	local decoded_ok, decoded, refusal = pcall(TomlCodec.decode, source)
+	if not decoded_ok or type(decoded) ~= "table" then
+		return nil, TomlCodec.refusal("the file is not valid TOML", refusal)
+	end
 	local scan, scan_err = records().scan_records(source)
 	if not scan then return nil, scan_err end
 	local sections, opaque_sections = {}, {}

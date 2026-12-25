@@ -34,7 +34,7 @@ local function register_wrong_values(helpers)
 			{ "under a header", "[a]\nx=1\n", 2, "3", NUMBER }, { "under a header, text", "[a]\nx=1\n", 2, '"2"', NUMBER },
 			{ "under a header of another case", "[A]\nx=1\n", 2, "3", NUMBER }, { "a new key there", "[A]\n", 2, "3", NUMBER },
 			{ "under a header, a lost sign", "[a]\nx=1\n", negative_zero, "0", NUMBER }, { "a new table", "", 2, "3", NUMBER },
-			{ "digits a double cannot tell apart", "[a]\nx=1\n", 9223372036854775808, "9223372036854775809", NUMBER },
+			{ "digits a double cannot tell apart", "[a]\nx=1\n", -9223372036854775808, "-9223372036854775807", NUMBER },
 		}) do
 			with_function(LeafRows, "value_literal", wrong(case[4]), function()
 				eq(prepare(Writer, case[2], { set("a", "x", case[3]) }), refused(case[5]), case[1])

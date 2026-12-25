@@ -20,6 +20,7 @@
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\text_forms.ahk
 #Include ../../../../hotstrings/engine/catalogue/common_autocorrection_migration.ahk
 #Include ../../../../hotstrings/engine/catalogue/language_conflicts.ahk
 
@@ -84,7 +85,9 @@ HS_EntryPattern(CapturedKeys) {
 	StrBody := '[^"\\]*(?:\\.[^"\\]*)*'
 	Member := '(?:output\s*=\s*"' . StrBody . '"'
 		. '|(?:is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict)\s*=\s*(?:true|false)'
-		. '|priority\s*=\s*[0-9]+|template\s*=\s*(?:true|false)|enabled\s*=\s*(?:true|false)'
+		; A priority of any spelling: one that does not count costs the entry its
+		; priority, never the entry (_ParseEntryPriority).
+		. '|priority\s*=\s*(?:"' . StrBody . '"|[^\s,{}\[\]"]+)|template\s*=\s*(?:true|false)|enabled\s*=\s*(?:true|false)'
 		; The other results of a template entry and how one is taken (results.ahk).
 		. '|alternatives\s*=\s*\[\s*(?:"' . StrBody . '"\s*(?:,\s*"' . StrBody . '"\s*)*,?\s*)?\]|pick\s*=\s*"' . StrBody . '"'
 		. '|(?:action|workflow)\s*=\s*"' . StrBody . '"|erase_trigger\s*=\s*(?:true|false)'
@@ -97,7 +100,7 @@ HS_EntryPattern(CapturedKeys) {
 		. '(?=(?:' . Skip . 'output\s*=\s*"(' . StrBody . ')")?)'
 		. '(?=' . Skip . '(?:output|action|workflow|erase_trigger)\s*=)'
 	for Key in CapturedKeys {
-		Value := (Key == "priority") ? "([0-9]+)" : "(true|false)"
+		Value := (Key == "priority") ? "([0-9]+)(?=\s*[,}])" : "(true|false)"
 		Pattern .= '(?=(?:' . Skip . Key . '\s*=\s*' . Value . ')?)'
 	}
 	return Pattern . '\{\s*' . Member . '(?:\s*,\s*' . Member . ')*\s*\}'
@@ -106,6 +109,21 @@ HS_EntryPattern(CapturedKeys) {
 
 
 
+
+/**
+ * Writes a short entry (« trigger = "text" ») as the table it stands for: a whole
+ * word, expanded by an end character, any case, never chained, as LoadExtTomlFile
+ * registers it.
+ * @param {String} Line The entry line.
+ * @returns {String} The table entry, or the line itself when it is no short entry.
+ */
+HS_ShortEntryAsTable(Line) {
+	global _HOTSTRING_SIMPLE_ENTRY_PATTERN
+	if !RegExMatch(TOML_StripInlineComment(Line), _HOTSTRING_SIMPLE_ENTRY_PATTERN, &Short)
+		return Line
+	return '"' . (Short[1] != "" ? Short[1] : Short[2]) . '" = { output = "' . Short[3]
+		. '", is_word = true, final_result = true }'
+}
 
 /**
  * The action fields of an entry whose booleans are AutoHotkey 0/1 or TOML_Bool
@@ -325,6 +343,17 @@ HS_EntryApplyAction(Line, Options, Where) {
 ; ========================================================
 ; ========================================================
 
+/**
+ * Reads a priority as TOML spells an integer (75, 7_5, 0x10). Anything else, and
+ * a number out of the priorities' range, is no priority on any OS.
+ * @param {String} Raw The value as written.
+ * @param {Integer} Priority Set to the priority, "" when there is none.
+ * @returns {Boolean} Whether the value is a priority.
+ */
+TomlTrySpelledPriority(Raw, &Priority) {
+		return HotstringsTryPriority(_TOML_DocumentValue(Raw), &Priority)
+}
+
 ; Extract the structural priority member through the shared quote-aware owner.
 ; Output text and trailing comments cannot participate in the priority cascade.
 _ParseEntryPriority(Line, Fallback) {
@@ -338,10 +367,8 @@ _ParseEntryPriority(Line, Fallback) {
 		for Key, Raw in Fields {
 				if StrLower(Key) != "priority"
 						continue
-				if Raw is String && RegExMatch(Raw, "^[0-9]+$") && TOML_TryParseInteger(Raw, &ParsedPriority)
-						and HotstringsTryPriority(ParsedPriority, &Priority)
-						return Priority
-				return Fallback
+				; A table (« priority.x = 1 ») is no priority either.
+				return Raw is String && TomlTrySpelledPriority(Raw, &Priority) ? Priority : Fallback
 		}
 		return Fallback
 }
@@ -487,7 +514,7 @@ _TomlWarmFileCounts(FilePath) {
 					return Counts
 			}
 
-			Counts := TomlCountSectionEntries(ReadTomlFile(FilePath, Owner))
+			Counts := TomlCountSectionEntries(HotstringsFileText(FilePath, Owner))
 
 			; Never memoise a count derived from a read that failed. ReadTomlFile
 			; deliberately leaves an unreadable path uncached so the next caller retries;
@@ -826,7 +853,7 @@ LoadHotstringsSection(CategoryName, SectionName, FeatureConfig, ExtraOptions := 
 		TimeActivationSeconds := FeatureConfig.HasOwnProp("TimeActivationSeconds") ? FeatureConfig.TimeActivationSeconds : 0
 		TargetSection := StrLower(SectionName)
 
-		FileContent := ReadTomlFile(FilePath)
+		FileContent := HotstringsFileText(FilePath)
 		for Entry in HotstringsSectionEntries(FilePath, FileContent, TargetSection) {
 				Line := Entry.Line
 				Match := Entry.Match
@@ -916,8 +943,11 @@ HotstringsSectionEntries(FilePath, FileContent, Section) {
 								CurrentSection := StrLower(Trim(SectionMatch[1]))
 								continue
 						}
-						if !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match)
-								continue
+						if !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match) {
+								Line := HS_ShortEntryAsTable(Line)
+								if TomlIsMetaTable(CurrentSection) || !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match)
+										continue
+						}
 						; Turned off in the editor: kept in the file, never registered.
 						if HS_EntryLineDisabled(Line)
 								continue
@@ -1006,7 +1036,7 @@ LoadExtTomlFile(FilePath, CategoryLabel, SelectedSection := "", PersonalSource :
 		TotalLoaded := 0
 		CurrentSection := ""
 		SplitPath FilePath, , , , &CategoryName
-		FileContent := IsSet(AdoptedOwner) ? AdoptedOwner.parsedContent : ReadTomlFile(FilePath)
+		FileContent := IsSet(AdoptedOwner) ? AdoptedOwner.parsedContent : HotstringsFileText(FilePath)
 		if SelectedSection != "" && TOML_UnreadableFile(FilePath)
 				throw Error("The selected extension source could not be read: " . FilePath)
 		SelectedFound := false
@@ -1187,7 +1217,7 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 			Mode := ""
 			CurrentSec := ""
 
-			FileContent := ReadTomlFile(FilePath, Owner)
+			FileContent := HotstringsFileText(FilePath, Owner)
 			loop parse, FileContent, "`n`r" {
 					Line := Trim(A_LoopField, " `t")
 					if (Line == "" or SubStr(Line, 1, 1) == "#") {
@@ -1237,9 +1267,8 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 									Config.Color := UnescapeTomlString(ColMatch[1])
 							} else if RegExMatch(Line, "^show_tooltip\s*=\s*(true|false)\s*$", &BoolMatch) {
 									Config.ShowTooltip := (BoolMatch[1] == "true")
-							} else if RegExMatch(Line, "^priority\s*=\s*([0-9]+)\s*$", &PrioMatch) {
-							if TOML_TryParseInteger(PrioMatch[1], &ParsedPriority)
-									and HotstringsTryPriority(ParsedPriority, &Priority)
+							} else if RegExMatch(Line, "^priority\s*=\s*(\S+)$", &PrioMatch) {
+							if TomlTrySpelledPriority(PrioMatch[1], &Priority)
 									Config.Priority := Priority
 							} else if RegExMatch(Line, "^(glyph|glyph_name_key)\s*=\s*(.+)$", &GlyphMatch) {
 									; Kept as typed, an own property only when declared: the
@@ -1257,9 +1286,8 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 									Sec.Color := UnescapeTomlString(ColMatch[1])
 							} else if RegExMatch(Line, "^show_tooltip\s*=\s*(true|false)\s*$", &BoolMatch) {
 									Sec.ShowTooltip := (BoolMatch[1] == "true")
-							} else if RegExMatch(Line, "^priority\s*=\s*([0-9]+)\s*$", &PrioMatch) {
-									if TOML_TryParseInteger(PrioMatch[1], &ParsedPriority)
-											and HotstringsTryPriority(ParsedPriority, &Priority)
+							} else if RegExMatch(Line, "^priority\s*=\s*(\S+)$", &PrioMatch) {
+									if TomlTrySpelledPriority(PrioMatch[1], &Priority)
 											Sec.Priority := Priority
 							} else if RegExMatch(Line, '^description\s*=\s*"((?:[^"\\]|\\.)*)"$', &DescMatch) {
 									Sec.Description := UnescapeTomlString(DescMatch[1])
@@ -1298,7 +1326,7 @@ ReadTomlSectionsOrder(CategoryName, FilePath := "") {
 				return []
 		}
 		InMeta := false
-		loop parse, ReadTomlFile(FilePath), "`n`r" {
+		loop parse, HotstringsFileText(FilePath), "`n`r" {
 				Line := Trim(A_LoopField, " `t")
 				if (Line == "" or SubStr(Line, 1, 1) == "#") {
 						continue

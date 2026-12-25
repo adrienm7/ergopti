@@ -122,7 +122,7 @@ TestHotstringsConfig_ParserRejectsNumericOverflow() {
 	try {
 		try FileDelete(Path)
 		FileAppend("[rolls]`ndelay_offset = " . FloatOverflow . "`n"
-			. "priority = 18446744073709552116`n`n"
+			. "priority = 101`n`n"
 			. "[rolls.too_long]`ndelay_offset = 4294968`n"
 			. "[rolls.too_negative]`ndelay_offset = -4294968`n", Path, "UTF-8")
 		Parsed := _ParseOverrides(Path)
@@ -130,11 +130,19 @@ TestHotstringsConfig_ParserRejectsNumericOverflow() {
 		AssertEqual("", Parsed["rolls"].PendingOffset,
 			"non-finite override delay offset must remain unset")
 		AssertEqual("", Parsed["rolls"].Priority,
-			"overflowing override priority must remain unset")
+			"an override priority past the highest must remain unset")
 		AssertEqual("", Parsed["rolls"].Sections["too_long"].PendingOffset,
 			"a finite offset beyond TickElapsed must remain unset")
 		AssertEqual("", Parsed["rolls"].Sections["too_negative"].PendingOffset,
 			"a negative offset beyond TickElapsed must remain unset")
+		; No integer holds this one: the settings file is refused, with its line.
+		FileDelete(Path)
+		FileAppend("[rolls]`npriority = 18446744073709552116`n", Path, "UTF-8")
+		Refusal := ""
+		try _ParseOverrides(Path)
+		catch ValueError as Err
+			Refusal := Err.Message
+		AssertContains(Refusal, "line 2:")
 	} finally {
 		try FileDelete(Path)
 	}

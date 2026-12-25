@@ -13,6 +13,7 @@ return {
 	"tests.unit.core.text.toml.test_toml_batch_contracts",
 	"tests.unit.core.text.toml.test_toml_cleanup_roots_contracts",
 	"tests.unit.core.text.toml.test_toml_codec_contracts",
+	"tests.unit.core.text.toml.test_toml_integer_range",
 	"tests.unit.core.text.toml.test_toml_leaf_rows_contracts",
 	"tests.unit.core.text.toml.test_toml_reader_contracts",
 	"tests.unit.core.text.toml.test_toml_record_list_contracts",

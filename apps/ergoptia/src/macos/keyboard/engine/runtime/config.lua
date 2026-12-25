@@ -138,9 +138,10 @@ function M._read_config_part(user_config_path)
 		Logger.error(LOG, "Cannot read '%s' for the tap-hold rows; treating the remap settings as unavailable.", path)
 		return nil, source
 	end
-	local ok, document, shapes = pcall(ConfigCodec.decode_with_shapes, raw)
+	local ok, document, shapes, refusal = pcall(ConfigCodec.decode_with_shapes, raw)
 	if not ok or type(document) ~= "table" then
-		Logger.error(LOG, "Cannot parse '%s' as TOML — refusing the tap-hold rows it holds.", path)
+		Logger.error(LOG, "%s — refusing the tap-hold rows it holds.",
+			ConfigCodec.refusal(string.format("Cannot parse '%s' as TOML", path), refusal))
 		return nil, source
 	end
 	return TapHoldFile.read_config(document, shapes, path), source, shapes
@@ -368,9 +369,10 @@ function M._load_toml_file(path)
 			.. "(failure content withheld).")
 		return nil, "read_error"
 	end
-	local ok, data, shapes = pcall(TomlCodec.decode_with_shapes, raw)
+	local ok, data, shapes, refusal = pcall(TomlCodec.decode_with_shapes, raw)
 	if not ok or type(data) ~= "table" then
-		Logger.error(LOG, "Cannot parse '%s' as TOML — refusing to silently reset user config.", path)
+		Logger.error(LOG, "%s — refusing to silently reset user config.",
+			TomlCodec.refusal(string.format("Cannot parse '%s' as TOML", path), refusal))
 		return nil, "parse_error"
 	end
 	local file = TapHoldFile.read(data, shapes, path)

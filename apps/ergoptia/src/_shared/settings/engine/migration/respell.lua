@@ -142,8 +142,8 @@ end
 --- @return string|nil respelled The source itself when nothing needs respelling.
 --- @return string|nil detail Why the source could not be respelled.
 function M.respell(source, addressed)
-	local document, shapes = TomlCodec.decode_with_shapes(source)
-	if type(document) ~= "table" then return nil, "the file is not valid TOML" end
+	local document, shapes, refusal = TomlCodec.decode_with_shapes(source)
+	if type(document) ~= "table" then return nil, TomlCodec.refusal("the file is not valid TOML", refusal) end
 	local scan, scan_err = RecordScanner.scan_records(source, { quoted_headers = true })
 	if not scan then return nil, scan_err end
 

@@ -188,9 +188,10 @@ local function _parse_personal_info_toml(path)
 
 	-- Delegate all TOML parsing to the shared codec; decode returns nil on a
 	-- spec violation.
-	local parsed = TomlCodec.decode(content)
+	local parsed, refusal = TomlCodec.decode(content)
 	if type(parsed) ~= "table" then
-		Logger.error(LOG, "personal_info.toml at '%s' is malformed — @-tag shortcuts disabled.", path)
+		Logger.error(LOG, "personal_info.toml at '%s' is %s — @-tag shortcuts disabled.", path,
+			TomlCodec.refusal("malformed", refusal))
 		return {}, {}
 	end
 

@@ -189,7 +189,7 @@ helpers.describe("core.fs.adapters.toml_cache: snapshot round-trip + invalidatio
 				local parsed, committed = Reader.parse(SRC)
 				helpers.assert_eq(committed, true); helpers.assert_eq(parsed.sections.probe.entries[1].output, "repaired")
 				local snapshot = assert(loadfile(snapshot_path(SRC)))()
-				helpers.assert_eq(snapshot.ver, 9, "repaired sources must publish the current parser schema")
+				helpers.assert_eq(snapshot.ver, 10, "repaired sources must publish the current parser schema")
 				hits = cache.stats().hits
 				local warm, warm_accepted = Reader.parse(SRC)
 				helpers.assert_eq(warm_accepted, true); helpers.assert_eq(warm.sections.probe.entries[1].output, "repaired")
@@ -200,6 +200,14 @@ helpers.describe("core.fs.adapters.toml_cache: snapshot round-trip + invalidatio
 			os.remove(snapshot_path(SRC))
 			if not okay then error(detail, 0) end
 		end)
+	end)
+
+	helpers.it("(toml-entry-text-forms) rejects an unchanged file whose literal texts version 9 skipped", function()
+		cur_mtime, cur_size = 1000.5, 4242
+		helpers.assert_eq(cache.store(SRC, { sections = {} }, assert(cache.capture_source(SRC))), true)
+		helpers.assert_true(cache.load(SRC) ~= nil, "the current schema is served")
+		legacy_snapshot(snapshot_path(SRC), 9)
+		helpers.assert_nil(cache.load(SRC), "an update must not keep the hotstrings the older parser lost")
 	end)
 
 	-- The cache folder is writable by any program of the user, and a snapshot ran
