@@ -494,7 +494,7 @@ function checkHexLiteralsOutsideTheme({ root, warn }, update) {
 		console.log(`  Wrote ${baselinePath} (${found.size} file(s)).`);
 		return;
 	}
-	const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'));
+	const baseline = JSON.parse(readFileSync(baselinePath));
 	const hint =
 		'Use a var(--theme-*) token or the generated native palette (_shared/core/ui/data/native_theme.toml).';
 	for (const [file, literals] of found) {

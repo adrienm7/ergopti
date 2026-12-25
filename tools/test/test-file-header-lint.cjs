@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { auditHeaders } = require('../lint/audit-file-headers.cjs');
+const { auditHeaders, main } = require('../lint/audit-file-headers.cjs');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'file-headers-'));
 /** Writes a planted source file. */
@@ -105,6 +105,42 @@ try {
 		assert.equal(read(file), text, file);
 	assert.deepEqual(audit().stale, [], 'a rewritten header is the right one');
 
+	// A comment marker per language, written where no block holds the header.
+	plant('tree/os/mod/w.cjs', '// w.cjs\n');
+	/** Runs the command on the planted tree. */
+	const said = (...argv) => {
+		const lines = [];
+		const { log } = console;
+		console.log = (line) => lines.push(line);
+		try {
+			return { status: main(argv, { root, trees, mounts: ['tree/os/mod/mount'] }), lines };
+		} finally {
+			console.log = log;
+		}
+	};
+	const checked = [GOOD, STALE, MISSING].flatMap(Object.keys).length + 1;
+	const missingLines = Object.entries(MISSING).map(
+		([file, text]) =>
+			`MISSING ${file}\n   first comment is not a path header: ${text.split('\n')[0]}`
+	);
+	const summary = (stale, missing) =>
+		`Checked ${checked} file(s): ${stale} stale, ${missing} missing.`;
+	const block = 'tree/os/mod/w.cjs\n   header: w.cjs\n   expect: mod/w.cjs';
+	let run = said();
+	assert.equal(run.status, 1);
+	assert.deepEqual(run.lines.sort(), [`STALE  ${block}`, ...missingLines, summary(1, 7)].sort());
+	run = said('--fix');
+	assert.equal(run.status, 1, 'a missing header is not fixed');
+	assert.deepEqual(run.lines.sort(), [`FIXED  ${block}`, ...missingLines, summary(1, 7)].sort());
+	assert.equal(read('tree/os/mod/w.cjs'), '// mod/w.cjs\n');
+	// Without a missing header, only a stale one that stays fails.
+	for (const file of Object.keys(MISSING)) fs.rmSync(path.join(root, file));
+	const left = checked - Object.keys(MISSING).length;
+	assert.deepEqual(said(), { status: 0, lines: [`Checked ${left} file(s): 0 stale, 0 missing.`] });
+	plant('tree/os/mod/w.cjs', '// w.cjs\n');
+	assert.equal(said().status, 1);
+	assert.equal(said('--fix').status, 0);
+
 	plant('tree/empty/mod/a.md', '');
 	assert.throws(
 		() => audit({ trees: { ...trees, 'tree/empty': '' } }),
@@ -120,4 +156,11 @@ const run = spawnSync(process.execPath, [require.resolve('../lint/audit-file-hea
 });
 assert.match(run.stdout, /^Checked \d{4} file\(s\): 0 stale, 0 missing\.\n$/, run.stdout);
 assert.equal(run.status, 0);
+// Loading the module for its functions checks nothing.
+const loaded = spawnSync(
+	process.execPath,
+	['-e', `require(${JSON.stringify(require.resolve('../lint/audit-file-headers.cjs'))})`],
+	{ encoding: 'utf8' }
+);
+assert.deepEqual([loaded.status, loaded.stdout], [0, '']);
 console.log('file header lint: ok');
