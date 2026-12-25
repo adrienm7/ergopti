@@ -39,9 +39,9 @@ async function fallback() {
 	// answered « no content », it leaves the page and its noted calls in place.
 	const stay = { status: 204, body: '' };
 	for (const [url, forwarded, expected] of [
-		['/utilisation', false, [['/ergopti/installation', replace]]],
+		['/utilisation', false, [['/fr/download#layout', replace]]],
 		['/utilisation#input-text', false, [['/lab/essayer?layout=ergopti#input-text', replace]]],
-		['/utilisation#other', false, [['/ergopti/installation#other', replace]]],
+		['/utilisation#other', false, [['/fr/download#other', replace]]],
 		['/utilisation#other', true, []]
 	]) {
 		const view = await openSite().mount(
@@ -49,7 +49,7 @@ async function fallback() {
 			{ from: '/utilisation' },
 			{
 				url,
-				routes: { '/ergopti/installation': stay },
+				routes: { '/fr/download': stay },
 				init: forwarded ? () => (window.__ergoptiLegacyRedirect = true) : undefined
 			}
 		);

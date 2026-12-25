@@ -185,7 +185,8 @@ function menuItemControl(owner, id) {
 		if (!row) return;
 		applyMenuItem(owner, row);
 		// The switch and value controls follow the row just picked.
-		renderEditorFrom(id);
+		renderEditor();
+		focusById(id);
 	});
 	return control;
 }
@@ -260,7 +261,6 @@ function renderList() {
 	document.getElementById('btn-stop').disabled = !_running;
 }
 
-/** Cancels the deletion the first press of Delete asked for. */
 function disarmDelete() {
 	const button = document.getElementById('btn-delete');
 	button.dataset.armed = 'false';
@@ -268,9 +268,8 @@ function disarmDelete() {
 }
 
 /**
- * Selects a workflow and draws its editor. A pending deletion names the
- * workflow it was asked for, so it ends here: WebKit gives a clicked button no
- * focus, and the blur that cancels it elsewhere may never come.
+ * Selects a workflow and draws its editor. A pending deletion ends here: WebKit
+ * gives a clicked button no focus, so the blur that cancels it may never come.
  * @param {number} index
  */
 function select(index) {
@@ -278,17 +277,6 @@ function select(index) {
 	_selected = index;
 	renderList();
 	renderEditor();
-}
-
-/**
- * Redraws the editor after a control changed which fields show, and gives the
- * focus back to that control: the redraw replaced the element that held it.
- * @param {string} id The control's id.
- */
-function renderEditorFrom(id) {
-	renderEditor();
-	const again = document.getElementById(id);
-	if (again) again.focus();
 }
 
 /** Draws the editor of the selected workflow. */
@@ -318,7 +306,6 @@ function renderEditor() {
 function adoptEditedCommand(owner) {
 	const workflow = current();
 	const runs = owner.kind === 'shell' || owner.kind === 'run_action';
-	// A late edit can arrive after its workflow was deleted.
 	if (!runs || workflow?.origin !== 'import' || !StepValue.needsApproval([owner], _catalogue))
 		return;
 	workflow.origin = 'local';
@@ -381,23 +368,6 @@ function renderSteps(container, steps, prefix) {
 		renderFields(node.querySelector('.step-fields'), step, path);
 		container.appendChild(node);
 	});
-}
-
-/**
- * Gives the focus to the first control of a step that can take it: a disabled
- * button takes none, and the only step of a list has Up and Down disabled.
- * Remove is never chosen, or a second press of Enter would undo the addition.
- * @param {HTMLElement} node The step's element.
- * @param {string} [preferred] Selector of the button to try first.
- */
-function focusStep(node, preferred = '.btn-up') {
-	const target = [
-		node.querySelector(preferred),
-		node.querySelector('.btn-up'),
-		node.querySelector('.btn-down'),
-		node.querySelector('.step-fields').querySelector('input, select, textarea')
-	].find((control) => control && !control.disabled);
-	if (target) target.focus();
 }
 
 /**
@@ -639,7 +609,8 @@ function typedControl(owner, name, spec, path) {
 			if (fieldSpec.required) fresh[field] = defaultValue(fieldSpec, field);
 		}
 		owner[name] = fresh;
-		renderEditorFrom(id);
+		renderEditor();
+		focusById(id);
 	});
 	row.append(label, choose);
 	box.append(legend, row);
@@ -731,8 +702,7 @@ function bindButtons() {
 		const copy = JSON.parse(JSON.stringify(current()));
 		copy.id = newId();
 		copy.name = _fill(_t('workflows.editor.copy_name'), [copy.name]);
-		// The copy keeps its origin: a duplicate shows no command to the user, so it
-		// approves none. Its own approval is asked for, as it has its own id.
+		// A duplicate shows no command, so it approves none: it keeps its origin.
 		_doc.workflows.push(copy);
 		select(_doc.workflows.length - 1);
 	});

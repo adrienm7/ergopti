@@ -112,7 +112,7 @@ async function rendersEachAddress() {
 			[{ id: 'reference' }, { id: 'reference' }]
 		);
 		const banner = elements(html, 'aside').at(-1);
-		assert.equal(elements(banner.inner, 'a')[0].attributes.href, '/ergopti/informations#changelog');
+		assert.equal(elements(banner.inner, 'a')[0].attributes.href, '/fr/learn/blog/what-changed-in-each-ergopti-version');
 		assert.ok(!banner.inner.includes('dev-banner-content'));
 	}
 
@@ -123,7 +123,7 @@ async function rendersEachAddress() {
 		assert.ok(!head.includes('rel="canonical"'));
 		assert.equal(
 			elements(elements(html, 'aside').at(-1).inner, 'a')[0].attributes.href,
-			'/copy/ergopti/informations#changelog'
+			'/copy/fr/learn/blog/what-changed-in-each-ergopti-version'
 		);
 	}
 }

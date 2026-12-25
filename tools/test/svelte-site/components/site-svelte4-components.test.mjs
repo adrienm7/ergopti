@@ -16,15 +16,26 @@ import assert from 'node:assert/strict';
 import { elements, openSite, run, snippet } from '../../../mutation/modules/svelte-site/index.mjs';
 
 const LANG = '/(site)/[[lang=language]]';
-const PATHS = ['/compare', '/compare/apps', '/compare/trainers'];
-const KEYS = ['layouts', 'apps', 'trainers'];
+/** Each comparison in menu order: its name and its page. */
+const COMPARISONS = [
+	['layouts', '/compare'],
+	['analyzers', '/compare/analyzers'],
+	['optimizers', '/compare/optimizers'],
+	['editors', '/compare/editors'],
+	['apps', '/compare/apps'],
+	['expanders', '/compare/text-expanders'],
+	['remappers', '/compare/remappers'],
+	['trainers', '/compare/trainers']
+];
+const KEYS = COMPARISONS.map(([key]) => key);
+const PATHS = COMPARISONS.map(([, path]) => path);
 
 /** The menu of the comparisons: each page marks itself and only itself. */
 async function menu() {
 	const pages = [
 		{ at: '/compare', current: 0 },
-		{ at: '/compare/apps', current: 1 },
-		{ at: '/compare/trainers', current: 2 },
+		{ at: '/compare/apps', current: 4 },
+		{ at: '/compare/trainers', current: 7 },
 		{ at: '/learn', current: -1 }
 	];
 	for (const language of ['en', 'fr'])
@@ -34,7 +45,7 @@ async function menu() {
 			const { t } = translator(language);
 			const { html } = await site.render('lib/components/site/CompareNav.svelte');
 			assert.equal(elements(html, 'nav')[0].attributes['aria-label'], t('compare.subnav.label'));
-			assert.equal(elements(html, 'li').length, 3);
+			assert.equal(elements(html, 'li').length, 8);
 			assert.deepEqual(
 				elements(html, 'a').map((a) => [a.attributes.href, a.text, a.attributes['aria-current']]),
 				PATHS.map((path, index) => [

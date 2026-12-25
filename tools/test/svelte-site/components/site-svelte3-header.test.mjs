@@ -121,7 +121,7 @@ async function serverMarkup() {
 	const site = openSite({ stubs, page: { url: '/ergopti/installation' } });
 	const { html } = await site.render(COMPONENT);
 	const links = elements(html, 'a').map(({ attributes }) => attributes.href);
-	assert.deepEqual(links.slice(0, 3), ['/', '/', '/ergopti/informations#changelog']);
+	assert.deepEqual(links.slice(0, 3), ['/', '/', '/fr/learn/blog/what-changed-in-each-ergopti-version']);
 	assert.deepEqual(links.slice(3, 6), ['/ergopti', `/${APP_ROUTE}`, '/lab']);
 	assert.deepEqual(
 		elements(html, 'img').map(({ attributes }) => attributes.src),

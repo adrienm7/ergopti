@@ -37,7 +37,10 @@ export const GROUPS = {
 		[ui('download_window/script.js'), ui('download_window/network_failure.js')],
 		/^download-window-/
 	],
-	user_workflows: [[ui('user_workflows/script.js')], /^user-workflows-/],
+	user_workflows: [
+		[ui('user_workflows/script.js'), ui('user_workflows/editor_controls.js')],
+		/^user-workflows-/
+	],
 	workflow_model: [[ui('workflow_model.js')], /^(workflow-model|user-workflows)-/],
 	layout_manager: [[ui('layout_manager/script.js')], /^layout-manager-/],
 	layout_editor_window: [[ui('layout_editor_window/script.js')], /^layout-editor-window-/],

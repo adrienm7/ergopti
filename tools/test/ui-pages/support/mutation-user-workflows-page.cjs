@@ -30,6 +30,16 @@ const { Document, dispatch, outline, plain } = require('./mutation-user-workflow
 const PAGE_DIR = 'user_workflows';
 const BRIDGE_NAME = 'hsWorkflows';
 
+/** The scripts of index.html that the fixture runs, in its order. */
+const PAGE_SCRIPTS = [
+	'host_bridge.js',
+	'workflow_model.js',
+	'program_parameter.js',
+	`${PAGE_DIR}/step_value.js`,
+	`${PAGE_DIR}/editor_controls.js`,
+	`${PAGE_DIR}/script.js`
+];
+
 /** @param {string} name A file of _shared/ui. @returns {string} Its text. */
 const readUi = (name) => fs.readFileSync(shared('ui', ...name.split('/')), 'utf8');
 
@@ -91,14 +101,7 @@ function loadPage({ random = [] } = {}) {
 		if (draws.length === 0) throw new Error('the page drew more random numbers than expected');
 		return draws.shift();
 	};
-	for (const file of [
-		'host_bridge.js',
-		'workflow_model.js',
-		'program_parameter.js',
-		`${PAGE_DIR}/step_value.js`,
-		`${PAGE_DIR}/script.js`
-	])
-		vm.runInContext(readUi(file), context, { filename: file });
+	for (const file of PAGE_SCRIPTS) vm.runInContext(readUi(file), context, { filename: file });
 
 	const page = {
 		document,
