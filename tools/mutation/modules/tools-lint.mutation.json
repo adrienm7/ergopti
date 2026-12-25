@@ -1,0 +1,26 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools}/lint/*.cjs",
+				"{tools}/lint/*.js"
+			],
+			"tests": [
+				"{tools.test}/test-gui-title-audit.cjs",
+				"{tools.test}/test-no-hardcoded-ui-strings.cjs",
+				"{tools.test}/test-audit-translations-scope.cjs",
+				"{tools.test}/test-mount-edits-gate.cjs",
+				"{tools.test}/test-pinned-reads-shared-helpers.cjs",
+				"{tools.test}/test-format-gate.cjs",
+				"{tools.test}/test-hex-colours.cjs",
+				"{tools.test}/test-lint-banner-marker-safety.cjs",
+				"{tools.test}/test-no-pinned-source-reads-linux.cjs",
+				"{tools.test}/test-no-pinned-source-reads-lua.cjs",
+				"{tools.test}/test-editor-format-on-save.cjs"
+			]
+		}
+	],
+	"equivalents": []
+}
