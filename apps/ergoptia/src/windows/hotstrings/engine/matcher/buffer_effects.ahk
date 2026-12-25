@@ -112,9 +112,7 @@ HS_SyntheticBackspaceLeavesBoundaryUnknown(Payload) {
 ; shortcut one.
 ; @returns {String} The leaf under [hotstrings].
 HS_ShortcutWordResetKey() {
-	if (IsSet(TapHoldOwnsShortcut) and TapHoldOwnsShortcut())
-		return ConfigLeaf.TAP_HOLD_RESETS_WORD
-	return ConfigLeaf.SHORTCUT_RESETS_WORD
+	return TapHoldOwnsShortcut() ? ConfigLeaf.TAP_HOLD_RESETS_WORD : ConfigLeaf.SHORTCUT_RESETS_WORD
 }
 
 ; Starts a new word for an event one of the word-reset settings governs, when
@@ -128,22 +126,14 @@ HS_ShortcutWordResetKey() {
 ; @returns {Boolean} True when the word was reset.
 HS_ApplyEventWordReset(Key, Reason, AtLineStart := false) {
 	global _PrefixFocusedControlToken
-	if IsSet(_PrefixRevokeIncompleteFragments)
-		_PrefixRevokeIncompleteFragments()
+	_PrefixRevokeIncompleteFragments()
 	if !HSE_WordResetFlagCurrent(Key) {
-		if IsSet(HotstringReminder_CaretMoved)
-			HotstringReminder_CaretMoved()
-		if LoggerIsDebugEnabled()
-			LoggerDebug("HotstringBuffers", "{1}: hotstrings.{2} is off — the word stays open.", Reason, Key)
+		HotstringReminder_CaretMoved()
+		LoggerDebug("HotstringBuffers", "{1}: hotstrings.{2} is off — the word stays open.", Reason, Key)
 		return false
 	}
-	if IsSet(_PrefixInvalidateInputContext) {
-		_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true, AtLineStart)
-	} else if IsSet(HSE_FeedReset) {
-		HSE_FeedReset(true, true, AtLineStart)
-	}
-	if LoggerIsDebugEnabled()
-		LoggerDebug("HotstringBuffers", "{1}: new word (hotstrings.{2}).", Reason, Key)
+	_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true, AtLineStart)
+	LoggerDebug("HotstringBuffers", "{1}: new word (hotstrings.{2}).", Reason, Key)
 	return true
 }
 
@@ -177,27 +167,15 @@ HS_CommitSyntheticEffect(Payload, SendFailed := false) {
 	}
 
 	if !SendFailed and RegExMatch(Payload, HS_BUFFER_BACKSPACE_PAYLOAD, &BsMatch) {
-		Reps := (BsMatch[1] != "") ? BsMatch[1] + 0 : 1
-		HasPreviewCommit := IsSet(_PrefixCommitBackspace)
-		BackspaceCommit := 0
-		loop Reps {
-			; IsPhysical := true — this deletion really happened on screen, so it
-			; must apply even inside a suppress window, exactly like the watcher's
-			; physical VK_BACK branch.
-			; Production commits BOTH mutations through the state-only watcher helper.
-			; Engine-only harnesses keep the fallback, but never call both or one
-			; emitted backspace would decrement HSE_Buffer twice.
-			if HasPreviewCommit {
-				BackspaceCommit := _PrefixCommitBackspace()
-			} else if IsSet(HSE_FeedBackspace) {
-				HSE_FeedBackspace(true, true)
-			}
-		}
+		Reps := (BsMatch[1] != "") ? Integer(BsMatch[1]) : 1
+		; This deletion really happens on screen, so it applies even inside a
+		; suppress window, like the watcher's physical VK_BACK branch.
+		loop Reps
+			BackspaceCommit := _PrefixCommitBackspace()
 		return {
 			Kind: "backspace",
 			Payload: Payload,
 			Repetitions: Reps,
-			HasPreviewCommit: HasPreviewCommit,
 			BackspaceCommit: BackspaceCommit
 		}
 	}
@@ -207,11 +185,10 @@ HS_CommitSyntheticEffect(Payload, SendFailed := false) {
 	; An arrow or a shortcut whose setting is off leaves the word open, as
 	; the physical key does (_OnPrefixKeyDown). A failed send still resets:
 	; what it did to the text is unknown.
-	if !SendFailed {
-		Setting := (Kind == "arrow") ? ConfigLeaf.ARROW_RESETS_WORD
-			: (Kind == "shortcut") ? HS_ShortcutWordResetKey() : ""
-		if (Setting != "" and !HSE_WordResetFlagCurrent(Setting)) {
-			IncompleteContext := IsSet(_PrefixHasIncompleteFragment) && _PrefixHasIncompleteFragment()
+	if (Kind == "arrow" or Kind == "shortcut") {
+		Setting := Kind == "arrow" ? ConfigLeaf.ARROW_RESETS_WORD : HS_ShortcutWordResetKey()
+		if !HSE_WordResetFlagCurrent(Setting) {
+			IncompleteContext := _PrefixHasIncompleteFragment()
 			if !IncompleteContext
 				return { Kind: "kept", Payload: Payload, Setting: Setting }
 		}
@@ -228,55 +205,36 @@ HS_CommitSyntheticEffect(Payload, SendFailed := false) {
 		&& !HS_SyntheticBackspaceLeavesBoundaryUnknown(Payload)
 	WordCaret := SendFailed ? "gone" : !InStr(Payload, "{BackSpace") && !InStr(Payload, "{BS") ? "unsure"
 		: KnownBoundary ? "word_deleted" : "gone"
-	if IsSet(_PrefixCommitInputContext) {
-		PrefixCommit := _PrefixCommitInputContext(0, KnownBoundary, , WordCaret)
-		NeedsLegacyPrefixReset := false
-	} else {
-		; Engine-only/unit harness fallback. Production always has the paired
-		; commit above, so no user-reachable path publishes one buffer first.
-		if IsSet(HSE_FeedReset)
-			HSE_FeedReset(KnownBoundary, true, , WordCaret)
-		PrefixCommit := 0
-		NeedsLegacyPrefixReset := IsSet(_ResetPrefixBuffer)
-	}
 	return {
 		Kind: "reset",
 		Payload: Payload,
 		; Navigation follows reset_on_nav in the bridge; any other reset is an edit
 		; the AI context cannot follow.
 		ClearsAiContext: Kind != "arrow",
-		PrefixCommit: PrefixCommit,
-		NeedsLegacyPrefixReset: NeedsLegacyPrefixReset
+		PrefixCommit: _PrefixCommitInputContext(0, KnownBoundary, , WordCaret)
 	}
 }
 
 ; Complete tooltip/analytics work for one committed synthetic effect. This phase
 ; is intentionally best-effort and always runs after the Critical send boundary.
 HS_FinishSyntheticEffect(Token) {
-	if !IsObject(Token)
-		return
 	if (Token.Kind == "neutral") {
-		try LoggerDebug("HotstringBuffers", "Synthetic payload '{1}' is text-neutral — buffers untouched.", Token.Payload)
+		LoggerDebug("HotstringBuffers", "Synthetic payload '{1}' is text-neutral — buffers untouched.", Token.Payload)
 		return
 	}
 	if (Token.Kind == "kept") {
-		try LoggerDebug("HotstringBuffers", "Synthetic payload '{1}': hotstrings.{2} is off — the word stays open.", Token.Payload, Token.Setting)
+		LoggerDebug("HotstringBuffers", "Synthetic payload '{1}': hotstrings.{2} is off — the word stays open.", Token.Payload, Token.Setting)
 		return
 	}
 	if (Token.Kind == "backspace") {
-		if Token.HasPreviewCommit and IsSet(_PrefixFinishBackspace)
-			try _PrefixFinishBackspace(Token.BackspaceCommit)
-		try LoggerDebug("HotstringBuffers", "Synthetic backspace ×{1} fed to both buffers.", Token.Repetitions)
+		try _PrefixFinishBackspace(Token.BackspaceCommit)
+		LoggerDebug("HotstringBuffers", "Synthetic backspace ×{1} fed to both buffers.", Token.Repetitions)
 		return
 	}
 	if Token.ClearsAiContext and IsSet(LLM_Bridge_OnUnknownEdit)
 		try LLM_Bridge_OnUnknownEdit("Synthetic " . Token.Payload)
-	if IsObject(Token.PrefixCommit) and IsSet(_PrefixFinishInputContext) {
-		try _PrefixFinishInputContext(Token.PrefixCommit)
-	} else if Token.NeedsLegacyPrefixReset and IsSet(_ResetPrefixBuffer) {
-		try _ResetPrefixBuffer()
-	}
-	try LoggerDebug("HotstringBuffers", "Synthetic payload '{1}' moved the caret — both buffers reset.", Token.Payload)
+	try _PrefixFinishInputContext(Token.PrefixCommit)
+	LoggerDebug("HotstringBuffers", "Synthetic payload '{1}' moved the caret — both buffers reset.", Token.Payload)
 }
 
 ; Canonical declaration + OS-send owner. Both buffer mutations and the matching
@@ -289,9 +247,7 @@ HS_FinishSyntheticEffect(Token) {
 ; @return {*} The sender's return value.
 HS_RunSyntheticInputTransaction(Payload, SendFn) {
 	PreviousCritical := Critical("On")
-	Token := 0
-	SendError := 0
-	Result := false
+	SendError := 0, Result := false
 	try {
 		Token := HS_CommitSyntheticEffect(Payload)
 		try Result := SendFn.Call()
@@ -308,18 +264,4 @@ HS_RunSyntheticInputTransaction(Payload, SendFn) {
 	if IsObject(SendError)
 		throw SendError
 	return Result
-}
-
-; Compatibility entry point for callers which only need to update the logical
-; buffers (principally behavioural tests). Production senders must use
-; HS_RunSyntheticInputTransaction so declaration and OS output cannot interleave.
-; @param Payload {String} The exact Send/SendInput payload being modelled.
-HS_DeclareSyntheticEffect(Payload) {
-	PreviousCritical := Critical("On")
-	try {
-		Token := HS_CommitSyntheticEffect(Payload)
-	} finally {
-		Critical(PreviousCritical)
-	}
-	HS_FinishSyntheticEffect(Token)
 }

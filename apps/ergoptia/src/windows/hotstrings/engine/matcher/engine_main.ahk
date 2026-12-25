@@ -245,24 +245,20 @@ global HSE_StarSpecs := []
 ; star trigger ends in the magic key, so they ALL share one last-char bucket —
 ; ~2100 entries — and the old per-keystroke linear suffix test over that bucket
 ; cost ~21 ms on every magic-key press. A star trigger matches iff it equals
-; some suffix of HSE_Buffer, so we probe the buffer's own suffixes (at most
-; HSE_MaxStarTriggerLen of them) against these maps. Two maps mirror the
+; some suffix of HSE_Buffer, so we probe the buffer's own suffixes, of the
+; lengths _HSE_TriggerLengthsAt gives, against these maps. Two maps mirror the
 ; case-sensitivity split used everywhere else (CI keys lowercased); values are
 ; arrays of Specs because the same trigger may be registered in several groups.
 ; Maintained alongside HSE_StarSpecs: incrementally in HSE_Register /
 ; HSE_EnableGroup, rebuilt in HSE_DisableGroup, reset in HSE_RegistryClear.
 global HSE_StarByTriggerCI := Map()   ; lower(trigger) → [Spec, …], CI triggers
 global HSE_StarByTriggerCS := Map()   ; exact trigger  → [Spec, …], CS triggers
-; Longest registered star-trigger length — caps how many buffer suffixes we
-; probe so the lookup never exceeds the longest trigger that could match.
-global HSE_MaxStarTriggerLen := 0
 
 ; Non-star triggers use the same full-trigger indexes as star triggers.  End
 ; character matching probes bounded suffix lengths instead of scanning a dense
 ; last-character bucket on every word terminator.
 global HSE_EndByTriggerCI := Map()
 global HSE_EndByTriggerCS := Map()
-global HSE_MaxEndTriggerLen := 0
 
 ; Suppression flag. When true, FeedChar / FeedBackspace / FeedReset
 ; short-circuit. The dispatch loop sets it for the duration of the
@@ -605,8 +601,8 @@ HSE_Register(Flags, Trigger, Callback, Meta := unset) {
 HSE_RegistryClear() {
 		global HSE_RegistryByLastChar, HSE_StarSpecs
 		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_SeqCounter
-		global HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_MaxStarTriggerLen
-		global HSE_EndByTriggerCI, HSE_EndByTriggerCS, HSE_MaxEndTriggerLen
+		global HSE_StarByTriggerCI, HSE_StarByTriggerCS
+		global HSE_EndByTriggerCI, HSE_EndByTriggerCS
 		global HSE_RegistryGeneration, HSE_SeqReservations, HSE_SeqReservationOpened
 		PreviousCritical := Critical("On")
 		try {
@@ -614,10 +610,8 @@ HSE_RegistryClear() {
 				HSE_StarSpecs := []
 				HSE_StarByTriggerCI := Map()
 				HSE_StarByTriggerCS := Map()
-				HSE_MaxStarTriggerLen := 0
 				HSE_EndByTriggerCI := Map()
 				HSE_EndByTriggerCS := Map()
-				HSE_MaxEndTriggerLen := 0
 				HSE_RegistryByGroup := Map()
 				HSE_DisabledGroups := Map()
 				HSE_SeqCounter := 0
@@ -1249,7 +1243,7 @@ HSE_FeedChar(Char, IsPhysical := false) {
 		; A final entry that changed nothing claims its text for one key only, so
 		; typing on (a longer word, another trigger) is judged afresh.
 		TextIsClaimed := HSE_FinalNoOpPending
-		Match := HSE_FindMatchAtEnd(Char, TextIsClaimed)
+		Match := HSE_FindMatchAtEnd(TextIsClaimed)
 		HSE_FinalNoOpPending := HSE_FinalNoOpFound
 		if HSE_LongerIsWaiting()
 				Match := _HSE_LongerSettle(Char, Match)

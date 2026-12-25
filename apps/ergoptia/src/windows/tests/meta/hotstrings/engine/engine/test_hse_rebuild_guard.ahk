@@ -59,7 +59,7 @@ _HRG_RebuildIsGuarded() {
 	MatchBody := _DriverFuncBody("HSE_FindMatchAtEnd")
 	GuardPos := RegExMatch(MatchBody,
 		"if\s*\(\s*HSE_RebuildInProgress\s+or\s+HSE_RegistryTransitionDepth\s*>\s*0\s*\)")
-	ReturnPos := InStr(MatchBody, 'return ""', true, GuardPos)
+	ReturnPos := InStr(MatchBody, "return", true, GuardPos)
 	FirstIndexRead := InStr(MatchBody, "HSE_StarByTriggerCS.Count")
 	Assert(GuardPos > 0 and ReturnPos > GuardPos
 		and FirstIndexRead > ReturnPos,

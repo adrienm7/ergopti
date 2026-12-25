@@ -86,16 +86,12 @@ _HSE_EndCharBeats(Cand, Best, BestIsEndChar) {
 ; exact entry before priority/sequence arbitration, as the shared Lua engine does.
 ; The pure dispatch policy supplies eligibility without resolving replacements or
 ; calling user callbacks. Buf ends at the trigger body for both match paths.
-_HSE_CaseConformAllows(Buf, Spec, ObservedLength := 0) {
+_HSE_CaseConformAllows(Buf, Spec) {
 		if !Spec.HasOwnProp("CaseConform") or !Spec.CaseConform
 				return true
-		MatchedLength := ObservedLength ? ObservedLength : Spec.Length
-		if StrLen(Buf) < MatchedLength
+		if StrLen(Buf) < Spec.Length
 				return false
-		Typed := SubStr(Buf, -MatchedLength)
-		Canonical := SubStr(Spec.Trigger, 1, MatchedLength)
-		DoFire := true
-		_HSE_ConformReplacement("", Typed, Canonical,
+		_HSE_ConformReplacement("", SubStr(Buf, -Spec.Length), Spec.Trigger,
 				Spec.HasOwnProp("ConformOneChar") and Spec.ConformOneChar, &DoFire)
 		return DoFire
 }
@@ -124,7 +120,7 @@ _HSE_CaseConformAllows(Buf, Spec, ObservedLength := 0) {
 ; so this end character must not hand that text to a lower entry.
 ; HSE_FinalNoOpFound reports that outcome for this call, and HSE_MaskFound the winner
 ; that changes nothing: {Spec, EndChar, Nbsp}, or "".
-HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
+HSE_FindMatchAtEnd(TextIsClaimed := false) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_RegistryByLastChar
 		global HSE_WORD_TERMINATORS, HSE_LastEndChar, HSE_TypoNbspStripped
 		global HSE_RebuildInProgress, HSE_RegistryTransitionDepth
@@ -134,13 +130,11 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 
 		HSE_FinalNoOpFound := false, HSE_MaskFound := ""
 		if (HSE_RebuildInProgress or HSE_RegistryTransitionDepth > 0) {
-				return ""
+				return
 		}
-
 		HSE_TypoNbspStripped := false
-		if (JustTypedChar == "") {
-				return ""
-		}
+		if (HSE_Buffer == "")
+				return
 
 		; Most keys complete nothing. One lookup of the last two characters in the
 		; immediate index says so, whatever the size of the catalogue, and the key
@@ -154,7 +148,7 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 				LengthsCS := _HSE_TriggerLengthsAt(HSE_StarByTriggerCS, SubStr(HSE_Buffer, -3))
 		if !LengthsCI and !LengthsCS and !InStr(HSE_WORD_TERMINATORS, SubStr(Tail, -1), true) {
 				HSE_LastEndChar := ""
-				return ""
+				return
 		}
 
 		; Native Unicode packets may deliver high and low units separately. The
@@ -162,9 +156,9 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 		; END matching. A dead-key chunk still contributes its entire STAR suffix.
 		JustTypedChar := _TextCompleteTailScalar(HSE_Buffer)
 		if JustTypedChar == ""
-				return ""
+				return
 		BufLen := StrLen(HSE_Buffer)
-		IsTerminator := InStr(HSE_WORD_TERMINATORS, JustTypedChar, true) > 0
+		IsTerminator := !TextIsClaimed and InStr(HSE_WORD_TERMINATORS, JustTypedChar, true)
 
 		BestMatch := ""
 		BestEndChar := ""
@@ -176,27 +170,22 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 		; the by-trigger index. Every matching suffix is ranked by _HSE_Beats
 		; (length, then priority, then GroupOrder and Seq), so the probe order decides
 		; nothing. The CS map is probed before CI, as the exact-character bucket was.
-		MaxSuffix := Min(BufLen, HSE_MAX_BUFFER_LEN)
 		if LengthsCS
-				_HSE_ConsiderStarTriggers(HSE_StarByTriggerCS, LengthsCS, HSE_Buffer, MaxSuffix, &BestMatch)
+				_HSE_ConsiderStarTriggers(HSE_StarByTriggerCS, LengthsCS, HSE_Buffer, &BestMatch)
 		if LengthsCI
-				_HSE_ConsiderStarTriggers(HSE_StarByTriggerCI, LengthsCI, StrLower(HSE_Buffer), MaxSuffix, &BestMatch)
+				_HSE_ConsiderStarTriggers(HSE_StarByTriggerCI, LengthsCI, StrLower(HSE_Buffer), &BestMatch)
 
 		; An immediate entry would fire on this letter, before the end character a
 		; final entry of strictly higher priority is waiting for.
-		if IsObject(BestMatch) and _HSE_FinalEndOutranks(BestMatch) {
+		if IsObject(BestMatch) and _HSE_FinalEndOutranks(BestMatch)
 				BestMatch := ""
-				BestEndChar := ""
-		}
 
 		; ── END-CHAR path ──────────────────────────────────────────────
 		; The trigger body is the buffer without the terminator just typed. It is
 		; copied for a terminator only, never for the other keys.
-		BodyBuf := ""
+		NbspStripped := false
 		if IsTerminator {
 				BodyBuf := SubStr(HSE_Buffer, 1, BufLen - StrLen(JustTypedChar))
-		}
-		if (BodyBuf != "") and !TextIsClaimed {
 				; ``:`` and ``;`` on the Ergopti Shift layer always arrive as
 				; ``NNBSP + :``. The NNBSP lands in the buffer BEFORE the ``:``
 				; end-char, so ``BodyBuf`` ends in ``…triggerNNBSP`` rather than
@@ -205,25 +194,23 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 				; too, as on macOS, Linux and the shared engine (maintainer decision
 				; HCD-2, 2026-11-21: the user is responsible for the hotstrings they
 				; create, and no shipped catalogue rule misfires).
-				IsTypoEndChar := (JustTypedChar == ":" or JustTypedChar == Chr(0x3B))
 				EffBody := BodyBuf
-				if IsTypoEndChar {
+				if (JustTypedChar == ":" or JustTypedChar == Chr(0x3B)) {
 						LastOfBody := SubStr(BodyBuf, -1)
 						if (LastOfBody == Chr(0x202F) or LastOfBody == Chr(0xA0)) {
 								; Strip the nbsp so the trigger can match the actual body text.
 								EffBody := SubStr(BodyBuf, 1, StrLen(BodyBuf) - 1)
-								HSE_TypoNbspStripped := true
+								NbspStripped := true
 						}
 				}
 				; End-char matching is suffix equality just like star matching.
 				; Probe the lengths these last characters can close in the
 				; full-trigger indexes, rather than walking every same-tail candidate.
 				BodyTail := SubStr(EffBody, -3)
-				MaxSuffix := Min(StrLen(EffBody), HSE_MAX_BUFFER_LEN)
 				if HSE_EndByTriggerCS.Count and Lengths := _HSE_TriggerLengthsAt(HSE_EndByTriggerCS, BodyTail)
-						_HSE_ConsiderEndTriggers(HSE_EndByTriggerCS, Lengths, EffBody, EffBody, MaxSuffix, JustTypedChar, &BestMatch, &BestEndChar)
+						_HSE_ConsiderEndTriggers(HSE_EndByTriggerCS, Lengths, EffBody, EffBody, JustTypedChar, &BestMatch, &BestEndChar)
 				if HSE_EndByTriggerCI.Count and Lengths := _HSE_TriggerLengthsAt(HSE_EndByTriggerCI, StrLower(BodyTail))
-						_HSE_ConsiderEndTriggers(HSE_EndByTriggerCI, Lengths, StrLower(EffBody), EffBody, MaxSuffix, JustTypedChar, &BestMatch, &BestEndChar)
+						_HSE_ConsiderEndTriggers(HSE_EndByTriggerCI, Lengths, StrLower(EffBody), EffBody, JustTypedChar, &BestMatch, &BestEndChar)
 		}
 
 		; The NBSP strip is a property of the END-CHAR candidate that consumed it, but
@@ -236,8 +223,7 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 		; internal state stayed consistent with the corrupted screen — no desync to
 		; raise the alarm. Make the flag describe the WINNER, at the one point where
 		; the winner is known.
-		if (BestEndChar == "")
-				HSE_TypoNbspStripped := false
+		HSE_TypoNbspStripped := NbspStripped and BestEndChar != ""
 
 		; Classify the winner's actual effect after arbitration: an identity rule
 		; (`prochaine` > `prochaine`) is a MASK that wins with no edit and blocks
@@ -261,10 +247,8 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 ; also ends at the caret: it holds the immediate Star back. The shared Lua engine and macOS apply the same rule
 ; (final_end_outranks).
 _HSE_FinalEndOutranks(Star) {
-		global HSE_Buffer, HSE_MAX_BUFFER_LEN
-		global HSE_EndByTriggerCI, HSE_EndByTriggerCS
+		global HSE_Buffer, HSE_MAX_BUFFER_LEN, HSE_EndByTriggerCI, HSE_EndByTriggerCS
 		StarPriority := _HSE_SpecPriority(Star)
-		MaxSuffix := Min(StrLen(HSE_Buffer), HSE_MAX_BUFFER_LEN)
 		for Index in [HSE_EndByTriggerCS, HSE_EndByTriggerCI] {
 				if !Index.Count
 						continue
@@ -273,7 +257,7 @@ _HSE_FinalEndOutranks(Star) {
 				if !Lengths
 						continue
 				for Length in Lengths {
-						if Length < Star.Length or Length > MaxSuffix or !Index.Has(Suffix := SubStr(Text, -Length))
+						if Length < Star.Length or Length > HSE_MAX_BUFFER_LEN or !Index.Has(Suffix := SubStr(Text, -Length))
 								continue
 						for _, Spec in Index[Suffix] {
 								if (Spec.HasOwnProp("FinalResult") and Spec.FinalResult
@@ -293,36 +277,29 @@ _HSE_FinalEndOutranks(Star) {
 _HSE_IsLiteralNoOp(Spec, Buffer, EndChar, TypoNbspStripped) {
 		global HSE_CONSUMED_DELIMITERS
 		if !IsObject(Spec) or !Spec.HasOwnProp("Replacement")
-				or !(Spec.Replacement is String) or Spec.Replacement == ""
+				or !(Spec.Replacement is String)
 				or (Spec.HasOwnProp("RawCallback") and Spec.RawCallback)
 				or (Spec.HasOwnProp("OnlyText") and !Spec.OnlyText)
 				return false
 		if TypoNbspStripped or (EndChar != "" and InStr(HSE_CONSUMED_DELIMITERS, EndChar, true))
 				return false
-		TriggerStart := StrLen(Buffer) - StrLen(EndChar) - Spec.Length + 1
-		if TriggerStart < 1
-				return false
-		Typed := SubStr(Buffer, TriggerStart, Spec.Length)
+		Typed := SubStr(Buffer, StrLen(Buffer) - StrLen(EndChar) - Spec.Length + 1, Spec.Length)
 		Replacement := Spec.Replacement
-		if Spec.HasOwnProp("CaseConform") and Spec.CaseConform {
-				DoFire := true
+		if Spec.HasOwnProp("CaseConform") and Spec.CaseConform
 				Replacement := _HSE_ConformReplacement(Replacement, Typed, Spec.Trigger,
-						Spec.HasOwnProp("ConformOneChar") and Spec.ConformOneChar, &DoFire)
-				if !DoFire
-						return false
-		}
+						Spec.HasOwnProp("ConformOneChar") and Spec.ConformOneChar, &_Fires)
 		return Replacement == Typed
 }
 
 ; Offer the star triggers of Index that end the typed text.
 ; @param Index {Map} The CS or the CI star index.
 ; @param Lengths {Array} The lengths to look up (_HSE_TriggerLengthsAt).
+; The buffer keeps a few characters more than a trigger may have.
 ; @param Text {String} HSE_Buffer in the case of the index's keys.
-; @param MaxSuffix {Integer} The longest suffix that may be a trigger.
-_HSE_ConsiderStarTriggers(Index, Lengths, Text, MaxSuffix, &BestMatch) {
-		global HSE_Buffer
+_HSE_ConsiderStarTriggers(Index, Lengths, Text, &BestMatch) {
+		global HSE_Buffer, HSE_MAX_BUFFER_LEN
 		for Length in Lengths {
-				if Length > MaxSuffix or !Index.Has(Suffix := SubStr(Text, -Length))
+				if Length > HSE_MAX_BUFFER_LEN or !Index.Has(Suffix := SubStr(Text, -Length))
 						continue
 				for _, Spec in Index[Suffix] {
 						if (_HSE_CaseConformAllows(HSE_Buffer, Spec) and _HSE_Beats(Spec, BestMatch)
@@ -334,9 +311,10 @@ _HSE_ConsiderStarTriggers(Index, Lengths, Text, MaxSuffix, &BestMatch) {
 
 ; Offer the end-character triggers of Index that end the trigger body.
 ; @param Text {String} EffBody in the case of the index's keys.
-_HSE_ConsiderEndTriggers(Index, Lengths, Text, EffBody, MaxSuffix, JustTypedChar, &BestMatch, &BestEndChar) {
+_HSE_ConsiderEndTriggers(Index, Lengths, Text, EffBody, JustTypedChar, &BestMatch, &BestEndChar) {
+		global HSE_MAX_BUFFER_LEN
 		for Length in Lengths {
-				if Length <= MaxSuffix and Index.Has(Suffix := SubStr(Text, -Length))
+				if Length <= HSE_MAX_BUFFER_LEN and Index.Has(Suffix := SubStr(Text, -Length))
 						_HSE_ConsiderEndSpecs(Index[Suffix], EffBody, JustTypedChar, &BestMatch, &BestEndChar)
 		}
 }
@@ -368,7 +346,7 @@ _HSE_NoteTriggerLength(Index, Key) {
 		Length := StrLen(Key)
 		if Length == 1
 				Index.HasOneUnitTrigger := true
-		Index.LastTwoUnits[SubStr(Key, -2)] := SubStr(Key, -2)
+		Index.LastTwoUnits[SubStr(Key, -2)] := Key
 		Tail := SubStr(Key, -3)
 		if !Index.LengthsByTail.Has(Tail) {
 				Index.LengthsByTail[Tail] := [Length]
@@ -400,10 +378,7 @@ _HSE_TriggerLengthsAt(Index, Tail) {
 ; the full trigger so HSE_FindMatchAtEnd can resolve a magic-key match with a
 ; handful of suffix lookups instead of scanning the whole magic-key bucket.
 _HSE_IndexStarTrigger(Spec) {
-		global HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_MaxStarTriggerLen
-		if (Spec.Length > HSE_MaxStarTriggerLen) {
-				HSE_MaxStarTriggerLen := Spec.Length
-		}
+		global HSE_StarByTriggerCI, HSE_StarByTriggerCS
 		if Spec.CaseSensitive {
 				Key := Spec.Trigger
 				if !HSE_StarByTriggerCS.Has(Key) {
@@ -423,9 +398,7 @@ _HSE_IndexStarTrigger(Spec) {
 
 ; Add one non-star trigger to its exact or lowercased full-trigger index.
 _HSE_IndexEndTrigger(Spec) {
-		global HSE_EndByTriggerCI, HSE_EndByTriggerCS, HSE_MaxEndTriggerLen
-		if (Spec.Length > HSE_MaxEndTriggerLen)
-				HSE_MaxEndTriggerLen := Spec.Length
+		global HSE_EndByTriggerCI, HSE_EndByTriggerCS
 		if Spec.CaseSensitive {
 				if !HSE_EndByTriggerCS.Has(Spec.Trigger) {
 						HSE_EndByTriggerCS[Spec.Trigger] := []
@@ -444,10 +417,9 @@ _HSE_IndexEndTrigger(Spec) {
 
 ; Rebuild the non-star full-trigger indexes from the live last-char registry.
 _HSE_RebuildEndTriggerIndex() {
-		global HSE_RegistryByLastChar, HSE_EndByTriggerCI, HSE_EndByTriggerCS, HSE_MaxEndTriggerLen
+		global HSE_RegistryByLastChar, HSE_EndByTriggerCI, HSE_EndByTriggerCS
 		HSE_EndByTriggerCI := Map()
 		HSE_EndByTriggerCS := Map()
-		HSE_MaxEndTriggerLen := 0
 		for _, Bucket in HSE_RegistryByLastChar {
 				for _, Spec in Bucket {
 						if !Spec.Star
@@ -460,10 +432,9 @@ _HSE_RebuildEndTriggerIndex() {
 ; group toggle splices the star set (HSE_DisableGroup): HSE_StarSpecs is the single
 ; source of truth.
 _HSE_RebuildStarTriggerIndex() {
-		global HSE_StarSpecs, HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_MaxStarTriggerLen
+		global HSE_StarSpecs, HSE_StarByTriggerCI, HSE_StarByTriggerCS
 		HSE_StarByTriggerCI := Map()
 		HSE_StarByTriggerCS := Map()
-		HSE_MaxStarTriggerLen := 0
 		for _, S in HSE_StarSpecs {
 				_HSE_IndexStarTrigger(S)
 		}
@@ -499,9 +470,6 @@ _HSE_WordBoundaryAllows(Buf, Spec, ObservedLength := 0) {
 				if (Spec.HasOwnProp("IsRepeat") and Spec.IsRepeat) {
 						; Trigger is "x★": body char sits at BeforeLen, its predecessor at BeforeLen-1.
 						BeforeLen := StrLen(Buf) - MatchedLength
-						if (BeforeLen < 1) {
-								return false
-						}
 						PredStart := _TextCodepointStart(Buf, BeforeLen)
 						PredChar := _TextCompleteTailScalar(SubStr(Buf, PredStart, BeforeLen - PredStart + 1))
 						; Same set as the expansion branch below, tested in the opposite
@@ -545,40 +513,24 @@ _HSE_CharOpensWord(Ch, Boundaries) {
 ; another word. ASCII magic slots retain their punctuation role.
 _HSE_WordBoundarySet() {
 		global HSE_WORD_TERMINATORS, HOTSTRINGS_QUOTE_WORD_BOUNDARIES, HSE_Terminators
-		static Cache := 0
-		Catalogue := IsSet(HSE_Terminators) ? HSE_Terminators : 0
-		if Cache is Object && Cache.Catalogue == Catalogue {
-				MagicEntry := Cache.MagicEntry
-		} else {
-				MagicEntry := 0
-				if Catalogue is Object {
-						for Entry in Catalogue.all() {
-								if Entry["key"] == "star" {
-										MagicEntry := Entry
-										break
-								}
-						}
-				}
+		static Cache := { Catalogue: 0 }
+		if Cache.Catalogue != HSE_Terminators {
+				MagicEntry := Map("chars", [])
+				for Entry in HSE_Terminators.all()
+						if Entry["key"] == "star"
+								MagicEntry := Entry
+				Cache := { Catalogue: HSE_Terminators, MagicEntry: MagicEntry, From: "", Boundaries: "" }
 		}
-		MagicChars := ""
-		if MagicEntry is Map
-				for Char in MagicEntry["chars"]
+		From := HSE_WORD_TERMINATORS . "`n" . HOTSTRINGS_QUOTE_WORD_BOUNDARIES
+		for Char in Cache.MagicEntry["chars"]
+				From .= "`n" . Char
+		if Cache.From !== From {
+				Cache.From := From, Cache.Boundaries := HSE_WORD_TERMINATORS . HOTSTRINGS_QUOTE_WORD_BOUNDARIES
+				for Char in Cache.MagicEntry["chars"]
 						if Ord(Char) > 127
-								MagicChars .= Char
-		if Cache is Object && Cache.Catalogue == Catalogue
-				&& Cache.Words == HSE_WORD_TERMINATORS
-				&& Cache.Quotes == HOTSTRINGS_QUOTE_WORD_BOUNDARIES
-				&& Cache.MagicChars == MagicChars
-				return Cache.Boundaries
-		Boundaries := HSE_WORD_TERMINATORS . HOTSTRINGS_QUOTE_WORD_BOUNDARIES
-		if MagicEntry is Map
-				for Char in MagicEntry["chars"]
-						if Ord(Char) > 127
-								Boundaries := StrReplace(Boundaries, Char, "", true)
-		Cache := { Catalogue: Catalogue, MagicEntry: MagicEntry,
-				Words: HSE_WORD_TERMINATORS, Quotes: HOTSTRINGS_QUOTE_WORD_BOUNDARIES,
-				MagicChars: MagicChars, Boundaries: Boundaries }
-		return Boundaries
+								Cache.Boundaries := StrReplace(Cache.Boundaries, Char)
+		}
+		return Cache.Boundaries
 }
 
 
@@ -624,7 +576,7 @@ _HSE_LanguageBlocks(Spec) {
 		Hwnd := DllCall("GetForegroundWindow", "Ptr")
 		if Hwnd != State.hwnd
 				State.mask := State.resolve.Call(Hwnd), State.hwnd := Hwnd
-		return (Spec.ConflictMask & State.mask) != 0
+		return !!(Spec.ConflictMask & State.mask)
 }
 
 #Include %A_LineFile%\..\..\expander\sentence_language.ahk

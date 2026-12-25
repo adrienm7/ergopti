@@ -143,7 +143,7 @@ _HSE_LongerPress(Char) {
 	Record.Covered += StrLen(Char)
 	Screen := HSE_Buffer, Boundary := HSE_StartIsWordBoundary
 	HSE_Buffer := Record.Raw, HSE_StartIsWordBoundary := Record.Boundary
-	try Winner := HSE_FindMatchAtEnd(Char)
+	try Winner := HSE_FindMatchAtEnd()
 	finally HSE_Buffer := Screen, HSE_StartIsWordBoundary := Boundary
 	EndChar := HSE_LastEndChar, Nbsp := HSE_TypoNbspStripped
 	IsMask := !IsObject(Winner) and IsObject(HSE_MaskFound)

@@ -39,7 +39,7 @@ _STS_States() {
 		"_HSE_TerminalOwner", "_HSE_TerminalOwnerSerial", "_HSE_TerminalReplayPending", "_HSE_EntryActionHook",
 		"_HSE_SecureFieldProbe", "HSE_SeqCounter", "HSE_SeqReservationOpened", "HSE_DeferredRegistration",
 		"HSE_RegistryGeneration", "HSE_RuntimeDecisionGeneration", "HSE_RegistryTransitionDepth",
-		"HSE_MaxStarTriggerLen", "HSE_MaxEndTriggerLen", "HSE_Suppressed", "_HSE_INLINE_PORTS",
+		"HSE_Suppressed", "_HSE_INLINE_PORTS",
 		"_PrefixContentGeneration", "_PrefixFocusedControlToken", "_PrefixInputContextGeneration",
 		"_PrefixIdleForgotten", "_PrefixEndKeyClaim", "_PrefixInputHook", "_PrefixWatcherSuppressed",
 		"_HSE_FireLogTimer", "_PrefixDeferredGeneration", "_PrefixRenderTimer", "_PrefixLastDrawWallMs",

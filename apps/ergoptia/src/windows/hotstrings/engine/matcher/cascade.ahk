@@ -142,7 +142,7 @@ _HSE_PlanCascade(Spec, Prepared, EndChar, GateTick) {
 		Steps := 1
 		while (Steps < MaxArrows and !(Last.HasOwnProp("FinalResult") and Last.FinalResult)) {
 			HSE_Buffer := Virtual
-			Link := HSE_FindMatchAtEnd(_TextCompleteTailScalar(Virtual))
+			Link := HSE_FindMatchAtEnd()
 			LinkEndChar := HSE_LastEndChar
 			LinkTypo := HSE_TypoNbspStripped
 			HSE_Buffer := SavedBuffer

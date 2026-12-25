@@ -36,8 +36,6 @@ TestHSE_StarByTriggerIndexPopulated() {
     AssertTrue(HSE_StarByTriggerCI.Has("abc"),
         "registering a CI star trigger must populate the by-trigger index — without it "
         . "HSE_FindMatchAtEnd would fall back to scanning the whole last-char bucket")
-    AssertEqual(3, HSE_MaxStarTriggerLen,
-        "HSE_MaxStarTriggerLen must track the longest star trigger so suffix probing is bounded")
 }
 Test("HSE star by-trigger index is populated on registration",
     TestHSE_StarByTriggerIndexPopulated)

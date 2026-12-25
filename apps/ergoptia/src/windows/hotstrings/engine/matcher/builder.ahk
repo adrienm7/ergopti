@@ -472,8 +472,6 @@ StrTitle(Text) {
 ; as written (the shared text_utils.repl_title). StrTitle lowercases the rest,
 ; which is right for a trigger variant but turned "PowerPoint" into "Powerpoint".
 _HSE_ReplTitle(Text) {
-		if (Text == "")
-				return Text
 		FirstLen := (Ord(Text) > 0xFFFF) ? 2 : 1
 		return StrUpper(SubStr(Text, 1, FirstLen)) . SubStr(Text, FirstLen + 1)
 }
@@ -502,9 +500,7 @@ _HSE_ConformReplacement(Repl, Typed, Canonical, OneChar, &DoFire) {
 				return Repl
 		}
 		TitleForm := StrTitle(Canonical)
-		; "!==" is case-SENSITIVE inequality — plain "!=" is case-insensitive in AHK v2
-		; and would treat "Ab" and "ab" as equal, collapsing the Title branch.
-		if (Typed == TitleForm and TitleForm !== Canonical) {
+		if (Typed == TitleForm) {
 				return _HSE_ReplTitle(Repl)
 		}
 		if (Typed == StrUpper(Canonical)) {

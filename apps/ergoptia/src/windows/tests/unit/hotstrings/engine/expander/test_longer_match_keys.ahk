@@ -132,9 +132,9 @@ _HLK_Record() => { Spec: _HLK_Spec("ab"), Raw: "x ab", Boundary: true, Covered: 
 ; Presses Char over that record, the matcher answering Found on the letters.
 _HLK_Press(Char, Found, Possible := true, Buffer := "", Change := 0) {
 	Told := { Seen: "", Asked: 0 }
-	Find(Key) {
+	Find() {
 		global HSE_Buffer, HSE_StartIsWordBoundary
-		Told.Seen := Key . "|" . HSE_Buffer . "|" . HSE_StartIsWordBoundary
+		Told.Seen := HSE_Buffer . "|" . HSE_StartIsWordBoundary
 		return Found.Call()
 	}
 	_HLK_With([[HSE_FindMatchAtEnd, Find], [_HSE_LongerPossible, (Record) => (Told.Asked += 1, Possible)]], Body)
@@ -169,7 +169,7 @@ _HLK_Presses() {
 	None := _HLK_Finds("", "e", true)
 	Told := _HLK_Press("c", None)
 	AssertTrue(Told.Winner == "" && Told.Kept && Told.Asked == 1 && Told.Win == "old", "a longer one is still possible")
-	AssertSameText("c|x abc|1", Told.Seen, "the letters as typed are matched")
+	AssertSameText("x abc|1", Told.Seen, "the letters as typed are matched")
 	Record := Told.Record
 	AssertSameText("x abc|3|outc|x outc|2|1", _HUI_Join([Record.Raw, Record.Covered, Record.Shown, Record.After, Record.Stable, Record.Boundary]))
 	AssertSameText("|0", Told.End, "nothing fired")

@@ -207,8 +207,8 @@ _DynHSTest_WithWordRegistry(Body, DisabledNames := [], Personal := 0) {
 	global HSE_RegistryByLastChar, HSE_StarSpecs
 	global HSE_RegistryByGroup, HSE_DisabledGroups
 	global HSE_SeqCounter, HSE_StarByTriggerCI, HSE_StarByTriggerCS
-	global HSE_MaxStarTriggerLen, HSE_EndByTriggerCI, HSE_EndByTriggerCS
-	global HSE_MaxEndTriggerLen, HSE_RegistryGeneration, HSE_Buffer
+	global HSE_EndByTriggerCI, HSE_EndByTriggerCS
+	global HSE_RegistryGeneration, HSE_Buffer
 	global HSE_StartIsWordBoundary, HSE_LastMatch, HSE_LastEndChar
 	global HSE_Suppressed, HSE_TypoNbspStripped, _PrefixWatcherSuppressed
 	SavedRegistry := [IsSet(HSE_RegistryByLastChar) ? HSE_RegistryByLastChar : unset,
@@ -218,10 +218,8 @@ _DynHSTest_WithWordRegistry(Body, DisabledNames := [], Personal := 0) {
 		IsSet(HSE_SeqCounter) ? HSE_SeqCounter : unset,
 		IsSet(HSE_StarByTriggerCI) ? HSE_StarByTriggerCI : unset,
 		IsSet(HSE_StarByTriggerCS) ? HSE_StarByTriggerCS : unset,
-		IsSet(HSE_MaxStarTriggerLen) ? HSE_MaxStarTriggerLen : unset,
 		IsSet(HSE_EndByTriggerCI) ? HSE_EndByTriggerCI : unset,
 		IsSet(HSE_EndByTriggerCS) ? HSE_EndByTriggerCS : unset,
-		IsSet(HSE_MaxEndTriggerLen) ? HSE_MaxEndTriggerLen : unset,
 		IsSet(HSE_RegistryGeneration) ? HSE_RegistryGeneration : unset,
 		IsSet(HSE_Buffer) ? HSE_Buffer : unset,
 		IsSet(HSE_StartIsWordBoundary) ? HSE_StartIsWordBoundary : unset,
@@ -260,18 +258,16 @@ _DynHSTest_WithWordRegistry(Body, DisabledNames := [], Personal := 0) {
 		HSE_SeqCounter := SavedRegistry.Has(5) ? SavedRegistry[5] : unset
 		HSE_StarByTriggerCI := SavedRegistry.Has(6) ? SavedRegistry[6] : unset
 		HSE_StarByTriggerCS := SavedRegistry.Has(7) ? SavedRegistry[7] : unset
-		HSE_MaxStarTriggerLen := SavedRegistry.Has(8) ? SavedRegistry[8] : unset
-		HSE_EndByTriggerCI := SavedRegistry.Has(9) ? SavedRegistry[9] : unset
-		HSE_EndByTriggerCS := SavedRegistry.Has(10) ? SavedRegistry[10] : unset
-		HSE_MaxEndTriggerLen := SavedRegistry.Has(11) ? SavedRegistry[11] : unset
-		HSE_RegistryGeneration := SavedRegistry.Has(12) ? SavedRegistry[12] : unset
-		HSE_Buffer := SavedRegistry.Has(13) ? SavedRegistry[13] : unset
-		HSE_StartIsWordBoundary := SavedRegistry.Has(14) ? SavedRegistry[14] : unset
-		HSE_LastMatch := SavedRegistry.Has(15) ? SavedRegistry[15] : unset
-		HSE_LastEndChar := SavedRegistry.Has(16) ? SavedRegistry[16] : unset
-		HSE_Suppressed := SavedRegistry.Has(17) ? SavedRegistry[17] : unset
-		HSE_TypoNbspStripped := SavedRegistry.Has(18) ? SavedRegistry[18] : unset
-		_PrefixWatcherSuppressed := SavedRegistry.Has(19) ? SavedRegistry[19] : unset
+		HSE_EndByTriggerCI := SavedRegistry.Has(8) ? SavedRegistry[8] : unset
+		HSE_EndByTriggerCS := SavedRegistry.Has(9) ? SavedRegistry[9] : unset
+		HSE_RegistryGeneration := SavedRegistry.Has(10) ? SavedRegistry[10] : unset
+		HSE_Buffer := SavedRegistry.Has(11) ? SavedRegistry[11] : unset
+		HSE_StartIsWordBoundary := SavedRegistry.Has(12) ? SavedRegistry[12] : unset
+		HSE_LastMatch := SavedRegistry.Has(13) ? SavedRegistry[13] : unset
+		HSE_LastEndChar := SavedRegistry.Has(14) ? SavedRegistry[14] : unset
+		HSE_Suppressed := SavedRegistry.Has(15) ? SavedRegistry[15] : unset
+		HSE_TypoNbspStripped := SavedRegistry.Has(16) ? SavedRegistry[16] : unset
+		_PrefixWatcherSuppressed := SavedRegistry.Has(17) ? SavedRegistry[17] : unset
 	}
 }
 
