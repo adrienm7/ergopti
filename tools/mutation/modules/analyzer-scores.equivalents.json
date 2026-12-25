@@ -1817,11 +1817,6 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "return Object.assign(compileCore(layout, board, null, 'record'), { whole: true }); ¦ 'record' ¦ StringLiteral ¦ \"\"",
-			"reason": "A partial compile always settles. An offer has a pass d <= 3 in a whole compile (d >= 4 is left out), its inputs an earlier (pass, rule), and the rules are followed in the same order, so by induction it is made at pass d at the latest: pass 5 changes nothing, below the limit of 16, and `return false` is not reached; a whole compile's answer is ignored. (The branch is dead code; no `whole` outside contextual layouts in some 200 000 seeded trials.)"
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "if (s !== undefined) hasState[s] = 1; ¦ s !== undefined ¦ ConditionalExpression ¦ true",
 			"reason": "Writes the property « undefined » of a typed array, read by nobody."
 		},
@@ -2926,11 +2921,6 @@
 			"mutant": "const keys = []; ¦ [] ¦ ArrayDeclaration ¦ [\"Stryker was here\"]",
 			"count": 2,
 			"reason": "The text put first is no key index: it matches no wanted key, and the others keep their order. The signatures are only compared with one another, and all of them get the same text."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "out.sort((x, y) => y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0)); ¦ x.word < y.word ¦ ConditionalExpression ¦ true",
-			"reason": "Reached only when the first word does not come before the second. The sort asks (later, earlier), so the order found is already the right one: 0 and 1 both keep it."
 		},
 		{
 			"file": "analysis_engine.js",
