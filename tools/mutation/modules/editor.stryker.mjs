@@ -7,7 +7,7 @@
  * Stryker configuration of the lot « editor » (mutation campaign): the sources
  * of the layout editor package, run against their behavioural tests.
  *
- * USAGE: npx stryker run {tools.root}/mutation/modules/editor.stryker.mjs [--mutate <file>]
+ * USAGE: npx stryker run {tools}/mutation/modules/editor.stryker.mjs [--mutate <file>]
  *
  * FEATURES & RATIONALE:
  * 1. Package sources only: the app mounts are byte copies and `_generated/`

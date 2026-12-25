@@ -25,16 +25,7 @@ local function write(path, text)
 	assert(file:close())
 end
 
---- Reads a whole file.
---- @param path string
---- @return string|nil
-local function read(path)
-	local file = io.open(path, "rb")
-	if not file then return nil end
-	local text = file:read("*a")
-	file:close()
-	return text
-end
+local read = require("tests.support.platform.system_shell_box").read
 
 --- Runs a case over a real tree whose three modules answer their own name.
 --- @param callback function (world): { root, package, live, sources, compile, handles }
