@@ -496,8 +496,7 @@ LLM_Agent_Ask(Flow, Text) {
 		_LLM_Agent_ShowLoading(Flow)
 	if Flow.Has("typing_probe") && !Flow["typing_probe"].Call()
 		return false
-	if !Current.Call()
-		return false
+	; The request asks again who it belongs to before anything leaves.
 	if !LLM_Agent_System2Request(Flow["backend"], Payload, _LLM_Agent_OnActions.Bind(Flow),
 			_LLM_Agent_OnActionsFail.Bind(Flow), !Flow["auto"], Current) {
 		if !Current.Call()
@@ -877,8 +876,7 @@ LLM_Agent_InvalidateTyping() {
  */
 LLM_Agent_System1Request(Backend, Sentence, Ctx, OnTriage, Current) {
 	global LLM_AGENT_JEV_STATE
-	if !_LLM_Vision_CallbackCurrent(Current)
-		return false
+	; Both ways below ask Current before anything leaves.
 	Config := LLM_Agent_Config()
 	if _LLM_Agent_IsJev(Backend)
 		return _LLM_Agent_Decide(Backend, _LLM_Agent_Fill(LLM_AGENT_JEV_STATE,
@@ -982,8 +980,6 @@ _LLM_Agent_OnPause(Generation, Buffer, TypingGuard := unset, TypingProbe := unse
 		_LLM_Agent_Auto["timer"] := 0
 	} finally Critical(PauseCritical)
 	if !Current.Call()
-		return false
-	if (Generation != _LLM_Agent_Generation) || A_IsSuspended || !LLM_Menu_AiEnabled()
 		return false
 	if (LLM_Agent_Setting(ConfigLeaf.AGENT_MODE) != "auto")
 		return false

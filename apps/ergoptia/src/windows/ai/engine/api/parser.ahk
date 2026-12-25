@@ -502,12 +502,9 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 			if RegExMatch(block, "i)NEXT_WORDS\s*:\h*(.*?)(?:\r?\n|$)", &m)
 				nw := _LLM_Parser_Trim(m[1])
 		}
+		; The cleaner above already took every quotation mark out.
 		tc := RegExReplace(tc, "\s*\]$", "")
-		tc := RegExReplace(tc, '^"', "")
-		tc := RegExReplace(tc, '"$', "")
 		nw := RegExReplace(nw, "\s*\]$", "")
-		nw := RegExReplace(nw, '^"', "")
-		nw := RegExReplace(nw, '"$', "")
 		if !_LLM_Parser_DiffWithinLimits("", tc) || !_LLM_Parser_DiffWithinLimits("", nw) {
 			try LoggerWarn("LLM.parser", "Prediction refused: model text exceeds the shared parser resource limits.")
 			return ""
