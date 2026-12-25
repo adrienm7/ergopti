@@ -36,3 +36,5 @@
 #Include menu/test_g5kill_logs.ahk
 #Include menu/test_g5kill_refusals.ahk
 #Include menu/test_g5kill_graph.ahk
+#Include actions/test_g6kill_inputs.ahk
+#Include actions/test_g6kill_isolated.ahk
