@@ -1866,6 +1866,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-macos-stage-command.cjs"],
 			"repro": "npm run test:ci-macos-stage-command"
+		},
+		{
+			"id": "tools-ci-ci-macos-stage-refusals",
+			"ordinal": 1140,
+			"name": "every foreign or altered input of the macOS stage receipts is refused with its reason",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-macos-stage-refusals.cjs"],
+			"repro": "npm run test:ci-macos-stage-refusals"
 		}
 	]
 }
