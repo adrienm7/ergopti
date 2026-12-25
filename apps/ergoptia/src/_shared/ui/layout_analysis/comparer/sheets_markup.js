@@ -276,7 +276,7 @@ window.LAYOUT_ANALYSIS_SHEETS = (function () {
 			></svg>
 			<ul id="la-ideal-list" class="la-weight-list"></ul>
 		</div>
-		<p id="la-ideal-sum" class="la-muted" role="status"></p>
+		<p id="la-ideal-sum" data-figure-of="total: #la-ideal-list input" class="la-muted" role="status"></p>
 	</section>
 
 	<section class="la-weights la-accent-4" data-section-icon="shortcuts" aria-labelledby="la-shortcuts-label">

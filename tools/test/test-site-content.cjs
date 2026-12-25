@@ -278,7 +278,7 @@ assert.ok(
 for (const corpus of metrics.corpora) {
 	assert.deepEqual(
 		corpus.results.map((result) => result.layout),
-		selection.layouts
+		layoutMetrics.measuredLayouts(selection)
 	);
 	const qwerty = corpus.results.find((result) => result.layout === 'qwerty');
 	if (qwerty) assert.equal(qwerty.mark, 100, `${corpus.id}: QWERTY is the mark's reference`);
@@ -317,7 +317,7 @@ for (const corpus of metrics.corpora) {
 		'The left index finger types less than on AZERTY'
 	);
 	assert.ok(load('ergopti').rm > load('azerty').rm, 'The right middle finger types more');
-	const top = table.keys[`examples.top_letters.${corpus.id}`].value.split(',');
+	const top = table.keys[`examples.top_letters.${corpus.id}`].value.toLowerCase().split(', ');
 	const letterShare = (letter) =>
 		Object.entries(table.keys)
 			.filter(([key]) => key.startsWith(`corpus.${corpus.id}.char_share.`))
@@ -431,6 +431,18 @@ for (const corpus of metrics.corpora) {
 			siteHistory.buildHistory({ root: scratch, paths: ['a.txt'] }).posts['en/moved'].published,
 			SECOND,
 			'a phrase is dated through the renames of its file'
+		);
+		// A file removed since: Git still says when its phrase was written.
+		git(THIRD, 'rm', '-q', 'after.txt');
+		git(THIRD, 'commit', '-q', '-m', 'five');
+		fs.writeFileSync(
+			path.join(posts, 'moved.md'),
+			post("  - path: after.txt\n    text: 'moved phrase'\n    removed: true", '')
+		);
+		assert.equal(
+			siteHistory.buildHistory({ root: scratch, paths: ['a.txt'] }).posts['en/moved'].published,
+			SECOND,
+			'a phrase keeps its date once its file is removed'
 		);
 		fs.writeFileSync(
 			path.join(posts, 'phrase-only.md'),

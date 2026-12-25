@@ -11,7 +11,7 @@
  * ==============================================================================
  */
 
-import { existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { Marked } from 'marked';
 import { resolve } from '$app/paths';
 import history from '../../content/data/_history/site_history.json';
@@ -19,8 +19,10 @@ import facts from '../../content/legal/facts.json';
 import storage from '../../content/legal/storage.json';
 import products from '#manifest/products.json' with { type: 'json' };
 import { translator } from '#lib/i18n/index.js';
+import { DEFAULT_LANGUAGE } from '#lib/i18n/languages.js';
 import { DISCORD, ISSUES, REPOSITORY } from '#lib/navigation.js';
 import { repoPaths } from './driver-files.server.js';
+import { tableRenderer } from './markdown-table.server.js';
 
 const files = import.meta.glob('../../content/legal/*/*.md', {
 	eager: true,
@@ -28,23 +30,23 @@ const files = import.meta.glob('../../content/legal/*/*.md', {
 	import: 'default'
 });
 const FRONT_MATTER = /^---\ntitle: (.+)\ndescription: (.+)\n---\n/;
-/** The full list of the app's connections, linked once the repository has it. */
+/** The full list of the app's connections: the page its menu opens, after the words on that menu. */
 const CONNECTIONS = 'network-connections.md';
+const CONNECTIONS_START = '\n{app} has no account';
 
 /** The legal pages, by the name in their address. */
-export const LEGAL_PAGES = Object.freeze(['notice', 'privacy', 'licences']);
+export const LEGAL_PAGES = Object.freeze(['notice', 'privacy', 'connections', 'licences']);
 
 /** The sentences that depend on a fact, per language. */
 const SENTENCES = {
 	en: {
 		email: (address) => `- **E-mail:** [${address}](mailto:${address})`,
-		network: (href) =>
-			`The repository has [the full list](${href}): every address, when, and what is sent.`
+		network: '[The full list](/legal/connections) gives every address, when, and what is sent.'
 	},
 	fr: {
 		email: (address) => `- **Courriel :** [${address}](mailto:${address})`,
-		network: (href) =>
-			`Le dépôt en donne [la liste complète, en anglais](${href}) : chaque adresse, quand, et ce qui est envoyé.`
+		network:
+			'[La liste complète](/fr/legal/connections) donne chaque adresse, quand, et ce qui est envoyé.'
 	}
 };
 
@@ -89,11 +91,23 @@ function stored(language) {
 	return [translator(language).t('legal.stored', { count: items.length }), '', ...items].join('\n');
 }
 
+/** Every connection of the app: the repository's document in English, its translation in French. */
+function connections(language, app) {
+	if (language !== DEFAULT_LANGUAGE)
+		return source(language, 'connections-list').replaceAll('{app}', app);
+	const text = readFileSync(repoPaths.abs('docs', CONNECTIONS), 'utf8');
+	const start = text.indexOf(CONNECTIONS_START.replace('{app}', app));
+	if (start === -1) throw new Error(`legal: ${CONNECTIONS} no longer starts its list as expected`);
+	return text.slice(start).trim();
+}
+
 /** What the placeholders of a language stand for. */
 function valuesOf(language) {
 	const { email, network } = SENTENCES[language];
+	const app = products.products.app.current.display;
 	const values = {
-		app: products.products.app.current.display,
+		app,
+		connections: connections(language, app),
 		stored: stored(language),
 		publisher: required(facts.publisher, 'publisher'),
 		'host.name': required(facts.host.name, 'host.name'),
@@ -103,24 +117,24 @@ function valuesOf(language) {
 		repository: REPOSITORY,
 		discord: DISCORD,
 		email: facts.email === null ? '' : `\n${email(required(facts.email, 'email'))}\n`,
-		network: existsSync(repoPaths.abs('docs', CONNECTIONS))
-			? network(`${REPOSITORY}/blob/dev/${repoPaths.rel('docs', CONNECTIONS)}`)
-			: ''
+		network
 	};
 	return { ...values, contact: fill(source(language, 'contact'), values).trim() };
 }
 
 /** A renderer that knows the site's own addresses from the others. */
-const marked = new Marked({
-	renderer: {
-		link({ href, tokens }) {
-			const label = this.parser.parseInline(tokens);
-			return href.startsWith('/')
-				? `<a href="${resolve(href)}">${label}</a>`
-				: `<a href="${href}" rel="external">${label}</a>`;
+const rendererOf = (language) =>
+	new Marked({
+		renderer: {
+			link({ href, tokens }) {
+				const label = this.parser.parseInline(tokens);
+				return href.startsWith('/')
+					? `<a href="${resolve(href)}">${label}</a>`
+					: `<a href="${href}" rel="external">${label}</a>`;
+			},
+			table: tableRenderer((count) => translator(language).t('learn.table', { count }))
 		}
-	}
-});
+	});
 
 /**
  * One legal page.
@@ -137,7 +151,7 @@ export function legalPage(language, name) {
 	return {
 		title: front[1],
 		description: front[2],
-		html: marked.parse(text.slice(front[0].length)),
+		html: rendererOf(language).parse(text.slice(front[0].length)),
 		updated: history.last_updated[file] ?? null
 	};
 }

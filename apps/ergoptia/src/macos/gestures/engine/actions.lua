@@ -24,6 +24,8 @@ local text_utils    = require("core.text.engine.utils")
 local FileSystem    = require("core.fs.adapters.file_system")
 local KeyState      = require("platform.input.key_state")
 local SyntheticInput = require("platform.input.synthetic_input")
+local PointerCatalogue = require("shortcuts.engine.actions.pointer_actions")
+local WindowActions = require("gestures.engine.window_actions")
 local Clipboard     = require("clipboard.adapters.clipboard")
 local ClipboardBorrowers = require("clipboard.borrowers")
 local TerminationCoordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
@@ -36,6 +38,7 @@ local DesktopNavigation = require("keyboard.engine.desktop_navigation")
 local SendInput     = require("platform.input.send_input")
 local ProgramParameter = require("settings.engine.program_parameter")
 local UserActionParameter = require("shortcuts.engine.actions.user_action_parameter")
+local StepValue = require("shortcuts.engine.workflows.step_value")
 local _program_revision = 0
 local _program_parameters_owned = false
 local PromptAction  = require("ai.engine.prediction.prompt_action")
@@ -190,22 +193,6 @@ local function sysKey(key)
 	local down_posted = post_phase(true)
 	local up_posted = post_phase(false)
 	return down_posted and up_posted
-end
-
-local function apply_focused_window_action(label, callback)
-	local focused, window_or_error = xpcall(hs.window.focusedWindow, debug.traceback)
-	if not focused then
-		Logger.error(LOG, "%s focused-window lookup failed: %s.",
-			label, tostring(window_or_error))
-		return false
-	end
-	if window_or_error == nil or window_or_error == false then return false end
-	local applied, result = xpcall(callback, debug.traceback, window_or_error)
-	if not applied or result == nil or result == false then
-		Logger.error(LOG, "%s was refused: %s.", label, tostring(result))
-		return false
-	end
-	return true
 end
 
 --- Simulates a keystroke with optional modifiers.
@@ -834,6 +821,8 @@ local function native_switcher_publication(binding)
 		assignment_method = assignment_owner and assignment_owner.capture_action_delivery_guard
 		if type(assignment_method) ~= "function" then return nil end
 		assignment = assignment_method(binding, "system_app_switcher")
+	elseif binding == StepValue.BINDING then
+		assignment = function() return _state == state end
 	elseif state and state.ga and state.ga[binding] == "system_app_switcher" then
 		local actions = state.ga
 		assignment = function() return _state == state and state.ga == actions and actions[binding] == "system_app_switcher" end
@@ -1085,20 +1074,21 @@ sg("sticky_altgr_shift",       function() arm_sticky({ "alt", "shift" }) end)
 sg("win_app_prev",        function() return switch_application_window(-1) end)
 sg("win_app_next",        function() return switch_application_window(1) end)
 sg("snap_left",              function()
-	return apply_focused_window_action("Snap left", function(win)
+	return WindowActions.apply("Snap left", function(win)
 		return win:moveToUnit(hs.layout.left50)
 	end)
 end)
 sg("snap_right",             function()
-	return apply_focused_window_action("Snap right", function(win)
+	return WindowActions.apply("Snap right", function(win)
 		return win:moveToUnit(hs.layout.right50)
 	end)
 end)
 sg("maximize",                     function()
-	return apply_focused_window_action("Maximize", function(win)
+	return WindowActions.apply("Maximize", function(win)
 		return win:maximize()
 	end)
 end)
+for window_action, run in pairs(WindowActions.ACTIONS) do sg(window_action, run) end
 sg("space_prev",             function() space_step(DesktopNavigation.PREVIOUS) end)
 sg("space_next",               function() space_step(DesktopNavigation.NEXT) end)
 sg("space_prev_wrap",        function() return wrapping_space_step(DesktopNavigation.PREVIOUS) end)
@@ -1538,6 +1528,19 @@ local SYSTEM_ACTIONS = {
 }
 for _, system_action in ipairs(SYSTEM_ACTIONS) do
 	sg(system_action, owner_action("gestures.engine.system_actions", system_action))
+end
+for _, id in ipairs({ "sleep_computer", "log_out", "restart_computer", "shut_down", "open_task_manager", "wifi_toggle" }) do
+	sg(id, owner_action("gestures.engine.session_actions", id))
+end
+for _, id in ipairs({ "speak_selection", "hidden_files_toggle" }) do
+	sg(id, owner_action("gestures.engine.speech_actions", id))
+end
+-- Clicks and wheel turns where the pointer is (gestures/engine/pointer_actions.lua).
+for pointer_id in pairs(PointerCatalogue.ACTIONS) do
+	sg(pointer_id, function()
+		return require("gestures.engine.pointer_actions").run(pointer_id,
+			{ note_click = function() require("hotstrings.engine.expander").note_click() end })
+	end)
 end
 -- The application is the binding's own parameter, as for open_url.
 sg("run_program", function(binding) return M.run_program(binding) end)
@@ -2779,6 +2782,7 @@ function M.llm_language_choices()
 end
 
 function M.get_action_parameter(binding, action)
+	if binding == StepValue.BINDING then return StepValue.read(action) end
 	if type(binding) == "string" and (binding:sub(1, 9) == "tap_key__" or binding:sub(1, 10) == "keyboard__" or binding:sub(1, 8) == "script__") then
 		local fits, reason = M.action_parameter_binding_fits(binding)
 		if fits == false then
@@ -2794,7 +2798,7 @@ end
 
 --- Identifies existing executable binding families without inventing another invoker.
 function M.program_binding_supported(binding)
-	return type(binding) == "string" and ((type(_state) == "table" and type(_state.ga) == "table"
+	return type(binding) == "string" and (binding == StepValue.BINDING or (type(_state) == "table" and type(_state.ga) == "table"
 		and _state.ga[binding] ~= nil) or binding:match("^keyboard__.+$") ~= nil
 		or binding:match("^script__.+$") ~= nil or binding:match("^tap_key__.+$") ~= nil)
 end
@@ -2837,6 +2841,8 @@ function M.run_program(binding)
 		local parsed = ProgramParameter.parse(scalar, "posix")
 		if not parsed then return false end
 		local function binding_action()
+			-- A workflow step names its action itself: it has no slot, so no section.
+			if binding == StepValue.BINDING then return "run_program" end
 			if type(_state.ga) == "table" and _state.ga[binding] ~= nil then
 				return _state.ga[binding], "gestures", binding
 			end
@@ -2868,13 +2874,13 @@ function M.run_program(binding)
 		local parameters = type(config.gestures) == "table" and config.gestures.action_parameters
 		local actions = section == "gestures" and config.gestures
 			or type(config.shortcuts) == "table" and config.shortcuts[section]
-		if type(actions) ~= "table" or actions[id] ~= "run_program" or type(parameters) ~= "table"
-			or parameters[parameter_key(binding, "run_program")] ~= scalar then return false end
+		if section ~= nil and (type(actions) ~= "table" or actions[id] ~= "run_program" or type(parameters) ~= "table"
+			or parameters[parameter_key(binding, "run_program")] ~= scalar) then return false end
 		local revision = _program_revision
 		local function admitted()
 			if not program_admission_open() or not aux_admission_open(parent) or revision ~= _program_revision
 				or ConfigPaths.get("ConfigTomlPath") ~= path
-				or M.get_action_parameter(binding, "run_program") ~= scalar
+				or section ~= nil and M.get_action_parameter(binding, "run_program") ~= scalar
 				or binding_action() ~= "run_program"
 				or Preferences.source_matches(source, Preferences.source_snapshot(path)) ~= true then return false end
 			local current, current_status = FileSystem.read_with_status(path)

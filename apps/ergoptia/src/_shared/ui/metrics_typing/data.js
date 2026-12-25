@@ -1889,7 +1889,7 @@ function render_avg_words_kpi() {
 	}
 
 	sub_el.innerHTML =
-		`<strong style="color:var(--subject-accent);font-size:1.1em;">${format_number(total_words)}</strong>` +
+		`<strong data-figure-of="same: #lexical_total" style="color:var(--subject-accent);font-size:1.1em">${format_number(total_words)}</strong>` +
 		` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.unit_words_typed')}</span>`;
 }
 

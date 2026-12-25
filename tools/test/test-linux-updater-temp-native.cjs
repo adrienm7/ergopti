@@ -4,6 +4,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const runner = require('./run-linux-updater-temp-native.cjs');
+const { failedCases } = require('./lib/linux-updater-fixture-cases.cjs');
 const HEAD = '0123456789abcdef0123456789abcdef01234567';
 // Manually retained from the original fixture's independent case oracles.
 const corpus = {
@@ -329,6 +330,34 @@ control('refused child names its command and bounded stderr tail', () => {
 	});
 	assert.equal(long, 'cc exit 1; stderr: ' + 'x'.repeat(400));
 });
+control('refused fixture names its failed cases without a private path', () => {
+	const passed = corpus.ownership.map((label) => 'PASS native ' + label);
+	const failed = [...passed];
+	failed[10] =
+		'FAIL native archive-http preserves regular ownership: worker said\n' +
+		"luajit: cannot open '/var/tmp/private-root/tmp/a.gz': gone";
+	const refused = (stdout, extra) =>
+		failedCases(corpus.ownership, {
+			status: 1,
+			signal: null,
+			error: null,
+			stderr: '',
+			stdout,
+			...extra
+		});
+	assert.equal(
+		refused(failed.join('\n') + '\nRETAINED native updater fixture inputs: secret\n'),
+		'exit 1; failed: archive-http preserves regular ownership (worker said | luajit: cannot open ' +
+			"'<path>': gone)"
+	);
+	assert.equal(
+		refused(passed.slice(0, 11).join('\n') + '\n', { status: 3, stderr: '/private/root' }),
+		'exit 3; not reported: healthy preserves regular ownership; stderr is not empty'
+	);
+	const long = refused(passed.join('\n').replace(passed[0], failed[10] + 'x'.repeat(1000)));
+	assert.ok(long.length < 700, 'each reason is bounded');
+	assert.equal(refused(passed.join('\n'), { signal: 'SIGKILL' }), 'not closed');
+});
 control('refusal site names the tool frame', () => {
 	let caught;
 	try {
@@ -356,8 +385,8 @@ control('refusal site names the tool frame', () => {
 		/^a b at test-linux-updater-temp-native\.cjs:\d+$/
 	);
 });
-assert.equal(count, 51, 'Independent C receipt extension floor changed');
-console.log('[OK] Linux updater namespace receipts: 18 source controls passed; no native credit.');
+assert.equal(count, 52, 'Independent C receipt extension floor changed');
+console.log('[OK] Linux updater namespace receipts: 19 source controls passed; no native credit.');
 
 // Actual filesystem admission controls; no child process or native qualification.
 if (process.platform === 'linux') {

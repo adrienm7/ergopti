@@ -152,7 +152,7 @@ class WorkflowEffects {
 				return Ports["mouse_click"].Call(Effect["x"], Effect["y"], Effect.Get("button", "left"),
 					Effect.Get("count", 1), this.Plain(Effect, Done))
 			case "run_action":
-				return Ports["run_action"].Call(Effect["action"], this.Plain(Effect, Done))
+				return Ports["run_action"].Call(Effect["action"], Effect.Get("parameter", ""), this.Plain(Effect, Done))
 			case "menu_command":
 				Plain := this.Plain(Effect, Done)
 				return Ports["menu_command"].Call(WorkflowMenuReference(Effect),
@@ -278,16 +278,38 @@ _WorkflowMouseClick(X, Y, Button, Count, Done) {
 	Done.Call(true)
 }
 
-; A parameterless Ergopti action through the gesture executor; a parameterised
-; one has no value a step can give and is refused.
-_WorkflowRunAction(Action, Done) {
+; An Ergopti action through the gesture executor, with the step's value when it
+; takes one.
+_WorkflowRunAction(Action, Parameter, Done) {
+	Done.Call(WorkflowStepRunAction(Action, Parameter))
+}
+
+/**
+ * Runs the action of one step.
+ * @param {String} Action
+ * @param {String} Parameter The step's value, "" when it has none.
+ * @param {Func} Invoke (Action, BindingId), the gesture executor by default (tests).
+ * @returns {Boolean} False when the step was refused or the action failed.
+ */
+WorkflowStepRunAction(Action, Parameter, Invoke := GestureInvokeAction) {
 	global GESTURE_ACTIONS, WORKFLOW_LOG
-	if !GESTURE_ACTIONS.Has(Action) || GestureActionParameterSpec(Action) != "" {
-		LoggerWarn(WORKFLOW_LOG, "A workflow step names '{1}', which is no parameterless action here.", Action)
-		return Done.Call(false)
+	if !GESTURE_ACTIONS.Has(Action) {
+		LoggerWarn(WORKFLOW_LOG, "A workflow step names '{1}', which this system cannot run.", Action)
+		return false
 	}
-	GestureInvokeAction(Action)
-	Done.Call(true)
+	TakesValue := GestureActionParameterSpec(Action) != ""
+	if TakesValue && (Parameter == "" || !GestureValidateActionParameter(Action, Parameter)) {
+		LoggerWarn(WORKFLOW_LOG, "A workflow step runs '{1}' without a valid value.", Action)
+		return false
+	}
+	if !TakesValue && Parameter != "" {
+		LoggerWarn(WORKFLOW_LOG, "A workflow step gives a value to '{1}', which takes none here.", Action)
+		return false
+	}
+	Ran := WorkflowStepWithValue(Action, Parameter, (Binding) => Invoke.Call(Action, Binding))
+	; An action with a value answers false when it refuses it. One without may
+	; answer the state it switched to, where false is no failure.
+	return !(TakesValue && (Ran is Integer) && Ran == 0)
 }
 
 ; The tray row, run and refused exactly as the menu_command action does.

@@ -2,7 +2,7 @@
 type: term
 slug: optimot
 locale: fr
-translates: '56bed9f8707f'
+translates: '7e5b72e5fc38'
 title: Optimot
 term: Optimot
 aliases: [disposition Optimot, clavier Optimot, Optimot layout]

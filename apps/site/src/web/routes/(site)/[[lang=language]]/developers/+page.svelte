@@ -86,6 +86,11 @@
 			margin-block-start: var(--gap-large);
 		}
 
+		/* Four cards stand two by two: three abreast would leave one alone. */
+		.bento:where(:has(> :nth-child(4):last-child)) {
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, 40%)), 1fr));
+		}
+
 		.bento li {
 			display: flex;
 			flex-direction: column;

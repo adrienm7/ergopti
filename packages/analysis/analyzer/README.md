@@ -145,5 +145,21 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 - **[cmini](https://github.com/Apsu/cmini)**, compared with cmini @0db088e (2026-08-23) on 2026-12-21 (hosted service; open-source, free).
   - Does better: The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.
 - **[Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer)**, compared with Oxeylyzer v0.2.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).
+- **[KLA, SteveP’s version](https://stevep99.github.io/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).
+- **[KLAnext](https://klanext.keyboard-design.com/)**, compared with KLAnext v0.06 on 2026-12-23 (web; proprietary, free).
+- **[KLA, Spray’s version](https://nsuspray.github.io/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).
+- **[Ergo-L analyzer](https://ergol.org/stats/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).
+- **[Cyanophage playground](https://cyanophage.github.io/playground.html)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).
+- **[Oxey’s Layout Playground](https://oxey.dev/playground)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).
+- **[Layouts Wiki playground](https://layouts.wiki/playground/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).
+- **[Alt Alpha](https://altalpha.timvink.nl/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).
+- **[LayerBench](https://layerbench.github.io/)**, compared with web, no version on 2026-12-23 (web; open-source, free).
+- **[Colemak-DH analysis tool](https://colemakmods.github.io/mod-dh/analyze.html)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).
+- **[Keysolve](https://github.com/GalileoBlues/keysolve-web)**, compared with no version found on 2026-11-19 (web; open-source, free).
+- **[trialyzer](https://github.com/samuelxyz/trialyzer)**, compared with trialyzer @1e70d55 (2023-06) on 2026-11-14 (Windows, macOS, Linux; open-source, free).
+- **[keymui](https://github.com/semilin/keymui)**, compared with keymui @2f8d518 on 2026-11-19 (Windows, macOS, Linux; open-source, free).
+- **[keycraft](https://github.com/rbscholtus/keycraft)**, compared with no version found on 2026-11-19 (Windows, macOS, Linux; open-source, free).
+- **[perky](https://github.com/csmclaren/perky)**, compared with no version found on 2026-11-19 (Windows, macOS, Linux; open-source, free).
+- **[klayan](https://github.com/Lysquid/klayan)**, compared with no version found on 2026-11-19 (Windows, macOS, Linux; open-source, free).
 
 <!-- competitors:end -->

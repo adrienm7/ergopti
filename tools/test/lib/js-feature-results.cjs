@@ -84,7 +84,9 @@ function validateFeatureJournals(inventory, journals, context) {
 	);
 	const remaining = new Set(expectedFeatures);
 	const expectedChecks = inventory.checks.filter(
-		(check) => !check.platforms || check.platforms.includes(context.platform)
+		(check) =>
+			(!check.platforms || check.platforms.includes(context.platform)) &&
+			(selected(check.feature)?.includes(check.id) ?? true)
 	);
 	const allIds = new Set();
 	const summaries = [];
@@ -112,9 +114,7 @@ function validateFeatureJournals(inventory, journals, context) {
 				attempt(header.ci_run_attempt) <= receivingAttempt,
 			`${feature}: wrong source, run or attempt`
 		);
-		const checks = expectedChecks.filter(
-			(check) => check.feature === feature && (selected(feature)?.includes(check.id) ?? true)
-		);
+		const checks = expectedChecks.filter((check) => check.feature === feature);
 		requireEvidence(
 			checks.length > 0 && header.planned_count === checks.length,
 			`${feature}: incomplete planned inventory`

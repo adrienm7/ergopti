@@ -121,7 +121,7 @@ function solveContrast(role, hue, grounds) {
  * Every colour of one theme.
  * @param {object} tokens The parsed tokens.json.
  * @param {'light'|'dark'} theme The theme.
- * @param {{accent: number, neutral: number}} [hues] Other hues than the tokens', for the sweep.
+ * @param {Record<string, number>} [hues] Other hues than the tokens', for the sweep.
  * @returns {Record<string, string>} Role name to `#rrggbb`, in declaration order.
  * @throws {Error} When a role names an unknown hue or a role declared after it.
  */

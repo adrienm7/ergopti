@@ -2,7 +2,7 @@
 type: article
 slug: what-are-ortholinear-and-split-keyboards
 locale: fr
-translates: 'ca9805317dae'
+translates: '1af35dfd24ec'
 title: Claviers orthogonaux, à colonnes décalées et en deux parties
 summary: 'Sur la plupart des claviers, les rangées sont décalées, un héritage des machines à écrire. D’autres alignent les touches en grille, décalent les colonnes selon la longueur des doigts ou séparent les mains. Certains modèles améliorent la posture des poignets, mais les preuves qu’ils évitent la douleur sont limitées.'
 description: Rangées décalées, grille ou colonnes décalées, claviers en deux parties et en tente, touches de pouce, QMK et ZMK, apprentissage, et ce que disent les études.
@@ -176,7 +176,12 @@ sur l’ensemble des études.
 Il faut noter que ces études portaient sur des claviers en deux parties et en tente, et non sur l’effet
 propre d’une grille ou de colonnes décalées.
 
-## Quels sont les compromis ?
+## Un clavier en deux parties ou orthogonal en vaut-il la peine ?
+
+L’essai se justifie quand les mains se sentent à l’étroit côte à côte, ou pour décider du rôle de chaque
+touche, à condition d’avoir le temps de s’adapter. Un clavier standard reste le bon choix pour qui passe
+d’un ordinateur à l’autre toute la journée. Il l’est aussi pour qui attend un remède à une douleur, car
+les études ci-dessus n’en promettent pas.
 
 | Question                      | Rangées décalées (standard)    | Orthogonal ou à colonnes décalées   | En deux parties et en tente                               |
 | ----------------------------- | ------------------------------ | ----------------------------------- | --------------------------------------------------------- |

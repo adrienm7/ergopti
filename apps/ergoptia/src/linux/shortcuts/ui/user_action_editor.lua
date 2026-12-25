@@ -18,6 +18,10 @@
 ---    which first; ui/app_chooser opens them through ui/modal like every tray
 ---    dialog, which hands the grabbed keyboard to the desktop while they are open.
 --- 4. Cancel at any step is a cancellation: nothing is returned.
+--- 5. collect() asks for the value of any parameterized action, with the editor
+---    of its kind: the binding menus and the workflow editor call it. It only
+---    collects, inside a prompt sequence (text_prompt.run): a typed value waits
+---    for its dialog without blocking the daemon's loop.
 --- ==============================================================================
 
 local M = {}
@@ -136,6 +140,57 @@ function M.ask(spec, title, prompt, prior)
 	if spec == "path" then return M.ask_path(title, prompt, prior) end
 	if spec == "workflow" then return M.ask_workflow(title, prompt, prior) end
 	error("user_action_editor: no editor for parameter kind '" .. tostring(spec) .. "'", 2)
+end
+
+--- Asks for the value of one action.
+--- @param gestures table The action catalogue and its prompts.
+--- @param action string
+--- @param spec string The parameter kind.
+--- @param prior string The value to start from, "" for none.
+--- @return string|nil value As collected; nil when nothing was chosen.
+function M.collect(gestures, action, spec, prior)
+	-- Read only by the kinds that show it: a backend is listed, never typed.
+	local function wording() return gestures.get_action_parameter_prompt(action) end
+	if spec == "app" then
+		-- An application is picked among the desktop entries, never typed.
+		local chosen, why = require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"), wording())
+		if not chosen then Logger.info(LOG, "No application chosen for '%s': %s.", action, tostring(why)) end
+		return chosen
+	end
+	local label = type(gestures.get_action_label) == "function" and gestures.get_action_label(action) or action
+	-- Function replacement: a label may hold a % that gsub would read as a capture.
+	local title = (I18n.get("dialog.gestures.param_title"):gsub("{1}", function() return label end))
+	-- A command is typed then its options chosen; a path is picked.
+	if M.KINDS[spec] then return M.ask(spec, title, wording(), prior) end
+	-- A backend is picked from a list, as on the action picker page.
+	if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
+	-- A row of the tray, listed by its menu path (menu/ui/command.lua).
+	if spec == "menu_item" then return require("menu.ui.command").ask(title, wording(), prior) end
+	-- Escaped: a wrap-pair sample such as <…> would be read as Pango markup.
+	return TextPrompt.await(title, markup_plain(wording()), prior)
+end
+
+--- Asks for the value of a workflow step's action, and hands it over once it is
+--- valid. A refusal is shown and nothing is handed over, as in the binding menus.
+--- @param gestures table
+--- @param action string
+--- @param prior string The step's value, "" for none.
+--- @param show_error function (text) Shows a refusal.
+--- @param done function (value) Called once with a valid value.
+--- @return boolean ran Whether the prompt could be shown.
+function M.ask_step(gestures, action, prior, show_error, done)
+	return TextPrompt.run(function()
+		local spec = gestures.get_action_parameter_spec(action)
+		local value = M.collect(gestures, action, spec, prior)
+		if value == nil or (spec == "llm_language" and value == "") then return false end
+		if not gestures.validate_action_parameter(action, value) then
+			Logger.warn(LOG, "The value given for '%s' is not valid.", action)
+			show_error(markup_plain(gestures.get_action_parameter_error(action)))
+			return false
+		end
+		done(value)
+		return true
+	end)
 end
 
 return M

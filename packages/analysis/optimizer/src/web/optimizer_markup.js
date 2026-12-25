@@ -41,7 +41,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 		<figure class="answer-drawing"></figure>
 	</header>
 	<section class="lo-launch subject-teal is-ready" aria-labelledby="lo-run">
-		<button type="button" id="lo-run" class="lo-primary" data-i18n="layout_optimizer.run"></button>
+		<button type="button" id="lo-run" data-geometry-intended="two-looks: the page's one main action is larger than its tools" class="lo-primary" data-i18n="layout_optimizer.run"></button>
 		<button type="button" id="lo-stop" data-i18n="layout_optimizer.stop" disabled hidden></button>
 		<button type="button" id="lo-retry" class="lo-primary" data-i18n="layout_optimizer.retry" hidden></button>
 		<p id="lo-status" class="lo-muted" role="status" aria-live="polite"></p>
@@ -95,7 +95,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 			<h3 id="lo-settings-title" data-i18n="layout_optimizer.settings.title"></h3>
 			<p class="lo-muted" data-i18n="layout_optimizer.settings.help"></p>
 			<ul id="lo-settings-list" class="lo-settings-list"></ul>
-			<button type="button" id="lo-settings-edit" data-i18n="layout_optimizer.settings.edit"></button>
+			<button type="button" id="lo-settings-edit" data-geometry-intended="two-looks: a tool beside the main action" data-i18n="layout_optimizer.settings.edit"></button>
 			<div id="lo-shortcuts-box" class="lo-field lo-shortcuts">
 				<p id="lo-shortcuts-magic" class="lo-muted" hidden></p>
 			</div>

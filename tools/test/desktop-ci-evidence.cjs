@@ -19,6 +19,7 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const qualification = require('../ci/dev-release-qualification.cjs');
 const macRoles = require('../ci/macos-stage-roles.cjs');
+const { partitionRecords, readRecords, recordKeys } = require('./lib/macos-launch-records.cjs');
 const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
 const karabinerContract = require('../diagnostics/hs_karabiner_config_contract.json');
 const { INSTALLED_ENGINE } = require('./lib/installed-macos-engine.cjs');
@@ -532,15 +533,7 @@ function recordGuardianMac(receiptFile, lot, output) {
 }
 
 /** Reads the guardian acceptance records, kept apart from launch records. */
-function readGuardianEvidence(directory) {
-	return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-		const file = path.join(directory, entry.name);
-		if (entry.isDirectory()) return readGuardianEvidence(file);
-		return entry.name === 'guardian-evidence.json'
-			? [JSON.parse(fs.readFileSync(file, 'utf8'))]
-			: [];
-	});
-}
+const readGuardianEvidence = (directory) => readRecords(directory, 'guardian-evidence.json');
 
 /** Requires exactly one admitted guardian acceptance per launch lot of the plan. */
 function verifyGuardianRecords(records, sha, lots) {
@@ -558,13 +551,19 @@ function verifyGuardianRecords(records, sha, lots) {
 }
 
 /** Keeps cold evidence separate from packaged-launch and other native records. */
-function readColdBootstrapEvidence(directory) {
-	return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-		const file = path.join(directory, entry.name);
-		if (entry.isDirectory()) return readColdBootstrapEvidence(file);
-		return entry.name === 'cold-bootstrap-evidence.json'
-			? [JSON.parse(fs.readFileSync(file, 'utf8'))]
-			: [];
+const readColdBootstrapEvidence = (directory) =>
+	readRecords(directory, 'cold-bootstrap-evidence.json');
+
+/** Requires the exact records of some macOS cells, launched from one package. */
+function verifyMacCells(cells, records, sha, qualificationContext, qualificationNow = new Date()) {
+	const keys = recordKeys(cells);
+	if (keys.coldBootstrap.length > 0)
+		verifyColdBootstrapRecords(records.coldBootstrap, sha, keys.coldBootstrap);
+	else assert.deepEqual(records.coldBootstrap, [], 'Unexpected cold bootstrap evidence');
+	verifyGuardianRecords(records.guardian, sha, keys.guardian);
+	verifyLaunches('macos', keys.evidence, records.evidence, sha, {
+		qualificationContext,
+		qualificationNow
 	});
 }
 
@@ -591,38 +590,36 @@ function verify({
 					'e2e-hs',
 					'package-macos',
 					'launch',
-					'tooltip-canvas',
 					'managed-ollama-native',
-					'cold-bootstrap-native'
+					// Apple silicon alone runs these: « Verdict (Apple silicon) » judges
+					// them for a run that publishes nothing.
+					...(release ? ['tooltip-canvas', 'cold-bootstrap-native'] : [])
 				];
 	assert.deepEqual(Object.keys(needs).sort(), jobs.sort(), 'Mandatory jobs differ');
 	for (const job of jobs) assert.equal(needs[job].result, 'success', `${job} did not succeed`);
 	assert.match(sha, /^[a-f0-9]{40}$/, 'Invalid commit');
+	if (platform === 'windows')
+		return verifyLaunches(platform, ['windows-latest/startup'], evidence, sha, {});
 	// The test-build plan owns which runner launches each scenario and which
-	// cells receive the cold bootstrap; both sets must be met exactly.
-	const cells = platform === 'macos' ? macRoles.testbuildCells(scenarios, release) : [];
-	if (platform === 'macos')
-		verifyColdBootstrapRecords(
-			coldBootstrap,
-			sha,
-			cells.filter(macRoles.receivesColdBootstrap).map((cell) => cell.runner)
-		);
-	if (platform === 'macos')
-		verifyGuardianRecords(
-			guardian,
-			sha,
-			cells
-				.filter((cell) => cell.role === 'launch')
-				.map((cell) => `${cell.runner}/${cell.scenario}`)
-		);
-	const expected =
-		platform === 'windows'
-			? ['windows-latest/startup']
-			: cells
-					.filter((cell) => cell.role === 'launch')
-					.flatMap((cell) =>
-						macRoles.lotScenarios(cell.scenario).map((scenario) => `${cell.runner}/${scenario}`)
-					);
+	// cells receive the cold bootstrap; both sets must be met exactly. What the
+	// Apple silicon cells beside the stage left in time is not this verdict's.
+	const { others: records } = partitionRecords(macRoles.appleLaunches(scenarios, release), {
+		evidence,
+		coldBootstrap,
+		guardian
+	});
+	const cells = macRoles.testbuildCells(scenarios, release);
+	verifyMacCells(cells, records, sha, qualificationContext, qualificationNow);
+}
+
+/** Requires exactly the expected launch records, all from one package. */
+function verifyLaunches(
+	platform,
+	expected,
+	evidence,
+	sha,
+	{ qualificationContext = null, qualificationNow }
+) {
 	assert.ok(expected.length > 0, 'No expected launch scenarios');
 	assert.deepEqual(
 		evidence.map((record) => `${record.runner}/${record.scenario}`).sort(),
@@ -754,14 +751,8 @@ function recordWindowsUpgrade(resultFile, archive, output) {
 	fs.writeFileSync(output, JSON.stringify({ ...existing, compiled_upgrade: summary }) + '\n');
 }
 
-/** Reads records without merging identically named files from matrix artifacts. */
-function readEvidence(directory) {
-	return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-		const file = path.join(directory, entry.name);
-		if (entry.isDirectory()) return readEvidence(file);
-		return entry.name === 'evidence.json' ? [JSON.parse(fs.readFileSync(file, 'utf8'))] : [];
-	});
-}
+/** Reads the launch records. */
+const readEvidence = (directory) => readRecords(directory, 'evidence.json');
 
 /** Writes the macOS observation with its commit, runner and downloaded archive. */
 function recordMac(
@@ -876,6 +867,7 @@ if (require.main === module) {
 
 module.exports = {
 	verify,
+	verifyMacCells,
 	verifyWindowsStartup,
 	readEvidence,
 	recordMac,

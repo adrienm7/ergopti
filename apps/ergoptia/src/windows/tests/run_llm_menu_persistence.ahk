@@ -16,7 +16,7 @@ global _LogsDir := _ConfigDir . "logs\"
 #Include ../core/logger/engine/wall_clock.ahk
 #Include ../_generated/config_keys.ahk
 #Include ../_generated/app_dirs.ahk
-#Include ../apps/engine/folders.ahk
+#Include ../core/fs/engine/app_folders.ahk
 #Include ../settings/engine/migration/legacy_folder_migration.ahk
 #Include ../core/logger/engine/logger.ahk
 #Include ../core/crypto/crypto.ahk

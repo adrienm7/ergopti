@@ -26,7 +26,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { expand: repoExpand } = require('#paths');
+const { expand: repoExpand, rel } = require('#paths');
 const Features = require('./lib/change-features.cjs');
 
 const APP = Features.APP_ROOT;
@@ -206,6 +206,31 @@ for (const [gate, driver] of Object.entries(DRIVER_OF)) {
 // The recommended navigation layer belongs to layouts, and the Linux tap-hold
 // manager's tests read it through two helpers: its change once reached dev with
 // six of them red, unseen before CI (2026-12-23).
+// A driver's suite reads tooling too: the replay's Lua test reads the macOS lane's
+// workflow, and only CI ran it (run 51466833904). A mere comment selects nothing.
+const laneScope = selectGates([rel('github.workflows', 'ci-macos.yml')]);
+assert.ok(
+	laneScope.get('hs')?.files.some((file) => file.endsWith('/test_e2e_exercises_real_dispatch.lua')),
+	'a lane edit runs the Lua test that reads it'
+);
+assert.ok(!laneScope.has('ahk-suite') && !laneScope.has('linux'), 'no other suite reads it');
+assert.ok(
+	!selectGates([rel('tools.test', 'run-ahk-wine-suite.cjs')]).has('ahk-suite'),
+	'named in comments'
+);
+
+// A test that lists folders names no file: the CapsWord single-source test was red on
+// dev for this very file, after a gate that had not picked it (run 51471683187).
+const sequenceScope = selectGates([`${APP}/linux/shortcuts/engine/sequences.lua`]);
+assert.ok(
+	sequenceScope
+		.get('linux')
+		.files.includes(
+			`${APP}/linux/tests/meta/architecture/test_caps_word_auto_off_single_source.lua`
+		),
+	'a driver source runs the tests that scan its folders'
+);
+
 const layerScope = selectGates([`${APP}/_shared/layouts/data/layers.recommended.toml`]);
 check(
 	layerScope

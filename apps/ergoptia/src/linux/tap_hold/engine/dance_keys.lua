@@ -145,17 +145,18 @@ function M.build(self, options, roll_keys)
 	local names = dance_field_names(options)
 	if not names or type(options.keys) ~= "table" then return nil end
 	local dances = nil
-	local function add(key_id, code, config, binding)
+	local function add(key_id, code, config, binding, typing)
 		if not code or type(config) ~= "table" or config.enabled == false then return end
 		local dance = dance_of(self, names, key_id, config, roll_keys[key_id] == true, code, binding)
 		if dance then
+			dance.native_under_modifier = typing == true or self.ops.NATIVE_UNDER_MODIFIER[self.ops.native(code)] == true
 			dances = dances or {}
 			dances[code] = dance
 		end
 	end
 	for key_id, config in pairs(options.keys) do add(key_id, self.ops.KEY_CODES[key_id], config, "tap_hold__" .. key_id) end
 	for id, codes in pairs(self.keyboards or {}) do
-		for key_id, own in pairs(options.keyboards[id]) do add(key_id, codes[self.ops.KEY_CODES[key_id]], own.config, own.binding) end
+		for key_id, own in pairs(options.keyboards[id].keys) do add(key_id, codes[own.evdev], own.config, own.binding, own.typing) end
 	end
 	return dances
 end
@@ -337,7 +338,7 @@ end
 function M.takes(self, dance, value)
 	if dance.machine:key_down() then return true end
 	return value == DOWN and self.layer_depth == 0
-		and not (self.ops.NATIVE_UNDER_MODIFIER[self.ops.native(dance.code)] and self.ops.modifier_held(self))
+		and not (dance.native_under_modifier and self.ops.modifier_held(self))
 end
 
 --- The active dance's due decisions, a click under it first.

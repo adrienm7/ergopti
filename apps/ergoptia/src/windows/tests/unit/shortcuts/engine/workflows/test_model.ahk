@@ -174,12 +174,12 @@ _TWFM_Digest() {
 		Map("kind", "if", "condition", Map(), "then", [Map("kind", "shell", "command", "echo b")],
 			"else", [Map("kind", "repeat", "count", 1, "steps", [Map("kind", "shell", "command", "echo c")])])])
 	; SHA-256 of "wf_1\0echo a\0echo b\0echo c", computed outside AutoHotkey.
-	Digest := WorkflowShellDigest(Workflow)
+	Digest := WorkflowShellDigest(Workflow, _TWFM_Catalogue())
 	AssertEqual("bea4b172dfa73a360d70b89882babf4ed45a0bde2773489e4dfc8366658a71c7", Digest,
 		"the shell digest covers the id and every command in order, NUL-separated")
 	Workflow["steps"][1]["command"] := "echo A"
-	AssertTrue(WorkflowShellDigest(Workflow) != Digest, "an edited command needs a new approval")
-	AssertEqual("", WorkflowShellDigest(Map("id", "wf_1", "steps", [Map("kind", "wait", "duration_ms", 1)])),
+	AssertTrue(WorkflowShellDigest(Workflow, _TWFM_Catalogue()) != Digest, "an edited command needs a new approval")
+	AssertEqual("", WorkflowShellDigest(Map("id", "wf_1", "steps", [Map("kind", "wait", "duration_ms", 1)]), _TWFM_Catalogue()),
 		"a workflow without a shell step has no digest")
 }
 Test("workflows: the shell digest covers the id and every command (workflow-model)", _TWFM_Digest)
@@ -194,3 +194,14 @@ _TWFM_LosslessDecode() {
 		"the workflow writer round-trips a lossless document")
 }
 Test("workflows: a lossless decode keeps a boolean apart from a number (workflow-model)", _TWFM_LosslessDecode)
+
+_TWFM_DigestVectors() {
+	global JSON_NULL
+	Corpus := _TWFM_Shared("tests\corpus\workflows\validation_vectors.json", true)
+	for Row in Corpus["digests"] {
+		Expected := IsObject(Row["digest"]) && Row["digest"] == JSON_NULL ? "" : Row["digest"]
+		AssertEqual(Expected, WorkflowShellDigest(Row["workflow"], _TWFM_Catalogue()), Row["id"])
+	}
+	AssertEqual(3, Corpus["digests"].Length)
+}
+Test("workflows: the digest covers the programs of action steps too (workflow-parameters)", _TWFM_DigestVectors)

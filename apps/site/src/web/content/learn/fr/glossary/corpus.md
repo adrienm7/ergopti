@@ -2,7 +2,7 @@
 type: term
 slug: corpus
 locale: fr
-translates: 'b2c237b25a79'
+translates: '8ace230761f0'
 title: Corpus
 term: Corpus
 aliases: [corpus de texte, texte de référence, text corpus, corpora]
@@ -11,7 +11,7 @@ description: Ce qu’est un corpus dans l’analyse des dispositions de clavier,
 ---
 
 En linguistique, un corpus est un ensemble de données sur la langue. Un
-[analyseur](term:layout-analyser) de dispositions le réduit à un compte des
+[analyseur](term:layout-analyzer) de dispositions le réduit à un compte des
 caractères, des [bigrammes](term:bigram) et des [trigrammes](term:trigram), les
 suites de deux et de trois touches. Il se demande ensuite comment une
 disposition les taperait.

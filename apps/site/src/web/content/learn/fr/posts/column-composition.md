@@ -2,7 +2,7 @@
 type: post
 slug: column-composition
 locale: fr
-translates: '5baf3821c25d'
+translates: '460de79f1daa'
 title: 'Composer les colonnes : penser par doigt plutôt que par touche'
 summary: Avant de placer la moindre lettre, certains concepteurs choisissent celles qui partageront un doigt. Le coût d’une colonne est la somme de ses paires de lettres. Recurva et Gallium sont nées ainsi en anglais. En français, des paires comme ou, ai, ou é avec e donneraient des colonnes très différentes.
 description: Comment Recurva et Gallium choisissent les lettres qui partagent un doigt, avec un tableau de paires, et ce que ce tableau donnerait en français.

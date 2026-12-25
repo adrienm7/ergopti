@@ -41,6 +41,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local EvdevCodes = require("platform.input.evdev_codes")
+local TableUtil = require("core.text.engine.table_util")
 
 local LOG = "gestures.combo_emitter"
 
@@ -180,6 +181,7 @@ local KEYSYM_TO_CODE = {
 	XF86AudioNext         = 163, -- KEY_NEXTSONG
 	XF86AudioPlay         = 164, -- KEY_PLAYPAUSE
 	XF86AudioPrev         = 165, -- KEY_PREVIOUSSONG
+	XF86AudioStop         = 166, -- KEY_STOPCD
 	XF86MonBrightnessDown = 224, -- KEY_BRIGHTNESSDOWN
 	XF86MonBrightnessUp   = 225, -- KEY_BRIGHTNESSUP
 	-- The key every Linux desktop binds to its own screenshot tool, which is
@@ -449,6 +451,14 @@ function M.press_codes(mods, keys, label, publication)
 	if not settle() then return false, outcome("custody_unresolved") end
 	Logger.debug(LOG, "Emitted '%s' (%d modifier(s), %d key(s)).", name, #owned_mods, #keys)
 	return true, outcome("emitted")
+end
+
+--- Every modifier code of the daemon's device, and every code a hold keeps down.
+--- @return table Sorted evdev keycodes.
+function M.modifier_codes()
+	local codes = held_modifier_codes()
+	for code in pairs(EvdevCodes.MODIFIER_OF) do codes[code] = true end
+	return TableUtil.sorted_keys(codes)
 end
 
 return M

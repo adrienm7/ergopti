@@ -7,8 +7,8 @@
 --- messages go to the shared editor host
 --- (_shared/shortcuts/engine/workflows/editor_host.lua) with the Linux ports:
 --- the page push through the webview manager, the native file dialogs for an
---- import and an export, and the parameterless actions of the gesture
---- catalogue for the « Ergopti action » step.
+--- import and an export, and the runnable actions of the gesture catalogue for
+--- the « Ergopti action » step, whose value the prompt of a binding asks.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One host per open page: a message of a page the manager no longer shows
@@ -52,14 +52,14 @@ local function dependency(state, field, module_name)
 	return ok and type(module) == "table" and module or nil
 end
 
---- The parameterless, runnable action ids of the Linux catalogue.
+--- The runnable action ids of the Linux catalogue.
 --- @param state table
 --- @return table
 local function action_ids(state)
 	local gestures = dependency(state, "gestures", "gestures.engine.manager")
 	local ids = {}
 	for _, id in ipairs(gestures.get_action_names()) do
-		if gestures.get_action_parameter_spec(id) == nil and gestures.is_runnable(id) then ids[#ids + 1] = id end
+		if gestures.is_runnable(id) then ids[#ids + 1] = id end
 	end
 	return ids
 end
@@ -101,6 +101,13 @@ local function host_for(state)
 		end,
 		translate = function(key) return i18n.get(key) end,
 		action_ids = function() return action_ids(state) end,
+		parameter_kind = function(id)
+			return dependency(state, "gestures", "gestures.engine.manager").get_action_parameter_spec(id)
+		end,
+		pick_parameter = function(id, value, done)
+			require("shortcuts.ui.user_action_editor").ask_step(dependency(state, "gestures", "gestures.engine.manager"), id, value,
+				require("menu.ui.builder.dialogs").show_error, done)
+		end,
 		menu_items = function() return require("menu.ui.command").rows() end,
 		save_path = function(default_name) return pick_file(state, true, default_name, "*.json") end,
 		open_path = function(kind) return pick_file(state, false, nil, kind == "png" and "*.png" or "*.json") end,

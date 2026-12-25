@@ -33,6 +33,7 @@
 		.statement {
 			display: grid;
 			gap: 2.5rem;
+			grid-template-columns: minmax(0, auto);
 			justify-content: center;
 			padding-block-end: var(--band);
 		}
@@ -40,8 +41,14 @@
 		section {
 			display: grid;
 			gap: 0.75rem;
+			grid-template-columns: minmax(0, 1fr);
 			justify-items: start;
 			max-inline-size: 38rem;
+		}
+
+		/* A word longer than the column breaks instead of widening it. */
+		p {
+			max-inline-size: 100%;
 		}
 
 		h2 {

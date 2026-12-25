@@ -31,7 +31,7 @@ last_reviewed: 2026-12-21
 ---
 
 Fingers are not equally strong or agile. A layout that sends many frequent
-letters to the pinkies asks more of them than a layout that favours the index
+letters to the pinkies asks more of them than a layout that favors the index
 and middle fingers. Finger load shows that split, often as a bar chart or a
 heatmap of the keys.
 
@@ -39,13 +39,13 @@ Most tools agree on the idea and differ on the target. Carpalx lists "limited
 use of weak fingers, like pinky and ring finger" among the properties of a good
 layout. The Keyboard Layout Optimizer's "finger balance" asks whether each
 finger is suitably loaded, pinkies less than index fingers. Oxeylyzer has a
-"max finger use" soft cap. The Ergo-L analyser asks for a load that is "well
+"max finger use" soft cap. The Ergo-L analyzer asks for a load that is "well
 spread" and spares the pinkies.
 
 The load depends on the [corpus](term:corpus): the same layout gives other
 shares on English and on French text.
 
-Ergopti's analyser reports each finger's share of every press, thumbs and held
+Ergopti's analyzer reports each finger's share of every press, thumbs and held
 modifiers included, and each finger's share of the non-thumb presses. The
 second is compared with an ideal load in
 [finger imbalance](term:finger-imbalance). See also

@@ -23,6 +23,7 @@
 local Json = require("core.text.engine.json")
 local Logger = require("core.logger.engine.shim")
 local Model = require("shortcuts.engine.workflows.model")
+local Approval = require("shortcuts.engine.workflows.approval")
 local Base64 = require("core.lifecycle.engine.compat.base64")
 local NativePath = require("core.fs.engine.native_path")
 
@@ -64,6 +65,11 @@ local EDITOR_KEYS = {
 	"add",
 	"optional",
 	"none",
+	"choose_value",
+	"no_value",
+	"value_missing",
+	"program_path",
+	"program_arguments",
 	"placeholder_hint",
 	"image_alt",
 	"remove_image",
@@ -126,7 +132,10 @@ M.EXPORT_FILE_NAME = "workflows.json"
 ---   workflows = the driver's workflow module (Owner.driver_module),
 ---   push = function(fn_name, payload): calls window[fn_name](payload) in the page,
 ---   translate = function(key) -> string: the active locale,
----   action_ids = function() -> array of the parameterless action ids the « Ergopti action » step offers,
+---   action_ids = function() -> array of the action ids the « Ergopti action » step offers,
+---   parameter_kind = function(action_id) -> string|nil: the kind of value the action takes,
+---   pick_parameter = function(action_id, value, done): asks for the action's value with the prompt of a
+---     binding, starting from value ("" for none), and calls done(value) unless the user cancels,
 ---   menu_items = function() -> array of { value, label, type }: the tray rows a « menu command » step
 ---     offers, by menu path (menu/engine/item_ref.lua flatten),
 ---   save_path = function(default_name) -> string|nil: a file the user picks to write,
@@ -138,7 +147,7 @@ M.EXPORT_FILE_NAME = "workflows.json"
 function M.new(ports)
 	assert(type(ports) == "table" and type(ports.workflows) == "table" and type(ports.push) == "function",
 		"a workflow editor host needs the workflow module and a push port")
-	for _, name in ipairs({ "translate", "action_ids", "menu_items", "save_path", "open_path", "read_file", "write_file",
+	for _, name in ipairs({ "translate", "action_ids", "parameter_kind", "pick_parameter", "menu_items", "save_path", "open_path", "read_file", "write_file",
 		"close" }) do
 		assert(type(ports[name]) == "function", "a workflow editor host needs the port " .. name)
 	end
@@ -153,7 +162,7 @@ function M.new(ports)
 	local function approved_map(doc)
 		local map = {}
 		for _, workflow in ipairs(doc.workflows or {}) do
-			local digest = Model.shell_digest(workflow)
+			local digest = Approval.digest(workflow, owner.catalogue())
 			map[workflow.id] = digest ~= nil and store.approval(workflow.id) == digest
 		end
 		return map
@@ -166,11 +175,12 @@ function M.new(ports)
 		return nil
 	end
 
-	-- Each offered action with its catalogue label (sg_actions.<id>).
+	-- Each offered action with its catalogue label (sg_actions.<id>) and the kind
+	-- of value it takes, if any.
 	local function action_choices()
 		local choices = {}
 		for index, id in ipairs(ports.action_ids()) do
-			choices[index] = { id = id, label = ports.translate("sg_actions." .. id) }
+			choices[index] = { id = id, label = ports.translate("sg_actions." .. id), parameter = ports.parameter_kind(id) }
 		end
 		return choices
 	end
@@ -192,7 +202,7 @@ function M.new(ports)
 		ports.push("initData", {
 			strings = strings(catalogue), catalogue = catalogue, vocabulary = owner.context().vocabulary,
 			timings = { wait_max_ms = runner_timeouts.wait_max_ms }, actions = action_choices(),
-			menu_items = Json.array(ports.menu_items()),
+			menu_items = Json.array(ports.menu_items()), executable_syntax = "posix",
 			doc = doc or { schema_version = catalogue.schema_version, workflows = Json.array({}) },
 			approved = doc and approved_map(doc) or {},
 		})
@@ -248,10 +258,10 @@ function M.new(ports)
 
 	local function approve(doc, id)
 		local workflow = find(doc, id)
-		local digest = workflow and Model.shell_digest(workflow)
+		local digest = workflow and Approval.digest(workflow, owner.catalogue())
 		if not digest then return end
 		store.approve(id, digest)
-		Logger.info(LOG, "The user approved the shell commands of workflow %s.", id)
+		Logger.info(LOG, "The user approved the commands and programs of workflow %s.", id)
 		ports.push("onSaved", { ok = true, approved = approved_map(doc) })
 	end
 
@@ -276,7 +286,7 @@ function M.new(ports)
 		local result = Model.validate_file(doc, owner.catalogue(), owner.context())
 		if not result.ok then return ports.push("onImported", { ok = false, reason = result.reason, path = result.path }) end
 		for _, workflow in ipairs(doc.workflows) do workflow.origin = "import" end
-		Logger.info(LOG, "Imported %d workflow(s); their shell steps wait for an approval.", #doc.workflows)
+		Logger.info(LOG, "Imported %d workflow(s); their commands and programs wait for an approval.", #doc.workflows)
 		ports.push("onImported", { ok = true, workflows = doc.workflows })
 	end
 
@@ -296,6 +306,19 @@ function M.new(ports)
 		end
 		local name = (NativePath.basename(path) or "image"):gsub("%.[Pp][Nn][Gg]$", "")
 		ports.push("onImagePicked", { ok = true, name = name, data = encoded })
+	end
+
+	--- Asks for the value of an action step.
+	--- @param action_id any The action the page's step runs.
+	--- @param value any The step's value, "" when it has none.
+	local function pick_parameter(action_id, value)
+		if type(action_id) ~= "string" or type(value) ~= "string" or ports.parameter_kind(action_id) == nil then
+			Logger.warn(LOG, "The workflow editor asked for a value no action takes.")
+			return
+		end
+		ports.pick_parameter(action_id, value, function(picked)
+			ports.push("onParameterPicked", { target = action_id, value = picked })
+		end)
 	end
 
 	--- Waits for the next workflow the user creates in this window, to bind it
@@ -327,6 +350,7 @@ function M.new(ports)
 		if action == "export" then return export(message.doc) end
 		if action == "import" then return import() end
 		if action == "pick_image" then return pick_image() end
+		if action == "pick_parameter" then return pick_parameter(message.target, message.value) end
 		if action == "close" then owner.abort_all(); return ports.close() end
 		Logger.warn(LOG, "The workflow editor sent an unknown action '%s'.", action)
 	end

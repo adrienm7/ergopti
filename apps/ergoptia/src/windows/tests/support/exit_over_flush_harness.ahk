@@ -90,6 +90,9 @@ ExitKeysServeAgain(*) {
 ExitKeysMustServeFirst(*) {
 	return false
 }
+_LifecycleReloadMayInterruptKey(*) {
+	return false
+}
 ExitKeyRelease(*) {
 	Suspend(true)
 	return true

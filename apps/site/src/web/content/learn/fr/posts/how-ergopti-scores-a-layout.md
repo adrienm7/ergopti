@@ -2,7 +2,7 @@
 type: post
 slug: how-ergopti-scores-a-layout
 locale: fr
-translates: '8b5f93624abb'
+translates: '0c7e46a71fe5'
 title: Comment Ergopti note une disposition de clavier
 summary: Ergopti réunit de nombreuses mesures dans un seul score. Chacune ajoute ou retire des points, selon un poids réglable, et certains coûts augmentent avec la pénibilité du mouvement. Une disposition incapable de taper toutes les lettres est classée dernière. Le score devient ensuite une note, où QWERTY vaut 100.
 description: 'Le score des dispositions dans Ergopti : contributions pondérées, barèmes, poids d’accès, dispositions incomplètes et note où QWERTY vaut 100.'
@@ -15,7 +15,7 @@ keywords:
   - score ergopti
 ---
 
-Un [analyseur de dispositions](term:layout-analyser) mesure des dizaines de
+Un [analyseur de dispositions](term:layout-analyzer) mesure des dizaines de
 choses. Il y a les [bigrammes de même doigt](term:same-finger-bigram) (SFB),
 c’est-à-dire deux touches de suite tapées par un même doigt. Il y a aussi les
 [roulements](term:roll), les [redirections](term:redirect), la [charge des

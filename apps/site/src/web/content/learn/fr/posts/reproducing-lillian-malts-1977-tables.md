@@ -2,7 +2,7 @@
 type: post
 slug: reproducing-lillian-malts-1977-tables
 locale: fr
-translates: '67939c5e70c9'
+translates: 'ed1e08f7ca1f'
 title: Reproduire les tableaux de Lillian Malt, publiés en 1977
 summary: En 1977, Lillian Malt a publié des tableaux qui comparent QWERTY, Dvorak et Maltron sur un grand corpus anglais bien identifié. C’est une des rares références extérieures pour vérifier un analyseur. Ce billet lit ces tableaux, explique ce qu’ils comptent et montre où nos chiffres peuvent ou non s’en approcher.
 description: Les tableaux de Lillian Malt sur la rangée de repos et les paires de même doigt de QWERTY, Dvorak et Maltron (1977), et comment les reproduire.
@@ -20,7 +20,7 @@ La plupart des statistiques de dispositions que l’on trouve en ligne viennent 
 outil, d’un texte et d’un réglage que personne n’a notés. L’article de Lillian Malt,
 en 1977, fait exception : il nomme son corpus, donne ses comptes et compare trois
 dispositions côte à côte. Près de cinquante ans plus tard, ses tableaux restent l’une
-des rares références extérieures qu’un [analyseur](term:layout-analyser) peut essayer
+des rares références extérieures qu’un [analyseur](term:layout-analyzer) peut essayer
 de retrouver. Voici ce qu’ils disent, et ce qu’il faut pour les reproduire.
 
 ## L’article et son corpus
@@ -195,5 +195,5 @@ alternance ?](post:rolls-or-alternation).
 - QWERTY et Dvorak offrent la vérification la plus nette d’un analyseur face à ces
   tableaux.
 - Un chiffre reproduit valide l’analyseur, et non la disposition. Le billet [Comment
-  nous testons un analyseur de dispositions](post:testing-a-layout-analyser) en dit plus
+  nous testons un analyseur de dispositions](post:testing-a-layout-analyzer) en dit plus
   sur la vérification des outils.

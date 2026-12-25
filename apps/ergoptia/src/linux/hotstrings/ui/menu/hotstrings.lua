@@ -17,6 +17,7 @@ local Logger = require("core.logger.engine.shim")
 local Extensions = require("hotstrings.engine.extensions")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local PersonalFileMenu = require("menu.engine.personal_files")
+local RowEntries = require("menu.engine.rows.row_entries")
 local Languages = require("hotstrings.engine.languages")
 local LocaleTable = require("_generated.locale_table")
 local MagicKey = require("hotstrings.engine.magic_key")
@@ -395,7 +396,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					local section_checked = config.is_section_checked
 						and config.is_section_checked(id, name)
 						or (config.is_section_enabled and config.is_section_enabled(id, name))
-					sub[#sub + 1] = {
+					sub[#sub + 1] = RowEntries.switch({
 						-- The count is the point of the row: a section with three entries
 						-- and one with nine hundred are the same line without it.
 						label    = string.format("%s (%d)", section_label(name, section), section and section.count or 0),
@@ -420,7 +421,7 @@ local function _manifest_hotstring_rows(ctx, config)
 							SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
 							return false
 						end,
-					}
+					}, name)
 				end
 				::continue_section::
 			end
@@ -484,7 +485,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			})
 		end
 
-		return {
+		return RowEntries.mark({
 			-- The ACTIVE count, not the file's total. A user reads this figure as
 			-- "what is firing right now" and checks a disable by watching it fall;
 			-- it never moved, so a fully disabled Autocorrection went on advertising
@@ -496,7 +497,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- composed tray root admits a closed import table.
 			checked = on == true and active_count(id, category) > 0,
 			submenu = rendered,
-		}
+		}, id)
 	end
 
 	--- Kept as the name the callers below already use.
@@ -565,7 +566,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					hotstring_language_name = function() return language_label(pack.locale) end,
 					hotstring_language_count = function() return string.format("%d", total) end,
 				}, { hotstring_language_children = items })
-				for _, row in ipairs(parents or {}) do rows[#rows + 1] = row end
+				for _, row in ipairs(parents or {}) do rows[#rows + 1] = RowEntries.mark(row, pack.id) end
 			end
 		end
 		return rows
@@ -865,7 +866,7 @@ local function _manifest_hotstring_rows(ctx, config)
 						and Terminators.terminator_is_consumed(first_char) then
 						label = label .. " " .. i18n_safe("menu.hotstrings.consumed_suffix")
 					end
-					sub[#sub + 1] = {
+					sub[#sub + 1] = RowEntries.switch({
 						label   = label,
 						checked = Terminators.is_terminator_enabled(key) and true or false,
 						action      = function()
@@ -876,7 +877,7 @@ local function _manifest_hotstring_rows(ctx, config)
 									Terminators.is_terminator_enabled(key))
 							end
 						end,
-					}
+					}, key)
 					if def.custom then
 						local delete_row = ManifestMenu.command_row("word_expander_custom_menu", require("settings.engine.keys").COMMAND.WORD_EXPANDER_DELETE, {
 							[require("settings.engine.keys").COMMAND.WORD_EXPANDER_DELETE] = function()
@@ -885,7 +886,7 @@ local function _manifest_hotstring_rows(ctx, config)
 								return commit(saved) == true
 							end,
 						}, { ["word_expanders_ready"] = word_expanders_ready })
-						if delete_row then sub[#sub + 1] = delete_row end
+						if delete_row then sub[#sub + 1] = RowEntries.mark(delete_row, key) end
 					end
 				end
 			end
@@ -1138,7 +1139,8 @@ local function _manifest_hotstring_rows(ctx, config)
 			return require("dictionary.engine.menu_rows").rows({
 				t = i18n_safe,
 				available = require("dictionary.engine").available_languages(
-					require("core.fs.engine.paths").shared("dictionary/data")),
+					require("core.fs.engine.paths").shared("dictionary/data"),
+					require("core.fs.adapters.file_system").read),
 				languages = settings.languages,
 				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
 				app = require("layouts.engine.emulation.game_keys").app_key("linux", front), app_name = front,

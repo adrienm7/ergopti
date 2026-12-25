@@ -120,7 +120,7 @@ function M.new(ports)
 		if op == "mouse_click" then
 			return ports.mouse_click(effect.x, effect.y, effect.button or "left", effect.count or 1, plain(finish))
 		end
-		if op == "run_action" then return ports.run_action(effect.action, plain(finish)) end
+		if op == "run_action" then return ports.run_action(effect.action, effect.parameter, plain(finish)) end
 		if op == "menu_command" then
 			return ports.menu_command(M.menu_reference(effect), function(ran)
 				if ran then finish({ ok = true }) else finish({ ok = false, reason = RUN_REASON.menu_item_refused }) end

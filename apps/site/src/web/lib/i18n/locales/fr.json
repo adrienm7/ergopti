@@ -422,7 +422,217 @@
 			"kicker": "Articles",
 			"lead": "Les questions que tout le monde pose d’abord."
 		},
-		"glossary_title": "Chaque mot, expliqué."
+		"glossary_title": "Chaque mot, expliqué.",
+		"figures": {
+			"key": "Touche",
+			"presses": "Part de toutes les frappes",
+			"space": "Barre d’espace",
+			"shift": "Maj",
+			"layouts": {
+				"azerty": "l’AZERTY français",
+				"qwerty": "le QWERTY américain",
+				"dvorak": "Dvorak",
+				"ergopti": "Ergopti",
+				"bepo": "le bépo",
+				"colemak": "Colemak",
+				"colemak_dh": "Colemak-DH",
+				"ergol": "Ergo-L"
+			},
+			"corpora": {
+				"fr_wikipedia_1m": "un million de phrases de Wikipédia en français",
+				"en_wikipedia_1m": "un million de phrases de Wikipédia en anglais"
+			},
+			"key_use": {
+				"label": "Clavier avec {layout}, chaque touche colorée selon son usage",
+				"caption": "Usage des touches avec {layout}, pour écrire {text}. Plus une touche est colorée, plus elle sert. Les {count} premières reçoivent {share} des frappes.",
+				"table": "Les touches les plus tapées avec {layout}"
+			},
+			"changes": {
+				"label": "Clavier dont les lettres suivent {printed}. En couleur, celles qui changent quand l’ordinateur suit {active}",
+				"caption": "Les lettres du clavier suivent {printed}, l’ordinateur suit {active}. Les touches colorées écrivent une autre lettre, notée dans leur coin : {keys}."
+			},
+			"pair": "Paire",
+			"pair_share": "Part de toutes les paires de touches",
+			"same_finger": {
+				"label": "Clavier avec {layout}, avec en couleur les lettres des paires de même doigt les plus fréquentes : {pairs}",
+				"caption": "Avec {layout}, les lettres colorées forment les paires de même doigt les plus fréquentes : {pairs}.",
+				"table": "Les paires de même doigt les plus fréquentes avec {layout}"
+			},
+			"vowels": {
+				"label": "Clavier avec {layout}, avec les voyelles en couleur. Main gauche : {left}. Main droite : {right}.",
+				"caption": "Les voyelles avec {layout}. Main gauche : {left}. Main droite : {right}.",
+				"none": "aucune"
+			},
+			"fingers": {
+				"label": "Clavier avec {layout}, chaque touche ayant la couleur du doigt qui la tape",
+				"caption": "Le doigté avec {layout}. Chaque couleur désigne un doigt ; les pouces se partagent la barre d’espace.",
+				"table": "Les touches de chaque doigt avec {layout}",
+				"finger": "Doigt",
+				"rest": "Touche de repos",
+				"others": "Tape aussi"
+			},
+			"letters": {
+				"table": "Sur {layouts}, part de celles qui placent la lettre sous un doigt au repos",
+				"letter": "Lettre",
+				"resting": "Dispositions",
+				"sets": {
+					"en": "{count} dispositions pour l’anglais",
+					"fr": "{count} dispositions pour le français"
+				}
+			},
+			"names": {
+				"qwerty": "QWERTY",
+				"azerty": "AZERTY",
+				"qwertz": "QWERTZ",
+				"bepo": "Bépo",
+				"dvorak": "Dvorak",
+				"colemak": "Colemak",
+				"colemak_dh": "Colemak-DH",
+				"ergol": "Ergo-L",
+				"ergopti": "Ergopti",
+				"optimot": "Optimot"
+			},
+			"layout": "Disposition",
+			"letter_keys": {
+				"label": "Clavier avec {layout}, avec les lettres {letters} en couleur",
+				"caption": "La place des lettres {letters} avec {layout}."
+			},
+			"letter_fingers": {
+				"table": "Le doigt qui tape chaque lettre de {letters}"
+			},
+			"same_keys": {
+				"table": "Ce qu’écrivent, avec chaque disposition, les touches {letters} d’un clavier américain",
+				"typed": "Les quatre mêmes touches"
+			},
+			"alphabet": {
+				"label": "Clavier dont les lettres suivent l’ordre alphabétique, du A en haut à gauche jusqu’au Z",
+				"caption": "Le clavier de notre essai : {layout}, dont les 26 lettres sont remises dans l’ordre alphabétique, rangée après rangée."
+			},
+			"board": {
+				"iso": {
+					"label": "Clavier ISO, avec en couleur la grande touche Entrée, la touche Maj gauche courte et sa voisine",
+					"caption": "ISO. La touche Entrée est haute, la touche Maj gauche est courte, et une touche de plus la suit."
+				},
+				"ansi": {
+					"label": "Clavier ANSI, avec en couleur la touche Entrée plate, la longue touche Maj gauche et la touche au-dessus d’Entrée",
+					"caption": "ANSI. La touche Entrée est plate, la touche Maj gauche est longue, et une touche large surmonte Entrée."
+				},
+				"jis": {
+					"label": "Clavier JIS, avec en couleur la grande touche Entrée et les quatre touches propres aux claviers japonais",
+					"caption": "JIS. La barre d’espace est courte, avec de chaque côté une touche pour convertir le japonais. Deux autres touches précèdent Retour arrière et la touche Maj droite."
+				}
+			}
+		},
+		"demos": {
+			"press": "{key} ({finger})",
+			"move": "{keys} ({name})",
+			"word": {
+				"label": "Clavier {layout}, avec les touches de « {text} » numérotées dans l’ordre",
+				"caption": "« {text} » avec {layout} : {fingers}. Ce que l’analyseur y compte : {moves}."
+			},
+			"layout": {
+				"label": "{layout}, chaque touche ayant la couleur du doigt qui la tape",
+				"caption_usual": "{layout}. Chaque couleur désigne le doigt qui tape la touche ; les huit doigts se posent sur {keys}.",
+				"caption_moved": "{layout}. Chaque couleur désigne le doigt qui tape la touche."
+			},
+			"home": {
+				"label": "Clavier {layout}, avec les huit touches de repos marquées : {keys}",
+				"caption": "Les huit doigts se posent, avec {layout}, sur {keys}."
+			},
+			"layers": {
+				"altgr": "AltGr"
+			},
+			"layer": {
+				"label": "Clavier {layout} avec {layer} maintenue",
+				"caption": "Ce que tapent les touches avec {layout} quand {layer} est maintenue. Une touche vide ne tape rien."
+			},
+			"dead": {
+				"label": "Clavier {layout} après la touche morte {key} : {letters}",
+				"caption": "Avec {layout}, un appui sur {key}, puis sur une lettre, donne {letters}. La touche morte est marquée."
+			},
+			"measures": {
+				"layout": "Disposition",
+				"caption": "Mesures faites en tapant {text}."
+			},
+			"ngrams": {
+				"share": "Part",
+				"head_1": "Lettre",
+				"head_2": "Paire",
+				"head_3": "Triplet",
+				"caption_1": "Les lettres les plus fréquentes dans {text}",
+				"caption_2": "Les paires de lettres les plus fréquentes dans {text}",
+				"caption_3": "Les triplets de lettres les plus fréquents dans {text}"
+			},
+			"steps": {
+				"press": "Frappe",
+				"writes": "Ce qui s’écrit"
+			},
+			"timeline": {
+				"press": "{key} : enfoncée à {down} ms, relâchée à {up} ms",
+				"caption": "Le trait marque {delay} ms. {result}"
+			},
+			"codes": {
+				"caption": "Une seule touche, celle qui porte ici le {key}, sous chacun de ses noms",
+				"where": "Où",
+				"name": "Nom ou caractère",
+				"windows": "Windows, code de balayage",
+				"macos": "macOS, code de touche virtuelle",
+				"linux": "Linux (XKB), nom de la touche",
+				"typed": "Caractère avec {layout}"
+			},
+			"files": {
+				"klc": "Windows, fichier KLC : code de balayage, touche virtuelle, Verr. Maj., puis les caractères",
+				"keylayout": "macOS, fichier .keylayout : code de touche virtuelle et caractère",
+				"xkb": "Linux, fichier XKB : nom de la touche et caractères, seule puis avec Maj"
+			},
+			"speed": {
+				"caption": "{characters} caractères tapés en {seconds} secondes",
+				"step": "Étape",
+				"value": "Résultat",
+				"timed": "Caractères comptés, le premier lançant le chronomètre",
+				"per_second": "Caractères par seconde",
+				"words": "Mots par minute, un mot valant {length} caractères"
+			},
+			"boards": {
+				"ansi": "{layout} sur un clavier ANSI",
+				"iso": "{layout} sur un clavier ISO",
+				"ortho_4x12": "{layout} sur un clavier orthogonal de 4 rangées de 12 touches",
+				"split_3x6_3": "{layout} sur un clavier en deux parties, chacune de 3 rangées de 6 touches et 3 touches de pouce"
+			}
+		},
+		"layouts": {
+			"name": "Dispositions de clavier",
+			"title": "Les dispositions de clavier expliquées, une par une",
+			"description": "D’où vient chaque disposition de clavier, son idée, ce qu’elle fait bien, ce qu’elle coûte et les mesures de notre analyseur, à côté de QWERTY ou d’AZERTY.",
+			"heading": "Chaque disposition a son histoire.",
+			"lead": "D’où vient chaque disposition, son idée, ses forces et ses faiblesses.",
+			"all": {
+				"one": "{count} disposition expliquée",
+				"other": "{count} dispositions expliquées"
+			},
+			"compare": "Comparer les dispositions, chiffre par chiffre",
+			"groups": {
+				"french": {
+					"title": "Conçues pour le français.",
+					"lead": "Souvent en pensant aussi à l’anglais."
+				},
+				"english": {
+					"title": "Conçues pour l’anglais.",
+					"lead": "L’anglais d’abord, sans viser les accents du français."
+				}
+			},
+			"measures": {
+				"title": "Ce que mesure notre analyseur",
+				"lead": "Le même texte pour les deux dispositions. L’analyseur et la disposition Ergopti sont de nous, et nous avons choisi les poids de la note.",
+				"on": "Texte : {language}",
+				"name": "Mesure"
+			},
+			"board": {
+				"label": "{layout}, ses rangées de lettres de haut en bas : {rows}",
+				"iso": "Disposition {layout}, chaque touche frappée seule, sur un clavier européen.",
+				"ansi": "Disposition {layout}, chaque touche frappée seule, sur un clavier américain."
+			}
+		}
 	},
 	"layout": {
 		"title": "{@layout} : la disposition pour le français, l’anglais et le code",
@@ -500,8 +710,25 @@
 		"subnav": {
 			"label": "Comparaisons",
 			"layouts": "Dispositions",
+			"analyzers": "Analyseurs",
+			"optimizers": "Optimiseurs",
+			"editors": "Éditeurs",
+			"expanders": "Abréviations",
+			"remappers": "Remappage",
 			"apps": "Applications",
 			"trainers": "Entraînement"
+		},
+		"families": {
+			"kicker": "Les outils aussi",
+			"title": "Pas seulement les dispositions.",
+			"lead": "Les programmes autour du clavier, avec ce que chacun fait bien et ce qui lui manque.",
+			"analyzers": "Ils mesurent une disposition sur un texte.",
+			"optimizers": "Ils cherchent une meilleure disposition.",
+			"editors": "Ils fabriquent une disposition et l’installent.",
+			"expanders": "Ils remplacent une abréviation par un texte entier.",
+			"remappers": "Ils changent ce que fait une touche.",
+			"apps": "Elles remplacent du texte, changent des touches ou automatisent.",
+			"trainers": "Ils apprennent une disposition et entraînent les doigts."
 		},
 		"layouts": {
 			"title": "Dispositions de clavier comparées : bépo, Ergo-L, AZERTY",
@@ -535,6 +762,74 @@
 				"lead": "Nous avons choisi les poids de la note : les mesures méritent donc d’être lues aussi. Le gras marque la meilleure valeur d’une colonne."
 			},
 			"facts_lead": "D’après leurs propres pages, avec le jour où nous les avons lues."
+		},
+		"analyzers": {
+			"title": "Analyseurs de disposition de clavier : le comparatif",
+			"description": "Les outils qui mesurent une disposition de clavier : ce que chacun mesure, ses forces, ses faiblesses, sa dernière modification et lequel choisir.",
+			"heading": "Les outils qui mesurent une disposition.",
+			"lead": "Un analyseur tape un texte sur une disposition et dit ce qu’elle demande aux doigts.",
+			"next": "Les outils qui cherchent une disposition",
+			"files": {
+				"title": "{@layout} dans ces outils.",
+				"lead": "Des fichiers pour KLAnext et les analyseurs bâtis comme lui.",
+				"iso": "Clavier européen (ISO)",
+				"iso_plus": "Clavier européen, avec Entrée et Maj déplacées",
+				"ergodox": "Clavier Ergodox"
+			}
+		},
+		"optimizers": {
+			"title": "Optimiseurs de disposition de clavier : le comparatif",
+			"description": "Les programmes qui cherchent une meilleure disposition de clavier : leur façon de chercher, leurs forces, leurs faiblesses et lequel choisir.",
+			"heading": "Les outils qui cherchent une disposition.",
+			"lead": "Un optimiseur déplace des touches, mesure, et garde ce qui obtient la meilleure note. Il trouve ce que ses mesures récompensent, rien de plus.",
+			"next": "Les outils qui mesurent une disposition"
+		},
+		"editors": {
+			"title": "Créer une disposition de clavier : les éditeurs comparés",
+			"description": "Les logiciels pour créer une disposition de clavier sur Windows, macOS et Linux : ce que chacun fait bien, ce qui lui manque, son prix et son usage.",
+			"heading": "Les logiciels qui créent une disposition.",
+			"lead": "Un éditeur de dispositions dit ce que tape chaque touche, puis écrit le fichier dont le système a besoin.",
+			"ours": "Ouvrir {@lab}",
+			"next": "Les outils qui mesurent une disposition"
+		},
+		"expanders": {
+			"title": "Logiciels d’abréviations : le comparatif",
+			"description": "Les logiciels d’abréviations pour Windows, macOS et Linux : ce que chacun fait bien, ce qui lui manque, son prix et lequel choisir selon l’usage.",
+			"heading": "Les logiciels qui écrivent la suite.",
+			"lead": "Un logiciel d’abréviations remplace quelques lettres par le texte entier.",
+			"ours": "Toutes les abréviations de {@app}",
+			"next": "Toutes les applications pour le clavier"
+		},
+		"remappers": {
+			"title": "Remapper son clavier : Kanata, Karabiner, QMK",
+			"description": "Les outils qui changent l’effet d’une touche sur Windows, macOS et Linux : ce que chacun fait bien, ce qui lui manque et lequel choisir selon l’usage.",
+			"heading": "Les outils qui changent l’effet d’une touche.",
+			"lead": "Certains tournent sur l’ordinateur et acceptent tous les claviers. D’autres vivent dans un clavier programmable.",
+			"ours": "Tout ce que fait {@app}",
+			"next": "Toutes les applications pour le clavier"
+		},
+		"family": {
+			"choose": {
+				"kicker": "En bref",
+				"title": "Lequel pour quel usage.",
+				"lead": "Le premier est le nôtre. Les autres suivent l’ordre alphabétique."
+			},
+			"table_lead": "Un tiret signifie que nous n’avons pas trouvé la réponse, pas que la fonction manque.",
+			"each": {
+				"kicker": "Un par un",
+				"title": "Forces et faiblesses.",
+				"lead": "D’après les pages et le code de chaque outil, avec le jour de lecture. Une erreur ? Elle se signale sur GitHub."
+			},
+			"ours": "Notre outil",
+			"strengths": "Forces",
+			"weaknesses": "Faiblesses",
+			"changed": "dernière modification : {date}",
+			"licences": {
+				"proprietary": "code fermé",
+				"open_source": "code ouvert",
+				"source_available": "code consultable",
+				"public_domain": "domaine public"
+			}
 		},
 		"apps": {
 			"title": "Applications de clavier comparées : Kanata, AutoHotkey, Espanso",
@@ -572,6 +867,7 @@
 			"key_remapping": "Remappe les touches",
 			"layers": "Couches",
 			"tap_hold": "Tap-hold (appui bref ou long)",
+			"home_row_mods": "Tap-hold sur les lettres",
 			"combos_chords": "Combinaisons",
 			"per_application_rules": "Règles par application",
 			"text_expansion": "Abréviations",
@@ -586,7 +882,28 @@
 			"statistics_history": "Statistiques",
 			"accounts_required": "Compte obligatoire",
 			"ads": "Publicité",
-			"multiplayer": "Courses"
+			"multiplayer": "Courses",
+			"in_browser": "Dans le navigateur",
+			"own_text": "Texte personnel",
+			"french_text": "Texte français",
+			"dead_keys": "Touches mortes",
+			"modifier_cost": "Compte Maj",
+			"layout_editing": "Déplacer des touches",
+			"tunable_weights": "Poids modifiables",
+			"single_score": "Note unique",
+			"share_link": "Lien de partage",
+			"desktop_app": "Fenêtre de bureau",
+			"pinned_keys": "Touches fixées",
+			"windows_layout": "Disposition Windows",
+			"macos_layout": "Disposition Mac",
+			"linux_layout": "Disposition Linux",
+			"phone_layout": "Disposition pour téléphone",
+			"palette": "Fenêtre de recherche",
+			"dynamic_variables": "Dates",
+			"fill_in_forms": "Formulaires",
+			"scripts": "Scripts",
+			"case_propagation": "Suit les majuscules",
+			"sync": "Synchronisation"
 		},
 		"os": {
 			"windows": "Windows",
@@ -599,14 +916,102 @@
 			"bsd": "BSD",
 			"freebsd": "FreeBSD",
 			"firmware": "Micrologiciel de clavier",
-			"any": "Tous"
+			"any": "Tous",
+			"service": "Service en ligne"
 		},
 		"honest": {
 			"kicker": "En toute franchise",
 			"title": "Ce que chaque outil fait mieux.",
 			"lead": "L’important est de prendre le bon outil, même si ce n’est pas le nôtre."
 		},
-		"details": "Nos différences, et les sources"
+		"details": "Nos différences, et les sources",
+		"pair": {
+			"kickers": {
+				"choose": "En bref",
+				"uses": "Par usage",
+				"sides": "Points forts, points faibles",
+				"figures": "Les chiffres",
+				"boards": "Les claviers",
+				"story": "L’histoire",
+				"questions": "Questions",
+				"sources": "Sources"
+			},
+			"ours": "{@layout} est notre disposition : son auteur a fait ce site. Les chiffres viennent de notre propre analyseur. Là où l’autre disposition est meilleure, la page le dit.",
+			"choose": "Choisir {name}",
+			"facts": {
+				"title": "En un coup d’œil",
+				"fact": "Critère",
+				"caption": "L’essentiel des deux dispositions ; la meilleure valeur est en gras et en vert"
+			},
+			"uses": {
+				"french": "Écrire en français",
+				"english": "Écrire en anglais",
+				"license": "Licence et code source",
+				"code": "Écrire du code",
+				"learning": "L’apprentissage",
+				"shortcuts": "Les raccourcis",
+				"systems": "Systèmes et prise en charge",
+				"community": "Communauté et histoire"
+			},
+			"strong": "Ce qu’elle fait bien",
+			"weak": "Ce qu’elle fait moins bien",
+			"marks": {
+				"title": "La note sur chaque texte",
+				"text": "Texte",
+				"caption": "La note des deux dispositions sur chaque texte ; la meilleure est en gras et en vert"
+			},
+			"languages": {
+				"fr": "français",
+				"en": "anglais"
+			},
+			"texts": {
+				"fr_wikipedia_1m": "Wikipédia",
+				"fr_news_1m": "Presse",
+				"fr_books_words": "Livres (liste de mots, selon leur fréquence)",
+				"fr_subtitles_words": "Sous-titres de films (liste de mots, selon leur fréquence)",
+				"fr_tatoeba_all": "Phrases de Tatoeba",
+				"en_wikipedia_1m": "Wikipédia",
+				"en_news_1m": "Presse",
+				"en_books_words": "Livres (liste de mots, selon leur fréquence)",
+				"en_subtitles_words": "Sous-titres de films (liste de mots, selon leur fréquence)",
+				"en_tatoeba_all": "Phrases de Tatoeba"
+			},
+			"measures": {
+				"title": "Ce que font les doigts, sur Wikipédia",
+				"measure": "Mesure",
+				"caption": "Chaque mesure des deux dispositions, en français et en anglais ; la meilleure est en gras et en vert",
+				"column": "{layout} ({language})",
+				"sfb": "Deux lettres de suite avec le même doigt. Plus bas est mieux.",
+				"sfs": "Le même doigt revient, une touche plus tard. Plus bas est mieux.",
+				"lsb": "L’index va chercher le milieu du clavier, à côté du majeur. Plus bas est mieux.",
+				"scissors": "Deux doigts voisins, l’un sur la rangée du haut, l’autre sur celle du bas. Plus bas est mieux.",
+				"pinky_ring": "Deux touches de suite pour l’auriculaire et l’annulaire. Plus bas est mieux.",
+				"redirect": "Trois touches d’une même main qui changent de sens. Plus bas est mieux.",
+				"roll_in": "Deux touches qui roulent vers l’index. Plus haut est mieux.",
+				"roll_out": "Deux touches qui roulent vers l’auriculaire. Plus haut est mieux.",
+				"alternation": "Une main, l’autre, puis de nouveau la première. Plus haut est mieux.",
+				"home_row": "Les touches tapées là où les doigts se reposent. Plus haut est mieux.",
+				"pinky_load": "Le travail des deux auriculaires. Plus bas est mieux.",
+				"distance": "La distance que parcourent les doigts pour chaque caractère. Plus bas est mieux."
+			},
+			"fingers": "En français, sans compter les pouces. Mieux vaut ménager les auriculaires, qui sont les doigts les plus faibles.",
+			"limits": "Ces chiffres sont calculés par {@lab} avec ses réglages habituels : un clavier ISO aux rangées décalées, et pour chaque touche le doigt qu’enseignent les cours de dactylographie. Ils comptent des mouvements. Ils ne mesurent ni la vitesse ni la douleur, et une autre note, avec d’autres poids, pourrait renverser un résultat serré.",
+			"lab": "Ouvrir les deux dans {@lab}",
+			"scoring": "Comment nous notons une disposition",
+			"drawing": "Les touches de la disposition {name}, sans Maj",
+			"credit": "{name} {version}, par {author}, {licence}.",
+			"site": "Site de la disposition {name}",
+			"texts_used": "Les textes et leurs licences",
+			"read_on": "lu le {date}",
+			"all": "Toutes les dispositions comparées",
+			"index": {
+				"kicker": "Deux à deux",
+				"title": "Une hésitation entre deux dispositions ?",
+				"lead": "Une page par paire : la réponse courte, puis les chiffres et les sources."
+			},
+			"page": "La page de la disposition {name}",
+			"near": "En gras, la meilleure valeur. Un écart de moins de {gap} reste en maigre : c’est presque une égalité."
+		}
 	},
 	"developers": {
 		"title": "Développeurs : paquets pour claviers et abréviations",
@@ -701,12 +1106,13 @@
 				"Fermer la session et la rouvrir, puis ajouter {@layout} dans Réglages Système, Clavier, Méthodes de saisie."
 			],
 			"linux": [
-				"Télécharger les fichiers XKB, ou laisser {@app} installer la disposition.",
+				"Lancer cette commande dans un terminal. Elle demande la version voulue et le mot de passe d’administrateur.",
 				"Redémarrer la session une fois l’installation faite.",
-				"Choisir {@layout} dans les réglages de clavier du bureau."
+				"Choisir {@layout} dans les réglages de clavier du bureau, si la commande ne l’a pas déjà fait."
 			]
 		},
 		"file": "Télécharger pour {system}",
+		"files": "Les fichiers seuls",
 		"main": {
 			"any": "Télécharger {@app}",
 			"windows": "Télécharger pour Windows",
@@ -903,8 +1309,25 @@
 				"deadkeys": {
 					"question": "Les touches mortes ne font rien dans certains programmes",
 					"answer": "Sous Wayland, certains programmes ne lisent pas le fichier qui décrit les touches mortes. Visual Studio Code en fait partie. Nous ne connaissons pas de remède complet : les lettres qui ont leur touche, comme é et ê, ne sont pas concernées."
+				},
+				"ansi": {
+					"question": "Mon Mac a un clavier américain",
+					"answer": "Il faut choisir une version dont le nom se termine par ANSI. Avec les autres, quelques touches échangeraient leur place sur ce clavier."
+				},
+				"homebrew": {
+					"question": "Peut-on installer l’application avec Homebrew ?",
+					"answer": "Oui, avec cette commande dans le Terminal. Homebrew la met ensuite à jour avec les autres programmes."
+				},
+				"uninstall": {
+					"question": "Comment retirer la disposition ?",
+					"answer": "Cette commande retrouve ce qu’elle a installé et ne retire que cela. Elle demande le mot de passe d’administrateur."
 				}
 			}
+		},
+		"print": {
+			"title": "À imprimer et à garder sous la main.",
+			"letters": "La disposition sur une page (PDF)",
+			"full": "La disposition avec tous ses caractères (PDF)"
 		}
 	},
 	"accessibility": {

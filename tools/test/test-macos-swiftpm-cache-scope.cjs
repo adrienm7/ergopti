@@ -64,9 +64,13 @@ const EXPECTED = [
  */
 function swiftCaches(texts) {
 	const found = [];
+	const seen = new Set();
 	for (const [file, text] of Object.entries(texts)) {
 		const jobs = YAML.parse(text).jobs || {};
 		for (const [job, body] of Object.entries(jobs)) {
+			// A job that runs another one's steps through its anchor counts once.
+			if (seen.has(body.steps)) continue;
+			seen.add(body.steps);
 			for (const step of body.steps || []) {
 				if (!/^actions\/cache(\/(restore|save))?@/.test(step.uses || '')) continue;
 				const paths = String((step.with || {}).path || '')

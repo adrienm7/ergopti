@@ -177,20 +177,20 @@ once:
   "letter then space" becomes a same-finger pair for that thumb. Malt and
   Reiser both put the letter on the thumb opposite Space, which avoids it.
 - **Hand balance moves.** The letter's presses leave one hand's fingers. Our
-  analyser reports [hand balance](term:hand-balance) over the finger presses,
+  analyzer reports [hand balance](term:hand-balance) over the finger presses,
   with the thumbs apart, so a thumb letter shows up as a lighter hand.
 - **It needs the keys.** On an ISO or ANSI board there is no free thumb key.
-  An analyser must either refuse the layout there or count the letter as
+  An analyzer must either refuse the layout there or count the letter as
   impossible to type.
 
-Ergopti's analyser handles this explicitly. Thumb keys exist only on boards
+Ergopti's analyzer handles this explicitly. Thumb keys exist only on boards
 that have them, such as the Corne, ErgoDox, Moonlander and Kinesis. A letter
 on a thumb key takes part in rolls, alternation and redirects like a finger's
 key. Two different keys of one thumb in a row count as a thumb same-finger
 pair, including the space and a thumb letter on the same thumb. On a board
 with no thumb key, the layout is reported as incomplete.
 
-Hands Down Neu and Hands Down Gold are in the analyser's library. You can
+Hands Down Neu and Hands Down Gold are in the analyzer's library. You can
 compare them yourself on the ErgoDox board in the [Lab](page:lab-compare).
 
 ## And Ergopti?

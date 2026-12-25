@@ -422,7 +422,217 @@
 			"kicker": "Articles",
 			"lead": "The questions everyone asks first."
 		},
-		"glossary_title": "Every word, explained."
+		"glossary_title": "Every word, explained.",
+		"figures": {
+			"key": "Key",
+			"presses": "Share of all key presses",
+			"space": "Space bar",
+			"shift": "Shift",
+			"layouts": {
+				"azerty": "French AZERTY",
+				"qwerty": "US QWERTY",
+				"dvorak": "Dvorak",
+				"ergopti": "Ergopti",
+				"bepo": "BÉPO",
+				"colemak": "Colemak",
+				"colemak_dh": "Colemak-DH",
+				"ergol": "Ergo-L"
+			},
+			"corpora": {
+				"fr_wikipedia_1m": "a million sentences of French Wikipedia",
+				"en_wikipedia_1m": "a million sentences of English Wikipedia"
+			},
+			"key_use": {
+				"label": "{layout} keyboard, each key colored by how often it is pressed",
+				"caption": "{layout}, typing {text}. The more color a key has, the more it is pressed. The first {count} keys take {share} of all presses.",
+				"table": "The most pressed keys on {layout}"
+			},
+			"changes": {
+				"label": "{printed} keyboard with the letters that change when {active} is active",
+				"caption": "Keys printed for {printed}, computer set to {active}. The colored keys type another letter, shown in their corner: {keys}."
+			},
+			"pair": "Pair",
+			"pair_share": "Share of all pairs of keys",
+			"same_finger": {
+				"label": "{layout} keyboard with the letters of its most frequent same-finger pairs colored: {pairs}",
+				"caption": "{layout}. The colored letters make the most frequent same-finger pairs: {pairs}.",
+				"table": "The most frequent same-finger pairs on {layout}"
+			},
+			"vowels": {
+				"label": "Keyboard of {layout} with the vowels colored. Left hand: {left}. Right hand: {right}.",
+				"caption": "The vowels on {layout}. Left hand: {left}. Right hand: {right}.",
+				"none": "none"
+			},
+			"fingers": {
+				"label": "Keyboard of {layout}, each key colored by the finger that types it",
+				"caption": "{layout}. Each color is one finger; the thumbs share the space bar.",
+				"table": "The keys of each finger on {layout}",
+				"finger": "Finger",
+				"rest": "Rests on",
+				"others": "Also types"
+			},
+			"letters": {
+				"table": "How often each letter is under a resting finger, in {layouts}",
+				"letter": "Letter",
+				"resting": "Layouts",
+				"sets": {
+					"en": "{count} English layouts",
+					"fr": "{count} French layouts"
+				}
+			},
+			"names": {
+				"qwerty": "QWERTY",
+				"azerty": "AZERTY",
+				"qwertz": "QWERTZ",
+				"bepo": "BÉPO",
+				"dvorak": "Dvorak",
+				"colemak": "Colemak",
+				"colemak_dh": "Colemak-DH",
+				"ergol": "Ergo-L",
+				"ergopti": "Ergopti",
+				"optimot": "Optimot"
+			},
+			"layout": "Layout",
+			"letter_keys": {
+				"label": "Keyboard of {layout} with the letters {letters} colored",
+				"caption": "Where {letters} sit on {layout}."
+			},
+			"letter_fingers": {
+				"table": "The finger that types each letter of {letters}"
+			},
+			"same_keys": {
+				"table": "What the {letters} keys of a US keyboard type on other layouts",
+				"typed": "Same four keys"
+			},
+			"alphabet": {
+				"label": "Keyboard with its letters in alphabetical order, from A at the top left to Z",
+				"caption": "The keyboard we tested: {layout}, with its 26 letters put in alphabetical order, row after row."
+			},
+			"board": {
+				"iso": {
+					"label": "ISO keyboard with its tall Enter, its short left Shift and the key beside it colored",
+					"caption": "ISO. Enter is tall, the left Shift is short, and there is one more key beside it."
+				},
+				"ansi": {
+					"label": "ANSI keyboard with its flat Enter, its long left Shift and the key above Enter colored",
+					"caption": "ANSI. Enter is flat, the left Shift is long, and a wide key sits above Enter."
+				},
+				"jis": {
+					"label": "JIS keyboard with its tall Enter and the four keys only Japanese keyboards have colored",
+					"caption": "JIS. The space bar is short, with a key on each side to convert Japanese text, and two more keys sit before Backspace and the right Shift."
+				}
+			}
+		},
+		"demos": {
+			"press": "{key} with the {finger} finger",
+			"move": "{keys} ({name})",
+			"word": {
+				"label": "{layout} keyboard with the keys of “{text}” numbered in order",
+				"caption": "“{text}” on {layout}: {fingers}. What the analyzer counts there: {moves}."
+			},
+			"layout": {
+				"label": "{layout}, each key colored by the finger that types it",
+				"caption_usual": "{layout}. Each color is the finger that types the key; the eight fingers rest on {keys}.",
+				"caption_moved": "{layout}. Each color is the finger that types the key."
+			},
+			"home": {
+				"label": "{layout} keyboard with the eight resting keys marked: {keys}",
+				"caption": "Where the eight fingers rest on {layout}: {keys}."
+			},
+			"layers": {
+				"altgr": "AltGr"
+			},
+			"layer": {
+				"label": "{layout} keyboard with {layer} held",
+				"caption": "What the keys of {layout} type while {layer} is held. An empty key types nothing."
+			},
+			"dead": {
+				"label": "{layout} keyboard after its dead key {key}: {letters}",
+				"caption": "On {layout}, press {key}, let go, then press a letter: {letters}. The dead key is marked."
+			},
+			"measures": {
+				"layout": "Layout",
+				"caption": "Measured while typing {text}."
+			},
+			"ngrams": {
+				"share": "Share",
+				"head_1": "Letter",
+				"head_2": "Pair",
+				"head_3": "Triple",
+				"caption_1": "The most frequent letters in {text}",
+				"caption_2": "The most frequent pairs of letters in {text}",
+				"caption_3": "The most frequent triples of letters in {text}"
+			},
+			"steps": {
+				"press": "Press",
+				"writes": "What appears"
+			},
+			"timeline": {
+				"press": "{key}: down at {down} ms, up at {up} ms",
+				"caption": "The line marks {delay} ms. {result}"
+			},
+			"codes": {
+				"caption": "One key, the one that prints {key} here, under each of its names",
+				"where": "Where",
+				"name": "Name or character",
+				"windows": "Windows, scan code",
+				"macos": "macOS, virtual key code",
+				"linux": "Linux (XKB), key name",
+				"typed": "Character on {layout}"
+			},
+			"files": {
+				"klc": "Windows, KLC file: scan code, virtual key, Caps Lock, then the characters",
+				"keylayout": "macOS, .keylayout file: virtual key code and character",
+				"xkb": "Linux, XKB file: key name and characters, alone then with Shift"
+			},
+			"speed": {
+				"caption": "{characters} characters typed in {seconds} seconds",
+				"step": "Step",
+				"value": "Result",
+				"timed": "Characters counted, the first one starting the clock",
+				"per_second": "Characters per second",
+				"words": "Words per minute, one word being {length} characters"
+			},
+			"boards": {
+				"ansi": "{layout} on an ANSI board",
+				"iso": "{layout} on an ISO board",
+				"ortho_4x12": "{layout} on an ortholinear board, 4×12 keys",
+				"split_3x6_3": "{layout} on a split board, 3×6 keys and 3 thumb keys a side"
+			}
+		},
+		"layouts": {
+			"name": "Keyboard layouts",
+			"title": "Keyboard layouts explained: where each one comes from",
+			"description": "Where each keyboard layout comes from, the idea behind it, what it does well, what it costs, and the figures measured by our analyzer beside QWERTY or AZERTY.",
+			"heading": "Every layout has a story.",
+			"lead": "Where each layout comes from, its idea, its strengths and its weaknesses.",
+			"all": {
+				"one": "{count} layout explained",
+				"other": "{count} layouts explained"
+			},
+			"compare": "Compare the layouts, figure by figure",
+			"groups": {
+				"french": {
+					"title": "Made for French.",
+					"lead": "Often with English in mind too."
+				},
+				"english": {
+					"title": "Made for English.",
+					"lead": "English came first, not the accents of French."
+				}
+			},
+			"measures": {
+				"title": "What our analyzer measures",
+				"lead": "The same text for both layouts. We made the analyzer and the Ergopti layout, and we chose the weights of the score.",
+				"on": "Text: {language}",
+				"name": "Measure"
+			},
+			"board": {
+				"label": "{layout}, its rows of letters from top to bottom: {rows}",
+				"iso": "The {layout} layout, each key pressed alone, on a European keyboard.",
+				"ansi": "The {layout} layout, each key pressed alone, on an American keyboard."
+			}
+		}
 	},
 	"layout": {
 		"title": "{@layout}: the keyboard layout for French, English and code",
@@ -500,8 +710,25 @@
 		"subnav": {
 			"label": "Comparisons",
 			"layouts": "Layouts",
+			"analyzers": "Analyzers",
+			"optimizers": "Optimizers",
+			"editors": "Layout editors",
+			"expanders": "Text expansion",
+			"remappers": "Remapping",
 			"apps": "Apps",
 			"trainers": "Typing trainers"
+		},
+		"families": {
+			"kicker": "The tools too",
+			"title": "Not only layouts.",
+			"lead": "The programs around the keyboard, each with what it does well and what it lacks.",
+			"analyzers": "They measure a layout on a text.",
+			"optimizers": "They search for a better layout.",
+			"editors": "They make a layout and install it.",
+			"expanders": "They replace an abbreviation with a whole text.",
+			"remappers": "They change what a key does.",
+			"apps": "They expand text, remap keys or automate.",
+			"trainers": "They teach a layout and train the fingers."
 		},
 		"layouts": {
 			"title": "Keyboard layouts compared: Bépo, Colemak, Dvorak, AZERTY",
@@ -535,6 +762,74 @@
 				"lead": "We chose the weights of the score, so read the measures too. Bold marks the best value of a column."
 			},
 			"facts_lead": "From their own pages, with the day we read them."
+		},
+		"analyzers": {
+			"title": "Keyboard layout analyzers compared, with what each lacks",
+			"description": "Tools that measure a keyboard layout, side by side: what each one measures, its strengths, its weaknesses, its last change and which to choose for which use.",
+			"heading": "Tools that measure a layout.",
+			"lead": "An analyzer types a text on a layout and says what it asks of the fingers.",
+			"next": "Tools that search for a layout",
+			"files": {
+				"title": "{@layout} in these tools.",
+				"lead": "Files for KLAnext and the analyzers built like it.",
+				"iso": "European keyboard (ISO)",
+				"iso_plus": "European keyboard, with Enter and Shift moved",
+				"ergodox": "Ergodox keyboard"
+			}
+		},
+		"optimizers": {
+			"title": "Keyboard layout optimizers compared, with their limits",
+			"description": "Programs that search for a better keyboard layout: how each one searches, its strengths, its weaknesses, its last change and which to choose for which use.",
+			"heading": "Tools that search for a layout.",
+			"lead": "An optimizer moves keys, measures, and keeps what scores best. It finds what its measures reward, no more.",
+			"next": "Tools that measure a layout"
+		},
+		"editors": {
+			"title": "Keyboard layout editors compared: MSKLC, Ukelele and more",
+			"description": "Programs that make a keyboard layout for Windows, macOS and Linux: what each does well, what it lacks, its price, and which one suits which use.",
+			"heading": "Programs that make a layout.",
+			"lead": "A layout editor says what each key types, then writes the file the system needs.",
+			"ours": "Open {@lab}",
+			"next": "Tools that measure a layout"
+		},
+		"expanders": {
+			"title": "Text expanders compared: strengths, limits, prices",
+			"description": "Text expansion programs for Windows, macOS and Linux: what each does well, what it lacks, its price, and which one suits which use.",
+			"heading": "Programs that write the rest.",
+			"lead": "A text expander replaces a short abbreviation with the whole text.",
+			"ours": "All the abbreviations of {@app}",
+			"next": "All the keyboard apps"
+		},
+		"remappers": {
+			"title": "Keyboard remappers compared: Kanata, Karabiner, QMK",
+			"description": "Programs and firmware that change what a key does on Windows, macOS and Linux: what each does well, what it lacks, and which one suits which use.",
+			"heading": "Tools that change what a key does.",
+			"lead": "Some run on the computer and work with any keyboard. Others live inside a programmable keyboard.",
+			"ours": "Everything {@app} does",
+			"next": "All the keyboard apps"
+		},
+		"family": {
+			"choose": {
+				"kicker": "In short",
+				"title": "Which one for which use.",
+				"lead": "The first is ours. The others are in alphabetical order."
+			},
+			"table_lead": "A dash means that we found no answer, not that the feature is missing.",
+			"each": {
+				"kicker": "One by one",
+				"title": "Strengths and weaknesses.",
+				"lead": "From each tool’s own pages and code, with the day we read them. An error? Tell us on GitHub."
+			},
+			"ours": "Made by us",
+			"strengths": "Strengths",
+			"weaknesses": "Weaknesses",
+			"changed": "last change: {date}",
+			"licences": {
+				"proprietary": "closed source",
+				"open_source": "open source",
+				"source_available": "source available",
+				"public_domain": "public domain"
+			}
 		},
 		"apps": {
 			"title": "Keyboard apps compared: Kanata, AutoHotkey, Espanso and more",
@@ -572,6 +867,7 @@
 			"key_remapping": "Remaps keys",
 			"layers": "Layers",
 			"tap_hold": "Tap-hold",
+			"home_row_mods": "Tap-hold on letters",
 			"combos_chords": "Key combos",
 			"per_application_rules": "Rules per app",
 			"text_expansion": "Text expansion",
@@ -586,7 +882,28 @@
 			"statistics_history": "Statistics",
 			"accounts_required": "Needs an account",
 			"ads": "Ads",
-			"multiplayer": "Races"
+			"multiplayer": "Races",
+			"in_browser": "In the browser",
+			"own_text": "Your own text",
+			"french_text": "French text",
+			"dead_keys": "Dead keys",
+			"modifier_cost": "Counts Shift",
+			"layout_editing": "Move keys",
+			"tunable_weights": "Change the weights",
+			"single_score": "One score",
+			"share_link": "Link to share",
+			"desktop_app": "Desktop window",
+			"pinned_keys": "Pin keys",
+			"windows_layout": "Windows layout",
+			"macos_layout": "Mac layout",
+			"linux_layout": "Linux layout",
+			"phone_layout": "Phone layout",
+			"palette": "Search window",
+			"dynamic_variables": "Dates",
+			"fill_in_forms": "Forms",
+			"scripts": "Scripts",
+			"case_propagation": "Follows capitals",
+			"sync": "Sync"
 		},
 		"os": {
 			"windows": "Windows",
@@ -599,14 +916,102 @@
 			"bsd": "BSD",
 			"freebsd": "FreeBSD",
 			"firmware": "Keyboard firmware",
-			"any": "Any"
+			"any": "Any",
+			"service": "Online service"
 		},
 		"honest": {
 			"kicker": "Honestly",
 			"title": "What each one does better.",
 			"lead": "Pick the right tool, even when it is not ours."
 		},
-		"details": "How we differ, and the sources"
+		"details": "How we differ, and the sources",
+		"pair": {
+			"kickers": {
+				"choose": "In short",
+				"uses": "By use",
+				"sides": "Strengths and weaknesses",
+				"figures": "The figures",
+				"boards": "The keyboards",
+				"story": "History",
+				"questions": "Questions",
+				"sources": "Sources"
+			},
+			"ours": "{@layout} is our layout: its author made this site. The figures come from our own analyzer. Where the other layout is better, the page says so.",
+			"choose": "Choose {name}",
+			"facts": {
+				"title": "At a glance",
+				"fact": "Fact",
+				"caption": "The main facts of the two layouts; the better value is in bold and green"
+			},
+			"uses": {
+				"french": "Writing in French",
+				"english": "Writing in English",
+				"license": "License and source code",
+				"code": "Writing code",
+				"learning": "Learning it",
+				"shortcuts": "Shortcuts",
+				"systems": "Systems and support",
+				"community": "Community and history"
+			},
+			"strong": "Does well",
+			"weak": "Does less well",
+			"marks": {
+				"title": "The score on each text",
+				"text": "Text",
+				"caption": "The score of the two layouts on each text; the better one is in bold and green"
+			},
+			"languages": {
+				"fr": "French",
+				"en": "English"
+			},
+			"texts": {
+				"fr_wikipedia_1m": "Wikipedia",
+				"fr_news_1m": "News",
+				"fr_books_words": "Books (word list, by frequency)",
+				"fr_subtitles_words": "Film subtitles (word list, by frequency)",
+				"fr_tatoeba_all": "Tatoeba sentences",
+				"en_wikipedia_1m": "Wikipedia",
+				"en_news_1m": "News",
+				"en_books_words": "Books (word list, by frequency)",
+				"en_subtitles_words": "Film subtitles (word list, by frequency)",
+				"en_tatoeba_all": "Tatoeba sentences"
+			},
+			"measures": {
+				"title": "What the fingers do, on Wikipedia",
+				"measure": "Measure",
+				"caption": "Each measure of the two layouts, in French and in English; the better one is in bold and green",
+				"column": "{layout} ({language})",
+				"sfb": "Two letters in a row with the same finger. Lower is better.",
+				"sfs": "The same finger again, one key later. Lower is better.",
+				"lsb": "The index reaches the middle of the keyboard, next to the middle finger. Lower is better.",
+				"scissors": "Two neighboring fingers, one on the top row and one on the bottom row. Lower is better.",
+				"pinky_ring": "Two keys in a row for the little finger and the ring finger. Lower is better.",
+				"redirect": "Three keys of one hand that change direction. Lower is better.",
+				"roll_in": "Two keys that roll toward the index. Higher is better.",
+				"roll_out": "Two keys that roll toward the little finger. Higher is better.",
+				"alternation": "One hand, the other, then the first again. Higher is better.",
+				"home_row": "Keys typed where the fingers rest. Higher is better.",
+				"pinky_load": "The work of the two little fingers. Lower is better.",
+				"distance": "The way of the fingers for each character. Lower is better."
+			},
+			"fingers": "In French, without the thumbs. A finger with less work rests more, and the little fingers are the weakest.",
+			"limits": "Computed by {@lab}, with its usual settings: an ISO keyboard with offset rows, and the finger of each key as typing lessons teach it. The figures count movements. They measure neither speed nor pain, and another score with other weights could reverse a close result.",
+			"lab": "Open both layouts in {@lab}",
+			"scoring": "How we score a layout",
+			"drawing": "The keys of {name}, without Shift",
+			"credit": "{name} {version}, by {author}, {licence}.",
+			"site": "Website of {name}",
+			"texts_used": "The texts and their licenses",
+			"read_on": "read on {date}",
+			"all": "All the layouts compared",
+			"index": {
+				"kicker": "Two by two",
+				"title": "Torn between two?",
+				"lead": "One page for each pair: the short answer, then the figures and the sources."
+			},
+			"page": "The page of {name}",
+			"near": "Bold marks the better value. A gap under {gap} stays plain: it is nearly a tie."
+		}
 	},
 	"developers": {
 		"title": "Developers: keyboard and text-expansion packages",
@@ -701,12 +1106,13 @@
 				"Log out and back in. Add {@layout} in System Settings, Keyboard, Input Sources."
 			],
 			"linux": [
-				"Download the XKB files, or let {@app} install the layout.",
+				"Open a terminal and run this command. It asks which version to install, and for your administrator password.",
 				"Restart the session once it is installed.",
-				"Choose {@layout} in the keyboard settings of your desktop."
+				"Choose {@layout} in the keyboard settings of your desktop, if the command has not already done it."
 			]
 		},
 		"file": "Download for {system}",
+		"files": "The files alone",
 		"main": {
 			"any": "Download {@app}",
 			"windows": "Download for Windows",
@@ -903,8 +1309,25 @@
 				"deadkeys": {
 					"question": "Dead keys do nothing in some programs",
 					"answer": "Under Wayland, some programs do not read the file that describes dead keys. Visual Studio Code is one of them. We know no complete remedy: letters that have their own key, such as é and ê, are not affected."
+				},
+				"ansi": {
+					"question": "My Mac has an American keyboard",
+					"answer": "Choose a version whose name ends in ANSI. With the others, a few keys would trade places on that keyboard."
+				},
+				"homebrew": {
+					"question": "Can I install the app with Homebrew?",
+					"answer": "Yes, with this command in the Terminal. Homebrew then updates it with your other programs."
+				},
+				"uninstall": {
+					"question": "How do I remove the layout?",
+					"answer": "Run this command. It finds what it installed and removes only that. It asks for your administrator password."
 				}
 			}
+		},
+		"print": {
+			"title": "To print and keep at hand.",
+			"letters": "The layout on one page (PDF)",
+			"full": "The layout with every character (PDF)"
 		}
 	},
 	"accessibility": {

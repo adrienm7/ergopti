@@ -2,7 +2,7 @@
 type: term
 slug: keysym
 locale: fr
-translates: '43879b5087b1'
+translates: '8dc06834a08a'
 title: Keysym
 term: Keysym
 aliases: [symbole de touche, key symbol, xkb_keysym_t]

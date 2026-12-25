@@ -14,6 +14,7 @@ local OWNED_MODULES = {
 	"gestures.engine.engine",
 	"gestures.engine.geometry",
 	"core.events.timer_scheduler",
+	"diagnostics.adapters.event_provenance",
 	"core.logger.engine.logger",
 	"core.timing.engine.timings",
 	"onboarding.adapters.accessibility_permission",
@@ -81,6 +82,7 @@ local function with_engine_scope(callback)
 			end,
 		}
 		package.loaded["onboarding.adapters.accessibility_permission"] = { is_trusted = function() return true end }
+		package.loaded["diagnostics.adapters.event_provenance"] = { is_owned = function() return false end }
 		package.loaded["shortcuts.adapters.mouse_control"] = { any_button_down = function() return false end }
 		local Engine = require("gestures.engine.engine")
 		local Timer = require("core.events.timer_scheduler")

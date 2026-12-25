@@ -2,7 +2,7 @@
 type: post
 slug: scissors-four-definitions
 locale: fr
-translates: 'f4f317e8683f'
+translates: '9b6478b3ebb4'
 title: 'Ciseaux : un mot, quatre définitions'
 summary: 'Tous les analyseurs comptent des « ciseaux », mais pas les mêmes mouvements. Pour les uns, c’est le doigt long qui descend ; pour d’autres, tout saut de deux rangées, ou même d’une seule entre auriculaire et annulaire. Le taux d’une disposition peut être plusieurs fois plus élevé ailleurs, sans qu’aucun outil ait tort.'
 description: Pourquoi le taux de ciseaux d’une même disposition varie tant d’un analyseur à l’autre, du guide AKL et d’Oxeylyzer à Ergo-L et Ergopti.

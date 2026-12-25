@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Learn Content Gate
  * DESCRIPTION:
- * The site's Learn section (articles, glossary terms, posts) is Markdown with
+ * The site's Learn section (articles, glossary terms, posts, layouts) is Markdown with
  * YAML front-matter that the site renders and turns into JSON-LD. Its contract
  * is the README of the content folder; this gate enforces it (the checker is
  * lib/learn-content-check.cjs) so a page cannot ship without a plain summary, a source, a review date, or with a link, a
@@ -19,14 +19,15 @@
  *    `last_reviewed` and every `accessed` are real dates, not in the future.
  * 4. `related_terms`, `related`, `pages`, `demo` and every body link
  *    (`term:`, `article:`, `post:`, `page:`), `{{data:…}}` key and
- *    `::demo{name="…"}` line name something that exists.
+ *    `::demo{name="…"}` or `::figure{…}` line name something that exists.
  * 5. An article's second-level headings are questions ending with `?`.
  * 6. No page types a date; a post names the repository files and phrases
  *    (`history`) the build dates it from, and each phrase is in its file.
  * 7. A translation follows its English page (lib/learn-translation-check.cjs):
  *    same links, figures and quotations, no fact of its own, and written after
  *    the last change of the English words. Every English page has one.
- * 8. The checker itself refuses each broken fixture and accepts a valid one.
+ * 8. Each entry of demo-drawings.json names a demo and pages that exist.
+ * 9. The checker itself refuses each broken fixture and accepts a valid one.
  * ==============================================================================
  */
 
@@ -39,38 +40,9 @@ const { pathToFileURL } = require('node:url');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const { KINDS, checkFile, splitFrontMatter } = require('./lib/learn-content-check.cjs');
+const { ROOT, collect, knownFor, plannedSets, readJson } = require('./lib/learn-content-files.cjs');
 const { addressedWords } = require('../lib/french-voice.cjs');
-const { checkTranslation, printOf } = require('./lib/learn-translation-check.cjs');
-
-const ROOT = path.join(repoPaths.REPO_ROOT, repoPaths.rel('site.learn'));
-
-/** Reads one JSON registry of the content folder. */
-function readJson(name) {
-	return JSON.parse(fs.readFileSync(path.join(ROOT, name), 'utf8'));
-}
-
-/** Every content file of the folder, grouped for the checks. */
-function collect() {
-	const files = [];
-	for (const locale of fs.readdirSync(ROOT, { withFileTypes: true })) {
-		if (!locale.isDirectory()) continue;
-		for (const kind of Object.keys(KINDS)) {
-			const folder = path.join(ROOT, locale.name, kind);
-			if (!fs.existsSync(folder)) continue;
-			for (const name of fs.readdirSync(folder).sort()) {
-				const full = path.join(folder, name);
-				assert.ok(name.endsWith('.md'), `${full} is not a Markdown file`);
-				files.push({
-					kind,
-					locale: locale.name,
-					name,
-					text: fs.readFileSync(full, 'utf8').replace(/\r\n/g, '\n')
-				});
-			}
-		}
-	}
-	return files;
-}
+const { WRITTEN_ALONE, checkTranslation, printOf } = require('./lib/learn-translation-check.cjs');
 
 /** The locale the others are translated from. */
 const SOURCE_LOCALE = 'en';
@@ -84,48 +56,18 @@ function untranslated(files, locale) {
 		.map((file) => `${locale}/${id(file)}: the English page has no translation`);
 }
 
+/** Whether a page was written for its own language, with its own facts. */
+const isWrittenAlone = (text) => splitFrontMatter(text).data.translates === WRITTEN_ALONE;
+
 /** A file with the English page it translates, when it is a translation. */
 function withEnglish(files, file) {
-	if (file.locale === SOURCE_LOCALE) return file;
+	if (file.locale === SOURCE_LOCALE || isWrittenAlone(file.text)) return file;
 	const english = files.find(
 		(other) =>
 			other.locale === SOURCE_LOCALE && other.kind === file.kind && other.name === file.name
 	);
 	assert.ok(english, `${file.locale}/${file.kind}/${file.name} translates no English page`);
 	return { ...file, english: english.text };
-}
-
-/**
- * Reads a repository file by its repository-relative path.
- * @param {string} rel The path.
- * @returns {string|null} Its text, or null when it is not a file of the repository.
- */
-function readRepoFile(rel) {
-	const full = path.resolve(repoPaths.REPO_ROOT, rel);
-	if (
-		!full.startsWith(repoPaths.REPO_ROOT + path.sep) ||
-		!fs.existsSync(full) ||
-		!fs.statSync(full).isFile()
-	)
-		return null;
-	return fs.readFileSync(full, 'utf8');
-}
-
-/** The planned slugs of planned.json as sets, per content folder. */
-function plannedSets(planned) {
-	return Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, new Set(planned[kind] ?? [])]));
-}
-
-/** The registries and slugs one locale's files are checked against. */
-function knownFor(files, locale, today) {
-	const slugs = { articles: new Set(), glossary: new Set(), posts: new Set() };
-	for (const file of files)
-		if (file.locale === locale) slugs[file.kind].add(file.name.replace(/\.md$/, ''));
-	const pages = new Set(Object.keys(readJson('pages.json')).filter((key) => !key.startsWith('$')));
-	const demos = new Set(Object.keys(readJson('demos.json')).filter((key) => !key.startsWith('$')));
-	const dataKeys = new Set(Object.keys(readJson('data-keys.json').keys));
-	const planned = readJson('planned.json');
-	return { slugs, planned: plannedSets(planned), pages, demos, dataKeys, today, readRepoFile };
 }
 
 /** The checker refuses each broken fixture and accepts a valid one. */
@@ -136,10 +78,14 @@ function selfTest(today) {
 		slugs: {
 			articles: new Set(['what-is-x']),
 			glossary: new Set(['roll', 'sfb']),
-			posts: new Set()
+			posts: new Set(),
+			layouts: new Set(['qwerty'])
 		},
+		languages: new Set(['en', 'fr']),
+		measured: new Set(['qwerty']),
 		pages: new Set(['lab']),
 		demos: new Set(['sfb-highlighter']),
+		figures: new Map([['changes', ['printed', 'active']]]),
 		dataKeys: new Set(['ergopti.sfb']),
 		today
 	};
@@ -217,6 +163,13 @@ function selfTest(today) {
 	refuses(valid, '{{data:nope}}\n', 'data key nope');
 	refuses(valid, '::demo{name="nope"}\n', 'unknown demo nope');
 	refuses(valid, '::demo nope\n', 'malformed demo line');
+	assert.deepEqual(
+		checkFile(term(valid, '::figure{name="changes" printed="a" active="b"}\n'), known),
+		[]
+	);
+	refuses(valid, '::figure{name="nope"}\n', 'unknown figure nope');
+	refuses(valid, '::figure{name="changes" printed="a"}\n', 'figure changes takes');
+	refuses(valid, '::figure changes\n', 'malformed figure line');
 	refuses(valid, '# Title\n', 'first-level heading');
 	refuses(
 		valid.replace(
@@ -263,6 +216,28 @@ function selfTest(today) {
 			.replace('demo: sfb-highlighter\n', '')
 			.replace('related: ["article:what-is-x"]\n', '')}${extra}\n---\nBody.\n`
 	});
+	const layout = (front) => ({
+		kind: 'layouts',
+		locale: 'en',
+		name: 'qwerty.md',
+		text: `---\n${front}\n---\nBody.\n`
+	});
+	const sheet = valid
+		.replace('type: term', 'type: layout')
+		.replace('slug: sfb', 'slug: qwerty')
+		.replace('demo: sfb-highlighter\n', 'layout: QWERTY\nmade_for: [en]\nmeasured: qwerty\n');
+	assert.deepEqual(checkFile(layout(sheet), known), []);
+	const unmeasured = sheet.replace('measured: qwerty', 'measured: none');
+	assert.deepEqual(checkFile(layout(unmeasured), known), []);
+	for (const [from, to, expected] of [
+		['measured: qwerty\n', '', 'missing measured'],
+		['measured: qwerty', 'measured: nope', 'measured nope is not in'],
+		['made_for: [en]', 'made_for: [xx]', 'made_for is not a list']
+	])
+		assert.ok(
+			checkFile(layout(sheet.replace(from, to)), known).some((p) => p.includes(expected)),
+			expected
+		);
 	const history = (file, text) => `\nhistory:\n  - path: ${file}\n    text: ${text}`;
 	assert.deepEqual(
 		checkFile(post(`${history('notes/a.md', 'topic starts')}\nchangelog: ["2.1"]`), known),
@@ -278,11 +253,55 @@ function selfTest(today) {
 	postRefuses('', 'a post needs a history list');
 	postRefuses(history('notes/nope.md', 'topic'), 'names no repository file');
 	postRefuses(history('notes/a.md', 'absent phrase'), 'text is not in notes/a.md');
+	const gone = (file) => `${history(file, 'topic')}\n    removed: true`;
+	assert.deepEqual(checkFile(post(gone('notes/nope.md')), known), []);
+	postRefuses(gone('notes/a.md'), 'says notes/a.md is removed');
 	postRefuses(
 		`${history('notes/a.md', 'topic')}\nchangelog: [two]`,
 		'changelog is not a list of versions'
 	);
 	assert.ok(checkFile(article('About X'), known).some((p) => p.includes('is not a question')));
+}
+
+/** The checker holds a French page written on its own to every rule of a page and of French. */
+function writtenAloneSelfTest(today) {
+	const text = [
+		'---',
+		'type: article',
+		'slug: que-est-un-roulement',
+		'locale: fr',
+		`translates: ${WRITTEN_ALONE}`,
+		'title: Que veut dire roulement ?',
+		'summary: Deux touches tapées en un seul geste.',
+		'description: Ce que veut dire un roulement au clavier, avec un exemple sur AZERTY.',
+		'sources:',
+		'  - title: Une source',
+		'    url: https://example.org/a',
+		`    accessed: ${today}`,
+		`last_reviewed: ${today}`,
+		'---',
+		'Le doigt se pose, puis le suivant.',
+		''
+	].join('\n');
+	const known = {
+		slugs: { articles: new Set(['que-est-un-roulement']), glossary: new Set(), posts: new Set() },
+		planned: plannedSets({}),
+		pages: new Set(),
+		demos: new Set(),
+		figures: new Map(),
+		dataKeys: new Set(),
+		today,
+		readRepoFile: () => null
+	};
+	const problems = (changed, kind = 'articles') =>
+		checkFile({ kind, locale: 'fr', name: 'que-est-un-roulement.md', text: changed }, known);
+	assert.deepEqual(problems(text), []);
+	assert.match(problems(text.replace(/sources:[\s\S]*?last/, 'last')).join(), /missing sources/);
+	assert.match(problems(text.replace('Le doigt', 'Votre doigt')).join(), /addresses the reader/);
+	assert.match(
+		problems(text.replace('type: article', 'type: term'), 'glossary').join(),
+		/is for an article/
+	);
 }
 
 /** The checker refuses each broken translation of a page and accepts a faithful one. */
@@ -358,11 +377,28 @@ async function isPublished() {
 	return (await import(pathToFileURL(file).href)).isTranslated('/learn');
 }
 
+/** The entries of demo-drawings.json that name a demo or a page that does not exist. */
+function drawingProblems(files) {
+	const demos = readJson('demos.json');
+	const slugs = new Set(files.map((file) => file.name.replace(/\.md$/, '')));
+	return Object.entries(readJson('demo-drawings.json'))
+		.filter(([demo]) => !demo.startsWith('$'))
+		.flatMap(([demo, pages]) => [
+			...(Object.hasOwn(demos, demo) ? [] : [`unknown demo ${demo}`]),
+			...(pages.default ? [] : [`${demo} has no default drawing`]),
+			...Object.keys(pages)
+				.filter((page) => page !== 'default' && !slugs.has(page))
+				.map((page) => `${demo} names the unknown page ${page}`)
+		])
+		.map((problem) => `demo-drawings.json: ${problem}`);
+}
+
 async function main() {
 	const published = await isPublished();
 	const today = new Date().toISOString().slice(0, 10);
 	selfTest(today);
 	translationSelfTest();
+	writtenAloneSelfTest(today);
 	const files = collect();
 	const failures = [];
 	const locales = new Set(files.map((file) => file.locale));
@@ -385,6 +421,7 @@ async function main() {
 				failures.push(`${locale}/${file.kind}/${file.name}: ${problem}`);
 		}
 	}
+	failures.push(...drawingProblems(files));
 	const dataKeys = readJson('data-keys.json').keys;
 	for (const [key, entry] of Object.entries(dataKeys)) {
 		if (

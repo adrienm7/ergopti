@@ -23,6 +23,9 @@
 	--accent: var(--theme-accent);
 	--danger: var(--theme-danger);
 	--override: var(--theme-accent-soft);
+	/* The title keeps a column its words fit in, and the fields wrap in the rest:
+	   sized by the fields, the column wrote « Suffixes » one letter per line. */
+	--title-and-fields: minmax(10rem, 1fr) minmax(0, auto);
 }
 
 html,
@@ -129,7 +132,6 @@ body {
 	color: var(--text);
 	cursor: pointer;
 	font: inherit;
-	font-size: 0.75rem;
 	padding: 0.25rem 0.5rem;
 }
 
@@ -155,7 +157,7 @@ main {
 	align-items: center;
 	display: grid;
 	gap: 0.625rem;
-	grid-template-columns: 1fr auto;
+	grid-template-columns: var(--title-and-fields);
 	padding: 0.625rem 0.875rem;
 }
 
@@ -294,7 +296,7 @@ main {
 	border-top: 0.0625rem solid var(--border);
 	display: grid;
 	gap: 0.75rem;
-	grid-template-columns: 1fr auto;
+	grid-template-columns: var(--title-and-fields);
 	padding: 0.5rem 0.875rem 0.5rem 2.375rem;
 }
 .sec:first-child {

@@ -31,9 +31,15 @@ export const ROUTES = Object.freeze({
 	learn: '/learn',
 	glossary: '/learn/glossary',
 	blog: '/learn/blog',
+	layouts: '/learn/layouts',
 	compare: '/compare',
 	compareApps: '/compare/apps',
 	compareTrainers: '/compare/trainers',
+	compareAnalyzers: '/compare/analyzers',
+	compareOptimizers: '/compare/optimizers',
+	compareEditors: '/compare/editors',
+	compareExpanders: '/compare/text-expanders',
+	compareRemappers: '/compare/remappers',
 	download: '/download',
 	downloadWindows: '/download/windows',
 	downloadMacos: '/download/macos',
@@ -48,6 +54,18 @@ export const ROUTES = Object.freeze({
 	compromises: '/learn/blog/ergopti-known-compromises-in-key-placement',
 	notFor: '/learn/blog/what-ergopti-is-not-built-for',
 	scoring: '/learn/blog/how-ergopti-scores-a-layout'
+});
+
+/** The comparisons, in order: the layouts first, then each family of tools. */
+export const COMPARISONS = Object.freeze({
+	layouts: ROUTES.compare,
+	analyzers: ROUTES.compareAnalyzers,
+	optimizers: ROUTES.compareOptimizers,
+	editors: ROUTES.compareEditors,
+	apps: ROUTES.compareApps,
+	expanders: ROUTES.compareExpanders,
+	remappers: ROUTES.compareRemappers,
+	trainers: ROUTES.compareTrainers
 });
 
 /** The download page of each system. */

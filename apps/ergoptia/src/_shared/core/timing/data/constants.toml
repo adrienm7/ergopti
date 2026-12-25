@@ -539,6 +539,30 @@ aux_shell_timeout_ms = 10000
 # LX: gestures/engine/system_actions.lua. HS: gestures/engine/system_actions.lua
 # and AHK: gestures/engine/system_actions.ahk keep a copy of the same count.
 new_text_file_name_attempts = 100
+# The longest selection, in bytes, the Linux voice is given: over half an hour
+# of reading. A shell takes its command as one argument of 128 KiB, and a quoted
+# apostrophe takes four bytes there.
+speech_max_bytes = 30000
+
+# Wheel notches one scroll_up, scroll_down, scroll_left or scroll_right action
+# turns: what one notch of a real wheel scrolls is a few lines, too little for
+# one press of a key.
+# HS: gestures/engine/pointer_actions.lua. LX: gestures/adapters/pointer_actions.lua.
+# AHK: the emit_ahk sequences of actions.toml, which the gate
+# test-scroll-notches-single-source.cjs compares with this.
+scroll_action_notches = 3
+
+# Linux: the pause between two clicks or notches of one pointer action (the
+# tool's own default, 100 ms, would be waited for at every notch), and the
+# longest the tool may take before the held modifiers come back without it.
+# LX: gestures/adapters/pointer_actions.lua.
+pointer_click_interval_ms = 1
+pointer_tool_timeout_ms = 1000
+
+# How long a maximized window gets to take its own size back before a window
+# action measures it: until then an X11 window reports the frame it had.
+# LX: gestures/adapters/window_placement.lua.
+window_unmaximize_settle_ms = 150
 
 # Longest a hidden run_command child may run before it is stopped and its
 # failure notified (a terminal window is the user's own and is not bounded).
@@ -1081,6 +1105,11 @@ max_activation_ms = 10000
 # AHK: tap_holds/constants.ahk ONE_SHOT_SHIFT_TIMEOUT_SEC (seconds).
 one_shot_shift_timeout_ms = 2000
 
+# macOS: how long after one digit of a relayed action's number the next may come
+# (keyboard/engine/runtime/relayed_actions.lua). Karabiner types the three at once;
+# the time is for a Hammerspoon that is busy between two of them.
+relayed_action_digit_ms = 500
+
 # How long a tap-hold copy (Cmd+C / Ctrl+C) waits before reading the
 # clipboard's change counter, for the copy and again for its one retry. A busy
 # application publishes its selection within the 200 ms the clipboard settle
@@ -1373,12 +1402,26 @@ suspend_pending_poll_ms = 25
 # AHK: core/lifecycle/engine/reload/terminal_handoff.ahk.
 reload_successor_deadline_ms = 30000
 
+# Windows: a reload asked this soon after an input may have interrupted the hotkey
+# of a key, and is asked again once that key is served. More than a hotkey takes to
+# type its character on a loaded PC.
+# AHK: core/lifecycle/engine/shutdown/key_release.ahk.
+reload_recent_input_ms = 1000
+
 # Windows: the delay before the second sweep of stale bundle workspaces, long
 # enough for the replaced driver's images and WebView2 children to be released,
 # short enough to free the disk in the same session. Armed once the registry is
 # loaded: the boot sweep itself runs before it, inside Bundle_Init.
 # AHK: core/lifecycle/engine/bundle.ahk Bundle_ArmDeferredSweep.
 bundle_deferred_sweep_ms = 60000
+
+# Windows: when a compiled driver reads the files its boot trusted on their size
+# and write time, well after the keys are served; how long each turn may read
+# before the driver serves the keys again; and the pause between two turns.
+# AHK: core/lifecycle/engine/bundle_receipt.ahk.
+bundle_deferred_check_ms = 90000
+bundle_check_slice_ms = 10
+bundle_check_pause_ms = 100
 
 # Windows: the quiet time a burst of many saved sources (a pull, a checkout, a
 # sync) needs before the developer source watcher reloads. Pinned to

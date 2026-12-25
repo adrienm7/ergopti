@@ -2,7 +2,7 @@
 type: term
 slug: learning-plateau
 locale: fr
-translates: '13278d6b7675'
+translates: '8cd0f238792b'
 title: Plateau d’apprentissage
 term: Plateau d’apprentissage
 aliases: [plateau, stagnation de la vitesse de frappe, learning plateau, typing plateau]

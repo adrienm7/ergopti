@@ -45,3 +45,6 @@ boards. Second, a layout scored with thumb keys will look better in
 distance and [same-finger bigrams](term:same-finger-bigram), because Shift and
 Enter leave the pinkies. So compare an Ergodox layout only with other Ergodox
 layouts. See [Ergopti benchmarks](page:ergopti-benchmarks).
+
+Some layouts go further and give a thumb a letter: [Thumbs that type
+letters](post:thumbs-that-type-letters) tells what it brings and what it costs.

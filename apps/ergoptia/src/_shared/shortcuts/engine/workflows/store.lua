@@ -141,7 +141,7 @@ function M.new(ports)
 
 	--- Records an approval of a workflow's shell digest.
 	--- @param id string
-	--- @param digest string 64 lowercase hex characters (model.shell_digest).
+	--- @param digest string 64 lowercase hex characters (approval.digest).
 	function store.approve(id, digest)
 		assert(type(digest) == "string" and #digest == DIGEST_HEX_LENGTH and digest:match("^%x+$"),
 			"a workflow approval needs a shell digest")

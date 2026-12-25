@@ -45,7 +45,7 @@ more keys on one hand from the index toward the pinky. genkey and Oxeylyzer
 count it on [trigrams](term:trigram), two keys on one hand and one on the
 other.
 
-In Ergopti's analyser, `roll_out` is the share of key [bigrams](term:bigram)
+In Ergopti's analyzer, `roll_out` is the share of key [bigrams](term:bigram)
 on one hand, by different fingers, moving to a lower finger order (toward the
 pinky). Like `roll_in`, a higher value is better, but each has its own weight.
 

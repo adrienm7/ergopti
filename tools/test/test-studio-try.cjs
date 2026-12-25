@@ -258,10 +258,7 @@ test('the site lists the tab, frames the page and redirects the former page ther
 		forward('/utilisation', 'https://x/utilisation#keyboard_emulation'),
 		'/lab/essayer?layout=ergopti#keyboard_emulation'
 	);
-	assert.equal(
-		forward('/utilisation', 'https://x/utilisation#linux'),
-		'/ergopti/installation#linux'
-	);
+	assert.equal(forward('/utilisation', 'https://x/utilisation#linux'), '/fr/download#linux');
 	const route = read(path.join(repoPaths.abs('site'), 'routes', 'lab', 'essayer', '+page.svelte'));
 	assert.ok(
 		route.includes("asset('ergopti_plus/_shared/ui/layout_try/index.html')"),

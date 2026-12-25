@@ -176,7 +176,8 @@
 			"name": "release packaging workflow (live Windows stamp path + no Linux pipefail/SIGPIPE trap)",
 			"cmd": "node",
 			"args": ["tools/test/test-release-packaging-workflow.cjs"],
-			"repro": "node tools/test/test-release-packaging-workflow.cjs"
+			"repro": "node tools/test/test-release-packaging-workflow.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0211",
@@ -224,7 +225,8 @@
 			"name": "macOS Sparkle feed, URL command, and sole-owner cadence",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-sparkle-feed.cjs"],
-			"repro": "node tools/test/test-macos-sparkle-feed.cjs"
+			"repro": "node tools/test/test-macos-sparkle-feed.cjs",
+			"requires": ["python3", "xmllint"]
 		},
 		{
 			"id": "js-0292",
@@ -232,7 +234,8 @@
 			"name": "macOS launcher declares every driver language so Sparkle windows follow it",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-launcher-localizations.cjs"],
-			"repro": "npm run test:macos-launcher-localizations"
+			"repro": "npm run test:macos-launcher-localizations",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0293",
@@ -256,7 +259,8 @@
 			"name": "Homebrew casks follow the release channel, let brew upgrade quit, replace and relaunch the app, and name what the release published",
 			"cmd": "node",
 			"args": ["tools/test/test-homebrew-cask.cjs"],
-			"repro": "npm run test:homebrew-cask"
+			"repro": "npm run test:homebrew-cask",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0297",
@@ -280,7 +284,8 @@
 			"name": "Karabiner package identity is shared and cached bytes are verified",
 			"cmd": "node",
 			"args": ["tools/test/test-karabiner-package-manifest.cjs"],
-			"repro": "node tools/test/test-karabiner-package-manifest.cjs"
+			"repro": "node tools/test/test-karabiner-package-manifest.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0305",
@@ -288,7 +293,8 @@
 			"name": "PTY process groups escalate and reap bounded descendants",
 			"cmd": "node",
 			"args": ["tools/test/test-pty-process-group-escalation.cjs"],
-			"repro": "npm run test:pty-process-group-escalation"
+			"repro": "npm run test:pty-process-group-escalation",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0318",
@@ -400,7 +406,8 @@
 			"name": "HS-274 native run refuses a Hammerspoon consumer on Linux while the producer and consumer baseline versions differ",
 			"cmd": "node",
 			"args": ["tools/test/test-hs274-baseline-contract.cjs"],
-			"repro": "npm run test:hs274-baseline-contract"
+			"repro": "npm run test:hs274-baseline-contract",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0443",
@@ -408,7 +415,8 @@
 			"name": "Linux AppImage loads on the oldest supported LTS glibc and its asset name carries no linux",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-appimage-portability.cjs"],
-			"repro": "node tools/test/test-linux-appimage-portability.cjs"
+			"repro": "node tools/test/test-linux-appimage-portability.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0451",
@@ -425,7 +433,8 @@
 			"cmd": "node",
 			"args": ["tools/test/run-hs274-diagnostics-tests.cjs"],
 			"repro": "npm run test:hs274-diagnostics",
-			"platforms": ["linux"]
+			"platforms": ["linux"],
+			"requires": ["lua5.4", "python3"]
 		},
 		{
 			"id": "js-0454",
@@ -433,7 +442,8 @@
 			"name": "Ergoptia.exe antivirus surface: no inline P/Invoke or PowerShell unzip stage, launch patterns held at their ceilings",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-exe-av-surface.cjs"],
-			"repro": "npm run test:windows-exe-av-surface"
+			"repro": "npm run test:windows-exe-av-surface",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0478",
@@ -500,7 +510,8 @@
 			"name": "a developer source Ergoptia.app is refused as a release and by every archive entry",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-dev-source-build.cjs"],
-			"repro": "npm run test:macos-dev-source-build"
+			"repro": "npm run test:macos-dev-source-build",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-macos-hammerspoon-cache",
@@ -517,7 +528,8 @@
 			"cmd": "node",
 			"args": ["tools/test/test-macos-dev-native-receiver.cjs"],
 			"repro": "npm run test:macos-dev-native-receiver",
-			"platforms": ["linux", "darwin"]
+			"platforms": ["linux", "darwin"],
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-macos-field-run-contract",
@@ -730,7 +742,8 @@
 			"name": "no file the Windows, macOS or Linux packages ship carries an encoded executable, a dropper or loader pattern, or a temp-staged script outside its reasoned allow-list",
 			"cmd": "node",
 			"args": ["tools/test/test-shipped-av-surface.cjs"],
-			"repro": "npm run test:shipped-av-surface"
+			"repro": "npm run test:shipped-av-surface",
+			"requires": ["python"]
 		},
 		{
 			"id": "windows-script-assemblies",
@@ -811,7 +824,17 @@
 			"name": "test:scratch-copies",
 			"cmd": "node",
 			"args": ["tools/test/test-scratch-copies.cjs"],
-			"repro": "npm run test:scratch-copies"
+			"repro": "npm run test:scratch-copies",
+			"requires": ["python3"]
+		},
+		{
+			"id": "bundle-trusted-types",
+			"ordinal": 978,
+			"name": "a compiled boot trusts on size and date no bundled file Windows runs, and every type shipped is classed",
+			"cmd": "node",
+			"args": ["tools/test/test-bundle-trusted-types.cjs"],
+			"repro": "npm run test:bundle-trusted-types",
+			"requires": ["python3"]
 		}
 	]
 }
