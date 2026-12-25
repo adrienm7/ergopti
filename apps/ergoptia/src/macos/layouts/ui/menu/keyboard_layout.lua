@@ -146,6 +146,7 @@ end
 --- to return before the TIS mutation is dispatched.
 --- @param fn function The TIS-touching callback to defer.
 local function defer_tis_call(fn)
+	if type(fn) ~= "function" then return false end
 	return DeferredWork.after(TIS_CALL_DELAY,
 		fn,
 		"menu_keyboard_layout.tis_call")
@@ -235,8 +236,13 @@ function M.build(ctx)
 	local refresh_icon = ctx.refresh_icon
 	local state        = ctx.state
 	local save_prefs   = ctx.save_prefs
-	local ManifestMenu = require("menu.engine.manifest_menu")
-	local function saved() return type(save_prefs) == "function" and save_prefs() == true end
+	local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
+	if not ok_mm or type(ManifestMenu.build) ~= "function" then
+		-- Loud: the rows would simply be absent, and a layout list that
+		-- silently disappears reads as "macOS has no layouts installed".
+		Logger.error(LOG, "Manifest renderer unavailable — the layout list is not rendered.")
+		return nil
+	end
 	local function redraw()
 		if type(update_menu) == "function" then pcall(update_menu) end
 	end
@@ -367,54 +373,66 @@ function M.build(ctx)
 			layout_pause_caption = function() return target_label(cur_pause) end,
 			layout_resume_caption = function() return target_label(cur_resume) end,
 		}
-		local function store(key, value)
-			state[key] = value
-			if not saved() then return false end
-			redraw()
-		end
 		local pause_rows, resume_rows = {}, {}
+		local function toggle_switch()
+			state.layout_pause_switch_enabled = not feature_on
+			if save_prefs and save_prefs() ~= true then return false end
+			if update_menu then update_menu() end
+		end
 		--- The declared frame around the pickers built so far, nil once the manifest refuses it.
 		local function frame()
 			local rows = ManifestMenu.template_rows("layout_switching_frame", {
-				layout_switch_toggle = function() return store("layout_pause_switch_enabled", not feature_on) end,
+				layout_switch_toggle = toggle_switch,
 			}, getters, { layout_pause_picker = function() return pause_rows end,
 				layout_resume_picker = function() return resume_rows end })
 			return type(rows) == "table" and #rows == 3 and rows or nil
 		end
+		local function parents_present() return frame() ~= nil end
 		-- Empty pickers admit the complete declared parents before native choices.
-		if not frame() then return nil end
+		if not parents_present() then return nil end
 
-		local function picker(key)
-			local current_id, native_rows = state[key], {}
+		local function picker(current_id, on_pick)
+			local native_rows = {}
 			local picker_getters = {
 				layout_picker_auto_checked = function() return PauseSwitchPolicy.target_id(current_id) == nil end,
 				layout_picker_has_choices = function() return #records > 0 end,
 			}
+			local function choose_auto() return on_pick(nil) end
+			local function declared_rows()
+				return ManifestMenu.template_rows("layout_switch_picker_frame", {
+					layout_picker_auto = choose_auto,
+				}, picker_getters, { layout_picker_choices = function() return native_rows end })
+			end
 			-- The automatic row, then a separator and the choices when macOS lists sources.
 			local row_count = 1 + (#records > 0 and 1 or 0)
-			local declared_rows
-			local function pick(id)
-				if not frame() then return false end
-				return store(key, id)
-			end
-			function declared_rows()
-				local rows = ManifestMenu.template_rows("layout_switch_picker_frame", {
-					layout_picker_auto = function() return pick(nil) end,
-				}, picker_getters, { layout_picker_choices = function() return native_rows end })
-				return type(rows) == "table" and #rows == row_count + #native_rows and rows or nil
-			end
-			if not declared_rows() then return nil end
+			local admitted = declared_rows()
+			if type(admitted) ~= "table" or #admitted ~= row_count then return nil end
 			for _, record in ipairs(records) do
 				local id = record.id
 				local row = layout_native_choice(display_for_record(record), current_id == id, true, function()
-					return declared_rows() ~= nil and pick(id)
-				end)
+						local retained = declared_rows()
+						if type(retained) ~= "table" or #retained ~= #native_rows + 2 then return false end
+						return on_pick(id)
+					end)
 				if not row then return nil end
 				native_rows[#native_rows + 1] = row
 			end
-			return declared_rows()
+			local rows = declared_rows()
+			if type(rows) ~= "table" or #rows ~= row_count + #records then return nil end
+			return rows
 		end
-		pause_rows, resume_rows = picker("layout_on_pause"), picker("layout_on_resume")
+		pause_rows = picker(cur_pause, function(id)
+			if not parents_present() then return false end
+			state.layout_on_pause = id
+			if save_prefs and save_prefs() ~= true then return false end
+			if update_menu then update_menu() end
+		end)
+		resume_rows = picker(cur_resume, function(id)
+			if not parents_present() then return false end
+			state.layout_on_resume = id
+			if save_prefs and save_prefs() ~= true then return false end
+			if update_menu then update_menu() end
+		end)
 		if not pause_rows or not resume_rows then return nil end
 		return frame()
 	end
@@ -427,12 +445,6 @@ function M.build(ctx)
 	-- Rendered LAST, once every provider list is filled. The providers are read
 	-- when the renderer reaches their row, so a build issued before the
 	-- pause/resume pickers were collected drew an empty `layout_switching`.
-	if type(ManifestMenu.build) ~= "function" then
-		-- Loud: the rows would simply be absent, and a layout list that
-		-- silently disappears reads as "macOS has no layouts installed".
-		Logger.error(LOG, "Manifest renderer unavailable — the layout list is not rendered.")
-		return nil
-	end
 	-- Layout management and the menubar icon remain manifest commands; other
 	-- commands of the context stay available to the renderer.
 	local render_ctx = {}
@@ -449,7 +461,7 @@ function M.build(ctx)
 	render_ctx.commands[require("settings.engine.keys").COMMAND.MENUBAR_ICON] = function(variant)
 		if not state then return false end
 		state.menubar_icon = variant
-		if not saved() then return false end
+		if type(save_prefs) ~= "function" or save_prefs() ~= true then return false end
 		Logger.info(LOG, "Menubar icon set to %s.", tostring(variant))
 		-- refresh_icon comes from ui.menu.init through ctx: a require() round-trip
 		-- could re-enter that module while it is still initialising.
@@ -462,7 +474,7 @@ function M.build(ctx)
 		if not state then return false end
 		local previous = state.layout_virtual_keyboard
 		state.layout_virtual_keyboard = choice
-		if not saved() then
+		if type(save_prefs) ~= "function" or save_prefs() ~= true then
 			state.layout_virtual_keyboard = previous
 			return false
 		end

@@ -13,7 +13,8 @@ local M = {}
 
 local NumberRowPolicy = require("layouts.engine.layout.number_row_policy")
 local Logger = require("core.logger.engine.shim")
-local ManifestMenu = require("menu.engine.manifest_menu")
+local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
+if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
 local show_error = require("menu.ui.builder.dialogs").show_error
 local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
