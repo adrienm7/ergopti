@@ -756,7 +756,7 @@ export const SCANS = Object.freeze({ ahk: AHK_DIRS, lua: LUA_DIRS, toml: TOML_DI
  * @throws {Error} When a folder holds no file of the language.
  */
 function sources(root, dirs, extension, required = dirs) {
-	return dirs.flatMap((dir) => {
+	const files = dirs.flatMap((dir) => {
 		const found = walkFiles(join(root, repoExpand(dir)), [extension]);
 		if (found.length === 0 && required.includes(dir))
 			throw new Error(
@@ -765,6 +765,8 @@ function sources(root, dirs, extension, required = dirs) {
 			);
 		return found;
 	});
+	// Some folders are listed inside others: a file is read, and reported, once.
+	return [...new Set(files)];
 }
 
 /** Each fix a flag asks for, applied to every source before the checks read it. */

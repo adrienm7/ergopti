@@ -36,7 +36,8 @@ const MODULES = {
 	'core/twin.lua': 'local function shared_name()\nend\nfunction M.build()\nend\n',
 	'init.lua': 'function Driver:start_everything()\nend\n',
 	'tests/support.lua': 'local function alpha_only()\nend\n',
-	'data.json': '{}'
+	// Only Lua modules are production sources.
+	'data.json': 'local function alpha_only()'
 };
 const ALPHA = 'local function alpha_only';
 const BETA = 'local BETA_LIMIT';
@@ -199,8 +200,34 @@ const CASES = {
 			`check("${BETA}") -- core/beta.lua\n`,
 		converted: 1
 	},
+	'a converted helper given a path again': {
+		text:
+			'local function pinned(selector)\n\treturn read_source(selector)\nend\n' +
+			'local function check(rel)\n\treturn pinned(rel)\nend\n' +
+			'pinned("core/beta.lua")\ncheck("core/gamma.lua")\n',
+		fixed:
+			'local function pinned(selector)\n\treturn read_source(selector)\nend\n' +
+			helperDoc('') +
+			'local function check(selector)\n\treturn pinned(selector)\nend\n' +
+			'pinned("core/beta.lua")\n' +
+			`check(${JSON.stringify(GAMMA)}) -- core/gamma.lua\n`,
+		converted: 1
+	},
+	'a helper that names its path twice': {
+		text:
+			'local function twice(rel)\n\tlocal f = io.open(root .. rel, "r")\n\tlocal s = f:read("*a")\n' +
+			'\tassert(s, rel)\n\treturn s, rel\nend\ntwice("core/beta.lua")\n',
+		fixed:
+			helperDoc('') +
+			'local function twice(selector)\n\tlocal s = helpers.read_driver_source(selector)\n' +
+			'\tassert(s, selector)\n\treturn s, selector\nend\n' +
+			`twice("${BETA}") -- core/beta.lua\n`,
+		converted: 1
+	},
 	'helpers left alone': {
 		text:
+			// A helper that forwards nothing, beside one already converted.
+			'local function done(selector)\n\treturn helpers.read_driver_source(selector)\nend\n' +
 			// Reads nothing its parameter names.
 			'local function other(rel)\n\treturn rel\nend\nother("core/beta.lua")\n' +
 			// No call with a literal.
@@ -373,6 +400,22 @@ function fixedAndGone({ root, git }, { offenders, ok }) {
 		said(root, '--all', '--fix').lines.at(-offenders.length - 1),
 		`\nsurvey: 0 converted, ${offenders.length} need a human`
 	);
+
+	// One refused read alone blocks too.
+	git('reset', '-q');
+	const single = inDriver('tests/unit/test_one.lua');
+	fs.writeFileSync(
+		path.join(root, single),
+		'local a = io.open(root .. "core/twin.lua", "r")\nlocal x = a:read("*a")\n'
+	);
+	git('add', '--', single);
+	assert.equal(said(root).status, 1);
+	assert.equal(
+		said(root).lines[1],
+		`  ${single} -> core/twin.lua [no declaration or constant unique to it]`
+	);
+	fs.rmSync(path.join(root, single));
+	git('reset', '-q');
 
 	// A test tree without a test is a moved tree.
 	fs.rmSync(path.join(root, inDriver('tests')), { recursive: true });

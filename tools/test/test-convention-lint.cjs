@@ -35,13 +35,14 @@ const banner = (marker, title, equals) => {
 
 /** Runs the lint on the planted checkout; returns its status, output and warnings. */
 function lint(root, ...argv) {
+	const given = typeof argv[0] === 'object' ? argv.shift() : {};
 	const printed = [];
 	const warned = [];
 	const { log, warn } = console;
 	console.log = (line) => printed.push(line);
 	console.warn = (line) => warned.push(line.replace(/^ {2}WARN {2}/, ''));
 	try {
-		return { status: main(argv, { root, scans: SCANS }), printed, warned };
+		return { status: main(argv, { root, scans: SCANS, ...given }), printed, warned };
 	} finally {
 		Object.assign(console, { log, warn });
 	}
@@ -344,6 +345,17 @@ function repository(repo) {
 	]);
 }
 
+/** A file in a folder listed inside another listed folder is read once. */
+function nested(repo) {
+	const { root, write } = repo;
+	plant(repo);
+	write('win/inner/c.ahk', 'x := 1\n');
+	const scans = { ...SCANS, ahk: ['win', 'win/inner'] };
+	const run = lint(root, { scans });
+	assert.equal(run.printed[1], '  AHK files : 2');
+	assert.equal(run.warned.length, 1, run.warned.join('\n'));
+}
+
 /** A folder that yields nothing is a moved folder. */
 function empty(repo) {
 	const { root, write } = repo;
@@ -361,5 +373,5 @@ function empty(repo) {
 	});
 }
 
-for (const body of [checks, fixes, repository, empty]) withScratchRepository(body);
+for (const body of [checks, fixes, repository, nested, empty]) withScratchRepository(body);
 console.log('convention lint: ok');
