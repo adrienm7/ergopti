@@ -6462,6 +6462,7 @@
 	"dialog.value_check.too_long": "Saisir au plus {1} caractères.",
 	"dialog.value_check.not_allowed": "Choisir l’une des valeurs proposées.",
 	"dialog.value_check.not_url": "Saisir une adresse web qui commence par https:// ou http://, sans espace.",
+	"dialog.value_check.not_color": "Saisir une couleur : # puis 6 chiffres de 0 à F.",
 	"dialog.value_check.empty": "Saisir une valeur.",
 	"value_check.unit.ms": "millisecondes",
 	"value_check.unit.s": "secondes",

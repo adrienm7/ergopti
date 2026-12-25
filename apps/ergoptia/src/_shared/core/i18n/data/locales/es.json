@@ -6462,6 +6462,7 @@
 	"dialog.value_check.too_long": "Introduzca como máximo {1} caracteres.",
 	"dialog.value_check.not_allowed": "Elija uno de los valores propuestos.",
 	"dialog.value_check.not_url": "Introduzca una dirección web que empiece por https:// o http://, sin espacios.",
+	"dialog.value_check.not_color": "Introduzca un color: # y luego 6 dígitos de 0 a F.",
 	"dialog.value_check.empty": "Introduzca un valor.",
 	"value_check.unit.ms": "milisegundos",
 	"value_check.unit.s": "segundos",

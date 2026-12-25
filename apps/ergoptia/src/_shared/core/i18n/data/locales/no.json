@@ -6462,6 +6462,7 @@
 	"dialog.value_check.too_long": "Skriv inn høyst {1} tegn.",
 	"dialog.value_check.not_allowed": "Velg en av de tilbudte verdiene.",
 	"dialog.value_check.not_url": "Skriv inn en nettadresse som starter med https:// eller http://, uten mellomrom.",
+	"dialog.value_check.not_color": "Skriv inn en farge: # og deretter 6 sifre fra 0 til F.",
 	"dialog.value_check.empty": "Skriv inn en verdi.",
 	"value_check.unit.ms": "millisekunder",
 	"value_check.unit.s": "sekunder",

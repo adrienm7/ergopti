@@ -6462,6 +6462,7 @@
 	"dialog.value_check.too_long": "أدخل {1} أحرف على الأكثر.",
 	"dialog.value_check.not_allowed": "اختر إحدى القيم المقترحة.",
 	"dialog.value_check.not_url": "أدخل عنوان ويب يبدأ بـ https:// أو http://، بدون مسافات.",
+	"dialog.value_check.not_color": "أدخل لونًا: # ثم 6 أرقام من 0 إلى F.",
 	"dialog.value_check.empty": "أدخل قيمة.",
 	"value_check.unit.ms": "ملي ثانية",
 	"value_check.unit.s": "ثوانٍ",
