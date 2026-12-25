@@ -847,7 +847,7 @@ local function bind_output_target(request, target)
 			received_bytes = request.output_bytes }
 	end
 	function input:write_ack(failure)
-		if type(failure) == "table" and request.output_failure == nil then request.output_failure = failure end
+		request.output_failure = request.output_failure or failure
 		-- Exact ACK ledger is already retired by the sink, including final ENOSPC.
 		if not request.terminal then maybe_complete(request) else settle_owned(request) end
 	end
@@ -888,10 +888,10 @@ local function admit_metadata(url, headers, body, options)
 	if not protocols then return nil, (transport_error) end
 	local follow_redirects = options.follow_redirects
 	if follow_redirects then
-		local allowed, err = RedirectPolicy.allows_native_follow(headers)
+		local allowed, follow_error = RedirectPolicy.allows_native_follow(headers)
 		if allowed == nil then
 			-- Keep the canonical redirect refusal.
-			return nil, (err)
+			return nil, follow_error
 		end
 		-- Curl protects Authorization but forwards custom API-key headers.
 		-- Keep the original request and its HTTP receipt; refuse native follow
