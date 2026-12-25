@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/apps/category_edits_body.ahk
+﻿; tests/fixtures/metrics/categories/category_edits_body.ahk
 
 ; ==============================================================================
 ; MODULE: Application Category Edits Child

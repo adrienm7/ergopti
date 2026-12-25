@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/apps/category_doubles.ahk
+﻿; tests/fixtures/metrics/categories/category_doubles.ahk
 
 ; ==============================================================================
 ; MODULE: Application Category Doubles

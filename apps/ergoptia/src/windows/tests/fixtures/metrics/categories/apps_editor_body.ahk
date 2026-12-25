@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/apps/apps_editor_body.ahk
+﻿; tests/fixtures/metrics/categories/apps_editor_body.ahk
 
 ; ==============================================================================
 ; MODULE: Application Editor Child

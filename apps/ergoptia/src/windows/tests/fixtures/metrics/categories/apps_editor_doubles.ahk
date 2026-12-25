@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/apps/apps_editor_doubles.ahk
+﻿; tests/fixtures/metrics/categories/apps_editor_doubles.ahk
 
 ; ==============================================================================
 ; MODULE: Application Editor Doubles

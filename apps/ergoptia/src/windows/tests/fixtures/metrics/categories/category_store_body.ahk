@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/apps/category_store_body.ahk
+﻿; tests/fixtures/metrics/categories/category_store_body.ahk
 
 ; ==============================================================================
 ; MODULE: Application Category Store Child
