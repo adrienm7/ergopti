@@ -29,6 +29,8 @@ local function inspected(prepare, map, groups)
 		prepare(x, ports, probe)
 		result = ports.inspect(map or MAP, groups or 2, function() calls = calls + 1 return "value" end)
 		helpers.assert_eq(x:leaks(), HELD, "the maps, texts and state are released")
+		x.on, x.device_maps, x.mod_indexes = {}, nil, { Shift = 0, Lock = 1 }
+		helpers.assert_eq(ports.inspect(MAP, 2, function() return "again" end), "again", "a refusal ends nothing")
 	end)
 	return result, calls
 end
