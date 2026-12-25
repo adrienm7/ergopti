@@ -72,7 +72,7 @@ _PCA_TimerOrderAndOutput() {
 		; The scenario deliberately has no visual preview. A due render must not
 		; launch a real position worker against the user's foreground application.
 		_HSResolveCache := Map("magickey|replace", {
-			gen: _HSResolveGen, val: { ShowTooltip: false } })
+			gen: _HSResolveGen, val: { ShowTooltip: false, Priority: HSE_PRIORITY_COMMON } })
 		_SendHook := Capture
 		HSE_Register("*", "ct★", 0, Map("Replacement", "c’était", "OnlyText", true,
 			"Category", "magickey", "Section", "replace"))
@@ -337,7 +337,7 @@ _PCA_DeadKeyChunk(Scenario) {
 		_PrefixVisibleFireDecisions := []
 		_KLLastShownSuggestion := ""
 		_HSResolveCache := Map("_chunk_probe|native", {
-			gen: _HSResolveGen, val: { ShowTooltip: false } })
+			gen: _HSResolveGen, val: { ShowTooltip: false, Priority: HSE_PRIORITY_COMMON } })
 		LastSentCharacterKeyTime := Map()
 		; Initial was set, not typed: a scenario names the scalars it typed
 		; before the chunk, the reference a time gate measures from.
@@ -598,7 +598,7 @@ _PCA_TerminalKeysFollowExpansion() {
 		_PrefixVisibleFireDecisions := []
 		_KLLastShownSuggestion := ""
 		_HSResolveCache := Map("magickey|replace", {
-			gen: _HSResolveGen, val: { ShowTooltip: false } })
+			gen: _HSResolveGen, val: { ShowTooltip: false, Priority: HSE_PRIORITY_COMMON } })
 		_SendHook := Capture
 		_LLM_NavEventOwnerStarted := true
 		_LLM_NavEventOwnerQuarantined := false, _LLM_NavEventOwnerStarting := false
@@ -782,7 +782,7 @@ _PCA_NotepadKeysFollowExpansion(Moment) {
 		_PrefixVisibleFireDecisions := []
 		_KLLastShownSuggestion := ""
 		_HSResolveCache := Map("magickey|replace", {
-			gen: _HSResolveGen, val: { ShowTooltip: false } })
+			gen: _HSResolveGen, val: { ShowTooltip: false, Priority: HSE_PRIORITY_COMMON } })
 		_TEXT_NATIVE_OWNER := 0
 		_TextSenderNativeTestPort := Map("focus", Focus, "begin", Begin, "poll", Poll,
 			"decide", Decide, "close", Close, "schedule", Schedule)

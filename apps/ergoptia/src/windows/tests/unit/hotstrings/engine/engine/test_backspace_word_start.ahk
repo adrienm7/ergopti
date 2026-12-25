@@ -115,7 +115,7 @@ _HBWS_Field(Steps, Probe, Host := "test.exe") {
 		_LLM_Bridge_AgentFeeding := false
 		_PrefixVisibleFireDecisions := []
 		_KLLastShownSuggestion := ""
-		_HSResolveCache := Map("magickey|replace", { gen: _HSResolveGen, val: { ShowTooltip: false } })
+		_HSResolveCache := Map("magickey|replace", { gen: _HSResolveGen, val: { ShowTooltip: false, Priority: HSE_PRIORITY_COMMON } })
 		_PrefixFocusedControlToken := 1
 		_PrefixModifierIsDown := (*) => false
 		_PrefixSetBuffer("")
@@ -319,7 +319,7 @@ _HBWS_Terminal(Steps) {
 		_PrefixModifierIsDown := (*) => false
 		_PrefixVisibleFireDecisions := []
 		_KLLastShownSuggestion := ""
-		_HSResolveCache := Map("magickey|replace", { gen: _HSResolveGen, val: { ShowTooltip: false } })
+		_HSResolveCache := Map("magickey|replace", { gen: _HSResolveGen, val: { ShowTooltip: false, Priority: HSE_PRIORITY_COMMON } })
 		_SendHook := Capture
 		_LLM_NavEventOwnerStarted := true
 		_LLM_NavEventOwnerQuarantined := false, _LLM_NavEventOwnerStarting := false

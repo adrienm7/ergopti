@@ -30,20 +30,14 @@
 ; per-section priority override instead of always landing at the common tier (10).
 ; HotstringsConfigInit runs long before RegisterAllHotstrings, so the override file
 ; is loaded here; HotstringsResolve is memoised per (category, section) so this stays
-; cheap across thousands of entries. Falls back to HSE_PRIORITY_COMMON when no
-; category context is available. NB: takes Category/Section, NOT the options Map —
-; callers omit ``options`` entirely (declared ``options := unset``), and passing an
+; cheap across thousands of entries, and always answers a priority. An entry
+; without a category is HSE_PRIORITY_COMMON.
+; NB: takes Category/Section, NOT the options Map — callers omit ``options`` entirely (declared ``options := unset``), and passing an
 ; unset variable as an argument throws UnsetError at the call site in AHK v2, so the
 ; ``IsSet(options)`` guard MUST live in the caller, never in a parameter here.
 _HSE_ResolveRegistrationPriority(Category, Section) {
 		global HSE_PRIORITY_COMMON
-		if (Category != "") {
-				Resolved := HotstringsResolve(Category, Section)
-				if (Resolved.HasOwnProp("Priority") and Resolved.Priority != "") {
-						return Resolved.Priority
-				}
-		}
-		return HSE_PRIORITY_COMMON
+		return Category == "" ? HSE_PRIORITY_COMMON : HotstringsResolve(Category, Section).Priority
 }
 
 ; Public hotstring factory. The Map-based options API is kept because this
@@ -70,14 +64,13 @@ CreateHotstring(Flags, Abbreviation, Replacement, options := unset) {
 				: _HSE_ResolveRegistrationPriority(Category, Section)
 
 		; A test's recorder reads the assembled ":flags:B0O:abbrev" string; in
-		; production (Rec == 0) it is boot-time waste, so the ternary skips it.
+		; production (Rec == 0) it is boot-time waste, so the "and" stops before it.
 		Rec := _HotstringRegistrar
 		EndsWithMagic := InStr(Flags, "*") > 0
 		Meta := _MakeHotstringMeta(Replacement, Abbreviation, OnlyText, FinalResult,
-				TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate,
+				TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate, EndsWithMagic,
 				(IsSet(options) and options.Has("Group")) ? options["Group"] : unset,
-				(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset,
-				EndsWithMagic)
+				(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset)
 		; Personal-info previews must render the value snapshot carried by the
 		; registered Spec, not re-read the mutable PersonalInformation Map.  The
 		; editor publishes that Map before its terminal Reload, so a second read in
@@ -92,12 +85,11 @@ CreateHotstring(Flags, Abbreviation, Replacement, options := unset) {
 				and options["PreviewValues"] is Array) {
 			Meta.PreviewValues := options["PreviewValues"].Clone()
 		}
-		_HSE_WithPreviewOutput(Meta, IsSet(options) ? options.Get("PreviewOutput", "") : "",
-				IsSet(options) ? options.Get("Action", 0) : 0, IsSet(options) ? options.Get("Template", 0) : 0,
-				IsSet(options) ? options.Get("ConflictMask", 0) : 0, IsSet(options) ? options.Get("SourceTrigger", "") : "")
+		_HSE_WithPreviewOutput(Meta,
+				(IsSet(options) and options.Has("PreviewOutput")) ? options["PreviewOutput"] : "", options?)
 		_RegisterHotstringFast(
 				Rec, _HseFlagSubset(Flags), Abbreviation,
-				Rec ? (":" Flags "B0O:" Abbreviation) : "",
+				Rec and (":" Flags "B0O:" Abbreviation),
 				0,
 				Meta
 		)
@@ -131,28 +123,24 @@ CreateRawCallbackHotstring(Flags, Abbreviation, Callback, options := unset) {
 		}
 		if (IsSet(options) and options.Has("Group"))
 				Meta.group := options["Group"]
-		if (IsSet(options) and options.Has("PersonalSource"))
-				Meta.PersonalSource := PersonalFileDescriptorCopy(options["PersonalSource"])
 		_RegisterHotstringFast(
 				Rec, _HseFlagSubset(Flags), Abbreviation,
-				Rec ? (":" Flags "B0O:" Abbreviation) : "",
+				Rec and (":" Flags "B0O:" Abbreviation),
 				Callback, Meta
 		)
 }
 
 ; Build the dispatch-metadata object HSE_DispatchMatch consumes: every field
-; used by the dispatcher has a clear origin in the original options dict.
-; Priority defaults to 10 here — the literal mirrors HSE_PRIORITY_COMMON, which
-; an AHK v2 default-parameter expression cannot reference. Both callers
-; (CreateHotstring / CreateCaseSensitiveHotstrings) always pass the resolved
-; value, so this default only guards a hypothetical third caller.
+; used by the dispatcher has a clear origin in the original options dict. Both
+; callers (CreateHotstring / CreateCaseSensitiveHotstrings) read those options and
+; own their defaults, so nothing but the owners of the entry is optional here.
 ;
 ; ``IsPrivate`` rides on the Spec rather than being recomputed at the sink: the
 ; fire paths see a matched Spec and a typed buffer, never the personal_info
 ; field the value came from, so a sink that tried to decide for itself would be
 ; guessing from the text. HSE_Register copies every Meta field onto the Spec, so
 ; the flag reaches HSEMatch.IsPrivate at each of the three fire paths.
-_MakeHotstringMeta(Replacement, Abbreviation, OnlyText, FinalResult, TimeActivationSeconds, IsRepeat := false, Category := "", Section := "", Priority := 10, IsPrivate := false, Group := unset, PersonalSource := unset, EndsWithMagic := false) {
+_MakeHotstringMeta(Replacement, Abbreviation, OnlyText, FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate, EndsWithMagic, Group := unset, PersonalSource := unset) {
 		Meta := {
 				Replacement: Replacement,
 				Trigger: Abbreviation,
@@ -184,25 +172,27 @@ _MakeHotstringMeta(Replacement, Abbreviation, OnlyText, FinalResult, TimeActivat
 ; dispatcher hands to its run instead of typing the Replacement.
 ; @param Meta {Object} The dispatch metadata.
 ; @param PreviewOutput {String} The typed text, "" when there is none.
-; @param Action {Map|Integer} The entry's action fields, 0 for a text entry.
-; @param Template {Map|Integer} The compiled template, 0 for any other entry.
-; @param ConflictMask {Integer} The languages in which a word fires the entry
-;   (LanguageConflicts_TagMask); 0 for an untagged entry, which then has no
-;   ConflictMask property and costs _HSE_LanguageBlocks one property test.
-; @param SourceTrigger {String} A bundled entry's trigger as written in the
-;   catalogue, which names it in hotstrings.disabled_entries; "" otherwise.
+; @param Options {Map} The entry's options, unset when it has none:
+;   "Action" (its action fields), "Template" (its compiled template),
+;   "ConflictMask" (the languages in which a word fires the entry,
+;   LanguageConflicts_TagMask; an untagged entry has no ConflictMask property and
+;   costs _HSE_LanguageBlocks one property test) and "SourceTrigger" (a bundled
+;   entry's trigger as written in the catalogue, which names it in
+;   hotstrings.disabled_entries).
 ; @returns {Object} Meta.
-_HSE_WithPreviewOutput(Meta, PreviewOutput, Action := 0, Template := 0, ConflictMask := 0, SourceTrigger := "") {
-		if ConflictMask
-				Meta.ConflictMask := ConflictMask
-		if SourceTrigger != ""
-				Meta.SourceTrigger := SourceTrigger
+_HSE_WithPreviewOutput(Meta, PreviewOutput, Options := unset) {
 		if PreviewOutput != ""
 				Meta.PreviewOutput := PreviewOutput
-		if IsObject(Action)
-				Meta.EntryAction := Action
-		if IsObject(Template)
-				Meta.EntryTemplate := Template
+		if !IsSet(Options)
+				return Meta
+		if ConflictMask := Options.Get("ConflictMask", 0)
+				Meta.ConflictMask := ConflictMask
+		if Options.Has("SourceTrigger")
+				Meta.SourceTrigger := Options["SourceTrigger"]
+		if Options.Has("Action")
+				Meta.EntryAction := Options["Action"]
+		if Options.Has("Template")
+				Meta.EntryTemplate := Options["Template"]
 		return Meta
 }
 
@@ -313,11 +303,7 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 				: _HSE_ResolveRegistrationPriority(Category, Section)
 
 		Rec := _HotstringRegistrar
-		PreviewOutput := IsSet(options) ? options.Get("PreviewOutput", "") : ""
-		EntryAction := IsSet(options) ? options.Get("Action", 0) : 0
-		EntryTemplate := IsSet(options) ? options.Get("Template", 0) : 0
-		EntryConflictMask := IsSet(options) ? options.Get("ConflictMask", 0) : 0
-		EntrySourceTrigger := IsSet(options) ? options.Get("SourceTrigger", "") : ""
+		PreviewOutput := (IsSet(options) and options.Has("PreviewOutput")) ? options["PreviewOutput"] : ""
 
 		; Order matters: nbsp abbreviations must trigger before bare punctuation
 		; so the engine can delete the preceding non-breaking space correctly.
@@ -355,15 +341,15 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 				; Drop the "C" flag so any-case typing matches the single registered spec.
 				ConformFlags := StrReplace(Flags, "C")
 				ConformMeta := _MakeHotstringMeta(Replacement, AbbreviationLowerCase, OnlyText,
-						FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate,
+						FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate, true,
 						(IsSet(options) and options.Has("Group")) ? options["Group"] : unset,
-				(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset, true)
+						(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset)
 				ConformMeta.CaseConform := true
 				ConformMeta.ConformOneChar := ConformOneChar
-				_HSE_WithPreviewOutput(ConformMeta, PreviewOutput, EntryAction, EntryTemplate, EntryConflictMask, EntrySourceTrigger)
+				_HSE_WithPreviewOutput(ConformMeta, PreviewOutput, options?)
 				_RegisterHotstringFast(
 						Rec, _HseFlagSubset(ConformFlags), AbbreviationLowerCase,
-						Rec ? (":" ConformFlags "B0O:" AbbreviationLowerCase) : "",
+						Rec and (":" ConformFlags "B0O:" AbbreviationLowerCase),
 						0,
 						ConformMeta
 				)
@@ -387,12 +373,11 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 		; nested ``f() {}`` functions in AHK v2 do not capture the enclosing scope.
 		RegisterVariant := (Abbr, Repl, Preview) => _RegisterHotstringFast(
 				Rec, _HseFlagSubset(Flags "C"), Abbr,
-				Rec ? (FlagsPortion Abbr) : "",
+				Rec and (FlagsPortion Abbr),
 				0,
-				_HSE_WithPreviewOutput(_MakeHotstringMeta(Repl, Abbr, OnlyText, FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate,
+				_HSE_WithPreviewOutput(_MakeHotstringMeta(Repl, Abbr, OnlyText, FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate, IsStarTrigger,
 						(IsSet(options) and options.Has("Group")) ? options["Group"] : unset,
-				(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset,
-				InStr(Flags, "*") > 0), Preview, EntryAction, EntryTemplate, EntryConflictMask, EntrySourceTrigger)
+						(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset), Preview, options?)
 		)
 		PreviewTitleCase := _HSE_ReplTitle(PreviewOutput)
 		PreviewUpperCase := StrUpper(PreviewOutput)
@@ -461,11 +446,7 @@ _BuildUppercasedSymbols() {
 }
 
 StrTitle(Text) {
-		if (StrLen(Text) > 0) {
-				return StrUpper(SubStr(Text, 1, 1)) StrLower(SubStr(Text, 2))
-		} else {
-				return Text
-		}
+		return StrUpper(SubStr(Text, 1, 1)) StrLower(SubStr(Text, 2))
 }
 
 ; The Title form of a REPLACEMENT: its first character upper-cased, the rest kept

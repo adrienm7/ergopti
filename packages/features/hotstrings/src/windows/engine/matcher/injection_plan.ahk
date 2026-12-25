@@ -88,9 +88,9 @@ HSE_PlanReplaySpec(Chars) {
 HSE_PlanBuild(Request) {
 	if !(Request is Map)
 		throw TypeError("the injection plan needs a request Map")
-	Text := Request.Get("replacement", 0)
-	if !(Text is String)
+	if !Request.Has("replacement") || !(Request["replacement"] is String)
 		throw ValueError("replacement must be a string")
+	Text := Request["replacement"]
 	Path := Request["path"]
 	TriggerLen := Request["trigger_len"]
 	Terminator := Request.Get("terminator", "")

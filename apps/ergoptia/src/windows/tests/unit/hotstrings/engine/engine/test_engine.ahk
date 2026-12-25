@@ -166,12 +166,6 @@ TestHE_ConstGetSelectionPositive() {
 }
 Test("Constants: GET_SELECTION_TIMEOUT_SEC is positive", TestHE_ConstGetSelectionPositive)
 
-TestHE_ConstActivateHotstringsPositive() {
-	AssertTrue(ACTIVATE_HOTSTRINGS_DELAY_MS > 0)
-}
-Test("Constants: ACTIVATE_HOTSTRINGS_DELAY_MS is positive",
-	TestHE_ConstActivateHotstringsPositive)
-
 
 
 

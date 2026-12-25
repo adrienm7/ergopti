@@ -8,7 +8,7 @@
 ;
 ; ActivateHotstrings() pokes the hotstring engine with a space/backspace dance
 ; and, in production (no _SendHook), parks the keyboard dispatch thread for
-; ACTIVATE_HOTSTRINGS_DELAY_MS (50 ms) so the injected space's char event can
+; 50 ms so the injected space's char event can
 ; round-trip through the prefix-watcher InputHook before the backspace lands.
 ; That blocking Sleep ran on EVERY Shift French-punctuation key (the most
 ; common French-typography keys: ":", ";", "!", "?", and the NNBSP+symbol pair),

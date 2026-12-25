@@ -544,10 +544,13 @@ _HOOK_RecordSend(FnName, Args*) {
 
 ; Wire both hooks into the production globals so subsequent CreateHotstring /
 ; Send* calls record instead of touching the OS.
+; @returns {Array} The registrar and the send hook as the driver itself starts.
 InstallHotstringHooks() {
     global _HotstringRegistrar, _SendHook
+    static AtStart := [_HotstringRegistrar, _SendHook]
     _HotstringRegistrar := _HOOK_RecordHotstring
     _SendHook := _HOOK_RecordSend
+    return AtStart
 }
 
 UninstallHotstringHooks() {

@@ -47,7 +47,7 @@ _HSE_IsBooleanSentinel(Value) {
  * @returns {Map|Integer} Map("action", "workflow" when it has one,
  *   "erase_trigger" Boolean), or 0 for an entry that runs no action.
  */
-HSE_ActionEntryFields(Entry, &Refusal := "") {
+HSE_ActionEntryFields(Entry, &Refusal := unset) {
 	global HSE_ACTION_ID_REGEX, HSE_WORKFLOW_ID_REGEX, JSON_FALSE
 	if !(Entry is Map)
 		throw TypeError("HSE_ActionEntryFields needs an entry Map.", -1)
@@ -67,7 +67,7 @@ HSE_ActionEntryFields(Entry, &Refusal := "") {
 	}
 	Fields := Map("action", Action)
 	if Action == "run_workflow" {
-		Workflow := Entry.Get("workflow", 0)
+		Workflow := Entry.Get("workflow", "")
 		if !(Workflow is String) || !RegExMatch(Workflow, HSE_WORKFLOW_ID_REGEX) {
 			Refusal := "bad_workflow"
 			return 0
@@ -93,7 +93,7 @@ HSE_ActionEntryFields(Entry, &Refusal := "") {
  * @returns {Map} erase, text, tail, replay, buffer_suffix, final_result.
  */
 HSE_ActionEntryPlan(Spec) {
-	if !(Spec is Map) || !(Spec.Get("output", 0) is String)
+	if !(Spec is Map) || !Spec.Has("output") || !(Spec["output"] is String)
 		throw TypeError("HSE_ActionEntryPlan needs a spec with an output.", -1)
 	if Spec.Get("erase_trigger", true) {
 		Request := Map("replacement", Spec["output"], "final_result", true)
@@ -117,9 +117,9 @@ HSE_ActionEntryPlan(Spec) {
  *   value an entry cannot give.
  * @returns {Boolean} Ran.
  */
-HSE_ActionEntryDispatch(Fields, Ports, &Refusal := "") {
+HSE_ActionEntryDispatch(Fields, Ports, &Refusal := unset) {
 	Refusal := ""
-	if !(Fields is Map) || !(Fields.Get("action", 0) is String)
+	if !(Fields is Map) || !Fields.Has("action") || !(Fields["action"] is String)
 		throw TypeError("HSE_ActionEntryDispatch needs an action.", -1)
 	; run_workflow alone takes a value, the workflow; every other action of an
 	; entry is parameterless.

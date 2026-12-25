@@ -31,11 +31,11 @@ Test("application scope: the shared vectors (hotstrings-personal-only-apps)", Te
 
 ; The Spec a source registers, 0 for one that is no Spec of the matcher's index.
 _ASC_SpecOf(Source) {
-	Meta(Category, IsPrivate := false) => _MakeHotstringMeta("x", "adr", true, false, 0, false, Category, "s", 10, IsPrivate)
+	Meta(Category, IsPrivate := false) => _MakeHotstringMeta("x", "adr", true, false, 0, false, Category, "s", 10, IsPrivate, false)
 	switch Source {
 		case "personal_file": return Meta("personal")
 		case "extra_personal_file":
-			return _MakeHotstringMeta("x", "adr", true, false, 0, false, "Mail", "s", 10, false, unset,
+			return _MakeHotstringMeta("x", "adr", true, false, 0, false, "Mail", "s", 10, false, false, unset,
 				PersonalFileDescribe(["work", "mail.toml"]))
 		case "personal_tag": return Meta("personal", true)
 		case "personal_prefix": return Meta("dynamichotstrings", true)

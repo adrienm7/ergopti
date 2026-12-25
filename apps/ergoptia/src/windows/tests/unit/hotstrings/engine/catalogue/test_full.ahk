@@ -521,7 +521,7 @@ Test("dispatch unicode-time-gate: supplementary final key keeps the actual prece
 ; A trigger ending with the magic key measures its delay from the scalar before
 ; that key; these fixtures end with the magic key, as a "*" registration would.
 _UTG_MagicMeta(Replacement, Trigger) {
-	Meta := _MakeHotstringMeta(Replacement, Trigger, true, true, 1, false, "", "", 10, false, unset, unset, true)
+	Meta := _MakeHotstringMeta(Replacement, Trigger, true, true, 1, false, "", "", 10, false, true)
 	Meta.Star := true
 	return Meta
 }

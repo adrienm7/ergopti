@@ -122,8 +122,8 @@ TestHSE_RegistrationOwnsSequenceAfterClear() {
     global HSE_SeqCounter
     HSE_TestReset()
     try {
-        EarlierMeta := _MakeHotstringMeta("earlier construction", "seq", true, false, 0)
-        LaterMeta := _MakeHotstringMeta("later construction", "seq", true, false, 0)
+        EarlierMeta := _MakeHotstringMeta("earlier construction", "seq", true, false, 0, false, "", "", HSE_PRIORITY_COMMON, false, false)
+        LaterMeta := _MakeHotstringMeta("later construction", "seq", true, false, 0, false, "", "", HSE_PRIORITY_COMMON, false, false)
         AssertEqual(0, HSE_SeqCounter, "constructing metadata must not reserve a registry identity")
         HSE_Register("*?", "discarded", () => 0, EarlierMeta)
         HSE_RegistryClear()
