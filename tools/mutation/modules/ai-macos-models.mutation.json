@@ -6177,6 +6177,153 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "Either figure being zero gives a percentage of zero, and the total is never a single byte."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tasks.tail ~= task then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller of signalling or clearing the reattached tail reads what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local result = results[2]",
+			"original": "2",
+			"replacement": "3",
+			"reason": "No caller of signalling or clearing the reattached tail reads what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local accepted = results[1] == true and result ~= false and result ~= nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No caller of signalling or clearing the reattached tail reads what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local accepted = results[1] == true and result ~= false and result ~= nil",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "No caller of signalling or clearing the reattached tail reads what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local accepted = results[1] == true and result ~= false and result ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller of signalling or clearing the reattached tail reads what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local accepted = results[1] == true and result ~= false and result ~= nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "No caller of signalling or clearing the reattached tail reads what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local accepted = results[1] == true and result ~= false and result ~= nil",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "No caller of signalling or clearing the reattached tail reads what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local accepted = results[1] == true and result ~= false and result ~= nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller of signalling or clearing the reattached tail reads what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tasks.tail ~= task then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller of signalling or clearing the reattached tail reads what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return accepted",
+			"original": "accepted",
+			"replacement": "nil",
+			"reason": "No caller of signalling or clearing the reattached tail reads what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if ok_open ~= true then return nil, \"probe_failed\" end",
+			"original": "nil, \"probe_failed\"",
+			"replacement": "nil",
+			"reason": "The only caller reads the second value solely when the exit file exists."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if ok_open ~= true then return nil, \"probe_failed\" end",
+			"original": "\"probe_failed\"",
+			"replacement": "\"\"",
+			"reason": "The only caller reads the second value solely when the exit file exists."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local ok_read = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "This branch runs only when the exit code is asked for, and the read then sets the flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if read_code then",
+			"original": "read_code",
+			"replacement": "true",
+			"reason": "This branch runs only when the exit code is asked for, and the read then sets the flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return nil, \"read_failed\"",
+			"original": "nil, \"read_failed\"",
+			"replacement": "nil",
+			"reason": "The only caller reads the second value solely when the exit file exists."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return nil, \"read_failed\"",
+			"original": "\"read_failed\"",
+			"replacement": "\"\"",
+			"reason": "The only caller reads the second value solely when the exit file exists."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return success == true",
+			"original": "success == true",
+			"replacement": "nil",
+			"reason": "No caller reads what settling a reattached download returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return success == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "No caller reads what settling a reattached download returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return success == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what settling a reattached download returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return schedule_reattached_cleanup()",
+			"original": "schedule_reattached_cleanup()",
+			"replacement": "nil",
+			"reason": "A timer callback and a post-release successor are called for their effect only."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if download_window and not download_window.is_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A timer callback and a post-release successor are called for their effect only."
 		}
 	]
 }
