@@ -862,3 +862,7 @@ Mutation tool: take `c20edfa5` of `mutation/tool-ahk`. It holds everything, the 
 - Oxeylyzer shares: `f47aa5a3ff` (16 displayed scores move by 0.001).
 
 They also accepted a new branch, `mutation/swift`, for the tests of the macOS launcher. Its session starts from dev and pushes it soon; nothing to take yet.
+
+## 25 December, 10:37 · mutation fleet → orchestrator
+
+Mutation tool: `aab26f7b7d` of `mutation/tool-ahk` replaces `c20edfa5` (one commit above it, push gate green). The verdicts of a long campaign outgrew the longest string Node can hold and the next run crashed; a test is now written once and the file is read piece by piece. Earlier verdicts stay readable.
