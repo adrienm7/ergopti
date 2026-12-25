@@ -291,3 +291,40 @@ _UCW_Invokes() {
 	}
 }
 Test("user code worker: a program's text, action or failure reaches the rule (user-code-worker)", _UCW_Invokes)
+
+_UCW_OwnTurn() {
+	_UCW_With(Body)
+	Body(Bench, Worker) {
+		Ran := 0
+		Worker.DefineProp("Run", { Call: (*) => Ran += 1 })
+		AssertTrue(Worker.start() == true)
+		AssertEqual(0, Ran, "never in the turn of the key")
+		Bench.timers[3].Call()
+		AssertEqual(1, Ran)
+		Worker.paths := [Bench.path . ".a", Bench.path . ".b"], Bench.deletes := false
+		AssertTrue(Worker.Cleanup() == false, "no file could be deleted")
+		Bench.deletes := true, Worker.paths := []
+		AssertTrue(Worker.Cleanup() == true)
+		Bench.timers := []
+		AssertTrue(Worker.cancel() == true, "a run that is over may be cancelled again")
+		for Timer in Bench.timers
+			AssertTrue(!(Timer is Integer) || A_Index > 1, "it has no timer left to stop")
+	}
+}
+Test("user code worker: a run gets its own turn and ends once (user-code-worker)", _UCW_OwnTurn)
+
+; The example is a file AutoHotkey reads, whose rule answers the time.
+_UCW_Example() {
+	Written := ""
+	_HUI_With([[FSWriteCreateDurable, (Path, Text) => (Written := Text, 1)]], () => AssertTrue(UserHotstringsCreateExample() == true))
+	Stem := A_Temp . "\hotstring_example_" . A_ScriptHwnd . "_" . A_TickCount
+	try {
+		FileAppend(SubStr(Written, 2) . 'Rule := ErgoptiDynamicHotstrings(0)[1]`nTell(Cancelled) => Rule["callback"].Call(Map("cancelled", () => Cancelled))`n'
+			. 'FileAppend(Rule["id"] . " " . Rule["suffix"] . " " . Rule["preview"] . " " . StrLen(Tell(false)) . " " . Tell(true), A_Args[1])`n', Stem . ".ahk", "UTF-8")
+		RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Stem . '.ahk" "' . Stem . '.txt"', , "Hide")
+		AssertEqual("clock @clock Current time 5 0", FileRead(Stem . ".txt"))
+	} finally {
+		try FileDelete(Stem . ".*")
+	}
+}
+Test("user code worker: the example the menu creates works as it is (user-code-worker)", _UCW_Example)

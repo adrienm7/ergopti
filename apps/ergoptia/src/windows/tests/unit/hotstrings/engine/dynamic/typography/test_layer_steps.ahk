@@ -37,10 +37,11 @@ _TLS_Settings(Active := 1, Language := "fr") => { Active: Active, Apostrophe: 1,
 _TLS_Starts() {
 	Body(Calls) {
 		global _TypographyLayer
-		TypographyLayer_Sync()
+		TypographyLayer_Sync(), TypographyLayer_Hold("a"), TypographyLayer_Erased(1), TypographyLayer_Undone("a")
 		AssertTrue(_TypographyLayer == 0 && Calls.Length == 0, "nothing before the start")
 		TypographyLayer_BootStart()
 		AssertExact("debug:Typography:Typography layer initialised. debug:Typography:Typography is off.", _JoinParts(Calls), "off by default")
+		TypographyLayer_Hold("a"), TypographyLayer_Erased(1), TypographyLayer_Undone("a")
 		AssertTrue(_TypographyLayer.Engine == 0 && _TypographyLayer.Data == 0, "its rules are not even read")
 		Calls.Length := 0
 		TypographyLayer_BootStart()

@@ -125,7 +125,7 @@ _HWR_Releases() {
 		AssertTrue(SentenceLanguage_Releases(Words . " chose ", LanguageConflicts_Bit(Language)) == false, "the language that keeps the entry out")
 	}
 	for Row in [["", English, 0], ["chose truc ", English, 0], ["nous chose nous chose ", English, 0], ["nous vous the chose ", English, 0], ["nous vous on chose ", English, 1], ["nous vous will chose ", English, 0],
-			["the nous ", English, 0], ["on nous ", English, 1], ["will nous ", English, 0], ["chose UNE ", English, 0], ["chose NOUS vous truc ", English, 0], ["chose Nous vous truc ", English, 1], ["chose È ", English, 1], ["chose il truc qui truc ", English, 1],
+			["the nous ", English, 0], ["on nous ", English, 1], ["will nous ", English, 0], ["chose UNE ", English, 0], ["chose ON vous truc ", English, 0], ["chose NOUS vous truc ", English, 0], ["chose Nous vous truc ", English, 1], ["chose È ", English, 1], ["chose il truc qui truc ", English, 1],
 			["ces ne vous truc chose ", English, 1], ["un gli truc ", English | Italian, 0], ["vous un truc ", English, 1], ["chose des truc ", English, 0], ["je the chose ", English, 0], ["nous the ", English, 0]]
 		AssertTrue(SentenceLanguage_Releases(Row[1], Row[2]) == (Row[3] ? true : false), "« " . Row[1] . " »")
 }

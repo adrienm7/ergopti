@@ -185,16 +185,17 @@ TypedWord_Leave(Caret) {
 	global _TypedWordMemory, TypedWordTick, TypedWordField, TypedWordConfirmed, TypedWordWithheld
 	if (TypedWordField == "off")
 		return
-	if (Caret != "gone")
-		Text := _TypedWord_PublicText(&Cut)
-	if (Caret == "gone")
+	if (Caret == "gone") {
 		_TypedWordMemory.Leave("", true, "unsure", 0)
-	else if (Caret == "word_deleted")
-		_TypedWordMemory.DeleteWord(Text, Cut, TypedWordTick)
-	else if (Caret == "new_line")
-		_TypedWordMemory.Leave(Text . "`n", Cut, "here", TypedWordTick)
-	else
-		_TypedWordMemory.Leave(Text, Cut, Caret, TypedWordTick)
+	} else {
+		Text := _TypedWord_PublicText(&Cut)
+		if (Caret == "word_deleted")
+			_TypedWordMemory.DeleteWord(Text, Cut, TypedWordTick)
+		else if (Caret == "new_line")
+			_TypedWordMemory.Leave(Text . "`n", Cut, "here", TypedWordTick)
+		else
+			_TypedWordMemory.Leave(Text, Cut, Caret, TypedWordTick)
+	}
 	TypedWordConfirmed := "", TypedWordWithheld := false
 	; An unread field is asked again with the next run of keys.
 	if (TypedWordField == "asked")
