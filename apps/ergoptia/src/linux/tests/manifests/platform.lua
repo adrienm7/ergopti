@@ -32,6 +32,7 @@ return {
 	"tests.unit.platform.focus.atspi.watch.test_worker_process",
 	"tests.unit.platform.focus.atspi.watch.test_worker_publication",
 	"tests.unit.platform.focus.atspi.watch.test_worker_requests",
+	"tests.unit.platform.focus.atspi.watch.test_owner_log",
 	"tests.unit.platform.focus.compositor_focus.test_cosmic_connection",
 	"tests.unit.platform.focus.compositor_focus.test_cosmic_endings",
 	"tests.unit.platform.focus.compositor_focus.test_cosmic_tracker",
