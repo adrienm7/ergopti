@@ -1068,14 +1068,9 @@ local function handle_key(event_obj)
 		-- Every current-process key event returned through the provenance guard.
 		-- The remaining path is therefore physical input; logical synthetic text was
 		-- already recorded by notify_synthetic() before its OS echoes were emitted.
-		local is_synthetic = false
-		local synth_type   = "none"
 
-		-- Time-to-first-key after focus: triggered once per app activation,
-		-- only for genuine human keystrokes (synthetic expansion is excluded —
-		-- a hotstring firing 1 ms after focus is not a "user reaction time")
-		if not is_synthetic
-		   and CoreState.focus_pending_at
+		-- Time-to-first-key after focus: triggered once per app activation
+		if CoreState.focus_pending_at
 		   and not MODIFIER_KEYCODES[keycode]
 		then
 			local latency_ms = math.floor(now - CoreState.focus_pending_at)
@@ -1090,7 +1085,7 @@ local function handle_key(event_obj)
 		-- Update rolling WPM buffers (physical typing keystrokes only).
 		-- F-keys and navigation keys are excluded: they are not typing characters
 		-- and would inflate WPM artificially if counted.
-		if not is_synthetic and keycode ~= 51
+		if keycode ~= 51
 		   and not F_KEY_CODES[keycode] and not NAV_KEY_CODES[keycode]
 		then
 			table.insert(CoreState.recent_typing_eff,  now)
@@ -1106,8 +1101,6 @@ local function handle_key(event_obj)
 		-- owns every physical credit instead (HS-274,
 		-- capture/physical_accounting_mode.lua).
 		local meta = RowFormat.compact_meta({
-			s  = is_synthetic,
-			st = synth_type,
 			kc = AccountingMode.legacy_credits() and keycode or nil,
 		})
 
@@ -1115,11 +1108,11 @@ local function handle_key(event_obj)
 
 		if keycode == 51 then
 			-- Backspace
-			if not is_synthetic and #CoreState.recent_typing_eff > 0 then
+			if #CoreState.recent_typing_eff > 0 then
 				table.remove(CoreState.recent_typing_eff)
 			end
 			local deleted_char = ""
-			if not is_synthetic and #CoreState.buffer_text > 0 then
+			if #CoreState.buffer_text > 0 then
 				local ok_off, last_pos = pcall(utf8.offset, CoreState.buffer_text, -1)
 				if ok_off and last_pos then
 					deleted_char = string.sub(CoreState.buffer_text, last_pos)
@@ -1127,7 +1120,7 @@ local function handle_key(event_obj)
 				end
 			end
 			ev_entry = { "[BS]", delay, meta }
-			local correction = not is_synthetic and deleted_char ~= ""
+			local correction = deleted_char ~= ""
 				and { type = "correction", text = deleted_char } or nil
 			append_buffer_event(ev_entry, correction, now)
 
@@ -1155,7 +1148,7 @@ local function handle_key(event_obj)
 			CoreState.buffer_text = CoreState.buffer_text .. "\n"
 			ev_entry = { "[ENTER]", delay, meta }
 			append_buffer_event(ev_entry, {
-				type = is_synthetic and synth_type or "text",
+				type = "text",
 				text = "\n",
 			}, now)
 
@@ -1183,12 +1176,10 @@ local function handle_key(event_obj)
 				for _, code in utf8.codes(chars) do
 					local sub_char = utf8.char(code)
 					local ev_delay = first and delay or 0
-					if not is_synthetic then
-						CoreState.buffer_text = CoreState.buffer_text .. sub_char
-					end
+					CoreState.buffer_text = CoreState.buffer_text .. sub_char
 					local sub_entry = { sub_char, ev_delay, meta }
 					append_buffer_event(sub_entry, {
-						type = is_synthetic and synth_type or "text",
+						type = "text",
 						text = sub_char,
 					}, now)
 					-- Track only the first sub-char event for keyup matching
@@ -1199,12 +1190,10 @@ local function handle_key(event_obj)
 				end
 			else
 				-- Standard single-codepoint path
-				if not is_synthetic then
-					CoreState.buffer_text = CoreState.buffer_text .. chars
-				end
+				CoreState.buffer_text = CoreState.buffer_text .. chars
 				ev_entry = { chars, delay, meta }
 				append_buffer_event(ev_entry, {
-					type = is_synthetic and synth_type or "text",
+					type = "text",
 					text = chars,
 				}, now)
 			end
