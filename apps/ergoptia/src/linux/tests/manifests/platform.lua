@@ -103,6 +103,7 @@ return {
 	"tests.unit.platform.input.uinput_writer.test_event_routing",
 	"tests.unit.platform.input.uinput_writer.test_kernel_node_faults",
 	"tests.unit.platform.input.uinput_writer.test_kernel_node_identity",
+	"tests.unit.platform.input.uinput_writer.test_kernel_node_moments",
 	"tests.unit.platform.input.uinput_writer.test_modifier_broker_admission",
 	"tests.unit.platform.input.uinput_writer.test_native_backend",
 	"tests.unit.platform.input.uinput_writer.test_output_capture",
