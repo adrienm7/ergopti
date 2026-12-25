@@ -415,10 +415,6 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 		}
 	}
 
-	if RegExMatch(FileContent, "m)^description\s*=\s*" . Q . "([^" . Q . "]*)" . Q, &DM) {
-		Result["meta_description"] := DM[1]
-	}
-
 	; ── Extract [_meta.sections] descriptions via multiline scan ──
 	; Locate the [_meta.sections] block and read until next [ header
 	if RegExMatch(FileContent, "m)^\[_meta\.sections\]\n((?:(?!\[).+\n?)*)", &MS) {
@@ -446,8 +442,6 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 						MetaOrder.Push(StrLower(Name))
 				}
 			}
-			if TypedMeta.Get("description", 0) is String
-				Result["meta_description"] := TypedMeta["description"]
 			TypedDescriptions := TypedMeta.Get("sections", 0)
 			if TypedDescriptions is Map {
 				for Name, Description in TypedDescriptions {
@@ -486,7 +480,6 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 						? MetaDescriptions[CurrentSection]
 						: CurrentSection,
 					"entries", [],
-					"line_start", LineIndex,
 				)
 			}
 			continue
@@ -629,70 +622,6 @@ _PersonalTomlAuthorizeOwnedWrite(OwnerToken, FilePath, AuthorizeFn := 0) {
 _PersonalTomlOverrideFields() {
 	static Fields := ["delay", "color", "priority", "show_tooltip"]
 	return Fields
-}
-
-; The hotstring configuration window owns these [_meta] override fields, while
-; the personal editor owns descriptions, order and entries. A full editor save
-; must carry the sibling writer's fields forward rather than silently deleting
-; them. Keep their TOML literals raw so booleans, numbers and escaped colors
-; round-trip without inventing a second serializer.
-_PersonalTomlCaptureOverrides(FilePath, OpeningSource := 0) {
-	Captured := Map(
-		"ok", true,
-		"detail", "",
-		"file", Map(),
-		"sections", Map()
-	)
-	if OpeningSource is Map {
-		if !OpeningSource["present"]
-			return Captured
-		Raw := OpeningSource["content"]
-		if SubStr(Raw, 1, 1) == Chr(0xFEFF)
-			Raw := SubStr(Raw, 2)
-	} else {
-		if !FileExist(FilePath)
-			return Captured
-		try Raw := FileRead(FilePath, "UTF-8")
-		catch as Err {
-			Captured["ok"] := false
-			Captured["detail"] := Err.Message
-			return Captured
-		}
-	}
-	; Existing parser below consumes the same admitted image for UI saves.
-	; Ordinary non-UI callers retain the original fresh metadata reader.
-
-	Known := Map()
-	for Field in _PersonalTomlOverrideFields()
-		Known[Field] := true
-	Scope := 0
-	Normalized := StrReplace(StrReplace(Raw, "`r`n", "`n"), "`r", "`n")
-	loop parse, Normalized, "`n" {
-		Line := Trim(A_LoopField, " `t")
-		if (Line == "[_meta]") {
-			Scope := Captured["file"]
-			continue
-		}
-		if RegExMatch(Line, "i)^\[_meta\.sections\.([a-z0-9_]+)\]$", &Header) {
-			SectionName := StrLower(Header[1])
-			if !Captured["sections"].Has(SectionName)
-				Captured["sections"][SectionName] := Map()
-			Scope := Captured["sections"][SectionName]
-			continue
-		}
-		if (SubStr(Line, 1, 1) == "[") {
-			Scope := 0
-			continue
-		}
-		if !(Scope is Map)
-			continue
-		if RegExMatch(Line, "i)^(delay|color|priority|show_tooltip)\s*=\s*(.+?)\s*$", &FieldMatch) {
-			Field := StrLower(FieldMatch[1])
-			if Known.Has(Field)
-				Scope[Field] := Trim(FieldMatch[2])
-		}
-	}
-	return Captured
 }
 
 ; Pure final admission for the personal-hotstring native rename. Earlier source
@@ -1247,13 +1176,6 @@ WritePersonalToml(Data, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0,
 	PreservationSource := OpeningSource is Map ? OpeningSource : _PersonalTomlReadOpeningImage(FilePath)
 	if !PreservationSource.Get("admitted", false)
 		return false
-	PreservedOverrides := _PersonalTomlCaptureOverrides(FilePath, OpeningSource)
-	if !PreservedOverrides["ok"] {
-		try LoggerError("PersonalToml",
-			"Refusing to write '{1}': its metadata overrides could not be read ({2}). The previous contents are intact.",
-			FilePath, PreservedOverrides["detail"])
-		return false
-	}
 	_PersonalTomlInvalidateCaches(FilePath)
 	; The helper above evicts this module's editor-model cache. The engine
 	; loader (LoadHotstringsSection) and the prefix-watcher read personal hotstrings
