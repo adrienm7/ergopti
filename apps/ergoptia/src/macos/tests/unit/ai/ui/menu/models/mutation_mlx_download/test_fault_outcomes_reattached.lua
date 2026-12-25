@@ -6,13 +6,10 @@
 --- The same, for a download taken back after a reload.
 --- ==============================================================================
 
-local helpers = require("tests.helpers")
-local Faults = require("tests.support.ai.models_mutation.mlx_download_faults")
 local Runs = require("tests.support.ai.models_mutation.mlx_download_fault_runs")
 
-local PLAN = { reattach = true }
 
-local CASES = {
+Runs.describe("MLX reattached download outcomes under a fault", { reattach = true }, {
 	{
 		scenario = "reattached", mark = "open /tmp/hs_mlx_dl_4321.log.exit r#4", fault = "raise",
 		expected = {
@@ -233,13 +230,4 @@ local CASES = {
 			"download=free tail=reattached armed=",
 		},
 	},
-}
-
-helpers.describe("MLX reattached download outcomes under a fault", function()
-	for _, case in ipairs(CASES) do
-		helpers.it(case.scenario .. ": " .. case.fault .. " at " .. case.mark, function()
-			local summary = Faults.run(PLAN, case.scenario, case.mark, case.fault)
-			helpers.assert_eq(table.concat(summary, "\n"), Runs.join(case.expected))
-		end)
-	end
-end)
+})

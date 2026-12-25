@@ -7,6 +7,9 @@
 --- expected table states each of them once.
 --- ==============================================================================
 
+local helpers = require("tests.helpers")
+local Faults = require("tests.support.ai.models_mutation.mlx_download_faults")
+
 local M = {}
 
 M.RUN_01_OPEN_TMP_HS = {
@@ -368,6 +371,21 @@ function M.join(items)
 		end
 	end
 	return table.concat(lines, "\n")
+end
+
+--- Declares one group of fault cases: each runs and compares every effect.
+--- @param title string Group title.
+--- @param plan table World plan every case of the group uses.
+--- @param cases table List of { scenario, mark, fault, expected }.
+function M.describe(title, plan, cases)
+	helpers.describe(title, function()
+		for _, case in ipairs(cases) do
+			helpers.it(case.scenario .. ": " .. case.fault .. " at " .. case.mark, function()
+				local summary = Faults.run(plan, case.scenario, case.mark, case.fault)
+				helpers.assert_eq(table.concat(summary, "\n"), M.join(case.expected))
+			end)
+		end
+	end)
 end
 
 return M

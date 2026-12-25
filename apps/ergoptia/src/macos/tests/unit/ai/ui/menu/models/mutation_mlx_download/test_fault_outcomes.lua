@@ -7,13 +7,10 @@
 --- departed caller or a failing effect lands on one precise step of a download.
 --- ==============================================================================
 
-local helpers = require("tests.helpers")
-local Faults = require("tests.support.ai.models_mutation.mlx_download_faults")
 local Runs = require("tests.support.ai.models_mutation.mlx_download_fault_runs")
 
-local PLAN = { lifecycle = true }
 
-local CASES = {
+Runs.describe("MLX download outcomes under a fault", { lifecycle = true }, {
 	{
 		scenario = "retried", mark = "timer arm 0.25#1", fault = "cancel",
 		expected = {
@@ -229,13 +226,4 @@ local CASES = {
 			"download=free tail=free armed=",
 		},
 	},
-}
-
-helpers.describe("MLX download outcomes under a fault", function()
-	for _, case in ipairs(CASES) do
-		helpers.it(case.scenario .. ": " .. case.fault .. " at " .. case.mark, function()
-			local summary = Faults.run(PLAN, case.scenario, case.mark, case.fault)
-			helpers.assert_eq(table.concat(summary, "\n"), Runs.join(case.expected))
-		end)
-	end
-end)
+})
