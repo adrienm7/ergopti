@@ -1682,6 +1682,7 @@ global _AhkSubDir := ""
 #Include ../metrics/engine/journal/sql.ahk
 #Include unit/metrics/engine/journal/test_ingest_encryption_retry.ahk
 #Include unit/metrics/engine/journal/test_ingest_network_quiet.ahk
+#Include unit/metrics/engine/journal/test_ingest_outcomes.ahk
 #Include unit/metrics/engine/journal/test_rollover_recovery.ahk
 #Include unit/metrics/engine/test_torn_ledger_tail.ahk
 ; keystats_hotstring_log.ahk holds KL_LogHotstring — the one persisted row that
@@ -1760,6 +1761,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_sql_fail_loud.ahk
 #Include unit/metrics/engine/reader/test_klr_ledger_read_refusal.ahk
 #Include unit/metrics/engine/journal/test_read_progress.ahk
+#Include unit/metrics/engine/journal/test_journal_lines.ahk
 #Include unit/metrics/engine/reader/test_klr_sql_operational_retry.ahk
 #Include unit/core/fs/sqlite/test_read_dispatch.ahk
 #Include unit/core/fs/sqlite/test_exec_progress_cleanup.ahk

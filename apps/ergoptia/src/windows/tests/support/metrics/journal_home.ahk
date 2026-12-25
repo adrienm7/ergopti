@@ -30,6 +30,7 @@ JournalHome_Run(Body) {
 	DirCreate(Home.Root)
 	try {
 		_JournalHome_Open(Home)
+		JournalHome_ForgetLines(Home)
 		LoggerSetTestSink((Line) => Home.Lines.Push(Line))
 		Body.Call(Home)
 	} finally {
@@ -75,6 +76,14 @@ _JournalHome_Open(Home) {
 JournalHome_Entry(Id, Key := "Ctrl+C") {
 	return Map("type", "shortcut", "_event_id", Id, "timestamp", KL_NowTimestamp(),
 		"app", "fixture.exe", "key", Key)
+}
+
+; Starts the list of logged lines again: a line said before is then logged anew
+; rather than withheld as a repeat of the last one.
+JournalHome_ForgetLines(Home) {
+	global _LOGGER_DEDUP_KEY
+	Home.Lines.Length := 0
+	_LOGGER_DEDUP_KEY := ""
 }
 
 ; How many logged lines hold a text.
