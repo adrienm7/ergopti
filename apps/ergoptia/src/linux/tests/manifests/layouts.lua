@@ -6,4 +6,6 @@
 --- Test modules added for keyboard layouts.
 --- ==============================================================================
 
-return {}
+return {
+	"tests.unit.layouts.engine.composer.test_xkb_converter_quoted_name",
+}
