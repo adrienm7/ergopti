@@ -15,7 +15,7 @@
 
 class FakeWindows {
 	static Fail := "", Values := Map(), Handles := Map(), Counts := Map(), Next := 100
-	static Trace := "", Faults := "", Logs := "", Draws := [], CopiedIv := false, Sealed := Buffer(16, 7)
+	static Trace := "", Faults := "", Logs := "", Draws := [], CopiedIv := false, Sealed := Buffer(16, 7), Asked := 0
 	; The values Windows reserves, by their place: they must be 0.
 	static Reserved := Map("BCryptOpenAlgorithmProvider", [3], "BCryptGetProperty", [6], "BCryptSetProperty", [5],
 		"BCryptCreateHash", [5, 6, 7], "BCryptHashData", [4], "BCryptFinishHash", [4], "BCryptDeriveKeyPBKDF2", [9],
@@ -69,7 +69,18 @@ class FakeWindows {
 			this.Fault(Name . " without an input address")
 		this.CopiedIv := false
 	}
+	; An address and its size are both given or both left out.
+	static Pair(Name, Address, Size) {
+		if (Address == 0) != (Size == 0)
+			this.Fault(Name . " an address without a size")
+	}
+	; The text « é€ » as UTF-8: five bytes, the first of them 0xC3.
+	static Utf8(Name, Address, Size) {
+		if this.Values.Has("accented") && (Size != 5 || NumGet(Address, "UChar") != 0xC3)
+			this.Fault(Name . " another encoding")
+	}
 	static Seal(Items) {
+		this.Utf8("purpose", NumGet(Items[3], A_PtrSize, "Ptr"), NumGet(Items[3], "UInt"))
 		NumPut("UInt", this.Values.Get("size", 16), Items[7]), NumPut("Ptr", this.Values.Get("address", this.Sealed.Ptr), Items[7], A_PtrSize)
 		if Items[6] != 1
 			this.Fault("a prompt is allowed")
@@ -77,8 +88,20 @@ class FakeWindows {
 	static Run(Name, Items) {
 		switch Name {
 			case "BCryptOpenAlgorithmProvider": this.Give(Items[1])
-			case "BCryptCreateHash", "BCryptGenerateSymmetricKey": this.Give(Items[2])
-			case "BCryptImportKeyPair": this.Give(Items[4])
+			case "BCryptCreateHash":
+				this.Pair(Name, Items[3], Items[4]), this.Give(Items[2])
+			case "BCryptGenerateSymmetricKey":
+				if Items[4] != 64
+					this.Fault("a key object of another size")
+				this.Give(Items[2])
+			case "BCryptSetProperty":
+				if Items[4] != 32 || StrGet(Items[3], "UTF-16") != "ChainingModeCBC"
+					this.Fault("another chaining mode")
+			case "BCryptImportKeyPair":
+				if Items[3] == "ECCPUBLICBLOB" && Items[6] != 72
+					this.Fault("a point of another size")
+				this.Give(Items[4])
+			case "BCryptVerifySignature": this.Pair(Name, Items[2], Items[7])
 			case "BCryptCloseAlgorithmProvider", "BCryptDestroyKey", "BCryptDestroyHash": this.Take(Items[1], Name)
 			case "BCryptGetProperty": this.Property(Items)
 			case "BCryptEncrypt", "BCryptDecrypt": this.Cipher(Name, Items)
@@ -86,9 +109,16 @@ class FakeWindows {
 			case "BCryptGenRandom":
 				if Items[4] != 2
 					this.Fault("another generator")
+				this.Asked := Items[3]
 				if this.Draws.Length
 					NumPut("Int64", this.Draws.RemoveAt(1), Items[2])
+			case "BCryptFinishHash":
+				loop Items[3]
+					NumPut("UChar", A_Index, Items[2], A_Index - 1)
 			case "BCryptHash":
+				this.Pair(Name, Items[2], Items[3])
+				if Items[2] == 0
+					this.Utf8("message", Items[4] is Buffer ? Items[4].Ptr : Items[4], Items[5])
 				if IsObject(Items[2]) && Items[2].Size == 0
 					this.Fault("an empty key")
 				if Items[4] == 0
@@ -98,8 +128,13 @@ class FakeWindows {
 				this.Seal(Items)
 				return 1
 			case "CryptBinaryToStringW", "CryptStringToBinaryW":
-				Ref := Name == "CryptBinaryToStringW" ? Items[5] : Items[5]
-				%Ref% := this.Values.Get("required", 0)
+				; The first call only asks for the size.
+				if this.Counts[Name] == 1 && Items[4] != 0
+					this.Fault(Name . " sizes into an address")
+				if (Items[4] is Buffer) && Items[4].Size < 2 * %Items[5]%
+					this.Fault(Name . " writes past its buffer")
+				if this.Counts[Name] == 1
+					%Items[5]% := this.Values.Get("required", 0)
 				return 1
 		}
 		return 0
@@ -173,6 +208,12 @@ FakeWindows.Reset(), FakeWindows.Draws := [(1 << 48) - 1, 5]
 FW_Tell("draw thrown away", () => [CryptoRandomInteger(10, 12), FakeWindows.Counts["BCryptGenRandom"]])
 FakeWindows.Reset(), FakeWindows.Draws := [(1 << 48) - 2, 5]
 FW_Tell("last draw kept", () => [CryptoRandomInteger(10, 12), FakeWindows.Counts["BCryptGenRandom"]])
+
+FakeWindows.Reset()
+FW_Tell("random number of 48 bits", () => (CryptoRandomInteger(1, 1), FakeWindows.Asked))
+FW_With("signature check of an accented text", () => CryptoEcdsaP256Verify(Buffer(91), 27, 32, "é€", Buffer(64)), "accented", true)
+FW_With("account seal of an accented purpose", () => CryptoDpapiProtect(FW_Text, "é€"), "accented", true)
+FW_With("base64", () => StrLen(CryptoBase64Encode(FW_Text)) >= 0, "required", 5)
 
 FW_Traced(Work) => FW_Show(Work.Call()) . FakeWindows.Trace
 FW_With("account seal", () => FW_Traced(() => CryptoDpapiProtect(FW_Text, "purpose")))
