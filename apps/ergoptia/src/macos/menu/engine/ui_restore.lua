@@ -524,6 +524,9 @@ function M.defer_reload(reload_fn)
 		end
 	end
 
+	-- A poller can outlive the request it waited for (a one-shot delivered it):
+	-- it serves this one, and arming a second would orphan the first.
+	if _poll_timer then return true end
 	return arm_poll_timer()
 end
 

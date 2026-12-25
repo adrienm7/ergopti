@@ -44,6 +44,24 @@ helpers.describe("ui_restore: stale timer deliveries", function()
 		Recorder.run(function(ui, world)
 			local ran, shared = {}, { timer = {} }
 			world.on_every = function() return shared, true end
+			world.editor_open = true
+			ui.defer_reload(reload(ran, "first"))
+			world.editor_open = false
+			world.every[1].callback()
+			world.editor_open = true
+			ui.defer_reload(reload(ran, "next"))
+			helpers.assert_eq(#world.every, 2)
+			world.editor_open = false
+			world.every[1].callback()
+			helpers.assert_eq(ran, { "first" }, "the superseded poller must not deliver the newer request")
+			world.every[2].callback()
+			helpers.assert_eq(ran, { "first", "next" })
+		end)
+	end)
+
+	helpers.it("keeps one poller when a request follows a one-shot delivery", function()
+		Recorder.run(function(ui, world)
+			local ran = {}
 			-- The one-shot delivers the queued request while its poller still runs.
 			ui.defer_reload(function()
 				world.editor_open = true
@@ -53,11 +71,9 @@ helpers.describe("ui_restore: stale timer deliveries", function()
 			world.fire(world.after[1])
 			world.editor_open = true
 			ui.defer_reload(reload(ran, "next"))
-			helpers.assert_eq(#world.every, 2)
+			helpers.assert_eq(#world.every, 1, "a second poller would leave the first one running for ever")
 			world.editor_open = false
 			world.every[1].callback()
-			helpers.assert_eq(ran, { "held" }, "the superseded poller must not deliver the newer request")
-			world.every[2].callback()
 			helpers.assert_eq(ran, { "held", "next" })
 		end)
 	end)
