@@ -30,6 +30,7 @@
 
 #Include ../../../core/logger/engine/tick_count.ahk
 #Include prefetch_seed.ahk
+#Include ../../adapters/left_files.ahk
 
 
 
@@ -297,7 +298,7 @@ KLPF_ReapOrphanRangeStages(Directory := A_Temp) {
 			if (OwnerPid = CurrentPid) && (OwnerId = CurrentOwner)
 				continue
 			OwnerAlive := false
-			try OwnerAlive := ProcessExist(OwnerPid) = OwnerPid
+			try OwnerAlive := !KL_LeftFiles_OwnerIsGone(A_LoopFileFullPath, OwnerPid)
 			if OwnerAlive
 				continue
 		} else if !RegExMatch(Name,
@@ -309,6 +310,8 @@ KLPF_ReapOrphanRangeStages(Directory := A_Temp) {
 	return true
 }
 
+; Removes what dead drivers left. It runs at the start, and as soon as the user purges
+; the history or turns the metrics off: these files hold typed words.
 KLPF_InitializeCleanup() {
 	return KLPF_ReapOrphanRangeStages() && KLPF_ReapOrphanRangeMounts() && KLPF_ReapOrphanPrefetchStages()
 		&& KLPF_ReapOrphanPrivateReads()
@@ -326,7 +329,7 @@ KLPF_ReapOrphanRangeMounts(Directory := A_Temp) {
 		if OwnerPid > 0xFFFFFFFF
 			continue
 		try {
-			if ProcessExist(OwnerPid)
+			if !KL_LeftFiles_OwnerIsGone(A_LoopFileFullPath, OwnerPid)
 				continue
 		} catch {
 			continue
@@ -350,9 +353,7 @@ KLPF_ReapOrphanPrefetchStages(Directory := A_Temp) {
 		OwnerPid := Integer(Match[1])
 		if OwnerPid > 0xFFFFFFFF
 			continue
-		; A PID reused by another process is conservative retention, never proof
-		; that the old owner's stage is safe to remove.
-		if ProcessExist(OwnerPid)
+		if !KL_LeftFiles_OwnerIsGone(A_LoopFileFullPath, OwnerPid)
 			continue
 		KLPF_DeletePrivateStage(A_LoopFileFullPath)
 	}
@@ -368,8 +369,8 @@ KLPF_ReapOrphanPrivateReads(Directory := A_Temp) {
 		if !RegExMatch(A_LoopFileName, Pattern, &Match)
 			continue
 		OwnerPid := Integer(Match[1])
-		; A number no process can have, or one that is in use, proves nothing.
-		if OwnerPid > 0xFFFFFFFF || ProcessExist(OwnerPid)
+		; A number no process can have proves nothing.
+		if OwnerPid > 0xFFFFFFFF || !KL_LeftFiles_OwnerIsGone(A_LoopFileFullPath, OwnerPid)
 			continue
 		KLPF_DeletePrivateStage(A_LoopFileFullPath)
 	}
@@ -2065,6 +2066,22 @@ KLPF_BuildPartialJson(which, db, Partial, CategoryStoreRoot := "") {
 ; @returns {String} Path of the small progress document.
 KLPF_RebuildProgressPath(metrics_dir) {
 		return RegExReplace(KLPF_PrefetchPath("typing", metrics_dir), "_typing\.json$", "_rebuild.json")
+}
+
+; Removes what the dashboards of a store saved between two openings: after a purge they
+; would still hold what was typed before it.
+; @param metrics_dir {String} Absolute metrics store directory.
+; @returns {Boolean} True when none is left; one that is held is tried again later.
+KLPF_ForgetSnapshots(metrics_dir) {
+		global KLPF_LAST_JSON
+		Gone := KLPF_DeletePrivateStage(KLPF_RebuildProgressPath(metrics_dir))
+		for which in ["typing", "apps"] {
+				Path := KLPF_PrefetchPath(which, metrics_dir)
+				if IsSet(KLPF_LAST_JSON) && KLPF_LAST_JSON.Has(Path)
+						KLPF_LAST_JSON.Delete(Path)
+				Gone := KLPF_DeletePrivateStage(Path) && KLPF_DeletePrivateStage(KLPF_PartialSnapshotPath(which, metrics_dir)) && Gone
+		}
+		return Gone
 }
 
 ; Turn one rebuild report into the progress document the page displays. The

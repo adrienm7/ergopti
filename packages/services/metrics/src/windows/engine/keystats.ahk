@@ -1309,6 +1309,8 @@ KL_LiveStop() {
 			Keystats.lifecycle_generation += 1
 		}
 	} finally Critical(PreviousCritical)
+	; Metrics that are off keep no typed word of a dead driver in the temporary folder.
+	KLPF_InitializeCleanup()
 	return true
 }
 

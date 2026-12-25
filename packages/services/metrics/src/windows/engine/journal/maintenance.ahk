@@ -24,7 +24,8 @@
 ;    (_shared/metrics/engine/maintenance.lua) and the shared vectors.
 ; 4. A Purge also removes Ergopti Studio's saved « My typing » read and bumps a
 ;    generation on both ends, so a Studio read that overlapped it is read again
-;    rather than saved (KL_MetricsPurgeGeneration).
+;    rather than saved (KL_MetricsPurgeGeneration). It removes the dashboards' saved
+;    snapshots and what dead drivers left in the temporary folder too.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -148,6 +149,10 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 			if !KLR_StudioSnapshotRetire(MetricsDir) {
 				LoggerError("Keystats", "Metrics purge applied, but the saved Ergopti Studio read {1} could not be removed.",
 					KLR_StudioSnapshotPath(MetricsDir))
+				return Refused
+			}
+			if !KLPF_ForgetSnapshots(MetricsDir) || !KLPF_InitializeCleanup() {
+				LoggerError("Keystats", "Metrics purge applied, but a dashboard file of the temporary folder could not be removed yet.")
 				return Refused
 			}
 		} else {

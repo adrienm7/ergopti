@@ -68,6 +68,48 @@ _KEP_Purge(Home) {
 Test("Export and purge: a purge removes what was typed before it (export-and-purge)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Purge)))
 
+; The temporary folder holds typed words too: what the dashboards saved, and what a
+; driver that was killed left.
+_KEP_PurgeLeavesNoCopy(Home) {
+	Snapshot := KLPF_PrefetchPath("typing", Home.Root), Apps := KLPF_PrefetchPath("apps", Home.Root)
+	Dead := A_Temp . "\ergopti_studio_ngrams.stage.4294967295.00000000-0000-0000-0000-0000000000AB.1.json"
+	Other := KLPF_PrefetchPath("typing", Home.Root . "other")
+	Copies := [Snapshot, Apps, Snapshot . ".partial", Apps . ".partial", KLPF_RebuildProgressPath(Home.Root), Dead]
+	Left := ""
+	try {
+		for Path in Copies
+			FileAppend("typed words", Path)
+		FileAppend("another history", Other)
+		AssertTrue(KL_RunMetricsMaintenance("purge", Home.Root)["ok"])
+		for Path in Copies
+			Left .= FSExists(Path)
+		AssertEqual("000000", Left, "no copy of what was typed is left")
+		AssertEqual(1, FSExists(Other), "another history keeps its own")
+	} finally {
+		for Path in Copies
+			FSDelete(Path)
+		FSDelete(Other)
+	}
+}
+Test("Export and purge: a purge leaves no copy in the temporary folder (purge-leaves-no-copy)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_PurgeLeavesNoCopy)))
+
+; A copy that another program holds is said, not left without a word.
+_KEP_PurgeHeldCopy(Home) {
+	Path := KLPF_PrefetchPath("apps", Home.Root), Debts := _KLPF_CLEANUP_DEBTS.Clone()
+	FileAppend("typed words", Path)
+	Guard := FSOpenExclusiveGuard(Path)
+	try {
+		AssertFalse(KL_RunMetricsMaintenance("purge", Home.Root)["ok"])
+		AssertEqual(1, JournalHome_Logged(Home, "Metrics purge applied, but a dashboard file of the temporary folder could not be removed yet."))
+		AssertTrue(_KLPF_CLEANUP_DEBTS.Has(Path), "it is tried again later")
+	} finally FSCloseExclusiveGuard(Guard)
+	KLPF_RetryPrivateStageCleanup()
+	AssertEqual("0 " . Debts.Count, FSExists(Path) . " " . _KLPF_CLEANUP_DEBTS.Count, "and goes then")
+}
+Test("Export and purge: a copy someone holds is removed later (purge-held-copy)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_PurgeHeldCopy)))
+
 _KEP_Refusals(Home) {
 	global _Stub_AppendLogAccept, _Stub_AppendLogHook
 	Generation := KL_MetricsPurgeGeneration()

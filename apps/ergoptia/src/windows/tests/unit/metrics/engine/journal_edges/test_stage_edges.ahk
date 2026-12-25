@@ -137,3 +137,55 @@ _PXS_LeftBehind(Home) {
 	AssertEqual("0 0 0 ", Left, "nothing a dead driver read stays")
 }
 Test("Stage edges: a dead driver's private reads go too (stage-edge-left)", PrefetchHome_Run.Bind(_PXS_LeftBehind))
+
+; Windows gives the number of a dead driver to another program, after a restart above
+; all: a file older than the program that has it now is no longer anyone's.
+_PXS_Reused(Home) {
+	Number := ".stage." . KLPFWorker.process_id . ".", Kinds := []
+	for Path in [_PXS_Orphan(Home, _PXS_Range.Bind(Home), "range:typing"),
+			_PXS_Orphan(Home, () => KLPF_RequestBuild("apps", Home.Root, "full", 0, Home.Listen), "apps"),
+			_PXS_Orphan(Home, () => KLPF_RequestStudio(Home.Root, Home.Listen), "studio:typing")]
+		Kinds.Push(RegExReplace(StrReplace(Path, ".stage." . _PXS_DEAD . ".", Number), "(\.stage\.\d+\.)[0-9A-Fa-f]{8}", "$1FFFFFFFF"))
+	Mount := Kinds[1] . ".mount", Left := ""
+	try {
+		for Old in [false, true] {
+			for Path in Kinds
+				FileAppend("typed words", Path)
+			DirCreate(Mount), FileAppend("typed words", Mount . "\range.json")
+			if Old
+				for Path in Kinds
+					FileSetTime("20010101", Path, "M")
+			if Old
+				FileSetTime("20010101", Mount, "M", "D")
+			KLPF_InitializeCleanup()
+			for Path in Kinds
+				Left .= FSExists(Path)
+			Left .= (DirExist(Mount) ? 1 : 0) . " "
+			for Path in Kinds
+				FSDelete(Path)
+			if DirExist(Mount)
+				DirDelete(Mount, true)
+		}
+	} finally {
+		for Path in Kinds
+			FSDelete(Path)
+		if DirExist(Mount)
+			DirDelete(Mount, true)
+	}
+	AssertEqual("1111 0000 ", Left, "a running driver keeps its files, a reused number keeps none")
+}
+Test("Stage edges: a number given again keeps no file (stage-edge-reused)", PrefetchHome_Run.Bind(_PXS_Reused))
+
+; A program that belongs to someone else does not say when it started.
+_PXS_Untold(Home) {
+	Path := Home.Root . "read.json", Me := ProcessExist(), Untold := (*) => 0
+	FileAppend("x", Path)
+	AssertEqual(0, KL_LeftFiles_OwnerIsGone(Path, Me, Untold), "written since this computer started")
+	FileSetTime("20010101", Path, "M")
+	AssertEqual(1, KL_LeftFiles_OwnerIsGone(Path, Me, Untold), "older than this computer's start")
+	AssertEqual("0 1", KL_LeftFiles_OwnerIsGone(Path . "x", Me) . " " . KL_LeftFiles_OwnerIsGone(Path . "x", _PXS_DEAD), "a file nobody can date")
+	Now := KL_LeftFiles_Written(A_ScriptFullPath) && KL_LeftFiles_Started(Me)
+	AssertTrue(KL_LeftFiles_Boot() < Now, "a program starts after the computer")
+	AssertEqual(0, KL_LeftFiles_Started(_PXS_DEAD))
+}
+Test("Stage edges: a program that says nothing is judged by the computer's start (stage-edge-untold)", PrefetchHome_Run.Bind(_PXS_Untold))

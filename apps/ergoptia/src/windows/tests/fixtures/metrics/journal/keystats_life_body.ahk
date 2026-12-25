@@ -202,6 +202,7 @@ Case_Modules() {
 	KLWatch.wts_registered := false
 	Same(true, KL_LiveStop())
 	Same("categories-stop", Modules("stop") == "prefetch-stop, " . STOPS . ", categories-stop" ? "categories-stop" : Modules("stop"))
+	Same("leftovers", Calls("leftovers"), "turned off, a dead driver's typed words go at once")
 	Same("0 0 8 0 000", Keystats.initialized . " " . Keystats._shutting_down . " " . Keystats.lifecycle_generation . " "
 		. KLHook.registered . " " . HasTimers())
 	; The same process opens it again

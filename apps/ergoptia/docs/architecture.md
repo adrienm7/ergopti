@@ -239,6 +239,7 @@ graph TD
         WINDOWS_keyboard_layout_install["KeyboardLayoutInstall.ahk"]
         WINDOWS_keyboard_layout_switch["KeyboardLayoutSwitch.ahk"]
         WINDOWS_launcher["Launcher.ahk"]
+        WINDOWS_left_files["LeftFiles.ahk"]
         WINDOWS_lifecycle["Lifecycle.ahk"]
         WINDOWS_log_export_files["LogExportFiles.ahk"]
         WINDOWS_menu["Menu.ahk"]
