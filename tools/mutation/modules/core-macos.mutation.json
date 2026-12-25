@@ -860,34 +860,6 @@
 			"reason": "loadfile answers nil for a missing or broken file, and calling nil fails the next pcall, which counts the same single miss."
 		},
 		{
-			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
-			"source": "if not write_ok then error(written, 0) end",
-			"original": "0",
-			"replacement": "1",
-			"reason": "An error level only prefixes a position to the text, and that text is only written to the warning of store()."
-		},
-		{
-			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
-			"source": "if written ~= fh then error(write_error or \"snapshot write receipt refused\", 0) end",
-			"original": "0",
-			"replacement": "1",
-			"reason": "An error level only prefixes a position to the text, and that text is only written to the warning of store()."
-		},
-		{
-			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
-			"source": "if not close_ok then error(closed, 0) end",
-			"original": "0",
-			"replacement": "1",
-			"reason": "An error level only prefixes a position to the text, and that text is only written to the warning of store()."
-		},
-		{
-			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
-			"source": "if closed ~= true then error(close_error or \"snapshot close receipt refused\", 0) end",
-			"original": "0",
-			"replacement": "1",
-			"reason": "An error level only prefixes a position to the text, and that text is only written to the warning of store()."
-		},
-		{
 			"file": "{ergoptia.macos}/core/fs/engine/dir.lua",
 			"source": "if type(dir) ~= \"string\" or dir == \"\" or dir:find(\"\\0\", 1, true) then",
 			"original": "true",
