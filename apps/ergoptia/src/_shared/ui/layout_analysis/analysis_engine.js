@@ -225,6 +225,8 @@ var LAYOUT_ANALYSIS = (function () {
 	// keys, on AltGr and behind a dead key all stay; more never occur in the
 	// library and would multiply the cost of the choice.
 	const MAX_WAYS = 4;
+	// Counts that add up to a total leave at most this share of it, by rounding.
+	const COUNT_ROUNDING = 1e-9;
 	// Sets of touched symbols whose closure a rule graph keeps (touchedClosure):
 	// every pair of a search's movable units (about 45 on a letter layout) fits,
 	// and a few megabytes bound what a longer stream of distinct changes holds.
@@ -2038,6 +2040,11 @@ var LAYOUT_ANALYSIS = (function () {
 			return Array.from(counts, ([token, n]) => [token, n / total]);
 		};
 		const add = (counts, token, n) => counts.set(token, (counts.get(token) || 0) + n);
+		// What a count leaves to the token with nothing known before it, but for a rounding.
+		const addRest = (counts, token, rest, whole) => {
+			if (rest > whole * COUNT_ROUNDING) add(counts, token, rest);
+			else if (counts.size === 0) add(counts, token, 1);
+		};
 		// The tokens t is after p (one token known before it), from the triples.
 		const givenMemo = new Map();
 		const given = (p, t) => {
@@ -2046,13 +2053,14 @@ var LAYOUT_ANALYSIS = (function () {
 			let dist = givenMemo.get(key);
 			if (dist) return dist;
 			const counts = new Map();
-			let rest = bi.get(key) || 0;
+			const n = bi.get(key) || 0;
+			let rest = n;
 			for (const [y, m] of triBefore.get(key) || []) {
 				add(counts, tokenOf(t, y + p), m);
 				rest -= m;
 			}
 			// The pairs with nothing before p.
-			if (rest > 0 || counts.size === 0) add(counts, tokenOf(t, p), Math.max(rest, 1));
+			addRest(counts, tokenOf(t, p), rest, n);
 			givenMemo.set(key, (dist = normal(counts)));
 			return dist;
 		};
@@ -2068,7 +2076,7 @@ var LAYOUT_ANALYSIS = (function () {
 				for (const [token, share] of given(p, t)) add(counts, token, m * share);
 				rest -= m;
 			}
-			if (rest > 0 || counts.size === 0) add(counts, tokenOf(t, ''), Math.max(rest, 1));
+			addRest(counts, tokenOf(t, ''), rest, total);
 			anyMemo.set(t, (dist = normal(counts)));
 			return dist;
 		};
@@ -2101,8 +2109,7 @@ var LAYOUT_ANALYSIS = (function () {
 				for (const [ta, share] of given(x, a)) add(parts, pairKey(ta, tb), m * scale * share);
 				rest -= m * scale;
 			}
-			if (rest > 0 || parts.size === 0)
-				add(parts, pairKey(tokenOf(a, ''), tokenOf(b, a)), Math.max(rest, 1));
+			addRest(parts, pairKey(tokenOf(a, ''), tokenOf(b, a)), rest, n);
 			pairMemo.set(key, (dist = normal(parts)));
 			return dist;
 		};
