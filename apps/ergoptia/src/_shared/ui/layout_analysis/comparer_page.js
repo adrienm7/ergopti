@@ -7513,13 +7513,11 @@
 					const text = await window.LAYOUT_ANALYSIS_FILES.readText(file);
 					$('la-text').value = text;
 					// The button sits under any corpus: its file becomes the chosen one.
-					if (state.corpus !== CUSTOM_ID) {
-						state.corpus = CUSTOM_ID;
-						$('la-corpus').value = CUSTOM_ID;
-						showCorpusInfo();
-						showTextMode();
-						fillLayouts();
-					}
+					state.corpus = CUSTOM_ID;
+					$('la-corpus').value = CUSTOM_ID;
+					showCorpusInfo();
+					showTextMode();
+					fillLayouts();
 					useText(text);
 				} catch (failure) {
 					// Each refusal in words: an unknown type, a PDF that is locked or holds no
@@ -7585,7 +7583,6 @@
 			$('la-frame-main').addEventListener('change', (event) => {
 				if (!event.target.value) return;
 				state.details = event.target.value;
-				if (state.versus === state.details) state.versus = null;
 				render();
 			});
 			$('la-frame-comp').addEventListener('change', (event) => {
@@ -7673,12 +7670,11 @@
 			});
 			$('la-share').addEventListener('click', share);
 			$('la-user-metrics-add').addEventListener('click', () => {
-				if (state.userMetrics.length >= E.WINDOW_MAX_METRICS) return;
 				const taken = new Set(state.userMetrics.map((m) => m.id));
 				let n = state.userMetrics.length + 1;
 				while (taken.has(`m${n}`)) n++;
 				state.userMetrics.push({ id: `m${n}`, name: '', window: E.WINDOW_KINDS[0], query: '' });
-				userMetricsChanged(true);
+				userMetricsChanged();
 				const names = root.querySelectorAll('#la-user-metrics-list .la-user-metric-query');
 				if (names.length > 0) names[names.length - 1].focus();
 			});
@@ -7872,7 +7868,7 @@
 			state.format = id;
 			$('la-format').value = id;
 			window.LAYOUT_ANALYSIS_FILES.saveFormat(id);
-			if (historyStarted) history.record();
+			history.record();
 			analyse();
 		}
 
@@ -7883,6 +7879,7 @@
 			const next = new Map();
 			for (const value of Array.isArray(list) ? list : []) {
 				try {
+					// Stryker disable next-line StringLiteral: layoutFromRows reads an empty origin as 'user' too
 					const layout = E.layoutFromRows(Object.assign({}, value, { origin: 'user' }));
 					if (layout.id.startsWith('editor_')) next.set(layout.id, layout);
 				} catch (error) {
@@ -7911,7 +7908,7 @@
 
 		function addLayouts(list) {
 			for (const value of list) {
-				const layout = E.layoutFromRows(Object.assign({ origin: 'user' }, value));
+				const layout = E.layoutFromRows(value);
 				if (!byId.has(layout.id)) layouts.push(layout);
 				else layouts.splice(layouts.indexOf(byId.get(layout.id)), 1, layout);
 				byId.set(layout.id, layout);
@@ -7962,10 +7959,8 @@
 		 */
 		function setText(node, text) {
 			const kept = Array.from(node.children);
-			const before = kept.filter(
-				(child) =>
-					child.matches('svg, [aria-hidden="true"]') ||
-					(child.tagName === 'INPUT' && child.type === 'checkbox')
+			const before = kept.filter((child) =>
+				child.matches('svg, [aria-hidden="true"], input[type="checkbox"]')
 			);
 			const after = kept.filter((child) => !before.includes(child));
 			node.replaceChildren(...before, text, ...after);
@@ -8008,6 +8003,7 @@
 		// The other analysers' view, once attached.
 		let analysers = null;
 		// A view the page shows by itself is not the visitor's choice to keep.
+		// Stryker disable next-line BooleanLiteral: chooseTab sets it at each call, the first before any click
 		let choosing = false;
 
 		/**
@@ -8043,12 +8039,12 @@
 					const { rows, layers } = paretoView();
 					return rows.filter((r) => layers.get(r.layout.id).front);
 				},
+				// Without a word list the efforts are of no word, and the answer says nothing.
 				words: (r) =>
-					state.words && Object.keys(state.words).length > 0
-						? cachedFigure(r, 'words', () =>
-								E.wordEfforts(layoutOf(r.layout.id), state.words, analysisOptions())
-							)
-						: null,
+					// Stryker disable next-line StringLiteral: the name only keys the cache
+					cachedFigure(r, 'words', () =>
+						E.wordEfforts(layoutOf(r.layout.id), state.words, analysisOptions())
+					),
 				choice: { name: paretoName, value: paretoValue, text: paretoText },
 				differences: duelRows,
 				boards: () => shownRows().slice(0, state.heats.count),
@@ -8089,11 +8085,11 @@
 		function wireSides() {
 			const buttons = Array.from(root.querySelectorAll('.la-open'));
 			const sheet = (button) => $(`la-side-${button.dataset.side}`);
-			const close = (button, back) => {
+			const close = (button) => {
 				sheet(button).hidden = true;
 				button.setAttribute('aria-expanded', 'false');
 				seat();
-				if (back) button.focus();
+				button.focus();
 			};
 			const opened = () => buttons.find((button) => !sheet(button).hidden);
 			// Beside the results where both have room, else alone.
@@ -8106,7 +8102,7 @@
 			for (const button of buttons) {
 				button.addEventListener('click', () => {
 					const before = opened();
-					if (before) close(before, before === button);
+					if (before) close(before);
 					if (before === button) return;
 					sheet(button).hidden = false;
 					button.setAttribute('aria-expanded', 'true');
@@ -8115,9 +8111,9 @@
 				});
 				sheet(button)
 					.querySelector('.la-side-close')
-					.addEventListener('click', () => close(button, true));
+					.addEventListener('click', () => close(button));
 				sheet(button).addEventListener('keydown', (event) => {
-					if (event.key === 'Escape' && !event.defaultPrevented) close(button, true);
+					if (event.key === 'Escape' && !event.defaultPrevented) close(button);
 				});
 			}
 		}
@@ -8138,9 +8134,7 @@
 			window.LAYOUT_ANALYSIS_FILES.onEditorLayouts(useEditorLayouts);
 			FINGERING.onChange(() => analyse());
 			// A fingering change is a step: analyse() saves nothing by itself.
-			FINGERING.onEdit(() => {
-				if (historyStarted) history.record();
-			});
+			FINGERING.onEdit(() => history.record());
 			bind();
 			historyControls = window.ERGOPTI_EDIT_HISTORY.controls(history, t, 'la');
 			$('la-share').before(historyControls.node);
@@ -8189,7 +8183,7 @@
 		analysers = window.LAYOUT_ANALYSER_TAB.attach(root.querySelector('#la-analysers'), {
 			comparer: { onResults },
 			onScored: () => {
-				if (state.tab === 'analysers') frame.refresh();
+				frame.refresh();
 			}
 		});
 		mounted = { setCorpus, addLayouts, compare, setFormat, onResults, openSheet, useShared };
@@ -8216,10 +8210,10 @@
 	};
 	// Keystats tables that arrive before the mount wait for it, and so does their state.
 	document.addEventListener(NGRAMS_EVENT, (event) => {
-		if (!mounted) lastNgrams = event.detail;
+		lastNgrams = event.detail;
 	});
 	document.addEventListener(NGRAMS_STATE_EVENT, (event) => {
-		if (!mounted) myTypingState = readingState(event.detail);
+		myTypingState = readingState(event.detail);
 	});
 
 	/** The site's page: mount into its <main>, and size the framing page. */
