@@ -512,7 +512,7 @@ TomlCountSectionEntries(Content) {
 		PerfCount("toml.section_count_scan")
 		Counts := Map()
 		CurrentSec := ""
-		loop parse, Content, "`n", "`r" {
+		loop parse, Content, "`n`r" {
 			Line := Trim(A_LoopField, " `t")
 			if (Line == "" or SubStr(Line, 1, 1) == "#")
 					continue
@@ -543,7 +543,8 @@ TomlCountSectionEntries(Content) {
 			; fallback). A looser `key =` test over-counted non-entry lines, so the
 			; displayed count could exceed the registered/cached row count.
 			if (CurrentSec != "" and CurrentSec != "_meta" and !InStr(CurrentSec, "_meta.")) {
-					if (RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN)
+					; An entry turned off in the editor registers nothing, so no menu counts it.
+					if ((RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN) and !HS_EntryLineDisabled(Line))
 					or RegExMatch(TOML_StripInlineComment(Line), _HOTSTRING_SIMPLE_ENTRY_PATTERN)) {
 							Counts[CurrentSec] := Counts[CurrentSec] + 1
 					}
@@ -899,7 +900,7 @@ HotstringsSectionEntries(FilePath, FileContent, Section) {
 		if !Known.Has(FilePath) || !(Known[FilePath].Text == FileContent) {
 				Sections := Map()
 				CurrentSection := ""
-				loop parse, FileContent, "`n", "`r" {
+				loop parse, FileContent, "`n`r" {
 						Line := Trim(A_LoopField, " `t")
 						if (Line == "" or SubStr(Line, 1, 1) == "#")
 								continue
@@ -1004,7 +1005,7 @@ LoadExtTomlFile(FilePath, CategoryLabel, SelectedSection := "", PersonalSource :
 		if SelectedSection != "" && TOML_UnreadableFile(FilePath)
 				throw Error("The selected extension source could not be read: " . FilePath)
 		SelectedFound := false
-		loop parse, FileContent, "`n", "`r" {
+		loop parse, FileContent, "`n`r" {
 				Line := Trim(A_LoopField, " `t")
 				if (Line == "" or SubStr(Line, 1, 1) == "#") {
 						continue
@@ -1182,7 +1183,7 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 			CurrentSec := ""
 
 			FileContent := ReadTomlFile(FilePath, Owner)
-			loop parse, FileContent, "`n", "`r" {
+			loop parse, FileContent, "`n`r" {
 					Line := Trim(A_LoopField, " `t")
 					if (Line == "" or SubStr(Line, 1, 1) == "#") {
 							continue
@@ -1286,7 +1287,7 @@ ReadTomlSectionsOrder(CategoryName, FilePath := "") {
 				return []
 		}
 		InMeta := false
-		loop parse, ReadTomlFile(FilePath), "`n", "`r" {
+		loop parse, ReadTomlFile(FilePath), "`n`r" {
 				Line := Trim(A_LoopField, " `t")
 				if (Line == "" or SubStr(Line, 1, 1) == "#") {
 						continue

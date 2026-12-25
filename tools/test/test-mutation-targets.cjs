@@ -92,6 +92,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { register_longer_hotstring_tests } = require('./lib/mutation-longer-hotstring.cjs');
 
 // Every source this harness exercises, so the Stryker configuration suite can
 // prove each target the config mutates is one that is actually run from here.
@@ -2204,6 +2205,9 @@ suite('14/ Update Channel Registry', () => {
 				'major_to_oldest_supported',
 				'major_to_last_stable',
 				'major_to_dev_of_former_series',
+				'dev_of_former_series_to_major_dev',
+				'major_dev_to_its_stable',
+				'major_dev_never_to_former_hotfix',
 				'former_stable_never_to_major',
 				'same_channel_newer',
 				'same_channel_equal',
@@ -2228,6 +2232,8 @@ suite('14/ Update Channel Registry', () => {
 			vectors.pick.map((vector) => vector.id),
 			[
 				'dev_major_stable_over_former_series',
+				'dev_major_dev_over_former_series',
+				'dev_major_dev_over_a_later_hotfix',
 				'main_highest_semver',
 				'dev_counter_not_text',
 				'dev_release_core_after_legacy',
@@ -5538,6 +5544,10 @@ suite('25/ Value Check (canonical)', () => {
 // ============================================
 
 suite('26/ Shortcut Typing (clean text to keys)', () => {
+	// A page loads the expander as a script beside the module that reads it.
+	globalThis.LAYOUT_FORWARD_TYPING = load_commonjs_module(
+		sharedRel('ui/layout_analysis/shortcut_typing/forward_typing.js')
+	);
 	const typing = load_commonjs_module(
 		sharedRel('ui/layout_analysis/shortcut_typing/shortcut_typing.js')
 	);
@@ -5870,7 +5880,7 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		assert.equal(typing.toTyped('fine', reg).report.skipped, 5);
 	});
 
-	test('orders a tail bucket higher priority first, then longest trigger, then registration', () => {
+	test('orders a tail bucket longest trigger first, then higher priority, then registration', () => {
 		const reg = build([
 			['ab', 'one', strict],
 			['bb', 'two', strict, 5],
@@ -5879,7 +5889,7 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		]);
 		assert.deepEqual(
 			reg.byTail.get('b').map((v) => `${v.trigger}:${v.priority}`),
-			['ab:10', 'cb:10', 'b:10', 'bb:5']
+			['ab:10', 'cb:10', 'bb:5', 'b:10']
 		);
 		// The inverse bucket keeps the longest output first, then the priority.
 		const inverse = build([
@@ -6429,10 +6439,14 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 			'wAUTO'
 		);
 		assert.equal(typing.expand('wz ', build2(['z ', 'AUTO', auto], ['z', 'END', strict])), 'wAUTO');
-		// A lower priority loses even with the longer trigger: priority comes first.
+		// The priority settles two triggers of the same length, and only those.
 		assert.equal(
 			typing.expand('qwz ', build2(['z ', 'AUTO', auto, 20], ['qwz', 'END', strict])),
-			'qwAUTO'
+			'END '
+		);
+		assert.equal(
+			typing.expand('wz ', build2(['z ', 'AUTO', auto], ['wz', 'END', strict, 20])),
+			'END '
 		);
 	});
 
@@ -6608,10 +6622,10 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		assert.equal(typing.expand('aa:b', reg), 'Q');
 	});
 
-	test('lets a final end entry of higher priority hold back a shorter immediate one', () => {
+	test('lets a final end entry of higher priority hold back an immediate one of its length', () => {
 		const terminators = [{ chars: [' '], consume: false }];
-		// Priority comes before length (matcher/init.lua end_beats_auto): the
-		// higher end entry wins even against a longer immediate trigger.
+		// Length comes before priority (matcher/init.lua end_beats_auto): the
+		// higher end entry loses against a longer immediate trigger.
 		assert.equal(
 			typing.expand(
 				'wz ',
@@ -6623,7 +6637,7 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 					{ terminators }
 				)
 			),
-			'wEND '
+			'wAUTO'
 		);
 		// A final entry of the same priority does not hold it back either.
 		assert.equal(
@@ -6717,12 +6731,11 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		);
 	});
 
-	test('holds a longer immediate entry back for a shorter final end one of higher priority', () => {
+	test('never holds an immediate entry back for a shorter final end one', () => {
 		const terminators = [{ chars: [' '], consume: false }];
 		// A final end entry of strictly higher priority holds back an immediate
-		// one of any length (matcher/init.lua final_end_outranks): the immediate
-		// entry does not fire on the last letter, and the end entry fires on the
-		// end character.
+		// one that is not longer (matcher/init.lua final_end_outranks): the
+		// longer immediate entry fires on the last letter.
 		assert.equal(
 			typing.expand(
 				'wzz ',
@@ -6734,9 +6747,9 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 					{ terminators }
 				)
 			),
-			'wzB '
+			'wA '
 		);
-		// One of the same length holds it back too, and fires with its character.
+		// One of the same length holds it back, and fires with its character.
 		assert.equal(
 			typing.expand(
 				'wzz ',
@@ -6785,16 +6798,21 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		assert.equal(typing.expand(out.typed, reg, out.undos), 'xy ');
 	});
 
-	test('types as written a replacement its own first key spoils', () => {
+	register_longer_hotstring_tests({ test, typing, build, tiers: TIERS, sharedRel });
+
+	test('types a replacement over the shorter one its first key fires', () => {
 		const reg = build([
 			['z', 'Q', auto],
 			['zz', 'abcd']
 		]);
-		// Typing « zz » fires « z » before the trigger is complete, so the trial
-		// leaves the buffer behind: the text is typed as written, no replacement.
+		// Typing « zz » fires « z » before the trigger is complete, then takes its
+		// text back.
 		const out = typing.toTyped('abcd ', reg);
-		assert.equal(out.typed, 'abcd ');
-		assert.equal(out.report.replaced, 0);
+		assert.equal(out.typed, 'zz ');
+		assert.deepEqual(
+			out.report.triggers.map((use) => use.trigger),
+			['zz']
+		);
 		assert.equal(typing.expand(out.typed, reg, out.undos), 'abcd ');
 	});
 
@@ -9584,6 +9602,7 @@ suite('29/ Stryker Configuration', () => {
 		sharedRel('core/ui/data/tooltip/layout.js'),
 		sharedRel('core/ui/data/tooltip/lifecycle.js'),
 		sharedRel('settings/data/value_schema/value_check.js'),
+		sharedRel('ui/layout_analysis/shortcut_typing/forward_typing.js'),
 		sharedRel('ui/layout_analysis/shortcut_typing/shortcut_typing.js'),
 		sharedRel('ui/layout_analysis/pdf_text.js'),
 		sharedRel('ui/layout_analysis/corpus_files.js')

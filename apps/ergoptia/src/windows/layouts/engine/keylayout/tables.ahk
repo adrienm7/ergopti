@@ -160,6 +160,20 @@ KeylayoutTables_DeadKeys(Model, KeyCodes) {
 }
 
 /**
+ * What a dead key types once the next key is known. A key it does not combine
+ * with is typed after the dead key's own character, as every system does: ¨
+ * then q gives ¨q, not q alone.
+ * @param {Map} Mapping - Next key's text -> composed text; " " is the dead key alone.
+ * @param {String} PressedKey - The text the next key types.
+ * @returns {Array} The texts to send, in order.
+ */
+DeadKeyOutputs(Mapping, PressedKey) {
+	if Mapping.Has(PressedKey)
+		return [Mapping[PressedKey]]
+	return Mapping.Has(" ") ? [Mapping[" "], PressedKey] : [PressedKey]
+}
+
+/**
  * Levels and dead-key tables of a parsed layout.
  * @param {Map} Model - Parsed layout.
  * @param {Map} KeyCodes - AHK scan code -> macOS key code.

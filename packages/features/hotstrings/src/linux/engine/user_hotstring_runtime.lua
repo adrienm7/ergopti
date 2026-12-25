@@ -8,7 +8,7 @@
 --- ==============================================================================
 local M = {}
 local Destination = require("hotstrings.adapters.user_hotstring_destination")
-local Engine = require("hotstrings.engine.engine")
+local DelayRules = require("hotstrings.engine.matcher.delay_rules")
 local Utf8 = require("core.lifecycle.engine.compat.utf8")
 local Monotonic = require("core.logger.engine.monotonic")
 
@@ -34,7 +34,7 @@ function M.new(options)
 		if buffer:sub(-(#rule.suffix + #magic)) ~= rule.suffix .. magic then return nil end
 		local count = Utf8.len(rule.suffix) + 1
 		local timing = engine:tail_timing_receipt(count)
-		if not Engine.within_expansion_delay(timing, seconds, Monotonic.resolution_ms()) then return nil end
+		if not DelayRules.within_expansion_delay(timing, seconds, Monotonic.resolution_ms()) then return nil end
 		return { destination = destination, input = input_epoch, buffer = buffer,
 			magic = magic, focus_epoch = options.detector.currentEpoch() }
 	end

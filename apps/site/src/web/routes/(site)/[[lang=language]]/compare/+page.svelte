@@ -99,9 +99,9 @@
 	title={t('compare.pair.index.title')}
 	lead={t('compare.pair.index.lead')}
 >
-	<ul class="actions pairs">
-		{#each data.pairs as { path, heading } (path)}
-			<li><a class="more" {...link(path)}>{heading}</a></li>
+	<ul class="pairs">
+		{#each data.pairs as { path, names: [first, second] } (path)}
+			<li><a class="more" {...link(path)}>{t('compare.pair.index.pair', { first, second })}</a></li>
 		{/each}
 	</ul>
 </Section>
@@ -147,8 +147,13 @@
 			margin-block-start: var(--gap-large);
 		}
 
+		/* A list to run down, not a cloud: every pair starts on the line of others. */
 		.pairs {
-			margin-block-start: 2rem;
+			column-gap: var(--gap-large);
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+			margin: 2rem auto 0;
+			max-inline-size: 52rem;
 		}
 
 		/* Two short lines in a narrow column: justified, their words would drift apart. */

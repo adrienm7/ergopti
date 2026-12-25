@@ -16,7 +16,7 @@
 ---    resolver; the tray's "open logs" action and the keystats fallback both call
 ---    it instead of re-deriving `$HOME` (three independent expressions before).
 --- 2. Dual output. The daily file is the durable record; stdout is mirrored so
----    `journalctl --user -u ergopti-hotstrings` shows the same lines when the
+---    `journalctl --user -u <the unit>` shows the same lines when the
 ---    daemon runs under systemd.
 --- 3. Errors-only mirror. WARNING and ERROR are additionally appended to
 ---    `Ergoptia_errors_<date>.log`, matching the convention the other two

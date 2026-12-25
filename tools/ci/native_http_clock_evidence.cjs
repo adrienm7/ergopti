@@ -316,7 +316,7 @@ function sourceReceipt(repository, epoch) {
 			MAC + 'core/network/adapters',
 			'apps/ergoptia/src/_shared'
 		],
-		{ cwd: repository, stdio: 'pipe' }
+		{ maxBuffer: 64 * 1024 * 1024, cwd: repository, stdio: 'pipe' }
 	)
 		.toString()
 		.split('\0')

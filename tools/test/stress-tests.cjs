@@ -41,6 +41,8 @@ const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 const DEFAULTS = { rounds: 5, 'per-round': 2 };
 // Files of one Lua process: enough neighbours for a test to disturb another.
 const GROUP_FILES = 40;
+// A group takes two minutes on a busy processor; past this it hangs, and is red.
+const GROUP_LIMIT_SECONDS = 900;
 // A whole Windows suite under Wine and under load; the round names what it left out.
 const WINDOWS_BUDGET_S = 7200;
 
@@ -109,7 +111,7 @@ async function luaRound(options, plan, host) {
 		lists: groupFiles(files, GROUP_FILES, plan.seed),
 		jobs: hostJobs(),
 		shuffle: plan.seed,
-		host,
+		host: { ...host, limitSeconds: GROUP_LIMIT_SECONDS },
 		onShard(shard) {
 			for (const file of shard.red)
 				for (const name of shard.names[file])
@@ -161,11 +163,15 @@ async function jsRound(options, plan, host, folder) {
 	const journal = path.join(folder, `js-${plan.round}`);
 	fs.mkdirSync(journal);
 	const checks = options.files ? [`--checks=${readList(options.files).join(',')}`] : [];
-	await runTool('run-js-suite.cjs', ['--jobs=auto', ...checks], {
-		...host,
-		env: { ...host.env, RUNNER_TEMP: journal }
-	});
+	await runTool(
+		'run-js-suite.cjs',
+		['--jobs=auto', ...checks],
+		host.with({ RUNNER_TEMP: journal })
+	);
 	const { red, passed } = checksFromJournals(journal);
+	// A round whose journal went elsewhere once counted as 0 files, 0 red.
+	if (red.length + passed.length === 0)
+		throw new Error(`round ${plan.round} left no journal: nothing says which checks ran`);
 	return { files: [...red, ...passed], red: new Map(red.map((id) => [id, ''])) };
 }
 

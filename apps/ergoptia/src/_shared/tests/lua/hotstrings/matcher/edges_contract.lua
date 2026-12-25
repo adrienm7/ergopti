@@ -81,8 +81,7 @@ function M.register(helpers)
 		end)
 
 		helpers.it("an empty buffer offers no candidate", function()
-			helpers.assert_eq(#Matcher.candidates_at({}, {}, 0, true), 0)
-			helpers.assert_eq(#Matcher.candidates_at({ "a" }, {}, nil, true), 0)
+			helpers.assert_eq(#Matcher.new():candidates(), 0)
 		end)
 
 		helpers.it("an action's plan without an output is refused", function()
@@ -92,7 +91,7 @@ function M.register(helpers)
 
 		helpers.it("a delay multiplier refuses a negative or missing carry", function()
 			for _, carry in ipairs({ -1, "5" }) do
-				local ok, reason = pcall(Matcher.complex_delay_multiplier, true, false, 0, 2, carry)
+				local ok, reason = pcall(require("hotstrings.engine.matcher.delay_rules").complex_delay_multiplier, true, false, 0, 2, carry)
 				helpers.assert_eq(ok, false)
 				helpers.assert_true(reason:find("the carry must be a non-negative number", 1, true) ~= nil, reason)
 			end

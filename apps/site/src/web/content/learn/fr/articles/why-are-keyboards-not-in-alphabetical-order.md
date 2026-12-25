@@ -4,7 +4,7 @@ slug: why-are-keyboards-not-in-alphabetical-order
 locale: fr
 translates: none
 title: Pourquoi le clavier n’est-il pas dans l’ordre alphabétique ?
-summary: 'L’idée a été essayée, y compris en France : les 110 000 premiers Minitel de Telic Alcatel avaient un clavier ABCD. Les débutants n’y gagnaient rien, et les habitués de l’AZERTY y perdaient. Dans notre propre essai, un clavier alphabétique fait taper à un seul doigt bien plus de paires de touches que l’AZERTY.'
+summary: 'L’idée a été essayée, y compris en France : les 110 000 premiers Minitel de Telic Alcatel avaient un clavier ABCD. Les débutants n’y gagnaient rien, et les habitués de l’AZERTY y perdaient. Dans notre propre essai, un clavier alphabétique fait taper bien plus de paires de touches par un même doigt que l’AZERTY.'
 description: Ce qu’a donné le clavier alphabétique du Minitel, ce qu’en dit une étude de 1982, et ce que coûterait un clavier ABCDEF pour écrire en français.
 sources:
   - title: Telic ABCD
@@ -78,12 +78,12 @@ Voici ce que donnent les deux claviers pour écrire un million de phrases de Wik
 
 | Mesure                                     | Alphabétique                                  | AZERTY                                               |
 | ------------------------------------------ | --------------------------------------------- | ---------------------------------------------------- |
-| Paires de touches tapées par un seul doigt | {{data:alphabet.fr_wikipedia_1m.sfb}}         | {{data:analysis.azerty.sfb.fr_wikipedia_1m}}         |
+| Paires de touches tapées par un même doigt | {{data:alphabet.fr_wikipedia_1m.sfb}}         | {{data:analysis.azerty.sfb.fr_wikipedia_1m}}         |
 | Frappes sur la rangée de repos             | {{data:alphabet.fr_wikipedia_1m.home_row}}    | {{data:analysis.azerty.home_row.fr_wikipedia_1m}}    |
 | Paires de touches qui changent de main     | {{data:alphabet.fr_wikipedia_1m.hand_change}} | {{data:analysis.azerty.hand_change.fr_wikipedia_1m}} |
 
-La première ligne condamne l’idée. Les [suites d’un même doigt](article:how-to-avoid-same-finger-bigrams) sont les
-paires les plus lentes pour qui tape vite, et l’alphabet les multiplie. Il place le E, le D, le N et le O sous le même
+La première ligne condamne l’idée. Les [suites d’un même doigt](article:how-to-avoid-same-finger-bigrams), ou
+[bigrammes de même doigt](term:same-finger-bigram), sont les paires les plus lentes pour qui tape vite, et l’alphabet les multiplie. Il place le E, le D, le N et le O sous le même
 doigt, alors que « {{data:alphabet_pairs.fr_wikipedia_1m.pair_1}} »,
 « {{data:alphabet_pairs.fr_wikipedia_1m.pair_2}} » et « {{data:alphabet_pairs.fr_wikipedia_1m.pair_3}} » sont partout
 en français.
@@ -94,7 +94,7 @@ R, le S et le T y tombent par chance.
 ## L’AZERTY est-il donc un bon ordre ?
 
 Il est surtout celui que tout le monde connaît. Aucun des deux n’a été pensé pour écrire avec dix doigts. Des
-dispositions plus récentes font nettement mieux sur ces mesures : avec Ergopti, un seul doigt tape
+dispositions plus récentes font nettement mieux sur ces mesures : avec Ergopti, un même doigt tape
 {{data:analysis.ergopti.sfb.fr_wikipedia_1m}} des paires, et la rangée de repos reçoit
 {{data:analysis.ergopti.home_row.fr_wikipedia_1m}} des frappes.
 

@@ -253,6 +253,23 @@
 	"top_level": [
 		{
 			"type": "command",
+			"id": "accessibility_missing",
+			"i18n": "menu.accessibility.missing",
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide",
+			"boot_deferred": true
+		},
+		{
+			"id": "---",
+			"platforms": [
+				"hs"
+			],
+			"reason_key": "platform_reason.tray_top_level_rows_are_each_drivers"
+		},
+		{
+			"type": "command",
 			"id": "keyboard_core_status",
 			"i18n": "menu.keyboard_core.degraded",
 			"platforms": [
@@ -536,6 +553,25 @@
 					"reason_key": "menu.read_only.older_schema"
 				}
 			]
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "list",
+			"id": "llm_accessibility",
+			"status_rows": {
+				"waiting": [
+					{
+						"type": "label",
+						"i18n": "menu.accessibility.waiting"
+					}
+				]
+			},
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
 		},
 		{
 			"type": "---"
@@ -1736,6 +1772,22 @@
 			"type": "---"
 		},
 		{
+			"type": "list",
+			"id": "shortcuts_accessibility",
+			"status_rows": {
+				"waiting": [
+					{
+						"type": "label",
+						"i18n": "menu.accessibility.waiting"
+					}
+				]
+			},
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
+		},
+		{
 			"type": "section_header",
 			"i18n": "menu.shortcuts.header_actions"
 		},
@@ -2766,6 +2818,22 @@
 			"type": "---"
 		},
 		{
+			"type": "list",
+			"id": "metrics_accessibility",
+			"status_rows": {
+				"waiting": [
+					{
+						"type": "label",
+						"i18n": "menu.accessibility.waiting"
+					}
+				]
+			},
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
+		},
+		{
 			"type": "command",
 			"id": "show_typing",
 			"i18n": "menu.metrics.show_typing",
@@ -2914,17 +2982,11 @@
 			"type": "---"
 		},
 		{
-			"type": "check",
-			"id": "encryption",
-			"i18n": "menu.metrics.encrypt_toggle",
-			"checked_when": [
-				"metrics_encrypt_enabled"
-			],
+			"type": "list",
+			"id": "vault_notice",
 			"disabled_when": [
-				"keystats_enabled",
-				"metrics_vault_absent"
-			],
-			"disabled_reason_key": "menu.metrics.encrypt_vault_reason"
+				"keystats_enabled"
+			]
 		},
 		{
 			"type": "command",
@@ -3071,6 +3133,28 @@
 		{
 			"type": "list",
 			"id": "layout_features_altgr"
+		},
+		{
+			"type": "choice",
+			"id": "shortcut_layout",
+			"path": "layout.shortcut_layout",
+			"i18n": "menu.layout.shortcut_layout",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": "own",
+					"i18n": "menu.layout.shortcut_layout_own"
+				},
+				{
+					"value": "azerty",
+					"i18n": "menu.layout.shortcut_layout_azerty"
+				},
+				{
+					"value": "qwerty",
+					"i18n": "menu.layout.shortcut_layout_qwerty"
+				}
+			]
 		},
 		{
 			"type": "group",
@@ -3250,6 +3334,22 @@
 		},
 		{
 			"type": "---"
+		},
+		{
+			"type": "list",
+			"id": "hotstrings_accessibility",
+			"status_rows": {
+				"waiting": [
+					{
+						"type": "label",
+						"i18n": "menu.accessibility.waiting"
+					}
+				]
+			},
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
 		},
 		{
 			"type": "list",
@@ -3892,6 +3992,22 @@
 			"type": "---"
 		},
 		{
+			"type": "list",
+			"id": "gestures_accessibility",
+			"status_rows": {
+				"waiting": [
+					{
+						"type": "label",
+						"i18n": "menu.accessibility.waiting"
+					}
+				]
+			},
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
+		},
+		{
 			"type": "section_header",
 			"i18n": "menu.gestures.header_system"
 		},
@@ -4259,6 +4375,16 @@
 		},
 		{
 			"type": "command",
+			"id": "home_row_open",
+			"i18n": "menu.tapholds.home_row",
+			"platforms": [
+				"ahk",
+				"hs",
+				"linux"
+			]
+		},
+		{
+			"type": "command",
 			"id": "keyboards_editor_open",
 			"i18n": "menu.tapholds.keyboards",
 			"platforms": [
@@ -4591,6 +4717,56 @@
 				"linux"
 			],
 			"unavailable": "hide"
+		}
+	],
+	"metrics_vault_notice_rows": [
+		{
+			"type": "include",
+			"section": "metrics_vault_notice_code_rows",
+			"present_when": "vault_notice_is_code"
+		},
+		{
+			"type": "include",
+			"section": "metrics_vault_notice_recovery_rows",
+			"present_when": "vault_notice_is_recovery"
+		},
+		{
+			"type": "include",
+			"section": "metrics_vault_notice_clear_rows",
+			"present_when": "vault_notice_is_clear"
+		},
+		{
+			"type": "include",
+			"section": "metrics_vault_notice_former_rows",
+			"present_when": "vault_notice_is_former"
+		}
+	],
+	"metrics_vault_notice_code_rows": [
+		{
+			"type": "command",
+			"id": "vault_notice",
+			"i18n": "menu.metrics.vault_notice_code"
+		}
+	],
+	"metrics_vault_notice_recovery_rows": [
+		{
+			"type": "command",
+			"id": "vault_notice",
+			"i18n": "menu.metrics.vault_notice_recovery"
+		}
+	],
+	"metrics_vault_notice_clear_rows": [
+		{
+			"type": "command",
+			"id": "vault_notice",
+			"i18n": "menu.metrics.vault_notice_clear"
+		}
+	],
+	"metrics_vault_notice_former_rows": [
+		{
+			"type": "command",
+			"id": "vault_notice",
+			"i18n": "menu.metrics.vault_notice_former"
 		}
 	],
 	"metrics_migration_unavailable_rows": [

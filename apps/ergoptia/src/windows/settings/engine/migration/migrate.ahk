@@ -973,14 +973,14 @@ _ConfigMigrateWriterBatch(Before, After, &DropSections) {
 _ConfigMigrateStampCandidate(Source, Version, Scan) {
 	Bom := SubStr(Source, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
 	Text := Bom != "" ? SubStr(Source, 2) : Source
-	Eol := InStr(Text, "`r`n") ? "`r`n" : "`n"
+	Eol := TOML_AddedLineBreak(Text)
 	Section := ""
 	MetaInsert := 0
 	Offset := 1
 	Depth := 0
 	Quote := ""
 	Escaped := false
-	loop parse, Text, "`n" {
+	loop parse, TOML_LoneReturnsAsLineFeeds(Text), "`n" {
 		Row := A_LoopField
 		Line := Trim(Row, " `t`r")
 		if Depth > 0 {

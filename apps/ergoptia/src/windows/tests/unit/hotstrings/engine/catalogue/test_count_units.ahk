@@ -46,7 +46,7 @@ _KLRHU_SealedTriggers(Db) {
 _KLRHU_SealedTriggersIn(Db) {
 	KL_Vault_Create(&Reason)
 	Trigger := Chr(0x1F600) . "é"
-	Seal := (Text) => KL_Enc_Encrypt("any", "1", Text)
+	Seal := (Text) => KL_Enc_Encrypt(Text)
 	AssertTrue(SQLite_Exec(Db, _KLRHU_Declare("win")
 		. _KLRHU_Row("win", 1, "2026-01-01", "windows", Seal(Trigger), Seal("abcdef"), 3)
 		. _KLRHU_Row("win", 2, "2026-01-01", "windows", "ab", "abcdef", 4)

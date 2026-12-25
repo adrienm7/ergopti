@@ -4,12 +4,13 @@
  * ==============================================================================
  * MODULE: Mutation Operators
  * DESCRIPTION:
- * Lists every mutant of a Lua or AutoHotkey source file: one replaced range,
- * its line and the operator that made it.
+ * Lists every mutant of a Lua, AutoHotkey or Python source file: one replaced
+ * range, its line and the operator that made it.
  *
  * FEATURES & RATIONALE:
  * 1. The operators change what the program does: conditions, comparisons,
- *    logic, arithmetic, literals, returned values and called statements.
+ *    logic, arithmetic, literals, returned values, called statements and
+ *    assignments.
  * 2. The words of a log line are left alone (they are wording, not behaviour);
  *    the call that writes it is still removed, so a promised line is pinned.
  * 3. Module names, directives and hotkey lines are left alone: changing them
@@ -19,6 +20,8 @@
 
 'use strict';
 
+const { expressionEnd, headEnd } = require('./ahk-syntax.cjs');
+const { listPythonMutants } = require('./python-mutants.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const COMPARISONS = {
@@ -59,6 +62,13 @@ const LANGUAGES = {
 	}
 };
 const LOGGER = /^(?:logger|log|_?log(?:ger)?_?\w*)$/i;
+const PROTECTED_CALLS = new Set(['pcall', 'xpcall']);
+const LUA_ATTRIBUTES = new Set(['const', 'close']);
+const LUA_BLOCKS = new Set(['function', 'if', 'do', 'repeat']);
+const LUA_BLOCK_ENDS = new Set(['end', 'until']);
+const ASSIGNMENTS = { lua: new Set(['=']), ahk: new Set([':=', '.=']) };
+// Two of these side by side would be read as one token, or as a comment.
+const JOINING = [/\w/, /[-+*/<>=~!&|:.%^]/];
 const CLOSING = { '(': ')', '[': ']', '{': '}' };
 // A statement starts with a name and never with one of these.
 const KEYWORDS = new Set(
@@ -67,6 +77,14 @@ const KEYWORDS = new Set(
 		'nil true false class static global loop switch case default try catch finally throw continue is as contains'
 	).split(' ')
 );
+const CONSTANTS = /^(?:nil|true|false)$/i;
+const VALUE_WORDS = /^(?:and|or|not)$/i;
+const AHK_STATEMENT_SIGNS = new Set(['++', '--', '!', '{']);
+
+/** The entry of a rule table, blind to the names every JavaScript object has. */
+function rule(table, key) {
+	return Object.hasOwn(table, key) ? table[key] : undefined;
+}
 
 /** The index of the token closing the bracket at an index, or -1. */
 function closing(tokens, open) {
@@ -110,7 +128,9 @@ function protectedStrings(tokens) {
 		const logs = LOGGER.test(token.text);
 		if (!logs && token.text !== 'require') return;
 		if (token.text === 'require' && tokens[index + 1]?.type === 'string') kept.add(index + 1);
-		const end = callEnd(tokens, index);
+		// pcall(Logger.info, …) hands the same wording to the logger.
+		const guarded = PROTECTED_CALLS.has(tokens[index - 2]?.text) && tokens[index - 1].text === '(';
+		const end = guarded ? closing(tokens, index - 1) : callEnd(tokens, index);
 		for (let inner = index; inner < end; inner += 1)
 			if (tokens[inner].type === 'string') kept.add(inner);
 	});
@@ -141,22 +161,6 @@ function luaConditionEnd(tokens, start) {
 	return -1;
 }
 
-/** The token index after an AutoHotkey condition: its parentheses, else its line. */
-function ahkConditionEnd(tokens, start) {
-	if (tokens[start]?.text === '(') {
-		const close = closing(tokens, start);
-		const next = tokens[close + 1];
-		if (close !== -1 && (!next || next.text === '{' || next.line > tokens[close].line))
-			return close + 1;
-	}
-	let index = start;
-	while (tokens[index]?.line === tokens[start]?.line && index < tokens.length) {
-		if (tokens[index].text === '{') return index;
-		index += 1;
-	}
-	return index;
-}
-
 /** The token index ending the expression a return opens, staying on its line. */
 function returnEnd(tokens, start) {
 	const line = tokens[start - 1].line;
@@ -178,15 +182,34 @@ function returnEnd(tokens, start) {
 function endsValue(token) {
 	if (!token) return false;
 	if (token.type === 'operator') return [')', ']', '}'].includes(token.text);
-	return !(token.type === 'name' && KEYWORDS.has(token.text));
+	return !(token.type === 'name' && KEYWORDS.has(token.text) && !CONSTANTS.test(token.text));
+}
+
+/** Whether an angle bracket belongs to a Lua attribute, as in `local v <const>`. */
+function inAttribute(tokens, index) {
+	const name = tokens[index].text === '<' ? index + 1 : index - 1;
+	return (
+		LUA_ATTRIBUTES.has(tokens[name]?.text) &&
+		tokens[name - 1]?.text === '<' &&
+		tokens[name + 1]?.text === '>'
+	);
+}
+
+/** Whether a sign computes in AutoHotkey: `%` only reads a name, and `Args*` spreads a list. */
+function isAhkArithmetic(tokens, index) {
+	const { text } = tokens[index];
+	return text !== '%' && !(text === '*' && [')', ']', ','].includes(tokens[index + 1]?.text));
 }
 
 /** Mutants of an operator: comparisons, arithmetic, a sign or a negation. */
-function operatorMutants({ tokens, rules, add }, index) {
+function operatorMutants({ tokens, rules, language, add }, index) {
 	const { text } = tokens[index];
-	for (const swap of rules.swaps[text] || []) add(index, index, swap, 'comparison');
+	if (language === 'lua' && inAttribute(tokens, index)) return;
+	for (const swap of rule(rules.swaps, text) || []) add(index, index, swap, 'comparison');
 	const binary = endsValue(tokens[index - 1]);
-	if (ARITHMETIC[text] && binary) add(index, index, ARITHMETIC[text], 'arithmetic');
+	const opposite =
+		language === 'ahk' && !isAhkArithmetic(tokens, index) ? null : rule(ARITHMETIC, text);
+	if (opposite && binary) add(index, index, opposite, 'arithmetic');
 	if (text === '-' && !binary) add(index, index, '', 'sign');
 	if (rules.negation.has(text)) add(index, index, '', 'negation');
 }
@@ -208,7 +231,7 @@ function wordMutants({ tokens, rules, language, add }, index, word) {
 	const following = tokens[index + 1]?.text;
 	// A table key or a parameter label is a name, not a value.
 	const label = following === '=' || (language === 'ahk' && following === ':');
-	const swap = rules.words[word];
+	const swap = rule(rules.words, word);
 	if (swap && !label) add(index, index, swap, /^(?:and|or)$/.test(word) ? 'logic' : 'boolean');
 	if (rules.negation.has(word)) add(index, index, '', 'negation');
 }
@@ -216,23 +239,45 @@ function wordMutants({ tokens, rules, language, add }, index, word) {
 /** A whole condition forced: a loop only to false, since true never ends. */
 function conditionMutants({ tokens, language, add }, index, word) {
 	if (!['if', 'elseif', 'while'].includes(word)) return;
-	const end = (language === 'lua' ? luaConditionEnd : ahkConditionEnd)(tokens, index + 1);
+	const end =
+		language === 'lua' ? luaConditionEnd(tokens, index + 1) : headEnd(tokens, index + 1) + 1;
 	if (end <= index + 1) return;
 	for (const forced of word === 'while' ? ['false'] : ['true', 'false'])
 		add(index + 1, end - 1, language === 'ahk' ? `(${forced})` : forced, 'condition');
 }
 
 /** A returned value replaced by nothing. */
-function returnMutants({ tokens, rules, add }, index, word) {
+function returnMutants({ tokens, rules, language, add }, index, word) {
 	const value = tokens[index + 1];
 	if (word !== 'return' || value?.line !== tokens[index].line) return;
-	const end = returnEnd(tokens, index + 1);
+	// AutoHotkey joins the next line to a value by its operators.
+	const end =
+		language === 'ahk' ? expressionEnd(tokens, index + 1) + 1 : returnEnd(tokens, index + 1);
 	const plain = end === index + 2 && /^(?:nil|true|false|"")$/i.test(value.text);
 	if (end > index + 1 && !plain) add(index + 1, end - 1, rules.nothing, 'return');
 }
 
+/** The tokens standing directly in a Lua table, where a name is a key and `;` separates. */
+function tableTokens(tokens, language) {
+	const inside = new Set();
+	const open = [];
+	if (language !== 'lua') return inside;
+	tokens.forEach(({ type, text }, index) => {
+		if (open.at(-1) === '{') inside.add(index);
+		const word = type === 'name' && !/^[.:]$/.test(tokens[index - 1]?.text);
+		if ((type === 'operator' && CLOSING[text]) || (word && LUA_BLOCKS.has(text))) open.push(text);
+		else if (
+			(type === 'operator' && Object.values(CLOSING).includes(text)) ||
+			(word && LUA_BLOCK_ENDS.has(text))
+		)
+			open.pop();
+	});
+	return inside;
+}
+
 /** Whether a statement can start at a token. */
-function opensStatement({ tokens, rules }, index) {
+function opensStatement({ tokens, rules, tables }, index) {
+	if (tables.has(index)) return false;
 	const before = tokens[index - 1];
 	if (!before || rules.openers.has(before.text)) return true;
 	return before.line < tokens[index].line && endsValue(before);
@@ -248,6 +293,62 @@ function statementMutants(context, index, word) {
 		add(index, end - 1, language === 'lua' ? 'do end' : '', 'statement');
 }
 
+/** The index of the sign assigning to the targets (a.b[c], d) that start at an index, or -1. */
+function assignmentSign(tokens, start, language) {
+	let index = start + 1;
+	while (index < tokens.length) {
+		const { type, text } = tokens[index];
+		if (type !== 'operator') return -1;
+		if (ASSIGNMENTS[language].has(text)) return index;
+		if (text === '(' || text === '[') {
+			index = closing(tokens, index) + 1;
+			if (index === 0) return -1;
+		} else if (['.', ':', ','].includes(text) && tokens[index + 1]?.type === 'name') index += 2;
+		else return -1;
+	}
+	return -1;
+}
+
+/** Whether a token inside an assigned value starts the next statement instead. */
+function leavesValue({ tokens, language }, start, index) {
+	const { type, text, line } = tokens[index];
+	const before = tokens[index - 1];
+	if (text === ';' || text === '}') return true;
+	const below = line > before.line;
+	if (type === 'operator')
+		return language === 'ahk' && below && index > start && AHK_STATEMENT_SIGNS.has(text);
+	if (type !== 'name' || CONSTANTS.test(text) || VALUE_WORDS.test(text)) return false;
+	if (language === 'lua') return KEYWORDS.has(text) || (index > start && endsValue(before));
+	return below && index > start && endsValue(before);
+}
+
+/** The index after an assigned value, or -1 when it holds a function: every call of it would fail. */
+function valueEnd(context, start) {
+	const { tokens } = context;
+	let index = start;
+	while (index < tokens.length) {
+		const { type, text } = tokens[index];
+		if (text === 'function' || text === '=>') return -1;
+		if (leavesValue(context, start, index)) break;
+		if (type === 'operator' && CLOSING[text]) {
+			index = closing(tokens, index);
+			if (index === -1) return -1;
+		}
+		index += 1;
+	}
+	return index;
+}
+
+/** An assignment, removed: a declaration stays, since its name must exist. */
+function assignmentMutants(context, index, word) {
+	const { tokens, language, add } = context;
+	if (KEYWORDS.has(word) || !opensStatement(context, index)) return;
+	const sign = assignmentSign(tokens, index, language);
+	if (sign === -1) return;
+	const end = valueEnd(context, sign + 1);
+	if (end > sign + 1) add(index, end - 1, language === 'lua' ? 'do end' : '', 'assignment');
+}
+
 /** Builds the function that records one replaced run of tokens. */
 function recorder(source, tokens, raw, mutants) {
 	return (first, last, replacement, operator) => {
@@ -255,23 +356,25 @@ function recorder(source, tokens, raw, mutants) {
 		const original = source.slice(start, end);
 		if (original === replacement || raw.has(tokens[first].line)) return;
 		const [line, endLine] = [tokens[first].line, tokens[last].line];
-		mutants.push({ start, end, line, endLine, original, replacement, operator });
+		mutants.push({ start, end, line, endLine, original, replacement, operator, token: true });
 	};
 }
 
 /**
  * Lists the mutants of one source file, in source order.
  * @param {string} source File text.
- * @param {'lua'|'ahk'} language Its language.
+ * @param {'lua'|'ahk'|'python'} language Its language.
  * @returns {{start: number, end: number, line: number, endLine: number, original: string, replacement: string, operator: string}[]}
  */
 function listMutants(source, language) {
+	if (language === 'python') return listPythonMutants(source);
 	const rules = LANGUAGES[language];
 	if (!rules) throw new Error(`no mutation operators for ${language}`);
 	const tokens = tokenize(source, language);
 	const mutants = [];
 	const add = recorder(source, tokens, rawLines(source, language), mutants);
-	const context = { tokens, rules, language, add, kept: protectedStrings(tokens) };
+	const tables = tableTokens(tokens, language);
+	const context = { tokens, rules, language, add, tables, kept: protectedStrings(tokens) };
 	tokens.forEach(({ type, text }, index) => {
 		if (type === 'operator') return operatorMutants(context, index);
 		if (type !== 'name') return literalMutants(context, index);
@@ -282,14 +385,24 @@ function listMutants(source, language) {
 		conditionMutants(context, index, word);
 		returnMutants(context, index, word);
 		statementMutants(context, index, word);
+		assignmentMutants(context, index, word);
 		return undefined;
 	});
 	return mutants;
 }
 
+/** Joins two pieces of source, apart when they would be read as one token. */
+function join(left, right) {
+	const merges = JOINING.some((kind) => kind.test(left.at(-1)) && kind.test(right[0]));
+	return left && right && merges ? `${left} ${right}` : left + right;
+}
+
 /** Applies one mutant to its source. */
 function applyMutant(source, mutant) {
-	return source.slice(0, mutant.start) + mutant.replacement + source.slice(mutant.end);
+	const [before, after] = [source.slice(0, mutant.start), source.slice(mutant.end)];
+	// A piece inside a literal keeps its exact text.
+	if (!mutant.token) return before + mutant.replacement + after;
+	return join(join(before, mutant.replacement), after);
 }
 
 module.exports = { listMutants, applyMutant };

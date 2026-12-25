@@ -1121,12 +1121,14 @@ class VerdictTests(unittest.TestCase):
             failures,
         )
 
-    def test_configured_boot_waits_for_accessibility(self):
-        waiting = observe(
-            driver_log=helper_line() + "[INFO] [accessibility_wait] Waiting for the Accessibility "
-            "permission (up to 600 s)…\n"
+    def test_configured_boot_completes_without_accessibility(self):
+        waiting = helper_line() + (
+            "[INFO] [accessibility_wait] Waiting for the Accessibility permission\n"
         )
-        self.assertEqual(gate.evaluate("configured_symlink", waiting), [])
+        booted = waiting + "[INFO] [init] ✅ Hammerspoon boot SUCCESSFUL.\n"
+        self.assertEqual(gate.evaluate("configured_symlink", observe(driver_log=booted)), [])
+        # The boot that stopped at the wait left the user a few menu rows and no app.
+        self.assertNotEqual(gate.evaluate("configured_symlink", observe(driver_log=waiting)), [])
         self.assertEqual(gate.ready_marker("clean"), gate.READY_MARKER)
 
     def test_configured_accessibility_exit_is_rejected(self):

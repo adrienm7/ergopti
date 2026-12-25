@@ -13,6 +13,18 @@ local Shell = require("core.process.adapters.shell_runner")
 -- The owned dialog host's command words every native site starts with.
 local DIALOG = require("core.ui.ui.native_dialog").command()
 
+--- The asynchronous runner of a scenario: a child that answers at once.
+--- @param observed table The scenario's record, whose answer and status it returns.
+--- @return function
+local function answering_child(observed)
+	return function(executable, args, _, callback)
+		observed.commands[#observed.commands + 1] = { executable = executable, args = args }
+		local accepted = observed.status == 0
+		callback({ ok = accepted, code = observed.status, stdout = observed.answer, error = not accepted and "exit code 1" or nil })
+		return { cancel = function() end }
+	end
+end
+
 --- Owns module replacements and pipe restoration for one completed scenario.
 --- @param body function Receives effect observations and a shell authority.
 local function scenario(body)
@@ -51,6 +63,7 @@ local function scenario(body)
 			local accepted = observed.status == 0 or observed.status == true
 			return accepted, observed.answer or "", accepted and nil or "command exited with status 1", accepted and nil or require("diagnostics.engine.adapter_errors").COMMAND_EXITED_NONZERO, accepted and nil or 1
 		end,
+		run_async = answering_child(observed),
 	}
 	package.loaded["core.process.adapters.shell_runner"] = shell
 	io.popen = function(command)
@@ -78,22 +91,24 @@ h.describe("native dialog captions (linux-native-titles)", function()
 	h.it("(linux-native-titles) the text prompt brands chrome while retaining masking, choices and exact value", function()
 		scenario(function(observed)
 			observed.answer, observed.status = " exact value \n", 0
-			local value = require("core.ui.ui.text_prompt").ask("Native 'caption'", "Preserved <body>", " Initial ", true,
-				{ "--hide-text", "Second 'choice'" })
-			h.assert_eq(value, " exact value ")
-			h.assert_eq(observed.modals, 1)
-			h.assert_eq(observed.commands[1], DIALOG .. " --entry --title='Ergoptia — Native '\\''caption'\\'''"
-				.. " --text='Preserved <body>' --entry-text=' Initial ' --hide-text -- '--hide-text' 'Second '\\''choice'\\''' 2>/dev/null")
+			h.assert_true(require("core.ui.ui.text_prompt").ask_async("Native 'caption'", "Preserved <body>", " Initial ", true,
+				{ "--hide-text", "Second 'choice'" }, function(answer) observed.value = answer end))
+			h.assert_eq(observed.value, " exact value ")
+			h.assert_eq(observed.modals, 0, "the prompt never blocks the daemon")
+			local args = observed.commands[1].args
+			h.assert_eq(table.concat(args, "\n", 2), table.concat({ "--entry", "--title=Ergoptia — Native 'caption'",
+				"--text=Preserved <body>", "--entry-text= Initial ", "--hide-text", "--", "--hide-text", "Second 'choice'" }, "\n"))
 		end)
 	end)
 	h.it("(linux-native-titles) a cancelled prompt remains nil and an accepted empty answer remains empty", function()
 		scenario(function(observed)
-			observed.answer, observed.status = "", 1
-			local prompt = require("core.ui.ui.text_prompt")
-			h.assert_eq(prompt.ask("Title", "Body", ""), nil)
-			observed.status = true
-			h.assert_eq(prompt.ask("Title", "Body", ""), "")
-			h.assert_eq(observed.modals, 2)
+			observed.answer = ""
+			local prompt, answers = require("core.ui.ui.text_prompt"), {}
+			for _, status in ipairs({ 1, 0 }) do
+				observed.status = status
+				prompt.ask_async("Title", "Body", "", false, nil, function(answer) answers[#answers + 1] = answer or "cancelled" end)
+			end
+			h.assert_eq(answers, { "cancelled", "" })
 		end)
 	end)
 	h.it("(linux-native-titles) the application chooser keeps its filter and id", function()
@@ -344,9 +359,8 @@ end)
 h.describe("native caption consumer inventory", function()
 	h.it("(linux-native-titles) every production CLI caption remains in the independently bounded owner inventory", function()
 		local expected = {
-			-- The blocking and the asynchronous entry compose their caption;
-			-- test_text_prompt_async proves the asynchronous one.
-			["core.ui.ui.text_prompt"] = 2,
+			-- The one entry composes its caption; proven above and by test_text_prompt_async.
+			["core.ui.ui.text_prompt"] = 1,
 			-- Every asynchronous dialog composes its caption in one place;
 			-- test_async_dialog proves it.
 			["core.ui.ui.async_dialog"] = 1,

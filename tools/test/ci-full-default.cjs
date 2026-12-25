@@ -14,10 +14,15 @@ const CI_COMMON = `${repoPaths.rel('github.workflows')}/ci-common.yml`;
 const assert = require('node:assert/strict');
 const YAML = require('yaml');
 const macRole = require('./fixtures/macos-stage-source.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
+const { CONDITIONS: BESIDE } = require('./lib/ci-beside-jobs.cjs');
 const macPlans = require('../ci/macos-stage-roles.cjs');
 const { projectScopedSteps } = require('./fixtures/ci-scoped-full-branches.cjs');
 const ROOT = raw.ROOT;
 const ENTRY_REL = raw.ENTRY_REL;
+const COMPLETE = "needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'";
+const LINUX_BOX = `${repoPaths.rel('github.workflows')}/ci-linux.yml`;
+const WINDOWS_BOX = `${repoPaths.rel('github.workflows')}/ci-windows.yml`;
 const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'validate', null],
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'core', null],
@@ -34,6 +39,7 @@ const JOBS = [
 	// the Common verdict admits the skip against that plan.
 	[CI_COMMON, 'common-e2e', 'inputs.site'],
 	[CI_COMMON, 'common-e2e-studio', 'inputs.site'],
+	[CI_COMMON, 'common-site-plan', 'inputs.site'],
 	[CI_COMMON, 'common-build', null],
 	[CI_COMMON, 'common-site-a11y', null],
 	[CI_COMMON, 'common-testbuild', null],
@@ -54,6 +60,7 @@ const JOBS = [
 		'linux',
 		"needs.validate.outputs.lane_linux == 'true'"
 	],
+	...Object.entries(BESIDE).map((row) => [`${repoPaths.rel('github.workflows')}/ci.yml`, ...row]),
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'publication', 'always() && !cancelled()'],
 	[`${repoPaths.rel('github.workflows')}/ci-release.yml`, 'publication-plan', null],
 	[
@@ -80,8 +87,8 @@ const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'integration-hs', 'inputs.tail'],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-ollama-build', null],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-hs', macRole.E2E_CONDITION],
-	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'package-macos', null],
-	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'launch', null],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'package-macos', START['package-macos']],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'launch', START['launch']],
 	// The Apple silicon cells beside the stages of a run that publishes nothing.
 	...Object.entries(macRole.APPLE_CONDITIONS).map((row) => [
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
@@ -93,24 +100,21 @@ const JOBS = [
 		'macos-rows-ok',
 		'always() && !inputs.tail'
 	],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'test-ahk', null],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'integration-ahk', 'inputs.tail'],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'e2e-ahk', null],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'package-windows', null],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'launch-windows', null],
-	[`${repoPaths.rel('github.workflows')}/ci-windows.yml`, 'windows-ok', 'always() && inputs.tail'],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-windows.yml`,
-		'windows-rows-ok',
-		'always() && !inputs.tail'
-	],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'test-linux', null],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'integration-linux', 'inputs.tail'],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'e2e-linux', null],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'package-linux', null],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'install-linux', null],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'linux-ok', 'always() && inputs.tail'],
-	[`${repoPaths.rel('github.workflows')}/ci-linux.yml`, 'linux-rows-ok', 'always() && !inputs.tail']
+	[WINDOWS_BOX, 'test-ahk', null],
+	[WINDOWS_BOX, 'integration-ahk', 'inputs.tail'],
+	[WINDOWS_BOX, 'e2e-ahk', START['e2e-ahk']],
+	[WINDOWS_BOX, 'package-windows', START['package-windows']],
+	[WINDOWS_BOX, 'launch-windows', START['launch-windows']],
+	[WINDOWS_BOX, 'windows-ok', 'always() && inputs.tail'],
+	[WINDOWS_BOX, 'windows-rows-ok', 'always() && !inputs.tail'],
+	[LINUX_BOX, 'test-linux', null],
+	[LINUX_BOX, 'integration-linux', 'inputs.tail'],
+	[LINUX_BOX, 'integration-linux-distros', START['integration-linux-distros']],
+	[LINUX_BOX, 'e2e-linux', START['e2e-linux']],
+	[LINUX_BOX, 'package-linux', START['package-linux']],
+	[LINUX_BOX, 'install-linux', START['install-linux']],
+	[LINUX_BOX, 'linux-ok', 'always() && inputs.tail'],
+	[LINUX_BOX, 'linux-rows-ok', 'always() && !inputs.tail']
 ];
 const FULL_STEPS = [
 	[
@@ -477,9 +481,9 @@ const FULL_STEPS = [
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
-		'package-macos',
+		'apple-ok',
 		'Admit the received native qualification receipts',
-		"${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
+		"${{ inputs.release && steps.judge.outputs.receipts == 'true' }}"
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
@@ -518,13 +522,13 @@ const FULL_STEPS = [
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Smoke test built Ergoptia.app (crash-on-launch guard)',
-		"${{ inputs.release == 'true' }}"
+		"${{ inputs.release == 'true' && inputs.launch_check == 'true' }}"
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Retain packaged application startup evidence',
-		"${{ always() && inputs.release == 'true' }}"
+		"${{ always() && inputs.release == 'true' && inputs.launch_check == 'true' }}"
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,

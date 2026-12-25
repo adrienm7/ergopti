@@ -87,7 +87,7 @@ function listFiles(root, dir) {
 	const git = spawnSync(
 		'git',
 		['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', dir],
-		{ cwd: root, encoding: 'utf8' }
+		{ maxBuffer: 64 * 1024 * 1024, cwd: root, encoding: 'utf8' }
 	);
 	if (git.status === 0)
 		return git.stdout

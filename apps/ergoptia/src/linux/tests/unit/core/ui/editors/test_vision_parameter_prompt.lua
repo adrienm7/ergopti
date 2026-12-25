@@ -85,10 +85,10 @@ helpers.describe("screen action vision parameter (linux-vision-choice-list)", fu
 	helpers.it("(linux-vision-choice-list) the tray's parameter path lists the backends instead of typing them", function()
 		local typed, listed, stored = 0, 0, nil
 		local TextPrompt = require("core.ui.ui.text_prompt")
-		local held_ask = TextPrompt.ask
+		local held_ask = TextPrompt.ask_async
 		local held_prompt = package.loaded["ai.ui.vision_parameter_prompt"]
 		local held_tx = package.loaded["settings.engine.preferences.program_binding_transaction"]
-		TextPrompt.ask = function() typed = typed + 1; return "openai" end
+		TextPrompt.ask_async = function() typed = typed + 1; return true end
 		package.loaded["ai.ui.vision_parameter_prompt"] = { ask = function(_, prior)
 			listed = listed + 1; helpers.assert_eq(prior, "local"); return "openai|gpt-4o"
 		end }
@@ -107,7 +107,7 @@ helpers.describe("screen action vision parameter (linux-vision-choice-list)", fu
 			}
 			helpers.assert_eq(Dialogs.assign_parameterized_action({}, gestures, "slot", "screen_read", function() return true end), true)
 		end)
-		TextPrompt.ask = held_ask
+		TextPrompt.ask_async = held_ask
 		package.loaded["ai.ui.vision_parameter_prompt"] = held_prompt
 		package.loaded["settings.engine.preferences.program_binding_transaction"] = held_tx
 		if not ok then error(failure, 0) end

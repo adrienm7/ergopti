@@ -77,7 +77,11 @@ helpers.describe("runtime-selected Karabiner paths", function()
 	end)
 
 	helpers.it("never places the owned runtime under the official application's directory", function()
-		local owned = fresh_paths().OWNED
+		local owned = {}
+		for name, value in pairs(fresh_paths().OWNED) do
+			if type(value) ~= "table" then value = { value } end
+			for index, path in ipairs(value) do owned[name .. index] = path end
+		end
 		for name, path in pairs(owned) do
 			helpers.assert_true(not path:find("org.pqrs", 1, true), name .. " must not name the official application")
 			helpers.assert_true(not path:find("/.config/karabiner", 1, true), name .. " must not touch ~/.config")

@@ -368,13 +368,12 @@ helpers.describe("LLM scope runtime native acknowledgements", function()
 	case("attempts no native write through a missing setter", function()
 		local w = world()
 		w.runtime.capture()
-		-- The prediction suspension keeps its setter, so the settings are reached
-		for _, key in pairs(w.runtime.fields) do
+		-- The prediction suspension keeps its setter, so the settings are reached.
+		-- They are written in no fixed order: a setter left here may run first.
+		for key in pairs(w.values) do
 			if key ~= "llm_enabled" then w.keymap["set_" .. key] = nil end
 		end
 		w.keymap.set_llm_configuration_model = nil
-		-- Outside the scope rows, yet applied in the same unordered traversal
-		w.keymap.set_llm_display_model_name, w.keymap.set_llm_backend_name = nil, nil
 		w.labels = {}
 		helpers.assert_eq(w.runtime.apply({}, {}), false)
 		for _, label in ipairs(w.labels) do

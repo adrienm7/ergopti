@@ -64,7 +64,7 @@ sources:
     publisher: Alan Reiser (Hands Down)
     accessed: 2026-12-22
   - title: One-handed use of Ergopti (French)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/presentation/utilisation_une_main.svelte
+    url: https://github.com/adrienm7/ergopti/blob/30acefd8fc2f3f7e715001fbbc42da284f3fa21c/apps/site/src/web/routes/ergopti/presentation/utilisation_une_main.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergopti genesis and sources (French)

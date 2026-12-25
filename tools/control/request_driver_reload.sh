@@ -109,7 +109,7 @@ fi
 # The driver writes the session as one canonical line.
 pid=$(sed -n 's/.*"pid":\([0-9][0-9]*\).*/\1/p' "$session")
 token=$(sed -n 's/.*"token":"\([0-9a-f]\{64\}\)".*/\1/p' "$session")
-driver=$(sed -n 's/.*"driver":"\([a-z]*\)".*/\1/p' "$session")
+driver=$(LC_ALL=C sed -n 's/.*"driver":"\([a-z]*\)".*/\1/p' "$session")
 if [ -z "$pid" ] || [ -z "$token" ] || [ -z "$driver" ]; then
 	echo "the driver session is malformed" >&2
 	exit 64

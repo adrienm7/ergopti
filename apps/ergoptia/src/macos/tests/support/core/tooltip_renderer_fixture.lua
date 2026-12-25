@@ -20,6 +20,8 @@ local OWNERS = {
 	"core.text.engine.toml_codec.source_memo",
 	-- The real logger records its phase counters into this owner.
 	"metrics.engine.perf.phase_stats",
+	-- Its clock, and the shared rule for a finite number that the clock applies.
+	"core.text.engine.number_policy",
 	-- The phase counters' bookkeeping, shared with the Linux driver.
 	"metrics.engine.perf.phase_stats_core",
 	-- The renderer configuration and the paths walk split paths through this pure owner.

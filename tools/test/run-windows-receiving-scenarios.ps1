@@ -27,7 +27,7 @@ $ExpectedNames = @(
     'updater swap receiving: the running image swap when the new image exits before boot-ready (phys-w-receiving-updater-swap)',
     'api token crypto receiving: a token round-trips through the real DPAPI and an independent reader (phys-w-receiving-dpapi)',
     'api token crypto receiving: tampered, foreign and marker-shaped envelopes are refused by the real DPAPI (phys-w-receiving-dpapi)',
-    'api token crypto receiving: the metrics cipher seals marker-shaped typing with the real machine key (phys-w-receiving-dpapi)',
+    'api token crypto receiving: the metrics vault opens again with the account''s real DPAPI (phys-w-receiving-dpapi)',
     'system actions receiving: a real Clear-RecycleBin failure after launch reaches the error channel (phys-w-receiving-recycle-bin)',
     'system actions receiving: a real worker exiting 0 is reported as done (phys-w-receiving-recycle-bin)',
     'legacy folder migration receiving: a real old tree moves byte for byte and boot selects it (phys-w-receiving-migration-tree)',

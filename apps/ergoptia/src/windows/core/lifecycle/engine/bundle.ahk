@@ -555,10 +555,11 @@ _Bundle_Fail(Stage, Detail, Err := 0, Ports := 0) {
 ; that could then never be deleted. Disk usage therefore stays at one bundle.
 ; The entry point resolves _DriverIsDetachedWorker before this call; a
 ; worker reads it here, so the boot keeps its one Bundle_Init() boundary.
-Bundle_Init() {
+; @param IsCompiled {Boolean} Whether this build ships its files; what AutoHotkey says of it.
+Bundle_Init(IsCompiled := A_IsCompiled) {
 	global _DriverIsDetachedWorker
 	; Dev mode: nothing to extract — the source tree is already laid out.
-	if !A_IsCompiled
+	if !IsCompiled
 		return
 	ReadOnly := IsSet(_DriverIsDetachedWorker) && _DriverIsDetachedWorker
 

@@ -3,25 +3,17 @@
 --- ==============================================================================
 --- MODULE: At-Rest Bulk Migration Regression Test (macOS)
 --- DESCRIPTION:
---- Regression guard for the half of at-rest encryption that was missing on this
---- driver: ticking "Chiffrement" wrapped only the rows written from that moment
---- on, so a Mac with a year of logs enabled a setting that left every one of
---- those rows in clear. Unticking it had the mirror defect — the rows stayed
---- encrypted, readable only by the machine that wrote them.
+--- Regression guard for the rows stored before the metrics vault opened: a Mac
+--- with a year of logs in clear or under the former key seals them all.
 ---
 --- WHAT THIS ENCODES:
---- 1. The conversion is BYTE-EXACT. The cipher shells out, and a heredoc framing
----    always appended a newline to its body, so the naive framing stored the
----    ciphertext of a value the user never typed. Rewriting stored rows with
----    that framing would corrupt them permanently, so the round trip is asserted
----    on the bytes — multi-byte UTF-8 and trailing newlines included.
+--- 1. The conversion is BYTE-EXACT: rewriting stored rows with any other framing
+---    would corrupt them permanently, so the round trip is asserted on the bytes,
+---    multi-byte UTF-8 and trailing newlines included.
 --- 2. It is idempotent, therefore restart-safe: a pass interrupted halfway and
 ---    restarted converges instead of double-wrapping.
---- 3. It fails CLOSED in BOTH directions. Encryption that cannot run leaves the
----    rows in clear rather than storing an empty column; decryption that cannot
----    run leaves the envelopes alone rather than replacing them with the empty
----    string the cipher returns when it has no key. The second would destroy the
----    data the setting exists to protect.
+--- 3. Nothing runs without an open vault, and a row that cannot be read stays as
+---    it is.
 --- 4. It never writes an aggregate column, and it never touches another device's
 ---    rows — those belong to that device's key domain.
 --- 5. It stays OFF the typing path: Hammerspoon is single-threaded, so the pass
@@ -31,7 +23,8 @@
 local helpers = require("tests.helpers")
 
 local Plan       = require("metrics.engine.privacy.text_migration_core")
-local TextCrypto = require("metrics.engine.privacy.text_crypto")
+local VaultCodec = require("metrics.engine.privacy.vault_codec")
+local OpenVault  = require("tests.lua.metrics.open_vault")
 
 local CipherDouble = require("tests.support.keystats.cipher_shell_double")
 
@@ -50,13 +43,6 @@ helpers.load_with_stubs("metrics.engine.privacy.text_migration")
 -- ======= 1/ Test Doubles =================
 -- =========================================
 -- =========================================
-
---- Returns the first line of a composed command — the part the shell parses.
---- Every decision below is taken on this and never on the whole string: the
---- stdin operand is the user's own text and could contain any flag we look for.
-local function command_line(cmd)
-	return cmd:match("^([^\n]*)") or ""
-end
 
 --- Points the cipher's native boundaries at faithful doubles: hs.execute
 --- reproduces the bytes /bin/sh would hand openssl (C-string cut, printf %b
@@ -206,11 +192,11 @@ end
 
 -- =========================================
 -- =========================================
--- ======= 2/ Enabling Converts ============
+-- ======= 2/ Opening Seals ================
 -- =========================================
 -- =========================================
 
-helpers.describe("metrics.engine.privacy.text_migration_core: enabling encrypts the rows already stored", function()
+helpers.describe("metrics.engine.privacy.text_migration_core: opening the vault seals the rows already stored", function()
 	helpers.it("wraps every pre-existing row and round-trips it byte for byte", migration_case(function()
 		local originals = {
 			{ id = 1, text = "hello world",            events_json = "[1,2]" },
@@ -221,12 +207,12 @@ helpers.describe("metrics.engine.privacy.text_migration_core: enabling encrypts 
 		install_shell()
 		local cipher, migration = load_runner(store)
 
-		cipher.set_enabled(true)
-		helpers.assert_true(migration.start(Plan.MODE_ENCRYPT, DEVICE))
+		OpenVault.attach(cipher)
+		helpers.assert_true(migration.start(DEVICE))
 		drain(migration)
 
 		for index, row in ipairs(store.rows) do
-			helpers.assert_true(TextCrypto.is_encrypted(row.values.text),
+			helpers.assert_true(VaultCodec.is_envelope(row.values.text),
 				"row " .. row.id .. " must be stored as an envelope")
 			helpers.assert_true(row.values.text:find(originals[index].text, 1, true) == nil,
 				"the typed text must not survive in the stored value")
@@ -244,8 +230,8 @@ helpers.describe("metrics.engine.privacy.text_migration_core: enabling encrypts 
 		})
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		OpenVault.attach(cipher)
+		migration.start(DEVICE)
 		drain(migration)
 		restore_shell()
 
@@ -259,31 +245,12 @@ helpers.describe("metrics.engine.privacy.text_migration_core: enabling encrypts 
 		end
 	end))
 
-	helpers.it("derives the key once for the whole migration", migration_case(function()
-		local rows = {}
-		for id = 1, 12 do rows[id] = { id = id, text = "value " .. id, events_json = "[]" } end
-		local store = make_store(rows)
-		local seen = install_shell()
-		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
-		drain(migration)
-		restore_shell()
-
-		local derivations = 0
-		for _, cmd in ipairs(seen) do
-			if command_line(cmd):find("pbkdf2", 1, true) then derivations = derivations + 1 end
-		end
-		helpers.assert_eq(derivations, 1,
-			"24 values must cost ONE derivation — per-value derivation is half a second each")
-	end))
-
 	helpers.it("never asks the store to write anything but the two text columns", migration_case(function()
 		local store = make_store({ { id = 1, text = "a", events_json = "[]" } })
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		OpenVault.attach(cipher)
+		migration.start(DEVICE)
 		drain(migration)
 		restore_shell()
 
@@ -298,48 +265,9 @@ end)
 
 
 
--- =========================================
--- =========================================
--- ======= 3/ Disabling Reverts ============
--- =========================================
--- =========================================
-
-helpers.describe("metrics.engine.privacy.text_migration_core: disabling decrypts the rows in place", function()
-	helpers.it("returns every row to the exact bytes it started from", migration_case(function()
-		local originals = {
-			{ id = 1, text = "secret sentence",       events_json = "[1]" },
-			{ id = 2, text = "accentu\195\169 \226\128\148 ok", events_json = "[2]" },
-			{ id = 3, text = "trailing newline\n",    events_json = "[3]" },
-		}
-		local store = make_store(originals)
-		install_shell()
-		local cipher, migration = load_runner(store)
-
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
-		drain(migration)
-
-		cipher.set_enabled(false)
-		helpers.assert_true(migration.start(Plan.MODE_DECRYPT, DEVICE))
-		drain(migration)
-		restore_shell()
-
-		for index, row in ipairs(store.rows) do
-			helpers.assert_eq(row.values.text, originals[index].text,
-				"the row must come back byte for byte, trailing newline included")
-			helpers.assert_eq(row.values.events_json, originals[index].events_json)
-			helpers.assert_true(not TextCrypto.is_encrypted(row.values.text))
-		end
-	end))
-end)
-
-
-
-
-
 -- ==========================================
 -- ==========================================
--- ======= 4/ Restart And Idempotence =======
+-- ======= 3/ Restart And Idempotence =======
 -- ==========================================
 -- ==========================================
 
@@ -353,30 +281,30 @@ helpers.describe("metrics.engine.privacy.text_migration_core: an interrupted pas
 		})
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 
 		local original_batch = Plan.DEFAULT_BATCH_SIZE
 		Plan.DEFAULT_BATCH_SIZE = 2
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		migration.start(DEVICE)
 		migration.pump()
 		migration.cancel()
 		Plan.DEFAULT_BATCH_SIZE = original_batch
 
 		local half_migrated = { store.rows[1].values.text, store.rows[2].values.text }
-		helpers.assert_true(TextCrypto.is_encrypted(half_migrated[1]))
-		helpers.assert_true(not TextCrypto.is_encrypted(store.rows[3].values.text),
+		helpers.assert_true(VaultCodec.is_envelope(half_migrated[1]))
+		helpers.assert_true(not VaultCodec.is_envelope(store.rows[3].values.text),
 			"the interruption must have left rows 3 and 4 untouched")
 
-		helpers.assert_true(migration.resume_for_posture(true, DEVICE),
-			"a stored cursor for this direction must resume the pass")
+		helpers.assert_true(migration.start(DEVICE),
+			"a stored cursor must resume the pass")
 		drain(migration)
 
 		helpers.assert_eq(store.rows[1].values.text, half_migrated[1],
 			"an already-converted row must be left exactly as it was — re-wrapping makes it undecryptable")
 		for _, row in ipairs(store.rows) do
-			helpers.assert_true(TextCrypto.is_encrypted(row.values.text),
+			helpers.assert_true(VaultCodec.is_envelope(row.values.text),
 				"row " .. row.id .. " must end up encrypted whichever pass reached it")
-			helpers.assert_true(not TextCrypto.is_encrypted(cipher.decrypt(row.values.text)),
+			helpers.assert_true(not VaultCodec.is_envelope(cipher.decrypt(row.values.text)),
 				"a double-wrapped value would still look encrypted after one decryption")
 		end
 		-- Restore LAST: the assertions above decrypt through the cipher, and a
@@ -390,13 +318,13 @@ helpers.describe("metrics.engine.privacy.text_migration_core: an interrupted pas
 		local store = make_store(originals)
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		OpenVault.attach(cipher)
+		migration.start(DEVICE)
 		drain(migration)
 		local after_first = store.rows[1].values.text
 
 		store.cursor = nil   -- the cursor was lost; the pass must re-scan safely
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		migration.start(DEVICE)
 		drain(migration)
 
 		helpers.assert_eq(store.rows[1].values.text, after_first,
@@ -406,12 +334,12 @@ helpers.describe("metrics.engine.privacy.text_migration_core: an interrupted pas
 		restore_shell()
 	end))
 
-	helpers.it("resumes nothing when no pass was ever started in that direction", migration_case(function()
+	helpers.it("starts nothing while no vault is open", migration_case(function()
 		local store = make_store({ { id = 1, text = "a", events_json = "[]" } })
 		install_shell()
 		local _, migration = load_runner(store)
-		helpers.assert_true(not migration.resume_for_posture(true, DEVICE),
-			"a full re-scan at every boot would read a year of history for nothing")
+		helpers.assert_eq(migration.start(DEVICE), false)
+		helpers.assert_nil(store.cursor)
 		restore_shell()
 	end))
 
@@ -421,11 +349,11 @@ helpers.describe("metrics.engine.privacy.text_migration_core: an interrupted pas
 		local store = make_store(rows)
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 
 		local original_batch = Plan.DEFAULT_BATCH_SIZE
 		Plan.DEFAULT_BATCH_SIZE = 3
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		migration.start(DEVICE)
 		local pumps = drain(migration)
 		Plan.DEFAULT_BATCH_SIZE = original_batch
 		restore_shell()
@@ -443,7 +371,7 @@ end)
 
 -- =========================================
 -- =========================================
--- ======= 5/ Off The Typing Path ==========
+-- ======= 4/ Off The Typing Path ==========
 -- =========================================
 -- =========================================
 
@@ -454,12 +382,12 @@ helpers.describe("metrics.engine.privacy.text_migration_core: the pass is sliced
 		local store = make_store(rows)
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 
 		local original_batch = Plan.DEFAULT_BATCH_SIZE
 		Plan.DEFAULT_BATCH_SIZE = 2
 		local before = #hs.timer.__timers
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		migration.start(DEVICE)
 		local scheduled = #hs.timer.__timers - before
 		Plan.DEFAULT_BATCH_SIZE = original_batch
 
@@ -502,10 +430,10 @@ local function assert_scope_restoration(should_throw)
 				local store = make_store({ { id = 1, text = "isolated fixture", events_json = "[]" } })
 				install_shell()
 				local cipher, migration = load_runner(store)
-				cipher.set_enabled(true)
-				helpers.assert_true(migration.start(Plan.MODE_ENCRYPT, DEVICE))
+				OpenVault.attach(cipher)
+				helpers.assert_true(migration.start(DEVICE))
 				drain(migration)
-				helpers.assert_true(TextCrypto.is_encrypted(store.rows[1].values.text))
+				helpers.assert_true(VaultCodec.is_envelope(store.rows[1].values.text))
 				helpers.assert_eq(cipher.decrypt(store.rows[1].values.text), "isolated fixture")
 				Plan.DEFAULT_BATCH_SIZE = original_batch + 1
 				if should_throw then error("migration fixture failure receipt", 0) end
@@ -545,5 +473,4 @@ require("tests.lua.core.text_migration_durability").register(helpers, {
 	restore = restore_shell, drain = drain,
 	logger = function() return require("core.logger.engine.logger") end,
 	log_tag = "metrics.engine.privacy.text_migration_core", device = DEVICE,
-	resume = function(migration, mode) return migration.resume_for_posture(mode == Plan.MODE_ENCRYPT, DEVICE) end,
 })

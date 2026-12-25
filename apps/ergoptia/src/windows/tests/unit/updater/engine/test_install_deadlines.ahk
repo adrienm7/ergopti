@@ -37,13 +37,18 @@ _UpdaterTest_ExplicitChannelTransitionUsesReleasePolicy() {
 	Publish := _UpdaterTest_ResolveFunction("_Updater_PublishOneClickRelease")
 	; The dev release series script the CI release plan runs builds the tag.
 	Workflow := FileRead(RepoPaths.Abs("tools.ci") . "\dev-release-series.sh", "UTF-8")
-	; Since 2026-11-08 a dev tag is a prerelease of the patch after the last
-	; stable tag: the template is instantiated after a 1.0.0 stable tag.
-	TagTemplate := 'tag="v${maj}.${min}.$((pat + 1))-dev.${next_n}"'
-	Assert(InStr(Workflow, TagTemplate) > 0,
-		"the regression must consume the exact dev tag family owned by CI")
+	; A dev tag is a prerelease of the series' core, by default the patch after the
+	; last stable tag: both templates are instantiated after a 1.0.0 stable tag.
+	CoreTemplate := 'series_core="${maj}.${min}.$((pat + 1))"'
+	TagTemplate := 'tag="v${series_core}-dev.${next_n}"'
+	for Template in [CoreTemplate, TagTemplate]
+		Assert(InStr(Workflow, Template) > 0,
+			"the regression must consume the exact dev tag family owned by CI")
 	DevCandidate := SubStr(TagTemplate, 6, StrLen(TagTemplate) - 6)
-	for Placeholder, Value in Map("${maj}", "1", "${min}", "0", "$((pat + 1))", "1", "${next_n}", "117")
+	Core := SubStr(CoreTemplate, 14, StrLen(CoreTemplate) - 14)
+	for Placeholder, Value in Map("${maj}", "1", "${min}", "0", "$((pat + 1))", "1")
+		Core := StrReplace(Core, Placeholder, Value)
+	for Placeholder, Value in Map("${series_core}", Core, "${next_n}", "117")
 		DevCandidate := StrReplace(DevCandidate, Placeholder, Value)
 	AssertEqual("v1.0.1-dev.117", DevCandidate)
 	AssertEqual(true, ShouldOffer.Call(

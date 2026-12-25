@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "lab",
 	"kind": "app",
-	"description": "The layout workshop of the app window and of the site's /lab page: it assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page.",
+	"description": "The layout workshop of the app window and of the site's /lab page. It assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page.",
 	"entry": "src/web/layout_editor/index.html",
 	"test": "npm run test:studio-try",
 	"platforms": {

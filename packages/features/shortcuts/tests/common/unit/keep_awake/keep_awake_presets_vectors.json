@@ -1,0 +1,512 @@
+{
+	"_comment": "Edits of the anti-sleep presets document (_shared/shortcuts/engine/keep_awake/presets.lua and its Windows twin), each vector starting from the starters of _shared/shortcuts/data/keep_awake_presets.json. steps call one edit (op and its args); ok and reason pin its answer; expect_active and expect_ids pin the document after the steps. plan vectors pin what one OS runs for a starter. plan_images vectors set the images of a starter preset and pin the templates of its plan (an image carries its capture_scale, the display scale factor it was captured at, into its template; an image without one has an unknown capture scale and none is listed), the Lua replays only. load vectors start from a saved document instead: expect_names pins each preset's name or name_key after the load.",
+	"edits": [
+		{
+			"id": "starters_are_the_first_document",
+			"steps": [],
+			"expect_active": "simple",
+			"expect_ids": ["simple", "vscode"]
+		},
+		{
+			"id": "choose_a_preset",
+			"steps": [
+				{
+					"op": "set_active",
+					"args": ["vscode"],
+					"ok": true
+				}
+			],
+			"expect_active": "vscode",
+			"expect_ids": ["simple", "vscode"]
+		},
+		{
+			"id": "unknown_preset_refused",
+			"steps": [
+				{
+					"op": "set_active",
+					"args": ["nope"],
+					"ok": false,
+					"reason": "preset_unknown"
+				}
+			],
+			"expect_active": "simple",
+			"expect_ids": ["simple", "vscode"]
+		},
+		{
+			"id": "switch_auto_click",
+			"steps": [
+				{
+					"op": "set_switch",
+					"args": ["simple", "auto_click", true],
+					"ok": true
+				},
+				{
+					"op": "set_switch",
+					"args": ["simple", "dance", true],
+					"ok": false,
+					"reason": "preset_invalid_switch"
+				}
+			],
+			"expect_active": "simple",
+			"expect_ids": ["simple", "vscode"],
+			"expect_switch": {
+				"id": "simple",
+				"auto_click": true
+			}
+		},
+		{
+			"id": "duplicate_then_rename",
+			"steps": [
+				{
+					"op": "duplicate",
+					"args": ["vscode", "vscode_copy", "Mon VS Code"],
+					"ok": true
+				},
+				{
+					"op": "duplicate",
+					"args": ["vscode", "vscode_copy", "Again"],
+					"ok": false,
+					"reason": "preset_id_taken"
+				},
+				{
+					"op": "rename",
+					"args": ["vscode_copy", "VS Code perso"],
+					"ok": true
+				}
+			],
+			"expect_active": "simple",
+			"expect_ids": ["simple", "vscode", "vscode_copy"],
+			"expect_name": {
+				"id": "vscode_copy",
+				"name": "VS Code perso"
+			}
+		},
+		{
+			"id": "delete_active_falls_back_to_first",
+			"steps": [
+				{
+					"op": "set_active",
+					"args": ["vscode"],
+					"ok": true
+				},
+				{
+					"op": "remove",
+					"args": ["vscode"],
+					"ok": true
+				}
+			],
+			"expect_active": "simple",
+			"expect_ids": ["simple"]
+		},
+		{
+			"id": "last_preset_stays",
+			"steps": [
+				{
+					"op": "remove",
+					"args": ["vscode"],
+					"ok": true
+				},
+				{
+					"op": "remove",
+					"args": ["simple"],
+					"ok": false,
+					"reason": "preset_last"
+				}
+			],
+			"expect_active": "simple",
+			"expect_ids": ["simple"]
+		},
+		{
+			"id": "targets_are_validated",
+			"steps": [
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "allow",
+							"file": "allow.png",
+							"threshold": 0.9,
+							"enabled": true
+						}
+					],
+					"ok": true
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "bad",
+							"file": "../evil.png",
+							"enabled": true
+						}
+					],
+					"ok": false,
+					"reason": "preset_invalid_targets"
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"texts",
+						{
+							"id": "allow",
+							"variants": ["Allow"],
+							"max_distance": 0,
+							"enabled": true
+						}
+					],
+					"ok": false,
+					"reason": "preset_invalid_targets"
+				},
+				{
+					"op": "remove_target",
+					"args": ["simple", "allow"],
+					"ok": true
+				},
+				{
+					"op": "remove_target",
+					"args": ["simple", "allow"],
+					"ok": false,
+					"reason": "target_unknown"
+				}
+			],
+			"expect_active": "simple",
+			"expect_ids": ["simple", "vscode"]
+		},
+		{
+			"id": "capture_scale_is_validated",
+			"steps": [
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "cap125",
+							"file": "cap125.png",
+							"capture_scale": 1.25,
+							"enabled": true
+						}
+					],
+					"ok": true
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "cap100",
+							"file": "cap100.png",
+							"capture_scale": 1,
+							"enabled": true
+						}
+					],
+					"ok": true
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "unlisted",
+							"file": "unlisted.png",
+							"capture_scale": 1.33,
+							"enabled": true
+						}
+					],
+					"ok": true
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "zero",
+							"file": "zero.png",
+							"capture_scale": 0,
+							"enabled": true
+						}
+					],
+					"ok": false,
+					"reason": "preset_invalid_targets"
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "negative",
+							"file": "negative.png",
+							"capture_scale": -1.5,
+							"enabled": true
+						}
+					],
+					"ok": false,
+					"reason": "preset_invalid_targets"
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "text",
+							"file": "text.png",
+							"capture_scale": "1.25",
+							"enabled": true
+						}
+					],
+					"ok": false,
+					"reason": "preset_invalid_targets"
+				}
+			],
+			"expect_active": "simple",
+			"expect_ids": ["simple", "vscode"]
+		},
+		{
+			"id": "apps_per_os",
+			"steps": [
+				{
+					"op": "set_apps",
+					"args": ["simple", "linux", ["code"]],
+					"ok": true
+				},
+				{
+					"op": "set_apps",
+					"args": ["simple", "beos", ["x"]],
+					"ok": false,
+					"reason": "preset_invalid_apps"
+				},
+				{
+					"op": "set_apps",
+					"args": ["simple", "linux", [""]],
+					"ok": false,
+					"reason": "preset_invalid_apps"
+				}
+			],
+			"expect_active": "simple",
+			"expect_ids": ["simple", "vscode"]
+		},
+		{
+			"id": "add_an_imported_preset",
+			"steps": [
+				{
+					"op": "add",
+					"args": [
+						{
+							"id": "imported",
+							"name": "Importé",
+							"keep_awake": true,
+							"auto_click": true,
+							"allowed_apps": {
+								"macos": ["com.example.app"],
+								"windows": ["app.exe"],
+								"linux": ["app"]
+							},
+							"images": [
+								{
+									"id": "ok_button",
+									"file": "ok_button.png",
+									"enabled": true
+								}
+							],
+							"texts": []
+						}
+					],
+					"ok": true
+				},
+				{
+					"op": "add",
+					"args": [
+						{
+							"id": "imported",
+							"name": "Importé",
+							"keep_awake": true,
+							"auto_click": true,
+							"allowed_apps": {
+								"macos": ["com.example.app"],
+								"windows": ["app.exe"],
+								"linux": ["app"]
+							},
+							"images": [
+								{
+									"id": "ok_button",
+									"file": "ok_button.png",
+									"enabled": true
+								}
+							],
+							"texts": []
+						}
+					],
+					"ok": false,
+					"reason": "preset_id_taken"
+				},
+				{
+					"op": "add",
+					"args": [
+						{
+							"id": "broken",
+							"name": "x"
+						}
+					],
+					"ok": false,
+					"reason": "preset_invalid_switch"
+				}
+			],
+			"expect_active": "simple",
+			"expect_ids": ["simple", "vscode", "imported"]
+		}
+	],
+	"plans": [
+		{
+			"id": "vscode_on_windows",
+			"preset": "vscode",
+			"os": "windows",
+			"images_dir": "C:\\lib",
+			"separator": "\\",
+			"expect": {
+				"keep_awake": true,
+				"auto_click": true,
+				"allowed_apps": ["Code.exe", "Code - Insiders.exe"],
+				"templates": 0,
+				"text_targets": 1
+			}
+		},
+		{
+			"id": "simple_on_linux",
+			"preset": "simple",
+			"os": "linux",
+			"images_dir": "/lib",
+			"separator": "/",
+			"expect": {
+				"keep_awake": true,
+				"auto_click": false,
+				"allowed_apps": [],
+				"templates": 0,
+				"text_targets": 0
+			}
+		}
+	],
+	"loads": [
+		{
+			"id": "retired_starter_copy_stays_active",
+			"saved": {
+				"version": 1,
+				"active": "teams",
+				"presets": [
+					{
+						"id": "simple",
+						"name_key": "keepawake.preset.simple",
+						"keep_awake": true,
+						"auto_click": false,
+						"allowed_apps": {
+							"macos": [],
+							"windows": [],
+							"linux": []
+						},
+						"images": [],
+						"texts": []
+					},
+					{
+						"id": "teams",
+						"name_key": "keepawake.preset.teams",
+						"keep_awake": true,
+						"auto_click": false,
+						"allowed_apps": {
+							"macos": [],
+							"windows": [],
+							"linux": []
+						},
+						"images": [],
+						"texts": []
+					},
+					{
+						"id": "mine",
+						"name": "Mon préréglage",
+						"keep_awake": true,
+						"auto_click": true,
+						"allowed_apps": {
+							"macos": [],
+							"windows": [],
+							"linux": []
+						},
+						"images": [],
+						"texts": []
+					}
+				]
+			},
+			"expect_active": "teams",
+			"expect_ids": ["simple", "teams", "mine"],
+			"expect_names": [
+				{
+					"id": "simple",
+					"name_key": "keepawake.preset.simple"
+				},
+				{
+					"id": "teams",
+					"name": "teams"
+				},
+				{
+					"id": "mine",
+					"name": "Mon préréglage"
+				}
+			]
+		}
+	],
+	"plan_images": [
+		{
+			"id": "capture_scale_reaches_the_template",
+			"preset": "simple",
+			"os": "linux",
+			"images_dir": "/lib",
+			"separator": "/",
+			"images": [
+				{
+					"id": "a",
+					"file": "a.png",
+					"capture_scale": 1.25,
+					"enabled": true
+				},
+				{
+					"id": "b",
+					"file": "b.png",
+					"enabled": true
+				},
+				{
+					"id": "c",
+					"file": "c.png",
+					"capture_scale": 2,
+					"enabled": false
+				},
+				{
+					"id": "d",
+					"file": "d.png",
+					"threshold": 0.8,
+					"capture_scale": 1.5,
+					"enabled": true
+				}
+			],
+			"expect": [
+				{
+					"id": "a",
+					"capture_scale": 1.25
+				},
+				{
+					"id": "b"
+				},
+				{
+					"id": "d",
+					"capture_scale": 1.5
+				}
+			]
+		}
+	]
+}

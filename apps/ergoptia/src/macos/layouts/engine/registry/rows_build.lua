@@ -159,9 +159,10 @@ end
 --- @return boolean matches
 --- @return string detail The first difference, or the count compared.
 function M.compare_readback(expected, receipt)
+	-- false, not nil, for a key that types nothing: a nil would drop its place.
 	local wanted = {}
-	for _, cell in ipairs(expected.digits) do wanted[#wanted + 1] = cell.plain end
-	for _, cell in ipairs(expected.edges) do wanted[#wanted + 1] = cell.plain end
+	for _, cell in ipairs(expected.digits) do wanted[#wanted + 1] = cell.plain or false end
+	for _, cell in ipairs(expected.edges) do wanted[#wanted + 1] = cell.plain or false end
 	if type(receipt) ~= "table" or type(receipt.levels) ~= "table" or #receipt.levels ~= #wanted then
 		return false, "the probe read " .. tostring(type(receipt) == "table" and type(receipt.levels) == "table"
 			and #receipt.levels or 0) .. " keys, " .. #wanted .. " expected"
@@ -169,7 +170,7 @@ function M.compare_readback(expected, receipt)
 	for index, cell in ipairs(wanted) do
 		local level = receipt.levels[index]
 		local ok
-		if cell == nil then ok = level.text == "" and level.dead == false
+		if not cell then ok = level.text == "" and level.dead == false
 		elseif cell.Kind == "dead" then ok = level.dead == true
 		else ok = level.dead == false and level.text == cell.Text end
 		if not ok then

@@ -38,9 +38,10 @@ _TFR_ShortestText() {
 		AssertEqual(Expected, TOML_RenderValue(Value), "the shortest round-trip text of " . Expected)
 		_TFR_Render(Value)
 	}
-	AssertEqual("time_activation_seconds = 0.35", _TH_TomlFormatLine("time_activation_seconds", 0.35),
-		"the tap-hold writer spells a delay the way the user typed it")
-	AssertEqual("count = 3", _TH_TomlFormatLine("count", 3), "an Integer stays an Integer")
+	; AutoHotkey's 0 equals false: a Boolean check first wrote a zero delay as « false ».
+	AssertEqual("0", TOML_RenderValue(0), "a zero stays a number")
+	AssertEqual("1", TOML_RenderValue(1), "a one stays a number")
+	AssertEqual("3", TOML_RenderValue(3), "an Integer stays an Integer")
 }
 Test("TOML: a Float is written with its shortest round-trip digits (toml-float-shortest)",
 	_TFR_ShortestText)

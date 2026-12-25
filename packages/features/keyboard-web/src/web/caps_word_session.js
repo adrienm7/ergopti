@@ -180,6 +180,7 @@ export function createCapsWord(policy) {
 		get active() {
 			return state.active;
 		},
+		/** Switches CapsWord on. @param {number} nowMs @returns {void} */
 		activate: (nowMs) => activate(state, nowMs),
 		/** Switches CapsWord off. @param {string} [reason] @returns {CapsWordEnding} */
 		deactivate: (reason = CAPS_WORD_END.SWITCHED_OFF) =>
@@ -195,9 +196,24 @@ export function createCapsWord(policy) {
 			requirePolicy(next);
 			state.policy = next;
 		},
+		/**
+		 * What one typed payload becomes, and whether it ends CapsWord.
+		 * @param {string} text
+		 * @param {number} nowMs
+		 * @returns {{text: string, ended: boolean, reason: string|null}}
+		 */
 		typeText: (text, nowMs) => typeText(state, text, nowMs),
+		/**
+		 * One key that types no text (capsWordKeyName()).
+		 * @param {string} name
+		 * @param {number} nowMs
+		 * @param {string[]} [mods]
+		 * @returns {CapsWordEnding}
+		 */
 		pressKey: (name, nowMs, mods) => pressKey(state, name, nowMs, mods),
+		/** A pointer event. @param {string|null} kind @returns {CapsWordEnding} */
 		pointer: (kind) => pointer(state, kind),
+		/** The timer's check. @param {number} nowMs @returns {CapsWordEnding} */
 		tick: (nowMs) => tick(state, nowMs),
 		/** When to call tick(): a clock reading, or null when nothing will expire. */
 		deadline() {

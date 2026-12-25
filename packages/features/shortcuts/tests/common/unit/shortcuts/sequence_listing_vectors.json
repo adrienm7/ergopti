@@ -1,0 +1,296 @@
+{
+	"version": 1,
+	"description": "Cross-driver vectors of the shortcut sequence listing (ADR 013): what a window that draws the double taps, sequences and releases reads from each driver (_shared/shortcuts/engine/sequences/listing.lua on macOS and Linux, listing.ahk on Windows). A binding is [trigger, action, scope?, apps?]. An expected row lists what is set: count (0 when absent), steps (modifiers are the driver's own ids, one list per driver; physical is false when absent), refused (false when absent), other, scope (\"all\" when absent), apps. A row is enabled exactly when the case runs and it is not refused. \"refused_on\" names the reason of one driver.",
+	"cases": [
+		{
+			"id": "every kind of trigger, as it is pressed",
+			"running": true,
+			"leader": "",
+			"slots": [],
+			"bindings": [
+				["double-primary_c", "cut"],
+				["double-shift", "caps_word"],
+				["release-left_ctrl-left_shift", "hotstring_palette_open"],
+				["seq-primary_k-s-primary_d", "copy"]
+			],
+			"rows": [
+				{
+					"id": "double-primary_c",
+					"kind": "taps",
+					"count": 2,
+					"action": "cut",
+					"steps": [
+						{
+							"step": "primary_c",
+							"modifiers": {
+								"windows": ["ctrl"],
+								"macos": ["cmd"],
+								"linux": ["ctrl"]
+							},
+							"key": "c"
+						}
+					]
+				},
+				{
+					"id": "double-shift",
+					"kind": "taps",
+					"count": 2,
+					"action": "caps_word",
+					"steps": [
+						{
+							"step": "shift",
+							"modifiers": {
+								"windows": ["shift"],
+								"macos": ["shift"],
+								"linux": ["shift"]
+							}
+						}
+					]
+				},
+				{
+					"id": "release-left_ctrl-left_shift",
+					"kind": "release",
+					"action": "hotstring_palette_open",
+					"steps": [
+						{
+							"step": "left_ctrl",
+							"modifiers": {},
+							"key": "left_ctrl",
+							"physical": true
+						},
+						{
+							"step": "left_shift",
+							"modifiers": {},
+							"key": "left_shift",
+							"physical": true
+						}
+					]
+				},
+				{
+					"id": "seq-primary_k-s-primary_d",
+					"kind": "sequence",
+					"action": "copy",
+					"steps": [
+						{
+							"step": "primary_k",
+							"modifiers": {
+								"windows": ["ctrl"],
+								"macos": ["cmd"],
+								"linux": ["ctrl"]
+							},
+							"key": "k"
+						},
+						{
+							"step": "s",
+							"modifiers": {},
+							"key": "s"
+						},
+						{
+							"step": "primary_d",
+							"modifiers": {
+								"windows": ["ctrl"],
+								"macos": ["cmd"],
+								"linux": ["ctrl"]
+							},
+							"key": "d"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "the leader is written out, its scope kept",
+			"running": true,
+			"leader": "alt_space",
+			"slots": [],
+			"bindings": [["seq-leader-w", "copy", "only", ["code"]]],
+			"rows": [
+				{
+					"id": "seq-leader-w",
+					"kind": "sequence",
+					"action": "copy",
+					"scope": "only",
+					"apps": ["code"],
+					"steps": [
+						{
+							"step": "alt_space",
+							"modifiers": {
+								"windows": ["alt"],
+								"macos": ["option"],
+								"linux": ["alt"]
+							},
+							"key": "space"
+						},
+						{
+							"step": "w",
+							"modifiers": {},
+							"key": "w"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "a refused binding stays, with its reason and what takes its place",
+			"running": true,
+			"leader": "",
+			"slots": ["primary_g"],
+			"bindings": [
+				["double-primary_g", "copy"],
+				["seq-leader-w", "copy"],
+				["seq-primary_k-s", "copy"],
+				["seq-primary_k-s-t", "cut"],
+				["nonsense", "copy"]
+			],
+			"rows": [
+				{
+					"id": "double-primary_g",
+					"kind": "taps",
+					"count": 2,
+					"action": "copy",
+					"refused": "slot_taken",
+					"other": "primary_g",
+					"steps": [
+						{
+							"step": "primary_g",
+							"modifiers": {
+								"windows": ["ctrl"],
+								"macos": ["cmd"],
+								"linux": ["ctrl"]
+							},
+							"key": "g"
+						}
+					]
+				},
+				{
+					"id": "seq-leader-w",
+					"kind": "sequence",
+					"action": "copy",
+					"refused": "no_leader",
+					"steps": [
+						{
+							"step": "leader",
+							"modifiers": {}
+						},
+						{
+							"step": "w",
+							"modifiers": {},
+							"key": "w"
+						}
+					]
+				},
+				{
+					"id": "seq-primary_k-s",
+					"kind": "sequence",
+					"action": "copy",
+					"steps": [
+						{
+							"step": "primary_k",
+							"modifiers": {
+								"windows": ["ctrl"],
+								"macos": ["cmd"],
+								"linux": ["ctrl"]
+							},
+							"key": "k"
+						},
+						{
+							"step": "s",
+							"modifiers": {},
+							"key": "s"
+						}
+					]
+				},
+				{
+					"id": "seq-primary_k-s-t",
+					"kind": "sequence",
+					"action": "cut",
+					"refused": "prefix",
+					"other": "seq-primary_k-s",
+					"steps": [
+						{
+							"step": "primary_k",
+							"modifiers": {
+								"windows": ["ctrl"],
+								"macos": ["cmd"],
+								"linux": ["ctrl"]
+							},
+							"key": "k"
+						},
+						{
+							"step": "s",
+							"modifiers": {},
+							"key": "s"
+						},
+						{
+							"step": "t",
+							"modifiers": {},
+							"key": "t"
+						}
+					]
+				},
+				{
+					"id": "nonsense",
+					"action": "copy",
+					"refused": "invalid",
+					"steps": []
+				}
+			]
+		},
+		{
+			"id": "nothing runs: every row stays, disabled",
+			"running": false,
+			"leader": "",
+			"slots": [],
+			"bindings": [["double-primary_c", "cut"]],
+			"rows": [
+				{
+					"id": "double-primary_c",
+					"kind": "taps",
+					"count": 2,
+					"action": "cut",
+					"steps": [
+						{
+							"step": "primary_c",
+							"modifiers": {
+								"windows": ["ctrl"],
+								"macos": ["cmd"],
+								"linux": ["ctrl"]
+							},
+							"key": "c"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "a modifier only a Mac keeps",
+			"running": true,
+			"leader": "",
+			"slots": [],
+			"bindings": [["double-secondary_b", "copy"]],
+			"rows": [
+				{
+					"id": "double-secondary_b",
+					"kind": "taps",
+					"count": 2,
+					"action": "copy",
+					"refused_on": {
+						"windows": "unavailable",
+						"linux": "unavailable"
+					},
+					"steps": [
+						{
+							"step": "secondary_b",
+							"modifiers": {
+								"windows": [],
+								"macos": ["ctrl"],
+								"linux": []
+							},
+							"key": "b"
+						}
+					]
+				}
+			]
+		}
+	]
+}

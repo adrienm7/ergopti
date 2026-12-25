@@ -1,0 +1,22 @@
+﻿; tests/unit/ai/ui_mutation/browser.ahk
+
+; ==============================================================================
+; MODULE: AI Window Mutation Tests: browser
+; DESCRIPTION:
+; Includes the behavioural tests that the mutation campaign asks of
+; the model browser, model rows and local server panel.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+#Include browser/browser_support.ahk
+#Include browser/browser_page_payload.ahk
+#Include browser/browser_page_actions.ahk
+#Include browser/browser_page_session.ahk
+#Include browser/browser_page_window.ahk
+#Include browser/panel_fixture.ahk
+#Include browser/panel_construction.ahk
+#Include browser/panel_rows.ahk
+#Include browser/panel_actions.ahk
+#Include browser/panel_repair.ahk
+#Include browser/panel_models.ahk

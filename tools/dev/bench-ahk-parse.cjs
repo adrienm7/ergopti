@@ -66,7 +66,7 @@ const FOLDERS = [
 // The AI block is every top-level include of the AI runtime, its shared data and
 // its generated tables; the other groups are top-level folders.
 const DEFAULT_GROUPS = {
-	ai: /^#Include\s+(\*i\s+)?(ai\/|\.\.[\\/]_shared[\\/]ai[\\/]|_generated\/(prompt_builder|llm_profiles_data)\.ahk|core\/ui\/ui\/tooltip\/tooltip_llm\.ahk)/,
+	ai: /^#Include\s+(\*i\s+)?(ai[\\/]|\.\.[\\/]_shared[\\/]ai[\\/]|_generated\/(prompt_builder|llm_profiles_data)\.ahk|core\/ui\/ui\/tooltip\/tooltip_llm\.ahk)/,
 	uia: /^#Include\s+(\*i\s+)?vendor[\\/]UIA\.ahk/,
 	ai_graph: /^#Include\s+ai[\\/]graph\.ahk/,
 	...Object.fromEntries(

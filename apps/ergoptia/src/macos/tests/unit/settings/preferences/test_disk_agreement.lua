@@ -33,7 +33,7 @@ local function fresh()
 	-- The scheduler keeps the hs it was loaded with; this test fires the current stub's timers.
 	package.loaded["core.events.timer_scheduler"] = nil
 	local path = os.tmpname()
-	write(path, "[metrics]\nencrypt = false\n")
+	write(path, "[metrics]\nprivate_filter_enabled = false\n")
 	local preferences = helpers.load_with_stubs("settings.engine.preferences.preferences")
 	local _, status = preferences.load(path)
 	helpers.assert_eq(status, "ok", "the fixture file loads")
@@ -57,7 +57,7 @@ helpers.describe("preferences disk agreement (physical-key-no-io)", function()
 
 	helpers.it("stays revoked when the file no longer holds the loaded bytes", function()
 		local preferences, path, warnings = fresh()
-		write(path, "[metrics]\nencrypt = true\n")
+		write(path, "[metrics]\nprivate_filter_enabled = true\n")
 		preferences.note_source_event(path)
 		hs.timer.__fire_all()
 		helpers.assert_eq(preferences.capture_disk_agreement_guard(path)(), false,
@@ -69,7 +69,7 @@ helpers.describe("preferences disk agreement (physical-key-no-io)", function()
 	helpers.it("leaves an exchanged source unproved until the disk holds it", function()
 		local preferences, path = fresh()
 		local loaded = preferences.source_snapshot(path)
-		local candidate = { status = "ok", content = "[metrics]\nencrypt = false\n# staged\n" }
+		local candidate = { status = "ok", content = "[metrics]\nprivate_filter_enabled = false\n# staged\n" }
 		helpers.assert_eq(preferences.replace_source(path, loaded, candidate), true)
 		helpers.assert_eq(preferences.capture_disk_agreement_guard(path)(), false,
 			"a staged source is not on disk yet")

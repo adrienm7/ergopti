@@ -25,6 +25,7 @@ return {
 	show_typing = "metrics_typing",
 	[COMMAND.TYPING_TRAINER] = "ergotype",
 	[COMMAND.KEYBOARD_MAP] = "keyboard_map", -- config-key-literal-ok: the page directory, named like its row
+	[COMMAND.HOME_ROW_OPEN] = "home_row", -- config-key-literal-ok: the page directory, named like its table
 	[COMMAND.KEYBOARDS_EDITOR_OPEN] = "keyboards_editor",
 	[COMMAND.HOTSTRING_PALETTE_OPEN] = "hotstring_palette",
 	[COMMAND.SHORTCUT_SEQUENCES_OPEN] = "shortcut_sequences_editor",

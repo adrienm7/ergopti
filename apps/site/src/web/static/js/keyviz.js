@@ -15,7 +15,8 @@ const box = document.querySelector('[data-live-board]');
 /** Load the live board in the place of the drawing. */
 async function live() {
 	const { start } = await import(new URL(box.dataset.liveBoard, document.baseURI).href);
-	start(box, box.dataset.layout);
+	const { layout, words } = box.dataset;
+	start(box, layout, words ? JSON.parse(words) : undefined);
 }
 
 const near = new IntersectionObserver((entries) => {

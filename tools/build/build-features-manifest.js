@@ -209,7 +209,7 @@ function validate(features) {
 		const key = `${f.path}.${f.id}`;
 		if (seen.has(key)) {
 			throw new Error(
-				`duplicate feature "${key}" — declare one block and use ` +
+				`duplicate feature "${f.path}" — declare one block and use ` +
 					`default_per_platform if the drivers disagree on the default`
 			);
 		}

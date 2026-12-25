@@ -22,7 +22,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 
 const fs = require('node:fs');
 const path = require('node:path');

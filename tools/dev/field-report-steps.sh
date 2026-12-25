@@ -64,7 +64,7 @@ field_steps_begin() {
 	# N counts the step calls of the collector and of its diagnostics library;
 	# a step that does not apply on this machine leaves k below N, never above.
 	FIELD_STEP_TOTAL="$(cat "${script}" "${FIELD_STEPS_EXTRA_SOURCES:-/dev/null}" 2>/dev/null \
-		| grep -cE '^[[:space:]]*(step|bstep|loud_step) [a-z"]')"
+		| LC_ALL=C grep -cE '^[[:space:]]*(step|bstep|loud_step) [a-z"]')"
 	# The ETA of each step is what the previous report of this OS measured.
 	previous="$(ls -1d "${ERGOPTI_FIELD_REPORT_FOLDER}/${tag}-"* 2>/dev/null | grep -v "/${tag}-${stamp}\$" | sort | tail -n 1)"
 	FIELD_PREVIOUS_TIMES=""

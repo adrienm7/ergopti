@@ -40,7 +40,7 @@ const TOOLS = Object.freeze({ clang: 'clang', rc: 'llvm-rc', link: 'lld-link' })
 
 /** Runs one tool; throws with its output when it fails or is missing. */
 function run(tool, args, cwd) {
-	const result = spawnSync(tool, args, { cwd, encoding: 'utf8', timeout: 120000 });
+	const result = spawnSync(tool, args, { cwd, timeout: 120000 });
 	if (result.error) throw new Error(`kbd_dll_tool_missing: ${tool}: ${result.error.message}`);
 	if (result.status !== 0)
 		throw new Error(
@@ -51,7 +51,7 @@ function run(tool, args, cwd) {
 /** Whether the three LLVM tools answer; the tests and CLI refuse without them. */
 function toolchainAvailable() {
 	return Object.values(TOOLS).every((tool) => {
-		const result = spawnSync(tool, ['--version'], { encoding: 'utf8' });
+		const result = spawnSync(tool, ['--version']);
 		return !result.error && (result.status === 0 || tool === TOOLS.rc);
 	});
 }

@@ -24,7 +24,9 @@
  *    folders Git and npm add around a hook or a script are left out: the
  *    pre-push hook once took the machine that had just passed for another one.
  * 5. Records older than MAX_AGE_MS are ignored: some checks read the date.
- * 6. The store lives in the Git common directory, never in the tree.
+ * 6. A unit that passed on an earlier commit is kept when nothing changed since
+ *    reaches it (carried-evidence.cjs).
+ * 7. The store lives in the Git common directory, never in the tree.
  * ==============================================================================
  */
 
@@ -100,7 +102,10 @@ function storeFolder(root) {
 	);
 }
 
-/** Reads a record; an absent, old, malformed or foreign one is an empty record. */
+/**
+ * Reads a record; an absent, old, malformed or foreign one is an empty record. A
+ * key left undefined takes whatever commit and host the record names.
+ */
 function readRecord(file, key, now) {
 	const empty = { schema_version: SCHEMA_VERSION, key, recorded_at: now, units: {} };
 	let record;
@@ -112,10 +117,34 @@ function readRecord(file, key, now) {
 	}
 	const usable =
 		record?.schema_version === SCHEMA_VERSION &&
-		JSON.stringify(record.key) === JSON.stringify(key) &&
+		(key === undefined || JSON.stringify(record.key) === JSON.stringify(key)) &&
 		now - record.recorded_at < MAX_AGE_MS &&
 		record.recorded_at <= now;
 	return usable ? record : empty;
+}
+
+/**
+ * The records of the other commits this host verified, the newest first.
+ * @param {string} root Checkout.
+ * @param {string} commit Commit under test, left out.
+ * @param {string} host hostFingerprint().
+ * @param {number} now
+ * @returns {{commit: string, units: object}[]}
+ */
+function earlierRecords(root, commit, host, now) {
+	const folder = storeFolder(root);
+	if (!fs.existsSync(folder)) return [];
+	return fs
+		.readdirSync(folder)
+		.filter((name) => /^[0-9a-f]{40}\.json$/.test(name) && !name.startsWith(commit))
+		.map((name) => {
+			const file = path.join(folder, name);
+			const record = readRecord(file, undefined, now);
+			return { commit: name.slice(0, -'.json'.length), at: record.recorded_at, record };
+		})
+		.filter(({ record }) => record.key?.host === host)
+		.sort((a, b) => b.at - a.at)
+		.map(({ commit: earlier, record }) => ({ commit: earlier, units: record.units }));
 }
 
 /** Writes a record atomically and drops the oldest beyond the bound. */
@@ -143,10 +172,20 @@ function writeRecord(file, record) {
  * @param {string[]} options.files Changed files of the range.
  * @param {() => number} [options.now] Clock seam.
  * @param {string} [options.host] Host seam.
- * @returns {{passed: (gate: string) => Set<string>, record: (gate: string, units: string[]) => void}|null}
+ * @param {(earlier: object[]) => (gate: string, units: string[]) => Map<string, string>}
+ *   [options.carrierOf] What of the earlier commits still holds (createCarrier).
+ * @returns {{passed: (gate: string) => Set<string>,
+ *   carried: (gate: string, units: string[]) => Map<string, string>, record: (gate: string, units: string[]) => void}|null}
  *   Null when the tree under test is not exactly one commit.
  */
-function openEvidence({ root, range, files, now = Date.now, host = hostFingerprint() }) {
+function openEvidence({
+	root,
+	range,
+	files,
+	now = Date.now,
+	host = hostFingerprint(),
+	carrierOf = () => () => new Map()
+}) {
 	const head = range?.split(/\.{2,3}/)[1];
 	if (!head) return null;
 	const isClean = () =>
@@ -160,7 +199,13 @@ function openEvidence({ root, range, files, now = Date.now, host = hostFingerpri
 	};
 	const file = path.join(storeFolder(root), `${key.commit}.json`);
 	const asked = [...files].sort();
+	let carrier = null;
 	return {
+		/** The units of a gate an earlier commit proved for this one too, with that commit. */
+		carried(gate, units) {
+			carrier ??= carrierOf(earlierRecords(root, key.commit, host, now()));
+			return carrier(gate, units);
+		},
 		/** The units of a gate that passed on this commit for a change holding every file asked. */
 		passed(gate) {
 			const { units } = readRecord(file, key, now());
@@ -196,13 +241,25 @@ function evidenceName(gate) {
 	return JS_GATES.has(gate) ? 'js' : gate;
 }
 
+/** Says what is not run again, and which commit proved it. */
+function describeReuse(here, carried) {
+	const from = new Map();
+	for (const commit of carried.values()) from.set(commit, (from.get(commit) || 0) + 1);
+	const parts = here > 0 ? [`${here} unit(s) already passed on this exact commit`] : [];
+	for (const [commit, count] of from)
+		parts.push(
+			`${count} unit(s) passed on ${commit.slice(0, 10)} and nothing changed since reaches them`
+		);
+	return parts.join('; ');
+}
+
 /**
  * Splits the selected gates into what still has to run and what already passed.
  * @param {Map<string, object>} gates Selected gates.
  * @param {object|null} evidence openEvidence() result.
  * @param {string[]} alwaysChecks The ids the cross-cutting gate runs.
- * @returns {{left: Map<string, object>, reused: Map<string, number>}} Gates
- *   narrowed to their remaining units, and how many units of each are reused.
+ * @returns {{left: Map<string, object>, reused: Map<string, string>}} Gates
+ *   narrowed to their remaining units, and what is reused of the others, in words.
  */
 function splitByEvidence(gates, evidence, alwaysChecks) {
 	const left = new Map();
@@ -210,13 +267,16 @@ function splitByEvidence(gates, evidence, alwaysChecks) {
 	for (const [gate, info] of gates) {
 		const parts = gate === 'cross-cutting' ? 'checks' : info.checks ? 'checks' : 'files';
 		const units = (gate === 'cross-cutting' ? alwaysChecks : info[parts]) || [WHOLE];
-		const passed = evidence ? evidence.passed(evidenceName(gate)) : new Set();
-		const remaining = units.filter((unit) => !passed.has(unit));
+		const name = evidenceName(gate);
+		const passed = evidence ? evidence.passed(name) : new Set();
+		const open = units.filter((unit) => !passed.has(unit));
+		const carried = evidence && open.length > 0 ? evidence.carried(name, open) : new Map();
+		const remaining = open.filter((unit) => !carried.has(unit));
 		if (remaining.length === units.length) {
 			left.set(gate, info);
 			continue;
 		}
-		reused.set(gate, units.length - remaining.length);
+		reused.set(gate, describeReuse(units.length - open.length, carried));
 		if (remaining.length > 0) left.set(gate, { ...info, [parts]: remaining });
 	}
 	return { left, reused };

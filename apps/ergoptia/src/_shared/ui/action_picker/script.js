@@ -1258,6 +1258,34 @@ function onChoiceEditorKeydown(e) {
 	}
 }
 
+/** The page's keys: the list, then the panels over it. */
+function onPageKeydown(e) {
+	// Let the focused button handle Enter itself, including Back and Cancel.
+	if (e.key === 'Enter' && e.target?.tagName === 'BUTTON') return;
+	// While a value is being edited every key belongs to the editor: Escape
+	// and Enter can be keys to capture there, never a cancel or a pick.
+	if (onParamKeydown(e)) return;
+	if (e.key === 'ArrowDown') {
+		e.preventDefault();
+		if (e.target === el('search')) fieldPoints = true;
+		if (visible.length) setActive((activeIndex + 1) % visible.length);
+	} else if (e.key === 'ArrowUp') {
+		e.preventDefault();
+		if (e.target === el('search')) fieldPoints = true;
+		if (visible.length) setActive((activeIndex - 1 + visible.length) % visible.length);
+	} else if (e.key === 'Enter') {
+		e.preventDefault();
+		if (visible.length && visible[activeIndex]) doConfirm(visible[activeIndex].id);
+	} else if (e.key === 'Escape') {
+		e.preventDefault();
+		if (!el('toc').hidden) {
+			closeToc(true);
+			return;
+		}
+		doCancel();
+	}
+}
+
 // ============================================================
 // 8/ Events
 // ============================================================
@@ -1307,30 +1335,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	});
 
 	document.addEventListener('keydown', function (e) {
-		// Let the focused button handle Enter itself, including Back and Cancel.
-		if (e.key === 'Enter' && e.target?.tagName === 'BUTTON') return;
-		// While a value is being edited every key belongs to the editor: Escape
-		// and Enter can be keys to capture there, never a cancel or a pick.
-		if (onParamKeydown(e)) return;
-		if (e.key === 'ArrowDown') {
-			e.preventDefault();
-			if (e.target === el('search')) fieldPoints = true;
-			if (visible.length) setActive((activeIndex + 1) % visible.length);
-		} else if (e.key === 'ArrowUp') {
-			e.preventDefault();
-			if (e.target === el('search')) fieldPoints = true;
-			if (visible.length) setActive((activeIndex - 1 + visible.length) % visible.length);
-		} else if (e.key === 'Enter') {
-			e.preventDefault();
-			if (visible.length && visible[activeIndex]) doConfirm(visible[activeIndex].id);
-		} else if (e.key === 'Escape') {
-			e.preventDefault();
-			if (!el('toc').hidden) {
-				closeToc(true);
-				return;
-			}
-			doCancel();
-		}
+		// An input method composition keeps its Escape and its Enter.
+		if (!e.isComposing && e.keyCode !== 229) onPageKeydown(e);
 	});
 
 	post({ action: 'ready' });

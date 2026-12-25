@@ -246,7 +246,12 @@ var LAYOUT_ANALYSER_TAB = (function () {
 
 		function sortBy(a, fingering) {
 			const same = state.sort && state.sort.id === a.id && state.sort.fingering === fingering;
-			state.sort = { id: a.id, fingering, better: a.better, flip: same && !state.sort.flip };
+			state.sort = {
+				id: a.id,
+				fingering,
+				better: a.better,
+				flip: Boolean(same && !state.sort.flip)
+			};
 			render();
 		}
 
