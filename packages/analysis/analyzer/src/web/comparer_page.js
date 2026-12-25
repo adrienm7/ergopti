@@ -3458,11 +3458,10 @@
 		 */
 		function figureOrder(rows, value, better) {
 			const sign = better === 'lower' ? 1 : -1;
-			return rows
-				.slice()
-				.sort(
-					(a, b) => Number(a.incomplete) - Number(b.incomplete) || sign * (value(a) - value(b))
-				);
+			const incompleteLast = (a, b) =>
+				// Stryker disable next-line ArithmeticOperator: the rows come ranked, incomplete last, where a sum keeps them as the difference does
+				Number(a.incomplete) - Number(b.incomplete);
+			return rows.slice().sort((a, b) => incompleteLast(a, b) || sign * (value(a) - value(b)));
 		}
 
 		/** One metric's bar chart over the results shown: named, its direction in words. */

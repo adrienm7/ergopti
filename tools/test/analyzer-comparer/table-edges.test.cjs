@@ -5,7 +5,7 @@
  * MODULE: The Comparer's Tables at Their Edges
  * DESCRIPTION:
  * What the rankings and the themed tabs keep when a row goes away or two
- * layouts tie: the order of ties, a pin of a layout no longer shown, the
+ * layouts tie: the order of ties, the place of a layout that cannot type the text, a pin of a layout no longer shown, the
  * percentiles of a new comparison.
  * ==============================================================================
  */
@@ -63,6 +63,29 @@ async function charts({ page, seen }) {
 		}
 	}
 	assert.ok(drawn > 10, 'the themed tabs draw their charts');
+}
+
+/** A layout that cannot type the text stays last, however good its values are. */
+async function incompleteLast() {
+	const page = await mount({ saved: { selected: someLayouts(8) } });
+	const qwerty = read('LAYOUT_ANALYSIS')
+		.libraryLayouts()
+		.find((l) => l.id === 'qwerty');
+	// Types the space and one letter: nothing it types strains a finger.
+	const rows = Object.fromEntries(
+		Object.keys(qwerty.rows).map((code) => [code, [null, null, null, null]])
+	);
+	rows.Space = qwerty.rows.Space;
+	rows.KeyF = ['f', 'F', null, null];
+	page.comparer.compare([{ id: 'u_hollow', name: 'Hollow', rows }]);
+	await page.settle();
+	for (const view of VIEWS) {
+		await page.openView(view);
+		for (const title of page.all(`#view_${view} h3[id^="la-chart-"]`)) {
+			const bars = Array.from(title.parentNode.querySelectorAll('tr'));
+			assert.ok(rowName(bars.at(-1)).startsWith('Hollow'), title.id);
+		}
+	}
 }
 
 /** A table's rows, sorted by a column, do not depend on the sort before. */
@@ -180,6 +203,7 @@ async function comparedReference() {
 	await charts(ties);
 	await tables(ties);
 	await byRank(ties);
+	await incompleteLast();
 	await unpinFolded();
 	await pinOfAnAbsentLayout();
 	await percentiles();
