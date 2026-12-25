@@ -80,7 +80,10 @@ final class OwnedRuntimeInstallRequestTests: XCTestCase {
 		XCTAssertEqual(answered, ["OWNED_RUNTIME_\(kind)_REQUEST|1|refused|\(reason)\n"], name, line: line)
 		XCTAssertEqual(asked, [], "\(reason) \(name): nothing is asked", line: line)
 		XCTAssertEqual(logged.count, 1, line: line)
-		XCTAssertTrue(logged.first?.contains("refused (\(reason)): ") == true, "\(logged)", line: line)
+		let log = try XCTUnwrap(logged.first).components(separatedBy: "refused (\(reason)): ")
+		XCTAssertEqual(log.count, 2, "\(logged)", line: line)
+		XCTAssertEqual(log.first, flag == Operation.flag ? "owned runtime install: " : "owned runtime service repair: ", line: line)
+		XCTAssertGreaterThan(log.last?.split(separator: " ").count ?? 0, 4, "\(logged): a sentence says why", line: line)
 		try renew()
 	}
 
@@ -162,6 +165,27 @@ final class OwnedRuntimeInstallRequestTests: XCTestCase {
 		system.code = { [launcher = launcher!] in try? launcher.writeProgram(); return again($0, $1) }
 		try assertRefused("launcher_image_changed")
 		XCTAssertNotEqual(bundled, self.launcher.program)
+	}
+
+	func testAStepOrATrailIsReadUpToItsLimit() {
+		let marker = OwnedVirtualHIDDaemonReportMainOperation.failedStepMarker, trail = Operation.trailMarker
+		XCTAssertEqual(Operation.failedStep("first " + marker + "copy then " + marker + "a_z step"), "a_z")
+		XCTAssertEqual(Operation.failedStep(marker + String(repeating: "a", count: 32)), String(repeating: "a", count: 32))
+		XCTAssertNil(Operation.failedStep(marker + String(repeating: "a", count: 33)))
+		XCTAssertNil(Operation.failedStep(marker + "9"))
+		let whole = String(repeating: "n", count: Operation.trailLimit)
+		XCTAssertEqual(Operation.trailCause(trail + whole), whole)
+		XCTAssertEqual(Operation.trailCause(trail + whole + "x"), whole)
+		XCTAssertEqual(Operation.trailCause(trail + "one two" + trail + "one" + trail + "three"), "one,three")
+		let line = String(repeating: "e", count: 8000)
+		XCTAssertEqual(Operation.oneLine(line), line)
+		XCTAssertEqual(Operation.oneLine(line + "f"), line + "…")
+		XCTAssertEqual(Operation.oneLine(" one \n\n two\r\n"), "one | two")
+	}
+	func testARequestHoldsNoFileOnceItIsAnswered() throws {
+		let files = openFileCount()
+		XCTAssertEqual(try run(), 0)
+		assertOpenFiles(comeBackTo: files, "the launcher and the helper are let go")
 	}
 
 	func testOnlyAUserAwayFromTheMainThreadMayAsk() throws {

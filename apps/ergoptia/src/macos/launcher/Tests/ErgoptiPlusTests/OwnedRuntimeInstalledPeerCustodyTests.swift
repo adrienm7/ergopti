@@ -54,6 +54,35 @@ final class OwnedRuntimeInstalledPeerCustodyTests: XCTestCase {
 		XCTAssertTrue(try OwnedRuntimeServiceLifecycleLock.fixtureAcquire(parent: fixture.locks, exclusive: true).retire())
 	}
 
+	/// What could not be closed may still be in use: the lock is kept, and no installer replaces the runtime.
+	func testARuntimeThatCouldNotBeGivenBackStaysHeld() throws {
+		func opened(_ lease: Bool) throws -> (Fixture.Peer, Fixture.Peer.ImageLease?, [Int32]) {
+			let before = openDescriptors()
+			let peer = try XCTUnwrap(fixture.acquire())
+			let image = lease ? peer.acquireCLIImage() : nil
+			return (peer, image, openDescriptors().subtracting(before).sorted())
+		}
+		let files = openDescriptors()
+		var lockFile = stat()
+		let (first, _, all) = try opened(false)
+		XCTAssertEqual(lstat(fixture.locks.path + "/.runtime-service-lifecycle-lock", &lockFile), 0)
+		end(first)
+		for (index, lease) in all.indices.map({ ($0, false) }) + [(all.count, true)] {
+			let (peer, image, descriptors) = try opened(lease)
+			var value = stat()
+			XCTAssertEqual(fstat(descriptors[index], &value), 0)
+			XCTAssertEqual(Darwin.close(descriptors[index]), 0)
+			image?.requestRetirement()
+			XCTAssertNotEqual(image?.retired(), true)
+			peer.requestRetirement()
+			XCTAssertFalse(peer.retired(), "\(index)")
+			let installer = try? OwnedRuntimeServiceLifecycleLock.fixtureAcquire(parent: fixture.locks, exclusive: true)
+			XCTAssertEqual(installer != nil, value.st_ino == lockFile.st_ino, "\(index)")
+			XCTAssertNotEqual(installer?.retire(), false)
+			for left in openDescriptors().subtracting(files) { XCTAssertEqual(Darwin.close(left), 0) }
+		}
+	}
+
 	func testEachThingThatMustHoldAtTheStartIsChecked() {
 		let guards: [(String, () -> Void)] = [
 			("root", { self.fixture.installation.surroundings.users = { (0, 0) } }),
