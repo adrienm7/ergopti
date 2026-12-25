@@ -207,7 +207,8 @@ local function register_unavailable()
 				{ "disable_keylayout_prefix_async", "invalid_prefix", "disable_source.reject", { "", 5 } },
 				{ "confirm_source_async", "invalid_name", "confirm_source.reject", { "", 5 } },
 				{ "upgrade_active_list_async", "invalid_entries", "upgrade_active_list.reject",
-					{ {}, 5, { "French" }, { [1] = LEGACY, [1.5] = LEGACY }, { [0] = LEGACY, LEGACY }, { LEGACY, [9] = LEGACY } } },
+					{ {}, 5, { "French" }, { [1] = LEGACY, [1.5] = LEGACY }, { [0] = LEGACY, LEGACY }, { LEGACY, [9] = LEGACY },
+						{ LEGACY, id = LEGACY }, { LEGACY, "French", LEGACY } } },
 			}) do
 				for _, target in ipairs(case[4]) do
 					local done, answers = World.answers()
@@ -218,6 +219,7 @@ local function register_unavailable()
 					helpers.assert_eq(accepted, false)
 					helpers.assert_eq(answers, { { false, nil, case[2] } }, case[1])
 					helpers.assert_eq(world.label, case[3])
+					helpers.assert_eq(world.told(), case[2] == "invalid_path" and "error" or "", case[1])
 				end
 			end
 			helpers.assert_eq(#world.tasks, 0)
@@ -323,6 +325,10 @@ local function register_edit()
 			world.tasks[1].exit(1, "")
 			helpers.assert_contains(world.lines[1].text, "Bépo")
 			helpers.assert_contains(world.lines[1].text, " disabled ")
+			world.told()
+			OPERATIONS.enable.call(IS, nil)
+			world.tasks[2].exit(0, "OK")
+			helpers.assert_contains(world.lines[1].text, "Bépo")
 		end)
 	end)
 
@@ -448,3 +454,18 @@ end
 helpers.describe("input-source changes: enabled list", register_edit)
 helpers.describe("input-source changes: effects on the known list", register_list_effects)
 helpers.describe("input-source changes: selection", register_selection)
+
+helpers.describe("input-source changes: the live list", function()
+	helpers.it("reports a live list that cannot be read, once", function()
+		local PROBE = "layouts.adapters.keyboard_source_probe"
+		helpers.with_stub_scope({ PROBE }, function()
+			World.run(nil, function(IS, world)
+				package.loaded[PROBE] = { enabled_layouts = function() return nil, "no list" end }
+				IS.is_live_enabled("French")
+				helpers.assert_eq(world.told(), "error")
+				IS.is_live_enabled("French", { names = {} })
+				helpers.assert_eq(world.told(), "")
+			end)
+		end)
+	end)
+end)
