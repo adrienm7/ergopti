@@ -1761,9 +1761,10 @@ local function prepare_inline_updates(source, updates, root)
 		updates = preserved
 	end
 	local inline, candidates, rows = {}, {}, {}
+	local KeyPath = require("core.text.engine.toml_codec.key_path")
 	local function parts(path)
 		if root == "hotstrings" then
-			return assert(require("core.text.engine.toml_codec.key_path").parse(path, true), "invalid semantic hotstring preference path")
+			return assert(KeyPath.parse(path, true), "invalid semantic hotstring preference path")
 		end
 		local result = {}
 		for key in path:gmatch("[^.]+") do result[#result + 1] = key end
@@ -1774,16 +1775,19 @@ local function prepare_inline_updates(source, updates, root)
 		if root ~= "hotstrings" then return section .. "." .. key end
 		local segments = parts(section)
 		segments[#segments + 1] = key
-		return require("core.text.engine.toml_codec.key_path").render(segments)
+		return KeyPath.render(segments)
 	end
 	for _, record in ipairs(scanned.records) do
-		if record.addressable then
-			local path = leaf_path(record.section, record.key)
+		-- One quoted key, such as an extension group's, is exposed apart; only the
+		-- hotstring paths are rendered so that such a name can be matched.
+		local named = record.addressable and record or (root == "hotstrings" and record.quoted)
+		if named then
+			local path = leaf_path(named.section, named.key)
 			if path == root or path:sub(1, #root + 1) == root .. "." then
 				local value = decoded
 				for _, key in ipairs(parts(path)) do value = type(value) == "table" and value[key] or nil end
 				-- A list is not a table of settings: no owned leaf lives inside it.
-				if type(value) == "table" and #value == 0 then inline[path] = { record = record, value = value } end
+				if type(value) == "table" and #value == 0 then inline[path] = { named = named, value = value } end
 			end
 		end
 	end
@@ -1828,9 +1832,9 @@ local function prepare_inline_updates(source, updates, root)
 		else rows[#rows + 1] = row end
 	end
 	for path, candidate in pairs(candidates) do
-		local record = inline[path].record
-		local path_segments = assert(require("core.text.engine.toml_codec.key_path").parse(record.section))
-		path_segments[#path_segments + 1] = record.key
+		local named = inline[path].named
+		local path_segments = assert(KeyPath.parse(named.section))
+		path_segments[#path_segments + 1] = named.key
 		local operation = next(candidate) == nil and { path = path_segments, delete = true }
 			or { path = path_segments, value = candidate }
 		-- Reissue a real same-source row after this native owner transforms the
