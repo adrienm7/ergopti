@@ -112,6 +112,8 @@ for (const [before, after] of [
 	[`require('${UP}/lib/u.cjs')`, `require('${UP}/${UP}/lib/u.cjs')`],
 	["require('./b.cjs')", `require('${UP}/b.cjs')`],
 	["join(__dirname, 'x-list.json')", `join(__dirname, '${UP}/lists/x-list.json')`],
+	[`path.startsWith('${UP}/')`, `path.startsWith('${UP}/')`],
+	["require('./' + name)", "require('./' + name)"],
 	["name.replace(/^box\\./, '')", "name.replace(/^box\\./, '')"],
 	[`'- ${UP}/{}/: the logs'.format(LOGS)`, `'- ${UP}/{}/: the logs'.format(LOGS)`],
 	[`write('sources = "${UP}/${UP}/text/a"')`, `write('sources = "${UP}/${UP}/text/a"')`],
@@ -136,6 +138,12 @@ assert.equal(
 	'os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))'
 );
 assert.equal(moved(`$PSScriptRoot '${UP}\\${UP}'`, 'p.ps1'), `$PSScriptRoot '${UP}\\${UP}\\${UP}'`);
+// Another module's file, or a program held in a string, is not counted from here.
+for (const same of [
+	`Path(owner.__file__)${above(2)}`,
+	`from pathlib import Path\nPROGRAM = "pathlib.Path(__file__)${above(2)}"`
+])
+	assert.equal(moved(same, 'p.py'), same);
 assert.equal(moved('Path(__file__).resolve().parent.parent', 'p.py').split('.parent').length, 4);
 assert.equal(moved('Path(__file__).resolve().parent', 'p.py').split('.parent').length, 2);
 
