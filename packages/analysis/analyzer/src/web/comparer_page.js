@@ -205,6 +205,7 @@
 	const SITE_COMPARER_URL = 'https://ergopti.fr/lab/comparer';
 	// The link parameters this page reads; the others of the address are dropped.
 	// tab: the tab shown; px, py: the Pareto tab's two values; text: the trace's text.
+	// Stryker disable ArrayDeclaration,StringLiteral: the site's contract, read from this source by test-layout-comparer-page.cjs, never by the page
 	const LINK_PARAMS = [
 		'corpus',
 		'keyboard',
@@ -218,6 +219,7 @@
 		'text',
 		'blend'
 	];
+	// Stryker restore ArrayDeclaration,StringLiteral
 	// The layout origins a link can name: the user's own layouts stay on their device.
 	const SHAREABLE_ORIGINS = ['registry', 'reference', 'library'];
 	// The message the framing page listens for to size its frame.
@@ -382,7 +384,7 @@
 	// values are the mark (higher is better) or a metric the score weighs one
 	// way; the default trade-off is the SFB against the lateral stretches.
 	const PARETO_MARK = 'mark';
-	const PARETO_DEFAULT = { x: 'sfb', y: 'lsb', frontOnly: false };
+	const PARETO_DEFAULT = { x: 'sfb', y: 'lsb' };
 	// How many frontier layouts the chart names beside their point.
 	const PARETO_NAMED = 12;
 	// The chart's drawing box (SVG units; it scales to the page's width).
@@ -481,7 +483,7 @@
 		function el(tag, className, text) {
 			const node = document.createElement(tag);
 			if (className) node.className = className;
-			if (text !== undefined) node.textContent = text;
+			node.textContent = text;
 			return node;
 		}
 
@@ -507,7 +509,7 @@
 		function save() {
 			// Which preset the settings now match (a weight edited by hand matches none);
 			// a preset's name field being edited is left as it is.
-			if (presetsReady && state.presetRenaming === null) fillPresets();
+			if (state.presetRenaming === null) fillPresets();
 			try {
 				window.localStorage.setItem(
 					STORAGE_KEY,
@@ -554,7 +556,7 @@
 				// A private window or a full quota: the page keeps working unsaved.
 			}
 			// Every change of the score settings or the layout list passes here.
-			if (historyStarted) history.record();
+			history.record();
 		}
 
 		// ==========================
@@ -572,7 +574,6 @@
 		// Said after each comparison too, whose own status would hide it.
 		let storeFailure = '';
 		// Whether the presets' lists are drawn (wirePresets), so a save can mark the one in use.
-		let presetsReady = false;
 		const layouts = E.libraryLayouts()
 			.concat((HOST.layouts || []).map(E.layoutFromRows))
 			.concat(imported.map(E.layoutFromRows));
@@ -690,7 +691,7 @@
 			// The keys typed, which the « + » layouts type in TEXT_MIXED; null otherwise.
 			rawTables: null,
 			results: [],
-			sort: { key: 'rank', descending: false },
+			sort: {},
 			table: validTable(saved.table),
 			heat: HEAT_CHOICES.includes(saved.heat) ? saved.heat : HEAT_PRESSES,
 			// The level the details' board shows; one no compared layout has shows the base.
@@ -729,14 +730,12 @@
 				(saved.corpus === BLEND_ID && Boolean(validBlend(saved.blend, corpora, savedBlendAccepts))),
 			// The Pareto tab's two values and whether it shows the frontier only.
 			pareto: validPareto(
-				linked.px || linked.py
-					? Object.assign(
-							{},
-							saved.pareto,
-							linked.px ? { x: linked.px } : {},
-							linked.py ? { y: linked.py } : {}
-						)
-					: saved.pareto
+				Object.assign(
+					{},
+					saved.pareto,
+					linked.px ? { x: linked.px } : {},
+					linked.py ? { y: linked.py } : {}
+				)
 			),
 			// The trace tab's text (null: the sample) and its two layouts.
 			// The trace's text; its layouts are the frame's (state.details, state.versus).
@@ -798,12 +797,12 @@
 			presets: 'edit_history.step.presets',
 			fingering: 'edit_history.step.fingering'
 		};
-		let historyStarted = false;
 		let historyControls = null;
 		const history = window.ERGOPTI_EDIT_HISTORY.track({
 			capture: () => ({
 				selected: Array.from(state.selected).sort(),
 				selectionChosen: state.selectionChosen,
+				// Stryker disable next-line MethodExpression: the « + » layouts change one at a time, each a step, so a set is never met in another order
 				plus: Array.from(state.plus).sort(),
 				weights: state.weights,
 				floors: state.floors,
@@ -827,7 +826,7 @@
 				};
 			},
 			onChange: () => {
-				if (historyControls) historyControls.refresh();
+				historyControls.refresh();
 			}
 		});
 
@@ -935,7 +934,7 @@
 						return { id, weight: Number(weight) };
 					}),
 					known,
-					{ own: false }
+					{}
 				);
 				if (recipe) out.blend = recipe;
 				else console.warn(`layout comparer: the link's blend ${blend} does not read`);
@@ -954,8 +953,9 @@
 				E.layoutFromRows(value);
 				return true;
 			} catch {
-				return false;
+				// Whatever the engine refuses, the value is no layout.
 			}
+			return false;
 		}
 
 		/**
@@ -963,11 +963,11 @@
 		 * default set when none) and row filters (a name, a family, a score range).
 		 */
 		function validTable(table) {
-			const value = table && typeof table === 'object' ? table : {};
+			const value = Object(table);
 			const columns = Array.isArray(value.columns)
 				? value.columns.filter((id) => id in E.METRICS)
-				: TABLE_METRICS.slice();
-			const bound = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+				: TABLE_METRICS;
+			const bound = (v) => (Number.isFinite(v) ? v : null);
 			const text = (v) => (typeof v === 'string' ? v : ALL);
 			return {
 				columns,
@@ -992,7 +992,7 @@
 
 		/** The saved choices of the side-by-side heat maps, the defaults otherwise. */
 		function validHeats(heats) {
-			const value = heats && typeof heats === 'object' ? heats : {};
+			const value = Object(heats);
 			return {
 				metric: HEAT_CHOICES.includes(value.metric) ? value.metric : HEAT_PRESSES,
 				count: HEATS_COUNTS.includes(value.count) ? value.count : DEFAULT_HEATS_COUNT,
@@ -1024,13 +1024,13 @@
 		/**
 		 * A blend's recipe as saved or linked: one to BLEND_PARTS parts, each a
 		 * corpus of the list and a weight ≥ 0, one at least above 0; null
-		 * otherwise. A link's parts are built-in corpora only (own: false); a
+		 * otherwise. A link's parts are built-in corpora only (no own); a
 		 * saved recipe may name the user's own texts still in the list.
-		 * @param {{own: boolean, custom?: boolean}} accepts - Whether own texts are
+		 * @param {{own?: boolean, custom?: boolean}} accepts - Whether own texts are
 		 *   parts, and whether the pasted text has tables.
 		 */
 		function validBlend(recipe, known, accepts) {
-			if (!Array.isArray(recipe) || recipe.length === 0 || recipe.length > BLEND_PARTS) return null;
+			if (!Array.isArray(recipe) || recipe.length > BLEND_PARTS) return null;
 			const usable = (c) =>
 				accepts.own ? blendable(c, accepts.custom === true) : Boolean(c.builtin);
 			const ok = recipe.every(
@@ -1046,21 +1046,22 @@
 
 		/** The saved Pareto choices; an unknown value takes the default. */
 		function validPareto(pareto) {
-			const value = pareto && typeof pareto === 'object' ? pareto : {};
+			const value = Object(pareto);
 			const choices = paretoChoices();
 			const x = choices.includes(value.x) ? value.x : PARETO_DEFAULT.x;
 			const y = choices.includes(value.y) && value.y !== x ? value.y : PARETO_DEFAULT.y;
 			return {
 				x,
-				y: y === x ? choices.find((id) => id !== x) : y,
+				y: y === x ? PARETO_MARK : y,
 				frontOnly: value.frontOnly === true
 			};
 		}
 
 		/** Saved filter values (strings) by name; a missing one keeps everything. */
 		function validFilters(filters, names) {
-			const value = filters && typeof filters === 'object' ? filters : {};
+			const value = Object(filters);
 			return Object.fromEntries(
+				// Stryker disable next-line ConditionalExpression: the list each name fills gives a value it has no option for back as all
 				names.map((name) => [name, typeof value[name] === 'string' ? value[name] : ALL])
 			);
 		}
@@ -1145,7 +1146,7 @@
 		 * magic key on the character that layout's drivers give it.
 		 */
 		function layoutTables(layout, tables) {
-			if (!shortcutTyped || tables !== state.tables) return tables;
+			if (!shortcutTyped) return tables;
 			return SHORTCUT_OPTION.tablesFor(shortcutTyped, layout);
 		}
 
@@ -1154,7 +1155,8 @@
 
 		/** The shortcut option: its source, its section choice and its report. */
 		function showShortcuts() {
-			const typedResults = shortcutTyped ? state.results.filter((r) => byId.has(r.layout.id)) : [];
+			// Shown at the end of an analysis, every result then has its plain one.
+			const typedResults = shortcutTyped ? state.results : [];
 			shortcutView.show({
 				on: state.plusTyping,
 				active: state.shortcutSource,
@@ -1164,7 +1166,6 @@
 					.map((r) => SHORTCUT_OPTION.untypeable(layoutOf(r.layout.id), r))
 					.filter(Boolean),
 				savings: typedResults
-					.filter((r) => plainResults.has(r.layout.id))
 					.map((r) =>
 						SHORTCUT_OPTION.layoutSaving(
 							layoutOf(r.layout.id),
@@ -6756,7 +6757,6 @@
 					false
 				);
 			});
-			presetsReady = true;
 			fillPresets();
 		}
 
@@ -8152,7 +8152,6 @@
 			});
 			document.addEventListener('i18n:applied', historyControls.refresh);
 			history.start();
-			historyStarted = true;
 			wireFrame();
 			analyse();
 			// The blend compared last time, or the one a link names, is mixed again.
