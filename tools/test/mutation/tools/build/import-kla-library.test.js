@@ -265,7 +265,8 @@ test('the import returns its result without writing it', () => {
 });
 
 test('the command needs a KLA checkout', () => {
-	for (const argv of [[], [path.join(path.sep, 'elsewhere')]]) {
+	// The third folder exists but holds no layouts.
+	for (const argv of [[], [path.join(path.sep, 'elsewhere')], [path.dirname(LIBRARY)]]) {
 		const { load, table } = setup({ 'standard.demo': kla('a') });
 		assert.equal(
 			load(argv).failure.message,
