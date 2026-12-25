@@ -34,7 +34,7 @@ local function setting_row(value)
 	for segment in (setting .. "."):gmatch("([^.]*)%.") do
 		if not segment:match("^[%w_%-]+$") then return nil end
 	end
-	local fits = false
+	local fits
 	if kind == "boolean" then fits = text == "true" or text == "false"
 	elseif kind == "number" then
 		local number = tonumber(text)
@@ -54,8 +54,7 @@ local function project(value, rule)
 		if type(value) ~= "table" then return result end
 		for key, child in pairs(rule.fields) do
 			if value[key] ~= nil or child.default ~= nil then
-				local item = project(value[key], child)
-				if item ~= nil then result[key] = item end
+				result[key] = project(value[key], child)
 			end
 		end
 		return result
@@ -69,9 +68,7 @@ local function project(value, rule)
 		end
 		return Json.array(result)
 	elseif rule.kind == "enum" then
-		if type(value) == "string" then
-			for _, accepted in ipairs(rule.values) do if value == accepted then return value end end
-		end
+		for _, accepted in ipairs(rule.values) do if value == accepted then return value end end
 		return rule.default
 	elseif rule.kind == "boolean" then
 		if value == true or value == 1 then return true end
@@ -89,7 +86,7 @@ local function project(value, rule)
 		if rule.kind == "runtime" then
 			for _, prefix in ipairs(rule.prefixes) do for _, suffix in ipairs(rule.suffixes) do
 				if value:sub(1, #prefix) == prefix and (suffix == "" or value:sub(-#suffix) == suffix) then
-					local finish = suffix == "" and #value or #value - #suffix
+					local finish = #value - #suffix
 					local version = project(value:sub(#prefix + 1, finish), { kind = "version" })
 					if version ~= nil then return version end
 				end
@@ -113,7 +110,7 @@ local function project(value, rule)
 			local count = 0
 			for _ in base:gmatch("%d+") do count = count + 1 end
 			if count >= 2 and count <= 4 and base:match("^%d[%d.]*%d$")
-				and not base:find("..", 1, true) and base:gsub("%d+", ""):match("^%.+$") then return value end
+				and not base:find("..", 1, true) then return value end
 		end
 	end
 	return nil
@@ -261,7 +258,6 @@ local PAGE_CHECK_FACTS = { "reason", "ms" }
 --- @param value number
 --- @return string
 local function number_text(value)
-	if value == math.floor(value) then return string.format("%d", value) end
 	local text = string.format("%.2f", value):gsub("0+$", ""):gsub("%.$", "")
 	return text
 end
@@ -482,10 +478,8 @@ local function form_os(safe)
 	local sections = safe.sections or {}
 	local system = sections.system or {}
 	local details = {}
-	if system.desktop then details[#details + 1] = system.desktop end
-	if system.display_server and SESSION_NAMES[system.display_server] then
-		details[#details + 1] = SESSION_NAMES[system.display_server]
-	end
+	details[#details + 1] = system.desktop
+	details[#details + 1] = SESSION_NAMES[system.display_server]
 	if sections.hardware and sections.hardware.arch and sections.hardware.arch ~= "unknown" then
 		details[#details + 1] = sections.hardware.arch
 	end
