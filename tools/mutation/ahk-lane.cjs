@@ -45,6 +45,7 @@ const MOST_MS = 30000;
 const PATIENCE = 4;
 const MARGIN_MS = 15000;
 const BASELINE_LIMIT_MS = 600000;
+const TEST_NAME = /^test_.*\.ahk$/;
 
 const read = (file) => fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
 
@@ -211,17 +212,15 @@ class AhkLane {
 /** Prepares the lane: opens one desktop per worker and measures the coverage. */
 async function openAhkLane({ tests, files, mutated, roots, cache, each, quick }) {
 	const suite = path.posix.join(rel('ergoptia.windows'), 'tests');
-	const chosen = files.filter(
-		(file) =>
-			file.startsWith(`${suite}/unit/`) &&
-			/^test_.*\.ahk$/.test(path.posix.basename(file)) &&
-			tests(file)
+	const wanted = files.filter((file) => file.startsWith(`${suite}/unit/`) && tests(file));
+	const below = (file) => path.posix.relative(suite, file);
+	const named = wanted.filter((file) => TEST_NAME.test(path.posix.basename(file)));
+	const runner = openRunner(path.join(REPO_ROOT, suite), named.map(below));
+	// A test file is one that registers tests: some have another name.
+	const chosen = wanted.filter(
+		(file) => named.includes(file) || runner.registering.has(below(file))
 	);
 	if (chosen.length === 0) throw new Error('the windows lane selects no unit test file');
-	const runner = openRunner(
-		path.join(REPO_ROOT, suite),
-		chosen.map((file) => path.posix.relative(suite, file))
-	);
 	const hashes = hashFiles(suite, chosen, runner);
 	const sources = numberFunctions(mutated, files);
 	const session = wine.openSession(roots.length);

@@ -386,6 +386,8 @@ function checkRunner() {
 				'#Include unit/test_helper.ahk',
 				'#Include unit/test_setup.ahk',
 				'#Include unit/test_stub.ahk',
+				'#Include unit/other_name.ahk',
+				'#Include unit/helpers.ahk',
 				'; Watchdog: kill the process if RunTests() never returns',
 				'RunTests()'
 			],
@@ -402,6 +404,8 @@ function checkRunner() {
 			],
 			'unit/test_setup.ahk': ['SPEED := 4'],
 			'unit/test_stub.ahk': ['OnlyInTests() {', '}'],
+			'unit/other_name.ahk': ['Test("e", 0)'],
+			'unit/helpers.ahk': ['; Test("in a comment", 0)', 'Help() => A.Test(1)'],
 			'unit/test_new.ahk': ['Test("d", 0)']
 		};
 		fs.mkdirSync(path.join(suite, 'tests', 'unit'), { recursive: true });
@@ -425,6 +429,13 @@ function checkRunner() {
 			kept('unit/test_new.ahk'),
 			['../code.ahk', 'late.ahk', ...always, 'unit/test_new.ahk'],
 			'a test file run_all.ahk does not include yet runs'
+		);
+		assert.deepEqual(
+			[...runner.registering],
+			['wanted', 'dropped', 'helper']
+				.map((name) => `unit/test_${name}.ahk`)
+				.concat('unit/other_name.ahk'),
+			'a listed file that registers tests is one of them, whatever its name'
 		);
 	} finally {
 		fs.rmSync(suite, { recursive: true, force: true });
