@@ -88,20 +88,20 @@ helpers.describe("storage owned debt: a return already made", function()
 	end)
 end)
 
-helpers.describe("storage owned debt: a return after an unknown write", function()
-	--- Publishes while the store cannot be read back after its write.
-	--- @param held table
-	local function publish_blind(held)
-		local open = Reader.open
-		Reader.open = function(target, ...)
-			if target == held.path and held.writes == 1 then return nil, "EIO", 5 end
-			return open(target, ...)
-		end
-		local ok, published = pcall(held.publish)
-		Reader.open = open
-		helpers.assert_eq({ ok, published, held.pending() }, { true, false, true })
+--- Publishes while the store cannot be read back after its write.
+--- @param held table
+local function publish_blind(held)
+	local open = Reader.open
+	Reader.open = function(target, ...)
+		if target == held.path and held.writes == 1 then return nil, "EIO", 5 end
+		return open(target, ...)
 	end
+	local ok, published = pcall(held.publish)
+	Reader.open = open
+	helpers.assert_eq({ ok, published, held.pending() }, { true, false, true })
+end
 
+helpers.describe("storage owned debt: a return after an unknown write", function()
 	helpers.it("finds out from the file what there is to undo", function()
 		for name, case in pairs({
 			written = { nil, true, '{"a":1}', 2 },
@@ -140,7 +140,9 @@ helpers.describe("storage owned debt: a return after an unknown write", function
 			helpers.assert_eq({ held.restore(), held.pending(), held.read(held.path) }, { true, false, '{"a":5}' })
 		end)
 	end)
+end)
 
+helpers.describe("storage owned debt: a return among other writers", function()
 	helpers.it("keeps what others changed when its own cleanup is owed", function()
 		with_owner('{"a":1}', function(held)
 			helpers.assert_eq(held.publish(), true)
