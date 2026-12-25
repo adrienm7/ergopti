@@ -600,7 +600,12 @@ local function handle_message(msg, owner)
 		end,
 		read_store = function() return FileSystem.read_with_status(EditorRequests.store_path(_toml_path)) end,
 		write_store = function(text)
-			return FileSystem.write(EditorRequests.store_path(_toml_path), text) == true
+			local path = EditorRequests.store_path(_toml_path)
+			if owner.save_refused then
+				local current, status = FileSystem.read_with_status(path)
+				if status == "ok" then text = SaveValidation.keep_drafts(current, text) end
+			end
+			return FileSystem.write(path, text) == true
 		end,
 	}, action, data) then return end
 
