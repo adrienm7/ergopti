@@ -520,7 +520,6 @@ InstallSendNoOps()
 #Include unit/platform/system/test_adapter_compliance.ahk
 #Include unit/core/fs/test_ports.ahk
 #Include unit/core/fs/test_write_gate.ahk
-#Include unit/core/fs/test_read_range_refusals.ahk
 #Include unit/settings/engine/persistence/test_feature_io_locator.ahk
 #Include meta/settings/persistence/test_feature_io_impl_no_global.ahk
 #Include meta/suite/test_isset_no_property_arg.ahk

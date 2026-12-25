@@ -212,10 +212,10 @@ _KL_Transfer_ExportIn(MetricsDir, Path, Work) {
 ;   "not-a-transfer", "damaged", "malformed" or "check-mismatch" (the code), "wrong-code", …
 KL_Transfer_Open(Path, Code, &Reason := "") {
 	Reason := "unreadable"
-	try Size := FileGetSize(Path)
-	catch
+	; A file that is missing or held by another program throws
+	try Head := FSReadRange(Path, 0, Min(FileGetSize(Path), TimingsGet("limits", "transfer_header_bytes")), true)
+	catch OSError
 		return ""
-	Head := FSReadRange(Path, 0, Min(Size, TimingsGet("limits", "transfer_header_bytes")), true)
 	if !Head["ok"]
 		return ""
 	; Latin-1: a character is a byte, whatever the payload holds
