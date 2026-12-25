@@ -2513,7 +2513,6 @@
 				Object.keys(a.idealLoad).map((id) => {
 					const ideal = a.idealLoad[id];
 					const [x, y] = [a.fingerShares[id], b.fingerShares[id]];
-					const gap = Math.abs(x - ideal) - Math.abs(y - ideal);
 					return {
 						label: t('layout_analysis.frame.diff_finger', {
 							finger: t(`layout_analysis.finger.${id}`)
@@ -2522,7 +2521,7 @@
 						b: y,
 						text: (value, delta) =>
 							delta ? withUnit(signed(value, 1), '%') : measure(value, 1, '%'),
-						verdict: gap === 0 ? 'same' : gap < 0 ? 'better' : 'worse'
+						verdict: verdict('lower', Math.abs(x - ideal), Math.abs(y - ideal))
 					};
 				});
 			if (tab === 'overview') return [markRow()].concat(LEADER_METRICS.map(metricRow));
@@ -2582,7 +2581,7 @@
 				const tr = el('tr');
 				const th = el('th', '', row.label);
 				th.scope = 'row';
-				if (row.info && DATA.sources.items[row.info]) th.append(' ', infoButton(row.info));
+				if (row.info) th.append(' ', infoButton(row.info));
 				const delta = el('td', 'la-delta');
 				delta.append(row.text(row.a - row.b, true), ' ', verdictCell(row.verdict));
 				tr.append(
@@ -2613,14 +2612,14 @@
 			fillSelect(
 				$('la-frame-main'),
 				entries.length > 0 ? entries : [['', t('layout_analysis.status.empty')]],
-				state.details || ''
+				state.details
 			);
 			fillSelect(
 				$('la-frame-comp'),
 				[['', t('layout_analysis.details.versus_none')]].concat(
 					entries.filter(([id]) => id !== state.details)
 				),
-				state.versus || ''
+				state.versus
 			);
 		}
 
@@ -2645,7 +2644,7 @@
 		/** Writes on each filter's button what it is set to. */
 		function fillNow() {
 			const chosen = $('la-corpus').selectedOptions[0];
-			const title = chosen ? chosen.textContent : '';
+			const title = chosen.textContent;
 			$('la-now-text').textContent = INFO.shortTitle(title);
 			$('la-now-text').title = title;
 			$('la-now-board').textContent = t(`layout_analysis.keyboard.${state.keyboard}`);
@@ -2670,8 +2669,8 @@
 			const rows = shownRows();
 			const shown = rows.slice(0, CHART_MAX_BARS);
 			moreNoteAfter(box, shown.length, rows.length);
-			if (shown.length === 0) return;
-			const best = Math.max(...shown.map((r) => r.score.mark));
+			// Never zero: marks at or below it all draw an empty bar.
+			const best = Math.max(Number.EPSILON, ...shown.map((r) => r.score.mark));
 			for (const result of shown) {
 				const value = format(result.score.mark, 1);
 				// An incomplete layout ranks after the complete ones and says what it lacks.
@@ -2679,7 +2678,7 @@
 				const track = el('td', 'la-chart-track');
 				const bar = el('span', isPersonal(result) ? 'la-bar la-bar-mine' : 'la-bar la-bar-score');
 				bar.style.left = '0%';
-				bar.style.width = `${best > 0 ? Math.max(0, (100 * result.score.mark) / best) : 0}%`;
+				bar.style.width = `${Math.max(0, (100 * result.score.mark) / best)}%`;
 				track.append(bar);
 				const row = barRow(result.layout.name, track, value, '', result.layout.id);
 				row.querySelector('.la-chart-value').classList.add(MARK_CELL);
@@ -2772,23 +2771,18 @@
 
 		// The last query compiled: {text, test, error}; test null when it keeps
 		// every row (empty, or not readable: said in words, never applied).
-		let queryCache = null;
-
-		/** The table's values query, compiled once per text. */
+		/** The table's values query: its test of a row, or why it does not read. */
 		function compiledQuery() {
-			const text = state.table.query;
-			if (queryCache && queryCache.text === text) return queryCache;
 			try {
-				const test = E.compileQuery(text, {
+				const test = E.compileQuery(state.table.query, {
 					numbers: [QUERY_MARK].concat(Object.keys(E.METRICS)),
 					flags: QUERY_FLAGS
 				});
-				queryCache = { text, test: text.trim() === '' ? null : test, error: null };
+				return { test, error: null };
 			} catch (error) {
 				if (!(error instanceof E.QueryError)) throw error;
-				queryCache = { text, test: null, error };
+				return { test: null, error };
 			}
-			return queryCache;
 		}
 
 		/** Why the query does not read, in words, or '' when it does. */
@@ -2811,7 +2805,6 @@
 				query_parenthesis: () => t('layout_analysis.filter.query_parenthesis', values),
 				query_end: () => t('layout_analysis.filter.query_end', values)
 			};
-			if (!words[error.code]) throw new Error(`layout comparer: no words for ${error.code}`);
 			return words[error.code]();
 		}
 
@@ -2919,11 +2912,11 @@
 			);
 			state.pick.origin = fillSelect($('la-pick-origin'), originEntries, state.pick.origin);
 			state.pick.language = fillSelect($('la-pick-language'), languageEntries, state.pick.language);
-			if (held) Object.assign(state, held);
+			Object.assign(state, held);
 			$('la-row-complete').value = state.table.complete;
 			$('la-row-name').value = state.table.name;
-			$('la-row-min').value = state.table.min === null ? '' : String(state.table.min);
-			$('la-row-max').value = state.table.max === null ? '' : String(state.table.max);
+			$('la-row-min').value = state.table.min ?? '';
+			$('la-row-max').value = state.table.max ?? '';
 			$('la-row-query').value = state.table.query;
 			$('la-row-query-status').textContent = queryStatus();
 			fillQueryNames();
@@ -3003,12 +2996,10 @@
 							: { key: column.key, descending: column.key === 'score' || Boolean(column.higher) }
 					);
 					// The table is drawn again: the focus stays on the same header.
-					const again = table.isConnected ? table : document.getElementById(table.id) || table;
-					const focus = again.querySelector(`button[data-sort="${column.key}"]`);
-					if (focus) focus.focus();
+					const again = document.getElementById(table.id) || table;
+					again.querySelector(`button[data-sort="${column.key}"]`).focus();
 				});
-				const info =
-					column.info && DATA.sources.items[column.info] ? infoButton(column.info) : null;
+				const info = column.info ? infoButton(column.info) : null;
 				if (column.name) {
 					// The « i » stays beside the header's last line, never on a line of its
 					// own, and before the words, which end where their numbers end.
