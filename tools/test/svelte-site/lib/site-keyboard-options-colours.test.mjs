@@ -39,6 +39,8 @@ test('the heat of the ErgoDox follows the key each position shows', () => {
 			// Each position: the key of the ISO layout it shows, on the layer it shows.
 			KeyZ: heat(9),
 			KeyX: heat(6),
+			// A position nothing moved keeps its own key.
+			KeyO: heat(0),
 			R_B3: heat(2),
 			L_B4: heat(0)
 		}
