@@ -52504,10 +52504,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1103,
-			"windows_ahk_files": 2700,
-			"macos_lua_files": 3861,
-			"linux_lua_files": 2153,
+			"js_checks": 1111,
+			"windows_ahk_files": 2732,
+			"macos_lua_files": 3878,
+			"linux_lua_files": 2156,
 			"shared_lua_files": 4
 		}
 	},

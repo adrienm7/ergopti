@@ -42,7 +42,9 @@ jobs:
   stress:
     name: 'Stress (${{ matrix.suite }})'
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    # The longest suite takes two hours. The run of CI ends with this job, and only then
+    # may the Macs GitHub did not have be asked for again (rerun-unstarted.cjs).
+    timeout-minutes: 200
     strategy:
       fail-fast: false
       matrix:

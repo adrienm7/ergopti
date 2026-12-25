@@ -803,7 +803,10 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 		if type(sec.entries) == "table" then
 			-- Legacy format: [[section]] entries = [...]
 			entries = sec.entries
-			count = #entries
+			-- An entry turned off in the editor registers nothing, so no menu counts it.
+			for _, entry in ipairs(entries) do
+				if entry.enabled ~= false then count = count + 1 end
+			end
 		else
 			-- Modern format: [[section]] followed by key = value pairs
 			-- or [section] table.

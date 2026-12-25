@@ -15,6 +15,9 @@
 CoreScratchFolder(Body) {
 	Folder := A_Temp . "\ergopti_corefs_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(100000, 999999)
 	DirCreate(Folder)
+	; Named in full: the temporary folder of a long user name is a short one (RUNNER~1).
+	Loop Files, Folder, "D"
+		Folder := A_LoopFileFullPath
 	try return Body.Call(Folder)
 	finally {
 		; A read-only file of a test must not outlive it.

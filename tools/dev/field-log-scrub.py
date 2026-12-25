@@ -63,6 +63,18 @@ WITHHELD = tuple(
         r"(?P<head>[^«]*)«.*(?P<tail>)$",
     )
 )
+# Where the typed text of any pattern above may begin. A line that holds several
+# records is read from the first of these, never in the order of the patterns.
+MARKER = re.compile(
+    r"(?:Auto|Terminator)-expand: |KL_LogHotstring: trigger=|Fire-log drain failed for trigger "
+    r"|\bSTREAM_PROMPT \(|\bPROMPT \(|STREAM chunk \(|\b(?:KEEP|DISMISS): keystroke "
+    r"|\b(?:OnChar error|UIA wrap error) for char |DBG calling TooltipShow: |Raw \("
+    r"|\b(?:Opening|Handed) the selected |Registry navigation to |\binject\(\): bc="
+    r"|\bCannot deliver |selection window opened — typing |«"
+)
+# What a serialized log tail puts between two records: the escaped line break, or
+# the next record's timestamp.
+JOINED = re.compile(r"\\n|\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
 # The start of a record: a line without it continues the record before it.
 RECORD_START = re.compile(r"^(?:\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}|=====)")
 
@@ -101,33 +113,64 @@ def scrub_record(line, outputs):
         A pair: the line, rewritten when it carries typed text, and whether it
         was a line whose body is withheld.
     """
-    match = EXPANSION.search(line)
+    first = MARKER.search(line)
+    if not first:
+        return line, False
+    if not JOINED.search(line, first.end()):
+        kept = scrub_single(line, first.start(), outputs)
+        if kept is not None:
+            return kept, True
+    # Several records on the line, or a spelling no pattern reads: nothing after
+    # the marker can be told apart from typed text.
+    return line[: first.end()] + "<text withheld>", True
+
+
+def scrub_single(line, start, outputs):
+    """Rewrites a line that holds one record, or returns None.
+
+    Args:
+        line: One log line, without its line ending.
+        start: Where its marker begins.
+        outputs: The bundled_outputs map.
+
+    Returns:
+        The line without its typed text, or None when no pattern reads the
+        marker.
+    """
+
+    def found(pattern):
+        match = pattern.search(line)
+        # The guillemet pattern starts with the line and ends its head on the marker.
+        if match and (match.start() == start or match.end("head") == start):
+            return match
+        return None
+
+    match = found(EXPANSION)
     if match:
         trigger, repl = match.group("trigger"), match.group("repl")
         known = outputs.get(trigger.lower())
         shown = f"'{trigger}'" if known is not None else "<personal trigger>"
         source = "<bundled>" if known is not None and repl.lower() in known else "<personal>"
-        return line[: match.start()] + f"{match.group('head')}{shown} → {source}.", True
-    match = FIRED_TRIGGER.search(line)
+        return line[: match.start()] + f"{match.group('head')}{shown} → {source}."
+    match = found(FIRED_TRIGGER)
     if match:
         trigger = match.group("trigger")
         shown = f"'{trigger}'" if trigger.lower() in outputs else "<personal trigger>"
-        return line[: match.start()] + match.group("head") + shown + match.group("tail"), True
+        return line[: match.start()] + match.group("head") + shown + match.group("tail")
     for pattern in (PROMPT, CHUNK):
-        match = pattern.search(line)
+        match = found(pattern)
         if match:
-            return line[: match.start()] + match.group("head") + "<text withheld>", True
+            return line[: match.start()] + match.group("head") + "<text withheld>"
     for pattern in WITHHELD:
-        match = pattern.search(line)
+        match = found(pattern)
         if match:
             return (
                 line[: match.start()]
                 + match.group("head")
                 + "<text withheld>"
-                + match.group("tail"),
-                True,
+                + match.group("tail")
             )
-    return line, False
+    return None
 
 
 def scrub(lines, outputs):
