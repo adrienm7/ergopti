@@ -118,7 +118,11 @@ for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {}, ffi = ffi_
 
 		helpers.it("refuses a path no file can have", function()
 			with_module(doubles, function(Private)
-				for _, path in ipairs({ "", 12, false, "\0/tmp/x", "/tmp/x\0y" }) do refused(Private.admit(path)) end
+				for _, path in ipairs({ "", 12, false, "\0/tmp/x", "/tmp/x\0y" }) do
+					local admitted, failure = Private.admit(path)
+					helpers.assert_eq(admitted, false)
+					helpers.assert_contains(failure, "invalid")
+				end
 			end)
 		end)
 	end)
@@ -329,6 +333,7 @@ helpers.describe("private SQLite file: the facts of the kernel", function()
 		local function statx_with(change)
 			return ffi_with({ ergopti_private_statx_query = function(fd, path, flags, mask, record)
 				helpers.assert_eq({ mask % 2, math.floor(mask / 256) % 2 }, { 1, 1 }, "the kind and the inode are asked for")
+				if path == "" then helpers.assert_eq(flags, 4096, "an empty path means the descriptor itself") end
 				local result = real_ffi.C.ergopti_private_statx_query(fd, path, flags, mask, record)
 				return change(record) or result
 			end })

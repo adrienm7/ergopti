@@ -47,6 +47,25 @@ local function verdict(held, current)
 	return answer
 end
 
+helpers.describe("exclusive write: a name in the working folder", function()
+	helpers.it("is read back and removed there, whichever library serves it", function()
+		for route, doubles in pairs(ROUTES) do
+			with_writer(doubles, function(Writer, dir)
+				local folder = assert(uv.cwd())
+				assert(uv.chdir(dir))
+				local ok, err = pcall(function()
+					local stream, _, _, remove, image, same = Writer.open("stage", "wx")
+					assert(stream:write("text")); assert(stream:close())
+					helpers.assert_eq({ image("text"), same(), remove() }, { true, true, true }, route)
+				end)
+				assert(uv.chdir(folder))
+				if not ok then error(err, 0) end
+				helpers.assert_nil(uv.fs_lstat(dir .. "/stage"), route)
+			end)
+		end
+	end)
+end)
+
 helpers.describe("exclusive write: what counts as an identity", function()
 	helpers.it("is a pair of exact numbers, the same at the name", function()
 		local top = 2 ^ 53 - 1

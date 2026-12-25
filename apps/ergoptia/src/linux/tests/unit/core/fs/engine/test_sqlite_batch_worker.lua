@@ -328,6 +328,10 @@ helpers.describe("SQLite batch worker: one that died or ended", function()
 			worker.operation.running = false
 			run_one(Batch, ports)
 			helpers.assert_eq({ #ports.workers, #ports.shutdowns }, { 2, 0 })
+			local second = ports.workers[2]
+			second.operation.running = false
+			Batch.close(OPTIONS.timeout_ms)
+			helpers.assert_eq({ #ports.shutdowns, second.options.stdin_owner:is_settled() }, { 0, true }, "nor at the end of the session")
 			helpers.assert_eq(worker.options.stdin_owner:is_settled(), true)
 			helpers.assert_eq(Batch.close(OPTIONS.timeout_ms), false)
 		end)
