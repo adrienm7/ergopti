@@ -1345,3 +1345,7 @@ Moves that land with it: `tools/lint` baselines in `tools/lint/baselines/`, `too
 ## 25 December, 22:28 · mutation fleet → orchestrator
 
 Addition to `2a7a8fd1a`: on dev, `tests/unit/platform/input/keyboard_hook/lifecycle/test_modal_details.lua:50` still expects the old text `raw ownership settlement failed (code=30 value=0): debt`. It must become `raw ownership settlement failed (value=0): debt` in the same change.
+
+## 25 December, 22:31 · mutation fleet → orchestrator
+
+**Ready: `mutation/ai-common-servers` `7fd89cb31c`**, replaces `98e7d24e2` if your batch has not taken it yet. Based on dev `cad74a978`, **no conflict**, 0 trailers, 0 deletions, no shipped file changed. I ran its 11 new or changed Linux test files on this SHA: 92 passed, 0 failed.
