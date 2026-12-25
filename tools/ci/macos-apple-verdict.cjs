@@ -39,7 +39,6 @@ const {
 	verifyMacCells
 } = require('../test/desktop-ci-evidence.cjs');
 const { partitionRecords } = require('../test/lib/macos-launch-records.cjs');
-const { environmentContext: qualificationContext } = require('./dev-release-qualification.cjs');
 
 const STAGES = Object.freeze(['e2e', 'testbuild']);
 const NOT_PROVEN = 'not proven on Apple silicon';
@@ -185,7 +184,7 @@ async function main([receiptsAt, evidenceAt, ...rest]) {
 			coldBootstrap: readColdBootstrapEvidence(evidenceAt),
 			guardian: readGuardianEvidence(evidenceAt)
 		});
-		verifyMacCells(launched, own, context.source_sha, qualificationContext());
+		verifyMacCells(launched, own, context.source_sha);
 	}
 	const text = report(rows);
 	console.log(text);
@@ -194,12 +193,7 @@ async function main([receiptsAt, evidenceAt, ...rest]) {
 		if (state === 'failed') console.log(`::error::${lot} failed on Apple silicon: ${reason}`);
 		else if (state === 'unproven') console.log(`::warning::${lot} is ${NOT_PROVEN}: ${reason}`);
 	const unproven = rows.filter(({ state }) => state === 'unproven').map(({ lot }) => lot);
-	// The probes of macOS 26 leave the qualification receipts a release publishes.
-	const probes = rows.find(({ cell }) => cell.role === 'launcher-native');
-	fs.appendFileSync(
-		process.env.GITHUB_OUTPUT,
-		`unproven=${unproven.join('; ')}\nreceipts=${probes.state === 'proven'}\n`
-	);
+	fs.appendFileSync(process.env.GITHUB_OUTPUT, `unproven=${unproven.join('; ')}\n`);
 	if (isRed(rows, context.release || process.env.GITHUB_REF_NAME === 'main')) process.exitCode = 1;
 }
 

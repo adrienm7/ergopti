@@ -157,9 +157,10 @@ local function highest_cases()
 	helpers.it("answers the highest complete Ergopti bundle of a folder", function()
 		local names = { "Ergopti_v2.9.bundle", "Ergopti_v2.10.bundle", "Ergopti_v2.2.bundle", "Ergopti_v9.bundle",
 			"MyErgopti_v11.bundle", "Ergopti_v12.bundle.old", "Ergopti_v...bundle", "Bepo_v13.bundle" }
-		with_world(folder(names, "Ergopti_v9.bundle"), function(install, world)
+		with_world(folder(names, "Ergopti_v9.bundle"), function(install, world, lines)
 			helpers.assert_eq({ install.highest_installed("/L") }, { { name = "Ergopti_v2.10.bundle", version = { 2, 10 } }, true })
 			helpers.assert_eq(install.highest_installed("/L/").name, "Ergopti_v2.10.bundle")
+			helpers.assert_eq(Scope.count(lines, "debug"), 10, "each of the five bundles named by a version is probed, at both calls")
 			helpers.assert_eq(#world.commands, 0, "no shell for a native listing")
 		end)
 	end)

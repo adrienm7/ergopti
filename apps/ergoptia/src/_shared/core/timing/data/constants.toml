@@ -1180,9 +1180,6 @@ copilot_instant_release_ms = 15
 # ──────────────────────────────────────────────────────────────────────
 
 [hotstrings]
-# Windows: how long a hotstring's synthetic output stays marked as its own.
-synthetic_clear_ms = 60
-
 # A Shift, Alt or AltGr/Option keystroke takes longer finger-path time than a
 # bare letter, and the Ergopti layout is Shift/AltGr-heavy. The expansion delay
 # gate (the gap from the last letter of the input to the expander, see

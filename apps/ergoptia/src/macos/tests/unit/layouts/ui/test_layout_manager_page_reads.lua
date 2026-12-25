@@ -45,13 +45,14 @@ end
 helpers.describe("layout manager page reads: opening a source file", function()
 	helpers.it("reads the file chosen in a panel bounded by the shared defaults", function()
 		local picked = { filename = "a.toml", text = "x" }
-		pick({ defaults = '{"limit":3}', path = "/tmp/a.toml", picked = picked }, function(answers, seen)
+		pick({ defaults = '{"limit":3}', path = "/tmp/a.toml", picked = picked }, function(answers, seen, world)
 			helpers.assert_eq(seen.defaults, { limit = 3 })
 			helpers.assert_eq(seen.dialog,
 				{ "t:layout_editor.pick_message", "t:layout_editor.pick_title", "toml,keylayout" })
 			helpers.assert_eq(seen.path, "/tmp/a.toml")
 			helpers.assert_eq(#answers, 1)
 			helpers.assert_true(rawequal(answers[1], picked))
+			helpers.assert_eq(world.told, {})
 		end)
 	end)
 
@@ -63,8 +64,9 @@ helpers.describe("layout manager page reads: opening a source file", function()
 	end)
 
 	helpers.it("answers the store's refusal of a chosen file", function()
-		pick({ defaults = "{}", path = "/p", picked = { code = "too_big", detail = "9 MB" } }, function(answers)
+		pick({ defaults = "{}", path = "/p", picked = { code = "too_big", detail = "9 MB" } }, function(answers, _, world)
 			helpers.assert_eq(answers, { { code = "too_big", detail = "9 MB" } })
+			helpers.assert_eq(world.told, { warn = 1 })
 		end)
 	end)
 

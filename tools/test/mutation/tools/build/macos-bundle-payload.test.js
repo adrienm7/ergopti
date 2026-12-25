@@ -257,3 +257,11 @@ test('any other invocation prints the usage and exits 2', (t) => {
 	])
 		assert.deepEqual(run(t, ...args), { status: 2, stdout: '', stderr: usage }, args.join(' '));
 });
+
+test('a listing longer than a few bytes is read whole', (t) => {
+	const root = repository(t);
+	const name = `in/a/${'long-name-'.repeat(12)}.lua`;
+	put(path.join(root, name), 'x');
+	git(root, 'add', name);
+	assert.ok(payload.trackedFiles(root, load(root)).includes(name));
+});

@@ -31,7 +31,8 @@
 		.documentation {
 			display: grid;
 			gap: 2.5rem;
-			grid-template-columns: minmax(0, 1fr);
+			grid-template-columns: minmax(0, 35.5rem);
+			justify-content: center;
 			padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem) var(--band);
 		}
 
