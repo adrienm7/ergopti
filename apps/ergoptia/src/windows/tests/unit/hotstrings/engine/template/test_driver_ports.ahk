@@ -28,7 +28,7 @@ _TDP_KeepsToTheField() {
 	Window.Show("w220 h90")
 	try {
 		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , 3) != 0, "the test window comes in front")
+		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0, "the test window comes in front")
 		First.Focus()
 		Capture := _HsTplCapture()
 		AssertEqual(Window.Hwnd, Capture["hwnd"], "the window in front")
@@ -198,7 +198,7 @@ _TDP_SinkReachesTheDesktop() {
 			Rang := 0
 			Sink["after"].Call(0, () => Rang += 1)
 			AssertEqual(0, Rang, "a wait leaves the thread first")
-			Sleep(60)
+			TestTimerTurn()
 			AssertEqual(1, Rang, "then goes on, once")
 			Beeped := Sink["beep"].Call()
 			AssertTrue(Beeped == HsTplDesktopBeep(), "the beep says whether Windows took it")
@@ -255,7 +255,7 @@ _TDP_Clocks() {
 	AssertEqual(3, Drawn.Count, "every number of a range, both ends included")
 	Cancel := Ports["arm"].Call(() => Drawn["fired"] := true, 0)
 	Cancel.Call()
-	Sleep(40)
+	TestTimerTurn()
 	AssertFalse(Drawn.Has("fired"), "a cancelled wait never fires")
 }
 Test("template ports: the clocks and draws of a run (template-driver-ports)", _TDP_Clocks)

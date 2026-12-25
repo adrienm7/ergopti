@@ -51,7 +51,7 @@ _TDS_WithWindow(Title, Body) {
 	Window.Show("w220 h60")
 	try {
 		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , 3) != 0, "the test window comes in front")
+		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0, "the test window comes in front")
 		Edit.Focus()
 		Body.Call(Window)
 	} finally Window.Destroy()
@@ -277,13 +277,13 @@ _TDS_BrowserWorkerBusy() {
 		Gone := _TDS_Ask("url", , Given)
 		Given.Finished := true
 		UIASWState.pending := 0
-		Deadline := A_TickCount + 2000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while Posted.Length == 0 && A_TickCount < Deadline
 			Sleep(10)
 		AssertEqual(1, Posted.Length, "once it is free it gets the one request still wanted")
 		UIASW_Complete(Posted[1][2], UIASWState.worker_generation, "ok", Map("Text", "https://example.org"))
 		AssertEqual("value:https://example.org", Patient.Answer)
-		Sleep(40)
+		Sleep(TEST_NATIVE_QUIET_MS)
 		AssertEqual(1, Posted.Length, "a finished template asks nothing more")
 		AssertEqual("", Gone.Answer)
 	}
