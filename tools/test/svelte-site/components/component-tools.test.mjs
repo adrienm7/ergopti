@@ -119,6 +119,8 @@ async function ownToolCard() {
 		tool: { ...tool, activity: null, read: null, systems: [] }
 	});
 	assert.equal(elements(bare.out, 'p').at(-1).text, '');
+	const still = await on('en', 'ToolCard', { tool: { ...tool, activity: null, systems: [] } });
+	assert.equal(elements(still.out, 'p').at(-1).text, read);
 }
 
 const ENTRIES = [
