@@ -50,6 +50,17 @@ local function dependency(state, field, module_name)
 	return ok and type(module) == "table" and module or nil
 end
 
+--- A dependency kept only when it offers the operation the page needs of it.
+--- @param state table
+--- @param field string
+--- @param module_name string
+--- @param operation string
+--- @return table|nil
+local function capability(state, field, module_name, operation)
+	local module = dependency(state, field, module_name)
+	return module and type(module[operation]) == "function" and module or nil
+end
+
 --- The translated strings a page shows.
 --- @param i18n table|nil
 --- @param strings_file string The page's strings.json under _shared.
@@ -70,7 +81,7 @@ local M
 local function new_handler(spec)
 	local H = { bridge_name = spec.bridge_name }
 	-- Registry work can outlive a page; its UI callbacks retain that exact owner.
-	local _controller, _controller_owner, _registry_observer = nil, nil, nil
+	local _controller, _controller_owner = nil, nil
 	-- Whether a « Navigation layer » entry waits for this window's page.
 	local _nav_wanted = false
 	-- The Studio tab an entry waits for this window's page to show.
@@ -91,7 +102,7 @@ local function new_handler(spec)
 			return called and current == true and manager.page_current == native_current
 		end
 		if not page_current() then return nil end
-		if _controller and not state.fresh_controller and _controller_owner.manager == manager
+		if _controller and _controller_owner.manager == manager
 			and _controller_owner.state == state and _controller_owner.epoch == epoch then return _controller end
 		local registry = dependency(state, "layout_registry", "layouts.engine.registry.registry")
 		if not manager or type(manager.eval_js) ~= "function" or type(registry) ~= "table" then return nil end
@@ -103,101 +114,84 @@ local function new_handler(spec)
 		end
 		local owner = { manager = manager, state = state, epoch = epoch }
 		_controller_owner = owner
-		local function current()
-			return _controller_owner == owner and page_current() and _controller_owner == owner
+		local function current() return _controller_owner == owner and page_current() end
+		--- What a page asks, and what answers it, runs only while that exact page shows.
+		local function live(operation)
+			return function(...)
+				if current() then return operation(...) end
+				return false
+			end
 		end
 		-- Keep global install/refresh work running, but revoke its retired page callback
 		-- before the shared controller can read a snapshot or publish an old result.
 		local owned_registry = { snapshot = registry.snapshot }
-		owned_registry.refresh = function(done)
-			if not current() then return false end
-			return registry.refresh(function(...) if current() then done(...) end end)
-		end
+		owned_registry.refresh = live(function(done) return registry.refresh(live(done)) end)
 		-- « Install for all users » (install_system) is a layout operation too: the
 		-- capability the snapshot declares names it, and a registry without it
 		-- leaves the bridge refusing the action.
 		for _, method in ipairs({ "install", "uninstall", "select", "install_system" }) do
 			local operation = registry[method]
-			if type(operation) ~= "function" then goto continue end
-			owned_registry[method] = function(id, done)
-				if not current() then return false end
-				local settled = false
-				return operation(id, function(...)
-					if settled then return end
-					settled = true
-					if current() then return done(...) end
-					-- A replacement explicitly observes global busy state on ready.
-					-- Publish its fresh snapshot, never this retired operation's result.
-					local observer = _registry_observer
-					if observer and observer.registry == registry then observer.publish() end
+			if type(operation) == "function" then
+				owned_registry[method] = live(function(id, done)
+					local settled = false
+					return operation(id, function(...)
+						if settled then return end
+						settled = true
+						if current() then return done(...) end
+						-- A replacement explicitly observes global busy state on ready.
+						-- Publish its fresh snapshot, never this retired operation's result.
+						local successor = _controller_owner
+						if successor and successor.ready then successor.publish() end
+					end)
 				end)
 			end
-			::continue::
 		end
 		-- The composer's and the layout editor's operations take their callback last.
-		for _, method in ipairs({ "composer_open", "composer_save", "composer_remove", "composer_emulate", "source_open",
+		for _, method in ipairs({ "composer_open", "composer_save", "composer_emulate", "source_open",
 			"source_save", "source_export", "studio_list", "studio_save", "studio_remove", "studio_corpus",
 			"studio_profile_load", "studio_profile_save", "studio_workspace_load", "studio_workspace_save",
 			"source_export_step", "studio_setup_stub" }) do
 			local operation = registry[method]
 			if type(operation) == "function" then
-				owned_registry[method] = function(...)
-					if not current() then return false end
+				owned_registry[method] = live(function(...)
 					local args = { ... }
-					local done = args[#args]
-					args[#args] = function(...)
-						if current() then return done(...) end
-					end
+					args[#args] = live(args[#args])
 					return operation((table.unpack or unpack)(args))
-				end
+				end)
 			end
 		end
 		local shell = dependency(state, "shell", "core.process.adapters.shell_runner")
 		local i18n = dependency(state, "i18n", "core.i18n.engine.i18n")
-		local nav_layer_save = dependency(state, "nav_layer_save", "keyboard.engine.layers.nav_layer_save")
-		if nav_layer_save and type(nav_layer_save.apply_text) ~= "function" then nav_layer_save = nil end
-		local keystats_reader = dependency(state, "keystats_reader", "metrics.engine.reader.sqlite_reader")
-		if keystats_reader and type(keystats_reader.read_studio_ngrams) ~= "function" then keystats_reader = nil end
-		local studio_snapshot = dependency(state, "studio_snapshot", "metrics.engine.studio_snapshot")
-		if studio_snapshot and type(studio_snapshot.ports) ~= "function" then studio_snapshot = nil end
-		local studio_hotstrings = dependency(state, "studio_hotstrings", "hotstrings.engine.catalogue.studio_ports")
-		if studio_hotstrings and type(studio_hotstrings.read) ~= "function" then studio_hotstrings = nil end
-		local event_loop = dependency(state, "event_loop", "core.events.loop")
-		if event_loop and type(event_loop.defer) ~= "function" then event_loop = nil end
+		local nav_layer_save = capability(state, "nav_layer_save", "keyboard.engine.layers.nav_layer_save", "apply_text")
+		local keystats_reader = capability(state, "keystats_reader", "metrics.engine.reader.sqlite_reader", "read_studio_ngrams")
+		local studio_snapshot = capability(state, "studio_snapshot", "metrics.engine.studio_snapshot", "ports")
+		local studio_hotstrings = capability(state, "studio_hotstrings", "hotstrings.engine.catalogue.studio_ports", "read")
+		local event_loop = capability(state, "event_loop", "core.events.loop", "defer")
 		local config_paths = dependency(state, "config_paths", "settings.engine.paths")
-		local keystats_writer = dependency(state, "keystats_writer", "metrics.engine.journal.sqlite_writer")
-		if keystats_writer and type(keystats_writer.get_revision) ~= "function" then keystats_writer = nil end
-		local preferences = dependency(state, "layout_emulation_preferences", "layouts.engine.registry.emulation_preferences")
-		local emulation = dependency(state, "layout_emulation", "layouts.engine.registry.emulation")
+		local keystats_writer = capability(state, "keystats_writer", "metrics.engine.journal.sqlite_writer", "get_revision")
+		local preferences = capability(state, "layout_emulation_preferences", "layouts.engine.registry.emulation_preferences", "choose")
 		-- A changed layout reloads the emulation whether or not « Emulate without
 		-- installing » is offered.
-		local layout_emulation = emulation
-		if not (preferences and type(preferences.choose) == "function" and emulation
-			and type(emulation.reload_if_started) == "function") then
-			preferences, emulation = nil, nil
-		end
+		local layout_emulation = dependency(state, "layout_emulation", "layouts.engine.registry.emulation")
+		local emulation = preferences and capability(state, "layout_emulation", "layouts.engine.registry.emulation", "reload_if_started")
+		local run_script = live(function(text)
+			local ran, accepted = pcall(manager.eval_js, spec.app_name, text)
+			return ran and accepted == true
+		end)
 		local function push(function_name, payload)
-			if not current() then return false end
 			local ok, encoded = pcall(Json.encode, payload)
-			if not ok or type(encoded) ~= "string" or not manager then
+			if not ok or type(encoded) ~= "string" then
 				Logger.error(LOG, "The layout manager %s payload could not be pushed.", function_name)
 				return false
 			end
-			if not current() then return false end
-			local pushed, accepted = pcall(manager.eval_js, spec.app_name,
-				"if(window." .. function_name .. ") window." .. function_name .. "(" .. encoded .. ")")
-			return pushed and accepted == true
+			return run_script("if(window." .. function_name .. ") window." .. function_name .. "(" .. encoded .. ")")
 		end
 		_controller = ManagerBridge.new({
 			registry = owned_registry,
 			push = push,
 			-- Ergopti Studio runs a built-in corpus's generated tables in this
 			-- page; WebKitGTK runs them before the push that follows.
-			run_script = spec.editor_window and function(text)
-				if not current() or not manager then return false end
-				local ran, accepted = pcall(manager.eval_js, spec.app_name, text)
-				return ran and accepted == true
-			end or nil,
+			run_script = spec.editor_window and run_script or nil,
 			strings = function() return page_strings(i18n, spec.strings_file) end,
 			editor_window = spec.editor_window,
 			-- The navigation layer a « Navigation layer » entry asked for, read
@@ -210,34 +204,31 @@ local function new_handler(spec)
 			take_nav = spec.editor_window and function()
 				if not _nav_wanted then return nil end
 				_nav_wanted = false
-				local read, nav = pcall(nav_layer_save.studio_nav, state)
+				local read, nav = pcall(function() return nav_layer_save.studio_nav(state) end)
 				if read then return nav end
 				Logger.error(LOG, "The navigation layer could not be read for the Studio: %s.", tostring(nav))
 				return { error = tostring(nav) }
 			end or nil,
 			-- The manager page's « Layout editor » shows the editor's own window.
-			open_editor_window = not spec.editor_window and function()
-				if not current() or type(manager.show) ~= "function" then return false end
+			open_editor_window = not spec.editor_window and live(function()
+				if type(manager.show) ~= "function" then return false end
 				M.editor.want_tab("edit")
-				return manager.show(EDITOR_SPEC.app_name) ~= false
-			end or nil,
-			open_url = function(url)
-				if not current() then return false end
+				return manager.show(EDITOR_SPEC.app_name)
+			end) or nil,
+			open_url = live(function(url)
 				if not shell or not shell.has_command("xdg-open") then
 					Logger.error(LOG, "xdg-open is unavailable — the layout homepage cannot be opened.")
 					return
 				end
-				if not current() then return false end
 				shell.run(SystemCommands.path("xdg-open") .. " " .. shell.quote(url) .. " >/dev/null 2>&1 &")
-			end,
-			close = function()
-				if not current() then return false end
+			end),
+			close = live(function()
 				if type(context) == "table" and type(context.close_owned_window) == "function" then
-					return context.close_owned_window() == true
+					context.close_owned_window()
+				elseif type(manager.hide) == "function" then
+					manager.hide(spec.app_name, epoch)
 				end
-				if type(manager.hide) == "function" then return manager.hide(spec.app_name, epoch) == true end
-				return false
-			end,
+			end),
 			log = function(level, message, ...) Logger[level](LOG, message, ...) end,
 			-- A layout that changed while it is the emulated one reloads the
 			-- emulation: an uninstalled one stays chosen and stops, a reinstalled one
@@ -250,15 +241,12 @@ local function new_handler(spec)
 			reload_extensions = function(id) return LayoutChange.apply(state, layout_emulation, id, true) end,
 			-- The layout editor applies a source's navigation layer through the
 			-- window-free layers.toml save (keyboard/engine/layers/nav_layer_save.lua).
-			apply_nav = nav_layer_save and function(text, done)
-				if not current() then return false end
-				local result = nav_layer_save.apply_text(text, state)
-				if current() then done(result) end
-			end or nil,
+			apply_nav = nav_layer_save and live(function(text, done)
+				live(done)(nav_layer_save.apply_text(text, state))
+			end) or nil,
 			-- Ergopti Studio reads the user's own typing from the local keystats
 			-- store, read only, for this window alone (metrics/engine/view/studio_ngrams.lua).
-			read_keystats = spec.editor_window and keystats_reader and function(done)
-				if not current() then return false end
+			read_keystats = spec.editor_window and keystats_reader and live(function(done)
 				require("metrics.engine.view.studio_ngrams").read({
 					path = config_paths and config_paths.metrics_path() or nil,
 					exists = FileSystem.exists,
@@ -273,37 +261,26 @@ local function new_handler(spec)
 					log = function(level, message, ...) Logger[level](LOG, message, ...) end,
 					-- The saved read reaches the page before the daemon reads the store.
 					defer = event_loop and function(work)
-						if not event_loop.defer(function() if current() then work() end end) then
+						if not event_loop.defer(live(work)) then
 							error("the fresh Ergopti Studio read could not be queued", 0)
 						end
 					end or nil,
-				}, function(result)
-					if current() then done(result) end
-				end)
-			end or nil,
+				}, live(done))
+			end) or nil,
 			-- « Typed with the Ergoptia shortcuts » types with the user's own
 			-- hotstrings: the daemon's gates and the personal files it loaded
 			-- (hotstrings/engine/catalogue/studio_ports.lua).
-			read_hotstrings = spec.editor_window and studio_hotstrings and function(sections, done)
-				if not current() then return false end
-				studio_hotstrings.read(sections, function(...)
-					if current() then done(...) end
-				end)
-			end or nil,
+			read_hotstrings = spec.editor_window and studio_hotstrings and live(function(sections, done)
+				studio_hotstrings.read(sections, live(done))
+			end) or nil,
 			-- The same option reads a built-in corpus's text, downloaded into the
 			-- cache folder by the layout registry (composer/studio_corpus_text.lua).
 			read_corpus_text = spec.editor_window and type(registry.studio_corpus_text) == "function"
-				and function(payload, done)
-					if not current() then return false end
-					return registry.studio_corpus_text(payload, function(...)
-						if current() then done(...) end
-					end)
-				end or nil,
+				and live(function(payload, done) return registry.studio_corpus_text(payload, live(done)) end) or nil,
 			-- « Emulate without installing »: the composed layout becomes the emulated
 			-- one, as the menu's « Layout to emulate » stores it, and the emulation
 			-- reloads at once (layouts/engine/registry/emulation.lua).
-			emulate = preferences and function(id, done)
-				if not current() then return false end
+			emulate = emulation and live(function(id, done)
 				if not preferences.choose(id) then
 					done(false, "emulate_not_saved", "the layout emulation settings were not saved")
 					return
@@ -315,15 +292,12 @@ local function new_handler(spec)
 				-- The tray ticks the newly emulated layout, as the menu row and macOS
 				-- do (LMH-005).
 				if type(state.on_config_changed) == "function" then state.on_config_changed() end
-				if current() then done(true) end
-			end or nil,
+				live(done)(true)
+			end) or nil,
 		})
-		owner.registry, owner.controller, owner.current = registry, _controller, current
+		local own_controller = _controller
 		owner.publish = function()
-			if not current() then return false end
-			local snapshot = registry.snapshot()
-			if not current() then return false end
-			return push("updateState", ManagerBridge.page_state(snapshot, owner.controller.result))
+			push("updateState", ManagerBridge.page_state(registry.snapshot(), own_controller.result))
 		end
 		return _controller
 	end
@@ -337,7 +311,7 @@ local function new_handler(spec)
 		state = type(state) == "table" and state or {}
 		local active = controller(state, context)
 		if active and type(payload) == "table" and payload.action == "ready" then
-			_registry_observer = _controller_owner
+			_controller_owner.ready = true
 		end
 		local handled = active ~= nil and active.on_message(payload)
 		return { handled = handled }
@@ -347,7 +321,6 @@ local function new_handler(spec)
 	--- @param epoch number|nil
 	function H.on_window_closed(epoch)
 		if not _controller_owner or (epoch ~= nil and _controller_owner.epoch ~= epoch) then return end
-		if _registry_observer == _controller_owner then _registry_observer = nil end
 		_controller, _controller_owner = nil, nil
 	end
 
@@ -368,7 +341,7 @@ local function new_handler(spec)
 
 	--- Test seam: forgets the controller and revokes all retained callbacks.
 	function H._reset()
-		_controller, _controller_owner, _registry_observer = nil, nil, nil
+		_controller, _controller_owner = nil, nil
 		_nav_wanted = false
 		_tab_wanted = nil
 	end
