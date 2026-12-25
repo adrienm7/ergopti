@@ -6,14 +6,16 @@
  * DESCRIPTION:
  * A layout that cannot be shared is named nowhere in the link, a trace with no
  * text of its own carries none, a two-letter list keeps its index, and removing
- * one own layout leaves the one shown in detail where it is.
+ * one own layout leaves the one shown in detail where it is and the other kept.
+ * The search reads whole words, in any case; a rename hidden by the search is
+ * given up without a fault; a host corpus without a title is not « My typing ».
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
-const { mount } = require('../lib/comparer-mount.cjs');
+const { mount, corpusOf } = require('../lib/comparer-mount.cjs');
 const { say, trim, layout, keepImported, item, names, run } = require('./layouts-helpers.cjs');
 
 /** The query of the copied link. */
@@ -78,4 +80,63 @@ async function twoLetters() {
 	);
 }
 
-run('layouts-edges', [ownNamedNowhere, removalKeepsTheFrame, twoLetters]);
+/** The removed layout leaves the saved ones; the other stays. */
+async function removalKeepsTheOther() {
+	const page = await mount(own(''));
+	await page.press(item(page, 'Two').querySelectorAll('.la-mine-actions button')[2]);
+	assert.deepEqual(
+		page.saved().imported.map((entry) => entry.id),
+		['user_one']
+	);
+}
+
+/** Words of a name, an id and the authors are found apart, never run together. */
+async function searchWords() {
+	const page = await mount({
+		host: { layouts: [layout('zz_x', 'Alpha QQ', { authors: ['Ada', 'Bo'] })] },
+		before: () => trim()
+	});
+	const found = async (filter) => {
+		await page.choose('la-filter', filter);
+		return names(page).includes('Alpha QQ');
+	};
+	assert.equal(await found('alpha qq'), true);
+	assert.equal(await found('ADA bo'), true);
+	assert.equal(await found('adabo'), false);
+	assert.equal(await found('qqzz'), false);
+	await page.choose('la-filter', '');
+	// The list holds its letter groups alone.
+	const list = page.$('la-layout-list');
+	assert.equal(list.firstChild.localName, 'section');
+	assert.equal(item(page, 'Alpha QQ').querySelector('b.la-layout-name').textContent, 'Alpha QQ');
+}
+
+/** A rename the search has since hidden is cancelled without a fault. */
+async function hiddenRename() {
+	const page = await mount(own(''));
+	await page.press(item(page, 'One').querySelectorAll('.la-mine-actions button')[0]);
+	const cancel = page.one('.la-rename button[type="button"]');
+	await page.choose('la-filter', 'no such layout');
+	cancel.click();
+	await page.settle();
+	assert.deepEqual(names(page), []);
+}
+
+/** A corpus the host names by no title is listed under none, not as « My typing ». */
+async function untitled() {
+	await mount();
+	const bare = { ...corpusOf('bare'), title: '' };
+	const page = await mount({ host: { corpora: [corpusOf('sample'), bare] } });
+	const option = page.one('#la-corpus option[value="bare"]');
+	assert.equal(option.textContent, '');
+}
+
+run('layouts-edges', [
+	ownNamedNowhere,
+	removalKeepsTheFrame,
+	removalKeepsTheOther,
+	twoLetters,
+	searchWords,
+	hiddenRename,
+	untitled
+]);
