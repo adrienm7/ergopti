@@ -886,6 +886,90 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "a version starting with two dots has already failed the leading digit match"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "local observation_revision, observing, retired = 0, false, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the revision is only compared with an earlier reading of itself"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "observation_revision = observation_revision + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the revision is only compared for equality: any step changes it"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "observation_revision = observation_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the revision is only compared for equality: any step changes it"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if not wire(token, code, 1, callback) then return { ok = false, native_writes = 1, disposition = \"debt\" } end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the failed wire recorded the debt, so the drain that follows answers false and the result is corrected"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if not wire(token, code, 0, callback) then return { ok = false, native_writes = 1, disposition = \"debt\" } end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the failed wire recorded the debt, so the drain that follows answers false and the result is corrected"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if not wire(token, code, 2, callback) then return { ok = false, native_writes = 1, disposition = \"debt\" } end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the failed wire recorded the debt, so the drain that follows answers false and the result is corrected"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if not edge(token, row[1], row[2], row[3], row[4]).ok then debt = true end",
+			"original": "debt = true",
+			"replacement": "",
+			"reason": "a queued release fails only on the wire, which records the debt itself"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if row.state ~= \"suspended\" then debt = true; return nil end",
+			"original": "row.state ~= \"suspended\"",
+			"replacement": "false",
+			"reason": "a row leaves suspended only on the restore paths, which drop the table holding it: this guard cannot be reached"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if row.state ~= \"suspended\" then debt = true; return nil end",
+			"original": "debt = true",
+			"replacement": "",
+			"reason": "a row leaves suspended only on the restore paths, which drop the table holding it: this guard cannot be reached"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if row.state ~= \"suspended\" then debt = true; return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a row leaves suspended only on the restore paths, which drop the table holding it: this guard cannot be reached"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if not exact then return false end",
+			"original": "not exact",
+			"replacement": "false",
+			"reason": "the only refusal of surviving is the unreachable guard above"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if not exact then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the only refusal of surviving is the unreachable guard above"
 		}
 	]
 }
