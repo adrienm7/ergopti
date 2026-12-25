@@ -41,7 +41,7 @@ test('a banner line that ends a code line opens no section', () => {
 	const fs = fakeFs({ [file]: content });
 	fs.readdirSync = () => ['a.ahk'];
 	const console = fakeConsole();
-	load(tool('dev', 'remove_ahk_personal_configuration.js'), {
+	load(tool('dev', 'ahk/remove_ahk_personal_configuration.js'), {
 		console,
 		fakes: { fs, path }
 	});

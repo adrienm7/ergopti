@@ -725,7 +725,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: github_issue_signed_in --> "Create a GitHub issue" signed in opens the form with no "Whoops" page (4e63c54c8a).
 - [ ] <!-- field-point: developer_mode --> Developer mode: a source-mode driver ignores `taskkill /PID` without `/F` (2026-11-17; File > Exit closes it
       cleanly), and `run-windows-dev.ps1` closes the exe with the same `taskkill /IM`: check that the exe does close.
-      `tools\dev\run-windows-dev.ps1` with the exe running closes the exe, the tray appears, saving
+      `tools\dev\run-app\run-windows-dev.ps1` with the exe running closes the exe, the tray appears, saving
       an `.ahk` reloads once; `npm run dev:windows` from Git Bash and cmd; double-click `ErgoptiPlus.ahk` with and
       without the exe (expected lines in `apps/ergoptia/docs/design/developer-mode.md`).
 - [ ] <!-- field-point: corporate_network --> Corporate network (item 62; 1d15b51e66, 7c001b2456): Debug > diagnostics (`github_api`, `proxy_pac`), a model
