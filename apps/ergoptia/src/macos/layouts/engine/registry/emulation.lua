@@ -85,8 +85,8 @@ local _caps_lock_announced = nil  -- the Caps Lock level the relay last heard
 
 -- The engine's built-in modifier ids and the event flags they are.
 local FLAG_OF = { shift = "shift", control = "ctrl", alt = "alt", alt_right = "alt", meta = "cmd" }
--- The inverse: an event flag names the unsided id (alt, not alt_right).
-local ID_OF_FLAG = { shift = "shift", ctrl = "control", alt = "alt", cmd = "meta" }
+-- The ids a held event flag names: the unsided ones (alt, not alt_right).
+local UNSIDED = { "shift", "control", "alt", "meta" }
 
 local REQUIRED_DEPS = { "read_config", "default_for", "source", "keycodes", "registry", "keyboard_type",
 	"physical_code", "keycode_for_char", "is_active", "autorepeat", "now_ms", "post",
@@ -330,8 +330,8 @@ end
 --- The engine's held built-in modifiers of a press.
 local function engine_held(flags)
 	local held = {}
-	for flag, id in pairs(ID_OF_FLAG) do
-		if flags[flag] == true then held[id] = true end
+	for _, id in ipairs(UNSIDED) do
+		if flags[FLAG_OF[id]] == true then held[id] = true end
 	end
 	if flags.capslock == true then held.caps_lock = true end
 	return held

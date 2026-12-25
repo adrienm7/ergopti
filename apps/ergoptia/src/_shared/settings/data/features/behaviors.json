@@ -106,7 +106,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua",
 			"symbol": "function M.key_down(e, key_code)",
-			"sha256": "a1a1d703aff09dbe48ae30a4c231db7a85277c8bcfd26eca813c957e4f30515d"
+			"sha256": "665c1667d0511f362f6a5139e8a7d4427a10991d10faa914f7ecfca71d3b0d84"
 		},
 		{
 			"id": "linux-layout-emulation",
