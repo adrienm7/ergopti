@@ -1722,6 +1722,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-manual-lanes.cjs"],
 			"repro": "npm run test:ci-manual-lanes"
+		},
+		{
+			"id": "tools-ci-ci-job-ledger",
+			"ordinal": 1122,
+			"name": "a part of a narrowed run is proved or condemned only by the past run that did it",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-job-ledger.cjs"],
+			"repro": "npm run test:ci-job-ledger"
 		}
 	]
 }
