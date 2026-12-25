@@ -135,7 +135,8 @@ LLM_OllamaCaptureOriginCustody(Reader := 0) {
 				|| !Runtime.HasOwnProp("Generation") || !(Generation is Integer) || Generation <= 0 || Runtime.Generation != Generation
 			return false
 		for Name, Value in Tickets {
-			if !(Value is String) || Value == "" || !(Target.Get(Name, "") == Value) || !(RecordTarget.Get(Name, "") == Value)
+			if !(Value is String) || Value == ""
+					|| !(Target.Get(Name, "") == Value) || !(RecordTarget.Get(Name, "") == Value)
 				return false
 		}
 		return true
@@ -159,8 +160,6 @@ LLM_OllamaCaptureOriginCustody(Reader := 0) {
 
 /** A currency receipt reads its captured closure, never grants readiness. */
 LLM_OllamaOriginCustodyCurrent(Custody, Origin) {
-	if !HasMethod(Custody, "Call")
-		return false
 	try {
 		Valid := Custody.Call("current", Origin)
 		return Valid is Integer && Valid == true
@@ -217,7 +216,7 @@ LLM_ManagedModelTag(Model) {
  * @returns {Integer|String} 0-100, or "" when the text holds none.
  */
 LLM_OllamaPullPercent(Text) {
-	if !(Text is String) || Text == ""
+	if !(Text is String)
 		return ""
 	Percent := "", Pos := 1
 	while (Pos := RegExMatch(Text, "(?<![\d.])(\d{1,3})%", &Match, Pos)) {
@@ -236,7 +235,7 @@ LLM_OllamaPullPercent(Text) {
  * @returns {Integer|String} 0-99, or "" when the text holds no complete line.
  */
 LLM_OllamaArchivePercent(Text) {
-	if !(Text is String) || Text == ""
+	if !(Text is String)
 		return ""
 	Percent := "", Pos := 1
 	while (Pos := RegExMatch(Text, '\{"phase":"transfer","bytes":(\d+),"total":(\d+)\}', &Match, Pos)) {
@@ -259,9 +258,10 @@ LLM_OllamaPullErrorClass(Text) {
 	global LLM_OLLAMA_PULL_ERROR_CLASSES
 	if !(Text is String) || !(Position := InStr(Text, "Error:", true, -1))
 		return ""
-	Message := SubStr(Text, Position + StrLen("Error:"))
+	; Neither the mark nor the line end can complete a class.
+	Message := SubStr(Text, Position)
 	if RegExMatch(Message, "[\r\n]", &LineEnd)
-		Message := SubStr(Message, 1, LineEnd.Pos - 1)
+		Message := SubStr(Message, 1, LineEnd.Pos)
 	for Row in LLM_OLLAMA_PULL_ERROR_CLASSES {
 		if InStr(Message, Row[1])
 			return Row[2]
@@ -447,8 +447,7 @@ class OllamaManagedBootstrap {
 			"helper", Helper, "helper_sha256", this.Sources[Helper],
 			"environment", ServeEnvironment, "environment_sha256", this.Sources[ServeEnvironment],
 			"proxy", RuntimeProxy,
-			"on_retired", OllamaManagedBootstrap._UnstartedObserver,
-			"on_error", OllamaManagedBootstrap._UnstartedObserver))
+			"on_retired", OllamaManagedBootstrap._UnstartedObserver))
 		this._PublishConstructionObservers()
 	}
 
@@ -488,8 +487,7 @@ class OllamaManagedBootstrap {
 	}
 
 	_Run(Action, Request, Result) {
-		if !this.Files.HasOwner()
-			this.LastReceipt := 0
+		this.LastReceipt := 0
 		this.CleanupRunning := Action == "cleanup_partial" || Action == "retire_runtime"
 		Authority := Map("authorize", ObjBindMethod(this, "_Authorize"),
 			"is_current", ObjBindMethod(this, "_Authorize"))
@@ -558,7 +556,6 @@ class OllamaManagedBootstrap {
 		catch OSError as Err {
 			if Err.Number != SR_ERROR_SHARING_VIOLATION
 				throw Err
-			Source := 0
 			return false
 		}
 		return true
@@ -610,8 +607,7 @@ class OllamaManagedBootstrap {
 	}
 
 	FinishEnableHandoff(Token) {
-		if !(Token is Map) || !IsObject(this.EnableHandoff) || Token != this.EnableHandoff
-				|| !this._Current()
+		if !(Token is Map) || Token != this.EnableHandoff || !this._Current()
 			return false
 		if this.Port is Map
 			Source := this.Port["read_source"].Call(), MenuIntent := this.Port["menu_intent"].Call()
@@ -724,8 +720,7 @@ class OllamaManagedBootstrap {
 		Tail := "", Percent := ""
 		try {
 			Tail := this.Files.OutputTail("download", Ticket, LLM_PULL_PERCENT_TAIL_BYTES)
-			if Tail is String
-				Percent := LLM_OllamaArchivePercent(Tail)
+			Percent := LLM_OllamaArchivePercent(Tail)
 		} catch as Err
 			LoggerWarn("LLM.managed", "The runtime download's progress could not be read: {1}.", Err.Message)
 		if !(Tail is String)
@@ -834,8 +829,6 @@ class OllamaManagedBootstrap {
 			return true
 		if !(this.Port is Map) && this.UiShown && !OllamaWV_IsAlive()
 			return this._Declined()
-		if this._DeadlineExpired()
-			return this._Fail("runtime_timeout")
 		if IsObject(this.Target) && !this.ServerReady
 			this.Runtime.ObserveReady()
 	}
@@ -870,8 +863,6 @@ class OllamaManagedBootstrap {
 			LoggerWarn("LLM.managed", "The proxy demands a Windows sign-in and the local relay is not installed: pulls are refused.")
 		else if RelayState != "not_applicable"
 			LoggerInfo("LLM.managed", "Managed Ollama proxy sign-in relay: {1}.", RelayState)
-		if !this._Current()
-			return this.Cancel()
 		if this.Port is Map
 			return this.Port["version"].Call(ObjBindMethod(this, "_VersionReceived"))
 		Owner := LLM_AuxBegin(this.AuxPrefix . "version", Map("backend", "ollama", "endpoint", this.Target["origin"]))
@@ -1418,15 +1409,15 @@ class OllamaManagedBootstrap {
 			if !(Receipt is Map) || !(Receipt.Get("ok", "") is Integer)
 					|| (Receipt["ok"] != true && Receipt["ok"] != false)
 				return false
-			if Action != "inspect" && Receipt.Get("ticket", "") != Request.Get("TicketId", "")
+			if Action != "inspect" && Receipt.Get("ticket", "") != Request["TicketId"]
 				return false
 			this.LastReceipt := Receipt
 			this.CleanupRunning := false
-			if Action == "cleanup_partial" && Terminal.Get("exit", -1) == 0 && this._True(Receipt.Get("ok", false)) {
+			if Action == "cleanup_partial" && Terminal.Get("exit", -1) == 0 && Receipt["ok"] {
 				if this.Debts.Has(Request["TicketId"])
 					this.Debts.Delete(Request["TicketId"])
 			}
-			if Action == "retire_runtime" && Terminal.Get("exit", -1) == 0 && this._True(Receipt.Get("ok", false))
+			if Action == "retire_runtime" && Terminal.Get("exit", -1) == 0 && Receipt["ok"]
 				this.RuntimeRetired := true
 			Creation := Receipt.Has("creation_receipt") ? Receipt["creation_receipt"] : Receipt
 			if Creation is Map && Creation.Has("creation_wal_identity") && Creation.Has("creation_wal_sha256") {
@@ -1480,7 +1471,6 @@ class OllamaManagedBootstrap {
 		this.RuntimeRetiring := false
 		if Terminal.Get("exit", -1) == 0 && this._True(this.LastReceipt.Get("ok", false)) {
 			this.RuntimeRetired := true
-			this.Runtime.Stop()
 			this.Cancel()
 		} else
 			this._Error("runtime_receipt_cleanup", Error("Exact runtime receipt retirement was refused."))
@@ -1530,34 +1520,26 @@ class OllamaManagedBootstrap {
 		this.Ready := false
 		if IsObject(this.Timer)
 			SetTimer(this.Timer, 0)
-		AuxStopped := true
 		if !(this.Port is Map) {
 			LLM_AuxRetirePrefix(this.AuxPrefix)
-			AuxStopped := LLM_AuxRetryCleanupDebt()
+			LLM_AuxRetryCleanupDebt()
 		}
-		PullStopped := !IsObject(this.PullTask)
-		if !PullStopped {
+		if IsObject(this.PullTask) {
 			Owner := this.PullTask
 			Task := Owner["task"]
-			PullStopped := !IsObject(Task)
-			if IsObject(Task)
-				PullStopped := this._True(Task.requestTerminate())
+			PullStopped := !IsObject(Task) || this._True(Task.requestTerminate())
 			; STARTING cancellation retains the construction record until its
 			; stack ends. Strict canonical ACK proves native tree/handle closure.
 			if PullStopped && !Owner["building"] && this.PullTask == Owner
 				this.PullTask := 0
-			PullStopped := PullStopped && !Owner["building"]
 		}
-		FilesStopped := !this.Files.HasOwner()
-		if !FilesStopped && !this.CleanupRunning
-			FilesStopped := this._True(this.Files.Cancel())
-		RuntimeStopped := this._True(this.Runtime.Stop())
-		if FilesStopped && this.Debts.Count
-			this._Drain(() => true)
-		if !(AuxStopped && PullStopped && FilesStopped && RuntimeStopped && this.Debts.Count == 0)
-				|| !this.CanReplace()
-			return false
-		return this._RetirePolling()
+		if this.Files.HasOwner() && !this.CleanupRunning
+			this.Files.Cancel()
+		this.Runtime.Stop()
+		; Cleans the private files still owed, once the file helper is free.
+		this._Drain(() => true)
+		; Each owner that refused to stop is still held, and counted here.
+		return this.CanReplace() && this._RetirePolling()
 	}
 
 	/** Keeps model files and the pinned version; earlier ones retire once it runs. */
@@ -1633,44 +1615,38 @@ class OllamaManagedBootstrap {
 	}
 
 	_Fail(Phase, MessageKey := "ollama.runtime_repair_failed", Model := "", Level := "error") {
-		global _LLM_Deps_Epoch
-		if this.Cancelled || A_IsSuspended || this.Epoch != _LLM_Deps_Epoch {
-			this.Cancel()
-			return false
-		}
-		if !this.Failed {
-			if !(this.Port is Map)
-				this._Ui(MessageKey, Model)
-			; UI can call the real cancellation path. Claim only current failure
-			; state under Critical; native cleanup and file-backed logs stay out.
-			Claimed := false
-			PreviousCritical := Critical("On")
-			try {
-				if !this.Cancelled && !this.Failed && !A_IsSuspended && this.Epoch == _LLM_Deps_Epoch {
-					this.Failed := true
-					Claimed := true
-				}
-			} finally Critical(PreviousCritical)
-			if !Claimed {
-				this.Cancel()
-				return false
-			}
+		this._Ui(MessageKey, Model)
+		; UI can call the real cancellation path. Claim only current failure
+		; state under Critical; native cleanup and file-backed logs stay out.
+		PreviousCritical := Critical("On")
+		try {
+			Claimed := !this.Failed && this._FailureCurrent()
+			if Claimed
+				this.Failed := true
+		} finally Critical(PreviousCritical)
+		if Claimed {
 			; A missing network is no fault (maintainer report 2026-12-18): INFO.
 			LogFailure := Level == "info" ? LoggerInfo : LoggerError
 			LogFailure("LLM.managed", "Managed bootstrap failed at {1}; retained owners remain explicit.", Phase)
-			if !this.Cancelled && !A_IsSuspended && this.Epoch == _LLM_Deps_Epoch {
-				if !(this.Port is Map) && this.UiShown
-					OllamaWV_SetError(this._Message(MessageKey, Model))
-				if !this.Cancelled && !A_IsSuspended && this.Epoch == _LLM_Deps_Epoch {
-					if HasMethod(this.OnFailed, "Call")
-						_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), this.OnFailed, this.Epoch, , Level)
-					else
-						_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), , this.Epoch, , Level)
-				}
+			; The log and the window can both yield to a cancellation.
+			if this._FailureCurrent() && !(this.Port is Map) && this.UiShown
+				OllamaWV_SetError(this._Message(MessageKey, Model))
+			if this._FailureCurrent() {
+				if HasMethod(this.OnFailed, "Call")
+					_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), this.OnFailed, this.Epoch, , Level)
+				else
+					_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), , this.Epoch, , Level)
 			}
 		}
 		this.Cancel()
 		return false
+	}
+
+	; Whether a failure still has someone to tell: neither a cancelled or paused
+	; flow nor one a newer check replaced.
+	_FailureCurrent() {
+		global _LLM_Deps_Epoch
+		return !this.Cancelled && !A_IsSuspended && this.Epoch == _LLM_Deps_Epoch
 	}
 
 	_Retry(*) {
@@ -1688,7 +1664,7 @@ class OllamaManagedBootstrap {
 
 	; A message that names the model carries it in its %s.
 	_Message(Key, Model := "") {
-		return Model == "" ? t(Key) : StrReplace(t(Key), "%s", Model)
+		return StrReplace(t(Key), "%s", Model)
 	}
 
 	_Ui(Key, Model := "") {

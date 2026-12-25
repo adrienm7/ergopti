@@ -96,7 +96,7 @@ global _LLM_MIN_TOOLTIP_DURATION_SEC   := 0.05
 ; across caret movement never authorizes moving private text into another field.
 _LLM_Bridge_SameTypingSource(A, B) {
 	return A is Map && B is Map && A.Get("hwnd", 0) > 0 && A.Get("control", 0) > 0
-		&& A.Get("hwnd", 0) == B.Get("hwnd", 0) && A.Get("control", 0) == B.Get("control", 0)
+		&& A["hwnd"] == B.Get("hwnd", 0) && A["control"] == B.Get("control", 0)
 }
 
 ; RAM-only: the caller supplies the focus receipt it already needed for its
