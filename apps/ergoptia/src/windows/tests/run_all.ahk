@@ -1384,9 +1384,10 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/prediction/test_prompt_prediction.ahk
 #Include unit/ai/tooltip/test_line_style.ahk
 #Include unit/ai/actions/test_tone.ahk
-#Include unit/ai/actions/test_tone_steps_and_answers.ahk
-#Include unit/ai/actions/test_tone_step_outcomes.ahk
-#Include unit/ai/actions/test_tone_answer_outcomes.ahk
+#Include unit/ai/actions/tone/test_tone_steps_and_answers.ahk
+#Include unit/ai/actions/tone/test_tone_step_outcomes.ahk
+#Include unit/ai/actions/tone/test_tone_answer_outcomes.ahk
+#Include unit/ai/actions/tone/test_tone_step_edges.ahk
 #Include unit/ai/actions/test_vision.ahk
 #Include unit/ai/actions/test_vision_capture_custody.ahk
 #Include unit/ai/actions/test_vision_trigger_admission.ahk
