@@ -143,6 +143,18 @@ helpers.describe("layout manager bridge: which page is answered", function()
 		helpers.assert_eq(record.hidden, {})
 	end)
 
+	helpers.it("shows the page one new state once its own change ends", function()
+		local finish
+		local state, record = daemon({ page_current = CURRENT })
+		state.layout_registry.install = function(_, done) finish = done end
+		local Bridge, context = bridge(), { app_name = APP, epoch = 2 }
+		Bridge.on_message({ action = "ready" }, state, context)
+		Bridge.on_message({ action = "install", id = "a" }, state, context)
+		local before = pushed(record, "updateState")
+		finish(true)
+		helpers.assert_eq(pushed(record, "updateState") - before, 1)
+	end)
+
 	helpers.it("opens no link without xdg-open", function()
 		local state, record = daemon({ no_xdg = true })
 		local errors = errors_of(function() bridge().on_message({ action = "open_homepage", id = "a" }, state) end)
