@@ -40,8 +40,13 @@ local function shutdown()
 		for name, call in pairs(OPERATIONS) do
 			local R, deps, stage = machine({})
 			helpers.assert_eq(R.shutdown(), true)
+			local looked = 0
+			for _, port in ipairs({ "exists", "read" }) do
+				local ask = deps[port]
+				deps[port] = function(...) looked = looked + 1; return ask(...) end
+			end
 			local outcome = Stage.ask(function(done) return call(R, done, deps) end)
-			helpers.assert_eq({ outcome.dispatched, outcome.answers, #stage.runs }, { false, {}, 0 }, name)
+			helpers.assert_eq({ outcome.dispatched, outcome.answers, #stage.runs, looked }, { false, {}, 0, 0 }, name)
 		end
 		local quiet, unsupported, elsewhere = machine({ session = "tty" })
 		quiet.shutdown()
