@@ -6,6 +6,7 @@
 ; What the navigation owner holds at rest, arms at a start and takes away at a
 ; stop, and which change during a start leaves it unpublished. A private child
 ; records its timers and its wake message.
+; It needs no library, hook or layout of the machine.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

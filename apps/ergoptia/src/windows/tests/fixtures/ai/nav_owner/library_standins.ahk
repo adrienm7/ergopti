@@ -27,6 +27,8 @@ global _VendorDir := "V:\vendor"
 DllCall(Target, Args*) {
 	if Target is String {
 		switch Target {
+			; What records the functions a child enters names its file by the process.
+			case "GetCurrentProcessId": return ProcessExist()
 			case "Kernel32\LoadLibraryW":
 				_LOCH_Note("load " . Args[2])
 				return _LNLB.Module

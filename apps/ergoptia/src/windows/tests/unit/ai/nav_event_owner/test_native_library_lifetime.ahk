@@ -6,6 +6,7 @@
 ; The library of the navigation owner from its loading to its stop: when it is
 ; refused, who may call it, and which recipes its answers retire. A private
 ; child holds the owner over a recording double of the library.
+; It needs no library, hook or layout of the machine.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

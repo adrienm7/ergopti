@@ -6,6 +6,7 @@
 ; What the capture of a registration refuses: a malformed number row, a layout
 ; that changes while it is read, a step taken after that change and a frame over
 ; rows another owner still holds. A private child holds the owner alone.
+; It needs no library, hook or layout of the machine.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
