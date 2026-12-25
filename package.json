@@ -984,6 +984,8 @@
 		"test:linux-update-proof": "node ./tools/test/test-linux-update-proof.cjs",
 		"test:windows-update-proof": "node ./tools/test/test-windows-update-proof.cjs",
 		"test:linux-layout-bom-gate": "node ./tools/test/test-linux-layout-bom-gate.cjs",
+		"test:ci-jobs-install-packages": "node ./tools/test/test-ci-jobs-install-packages.cjs",
+		"test:stress-conditions": "node ./tools/test/test-stress-conditions.cjs",
 		"test:linux-layout-python-floor": "node ./tools/test/test-linux-layout-python-floor.cjs",
 		"test:windows-config-timer-custody-bound": "node ./tools/test/test-windows-config-timer-custody-bound.cjs",
 		"test:linux-literal-shared-root": "node ./tools/test/test-linux-literal-shared-root.cjs",

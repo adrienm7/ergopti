@@ -1388,6 +1388,24 @@
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-layouts.cjs"],
 			"repro": "npm run test:shortcut-layouts"
+		},
+		{
+			"id": "js-ci-jobs-install-packages",
+			"ordinal": 1001,
+			"name": "every CI job installs the npm packages its scripts load before it starts them",
+			"cmd": "node",
+			"args": ["tools/test/test-ci-jobs-install-packages.cjs"],
+			"repro": "npm run test:ci-jobs-install-packages",
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "js-stress-conditions",
+			"ordinal": 1002,
+			"name": "a stress round without network keeps its environment behind a sudo that drops it",
+			"cmd": "node",
+			"args": ["tools/test/test-stress-conditions.cjs"],
+			"repro": "npm run test:stress-conditions",
+			"platforms": ["linux", "darwin"]
 		}
 	]
 }
