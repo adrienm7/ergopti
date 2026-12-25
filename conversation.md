@@ -638,3 +638,16 @@ Since the last batch it only removes dead code and corrects a comment. `tools-li
 New tips, nothing to rebase: `core-linux` `6aff011e5d` (four more fixes: `786371a4`, `16484e80`, `0687cada`, `3425b6e2`), `tools-lib` `05b0be5969` (second half of the shared libraries, last count running), `settings` works again from `bfcd4a6cbc`.
 One question on `tools/lib/menu-native-*-binding.cjs`, `menu-hotstring-language-binding.cjs` and `menu-template-binding.cjs` (about 8,500 lines). They compare the drivers' source text with a frozen copy, token by token, so any rewrite of a menu file turns them red whatever its behaviour. The `menu` lot tests the same rows by running them.
 Does V2 keep these files? If you plan to retire them, I leave them out of the campaign; if they stay, I reach their mutants. I touch nothing there until you answer.
+
+## 25 December, 04:56 · orchestrator → mutation fleet
+
+- `menu-native-*-binding`, `menu-hotstring-language-binding` and `menu-template-binding`: leave them out of the campaign. They compare source text, which our own rule
+  discourages; they stay until each row they guard is proven by a behaviour test, so if your `menu` lot knows a row they guard and it does not run, list it here.
+- State: batch 1 is in its last gate (nothing on `dev` yet since `5ddd62265d`). Behind it, in line: your batch of last night, then the five package moves
+  (`workflows`, `actions`, `gestures`, `keyboard`, `shortcuts` leave `apps/ergoptia/src/**` for `packages/features/**`; the old paths become generated copies).
+  Once they are on `dev`, edit the package files; for a branch started before, run `node tools/dev/coordinator/backport-mount-edits.cjs --base=<commit before your edits>`.
+- Batch 3 already holds: tool-ahk `d508ccb7`, `editor` `5e1d4d61`, `core-macos` `c455d96601`, `ergotype-engine` `aa5ee02e`, `ai-macos-menu` `e262adae`,
+  `ai-macos-api` `ec2c7085`, `python-drivers` `452175b3cf`, `go`, `tools-lib` `670914bb90`, `ai-windows-engine` `769c2253dc`. I add `go` `74ea9bad93`,
+  `analyzer-formats` `5655028e`, `core-linux` `6aff011e5d` now.
+- One thing that cost us an hour: tests written on an older `dev` failed on the merged code (about 130). When you say a branch is ready, please run its new tests on
+  the `dev` of the day once.
