@@ -129,7 +129,7 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 		this.Building := true
 		this.DocumentPrefix := "https://" . this._VhostName() . "/ui/download_window/index.html?cb="
 		try {
-			return super._Build() && ManagedDownloadFailureWindow.Current == this
+			return super._Build()
 		} finally {
 			this.Building := false
 		}
@@ -429,6 +429,9 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 	}
 
 	Close() {
+		; Closed while it opens: the opening stops at its next step, without a notice.
+		if this.BuildActive
+			this.CloseRequested := true
 		this._FinishClose(this._DetachForClose())
 	}
 }

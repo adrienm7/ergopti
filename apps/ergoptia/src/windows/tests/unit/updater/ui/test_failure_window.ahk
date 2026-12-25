@@ -187,6 +187,26 @@ _UFW_BuildFailureAt(State, Browser, Step, Notices) {
 }
 _UFW_Test("a window that cannot be built leaves a notice", _UFW_BuildFailures)
 
+_UFW_ClosedWhileOpening(State, Browser) {
+	for Step in ["create", "page", "settings", "messages", "navigations", "folder", "seed", "navigate", "fill"]
+		_UFW_ClosedAt(State, Browser, Step)
+	AssertEqual(0, State["boxes"].Length)
+}
+_UFW_ClosedAt(State, Browser, Step) {
+	Closed := []
+	Browser.Asked.Length := 0
+	Browser.Hooks[Step] := () => (PostMessage(0x10, 0, 0, , ManagedDownloadFailureWindow.Current.Gui), TestTimerTurn())
+	AssertEqual(false, _UFW_Show(State, , 0, false, "download_window.window_title", () => Closed.Push(1)), Step)
+	AssertEqual(0, ManagedDownloadFailureWindow.Current, Step)
+	AssertEqual(false, WebViewHost._Instances.Has("download_window"), Step)
+	AssertEqual(1, Closed.Length, Step . ": the request learns it once")
+	AssertEqual(0, State["notices"].Length, Step . ": a user who closed the window gets no message box")
+	AssertEqual("close", Browser.Asked[Browser.Asked.Length], Step)
+	AssertEqual(Step, Browser.Asked[Browser.Asked.Length - 1], Step . ": the opening stops there")
+	AssertEqual(false, DllCall("IsWindow", "Ptr", Browser.Controller.ParentWindow, "Int"), Step . ": nothing stays on screen")
+}
+_UFW_Test("closing it while it opens ends it silently", _UFW_ClosedWhileOpening)
+
 _UFW_RetiredWhileOpening(State, Browser) {
 	Browser.Hooks["fill"] := () => State["owner"] := Map("request", "second")
 	AssertEqual(false, _UFW_Show(State), "a download that started again shows no failure")
