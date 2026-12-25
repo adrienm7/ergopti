@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.core.os_random_range_contract").register(helpers, "macOS")
+require("tests.lua.core_fs.os_random_range_contract").register(helpers, "macOS")
