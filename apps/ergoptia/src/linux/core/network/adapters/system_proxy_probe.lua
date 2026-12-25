@@ -34,7 +34,6 @@ else
 	package.path = shared_root .. "/?.lua;" .. shared_root .. "/?/init.lua;" .. package.path
 end
 local Json = require("core.text.engine.json")
-local TableUtil = require("core.text.engine.table_util")
 
 -- Resolve the installed native module only from this helper's actual source.
 -- The helper keeps its existing one-argument shared-root contract.
@@ -228,10 +227,8 @@ local function lookup(url, exclusions, pac_timeout_ms)
 	local ffi = native.ffi
 	if exclusions ~= nil then
 		if type(exclusions) ~= "table" or #exclusions > 32 then return { ok = false, error = "proxy-request-invalid" } end
-		-- A hole or a named key leaves an index without a name.
-		for index = 1, TableUtil.count(exclusions) do
-			local name = exclusions[index]
-			if type(name) ~= "string" or not name:match("^[%a_][%w_]*$") then
+		for key, name in pairs(exclusions) do
+			if type(key) ~= "number" or type(name) ~= "string" or not name:match("^[%a_][%w_]*$") then
 				return { ok = false, error = "proxy-request-invalid" }
 			end
 			assert(ffi.C.unsetenv(name) == 0) -- Raised, it is a native failure.
