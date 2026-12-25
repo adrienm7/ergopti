@@ -64,8 +64,7 @@ helpers.describe("keyboard source proof: the selected source and the enabled lis
 			scoped(knobs, function(probe)
 				local list, failure = probe.enabled_layouts()
 				helpers.assert_nil(list)
-				helpers.assert_type(failure, "string")
-				if knobs.layouts_raises then helpers.assert_contains(failure, "no layouts") end
+				helpers.assert_contains(failure, knobs.layouts_raises and "no layouts" or "hs.keycodes.layouts returned no list")
 			end)
 		end
 	end)
@@ -122,8 +121,9 @@ helpers.describe("keyboard source proof: request bounds", function()
 
 	helpers.it("requires a result callback", function()
 		scoped({}, function(probe)
-			local ok = pcall(probe.request, { source_id = ID, codes = { 1 } }, nil)
+			local ok, failure = pcall(probe.request, { source_id = ID, codes = { 1 } }, nil)
 			helpers.assert_eq(ok, false)
+			helpers.assert_contains(tostring(failure), "requires a result callback")
 		end)
 	end)
 end)
@@ -324,6 +324,7 @@ helpers.describe("keyboard source proof: sparse lists and late signals", functio
 		local request = { source_id = ID, codes = { 3, 4, 5 } }
 		local full = receipt_for(request.codes).levels
 		for index, levels in ipairs({ { full[1], nil, full[3] }, { full[1], nil, full[3], [0] = full[2] },
+			{ full[1], full[2], [7] = { text = "a", dead = false, direct = true } },
 			{ full[1], nil, full[3], [1.5] = full[2] }, { full[1], nil, full[3], x = full[2] },
 			{ full[1], full[2], { code = 5, text = "a", dead = "no", direct = false } },
 			{ full[1], full[2], { code = 5, text = "", dead = false, direct = 1 } } }) do
@@ -375,6 +376,59 @@ helpers.describe("keyboard source proof: sparse lists and late signals", functio
 			end
 			helpers.assert_eq(world.request().is_settled(), true)
 			helpers.assert_eq(world.results[1].receipt.levels[1].code, 41)
+		end)
+	end)
+end)
+
+helpers.describe("keyboard source proof: one outcome", function()
+	local answer = Json.encode(receipt_for({ 41 }))
+
+	helpers.it("ends with the launch when the task does not start", function()
+		for _, knobs in ipairs({ { start_refused = true, stops_at_once = true }, { start_raises = true, stops_at_once = true } }) do
+			scoped(knobs, function(_, world)
+				helpers.assert_eq(world.request().is_settled(), true)
+				helpers.assert_eq(world.results, { { reason = "launch_failed" } })
+			end)
+		end
+	end)
+
+	helpers.it("waits for an answered task to end by itself", function()
+		scoped({}, function(_, world)
+			world.request()
+			world.complete(answer)
+			helpers.assert_eq({ world.stops, #world.results }, { 0, 0 })
+			world.task_settles()
+			helpers.assert_eq(world.results[1].receipt.levels[1].code, 41)
+			helpers.assert_eq(world.stops, 0)
+		end)
+	end)
+
+	helpers.it("keeps the first receipt of a task that answers twice", function()
+		scoped({}, function(_, world)
+			world.request()
+			local second = receipt_for({ 41 })
+			second.keyboard_type = 41
+			world.complete(answer)
+			world.complete(Json.encode(second))
+			world.task_settles()
+			helpers.assert_eq({ #world.results, world.results[1].receipt.keyboard_type }, { 1, 40 })
+		end)
+	end)
+
+	helpers.it("logs how each proof ended, and a deadline it could not cancel", function()
+		scoped({}, function(_, world)
+			world.request()
+			world.finish(answer)
+			helpers.assert_eq({ world.logged, world.errors }, { { start = 1, success = 1 }, 0 })
+		end)
+		scoped({ stops_at_once = true }, function(_, world)
+			world.request().cancel()
+			helpers.assert_eq({ world.logged, world.errors }, { { start = 1, warn = 1 }, 0 })
+		end)
+		scoped({ cancel_refused = true }, function(_, world)
+			world.request()
+			world.finish(answer)
+			helpers.assert_eq(world.errors, 2, "the deadline stayed armed at the answer and at the end of the task")
 		end)
 	end)
 end)
