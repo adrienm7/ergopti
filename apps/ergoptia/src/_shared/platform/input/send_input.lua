@@ -39,8 +39,7 @@ end
 
 --- Splits UTF-8 text into code points.
 --- @param text string
---- @return table|nil Array of { char = string, code = integer }, or nil when
----   the text is not valid UTF-8.
+--- @return table|nil Array of code points, or nil when the text is not valid UTF-8.
 local function code_points(text)
 	local out = {}
 	local i, n = 1, #text
@@ -53,10 +52,9 @@ local function code_points(text)
 			width, code = 2, b - 0xC0
 		elseif b >= 0xE0 and b <= 0xEF then
 			width, code = 3, b - 0xE0
-		elseif b >= 0xF0 and b <= 0xF4 then
-			width, code = 4, b - 0xF0
 		else
-			return nil
+			-- Any other lead byte decodes outside the four-byte range checked below
+			width, code = 4, b - 0xF0
 		end
 		if i + width - 1 > n then return nil end
 		for j = i + 1, i + width - 1 do
@@ -69,7 +67,7 @@ local function code_points(text)
 			or (width == 4 and (code < 0x10000 or code > 0x10FFFF)) then
 			return nil
 		end
-		out[#out + 1] = { char = text:sub(i, i + width - 1), code = code }
+		out[#out + 1] = code
 		i = i + width
 	end
 	return out
@@ -140,7 +138,6 @@ local function read_output_group(inner, vocabulary)
 	local count = tonumber(repeats)
 	if count > vocabulary.output_key_max_repeat then return nil end
 	local entry = find_entry(vocabulary.keys, ascii_lower(name))
-	if not entry then return nil end
 	return nil, entry, count
 end
 
@@ -231,8 +228,8 @@ function M.parse_text(value, vocabulary)
 	if type(value) ~= "string" then return nil end
 	local points = code_points(value)
 	if not points or #points == 0 or #points > vocabulary.text_max_code_points then return nil end
-	for _, point in ipairs(points) do
-		if is_control(point.code) then return nil end
+	for _, code in ipairs(points) do
+		if is_control(code) then return nil end
 	end
 	return { text = value, canonical = value }
 end
@@ -246,11 +243,10 @@ function M.parse_key(value, vocabulary, lower_letter)
 	require_vocabulary(vocabulary)
 	if type(value) ~= "string" then return nil end
 	local wanted = trim(value)
-	if wanted == "" then return nil end
 	local entry = find_entry(vocabulary.keys, ascii_lower(wanted))
 	if entry then return { named = entry.id, canonical = entry.id } end
 	local points = code_points(wanted)
-	if not points or #points ~= 1 or is_control(points[1].code) then return nil end
+	if not points or #points ~= 1 or is_control(points[1]) then return nil end
 	local char = lower_letter and ascii_lower(wanted) or wanted
 	return { char = char, canonical = char }
 end
@@ -263,9 +259,8 @@ function M.parse_shortcut(value, vocabulary)
 	require_vocabulary(vocabulary)
 	if type(value) ~= "string" then return nil end
 	local wanted = trim(value)
-	if wanted == "" then return nil end
 	local key_token, mod_part
-	if #wanted >= 2 and wanted:sub(-2) == "++" then
+	if wanted:sub(-2) == "++" then
 		key_token, mod_part = "+", wanted:sub(1, -3)
 	else
 		mod_part, key_token = wanted:match("^(.*)%+([^+]*)$")

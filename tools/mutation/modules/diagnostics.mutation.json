@@ -1880,6 +1880,41 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "With hc still nil the next test refuses whatever ok_hc says."
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/send_input.lua",
+			"source": "if b < 0x80 then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A bare 0x80 then reads as the C1 control U+0080, which every caller refuses like invalid UTF-8."
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/send_input.lua",
+			"source": "if b < 0x80 then",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "A bare 0x80 then reads as the C1 control U+0080, which every caller refuses like invalid UTF-8."
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/send_input.lua",
+			"source": "if code < 0x80 then return string.char(code) end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "U+0080 is a control, refused before anything is encoded."
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/send_input.lua",
+			"source": "if code < 0x80 then return string.char(code) end",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "U+0080 is a control, refused before anything is encoded."
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/send_input.lua",
+			"source": "local close = value:find(\"}\", index, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A closing brace is no pattern character, so both finds answer alike."
 		}
 	]
 }
