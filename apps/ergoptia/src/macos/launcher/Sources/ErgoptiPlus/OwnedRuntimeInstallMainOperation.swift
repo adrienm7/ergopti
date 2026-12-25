@@ -39,6 +39,36 @@ enum OwnedRuntimeInstallMainOperation {
 		var requestKind: String { helperKind + "_REQUEST" }
 		var logName: String { self == .install ? "owned runtime install" : "owned runtime service repair" }
 	}
+	/// What this role asks of the system, and where it answers. The defaults are the launcher on a real Mac.
+	struct System {
+		var surroundings = OwnedRuntimePublisherIdentity.Surroundings()
+		var helper: () -> Result<URL, OwnedRuntimeDownloadedHelper.Refusal> = { OwnedRuntimeDownloadedHelper.current() }
+		var driverPackage: () -> OwnedRuntimeDownloadedHelper.DriverPackage? = { OwnedRuntimeDownloadedHelper.currentDriverPackage() }
+		var daemonInstalled: () -> Bool = { OwnedRuntimeVirtualHIDProvisionOwner.daemonInstalled() }
+		var staleRuntimeProgram: () -> String = { OwnedRuntimeUninstall.staleRuntimeProgram() }
+		/// The code at this place: whole, or its slice for one architecture.
+		var code: (URL, String?) -> SecStaticCode? = { place, architecture in
+			let attributes = architecture.map { [kSecCodeAttributeArchitecture as String: $0] } ?? [:]
+			var code: SecStaticCode?
+			return SecStaticCodeCreateWithPathAndAttributes(place as CFURL, [], attributes as CFDictionary, &code) == errSecSuccess ? code : nil
+		}
+		/// What runs this AppleScript, whose administrator prompt it opens; nil when it could not be compiled.
+		var prompt: (String) -> (() -> (output: String, error: NSDictionary?))? = { source in
+			guard let script = NSAppleScript(source: source) else { return nil }
+			return {
+				var error: NSDictionary?
+				let output = script.executeAndReturnError(&error)
+				return (output.stringValue ?? "", error)
+			}
+		}
+		var write: (Data) throws -> Void = { try FileHandle.standardOutput.write(contentsOf: $0) }
+		var log: (String) -> Void = { LauncherLog.write($0) }
+	}
+	/// Why a request stops before the administrator prompt: its closed token, and one sentence for the log.
+	private struct Refusal: Error {
+		let reason: String, explanation: String
+		init(_ reason: String, _ explanation: String) { self.reason = reason; self.explanation = explanation }
+	}
 	static let flag = "--request-owned-runtime-install"
 	static let repairFlag = "--request-owned-runtime-repair"
 	/// The helper's two closed result values (OwnedRuntimeIdleServiceEntry.Result).
@@ -57,19 +87,17 @@ enum OwnedRuntimeInstallMainOperation {
 	/// requirement language compares the 20-byte truncated hash, and `codesign --all-architectures` checks every
 	/// slice: the full SHA-256 of the host slice alone matched neither, so the administrator shell refused every
 	/// install with status 1 (field report 2026-11-05).
-	/// - Parameter helper: The helper bundle.
+	/// - Parameters:
+	///   - helper: The helper bundle.
+	///   - system: The system's answers.
 	/// - Returns: One 20-byte hash per slice present, or nil when a present slice reports none or two collide.
-	static func sliceCodeHashes(_ helper: URL) -> [Data]? {
+	static func sliceCodeHashes(_ helper: URL, system: System = System()) -> [Data]? {
 		var hashes: [Data] = []
 		for architecture in ["arm64", "x86_64"] {
-			var code: SecStaticCode?
-			let attributes = [kSecCodeAttributeArchitecture as String: architecture] as CFDictionary
 			// An architecture the universal file does not carry has no slice to admit.
-			guard SecStaticCodeCreateWithPathAndAttributes(helper as CFURL, [], attributes, &code) == errSecSuccess,
-				let code else { continue }
-			var information: CFDictionary?
-			guard SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &information) == errSecSuccess,
-				let unique = (information as? [String: Any])?[kSecCodeInfoUnique as String] as? Data, unique.count == 20 else { return nil }
+			guard let code = system.code(helper, architecture) else { continue }
+			let (copied, information) = system.surroundings.system.information(code)
+			guard copied == errSecSuccess, let unique = information?[kSecCodeInfoUnique as String] as? Data, unique.count == 20 else { return nil }
 			hashes.append(unique)
 		}
 		return hashes.isEmpty || Set(hashes).count != hashes.count ? nil : hashes
@@ -126,13 +154,9 @@ enum OwnedRuntimeInstallMainOperation {
 	}
 
 	/// Writes the one answer line, then returns the exit status.
-	private static func answer(_ line: String, _ status: Int32) -> Int32 {
-		do { try FileHandle.standardOutput.write(contentsOf: Data((line + "\n").utf8)) } catch { return 75 }
+	private static func answer(_ line: String, _ status: Int32, _ system: System) -> Int32 {
+		do { try system.write(Data((line + "\n").utf8)) } catch { return 75 }
 		return status
-	}
-	private static func refuse(_ reason: String, _ explanation: String, mode: Mode = .install) -> Int32 {
-		LauncherLog.write("\(mode.logName): refused (\(reason)): \(explanation).")
-		return answer(mode.requestKind + "|1|refused|" + reason, 77)
 	}
 	private static func hex(_ bytes: some Sequence<UInt8>) -> String { bytes.map { String(format: "%02x", $0) }.joined() }
 
@@ -156,85 +180,93 @@ enum OwnedRuntimeInstallMainOperation {
 	}
 
 	/// Deliberate signed Main CLI request, off the main thread (the AppleScript prompt runs here).
-	static func run(arguments: [String]) -> Int32 {
-		guard let mode = Self.mode(arguments: arguments), !Thread.isMainThread, getuid() != 0, getuid() == geteuid() else { return 64 }
-		func refuse(_ reason: String, _ explanation: String) -> Int32 { Self.refuse(reason, explanation, mode: mode) }
+	static func run(arguments: [String], system: System = System()) -> Int32 {
+		let users = system.surroundings.users()
+		guard let mode = Self.mode(arguments: arguments), !Thread.isMainThread, users.real != 0, users.real == users.effective else { return 64 }
+		let prompt: () -> (output: String, error: NSDictionary?)
+		do {
+			let program = try administratorProgram(mode, system)
+			let script = "do shell script "
+				+ OwnedVirtualHIDDaemonReportMainOperation.appleQuote("/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/sh -c "
+					+ OwnedVirtualHIDDaemonReportMainOperation.quote(program)) + " with administrator privileges"
+			guard let compiled = system.prompt(script) else {
+				throw Refusal("administrator_prompt_unavailable", "the administrator prompt's AppleScript could not be compiled")
+			}
+			prompt = compiled
+		} catch {
+			let refusal = error as? Refusal ?? Refusal("helper_unreadable", "the downloaded installer helper could not be read and verified")
+			system.log("\(mode.logName): refused (\(refusal.reason)): \(refusal.explanation).")
+			return answer(mode.requestKind + "|1|refused|" + refusal.reason, 77, system)
+		}
+		system.log("\(mode.logName): asking for the administrator prompt.")
+		let prompted = prompt()
+		let outcome = Self.outcome(error: prompted.error, output: prompted.output, mode: mode)
+		system.log("\(mode.logName): \(outcome.log).")
+		return answer(outcome.line, outcome.status, system)
+	}
+	/// The whole program of the administrator shell, once this launcher and the downloaded helper are admitted.
+	private static func administratorProgram(_ mode: Mode, _ system: System) throws -> String {
 		// One token per guard (OwnedRuntimePublisherRefusal): field report 2026-12-20 read `launcher_unsigned` for a
 		// CI-signed app whose folder above was refused, so nothing said what to fix.
 		let publisher: OwnedRuntimePublisherIdentity
-		switch OwnedRuntimePublisherIdentity.acquireLauncher() {
+		switch OwnedRuntimePublisherIdentity.acquireLauncher(in: system.surroundings) {
 		case .success(let acquired): publisher = acquired
-		case .failure(let refusal): return refuse(refusal.token, refusal.explanation)
+		case .failure(let refusal): throw Refusal(refusal.token, refusal.explanation)
 		}
 		defer { _ = publisher.retire() }
 		let helper: URL
-		switch OwnedRuntimeDownloadedHelper.current() {
+		switch system.helper() {
 		case .success(let located): helper = located
-		case .failure(let refusal): return refuse(refusal.rawValue, refusal.explanation)
+		case .failure(let refusal): throw Refusal(refusal.rawValue, refusal.explanation)
 		}
-		// pqrs' driver package, when no pqrs daemon is installed yet: the Lua install port downloaded and
-		// verified it (runtime_vhid_update.lua fetch), and this same shell checks it again before the helper.
-		// A service repair installs no package: without the daemon there is no job to repair.
-		var driverStep = ""
-		if mode == .repair && !OwnedRuntimeVirtualHIDProvisionOwner.daemonInstalled() {
-			return refuse("driver_absent", "no VirtualHIDDevice daemon is installed, so the first install must run instead")
-		}
-		if mode == .install && !OwnedRuntimeVirtualHIDProvisionOwner.daemonInstalled() {
-			guard let package = OwnedRuntimeDownloadedHelper.currentDriverPackage() else {
-				return refuse("driver_package_absent", "no verified VirtualHIDDevice package is kept for the driver install")
-			}
-			driverStep = Self.driverProgram(package)
-		}
-		let staleStep = mode == .install ? OwnedRuntimeUninstall.staleRuntimeProgram() : ""
-		let program: String
-		do {
-			let source = try OwnedRuntimeInstallTree(root: helper, protected: false)
-			defer { _ = source.releaseOwnedDescriptors() }
-			// One refusal per cause: a single "helper_signature" for all three left an
-			// install refused on a signed release with nothing to tell them apart
-			// (field report 2026-11-05, issue #106).
-			var code: SecStaticCode?
-			guard SecStaticCodeCreateWithPath(helper as CFURL, [], &code) == errSecSuccess, let code,
-				let fields = OwnedRuntimePublisherSignature.information(code, role: .installer),
-				let certificates = fields[kSecCodeInfoCertificates as String] as? [SecCertificate],
-				let certificate = certificates.first else {
-				return refuse("helper_signature_invalid",
-					"the downloaded installer helper fails its strict signature check or is not Ergopti's installer")
-			}
-			guard SecCertificateCopyData(certificate) as Data == publisher.leaf else {
-				return refuse("helper_signature", "the downloaded installer helper is not signed with this launcher's certificate")
-			}
-			guard OwnedRuntimePublisherSignature.codeDirectoryHashes(fields) != nil, let slices = sliceCodeHashes(helper) else {
-				return refuse("helper_code_hashes", "the downloaded installer helper's code hashes could not be read")
-			}
-			let bytes = try Data(contentsOf: helper.appendingPathComponent(installerExecutable))
-			guard OwnedRuntimeInstallOwner.systemClosedExecutableForInstaller(bytes) else {
-				return refuse("helper_executable", "the downloaded installer helper links outside the system libraries")
-			}
-			try source.verify()
-			let stage = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/.runtime-installer-" + UUID().uuidString + "/Helper.app")
-			let requirement = stagedRequirement(leaf: publisher.leaf, slices: slices)
-			program = OwnedVirtualHIDDaemonReportMainOperation.stagedHelperProgram(source: helper.path, stage: stage,
-				requirement: requirement, digest: hex(SHA256.hash(data: bytes))) { executable in
-				driverStep + staleStep + helperTransaction(executable, mode: mode, stage: stage.deletingLastPathComponent().path)
-			}
-		} catch {
-			return refuse("helper_unreadable", "the downloaded installer helper could not be read and verified")
+		let driverStep = try Self.driverStep(mode, system)
+		let staleStep = mode == .install ? system.staleRuntimeProgram() : ""
+		let source = try OwnedRuntimeInstallTree(root: helper, protected: false)
+		defer { _ = source.releaseOwnedDescriptors() }
+		let (slices, bytes) = try admittedHelper(helper, leaf: publisher.leaf, system)
+		try source.verify()
+		let stage = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/.runtime-installer-" + UUID().uuidString + "/Helper.app")
+		let program = OwnedVirtualHIDDaemonReportMainOperation.stagedHelperProgram(source: helper.path, stage: stage,
+			requirement: stagedRequirement(leaf: publisher.leaf, slices: slices), digest: hex(SHA256.hash(data: bytes))) { executable in
+			driverStep + staleStep + helperTransaction(executable, mode: mode, stage: stage.deletingLastPathComponent().path)
 		}
 		if let refusal = publisher.currentRefusal() {
-			return refuse(refusal.token, refusal.explanation + ", before the administrator prompt")
+			throw Refusal(refusal.token, refusal.explanation + ", before the administrator prompt")
 		}
-		guard let script = NSAppleScript(source: "do shell script "
-			+ OwnedVirtualHIDDaemonReportMainOperation.appleQuote("/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/sh -c "
-				+ OwnedVirtualHIDDaemonReportMainOperation.quote(program)) + " with administrator privileges") else {
-			return refuse("administrator_prompt_unavailable", "the administrator prompt's AppleScript could not be compiled")
+		return program
+	}
+	/// pqrs' driver package, when no pqrs daemon is installed yet: the Lua install port downloaded and
+	/// verified it (runtime_vhid_update.lua fetch), and this same shell checks it again before the helper.
+	/// A service repair installs no package: without the daemon there is no job to repair.
+	private static func driverStep(_ mode: Mode, _ system: System) throws -> String {
+		guard !system.daemonInstalled() else { return "" }
+		guard mode == .install else { throw Refusal("driver_absent", "no VirtualHIDDevice daemon is installed, so the first install must run instead") }
+		guard let package = system.driverPackage() else {
+			throw Refusal("driver_package_absent", "no verified VirtualHIDDevice package is kept for the driver install")
 		}
-		LauncherLog.write("\(mode.logName): asking for the administrator prompt.")
-		var error: NSDictionary?
-		let output = script.executeAndReturnError(&error)
-		let outcome = Self.outcome(error: error, output: output.stringValue ?? "", mode: mode)
-		LauncherLog.write("\(mode.logName): \(outcome.log).")
-		return answer(outcome.line, outcome.status)
+		return driverProgram(package)
+	}
+	/// The slices and the bytes of the downloaded helper, when this launcher's certificate signed it.
+	/// One refusal per cause: a single "helper_signature" for all three left an install refused on a signed
+	/// release with nothing to tell them apart (field report 2026-11-05, issue #106).
+	private static func admittedHelper(_ helper: URL, leaf: Data, _ system: System) throws -> (slices: [Data], bytes: Data) {
+		let signatures = system.surroundings.system
+		guard let code = system.code(helper, nil),
+			case .success(let fields) = OwnedRuntimePublisherSignature.inspect(code, role: .installer, system: signatures),
+			let certificate = signatures.certificate(fields) else {
+			throw Refusal("helper_signature_invalid", "the downloaded installer helper fails its strict signature check or is not Ergopti's installer")
+		}
+		guard certificate == leaf else {
+			throw Refusal("helper_signature", "the downloaded installer helper is not signed with this launcher's certificate")
+		}
+		guard OwnedRuntimePublisherSignature.codeDirectoryHashes(fields) != nil, let slices = sliceCodeHashes(helper, system: system) else {
+			throw Refusal("helper_code_hashes", "the downloaded installer helper's code hashes could not be read")
+		}
+		let bytes = try Data(contentsOf: helper.appendingPathComponent(installerExecutable))
+		guard OwnedRuntimeInstallOwner.systemClosedExecutableForInstaller(bytes) else {
+			throw Refusal("helper_executable", "the downloaded installer helper links outside the system libraries")
+		}
+		return (slices, bytes)
 	}
 
 	/// The staged helper's run inside the administrator shell, and what the shell says and removes after it.

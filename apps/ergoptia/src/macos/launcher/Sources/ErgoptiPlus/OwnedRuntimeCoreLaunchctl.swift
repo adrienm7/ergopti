@@ -9,7 +9,12 @@ import Security
 enum OwnedRuntimeCoreLaunchctl {
 	struct Observation { let status: Int32, bytes: Data }
 	private struct ChildObservation { let status: Int32, bytes: Data, timedOut: Bool }
-	static func run(arguments: [String]) throws -> Observation {
+	/// The program that runs the commands. Only a test names another one.
+	struct Program {
+		var path = "/bin/launchctl", timeout: TimeInterval = 3, protected = true
+		var admission: (String, Int32) throws -> Void = { try systemCode(path: $0, descriptor: $1) }
+	}
+	static func run(arguments: [String], by program: Program = Program()) throws -> Observation {
 		// Each label is spelled through the generated enum, so the stock-process isolation gate folds it.
 		guard arguments == ["print", "system/\(Identifiers.ServiceLabels.macosCore)"]
 			|| arguments == ["bootout", "system/\(Identifiers.ServiceLabels.macosCore)"]
@@ -17,7 +22,7 @@ enum OwnedRuntimeCoreLaunchctl {
 			|| arguments == ["kickstart", "system/\(Identifiers.ServiceLabels.macosCore)"]
 			|| arguments == ["print", "system/\(Identifiers.ServiceLabels.macosVirtualHid)"]
 			|| arguments == ["bootstrap", "system", "/Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosVirtualHid).plist"] else { throw OwnedRuntimeInstallFailure.traced(.source) }
-		let result = try child(path: "/bin/launchctl", arguments: arguments, timeout: 3)
+		let result = try child(path: program.path, arguments: arguments, timeout: program.timeout, protected: program.protected, admission: program.admission)
 		guard !result.timedOut else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
 		return Observation(status: result.status, bytes: result.bytes)
 	}
@@ -37,14 +42,19 @@ enum OwnedRuntimeCoreLaunchctl {
 			output.append(value)
 		}; output.append(nil); return output
 	}
-	private static func systemCode(path: String, descriptor: Int32) throws {
-		var held = stat(), named = stat(), code: SecStaticCode?, requirement: SecRequirement?
+	/// Whether Apple signed every slice of this program.
+	private static func signedByApple(_ path: String) -> Bool {
+		var code: SecStaticCode?, requirement: SecRequirement?
+		guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: path) as CFURL, [], &code) == errSecSuccess, let code,
+			SecRequirementCreateWithString("anchor apple" as CFString, [], &requirement) == errSecSuccess, let requirement else { return false }
+		return SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures), requirement) == errSecSuccess
+	}
+	/// Refuses a program that is not the system's: this open file under its own name, its owner's alone, signed by Apple.
+	static func systemCode(path: String, descriptor: Int32, owner: uid_t = 0, signed: (String) -> Bool = { signedByApple($0) }) throws {
+		var held = stat(), named = stat()
 		guard fstat(descriptor, &held) == 0, lstat(path, &named) == 0,
-			held.st_dev == named.st_dev, held.st_ino == named.st_ino, held.st_uid == 0,
-			held.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG), held.st_mode & 0o6022 == 0,
-			SecStaticCodeCreateWithPath(URL(fileURLWithPath: path) as CFURL, [], &code) == errSecSuccess, let code,
-			SecRequirementCreateWithString("anchor apple" as CFString, [], &requirement) == errSecSuccess, let requirement,
-			SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures), requirement) == errSecSuccess else {
+			held.st_dev == named.st_dev, held.st_ino == named.st_ino, held.st_uid == owner,
+			held.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG), held.st_mode & 0o6022 == 0, signed(path) else {
 			throw OwnedRuntimeInstallFailure.traced(.signature)
 		}
 		errno = 0
@@ -156,28 +166,6 @@ enum OwnedRuntimeCoreLaunchctl {
 		admission: (String, Int32) throws -> Void = { _, _ in }) throws -> (status: Int32, bytes: Data, timedOut: Bool) {
 		let observed = try child(path: path, arguments: arguments, timeout: timeout, protected: false, admission: admission)
 		return (observed.status, observed.bytes, observed.timedOut)
-	}
-
-	static func fixtureUnrelatedDescriptorWasClosed() throws -> Bool {
-		let source = open("/dev/null", O_RDONLY)
-		guard source >= 0 else { throw OwnedRuntimeInstallFailure.traced(.source) }; defer { Darwin.close(source) }
-		let inherited = fcntl(source, F_DUPFD, 196)
-		guard inherited >= 196 else { throw OwnedRuntimeInstallFailure.traced(.source) }; defer { Darwin.close(inherited) }
-		let flags = fcntl(inherited, F_GETFD)
-		guard flags >= 0, flags & FD_CLOEXEC == 0 else { throw OwnedRuntimeInstallFailure.traced(.source) }
-		let observed = try child(path: "/bin/sh", arguments: ["-c", "test ! -e /dev/fd/" + String(inherited)], timeout: 1)
-		return observed.status == 0 && !observed.timedOut
-	}
-
-	/// Actual native child probes grant no launchd, Core PID or production principal capability.
-	static func fixtureEcho() throws -> Observation {
-		let result = try child(path: "/bin/echo", arguments: ["owned-child"], timeout: 3)
-		guard !result.timedOut else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
-		return Observation(status: result.status, bytes: result.bytes)
-	}
-	static func fixtureTimeoutWasReaped() throws -> Bool {
-		let result = try child(path: "/bin/sleep", arguments: ["10"], timeout: 0.1)
-		return result.timedOut
 	}
 	#endif
 }
