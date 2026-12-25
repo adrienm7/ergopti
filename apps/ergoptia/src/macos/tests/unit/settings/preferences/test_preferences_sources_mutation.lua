@@ -4,8 +4,8 @@
 --- MODULE: Preferences Source Ownership
 --- DESCRIPTION:
 --- What the preferences owner knows about the bytes of config.toml: how a load
---- classifies them, what a read-only view answers and which paths the state
---- takes.
+--- classifies them, what a read-only view answers,
+--- gate reads from them and which paths the state takes.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -13,7 +13,7 @@ local Fixture = require("tests.support.settings.preferences_mutation_fixture")
 
 local PATH = Fixture.PATH
 local OTHER = "/virtual/preferences_mutation/other.toml"
-local OFF, ON = "[metrics]\nnever_clear = false\n", "[metrics]\nnever_clear = true\n"
+local OFF, ON = "[llm]\nenabled = false\n", "[llm]\nenabled = true\n"
 
 helpers.describe("loading a configuration file", function()
 	helpers.it("classifies an absent file as the defaults", function()
@@ -28,7 +28,7 @@ helpers.describe("loading a configuration file", function()
 
 	helpers.it("keeps the exact bytes of a file it decoded", function()
 		Fixture.with(OFF, function(preferences)
-			helpers.assert_eq({ preferences.load(PATH) }, { { keystats_never_clear = false }, "ok" })
+			helpers.assert_eq({ preferences.load(PATH) }, { { llm_enabled = false }, "ok" })
 			helpers.assert_eq(preferences.source_snapshot(PATH), { status = "ok", content = OFF })
 			helpers.assert_eq(preferences.source_snapshot(OTHER), nil)
 		end)
@@ -129,7 +129,7 @@ helpers.describe("the read-only view of the configuration", function()
 
 	helpers.it("answers the values with their exact source and adopts nothing", function()
 		Fixture.with(ON, function(preferences, run)
-			helpers.assert_eq({ preferences.current_view(PATH) }, { { keystats_never_clear = true }, { status = "ok", content = ON } })
+			helpers.assert_eq({ preferences.current_view(PATH) }, { { llm_enabled = true }, { status = "ok", content = ON } })
 			helpers.assert_eq(preferences.source_snapshot(PATH), nil)
 			run.disk[PATH] = nil
 			helpers.assert_eq({ preferences.current_view(PATH) }, { {}, { status = "absent" } })

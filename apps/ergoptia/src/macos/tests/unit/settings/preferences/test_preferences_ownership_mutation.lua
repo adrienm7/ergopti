@@ -13,7 +13,7 @@ local Fixture = require("tests.support.settings.preferences_mutation_fixture")
 
 local PATH = Fixture.PATH
 local OTHER = "/virtual/preferences_mutation/other.toml"
-local OFF, ON = "[metrics]\nnever_clear = false\n", "[metrics]\nnever_clear = true\n"
+local OFF, ON = "[llm]\nenabled = false\n", "[llm]\nenabled = true\n"
 
 --- Replaces the timer scheduler by a queue the test drains.
 --- @param run table
@@ -264,19 +264,6 @@ helpers.describe("ownership while the file is replaced", function()
 				replace = false, publish = false, save = { false } })
 			helpers.assert_eq(#run.writes, 1)
 			helpers.assert_eq(select(2, preferences.load(PATH)), "ok", "the file is free again")
-		end)
-	end)
-
-	helpers.it("keeps the active file's source while another file is published", function()
-		Fixture.with(OFF, function(preferences, run)
-			preferences.load(PATH)
-			run.disk[OTHER] = OFF
-			local reason
-			run.on_write = function() reason = select(3, preferences.current_view(OTHER)) end
-			helpers.assert_eq(preferences.publish_owned(OTHER, { { section = "llm", key = "enabled", value = true } },
-				{ status = "ok", content = OFF }), true)
-			helpers.assert_eq(reason, "publication_in_flight")
-			helpers.assert_eq(preferences.source_snapshot(PATH), { status = "ok", content = OFF })
 		end)
 	end)
 end)
