@@ -192,3 +192,21 @@ _ENR_Adapters() {
 		AssertTrue(Listed.Has(Id), Id)
 }
 Test("error net: the snapshot lists every adapter it could verify (error-net-adapters)", _ENR_Adapters)
+
+_ENR_HeldAltGr() {
+	Output := A_Temp . "\error-net-snapshot-" . A_TickCount . "-" . Random(1000, 9999) . ".txt"
+	Script := A_LineFile . "\..\..\..\..\fixtures\error_net_snapshot_child.ahk"
+	Pid := 0
+	try {
+		Run(Chr(34) . A_AhkPath . Chr(34) . " /ErrorStdOut " . Chr(34) . Script . Chr(34) . " "
+			. Chr(34) . Output . Chr(34), A_Temp, "Hide", &Pid)
+		AssertEqual(0, ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000), "the child ends")
+		AssertEqual("SC138", FileRead(Output, "UTF-8"), "the held AltGr key of the layout is reported")
+	} finally {
+		if ProcessExist(Pid)
+			ProcessClose(Pid)
+		if FileExist(Output)
+			FileDelete(Output)
+	}
+}
+Test("error net: the cheap snapshot reports a held AltGr key of the layout (error-net-held-altgr)", _ENR_HeldAltGr)

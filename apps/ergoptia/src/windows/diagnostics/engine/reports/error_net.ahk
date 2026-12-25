@@ -409,7 +409,13 @@ _CrashReport_CheapSnapshot(Exc) {
 	try ActiveWindowTitle := WinGetTitle("A")
 	try ActiveWindowProcess := WinGetProcessName("A")
 	StuckMods := []
-	for _, ModKey in ["LControl", "RControl", "LShift", "RShift", "LAlt", "RAlt", "LWin", "RWin"] {
+	ModKeys := ["LControl", "RControl", "LShift", "RShift", "LAlt", "RAlt", "LWin", "RWin"]
+	; A Kana-style layout holds AltGr on SC138, not on RAlt
+	try {
+		if (KS_AltGrKeyName() != "RAlt")
+			ModKeys.Push(KS_AltGrKeyName())
+	}
+	for _, ModKey in ModKeys {
 		try {
 			if GetKeyState(ModKey, "P")
 				StuckMods.Push(ModKey)
