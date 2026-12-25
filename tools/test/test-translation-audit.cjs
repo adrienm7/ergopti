@@ -158,7 +158,10 @@ try {
 		.split(' ')
 		.map((folder) => [`ignored.${folder}`, tool(`${folder}/a.py`)]);
 	// The application's other folders are not driver sources.
-	ignored.push(['ignored.beside', path.join(repoPaths.abs('ergoptia'), 'aside', 'a.py')]);
+	ignored.push([
+		'ignored.beside',
+		path.join(path.dirname(path.dirname(appPath('_shared'))), 'aside', 'a.py')
+	]);
 	const planted = [...named, ...ignored];
 	plantCheckout(Object.fromEntries(planted.map(([key]) => [key, 'text'])));
 	for (const [key, file] of planted) plant(file, `"${key}"`);
