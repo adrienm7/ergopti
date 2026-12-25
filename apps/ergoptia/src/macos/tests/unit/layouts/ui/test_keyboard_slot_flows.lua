@@ -86,7 +86,7 @@ helpers.describe("keyboard slot menu: the pickers", function()
 			world.bound.secondary_a, world.bound.secondary_b = "lookup", "lookup"
 			local rows = ui.provide_rows(Ports.context(world), nil)
 			rows[1].items[#rows[1].items].action()
-			helpers.assert_eq(#world.pickers, 0)
+			helpers.assert_eq({ #world.pickers, world.warnings }, { 0, 1 })
 		end)
 	end)
 end)
@@ -184,7 +184,7 @@ helpers.describe("keyboard slot menu: the input-source warning", function()
 			helpers.assert_eq({ dialog[3], dialog[4], dialog[5] },
 				{ i18n.get("button.open_settings"), i18n.get("button.ok"), "warning" })
 			helpers.assert_eq(world.opened, { "prefs:url" })
-			helpers.assert_eq(world.errors, 0)
+			helpers.assert_eq({ world.errors, world.warnings }, { 0, 1 })
 		end)
 	end)
 

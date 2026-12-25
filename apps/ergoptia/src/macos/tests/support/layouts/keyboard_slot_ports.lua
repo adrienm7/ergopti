@@ -61,12 +61,13 @@ local function facade(world)
 	}
 end
 
---- Counts logged errors in `world.errors` and keeps deferred work in
+--- Counts logged errors and warnings in `world.errors` and `world.warnings` and keeps deferred work in
 --- `world.deferred`, for every suite of a keyboard menu.
 --- @param world table
 function M.install_recorders(world)
 	local logger = helpers.make_logger_stub()
 	logger.error = function() world.errors = world.errors + 1 end
+	logger.warn = function() world.warnings = (world.warnings or 0) + 1 end
 	package.loaded["core.logger.engine.logger"] = logger
 	package.loaded["core.timing.engine.deferred_work"] = { after = function(delay, run, name)
 		world.deferred[#world.deferred + 1] = { delay = delay, run = run, name = name }
@@ -129,7 +130,7 @@ end
 --- @param run function run(ui, world)
 function M.with_menu(run)
 	helpers.with_stub_scope(NAMES, function()
-		local world = { bound = {}, writes = {}, errors = 0, deferred = {}, dialogs = {}, opened = {},
+		local world = { bound = {}, writes = {}, errors = 0, warnings = 0, deferred = {}, dialogs = {}, opened = {},
 			checked = {}, conflicts = {}, pickers = {}, redraws = 0, clicked = "ok" }
 		install(world)
 		run(require("layouts.ui.menu.keyboard_slots"), world)

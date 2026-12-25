@@ -128,6 +128,7 @@ helpers.describe("layout submenu: group builders", function()
 		with_menu(nil, function(world)
 			build(world)
 			helpers.assert_eq(world.builders.layout_emulated_rows(), { items = { "converted", "layout_emulated_rows_group" } })
+			helpers.assert_eq(world.categories, { layout_menu = "Layout", layout_emulated_rows_group = "Layout" })
 			world.unconvertible = true
 			helpers.assert_nil(world.builders.layout_emulated_rows())
 			helpers.assert_eq(world.errors, 1)

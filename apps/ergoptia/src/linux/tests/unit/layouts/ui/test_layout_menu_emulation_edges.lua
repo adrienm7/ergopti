@@ -138,6 +138,7 @@ helpers.describe("layout submenu: number row ordering", function()
 				helpers.assert_eq(record.set, { "edges", "e" })
 				record.done(case.ok, case.code)
 				helpers.assert_eq({ #world.shown, world.redraws, record.reloads }, { case.shown, 1, nil }, "case " .. index)
+				helpers.assert_eq(world.shown[1], case.shown == 1 and { "layouts.linux_rows_not_applied" } or nil)
 			end)
 		end
 	end)
