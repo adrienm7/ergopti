@@ -33,7 +33,7 @@ Ce moteur relie des modules existants et leur laisse :
 
 ## API publique
 
-<!-- translates: 615354e13d36 -->
+<!-- translates: 1797c86ae823 -->
 
 Le navigateur charge les cinq scripts classiques de `src/common/engine/`, qui définissent chacun
 une variable globale :
@@ -47,7 +47,7 @@ une variable globale :
 L’arborescence du Lab les sert par le montage de
 `manifest/paths.json`.
 
-Le point d’entrée pour Node est `src/common/index.js`. Sa fonction `load()` lit les mêmes
+Le point d’entrée pour Node est `src/node/index.js`. Sa fonction `load()` lit les mêmes
 scripts dans un seul contexte et renvoie `{keys, drills, session, stats, board}`. npm reçoit les
 mêmes cinq objets, sous les mêmes noms, dans un seul module ES.
 

@@ -1,4 +1,4 @@
-// packages/features/ergotype-engine/src/common/index.js
+// packages/features/ergotype-engine/src/node/index.js
 
 /**
  * ==============================================================================
@@ -35,7 +35,7 @@ const SCRIPTS = Object.freeze({
 });
 
 /** The folder of the engine's scripts. */
-const ENGINE_DIR = path.join(__dirname, 'engine');
+const ENGINE_DIR = path.join(__dirname, '..', 'common', 'engine');
 
 /**
  * Loads the engine's scripts into a fresh context.

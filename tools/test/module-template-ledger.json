@@ -7,8 +7,7 @@
 		"ai:common/adapters/python/managed_ollama_sessions.py": "The managed Ollama helpers macOS and Linux both run are processes of their own; they belong to an OS side once the two drivers no longer share them.",
 		"ai:common/adapters/python/managed_operation_receipt.py": "The managed Ollama helpers macOS and Linux both run are processes of their own; they belong to an OS side once the two drivers no longer share them.",
 		"ai:common/adapters/python/managed_source_alias.py": "The managed Ollama helpers macOS and Linux both run are processes of their own; they belong to an OS side once the two drivers no longer share them.",
-		"corpus:common/conversion_corpus.py": "A maintainer import script that writes the catalogue; it belongs with the repository tools.",
-		"ergotype-engine:common/index.js": "Loads the browser scripts into one Node context for the tests and tools; the page loads the pure files directly."
+		"corpus:common/conversion_corpus.py": "A maintainer import script that writes the catalogue; it belongs with the repository tools."
 	},
 	"parity": {},
 	"entry": {
