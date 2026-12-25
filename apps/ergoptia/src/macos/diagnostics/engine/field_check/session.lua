@@ -35,8 +35,6 @@ M.IDLE_CPU_PERCENT_MAX = 3
 -- Timer sites of the idle window named as steps, and in the log.
 M.IDLE_TIMERS_REPORTED = 3
 M.IDLE_TIMERS_LOGGED = 8
--- Slowest boot stages written to the log.
-M.BOOT_STAGES_LOGGED = 3
 
 local PS = "/bin/ps"
 local MKFIFO = "/usr/bin/mkfifo"
@@ -92,7 +90,7 @@ end
 --- @param text any
 --- @return integer|nil kilobytes
 function M.parse_rss(text)
-	local value = tostring(text or ""):match("^%s*(%d+)%s*$")
+	local value = tostring(text):match("^%s*(%d+)%s*$")
 	return value and tonumber(value) or nil
 end
 
@@ -101,7 +99,7 @@ end
 --- @param site any Callback site "path:line" from the callback accounting.
 --- @return string name
 function M.timer_site_name(site)
-	local path, line = tostring(site or ""):match("^(.-%.lua):(%d+)$")
+	local path, line = tostring(site):match("^(.-%.lua):(%d+)$")
 	if not path then return "unknown" end
 	return NativePath.basename(path) .. ":" .. line
 end
@@ -353,7 +351,7 @@ M.LOG_COUNTERS = { lease_bound = true, early_layout = true, db_locked = true, sh
 function M.parse_slow_summary(text)
 	local summary = { segments = {}, phases = {} }
 	local details = {}
-	for line in tostring(text or ""):gmatch("[^\n]+") do
+	for line in tostring(text):gmatch("[^\n]+") do
 		local name, count, own, worst = line:match("^segment (%S+) (%d+) ([%d.]+) ([%d.]+)$")
 		if name then
 			summary.segments[#summary.segments + 1] = { name = name, count = tonumber(count), own_ms = tonumber(own),

@@ -2041,6 +2041,20 @@
 			"original": "run.after_run = {}",
 			"replacement": "do end",
 			"reason": "A run ends once, so its queued work is read once."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "local text = (fields.name or \"\") .. \" \" .. (fields.identifier or \"\") .. \" \"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text is only searched for the product's names, which the substitute does not hold."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": ".. (fields.url or \"\") .. \" \" .. (fields[\"executable path\"] or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text is only searched for the product's names, which the substitute does not hold."
 		}
 	]
 }
