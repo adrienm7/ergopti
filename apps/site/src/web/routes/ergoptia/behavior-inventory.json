@@ -206,7 +206,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
 					"symbol": "local function _dispatch_post_remap(ev, source)",
-					"sha256": "463343687039deb420b9a5cfdb91a89138bf4b9e897ada16c9dc02849ebed83a"
+					"sha256": "8e8629a7dc643f7b3725db05a13b9d3f26e7c84db3dacc66cfcb4bd03bbbb53f"
 				}
 			]
 		}
@@ -308,7 +308,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
 					"symbol": "local function _dispatch_post_remap(ev, source)",
-					"sha256": "463343687039deb420b9a5cfdb91a89138bf4b9e897ada16c9dc02849ebed83a"
+					"sha256": "8e8629a7dc643f7b3725db05a13b9d3f26e7c84db3dacc66cfcb4bd03bbbb53f"
 				}
 			]
 		}
