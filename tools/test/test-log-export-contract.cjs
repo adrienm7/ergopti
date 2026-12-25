@@ -114,16 +114,6 @@ function driverSources() {
 	return texts;
 }
 
-check('the field report scrubber knows every marker the drivers cut at', () => {
-	const script = fs.readFileSync(SCRUB, 'utf8');
-	const list = script.slice(script.indexOf('MARKERS = ('), script.indexOf('MARKER = re.compile'));
-	// Python writes a literal in single quotes unless the text holds one.
-	const literal = (text) =>
-		text.includes("'") ? JSON.stringify(text) : `'${text.replaceAll('\\', '\\\\')}'`;
-	const unknown = data.scrub.rules.map((r) => r.marker).filter((m) => !list.includes(literal(m)));
-	assert.deepEqual(unknown, [], 'add these markers to MARKERS in field-log-scrub.py');
-});
-
 check('every scrub marker is still spelled by a log message', () => {
 	const sources = driverSources();
 	const spelled = (marker) => sources.some((text) => text.includes(marker));
@@ -162,6 +152,25 @@ const python = findPython();
 if (!python) {
 	reportNotExecuted('log export scrub cross-check', 'no Python interpreter runs on this host');
 } else {
+	check('the field report scrubber knows every marker the drivers cut at', () => {
+		// The script's own expression answers, whatever way its literals are quoted.
+		const program = [
+			'import importlib.util, json, sys',
+			"spec = importlib.util.spec_from_file_location('scrub', sys.argv[1])",
+			'module = importlib.util.module_from_spec(spec)',
+			'spec.loader.exec_module(module)',
+			'markers = json.loads(sys.stdin.read())',
+			'print(json.dumps([m for m in markers if not module.MARKER.fullmatch(m)]))'
+		].join('\n');
+		const run = spawnSync(python, ['-I', '-B', '-X', 'utf8', '-c', program, SCRUB], {
+			encoding: 'utf8',
+			input: JSON.stringify(data.scrub.rules.map((r) => r.marker))
+		});
+		assert.equal(run.status, 0, run.stderr);
+		const unknown = JSON.parse(run.stdout);
+		assert.deepEqual(unknown, [], 'add these markers to MARKERS in field-log-scrub.py');
+	});
+
 	check('the field report scrubber withholds every secret the vectors list', () => {
 		const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-log-export-'));
 		try {
