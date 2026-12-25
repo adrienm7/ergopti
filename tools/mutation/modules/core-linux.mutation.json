@@ -93,6 +93,13 @@
 			"reason": "The configuration scope turns this raised refusal into its own false answer; the text reaches neither a caller nor the log."
 		},
 		{
+			"file": "{ergoptia.linux}/core/i18n/engine/i18n.lua",
+			"source": "local UNRANKED = 9999",
+			"original": "9999",
+			"replacement": "10000",
+			"reason": "Both sort after every ranked place, which has a leading zero: the shared order holds a few dozen languages."
+		},
+		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
 			"source": "if relative:find(\"/./\", 1, true) or relative:find(\"/../\", 1, true) then return false end",
 			"original": "1",
@@ -140,6 +147,20 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The searched text is a backslash or a NUL byte alone, neither of which is a Lua pattern on its own: a lone backslash is an ordinary character of Lua patterns, so both searches agree."
+		},
+		{
+			"file": "{ergoptia.linux}/core/network/engine/openssl_command.lua",
+			"source": "local next_id = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only has to differ between two calls of one process; where the count starts reaches no reader."
+		},
+		{
+			"file": "{ergoptia.linux}/core/network/engine/openssl_command.lua",
+			"source": "next_id = next_id + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only has to differ between two calls of one process, and steps of two differ as much."
 		}
 	]
 }
