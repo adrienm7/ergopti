@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4105,
-		"total": 17888,
-		"complex_function": 3086,
-		"dead_export": 538,
-		"long_function": 4909,
+		"total": 17882,
+		"complex_function": 3085,
+		"dead_export": 535,
+		"long_function": 4908,
 		"duplicate_block": 3325,
-		"long_file": 5714,
+		"long_file": 5713,
 		"import_cycle": 316
 	},
 	"files": {
@@ -11344,11 +11344,11 @@
 			"import_cycle": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/catalogue/config.lua": {
-			"complex_function": 15,
+			"complex_function": 14,
 			"duplicate_block": 2,
 			"import_cycle": 1,
-			"long_file": 13,
-			"long_function": 2
+			"long_file": 12,
+			"long_function": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/catalogue/extension_live.lua": {
 			"complex_function": 1
@@ -11400,7 +11400,6 @@
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/registry.lua": {
 			"complex_function": 5,
-			"dead_export": 2,
 			"import_cycle": 1,
 			"long_file": 8,
 			"long_function": 2
@@ -11422,7 +11421,7 @@
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/tap_copy.lua": {
 			"complex_function": 2,
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/terminator_replay.lua": {
 			"complex_function": 2,
