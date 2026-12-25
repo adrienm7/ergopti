@@ -1528,6 +1528,104 @@
 			"original": "'install'",
 			"replacement": "\"\"",
 			"reason": "Only the service kind is read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/local_model_policy.lua",
+			"source": "if not lowered:match(\"[^/]*$\"):find(\":\", 1, true) then lowered = lowered .. \":latest\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/local_model_policy.lua",
+			"source": "return body:lower():find(LOAD_FAILURE_MARKER, 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/runtime_uninstall.lua",
+			"source": "answered = true",
+			"original": "answered = true",
+			"replacement": "do end",
+			"reason": "A raising port already told the refusal, and a finished uninstall ignores every later answer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/runtime_uninstall.lua",
+			"source": "answered = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A raising port already told the refusal, and a finished uninstall ignores every later answer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "local value = token == flag and tokens[index + 1] or (token:sub(1, #flag + 1) == flag .. \"=\" and token:sub(#flag + 2))",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Starting the attached address earlier only lengthens the text whose ending holds the port."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "Logger.info(LOG, \"Local server ports: %s.\", #summary > 0 and table.concat(summary, \", \") or \"no server\")",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A scan without an entry is refused by the process lookup before it can report."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "if type(cancel) == \"function\" then pcall(cancel) end",
+			"original": "type(cancel) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a value that is no function inside pcall only returns false, which is discarded."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "on_ready = nil",
+			"original": "on_ready = nil",
+			"replacement": "do end",
+			"reason": "Every path that settles a start first leaves the starting state, so the callback is never reached twice."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "if exited then return end",
+			"original": "exited",
+			"replacement": "false",
+			"reason": "Every state reached after a first exit ignores another one."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "elseif state == M.STATE_IDLE or exited or handle == nil then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A process that exited or never got a handle reaches the same stopped state through the branch below."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "cancel_timers()",
+			"original": "cancel_timers()",
+			"replacement": "do end",
+			"reason": "An idle, exited or unspawned server has no pending timer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "state = M.STATE_STOPPED",
+			"original": "state = M.STATE_STOPPED",
+			"replacement": "do end",
+			"reason": "An exit reported inside the callback above has already stopped the server and told its waiters."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "settle_stop()",
+			"original": "settle_stop()",
+			"replacement": "do end",
+			"reason": "An exit reported inside the callback above has already stopped the server and told its waiters."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
+			"source": "if exited or state ~= M.STATE_STOPPING then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A server leaves the stopping state only when its process exits, so both conditions hold together."
 		}
 	]
 }
