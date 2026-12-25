@@ -53,7 +53,6 @@ local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox"
 local Timings          = require("core.timing.engine.timings")
 local ConfigKeys = require("settings.engine.keys")
 local LlmContext       = require("ai.engine.api.context")
-local ContextBuffer    = require("ai.engine.policy.context_buffer")  -- shared navigation rule of the AI context
 local DebouncePlan     = require("ai.engine.request_plan.debounce")  -- shared word-boundary rule of the trigger
 
 local LOG    = "keymap.llm_bridge"
@@ -286,23 +285,20 @@ local function schedule_prediction_deferred(label, callback, on_settled)
 	return handle, committed == true
 end
 
---- The same ownership for work that waits a delay instead of one runloop turn.
+
+--- The same ownership for a render that waits a delay. It has no lifecycle fence
+--- of its own: a render checks that it is still the newest.
 --- @param delay_sec number Delay before the callback, in seconds.
 --- @param label string Diagnostic label.
---- @param callback function Deferred business callback.
---- @param on_settled function|nil Optional local-latch cleanup.
+--- @param callback function Deferred render.
+--- @param on_settled function Local-latch cleanup.
 --- @return table handle Scheduler handle.
 --- @return boolean committed True only when the timer committed.
 local function schedule_prediction_deferred_after(delay_sec, label, callback, on_settled)
-	local generation = _prediction_deferred_generation
-	local handle, committed = TimerScheduler.after(delay_sec, function()
-		if generation ~= _prediction_deferred_generation then return end
-		callback()
-	end)
+	local handle, committed = TimerScheduler.after(delay_sec, callback)
 	own_prediction_deferred(handle, label, on_settled)
 	return handle, committed == true
 end
-
 
 --- Queues a preview render for the next runloop tick, or for the end of the
 --- window the last draw opened. A request while a render waits only replaces it.
@@ -324,7 +320,7 @@ local function schedule_preview_render(render)
 			free_window()
 			_preview_throttle_render()
 		end, free_window)
-	if committed == true then _preview_throttle_handle = handle end
+	if committed then _preview_throttle_handle = handle end
 	return handle, committed
 end
 
@@ -973,7 +969,7 @@ local function update_preview_body(buf)
 	local engine_blocked = preview_now < (_state.no_rescan_until or 0)
 	if engine_blocked then
 		Logger.debug(LOG, "Preview: static mappings skipped — engine suppressed for %.3fs more.",
-			(_state.no_rescan_until or 0) - deadline_now())
+			_state.no_rescan_until - deadline_now())
 	end
 
 	-- Interceptor-backed providers run before the static engine on the real
@@ -1090,7 +1086,7 @@ local function update_preview_body(buf)
 		local rows          = {}
 		local any_enabled   = false
 		local min_timeout   = nil
-		local primary_match = winner_match or matches[1]
+		local primary_match = winner_match
 		local winner_expired_during_build = false
 		-- Re-order matches so end-char (↵) rows come first, then star (★) rows,
 		-- then providers. End-char triggers usually have a shorter delay (the
@@ -1238,7 +1234,6 @@ local function update_preview_body(buf)
 			-- Resolution and row construction straddle a clock boundary. No row
 			-- derived from the old winner may paint, because its dimmed fallback is
 			-- now the action the engine would actually execute
-			invalidate_pending_preview()
 			local refresh_generation = _preview_render_generation
 			local schedule_ok, handle_or_err, refresh_committed = xpcall(function()
 				return schedule_prediction_deferred("winner-expiry refresh", function()
@@ -1352,7 +1347,6 @@ local function update_preview_body(buf)
 			-- Off the HID thread: see _preview_render_generation. One runloop tick
 			-- is imperceptible for a preview; a blocked AX query on this thread is
 			-- not — it can trip the tap-timeout that disables the keyboard tap.
-			invalidate_pending_preview(true)
 			local my_generation = _preview_render_generation
 			local function render_preview()
 				local callback_ok, callback_err = xpcall(function()
@@ -1366,7 +1360,7 @@ local function update_preview_body(buf)
 						if row.expires_at and remaining <= 0 then
 							if row.dimmed == false then winner_expired = true end
 						else
-							if row.expires_at then row.duration = remaining end
+							row.duration = remaining
 							live_rows[#live_rows + 1] = row
 							if not live_timeout or row.duration < live_timeout then live_timeout = row.duration end
 						end
@@ -1522,9 +1516,6 @@ end
 --- @param trap table|userdata Candidate eventtap.
 --- @return boolean stopped True only when the tap is verified disabled.
 local function stop_escape_trap_candidate(trap)
-	local trap_type = type(trap)
-	if (trap_type ~= "table" and trap_type ~= "userdata")
-		or type(trap.stop) ~= "function" then return false end
 	local stop_ok = xpcall(function()
 		trap:stop()
 	end, debug.traceback)
@@ -1637,7 +1628,7 @@ local function schedule_quarantine_surface_hide()
 		_quarantine_hide_pending = false
 		if not M.is_runtime_available() then
 			local hide = tooltip.hide_forced_silent or tooltip.hide_forced
-			if type(hide) == "function" then pcall(hide) end
+			pcall(hide)
 		end
 	end, function() _quarantine_hide_pending = false end)
 	if not ok or committed ~= true then
@@ -1800,7 +1791,6 @@ end
 --- @param epoch table Opaque SyntheticInput action token.
 --- @return boolean current True when this exact epoch became safe.
 function M.reset_for_action_epoch(epoch)
-	M.observe_action_epoch(epoch)
 	if epoch ~= SyntheticInput.current_action_epoch() then return false end
 	if reset_predictions_impl(false, true) ~= true then return false end
 	if epoch ~= SyntheticInput.current_action_epoch() then return false end
@@ -1899,11 +1889,8 @@ function M.apply_prediction(idx)
 		idx, tostring(text_to_type), delete_count)
 
 	-- Capture the text about to be erased for telemetry.
-	local deleted_text = ""
-	if delete_count > 0 and type(_state.buffer) == "string" and #_state.buffer > 0 then
-		local ok, offset = pcall(utf8.offset, _state.buffer, -delete_count)
-		if ok and offset then deleted_text = _state.buffer:sub(offset) end
-	end
+	local deleted_text = delete_count > 0
+		and _state.buffer:sub(utf8.offset(_state.buffer, -delete_count)) or ""
 
 	local reset_ok, reset_result = xpcall(function()
 		return M.reset_predictions()
@@ -2092,7 +2079,7 @@ function M.check_escape_reset()
 			invalidate_cursor_context(reset_buffer_on_navigation)
 			invalidate_pending_preview()
 			local hide = tooltip.hide_forced_silent or tooltip.hide_forced
-			if type(hide) == "function" then pcall(hide) end
+			pcall(hide)
 			return true
 		end
 		return false
@@ -2123,11 +2110,6 @@ function M.check_nav_reset()
 	if not require_state("check_nav_reset") then return end
 
 	if reset_buffer_on_navigation then LlmContext.reset(_state) end
-	local retained = ContextBuffer.retained_after_navigation(_state.llm_buffer, reset_buffer_on_navigation == true)
-	if retained ~= _state.llm_buffer then
-		Logger.debug(LOG, "LLM context cleared on navigation.")
-		_state.llm_buffer = retained
-	end
 	M.reset_predictions()
 end
 
@@ -2330,10 +2312,8 @@ function M.init(core_state, keymap_defaults)
 		return false
 	end
 	_state = core_state
-	if type(engine.get_llm_runtime_setting) == "function" then
-		local ok, found, configured = pcall(engine.get_llm_runtime_setting, "llm_context_length")
-		if ok and found == true then LlmContext.configure(_state, configured) end
-	end
+	local ok, found, configured = pcall(engine.get_llm_runtime_setting, "llm_context_length")
+	if ok and found == true then LlmContext.configure(_state, configured) end
 	_keymap_defaults = keymap_defaults
 	if type(engine.set_runtime_guard) == "function" then
 		engine.set_runtime_guard(M.is_runtime_available)
