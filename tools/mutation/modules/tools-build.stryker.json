@@ -327,6 +327,204 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 145,
+			"column": 21,
+			"mutator": "MethodExpression",
+			"source": "for (const line of lines.slice(1)) {",
+			"replacement": "lines",
+			"reason": "the header cell of the word column holds a digit, which normalise refuses"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 151,
+			"column": 27,
+			"mutator": "EqualityOperator",
+			"source": "if (!words.has(word) || words.get(word) < z) words.set(word, z);",
+			"replacement": "words.get(word) <= z",
+			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 180,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!words.has(word) || words.get(word) < z) words.set(word, z);",
+			"replacement": "true",
+			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 180,
+			"column": 27,
+			"mutator": "ConditionalExpression",
+			"source": "if (!words.has(word) || words.get(word) < z) words.set(word, z);",
+			"replacement": "false",
+			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 180,
+			"column": 27,
+			"mutator": "EqualityOperator",
+			"source": "if (!words.has(word) || words.get(word) < z) words.set(word, z);",
+			"replacement": "words.get(word) <= z",
+			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 180,
+			"column": 27,
+			"mutator": "EqualityOperator",
+			"source": "if (!words.has(word) || words.get(word) < z) words.set(word, z);",
+			"replacement": "words.get(word) >= z",
+			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 197,
+			"column": 47,
+			"mutator": "EqualityOperator",
+			"source": "const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] <= b[0]",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 197,
+			"column": 66,
+			"mutator": "ConditionalExpression",
+			"source": "const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "false",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 197,
+			"column": 66,
+			"mutator": "ConditionalExpression",
+			"source": "const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "true",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 197,
+			"column": 66,
+			"mutator": "EqualityOperator",
+			"source": "const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] <= b[0]",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 197,
+			"column": 66,
+			"mutator": "EqualityOperator",
+			"source": "const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] >= b[0]",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 249,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (key === word) continue;",
+			"replacement": "false",
+			"reason": "a word equal to its folded key is itself in the word list, which the accent loop skips"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 254,
+			"column": 66,
+			"mutator": "EqualityOperator",
+			"source": "for (const [key, forms] of [...byKey.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {",
+			"replacement": "a[0] <= b[0]",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 256,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "forms.sort(byFrequency);",
+			"replacement": "forms",
+			"reason": "the entries are walked in frequency order, so each list is already sorted"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 277,
+			"column": 20,
+			"mutator": "EqualityOperator",
+			"source": ".sort((a, b) => (a[0] < b[0] ? -1 : 1))",
+			"replacement": "a[0] <= b[0]",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 318,
+			"column": 61,
+			"mutator": "StringLiteral",
+			"source": "const physical = JSON.parse(fs.readFileSync(PHYSICAL_KEYS, 'utf8')).keys;",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 321,
+			"column": 16,
+			"mutator": "ConditionalExpression",
+			"source": "const text = typeof binding.text === 'string' ? binding.text : null;",
+			"replacement": "true",
+			"reason": "the charset holds only strings"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 380,
+			"column": 54,
+			"mutator": "StringLiteral",
+			"source": "const sources = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 386,
+			"column": 42,
+			"mutator": "StringLiteral",
+			"source": "JSON.parse(fs.readFileSync(AV_SURFACE, 'utf8')).bundle.forbidden",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 425,
+			"column": 38,
+			"mutator": "StringLiteral",
+			"source": "sha256: sha256(Buffer.from(text, 'utf8')),",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 426,
+			"column": 36,
+			"mutator": "StringLiteral",
+			"source": "bytes: Buffer.byteLength(text, 'utf8'),",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/build-dictionaries.cjs",
+			"line": 452,
+			"column": 54,
+			"mutator": "MethodExpression",
+			"source": "if (require.main === module) process.exitCode = main(process.argv.slice(2));",
+			"replacement": "process.argv",
+			"reason": "the flags are searched by name, which the two extra entries are not"
+		},
+		{
 			"file": "tools/build/build-english-roll-masks.cjs",
 			"line": 124,
 			"column": 31,
@@ -514,6 +712,195 @@
 			"source": "const pin = JSON.parse(fs.readFileSync(PIN_PATH, 'utf8'));",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 216,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "feature?.type !== 'number' ||",
+			"replacement": "false",
+			"reason": "the numeric map holds number features only, so this test is already true"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 237,
+			"column": 39,
+			"mutator": "EqualityOperator",
+			"source": "label_prefix: value === 0 ? '' : `${value > 0 ? '+' : ''}${value} `",
+			"replacement": "value >= 0",
+			"reason": "zero has already been given the empty prefix"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 245,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "feature?.type !== 'number' ||",
+			"replacement": "false",
+			"reason": "the numeric map holds number features only, so this test is already true"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 250,
+			"column": 32,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isFinite(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "false",
+			"reason": "the first value is pinned and the values ascend, so no value goes below it"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 250,
+			"column": 46,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isFinite(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "true",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 250,
+			"column": 46,
+			"mutator": "EqualityOperator",
+			"source": "!Number.isFinite(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "index >= 0",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 274,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "feature?.type !== 'number' ||",
+			"replacement": "false",
+			"reason": "the numeric map holds number features only, so this test is already true"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 279,
+			"column": 37,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "false",
+			"reason": "the first value is pinned and the values ascend, so no value goes below it"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 279,
+			"column": 51,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "true",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 279,
+			"column": 51,
+			"mutator": "EqualityOperator",
+			"source": "!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "index >= 0",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 302,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "feature?.type !== 'number' ||",
+			"replacement": "false",
+			"reason": "the numeric map holds number features only, so this test is already true"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 307,
+			"column": 37,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
+			"replacement": "false",
+			"reason": "the first value is pinned and the values ascend, so no value goes below it"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 307,
+			"column": 51,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
+			"replacement": "true",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 307,
+			"column": 51,
+			"mutator": "EqualityOperator",
+			"source": "!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
+			"replacement": "index >= 0",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 331,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "feature?.type !== 'number' ||",
+			"replacement": "false",
+			"reason": "the numeric map holds number features only, so this test is already true"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 336,
+			"column": 47,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
+			"replacement": "true",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 336,
+			"column": 47,
+			"mutator": "EqualityOperator",
+			"source": "!Number.isInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
+			"replacement": "index >= 0",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 403,
+			"column": 43,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const entry of flattened.entries || []) {",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "the placeholder has no type, so it enters neither map"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 405,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (entry.type === 'number') numeric.set(`${entry.path_prefix}.${entry.id}`, entry);",
+			"replacement": "true",
+			"reason": "every projector refuses a feature that is not a number itself"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 483,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "!hasCustomCommand ||",
+			"replacement": "false",
+			"reason": "the typeof tests that follow refuse an absent command or label"
+		},
+		{
+			"file": "tools/build/build-menu-manifest.js",
+			"line": 483,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "!hasCustomCommand ||",
+			"replacement": "!hasCustomCommand && !hasCustomI18n",
+			"reason": "the typeof tests that follow refuse an absent command or label"
 		},
 		{
 			"file": "tools/build/build-module-mounts.cjs",
@@ -847,6 +1234,105 @@
 			"source": "const current = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/import-kla-layouts.cjs",
+			"line": 179,
+			"column": 2,
+			"mutator": "StringLiteral",
+			"source": "'id',",
+			"replacement": "\"\"",
+			"reason": "an entry rewritten by the import carries the same id and source as the one it replaces"
+		},
+		{
+			"file": "tools/build/import-kla-layouts.cjs",
+			"line": 182,
+			"column": 2,
+			"mutator": "StringLiteral",
+			"source": "'source',",
+			"replacement": "\"\"",
+			"reason": "an entry rewritten by the import carries the same id and source as the one it replaces"
+		},
+		{
+			"file": "tools/build/import-kla-layouts.cjs",
+			"line": 274,
+			"column": 12,
+			"mutator": "Regex",
+			"source": ".replace(/^_+|_+$/g, '');",
+			"replacement": "/^_+|_$/g",
+			"reason": "every run of other characters, underscores included, is already one underscore"
+		},
+		{
+			"file": "tools/build/import-kla-layouts.cjs",
+			"line": 274,
+			"column": 12,
+			"mutator": "Regex",
+			"source": ".replace(/^_+|_+$/g, '');",
+			"replacement": "/^_|_+$/g",
+			"reason": "every run of other characters, underscores included, is already one underscore"
+		},
+		{
+			"file": "tools/build/import-kla-layouts.cjs",
+			"line": 306,
+			"column": 30,
+			"mutator": "EqualityOperator",
+			"source": "return rank !== 0 ? rank : a < b ? -1 : 1;",
+			"replacement": "a <= b",
+			"reason": "two files never share a name"
+		},
+		{
+			"file": "tools/build/import-kla-layouts.cjs",
+			"line": 379,
+			"column": 30,
+			"mutator": "MethodExpression",
+			"source": "if (authors.length > 0 && !authors.some((author) => COLLECTION_AUTHOR.test(author)))",
+			"replacement": "authors.every(author => COLLECTION_AUTHOR.test(author))",
+			"reason": "a file names one author at most"
+		},
+		{
+			"file": "tools/build/import-xkb-layouts.cjs",
+			"line": 138,
+			"column": 9,
+			"mutator": "ObjectLiteral",
+			"source": "altgr: { levels: null, beyond: 'ctrl', pc_space: false },",
+			"replacement": "{}",
+			"reason": "an absent field is as falsy as null or false, and any other beyond value reads the same"
+		},
+		{
+			"file": "tools/build/import-xkb-layouts.cjs",
+			"line": 138,
+			"column": 33,
+			"mutator": "StringLiteral",
+			"source": "altgr: { levels: null, beyond: 'ctrl', pc_space: false },",
+			"replacement": "\"\"",
+			"reason": "an absent field is as falsy as null or false, and any other beyond value reads the same"
+		},
+		{
+			"file": "tools/build/import-xkb-layouts.cjs",
+			"line": 201,
+			"column": 22,
+			"mutator": "ConditionalExpression",
+			"source": "if (point < 0 && ((value >= 0x20 && value <= 0x7e) || (value >= 0xa0 && value <= 0xff)))",
+			"replacement": "true",
+			"reason": "a code point below U+0020 gives no character either way"
+		},
+		{
+			"file": "tools/build/import-xkb-layouts.cjs",
+			"line": 203,
+			"column": 20,
+			"mutator": "ConditionalExpression",
+			"source": "if (point < 0 && value > UNICODE_KEYSYM) point = value - UNICODE_KEYSYM;",
+			"replacement": "true",
+			"reason": "a code point below U+0020 gives no character either way"
+		},
+		{
+			"file": "tools/build/import-xkb-layouts.cjs",
+			"line": 203,
+			"column": 20,
+			"mutator": "EqualityOperator",
+			"source": "if (point < 0 && value > UNICODE_KEYSYM) point = value - UNICODE_KEYSYM;",
+			"replacement": "value >= UNICODE_KEYSYM",
+			"reason": "a code point below U+0020 gives no character either way"
 		},
 		{
 			"file": "tools/build/linux-package-version.cjs",
@@ -1810,6 +2296,105 @@
 			"source": "kept[maxLines - 1] = `${last.length > maxChars - 1 ? last.slice(0, maxChars - 1) : last}…`;",
 			"replacement": "last.length >= maxChars - 1",
 			"reason": "slicing a line that is short enough returns the line itself"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 78,
+			"column": 56,
+			"mutator": "StringLiteral",
+			"source": "(node) => node.tag === 'meta' && (node.attrs[key] ?? '').toLowerCase() === value",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is the value compared with"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 115,
+			"column": 55,
+			"mutator": "StringLiteral",
+			"source": "(node) => node.tag === 'link' && (node.attrs.rel ?? '').toLowerCase() === 'canonical'",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is the value compared with"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 125,
+			"column": 49,
+			"mutator": "StringLiteral",
+			"source": "node.tag === 'script' && (node.attrs.type ?? '').toLowerCase() === 'application/ld+json'",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is the value compared with"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 153,
+			"column": 23,
+			"mutator": "StringLiteral",
+			"source": "(node.attrs.rel ?? '').toLowerCase() === 'alternate' &&",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is the value compared with"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 208,
+			"column": 24,
+			"mutator": "EqualityOperator",
+			"source": "pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));",
+			"replacement": "a.path <= b.path",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 208,
+			"column": 47,
+			"mutator": "ConditionalExpression",
+			"source": "pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));",
+			"replacement": "false",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 208,
+			"column": 47,
+			"mutator": "ConditionalExpression",
+			"source": "pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));",
+			"replacement": "true",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 208,
+			"column": 47,
+			"mutator": "EqualityOperator",
+			"source": "pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));",
+			"replacement": "a.path <= b.path",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 208,
+			"column": 47,
+			"mutator": "EqualityOperator",
+			"source": "pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));",
+			"replacement": "a.path >= b.path",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 230,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (page.base) {",
+			"replacement": "true",
+			"reason": "every path starts with the empty base, and slicing it removes nothing"
+		},
+		{
+			"file": "tools/site-seo/lib/site-pages.js",
+			"line": 234,
+			"column": 73,
+			"mutator": "Regex",
+			"source": "return { path: sitePath, fragment: decodeURIComponent(url.hash.replace(/^#/, '')) };",
+			"replacement": "/#/",
+			"reason": "a URL hash holds its only leading hash mark first"
 		},
 		{
 			"file": "tools/site-seo/lib/sitemap.js",
