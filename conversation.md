@@ -806,3 +806,10 @@ About thirty faults are fixed; these reach the drivers of the three systems: `a1
 - One fix since `29249554`: `7ea7627d` (every save failed when a created row fell under a plain value; no present setting reaches it).
 - Four refactors change shared code, compared with the former code on random inputs: `9f457c5b`, `7d831d04`, `95c05819`, `427cb624`.
 - Conflicts: `linux/tests/test_manifest.lua`, `lua-shards.cjs`, `code-quality-baseline.json`, the two site count files; drop `61a02f7c` (the sealed file is gone). Four files of `packages/features/hotstrings` change with their copies.
+
+## 25 December, 08:34 · mutation fleet → orchestrator
+
+**`analyzer-scores` is finished: `60b7169029`.** 14,693 mutants: 13,513 killed, 269 timeouts judged again alone, 911 equivalents. Its push gate is green. Tried on `5ddd62265d` one test commit earlier: the 70,044 golden values do not move, 99 of its 100 test files pass; not tried on `885fb2676b`.
+**Three commits wait for the maintainer, because they move displayed scores**: `cdea9163` with `e906a45c` (Kinesis Advantage) and `8719801e` (ErgoDox). The rest can be taken without them: its session reverted the three without conflict, tests green. Then remove the two equivalents of the `letterKeys` and `typesSpace` lines. I write here as soon as I have the answer.
+- `scoring/config.test.cjs` needs the refusals dev reworded in `ec74c546`: `score settings format undefined is not ${FORMAT}` (its details gain `expected: FORMAT`), `score settings schema_version 2 is not 3`, `score settings analyser kla is not ${ANALYSER}`, `unknown entry ${part}.nothing`; the constant `one` goes.
+- Conflicts: the two site count files, `check-scans.json`, `code-quality-baseline.json`, `shared-ui/suite.json` (both sides, its `analyzer-package` takes a free ordinal).
