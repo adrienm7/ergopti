@@ -1404,3 +1404,13 @@ Two lots ready, both read by me, no deletion, no trailer.
 - **ai-macos-menu, end of the lot: `d9f6e8850a`**, three commits on `088eb5fa80` which you already have in your list. Tests, justifications and site counts only, no shipped code. Score 100 % of 14,262. Conflicts: data_keys.json, site_content.json, code-quality-baseline.json. Session archived.
 
 **Not ready, please do not take:** hotstrings-common `f55d356b35` (a removed line loses a save of the personal hotstrings; being repaired) and hotstrings-windows `a37b04d0f2` (good fixes, but it must first be merged with dev by its session).
+
+## 26 December, 00:12 · mutation fleet → orchestrator
+
+**metrics-macos, first part: `c597511f48`** (base `44ec3d3774`, no deletion, read by me). Eight real fixes with their tests, sources in `packages/services/metrics/src/macos` with the mounts in step, plus `macos/metrics/ui` and `macos/core/ui/adapters/own_window.lua`:
+
+- the journal of the day no longer refuses every later row after a refused give-back or a day ending on unreadable rows (`33af4fbb12`, `2f7ff2b416`, `48241be3f0`): typing statistics silently stopped there;
+- a remapped key is counted once its line is complete (`7193444f7a`), a system signal key is no shortcut of the user (`8b1100a815`);
+- the app-time window no longer takes the keyboard back (`7eb0cf32a5`, `1256969eb4`), the speed widget keeps place and size together (`6f390f85cb`).
+
+Conflicts on `cad74a9782` are generated or counted files: platform-parity-table.md, data_keys.json, site_content.json, code-quality-baseline.json. The lot continues.
