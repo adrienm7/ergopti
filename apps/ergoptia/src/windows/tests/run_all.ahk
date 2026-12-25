@@ -1103,6 +1103,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/keylayout/test_keylayout_replay_graph_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_catalogue_index_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_catalogue_install_behaviour.ahk
+#Include unit/layouts/engine/keylayout/test_catalogue_edges_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_registry_transfer_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_layout_extension_behaviour.ahk
 #Include unit/layouts/layout_manager/test_exact_names_behaviour.ahk
@@ -2486,6 +2487,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/expander/test_pause_switch_policy.ahk
 #Include unit/layouts/engine/emulation/test_pause_layout_switch.ahk
 #Include unit/layouts/engine/emulation/test_pause_layout_switch_behaviour.ahk
+#Include unit/layouts/engine/emulation/test_pause_layout_switch_edges.ahk
 #Include unit/layouts/engine/registry/test_watch.ahk
 #Include unit/layouts/engine/registry/test_watch_behaviour.ahk
 #Include unit/layouts/engine/registry/test_poll_behaviour.ahk
