@@ -771,7 +771,6 @@ patch_node = function(lib, node, items, disabled, owned)
 	end
 	retire_node(node)
 	for _, row in ipairs(node.rows) do lib.gtk.gtk_widget_destroy(row.widget) end
-	node.filled = false
 	fill_node(lib, node, owned)
 end
 
@@ -786,7 +785,7 @@ end
 --- @param owned table Receives the action ids the menu registers.
 --- @return table node { menu = GtkMenu, ... }
 local function build_menu(lib, items, owned)
-	local node = { menu = lib.gtk.gtk_menu_new(), items = items or {}, disabled = false, filled = false,
+	local node = { menu = lib.gtk.gtk_menu_new(), items = items or {}, disabled = false,
 		rows = {}, fill_ids = {}, path = "root", root = true }
 	fill_node(lib, node, owned)
 	lib.gtk.gtk_widget_show(node.menu)
