@@ -334,6 +334,34 @@
 			"secrets": ["orange amere", "prune"]
 		},
 		{
+			"name": "a macOS dictionary correction names neither word",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [keymap] Dictionary correction: 'prunne' → 'prune'."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [keymap] Dictionary correction: <text withheld>"
+			],
+			"secrets": ["prunne", "prune"]
+		},
+		{
+			"name": "a macOS dictionary completion does not keep the typed word",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [keymap] Dictionary completion: typed 'melon inventé' (2 deletion(s))."
+			],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [keymap] Dictionary completion: <text withheld>"
+			],
+			"secrets": ["melon inventé"]
+		},
+		{
+			"name": "a macOS repeat written by an earlier version does not keep the character",
+			"input": ["2026-11-25 10:00:00:000 [DEBUG] [keymap] Repeat feature: repeated 'ŵ'."],
+			"expected": [
+				"2026-11-25 10:00:00:000 [DEBUG] [keymap] Repeat feature: repeated '<text withheld>"
+			],
+			"secrets": ["ŵ"]
+		},
+		{
 			"name": "a macOS crash report keeps no typed text of its log tail",
 			"input": [
 				"{",

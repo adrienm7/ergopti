@@ -71,6 +71,20 @@ cut = ""
 marker = "Terminator-expand: "
 cut = ""
 
+# macOS dictionary help: the word read, what replaced it, the word typed.
+[[scrub.rules]]
+marker = "Dictionary correction: "
+cut = ""
+
+[[scrub.rules]]
+marker = "Dictionary completion: "
+cut = ""
+
+# macOS logs written by earlier versions: the repeated character.
+[[scrub.rules]]
+marker = "Repeat feature: repeated '"
+cut = ""
+
 # Windows names the fired trigger alone.
 [[scrub.rules]]
 marker = "KL_LogHotstring: trigger="
