@@ -51,7 +51,7 @@ const AREAS = [
 		2,
 		25,
 		'drifted',
-		'11-05:1',
+		'11-05:2',
 		{ changed_members: 2, new_members: 0, lines: 5, behavioural_lines: 3 }
 	],
 	// A folder without a driver root, or a root alone, covers nothing.
@@ -59,7 +59,7 @@ const AREAS = [
 	// init.lua lies in five places and says nothing; four.lua lies in four.
 	['linux/x', 2, 2, 4, 'stable', '11-05:1', NO_DRIFT],
 	['macos/ui', 2, 2, 6, 'stable', '11-13:2', NO_DRIFT],
-	['macos/x', 4, 4, 8, 'stable', '11-05:2 11-06:2', NO_DRIFT],
+	['macos/x', 4, 4, 8, 'stable', '11-05:2 11-06:4', NO_DRIFT],
 	[
 		'windows/modules/llm',
 		4,
@@ -109,8 +109,8 @@ async function document(repo) {
 	});
 	const [editors, tooltips] = [read.campaigns[2], read.campaigns[3]];
 	assert.deepEqual(read.campaigns.slice(0, 2), [
-		row('2026-11-05-one', planted.pin, 'pin line', 7),
-		row('2026-11-06-two', planted.added, 'commit that added the report', 3)
+		row('2026-11-05-one', planted.pin, 'pin line', 8),
+		row('2026-11-06-two', planted.added, 'commit that added the report', 5)
 	]);
 	// Two reports that name no file have their scope declared.
 	assert.equal(editors.census_members_named, 1);

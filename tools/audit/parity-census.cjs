@@ -51,7 +51,11 @@ const MAX_BARE_MATCHES = 4;
 const PARALLEL_DIFFS = 4;
 const SOURCE_SUFFIX =
 	'ahk|applescript|c|cpp|cs|css|go|h|hpp|html|js|cjs|lua|m|mm|ps1|py|sh|sql|swift|toml|json|plist|keylayout|rules|service|conf|xml';
-const PATH_TOKEN = new RegExp(`[A-Za-z0-9_./{},\\-]*[A-Za-z0-9_}]\\.(?:${SOURCE_SUFFIX})\\b`, 'g');
+// The suffix may itself be a brace list, as in `x.{lua,sh}`.
+const PATH_TOKEN = new RegExp(
+	`[A-Za-z0-9_./{},\\-]*[A-Za-z0-9_}]\\.(?:(?:${SOURCE_SUFFIX})\\b|\\{(?:${SOURCE_SUFFIX})(?:,(?:${SOURCE_SUFFIX}))*\\})`,
+	'g'
+);
 // A folder may hold a space (`App Cloner.app`) or a `*` wildcard (`windows/updater/ui/*_editor/`).
 const FOLDER_TOKEN =
 	/`(?:apps\/ergoptia\/)?((?:windows|macos|linux|_shared)(?:\/[A-Za-z0-9_. *-]+)+)\/?`/g;
