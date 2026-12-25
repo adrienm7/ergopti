@@ -92,7 +92,6 @@ end
 --- @param owner table
 --- @return boolean current
 local function owner_current(owner)
-	if not requester_current(owner) or not answers_true(owner.service_current) then return false end
 	local read_ok, origin = pcall(owner.origin_reader)
 	if not read_ok or origin ~= owner.origin or not requester_current(owner)
 		or not answers_true(owner.service_current) then return false end
@@ -106,15 +105,14 @@ end
 local function capture_owner(opts)
 	local owner = { installer = _installer, generation = _installer_generation }
 	if type(opts) == "table" then owner.request_current = opts.current end
-	if not requester_current(owner) then return nil end
 	local ok, api = pcall(require, "ai.engine.api.ollama")
-	if not ok or type(api) ~= "table" or type(api.get_base_url) ~= "function"
-		or type(api.capture_service_owner) ~= "function" then return nil end
+	if not ok or type(api) ~= "table" or type(api.get_base_url) ~= "function" then return nil end
 	owner.api, owner.origin_reader, owner.service_reader = api, api.get_base_url, api.capture_service_owner
 	local service_ok, service_current = pcall(owner.service_reader)
-	if not service_ok or type(service_current) ~= "function" or not requester_current(owner) then return nil end
+	if not service_ok or type(service_current) ~= "function" then return nil end
 	owner.service_current = service_current
-	if not answers_true(owner.service_current) then return nil end
+	-- A requester or a service that is gone reads no endpoint.
+	if not requester_current(owner) or not answers_true(service_current) then return nil end
 	local read_ok, origin = pcall(owner.origin_reader)
 	if not read_ok or type(origin) ~= "string" or origin == "" then return nil end
 	owner.origin = origin
