@@ -1,12 +1,12 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4107,
-		"total": 17930,
+		"files": 4105,
+		"total": 17927,
 		"complex_function": 3099,
-		"dead_export": 543,
+		"dead_export": 542,
 		"long_function": 4912,
-		"duplicate_block": 3333,
+		"duplicate_block": 3331,
 		"long_file": 5727,
 		"import_cycle": 316
 	},
@@ -13118,7 +13118,6 @@
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"long_file": 5,
 			"long_function": 1
 		},
@@ -13126,9 +13125,6 @@
 			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 3
-		},
-		"tools/codegen/codegen-brightness-actions.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/codegen/codegen-contracts-json.cjs": {
 			"dead_export": 1
@@ -13214,9 +13210,6 @@
 		"tools/codegen/codegen-prompt-builder-ahk.cjs": {
 			"duplicate_block": 2,
 			"long_function": 1
-		},
-		"tools/codegen/codegen-secure-apps.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/codegen/codegen-terminators.cjs": {
 			"long_function": 1
