@@ -28,10 +28,22 @@ LoggerError(Tag, Text, Values*) => _LOUP_Log("error", Tag, Text, Values)
 LoggerStart(Tag, Text, Values*) => _LOUP_Log("start", Tag, Text, Values)
 LoggerSuccess(Tag, Text, Values*) => _LOUP_Log("success", Tag, Text, Values)
 
-; Only the severity is a contract here: a failure is an error, a step is not.
+; A failure is part of the order of the steps; every line is kept aside for the case.
+global _LOUP_Lines := []
 _LOUP_Log(Level, Tag, Text, Values) {
+	_LOUP_Lines.Push(Level . " " . Tag . " " . Format(Text, Values*))
 	if Level == "error"
 		_LOCH_Note("logged error")
+}
+
+; The journal holds, since the last question, one line of this level with this text.
+_LOUP_Said(Level, Needle) {
+	global _LOUP_Lines
+	Count := 0
+	for Line in _LOUP_Lines
+		Count += InStr(Line, Level . " LLM.managed ") == 1 && InStr(Line, Needle, true) > 0
+	_LOUP_Lines := []
+	_LOCH_Equal(1, Count, "the journal says: " . Needle)
 }
 
 LLM_Deps_IsChecking() => _LOUP_Set.Checking
@@ -116,6 +128,7 @@ _LOUP_DeleteModels() {
 	Delete := _LLM_OllamaUninstallPorts()["delete_models"]
 	_LOCH_Equal("listing", Delete(_LOUP_Done))
 	_LOCH_Equal("list 0 1 | delete a:1 | delete b:2 | done 1", _LOCH_Take(), "each listed model once, in order")
+	_LOUP_Said("info", "Deleted 2 model(s) of ")
 	_LOUP_Set.Receipt := Map("ok", true, "names", Map())
 	Delete(_LOUP_Done)
 	_LOCH_Equal("list 0 1 | done 1", _LOCH_Take(), "no model to delete")
@@ -168,13 +181,16 @@ _LOUP_Files() {
 	Root := _LOUP_Set.Root
 	_LOCH_Equal("answered 1", Remove(false, _LOUP_Done), "an absent folder")
 	_LOCH_Equal("done 1", _LOCH_Take(), "is already uninstalled")
+	_LOUP_Said("info", "folder is already absent.")
 	_LOUP_Scratch()
 	_LOCH_Equal("answered 1", Remove(false, _LOUP_Done))
 	_LOCH_Equal("done 1", _LOCH_Take())
+	_LOUP_Said("info", "files are removed (models kept).")
 	_LOCH_Equal("X", FileRead(Root . "\Models\blobs\kept") == "x" ? "X" : "", "the models stay, whatever the folder's case")
 	_LOCH_Equal("", FileExist(Root . "\versions") . FileExist(Root . "\receipt.json"))
 	_LOCH_Equal("answered 1", Remove(true, _LOUP_Done))
 	_LOCH_Equal("done 1", _LOCH_Take())
+	_LOUP_Said("info", "files are removed (models removed).")
 	_LOCH_Equal("", DirExist(Root), "the app folder's managed root is the default")
 	; A file another program holds is reported, and what is left is not hidden.
 	_LOUP_Scratch()
@@ -216,8 +232,15 @@ _LOUP_Menu() {
 	_LOCH_Equal(true, LLM_Menu_OllamaUninstall())
 	_LOCH_Equal(First . " | " . Second . " | cancel | " . Success, _LOCH_Take())
 	_LOCH_Equal(true, FileExist(Root . "\Models\blobs\kept") != "")
+	_LOUP_Said("start", "(models kept)…")
 	_LOUP_Set.Answers := ["OK", "Yes"]
 	_LOCH_Equal(true, LLM_Menu_OllamaUninstall())
+	_LOUP_Said("success", "is uninstalled.")
+	_LOUP_Scratch()
+	_LOUP_Set.Answers := ["OK", "Yes"]
+	_LOCH_Take()
+	_LOCH_Equal(true, LLM_Menu_OllamaUninstall())
+	_LOUP_Said("start", "(models removed)…")
 	_LOCH_Equal(First . " | " . Second . " | list 0 1 | delete a:1 | delete b:2 | cancel | "
 		. "notify <ollama.uninstall.done_models> <ollama.uninstall.done_title> success 2", _LOCH_Take())
 	_LOCH_Equal("", DirExist(Root))

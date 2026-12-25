@@ -214,3 +214,28 @@ _MOE_RootAbsent() {
 	AssertEqual(true, Answers[1], "a folder already gone is uninstalled")
 }
 Test("managed owner edges: a folder already gone needs nothing", _MOE_RootAbsent)
+
+Test("managed owner edges: a replaced receiver is freed outside the lock", () => _LROE_FreedOutside(_NFP_Rig().Port))
+
+_MOE_FinishedOnce() {
+	Told := []
+	Sequence := _LLM_OllamaUninstallSequence(true, Map(), (Result) => Told.Push(Result))
+	AssertEqual(true, Sequence._Finish(true, ""))
+	AssertEqual(false, Sequence._Finish(true, "stop"), "an uninstall ends once")
+	AssertEqual(1, Told.Length)
+}
+Test("managed owner edges: an uninstall ends once", _MOE_FinishedOnce)
+
+_MOE_UnreadableDisk() {
+	Caught := 0
+	_AAG_WithFn(DllCall, (*) => 0, _Ask)
+	_Ask() {
+		try LLM_OllamaInstallFreeBytes("C:\")
+		catch OSError as Err
+			Caught := Err
+	}
+	AssertTrue(IsObject(Caught), "an unreadable disk is no empty disk")
+	AssertEqual("LLM_OllamaInstallFreeBytes", Caught.What, "the failure names what asked")
+	AssertEqual("GetDiskFreeSpaceExW", Caught.Extra)
+}
+Test("managed owner edges: a disk that cannot be read is told by name", _MOE_UnreadableDisk)
