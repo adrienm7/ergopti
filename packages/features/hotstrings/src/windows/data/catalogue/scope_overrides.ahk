@@ -69,8 +69,6 @@ HotstringsScopeDelayRecommendations(Mode, Features, Groups, Inherited) {
 HotstringsSectionDefaultDelay(Features, Group, Section) {
 	if !(Features is Array)
 		throw TypeError("The section delay lookup requires the manifest's feature rows.")
-	if !(Group is String) || !(Section is String) || Section == ""
-		return ""
 	if StrReplace(Group, "_") == "personal"
 		return ""
 	Entry := _HotstringsScopeSectionFeature(Features, Group, Section)
@@ -82,7 +80,7 @@ HotstringsSectionDefaultDelay(Features, Group, Section) {
 	return Seconds
 }
 
-/** Matches the same bundled section identity as shared hotstrings.languages. */
+/** Matches the same bundled section identity as shared hotstrings.languages; nothing when no row has it. */
 _HotstringsScopeSectionFeature(Features, Group, Section) {
 	Wanted := StrReplace(Group, "_")
 	for Entry in Features {
@@ -91,8 +89,7 @@ _HotstringsScopeSectionFeature(Features, Group, Section) {
 		Path := Entry["section"]
 		if SubStr(Path, 1, StrLen("hotstrings.")) == "hotstrings."
 				&& StrReplace(SubStr(Path, StrLen("hotstrings.") + 1), "_") == Wanted
-				&& Entry.Get("id", "") == Section && Entry.Get("default", 0) is Map
+				&& Entry.Has("id") && Entry["id"] == Section && Entry.Get("default", 0) is Map
 			return Entry
 	}
-	return 0
 }

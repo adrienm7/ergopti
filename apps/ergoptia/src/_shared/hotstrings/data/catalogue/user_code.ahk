@@ -18,21 +18,15 @@ UserCodeTextValid(Value, Metadata := false) {
 		return false
 	if Metadata && (InStr(Value, "`n") || InStr(Value, "`r"))
 		return false
-	Index := 1
-	while Index <= StrLen(Value) {
-		Scalar := Ord(SubStr(Value, Index, 1))
-		if Scalar >= 0xD800 && Scalar <= 0xDBFF {
-			if Index == StrLen(Value)
-				return false
-			Next := Ord(SubStr(Value, Index + 1, 1))
-			if Next < 0xDC00 || Next > 0xDFFF
-				return false
-			Index += 1
-		} else if Scalar >= 0xDC00 && Scalar <= 0xDFFF
+	; A low half follows each high one, and only there.
+	HalfOpen := false
+	loop parse Value {
+		Unit := Ord(A_LoopField)
+		if (Unit >= 0xDC00 && Unit <= 0xDFFF) != HalfOpen
 			return false
-		Index += 1
+		HalfOpen := Unit >= 0xD800 && Unit <= 0xDBFF
 	}
-	return true
+	return !HalfOpen
 }
 
 /** Validates and detaches ordered metadata without executing callbacks. */
@@ -50,8 +44,8 @@ UserCodeValidate(Rules, &Reason) {
 		}
 		Rule := Rules[A_Index]
 		if !(Rule is Map) || !Rule.Has("id") || !Rule.Has("suffix") || !Rule.Has("preview")
-			|| !Rule.Has("callback") || !UserCodeTextValid(Rule["id"], true)
-			|| !(Rule["id"] ~= "^[a-z][a-z0-9_]*$") || !UserCodeTextValid(Rule["suffix"], true)
+			|| !Rule.Has("callback") || !(Rule["id"] is String)
+			|| !(Rule["id"] ~= "^[a-z][a-z0-9_]*\z") || !UserCodeTextValid(Rule["suffix"], true)
 			|| !UserCodeTextValid(Rule["preview"], true) || !HasMethod(Rule["callback"], "Call") {
 			Reason := "invalid-rule"
 			return false
@@ -77,11 +71,11 @@ UserCodeValidate(Rules, &Reason) {
 UserCodeEncode(Value) {
 	if !(Value is String)
 		throw TypeError("User-code transport requires text.")
-	Bytes := StrPut(Value, "UTF-8") - 1
-	BufferValue := Buffer(Bytes + 1, 0)
+	BufferValue := Buffer(StrPut(Value, "UTF-8"))
 	StrPut(Value, BufferValue, "UTF-8")
 	Encoded := ""
-	loop Bytes
+	; Every byte but the ending zero.
+	loop BufferValue.Size - 1
 		Encoded .= Format("{:02x}", NumGet(BufferValue, A_Index - 1, "UChar"))
 	return Encoded
 }
@@ -90,8 +84,10 @@ UserCodeEncode(Value) {
 UserCodeDecode(Value) {
 	if !(Value is String) || Mod(StrLen(Value), 2) || !(Value ~= "^[0-9a-f]*$")
 		throw ValueError("Invalid user-code transport.")
+	if Value == ""
+		return ""
 	Bytes := StrLen(Value) // 2
-	BufferValue := Buffer(Bytes + 1, 0)
+	BufferValue := Buffer(Bytes)
 	loop Bytes
 		NumPut("UChar", Integer("0x" . SubStr(Value, 2 * A_Index - 1, 2)), BufferValue, A_Index - 1)
 	Decoded := StrGet(BufferValue, Bytes, "UTF-8")
@@ -214,6 +210,12 @@ class UserHotstringOwner {
 		return Rule is Map ? Map("id", Rule["id"], "suffix", Rule["suffix"], "preview", Rule["preview"]) : false
 	}
 
+	; Forgets a request; a stop or a reload may have forgotten it already.
+	Drop(Ticket) {
+		if this.active.Has(Ticket)
+			this.active.Delete(Ticket)
+	}
+
 	Retained(Ticket) {
 		return this.active.Has(Ticket) && Ticket["generation"] == this.generation
 			&& this.enabled && !this.stopped && this.ready
@@ -239,13 +241,12 @@ class UserHotstringOwner {
 		}
 		if !(Capture is Object) || Epoch != this.generation
 			return false
-		Ticket := Map("generation", Epoch, "capture", Capture, "rule", Rule, "source", this.source.Clone())
+		Ticket := Map("generation", Epoch, "capture", Capture, "source", this.source.Clone())
 		this.active[Ticket] := Ticket
 		Context := Map("id", Rule["id"], "suffix", Rule["suffix"], "cancelled", () => !this.Current(Ticket))
 		Done(Result, Failure := "") {
 			if !this.Current(Ticket) {
-				if this.active.Has(Ticket)
-					this.active.Delete(Ticket)
+				this.Drop(Ticket)
 				return false
 			}
 			Valid := (Result is String) ? UserCodeTextValid(Result) : ((Result is Integer) && (Result == 0 || Result == 1))
@@ -256,22 +257,19 @@ class UserHotstringOwner {
 			if !this.Current(Ticket)
 				return false
 			try Ack := UserCodeAcknowledged(this.ports["commit"].Call(Result, Capture, Rule))
-			finally {
-				if this.active.Has(Ticket)
-					this.active.Delete(Ticket)
-			}
+			finally this.Drop(Ticket)
 			if !Ack
 				this.Report("output-refused", Rule["id"])
 			return Ack
 		}
 		try Operation := this.ports["invoke"].Call(Rule, Context, Done, Capture)
 		catch {
-			this.active.Delete(Ticket)
+			this.Drop(Ticket)
 			this.Report("launch-refused", Rule["id"])
 			return false
 		}
 		if !HasMethod(Operation, "start") || !HasMethod(Operation, "cancel") {
-			this.active.Delete(Ticket)
+			this.Drop(Ticket)
 			this.Report("launch-refused", Rule["id"])
 			return false
 		}
@@ -280,8 +278,7 @@ class UserHotstringOwner {
 		catch
 			Started := false
 		if !Started {
-			if this.active.Has(Ticket)
-				this.active.Delete(Ticket)
+			this.Drop(Ticket)
 			if !this.Cancel(Operation)
 				this.debt.Push(Operation)
 			return false

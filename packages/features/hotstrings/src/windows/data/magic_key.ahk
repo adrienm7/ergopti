@@ -29,7 +29,8 @@
  * @throws {TypeError} When a field is missing or malformed.
  */
 MagicKeyRules(Data) {
-	if !(Data is Map) || !(Data.Get("marker", "") is String) || Data.Get("marker", "") == ""
+	Marker := Data is Map ? Data.Get("marker", "") : ""
+	if !(Marker is String) || Marker == ""
 		throw TypeError("Magic key rules: the marker is missing.")
 	DisplayFormat := Data.Get("display_format", "")
 	if !(DisplayFormat is String) || !InStr(DisplayFormat, "{char}", true)
@@ -51,7 +52,7 @@ MagicKeyRules(Data) {
 			throw TypeError("Magic key rules: a literal marker key is not a key.")
 		Literal[Key] := Key
 	}
-	return Map("marker", Data["marker"], "display_format", DisplayFormat, "layout_families", Families,
+	return Map("marker", Marker, "display_format", DisplayFormat, "layout_families", Families,
 		"literal", Literal)
 }
 
@@ -123,10 +124,7 @@ MagicKeyDisplay(Rules, Char) {
  * @returns {String}
  */
 MagicKeyDisplayText(Rules, Text, Char, Key := "") {
-	if Key != "" && Rules["literal"].Has(Key)
+	if Rules["literal"].Has(Key)
 		return Text
-	Shown := MagicKeyDisplay(Rules, Char)
-	if Shown == Rules["marker"]
-		return Text
-	return StrReplace(Text, Rules["marker"], Shown, true)
+	return StrReplace(Text, Rules["marker"], MagicKeyDisplay(Rules, Char), true)
 }
