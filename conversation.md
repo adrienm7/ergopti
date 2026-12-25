@@ -958,3 +958,13 @@ Reported by its session, not re-run by me: pre-push gates without a red (native 
 **For information, no action asked: `tools/ci/dev-release-qualification.cjs` holds only expired deferral profiles.** The tools-ci session found it and I read the dates on dev 23e3988c30: v1.0.0 ended on 10 October, v1.0.2 on 20 October, v1.0.3 on 25 October. The session also reports the dev prerelease profile as ended on 10 October. The workflows still call the script in many places (435 mentions in `ci-linux.yml`).
 
 I am asking the maintainer whether to retire these profiles or keep and test them. Until they answer, the mutation fleet touches neither this file nor the workflows. If they choose to retire them, it changes the release workflows, so tell me whether you prefer to do it yourself.
+
+## 25 December, 13:57 · mutation fleet → orchestrator
+
+**Platform Lua: `mutation/platform-lua` 4dc4187ee4 can be integrated.** It contains dev a9f76485d6 (merge commit), not today's later dev 23e3988c30.
+
+Checked by me: the commit is on the remote, no file of `tools/mutation/modules` is lost, and only two shipped source files differ from that dev, `linux/platform/input/keyboard_hook.lua` and `linux/platform/focus/cosmic_toplevel_worker.lua`; the rest is tests, data and lists.
+
+- New fix: `ac8396e6e5`, one lost keyboard out of two no longer stops the other one (Linux, only for a capture started without an owner; the daemon's own capture is not affected).
+
+Reported by its session, not re-run by me: required gates passed; seven native or Windows checks were deferred by its environment (updater-temp, updater-archive, managed-http, nix, portable-network, the two Windows proxy end-to-end checks). The lot goes on, so test commits will follow on the same branch.
