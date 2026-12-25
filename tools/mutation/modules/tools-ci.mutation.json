@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-pack-package.cjs",
 				"{tools.test}/test-ci-download-policy.cjs",
 				"{tools.test}/test-ci-playwright-command.cjs",
 				"{tools.test}/test-ci-av-surface-limits.cjs",
@@ -722,6 +723,34 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/pack-package.cjs",
+			"source": "const text = fs.readFileSync(path.join(stage, rel), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "A file read as a buffer is the same text once joined or parsed."
+		},
+		{
+			"file": "{tools}/ci/pack-package.cjs",
+			"source": "const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "A file read as a buffer is the same text once joined or parsed."
+		},
+		{
+			"file": "{tools}/ci/pack-package.cjs",
+			"source": "const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-pack-'));",
+			"original": "'ergopti-pack-'",
+			"replacement": "''",
+			"reason": "The temporary folder's prefix names nothing anyone reads."
+		},
+		{
+			"file": "{tools}/ci/pack-package.cjs",
+			"source": "fs.rmSync(stage, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The stage folder exists when it is removed."
 		}
 	]
 }

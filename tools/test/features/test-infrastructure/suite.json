@@ -1834,6 +1834,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-download-policy.cjs"],
 			"repro": "npm run test:ci-download-policy"
+		},
+		{
+			"id": "tools-ci-ci-pack-package",
+			"ordinal": 1136,
+			"name": "packing gives an installer exactly what its users load and refuses what it cannot pack",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-pack-package.cjs"],
+			"repro": "npm run test:ci-pack-package"
 		}
 	]
 }
