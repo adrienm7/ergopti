@@ -46,8 +46,8 @@ _LE_edge_digit_keys() {
 		SendInput("{" . Name . " down}{" . Name . " up}")
 		Expected .= "down " . Digit . "|up " . Digit . (Index < 10 ? "|" : "")
 	}
-	Deadline := A_TickCount + 3000
-	while _Digits.Length < 20 && A_TickCount < Deadline
+	Started := A_TickCount
+	while _Digits.Length < 20 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(10)
 	Eq(Expected, Join(_Digits), "each static digit variant sends its own digit")
 }

@@ -17,7 +17,8 @@
 _LEE_Source(Variant := "") {
 	global _DriverDir
 	Extra := Variant == "owner_only" ? "TapHoldNewOwner() => 1`n" : _LEB_Variant(Variant)
-	Source := _LEB_Source(Extra)
+	; The child has no suite constants: it waits for the host as long as the suite does.
+	Source := _LEB_Source(Extra . "global TEST_NATIVE_SETTLE_TIMEOUT_MS := " . TEST_NATIVE_SETTLE_TIMEOUT_MS . "`n")
 	Ports := _LEB_Include(_DriverDir . "\tests\fixtures\layouts\layout_engine_ports.ahk")
 	Run := _LEB_Include(_DriverDir . "\tests\fixtures\layouts\layout_engine_run.ahk")
 	Fixtures := _DriverDir . "\tests\fixtures\layouts\"
