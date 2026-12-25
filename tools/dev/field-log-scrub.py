@@ -26,6 +26,10 @@ import re
 import sys
 import tomllib
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+
+from tools.lib.paths import shared  # noqa: E402
+
 EXPANSION = re.compile(
     r"(?P<head>(?:Auto|Terminator)-expand: )'(?P<trigger>.*?)' → '(?P<repl>.*?)'\.$"
 )
@@ -63,17 +67,18 @@ WITHHELD = tuple(
         r"(?P<head>[^«]*)«.*(?P<tail>)$",
     )
 )
-# Where the typed text of any pattern above may begin. A line that holds several
-# records is read from the first of these, never in the order of the patterns.
-MARKER = re.compile(
-    r"(?:Auto|Terminator)-expand: |KL_LogHotstring: trigger=|Fire-log drain failed for trigger "
-    # macOS: no pattern reads these, so the line is withheld after its marker.
-    r"|Dictionary (?:correction|completion): |Repeat feature: repeated '"
-    r"|\bSTREAM_PROMPT \(|\bPROMPT \(|STREAM chunk \(|\b(?:KEEP|DISMISS): keystroke "
-    r"|\b(?:OnChar error|UIA wrap error) for char |DBG calling TooltipShow: |Raw \("
-    r"|\b(?:Opening|Handed) the selected |Registry navigation to |\binject\(\): bc="
-    r"|\bCannot deliver |selection window opened — typing |«"
-)
+# Where the typed text of a line may begin: the markers of the rules the drivers
+# apply to their exported archive, so both scrubbers know the same lines. A line
+# that holds several records is read from the first of these, never in the order
+# of the patterns. A marker no pattern above reads withholds the rest of its line.
+with shared("core", "logger", "data", "log_export.toml").open("rb") as _handle:
+    MARKER = re.compile(
+        # "PROMPT (" is the drivers' substring; here the record starts at STREAM_.
+        "|".join(
+            [r"STREAM_PROMPT \("]
+            + [re.escape(rule["marker"]) for rule in tomllib.load(_handle)["scrub"]["rules"]]
+        )
+    )
 # What a serialized log tail puts between two records: the escaped line break, or
 # the next record's timestamp.
 JOINED = re.compile(r"\\n|\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
