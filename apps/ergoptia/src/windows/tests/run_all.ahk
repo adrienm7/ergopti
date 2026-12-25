@@ -1922,6 +1922,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_encrypted_rebuild.ahk
 #Include unit/metrics/engine/apps/test_category_projection.ahk
 #Include unit/metrics/engine/capture/test_password_fail_closed.ahk
+#Include unit/metrics/engine/capture/test_private_fields.ahk
 #Include unit/core/lifecycle/test_single_instance_gate.ahk
 #Include unit/platform/system/test_worker_tray_icon_hidden.ahk
 #Include unit/platform/system/test_accessibility.ahk
