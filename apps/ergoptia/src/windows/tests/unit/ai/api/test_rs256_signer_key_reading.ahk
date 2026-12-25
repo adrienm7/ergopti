@@ -362,3 +362,14 @@ _LRKR_ModulusSizes() {
 	}
 }
 Test("RS256: a modulus of 2048 to 4096 bits is taken, one bit outside is not", _LRKR_ModulusSizes)
+
+; The system may refuse a body whose letters all look right.
+_LRKR_UndecodedBody() {
+	Refusal := ""
+	CryptoBase64Decode.DefineProp("Call", { Call: (Self, Text) => Buffer(0) })
+	try Signature := LLM_Rs256_Sign(_LRKR_Armoured("AAAA"), "text", &Refusal)
+	finally CryptoBase64Decode.DeleteProp("Call")
+	AssertEqual("", Signature, "nothing is signed")
+	AssertEqual("the private key is no Base64", Refusal)
+}
+Test("RS256: a body the system cannot decode is named as such", _LRKR_UndecodedBody)

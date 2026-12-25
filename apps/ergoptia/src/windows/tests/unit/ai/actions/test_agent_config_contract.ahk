@@ -136,3 +136,6 @@ _LAKC_ReadsTheFileOnce() {
 	AssertEqual(ObjPtr(Config), ObjPtr(LLM_Agent_Config()), "every reader shares the file read first")
 }
 Test("LLM agent config: the shipped file is valid and read once", _LAKC_ReadsTheFileOnce)
+
+Test("agent configuration: the file is checked at its first use, then kept",
+	_LOCH_Verdict.Bind("reads", "LLM_Agent_Config", "agent_file_body.ahk"))
