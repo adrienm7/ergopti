@@ -126,6 +126,8 @@ helpers.describe("keysym names: UTF-8", function()
 			{ 0x10000, "\240\144\128\128" }, { 0x10FFFF, "\244\143\191\191" },
 			-- Every byte of the longest form carries its own six bits.
 			{ 0x5D7C3, "\241\157\159\131" },
+			-- The first code point whose first byte changes.
+			{ 0x3FFFF, "\240\191\191\191" }, { 0x40000, "\241\128\128\128" },
 		}
 		for _, edge in ipairs(edges) do
 			helpers.assert_eq(Keysym.utf8_encode(edge[1]), edge[2], string.format("U+%04X", edge[1]))
