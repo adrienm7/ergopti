@@ -10,5 +10,230 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "I18nFlagMenuIcon(Code, LoadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no loader is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "I18nInit(Cache, LocaleProbe := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no probe is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "Len := (Code is String) ? StrLen(Code) + 1 : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The length is only compared with 1: both numbers mean that no code was read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "Size := SysGet(49) ; SM_CXSMICON: the width AutoHotkey gives a menu icon.",
+			"original": "49",
+			"replacement": "50",
+			"reason": "Metric 50 is the height of the same square small icon metric 49 gives the width of."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "_I18nDetectSystemLocale(LocaleProbe := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no probe is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "if !ReloadPreservingSuspend(_I18nReloadReady.Bind(_I18nLocale), 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The callee asks whether the bundle is an object: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "AfterHash := R.Ok ? _I18nSourceHash(FilePath) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "That value stands for a failed load, and the only expression reading it starts with \"R.Ok &&\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "Content := \"\"",
+			"original": "Content := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "ExpectedCount := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any negative number means that no count was read: the only test of it is \">= 0\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "ExpectedCount := RawCount + 0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Adding or removing zero turns the same digits into the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "_I18nMissWarned[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "global _I18nActiveCacheIdentity := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every reader asks IsObject first, and true is no more an object than false is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if !IsSet(_I18nCache) || !IsSet(_I18nCacheLoaded)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Both caches are declared together: they are unset together or set together."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if !_I18nCacheLoaded",
+			"original": "!_I18nCacheLoaded",
+			"replacement": "(true)",
+			"reason": "_I18nEnsureActiveLoaded asks the same question again before it loads anything."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if !_I18nFallbacksWarmed",
+			"original": "!_I18nFallbacksWarmed",
+			"replacement": "(true)",
+			"reason": "_I18nEnsureFallbacksLoaded skips each catalogue already loaded, so asking it again changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if (!IsSet(_I18nCache) || !IsSet(_I18nCacheLoaded)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if (StrLen(RawJson) && Ord(SubStr(RawJson, 1, 1)) = 0xFEFF)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Ord reads the first character only, whatever length SubStr returns. The change of its start, spelled the same, is killed by the second byte order mark test."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if (c == \"\\\" and i < len) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At the last character SubStr answers \"\", which is none of the four escapes, so the backslash is copied either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if (line == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty line holds no tabulation, so the test a few lines below skips it as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if (line == \"\")",
+			"original": "(line == \"\")",
+			"replacement": "(false)",
+			"reason": "An empty line holds no tabulation, so the test a few lines below skips it as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if InStr(k, \"\\\")",
+			"original": "InStr(k, \"\\\")",
+			"replacement": "(true)",
+			"reason": "The shortcut only saves time: unescaping a text without a backslash returns the text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if InStr(v, \"\\\")",
+			"original": "InStr(v, \"\\\")",
+			"replacement": "(true)",
+			"reason": "The shortcut only saves time: unescaping a text without a backslash returns the text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if _I18nCacheFrLoaded and _I18nCacheFr.Has(Key) and _I18nCacheFr[Key] != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The French catalogue is the last one asked: its empty text and the final answer are both \"\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "return FileGetTime(TsvPath, \"M\") > FileGetTime(JsonPath, \"M\")",
+			"original": "\"M\"",
+			"replacement": "\"\"",
+			"reason": "The modification time is what FileGetTime reads when no kind is named."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nCacheEnLoaded) || !IsSet(_I18nCacheFr)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nCacheFrLoaded))",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nFallbacksWarmed) || !IsSet(_I18nCacheEn)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/product_names.ahk",
+			"source": "if !InStr(Text, \"{@\", true)",
+			"original": "!InStr(Text, \"{@\", true)",
+			"replacement": "(false)",
+			"reason": "The shortcut only saves time: a text without a placeholder leaves the loop below unchanged, and \"{@\" has no case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/product_names.ahk",
+			"source": "if !InStr(Text, \"{@\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The shortcut only saves time: a text without a placeholder leaves the loop below unchanged, and \"{@\" has no case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/product_names.ahk",
+			"source": "if InStr(Filled, \"{@\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text \"{@\" holds no letter, so its case cannot matter."
+		}
+	]
 }
