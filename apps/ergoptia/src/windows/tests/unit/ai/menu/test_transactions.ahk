@@ -139,7 +139,10 @@ _LMT_InstallFixture(SelectedPath := unset) {
 			throw ValueError("The selected transaction fixture requires a fresh private configuration path.")
 		_LMT_ConfigPath := SelectedPath
 	} else
-		_LMT_ConfigPath := A_Temp . "\ergopti_llm_menu_transaction_" . A_ScriptHwnd . "_" . ++Sequence . ".toml"
+		; Drawn, not only numbered: Wine gives each run the same window numbers, and one run
+		; found the file another had left.
+		_LMT_ConfigPath := A_Temp . "\ergopti_llm_menu_transaction_" . A_ScriptHwnd . "_" . ++Sequence . "_"
+			. Random(0, 0x7FFFFFFF) . ".toml"
 	ConfigurationFile := _LMT_ConfigPath
 	AssertEqual("absent", ConfigMigrateBoot(ConfigurationFile)["status"], "the genuine native transaction fixture constructs strict fresh absence")
 	Features := _LMT_Features()
