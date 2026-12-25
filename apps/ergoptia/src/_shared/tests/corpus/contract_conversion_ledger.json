@@ -85,6 +85,31 @@
 						{
 							"case": "preserves the explicit empty inline parent after its last scalar deletion",
 							"vectors": ["explicit-empty-inline-parent-kept-after-last-scalar-deletion"]
+						},
+						{
+							"case": "(toml-line-breaks) keeps every setting around a carriage return that stands alone",
+							"vectors": [
+								"lone-cr-separates-two-settings",
+								"lone-cr-only-file-keeps-every-line",
+								"lone-cr-ends-a-comment",
+								"lone-cr-ends-a-header",
+								"lone-cr-before-a-crlf",
+								"lone-cr-inside-an-array",
+								"lone-cr-inside-a-multiline-string-is-a-line-feed",
+								"lone-cr-inside-a-one-line-string-is-refused"
+							]
+						},
+						{
+							"case": "(toml-line-breaks) ends the lines it adds as the file does",
+							"vectors": [
+								"crlf-file-new-key-below-its-header",
+								"crlf-file-new-table",
+								"crlf-file-new-dotted-sibling",
+								"crlf-file-replaced-value",
+								"crlf-file-without-a-final-line-break",
+								"crlf-file-replaced-last-line-stays-unended",
+								"one-crlf-decides-the-added-ending"
+							]
 						}
 					]
 				},
@@ -371,36 +396,6 @@
 							"vectors": ["section-dotted-overlapping-scalar-and-ancestor-requests-refused"]
 						}
 					]
-				},
-				{
-					"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_batch_write_vectors_contract.lua",
-					"moved": [
-						{
-							"case": "(toml-line-breaks) keeps every setting around a carriage return that stands alone",
-							"vectors": [
-								"lone-cr-separates-two-settings",
-								"lone-cr-only-file-keeps-every-line",
-								"lone-cr-ends-a-comment",
-								"lone-cr-ends-a-header",
-								"lone-cr-before-a-crlf",
-								"lone-cr-inside-an-array",
-								"lone-cr-inside-a-multiline-string-is-a-line-feed",
-								"lone-cr-inside-a-one-line-string-is-refused"
-							]
-						},
-						{
-							"case": "(toml-line-breaks) ends the lines it adds as the file does",
-							"vectors": [
-								"crlf-file-new-key-below-its-header",
-								"crlf-file-new-table",
-								"crlf-file-new-dotted-sibling",
-								"crlf-file-replaced-value",
-								"crlf-file-without-a-final-line-break",
-								"crlf-file-replaced-last-line-stays-unended",
-								"one-crlf-decides-the-added-ending"
-							]
-						}
-					]
 				}
 			],
 			"schema": "toml_batch_write"
@@ -679,12 +674,7 @@
 								"completed-logical-value-3-admitted",
 								"completed-logical-value-4-admitted"
 							]
-						}
-					]
-				},
-				{
-					"contract": "apps/ergoptia/src/_shared/tests/lua/settings/toml_hotstring_reader_vectors_contract.lua",
-					"moved": [
+						},
 						{
 							"case": "(toml-line-breaks) reads every section and entry around a carriage return that stands alone",
 							"vectors": [
