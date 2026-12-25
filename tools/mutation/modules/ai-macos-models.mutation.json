@@ -6058,6 +6058,125 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "A reattached owner is built with these counters, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local resume_pause_epoch = owner.pause_epoch or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A reattached owner is built with a pause epoch, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "download_generation = download_generation + 1",
+			"original": "download_generation = download_generation + 1",
+			"replacement": "do end",
+			"reason": "Generations and attempt numbers of a reattached owner are never compared."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "download_generation = download_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Generations and attempt numbers of a reattached owner are never compared."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "download_generation = download_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Generations and attempt numbers of a reattached owner are never compared."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "attempt_generation = 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Generations and attempt numbers of a reattached owner are never compared."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "pause_epoch = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Pause epochs are only compared for equality."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.session_published = false",
+			"original": "owner.session_published = false",
+			"replacement": "do end",
+			"reason": "The owner is released right after or keeps failing the same session check, so the flag is not read again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.session_published = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The owner is released right after or keeps failing the same session check, so the flag is not read again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if task == nil then return false end",
+			"original": "task == nil",
+			"replacement": "false",
+			"reason": "Every caller passes the tail task it has just read from the slot."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if task == nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller passes the tail task it has just read from the slot."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(method) ~= \"function\" then",
+			"original": "type(method) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Without the method the protected call raises anyway, and only whether it raised is used."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "error(\"task terminate method is unavailable\")",
+			"original": "error(\"task terminate method is unavailable\")",
+			"replacement": "do end",
+			"reason": "Without the method the protected call raises anyway, and only whether it raised is used."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "error(\"task terminate method is unavailable\")",
+			"original": "\"task terminate method is unavailable\"",
+			"replacement": "\"\"",
+			"reason": "Without the method the protected call raises anyway, and only whether it raised is used."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return true, read_code and (tonumber(raw) or 1) or nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any non-zero code fails the download the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if max_bytes > _bytes_done then _bytes_done = max_bytes end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Taking an equal byte count leaves the figure unchanged."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if _bytes_total > 0 and _bytes_done > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Either figure being zero gives a percentage of zero, and the total is never a single byte."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if _bytes_total > 0 and _bytes_done > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Either figure being zero gives a percentage of zero, and the total is never a single byte."
 		}
 	]
 }
