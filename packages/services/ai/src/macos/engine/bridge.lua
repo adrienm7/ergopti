@@ -241,13 +241,7 @@ local function retire_prediction_deferred_handle(handle)
 	local entry = _prediction_deferred_handles[handle]
 	if not entry then return end
 	_prediction_deferred_handles[handle] = nil
-	if type(entry.on_settled) == "function" then
-		local ok, err = xpcall(entry.on_settled, debug.traceback)
-		if not ok then
-			Logger.error(LOG, "Deferred prediction settlement '%s' raised: %s",
-				tostring(entry.label), tostring(err))
-		end
-	end
+	if entry.on_settled then entry.on_settled() end
 end
 
 
@@ -256,7 +250,6 @@ end
 --- @param label string Diagnostic label.
 --- @param on_settled function|nil Optional local-latch cleanup.
 local function own_prediction_deferred(handle, label, on_settled)
-	if type(handle) ~= "table" or handle.timer == nil then return end
 	_prediction_deferred_handles[handle] = {
 		label = label,
 		on_settled = on_settled,
@@ -276,23 +269,6 @@ end
 
 --- Schedules prediction work behind a shared lifecycle generation and retains
 --- the exact native timer until settlement.
---- @param label string Diagnostic label.
---- @param callback function Deferred business callback.
---- @param on_settled function|nil Optional local-latch cleanup.
---- @return table handle Scheduler handle.
---- @return boolean committed True only when the timer committed.
-local function schedule_prediction_deferred(label, callback, on_settled)
-	local generation = _prediction_deferred_generation
-	local handle, committed = TimerScheduler.after(0, function()
-		if generation ~= _prediction_deferred_generation then return end
-		callback()
-	end)
-	own_prediction_deferred(handle, label, on_settled)
-	return handle, committed == true
-end
-
-
---- The same ownership for work that waits a delay instead of one runloop turn.
 --- @param delay_sec number Delay before the callback, in seconds.
 --- @param label string Diagnostic label.
 --- @param callback function Deferred business callback.
@@ -309,6 +285,16 @@ local function schedule_prediction_deferred_after(delay_sec, label, callback, on
 	return handle, committed == true
 end
 
+--- The same ownership for work that only waits for the next runloop turn.
+--- @param label string Diagnostic label.
+--- @param callback function Deferred business callback.
+--- @param on_settled function|nil Optional local-latch cleanup.
+--- @return table handle Scheduler handle.
+--- @return boolean committed True only when the timer committed.
+local function schedule_prediction_deferred(label, callback, on_settled)
+	return schedule_prediction_deferred_after(0, label, callback, on_settled)
+end
+
 
 --- Queues a preview render for the next runloop tick, or for the end of the
 --- window the last draw opened. A request while a render waits only replaces it.
@@ -321,25 +307,16 @@ local function schedule_preview_render(render)
 	_preview_throttle_render = render
 	PreviewRequests.note()
 	if _preview_throttle_handle ~= nil then return _preview_throttle_handle, true end
-	-- Forward-declared: both closures compare against the handle being created.
-	local handle, committed
 	local wait_ms = DrawThrottle.wait_ms(preview_clock_ms(), _preview_drawn_ms, PREVIEW_DRAW_WINDOW_MS)
-	handle, committed = schedule_prediction_deferred_after(wait_ms / MILLISECONDS_PER_SECOND,
+	-- The settlement of a timer that fires precedes its callback; the callback
+	-- frees the window too, for a scheduler that refused the settlement observer.
+	local function free_window() _preview_throttle_handle = nil end
+	local handle, committed = schedule_prediction_deferred_after(wait_ms / MILLISECONDS_PER_SECOND,
 		"hotstring preview render", function()
-			local latest = _preview_throttle_render
-			_preview_throttle_render = nil
-			if _preview_throttle_handle == handle then _preview_throttle_handle = nil end
-			if latest then latest() end
-		end, function()
-			-- Settlement precedes the callback of a timer that fires, so only the
-			-- handle is released here; the render stays for that callback to run.
-			if _preview_throttle_handle == handle then _preview_throttle_handle = nil end
-		end)
-	if committed == true then
-		_preview_throttle_handle = handle
-	else
-		_preview_throttle_render = nil
-	end
+			free_window()
+			_preview_throttle_render()
+		end, free_window)
+	if committed == true then _preview_throttle_handle = handle end
 	return handle, committed
 end
 
@@ -434,7 +411,6 @@ end
 function M.owns_visible_magic_action(action_token, buffer)
 	local lease = _visible_magic_lease
 	if not lease or lease.action_token ~= action_token or lease.buffer ~= buffer then return false end
-	if type(tooltip.has_visible_hotstring_lease) ~= "function" then return false end
 	local ok, visible = pcall(tooltip.has_visible_hotstring_lease, action_token)
 	return ok and visible == true
 end
