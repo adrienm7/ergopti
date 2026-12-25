@@ -189,7 +189,7 @@ function translate(files, translated, language) {
 	}
 	if (problems.length) throw new Error(`invalid translations:\n  ${problems.join('\n  ')}`);
 	const shown = [...all, ...translatedVersions(files, all)];
-	return Object.fromEntries(shown.sort(([a], [b]) => (a < b ? -1 : Number(a > b))));
+	return Object.fromEntries(shown.sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
 /**

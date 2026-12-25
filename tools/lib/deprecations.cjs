@@ -43,7 +43,7 @@ const FIELDS = Object.freeze(['id', 'module', 'kind', 'name', 'since', 'removal'
 function compare(a, b) {
 	const x = SEMVER.exec(a).slice(1).map(Number);
 	const y = SEMVER.exec(b).slice(1).map(Number);
-	for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+	for (const i of x.keys()) if (x[i] !== y[i]) return x[i] - y[i];
 	return 0;
 }
 
