@@ -322,9 +322,9 @@ I18nFlagIconPath(Code) {
 	if !IsSet(_I18nFlagExistsCache) || !(_I18nFlagExistsCache is Map)
 		_I18nFlagExistsCache := Map()
 	Path := _ImgDir . "\flags\" . Code . ".bmp"
-	if !_I18nFlagExistsCache.Has(Code)
-		_I18nFlagExistsCache[Code] := FileExist(Path)
-	return _I18nFlagExistsCache[Code] ? Path : ""
+	HasFlag := _I18nFlagExistsCache.Has(Code) ? _I18nFlagExistsCache[Code] : FileExist(Path)
+	_I18nFlagExistsCache[Code] := HasFlag
+	return HasFlag ? Path : ""
 }
 
 ; The flag a language row carries in a Win32 menu: its bitmap loaded once per
