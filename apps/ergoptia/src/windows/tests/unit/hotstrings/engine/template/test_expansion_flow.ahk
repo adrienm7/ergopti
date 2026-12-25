@@ -218,6 +218,12 @@ _TEF_DispatchHandsTheSpecOver() {
 		Log.Armed[1].Call()
 		AssertEqual("capture|secure|reset|burst:{Backspace 2}2026`n|commit:0", _TEF_Join(Log),
 			"a held Enter is not on screen: only the trigger is erased, Enter follows the text")
+		Log := _TEF_Log()
+		_HsTplPortsOverride := _TEF_Ports(Log)
+		HSE_TypoNbspStripped := true
+		HsTplDispatch(Spec, "!", false, true)
+		Log.Armed[1].Call()
+		AssertContains(_TEF_Join(Log), "burst:{Backspace 4}2026{!}|", "the no-break space before the trigger goes too")
 	} finally {
 		_HsTplPortsOverride := PreviousPorts
 		HSE_TypoNbspStripped := PreviousNbsp

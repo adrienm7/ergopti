@@ -74,8 +74,6 @@ _HsTplCeilF(Value) {
 _HsTplPow(Left, Right) {
 	if (Right == 0)
 		return 1.0
-	if (Left == 1)
-		return 1.0
 	if _HsTplIsInfinite(Right) {
 		Magnitude := Abs(Left)
 		if (Magnitude == 1)

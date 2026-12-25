@@ -201,15 +201,13 @@ _HsTplSourceSelection(Argument, Request, Answer) {
 }
 
 _HsTplSourceUrl(Argument, Request, Answer) {
-	Hwnd := WinExist("A")
-	try Process := StrLower(WinGetProcessName("ahk_id " . Hwnd))
-	catch
-		return Answer.Call(Map("reason", "no_browser_url"))
+	Window := WMGetFocused()
+	Process := StrLower(Window["process"])
 	if !_HsTplBrowserProcesses().Has(Process)
 		return Answer.Call(Map("reason", "no_browser_url"))
 	if !IsSet(UIA)
 		return Answer.Call(Map("reason", "not_supported"))
-	Context := Map("Hwnd", Hwnd, "Control", WIGetFocusedControlToken(),
+	Context := Map("Hwnd", Window["hwnd"], "Control", WIGetFocusedControlToken(),
 		"InputEpoch", KS_GetPhysicalInputGeneration(), "ProcName", Process)
 	OnTerminal(Status, Context, Result) {
 		if (Status == "ok")

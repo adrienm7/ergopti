@@ -264,7 +264,7 @@ class HsTplExpansion {
 
 ; The destination and the input state a run is held to.
 _HsTplCapture() {
-	return Map("hwnd", WinExist("A"), "control", WIGetFocusedControlToken(),
+	return Map("hwnd", WIGetForegroundHwnd(), "control", WIGetFocusedControlToken(),
 		"physical", KS_GetPhysicalInputGeneration())
 }
 
@@ -278,7 +278,7 @@ _HsTplSameInput(Capture) {
 ; pause, no newer template. Keys typed during a wait reach the field normally.
 _HsTplSameDestination(Capture, Generation := unset) {
 	global _HsTplGeneration
-	return !A_IsSuspended && WinExist("A") == Capture["hwnd"]
+	return !A_IsSuspended && WIGetForegroundHwnd() == Capture["hwnd"]
 		&& WIGetFocusedControlToken() == Capture["control"]
 		&& (!IsSet(Generation) || Generation == _HsTplGeneration)
 }

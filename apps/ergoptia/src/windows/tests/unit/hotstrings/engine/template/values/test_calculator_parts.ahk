@@ -45,7 +45,7 @@ _TCP_Powers() {
 	Power(Left, Right) => _TCP_Name(_HsTplPow(_TCP_Number(Left), _TCP_Number(Right)))
 	_TXP_AssertAll("the power", Power, [["2", "10", "1024.0"], ["2", "-1", "0.5"], ["-2", "3", "-8.0"], ["-2", "2", "4.0"], ["0", "2", "0.0"], ["0", "0", "1.0"], ["nan", "0", "1.0"], ["inf", "0", "1.0"], ["1", "nan", "1.0"], ["1", "inf", "1.0"],
 		["nan", "2", "nan"], ["2", "nan", "nan"], ["nan", "nan", "nan"], ["-1", "inf", "1.0"], ["-1", "-inf", "1.0"], ["2", "inf", "inf"], ["2", "-inf", "0.0"], ["-2", "inf", "inf"], ["0.5", "inf", "0.0"], ["0.5", "-inf", "inf"], ["0", "inf", "0.0"], ["0", "-inf", "inf"],
-		["0", "-1", "inf"], ["0", "-0.5", "inf"], ["-8", "0.5", "nan"], ["-8", "-0.5", "nan"], ["-inf", "0.5", "inf"], ["-inf", "-0.5", "0.0"], ["inf", "2", "inf"], ["inf", "-1", "0.0"], ["4", "0.5", "2.0"], ["10", "400", "inf"], ["1", "5", "1.0"]])
+		["0", "-1", "inf"], ["0", "-0.5", "inf"], ["-8", "0.5", "nan"], ["-8", "-0.5", "nan"], ["-inf", "0.5", "inf"], ["-inf", "-0.5", "0.0"], ["inf", "2", "inf"], ["inf", "-1", "0.0"], ["4", "0.5", "2.0"], ["0", "0.5", "0.0"], ["0.25", "0.5", "0.5"], ["10", "400", "inf"], ["1", "5", "1.0"]])
 }
 Test("template calculator: powers, down to the infinite ones (template-calculator-parts)", _TCP_Powers)
 
@@ -70,7 +70,7 @@ _TCP_NoNumber() {
 		AssertTrue(_HsTplCalcEvaluate(Tree) is Float, Expression . " is past every number")
 		AssertExact("", HsTplCalcRun(Tree), Expression . " types nothing")
 	}
-	_TCL_AssertAll(["-(2)", "-2", "0%5", "0", "0/5", "0", "0*5", "0", "0^5", "0", "5.5%2", "1.5", "min(2,3,1,4)", "1", "max(2,3,1,4)", "4", "min(-1,0)", "-1", "max(-1,0)", "0", "sqrt(2)", "1.4142135624", "2*3^2", "18", "1-1-1", "-1", "8/2/2", "2", "2-3*2", "-4", "1+2*3-4/2", "5", "3-(2-1)", "2"])
+	_TCL_AssertAll(["-(2)", "-2", "0%5", "0", "0/5", "0", "0*5", "0", "0^5", "0", "5.5%2", "1.5", "min(2,3,1,4)", "1", "max(2,3,1,4)", "4", "min(-1,0)", "-1", "max(-1,0)", "0", "sqrt(2)", "1.4142135624", "2*3^2", "18", "1-1-1", "-1", "8/2/2", "2", "2-3*2", "-4", "1+2*3-4/2", "5", "3-(2-1)", "2", "12345678901234", "12345678901234"])
 }
 Test("template calculator: an error stops the whole calculation (template-calculator-parts)", _TCP_NoNumber)
 

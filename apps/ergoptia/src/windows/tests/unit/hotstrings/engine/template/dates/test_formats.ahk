@@ -30,7 +30,7 @@ _TDF_Tokens() {
 	_TXP_AssertAll("the format", _TDF_Written, [["YYYY", "2026"], ["YY", "26"], ["Q", "1"], ["MMMM", "February"], ["MMM", "Feb"], ["MM", "02"], ["M", "2"], ["WW", "06"], ["DDD", "36"], ["DD", "05"], ["D", "5"],
 		["dddd", "Thursday"], ["ddd", "Thu"], ["HH", "14"], ["H", "14"], ["mm", "09"], ["ss", "07"], ["hh A", "02 PM"], ["h A", "2 PM"], ["h a", "2 pm"], ["YYYY-MM-DD HH:mm:ss", "2026-02-05 14:09:07"],
 		["DDDD", "365"], ["MMMMM", "February2"], ["YYY", "26Y"], ["Y", "Y"], ["d", "d"], ["dd", "dd"], ["s", "s"], ["m", "m"], ["W", "W"], ["", ""], ["😀D", "😀5"], ["é D", "é 5"]])
-	_TXP_AssertAll("the format", _TDF_Written, [["YYYY YY", "00070101000000", "0007 07"], ["YYYY YY", "19000101000000", "1900 00"], ["DDD WW", "20241231000000", "366 01"], ["DDD D", "20260101000000", "1 1"], ["WW", "20270101000000", "53"], ["H HH", "20260101030000", "3 03"]])
+	_TXP_AssertAll("the format", _TDF_Written, [["YYYY YY", "00070101000000", "0007 07"], ["YYYY YY", "19000101000000", "1900 00"], ["DDD WW", "20241231000000", "366 01"], ["DDD D", "20260101000000", "1 1"], ["WW", "20270101000000", "53"], ["WW", "20041231000000", "53"], ["WW", "20050101000000", "53"], ["H HH", "20260101030000", "3 03"]])
 	Quarters := ""
 	loop 12
 		Quarters .= _TDF_Written("Q", Format("2026{:02}01000000", A_Index))
@@ -55,7 +55,7 @@ Test("template dates: what each letter writes (template-date-formats)", _TDF_Tok
 
 _TDF_Letters() {
 	_TXP_AssertAll("the format", _TDF_Written, [["HHhmm", "14h09"], ["h", "h"], ["hh", "hh"], ["A", "A"], ["a", "a"], ["h:mm", "h:09"], ["A a", "A a"], ["H h A", "14 h A"], ["HH hh a", "14 hh a"], ["hh:mm a", "02:09 pm"], ["hh A", "02 PM"],
-		["[h] A", "h A"], ["h [A]", "h A"], ["[H] h A", "H 2 PM"], ["[HH] h A", "HH 2 PM"], ["[at] H", "at 14"], ["[D]D", "D5"], ["D[D]", "5D"], ["[]D", "5"], ["[D", "[5"], ["D]", "5]"], ["[[D]D", "[D5"], ["[D]]", "D]"], ["a[b]c", "abc"], ["[YYYY]-YYYY", "YYYY-2026"], ["[DD", "[05"]])
+		["[h] A", "h A"], ["[h]A", "hA"], ["h [A]", "h A"], ["[H] h A", "H 2 PM"], ["[HH] h A", "HH 2 PM"], ["[at] H", "at 14"], ["[D]D", "D5"], ["D[D]", "5D"], ["[]D", "5"], ["[D", "[5"], ["D]", "5]"], ["[[D]D", "[D5"], ["[D]]", "D]"], ["a[b]c", "abc"], ["[YYYY]-YYYY", "YYYY-2026"], ["[DD", "[05"]])
 }
 Test("template dates: letters in brackets, and an h without a half of the day (template-date-formats)", _TDF_Letters)
 

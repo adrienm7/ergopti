@@ -128,7 +128,7 @@ _TRD_Clock() {
 		["{date:short}|{date:medium}|{date:long}|{date:full}|{time:short}|{time:medium}|{datetime:short}|{datetime:full}", "text=2/5/26|Feb 5, 2026|February 5, 2026|Thursday, February 5, 2026|2:09 PM|2:09:07 PM|2/5/26 2:09 PM|Thursday, February 5, 2026 2:09 PM", "now", "20260205140907", "lang", "en"],
 		["{date:short}|{date:long}|{time:short}|{time:medium}|{datetime:medium}", "text=05/02/2026|5 février 2026|14:09|14:09:07|5 févr. 2026 14:09", "now", "20260205140907", "lang", "fr"],
 		["{weekday}", "text=jeudi", "now", "20260205140907", "lang", "fr"],
-		["{date:+1d}|{time:+1h}|{datetime:-1min}|{date:+1d,long}|{time:+1h,short}|{date:+1d,DD}", "text=2026-02-06|15:09|2026-02-05 14:08|February 6, 2026|3:09 PM|06", "now", "20260205140907", "lang", "en"]])
+		["{date:+1d,}", "text=2026-02-06", "now", "20260205140907", "lang", "en"], ["{date:+1d}|{time:+1h}|{datetime:-1min}|{date:+1d,long}|{time:+1h,short}|{date:+1d,DD}", "text=2026-02-06|15:09|2026-02-05 14:08|February 6, 2026|3:09 PM|06", "now", "20260205140907", "lang", "en"]])
 }
 Test("template values: the clock, in the language of the driver (template-values-typed)", _TRD_Clock)
 
