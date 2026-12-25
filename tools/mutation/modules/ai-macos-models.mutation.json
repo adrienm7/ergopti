@@ -5883,6 +5883,83 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "A task that has not started delivers no completion, so these first flags are set before anything reads them."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local exit_code = tonumber(raw) or 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any non-zero code fails the download the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "_stream_tail = \"\"",
+			"original": "_stream_tail = \"\"",
+			"replacement": "do end",
+			"reason": "No stream reaches the window after the operation closed, so the flushed tail is not read again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "_stream_tail = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No stream reaches the window after the operation closed, so the flushed tail is not read again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "pending_tail_chunks = {}",
+			"original": "pending_tail_chunks = {}",
+			"replacement": "do end",
+			"reason": "The buffered chunks are not read again after this point."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "task_settled = owner.tasks.tail ~= tail_task",
+			"original": "task_settled = owner.tasks.tail ~= tail_task",
+			"replacement": "do end",
+			"reason": "Clearing a task whose slot no longer holds it does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "tail_starting = false",
+			"original": "tail_starting = false",
+			"replacement": "do end",
+			"reason": "No task was constructed, so no callback ever reads these."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "tail_starting = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No task was constructed, so no callback ever reads these."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.download_completion_seen = true",
+			"original": "owner.download_completion_seen = true",
+			"replacement": "do end",
+			"reason": "Nothing calls this function again before the operation is marked closed, which refuses a second run by itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.download_completion_seen = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Nothing calls this function again before the operation is marked closed, which refuses a second run by itself."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.server_pending ~= true then return false end",
+			"original": "owner.server_pending ~= true",
+			"replacement": "false",
+			"reason": "A second server terminal finds the download already settled and released, so it changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or download_owner ~= owner or stream_result == false then",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The launcher completion callback that receives this result ignores it."
 		}
 	]
 }
