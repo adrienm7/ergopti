@@ -209,7 +209,6 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 	for Name, Section in Projected["sections"] {
 		Group := { Name: Name, Rows: [], Headers: [], Foreign: false, Last: 0,
 			Originals: Map(), Desired: Map(), Rendered: [], NewRows: [] }
-		Group.Originals.CaseSense := "On", Group.Desired.CaseSense := "On"
 		Groups[Name] := Group
 		for Entry in Section["entries"]
 			ProjectedLines[Entry["line_index"]] := Entry
@@ -296,7 +295,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 	for Name, Group in Groups {
 		Retained := DesiredSections.Has(Name)
 		for Original in Group.Rows {
-			Removed[Original.Index] := true
+			Removed[Original.Index] := Original.Index
 			if !Retained || !Group.Desired.Has(Original.Trigger) {
 				Comment := _PersonalTomlRetiredRowComment(Original.Text)
 				if Comment != "" {
@@ -316,7 +315,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 				if !Retained || Index > 1 {
 					Comment := _PersonalTomlRetiredHeaderComment(Physical[Header].Text)
 					if Comment == ""
-						Removed[Header] := true
+						Removed[Header] := Header
 					else
 						Replacements[Header] := Comment
 				}
@@ -480,14 +479,14 @@ _PersonalTomlJoinNames(Content) {
 		} else if (Zone == "[_meta.sections]" && RegExMatch(Line, "^\s*([" . Chr(34) . "']?)([A-Za-z0-9_-]+)\1\s*=\s*", &Pair))
 			Names[Pair[2]] := { Index: Index, Text: SubStr(Line, StrLen(Pair[0]) + 1) }
 		else if Tables.Has(Zone) && RegExMatch(Line, "^\s*description\s*=")
-			Named[Zone] := true
+			Named[Zone] := Zone
 	}
 	Removed := Map()
 	for Zone, Table in Tables {
 		if !Names.Has(Table.Name)
 			continue
 		Name := Names[Table.Name]
-		Removed[Name.Index] := true
+		Removed[Name.Index] := Name.Index
 		if !Named.Has(Zone)
 			Lines[Table.Index] .= "`ndescription = " . Name.Text
 	}

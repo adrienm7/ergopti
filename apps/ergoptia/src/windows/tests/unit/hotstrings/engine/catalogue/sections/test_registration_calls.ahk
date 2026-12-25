@@ -188,7 +188,7 @@ _RGC_Emojis() {
 	Asked := []
 	Note(Category, Skip, Companions) => Asked.Push(Category . _RGC_Options(Skip) . Companions.Count)
 	_RGC_With(_RGC_HEAVY, _RegisterTextExpansionSections, [HotstringsLanguageCategoriesOfStem, (Stem) => ["fr_" . Stem, "en_" . Stem]], [HotstringsRegisterDeclaredSections, Note])
-	Skip := "(french_magickey.text_expansion_emojis=1,magickey.repeat_corrections=1,magickey.text_expansion_emoji_shortcodes=1,magickey.text_expansion_symbols=1,magickey.text_expansion_symbols_typst=1)0"
+	Skip := "(french_magickey.text_expansion_emojis=french_magickey.text_expansion_emojis,magickey.repeat_corrections=magickey.repeat_corrections,magickey.text_expansion_emoji_shortcodes=magickey.text_expansion_emoji_shortcodes,magickey.text_expansion_symbols=magickey.text_expansion_symbols,magickey.text_expansion_symbols_typst=magickey.text_expansion_symbols_typst)0"
 	AssertExact("magickey" . Skip . " fr_magickey" . Skip . " en_magickey" . Skip, _HUI_Join(Asked, " "))
 }
 Test("section loading: emojis and symbols wait until the driver is ready (section-loading)", _RGC_Emojis)

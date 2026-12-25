@@ -115,7 +115,7 @@ _HsTplUniqueLines(Source) {
 	Seen := Map()
 	for Line in _HsTplBodyLines(Source, &Ending) {
 		if !Seen.Has(Line) {
-			Seen[Line] := true
+			Seen[Line] := Line
 			Kept.Push(Line)
 		}
 	}

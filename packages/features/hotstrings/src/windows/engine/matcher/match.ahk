@@ -368,7 +368,7 @@ _HSE_NoteTriggerLength(Index, Key) {
 		Length := StrLen(Key)
 		if Length == 1
 				Index.HasOneUnitTrigger := true
-		Index.LastTwoUnits[SubStr(Key, -2)] := true
+		Index.LastTwoUnits[SubStr(Key, -2)] := SubStr(Key, -2)
 		Tail := SubStr(Key, -3)
 		if !Index.LengthsByTail.Has(Tail) {
 				Index.LengthsByTail[Tail] := [Length]

@@ -142,7 +142,7 @@ _HsTplChord(Registry, Source, Position) {
 		Modifier := Registry.Data["modifiers"].Get(StrLower(Parts[Index]), "")
 		if (Modifier == "")
 			throw HsTplRefusal("bad_key", Position, Parts[Index])
-		Modifiers[Modifier] := true
+		Modifiers[Modifier] := Modifier
 		Index += 1
 	}
 	return { modifiers: Modifiers, key: KeyName, count: Count }
@@ -372,7 +372,7 @@ _HsTplParseFilter(Registry, Segment, Position, State) {
 		}
 	} else if (Kind == "name") {
 		Node.name_arg := _HsTplName(Registry, Argument, Position)
-		State.Locals[Node.name_arg] := true
+		State.Locals[Node.name_arg] := Node.name_arg
 	}
 	return Node
 }
@@ -502,7 +502,7 @@ _HsTplParseArgument(Registry, Node, Kind, Argument, Position, State) {
 			throw HsTplRefusal("bad_argument", Position, Name)
 		Node.name_arg := _HsTplName(Registry, SubStr(Argument, 1, Equals - 1), Position)
 		Node.text := HsTplLiteral(SubStr(Argument, Equals + 1))
-		State.Locals[Node.name_arg] := true
+		State.Locals[Node.name_arg] := Node.name_arg
 	}
 	if (Name == "sleep")
 		Node.ms := Node.n * HSTPL_MILLISECONDS_PER_SECOND

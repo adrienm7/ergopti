@@ -25,7 +25,7 @@
 /**
  * Validates the parsed magic_key.json and indexes its literal marker keys.
  * @param {Map} Data Parsed _shared/hotstrings/data/magic_key.json.
- * @returns {Map} "marker", "display_format", "layout_families" and "literal" (key → true).
+ * @returns {Map} "marker", "display_format", "layout_families" and "literal" (a set of keys).
  * @throws {TypeError} When a field is missing or malformed.
  */
 MagicKeyRules(Data) {
@@ -49,7 +49,7 @@ MagicKeyRules(Data) {
 	for Key in Keys {
 		if !(Key is String) || Key == ""
 			throw TypeError("Magic key rules: a literal marker key is not a key.")
-		Literal[Key] := true
+		Literal[Key] := Key
 	}
 	return Map("marker", Data["marker"], "display_format", DisplayFormat, "layout_families", Families,
 		"literal", Literal)

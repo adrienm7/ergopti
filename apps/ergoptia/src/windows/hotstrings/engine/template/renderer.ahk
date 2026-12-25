@@ -281,7 +281,7 @@ _HsTplChordText(Registry, Chord, Os) {
 	Resolution := ChordModifiers[Os]["resolve"]
 	Resolved := Map()
 	for Modifier in Chord.modifiers
-		Resolved[Resolution.Get(Modifier, Modifier)] := true
+		Resolved[Resolution.Get(Modifier, Modifier)] := Resolution.Get(Modifier, Modifier)
 	Out := ""
 	for Modifier in Registry.Data["modifier_order"] {
 		if Resolved.Has(Modifier)
@@ -427,7 +427,7 @@ _HsTplNeed(Walk, Name, Argument := "") {
 	Key := Name . ":" . Argument
 	if Walk.Seen.Has(Key)
 		return
-	Walk.Seen[Key] := true
+	Walk.Seen[Key] := Key
 	Walk.List.Push(Map("name", Name, "argument", Argument))
 }
 

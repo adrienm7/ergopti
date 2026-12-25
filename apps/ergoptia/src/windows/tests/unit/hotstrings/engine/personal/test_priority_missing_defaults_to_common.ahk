@@ -69,11 +69,11 @@ Test("hotstrings: a candidate with no Priority ranks as common, not personal",
 ; still pass section 1 today (the constant happens to be 10) and drift the
 ; moment priority.json changes, which is the whole reason this bug existed.
 _PMDC_ComparatorsUseTheConstant() {
-	; _HSE_Beats and _HSE_EndCharBeats read a Spec's priority through
-	; _HSE_SpecPriority, so the fallback lives there once.
-	Beats := _DriverFuncBody("_HSE_Beats")
+	; _HSE_Beats and _HSE_EndCharBeats rank by _HSE_LongerOrHigher, which reads a
+	; Spec's priority through _HSE_SpecPriority: the fallback lives there once.
+	Beats := _DriverFuncBody("_HSE_LongerOrHigher")
 	Assert(Beats != "" and InStr(Beats, "_HSE_SpecPriority("),
-		"_HSE_Beats must read the priority through _HSE_SpecPriority")
+		"_HSE_LongerOrHigher must read the priority through _HSE_SpecPriority")
 	Owner := _DriverFuncBody("_HSE_SpecPriority")
 	Assert(RegExMatch(Owner, "Priority[ \t]*:[ \t]*HSE_PRIORITY_COMMON"),
 		"_HSE_SpecPriority must fall back to HSE_PRIORITY_COMMON, not to a literal")

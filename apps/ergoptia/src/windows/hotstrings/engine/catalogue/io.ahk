@@ -478,7 +478,7 @@ _HotstringsOverrideCategoryIsRepresentable(CategoryName, Values, Seen) {
 			if Key == "" || !_HotstringsOverrideIdentifiersAreValid(CategoryName, Key)
 					|| Sections.Has(StrLower(Key))
 				return false
-			Sections[StrLower(Key)] := true
+			Sections[StrLower(Key)] := StrLower(Key)
 			for Leaf, Scalar in Value
 				if !_HotstringsOverrideLeafIsRepresentable(Leaf, Scalar)
 					return false

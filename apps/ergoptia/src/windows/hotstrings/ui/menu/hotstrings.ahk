@@ -167,9 +167,8 @@ _HS_ParameterDelayCaptions() {
 	if !(Captions is Map) || Captions.Count != Keys.Length
 		return false
 	Declared := Map()
-	Declared.CaseSense := "On"
 	for Key in Keys
-		Declared[Key] := true
+		Declared[Key] := Key
 	for Field in Captions
 		if !Declared.Has(Field)
 			return false
@@ -892,7 +891,7 @@ _HS_PreScanPersonal() {
 			try LoggerWarn("Hotstrings", "Personal ext scan revisited '{1}' — skipping to break a directory cycle.", CurrentDir)
 			return
 		}
-		Visited[Canonical] := true
+		Visited[Canonical] := Canonical
 		Loop Files CurrentDir . "\*", "DF" {
 			if (A_LoopFileAttrib ~= "D") {
 				NewParts := PathParts.Clone()
@@ -1486,7 +1485,7 @@ _HS_PersonalReleaseMenus(OwnedMenus) {
 			Handle := Child.Handle
 			if Seen.Has(Handle)
 				return
-			Seen[Handle] := true
+			Seen[Handle] := Handle
 			Count := TrayMenuHandleItemCount(Handle)
 			if Count < 0
 				throw Error("The owned personal menu handle is unavailable during release.")

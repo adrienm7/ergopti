@@ -44,7 +44,7 @@ _MRL_Refusal(Field, Value) {
 _MRL_Files() {
 	Data := _MRL_Data(), Rules := MagicKeyRules(Data)
 	AssertEqual("★ / ★ ({char}) / 1 / 1", Rules["marker"] . " / " . Rules["display_format"] . " / " . Rules["literal"].Count
-		. " / " . Rules["literal"]["help.star"])
+		. " / " . Rules["literal"].Has("help.star"))
 	AssertTrue(Rules["layout_families"] == Data["layout_families"])
 	AssertEqual(4, Rules.Count)
 	AssertEqual("TypeError: Magic key rules: the marker is missing.", _EXP_Answer(MagicKeyRules.Bind(0)))

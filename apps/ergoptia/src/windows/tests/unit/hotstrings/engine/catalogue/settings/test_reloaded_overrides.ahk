@@ -123,7 +123,7 @@ Test("delimiters: one of several characters needs all of them to be on (override
 _ORD_DefaultDelimiters() {
 	global HSE_Terminators
 	Shipped := _HSE_TerminatorShippedKeys()
-	AssertEqual(1, Shipped["space"])
+	AssertExact("space", Shipped["space"]["key"])
 	Keys := []
 	for Key in Shipped
 		if (Key != "separator")

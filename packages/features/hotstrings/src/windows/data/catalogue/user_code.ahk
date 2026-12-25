@@ -43,7 +43,6 @@ UserCodeValidate(Rules, &Reason) {
 		return false
 	}
 	Owned := [], Ids := Map(), Suffixes := Map()
-	Suffixes.CaseSense := "On"
 	loop Rules.Length {
 		if !Rules.Has(A_Index) {
 			Reason := "invalid-rule-order"
@@ -67,8 +66,8 @@ UserCodeValidate(Rules, &Reason) {
 			Reason := "duplicate-rule"
 			return false
 		}
-		Ids[Rule["id"]] := true
-		Suffixes[Rule["suffix"]] := true
+		Ids[Rule["id"]] := Rule["id"]
+		Suffixes[Rule["suffix"]] := Rule["suffix"]
 		Owned.Push(Map("id", Rule["id"], "suffix", Rule["suffix"], "preview", Rule["preview"], "callback", Rule["callback"]))
 	}
 	return Owned

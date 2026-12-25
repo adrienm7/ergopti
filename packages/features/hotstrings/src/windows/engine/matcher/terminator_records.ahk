@@ -58,12 +58,11 @@ HotstringsTerminatorRecordsResolve(Document) {
 	}
 	Builtin := _HotstringsTerminatorBuiltinResolve(States, Consumption, Rejected)
 	Keys := Map(), Characters := Map()
-	Keys.CaseSense := "On", Characters.CaseSense := "On"
 	for Definition in HSE_Terminators.all() {
 		if Definition.Has("key")
-			Keys[Definition["key"]] := true
+			Keys[Definition["key"]] := Definition["key"]
 		for Character in Definition.Get("chars", [])
-			Characters[Character] := true
+			Characters[Character] := Character
 	}
 	for RecordOrdinal, Record in Stored {
 		Reason := ""
@@ -85,7 +84,7 @@ HotstringsTerminatorRecordsResolve(Document) {
 			Rejected.Push(Map("index", RecordOrdinal, "reason", Reason))
 			continue
 		}
-		Keys[Record["key"]] := true, Characters[Record["char"]] := true
+		Keys[Record["key"]] := Record["key"], Characters[Record["char"]] := Record["char"]
 		Enabled := true
 		if States.Has(Record["key"]) {
 			if States[Record["key"]] is TOML_Bool
@@ -114,7 +113,6 @@ _HotstringsTerminatorRecordsRefused(Reason) {
 _HotstringsTerminatorBuiltinResolve(States, Consumption, Rejected) {
 	global HSE_Terminators
 	State := Map(), Stored := Map("enabled", Map(), "consume", Map())
-	State.CaseSense := "On", Stored["enabled"].CaseSense := "On", Stored["consume"].CaseSense := "On"
 	for Definition in HSE_Terminators.all() {
 		if Definition.Get("type", "") == "separator" || !Definition.Has("key")
 			continue
@@ -386,16 +384,15 @@ _HotstringsTerminatorFreshKey(Stored, States, Preferred) {
 	if !(Preferred is String) || Preferred == ""
 		throw TypeError("Adding a terminator requires a nonempty preferred key.")
 	OccupiedKeys := Map()
-	OccupiedKeys.CaseSense := "On"
 	for ExistingRecord in Stored {
 		if ExistingRecord is Map && ExistingRecord.Get("key", 0) is String
-			OccupiedKeys[ExistingRecord["key"]] := true
+			OccupiedKeys[ExistingRecord["key"]] := ExistingRecord["key"]
 	}
 	for ExistingStateKey in States
-		OccupiedKeys[ExistingStateKey] := true
+		OccupiedKeys[ExistingStateKey] := ExistingStateKey
 	for PredefinedRecord in HSE_Terminators.all() {
 		if PredefinedRecord.Has("key")
-			OccupiedKeys[PredefinedRecord["key"]] := true
+			OccupiedKeys[PredefinedRecord["key"]] := PredefinedRecord["key"]
 	}
 	; N occupied keys cannot cover N+1 distinct candidates. No random fallback,
 	; fixed retry ceiling or cached menu snapshot participates in this choice.
@@ -421,7 +418,6 @@ _HotstringsTerminatorRecordImage(Physical, Records, States, HasStates) {
 				Parts.Push(StateMemberKey)
 			if Parts.Length == 1 && Parts[1] == "hotstrings" {
 				InlineChanges := Map()
-				InlineChanges.CaseSense := "On"
 				InlineChanges["terminators"] := Map("delete", false, "value", Records)
 				if HasStates
 					InlineChanges["terminator_states"] := Map("delete", false, "value", States)
@@ -571,7 +567,6 @@ HotstringsTerminatorRecordsEdit(Operation, Options := unset) {
 _HotstringsTerminatorDefaults() {
 	global HSE_Terminators
 	Defaults := Map()
-	Defaults.CaseSense := "On"
 	for Definition in HSE_Terminators.all() {
 		if Definition.Get("type", "") == "separator" || !Definition.Has("key")
 			continue
@@ -593,7 +588,6 @@ _HotstringsTerminatorBuiltinPlan(Owner, Changes) {
 		throw TypeError("Built-in delimiter changes require a Map.")
 	Defaults := _HotstringsTerminatorDefaults()
 	State := Map(), Stored := Map("enabled", Owner.Stored["enabled"].Clone(), "consume", Owner.Stored["consume"].Clone())
-	State.CaseSense := "On"
 	for Key, Current in Owner.Builtin
 		State[Key] := { Enabled: Current.Enabled, Consume: Current.Consume }
 	Updates := []
@@ -749,9 +743,8 @@ HotstringsTerminatorMigrateStrings(LegacyWord, LegacyConsumed, WriterFn := 0, No
 	Updates := Plan.Updates
 	; Every other character of the old string is a delimiter of the user's own.
 	RecordChars := Map()
-	RecordChars.CaseSense := "On"
 	for Record in Owner.Records
-		RecordChars[Record.Char] := true
+		RecordChars[Record.Char] := Record.Char
 	; Reserve the same raw record/state namespace as ordinary UI additions.
 	; Reconstruct it from the exact admitted source, including quarantined rows
 	; and future state leaves that do not appear in the effective projection.
@@ -772,7 +765,7 @@ HotstringsTerminatorMigrateStrings(LegacyWord, LegacyConsumed, WriterFn := 0, No
 			LoggerWarn("HotstringsConfig", "A delimiter of the old word_delimiters string is not a single character and is dropped.")
 			continue
 		}
-		RecordChars[Character] := true
+		RecordChars[Character] := Character
 		Key := _HotstringsTerminatorFreshKey(Next, States, "custom_" . Format("{:X}", Ord(Character)))
 		Next.Push(Map("key", Key, "char", Character,
 			"label", Character, "consume", TOML_Bool(InStr(Consumed, Character, true) ? 1 : 0)))

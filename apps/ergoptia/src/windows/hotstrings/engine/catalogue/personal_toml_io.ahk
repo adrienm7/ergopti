@@ -191,13 +191,13 @@ _PersonalTomlCanonicalSectionOrder(Data, &Detail) {
 		}
 		if Seen.Has(CanonicalName)
 			continue
-		Seen[CanonicalName] := true
+		Seen[CanonicalName] := CanonicalName
 		Order.Push(SectionKeys[CanonicalName])
 	}
 	for CanonicalName, SectionKey in SectionKeys {
 		if Seen.Has(CanonicalName)
 			continue
-		Seen[CanonicalName] := true
+		Seen[CanonicalName] := CanonicalName
 		Order.Push(SectionKey)
 	}
 	return Order
@@ -518,13 +518,13 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	for _, SecName in MetaOrder {
 		if Result["sections"].Has(SecName) and !Seen.Has(SecName) {
 			Result["sections_order"].Push(SecName)
-			Seen[SecName] := true
+			Seen[SecName] := SecName
 		}
 	}
 	for _, SecName in FileSectionOrder {
 		if !Seen.Has(SecName) {
 			Result["sections_order"].Push(SecName)
-			Seen[SecName] := true
+			Seen[SecName] := SecName
 		}
 	}
 	if !IsSet(ExactContent) {
@@ -1247,10 +1247,8 @@ _PersonalInfoProjectDocument(Content, OpeningInformation) {
 			throw ValueError("The personal-information document contains an uninterpreted record")
 	}
 	RawFields := Map()
-	RawFields.CaseSense := "On"
 	for Name in ["info", "letters"] {
 		RawFields[Name] := Map()
-		RawFields[Name].CaseSense := "On"
 	}
 	; Reuse the canonical inline-table owner for literal spellings; this is
 	; metadata from the same document, not another parser or another file read.

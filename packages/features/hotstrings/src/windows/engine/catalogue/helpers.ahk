@@ -79,9 +79,9 @@ RegisterEmojisSymbolsDeferred() {
 ; order, except the ones registered elsewhere: the heavy emoji and symbol
 ; sections above, deferred at boot, and the repeat corrections, which rank last.
 _RegisterTextExpansionSections() {
-	Elsewhere := Map("magickey.repeat_corrections", true)
-	for Entry in _EmojisSymbolsSections()
-		Elsewhere[Entry[1] . "." . Entry[2]] := true
+	Elsewhere := Map()
+	for Entry in [["magickey", "repeat_corrections"], _EmojisSymbolsSections()*]
+		Key := Entry[1] . "." . Entry[2], Elsewhere[Key] := Key
 	Categories := ["magickey"]
 	for Category in HotstringsLanguageCategoriesOfStem("magickey")
 		Categories.Push(Category)

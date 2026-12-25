@@ -66,7 +66,7 @@ _HIS_Shipped() {
 		Names := InsertionPolicyProcesses(Host["id"]), Expected := _HIS_Fields(_InsertionPolicyResolve(Data, Host))
 		AssertEqual(Host["windows"].Length, Names.Count, Host["id"])
 		for Name in Host["windows"] {
-			AssertTrue(Names[Name] == true)
+			AssertTrue(Names.Has(Name), Name)
 			AssertSameText(Expected, _HIS_Fields(InsertionPolicyRule(" " . StrUpper(Name) . " ")), Name)
 		}
 	}

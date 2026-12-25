@@ -51,7 +51,7 @@ Typography_New(Data, Settings) {
 	Concerned := Map()
 	Profile := Data["languages"][Settings.Language]
 	for Char in StrSplit("'" . '" ?!:;.{}`n`r' . Profile["quote_open"] . Profile["quote_close"] . Data["no_break"])
-		Concerned[Char] := true
+		Concerned[Char] := Char
 	Engine := { Data: Data, Code: Data["code"], Settings: Settings,
 		Profile: Profile, Concerned: Concerned, Limit: Data["context_chars"] }
 	_Typography_QuoteSides(Engine)

@@ -260,7 +260,7 @@ class PersonalFileAdoptedOwner {
 			if RegExMatch(TOML_StripInlineComment(Trim(A_LoopField)), HS_TOML_SECTION_HEADER_PATTERN, &Match) {
 				Name := PersonalFileControls.SectionName(Match[1])
 				if !TomlIsMetaTable(Name) {
-					this.sectionNames[Name] := true
+					this.sectionNames[Name] := Name
 					this.counts[Name] := this.counts.Get(Name, 0)
 					Current := Name
 				} else

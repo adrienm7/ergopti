@@ -40,7 +40,7 @@ global _HotstringBoundSources := Map()
 ; rules live, never whether they are on, so an `enabled` key is refused.
 global HOTSTRING_BINDING_FIELDS := Map("category", true, "feature_section", true, "sections", true, "source", true)
 ; A bound file replaces a bundled source, so it keeps the common priority tier.
-global HOTSTRING_BINDING_SOURCES := Map("common", true)
+global HOTSTRING_BINDING_SOURCE := "common"
 global HOTSTRING_BINDING_TABLE := "extension.hotstring_bindings"
 ; Identifier shapes shared with the Lua scanner and the layout inventory.
 global HOTSTRING_BINDING_STEM_PATTERN := "^[a-z][a-z0-9_-]*$"
@@ -274,7 +274,7 @@ HotstringExtensions_Bindings(Manifest) {
 
 ; One binding, checked field by field against the shapes the Lua scanner uses.
 _HotstringExtensions_ValidBinding(Stem, Binding) {
-	global HOTSTRING_BINDING_FIELDS, HOTSTRING_BINDING_SOURCES, HOTSTRING_BINDING_STEM_PATTERN
+	global HOTSTRING_BINDING_FIELDS, HOTSTRING_BINDING_SOURCE, HOTSTRING_BINDING_STEM_PATTERN
 	global HOTSTRING_BINDING_ID_PATTERN, HOTSTRING_BINDING_FEATURE_PATTERN
 	if !(Stem is String) || !RegExMatch(Stem, HOTSTRING_BINDING_STEM_PATTERN) || !(Binding is Map)
 		throw ValueError("Invalid extension hotstring binding.")
@@ -286,7 +286,7 @@ _HotstringExtensions_ValidBinding(Stem, Binding) {
 	Source := Binding.Get("source", 0)
 	if !(Category is String) || !RegExMatch(Category, HOTSTRING_BINDING_ID_PATTERN)
 		|| !(Feature is String) || !RegExMatch(Feature, HOTSTRING_BINDING_FEATURE_PATTERN)
-		|| !(Source is String) || !HOTSTRING_BINDING_SOURCES.Has(Source)
+		|| Source !== HOTSTRING_BINDING_SOURCE
 		throw ValueError("Invalid historical extension hotstring binding.")
 	Valid := Map("category", Category, "feature_section", Feature, "source", Source)
 	if Binding.Has("sections") {
@@ -297,7 +297,7 @@ _HotstringExtensions_ValidBinding(Stem, Binding) {
 		for Section in Sections {
 			if !(Section is String) || !RegExMatch(Section, HOTSTRING_BINDING_ID_PATTERN) || Seen.Has(Section)
 				throw ValueError("Invalid extension section selection.")
-			Seen[Section] := true
+			Seen[Section] := Section
 		}
 		Valid["sections"] := Sections.Clone()
 	}

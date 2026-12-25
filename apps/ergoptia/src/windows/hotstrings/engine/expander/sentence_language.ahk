@@ -92,7 +92,7 @@ SentenceLanguage_Releases(Before, ConflictMask) {
 			Beside := Owners
 		if Seen.Has(Word)
 			continue
-		Seen[Word] := true
+		Seen[Word] := Word
 		for Bit in Table.Masks
 			if Owners & Bit
 				Evidence[Bit] := Evidence.Get(Bit, 0) + 1

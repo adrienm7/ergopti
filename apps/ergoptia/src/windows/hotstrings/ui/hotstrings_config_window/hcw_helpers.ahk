@@ -136,30 +136,28 @@ _HCW_BuildCategoryList(Publish := true) {
 	; --- Personal TOML files ---
 	if IsSet(ScriptInformation) and ScriptInformation.Has("PersonalHotstringsDir") {
 		HsDir := ScriptInformation["PersonalHotstringsDir"]
-		if DirExist(HsDir) {
-			PersonalFiles := []
-			Loop Files, HsDir . "*.toml" {
-				Stem := RegExReplace(A_LoopFileName, "\.toml$", "")
-				; A writer backup is not a source: listing it here also made the
-				; scoped reset own it and back up the backup.
-				if (SubStr(Stem, 1, 1) == "_") || PersonalFileIsBackup(A_LoopFileName) {
-					continue
-				}
-				PersonalFiles.Push({ Stem: Stem, Path: A_LoopFileFullPath })
+		PersonalFiles := []
+		Loop Files, HsDir . "*.toml" {
+			Stem := RegExReplace(A_LoopFileName, "\.toml$", "")
+			; A writer backup is not a source: listing it here also made the
+			; scoped reset own it and back up the backup.
+			if (SubStr(Stem, 1, 1) == "_") || PersonalFileIsBackup(A_LoopFileName) {
+				continue
 			}
-			PersonalFiles := _HCW_SortByKey(PersonalFiles, "Stem")
-			for _, F in PersonalFiles {
-				List.Push({
-					Key:         "personal:" . F.Stem,
-					Label:       F.Stem,
-					Path:        F.Path,
-					IsPersonal:  true,
-					IsExtension: false,
-					ExtId:       "",
-					ExtName:     "",
-					Group:       "personal",
-				})
-			}
+			PersonalFiles.Push({ Stem: Stem, Path: A_LoopFileFullPath })
+		}
+		PersonalFiles := _HCW_SortByKey(PersonalFiles, "Stem")
+		for _, F in PersonalFiles {
+			List.Push({
+				Key:         "personal:" . F.Stem,
+				Label:       F.Stem,
+				Path:        F.Path,
+				IsPersonal:  true,
+				IsExtension: false,
+				ExtId:       "",
+				ExtName:     "",
+				Group:       "personal",
+			})
 		}
 	}
 
@@ -169,56 +167,51 @@ _HCW_BuildCategoryList(Publish := true) {
 	; reorg; DirExist() then turned the miss into a silent no-op.
 	global _ExtensionsDir
 	ExtRoot := _ExtensionsDir . "\"
-	if DirExist(ExtRoot) {
-		ExtDirNames := []
-		Loop Files, ExtRoot . "*", "D" {
-			ExtDirNames.Push(A_LoopFileName)
-		}
-		ExtObjs := []
-		for _, Name in ExtDirNames {
-			ExtObjs.Push({ V: Name })
-		}
-		ExtObjs := _HCW_SortByKey(ExtObjs, "V")
-		for _, Ed in ExtObjs {
-			ExtId  := Ed.V
-			ExtDir := ExtRoot . ExtId . "\"
-			ExtName := ExtId
+	ExtDirNames := []
+	Loop Files, ExtRoot . "*", "D" {
+		ExtDirNames.Push(A_LoopFileName)
+	}
+	ExtObjs := []
+	for _, Name in ExtDirNames {
+		ExtObjs.Push({ V: Name })
+	}
+	ExtObjs := _HCW_SortByKey(ExtObjs, "V")
+	for _, Ed in ExtObjs {
+		ExtId  := Ed.V
+		ExtDir := ExtRoot . ExtId . "\"
+		ExtName := ExtId
 
-			ManifestPath := ExtDir . "manifest.toml"
-			if FileExist(ManifestPath) {
-				Loop Read, ManifestPath {
-					if RegExMatch(A_LoopReadLine, '^name\s*=\s*"(.*)"', &M) {
-						ExtName := M[1]
-						break
-					}
+		ManifestPath := ExtDir . "manifest.toml"
+		if FileExist(ManifestPath) {
+			Loop Read, ManifestPath {
+				if RegExMatch(A_LoopReadLine, '^name\s*=\s*"(.*)"', &M) {
+					ExtName := M[1]
+					break
 				}
 			}
+		}
 
-			HsExtDir := ExtDir . "hotstrings\"
-			if !DirExist(HsExtDir) {
+		HsExtDir := ExtDir . "hotstrings\"
+		TomlFiles := []
+		Loop Files, HsExtDir . "*.toml" {
+			Stem := RegExReplace(A_LoopFileName, "\.toml$", "")
+			if (SubStr(Stem, 1, 1) == "_") {
 				continue
 			}
-			TomlFiles := []
-			Loop Files, HsExtDir . "*.toml" {
-				Stem := RegExReplace(A_LoopFileName, "\.toml$", "")
-				if (SubStr(Stem, 1, 1) == "_") {
-					continue
-				}
-				TomlFiles.Push({ Stem: Stem, Path: A_LoopFileFullPath })
-			}
-			TomlFiles := _HCW_SortByKey(TomlFiles, "Stem")
-			for _, F in TomlFiles {
-				List.Push({
-					Key:         "ext:" . ExtId . ":" . F.Stem,
-					Label:       F.Stem,
-					Path:        F.Path,
-					IsPersonal:  false,
-					IsExtension: true,
-					ExtId:       ExtId,
-					ExtName:     ExtName,
-					Group:       "ext:" . ExtId,
-				})
-			}
+			TomlFiles.Push({ Stem: Stem, Path: A_LoopFileFullPath })
+		}
+		TomlFiles := _HCW_SortByKey(TomlFiles, "Stem")
+		for _, F in TomlFiles {
+			List.Push({
+				Key:         "ext:" . ExtId . ":" . F.Stem,
+				Label:       F.Stem,
+				Path:        F.Path,
+				IsPersonal:  false,
+				IsExtension: true,
+				ExtId:       ExtId,
+				ExtName:     ExtName,
+				Group:       "ext:" . ExtId,
+			})
 		}
 	}
 
@@ -232,16 +225,14 @@ _HCW_BuildCategoryList(Publish := true) {
 _HCW_BuildGroupList() {
 	global _HCW_GROUP_LIST, _HCW_CATEGORY_LIST
 	Groups := []
-	SeenGroups := Map()
 
 	Groups.Push({ Key: "common",   Label: t("hs_config.group_common")   })
-	SeenGroups["common"]   := true
 	Groups.Push({ Key: "personal", Label: t("hs_config.group_personal") })
-	SeenGroups["personal"] := true
 
+	SeenGroups := Map()
 	for _, E in _HCW_CATEGORY_LIST {
 		if E.IsExtension and !SeenGroups.Has(E.Group) {
-			SeenGroups[E.Group] := true
+			SeenGroups[E.Group] := E
 			Groups.Push({ Key: E.Group, Label: E.ExtName })
 		}
 	}
@@ -341,7 +332,7 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 		if RegExMatch(Line, "^\[\[(.+)\]\]$", &SecMatch) {
 			Name := StrLower(SecMatch[1])
 			if !Seen.Has(Name) {
-				Seen[Name] := true
+				Seen[Name] := Name
 				SectionsOrder.Push(Name)
 			}
 			InMeta := false
@@ -363,8 +354,6 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 		}
 		if (Line == "[_meta]") {
 			InMeta := true
-			InMetaSections := false
-			InMetaSecBlock := ""
 			continue
 		}
 		if (SubStr(Line, 1, 1) == "[") {
@@ -401,7 +390,7 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 			if (BoundSection.Name != Section)
 				continue
 			if !Seen.Has(Section) {
-				Seen[Section] := true
+				Seen[Section] := Section
 				SectionsOrder.Push(Section)
 			}
 			Descs[Section] := BoundSection.Title
@@ -416,7 +405,7 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 		TokenLower := StrLower(Tok[1])
 		if (Seen.Has(TokenLower) and !Ordered.Has(TokenLower)) {
 			Order.Push(TokenLower)
-			Ordered[TokenLower] := true
+			Ordered[TokenLower] := TokenLower
 		}
 		Pos := Tok.Pos + Tok.Len
 	}

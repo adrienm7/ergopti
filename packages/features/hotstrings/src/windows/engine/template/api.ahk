@@ -44,11 +44,11 @@ global HSTPL_REGISTRY_VERSION := 1
 ; ===========================
 ; ===========================
 
-; A set (Map of true) of the items of a list.
+; A set (Map of each to itself) of the items of a list.
 _HsTplSetOf(List) {
 	Set := Map()
 	for Item in List
-		Set[Item] := true
+		Set[Item] := Item
 	return Set
 }
 

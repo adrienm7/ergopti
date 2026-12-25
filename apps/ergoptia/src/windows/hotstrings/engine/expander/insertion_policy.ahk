@@ -75,12 +75,12 @@ InsertionPolicyRule(Exe) {
 
 ; The process names of one host id, as a set.
 ; @param Id {String} A host id of insertion_policy.json.
-; @returns {Map} Lowercase process name -> true.
+; @returns {Map} Lowercase process name -> its rule.
 InsertionPolicyProcesses(Id) {
 	Names := Map()
 	for Process, Rule in _InsertionPolicyShipped()["processes"]
 		if (Rule["id"] == Id)
-			Names[Process] := true
+			Names[Process] := Rule
 	return Names
 }
 

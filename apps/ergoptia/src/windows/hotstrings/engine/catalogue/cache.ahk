@@ -734,7 +734,7 @@ _HotstringsCacheReadTsv(Content) {
 			if Category == "" || Path == "" || RegExMatch(Category . Path, "\x00")
 				|| SeenCategories.Has(Category) || SeenPaths.Has(Key)
 				throw ValueError("Hotstring cache source receipt is duplicated or empty.")
-			SeenCategories[Category] := true, SeenPaths[Key] := true
+			SeenCategories[Category] := Category, SeenPaths[Key] := Key
 			Rows.SourceInventory.Push({category: Category, path: Path, present: Integer(Fields[4]), hash: Fields[5]})
 			continue
 		}

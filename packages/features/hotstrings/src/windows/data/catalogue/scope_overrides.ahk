@@ -22,7 +22,6 @@ HotstringsScopeDelayRecommendations(Mode, Features, Groups, Inherited) {
 			|| !(Groups is Array) || !HasMethod(Inherited, "Call")
 		throw TypeError("Hotstring scope delay planning requires its actual owners.")
 	Recommendations := [], Seen := Map()
-	Seen.CaseSense := "On"
 	for Group in Groups {
 		if !(Group is Map) || !(Group.Get("id", 0) is String) || Group["id"] == ""
 				|| !(Group.Get("sections", 0) is Array)
@@ -32,7 +31,7 @@ HotstringsScopeDelayRecommendations(Mode, Features, Groups, Inherited) {
 		Id := Group["id"]
 		if Seen.Has(Id)
 			throw ValueError("Hotstring scope delay group is duplicated.")
-		Seen[Id] := true
+		Seen[Id] := Id
 		for Section in Group["sections"] {
 			if !(Section is String) || Section == ""
 				throw TypeError("Hotstring scope delay section is malformed.")
