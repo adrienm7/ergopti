@@ -447,3 +447,14 @@ test('a named receipt that cannot be read is refused even alone', (t) => {
 	);
 	assert.equal(logs[0], line('warning', SOURCE, INVALID));
 });
+
+test('a method started again after its pass is not qualified', () => {
+	const lines = h.run({ [SUITE]: METHODS }, { root: 'All tests' });
+	const at = lines.findIndex((line) => line.includes(`${FIRST}]' passed`));
+	lines.splice(at + 1, 0, `Test Case '${darwin(FIRST)}' started.`);
+	const result = judge(h.text(lines));
+	assert.deepEqual(
+		[result.duplicate, result.ordering, result.passed, result.own_qualified],
+		[1, 0, 14, false]
+	);
+});
