@@ -33,10 +33,6 @@ local Logger = require("core.logger.engine.shim")
 local LOG = "ai.engine.settings.profiles"
 
 -- Optional dependencies (may fail if modules not available).
-local Selector = nil
-local ok_sel, sel_mod = pcall(require, "ai.engine.settings.profile_selector")
-if ok_sel then Selector = sel_mod end
-
 local HttpBridge = nil
 local ok_bridge, bridge_mod = pcall(require, "ai.engine.bridge")
 if ok_bridge then HttpBridge = bridge_mod end

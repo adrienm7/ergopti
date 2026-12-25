@@ -187,7 +187,7 @@ end
 --- @return table state
 local function state()
 	if _state then return _state end
-	_state = { version = VERSION, entries = {}, active_id = "", outdated = {}, extras = {}, row_order = {}, root_extras = {},
+	_state = { version = VERSION, entries = {}, active_id = "", extras = {}, row_order = {}, root_extras = {},
 		secrets = {}, plaintext = 0, key_missing = {} }
 	local text, read_status = SourceWriter.read_classified(M.path())
 	if read_status ~= "ok" and read_status ~= "absent" then
@@ -269,7 +269,6 @@ local function state()
 			-- Fields a later build added travel back with the entry.
 			_state.extras[entry.id] = raw
 		else
-			_state.outdated[#_state.outdated + 1] = raw
 			ConfigOutdated.report_in_file(M.path(), entry_name(raw, index),
 				outdated_reason or "its entry fields do not match this build's supported text types")
 		end
@@ -401,7 +400,6 @@ local function persist(admit, publication, quiet, prestored)
 	if not called then ok, err = false, ok end
 	if ok == true then
 		current.source = { status = "ok", content = payload }
-		current.store_refusal = nil
 		local retired = {}
 		for id, secret in pairs(current.secrets) do
 			if not (held[id] and held[id].reference == secret.reference) then retired[#retired + 1] = secret.reference end
