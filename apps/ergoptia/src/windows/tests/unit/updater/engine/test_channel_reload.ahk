@@ -154,7 +154,7 @@ _UpdRst_Wait(Scene, Restart) {
 	AssertFalse(_Updater_AsyncAdmissionBoundaryActive())
 	AssertEqual(0, Restart.Reloads.Length)
 	AssertEqual("recover, release", Scene.Done)
-	AssertFalse(_Updater_FailDeferredChannelReload(State, "again"), "a failure is told once")
+	AssertEqual("", UpdaterLog_Of(() => _Updater_FailDeferredChannelReload(State, "again")), "a failure is told once")
 	AssertEqual(1, Restart.Failures.Length)
 }
 Test("Channel restart: requests that never end give the restart up (channel-restart)",

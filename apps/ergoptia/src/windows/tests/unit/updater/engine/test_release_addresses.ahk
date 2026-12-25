@@ -88,6 +88,13 @@ _UpdAddr_Allowed() {
 		"/%2e", "/.%2e/x", "/a%2f..%2fb", "/a%2F..", "/a\b", "/a%5Cb", "/a%0Ab", "/a%7Fb", "/a b", "/a`tb", "/a?b c", "/a#b`n",
 		"/a" . Chr(127), "/a?" . Chr(127)]
 		AssertFalse(_Updater_IsAllowedManualUrl(Root . Tail), "refused: " . Tail)
+	for Tail in ["/..?tab=x", "/a/..#top"]
+		AssertFalse(_Updater_IsAllowedManualUrl(Root . Tail), "a way out before a question or an anchor: " . Tail)
+	Unreadable(*) {
+		throw Error("no text")
+	}
+	AssertFalse(UpdaterDouble_During([UriDecode, Unreadable], () => _Updater_IsAllowedManualUrl(Root . "/a")),
+		"an address that cannot be read")
 	for Url in ["", 0, Map(), " " . Root, StrUpper(Root), SubStr(Root, 1, -1), "http" . SubStr(Root, 6), "file:///c:/x"]
 		AssertFalse(_Updater_IsAllowedManualUrl(Url), "refused: another address")
 }

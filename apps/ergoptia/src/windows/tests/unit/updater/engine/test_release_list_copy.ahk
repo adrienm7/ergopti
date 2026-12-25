@@ -91,6 +91,7 @@ _UpdCopy_Read() {
 		AssertEqual(ObjPtr(Entry), ObjPtr(_Updater_FetchCacheEntry("dev", Url)), "every channel reads the same list")
 		UpdaterListCache_Restart()
 		AssertEqual(0, _Updater_FetchCacheEntry("main", "test://other"), "another address never reads the disk")
+		AssertTrue(FileExist(Path) != "", "and leaves the copy where it is")
 		_UpdCopy_Write(Path, "damaged")
 		AssertEqual("[WARNING] [Updater] Discarded the corrupt or foreign release list copy '" . Path . "'.`n", Log())
 		AssertEqual(0, Entry)

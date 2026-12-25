@@ -82,6 +82,7 @@ _UpdOffer_TooOld() {
 		AssertTrue(_Updater_SpanInstalls(List, Index[2], true), "a feed names no file")
 	}
 	_UpdOffer_WithRuntime("110.0", Body)
+	_UpdOffer_WithRuntime("110.0", _UpdOffer_ForeignFirst)
 	Free() {
 		List := _UpdOffer_List(_UpdOffer_Release("v3.0.0", "Minimum system: WebView2 120.0"))
 		AssertEqual("", _Updater_SpanSystemRefusal(List, _Updater_ReleaseListIndex(List)[1]),
@@ -90,6 +91,21 @@ _UpdOffer_TooOld() {
 	_UpdOffer_WithRuntime("", Free)
 }
 Test("Release offer: a release this computer is too old for is not offered (release-offer)", _UpdOffer_TooOld)
+
+; The newest release was published for another system only.
+_UpdOffer_ForeignFirst() {
+	Foreign := _UpdOffer_Release("v4.0.0", , false), Current := _UpdOffer_Release("v2.0.0")
+	New := _UpdOffer_Release("v3.0.0", "Minimum system: WebView2 120.0")
+	Withheld(Releases*) {
+		List := _UpdOffer_List(Releases*)
+		return _Updater_WithheldRelease(List, _Updater_ReleaseListIndex(List), "main", false)
+	}
+	AssertEqual(0, Withheld(Foreign, Current), "it withholds nothing from this computer")
+	AssertEqual("v3.0.0", Withheld(Foreign, New, Current)["tag"])
+	; The usual reading of an answer asks for this program too.
+	List := _UpdOffer_List(Foreign, Current)
+	AssertEqual("v2.0.0", Updater_ParseTagName(_Updater_InterpretResponse(200, List, "", "main", "test://offer")))
+}
 
 _UpdOffer_CheckTooOld(List, FeedOnly, Expected) {
 	Selected := ""

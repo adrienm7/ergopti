@@ -13,6 +13,7 @@
 #Include %A_LineFile%\..\..\..\..\support\updater\scripted_request.ahk
 #Include %A_LineFile%\..\..\..\..\support\updater\fresh_requests.ahk
 #Include %A_LineFile%\..\..\..\..\support\updater\channel_change.ahk
+#Include %A_LineFile%\..\..\..\..\support\updater\chosen_install.ahk
 
 ; One user action with its notices, its planned restart and its recovery kept.
 class _UpdChg_Action {
@@ -68,7 +69,9 @@ _UpdChg_Done(Scene, Action) {
 	Heard := []
 	_Updater_RegisterAsyncRequestOwner(0, "main", (Json, Request, Terminal) => Heard.Push(Terminal), "test://old",
 		_Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false))
-	AssertEqual("[DEBUG] [Updater] Cancelled 1 in-flight async update request(s) (reason: channel switch).`n", Action.Ask("dev"))
+	Log := ""
+	ChosenInstall_Undivided(() => Log := Action.Ask("dev"))
+	AssertEqual("[DEBUG] [Updater] Cancelled 1 in-flight async update request(s) (reason: channel switch).`n", Log)
 	AssertTrue(Action.Result)
 	AssertEqual("write", Scene.Done)
 	AssertEqual(1, Scene.Updates.Length)
@@ -139,6 +142,10 @@ _UpdChg_Refused(Scene, Action) {
 	AssertEqual("[ERROR] [Updater] Invalid update channel 'beta' was refused.`n", Action.Ask("beta"))
 	AssertFalse(Action.Result)
 	AssertEqual("[ERROR] [Updater] Invalid update channel 'Integer' was refused.`n", Action.Ask(7))
+	AssertEqual("[ERROR] [Updater] Async completion discarded because request provenance is missing or malformed.`n",
+		Action.Ask("dev", , 0), "a call without its request")
+	AssertFalse(Action.Result)
+	AssertEqual("", Scene.Done)
 	_UpdaterDownloadInProgress := true
 	Blocked := "[WARNING] [Updater] Channel switch to 'dev' blocked: a download is currently in progress.`n"
 	AssertEqual(Blocked . "[ERROR] [Updater] An update download is already in progress.`n", Action.Ask("dev"))
@@ -256,8 +263,24 @@ _UpdChg_NotStopped(Scene, Action) {
 Test("Channel change: checks that do not stop leave the channel as it was (channel-change)",
 	() => _UpdChg_With(_UpdChg_NotStopped))
 
+; A recovery that goes on keeps the configuration files it still needs.
+_UpdChg_KeptFiles(Scene, Action, Broken) {
+	Lease := 0
+	Later(Message, Err, Schedule, Start, Owner) {
+		Owner.RecoveryRetained := true, Lease := Owner
+		return 1
+	}
+	Scene.Done := ""
+	UpdaterDouble_During([_Updater_CancelAsyncChecks, Broken], () => Action.Ask("main", , , , , Later))
+	AssertEqual("write", Scene.Done)
+	AssertTrue(Scene.Retained)
+	_Updater_ReleaseAsyncActionLease(Lease)
+	Scene.Holding := 0, Scene.Retained := false
+	Action.Notices.Seen.RemoveAt(2)
+}
+
 _UpdChg_AfterWriting(Scene, Action) {
-	global UPDATER_CHANNEL, _UpdaterChannelReloadTransition
+	global UPDATER_CHANNEL, _UpdaterChannelReloadTransition, _UpdaterBackgroundOwner
 	Broken(*) {
 		throw Error("it broke")
 	}
@@ -271,6 +294,12 @@ _UpdChg_AfterWriting(Scene, Action) {
 	AssertEqual("it broke", Action.Recoveries[1][2].Message)
 	AssertEqual("write, release", Scene.Done)
 	AssertFalse(_Updater_AsyncAdmissionBoundaryActive())
+	; A schedule that ran before is put back by that recovery alone.
+	_UpdaterBackgroundOwner := {}
+	UpdaterDouble_During([_Updater_CancelAsyncChecks, Broken], () => Action.Ask("main"))
+	AssertEqual(2, Action.Recoveries.Length)
+	Action.Recoveries.RemoveAt(2), Action.Notices.Seen.RemoveAt(2), _UpdaterBackgroundOwner := 0
+	_UpdChg_KeptFiles(Scene, Action, Broken)
 	Action.Recovery := 0
 	Log := UpdaterDouble_During([_Updater_CancelAsyncChecks, Broken], () => Action.Ask("main"))
 	AssertContains(Log, "[ERROR] [Updater] Committed channel-transition recovery was not owned.`n")

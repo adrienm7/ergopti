@@ -789,6 +789,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_transport_ownership.ahk
 #Include unit/updater/engine/test_action_admission.ahk
 #Include unit/updater/engine/test_async_request_owner.ahk
+#Include unit/updater/engine/test_async_request_ends.ahk
 #Include unit/updater/engine/test_async_request_transport.ahk
 #Include unit/updater/engine/test_async_request_polls.ahk
 #Include unit/updater/engine/test_tray_root.ahk

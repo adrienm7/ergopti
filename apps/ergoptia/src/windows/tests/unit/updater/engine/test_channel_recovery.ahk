@@ -118,10 +118,12 @@ _UpdRcv_Usual(Scene) {
 	AssertEqual("", UpdaterLog_Of(() => AssertTrue(Timers[1][1].Call())))
 	AssertEqual("start, menu, release", Scene.Done)
 	AssertFalse(Timers[1][1].Call(), "the menu is drawn once")
+	_UpdRcv_DrawnOnce(Scene, Timers, Recover)
 	Boundary := _Updater_BeginAsyncAdmissionBoundary("channel switch")
 	AssertTrue(IsObject(Boundary))
 	_Updater_EndAsyncAdmissionBoundary(Boundary)
 	Scene.Menu := 0, Scene.Holding := 1
+	Timers.Length := 1, Scene.Done := "start, menu, release"
 	Recover()
 	Notices := UpdaterNotices()
 	AssertEqual("[ERROR] [Updater] The updater menu could not be restored after channel transition.`n",
@@ -131,6 +133,20 @@ _UpdRcv_Usual(Scene) {
 }
 Test("Channel recovery: the checks start again and the menu is drawn (channel-recovery)",
 	() => _UpdRcv_With(_UpdRcv_Usual))
+
+; The drawing may let the timer that asked for it run again.
+_UpdRcv_DrawnOnce(Scene, Timers, Recover) {
+	Drawn := 0
+	Scene.Holding := 1
+	Recover()
+	Draw(*) {
+		if ++Drawn == 1
+			AssertEqual(false, Timers[2][1].Call(), "a drawing inside a drawing")
+		return 1
+	}
+	AssertTrue(UpdaterDouble_During([RebuildTrayMenu, Draw], () => Timers[2][1].Call()))
+	AssertEqual(1, Drawn)
+}
 
 _UpdRcv_Failures(Scene) {
 	global _UpdaterAsyncActionLeases
@@ -270,6 +286,13 @@ _UpdRcv_Receipt() {
 		AssertTrue(_Updater_RetainChannelConfigBundle(Bundle, Owner))
 		AssertTrue(_Updater_ChannelConfigBundleRetained(Bundle))
 		AssertEqual(ObjPtr(Bundle), ObjPtr(Owner.ConfigBundle))
+		AssertEqual(false, UpdaterDouble_During([_ConfigWriteLeaseSelectOwner, (Asked, *) => Asked],
+			() => Receipt.Call(Bundle.Clone(), "register")), "a copy is not the hold, even for a selector that trusts it")
+		AssertTrue(Receipt.Call(Bundle, "register"))
+		AssertTrue(_Updater_ChannelConfigBundleRetained(Bundle), "asking again does not forget who keeps it")
+		AssertEqual(false, UpdaterDouble_During([_ConfigWriteTerminalRelease, (*) => false],
+			() => _Updater_ReleaseChannelConfigBundle(Bundle)))
+		AssertTrue(_Updater_ChannelConfigBundleRetained(Bundle), "files that were not freed are still kept")
 		AssertTrue(_Updater_ReleaseChannelConfigBundle(Bundle))
 		AssertFalse(_Updater_ChannelConfigBundleRetained(Bundle))
 		AssertTrue(Receipt.Call(Bundle), "its end is remembered")

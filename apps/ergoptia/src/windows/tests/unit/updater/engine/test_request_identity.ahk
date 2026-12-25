@@ -45,8 +45,14 @@ _UpdReq_Birth() {
 	Suspend(1)
 	AssertEqual(1, _Updater_NewRequestContext("manual").BornSuspended, "the pause of the moment is remembered")
 	Suspend(0)
-	Log := UpdaterLog_Of(() => AssertThrows(() => _Updater_NewRequestContext("other")))
-	AssertEqual("[ERROR] [Updater] Invalid async request origin 'other'.`n", Log)
+	Refusal := ""
+	Refused() {
+		try _Updater_NewRequestContext("other")
+		catch ValueError as Err
+			Refusal := Err.Message
+	}
+	AssertEqual("[ERROR] [Updater] Invalid async request origin 'other'.`n", UpdaterLog_Of(Refused))
+	AssertEqual("Invalid updater request origin: other", Refusal)
 	Lost() {
 		throw Error("the page is gone")
 	}
@@ -160,7 +166,10 @@ _UpdReq_Publication() {
 	AssertContains(Text, "[INFO] [Updater] Surfaced 2 manual update request(s) cancelled by suspend.`n")
 	AssertEqual(2, Notices.Seen.Length, "after the pause both are told at once")
 	AssertEqual("warning|" . t("updater.title_update") . "|" . t("script_control.paused"), Notices.Seen[1])
-	AssertFalse(_Updater_QueueManualPauseNotice(0), "no request, no notice")
+	AssertEqual("", Log(Second, true, true), "nor told again once it was shown")
+	AssertEqual(0, _UpdaterPendingManualPauseNoticeCount)
+	AssertEqual("", UpdaterLog_Of(() => _Updater_QueueManualPauseNotice(0)), "no request, no notice")
+	AssertEqual(0, _UpdaterPendingManualPauseNoticeCount)
 }
 Test("Request identity: an answer that may not be shown leaves its trace (request-identity)",
 	() => UpdaterRequests_Fresh(_UpdReq_Publication))
@@ -207,7 +216,9 @@ _UpdReq_Announcement() {
 	Reserve(Request, Tag, Suspended := unset) => _Updater_TryReserveReleaseNotification(Request, Tag, Suspended?)
 	Automatic := _UpdReq_Automatic()
 	AssertEqual(0, Reserve(Automatic, ""), "a release without a name is not announced")
-	AssertEqual(0, Reserve(0, "v2.0.0"))
+	UPDATER_LAST_NOTIFIED_TAG := "v1.0.0"
+	AssertEqual("", UpdaterLog_Of(() => AssertEqual(0, Reserve(Automatic, ""))), "nor after another one")
+	AssertEqual("", UpdaterLog_Of(() => AssertEqual(0, Reserve(0, "v2.0.0"))))
 	AssertEqual(0, Reserve(_UpdReq_Manual(), "v2.0.0"), "the window already answers a manual check")
 	AssertEqual(0, Reserve(Automatic, "v2.0.0", true))
 	Log := UpdaterLog_Of(() => Reserve(Automatic, "v2.0.0", true))

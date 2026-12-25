@@ -53,6 +53,8 @@ _UpdLbl_Identity() {
 	try {
 		BUNDLE_VERSION := "1.2.3+4"
 		AssertEqual("local", Updater_CurrentVersion(), "a source run has no version")
+		for Stamp in ["__BUNDLE_VERSION__", "", "+4"]
+			AssertEqual("local", Updater_DisplayVersion(Stamp, false), "a build without a version: " . Stamp)
 		AssertEqual("1.2.3", UpdaterDouble_During([Updater_IsLocalSource, () => false], Updater_CurrentVersion))
 	} finally BUNDLE_VERSION := Saved
 	AssertTrue(Updater_IsLocalSource())
@@ -64,8 +66,11 @@ _UpdLbl_Templates() {
 	for Template, Expected in Map("", "", "plain", "plain", "{a}", "{b}", "{b}{b}", "22", "x{b}y{b}z", "x2y2z", "{c} {b}", "{c} 2",
 		"{ b}{b", "{ b}{b")
 		AssertEqual(Expected, Fill(Template), "template <" . Template . ">")
-	AssertThrows(() => Updater_VersionRowLabel("other", "1.0.0", "abc"))
-	AssertThrows(() => Updater_VersionRowLabel("release", "", "abc"))
+	Refusal := ""
+	try Updater_VersionRowLabel("release", "", "abc")
+	catch ValueError as Err
+		Refusal := Err.Message
+	AssertEqual("A release row needs its version", Refusal)
 	AssertEqual(StrReplace(StrReplace(t("menu.about.version_release"), "{version}", "1.0.0"), "{commit}", "abc"),
 		Updater_VersionRowLabel("release", "1.0.0", "abc"))
 	Refusal := ""

@@ -87,7 +87,8 @@ _UpdRead_List() {
 	AssertEqual("https://example.test/2", All[1].HtmlUrl)
 	AssertEqual(First, All[1].RawJson)
 	AssertEqual("two", All[1].Body)
-	AssertEqual("two", All[1].Body, "the notes read twice are the same")
+	All[1].RawJson := Second
+	AssertEqual("two", All[1].Body, "the notes are read from the list once")
 	AssertEqual("", All[2].HtmlUrl)
 	AssertEqual("nightly", All[3].Tag)
 	Main := Updater_ParseReleasesList(List, "main")
@@ -98,6 +99,8 @@ _UpdRead_List() {
 	AssertEqual("v1.0.0", Index[2]["members"]["tag_name"])
 	AssertEqual("2026-01-01T00:00:00Z", Index[2]["members"]["published_at"])
 	AssertEqual("v1.1.0-dev.2", Updater_ParseTagName(List), "the first release names a list")
+	for Nameless in ["[]", "[{", "[7]"]
+		AssertEqual("", Updater_ParseTagName(Nameless), "a list without a first release: " . Nameless)
 	AssertEqual("", Updater_ParseTagName('[{"body":"x"},{"tag_name":"v1.0.0"}]'), "only the first one")
 }
 Test("Release list: the releases are read in their order (release-list-reading)", _UpdRead_List)

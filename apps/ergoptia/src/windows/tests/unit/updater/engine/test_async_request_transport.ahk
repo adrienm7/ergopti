@@ -208,6 +208,7 @@ _UpdTra_Starts() {
 			AssertEqual("", Heard[1][1])
 			AssertEqual(ObjPtr(Request), ObjPtr(Heard[1][2]))
 			AssertFalse(_Updater_AsyncRequestOwned(Owner))
+			AssertEqual(Pair[2], Owner.Record["url"], "its caller can follow it")
 			AssertEqual(0, Start.Call("main", 0, OnJson), "no request, no check")
 			AssertEqual(2, Heard.Length, "but an answer")
 			AssertEqual("", Heard[2][1])

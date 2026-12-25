@@ -62,10 +62,12 @@ _UpdFrq_Choice(Scene) {
 	AssertEqual("", Ask("300", , , (Arguments*) => Arguments.Length))
 	AssertFalse(Result)
 	AssertEqual(300, Written[2].Plan.updates[1].Value, "a whole number written as text is that number")
+	AssertEqual("Integer", Type(Written[2].Plan.updates[1].Value), "and is written as a number")
 	AssertEqual(4, Written[2].Writer.Call("p", Written[2].Plan.updates))
 	Answer := 1
 	Ask(3600.0)
 	AssertEqual(3600, Written[3].Plan.updates[1].Value)
+	AssertEqual("Integer", Type(Written[3].Plan.updates[1].Value))
 	Ask(3600, , true)
 	AssertTrue(Result, "a setting can change during a pause")
 	AssertEqual("[WARNING] [Updater] Ignoring invalid check interval '1.5' (not_integer).`n", Ask(1.5))
@@ -105,7 +107,11 @@ _UpdFrq_Applied(Scene) {
 		return 1
 	}
 	Plan := _Updater_BuildCheckIntervalPlan(3600, Menu)
-	AssertThrows(Plan.publish, "a schedule not applied is not in force")
+	Refusal := ""
+	try Plan.publish.Call()
+	catch Error as Err
+		Refusal := Err.Message
+	AssertEqual("Check-interval native finalization was not acknowledged", Refusal, "a schedule not applied is not in force")
 	AssertEqual(86400, UPDATER_CHECK_INTERVAL)
 	AssertEqual("", UpdaterLog_Of(() => AssertTrue(Plan.compensate.Call())))
 	AssertEqual("", Scene.Done, "nothing was touched yet")

@@ -24,9 +24,18 @@
 ; ==================================
 ; ==================================
 
+; What Fn refuses with, "" when it returns.
+_UpdAct_Refusal(Fn) {
+	try Fn.Call()
+	catch ValueError as Refusal
+		return Refusal.Message
+	return ""
+}
+
 _UpdAct_Boundary() {
 	for Reason in ["", 7]
-		AssertThrows(_Updater_BeginAsyncAdmissionBoundary.Bind(Reason), "a closed updater says why")
+		AssertEqual("Updater admission boundary requires a reason",
+			_UpdAct_Refusal(_Updater_BeginAsyncAdmissionBoundary.Bind(Reason)), "a closed updater says why")
 	AssertFalse(_Updater_AsyncAdmissionBoundaryActive())
 	AssertEqual("", _Updater_AsyncAdmissionBoundaryReason())
 	AssertFalse(_Updater_AsyncAdmissionBoundaryOwned({}))
@@ -51,7 +60,8 @@ _UpdAct_Leases() {
 	global _UpdaterAsyncActionLeases
 	Notices := UpdaterNotices()
 	for Action in ["", 7]
-		AssertThrows(_Updater_AcquireAsyncActionLease.Bind(Action), "an action has a name")
+		AssertEqual("Updater action lease requires an action name",
+			_UpdAct_Refusal(_Updater_AcquireAsyncActionLease.Bind(Action)), "an action has a name")
 	First := _Updater_AcquireAsyncActionLease("Install", Notices)
 	AssertEqual("Install", First.Action)
 	AssertTrue(_Updater_AsyncActionLeaseOwned(First))
@@ -184,6 +194,7 @@ _UpdAct_Delivery() {
 		AssertTrue(Seen.Active, "the channel waits for the answer to be read")
 		AssertFalse(Seen.Quiet)
 		AssertFalse(_Updater_AsyncTerminalDeliveryActive())
+		AssertFalse(IsObject(Record) && Record["terminal_claimed"], "the answer is over")
 		AssertEqual("[ERROR] [Updater] Async terminal callback was not callable during a test.`n", Log(0, Record))
 		AssertFalse(Delivered)
 		AssertEqual(0, _UpdaterActiveAsyncTerminalDeliveryCount)
@@ -219,7 +230,7 @@ _UpdAct_Claims() {
 	AssertTrue(_Updater_AsyncTerminalIsCancelled(_Updater_NewAsyncCancellation("pause")))
 	AssertEqual("pause", _Updater_NewAsyncCancellation("pause").Reason)
 	AssertEqual("", _Updater_NewAsyncCancellation().Reason)
-	for Other in [0, {}, {Kind: "failed", Reason: ""}]
+	for Other in [0, {}, {Kind: "failed", Reason: ""}, {Kind: "", Reason: ""}]
 		AssertFalse(_Updater_AsyncTerminalIsCancelled(Other))
 }
 Test("Action admission: every delivery that begins ends once (action-admission)",

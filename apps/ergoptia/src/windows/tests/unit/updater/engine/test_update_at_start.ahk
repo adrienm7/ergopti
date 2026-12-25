@@ -51,5 +51,6 @@ _TUAS_NothingUnderWay() {
 		AssertEqual(0, Fact[2], Fact[1])
 	for Text in _TUAS_TextsAtStart
 		AssertEqual("", Text, "text " . A_Index)
+	AssertEqual(AppFoldersRoot() . "updater\release_list.cache", _Updater_ListCachePath(), "the list kept from the last run")
 }
 Test("updater: a driver that has just started has nothing under way", _TUAS_NothingUnderWay)
