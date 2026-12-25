@@ -2376,6 +2376,8 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 					throw ValueError("The terminal source must be an original plain Map.")
 				for Name in ObjOwnProps(Source)
 					throw ValueError("The terminal source cannot invoke a map observer.")
+				; Before the next helper: a withdrawn one must not run at all.
+				GuardScope()
 				_LLM_NavEventOwnerTerminalRegistrationRequire(Frame)
 			} catch as Err {
 				CheckCurrent()
