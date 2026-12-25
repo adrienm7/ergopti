@@ -665,8 +665,8 @@ var LAYOUT_ANALYSIS = (function () {
 		const ids = new Set();
 		const used = new Set();
 		levels.forEach((level, i) => {
-			if (!level || !LEVEL_NAME.test(level.id) || ids.has(level.id))
-				fail(`level ${i} has no id of its own`);
+			const named = level && typeof level.id === 'string' && LEVEL_NAME.test(level.id);
+			if (!named || ids.has(level.id)) fail(`level ${i} has no id of its own`);
 			ids.add(level.id);
 			if (level.shift !== undefined && typeof level.shift !== 'boolean')
 				fail(`level ${level.id}: shift is true or false`);
@@ -842,7 +842,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @throws {Error} On a malformed layout.
 	 */
 	function layoutFromRows(layout) {
-		if (!layout || typeof layout.id !== 'string' || typeof layout.rows !== 'object')
+		if (!layout || typeof layout.id !== 'string' || !layout.rows || typeof layout.rows !== 'object')
 			throw new Error('layout_analysis: a layout needs an id and rows');
 		const levels = checkLevels(layout);
 		const width = levels ? levels.length : LAYER_IDS.length;
