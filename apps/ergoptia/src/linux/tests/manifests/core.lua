@@ -18,6 +18,7 @@ return {
 	"tests.unit.core.fs.adapters.test_file_manager_folder_reads",
 	"tests.unit.core.fs.adapters.test_file_system_backends",
 	"tests.unit.core.fs.adapters.test_file_system_receipts",
+	"tests.unit.core.fs.adapters.test_file_system_words",
 	"tests.unit.core.fs.adapters.test_read_bounded_io_error",
 	"tests.unit.core.fs.adapters.test_storage_load_refusals",
 	"tests.unit.core.fs.adapters.test_storage_owned_debt",
