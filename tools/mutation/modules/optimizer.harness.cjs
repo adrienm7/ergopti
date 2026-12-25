@@ -45,6 +45,8 @@ const TEST_GLOBS = [
 ];
 const HEAP_MB = 1500;
 const TRIES = 3;
+// Ten times the slowest test file on a loaded machine: a mutant still running is a loop.
+const FILE_LIMIT_MS = 60000;
 // Mutants are numbered along the source: how near two of them count as neighbours.
 const NEAR = 60;
 const ALIVE = ['Survived', 'NoCoverage'];
@@ -58,7 +60,7 @@ function run(file, env) {
 		const { signal, status, stdout, stderr } = spawnSync(
 			process.execPath,
 			[...flags, '--require', PRELOAD, file],
-			{ cwd: REPO_ROOT, encoding: 'utf8', env: { ...own, ...env } }
+			{ cwd: REPO_ROOT, encoding: 'utf8', env: { ...own, ...env }, timeout: FILE_LIMIT_MS }
 		);
 		// Node aborts itself when a mutant fills its memory: that is the mutant's doing.
 		if (signal !== 'SIGKILL') return { status: status ?? 1, output: `${stdout}\n${stderr}` };
