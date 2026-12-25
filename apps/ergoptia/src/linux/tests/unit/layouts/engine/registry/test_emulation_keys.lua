@@ -155,6 +155,13 @@ local function letter_cases()
 		helpers.assert_eq(world.lines, { "info", "info" }, "started, then loaded without a warning")
 	end)
 
+	-- Ergopti's é key sends c in a chord; Bépo's own é key sends é.
+	helpers.it("gives no other family the letters of Ergopti's accented keys", function()
+		local M = World.build({ emulated_layout = "bepo", ergopti_base = true })
+		helpers.assert_eq(M.legend("KeyW"), "é")
+		helpers.assert_eq(M.chord_key(event("KeyW", { ctrl = true })), "é")
+	end)
+
 	helpers.it("warns of a family that cannot be read", function()
 		local _, world = ergopti({}, { family = function() error("no registry", 0) end, source = function(id)
 			local source = World.shipped(id)
@@ -227,6 +234,14 @@ local function route_cases()
 		world.typable = true
 		M.on_key(event("KeyD"))
 		helpers.assert_eq(world.take(), "type:e char:e@32", "the superscript does not land on the next key")
+	end)
+
+	helpers.it("forgets a pending accent on a reset", function()
+		local M, world = ergopti()
+		M.on_key(event("Backslash"))
+		M.reset()
+		M.on_key(event("KeyD"))
+		helpers.assert_eq(world.take(), "type:e char:e@32")
 	end)
 
 	helpers.it("types with Caps Lock on, and gives no held key then", function()
