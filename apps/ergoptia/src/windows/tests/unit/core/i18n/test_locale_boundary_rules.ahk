@@ -16,6 +16,13 @@
 
 
 
+; Read as the driver's own files load, before any configuration.
+global _I18nBd_ChoiceAtStart := I18nConfiguredLocale()
+
+
+
+
+
 ; ====================================
 ; ====================================
 ; ======= 1/ The first moments =======
@@ -23,16 +30,22 @@
 ; ====================================
 
 _I18nBd_FirstMoments(Probe, Folder) {
-	global _DriverDir, _SharedDir
+	global _DriverDir, _SharedDir, TEST_NATIVE_SETTLE_TIMEOUT_MS
 	_I18nIso_Write(Folder . "de.json", '{"own":"Eigen"}')
 	_I18nIso_Write(Folder . "en.json", '{"own":"Own","english":"English"}')
 	_I18nIso_Write(Folder . "fr.json", '{"own":"Propre","french":"Français"}')
 	Report := Folder . "report.txt"
-	RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . _DriverDir . '\tests\fixtures\core\locale_first_moments_body.ahk" "' . Report
-		. '" "' . _SharedDir . '"', , "Hide")
+	Run('"' . A_AhkPath . '" /ErrorStdOut "' . _DriverDir . '\tests\fixtures\core\locale_first_moments_body.ahk" "' . Report
+		. '" "' . _SharedDir . '"', , "Hide", &ChildPid)
+	if ProcessWaitClose(ChildPid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) {
+		ProcessClose(ChildPid)
+		throw Error("The locale child did not end within its bound.")
+	}
 	; The caller keeps its key, and nothing is raised in a hotkey criterion.
 	Expected := "none: <> <> <own>`nmodule: <Eigen> <Eigen> <Eigen> <English> <> <English> <Français> <> <Français>`n"
+		. "[i18n] Locale 'de' was saved, but the reload was refused before it started.`n"
 	AssertEqual(Expected, FileExist(Report) ? FileRead(Report, "UTF-8") : "no report")
+	AssertEqual("", _I18nBd_ChoiceAtStart, "no language is a choice before the configuration is read")
 }
 Test("locale lookup: a text asked for while the driver starts is its key, then its translation", () => _I18nIso_Run(_I18nBd_FirstMoments))
 
@@ -50,6 +63,8 @@ _I18nBd_NoMagicKey(Probe, Folder) {
 	global ScriptInformation, _I18nCache
 	_I18nIso_Write(Folder . "de.json", '{"a":"★"}')
 	_I18nIso_Write(Folder . "fr.json", '{"b":"★"}')
+	AssertEqual(MagicKeyShownText("★", "ù"), t("b"), "a configured key is shown, in a fallback too")
+	_I18nIso_Empty()
 	Shown := MagicKeyShownText("★", MagicKeyMarker())
 	ScriptInformation.Delete("MagicKey")
 	try {
@@ -76,6 +91,17 @@ _I18nBd_HeldSource(Probe, Folder) {
 	AssertEqual(false, I18nActiveCacheCanReuse())
 }
 Test("locale loading: a source another program holds is never the proof of a reuse", () => _I18nIso_Run(_I18nBd_HeldSource))
+
+_I18nBd_MovedSource(Probe, Folder) {
+	_I18nIso_Write(Folder . "de.json", '{"a":"b"}')
+	I18nPreload()
+	AssertEqual(true, I18nActiveCacheCanReuse())
+	; The same bytes under another path: the shared folder was changed.
+	_I18nIso_Write(Folder . "it.json", '{"a":"b"}')
+	_I18nActiveCacheIdentity.Path := Folder . "it.json"
+	AssertEqual(false, I18nActiveCacheCanReuse())
+}
+Test("locale loading: a catalogue read from another folder is loaded again", () => _I18nIso_Run(_I18nBd_MovedSource))
 
 _I18nBd_TextMarks(Probe, Folder) {
 	Json := Folder . "xx.json"
@@ -167,6 +193,10 @@ _I18nBd_Init(Probe, Folder) {
 			Warned += InStr(Line, "[WARNING]") ? 1 : 0
 		AssertEqual(Row[2], Warned, "only an unknown code is worth a warning, stored <" . Row[1] . ">")
 	}
+	Probe.Lines := []
+	_I18nDetectSystemLocale({ Ui: (*) => "f" })
+	AssertEqual("[DEBUG] [i18n] detect_system_locale: 'f' not supported — falling back to 'en'.", SubStr(Probe.Lines[1], 25),
+		"a code of one letter was read, unlike no code at all")
 	_ImgDir := RTrim(Folder, "\")
 	_I18nFlagExistsCache["zq"] := true
 	I18nInit(Map("script", Map("locale", "it")), System)
@@ -214,9 +244,14 @@ _I18nBd_ReloadRefused(Probe, Folder) {
 Test("locale selection: a reload refused after its launch is logged and shown", () => _I18nIso_Run(_I18nBd_ReloadRefused))
 
 _I18nBd_Menu(Probe, Folder) {
+	global _I18nSortedLocalesCache
 	LangMenu := Menu()
 	I18nBuildLanguageMenu(LangMenu)
 	I18nBuildLanguageMenu(LangMenu)
 	AssertEqual(I18N_LOCALES.Length, TrayMenuItemCount(LangMenu), "one row per locale, however often it is built")
+	; A list that cannot be made names the manifest row it was for.
+	_I18nSortedLocalesCache := [{ Code: "xx" }], Probe.Lines := []
+	I18nBuildLanguageMenu(LangMenu)
+	AssertContains(Probe.Lines[1], "List 'language_menu.locales' provider threw")
 }
 Test("locale menu: the menu is filled with every locale", () => _I18nIso_Run(_I18nBd_Menu))
