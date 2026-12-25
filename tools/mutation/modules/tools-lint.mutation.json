@@ -74,7 +74,9 @@
 				"{tools.test}/test-literal-inventory-scan.cjs",
 				"{tools.test}/test-literal-inventory-report.cjs",
 				"{tools.test}/test-keystats-sql-extraction.cjs",
-				"{tools.test}/test-keystats-sql-report.cjs"
+				"{tools.test}/test-keystats-sql-report.cjs",
+				"{tools.test}/test-product-name-rules.cjs",
+				"{tools.test}/test-product-name-command.cjs"
 			]
 		}
 	],
@@ -414,6 +416,27 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
+		},
+		{
+			"file": "{tools}/audit/product-name-occurrences.cjs",
+			"source": "nl !== -1 && nl < m.index;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "an occurrence starts on a letter, so no line break stands at its own offset"
+		},
+		{
+			"file": "{tools}/audit/product-name-occurrences.cjs",
+			"source": "return compileRules(JSON.parse(fs.readFileSync(path.join(root, RULES_REL), 'utf8')));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/product-name-occurrences.cjs",
+			"source": "const TOOL_FILE = repoPaths.rel('tools', 'x.cjs');",
+			"original": "'x.cjs'",
+			"replacement": "''",
+			"reason": "the self-test classifies a file under the tools folder, and no rule tells that folder from a file in it"
 		}
 	]
 }

@@ -1674,6 +1674,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keystats-sql-report.cjs"],
 			"repro": "npm run test:keystats-sql-report"
+		},
+		{
+			"id": "product-name-rules",
+			"ordinal": 1116,
+			"name": "the product name inventory reads its rules and classifies an occurrence",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-product-name-rules.cjs"],
+			"repro": "npm run test:product-name-rules"
+		},
+		{
+			"id": "product-name-command",
+			"ordinal": 1117,
+			"name": "the product name inventory answers each command line on a planted checkout",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-product-name-command.cjs"],
+			"repro": "npm run test:product-name-command"
 		}
 	]
 }
