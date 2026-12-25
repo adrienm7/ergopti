@@ -44,6 +44,17 @@ function M.run(helpers)
 			helpers.assert_true(not recorder.has_errors())
 		end)
 
+		helpers.it("Lua timing: a name keeps its characters and shows the bytes that are none", function()
+			local function name_of(name)
+				return Timing.line({ driver = "fixture", id = 1, kind = "case", module = "", name = name,
+					status = "pass", elapsed_ms = 1, timing_error = "" }):match('"name":"(.-)","status"')
+			end
+			helpers.assert_eq(name_of("été → 🛑"), "été → 🛑")
+			helpers.assert_eq(name_of("http://a/\200"), "http://a/\\\\xC8")
+			helpers.assert_eq(name_of("\192\175 \237\160\128 é\195"),
+				"\\\\xC0\\\\xAF \\\\xED\\\\xA0\\\\x80 é\\\\xC3", "overlong, surrogate and cut forms")
+		end)
+
 		helpers.it("Lua timing: does not execute the body after its actual setup fails", function()
 			local body_called, now, sentinel = false, 0, {}
 			local recorder, rows = fixture(function() now = now + 1; return now end)

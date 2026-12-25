@@ -145,10 +145,10 @@ helpers.describe("crash report content behaviour", function()
 
 	helpers.it("defaults the session facts it cannot read and names an unavailable ring", function()
 		local _, report = dump(new_world({ issues = "raise", ring = "raise" }))
-		helpers.assert_eq({ report.session_warnings, report.session_errors }, { "0", "0" })
+		helpers.assert_eq({ report.session_warnings, report.session_errors }, { "unknown", "unknown" })
 		helpers.assert_eq(report.log_tail, "unavailable: no ring")
 		_, report = dump(new_world({ issues = 4, ring = 5 }))
-		helpers.assert_eq({ report.session_warnings, report.log_tail }, { "0", "unavailable: 5" })
+		helpers.assert_eq({ report.session_warnings, report.log_tail }, { "unknown", "unavailable: 5" })
 	end)
 
 	helpers.it("takes only string context values", function()

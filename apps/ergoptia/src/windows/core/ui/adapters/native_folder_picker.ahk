@@ -64,7 +64,9 @@ class _Ui_FolderNative {
 		return DllCall("Shell32\SHBrowseForFolderW", "Ptr", Info, "Ptr")
 	}
 	static SetCaption(Hwnd, Caption) {
-		return DllCall("User32\SetWindowTextW", "Ptr", Hwnd, "Str", Caption, "Int") != 0
+		; Windows answers yes for a window that is gone.
+		return this.ExistsWindow(Hwnd)
+			&& DllCall("User32\SetWindowTextW", "Ptr", Hwnd, "Str", Caption, "Int") != 0
 	}
 	static SetInitial(Hwnd, Initial) {
 		; BFFM_SETSELECTIONW uses a pathname, rather than a PIDL, when wParam is TRUE.
