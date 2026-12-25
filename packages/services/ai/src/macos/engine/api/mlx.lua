@@ -1359,6 +1359,8 @@ function M.warmup(model_name, profile)
 	-- Fallback: if profile resolution failed, send a minimal ping to confirm the model
 	-- is loaded without risking a crash.
 	if not payload then
+		-- The ping is a completions request, whatever route the profile had picked.
+		endpoint = ApiMlxDiscovery.get_completions_endpoint()
 		local enc, enc_err = JsonCodec.encode({
 			model       = effective_model,
 			prompt      = " ",
