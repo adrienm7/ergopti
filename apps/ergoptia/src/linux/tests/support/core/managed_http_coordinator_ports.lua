@@ -215,7 +215,10 @@ function M.new(overrides)
 			if state.environment_error then error("environment") end
 			return state.environment
 		end,
-		report = function(message) state.reports[#state.reports + 1] = message end,
+		report = function(message)
+			assert(type(message) == "string" and message ~= "", "a report says what happened")
+			state.reports[#state.reports + 1] = message
+		end,
 	}
 	for name, value in pairs(overrides or {}) do dependencies[name] = value end
 	state.dependencies = dependencies
@@ -241,7 +244,9 @@ function M.redirects(decide)
 	function policy.transition(input)
 		told("transition")
 		local visited = {}
-		for key in pairs(input.visited) do visited[#visited + 1] = key end
+		for key, seen_before in pairs(input.visited) do
+			if seen_before then visited[#visited + 1] = key end
+		end
 		table.sort(visited)
 		seen[#seen + 1] = { url = input.current_url, headers = input.headers, result = input.result,
 			https_floor = input.https_floor, hops = input.hops, visited = visited }

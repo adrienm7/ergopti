@@ -130,13 +130,13 @@ end
 --- @param options table|nil Request options over the flow's.
 --- @return table run { state, coordinator, operation, results, started, total, hit, calls }
 local function play(flow, at, interrupt, options)
-	local run = { calls = 0, authorizations = 0, results = {}, ports = {} }
+	local run = { calls = 0, authorizations = 0, results = {}, ports = {}, asked = {} }
 	run.coordinator, run.state, run.waits = build(flow)
 	--- Every transfer, lookup and wait started so far, and every move of the output.
 	local function started() return #run.state.proxies + #run.state.curls + #run.waits + (run.state.moved or 0) end
 	run.state.on_event = function(name, index)
 		run.calls, run.ports[index] = index, name
-		if run.hit and ASKS[name] then run.asked_after = run.asked_after or name end
+		if run.hit and ASKS[name] then run.asked[name] = true end
 		if index ~= at then return end
 		-- A child under construction is already counted.
 		run.hit, run.started = name, started()
@@ -183,7 +183,7 @@ local function silent(run, label)
 	helpers.assert_eq({ #run.results, run.operation:is_settled() }, { 0, true }, label)
 	helpers.assert_eq(run.operation:settled_result().error, "cancelled", label)
 	helpers.assert_eq(run.total, run.started, label .. " starts nothing afterwards")
-	helpers.assert_eq(run.asked_after or "nothing", "nothing", label .. " asks nothing afterwards")
+	helpers.assert_eq(run.asked, {}, label .. " asks nothing afterwards")
 	helpers.assert_eq({ run.coordinator.is_active(Ports.OWNER), run.coordinator.shutdown() }, { false, true }, label .. " leaves nothing owed")
 	helpers.assert_eq(#run.state.reports, 0, label)
 end
@@ -215,6 +215,17 @@ helpers.describe("managed HTTP: interrupted at every port call", function()
 				helpers.assert_eq(run.total, run.started, label .. " starts nothing afterwards")
 				helpers.assert_eq(run.operation:settled_result().error, "timeout", label)
 				helpers.assert_eq({ run.coordinator.shutdown(), #run.state.reports }, { true, 0 }, label)
+				-- The clock is read again once the preparation and the policy are there.
+				run.asked.prepare, run.asked.redirect = nil, nil
+				helpers.assert_eq(run.asked, {}, label .. " asks nothing afterwards")
+			end)
+		end)
+
+		helpers.it("the last millisecond is still in time: " .. flow.name, function()
+			-- A wait before another attempt needs more than one millisecond.
+			if flow.resume then return end
+			sweep(flow, function(run) run.state.now = LATE - 1 end, function(run, label)
+				helpers.assert_eq({ #run.results, run.results[1].ok, run.operation:is_settled() }, { 1, true, true }, label)
 			end)
 		end)
 
