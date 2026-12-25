@@ -105,12 +105,11 @@ AssetSignature_Record(Header, Name, Size, Sha256) {
 ; Decodes canonical base64 into a Buffer, empty when the text is not canonical:
 ; the system decoder skips blanks, which would admit another text than the signed one.
 _AssetSignature_Base64(Text) {
-	return RegExMatch(Text, "^[A-Za-z0-9+/]+=*$") ? CryptoBase64Decode(Text) : Buffer(0)
+	return RegExMatch(Text, "^[A-Za-z0-9+/]+=*$") ? CryptoBase64Decode(Text) : Buffer()
 }
 
 ; The lowercase hexadecimal text of the first Count bytes of a Buffer.
 _AssetSignature_Hex(Bytes, Count) {
-	Text := ""
 	Loop Count
 		Text .= Format("{:02x}", NumGet(Bytes, A_Index - 1, "UChar"))
 	return Text
@@ -178,8 +177,6 @@ AssetSignature_Evaluate(Policy, Asset, SignatureBase64) {
 		return Map("verdict", Required ? "refused" : "not_enforced", "reason", "bad_asset")
 	if !Required && Policy["public_key_spki_base64"] == ""
 		return Map("verdict", "not_enforced", "reason", "policy_off")
-	if !Required && SignatureBase64 == ""
-		return Map("verdict", "not_enforced", "reason", "no_signature")
 	Check := AssetSignature_Verify(Policy["public_key_spki_base64"], Record, SignatureBase64)
 	if Check["ok"]
 		return Map("verdict", "verified", "reason", "")
@@ -389,7 +386,6 @@ AssetSignature_AuthenticateFeedAsset(AssetName, Tag, Request, ReadPolicyFn := _A
 		try LoggerError("Updater", "Feed install refused: {1}.", ASSET_SIGNATURE_REASON_TEXT[Why])
 		return 0
 	}
-	Signature := ""
 	try Signature := Trim(FetchFn(
 		Url . Policy["signature_suffix"], Request), " `t`r`n")
 	catch as Err {
@@ -416,11 +412,9 @@ AssetSignature_AuthenticateFeedAsset(AssetName, Tag, Request, ReadPolicyFn := _A
 		try LoggerError("Updater", "Feed install refused: {1}.", ASSET_SIGNATURE_REASON_TEXT["bad_asset"])
 		return 0
 	}
-	; Required whatever the shipped enforcement: an "off" policy must not let an
+	; Verified whatever the shipped enforcement: an "off" policy must not let an
 	; unauthenticated asset through on the one path without a GitHub digest.
-	Strict := Policy.Clone()
-	Strict["enforcement"] := "required"
-	Result := AssetSignature_Evaluate(Strict, Map("name", AssetName, "size", Size, "sha256", Digest), Signature)
+	Result := AssetSignature_Evaluate(Policy, Map("name", AssetName, "size", Size, "sha256", Digest), Signature)
 	if (Result["verdict"] != "verified") {
 		try LoggerError("Updater", "Feed install refused: {1}.", ASSET_SIGNATURE_REASON_TEXT[Result["reason"]])
 		return 0

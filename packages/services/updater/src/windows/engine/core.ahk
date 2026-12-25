@@ -2567,7 +2567,7 @@ _Updater_SpanInstalls(Json, Span, FeedOnly) {
 ; Why this PC cannot run one indexed release, or 0. The floors its notes state
 ; are remembered on its span, read with its assets for an API list and here for
 ; a feed list, which names none.
-; @returns {Map|Integer} MinimumSystem_Refusal's result.
+; @returns {Map|String} MinimumSystem_Refusal's result.
 _Updater_SpanSystemRefusal(Json, Span) {
 	if !Span.Has("floors")
 		Span["floors"] := MinimumSystem_Parse(Updater_ParseBody(SubStr(Json, Span["start"], Span["length"])))

@@ -62,23 +62,26 @@ MinimumSystem_Parse(Text) {
 _MinimumSystem_IsBelow(Current, Minimum) {
 	Left := StrSplit(Current, "."), Right := StrSplit(Minimum, ".")
 	loop Max(Left.Length, Right.Length) {
-		A := (A_Index <= Left.Length && Left[A_Index] != "") ? Integer(Left[A_Index]) : 0
-		B := (A_Index <= Right.Length && Right[A_Index] != "") ? Integer(Right[A_Index]) : 0
-		if (A != B)
-			return A < B
+		; "2..1" has an empty part, which counts as zero too.
+		A := Integer("0" . (A_Index <= Left.Length ? Left[A_Index] : ""))
+		B := Integer("0" . (A_Index <= Right.Length ? Right[A_Index] : ""))
+		if (A < B)
+			return true
+		if (A > B)
+			return false
 	}
 	return false
 }
 
-; Why this system cannot run a release, or 0 when it can or nothing says so.
+; Why this system cannot run a release; nothing when it can or nothing says so.
 ; @param Floors {Map} What MinimumSystem_Parse read.
 ; @param Name {String} The system's name in the line.
 ; @param Current {String} The running version, "" when it cannot be read.
-; @returns {Map|Integer} Map("name", …, "minimum", …, "current", …), or 0.
+; @returns {Map|String} Map("name", …, "minimum", …, "current", …), or "".
 MinimumSystem_Refusal(Floors, Name, Current) {
 	if !RegExMatch(Current, "^[0-9]+[.0-9]*\z") || !Floors.Has(Name)
-		return 0
+		return
 	if !_MinimumSystem_IsBelow(Current, Floors[Name])
-		return 0
+		return
 	return Map("name", Name, "minimum", Floors[Name], "current", Current)
 }
