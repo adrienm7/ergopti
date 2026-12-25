@@ -281,9 +281,9 @@ _PRS_BadMetadata() {
 		AssertEqual("a=a:", _PFR_Text(ReadPersonalToml(true)))
 		Said := _PRS_Take(Logged)
 		AssertTrue(InStr(Said, "PersonalToml: Metadata source in 'FILE' is not admitted: ") == 1 && InStr(Said, "Editor publication will refuse malformed source."), Said)
-		ReadPersonalToml(true, 0, "a = [")
+		ReadPersonalToml(true, 0, "x = 1`nx = 2")
 		AssertEqual("", _PRS_Take(Logged), "a text being checked says nothing")
 	}
-	_PRS_WithFile("[[a]]`nbroken line", Body)
+	_PRS_WithFile("x = 1`nx = 2`n[[a]]", Body)
 }
 Test("personal file: a damaged file is named in the log (personal-save-refused)", _PRS_BadMetadata)

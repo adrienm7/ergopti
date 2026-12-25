@@ -579,8 +579,11 @@ Test("Personal TOML round-trip: explicit per-hotstring priority is preserved",
 
 
 
+; Saves Data in a personal file of its own and reloads the hotstrings from it.
+_TPE_Reload(Data) => _PRS_WithFile("", (*) => (AssertTrue(WritePersonalToml(Data)), ReloadPersonalHotstrings()))
+
 ; ==========================
-; ReloadPersonalSection — stale-group clearing (F7)
+; ReloadPersonalHotstrings — stale-group clearing (F7)
 ; ==========================
 ; Regression for personal-hotstring-live-reload-stale-group: saving the same
 ; personal-hotstring trigger twice with a different output must make the
@@ -607,13 +610,12 @@ TestPE_ReloadClearsStaleGroup() {
 		),
 		"meta_description", "Test",
 	)
-	FeatureConfig := Map("enabled", true, "time_activation_seconds", 0)
-	ReloadPersonalSection(Data, "reloadtest", FeatureConfig)
+	_TPE_Reload(Data)
 
 	; Edit the entry's output and reload again — mirrors "save after edit" in
 	; the live editor without a script Reload.
 	Data["sections"]["reloadtest"]["entries"][1]["output"] := "SECOND"
-	ReloadPersonalSection(Data, "reloadtest", FeatureConfig)
+	_TPE_Reload(Data)
 
 	Matches := []
 	for _, Spec in HSE_MappingsForTail("x") {
@@ -627,14 +629,14 @@ TestPE_ReloadClearsStaleGroup() {
 
 	Features := SavedFeatures
 }
-Test("Personal TOML: ReloadPersonalSection clears the stale HSE group before re-registering (personal-hotstring-live-reload-stale-group)",
+Test("Personal TOML: ReloadPersonalHotstrings clears the stale HSE group before re-registering (personal-hotstring-live-reload-stale-group)",
 	TestPE_ReloadClearsStaleGroup)
 
 
 
 
 ; ==========================
-; ReloadPersonalSection — gating (F12)
+; ReloadPersonalHotstrings — gating (F12)
 ; ==========================
 ; Regression for personal-hotstring-live-reload-ignores-gate: a disabled
 ; section's editor save must not register it live, matching the still-
@@ -661,19 +663,18 @@ TestPE_ReloadSkipsDisabledSection() {
 		),
 		"meta_description", "Test",
 	)
-	FeatureConfig := Map("enabled", false, "time_activation_seconds", 0)
-	ReloadPersonalSection(Data, "gated", FeatureConfig)
+	_TPE_Reload(Data)
 
 	Matches := 0
 	for _, Spec in HSE_MappingsForTail("x") {
 		if (Spec.Trigger == "gtx")
 			Matches += 1
 	}
-	AssertEqual(0, Matches, "a disabled section must not register live via ReloadPersonalSection")
+	AssertEqual(0, Matches, "a disabled section must not register live via ReloadPersonalHotstrings")
 
 	Features := SavedFeatures
 }
-Test("Personal TOML: ReloadPersonalSection skips a disabled section (personal-hotstring-live-reload-ignores-gate)",
+Test("Personal TOML: ReloadPersonalHotstrings skips a disabled section (personal-hotstring-live-reload-ignores-gate)",
 	TestPE_ReloadSkipsDisabledSection)
 
 

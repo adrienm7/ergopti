@@ -93,13 +93,17 @@ Test("personal-template: the template admission mirrors the shared entry rules (
 	_PTT_AdmissionRules)
 
 _PTT_ReloadAdmitsTemplate() {
-	Reload := _DriverFuncBody("ReloadPersonalSection")
-	AssertTrue(Reload != "", "ReloadPersonalSection must exist")
-	AssertTrue(InStr(Reload, "HsTplAdmitEntry(") > 0,
-		"the live reload of a personal section admits a template entry like the boot loader")
-	AssertTrue(InStr(Reload, 'Options["Template"] := Compiled') > 0, "and registers it compiled")
-	AssertTrue(InStr(Reload, 'E.Get("template", false)') > 0, "reading the flag from the model")
-	AssertFalse(InStr(Reload, "executor_missing") > 0, "the pending-executor refusal is gone")
+	Body(*) {
+		HSE_RegistryClear()
+		ReloadPersonalHotstrings()
+		Specs := HSE_RegistryByGroup["personal.words"]
+		AssertTrue(Specs.Length > 0 && Specs[1].Trigger == "ok", "the valid template is registered after a save")
+		AssertTrue(Specs[1].HasOwnProp("EntryTemplate"), "compiled, never typed with its braces")
+		for Spec in Specs
+			AssertTrue(InStr(Spec.Trigger, "bad") == 0, "the broken one is left out")
+	}
+	Row(Trigger, Output) => _PSV_Line(Trigger, Output, ", template = true")
+	_PLS_WithFile("[[words]]`n" . Row("ok", "{date}") . "`n" . Row("bad", "{unknown tag") . "`n", Map("words", true), Body)
 }
 Test("personal-template: the live personal reload admits a template entry like the boot loader (personal-template)",
 	_PTT_ReloadAdmitsTemplate)

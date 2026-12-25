@@ -506,7 +506,7 @@ _HsEdWeb_Save(Data) {
 	Added := HS_PersonalSectionsAdded(ReadPersonalToml(true)["sections_order"], order)
 	global PERSONAL_TOML_COMMIT_FAILED, PERSONAL_TOML_COMMIT_DEFERRED
 	CommitResult := PersonalTomlCommitAndReload(WriteData,
-		0, 0, 0, 0, 0, 0, _HsEdWeb_DeferredSaveCompleted.Bind(OpeningSource, Added), OpeningSource)
+		0, 0, 0, 0, 0, _HsEdWeb_DeferredSaveCompleted.Bind(OpeningSource, Added), OpeningSource)
 	if (CommitResult == PERSONAL_TOML_COMMIT_FAILED) {
 		_HsEdWeb_ReportSaveFailure()
 		return

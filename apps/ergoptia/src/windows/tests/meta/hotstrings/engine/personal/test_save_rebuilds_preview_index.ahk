@@ -96,12 +96,12 @@ _PSR_TriggerSetIsAnalyticsOnly() {
 ; The reload must still BE a reload. If it stopped clearing and re-registering,
 ; the guard above would keep passing while guarding nothing at all.
 _PSR_ReloadStillRewritesTheRegistry() {
-	Body := _DriverFuncBody("ReloadPersonalSection")
-	Assert(Body != "", "ReloadPersonalSection() must exist in the driver source")
+	Body := _DriverFuncBody("ReloadPersonalHotstrings")
+	Assert(Body != "", "ReloadPersonalHotstrings() must exist in the driver source")
 	Assert(InStr(Body, "HSE_ClearGroupForReload") > 0,
-		"ReloadPersonalSection must still clear the stale HSE group before re-registering")
-	Assert(InStr(Body, "HSE_RegisterFromTomlFlags") > 0,
-		"ReloadPersonalSection must still re-register the section's entries - if it stopped, the pairing guard above would be policing a function that no longer touches the registry")
+		"ReloadPersonalHotstrings must still clear the stale HSE group before re-registering")
+	Assert(InStr(Body, "HotstringsLoadPersonalSections") > 0,
+		"ReloadPersonalHotstrings must still re-register the section's entries - if it stopped, the pairing guard above would be policing a function that no longer touches the registry")
 }
 
 
@@ -120,7 +120,7 @@ _PSR_ReloadStillRewritesTheRegistry() {
 ; period would instead install a repeating rebuild that churns the index for the
 ; rest of the session, which is why the sign is pinned and not just the call.
 _PSR_ResyncIsAOneShotTimer() {
-	Body := _DriverFuncBody("ReloadPersonalSection")
+	Body := _DriverFuncBody("ReloadPersonalHotstrings")
 	Assert(RegExMatch(Body, "SetTimer\(\s*HotstringPrefixWatcherRebuildIndex\s*,\s*-") > 0,
 		"the analytics-catalogue resync must be armed as a ONE-SHOT timer (negative period). A positive period installs a repeating full rebuild that re-reads every hotstring TOML forever, and a synchronous call would make the webview save pay the rebuild once per edited section")
 }

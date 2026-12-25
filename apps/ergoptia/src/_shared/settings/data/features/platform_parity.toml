@@ -522,7 +522,7 @@ token = "_RegisterTextExpansionSections() {"
 
 [section_owners.windows."hotstrings.personal"]
 file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal.ahk"
-token = '_PersonalGroup := Features["hotstrings"]["personal"]'
+token = "HotstringsLoadPersonalSections() {"
 
 # The dynamic families are the manifest's rule families, read in one list.
 [section_owners.linux."hotstrings.dynamic"]

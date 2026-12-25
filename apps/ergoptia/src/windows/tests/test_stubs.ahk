@@ -403,7 +403,7 @@ global ActivitySimulation := false
 ; that are NOT defined in any included infra/ file. The list below covers the
 ; functions that production infra/ files reference but live in modules/
 ; (which run_all.ahk deliberately does not #Include).
-; Production helpers like SendNewResult / CreateHotstring / ReloadPersonalSection
+; Production helpers like SendNewResult / CreateHotstring / ReloadPersonalHotstrings
 ; are exercised through their real implementations; their downstream effects
 ; (notably UpdateLastSentCharacter calls and recorded LastSentCharacters
 ; updates) are the observable surface we assert against.

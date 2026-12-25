@@ -175,11 +175,11 @@ _PEP_Save() {
 		Written := Calls[1]
 		AssertEqual("[editor.hotstrings.meta_desc]", Written[1]["meta_description"])
 		AssertTrue(Written[1]["sections_order"] == Order && Written[1]["sections"] == Sections && Written[1].Count == 3)
-		AssertEqual("0|0|0|0|0|0", _HUI_Join([Written[2], Written[3], Written[4], Written[5], Written[6], Written[7]]))
-		AssertTrue(Written[9] == _HsEdWeb_OpeningSource, "for the document this window showed")
+		AssertEqual("0|0|0|0|0", _HUI_Join([Written[2], Written[3], Written[4], Written[5], Written[6]]))
+		AssertTrue(Written[8] == _HsEdWeb_OpeningSource, "for the document this window showed")
 		AssertEqual("error;" . _PEP_TOAST() . ";" . Notice, Run(PERSONAL_TOML_COMMIT_FAILED), "the page and the user are told")
 		AssertEqual("later", Run(PERSONAL_TOML_COMMIT_DEFERRED), "a save that waits says nothing yet")
-		Then := Calls[1][8]
+		Then := Calls[1][7]
 		Told.Length := 0
 		Then.Call("done")
 		AssertEqual("good;enable new;good", _HUI_Join(Told, ";"), "its end does")

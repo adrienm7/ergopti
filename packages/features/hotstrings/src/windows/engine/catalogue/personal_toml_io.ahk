@@ -1298,10 +1298,6 @@ _PersonalInfoProjectDocument(Content, OpeningInformation) {
 				LoggerWarn("hotstrings", "Ignoring personal-info letter alias '{1}' because '{2}' is not an info key.", Key, Value)
 				continue
 			}
-			if NextLetters.Has(Key) {
-				LoggerWarn("hotstrings", "Ignoring duplicate personal-info letter alias '{1}'.", Key)
-				continue
-			}
 			NextLetters[Key] := Value
 		}
 	}
@@ -1886,47 +1882,6 @@ _PersonalTomlCloneDetached(Value) {
 	return Value
 }
 
-; Resolve a caller's requested reload subset against the exact canonical order
-; the durable writer uses. A zero sentinel means every section in the candidate.
-_PersonalTomlResolveReloadSections(Data, RequestedSections, &Detail := "") {
-	Detail := ""
-	CanonicalOrder := _PersonalTomlCanonicalSectionOrder(Data, &Detail)
-	if !(CanonicalOrder is Array)
-		return false
-
-	if (RequestedSections is Integer) && RequestedSections == 0
-		return CanonicalOrder
-	if !(RequestedSections is Array) {
-		Detail := "requested reload sections is not an Array"
-		return false
-	}
-
-	CanonicalNames := Map()
-	for SectionName in CanonicalOrder
-		CanonicalNames[StrLower(SectionName)] := SectionName
-	RequestedNames := Map()
-	for SectionName in RequestedSections {
-		if !(SectionName is String) || Trim(SectionName) == "" {
-			Detail := "requested reload sections contains a non-string or empty name"
-			return false
-		}
-		CanonicalName := StrLower(Trim(SectionName))
-		if !CanonicalNames.Has(CanonicalName) {
-			Detail := "requested reload section '" . SectionName
-				. "' is absent from the durable candidate"
-			return false
-		}
-		RequestedNames[CanonicalName] := true
-	}
-
-	Resolved := []
-	for SectionName in CanonicalOrder {
-		if RequestedNames.Has(StrLower(SectionName))
-			Resolved.Push(SectionName)
-	}
-	return Resolved
-}
-
 ; Holds the latest whole-file candidate accepted while another publication owns
 ; the path. A full editor snapshot is safely coalescible: a newer generation
 ; contains every preceding edit and is the only candidate that should win.
@@ -2010,9 +1965,7 @@ _PersonalTomlResyncSnapshot(Request) {
 		Generation: Request.Generation,
 		FilePath: Request.FilePath,
 		Candidate: Request.Candidate,
-		ReloadSections: Request.ReloadSections,
 		ReloadFn: Request.ReloadFn,
-		HasInjectedReloader: Request.HasInjectedReloader,
 		CompletionFn: 0,
 		Deferred: false,
 	}
@@ -2045,9 +1998,7 @@ _PersonalTomlQueueLiveRequest(Request) {
 			Superseded := State.pending
 		}
 		Request.Deferred := true
-		if !(State.pending is Object)
-				|| State.pending.Generation <= Request.Generation
-			State.pending := Request
+		State.pending := Request
 	} finally Critical(PreviousCritical)
 	if Superseded is Object
 		_PersonalTomlNotifyDeferredCompletion(
@@ -2072,59 +2023,23 @@ _PersonalTomlSetResyncOwned(Request, OwnerToken, NeedsResync := true) {
 	} finally Critical(PreviousCritical)
 }
 
-; Reload one durable candidate while retaining its exact path owner. A context
-; check brackets every section because an injected or OS-backed reload can yield.
+; Reload the personal hotstrings while retaining the exact owner of their file. The
+; owner is checked again afterwards because a reload can yield.
 _PersonalTomlReloadRequestOwned(Request, OwnerToken) {
-	global Features
 	if !_PersonalTomlRequestContextIsCurrent(Request, OwnerToken)
 		return false
-	FeatureConfig := { TimeActivationSeconds: 0 }
-	if (IsSet(Features) && Features.Has("hotstrings")
-			&& Features["hotstrings"].Has("personal")
-			&& Features["hotstrings"]["personal"].Has("autocorrection")) {
-		FeatureConfig := Features["hotstrings"]["personal"]["autocorrection"]
-	}
-	ReloadHandler := Request.HasInjectedReloader
-		? Request.ReloadFn : ReloadPersonalSection
-	ReloadSucceeded := true
-	TransitionStarted := false
 	try {
-		if !Request.HasInjectedReloader {
-			HSE_BeginRegistryTransition()
-			TransitionStarted := true
-		}
-		for SectionName in Request.ReloadSections {
-			if !_PersonalTomlRequestContextIsCurrent(Request, OwnerToken) {
-				ReloadSucceeded := false
-				break
-			}
-			try ReloadHandler.Call(
-				Request.Candidate, SectionName, FeatureConfig)
-			catch as ReloadError {
-				ReloadSucceeded := false
-				try LoggerError("PersonalToml",
-					"Live publication of personal-hotstring section '{1}' failed after its durable commit: {2}.",
-					SectionName, ReloadError.Message)
-				break
-			}
-			if !_PersonalTomlRequestContextIsCurrent(Request, OwnerToken) {
-				ReloadSucceeded := false
-				break
-			}
-		}
+		Request.ReloadFn.Call(Request.Candidate)
+		Reloaded := _PersonalTomlRequestContextIsCurrent(Request, OwnerToken)
 	} catch as ReloadError {
-		ReloadSucceeded := false
+		Reloaded := false
 		try LoggerError("PersonalToml",
-			"Personal-hotstring live publication failed after its durable commit: {1}.",
+			"The personal hotstrings were saved but could not be reloaded: {1}.",
 			ReloadError.Message)
-	} finally {
-		if TransitionStarted
-			try HSE_EndRegistryTransition()
 	}
-	_PersonalTomlSetResyncOwned(Request, OwnerToken, !ReloadSucceeded)
-	return ReloadSucceeded
+	_PersonalTomlSetResyncOwned(Request, OwnerToken, !Reloaded)
+	return Reloaded
 }
-
 
 ; Persist and publish one request under a lease already owned by the caller.
 _PersonalTomlPublishRequestOwned(Request, OwnerToken) {
@@ -2321,20 +2236,21 @@ _PersonalTomlTryPublishRequest(Request) {
 	return InitialResult
 }
 
-PersonalTomlCommitAndReload(Data, RequestedSections := 0, WriterFn := 0,
+PersonalTomlCommitAndReload(Data, WriterFn := 0,
 		ReplaceFn := 0, DeleteFn := 0, AuthorizeFn := 0, ReloadFn := 0,
 		CompletionFn := 0, OpeningSource := 0) {
 	global PERSONAL_TOML_COMMIT_FAILED
 	InheritedCritical := A_IsCritical
 	if InheritedCritical {
 		Critical("Off")
-		try return PersonalTomlCommitAndReload(Data, RequestedSections,
+		try return PersonalTomlCommitAndReload(Data,
 			WriterFn, ReplaceFn, DeleteFn, AuthorizeFn, ReloadFn,
 			CompletionFn, OpeningSource)
 		finally Critical(InheritedCritical)
 	}
-	HasInjectedReloader := !((ReloadFn is Integer) && ReloadFn == 0)
-	if HasInjectedReloader && !HasMethod(ReloadFn, "Call") {
+	if (ReloadFn is Integer) && ReloadFn == 0
+		ReloadFn := (*) => ReloadPersonalHotstrings()
+	if !HasMethod(ReloadFn, "Call") {
 		try LoggerError("PersonalToml",
 			"Refusing a personal-hotstring transaction with a non-callable live reloader.")
 		return PERSONAL_TOML_COMMIT_FAILED
@@ -2355,14 +2271,6 @@ PersonalTomlCommitAndReload(Data, RequestedSections := 0, WriterFn := 0,
 	try Candidate := _PersonalTomlCloneDetached(Data)
 	finally Critical(PreviousCritical)
 	FilePath := PersonalTomlPath()
-	ReloadSections := _PersonalTomlResolveReloadSections(
-		Candidate, RequestedSections, &ReloadDetail)
-	if !(ReloadSections is Array) {
-		try LoggerError("PersonalToml",
-			"Refusing to write '{1}': {2}.", FilePath, ReloadDetail)
-		return PERSONAL_TOML_COMMIT_FAILED
-	}
-
 	State := _PersonalTomlLiveCommitState()
 	PreviousCritical := Critical("On")
 	try {
@@ -2373,13 +2281,11 @@ PersonalTomlCommitAndReload(Data, RequestedSections := 0, WriterFn := 0,
 		Generation: Generation,
 		FilePath: FilePath,
 		Candidate: Candidate,
-		ReloadSections: ReloadSections,
 		WriterFn: WriterFn,
 		ReplaceFn: ReplaceFn,
 		DeleteFn: DeleteFn,
 		AuthorizeFn: AuthorizeFn,
 		ReloadFn: ReloadFn,
-		HasInjectedReloader: HasInjectedReloader,
 		CompletionFn: CompletionFn,
 		OpeningSource: OpeningSource,
 		Deferred: false,
@@ -2387,121 +2293,26 @@ PersonalTomlCommitAndReload(Data, RequestedSections := 0, WriterFn := 0,
 	return _PersonalTomlTryPublishRequest(Request)
 }
 
-; Re-register all hotstrings in a given section from the current TOML data.
-; Called after save so new/edited entries are immediately active.
-ReloadPersonalSection(Data, SectionName, FeatureConfig) {
-	if !Data["sections"].Has(SectionName) {
-		return
-	}
-	; Respect the per-section enabled flag before registering anything live.
-	; ApplyMasterGatesToFeatures already folds the Hotstrings master gate (and
-	; any per-file sub-category gate) into this same "enabled" flag (see
-	; core/lifecycle/engine/master_gates.ahk), so checking it here mirrors exactly what
-	; _HS_RegisterPersonal already does at boot/full-rebuild time. Without this,
-	; saving an edit in a section the tray checkbox still shows as disabled
-	; silently activated it live (personal-hotstring-live-reload-ignores-gate).
-	; FeatureConfig is NOT used for this check — the caller always
-	; passes the "autocorrection" sub-Map regardless of which section is being
-	; saved, so this reads the real per-section node from Features directly.
-	global Features
-	SecKey := StrLower(SectionName)
-	SectionEnabled := (IsSet(Features) and Features.Has("hotstrings")
-		and Features["hotstrings"].Has("personal")
-		and Features["hotstrings"]["personal"].Has(SecKey)
-		and IsObject(Features["hotstrings"]["personal"][SecKey])
-		and Features["hotstrings"]["personal"][SecKey].Has("enabled")
-		and Features["hotstrings"]["personal"][SecKey]["enabled"])
-	; Clear the section's OLD HSE group before re-registering. Without this the
-	; fresh spec for an edited trigger lands as a dead duplicate BEHIND the
-	; stale one (HSE's Seq tie-break favours the older/lower-Seq registration),
-	; so a same-trigger edit could never take effect until a full Reload
-	; (personal-hotstring-live-reload-stale-group). This Group string must stay
-	; byte-identical to the one HSE_Register derives below from Options'
-	; "Category"/"Section" (Meta.Category . "." . Meta.Section).
-	Group := "personal." . SectionName
-	; Resolve the expansion delay through the SAME cascade LoadHotstringsSection
-	; uses at boot (toml_loader.ahk). This used to be a hardcoded 0, and 0 is a
-	; legal value that DISABLES the time gate — so saving anything from the
-	; editor silently removed the 0.75 s window every personal spec is registered
-	; with at boot, for the rest of the session. The tooltip kept dequeueing its
-	; row at the resolved delay while the engine had stopped enforcing it, so the
-	; preview and the engine permanently disagreed about the expansion window.
-	ResolvedDelay := 0
-	try {
-		Resolved := HotstringsResolve("personal", SectionName)
-		if (Resolved.Delay != "")
-			ResolvedDelay := Resolved.Delay
-	} catch as DelayErr {
-		try LoggerWarn("PersonalToml", "Could not resolve the expansion delay for section '{1}': {2}. Registering without a time gate.", SectionName, DelayErr.Message)
-	}
+; Registers the personal hotstrings again from their file, through the loader the
+; driver starts with, so that a save and a restart give the same hotstrings. A
+; section that is off, or that the save removed, only loses the ones it had.
+ReloadPersonalHotstrings() {
 	; Fence the complete clear + registration batch without holding Critical over
 	; it. Hook/timer callbacks may run, but the matcher fails closed until the
 	; outermost transition publishes a complete generation. This also invalidates
 	; already-visible decisions before the first old Spec is removed.
 	HSE_BeginRegistryTransition()
 	try {
-		HSE_ClearGroupForReload(Group)
-		if !SectionEnabled {
-			try LoggerDebug("PersonalToml", "ReloadPersonalSection: '{1}' is disabled — old registrations were removed and no live registration was published.", SectionName)
-		} else {
-			for E in Data["sections"][SectionName]["entries"] {
-				; Turned off in the editor: kept in the file, never registered, as at boot.
-				if !E.Get("enabled", true)
-					continue
-				; A template entry is admitted as at boot (HS_EntryApplyAction):
-				; compiled once, or skipped with its reason, never typed with its braces.
-				Compiled := 0
-				if E.Get("template", false) || HsTplHasSeveral(E) {
-					Compiled := HsTplAdmitEntry(E["output"], E.Get("template", 0), E.Has("action"), &TemplateRefusal, E)
-					if !IsObject(Compiled) {
-						try LoggerWarn("PersonalToml", "Section [{1}]: a template entry is skipped ({2} at {3}); it is never typed with its braces.",
-							SectionName, TemplateRefusal["reason"], TemplateRefusal["pos"])
-						continue
-					}
-				}
-				Trigger := StrReplace(E["trigger"], "★", ScriptInformation["MagicKey"])
-				Output := E["output"]
-				Flags := ""
-				if E["auto_expand"]
-					Flags .= "*"
-				if !E["is_word"]
-					Flags .= "?"
-				if E.Has("is_case_sensitive_strict") and E["is_case_sensitive_strict"]
-					Flags .= "C"
-				; Collision priority: the individual per-hotstring override when set,
-				; otherwise the personal source default (50). Passing Category + Priority
-				; mirrors the boot loader so a live editor reload registers personal
-				; hotstrings at the same tier they get at startup.
-				EntryPriority := (E.Has("priority") and E["priority"] != "")
-					? E["priority"]
-					: _HSE_SourcePriority("personal")
-				Options := Map(
-					"TimeActivationSeconds", ResolvedDelay,
-					"FinalResult", E["final_result"],
-					"Category", "personal",
-					; Category + Section derive the same group cleared above.
-					"Section", SectionName,
-					"Priority", EntryPriority,
-				)
-				; The writer refused any other action fields; an action entry is
-				; final, as the boot loader registers it (HS_EntryApplyAction).
-				Action := HS_EntryActionFields(E, &ActionRefusal)
-				if IsObject(Action) {
-					Options["Action"] := Action
-					Options["FinalResult"] := true
-				}
-				if IsObject(Compiled) {
-					Options["Template"] := Compiled
-					Options["OnlyText"] := true
-					Options["FinalResult"] := true
-				}
-				HSE_RegisterFromTomlFlags(
-					E["is_case_sensitive"], Flags, Trigger, Output, Options)
-			}
-		}
+		; The old groups go first: an edited trigger would otherwise land behind
+		; its stale registration, which has the lower Seq and wins the tie.
+		for SectionKey in HotstringsPersonalSections()
+			HSE_ClearGroupForReload("personal." . SectionKey)
+		HotstringsLoadPersonalSections()
 	} finally {
 		HSE_EndRegistryTransition()
 	}
+	if TOML_UnreadableFile(PersonalTomlPath())
+		throw OSError("the saved file could not be read")
 	; The engine registry has just been rewritten in place. The tooltip now asks
 	; that registry directly, so this rebuild is no longer a correctness fence;
 	; it refreshes only the auxiliary near-miss catalogue used by keystats ROI.
@@ -2514,11 +2325,11 @@ ReloadPersonalSection(Data, SectionName, FeatureConfig) {
 	if IsSet(HotstringPrefixWatcherRebuildIndex) {
 		try {
 			SetTimer(HotstringPrefixWatcherRebuildIndex, -HS_PERSONAL_RELOAD_INDEX_DELAY_MS)
-			try LoggerDebug("PersonalToml", "Preview-index resync armed after reloading '{1}'.", SectionName)
+			try LoggerDebug("PersonalToml", "Preview-index resync armed after reloading the personal hotstrings.")
 		} catch as ResyncErr {
 			; A silent failure here would leave near-miss analytics stale, so it
 			; must name itself even though live preview correctness is unaffected.
-			try LoggerError("PersonalToml", "Could not arm the preview-index resync after reloading '{1}': {2}", SectionName, ResyncErr.Message)
+			try LoggerError("PersonalToml", "Could not arm the preview-index resync after reloading the personal hotstrings: {1}", ResyncErr.Message)
 		}
 	}
 }
