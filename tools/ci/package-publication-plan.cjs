@@ -100,12 +100,12 @@ function readPyProject(text) {
 	let inClassifiers = false;
 	for (const raw of lines.slice(start + 1)) {
 		const line = raw.trim();
-		if (/^\[/.test(line) && !inClassifiers) break;
 		if (inClassifiers) {
 			for (const match of line.matchAll(/"([^"]*)"/g)) project.classifiers.push(match[1]);
 			if (line.includes(']')) inClassifiers = false;
 			continue;
 		}
+		if (/^\[/.test(line)) break;
 		const pair = /^(name|version)\s*=\s*"([^"]*)"\s*$/.exec(line);
 		if (pair) project[pair[1]] = pair[2];
 		const list = /^classifiers\s*=\s*\[(.*)$/.exec(line);
@@ -140,7 +140,7 @@ function planPublication(modules, readFile) {
 		if (project && !project.classifiers.includes(PRIVATE_CLASSIFIER)) {
 			const where = `${module.dir}/pyproject.toml`;
 			if (!project.name) problems.push(`${where}: [project] names the distribution`);
-			if (!project.version || !SEMVER.test(project.version))
+			if (!SEMVER.test(String(project.version)))
 				problems.push(`${where}: version « ${project.version} » is not SemVer`);
 			plan.pypi.push({ name: project.name, dir: module.dir, version: String(project.version) });
 		}

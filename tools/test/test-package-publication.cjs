@@ -16,7 +16,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules } = require('../lib/modules.cjs');
@@ -136,6 +138,141 @@ function reader(files) {
 	);
 }
 
+// Each refusal names the file and the one setting that is wrong.
+{
+	const modules = [{ name: 'zz-public', dir: 'p/zz-public', kind: 'package' }];
+	const plan = (files) => Plan.planPublication(modules, reader(files));
+	const npm = (changes) => () =>
+		plan({ 'p/zz-public/package.json': { ...PUBLIC_PKG, ...changes } });
+	const settings = new RegExp(
+		'p/zz-public/package\\.json: a public package declares publishConfig ' +
+			'\\{ access: "public", provenance: true \\}'
+	);
+	const { publishConfig } = PUBLIC_PKG;
+	assert.throws(npm({ publishConfig: { ...publishConfig, access: 'restricted' } }), settings);
+	assert.throws(npm({ publishConfig: { ...publishConfig, provenance: false } }), settings);
+	assert.throws(npm({ license: '' }), /names its license/);
+	assert.throws(npm({ version: '1.0' }), /p\/zz-public\/package\.json: version « 1\.0 »/);
+
+	const pypi = (toml) => () => plan({ 'p/zz-public/pyproject.toml': toml });
+	assert.throws(
+		pypi('[project]\nversion = "1.0.0"\n'),
+		/p\/zz-public\/pyproject\.toml: \[project\] names the distribution/
+	);
+	assert.throws(
+		pypi('[project]\nname = "zz"\nversion = "1.0"\n'),
+		/version « 1\.0 » is not SemVer/
+	);
+}
+
+// Only the [project] table is read, whatever way its classifiers are written.
+{
+	// PyPI's own marker: a project that carries it is refused by the registry.
+	const held = 'Private :: Do Not Upload';
+	const read = (toml) => Plan.readPyProject(toml);
+	assert.deepEqual(read(`[project]\nclassifiers = [\n\t"A",\n\t"${held}",\n]\nname = "n"\n`), {
+		name: 'n',
+		version: null,
+		classifiers: ['A', held]
+	});
+	assert.deepEqual(read('[project]\nclassifiers = ["A", "B"]\nversion = "1.0.0"\n'), {
+		name: null,
+		version: '1.0.0',
+		classifiers: ['A', 'B']
+	});
+	assert.equal(read('[project]\nname = "mine"\n[tool.x]\nname = "other"\n').name, 'mine');
+}
+
+/**
+ * The command as the workflow runs it, on planted modules: a preloaded module
+ * registry and registry answers, since the repository publishes nothing yet.
+ */
+function commandLine() {
+	const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'packages-'));
+	const planted = path.relative(repoPaths.REPO_ROOT, folder);
+	const write = (name, content) => {
+		const file = path.join(folder, name);
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		fs.writeFileSync(file, content);
+	};
+	write('known/package.json', JSON.stringify({ ...PUBLIC_PKG, name: '@ergopti/zz-known' }));
+	write('new/package.json', JSON.stringify({ ...PUBLIC_PKG, name: '@ergopti/zz-new' }));
+	write('py/pyproject.toml', '[project]\nname = "zz-py"\nversion = "2.0.0"\n');
+	// The repository field names the folder, which is the planted one.
+	for (const name of ['known', 'new']) {
+		const file = path.join(folder, name, 'package.json');
+		const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+		pkg.repository = { ...pkg.repository, directory: `${planted}/${name}` };
+		fs.writeFileSync(file, JSON.stringify(pkg));
+	}
+	const modules = ['known', 'new', 'py'].map((name) => ({
+		name,
+		dir: `${planted}/${name}`,
+		kind: 'package'
+	}));
+	write(
+		'preload.cjs',
+		`const registry = ${JSON.stringify(require.resolve('../lib/modules.cjs'))};
+const real = require(registry);
+require.cache[registry].exports = { ...real, loadModules: () => ${JSON.stringify(modules)} };
+globalThis.fetch = async (url) => ({ status: url.endsWith('%2Fzz-known') ? 200 : 404 });
+`
+	);
+	const output = path.join(folder, 'output');
+	const run = (args, env = { GITHUB_OUTPUT: output }) =>
+		spawnSync(
+			process.execPath,
+			[
+				'--require',
+				path.join(folder, 'preload.cjs'),
+				require.resolve('../ci/package-publication-plan.cjs'),
+				...args
+			],
+			{ encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: '', ...env } }
+		);
+	try {
+		const entry = (name, dir, version) => ({ name, dir: `${planted}/${dir}`, version });
+		const known = entry('@ergopti/zz-known', 'known', '1.2.3');
+		const fresh = entry('@ergopti/zz-new', 'new', '1.2.3');
+		const python = entry('zz-py', 'py', '2.0.0');
+		const printed = (plan) => `${JSON.stringify(plan, null, '\t')}\n`;
+
+		const whole = run([]);
+		assert.deepEqual(
+			[whole.status, whole.stdout, whole.stderr],
+			[0, printed({ npm: [known, fresh], pypi: [python] }), '']
+		);
+		assert.ok(!fs.existsSync(output), 'step outputs are written only when asked for');
+
+		const sent = run(['--unpublished', '--github-output']);
+		assert.equal(sent.status, 0, sent.stderr);
+		assert.equal(sent.stdout, printed({ npm: [known], pypi: [python] }));
+		const guide =
+			/^::notice::@ergopti\/zz-new: npm does not know this package yet.*\((.*)\)\.\n$/.exec(
+				sent.stderr
+			);
+		assert.ok(guide, sent.stderr);
+		assert.ok(fs.existsSync(path.join(repoPaths.REPO_ROOT, guide[1])), 'the notice names a guide');
+		assert.equal(
+			fs.readFileSync(output, 'utf8'),
+			`npm=${JSON.stringify([known])}\npypi=${JSON.stringify([python])}\n`
+		);
+
+		for (const [args, env, message] of [
+			[['--github-output'], {}, '--github-output needs GITHUB_OUTPUT'],
+			[['--dry', 'run'], undefined, 'unknown argument(s): --dry run']
+		]) {
+			const refused = run(args, env);
+			assert.deepEqual(
+				[refused.status, refused.stdout, refused.stderr],
+				[1, '', `package-publication-plan: ${message}\n`]
+			);
+		}
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
 // The registry answer: 200 is released, 404 is new, anything else stops the plan.
 (async () => {
 	const realFetch = globalThis.fetch;
@@ -172,6 +309,31 @@ function reader(files) {
 	} finally {
 		globalThis.fetch = realFetch;
 	}
+
+	// The documents asked for, on the two registries themselves.
+	const asked = [];
+	globalThis.fetch = async (url, options) => {
+		asked.push([url, options.headers.accept]);
+		return { status: url.endsWith('%2Fsent') ? 200 : 404 };
+	};
+	try {
+		await Plan.unpublished({
+			npm: [{ name: '@ergopti/sent', version: '1.0.0' }],
+			pypi: [{ name: 'a b', version: '2.0.0' }]
+		});
+	} finally {
+		globalThis.fetch = realFetch;
+	}
+	assert.deepEqual(
+		asked,
+		[
+			'https://registry.npmjs.org/@ergopti%2Fsent/1.0.0',
+			'https://registry.npmjs.org/@ergopti%2Fsent',
+			'https://pypi.org/pypi/a%20b/2.0.0/json'
+		].map((url) => [url, 'application/json'])
+	);
+
+	commandLine();
 
 	// The real tree plans without a problem.
 	const root = repoPaths.REPO_ROOT;
