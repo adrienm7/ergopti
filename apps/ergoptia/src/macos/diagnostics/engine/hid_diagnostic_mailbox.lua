@@ -46,10 +46,6 @@ M.DEFAULT_STATE = {
 	pump_interval_sec = 2,
 }
 
--- Lua numbers are exact integers through 2^53. Saturating counters keep the
--- mailbox's memory and arithmetic bounded even if the sink remains unavailable.
-local MAX_EXACT_COUNTER = 9007199254740991
-
 local _queue = {}
 local _head = 1
 local _tail = 0
@@ -57,7 +53,6 @@ local _overflow_preview = 0
 local _overflow_resolver = 0
 local _delivery_failures = 0
 local _pump_handle = nil
-local _pump_generation = 0
 local _pump_committed = false
 local _draining = false
 
@@ -65,17 +60,7 @@ local _draining = false
 --- Returns the number of concrete records currently retained.
 --- @return integer count
 local function pending_count()
-	if _tail < _head then return 0 end
 	return _tail - _head + 1
-end
-
-
---- Increments a diagnostic counter without leaving the exact-integer range.
---- @param value integer Current counter.
---- @return integer incremented
-local function increment_counter(value)
-	if value >= MAX_EXACT_COUNTER then return MAX_EXACT_COUNTER end
-	return value + 1
 end
 
 
@@ -87,9 +72,9 @@ end
 local function enqueue(kind, first, second)
 	if pending_count() >= M.DEFAULT_STATE.capacity then
 		if kind == KIND_PREVIEW_PROVIDER then
-			_overflow_preview = increment_counter(_overflow_preview)
+			_overflow_preview = _overflow_preview + 1
 		else
-			_overflow_resolver = increment_counter(_overflow_resolver)
+			_overflow_resolver = _overflow_resolver + 1
 		end
 		return true
 	end
@@ -157,12 +142,6 @@ local function drain_pending()
 		_head = _head + 1
 	end
 
-	if _head > _tail then
-		_queue = {}
-		_head = 1
-		_tail = 0
-	end
-
 	if delivered and (_overflow_preview > 0 or _overflow_resolver > 0) then
 		local emitted = pcall(emit_overflow)
 		if emitted then
@@ -184,7 +163,7 @@ local function drain_pending()
 	end
 
 	if not delivered then
-		_delivery_failures = increment_counter(_delivery_failures)
+		_delivery_failures = _delivery_failures + 1
 	end
 	_draining = false
 	return delivered
@@ -192,8 +171,8 @@ end
 
 
 --- Cancels the exact retained pump capability without discarding stop debt.
---- Callers must fence the generation and clear `_pump_committed` first so a
---- native callback already queued before cancellation remains inert.
+--- Callers must clear `_pump_committed` first so a native callback already queued
+--- before cancellation remains inert.
 --- @param reason string Lifecycle operation attempting cancellation.
 --- @return boolean settled True only when no native timer remains owned.
 local function cancel_retained_pump(reason)
@@ -256,26 +235,20 @@ function M.start()
 		Logger.warn(LOG, "start() called while the HID diagnostic pump is already running — retaining it.")
 		return true
 	end
-	if _pump_handle then
-		_pump_generation = _pump_generation + 1
-		_pump_committed = false
-		if not cancel_retained_pump("pre-start cleanup") then
-			Logger.error(LOG,
-				"HID diagnostic pump cannot start while prior timer cleanup is pending.")
-			return false
-		end
+	-- A handle still held here was left uncommitted by a refused cancel, so its
+	-- queued callback is already inert
+	if not cancel_retained_pump("pre-start cleanup") then
+		Logger.error(LOG,
+			"HID diagnostic pump cannot start while prior timer cleanup is pending.")
+		return false
 	end
 
 	Logger.start(LOG, "Starting HID diagnostic pump…")
-	_pump_generation = _pump_generation + 1
-	local generation = _pump_generation
 	local candidate
 	local schedule_ok, handle, committed = pcall(TimerScheduler.every,
 		M.DEFAULT_STATE.pump_interval_sec, function()
-			if not _pump_committed or generation ~= _pump_generation
-				or _pump_handle ~= candidate then
-				return
-			end
+			-- A retired pump never owns the handle again, so identity is enough
+			if not _pump_committed or _pump_handle ~= candidate then return end
 			drain_pending()
 		end)
 	candidate = handle
@@ -287,8 +260,6 @@ function M.start()
 	end
 
 	if not schedule_ok or committed ~= true or type(handle) ~= "table" then
-		_pump_generation = _pump_generation + 1
-		_pump_committed = false
 		cancel_retained_pump("startup rollback")
 		Logger.error(LOG,
 			"HID diagnostic pump could not be armed; key capture must remain stopped.")
@@ -306,7 +277,6 @@ end
 --- @return boolean settled
 function M.stop()
 	Logger.start(LOG, "Stopping HID diagnostic pump…")
-	_pump_generation = _pump_generation + 1
 	_pump_committed = false
 	local delivered = drain_pending()
 	local timer_settled = cancel_retained_pump("cancellation")

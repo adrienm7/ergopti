@@ -1754,6 +1754,34 @@
 			"original": "\"Native diagnostic clock unavailable\"",
 			"replacement": "\"\"",
 			"reason": "every reader of the clock runs it under pcall and reads only that it failed"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
+			"source": "local KIND_PREVIEW_PROVIDER = \"preview_provider\"",
+			"original": "preview_provider",
+			"replacement": "",
+			"reason": "A private record tag, only compared with itself; the empty string is still distinct from the other kind."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
+			"source": "local KIND_DYNAMIC_RESOLVER = \"dynamic_resolver\"",
+			"original": "dynamic_resolver",
+			"replacement": "",
+			"reason": "A private record tag; every record not tagged as a preview is read as a resolver one."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
+			"source": "local _pump_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Before the first start there is no handle, and every reader of the flag also requires one."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
+			"source": "_queue[_head] = nil",
+			"original": "_queue[_head] = nil",
+			"replacement": "do end",
+			"reason": "Only releases memory: the slot is below the head and is never read again."
 		}
 	]
 }
