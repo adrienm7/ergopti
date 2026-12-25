@@ -30,7 +30,6 @@ global _NativeDesktopRunArguments := _NativeDesktopArguments(A_Args)
 global _AHK_DRY_RUN := _NativeDesktopRunArguments.DryRun
 global _AHK_ONLY_FILTER := _NativeDesktopRunArguments.Filter
 global _AHK_INTERACTIVE := true
-global _AHK_QUALIFICATION_PROFILE := ""
 
 ; A refused include must terminate instead of opening a headless error dialog.
 _NativeDesktopStartupError(Err, Mode) {

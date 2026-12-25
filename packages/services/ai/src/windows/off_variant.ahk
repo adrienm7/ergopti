@@ -119,6 +119,13 @@ AiOffVariant_ScheduleRefresh() {
 ; A failed selection leaves the next start on whichever graph is selected; the
 ; variant itself checks the configuration again at its own boot.
 _AiOffVariant_RefreshTimer(*) {
+	; This timer can interrupt a configuration write. The file cannot be saved until
+	; that write ends, which read as a read-only configuration: the snapshot looked
+	; out of date and the driver reloaded for nothing.
+	if ConfigMutationBusy() {
+		AiOffVariant_ScheduleRefresh()
+		return
+	}
 	try AiOffVariant_Refresh()
 	catch as Err
 		LoggerError("AiOffVariant", "Selecting the next start's AI graph failed: {1}.", Err.Message)

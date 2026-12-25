@@ -10,7 +10,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPOSITORY / "tools/diagnostics"))
@@ -373,14 +372,6 @@ class CurrentFixtureControls(unittest.TestCase):
         ):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self.build_contract(record={field: value})
-
-    def test_current_selected_receiving_refuses_release_exclusion_profile(self):
-        with patch.dict(
-            os.environ,
-            {"ERGOPTI_DEV_QUALIFICATION_PROFILE": "dev-release-20261009-diagnostic-prerelease"},
-        ):
-            with self.assertRaisesRegex(ValueError, "no qualification profile"):
-                self.build_contract()
 
     def test_genuine_git_batch_reads_package_and_runtime_fixture(self):
         head = subprocess.check_output(

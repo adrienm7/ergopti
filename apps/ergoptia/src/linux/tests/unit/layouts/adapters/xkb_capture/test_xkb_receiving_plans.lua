@@ -228,6 +228,9 @@ local function preparing()
 			state.on_inspect = function() state.target_current = false end
 			helpers.assert_nil(ports.prepare(codes(), "digits", 1, false))
 			helpers.assert_nil(ports.prepare(codes(), "digits", 1, false), "and none afterwards")
+			state.inspected = nil
+			helpers.assert_nil(ports.prepare(codes(), "digits", 1, false))
+			helpers.assert_nil(state.inspected, "a lost device is not read again")
 			state.on_inspect, state.target_current = nil, true
 			helpers.assert_true(ports.prepare(codes(), "digits", 1, false) ~= nil)
 		end)

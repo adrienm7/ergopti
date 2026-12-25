@@ -17,7 +17,6 @@ function ownsCheck(inventory, file, command = 'node') {
 }
 
 const assert = require('node:assert/strict');
-const { assertLinuxQualifiedRun } = require('./ci-linux-qualified-run.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const Pipeline = require('./ci-pipeline.cjs');
@@ -113,7 +112,7 @@ function mandatory(text) {
 		assert.equal(Pipeline.stepField(step, 'continue-on-error'), null);
 		assert.equal(Pipeline.stepField(step, 'working-directory'), null);
 		assert.equal(Pipeline.stepField(step, 'timeout-minutes'), '22');
-		assertLinuxQualifiedRun(Pipeline.runOf(step), [
+		assert.deepEqual(Pipeline.runOf(step), [
 			'set -euo pipefail',
 			'export ERGOPTI_MANAGED_NATIVE_EXPECTED_HEAD="$GITHUB_SHA"',
 			'npm run --silent test:linux:updater-temp-native -- --fixture ' +

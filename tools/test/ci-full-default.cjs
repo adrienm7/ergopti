@@ -2,10 +2,8 @@
 
 /**
  * Read the mandatory full CI graph without rewriting any source predicate.
- * The temporary all-suite fast route is retired. Its reintroduction refuses;
- * the independent bounded qualification scopes remain owned by their policy.
- * Known scoped wrappers are admitted before inspecting their retained full commands.
- * All workflow predicates and unrelated scripts remain unchanged.
+ * Every step runs its complete command: a route that skips one, such as the retired
+ * all-suite fast route, refuses.
  */
 const raw = require('./ci-pipeline.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -17,7 +15,6 @@ const macRole = require('./fixtures/macos-stage-source.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const { CONDITIONS: BESIDE } = require('./lib/ci-beside-jobs.cjs');
 const macPlans = require('../ci/macos-stage-roles.cjs');
-const { projectScopedSteps } = require('./fixtures/ci-scoped-full-branches.cjs');
 const ROOT = raw.ROOT;
 const ENTRY_REL = raw.ENTRY_REL;
 const COMPLETE = "needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'";
@@ -380,19 +377,7 @@ const FULL_STEPS = [
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'e2e-hs',
-		'Prepare scoped native qualification profile',
-		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
-		'e2e-hs',
 		'Run portable Brew ownership and refusal controls',
-		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
-		'e2e-hs',
-		'Verify scoped Swift test target exclusion',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 	],
 	[
@@ -406,12 +391,6 @@ const FULL_STEPS = [
 		'e2e-hs',
 		'Run Swift launcher tests on macOS 26',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
-		'e2e-hs',
-		'Retain scoped native Brew qualification receipt',
-		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
@@ -478,12 +457,6 @@ const FULL_STEPS = [
 		'e2e-hs',
 		'Retain native Apple Shortcuts observation',
 		"${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
-		'apple-ok',
-		'Admit the received native qualification receipts',
-		"${{ inputs.release && steps.judge.outputs.receipts == 'true' }}"
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
@@ -835,24 +808,20 @@ function validateRaw(files) {
 }
 function fromFiles(files) {
 	validateRaw(files);
-	const projected = files.map((entry) => ({
-		...entry,
-		text: projectScopedSteps(entry.text, entry.rel)
-	}));
 	const file = (rel) => {
-		const found = projected.find((f) => f.rel === rel);
+		const found = files.find((f) => f.rel === rel);
 		if (!found) refuse(`unknown file ${rel}`);
 		return found.text;
 	};
 	const jobs = (rel) => raw.jobsOfText(file(rel), rel);
 	const locate = (id) => {
-		const found = projected.flatMap((f) => jobs(f.rel)).filter((j) => j.id === id);
+		const found = files.flatMap((f) => jobs(f.rel)).filter((j) => j.id === id);
 		if (found.length !== 1) refuse(`ambiguous/missing raw job ${id}`);
 		return found[0];
 	};
-	const text = () => projected.map((f) => f.text).join('\n');
+	const text = () => files.map((f) => f.text).join('\n');
 	const findStep = (name) => {
-		const found = projected.flatMap((f) =>
+		const found = files.flatMap((f) =>
 			jobs(f.rel).flatMap((j) =>
 				raw
 					.steps(j.body)
@@ -860,12 +829,12 @@ function fromFiles(files) {
 					.map((s) => ({ file: f.rel, job: j.id, body: s.body }))
 			)
 		);
-		if (found.length !== 1) refuse(`ambiguous/missing projected step ${name}`);
+		if (found.length !== 1) refuse(`ambiguous/missing step ${name}`);
 		return found[0];
 	};
 	return {
 		...raw,
-		files: () => projected.map((f) => ({ ...f })),
+		files: () => files.map((f) => ({ ...f })),
 		rawFiles: () => files.map((f) => ({ ...f })),
 		file,
 		text,
@@ -875,9 +844,7 @@ function fromFiles(files) {
 		findStep,
 		textWithout: (id) => {
 			const j = locate(id);
-			return projected
-				.map((f) => (f.rel === j.file ? f.text.replace(j.body, '') : f.text))
-				.join('\n');
+			return files.map((f) => (f.rel === j.file ? f.text.replace(j.body, '') : f.text)).join('\n');
 		},
 		calls: (rel = ENTRY_REL) =>
 			jobs(rel)
