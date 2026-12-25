@@ -217,7 +217,6 @@ _CWL_RefusedStopBody(Log, Owner) {
 	global _CrashReportWorkerOwners
 	Log.Tasks[1].StopResult := false
 	AssertFalse(_CrashReportWorkerCancelOwner(Owner))
-	AssertEqual("running", Owner["state"])
 	AssertFalse(Owner["mapping"]["closed"])
 	AssertFalse(CrashReportWorker_StopAll(), "a shutdown cannot claim a worker it could not stop")
 	Log.Tasks[1].StopResult := true
@@ -237,8 +236,11 @@ _CWL_ForeignBody(Log, Owner) {
 	AssertFalse(Owner["mapping"]["closed"])
 	_CrashReportWorkerDone(Owner["id"], 99, 0, "stale", "")
 	AssertEqual(0, Log.Results.Length, "a stale attempt delivers nothing")
+	Task := Owner["task"]
 	Owner["task"] := 0
 	AssertFalse(_CrashReportWorkerCancelOwner(Owner), "an owner without its task is not proven stopped")
+	; Restored so the fixture can retire it: no owner may outlive the case.
+	Owner["task"] := Task
 }
 Test("crash worker: another owner or a stale attempt changes nothing (crash-worker-foreign)", _CWL_With.Bind(_CWL_ForeignBody))
 

@@ -201,7 +201,8 @@ _ENR_HeldAltGr() {
 		Run(Chr(34) . A_AhkPath . Chr(34) . " /ErrorStdOut " . Chr(34) . Script . Chr(34) . " "
 			. Chr(34) . Output . Chr(34), A_Temp, "Hide", &Pid)
 		AssertEqual(0, ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000), "the child ends")
-		AssertEqual("SC138", FileRead(Output, "UTF-8"), "the held AltGr key of the layout is reported")
+		AssertEqual("RWin, SC138|complete|partial (contract incomplete)", FileRead(Output, "UTF-8"),
+			"the held keys and the adapter lacking a function are reported")
 	} finally {
 		if ProcessExist(Pid)
 			ProcessClose(Pid)
@@ -209,4 +210,4 @@ _ENR_HeldAltGr() {
 			FileDelete(Output)
 	}
 }
-Test("error net: the cheap snapshot reports a held AltGr key of the layout (error-net-held-altgr)", _ENR_HeldAltGr)
+Test("error net: the cheap snapshot reports held keys and incomplete adapters (error-net-held-altgr)", _ENR_HeldAltGr)

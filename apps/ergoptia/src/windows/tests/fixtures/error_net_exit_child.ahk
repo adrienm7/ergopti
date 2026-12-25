@@ -31,6 +31,10 @@ switch A_Args[1] {
 		_DriverBootPhase := "ready"
 		global _DriverStartupSmokeDir := "smoke"
 		ErgoptiGlobalErrorHandler(ValueError("smoke failed", "Loader"), "Exit")
+	case "stuck":
+		; A running driver whose left Alt is down without the user holding it.
+		_DriverBootPhase := "ready"
+		ErgoptiGlobalErrorHandler(ValueError("stuck", "Loader"), "Return")
 }
 ExitApp(98)
 
@@ -47,6 +51,10 @@ KL_Stop() => _Record("metrics-stop")
 class HookDispatcher {
 	static Stop() => _Record("hooks-stop")
 }
+GetKeyState(Key, Mode := "") => Key = "LAlt" && Mode = ""
+SendEvent(Keys) => _Record("send|" . (Keys = "{Blind}{" . A_MenuMaskKey . "}" ? "mask" : Keys))
+KS_AltGrKeyName() => "RAlt"
+KS_IsMenuModifier(Key) => Key = "LAlt"
 TapHoldReleaseSyntheticKeys() => true
 UpdateCapsLockLED() => 0
 PLC_ExitProcessNow(Code, Line) {

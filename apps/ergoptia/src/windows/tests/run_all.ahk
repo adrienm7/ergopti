@@ -1109,6 +1109,7 @@ _LLM_Deps_State := "ready"
 #Include unit/diagnostics/engine/test_test_progress_edges.ahk
 #Include unit/diagnostics/engine/input_probe/test_input_probe_pure.ahk
 #Include unit/diagnostics/engine/input_probe/test_input_probe_owner.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_edges.ahk
 #Include unit/hotstrings/engine/expander/test_ergopti_keylayout_tables.ahk
 #Include unit/layouts/engine/registry/test_supersession.ahk
 ; parser.ahk (the AHK semantic-diff parser) was previously exercised by no suite,
@@ -2591,6 +2592,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/engine/test_error_net_reporting.ahk
 #Include unit/diagnostics/engine/test_crash_report_build.ahk
 #Include unit/diagnostics/engine/test_crash_report_title.ahk
+#Include unit/diagnostics/engine/test_crash_report_fields.ahk
+#Include unit/diagnostics/engine/test_error_net_rules.ahk
 #Include unit/diagnostics/adapters/test_crash_worker_launch.ahk
 #Include unit/diagnostics/engine/test_diag_snapshot_identity.ahk
 #Include unit/diagnostics/ui/test_log_openers_commands.ahk
@@ -2824,6 +2827,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_fixture_cleanup.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_attempt_ownership.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_deadline.ahk
+#Include unit/diagnostics/adapters/crash_report/test_crash_worker_rules.ahk
 #Include unit/keyboard/engine/tap_hold/test_taphold_inherit_defaults_roundtrip.ahk
 #Include unit/keyboard/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk
 #Include unit/keyboard/engine/tap_hold/test_taphold_synthetic_user_held.ahk

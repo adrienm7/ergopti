@@ -84,3 +84,12 @@ _ENX_Smoke() {
 	AssertContains(Result.Events, "exit-process|startup-smoke: uncaught ValueError during phase 'ready' in ")
 }
 Test("error net: a smoke run ends on any error, without a dialog (error-net-smoke)", _ENX_Smoke)
+
+_ENX_Stuck() {
+	Result := _ENX_Run("stuck")
+	AssertEqual(98, Result.Code, Result.Output)
+	Lines := StrSplit(RTrim(Result.Events, "`n"), "`n")
+	AssertEqual("send|mask", Lines[1], "a lone Alt release would open the window menu")
+	AssertEqual("send|{LAlt Up}", Lines[2])
+}
+Test("error net: a stuck Alt is masked, then released (error-net-stuck)", _ENX_Stuck)

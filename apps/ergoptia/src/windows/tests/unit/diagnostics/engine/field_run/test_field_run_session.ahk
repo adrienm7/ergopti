@@ -223,9 +223,14 @@ _FRS_Stops() {
 		AssertEqual("two", Done["cause"]["step"])
 		AssertTrue(Events[1])
 		AssertFalse(Session.CancelInApp(), "no run left")
-		AssertThrows(() => (Session.Run := {ActiveStep: 0, Verdicts: Map(), Request: Map("request_id", "x"),
-			StartedAt: "", StartTick: 0}, Session.Finish(true)), "an interrupted run needs its cause")
+		Session.Run := {ActiveStep: 0, Verdicts: Map(), Order: [], Request: Map("request_id", "x"),
+			StartedAt: "", StartTick: 0}
+		Refusal := ""
+		try Session.Finish(true)
+		catch ValueError as Failure
+			Refusal := Failure.Message
 		Session.Run := 0
+		AssertContains(Refusal, "needs its cause", "an interrupted run needs its cause")
 	} finally
 		_FRS_Done(Session, Box)
 }
