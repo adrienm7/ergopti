@@ -29,8 +29,7 @@ function keyNameLabel(spelling, platform) {
 		throw new Error('key names: unknown platform ' + platform);
 	const lower = String(spelling).toLowerCase();
 	const { keys, aliases } = KEY_NAMES_DATA;
-	// Own ids only; old WebViews lack Object.hasOwn.
-	const own = (table, name) => Object.prototype.hasOwnProperty.call(table, name);
+	const own = (of, id) => Object.prototype.hasOwnProperty.call(of, id);
 	const id = own(keys, lower) ? lower : own(aliases, lower) && aliases[lower];
 	if (!id || !own(keys, id)) throw new Error('key names: no key ' + spelling);
 	const key = keys[id][platform];
