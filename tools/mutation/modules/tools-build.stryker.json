@@ -1,0 +1,447 @@
+{
+	"schema": 1,
+	"tool": "stryker",
+	"equivalents": [
+		{
+			"file": "tools/bench/ai-keystroke/bench.cjs",
+			"line": 247,
+			"column": 71,
+			"mutator": "StringLiteral",
+			"source": "const sentences = JSON.parse(fs.readFileSync(options.sentencesFile, 'utf8')).sentences;",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/bench.cjs",
+			"line": 301,
+			"column": 11,
+			"mutator": "MethodExpression",
+			"source": "host: `${os.platform()} ${os.arch()} ${os.cpus()[0]?.model || ''} ${Math.round(os.totalmem() / 2 ** 30)} GB`.trim(),",
+			"replacement": "`${os.platform()} ${os.arch()} ${os.cpus()[0]?.model || ''} ${Math.round(os.totalmem() / 2 ** 30)} GB`",
+			"reason": "the host line starts with the platform name and ends with GB: there is nothing to trim"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/report.cjs",
+			"line": 32,
+			"column": 20,
+			"mutator": "ConditionalExpression",
+			"source": "value === null || value === undefined ? null : Number(value.toFixed(digits));",
+			"replacement": "false",
+			"reason": "every caller passes a number or null, never undefined"
+		},
+		{
+			"file": "tools/build/build-module-mounts.cjs",
+			"line": 133,
+			"column": 32,
+			"mutator": "StringLiteral",
+			"source": "for (const rel of single ? [''] : listFiles(root, source)) {",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "for a single file the relative name is never read"
+		},
+		{
+			"file": "tools/build/build-module-mounts.cjs",
+			"line": 145,
+			"column": 20,
+			"mutator": "EqualityOperator",
+			"source": ".sort((a, b) => (a.mount < b.mount ? -1 : 1));",
+			"replacement": "a.mount <= b.mount",
+			"reason": "two entries never share a mount path"
+		},
+		{
+			"file": "tools/build/build-sbom.cjs",
+			"line": 244,
+			"column": 8,
+			"mutator": "MethodExpression",
+			"source": "main(process.argv.slice(2));",
+			"replacement": "process.argv",
+			"reason": "the two extra entries are the node and script paths, which match no option name"
+		},
+		{
+			"file": "tools/build/gen-keyboard-web-layers.cjs",
+			"line": 121,
+			"column": 56,
+			"mutator": "Regex",
+			"source": "const head = JSON.stringify(rest, null, '\\t').replace(/\\n}$/, ',');",
+			"replacement": "/\\n}/",
+			"reason": "only the closing brace of the whole object starts a line without a tab"
+		},
+		{
+			"file": "tools/build/gen-layouts-web-emulation-data.cjs",
+			"line": 98,
+			"column": 66,
+			"mutator": "ArrayDeclaration",
+			"source": "const rows = (manifest.features && manifest.features.layout) || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "with no layout rows every setting is refused with the same message"
+		},
+		{
+			"file": "tools/build/gen-layouts-web-emulation-data.cjs",
+			"line": 118,
+			"column": 22,
+			"mutator": "MethodExpression",
+			"source": "Object.fromEntries(CATALOGUE_FIELDS.filter((field) => field in entry).map((f) => [f, entry[f]]))",
+			"replacement": "CATALOGUE_FIELDS",
+			"reason": "JSON.stringify drops the fields a layout does not hold"
+		},
+		{
+			"file": "tools/build/gen-metrics-category-aliases.cjs",
+			"line": 73,
+			"column": 76,
+			"mutator": "StringLiteral",
+			"source": "const v = valueFor(JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, f), 'utf8')));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/gen-metrics-web-recorder-timings.cjs",
+			"line": 35,
+			"column": 20,
+			"mutator": "Regex",
+			"source": "const WPM_BANNER = /^[\\s\\S]*?\\n \\*\\/\\n/;",
+			"replacement": "/[\\s\\S]*?\\n \\*\\/\\n/",
+			"reason": "the leftmost lazy match starts at the first character with or without the anchor"
+		},
+		{
+			"file": "tools/build/generated-writes.cjs",
+			"line": 55,
+			"column": 90,
+			"mutator": "StringLiteral",
+			"source": "return Buffer.from(data, (typeof options === 'string' ? options : options?.encoding) ?? 'utf8');",
+			"replacement": "\"\"",
+			"reason": "Buffer.from takes an empty encoding as UTF-8"
+		},
+		{
+			"file": "tools/build/homebrew-cask.cjs",
+			"line": 145,
+			"column": 61,
+			"mutator": "StringLiteral",
+			"source": "const registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/homebrew-cask.cjs",
+			"line": 252,
+			"column": 61,
+			"mutator": "StringLiteral",
+			"source": "const registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/homebrew-cask.cjs",
+			"line": 274,
+			"column": 78,
+			"mutator": "StringLiteral",
+			"source": "const existing = fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : {};",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/import-genkey-layouts.cjs",
+			"line": 83,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/linux-package-version.cjs",
+			"line": 37,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (typeof version !== 'string' || loadChannels().channelForTag(version) === null)",
+			"replacement": "false",
+			"reason": "channelForTag answers null for every non-string, so the second test refuses the same values"
+		},
+		{
+			"file": "tools/build/linux-release-aliases.cjs",
+			"line": 100,
+			"column": 8,
+			"mutator": "EqualityOperator",
+			"source": "if (colon < 0 || (field !== 'Filename' && field !== 'URL')) return line;",
+			"replacement": "colon <= 0",
+			"reason": "a colon in column 0 gives an empty field name, which the second test skips too"
+		},
+		{
+			"file": "tools/build/macos-dev-source-guard.cjs",
+			"line": 25,
+			"column": 84,
+			"mutator": "StringLiteral",
+			"source": "const key = JSON.parse(fs.readFileSync(shared('core/text/data/identifiers.json'), 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/macos-engine-names.cjs",
+			"line": 76,
+			"column": 28,
+			"mutator": "StringLiteral",
+			"source": "process.stdin.setEncoding('utf8');",
+			"replacement": "\"\"",
+			"reason": "setEncoding takes an empty name as UTF-8"
+		},
+		{
+			"file": "tools/build/macos-release-aliases.cjs",
+			"line": 55,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "defaults ?? JSON.parse(fs.readFileSync(shared('updater/data/defaults.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/macos-release-aliases.cjs",
+			"line": 100,
+			"column": 46,
+			"mutator": "BooleanLiteral",
+			"source": "fs.rmSync(stage, { recursive: true, force: true });",
+			"replacement": "false",
+			"reason": "the staging folder exists when it is removed, so force changes nothing"
+		},
+		{
+			"file": "tools/build/publish-verified-release.cjs",
+			"line": 192,
+			"column": 74,
+			"mutator": "ConditionalExpression",
+			"source": "if (!release || !Number.isSafeInteger(release.id) || release.id < 1 || release.tag_name !== tag)",
+			"replacement": "false",
+			"reason": "findRelease keeps only the releases that carry the tag"
+		},
+		{
+			"file": "tools/build/publish-verified-release.cjs",
+			"line": 212,
+			"column": 24,
+			"mutator": "EqualityOperator",
+			"source": "for (let attempt = 0; attempt < 3; attempt++) {",
+			"replacement": "attempt <= 3",
+			"reason": "the third attempt throws, so a fourth is never reached"
+		},
+		{
+			"file": "tools/build/render-appimage-libc-preflight.cjs",
+			"line": 85,
+			"column": 75,
+			"mutator": "StringLiteral",
+			"source": "fs.readFileSync(path.join(dataDir, 'core/i18n/data/locale_order.json'), 'utf8')",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/render-appimage-libc-preflight.cjs",
+			"line": 94,
+			"column": 83,
+			"mutator": "StringLiteral",
+			"source": "fs.readFileSync(path.join(dataDir, 'core/i18n/data/locales', `${code}.json`), 'utf8')",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/site-locale-packs.cjs",
+			"line": 68,
+			"column": 40,
+			"mutator": "StringLiteral",
+			"source": ".map((file) => fs.readFileSync(file, 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "join turns each buffer into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/site-locale-packs.cjs",
+			"line": 69,
+			"column": 9,
+			"mutator": "StringLiteral",
+			"source": ".join('\\n');",
+			"replacement": "\"\"",
+			"reason": "every joined source ends with a newline, so no quoted key can span two files"
+		},
+		{
+			"file": "tools/build/site-locale-packs.cjs",
+			"line": 88,
+			"column": 68,
+			"mutator": "StringLiteral",
+			"source": "fillCatalogue(JSON.parse(fs.readFileSync(shared(LOCALES, file), 'utf8')))",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/dev/bench-ahk-compare.cjs",
+			"line": 156,
+			"column": 48,
+			"mutator": "BooleanLiteral",
+			"source": "fs.rmSync(scratch, { recursive: true, force: true });",
+			"replacement": "false",
+			"reason": "the scratch folder exists when it is removed, so force changes nothing"
+		},
+		{
+			"file": "tools/dev/bench-ahk-keystroke.cjs",
+			"line": 130,
+			"column": 42,
+			"mutator": "Regex",
+			"source": "fs.readFileSync(BODY, 'utf8').replace(/^\\uFEFF/, '')",
+			"replacement": "/\\uFEFF/",
+			"reason": "the AutoHotkey body keeps its BOM (encoding gate), and the first match is that BOM either way"
+		},
+		{
+			"file": "tools/dev/bench-ahk-parse.cjs",
+			"line": 51,
+			"column": 3,
+			"mutator": "StringLiteral",
+			"source": "'utf8'",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/dev/coordinator/backport-mount-edits.cjs",
+			"line": 74,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "git(root, [...args, '-z', '--', ...dirs])",
+			"replacement": "git(root, [...args, '-z', '--', ...dirs]).toString().split('\\0')",
+			"reason": "the empty path belongs to no mount and is skipped"
+		},
+		{
+			"file": "tools/dev/coordinator/backport-mount-edits.cjs",
+			"line": 137,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (homes.length > 1) break;",
+			"replacement": "homes.length >= 1",
+			"reason": "exactly one home has already returned, so only zero reaches this line"
+		},
+		{
+			"file": "tools/dev/doctor.cjs",
+			"line": 54,
+			"column": 28,
+			"mutator": "Regex",
+			"source": "const line = raw.replace(/#.*$/, '').trim();",
+			"replacement": "/#.*/",
+			"reason": "the tool file is LF text split on newlines, so the comment always runs to the end of the line"
+		},
+		{
+			"file": "tools/dev/doctor.cjs",
+			"line": 136,
+			"column": 16,
+			"mutator": "ConditionalExpression",
+			"source": "const match = text === null ? null : /(\\d+\\.\\d+(?:\\.\\d+)?)/.exec(text);",
+			"replacement": "false",
+			"reason": "exec(null) reads the word \"null\", which holds no version number"
+		},
+		{
+			"file": "tools/dev/install-ahk-watcher.js",
+			"line": 78,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (args[0] !== 'ping') {",
+			"replacement": "true",
+			"reason": "the only call that may fail with \"ping\" sits in a try that ignores the error"
+		},
+		{
+			"file": "tools/dev/install-ahk-watcher.js",
+			"line": 78,
+			"column": 18,
+			"mutator": "StringLiteral",
+			"source": "if (args[0] !== 'ping') {",
+			"replacement": "\"\"",
+			"reason": "the only call that may fail with \"ping\" sits in a try that ignores the error"
+		},
+		{
+			"file": "tools/dev/lib/ahk-boot-profile.cjs",
+			"line": 59,
+			"column": 54,
+			"mutator": "ArrayDeclaration",
+			"source": "const [, method, name] = DEFINITION.exec(line) || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "without a match the method and name stay undefined with either fallback"
+		},
+		{
+			"file": "tools/dev/measure-issue-url-limits.cjs",
+			"line": 37,
+			"column": 86,
+			"mutator": "StringLiteral",
+			"source": "fs.readFileSync(path.join(ROOT, repoPaths.rel('updater'), 'data', 'defaults.json'), 'utf8')",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/site-seo/lib/feed.js",
+			"line": 57,
+			"column": 39,
+			"mutator": "EqualityOperator",
+			"source": ".sort((a, b) => b.date - a.date || (a.tag < b.tag ? 1 : -1))",
+			"replacement": "a.tag <= b.tag",
+			"reason": "two releases never carry the same tag, so the comparison never sees equal tags"
+		},
+		{
+			"file": "tools/site-seo/lib/head.js",
+			"line": 128,
+			"column": 64,
+			"mutator": "Regex",
+			"source": "tags.push({ tag: 'meta', attrs: { property: property.replace(/#.*$/, ''), content } });",
+			"replacement": "/#.*/",
+			"reason": "a property name holds no line break, so the fragment always runs to its end"
+		},
+		{
+			"file": "tools/site-seo/lib/share-image.js",
+			"line": 50,
+			"column": 26,
+			"mutator": "ConditionalExpression",
+			"source": "kept[maxLines - 1] = `${last.length > maxChars - 1 ? last.slice(0, maxChars - 1) : last}…`;",
+			"replacement": "true",
+			"reason": "slicing a line that is short enough returns the line itself"
+		},
+		{
+			"file": "tools/site-seo/lib/share-image.js",
+			"line": 50,
+			"column": 26,
+			"mutator": "EqualityOperator",
+			"source": "kept[maxLines - 1] = `${last.length > maxChars - 1 ? last.slice(0, maxChars - 1) : last}…`;",
+			"replacement": "last.length >= maxChars - 1",
+			"reason": "slicing a line that is short enough returns the line itself"
+		},
+		{
+			"file": "tools/site-seo/lib/sitemap.js",
+			"line": 86,
+			"column": 15,
+			"mutator": "MethodExpression",
+			"source": "if (!src || src.startsWith('data:')) continue;",
+			"replacement": "src.endsWith('data:')",
+			"reason": "resolveLink refuses a data: address as well"
+		},
+		{
+			"file": "tools/social-preview/board.cjs",
+			"line": 84,
+			"column": 24,
+			"mutator": "StringLiteral",
+			"source": "const key = { label: '', at, row: letterRows.length, width, color: content.OTHER_KEYS };",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the bottom row is never the readable row, so its labels are never written"
+		},
+		{
+			"file": "tools/social-preview/misfits.js",
+			"line": 204,
+			"column": 76,
+			"mutator": "ArrayDeclaration",
+			"source": "return [...compared, ...(part.startsWith('li') || part === 'h3' ? [2] : [])].some(apart)",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "a card holds no place under that name: the extra index compares NaN, which is never over the grid"
+		},
+		{
+			"file": "tools/social-preview/published.cjs",
+			"line": 74,
+			"column": 17,
+			"mutator": "EqualityOperator",
+			"source": "if (at < 0 || readme.indexOf(marker, at + 1) >= 0)",
+			"replacement": "readme.indexOf(marker, at + 1) > 0",
+			"reason": "the search starts after the first marker, so it never answers 0"
+		},
+		{
+			"file": "tools/social-preview/published.cjs",
+			"line": 92,
+			"column": 61,
+			"mutator": "StringLiteral",
+			"source": "{ file: README, text: withPicture(fs.readFileSync(README, 'utf8')) },",
+			"replacement": "\"\"",
+			"reason": "indexOf, slice and the template give the same text over the UTF-8 bytes"
+		}
+	]
+}
