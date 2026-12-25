@@ -91,6 +91,12 @@ tools/data/check-scans.json
 **/_shared/ui/metrics_rebuild_banner.js
 **/_shared/hotstrings/engine/
 **/_shared/hotstrings/data/
+**/_shared/shortcuts/data/workflows/
+**/_shared/shortcuts/engine/workflows/
+**/_shared/tests/corpus/workflows/
+**/windows/shortcuts/engine/workflows/
+**/macos/shortcuts/engine/workflows.lua
+**/linux/shortcuts/engine/workflows.lua
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/_shared/shortcuts/data/actions/
 **/_shared/tests/corpus/hotstrings/

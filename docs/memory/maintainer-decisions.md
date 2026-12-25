@@ -1215,8 +1215,8 @@ Answers of the maintainer's QCM of 2026-11-25:
   (`packages/features/hotstrings/tests/common/unit/action_entry_vectors.json`).
 
 The step model, validator and interpreter contract are one shared definition
-(`_shared/shortcuts/data/workflows/`) replayed by every driver from
-`_shared/tests/corpus/workflows/`; only the OS effects are per-driver
+(`packages/features/workflows/catalog/common/`) replayed by every driver from
+`packages/features/workflows/tests/common/unit/`; only the OS effects are per-driver
 adapters. Screen capture, OCR and image or text detection reuse the per-OS
 services of the auto-clicker and OCR capture work (`feat/keep-awake-autoclick`),
 never a second matcher.

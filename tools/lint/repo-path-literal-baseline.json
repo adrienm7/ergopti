@@ -396,9 +396,6 @@
 		"apps/ergoptia/src/_shared/tests/corpus/tap_hold_migrations/cases.toml": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/workflows/validation_vectors.json": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/_shared/tests/lua/core/hotpath_segments_contract.lua": {
 			"slash": 1
 		},
@@ -2117,6 +2114,9 @@
 		},
 		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
 			"slash": 2
+		},
+		"packages/features/workflows/tests/common/unit/validation_vectors.json": {
+			"slash": 1
 		},
 		"packages/layout/editor/src/common/layer_editor/layer_model.js": {
 			"slash": 1

@@ -526,6 +526,12 @@
 			"id": "updater-windows-release-toolchain",
 			"files": ["{updater.package}/catalog/common/windows_release_toolchain.json"],
 			"version": 1
+		},
+		{
+			"id": "workflows-steps",
+			"files": ["{workflows}/catalog/common/steps.json"],
+			"version": 1,
+			"field": "schema_version"
 		}
 	],
 	"unversioned": [

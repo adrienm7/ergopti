@@ -106,7 +106,7 @@ which the driver's notice names. A workflow never runs twice at a time;
 Escape and the emergency stop abort every run at once.
 
 Steps marked `service` run on the per-OS screen vision service
-([design](../../../../../docs/design/screen-vision.md)) through
+([design](https://github.com/adrienm7/ergopti/blob/dev/apps/ergoptia/docs/design/screen-vision.md)) through
 `_shared/shortcuts/engine/workflows/screen.lua`: a target is looked for in the
 front window, an image target is the workflow's embedded PNG, a text target is
 the shared fuzzy match of the OCR words, and `wait_for` polls every

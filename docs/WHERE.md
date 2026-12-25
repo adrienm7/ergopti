@@ -291,3 +291,13 @@ The promotional film and the README feature GIFs, rendered with Remotion from th
 - Change a scene of the promotional video: [`apps/video/src/common/scenes`](../apps/video/src/common/scenes)
 - Change the order or length of the video's scenes: [`apps/video/catalog/common/timeline.json`](../apps/video/catalog/common/timeline.json)
 - Change the video's real-capture scenarios: [`apps/video/catalog/platforms/windows/scenarios.json`](../apps/video/catalog/platforms/windows/scenarios.json)
+
+### workflows
+
+Runs the sequences of steps a user builds: keys, text, clicks, waits, screen checks and commands, with one model and one interpreter for the three systems. (package, `@ergopti/workflows`)
+
+- The module: [`packages/features/workflows`](../packages/features/workflows)
+- Add a kind of step to the workflows: [`packages/features/workflows/catalog/common/steps.json`](../packages/features/workflows/catalog/common/steps.json)
+- Change how a workflow runs: [`packages/features/workflows/src/common/engine/interpreter.lua`](../packages/features/workflows/src/common/engine/interpreter.lua)
+- Change how a workflow runs on Windows: [`packages/features/workflows/src/windows/engine/interpreter.ahk`](../packages/features/workflows/src/windows/engine/interpreter.ahk)
+- Add a workflow case every driver must replay: [`packages/features/workflows/tests/common/unit`](../packages/features/workflows/tests/common/unit)
