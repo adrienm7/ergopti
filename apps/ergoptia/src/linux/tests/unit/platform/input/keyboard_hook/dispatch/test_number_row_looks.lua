@@ -43,8 +43,9 @@ local function lost_at(port, nth, held, for_good)
 		end
 		s.type({ KEY_1, 1 })
 		s.heal()
+		local ended = s.hook.isRunning() and "" or " ended"
 		s.type({ KEY_1, 0 })
-		stage = table.concat(s.written(from), " ") .. " > " .. table.concat(s.first(s.chars))
+		stage = table.concat(s.written(from), " ") .. " > " .. table.concat(s.first(s.chars)) .. ended
 		for index = 1, #rows.prepared do
 			assert_eq(rows.retired[index] ~= nil, true, "a plan is given back, lost at look " .. nth .. " of " .. port)
 		end
@@ -66,21 +67,32 @@ end
 helpers.describe("number row: a keyboard lost between two looks", function()
 	helpers.it("types the layout's own key, or takes the digit back from where it was", function()
 		for _, port in ipairs({ "event_current", "source_current", "event_view" }) do
-			assert_eq(stages(port, false), { "2:1 2:0 > 1", " > ", "42:1 42:0 > ", "42:1 2:1 2:0 42:0 > ",
-				"42:1 2:1 42:0 2:0 > ", "42:1 2:1 42:0 2:0 > 1" }, port)
+			assert_eq(stages(port, false), { "2:1 2:0 > 1", " >  ended", "42:1 42:0 >  ended",
+				"42:1 2:1 2:0 42:0 >  ended", "42:1 2:1 42:0 2:0 >  ended", "42:1 2:1 42:0 2:0 > 1" }, port)
 		end
 	end)
 
 	helpers.it("takes it back under a held Shift too", function()
 		for _, port in ipairs({ "event_current", "source_current", "event_view" }) do
-			assert_eq(stages(port, true), { "2:1 2:0 > !", "42:0 > ", "42:0 42:1 42:0 > ", "42:0 2:1 2:0 42:1 42:0 > ",
-				"42:0 2:1 42:1 2:0 42:0 > ", "42:0 2:1 42:1 2:0 > 1" }, port)
+			assert_eq(stages(port, true), { "2:1 2:0 > !", "42:0 >  ended", "42:0 42:1 42:0 >  ended",
+				"42:0 2:1 2:0 42:1 42:0 >  ended", "42:0 2:1 42:1 2:0 42:0 >  ended", "42:0 2:1 42:1 2:0 > 1" }, port)
 		end
 	end)
 
 	helpers.it("never presses the held Shift again on a keyboard lost for good", function()
-		assert_eq(stages("source_current", true, true), { "2:1 2:0 > !", "42:0 > ", "42:0 2:1 2:0 > ",
-			"42:0 2:1 42:1 2:0 42:0 > ", "42:0 2:1 42:1 2:0 > 1" })
+		assert_eq(stages("source_current", true, true), { "2:1 2:0 > !", "42:0 >  ended", "42:0 2:1 2:0 >  ended",
+			"42:0 2:1 42:1 2:0 42:0 >  ended", "42:0 2:1 42:1 2:0 > 1" })
+	end)
+
+	helpers.it("tells no digit whose keyboard went while the layout recorded it", function()
+		Rows.session(nil, function(s, rows)
+			rows.on.commit = function(base, ...)
+				s.on.reader.event_current = function() return false end
+				return base(...)
+			end
+			s.type({ KEY_1, 1 })
+			assert_eq({ s.wire, #s.chars, s.hook.isRunning() }, { { "42:1", "2:1", "42:0", "2:0" }, 0, false })
+		end)
 	end)
 
 	helpers.it("lifts the digit and ends the capture when it is lost at the release", function()
@@ -104,7 +116,9 @@ helpers.describe("number row: a keyboard lost between two looks", function()
 end)
 
 helpers.describe("number row: an output replaced under it", function()
-	local PORTS = { "edge", "handoff", "view", "has_debt", "output_current", "output_retired" }
+	-- The first ports are the row's own; the others belong to the output's proof,
+	-- without which the row is closed and the keys are the layout's.
+	local PORTS = { edge = false, handoff = false, view = true, has_debt = true, output_current = true, output_retired = true }
 
 	--- Gives the output custody another function under one of its names.
 	local function replace(s, name)
@@ -114,11 +128,10 @@ helpers.describe("number row: an output replaced under it", function()
 	end
 
 	helpers.it("types no digit through it, and none is told", function()
-		for _, name in ipairs(PORTS) do
-			Rows.session(nil, function(s, rows)
+		for name, native in pairs(PORTS) do
+			Rows.session(nil, function(s)
 				replace(s, name)
 				s.type({ KEY_1, 1 })
-				local native = rows.closes == 1 and s.hook.isRunning()
 				assert_eq(s.wire, native and { "2:1" } or {}, name)
 				assert_eq({ s.hook.isRunning(), #s.chars }, { native, native and 1 or 0 }, name)
 			end)

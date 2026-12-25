@@ -87,6 +87,15 @@ helpers.describe("one-shot lease: trying again", function()
 	end)
 end)
 
+helpers.describe("one-shot lease: an issuer that guards nothing", function()
+	helpers.it("gives no lease at all", function()
+		for name, guard in pairs({ none = function() return nil end, ["not a function"] = function() return true end,
+			failed = function() error("the issuer failed") end }) do
+			in_action(function(s) s.on.issuer.capture_input_guard = guard end, function(_, lease) assert_eq(lease, nil, name) end)
+		end
+	end)
+end)
+
 helpers.describe("one-shot lease: outside its action", function()
 	helpers.it("asks the engine for nothing once the action is over", function()
 		local lease
