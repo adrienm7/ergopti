@@ -1764,7 +1764,8 @@ local function probe_ignored_window(ignored_titles, ignored_patterns, now)
 
 	-- Exact-title match.
 	if type(ignored_titles) == "table" and ignored_titles[title] then
-		Logger.debug(LOG, "Window '%s' ignored (exact match).", title)
+		-- Never the title: these lines reach the crash report and the exported logs
+		Logger.debug(LOG, "Window ignored (exact title).")
 		_ignored_win_cache_value = true
 		publish_automation_mode("closed", "ignored_window")
 		return true
@@ -1772,10 +1773,10 @@ local function probe_ignored_window(ignored_titles, ignored_patterns, now)
 
 	-- Pattern match.
 	if type(ignored_patterns) == "table" then
-		for _, pat in ipairs(ignored_patterns) do
+		for index, pat in ipairs(ignored_patterns) do
 			local ok_match, matched = pcall(string.match, title, pat)
 			if type(pat) == "string" and ok_match and matched then
-				Logger.debug(LOG, "Window '%s' ignored (pattern '%s').", title, pat)
+				Logger.debug(LOG, "Window ignored (title pattern %d).", index)
 				_ignored_win_cache_value = true
 				publish_automation_mode("closed", "ignored_window")
 				return true
