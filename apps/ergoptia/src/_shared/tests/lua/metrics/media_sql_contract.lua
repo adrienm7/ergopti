@@ -76,8 +76,9 @@ local function record(db, device_id, entries, first_id)
 	helpers.assert_true(ok, output)
 end
 
-local function rebuild(db, threshold)
-	return run(db, "BEGIN IMMEDIATE;\n" .. Store.rebuild_sql(DEVICE, threshold or 10) .. "\nCOMMIT;")
+--- Rebuilds the partition, as many times as asked over one connection.
+local function rebuild(db, times)
+	return run(db, ("BEGIN IMMEDIATE;\n" .. Store.rebuild_sql(DEVICE, 10) .. "\nCOMMIT;\n"):rep(times or 1))
 end
 
 local PRESS, RELEASE = "physical_media_press", "physical_media_release"
@@ -110,10 +111,8 @@ local function rebuild_cases()
 			local ok, output = run(db, table.concat({ Store.press_sql(DEVICE, stale), Store.hold_sql(DEVICE, stale),
 				Store.press_sql("kept", stale), Store.hold_sql("kept", stale) }, "\n"))
 			helpers.assert_true(ok, output)
-			for _ = 1, 2 do
-				ok, output = rebuild(db)
-				helpers.assert_true(ok, output)
-			end
+			ok, output = rebuild(db, 2)
+			helpers.assert_true(ok, output)
 			helpers.assert_eq(select_all(db), "p|dev|2026-01-02|App|media.play_pause|2\n"
 				.. "p|dev|2026-01-03|B|media.play_pause|1\n"
 				.. "p|kept|1999-01-01|Old|media.play_pause|1\n"
