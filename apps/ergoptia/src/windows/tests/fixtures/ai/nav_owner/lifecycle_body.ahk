@@ -230,4 +230,90 @@ _LNGC_Quarantined() {
 }
 _LOCH_Case("quarantined", _LNGC_Quarantined)
 
+; Everything a start or a drain may leave raised, held or counted.
+_LNGC_Fill() {
+	for Name in ["Started", "Quarantined", "Starting", "StartCancelled", "StartRollbackPending", "StopPending",
+			"ProfileEffectActive", "ShutdownFenced", "ServiceArmed"]
+		_LNGC_Set(Name, true)
+	for Name in ["ActiveStartTicket", "ActiveProfileToken", "LastQuarantineStopAttemptTick"]
+		_LNGC_Set(Name, 7)
+	for Name in ["Records", "ProfileOwners", "PendingRepaints", "RepaintFailures", "ProfileFailures", "PreparedPlans"]
+		_LNGC_Set(Name, Map(1, 1))
+	for Name in ["ClaimedReceipt", "CommittedPlan"]
+		_LNGC_Set(Name, Map())
+	return 1
+}
+
+_LNGC_Cleared() {
+	global _LNLB_Hooks := []
+	Port := Map("stop", (*) => _LNGC_Fill()), Plan := ["plan"], Kept := Map()
+	for Row in [[[], false, false], [[true], false, true], [[], true, true], [[true, true], true, false], [[false, true], false, false]] {
+		_LNGC_Set("Port", Port), _LNGC_Set("RuntimeEpoch", 4), _LNGC_Set("NextStartTicket", 0)
+		_LNGC_Set("LifecycleResumePlan", Plan), _LNGC_Set("LifecycleResumePort", Kept), _LNGC_Set("LifecycleQuiesced", Row[2])
+		_LOCH_Equal(true, LLM_NavEventOwner_Stop(Row[1]*))
+		Expected := (Row[2] && Row[3] ? "LifecycleQuiesced " : "") . "| 0 0 0 0 5 77 0 0 0 1 | "
+			. (Row[3] ? "00000LifecycleResumePlan LifecycleResumePort 0" : "00000000") . " | 00000"
+		_LOCH_Equal(Expected, SubStr(_LNGC_State(), 1, StrLen(Expected)), "row " . A_Index)
+		_LOCH_Equal(0, _LLM_NavEventOwnerPreparedPlans.Count, "no plan is left prepared")
+	}
+	_LNGC_Set("LifecycleResumePlan", 0), _LNGC_Set("LifecycleResumePort", 0), _LNGC_Set("LifecycleQuiesced", false)
+	_LNGC_Take()
+}
+_LOCH_Case("cleared", _LNGC_Cleared)
+
+_LNGC_RolledBack() {
+	global _LNLB_Hooks := []
+	Flags := () => SubStr(_LNGC_State(), 1, InStr(_LNGC_State(), "|") - 1)
+	for Ticket, Left in Map(5, "", 6, "Starting StartCancelled ") {
+		_LNGC_Reset()
+		_LNGC_Set("Port", Map("stop", (*) => 0)), _LNGC_Set("Starting", true), _LNGC_Set("StartCancelled", true)
+		_LNGC_Set("ActiveStartTicket", 5)
+		_LOCH_Equal(false, _LLM_NavEventOwnerRollbackStart(Ticket, "lost"))
+		_LOCH_Equal("Started Quarantined " . Left . "StartRollbackPending ServiceArmed ", Flags(), "ticket " . Ticket . ": a start that still runs is cancelled")
+		_LOCH_Equal(Left == "" ? 0 : 5, _LLM_NavEventOwnerActiveStartTicket, "only its own start is ended")
+	}
+	for Preserve, Kept in Map(0, 0, 1, 1) {
+		_LNGC_Reset()
+		_LNGC_Set("Port", Map("stop", (*) => 1)), _LNGC_Set("LifecycleResumePlan", ["plan"])
+		_LLM_NavEventOwnerRollbackStart(1, "lost", (Preserve ? [true] : [])*)
+		_LOCH_Equal(Kept, IsObject(_LLM_NavEventOwnerLifecycleResumePlan), "the plan to resume")
+	}
+	_LNGC_Set("LifecycleResumePlan", 0), _LNGC_Reset()
+}
+_LOCH_Case("rolledback", _LNGC_RolledBack)
+
+; A port that changes the owner when its stop is looked up.
+class _LNGC_Changing extends Map {
+	Get(Name, Fallback := 0) {
+		if Name == "stop"
+			this.Hook.Call()
+		return super.Get(Name, Fallback)
+	}
+}
+_LNGC_Withdrawn() {
+	global _LNLB_Hooks := []
+	for Target in [_LLM_NavEventOwnerNativeRequireOk, _LLM_NavEventOwnerNativeStop]
+		for Custom in [true, false] {
+			_LNGC_Reset()
+			Port := _LNGC_Changing(), Called := []
+			if Custom
+				Port["stop"] := _LNGC_StopNoted
+			Port.Hook := _LNGC_Replace.Bind(Target, Called)
+			_LNGC_Set("Port", Port)
+			_LOCH_Equal(false, LLM_NavEventOwner_Stop(), Target.Name . " custom " . Custom)
+			Target.DeleteProp("Call")
+			_LOCH_Equal(0, Called.Length, "a withdrawn helper does not run")
+			_LOCH_Equal("", _LNGC_Take(), "nothing is stopped")
+			_LOCH_Equal(false, _LLM_NavEventOwnerStopping, "a later stop may try again")
+		}
+	_LNGC_Reset()
+	_LOCH_Equal(true, LLM_NavEventOwner_Stop())
+}
+_LNGC_StopNoted(*) {
+	_LOCH_Note("stop")
+	return 1
+}
+_LNGC_Replace(Target, Called, *) => Target.DefineProp("Call", {Call: (*) => (Called.Push(1), 1)})
+_LOCH_Case("withdrawn", _LNGC_Withdrawn)
+
 _LOCH_RunAll()

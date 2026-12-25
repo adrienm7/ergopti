@@ -13,6 +13,7 @@
 for _LNGV_Row in [["rest", "nothing runs before a start"], ["reported", "a failure is told once a minute"],
 	["service", "a timer needs its service"], ["started", "a start listens and serves until its stop"],
 	["refused", "a refused start is stopped"], ["invalidated", "a change during a start leaves it unpublished"],
-	["quarantined", "a quarantine stops outside the critical section"]]
+	["quarantined", "a quarantine stops outside the critical section"], ["cleared", "a stop leaves nothing raised or held"],
+	["rolledback", "a rollback ends its own start only"], ["withdrawn", "a stop refuses a changed owner"]]
 	Test("owner lifecycle: " . _LNGV_Row[2] . " (nav-owner-lifecycle)",
 		_LOCH_Verdict.Bind(_LNGV_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner\lifecycle_body.ahk"))
