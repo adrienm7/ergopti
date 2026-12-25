@@ -1267,6 +1267,7 @@ _LogBootProgress("loading menu_llm/persist")
 #Include unit/ai/menu/test_api_entries_transactions.ahk
 #Include unit/ai/api/test_token_crypto_receiving.ahk
 #Include unit/ai/api/test_token_crypto_envelopes.ahk
+#Include unit/ai/api/test_token_crypto_calls.ahk
 #Include unit/ai/menu/test_display.ahk
 #Include unit/ai/menu/test_display_policy_admission.ahk
 #Include unit/ai/menu/test_generation.ahk
@@ -1393,6 +1394,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/vision/test_binding_and_configuration.ahk
 #Include unit/ai/actions/test_translate.ahk
 #Include unit/ai/actions/test_translate_language_boundaries.ahk
+#Include unit/ai/actions/test_translate_shared_files.ahk
 #Include unit/ai/actions/test_translate_request_outcomes.ahk
 #Include unit/ai/actions/test_agent.ahk
 #Include unit/ai/actions/test_agent_config_contract.ahk
