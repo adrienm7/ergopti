@@ -424,7 +424,7 @@ function M.parse(text)
 			elseif kind == "action" then
 				if not attrs.id then return nil, "action without id" end
 				if actions[attrs.id] then
-					current_action = { whens = {}, order = {}, discarded = true }
+					current_action = { whens = {}, order = {} }
 				else
 					current_action = { id = attrs.id, whens = {}, order = {} }
 					actions[attrs.id] = current_action
@@ -616,7 +616,7 @@ end
 function M.key_positions(content)
 	local keys, pos = {}, 1
 	while true do
-		local open = content:find("<", pos, true)
+		local open = content:find("<", pos)
 		if not open then break end
 		local tag = match_tag(content, open)
 		if not tag then

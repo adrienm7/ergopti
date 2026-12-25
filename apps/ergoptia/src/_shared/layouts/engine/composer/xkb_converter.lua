@@ -545,38 +545,27 @@ function Converter:state_keysyms(action_id)
 	if not has_base then return typed end
 	local result = { base }
 	for _, keysym in ipairs(typed) do
-		if keysym ~= base and (self.dead_trigger_values[keysym] or self:is_base_level_only_keysym(keysym)) then
-			result[#result + 1] = keysym
-		end
+		if keysym ~= base then result[#result + 1] = keysym end
 	end
 	return result
 end
 
---- True when `keysym` is what a base_level_only text (the magic key) types.
-function Converter:is_base_level_only_keysym(keysym)
-	for text in pairs(self.base_level_only) do
-		if ulen(text) == 1 and self:text_keysym(text) == keysym then return true end
-	end
-	return false
+--- The keysym a dead key can send without borrowing one.
+--- @return string|nil keysym nil for a state that keeps none of its own, see M.convert.
+function Converter:own_trigger(state)
+	if self.private_states[state] then return nil end
+	local terminator = self.layout.terminators[state] or ""
+	if self.borrowed.has(terminator) then return self.borrowed.get(terminator) end
+	if KNOWN_DEAD_KEYSYMS["dead_" .. state] then return "dead_" .. state end
+	if DEAD_KEYSYMS_BY_TERMINATOR[terminator] then return DEAD_KEYSYMS_BY_TERMINATOR[terminator] end
+	local named = ulen(terminator) == 1 and self.keysyms[terminator]
+	return named and not self.taken[named] and named or nil
 end
 
 --- Keysym a dead key entering `state` produces.
 function Converter:dead_trigger(state)
 	if self.dead_triggers[state] ~= nil then return self.dead_triggers[state] end
-	local terminator = self.layout.terminators[state] or ""
-	local keysym = nil
-	if self.private_states[state] then
-		keysym = nil
-	elseif self.borrowed.has(terminator) then
-		keysym = self.borrowed.get(terminator)
-	elseif KNOWN_DEAD_KEYSYMS["dead_" .. state] then
-		keysym = "dead_" .. state
-	elseif DEAD_KEYSYMS_BY_TERMINATOR[terminator] then
-		keysym = DEAD_KEYSYMS_BY_TERMINATOR[terminator]
-	elseif ulen(terminator) == 1 and self.keysyms[terminator] then
-		local named = self.keysyms[terminator]
-		if not self.taken[named] then keysym = named end
-	end
+	local keysym = self:own_trigger(state)
 	if keysym == nil or self.dead_trigger_values[keysym] then keysym = self:borrow() end
 	self.taken[keysym] = true
 	self.dead_triggers[state] = keysym
@@ -837,21 +826,16 @@ function Converter:shadowed_states(extended)
 	return found
 end
 
---- { keysym, text } of every key/level typing text, in keyboard order. Inside a dead
+--- { keysym, text } of every key/level typing text, in keyboard order, one keysym as
+--- often as it is typed: compose() writes its first. Inside a dead
 --- state macOS types the dead key's terminator then what a key with no composition
 --- there types; compose() writes that fallback explicitly, since native Compose would
 --- cancel the sequence instead. Twin of _typed_texts in keylayout_to_xkb.py.
 function Converter:typed_texts()
-	local found, seen = {}, {}
+	local found = {}
 	for _, key in ipairs(self.keycodes) do
 		for _, cell in ipairs(self.grid[key[1]]) do
-			if cell.kind == "text" then
-				local keysym = self:text_keysym(cell.text)
-				if not seen[keysym] then
-					seen[keysym] = true
-					found[#found + 1] = { keysym, cell.text }
-				end
-			end
+			if cell.kind == "text" then found[#found + 1] = { self:text_keysym(cell.text), cell.text } end
 		end
 	end
 	return found

@@ -201,7 +201,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua",
 					"symbol": "local function resolve_press(keycode)",
-					"sha256": "4629c5ee05d46f3f56882e8e036941c3c8f497b3ff168d8296f54997a0ac845d"
+					"sha256": "c6a09897f0d23d2f6b1b45cb7d661f17f4c3d75fb635b65c21b0dec9a7ce49e4"
 				},
 				{
 					"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
@@ -256,7 +256,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua",
 					"symbol": "local function resolve_press(keycode)",
-					"sha256": "4629c5ee05d46f3f56882e8e036941c3c8f497b3ff168d8296f54997a0ac845d"
+					"sha256": "c6a09897f0d23d2f6b1b45cb7d661f17f4c3d75fb635b65c21b0dec9a7ce49e4"
 				}
 			]
 		}
@@ -303,7 +303,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua",
 					"symbol": "local function resolve_press(keycode)",
-					"sha256": "4629c5ee05d46f3f56882e8e036941c3c8f497b3ff168d8296f54997a0ac845d"
+					"sha256": "c6a09897f0d23d2f6b1b45cb7d661f17f4c3d75fb635b65c21b0dec9a7ce49e4"
 				},
 				{
 					"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
@@ -343,7 +343,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua",
 					"symbol": "function M.key_down(e, key_code)",
-					"sha256": "6c53cd7e03d432ce94250d5fc7a2e212f0d81765abc29448912c3fe088cc6a89"
+					"sha256": "a470f25cd8f5036afe0526ec1a3b186b928c35d8e5f8586fbe9931ce16f5d33a"
 				},
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
@@ -355,7 +355,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/layouts/engine/registry/emulation.lua",
 					"symbol": "function M.on_key(detail)",
-					"sha256": "dc397e3b2fb25278a6ee91d3230b3913c6eebfd6498877d36bd6c7d854f2b69f"
+					"sha256": "703259e4cc2d8d1d37a14f57e3cbd710771114c8e4fcf88b8b72b80bd17d6617"
 				},
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",

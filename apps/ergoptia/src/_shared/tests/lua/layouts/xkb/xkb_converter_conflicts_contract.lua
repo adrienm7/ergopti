@@ -50,6 +50,20 @@ local function describe_conflicts(helpers)
 	end)
 end
 
+local function describe_base_levels(helpers)
+	-- The key types "ab" at rest and its own name "k" on every other level: both compose.
+	helpers.it("composes a base-level text and the character of its other levels alike", function()
+		local spec = { maps = { [0] = { { "circ" }, { "k" } }, [2] = { [2] = { "k" } } }, terminators = { s = "^" },
+			actions = { { "circ", { "none", next = "s" } }, { "k", { "none", output = "ab" }, { "s", output = "1" } } } }
+		local Converter = require("layouts.engine.composer.xkb_converter")
+		local result, err = Converter.convert(Builder.layout(spec), Builder.options(2, { hints = { base_level_only = { "ab" } } }))
+		helpers.assert_true(result ~= nil, "converts: " .. tostring(err))
+		helpers.assert_eq(Builder.levels(result.symbols_text, "AC02"):match("^(%w+), %w+, (%w+)"), "fiveeighths")
+		helpers.assert_contains(result.compose_text, '\n<dead_circumflex> <k>\t: "1"\n')
+		helpers.assert_contains(result.compose_text, '\n<dead_circumflex> <fiveeighths>\t: "1"\n')
+	end)
+end
+
 local function describe_order(helpers)
 	helpers.it("lists the compositions of a state in action order, whatever the order they come in", function()
 		local letters = "abcdefghijklmnop"
@@ -76,6 +90,7 @@ end
 function M.register(helpers)
 	helpers.describe("XKB Compose conflicts (shared contract)", function()
 		describe_conflicts(helpers)
+		describe_base_levels(helpers)
 		describe_order(helpers)
 	end)
 end
