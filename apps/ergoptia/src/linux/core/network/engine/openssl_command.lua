@@ -23,10 +23,10 @@ local next_id = 0
 --- @return string|nil output Byte-exact stdout after verified success.
 --- @return string|nil error_message Missing or refused native receipt.
 function M.exec(command, input, options)
-	if type(command) ~= "string" or command == "" or command:find("\0", 1, true) then
+	if type(command) ~= "string" or command == "" or command:find("%z") then
 		return nil, "invalid OpenSSL command"
 	end
-	if input ~= nil and (type(input) ~= "string" or input:find("\0", 1, true)) then
+	if input ~= nil and (type(input) ~= "string" or input:find("%z")) then
 		return nil, "invalid OpenSSL textual stdin"
 	end
 	if options ~= nil and (type(options) ~= "table"

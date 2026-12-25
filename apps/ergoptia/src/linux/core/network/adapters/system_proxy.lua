@@ -247,7 +247,7 @@ function M.lookup_owned(url, options, callback)
 	-- Admit the actual interpreter instead of selecting a different host runtime.
 	local located, executable, executable_error = pcall(luv.exepath)
 	if not located or executable_error ~= nil or type(executable) ~= "string"
-		or executable:sub(1, 1) ~= "/" or executable:find("\0", 1, true) then
+		or executable:sub(1, 1) ~= "/" or executable:find("%z") then
 		return nil, "proxy-runtime-unavailable"
 	end
 	local script = driver_root .. "/core/network/adapters/system_proxy_probe.lua"

@@ -71,7 +71,7 @@ end
 --- @return string|nil failure
 --- @return number|string|nil errno
 function M.open(path)
-	if type(path) ~= "string" or path == "" or path:find("\0", 1, true) then
+	if type(path) ~= "string" or path == "" or path:find("%z") then
 		return nil, "invalid native file path", EINVAL
 	end
 	local fd, operations, errno = native_open(path)
@@ -121,7 +121,7 @@ end
 --- @return string|nil failure
 --- @return number|string|nil errno
 function M.open_source(path)
-	if type(path) ~= "string" or path == "" or path:find("\0", 1, true) then
+	if type(path) ~= "string" or path == "" or path:find("%z") then
 		return nil, "invalid native file path", EINVAL
 	end
 	if descriptor_api_available() then return M.open(path) end

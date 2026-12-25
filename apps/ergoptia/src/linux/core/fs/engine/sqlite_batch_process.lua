@@ -222,8 +222,8 @@ end
 --- @param options table { timeout_ms }.
 --- @return table|nil Retained request with poll(), cancel(), and is_settled().
 function M.start(path, sql, options)
-	assert(type(path) == "string" and path ~= "" and not path:find("\0", 1, true))
-	assert(type(sql) == "string" and sql ~= "" and not sql:find("\0", 1, true))
+	assert(type(path) == "string" and path ~= "" and not path:find("%z"))
+	assert(type(sql) == "string" and sql ~= "" and not sql:find("%z"))
 	assert(type(options) == "table" and type(options.timeout_ms) == "number" and options.timeout_ms > 0)
 	if not M.is_available() then return nil end
 	assert(not (_worker and _worker.request), "the previous SQLite script is not settled")

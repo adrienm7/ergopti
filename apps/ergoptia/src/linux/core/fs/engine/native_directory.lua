@@ -46,7 +46,7 @@ local READDIR_BATCH = 64
 local KINDS = { file = "file", directory = "directory", link = "link" }
 
 local function valid_path(path)
-	return type(path) == "string" and path ~= "" and not path:find("\0", 1, true)
+	return type(path) == "string" and path ~= "" and not path:find("%z")
 end
 
 local Native = (function()

@@ -359,7 +359,7 @@ end
 --- @return string|nil bytes
 --- @return string status
 local function regular_read_file(path)
-	if type(path) ~= "string" or path == "" or path:find("\0", 1, true) then return nil, "error" end
+	if type(path) ~= "string" or path == "" or path:find("%z") then return nil, "error" end
 	local called, handle, _, errno = pcall(require("core.fs.engine.regular_file_reader").open, path)
 	if not called or not handle then return nil, called and errno == ENOENT and "absent" or "error" end
 	local read, bytes = pcall(handle.read, handle, "*a")
@@ -387,7 +387,7 @@ end
 --- @return string|nil bytes
 --- @return string status
 local function owned_read_file(path)
-	if type(path) ~= "string" or path == "" or path:find("\0", 1, true) then return nil, "error" end
+	if type(path) ~= "string" or path == "" or path:find("%z") then return nil, "error" end
 	local queried, okay, kind = pcall(Shell.exec_checked,
 		"if test -L " .. Shell.quote(path) .. "; then printf link; else printf ordinary; fi")
 	if not queried or okay ~= true or kind ~= "ordinary" then return nil, "error" end
@@ -641,7 +641,7 @@ function M.publish_owned(owner, receipt, updates, backup_path, files)
 	if not gate then return false end
 	local detached = owned_updates(owner, updates)
 	if not detached or type(backup_path) ~= "string" or backup_path == "" or backup_path == _STORE_PATH
-		or backup_path:find("\0", 1, true) or type(files) ~= "table"
+		or backup_path:find("%z") or type(files) ~= "table"
 		or type(files.write_if_unchanged) ~= "function" or type(files.delete) ~= "function" then return false end
 	return owned_guard(gate, function()
 		local source, document, proof = owned_store_source()

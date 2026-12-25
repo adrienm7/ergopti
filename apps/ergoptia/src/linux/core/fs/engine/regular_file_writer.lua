@@ -144,7 +144,7 @@ end
 --- @return function|nil same_owned Exclusive creation's physical identity check.
 --- @return function|nil release_pin Diagnostic create's retained descriptor close.
 function M.open(path, mode, keep_created_on_failure)
-	if type(path) ~= "string" or path == "" or path:find("\0", 1, true) or (mode ~= "w" and mode ~= "a" and mode ~= "wx") then
+	if type(path) ~= "string" or path == "" or path:find("%z") or (mode ~= "w" and mode ~= "a" and mode ~= "wx") then
 		return nil, "invalid native write path or mode", EINVAL
 	end
 	if mode == "wx" and keep_created_on_failure and diagnostic_close_debt then

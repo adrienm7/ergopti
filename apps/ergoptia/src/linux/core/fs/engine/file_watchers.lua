@@ -301,7 +301,7 @@ end
 --- @return boolean
 local function _burst_has_source(paths)
 	for path in pairs(paths) do
-		if path:match("%.lua$") and not path:find("/tests/", 1, true) then
+		if path:match("%.lua$") and not path:find("/tests/") then
 			for _, root in ipairs(_source_dirs) do
 				if path:sub(1, #root + 1) == root .. "/" then return true end
 			end
@@ -619,7 +619,7 @@ local function _personal_list(path)
 	end
 	local result, seen = {}, {}
 	for _, name in ipairs(entries) do
-		if type(name) ~= "string" or name == "" or name:find("/", 1, true) or seen[name] then
+		if type(name) ~= "string" or name == "" or name:find("/") or seen[name] then
 			return nil, "personal directory enumeration returned an invalid entry"
 		end
 		seen[name] = true

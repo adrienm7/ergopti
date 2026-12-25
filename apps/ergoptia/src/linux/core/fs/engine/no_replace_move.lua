@@ -27,7 +27,7 @@ end
 --- @return string|nil Native failure code; EEXIST permits a new candidate.
 function M.move(source, destination)
 	if type(source) ~= "string" or type(destination) ~= "string"
-		or source:find("\0", 1, true) or destination:find("\0", 1, true) then
+		or source:find("%z") or destination:find("%z") then
 		return false, "EINVAL"
 	end
 	if native_rename then

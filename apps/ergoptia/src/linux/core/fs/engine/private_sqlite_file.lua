@@ -135,7 +135,7 @@ end
 --- @return string|nil failure
 function M.admit(database)
 	if close_debt then return false, "private SQLite descriptor ownership unresolved" end
-	if type(database) ~= "string" or database == "" or database:find("\0", 1, true) then return false, "invalid private SQLite path" end
+	if type(database) ~= "string" or database == "" or database:find("%z") then return false, "invalid private SQLite path" end
 	local Native = native_backend()
 	if not Native then return false, "private SQLite descriptor API unavailable" end
 	-- SQLite resolves existing database file links to their regular target.
