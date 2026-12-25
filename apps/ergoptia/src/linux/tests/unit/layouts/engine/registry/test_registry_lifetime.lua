@@ -81,7 +81,9 @@ local function shutdown()
 			end
 		end
 	end)
+end
 
+local function stopped_changes()
 	helpers.it("ends an operation at the change the stop happened in, whichever it was", function()
 		--- Runs an operation that is stopped inside its nth change of the disk.
 		--- @return boolean reached False when it makes fewer changes.
@@ -399,6 +401,7 @@ local function unusable()
 end
 
 helpers.describe("layout registry lifetime: shutdown", shutdown)
+helpers.describe("layout registry lifetime: a stop inside a change", stopped_changes)
 helpers.describe("layout registry lifetime: what a shutdown ends", shutdown_owners)
 helpers.describe("layout registry lifetime: the operation slot", slot)
 helpers.describe("layout registry lifetime: the next start", next_start)

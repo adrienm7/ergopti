@@ -176,7 +176,10 @@ local function copy_cases(helpers)
 		local result = applied(helpers, Fixture.file({ selects = selects }))
 		helpers.assert_contains(result.text, '<keyMap index="5">' .. maps[0] .. '</keyMap>\n    <keyMap index="6">' .. maps[1] .. "</keyMap>")
 	end)
+end
 
+--- KeyMaps that take their keys from others.
+local function based_cases(helpers)
 	helpers.it("reads a moved cell through nine keyMaps", function()
 		local chain = {}
 		for index = 0, 6 do chain[#chain + 1] = '<keyMap index="' .. index .. '" baseIndex="' .. (index + 1) .. '"/>' end
@@ -287,6 +290,7 @@ function M.register(helpers)
 		moved_cases(helpers)
 		report_cases(helpers)
 		copy_cases(helpers)
+		based_cases(helpers)
 		shared_cases(helpers)
 		refusal_cases(helpers)
 	end)
