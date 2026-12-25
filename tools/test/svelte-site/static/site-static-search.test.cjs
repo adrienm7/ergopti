@@ -366,7 +366,59 @@ async function asksAgainForNextResults() {
 	assert.equal(made.status.textContent, '15 results', 'the failure is no longer said');
 }
 
+/** What an older search does late leaves the newer one's answer alone. */
+async function leavesTheNewerSearchAlone() {
+	// An older search that fails late says nothing.
+	const held = [];
+	const raced = page({
+		search: (query) =>
+			query === 'old' ? new Promise((resolve, reject) => held.push(reject)) : hits(1)
+	});
+	raced.input.value = 'old';
+	await raced.submit();
+	raced.input.value = 'new';
+	await raced.submit();
+	held[0](new Error('late'));
+	await settle();
+	assert.equal(raced.status.textContent, '1 result');
+
+	// The next results of an older search, late, neither change the status nor free
+	// the button of the newer one while its own results are on the way.
+	const waiting = [];
+	const slowPage = (name) => (hit, at) => ({
+		data: () =>
+			at < 10 ? hit.data() : new Promise((resolve) => waiting.push({ name, at, resolve, hit }))
+	});
+	const paged = page({ search: (query) => hits(21).map(slowPage(query)) });
+	const answer = async (name) => {
+		for (const each of waiting.filter((one) => one.name === name)) {
+			waiting.splice(waiting.indexOf(each), 1);
+			each.resolve(await each.hit.data());
+		}
+		await settle();
+	};
+	paged.input.value = 'one';
+	await paged.submit();
+	const older = paged.more.emit('click');
+	await settle();
+	paged.input.value = 'two';
+	await paged.submit();
+	const newer = paged.more.emit('click');
+	await settle();
+	paged.status.textContent = 'failed';
+	await answer('one');
+	await older;
+	assert.equal(paged.status.textContent, 'failed', 'an older search restores no status');
+	const again = paged.more.emit('click');
+	await settle();
+	assert.equal(waiting.length, 10, 'a second press of the newer search asks nothing');
+	await answer('two');
+	await Promise.all([newer, again]);
+	assert.equal(paged.list.children.length, 20);
+}
+
 check(async () => {
+	await leavesTheNewerSearchAlone();
 	await searchesDocumentationAlone();
 	await asksAgainForNextResults();
 	await loadsTheAddressQuery();

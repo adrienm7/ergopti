@@ -154,6 +154,16 @@ async function checksDownloadSizes() {
 	assert.equal(button.children[2].tagName, 'SPAN');
 	assert.equal(button.children[2].className, 'size');
 
+	// A button whose file the release lacks leaves the ones after it their own.
+	const lacking = await downloads(
+		() => ({ ok: true, json: async () => ({ assets }) }),
+		['.deb', '.pkg']
+	);
+	assert.deepEqual(
+		lacking.buttons.map((each) => each.href),
+		['fallback', 'https://dl.test/App.pkg']
+	);
+
 	// A name is matched by its end, not its start.
 	const ends = await downloads(
 		() => ({ ok: true, json: async () => ({ assets: [asset('a.zip.sig', 10)] }) }),

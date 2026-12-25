@@ -25,9 +25,9 @@ function row() {
 }
 
 /** A finder page; `rows` become two tables of its own when it names no file. */
-function page({ source, plain: words_ = false, rows = [], value = '', fetch } = {}) {
+function page({ source, plain: words_ = false, rows = [], value = '', said = '', fetch } = {}) {
 	const field = new Element('input', { value });
-	const status = new Element('p');
+	const status = new Element('p', { text: said });
 	const body = new Element('tbody');
 	const results = new Element('table', { hidden: true, tBodies: [body] });
 	const hints = new Element('ul');
@@ -139,6 +139,30 @@ async function searchesOwnTables() {
 	assert.deepEqual(own.drawn(), [['zz', 'holds ab inside']]);
 }
 
+/** A sharp s stays one letter, and a failure of an older search is not said. */
+async function keepsTheNewerAnswer() {
+	const sharp = page({ rows: [['aß', 'b']] });
+	await sharp.type('ss');
+	assert.equal(sharp.drawn().length, 0);
+
+	const held = [];
+	const slow = page({
+		source: '/all.json',
+		fetch: () => new Promise((resolve, reject) => held.push(reject))
+	});
+	const older = slow.type('a');
+	await slow.type('');
+	slow.status.textContent = 'kept';
+	held[0](new Error('lost'));
+	await older;
+	assert.equal(slow.status.textContent, 'kept');
+
+	// An empty restored field searches nothing: the page stays as it came.
+	const empty = page({ rows: [['ab', 'cd']], said: 'as served' });
+	await settle();
+	assert.equal(empty.status.textContent, 'as served');
+}
+
 /** An answer that a newer search makes stale. */
 async function dropsAStaleAnswer() {
 	// The answer to an older search is dropped.
@@ -241,4 +265,5 @@ check(async () => {
 	await limitsAndRestores();
 	await searchesNamedFile();
 	await dropsAStaleAnswer();
+	await keepsTheNewerAnswer();
 });

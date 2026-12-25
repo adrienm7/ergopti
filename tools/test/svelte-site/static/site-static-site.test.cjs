@@ -396,6 +396,21 @@ async function followsOtherTabs() {
 	assert.deepEqual(back.applied, [{ size: 'large' }]);
 }
 
+/** A choice the browser refused to keep holds while other things are stored. */
+async function keepsARefusedChoice() {
+	const refused = page({ refuse: true });
+	await refused.themes.emit('change', { target: { value: 'dark' } });
+	await refused.window.emit('storage', { key: 'another-tool' });
+	await settle();
+	assert.equal(refused.root.dataset.theme, 'dark');
+
+	// A setting that cannot be kept because its owner is missing is said.
+	const missing = page({ load: false });
+	await missing.form.emit('change');
+	await settle();
+	assert.equal(missing.status.textContent, 'missing');
+}
+
 /** The language list closes as the visitor leaves it. */
 async function closesTheLanguageList() {
 	const made = page();
@@ -430,6 +445,7 @@ async function saysAFailedReturn() {
 }
 
 check(async () => {
+	await keepsARefusedChoice();
 	await closesTheLanguageList();
 	await saysAFailedReturn();
 	await showsTheKeptTheme();
