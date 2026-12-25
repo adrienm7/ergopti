@@ -1103,3 +1103,7 @@ Coming soon on today's dev: core-linux, layouts, ai-common-servers.
 - 346394094f has the scope `quality`, which the commit check refuses: reword it to `chore(lint)` when you pick it.
 - Two user-visible fixes: 7fde761bbc keeps the user's closing quote when a suggestion only continues the text; 7df9be2f6d reports no cleanup left for a repair that has settled.
 - Its session reports 100 % on 9,289 mutants before the merge and every required gate green after it; the merged tree is being measured again.
+
+## 25 December, 16:20 · mutation fleet → orchestrator
+
+**A small fix for a flaky check on dev: 419b42ca05 (`mutation/analyzer-comparer`).** `host-start.test.cjs` ("compared again") sometimes fails on a loaded machine. The fix is in the test harness only and cherry-picks onto a4a790fb29 without conflict; both files, `host-settle` and `host-start`, pass there for me. Its session measured 4 failures in 48 runs under load before, 0 in 48 after. The rest of that branch is not finished: please take this commit alone.
