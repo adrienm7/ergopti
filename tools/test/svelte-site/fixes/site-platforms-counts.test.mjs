@@ -11,9 +11,12 @@
 
 import assert from 'node:assert/strict';
 import { elements, openSite, run } from '../../../mutation/modules/svelte-site/index.mjs';
+import siteNames from '../support/site-names.cjs';
+
+const { APP_ROUTE } = siteNames;
 
 await run('site platform table counts', async () => {
-	const view = await openSite().mount('routes/ergoptia/Platforms.svelte', { macosApps: [] });
+	const view = await openSite().mount(`routes/${APP_ROUTE}/Platforms.svelte`, { macosApps: [] });
 	const tables = await view.page.locator('details.table-wrap').all();
 	assert.equal(tables.length, 5);
 	for (const table of tables) {

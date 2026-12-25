@@ -12,6 +12,9 @@
 
 import assert from 'node:assert/strict';
 import { openSite, run } from '../../../mutation/modules/svelte-site/index.mjs';
+import siteNames from '../support/site-names.cjs';
+
+const { APP_ROUTE } = siteNames;
 
 const MESSAGE =
 	'Bonjour Madame, je vous écris pour par exemple convenir d’un rendez-vous ' +
@@ -20,7 +23,7 @@ const TICK_MS = 130;
 
 await run('site live speed loop', async () => {
 	const view = await openSite().mount(
-		'routes/ergoptia/LiveWpm.svelte',
+		`routes/${APP_ROUTE}/LiveWpm.svelte`,
 		{},
 		{ clock: '2026-01-01T00:00:00Z' }
 	);
