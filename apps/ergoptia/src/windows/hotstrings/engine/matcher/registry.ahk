@@ -290,7 +290,7 @@ _RegisterExtPackTriggers(Path, Label, IndexTarget, SetTarget, SelectedSection :=
 		; them explicitly; here the old single-bracket RESET happened to stand in
 		; for that, so accepting single brackets above means the skip has to become
 		; explicit too — otherwise a [_meta] description would index as a trigger.
-		if (CurrentSection == "_meta" or InStr(CurrentSection, "_meta."))
+		if TomlIsMetaTable(CurrentSection)
 			continue
 
 		if IsSet(AdoptedOwner) && !AdoptedOwner.Enabled(CurrentSection)

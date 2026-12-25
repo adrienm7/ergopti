@@ -35,6 +35,10 @@ local function pipe(state)
 		if state.answer then state.answer(number) end
 		return true
 	end
+	function transport.announce_paste(number, length)
+		state.pastes[#state.pastes + 1] = { number = number, length = length }
+		return not state.pipe_full
+	end
 	function transport.wait(longest_ms)
 		state.waits[#state.waits + 1] = longest_ms
 		state.now = state.now + longest_ms
@@ -59,7 +63,7 @@ end
 --- @param changes table|nil Overrides of the watcher's options; false drops one.
 --- @return table state { watch, now, changes, logs, … }
 function M.new(changes)
-	local state = { now = 5000, sequence = 0, asked = 0, chunks = {}, reads = 0, requests = {}, waits = {}, changes = {},
+	local state = { now = 5000, sequence = 0, asked = 0, chunks = {}, reads = 0, requests = {}, waits = {}, changes = {}, said = {}, pastes = {},
 		closes = 0, cleanups = 0, cancels = 0, spawns = {}, left = 0, restores = 0, pipe_status = "again",
 		started = true, running = true, settled = false, close_answer = true, cleanup_answer = true, restore = { true } }
 	local options = {
@@ -113,12 +117,15 @@ function M.new(changes)
 		state.send("snapshot")
 		assert(state.watch.pump(), "the scripted worker holds its field")
 	end
-	--- How many frames were logged at each level while a body ran.
+	--- How many lines were logged at each level while a body ran; state.said keeps each one whole.
 	function state.logged(body)
 		local counts, fields = {}, {}
 		for _, level in ipairs(LEVELS) do
 			counts[level] = 0
-			fields[#fields + 1] = { Logger, level, function() counts[level] = counts[level] + 1 end }
+			fields[#fields + 1] = { Logger, level, function(tag, wording, ...)
+				counts[level] = counts[level] + 1
+				state.said[#state.said + 1] = level .. " " .. tag .. " " .. string.format(wording, ...)
+			end }
 		end
 		Scope.run({ fields = fields }, body)
 		return counts

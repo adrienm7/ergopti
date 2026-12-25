@@ -158,7 +158,7 @@ async function run({
 			if (
 				kind === 'snapshot' &&
 				identities.get(source) !==
-					'347375967b5425d22a95aab8c8264a746029479bd450d0220b6984d3a20fbfae'
+					'65207190d30fe2cb179e183440f9dabafbbce1724bbc7c236a2b9741583c0693'
 			)
 				throw new Error('Snapshot helper identity refused');
 			if (kind === 'snapshot') args.push(identities.get(source));

@@ -103,6 +103,43 @@ function M.advance(raw, depth, multiline_quote)
 	return depth, multiline_quote, comment_offset
 end
 
+-- A line feed, a carriage return followed by one, and a carriage return alone each
+-- end a line. The last one is no standard TOML, but an old editor or a cut CRLF
+-- leaves one in a file: read as part of its line it lost the setting before it
+-- without a word, and the next save could make that loss final. The readers use the
+-- functions below, the writers split_lines, so a line one edits is a line all see.
+
+--- Spells every line break of a text as a line feed.
+--- @param text string TOML source.
+--- @return string text
+function M.unify_breaks(text)
+	-- Most files hold no carriage return: they are returned as they are.
+	if not text:find("\r") then return text end
+	return (text:gsub("\r\n", "\n"):gsub("\r", "\n"))
+end
+
+--- Gives the line break a writer ends its added lines with.
+--- @param source string The file's text.
+--- @return string eol A carriage return and line feed when the file holds one, else a line feed.
+function M.added_break(source)
+	return source:find("\r\n") and "\r\n" or "\n"
+end
+
+--- Reads the physical lines of a stream that only splits at line feeds.
+--- @param next_line function Iterator giving the text before each line feed.
+--- @return function iterator Gives each physical line, without its line break.
+function M.physical_lines(next_line)
+	local held = {}
+	return function()
+		if #held > 0 then return table.remove(held, 1) end
+		local text = next_line()
+		if not text or not text:find("\r") then return text end
+		-- The stream already took the line feed of a carriage return pair.
+		for line in (M.unify_breaks((text:gsub("\r$", ""))) .. "\n"):gmatch("([^\n]*)\n") do held[#held + 1] = line end
+		return table.remove(held, 1)
+	end
+end
+
 --- Splits source bytes into physical lines, each keeping its exact terminator.
 --- @param source string Complete file content.
 --- @return table lines Array of `{ text, eol }`.

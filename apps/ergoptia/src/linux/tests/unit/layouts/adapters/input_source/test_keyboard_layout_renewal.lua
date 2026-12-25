@@ -123,6 +123,18 @@ local function renewal()
 		end)
 	end)
 
+	helpers.it("answers no lookup made inside a renewal, and finishes it", function()
+		with_revoked({}, function(layout, state)
+			local nested = "not asked"
+			state.on.inverse_receipt_group = function()
+				state.on.inverse_receipt_group = nil
+				nested = layout.resolve("A")
+			end
+			helpers.assert_eq(layout.resolve("A").keycode, 165)
+			helpers.assert_nil(nested)
+		end)
+	end)
+
 	helpers.it("types nothing when a renewal fails, and renews at the next request", function()
 		local cases = {}
 		for _, bad in ipairs(BAD_TABLES) do

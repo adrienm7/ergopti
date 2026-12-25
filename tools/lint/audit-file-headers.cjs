@@ -134,10 +134,15 @@ function auditHeaders(input = {}) {
 	return result;
 }
 
-/** Runs the lint from the command line. */
-function main() {
-	const fix = process.argv.includes('--fix');
-	const { checked, stale, missing } = auditHeaders({ fix });
+/**
+ * Runs the lint from the command line.
+ * @param {string[]} [argv] The command line; only `--fix` is read.
+ * @param {object} [input] As for auditHeaders; this repository by default.
+ * @returns {number} The exit status.
+ */
+function main(argv = process.argv, input = {}) {
+	const fix = argv.includes('--fix');
+	const { checked, stale, missing } = auditHeaders({ ...input, fix });
 	for (const { file, actual, expected } of stale)
 		console.log(
 			`${fix ? 'FIXED' : 'STALE'}  ${file}\n   header: ${actual}\n   expect: ${expected}`
@@ -145,9 +150,9 @@ function main() {
 	for (const { file, line } of missing)
 		console.log(`MISSING ${file}\n   first comment is not a path header: ${line}`);
 	console.log(`Checked ${checked} file(s): ${stale.length} stale, ${missing.length} missing.`);
-	if (missing.length > 0 || (stale.length > 0 && !fix)) process.exitCode = 1;
+	return missing.length > 0 || (stale.length > 0 && !fix) ? 1 : 0;
 }
 
-if (require.main === module) main();
+if (require.main === module) process.exitCode = main();
 
-module.exports = { auditHeaders };
+module.exports = { auditHeaders, main };

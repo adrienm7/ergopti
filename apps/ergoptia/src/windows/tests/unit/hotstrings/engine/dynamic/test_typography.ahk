@@ -19,8 +19,8 @@ _TypographyReplaceTail(Text, Tail, By) {
 }
 
 ; Types a vector as the watcher does and returns the screen. The corpus
-; `_comment` names the three command characters.
-_TypographyReplay(Data, Typed, Changes) {
+; `_comment` names the three command characters. Trace receives « kind|erased|typed » per edit.
+_TypographyReplay(Data, Typed, Changes, Trace := []) {
 	Settings := { Language: "fr", Apostrophe: true, Quotes: true, Spaces: true, Ellipsis: true, Dashes: true }
 	for Name, Value in Changes
 		Settings.%Name% := Value
@@ -45,6 +45,7 @@ _TypographyReplay(Data, Typed, Changes) {
 			Edit := Typography_Typed(Engine, Char, Buffer, Known)
 			Screen .= Char, Buffer .= Char, Last := 0
 			if IsObject(Edit) {
+				Trace.Push(Edit.Kind . "|" . Edit.Erase . "|" . Edit.Insert)
 				AssertEqual(Edit.Erase, SubStr(Screen, -StrLen(Edit.Erase)), "an edit takes away what the screen ends with")
 				Screen := _TypographyReplaceTail(Screen, Edit.Erase, Edit.Insert)
 				Buffer := _TypographyReplaceTail(Buffer, Edit.Erase, Edit.Insert)

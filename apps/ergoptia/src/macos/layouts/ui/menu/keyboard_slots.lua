@@ -266,10 +266,8 @@ local function build_group_rows(group, ctx, disabled, fixed_rows)
 		-- The {1} of the Add row's template: the group's modifiers by name.
 		keyboard_group_add_caption = function() return KbShortcuts.get_keyboard_group_modifiers_label(group) end,
 	}
-	local function add_action()
-		if not getters.keyboard_group_ready() then return false end
-		return add_binding_to(group.prefix, ctx)
-	end
+	-- The renderer refuses a greyed row's action, this one's included.
+	local function add_action() return add_binding_to(group.prefix, ctx) end
 	-- The group's restore and clear: the Shortcuts scope narrowed to its slots.
 	local function apply_scope(mode)
 		if not getters.keyboard_group_ready() or type(ctx.apply_keyboard_group_scope) ~= "function" then

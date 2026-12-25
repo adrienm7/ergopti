@@ -49,6 +49,16 @@ helpers.describe("log transport: the preparation of one tick", function()
 		end)
 	end)
 
+	helpers.it("asks once for an error window text that cannot be read", function()
+		with_transport(nil, function(context)
+			local asked = 0
+			local broken = setmetatable({}, { __tostring = function() asked = asked + 1; error("no text") end })
+			context.transport.enqueue("line", "error").notification = { module_name = broken, message = "m" }
+			tick(context)
+			helpers.assert_eq(asked, 1)
+		end)
+	end)
+
 	helpers.it("asks once for a line whose preparation is refused", function()
 		with_transport(nil, function(context)
 			local asked = 0
@@ -104,6 +114,33 @@ helpers.describe("log transport: a line a full queue refused", function()
 			overflow(context)
 			tick(context)
 			helpers.assert_eq(context.transport.status().last_error:match("^[^\n]*"), "rejected-record callback failed: no window")
+		end)
+	end)
+end)
+
+helpers.describe("log transport: the figures of a new session", function()
+	helpers.it("start from nothing after a stall that shed and refused lines", function()
+		with_transport({ batch_records = 64 }, function(context)
+			local transport, sequence = context.transport, 0
+			for _ = 1, 1024 do transport.enqueue("i", "info") end
+			tick(context)
+			tick(context, 1)
+			helpers.assert_eq(transport.enqueue("d", "debug"), false)
+			for _ = 1025, CAPACITY do transport.enqueue("w", "warn") end
+			for _ = 1, 65 do transport.enqueue("e", "error") end
+			local function figures()
+				local status = transport.status()
+				return { status.rejected_error_fallback_overflow, status.stall_shed_total, status.stalls_recovered }
+			end
+			helpers.assert_eq(figures(), { 1, 1, 0 })
+			while sequence < CAPACITY do
+				sequence = sequence + 64
+				context:ack(sequence)
+				tick(context)
+			end
+			helpers.assert_eq(figures(), { 1, 1, 1 })
+			restart(context, {})
+			helpers.assert_eq(figures(), { 0, 0, 0 })
 		end)
 	end)
 end)

@@ -75,12 +75,13 @@ helpers.describe("vision service: starting", function()
 	end)
 
 	helpers.it("refreshes what works for a caller that waits for nothing", function()
-		Vision.with_service({}, function(service, state)
+		Vision.with_service({}, function(service, state, reported)
 			service.init({ cache_dir = Vision.CACHE })
 			service.refresh_availability()
 			state.answer({ ok = true, capture = { ok = true }, ocr = { ok = false, reason = "no_ocr" } })
 			helpers.assert_eq(service.availability().capture, { ok = true })
 			helpers.assert_eq(service.availability().ocr, { ok = false, reason = "no_ocr" })
+			for _, line in ipairs(reported()) do helpers.assert_eq(line:match("^error"), nil, "nobody is called for it") end
 		end)
 	end)
 

@@ -11,10 +11,7 @@
 const assert = require('node:assert/strict');
 const h = require('./harness.cjs');
 const { open, close, start, pass, ROOT, BUNDLE } = require('./envelope.cjs');
-const { EXPIRY, SOURCE, STABLE_ID, fakeQualification } = require('./fake-qualification.cjs');
-fakeQualification({ owned: null });
-const swift = h.fresh('swift_xctest_evidence.cjs');
-const pac = require(h.diagnostics('managed_http_pac_xctest_evidence.cjs'));
+const pac = h.fresh('managed_http_pac_xctest_evidence.cjs');
 
 const WORKERS = [
 	'testExactURLAndOptionalAbsoluteBudgetRemainSeparateFromReadIdleTimeout',
@@ -45,7 +42,7 @@ const SHAPES = [
 
 /** The passing transcript with both argument observations. */
 const PASSING = (cohort = COHORT) => [...SHAPES, ...h.run(cohort)];
-const judge = (lines, a = 0, b = 0, admission) => pac.evaluate(h.text(lines), a, b, admission);
+const judge = (lines, a = 0, b = 0) => pac.evaluate(h.text(lines), a, b);
 const errors = (lines) => judge(lines).errors;
 const at = (lines, needle) => {
 	const index = lines.findIndex((line) => line.includes(needle));
@@ -54,10 +51,6 @@ const at = (lines, needle) => {
 };
 
 module.exports = {
-	EXPIRY,
-	SOURCE,
-	STABLE_ID,
-	swift,
 	pac,
 	WORKERS,
 	COHORT,

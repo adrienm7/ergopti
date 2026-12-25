@@ -178,6 +178,21 @@ helpers.describe("agent learned thresholds saving (macOS)", function()
 		end)
 	end)
 
+	helpers.it("resumes its recency past the highest one, whichever application holds it", function()
+		-- The stored applications have no order: each one holds it in turn.
+		for _, highest in ipairs({ "Mail", "Notes", "Music" }) do
+			local apps = {}
+			for _, app in ipairs({ "Mail", "Notes", "Music" }) do
+				apps[app] = { used = app == highest and 9 or 4, intents = {} }
+			end
+			with_learning(function(Learning, world)
+				Learning.record(CONFIG, "Safari", "reply", true)
+				Learning.flush()
+				helpers.assert_eq(world.writes[1].value.apps.Safari.used, 10, highest)
+			end, { stored = { apps = apps } })
+		end
+	end)
+
 	helpers.it("has nothing to save before the map was ever used", function()
 		with_learning(function(Learning, world)
 			helpers.assert_eq(Learning.flush(), true)

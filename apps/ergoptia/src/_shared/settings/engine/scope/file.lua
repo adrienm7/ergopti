@@ -35,7 +35,7 @@ function M.new(options)
 	--- Whether the candidate differs from the exact source it was prepared from.
 	--- @return boolean
 	local function changed()
-		if source.status == "absent" then return candidate ~= "" end
+		-- The writer gives an absent source empty content.
 		return candidate ~= source.content
 	end
 
@@ -95,7 +95,7 @@ function M.new(options)
 		if not changed() then return true end
 		local written, detail, retry_cleanup = Writer.publish_if_unchanged(options.path, candidate, files, source)
 		if type(retry_cleanup) == "function" then
-			inverse.publication_cleanup, publication_debt = retry_cleanup, true
+			inverse.publication_cleanup = retry_cleanup
 		end
 		if written ~= true then return false, detail end
 		published = true
@@ -110,21 +110,18 @@ function M.new(options)
 			if Writer.retry_publication_cleanup(backup_receipt) ~= true then return false end
 			backup_receipt = nil
 		end
-		if inverse and inverse.publication_cleanup ~= nil then
-			if FileInverse.settle_publication(inverse) ~= true then return false end
-			published = inverse.restored ~= true
-		end
-		if not published then publication_debt = false; return true end
+		if not published and (inverse == nil or inverse.publication_cleanup == nil) then return true end
+		-- The inverse settles a retained publication before it writes anything.
 		local restored = FileInverse.restore(inverse, files)
-		if restored then published, publication_debt = false, false else publication_debt = true end
+		published, publication_debt = not restored, not restored
 		return restored
 	end
 
 	--- Whether a refused native publication or inverse still owns cleanup.
 	--- @return boolean pending
 	function participant.pending()
-		return publication_debt or backup_receipt ~= nil or (inverse ~= nil and (inverse.publication_cleanup ~= nil
-			or inverse.inverse_receipt ~= nil or inverse.removal_cleanup ~= nil))
+		-- Every receipt the inverse retains comes with a restore it refused.
+		return publication_debt or backup_receipt ~= nil or (inverse ~= nil and inverse.publication_cleanup ~= nil)
 	end
 
 	return participant

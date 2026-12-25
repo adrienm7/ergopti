@@ -22,7 +22,7 @@
  *   node run.cjs modules/<name>.mutation.json
  *       [--file=<repository path or glob>] [--sample=<count>] [--shard=<i>/<n>]
  *       [--workers=<count>] [--budget=<seconds>] [--report=<json>] [--list]
- *       [--quick] (AutoHotkey lane: judge with the likeliest tests only, and once)
+ *       [--quick] (AutoHotkey lane: judge with the likeliest tests only)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -35,6 +35,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { openCache } = require('./cache.cjs');
 const { readConfig } = require('./config.cjs');
 const { LISTERS, openLane } = require('./lanes.cjs');
 const { applyMutant } = require('./mutants.cjs');
@@ -68,27 +69,6 @@ function parseArguments(argv) {
 	}
 	if (!options.config) throw new Error('name a <name>.mutation.json file');
 	return options;
-}
-
-/** The verdicts of earlier runs: one append-only file per configuration. */
-function openCache(name) {
-	fs.mkdirSync(CACHE_DIR, { recursive: true });
-	const file = path.join(CACHE_DIR, `${digest(name).slice(0, 16)}.jsonl`);
-	const entries = new Map();
-	if (fs.existsSync(file))
-		for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-			// A killed run can leave its last line unfinished.
-			if (!line.endsWith('}')) continue;
-			const { key, value } = JSON.parse(line);
-			entries.set(key, value);
-		}
-	return {
-		get: (key) => entries.get(key),
-		set(key, value) {
-			entries.set(key, value);
-			fs.appendFileSync(file, `${JSON.stringify({ key, value })}\n`);
-		}
-	};
 }
 
 /** Runs a job per item over the workers. */
@@ -161,20 +141,26 @@ async function judge(lane, { mutant, tests }, worker, root) {
 
 /**
  * Judges what the lane can judge many at a time, and returns the mutants left.
- * A survivor is judged again alone, unless the run is a quick one: such a
- * verdict can only be too severe, so it is reported but never kept.
+ * A survivor is judged again alone: what a process computes once, such as a
+ * table, was computed before the batch turned the mutant on. A quick run keeps
+ * to its likeliest tests there: such a verdict can only be too severe, so it is
+ * reported but never kept.
  */
-async function settle(name, lane, todo, { cache, deadline, quick }) {
+async function settle(name, lane, todo, { cache, deadline }) {
 	if (!lane.settle) return todo;
 	const settled = new Set();
 	let told = Date.now();
 	const record = (job, state) => {
 		const { mutant, id, tests } = job;
-		if (state === 'survived' && !quick) return;
+		if (state === 'survived') return;
 		settled.add(job);
 		Object.assign(mutant, { state, tests });
 		if (state === 'killed')
-			cache.set(id, { state, tests: tests.map((file) => [file, lane.hashOf(file)]) });
+			cache.judged(
+				id,
+				state,
+				tests.map((file) => [file, lane.hashOf(file)])
+			);
 		if (Date.now() - told > PROGRESS_MS) {
 			told = Date.now();
 			console.log(`  ${name}: ${settled.size} of ${todo.length} mutants settled in batches`);
@@ -204,7 +190,11 @@ async function runLane(name, lane, mutants, context) {
 			Object.assign(mutant, { state, tests });
 			// The other tests can still kill what a quick look let live.
 			if (!quick || state !== 'survived')
-				cache.set(id, { state, tests: tests.map((file) => [file, lane.hashOf(file)]) });
+				cache.judged(
+					id,
+					state,
+					tests.map((file) => [file, lane.hashOf(file)])
+				);
 			done += 1;
 		}
 		if (Date.now() - told > PROGRESS_MS) {
@@ -310,7 +300,7 @@ function laneOptions(name, { config, files, mutants, options, sandboxes, cache, 
 		mutated: [...new Set(chosen.map(({ file }) => file))],
 		ceiling: options['check-ceiling'],
 		// What a check executes is the same whichever configuration asks.
-		coverage: name === 'node' ? openCache('node-coverage') : undefined
+		coverage: name === 'node' ? openCache(CACHE_DIR, 'node-coverage') : undefined
 	};
 }
 
@@ -329,7 +319,7 @@ async function main() {
 		process.exit(130);
 	};
 	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, interrupt);
-	const cache = openCache(config.file);
+	const cache = openCache(CACHE_DIR, config.file);
 	const each = pool(options.workers);
 	const context = {
 		cache,

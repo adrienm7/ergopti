@@ -35,7 +35,7 @@ local function register_tokens(helpers)
 		helpers.it("(toml-codec-encode) keeps the token of an unchanged number, and only then", function()
 			local cases = {
 				{ "1e2", 100.0, "1e2" }, { "1e2", 101, "101" }, { "0x10", 16, "0x10" }, { "+5", 5, "+5" },
-				{ "-nan", NAN, "-nan" }, { "nan", 5, "5" }, { "5", NAN, "nan" }, { "+inf", math.huge, "+inf" },
+				{ "-nan", NAN, "-nan" }, { "nan", 5, "5" }, { "nan", 1.5, "1.5" }, { "5", NAN, "nan" }, { "1.5", NAN, "nan" }, { "+inf", math.huge, "+inf" },
 				{ "inf", math.huge, "inf" }, { "inf", -math.huge, "-inf" },
 				{ "0.0", 0.0, "0.0" }, { "0", 0, "0" }, { "0e0", 0.0, "0e0" }, { "-0.0", NEGATIVE_ZERO, "-0.0" },
 				{ "0.0", NEGATIVE_ZERO, "-0.0" }, { "0", NEGATIVE_ZERO, "-0.0" }, { "-0.0", 0.0, "0.0" },

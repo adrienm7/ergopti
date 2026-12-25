@@ -23,9 +23,11 @@
 # Every entry is copied through the [scrub] rules below before it is archived,
 # the runtime port of tools/dev/field-log-scrub.py: the user's typed text
 # (expansions, prompts, model text, selections, typed characters) never leaves
-# the machine. Each rule finds `marker` in a line (a plain substring), then
-# `cut` from the end of the marker ("" cuts right after it), keeps the line up
-# to the end of the cut and appends `withheld`. A rewritten line withholds the
+# the machine. The rule whose `marker` (a plain substring) comes first in a line
+# applies, whatever the order below: a crash report keeps several records on one
+# line. Its `cut` is found from the end of the marker ("" cuts right after it),
+# unless another marker lies before it; the line is kept up to the end of the
+# cut, else of the marker, and `withheld` is appended. A rewritten line withholds the
 # continuation lines of its record too (a line that does not start with a
 # timestamp or a "=====" banner), because a multi-line body has no timestamp
 # of its own. Unlike the field report, a bundled trigger is withheld as well:

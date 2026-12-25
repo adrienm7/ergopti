@@ -115,9 +115,10 @@ _TGOR_RealBorderHandles() {
 	AssertEqual(Bitmap, DllCall("Gdi32\GetCurrentObject", "Ptr", Memory, "UInt", 7, "Ptr"), "the bitmap is selected")
 	AssertEqual(Bitmap, Native.SelectObject(Memory, Old), "the previous selection is answered")
 	AssertTrue(Native.DeleteObject(Bitmap) == true)
-	AssertEqual(0, DllCall("Gdi32\GetObjectType", "Ptr", Bitmap, "UInt"), "the bitmap is gone")
+	; Asked for its description, not its type: Windows reads the type in the handle itself.
+	AssertEqual(0, DllCall("Gdi32\GetObjectW", "Ptr", Bitmap, "Int", 0, "Ptr", 0, "Int"), "the bitmap is gone")
 	AssertTrue(Native.DeleteDC(Memory) == true)
-	AssertEqual(0, DllCall("Gdi32\GetObjectType", "Ptr", Memory, "UInt"), "the memory DC is gone")
+	AssertEqual(0, DllCall("Gdi32\GetCurrentObject", "Ptr", Memory, "UInt", 7, "Ptr"), "the memory DC is gone")
 	AssertTrue(Native.ReleaseScreenDC(Screen) == true)
 	AssertTrue(Native.DeleteObject(0) == false, "a refusal is false")
 	AssertTrue(Native.DeleteDC(0) == false)
