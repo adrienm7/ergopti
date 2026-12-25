@@ -1,0 +1,23 @@
+[
+	{
+		"file": "apps/site/src/web/lib/compare/figures.js",
+		"source": "const firstWins = first.value > second.value === (first.better === 'higher');",
+		"mutator": "EqualityOperator",
+		"replacement": "first.value >= second.value",
+		"reason": "Two equal values have a gap of 0, which is within 2 % of a base that is never negative (100 for a score, a count, share or distance for a measure), so the function has already returned LEVEL."
+	},
+	{
+		"file": "apps/site/src/web/lib/compare/figures.js",
+		"source": "return pair[first > second ? 0 : 1].slug;",
+		"mutator": "EqualityOperator",
+		"replacement": "first >= second",
+		"reason": "Equal mean scores have a gap of 0 and return LEVEL on the line above."
+	},
+	{
+		"file": "apps/site/src/web/lib/i18n/core.js",
+		"source": "if (!numbers.has(id)) numbers.set(id, new Intl.NumberFormat(locale, options));",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "The cache only saves building an identical formatter: the same locale and options print the same text."
+	}
+]
