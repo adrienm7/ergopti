@@ -509,14 +509,12 @@ end
 --- Splits a slash-separated path into its root and ordered components.
 --- Dot segments are deliberately preserved until preceding symlinks resolve.
 --- @param path string Filesystem path.
---- @return string root Empty, `/`, or a Windows drive root used by tests.
+--- @return string root Empty or `/`.
 --- @return table components Ordered path components.
 local function split_path(path)
-	local drive = path:match("^(%a:)/")
-	local root = drive and (drive .. "/") or (path:sub(1, 1) == "/" and "/" or "")
-	local body = drive and path:sub(4) or path
+	local root = path:sub(1, 1) == "/" and "/" or ""
 	local components = {}
-	for component in body:gmatch("[^/]+") do components[#components + 1] = component end
+	for component in path:gmatch("[^/]+") do components[#components + 1] = component end
 	return root, components
 end
 
@@ -1776,6 +1774,7 @@ local function private_publication_receipt(path, resolved, chain, expected, cand
 		__newindex = function() error("native publication capabilities are immutable", 2) end,
 		__metatable = false,
 	})
+	-- A receipt exists only for an owner of its diagnostics, who hears the category.
 	local report = OperationReporter.new(on_error, Logger, LOG)
 	function methods.matches_source()
 		if revalidate_write_path(path, resolved, chain) ~= true then return false end
@@ -1792,9 +1791,9 @@ local function private_publication_receipt(path, resolved, chain, expected, cand
 		if receipt.is_settled() then return true end
 		if receipt.matches_source() ~= true then return false end
 		if owner.lock == nil then
-			local acquired, detail = acquire_cooperative_write_lock(resolved)
+			local acquired = acquire_cooperative_write_lock(resolved)
 			if not acquired then
-				report("cleanup", "error", "Private publication cleanup lock refused: %s.", tostring(detail))
+				report("cleanup")
 				return false
 			end
 			owner.lock = acquired
@@ -1805,9 +1804,7 @@ local function private_publication_receipt(path, resolved, chain, expected, cand
 		end
 		local released, detail = release_cooperative_write_lock(owner.lock)
 		if released then owner.lock = nil end
-		if not released or detail ~= nil then
-			report("cleanup", released and "warn" or "error", "Private publication release refused: %s.", tostring(detail))
-		end
+		if not released or detail ~= nil then report("cleanup") end
 		return receipt.is_settled()
 	end
 	owner.matches_source = methods.matches_source
@@ -2017,7 +2014,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 			source_identity = capture_identity(destination_attributes, resolved_path)
 			prior_identity = source_identity -- Original locked preimage, never reacquired after mutation.
 			if source_identity == nil then
-				report("publication", "error", "write(): private source identity is unavailable.")
+				report("publication")
 				return false, "private source identity is unavailable"
 			end
 		end
@@ -2218,7 +2215,7 @@ local function write_atomic(path, content, expected_source, on_error, admission,
 		end
 		local _, cleanup_err = cleanup_staging_if_safe("successful publication")
 		if private and revalidate_read_identity(source_identity, content) ~= true then
-			report("publication", "error", "write(): private published file identity changed.")
+			report("publication")
 			return false, "private published file identity changed"
 		end
 		return true, cleanup_err
