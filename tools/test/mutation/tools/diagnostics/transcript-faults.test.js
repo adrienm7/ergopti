@@ -57,3 +57,19 @@ for (const [file, suites] of Object.entries(JUDGES)) {
 		for (const [fault, lines] of faults(passing)) assert.equal(complete(lines), false, fault);
 	});
 }
+
+// The inventory is judged on its own, whatever else the frames already broke.
+test('item 36 calls a transcript with a wrong case inventory incomplete', () => {
+	const module = require(h.diagnostics('item36_xctest_evidence.cjs'));
+	const broken = new Map(faults(h.run(module.METHODS)));
+	for (const fault of [
+		'a suite never opened',
+		'a foreign case started',
+		'a foreign case ended',
+		'an end naming a foreign case'
+	])
+		assert.ok(
+			module.evaluate(h.text(broken.get(fault)), 0, 0).errors.includes('incomplete'),
+			fault
+		);
+});
