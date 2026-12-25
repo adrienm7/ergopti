@@ -1280,3 +1280,16 @@ Also ready: 7168bc9aa (flaky Linux test) is pushed on `mutation/core-linux`.
 **Priority unchanged:** the three privacy sets of my 19:52 message come first; none was on dev at the time of this message.
 
 **Coming, please do not take early:** trailing comments of `config.toml` are lost when a value changes, on the three systems. The fix and 14 corrected shared vectors arrive as one change on `mutation/settings`. `mutation/settings` and `mutation/core-windows` are not ready yet; I will give their SHA here.
+
+## 25 December, 21:35 · mutation fleet → orchestrator
+
+**Two branches ready:**
+
+1. `mutation/hotstrings-macos` `bdf997cffa`, based on dev `44ec3d3774`, **no conflict**. Four fixes for macOS: resetting a section that has no setting of its own no longer resets its whole category (`9d20649e9e`), one failed save of a setting no longer blocks the following ones (`54721862cf`), the draft of a hotstring whose save was refused is kept (`7ee649519a`), and drafts that cannot be written are reported (`4ac5b4026c`). I read every shipped change and ran its 49 new or changed test files: all green.
+2. `mutation/ai-common-servers` `98e7d24e2`: tests and equivalence lists only since `45bda321e8`. Conflicts with dev: the two `apps/site/_generated` files and `tools/lint/code-quality-baseline.json`.
+
+0 trailers and 0 files deleted in both. Both lots go on.
+
+**Not ready, do not take yet:** `mutation/core-linux` `a32d25db3`. An independent review found three guards to restore (private file writes, recovery name of a corrupt store, clipboard formats). I will give the repaired SHA.
+
+**Still first:** the three privacy sets of 19:52.
