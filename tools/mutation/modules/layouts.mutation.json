@@ -30,6 +30,27 @@
 	],
 	"equivalents": [
 		{
+			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
+			"source": "math.ceil(Timings.ms(\"adapters\", \"wayland_keymap_dump_timeout_ms\") / 1000))",
+			"original": "1000",
+			"replacement": "1001",
+			"reason": "The declared wait is 3000 ms, which either divisor rounds up to the 3 whole seconds the command takes."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
+			"source": "local _refresh_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is only compared for equality with an earlier value of itself."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
+			"source": "if _cohort ~= cohort or _table ~= cohort.built then return refuse() end",
+			"original": "refuse()",
+			"replacement": "nil",
+			"reason": "The cohort was just replaced, so no later reader reaches this one to see it marked revoked."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
 			"source": "local number_row_receipts = setmetatable({}, { __mode = \"k\" })",
 			"original": "\"k\"",
@@ -926,6 +947,20 @@
 			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/change.lua",
+			"source": "assert(type(state) == \"table\" and type(id) == \"string\" and id ~= \"\", \"a layout change needs the daemon state and an id\")",
+			"original": "\"a layout change needs the daemon state and an id\"",
+			"replacement": "\"\"",
+			"reason": "The text of an assertion only a mistaken caller meets; that it raises is asserted."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/change.lua",
+			"source": "if type(state.reload_layout_extensions) ~= \"function\" then",
+			"original": "type(state.reload_layout_extensions) ~= \"function\"",
+			"replacement": "false",
+			"reason": "The protected call of a missing function fails too, and gives the same refusal and one error line, worded otherwise."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/ui/layout_manager/tray_actions.lua",
 			"source": "local LOG = \"layouts.ui.layout_manager.tray_actions\"",
 			"original": "\"layouts.ui.layout_manager.tray_actions\"",
@@ -945,6 +980,13 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "The expression is only an argument of the warning's text; it changes log wording and nothing else."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/tray_actions.lua",
+			"source": "info = type(info) == \"table\" and info or {}",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "Without its details the refusal still offers the same actions: they are only read into a log line."
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/ui/menu/active_layout_rows.lua",
