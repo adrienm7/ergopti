@@ -171,11 +171,17 @@ class AhkLane {
 		return [...names].every((name) => now.has(name)) ? 'survived' : 'lost';
 	}
 
+	/** The runs of a mutant judged alone: a quick look keeps to the likeliest tests. */
+	stages(mutant) {
+		if (!this.quick) return this.reaching(mutant).flatMap(stagesOf);
+		return [this.batches.likeliest(mutant)].filter((stage) => stage.length > 0);
+	}
+
 	/** Gives one mutant its own processes, stage by stage until one kills it. */
 	async judgeMutant(worker, mutant, tests) {
 		const write = (text) => this.tree.write(worker, mutant.paths, text);
 		let state = 'survived';
-		for (const stage of this.reaching(mutant).flatMap(stagesOf)) {
+		for (const stage of this.stages(mutant)) {
 			const expected = await this.baseline(worker, stage);
 			write(applyMutant(mutant.source, mutant));
 			try {
@@ -196,7 +202,7 @@ class AhkLane {
 }
 
 /** Prepares the lane: opens one desktop per worker and measures the coverage. */
-async function openAhkLane({ tests, files, mutated, roots, cache, each }) {
+async function openAhkLane({ tests, files, mutated, roots, cache, each, quick }) {
 	const suite = path.posix.join(rel('ergoptia.windows'), 'tests');
 	const chosen = files.filter(
 		(file) =>
@@ -223,7 +229,7 @@ async function openAhkLane({ tests, files, mutated, roots, cache, each }) {
 	const folders = [rel('ergoptia.windows'), rel('ergoptia.shared')];
 	const watched = files.filter((file) => folders.some((folder) => file.startsWith(`${folder}/`)));
 	const tree = new TreeGuard(REPO_ROOT, roots, watched);
-	return new AhkLane({ ...parts, sources, coverage, tree });
+	return new AhkLane({ ...parts, sources, coverage, tree, quick });
 }
 
 module.exports = { openAhkLane, stagesOf };
