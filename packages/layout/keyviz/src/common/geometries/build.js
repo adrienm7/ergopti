@@ -149,7 +149,11 @@ export function rotated(keys, r, rx, ry) {
 	return keys.map((key) => ({ ...key, r, rx, ry }));
 }
 
-/** Freezes a geometry and every key in it. */
+/**
+ * Freezes a geometry and every key in it.
+ * @param {import('../geometry.js').Geometry} geometry
+ * @returns {Readonly<import('../geometry.js').Geometry>}
+ */
 export function freezeGeometry(geometry) {
 	for (const key of geometry.keys) {
 		if (key.bottom) Object.freeze(key.bottom);

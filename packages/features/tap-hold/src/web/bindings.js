@@ -278,7 +278,7 @@ function compileBinding(id, binding, context) {
 /**
  * Compiles the bindings as the Linux engine's M.new does.
  * @param {Record<string, import('./engine.js').Binding>} bindings Catalogue id -> binding.
- * @param {Readonly<Record<string, any>>} defaults The generated data.
+ * @param {import('../../_generated/web/tap_hold_data.js').TapHoldData} defaults The generated data.
  * @param {ReadonlySet<string>} catalogIds Every catalogue id the engine handles.
  * @param {boolean} knowsLayout Whether keyText, planText and oneShotResult are given.
  * @returns {Map<string, object>} Catalogue id -> compiled key, the keys left alone absent.

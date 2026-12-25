@@ -54,7 +54,7 @@ class ProxyAuthRelay:
                 or type(exits["refused"]) is not int
                 or type(exits["invalid_arguments"]) is not int
             ):
-                raise RelayPolicyError("contract")
+                raise ValueError
             self.refusals = frozenset(refusals)
             self.relay_user = contract["relay_user"]
             # The Kerberos variables a relay owner hands to a relay started
@@ -70,9 +70,9 @@ class ProxyAuthRelay:
                 or type(self.max_sign_in_value_bytes) is not int
                 or self.max_sign_in_value_bytes <= 0
             ):
-                raise RelayPolicyError("contract")
+                raise ValueError
             if type(self.relay_user) is not str or re.fullmatch(r"[a-z]+", self.relay_user) is None:
-                raise RelayPolicyError("contract")
+                raise ValueError
             self.schemes = frozenset(contract["schemes"])
             self.statuses = frozenset(contract["probe_statuses"])
             self.exits = dict(exits)
@@ -151,10 +151,10 @@ class ProxyAuthRelay:
         refused = ("refused", UNAVAILABLE)
         if type(exit_code) is not int or type(stdout) is not str:
             return refused
-        match = re.fullmatch(r'(\{"schema":1,"status":"([a-z_]+)"(.*)\})\r?\n?', stdout, re.DOTALL)
-        if match is None or match.group(2) not in self.statuses or "\n" in match.group(1):
+        match = re.fullmatch(r'\{"schema":1,"status":"([a-z_]+)"(.*)\}\r?\n?', stdout)
+        if match is None or match.group(1) not in self.statuses:
             return refused
-        status, rest = match.group(2), match.group(3)
+        status, rest = match.group(1), match.group(2)
         if status == "refused":
             reason = re.fullmatch(r',"reason":"([a-z_]+)"', rest)
             if exit_code not in (self.exits["refused"], self.exits["invalid_arguments"]):

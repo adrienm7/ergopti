@@ -112,7 +112,7 @@ end
 local function report_test(dialogs, name, ok, detail, elapsed_ms, report)
 	if ok then
 		local reply = tostring(detail or "")
-		if #reply > TEST_REPLY_PREVIEW then reply = reply:sub(1, TEST_REPLY_PREVIEW) .. "..." end
+		if #reply > TEST_REPLY_PREVIEW then reply = TextUtils.utf8_byte_prefix(reply, TEST_REPLY_PREVIEW) .. "..." end
 		dialogs.info(tr("menu.llm.api_test_ok_title"),
 			fill(tr("menu.llm.api_test_ok_body"), { name, math.floor(elapsed_ms or 0), reply }))
 		return

@@ -1,7 +1,7 @@
 ﻿; tests/unit/metrics/engine/journal/test_ingest_encryption_retry.ahk
 
 ; ==============================================================================
-; MODULE: Journal Encryption Retry Integration Tests
+; MODULE: Journal Refusal Retry Integration Tests
 ; DESCRIPTION: Exercise real journal ingestion without installing input hooks.
 ; ==============================================================================
 
@@ -9,12 +9,8 @@
 #Include ../../../../../metrics/engine/journal/ingest.ahk
 #Include ../../../../../metrics/engine/journal/rollover.ahk
 _KIER_EncryptionRetry(Mode) {
-	global KL_ENC_Enabled, KL_ENC_KeyBuffer, KL_ENC_DerivationFailed
-	global KL_ENC_MachineIdOverride, KL_ENC_MachineIdOverrideActive
-	Cipher := [KL_ENC_Enabled, KL_ENC_KeyBuffer, KL_ENC_DerivationFailed,
-		KL_ENC_MachineIdOverride, KL_ENC_MachineIdOverrideActive]
 	Names := ["initialized", "_shutting_down", "today_log_path", "today_log_offset",
-		"today_log_date", "state_json_path", "data_sql_path", "_today_fh",
+		"today_log_date", "state_json_path", "data_sql_path", "by_device_dir", "_today_fh",
 		"_today_fh_date", "_pending_entries", "next_event_id"]
 	Saved := Map()
 	for Name in Names
@@ -23,7 +19,7 @@ _KIER_EncryptionRetry(Mode) {
 	Windows := KLWV.windows
 	Root := _FSWL_Path() . "-ingest"
 	Db := 0
-	StateLock := 0
+	StateLock := 0, MarkerLock := 0
 	OwnsRoot := false
 	OwnsJournal := false
 	try {
@@ -37,6 +33,7 @@ _KIER_EncryptionRetry(Mode) {
 		Keystats.today_log_date := KL_Today()
 		Keystats.state_json_path := Root . "\state.json"
 		Keystats.data_sql_path := Root . "\data.sql"
+		Keystats.by_device_dir := Root . "\"
 		Keystats._today_fh := unset
 		OwnsJournal := true
 		Keystats._today_fh_date := ""
@@ -54,14 +51,23 @@ _KIER_EncryptionRetry(Mode) {
 		FileAppend("-- prior`n", Keystats.data_sql_path, "UTF-8-RAW")
 		AssertTrue(KL_SaveState())
 		StateBefore := FileRead(Keystats.state_json_path, "UTF-8")
-		KL_Enc_SetMachineIdOverride(Mode = "state" ? "00000000-0000-0000-0000-000000000001" : "")
-		KL_Enc_SetEnabled(true)
-		if Mode = "state"
+		if Mode = "state" {
+			OpenVault_Attach()
 			StateLock := FileOpen(Keystats.state_json_path, "r-wd")
+		} else {
+			; No vault is open: the row goes in in clear, once the marker that claims a
+			; sealed ledger is gone
+			FileAppend("vault:0123456789abcdef", KL_Mig_MarkerPath(), "UTF-8")
+			MarkerLock := FileOpen(KL_Mig_MarkerPath(), "r-wd")
+		}
 		Refused := KL_IngestOnce(true, true)
 		if IsObject(StateLock) {
 			StateLock.Close()
 			StateLock := 0
+		}
+		if IsObject(MarkerLock) {
+			MarkerLock.Close()
+			MarkerLock := 0
 		}
 		AssertFalse(Refused["ok"], "publication refusal must not acknowledge the consumed journal")
 		AssertEqual(0, Keystats.today_log_offset)
@@ -72,39 +78,23 @@ _KIER_EncryptionRetry(Mode) {
 				"the refusal must occur after the SQL append")
 		} else {
 			AssertEqual("-- prior`n", FileRead(Keystats.data_sql_path, "UTF-8"),
-				"a mixed batch must not partially publish its unencrypted sibling")
+				"a mixed batch must not partially publish its other row")
 		}
 		JournalBeforeRetry := FileRead(Keystats.today_log_path, "UTF-8")
 		JournalRead := _KL_JournalReadLines(Keystats.today_log_path, 0, 10, KL_JsonDecode)
-		if Mode = "pending" {
-			; The journal seals typed text with the same key as data.sql
-			; (KL_JournalSealEntry): a RAM-only typing row that cannot be sealed is
-			; never written there in plaintext, so it stays queued in RAM instead.
-			AssertEqual("today_log_append_failed", Refused["reason"],
-				"the unsealable pending row refuses its journal append")
-			AssertEqual(0, JournalRead["entries"].Length, "no plaintext typing row reaches the journal")
-			AssertEqual(1, Keystats._pending_entries.Length, "the refused RAM-only row stays queued for the retry")
-		} else {
-			AssertEqual(Mode = "mixed" ? 2 : 1, JournalRead["entries"].Length,
-				"the synthetic journal must retain every refused event: " . JournalBeforeRetry
-				. " (refusal=" . Refused.Get("reason", "") . ", requeued=" . Keystats._pending_entries.Length . ")")
-			AssertEqual(0, Keystats._pending_entries.Length,
-				"durably journaled rows must not also be requeued")
-		}
-		KL_Enc_SetMachineIdOverride("00000000-0000-0000-0000-000000000001")
+		AssertEqual(Mode = "mixed" ? 2 : 1, JournalRead["entries"].Length,
+			"the synthetic journal must retain every refused event: " . JournalBeforeRetry
+			. " (refusal=" . Refused.Get("reason", "") . ", requeued=" . Keystats._pending_entries.Length . ")")
+		AssertEqual(0, Keystats._pending_entries.Length,
+			"durably journaled rows must not also be requeued")
 		Accepted := KL_IngestOnce(true, true)
 		AssertTrue(Accepted["ok"])
 		AssertEqual(FileGetSize(Keystats.today_log_path), Keystats.today_log_offset)
-		if Mode = "pending" {
-			Journal := FileRead(Keystats.today_log_path, "UTF-8")
-			AssertEqual(1, _KL_JournalReadLines(Keystats.today_log_path, 0, 10, KL_JsonDecode)["entries"].Length,
-				"the retry journals the queued row once")
-			Assert(!InStr(Journal, Entry["text"]), "the retried journal row is sealed, never plaintext")
-			AssertEqual(0, Keystats._pending_entries.Length, "the journaled row leaves the RAM queue")
-		} else
-			AssertEqual(JournalBeforeRetry, FileRead(Keystats.today_log_path, "UTF-8"))
+		AssertEqual(JournalBeforeRetry, FileRead(Keystats.today_log_path, "UTF-8"))
 		Sql := FileRead(Keystats.data_sql_path, "UTF-8")
-		Assert(!InStr(Sql, Entry["text"]), "successful retry must still encrypt typing text")
+		AssertEqual(Mode = "state", !InStr(Sql, Entry["text"]), "an open vault seals the row, a closed one loses none")
+		if Mode != "state"
+			AssertEqual("", KL_Mig_ReadMarker(), "nothing claims a sealed ledger any more (vault-always)")
 		Db := _WJFM_OpenMemory()
 		AssertTrue(KLR_LoadSchema(Db))
 		AssertTrue(SQLite_Exec(Db, Sql))
@@ -119,6 +109,8 @@ _KIER_EncryptionRetry(Mode) {
 	} finally {
 		if IsObject(StateLock)
 			StateLock.Close()
+		if IsObject(MarkerLock)
+			MarkerLock.Close()
 		if Db
 			SQLite_Close(Db)
 		if OwnsJournal && Keystats.HasOwnProp("_today_fh") && IsObject(Keystats._today_fh)
@@ -130,18 +122,14 @@ _KIER_EncryptionRetry(Mode) {
 				Keystats.DeleteProp(Name)
 		}
 		KLWV.windows := Windows
-		KL_ENC_Enabled := Cipher[1]
-		KL_ENC_KeyBuffer := Cipher[2]
-		KL_ENC_DerivationFailed := Cipher[3]
-		KL_ENC_MachineIdOverride := Cipher[4]
-		KL_ENC_MachineIdOverrideActive := Cipher[5]
+		OpenVault_Detach()
 		if OwnsRoot && DirExist(Root)
 			DirDelete(Root, true)
 	}
 }
 
 for Mode in ["disk", "mixed", "pending"]
-	Test("Keystats ingestion: encryption retry " . Mode . " (ingest-encryption-retry)",
+	Test("Keystats ingestion: marker refusal retry " . Mode . " (ingest-encryption-retry)",
 		_KIER_EncryptionRetry.Bind(Mode))
 
 ; The harness writes state directly. This tests ingestion's failure transaction,

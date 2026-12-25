@@ -39,6 +39,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from application_logs import read_logs  # noqa: E402
 from local_github import HOSTS, NEW_TAG, NEW_VERSION, command, prepare_github, serve  # noqa: E402
 from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
@@ -156,10 +157,9 @@ def config_folder(environment, root):
     return Path(environment["XDG_CONFIG_HOME"]) / Path(logs).parts[0]
 
 
-def read_logs(environment):
+def daemon_logs(environment):
     """Return everything the daemon logged for this user."""
-    logs = Path(environment["XDG_STATE_HOME"]).rglob("*.log")
-    return "\n".join(log.read_text(encoding="utf-8", errors="replace") for log in logs)
+    return read_logs(environment["XDG_STATE_HOME"])
 
 
 def update(archive, home):
@@ -190,11 +190,11 @@ def update(archive, home):
     )  # fmt: skip
     marker = f"daemon starting (version {NEW_VERSION},"
     deadline = time.monotonic() + (START_SECONDS if result.exists() else 0)
-    while marker not in read_logs(environment) and time.monotonic() < deadline:
+    while marker not in daemon_logs(environment) and time.monotonic() < deadline:
         time.sleep(0.5)
     # The daemon stops by itself on a machine without a keyboard, a moment later.
     time.sleep(3)
-    logs = read_logs(environment)
+    logs = daemon_logs(environment)
     version = re.search(r"^version=(.+)$", (root / STAMP).read_text(encoding="utf-8"), re.M)
     kept = config_folder(environment, root) / PERSONAL_FILE
     return {
@@ -251,7 +251,7 @@ def one(archive, home):
     for reason in reasons:
         print(f"  FAIL {reason}", flush=True)
     if reasons:
-        print("\n".join(read_logs(user_environment(home)).splitlines()[-LOG_LINES:]), flush=True)
+        print("\n".join(daemon_logs(user_environment(home)).splitlines()[-LOG_LINES:]), flush=True)
     if not reasons:
         print(f"  ok   updated to {NEW_VERSION} and restarted", flush=True)
     return 1 if reasons else 0

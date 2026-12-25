@@ -406,6 +406,10 @@ local function _build_tap_holds(ctx)
 		require("layouts.ui.layout_manager.bridge").open_editor_window(ctx.webview, { nav = true })
 	end
 
+	render_ctx.commands[require("settings.engine.keys").COMMAND.HOME_ROW_OPEN] = function()
+		return require("core.ui.ui.webview_manager").open_app("home_row")
+	end
+
 	render_ctx.commands[require("settings.engine.keys").COMMAND.KEYBOARDS_EDITOR_OPEN] = function()
 		return require("core.ui.ui.webview_manager").open_app("keyboards_editor")
 	end

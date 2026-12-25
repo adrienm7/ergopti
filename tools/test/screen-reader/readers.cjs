@@ -140,7 +140,9 @@ async function readTopUnfocused(page, transcript, { name, leaveField, toTop }) {
  * @param {object} reader - nvda, orca or voiceOver from @guidepup/guidepup.
  * @param {ReturnType<typeof createTranscript>} transcript
  * @param {{toContent(page): Promise<void>, landmarks: boolean, liveUnheard?: boolean,
- *   recorder?: ReturnType<typeof pollSpeech>}} hooks - recorder: the speech
+ *   recorder?: ReturnType<typeof pollSpeech>,
+ *   headingAsked?: function(string[], function): Promise<string[]>}} hooks -
+ *   headingAsked: completes what a heading move said; recorder: the speech
  *   poll of a reader with no speech event, run from start to stop;
  *   liveUnheard: its transcript may hold no live-region announcement, which
  *   the walk's calibration then measures instead of failing.
@@ -180,7 +182,10 @@ function transcribedReader(name, reader, transcript, hooks) {
 			await reader.stop();
 		},
 		toContent: (page) => hooks.toContent(page),
-		nextHeading: () => move(() => reader.nextHeading({ capture: false })),
+		async nextHeading() {
+			const said = await move(() => reader.nextHeading({ capture: false }));
+			return hooks.headingAsked ? hooks.headingAsked(said, move) : said;
+		},
 		nextLandmark: () => move(() => reader.nextLandmark({ capture: false })),
 		tab: () => move(() => reader.press('Tab', { capture: false })),
 		async during(action) {
@@ -281,6 +286,15 @@ function focusXWindow(title) {
 	return true;
 }
 
+/**
+ * Whether Orca said what a heading is. Jumping from one heading to the next it says
+ * the text alone, and nothing for a text of one letter: its role is said again only
+ * when it is asked where it is (speech_generator.py, _should_speak_role, Orca 51).
+ * @param {string[]} said What the move said.
+ * @returns {boolean}
+ */
+const headingIsWhole = (said) => /\bheading/i.test(said.join(' '));
+
 /** Orca on Linux (Xvfb, AT-SPI and speech-dispatcher started by Guidepup). */
 function orcaReader() {
 	const { orca, orcaKeyCodeCommands } = require('@guidepup/guidepup');
@@ -293,6 +307,14 @@ function orcaReader() {
 	const inFocusMode = () => client().service.DocumentPresenter.runtimeGetters.InFocusMode.get();
 	return transcribedReader('orca', orca, transcript, {
 		landmarks: true,
+		headingAsked: async (said, move) => [
+			...said,
+			...(headingIsWhole(said)
+				? []
+				: await move(() =>
+						orca.perform(orcaKeyCodeCommands.WhereAmIPresenter.WhereAmIBasic, { capture: false })
+					))
+		],
 		// A window Orca read by its title still answered nothing at its top on
 		// some runs (three live states of two runs of one commit, ten tries
 		// each): the window is reached again, a bounded number of times.
@@ -564,4 +586,10 @@ function openReader(name) {
 	throw new Error('Unknown screen reader: ' + name);
 }
 
-module.exports = { DRY_ROLE_SPEECH, LIVE_REGION_WAIT_MS, focusedControl, openReader };
+module.exports = {
+	DRY_ROLE_SPEECH,
+	LIVE_REGION_WAIT_MS,
+	focusedControl,
+	headingIsWhole,
+	openReader
+};

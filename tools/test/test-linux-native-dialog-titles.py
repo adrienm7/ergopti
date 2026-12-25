@@ -177,18 +177,28 @@ try:
         finally:
             x.XFree(buf)
 
+    owned_sessions = {}
+
     def owned_pids(pid):
         # This container does not publish task/*/children reliably. The kernel's
         # exact process session is exclusive to the start_new_session fixture.
-        owners = set()
+        # The driver's async runner starts its child in a session of its own: a
+        # session is owned from the moment one of its processes descends from an
+        # owned one, and stays owned once that parent is gone.
+        sessions = owned_sessions.setdefault(pid, {pid})
+        rows = []
         for status in pathlib.Path("/proc").glob("[0-9]*/stat"):
             try:
                 fields = status.read_text().rsplit(")", 1)[1].split()
-                if int(fields[3]) == pid:
-                    owners.add(int(status.parent.name))
+                rows.append((int(status.parent.name), int(fields[1]), int(fields[3])))
             except (FileNotFoundError, ProcessLookupError):
                 pass
-        return owners
+        while True:
+            owners = {process for process, _, session in rows if session in sessions}
+            joined = {session for _, parent, session in rows if parent in owners} - sessions
+            if not joined:
+                return owners
+            sessions |= joined
 
     def find_window(pid):
         deadline = time.monotonic() + 10
@@ -331,7 +341,11 @@ try:
                         + "package.loaded['platform.input.keyboard_hook'] = {while_released=function(fn) releases=releases+1; local result={fn()}; restores=restores+1; return unpack(result) end}\n"
                         + "local shell=require('core.process.adapters.shell_runner')\n"
                         + (
-                            "local value=require('core.ui.ui.text_prompt').ask('Native entry','Preserved native body',' Exact café ')\n"
+                            # The prompt never blocks the daemon's loop: this process is that loop.
+                            "local answered,value=false,nil\n"
+                            "assert(require('core.ui.ui.text_prompt').ask_async('Native entry','Preserved native body',"
+                            "' Exact café ',nil,nil,function(answer) answered,value=true,answer end))\n"
+                            "require('luv').run('default');assert(answered,'the prompt ended without an answer')\n"
                             if mode == "prompt"
                             else "local value=require('apps.ui.chooser').pick(shell,'Native application')\n"
                             if mode == "application"
@@ -406,8 +420,11 @@ try:
                         expected = (
                             "acknowledged|errors:0|modal:1:1"
                             if mode in ("error", "empty_error")
-                            else "accepted| Exact café |modal:1:1"
+                            # Typed in like any window: the grabbed keyboard stays with the daemon.
+                            else "accepted| Exact café |modal:0:0"
                             if accept
+                            else "cancelled|modal:0:0"
+                            if mode == "prompt"
                             else "cancelled|modal:1:1"
                         )
                         assert out.decode() == expected, {

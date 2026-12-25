@@ -7,8 +7,8 @@
 	"type": "module",
 	"imports": {
 		"#lib/*": "./src/web/lib/*",
-		"#manifest/*": "../../manifest/*",
-		"#site-seo/*": "../../tools/site-seo/*",
-		"#layouts-registry/*": "../../packages/layout/layouts/catalog/common/*"
+		"#manifest/*": "@ergopti/manifest/*",
+		"#site-seo/*": "@ergopti/site-seo/*",
+		"#layouts-registry/*": "@ergopti/layouts/registry/*"
 	}
 }

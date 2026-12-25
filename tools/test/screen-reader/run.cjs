@@ -30,8 +30,9 @@
  * outright (the reader is not reading).
  *
  * Usage: node tools/test/screen-reader/run.cjs --reader=nvda|voiceover|orca|dry
- *   [--site=<built site folder>] [--only=<target,…>] [--report=<file.json>]
- *   [--update-baseline] [--baseline-from=<a CI run's report.json>]
+ *   [--site=<built site folder>] [--only=<target,…>] [--part=<n>/<parts>]
+ *   [--report=<file.json>]
+ *   [--update-baseline] [--baseline-from=<report.json of each part of a CI run,…>]
  * The dry reader speaks the aria snapshot itself: it proves the walk on any
  * machine, without a reader, and is what the JS gate runs.
  * ==============================================================================
@@ -90,19 +91,57 @@ const STUDIO_PAGES = Object.freeze([
 	{ id: 'studio/try', path: UI + 'layout_try/index.html', ready: 'main' }
 ]);
 const VIEWPORT = Object.freeze({ width: 1280, height: 900 });
+// Silent moves in a row that end a walk: Orca lands on an empty search field without a
+// word, and the landmarks after it are still to come.
+const MAX_SILENT_MOVES = 2;
 // Walks of one target before it counts as not reached.
 const HARNESS_ATTEMPTS = 3;
 // The share of targets a reader may fail to reach before the run fails: one
 // lost window is the reader's timing, a fifth of them is a broken set-up.
 const MAX_UNREACHED_SHARE = 0.2;
 
-/** The phrase said last in a move, or the empty string. */
-const last = (said) => (said.length ? said[said.length - 1] : '');
-/** Whether a move's phrases say the walk reached its end. */
+/** All a move said: Orca says a name and its « heading 3 » apart. */
+const whole = (said) => said.join(', ');
+/**
+ * Whether a move's phrases say the walk reached its end. The whole move is compared
+ * with the one before: by their last phrases, two headings of one level in a row were
+ * the same, and the walk of 22 targets of 144 stopped there (2026-12-25).
+ * @param {string[]} said
+ * @param {string|null} previous The whole of the previous move.
+ * @returns {boolean}
+ */
 const ended = (said, previous) =>
-	said.length === 0 ||
 	/\bno (next|more) (heading|landmark)s?\b|\bwrapping to (top|bottom)\b/i.test(said.join(' ')) ||
-	(previous !== null && last(said) === previous);
+	(previous !== null && whole(said) === previous);
+
+/**
+ * Repeats a move until the reader says the walk is over, or says nothing twice.
+ * @param {function(): Promise<string[]>} move
+ * @param {number} most Moves after which the walk stops anyway.
+ * @returns {Promise<{phrases: string[], spoken: number, end: string}>} One phrase per
+ *   spoken move, and what ended the walk, to tell a page's end from a reader stuck on it.
+ */
+async function walkMoves(move, most) {
+	const phrases = [];
+	let spoken = 0;
+	let silent = 0;
+	let end = 'silence';
+	for (let count = 0; count < most && silent < MAX_SILENT_MOVES; count++) {
+		const said = await move();
+		spoken += said.length;
+		if (said.length === 0) {
+			silent++;
+			continue;
+		}
+		if (ended(said, phrases.at(-1) ?? null)) {
+			end = whole(said);
+			break;
+		}
+		silent = 0;
+		phrases.push(whole(said));
+	}
+	return { phrases, spoken, end };
+}
 
 /**
  * Walks one opened target with the reader and returns its problems per check.
@@ -124,31 +163,23 @@ async function walkTarget(reader, page, target) {
 	const heard = { headings: [], landmarks: [], controls: [], live: [] };
 	let spoken = 0;
 
-	const headingPhrases = [];
-	let previous = null;
-	for (let move = 0; move < maxMoves('headings'); move++) {
-		const said = await reader.nextHeading();
-		spoken += said.length;
-		if (ended(said, previous)) break;
-		previous = last(said);
-		headingPhrases.push(said.join(', '));
-	}
-	problems.headings = phrases.headingProblems(headingPhrases, outline.headings);
-	heard.headings = headingPhrases;
+	const headings = await walkMoves(() => reader.nextHeading(), maxMoves('headings'));
+	spoken += headings.spoken;
+	problems.headings = phrases.headingProblems(headings.phrases, outline.headings, reader.name);
+	heard.headings = headings.phrases;
+	heard.ends = { headings: headings.end };
 
 	if (reader.landmarks) {
 		await reader.toContent(page);
-		const landmarkPhrases = [];
-		previous = null;
-		for (let move = 0; move < maxMoves('landmarks'); move++) {
-			const said = await reader.nextLandmark();
-			spoken += said.length;
-			if (ended(said, previous)) break;
-			previous = last(said);
-			landmarkPhrases.push(said.join(', '));
-		}
-		problems.landmarks = phrases.landmarkProblems(landmarkPhrases, outline.landmarks);
-		heard.landmarks = landmarkPhrases;
+		const landmarks = await walkMoves(() => reader.nextLandmark(), maxMoves('landmarks'));
+		spoken += landmarks.spoken;
+		problems.landmarks = phrases.landmarkProblems(
+			landmarks.phrases,
+			outline.landmarks,
+			reader.name
+		);
+		heard.landmarks = landmarks.phrases;
+		heard.ends.landmarks = landmarks.end;
 	}
 
 	// The Tab walk last: it leaves NVDA and Orca in focus mode on a field.
@@ -421,6 +452,20 @@ function baselineFromReport(walked, previous) {
 }
 
 /**
+ * One part of a walk, so that several machines share it: the site alone has over a
+ * hundred pages, and one reader hears them in seven hours. The parts take the targets
+ * in turn, so each holds as many windows and pages as the others.
+ * @param {object[]} targets Every target of the walk.
+ * @param {string} [part] `<n>/<parts>`, from 1; none for the whole walk.
+ * @returns {object[]}
+ */
+function partOf(targets, part = '1/1') {
+	const [, number, parts] = /^([1-9]\d*)\/([1-9]\d*)$/.exec(part)?.map(Number) ?? [];
+	assert.ok(number <= parts, `--part=<n>/<parts> is expected, not ${part}`);
+	return targets.filter((_, index) => index % parts === number - 1);
+}
+
+/**
  * Compares a reader's rows with its baseline.
  * @returns {{added: string[], gone: string[]}}
  */
@@ -442,7 +487,8 @@ async function main(args = process.argv.slice(2)) {
 	const flag = (name) => args.find((arg) => arg.startsWith('--' + name + '='))?.split('=')[1];
 	for (const arg of args)
 		assert.ok(
-			/^--(reader|site|only|report|ahk|baseline-from)=/.test(arg) || arg === '--update-baseline',
+			/^--(reader|site|only|part|report|ahk|baseline-from)=/.test(arg) ||
+				arg === '--update-baseline',
 			'Unknown argument ' + arg
 		);
 	const readerName = flag('reader');
@@ -451,7 +497,11 @@ async function main(args = process.argv.slice(2)) {
 	// report, which a new row had to show on two walks to enter, and the
 	// committed rows of the targets it did not reach.
 	if (flag('baseline-from')) {
-		const walked = JSON.parse(fs.readFileSync(path.resolve(flag('baseline-from')), 'utf8'));
+		const reports = flag('baseline-from').split(',');
+		const walked = Object.assign(
+			{},
+			...reports.map((file) => JSON.parse(fs.readFileSync(path.resolve(file), 'utf8')))
+		);
 		const baseline = readBaseline();
 		baseline[readerName] = baselineFromReport(walked, baseline[readerName] || []);
 		fs.writeFileSync(BASELINE_PATH, JSON.stringify(baseline, null, '\t') + '\n');
@@ -469,7 +519,7 @@ async function main(args = process.argv.slice(2)) {
 	const server = await serveStatic(STATIC_ROOT, 0);
 	const siteServer = site ? await serveSite(site) : null;
 	const origin = 'http://127.0.0.1:' + server.address().port;
-	const targets = [
+	const every = [
 		...STUDIO_PAGES.map((page) => ({ kind: 'page', ...page, url: origin + page.path })),
 		...WINDOWS.map((window) => ({ kind: 'window', id: 'window/' + window.id, window })),
 		...(siteServer
@@ -482,7 +532,9 @@ async function main(args = process.argv.slice(2)) {
 			: []),
 		...(ahk ? [{ kind: 'native', id: 'native/windows-preview-live-region' }] : [])
 	].filter((target) => !only || only.includes(target.id));
+	const targets = partOf(every, flag('part'));
 	assert.ok(targets.length > 0, 'No target selected');
+	const walkedIds = new Set(targets.map((target) => target.id));
 
 	const started = Date.now();
 	// The reader first, then the browser: a browser started before the
@@ -665,7 +717,7 @@ async function main(args = process.argv.slice(2)) {
 	const rows = rowsOf(results);
 	const seconds = Math.round((Date.now() - started) / 1000);
 	if (args.includes('--update-baseline')) {
-		assert.ok(!only, 'A partial walk cannot set the baseline');
+		assert.ok(!only && !flag('part'), 'A partial walk cannot set the baseline');
 		const baseline = readBaseline();
 		baseline[readerName] = rows;
 		fs.writeFileSync(BASELINE_PATH, JSON.stringify(baseline, null, '\t') + '\n');
@@ -676,7 +728,7 @@ async function main(args = process.argv.slice(2)) {
 	}
 	const { added, gone } = compare(
 		rows,
-		(readBaseline()[readerName] || []).filter((row) => !only || only.includes(row.split(' | ')[0]))
+		(readBaseline()[readerName] || []).filter((row) => walkedIds.has(row.split(' | ')[0]))
 	);
 	for (const row of gone) console.log('  gone (remove from baseline.json): ' + row);
 	for (const row of added) console.log('  NEW: ' + row);
@@ -692,7 +744,16 @@ async function main(args = process.argv.slice(2)) {
 	);
 }
 
-module.exports = { CALIBRATION_TEXTS, baselineFromReport, compare, liveCalibration, rowsOf };
+module.exports = {
+	CALIBRATION_TEXTS,
+	baselineFromReport,
+	compare,
+	ended,
+	liveCalibration,
+	partOf,
+	rowsOf,
+	walkMoves
+};
 
 if (require.main === module)
 	main().catch((error) => {

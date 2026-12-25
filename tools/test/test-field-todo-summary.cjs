@@ -150,15 +150,15 @@ check('guided outcomes and collector steps reach their points', () => {
 				},
 				{ step: 'guided_input_policies', verdict: 'pass', codes: ['attested_pass'] }
 			],
-			'scpt_recompile               exit=0\nversions                     exit=0\n'
+			'droplet_scripts              exit=0\nversions                     exit=0\n'
 		)
 	);
 	assert.equal(byId.ctrl_capslock.verdict, 'needs_person', 'no gesture is never a pass');
 	assert.equal(byId.input_policies.verdict, 'pass');
-	assert.equal(byId.scpt_recompile.verdict, 'pass');
-	assert.match(byId.scpt_recompile.evidence[0], /scpt_recompile:exit_0/);
-	const failed = summarize(report([], 'scpt_recompile               exit=3\n')).byId;
-	assert.equal(failed.scpt_recompile.verdict, 'fail');
+	assert.equal(byId.encryptor_libressl.verdict, 'pass');
+	assert.match(byId.encryptor_libressl.evidence[0], /droplet_scripts:exit_0/);
+	const failed = summarize(report([], 'droplet_scripts              exit=3\n')).byId;
+	assert.equal(failed.encryptor_libressl.verdict, 'fail');
 });
 
 check('a point no run can test says why, in the summary and the terminal', () => {

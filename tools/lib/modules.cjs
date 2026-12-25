@@ -290,7 +290,7 @@ function validateModules(sources, io) {
 		});
 	}
 	if (problems.length) throw new Error(`invalid module manifests:\n  ${problems.join('\n  ')}`);
-	return modules.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+	return modules.sort((a, b) => (a.name < b.name ? -1 : 1));
 }
 
 /**

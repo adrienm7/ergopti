@@ -67,7 +67,7 @@ local function surface_operation_current(operation)
 end
 
 local function repair_latest_surface()
-	if _surface_repairing or _forced_hide_pending then return false end
+	if _surface_repairing or _forced_hide_pending then return end
 	_surface_repairing = true
 	local repaired = false
 	for _ = 1, 16 do
@@ -76,13 +76,11 @@ local function repair_latest_surface()
 			or type(operation.repair) ~= "function" then
 			break
 		end
-		_surface_boundary_depth = _surface_boundary_depth + 1
 		local repair_ok, repair_result = xpcall(function()
 			return operation.repair(function()
 				return surface_operation_current(operation)
 			end)
 		end, debug.traceback)
-		_surface_boundary_depth = math.max(0, _surface_boundary_depth - 1)
 		if _latest_surface_operation == operation
 			and surface_operation_current(operation) then
 			repaired = repair_ok and repair_result == true
@@ -93,7 +91,6 @@ local function repair_latest_surface()
 	if not repaired and not _forced_hide_pending then
 		Logger.error(LOG, "Latest tooltip surface could not be repaired after reentrant supersession.")
 	end
-	return repaired
 end
 
 local function run_surface_operation(commit_guard, apply, repair)
@@ -109,9 +106,7 @@ local function run_surface_operation(commit_guard, apply, repair)
 	end
 	_surface_generation = _surface_generation + 1
 	local operation = {
-		generation = _surface_generation,
 		commit_guard = commit_guard,
-		committed = false,
 		repair = repair,
 	}
 	_latest_surface_operation = operation

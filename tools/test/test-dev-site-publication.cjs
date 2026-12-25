@@ -4,8 +4,9 @@
  * ==============================================================================
  * TEST MODULE: Publication of the Site a dev Run Tested
  * DESCRIPTION:
- * Holds the automatic publication of ergopti.fr/dev to the runs whose site jobs
- * all passed, once each, with dev's own workflow and never the one of main.
+ * Holds ergopti.fr/dev to a site that passed: the run sends it once Common is
+ * green, without waiting for the other lanes, and Deploy site admits a run that
+ * has not ended for that reason alone.
  * ==============================================================================
  */
 
@@ -14,116 +15,107 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const YAML = require('yaml');
-const { abs } = require('../lib/repo-paths.cjs');
-const { SITE_CHAIN_JOB_NAMES, SITE_TEST_JOBS } = require('../ci/site-deploy-admission.cjs');
-const { DEPLOY, isPublishing, publishDevSite } = require('../ci/dev-site-publication.cjs');
+const { abs, rel } = require('../lib/repo-paths.cjs');
+const { admitProducer } = require('../ci/site-deploy-admission.cjs');
+const { fixture, reader, producerPlan } = require('./fixtures/site-deploy-admission-controls.cjs');
 
-const PREFIX = '/repos/o/r';
-const RUN = { id: 7, head_branch: 'dev' };
-const ENDED = '2026-12-24T12:29:30Z';
-const job = (name, conclusion, completed_at = ENDED) => ({ name, conclusion, completed_at });
-const BUILDS = ['Common / Build (Dev site)', 'Common / Install and launch (Dev site)'];
-const green = [...SITE_TEST_JOBS, ...BUILDS].map((name) => job(name, 'success'));
+const VERDICT = 'Common / Verdict (All mandatory results)';
+const read = (name) => YAML.parse(fs.readFileSync(abs('github.workflows', name), 'utf8'));
 
-/** Publishes one attempt; returns what it asked GitHub for and what it said. */
-function publish(jobs, { sent = null, deployments = [], refuse = () => {} } = {}) {
-	const posts = [];
-	let text = '';
-	const answer = publishDevSite(
-		{ prefix: PREFIX, run: RUN, jobs, sent },
-		{
-			read: (endpoint) => {
-				assert.ok(endpoint.startsWith(`${PREFIX}/actions/workflows/${DEPLOY}/runs?`), endpoint);
-				return { workflow_runs: deployments };
-			},
-			post: (endpoint, fields) => {
-				refuse(endpoint);
-				posts.push([endpoint.slice(PREFIX.length), fields]);
-			},
-			summary: (line) => (text += line)
-		}
+/** Admits a run of a branch that is still going, with the Common verdicts listed. */
+function admit(verdicts, { target = 'dev', change = () => {} } = {}) {
+	const model = fixture(target);
+	Object.assign(model.run, { status: 'in_progress', conclusion: null });
+	verdicts.forEach((conclusion, at) =>
+		model.jobs.push({
+			...model.jobs.at(-1),
+			id: 900 + at,
+			name: VERDICT,
+			status: conclusion === null ? 'in_progress' : 'completed',
+			conclusion
+		})
 	);
-	return { answer, posts, text };
+	change(model);
+	return admitProducer(
+		model.selection,
+		reader(model).readApi,
+		() => {},
+		producerPlan(model.selection)
+	);
 }
 
-const dispatch = [`/actions/workflows/${DEPLOY}/dispatches`, { ref: 'dev', 'inputs[run_id]': '7' }];
-
-// A red elsewhere holds nothing back.
-const red = job('Windows / Unit tests (core)', 'failure', '2026-12-24T12:20:00Z');
-const sent = publish([...green, red]);
-assert.deepEqual(sent.posts, [dispatch]);
-assert.equal(sent.answer, Date.parse(ENDED));
-
-// A skipped chain publishes too: the plan names the green run whose site it keeps.
-const skipped = SITE_CHAIN_JOB_NAMES.map((name) => job(name, 'skipped'));
-assert.deepEqual(publish(skipped).posts, [dispatch]);
-
-// Nothing else is a tested site.
-for (const [why, jobs] of [
-	['a site job failed', [...green.slice(1), job(green[0].name, 'failure')]],
-	['a site job is missing', green.slice(1)],
-	['some of them never ran', [...green.slice(1), job(green[0].name, 'skipped')]],
-	['the run has no site job', [red]]
-]) {
-	const { posts, text } = publish(jobs);
-	assert.deepEqual(posts, [], why);
-	assert.match(text, /no site to publish/, why);
-}
-
-// The next attempt lists the same jobs as copies; a site tested again is new.
-assert.deepEqual(publish(green, { sent: sent.answer }).posts, []);
-const again = green.map((one) => ({ ...one, completed_at: '2026-12-24T13:00:00Z' }));
-assert.deepEqual(publish(again, { sent: sent.answer }).posts, [dispatch]);
-
-// The older workflow of main started for the same run: it is stopped, and nothing else is.
-const started = (id, fields) => ({
-	id,
-	event: 'workflow_run',
-	status: 'in_progress',
-	created_at: '2026-12-24T12:29:37Z',
-	...fields
-});
-const deployments = [
-	started(1),
-	started(2, { event: 'workflow_dispatch' }),
-	started(3, { status: 'completed' }),
-	started(4, { created_at: '2026-12-24T12:00:00Z' })
-];
-assert.deepEqual(publish(green, { deployments }).posts, [
-	dispatch,
-	['/actions/runs/1/cancel', undefined]
-]);
-// One that ended meanwhile cannot be: said, and the publication goes on.
-const late = publish(green, {
-	deployments,
-	refuse: (endpoint) => {
-		if (endpoint.endsWith('/cancel')) throw new Error('HTTP 409');
-	}
-});
-assert.deepEqual(late.posts, [dispatch]);
-assert.match(late.text, /could not be cancelled: HTTP 409/);
-
-// The publication itself is not swallowed when GitHub refuses it.
-assert.throws(
-	() =>
-		publish(green, {
-			refuse: () => {
-				throw new Error('HTTP 403');
+async function admission() {
+	const going = await admit(['success']);
+	assert.equal(going.target, 'dev');
+	// A red of another lane, or the end of the run meanwhile, changes nothing of the site.
+	await admit(['success'], {
+		change: (model) => {
+			model.jobs.push({
+				...model.jobs.at(-1),
+				id: 950,
+				name: 'Windows / Unit tests (core)',
+				conclusion: 'failure'
+			});
+			model.finalRun = { ...model.run, status: 'completed', conclusion: 'failure' };
+		}
+	});
+	for (const [why, verdicts, options] of [
+		['Common has not ended', [null]],
+		['Common is red', ['failure']],
+		['Common has no verdict', []],
+		['two jobs claim to be the verdict', ['success', 'success']],
+		['main publishes from a whole green run', ['success'], { target: 'main' }]
+	])
+		await assert.rejects(admit(verdicts, options), /producer must be a completed/, why);
+	// The run may not change under the admission.
+	await assert.rejects(
+		admit(['success'], {
+			change: (model) => {
+				model.finalRun = { ...model.run, run_attempt: 3 };
 			}
 		}),
-	/HTTP 403/
+		/changed during metadata/
+	);
+}
+
+/** The run sends the site itself, with the workflow of dev. */
+function wiring() {
+	const job = read('ci.yml').jobs['dev-site'];
+	assert.deepEqual(job.needs, ['validate', 'core'], 'no other lane holds the site back');
+	assert.equal(
+		job.if,
+		"github.event_name == 'push' && github.ref == 'refs/heads/dev'",
+		'without a status function, a red Common sends nothing'
+	);
+	assert.deepEqual(job.permissions, { actions: 'write' });
+	assert.equal(job.steps.length, 1, 'the job runs no code of the commit with that token');
+	assert.match(job.steps[0].run, /workflows\/deploy-site\.yml\/dispatches"/);
+	assert.match(
+		job.steps[0].run,
+		/-f ref="\$GITHUB_REF_NAME" -f "inputs\[run_id\]=\$GITHUB_RUN_ID"/
+	);
+
+	// What a complete run adds: it is called with no secret, and the watch of the Macs
+	// GitHub did not have runs no code of the commit with its token either.
+	const { complete, follow } = read('ci.yml').jobs;
+	assert.equal(complete.uses, `./${rel('github.workflows', 'ci-complete.yml')}`);
+	assert.deepEqual(complete.with, {
+		release: "${{ needs.validate.outputs.release == 'true' }}"
+	});
+	assert.equal(complete.secrets, undefined);
+	assert.deepEqual(follow.permissions, { actions: 'write' });
+	assert.equal(follow.steps.length, 1);
+
+	const deploy = read('deploy-site.yml');
+	assert.deepEqual(deploy.on.workflow_run.branches, ['main']);
+	assert.equal(deploy.on.workflow_dispatch.inputs.run_id.required, true);
+}
+
+wiring();
+admission().then(
+	() => console.log('[OK] a dev run publishes the site it tested as soon as Common is green.'),
+	(error) => {
+		console.error(error);
+		process.exitCode = 1;
+	}
 );
-
-// While it goes on, nothing may put the run back to queued.
-const isGoing = (runs, poll) => isPublishing(PREFIX, green, poll, () => ({ workflow_runs: runs }));
-assert.equal(isGoing([], 0), true, 'not created yet');
-assert.equal(isGoing([], 2), false, 'there is none');
-assert.equal(isGoing([started(2)], 9), true);
-assert.equal(isGoing([started(3, { status: 'completed' })], 0), false);
-assert.throws(() => isPublishing(PREFIX, [], 0, () => {}), /no end time/);
-
-// The workflow: dispatched for dev, listening to CI for main alone.
-const workflow = YAML.parse(fs.readFileSync(abs('github.workflows', DEPLOY), 'utf8'));
-assert.deepEqual(workflow.on.workflow_run.branches, ['main']);
-assert.equal(workflow.on.workflow_dispatch.inputs.run_id.required, true);
-console.log('[OK] a dev run publishes the site it tested, once, with the workflow of dev.');

@@ -276,8 +276,10 @@ local function run_security(label, args, input, callback, mutates_keychain)
 	timeout_acquisition_in_progress = false
 	if timer_ok then timeout_handle = timer_or_err end
 	if not timer_ok or timer_committed ~= true then
-		Logger.error(LOG, "%s deadline could not be armed: %s",
-			tostring(label), tostring(timer_ok and timer_committed or timer_or_err))
+		-- `ok and committed or error` would drop a refusal's own false or nil.
+		local cause = timer_or_err
+		if timer_ok then cause = timer_committed end
+		Logger.error(LOG, "%s deadline could not be armed: %s", tostring(label), tostring(cause))
 		discard_native_completion = true
 		terminate_task("deadline setup failure")
 		complete(false, nil, nil, nil, "deadline_failed")

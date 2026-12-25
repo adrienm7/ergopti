@@ -107,7 +107,7 @@
 			</search>
 			<div id="content">
 				<!-- Replacements without a trigger yet, which no engine sees (editor_store.js). -->
-				<section id="drafts" class="drafts" aria-labelledby="drafts-title" hidden>
+				<section role="region" id="drafts" class="drafts" aria-labelledby="drafts-title" hidden>
 					<p class="hint" data-i18n="editor.hotstrings.drafts_hint"></p>
 					<ul id="drafts-list"></ul>
 				</section>
@@ -279,7 +279,7 @@
 						<button class="magic-btn" id="magic-btn" onclick="insertMagicKey()"></button>
 					</div>
 					<output class="field-error-msg" id="trig-err" for="e-trig"></output>
-					<!-- Free, taken or shadowed: the field's description when the form opens,
+					<!-- Free, taken, or the entry it replaces or gives way to: the field's description when the form opens,
 					     said by #form-status as the trigger is typed. -->
 					<p id="trig-verdict" class="trig-verdict"></p>
 					<p
@@ -379,7 +379,7 @@
 				<p class="tpl-pending hint" id="tpl-pending" role="note" hidden></p>
 				<details class="tpl-panel" id="tpl-panel">
 					<summary data-i18n="hotstring_template.panel_summary"></summary>
-					<section class="tpl-body" aria-labelledby="tpl-panel-title">
+					<section role="region" class="tpl-body" aria-labelledby="tpl-panel-title">
 						<h3
 							class="tpl-title"
 							id="tpl-panel-title"

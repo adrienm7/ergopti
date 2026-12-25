@@ -1,0 +1,906 @@
+{
+	"$schema": "https://ergopti.com/schema/corpus/tap_hold_decisions.v1.json",
+	"description": "Cross-driver corpus for the tap-versus-hold DECISION: which keystrokes reach applications for a timed stream of physical presses and releases on keys bound to a tap and a hold. vectors.json pins the configuration accessors; this file pins what the engines decide. Keys are [tap_hold.catalog] ids of _shared/tap_hold/data/defaults.toml plus the ordinary letters a and j. A binding names a tap (a key the tap types, or one_shot_shift; none types the key itself), a hold modifier and a threshold in milliseconds. Each event is [down|up, key, at_ms]. `strokes` lists, in order, every key press of a non-modifier key that applications receive, prefixed with the modifiers down at that moment in the [tap_hold.hold_picker] order (ctrl, shift, alt, alt_gr, win), whichever side holds them. `hold_presses`, when present, lists the modifier keys, by side, that the hold of the first bound key puts down. The expectations are the Windows and Linux semantics (the Linux engine follows the Windows hotkeys). A driver that decides otherwise is listed under `divergences` with what it does and why, so the difference stays visible and a change on either side fails a consumer. `lone_tap_max_ms`, when a vector sets it, is tap_holds.lone_modifier_tap_max_ms: how long a key whose hold is a modifier, pressed alone, still types its tap; absent, it is 0, the strict tap-hold.",
+	"version": "1.0.0",
+	"vectors": [
+		{
+			"id": "hold_key_lone_quick_release_taps",
+			"description": "A key that holds a modifier, pressed and released alone within its threshold, types its tap.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 100]
+			],
+			"expected": {
+				"strokes": ["enter"]
+			}
+		},
+		{
+			"id": "hold_key_lone_release_past_threshold_types_nothing",
+			"description": "Released alone after its threshold, the key was a hold: no tap is typed.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 400]
+			],
+			"expected": {
+				"strokes": []
+			}
+		},
+		{
+			"id": "hold_key_bounce_below_tap_minimum_types_nothing",
+			"description": "A release sooner than the shared tap minimum (tap_min_duration_ms) is a bounce, not a tap.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 20]
+			],
+			"expected": {
+				"strokes": []
+			}
+		},
+		{
+			"id": "hold_key_letter_struck_under_it_is_a_chord",
+			"description": "A letter pressed and released while the key is down is typed under the hold, and the release types no tap.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["down", "a", 30],
+				["up", "a", 60],
+				["up", "caps_lock", 100]
+			],
+			"expected": {
+				"strokes": ["ctrl+a"]
+			}
+		},
+		{
+			"id": "hold_key_hold_is_down_before_its_threshold",
+			"description": "The hold is taken at key-down: a letter struck at once, released after the key, is typed under it.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["down", "a", 10],
+				["up", "caps_lock", 40],
+				["up", "a", 70]
+			],
+			"expected": {
+				"strokes": ["ctrl+a"]
+			}
+		},
+		{
+			"id": "hold_key_letter_struck_past_threshold_is_a_chord",
+			"description": "A letter struck after the threshold is typed under the hold.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["down", "a", 400],
+				["up", "a", 450],
+				["up", "caps_lock", 500]
+			],
+			"expected": {
+				"strokes": ["ctrl+a"]
+			}
+		},
+		{
+			"id": "hold_key_release_of_an_earlier_key_cancels_the_tap",
+			"description": "A key pressed before and released during the press was used with it: the release types no tap (Windows A_PriorKey and activity tracker).",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "a", 0],
+				["down", "caps_lock", 10],
+				["up", "a", 40],
+				["up", "caps_lock", 100]
+			],
+			"expected": {
+				"strokes": ["a"]
+			},
+			"divergences": {
+				"macos": {
+					"strokes": ["a", "enter"],
+					"reason": "Karabiner ends a pending to_if_alone only at another key-down (basic.hpp unset_alone_if_needed), so the release of a key pressed before does not cancel the tap. Not documented."
+				}
+			}
+		},
+		{
+			"id": "hold_key_tap_keeps_a_modifier_held_before_it",
+			"description": "A modifier held by hand before the key is pressed stays on the tap.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "left_ctrl", 0],
+				["down", "caps_lock", 20],
+				["up", "caps_lock", 100],
+				["up", "left_ctrl", 150]
+			],
+			"expected": {
+				"strokes": ["ctrl+enter"]
+			}
+		},
+		{
+			"id": "hold_key_nested_tap_under_another_hold",
+			"description": "A second tap-hold key tapped while the first is held types its tap under the first one's hold, and the first one types no tap.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				},
+				"left_shift": {
+					"tap": "escape",
+					"hold": "shift",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["down", "left_shift", 30],
+				["up", "left_shift", 90],
+				["up", "caps_lock", 150]
+			],
+			"expected": {
+				"strokes": ["ctrl+escape"]
+			}
+		},
+		{
+			"id": "hold_key_two_holds_combine",
+			"description": "Two tap-hold keys held together both hold: a letter under them takes both modifiers.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				},
+				"left_shift": {
+					"tap": "escape",
+					"hold": "shift",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["down", "left_shift", 30],
+				["down", "a", 60],
+				["up", "a", 90],
+				["up", "left_shift", 120],
+				["up", "caps_lock", 150]
+			],
+			"expected": {
+				"strokes": ["ctrl+shift+a"]
+			}
+		},
+		{
+			"id": "own_side_right_shift_holds_right_shift",
+			"description": "A plain shift hold on the right Shift key holds the right Shift itself, as Windows does (_TapHoldOwnSideModifier).",
+			"bindings": {
+				"right_shift": {
+					"tap": "escape",
+					"hold": "shift",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "right_shift", 0],
+				["down", "a", 30],
+				["up", "a", 60],
+				["up", "right_shift", 100]
+			],
+			"expected": {
+				"strokes": ["shift+a"],
+				"hold_presses": ["right_shift"]
+			},
+			"divergences": {
+				"macos": {
+					"strokes": ["shift+a"],
+					"hold_presses": ["left_shift"],
+					"reason": "The shift action of actions.json presses left_shift on every key; the generator has no own-side hold for right_shift. Not documented."
+				}
+			}
+		},
+		{
+			"id": "own_side_left_shift_holds_left_shift",
+			"description": "A shift hold on the left Shift key holds the left Shift.",
+			"bindings": {
+				"left_shift": {
+					"tap": "escape",
+					"hold": "shift",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "left_shift", 0],
+				["down", "a", 30],
+				["up", "a", 60],
+				["up", "left_shift", 100]
+			],
+			"expected": {
+				"strokes": ["shift+a"],
+				"hold_presses": ["left_shift"]
+			}
+		},
+		{
+			"id": "roll_key_lone_tap_types_itself",
+			"description": "A typing key that keeps its own key on a tap and has a hold types itself on a quick lone release.",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["up", "space", 80]
+			],
+			"expected": {
+				"strokes": ["space"]
+			}
+		},
+		{
+			"id": "roll_key_short_tap_has_no_minimum",
+			"description": "A typing key's tap needs no minimum duration: a typist's 20 ms press is a space.",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["up", "space", 20]
+			],
+			"expected": {
+				"strokes": ["space"]
+			}
+		},
+		{
+			"id": "roll_key_rolled_over_a_letter_is_a_tap",
+			"description": "Released before the letter struck under it, the typing key is a tap, typed before the letter.",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["down", "a", 60],
+				["up", "space", 90],
+				["up", "a", 130]
+			],
+			"expected": {
+				"strokes": ["space", "a"]
+			}
+		},
+		{
+			"id": "roll_key_letter_released_first_is_a_hold",
+			"description": "When the letter struck under the typing key comes up first, the key is a hold: the letter is typed under it.",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["down", "a", 60],
+				["up", "a", 120],
+				["up", "space", 180]
+			],
+			"expected": {
+				"strokes": ["shift+a"]
+			},
+			"divergences": {
+				"macos": {
+					"strokes": ["space", "a"],
+					"reason": "Documented in [tap_hold.rollover] of _shared/tap_hold/data/defaults.toml: Karabiner cannot decide from the order of the releases, so the next key-down types the typing key's own tap."
+				}
+			}
+		},
+		{
+			"id": "roll_key_two_letters_struck_is_typing",
+			"description": "A second key struck before either came up is typing: the space, then both letters in the order struck.",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["down", "a", 40],
+				["down", "j", 70],
+				["up", "a", 90],
+				["up", "space", 100],
+				["up", "j", 130]
+			],
+			"expected": {
+				"strokes": ["space", "a", "j"]
+			}
+		},
+		{
+			"id": "roll_key_letter_past_threshold_is_a_chord",
+			"description": "Past its threshold, the typing key is its hold for the letters struck after.",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["down", "a", 300],
+				["up", "a", 330],
+				["up", "space", 360]
+			],
+			"expected": {
+				"strokes": ["shift+a"]
+			}
+		},
+		{
+			"id": "roll_key_long_lone_press_types_nothing",
+			"description": "A typing key held alone past its threshold and released types nothing.",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["up", "space", 500]
+			],
+			"expected": {
+				"strokes": []
+			}
+		},
+		{
+			"id": "one_shot_tap_shifts_the_next_letter",
+			"description": "A tap of the one-shot Shift arms it: the next letter is typed in capitals.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "one_shot_shift",
+					"hold": "shift",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 100],
+				["down", "a", 300],
+				["up", "a", 350]
+			],
+			"expected": {
+				"strokes": ["shift+a"]
+			}
+		},
+		{
+			"id": "one_shot_is_spent_by_one_letter",
+			"description": "The one-shot Shift shifts one letter only.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "one_shot_shift",
+					"hold": "shift",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 100],
+				["down", "a", 300],
+				["up", "a", 350],
+				["down", "j", 400],
+				["up", "j", 450]
+			],
+			"expected": {
+				"strokes": ["shift+a", "j"]
+			}
+		},
+		{
+			"id": "one_shot_is_spent_by_one_letter_typed_in_a_roll",
+			"description": "Letters typed fast, each pressed before the one before it is released, take the one-shot Shift on the first letter only (on macOS a one-shot tap then « abc » typed fast gave « ABc »).",
+			"bindings": {
+				"caps_lock": {
+					"tap": "one_shot_shift",
+					"hold": "shift",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 100],
+				["down", "a", 300],
+				["down", "j", 320],
+				["up", "a", 330],
+				["down", "a", 340],
+				["up", "j", 350],
+				["up", "a", 360]
+			],
+			"expected": {
+				"strokes": ["shift+a", "j", "a"]
+			}
+		},
+		{
+			"id": "one_shot_hold_is_shift_and_arms_nothing",
+			"description": "Held over a letter, the key is its Shift hold and arms no one-shot for the letter after.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "one_shot_shift",
+					"hold": "shift",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["down", "a", 30],
+				["up", "a", 60],
+				["up", "caps_lock", 100],
+				["down", "j", 200],
+				["up", "j", 250]
+			],
+			"expected": {
+				"strokes": ["shift+a", "j"]
+			}
+		},
+		{
+			"id": "one_shot_expires_after_its_timeout",
+			"description": "Past the shared one-shot timeout (one_shot_shift_timeout_ms), the next letter is typed as it is.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "one_shot_shift",
+					"hold": "shift",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 100],
+				["down", "j", 2500],
+				["up", "j", 2550]
+			],
+			"expected": {
+				"strokes": ["j"]
+			}
+		},
+		{
+			"id": "lone_modifier_tap_up_to_its_window",
+			"description": "A key that holds a modifier, pressed alone past its threshold but within the lone tap window, types its tap.",
+			"lone_tap_max_ms": 1000,
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 600]
+			],
+			"expected": {
+				"strokes": ["enter"]
+			}
+		},
+		{
+			"id": "lone_modifier_tap_on_left_shift",
+			"description": "Left Shift holding Shift, released alone after 600 ms, types its tap (the copy of the field report).",
+			"lone_tap_max_ms": 1000,
+			"bindings": {
+				"left_shift": {
+					"tap": "enter",
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "left_shift", 0],
+				["up", "left_shift", 600]
+			],
+			"expected": {
+				"strokes": ["enter"]
+			}
+		},
+		{
+			"id": "lone_modifier_past_its_window_types_nothing",
+			"description": "Released alone after the lone tap window, the key was a hold.",
+			"lone_tap_max_ms": 1000,
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 1100]
+			],
+			"expected": {
+				"strokes": []
+			}
+		},
+		{
+			"id": "lone_modifier_window_keeps_chords",
+			"description": "A letter struck under the key is typed under its hold at once, and the release types no tap.",
+			"lone_tap_max_ms": 1000,
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["down", "a", 300],
+				["up", "a", 350],
+				["up", "caps_lock", 600]
+			],
+			"expected": {
+				"strokes": ["ctrl+a"]
+			}
+		},
+		{
+			"id": "lone_modifier_window_off_is_strict",
+			"description": "With the window off, a lone release past the threshold types nothing.",
+			"lone_tap_max_ms": 0,
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 600]
+			],
+			"expected": {
+				"strokes": []
+			}
+		},
+		{
+			"id": "lone_modifier_window_keeps_the_tap_minimum",
+			"description": "A release sooner than the tap minimum stays a bounce with the window on.",
+			"lone_tap_max_ms": 1000,
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 20]
+			],
+			"expected": {
+				"strokes": []
+			}
+		},
+		{
+			"id": "roll_key_rolled_into_from_a_letter_is_a_tap",
+			"description": "Research 2026-12-21 (edge-cases.md): The common a-then-space roll: a letter still down when the typing key goes down, released first, keeps both as typed text. Home-row-mod users report this roll misread as a hold (QMK permissive hold, ZMK balanced).",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "a", 0],
+				["down", "space", 40],
+				["up", "a", 70],
+				["up", "space", 110]
+			],
+			"expected": {
+				"strokes": ["a", "space"]
+			}
+		},
+		{
+			"id": "roll_key_release_just_inside_threshold_taps",
+			"description": "Research 2026-12-21 (edge-cases.md): Boundary: released 1 ms before its threshold, alone, the typing key taps.",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["up", "space", 199]
+			],
+			"expected": {
+				"strokes": ["space"]
+			}
+		},
+		{
+			"id": "roll_key_release_just_past_threshold_types_nothing",
+			"description": "Research 2026-12-21 (edge-cases.md): Boundary: released 1 ms after its threshold, alone, the typing key was a hold and types nothing (no retro tap, unlike QMK RETRO_TAPPING or ZMK retro-tap).",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["up", "space", 201]
+			],
+			"expected": {
+				"strokes": []
+			}
+		},
+		{
+			"id": "roll_key_tap_then_hold_does_not_repeat_the_tap",
+			"description": "Research 2026-12-21 (edge-cases.md): A tap then a long press: the second press is a hold, not an auto-repeat of the tap (no quick-tap term, unlike QMK QUICK_TAP_TERM or ZMK quick-tap-ms).",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["up", "space", 60],
+				["down", "space", 120],
+				["up", "space", 700]
+			],
+			"expected": {
+				"strokes": ["space"]
+			}
+		},
+		{
+			"id": "roll_key_two_letters_nested_under_it_is_typing",
+			"description": "Research 2026-12-21 (edge-cases.md): Two letters struck under the typing key, both released before it: a second key-down means text, so the typing key taps first.",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["down", "a", 40],
+				["down", "j", 70],
+				["up", "a", 100],
+				["up", "j", 130],
+				["up", "space", 160]
+			],
+			"expected": {
+				"strokes": ["space", "a", "j"]
+			}
+		},
+		{
+			"id": "roll_key_letter_tapped_twice_under_it_is_a_hold",
+			"description": "Research 2026-12-21 (edge-cases.md): The first letter released under the typing key decides the hold, which then shifts the next letter too.",
+			"bindings": {
+				"space": {
+					"hold": "shift",
+					"threshold_ms": 200
+				}
+			},
+			"events": [
+				["down", "space", 0],
+				["down", "a", 40],
+				["up", "a", 80],
+				["down", "a", 120],
+				["up", "a", 160],
+				["up", "space", 200]
+			],
+			"expected": {
+				"strokes": ["shift+a", "shift+a"]
+			},
+			"divergences": {
+				"macos": {
+					"strokes": ["space", "a", "a"],
+					"reason": "Documented in [tap_hold.rollover] of _shared/tap_hold/data/defaults.toml: Karabiner cannot decide from the order of the releases, so the next key-down types the typing key's own tap."
+				}
+			}
+		},
+		{
+			"id": "hold_key_double_tap_types_two_taps",
+			"description": "Research 2026-12-21 (edge-cases.md): Two quick taps type the tap twice; there is no double-tap toggle or tap dance.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 80],
+				["down", "caps_lock", 140],
+				["up", "caps_lock", 220]
+			],
+			"expected": {
+				"strokes": ["enter", "enter"]
+			}
+		},
+		{
+			"id": "hold_key_release_just_inside_threshold_taps",
+			"description": "Research 2026-12-21 (edge-cases.md): Boundary: released 1 ms before its threshold, alone, the key taps.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 299]
+			],
+			"expected": {
+				"strokes": ["enter"]
+			}
+		},
+		{
+			"id": "hold_key_release_just_past_threshold_types_nothing",
+			"description": "Research 2026-12-21 (edge-cases.md): Boundary: released 1 ms after its threshold, alone, the key types nothing.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 301]
+			],
+			"expected": {
+				"strokes": []
+			}
+		},
+		{
+			"id": "hold_key_two_letters_under_it_are_both_chords",
+			"description": "Research 2026-12-21 (edge-cases.md): Every letter struck under the hold is chorded, not only the first.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["down", "a", 30],
+				["up", "a", 50],
+				["down", "j", 70],
+				["up", "j", 90],
+				["up", "caps_lock", 120]
+			],
+			"expected": {
+				"strokes": ["ctrl+a", "ctrl+j"]
+			}
+		},
+		{
+			"id": "hold_key_letter_after_its_tap_is_plain",
+			"description": "Research 2026-12-21 (edge-cases.md): After a tap the modifier is up: the next letter is typed bare, with no sticky modifier.",
+			"bindings": {
+				"caps_lock": {
+					"tap": "enter",
+					"hold": "ctrl",
+					"threshold_ms": 300
+				}
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 80],
+				["down", "a", 90],
+				["up", "a", 120]
+			],
+			"expected": {
+				"strokes": ["enter", "a"]
+			}
+		},
+		{
+			"id": "roll_key_tapped_under_a_held_modifier_keeps_it",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): Ctrl held by hand, then the typing key tapped: the application receives Ctrl+Space, never a bare space.",
+			"bindings": { "space": { "hold": "shift", "threshold_ms": 200 } },
+			"events": [
+				["down", "left_ctrl", 0],
+				["down", "space", 40],
+				["up", "space", 100],
+				["up", "left_ctrl", 150]
+			],
+			"expected": { "strokes": ["ctrl+space"] }
+		},
+		{
+			"id": "roll_key_tapped_under_a_held_tap_hold_keeps_it",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): The same with the Ctrl another tap-hold key holds: Ctrl+Space, and that key types no tap.",
+			"bindings": {
+				"caps_lock": { "tap": "enter", "hold": "ctrl", "threshold_ms": 300 },
+				"space": { "hold": "shift", "threshold_ms": 200 }
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["down", "space", 40],
+				["up", "space", 100],
+				["up", "caps_lock", 160]
+			],
+			"expected": { "strokes": ["ctrl+space"] }
+		},
+		{
+			"id": "one_shot_double_tap_shifts_one_letter",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): Two taps of the one-shot Shift arm it once: one capital, no lock (unlike QMK ONESHOT_TAP_TOGGLE).",
+			"bindings": {
+				"caps_lock": { "tap": "one_shot_shift", "hold": "shift", "threshold_ms": 300 }
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 100],
+				["down", "caps_lock", 200],
+				["up", "caps_lock", 300],
+				["down", "a", 500],
+				["up", "a", 550],
+				["down", "j", 600],
+				["up", "j", 650]
+			],
+			"expected": { "strokes": ["shift+a", "j"] }
+		},
+		{
+			"id": "one_shot_second_tap_restarts_its_timeout",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): A second tap starts the one-shot timeout again: a letter past the first deadline but within the second is a capital.",
+			"bindings": {
+				"caps_lock": { "tap": "one_shot_shift", "hold": "shift", "threshold_ms": 300 }
+			},
+			"events": [
+				["down", "caps_lock", 0],
+				["up", "caps_lock", 100],
+				["down", "caps_lock", 1500],
+				["up", "caps_lock", 1600],
+				["down", "a", 3000],
+				["up", "a", 3050]
+			],
+			"expected": { "strokes": ["shift+a"] }
+		}
+	]
+}

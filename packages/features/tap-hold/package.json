@@ -27,7 +27,7 @@
 		"./package.json": "./package.json"
 	},
 	"files": [
-		"src",
+		"src/web",
 		"_generated",
 		"types",
 		"README.md",

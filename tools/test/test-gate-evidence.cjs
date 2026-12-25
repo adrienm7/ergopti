@@ -25,7 +25,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
+const { createCarrier, reachOf, readsHistory } = require('./lib/carried-evidence.cjs');
+const { runStaticFirst, staticPart } = require('./lib/static-gates.cjs');
 const { writeJournal } = require('./lib/journal-fixture.cjs');
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-evidence-'));
@@ -136,7 +139,7 @@ function units() {
 	const known = { js: ['ok', 'always-a'], hs: ['a', 'b'], format: [Evidence.WHOLE] };
 	const { left, reused } = Evidence.splitByEvidence(
 		gates,
-		{ passed: (gate) => new Set(known[gate] || []) },
+		{ passed: (gate) => new Set(known[gate] || []), carried: () => new Map() },
 		['always-a', 'always-b']
 	);
 	assert.deepEqual(left.get('js').checks, ['red']);
@@ -144,16 +147,118 @@ function units() {
 	assert.equal(left.has('hs'), false, 'a suite whose files all passed does not run');
 	assert.equal(left.has('format'), false);
 	assert.ok(left.has('go-route-plan'), 'a gate without evidence runs whole');
+	const words = (count) => `${count} unit(s) already passed on this exact commit`;
 	assert.deepEqual(
 		[...reused],
 		[
-			['js', 1],
-			['cross-cutting', 1],
-			['hs', 2],
-			['format', 1]
+			['js', words(1)],
+			['cross-cutting', words(1)],
+			['hs', words(2)],
+			['format', words(1)]
 		]
 	);
 	assert.deepEqual([...Evidence.splitByEvidence(gates, null, []).left], [...gates]);
+}
+
+/** What passed before the fix is kept when the fix does not reach it, and named. */
+function carriedUnits() {
+	const first = 'a'.repeat(40);
+	const units = {
+		js: [{ files: ['a.txt'], units: ['reads-a', 'reads-b', 'always'] }],
+		hs: [{ files: ['a.txt'], units: ['one.lua', 'two.lua'] }],
+		format: [{ files: ['a.txt'], units: [Evidence.WHOLE] }],
+		'go-route-plan': [{ files: ['a.txt'], units: [Evidence.WHOLE] }]
+	};
+	const selection = new Map([
+		['hs', { files: ['two.lua'], unscoped: [] }],
+		['format', { changedOnly: true }]
+	]);
+	const rules = { isAlwaysRun: (id) => id === 'always', ownerOf: () => undefined };
+	const carry = (options = {}) =>
+		createCarrier({
+			earlier: [{ commit: first, units }],
+			files: ['a.txt', 'b.txt'],
+			changedSince: () => ['b.txt'],
+			reached: (_, files) => reachOf(files, selection, new Set(['reads-b']), rules),
+			...options
+		});
+	const kept = (gate, wanted, options) => [...carry(options)(gate, wanted).keys()];
+	assert.deepEqual(kept('js', ['reads-a', 'reads-b', 'always', 'never-ran']), ['reads-a']);
+	assert.deepEqual(kept('hs', ['one.lua', 'two.lua']), ['one.lua']);
+	assert.deepEqual(kept('format', [Evidence.WHOLE]), [], 'a gate the fix selects runs whole');
+	assert.deepEqual(kept('go-route-plan', [Evidence.WHOLE]), [Evidence.WHOLE]);
+
+	// When unsure, everything runs again.
+	const unsure = [
+		['a commit this checkout lost', { changedSince: () => null }],
+		['a changed dependency', { changedSince: () => ['b.txt', 'package-lock.json'] }],
+		[
+			'a changed test runner',
+			{ changedSince: () => ['b.txt', repoPaths.rel('tools.test', 'run-js-suite.cjs')] }
+		],
+		['a file that run did not count', { files: ['a.txt', 'b.txt', 'c.txt'] }]
+	];
+	for (const [why, options] of unsure) {
+		assert.deepEqual(kept('js', ['reads-a'], options), [], why);
+		assert.deepEqual(kept('hs', ['one.lua'], options), [], why);
+	}
+	const uncovered = new Map([['hs', { files: ['two.lua'], unscoped: ['runtime.lua'] }]]);
+	const blind = { reached: (_, files) => reachOf(files, uncovered, new Set(), rules) };
+	assert.deepEqual(kept('hs', ['one.lua'], blind), [], 'no test covers a changed file');
+
+	// The newest commit that still holds is the one named.
+	const second = 'b'.repeat(40);
+	const twice = carry({
+		earlier: [
+			{ commit: second, units: { js: [{ files: ['a.txt'], units: ['reads-a'] }] } },
+			{ commit: first, units }
+		]
+	});
+	assert.deepEqual([...twice('js', ['reads-a'])], [['reads-a', second]]);
+
+	const sources = (source) => () => [{ source }];
+	for (const text of [
+		"git(root, ['merge-base', 'HEAD', base])",
+		"execFileSync('git', ['log', '-1'])",
+		'process.env.VERIFY_CHANGE_SCOPE'
+	])
+		assert.ok(readsHistory({}, sources(text)), text);
+	for (const text of ["['log', 'info'].map(f)", ' * With a range: git log -1 says when.'])
+		assert.ok(!readsHistory({}, sources(text)), text);
+}
+
+/** The store hands the earlier commits of this host over, the newest first. */
+function earlierCommits() {
+	const here = git('rev-parse', 'HEAD');
+	const seen = [];
+	const carrierOf = (earlier) => {
+		seen.push(...earlier);
+		return (gate, wanted) => new Map(wanted.map((unit) => [unit, earlier[0].commit]));
+	};
+	commit('c.txt', 'c');
+	const evidence = open({ files: ['a.txt', 'b.txt', 'c.txt'], carrierOf });
+	const gates = new Map([['js', { checks: ['one', 'four'] }]]);
+	const { left, reused } = Evidence.splitByEvidence(gates, evidence, []);
+	assert.equal(left.size, 0);
+	assert.equal(
+		reused.get('js'),
+		`2 unit(s) passed on ${here.slice(0, 10)} and nothing changed since reaches them`
+	);
+	assert.deepEqual(
+		seen.map((record) => record.commit),
+		[here],
+		'the commit under test is no earlier one'
+	);
+	assert.deepEqual(seen[0].units.js[0].units, ['one', 'three', 'two']);
+	seen.length = 0;
+	const elsewhere = {
+		files: ['a.txt'],
+		host: 'other',
+		carrierOf: (all) => (seen.push(...all), () => new Map())
+	};
+	open(elsewhere).carried('js', ['one']);
+	assert.deepEqual(seen, [], "what another host proved is not this one's");
+	git('reset', '-q', '--hard', here);
 }
 
 /** A base result is kept for its commit and host alone. */
@@ -177,6 +282,34 @@ function baseResults() {
 	assert.equal(Evidence.hostFingerprint({ PATH: tools }), without);
 	fs.writeFileSync(path.join(tools, 'pwsh'), '');
 	assert.notEqual(Evidence.hostFingerprint({ PATH: tools }), without, 'an installed tool shows');
+}
+
+/** What only reads the tree runs first, and its red ends the run there. */
+function staticFirst() {
+	const { selectGates } = require('./verify-change.cjs');
+	const driver = repoPaths.rel('ergoptia.macos');
+	const gates = selectGates([
+		`${driver}/tests/meta/test_no_such.lua`,
+		`${driver}/init.lua`,
+		repoPaths.rel('tools.test', 'verify-change.cjs')
+	]);
+	const always = gates.get('js').checks.slice(0, 2);
+	const first = staticPart(gates, always);
+	assert.deepEqual(first.get('js').checks, always);
+	const [meta, all] = [first, gates].map((selected) => selected.get('hs')?.files ?? []);
+	assert.ok(meta.length > 0 && meta.length < all.length, `${meta.length} of ${all.length}`);
+	assert.ok(meta.every((file) => file.includes('/tests/meta/')));
+
+	const runs = [];
+	const runner = (code) => (selected) => (runs.push([...selected.keys()]), code);
+	assert.equal(runStaticFirst(gates, { isKept: true, always, run: runner(1) }), 1);
+	assert.deepEqual(runs, [[...first.keys()]], 'a static red lets nothing else run');
+	runs.length = 0;
+	assert.equal(runStaticFirst(gates, { isKept: true, always, run: runner(0) }), 0);
+	assert.deepEqual(runs, [[...first.keys()], [...gates.keys()]]);
+	runs.length = 0;
+	runStaticFirst(gates, { isKept: false, always, run: runner(0) });
+	assert.equal(runs.length, 1, 'without evidence the same gates would run twice');
 }
 
 /** The pre-push hook of a machine is that machine, whatever Git and npm add to PATH. */
@@ -220,8 +353,11 @@ try {
 	cleanTreeOnly();
 	damagedStore();
 	units();
+	carriedUnits();
+	earlierCommits();
 	baseResults();
 	hookIsThisHost();
+	staticFirst();
 } finally {
 	fs.rmSync(work, { recursive: true, force: true });
 }

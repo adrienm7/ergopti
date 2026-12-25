@@ -4,9 +4,9 @@
 --- MODULE: Reset Failure Message
 --- DESCRIPTION:
 --- Composes the dialog a refused Configuration › « Restore recommended values »
---- or « Clear all » shows on macOS and Linux: the Windows reset failure text
---- (`dialog.reset_defaults.failed`) with the reason of the typed failure point
---- the shared scope composition named in its report.
+--- or « Clear all » shows on macOS and Linux: `dialog.reset_defaults.failed` with
+--- the reason of the typed failure point the shared scope composition named in
+--- its report.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One Reason Per Point: acquire (another transaction still owns the
@@ -15,13 +15,11 @@
 ---    values were applied but the composition could not forget its backups).
 ---    The generic « could not be saved, it has been reverted » text claimed a
 ---    revert for the last two, where none took place.
---- 2. No Reload Point: the Windows reset reloads the driver, so it also has
----    `reload_refused`. The macOS and Linux restore and clear apply every
----    category live through its own owner and reload nothing, so that point
----    cannot arise there and has no entry here.
+--- 2. No Reload Point: the restore and clear apply every category live through
+---    its own owner and reload nothing, so a refused reload cannot arise here.
 --- 3. Stable Identifiers: the reason names the refusing category (or the
----    composite scope) and the report's stable kind, as the Windows text names
----    the transition's status and kind, so the dialog matches the log.
+---    composite scope) and the report's stable kind, so the dialog matches the
+---    log.
 --- 4. Fail Fast: a refused report without a known point is a composition
 ---    defect and raises instead of showing a guessed reason.
 --- ==============================================================================

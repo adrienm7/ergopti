@@ -68,7 +68,7 @@ function readmeParts(text, where) {
 	for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
 		const wasFenced = fence !== null;
 		fence = nextFence(fence, line, keepExample);
-		if (wasFenced || fence) keepLine(line);
+		if (wasFenced) keepLine(line);
 		else if (title === null && /^<!--.*-->$/.test(line.trim())) continue;
 		else if (title === null && line.startsWith('# ')) title = line.slice(2).trim();
 		else if (line.startsWith('## ')) {
@@ -89,6 +89,30 @@ function readmeParts(text, where) {
 	};
 }
 
+/** A line of the recipes' index: « - [Add a layout](add-a-layout.md): … ». */
+const RECIPE_LINK = /^- \[[^\]]+\]\(([a-z0-9-]+)\.md\)/gm;
+
+/**
+ * The how-to recipes, in the order their index lists them.
+ * @param {string} dir Their folder, whose README.md is the index.
+ * @param {(rel: string) => string|null} read The text of a repository file, null when absent.
+ * @returns {{name: string, source: string, title: string, summary: string, sections: object[]}[]}
+ *   The recipes; a short one has its whole text in its summary.
+ * @throws {Error} When the index lists none or names a missing one.
+ */
+function recipes(dir, read) {
+	const index = read(`${dir}/README.md`) ?? '';
+	const names = [...index.matchAll(RECIPE_LINK)].map((match) => match[1]);
+	if (names.length === 0) throw new Error(`${dir}/README.md: lists no recipe`);
+	return names.map((name) => {
+		const source = `${dir}/${name}.md`;
+		const text = read(source);
+		if (text === null) throw new Error(`${source}: missing`);
+		const { title, summary, sections } = readmeParts(text, source);
+		return { name, source, title, summary, sections };
+	});
+}
+
 /** A release heading of a changelog: « ## Unreleased », « ## 1.2.0 » or « ## 1.2.0 (2026-12-01) ». */
 const RELEASE_HEADING =
 	/^## (Unreleased|v?\d+\.\d+\.\d+(?:-[\w.]+)?)(?:\s+[-—(]\s*(\d{4}-\d{2}-\d{2})\)?)?\s*$/;
@@ -105,7 +129,7 @@ function changelogReleases(text, where) {
 	const releases = [];
 	let current = null;
 	let fenced = false;
-	for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
+	for (const line of text.split('\n')) {
 		if (FENCE.test(line)) fenced = !fenced;
 		if (!fenced && line.startsWith('## ')) {
 			const match = RELEASE_HEADING.exec(line);
@@ -169,6 +193,7 @@ function luaApi(text, rel) {
 }
 
 module.exports = Object.freeze({
+	recipes,
 	readmeParts,
 	changelogReleases,
 	luaApi

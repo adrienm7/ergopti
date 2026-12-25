@@ -50,8 +50,9 @@ export function earlyPreferencesScript() {
 		`r.dataset.system=(${visitorSystem})(navigator);` +
 		`r.dataset.distribution=(${visitorDistribution})(navigator);` +
 		`try{s=localStorage;t=s.getItem(${theme});if(t=="light"||t=="dark")r.dataset.theme=t;` +
-		`p=JSON.parse(s.getItem(${reading}));for(n in p)r.setAttribute(${prefix}+n,p[n]);` +
-		`if(t=s.getItem(${distribution}))r.dataset.distribution=t}catch(e){}})()</scr` +
+		`if(t=s.getItem(${distribution}))r.dataset.distribution=t;` +
+		// Last: a damaged entry throws here, and nothing else is lost with it.
+		`p=JSON.parse(s.getItem(${reading}));for(n in p)r.setAttribute(${prefix}+n,p[n])}catch(e){}})()</scr` +
 		'ipt>'
 	);
 }

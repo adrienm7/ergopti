@@ -256,7 +256,6 @@ local function build_menu(world, answers)
 	-- The agent's prompts are asynchronous (own-fields-async-prompts): a blocking
 	-- ask starves the daemon's loop, so the emulation could not type in it.
 	package.loaded["core.ui.ui.text_prompt"] = {
-		ask = function() error("an agent prompt must not block the daemon's loop", 0) end,
 		ask_async = function(title, prompt, initial, hidden, choices, on_answer)
 			prompts[#prompts + 1] = { title = title, prompt = prompt, initial = initial, choices = choices }
 			local answer = table.remove(answers, 1)

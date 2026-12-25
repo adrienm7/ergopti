@@ -84,7 +84,6 @@ end
 --- @param executable string
 --- @param args table
 --- @param label string
---- @return boolean started
 local function launch(executable, args, label)
 	local ok, started = pcall(function()
 		local handle = shell().spawn(executable, args, nil)
@@ -92,19 +91,17 @@ local function launch(executable, args, label)
 	end)
 	if not ok or started ~= true then
 		Logger.error(LOG, "%s could not start: %s.", label, tostring(started))
-		return false
+		return
 	end
 	Logger.info(LOG, "%s started.", label)
-	return true
 end
 
 --- Shows the dialog for one state and runs the chosen fix.
 --- @param state table
---- @return boolean shown
 local function present(state)
 	if _asking then
 		Logger.info(LOG, "A Python dialog is already open; this refusal is only logged.")
-		return false
+		return
 	end
 	local title, body = M.message_for(state)
 	local choices = { i18n().get("python.install_tools_button"), i18n().get("python.download_button") }
@@ -115,7 +112,7 @@ local function present(state)
 	_asking = false
 	if not ok then
 		Logger.error(LOG, "The Python dialog could not be shown: %s", tostring(choice))
-		return false
+		return
 	end
 	if choice == 1 then
 		launch(XCODE_SELECT_BIN, { "--install" }, "Apple's command line tools installer")
@@ -124,7 +121,6 @@ local function present(state)
 	else
 		Logger.info(LOG, "Native Python install declined.")
 	end
-	return true
 end
 
 

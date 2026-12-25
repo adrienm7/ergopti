@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_metrics_encrypt_on_kept_as_promise/case.toml
+
+[case]
+description = "v32 keeps the promise of an encryption option that was on: never_clear forbids clear text while the metrics vault cannot open."
+drivers = ["ahk", "hs", "linux"]
+outcome = "migrated"
+from_version = 31
+to_version = 32

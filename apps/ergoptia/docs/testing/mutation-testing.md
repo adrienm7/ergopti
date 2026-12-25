@@ -93,3 +93,68 @@ Focus investigation on **Survived** mutants. For each one, ask:
 When adding new domain logic, add corresponding tests to
 `scripts/test-mutation-targets.cjs` that assert the boundary conditions of the
 new code. The goal is to keep the score in the green band (≥ 80%).
+
+## The Lua, AutoHotkey and Python code
+
+Stryker knows none of these languages, so `tools/mutation/` covers them with the same
+rule: every mutant is killed by a unit test, or named one by one as equivalent
+with the reason nothing can observe it.
+
+```bash
+npm run test:mutation-drivers -- tools/mutation/modules/shared-dictionary.mutation.json
+```
+
+- One `tools/mutation/modules/<name>.mutation.json` per module names the lanes
+  (`linux`, `macos`, `windows`, `python`), the files to mutate and, to go faster, the unit
+  tests that may kill them. A shared file mutated in two lanes is killed by
+  either one.
+- Name a module's package source, never its mount: both receive the mutant.
+- `--file=<path>`, `--sample=<n>`, `--shard=<i>/<n>` and `--budget=<s>` serve the
+  work in progress; a partial run never passes. `--report=<json>` lists the
+  survivors with the tests that reached them.
+- Verdicts are kept in `.mutation-cache/`, so a run after a new test replays
+  only what that test can change.
+- Meta tests never count: they read the source text and would kill a mutant
+  without running the code.
+- The AutoHotkey lane runs under Wine (skill `verify-change`, section 1b). It
+  measures once which tests enter each function, code run while the script loads
+  included, and keeps that measure. Then one process judges up to 250 mutants of a
+  file: a kill counts when the test fails with the mutant, passes at once
+  without it and fails again with it.
+- A mutant no test kills there gets a process of its own, about one second on
+  four cores, so nothing an earlier mutant left can hide it. `--quick` skips
+  that second look: its survivors may include killed mutants, never the reverse.
+- A mutant meets at most 30 s of tests in that lane, the quickest first. The
+  slower ones beyond are left out: a survivor may then be one they would kill.
+- The Python lane needs CPython 3.12+ on Linux or macOS, and its target names
+  its `tests`: unittest files, plain scripts, and the Node or Bash checks
+  (`test-*.cjs`, `test_*.sh`) that run Python code. A file whose name does not
+  start with `test_` or `test-`, or end with `_test`, is a helper and is skipped.
+- It runs only the test cases that reach the mutated statement, each in its own
+  process, and leaves out, with a message, a test that turns red when only a
+  comment of the source changes.
+
+## The Node scripts of the tools
+
+The lane `node` of the same command covers the scripts of `tools/`, whose
+checks are plain scripts Stryker judges far too slowly.
+
+```bash
+npm run test:mutation-drivers -- <name>.mutation.json --check-ceiling=20
+```
+
+- Each check that names a mutated file, directly or through other scripts, runs
+  once under V8 coverage; a mutant then runs only the checks that execute its
+  place, the quickest first. This coverage is kept for every configuration while
+  the scripts a check executes are unchanged. A `tests` list makes the first run
+  shorter.
+- A test file of the tests folder counts before it is registered in a suite.
+- A mutant is served by a module hook, so a check that only reads the source
+  cannot kill it. It is written to the sandbox's disk only for a check that
+  executes the script without loading it.
+- A check longer than `--check-ceiling` (20 seconds by default), one that must
+  run alone and one that is red without any mutant are left out. A survivor whose
+  file such a check could reach says so (`[2 checks not run]`, `unrun` in the
+  report): its verdict is not the whole suite's.
+- The checks run without credentials and behind a closed proxy, in a copy of the
+  repository without a remote.

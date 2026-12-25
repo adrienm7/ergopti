@@ -1426,7 +1426,7 @@ list the probe's `#32770` windows rather than its hot lines.
 
 ### project-llm-tap-hold-tab-is-the-users-tab
 
-The recommended AltGr taps Tab (`_shared/tap_hold/data/defaults.toml`), and a
+The recommended AltGr taps Tab (`packages/features/tap-hold/catalog/common/defaults.toml`), and a
 tap-hold's tap runs on its key's release, so Tab is never physically down and
 the old "physical Tab" policy refused it as synthetic: the Tab was typed over
 every prediction. `TapHoldDispatchTap` names the key whose tap it runs

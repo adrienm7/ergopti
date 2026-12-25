@@ -15,9 +15,10 @@
 --- 1. This module holds the open keys and decides; the file's text is
 ---    vault_file.lua's, the wrapping of keys vault_wrap.lua's, what this device
 ---    keeps vault_custody.lua's and the transfer vault_transfer.lua's.
---- 2. Fail closed: a vault file that exists but cannot be opened on this
----    device leaves the keyring locked, and the cipher then refuses to store
----    typed text instead of falling back to the version 1 machine-id key.
+--- 2. A vault file that cannot be opened on this device leaves the keyring
+---    locked, with its reason. Nothing is ever lost for that: the cipher goes on
+---    in clear, and the stored rows are sealed once the vault opens. Only an
+---    answer still awaited (PENDING) makes the driver wait.
 --- 3. The vault file is the only holder of the folder key, and a synced folder
 ---    is written by several machines: the last writer can drop a device's line,
 ---    replace the file by another vault's, or lose it. Every device therefore
@@ -39,13 +40,19 @@
 local Codec = require("metrics.engine.privacy.vault_codec")
 local Custody = require("metrics.engine.privacy.vault_custody")
 local File = require("metrics.engine.privacy.vault_file")
-local Transfer = require("metrics.engine.privacy.vault_transfer")
+local Transfer = require("metrics.engine.transfer.vault_transfer")
 local Wrap = require("metrics.engine.privacy.vault_wrap")
 
 local M = {}
 
 --- Name of the vault file, next to data.sql.
 M.FILE_NAME = require("metrics.engine.privacy.vault_data").file.name
+
+--- Why the vault is locked while the system's key store has not answered yet.
+M.PENDING = "store-pending"
+
+--- Why it is locked when only its recovery code can open it here.
+M.NEEDS_RECOVERY = "needs-recovery"
 
 
 
@@ -120,6 +127,14 @@ local function heal(ports, file)
 		or "The vault file could not be healed (" .. tostring(reason) .. ").")
 end
 
+--- Learns the keys of this device's copy. Another vault took this one's place in
+--- the synced folder: the rows this device sealed before stay readable here until
+--- the code is entered.
+local function learn_own_copy(ports, vault, copy, wrapping)
+	if not copy then return end
+	for _, entry in ipairs(Custody.keys_of(ports, copy, wrapping)) do learn(ports, vault, entry[2]) end
+end
+
 --- Reads the vault file, opens it with this device's key when it can and heals what
 --- a sync lost from this device's copy.
 --- @return string state "absent", "locked" or "unlocked"
@@ -130,12 +145,16 @@ local function load(ports, vault)
 	if not file then return lock(vault, "locked", reason) end
 	local wrapping, store_reason = Custody.device_key(ports, false)
 	-- A device that never held a copy opens the vault with the code.
-	if store_reason == "no-device-key" then store_reason = "needs-recovery" end
+	if store_reason == "no-device-key" then store_reason = M.NEEDS_RECOVERY end
 	if not wrapping then return lock(vault, "locked", store_reason) end
 	local copy, copy_reason = Custody.own_copy(ports)
 	if copy_reason then ports.warn("This device's copy of the vault file is unusable (" .. copy_reason .. ").") end
 	local key, open_reason, healed = open_own_line(ports, file, copy, wrapping)
-	if not key then return lock(vault, "locked", open_reason) end
+	if not key then
+		lock(vault, "locked", open_reason)
+		learn_own_copy(ports, vault, copy, wrapping)
+		return vault.state, vault.reason
+	end
 	local added, former_reason = Custody.keep_former(ports, file, key, copy, wrapping)
 	if added == nil then
 		ports.warn("The former vault of this device could not be carried over (" .. tostring(former_reason) .. ").")
@@ -300,6 +319,13 @@ function M.new(ports)
 
 	--- The AES key of a folder key this device opened; nil for an unknown id.
 	function keyring.key_hex_for(id) return vault.known[id] and vault.known[id].key_hex end
+
+	--- The ids of every folder key this device opened, as one comparable text: a row
+	--- that could not be read is worth another look only when this changes.
+	--- @return string
+	function keyring.known_ids()
+		return table.concat(require("core.text.engine.table_util").sorted_keys(vault.known), ",")
+	end
 
 	return keyring
 end

@@ -14,6 +14,9 @@
  *    check fails unless they add up to the tests declared.
  * 3. The event loop turns after each test: Node frees a VM context only then,
  *    and pages held together grew one check's heap to 4 GB.
+ * 4. Every process has a heap limit. Node sizes it by the machine's memory otherwise,
+ *    and frees nothing until it is near: one check took 5 GB where 1 GB is enough,
+ *    and the system killed it whenever its neighbours needed the rest.
  * ==============================================================================
  */
 
@@ -26,11 +29,15 @@ const os = require('node:os');
 // More processes than this only starve the suite's other checks.
 const MAX_SHARDS = 3;
 const SHARD_FLAG = '--shard=';
+// The largest check still passes with 150. One that needs more keeps what it should free.
+const SHARD_HEAP_MB = 256;
 
 /** Runs one shard of a file in a process of its own and resolves to the tests it passed. */
 function startShard(file, shard) {
 	return new Promise((resolve, reject) => {
-		const child = fork(file, [`${SHARD_FLAG}${shard}`]);
+		const child = fork(file, [`${SHARD_FLAG}${shard}`], {
+			execArgv: [`--max-old-space-size=${SHARD_HEAP_MB}`]
+		});
 		let passed = 0;
 		child.on('message', (count) => (passed = count));
 		child.on('error', reject);
@@ -80,4 +87,4 @@ function createShardedTests(file) {
 	};
 }
 
-module.exports = { createShardedTests };
+module.exports = { SHARD_HEAP_MB, createShardedTests };

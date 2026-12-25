@@ -1,0 +1,28 @@
+{
+	"schema": 1,
+	"name": "gestures",
+	"kind": "package",
+	"description": "Turns touchpad taps and swipes into the actions the user assigned: the shared direction, step and sensitivity rules, and each driver's reader and engine.",
+	"entry": "src/common/direction.lua",
+	"test": "npm run test:gesture-slots-single-source",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "A browser page receives no raw touchpad contacts, so it cannot tell a three-finger swipe from a scroll."
+	},
+	"where": [
+		{
+			"task": "Change how a swipe direction is decided",
+			"path": "src/common/direction.lua"
+		},
+		{
+			"task": "Change the steps of a continuous gesture",
+			"path": "src/common/incremental.lua"
+		},
+		{
+			"task": "Add a gesture case every driver must replay",
+			"path": "tests/common/unit"
+		}
+	]
+}

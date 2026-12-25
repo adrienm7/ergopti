@@ -62,7 +62,7 @@ end
 function M.register(helpers, opts)
 	local root = opts.shared_root
 	local spec = SharedFile.parse_spec(TomlCodec.decode(read(root .. "/tap_hold/data/shared_file.toml")))
-	local registry = Migrate.load_registry(root .. "/tap_hold/data/migrations.toml")
+	local registry = Migrate.load_registry(root .. "/tap_hold/data/migrations.toml", require("core.fs.engine.file_head").read)
 	local defaults = TomlCodec.decode(read(root .. "/tap_hold/data/defaults.toml"))
 	local catalogue = {}
 	for _, entry in ipairs(defaults.tap_hold.catalog.keys) do catalogue[entry.id] = true end

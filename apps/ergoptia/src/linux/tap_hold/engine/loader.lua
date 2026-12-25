@@ -56,6 +56,7 @@ local ConfigKeys = require("settings.engine.keys")
 local LoneTap = require("tap_hold.engine.lone_tap")
 local ValueCheck = require("settings.engine.value_check")
 local DanceConfig = require("tap_hold.engine.dance_config")
+local HomeRowKeys = require("tap_hold.engine.home_row_keys")
 local KeyboardsApart = require("tap_hold.engine.keyboards_apart")
 
 local function translate(key) return require("core.i18n.engine.i18n").get(key) end
@@ -534,7 +535,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 		DanceConfig.warn_if_risky(user_file, key_id, keys[key_id], M.tap_dance_fields(), translate)
 	end
 
-	return {
+	return HomeRowKeys.attach({
 		keyboards = KeyboardsApart.read(user, shapes, user_file, { fields = KEY_FIELDS, validated = validated,
 			hold_picker = hold_picker, global_seconds = global_seconds, dance_fields = dance_fields, translate = translate, read_shared = read_shared }),
 		enabled = global.enabled == true or (global.enabled == nil and Manifest.default_for(ConfigKeys.KEY.TAP_HOLDS_ENABLED)),
@@ -548,9 +549,8 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 		user_fields = user_fields,
 		hold_picker = hold_picker,
 		roll_keys = roll_keys,
-		catalog = catalog,
-		tap_dance_fields = M.tap_dance_fields(),
-	}
+		catalog = catalog, tap_dance_fields = M.tap_dance_fields(),
+	}, user, shapes, read_shared)
 end
 
 --- Whether a loaded key does exactly what the recommendation does.

@@ -1,6 +1,6 @@
 {
 	"_comment": [
-		"THE canonical feature list. Every user-visible capability of Ergopti+ has",
+		"THE canonical feature list. Every user-visible capability of Ergoptia has",
 		"exactly one name here, and every driver either implements it under that name",
 		"or does not implement it at all — never under a second spelling.",
 		"",

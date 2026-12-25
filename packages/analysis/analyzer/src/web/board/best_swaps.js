@@ -357,7 +357,6 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 			status.textContent = t('layout_analysis.swaps.preparing');
 			// The first full score of the layout: after a paint, so the page shows it is busy.
 			setTimeout(async () => {
-				if (mine !== job) return;
 				let ranking;
 				let context;
 				try {
@@ -371,6 +370,8 @@ var LAYOUT_ANALYSIS_SWAPS = (function () {
 						context.analysis
 					);
 				} catch (error) {
+					// A search given up while it was preparing must not answer for the next one.
+					if (mine !== job) return;
 					const code = error && error.code ? error.code : 'error';
 					finish(t('layout_analysis.swaps.failed', { reason: code }));
 					return;

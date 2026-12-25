@@ -39,7 +39,8 @@ JSON, `format = "ergopti-kbd-tables"`, `version = 1`. Characters are UTF-16 code
   (KEYBOARD_TYPE_JAPAN) and `dwSubType` 2 (the 106-key sub-type), the pair Windows' own KBD106.DLL
   states; absent, the 101/102-key `dwType` 4 and `dwSubType` 0.
 - `columns`: the modifier-bit combination of each column, base (0) first. A bit is Shift 1, Ctrl 2, Alt 4, Kana 8,
-  Roya 16 or Loya 32, so the Kana level is a column like AltGr (Ctrl+Alt, 6); up to 126 columns.
+  Roya 16 or Loya 32, so the Kana level is a column like AltGr (Ctrl+Alt, 6); up to 15 columns
+  (kbd.h's `ModNumber` value 15 means « no column »).
 - `keys[]`: `vk`, `attributes` (CAPLOK 1, SGCAPS 2, CAPLOKALTGR 4, KANALOK 8), `cells[]` one per column, each
   `null`, `{char}`, `{dead}` (a declared dead key) or `{ligature: [units]}` (2 to 15 units, so a non-BMP character
   is its surrogate pair); an SGCAPS key adds `caps_cells[]`.

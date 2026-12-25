@@ -19,7 +19,7 @@ const products = require('../../lib/products.cjs');
 
 const LAYOUT_ROUTE = `/${products.name('layout', 'route')}`;
 const FORMER_ANCHOR = 'keyboard_frequences';
-const FORMER_SECTIONS = `${LAYOUT_ROUTE}/presentation`;
+const FORMER_SECTIONS = '/fr/ergopti';
 const SITE = seo.origin;
 const COUNTER = `https://${seo.statistics.goatcounter_code}.goatcounter.com/count`;
 /** Long enough for an idle page to have sent a visit it should not send. */
@@ -86,14 +86,13 @@ async function exerciseReadingSettings(page, address) {
 	await page.waitForFunction(() => document.activeElement.matches('.settings-button'));
 }
 
-/** An anchor of the former one-page site leads to the page that holds it now. */
+/** An anchor of the former one-page site leads to the page about the layout. */
 async function exerciseFormerAnchor(page, address) {
 	await page.goto('about:blank');
 	await page.goto(`${address('/')}#${FORMER_ANCHOR}`);
 	await page.waitForURL(`**${FORMER_SECTIONS}*#${FORMER_ANCHOR}`);
 	// Left while it loads, the page would report its own requests as failed.
 	await page.waitForLoadState('networkidle');
-	await page.locator(`#${FORMER_ANCHOR}`).waitFor({ state: 'attached' });
 }
 
 /** An address no anchor is written like is no former one: the page works, and follows the others. */

@@ -1,12 +1,12 @@
 {
 	"$schema": "https://ergopti.com/schema/corpus/hotstrings.v1.json",
-	"description": "Cross-driver vectors for hotstring collisions (maintainer decisions 2026-12-04). Masks: an identity rule (output equal to the trigger, `prochaine` > `prochaine`) wins with no edit and blocks every lower rule, typed or in a cascade. Priority: the higher effective priority (entry > section > file > source tier) wins even against a longer trigger; at equal priority the longer trigger wins; then group order and registration order. An end-character rule beats the immediate rule of the same keystroke by a strictly higher priority, or at equal priority by a strictly longer trigger, and an immediate rule is held back by a final end-character rule of strictly higher priority, whatever its length. Replayed by the Windows engine and dispatcher, the macOS expander and the shared engine on Linux; every driver must reach the same screen.",
+	"description": "Cross-driver vectors for hotstring collisions. The longer trigger wins, whatever the priorities; at equal length the higher effective priority (entry > section > file > source tier) wins; then group order and registration order (maintainer decision 2026-12-24, in place of priority first). A hotstring fires as soon as it completes; when a longer one that covers it completes on the letters typed, it takes back what the shorter one wrote. Nothing depends on time; a Backspace, a caret move or a change of window ends the longer one's chance. A result that cannot be taken back (an action, a pressed key) waits for the next key instead. Masks: an identity rule (output equal to the trigger, `prochaine` > `prochaine`) wins with no edit and blocks every lower rule, typed or in a cascade. An end-character rule beats the immediate rule of the same keystroke by a strictly longer trigger, or at equal length by a strictly higher priority; an immediate rule is held back by a final end-character rule of strictly higher priority that is not shorter. Replayed by the Windows engine and dispatcher, the macOS expander, the shared engine on Linux and the web engines; every one must reach the same screen.",
 	"field_semantics": {
-		"rules": "Registered hotstrings, one source each, in this order. auto: fires on its own last character; word_start: only at the start of a word (is_word); priority: the effective collision priority (personal 50, bundled 10 when the entry declares none); final_result; case_sensitive: is_case_sensitive and is_case_sensitive_strict.",
+		"rules": "Registered hotstrings, one source each, in this order. auto: fires on its own last character; word_start: only at the start of a word (is_word); priority: the effective collision priority (personal 50, bundled 10 when the entry declares none); final_result; case_sensitive: is_case_sensitive and is_case_sensitive_strict. action: the rule runs an action after its edit instead of leaving text that a longer one could take back; erase_trigger false keeps the trigger as typed.",
 		"start_unknown": "When true, the buffer starts at an unknown position (not a known word boundary), as after a click or an evicted buffer: a word_start rule cannot match a trigger that fills the buffer (Windows HSE_StartIsWordBoundary, Lua reset(false), macOS start_is_word_boundary). Absent means a known word start.",
 		"max_arrows": "hotstrings.cascade_max_arrows, 1 being no chaining at all.",
-		"typed": "The characters typed, in order; a Space, Tab or Enter is an end character, never consumed.",
-		"expect_screen": "The text left in the application."
+		"typed": "The characters typed, in order; a Space, Tab or Enter is an end character, never consumed. U+0008 is the Backspace key.",
+		"expect_screen": "The text left in the application; ⟦run⟧ where an action ran."
 	},
 	"vectors": [
 		{
@@ -66,7 +66,13 @@
 					"word_start": true,
 					"priority": 10
 				},
-				{ "trigger": "ei", "replacement": "ey", "auto": true, "word_start": false, "priority": 10 }
+				{
+					"trigger": "ei",
+					"replacement": "ey",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
 			],
 			"typed": "accueil ",
 			"max_arrows": 1,
@@ -127,8 +133,8 @@
 			"expect_screen": "prochaine "
 		},
 		{
-			"id": "higher-priority-rule-beats-a-lower-mask",
-			"description": "Priority comes first for a mask too: a shorter rule of higher priority beats the longer identity rule.",
+			"id": "longer-mask-beats-a-higher-priority",
+			"description": "The longer identity rule wins over a shorter rule of higher priority: the word is left alone.",
 			"rules": [
 				{
 					"trigger": "prochaine",
@@ -147,11 +153,11 @@
 			],
 			"typed": "prochaine ",
 			"max_arrows": 1,
-			"expect_screen": "prochxx "
+			"expect_screen": "prochaine "
 		},
 		{
-			"id": "higher-priority-shorter-beats-lower-priority-longer",
-			"description": "A shorter trigger of higher priority wins against a longer trigger of lower priority.",
+			"id": "longer-beats-a-higher-priority",
+			"description": "The longer trigger wins even against a higher priority.",
 			"rules": [
 				{
 					"trigger": "nation",
@@ -170,7 +176,7 @@
 			],
 			"typed": "nation ",
 			"max_arrows": 1,
-			"expect_screen": "nasion "
+			"expect_screen": "pays "
 		},
 		{
 			"id": "equal-priority-longer-wins",
@@ -196,8 +202,8 @@
 			"expect_screen": "pays "
 		},
 		{
-			"id": "two-personal-hotstrings-different-priorities",
-			"description": "Two personal hotstrings, the shorter given priority 90 in the editor and the longer 55: the shorter wins.",
+			"id": "two-personal-hotstrings-the-longer-wins",
+			"description": "Two personal hotstrings of different priorities: the longer one wins.",
 			"rules": [
 				{
 					"trigger": "bjr",
@@ -216,7 +222,7 @@
 			],
 			"typed": "bjr ",
 			"max_arrows": 1,
-			"expect_screen": "bjour "
+			"expect_screen": "bonjour "
 		},
 		{
 			"id": "two-personal-hotstrings-same-trigger",
@@ -242,8 +248,8 @@
 			"expect_screen": "bonsoir "
 		},
 		{
-			"id": "personal-beats-a-longer-shipped-rule",
-			"description": "A personal hotstring (personal tier 50) beats a longer shipped one (common tier 10).",
+			"id": "longer-shipped-rule-beats-a-personal-one",
+			"description": "A longer shipped rule wins over a personal one that it contains.",
 			"rules": [
 				{
 					"trigger": "nation",
@@ -262,11 +268,11 @@
 			],
 			"typed": "nation ",
 			"max_arrows": 1,
-			"expect_screen": "nasion "
+			"expect_screen": "pays "
 		},
 		{
-			"id": "personal-with-a-lower-priority-yields-to-shipped",
-			"description": "A personal hotstring given priority 5 in the editor yields to the shipped one of priority 10, even shorter.",
+			"id": "longer-rule-of-the-lowest-priority-wins",
+			"description": "The longer trigger wins from the lowest priority too.",
 			"rules": [
 				{
 					"trigger": "tion",
@@ -285,11 +291,11 @@
 			],
 			"typed": "nation ",
 			"max_arrows": 1,
-			"expect_screen": "nasion "
+			"expect_screen": "pays "
 		},
 		{
-			"id": "final-end-rule-holds-back-a-longer-immediate-rule",
-			"description": "A final end-character rule of strictly higher priority holds back the immediate rule of the same letter whatever its length, so it wins on the end character.",
+			"id": "final-end-rule-does-not-hold-back-a-longer-immediate-rule",
+			"description": "A shorter final end-character rule of higher priority does not hold back a longer immediate one.",
 			"rules": [
 				{
 					"trigger": "xai",
@@ -309,7 +315,7 @@
 			],
 			"typed": "xai ",
 			"max_arrows": 1,
-			"expect_screen": "xay "
+			"expect_screen": "xaa "
 		},
 		{
 			"id": "non-final-end-rule-loses-the-race",
@@ -322,7 +328,13 @@
 					"word_start": false,
 					"priority": 10
 				},
-				{ "trigger": "ai", "replacement": "ay", "auto": false, "word_start": false, "priority": 50 }
+				{
+					"trigger": "ai",
+					"replacement": "ay",
+					"auto": false,
+					"word_start": false,
+					"priority": 50
+				}
 			],
 			"typed": "xai ",
 			"max_arrows": 1,
@@ -565,8 +577,8 @@
 			"expect_screen": "Qatar "
 		},
 		{
-			"id": "same-key-end-rule-of-higher-priority-wins",
-			"description": "The space completes both rules: the end-character rule of higher priority wins, though its trigger is shorter.",
+			"id": "same-key-longer-immediate-rule-wins",
+			"description": "On the same key the immediate rule, whose trigger holds the space, is the longer one.",
 			"rules": [
 				{
 					"trigger": "xab ",
@@ -585,11 +597,11 @@
 			],
 			"typed": "xab ",
 			"max_arrows": 1,
-			"expect_screen": "xend "
+			"expect_screen": "auto"
 		},
 		{
-			"id": "same-key-immediate-rule-of-higher-priority-wins",
-			"description": "The space completes both rules: the immediate rule of higher priority wins, though its trigger is no longer.",
+			"id": "same-key-longer-end-rule-beats-a-higher-priority",
+			"description": "On the same key the longer end-character rule wins over an immediate one of higher priority.",
 			"rules": [
 				{
 					"trigger": "b ",
@@ -608,7 +620,7 @@
 			],
 			"typed": "xab ",
 			"max_arrows": 1,
-			"expect_screen": "xaauto"
+			"expect_screen": "end "
 		},
 		{
 			"id": "same-key-equal-priority-longer-end-rule-wins",
@@ -632,6 +644,1444 @@
 			"typed": "xab ",
 			"max_arrows": 1,
 			"expect_screen": "end "
+		},
+		{
+			"id": "same-length-priority-decides",
+			"description": "Two rules of the same length: the higher priority wins.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "low",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ab",
+					"replacement": "high",
+					"auto": true,
+					"word_start": false,
+					"priority": 50
+				}
+			],
+			"typed": "ab ",
+			"max_arrows": 1,
+			"expect_screen": "high "
+		},
+		{
+			"id": "same-length-final-end-rule-holds-back-the-immediate-one",
+			"description": "A final end-character rule of higher priority holds back an immediate rule of the same trigger.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "now",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ab",
+					"replacement": "end",
+					"auto": false,
+					"word_start": false,
+					"priority": 50,
+					"final_result": true
+				}
+			],
+			"typed": "ab ",
+			"max_arrows": 1,
+			"expect_screen": "end "
+		},
+		{
+			"id": "fires-at-once-while-a-longer-one-is-possible",
+			"description": "The short one is written at once: a click or the Send button loses nothing.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab",
+			"max_arrows": 1,
+			"expect_screen": "S"
+		},
+		{
+			"id": "longer-one-takes-the-short-one-back",
+			"description": "The next key completes the longer one on the letters typed.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abc",
+			"max_arrows": 1,
+			"expect_screen": "L"
+		},
+		{
+			"id": "short-one-stays-when-a-space-follows",
+			"description": "The longer one did not come.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab ",
+			"max_arrows": 1,
+			"expect_screen": "S "
+		},
+		{
+			"id": "short-one-stays-when-another-letter-follows",
+			"description": "Any key that the longer one does not have ends its chance.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abx",
+			"max_arrows": 1,
+			"expect_screen": "Sx"
+		},
+		{
+			"id": "short-one-stays-with-the-letters-typed-since",
+			"description": "The longer one stops halfway: its letters stay after the short one.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abcde",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abcdx",
+			"max_arrows": 1,
+			"expect_screen": "Scdx"
+		},
+		{
+			"id": "longer-one-may-start-before",
+			"description": "The longer trigger may start before the short one, or not come.",
+			"rules": [
+				{
+					"trigger": "b",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab ",
+			"max_arrows": 1,
+			"expect_screen": "aS "
+		},
+		{
+			"id": "longer-one-needs-its-own-start",
+			"description": "`xab` is not the beginning of `yabc`.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "yabc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xab",
+			"max_arrows": 1,
+			"expect_screen": "xS"
+		},
+		{
+			"id": "no-longer-rule",
+			"description": "No longer rule contains it.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "cd",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "b",
+					"replacement": "T",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab",
+			"max_arrows": 1,
+			"expect_screen": "S"
+		},
+		{
+			"id": "longer-one-with-a-space-wins",
+			"description": "The decision’s own case: `ab` and `ab` followed by a space.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ab ",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab ",
+			"max_arrows": 1,
+			"expect_screen": "L"
+		},
+		{
+			"id": "longer-end-rule-takes-the-short-one-back",
+			"description": "A longer end-character rule wins on its end character.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abc ",
+			"max_arrows": 1,
+			"expect_screen": "L "
+		},
+		{
+			"id": "longer-end-rule-that-goes-on",
+			"description": "The longer end-character rule typed whole, then a letter: the short one stays.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abcd",
+			"max_arrows": 1,
+			"expect_screen": "Scd"
+		},
+		{
+			"id": "longer-rule-over-the-end-character",
+			"description": "A longer trigger that holds the end character takes the end-character rule back.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ab cd",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab cd",
+			"max_arrows": 1,
+			"expect_screen": "L"
+		},
+		{
+			"id": "longer-rule-over-the-end-character-that-stops",
+			"description": "The longer one stops halfway: the end character and the letters follow the replacement.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ab cd",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab cx",
+			"max_arrows": 1,
+			"expect_screen": "S cx"
+		},
+		{
+			"id": "three-lengths-the-middle-one",
+			"description": "The middle one takes the short one back, and the longest does not come.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abcd",
+					"replacement": "X",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abc ",
+			"max_arrows": 1,
+			"expect_screen": "L "
+		},
+		{
+			"id": "three-lengths-the-longest",
+			"description": "The longest takes back the middle one, which took back the short one.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abcd",
+					"replacement": "X",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abcd",
+			"max_arrows": 1,
+			"expect_screen": "X"
+		},
+		{
+			"id": "longer-mask-gives-the-letters-back",
+			"description": "A word to protect counts as the longer one: its letters come back as they were typed.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "abc",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abc ",
+			"max_arrows": 1,
+			"expect_screen": "abc "
+		},
+		{
+			"id": "longer-mask-that-does-not-come",
+			"description": "The protected word does not come: the short one stays.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "abc",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abx",
+			"max_arrows": 1,
+			"expect_screen": "Sx"
+		},
+		{
+			"id": "longer-word-start-rule-inside-a-word",
+			"description": "The longer rule needs a word start that this text does not have.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				}
+			],
+			"typed": "xab",
+			"max_arrows": 1,
+			"expect_screen": "xS"
+		},
+		{
+			"id": "longer-word-start-rule-that-does-not-come",
+			"description": "At a word start the longer rule was possible; the short one stays.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				}
+			],
+			"typed": " ab ",
+			"max_arrows": 1,
+			"expect_screen": " S "
+		},
+		{
+			"id": "longer-word-start-rule-at-an-unknown-start",
+			"description": "After a click nothing says that a word starts: the longer rule cannot come.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				}
+			],
+			"typed": "abc",
+			"max_arrows": 1,
+			"expect_screen": "Sc",
+			"start_unknown": true
+		},
+		{
+			"id": "longer-exact-rule-in-another-case",
+			"description": "An exact longer rule cannot come from another casing.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "Abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"case_sensitive": true
+				}
+			],
+			"typed": "abc",
+			"max_arrows": 1,
+			"expect_screen": "Sc"
+		},
+		{
+			"id": "casing-typed-is-kept",
+			"description": "The casing typed is the one of the replacement.",
+			"rules": [
+				{
+					"trigger": "coeur",
+					"replacement": "cœur",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "coeur*",
+					"replacement": "♥",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "Coeur ",
+			"max_arrows": 1,
+			"expect_screen": "Cœur "
+		},
+		{
+			"id": "backspace-ends-the-chance-of-the-longer-one",
+			"description": "A Backspace is a correction: the longer one no longer matches the letters typed before it.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab\bc ",
+			"max_arrows": 1,
+			"expect_screen": "c "
+		},
+		{
+			"id": "longer-one-after-a-chain",
+			"description": "A key that chains off the short one still leaves the longer one its chance.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "Sx",
+					"replacement": "Y",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abx",
+			"max_arrows": 1,
+			"expect_screen": "Y"
+		},
+		{
+			"id": "next-key-completes-its-own-rule",
+			"description": "The key after the short one completes another rule.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "x",
+					"replacement": "Z",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abx",
+			"max_arrows": 1,
+			"expect_screen": "SZ"
+		},
+		{
+			"id": "next-key-completes-a-rule-with-a-longer-one",
+			"description": "That rule may be covered by a longer one in its turn.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "x",
+					"replacement": "Z",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "xyz",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abx ",
+			"max_arrows": 1,
+			"expect_screen": "SZ "
+		},
+		{
+			"id": "final-short-rule-leaves-nothing-to-chain",
+			"description": "A final replacement is left out of the text that follows it.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"final_result": true
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "Sx",
+					"replacement": "Y",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abx",
+			"max_arrows": 1,
+			"expect_screen": "Sx"
+		},
+		{
+			"id": "final-short-rule-then-a-word",
+			"description": "The letters typed after a final short rule keep it.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "s",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"final_result": true
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "de",
+					"replacement": "W",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				}
+			],
+			"typed": "abxde ",
+			"max_arrows": 1,
+			"expect_screen": "sxde "
+		},
+		{
+			"id": "short-one-in-a-cascade",
+			"description": "A chain that a longer one could have covered.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "S",
+					"replacement": "T",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab ",
+			"max_arrows": 3,
+			"expect_screen": "T "
+		},
+		{
+			"id": "longer-one-over-a-chained-text",
+			"description": "Another rule fired on the short one’s text; the longer one takes everything back.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abcd",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "Sc",
+					"replacement": "Y",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xabcd ",
+			"max_arrows": 1,
+			"expect_screen": "xL "
+		},
+		{
+			"id": "longer-one-over-a-final-short-rule",
+			"description": "A final short rule is taken back like another.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"final_result": true
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xabc ",
+			"max_arrows": 1,
+			"expect_screen": "xL "
+		},
+		{
+			"id": "longer-one-over-a-longer-text",
+			"description": "The short one wrote more characters than its trigger holds.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "a long text",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xabc ",
+			"max_arrows": 1,
+			"expect_screen": "xL "
+		},
+		{
+			"id": "longer-one-over-a-cascade",
+			"description": "A chain wrote the text that the longer one takes back.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "S",
+					"replacement": "T",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xabc ",
+			"max_arrows": 3,
+			"expect_screen": "xL "
+		},
+		{
+			"id": "longer-one-over-a-chain-that-reached-before",
+			"description": "The chain replaced a letter before the longer one’s first one: it comes back.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "xS",
+					"replacement": "T",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xabc ",
+			"max_arrows": 3,
+			"expect_screen": "xL "
+		},
+		{
+			"id": "longer-mask-after-a-chain",
+			"description": "The protected word comes back, with the letter a chain had taken.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "abc",
+					"replacement": "abc",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "xS",
+					"replacement": "T",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xabc ",
+			"max_arrows": 3,
+			"expect_screen": "xabc "
+		},
+		{
+			"id": "longer-one-inside-a-sentence",
+			"description": "The text before and after is untouched.",
+			"rules": [
+				{
+					"trigger": "coeur",
+					"replacement": "cœur",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "coeur*",
+					"replacement": "♥",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "le coeur* bat ",
+			"max_arrows": 1,
+			"expect_screen": "le ♥ bat "
+		},
+		{
+			"id": "longer-one-over-an-emoji",
+			"description": "The letters between the two may be an emoji, one character of two units.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ab😀c",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xab😀c ",
+			"max_arrows": 1,
+			"expect_screen": "xL "
+		},
+		{
+			"id": "longer-one-over-an-emoji-that-stops",
+			"description": "Another emoji than the longer one holds.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ab😀c",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xab😁c ",
+			"max_arrows": 1,
+			"expect_screen": "xS😁c "
+		},
+		{
+			"id": "longer-rule-in-any-case-over-an-exact-end-rule",
+			"description": "The case of each rule is its own: the longer one takes any casing.",
+			"rules": [
+				{
+					"trigger": "Ab",
+					"replacement": "S",
+					"auto": false,
+					"word_start": false,
+					"priority": 10,
+					"case_sensitive": true
+				},
+				{
+					"trigger": "ab cd",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "Ab cd ",
+			"max_arrows": 1,
+			"expect_screen": "L "
+		},
+		{
+			"id": "longer-exact-rule-over-an-end-rule-in-any-case",
+			"description": "The longer exact rule matches the casing typed.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "Ab cd",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"case_sensitive": true
+				}
+			],
+			"typed": "Ab cd ",
+			"max_arrows": 1,
+			"expect_screen": "L "
+		},
+		{
+			"id": "longer-exact-rule-of-another-case-over-an-end-rule",
+			"description": "The longer exact rule does not match the casing typed: the short one stays.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ab cd",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"case_sensitive": true
+				}
+			],
+			"typed": "Ab cd ",
+			"max_arrows": 1,
+			"expect_screen": "S cd "
+		},
+		{
+			"id": "action-fires-at-once-without-a-longer-one",
+			"description": "No longer hotstring: the action runs on the last letter.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				}
+			],
+			"typed": "ab",
+			"max_arrows": 1,
+			"expect_screen": "⟦run⟧"
+		},
+		{
+			"id": "action-waits-for-the-next-key",
+			"description": "An action cannot be taken back: it waits while a longer one is possible.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab",
+			"max_arrows": 1,
+			"expect_screen": "ab"
+		},
+		{
+			"id": "longer-one-over-a-waiting-action",
+			"description": "The longer one completes: the action never runs.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abc",
+			"max_arrows": 1,
+			"expect_screen": "L"
+		},
+		{
+			"id": "waiting-action-runs-on-another-letter",
+			"description": "The next key rules the longer one out: the action runs, and the key is typed after it.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abx",
+			"max_arrows": 1,
+			"expect_screen": "x⟦run⟧"
+		},
+		{
+			"id": "waiting-action-runs-on-a-space",
+			"description": "A space ends the wait like any other key.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab ",
+			"max_arrows": 1,
+			"expect_screen": " ⟦run⟧"
+		},
+		{
+			"id": "waiting-action-with-an-output",
+			"description": "Its output is typed before the keys typed since.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "S",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abx",
+			"max_arrows": 1,
+			"expect_screen": "Sx⟦run⟧"
+		},
+		{
+			"id": "waiting-action-that-keeps-its-trigger",
+			"description": "Nothing is erased: the text stays as typed.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all",
+					"erase_trigger": false
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abx",
+			"max_arrows": 1,
+			"expect_screen": "abx⟦run⟧"
+		},
+		{
+			"id": "waiting-action-over-several-keys",
+			"description": "It waits as long as a longer one is possible, then the keys typed since follow it.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				},
+				{
+					"trigger": "abcde",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "abcdx",
+			"max_arrows": 1,
+			"expect_screen": "cdx⟦run⟧"
+		},
+		{
+			"id": "waiting-action-on-an-end-character",
+			"description": "The end character that completed it is typed back with the next key.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": false,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				},
+				{
+					"trigger": "ab cd",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab cx",
+			"max_arrows": 1,
+			"expect_screen": " cx⟦run⟧"
+		},
+		{
+			"id": "longer-one-over-an-action-on-an-end-character",
+			"description": "The longer one goes over the end character: the action never runs.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": false,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				},
+				{
+					"trigger": "ab cd",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab cd",
+			"max_arrows": 1,
+			"expect_screen": "L"
+		},
+		{
+			"id": "backspace-drops-a-waiting-action",
+			"description": "A correction ends the wait: the letters stay as corrected.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "ab\bx",
+			"max_arrows": 1,
+			"expect_screen": "ax"
+		},
+		{
+			"id": "waiting-action-after-other-text",
+			"description": "What precedes the trigger stays.",
+			"rules": [
+				{
+					"trigger": "ab",
+					"replacement": "",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"action": "select_all"
+				},
+				{
+					"trigger": "abc",
+					"replacement": "L",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xy abz",
+			"max_arrows": 1,
+			"expect_screen": "xy z⟦run⟧"
+		},
+		{
+			"id": "word-start-rule-beside-a-mid-word-one",
+			"description": "The same trigger twice: at a word start the word-start rule, first registered, takes the short one back.",
+			"rules": [
+				{
+					"trigger": "t'",
+					"replacement": "T",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "t'e",
+					"replacement": "Te",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "t'e",
+					"replacement": "t-e",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "t'en ",
+			"max_arrows": 1,
+			"expect_screen": "Ten "
+		},
+		{
+			"id": "mid-word-rule-beside-a-word-start-one",
+			"description": "The same trigger twice: inside a word only the other rule matches.",
+			"rules": [
+				{
+					"trigger": "t'",
+					"replacement": "T",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "t'e",
+					"replacement": "Te",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "t'e",
+					"replacement": "t-e",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "vat'elle ",
+			"max_arrows": 1,
+			"expect_screen": "vat-elle "
 		}
 	]
 }

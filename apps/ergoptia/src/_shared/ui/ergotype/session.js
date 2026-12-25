@@ -69,7 +69,7 @@ var TYPING_TRAINER_SESSION = (function () {
 	/**
 	 * The settings, defaults filled in.
 	 * @param {object} [options] - Some of EQUIVALENCES.
-	 * @returns {object}
+	 * @returns {typeof EQUIVALENCES}
 	 */
 	function equivalences(options) {
 		const out = { ...EQUIVALENCES };
@@ -115,7 +115,7 @@ var TYPING_TRAINER_SESSION = (function () {
 	 * @param {string} text - The text to type.
 	 * @param {{mode?: 'strict'|'insert', equivalences?: object}} [options] - The error
 	 *   mode and some of EQUIVALENCES.
-	 * @returns {object} type, erase, standing, snapshot.
+	 * @returns The exercise: type, erase, standing, snapshot.
 	 */
 	function create(text, options) {
 		if (typeof text !== 'string' || text === '') throw new Error('typing trainer: nothing to type');
@@ -137,8 +137,11 @@ var TYPING_TRAINER_SESSION = (function () {
 		let serial = 0;
 		let lastAt = null;
 		const counts = { correct: 0, errors: 0, keystrokes: 0 };
+		/** @type {Map<string, number>} */
 		const errorsByChar = new Map();
+		/** @type {number|null} */
 		let startedAt = null;
+		/** @type {number|null} */
 		let endedAt = null;
 
 		const finished = () => endedAt !== null;

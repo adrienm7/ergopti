@@ -104,7 +104,7 @@ M.TOOLS = { "xdotool", "xprop", "gdbus" }
 --- @param app any X11 WM_CLASS, process name or Wayland app id.
 --- @return string|nil name The display name, nil when no known file manager.
 function M.file_manager_name(app)
-	if type(app) ~= "string" or app == "" then return nil end
+	if type(app) ~= "string" then return nil end
 	local id = app:lower()
 	return M.FILE_MANAGERS[id] or M.FILE_MANAGERS[id:match("([^.]+)$")]
 end
@@ -164,7 +164,7 @@ function M.parse_windows_with_locations(text)
 	if not body then return nil end
 	body = body:gsub("^@a{sas} ", "")
 	local index = 1
-	local function skip() index = body:find("[^%s]", index) or (#body + 1) end
+	local function skip() index = body:match("^%s*()", index) end
 	local function expect(char)
 		skip()
 		if body:sub(index, index) ~= char then return false end
@@ -259,7 +259,7 @@ local DEFAULT_DEPS = {
 		local ok, output = shell().exec_checked(command)
 		return ok and output or nil
 	end,
-	has_command = function(binary) return shell().has_command(binary, true) end,
+	has_command = function(binary) return shell().has_command(binary) end,
 	is_directory = function(path)
 		local ok_uv, uv = pcall(require, "luv")
 		if not ok_uv or type(uv) ~= "table" then return false end
@@ -292,7 +292,6 @@ local function read_locations(bus)
 		.. " --dest " .. quote(bus) .. " --object-path /org/freedesktop/FileManager1"
 		.. " --method org.freedesktop.DBus.Properties.Get org.freedesktop.FileManager1"
 		.. " OpenWindowsWithLocations 2>/dev/null")
-	if not output then return nil end
 	return M.parse_windows_with_locations(output)
 end
 

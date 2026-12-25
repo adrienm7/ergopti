@@ -15,17 +15,19 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 	'use strict';
 
 	return `<header class="page-top">
-	<h1 id="lo-title" data-i18n="layout_analysis.title"></h1>
-	${window.LAYOUT_ANALYSIS_TABS('lo', 'optimize')}
-	<button type="button" id="lo-filters-toggle" class="page-filters-toggle" aria-expanded="false" aria-controls="lo-filters" data-i18n="ui_typing.page_filters"></button>
-	<section id="lo-filters" class="page-filters lo-header" aria-labelledby="lo-filters-toggle">
-		<p class="lo-filter"><label for="lo-corpus" data-i18n="layout_analysis.corpus.label"></label>
-			<select id="lo-corpus"></select></p>
-		<p class="lo-filter"><label for="lo-keyboard" data-i18n="layout_optimizer.keyboard"></label>
-			<select id="lo-keyboard"></select></p>
-	</section>
+	<div class="page-top-row">
+		<h1 id="lo-title" data-i18n="layout_analysis.title"></h1>
+		${window.LAYOUT_ANALYSIS_TABS('lo', 'optimize')}
+		<button type="button" id="lo-filters-toggle" class="page-filters-toggle" aria-expanded="false" aria-controls="lo-filters" data-i18n="ui_typing.page_filters"></button>
+		<section role="region" id="lo-filters" class="page-filters lo-header" data-i18n-aria-label="ui_typing.page_filters">
+			<p class="lo-filter"><label for="lo-corpus" data-i18n="layout_analysis.corpus.label"></label>
+				<select id="lo-corpus"></select></p>
+			<p class="lo-filter"><label for="lo-keyboard" data-i18n="layout_optimizer.keyboard"></label>
+				<select id="lo-keyboard"></select></p>
+		</section>
+	</div>
 </header>
-<section id="lo-page" class="page-main" aria-labelledby="lo-title">
+<section role="region" id="lo-page" class="page-main" aria-labelledby="lo-title">
 	<nav class="page-steps subject-teal" data-steps-of="optimize" aria-labelledby="lo-group-optimize">
 		<ul>
 			<li><button type="button" id="lo-step-prepare" data-view="prepare" data-i18n="layout_optimizer.view.prepare"></button></li>
@@ -40,15 +42,15 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 		<p class="answer-figure"><strong></strong> <small></small></p>
 		<figure class="answer-drawing"></figure>
 	</header>
-	<section class="lo-launch subject-teal is-ready" aria-labelledby="lo-run">
+	<section role="region" class="lo-launch subject-teal is-ready" aria-labelledby="lo-run">
 		<button type="button" id="lo-run" data-geometry-intended="two-looks: the page's one main action is larger than its tools" class="lo-primary" data-i18n="layout_optimizer.run"></button>
 		<button type="button" id="lo-stop" data-i18n="layout_optimizer.stop" disabled hidden></button>
 		<button type="button" id="lo-retry" class="lo-primary" data-i18n="layout_optimizer.retry" hidden></button>
 		<p id="lo-status" class="lo-muted" role="status" aria-live="polite"></p>
 		<progress id="lo-progress" max="1" value="0" aria-labelledby="lo-status"></progress>
 	</section>
-	<section class="page-view lo-view subject-teal" id="lo-view_prepare" data-tab="optimize" aria-labelledby="lo-answer-title">
-		<section class="page-card is-half" aria-labelledby="lo-setup-title">
+	<section role="region" class="page-view lo-view subject-teal" id="lo-view_prepare" data-tab="optimize" aria-labelledby="lo-answer-title">
+		<section role="region" class="page-card is-half" aria-labelledby="lo-setup-title">
 			<h3 id="lo-setup-title" data-i18n="layout_optimizer.result.start"></h3>
 			<p class="lo-field"><label for="lo-start" data-i18n="layout_optimizer.start.label"></label>
 				<select id="lo-start"></select></p>
@@ -91,7 +93,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 				<p class="lo-muted" data-i18n="layout_optimizer.budget.help"></p>
 			</details>
 		</section>
-		<section class="page-card is-half lo-settings" aria-labelledby="lo-settings-title">
+		<section role="region" class="page-card is-half lo-settings" aria-labelledby="lo-settings-title">
 			<h3 id="lo-settings-title" data-i18n="layout_optimizer.settings.title"></h3>
 			<p class="lo-muted" data-i18n="layout_optimizer.settings.help"></p>
 			<ul id="lo-settings-list" class="lo-settings-list"></ul>
@@ -100,7 +102,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 				<p id="lo-shortcuts-magic" class="lo-muted" hidden></p>
 			</div>
 		</section>
-		<section class="page-card" aria-labelledby="lo-place-title">
+		<section role="region" class="page-card" aria-labelledby="lo-place-title">
 			<h3 id="lo-place-title" data-i18n="layout_optimizer.place.title"></h3>
 			<div class="lo-tabs" role="tablist" aria-labelledby="lo-place-title">
 				<button type="button" role="tab" id="lo-tab-pins" aria-controls="lo-panel-pins" data-i18n="layout_optimizer.pins.title"></button>
@@ -136,12 +138,12 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 				<p id="lo-zones-summary" class="lo-muted" role="status"></p>
 			</section>
 		</section>
-		<section class="page-card" aria-labelledby="lo-move-title">
+		<section role="region" class="page-card" aria-labelledby="lo-move-title">
 			<h3 id="lo-move-title" data-i18n="layout_optimizer.constraints.title"></h3>
 			<p class="lo-muted" data-i18n="layout_optimizer.constraints.fixed"></p>
 			<ul id="lo-switches" class="lo-switches"></ul>
 		</section>
-		<section class="page-card" aria-labelledby="lo-change-title">
+		<section role="region" class="page-card" aria-labelledby="lo-change-title">
 			<h3 id="lo-change-title" data-i18n="layout_optimizer.change.title"></h3>
 			<p class="lo-muted" data-i18n="layout_optimizer.change.help"></p>
 			<div id="lo-change" class="lo-change">
@@ -169,35 +171,35 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 		<details id="lo-help" class="page-card lo-help">
 			<summary><h3 id="lo-help-title" data-i18n="layout_optimizer.help.title"></h3></summary>
 			<p class="lo-muted" data-i18n="layout_optimizer.help.intro"></p>
-			<section class="lo-help-topic" aria-labelledby="lo-help-setup">
+			<section role="region" class="lo-help-topic" aria-labelledby="lo-help-setup">
 				<h4 id="lo-help-setup" data-i18n="layout_optimizer.help.setup_title"></h4>
 				<p data-i18n="layout_optimizer.help.setup_text"></p>
 			</section>
-			<section class="lo-help-topic" aria-labelledby="lo-help-move">
+			<section role="region" class="lo-help-topic" aria-labelledby="lo-help-move">
 				<h4 id="lo-help-move" data-i18n="layout_optimizer.help.move_title"></h4>
 				<p data-i18n="layout_optimizer.help.move_text"></p>
 			</section>
-			<section class="lo-help-topic" aria-labelledby="lo-help-run">
+			<section role="region" class="lo-help-topic" aria-labelledby="lo-help-run">
 				<h4 id="lo-help-run" data-i18n="layout_optimizer.help.run_title"></h4>
 				<p data-i18n="layout_optimizer.help.run_text"></p>
 			</section>
-			<section class="lo-help-topic" aria-labelledby="lo-help-result">
+			<section role="region" class="lo-help-topic" aria-labelledby="lo-help-result">
 				<h4 id="lo-help-result" data-i18n="layout_optimizer.help.result_title"></h4>
 				<p data-i18n="layout_optimizer.help.result_text"></p>
 			</section>
-			<section class="lo-help-topic" aria-labelledby="lo-help-get">
+			<section role="region" class="lo-help-topic" aria-labelledby="lo-help-get">
 				<h4 id="lo-help-get" data-i18n="layout_optimizer.help.get_title"></h4>
 				<p data-i18n="layout_optimizer.help.get_text"></p>
 			</section>
-			<section class="lo-help-topic" aria-labelledby="lo-help-shelf">
+			<section role="region" class="lo-help-topic" aria-labelledby="lo-help-shelf">
 				<h4 id="lo-help-shelf" data-i18n="layout_optimizer.help.shelf_title"></h4>
 				<p data-i18n="layout_optimizer.help.shelf_text"></p>
 			</section>
 			<p class="lo-muted" data-i18n="layout_optimizer.help.credit"></p>
 		</details>
 	</section>
-	<section class="page-view lo-view subject-teal" id="lo-view_result" data-tab="optimize" aria-labelledby="lo-answer-title" hidden>
-		<section id="lo-result" class="lo-result" aria-labelledby="lo-result-title" hidden>
+	<section role="region" class="page-view lo-view subject-teal" id="lo-view_result" data-tab="optimize" aria-labelledby="lo-answer-title" hidden>
+		<section role="region" id="lo-result" class="lo-result" aria-labelledby="lo-result-title" hidden>
 			<section class="page-card page-wide">
 				<h3 id="lo-result-title" data-i18n="layout_optimizer.result.title"></h3>
 				<div class="lo-boards">
@@ -213,7 +215,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 				<p id="lo-changed" class="lo-muted"></p>
 				<details id="lo-board-table" class="lo-chart-details lo-board-table">
 					<summary id="lo-board-table-title" data-i18n="layout_optimizer.result.table"></summary>
-					<section class="lo-table-box lo-board-table-box" tabindex="0"
+					<section role="region" class="lo-table-box lo-board-table-box" tabindex="0"
 						aria-labelledby="lo-board-table-title"><table class="lo-table">
 						<thead><tr>
 							<th scope="col" data-i18n="layout_editor.board.table_key"></th>
@@ -259,20 +261,20 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 					</details>
 				</figure>
 			</section>
-			<section id="lo-tradeoff" class="page-card page-wide lo-tradeoff" aria-labelledby="lo-tradeoff-title">
+			<section role="region" id="lo-tradeoff" class="page-card page-wide lo-tradeoff" aria-labelledby="lo-tradeoff-title">
 				<h3 id="lo-tradeoff-title" data-i18n="layout_optimizer.tradeoff.title"></h3>
-				<section class="lo-tradeoff-sum" aria-labelledby="lo-tradeoff-title">
+				<section role="region" class="lo-tradeoff-sum" aria-labelledby="lo-tradeoff-title">
 					<dl id="lo-tradeoff-facts" class="lo-tradeoff-facts"></dl>
 					<meter id="lo-tradeoff-meter" class="lo-tradeoff-meter" min="0" max="100" value="0" aria-hidden="true"></meter>
 				</section>
-				<section aria-labelledby="lo-tradeoff-moved-title">
+				<section role="region" aria-labelledby="lo-tradeoff-moved-title">
 					<h4 id="lo-tradeoff-moved-title" data-i18n="layout_optimizer.tradeoff.moved_title"></h4>
 					<ol id="lo-tradeoff-list" class="lo-tradeoff-list" aria-labelledby="lo-tradeoff-moved-title"></ol>
 				</section>
 			</section>
-			<section id="lo-get" class="page-card page-wide lo-get" aria-labelledby="lo-get-title">
+			<section role="region" id="lo-get" class="page-card page-wide lo-get" aria-labelledby="lo-get-title">
 				<h3 id="lo-get-title" data-i18n="layout_optimizer.get.title"></h3>
-				<section aria-labelledby="lo-get-title">
+				<section role="region" aria-labelledby="lo-get-title">
 				<p class="lo-buttons">
 					<label for="lo-get-format" data-i18n="layout_editor.export.format"></label>
 					<select id="lo-get-format"></select>
@@ -280,7 +282,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 				</p>
 				<p class="lo-muted" data-i18n="layout_optimizer.get.help"></p>
 				</section>
-				<section aria-labelledby="lo-get-title">
+				<section role="region" aria-labelledby="lo-get-title">
 				<p class="lo-buttons">
 					<button type="button" id="lo-get-install" data-i18n="layout_editor.btn.install" aria-describedby="lo-get-install-note" disabled></button>
 					<button type="button" id="lo-get-emulate" data-i18n="layout_editor.btn.emulate" aria-describedby="lo-get-emulate-note" disabled></button>
@@ -314,21 +316,21 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 			</section>
 		</section>
 	</section>
-	<section class="page-view lo-view subject-teal" id="lo-view_others" data-tab="optimize" aria-labelledby="lo-answer-title" hidden>
-		<section id="lo-library" class="page-card page-wide lo-library" aria-labelledby="lo-library-title" hidden>
+	<section role="region" class="page-view lo-view subject-teal" id="lo-view_others" data-tab="optimize" aria-labelledby="lo-answer-title" hidden>
+		<section role="region" id="lo-library" class="page-card page-wide lo-library" aria-labelledby="lo-library-title" hidden>
 			<h3 id="lo-library-title" data-i18n="layout_optimizer.library.title"></h3>
 			<p class="lo-muted" data-i18n="layout_optimizer.library.help"></p>
 			<progress id="lo-library-progress" max="1" value="0" aria-labelledby="lo-library-status"></progress>
 			<p id="lo-library-status" class="lo-muted" role="status" aria-live="polite"></p>
 			<div id="lo-library-body" class="lo-library-content"></div>
 		</section>
-		<section id="lo-shelf" class="page-card page-wide lo-shelf" aria-labelledby="lo-shelf-title" hidden>
+		<section role="region" id="lo-shelf" class="page-card page-wide lo-shelf" aria-labelledby="lo-shelf-title" hidden>
 			<h3 id="lo-shelf-title" data-i18n="layout_optimizer.shelf.title"></h3>
 			<p class="lo-muted" data-i18n="layout_optimizer.shelf.help"></p>
 			<ol id="lo-shelf-list" class="lo-shelf-list"></ol>
 		</section>
 	</section>
-	<section class="page-view lo-view subject-teal" id="lo-view_swaps" data-tab="optimize" aria-labelledby="lo-answer-title" hidden>
+	<section role="region" class="page-view lo-view subject-teal" id="lo-view_swaps" data-tab="optimize" aria-labelledby="lo-answer-title" hidden>
 		<section id="lo-swaps" class="page-card page-wide"></section>
 	</section>
 </section>`;

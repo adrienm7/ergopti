@@ -18,141 +18,148 @@
 	</head>
 	<body>
 		<header class="page-top">
-			<h1 id="page_title" data-i18n="ui_apps.title"></h1>
-			<nav class="page-tabs" aria-labelledby="page_title">
-				<ul>
-					<li class="subject-green">
-						<button
-							type="button"
-							id="page_tab_days"
-							data-view="days"
-							data-tab-of="days"
-							data-i18n="ui_apps.page_days"
-						></button>
-					</li>
-					<li class="subject-yellow">
-						<button
-							type="button"
-							id="page_tab_apps"
-							data-view="apps"
-							data-tab-of="apps"
-							data-i18n="ui_apps.page_apps"
-						></button>
-					</li>
-					<li class="subject-violet">
-						<button
-							type="button"
-							id="page_tab_switches"
-							data-view="switches"
-							data-tab-of="switches"
-							data-i18n="ui_apps.page_switches"
-						></button>
-					</li>
-					<li class="subject-black">
-						<button
-							type="button"
-							id="page_tab_computer"
-							data-view="computer"
-							data-tab-of="computer"
-							data-i18n="ui_apps.page_computer"
-						></button>
-					</li>
-				</ul>
-			</nav>
-			<section
-				class="page-search search-field"
-				role="search"
-				aria-labelledby="measure_search_label"
-			>
-				<label
-					id="measure_search_label"
-					for="measure_search"
-					data-i18n="ui_typing.page_search"
-				></label
-				><input
-					type="search"
-					id="measure_search"
-					autocomplete="off"
-					aria-describedby="measure_search_status"
-				/><output id="measure_search_status" class="theme-sr-only"></output>
-				<ul id="measure_search_results" hidden></ul>
-			</section>
-			<button
-				type="button"
-				id="page_filters_toggle"
-				class="page-filters-toggle"
-				aria-expanded="false"
-				aria-controls="page_filters"
-				data-i18n="ui_typing.page_filters"
-			></button>
-			<section id="page_filters" class="page-filters" aria-labelledby="page_filters_toggle">
-				<p class="filter-field">
-					<label for="period-select" data-i18n="ui_apps.label_period"></label
-					><select id="period-select" data-i18n-option-prefix="ui_apps.opt_period">
-						<option value="day"></option>
-						<option value="week"></option>
-						<option value="month"></option>
-						<option value="year"></option>
-						<option value="all"></option>
-					</select>
-				</p>
-				<p class="filter-field" id="date-select-container">
-					<label for="date-select" data-i18n="ui_apps.label_date"></label
-					><select id="date-select"></select>
-				</p>
-				<details class="filter-list">
-					<summary
+			<div class="page-top-row">
+				<h1 id="page_title" data-i18n="ui_apps.title"></h1>
+				<nav class="page-tabs" aria-labelledby="page_title">
+					<ul>
+						<li class="subject-green">
+							<button
+								type="button"
+								id="page_tab_days"
+								data-view="days"
+								data-tab-of="days"
+								data-i18n="ui_apps.page_days"
+							></button>
+						</li>
+						<li class="subject-yellow">
+							<button
+								type="button"
+								id="page_tab_apps"
+								data-view="apps"
+								data-tab-of="apps"
+								data-i18n="ui_apps.page_apps"
+							></button>
+						</li>
+						<li class="subject-violet">
+							<button
+								type="button"
+								id="page_tab_switches"
+								data-view="switches"
+								data-tab-of="switches"
+								data-i18n="ui_apps.page_switches"
+							></button>
+						</li>
+						<li class="subject-black">
+							<button
+								type="button"
+								id="page_tab_computer"
+								data-view="computer"
+								data-tab-of="computer"
+								data-i18n="ui_apps.page_computer"
+							></button>
+						</li>
+					</ul>
+				</nav>
+				<section
+					class="page-search search-field"
+					role="search"
+					aria-labelledby="measure_search_label"
+				>
+					<label
+						id="measure_search_label"
+						for="measure_search"
+						data-i18n="ui_typing.page_search"
+					></label
+					><input
+						type="search"
+						id="measure_search"
+						autocomplete="off"
+						aria-describedby="measure_search_status"
+					/><output id="measure_search_status" class="theme-sr-only"></output>
+					<ul id="measure_search_results" hidden></ul>
+				</section>
+				<button
+					type="button"
+					id="page_filters_toggle"
+					class="page-filters-toggle"
+					aria-expanded="false"
+					aria-controls="page_filters"
+					data-i18n="ui_typing.page_filters"
+				></button>
+				<section
+					role="region"
+					id="page_filters"
+					class="page-filters"
+					data-i18n-aria-label="ui_typing.page_filters"
+				>
+					<p class="filter-field">
+						<label for="period-select" data-i18n="ui_apps.label_period"></label
+						><select id="period-select" data-i18n-option-prefix="ui_apps.opt_period">
+							<option value="day"></option>
+							<option value="week"></option>
+							<option value="month"></option>
+							<option value="year"></option>
+							<option value="all"></option>
+						</select>
+					</p>
+					<p class="filter-field" id="date-select-container">
+						<label for="date-select" data-i18n="ui_apps.label_date"></label
+						><select id="date-select"></select>
+					</p>
+					<details class="filter-list">
+						<summary
+							class="filter-btn"
+							id="category-filter-label"
+							data-i18n="ui_apps.label_categories"
+						></summary>
+						<ul
+							class="pill-list"
+							id="category-filter-buttons"
+							aria-labelledby="category-filter-label"
+						></ul>
+					</details>
+					<details class="filter-list">
+						<summary
+							class="filter-btn"
+							id="weekday-filter-label"
+							data-i18n="ui_apps.label_days"
+						></summary>
+						<ul
+							class="pill-list"
+							id="weekday-filter-buttons"
+							aria-labelledby="weekday-filter-label"
+						></ul>
+					</details>
+					<button
+						type="button"
 						class="filter-btn"
-						id="category-filter-label"
-						data-i18n="ui_apps.label_categories"
-					></summary>
-					<ul
-						class="pill-list"
-						id="category-filter-buttons"
-						aria-labelledby="category-filter-label"
-					></ul>
-				</details>
-				<details class="filter-list">
-					<summary
+						id="btn-compare-prev"
+						aria-pressed="false"
+						data-i18n="ui_apps.btn_compare"
+						data-i18n-title="ui_apps.tip_compare_btn"
+					></button>
+					<button
+						type="button"
 						class="filter-btn"
-						id="weekday-filter-label"
-						data-i18n="ui_apps.label_days"
-					></summary>
-					<ul
-						class="pill-list"
-						id="weekday-filter-buttons"
-						aria-labelledby="weekday-filter-label"
-					></ul>
-				</details>
-				<button
-					type="button"
-					class="filter-btn"
-					id="btn-compare-prev"
-					aria-pressed="false"
-					data-i18n="ui_apps.btn_compare"
-					data-i18n-title="ui_apps.tip_compare_btn"
-				></button>
-				<button
-					type="button"
-					class="filter-btn"
-					id="btn-count-awake"
-					aria-pressed="false"
-					data-i18n="ui_apps.btn_count_awake"
-					data-i18n-title="ui_apps.tip_count_awake_btn"
-				></button>
-				<button
-					type="button"
-					class="filter-btn"
-					id="btn-add-app"
-					data-i18n="ui_apps.btn_add_app"
-				></button>
-				<button
-					type="button"
-					class="filter-btn"
-					id="btn-refresh"
-					data-i18n="ui_apps.btn_refresh"
-				></button>
-			</section>
+						id="btn-count-awake"
+						aria-pressed="false"
+						data-i18n="ui_apps.btn_count_awake"
+						data-i18n-title="ui_apps.tip_count_awake_btn"
+					></button>
+					<button
+						type="button"
+						class="filter-btn"
+						id="btn-add-app"
+						data-i18n="ui_apps.btn_add_app"
+					></button>
+					<button
+						type="button"
+						class="filter-btn"
+						id="btn-refresh"
+						data-i18n="ui_apps.btn_refresh"
+					></button>
+				</section>
+			</div>
 		</header>
 		<main class="page-main">
 			<nav class="page-steps subject-green" data-steps-of="days" aria-labelledby="page_tab_days">
@@ -192,7 +199,7 @@
 			<section class="page-card compare-panel" id="compare-panel" hidden>
 				<h3 id="compare-title" data-i18n="ui_apps.compare_title"></h3>
 				<p id="compare-window"></p>
-				<section class="table-scroll" tabindex="0" aria-labelledby="compare-title">
+				<section role="region" class="table-scroll" tabindex="0" aria-labelledby="compare-title">
 					<table>
 						<thead>
 							<tr>
@@ -207,6 +214,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-green"
 				id="view_days"
 				data-tab="days"
@@ -257,6 +265,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-green"
 				id="view_hours"
 				data-tab="days"
@@ -272,6 +281,7 @@
 				<section class="page-wide" id="activity_calendar_container"></section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-green"
 				id="view_focus"
 				data-tab="days"
@@ -338,6 +348,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-green"
 				id="view_records"
 				data-tab="days"
@@ -395,7 +406,12 @@
 				</dl>
 				<section class="page-card">
 					<h3 id="top_days_table_title" data-i18n="ui_apps.chart_top_days"></h3>
-					<section class="table-scroll" tabindex="0" aria-labelledby="top_days_table_title">
+					<section
+						role="region"
+						class="table-scroll"
+						tabindex="0"
+						aria-labelledby="top_days_table_title"
+					>
 						<table id="top_days_table">
 							<thead>
 								<tr>
@@ -412,7 +428,12 @@
 				</section>
 				<section class="page-card">
 					<h3 id="top_sessions_table_title" data-i18n="ui_apps.chart_top_sessions"></h3>
-					<section class="table-scroll" tabindex="0" aria-labelledby="top_sessions_table_title">
+					<section
+						role="region"
+						class="table-scroll"
+						tabindex="0"
+						aria-labelledby="top_sessions_table_title"
+					>
 						<table id="top_sessions_table">
 							<thead>
 								<tr>
@@ -428,6 +449,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-yellow"
 				id="view_apps"
 				data-tab="apps"
@@ -456,7 +478,12 @@
 				</dl>
 				<section class="page-card">
 					<h3 id="apps_table_title" data-i18n="ui_apps.chart_apps_table"></h3>
-					<section class="table-scroll" tabindex="0" aria-labelledby="apps_table_title">
+					<section
+						role="region"
+						class="table-scroll"
+						tabindex="0"
+						aria-labelledby="apps_table_title"
+					>
 						<table id="apps-table">
 							<thead>
 								<tr>
@@ -553,6 +580,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-yellow"
 				id="view_typing"
 				data-tab="apps"
@@ -620,6 +648,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-yellow"
 				id="view_windows"
 				data-tab="apps"
@@ -628,7 +657,12 @@
 			>
 				<section class="page-card">
 					<h3 id="top_windows_table_title" data-i18n="ui_apps.chart_top_windows"></h3>
-					<section class="table-scroll" tabindex="0" aria-labelledby="top_windows_table_title">
+					<section
+						role="region"
+						class="table-scroll"
+						tabindex="0"
+						aria-labelledby="top_windows_table_title"
+					>
 						<table id="top_windows_table">
 							<thead>
 								<tr>
@@ -644,6 +678,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-violet"
 				id="view_switches"
 				data-tab="switches"
@@ -688,7 +723,12 @@
 				</section>
 				<section class="page-card">
 					<h3 id="app_pairs_table_title" data-i18n="ui_apps.chart_top_switch_pairs"></h3>
-					<section class="table-scroll" tabindex="0" aria-labelledby="app_pairs_table_title">
+					<section
+						role="region"
+						class="table-scroll"
+						tabindex="0"
+						aria-labelledby="app_pairs_table_title"
+					>
 						<table id="app_pairs_table">
 							<thead>
 								<tr>
@@ -704,6 +744,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-black"
 				id="view_computer"
 				data-tab="computer"
@@ -809,7 +850,7 @@
 					<h3 data-i18n="ui_apps.modal_activity_hour"></h3>
 					<figure class="answer-drawing is-card" id="app_modal_hourly"></figure>
 				</section>
-				<section class="app-modal-lists" aria-labelledby="app_modal_title">
+				<section role="region" class="app-modal-lists" aria-labelledby="app_modal_title">
 					<section>
 						<h3 data-i18n="ui_apps.modal_destinations"></h3>
 						<ul class="modal-list" id="app_modal_dests"></ul>

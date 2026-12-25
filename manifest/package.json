@@ -1,0 +1,11 @@
+{
+	"name": "@ergopti/manifest",
+	"version": "0.0.0",
+	"private": true,
+	"description": "The names, paths and schemas every part of the repository reads: products, folders, commit scopes and the glossary.",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		"./*.json": "./*.json"
+	}
+}

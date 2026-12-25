@@ -17,14 +17,14 @@ const SHORTCUT_GENERATORS = [
 	{
 		script: 'codegen/codegen-slot-roles.cjs',
 		outputs: [
-			'{ergoptia.shared}/shortcuts/engine/slot_roles_data.lua',
+			'{shortcuts}/_generated/common/slot_roles_data.lua',
 			'{ergoptia.windows}/_generated/slot_roles.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-shortcut-sequences.cjs',
 		outputs: [
-			'{ergoptia.shared}/shortcuts/engine/sequences/sequences_data.lua',
+			'{shortcuts}/_generated/common/sequences/sequences_data.lua',
 			'{ergoptia.windows}/_generated/shortcut_sequences.ahk',
 			'{ergoptia.shared}/ui/_generated/shortcut_sequences_data.js'
 		]

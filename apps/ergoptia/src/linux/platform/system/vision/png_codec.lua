@@ -86,10 +86,12 @@ function M.decode_gray(bytes, max_pixels)
 	if not lib then return nil, REASON.unavailable end
 	local at, width, height, depth, colour, interlace = 9, nil, nil, nil, nil, nil
 	local palette, data = nil, {}
-	while at + 8 <= #bytes do
+	while at <= #bytes do
+		-- A chunk is its length, its kind, its body and its checksum.
+		if at + 11 > #bytes then return nil, REASON.unreadable end
 		local length, kind = u32(bytes, at), bytes:sub(at + 4, at + 7)
+		if at + 11 + length > #bytes then return nil, REASON.unreadable end
 		local body = bytes:sub(at + 8, at + 7 + length)
-		if #body ~= length then return nil, REASON.unreadable end
 		if kind == "IHDR" then
 			if length ~= 13 then return nil, REASON.unreadable end
 			width, height = u32(body, 1), u32(body, 5)

@@ -15,6 +15,26 @@ delays the release). The Ergopti layout keeps its own number,
 2.2.2: a text that shows both says which is the app's. Action: set the number with a `Release-As: 2.0.0` commit (skill
 `release-to-main`) only when the maintainer asks for the release.
 
+## A container or CI run closes a manual check when it covers the whole point (2026-12-24)
+
+A box of `TODO-tests-linux.md`, `TODO-tests-macos.md` or `TODO-tests-windows.md` closes on a container proof or a CI
+run that covers everything the box asks. A run that covers a part only shortens the text, and what is left (a real
+key, a real screen, a permission a hosted machine cannot give) stays for a person. This widens the 2026-11-10 decision
+below to the three systems and replaces the sentence « container and CI proofs are not physical evidence » of the
+Linux file. Which box a machine could take: [audit of 2026-12-24](../audits/todo-tests-2026-12-24/README.md).
+
+## Without the Accessibility permission: for the first 2.0 prerelease (2026-12-24)
+
+On macOS, everything that does not need Accessibility starts before it is granted. This lands for the first prerelease
+of 2.0.0, not after the release.
+
+## One SendInput call stays in the Windows app (2026-12-24)
+
+« SendInput to 0 » (2026-11-25) went from 73 occurrences in the compiled script to one, which stays:
+`_LLM_TerminalOutputPacketNative` types an accepted prediction in a terminal and needs the number of packets Windows
+really inserted, which AutoHotkey's `Send` does not report. Hiding the name would look worse to an antivirus than the
+call. `tools/ci/windows-exe-av-sites.json` names the site and refuses another.
+
 ## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
 
 Every parameterised action (run a program, search the web, wrap the selection, the AI ones…) can be a step of a
@@ -26,7 +46,7 @@ layouts (2.1, 2.0, 1.1) get no plus drawing of their own: the standard one with 
 Decided by the maintainer on 2026-12-22.
 
 - A key counts up to five taps, and the number is written once:
-  `max_tap_count` in `_shared/tap_hold/data/shared_file.toml` `[tap_dance]`.
+  `max_tap_count` in `packages/features/tap-hold/catalog/common/shared_file.toml` `[tap_dance]`.
   The fields, menu rows, JSON Schema, messages and tests derive from it, a field
   past it is refused when the file is read, and
   `test-tap-dance-fields-single-source.cjs` refuses another copy.
@@ -871,12 +891,22 @@ Studio port:
 
 - An identity rule (output equal to the trigger) is a mask on every OS: it wins
   with no edit and blocks shorter rules, as Windows always did.
-- Priority first, then trigger length: the higher effective priority (entry >
-  section > file > source tier) wins even against a longer trigger; at equal
-  priority the longer trigger wins; then group order, then registration order.
-  The end-character/immediate rule follows the same order, and a final
-  end-character entry of strictly higher priority holds an immediate one back
-  whatever its length. Mechanisms: `text-input-and-config.md`,
+- Order of priority and length: replaced on 2026-12-24, below.
+
+## Overlapping hotstrings: the longer one wins (2026-12-24)
+
+Decided by the maintainer on 2026-12-24, for Windows, macOS, Linux and the web
+engines, in place of « priority first » (2026-12-04):
+
+- When two hotstrings cover the same letters (`ab` and `ab` with a space), the
+  longer trigger wins, whatever the priorities. Priority decides between equal
+  lengths, then group order, then registration order.
+- The short one fires at once, so nothing is lost when no key follows. When the
+  longer one completes on the letters typed, it takes back what the short one
+  wrote. Nothing depends on the typing speed.
+- A Backspace, a click, an arrow or a change of window ends the longer one's
+  chance. Only a result that cannot be taken back (an action, a pressed key)
+  waits for the next key instead. Mechanisms: `text-input-and-config.md`,
   `project-hotstring-collision-order`.
 
 ## Studio: shortcut typing models the cascade, magic tables stand alone (2026-11-26)
@@ -1043,7 +1073,7 @@ the existing Ctrl+M anti-sleep action (`sg_actions.activity_simulation`), with
 no shortcut of its own: Ctrl+M still toggles the whole mode, and an
 « Anti-veille » submenu switches its parts, keep awake (on by default) and
 auto-click (off by default), persisted through the single defaults source
-(`_shared/shortcuts/data/auto_click_defaults.json`).
+(`packages/features/shortcuts/catalog/common/auto_click_defaults.json`).
 
 - Placement (2026-11-26, maintainer: « totalement nul » at the top level,
   answer « Dans Paramètres/Configuration »): the submenu is the `keep_awake`
@@ -1075,7 +1105,7 @@ auto-click (off by default), persisted through the single defaults source
 - Scope: allowed apps only, VS Code and VS Code Insiders by default (bundle id
   on macOS, executable on Windows, WM class on Linux), inside that window's
   bounds; an empty list allows every app (maintainer, 2026-12-09); never when the screen is locked, Ergopti is paused or a secure field
-  has the focus (`_shared/shortcuts/engine/keep_awake/auto_click_policy.lua`).
+  has the focus (`packages/features/shortcuts/src/common/engine/keep_awake/auto_click_policy.lua`).
 - Matching: deterministic normalised cross-correlation on grayscale with a
   tolerance per image (default 0.92), resized by the exact ratio of the
   screen's display scale to the one the image was captured at (the image entry's
@@ -1083,24 +1113,24 @@ auto-click (off by default), persisted through the single defaults source
   2026-12-01), the fixed factors 1, 0.5, 2, 1.25 and 1.5 only for an image of
   unknown capture scale (an imported file, an older image) or a scale outside
   `display_scales` of `auto_click_defaults.json`
-  (`_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua`; Windows defaults
+  (`packages/features/shortcuts/src/common/engine/keep_awake/auto_click_matcher.lua`; Windows defaults
   to 125 %, also 150 %, so ratios such as 6/5 and 5/6 are not in the fixed list).
   Do not add the fixed list back after a miss at the known ratio: it costs five
   passes on every tick that finds nothing. The same corpus is replayed by every driver
-  (`_shared/tests/corpus/keep_awake/`). Do not replace it by a learned or
+  (`packages/features/shortcuts/tests/common/unit/keep_awake/`). Do not replace it by a learned or
   OCR-based detector: the maintainer chose a predictable tolerance.
 - Text targets too (2026-11-25, later the same day): a target may be a
   caption (« Autoriser une fois », « Allow once » and variants) found by the
   OS's own OCR on the allowed window (Vision on macOS, Windows.Media.Ocr,
   tesseract on Linux as an optional dependency), compared without case,
   accents or spacing with an edit distance per target
-  (`_shared/shortcuts/engine/keep_awake/text_target.lua`), so a red theme still matches.
+  (`packages/features/shortcuts/src/common/engine/keep_awake/text_target.lua`), so a red theme still matches.
 - Import: every common image format the OS decodes (PNG, JPEG, WebP, GIF's
   first frame, BMP, TIFF, HEIC where available) is converted to the library's
   PNG; anything else is refused with a translated message.
 - Presets: the library persists; named presets hold the allowed apps, the
   targets and the keep-awake and auto-click switches. Starters are data
-  (`_shared/shortcuts/data/keep_awake_presets.json`): « Anti-veille simple »
+  (`packages/features/shortcuts/catalog/common/keep_awake_presets.json`): « Anti-veille simple »
   and « Acceptation auto + anti-veille (VS Code) » (Copilot captions,
   auto-click on), renamed from « Anti-veille dans VS Code » on 2026-11-26
   (maintainer) because it also auto-accepts « Autoriser une fois »; its id
@@ -1185,8 +1215,8 @@ Answers of the maintainer's QCM of 2026-11-25:
   (`packages/features/hotstrings/tests/common/unit/action_entry_vectors.json`).
 
 The step model, validator and interpreter contract are one shared definition
-(`_shared/shortcuts/data/workflows/`) replayed by every driver from
-`_shared/tests/corpus/workflows/`; only the OS effects are per-driver
+(`packages/features/workflows/catalog/common/`) replayed by every driver from
+`packages/features/workflows/tests/common/unit/`; only the OS effects are per-driver
 adapters. Screen capture, OCR and image or text detection reuse the per-OS
 services of the auto-clicker and OCR capture work (`feat/keep-awake-autoclick`),
 never a second matcher.
@@ -1804,7 +1834,7 @@ the driver's exit stays silent (macOS `stop_awake`, Linux `M.stop` with
 `quiet`; Windows does not stop it at exit, SNU-11). Linux has no activity
 cause: its logind inhibitor does not move the pointer. The retired keys
 `keepawake.stopped` and `shortcuts.keep_awake_off` must not come back. The
-three suites replay `_shared/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json`.
+three suites replay `packages/features/shortcuts/tests/common/unit/shortcuts/keep_awake_end_notice_vectors.json`.
 
 ## Keep-awake texts never name its binding (2026-12-10)
 
@@ -1893,6 +1923,10 @@ the site shows ★ as written in the data. The Studio tab stays layout only.
 
 ## The site reads in English where Ergopti+ does (2026-11-21)
 
+Superseded on 2026-12-24: every page of the site is in English and in French, its
+words in the two files of `apps/site/src/web/lib/i18n/locales/`, and the pages this
+entry names forward to them. Kept for its reasons.
+
 The maintainer chose to translate now. The ten Ergopti+ sections that were
 French only, the accessibility statement (`/accessibilite`) and its settings
 dialog (`A11ySettings.svelte`) go through the Ergopti+ `t()` dictionary
@@ -1900,8 +1934,7 @@ dialog (`A11ySettings.svelte`) go through the Ergopti+ `t()` dictionary
 them carries a section-level `lang="fr"` any more (French example words keep
 their own). The statement restores the Ergopti+ language choice and offers its
 toggle; the dialog follows it with `lang={i18n.lang}` inside the French site
-header. `tools/test/test-ergopti-plus-languages.cjs`
-and `tools/test/test-site-languages.cjs` fail when a French-only section comes
+header. `tools/test/test-site-languages.cjs` fails when a French-only section comes
 back under the English page, so a new section is written through `t()` from the
 start. The rest of the site keeps no locale system; the 21 locales stay the
 apps' own.
@@ -1969,7 +2002,7 @@ The lone window keeps applying to a key pressed alone. Regression:
 
 Decided by the maintainer on 2026-11-21 (THD-3): a key struck under a key
 combination whose hold is the navigation layer cancels the pair's tap on every
-OS, as the shared pair policy (`_shared/tap_hold/engine/key_combinations.lua`,
+OS, as the shared pair policy (`packages/features/tap-hold/src/common/engine/key_combinations.lua`,
 `activity`) and Karabiner's `to_if_alone` already did. Windows
 `TapHoldOwnImmediateLayer` judged that tap on its release time alone (a
 defect); it now takes an optional `CancelTapFn`, which the pair's `own_layer`
@@ -1990,7 +2023,7 @@ Karabiner generator gives that tap one manipulator per variant
 (`thumb_backspace_variants`), claiming the flags it reads so they are lifted
 around the deletion, as TextPressKey lifts them; the variants are marked
 `KEEPS_OWN_FLAGS` so the control-output rewrite's exact-modifier split keeps
-their flags. `_shared/tests/corpus/tap_hold/thumb_backspace_vectors.json` pins
+their flags. `packages/features/tap-hold/tests/common/unit/tap_hold/thumb_backspace_vectors.json` pins
 the three drivers; add any new variant there first.
 
 ## The left thumb types on one key (2026-11-21)
@@ -2101,7 +2134,7 @@ off only the chords.
 - KCD-1: « Copy tap → combo » under symmetry writes each order's own chord on
   the three OS, the shared `plan_chord_copy` rule; Windows
   `KeyCombinationChordCopyRows` follows it. Vectors:
-  `_shared/tests/corpus/tap_hold/key_combination_chord_copy.json`.
+  `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chord_copy.json`.
 - KCD-2: a program launch and the monitor Alt-Tab run in a chord on the
   three OS; superseded on 2026-11-22 (see « A key chord runs a program launch
   and the monitor Alt-Tab » above), the first answer greyed them on Windows
@@ -2125,9 +2158,9 @@ off only the chords.
   chord included, joined by « / », or « disabled » when none is (the
   maintainer confirmed the chord's name in the text on 2026-11-22, for example
   « Copier / Ctrl / Coller »):
-  `_shared/tap_hold/engine/combination_labels.lua` `summary` and Windows
+  `packages/features/tap-hold/src/common/engine/combination_labels.lua` `summary` and Windows
   `KeyCombinationPairSummary`, both replaying
-  `_shared/tests/corpus/tap_hold/key_combination_pair_rows.json`.
+  `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_pair_rows.json`.
 
 ## The number-row XCTest cohort selects through the shared fixture (2026-11-21)
 
@@ -2270,7 +2303,7 @@ Decided by the maintainer on 2026-11-21 for Windows, macOS and Linux
   shortcut: Win+★ (`meta_star`, Super+★ on Linux) and Ctrl+★ on macOS
   (`secondary_star`) open the hotstrings editor. They are ordinary slots of
   the « with Win » / « with Ctrl » submenu, which the user may clear; a layout
-  without such a key binds nothing. Policy: `_shared/shortcuts/engine/star_slot_core.lua`
+  without such a key binds nothing. Policy: `packages/features/shortcuts/src/common/engine/star_slot_core.lua`
   and its AHK twin, replaying `star_slot_vectors.json`.
 - The accented-letter shortcuts (é è ê à) gain the key that types ★ at its
   base level (`shortcuts.star`, off by default, letter « s »): a user who wants
@@ -2711,7 +2744,7 @@ symmetry and `[mod_combos.config.<first>_then_<second>]`), beside
 `tap_hold.toml` holds the keys and what only they read: `[tap_hold]`
 `inherit_defaults`, the global delay `time_activation_seconds`,
 `[tap_hold.keys.<id>]`, its `[_meta]` stamp, and the macOS-only `[karabiner]`
-section (`_shared/tap_hold/data/SCHEMA.md`).
+section (`packages/features/tap-hold/catalog/common/SCHEMA.md`).
 
 - One migration step moves the old homes: `v21_to_v22` of
   `_shared/settings/data/config_schema/migrations.toml`, op `import_companion`, for
@@ -2723,7 +2756,7 @@ section (`_shared/tap_hold/data/SCHEMA.md`).
   of that file. The config stamp makes it run once; a value left in
   `tap_hold.toml` by a crash between the two writes is never read and is
   warned as outdated.
-- A cross-driver corpus (`_shared/tests/corpus/tap_hold_shared_file/`) holds
+- A cross-driver corpus (`packages/features/tap-hold/tests/common/unit/tap_hold_shared_file/`) holds
   the two files each driver writes; each suite pins its own and reads the
   others'. Do not move a manifest row back into `tap_hold.toml`.
 - TCL-004, decided by the maintainer on 2026-11-12, « follow the position »: a
@@ -2731,7 +2764,7 @@ section (`_shared/tap_hold/data/SCHEMA.md`).
   shared file names the catalogue's positional PC id: the Mac `left_command`
   is `left_alt`, `right_command` is `alt_gr` and `right_option` is
   `right_ctrl`, after the order of `[tap_hold.catalog]`; the table is
-  `_shared/tap_hold/data/shared_file.toml` `[thumb_positions]`.
+  `packages/features/tap-hold/catalog/common/shared_file.toml` `[thumb_positions]`.
   `shared_file.lua` maps the Mac thumb ids to those ids on read and write, so
   Linux and Windows honour a key a Mac bound; a file still holding a Mac thumb
   id is read as its positional key by the three drivers (Windows:
@@ -2894,7 +2927,7 @@ reader the driver owns: `RegisterRawInputDevices` for usage page 0x0D, usage
 `platform/system/raw_input.ahk`), contact X/Y and contact count read with `HidP_*`
 from the preparsed descriptor, travel turned into millimetres with the
 descriptor's logical-to-physical scale, and the shared step and reversal rule
-ported to AutoHotkey and pinned by `_shared/tests/corpus/gestures/incremental_steps.json`.
+ported to AutoHotkey and pinned by `packages/features/gestures/tests/common/unit/incremental_steps.json`.
 `platform_reason.gesture_modes_and_steps_need_finger_travel` is retired; the
 two- and five-finger, diagonal and axis entries keep
 `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`.
@@ -2933,7 +2966,7 @@ bridge and the compiled-upgrade pin with it.
 ## The Windows physical shortcut delivery stays refused (2026-11-11)
 
 Decided by the maintainer on 2026-11-11: the production getter
-`PhysicalShortcutDeliveryAvailable` (`windows/shortcuts/engine/physical_delivery.ahk`,
+`PhysicalShortcutDeliveryAvailable` (`packages/features/shortcuts/src/windows/engine/physical_delivery.ahk`,
 the Windows `physical_delivery_available`) answers false until the maintainer
 qualifies physical delivery on real hardware; only the maintainer turns it true.
 The editor window and its WebView2 host this decision first built were removed
@@ -3563,7 +3596,7 @@ The French sticky-modifier labels say « rémanent »: `📌 Maj rémanente`,
 the delay strings say « modificateur rémanent ». Other Latin-script locales keep
 their own wording. Since 2026-11-03 each `sg_actions.sticky_<mods>` value is a
 template (`📌 {1} rémanents`) whose `{1}` the modifiers fill from the key name
-table on the platform that shows it (`_shared/shortcuts/engine/actions/sticky_label.lua`,
+table on the platform that shows it (`packages/features/actions/src/common/engine/actions/sticky_label.lua`,
 Win and Alt on Windows); keep the gender and number agreement in the template.
 The French rows of
 `_shared/tests/corpus/menus/script_action_original_catalogue_projection.json`
@@ -3639,7 +3672,7 @@ rows are the same on every OS.
   release exe, flagged or not by a corporate proxy.
 - **Windows builds the timer-delay ceiling and key-chord policies** that macOS
   and Linux replay (`_shared/tests/corpus/timer/delay_ceiling_vectors.json`,
-  `_shared/tests/corpus/tap_hold/key_combination_chords.json`); the work is in
+  `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chords.json`); the work is in
   the PC handoff.
 - **`dev` history is kept as it is**: the October 22 commits whose message
   belongs to another change are not rewritten.
@@ -3867,7 +3900,7 @@ swipe whose own direction slot is unbound runs the axis slot's action; a bound
 actions. Diagonals, vertical swipes, taps and two fingers have no axis slot.
 The decoder's shared direction thresholds apply unchanged, and Linux fires once
 per completed gesture (no incremental repeat: modes and sensitivities stay
-macOS only). `linux/gestures/engine/manager.lua` (`dispatch_gesture`) owns the
+macOS only). `packages/features/gestures/src/linux/engine/manager.lua` (`dispatch_gesture`) owns the
 rule and `test_gesture_axis_slots.lua` pins it from evdev frames. The macOS
 engine does not read the axis slots yet (it resolves only direction slots);
 bringing it onto the same rule is a separate TODO item, not a reason to change
@@ -3919,7 +3952,7 @@ for macOS and Linux, `LLM_ApiCommon_IsAuthenticationFailure` for Windows, both
 replaying `packages/services/ai/tests/common/unit/auth_failure_vectors.json`.
 
 rule and `test_gesture_axis_slots.lua` pins it from evdev frames. macOS applies the same rule
-(`resolveSwipeSlot` in `macos/gestures/engine/engine.lua`, on the commit and
+(`resolveSwipeSlot` in `packages/features/gestures/src/macos/engine/engine.lua`, on the commit and
 live paths; `test_gesture_axis_slots.lua`). Windows has no axis slots: the OS
 recognises its gestures. No `swipe_N_vert` slot exists on any OS.
 
@@ -4017,7 +4050,7 @@ their equivalent. Linux arms them in the tap-hold engine
 the next key that is not a modifier goes down wrapped, once, each modifier
 toggling on its own as on macOS. Their timeout is the one-shot Shift's,
 `[tap_holds] sticky_timeout_ms`, where 0 means no time limit
-(`_shared/tap_hold/engine/one_shot_timeout.lua`, AHK `TapHoldValidOneShotTimeoutMs`).
+(`packages/features/tap-hold/src/common/engine/one_shot_timeout.lua`, AHK `TapHoldValidOneShotTimeoutMs`).
 
 ## An immediate Backspace restores the trigger on every OS (6 November 2026)
 
@@ -4163,11 +4196,26 @@ dev prerelease' --trailer 'Dev-Prerelease: yes'`); the maintainer did not want
 one release per commit. The publication path stays push-only (the persisted
 plan, the qualification policies and the changelog all bind to `push`), so the
 request is a trailer, not a `workflow_dispatch` input. Any other value fails
-the plan; `main` ignores the line. The request carries until a dev tag exists,
+the plan, except a version (next decision); `main` ignores the line. The request carries until a dev tag exists,
 so a red or cancelled requested run is published by the next push. Action: ask
 for a prerelease before the complete field report, which installs one
 (`collect-macos-field-report.sh --installed`); keep the opt-in pinned by
 `test-ci-release-reruns.cjs`.
+
+## A dev prerelease can name a higher version (2026-12-24)
+
+The maintainer wanted a prerelease called 2.0.0, which the "next patch" rule
+could never number. `Dev-Prerelease: 2.0.0` requests one: the tag is
+`v2.0.0-dev.1`, and later `yes` requests stay on the highest core the series
+reached (`v2.0.0-dev.2`) until a stable release reaches it (after `v2.0.0`:
+`v2.0.1-dev.1`). The version is `MAJOR.MINOR.PATCH`, strictly greater than the
+last stable tag and never lower than the newest dev core; anything else fails
+the plan until a newer commit names a valid one. `Release-As` stays `main`'s
+only. Consequence: people on the dev channel then run `2.0.0-dev.N`, so a
+stable 1.2.x hotfix published later is older to all three updaters and never
+reaches them (the `major_dev_*` vectors of `channel_vectors.json`). Action: name
+a version only when `main` will release at least it, and publish a dev
+prerelease beside any hotfix of the former series.
 
 ## The field report tests the branch; --installed adds Karabiner (2026-11-08)
 
@@ -4448,8 +4496,8 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   44 px minimum for every control over raising each window as it is next
   reworked. Mechanism: one zero-specificity rule in
   `apps/ergoptia/src/_shared/ui/theme.css` (token `--theme-target-min`) for
-  the app windows and the Studio frames, and its twin in
-  `apps/site/src/web/lib/css/accessibility.css` (`--site-target-min`) for the site. A
+  the app windows and the Studio frames, and the token `--target` of
+  `apps/site/src/web/lib/design/base.css` for the site. A
   `min-*-size` wins over a page's own height, so a page that wants a smaller
   control must write its own minimum, which the `target-size-enhanced` rows of
   the two accessibility ratchets refuse. A native checkbox or radio button
@@ -4780,6 +4828,13 @@ installed (`runtime_not_installed`, `virtual_hid_absent`) raises no launch notic
 raises the one block notice. Action: never schedule the install dialog from `runtime_owner_ports.automatic_observer`
 or any other start path. Windows and Linux install no privileged remap service, so they have no counterpart.
 
+Revised on 2026-12-24 for 2.0, whose users must install a new component whatever its engine is called: a component an
+EARLIER version installed and this one refuses (a former folder, or a failed identity proof) is told at the first
+start, in one message that also announces the Accessibility request, with one button for the update
+(`keyboard/engine/runtime/component_update.lua`). « Later » is remembered for the pinned version; a cancelled prompt
+or a failed install is offered again by the next start. A Mac that never had the component still meets no offer at
+launch.
+
 ## macOS script chords read the right Option key the system receives (2026-12-19)
 
 The maintainer decided that the macOS script-management chords (Suspend, Reload, Quit, the Delete slot) are the right
@@ -4941,6 +4996,8 @@ screenshot.
 - The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
 - A job GitHub never started is run again up to three times, half an hour apart, with a token limited to that; a job
   that ran and failed never is (once until 2026-12-23, when half the Apple silicon jobs were refused).
+- Nothing waits for macOS 26 on Apple silicon, on dev, a prerelease or a release (2026-12-24). To publish, macOS 15 on
+  both processors is required, and a missing one is tried again; Build runs on macOS 26 Intel.
 - The recommended set protects English for every language and layout: « Je tape aussi en anglais » starts ticked in the
   wizard (2026-12-23). Principle: prefer a targeted repair to turning a useful rule off whenever the wrong form is no
   word; turn a rule off only when both readings are real words (« même » and « meme », « RIB » and « rib »). So the
@@ -5029,7 +5086,7 @@ the device names a palm do not. The real Caps Lock is never concerned.
 - Deletions keep CapsWord by default (Backspace, forward Delete, by word or by line): correcting the word is part of
   typing it.
 - Each kind is a checkbox: five of key in `[shortcuts.caps_word.keys]`, six of pointer in
-  `[shortcuts.caps_word.pointer]`. The rule is `_shared/keyboard/engine/caps_word_auto_off.lua`, replayed by every
+  `[shortcuts.caps_word.pointer]`. The rule is `packages/features/keyboard/src/common/engine/caps_word_auto_off.lua`, replayed by every
   driver from `caps_word/auto_off_vectors.json`.
 - On the Mac the pair with Caps Lock decides alone, « none » included. The one-time migration writes the pair only where
   the key really gave CapsWord.
@@ -5068,3 +5125,56 @@ word per idea; `tools/lib/french-voice.cjs` is the check.
 - Out of 2.0: a whole layout, hotstrings and gestures per keyboard.
 
 Action: never promise it on Windows without a new system interface, and never key an entry on a port or a serial number.
+
+## The metrics vault is always on (2026-12-24)
+
+- Whoever has statistics on has a vault: no option turns encryption on or off, and no menu line speaks of it. The menu
+  keeps what a person can use: a new recovery code, the transfer to a new computer, the import, the copy folder, and a
+  reminder until the code has been noted.
+- An update from any former version seals what is already written, in clear or in version 1, and recording goes on.
+- Linux without a system key store goes on recording in clear behind a visible warning, and seals as soon as a store is
+  there: losing statistics is the one thing that is never acceptable.
+- One exception (orchestrator, 2026-12-24): whoever had turned encryption on before never ends up in clear. The update
+  sets `metrics.never_clear` for them; while the vault cannot open, the former encryption goes on, and without its key
+  the rows wait in memory.
+- The same rule holds wherever the vault cannot open: a Keychain or a DPAPI key that refuses, a folder another computer
+  sealed. A row no key opens leaves the totals and the day's journal whole for the others, and counts once a key is added.
+- No dialog opens by itself: a recovery code must not appear on a screen being shared. A notification and the menu say
+  that one is to be noted.
+- One rule cuts the ledger's rows on the three systems (`packages/services/metrics/catalog/common/ledger_rows.json`),
+  with a bound on the bytes a keystroke may cost.
+
+Action: add no switch for encryption, and never drop, stop or refuse a recording because it cannot be sealed yet.
+
+## A rewritten ledger replaces nothing before it is read back whole (2026-12-24)
+
+`data.sql` is the only copy of the statistics on macOS and Windows; on Linux it is a projection of the SQLite store. A
+rewrite builds the new file beside it and moves it only after three proofs: the bytes to publish are flushed to disk, a
+flush made before a late write counts for nothing, and the whole file compared with the old one statement by statement
+gives the same bytes or an envelope that opens to exactly the text it replaces. Any refusal leaves the old file and the
+pass runs again. The check is never persisted: a power cut is what it guards against.
+
+Action: a new conversion goes through `packages/services/metrics/src/common/journal/ledger_rewrite.lua` (macOS),
+`src/windows/engine/privacy/text_migration.ahk` or `src/linux/engine/journal/ledger_publication.lua`, and its test cuts the
+pass after every step.
+
+## No trusted launcher for the updater's diagnostics (2026-12-24)
+
+The maintainer chose to retire the « original23 » collector of the October 2026 Windows audit (item 36) rather than build
+a signed native program to start it. No CI had ever run it, its 23 tests are in the driver's suite, and its source seal
+cost one more commit for each batch that touched the updater, the settings or the test harness. Action: propose no new
+seal of driver sources and no launcher for a diagnostic script; keep the updater's PowerShell named by its whole System32
+path, which `test_staging_transport.ahk` checks.
+
+## Four open questions closed for 2.0.0 (2026-12-24)
+
+Closed by the coordination of 2.0.0; the maintainer can reopen any of them.
+
+- A tray setting says its effect in its own label. No help window, tooltip or second row is added.
+- One `SendInput` stays in the compiled Windows script: the Win32 call that types an accepted prediction in a terminal.
+  It counts the packets Windows really inserted, which AutoHotkey's `Send` does not report. Hiding its name would look
+  worse to an antivirus than the call.
+- The Linux package keeps the files the updaters of v1.0.9 and older look for. They leave in a release after 2.0.0.
+- A `layout.game_chat_vision` table that macOS 1.1.3 split is not rebuilt: its entry is ignored with a warning.
+
+Action: add no `SendInput` call, and remove the Linux probes only in a release after 2.0.0.

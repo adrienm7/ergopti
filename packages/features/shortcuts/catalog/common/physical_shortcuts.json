@@ -1,0 +1,4 @@
+{
+	"_comment": "Identifier of the physical shortcuts engine every driver names: the config slot prefix. The Lua drivers keep their copy in _shared/shortcuts/engine/physical_slots.lua (PREFIX); Windows reads this file. The editor window that wrote these slots was removed; the slots a user already saved keep being read.",
+	"slot_prefix": "physical_"
+}

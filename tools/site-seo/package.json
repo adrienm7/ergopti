@@ -1,0 +1,12 @@
+{
+	"name": "@ergopti/site-seo",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Builds and checks what a search engine reads of the site: head tags, structured data, sitemap and page budgets.",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		"./lib/*": "./lib/*",
+		"./seo.config.json": "./seo.config.json"
+	}
+}

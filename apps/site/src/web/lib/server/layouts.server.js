@@ -10,9 +10,9 @@
  * ==============================================================================
  */
 
-import { buildViewModel, getGeometry, renderSvg } from '@ergopti/keyviz';
+import { buildViewModel, getGeometry, renderActionLegend, renderSvg } from '@ergopti/keyviz';
 import { measuredLayout, metricTable } from './data.server.js';
-import { pictureOf } from './layout-keys.server.js';
+import { modelOfKeys, pictureOf } from './layout-keys.server.js';
 
 /** The text each language is measured on, and the layout most people type it with. */
 const MEASURED_ON = {
@@ -36,6 +36,20 @@ const LETTER_ROWS = ['QWERTYUIOP', 'ASDFGHJKL;', 'ZXCVBNM,./'].map((row) =>
 	)
 );
 
+/** A measured layout and the keyboard sold where its language is typed, as keyviz takes them. */
+function measuredBoard(id) {
+	const { name, language, keys } = measuredLayout(id);
+	return {
+		name,
+		keys,
+		model: modelOfKeys(name, keys),
+		geometry: language === 'fr' ? 'iso' : 'ansi'
+	};
+}
+
+/** What a key of a measured layout types, a dead key as its own sign. */
+const signOf = (typed) => typed?.dead ?? typed;
+
 /**
  * A layout drawn on the keyboard sold where its language is typed.
  * @param {{measured?: string, measuredVersion?: string}} page What the page's front matter says.
@@ -44,31 +58,48 @@ const LETTER_ROWS = ['QWERTYUIOP', 'ASDFGHJKL;', 'ZXCVBNM,./'].map((row) =>
  */
 export function layoutBoard({ measured, measuredVersion }) {
 	if (!measured) return undefined;
-	const { name, language, keys } = measuredLayout(measured);
-	const geometry = language === 'fr' ? 'iso' : 'ansi';
-	const legend = (typed) =>
-		typeof typed === 'string'
-			? { kind: 'text', text: typed }
-			: { kind: 'dead', state: 'dead', terminator: typed.dead };
-	const model = {
-		name,
-		convention: 'iso',
-		layers: ['base'],
-		combinations: {},
-		deadKeys: {},
-		unmappedCodes: [],
-		keys: Object.fromEntries(
-			Object.entries(keys).map(([code, typed]) => [code, { base: legend(typed) }])
-		)
-	};
+	const { name, keys, model, geometry } = measuredBoard(measured);
 	const view = buildViewModel(model, getGeometry(geometry), { single: 'base' });
-	const signs = (row) => row.map((code) => keys[code]?.dead ?? keys[code]).filter(Boolean);
+	const signs = (row) => row.map((code) => signOf(keys[code])).filter(Boolean);
 	return {
 		svg: pictureOf(renderSvg(view, { keyRole: 'img', id: 'layout' })),
 		name: versioned(name, measuredVersion),
 		geometry,
 		rows: LETTER_ROWS.map((row) => signs(row).join(' ')).join(' ; ')
 	};
+}
+
+/**
+ * The usual layout of a language, whose keys run actions while a layer key is held; a key
+ * without an action keeps its letter.
+ * @param {string} language The language of the page.
+ * @param {string} id The drawing's own name.
+ * @param {Object<string, {sign: string, words: string, name: string}>} actions What each key
+ *   runs, by its code.
+ * @returns {{svg: string, layout: string, letters: Object<string, string>}} The drawing, the
+ *   layout, and what each of these keys types when nothing is held; the keyboard's other keys
+ *   have none.
+ */
+export function actionBoard(language, id, actions) {
+	const { usual } = MEASURED_ON[language];
+	const { keys, model, geometry } = measuredBoard(usual);
+	const board = getGeometry(geometry);
+	const letters = Object.fromEntries(
+		board.keys
+			.filter(({ code }) => actions[code])
+			.map(({ code }) => [code, (signOf(keys[code]) ?? '').toUpperCase()])
+	);
+	const view = buildViewModel(model, board, {
+		single: 'base',
+		keys: Object.fromEntries(
+			Object.entries(letters).map(([code, corner]) => [
+				code,
+				{ action: corner ? { ...actions[code], corner } : actions[code] }
+			])
+		)
+	});
+	const svg = renderSvg(view, { keyRole: 'img', id, actionLegend: renderActionLegend });
+	return { svg: pictureOf(svg), layout: usual, letters };
 }
 
 /**

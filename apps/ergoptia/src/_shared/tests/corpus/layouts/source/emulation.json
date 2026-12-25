@@ -9,7 +9,8 @@
 				"id": "roya",
 				"mode": "held",
 				"keys": [
-					"IntlBackslash"
+					"IntlBackslash",
+					"IntlRo"
 				]
 			},
 			{
@@ -393,7 +394,8 @@
 				"id": "roya",
 				"mode": "held",
 				"keys": [
-					"IntlBackslash"
+					"IntlBackslash",
+					"IntlRo"
 				]
 			},
 			{
@@ -777,7 +779,8 @@
 				"id": "roya",
 				"mode": "held",
 				"keys": [
-					"IntlBackslash"
+					"IntlBackslash",
+					"IntlRo"
 				]
 			},
 			{

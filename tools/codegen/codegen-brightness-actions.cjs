@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 /** Serializes JSON values without introducing Lua-incompatible Unicode escapes. */
 function literal(value, depth = 0) {
@@ -30,7 +31,7 @@ function literal(value, depth = 0) {
 }
 
 const source = shared('shortcuts', 'data', 'actions', 'brightness.json');
-const target = shared('shortcuts', 'engine', 'brightness_actions_data.lua');
+const target = repoPaths.abs('actions', '_generated', 'common', 'brightness_actions_data.lua');
 const data = JSON.parse(fs.readFileSync(source, 'utf8'));
 fs.writeFileSync(
 	target,

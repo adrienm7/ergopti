@@ -239,21 +239,19 @@ var LayoutSourceCompiler = (function () {
 		};
 	}
 
-	/**
-	 * The .keylayout action id of every dead key: an explicit action_id, else its
-	 * terminator when that is one free character, else dead_<state>.
-	 */
+	/** A dead key's action id when it names none: its terminator when that is one free character, else dead_<state>. */
+	function derivedActionId(dead, taken) {
+		return scalars(dead.terminator) === 1 && !taken.has(dead.terminator)
+			? dead.terminator
+			: `dead_${dead.state || dead.id}`;
+	}
+
+	/** The .keylayout action id of every dead key: an explicit action_id, else the derived one. */
 	function deadActionIds(source, identities) {
 		const ids = new Map();
 		const taken = new Set(identities);
 		for (const dead of source.dead_keys || []) {
-			const state = dead.state || dead.id;
-			let id = dead.action_id;
-			if (id === undefined)
-				id =
-					scalars(dead.terminator) === 1 && !taken.has(dead.terminator)
-						? dead.terminator
-						: `dead_${state}`;
+			const id = dead.action_id === undefined ? derivedActionId(dead, taken) : dead.action_id;
 			if (taken.has(id)) fail('source_action_conflict', `dead_keys.${dead.id}.action_id`);
 			taken.add(id);
 			ids.set(dead.id, id);
@@ -502,10 +500,7 @@ var LayoutSourceCompiler = (function () {
 		const omitted = omissions(source, table, platform, tokens, options.layerReason, format);
 		const stateOf = stateResolver(source);
 
-		// Every text a dead-key rule answers to, and every key text that composes.
-		const ruleInputs = new Set();
-		for (const dead of source.dead_keys || [])
-			for (const rule of dead.rules) if (own(rule, 'input')) ruleInputs.add(rule.input);
+		const ruleInputs = LayoutSource.ruleInputsOf(source);
 		const layers = [];
 		for (const layer of source.layers || []) {
 			const selectors = [layer, ...(layer.alternatives || [])].map((selector) =>
@@ -514,13 +509,10 @@ var LayoutSourceCompiler = (function () {
 			if (selectors.includes(null)) continue;
 			layers.push({ layer, selectors, keys: layerKeys(source, layer, platform, variant, table) });
 		}
-		const identities = new Set(ruleInputs);
-		const composes = (mapping) =>
-			mapping.compose !== false && (own(mapping, 'compose_as') || ruleInputs.has(mapping.text));
-		for (const { keys } of layers)
-			for (const mapping of Object.values(keys))
-				if (own(mapping, 'text') && composes(mapping))
-					identities.add(own(mapping, 'compose_as') ? mapping.compose_as : mapping.text);
+		const identities = LayoutSource.composeIdentities(
+			ruleInputs,
+			layers.map(({ keys }) => keys)
+		);
 		const deadActions = deadActionIds(source, identities);
 
 		// Actions in first-use order: keys by layer then position, then unbound rule inputs.
@@ -553,7 +545,7 @@ var LayoutSourceCompiler = (function () {
 					maxout = Math.max(maxout, scalars(mapping.text));
 					rows.set(
 						mac,
-						composes(mapping)
+						LayoutSource.composes(mapping, ruleInputs)
 							? ['action', textAction(mapping.compose_as || mapping.text, mapping.text, path)]
 							: ['output', mapping.text]
 					);
@@ -709,7 +701,7 @@ var LayoutSourceCompiler = (function () {
 	 */
 	function compileCanonical(source, tables, options) {
 		// The macOS target reads the .keylayout itself: its compilation is that text.
-		if (TARGETS[options.platform] && TARGETS[options.platform].disabledCharacterCell)
+		if (!own(TARGETS, options.platform) || TARGETS[options.platform].disabledCharacterCell)
 			fail('source_platform', String(options.platform));
 		const model = compileModel(source, tables, options);
 		const stateOf = stateResolver(source);
@@ -804,6 +796,23 @@ var LayoutSourceCompiler = (function () {
 		windows: {}
 	};
 
+	// The .keylayout omissions the emulation table takes over: what it cannot
+	// perform of them comes back in its own not_emulated list.
+	const EMULATED_REASONS = new Set([
+		'custom_modifier_not_in_keylayout',
+		'modifier_not_in_keylayout',
+		'sided_modifier_not_in_linux',
+		'kana_level_taken_by_alt',
+		'shortcut_output_not_in_keylayout',
+		'shortcut_key_types_nothing_in_keylayout',
+		'shortcut_level_types_text_in_keylayout',
+		'tap_hold_not_in_keylayout',
+		'system_or_modifier_key_remap',
+		'key_chord_not_in_keylayout',
+		'action_not_in_keylayout',
+		'context_key_not_in_keylayout'
+	]);
+
 	/** A mapping the engine can perform, or the reason it cannot. */
 	function emulatedMapping(mapping, sendable) {
 		// A magic key with a text of its own: the rule when one applies, else the text.
@@ -822,15 +831,6 @@ var LayoutSourceCompiler = (function () {
 		if (own(mapping, 'repeat')) return { repeat: mapping.repeat };
 		if (own(mapping, 'magic')) return { magic: mapping.magic };
 		return 'action_not_emulated';
-	}
-
-	/**
-	 * The text a key answers dead-key rules with when it differs from its text:
-	 * its compose_as, or empty for a key typing outside every dead key.
-	 */
-	function composeIdentity(mapping) {
-		if (mapping.compose === false) return '';
-		return own(mapping, 'compose_as') ? mapping.compose_as : mapping.text;
 	}
 
 	/**
@@ -896,6 +896,15 @@ var LayoutSourceCompiler = (function () {
 			return false;
 		};
 		const reported = (ids) => ids.every((id) => custom.has(id) || REPORTED.has(id));
+		// Kana is no reported modifier either; it only has a native level, so the reason
+		// is what keeps the layer off it: Alt, an unreported side, else a custom modifier.
+		const unselectableReason = (ids) => {
+			if (!ids.includes('kana')) return 'sided_modifier_not_emulated';
+			if (usesAlt(source)) return 'kana_level_taken_by_alt';
+			return reported(ids.filter((id) => id !== 'kana'))
+				? 'modifier_not_in_keylayout'
+				: 'sided_modifier_not_emulated';
+		};
 
 		// Every custom modifier is listed, keyless when none of its keys can be seen:
 		// a tap-hold can still hold it, and the engine refuses an undeclared id.
@@ -921,7 +930,7 @@ var LayoutSourceCompiler = (function () {
 			const emulated = emulatedMapping(mapping, sendable);
 			if (typeof emulated === 'string') return emulated;
 			if (own(emulated, 'dead_key')) startedDead.add(emulated.dead_key);
-			if (own(emulated, 'text')) composing.push([emulated, composeIdentity(mapping)]);
+			if (own(emulated, 'text')) composing.push([emulated, LayoutSource.composeIdentity(mapping)]);
 			return emulated;
 		};
 		const nativeLayers = [];
@@ -937,10 +946,7 @@ var LayoutSourceCompiler = (function () {
 			const ids = selectors.flatMap((selector) => [...selector.required, ...selector.optional]);
 			const entry = { id: layer.id, selectors, native, keys: {} };
 			if (!native && !reported(ids)) {
-				skip(
-					`layers.${layer.id}`,
-					ids.includes('kana') ? 'kana_level_taken_by_alt' : 'sided_modifier_not_emulated'
-				);
+				skip(`layers.${layer.id}`, unselectableReason(ids));
 				entry.selectable = false;
 				return entry;
 			}
@@ -1086,7 +1092,7 @@ var LayoutSourceCompiler = (function () {
 				if (own(mapping, 'dead_key')) composeKeys[name] = { dead_key: mapping.dead_key };
 				else if (own(mapping, 'text')) {
 					composeKeys[name] = { text: mapping.text };
-					const identity = composeIdentity(mapping);
+					const identity = LayoutSource.composeIdentity(mapping);
 					if (identity !== mapping.text) composeKeys[name].compose = identity;
 				}
 			}
@@ -1094,6 +1100,22 @@ var LayoutSourceCompiler = (function () {
 		}
 		emulation.dead_keys = emulatedDeadKeys(source, startedDead);
 		return emulation;
+	}
+
+	/**
+	 * What a driver omits of a structured source: the omissions of its compiled
+	 * .keylayout the emulation table does not take over, then what that table
+	 * cannot perform. The page's report and the repository tool's both use it.
+	 * @param {object} source - A validated structured source.
+	 * @param {object} tables - {macKeycodes, physicalKeys, hidUsages}.
+	 * @param {'macos'|'linux'} platform
+	 * @param {{path: string, reason: string}[]} omitted - targetKeylayout's, for that platform.
+	 * @returns {{path: string, reason: string}[]}
+	 */
+	function driverOmissions(source, tables, platform, omitted) {
+		return omitted
+			.filter((entry) => !EMULATED_REASONS.has(entry.reason))
+			.concat(compileEmulation(source, tables, { platform }).not_emulated);
 	}
 
 	// ========================
@@ -1142,6 +1164,36 @@ var LayoutSourceCompiler = (function () {
 		)
 			fail('source_import_hardware_layouts', 'layouts');
 		return others[0].mapSet;
+	}
+
+	/**
+	 * Leave each dead key the action_id the compiler needs: one it derives anyway in
+	 * every variant is dropped, so the TOML stays short, and a state the file has no
+	 * action for gets a free one when the derived name is another action's. The names
+	 * taken grow in source order, as deadActionIds takes them.
+	 */
+	function settleActionIds(source, table) {
+		const deadKeys = source.dead_keys || [];
+		const ruleInputs = LayoutSource.ruleInputsOf(source);
+		const declared = new Set(deadKeys.map((record) => record.action_id));
+		const taken = VARIANTS.map((variant) => {
+			const keyTables = source.layers.map((layer) =>
+				layerKeys(source, layer, 'macos', variant, table)
+			);
+			return LayoutSource.composeIdentities(ruleInputs, keyTables);
+		});
+		const isTaken = (id) => declared.has(id) || taken.some((ids) => ids.has(id));
+		for (const record of deadKeys) {
+			const derived = taken.map((ids) => derivedActionId(record, ids));
+			if (record.action_id === undefined && derived.some(isTaken)) {
+				const base = `dead_${record.state || record.id}`;
+				record.action_id = base;
+				for (let n = 2; isTaken(record.action_id); n++) record.action_id = `${base}_${n}`;
+			}
+			const ids = derived.map((id) => (record.action_id === undefined ? id : record.action_id));
+			if (derived.every((id) => id === record.action_id)) delete record.action_id;
+			taken.forEach((names, index) => names.add(ids[index]));
+		}
 	}
 
 	/**
@@ -1300,25 +1352,13 @@ var LayoutSourceCompiler = (function () {
 			...(deadKeys.length ? { dead_keys: deadKeys } : {}),
 			exports: { macos: { format: 'bundle' } }
 		};
-		if (model.name !== id) source.exports.macos.internal_name = model.name;
+		// A file without a name is named by the source id, which is the default.
+		if (source.layout.name !== id) source.exports.macos.internal_name = model.name;
 		const keyboardId = Number(model.keyboardId);
 		if (model.keyboardId !== '' && Number.isSafeInteger(keyboardId))
 			source.exports.macos.keyboard_id = keyboardId;
 		LayoutSource.validate(source);
-		// Drop each action_id the compiler would derive anyway, so the TOML stays short.
-		const identities = new Set();
-		for (const layer of layers)
-			for (const mapping of Object.values(layer.keys))
-				if (own(mapping, 'text') && mapping.compose !== false)
-					identities.add(mapping.compose_as || mapping.text);
-		for (const record of deadKeys)
-			for (const rule of record.rules) if (rule.input) identities.add(rule.input);
-		const derived = deadActionIds(
-			{ dead_keys: deadKeys.map(({ action_id, ...rest }) => rest) },
-			identities
-		);
-		for (const record of deadKeys)
-			if (record.action_id === derived.get(record.id)) delete record.action_id;
+		settleActionIds(source, table);
 		return LayoutSource.validate(source);
 	}
 
@@ -1370,16 +1410,22 @@ var LayoutSourceCompiler = (function () {
 	 * as the shipped Ergopti bundles carry them. `exports.macos.icon` (and
 	 * `ansi_icon` for the ANSI variant, else the same) names a PNG whose bytes the
 	 * caller passes in `icons`, keyed by that name; each variant gets its .icns.
-	 * @param {object} [icons] - PNG file name -> Uint8Array.
+	 * @param {object|null} [icons] - PNG file name -> Uint8Array; null when the caller
+	 *   holds no file, so the declared icons are left out and reported omitted.
 	 * @returns {{files: {path: string, text?: string, bytes?: Uint8Array,
 	 *   encoding: 'utf8'|'utf16le'|'binary'}[], report: object}}
 	 */
 	function exportMacos(source, tables, format, icons = {}) {
 		LayoutSource.validate(source);
 		const declared = (source.exports && source.exports.macos) || {};
+		const unread = new Set();
 		const iconOf = (variant) => {
 			const field = variant === 'ansi' && own(declared, 'ansi_icon') ? 'ansi_icon' : 'icon';
 			if (!own(declared, field)) return null;
+			if (icons === null) {
+				unread.add(`exports.macos.${field}`);
+				return null;
+			}
 			const png = own(icons, declared[field]) ? icons[declared[field]] : undefined;
 			if (png === undefined) fail('source_icon_missing', `exports.macos.${field}`);
 			return icns(png, `exports.macos.${field}`);
@@ -1495,15 +1541,18 @@ var LayoutSourceCompiler = (function () {
 		const internals = new Set(compiled.map(({ names }) => names.internal));
 		if (internals.size !== compiled.length)
 			fail('source_duplicate', 'exports.macos.ansi_internal_name');
+		const omitted = [...compiled[0].omitted];
+		const note = (path, reason) => omitted.push({ path, reason });
+		unread.forEach((path) => note(path, 'source_icon_missing'));
 		return {
 			files,
 			report: {
 				target: 'macos',
-				status: compiled[0].omitted.length ? 'partial' : 'native',
+				status: omitted.length ? 'partial' : 'native',
 				artifact: chosen === 'bundle' ? 'bundle' : 'keylayout',
 				format: chosen,
 				variants: compiled.map(({ variant, names }) => ({ variant, ...names })),
-				omitted: compiled[0].omitted,
+				omitted,
 				limitations: [
 					...(compiled.some(({ icon }) => icon === null)
 						? ['A variant without exports.macos.icon shows the generic layout icon.']
@@ -1535,6 +1584,7 @@ var LayoutSourceCompiler = (function () {
 		compileKeylayout,
 		compileCanonical,
 		compileEmulation,
+		driverOmissions,
 		usesAlt,
 		importStructured,
 		exportMacos,

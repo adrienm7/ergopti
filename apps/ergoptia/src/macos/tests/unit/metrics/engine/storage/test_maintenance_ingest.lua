@@ -22,7 +22,7 @@ local function child()
  end
  local helpers = require('tests.helpers'); local logger = helpers.make_logger_stub()
  package.loaded['core.logger.engine.logger'] = logger
- package.loaded['metrics.engine.privacy.text_cipher'] = { is_enabled = function() return false end, encrypt = function(_, _, value) return value end }
+ package.loaded['metrics.engine.privacy.text_cipher'] = { is_enabled = function() return false end, is_sealing = function() return false end, encrypt = function(_, _, value) return value end }
  local writer = helpers.load_with_stubs('metrics.engine.journal.sqlite_writer', { sqlite3 = sqlite, json = json })
  writer.init({ paths = { sqlite_path = path }, device_obj = { device_id = 'device' }, device_id = 'device' })
  for i = 1, math.huge do local name = debug.getupvalue(writer.get_db, i); assert(name)

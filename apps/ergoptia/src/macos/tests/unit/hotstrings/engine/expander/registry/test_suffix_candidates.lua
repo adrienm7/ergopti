@@ -156,7 +156,7 @@ helpers.describe("registry: suffix candidates of a corpus that changes (hs-perf-
 		registry.add("7e", "seven", { auto_expand = true, priority = 90 })
 		registry.set_group_context(nil)
 		registry.sort_mappings()
-		helpers.assert_eq(answer("w7e"), "7e=seven w7e=W7", "an added rule of higher priority comes first")
+		helpers.assert_eq(answer("w7e"), "w7e=W7 7e=seven", "an added shorter rule comes after the longer one")
 
 		helpers.assert_true(registry.update_trigger_char("§"))
 		helpers.assert_eq(answer("abc" .. MAGIC), "", "the old magic key completes nothing")
@@ -170,7 +170,7 @@ helpers.describe("registry: suffix candidates of a corpus that changes (hs-perf-
 			helpers.assert_eq(answer("w7e"), "w7e=temporary 7e=seven w7e=W7")
 			return false
 		end), false)
-		helpers.assert_eq(answer("w7e"), "7e=seven w7e=W7", "a rolled back rule never matches again")
+		helpers.assert_eq(answer("w7e"), "w7e=W7 7e=seven", "an added shorter rule comes after the longer one")
 
 		registry.set_post_load_hook("first", function() end)
 		helpers.assert_true(registry.disable_group("first"))

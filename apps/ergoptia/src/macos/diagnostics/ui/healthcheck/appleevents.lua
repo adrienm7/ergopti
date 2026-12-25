@@ -194,12 +194,16 @@ function M.body(config)
 			assert(current(owner.identity), "Runtime identity changed")
 			local source = "return tostring(hs.processInfo.processID) .. ':" .. nonce .. "'"
 			owner.process_creating = true
-			owner.process = ShellRunner.spawn("/usr/bin/osascript", { "-e", scripting_source(owner.identity.path), source },
-				function(code, stdout, stderr)
+			local spawned, process = pcall(ShellRunner.spawn, "/usr/bin/osascript",
+				{ "-e", scripting_source(owner.identity.path), source }, function(code, stdout, stderr)
 					owner.completion = { code, stdout, stderr }
 					if not owner.preparing then owner.consume() end
 				end, nil, nil, true)
+			-- A spawn that raised gave no handle and started nothing: keeping it as
+			-- « creating » left every later probe busy until the next reload.
 			owner.process_creating = false
+			assert(spawned, "Native task construction refused")
+			owner.process = process
 			if owner.process.onSettled(retry) ~= true then choose("error", "native_observer_refused") return end
 			function owner.consume()
 				if owner.result then retry() return end

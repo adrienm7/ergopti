@@ -646,12 +646,9 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 			if RegExMatch(block, "i)NEXT_WORDS\s*:\h*(.*?)(?:\r?\n|$)", &m)
 				nw := _LLM_Parser_Trim(m[1])
 		}
+		; The cleaner above already took every quotation mark out.
 		tc := RegExReplace(tc, "\s*\]$", "")
-		tc := RegExReplace(tc, '^"', "")
-		tc := RegExReplace(tc, '"$', "")
 		nw := RegExReplace(nw, "\s*\]$", "")
-		nw := RegExReplace(nw, '^"', "")
-		nw := RegExReplace(nw, '"$', "")
 		if !_LLM_Parser_DiffWithinLimits("", tc) || !_LLM_Parser_DiffWithinLimits("", nw) {
 			try LoggerWarn("LLM.parser", "Prediction refused: model text exceeds the shared parser resource limits.")
 			return ""
@@ -1118,8 +1115,11 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 
 	to_type := nw
 	deletes := 0
-	if (to_type != "" and tail_text != "") {
-		t_last := SubStr(tail_text, -1)
+	; Spaced against the character before the caret, from the full text: the tail
+	; is rebuilt from words and never keeps the space the user just typed.
+	before_caret := full_text != "" ? full_text : tail_text
+	if (to_type != "" and before_caret != "") {
+		t_last := SubStr(before_caret, -1)
 		is_space := (t_last ~= "\s" or t_last = " " or t_last = " ")
 		is_apos := (t_last ~= "['’]")
 		type_start := SubStr(to_type, 1, 1)

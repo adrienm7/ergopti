@@ -333,6 +333,7 @@ function strayUnderFormer(files, manifest) {
 
 function git(args, options = {}) {
 	const out = spawnSync('git', args, {
+		maxBuffer: 64 * 1024 * 1024,
 		cwd: ROOT,
 		encoding: 'utf8',
 		windowsHide: true,

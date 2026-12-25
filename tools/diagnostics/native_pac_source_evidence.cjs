@@ -7,7 +7,7 @@ const { cleanTranscript, evaluate: fullEvaluate } = require('./swift_xctest_evid
 // Self-contained (fixtures copy this reader alone): Node's path stat on Windows
 // 11 leaves st_dev at 0 while the handle stat names the volume, so there the
 // named identity rests on the file index; elsewhere devices compare exactly.
-// Same rule as tools/ci/windows-updater-original-source.cjs sameNamedDevice.
+// Windows may give no volume for a file named by its path: 0 then matches any.
 function sameNamedDevice(named, acquired, platform = process.platform) {
 	return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);
 }

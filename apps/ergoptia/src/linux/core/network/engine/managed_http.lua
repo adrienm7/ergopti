@@ -13,6 +13,7 @@ local M = {}
 local ExactIdentity = require("core.network.engine.curl_identity")
 local Timings = require("core.timing.engine.timings")
 
+
 --- Constructs one initialized native coordinator against explicit owners.
 --- @param dependencies table { policy, proxy, curl, clock, deadline, environment, report }
 --- @return table|nil coordinator, string|nil error
@@ -31,33 +32,41 @@ function M.new(dependencies)
 	if dependencies.output ~= nil and type(next_output) ~= "function" then return nil, "managed-http-initialization-invalid" end
 	local resume = dependencies.resume
 	local owned, records = {}, {}
+	-- Once stopping, every enrolled record is cancelled before the first native
+	-- callback, so a stage asks only whether its own operation is cancelled.
 	local stopping, cancelling_all = false, false
 	local coordinator = {}
 	local start_curl
 	local settle_stage
 	local dispatch_route
 	local expire
+	local finish
 	local request_cancel
 
 	--- Includes a tentative queued reservation without replacing its native owner.
 	local function reservation_current(record)
-		local incumbent = owned[record.owner]
-		return incumbent == record or (incumbent ~= nil and record.predecessor == incumbent
-			and incumbent.successor == record and not incumbent.options.owned_api)
+		return owned[record.owner] == record or record.predecessor ~= nil
+	end
+
+	--- Whether a request is still wanted: running or queued, neither cancelled
+	--- nor settled.
+	--- @param record table
+	--- @return boolean
+	local function wanted(record)
+		return not record.operation._cancelled and not record.operation._settled
+			and reservation_current(record)
 	end
 
 	--- Rechecks only the captured source under its original public reservation.
 	--- Caller reentry cannot authorize a retired/replaced/cancelled operation.
 	local function source_current(record)
-		if stopping or record.operation._cancelled or record.operation._settled or not reservation_current(record) then return false end
+		if not wanted(record) then return false end
 		if not record.authorized then return true end
-		if record.authorization_revoked or record.authorizing or record.operation._cancelled
-			or record.operation._settled or not reservation_current(record) then return false end
+		if record.authorization_revoked or record.authorizing then return false end
 		record.authorizing = true
 		local called, accepted = pcall(record.authorized)
 		record.authorizing = false
-		local current = not stopping and called and accepted == true and not record.operation._cancelled
-			and not record.operation._settled and reservation_current(record)
+		local current = called and accepted == true and wanted(record)
 		if not current then record.authorization_revoked = true end
 		return current
 	end
@@ -87,12 +96,52 @@ function M.new(dependencies)
 		return { ok = false, status = 0, body = "", error = error_code }
 	end
 
+	--- Whether a producer returned a whole native operation. Anything else may
+	--- have acquired resources that nothing can retire.
+	--- @param called boolean Whether the producer returned at all.
+	--- @param child any
+	--- @param stop string The name of its cancellation.
+	--- @return boolean
+	local function usable(called, child, stop)
+		return called and type(child) == "table" and type(child.is_settled) == "function"
+			and type(child.on_settled) == "function" and type(child[stop]) == "function"
+	end
+
+	--- The answer of a request nobody wants any more.
+	--- @return table
+	local function cancellation() return refusal("cancelled") end
+
 	--- Computes remaining time from the one original monotonic deadline.
 	--- @param record table
 	--- @return number
 	local function remaining(record)
 		return record.deadline - dependencies.clock()
 	end
+
+	--- Whether a record still owns its slot in one stage, neither cancelled nor
+	--- settled. Asked again after every port that may reenter the coordinator.
+	--- @param record table
+	--- @param generation integer The stage's own generation.
+	--- @return boolean
+	local function standing(record, generation)
+		return owned[record.owner] == record and record.generation == generation
+			and not record.operation._cancelled and not record.operation._settled
+	end
+
+	--- Reads the clock, then expires a standing request that is past its budget.
+	--- @param record table
+	--- @param generation integer
+	--- @return number|nil budget Nil when the request may not go on.
+	local function budget_left(record, generation)
+		local budget = remaining(record)
+		if not standing(record, generation) then return nil end
+		if record.expired or budget <= 0 then expire(record); return nil end
+		return budget
+	end
+
+	--- Ends a request whose caller, or whose client, no longer wants it.
+	--- @param record table
+	local function finish_cancelled(record) finish(record, cancellation()) end
 
 	--- Removes only private hop metadata; ordinary result identity is unchanged.
 	local function copy_etag(receipt)
@@ -106,7 +155,10 @@ function M.new(dependencies)
 	local function public_result(result)
 		if type(result) ~= "table" or (result.redirect_receipt == nil and result.etag_receipt == nil) then return result end
 		local copy = {}
-		for key, value in pairs(result) do if key ~= "redirect_receipt" then copy[key] = key == "etag_receipt" and copy_etag(value) or value end end
+		for key, value in pairs(result) do
+			if key == "etag_receipt" then copy[key] = copy_etag(value)
+			elseif key ~= "redirect_receipt" then copy[key] = value end
+		end
 		return copy
 	end
 
@@ -134,8 +186,8 @@ function M.new(dependencies)
 	--- @param record table
 	--- @param result table
 	local function publish_logical(record, result)
-		if stopping or record.options.owned_api or record.logical_done or record.operation._cancelled then return end
-		record.logical_done, record.visible_active = true, false
+		if record.options.owned_api or record.logical_done or record.operation._cancelled then return end
+		record.logical_done = true
 		result = public_result(result)
 		result.proxy_selection_receipt = record.selection_metadata
 		if type(record.done) == "function" then
@@ -147,33 +199,27 @@ function M.new(dependencies)
 	--- Publishes only after the child and the operation deadline timer retire.
 	--- @param record table
 	--- @param result table
-	local function finish(record, result)
+	finish = function(record, result)
 		if record.operation._settled or record.uncertain then return end
-		if record.admitted and not record.prestart_refused and not record.operation._cancelled and remaining(record) <= 0 then
-			record.expired, record.visible_active = true, false
-			result = refusal("timeout")
-		end
 		local retained
 		if rawequal(result, record.pending_receipt_source) and record.pending_settled_result then
 			retained = snapshot_result(record.pending_settled_result)
-		elseif rawequal(result, record.native_terminal_result) then
-			retained = snapshot_result(record.native_terminal_snapshot)
+		elseif record.native_terminal and rawequal(result, record.native_terminal.result) then
+			retained = snapshot_result(record.native_terminal.snapshot)
 		else retained = snapshot_result(result) end
 		record.pending_result, record.pending_settled_result = public_result(result), retained
 		record.pending_receipt_source = record.pending_result
-		if record.starting or record.constructing or record.deadline_constructing or record.admitting or record.authorizing or not child_settled(record) then return end
+		if record.starting or record.constructing or record.admitting or record.authorizing or not child_settled(record) then return end
 		if record.deadline_child then
 			if record.finalizing then return end
 			record.finalizing = true
-			local ok, settled = pcall(record.deadline_child.is_settled, record.deadline_child)
-			if not ok or settled ~= true then
-				local called, accepted = pcall(record.deadline_child.cancel, record.deadline_child)
-				record.deadline_close_accepted = called and accepted == true
-				if not called or accepted ~= true then
-					dependencies.report("Managed HTTP deadline cleanup refused; ownership retained.")
-				end
-				ok, settled = pcall(record.deadline_child.is_settled, record.deadline_child)
+			-- A timer that is already gone accepts its cancellation at once.
+			local called, accepted = pcall(record.deadline_child.cancel, record.deadline_child)
+			record.deadline_close_accepted = called and accepted == true
+			if not record.deadline_close_accepted then
+				dependencies.report("Managed HTTP deadline cleanup refused; ownership retained.")
 			end
+			local ok, settled = pcall(record.deadline_child.is_settled, record.deadline_child)
 			record.finalizing = false
 			if not ok or settled ~= true then return end
 		end
@@ -181,32 +227,28 @@ function M.new(dependencies)
 		-- preflight refusals were never admitted and leave the incumbent valid.
 		if record.predecessor and record.admitted and record.options.owned_api
 			and not record.predecessor.operation._settled then return end
-		-- A delayed timer close ACK cannot admit success past the original budget.
-		if record.admitted and not record.prestart_refused and not record.operation._cancelled and remaining(record) <= 0 then
-			record.expired, record.visible_active = true, false
+		-- The source and the clock are the last ports asked: neither may settle
+		-- this record from inside its answer, and a delayed timer close cannot
+		-- admit a success past the original budget.
+		record.admitting = true
+		if record.authorized and not record.operation._cancelled and not source_current(record) then
+			record.operation._cancelled = true
+		end
+		if record.admitted and not record.prestart_refused and not record.operation._cancelled
+			and (record.expired or remaining(record) <= 0) then
 			record.pending_result = refusal("timeout")
 			record.pending_settled_result = snapshot_result(record.pending_result)
-		end
-		if record.authorized and not record.operation._cancelled then
-			record.admitting = true
-			if not source_current(record) then record.operation._cancelled = true end
-			if record.admitted and not record.prestart_refused and not record.operation._cancelled and remaining(record) <= 0 then
-				record.expired, record.visible_active = true, false
-				record.pending_result = refusal("timeout")
-			record.pending_settled_result = snapshot_result(record.pending_result)
-			end
-			record.admitting = false
 		end
 		result = record.pending_result
 		-- This lexical receipt becomes available only at genuine final retirement.
 		-- A writable public _settled field cannot manufacture receipt authority.
 		record.settled_receipt = snapshot_result(record.operation._cancelled
-			and refusal("cancelled") or record.pending_settled_result)
+			and cancellation() or record.pending_settled_result)
 		if record.predecessor and record.predecessor.successor == record then
 			record.predecessor.successor = nil
 		end
 		record.predecessor = nil
-		record.operation._settled, record.visible_active = true, false
+		record.operation._settled = true
 		records[record] = nil
 		if owned[record.owner] == record then owned[record.owner] = nil end
 		local successor = record.successor
@@ -214,14 +256,12 @@ function M.new(dependencies)
 		if successor and not successor.operation._settled then
 			successor.predecessor = nil
 			owned[record.owner] = successor
-			if stopping or successor.operation._cancelled or successor.expired or successor.deadline_failed
-				or successor.replacement_refused then
-				finish(successor, successor.pending_result or refusal("cancelled"))
-			elseif not successor.admitting and not successor.uncertain then
+			-- A refused successor only waits for its own timer to close.
+			if not successor.refused and not successor.admitting and not successor.uncertain then
 				dispatch_route(successor, successor.route)
 			end
 		end
-		if not stopping and not record.operation._cancelled and not record.logical_done and type(record.done) == "function" then
+		if not record.operation._cancelled and not record.logical_done and type(record.done) == "function" then
 			local ok
 			if record.options.output_target ~= nil then
 				ok = pcall(record.done, result, result.ok == true and record.output_completion or nil)
@@ -240,7 +280,6 @@ function M.new(dependencies)
 	--- @param record table
 	--- @return boolean
 	local function stop_child(record)
-		if not record.child then return true end
 		local ok, accepted, native_refusal
 		if record.stage == "proxy" then ok, accepted = pcall(record.child.cancel)
 		else ok, accepted, native_refusal = pcall(record.child.request_cancel, record.child) end
@@ -265,11 +304,8 @@ function M.new(dependencies)
 	end
 
 	--- Refences the old original budget after protected clock reentry.
-	--- The initial successor check uses its existing clock observation after reservation.
-	local function cancelled_boolean_budget_current(record, receipt, observed)
-		if not cancelled_boolean_current(record, receipt) then return false end
-		local called = true
-		if observed == nil then called, observed = pcall(dependencies.clock) end
+	local function cancelled_boolean_budget_current(record, receipt)
+		local called, observed = pcall(dependencies.clock)
 		return called and type(observed) == "number" and observed == observed
 			and math.abs(observed) ~= math.huge and observed < receipt.deadline
 			and cancelled_boolean_current(record, receipt)
@@ -278,50 +314,53 @@ function M.new(dependencies)
 	--- Expires one accepted operation while retaining every physical debt.
 	--- @param record table
 	expire = function(record)
-		if record.operation._settled or record.expired or record.operation._cancelled or record.prestart_refused then return end
+		if record.expired then finish(record, record.pending_result); return end
+		if record.operation._settled or record.operation._cancelled or record.prestart_refused then return end
 		record.expired, record.visible_active = true, false
 		local result = refusal("timeout")
-		record.pending_result = result
 		-- Expired queued timers remain linked until their exact close ACK, so
 		-- public cancellation can retry this debt after the predecessor exits.
 		publish_logical(record, result)
-		if not record.constructing then stop_child(record) end
+		if record.child and not record.constructing then stop_child(record) end
 		finish(record, result)
+	end
+
+	--- Whether a request being started may still ask another port: a passed
+	--- deadline expires it, and either end leaves its result pending.
+	--- @param record table
+	--- @return boolean
+	local function in_time(record)
+		if remaining(record) <= 0 then expire(record) end
+		return not record.operation._cancelled and not record.expired
 	end
 
 	--- Arms the original deadline and retains its exact native close observer.
 	--- @param record table
-	--- @return boolean
+	--- @return boolean|nil armed
 	local function arm_deadline(record)
-		if stopping or record.operation._cancelled then finish(record, refusal("cancelled")); return false end
-		record.deadline_constructing = true
+		if not in_time(record) then return end
 		local called, token = pcall(dependencies.deadline, record.deadline, function() expire(record) end)
-		record.deadline_constructing = false
-		if not called or type(token) ~= "table" or type(token.is_settled) ~= "function"
-			or type(token.cancel) ~= "function" or type(token.on_settled) ~= "function" then
+		if not usable(called, token, "cancel") then
 			record.uncertain = true
 			dependencies.report("Managed HTTP deadline producer retained uncertain native ownership.")
-			return false
+			return
 		end
 		record.deadline_child = token
 		local observing, accepted = pcall(token.on_settled, token, function()
-			if record.operation._settled or record.finalizing then return end
-			if record.pending_result then finish(record, record.pending_result) end
+			finish(record, record.pending_result)
 		end)
 		if not observing or accepted ~= true then
 			record.uncertain = true
 			dependencies.report("Managed HTTP deadline refused its retirement observer; ownership retained.")
 			pcall(token.cancel, token)
-			return false
+			return
 		end
-		if stopping or record.operation._cancelled then finish(record, refusal("cancelled")); return false end
-		if record.expired then finish(record, refusal("timeout")); return false end
 		if token.started ~= true then
-			record.visible_active, record.deadline_failed, record.operation.started = false, true, false
+			record.visible_active, record.refused, record.operation.started = false, true, false
 			local result = refusal("managed-http-deadline-unavailable")
 			publish_logical(record, result)
 			finish(record, result)
-			return false
+			return
 		end
 		return true
 	end
@@ -341,30 +380,13 @@ function M.new(dependencies)
 		if record.constructing then return true end
 		if not record.child then
 			record.visible_active = false
-			finish(record, refusal("cancelled"))
+			finish_cancelled(record)
 			return record.operation._settled or record.deadline_close_accepted ~= false
 		end
-		-- Capture before the native cancellation call, then recheck its exact
-		-- lineage after any synchronous settlement or callback reentry.
-		local lineage
-		if not stopping and owned[record.owner] == record
-			and record.options.owned_api == false and record.admitted == true
-			and record.stage == "curl"
-			and type(record.child) == "table" and rawget(record.child, "started") == true
-			and record.operation.started == true and not record.logical_done
-			and not record.expired and not record.prestart_refused and not record.uncertain
-			and not record.authorization_revoked and record.authorized == nil
-			and rawget(record.options, "authorized") == nil then
-			lineage = { operation = record.operation, child = record.child,
-				generation = record.generation, options = record.options, attempt = attempt, deadline = record.deadline }
-			local called, observed = pcall(dependencies.clock)
-			if not called or type(observed) ~= "number" or observed ~= observed
-				or math.abs(observed) == math.huge or observed >= lineage.deadline
-				or record.cancellation_attempt ~= attempt or owned[record.owner] ~= record
-				or record.child ~= lineage.child or record.generation ~= lineage.generation
-				or record.options ~= lineage.options or record.deadline ~= lineage.deadline
-				or record.operation._settled then lineage = nil end
-		end
+		-- Captured before the native call, so a synchronous settlement or a newer
+		-- attempt inside it cannot lend its own facts to this one.
+		local lineage = { operation = record.operation, child = record.child, generation = record.generation,
+			options = record.options, attempt = attempt, deadline = record.deadline }
 		local accepted, native_refusal = stop_child(record)
 		local descriptor_refusal = record.stage == "curl" and record.prestart_refused
 			and record.child.started == false and native_refusal == "body-descriptor-retirement-pending"
@@ -374,29 +396,18 @@ function M.new(dependencies)
 			and not stopping and not record.options.owned_api and not previously_cancelled then
 			record.operation._cancelled = false
 		end
-		if accepted and record.cancellation_attempt == attempt then record.visible_active = false end
-		if accepted and lineage and record.cancellation_attempt == attempt then
-			local called, observed = pcall(dependencies.clock)
-			if called and type(observed) == "number" and observed == observed
-				and math.abs(observed) ~= math.huge and observed < lineage.deadline
-				and record.cancellation_attempt == attempt then
-				record.cancelled_boolean_receipt = lineage
-				if not cancelled_boolean_current(record, lineage) then record.cancelled_boolean_receipt = nil end
-			end
-		elseif not accepted and record.cancellation_attempt == attempt then record.cancelled_boolean_receipt = nil end
+		if accepted and record.cancellation_attempt == attempt then
+			record.visible_active, record.cancelled_boolean_receipt = false, lineage
+		end
 		if record.cancellation_attempt == attempt and child_settled(record)
-			and record.cancellation_attempt == attempt then finish(record, refusal("cancelled")) end
+			and record.cancellation_attempt == attempt then finish_cancelled(record) end
 		return accepted
 	end
 
 	--- Attaches native retirement without treating logical completion as an ACK.
 	--- @param record table
-	--- @param generation number
-	local function observe(record, generation)
-		local function retired()
-			if owned[record.owner] ~= record or record.generation ~= generation or record.constructing then return end
-			settle_stage(record)
-		end
+	local function observe(record)
+		local function retired() settle_stage(record) end
 		local ok, accepted
 		if record.stage == "proxy" then ok, accepted = pcall(record.child.on_settled, retired)
 		else ok, accepted = pcall(record.child.on_settled, record.child, retired) end
@@ -408,24 +419,17 @@ function M.new(dependencies)
 		end
 		if record.operation._cancelled then request_cancel(record)
 		elseif record.expired then stop_child(record) end
-		retired()
 	end
 
 	--- Purely inspects a private hop receipt, never dispatching before retirement.
 	local function redirect_decision(record, result)
-		if not record.redirect_policy then return { action = "terminal" } end
+		if not record.redirect_policy then return {} end
 		local generation = record.generation
 		local called, decision = pcall(record.redirect_policy.transition, {
 			current_url = record.url, headers = record.headers, result = result,
 			https_floor = record.https_floor, hops = record.hops, visited = record.visited,
 		})
-		if owned[record.owner] ~= record or record.generation ~= generation
-			or record.operation._cancelled or record.operation._settled then return nil end
-		local budget = remaining(record)
-		-- The clock is a native port and may reenter cancellation or replacement.
-		if owned[record.owner] ~= record or record.generation ~= generation
-			or record.operation._cancelled or record.operation._settled then return nil end
-		if record.expired or budget <= 0 then expire(record); return nil end
+		if not standing(record, generation) or not budget_left(record, generation) then return nil end
 		if not called or type(decision) ~= "table" or (decision.action ~= "follow"
 			and decision.action ~= "terminal" and decision.action ~= "refuse") then
 			return { action = "refuse", error = "HTTP redirect receipt refused" }
@@ -445,14 +449,11 @@ function M.new(dependencies)
 	--- Every native/lease probe retains the original parent generation/deadline.
 	local function output_successor(record, result, disposition)
 		local target, producer, generation = record.options.output_target, record.child, record.generation
-		if target == nil or type(next_output) ~= "function" then return false end
 		local function current()
 			if not source_admitted(record) then return false end
 			local budget = remaining(record)
-			return budget > 0 and not record.expired and owned[record.owner] == record
-				and record.generation == generation and rawequal(record.child, producer)
-				and rawequal(record.options.output_target, target)
-				and not record.operation._cancelled and not record.operation._settled
+			return budget > 0 and not record.expired and standing(record, generation)
+				and rawequal(record.child, producer) and rawequal(record.options.output_target, target)
 		end
 		if not current() then return false end
 		local called, successor = pcall(next_output, target, producer, result, disposition, current)
@@ -465,9 +466,9 @@ function M.new(dependencies)
 	--- @param record table
 	--- @param result table
 	local function logical_complete(record, result)
-		if stopping or record.options.owned_api or record.logical_done or record.operation._cancelled then return end
+		if record.options.owned_api or record.logical_done or record.operation._cancelled then return end
 		if type(result) ~= "table" then return end
-		if record.expired or remaining(record) <= 0 then expire(record); return end
+		if not budget_left(record, record.generation) then return end
 		local decision = redirect_decision(record, result)
 		if not decision then return end
 		if decision.action == "follow" then return end
@@ -488,19 +489,14 @@ function M.new(dependencies)
 	--- Starts an admitted curl choice only after its exact predecessor retires.
 	--- @param record table
 	start_curl = function(record)
-		if owned[record.owner] ~= record or record.operation._cancelled then finish(record, refusal("cancelled")); return end
-		if not source_admitted(record) then return end
-		local budget = remaining(record)
-		if record.expired or budget <= 0 then expire(record); return end
-		if owned[record.owner] ~= record or record.operation._cancelled or record.operation._settled then return end
+		local budget = budget_left(record, record.generation)
+		if not budget then return end
 		local choice = record.choices[record.choice]
 		if not choice then finish(record, refusal("proxy-selection-invalid")); return end
 		record.origin = record.origin or { url = record.url, headers = record.headers }
 		record.stage, record.child, record.result, record.done_received = "curl", nil, nil, false
-		record.construction_terminal = nil
-		record.native_terminal_result, record.native_terminal_snapshot = nil, nil
-		record.native_terminal_captured = false
-		record.generation = record.generation + 1
+		record.native_terminal = nil
+		record.generation = {}
 		local generation = record.generation
 		local options = {}
 		for key, value in pairs(record.options) do options[key] = value end
@@ -508,13 +504,9 @@ function M.new(dependencies)
 		if options.prepared_headers ~= nil then
 			if not dependencies.prepare_headers then finish(record, refusal("HTTP prepared headers unavailable")); return end
 			local called, token = pcall(dependencies.prepare_headers, options.prepared_headers, record.headers)
-			if owned[record.owner] ~= record or record.generation ~= generation or record.operation._cancelled or record.operation._settled then return end
+			options.prepared_headers, options.timeout_ms = token, budget_left(record, generation)
+			if not options.timeout_ms then return end
 			if not called or type(token) ~= "table" then finish(record, refusal("HTTP prepared headers refused")); return end
-			options.prepared_headers = token
-			local adjusted = remaining(record)
-			if owned[record.owner] ~= record or record.generation ~= generation or record.operation._cancelled or record.operation._settled then return end
-			if adjusted <= 0 then expire(record); return end
-			options.timeout_ms = adjusted
 		end
 		options.single_hop_redirect, options.single_hop_receipt_bytes, options.single_hop_url_bytes = nil, nil, nil
 		if record.redirect_policy then
@@ -527,11 +519,8 @@ function M.new(dependencies)
 		options.curl_executable, options.curl_executable_identity, options.curl_executable_identity_exact = nil, nil, nil
 		if type(executable) == "string" and capabilities.executable_observation == "owned-child"
 			and type(capabilities.executable_identity) == "table" and capabilities.executable_identity_exact == nil then
-			options.curl_executable = executable
-			if type(capabilities.executable_identity) == "table" then
-				options.curl_executable_identity = {}
-				for key, value in pairs(capabilities.executable_identity) do options.curl_executable_identity[key] = value end
-			end
+			options.curl_executable, options.curl_executable_identity = executable, {}
+			for key, value in pairs(capabilities.executable_identity) do options.curl_executable_identity[key] = value end
 		end
 		if type(executable) == "string" and capabilities.executable_observation == "owned-child"
 			and capabilities.executable_identity == nil then
@@ -544,38 +533,28 @@ function M.new(dependencies)
 		options.authorized = nil
 		if record.authorized then
 			options.authorized = function()
-				if owned[record.owner] ~= record or record.generation ~= generation or record.operation._cancelled
-					or record.operation._settled or record.expired then return false end
-				if not source_admitted(record) then return false end
-				if remaining(record) <= 0 then expire(record); return false end
-				return owned[record.owner] == record and record.generation == generation
-					and not record.operation._cancelled and not record.operation._settled and not record.expired
+				return standing(record, generation) and not record.expired and source_admitted(record)
+					and budget_left(record, generation) ~= nil
 			end
 		end
+		local construction_terminal
 		options.on_native_terminal = function(result)
 			if owned[record.owner] ~= record or record.generation ~= generation then return end
 			-- Capture before the first original logical callback can mutate values.
-			if not record.native_terminal_captured then
-				record.native_terminal_captured = true
-				record.native_terminal_result, record.native_terminal_snapshot = result, snapshot_result(result)
-			end
+			record.native_terminal = record.native_terminal or { result = result, snapshot = snapshot_result(result) }
 			-- A pre-start refusal can still own pipes, timers or descriptors.
 			-- Its original failure publishes through physical completion, while
 			-- an admitted native child keeps ordinary early logical terminals.
-			if record.constructing then record.construction_terminal = result; return end
+			if record.constructing then construction_terminal = result; return end
 			logical_complete(record, result)
 		end
 		local function complete(result)
-			if owned[record.owner] ~= record or record.generation ~= generation or record.operation._cancelled then return end
-			if not source_admitted(record) then return end
+			if not standing(record, generation) or not source_admitted(record) then return end
 			record.result, record.done_received = result, true
 		end
 		local function chunk(bytes)
-			if owned[record.owner] ~= record or record.generation ~= generation or record.operation._cancelled or record.logical_done then return end
-			if not source_admitted(record) then return end
-			if record.expired or remaining(record) <= 0 then expire(record); return end
-			if owned[record.owner] ~= record or record.generation ~= generation
-				or record.operation._cancelled or record.operation._settled then return end
+			if not standing(record, generation) or record.logical_done or not source_admitted(record)
+				or not budget_left(record, generation) then return end
 			if type(bytes) ~= "string" then request_cancel(record); return end
 			record.delivered_bytes = record.delivered_bytes + #bytes
 			if type(record.chunk) == "function" then
@@ -586,8 +565,7 @@ function M.new(dependencies)
 		record.constructing = true
 		local called, child = pcall(dependencies.curl, record.url, record.headers, record.body, options, chunk, complete)
 		record.constructing = false
-		if not called or type(child) ~= "table" or type(child.is_settled) ~= "function"
-			or type(child.on_settled) ~= "function" or type(child.request_cancel) ~= "function" then
+		if not usable(called, child, "request_cancel") then
 			-- A throwing/malformed native producer might have acquired resources.
 			-- Preserve this record; never turn uncertainty into a safe successor.
 			record.uncertain = true
@@ -596,19 +574,15 @@ function M.new(dependencies)
 		end
 		record.child = child
 		record.operation.started = record.operation.started or child.started == true
-		local construction_terminal = record.construction_terminal
-		record.construction_terminal = nil
 		if construction_terminal and child.started == true then logical_complete(record, construction_terminal)
 		elseif type(construction_terminal) == "table" and construction_terminal.ok == false then
 			-- The actual child refused to start. Its failure already became
 			-- terminal before the deadline; cleanup is not a new timeout phase.
 			record.prestart_refused, record.pending_result = true, construction_terminal
-			local accepted, closed = pcall(record.deadline_child.cancel, record.deadline_child)
-			if not accepted or closed ~= true then
-				dependencies.report("Managed HTTP deadline cleanup refused; ownership retained.")
-			end
+			-- A refusal here is told by the final retirement, which asks again.
+			pcall(record.deadline_child.cancel, record.deadline_child)
 		end
-		observe(record, generation)
+		observe(record)
 	end
 
 	--- Looks the current URL's route up again and starts from it.
@@ -616,19 +590,10 @@ function M.new(dependencies)
 	local function reroute(record)
 		record.child, record.result, record.done_received = nil, nil, false
 		record.curl_capabilities, record.selection_metadata = nil, nil
-		record.choices, record.choice = nil, nil
-		local generation = record.generation
 		local fetched, environment = pcall(dependencies.environment)
 		local routed, route, route_error
 		if fetched then routed, route, route_error = pcall(dependencies.policy.route, record.url, environment) end
-		if owned[record.owner] ~= record or record.generation ~= generation
-			or record.operation._cancelled or record.operation._settled then return end
-		local budget = remaining(record)
-		if owned[record.owner] ~= record or record.generation ~= generation
-			or record.operation._cancelled or record.operation._settled then return end
-		if record.expired or budget <= 0 then expire(record); return end
 		if not routed or not route then finish(record, refusal(route_error or "proxy-environment-unavailable")); return end
-		record.route = route
 		dispatch_route(record, route)
 	end
 
@@ -648,28 +613,20 @@ function M.new(dependencies)
 		record.visited = { [record.origin_key or record.url] = true }
 		record.delivered_bytes = 0
 		record.stage, record.constructing = "wait", true
-		record.generation = record.generation + 1
-		local generation = record.generation
+		record.generation = {}
 		record.result, record.done_received = nil, false
-		record.child = resume:wait(record, answer, function()
-			if owned[record.owner] == record and record.generation == generation then record.done_received = true end
-		end)
+		record.child = resume:wait(record, answer, function() record.done_received = true end)
 		record.constructing = false
-		observe(record, generation)
+		observe(record)
 		return true
 	end
 
 	--- Advances one stage only after observing its actual native retirement.
 	--- @param record table
 	settle_stage = function(record)
-		if not child_settled(record) then return end
-		if record.operation._cancelled then finish(record, refusal("cancelled")); return end
+		if record.operation._cancelled then finish_cancelled(record); return end
 		if not source_admitted(record) then return end
-		if not record.prestart_refused and (record.expired or remaining(record) <= 0) then
-			expire(record)
-			finish(record, refusal("timeout"))
-			return
-		end
+		if not record.prestart_refused and not budget_left(record, record.generation) then return end
 		if not record.done_received then
 			finish(record, refusal("managed-http-completion-missing"))
 			return
@@ -738,19 +695,12 @@ function M.new(dependencies)
 		if take_up_again(record, result) then return end
 		if resume then resume:complete(record, result) end
 		if record.options.output_target ~= nil and result.ok == true then
-			local completed, token = false, nil
-			if type(complete_output) == "function" then
-				completed, token = pcall(complete_output, record.options.output_target, record.child, result)
-			end
+			local completed, token = pcall(complete_output, record.options.output_target, record.child, result)
 			if not completed or type(token) ~= "table" then
 				finish(record, refusal("archive output completion refused")); return
 			end
-			-- Completing probes the captured lease/native owner. Re-admit the
-			-- same parent after that boundary before publishing its token.
-			if not source_admitted(record) then return end
-			local budget = remaining(record)
-			if owned[record.owner] ~= record or record.operation._cancelled or record.operation._settled then return end
-			if record.expired or budget <= 0 then expire(record); return end
+			-- Completing probes the captured lease/native owner. The final
+			-- retirement below asks the source and the clock again.
 			record.output_completion = token
 		end
 		result.proxy_selection_receipt = record.selection_metadata
@@ -761,27 +711,18 @@ function M.new(dependencies)
 	--- @param record table
 	--- @param route table
 	dispatch_route = function(record, route)
-		local operation = record.operation
-		if owned[record.owner] ~= record or operation._settled or record.uncertain then return operation end
-		if operation._cancelled then finish(record, refusal("cancelled")); return operation end
-		if not source_admitted(record) then return operation end
-		if record.expired or record.deadline_failed then
-			finish(record, record.pending_result or refusal("timeout")); return operation
-		end
+		-- A request cancelled on the way here is ended by this question too.
+		if not source_admitted(record) then return end
 		if route.mode ~= "system" then
 			record.choices, record.choice = { route }, 1
 			start_curl(record)
-			return operation
+			return
 		end
+		local budget = budget_left(record, record.generation)
+		if not budget then return end
 		record.stage, record.constructing = "proxy", true
-		record.generation = record.generation + 1
+		record.generation = {}
 		local generation = record.generation
-		local budget = remaining(record)
-		if record.expired or budget <= 0 then record.constructing = false; expire(record); return operation end
-		if owned[record.owner] ~= record or operation._cancelled or operation._settled then
-			record.constructing = false
-			finish(record, refusal("cancelled")); return operation
-		end
 		-- The lookup child evaluates a desktop PAC itself (GIO drops its DIRECT
 		-- entries) within this request's remaining budget, so the curl failover
 		-- walks the PAC's complete ordered list.
@@ -790,34 +731,27 @@ function M.new(dependencies)
 			pac_check_timeout_ms = math.ceil(math.min(budget, Timings.ms("adapters", "proxy_pac_download_max_ms"))),
 			logical_cancel = record.options.owned_api == false,
 			on_native_terminal = function(result)
-				if owned[record.owner] ~= record or record.generation ~= generation then return end
+				if not standing(record, generation) then return end
 				if type(result) == "table" and result.error == "proxy-lookup-timeout" then expire(record) end
 			end,
 			environment_exclusions = route.environment_exclusions,
 		}, function(result)
-			if owned[record.owner] ~= record or record.generation ~= generation or operation._cancelled then return end
+			if not standing(record, generation) then return end
 			record.result, record.done_received = result, true
 		end)
 		record.constructing = false
-		if not called then
-			record.uncertain = true
-			dependencies.report("Managed HTTP proxy producer retained uncertain native ownership.")
-			return operation
-		end
-		if not child then
+		if called and not child then
 			record.result, record.done_received = { ok = false, error = lookup_error }, true
 			settle_stage(record)
-			return operation
+			return
 		end
-		if type(child) ~= "table" or type(child.is_settled) ~= "function" or type(child.on_settled) ~= "function"
-			or type(child.cancel) ~= "function" then
+		if not usable(called, child, "cancel") then
 			record.uncertain = true
 			dependencies.report("Managed HTTP proxy producer retained uncertain native ownership.")
-			return operation
+			return
 		end
-		record.child, operation.started = child, true
-		observe(record, generation)
-		return operation
+		record.child, record.operation.started = child, true
+		observe(record)
 	end
 
 	--- Starts a managed request while preserving existing public owner semantics.
@@ -832,16 +766,22 @@ function M.new(dependencies)
 		local operation = { started = false, _settled = false, _cancelled = false, _listeners = {} }
 		local record = {
 			url = url, headers = headers, body = body, options = options, owner = options.owner,
-			chunk = on_chunk, done = on_done, operation = operation, generation = 0, delivered_bytes = 0, visible_active = false,
-			deadline = 0, starting = true,
+			chunk = on_chunk, done = on_done, operation = operation, generation = {}, delivered_bytes = 0,
+			starting = true,
 		}
 		-- Enroll before the first provider callback, including the initial clock.
 		-- Public owner slots alone omit queued starts and in-flight construction.
-		records[record] = true
+		records[record] = record
 		local function release_start()
 			record.starting = false
 			if record.pending_result then finish(record, record.pending_result) end
 			return operation
+		end
+		--- Ends the start itself with a result, whatever it had reserved.
+		local function refuse(result)
+			record.admitting = false
+			finish(record, result)
+			return release_start()
 		end
 		function operation:is_settled() return self._settled end
 		--- Returns detached final public data only after exact physical retirement.
@@ -858,19 +798,21 @@ function M.new(dependencies)
 		function operation:request_cancel() return request_cancel(record) end
 		if stopping then
 			operation._cancelled = true
-			finish(record, refusal("cancelled")); return release_start()
+			return refuse(cancellation())
+		end
+		--- Fixes the one deadline of the request, by the first reading of the clock.
+		--- @return number|nil started Nil when the clock cannot be read.
+		local function fix_deadline()
+			local clocked, started = pcall(dependencies.clock)
+			if not clocked or type(started) ~= "number" or started ~= started or math.abs(started) == math.huge then return nil end
+			record.deadline = math.min(started + options.timeout_ms, rawget(options, "absolute_deadline_ms") or math.huge)
+			return started
 		end
 		if not admission then
-			local clocked, started = pcall(dependencies.clock)
-			if stopping or operation._cancelled then
-				finish(record, refusal("cancelled")); return release_start()
-			end
-			if not clocked or type(started) ~= "number" or started ~= started or math.abs(started) == math.huge then
-				finish(record, refusal("managed-http-clock-unavailable")); return release_start()
-			end
-			record.deadline = math.min(started + options.timeout_ms, rawget(options, "absolute_deadline_ms") or math.huge)
-		end
-		if admission then
+			local started = fix_deadline()
+			if operation._cancelled then return refuse(cancellation()) end
+			if not started then return refuse(refusal("managed-http-clock-unavailable")) end
+		else
 			-- Reserve before caller source/preflight metadata. Unlike boolean
 			-- successors, this owner never cancels or probes a predecessor source.
 			local incumbent = owned[record.owner]
@@ -888,45 +830,31 @@ function M.new(dependencies)
 			end
 			if incumbent then
 				incumbent.successor, record.predecessor = record, incumbent
-				if cancelled_incumbent then record.cancelled_predecessor_receipt = cancelled_receipt end
+				record.cancelled_predecessor_receipt = cancelled_receipt
 			else owned[record.owner] = record end
 			record.admitting, record.authorized = true, admission.authorized
-			local clocked, started = pcall(dependencies.clock)
-			if not clocked or type(started) ~= "number" or started ~= started or math.abs(started) == math.huge then
-				record.admitting = false
-				finish(record, refusal("managed-http-clock-unavailable")); return release_start()
-			end
-			record.deadline = math.min(started + options.timeout_ms, rawget(options, "absolute_deadline_ms") or math.huge)
+			local started = fix_deadline()
+			if not started then return refuse(refusal("managed-http-clock-unavailable")) end
 			if record.predecessor and record.cancelled_predecessor_receipt
-				and not cancelled_boolean_budget_current(record.predecessor, record.cancelled_predecessor_receipt, started) then
+				and not cancelled_boolean_budget_current(record.predecessor, record.cancelled_predecessor_receipt) then
 				-- Match pre-metadata cleanup refusal: source-bound callers receive
 				-- no guessed authorization callback on an expired incumbent.
 				if admission.authorized then operation._cancelled = true end
-				record.admitting = false
-				finish(record, refusal("previous request cleanup pending")); return release_start()
+				return refuse(refusal("previous request cleanup pending"))
 			end
-			if not source_admitted(record) then
-				record.admitting = false
-				finish(record, refusal("cancelled")); return release_start()
-			end
+			if not source_admitted(record) then return refuse(cancellation()) end
 			local prepared, native_options, preparation_error, prepared_headers = pcall(admission.prepare)
-			if not source_admitted(record) then
-				record.admitting = false
-				finish(record, refusal("cancelled")); return release_start()
-			end
+			if not source_admitted(record) then return refuse(cancellation()) end
 			if not prepared or type(native_options) ~= "table" then
-				record.admitting = false
-				finish(record, refusal(prepared and preparation_error or "owned request admission failed")); return release_start()
+				return refuse(refusal(prepared and preparation_error or "owned request admission failed"))
 			end
 			if prepared_headers ~= nil then
 				if type(prepared_headers) ~= "table" then
-					record.admitting = false
-					finish(record, refusal("HTTP prepared headers unavailable")); return release_start()
+					return refuse(refusal("HTTP prepared headers unavailable"))
 				end
 				record.headers, headers = prepared_headers, prepared_headers
 			elseif native_options.prepared_headers ~= nil then
-				record.admitting = false
-				finish(record, refusal("HTTP prepared headers unavailable")); return release_start()
+				return refuse(refusal("HTTP prepared headers unavailable"))
 			end
 			record.options = native_options
 		end
@@ -945,54 +873,26 @@ function M.new(dependencies)
 				or redirect_options.etag_affinity == true and redirect_options.etag_save ~= nil)
 		local hop_eligible = dependencies.redirect ~= nil and redirect_options.method == "GET" and (buffered_hops or archive_hops)
 			and body == nil and redirect_options.output_path == nil and etag_hops
-			and authority and not authority:find("@", 1, true)
+			and authority and not authority:find("@")
 			-- Leave malformed line endings to the canonical route refusal.
 			and not url:find("[\r\n]")
-		local function redirect_still_current()
-			local generation = record.generation
-			if admission and not source_admitted(record) then
-				record.admitting = false
-				finish(record, refusal("cancelled")); return false
-			end
-			if record.operation._cancelled or record.operation._settled then
-				record.admitting = false
-				finish(record, refusal("cancelled")); return false
-			end
-			local budget = remaining(record)
-			-- Boolean starts have not reserved an owner yet; owned admission has.
-			if record.operation._cancelled or record.operation._settled or record.generation ~= generation
-				or (admission and not reservation_current(record)) then
-				record.admitting = false
-				finish(record, refusal("cancelled")); return false
-			end
-			if budget <= 0 then
-				record.admitting = false
-				expire(record); return false
-			end
-			return true
-		end
 		if hop_eligible then
 			local loaded, redirect, load_error = pcall(dependencies.redirect)
-			if not redirect_still_current() then return release_start() end
+			if not in_time(record) then return refuse(record.pending_result) end
 			if not loaded or type(redirect) ~= "table" or type(redirect.transition) ~= "function" or type(redirect.address) ~= "function" then
-				record.admitting = false
-				finish(record, refusal(load_error or "HTTP redirect policy unavailable")); return release_start()
+				return refuse(refusal(load_error or "HTTP redirect policy unavailable"))
 			end
 			local parsed, initial = pcall(redirect.address, url)
-			if not redirect_still_current() then return release_start() end
 			if not parsed or type(initial) ~= "table" or type(initial.key) ~= "string" then
-				record.admitting = false
-				finish(record, refusal("HTTP redirect URL refused")); return release_start()
+				return refuse(refusal("HTTP redirect URL refused"))
 			end
 			local copied, headers_copy = pcall(function()
 				local copy = {}
 				for name, value in pairs(headers) do copy[name] = value end
 				return copy
 			end)
-			if not redirect_still_current() then return release_start() end
 			if not copied then
-				record.admitting = false
-				finish(record, refusal("HTTP redirect headers refused")); return release_start()
+				return refuse(refusal("HTTP redirect headers refused"))
 			end
 			record.redirect_policy, record.hops, record.visited = redirect, 0, { [initial.key] = true }
 			record.origin_key = initial.key
@@ -1001,46 +901,23 @@ function M.new(dependencies)
 		end
 		local fetched, environment = pcall(dependencies.environment)
 		local routed, route, err
-		if stopping or operation._cancelled then
-			record.admitting = false
-			finish(record, refusal("cancelled")); return release_start()
-		end
 		if fetched then routed, route, err = pcall(dependencies.policy.route, url, environment) end
 		if not routed then route, err = nil, "proxy-environment-unavailable" end
-		if stopping or operation._cancelled then
-			record.admitting = false
-			finish(record, refusal("cancelled")); return release_start()
-		end
 		if admission then
-			if not source_admitted(record) then
-				record.admitting = false
-				finish(record, refusal("cancelled")); return release_start()
-			end
-			if record.operation._cancelled then
-				record.admitting = false; finish(record, refusal("cancelled")); return release_start()
-			end
-			local budget = remaining(record)
-			if not reservation_current(record) or operation._cancelled or operation._settled then
-				record.admitting = false; finish(record, refusal("cancelled")); return release_start()
-			end
-			if budget <= 0 then record.admitting = false; expire(record); return release_start() end
+			if not source_admitted(record) then return refuse(cancellation()) end
 			if not route then
-				record.admitting = false; finish(record, refusal(err or "proxy-environment-unavailable")); return release_start()
+				return refuse(refusal(err or "proxy-environment-unavailable"))
 			end
-			record.route, record.admitted, record.visible_active = route, true, true
+			record.route, record.visible_active = route, true
 			-- Keep the tentative successor fenced while timer ports may reenter
 			-- predecessor settlement. Its absolute wait budget is already running.
-			if not arm_deadline(record) then
+			-- Failed arming never accepts a replacement or cancels its valid
+			-- predecessor; the exact allocated timer debt remains linked.
+			if not arm_deadline(record) or operation._cancelled or record.expired then
 				record.admitting = false
-				-- Failed arming never accepts a replacement or cancels its valid
-				-- predecessor; the exact allocated timer debt remains linked.
-				if record.deadline_failed then record.admitted = false end
-				if record.pending_result then finish(record, record.pending_result) end
 				return release_start()
 			end
-			if record.operation._cancelled or record.expired then
-				record.admitting = false; finish(record, record.pending_result or refusal("cancelled")); return release_start()
-			end
+			record.admitted = true
 			local incumbent = record.predecessor
 			if incumbent then
 				operation.started = true
@@ -1051,60 +928,52 @@ function M.new(dependencies)
 					cancellation_accepted = cancelled_boolean_budget_current(incumbent, record.cancelled_predecessor_receipt)
 					-- A clock callback may complete the old exact physical owner;
 					-- its settled adoption is the ordinary standalone admission path.
-					if record.predecessor == nil and incumbent.operation._settled
-						and reservation_current(record) and not operation._cancelled and not operation._settled then
-						cancellation_accepted = true
-					end
+					if record.predecessor == nil and wanted(record) then cancellation_accepted = true end
 				else cancellation_accepted = request_cancel(incumbent) end
 				if not cancellation_accepted then
 					-- Refused admission remains terminal while its own timer closes;
 					-- predecessor retirement must never dispatch this reservation.
-					record.replacement_refused = true
-					operation.started, record.admitted, record.visible_active, record.admitting = false, false, false, false
-					finish(record, refusal(record.cancelled_predecessor_receipt and "previous request cleanup pending"
-						or "previous request cancellation failed")); return release_start()
+					record.refused = true
+					operation.started, record.admitted = false, false
+					return refuse(refusal(record.cancelled_predecessor_receipt and "previous request cleanup pending"
+						or "previous request cancellation failed"))
 				end
 			end
 			record.admitting = false
-			if record.operation._cancelled or record.operation._settled or record.expired then
-				finish(record, record.pending_result or refusal("cancelled")); return release_start()
-			end
-			if not record.predecessor then dispatch_route(record, route) end
+			-- Behind a predecessor this starts nothing: that one's end does.
+			dispatch_route(record, route)
 			return release_start()
 		end
-		if not route then finish(record, refusal(err or "proxy-environment-unavailable")); return release_start() end
+		if not route then return refuse(refusal(err or "proxy-environment-unavailable")) end
 		record.route = route
 		local predecessor = owned[record.owner]
 		if predecessor then
-			if options.owned_api or predecessor.options.owned_api then finish(record, refusal("previous request cleanup pending")); return release_start() end
+			if options.owned_api or predecessor.options.owned_api then return refuse(refusal("previous request cleanup pending")) end
 			if predecessor.successor then
 				request_cancel(predecessor.successor)
 				if predecessor.successor and not predecessor.successor.operation._settled then
-					finish(record, refusal("previous request cleanup pending")); return release_start()
+					return refuse(refusal("previous request cleanup pending"))
 				end
 			end
 			record.admitting = true
 			predecessor.successor, record.predecessor = record, predecessor
 			operation.started, record.admitted, record.visible_active = true, true, true
 			if not request_cancel(predecessor) then
-				if predecessor.successor == record then predecessor.successor = nil end
-				record.predecessor, operation.started, record.admitted, record.admitting = nil, false, false, false
-				finish(record, refusal("previous request cancellation failed"))
-				return release_start()
+				operation.started = false
+				return refuse(refusal("previous request cancellation failed"))
 			end
 			record.admitting = false
-			-- A synchronous predecessor listener can cancel this adopted record.
-			-- Admission must be rechecked before allocating its deadline or child.
-			if record.operation._settled or record.operation._cancelled then
-				finish(record, refusal("cancelled")); return release_start()
-			end
+			-- A synchronous predecessor listener can cancel this adopted record:
+			-- arming asks before it allocates a deadline.
 			if not arm_deadline(record) then return release_start() end
-			if not record.predecessor then dispatch_route(record, route) end
+			-- Behind a predecessor this starts nothing: that one's end does.
+			dispatch_route(record, route)
 			return release_start()
 		end
 		owned[record.owner] = record
-		record.admitted, record.visible_active = true, true
+		record.visible_active = true
 		if not arm_deadline(record) then return release_start() end
+		record.admitted = true
 		dispatch_route(record, route)
 		return release_start()
 	end
@@ -1131,7 +1000,7 @@ function M.new(dependencies)
 		if cancelling_all then return next(records) == nil end
 		cancelling_all = true
 		local snapshot = {}
-		for record in pairs(records) do
+		for _, record in pairs(records) do
 			snapshot[#snapshot + 1] = record
 			record.operation._cancelled, record.visible_active = true, false
 		end
@@ -1146,7 +1015,7 @@ function M.new(dependencies)
 	--- @return boolean
 	function coordinator.is_active(owner)
 		local record = owned[owner]
-		if record and record.successor then record = record.successor end
+		if record and record.successor and not record.successor.refused then record = record.successor end
 		return record ~= nil and record.visible_active == true and not record.logical_done
 	end
 

@@ -21,6 +21,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const DEFAULT_LOCK_NAME = 'ergopti-ahk-parallel';
+// host-bound: only a message names the holder; one that is slow is not named.
 const HOLDER_READ_TIMEOUT_MS = 2000;
 const WAIT_POLL_MS = 5000;
 

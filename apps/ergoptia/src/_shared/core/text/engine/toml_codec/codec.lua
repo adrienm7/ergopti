@@ -11,6 +11,7 @@
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Bom = require("core.text.engine.toml_codec.bom")
+local LineBreaks = require("core.text.engine.toml_codec.line_breaks")
 local BasicString = require("core.text.engine.toml_codec.basic_string")
 local SourceMemo = require("core.text.engine.toml_codec.source_memo")
 local TableUtil = require("core.text.engine.table_util")
@@ -97,17 +98,12 @@ local encode_value, encode_table
 
 --- Ensures exactly `count` blank lines immediately before the next emitted line.
 local function ensure_blank_lines(out, count)
-	if count < 0 then count = 0 end
 	local trailing = 0
 	for i = #out, 1, -1 do
 		if out[i] == "" then trailing = trailing + 1
 		else break end
 	end
-	if trailing > count then
-		for _ = 1, (trailing - count) do out[#out] = nil end
-	elseif trailing < count then
-		for _ = 1, (count - trailing) do out[#out + 1] = "" end
-	end
+	for _ = 1, (count - trailing) do out[#out + 1] = "" end
 end
 
 encode_value = function(v, shapes, owner, key)
@@ -373,8 +369,6 @@ local function strip_comments(source)
 			elseif char == '"' then
 				quote = nil
 				index = index + 1
-			else
-				index = index + 1
 			end
 		elseif quote == "'" then
 			out[#out + 1] = char
@@ -393,9 +387,6 @@ local function strip_comments(source)
 			if not newline then break end
 			out[#out + 1] = "\n"
 			index = newline + 1
-		else
-			out[#out + 1] = char
-			index = index + 1
 		end
 	end
 	return table.concat(out)
@@ -469,8 +460,6 @@ local function split_top_level_commas(body, with_spans)
 			elseif char == '"' then
 				quote = nil
 				index = index + 1
-			else
-				index = index + 1
 			end
 		elseif quote == "'" then
 			current[#current + 1] = char
@@ -494,7 +483,7 @@ local function split_top_level_commas(body, with_spans)
 			current[#current + 1] = char
 			index = index + 1
 		elseif with_spans and char == "#" then
-			local finish = body:find("\n", index, true) or (#body + 1)
+			local finish = body:find("[\r\n]", index) or (#body + 1)
 			current[#current + 1] = body:sub(index, finish - 1)
 			index = finish
 		elseif char == "," and depth == 0 then
@@ -595,6 +584,14 @@ local function valid_decimal_integer(raw)
 	return #compact == 1 or compact:sub(1, 1) ~= "0"
 end
 
+-- 2^63 - 1 in each prefixed radix. The digits are compared, not the number they
+-- give: past this value Lua 5.4 wraps round and LuaJIT rounds.
+local LARGEST_INTEGER = {
+	hexadecimal = "7" .. ("f"):rep(15),
+	octal = ("7"):rep(21),
+	binary = ("1"):rep(63),
+}
+
 --- Parse the TOML 1.0 numeric grammar implemented by this codec.
 --- Returns value, true for a recognized numeric form and nil, false otherwise.
 --- A recognized but unrepresentable value returns PARSE_ERROR, true so it can
@@ -605,19 +602,22 @@ local function parse_number(raw)
 	if raw == "nan" or raw == "+nan" or raw == "-nan" then return 0 / 0, true end
 
 	local prefix = raw:sub(1, 2)
-	local base, digit_pattern
+	local base, digit_pattern, largest
 	if prefix == "0x" then
-		base, digit_pattern = 16, "^[0-9A-Fa-f]$"
+		base, digit_pattern, largest = 16, "^[0-9A-Fa-f]$", LARGEST_INTEGER.hexadecimal
 	elseif prefix == "0o" then
-		base, digit_pattern = 8, "^[0-7]$"
+		base, digit_pattern, largest = 8, "^[0-7]$", LARGEST_INTEGER.octal
 	elseif prefix == "0b" then
-		base, digit_pattern = 2, "^[01]$"
+		base, digit_pattern, largest = 2, "^[01]$", LARGEST_INTEGER.binary
 	end
 	if base then
 		local digits = raw:sub(3)
 		if not valid_digit_run(digits, digit_pattern) then return nil, false end
-		local value = tonumber(compact_number(digits), base)
-		return value or PARSE_ERROR, true
+		local significant = compact_number(digits):gsub("^0+", ""):lower()
+		if #significant > #largest or (#significant == #largest and significant > largest) then
+			return PARSE_ERROR, true
+		end
+		return tonumber(compact_number(digits), base), true
 	end
 
 	local unsigned = raw
@@ -824,12 +824,6 @@ local function decode_document(content, shapes)
 	local function resolve_container(segments, limit)
 		local target = root
 		for index = 1, limit do
-			if type(target) ~= "table"
-				or aot_arrays[target]
-				or sealed_values[target] then
-				return nil
-			end
-
 			local next_value = target[segments[index]]
 			if next_value == nil then
 				next_value = {}
@@ -840,7 +834,6 @@ local function decode_document(content, shapes)
 
 			if aot_arrays[next_value] then
 				next_value = next_value[#next_value]
-				if type(next_value) ~= "table" then return nil end
 			end
 			target = next_value
 		end
@@ -860,13 +853,14 @@ local function decode_document(content, shapes)
 		mark_sealed_value(value)
 		return true
 	end
-	-- Active multi-line array accumulator (nil when not inside one). TOML permits
-	-- an array value to span several lines; the decoder collects the fragments
-	-- until the brackets balance, then coerces the joined text as one array.
+	-- Active multi-line container accumulator (nil when not inside one). An array
+	-- or an inline table may span several lines, as on Windows; the decoder
+	-- collects the fragments until the brackets balance, then coerces the joined
+	-- text as one value.
 	local pending = nil
 	if type(content) ~= "string" or content == "" then return root end
-	content = Bom.strip_prefix(content)
-	for line in (content .. "\n"):gmatch("([^\r\n]*)\r?\n") do
+	content = LineBreaks.unify(Bom.strip_prefix(content))
+	for line in (content .. "\n"):gmatch("([^\n]*)\n") do
 		local trimmed = trim(strip_comments(line))
 
 		if pending then
@@ -959,10 +953,11 @@ local function decode_document(content, shapes)
 			local target, parsed_key = assignment_owner(current, segments, dotted_tables,
 				sealed_values, declared_tables, aot_arrays)
 			if not target then return nil end
-			-- Arrays and multiline strings share one exact record boundary. Defer
-			-- coercion until neither a container nor a triple quote remains open.
+			-- Arrays, inline tables and multiline strings share one exact record
+			-- boundary. Defer coercion until neither a container nor a triple quote
+			-- remains open.
 			local depth, multiline_quote = scan_bracket_depth(raw_trimmed, 0, nil)
-			if multiline_quote ~= nil or (raw_trimmed:sub(1, 1) == "[" and depth > 0) then
+			if multiline_quote ~= nil or (raw_trimmed:find("^[%[{]") and depth > 0) then
 				pending = {
 					key = parsed_key,
 					target = target,
@@ -979,7 +974,7 @@ local function decode_document(content, shapes)
 		end
 		::continue_decode::
 	end
-	-- A multi-line array that never closes is malformed TOML.
+	-- A multi-line value that never closes is malformed TOML.
 	if pending then return nil end
 	return root
 end
@@ -1026,6 +1021,15 @@ function M.inline_member_spans(raw)
 	return result
 end
 
+--- Earliest position at which the string token opened at `first` can close. The
+--- first two quotes of a multiline string alone read as an empty string: its
+--- token closes with the third quote of a second run at the earliest.
+local function shortest_token_end(raw, first)
+	local opening = raw:sub(first, first + 2)
+	local multiline = opening == '"""' or opening == "'''"
+	return multiline and first + 5 or first
+end
+
 --- Describes one plain string token through the canonical decoder.
 --- @param raw string Exact assignment RHS, including its trailing comment.
 --- @return table|nil span Token byte boundaries; date literals are not strings.
@@ -1036,7 +1040,7 @@ function M.string_value_span(raw)
 	for key in pairs(document) do if key ~= "value" then return nil end end
 	local first = raw:find("%S")
 	if not first then return nil end
-	for last = first, #raw do
+	for last = shortest_token_end(raw, first), #raw do
 		local char = raw:sub(last, last)
 		if char == '"' or char == "'" then
 			local candidate = M.decode("value = " .. raw:sub(first, last))
@@ -1097,7 +1101,7 @@ function M.record_string_spans(raw)
 	while first <= #raw do
 		local char = raw:sub(first, first)
 		if char:match("%s") then first = first + 1
-		elseif char == "#" then first = (raw:find("\n", first, true) or #raw) + 1
+		elseif char == "#" then first = (raw:find("[\r\n]", first) or #raw) + 1
 		else break end
 	end
 	if raw:sub(first, first) ~= "{" then return nil end

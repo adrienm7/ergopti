@@ -10,7 +10,9 @@ const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 const q = require('../ci/dev-release-qualification.cjs');
-const { recordMac, verify } = require('./desktop-ci-evidence.cjs');
+const { guardianRecord } = require('./fixtures/macos-guardian-receipt.cjs');
+const { recordMac, verifyMacCells } = require('./desktop-ci-evidence.cjs');
+const { appleLaunches, testbuildCells } = require('../ci/macos-stage-roles.cjs');
 const policy = JSON.parse(fs.readFileSync(q.POLICY_PATH, 'utf8'));
 const scope = 'macos-launch-appleevents';
 const now = '2026-10-09T00:00:00Z';
@@ -259,31 +261,18 @@ try {
 	coldBootstrap.sha = sha;
 	coldBootstrap.receipt.sha = sha;
 	coldBootstrap.receipt.build_commit = sha;
+	// Both processors: the lane's verdict judges the Intel cells, and the one of Apple
+	// silicon its own, through this same check.
+	const cells = [...testbuildCells(scenarios), ...appleLaunches(scenarios)];
+	const verify = (value) =>
+		verifyMacCells(cells, value, sha, value.qualificationContext, value.qualificationNow);
 	const state = {
-		platform: 'macos',
-		release: true,
-		scenarios,
-		sha,
 		evidence: records,
 		// The macOS 15 cold cell and the macOS 26 lot each record one receipt.
 		coldBootstrap: [coldBootstrap, { ...coldBootstrap, runner: 'macos-latest' }],
-		guardian: require('./fixtures/macos-guardian-receipt.cjs').guardianRecordsForPlan(
-			sha,
-			scenarios,
-			true
-		),
-		needs: Object.fromEntries(
-			[
-				'test-hs',
-				'integration-hs',
-				'e2e-hs',
-				'package-macos',
-				'launch',
-				'tooltip-canvas',
-				'managed-ollama-native',
-				'cold-bootstrap-native'
-			].map((name) => [name, { result: 'success' }])
-		),
+		guardian: cells
+			.filter((cell) => cell.role === 'launch')
+			.map((cell) => guardianRecord(sha, cell.runner, cell.scenario)),
 		qualificationContext: context,
 		qualificationNow: now
 	};

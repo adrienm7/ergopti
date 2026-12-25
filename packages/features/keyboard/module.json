@@ -1,0 +1,36 @@
+{
+	"schema": 1,
+	"name": "keyboard",
+	"kind": "package",
+	"description": "What the keyboard does beyond typing: CapsWord, the navigation layer, key combinations, keys tapped twice, and the remapping each system needs for them.",
+	"entry": "src/common/engine/caps_word_auto_off.lua",
+	"test": "npm run test:caps-word-auto-off-single-source && npm run test:nav-layer-keys && npm run test:keyboard-map-model",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "The browser version is a package of its own, keyboard-web."
+	},
+	"where": [
+		{
+			"task": "Change what ends CapsWord",
+			"path": "src/common/engine/caps_word_auto_off.lua"
+		},
+		{
+			"task": "Change the pairs of symbols typed around a selection",
+			"path": "catalog/common/wrap_symbols/wrap_symbols.json"
+		},
+		{
+			"task": "Change a key on Windows",
+			"path": "src/windows/engine/keys"
+		},
+		{
+			"task": "Change the rules given to Karabiner on macOS",
+			"path": "src/macos/engine/runtime/generator.lua"
+		},
+		{
+			"task": "Change the navigation layer on Linux",
+			"path": "src/linux/engine/layers/nav_layer.lua"
+		}
+	]
+}

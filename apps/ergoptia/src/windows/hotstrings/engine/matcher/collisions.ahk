@@ -12,7 +12,7 @@
 ;    several sections with different outputs; a mask is an identity entry
 ;    (arrê > arrê) hiding a shorter, lower-ranked entry ending its trigger. Both
 ;    replay _shared/tests/corpus/hotstrings/collision_report_vectors.json.
-; 2. One order: effective priority, then trigger length, then registration
+; 2. One order: trigger length, then effective priority, then registration
 ;    order (project-hotstring-collision-order); the reason names the deciding
 ;    step, a personal entry outranking a bundled one being its own reason.
 ; 3. Private specs never reach a record: their trigger is a fragment of a
@@ -36,10 +36,10 @@
 ; @param B {Map}
 ; @returns {Boolean}
 _HSE_CollisionBeats(A, B) {
-	if (A["priority"] != B["priority"])
-		return A["priority"] > B["priority"]
 	if (A["tlen"] != B["tlen"])
 		return A["tlen"] > B["tlen"]
+	if (A["priority"] != B["priority"])
+		return A["priority"] > B["priority"]
 	return A["order"] < B["order"]
 }
 
@@ -149,7 +149,7 @@ HSE_CollisionDetect(Records) {
 				continue
 			Hidden := ""
 			for _, E in ByKey[Key] {
-				if (!_HSE_CollisionIsIdentity(E) and E["priority"] <= M["priority"]
+				if (!_HSE_CollisionIsIdentity(E)
 						and (!IsObject(Hidden) or _HSE_CollisionBeats(E, Hidden)))
 					Hidden := E
 			}

@@ -63,7 +63,7 @@ function M.layout_rows(ports, report, finish)
 						tostring(select_reason))
 				end
 				env.retire_all(function(retired, left)
-					report.step("rows_retire", retired and PASS or FAIL, retired and nil or ("left_" .. tostring(left)))
+					report.step("rows_retire", retired and PASS or FAIL, not retired and ("left_" .. tostring(left)) or nil)
 					env.sources_state(function(again, after)
 						if not again then
 							report.step("rows_restore", FAIL, "unreadable")
