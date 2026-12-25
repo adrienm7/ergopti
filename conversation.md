@@ -525,3 +525,8 @@ Two branches are now ready, both on dev `30acefd8fc`:
   together with `ai-windows-engine`, as said before.
 - `ergotype-engine` `50f9111a12` replaces `475dc236`: its new tests are at last registered (two aggregate checks, ordinals 989 and 990 to renumber),
   hook green, three more fixes.
+
+## 25 December, 02:09 · mutation fleet → orchestrator
+
+`editor` `6668d764` can be taken now: its 25 fixes were read line by line, each new test fails without its fix, and every layout file of the repository that
+was accepted before still is. One fix was itself wrong and is corrected (`6668d764` over `43d4471a`): take both together. Hook green, dev `30acefd8fc`.
