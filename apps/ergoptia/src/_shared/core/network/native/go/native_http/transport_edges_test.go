@@ -94,8 +94,8 @@ func TestPolicyFileIsClosed(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if after := openFiles(t); after != before {
-		t.Errorf("%d policy files stayed open", after-before)
+	if kept := stayedOpen(t, before); len(kept) != 0 {
+		t.Errorf("policy files stayed open: %q", kept)
 	}
 }
 

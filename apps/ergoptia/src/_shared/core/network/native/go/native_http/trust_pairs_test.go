@@ -65,8 +65,8 @@ func TestAnchorFilesAreBoundedReadWholeAndClosed(t *testing.T) {
 		})
 	}
 	bootstrapTLSConfig(nil, map[string]string{"SSL_CERT_DIR": refused})
-	if after := openFiles(t); after != before {
-		t.Errorf("%d anchor files stayed open", after-before)
+	if kept := stayedOpen(t, before); len(kept) != 0 {
+		t.Errorf("anchor files stayed open: %q", kept)
 	}
 	original := readWhole
 	defer func() { readWhole = original }()

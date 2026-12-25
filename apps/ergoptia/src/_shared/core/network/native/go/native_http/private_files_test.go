@@ -4,6 +4,7 @@
 package nativehttp
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -134,13 +135,35 @@ func (p *privateBootstrap) rename(t *testing.T, session, network string) {
 	}
 }
 
-func openFiles(t *testing.T) int {
+// openFiles names each open descriptor with the file behind it: a number alone
+// also changes when an earlier test's connection ends meanwhile.
+func openFiles(t *testing.T) map[string]bool {
 	t.Helper()
 	entries, err := os.ReadDir("/dev/fd")
 	if err != nil {
 		t.Fatal(err)
 	}
-	return len(entries)
+	files := map[string]bool{}
+	for _, entry := range entries {
+		// The listing's own descriptor is closed again by now.
+		if info, err := os.Stat("/dev/fd/" + entry.Name()); err == nil {
+			identity := info.Sys().(*syscall.Stat_t)
+			files[fmt.Sprintf("%s:%d:%d", entry.Name(), identity.Dev, identity.Ino)] = true
+		}
+	}
+	return files
+}
+
+// stayedOpen lists the descriptors opened since a listing and not closed.
+func stayedOpen(t *testing.T, before map[string]bool) []string {
+	t.Helper()
+	var kept []string
+	for file := range openFiles(t) {
+		if !before[file] {
+			kept = append(kept, file)
+		}
+	}
+	return kept
 }
 
 func TestPrivateBootstrapFilesAreReadOnlyAtTheirExactPlace(t *testing.T) {
@@ -209,8 +232,8 @@ func TestPrivateBootstrapFilesAreReadOnlyAtTheirExactPlace(t *testing.T) {
 			if (snapshot != nil) != c.accepted || (err == nil) != c.accepted || err != nil && reasonOf(err) != "protocol" {
 				t.Errorf("accepted=%v, %v", snapshot != nil, err)
 			}
-			if after := openFiles(t); after != before {
-				t.Errorf("%d files stayed open", after-before)
+			if kept := stayedOpen(t, before); len(kept) != 0 {
+				t.Errorf("files stayed open: %q", kept)
 			}
 		})
 	}

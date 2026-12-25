@@ -91,31 +91,44 @@ func pipeSize(file *os.File, operation, size uintptr) uintptr {
 	return answer
 }
 
-func TestWorkerThatClosesItsInputUnreadIsRefused(t *testing.T) {
-	// Past the user's share of pipe memory, the kernel makes new pipes small:
-	// the request then waits for a reader instead of fitting in the pipe.
-	small := false
-	for range 200 {
+// smallPipes uses up the user's share of pipe memory: past it, the kernel makes
+// new pipes small. What other processes hold leaves a remainder that normal
+// pipes fill first.
+func smallPipes(t *testing.T) bool {
+	for range 400 {
 		reader, writer, err := os.Pipe()
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer reader.Close()
-		defer writer.Close()
+		t.Cleanup(func() { reader.Close(); writer.Close() })
 		if pipeSize(reader, getPipeSize, 0) <= 16384 {
-			small = true
-			break
+			return true
 		}
 		pipeSize(reader, setPipeSize, 1<<20)
 	}
-	if !small {
-		t.Skip("this account has no limit on its pipe memory")
-	}
+	return false
+}
+
+func TestWorkerThatClosesItsInputUnreadIsRefused(t *testing.T) {
 	transport, worker := newWorker(t, 0, head(200, "")+wireFrame('C', wireSuccess))
 	worker.write(t, "worker", strings.Replace(workerScript, "cat >input\n", "exec 0<&-\n", 1))
-	request := wireRequest(t, "GET")
-	request.Header = http.Header{"X-Pad": {strings.Repeat("a", 60000)}}
-	if response, err := transport.RoundTrip(request); response != nil || reasonOf(err) != "protocol" || nativeHelpers.Load() != 0 {
-		t.Errorf("an answer to a request nobody read: %+v, %v", response, err)
+	for range 20 {
+		if !smallPipes(t) {
+			t.Skip("this account has no limit on its pipe memory")
+		}
+		// The request waits for a reader instead of fitting in the pipe.
+		request := wireRequest(t, "GET")
+		request.Header = http.Header{"X-Pad": {strings.Repeat("a", 60000)}}
+		response, err := transport.RoundTrip(request)
+		if response != nil {
+			// Another process gave memory back meanwhile: the request did fit.
+			response.Body.Close()
+			continue
+		}
+		if reasonOf(err) != "protocol" || nativeHelpers.Load() != 0 {
+			t.Errorf("a request nobody read: %v, %d helpers left", err, nativeHelpers.Load())
+		}
+		return
 	}
+	t.Error("a request nobody read was answered every time")
 }
