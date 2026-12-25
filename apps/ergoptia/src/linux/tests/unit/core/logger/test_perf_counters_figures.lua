@@ -213,6 +213,20 @@ helpers.describe("linux-perf-interval", function()
 		end)
 	end)
 
+	helpers.it("each interval starts from nothing, and its length is told in seconds", function()
+		with_perf(function(Perf, W)
+			Perf.maybe_flush()
+			timed(Perf, W, "tray.build", 9)
+			Perf.flush_now()
+			timed(Perf, W, "tray.build", 0.25)
+			W.clock = W.clock + 3600000 - 0.25
+			Perf.flush_now()
+			local second = logged(W, "evidence")[2][3]
+			helpers.assert_contains(second, "window=3600s ")
+			helpers.assert_contains(second, "tray.build=1/0.25/0.25ms")
+		end)
+	end)
+
 	helpers.it("a flush before any tick covers an empty window", function()
 		with_perf(function(Perf, W)
 			Perf.flush_now()
