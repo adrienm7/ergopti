@@ -1575,7 +1575,8 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			// Shift, y, z where y writes the Shift token.
 			if (y && z && y.shift) {
 				trigramTotal += n * (1 - held(a, m));
-				shiftedFirst.set(m + c, shiftedFirst.get(m + c) - n);
+				// A cut table may lack the pair: no capital starts a run there.
+				shiftedFirst.set(m + c, (shiftedFirst.get(m + c) || 0) - n);
 			}
 			if (!x || !z) continue;
 			const breakAtM = y && shiftAfter(x, y);
