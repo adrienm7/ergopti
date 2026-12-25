@@ -377,3 +377,13 @@ test('the engine comes with its layout library, each script under its name', () 
 	const { engineWithLibrary } = loadTool(TOOL, { stubs: { 'node:fs': memory } }).exports;
 	assert.throws(engineWithLibrary, (error) => error.stack.includes(`${DATA}:1`));
 });
+
+test('equal counts come in n-gram order whatever order they were read in', () => {
+	const chars = { a: 1, b: 1, c: 1 };
+	const reversed = { c: 1, b: 1, a: 1 };
+	for (const given of [chars, reversed])
+		assert.deepEqual(
+			Import.prune({ chars: given, bigrams: {}, trigrams: {} }, 0).tables.chars.map(([key]) => key),
+			['a', 'b', 'c']
+		);
+});

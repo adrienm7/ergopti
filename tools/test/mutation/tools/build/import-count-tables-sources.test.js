@@ -468,3 +468,8 @@ test('each kind of source is counted by its own rule', () => {
 		assert.deepEqual(plain(counts.words), expected, kind);
 	}
 });
+
+test('a broken start is not swallowed with the good sequence behind it', () => {
+	// « à » opens nothing valid with what follows; « Å“ » is the mojibake of « œ ».
+	assert.equal(Import.repairMojibake('\u00e0\u00c5\u201c'), '\u00e0\u0153');
+});
