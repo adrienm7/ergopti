@@ -77,6 +77,50 @@ helpers.describe("Ollama manager: re-entrant deliveries", function()
 		end)
 	end)
 
+	helpers.it("prepares one cleanup while it runs and while it retires the pull", function()
+		Runs.pending(nil, function(w)
+			helpers.assert_eq(w.clean(), true)
+			helpers.assert_eq(w.clean(), false)
+			local inside
+			w.modes["receipt.retire"] = function()
+				inside = w.clean()
+				return true
+			end
+			w.tasks["Ollama pending pull cleanup"].done(0)
+			helpers.assert_eq(inside, false)
+			helpers.assert_eq(count(w, "receipt.prepare_cleanup"), 1)
+		end)
+	end)
+
+	helpers.it("cleans up only a pull that ended with the pending code", function()
+		Runs.pending(nil, function(w)
+			helpers.assert_eq(w.clean(), false)
+			helpers.assert_eq(count(w, "receipt.prepare_cleanup"), 0)
+		end, 1)
+	end)
+
+	helpers.it("claims nothing for a pause that arrives before the readiness waiter is registered", function()
+		World.run(nil, function(w)
+			local during
+			w.modes["adopt.Ollama requirement readiness"] = function(child, adopt, pause_join)
+				during = pause_join()
+				return adopt(child, pause_join, "Ollama requirement readiness")
+			end
+			Runs.check(w, "first")
+			helpers.assert_eq(during, true)
+			helpers.assert_eq(count(w, "first.cancel"), 0)
+		end)
+	end)
+
+	helpers.it("keeps the first 8192 bytes of the error stream for the fallback marker", function()
+		World.run({ binary = { path = "/opt/ollama", source = "homebrew" } }, function(w)
+			w.pull()
+			w.pull_task.chunk(nil, "", string.rep("a", 8192))
+			w.pull_task.done(1, "", "b")
+			helpers.assert_eq(#w.pac_scan, 8192)
+		end)
+	end)
+
 	helpers.it("has no cleanup to join without a pending pull", function()
 		World.run(nil, function(w)
 			w.deps.active_tasks = nil

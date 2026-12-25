@@ -5813,6 +5813,76 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The complete part ends at a newline, so it is never empty."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if candidate.terminal_sent then return false end",
+			"original": "candidate.terminal_sent",
+			"replacement": "false",
+			"reason": "Every caller settles only a waiter that is not settled: a pause arriving while the waiter is being adopted does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if candidate.terminal_sent then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller settles only a waiter that is not settled: a pause arriving while the waiter is being adopted does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "or owner.cancel_requested == true or owner.authorized ~= true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A warm-up cancelled while arming is both marked cancelled and unauthorized, so the two tests always agree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if expected_task == nil or type(deps.active_tasks) ~= \"table\"",
+			"original": "expected_task == nil or type(deps.active_tasks) ~= \"table\"\n\t\t\tor deps.active_tasks.ollama_pull ~= expected_task",
+			"replacement": "false",
+			"reason": "The cleanup table holds only the task occupying the slot, so a mismatch finds no entry either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if #pac_fallback_scan < 8192 then",
+			"original": "#pac_fallback_scan < 8192",
+			"replacement": "true",
+			"reason": "The appended text is cut to the same 8192 bytes, so one more append changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if #pac_fallback_scan < 8192 then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The appended text is cut to the same 8192 bytes, so one more append changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "if #pac_fallback_scan < 8192 then",
+			"original": "8192",
+			"replacement": "8193",
+			"reason": "The appended text is cut to the same 8192 bytes, so one more append changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "or owner.completion_dispatching == true or owner.receipt_joining == true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "While a completion is dispatching the pull is joining its receipt or already settled, and another check refuses then."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "local cleanup = { handle = handle, acquiring = true, dispatching = false,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A task that has not started delivers no completion, so these first flags are set before anything reads them."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
+			"source": "local cleanup = { handle = handle, acquiring = true, dispatching = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A task that has not started delivers no completion, so these first flags are set before anything reads them."
 		}
 	]
 }
