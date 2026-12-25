@@ -344,6 +344,7 @@ _FileGuards_Held() {
 		"discard refused", "'; the stage stayed on disk (error 5)' held #1 |{0 0 0 0 80/0}",
 		"discard refused at the end", "'; the stage stayed on disk (error 5)' held #1 |{delete 1}",
 		"bytes of two letters", "3 | RtlMoveMemory(p*,p*,q3)",
+		"write of one letter nobody counted", "0 | FileOpen(s'C:\b',s'w',s'UTF-8-RAW') my write FileClose(p#1) my delete",
 		"write, its own delete", "0 | FileOpen(s'C:\b',s'w',s'UTF-8-RAW') my write FileClose(p#1) my delete",
 		"durable, its own delete", "0 | FileOpen(s'C:\b',s'w',s'UTF-8-RAW') my write FileClose(p#1) my delete",
 		"streams compared out of step", "'' held #1 #2 | SetFilePointerEx(p#1,l0,p0,u0):i SetFilePointerEx(p#2,l0,p0,u0):i BackupRead(p#1,p*,u4,u&0,i0,i0,p&0):i BackupRead(p#2,p*,u4,u&0,i0,i0,p&0):i RtlCompareMemory(p[4],p[4],q3):q RtlMoveMemory(p[4],p*,q1) BackupRead(p#1,p*,u3,u&0,i0,i0,p&reading#1):i BackupRead(p#2,p*,u4,u&0,i0,i0,p&reading#2):i RtlCompareMemory(p[4],p[4],q3):q RtlMoveMemory(p[4],p*,q1) BackupRead(p#1,p*,u3,u&0,i0,i0,p&reading#1):i BackupRead(p#2,p*,u4,u&0,i0,i0,p&reading#2):i RtlCompareMemory(p[4],p[4],q3):q RtlMoveMemory(p[4],p*,q1) BackupRead(p#1,p*,u3,u&0,i0,i0,p&reading#1):i BackupRead(p#2,p*,u4,u&0,i0,i0,p&reading#2):i RtlCompareMemory(p[4],p[4],q1):q BackupRead(p#1,p*,u4,u&0,i0,i0,p&reading#1):i BackupRead(p#2,p*,u4,u&0,i0,i0,p&reading#2):i BackupRead(p#1,p0,u0,u&0,i1,i0,p&reading#1):i BackupRead(p#2,p0,u0,u&0,i1,i0,p&reading#2):i"]
