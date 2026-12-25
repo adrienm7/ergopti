@@ -31,7 +31,7 @@ helpers.describe("keystats: data.sql outbox protects committed local events", fu
 	end)
 
 	helpers.it("flushes an older outbox before reading more today.log entries", function()
-		local source = read_source("local function _mark_aggregate_cache_rebuilt") -- metrics/engine/journal/log_manager.lua
+		local source = read_source("local function _keep_pre_encoding_cache") -- metrics/engine/journal/log_manager.lua
 		local flush_pos = assert(source:find("_flush_local_data_sql_outbox(db)", 1, true))
 		local read_pos = assert(source:find("Rotation.read_new_entries()", 1, true))
 		helpers.assert_true(
@@ -41,7 +41,7 @@ helpers.describe("keystats: data.sql outbox protects committed local events", fu
 	end)
 
 	helpers.it("persists the exact batch into the outbox before SQLite COMMIT", function()
-		local source = read_source("local function _mark_aggregate_cache_rebuilt") -- metrics/engine/journal/log_manager.lua
+		local source = read_source("local function _keep_pre_encoding_cache") -- metrics/engine/journal/log_manager.lua
 		local persist_pos = assert(source:find("cannot persist data.sql outbox", 1, true))
 		local commit_pos = assert(source:find(
 			'_exec_sqlite_or_error(db, "COMMIT;", "cannot commit ingest transaction")',
@@ -53,7 +53,7 @@ helpers.describe("keystats: data.sql outbox protects committed local events", fu
 	end)
 
 	helpers.it("advances the in-memory cursor only after creating the durable retry record", function()
-		local source = read_source("local function _mark_aggregate_cache_rebuilt") -- metrics/engine/journal/log_manager.lua
+		local source = read_source("local function _keep_pre_encoding_cache") -- metrics/engine/journal/log_manager.lua
 		local persist_pos = assert(source:find("cannot persist data.sql outbox", 1, true))
 		local offset_pos = assert(source:find("Rotation.set_offset(new_offset, Rotation.get_date())", persist_pos, true))
 		helpers.assert_true(
@@ -63,7 +63,7 @@ helpers.describe("keystats: data.sql outbox protects committed local events", fu
 	end)
 
 	helpers.it("does not delete today.log at rollover while the temporary outbox is pending", function()
-		local source = read_source("local function _mark_aggregate_cache_rebuilt") -- metrics/engine/journal/log_manager.lua
+		local source = read_source("local function _keep_pre_encoding_cache") -- metrics/engine/journal/log_manager.lua
 		local flush_pos = assert(source:find("day_rollover: local data.sql outbox is not durable", 1, true))
 		local rollover_pos = assert(source:find(
 			"_resume_pending_rollover(committed_eof)", flush_pos, true))

@@ -2103,39 +2103,6 @@ local function _keep_pre_encoding_cache(db)
 	Logger.info(LOG, "Metrics cache kept as %s before the n-gram keys are rebuilt.", backup)
 end
 
---- Mark a fully rebuilt derived cache and make every dashboard snapshot stale.
----@param db userdata
----@param partition_only boolean|nil A partial refresh cannot certify an older global cache.
----@return boolean
-local function _mark_aggregate_cache_rebuilt(db, partition_only)
-	local begin_rc = db:exec("BEGIN TRANSACTION;")
-	if begin_rc ~= sqlite3.OK then return false end
-	local ok, err = pcall(function()
-		-- A foreign-only refresh has no authority over an unfinished global migration.
-		if partition_only ~= true or _aggregate_cache_revision(db) == AGGREGATE_CACHE_REVISION then
-			local context_json = json.encode(Aggregator.get_ngram_ctx() or {})
-			if type(context_json) ~= "string" then error("cannot encode rebuilt typing context") end
-			_exec_sqlite_or_error(db, "UPDATE meta SET value=" .. _sq(context_json)
-				.. " WHERE key='ngram_ctx_json';", "cannot persist rebuilt typing context")
-			local version_rc = db:exec("UPDATE meta SET value=" .. _sq(AGGREGATE_CACHE_REVISION)
-				.. " WHERE key='aggregate_cache_revision';")
-			if version_rc ~= sqlite3.OK then error(db:errmsg() or "cannot update aggregate cache revision") end
-			_exec_sqlite_or_error(db, "DELETE FROM meta WHERE key=" .. _sq(RECOVERY_PROGRESS_KEY) .. ";",
-				"cannot retire the rebuild's resume point")
-		end
-		local rev_rc = db:exec(Queries.render("meta.rev_bump", "native"))
-		if rev_rc ~= sqlite3.OK then error(db:errmsg() or "cannot update metrics revision") end
-		local commit_rc = db:exec("COMMIT;")
-		if commit_rc ~= sqlite3.OK then error(db:errmsg() or "cannot commit aggregate cache revision") end
-	end)
-	if not ok then
-		pcall(function() db:exec("ROLLBACK;") end)
-		Logger.error(LOG, "Cannot mark aggregate cache rebuilt: %s.", tostring(err))
-		return false
-	end
-	return true
-end
-
 --- Clear the outbox only after its full batch has reached the append-only ledger.
 --- A failure after the write leaves an idempotent INSERT OR IGNORE batch to retry.
 local function _clear_local_outbox(db)

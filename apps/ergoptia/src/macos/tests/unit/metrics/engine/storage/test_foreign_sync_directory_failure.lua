@@ -190,7 +190,7 @@ helpers.describe("keystats log manager — foreign sync failures", function()
 	end)
 
 	helpers.it("routes every production caller through one checked boundary", function()
-		local source = helpers.read_driver_source("local function _mark_aggregate_cache_rebuilt")
+		local source = helpers.read_driver_source("local function _keep_pre_encoding_cache")
 		helpers.assert_not_nil(source, "log-manager source must be discoverable")
 		local executable = strip_lua_comments(source)
 		local direct_calls = select(2, executable:gsub("Export%.sync_foreign_data_sql", ""))
