@@ -244,12 +244,11 @@ local function draw(generation)
 	local companion_revision
 	if companion and type(companion.revision) == "function" then
 		local ok, value = pcall(companion.revision)
-		if not ok then _candidates, _active_index, _meta, _presenting = {}, 1, {}, nil; return false end
+		if not ok then _candidates, _active_index, _meta = {}, 1, {}; return false end
 		companion_revision = value
 	end
 	local rows = M.build_rows(_candidates, _active_index, _meta)
 	if #rows == 0 then
-		_presenting = nil
 		M.hide(); return false
 	end
 	local preview_rows = companion_rows()
@@ -260,14 +259,11 @@ local function draw(generation)
 	local anchor = type(_anchor_provider) == "function" and _anchor_provider() or nil
 	local screen = type(_screen_provider) == "function" and _screen_provider()
 		or { x = 0, y = 0, w = 1920, h = 1080 }
-	if generation ~= _generation then
-		_presenting = nil
-		return false
-	end
+	if generation ~= _generation then return false end
 	if companion_revision ~= nil then
 		local ok, current = pcall(companion.revision)
 		if not ok or current ~= companion_revision then
-			_candidates, _active_index, _meta, _presenting = {}, 1, {}, nil
+			_candidates, _active_index, _meta = {}, 1, {}
 			return false
 		end
 	end
