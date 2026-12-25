@@ -252,6 +252,76 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "Copying the stamps when none left the window gives the same list."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "if count ~= count or count == math.huge or count <= 0 then return 0 end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A count of zero returns zero by either branch."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "if count ~= count or count == math.huge or count <= 0 then return 0 end",
+			"original": "0",
+			"replacement": "nil",
+			"reason": "The only caller reads a nil count as zero."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "if type(item) ~= \"table\" then return 0 end",
+			"original": "0",
+			"replacement": "nil",
+			"reason": "The only caller reads a nil count as zero."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "local line_end = text:find(\"\\n\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A newline at the first byte leaves a header that lacks the prefix either way, so the same refusal."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "local line_end = text:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A newline holds no pattern magic: a plain and a pattern search find the same byte."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "local header = line_end and text:sub(1, line_end - 1) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a newline the body does not open an object, so the same format refusal."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "local body = line_end and text:sub(line_end + 1) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a newline the header is refused first, with the same format refusal."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "if header:sub(1, #prefix) ~= prefix or #header == #prefix or header:find(\"\\r\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A carriage return at the first byte already fails the prefix comparison."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "if header:sub(1, #prefix) ~= prefix or #header == #prefix or header:find(\"\\r\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A carriage return holds no pattern magic: a plain and a pattern search find the same byte."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "if type(deps.stamp) == \"function\" then",
+			"original": "type(deps.stamp) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a stamp that is no function fails inside pcall, which leaves no stamp as before."
 		}
 	]
 }
