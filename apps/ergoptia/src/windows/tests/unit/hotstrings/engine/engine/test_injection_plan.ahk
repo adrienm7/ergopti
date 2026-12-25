@@ -64,9 +64,9 @@ _THIP_Vectors() {
 Test("hotstring injection plan: the 18 shared vectors (injection-plan)", _THIP_Vectors)
 
 _THIP_Refusals() {
-	AssertThrows(() => HSE_PlanEraseCount("x", 1, 1, true), "an unknown path is refused")
-	AssertThrows(() => HSE_PlanEraseCount("auto", -1, 1, true), "a negative length is refused")
-	AssertThrows(() => HSE_PlanEraseCount("auto", 1, 1, ""), "a missing event_on_screen is refused")
+	AssertThrows(() => HSE_PlanEraseCount("x", 1, 1, true, false), "an unknown path is refused")
+	AssertThrows(() => HSE_PlanEraseCount("auto", -1, 1, true, false), "a negative length is refused")
+	AssertThrows(() => HSE_PlanEraseCount("auto", 1, 1, "", false), "a missing event_on_screen is refused")
 	AssertThrows(() => HSE_PlanBuild(Map("path", "auto", "trigger_len", 1, "event_len", 1,
 		"event_on_screen", true)), "a missing replacement is refused")
 }

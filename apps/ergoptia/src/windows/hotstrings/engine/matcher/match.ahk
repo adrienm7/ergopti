@@ -34,14 +34,10 @@ _HSE_Beats(Cand, Best) {
 		if (!IsObject(Best)) {
 				return true
 		}
-		if (Cand.Length != Best.Length) {
-				return Cand.Length > Best.Length
-		}
-		CandPrio := _HSE_SpecPriority(Cand)
-		BestPrio := _HSE_SpecPriority(Best)
-		if (CandPrio != BestPrio) {
-				return CandPrio > BestPrio
-		}
+		if _HSE_LongerOrHigher(Cand, Best)
+				return true
+		if _HSE_LongerOrHigher(Best, Cand)
+				return false
 		; Guarded like Priority above. The preview's prefix-index entries are built
 		; from the same TOML but carry only the fields the tooltip needs, so they
 		; have no GroupOrder or Seq. Defaulting both makes this rule usable as the
@@ -51,12 +47,15 @@ _HSE_Beats(Cand, Best) {
 		; two could rank the same pair of triggers differently.
 		CandGroup := Cand.HasOwnProp("GroupOrder") ? Cand.GroupOrder : 0
 		BestGroup := Best.HasOwnProp("GroupOrder") ? Best.GroupOrder : 0
-		if (CandGroup != BestGroup) {
-				return CandGroup < BestGroup
-		}
 		CandSeq := Cand.HasOwnProp("Seq") ? Cand.Seq : 0
 		BestSeq := Best.HasOwnProp("Seq") ? Best.Seq : 0
-		return CandSeq < BestSeq
+		return CandGroup < BestGroup or (CandGroup == BestGroup and CandSeq < BestSeq)
+}
+
+; Whether Cand has the longer trigger, or as long a one and the higher priority.
+_HSE_LongerOrHigher(Cand, Best) {
+		return Cand.Length > Best.Length
+				or (Cand.Length == Best.Length and _HSE_SpecPriority(Cand) > _HSE_SpecPriority(Best))
 }
 
 ; The collision priority of a Spec. An entry with no Priority property gets the
@@ -79,12 +78,7 @@ _HSE_EndCharBeats(Cand, Best, BestIsEndChar) {
 		if (Best == "") {
 				return true
 		}
-		if !BestIsEndChar {
-				if (Cand.Length != Best.Length)
-						return Cand.Length > Best.Length
-				return _HSE_SpecPriority(Cand) > _HSE_SpecPriority(Best)
-		}
-		return _HSE_Beats(Cand, Best)
+		return BestIsEndChar ? _HSE_Beats(Cand, Best) : _HSE_LongerOrHigher(Cand, Best)
 }
 
 ; Case-folded lookup finds candidates, not a promise that their case policy

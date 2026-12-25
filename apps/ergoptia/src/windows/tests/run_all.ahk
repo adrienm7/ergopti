@@ -1099,6 +1099,11 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/dynamic/test_user_code_source.ahk
 #Include unit/hotstrings/engine/dynamic/test_user_code_owner.ahk
 #Include unit/hotstrings/engine/magic_key/test_rules.ahk
+#Include unit/hotstrings/engine/matching/test_ranking.ahk
+#Include unit/hotstrings/engine/matching/test_collision_rules.ahk
+#Include unit/hotstrings/engine/matching/test_backspace_families.ahk
+#Include unit/hotstrings/engine/matching/test_cascade_links.ahk
+#Include unit/hotstrings/engine/matching/test_plan_requests.ahk
 #Include unit/hotstrings/adapters/test_registry_notify.ahk
 #Include unit/hotstrings/adapters/test_template_desktop.ahk
 #Include unit/hotstrings/engine/catalogue/packs/test_extension_switches.ahk

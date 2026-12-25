@@ -45,7 +45,7 @@ _HSE_PlanRequireLength(Name, Value) {
 ; @param EventOnScreen {Boolean} Whether the application already holds the event.
 ; @param NbspStripped {Boolean} Whether a no-break space precedes the terminator.
 ; @returns {Integer}
-HSE_PlanEraseCount(Path, TriggerLen, EventLen, EventOnScreen, NbspStripped := false) {
+HSE_PlanEraseCount(Path, TriggerLen, EventLen, EventOnScreen, NbspStripped) {
 	_HSE_PlanRequireLength("trigger_len", TriggerLen)
 	_HSE_PlanRequireLength("event_len", EventLen)
 	if !(EventOnScreen is Integer) or (EventOnScreen != 0 and EventOnScreen != 1)
@@ -91,8 +91,8 @@ HSE_PlanBuild(Request) {
 	Text := Request.Get("replacement", 0)
 	if !(Text is String)
 		throw ValueError("replacement must be a string")
-	Path := Request.Get("path", "")
-	TriggerLen := Request.Get("trigger_len", "")
+	Path := Request["path"]
+	TriggerLen := Request["trigger_len"]
 	Terminator := Request.Get("terminator", "")
 	Tail := HSE_PlanTail(Path, Request.Get("consume_terminator", false), Terminator)
 	Final := Request.Get("final_result", false)
@@ -104,11 +104,11 @@ HSE_PlanBuild(Request) {
 		Final := Cascade.Get("final_result", false)
 	}
 	return Map(
-		"erase", HSE_PlanEraseCount(Path, TriggerLen, Request.Get("event_len", ""),
-			Request.Get("event_on_screen", ""), Request.Get("nbsp_stripped", false)),
+		"erase", HSE_PlanEraseCount(Path, TriggerLen, Request["event_len"],
+			Request["event_on_screen"], Request.Get("nbsp_stripped", false)),
 		"text", Text,
 		"tail", Tail,
-		"replay", Tail != "" ? HSE_PlanReplaySpec(Terminator != "" ? Terminator : Tail) : 0,
+		"replay", Tail != "" ? HSE_PlanReplaySpec(Tail) : 0,
 		"buffer_suffix", Text . Tail,
 		"final_result", Final ? true : false)
 }

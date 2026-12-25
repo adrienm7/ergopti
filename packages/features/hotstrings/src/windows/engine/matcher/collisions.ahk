@@ -31,16 +31,13 @@
 ; =====================================
 ; =====================================
 
-; Whether record A outranks record B under the shared collision order.
+; Whether record A outranks record B under the shared collision order. Both answer
+; the same trigger, case aside, so neither is longer.
 ; @param A {Map}
 ; @param B {Map}
 ; @returns {Boolean}
 _HSE_CollisionBeats(A, B) {
-	if (A["tlen"] != B["tlen"])
-		return A["tlen"] > B["tlen"]
-	if (A["priority"] != B["priority"])
-		return A["priority"] > B["priority"]
-	return A["order"] < B["order"]
+	return A["priority"] > B["priority"] or (A["priority"] == B["priority"] and A["order"] < B["order"])
 }
 
 ; The step of the collision order that decided between a winner and a loser.
@@ -101,8 +98,7 @@ HSE_CollisionDetect(Records) {
 		Fold := StrLower(R["trigger"])
 		E := Map("trigger", R["trigger"], "output", R["output"], "auto", R["auto"] ? true : false,
 			"exact", R["exact"] ? true : false, "priority", R["priority"], "label", R["label"],
-			"personal", R["personal"] ? true : false, "order", R["order"], "fold", Fold,
-			"tlen", StrLen(R["trigger"]))
+			"personal", R["personal"] ? true : false, "order", R["order"], "fold", Fold)
 		E["key"] := Fold . Chr(0x1F) . (E["auto"] ? "a" : "e")
 		Entries.Push(E)
 		if !ByKey.Has(E["key"])
@@ -112,12 +108,10 @@ HSE_CollisionDetect(Records) {
 
 	Overrides := []
 	for _, List in ByKey {
-		if (List.Length < 2)
-			continue
 		Sorted := List.Clone()
 		_HSE_CollisionSort(Sorted, _HSE_CollisionBeats)
 		Winner := Sorted[1]
-		Seen := Map(Winner["label"], true)
+		Seen := Map(Winner["label"], Winner)
 		Losers := []
 		Reason := ""
 		Loop Sorted.Length - 1 {
@@ -125,7 +119,7 @@ HSE_CollisionDetect(Records) {
 			Conflicting := !(Winner["exact"] and E["exact"] and !(Winner["trigger"] == E["trigger"]))
 				and !(Winner["output"] == E["output"])
 			if (!Seen.Has(E["label"]) and Conflicting) {
-				Seen[E["label"]] := true
+				Seen[E["label"]] := E
 				Losers.Push(E["label"])
 				if (Reason == "")
 					Reason := _HSE_CollisionReason(Winner, E)
@@ -142,18 +136,18 @@ HSE_CollisionDetect(Records) {
 			continue
 		Kind := M["auto"] ? "a" : "e"
 		; The longest hidden suffix first: it is the entry the mask exists for.
-		Loop StrLen(M["fold"]) - 1 {
+		Loop StrLen(M["fold"]) {
 			Suffix := SubStr(M["fold"], A_Index + 1)
 			Key := Suffix . Chr(0x1F) . Kind
 			if !ByKey.Has(Key)
 				continue
-			Hidden := ""
+			Hidden := unset
 			for _, E in ByKey[Key] {
 				if (!_HSE_CollisionIsIdentity(E)
-						and (!IsObject(Hidden) or _HSE_CollisionBeats(E, Hidden)))
+						and (!IsSet(Hidden) or _HSE_CollisionBeats(E, Hidden)))
 					Hidden := E
 			}
-			if IsObject(Hidden) {
+			if IsSet(Hidden) {
 				Masks.Push(Map("trigger", M["trigger"], "label", M["label"],
 					"hidden", Hidden["trigger"], "hidden_label", Hidden["label"]))
 				break
@@ -161,15 +155,12 @@ HSE_CollisionDetect(Records) {
 		}
 	}
 
-	ByTrigger(A, B) {
+	ByTrigger(Name, A, B) {
 		Order := StrCompare(A["trigger"], B["trigger"], true)
-		if Order
-			return Order < 0
-		return StrCompare(A.Has("winner") ? A["winner"] : A["label"],
-			B.Has("winner") ? B["winner"] : B["label"], true) < 0
+		return (Order ? Order : StrCompare(A[Name], B[Name], true)) < 0
 	}
-	_HSE_CollisionSort(Overrides, ByTrigger)
-	_HSE_CollisionSort(Masks, ByTrigger)
+	_HSE_CollisionSort(Overrides, ByTrigger.Bind("winner"))
+	_HSE_CollisionSort(Masks, ByTrigger.Bind("label"))
 	return Map("overrides", Overrides, "masks", Masks)
 }
 

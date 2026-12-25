@@ -83,27 +83,15 @@ HSE_CascadeMaxArrowsCurrent() {
 ; ====================================
 ; ====================================
 
-; The identity of a rule for the same-spec guard: the same trigger (case aside)
-; and the same completion kind are one spec, whichever source registered it.
-; @param Spec {Object} A registered hotstring spec.
-; @returns {String}
-_HSE_CascadeKey(Spec) {
-	return StrLower(Spec.Trigger) . "`n"
-		. ((Spec.HasOwnProp("Star") and Spec.Star) ? "star" : "end")
-}
-
 ; Whether a spec can be a link of a cascade: a literal text replacement that is
-; not private, not a raw callback, not the repeat rule and not an action entry,
+; not private, not the repeat rule and not an action entry,
 ; whose action changes the context (action_entry.ahk), and not a template entry,
 ; whose output is only known when it runs (template/expansion.ahk).
+; A raw callback has no decision (_HSE_PrepareDispatchDecision), so none comes here.
 ; @param Spec {Object} A registered hotstring spec.
 ; @returns {Boolean}
 _HSE_IsCascadeLink(Spec) {
-	if !IsObject(Spec) or !Spec.HasOwnProp("Replacement")
-		return false
 	if Spec.HasOwnProp("EntryAction") or Spec.HasOwnProp("EntryTemplate")
-		return false
-	if (Spec.HasOwnProp("RawCallback") and Spec.RawCallback)
 		return false
 	if (Spec.HasOwnProp("IsPrivate") and Spec.IsPrivate)
 		return false
@@ -130,12 +118,10 @@ _HSE_IsCascadeLink(Spec) {
 _HSE_PlanCascade(Spec, Prepared, EndChar, GateTick) {
 	global HSE_Buffer, HSE_LastEndChar, HSE_TypoNbspStripped
 	MaxArrows := HSE_CascadeMaxArrowsCurrent()
-	if (MaxArrows < 2 or !Prepared.OnlyText or !_HSE_IsCascadeLink(Spec))
-		return ""
-	if (Spec.HasOwnProp("FinalResult") and Spec.FinalResult)
-		return ""
+	if (MaxArrows < 2 or !_HSE_IsCascadeLink(Spec))
+		return
 
-	PreviousCritical := Critical("On")
+	PreviousCritical := Critical()
 	SavedBuffer := HSE_Buffer
 	SavedEndChar := HSE_LastEndChar
 	SavedTypo := HSE_TypoNbspStripped
@@ -143,56 +129,53 @@ _HSE_PlanCascade(Spec, Prepared, EndChar, GateTick) {
 		Original := HSE_Buffer
 		OriginalLength := StrLen(Original)
 		StripLength := _HSE_ExpansionStripUnits(Spec.Length, EndChar, HSE_TypoNbspStripped)
-		Stable := OriginalLength >= StripLength ? OriginalLength - StripLength : 0
+		FirstKept := Max(0, OriginalLength - StripLength)
+		Stable := FirstKept
 		; Carried through the chain even when its delimiter is consumed: the
 		; consumption is applied once, by the caller, after the last link.
 		Emitted := EndChar
 		Virtual := SubStr(Original, 1, Stable) . Prepared.Replacement . Emitted
-		Seen := Map(_HSE_CascadeKey(Spec), true)
+		; One spec is one trigger, case aside, whichever source registered it: the
+		; links of a chain are all completed the same way, at once or by its end character.
+		Seen := Map(StrLower(Spec.Trigger), Spec)
 		Last := Spec
 		Steps := 1
 		while (Steps < MaxArrows and !(Last.HasOwnProp("FinalResult") and Last.FinalResult)) {
 			HSE_Buffer := Virtual
-			Link := HSE_FindMatchAtEnd(SubStr(Virtual, -1))
+			Link := HSE_FindMatchAtEnd(_TextCompleteTailScalar(Virtual))
 			LinkEndChar := HSE_LastEndChar
 			LinkTypo := HSE_TypoNbspStripped
 			HSE_Buffer := SavedBuffer
-			if (Link == "" or !_HSE_IsCascadeLink(Link) or Seen.Has(_HSE_CascadeKey(Link)))
+			if (!IsObject(Link) or !_HSE_IsCascadeLink(Link) or Seen.Has(StrLower(Link.Trigger)))
 				break
 			; A link that would swallow the carried end character ends the chain.
 			if (LinkEndChar != Emitted)
 				break
-			LinkEmitted := LinkEndChar
 			; The reference character is the one before the expander; when an
 			; earlier link produced it, the link is inside any expansion delay.
 			ExpanderUnits := LinkEndChar != ""
 				? StrLen(LinkEndChar) + (LinkTypo ? 1 : 0)
 				: _TextTailCodeUnits(Virtual, 1)
 			GateSpec := Link
-			if (StrLen(Virtual) - ExpanderUnits > Stable and Link.HasOwnProp("TimeActivationSeconds")
-					and Link.TimeActivationSeconds > 0) {
+			if (StrLen(Virtual) - ExpanderUnits > Stable) {
 				GateSpec := Link.Clone()
 				GateSpec.DeleteProp("TimeActivationSeconds")
 			}
 			Decision := _HSE_PrepareDispatchDecision(GateSpec, Virtual, LinkEndChar, LinkTypo, , GateTick)
-			if !IsObject(Decision) or !Decision.OnlyText
+			if !IsObject(Decision)
 				break
-			LinkStrip := _HSE_ExpansionStripUnits(Link.Length, LinkEndChar, LinkTypo)
-			if (StrLen(Virtual) < LinkStrip)
-				break
-			Kept := StrLen(Virtual) - LinkStrip
-			Virtual := SubStr(Virtual, 1, Kept) . Decision.Replacement . LinkEmitted
+			Kept := StrLen(Virtual) - _HSE_ExpansionStripUnits(Link.Length, LinkEndChar, LinkTypo)
+			Virtual := SubStr(Virtual, 1, Kept) . Decision.Replacement . Emitted
 			Stable := Min(Stable, Kept)
-			Seen[_HSE_CascadeKey(Link)] := true
+			Seen[StrLower(Link.Trigger)] := Link
 			Last := Link
 			Steps += 1
 		}
 		if (Steps == 1)
-			return ""
-		FirstKept := OriginalLength >= StripLength ? OriginalLength - StripLength : 0
+			return
 		ExtraUnits := FirstKept - Stable
 		ExtraText := SubStr(Original, Stable + 1, ExtraUnits)
-		try LoggerDebug("HSE", "Cascade resolved {1} link(s).", Steps)
+		LoggerDebug("HSE", "Cascade resolved {1} link(s).", Steps)
 		return {
 			Replacement: SubStr(Virtual, Stable + 1, StrLen(Virtual) - Stable - StrLen(Emitted)),
 			ExtraUnits: ExtraUnits,
