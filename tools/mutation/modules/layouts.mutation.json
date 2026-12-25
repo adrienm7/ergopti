@@ -1122,6 +1122,27 @@
 			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/adapters/keyboard_source_probe.lua",
+			"source": "local LOG = \"layouts.adapters.keyboard_source_probe\"",
+			"original": "\"layouts.adapters.keyboard_source_probe\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/keyboard_source_probe.lua",
+			"source": "active_operations[operation] = owner",
+			"original": "active_operations[operation] = owner",
+			"replacement": "do end",
+			"reason": "The table is never read: it keeps an operation nobody else holds out of the garbage collector while Hammerspoon runs its task."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/keyboard_source_probe.lua",
+			"source": "active_operations[operation] = nil",
+			"original": "active_operations[operation] = nil",
+			"replacement": "do end",
+			"reason": "The table is never read: forgetting a finished operation only gives its memory back."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
 			"source": "publish(false, nil, \"construction_failed\", nil)",
 			"original": "false",

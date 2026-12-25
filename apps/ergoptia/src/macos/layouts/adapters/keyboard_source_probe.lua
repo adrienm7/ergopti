@@ -21,7 +21,6 @@ local LOG = "layouts.adapters.keyboard_source_probe"
 local PROBE_FLAG = "--keyboard-source-probe"
 local PROTOCOL_VERSION = 1
 local MAX_SOURCE_BYTES = Timings.count("limits", "input_source_id_bytes")
-local MAX_CODES = 128
 local MAX_CODE = 127
 local MAX_RECEIPT_BYTES = require("ai.engine.policy.process_limits").defaults().max_output_bytes
 local MAX_KEYBOARD_TYPE = 4294967295
@@ -33,7 +32,7 @@ local active_operations = {}
 function M.current_source_id()
 	local ok, value = xpcall(function() return hs.keycodes.currentSourceID() end, debug.traceback)
 	if ok and type(value) == "string" and value ~= "" and #value <= MAX_SOURCE_BYTES
-		and not value:find("\0", 1, true) then return value end
+		and not value:find("%z") then return value end
 	Logger.error(LOG, "Selected input source could not be proved: %s.", tostring(value))
 	return nil
 end
@@ -81,7 +80,7 @@ local function validate_request(request)
 	if not only_fields(request, { source_id = true, codes = true, identity = true })
 		or (request.identity ~= nil and not IDENTITIES[request.identity])
 		or type(request.source_id) ~= "string" or request.source_id == ""
-		or #request.source_id > MAX_SOURCE_BYTES or request.source_id:find("\0", 1, true)
+		or #request.source_id > MAX_SOURCE_BYTES or request.source_id:find("%z")
 		or type(request.codes) ~= "table" then return nil end
 	local count, seen, codes = 0, {}, {}
 	for key, code in pairs(request.codes) do
@@ -92,7 +91,7 @@ local function validate_request(request)
 		seen[code] = true
 		codes[key] = code
 	end
-	if count == 0 or count ~= #request.codes or count > MAX_CODES then return nil end
+	if count == 0 or count ~= #request.codes then return nil end
 	return { source_id = request.source_id, codes = codes,
 		identity = request.identity or M.IDENTITY_THIS_PROCESS }
 end
@@ -117,12 +116,12 @@ local function decode_receipt(stdout, request)
 		or receipt.version ~= PROTOCOL_VERSION or receipt.source_id ~= request.source_id
 		or type(receipt.keyboard_type) ~= "number" or receipt.keyboard_type % 1 ~= 0
 		or receipt.keyboard_type < 0 or receipt.keyboard_type > MAX_KEYBOARD_TYPE
-		or type(receipt.levels) ~= "table" or #receipt.levels ~= #request.codes then return nil end
+		or type(receipt.levels) ~= "table" then return nil end
 	local count = 0
 	for index, level in pairs(receipt.levels) do
-		if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or index > #request.codes
-			or not only_fields(level, { code = true, text = true, dead = true, direct = true })
-			or level.code ~= request.codes[index] or type(level.text) ~= "string"
+		local asked = request.codes[index]
+		if asked == nil or not only_fields(level, { code = true, text = true, dead = true, direct = true })
+			or level.code ~= asked or type(level.text) ~= "string"
 			or type(level.dead) ~= "boolean" or type(level.direct) ~= "boolean"
 			or level.direct ~= (level.dead == false and level.text ~= "") then return nil end
 		count = count + 1
@@ -156,33 +155,31 @@ function M.request(request, callback)
 		return ok and result == true
 	end
 
+	--- Asks a running task to end; owner.task stays until it has.
 	local function stop_task()
 		local handle = owner.task
-		if handle == nil then return true end
-		if task_is_settled(handle) then owner.task = nil; return true end
 		local ok, accepted = xpcall(function() return handle.terminate() end, debug.traceback)
-		if owner.task ~= handle or task_is_settled(handle) then owner.task = nil; return true end
-		if not ok or accepted ~= true then
+		if owner.task ~= handle or task_is_settled(handle) then
+			owner.task = nil
+		elseif not ok or accepted ~= true then
 			Logger.error(LOG, "Keyboard probe termination refused; exact task retained: %s.", tostring(accepted))
 		end
-		return false
 	end
 
+	--- Cancels the deadline; owner.timer stays until it is gone.
 	local function stop_timer()
 		local handle = owner.timer
-		if handle == nil then return true end
 		local ok, settled = xpcall(TimerScheduler.cancel, debug.traceback, handle)
-		if owner.timer ~= handle or (ok and settled == true) then owner.timer = nil; return true end
-		Logger.error(LOG, "Keyboard probe deadline cleanup refused; exact timer retained: %s.", tostring(settled))
-		return false
+		if owner.timer ~= handle or (ok and settled == true) then
+			owner.timer = nil
+		else
+			Logger.error(LOG, "Keyboard probe deadline cleanup refused; exact timer retained: %s.", tostring(settled))
+		end
 	end
 
+	--- Records an outcome: the first receipt stands, a refusal replaces it.
 	local function pending(receipt, reason)
-		if owner.done then return end
-		if owner.cancel_reason ~= nil then receipt, reason = nil, owner.cancel_reason end
-		if owner.pending == nil or owner.cancel_reason ~= nil or reason ~= nil then
-			owner.pending = { receipt = receipt, reason = reason }
-		end
+		if owner.pending == nil or reason ~= nil then owner.pending = { receipt = receipt, reason = reason } end
 		drain()
 	end
 
@@ -191,14 +188,12 @@ function M.request(request, callback)
 		owner.draining = true
 		-- Natural completion is already settled; failures/cancellation must join
 		-- any prepared or running task before publishing their terminal callback.
-		local task_settled = owner.task == nil
-		if not task_settled and task_is_settled(owner.task) then owner.task = nil; task_settled = true end
-		if owner.cancel_reason ~= nil or owner.pending.reason ~= nil then task_settled = stop_task() end
-		local timer_settled = stop_timer()
+		if owner.task ~= nil and task_is_settled(owner.task) then owner.task = nil end
+		if owner.task ~= nil and (owner.cancel_reason ~= nil or owner.pending.reason ~= nil) then stop_task() end
+		if owner.timer ~= nil then stop_timer() end
 		owner.draining = false
-		if not task_settled or not timer_settled then return end
+		if owner.task ~= nil or owner.timer ~= nil then return end
 		local result = owner.pending
-		owner.pending = nil
 		if owner.cancel_reason ~= nil then result = { reason = owner.cancel_reason } end
 		if result.receipt ~= nil and not source_still_current(snapshot) then
 			result = { reason = "source_changed" }
@@ -211,15 +206,12 @@ function M.request(request, callback)
 			Logger.warn(LOG, "Native keyboard source proof cancelled by its caller.")
 		else Logger.error(LOG, "Native keyboard source proof refused: %s.", tostring(result.reason)) end
 		invoke(callback, result.receipt, result.reason)
-		local observers = owner.observers
-		owner.observers = {}
-		for _, observer in ipairs(observers) do invoke(observer) end
+		for _, observer in ipairs(owner.observers) do invoke(observer) end
 	end
 
 	--- Cancels logical delivery before retrying exact native cleanup.
 	--- @return boolean settled True only after native task and timer settlement.
 	function operation.cancel()
-		if owner.done then return true end
 		owner.cancel_reason = owner.cancel_reason or "cancelled"
 		pending(nil, owner.cancel_reason)
 		return owner.done
@@ -249,7 +241,6 @@ function M.request(request, callback)
 	owner.frames = owner.frames + 1
 	local spawn_ok, task = xpcall(ShellRunner.spawn, debug.traceback, executable, args,
 		function(exit_code, stdout)
-			if owner.done then return end
 			local receipt
 			if owner.cancel_reason == nil and exit_code == 0 then
 				local decode_ok, decoded = xpcall(decode_receipt, debug.traceback, stdout, snapshot)
@@ -278,16 +269,15 @@ function M.request(request, callback)
 	if owner.task == nil then pending(nil, "construction_failed"); return operation end
 	owner.frames = owner.frames + 1
 	local timer_ok, timer, committed = xpcall(TimerScheduler.after, debug.traceback, TIMEOUT_SEC, function()
-		if owner.done then return end
 		owner.cancel_reason = owner.cancel_reason or "timeout"
 		pending(nil, owner.cancel_reason)
 	end)
-	if timer_ok and type(timer) == "table" then owner.timer = timer end
+	if type(timer) == "table" then owner.timer = timer end
 	owner.frames = owner.frames - 1
 	if owner.timer ~= nil then
 		owner.frames = owner.frames + 1
 		local timer_observe_ok, timer_observed = xpcall(TimerScheduler.onSettled, debug.traceback, timer, function()
-			if owner.timer == timer and timer.timer == nil then owner.timer = nil end
+			owner.timer = nil
 			drain()
 		end)
 		owner.frames = owner.frames - 1

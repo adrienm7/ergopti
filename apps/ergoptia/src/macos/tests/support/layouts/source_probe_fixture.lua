@@ -62,7 +62,8 @@ local function task_double(world)
 		end,
 		start = function()
 			world.starts = world.starts + 1
-			return true
+			if knobs.start_raises then error("no launch") end
+			return not knobs.start_refused
 		end,
 		terminate = function()
 			world.stops = world.stops + 1
@@ -93,7 +94,8 @@ local function timer_double(world)
 			if knobs.after_nothing then return nil, true end
 			return world.timer, true
 		end,
-		onSettled = function(_, observer)
+		onSettled = function(handle, observer)
+			if type(handle) ~= "table" then return false end
 			if knobs.timer_observe_raises then error("no observer") end
 			observers[#observers + 1] = observer
 			return true
@@ -115,6 +117,9 @@ local function install_doubles(world)
 	local task = task_double(world)
 	local logger = helpers.make_logger_stub()
 	logger.error = function() world.errors = world.errors + 1 end
+	for _, level in ipairs({ "start", "success", "warn" }) do
+		logger[level] = function() world.logged[level] = (world.logged[level] or 0) + 1 end
+	end
 	package.loaded["core.logger.engine.logger"] = logger
 	package.loaded["core.fs.adapters.json_codec"] = { decode = function(text)
 		if knobs.decode_raises then error("decoder broke") end
@@ -139,7 +144,7 @@ end
 --- @param body function Receives the probe and the recording world.
 local function scoped(knobs, body)
 	helpers.with_stub_scope(SCOPE, function()
-		local world = { knobs = knobs, results = {}, errors = 0, spawns = 0, starts = 0, stops = 0, order = {},
+		local world = { knobs = knobs, results = {}, errors = 0, spawns = 0, starts = 0, stops = 0, order = {}, logged = {},
 			source = ID }
 		install_doubles(world)
 		local probe = helpers.load_with_stubs(NAME, { keycodes = {
