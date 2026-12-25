@@ -60,7 +60,7 @@ function project(t, locales = { en: EN, fr: FR }, order = ['fr', 'en']) {
 	return makeTree(t, {
 		copy: [
 			SCRIPT,
-			`${repoPath('{tools.lib}')}/products.cjs`,
+			`${repoPath('{tools.lib}')}/product/products.cjs`,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
 			'manifest/paths.json'
 		],

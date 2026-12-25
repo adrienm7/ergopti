@@ -27,8 +27,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const prettier = require('prettier');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const competitors = require('../../lib/competitors.cjs');
-const readmeSection = require('../../lib/competitors-readme.cjs');
+const competitors = require('../../lib/site/competitors/competitors.cjs');
+const readmeSection = require('../../lib/site/competitors/competitors-readme.cjs');
 
 /**
  * Computes the expected text of every module README.

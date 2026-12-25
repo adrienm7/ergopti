@@ -33,7 +33,7 @@
 const fs = require('fs');
 const path = require('path');
 const { shared, sharedRel } = require('../../lib/paths.cjs');
-const { loadCjsModule } = require('../../lib/load-cjs-module.cjs');
+const { loadCjsModule } = require('../../lib/host/load-cjs-module.cjs');
 
 const PORTS_DIR = shared('core/ports');
 const OUTPUT_PATH = path.join(PORTS_DIR, 'contracts.json');

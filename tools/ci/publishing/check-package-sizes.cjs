@@ -23,7 +23,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const Products = require('../../lib/products.cjs');
+const Products = require('../../lib/product/products.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const BUDGETS_PATH = path.join(__dirname, 'package-size-budgets.json');

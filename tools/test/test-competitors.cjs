@@ -37,15 +37,18 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const competitors = require('../lib/competitors.cjs');
-const readmeSection = require('../lib/competitors-readme.cjs');
-const modules = require('../lib/modules.cjs');
-const { siteProducts } = require('../lib/competitors-site.cjs');
-const { translate, translatedSection } = require('../lib/competitors-translation.cjs');
-const { figuresOf } = require('../lib/figures.cjs');
+const competitors = require('../lib/site/competitors/competitors.cjs');
+const readmeSection = require('../lib/site/competitors/competitors-readme.cjs');
+const modules = require('../lib/modules/modules.cjs');
+const { siteProducts } = require('../lib/site/competitors/competitors-site.cjs');
+const {
+	translate,
+	translatedSection
+} = require('../lib/site/competitors/competitors-translation.cjs');
+const { figuresOf } = require('../lib/text/figures.cjs');
 const { checkJudgements } = require('./lib/competitors-judged.cjs');
 const { checkSelection } = require('./lib/layout-metrics-selection-checks.cjs');
-const productNames = require('../lib/products.cjs');
+const productNames = require('../lib/product/products.cjs');
 const { expectedReadmes } = require('../codegen/repository/codegen-competitors-readme.cjs');
 
 const schema = JSON.parse(

@@ -25,7 +25,7 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { APP_ROOT, isRunnableTest } = require('./lib/change-features.cjs');
 const { hostJobs } = require('./lib/job-slots.cjs');

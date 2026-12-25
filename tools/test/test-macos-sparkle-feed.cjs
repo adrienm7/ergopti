@@ -9,7 +9,7 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('node:fs');
@@ -20,7 +20,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const MacStage = require('./fixtures/macos-stage-source.cjs');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const workflow = pipeline.text();
@@ -2320,7 +2320,7 @@ try {
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			'LICENSE',
 			'CNAME',
-			'tools/lib/app-metadata.cjs',
+			'tools/lib/product/app-metadata.cjs',
 			'tools/lib/paths.cjs',
 			...MANIFEST_DEPENDENCIES,
 			'apps/ergoptia/src/_shared/core/text/data/app_metadata.json',
@@ -2430,7 +2430,7 @@ try {
 	try {
 		process.chdir(temporary);
 		const { archiveAliases } = require(aliasesPath);
-		archiveAliases(require('../lib/identifiers.cjs').app.bundle, 'aliases');
+		archiveAliases(require('../lib/product/identifiers.cjs').app.bundle, 'aliases');
 		assert.deepEqual(
 			seen,
 			[path.join(process.cwd(), 'aliases')],

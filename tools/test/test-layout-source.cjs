@@ -17,10 +17,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
-const { exportXkb } = require('../lib/layout-source-xkb.cjs');
-const { exportKlc } = require('../lib/layout-source-klc.cjs');
-const { targetReport } = require('../lib/layout-source-report.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
+const { exportXkb } = require('../lib/layouts/layout-source-xkb.cjs');
+const { exportKlc } = require('../lib/layouts/layout-source-klc.cjs');
+const { targetReport } = require('../lib/layouts/layout-source-report.cjs');
 
 // The registry layouts whose own file no target compiles, and why: bépo and Optimot
 // hold a <layout> per board, Ergo-L types control characters on character keys.

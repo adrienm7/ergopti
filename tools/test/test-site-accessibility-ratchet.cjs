@@ -25,7 +25,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const vm = require('node:vm');
 const scan = require('./browser/site-accessibility.playwright.cjs');
 /** The section of the app's pages. */

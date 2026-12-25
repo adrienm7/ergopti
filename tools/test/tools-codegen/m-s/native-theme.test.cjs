@@ -53,7 +53,7 @@ function project(t, { theme = THEME, accent = '#ABCDEF' } = {}) {
 			SCRIPT,
 			`${repoPath('{tools.lib}')}/paths.cjs`,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-			`${repoPath('{tools.lib}')}/products.cjs`,
+			`${repoPath('{tools.lib}')}/product/products.cjs`,
 			'manifest/paths.json',
 			'manifest/products.json'
 		],

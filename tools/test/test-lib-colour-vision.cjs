@@ -17,7 +17,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { smallestDistance } = require('../lib/colour-vision.cjs');
+const { smallestDistance } = require('../lib/colors/colour-vision.cjs');
 
 /** Requires a distance and the vision it is measured for. */
 function near(a, b, vision, distance) {

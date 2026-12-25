@@ -121,10 +121,10 @@ GH_REPO="${GH_REPO:-${UPDATER_REPOSITORY#*/}}"
 
 # What Finder's Get Info and Quick Look show beside the version: the LICENSE
 # copyright ending at the year of the commit built, and the App Store category.
-# tools/lib/app-metadata.cjs is their one owner, shared with the Windows and
+# tools/lib/product/app-metadata.cjs is their one owner, shared with the Windows and
 # Linux packages.
-APP_COPYRIGHT="$(node "$REPO_ROOT/tools/lib/app-metadata.cjs" field copyright)"
-APP_CATEGORY="$(node "$REPO_ROOT/tools/lib/app-metadata.cjs" field macos-category)"
+APP_COPYRIGHT="$(node "$REPO_ROOT/tools/lib/product/app-metadata.cjs" field copyright)"
+APP_CATEGORY="$(node "$REPO_ROOT/tools/lib/product/app-metadata.cjs" field macos-category)"
 # The oldest macOS this build runs on, as its release notes and appcast state it.
 MINIMUM_MACOS="$(node "$REPO_ROOT/tools/build/release-minimum-system.cjs" macos)"
 

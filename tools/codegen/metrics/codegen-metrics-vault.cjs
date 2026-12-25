@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { publish } = require('../../lib/generated-outputs.cjs');
+const { publish } = require('../../lib/host/generated-outputs.cjs');
 
 const SOURCE = repoPaths.abs('metrics', 'catalog', 'common', 'vault.json');
 // Written into the metrics package; its mount serves the file at the engine path.

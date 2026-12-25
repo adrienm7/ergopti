@@ -24,7 +24,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { loadComposer } = require('../../lib/layout-composer.cjs');
+const { loadComposer } = require('../../lib/layouts/layout-composer.cjs');
 
 /** The reference layouts the site draws, by their id in reference_layouts.js. */
 const DRAWN = Object.freeze(['azerty']);

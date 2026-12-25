@@ -33,7 +33,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { data, segments } = require('./lib/app-dirs.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 // The application's folder names (maintainer decision, 2026-12-16).
@@ -158,8 +158,8 @@ function codegenRefuses(mutated, needle) {
 		const script = fs
 			.readFileSync(path.join(ROOT, 'tools', 'codegen', 'app/codegen-app-dirs.cjs'), 'utf8')
 			.replace(
-				/require\('[./]+\/lib\/products\.cjs'\)/,
-				`require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'products.cjs'))})`
+				/require\('[./]+\/lib\/product\/products\.cjs'\)/,
+				`require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'product/products.cjs'))})`
 			)
 			.replace(
 				/require\('[./]+\/lib\/paths\.cjs'\)/,

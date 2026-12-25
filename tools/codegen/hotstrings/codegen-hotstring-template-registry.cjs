@@ -16,7 +16,7 @@
  *    ships it.
  * 2. Output is deterministic and carries no timestamp, so the drift gate holds.
  * 3. Owns the registry's `locales` section (dates and numbers per language): it is
- *    rewritten from CLDR here ({tools.lib}/hotstring-template-locales.cjs), the rest
+ *    rewritten from CLDR here ({tools.lib}/hotstrings/hotstring-template-locales.cjs), the rest
  *    of the file is written by hand.
  *
  * USAGE:  node tools/codegen/hotstrings/codegen-hotstring-template-registry.cjs
@@ -29,7 +29,10 @@ const fs = require('fs');
 const { shared } = require('../../lib/paths.cjs');
 const prettier = require('prettier');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { templateLocales, driverLanguages } = require('../../lib/hotstring-template-locales.cjs');
+const {
+	templateLocales,
+	driverLanguages
+} = require('../../lib/hotstrings/hotstring-template-locales.cjs');
 
 const SOURCE = repoPaths.abs('hotstrings.catalog', 'common', 'template_variables.json');
 const OUTPUT = shared('ui', '_generated', 'hotstring_template_registry.js');

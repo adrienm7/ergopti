@@ -46,7 +46,7 @@ archives.createArchives = (...args) => {
 };
 
 // The registry is frozen: the module under test receives a writable copy.
-const identifiersFile = path.join(TOOLS, 'lib', 'identifiers.cjs');
+const identifiersFile = path.join(TOOLS, 'lib', 'product/identifiers.cjs');
 const identifiers = { ...require(identifiersFile) };
 require.cache[identifiersFile].exports = identifiers;
 const aliases = require(source('macos-release-aliases.cjs'));

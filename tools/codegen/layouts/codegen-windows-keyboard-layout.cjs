@@ -24,7 +24,7 @@
 
 'use strict';
 
-const { generator } = require('../../lib/generator.cjs');
+const { generator } = require('../../lib/layouts/generator.cjs');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');

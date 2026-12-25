@@ -26,7 +26,7 @@
 
 'use strict';
 
-const { generator } = require('../lib/generator.cjs');
+const { generator } = require('../lib/layouts/generator.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

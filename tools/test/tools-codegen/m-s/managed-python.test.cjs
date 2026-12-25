@@ -13,7 +13,7 @@
 
 const { expand: repoPath } = require('#paths');
 const test = require('node:test');
-const { bashExecutable } = require('../../../lib/git-bash.cjs');
+const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

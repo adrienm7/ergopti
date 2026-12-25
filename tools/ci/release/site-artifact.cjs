@@ -6,7 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');

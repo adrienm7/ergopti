@@ -12,9 +12,9 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
+const { name: productName } = require('../../../lib/product/products.cjs');
 const test = require('node:test');
-const { bashExecutable } = require('../../../lib/git-bash.cjs');
+const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');

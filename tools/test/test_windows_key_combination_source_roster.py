@@ -18,7 +18,7 @@ import sys
 import tempfile
 import types
 
-OLD = "7e518faa752e71dce07575b61c91306bf208ff8e9931c4962aeb99eeca8c6a64"
+OLD = "3dd868b443ddf28506b9668e6c472c2fc3234bb188600b4fe001ae268867dac7"
 HELPER = "259304bc59ca3f2cab917d08cd9b4ddc7ff661f8ae72982def55ec6e88d089d2"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
 CONTROL = "7adf645a1a2b79b9358d7e793dd12ccb0b113f25d49b50ef991a37079b4a470a"
@@ -45,7 +45,7 @@ BUILDS = {
     "tools/build/windows_bundle_manifest.json",
     "tools/build/build-features-manifest.js",
     "tools/lib/paths.cjs",
-    "tools/lib/configuration-scopes.cjs",
+    "tools/lib/features/configuration-scopes.cjs",
     "tools/build/build_windows_nav_owner.ps1",
     "tools/build/build_windows_network_pac.ps1",
     "tools/build/prepare_network_pac_sources.py",

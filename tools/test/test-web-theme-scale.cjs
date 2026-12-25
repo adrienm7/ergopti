@@ -21,7 +21,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../lib/paths.cjs');
-const { oklchToHex, contrast, veiled } = require('../lib/oklch.cjs');
+const { oklchToHex, contrast, veiled } = require('../lib/colors/oklch.cjs');
 const scale = require('../codegen/app/codegen-web-theme-scale.cjs');
 
 // 1. Colour math: the sRGB corners, CSS Color 4's oklch() of pure red, and

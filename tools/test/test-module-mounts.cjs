@@ -27,7 +27,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { mountList, mountFiles, writeMounts } = require('../build/build-module-mounts.cjs');
 
 // A hook's GIT_DIR would point the scratch tree's git calls (the generator

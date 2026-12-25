@@ -32,7 +32,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { loadModules } = require('../../lib/modules.cjs');
+const { loadModules } = require('../../lib/modules/modules.cjs');
 const { isolatedGitEnv } = require('../../test/lib/isolated-git-env.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

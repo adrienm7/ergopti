@@ -7,7 +7,7 @@
  * Writes {ergoptia.docs}/platform-parity-table.md, the one table of every user-facing
  * feature, bindable action, layer entry and interactive menu row with its
  * status, owner and reasons on Windows, macOS and Linux. `--check` fails when
- * the table is stale or when a parity rule of tools/lib/platform-parity.cjs is
+ * the table is stale or when a parity rule of tools/lib/features/platform-parity.cjs is
  * broken; test-linux-feature-parity.cjs runs that check.
  * ============================================================================
  */
@@ -16,14 +16,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 const { execFileSync } = require('child_process');
 const toml = require('smol-toml');
 const { loadFeatureModel } = require('../../build/build-features-manifest.js');
 const { linkFrom, withSectionReasons } = require('./codegen-feature-inventory.cjs');
-const Parity = require('../../lib/platform-parity.cjs');
+const Parity = require('../../lib/features/platform-parity.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { escapeTableCell } = require('../../lib/text-escape.cjs');
+const { escapeTableCell } = require('../../lib/text/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SHARED = 'apps/ergoptia/src/_shared';

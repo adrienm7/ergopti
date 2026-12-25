@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, shared } = require('../../lib/paths.cjs');
-const { quoteAhk, quoteLua } = require('../../lib/text-escape.cjs');
+const { quoteAhk, quoteLua } = require('../../lib/text/text-escape.cjs');
 
 const source = shared('menu', 'data', 'row_order.json');
 const target = shared('menu', 'engine', '_generated', 'row_order_data.lua');

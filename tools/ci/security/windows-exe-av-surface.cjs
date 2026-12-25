@@ -35,7 +35,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
-const { app } = require('../../lib/identifiers.cjs');
+const { app } = require('../../lib/product/identifiers.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const { compareKnownDebt, withOrdinals } = require('../../test/lib/known-debt.cjs');

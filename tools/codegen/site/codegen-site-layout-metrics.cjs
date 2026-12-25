@@ -32,9 +32,13 @@
 
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { writeOrCheck } = require('../../lib/generated-file.cjs');
-const products = require('../../lib/products.cjs');
-const { ANALYZER_ENGINE, loadAnalyzer, readText } = require('../../lib/site-analyzer-data.cjs');
+const { writeOrCheck } = require('../../lib/host/generated-file.cjs');
+const products = require('../../lib/product/products.cjs');
+const {
+	ANALYZER_ENGINE,
+	loadAnalyzer,
+	readText
+} = require('../../lib/site/site-analyzer-data.cjs');
 
 /** This generator, as its output and its messages name it. */
 const SCRIPT = repoPaths.rel('tools.codegen', 'site', path.basename(__filename));

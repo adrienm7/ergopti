@@ -16,11 +16,11 @@ const fs = require('fs');
 const { execFileSync } = require('child_process');
 const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { derived } = require('../../lib/derived-cache.cjs');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { derived } = require('../../lib/host/derived-cache.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 const toml = require('smol-toml');
 const { loadFeatureModel } = require('../../build/build-features-manifest.js');
-const { loadBehaviors } = require('../../lib/behavior-capabilities.cjs');
+const { loadBehaviors } = require('../../lib/features/behavior-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const OUT_MD = repoPaths.rel('ergoptia.docs', 'feature-inventory.md');

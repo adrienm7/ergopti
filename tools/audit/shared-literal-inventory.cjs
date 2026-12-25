@@ -28,8 +28,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { stripComments } = require('../lib/script-source.cjs');
-const { escapeTableCell } = require('../lib/text-escape.cjs');
+const { stripComments } = require('../lib/drivers/script-source.cjs');
+const { escapeTableCell } = require('../lib/text/text-escape.cjs');
 const Census = require('./structure/census.cjs');
 const Rules = require('./structure/rules.cjs');
 

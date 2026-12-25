@@ -17,7 +17,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const forms = require('../lib/keyboard-forms.cjs');
+const forms = require('../lib/layouts/keyboard-forms.cjs');
 
 const at = (row, col) => ({ row, col });
 const registry = {

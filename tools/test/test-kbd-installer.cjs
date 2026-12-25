@@ -20,7 +20,7 @@
 
 'use strict';
 
-const { kbdDll } = require('../lib/generator.cjs');
+const { kbdDll } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');

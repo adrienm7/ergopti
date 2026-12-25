@@ -37,7 +37,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { shared } = require('../../lib/paths.cjs');
-const { kbdDll } = require('../../lib/generator.cjs');
+const { kbdDll } = require('../../lib/layouts/generator.cjs');
 const Installer = kbdDll('installer.cjs');
 
 const META_PATH = repoPaths.abs('editor', '_generated', 'layout_editor', 'kbd_setup_stub.js');

@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 (async () => {
 	const { releaseAsset, releaseMediaUrl } = await import(

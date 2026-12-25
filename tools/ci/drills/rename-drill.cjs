@@ -52,7 +52,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { scannedFiles, readText } = require('../../lib/literal-ratchet.cjs');
+const { scannedFiles, readText } = require('../../lib/quality/literal-ratchet.cjs');
 const { makeCounter } = require('../../test/test-repo-path-literals.cjs');
 const { allOutputs } = require('../../build/generators.cjs');
 
@@ -431,7 +431,7 @@ function productDrill(opts) {
 	linkPackages(scratch);
 	// The current name reversed: a real word in no file, so every hit the
 	// gates find after the rename was derived, never typed.
-	const current = require('../../lib/products.cjs').name('app', 'display');
+	const current = require('../../lib/product/products.cjs').name('app', 'display');
 	const reversed = [...current.toLowerCase()]
 		.reverse()
 		.join('')

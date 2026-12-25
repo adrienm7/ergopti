@@ -31,7 +31,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { fillCatalogue, manifest } = require('../../lib/products.cjs');
+const { fillCatalogue, manifest } = require('../../lib/product/products.cjs');
 
 const repoPaths = require('../../lib/repo-paths.cjs');
 

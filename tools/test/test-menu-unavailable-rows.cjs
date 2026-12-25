@@ -32,13 +32,13 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const assert = require('node:assert/strict');
 const { appPath } = require('../lib/paths.cjs');
 
@@ -146,7 +146,7 @@ function rowErrors(where, row) {
 // The existing native check owner already supports inert reason rows.
 // Validate the compiler boundary itself, including refusal of malformed guards.
 {
-	const { classifyMenuRow } = require('../lib/menu-row-availability.cjs');
+	const { classifyMenuRow } = require('../lib/menu/menu-row-availability.cjs');
 	const check = {
 		type: 'check',
 		id: 'start_at_login',
@@ -171,7 +171,7 @@ function rowErrors(where, row) {
 }
 
 const errors = [];
-require('../lib/config-key-source-view.cjs').install(); // driver source may name a generated constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
 
 const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const locales = fs
@@ -299,7 +299,7 @@ function ahkOwner(text, name) {
 
 /** Finds one genuine top-level native definition, excluding data/member/nested decoys. */
 function ahkUniqueNativeOwner(text, name) {
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const tokens = scriptTokens(text, '.ahk');
 	const matches = [];
 	let depth = 0;
@@ -392,7 +392,7 @@ _MR_ReadNumberedCommandState(Cohort, Getter) {
 
 /** Binds the actual command-data input to direct getters or the complete guarded wrapper route. */
 function ahkCommandStateRoute(text) {
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const render = ahkUniqueNativeOwner(text, '_MR_RenderCommand');
 	if (!render) return false;
 	const original = scriptTokens(AHK_ORIGINAL_COMMAND_STATE_PREFIX, '.ahk');
@@ -709,9 +709,9 @@ console.log(
 // Canonical declarations and I2 share the actual pure owner; the independent
 // historical assertions above remain unchanged, including their own classifier.
 {
-	const availability = require('../lib/menu-row-availability.cjs');
+	const availability = require('../lib/menu/menu-row-availability.cjs');
 	const coverage = require('./test-platform-restrictions-explained.cjs');
-	const { stripComments } = require('../lib/script-source.cjs');
+	const { stripComments } = require('../lib/drivers/script-source.cjs');
 	const base = { type: 'command', id: 'i2_hand', i18n: 'menu.hand', platforms: ['linux'] };
 	assert.equal(
 		availability.classifyMenuRow({ ...base, unavailable: 'hide' }, 'hand'),
@@ -1087,7 +1087,7 @@ console.log(
 // The generic group owners now support the same reasoned projection as group_row.
 // Keep the earlier command/check invalid controls unchanged.
 {
-	const owner = require('../lib/menu-row-availability.cjs');
+	const owner = require('../lib/menu/menu-row-availability.cjs');
 	const parent = {
 		type: 'group',
 		id: 'native_parent',

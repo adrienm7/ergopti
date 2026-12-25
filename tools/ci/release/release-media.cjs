@@ -18,7 +18,7 @@
 
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs').manifest;
+const products = require('../../lib/product/products.cjs').manifest;
 
 /**
  * The release asset name of a medium.

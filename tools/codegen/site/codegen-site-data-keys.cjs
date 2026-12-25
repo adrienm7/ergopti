@@ -41,13 +41,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { writeOrCheck } = require('../../lib/generated-file.cjs');
+const { writeOrCheck } = require('../../lib/host/generated-file.cjs');
 const toml = require('smol-toml');
-const products = require('../../lib/products.cjs');
-const { putKeyboardFacts } = require('../../lib/site-keyboard-facts.cjs');
-const { CODE_CORPORA, putLayoutFacts } = require('../../lib/site-layout-facts.cjs');
-const { putReaderFacts } = require('../../lib/site-reader-facts.cjs');
-const { ANALYZER_ENGINE, loadAnalyzer } = require('../../lib/site-analyzer-data.cjs');
+const products = require('../../lib/product/products.cjs');
+const { putKeyboardFacts } = require('../../lib/site/site-keyboard-facts.cjs');
+const { CODE_CORPORA, putLayoutFacts } = require('../../lib/site/site-layout-facts.cjs');
+const { putReaderFacts } = require('../../lib/site/site-reader-facts.cjs');
+const { ANALYZER_ENGINE, loadAnalyzer } = require('../../lib/site/site-analyzer-data.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 

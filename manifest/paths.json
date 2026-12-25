@@ -1306,7 +1306,7 @@
 			"path": "{docs.plans}"
 		}
 	],
-	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
+	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/modules/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
 	"legacy": ["ergoptia"],
 	"remote_contracts": {
 		"layouts.registry": {

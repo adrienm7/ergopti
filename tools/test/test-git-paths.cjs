@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-git-path-regression-'));
 const root = path.join(temporary, 'repository');

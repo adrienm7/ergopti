@@ -67,7 +67,7 @@ function run(runners, files, { tracked = Object.keys(files), streaming = false }
 				require(name) {
 					if (name === 'fs') return fakeFs;
 					if (name === 'path') return path;
-					if (name === '../lib/git-paths.cjs')
+					if (name === '../lib/host/git-paths.cjs')
 						return {
 							gitPaths(cwd, args) {
 								assert.equal(cwd, root);

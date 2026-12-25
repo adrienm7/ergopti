@@ -40,7 +40,7 @@ module.exports.loadComposer = () => ({
 const tree = (declaration) => ({
 	copy: [SCRIPT],
 	files: {
-		[`${repoPath('{tools.lib}')}/layout-composer.cjs`]: LOADER,
+		[`${repoPath('{tools.lib}')}/layouts/layout-composer.cjs`]: LOADER,
 		[`${DIR}/composition.json`]: JSON.stringify(declaration)
 	}
 });

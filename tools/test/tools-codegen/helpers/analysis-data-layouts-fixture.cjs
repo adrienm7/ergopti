@@ -183,7 +183,7 @@ function build(libraryData, credits = {}, metas = {}) {
 		[path.join(REGISTRY, 'flat', 'meta.toml')]: metas.flat || 'author = "Bo"\n'
 	};
 	const api = codegen(files, {
-		'../../lib/layout-composer.cjs': { loadComposer: composer, REGISTRY_DIR: REGISTRY }
+		'../../lib/layouts/layout-composer.cjs': { loadComposer: composer, REGISTRY_DIR: REGISTRY }
 	});
 	return plain(api.buildLibrary(model));
 }

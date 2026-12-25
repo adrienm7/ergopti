@@ -51,13 +51,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 const toml = require('smol-toml');
-const KeyNames = require('../../lib/key-names.cjs');
-const { escapeTableCell: cell } = require('../../lib/text-escape.cjs');
+const KeyNames = require('../../lib/layouts/key-names.cjs');
+const { escapeTableCell: cell } = require('../../lib/text/text-escape.cjs');
 const { appPath } = require('../../lib/paths.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { renderRefused } = require('../../lib/refused-actions.cjs');
+const { renderRefused } = require('../../lib/features/refused-actions.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');

@@ -48,22 +48,25 @@
 
 const fs = require('fs');
 const path = require('path');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 const TOML = require('smol-toml');
 const { REPO_ROOT, shared, sharedRel } = require('../../lib/paths.cjs');
-const { candidateKeys } = require('../../lib/manifest-label-keys.cjs');
+const { candidateKeys } = require('../../lib/menu/manifest-label-keys.cjs');
 const { KEY } = require('../../lib/_generated/config_keys.cjs');
-const KeyNames = require('../../lib/key-names.cjs');
-const { isPlainObject, sameValue } = require('../../lib/toml-values.cjs');
-const catalogue = require('../../lib/hotstring-catalogue.cjs');
+const KeyNames = require('../../lib/layouts/key-names.cjs');
+const { isPlainObject, sameValue } = require('../../lib/text/toml-values.cjs');
+const catalogue = require('../../lib/hotstrings/hotstring-catalogue.cjs');
 const {
 	addExamples,
 	languageChoices,
 	scopeOfPage
-} = require('../../lib/onboarding-page-options.cjs');
-const { attachPractice } = require('../../lib/onboarding-practice.cjs');
-const { createKarabinerLabels, tapHoldAssignment } = require('../../lib/onboarding-tap-holds.cjs');
-const { listTickGroups, answerKind } = require('../../lib/onboarding-list-ticks.cjs');
+} = require('../../lib/features/onboarding-page-options.cjs');
+const { attachPractice } = require('../../lib/features/onboarding-practice.cjs');
+const {
+	createKarabinerLabels,
+	tapHoldAssignment
+} = require('../../lib/features/onboarding-tap-holds.cjs');
+const { listTickGroups, answerKind } = require('../../lib/features/onboarding-list-ticks.cjs');
 
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 // The Ergopti layout extension every driver ships and counts as installed. Its

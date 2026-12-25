@@ -28,7 +28,7 @@ const WINDOWS = `${repoPath('{ergoptia.windows}')}/_generated`;
 function fixture(t, script, name, data) {
 	const box = sandbox(
 		(cleanup) => t.after(cleanup),
-		[script, `${repoPath('{tools.lib}')}/generated-outputs.cjs`]
+		[script, `${repoPath('{tools.lib}')}/host/generated-outputs.cjs`]
 	);
 	box.write(`${CATALOG}/${name}`, JSON.stringify(data));
 	return box;

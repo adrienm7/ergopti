@@ -31,8 +31,8 @@ const path = require('node:path');
 const toml = require('smol-toml');
 const { shared } = require('../../lib/paths.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { contrast, oklchToHex } = require('../../lib/oklch.cjs');
-const { smallestDistance } = require('../../lib/colour-vision.cjs');
+const { contrast, oklchToHex } = require('../../lib/colors/oklch.cjs');
+const { smallestDistance } = require('../../lib/colors/colour-vision.cjs');
 const themeScale = require('../app/codegen-web-theme-scale.cjs');
 
 const SOURCE = shared('core', 'ui', 'data', 'subject_hues.toml');

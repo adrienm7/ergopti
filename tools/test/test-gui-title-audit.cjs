@@ -5,7 +5,7 @@
  * The mutations cover raw windows, branded wrapper inputs and translated titles.
  */
 'use strict';
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -15,7 +15,7 @@ const { spawnSync } = require('node:child_process');
 const titles = require('../codegen/menu/codegen-window-titles.cjs');
 const audit = path.resolve(__dirname, '../lint/audit-gui-titles.cjs');
 const { isBranded, productNames } = require('../lint/audit-gui-titles.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const { fillCatalogue } = products;
 const PRODUCT_NAMES = productNames();
 const repository = path.resolve(__dirname, '../..');
@@ -1295,7 +1295,7 @@ try {
 	// resolver, which finds its repository by the paths manifest above it.
 	for (const resolver of [repoPaths.MANIFEST_REL, products.MANIFEST_REL])
 		put(resolver, fs.readFileSync(path.join(repository, resolver)));
-	for (const lib of ['repo-paths.cjs', 'products.cjs'])
+	for (const lib of ['repo-paths.cjs', 'product/products.cjs'])
 		put(repoPaths.rel('tools.lib', lib), fs.readFileSync(repoPaths.abs('tools.lib', lib)));
 	put(
 		repoPaths.rel('lab.ui', 'apps.manifest.json'),

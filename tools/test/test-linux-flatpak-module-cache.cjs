@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PACKAGER = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), 'utf8');

@@ -343,9 +343,9 @@ DESKTOP_FILE="$PAYLOAD_DIR/share/applications/${APP_ID}.desktop"
 # --tray for the same reason the packaged systemd units carry it: opts.tray
 # defaults to false and the whole menu block is gated on it, so a launcher
 # without it yields a daemon with no icon and no menu.
-# The entry and the metainfo below come from tools/lib/app-metadata.cjs, shared
+# The entry and the metainfo below come from tools/lib/product/app-metadata.cjs, shared
 # with the other packages and the macOS and Windows builds.
-APP_METADATA="$PROJECT_ROOT/tools/lib/app-metadata.cjs"
+APP_METADATA="$PROJECT_ROOT/tools/lib/product/app-metadata.cjs"
 node "$APP_METADATA" desktop-entry --exec "ergoptia --tray" --icon fr.ergopti.Ergoptia \
   > "$DESKTOP_FILE"
 echo "  Desktop entry: $(basename "$DESKTOP_FILE")"

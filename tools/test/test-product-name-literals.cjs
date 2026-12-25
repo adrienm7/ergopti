@@ -36,9 +36,9 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const { allOutputs } = require('../build/generators.cjs');
-const { compare, runCli } = require('../lib/literal-ratchet.cjs');
+const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/product-name-literal-baseline.json');
 // The Windows driver's anchor, found by its role so its product name stays out.

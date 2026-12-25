@@ -25,7 +25,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const Codegen = require('../codegen/settings/codegen-config-keys.cjs');
-const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
+const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 

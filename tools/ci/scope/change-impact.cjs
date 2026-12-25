@@ -852,7 +852,7 @@ function siteStringReads(read, file) {
 	// Required here: the scratch copies of verify-change, which requires this
 	// module, carry the lane rule's dependencies, not the site guard's.
 	if (/[*?]/.test(clean))
-		return require('../../lib/literal-ratchet.cjs').globToRegExp(clean).test(file);
+		return require('../../lib/quality/literal-ratchet.cjs').globToRegExp(clean).test(file);
 	const folder = clean.replace(/\/+$/, '');
 	if (file === folder) return true;
 	const root = siteGuardRoot(file);

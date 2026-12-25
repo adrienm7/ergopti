@@ -46,7 +46,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const pipeline = require('./ci-pipeline.cjs');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { sharedRel } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 

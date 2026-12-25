@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Script Tokenizer Cache Contract
  * DESCRIPTION:
- * tools/lib/script-source.cjs caches each scan because the menu guards tokenize
+ * tools/lib/drivers/script-source.cjs caches each scan because the menu guards tokenize
  * the same driver files thousands of times in one process. A cache may only
  * change the cost: every call must return what a fresh scan returns, in fresh
  * objects, per language mode, after any eviction.
@@ -14,7 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { scriptTokens, stripComments } = require('../lib/script-source.cjs');
+const { scriptTokens, stripComments } = require('../lib/drivers/script-source.cjs');
 
 const LUA = [
 	'--[==[ block ]==] local x = "a\\"b" -- tail',

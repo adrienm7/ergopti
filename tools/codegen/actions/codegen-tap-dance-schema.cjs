@@ -9,7 +9,7 @@
  * counts the drivers accept and holds no maximum of its own.
  *
  * FEATURES & RATIONALE:
- * 1. One source: the names and their number come from {tools.lib}/tap-dance-fields.cjs.
+ * 1. One source: the names and their number come from {tools.lib}/features/tap-dance-fields.cjs.
  * 2. Text splice: the generated properties are the run of lines between
  *    `hold_layer` and `hold_modifier`; the rest of the file stays hand-written.
  * 3. Check mode: the single-source gate compares generate() with the file.
@@ -22,7 +22,7 @@
 
 const fs = require('node:fs');
 const { shared } = require('../../lib/paths.cjs');
-const { load } = require('../../lib/tap-dance-fields.cjs');
+const { load } = require('../../lib/features/tap-dance-fields.cjs');
 
 const SCHEMA = shared('settings/data/config_schema/tap_hold.schema.json');
 

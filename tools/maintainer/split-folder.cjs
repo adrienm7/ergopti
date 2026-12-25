@@ -43,10 +43,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { globToRegExp, readText } = require('../lib/literal-ratchet.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const { parseMap, planSplit, rowsOfRange } = require('../lib/path-moves.cjs');
-const { bareMentions, emptied, rewriteFile, rootedPatterns } = require('../lib/path-rewrites.cjs');
+const { globToRegExp, readText } = require('../lib/quality/literal-ratchet.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { parseMap, planSplit, rowsOfRange } = require('../lib/modules/path-moves.cjs');
+const {
+	bareMentions,
+	emptied,
+	rewriteFile,
+	rootedPatterns
+} = require('../lib/modules/path-rewrites.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const posix = path.posix;

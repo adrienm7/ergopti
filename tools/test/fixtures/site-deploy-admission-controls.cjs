@@ -4,7 +4,7 @@
 'use strict';
 const { API_PAGE_SIZE } = require('../../ci/runner/github-api-page.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
 const subject = require('../../ci/release/site-deploy-admission.cjs');

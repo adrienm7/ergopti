@@ -26,10 +26,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { addressedWords } = require('../lib/french-voice.cjs');
+const { addressedWords } = require('../lib/text/french-voice.cjs');
 const { pathToFileURL } = require('node:url');
 
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const tokensGenerator = require('../codegen/site/codegen-site-tokens.cjs');
 

@@ -68,7 +68,7 @@ no file. Input must be valid UTF-8.
 `export-xkb` also requires Lua 5.4 on `PATH`. It creates a new directory containing
 `<name>.xkb`, `<name>.XCompose`, `xkb_types.txt` and `export.json`, and prints the
 same report. The reusable `exportXkb(document)` API in
-`tools/lib/layout-source-xkb.cjs` returns a file map and report without filesystem
+`tools/lib/layouts/layout-source-xkb.cjs` returns a file map and report without filesystem
 publication. It passes explicit input and assets to the shared Lua converter;
 it does not invoke the regeneration script or depend on the working directory.
 Compilation and admission finish before any output directory is created. A later
@@ -121,7 +121,7 @@ dll_name = "kbdlocal"
 ```
 
 It creates `<dll_name>.klc` (UTF-16LE with BOM and CRLF) and `export.json` in a
-new directory. `exportKlc(document)` in `tools/lib/layout-source-klc.cjs` returns
+new directory. `exportKlc(document)` in `tools/lib/layouts/layout-source-klc.cjs` returns
 the bytes/report without writing. The existing Windows generator owns every
 character row, Caps Lock flag, dead-key transition, ligature and native key name.
 Its current limits are four UTF-16 units per ligature, one UTF-16 unit per dead

@@ -568,7 +568,7 @@ app folder; read the generated helpers.
 
 Decided by the maintainer on 2026-12-16 with the entry above: each driver's
 legacy folder migration moves every former folder name
-(`tools/lib/products.cjs` `formerFolders`, generated as
+(`tools/lib/product/products.cjs` `formerFolders`, generated as
 `migration.former_macos`, `former_linux` and `AppDirsMigrationFormerFolderNames`),
 newest first, in every place the application keeps a folder, so a name two
 old folders hold keeps the newer data and the older entry goes to
@@ -670,7 +670,7 @@ AutoHotkey (`windows/core/i18n/engine/product_names.ahk`), the web pages
 (`_shared/ui/i18n.js`, after `_generated/identifiers.js`), the Swift launcher,
 App Cloner's Python and AppleScript, Encryptor's AppleScript (through
 `ergopti_product_fill` of `identifiers.sh`) and the Node codegens
-(`tools/lib/products.cjs` `fillCatalogue`). Window titles and dialogs built in
+(`tools/lib/product/products.cjs` `fillCatalogue`). Window titles and dialogs built in
 code read the generated names (`Identifiers.ProductNames`,
 `identifiers.product_names`). `tools/test/test-i18n-product-placeholders.cjs`
 refuses a typed name in a locale, an unknown placeholder, a reader that does
@@ -3699,7 +3699,7 @@ driver-only key or a default the drivers disagree on is written
 `platform.<driver>.<key>`, and each driver's table order is
 `[platform.<driver>] sections`. The `{windows,macos,linux}/_generated/config_template.toml`
 files stay committed as byte-exact projections
-(`tools/lib/config-template-projection.cjs`, proved by
+(`tools/lib/features/config-template-projection.cjs`, proved by
 `test-config-template-shared.cjs`) because the .deb/.rpm, the macOS .app and
 the AHK smoke test ship or seed them. No driver reads a template at run time:
 the effective defaults come from the features manifest. Change them only
@@ -4945,7 +4945,7 @@ the date checked, what they do better, what we took (branch or commit) and the d
 `manifest/competitors.schema.json`. A product spanning modules keeps its shared facts (platforms, licence, price,
 links) in one owner entry; the others reference it with `product_ref`. Each README's Competitors section is generated
 from the file (`npm run gen:competitors-readme`), the site comparison tables read the files through
-`tools/lib/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
+`tools/lib/site/competitors/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
 diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
 add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.
 
@@ -5112,7 +5112,7 @@ page. The code reference and the changelogs of the package pages stay in English
 are not concerned. The privacy, contact and licences pages keep « vous », on purpose: where a page speaks of a person's
 rights, naming that person is clearer. Action: write a French text of the site by
 [TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
-word per idea; `tools/lib/french-voice.cjs` is the check.
+word per idea; `tools/lib/text/french-voice.cjs` is the check.
 
 ## A key can do something else on one keyboard, not on Windows (2026-12-23)
 

@@ -189,7 +189,7 @@ function catalogue(entries, results, status = 'ship') {
 		files,
 		roots: [LANGUAGES, CODE],
 		modules: {
-			'../../lib/derived-cache.cjs': {
+			'../../lib/host/derived-cache.cjs': {
 				derived: (name, inputs) => results[JSON.parse(inputs[1]).id]
 			},
 			'../../build/build-site-static.cjs': { publicUrl: (file) => `public:${file}` }

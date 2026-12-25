@@ -22,7 +22,7 @@ const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 const script = repoPaths.abs('video', 'src', 'common', 'scripts', 'prepare.mjs');
 const output = repoPaths.abs('video', '_generated', 'driver-data.json');

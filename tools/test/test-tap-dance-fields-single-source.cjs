@@ -27,7 +27,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { REPO_ROOT, shared, sharedRel } = require('../lib/paths.cjs');
-const { SPEC_FILE, load } = require('../lib/tap-dance-fields.cjs');
+const { SPEC_FILE, load } = require('../lib/features/tap-dance-fields.cjs');
 const { generate } = require('../codegen/actions/codegen-tap-dance-schema.cjs');
 const { abs, expand } = require('#paths');
 

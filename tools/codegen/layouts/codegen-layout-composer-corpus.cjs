@@ -22,7 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const { shared } = require('../../lib/paths.cjs');
-const { loadComposer } = require('../../lib/layout-composer.cjs');
+const { loadComposer } = require('../../lib/layouts/layout-composer.cjs');
 
 const CORPUS_DIR = shared('tests', 'corpus', 'layouts', 'composer');
 const DECLARATION_PATH = path.join(CORPUS_DIR, 'composition.json');

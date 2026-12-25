@@ -19,7 +19,7 @@ import sys
 import tempfile
 import types
 
-LEGACY_SHA = "7e518faa752e71dce07575b61c91306bf208ff8e9931c4962aeb99eeca8c6a64"
+LEGACY_SHA = "3dd868b443ddf28506b9668e6c472c2fc3234bb188600b4fe001ae268867dac7"
 BUNDLE_BUILDER = "tools/build/build_static_bundle.py"
 BUNDLE_MANIFEST = "tools/build/windows_bundle_manifest.json"
 WIN = "apps/ergoptia/src/windows/"
@@ -48,7 +48,7 @@ BUILD_INPUTS = {
     BUNDLE_MANIFEST,
     "tools/build/build-features-manifest.js",
     "tools/lib/paths.cjs",
-    "tools/lib/configuration-scopes.cjs",
+    "tools/lib/features/configuration-scopes.cjs",
     "tools/build/build_windows_nav_owner.ps1",
     "tools/build/build_windows_network_pac.ps1",
     "tools/build/prepare_network_pac_sources.py",

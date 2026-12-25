@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 const ROOT = path.resolve(__dirname, '../../..');
 const SOURCE = repoPaths.rel('lab.ui', 'apps.manifest.json');
 const LUA_OUTPUT = 'apps/ergoptia/src/_shared/core/ui/engine/window_titles.lua';

@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const { shared } = require('../lib/paths.cjs');
 
 const SOURCE = shared('core', 'text', 'data', 'identifiers.json');
-const MODULE = require.resolve('../lib/identifiers.cjs');
+const MODULE = require.resolve('../lib/product/identifiers.cjs');
 const real = fs.readFileSync;
 const load = (planted) => {
 	delete require.cache[MODULE];

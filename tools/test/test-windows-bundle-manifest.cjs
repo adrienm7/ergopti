@@ -40,7 +40,7 @@ const crypto = require('node:crypto');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { scriptTokens } = require('../lib/script-source.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { indexArcs, quotedPaths } = require('./lib/bundle-paths.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -506,7 +506,7 @@ if (appIds[0] !== appIds[1] || !DRIVER_REL.startsWith(`${repoPaths.ids[appIds[0]
 // below instead of passing silently.
 const registryFolder = JSON.parse(read(LAYOUT_DEFAULTS_REL)).registry.folder;
 // What the index says of a layout the app downloads is no read of the bundle.
-const isDownloadOnly = require('../lib/download-only-layouts.cjs').filesOf(registryFolder);
+const isDownloadOnly = require('../lib/layouts/download-only-layouts.cjs').filesOf(registryFolder);
 NEVER_RUNTIME.push(['the file of a download-only layout', isDownloadOnly]);
 const UNIVERSE_PREFIXES = [
 	SHARED_REL,

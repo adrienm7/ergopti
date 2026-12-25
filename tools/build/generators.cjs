@@ -39,8 +39,8 @@ const { expand } = require('../lib/repo-paths.cjs');
 const workflowPathFilters = require('../codegen/repository/codegen-workflow-path-filters.cjs');
 const remoteMirrors = require('./build-remote-mirrors.cjs');
 const moduleMounts = require('./build-module-mounts.cjs');
-const { readSource: readScopeSource } = require('../lib/commit-scopes.cjs');
-const products = require('../lib/products.cjs');
+const { readSource: readScopeSource } = require('../lib/modules/commit-scopes.cjs');
+const products = require('../lib/product/products.cjs');
 const { WEB_GENERATORS } = require('./web-generators.cjs');
 const { HOTSTRING_GENERATORS } = require('./hotstring-generators.cjs');
 const { SHORTCUT_GENERATORS } = require('./shortcut-generators.cjs');
@@ -606,7 +606,7 @@ const GENERATORS = [
 			'{analyzer}/src/common/analysis_engine.js',
 			'{i18n}/data/locales/en.json',
 			'{tools}/codegen/site/codegen-site-layout-metrics.cjs',
-			'{tools.lib}/site-analyzer-data.cjs'
+			'{tools.lib}/site/site-analyzer-data.cjs'
 		],
 		outputs: ['{site}/content/data/_generated/layout_metrics.json']
 	},
@@ -623,16 +623,16 @@ const GENERATORS = [
 			'{editor}/src/common/layout_composer/reference_layouts.js',
 			'{analyzer}/catalog/common/layout_library.json',
 			'{tools}/codegen/site/codegen-site-data-keys.cjs',
-			'{tools.lib}/hand-use.cjs',
-			'{tools.lib}/key-use.cjs',
-			'{tools.lib}/layout-ranks.cjs',
-			'{tools.lib}/letter-chance.cjs',
-			'{tools.lib}/letter-places.cjs',
-			'{tools.lib}/site-keyboard-facts.cjs',
-			'{tools.lib}/site-layout-facts.cjs',
-			'{tools.lib}/site-reader-facts.cjs',
-			'{tools.lib}/text-use.cjs',
-			'{tools.lib}/site-analyzer-data.cjs'
+			'{tools.lib}/layouts/analysis/hand-use.cjs',
+			'{tools.lib}/layouts/analysis/key-use.cjs',
+			'{tools.lib}/layouts/analysis/layout-ranks.cjs',
+			'{tools.lib}/layouts/analysis/letter-chance.cjs',
+			'{tools.lib}/layouts/analysis/letter-places.cjs',
+			'{tools.lib}/site/site-keyboard-facts.cjs',
+			'{tools.lib}/site/site-layout-facts.cjs',
+			'{tools.lib}/site/site-reader-facts.cjs',
+			'{tools.lib}/layouts/analysis/text-use.cjs',
+			'{tools.lib}/site/site-analyzer-data.cjs'
 		],
 		outputs: ['{site}/content/data/_generated/data_keys.json']
 	},

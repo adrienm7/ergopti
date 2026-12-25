@@ -65,8 +65,8 @@ const pipeline = require('./ci-pipeline.cjs');
 const MacStage = require('./fixtures/macos-stage-source.cjs');
 const MacRoles = require('../ci/verdicts/macos-stage-roles.cjs');
 // Throws without bash: this test must fail, never skip, without it.
-const { bashExecutable } = require('../lib/git-bash.cjs');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PREFLIGHT = 'Refuse to publish an incomplete or already-taken release';
@@ -95,7 +95,7 @@ const MANAGED_PUBLICATION_ASSETS = [
 const MANAGED_PUBLICATION_SOURCES = [
 	// The publication owners name the release host and the bundle through the
 	// shared identifiers and the repository through the updater defaults.
-	'tools/lib/identifiers.cjs',
+	'tools/lib/product/identifiers.cjs',
 	'tools/lib/paths.cjs',
 	...MANIFEST_DEPENDENCIES,
 	// The Python owners read their repository paths from the generated projection.
@@ -274,7 +274,7 @@ function repository(name, branch) {
 		require('../lib/repo-paths.cjs').rel('tools.ci', 'runner/github-api-read.cjs'),
 		'tools/build/macos-release-publication.cjs',
 		'tools/build/macos-release-archives.cjs',
-		'tools/lib/owned-descriptor-read.cjs',
+		'tools/lib/host/owned-descriptor-read.cjs',
 		'tools/lib/paths.cjs',
 		...MANIFEST_DEPENDENCIES,
 		repoPaths.rel('updater', 'data/defaults.json'),

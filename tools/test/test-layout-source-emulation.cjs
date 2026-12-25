@@ -20,8 +20,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
-const { targetReport } = require('../lib/layout-source-report.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
+const { targetReport } = require('../lib/layouts/layout-source-report.cjs');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 const Source = loadLayoutSource();

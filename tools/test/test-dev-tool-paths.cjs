@@ -65,7 +65,7 @@ const OVERRIDE_JOIN_RE =
 const PUBLIC_JOIN_RE =
 	/['"]ergoptia['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*app\.ahk\s*\)/;
 const IDENTIFIERS_IMPORT_RE =
-	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/\.\.\/lib\/identifiers\.cjs'\);/;
+	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/\.\.\/lib\/product\/identifiers\.cjs'\);/;
 const identifiers = JSON.parse(
 	fs.readFileSync(
 		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
@@ -104,7 +104,7 @@ if (
 ) {
 	errors.push(
 		`sync-private-ahk.js: public file must be apps/ergoptia/src/windows/${identifiers.app.ahk}, ` +
-			'named through app.ahk of tools/lib/identifiers.cjs.'
+			'named through app.ahk of tools/lib/product/identifiers.cjs.'
 	);
 }
 

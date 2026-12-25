@@ -3095,7 +3095,7 @@ console.log(
 			'PATH="$FAKE:$PATH"; ';
 		const spawnFake = (command, args, failures) =>
 			require('node:child_process').spawnSync(
-				require('../lib/git-bash.cjs').bashExecutable(),
+				require('../lib/host/git-bash.cjs').bashExecutable(),
 				['--noprofile', '--norc', '-c', fakeFirst + command, ...args],
 				{
 					encoding: 'utf8',

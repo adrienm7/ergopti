@@ -16,7 +16,7 @@
  * FEATURES & RATIONALE:
  * 1. One answer for availability: whether an action, a modifier, a parameter
  *    or an input kind exists on an OS is asked of the reference loader
- *    (tools/lib/keymap-layers.cjs) with a one-binding probe file, so the page
+ *    (tools/lib/layouts/keymap-layers.cjs) with a one-binding probe file, so the page
  *    offers exactly what the drivers' loaders accept and states the vocabulary's
  *    reason for what they refuse.
  * 2. Classic script: `_shared/ui/*` pages load plain `<script src>` tags, and
@@ -37,11 +37,15 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 const TOML = require('smol-toml');
 const { shared, sharedRel } = require('../../lib/paths.cjs');
-const { loadContext, loadLayers, RECOMMENDED_PATH } = require('../../lib/keymap-layers.cjs');
-const KeyboardForms = require('../../lib/keyboard-forms.cjs');
+const {
+	loadContext,
+	loadLayers,
+	RECOMMENDED_PATH
+} = require('../../lib/layouts/keymap-layers.cjs');
+const KeyboardForms = require('../../lib/layouts/keyboard-forms.cjs');
 
 const OUT_PATH = repoPaths.abs('editor', '_generated', 'layer_editor', 'layer_data.js');
 const TAP_HOLD_DEFAULTS_PATH = shared('tap_hold', 'data', 'defaults.toml');

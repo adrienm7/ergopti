@@ -14,7 +14,7 @@
  * on a page is typed a second time.
  *
  * FEATURES & RATIONALE:
- * 1. One source each: the module registry ({tools.lib}/modules.cjs), the feature
+ * 1. One source each: the module registry ({tools.lib}/modules/modules.cjs), the feature
  *    model (build-features-manifest.js), the action inventory
  *    (codegen-feature-inventory.cjs), the hotstring catalogue the Comparer
  *    reads, the layout index and manifest/products.json. English labels come
@@ -38,14 +38,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { writeOrCheck } = require('../../lib/generated-file.cjs');
-const products = require('../../lib/products.cjs');
-const competitors = require('../../lib/competitors.cjs');
-const { siteOurs, siteProducts } = require('../../lib/competitors-site.cjs');
-const translation = require('../../lib/competitors-translation.cjs');
-const { translatedReadme } = require('../../lib/readme-translation.cjs');
-const { loadModules } = require('../../lib/modules.cjs');
-const { gitPaths } = require('../../lib/git-paths.cjs');
+const { writeOrCheck } = require('../../lib/host/generated-file.cjs');
+const products = require('../../lib/product/products.cjs');
+const competitors = require('../../lib/site/competitors/competitors.cjs');
+const { siteOurs, siteProducts } = require('../../lib/site/competitors/competitors-site.cjs');
+const translation = require('../../lib/site/competitors/competitors-translation.cjs');
+const { translatedReadme } = require('../../lib/modules/readme-translation.cjs');
+const { loadModules } = require('../../lib/modules/modules.cjs');
+const { gitPaths } = require('../../lib/host/git-paths.cjs');
 const { loadInventory } = require('../../test/lib/js-feature-inventory.cjs');
 const { loadFeatureModel } = require('../../build/build-features-manifest.js');
 const {
@@ -53,9 +53,9 @@ const {
 	readSources,
 	withSectionReasons
 } = require('../settings/codegen-feature-inventory.cjs');
-const extract = require('../../lib/site-content.cjs');
-const { jsApi } = require('../../lib/site-js-api.cjs');
-const { hotstrings, layouts } = require('../../lib/site-analyzer-data.cjs');
+const extract = require('../../lib/site/site-content.cjs');
+const { jsApi } = require('../../lib/site/site-js-api.cjs');
+const { hotstrings, layouts } = require('../../lib/site/site-analyzer-data.cjs');
 const platformParity = require('../settings/codegen-platform-parity.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

@@ -26,8 +26,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const modules = require('../../lib/modules.cjs');
-const graphLib = require('../../lib/module-graph.cjs');
+const modules = require('../../lib/modules/modules.cjs');
+const graphLib = require('../../lib/modules/module-graph.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

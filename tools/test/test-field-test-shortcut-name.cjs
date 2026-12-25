@@ -23,8 +23,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const products = require('../lib/product/products.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SELF = path.relative(ROOT, __filename).split(path.sep).join('/');

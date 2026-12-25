@@ -275,8 +275,8 @@ test('three arguments starting with an option name are a render', (t) => {
 // ===== Load-time values =====
 
 test('no rename writes no file', (t) => {
-	const products = require(path.join(TOOLS, 'lib', 'products.cjs'));
-	const entry = require.cache[path.join(TOOLS, 'lib', 'products.cjs')];
+	const products = require(path.join(TOOLS, 'lib', 'product/products.cjs'));
+	const entry = require.cache[path.join(TOOLS, 'lib', 'product/products.cjs')];
 	const app = products.manifest.products.app;
 	const withFormer = (former) => {
 		entry.exports = {
@@ -299,8 +299,8 @@ test('no rename writes no file', (t) => {
 	assert.equal(none.writeCaskRenames(tap), null);
 	assert.deepEqual(fs.readdirSync(tap), []);
 	const preload = `
-		const products = require(${JSON.stringify(path.join(TOOLS, 'lib', 'products.cjs'))});
-		require.cache[${JSON.stringify(path.join(TOOLS, 'lib', 'products.cjs'))}].exports = {
+		const products = require(${JSON.stringify(path.join(TOOLS, 'lib', 'product/products.cjs'))});
+		require.cache[${JSON.stringify(path.join(TOOLS, 'lib', 'product/products.cjs'))}].exports = {
 			...products,
 			manifest: { products: { app: { ...products.manifest.products.app, former: [] } } }
 		};`;

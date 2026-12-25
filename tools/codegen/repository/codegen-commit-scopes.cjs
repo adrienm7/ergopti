@@ -27,7 +27,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { deriveScopes } = require('../../lib/commit-scopes.cjs');
+const { deriveScopes } = require('../../lib/modules/commit-scopes.cjs');
 
 /** The projections, repository-relative. */
 const OUTPUTS = Object.freeze({

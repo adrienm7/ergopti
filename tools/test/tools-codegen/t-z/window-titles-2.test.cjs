@@ -24,7 +24,7 @@ test('requiring the generator writes nothing', (t) => {
 		copy: [
 			`${repoPath('{tools.codegen}')}/menu/codegen-window-titles.cjs`,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-			`${repoPath('{tools.lib}')}/products.cjs`,
+			`${repoPath('{tools.lib}')}/product/products.cjs`,
 			'manifest/paths.json',
 			'manifest/products.json'
 		],

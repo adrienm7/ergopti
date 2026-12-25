@@ -27,8 +27,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const modules = require('../lib/modules.cjs');
-const readme = require('../lib/module-readme.cjs');
+const modules = require('../lib/modules/modules.cjs');
+const readme = require('../lib/modules/module-readme.cjs');
 
 /** Kept in empty folders, since Git tracks no empty folder. */
 const KEEP = '.gitkeep';

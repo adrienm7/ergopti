@@ -211,10 +211,10 @@ function repository() {
 	return {
 		copy: [
 			SCRIPT,
-			`${repoPath('{tools.lib}')}/modules.cjs`,
-			`${repoPath('{tools.lib}')}/module-graph.cjs`,
+			`${repoPath('{tools.lib}')}/modules/modules.cjs`,
+			`${repoPath('{tools.lib}')}/modules/module-graph.cjs`,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-			`${repoPath('{tools.lib}')}/git-paths.cjs`,
+			`${repoPath('{tools.lib}')}/host/git-paths.cjs`,
 			'manifest/paths.json',
 			'manifest/module.schema.json'
 		],

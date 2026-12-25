@@ -32,14 +32,14 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
 // The command and its systemd unit bear the application's name.
-const COMMAND = require('../lib/products.cjs').name('app', 'slug');
+const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawn, spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 const { runChecks } = require('./lib/concurrent-checks.cjs');
 

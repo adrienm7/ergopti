@@ -34,7 +34,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { abs } = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 const BUILD = path.join(path.dirname(__dirname), 'build');
 const LINEAGE = path.join(BUILD, 'core_sdk/source/src/share/OwnedRuntimeMaintenanceLineage.hpp');

@@ -4870,61 +4870,61 @@
 		"tools/layout-source.cjs": {
 			"app": 2
 		},
-		"tools/lib/behavior-capabilities.cjs": {
+		"tools/lib/features/behavior-capabilities.cjs": {
 			"app": 1
 		},
-		"tools/lib/codegen-startup-tray.cjs": {
+		"tools/lib/menu/codegen-startup-tray.cjs": {
 			"app": 2
 		},
-		"tools/lib/config-key-source-view.cjs": {
+		"tools/lib/drivers/config-key-source-view.cjs": {
 			"app": 3
 		},
-		"tools/lib/config-template-projection.cjs": {
+		"tools/lib/features/config-template-projection.cjs": {
 			"app": 1
 		},
-		"tools/lib/configuration-scopes.cjs": {
+		"tools/lib/features/configuration-scopes.cjs": {
 			"app": 1
 		},
-		"tools/lib/driver-roots.cjs": {
+		"tools/lib/drivers/driver-roots.cjs": {
 			"app": 3
 		},
-		"tools/lib/driver-source-owner.cjs": {
+		"tools/lib/drivers/driver-source-owner.cjs": {
 			"app": 1
 		},
-		"tools/lib/linux-menu-parts.cjs": {
+		"tools/lib/menu/linux-menu-parts.cjs": {
 			"app": 1
 		},
-		"tools/lib/log-vocabulary-scan.cjs": {
+		"tools/lib/drivers/log-vocabulary-scan.cjs": {
 			"app": 1
 		},
-		"tools/lib/lua-manifest-view.cjs": {
+		"tools/lib/features/lua-manifest-view.cjs": {
 			"app": 1
 		},
-		"tools/lib/manifest-label-keys.cjs": {
+		"tools/lib/menu/manifest-label-keys.cjs": {
 			"app": 2
 		},
-		"tools/lib/menu-native-llm-parent-binding.cjs": {
+		"tools/lib/menu/menu-native-llm-parent-binding.cjs": {
 			"app": 1
 		},
-		"tools/lib/menu-native-personal-info-binding.cjs": {
+		"tools/lib/menu/menu-native-personal-info-binding.cjs": {
 			"app": 1
 		},
-		"tools/lib/menu-native-startup-binding.cjs": {
+		"tools/lib/menu/menu-native-startup-binding.cjs": {
 			"app": 2
 		},
-		"tools/lib/menu-parent-source-gate.cjs": {
+		"tools/lib/menu/menu-parent-source-gate.cjs": {
 			"app": 1
 		},
-		"tools/lib/owned-runtimes.cjs": {
+		"tools/lib/product/owned-runtimes.cjs": {
 			"app": 1
 		},
-		"tools/lib/platform-parity.cjs": {
+		"tools/lib/features/platform-parity.cjs": {
 			"app": 4
 		},
 		"tools/lib/repo-paths.cjs": {
 			"app": 1
 		},
-		"tools/lib/shell-identifiers.cjs": {
+		"tools/lib/product/shell-identifiers.cjs": {
 			"app": 1
 		},
 		"tools/lint/audit-gui-titles.cjs": {

@@ -34,7 +34,7 @@
 const fs = require('fs');
 const { shared } = require('../../lib/paths.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 const SOURCE = repoPaths.abs('hotstrings.catalog', 'common', 'import_sources.json');
 const OWNER = repoPaths.rel('tools.codegen', 'hotstrings/codegen-hotstring-import-sources.cjs');
@@ -98,7 +98,7 @@ const text = [
 ].join('\n');
 fs.writeFileSync(OUTPUT, text, 'utf8');
 
-const { loadCjsModule } = require('../../lib/load-cjs-module.cjs');
+const { loadCjsModule } = require('../../lib/host/load-cjs-module.cjs');
 const TOML = loadCjsModule(shared('ui', 'vendor', 'smol-toml.js'));
 const tapHold = TOML.parse(
 	fs.readFileSync(shared('tap_hold', 'data', 'defaults.toml'), 'utf8')

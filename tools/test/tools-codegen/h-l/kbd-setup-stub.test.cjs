@@ -38,7 +38,7 @@ function tree({ available = true, defaults } = {}) {
 			'manifest/paths.json'
 		],
 		files: {
-			[`${repoPath('{tools.lib}')}/generator.cjs`]: `'use strict';
+			[`${repoPath('{tools.lib}')}/layouts/generator.cjs`]: `'use strict';
 module.exports = { kbdDll: (name) => {
 	if (name !== 'installer.cjs') throw new Error('unexpected module ' + name);
 	return {

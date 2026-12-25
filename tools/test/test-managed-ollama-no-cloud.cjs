@@ -195,7 +195,7 @@ check('Windows model-only receiving bypasses unrelated component prerequisites',
 						if (name === 'node:fs') return modelFs;
 						if (name === 'node:child_process') return childProcess;
 						assert.notEqual(name, 'yaml', 'model receiving must not require npm packages');
-						if (name === '../lib/python.cjs')
+						if (name === '../lib/host/python.cjs')
 							return {
 								pythonExecutable() {
 									throw new Error('model-only receiving must not enter Python fixtures');

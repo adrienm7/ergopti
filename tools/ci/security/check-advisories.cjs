@@ -26,7 +26,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
-const identifiers = require('../../lib/identifiers.cjs');
+const identifiers = require('../../lib/product/identifiers.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

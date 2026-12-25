@@ -194,7 +194,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const manual = require('../ci/scope/manual-ci-lanes.cjs');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ENTRY = pipeline.ENTRY_REL;
 const COMMON_BOX = '.github/workflows/ci-common.yml';

@@ -6,7 +6,7 @@
 --- The one admission and conversion step behind the Linux XKB and Windows KLC
 --- exports of a layout source: the canonical reading of its .keylayout and the
 --- XKB conversion with every check that refuses a construct before any file is
---- written. The repository tool (tools/lib/layout_source_export.lua, Lua 5.4)
+--- written. The repository tool (tools/lib/layouts/layout_source_export.lua, Lua 5.4)
 --- and the layout editor page (layout_editor/lua_runner.js, fengari) call it
 --- with the same explicit input, so both produce the same bytes.
 ---

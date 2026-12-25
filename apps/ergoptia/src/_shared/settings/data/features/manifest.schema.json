@@ -240,7 +240,7 @@
 				},
 				"family": {
 					"enum": ["feature", "setting"],
-					"description": "A feature changes the keyboard or the behaviour: its default is neutral and its recommended value is the Ergopti setup. A setting says how a feature works once active: its recommended value equals its default. tools/lib/feature-family-rule.cjs holds the rule."
+					"description": "A feature changes the keyboard or the behaviour: its default is neutral and its recommended value is the Ergopti setup. A setting says how a feature works once active: its recommended value equals its default. tools/lib/features/feature-family-rule.cjs holds the rule."
 				},
 				"rule_exception": {
 					"type": "string",

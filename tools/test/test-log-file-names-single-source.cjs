@@ -273,7 +273,8 @@ function assertManagedWindowsRuntimeContract() {
 						if (name === 'smol-toml') return toml;
 						// The generator names the runtime folders from the product manifest,
 						// read only, never written.
-						if (name.endsWith('/lib/products.cjs')) return require('../lib/products.cjs');
+						if (name.endsWith('/product/products.cjs'))
+							return require('../lib/product/products.cjs');
 						// The path helper reads the paths manifest, never the planted tree.
 						if (name.endsWith('/lib/paths.cjs')) return require('../lib/paths.cjs');
 						throw new Error(`Unowned generator dependency ${name}.`);
@@ -369,8 +370,8 @@ function assertManagedWindowsRuntimeContract() {
 		'LPT².txt',
 		'CONIN$',
 		'conout$.txt',
-		require('../lib/products.cjs').name('app', declared.app.folder_name_field),
-		require('../lib/products.cjs').name('app', declared.app.folder_name_field).toUpperCase()
+		require('../lib/product/products.cjs').name('app', declared.app.folder_name_field),
+		require('../lib/product/products.cjs').name('app', declared.app.folder_name_field).toUpperCase()
 	];
 	for (const value of invalid) {
 		const candidate = toml.parse(source);

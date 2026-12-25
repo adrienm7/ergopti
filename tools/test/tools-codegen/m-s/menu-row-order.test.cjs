@@ -30,7 +30,7 @@ function generate(rules, body) {
 				SCRIPT,
 				`${repoPath('{tools.lib}')}/paths.cjs`,
 				`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-				`${repoPath('{tools.lib}')}/text-escape.cjs`,
+				`${repoPath('{tools.lib}')}/text/text-escape.cjs`,
 				'manifest/paths.json'
 			],
 			files: {

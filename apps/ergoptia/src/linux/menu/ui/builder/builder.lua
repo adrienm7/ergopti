@@ -13,7 +13,7 @@
 --- lives in its own ui/menu/menu_<section>.lua, bound here as
 --- `require("ui.menu.menu_<section>").build`, and each part binds the native
 --- dialogs it uses from menu/ui/builder/dialogs.lua and holds its own imports;
---- this file keeps the header, the facade checks and the tray assembly. tools/lib/linux-menu-parts.cjs admits only that
+--- this file keeps the header, the facade checks and the tray assembly. tools/lib/menu/linux-menu-parts.cjs admits only that
 --- wiring for the menu gates.
 ---
 --- Items that depend on features not yet implemented on Linux

@@ -26,7 +26,7 @@ const { createHash } = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { KillOrder } = require('./kill-order.cjs');
 

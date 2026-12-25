@@ -28,7 +28,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');

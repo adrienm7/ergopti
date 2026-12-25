@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const BRAND = /^\s*Ergopti(?:Plus|a)?\b/;
 const MANIFEST = 'apps/ergoptia/src/_shared/ui/apps.manifest.json';

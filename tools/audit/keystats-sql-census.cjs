@@ -30,7 +30,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');

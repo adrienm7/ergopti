@@ -32,8 +32,8 @@ const path = require('node:path');
 const Census = require('./census.cjs');
 const Rules = require('./rules.cjs');
 const Edits = require('./edits.cjs');
-const { stripComments } = require('../../lib/script-source.cjs');
-const { escapeRegExp, escapeRegExpLiteral } = require('../../lib/text-escape.cjs');
+const { stripComments } = require('../../lib/drivers/script-source.cjs');
+const { escapeRegExp, escapeRegExpLiteral } = require('../../lib/text/text-escape.cjs');
 
 // A feature's sub-folders: a one-file sub-folder folds into the feature and
 // its file keeps its own name (clipboard/engine/x.lua → clipboard/x.lua).

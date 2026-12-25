@@ -67,7 +67,7 @@
 #                               setup (which may leave it off). "setting" says
 #                               how a feature works once active: its recommended
 #                               value equals its default (decision of
-#                               2026-11-02). tools/lib/feature-family-rule.cjs
+#                               2026-11-02). tools/lib/features/feature-family-rule.cjs
 #                               holds the rule; the generator and
 #                               tools/test/test-feature-family-rule.cjs apply it.
 #       rule_exception          Required on a row its family's rule would refuse,

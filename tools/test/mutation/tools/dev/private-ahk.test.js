@@ -142,7 +142,7 @@ function sync(files, offset = 60) {
 				module: {
 					createRequire: (url) => (id) => {
 						assert.match(url, /sync-private-ahk\.js$/);
-						assert.equal(id, '../../lib/identifiers.cjs');
+						assert.equal(id, '../../lib/product/identifiers.cjs');
 						return { app: { ahk: 'Main.ahk' } };
 					}
 				}

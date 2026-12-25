@@ -28,9 +28,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { loadModules } = require('../lib/modules.cjs');
-const { readExample } = require('../lib/package-example.cjs');
-const Links = require('../lib/package-links.cjs');
+const { loadModules } = require('../lib/modules/modules.cjs');
+const { readExample } = require('../lib/modules/package-example.cjs');
+const Links = require('../lib/modules/package-links.cjs');
 const Packer = require('../ci/publishing/pack-package.cjs');
 const LEDGER = require('../ci/publishing/package-tarballs.json').packages;
 

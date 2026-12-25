@@ -24,8 +24,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { pythonExecutable } = require('../lib/python.cjs');
-const { readExample } = require('../lib/package-example.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
+const { readExample } = require('../lib/modules/package-example.cjs');
 const { stagePython } = require('../ci/publishing/pack-python.cjs');
 
 const MODULE = repoPaths.abs('generator');

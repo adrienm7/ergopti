@@ -16,8 +16,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const labels = require('../lib/manifest-label-keys.cjs');
-const site = require('../lib/site-analyzer-data.cjs');
+const labels = require('../lib/menu/manifest-label-keys.cjs');
+const site = require('../lib/site/site-analyzer-data.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 // ==============================

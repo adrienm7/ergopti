@@ -29,11 +29,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const { OUTPUTS } = require('../codegen/repository/codegen-repo-paths.cjs');
 
 const { execFileSync } = require('node:child_process');
-const { globToRegExp } = require('../lib/literal-ratchet.cjs');
+const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
 const { GENERATORS } = require('../build/generators.cjs');
 const { mountList, mountFiles, writeMounts } = require('../build/build-module-mounts.cjs');
 const CODEGEN = repoPaths.rel('tools.codegen', 'repository/codegen-repo-paths.cjs');

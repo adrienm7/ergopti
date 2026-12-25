@@ -16,8 +16,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 const {
 	resolvePython,
 	resolvePythonForBash,

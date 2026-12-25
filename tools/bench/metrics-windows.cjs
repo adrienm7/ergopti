@@ -32,7 +32,7 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 
-const { cliOption: option } = require('../lib/cli-option.cjs');
+const { cliOption: option } = require('../lib/host/cli-option.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

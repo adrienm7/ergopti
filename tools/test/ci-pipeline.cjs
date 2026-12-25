@@ -52,7 +52,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { deepFreeze, memoizeBySource } = require('../lib/script-source.cjs');
+const { deepFreeze, memoizeBySource } = require('../lib/drivers/script-source.cjs');
 const { WORKFLOWS: CALLED_BESIDE } = require('./lib/ci-beside-jobs.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

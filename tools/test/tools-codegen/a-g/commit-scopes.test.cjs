@@ -68,7 +68,7 @@ test('the outputs are the three editor files', () => {
 
 function tree(t, files = {}) {
 	return makeTree(t, [SCRIPT, `${repoPath('{tools.lib}')}/repo-paths.cjs`], {
-		[`${repoPath('{tools.lib}')}/commit-scopes.cjs`]: `exports.deriveScopes = () => (${JSON.stringify(LIST)});\n`,
+		[`${repoPath('{tools.lib}')}/modules/commit-scopes.cjs`]: `exports.deriveScopes = () => (${JSON.stringify(LIST)});\n`,
 		...files
 	});
 }

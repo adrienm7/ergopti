@@ -32,7 +32,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests');

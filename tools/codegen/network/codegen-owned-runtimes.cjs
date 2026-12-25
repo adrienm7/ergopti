@@ -9,7 +9,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. Text splice: the document's prose stays hand-written; only the regions
- *    between its GENERATED markers are replaced (tools/lib/owned-runtimes.cjs).
+ *    between its GENERATED markers are replaced (tools/lib/product/owned-runtimes.cjs).
  * 2. `--check` compares instead of writing, for a gate that must not edit.
  *
  * USAGE:  node tools/codegen/network/codegen-owned-runtimes.cjs [--check]
@@ -20,7 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const Registry = require('../../lib/owned-runtimes.cjs');
+const Registry = require('../../lib/product/owned-runtimes.cjs');
 
 const relative = path.relative(process.cwd(), Registry.DOC_PATH);
 const { current, next } = Registry.generate();

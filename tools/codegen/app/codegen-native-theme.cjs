@@ -25,7 +25,7 @@
 const fs = require('fs');
 const toml = require('smol-toml');
 const { shared } = require('../../lib/paths.cjs');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 
 const SOURCE = shared('core', 'ui', 'data', 'native_theme.toml');
 const TARGET = shared('core', 'ui', 'engine', 'native_theme_data.lua');

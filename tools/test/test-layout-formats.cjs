@@ -88,8 +88,8 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -97,7 +97,7 @@ const vm = require('vm');
 const { parse: parseToml } = require('smol-toml');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
 
 const UI = shared('ui');
 const KALAMINE_DIR = repoPaths.abs('layouts.kalamine', '1dk');

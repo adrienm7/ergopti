@@ -70,8 +70,8 @@ category = "star"
 const COPIES = [
 	SCRIPT,
 	`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-	`${repoPath('{tools.lib}')}/generated-outputs.cjs`,
-	`${repoPath('{tools.lib}')}/hotstring-catalogue.cjs`
+	`${repoPath('{tools.lib}')}/host/generated-outputs.cjs`,
+	`${repoPath('{tools.lib}')}/hotstrings/hotstring-catalogue.cjs`
 ];
 
 function tree(t, edit = () => {}) {

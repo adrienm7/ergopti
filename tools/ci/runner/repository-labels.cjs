@@ -28,7 +28,7 @@
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { loadModules } = require('../../lib/modules.cjs');
+const { loadModules } = require('../../lib/modules/modules.cjs');
 
 const LABELS_FILE = repoPaths.abs('github', 'labels.json');
 /** The heading GitHub writes above the answer of a form's Module dropdown. */

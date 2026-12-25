@@ -117,7 +117,7 @@ key from the full `KEY` value, never from a section prefix plus a leaf.
 closed enums in `_shared/core/logger/data/vocabulary.json`, projected into
 `_shared/core/ports/contracts.json` by `codegen-contracts-json.cjs`.
 `test-logger-scalars-single-source.cjs` scans every driver with
-`tools/lib/log-vocabulary-scan.cjs` and fails on an unknown value; prose or
+`tools/lib/drivers/log-vocabulary-scan.cjs` and fails on an unknown value; prose or
 runtime-built reasons and phases are held to a shrinking per-file baseline in
 `tools/lint/baselines/log-vocabulary-free-form-baseline.json`. Reuse an existing value
 and put detail in the message; adding a value is a deliberate vocabulary edit.
@@ -434,7 +434,7 @@ drivers read. A driver supplies the DATA of a named `list` provider and the
 handlers of declared commands, never a row of its own: the `dynamic` type,
 which handed a row back to platform code, is refused by the compiler. Action:
 add, remove or rename a row in `menu.toml`; read paths through
-`tools/lib/paths.cjs` (`MENU_SOURCE_REL`) or `tools/lib/menu-source.cjs`.
+`tools/lib/paths.cjs` (`MENU_SOURCE_REL`) or `tools/lib/menu/menu-source.cjs`.
 `test-menu-manifest.cjs` refuses a `[menu]` table in the feature manifest.
 
 ### project-feature-requirements-are-derived-from-generator-inputs
@@ -563,7 +563,7 @@ never a shortcut row or a dedicated shortcut setting;
 ### project-script-chords-are-active-by-default
 
 An empty configuration alters no input: every `family = "feature"` manifest row
-defaults to off (`tools/lib/feature-family-rule.cjs`). The one exception is the
+defaults to off (`tools/lib/features/feature-family-rule.cjs`). The one exception is the
 script-management chords. The maintainer decided on 2026-09-30 that they are no
 typing feature, since they pause, reload, quit and edit the driver. Such an
 entry carries `active_by_default = true`, its `rule_exception` and a default

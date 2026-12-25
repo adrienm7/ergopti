@@ -14,7 +14,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
+const { name: productName } = require('../../../lib/product/products.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { makeTree } = require('./script-tree-site.cjs');
@@ -41,22 +41,22 @@ const head = (file) =>
 
 /** The body of each stub; `head` goes before it. */
 const BODIES = {
-	[`${repoPath('{tools.lib}')}/competitors.cjs`]:
+	[`${repoPath('{tools.lib}')}/site/competitors/competitors.cjs`]:
 		'exports.loadCompetitors = () => F.competitors;\n' +
 		'exports.products = (files) => new Map(files.map((f) => [f.dir, f.dir]));\n',
-	[`${repoPath('{tools.lib}')}/competitors-site.cjs`]:
+	[`${repoPath('{tools.lib}')}/site/competitors/competitors-site.cjs`]:
 		'exports.siteProducts = (files) => files.map((f) => `theirs:${f.dir}`);\n' +
 		'exports.siteOurs = (files) => ({ ours: files.length });\n',
-	[`${repoPath('{tools.lib}')}/competitors-translation.cjs`]:
+	[`${repoPath('{tools.lib}')}/site/competitors/competitors-translation.cjs`]:
 		"exports.LANGUAGES = ['fr', 'de'];\n" +
 		'exports.loadTranslations = () => ({ fr: "textes", de: "Texte" });\n' +
 		'exports.translatedSection = (file, byId, language, text) => ' +
 		'`compared:${file.dir}:${byId.get(file.dir)}:${language}:${text}`;\n',
-	[`${repoPath('{tools.lib}')}/readme-translation.cjs`]:
+	[`${repoPath('{tools.lib}')}/modules/readme-translation.cjs`]:
 		'exports.translatedReadme = (english, text, rel) => ' +
 		'({ description: `${rel}|${text}|${english.of}`, sections: [`own:${rel}`] });\n',
-	[`${repoPath('{tools.lib}')}/modules.cjs`]: 'exports.loadModules = () => F.modules;\n',
-	[`${repoPath('{tools.lib}')}/git-paths.cjs`]: 'exports.gitPaths = () => [...F.tracked];\n',
+	[`${repoPath('{tools.lib}')}/modules/modules.cjs`]: 'exports.loadModules = () => F.modules;\n',
+	[`${repoPath('{tools.lib}')}/host/git-paths.cjs`]: 'exports.gitPaths = () => [...F.tracked];\n',
 	[`${repoPath('{tools.test}')}/lib/js-feature-inventory.cjs`]:
 		'exports.loadInventory = () => ({ checks: F.checks });\n',
 	[`${repoPath('{tools.build}')}/build-features-manifest.js`]:
@@ -67,14 +67,14 @@ const BODIES = {
 		'throw new Error("project: sources not passed whole"); return { actions }; };\n' +
 		'exports.withSectionReasons = (features, sections) => features.map((f) => ' +
 		'sections[f.section] ? { reason_key: sections[f.section], ...f } : f);\n',
-	[`${repoPath('{tools.lib}')}/site-content.cjs`]:
+	[`${repoPath('{tools.lib}')}/site/site-content.cjs`]:
 		'exports.luaApi = (text, rel) => ({ style: "lua", items: [text, rel] });\n' +
 		'exports.readmeParts = (text, rel) => ({ of: rel, text });\n' +
 		'exports.recipes = (dir, read) => [dir, read(`${dir}/README.md`)];\n' +
 		'exports.changelogReleases = (text, rel) => [`${rel}:${text}`];\n',
-	[`${repoPath('{tools.lib}')}/site-js-api.cjs`]:
+	[`${repoPath('{tools.lib}')}/site/site-js-api.cjs`]:
 		'exports.jsApi = (rel, read) => ({ style: "js", items: [rel, read(rel)] });\n',
-	[`${repoPath('{tools.lib}')}/site-analyzer-data.cjs`]:
+	[`${repoPath('{tools.lib}')}/site/site-analyzer-data.cjs`]:
 		'exports.hotstrings = () => F.hotstrings;\nexports.layouts = () => F.layouts;\n',
 	[`${repoPath('{tools.codegen}')}/settings/codegen-platform-parity.cjs`]:
 		'exports.build = () => F.parity;\n'
@@ -345,8 +345,8 @@ function fixture() {
 const COPIES = [
 	SCRIPT,
 	`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-	`${repoPath('{tools.lib}')}/generated-file.cjs`,
-	`${repoPath('{tools.lib}')}/products.cjs`
+	`${repoPath('{tools.lib}')}/host/generated-file.cjs`,
+	`${repoPath('{tools.lib}')}/product/products.cjs`
 ];
 
 /** Builds the tree of a fixture, after an optional edit of it. */

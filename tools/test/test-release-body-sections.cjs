@@ -42,7 +42,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -1167,7 +1167,7 @@ function checkUnsignedQualificationBody(modules) {
 function checkFastBody(modules) {
 	// Asset names from the product manifest, never spelled here: the Windows
 	// and macOS assets still carry the former stem, the Linux ones the current.
-	const products = require('../lib/products.cjs');
+	const products = require('../lib/product/products.cjs');
 	const current = products.name('app', 'asset_stem');
 	const former = products.manifest.products.app.former[0].asset_stem;
 	const [exe, app, deb] = [`${former}.exe`, `${former}.app.zip`, `${current}-linux-amd64.deb`];

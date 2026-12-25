@@ -28,11 +28,11 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 const { parse: parseToml } = require('smol-toml');
 const { shared, sharedRel } = require('../../lib/paths.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const catalogue = require('../../lib/hotstring-catalogue.cjs');
+const catalogue = require('../../lib/hotstrings/hotstring-catalogue.cjs');
 const { LEAF } = require('../../lib/_generated/config_keys.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');

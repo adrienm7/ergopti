@@ -26,7 +26,7 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { pathToFileURL } = require('url');
 const { parse: parseToml } = require('smol-toml');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCRIPTS = repoPaths.abs('video', 'src', 'common', 'scripts');

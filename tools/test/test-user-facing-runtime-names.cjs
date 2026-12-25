@@ -38,7 +38,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const paths = require('#paths');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 const LOCALES = paths.abs('i18n.package', 'locales');
 const MENU_TOML = paths.abs('ergoptia.shared', 'menu', 'data', 'menu.toml');

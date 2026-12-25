@@ -26,7 +26,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const commitScopes = require('../lib/commit-scopes.cjs');
+const commitScopes = require('../lib/modules/commit-scopes.cjs');
 const projections = require('../codegen/repository/codegen-commit-scopes.cjs');
 
 // 1. Derivation on a planted tree.

@@ -61,8 +61,8 @@ function registry({ mirrors = [], scopes = {} } = {}) {
 			},
 			mountOutputs: (pass) => [`mounted/${pass}.txt`]
 		},
-		'../lib/commit-scopes.cjs': { readSource: () => scopes },
-		'../lib/products.cjs': { name: (product, form) => `${product}-${form}` }
+		'../lib/modules/commit-scopes.cjs': { readSource: () => scopes },
+		'../lib/product/products.cjs': { name: (product, form) => `${product}-${form}` }
 	};
 	for (const specifier of Object.keys(LISTS))
 		modules[specifier] = { [LISTS[specifier][1]]: list(specifier) };

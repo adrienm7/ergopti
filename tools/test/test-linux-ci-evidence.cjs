@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 // The app's shared Lua tree and Linux driver, from manifest/paths.json.
 const SHARED_DIR = repoPaths.abs('ergoptia.shared');

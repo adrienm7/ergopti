@@ -44,7 +44,7 @@ const APP_DIRS = path.join(
  */
 function loadAppDirs() {
 	const parsed = parse(fs.readFileSync(APP_DIRS, 'utf8'));
-	const products = require('../../lib/products.cjs');
+	const products = require('../../lib/product/products.cjs');
 	parsed.app.folder_name = products.name('app', parsed.app.folder_name_field);
 	parsed.app.linux_folder_name = products.name('app', parsed.app.xdg_folder_name_field);
 	return parsed;

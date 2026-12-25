@@ -19,7 +19,7 @@
  *   - _shared/layouts/data/keycodes/physical_keys.json (key geometry);
  *   - _shared/layouts/data/keycodes/keyboard_forms.json (the JIS and ABNT boards);
  *   - the registry layouts and the reference QWERTY and AZERTY, read through
- *     the layout composer model (tools/lib/layout-composer.cjs).
+ *     the layout composer model (tools/lib/layouts/layout-composer.cjs).
  *
  * FEATURES & RATIONALE:
  * 1. Classic script: `_shared/ui/*` pages load plain `<script src>` tags and
@@ -44,10 +44,10 @@ const vm = require('vm');
 const { REPO_ROOT, shared, sharedRel } = require('../../lib/paths.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { publicUrl } = require('../../build/build-site-static.cjs');
-const { derived } = require('../../lib/derived-cache.cjs');
-const KeyboardForms = require('../../lib/keyboard-forms.cjs');
-const { TABLE_READER, tableText } = require('../../lib/corpus-table-pack.cjs');
-const { loadComposer, REGISTRY_DIR } = require('../../lib/layout-composer.cjs');
+const { derived } = require('../../lib/host/derived-cache.cjs');
+const KeyboardForms = require('../../lib/layouts/keyboard-forms.cjs');
+const { TABLE_READER, tableText } = require('../../lib/layouts/analysis/corpus-table-pack.cjs');
+const { loadComposer, REGISTRY_DIR } = require('../../lib/layouts/layout-composer.cjs');
 const { parse: parseToml } = require('smol-toml');
 
 const OUT_PATH = repoPaths.abs('analyzer', '_generated', 'analysis_data.js');

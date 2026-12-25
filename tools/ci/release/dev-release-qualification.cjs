@@ -11,7 +11,7 @@ const path = require('node:path');
  * @returns {string} The releases URL, without a trailing slash.
  */
 function releasesUrl() {
-	const { hosts } = require('../../lib/identifiers.cjs');
+	const { hosts } = require('../../lib/product/identifiers.cjs');
 	const { shared } = require('../../lib/paths.cjs');
 	const { github } = JSON.parse(
 		fs.readFileSync(shared('updater', 'data', 'defaults.json'), 'utf8')

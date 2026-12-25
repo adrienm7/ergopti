@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
-const { driverNames } = require('../lib/driver-roots.cjs');
+const { driverNames } = require('../lib/drivers/driver-roots.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCHEMA_PATH = shared('settings/data/config_schema/config.schema.json');

@@ -21,7 +21,7 @@ const {
 	codeLines,
 	entryPlatforms,
 	platformReadViolations
-} = require('../lib/feature-platform-reads.cjs');
+} = require('../lib/features/feature-platform-reads.cjs');
 
 const manifest = {
 	sections: {

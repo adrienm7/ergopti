@@ -292,7 +292,7 @@ check(!selectGates([]).has('cross-cutting'), 'an empty change runs nothing');
 // 2026-12-21 it carried none, and a tools/ change ran no ratchet).
 for (const file of [
 	TOOLS_TEST + '/verify-change.cjs',
-	repoExpand('{tools.lib}/literal-ratchet.cjs')
+	repoExpand('{tools.lib}/quality/literal-ratchet.cjs')
 ]) {
 	const gates = selectGates([file]);
 	const ran = new Set([

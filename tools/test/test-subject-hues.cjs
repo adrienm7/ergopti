@@ -14,7 +14,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { smallestDistance } = require('../lib/colour-vision.cjs');
+const { smallestDistance } = require('../lib/colors/colour-vision.cjs');
 const subjects = require('../codegen/site/codegen-subject-hues.cjs');
 
 const source = subjects.readSource();

@@ -41,7 +41,7 @@ const path = require('node:path');
 const toml = require('smol-toml');
 const { shared } = require('../../lib/paths.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { oklchToHex, contrast, channels, veiled } = require('../../lib/oklch.cjs');
+const { oklchToHex, contrast, channels, veiled } = require('../../lib/colors/oklch.cjs');
 
 const SOURCE = shared('core', 'ui', 'data', 'web_theme_scale.toml');
 const TARGET = shared('ui', '_generated', 'theme_scale.css');

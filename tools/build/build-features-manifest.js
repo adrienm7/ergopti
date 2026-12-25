@@ -3,7 +3,7 @@
 // Reads the shared features manifest and produces, for each driver, both:
 //   1. A native-language manifest module (AHK Map / Lua table) consumed at boot.
 //   2. A default config.toml template: one shared file, and each driver's
-//      projection of it (tools/lib/config-template-projection.cjs).
+//      projection of it (tools/lib/features/config-template-projection.cjs).
 //
 // Inputs:
 //   apps/ergoptia/src/_shared/settings/data/features/manifest.toml
@@ -28,10 +28,10 @@ import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import sharedPaths from '../lib/paths.cjs';
-import scopeMetadata from '../lib/configuration-scopes.cjs';
+import scopeMetadata from '../lib/features/configuration-scopes.cjs';
 import configKeys from '../lib/_generated/config_keys.cjs';
-import ConfigTemplate from '../lib/config-template-projection.cjs';
-import familyRule from '../lib/feature-family-rule.cjs';
+import ConfigTemplate from '../lib/features/config-template-projection.cjs';
+import familyRule from '../lib/features/feature-family-rule.cjs';
 
 const { KEY } = configKeys;
 const { familyRuleViolations, NEUTRAL_VALUES } = familyRule;
@@ -595,7 +595,7 @@ function luaManifestModel(manifest, sections, features, platform) {
 /**
  * The full text a Lua driver's manifest had when each driver carried its own
  * copy. Nothing is written from it any more: the parity tests that read the
- * manifest as text (tools/lib/lua-manifest-view.cjs) still parse this layout,
+ * manifest as text (tools/lib/features/lua-manifest-view.cjs) still parse this layout,
  * and the projection test proves it equals what the real Lua files produce.
  */
 function renderLuaManifest(manifest, sections, features, platform) {
@@ -791,7 +791,7 @@ function tomlValueLiteral(value) {
 // [section.id]. Features whose default is a primitive become a flat key
 // inside [section]. Each table and key carries its rank in the manifest's
 // authored order, the same on every driver, so the three views merge into
-// the shared template (tools/lib/config-template-projection.cjs).
+// the shared template (tools/lib/features/config-template-projection.cjs).
 function driverTemplateSections(features, platform) {
 	const rankOf = new Map(features.map((f, index) => [f, index]));
 	const platformFeatures = features.filter((f) => f.platforms.includes(platform));

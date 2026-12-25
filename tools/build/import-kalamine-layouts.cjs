@@ -51,7 +51,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const identifiers = require('../lib/identifiers.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadReaders } = require('./import-kla-layouts.cjs');
 

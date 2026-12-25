@@ -24,8 +24,8 @@ const fs = require('fs');
 const path = require('path');
 const { parse: parseToml } = require('smol-toml');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const catalogue = require('../../lib/hotstring-catalogue.cjs');
-const { publish } = require('../../lib/generated-outputs.cjs');
+const catalogue = require('../../lib/hotstrings/hotstring-catalogue.cjs');
+const { publish } = require('../../lib/host/generated-outputs.cjs');
 
 const SOURCE = repoPaths.abs('metrics', 'catalog', 'common', 'hotstring_families.json');
 const LUA = repoPaths.rel('metrics', '_generated', 'privacy', 'hotstring_family_data.lua');

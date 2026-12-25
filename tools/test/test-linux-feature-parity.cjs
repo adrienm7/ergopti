@@ -7,7 +7,7 @@
  * Ensures every canonical feature has an explicit Linux status, absence reason,
  * implementation state, owner, and proof tier without treating declaration as
  * runtime or hardware evidence. It also gates the three-OS parity table
- * ({ergoptia.docs}/platform-parity-table.md, tools/lib/platform-parity.cjs): fresh output,
+ * ({ergoptia.docs}/platform-parity-table.md, tools/lib/features/platform-parity.cjs): fresh output,
  * a reason in the 21 locales for every unavailable or degraded cell, an owner
  * for every available one, and no feature row drawn where its feature is not.
  * ============================================================================
@@ -15,16 +15,16 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
+const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
 const { buildParityRows, summarize } = require('./linux-feature-parity.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const inventory = require('../codegen/settings/codegen-feature-inventory.cjs');
-const { CATALOGUE, projectBehaviors } = require('../lib/behavior-capabilities.cjs');
+const { CATALOGUE, projectBehaviors } = require('../lib/features/behavior-capabilities.cjs');
 inventory.check();
 // The files a reviewer reads, beside the rows the website's content reads.
 const projection = (...sources) => ({
@@ -599,9 +599,9 @@ assert.throws(() => build(duplicateGroupMember), /belongs to more than one evide
 
 // ======= The three-OS parity table ({ergoptia.docs}/platform-parity-table.md) =======
 // One build serves the freshness check and the mutations: each mutation breaks
-// one rule of tools/lib/platform-parity.cjs and must be named by the gate.
+// one rule of tools/lib/features/platform-parity.cjs and must be named by the gate.
 const parityTable = require('../codegen/settings/codegen-platform-parity.cjs');
-const Parity = require('../lib/platform-parity.cjs');
+const Parity = require('../lib/features/platform-parity.cjs');
 const parityBuild = parityTable.build();
 assert.deepStrictEqual(parityBuild.errors, [], 'the platform parity rules must hold');
 assert.strictEqual(

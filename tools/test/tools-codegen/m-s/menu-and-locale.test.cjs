@@ -102,7 +102,7 @@ function report(t) {
 	};
 	locale('en', en);
 	// The same product name, written out: identical once placeholders are filled.
-	const products = require(box.abs(`${repoPath('{tools.lib}')}/products.cjs`));
+	const products = require(box.abs(`${repoPath('{tools.lib}')}/product/products.cjs`));
 	locale('fr', {
 		...en,
 		hello: 'Salut',

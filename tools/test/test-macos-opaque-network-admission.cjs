@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const root = path.resolve(__dirname, '../..');
 const policy = path.join(root, 'apps/ergoptia/src/macos/ai/engine/network-retry.sh');
 const shellPath = (value) => {
@@ -1349,7 +1349,7 @@ async function receiveSelectedReleaseCorpus() {
 		return;
 	}
 	assert.ok(['linux', 'darwin'].includes(process.platform), 'supported POSIX cohort owner');
-	const { pythonExecutable } = require('../lib/python.cjs');
+	const { pythonExecutable } = require('../lib/host/python.cjs');
 	const { createHash } = require('node:crypto');
 	const { spawn } = require('node:child_process');
 	const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -1382,7 +1382,7 @@ async function receiveSelectedReleaseCorpus() {
 	const stageRelative = 'apps/ergoptia/src/macos/updater/adapters/release_stage.sh';
 	captureSource(diagnosticRelative);
 	captureSource(stageRelative);
-	captureSource('tools/lib/python.cjs');
+	captureSource('tools/lib/host/python.cjs');
 	const interpreter = pythonExecutable();
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-release-owned-ci-'));
 	fs.chmodSync(directory, 0o700);
@@ -1422,7 +1422,7 @@ async function receiveSelectedReleaseCorpus() {
 			const ownerRelative = 'tools/build/stage-linux-network-runtime.py';
 			const owner = snapshotSource(ownerRelative);
 			const worker = snapshotSource('tools/test/run-linux-managed-http-phase.py');
-			snapshotSource('tools/lib/git_bash.py');
+			snapshotSource('tools/lib/host/git_bash.py');
 			snapshotSource('tools/__init__.py');
 			const deadline = process.hrtime.bigint() + 120000000000n;
 			const received = await phase.ownPhase({

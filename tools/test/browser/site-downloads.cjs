@@ -14,7 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 const APP = products.name('app', 'display');
 const LINUX = 'X11; Linux x86_64; rv:140.0';

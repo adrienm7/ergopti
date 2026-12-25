@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const { frenchPunctuationDefect } = require('./lib/menu-row-text.cjs');
 const { secondPersonWord: secondPerson } = require('./lib/french-impersonal.cjs');
 

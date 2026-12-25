@@ -360,7 +360,7 @@ class PublishedArchiveTests(unittest.TestCase):
             root = Path(folder)
             for relative in (
                 "tools/build/macos-release-archives.cjs",
-                "tools/lib/owned-descriptor-read.cjs",
+                "tools/lib/host/owned-descriptor-read.cjs",
                 "tools/lib/paths.cjs",
                 rel("updater", "data/defaults.json"),
                 *self.manifest_dependencies(original_root),

@@ -14,7 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const Registry = require('../lib/owned-runtimes.cjs');
+const Registry = require('../lib/product/owned-runtimes.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const row = (changes) => ({

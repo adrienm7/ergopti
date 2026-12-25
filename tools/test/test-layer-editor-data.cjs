@@ -29,14 +29,14 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const TOML = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
-const KeyboardForms = require('../lib/keyboard-forms.cjs');
+const KeyboardForms = require('../lib/layouts/keyboard-forms.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const GENERATOR = path.join(ROOT, 'tools', 'codegen', 'layouts/codegen-layer-editor-data-js.cjs');

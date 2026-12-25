@@ -33,7 +33,7 @@
 
 'use strict';
 
-const { escapeTableCell: cell } = require('../../lib/text-escape.cjs');
+const { escapeTableCell: cell } = require('../../lib/text/text-escape.cjs');
 
 const REPOSITORY = 'adrienm7/ergopti';
 const PAGE_SIZE = 30;

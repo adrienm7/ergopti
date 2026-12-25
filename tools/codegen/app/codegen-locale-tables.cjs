@@ -35,7 +35,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../../lib/paths.cjs');
-const { quoteAhk, quoteLua } = require('../../lib/text-escape.cjs');
+const { quoteAhk, quoteLua } = require('../../lib/text/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SHARED = appPath('_shared');

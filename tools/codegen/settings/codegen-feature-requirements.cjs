@@ -20,7 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const Requirements = require('../../lib/feature-requirements.cjs');
+const Requirements = require('../../lib/features/feature-requirements.cjs');
 
 const check = process.argv.includes('--check');
 const rendered = Requirements.renderTable(Requirements.loadSources());

@@ -56,8 +56,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const nativeRuntimeGenerator = require('../codegen/network/codegen-linux-native-runtime.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

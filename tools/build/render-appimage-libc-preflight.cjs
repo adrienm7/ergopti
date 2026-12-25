@@ -35,7 +35,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const { GLIBC_CEILING } = require('./check-elf-glibc-ceiling.cjs');
 

@@ -28,8 +28,8 @@ const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const identifiers = require('../lib/identifiers.cjs');
-const products = require('../lib/products.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
+const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

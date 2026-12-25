@@ -21,7 +21,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { app } = require('../lib/identifiers.cjs');
+const { app } = require('../lib/product/identifiers.cjs');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const {

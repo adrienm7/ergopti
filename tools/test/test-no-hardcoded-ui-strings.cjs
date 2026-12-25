@@ -59,10 +59,10 @@
 
 const assert = require('node:assert/strict');
 // The command and its systemd unit bear the application's name.
-const COMMAND = require('../lib/products.cjs').name('app', 'slug');
+const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
 const fs = require('node:fs');
 const path = require('node:path');
-const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
+const { stripHtmlBlocks } = require('../lib/text/html-strip.cjs');
 const { parse } = require('acorn');
 const { argumentsAt, tokens } = require('../lint/audit-gui-titles.cjs');
 

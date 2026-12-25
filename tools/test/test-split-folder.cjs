@@ -15,8 +15,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { parseMap, planSplit, rowsOfRange } = require('../lib/path-moves.cjs');
-const { bareMentions, rewriteFile, rootedPatterns } = require('../lib/path-rewrites.cjs');
+const { parseMap, planSplit, rowsOfRange } = require('../lib/modules/path-moves.cjs');
+const { bareMentions, rewriteFile, rootedPatterns } = require('../lib/modules/path-rewrites.cjs');
 
 const MAP = 'kit/box/a.cjs\tkit/box/one/a.cjs\nkit/box/*-list.json\tkit/box/lists/\n';
 const tracked = [

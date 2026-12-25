@@ -67,7 +67,7 @@ function requireSegments(table, key, where) {
 const parsed = toml.parse(fs.readFileSync(SOURCE, 'utf8'));
 // The folder names are the application's own (maintainer decision,
 // 2026-12-16): [app] names the manifest/products.json fields, never a literal.
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 const folderName = products.name('app', requireString(parsed.app, 'folder_name_field', 'app'));
 if (/[\\/]/.test(folderName)) fail('the application folder name must be one path component.');
 const linuxFolderName = products.name(

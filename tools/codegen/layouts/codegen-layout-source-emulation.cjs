@@ -20,7 +20,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
-const { loadLayoutSource } = require('../../lib/layout-source.cjs');
+const { loadLayoutSource } = require('../../lib/layouts/layout-source.cjs');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const CORPUS = 'apps/ergoptia/src/_shared/tests/corpus/layouts/source';

@@ -17,7 +17,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { sandbox, runLua } = require('../helpers/script-tree-lua.cjs');
 const codegen = require('../../../codegen/app/codegen-web-theme-scale.cjs');
-const { oklchToHex } = require('../../../lib/oklch.cjs');
+const { oklchToHex } = require('../../../lib/colors/oklch.cjs');
 
 const fixture = () => ({
 	base: { accent_hue: 250, accent_chroma: 0.2, neutral_hue: 90, neutral_chroma: 0.02 },

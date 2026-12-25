@@ -12,7 +12,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
+const { name: productName } = require('../../../lib/product/products.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -133,7 +133,7 @@ test('linkedPaths returns every linked repository path in order', () => {
 
 test('the command writes the map only when its content changed', (t) => {
 	const repo = makeTree(t, [SCRIPT, `${repoPath('{tools.lib}')}/repo-paths.cjs`], {
-		[`${repoPath('{tools.lib}')}/modules.cjs`]: `exports.loadModules = () => ${JSON.stringify(REGISTRY)};\n`,
+		[`${repoPath('{tools.lib}')}/modules/modules.cjs`]: `exports.loadModules = () => ${JSON.stringify(REGISTRY)};\n`,
 		[`${repoPath('{docs}')}/keep`]: ''
 	});
 	const manifest = JSON.parse(repo.read('manifest/paths.json'));
@@ -152,7 +152,7 @@ test('the command writes the map only when its content changed', (t) => {
 
 test('requiring the generator in a tree writes nothing until asked', (t) => {
 	const repo = makeTree(t, [SCRIPT, `${repoPath('{tools.lib}')}/repo-paths.cjs`], {
-		[`${repoPath('{tools.lib}')}/modules.cjs`]: 'exports.loadModules = () => [];\n'
+		[`${repoPath('{tools.lib}')}/modules/modules.cjs`]: 'exports.loadModules = () => [];\n'
 	});
 	const generator = require(repo.at(SCRIPT));
 	assert.equal(repo.exists(OUTPUT), false);

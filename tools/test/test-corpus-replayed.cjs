@@ -31,7 +31,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
-const { repositoryFiles } = require('../lib/modules.cjs');
+const { repositoryFiles } = require('../lib/modules/modules.cjs');
 const { mountFiles } = require('../build/build-module-mounts.cjs');
 
 const LEDGER = JSON.parse(

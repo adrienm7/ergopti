@@ -41,7 +41,7 @@ const Evidence = require('./lib/gate-evidence.cjs');
 const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
 const { runStaticFirst } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 // The shared tree's tests folder, spelled once for the gate selectors below.
 const SHARED_TESTS = repoExpand('{ergoptia.shared}/tests/');
@@ -60,7 +60,7 @@ const WineGate = require('./lib/wine-gate.cjs');
 const { nearestAhkTests } = require('./lib/nearest-ahk-tests.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
-const commitScopes = require('../lib/commit-scopes.cjs');
+const commitScopes = require('../lib/modules/commit-scopes.cjs');
 const MountEdits = require('../lint/check-mount-edits.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
@@ -689,8 +689,8 @@ const RULES = [
 				repoExpand('{tools}/test/run-linux-updater-archive-native.cjs'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
 				repoExpand('{tools}/build/build-linux-native-output.sh'),
-				repoExpand('{tools}/lib/git-bash.cjs'),
-				repoExpand('{tools}/lib/git_bash.py'),
+				repoExpand('{tools}/lib/host/git-bash.cjs'),
+				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/core/network/engine/managed_http_deadline.lua'),
 				repoExpand('{ergoptia.linux}/core/timing/engine/native_timer.lua'),
@@ -740,7 +740,7 @@ const RULES = [
 				repoExpand('{tools}/build/build-linux-driver.sh'),
 				repoExpand('{tools}/build/build-linux-native-output.sh'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
-				repoExpand('{tools}/lib/git_bash.py'),
+				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/tests/hardware/updater/run_updater_archive_pipeline.py'),
 				repoExpand('{ergoptia.linux}/tests/hardware/updater/run_archive_pipeline.lua'),
@@ -848,7 +848,7 @@ const RULES = [
 				repoExpand('{ergoptia.shared}/core/network/engine/proxy_policy_core.lua'),
 				repoExpand('{ergoptia.shared}/core/network/data/proxy_policy.json'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
-				repoExpand('{tools}/lib/git_bash.py'),
+				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_subreaper.py'),
 				repoExpand('{github}/workflows/ci-linux.yml'),
@@ -865,7 +865,7 @@ const RULES = [
 				repoExpand('{tools}/test/run-linux-managed-http-native.cjs'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
 				repoExpand('{tools}/build/build-linux-native-output.sh'),
-				repoExpand('{tools}/lib/git_bash.py'),
+				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/updater/native/archive_publication.c'),
 				repoExpand('{ergoptia.linux}/updater/native/archive_publication.h'),

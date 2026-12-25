@@ -23,7 +23,7 @@
 
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
-const Registry = require('../lib/owned-runtimes.cjs');
+const Registry = require('../lib/product/owned-runtimes.cjs');
 
 let failures = 0;
 let checks = 0;

@@ -286,8 +286,8 @@ WSL's launcher: the script runs inside Linux with `/mnt/<drive>` paths and a
 so six JS checks were red from PowerShell only (2026-09-26). npm runs every
 script line through cmd.exe, so the same holds for a package.json script: the
 `test:linux` gates once ran the Linux suite inside WSL from PowerShell. Action:
-spawn bash through `tools/lib/git-bash.cjs` or `tools/lib/git_bash.py`, start
-a bash script from package.json with `node ./tools/lib/git-bash.cjs <script>`,
+spawn bash through `tools/lib/host/git-bash.cjs` or `tools/lib/host/git_bash.py`, start
+a bash script from package.json with `node ./tools/lib/host/git-bash.cjs <script>`,
 and let node spawn any other program (`tools/test/run-linux-lua.cjs` picks the
 Lua runtime). `test-bash-resolution.cjs` rejects a bare bash or sh in a spawn,
 an exec command string, a Python argument list or a package.json script, a
@@ -486,8 +486,8 @@ held half the time), one longest-first queue over the cores, Lua shards, and
 never running again what passed on the same commit. Before adding a check or
 when one grows: profile it (`node --cpu-prof`), look for one text scanned,
 parsed or formatted again per item, and share it with `memoizeBySource`
-(`tools/lib/script-source.cjs`, frozen results) or, for a pure computation that
-several processes repeat, `derived` (`tools/lib/derived-cache.cjs`, keyed on
+(`tools/lib/drivers/script-source.cjs`, frozen results) or, for a pure computation that
+several processes repeat, `derived` (`tools/lib/host/derived-cache.cjs`, keyed on
 its data and code). A shell script that starts a process per file is slow for
 users too: `install.sh`, `ownership.sh` and `uninstall.sh` hash in batches. Deal
 a check of many independent cases over the queue with `openShare`
@@ -802,7 +802,7 @@ never the stepped output, each fix with a regression test that fails on the
 previous tooling. `repin.cjs` re-pins whole-file hashes itself; a hash of a
 derived value needs an `edits.cjs` `DERIVED_PINS` entry recorded before the
 step (`repin.cjs --derive-out`). Sources read through
-`tools/lib/config-key-source-view.cjs` (which patches `fs.readFileSync`) are
+`tools/lib/drivers/config-key-source-view.cjs` (which patches `fs.readFileSync`) are
 hashed as the expanded view. Stop every process in a worktree before reusing
 it: a stale measurement once wrote into a tree a step was being applied to.
 After a dev merge, regenerate `docs/design/structure-plan/move-map.tsv` with

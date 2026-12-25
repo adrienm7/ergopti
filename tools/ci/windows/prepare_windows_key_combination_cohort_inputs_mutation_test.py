@@ -63,7 +63,7 @@ BUILDS = [
     BUNDLE_MANIFEST,
     at("tools.build", "build-features-manifest.js"),
     at("tools.lib", "paths.cjs"),
-    at("tools.lib", "configuration-scopes.cjs"),
+    at("tools.lib", "features/configuration-scopes.cjs"),
     at("tools.build", "build_windows_nav_owner.ps1"),
     at("tools.build", "build_windows_network_pac.ps1"),
     at("tools.build", "prepare_network_pac_sources.py"),

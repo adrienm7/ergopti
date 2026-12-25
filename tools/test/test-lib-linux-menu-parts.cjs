@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const parts = require('../lib/linux-menu-parts.cjs');
+const parts = require('../lib/menu/linux-menu-parts.cjs');
 const { at, lines, planted } = require('./support/linux-menu-planted-parts.cjs');
 
 const ROOT = parts.LINUX_MENU_ROOT;

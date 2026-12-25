@@ -55,11 +55,11 @@ const path = require('node:path');
 const toml = require('smol-toml');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const modules = require('../lib/modules.cjs');
-const { globToRegExp } = require('../lib/literal-ratchet.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const identifiers = require('../lib/identifiers.cjs');
-const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/products.cjs');
+const modules = require('../lib/modules/modules.cjs');
+const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
+const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/product/products.cjs');
 const { mountList } = require('../build/build-module-mounts.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const {
@@ -79,10 +79,10 @@ const {
 	offerModule,
 	registerFormats,
 	withoutMounted
-} = require('../lib/package-move.cjs');
-const { readmeParts } = require('../lib/site-content.cjs');
-const { GENERATED, stampReadme } = require('../lib/readme-translation.cjs');
-const { README_BEGIN, README_END } = require('../lib/competitors-readme.cjs');
+} = require('../lib/modules/package-move.cjs');
+const { readmeParts } = require('../lib/site/site-content.cjs');
+const { GENERATED, stampReadme } = require('../lib/modules/readme-translation.cjs');
+const { README_BEGIN, README_END } = require('../lib/site/competitors/competitors-readme.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const MOVE_FILE = 'move.json';
@@ -315,7 +315,7 @@ function applyChanges(move) {
 		edited.push(file);
 	};
 	if (move.internal)
-		edit(repoPaths.rel('tools.lib', 'competitors.cjs'), (text) =>
+		edit(repoPaths.rel('tools.lib', 'site/competitors/competitors.cjs'), (text) =>
 			declareInternal(text, path.posix.basename(move.dir), move.internal)
 		);
 	if (move.module)

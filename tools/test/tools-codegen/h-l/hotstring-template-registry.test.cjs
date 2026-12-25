@@ -44,7 +44,7 @@ const registry = (locales = LOCALES) => ({
 /** Runs the copied generator on a source text. */
 function generate(t, text) {
 	const tree = makeTree(t, [SCRIPT]);
-	tree.write(`${repoPath('{tools.lib}')}/hotstring-template-locales.cjs`, STUB);
+	tree.write(`${repoPath('{tools.lib}')}/hotstrings/hotstring-template-locales.cjs`, STUB);
 	tree.write(SOURCE, text);
 	tree.write('.prettierrc', '{"useTabs":true}\n');
 	tree.write(`${repoPath('{lab.ui}')}/_generated/.keep`, '');

@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const generator = require('../../../codegen/layouts/codegen-reference-keylayouts.cjs');
-const { loadComposer } = require('../../../lib/layout-composer.cjs');
+const { loadComposer } = require('../../../lib/layouts/layout-composer.cjs');
 const { makeTree } = require('../helpers/script-tree-theme.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-reference-keylayouts.cjs`;
@@ -44,7 +44,7 @@ const STUB = (ok) => `exports.loadComposer = () => ({
 function project(t, ok) {
 	return makeTree(t, {
 		copy: [SCRIPT, `${repoPath('{tools.lib}')}/repo-paths.cjs`, 'manifest/paths.json'],
-		files: { [`${repoPath('{tools.lib}')}/layout-composer.cjs`]: STUB(ok) }
+		files: { [`${repoPath('{tools.lib}')}/layouts/layout-composer.cjs`]: STUB(ok) }
 	});
 }
 

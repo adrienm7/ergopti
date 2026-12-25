@@ -13,8 +13,8 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
-const PRODUCTS = require('../../../lib/products.cjs').manifest;
+const { name: productName } = require('../../../lib/product/products.cjs');
+const PRODUCTS = require('../../../lib/product/products.cjs').manifest;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const generator = require('../../../codegen/menu/codegen-window-titles.cjs');
@@ -447,7 +447,7 @@ test('the command regenerates from the repository that holds it', (t) => {
 		copy: [
 			`${repoPath('{tools.codegen}')}/menu/codegen-window-titles.cjs`,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-			`${repoPath('{tools.lib}')}/products.cjs`,
+			`${repoPath('{tools.lib}')}/product/products.cjs`,
 			'manifest/paths.json',
 			'manifest/products.json'
 		],

@@ -24,7 +24,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const paths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 const BANNER_SOURCE = `${paths.MANIFEST_REL} and ${products.MANIFEST_REL}`;
 const REFRESH = 'run `node tools/codegen/repository/codegen-repo-paths.cjs` to refresh.';

@@ -14,7 +14,7 @@
 'use strict';
 
 const { ids } = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 const envName = (id) => id.toUpperCase().replace(/[^A-Z0-9]/g, '_');
 const lines = Object.entries(ids).map(([id, value]) => `P_${envName(id)}=${value}`);

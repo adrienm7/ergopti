@@ -60,7 +60,7 @@ From the 2026-12-09 requests: Escape during a macOS screenshot is a silent cance
 auto-click app list clicks in every app on the three OS (25f1cb9bb6); field checks `screenshot_escape_silent` and
 `keep_awake_empty_apps` in TODO-tests-macos.md.
 The 69 CodeQL alerts #107 to #175 are fixed in code on `dev`, none dismissed (maintainer decision of 2026-12-09):
-shared escapers (`tools/lib/text-escape.cjs`), one HTML strip scanner (`tools/lib/html-strip.cjs`), bash scripts run
+shared escapers (`tools/lib/text/text-escape.cjs`), one HTML strip scanner (`tools/lib/text/html-strip.cjs`), bash scripts run
 from a file (`spawnBashScript`), the site test server redirecting to its own directories only, bounded mock LLM
 requests, a per-run container API key, the relay hop accepting only an offered SOCKS method, and the archived refusal
 probe made linear. They close on the first `main` analysis that holds the fixes.
@@ -443,7 +443,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        `test-module-readmes.cjs` for every folder with a `module.json`) One README template for every module (purpose, public API, where its data lives, how to test,
        « how to add… » recipes), with a gate that checks the sections.
   - [ ] 5. Tests colocated in each module's `tests/`.
-  - [ ] 6. (schema `manifest/module.schema.json`, registry `tools/lib/modules.cjs` and gate done 2026-12-18; each
+  - [ ] 6. (schema `manifest/module.schema.json`, registry `tools/lib/modules/modules.cjs` and gate done 2026-12-18; each
        module gets its file when it moves; `keyviz` has its own since 63fd8216fa) A `module.json` per module (description, public entry, test command, platforms) feeding `docs/WHERE.md`,
        the README index and the publish CI.
   - [x] 7. (first, done 2026-12-18 as a generated block at the top of `docs/glossary.md`, since `GLOSSARY.md` beside it is
@@ -536,7 +536,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
   - [x] 2. (first, done 2026-12-24: `.changeset/`, `npm run changeset` and `npm run version:packages`, gate
        `test-package-changesets.cjs`) Per-package versions and changelogs with Changesets, published to npm and PyPI from
        CI; the Conventional Commit scope is the module name, enforced.
-  - [x] 2b. (first, with 2; done 2026-12-18: `manifest/commit-scopes.json` + `tools/lib/commit-scopes.cjs`, checked by the
+  - [x] 2b. (first, with 2; done 2026-12-18: `manifest/commit-scopes.json` + `tools/lib/modules/commit-scopes.cjs`, checked by the
         commit identity gate in commit-msg and CI and by verify-change over a pushed range; projected into
         `.commitlintrc.json`, `.vscode/settings.json` and `.zed/snippets/git-commit.json`. Until the areas are modules,
         transition scopes are derived from the folders the paths manifest names and vanish as they move; delete the

@@ -16,7 +16,7 @@ const { expand: repoPath } = require('#paths');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const toml = require('smol-toml');
-const { contrast, oklchToHex } = require('../../../lib/oklch.cjs');
+const { contrast, oklchToHex } = require('../../../lib/colors/oklch.cjs');
 const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 
 // ==========================================

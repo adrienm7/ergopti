@@ -36,7 +36,7 @@ const {
 const GENERATED = `${repoPath('{actions}')}/_generated/common`;
 
 test('the availability table states each cell, each reason once', () => {
-	const KeyNames = require('../../../lib/key-names.cjs');
+	const KeyNames = require('../../../lib/layouts/key-names.cjs');
 	const names = {
 		[KeyNames.i18n('cmd', 'hs')]: 'Command',
 		[KeyNames.i18n('shift', 'hs')]: 'Shift'

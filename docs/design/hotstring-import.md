@@ -11,7 +11,7 @@ shared importer; the per-tool export steps are in
 
 - `_shared/ui/hotstring_import/core.js` and one reader per tool under
   `adapters/` are classic scripts. The personal hotstrings editor loads them
-  on the three drivers; `tools/lib/hotstring-import.cjs` loads the same
+  on the three drivers; `tools/lib/hotstrings/hotstring-import.cjs` loads the same
   scripts, in the order the page declares them, into a vm context for
   `npm run migrate` and the tests. No driver has a copy.
 - The catalogue of tools (name, extensions, default folders per OS) is data:

@@ -120,8 +120,8 @@ const moduleFile = (dir, name) => ({
 function readmeTree(t, readmes) {
 	const modules = Object.keys(readmes).map((dir) => moduleFile(dir, path.posix.basename(dir)));
 	const files = {
-		[`${repoPath('{tools.lib}')}/competitors_real.cjs`]: fs.readFileSync(
-			path.join(REPO, `${repoPath('{tools.lib}')}/competitors.cjs`)
+		[`${repoPath('{tools.lib}')}/site/competitors/competitors_real.cjs`]: fs.readFileSync(
+			path.join(REPO, `${repoPath('{tools.lib}')}/site/competitors/competitors.cjs`)
 		),
 		'.prettierrc': '{ "proseWrap": "always", "printWidth": 30 }\n',
 		'fixture.json': JSON.stringify(modules)
@@ -129,7 +129,7 @@ function readmeTree(t, readmes) {
 	for (const [dir, text] of Object.entries(readmes)) files[`${dir}/README.md`] = text;
 	const box = sandbox(t, [README], files);
 	box.write(
-		`${repoPath('{tools.lib}')}/competitors.cjs`,
+		`${repoPath('{tools.lib}')}/site/competitors/competitors.cjs`,
 		`const fs = require('node:fs');
 const path = require('node:path');
 module.exports = {

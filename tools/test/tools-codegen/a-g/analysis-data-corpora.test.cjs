@@ -243,7 +243,7 @@ test('a corpus is counted again when its file, entry, constants or code change',
 	const api = codegen({
 		files: FILES,
 		modules: {
-			'../../lib/derived-cache.cjs': {
+			'../../lib/host/derived-cache.cjs': {
 				derived: (name, inputs, compute) => {
 					calls.push({ name, inputs: inputs.map(String) });
 					return compute();

@@ -29,7 +29,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 /** The glossary holding the generated block. */
 const OUTPUT = repoPaths.rel('docs', 'glossary.md');

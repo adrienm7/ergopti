@@ -27,9 +27,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const semver = require('semver');
-const { loadModules } = require('../../lib/modules.cjs');
+const { loadModules } = require('../../lib/modules/modules.cjs');
 const { MANIFEST_REL, REPO_ROOT, resolveIds } = require('../../lib/repo-paths.cjs');
-const { breakingChanges } = require('../../lib/package-api.cjs');
+const { breakingChanges } = require('../../lib/modules/package-api.cjs');
 const Changesets = require('./package-changesets.cjs');
 const { ownedFile, packPackage } = require('./pack-package.cjs');
 

@@ -36,7 +36,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { parse: parseToml } = require('smol-toml');
 const paths = require('../lib/paths.cjs');
-const Projection = require('../lib/config-template-projection.cjs');
+const Projection = require('../lib/features/config-template-projection.cjs');
 const Generator = require('../build/build-features-manifest.js');
 
 const LUA = process.env.LUA || 'lua';

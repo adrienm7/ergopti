@@ -14,7 +14,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
+const { name: productName } = require('../../../lib/product/products.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -22,7 +22,7 @@ const { REPO, makeTree } = require('../helpers/script-tree-native.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/settings/codegen-platform-parity.cjs`;
 const gen = require(path.join(REPO, SCRIPT));
-const Parity = require(path.join(REPO, `${repoPath('{tools.lib}')}/platform-parity.cjs`));
+const Parity = require(path.join(REPO, `${repoPath('{tools.lib}')}/features/platform-parity.cjs`));
 const OUT = `${repoPath('{ergoptia.docs}')}/platform-parity-table.md`;
 const SHARED = repoPath('{ergoptia.shared}');
 
@@ -231,7 +231,7 @@ function plant(t) {
 		SCRIPT,
 		`${repoPath('{tools.codegen}')}/settings/codegen-feature-inventory.cjs`
 	]);
-	tree.write(`${repoPath('{tools.lib}')}/platform-parity.cjs`, STUB_PARITY);
+	tree.write(`${repoPath('{tools.lib}')}/features/platform-parity.cjs`, STUB_PARITY);
 	tree.write(
 		`${repoPath('{tools.build}')}/build-features-manifest.js`,
 		`export const loadFeatureModel = () => (${JSON.stringify({
@@ -255,7 +255,7 @@ function plant(t) {
 	return {
 		tree,
 		gen: require(path.join(tree.root, SCRIPT)),
-		stub: require(path.join(tree.root, `${repoPath('{tools.lib}')}/platform-parity.cjs`))
+		stub: require(path.join(tree.root, `${repoPath('{tools.lib}')}/features/platform-parity.cjs`))
 	};
 }
 

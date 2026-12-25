@@ -22,7 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const { shared } = require('../../lib/paths.cjs');
-const { loadComposer } = require('../../lib/layout-composer.cjs');
+const { loadComposer } = require('../../lib/layouts/layout-composer.cjs');
 
 // config-key-literal-ok: a folder name that happens to spell a leaf
 const CHECK_DIR = shared('layouts', 'data', 'composer_check');

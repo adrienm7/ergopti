@@ -47,7 +47,7 @@ const DOCUMENTED_BASE = appNames.target.cask ?? Cask.TOKEN_BASE;
 const documentedToken = (entry) => entry.token.replace(Cask.TOKEN_BASE, DOCUMENTED_BASE);
 
 const BUILD_SCRIPT = require(
-	path.join(ROOT, 'tools', 'lib', 'shell-identifiers.cjs')
+	path.join(ROOT, 'tools', 'lib', 'product/shell-identifiers.cjs')
 ).expandIdentifiers(
 	fs.readFileSync(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'), 'utf8')
 );

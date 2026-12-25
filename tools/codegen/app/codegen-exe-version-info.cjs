@@ -11,7 +11,7 @@
  * WHY THIS EXISTS:
  * The directives were typed in Ergoptia.ahk, so the exe's copyright, the
  * macOS Info.plist and the Linux packages each spelled their own notice. The
- * values now come from tools/lib/app-metadata.cjs through
+ * values now come from tools/lib/product/app-metadata.cjs through
  * tools/ci/windows/windows-exe-version-info.cjs, which the CI check of the compiled
  * exe reads too.
  *

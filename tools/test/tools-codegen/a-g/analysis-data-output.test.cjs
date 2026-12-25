@@ -155,7 +155,7 @@ function build(overrides = {}, main = false) {
 	return load(SCRIPT, {
 		main,
 		files: overrides,
-		modules: { '../../lib/derived-cache.cjs': { derived: () => counted } }
+		modules: { '../../lib/host/derived-cache.cjs': { derived: () => counted } }
 	});
 }
 

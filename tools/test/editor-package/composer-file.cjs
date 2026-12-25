@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 const { Composer, tableOf, declare, out } = require('../lib/editor-mutation-composer-build.cjs');
 
 // =================================

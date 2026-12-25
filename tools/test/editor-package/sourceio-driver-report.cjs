@@ -19,7 +19,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../../lib/paths.cjs');
-const { targetReport } = require('../../lib/layout-source-report.cjs');
+const { targetReport } = require('../../lib/layouts/layout-source-report.cjs');
 const { loadEditorPackage } = require('../lib/layout-editor-package.cjs');
 const { test, runChecks, clone, structured } = require('../lib/editor-mutation-sourceio.cjs');
 

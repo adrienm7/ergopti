@@ -26,7 +26,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const modules = require('../../lib/modules.cjs');
+const modules = require('../../lib/modules/modules.cjs');
 
 /** The generated map. */
 const OUTPUT = repoPaths.rel('docs', 'WHERE.md');

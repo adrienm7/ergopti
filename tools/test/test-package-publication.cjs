@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { loadModules } = require('../lib/modules.cjs');
+const { loadModules } = require('../lib/modules/modules.cjs');
 const Plan = require('../ci/publishing/package-publication-plan.cjs');
 
 const WORKFLOW_REL = repoPaths.rel('github.workflows', 'publish-packages.yml');

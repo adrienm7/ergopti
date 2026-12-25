@@ -207,11 +207,11 @@ runs:
 
     # The exe's copyright notice ends at the year of the commit checked out
     # (_generated/exe_version_info.ahk reads it through an Ahk2Exe directive).
-    # tools/lib/app-metadata.cjs owns that year for the three package builds.
+    # tools/lib/product/app-metadata.cjs owns that year for the three package builds.
     - name: Stamp BUNDLE_BUILD_YEAR
       shell: pwsh
       run: |
-        $year = node tools/lib/app-metadata.cjs build-year
+        $year = node tools/lib/product/app-metadata.cjs build-year
         if ($LASTEXITCODE -ne 0 -or $year -notmatch '^[0-9]{4}$') {
             throw "The build year could not be derived: '$year'."
         }
@@ -303,7 +303,7 @@ runs:
         }
         Write-Host "Compiled: $out ($('{0:N0}' -f (Get-Item -LiteralPath $out).Length) bytes)"
 
-    # The identity fields are owned by tools/lib/app-metadata.cjs through the
+    # The identity fields are owned by tools/lib/product/app-metadata.cjs through the
     # generated _generated/exe_version_info.ahk, the version by the
     # BUNDLE_VERSION stamp and the copyright's end by BUNDLE_BUILD_YEAR; a
     # compiler that drops them would ship the bare AutoHotkey defaults again.

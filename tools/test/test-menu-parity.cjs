@@ -58,24 +58,24 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
 const path = require('path');
-const { scriptTokens } = require('../lib/script-source.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const {
 	readLinuxMenuSources,
 	linuxMenuRootSource,
 	readSourceFile
-} = require('../lib/linux-menu-parts.cjs');
-const { checkParentSource } = require('../lib/menu-parent-source-gate.cjs');
+} = require('../lib/menu/linux-menu-parts.cjs');
+const { checkParentSource } = require('../lib/menu/menu-parent-source-gate.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const {
 	delegatedMenuSources,
 	combineMenuVisibility
-} = require('../lib/menu-shared-delegation.cjs');
+} = require('../lib/menu/menu-shared-delegation.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
@@ -1495,7 +1495,7 @@ const {
 	hotstringLanguagePublication,
 	files: languageOwnerFiles,
 	readOwnerSources: readLanguageOwnerSources
-} = require('../lib/menu-hotstring-language-binding.cjs');
+} = require('../lib/menu/menu-hotstring-language-binding.cjs');
 OPENS_SUBMENU.hotstring_languages = [
 	{ menu: 'hotstring_scope_checkbox', platforms: ['ahk', 'hs', 'linux'] },
 	{ menu: 'hotstring_language_frame', platforms: ['ahk', 'hs', 'linux'] },
@@ -1544,7 +1544,7 @@ const manifest = JSON.parse(readSourceFile(MANIFEST));
 // Windows owns a leaf command in the actual Build; Lua retains genuine submenus.
 {
 	const assert = require('node:assert/strict');
-	const { nativeBuildCommandBinding } = require('../lib/menu-template-binding.cjs');
+	const { nativeBuildCommandBinding } = require('../lib/menu/menu-template-binding.cjs');
 	const source = readSourceFile(appPath('windows/ai/ui/menu/agent.ahk'));
 	const renderer = readSourceFile(appPath('windows/menu/engine/manifest_menu.ahk'));
 	for (const [key, port] of [
@@ -1753,7 +1753,7 @@ function isComposedFragment(rows, kinds) {
 		) {
 			try {
 				const english = fillCatalogue(JSON.parse(readSourceFile(path.join(LOCALES, 'en.json'))));
-				require('../lib/menu-row-availability.cjs').validateChildTemplates(
+				require('../lib/menu/menu-row-availability.cjs').validateChildTemplates(
 					{ composed_caption: [row] },
 					(key) => (Object.hasOwn(english, key) ? english[key] : undefined)
 				);
@@ -1847,11 +1847,11 @@ function isComposedFragment(rows, kinds) {
 const {
 	publishesMenuTemplate: publishesTemplate,
 	publishesSelectedMenuGroup
-} = require('../lib/menu-shared-delegation.cjs');
+} = require('../lib/menu/menu-shared-delegation.cjs');
 // The actual completed IA parent is admitted through its real caller and child.
 {
 	const assert = require('node:assert/strict');
-	const { nativeLlmParentPublication } = require('../lib/menu-native-llm-parent-binding.cjs');
+	const { nativeLlmParentPublication } = require('../lib/menu/menu-native-llm-parent-binding.cjs');
 	const source = readSourceFile(appPath('macos/ai/ui/menu/init.lua'));
 	const builder = readSourceFile(appPath('macos/menu/ui/builder/builder.lua'));
 	const rows = manifest.llm_native_parent;
@@ -2284,7 +2284,7 @@ const {
 	const assert = require('node:assert/strict');
 	const {
 		personalDefaultChoicePublication
-	} = require('../lib/menu-hotstring-language-binding.cjs');
+	} = require('../lib/menu/menu-hotstring-language-binding.cjs');
 	const files = {
 		ahk: 'windows/hotstrings/ui/menu/hotstrings.ahk',
 		hs: 'macos/hotstrings/ui/menu/custom.lua',
@@ -2674,7 +2674,7 @@ for (const [extension, method, comment] of [
 
 /** Command-only fragments may be published through a genuine typed include closure. */
 function publishesIncludedCommands(source, extension, section, declarations, platform) {
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 	const rows = declarations[section];
 	if (!Array.isArray(rows) || rows.length === 0) return false;
 	const visible = rows.filter((row) => !row.platforms || row.platforms.includes(platform));
@@ -2702,7 +2702,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 // Linux excluded-app frames owe typed genuine command, caption and child providers.
 {
 	const assert = require('node:assert/strict');
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 	const file = 'linux/ai/ui/menu/agent_rows.lua';
 	const native = readSourceFile(appPath(file));
 	const owners = [
@@ -2779,7 +2779,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 // Exact native getter/command/list ports remain necessary evidence, never backend authority.
 {
 	const assert = require('node:assert/strict');
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 	const linux = 'linux/ai/ui/menu/agent_rows.lua';
 	const owners = [
 		[linux, 'linux', '.lua', 'agent_linux_system_backend_record', 'agent_system_backend', 1],
@@ -2880,7 +2880,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 // static necessary evidence, not certification of registry/desktop availability.
 {
 	const assert = require('node:assert/strict');
-	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+	const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 	assert.deepEqual(
 		OPENS_SUBMENU.system_gesture_status[0],
 		{
@@ -3071,7 +3071,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 // A root presentation is reached by its real native producer, never a synthetic clicked row.
 {
 	const assert = require('node:assert/strict');
-	const { nativeBadgeRootComposition } = require('../lib/menu-native-root-binding.cjs');
+	const { nativeBadgeRootComposition } = require('../lib/menu/menu-native-root-binding.cjs');
 	const controls = require('./fixtures/badge-root-completed-counterexamples.cjs');
 	const target = 'macos_canvas_badge_frame';
 	const sourceFiles = [
@@ -3088,7 +3088,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 	// The previous physical source/control corpus is frozen independently, never rebuilt from LIVE.
 	const {
 		nativeBadgeRootComposition: predecessorAdmits
-	} = require('../lib/menu-native-root-binding-predecessor.cjs');
+	} = require('../lib/menu/menu-native-root-binding-predecessor.cjs');
 	const predecessorControls = require('./fixtures/badge-root-counterexamples.cjs');
 	const predecessorPath = path.join(__dirname, 'fixtures/badge-root-predecessor');
 	const predecessorSources = Object.fromEntries(
@@ -3436,11 +3436,14 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 
 // Additive source-only fragment for existing test-menu-parity.cjs and
 // test-menu-category-coverage.cjs; UNRUN. Original controls remain unchanged.
-// Loader belongs in tools/lib/menu-native-startup-binding.cjs, exported there.
+// Loader belongs in tools/lib/menu/menu-native-startup-binding.cjs, exported there.
 // It reads actual installed sources/artifact; no generated expected artifact.
 {
 	const assert = require('node:assert/strict');
-	const { nativeStartupRows, startupInputs } = require('../lib/menu-native-startup-binding.cjs');
+	const {
+		nativeStartupRows,
+		startupInputs
+	} = require('../lib/menu/menu-native-startup-binding.cjs');
 	const startup = startupInputs(ROOT, manifest);
 	const expected = [
 		manifest.tray_startup_suspend[0],
@@ -3574,8 +3577,8 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 	const generatorControls = [
 		[
 			'withdraw actual import',
-			"import startupProjection from '../lib/codegen-startup-tray.cjs';",
-			"// import startupProjection from '../lib/codegen-startup-tray.cjs';"
+			"import startupProjection from '../lib/menu/codegen-startup-tray.cjs';",
+			"// import startupProjection from '../lib/menu/codegen-startup-tray.cjs';"
 		],
 		[
 			'dead generator statement',
@@ -3611,7 +3614,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 		);
 		controls.push([name, { ...startup, generator: startup.generator.replace(before, after) }]);
 	}
-	const capabilities = require('../lib/codegen-startup-tray.cjs');
+	const capabilities = require('../lib/menu/codegen-startup-tray.cjs');
 	assert.doesNotThrow(() =>
 		capabilities.validateCommandCapabilities(
 			capabilities.resolveRows(startup.manifest, startup.policy.commands, 'command')
@@ -3667,7 +3670,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 // Actual cold executable entrypoints compose this separate recovery root.
 // This is not a clicked submenu or an invented OPENS_SUBMENU parent identity.
 {
-	const proof = require('../lib/menu-native-startup-binding.cjs');
+	const proof = require('../lib/menu/menu-native-startup-binding.cjs');
 	const startup = proof.startupInputs(ROOT, manifest);
 	const owned = proof.nativeStartupRows(startup, 'ahk');
 	for (const section of ['tray_startup_suspend', 'tray_startup_inert_frame']) {
@@ -3694,7 +3697,9 @@ const linuxAiSources = {
 	),
 	'linux/menu/ui/builder/builder.lua': linuxMenuRootSource(SP)
 };
-const { nativeLinuxAiParentPublication } = require('../lib/menu-native-llm-parent-binding.cjs');
+const {
+	nativeLinuxAiParentPublication
+} = require('../lib/menu/menu-native-llm-parent-binding.cjs');
 require('./fixtures/linux-native-caption-binding-counterexamples.cjs')(
 	linuxAiSources,
 	manifest,
@@ -4358,7 +4363,7 @@ require('./fixtures/linux-native-caption-binding-counterexamples.cjs')(
 // Fixed native parent obligations retain the original state and absence contracts.
 {
 	const assert = require('node:assert/strict');
-	const proof = require('../lib/menu-native-llm-parent-binding.cjs');
+	const proof = require('../lib/menu/menu-native-llm-parent-binding.cjs');
 	const macFile = 'macos/menu/ui/builder/builder.lua';
 	const layoutFile = 'macos/layouts/ui/menu/keyboard_layout.lua';
 	const linuxFile = 'linux/menu/ui/builder/builder.lua';
@@ -4564,7 +4569,9 @@ require('./fixtures/linux-native-caption-binding-counterexamples.cjs')(
 // These are actual native root frames, not fictitious clicked submenu parents.
 {
 	const assert = require('node:assert/strict');
-	const { nativeLinuxHeaderPublication } = require('../lib/menu-native-llm-parent-binding.cjs');
+	const {
+		nativeLinuxHeaderPublication
+	} = require('../lib/menu/menu-native-llm-parent-binding.cjs');
 	const source = linuxAiSources['linux/menu/ui/builder/builder.lua'];
 	const admits = (candidate = source, declarations = manifest, platform = 'linux') =>
 		nativeLinuxHeaderPublication(candidate, declarations, platform);
@@ -4870,9 +4877,9 @@ function personalInfoProviderComposition(source, declarations, platform) {
 		: [];
 	if (matches.length !== 1 || matches[0].type !== 'list' || !visibleOn(matches[0], platform))
 		return false;
-	const proof = require('../lib/menu-native-personal-info-binding.cjs');
+	const proof = require('../lib/menu/menu-native-personal-info-binding.cjs');
 	if (proof.retainedPersonalInfoTemplateCallOffset(source, platform) < 0) return false;
-	return require('../lib/menu-template-binding.cjs').nativeTemplateBinding(
+	return require('../lib/menu/menu-template-binding.cjs').nativeTemplateBinding(
 		source,
 		'.lua',
 		section,
@@ -4936,7 +4943,7 @@ function personalInfoProviderComposition(source, declarations, platform) {
 		]) {
 			// The admission body lives once in the shared module: a control whose
 			// preimage is there mutates that text, every other control the driver's.
-			const proof = require('../lib/menu-native-personal-info-binding.cjs');
+			const proof = require('../lib/menu/menu-native-personal-info-binding.cjs');
 			const shared = proof.sharedSource();
 			const inDriver = source.split(before).length - 1;
 			const inShared = shared.split(before).length - 1;
@@ -5340,7 +5347,7 @@ for (let pass = 0; pass < MENU_KEYS.length + 1; pass += 1) {
 										target
 									)
 								: opened.completed_parent?.[platform] === 'llm'
-									? require('../lib/menu-native-llm-parent-binding.cjs').nativeLlmParentPublication(
+									? require('../lib/menu/menu-native-llm-parent-binding.cjs').nativeLlmParentPublication(
 											readSourceFile(appPath(file)),
 											readSourceFile(appPath('macos/menu/ui/builder/builder.lua')),
 											manifest[target],
@@ -5348,19 +5355,19 @@ for (let pass = 0; pass < MENU_KEYS.length + 1; pass += 1) {
 											platform
 										)
 									: opened.forwarded_template?.[platform] === 'layout'
-										? require('../lib/menu-native-layout-binding.cjs').nativeLayoutTemplatePublication(
+										? require('../lib/menu/menu-native-layout-binding.cjs').nativeLayoutTemplatePublication(
 												readSourceFile(appPath(file)),
 												target,
 												manifest[target]
 											)
 										: opened.personal_section_choice === true
-											? require('../lib/menu-hotstring-language-binding.cjs').personalSectionChoicePublication(
+											? require('../lib/menu/menu-hotstring-language-binding.cjs').personalSectionChoicePublication(
 													readSourceFile(appPath(file)),
 													platform,
 													manifest
 												)
 											: opened.personal_default_choice === true
-												? require('../lib/menu-hotstring-language-binding.cjs').personalDefaultChoicePublication(
+												? require('../lib/menu/menu-hotstring-language-binding.cjs').personalDefaultChoicePublication(
 														readSourceFile(appPath(file)),
 														platform,
 														manifest
@@ -5785,7 +5792,7 @@ function driverSource(root) {
 
 /** Resolve only the actual read-only number-row provider's shared getter owner. */
 function numberRowGetterSource(source) {
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const contains = (text, expected) => {
 		const tokens = scriptTokens(text, '.lua').map((token) => `${token.kind}:${token.value}`);
 		return tokens.some((_, index) =>
@@ -6063,7 +6070,7 @@ for (const platform of PLATFORMS) {
 {
 	const assert = require('node:assert/strict');
 	const headerRoot =
-		require('../lib/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication;
+		require('../lib/menu/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication;
 	const headerSource = readSourceFile(appPath('linux/menu/ui/builder/builder.lua'));
 	assert.equal(headerRoot(headerSource), true, 'actual complete shared header root is admitted');
 	for (const [before, after, reason] of [
@@ -6390,7 +6397,7 @@ function languageParentSource(source, driver) {
 // Debug keeps the real choice renderer, with source-presence admission around the completed child.
 (function checkDeclaredDebugParents() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
@@ -6643,7 +6650,7 @@ function languageParentSource(source, driver) {
 // Configuration keeps the real command renderer, with source-presence admission around the completed child.
 (function checkDeclaredConfigurationParents() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
@@ -6950,7 +6957,7 @@ function languageParentSource(source, driver) {
 // Metrics preserves the native lifecycle and completed children before canonical parent projection.
 (function checkDeclaredMetricsParents() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
@@ -7227,7 +7234,7 @@ function languageParentSource(source, driver) {
 // Linux About consumes the genuine top-level owner and preserves its completed native child.
 (function checkLinuxDeclaredAboutParent() {
 	const assert = require('node:assert/strict');
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
@@ -7435,7 +7442,7 @@ function languageParentSource(source, driver) {
 			checkParentSource({ ownerBody, hasStatement }, 'about', 'About', source, 'about');
 			if (
 				!hasStatement(publicOwner, 'return ManifestMenu.render_rows(rows, "top_level")') &&
-				!require('../lib/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication(
+				!require('../lib/menu/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication(
 					source
 				)
 			)
@@ -7519,7 +7526,7 @@ function languageParentSource(source, driver) {
 		assert.equal(admits(source), true, reason + ': unchanged genuine inverse');
 	}
 	const rootProof =
-		require('../lib/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication;
+		require('../lib/menu/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication;
 	assert.equal(
 		rootProof(source),
 		true,
@@ -7530,7 +7537,7 @@ function languageParentSource(source, driver) {
 	const {
 		facadeCaptureModuleSound,
 		FACADE_CAPTURE_PATH
-	} = require('../lib/menu-native-llm-parent-binding.cjs');
+	} = require('../lib/menu/menu-native-llm-parent-binding.cjs');
 	const captureModule = readSourceFile(FACADE_CAPTURE_PATH);
 	assert.equal(facadeCaptureModuleSound(captureModule), true, 'the shared facade capture is sound');
 	for (const [before, after, reason] of [
@@ -7636,7 +7643,7 @@ function languageParentSource(source, driver) {
 	const source = readSourceFile(appPath('windows/hotstrings/ui/menu/hotstrings.ahk'));
 	const {
 		personalFileCaptionPublication: bound
-	} = require('../lib/menu-hotstring-language-binding.cjs');
+	} = require('../lib/menu/menu-hotstring-language-binding.cjs');
 	assert.equal(
 		bound(source),
 		true,
@@ -7719,7 +7726,7 @@ function languageParentSource(source, driver) {
 	const source = readSourceFile(appPath('windows/hotstrings/ui/menu/hotstrings.ahk'));
 	const {
 		personalFolderCaptionPublication: bound
-	} = require('../lib/menu-hotstring-language-binding.cjs');
+	} = require('../lib/menu/menu-hotstring-language-binding.cjs');
 	assert.equal(
 		bound(source),
 		true,
@@ -7775,7 +7782,7 @@ function languageParentSource(source, driver) {
 {
 	const assert = require('node:assert/strict');
 	const Module = require('node:module');
-	const bindingFile = path.resolve(__dirname, '../lib/menu-native-llm-parent-binding.cjs');
+	const bindingFile = path.resolve(__dirname, '../lib/menu/menu-native-llm-parent-binding.cjs');
 	const source = readSourceFile(bindingFile);
 	const parserDeclaration = 'function luaProducerTree(source) {';
 	assert.equal(source.split(parserDeclaration).length - 1, 1, 'actual producer parser exists once');
@@ -7795,8 +7802,8 @@ module.exports.receivingParser = luaPublicationParser;
 	receivingModule.require = (name) => {
 		assert(
 			[
-				'./script-source.cjs',
-				'./_generated/config_keys.cjs',
+				'../drivers/script-source.cjs',
+				'../_generated/config_keys.cjs',
 				'./menu-native-personal-info-binding.cjs',
 				'node:util',
 				// Locates and reads the shared FacadeCapture module the facade proof pins.

@@ -375,9 +375,9 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
   on the site, the macOS bundle as one stored ZIP (`zip_writer.js`), the Linux XKB files as one stored ZIP (the
   `export-xkb` tree: symbols, `XCompose`, `xkb_types.txt`, `export.json`) and the Windows `.klc` (MSKLC bytes). The
   XKB and KLC downloads run the repository tool's own steps, byte for byte (`test-layout-editor-target-exports.cjs`):
-  the shared target export (`layout_composer/target_export.js`, also loaded by `tools/lib/layout-source-xkb.cjs` and
+  the shared target export (`layout_composer/target_export.js`, also loaded by `tools/lib/layouts/layout-source-xkb.cjs` and
   `layout-source-klc.cjs`), the shared Lua export adapter in fengari (the tool runs it with Lua 5.4 through
-  `tools/lib/layout_source_export.lua`) and the tool's KLC generator wrapped verbatim
+  `tools/lib/layouts/layout_source_export.lua`) and the tool's KLC generator wrapped verbatim
   (`_generated/klc_generator.js`, from `codegen-layout-editor-klc-js.cjs`). The site host (`standalone.js`) loads the
   VM, the Lua sources, the XKB data (`packages/layout/generator/src/linux/xkb_generation/data/`) and the generator on the first
   click only. The `.klc` needs the Windows metadata (language tag, LCID, DLL name) set in « Windows options ». The

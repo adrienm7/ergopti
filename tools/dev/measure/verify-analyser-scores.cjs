@@ -87,7 +87,7 @@ const https = require('https');
 const { spawn, spawnSync } = require('child_process');
 const { REPO_ROOT, shared } = require('../../lib/paths.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { escapeRegExp } = require('../../lib/text-escape.cjs');
+const { escapeRegExp } = require('../../lib/text/text-escape.cjs');
 
 const UI = shared('ui', 'layout_analysis');
 const SCRIPTS = ['_generated/analysis_data.js', 'analysis_engine.js', 'analyser_scores.js'];

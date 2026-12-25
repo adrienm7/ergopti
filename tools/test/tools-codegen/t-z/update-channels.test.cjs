@@ -13,7 +13,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const PRODUCTS = require('../../../lib/products.cjs').manifest;
+const PRODUCTS = require('../../../lib/product/products.cjs').manifest;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');

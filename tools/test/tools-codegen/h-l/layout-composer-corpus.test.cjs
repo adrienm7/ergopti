@@ -41,7 +41,7 @@ function tree(t, declaration) {
 		t,
 		[SCRIPT, `${repoPath('{tools.lib}')}/repo-paths.cjs`, `${repoPath('{tools.lib}')}/paths.cjs`],
 		{
-			[`${repoPath('{tools.lib}')}/layout-composer.cjs`]: COMPOSER,
+			[`${repoPath('{tools.lib}')}/layouts/layout-composer.cjs`]: COMPOSER,
 			[`${DIR}/composition.json`]: declaration
 		}
 	);

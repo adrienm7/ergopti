@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const {
 	parseArgs,
 	planRename,
@@ -132,7 +132,7 @@ assert(
 	holders.some((rel) => rel.endsWith('.md')),
 	'Markdown is a literal holder'
 );
-const { globToRegExp } = require('../lib/literal-ratchet.cjs');
+const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
 const history = repoPaths.manifest.history.map((glob) => globToRegExp(repoPaths.expand(glob)));
 assert(!holders.some((rel) => history.some((re) => re.test(rel))), 'history is not rewritten');
 // A package holder ships through its module mount: the copy is rewritten with
