@@ -20,7 +20,8 @@ const { shared } = require('../lib/paths.cjs');
 const { loadMetricsTypingPage } = require('./support/metrics-apps-page.cjs');
 
 const context = vm.createContext({});
-vm.runInContext(fs.readFileSync(shared('ui', 'metrics_hotstrings.js'), 'utf8'), context);
+const RULES = shared('ui', 'metrics_hotstrings.js');
+vm.runInContext(fs.readFileSync(RULES, 'utf8'), context, { filename: RULES });
 const Rules = vm.runInContext('METRICS_HOTSTRINGS', context);
 // A value of the page's realm, compared by content.
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -127,6 +128,67 @@ assert.equal(
 	'too little typing before is no comparison'
 );
 assert.throws(() => Rules.habitProgress(DAYS, 5, 4), /range 5 to 4/);
+
+// Ties: the other measure, then the name, then the order they came in.
+const ranked = (rows, order) =>
+	plain(Rules.rankHotstrings(rows, { order, limit: 9, msPerChar: 1 })).map(
+		(row) => `${row.name}/${row.family}`
+	);
+const tied = (trigger, uses, saved_chars, family = 'f') => ({ trigger, family, uses, saved_chars });
+assert.deepEqual(ranked([tied('a', 1, 5), tied('b', 2, 5)], Rules.ORDER.SAVED), ['b/f', 'a/f']);
+assert.deepEqual(ranked([tied('a', 2, 1), tied('b', 2, 5)], Rules.ORDER.USES), ['b/f', 'a/f']);
+assert.deepEqual(ranked([tied('b', 1, 1), tied('c', 1, 1), tied('a', 1, 1)], Rules.ORDER.USES), [
+	'a/f',
+	'b/f',
+	'c/f'
+]);
+assert.deepEqual(
+	ranked([tied('a', 1, 1, 'y'), tied('a', 1, 1, 'x'), tied('a', 1, 1, 'z')], Rules.ORDER.USES),
+	['a/y', 'a/x', 'a/z']
+);
+const unfiled = [
+	{ trigger: 'x', uses: 1, saved_chars: 1 },
+	{ trigger: 'x', family: '', uses: 1, saved_chars: 1 }
+];
+assert.deepEqual(ranked(unfiled, Rules.ORDER.USES), ['x/']);
+assert.deepEqual(
+	plain(Rules.rankFamilies(unfiled, { order: Rules.ORDER.USES, msPerChar: 1 })).map((row) => [
+		row.name,
+		row.uses
+	]),
+	[['', 2]]
+);
+
+assert.equal(Rules.msPerChar(0, 5), 0);
+assert.equal(Rules.msPerChar(0, 'unread'), 0, 'no character, so no time is read');
+assert.equal(Rules.msPerChar(1, 5), 5);
+assert.throws(() => Rules.msPerChar('1', 5), /chars must be a count/);
+assert.throws(() => Rules.msPerChar(1, -5), /time must be a count/);
+const options = { order: Rules.ORDER.USES, limit: 5, msPerChar: 1 };
+for (const [rows, extra, refusal] of [
+	[[tied('x', 1, NaN)], {}, /saved_chars must be a count/],
+	[[], { limit: -1 }, /limit must be a count/],
+	[[], { msPerChar: -1 }, /msPerChar must be a count/]
+])
+	assert.throws(() => Rules.rankHotstrings(rows, { ...options, ...extra }), refusal);
+assert.throws(
+	() => Rules.rankFamilies([], { ...options, msPerChar: -1 }),
+	/msPerChar must be a count/
+);
+
+const day = (ordinal, uses, chars) => ({ ordinal, uses, chars });
+assert.deepEqual(plain(Rules.habitProgress([], 1, 1).current), { uses: 0, chars: 0, rate: 0 });
+assert.equal(Rules.habitProgress([day(1, 1, 1)], 1, 1).current.rate, 1000);
+assert.throws(() => Rules.habitProgress([day(1, NaN, 1)], 1, 1), /uses must be a count/);
+assert.throws(() => Rules.habitProgress([day(1, 1, NaN)], 1, 1), /chars must be a count/);
+assert.throws(() => Rules.habitProgress([], 1.5, 3), /range 1.5 to 3/);
+const least = Rules.MIN_COMPARED_CHARS;
+// The range 3 to 4 is compared with days 1 and 2, never with the day before them.
+const pair = (uses, chars) =>
+	plain(Rules.habitProgress([day(0, 9000, 9000), day(2, uses, chars), day(3, 2, least)], 3, 4));
+assert.deepEqual(pair(1, least).previous, { uses: 1, chars: least, rate: 1 });
+assert.equal(pair(0, least).change, null, 'no use before is no comparison');
+assert.equal(pair(1, least - 1).previous, null);
 
 // ==============================================
 // ==============================================
