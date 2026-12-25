@@ -249,30 +249,30 @@ Test("updater download: a cancel ends exactly its own download", _TDCO_Cancelled
 
 ; The tray's update row must leave its « downloading » words after any end.
 _TDCO_MenuRebuilt() {
-	Rebuilt := []
-	UpdaterInstall_With(Check, [[_Updater_RebuildMenu, (*) => Rebuilt.Push(1)]])
+	Rebuilt := 0, Later := []
+	Arm(Callback, DelayMs := 0, *) {
+		if Callback != _Updater_MonitorStagingWorker && DelayMs != 0
+			Later.Push(Callback)
+		return true
+	}
+	UpdaterInstall_With(Check, [[_Updater_RebuildMenu, (*) => Rebuilt += 1], [SetTimer, Arm], [TimerArmOneShotMs, Arm]])
 	Check(Install) {
 		global _UpdaterSelfUpdateEpoch
-		Wait() {
-			Before := Rebuilt.Length, Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
-			while Rebuilt.Length == Before && A_TickCount < Deadline
-				Sleep(10)
-			AssertTrue(Rebuilt.Length > Before, "the tray keeps its old words")
-			Sleep(150)
+		Redraws(Fn) {
+			Later := [], Rebuilt := 0
+			Fn()
+			AssertEqual(0, Rebuilt, "the end itself does not wait for the tray")
+			for Callback in Later
+				Callback()
+			return Rebuilt
 		}
 		_TDCO_Started(Install)
-		_Updater_CancelSelfUpdateTransaction("test")
-		Wait()
+		AssertEqual(1, Redraws(() => _Updater_CancelSelfUpdateTransaction("test")))
 		_TDCO_Started(Install)
-		Seen := Rebuilt.Length
-		_Updater_CancelSelfUpdateTransaction("test", false)
-		Sleep(150)
-		AssertEqual(Seen, Rebuilt.Length)
+		AssertEqual(0, Redraws(() => _Updater_CancelSelfUpdateTransaction("test", false)), "an exiting driver has no tray to redraw")
 		_TDCO_Started(Install)
-		AssertFalse(_Updater_EndDownloadTransaction(_UpdaterSelfUpdateEpoch - 1), "another download ends nothing")
-		AssertTrue(_Updater_EndDownloadTransaction(_UpdaterSelfUpdateEpoch))
-		Wait()
-		_Updater_CancelSelfUpdateTransaction("test", false)
+		AssertEqual(0, Redraws(() => AssertFalse(_Updater_EndDownloadTransaction(_UpdaterSelfUpdateEpoch - 1))), "another download ends nothing")
+		AssertEqual(1, Redraws(() => AssertTrue(_Updater_EndDownloadTransaction(_UpdaterSelfUpdateEpoch))))
 	}
 }
 Test("updater download: the tray is redrawn when a download ends", _TDCO_MenuRebuilt)

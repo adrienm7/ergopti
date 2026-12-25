@@ -66,7 +66,7 @@ _TSWE_Handshake() {
 	Armed := []
 	_TSWE_With(Check, [[_Updater_ArmSwapHandshakePoll, (Id) => Armed.Push(Id)]])
 	Check(Install, Stand, Owner) {
-		global _UpdaterExitIntent
+		global _UpdaterExitIntent, UpdaterExit_Asker
 		Id := Owner["Id"]
 		AssertEqual(1, Armed.Length, "the start waits for the worker's answer")
 		_Updater_PollSwapHandshake(Id + 1)
@@ -85,7 +85,8 @@ _TSWE_Handshake() {
 		_Updater_PollSwapHandshake(Id)
 		AssertEqual(4, Armed.Length)
 		SwapStand_End(Owner["AckHandle"])
-		Log := UpdaterLog_Of(() => UpdaterExit_Asked(() => (_Updater_PollSwapHandshake(Id), Sleep(100))))
+		UpdaterExit_Asker := ""
+		Log := UpdaterLog_Of(() => UpdaterExit_Asked(() => (_Updater_PollSwapHandshake(Id), UpdaterWait_Until(() => UpdaterExit_Asker != "", "no exit was asked"))))
 		AssertContains(Log, "[INFO] [Updater] Swap worker transaction " . Id . " acknowledged commit; requesting guarded shutdown.")
 		AssertEqual(4, Armed.Length, "the handshake is over")
 		AssertEqual(ObjPtr(Owner), ObjPtr(_Updater_IntentOwner(Id)))

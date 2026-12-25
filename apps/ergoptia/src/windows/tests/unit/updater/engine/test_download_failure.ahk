@@ -285,9 +285,9 @@ _TDFA_Owners() {
 		while Told.Length == 0 && A_TickCount < Deadline
 			Sleep(10)
 		AssertTrue(Told[1] == Owner, "the failure window learns that its retry is gone")
-		AssertTrue(_Updater_RetireManagedFailure(), "nothing to retire")
-		Sleep(50)
-		AssertEqual(1, Told.Length)
+		Armed := 0
+		UpdaterDoubles_With([[TimerSetCallback, (*) => Armed += 1]], () => AssertTrue(_Updater_RetireManagedFailure()))
+		AssertEqual(0, Armed, "nothing to retire, nobody to tell")
 		Raises(*) {
 			throw TypeError("closed")
 		}

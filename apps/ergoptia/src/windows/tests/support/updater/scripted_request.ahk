@@ -165,3 +165,13 @@ UpdaterDoubles_With(Doubles, Fn) {
 			else
 				Pair[1].DeleteProp("Call")
 }
+
+; Waits until Condition holds, letting timers run.
+; @param Condition {Func}
+; @param Message {String} What the user would miss.
+UpdaterWait_Until(Condition, Message) {
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
+	while !Condition() && A_TickCount < Deadline
+		Sleep(10)
+	AssertTrue(Condition(), Message)
+}
