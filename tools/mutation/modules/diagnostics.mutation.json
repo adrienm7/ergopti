@@ -1607,6 +1607,69 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "neither word holds a pattern character: a plain and a pattern search agree"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "if terminal then return end",
+			"original": "terminal",
+			"replacement": "false",
+			"reason": "a second completion finds the owner no longer admitted and only repeats a release"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "active = false",
+			"original": "active = false",
+			"replacement": "",
+			"reason": "the terminal flag set just before already refuses every later callback"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the terminal flag set just before already refuses every later callback"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "forced_error, retiring = detail, true",
+			"original": "forced_error, retiring = detail, true",
+			"replacement": "",
+			"reason": "the completion that follows carries the same detail, fails on its missing code and marks the opener retiring"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "forced_error, retiring = detail, true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the completion that follows carries the same detail, fails on its missing code and marks the opener retiring"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "stem, extension = stem or name, extension or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "every saved name carries an extension, so the fallback is never taken"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "stem, extension = stem or name, extension or \"\"",
+			"original": "stem, extension = stem or name, extension or \"\"",
+			"replacement": "",
+			"reason": "every saved name carries an extension, so the fallback is never taken"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "if hs.fs and type(hs.fs.symlinkAttributes) == \"function\" then",
+			"original": "hs.fs and type(hs.fs.symlinkAttributes) == \"function\"",
+			"replacement": "true",
+			"reason": "hs.fs always exists and the probe is protected, so a missing function reads as a free name"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "if hs.fs and type(hs.fs.symlinkAttributes) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "hs.fs always exists and the probe is protected, so a missing function reads as a free name"
 		}
 	]
 }
