@@ -889,6 +889,15 @@
 			"repro": "node tools/test/test-python-mutation.cjs",
 			"platforms": ["linux"],
 			"requires": ["python3"]
+		},
+		{
+			"id": "js-swift-mutation",
+			"ordinal": 993,
+			"name": "a Swift mutant woven behind the switch answers as the same change written by hand",
+			"cmd": "node",
+			"args": ["tools/test/test-swift-mutation.cjs"],
+			"repro": "node tools/test/test-swift-mutation.cjs",
+			"platforms": ["linux"]
 		}
 	]
 }

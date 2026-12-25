@@ -1,0 +1,11 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "swift",
+			"mutate": ["{ergoptia.macos}/launcher/Sources/**/*.swift", "!**/*.generated.swift"],
+			"tests": ["{ergoptia.macos}/launcher/Tests/**/*.swift"]
+		}
+	],
+	"equivalents": []
+}

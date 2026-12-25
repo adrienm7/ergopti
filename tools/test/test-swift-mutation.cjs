@@ -1,0 +1,252 @@
+// tools/test/test-swift-mutation.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Swift Mutation Lane Contract
+ * DESCRIPTION:
+ * Pins the mutants the lane lists for a small Swift program, the text it weaves
+ * them into, and what that program answers with each one on.
+ *
+ * FEATURES & RATIONALE:
+ * 1. A woven mutant must answer as the same change written by hand: a wrong
+ *    switch would report a survivor as killed, or hide it. Each one is compiled
+ *    alone and compared, which needs no part of the launcher.
+ * 2. The fixture holds the shapes that broke the first weaver: a defer, which
+ *    ran at once under a condition; an unnamed closure parameter; a try inside a
+ *    condition; an error number read after the switch.
+ * 3. Without a Swift toolchain (Windows, most Linux hosts) only what needs none
+ *    is checked, and the check says so.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const Woven = require('../mutation/swift/woven-build.cjs');
+
+const SOURCE = `import Glibc
+
+struct Refused: Error {}
+enum Kind: String { case low = "é", high }
+var trace: [String] = []
+func log(_ text: String) { trace.append("logged") }
+func note(_ text: String) { trace.append(text) }
+
+func checked(_ value: Int) throws -> Int {
+	if value > 8 { throw Refused() }
+	return value
+}
+
+func grade(_ count: Int, _ names: [String]) throws -> String {
+	defer {
+		note("left")
+		note("again")
+	}
+	log("wording")
+	guard try checked(count) >= 3, !names.isEmpty else { return "none" }
+	var total = 0
+	total += names.filter { $0 != "b" }.count * 2
+	while true {
+		total -= 1
+		if total < count { break }
+	}
+	return names[0] + (total == 2 ? "two" : "\\(-total)")
+}
+
+func missing(_ path: String) -> Bool {
+	if open(path, O_RDONLY) >= 0 { return false }
+	let failure = errno
+	return failure == ENOENT
+}
+
+func unused() { note("never") }
+
+func answers() -> String {
+	var lines = [Kind.low.rawValue, String(missing("/nowhere/at/all"))]
+	for (count, names) in [(2, ["a"]), (3, []), (3, ["a", "b", "c"]), (5, ["a", "b", "c"]), (9, ["a"])] {
+		lines.append((try? grade(count, names)) ?? "refused")
+	}
+	return (lines + trace).joined(separator: "|")
+}
+`;
+const MAIN = 'print(answers())\n';
+const EXPECTED = [
+	'"é" -> "?" [build]',
+	'trace.append("logged") ->  [woven]',
+	'"logged" -> "" [woven]',
+	'trace.append(text) ->  [woven]',
+	'value > 8 -> true [woven]',
+	'value > 8 -> false [woven]',
+	'> -> >= [woven]',
+	'> -> <= [woven]',
+	'8 -> 9 [woven]',
+	'value -> 0 [woven]',
+	'defer {\n\t\tnote("left")\n\t\tnote("again")\n\t} ->  [woven]',
+	'note("left") ->  [woven]',
+	'"left" -> "" [woven]',
+	'note("again") ->  [woven]',
+	'"again" -> "" [woven]',
+	'log("wording") ->  [woven]',
+	'try checked(count) >= 3 -> true [woven]',
+	'try checked(count) >= 3 -> false [woven]',
+	'!names.isEmpty -> true [woven]',
+	'!names.isEmpty -> false [woven]',
+	'>= -> > [woven]',
+	'>= -> < [woven]',
+	'3 -> 4 [woven]',
+	'! ->  [woven]',
+	'"none" -> "" [woven]',
+	'0 -> 1 [woven]',
+	'+= -> -= [woven]',
+	'* -> / [woven]',
+	'!= -> == [woven]',
+	'"b" -> "?" [woven]',
+	'2 -> 3 [woven]',
+	'-= -> += [woven]',
+	'1 -> 2 [woven]',
+	'total < count -> true [woven]',
+	'total < count -> false [woven]',
+	'< -> <= [woven]',
+	'< -> >= [woven]'
+];
+// A loop without an end: the program is stopped.
+const ENDLESS_MS = 2000;
+// What the program answers without any mutant.
+const USUAL = `é|true|none|none|atwo|a-3|refused${'|logged|left|again'.repeat(5)}\n`;
+
+const describe = ({ original, replacement, form }) => `${original} -> ${replacement} [${form}]`;
+
+/** Compiles a program; answers whether the compiler took it, and where it lies. */
+function compile(folder, name, sources) {
+	const files = Object.entries(sources).map(([file, text]) => {
+		const target = path.join(folder, name, file);
+		fs.mkdirSync(path.dirname(target), { recursive: true });
+		fs.writeFileSync(target, text);
+		return target;
+	});
+	const products = path.join(folder, name, 'program');
+	return { ...Woven.swift('swiftc', ['-Onone', ...files, '-o', products]), products };
+}
+
+function answer(program, active) {
+	fs.writeFileSync(path.join(path.dirname(program), 'mutation-active'), String(active));
+	const { stdout, error } = spawnSync(program, { encoding: 'utf8', timeout: ENDLESS_MS });
+	return error ? 'no end' : stdout;
+}
+
+/** The parts of the first program the woven text reaches without any mutant. */
+function reached(program) {
+	const file = path.join(path.dirname(program), 'mutation-reached');
+	fs.writeFileSync(file, '');
+	answer(program, 0);
+	const sites = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(Number);
+	fs.rmSync(file);
+	return new Set(sites);
+}
+
+/** Weaves the fixture into programs, as the lane does the launcher. */
+function weavePrograms(folder, weaver, file) {
+	const build = (index, { woven }) => {
+		const sources = {
+			'sample.swift': woven[file],
+			'main.swift': MAIN,
+			'MutationSwitch.swift': fs.readFileSync(Woven.SWITCH, 'utf8')
+		};
+		return compile(folder, `woven-${index}`, sources);
+	};
+	return Woven.buildPrograms({ weaver, files: [file], build });
+}
+
+/** Checks that each mutant answers behind the switch as it does written by hand. */
+function sameAnswers(folder, mutants, { programs, invalid }) {
+	const usual = answer(programs[0].products, 0);
+	let changed = 0;
+	for (const mutant of mutants.filter(({ form }) => form === 'woven')) {
+		const text = SOURCE.slice(0, mutant.start) + mutant.replacement + SOURCE.slice(mutant.end);
+		const sources = { 'sample.swift': text, 'main.swift': MAIN };
+		const alone = compile(folder, `alone-${mutant.id}`, sources);
+		assert.equal(alone.ok, !invalid.has(mutant.id), `${describe(mutant)}: does it compile?`);
+		if (!alone.ok) continue;
+		const expected = answer(alone.products, 0);
+		const { products } = programs.find((one) => one.mutants.has(mutant.id));
+		assert.equal(
+			answer(products, mutant.id),
+			expected,
+			`${describe(mutant)}: the switch disagrees`
+		);
+		if (expected !== usual) changed += 1;
+	}
+	return { usual, changed };
+}
+
+/** Checks that a run names the parts it went through, and no other. */
+function checkReach(mutants, program) {
+	const sites = reached(program);
+	const siteOf = (original) => mutants.find((mutant) => mutant.original === original).site;
+	assert.ok(sites.has(siteOf('note("left")')) && sites.has(siteOf('"two"')));
+	assert.ok(!sites.has(siteOf('note("never")')), 'a part that does not run');
+}
+
+function checkRefusals() {
+	const answerOf = (text, spans) => ({
+		woven: { '/x/a.swift': text },
+		spans: { '/x/a.swift': spans },
+		mutants: [
+			{ id: 1, operator: 'comparison', original: '<' },
+			{ id: 2, operator: 'number', original: '1' },
+			{ id: 3, operator: 'assignment', original: 'value = 1' },
+			{ id: 4, operator: 'statement', original: 'stop()' }
+		]
+	});
+	const spans = [
+		{ start: 10, end: 40, owners: [1] },
+		{ start: 20, end: 25, owners: [2] },
+		{ start: 50, end: 60, owners: [3] },
+		{ start: 62, end: 70, owners: [4] }
+	];
+	const text = `${'x'.repeat(80)}\n`;
+	const refused = (column, words) => [
+		...Woven.refusals(`/tmp/a.swift:1:${column}: error: ${words}\n`, answerOf(text, spans))
+	];
+	const gaveUp = 'the compiler is unable to type-check this expression in reasonable time';
+	assert.deepEqual(refused(22, 'no such operator'), [2], 'the innermost part');
+	assert.deepEqual(refused(12, 'no such operator'), [1]);
+	assert.deepEqual(refused(5, 'mismatch'), [1], 'the part that follows the place');
+	assert.deepEqual(refused(5, gaveUp), [1, 2], 'every choice of an expression it gave up on');
+	assert.deepEqual(refused(75, 'missing return in a function'), [4], 'the nearest removal above');
+	assert.deepEqual(refused(75, "constant 'value' used before being initialized"), [3]);
+	assert.throws(() => refused(75, 'something else'), /fails outside a mutant/);
+}
+
+function main() {
+	checkRefusals();
+	if (!Woven.toolchain()) {
+		console.log(
+			'[OK] swift mutation: errors are read right; no Swift toolchain here to weave with.'
+		);
+		return;
+	}
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-swift-lane-'));
+	try {
+		const file = path.join(folder, 'sample.swift');
+		fs.writeFileSync(file, SOURCE);
+		const weaver = Woven.buildWeaver(folder);
+		const { mutants } = Woven.weave(weaver, [file]);
+		assert.deepEqual(mutants.slice(0, EXPECTED.length).map(describe), EXPECTED);
+		for (const { start, end, original } of mutants)
+			assert.equal(SOURCE.slice(start, end), original, 'offsets index the JavaScript string');
+		const built = weavePrograms(folder, weaver, file);
+		const { usual, changed } = sameAnswers(folder, mutants, built);
+		assert.equal(usual, USUAL);
+		checkReach(mutants, built.programs[0].products);
+		console.log(`[OK] swift mutation: ${mutants.length} mutants, ${changed} change the answer.`);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
+main();

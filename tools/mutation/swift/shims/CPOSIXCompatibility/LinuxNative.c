@@ -5,6 +5,7 @@
 // spawn, SO_NOSIGPIPE peers) stop the process, so no test can pass on a made-up answer.
 
 #define _GNU_SOURCE
+#include "CNeedsMac.h"
 #include "CPOSIXCompatibility.h"
 
 #include <errno.h>
@@ -15,15 +16,6 @@
 #include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
-
-// The status NeedsMac.swift uses for the same event.
-#define NEEDS_MAC_EXIT_STATUS 86
-
-__attribute__((noreturn)) static void needs_mac(const char *entry) {
-	fprintf(stderr, "needs-mac: %s\n", entry);
-	fflush(stderr);
-	_Exit(NEEDS_MAC_EXIT_STATUS);
-}
 
 int ergopti_flock_compat(int descriptor, int operation) { return flock(descriptor, operation); }
 
@@ -54,7 +46,7 @@ int ergopti_process_exit_monitor_read(int descriptor, int *raw_wait_status, int 
 	return 1;
 }
 
-#define NEEDS_MAC(type, name, parameters) type name parameters { needs_mac(#name); }
+#define NEEDS_MAC(type, name, parameters) type name parameters { ergopti_needs_mac(#name); }
 
 // OwnedProgramCompatibility.h
 NEEDS_MAC(int, ergopti_owned_program_create_private_session, (void))

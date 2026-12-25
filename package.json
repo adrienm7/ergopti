@@ -614,6 +614,7 @@
 		"test:go-mutation": "node ./tools/test/test-go-mutation.cjs",
 		"test:node-mutation": "node ./tools/test/test-node-mutation.cjs",
 		"test:python-mutation": "node ./tools/test/test-python-mutation.cjs",
+		"test:swift-mutation": "node ./tools/test/test-swift-mutation.cjs",
 		"test:mutation-rehearsal": "node ./tools/ci/mutation-rehearsal.cjs",
 		"test:mutation-rehearsal-contract": "node ./tools/test/test-mutation-rehearsal.cjs",
 		"test:github-api-read": "node ./tools/test/test-github-api-read.cjs",

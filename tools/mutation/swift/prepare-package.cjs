@@ -28,6 +28,8 @@ const [, MODULE] = /\.executableTarget\(\s*name: "(\w+)"/.exec(
 	fs.readFileSync(path.join(LAUNCHER, 'Package.swift'), 'utf8')
 );
 const TESTS = `${MODULE}Tests`;
+/** Where the changed sources are compiled: a test that reads the launcher's sources reads its own. */
+const COMPILED = 'Compiled';
 const MODULE_MARK = /@MODULE@/g;
 const SPLIT = JSON.parse(fs.readFileSync(path.join(HERE, 'split.json'), 'utf8'));
 
@@ -67,16 +69,33 @@ function mirror(
 	}
 }
 
-/** Blanks a mac-only top-level region between two anchors, keeping line numbers. */
+/** Finds a mac-only top-level region between its two anchors. */
+function regionOf(text, region, relative) {
+	const start = text.indexOf(region.from);
+	const end = region.to === null ? text.length : text.indexOf(region.to, start);
+	if (start < 0 || end < 0 || text.indexOf(region.from, start + 1) >= 0) {
+		throw new Error(
+			`${relative}: the anchors of a mac-only region are missing or ambiguous: ${region.from}`
+		);
+	}
+	return { start, end };
+}
+
+/** Tells which lines of a source lie in a mac-only region. */
+function macOnlyLines(name) {
+	const text = fs.readFileSync(path.join(LAUNCHER, 'Sources', MODULE, name), 'utf8');
+	const lineOf = (offset) => text.slice(0, offset).split('\n').length;
+	const ranges = (SPLIT.macOnlyRegions[name] ?? []).map((region) => {
+		const { start, end } = regionOf(text, region, name);
+		return [lineOf(start), lineOf(end)];
+	});
+	return (line) => ranges.some(([first, last]) => first <= line && line < last);
+}
+
+/** Blanks the mac-only regions of a source, keeping line numbers. */
 function blankRegions(text, relative) {
 	for (const region of SPLIT.macOnlyRegions[relative] ?? []) {
-		const start = text.indexOf(region.from);
-		const end = region.to === null ? text.length : text.indexOf(region.to, start);
-		if (start < 0 || end < 0 || text.indexOf(region.from, start + 1) >= 0) {
-			throw new Error(
-				`${relative}: the anchors of a mac-only region are missing or ambiguous: ${region.from}`
-			);
-		}
+		const { start, end } = regionOf(text, region, relative);
 		text =
 			text.slice(0, start) +
 			text.slice(start, end).replace(/[^\n]+/g, '') +
@@ -104,7 +123,7 @@ function linkRepository(tree) {
 		from = path.join(from, part);
 		to = path.join(to, part);
 	}
-	const own = ['Package.swift', 'Package.resolved', 'Sources', 'Tests'];
+	const own = ['Package.swift', 'Package.resolved', 'Tests'];
 	for (const name of fs
 		.readdirSync(from)
 		.filter((entry) => !own.includes(entry) && !entry.startsWith('.'))) {
@@ -170,7 +189,14 @@ function linuxImports(text) {
 	);
 }
 
-function prepare(treeDirectory) {
+/**
+ * Prepares the package in a scratch tree.
+ * @param {string} treeDirectory Where, outside the repository.
+ * @param {{replaced?: Record<string, string>, added?: Record<string, string>}} [sources]
+ *     Texts to compile in place of the module's own files, and files to add to it.
+ * @returns {string} The package directory.
+ */
+function prepare(treeDirectory, { replaced = {}, added = {} } = {}) {
 	const tree = path.resolve(treeDirectory);
 	if (!path.relative(REPOSITORY, tree).startsWith('..'))
 		throw new Error('The package must live outside the repository.');
@@ -201,11 +227,13 @@ function prepare(treeDirectory) {
 			fs.readFileSync(path.join(LAUNCHER, 'Sources/CPOSIXCompatibility', name))
 		);
 	}
-	mirror(path.join(LAUNCHER, 'Sources', MODULE), inPackage('Sources', MODULE), {
+	mirror(path.join(LAUNCHER, 'Sources', MODULE), inPackage(COMPILED, MODULE), {
 		skip: (name) => name in SPLIT.macOnlySources,
-		transform: (text, name) => linuxImports(blankRegions(text, name)),
+		transform: (text, name) => linuxImports(blankRegions(replaced[name] ?? text, name)),
 		added: path.join(HERE, 'module')
 	});
+	for (const [name, text] of Object.entries(added))
+		writeChanged(inPackage(COMPILED, MODULE, name), text);
 	mirror(path.join(LAUNCHER, 'Tests', TESTS), inPackage('Tests', TESTS), {
 		skip: (name) => name in SPLIT.macOnlyTests,
 		added: path.join(HERE, 'test-support'),
@@ -219,7 +247,7 @@ function prepare(treeDirectory) {
 	return target;
 }
 
-module.exports = { prepare, SPLIT, LAUNCHER, MODULE, TESTS };
+module.exports = { prepare, macOnlyLines, SPLIT, LAUNCHER, MODULE, TESTS };
 
 if (require.main === module) {
 	if (process.argv.length !== 3) {

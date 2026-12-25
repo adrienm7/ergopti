@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Driver Mutation Testing
  * DESCRIPTION:
- * Changes the Lua, AutoHotkey, Python or Go code of a module, or a Node script
+ * Changes the Lua, AutoHotkey, Python, Go or Swift code of a module, or a Node script
  * of the tools, one small piece at a time and requires the unit tests to notice
  * each change. The other JavaScript and TypeScript modules use Stryker; this
  * command covers what it does not know or judges too slowly, with the same
@@ -296,11 +296,14 @@ function laneOptions(name, { config, files, mutants, options, sandboxes, cache, 
 		roots: sandboxes.roots,
 		cache,
 		each,
+		workers: options.workers,
 		quick: options.quick,
 		mutated: [...new Set(chosen.map(({ file }) => file))],
 		ceiling: options['check-ceiling'],
 		// What a check executes is the same whichever configuration asks.
-		coverage: name === 'node' ? openCache(CACHE_DIR, 'node-coverage') : undefined
+		coverage: name === 'node' ? openCache(CACHE_DIR, 'node-coverage') : undefined,
+		// What the compiler refuses depends on the sources alone.
+		refusals: name === 'swift' ? openCache(CACHE_DIR, 'swift-refusals') : undefined
 	};
 }
 
@@ -311,8 +314,8 @@ async function main() {
 	const { mutants, total } = collect(config, files, options);
 	console.log(`${total} mutants listed, ${mutants.length} to judge`);
 	if (options.list) return 0;
-	// The Go lane compiles through an overlay: it needs no copy of the tree.
-	const copied = config.targets.some(({ lane }) => lane !== 'go');
+	// These lanes compile their own copy of the sources: they need none of the tree.
+	const copied = config.targets.some(({ lane }) => !['go', 'swift'].includes(lane));
 	const sandboxes = openSandboxes(copied ? options.workers : 0, files);
 	const interrupt = () => {
 		sandboxes.dispose();
