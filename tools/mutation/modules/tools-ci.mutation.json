@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-impact-classes.cjs",
 				"{tools.test}/test-unit-scope-command.cjs",
 				"{tools.test}/test-publication-plan-refusals.cjs",
 				"{tools.test}/test-site-verdict.cjs",
@@ -88,6 +89,27 @@
 			"original": "pkgText === null",
 			"replacement": "false",
 			"reason": "JSON.parse(null) is null, the same value the guard returns for an absent file."
+		},
+		{
+			"file": "{tools}/ci/impact-classes.cjs",
+			"source": "[(file) => file.startsWith(rel('github') + '/'), githubClass],",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "The class after this test takes only paths below the workflows or actions folders, and no later class takes a path that merely starts like the GitHub folder."
+		},
+		{
+			"file": "{tools}/ci/impact-classes.cjs",
+			"source": "(file) => LOCALE.test(file) && file.startsWith(APP + '/'),",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "Every path the translation pattern takes starts at a folder below the application or the packages folder, so the slash changes nothing."
+		},
+		{
+			"file": "{tools}/ci/impact-classes.cjs",
+			"source": "file.startsWith(APP + '/') &&",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "A sibling folder whose name starts like the application's is taken by the class above, which keeps the slash."
 		}
 	]
 }

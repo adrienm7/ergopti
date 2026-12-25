@@ -928,6 +928,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-unit-scope-command.cjs"],
 			"repro": "npm run test:unit-scope-command"
+		},
+		{
+			"id": "tools-ci-impact-classes",
+			"ordinal": 1010,
+			"name": "Each change impact class gives its paths the lanes and reason it declares, and leaves near misses alone",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-impact-classes.cjs"],
+			"repro": "npm run test:impact-classes"
 		}
 	]
 }
