@@ -353,6 +353,125 @@
 			"original": "{}",
 			"replacement": "nil",
 			"reason": "refused_frame already discards the whole menu, whatever the renderer receives."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "local _llm_health_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "_llm_health_generation = _llm_health_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "_llm_health_generation = _llm_health_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "if type(refresh_fn) == \"function\" then pcall(refresh_fn) end",
+			"original": "type(refresh_fn) == \"function\"",
+			"replacement": "true",
+			"reason": "Protected calling a missing function fails, which reads the same as the absent owner."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "local callback_result = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The answer is assigned in the same call that claims the callback, before any read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "if type(deps) ~= \"table\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "M.create turns any non-table answer into the same empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "M.create turns any non-table answer into the same empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "mlx_port_transition_generation = mlx_port_transition_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "mlx_port_transition_generation = mlx_port_transition_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "local startup_ok, startup_settled = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The two answers are only used together, so flipping one initial value leaves them refused."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "local activation_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return probe_settled and results[1] == true and results[2] == true,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A failed join puts its error text second, which is not literal true either."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "if type(llm_mod.is_backend_ready) == \"function\" then",
+			"original": "type(llm_mod.is_backend_ready) == \"function\"",
+			"replacement": "true",
+			"reason": "Protected calling a missing function fails, which reads the same as the absent owner."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "if type(llm_mod.is_backend_load_failed) == \"function\" then",
+			"original": "type(llm_mod.is_backend_load_failed) == \"function\"",
+			"replacement": "true",
+			"reason": "Protected calling a missing function fails, which reads the same as the absent owner."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "local min_words_display = (mw_min and mw_min > 0) and tostring(mw_min) or \"1\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The bound only separates zero from a positive word count, and one is also the text shown for zero."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return resume_attempt(token, false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The bootstrap phase does not read whether it was resumed from a pause."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "activation_generation = activation_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Generations are only compared for equality, so any starting value or changing step works."
 		}
 	]
 }
