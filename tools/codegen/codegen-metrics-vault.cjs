@@ -44,6 +44,7 @@ const AHK_NAMES = {
 	KL_VAULT_DPAPI_ENTROPY: 'device.key_name',
 	KL_VAULT_DEVICE_FILE_NAME: 'device.windows_key_file',
 	KL_VAULT_COPY_FILE_NAME: 'device.windows_copy_file',
+	KL_VAULT_NOTED_FILE_NAME: 'device.noted_file',
 	KL_TRANSFER_HEADER: 'transfer.header',
 	KL_TRANSFER_EXTENSION: 'transfer.extension',
 	KL_TRANSFER_SALT_MARK: 'transfer.salt_mark',

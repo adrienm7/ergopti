@@ -121,7 +121,7 @@ function lineOf(text, index) {
  * @returns {Array<{kind: string, value: string, line: number, free: boolean}>}
  */
 function scanText(text) {
-	const code = withoutCommentLines(text.replace(/^﻿/, ''));
+	const code = withoutCommentLines(text);
 	const hits = [];
 	for (const kind of ['reason', 'phase']) {
 		for (const pattern of SLOTS[kind]) {
@@ -148,7 +148,7 @@ function scanText(text) {
 				break;
 			}
 		}
-		if ((m[1] || m[2] || '').toLowerCase() === 'evidence') {
+		if ((m[1] || m[2]).toLowerCase() === 'evidence') {
 			for (const s of strings)
 				for (const f of s.matchAll(EVIDENCE_FIELD))
 					hits.push({
@@ -173,7 +173,7 @@ function scanText(text) {
  * @returns {Array<{line: number, value: string}>}
  */
 function freeFormMatchers(text) {
-	const code = withoutCommentLines(text.replace(/^﻿/, ''));
+	const code = withoutCommentLines(text);
 	const found = [];
 	for (const pattern of MATCHERS) {
 		for (const m of code.matchAll(pattern)) {
@@ -208,7 +208,7 @@ function functionBody(text, name) {
  * @returns {string[]|null} null when the function is not found.
  */
 function formatterFields(text, name) {
-	const body = functionBody(withoutCommentLines(text.replace(/^﻿/, '')), name);
+	const body = functionBody(withoutCommentLines(text), name);
 	if (body === null) return null;
 	const fields = [];
 	for (const s of literals(body)) for (const f of s.matchAll(EVIDENCE_FIELD)) fields.push(f[1]);
@@ -225,7 +225,10 @@ function sourceFiles(root, generated) {
 	const driver = 'apps/ergoptia/src';
 	const source = (f) => SCANNED_EXTENSIONS.test(f) && !EXCLUDED.test(f);
 	const scanned = (f) => source(f) && !generated.has(f);
-	const tracked = execFileSync('git', ['ls-files', '-z', driver], { cwd: root })
+	const tracked = execFileSync('git', ['ls-files', '-z', driver], {
+		maxBuffer: 64 * 1024 * 1024,
+		cwd: root
+	})
 		.toString('utf8')
 		.split('\0')
 		.filter(scanned);

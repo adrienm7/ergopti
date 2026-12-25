@@ -65,6 +65,8 @@ require_full_commit() {
 
 # Fails unless the argument is a release version without build metadata.
 require_release_version() {
+	# In Turkish, [a-z] leaves the letter i out.
+	local LC_ALL=C
 	[[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] \
 		|| fail "$2 '$1' is not a release version (x.y.z or x.y.z-pre, no build metadata)"
 }

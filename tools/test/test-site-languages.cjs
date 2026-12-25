@@ -30,6 +30,9 @@
  *    2026-11-21) hold no French passage in their markup, with or without
  *    lang="fr": their text goes through t(). A word at least ENGLISH_RATIO
  *    times more frequent in French than in English subtitles is French.
+ * 5. A layout or board name made of English words is in the new site's
+ *    catalogues, its English text equal to its source, so no page in another
+ *    language shows it raw.
  *
  * Text built by expressions ({…}) is out of its reach; the hand review of
  * the built pages covered it (docs/audits/accessibility/README.md).
@@ -47,7 +50,6 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const repoPaths = require('../lib/repo-paths.cjs');
 const SRC = repoPaths.abs('site');
 // The app's showcase pages, wherever the manifest puts the site's routes.
-const SITE_ROUTES = require('#paths').abs('site.routes');
 const BASELINE_PATH = path.join(__dirname, 'site-foreign-passages-baseline.json');
 // A word is English when its share of English subtitles is this many times
 // its share of French ones, and it is common enough in English to judge.
@@ -99,32 +101,6 @@ const ACCEPTED_TERMS = new Set([
 // French words spelled like frequent English ones.
 const FRENCH_HOMOGRAPHS = new Set(['natives', 'office', 'relatives', 'replace']);
 
-// The lang attributes added on 2026-11-19: file, a text run inside the
-// marked element, and its language.
-const PINNED_PASSAGES = Object.freeze([
-	['apps/site/src/web/lib/components/SFB.svelte', 'Same Finger Bigram', 'en'],
-	[
-		'apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte',
-		'TYPEWRITER',
-		'en'
-	],
-	[
-		'apps/site/src/web/routes/ergopti/presentation/minimisation_sfbs.svelte',
-		'Same Finger Bigrams',
-		'en'
-	],
-	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', 'rolls', 'en'],
-	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', ', COU', 'en'],
-	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', 'ALL', 'en'],
-	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', 'MAN, ', 'en'],
-	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', '-OU', 'en'],
-	['apps/site/src/web/routes/ergoptia/WindowChrome.svelte', '● live', 'en'],
-	['apps/site/src/web/lib/components/LegacyShell.svelte', 'Aller au contenu', 'fr'],
-	['apps/site/src/web/lib/components/LegacyShell.svelte', 'VERSION DE DEV', 'fr'],
-	['apps/site/src/web/lib/components/LegacyShell.svelte', 'voir les nouveautés', 'fr'],
-	['apps/site/src/web/lib/components/Header.svelte', 'Optimisation de l’ergonomie clavier', 'fr'],
-	['apps/site/src/web/lib/components/Header.svelte', 'Contenu de la page', 'fr']
-]);
 // Labels drawn from data in another language (the app's languages, each under
 // its own name): the element itself says which one.
 const PINNED_ATTRIBUTES = Object.freeze([
@@ -312,19 +288,18 @@ assert.deepEqual(
 );
 assert.deepEqual(frenchPassagesOf("<p>{t('Une phrase traduite')}</p><p>Window style</p>"), []);
 
-// 4/ No French passage in the files read in English.
-const ENGLISH_READY = svelteFiles(path.join(SITE_ROUTES, 'ergoptia')).concat([
-	'apps/site/src/web/routes/accessibilite/+page.svelte',
-	'apps/site/src/web/lib/components/A11ySettings.svelte'
-]);
+// 4/ No French passage in a page's markup: its words are in the two locale files.
+// The former addresses were French pages: the line they keep for a reader without
+// JavaScript is French too.
+const FORMER_ADDRESS = 'apps/site/src/web/lib/components/LegacyRedirect.svelte';
 const frenchLeft = [];
-for (const file of ENGLISH_READY)
+for (const file of svelteFiles(SRC).filter((name) => name !== FORMER_ADDRESS))
 	for (const passage of frenchPassagesOf(fs.readFileSync(path.join(ROOT, file), 'utf8')))
 		frenchLeft.push(file + ': ' + passage.slice(0, 60));
 assert.deepEqual(
 	frenchLeft,
 	[],
-	'A French passage is back under the English Ergoptia page: write it through t() with its English entry'
+	'French words typed in a page: write them through t(), with their English entry'
 );
 
 // 1/ No new English passage without lang.
@@ -355,16 +330,7 @@ assert.deepEqual(
 	'Fewer English passages than the baseline: lower it (node tools/test/test-site-languages.cjs --update-baseline)'
 );
 
-// 2/ The lang attributes added stay.
-for (const [file, text, lang] of PINNED_PASSAGES) {
-	const runs = textRuns(fs.readFileSync(path.join(ROOT, file), 'utf8'));
-	const found = runs.filter((run) => run.text.replace(/\s+/g, ' ').includes(text));
-	assert.ok(found.length > 0, file + ': pinned text not found: ' + text);
-	assert.ok(
-		found.every((run) => run.lang === lang),
-		file + ': « ' + text + ' » must sit in an element with lang="' + lang + '"'
-	);
-}
+// 2/ The elements that name another language keep saying which.
 for (const [file, pattern] of PINNED_ATTRIBUTES)
 	assert.match(fs.readFileSync(path.join(ROOT, file), 'utf8'), pattern, file);
 
@@ -374,6 +340,49 @@ console.log(
 		' components, ' +
 		Object.keys(current).length +
 		' accepted rows, ' +
-		PINNED_PASSAGES.length +
-		' pinned passages)'
+		PINNED_ATTRIBUTES.length +
+		' pinned attribute(s))'
 );
+
+// 5. The names made of words have a text in every language.
+const ENGLISH_WORDS = /\b(?:French|with|laptop|keypad|split|ortholinear)\b/i;
+
+/** Compares the described names of a source with the texts of the site's catalogues. */
+function checkTranslatedNames(what, sources, textsOf) {
+	const described = Object.entries(sources).filter(([, name]) => ENGLISH_WORDS.test(name));
+	assert.ok(described.length > 0, `no ${what} name is made of words: the check reads nothing`);
+	assert.deepEqual(textsOf('en'), Object.fromEntries(described), `the ${what} names in English`);
+	for (const [id, name] of described)
+		assert.ok(textsOf('fr')[id] && textsOf('fr')[id] !== name, `${what} ${id} in French`);
+}
+
+import('@ergopti/keyviz')
+	.then(({ GEOMETRIES }) => {
+		const catalogue = (language) =>
+			JSON.parse(
+				fs.readFileSync(repoPaths.abs('site.lib', 'i18n', 'locales', `${language}.json`), 'utf8')
+			);
+		const names = (list) => Object.fromEntries(list.map(({ id, name }) => [id, name]));
+		checkTranslatedNames(
+			'layout',
+			names(
+				JSON.parse(
+					fs.readFileSync(
+						repoPaths.abs('site', 'content/data/_generated/layout_metrics.json'),
+						'utf8'
+					)
+				).layouts
+			),
+			(language) => catalogue(language).compare.layouts.names
+		);
+		checkTranslatedNames(
+			'board',
+			names(Object.values(GEOMETRIES)),
+			(language) => catalogue(language).developers.keyviz.boards
+		);
+		console.log('the names made of words: OK');
+	})
+	.catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
+	});

@@ -24,6 +24,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const Verdict = require('./lib/change-verdict.cjs');
 const { PROBES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const { HOST_PREREQUISITES, loadInventory } = require('./lib/js-feature-inventory.cjs');
@@ -71,6 +72,43 @@ assert.deepEqual(
 	['new'],
 	'a check the base does not have cannot be pre-existing'
 );
+
+// The push of 2026-12-24 passed with two stale generated files: something in the
+// run had regenerated them, so the red drift check was green when run again.
+verdict = Verdict.classifyFailures({
+	failed: ['drift'],
+	requiresOf: none,
+	missing: none,
+	retry: () => [],
+	baseline: () => ({ failed: [], unknown: [] }),
+	changedFiles: () => ['generated.json']
+});
+assert.deepEqual(verdict.blocking, ['drift'], 'a pass on files the run changed excuses nothing');
+assert.deepEqual(verdict.passedAlone, []);
+assert.ok(
+	Verdict.describeVerdict(verdict).some((line) => line.includes('generated.json')),
+	'the changed files are named'
+);
+{
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tracked-files-'));
+	const git = (...args) =>
+		assert.equal(spawnSync('git', args, { cwd: root, encoding: 'utf8' }).status, 0);
+	try {
+		for (const name of ['edited', 'stale', 'kept']) fs.writeFileSync(path.join(root, name), 'old');
+		git('init', '--quiet');
+		git('add', '--all');
+		git('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '--quiet', '-m', 'base');
+		fs.writeFileSync(path.join(root, 'edited'), 'by the user, before the gates');
+		const changed = Verdict.watchTrackedFiles(root);
+		fs.writeFileSync(path.join(root, 'untracked'), 'a report');
+		assert.deepEqual(changed(), [], 'an edit made before the gates is not theirs');
+		fs.writeFileSync(path.join(root, 'stale'), 'regenerated');
+		fs.writeFileSync(path.join(root, 'edited'), 'and again');
+		assert.deepEqual(changed().sort(), ['edited', 'stale']);
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
+}
 
 let baselineCalls = 0;
 verdict = Verdict.classifyFailures({

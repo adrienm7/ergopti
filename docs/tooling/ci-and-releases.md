@@ -47,7 +47,7 @@ every pull request into them, and on manual dispatch:
    ([`macos-update-proof.yml`](../../.github/workflows/macos-update-proof.yml)):
    on a Mac, v1.1.5, the last stable release and the last prerelease each update
    to this source with their own launcher and Sparkle, and one intact
-   application must be left running. It also runs every night, and on dev pushes
+   application must be left running. It also runs in every complete run, and on dev pushes
    that change the updater, the launcher or the bundle. The release build itself
    refuses an update key or a signing certificate other than the published ones
    (`tools/build/macos-update-identity.json`).
@@ -57,16 +57,23 @@ Validate and plan ─┬─ macOS ───────────────�
                    ├─ Windows ───────────────────┤
                    ├─ Linux ─────────────────────┤
                    └─ Common ───┘
-each lane: Unit tests ─ Integration tests ─ E2E tests ─ Build ─ Install and launch ─ Verdict
+macOS: Unit ─ Integration ─ E2E ─ Build ─ Install and launch ─ Verdict
+Windows, Linux and Common: Unit, Integration, E2E and Build ─ Install and launch ─ Verdict
 ```
+
+On Windows, Linux and Common every stage starts at once; only Install and launch waits,
+for the package or the built site. A dev push tests Linux on Ubuntu, with the .deb, the AppImage and the
+archive; the other distributions and formats run in a complete run.
 
 Each lane has one entry stage and one exit stage, so the run graph draws one
 line per lane; Release also reads the plan from the root.
 
 **Channels:** a push to `main` publishes a stable release (`vX.Y.Z`); a push to
 `dev` publishes a pre-release, `vX.Y.Z-dev.N`: `X.Y.Z` is the patch after the
-last stable tag (`v1.0.10-dev.170` after `v1.0.9`), and `N` is one past the
-highest dev counter, which a stable release never restarts. The pre-releases
+last stable tag (`v1.0.10-dev.170` after `v1.0.9`), and `N` counts the
+pre-releases of that version. A commit line `Dev-Prerelease: yes` requests one;
+`Dev-Prerelease: 2.0.0` requests `v2.0.0-dev.1` and every later one follows it
+(`v2.0.0-dev.2`), until a stable release reaches that version. The pre-releases
 before 8 November 2026 are named `v0.0.0-dev.N`; `v0.0.0-dev.169`, the last of
 them, is the bridge that teaches installed builds the new names, so it is never
 deleted. If the tag already exists, or a tag of its branch already contains the commit (an older
@@ -89,6 +96,36 @@ stable tag):
 
 ---
 
+## Two levels: a fast run and a complete one
+
+| Run                                                      | Level    | What it runs                                                   |
+| -------------------------------------------------------- | -------- | -------------------------------------------------------------- |
+| push to `dev`, pull request                              | fast     | the parts its changed files reach, on machines served at once  |
+| push to `main`, requested prerelease, manual run of `CI` | complete | everything, and `ci-complete.yml`: Publish waits for all of it |
+
+A fast run names in its summary what it leaves to the complete one
+(`tools/ci/complete-only.cjs`). No timer starts a complete run: it runs when its
+answer is needed, before anything is published. To ask for one, start `CI` by
+hand on `dev`. GitHub may have no Mac for one of its jobs; the run then starts
+`rerun-unstarted.yml`, which asks for that job again three times at most.
+The unstable tests run beside a release and do not hold it: their red names a
+test to repair, not a fault of the commit.
+
+One timer is left, `dependency-advisories.yml` on Mondays: a flaw of a pinned
+dependency is published while nothing changes here.
+
+## A red test never hides whether the application starts
+
+In a run that publishes nothing, Build and Install and launch run even when an
+earlier stage failed, and say so in a warning. The lane's verdict stays red: it
+still requires every stage. A macOS release keeps the strict chain, where a build
+needs every test before it; on Windows and Linux nothing is published before the
+verdict of every stage.
+
+On macOS, Build carries the managed Ollama archives, so it still needs the jobs
+that compile them. An archive whose qualifying cell failed, or found no Mac, is
+packaged unqualified in such a run, with a warning.
+
 ## Website deployment
 
 [`deploy-site.yml`](../../.github/workflows/deploy-site.yml) publishes the site to
@@ -101,9 +138,9 @@ GitHub Pages (branch mode, `gh-pages`) whenever site-relevant paths change:
 
 Each push rebuilds only the pushed branch's subdirectory, so the two stay
 independent. A run of `main` starts the workflow by itself when it ends. GitHub
-reads that trigger from `main` alone, so a run of `dev` is sent by
-`rerun-unstarted.yml`, which follows it: it dispatches the workflow of `dev` as
-soon as every site job has passed, before it runs any missing job again.
+reads that trigger from `main` alone, so a run of `dev` dispatches the workflow
+of `dev` itself, as soon as its Common lane is green: a red or a slow job in
+another lane holds no page back.
 
 ## Package publication
 
@@ -113,7 +150,8 @@ every push to `main` and on manual dispatch. The package publication plan
 every package that is public (no `"private": true` in its `package.json`, or a
 `pyproject.toml` without the `Private :: Do Not Upload` classifier) and whose
 version npm or PyPI does not hold yet; the workflow publishes exactly that
-list, with npm provenance. A module root holds no `LICENSE` of its own, so the
+list, with npm provenance. A package npm does not know at all is left out with a
+notice: its first version is published by hand. A module root holds no `LICENSE` of its own, so the
 workflow copies the repository's into each package before it packs it. Bumping a package's version on `main` is the release
 request. The version and the changelog come from changesets
 ([Publish a package](../howto/publish-a-package.md#tell-users-what-changed)).

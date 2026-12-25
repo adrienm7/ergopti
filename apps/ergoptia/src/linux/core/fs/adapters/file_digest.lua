@@ -52,44 +52,23 @@ end
 -- =========================================
 -- =========================================
 
---- Closes one libuv handle at most once.
---- @param handle any
-local function close_handle(handle)
-	if not handle or not luv then return end
-	local closing = false
-	if type(luv.is_closing) == "function" then
-		local ok, value = pcall(luv.is_closing, handle)
-		closing = ok and value == true
-	end
-	if not closing then pcall(luv.close, handle) end
+--- Closes the libuv handle a request keeps under a name, at most once.
+--- @param request table
+--- @param field string
+--- @param stop function|nil The libuv call that ends its events first.
+local function close_field(request, field, stop)
+	local handle = request[field]
+	if not handle then return end
+	request[field] = nil
+	pcall(stop, handle)
+	local inspected, closing = pcall(luv.is_closing, handle)
+	if not inspected or not closing then pcall(luv.close, handle) end
 end
 
 --- Releases completed process ownership.
 --- @param request table
 local function close_process(request)
-	if not request.process or not request.exited then return end
-	close_handle(request.process)
-	request.process = nil
-end
-
---- Releases one captured stream.
---- @param request table
---- @param field string
-local function close_stream(request, field)
-	local stream = request[field]
-	if not stream then return end
-	if type(luv.read_stop) == "function" then pcall(luv.read_stop, stream) end
-	close_handle(stream)
-	request[field] = nil
-end
-
---- Releases the deadline timer.
---- @param request table
-local function close_timer(request)
-	if not request.timer then return end
-	pcall(luv.timer_stop, request.timer)
-	close_handle(request.timer)
-	request.timer = nil
+	if request.exited then close_field(request, "process") end
 end
 
 --- Terminates the entire owned process group.
@@ -108,9 +87,9 @@ local function finish(request, digest, err, suppress_callback)
 	if request.terminal then return end
 	request.terminal = true
 	if _active[request.owner] == request then _active[request.owner] = nil end
-	close_timer(request)
-	close_stream(request, "stdout")
-	close_stream(request, "stderr")
+	close_field(request, "timer", luv.timer_stop)
+	close_field(request, "stdout", luv.read_stop)
+	close_field(request, "stderr", luv.read_stop)
 	close_process(request)
 	if err and err ~= "cancelled" then
 		Logger.error(LOG, "SHA-256 file digest failed: %s.", tostring(err))
@@ -143,7 +122,6 @@ local function maybe_complete(request)
 	if request.exit_code ~= 0 then
 		finish(request, nil, request.stderr_text ~= "" and request.stderr_text
 			or "sha256sum exited with code " .. tostring(request.exit_code))
-		close_process(request)
 		return
 	end
 	local digest = request.stdout_text:match("^([0-9a-fA-F]+)%s+[%* ]")
@@ -152,7 +130,6 @@ local function maybe_complete(request)
 	else
 		finish(request, digest:lower(), nil)
 	end
-	close_process(request)
 end
 
 
@@ -211,14 +188,11 @@ function M.sha256(path, options, callback)
 	local handles_ok = pcall(function()
 		-- Capture each allocation immediately so a later constructor exception
 		-- cannot hide already owned handles from finish().
-		request.stdout = luv.new_pipe(false)
-		if not request.stdout then error("stdout allocation refused", 0) end
-		request.stderr = luv.new_pipe(false)
-		if not request.stderr then error("stderr allocation refused", 0) end
-		request.timer = luv.new_timer()
-		if not request.timer then error("timer allocation refused", 0) end
+		request.stdout = assert(luv.new_pipe(false))
+		request.stderr = assert(luv.new_pipe(false))
+		request.timer = assert(luv.new_timer())
 	end)
-	if not handles_ok or not request.stdout or not request.stderr or not request.timer then
+	if not handles_ok then
 		finish(request, nil, "libuv handle allocation failed")
 		return false
 	end

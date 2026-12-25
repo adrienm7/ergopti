@@ -123,6 +123,7 @@ const OVERLAY_SHADOW_PX = 8;
 // scroll handler to 99 ms).
 const REVEAL_DELAY_MS = 150;
 // The longest wait for the animations a scroll starts (a section fading in).
+// host-bound: an animation that never ends is measured as it is by then.
 const SETTLE_TIMEOUT_MS = 3000;
 // Where measureInk first scrolls the first target still to measure: its top
 // this share of the viewport below the top, so the shot holds the most texts

@@ -5,9 +5,9 @@
 --- DESCRIPTION:
 --- The systemd half of {ergoptia.docs}/design/driver-control-pending-record.md, between real
 --- processes. The daemon runs inside a real cgroup named after the unit
---- (ergopti-hotstrings.service), so updater/engine/restarter.lua reads a real
+--- (the unit), so updater/engine/restarter.lua reads a real
 --- /proc/self/cgroup and takes the unit path: it runs
---- `systemctl --user --no-block restart ergopti-hotstrings.service` and the
+--- `systemctl --user --no-block restart the unit` and the
 --- daemon does not end itself. The published request tool rings it; the
 --- successor, a new pid started in the same unit, completes the request.
 ---
@@ -16,13 +16,14 @@
 --- the manager does for that unit: TERM every process of the unit's cgroup, wait
 --- for them, start the unit's launcher back in it. Real systemd stays a field
 --- check on a user session. The fixture needs a cgroup folder the test user may
---- write (ERGOPTI_TEST_UNIT_CGROUP, ending in /ergopti-hotstrings.service, and a
+--- write (ERGOPTI_TEST_UNIT_CGROUP, ending in /the unit, and a
 --- writable sibling for the stand-in's own process); without one it fails.
 --- ==============================================================================
 
 local uv = require("luv")
 -- This process owns the trusted command resolver in each of its roles.
 require("tests.support.core.system_commands_init")
+local COMMAND = require("updater.engine.public_names").COMMAND
 local ffi = require("ffi")
 
 ffi.cdef([[
@@ -30,7 +31,7 @@ ffi.cdef([[
 ]])
 
 local SCRIPT = debug.getinfo(1, "S").source:sub(2)
-local UNIT = "ergopti-hotstrings.service"
+local UNIT = COMMAND .. ".service"
 local TOOL_TIMEOUT_SECONDS = 40
 
 

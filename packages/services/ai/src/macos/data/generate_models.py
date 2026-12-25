@@ -285,7 +285,7 @@ RAM_BASE_OVERHEAD_GB = 1.0
 def parse_params_billions(params_str: Optional[str]) -> Optional[float]:
     """Parses a parameter-count string into a float number of billions.
 
-    Handles "30.53B" / "3B" suffixes and the "8x7B" mixture-of-experts
+    Handles "30.53B" / "3B" / "350M" / "500K" suffixes and the "8x7B" mixture-of-experts
     shorthand (total ≈ experts × size × 0.85, accounting for shared layers).
 
     Args:
@@ -296,12 +296,17 @@ def parse_params_billions(params_str: Optional[str]) -> Optional[float]:
     """
     if not params_str or params_str in ("N/A", "0.0B", "0B"):
         return None
-    lowered = params_str.lower().replace("b", "")
+    lowered = params_str.lower()
+    # A count in millions or thousands is a fraction of a billion, as on the pages.
+    per_billion = 1.0
+    if "b" not in lowered:
+        per_billion = 1e3 if "m" in lowered else 1e6 if "k" in lowered else 1.0
+    lowered = lowered.replace("b", "").replace("m", "").replace("k", "")
     try:
         if "x" in lowered:
             experts, size = lowered.split("x")
-            return float(experts) * float(size) * 0.85
-        return float(re.sub(r"[^\d.]", "", lowered))
+            return float(experts) * float(size) * 0.85 / per_billion
+        return float(re.sub(r"[^\d.]", "", lowered)) / per_billion
     except ValueError:
         return None
 

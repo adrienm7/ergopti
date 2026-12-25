@@ -133,6 +133,7 @@ local function start_import(identity, metrics_dir)
 				decrypt = TextCipher.decrypt,
 				statement = _store.derived_statement })
 		end,
+		readable_keys = TextCipher.readable_keys,
 		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
 		logger = Logger,
 	})
@@ -148,7 +149,7 @@ function M.start(identity, metrics_dir)
 		metrics_dir = metrics_dir or require("settings.engine.paths").config("metrics"),
 		identity = identity,
 		store = { query_rows = _store.query_rows, get_meta = _store.get_meta, exec_sql = _store.exec_sql },
-		fs = Ledger.native_ports(),
+		fs = Ledger.native_ports(), digest_stream = require("core.network.engine.openssl_digest").stream,
 		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
 		logger = Logger,
 	})
@@ -170,6 +171,9 @@ end
 -- ======= 2/ Export and import =======
 -- ====================================
 -- ====================================
+
+--- A vault was opened: rows no key opened before may be read now.
+function M.vault_opened() _state.reread = true end
 
 --- Asks for an export: rows were committed.
 function M.request_export() _state.pending = true end
@@ -194,7 +198,12 @@ end
 --- every device is caught up it rescans every ledger_import_interval_ms (a scan
 --- lists and stats <config>/metrics).
 local function import_step()
-	if not _state.importer then return end
+	-- A sealed row waits for the key store, which answers in a moment
+	if not _state.importer or TextCipher.is_waiting() then return end
+	if _state.reread then
+		if not _state.importer:reread() then return end
+		_state.reread, _state.import_after = false, 0
+	end
 	local now = Monotonic.now_ms()
 	if now < _state.import_after then return end
 	local status = _state.importer:step()

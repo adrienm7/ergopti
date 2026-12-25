@@ -823,6 +823,7 @@ try {
 		process.execPath,
 		['-e', 'setInterval(() => {}, 1000)'],
 		timeoutDirectory,
+		// host-bound: the end by time is what this case tests.
 		{ timeout: 1000 }
 	);
 	assert.equal(timed.result.error && timed.result.error.code, 'ETIMEDOUT');

@@ -206,14 +206,14 @@ helpers.describe("linux daemon: a typed character requests the preview (preview-
 		local body = code:sub(start, request_at)
 		helpers.assert_true(body:find("tooltip_preview.show(", 1, true) == nil,
 			"handle_char must not draw the bubble inside the keystroke's own handling")
-		-- The hides left before the request are the two that end the preview: an
-		-- expansion that fired, and a buffer with no candidate left.
+		-- The hide left before the request ends the preview: no candidate is left, as
+		-- after an expansion that no longer hotstring can take back.
 		local hides = 0
 		for _ in body:gmatch("tooltip_preview%.hide%(%)") do hides = hides + 1 end
-		helpers.assert_eq(hides, 2,
+		helpers.assert_eq(hides, 1,
 			"no hide may run before the engine re-evaluates: the bubble was hidden and drawn "
 				.. "again on every character of a word")
-		helpers.assert_true(body:find("if tooltip_preview and result then tooltip_preview.hide() end", 1, true) ~= nil,
-			"a fired expansion still hides the bubble at once")
+		helpers.assert_true(body:find("if result then for index = #candidates, over + 1, -1 do", 1, true) ~= nil,
+			"a fired expansion keeps only the longer hotstring that can take its text back")
 	end)
 end)

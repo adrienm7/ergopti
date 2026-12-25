@@ -144,17 +144,13 @@ func (g *gssContext) Step(challenge []byte) ([]byte, error) {
 		// A proxy that asks again after a complete context rejected the ticket.
 		return nil, refuse(RefusalSignInRejected, nil)
 	}
-	var input unsafe.Pointer
-	if len(challenge) > 0 {
-		input = C.CBytes(challenge)
-		defer C.free(input)
-	}
+	input := C.CBytes(challenge)
+	defer C.free(input)
 	var output unsafe.Pointer
 	var length C.size_t
 	major := C.ergopti_gss_step(&g.context, g.name, input, C.size_t(len(challenge)), &output, &length)
-	if output != nil {
-		defer C.free(output)
-	}
+	// Freeing no token is allowed.
+	defer C.free(output)
 	if uint32(major)&gssRoutineError != 0 {
 		// No ticket, an expired one, or no service principal for the proxy:
 		// the user's sign-in is unavailable, never a prompt for a password.

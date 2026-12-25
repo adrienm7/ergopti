@@ -28,7 +28,7 @@ function M.screen()
 	local frame, trouble = X11Focus.screen_frame()
 	if frame or not trouble then return frame end
 	local out = Shell.exec_line(SystemCommands.path("xdotool") .. " getdisplaygeometry 2>/dev/null")
-	local w, h = tostring(out or ""):match("^(%d+)%s+(%d+)$")
+	local w, h = tostring(out):match("^(%d+)%s+(%d+)$")
 	return w and h and { x = 0, y = 0, w = tonumber(w), h = tonumber(h) } or nil
 end
 

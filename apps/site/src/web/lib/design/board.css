@@ -9,6 +9,12 @@
 		position: relative;
 	}
 
+	/* Under the words of its section, or under another drawing. */
+	:is(.intro, .board) + .board,
+	.board + .fold {
+		margin-block-start: var(--gap-large);
+	}
+
 	/* The fingers' colours, diffused behind the board; the light theme's halo is 0. */
 	.board::before {
 		background: linear-gradient(

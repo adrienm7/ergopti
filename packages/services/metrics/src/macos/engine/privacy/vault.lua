@@ -12,19 +12,22 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The Keychain answers asynchronously and Hammerspoon has one run loop, so
----    the keyring is attached locked ("keychain-pending") at once and reloaded
----    when the device key arrives: typed text is refused meanwhile, never
----    written under the version 1 key.
+---    the keyring is attached pending at once and reloaded when the device key
+---    arrives: the rows typed meanwhile wait in the outbox. A Keychain that says
+---    nothing for a while, behind a question nobody saw, stops the wait: the
+---    rows are written in clear, and sealed when it answers.
 --- 2. Creating or opening a vault first provisions the device key in the
 ---    Keychain (provision); the keyring's synchronous store port then only
 ---    reads the cached key, and a store request it did not expect is refused.
 ---    A key the Keychain already holds is kept: a new one would orphan every
 ---    copy of the folder key this device wrapped before.
---- 3. The vault file is replaced whole (core/fs/adapters/file_system.lua) and
+--- 3. A Keychain that refused is asked again only when a person wants it: each
+---    question may open the system's password prompt.
+--- 4. The vault file is replaced whole (core/fs/adapters/file_system.lua) and
 ---    flushed with /bin/sync, the one flush a process without fsync
 ---    has, so a crash never leaves a half-written vault.key; this device keeps
 ---    its own copy of it in Application Support.
---- 4. Initialization is owned: open() runs once per process.
+--- 5. Initialization is owned: open() runs once per process.
 --- ==============================================================================
 
 local M = {}
@@ -38,6 +41,8 @@ local Aes = require("core.crypto.aes_cbc")
 local Random = require("core.crypto.engine.random_source")
 local FileSystem = require("core.fs.adapters.file_system")
 local Shell = require("core.process.adapters.shell_runner")
+local TimerScheduler = require("core.events.timer_scheduler")
+local Timings = require("core.timing.engine.timings")
 
 local LOG = "metrics.engine.privacy.vault"
 
@@ -48,11 +53,19 @@ local DEVICE_REFERENCE = "keychain:" .. DEVICE_ENTRY_ID
 --- This device's copy of the vault file, in the app's support folder.
 local COPY_FILE = Data.device.copy_file
 
+--- The file that names the vault whose recovery code was noted, there too.
+local NOTED_FILE = Data.device.noted_file
+
+--- Longest the rows wait for the Keychain at a start.
+local ANSWER_TIMEOUT_SEC = Timings.sec("keystats", "vault_store_timeout_ms")
+
 local _keyring = nil
 -- This device's key once the Keychain answered: raw bytes, false when it holds
 -- none, nil while the read is pending.
 local _device_key = nil
-local _device_reason = "keychain-pending"
+local _device_reason = Keyring.PENDING
+-- Whether the Keychain already refused in this process.
+local _refused = false
 local _keychain_override = nil
 local _support_folder_override = nil
 
@@ -92,15 +105,15 @@ local function write_text(path, text)
 	return true
 end
 
---- This device's copy of the vault file, outside the synced metrics folder.
-local function copy_path()
+--- A file of this device's own, outside the synced metrics folder.
+local function own_path(name)
 	local folder = _support_folder_override
 	if not folder then
 		local home = os.getenv("HOME")
 		if type(home) ~= "string" or home:sub(1, 1) ~= "/" then error("the metrics vault needs an absolute HOME") end
 		folder = home .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative
 	end
-	return folder .. "/" .. COPY_FILE
+	return folder .. "/" .. name
 end
 
 local function store_get()
@@ -115,7 +128,9 @@ end
 
 --- Asks the Keychain for this device's key and caches the answer.
 --- @param on_answer function Called without arguments once it answered.
-local function ask_keychain(on_answer)
+--- @param asked boolean Whether a person asked for it: a refusal then does not hold.
+local function ask_keychain(on_answer, asked)
+	if _refused and not asked then return on_answer() end
 	keychain().decrypt_async(DEVICE_REFERENCE, function(ok, hex, reason)
 		local key = ok and Codec.from_hex(hex) or nil
 		if key and #key == 32 then
@@ -125,17 +140,20 @@ local function ask_keychain(on_answer)
 		else
 			_device_key, _device_reason = nil, "the Keychain refused the device key (" .. tostring(reason) .. ")"
 		end
+		_refused = _device_key == nil
 		on_answer()
 	end)
 end
 
---- Reads this device's key from the Keychain, then reloads the keyring.
-local function read_device_key(on_done)
+--- Reads this device's key from the Keychain, then the vault file again.
+--- @param on_done function Receives (state, reason).
+--- @param asked boolean Whether a person asked for it.
+function M.reload(on_done, asked)
 	ask_keychain(function()
 		local state, locked = _keyring.load()
 		Logger.info(LOG, "Metrics vault %s%s.", state, locked and (" (" .. locked .. ")") or "")
-		if type(on_done) == "function" then on_done(state, locked) end
-	end)
+		on_done(state, locked)
+	end, asked)
 end
 
 
@@ -152,7 +170,7 @@ end
 --- A vault that exists starts locked until the Keychain answers. Once per process.
 --- @param metrics_dir string The metrics folder (vault.key lives at its root).
 --- @param cipher table The driver's text cipher (attach_vault).
---- @param on_done function|nil Receives (state, reason) once the vault settled.
+--- @param on_done function Receives (state, reason) once the vault settled.
 --- @return string state The state right now: "absent", "locked" or "unlocked".
 function M.open(metrics_dir, cipher, on_done)
 	assert(_keyring == nil, "the metrics vault is already open")
@@ -167,8 +185,8 @@ function M.open(metrics_dir, cipher, on_done)
 		store_put = store_put,
 		read_file = function() return read_text(path) end,
 		write_file = function(text) return write_text(path, text) end,
-		read_copy = function() return read_text(copy_path()) end,
-		write_copy = function(text) return write_text(copy_path(), text) end,
+		read_copy = function() return read_text(own_path(COPY_FILE)) end,
+		write_copy = function(text) return write_text(own_path(COPY_FILE), text) end,
 		warn = function(message) Logger.warn(LOG, "%s", message) end,
 	})
 	Logger.start(LOG, "Opening the metrics vault…")
@@ -176,12 +194,30 @@ function M.open(metrics_dir, cipher, on_done)
 	cipher.attach_vault(_keyring)
 	if state == "absent" then
 		Logger.success(LOG, "Metrics vault absent.")
-		if type(on_done) == "function" then on_done(state) end
+		on_done(state)
 	else
-		read_device_key(on_done)
+		M.reload(on_done, false)
+		local _, armed = TimerScheduler.after(ANSWER_TIMEOUT_SEC, M.stop_waiting)
+		if armed ~= true then M.stop_waiting() end
 	end
 	return state
 end
+
+--- Ends the wait for the Keychain: the rows go on in clear until it answers.
+function M.stop_waiting()
+	if not _keyring or select(2, _keyring.state()) ~= Keyring.PENDING then return end
+	_device_reason = "the Keychain has not answered"
+	_keyring.load()
+	Logger.warn(LOG, "The Keychain has not answered; statistics are recorded in clear until it does.")
+end
+
+--- The id of the vault whose recovery code was noted, or nil.
+--- @return string|nil
+function M.read_mark() return read_text(own_path(NOTED_FILE)) or nil end
+
+--- Records the id of the vault whose recovery code was noted.
+--- @return boolean recorded
+function M.write_mark(id) return FileSystem.write(own_path(NOTED_FILE), id) == true end
 
 --- Stores a new device key in the Keychain, which holds none.
 local function store_fresh_key(callback)
@@ -189,12 +225,13 @@ local function store_fresh_key(callback)
 	if not fresh then return callback(false, "no random source") end
 	keychain().encrypt_async(DEVICE_ENTRY_ID, Codec.to_hex(fresh), function(ok, _, reason)
 		if ok then
-			_device_key, _device_reason = fresh, nil
+			_device_key, _device_reason, _refused = fresh, nil, false
 			Logger.success(LOG, "Metrics vault device key stored in the Keychain.")
 			return callback(true)
 		end
 		Logger.error(LOG, "The Keychain refused the metrics vault device key (%s).", tostring(reason))
-		callback(false, "the Keychain refused the device key (" .. tostring(reason) .. ")")
+		_refused, _device_reason = true, "the Keychain refused the device key (" .. tostring(reason) .. ")"
+		callback(false, _device_reason)
 	end)
 end
 
@@ -202,14 +239,16 @@ end
 --- unlock_with_recovery(); the callback receives (ok, reason). The Keychain is
 --- asked first, and a refusal is never taken for an absent key.
 --- @param callback function
-function M.provision(callback)
+--- @param asked boolean Whether a person asked for it.
+function M.provision(callback, asked)
 	if _device_key then return callback(true) end
+	if _refused and not asked then return callback(false, _device_reason) end
 	if _device_key == false then return store_fresh_key(callback) end
 	ask_keychain(function()
 		if _device_key then return callback(true) end
 		if _device_key == false then return store_fresh_key(callback) end
 		callback(false, _device_reason)
-	end)
+	end, asked)
 end
 
 --- The open keyring, or nil before open().
@@ -222,7 +261,7 @@ end
 
 --- Forgets the keyring and the cached key (test seam: open() is once per process).
 function M._reset_for_test()
-	_keyring, _device_key, _device_reason = nil, nil, "keychain-pending"
+	_keyring, _device_key, _device_reason, _refused = nil, nil, Keyring.PENDING, false
 end
 
 return M

@@ -93,11 +93,6 @@ AssertEqual(CountOccurrences(Src, "try TapHoldTrack"),
 the directory is **not** enough. Add its `#Include` or the test never runs, and a
 "passing" suite proves nothing about your fix.
 
-`run_all.ahk` and `test_framework.ahk` are sealed sources of the Windows
-updater cohort: after editing either, commit, then reseal (skill `ahk-driver`,
-"Sealed updater sources"), or `tools/test/test-windows-updater-original-source.cjs`
-fails.
-
 ## Structure
 
 ```ahk

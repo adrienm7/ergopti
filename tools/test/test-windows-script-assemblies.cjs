@@ -67,6 +67,7 @@ for (const item of MANIFEST.assemblies) {
 	const ignored = spawnSync('git', ['-C', ROOT, 'check-ignore', '-q', item.output]);
 	assert.equal(ignored.status, 0, `${item.output} is git-ignored`);
 	const tracked = execFileSync('git', ['-C', ROOT, 'ls-files', '--', item.output], {
+		maxBuffer: 64 * 1024 * 1024,
 		encoding: 'utf8'
 	});
 	assert.equal(tracked, '', `${item.output} is not tracked`);

@@ -14,7 +14,7 @@
 [project]
 name = "ergopti-hammerspoon"
 version = "0.1.0"
-description = "Pinned Python deps for the Ergopti+ Hammerspoon driver."
+description = "Pinned Python deps for the Ergoptia Hammerspoon driver."
 requires-python = ">=3.11.5"
 
 dependencies = [

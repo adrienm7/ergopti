@@ -715,11 +715,11 @@ local function clone_builtin_profile(deps, state, src, activate_candidate, repla
 	if prompt_editor and type(prompt_editor.open) == "function" then
 		local timer_fired = false
 		local function open_clone_editor()
-			if timer_fired then return false end
+			if timer_fired then return end
 			timer_fired = true
 			if not is_ready() or not settle_profile_mutation_recovery(deps)
-				or not is_ready() then return false end
-			local editor_ok, editor_result = Logger.callback(LOG,
+				or not is_ready() then return end
+			Logger.callback(LOG,
 				"Cloned-profile editor",
 				prompt_editor.open,
 				copy,
@@ -735,7 +735,6 @@ local function clone_builtin_profile(deps, state, src, activate_candidate, repla
 				copy = updated
 				return true
 				end))
-			return editor_ok == true and editor_result ~= false
 		end
 		local _, timer_committed = schedule_editor(open_clone_editor)
 		if timer_committed ~= true then return false end
@@ -1134,10 +1133,10 @@ local function build_profile_menu(
 						if not prompt_editor or type(prompt_editor.open) ~= "function" then return false end
 						local timer_fired = false
 						local function open_profile_editor()
-							if timer_fired then return false end
+							if timer_fired then return end
 							timer_fired = true
-							if not settle_profile_mutation_recovery(deps) then return false end
-							local editor_ok, editor_result = Logger.callback(LOG,
+							if not settle_profile_mutation_recovery(deps) then return end
+							Logger.callback(LOG,
 								"Custom-profile editor",
 								prompt_editor.open,
 								profile,
@@ -1155,7 +1154,6 @@ local function build_profile_menu(
 										"success")
 									return true
 								end))
-							return editor_ok == true and editor_result ~= false
 						end
 						local _, timer_committed = schedule_editor(open_profile_editor)
 						return timer_committed == true
@@ -1192,7 +1190,9 @@ local function build_profile_menu(
 			for _, row in ipairs(item.items) do
 				if row.disabled then row.action = nil end
 			end
-			table.insert(rows, RowEntries.mark(item, pid))
+			-- A damaged registry entry has no stable key: its row is drawn unmarked
+			if type(pid) == "string" and pid ~= "" then RowEntries.mark(item, pid) end
+			table.insert(rows, item)
 		end
 		return rows
 	end
@@ -1215,11 +1215,11 @@ local function build_profile_menu(
 		if not prompt_editor or type(prompt_editor.open) ~= "function" then return false end
 		local timer_fired = false
 		local function open_create_editor()
-			if timer_fired then return false end
+			if timer_fired then return end
 			timer_fired = true
 			if not create_ready() or not settle_profile_mutation_recovery(deps)
-				or not create_ready() then return false end
-			local editor_ok, editor_result = Logger.callback(LOG,
+				or not create_ready() then return end
+			Logger.callback(LOG,
 				"Profile creation editor",
 				prompt_editor.open,
 				nil,
@@ -1239,7 +1239,6 @@ local function build_profile_menu(
 					Logger.info(LOG, string.format("Custom profile %s created.", new_profile.id))
 					return true
 				end))
-			return editor_ok == true and editor_result ~= false
 		end
 		local _, timer_committed = schedule_editor(open_create_editor)
 		if timer_committed ~= true then return false end

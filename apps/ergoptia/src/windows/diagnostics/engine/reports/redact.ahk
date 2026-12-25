@@ -41,11 +41,13 @@
 ; @param Index {Integer} 1-based position.
 ; @param Class {String} "alnum", "word", "word_dash", "jwt", "path", "bearer",
 ;   "space", "quote", "separator", "value_stop", "email_local", "email_domain",
-;   "url_userinfo", "at", "letter", "name" (a character of a folder or file
+;   "url_authority_stop" (what cannot be in the part of a URL that holds the
+;   credential and the host), "at", "letter", "name" (a character of a folder or file
 ;   name chosen by a person: the path characters plus every non-ASCII one, the
 ;   ellipsis a log appends to a shortened path excepted), "name_end" (what can
 ;   follow a complete name: a path separator, a quote, a line break),
-;   "name_end_line" (a separator or a line break) or "path_separator".
+;   "name_end_line" (a separator or a line break), "line_break" or
+;   "path_separator".
 ; @returns {Boolean}
 _Redact_CharIs(Text, Index, Class) {
 	if (Index < 1 || Index > StrLen(Text))
@@ -67,17 +69,23 @@ _Redact_CharIs(Text, Index, Class) {
 		case "bearer":
 			return Alphanumeric || InStr("._~+/=-", Chr(Code), true) > 0
 		case "email_local":
-			return Alphanumeric || InStr("._%+-", Chr(Code), true) > 0
+			; Every non-ASCII character included, so josé@ is one local part
+			return Alphanumeric || Code >= 0x80 || InStr("._%+-", Chr(Code), true) > 0
 		case "email_domain":
 			return Alphanumeric || Code = 0x2E || Code = 0x2D
-		case "url_userinfo":
-			return Alphanumeric || InStr("._~%+:=!*-", Chr(Code), true) > 0
+		case "url_authority_stop":
+			; Whitespace as Lua's %s sees it, then the double quote, slash,
+			; backslash, question mark and hash
+			return (Code >= 0x09 && Code <= 0x0D) || Code = 0x20 || Code = 0x22
+				|| Code = 0x2F || Code = 0x5C || Code = 0x3F || Code = 0x23
 		case "name":
 			return Alphanumeric || Code = 0x5F || Code = 0x2E || Code = 0x2D || (Code >= 0x80 && Code != 0x2026)
 		case "name_end":
 			return Code = 0x5C || Code = 0x2F || Code = 0x22 || Code = 0x27 || Code = 0x0D || Code = 0x0A
 		case "name_end_line":
 			return Code = 0x5C || Code = 0x2F || Code = 0x0D || Code = 0x0A
+		case "line_break":
+			return Code = 0x0D || Code = 0x0A
 		case "path_separator":
 			return Code = 0x5C || Code = 0x2F
 		case "at":
@@ -209,10 +217,18 @@ _Redact_AcceptToken(Rules, Token, Text, First, Last) {
 	return Map("text", Rules["secret_placeholder"], "last", Stop)
 }
 
-; Accepts the credential in front of the @ of a URL and keeps the scheme.
+; Accepts the credential in front of the @ of a URL and keeps the scheme. A
+; password can hold any character, an @ included, so the credential ends at the
+; last @ before the path, as a browser reads it.
 _Redact_AcceptUrlCredential(Rules, Text, First, Last) {
-	Stop := _Redact_RunEnd(Text, Last + 1, "url_userinfo")
-	if (Stop <= Last || !_Redact_CharIs(Text, Stop + 1, "at"))
+	Stop := Last
+	Index := Last + 1
+	while (Index <= StrLen(Text) && !_Redact_CharIs(Text, Index, "url_authority_stop")) {
+		if _Redact_CharIs(Text, Index, "at")
+			Stop := Index - 1
+		Index += 1
+	}
+	if (Stop <= Last)
 		return 0
 	return Map("text", "://" . Rules["secret_placeholder"], "last", Stop)
 }
@@ -303,9 +319,28 @@ _Redact_AcceptBearer(Rules, Text, First, Last) {
 	return Map("text", SubStr(Text, First, Spaces - First + 1) . Rules["secret_placeholder"], "last", Stop)
 }
 
+; Returns the index of the last character of a quoted value: the one before its
+; closing quote, spaces and escaped quotes included. A value whose quote never
+; closes (a shortened log line) ends with its line, never sooner: the rest of
+; the line may still be the secret.
+; @param Text {String}
+; @param From {Integer} Just after the opening quote.
+; @param Quote {String} The opening quote.
+; @returns {Integer} The value's last index, From - 1 when it is empty.
+_Redact_QuotedValueEnd(Text, From, Quote) {
+	Index := From
+	while (Index <= StrLen(Text) && SubStr(Text, Index, 1) !== Quote && !_Redact_CharIs(Text, Index, "line_break")) {
+		Escapes := SubStr(Text, Index, 1) == "\" && Index < StrLen(Text)
+			&& !_Redact_CharIs(Text, Index + 1, "line_break")
+		Index += Escapes ? 2 : 1
+	}
+	return Index - 1
+}
+
 ; Accepts key=value / "key": "value" and keeps the key and separator.
 _Redact_AcceptKeyValue(Rules, Text, First, Last) {
-	if _Redact_CharIs(Text, First - 1, "word") || _Redact_CharIs(Text, Last + 1, "word")
+	; An underscore before the key only prefixes it (GITHUB_TOKEN)
+	if _Redact_CharIs(Text, First - 1, "alnum") || _Redact_CharIs(Text, Last + 1, "word")
 		return 0
 	Index := Last + 1
 	if _Redact_CharIs(Text, Index, "quote")
@@ -314,12 +349,15 @@ _Redact_AcceptKeyValue(Rules, Text, First, Last) {
 	if !_Redact_CharIs(Text, Index, "separator")
 		return 0
 	Index := _Redact_RunEnd(Text, Index + 1, "space") + 1
-	if _Redact_CharIs(Text, Index, "quote")
+	if _Redact_CharIs(Text, Index, "quote") {
 		Index += 1
-	Stop := Index
-	while (Stop <= StrLen(Text) && !_Redact_CharIs(Text, Stop, "value_stop"))
-		Stop += 1
-	Stop -= 1
+		Stop := _Redact_QuotedValueEnd(Text, Index, SubStr(Text, Index - 1, 1))
+	} else {
+		Stop := Index
+		while (Stop <= StrLen(Text) && !_Redact_CharIs(Text, Stop, "value_stop"))
+			Stop += 1
+		Stop -= 1
+	}
 	if (_Redact_CodePointCount(SubStr(Text, Index, Stop - Index + 1)) < Rules["secret_value_min_length"])
 		return 0
 	return Map("text", SubStr(Text, First, Index - First) . Rules["secret_placeholder"], "last", Stop)

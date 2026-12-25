@@ -10,20 +10,8 @@
 
 local M = {}
 local uv = require("luv")
-local Watch = require("platform.focus.atspi_focus_watch")
+local Transport = require("platform.focus.atspi.watch_transport")
 local Scope = require("tests.support.platform.atspi_watch.scope")
-
---- The constructor of the native transport: a module of its own where the driver
---- has one, else the watcher's private function.
-local function constructor()
-	local found, transport = pcall(require, "platform.focus.atspi.watch_transport")
-	if found then return transport.open end
-	for index = 1, 60 do
-		local name, value = debug.getupvalue(Watch.new, index)
-		if name == "native_transport" then return value end
-	end
-	error("the watcher has no native transport")
-end
 
 --- Real modules whose listed members are replaced. A symbol answers only when
 --- this constructor declared it, whatever another module declared before.
@@ -46,9 +34,8 @@ end
 --- @param c_calls table|nil Replaced C functions, by name; errno a number.
 --- @param uv_calls table|nil Replaced libuv functions, by name.
 function M.with(body, c_calls, uv_calls)
-	local create = constructor()
 	Scope.run({ modules = doubles(c_calls or {}, uv_calls or {}) }, function()
-		local transport = create()
+		local transport = Transport.open()
 		local ok, reason = pcall(body, transport)
 		transport.close()
 		transport.cleanup()

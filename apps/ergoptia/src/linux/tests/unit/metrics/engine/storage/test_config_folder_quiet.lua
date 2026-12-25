@@ -81,7 +81,11 @@ local function advance(state, duration_ms, typing)
 	while state.clock < until_ms do
 		state.clock = state.clock + KEY_MS
 		if typing then state.activity.note_press(state.clock) end
-		if state.clock % TICK_MS == 0 then state.keystats.pump_ledger() end
+		if state.clock % TICK_MS == 0 then
+			state.keystats.pump_ledger()
+			-- The ledger's flushes answer from the event loop
+			require("luv").run("once")
+		end
 	end
 end
 

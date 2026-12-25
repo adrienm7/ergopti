@@ -145,4 +145,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { loadInput, loadModel, buildVerified };
+module.exports = { buildVerified };

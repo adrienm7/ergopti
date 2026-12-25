@@ -131,7 +131,7 @@ local function add_events(model, world)
 	function model.capture_event() return nil end
 	function model.event_view() return nil end
 	function model.event_current() return false end
-	function model.retain_event() end
+	function model.retain_event() return nil end
 	function model.source_current() return false end
 	function model.has_native_origin_debt() return false end
 	function model.use_ffi_backend() return true end

@@ -199,7 +199,7 @@ function corpusReport(corpus, flat, graded, top) {
 		.map((id) => [id, flat.get(id).rank - graded.get(id).rank])
 		.sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1));
 	const named = (list) =>
-		list.map(([id, d]) => `${graded.get(id).name} (${d > 0 ? '+' : '−'}${Math.abs(d)})`).join(', ');
+		list.map(([id, d]) => `${graded.get(id).name} (${move(d, 0)})`).join(', ');
 	lines.push(
 		'',
 		`Largest moves up: ${named(moves.slice(0, MOVERS))}.`,

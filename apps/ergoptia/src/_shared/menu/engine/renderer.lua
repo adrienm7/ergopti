@@ -1544,7 +1544,7 @@ function M.new(deps)
 			if row_id ~= nil then
 				local selected, matches = nil, 0
 				for _, item in ipairs(declaration) do
-					if item.id == row_id then selected, matches = item, matches + 1 end
+					if type(item) == "table" and item.id == row_id then selected, matches = item, matches + 1 end
 				end
 				if type(row_id) ~= "string" or row_id == "" or matches ~= 1 then
 					Logger.error(LOG, "Missing or ambiguous child-template row '%s.%s' — rows refused.", key, tostring(row_id))
@@ -1615,7 +1615,9 @@ function M.new(deps)
 									if type(child) == "table" and rawget(child, "id") == item.row_id then matches = matches + 1 end
 								end
 							else
-								for _, child in ipairs(target) do if child.id == item.row_id then matches = matches + 1 end end
+								for _, child in ipairs(target) do
+									if type(child) == "table" and child.id == item.row_id then matches = matches + 1 end
+								end
 							end
 							valid = valid and type(item.row_id) == "string" and item.row_id ~= "" and matches == 1
 						end
@@ -1908,7 +1910,8 @@ function M.new(deps)
 
 		for _, item in ipairs(menu_def) do
 			settle_previous_item()
-			previous = item
+			-- An entry that is not a record draws no row and holds no field to settle.
+			previous = type(item) == "table" and item or nil
 			local prefix = command_literal_prefix(item)
 			if prefix == nil then
 				Logger.error(LOG, "Invalid literal command prefix in '%s' — row refused.", manifest_key)
@@ -2498,7 +2501,7 @@ function M.new(deps)
 		end
 		local selected, matches = nil, 0
 		for _, item in ipairs(get_menu_def(manifest_key)) do
-			if item.id == row_id then selected, matches = item, matches + 1 end
+			if type(item) == "table" and item.id == row_id then selected, matches = item, matches + 1 end
 		end
 		if type(row_id) ~= "string" or row_id == "" or matches ~= 1
 			or selected.type ~= "group" or rawget(selected, "label_prefix") ~= nil or not is_for_platform(selected)
@@ -2508,7 +2511,8 @@ function M.new(deps)
 			return nil
 		end
 		getters = getters or {}
-		local label = i18n.get(selected.i18n)
+		-- A native caption declares no key, and the catalogue raises without one.
+		local label = selected.i18n ~= nil and i18n.get(selected.i18n) or nil
 		local caption_key = rawget(selected, "caption_getter")
 		if selected.caption_count_policy ~= nil then
 			label = read_translated_count_caption(selected, getters, i18n, platform)

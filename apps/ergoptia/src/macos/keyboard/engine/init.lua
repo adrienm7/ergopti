@@ -4982,19 +4982,21 @@ function M.set_tap_action(key_id, action_id)
 	return committed
 end
 
---- Changes the `[keyboards]` tables of tap_hold.toml, for their editor
---- (tap_hold/ui/keyboards_editor.lua), and holds what they then say.
+--- Changes the tables of tap_hold.toml a window of their own edits: `[keyboards]`
+--- (tap_hold/ui/keyboards_editor.lua) and `[home_row]` (tap_hold/ui/home_row.lua),
+--- and holds what they then say.
 --- Does NOT regenerate — call M.regenerate() explicitly when ready.
 --- @param mutate function (document) Edits the decoded file in place.
 --- @return boolean committed
-function M.edit_keyboards(mutate)
-	if not require_state("edit_keyboards") then return false end
+function M.edit_document(mutate)
+	if not require_state("edit_document") then return false end
 	local edited
 	local committed = commit_state_mutation(function(candidate)
-		candidate.edit_keyboards = function(document) mutate(document); edited = document end
+		candidate.edit_document = function(document) mutate(document); edited = document end
 	end)
 	if committed then
 		_state.keyboards_apart = require("tap_hold.engine.keyboards_apart").read(edited, nil, M.TAP_HOLD_KEYS, resolve_user_config())
+		_state.home_row = require("tap_hold.engine.home_row_keys").read(edited, nil, resolve_user_config())
 	end
 	return committed
 end
@@ -6591,6 +6593,9 @@ function M.regenerate(
 	local observed, receipt = pcall(NavigationInventory.prepare, nav_layer, nav_observation, context.epoch)
 	if observed then navigation_receipt = receipt end
 
+	-- Until the taps run, no signal is sent, no script chord takes its keys and Caps Lock is the system's.
+	local signals_heard = require("keyboard.adapters.event_tap_gate").is_open()
+	_state.control_signals_heard = signals_heard
 	-- The script chords that run now, read like the layer for every build.
 	if _script_chords_source ~= nil then
 		local ok_chords, chords = pcall(_script_chords_source)
@@ -6598,7 +6603,7 @@ function M.regenerate(
 			Logger.error(LOG, "The script chords could not be read: %s.", tostring(chords))
 			return fail("script-chords-unavailable")
 		end
-		_state.script_chords = chords
+		_state.script_chords = signals_heard and chords or { normal = {}, paused = {} }
 	end
 	-- The listed games, read like the chords for every build: their tap-holds stay off.
 	if M._game_apps_source ~= nil then
@@ -6616,7 +6621,7 @@ function M.regenerate(
 			Logger.error(LOG, "The Caps Lock level could not be read: %s.", tostring(level))
 			return fail("caps-lock-level-unavailable")
 		end
-		_state.caps_lock_level = level
+		_state.caps_lock_level = level and signals_heard
 	end
 	-- A key pressed under the one it is bound with runs no tap (left Shift and
 	-- left Ctrl released together are one shortcut).
@@ -7374,6 +7379,7 @@ function M.init(file_system)
 		mod_combos_enabled        = user_cfg.mod_combos_enabled,
 		tap_hold_config           = user_cfg.tap_hold_config,
 		keyboards_apart           = user_cfg.keyboards_apart,
+		home_row                  = user_cfg.home_row,
 		mod_combos_config         = user_cfg.mod_combos_config,
 		tap_hold_timeout_ms       = user_cfg.tap_hold_timeout_ms,
 		lone_modifier_tap_max_ms  = user_cfg.lone_modifier_tap_max_ms,

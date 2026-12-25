@@ -90,7 +90,18 @@ class Verdict(unittest.TestCase):
             mock.patch.object(proof, "registry_keys", return_value=["HKCU"]),
             self.assertRaises(RuntimeError),
         ):
-            proof.run(Path("a.exe"), Path("unused"))
+            proof.run(Path("a.exe"), Path("unused"), disposable=False)
+
+    def test_a_disposable_machine_forgets_its_earlier_starts(self):
+        with (
+            mock.patch.object(proof, "registry_keys", return_value=["HKCU\\one", "HKCU\\two"]),
+            mock.patch.object(proof, "command") as command,
+        ):
+            proof.clear_registry(disposable=True)
+        self.assertEqual(
+            [call.args for call in command.call_args_list],
+            [("reg", "delete", "HKCU\\one", "/f"), ("reg", "delete", "HKCU\\two", "/f")],
+        )
 
     def test_a_file_being_replaced_has_no_digest(self):
         with tempfile.TemporaryDirectory() as folder:

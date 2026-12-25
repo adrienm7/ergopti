@@ -121,8 +121,9 @@ function M.source()
 		_signature = signature
 		_generation = _generation + 1
 	end
-	return { generation = _generation, status = rows and "ready" or "unavailable",
-		reason = rows and nil or (origin and origin.ready ~= true and "physical-origin-unqualified") or why
+	if rows then return { generation = _generation, status = "ready", candidates = candidates } end
+	return { generation = _generation, status = "unavailable",
+		reason = (origin and origin.ready ~= true and "physical-origin-unqualified") or why
 			or "direct-source-unavailable", candidates = candidates }
 end
 

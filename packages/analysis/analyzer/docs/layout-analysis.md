@@ -1973,15 +1973,19 @@ at a step that matches nothing, when the same rule (trigger and kind) would
 fire a second time (`ab` → `cab` terminates), and when an immediate step would
 swallow the end character the chain carries. The application receives one net
 edit, so a Backspace undoes the whole chain. Colliding triggers are
-arbitrated by collision priority first, then by trigger length (maintainer
-decision 2026-12-04), the priority following `individual > section > file > source tier`
+arbitrated by trigger length first, then by collision priority (maintainer
+decision 2026-12-24), the priority following `individual > section > file > source tier`
 (`priority.lua`; `priority.json`: bundled 10, package 30, personal 50), which
 the codegen resolves into each section's `priority` (an entry's own priority is
 the fourth element of its row) and a personal hotstring takes its own
 `priority` or the personal tier. A final end-character entry of strictly
-higher priority, of any length, holds an immediate candidate back
+higher priority that is not shorter holds an immediate candidate back
 (`final_end_outranks`), and an entry whose output is the text it replaces (a
-mask) fires nothing and blocks the entries below it. `compile` therefore takes the user's own end characters
+mask) fires nothing and blocks the entries below it. A hotstring fires as soon as
+it completes; a longer one that covers it is matched on the letters as typed and
+takes its text back (`forward_typing.js`), so the planner may type the longer one
+through the shorter one, and goes back on a shorter one that the text after it
+would complete into a longer one. `compile` therefore takes the user's own end characters
 (`terminators`, each slot swallowing its character or keeping it) and the
 cascade bound, and registers beside each hotstring what its expansion becomes
 once the chain has run on it alone (`addCascaded`), so the planner can find a

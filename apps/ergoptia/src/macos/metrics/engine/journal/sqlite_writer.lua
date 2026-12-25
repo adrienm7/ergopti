@@ -597,26 +597,32 @@ local function _utc_offset(e)
 	return offset
 end
 
+--- Takes away the id that says every stored row is sealed, before a row goes in in
+--- clear: the next opening of the vault then seals data.sql again.
+local function _note_unsealed()
+	if TextCipher.is_enabled() then return end
+	local key = require("metrics.engine.privacy.vault_data").migration.ledger_meta
+	local stored = M.get_meta(key)
+	if stored == nil or stored == "" or M.set_meta(key, "") then return end
+	error("the metrics cache kept the mark of a sealed ledger")
+end
+
 function _builders.typing(e, id)
+	_note_unsealed()
 	-- `text` and `events_json` are the only columns holding what the user
 	-- literally typed, so they are the only ones encrypted. The aggregates the
 	-- dashboard computes over stay in clear, which is what keeps reads fast.
 	local text_id = Migration.iv_event_id(id, "text")
 	local json_id = Migration.iv_event_id(id, "events_json")
 	if not text_id or not json_id then return nil end
-	local enc_text = TextCipher.encrypt(_device_id, text_id, e.text or "")
-	local enc_json = TextCipher.encrypt(_device_id, json_id, _required_event_json(e.events, "typing event"))
-	if enc_text == nil or enc_json == nil then
-		-- Encryption is on but could not run. Storing the plaintext would defeat
-		-- the setting the user turned on, so this row is not written at all.
-		Logger.error(LOG, "At-rest encryption failed — typing event %d dropped rather than stored in clear.", id)
-		return nil
-	end
+	-- A text that may not be written in clear leaves its row, not its counts
+	local enc_text = TextCipher.encrypt(_device_id, text_id, e.text or "") or ""
+	local enc_json = TextCipher.encrypt(_device_id, json_id, _required_event_json(e.events, "typing event")) or ""
 
 	-- The formatted copy has no reader that decrypts it, so an encrypted
 	-- database stores nothing there, as Windows and Linux always do.
 	local rich_text = nil
-	if not TextCipher.is_enabled() then rich_text = _opt_text(e.rich_text) end
+	if not TextCipher.is_sealing() then rich_text = _opt_text(e.rich_text) end
 
 	return Queries.render("events.typing", "native", {
 		device_id = tostring(_device_id), id = id,
@@ -700,12 +706,10 @@ end
 --- @param statement string Catalogue name of the INSERT.
 --- @param table_name string One of the plan's sealed tables.
 --- @param values table Column values, changed in place.
---- @return string|nil nil when a text cannot be sealed: the row is not written in clear.
+--- @return string
 local function _render_sealed(statement, table_name, values)
-	if not Migration.seal_row(TextCipher, table_name, _device_id, values.id, values) then
-		Logger.error(LOG, "At-rest encryption failed — %s row %d dropped rather than stored in clear.", table_name, values.id)
-		return nil
-	end
+	_note_unsealed()
+	Migration.seal_row(TextCipher, table_name, _device_id, values.id, values)
 	return Queries.render(statement, "native", values)
 end
 

@@ -325,31 +325,53 @@ edit and claims that text against the very next end character only
 (`HSE_FinalNoOpPending`, `_final_noop_pending`, macOS `final_noop_buffer`); a
 longer word typed on still completes its own trigger, so never wipe here. Three:
 an immediate entry yields to a final end-character entry of strictly higher
-priority, of any length (`final_end_outranks`), or it fires first and priority
+priority that is not shorter (`final_end_outranks`), or it fires first and priority
 never applies. A non-final end-character entry still loses that race on purpose.
 A case-sensitive personal entry is an exact match: a typed `SRU` does not match a
 checked `sru`, so the bundled correction still applies to that typing.
 
 ### project-hotstring-collision-order
 
-Maintainer decisions 2026-12-04, identical on the three engines and the Studio
+Maintainer decisions 2026-12-04 and 2026-12-24, identical on the three engines and the Studio
 port (`shortcut_typing.js`), pinned by `collision_priority_vectors.json` and the
 `collision_vectors` of `vectors.json`:
 
-- Order of the candidates of one path: effective priority (entry > section >
-  file > source tier of `priority.json`) descending, then trigger length
-  descending, then group order, then registration order. Windows `_HSE_Beats`
+- Order of the candidates of one path: trigger length descending, then effective
+  priority (entry > section > file > source tier of `priority.json`) descending,
+  then group order, then registration order. Windows `_HSE_Beats`
   and `HSE_MappingsForTail`, the shared bucket sort in `matcher/init.lua`
   (`seq` is the registration order, which the loaders build in group order) and
   the macOS `registry.sort_mappings`. `is_word` is a filter, never a tie-break:
   macOS had an extra `is_word` key between priority and group order, removed.
 - Across the two paths of one keystroke: an end-character winner beats the
-  immediate winner by a strictly higher priority, or at equal priority by a
-  strictly longer trigger; a full tie stays immediate (`_HSE_EndCharBeats`,
+  immediate winner by a strictly longer trigger, or at equal length by a
+  strictly higher priority; a full tie stays immediate (`_HSE_EndCharBeats`,
   shared `end_beats_auto`, used by macOS `expand_typed`, `resolve_magic_action`
   and `pick_cascade_step`). The immediate entry fires on its last letter before
   the end character exists, so the only reach priority has over it is the
   hold-back of `project-final-result-leaves-the-matcher`.
+- Across keys: a hotstring fires at once and the letters typed are kept while a
+  longer one that contains it can still complete on them
+  (`matcher/longer_match.lua`). That one is then matched on those letters, and its
+  edit erases what the screen shows since they diverged. The record is `_raw` in
+  `matcher/init.lua` (Linux), `matcher/longer_over.lua` (macOS, from the
+  registry's own arbitration) and `expander/longer_match.ahk` (Windows). It ends
+  when the buffer no longer reads what the last key left. Only a hotstring that
+  fires pays for it: 35 of the 3,371 immediate ones of the recommended catalogue
+  have a longer one. Windows used to hold an end-character rule back for good as
+  soon as an immediate trigger could follow it; that rule and its prefix index are
+  gone. A result that cannot be taken back (action, pressed key, template) waits
+  instead: `_held`, `longer_over.lua` `wait`, `longer_match.ahk`
+  `HSE_LongerWait`. The key that rules the longer ones out fires it, and what was
+  typed since is typed back after its output. Lower layers (repeat, dictionary,
+  typography, reminder) stay out meanwhile.
+- Two traps of that rule. The macOS magic key has its own path
+  (`Expander.expand_magic`), so a corpus replayed only through `expand_typed`
+  proved nothing for « coeur★ »: the macOS replay runs each vector a second time
+  with the longer trigger's last letter as the magic key. A Windows preview
+  simulates a key on the live state: whatever record a key changes must be cloned
+  and restored in `HSE_PreviewNextDecision`. Every engine's replay now asks the
+  preview before each key and compares.
 - Masks: the winner whose replacement equals the typed text (`prochaine` >
   `prochaine`, `accuei` > `accuei`) wins with no edit and blocks every lower
   candidate, typed or in a cascade link. Only an immediate FINAL mask claims its
@@ -802,7 +824,7 @@ ships a tap-hold delay (`[tap_hold.keys.*]` has no `time_activation_seconds`;
 every key follows the global delay, the registry's
 `tap_hold.default_activation_ms`) and why `[tap_hold.retired_delays]` exists:
 tap_hold.toml carries `[_meta] schema_version`, and step `v0_to_v1` of
-`_shared/tap_hold/data/migrations.toml` (its own registry: the config.toml one
+`packages/features/tap-hold/catalog/common/migrations.toml` (its own registry: the config.toml one
 cannot express a delete-if-equal and Windows validates it at every boot)
 removes exactly the retired values, once, from a file that was never stamped
 and does not carry the old `explicit_delays = true` flag, then stamps it. The

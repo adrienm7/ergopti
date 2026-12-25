@@ -4,8 +4,8 @@
 // own sources and never from copies:
 //   1. the app's public/: hard-link mirrors of the static/ folders the driver
 //      windows need, so the windows render from the files the drivers ship.
-//   2. _generated/driver-data.json: the figures the sales page measures
-//      (imported from its build-time loader) and the outputs of every
+//   2. _generated/driver-data.json: the figures measured in the driver's files
+//      (driver-facts.mjs) and the outputs of every
 //      hotstring trigger the scenes demonstrate, looked up in the driver's
 //      hotstring files. A trigger that no longer exists fails the run.
 //
@@ -29,6 +29,7 @@ import {
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse as parseToml } from 'smol-toml';
+import { isActionOnPlatform } from './action-platforms.mjs';
 import { products, repoPaths } from './repo-paths.mjs';
 
 const VIDEO_ROOT = repoPaths.abs('video');
@@ -119,32 +120,28 @@ function isLink(path) {
 
 // ========================================
 // ========================================
-// ======= 2/ Facts from the site =========
+// ======= 2/ Facts of the driver =========
 // ========================================
 // ========================================
 
 /**
- * Run the sales pages' build-time loaders, which read the driver files
- * relative to the working directory. The page is split into sub-pages whose
- * loaders share one module; the film shows the figures of several.
+ * The facts of the driver's files, some read by the site's own build-time loaders, which
+ * read them relative to the working directory.
  * @returns {Promise<object>}
  */
 async function loadSiteFacts() {
-	const loaders = join(repoFolder('site.routes'), 'ergoptia', 'site-data.server.js');
 	const models = join(repoFolder('site.lib'), 'server', 'ai-catalogue.server.js');
 	const catalogue = join(repoFolder('site.lib'), 'server', 'hotstring-catalogue.server.js');
 	const previous = process.cwd();
 	process.chdir(REPO_ROOT);
 	try {
-		const data = await import(pathToFileURL(loaders).href);
+		const { driverFacts } = await import('./driver-facts.mjs');
 		const ai = await import(pathToFileURL(models).href);
 		const { hotstringFamilies } = await import(pathToFileURL(catalogue).href);
 		return {
 			families: hotstringFamilies(),
-			...data.overviewData(),
-			...data.hotstringsData(),
-			...ai.aiData(),
-			...data.featuresData()
+			...driverFacts(),
+			...ai.aiData()
 		};
 	} finally {
 		process.chdir(previous);
@@ -247,10 +244,6 @@ const hotstrings = Object.fromEntries(
 	})
 );
 
-// Counted per driver exactly like the sales page's OS toggle does.
-const { isActionOnPlatform } = await import(
-	pathToFileURL(join(REPO_ROOT, 'apps/site/src/web/routes/ergoptia/action-platforms.js')).href
-);
 // Ids starting with "_" are catalogue placeholders, not actions a user picks.
 const allActions = site.actionGroups
 	.flatMap((g) => g.sections.flatMap((s) => s.actions))

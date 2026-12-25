@@ -52,6 +52,7 @@ _LPBN_CheckGuardComesBeforeRegExMatch() {
 	AssertEqual(7, _LLM_ParseBillions("7B"), "billions keep their value")
 	AssertEqual(1.5, _LLM_ParseBillions("1.5 b"), "a decimal size and a spaced unit parse")
 	AssertEqual(0.5, _LLM_ParseBillions("500M"), "millions convert to billions")
+	AssertEqual(0.0005, _LLM_ParseBillions("500K"), "thousands convert to billions")
 	AssertEqual(3, _LLM_ParseBillions("3"), "a bare number is billions")
 }
 

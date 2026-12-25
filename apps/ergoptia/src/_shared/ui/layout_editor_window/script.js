@@ -1041,9 +1041,15 @@ function showScoreSettings() {
 	window.LAYOUT_ANALYSIS_COMPARER.openSheet('score');
 }
 
-document.getElementById('studio-tab-edit').addEventListener('click', function () {
-	showTab('edit');
-});
+/**
+ * Shows what a tab of the bar holds: the analyser's comes back to the page last
+ * shown there, the Comparer or the Optimiser.
+ * @param {string} id - One of STUDIO_TABS.
+ */
+function openStudioTab(id) {
+	showTab(id === 'compare' ? _analyserPage : id);
+}
+
 /**
  * Opens the optimizer's layout in « Éditer », in a new tab of the editor and,
  * given an intent (the optimizer's « get it »), downloads, installs or
@@ -1057,12 +1063,13 @@ function editOptimized(layout, intent) {
 	_editor.openLayout(layout, intent);
 }
 
-document.getElementById('studio-tab-compare').addEventListener('click', function () {
-	showTab(_analyserPage);
-});
 // Arrows, Home and End move between the Studio's tabs (the ARIA tabs pattern).
-for (const id of STUDIO_TABS)
-	document.getElementById('studio-tab-' + id).addEventListener('keydown', function (event) {
+for (const id of STUDIO_TABS) {
+	const button = document.getElementById('studio-tab-' + id);
+	button.addEventListener('click', function () {
+		openStudioTab(id);
+	});
+	button.addEventListener('keydown', function (event) {
 		const at = STUDIO_TABS.indexOf(id);
 		const next = {
 			ArrowRight: STUDIO_TABS[(at + 1) % STUDIO_TABS.length],
@@ -1072,9 +1079,10 @@ for (const id of STUDIO_TABS)
 		}[event.key];
 		if (!next) return;
 		event.preventDefault();
-		showTab(next);
+		openStudioTab(next);
 		document.getElementById('studio-tab-' + next).focus();
 	});
+}
 
 // ========================================
 // ========================================

@@ -1,0 +1,11 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "python",
+			"mutate": ["{ergopti.linux.xkb_installation}/*.py"],
+			"tests": ["{ergopti.linux.xkb_installation}/tests/*.py"]
+		}
+	],
+	"equivalents": []
+}

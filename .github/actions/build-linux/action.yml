@@ -184,7 +184,7 @@ runs:
       # Each packager names its output after the version in package.json, which
       # is not the release tag. A published asset must keep ONE name across
       # releases: the notes are static text and the website resolves its
-      # download buttons by exact asset name (getGitHubRelease.js).
+      # download buttons by exact asset name (downloads.server.js).
       #
       # It also closes a silent-skip hole. build-linux-appimage.sh exits 0 with
       # only the AppDir staged when appimagetool is absent, and the .rpm script

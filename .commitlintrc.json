@@ -18,6 +18,7 @@
 			2,
 			"always",
 			[
+				"actions",
 				"actions-catalog",
 				"agents",
 				"ai",
@@ -74,6 +75,7 @@
 				"menu",
 				"metrics",
 				"migrate",
+				"mutation",
 				"network",
 				"onboarding",
 				"optimizer",
@@ -101,7 +103,8 @@
 				"updater",
 				"vendor",
 				"video",
-				"windows"
+				"windows",
+				"workflows"
 			]
 		],
 		"scope-case": [

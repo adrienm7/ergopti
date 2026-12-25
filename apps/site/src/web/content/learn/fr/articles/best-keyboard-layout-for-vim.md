@@ -59,14 +59,14 @@ retiennent aussi bien avec toutes les dispositions.
 Pour les lettres, oui : H, J, K et L n’ont pas bougé. Les signes, en revanche, coûtent plus cher que sur un clavier
 américain.
 
-| Commande  | Ce qu’elle fait                         | En AZERTY        |
-| --------- | --------------------------------------- | ---------------- |
-| `/`       | chercher dans le texte                  | avec Maj         |
-| `0` à `9` | répéter une commande, aller à une ligne | avec Maj         |
-| `{` `}`   | passer d’un paragraphe à l’autre        | avec AltGr       |
-| `[` `]`   | débuts de plusieurs commandes           | avec AltGr       |
-| `^`       | aller au premier mot de la ligne        | sur touche morte |
-| `$` `:`   | fin de ligne, ligne de commande         | directement      |
+| Commande  | Ce qu’elle fait                                         | En AZERTY    |
+| --------- | ------------------------------------------------------- | ------------ |
+| `/`       | chercher dans le texte                                  | avec Maj     |
+| `0` à `9` | répéter une commande, aller à une ligne                 | avec Maj     |
+| `{` `}`   | passer d’un paragraphe à l’autre                        | avec AltGr   |
+| `[` `]`   | commencer plusieurs commandes                           | avec AltGr   |
+| `^`       | aller au premier mot de la ligne                        | touche morte |
+| `$` `:`   | aller à la fin de la ligne, ouvrir la ligne de commande | directement  |
 
 Rien d’insurmontable, mais ce sont des gestes quotidiens. Attribuer une touche libre aux deux ou trois signes les plus
 utiles change déjà beaucoup de choses.
@@ -75,9 +75,8 @@ utiles change déjà beaucoup de choses.
 
 ::figure{name="letter-fingers" layouts="azerty,bepo,ergol,ergopti,optimot" letters="hjkl"}
 
-Les quatre lettres se dispersent partout ailleurs. Avec Ergopti, elles se partagent entre les deux mains, et les utiliser telles
-quelles n’a pas grand sens. Il en va de même pour le bépo, où trois d’entre elles vont à la main droite, mais sur deux
-rangées.
+Partout ailleurs, ces quatre lettres sont dispersées. Avec Ergopti, elles se partagent entre les deux mains, et les utiliser telles
+quelles n’a pas grand sens. Le bépo n’aide pas davantage : trois d’entre elles vont à la main droite, mais sur deux rangées.
 
 ## Est-ce si grave ?
 
@@ -117,5 +116,4 @@ La commande `:echo has('langmap')` répond 1 quand le programme installé conna�
 - **Vim sert surtout à programmer** : les signes pèsent alors plus lourd que quatre lettres, et mieux vaut comparer
   [les dispositions pour programmer](article:best-keyboard-layout-for-programming).
 
-Dans tous les cas, il faut compter quelques semaines : les commandes sont dans les doigts autant que les mots, et elles mettent
-leur propre temps à revenir.
+Dans tous les cas, il faut compter quelques semaines : les commandes sont dans les doigts autant que les mots, et elles mettent, elles aussi, du temps à revenir.

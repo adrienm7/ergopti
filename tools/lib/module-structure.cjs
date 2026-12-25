@@ -53,7 +53,9 @@ const ROOT_FILES = Object.freeze([
 	'README.md',
 	'competitors.json',
 	MODULE_FILE,
-	'package.json'
+	'package.json',
+	// The module's Python part, as pip installs it (pack-python.cjs).
+	'pyproject.toml'
 ]);
 
 /** What the site shows of the module in another language, beside its English file. */
@@ -73,6 +75,13 @@ const CATALOG_FILES = Object.freeze(['defaults.toml']);
 
 /** The folders src/ and tests/ hold: what all platforms share, then each platform. */
 const SIDE_DIRS = Object.freeze(['common', ...PLATFORMS]);
+
+/**
+ * What src/ may hold beside the sides: the entry a package installed from npm offers to Node,
+ * which reads the package's own files, and so belongs neither to the pure common code nor to
+ * a page or a driver.
+ */
+const NODE_ENTRY = 'node';
 
 /** The test levels of each tests/<platform>/ folder. */
 const TEST_LEVELS = Object.freeze(['unit', 'integration', 'e2e']);
@@ -130,7 +139,7 @@ function checkFolder(files, dir, dirs, names, problems, extra = () => false) {
 	const children = childrenOf(files, dir);
 	for (const d of children.dirs)
 		if (dirs && !dirs.includes(d))
-			problems.push(`${dir}/${d}/: unknown folder (allowed: ${dirs.join(', ') || 'none'})`);
+			problems.push(`${dir}/${d}/: unknown folder (allowed: ${dirs.join(', ')})`);
 	for (const f of children.files)
 		if (!names.includes(f) && !extra(f))
 			problems.push(`${dir}/${f}: unknown file (allowed: ${names.join(', ') || 'none'})`);
@@ -154,17 +163,16 @@ function checkModule(files, module, problems, independent) {
 		TOOL_CONFIG_FILE.test(name) ||
 		TRANSLATED_FILE.test(name) ||
 		(independent && name === OWN_LOCKFILE);
-	const present = checkFolder(files, dir, rootDirs, rootFiles, problems, toolFile);
-	const catalog = isCatalog ? dir : present.has('catalog') ? `${dir}/catalog` : null;
-	if (catalog && catalog !== dir && !files.some((f) => f === `${catalog}/${MODULE_FILE}`))
+	// A folder the module does not have holds nothing to refuse.
+	checkFolder(files, dir, rootDirs, rootFiles, problems, toolFile);
+	const catalog = isCatalog ? dir : `${dir}/catalog`;
+	if (catalog !== dir && !files.some((f) => f === `${catalog}/${MODULE_FILE}`))
 		checkFolder(files, catalog, CATALOG_DIRS, CATALOG_FILES, problems);
-	if (catalog && childrenOf(files, catalog).dirs.has('platforms'))
-		checkFolder(files, `${catalog}/platforms`, PLATFORMS, [], problems);
-	if (present.has('src')) checkFolder(files, `${dir}/src`, SIDE_DIRS, [], problems);
-	if (present.has('tests'))
-		for (const side of checkFolder(files, `${dir}/tests`, SIDE_DIRS, [], problems))
-			if (SIDE_DIRS.includes(side))
-				checkFolder(files, `${dir}/tests/${side}`, TEST_LEVELS, [], problems);
+	checkFolder(files, `${catalog}/platforms`, PLATFORMS, [], problems);
+	checkFolder(files, `${dir}/src`, [...SIDE_DIRS, NODE_ENTRY], [], problems);
+	for (const side of checkFolder(files, `${dir}/tests`, SIDE_DIRS, [], problems))
+		if (SIDE_DIRS.includes(side))
+			checkFolder(files, `${dir}/tests/${side}`, TEST_LEVELS, [], problems);
 	const seen = new Set();
 	for (const f of files) {
 		const parts = f.slice(dir.length + 1).split('/');
@@ -237,7 +245,7 @@ function checkStructure({ files, modules, legacy, resolve, independent = [], mir
 				`legacy « ${id} » (${rel}) is already in the module tree: remove it from the legacy list`
 			);
 		if (inPackages) allowedPackages.add(parts[1]);
-		else if (top !== packages) allowedRoot.add(top);
+		else allowedRoot.add(top);
 	}
 	for (const d of root.dirs) {
 		if (allowedRoot.has(d)) continue;

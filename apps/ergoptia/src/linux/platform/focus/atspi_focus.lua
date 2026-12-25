@@ -217,12 +217,22 @@ local function load_native_backend()
 	function backend.caret_context(node, limit)
 		return CaretText.read({ atspi = atspi, ffi = ffi, glib = glib, gobject = gobject, release_error = release_error }, node, limit)
 	end
-	-- Offsets only, never text: the resident privacy worker may ask it.
-	function backend.selection_length(node)
+	--- Returns two results of `read` over a node's text interface, nil when it has none.
+	local function with_text(node, read)
 		local text_object = atspi.atspi_accessible_get_text_iface(node)
 		if text_object == nil then return nil end
-		local called, length = pcall(function()
-			local slot = ffi.new("void *[1]")
+		local called, first, second = pcall(read, text_object, ffi.new("void *[1]"))
+		gobject.g_object_unref(text_object)
+		if called then return first, second end
+	end
+	local function caret_offset(text_object, slot)
+		local offset = tonumber(atspi.atspi_text_get_caret_offset(text_object, slot))
+		return not release_error(slot) and offset and offset >= 0 and offset or nil
+	end
+	-- Offsets only, never text: the resident privacy worker may ask them.
+	function backend.caret_offset(node) return (with_text(node, caret_offset)) end
+	function backend.selection_length(node)
+		return (with_text(node, function(text_object, slot)
 			local count = tonumber(atspi.atspi_text_get_n_selections(text_object, slot))
 			if release_error(slot) or count == nil or count < 0 then return nil end
 			if count == 0 then return 0 end
@@ -231,21 +241,15 @@ local function load_native_backend()
 			if native == nil then return nil end
 			local first, last = tonumber(native.start_offset), tonumber(native.end_offset)
 			glib.g_free(native)
-			if failed or first < 0 or last < first then return nil end
-			return last - first
-		end)
-		gobject.g_object_unref(text_object)
-		return called and length or nil
+			return not failed and first >= 0 and last >= first and last - first or nil
+		end))
 	end
 	-- Geometry only, never text: the boxes of the characters after and before
 	-- the caret, in screen coordinates (ATSPI_COORD_TYPE_SCREEN).
 	function backend.caret_boxes(node)
-		local text_object = atspi.atspi_accessible_get_text_iface(node)
-		if text_object == nil then return nil end
-		local called, after, before = pcall(function()
-			local slot = ffi.new("void *[1]")
-			local offset = tonumber(atspi.atspi_text_get_caret_offset(text_object, slot))
-			if release_error(slot) or offset == nil or offset < 0 then return nil end
+		return with_text(node, function(text_object, slot)
+			local offset = caret_offset(text_object, slot)
+			if not offset then return nil end
 			local function box(at)
 				if at < 0 then return nil end
 				local native = atspi.atspi_text_get_character_extents(text_object, at, ATSPI_COORD_TYPE_SCREEN, slot)
@@ -253,14 +257,10 @@ local function load_native_backend()
 				if native == nil then return nil end
 				local rect = { x = tonumber(native.x), y = tonumber(native.y), w = tonumber(native.width), h = tonumber(native.height) }
 				glib.g_free(native)
-				if failed then return nil end
-				return rect
+				return not failed and rect or nil
 			end
 			return box(offset), box(offset - 1)
 		end)
-		gobject.g_object_unref(text_object)
-		if not called then return nil end
-		return after, before
 	end
 	function backend.children(node)
 		local error_slot = ffi.new("void *[1]")
@@ -322,14 +322,12 @@ local function traverse(backend, retain_focus)
 			if visit(child, depth + 1) then focused_descendant = true end
 			if backend.release then backend.release(child) end
 		end
-
 		-- WebKit marks its root pane, document and actual HTML input FOCUSED.
 		-- Only a unique leaf identifies one destination; siblings still count
 		-- separately. A password ancestor never authorizes an ordinary child.
 		if focused and focused_descendant and role == 40 then failed = true end
 		if focused and not focused_descendant then
-			-- A failed read stays nil: an `or` default here once passed a field whose
-			-- name could not be read off as a field known to have none.
+			-- A failed read stays nil: it never passes for a field known to have no name.
 			local identity = { name = "", attributes = {} }
 			if type(backend.identity) == "function" then identity = backend.identity(node) end
 			if type(identity) ~= "table" then failed = true; return false end
@@ -550,19 +548,25 @@ function M._check_native_watch_focus(handles)
 		native_object_path = handles.snapshot.native_object_path }, true
 end
 
+--- Asks the retained focused field one count, nil when it has no readable text interface.
+local function ask_count(handles, question)
+	local ask = type(handles and handles.focus and handles.backend) == "table" and handles.backend[question]
+	local count = type(ask) == "function" and ask(handles.focus)
+	return type(count) == "number" and count >= 0 and count % 1 == 0 and count or nil
+end
+
 --- Counts the characters the retained focused field holds selected, through
 --- the selection's offsets only: the resident worker never reads text. Asked
 --- only when a replacement fires in a browser, whose address bar selects its
 --- inline completion after the caret (inline_completion_erase_vectors.json).
 --- @param handles table|nil Worker-owned native references.
---- @return integer|nil length nil when the field has no readable text interface.
-function M._native_watch_selection_length(handles)
-	if not handles or not handles.focus or type(handles.backend) ~= "table"
-		or type(handles.backend.selection_length) ~= "function" then return nil end
-	local length = handles.backend.selection_length(handles.focus)
-	if type(length) ~= "number" or length < 0 or length % 1 ~= 0 then return nil end
-	return length
-end
+--- @return integer|nil length
+function M._native_watch_selection_length(handles) return ask_count(handles, "selection_length") end
+
+--- How many characters precede the caret of the retained focused field.
+--- @param handles table|nil Worker-owned native references.
+--- @return integer|nil offset
+function M._native_watch_caret_offset(handles) return ask_count(handles, "caret_offset") end
 
 --- Releases every GObject owned by the resident worker's exact focus receipt.
 --- @param handles table|nil Worker-owned native references.

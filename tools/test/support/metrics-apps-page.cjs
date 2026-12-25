@@ -17,6 +17,7 @@ const vm = require('node:vm');
 const uiRoot = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui');
 const { computedProperty, themeProperties } = require('./theme-tokens.cjs');
 const { scriptElements } = require('../lib/html-scan.cjs');
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 
 /** Runs a function once per argument: the sources do not change while a test runs. */
 function once(load) {
@@ -232,7 +233,7 @@ function loadMetricsPage(app, host, afterScript, ports = {}) {
 		const filename = src ? path.resolve(path.dirname(page), src[1]) : `${page}#inline`;
 		scripts.push(src ? src[1] : '#inline');
 		const script = src ? compiledFile(filename) : new vm.Script(element.body, { filename });
-		script.runInContext(context, { timeout: 1000 });
+		script.runInContext(context, { timeout: HANG_BOUND_MS });
 		if (afterScript) afterScript(scripts[scripts.length - 1], context);
 	}
 	return {

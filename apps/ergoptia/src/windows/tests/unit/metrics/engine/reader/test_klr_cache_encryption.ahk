@@ -8,9 +8,9 @@
 #Requires AutoHotkey v2.0
 
 _KLRCE_PublishedCache(Scenario := 0, InputEvents := unset) {
-	global KL_ENC_Enabled, KL_ENC_KeyBuffer, KL_ENC_DerivationFailed
+	global KL_ENC_KeyBuffer, KL_ENC_DerivationFailed
 	global KL_ENC_MachineIdOverride, KL_ENC_MachineIdOverrideActive
-	Saved := [Keystats.device_id, Keystats._device_id_lit, KL_ENC_Enabled,
+	Saved := [Keystats.device_id, Keystats._device_id_lit,
 		KL_ENC_KeyBuffer, KL_ENC_DerivationFailed, KL_ENC_MachineIdOverride, KL_ENC_MachineIdOverrideActive]
 	Stored := 0
 	_KLRDC_EnsureSharedDir()
@@ -19,13 +19,13 @@ _KLRCE_PublishedCache(Scenario := 0, InputEvents := unset) {
 		Keystats.device_id := "dev-one"
 		Keystats._device_id_lit := "'dev-one'"
 		KL_Enc_SetMachineIdOverride("00000000-0000-0000-0000-000000000004")
-		KL_Enc_SetEnabled(true)
+		OpenVault_Attach()
 		Entry := Map("type", "typing", "timestamp", "2026-01-01 10:00:00.000",
 			"app", "fixture.exe", "title", "Cache cipher fixture", "layout", "fr",
 			"pause_before_ms", 0, "text", "ab", "events",
 			IsSet(InputEvents) ? InputEvents : [["a", 25, Map("kc", 65, "sk", 30)], ["b", 30, Map("kc", 66, "sk", 48)]])
 		Sql := KL_BuildInsertTyping(Entry, 1)
-		AssertContains(Sql, "ergopti-enc-v1:", "the fixture must use the real encrypted writer")
+		AssertContains(Sql, KL_VAULT_MARKER . ":", "the fixture must use the real encrypted writer")
 		_KLRDC_WriteLedger(_KLRDC_Header() . "BEGIN;" . Sql . "COMMIT;`n")
 		Db := _KLRDC_BuildAsWorker()
 		AssertEqual(2, SQLite_Query(Db, "SELECT chars FROM agg_app_day;")[1]["chars"],
@@ -59,11 +59,11 @@ _KLRCE_PublishedCache(Scenario := 0, InputEvents := unset) {
 		} finally {
 			Keystats.device_id := Saved[1]
 			Keystats._device_id_lit := Saved[2]
-			KL_ENC_Enabled := Saved[3]
-			KL_ENC_KeyBuffer := Saved[4]
-			KL_ENC_DerivationFailed := Saved[5]
-			KL_ENC_MachineIdOverride := Saved[6]
-			KL_ENC_MachineIdOverrideActive := Saved[7]
+			OpenVault_Detach()
+			KL_ENC_KeyBuffer := Saved[3]
+			KL_ENC_DerivationFailed := Saved[4]
+			KL_ENC_MachineIdOverride := Saved[5]
+			KL_ENC_MachineIdOverrideActive := Saved[6]
 		}
 	}
 }
@@ -77,7 +77,7 @@ _KLRCE_WarmScope(Db, Entry) {
 	try {
 		; Unaffected history already has validated aggregates and numeric counts.
 		; A poisoned old envelope detects any unnecessary historical decryption.
-		AssertTrue(SQLite_Exec(Stored, "UPDATE events_typing SET events_json='ergopti-enc-v1:invalid';"))
+		AssertTrue(SQLite_Exec(Stored, "UPDATE events_typing SET events_json='ergopti-enc-v1:00000000000000000000000000000000:invalid';"))
 	} finally SQLite_Close(Stored)
 	Entry["timestamp"] := "2026-01-02 10:00:00.000"
 	_KLRDC_AppendLedger("BEGIN;" . KL_BuildInsertTyping(Entry, 2) . "COMMIT;`n")
@@ -96,19 +96,19 @@ Test("KLR cache: warm encrypted replay excludes unaffected history (klr-cache-en
 	_KLRDC_CheckTeardown.Bind(_KLRCE_PublishedCache.Bind(_KLRCE_WarmScope)))
 
 _KLRCE_MixedEncryption(Db, Entry) {
-	KL_Enc_SetEnabled(false)
+	OpenVault_Detach()
 	PlainSql := KL_BuildInsertTyping(Entry, 2)
-	AssertFalse(InStr(PlainSql, "ergopti-enc-v1:"), "disabled encryption must produce a clear fixture row")
+	OpenVault_Attach()
+	AssertFalse(InStr(PlainSql, KL_VAULT_MARKER . ":"), "a closed vault must produce a clear fixture row")
 	_KLRDC_AppendLedger("BEGIN;" . PlainSql . "COMMIT;`n")
 	Mixed := _KLRDC_BuildAsWorker()
 	AssertEqual(4, SQLite_Query(Mixed, "SELECT chars FROM agg_app_day;")[1]["chars"],
-		"disabled encryption must still replay the older encrypted row on the affected day")
+		"a row recorded in clear must still replay the older sealed row of its day")
 	AssertEqual(2, SQLite_Query(Mixed, "SELECT COUNT(*) AS n FROM temp.klr_reader_typing_payload;")[1]["n"],
 		"both clear and encrypted rows must reach the same replay projection")
-	KL_Enc_SetEnabled(true)
 	Entry["timestamp"] := "2026-01-02 10:00:00.000"
 	EncryptedSql := KL_BuildInsertTyping(Entry, 3)
-	AssertContains(EncryptedSql, "ergopti-enc-v1:", "reenabling encryption must protect the new row")
+	AssertContains(EncryptedSql, KL_VAULT_MARKER . ":", "an open vault must seal the new row")
 	_KLRDC_AppendLedger("BEGIN;" . EncryptedSql . "COMMIT;`n")
 	Warm := _KLRDC_BuildAsWorker()
 	CountsSql := "SELECT date,chars FROM agg_app_day ORDER BY date;"
@@ -123,11 +123,32 @@ _KLRCE_MixedEncryption(Db, Entry) {
 	FileDelete(KLR_CachePath(_KLRDC_Root()))
 	Cold := _KLRDC_BuildAsWorker()
 	AssertEqual(KL_JsonEncode(Counts), KL_JsonEncode(SQLite_Query(Cold, CountsSql)),
-		"full replay must preserve counts across both encryption transitions")
+		"full replay must preserve counts across both changes")
 	AssertEqual(KL_JsonEncode(WarmNgrams), KL_JsonEncode(SQLite_Query(Cold, NgramsSql)),
 		"mixed-history n-grams must match independent cold replay")
 }
-Test("KLR cache: encryption toggles preserve mixed-history replay (klr-cache-encryption-toggle)",
+; A row sealed by a vault this computer cannot open, or whose key was lost, hides
+; nothing else, and counts again once the key is there.
+_KLRCE_UnreadableRow(Db, Entry) {
+	Total := "SELECT SUM(chars) AS n FROM agg_app_day;"
+	OpenVault_Detach()
+	Entry["timestamp"] := "2026-01-02 10:00:00.000"
+	_KLRDC_AppendLedger("BEGIN;" . KL_BuildInsertTyping(Entry, 2) . "COMMIT;`n")
+	KLR_ResetCache()
+	FileDelete(KLR_CachePath(_KLRDC_Root()))
+	AssertEqual(2, SQLite_Query(_KLRDC_BuildAsWorker(), Total)[1]["n"], "only the clear row counts")
+	AssertTrue(KLRCache.unread)
+	KLR_ResetCache()
+	AssertEqual(2, SQLite_Query(_KLRDC_BuildAsWorker(), Total)[1]["n"], "the image is reused while no key is added")
+	KLR_ResetCache()
+	OpenVault_Attach()
+	AssertEqual(4, SQLite_Query(_KLRDC_BuildAsWorker(), Total)[1]["n"], "the key opens the row left out")
+	AssertFalse(KLRCache.unread)
+}
+Test("KLR cache: a sealed row no key opens hides nothing else (vault-always)",
+	_KLRDC_CheckTeardown.Bind(_KLRCE_PublishedCache.Bind(_KLRCE_UnreadableRow)))
+
+Test("KLR cache: a vault closed for a while preserves mixed-history replay (klr-cache-encryption-toggle)",
 	_KLRDC_CheckTeardown.Bind(_KLRCE_PublishedCache.Bind(_KLRCE_MixedEncryption)))
 
 _KLRCE_RejectOldImage(Db, Entry) {
@@ -278,7 +299,7 @@ _KLRTP_CheckEncryptedNumeric(Mode, Delay, Db, Entry) {
 			AssertTrue(Resident != 0)
 			SQLite_Close(Stored), Stored := 0
 			AssertEqual(0, SQLite_Query(Resident, "SELECT COUNT(*) AS n FROM sqlite_temp_master WHERE name='klr_reader_typing_payload';")[1]["n"], "The real resident main-only clone has no decrypted TEMP payload")
-			AssertTrue(SQLite_Exec(Resident, "UPDATE events_typing SET events_json='ergopti-enc-v1:invalid';"))
+			AssertTrue(SQLite_Exec(Resident, "UPDATE events_typing SET events_json='ergopti-enc-v1:00000000000000000000000000000000:invalid';"))
 			AssertTrue(KLR_RebuildAggregates(Resident), "The resident SQL rollup must use persisted numbers even when the TEMP payload table does not exist")
 			AssertEqual(Delay, SQLite_Query(Resident, "SELECT think_time_ms FROM agg_app_day;")[1]["think_time_ms"])
 			AssertTrue(KLR_PrepareTypingProjection(Resident, 0, false), "Valid persisted numeric history must not be decrypted again by a resident counts-only refresh")

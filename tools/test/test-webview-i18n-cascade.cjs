@@ -55,6 +55,10 @@ function make_el(attrs, tag) {
 		textContent: '',
 		title: '',
 		placeholder: '',
+		setAttribute(name, value) {
+			if (name === 'title' || name === 'placeholder') this[name] = value;
+			else attrs[name] = value;
+		},
 		getAttribute(name) {
 			return Object.prototype.hasOwnProperty.call(this._attrs, name) ? this._attrs[name] : null;
 		},
@@ -84,6 +88,8 @@ function make_context(elements, locale_files, active) {
 				return elements.filter((e) => e.getAttribute('data-i18n') !== null);
 			if (sel === '[data-i18n-title]')
 				return elements.filter((e) => e.getAttribute('data-i18n-title') !== null);
+			if (sel === '[data-i18n-aria-label]')
+				return elements.filter((e) => e.getAttribute('data-i18n-aria-label') !== null);
 			if (sel === '[data-i18n-placeholder]')
 				return elements.filter((e) => e.getAttribute('data-i18n-placeholder') !== null);
 			if (sel === 'select[data-i18n-option-prefix]')
@@ -174,7 +180,8 @@ function check(label, cond, detail) {
 		make_el({ 'data-i18n': 'k.one' }),
 		make_el({ 'data-i18n': 'k.two' }),
 		make_el({ 'data-i18n-title': 'k.tip' }),
-		make_el({ 'data-i18n-placeholder': 'k.ph' })
+		make_el({ 'data-i18n-placeholder': 'k.ph' }),
+		make_el({ 'data-i18n-aria-label': 'k.tip' })
 	];
 
 	const EN = { 'k.one': 'One', 'k.two': 'Two', 'k.tip': 'Tip', 'k.ph': 'Type…' };
@@ -193,7 +200,9 @@ function check(label, cond, detail) {
 		);
 		check(
 			'missing-locale-attrs',
-			e[2].title === 'Tip' && e[3].placeholder === 'Type…',
+			e[2].title === 'Tip' &&
+				e[3].placeholder === 'Type…' &&
+				e[4].getAttribute('aria-label') === 'Tip',
 			`title/placeholder attributes did not fall back (got "${e[2].title}" / "${e[3].placeholder}")`
 		);
 	}

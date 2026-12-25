@@ -108,17 +108,14 @@ local DOWNLOAD_FAILURES = {
 -- What macOS says when a filter denies a process network access.
 local CONNECTION_REFUSALS = { "operation not permitted", "os error 1)", "errno 1]" }
 
--- Kinds the repair (remove Ergopti's venv, reinstall it) can fix.
+-- Kinds read from a line that the repair (remove Ergopti's venv, reinstall it) can fix.
 local REPAIRABLE = {
 	developer_tools = true, gatekeeper = true, permission = true,
 	disk_full = true, import_failed = true, python = true,
-	certificate = true, proxy = true, host_blocked = true, offline = true, network_unknown = true,
-	exit = true, venv_not_native = true,
 }
 
 -- Message key per kind.
 local CAUSE_KEYS = {
-	developer_tools = "mlx.cause_developer_tools",
 	gatekeeper      = "mlx.cause_gatekeeper",
 	disk_full       = "mlx.cause_disk_full",
 	import_failed   = "mlx.cause_import",
@@ -151,7 +148,7 @@ local function clean_line(line)
 	line = line:gsub("\27%[[%d;?]*[ -/]*[@-~]", ""):gsub("\27%][^\7]*\7", "")
 	line = line:match("([^\r]*)\r*$") or line
 	line = TextUtils.trim(line)
-	if #line > MAX_LINE_CHARS then line = line:sub(1, MAX_LINE_CHARS) .. "…" end
+	if #line > MAX_LINE_CHARS then line = TextUtils.utf8_byte_prefix(line, MAX_LINE_CHARS) .. "…" end
 	return line
 end
 
@@ -178,7 +175,7 @@ function M.new_tail(opts)
 	--- @param chunk any Raw chunk; non-strings are ignored.
 	--- @param stream string|nil Stream name, so two streams never splice lines.
 	function tail.push(chunk, stream)
-		if type(chunk) ~= "string" or chunk == "" then return end
+		if type(chunk) ~= "string" then return end
 		local key = stream or "out"
 		local text = (partial[key] or "") .. chunk
 		local start = 1
@@ -363,7 +360,7 @@ end
 --- @return string
 local function short(line)
 	if #line <= MAX_DETAIL_CHARS then return line end
-	return line:sub(1, MAX_DETAIL_CHARS) .. "…"
+	return TextUtils.utf8_byte_prefix(line, MAX_DETAIL_CHARS) .. "…"
 end
 
 --- The one sentence naming the cause.

@@ -12,7 +12,7 @@ The startup smoke boots the real entry in an isolated profile and calls three
 optional globals: `_DriverStartupSmokeInspectShell` once the complete root is
 published and input is not ready (the moment a click "during startup" can
 happen), `_DriverStartupSmokeInspect` at ready, then `ExitProcess`. A wrapper
-that defines them before `#Include ErgoptiPlus.ahk` can serve commands from the
+that defines them before `#Include Ergoptia.ahk` can serve commands from the
 ready hook instead of exiting, and click rows from the shell hook. Top-level
 statements placed after the include never run: register commands before it.
 Run the wrapper from Node or PowerShell, never Git Bash (`/ErrorStdOut` is path
@@ -30,11 +30,27 @@ the close with a one-shot timer and wait on the main thread. No timer runs while
 a native popup menu is open (the key-combination pair menu): build it through
 its test seam and post the chosen row instead of showing it.
 
+### project-live-checks-cannot-tap-a-tap-hold
+
+A tap or a hold is decided on the physical state of the key (`KeyWait`,
+`GetKeyState(…, "P")`, `A_PriorKey`), and the hook leaves that state alone for a
+key another program sends: the tap action never runs. Two checks written for it
+on 2026-12-24 could only fail and were removed. A tap-hold needs a hand; what a
+program can check is what the driver stored and which hotkeys it declared.
+
+### project-live-checks-serve-below-the-lowest-timer
+
+The command loop is a thread that never ends, and AutoHotkey runs no timer whose
+priority is below the running thread's. The hotstring bubble is drawn by a timer
+of priority -1 (`PREVIEW_RENDER_TIMER_PRIORITY`), so at the normal priority it
+was computed and never drawn, which read as a defect of the driver (2026-12-24).
+The loop takes that priority: lower it again if a timer goes lower.
+
 ### project-live-checks-real-keys-need-send-event-and-a-quiet-desktop
 
 Input a separate process sends with `SendInput` at level 0 reaches hotkeys but
 not the `I1` InputHook the hotstring watcher uses; `SendEvent` at `SendLevel`
-100 reaches both. Any other ErgoptiPlus driver on the desktop sees the same
+100 reaches both. Any other driver on the desktop sees the same
 keys: with the maintainer's driver running, `c★` expanded twice (« c’esc’est »)
 and its keystats ledger recorded the test keys. Judge such a check from the
 private driver's own state (`HSE_Buffer`, its log), and leave CapsWord, which

@@ -520,6 +520,22 @@ _THMI_BoundedWaitRearmsUntilPhysicalRelease() {
 Test("tap-hold modifier: bounded release waits re-arm without duplicating ownership (tap-hold-modifier-immediate)",
 	_THMI_BoundedWaitRearmsUntilPhysicalRelease)
 
+; Windows never reported the key-up (a UAC prompt took the focus): the bounded wait
+; ends, and a key that reads up is released rather than waited for again.
+_THMI_MissedKeyUpReleasesTheModifier() {
+	_THMI_Reset([false, false, false], [false], [1000, 6000])
+	Checks := 0
+	Result := TapHoldOwnImmediateModifier("space", "SC039", "LShift", 0.2,
+		_THMI_Wait, _THMI_KeyIsDown, _THMI_Tick, _THMI_Down, _THMI_Up,
+		_THMI_Cancel, false, () => (Checks += 1) > 4)
+	AssertEqual("down:LShift|wait:SC039|state:SC039|up:LShift|cancel:space", _THMI_JoinedEvents(),
+		"one bounded wait, then the state, then the release: a second wait would hold Shift five seconds more")
+	AssertTrue(Result["released"], "the modifier is up")
+	AssertFalse(Result["tap"], "a press this long is no tap")
+}
+Test("tap-hold modifier: a key-up Windows never reported still releases the modifier (hold-modifier-unbounded-keywait)",
+	_THMI_MissedKeyUpReleasesTheModifier)
+
 _THMI_SuspendStopsAStuckPhysicalWait() {
 	_THMI_Reset([false], [true], [1000, 6000])
 	Result := TapHoldOwnImmediateModifier("space", "SC039", "LShift", 0.2,

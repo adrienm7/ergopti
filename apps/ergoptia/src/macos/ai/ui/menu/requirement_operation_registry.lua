@@ -183,13 +183,19 @@ function M.new(opts)
 			return nil, "invalid_requirement_owner"
 		end
 
+		-- Collected first: a release tells its observers at once, and one that
+		-- begins an operation would grow the table under this traversal.
+		local debts = {}
 		for operation in pairs(operations) do
 			if operation.capability == resolved
 				and operation.logical_terminal == true
 				and has_children(operation) then
-				if retry_terminal_cleanup(operation, "successor preflight") ~= true then
-					return nil, "prior_operation_unsettled"
-				end
+				debts[#debts + 1] = operation
+			end
+		end
+		for _, operation in ipairs(debts) do
+			if retry_terminal_cleanup(operation, "successor preflight") ~= true then
+				return nil, "prior_operation_unsettled"
 			end
 		end
 

@@ -32,7 +32,7 @@ local M = {}
 
 local LOG = "platform.input.access"
 
---- sysexits.h EX_CONFIG. Pinned by ergopti-hotstrings.service's
+--- sysexits.h EX_CONFIG. Pinned by the systemd unit's
 --- RestartPreventExitStatus= (tests/unit/core/lifecycle/test_input_access.lua).
 M.EXIT_ACCESS = 78
 

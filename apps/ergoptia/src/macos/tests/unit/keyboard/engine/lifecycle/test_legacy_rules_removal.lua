@@ -79,6 +79,7 @@ local function memory_file_system(files)
 		return files[path], "ok"
 	end
 	function fs.prepare_parent_for_create() return true end
+	fs.read_optional = fs.read_with_status
 	function fs.create_if_absent(path, content)
 		if files[path] ~= nil then return false, "exists", "already exists" end
 		files[path] = content

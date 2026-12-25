@@ -64,7 +64,7 @@ extract_version() {
 # ---------------------------------------------------------------------------
 
 session_kind() {
-    local declared="${XDG_SESSION_TYPE:-}"
+    local declared="${XDG_SESSION_TYPE:-}" LC_ALL=C
     declared="${declared,,}"
     case "$declared" in
         wayland | x11)

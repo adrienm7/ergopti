@@ -12,16 +12,17 @@
 --- every driver and in the tests against a fake server.
 ---
 --- FEATURES & RATIONALE:
---- 1. The app's request, not a copy: the context cap, the token budget and the
----    temperature come from prompt_builder_core.lua, the variant temperatures
----    from policy/temperature.lua, the prompt from profiles.json, the stops
+--- 1. The app's request, not a copy: the context cap and the token budget come
+---    from prompt_builder_core.lua, each candidate's temperature from
+---    policy/temperature.lua, the prompt from profiles.json, the stops
 ---    from inference.json and the local-server body fields from
 ---    local_servers.json (thinking off), as the drivers send them.
 --- 2. Realistic cache: before each measured request a 1-token primer sends the
 ---    previous prefix, so a server that reuses its prompt cache is measured as
 ---    the user's typing would use it.
 --- 3. Cancel between requests: a cancel ends the pair after the request in
----    flight; the partial cells are still reported.
+---    flight; the finished samples are still reported, the interrupted one is
+---    not a measure.
 --- 4. Admission first: a pair whose RAM need exceeds the share of memory the
 ---    plan allows, or with too little free disk for its report, is skipped
 ---    with its reason before anything starts.
@@ -87,7 +88,6 @@ function M.build_request(data, buffer, max_words, variants, language)
 	local min_words = math.min(defaults.llm_min_words, max_words)
 	local params = PromptBuilder.build_params(buffer, {
 		max_words = max_words, min_words = min_words, num_predictions = variants,
-		temperature = defaults.llm_temperature, auto_raise_temp = defaults.llm_auto_raise_temp,
 		language = language, context_window_chars = defaults.llm_context_length,
 	})
 	local profile = find_profile(data.profiles, M.PROFILE)
@@ -102,7 +102,8 @@ function M.build_request(data, buffer, max_words, variants, language)
 	user = user:sub(1, at - 1) .. params.context .. user:sub(at + #"{context}")
 	local temperatures = {}
 	for index = 1, variants do
-		temperatures[index] = Temperature.variant(data.inference.diversity_temperature, params.temperature, index)
+		temperatures[index] = Temperature.candidate(data.inference.diversity_temperature, defaults.llm_temperature, index,
+			defaults.llm_auto_raise_temp)
 	end
 	local extra = {}
 	for key, value in pairs(type(data.local_servers) == "table" and data.local_servers.request_fields or {}) do
@@ -203,6 +204,13 @@ end
 -- ================================
 -- ================================
 
+--- The first character of a text, whole: half of one is not valid JSON text.
+--- @param text string UTF-8 text.
+--- @return string character
+local function first_character(text)
+	return text:match("^[^\128-\191][\128-\191]*")
+end
+
 --- Runs the sweep against one ready session.
 --- @param ports table { post = function(url, body, on_result(status, body, elapsed_ms)), now_ms = function() }.
 --- @param session table { openai_base_url, model_id }.
@@ -234,7 +242,7 @@ function M.run_sweep(ports, session, data, hooks, on_done)
 		ports.post(url, body, function(status, response, elapsed)
 			local decoded = type(response) == "string" and Json.decode(response) or nil
 			local usage = type(decoded) == "table" and decoded.usage or nil
-			callback(status == 200, tonumber(usage and usage.completion_tokens) or 0, elapsed,
+			callback(status == 200, type(usage) == "table" and tonumber(usage.completion_tokens) or 0, elapsed,
 				status ~= 200 and ("HTTP " .. tostring(status)) or nil)
 		end)
 	end
@@ -246,19 +254,19 @@ function M.run_sweep(ports, session, data, hooks, on_done)
 		local cell = job.cell
 		local count = cell.strategy == "single" and 1 or variants
 		local request = M.build_request(data, sample.prefix, cell.words, count, sample.language)
-		local primer = M.build_request(data, sample.previous ~= "" and sample.previous or sample.prefix:sub(1, 1),
+		local primer = M.build_request(data, sample.previous ~= "" and sample.previous or first_character(sample.prefix),
 			cell.words, 1, sample.language)
 		post(M.body(primer, session.model_id, primer.temperatures[1], 1), function()
 			local result = { first_ms = nil, all_ms = 0, tokens = 0, error = nil }
 			local variant = 0
 			local function next_variant()
 				variant = variant + 1
-				if variant > count or hooks.cancelled() then
+				if variant > count then
 					cell.samples[#cell.samples + 1] = result
 					done_count = done_count + 1
-					step()
-					return
 				end
+				-- A sample a cancel cut short is no measure: it is left out
+				if variant > count or hooks.cancelled() then return step() end
 				post(M.body(request, session.model_id, request.temperatures[variant]), function(ok, tokens, elapsed, err)
 					if not ok then result.error = result.error or err end
 					result.all_ms = result.all_ms + (elapsed or 0)
