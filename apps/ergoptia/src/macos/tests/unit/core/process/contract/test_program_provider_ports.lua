@@ -196,7 +196,9 @@ helpers.describe("program providers: the identity of a path", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("program providers: an entry that moves or is missing", function()
 	helpers.it("is refused when the file changes under any of its reads", function()
 		local function other() return node({ ino = 9 }) end
 		for label, change in pairs({
