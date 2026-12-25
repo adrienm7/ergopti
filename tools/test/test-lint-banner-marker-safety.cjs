@@ -35,6 +35,7 @@ const { spawnSync } = require('child_process');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const Paths = require('../lib/repo-paths.cjs');
+const { SCANS, checkNoCoAuthor } = require('../lint/lint-conventions.js');
 const LINT_SCRIPT = path.join(REPO_ROOT, 'tools/lint/lint-conventions.js');
 // The fixer must only see an owned miniature tree; a gate must never rewrite
 // unrelated source files in the checkout it is validating.
@@ -72,13 +73,12 @@ function prepareLintFixture() {
 	// The hex-colour rule lists the tracked sources of the tree it lints, so the
 	// miniature tree is a repository with an empty baseline.
 	fs.writeFileSync(path.join(FIXTURE_ROOT, 'tools/lint/hex-literal-baseline.json'), '{}\n');
-	// Every Lua folder of a driver the lint scans holds one file, read from the
+	// Every Lua folder of a driver the lint scans holds one file, taken from the
 	// lint itself: a fixed list here fell behind the first folder the structure
 	// plan added to the lint's scan.
-	const lint = fs.readFileSync(path.join(REPO_ROOT, 'tools/lint/lint-conventions.js'), 'utf8');
-	const scanned = [
-		...lint.matchAll(/join\(REPO_ROOT, repoExpand\('\{ergoptia\.(macos|linux)\}\/([\w/]+)'\)\)/g)
-	];
+	const scanned = SCANS.lua
+		.map((dir) => /^\{ergoptia\.(macos|linux)\}\/([\w/]+)$/.exec(dir))
+		.filter(Boolean);
 	assert.ok(scanned.length >= 2, 'the lint names the Lua folders of the drivers it scans');
 	for (const [, driver, directory] of scanned) {
 		const target = path.join(
@@ -166,13 +166,8 @@ function runLint(extraArgs) {
 function checkPublishedCommitBoundaries() {
 	const assert = require('node:assert/strict');
 	const os = require('node:os');
-	const vm = require('node:vm');
-	const { execFileSync, execSync } = require('node:child_process');
+	const { execFileSync } = require('node:child_process');
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-commit-scope-'));
-	const owner = fs
-		.readFileSync(LINT_SCRIPT, 'utf8')
-		.match(/function checkNoCoAuthor\(\) \{[\s\S]*?\n\}/);
-	assert(owner, 'the actual commit-admission owner must exist');
 	const options = { cwd: fixture, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] };
 	const git = (...args) => execFileSync('git', args, options).trim();
 	const commit = (subject, forbidden = false) => {
@@ -184,13 +179,15 @@ function checkPublishedCommitBoundaries() {
 		git('commit', '--allow-empty', '-F', message);
 	};
 	const check = (name, expected) => {
-		const scope = { execSync, REPO_ROOT: fixture, totalViolations: 0, console: { warn() {} } };
-		vm.runInNewContext(owner[0] + '\ncheckNoCoAuthor();', scope);
-		test(
-			name,
-			scope.totalViolations === expected,
-			`expected ${expected}, got ${scope.totalViolations}`
-		);
+		const report = { root: fixture, violations: 0 };
+		const { warn } = console;
+		console.warn = () => {};
+		try {
+			checkNoCoAuthor(report);
+		} finally {
+			console.warn = warn;
+		}
+		test(name, report.violations === expected, `expected ${expected}, got ${report.violations}`);
 	};
 	try {
 		git('init', '--initial-branch=main');
