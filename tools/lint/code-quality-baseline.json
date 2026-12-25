@@ -1,9 +1,9 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4193,
-		"total": 18447,
-		"complex_function": 3168,
+		"files": 4191,
+		"total": 18444,
+		"complex_function": 3165,
 		"dead_export": 861,
 		"long_function": 4941,
 		"duplicate_block": 3365,
@@ -5576,12 +5576,9 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/network/adapters/http_client.lua": {
-			"complex_function": 4,
+			"complex_function": 3,
 			"long_file": 6,
 			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/core/network/adapters/info.lua": {
-			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/core/network/engine/http_header_policy.lua": {
 			"complex_function": 1
@@ -5621,9 +5618,6 @@
 		"apps/ergoptia/src/macos/core/timing/engine/paced_job.lua": {
 			"complex_function": 1,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/core/timing/engine/paced_json.lua": {
-			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/core/timing/engine/timings.lua": {
 			"import_cycle": 1
