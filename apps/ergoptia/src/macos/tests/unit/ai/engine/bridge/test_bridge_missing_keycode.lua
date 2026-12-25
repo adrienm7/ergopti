@@ -12,7 +12,7 @@ local Fixture = require("tests.support.ai.bridge_refresh_fixture")
 
 helpers.describe("AI bridge: a key table without one of the remapper's keys", function()
 	helpers.it("loads and keeps ignoring the others", function()
-		local Keycodes = require("platform.input.keycodes")
+		local Keycodes = require("platform.input.keycodes.core")
 		local missing = Keycodes.LAYER_SYN_1
 		Keycodes.LAYER_SYN_1 = nil
 		local ok, failure = pcall(Fixture.with, nil, function(world)
