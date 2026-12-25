@@ -6,14 +6,16 @@
 			"mutate": [
 				"{hotstrings}/src/common/**/*.lua",
 				"{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua"
-			]
+			],
+			"tests": ["{ergoptia.linux}/tests/unit/hotstrings/**"]
 		},
 		{
 			"lane": "macos",
 			"mutate": [
 				"{hotstrings}/src/common/**/*.lua",
 				"{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua"
-			]
+			],
+			"tests": ["{ergoptia.macos}/tests/unit/hotstrings/**"]
 		},
 		{
 			"lane": "node",
