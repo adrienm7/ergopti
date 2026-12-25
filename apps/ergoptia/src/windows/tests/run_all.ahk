@@ -1917,6 +1917,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/ui/test_widget_config_store.ahk
 #Include unit/metrics/ui/test_metrics_commands.ahk
 #Include unit/metrics/ui/test_menu_steps.ahk
+#Include unit/metrics/ui/test_widget_steps.ahk
 #Include unit/metrics/ui/test_metrics_menu.ahk
 #Include unit/metrics/ui/test_widget_samples.ahk
 #Include unit/metrics/ui/test_widget_drawing.ahk
@@ -2125,6 +2126,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/capture/test_password_fail_closed.ahk
 #Include unit/metrics/engine/capture/test_private_fields.ahk
 #Include unit/metrics/engine/capture/test_state_sources.ahk
+#Include unit/metrics/engine/capture/test_capture_steps.ahk
 #Include unit/core/lifecycle/test_single_instance_gate.ahk
 #Include unit/platform/system/test_worker_tray_icon_hidden.ahk
 #Include unit/platform/system/test_accessibility.ahk
