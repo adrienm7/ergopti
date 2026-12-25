@@ -14,10 +14,9 @@
  * FEATURES & RATIONALE:
  * 1. Instant: a corpus becomes n-gram tables once (cached by its hash);
  *    changing a weight re-scores without re-analysis.
- * 1b. Mountable: LAYOUT_ANALYSIS_COMPARER.mount(root, {host}) fills any
- *    element; the site's page mounts its <main>, the app's Studio window its
- *    « Comparer » tab. The markup is comparer/markup.js, its strings in
- *    data-i18n*.
+ * 1b. Mountable: LAYOUT_ANALYSIS_COMPARER.mount(root, {host}) fills any element; the site's
+ *    page mounts its <main>, the app's Studio window its « Comparer » tab. The markup is
+ *    comparer/markup.js, its strings in data-i18n*.
  * 2. Host hook: a host may define window.LAYOUT_ANALYSIS_HOST before this
  *    script runs, with `corpora` ({id, title, tables}[], listed first and the
  *    first one selected) and `layouts` (library-shape layouts, e.g. the
@@ -58,36 +57,31 @@
  *    in detail and the one it is compared with (&layouts=a,b&details=a&versus=b),
  *    shown without replacing the visitor's saved selection; « Copy the link »
  *    writes that address (the user's own layouts and texts stay out of it).
- * 12. Details: a layout against another (the engine's diff, each difference
- *    with its verdict in words), each finger's share against its ideal load,
- *    hands and rows, and a one-hue key heatmap with its scale that shrinks
- *    with the page.
- * 13. The heatmap shows the presses, the points each key costs the score or
- *    any per-key metric (costs and gains), each key naming its worst groups;
- *    against another layout it shows the key-by-key difference. The other
- *    views of « One layout » hold: the worst pairs and trigrams of the board, bigram and
- *    trigram classes, each finger's travel, modifiers and dead keys, and the
- *    layout's standing among the compared ones; every number is the engine's.
- * 14. The ranking table's columns (any metric) and row filters (name, family,
- *    score range) are the viewer's, kept with the other conveniences.
- * 15. The key pair matrix (how often, or score points, each key pair) scrolls
- *    inside its own box at phone width and is also a sortable table; the
- *    effort per word reads the corpus's word table (built-in or pasted).
- * 16. Four tabs, each a question (maintainer, 2026-12-22): the ranking, one
- *    layout, two layouts face to face, the metrics. Each view opens on its
- *    answer (comparer/answers.js) and a chart, then the figures. Only the view
- *    on screen is drawn. The text, keyboard, layouts and score settings are
- *    sheets the filter bar opens beside the results. Every figure follows the
- *    filters (name, family, origin, language, completeness, score) and has a
- *    table; the corpus picker groups the built-in texts by language, each
- *    entry naming its kind.
- * 17. Add a layout (ux-study items 6 and 15): a file chosen or dropped on the
- *    layouts sheet, or a text pasted or dropped, read by its content with the
- *    format it recognised named live; a refusal says where to fix it.
- * 18. The user's own layouts (ux-study item 5): « Rename » in place,
- *    « Duplicate » and « Remove » with an « Undo », kept through the host's
- *    store in the app (the same studio_layout_save and studio_layout_remove
- *    on the three OS) or this browser's storage on the site.
+ * 12. Details: a layout against another (the engine's diff, each difference with its verdict in
+ *    words), each finger's share against its ideal load, hands and rows, and a one-hue key
+ *    heatmap with its scale that shrinks with the page.
+ * 13. The heatmap shows the presses, the points each key costs the score or any per-key metric
+ *    (costs and gains), each key naming its worst groups; against another layout it shows the
+ *    key-by-key difference. The other views of « One layout » hold: the worst pairs and trigrams
+ *    of the board, bigram and trigram classes, each finger's travel, modifiers and dead keys,
+ *    and the layout's standing among the compared ones; every number is the engine's.
+ * 14. The ranking table's columns (any metric) and row filters (name, family, score range) are
+ *    the viewer's, kept with the other conveniences.
+ * 15. The key pair matrix (how often, or score points, each key pair) scrolls inside its own box
+ *    at phone width and is also a sortable table; the effort per word reads the corpus's word
+ *    table (built-in or pasted).
+ * 16. Four tabs, each a question (maintainer, 2026-12-22): the ranking, one layout, two layouts
+ *    face to face, the metrics. Each view opens on its answer (comparer/answers.js) and a chart,
+ *    then the figures. Only the view on screen is drawn. The text, keyboard, layouts and score
+ *    settings are sheets the filter bar opens beside the results. Every figure follows the
+ *    filters (name, family, origin, language, completeness, score) and has a table; the corpus
+ *    picker groups the built-in texts by language, each entry naming its kind.
+ * 17. Add a layout (ux-study items 6 and 15): a file chosen or dropped on the layouts sheet, or
+ *    a text pasted or dropped, read by its content with the format it recognised named live; a
+ *    refusal says where to fix it.
+ * 18. The user's own layouts (ux-study item 5): « Rename » in place, « Duplicate » and « Remove
+ *    » with an « Undo », kept through the host's store in the app (the same studio_layout_save
+ *    and studio_layout_remove on the three OS) or this browser's storage on the site.
  * ==============================================================================
  */
 
@@ -205,8 +199,6 @@
 	// target of WCAG 2.5.5; narrower screens shrink a heat map instead of
 	// scrolling it.
 	const HEAT_UNIT_PX = 51;
-	// Widest the space bar is drawn, in key units (the ISO and ANSI bar, shortened).
-	const SPACE_UNITS = 6;
 	const SPACE_CODE = 'Space';
 	// Where a shared link opens when the page has no web address of its own
 	// (the app's Studio window): the site's Comparer.
@@ -769,8 +761,6 @@
 				? new Set(saved.selected.filter((id) => byId.has(id)))
 				: defaultSelection(state.keyboard);
 		}
-		if (HOST.corpora && HOST.corpora.length > 0 && saved.corpus === undefined && !linked.corpus)
-			state.corpus = HOST.corpora[0].id;
 
 		// ==================================
 		// ======= 2b/ Undo history =========
@@ -1316,7 +1306,6 @@
 		// Extra views (other analysers' scores) told about each comparison.
 		const resultListeners = [];
 
-		/** Analyses the selected layouts on the chosen corpus and redraws. */
 		/** The collapsed list's line: how many layouts are compared, and which. */
 		function showLayoutsSummary() {
 			const names = layouts.filter((l) => state.selected.has(l.id)).map((l) => l.name);
@@ -2904,14 +2893,11 @@
 					return label;
 				})
 			);
+			// Until the host's store answers, a choice it may still offer holds.
+			const held = storePending && { table: { ...state.table }, pick: { ...state.pick } };
 			const families = Array.from(new Set(layouts.map((l) => l.family).filter(Boolean))).sort();
-			// Until the host's store answers, a saved choice it may still offer holds.
-			const choose = (id, entries, value) => {
-				const shown = fillSelect($(id), entries, value);
-				return storePending ? value : shown;
-			};
-			state.table.family = choose(
-				'la-row-family',
+			state.table.family = fillSelect(
+				$('la-row-family'),
 				[[ALL, t('layout_analysis.table.family_all')]].concat(
 					// A family is named by its first layout's name (Ergopti, Bépo…).
 					families.map((family) => [family, layouts.find((l) => l.family === family).name])
@@ -2925,10 +2911,15 @@
 			const languageEntries = [[ALL, t('layout_analysis.filter.language_all')]].concat(
 				languages.map((id) => [id, languageName(id)])
 			);
-			state.table.origin = choose('la-row-origin', originEntries, state.table.origin);
-			state.table.language = choose('la-row-language', languageEntries, state.table.language);
-			state.pick.origin = choose('la-pick-origin', originEntries, state.pick.origin);
-			state.pick.language = choose('la-pick-language', languageEntries, state.pick.language);
+			state.table.origin = fillSelect($('la-row-origin'), originEntries, state.table.origin);
+			state.table.language = fillSelect(
+				$('la-row-language'),
+				languageEntries,
+				state.table.language
+			);
+			state.pick.origin = fillSelect($('la-pick-origin'), originEntries, state.pick.origin);
+			state.pick.language = fillSelect($('la-pick-language'), languageEntries, state.pick.language);
+			if (held) Object.assign(state, held);
 			$('la-row-complete').value = state.table.complete;
 			$('la-row-name').value = state.table.name;
 			$('la-row-min').value = state.table.min === null ? '' : String(state.table.min);
@@ -3279,14 +3270,9 @@
 					return top.concat(sorted.filter((r) => !pinned.has(r.layout.id) && !folded(r)));
 				},
 				mark(tr, result) {
-					if (pinned.has(result.layout.id)) tr.classList.add('la-row-pinned');
 					const family = familyOf(result);
-					if (
-						state.table.fold &&
-						!pinned.has(result.layout.id) &&
-						expandedFamilies.has(family) &&
-						best.get(family) !== result
-					)
+					if (pinned.has(result.layout.id)) tr.classList.add('la-row-pinned');
+					else if (state.table.fold && expandedFamilies.has(family) && best.get(family) !== result)
 						tr.classList.add('la-row-member');
 				},
 				controls(result) {
