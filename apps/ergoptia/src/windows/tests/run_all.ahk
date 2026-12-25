@@ -1732,6 +1732,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/walker/test_typing_chain.ahk
 #Include unit/metrics/engine/walker/test_walker_events.ahk
 #Include unit/metrics/engine/walker/test_walker_sql.ahk
+#Include unit/metrics/engine/walker/test_walker_edges.ahk
 #Include unit/metrics/engine/walker/test_character_counts.ahk
 #Include unit/metrics/engine/privacy/test_token_encoding.ahk
 #Include unit/metrics/engine/ergonomics/test_walker_json_flush_merge.ahk

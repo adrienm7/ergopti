@@ -99,16 +99,11 @@ KLW_StringToLogicalCharacters(Text) {
 		Position := 1
 		TextLength := StrLen(Text)
 		while (Position <= TextLength) {
-				Width := 1
-				FirstUnit := Ord(SubStr(Text, Position, 1))
-				if (FirstUnit >= 0xD800 && FirstUnit <= 0xDBFF
-						&& Position < TextLength) {
-						SecondUnit := Ord(SubStr(Text, Position + 1, 1))
-						if (SecondUnit >= 0xDC00 && SecondUnit <= 0xDFFF)
-								Width := 2
-				}
-				Characters.Push(SubStr(Text, Position, Width))
-				Position += Width
+				; Ord joins the two halves of a pair into one code point above 0xFFFF.
+				Pair := SubStr(Text, Position, 2)
+				Character := Ord(Pair) > 0xFFFF ? Pair : SubStr(Pair, 1, 1)
+				Characters.Push(Character)
+				Position += StrLen(Character)
 		}
 		return Characters
 }
@@ -280,10 +275,8 @@ KLW_PopLast(s) {
 		; shared Lua core never produces, because utf8.offset(s, -1) there removes a
 		; whole codepoint. Every BMP character behaves identically either way, which
 		; is the only reason this survived unnoticed.
-		Len  := StrLen(s)
-		Last := Ord(SubStr(s, Len, 1))
-		Drop := (Last >= 0xDC00 && Last <= 0xDFFF) ? 2 : 1
-		return SubStr(s, 1, Len - Drop)
+		Last := Ord(SubStr(s, -1))
+		return SubStr(s, 1, (Last >= 0xDC00 && Last <= 0xDFFF) ? -2 : -1)
 }
 
 ; Live contexts and private replay days share the same activity defaults.
@@ -386,7 +379,7 @@ KLW_FinalizeBurst(date_str, app, b) {
 		if !KLW.batch["bursts"].Has(key) {
 				KLW.batch["bursts"][key] := Map(
 						"date", date_str, "app", app,
-						"count_total", 0, "max_cpm", 0.0, "max_chars", 0,
+						"count_total", 0, "max_cpm", 0.0, "max_chars", b["char_count"],
 						"length_buckets", Map(),
 						"inter_count", 0, "inter_sum", 0, "inter_sumsq", 0
 				)
@@ -428,7 +421,7 @@ KLW_FinalizeSession(date_str, app, s) {
 		if !KLW.batch["sessions"].Has(key) {
 				KLW.batch["sessions"][key] := Map(
 						"date", date_str, "app", app,
-						"count_total", 0, "longest_ms", 0, "longest_chars", 0,
+						"count_total", 0, "longest_ms", 0, "longest_chars", s["char_count"],
 						"total_active_ms", 0, "durations", []
 				)
 		}

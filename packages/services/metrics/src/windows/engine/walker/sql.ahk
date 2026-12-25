@@ -273,11 +273,8 @@ KLW_SerializeCtx() {
 }
 
 KLW_RestoreCtx(loaded) {
-		if (loaded is Map) && (loaded.Get("key_format", 0) is Integer)
-				&& loaded.Get("key_format", 0) = 1 && (loaded.Get("contexts", 0) is Map)
-				KLW.ctx := loaded["contexts"]
-		else
-				KLW.ctx := Map()
+		KeyFormat := KLW_GetMap(loaded, "key_format"), Contexts := KLW_GetMap(loaded, "contexts")
+		KLW.ctx := (KeyFormat is Integer) && KeyFormat = 1 && (Contexts is Map) ? Contexts : Map()
 }
 
 KLW_DayRolloverReset() {

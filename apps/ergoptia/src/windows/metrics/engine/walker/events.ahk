@@ -42,10 +42,10 @@
 ; @param entry {Map} A walker entry.
 ; @returns {String} "YYYY-MM-DD HH:MM:SS[.mmm]" local, or "" without a timestamp.
 KLW_EntryLocalTimestamp(entry) {
-		ts := KLW_GetMap(entry, "timestamp", "")
-		if (Type(ts) != "String" || ts = "")
+		ts := KLW_GetMap(entry, "timestamp")
+		if (Type(ts) != "String")
 				return ""
-		Offset := KLW_GetMap(entry, "utc_offset_min", "")
+		Offset := KLW_GetMap(entry, "utc_offset_min")
 		return (Offset = "") ? ts : KL_RowLocalTimestamp(ts, Offset)
 }
 
@@ -53,34 +53,31 @@ KLW_EntryLocalTimestamp(entry) {
 ; typing payloads that carry meta.sc. Dedicated events_shortcut rows bypass the
 ; typing buffer, so both live callers and cold replay enter through this helper.
 KLW_WalkShortcut(entry) {
-		if !(entry is Map)
-				return false
-		shortcut_key := KLW_GetMap(entry, "key", "")
+		shortcut_key := KLW_GetMap(entry, "key")
 		if (Type(shortcut_key) != "String" || shortcut_key = "")
 				return false
 		app := KLW_GetMap(entry, "app", "Unknown")
 		ts := KLW_EntryLocalTimestamp(entry)
 		date_str := (ts != "") ? SubStr(ts, 1, 10) : KL_Today()
-		app_day_key := KLW_Key(date_str, app)
 		ctx := KLW_GetAppCtx(app)
-		prev_sc := ctx["prev_sc"]
-		sc_tbl := KLW.batch["sc_ngram"]["ngram_shortcuts"]
-		scbg_tbl := KLW.batch["sc_ngram"]["ngram_shortcut_bigrams"]
-		sk := app_day_key . Chr(1) . KLW_KeyPart(shortcut_key)
-		if !sc_tbl.Has(sk)
-				sc_tbl[sk] := Map("date", date_str, "app", app,
-						"token", shortcut_key, "count", 0)
-		sc_tbl[sk]["count"] += 1
-		if (prev_sc != "") {
-				bgt := prev_sc . "→" . shortcut_key
-				bk := app_day_key . Chr(1) . KLW_KeyPart(bgt)
-				if !scbg_tbl.Has(bk)
-						scbg_tbl[bk] := Map("date", date_str, "app", app,
-								"token", bgt, "count", 0)
-				scbg_tbl[bk]["count"] += 1
-		}
+		KLW_CountShortcut(date_str, app, shortcut_key, ctx["prev_sc"])
 		ctx["prev_sc"] := shortcut_key
 		return true
+}
+
+; Counts one shortcut and, when another came before it, the pair they make.
+KLW_CountShortcut(date_str, app, shortcut_key, prev_sc) {
+		KLW_BumpShortcut("ngram_shortcuts", date_str, app, shortcut_key)
+		if (prev_sc != "")
+				KLW_BumpShortcut("ngram_shortcut_bigrams", date_str, app, prev_sc . "→" . shortcut_key)
+}
+
+KLW_BumpShortcut(table_name, date_str, app, token) {
+		tbl := KLW.batch["sc_ngram"][table_name]
+		key := KLW_Key(date_str, app, token)
+		if !tbl.Has(key)
+				tbl[key] := Map("date", date_str, "app", app, "token", token, "count", 0)
+		tbl[key]["count"] += 1
 }
 
 ; Replays a typing entry and pushes every metric into KLW.batch.
@@ -101,9 +98,8 @@ _KLW_ResolveTypingTime(Timestamp, NowInstant := unset) {
 				MinuteText := FormatTime(Instant, "mm")
 
 		; Match the cross-driver replay policy: malformed minutes use slot zero.
-		Minute := 0
-		try Minute := Integer(MinuteText)
-		Minute5 := Floor(Minute / 5) * 5
+		Minute5 := 0
+		try Minute5 := Floor(Integer(MinuteText) / 5) * 5
 		return Map(
 				"date", DateStr,
 				"hour", Hour,
@@ -111,13 +107,14 @@ _KLW_ResolveTypingTime(Timestamp, NowInstant := unset) {
 }
 
 KLW_WalkTypingEntry(entry, Activity := unset) {
-		if !(entry is Map)
-				return
+		; The table of each sequence a keystroke ends, by its mark in the backtrack.
+		static SEQUENCES := Map("c", "ngram_chars", "bg", "ngram_bigrams", "tg", "ngram_trigrams", "qg", "ngram_quadgrams",
+				"pg", "ngram_pentagrams", "hx", "ngram_hexagrams", "hp", "ngram_heptagrams")
 		app      := KLW_GetMap(entry, "app", "Unknown")
 		ts       := KLW_EntryLocalTimestamp(entry)
 		TimeBucket := _KLW_ResolveTypingTime(ts)
 		date_str := TimeBucket["date"]
-		events   := KLW_GetMap(entry, "events", "")
+		events   := KLW_GetMap(entry, "events")
 		if !(events is Array)
 				return
 
@@ -132,7 +129,7 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 		backtrack := ctx["hist"]
 		prev_word := ctx["prev_word"]
 		prev_sc   := ctx["prev_sc"]
-		prev_synth_type := "none"
+		prev_synth_type := false
 
 		; Hour / 5-min slot from the same resolved instant as the date.
 		current_hour := TimeBucket["hour"]
@@ -141,7 +138,7 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 		app_day_key := KLW_Key(date_str, app)
 		hourly_key  := app_day_key . Chr(1) . KLW_KeyPart(current_hour)
 		min5_key    := app_day_key . Chr(1) . KLW_KeyPart(current_min5)
-		app_category := KLW_GetMap(entry, "app_category", "")
+		app_category := KLW_GetMap(entry, "app_category")
 		if (app_category != "") {
 				if !KLW.batch["app_day"].Has(app_day_key)
 						KLW.batch["app_day"][app_day_key] := Map(
@@ -185,7 +182,7 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 		eg := KLW.batch["ergo"][app_day_key]
 
 		; Layout tag.
-		layout := KLW_GetMap(entry, "layout", "")
+		layout := KLW_GetMap(entry, "layout")
 		if (layout != "") {
 				lk := app_day_key . Chr(1) . KLW_KeyPart(layout)
 				if !KLW.batch["layouts"].Has(lk)
@@ -197,7 +194,7 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 		; Retain the legacy scratch title tag for batch membership. Persisted
 		; manual keystroke c is rebuilt from typing projection; window_switch
 		; contributes only the previous title's focus time.
-		title := KLW_GetMap(entry, "title", "")
+		title := KLW_GetMap(entry, "title")
 		if (title != "") {
 				tk := app_day_key . Chr(1) . KLW_KeyPart(title)
 				if !KLW.batch["titles"].Has(tk)
@@ -213,28 +210,14 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 				char     := ev[1]
 				delay    := ev[2]
 				meta     := (ev.Length >= 3 && ev[3] is Map) ? ev[3] : Map()
-				shortcut_key := KLW_GetMap(meta, "sc", "")
+				shortcut_key := KLW_GetMap(meta, "sc")
 				is_backspace := (char = "[BS]")
-				synth_type   := KLW_GetMap(meta, "st", "none")
+				synth_type   := KLW_GetMap(meta, "st")
 				is_synthetic := KLW_GetMap(meta, "s", false) ? true : false
 
 				if (shortcut_key != "") {
 						; Shortcuts: indexed separately, no n-gram chain participation.
-						sc_tbl   := KLW.batch["sc_ngram"]["ngram_shortcuts"]
-						scbg_tbl := KLW.batch["sc_ngram"]["ngram_shortcut_bigrams"]
-						sk := app_day_key . Chr(1) . KLW_KeyPart(shortcut_key)
-						if !sc_tbl.Has(sk)
-								sc_tbl[sk] := Map("date", date_str, "app", app,
-										"token", shortcut_key, "count", 0)
-						sc_tbl[sk]["count"] += 1
-						if (prev_sc != "") {
-								bgt := prev_sc . "→" . shortcut_key
-								bk := app_day_key . Chr(1) . KLW_KeyPart(bgt)
-								if !scbg_tbl.Has(bk)
-										scbg_tbl[bk] := Map("date", date_str, "app", app,
-												"token", bgt, "count", 0)
-								scbg_tbl[bk]["count"] += 1
-						}
+						KLW_CountShortcut(date_str, app, shortcut_key, prev_sc)
 						prev_sc := shortcut_key
 				} else {
 						; Long pause breaks N-gram continuity.
@@ -244,43 +227,32 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 								if (StrLen(cur_word) > 0) {
 										if (prev_word != "")
 												KLW_PushNgram("ngram_word_bigrams", date_str, app,
-														prev_word . " " . cur_word, 0, word_err, "none")
+														prev_word . " " . cur_word, 0, word_err, "")
 										KLW_PushNgram("ngram_words", date_str, app,
-												cur_word, 0, word_err, "none")
+												cur_word, 0, word_err, "")
 								}
 								cur_word := "", word_err := false, prev_word := "", prev_sc := ""
 						}
 
 						; Count synth triggers once per burst.
-						if (is_synthetic && synth_type != "none" && synth_type != prev_synth_type) {
+						if (is_synthetic && synth_type != prev_synth_type) {
 								if (synth_type = "hotstring")
 										KLW_BumpAppDay(date_str, app, "hs_triggers", 1)
 								else if (synth_type = "llm")
 										KLW_BumpAppDay(date_str, app, "llm_triggers", 1)
 						}
-						prev_synth_type := is_synthetic ? synth_type : "none"
+						prev_synth_type := is_synthetic && synth_type
 
 						if is_backspace {
 								; erase=0 counts the key but cannot erase an unpublished UTF-16 fragment's predecessor.
-								Erase := KLW_GetMap(meta, "erase", 1)
+								Erase := KLW_GetMap(meta, "erase")
 								ErasesAdmitted := !(Erase is Number && Erase = 0)
 								if (ErasesAdmitted && backtrack.Length > 0) {
 										last_entry := backtrack.Pop()
-										if (KLW_GetMap(last_entry, "c", "") != "[BS]") {
-												if last_entry.Has("c")  && last_entry["c"]  != ""
-														KLW_PushNgram("ngram_chars",      date_str, app, last_entry["c"],  0, true, synth_type)
-												if last_entry.Has("bg") && last_entry["bg"] != ""
-														KLW_PushNgram("ngram_bigrams",    date_str, app, last_entry["bg"], 0, true, synth_type)
-												if last_entry.Has("tg") && last_entry["tg"] != ""
-														KLW_PushNgram("ngram_trigrams", date_str, app, last_entry["tg"], 0, true, synth_type)
-												if last_entry.Has("qg") && last_entry["qg"] != ""
-														KLW_PushNgram("ngram_quadgrams", date_str, app, last_entry["qg"], 0, true, synth_type)
-												if last_entry.Has("pg") && last_entry["pg"] != ""
-														KLW_PushNgram("ngram_pentagrams", date_str, app, last_entry["pg"], 0, true, synth_type)
-												if last_entry.Has("hx") && last_entry["hx"] != ""
-														KLW_PushNgram("ngram_hexagrams", date_str, app, last_entry["hx"], 0, true, synth_type)
-												if last_entry.Has("hp") && last_entry["hp"] != ""
-														KLW_PushNgram("ngram_heptagrams", date_str, app, last_entry["hp"], 0, true, synth_type)
+										if (KLW_GetMap(last_entry, "c") != "[BS]") {
+												for Mark, Table in SEQUENCES
+														if (last_entry.Get(Mark, "") != "")
+																KLW_PushNgram(Table, date_str, app, last_entry[Mark], 0, true, synth_type)
 										}
 								}
 								if ErasesAdmitted {
@@ -291,22 +263,19 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 								if is_synthetic {
 										hr["es"] += 1
 										m5["es"] += 1
-										trigger_evt := ""
-										if (ErasesAdmitted && Activity["recent_typing"].Length > 0)
-												trigger_evt := Activity["recent_typing"].Pop()
-										if (ErasesAdmitted && synth_type = "hotstring") {
-												; hs_chars is gross generated output. The UI subtracts
-												; hs_input_chars once, so decreasing both double-counts
-												; each deleted trigger character in live projections.
-												KLW_BumpAppDay(date_str, app, "hs_input_chars", 1)
-												if (trigger_evt is Map)
-														KLW_BumpInputBuckets(date_str, app, trigger_evt["delay"], "hs", app_day_key)
-										} else if (ErasesAdmitted && synth_type = "llm") {
-												; Keep the gross-output contract aligned with macOS,
-												; Linux and the Windows events_* database rebuild.
-												KLW_BumpAppDay(date_str, app, "llm_input_chars", 1)
-												if (trigger_evt is Map)
-														KLW_BumpInputBuckets(date_str, app, trigger_evt["delay"], "llm", app_day_key)
+										if ErasesAdmitted {
+												; hs_chars and llm_chars are gross generated output, as on
+												; macOS, Linux and in the events_* rebuild. The UI subtracts
+												; the input characters once, so decreasing both would
+												; double-count each deleted trigger character.
+												source := synth_type = "hotstring" ? "hs" : synth_type = "llm" ? "llm" : ""
+												if (source != "")
+														KLW_BumpAppDay(date_str, app, source . "_input_chars", 1)
+												if (Activity["recent_typing"].Length > 0) {
+														trigger_evt := Activity["recent_typing"].Pop()
+														if (source != "" && trigger_evt is Map)
+																KLW_BumpInputBuckets(date_str, app, trigger_evt["delay"], source, app_day_key)
+												}
 										}
 								} else {
 										hr["e"] += 1
@@ -458,10 +427,7 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 										}
 
 										; Same-finger / same-hand streaks.
-										kc_num := KLW_GetMap(meta, "kc", "")
-										cur_finger := ""
-										if (kc_num != "" && IsNumber(kc_num) && KLW_VK_FINGER.Has(kc_num))
-												cur_finger := KLW_VK_FINGER[kc_num]
+										cur_finger := KLW_VK_FINGER.Get(KLW_GetMap(meta, "kc"), "")
 										if (cur_finger != "") {
 												if (Activity["last_finger"] = cur_finger)
 														Activity["same_finger_run"] += 1
@@ -469,7 +435,7 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 														Activity["same_finger_run"] := 1
 												eg["same_finger_streak_max"] := Max(eg["same_finger_streak_max"], Activity["same_finger_run"])
 												cur_hand  := SubStr(cur_finger, 1, 1)
-												last_hand := (Activity["last_finger"] != "") ? SubStr(Activity["last_finger"], 1, 1) : ""
+												last_hand := SubStr(Activity["last_finger"], 1, 1)
 												if (last_hand = cur_hand)
 														Activity["same_hand_run"] += 1
 												else
@@ -506,9 +472,9 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 										if (StrLen(cur_word) > 0) {
 												if (prev_word != "")
 														KLW_PushNgram("ngram_word_bigrams", date_str, app,
-																prev_word . " " . cur_word, 0, word_err, "none")
+																prev_word . " " . cur_word, 0, word_err, "")
 												KLW_PushNgram("ngram_words", date_str, app,
-														cur_word, 0, word_err, "none")
+														cur_word, 0, word_err, "")
 												prev_word := cur_word
 												cur_word := ""
 												word_err := false
@@ -525,8 +491,8 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 
 				; Physical keycode + scancode tally (non-synthetic only).
 				if !is_synthetic {
-						kc := KLW_GetMap(meta, "kc", "")
-						if (kc != "" && IsNumber(kc)) {
+						kc := KLW_GetMap(meta, "kc")
+						if IsNumber(kc) {
 								kk := app_day_key . Chr(1) . KLW_KeyPart(String(kc))
 								if !KLW.batch["kc_ngram"].Has(kk)
 										KLW.batch["kc_ngram"][kk] := Map("date", date_str, "app", app,
@@ -536,8 +502,8 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 						; ``sk`` is the hardware scancode (set by the AHK input hook).
 						; The walker's ``sc`` meta slot is already taken by shortcut keys,
 						; so we use a distinct identifier here.
-						sk_code := KLW_GetMap(meta, "sk", "")
-						if (sk_code != "" && IsNumber(sk_code)) {
+						sk_code := KLW_GetMap(meta, "sk")
+						if IsNumber(sk_code) {
 								skey := app_day_key . Chr(1) . KLW_KeyPart(String(sk_code))
 								if !KLW.batch["sc_kb_ngram"].Has(skey)
 										KLW.batch["sc_kb_ngram"][skey] := Map("date", date_str, "app", app,
@@ -590,7 +556,7 @@ KLW_BumpInputBuckets(date_str, app, trigger_delay, kind, app_day_key) {
 ; ===========================================
 
 KLW_WalkAppSwitch(entry) {
-		prev_app := KLW_GetMap(entry, "prev_app", "")
+		prev_app := KLW_GetMap(entry, "prev_app")
 		if (prev_app = "")
 				return
 		ts := KLW_EntryLocalTimestamp(entry)
@@ -602,7 +568,7 @@ KLW_WalkAppSwitch(entry) {
 				KLW.batch["app_time"][key] := Map("date", date_str, "app", prev_app, "ms", 0)
 		KLW.batch["app_time"][key]["ms"] += duration
 
-		next_app := KLW_GetMap(entry, "next_app", "")
+		next_app := KLW_GetMap(entry, "next_app")
 		if (next_app != "") {
 				sk := KLW_Key(date_str, prev_app, next_app)
 				if !KLW.batch["switches_to"].Has(sk)
@@ -613,7 +579,7 @@ KLW_WalkAppSwitch(entry) {
 }
 
 KLW_WalkWindowSwitch(entry) {
-		prev_title := KLW_GetMap(entry, "prev_title", "")
+		prev_title := KLW_GetMap(entry, "prev_title")
 		if (prev_title = "")
 				return
 		ts := KLW_EntryLocalTimestamp(entry)
@@ -630,11 +596,11 @@ KLW_WalkWindowSwitch(entry) {
 KLW_WalkSystemEvent(entry) {
 		ts := KLW_EntryLocalTimestamp(entry)
 		date_str := (ts != "") ? SubStr(ts, 1, 10) : KL_Today()
-		action := KLW_GetMap(entry, "action", "")
+		action := KLW_GetMap(entry, "action")
 
 		if (action = "modifier_hold" || action = "karabiner_release") {
-				kc := KLW_GetMap(entry, "keycode", "")
-				if (kc != "" && IsNumber(kc)) {
+				kc := KLW_GetMap(entry, "keycode")
+				if IsNumber(kc) {
 						app := KLW_GetMap(entry, "app", "Unknown")
 						hold := KLW_GetMap(entry, "hold_ms", 0)
 						key := KLW_Key(date_str, app, String(kc))
