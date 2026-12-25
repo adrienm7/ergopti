@@ -973,7 +973,7 @@ _ConfigMigrateWriterBatch(Before, After, &DropSections) {
 _ConfigMigrateStampCandidate(Source, Version, Scan) {
 	Bom := SubStr(Source, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
 	Text := Bom != "" ? SubStr(Source, 2) : Source
-	Eol := InStr(Text, "`r`n") ? "`r`n" : "`n"
+	Eol := TOML_AddedLineBreak(Text)
 	Section := ""
 	MetaInsert := 0
 	Offset := 1

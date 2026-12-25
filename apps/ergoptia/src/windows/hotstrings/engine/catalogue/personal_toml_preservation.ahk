@@ -154,7 +154,7 @@ _PersonalTomlSameResults(Entry, Actual) {
 	return TOML_SameValue(Wanted, Found) || TOML_SameValue(_PersonalTomlNormaliseResults(Wanted), Found)
 }
 
-_PersonalTomlRenderEntry(Entry, Original := 0) {
+_PersonalTomlRenderEntry(Entry, Original := 0, Eol := "`n") {
 	Previous := Original is Object ? Original.Value : 0
 	Value := _PersonalTomlEntryValue(Entry, Previous)
 	if Original is Object && TOML_SameValue(Value, Previous)
@@ -175,7 +175,7 @@ _PersonalTomlRenderEntry(Entry, Original := 0) {
 				. "|alternatives|pick|priority|action|workflow|erase_trigger|enabled|", "|" . Field . "|")
 			Members.Push(TOML_RenderKey(Field) . " = " . TOML_RenderValue(Child))
 	}
-	Tail := "`n"
+	Tail := Eol
 	if Original is Object {
 		Position := 1
 		_TOML_DocumentToken(Original.Text, &Position, "=")
@@ -189,11 +189,11 @@ _PersonalTomlRenderEntry(Entry, Original := 0) {
 	return TOML_RenderString(Entry["trigger"]) . " = { " . ArrayJoin(Members, ", ") . " }" . Tail
 }
 
-_PersonalTomlAppendSource(&Content, Text) {
+_PersonalTomlAppendSource(&Content, Text, Eol) {
 	if Text == ""
 		return
 	if Content != "" && Content != Chr(0xFEFF) && !TOML_EndsWithLineBreak(Content)
-		Content .= "`n"
+		Content .= Eol
 	Content .= Text
 }
 
@@ -202,6 +202,7 @@ _PersonalTomlAppendSource(&Content, Text) {
 _PersonalTomlPreserveModel(Source, Data, Order) {
 	Document := TOML_ParseDocument(Source, &Records, &Physical)
 	Projected := ReadPersonalToml(true, 0, Source)
+	Eol := TOML_AddedLineBreak(Source)
 	Groups := Map(), ProjectedLines := Map(), DesiredSections := Map()
 	for Name, Section in Data["sections"]
 		DesiredSections[StrLower(Name)] := Section
@@ -271,9 +272,9 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 				throw ValueError("duplicate-personal-trigger")
 			Group.Desired[Trigger] := Entry
 			Original := Group.Originals.Get(Trigger, 0)
-			Group.Rendered.Push(_PersonalTomlRenderEntry(Entry, Original))
+			Group.Rendered.Push(_PersonalTomlRenderEntry(Entry, Original, Eol))
 			if !(Original is Object)
-				Group.NewRows.Push(_PersonalTomlRenderEntry(Entry))
+				Group.NewRows.Push(_PersonalTomlRenderEntry(Entry, , Eol))
 		}
 		if Group.Foreign {
 			Expected := []
@@ -305,7 +306,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 			}
 			if Retained && Group.Foreign && Group.Desired.Has(Original.Trigger) {
 				Removed.Delete(Original.Index)
-				Replacements[Original.Index] := _PersonalTomlRenderEntry(Group.Desired[Original.Trigger], Original)
+				Replacements[Original.Index] := _PersonalTomlRenderEntry(Group.Desired[Original.Trigger], Original, Eol)
 			}
 		}
 		if Retained && Group.Foreign
@@ -327,19 +328,19 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 	Content := SubStr(Source, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
 	for Index, Row in Physical {
 		if !Removed.Has(Index)
-			_PersonalTomlAppendSource(&Content, Replacements.Get(Index, Row.Text))
+			_PersonalTomlAppendSource(&Content, Replacements.Get(Index, Row.Text), Eol)
 		if After.Has(Index) {
 			for Text in After[Index]
-				_PersonalTomlAppendSource(&Content, Text)
+				_PersonalTomlAppendSource(&Content, Text, Eol)
 		}
 	}
 	for Name in Order {
 		if Groups.Has(StrLower(Name))
 			continue
 		TOML_ParseKeyPath(Name, true)
-		_PersonalTomlAppendSource(&Content, "[[" . Name . "]]`n")
+		_PersonalTomlAppendSource(&Content, "[[" . Name . "]]" . Eol, Eol)
 		for Entry in DesiredSections[StrLower(Name)]["entries"]
-			_PersonalTomlAppendSource(&Content, _PersonalTomlRenderEntry(Entry))
+			_PersonalTomlAppendSource(&Content, _PersonalTomlRenderEntry(Entry, , Eol), Eol)
 	}
 	Updates := [{ Section: "_meta", Key: "sections_order", Value: Order }]
 	if Source == ""

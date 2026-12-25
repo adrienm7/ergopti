@@ -12,6 +12,7 @@ local Codec = require("core.text.engine.toml_codec.codec")
 local Scanner = require("core.text.engine.toml_codec.record_scanner")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Bom = require("core.text.engine.toml_codec.bom")
+local LineBreaks = require("core.text.engine.toml_codec.line_breaks")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
 local Models = require("settings.engine.publication.user_models")
 local ConfigKeys = require("settings.engine.keys")
@@ -305,6 +306,7 @@ local function end_lines(capture, kept)
 	-- record or a foreign line written after it needs that line ended, also
 	-- when the record returns from an earlier removal.
 	local final_element = capture.elements[#capture.elements]
+	local eol = LineBreaks.added(capture.source)
 	local list_end = final_element and final_element.last or capture.insert - 1
 	for position, entry in ipairs(kept) do
 		local following = kept[position + 1]
@@ -314,7 +316,7 @@ local function end_lines(capture, kept)
 		if entry.original then followed = following and not following.original
 		else followed = following or list_end < #capture.source end
 		if followed and entry.raw:sub(-1) ~= "\n" then
-			entry.raw, entry.ending = entry.raw .. "\n", "\n"
+			entry.raw, entry.ending = entry.raw .. eol, eol
 		end
 	end
 end
@@ -366,7 +368,8 @@ local function render(capture, desired, mapping, removed)
 	for _, row in ipairs(new_rows) do
 		local raw
 		if capture.kind == "aot" then
-			raw = "[[llm.models.user_models]]\nbackend = " .. Codec.encode_value(row.backend) .. "\nname = " .. Codec.encode_value(row.name) .. "\n"
+			raw = table.concat({ "[[llm.models.user_models]]", "backend = " .. Codec.encode_value(row.backend),
+				"name = " .. Codec.encode_value(row.name), "" }, LineBreaks.added(capture.source))
 		else raw = "{ backend = " .. Codec.encode_value(row.backend) .. ", name = " .. Codec.encode_value(row.name) .. " }" end
 		kept[#kept + 1] = { row = row, raw = raw }
 	end

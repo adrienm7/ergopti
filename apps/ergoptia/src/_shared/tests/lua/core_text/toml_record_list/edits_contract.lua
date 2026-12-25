@@ -61,6 +61,14 @@ local function register_tables(helpers)
 		end
 	end)
 
+	it("(toml-line-breaks) appends to a CRLF file with CRLF lines", function()
+		local n = HEADER .. 'backend = "n"\nname = "N"\n'
+		for _, source in ipairs({ block("a"), (block("a"):gsub("\n$", "")) }) do
+			local crlf = source:gsub("\n", "\r\n")
+			eq(edit(crlf, { rows_of(crlf)[1], fresh("n", "N") }, "reclist-crlf"), ((block("a") .. n):gsub("\n", "\r\n")))
+		end
+	end)
+
 	it("appends after an opaque last record whose line is not ended", function()
 		local bad = HEADER .. "backend = 'x'\nname = ''"
 		local n = HEADER .. 'backend = "n"\nname = "N"\n'

@@ -57,7 +57,7 @@ local LISTS = {
 local function apply(source, edits)
 	local scan = assert(require(SCANNER).scan_records(source, { quoted_headers = true }))
 	return require(LINE_EDITS).apply(scan, { replaced = edits.replaced or {}, removed = edits.removed or {},
-		added = edits.added or {}, tables = edits.tables or {}, list_path = edits.list_path })
+		added = edits.added or {}, tables = edits.tables or {}, list_path = edits.list_path, eol = edits.eol or "\n" })
 end
 
 --- Registers the contract.
@@ -78,6 +78,16 @@ function M.register(helpers)
 			eq(apply("[z]\nx = 1\n# c\n[[a.list]]\ny = 1\n", { tables = NEW, list_path = LIST, removed = { [2] = true },
 				added = { [1] = { "w = 1\n" } }, replaced = { [5] = "y = 2\n" } }),
 				"[z]\nw = 1\n\n" .. TABLES .. "\n# c\n[[a.list]]\ny = 2\n", "other edits of the same document hold")
+		end)
+
+		it("(toml-line-breaks) line edits end what they add with the given break", function()
+			local new = { { section = "n", rows = { "k = 1\r\n" } } }
+			for _, case in ipairs({
+				{ "[z]\r\nx = 1", "[z]\r\nx = 1\r\n[n]\r\nk = 1\r\n", nil },
+				{ "[z]\r\n[[a.list]]\r\n", "[z]\r\n\r\n[n]\r\nk = 1\r\n\r\n[[a.list]]\r\n", LIST },
+				{ "[[a.list]]\r\n", "[n]\r\nk = 1\r\n\r\n[[a.list]]\r\n", LIST },
+			}) do eq(apply(case[1], { tables = new, list_path = case[3], eol = "\r\n" }), case[2]) end
+			eq(apply("[z]", { added = { [1] = { "x = 1\r\n" } }, eol = "\r\n" }), "[z]\r\nx = 1\r\n")
 		end)
 	end)
 end

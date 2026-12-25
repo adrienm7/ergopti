@@ -368,10 +368,11 @@ _HCW_BuildTomlMetaPatch(Sec, Field, Value, FileContent) {
 	}
 
 	NewContent := ""
+	Eol := TOML_AddedLineBreak(FileContent)
 	for I, L in Out {
 		NewContent .= L
 		if (I < Out.Length) {
-			NewContent .= "`n"
+			NewContent .= Eol
 		}
 	}
 	return NewContent
