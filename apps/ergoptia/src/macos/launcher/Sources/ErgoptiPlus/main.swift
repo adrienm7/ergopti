@@ -655,6 +655,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	private let secondLaunchReporter: ((SecondLaunchRefusal) -> Void)?
 	/// Whether App Cloner's stub started this process.
 	private let isAppClone: Bool
+	/// Reads the form of every keyboard model before the runtime starts.
+	private let keyboardGeometryReader: () throws -> KeyboardGeometryMap
+	/// How long a runtime asked to end may take: a leftover one, then this launcher's own during a quit.
+	private let endingBounds: (leftover: TimeInterval, quit: TimeInterval)
 	private var applicationIsTerminating = false
 	/// True while a quit from outside waits for the runtime's controlled exit.
 	private var quitHandshakePending = false
@@ -689,6 +693,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	///     nil terminates every other running launcher found by bundle identifier.
 	///   - secondLaunchReporter: Test-only observer replacing the refused launch's alert.
 	///   - environment: Read once, for App Cloner's mark.
+	///   - keyboardGeometryReader: Reads the form of every keyboard model.
+	///   - endingBounds: How long a leftover runtime, then this launcher's own, may take to end.
 	init(
 		launcherIdentityReader: @escaping (String?) -> (device: String, inode: String)? =
 			launcherExecutableFileIdentity,
@@ -722,7 +728,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		terminationReplier: @escaping (Bool) -> Void = { NSApp.reply(toApplicationShouldTerminate: $0) },
 		launcherQuitRequester: (() -> Int)? = nil,
 		secondLaunchReporter: ((SecondLaunchRefusal) -> Void)? = nil,
-		environment: [String: String] = ProcessInfo.processInfo.environment
+		environment: [String: String] = ProcessInfo.processInfo.environment,
+		keyboardGeometryReader: @escaping () throws -> KeyboardGeometryMap = { try KeyboardGeometryMap.capture() },
+		endingBounds: (leftover: TimeInterval, quit: TimeInterval) = (
+			kStaleRuntimeTerminateGrace.seconds,
+			LauncherTimings.userQuitDeadline.seconds + LauncherTimings.quitHandshakeMargin.seconds
+		)
 	) {
 		self.launcherIdentityReader = launcherIdentityReader
 		self.applicationLauncher = applicationLauncher
@@ -739,6 +750,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		self.terminationReplier = terminationReplier
 		self.secondLaunchReporter = secondLaunchReporter
 		self.isAppClone = launchedByAppCloner(environment: environment)
+		self.keyboardGeometryReader = keyboardGeometryReader
+		self.endingBounds = endingBounds
 		self.launcherQuitRequester = launcherQuitRequester ?? {
 			let ownPid = ProcessInfo.processInfo.processIdentifier
 			let others = runningApplicationsReader(kErgoptiBundleId).filter { $0.processIdentifier != ownPid }
@@ -1029,7 +1042,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		}
 		waitForStaleRuntimes(
 			stale,
-			deadline: Date().addingTimeInterval(kStaleRuntimeTerminateGrace.seconds),
+			deadline: Date().addingTimeInterval(endingBounds.leftover),
 			then: proceed
 		)
 	}
@@ -1090,8 +1103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			"quit requested from outside; asking embedded Hammerspoon pid \(runtimePid) for its controlled exit"
 		)
 		quitRequestPoster(runtimePid)
-		let bound = LauncherTimings.userQuitDeadline.seconds + LauncherTimings.quitHandshakeMargin.seconds
-		DispatchQueue.main.asyncAfter(deadline: .now() + bound) { [weak self] in
+		DispatchQueue.main.asyncAfter(deadline: .now() + endingBounds.quit) { [weak self] in
 			guard let self, self.quitHandshakePending else { return }
 			LauncherLog.write("embedded Hammerspoon did not finish its controlled exit in time; quitting anyway")
 			self.finishQuitHandshake()
@@ -1232,7 +1244,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		// optionally read to know it is running under the Ergopti launcher.
 		let keyboardGeometry: KeyboardGeometryMap
 		do {
-			keyboardGeometry = try KeyboardGeometryMap.capture()
+			keyboardGeometry = try keyboardGeometryReader()
 		} catch {
 			loggerWorker?.stop()
 			loggerWorker = nil
