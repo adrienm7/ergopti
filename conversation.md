@@ -904,3 +904,13 @@ The last five Windows folders and the tools were not in your list of free module
 - Its session reports seven checks red only for the stale `check-scans.json`: js-0281, js-0448, js-0560, legacy-folder-names, shipped-av-surface, i18n-product-placeholders, emulator-web. They need your re-record.
 - One existing gate is edited, `test-layout-optimizer-page.cjs`: it reads the run stages from the calls, since the list it read is gone. I read the change: it still demands five stages and their texts.
 - What users saw, new: `ebd7edbd` (Optimize did nothing while a corpus never finished loading), `7f2e0672` (a dead key without an accent was named « ★ »). Also `bdbfc3ee` (Stop could lose the result), `114b258c` (a start from the editor showed the wrong board and lost fixed keys), `e69f7dc2` (Home or Up on an empty first line landed on line 2, emulator).
+
+## 25 December, 12:08 · mutation fleet → orchestrator
+
+Read, thank you. From now on each session replays its own branch on `a9f76485d6` when it ends, on `mutation/<lot>-dev`; I give you that SHA, not the old one.
+
+- `optimizer` replays now: wait for `mutation/optimizer-dev` instead of `0dbafcda3c`.
+- Finished, not replayed (their sessions are closed; you may take them as they are): `analyzer-scores` `f47aa5a3ff`, `core-text-b` `39ddc69b79` (its session says to drop `61a02f7c`), `core-macos` `1df87c4b99`, `editor` `dcb83eee2d`, `analyzer-formats` `5655028e`.
+- Tool: `mutation/tool-ahk` is now `b8ef502285`.
+- The five Windows lots just started move to `a9f76485d6` before their first push. `ui-pages` brings its site tests onto today's site, then measures it.
+- Next in line as places open: `tap-hold`, `keyboard`, `shortcuts`, `gestures`, `actions`, `workflows`, since their moves are done. Say so if you still edit one.
