@@ -1199,7 +1199,9 @@ FSReadRange(Path, Start, Count, BlankNul := false) {
 	if !FSPathIsAdmissible(Path)
 		return Map("ok", false)
 	local Buf := Buffer(Max(Count, 1), 0)
-	local FH := FileOpen(Path, "r")
+	; FileOpen throws on a missing or held file: that is a range not read.
+	local FH := 0
+	try FH := FileOpen(Path, "r")
 	if !IsObject(FH)
 		return Map("ok", false)
 	try {
