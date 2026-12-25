@@ -1025,6 +1025,321 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "const mapped = record[3].trim().split(/\\s+/);",
+			"original": "/\\s+/",
+			"replacement": "/(?!)/",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), and every C or S mapping in it is one scalar with no inner space."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (mapped.length !== 1) throw new Error('simple case fold must retain one scalar');",
+			"original": "mapped.length !== 1",
+			"replacement": "false",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (mapped.length !== 1) throw new Error('simple case fold must retain one scalar');",
+			"original": "throw new Error('simple case fold must retain one scalar');",
+			"replacement": "{}",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (simpleFold.length < 1400)",
+			"original": "simpleFold.length < 1400",
+			"replacement": "false",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (simpleFold.length < 1400)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (simpleFold.length < 1400)",
+			"original": "1400",
+			"replacement": "1401",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "throw new Error('Unicode simple case fold is unexpectedly incomplete');",
+			"original": "throw new Error('Unicode simple case fold is unexpectedly incomplete');",
+			"replacement": "{}",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "for (let codepoint = 0; codepoint <= 0x10ffff; codepoint++) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "U+0000 and U+10FFFF have no case mapping and belong to none of the four classes."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "for (let codepoint = 0; codepoint <= 0x10ffff; codepoint++) {",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "U+0000 and U+10FFFF have no case mapping and belong to none of the four classes."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "codepoint >= 0xd800 && codepoint <= 0xdfff",
+			"replacement": "false",
+			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "0xd800",
+			"replacement": "55297",
+			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "<=",
+			"replacement": ">",
+			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "0xdfff",
+			"replacement": "57344",
+			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (characters.length === 0) return text;",
+			"original": "characters.length === 0",
+			"replacement": "false",
+			"reason": "Callers pass one non-empty character, and an empty string maps to itself anyway."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (characters.length === 0) return text;",
+			"original": "text",
+			"replacement": "undefined",
+			"reason": "Callers pass one non-empty character, and an empty string maps to itself anyway."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "upper.length < 1500 ||",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "upper.length < 1500 ||",
+			"original": "1500",
+			"replacement": "1501",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "lower.length < 1400 ||",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "lower.length < 1400 ||",
+			"original": "1400",
+			"replacement": "1401",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "title.length < 1500 ||",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "title.length < 1500 ||",
+			"original": "1500",
+			"replacement": "1501",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "title.length < 1500 ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "boundary.length < 800 ||",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "boundary.length < 800 ||",
+			"original": "800",
+			"replacement": "801",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "boundary.length < 800 ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "wordSeparator.length < 45 ||",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "wordSeparator.length < 45 ||",
+			"original": "45",
+			"replacement": "46",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "wordSeparator.length < 45 ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "caseIgnorable.length < 2700 ||",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "caseIgnorable.length < 2700 ||",
+			"original": "2700",
+			"replacement": "2701",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "caseIgnorable.length < 2700 ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "cased.length < 4500",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "cased.length < 4500",
+			"original": "4500",
+			"replacement": "4501",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "titlecaseCharacter('ß') !== 'Ss' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {",
+			"original": "titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')",
+			"replacement": "false",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {",
+			"original": "40",
+			"replacement": "41",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (titleExceptions.length < 40 || !titleExceptions.some(([from]) => from === 'ǆ')) {",
+			"original": "===",
+			"replacement": "!==",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "throw new Error(`title-case exceptions unexpectedly few: ${titleExceptions.length}`);",
+			"original": "throw new Error(`title-case exceptions unexpectedly few: ${titleExceptions.length}`);",
+			"replacement": "{}",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (/[\"`\\p{Cc}]/u.test(value))",
+			"original": "/[\"`\\p{Cc}]/u.test(value)",
+			"replacement": "false",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "if (/[\"`\\p{Cc}]/u.test(value))",
+			"original": "/[\"`\\p{Cc}]/u",
+			"replacement": "/(?!)/",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-case.cjs",
+			"source": "throw new Error(`unexpected character in ${JSON.stringify(value)}`);",
+			"original": "throw new Error(`unexpected character in ${JSON.stringify(value)}`);",
+			"replacement": "{}",
+			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
+		},
+		{
 			"file": "{tools.codegen}/codegen-update-channels.cjs",
 			"source": "const registry = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
 			"original": "'utf8'",
