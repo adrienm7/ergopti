@@ -206,3 +206,46 @@ _TLS_Admits() {
 	} finally HSE_PersonalOnly := Saved
 }
 Test("typography layer: where it types nothing (typography-layer-steps)", _TLS_Admits)
+
+
+
+
+
+; ============================
+; ============================
+; ======= 3/ Backspace =======
+; ============================
+; ============================
+
+; Types Before, pauses when asked, presses Backspace Count times, types After.
+_TLS_Erased(Before, Pauses, Count, After) {
+	Answer := ""
+	Body(Screen) {
+		global HSE_Undoable
+		Screen.Type(Before)
+		if Pauses
+			Screen.Pause()
+		loop Count {
+			_PrefixApplyIdleReset(A_TickCount)
+			Screen.Text := SubStr(Screen.Text, 1, -1), HSE_Undoable := ""
+			_PrefixCommitBackspace()
+		}
+		Answer := Screen.Type(After)
+	}
+	_TypographyWith(Body)
+	return Answer
+}
+
+_TLS_AfterBackspace() {
+	Quote := Chr(34), Nbsp := Chr(0xA0)
+	Open := "«" . Nbsp, Close := Nbsp . "»"
+	Typed := Quote . "a " . Quote . "b"
+	for Pauses in [false, true] {
+		AssertExact(Open . "a “c” d" . Close, _TLS_Erased(Typed, Pauses, 1, "c" . Quote . " d" . Quote), "an inner quotation is counted once, pause " . Pauses)
+		AssertExact("'", _TLS_Erased("l", Pauses, 1, "'"), "nothing is left before the apostrophe, pause " . Pauses)
+		AssertExact("mot" . Chr(0x202F) . "?", _TLS_Erased("mot ", Pauses, 1, "?"), "nor the space before the sign, pause " . Pauses)
+	}
+	AssertExact("un mot", _TLS_Erased("un " . Quote, false, 2, "mot"), "an opening quotation taken back")
+	AssertExact("un mot" . Quote, _TLS_Erased("un " . Quote, false, 2, "mot" . Quote), "leaves no quotation to close")
+}
+Test("typography layer: what Backspace erased is no longer read (typography-after-backspace)", _TLS_AfterBackspace)
