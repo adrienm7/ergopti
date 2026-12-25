@@ -93,6 +93,55 @@
 			"original": "1024",
 			"replacement": "1025",
 			"reason": "Only a git answer as large as the limit itself would tell one huge byte count from another."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "64",
+			"replacement": "65",
+			"reason": "Only a git answer of 64 MiB would tell one huge byte count from another."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only a git answer of 64 MiB would tell one huge byte count from another."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only a git answer of 64 MiB would tell one huge byte count from another."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "const MAX_PRETTIER_WORKERS = 4;",
+			"original": "4",
+			"replacement": "5",
+			"reason": "Only changes how many processes share the whole-tree check: the files checked are the same."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "load: 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every group starts with the same load, so the lightest one is chosen as with zero."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "pretty.length === 0",
+			"original": "pretty.length === 0",
+			"replacement": "false",
+			"reason": "Only avoids starting Prettier with no file: the exit status is the same."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "if (owned.length === 0) return 0;",
+			"original": "owned.length === 0",
+			"replacement": "false",
+			"reason": "Only avoids Git calls that change nothing when no staged file has a formatter."
 		}
 	]
 }

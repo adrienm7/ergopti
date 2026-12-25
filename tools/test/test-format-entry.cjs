@@ -175,10 +175,12 @@ async function stagedFiles({ root, write, read, git }) {
 	git('commit', '-q', '-m', 'base');
 	assert.deepEqual(await staged(), { status: 0, lines: [] });
 	// One kind of file at a time starts only its own formatter.
-	write('-only.js', MESSY);
-	git('add', '--', '-only.js');
+	write('-v.js', MESSY);
+	write('unstaged.js', MESSY);
+	git('add', '--', '-v.js');
 	assert.deepEqual(await staged(), { status: 0, lines: [] });
-	assert.equal(read('-only.js'), CLEAN);
+	assert.equal(read('-v.js'), CLEAN);
+	assert.equal(read('unstaged.js'), MESSY, 'only the staged files are written');
 	assert.deepEqual(ran(), []);
 	write('only.py', '');
 	git('add', 'only.py');
@@ -230,10 +232,19 @@ async function wholeTree({ root, write, read, remove, git }) {
 	assert.deepEqual(await run('--check'), { status: 0, lines: [] });
 	assert.deepEqual(ran(), ['format --check .']);
 	write('tree/b.js', MESSY);
-	assert.deepEqual(await run('--check'), {
-		status: 1,
-		lines: ['Formatting differs: run npm run format.']
-	});
+	// Each differing file is named once: every process reads its own share only.
+	const reported = [];
+	const { write: stderr } = process.stderr;
+	process.stderr.write = (chunk) => reported.push(String(chunk));
+	try {
+		assert.deepEqual(await run('--check'), {
+			status: 1,
+			lines: ['Formatting differs: run npm run format.']
+		});
+	} finally {
+		process.stderr.write = stderr;
+	}
+	assert.equal(reported.join('').split('tree/b.js').length - 1, 1, reported.join(''));
 	assert.deepEqual(await run('--write'), { status: 0, lines: [] });
 	assert.equal(read('tree/b.js'), CLEAN);
 	assert.deepEqual(ran(), ['format --check .', 'format .']);
@@ -259,10 +270,12 @@ async function wholeTree({ root, write, read, remove, git }) {
 	assert.deepEqual(ran(), [], 'another Ruff formats nothing');
 	// The one-file writer other tools use.
 	write('tree/c.js', MESSY);
-	write('-e.js', MESSY);
-	format.prettierWrite(['tree/c.js', '-e.js'], root);
+	write('-v.js', MESSY);
+	write('tree/unnamed.js', MESSY);
+	format.prettierWrite(['tree/c.js', '-v.js'], root);
+	assert.equal(read('tree/unnamed.js'), MESSY, 'only the named files are written');
 	assert.equal(read('tree/c.js'), CLEAN);
-	assert.equal(read('-e.js'), CLEAN);
+	assert.equal(read('-v.js'), CLEAN);
 	assert.throws(
 		() => format.prettierWrite(['x.js'], path.join(root, 'zz-absent')),
 		/ could not run: spawnSync .*ENOENT$/
@@ -343,6 +356,11 @@ function sharing() {
 		['big.json'],
 		['kept', 'n.txt', 'open/a.json', 'open/b.json']
 	]);
+	// A folder of exactly a sixteenth (1440 / 16 = 90) stays whole.
+	assert.deepEqual(
+		groups(2, { ...sizes, 'big.json': 1259, 'open/a.json': 46, 'open/b.json': 45 }),
+		[['big.json'], ['kept', 'n.txt', 'open/a.json', 'open/b.json']]
+	);
 	// A tracked file deleted from the checkout weighs nothing.
 	assert.deepEqual(
 		groups(2, { 'a.json': 8, 'd/gone.svelte': 1 }, (repo) => repo.remove('d/gone.svelte')),
