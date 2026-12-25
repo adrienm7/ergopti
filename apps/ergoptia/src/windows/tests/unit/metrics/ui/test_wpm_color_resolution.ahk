@@ -19,12 +19,18 @@ _WCR_Category() {
 	return "wpmcolortest" . A_TickCount . Serial
 }
 
-; A resolver failing as in early init: a bad record makes the resolver throw, and
-; the reader's own try falls back to the file.
+; A resolver failing as in early init: a record that refuses to be read makes the
+; resolver throw, and the reader's own try falls back to the file.
 _WCR_BreakResolver(Category) {
 	global _HotstringsOverrides
-	_HotstringsOverrides[Category] := "not an override record"
+	Record := {Sections: Map()}
+	for Name in ["Delay", "Color"]
+		Record.DefineProp(Name, {Get: _WCR_NotReady})
+	_HotstringsOverrides[Category] := Record
 	HotstringsResolveBumpGen()
+}
+_WCR_NotReady(*) {
+	throw Error("the overrides are not loaded")
 }
 
 _WCR_SetColor(Category, Color) {

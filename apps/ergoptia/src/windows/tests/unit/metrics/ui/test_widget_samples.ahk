@@ -100,7 +100,10 @@ _KLSM_Read(Home, Text, &Name) {
 	try {
 		_SharedDir := Shared, Policy["config"] := 0, Policy["root"] := ""
 		; A record the resolver cannot read: it throws, as before it is ready
-		_HotstringsOverrides[Name] := "no record"
+		Record := {Sections: Map()}
+		for Field in ["Delay", "Color"]
+			Record.DefineProp(Field, {Get: _KLSM_NotReady})
+		_HotstringsOverrides[Name] := Record
 		HotstringsResolveBumpGen()
 		First := _WPMWidget_ReadTomlColor(Name)
 		Lines := Home.Lines.Length
@@ -112,6 +115,10 @@ _KLSM_Read(Home, Text, &Name) {
 		_HotstringsOverrides.Delete(Name)
 		HotstringsResolveBumpGen()
 	}
+}
+
+_KLSM_NotReady(*) {
+	throw Error("the overrides are not loaded")
 }
 
 _KLSM_Forms(Home) {
