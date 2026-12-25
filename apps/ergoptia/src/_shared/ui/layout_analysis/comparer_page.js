@@ -8243,6 +8243,7 @@
 			: new Promise((resolve) => {
 					document.addEventListener('i18n:applied', function wait() {
 						if (!ready()) return;
+						// Stryker disable next-line StringLiteral: a listener left on only resolves a settled promise again
 						document.removeEventListener('i18n:applied', wait);
 						resolve();
 					});

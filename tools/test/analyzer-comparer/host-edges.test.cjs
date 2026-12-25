@@ -6,14 +6,15 @@
  * DESCRIPTION:
  * An editor that hands nothing over, a metric added before any result, the
  * handover to the Optimiser without an app window, a filter the host's store
- * could still have offered, and the words of a refused link.
+ * could still have offered, the words of a refused link and an address that
+ * carries no layout.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
-const { dom } = require('../lib/comparer-mount.cjs');
+const { dom, read } = require('../lib/comparer-mount.cjs');
 const { open, tr } = require('./host-helpers.cjs');
 
 const EDITOR_EVENT = 'ergopti-studio:editor-layouts';
@@ -68,13 +69,41 @@ async function refusedLink() {
 	assert.ok(!status().textContent.includes('{'), status().textContent);
 }
 
+/** An address that carries no layout adds none, and compares nothing again. */
+async function plainAddress() {
+	await open();
+	const E = read('LAYOUT_ANALYSIS');
+	const { analyse } = E;
+	let runs = 0;
+	let layouts;
+	try {
+		const page = await open({
+			autostart: true,
+			before: () => {
+				E.analyse = (...args) => {
+					runs++;
+					return analyse(...args);
+				};
+			}
+		});
+		for (let i = 0; i < 20; i++) await turn();
+		await page.settle();
+		layouts = page.all('.la-layout-item').length;
+	} finally {
+		E.analyse = analyse;
+	}
+	assert.equal(layouts, 5);
+	assert.equal(runs, 3, 'the three ticked layouts, once');
+}
+
 (async () => {
 	for (const scenario of [
 		nothingFromTheEditor,
 		metricBeforeAnyResult,
 		handOver,
 		goneFamily,
-		refusedLink
+		refusedLink,
+		plainAddress
 	])
 		await scenario();
 	console.log('[OK] the Comparer’s host at its edges');
