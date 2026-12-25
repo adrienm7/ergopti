@@ -156,13 +156,6 @@ M.FALLBACK_BOOT_LOG_FILE = M.FALLBACK_LOG_DIR .. AppDirs.macos.boot_journal
 -- resolver below.
 local _log_dir = M.FALLBACK_LOG_DIR
 
--- Today's unified and errors-only files as last opened by the synchronous
--- early-boot sink. Private on purpose: they used to be public fields, fixed when
--- the folder was chosen, and every consumer that read them after midnight
--- opened yesterday's file once the native worker owned the rollover.
-local _unified_path = nil
-local _errors_path = nil
-
 -- Delay (seconds) after which the daily old-log purge runs. The purge is pure
 -- housekeeping (deleting stale files) and nothing downstream waits on it, so it
 -- stays off the boot critical path; the freshly-resolved log file is already
@@ -316,8 +309,13 @@ local _test_sink = nil
 -- =======================================
 
 -- File sink state — handle kept open for the life of the HS process to avoid
--- open/close overhead. _last_log_date detects day rollovers; _last_log_path
--- detects init_log_path() re-points after early-boot.
+-- open/close overhead. _last_log_date detects day rollovers, and is forgotten
+-- when init_log_path() re-points the folder after early-boot.
+--
+-- The two paths are today's files as this sink last resolved them. Private on
+-- purpose: they used to be public fields, fixed when the folder was chosen, and
+-- every consumer that read them after midnight opened yesterday's file once the
+-- native worker owned the rollover.
 --
 -- Declared HERE, above every function that touches them. A `local` declared
 -- textually BELOW a closure is not captured by it: the closure silently binds
@@ -328,6 +326,7 @@ local _test_sink = nil
 local _file_handle    = nil
 local _last_log_date  = nil
 local _last_log_path  = nil
+local _errors_path    = nil
 
 -- Retention selected by init_log_path(). Kept beside the sink state so a
 -- midnight rollover can schedule the same housekeeping policy without relying
@@ -337,7 +336,7 @@ local _log_retention_days = nil
 -- One-shot purge timers must remain Lua-owned until delivery. Hammerspoon's
 -- hs.timer userdata stops its NSTimer from __gc, so merely checking the handle
 -- returned by doAfter() still leaves the callback vulnerable to an arbitrary GC
--- cycle. Slots are token-keyed because a config re-point and a midnight rollover
+-- cycle. Timers are token-keyed because a config re-point and a midnight rollover
 -- may legitimately have separate purges pending at the same time.
 local _pending_purge_timers = {}
 local _next_purge_timer_token = 0
@@ -395,9 +394,8 @@ end
 --- Delivers a failure to the exact session's handler at a protected non-HID boundary.
 --- Queue exhaustion from keyDown only stores adapter state until its pump runs.
 --- @param detail any Exact transport failure detail.
---- @param owner table|nil Session that owns this failure.
+--- @param owner table Session that owns this failure.
 local function _on_async_sink_failed(detail, owner)
-	owner = owner or _async_sink_state
 	local exact = _async_failure_text(detail or "unknown asynchronous logger transport failure")
 	owner.last_error = exact
 	if owner.pending_failure == nil then owner.pending_failure = exact end
@@ -423,13 +421,11 @@ end
 --- boot purge is scheduled before process-wide timer wrapping is installed.
 --- @param log_dir string Absolute logs directory.
 --- @param max_age_days integer Retention window for daily logs.
---- @return boolean completed True when the purge returned without raising.
 local function _execute_log_purge(log_dir, max_age_days)
 	local ok, err = xpcall(M._purge_old_logs, debug.traceback, log_dir, max_age_days)
 	if not ok then
 		_log("ERROR", "logger", "Old-log purge failed for \"%s\": %s.", log_dir, tostring(err))
 	end
-	return ok
 end
 
 --- Commits one deferred purge, or executes inline only in a headless environment.
@@ -440,42 +436,40 @@ end
 --- @param log_dir string Absolute logs directory.
 --- @param max_age_days integer Retention window for daily logs.
 --- @param inline_without_timer boolean Whether a missing timer may run inline.
---- @return boolean committed True when a timer was committed or inline work completed.
 local function _schedule_log_purge(log_dir, max_age_days, inline_without_timer)
 	local hs_ref = rawget(_G, "hs")
 	local timer_ref = (type(hs_ref) == "table") and hs_ref.timer or nil
 	if type(timer_ref) ~= "table" or type(timer_ref.doAfter) ~= "function" then
-		if inline_without_timer then return _execute_log_purge(log_dir, max_age_days) end
-		_log("ERROR", "logger", "Old-log purge was not scheduled for \"%s\" — timer service unavailable.", log_dir)
-		return false
+		if inline_without_timer then
+			_execute_log_purge(log_dir, max_age_days)
+		else
+			_log("ERROR", "logger", "Old-log purge was not scheduled for \"%s\" — timer service unavailable.", log_dir)
+		end
+		return
 	end
 
 	_next_purge_timer_token = _next_purge_timer_token + 1
 	local token = _next_purge_timer_token
-	local slot = { delivered = false, timer = nil }
-	_pending_purge_timers[token] = slot
+	local delivered = false
 	local ok_schedule, timer_or_err = pcall(timer_ref.doAfter, LOG_PURGE_DELAY_SEC, function()
-		slot.delivered = true
+		delivered = true
 		_pending_purge_timers[token] = nil
 		_execute_log_purge(log_dir, max_age_days)
 	end)
 	if not ok_schedule then
-		_pending_purge_timers[token] = nil
 		_log("ERROR", "logger", "Old-log purge could not be scheduled for \"%s\": %s.", log_dir,
 			tostring(timer_or_err))
-		return false
+		return
 	end
 	if not timer_or_err then
-		_pending_purge_timers[token] = nil
 		_log("ERROR", "logger", "Old-log purge was not scheduled for \"%s\" — timer constructor returned no handle.",
 			log_dir)
-		return false
+		return
 	end
 	-- A faithful asynchronous timer cannot deliver before doAfter returns, but
-	-- test doubles and future ports may. Never resurrect a slot whose callback
+	-- test doubles and future ports may. Never retain a timer whose callback
 	-- already completed synchronously.
-	if not slot.delivered then slot.timer = timer_or_err end
-	return true
+	if not delivered then _pending_purge_timers[token] = timer_or_err end
 end
 
 --- Stops every still-owned Lua purge timer before the native logger assumes
@@ -486,42 +480,34 @@ end
 local function _stop_pending_purge_timers()
 	local settled = true
 	local first_error = nil
-	for token, slot in pairs(_pending_purge_timers) do
-		local timer = slot and slot.timer or nil
-		if timer ~= nil then
-			local method_ok, stop_method = pcall(function() return timer.stop end)
-			local stop_ok, stop_result = false, nil
-			if method_ok and type(stop_method) == "function" then
-				stop_ok, stop_result = pcall(stop_method, timer)
-			end
+	for token, timer in pairs(_pending_purge_timers) do
+		local method_ok, stop_method = pcall(function() return timer.stop end)
+		local stop_ok, stop_result = false, nil
+		if method_ok and type(stop_method) == "function" then
+			stop_ok, stop_result = pcall(stop_method, timer)
+		end
 
-			local state_ok = false
-			if stop_ok and stop_result ~= false then
-				local member_ok, running_member = pcall(function() return timer.running end)
-				if member_ok and type(running_member) == "function" then
-					local probe_ok, running = pcall(running_member, timer)
-					state_ok = probe_ok and running == false
-				elseif member_ok and type(running_member) == "boolean" then
-					state_ok = running_member == false
-				elseif type(timer) == "table" then
-					-- Narrow compatibility for injected test doubles: a successful
-					-- stop method is their only observable native-state contract.
-					state_ok = true
-				end
+		local state_ok = false
+		if stop_ok and stop_result ~= false then
+			local member_ok, running_member = pcall(function() return timer.running end)
+			if member_ok and type(running_member) == "function" then
+				local probe_ok, running = pcall(running_member, timer)
+				state_ok = probe_ok and running == false
+			elseif member_ok and type(running_member) == "boolean" then
+				state_ok = running_member == false
+			elseif type(timer) == "table" then
+				-- Narrow compatibility for injected test doubles: a successful
+				-- stop method is their only observable native-state contract.
+				state_ok = true
 			end
+		end
 
-			if state_ok then
-				slot.timer = nil
-				_pending_purge_timers[token] = nil
-			else
-				settled = false
-				if first_error == nil then
-					first_error = string.format("purge timer %s refused exact stop: %s",
-						tostring(token), tostring(stop_result or stop_method))
-				end
-			end
-		else
+		if state_ok then
 			_pending_purge_timers[token] = nil
+		else
+			settled = false
+			first_error = first_error or string.format("purge timer %s refused exact stop: %s",
+				tostring(token), tostring(stop_result or stop_method))
 		end
 	end
 	return settled, first_error
@@ -600,20 +586,14 @@ function M.init_log_path(log_dir, max_age_days)
 	_log_dir = log_dir
 	_log_retention_days = max_age_days
 
-	-- Close any handle open on the old path so the next write re-opens cleanly
-	if _file_handle then
-		pcall(function() _file_handle:close() end)
-		_file_handle   = nil
-		_last_log_date = nil
-		_last_log_path = nil
-	end
+	-- Close any handle open on the old path so the next write resolves the new
+	-- folder's files, also after a refused file left no handle to close.
+	if _file_handle then pcall(function() _file_handle:close() end) end
+	_file_handle   = nil
+	_last_log_date = nil
 
-	_unified_path, _errors_path = _dated_log_paths(log_dir, os.date("%Y-%m-%d"))
-
-
-	-- Old-log purge is pure housekeeping — defer it off the boot critical path.
-	-- The dated log file resolved just above is already writable, so nothing
-	-- downstream waits on the purge.
+	-- Old-log purge is pure housekeeping — defer it off the boot critical path:
+	-- nothing downstream waits on it.
 	_schedule_log_purge(log_dir, max_age_days, true)
 	return folder_error == nil, folder_error
 end
@@ -711,7 +691,6 @@ end
 --- @param log_dir string Absolute logs directory (trailing slash).
 --- @param max_age_days integer Retention window for the main daily logs.
 function M._purge_old_logs(log_dir, max_age_days)
-	if type(log_dir) ~= "string" or log_dir == "" then return end
 	max_age_days = max_age_days or 14
 
 	local hs_ref = rawget(_G, "hs")
@@ -999,17 +978,17 @@ local function _ensure_log_file()
 	local previous_date = _last_log_date
 	-- Recompute the dated paths when the calendar date changes so midnight
 	-- rollovers write to the new day's file rather than reopening yesterday's.
-	if _unified_path == nil or _last_log_date ~= today then
-		_unified_path, _errors_path = _dated_log_paths(_log_dir, today)
+	if _last_log_date ~= today then
+		_last_log_path, _errors_path = _dated_log_paths(_log_dir, today)
 	end
-	if _file_handle and _last_log_date == today and _last_log_path == _unified_path then
+	if _file_handle and _last_log_date == today then
 		return _file_handle
 	end
 	if _file_handle then
 		pcall(function() _file_handle:close() end)
 		_file_handle = nil
 	end
-	local ok, fh, open_err = pcall(io.open, _unified_path, "a")
+	local ok, fh, open_err = pcall(io.open, _last_log_path, "a")
 	if not ok or not fh then
 		_report_sink_refusal("unified", ok and open_err or fh)
 		return nil
@@ -1026,7 +1005,6 @@ local function _ensure_log_file()
 	end
 	_file_handle   = fh
 	_last_log_date = today
-	_last_log_path = _unified_path
 	if previous_date and previous_date ~= today and _log_retention_days then
 		_schedule_log_purge(_log_dir, _log_retention_days, false)
 	end
@@ -1218,7 +1196,6 @@ function M.start_async_sink(scheduler, transport_overrides)
 		end
 		_file_handle = nil
 		_last_log_date = nil
-		_last_log_path = nil
 	end
 	_unflushed_debug = 0
 
