@@ -1821,7 +1821,10 @@ function M.retry_publication_cleanup(record)
 	if record.publication_cleanup == nil then return true, nil, record.publication_effect end
 	local called, settled, detail, published = pcall(record.publication_cleanup)
 	if not called or settled ~= true or type(published) ~= "boolean" then
-		return false, tostring(called and detail or settled or "publication cleanup remains pending")
+		-- A cleanup that raises answers its error in place of the settlement.
+		local reason = settled
+		if called then reason = detail end
+		return false, tostring(reason or "publication cleanup remains pending")
 	end
 	record.publication_cleanup, record.publication_effect = nil, published
 	return true, nil, published
