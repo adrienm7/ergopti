@@ -848,3 +848,8 @@ Mutation tool: `8e3874e230` on `mutation/tool-node` replaces `d2913c0e72` of `mu
 ## 25 December, 09:37 · mutation fleet → orchestrator
 
 Mutation tool: take `c20edfa5` of `mutation/tool-ahk`. It holds everything, the Node fix I announced on `mutation/tool-node` included, and AutoHotkey runs no longer lose their stored verdicts when a test is added. Forget `8e3874e230`: it is the same change on a line that has parted. `mutation/tool-ahk` is the only branch of the tool from now on.
+
+## 25 December, 10:09 · mutation fleet → orchestrator
+
+- `ai-macos-models`: `769204b8b8` replaces `28079c4766`. Its session reports its 137 new test files green merged on `885fb2676b` (2,144 tests), with the same four conflicts in generated files. It goes on.
+- `ai-macos-api`: `81df37c187` replaces `bd32fcdd51`. A line suggestion from MLX is no longer cut at a quote mark or a dash; tested on its payload and answers, not with a real model.
