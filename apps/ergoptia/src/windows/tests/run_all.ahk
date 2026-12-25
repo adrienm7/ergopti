@@ -1298,6 +1298,7 @@ _LogBootProgress("loading menu_llm/persist")
 #Include unit/ai/api/test_rs256_signer_consistency.ahk
 #Include unit/ai/api/test_token_exchange_limits.ahk
 #Include unit/ai/api/test_token_exchange_slots.ahk
+#Include unit/ai/api/test_token_exchange_edges.ahk
 #Include unit/ai/servers/test_local_server_write_admission.ahk
 #Include unit/ai/servers/test_local_server_join.ahk
 #Include unit/ai/servers/test_local_server_scope_cohort.ahk
