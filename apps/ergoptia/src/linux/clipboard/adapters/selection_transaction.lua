@@ -58,7 +58,7 @@ function M.new(options)
 	-- comes first and again last, after calls that can end it.
 	local function admitted(focus, authorized)
 		local ok, allowed = pcall(function()
-			return authorized() == true and options.privacy_guard() == false and focus ~= ""
+			return authorized() == true and options.privacy_guard() == false
 				and options.focus_id() == focus and authorized() == true
 		end)
 		return ok and allowed and not stopped
@@ -93,7 +93,7 @@ function M.new(options)
 		local deadline = write and write.deadline or Clock.now_ms() + Timings.ms("privacy", "atspi_probe_timeout_ms")
 		if Clock.now_ms() >= deadline then active = nil; callback(nil); return false end
 		local function complete()
-			if request.dispatching or request.inconclusive or request.completed or not settled(request) then return end
+			if request.dispatching or request.completed or not settled(request) then return end
 			request.completed = true
 			local current = not request.revoked and Clock.now_ms() <= deadline
 			local answer = current and request.answer or nil
@@ -110,19 +110,17 @@ function M.new(options)
 			if authorized_request() then request.answer = { snapshot = snapshot, reason = reason, around = around } end
 		end)
 		if not ok then
-			request.inconclusive, request.revoked, request.answer = true, true, nil
+			request.inconclusive = true
+			retire(request)
 			Logger.error("clipboard.adapters.selection_transaction", "Selection dispatch threw; native ownership remains inconclusive.")
 			return false
 		end
 		if operation == nil then active = nil; callback(nil); return false end
 		request.operation = operation
-		if type(operation) ~= "table" or type(operation.on_settled) ~= "function" or type(operation.cancel) ~= "function"
-			or type(operation.is_settled) ~= "function" then
-			request.inconclusive = true
-			retire(request)
-			return false
-		end
-		local registered, accepted = pcall(operation.on_settled, operation, complete)
+		local registered, accepted = pcall(function()
+			return type(operation.cancel) == "function" and type(operation.is_settled) == "function"
+				and operation:on_settled(complete)
+		end)
 		if not registered or accepted ~= true then
 			request.inconclusive = true
 			retire(request)
@@ -160,7 +158,6 @@ function M.new(options)
 		if not admitted(held.focus, authorized) or not retained() then abandon(); return false end
 		local place = plain(pcall(capture_text_owner, held.focus))
 		local current, cached = place.current, place.cached
-		if type(current) ~= "function" or type(cached) ~= "function" or not retained() then abandon(); return false end
 		local checking = false
 		local function check(use_cached)
 			if checking or not retained() then return false end
@@ -203,7 +200,7 @@ function M.new(options)
 		if not ok or ready ~= true or not check(false) then finish(false); return true end
 		local original = held.snapshot
 		capture(held.focus, publication.current, function(observed)
-			if not still_holds(observed, original, original.last, original.text) or not check(false) then finish(false); return end
+			if not still_holds(observed, original, original.last, original.text) then finish(false); return end
 			local result = plain(pcall(stage.payload))
 			payload_written = result.payload_written == true
 			write.keys_clean = result.native_cleanup_ok == true
@@ -212,7 +209,7 @@ function M.new(options)
 			if not notified or not write.keys_clean or result.ok ~= true or not check(false) then finish(false, result); return end
 			local span = { first = original.first, last = original.first + length }
 			capture(held.focus, publication.current, function(inserted)
-				if not still_holds(inserted, original, span.last, text) or not check(false) then finish(false); return end
+				if not still_holds(inserted, original, span.last, text) then finish(false); return end
 				local final = plain(pcall(stage.reselect))
 				write.keys_clean = final.native_cleanup_ok == true
 				finish(write.keys_clean and final.ok == true, final)
@@ -262,7 +259,7 @@ function M.new(options)
 	--- @return boolean settled
 	function owner.stop()
 		stopped = true
-		receipts = setmetatable({}, { __mode = "k" })
+		receipts = {}
 		return owner.cancel()
 	end
 

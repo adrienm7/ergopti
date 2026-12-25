@@ -186,6 +186,30 @@ h.describe("selection replace: its place", function()
 		end
 	end)
 
+	h.it("is looked at after each step, and what follows is not done", function()
+		local cases = {
+			{ "construct", { "close" }, 1 }, { "prepare", { "prepare", "close" }, 1 }, { "payload", { "prepare", "payload", "close" }, 2 }, { "close", { "prepare", "payload", "reselect", "close" }, 3 },
+		}
+		for _, once in ipairs({ false, true }) do
+			for _, case in ipairs(cases) do
+				with_selection(nil, function(w)
+					local place = w.place.current
+					local function leave() w.here = false end
+					function w.place.current() local here = place(); if once then w.here = true end; return here end
+					if case[1] == "construct" then
+						local construct = w.construct
+						w.construct = function(...) leave(); return construct(...) end
+					else
+						local answer = ({ prepare = true, close = true })[case[1]] or { ok = true, payload_written = true, native_cleanup_ok = true }
+						w[case[1]] = function() leave(); return answer end
+					end
+					w.whole()
+					h.assert_eq({ w.accepted, w.steps, #w.requests, w.told[1][1], w.owner.is_settled() }, { true, case[2], case[3], false, true }, case[1])
+				end)
+			end
+		end
+	end)
+
 	h.it("does not lend its own check to a check made inside it", function()
 		with_selection(nil, function(w)
 			local inside
@@ -248,11 +272,15 @@ h.describe("selection replace: its stage", function()
 					{ false, {}, { "error: Selected output construction has inconclusive cleanup." }, false }, name)
 				h.assert_eq({ w.owner.cancel(), #w.requests }, { false, 1 }, name)
 			end)
+			with_selection(nil, function(w)
+				w.replace("x", function(_, publication) w.publication = publication; return construct() end)
+				h.assert_eq({ w.publication.current(), w.publication.cached() }, { false, false }, name)
+			end)
 		end
 		for _, name in ipairs({ "prepare", "payload", "reselect", "close" }) do
 			with_selection(nil, function(w)
 				w.stage[name] = nil
-				h.assert_eq({ w.replace(), w.told, w.steps, w.owner.is_settled() }, { false, {}, {}, false }, name)
+				h.assert_eq({ w.replace(), w.told, w.steps, w.owner.is_settled(), w.publication.current() }, { false, {}, {}, false, false }, name)
 			end)
 		end
 	end)

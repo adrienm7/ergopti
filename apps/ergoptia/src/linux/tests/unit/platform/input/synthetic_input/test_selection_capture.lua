@@ -40,7 +40,7 @@ h.describe("selection read: what it asks", function()
 			local receipt = answers[1][4]
 			h.assert_eq({ #answers, answers[1][1], answers[1][2], answers[1][3], type(receipt) }, { 1, true, "sel", nil, "table" })
 			h.assert_eq(receipt, {}, "the receipt says nothing by itself")
-			h.assert_eq(owner.is_settled(), true)
+			h.assert_eq({ owner.is_settled(), request.options.authorized() }, { true, false })
 			world.settle()
 			h.assert_eq(#answers, 1)
 		end)
@@ -60,6 +60,21 @@ h.describe("selection read: what it asks", function()
 				if case[1] ~= "none" then world.answer(unpack(case[1], 1, 3)) end
 				world.settle()
 				h.assert_eq(answers, { case[2] })
+			end)
+		end
+	end)
+
+	h.it("keeps a selection no longer than the receipt that names it, or than its own life", function()
+		for _, action in ipairs({ "forget", "stop" }) do
+			with_owner(nil, function(owner, world)
+				local answers = read(owner, world)
+				local kept = setmetatable({ { text = "private" } }, { __mode = "v" })
+				world.answer(kept[1])
+				world.settle()
+				if action == "stop" then owner.stop() else answers[1] = nil end
+				collectgarbage(); collectgarbage()
+				h.assert_nil(kept[1], action)
+				h.assert_eq(#answers, action == "stop" and 1 or 0)
 			end)
 		end
 	end)
@@ -234,15 +249,15 @@ h.describe("selection read: what a cancel owes", function()
 		for name, change in pairs({
 			raise = { start = function() error("half made") end }, text = { start = function() return "x" end },
 			["no cancel"] = { without = "cancel" }, ["no settled"] = { without = "is_settled" }, ["no listener"] = { without = "on_settled" },
-			refused = { registered = false }, vague = { registered = 1 }, ["listener raises"] = { registered = "raise" },
+			refused = { registered = false }, ["told, then refused"] = { registered = function(listener) listener(); return false end, settled_answer = true }, vague = { registered = 1 }, ["listener raises"] = { registered = "raise" },
 		}) do
 			with_owner(change, function(owner, world)
 				local answers = read(owner, world)
-				h.assert_eq({ world.accepted, answers, owner.is_settled(), owner.cancel() }, { false, {}, false, false }, name)
-				if world.requests[1] then h.assert_eq(world.requests[1].options.authorized(), false, name) end
-				h.assert_eq({ world.cancels > 0, #world.logs }, { name ~= "raise" and name ~= "text" and name ~= "no cancel", name == "raise" and 1 or 0 }, name)
+				h.assert_eq({ world.accepted, answers, owner.is_settled() }, { false, {}, false }, name)
+				h.assert_eq(world.requests[1].options.authorized(), false, name)
+				h.assert_eq({ world.cancels == 1, #world.logs }, { name ~= "raise" and name ~= "text" and name ~= "no cancel", name == "raise" and 1 or 0 }, name)
 				if world.listener then world.settle() end
-				h.assert_eq({ answers, owner.is_settled() }, { {}, false }, name)
+				h.assert_eq({ answers, owner.is_settled(), owner.cancel() }, { {}, false, false }, name)
 			end)
 		end
 		with_owner({ start = function() error("x") end }, function(owner, world)

@@ -31,6 +31,7 @@ local function operation_of(world)
 	function operation.on_settled(_, listener)
 		world.listener = listener
 		if world.registered == "raise" then error("gone") end
+		if type(world.registered) == "function" then return world.registered(listener) end
 		if world.registered ~= nil then return world.registered end
 		return true
 	end
