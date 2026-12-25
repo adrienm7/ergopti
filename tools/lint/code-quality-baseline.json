@@ -1,14 +1,14 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4105,
-		"total": 17891,
-		"complex_function": 3086,
-		"dead_export": 541,
-		"long_function": 4909,
-		"duplicate_block": 3325,
-		"long_file": 5714,
-		"import_cycle": 316
+		"files": 4101,
+		"total": 17765,
+		"complex_function": 3054,
+		"dead_export": 534,
+		"long_function": 4889,
+		"duplicate_block": 3323,
+		"long_file": 5653,
+		"import_cycle": 312
 	},
 	"files": {
 		"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua": {
@@ -1079,7 +1079,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/_shared/ui/changelog/script.js": {
-			"complex_function": 5,
+			"complex_function": 4,
 			"long_file": 11
 		},
 		"apps/ergoptia/src/_shared/ui/download_window/network_failure.js": {
@@ -1645,15 +1645,15 @@
 			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua": {
-			"complex_function": 11,
+			"complex_function": 9,
 			"import_cycle": 1,
-			"long_file": 13,
+			"long_file": 12,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_source_probe.lua": {
-			"complex_function": 23,
-			"long_file": 12,
-			"long_function": 7
+			"complex_function": 10,
+			"long_file": 11,
+			"long_function": 6
 		},
 		"apps/ergoptia/src/linux/layouts/engine/emulation/number_row_live.lua": {
 			"import_cycle": 1
@@ -5414,9 +5414,8 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/layouts/engine/input_sources.lua": {
-			"complex_function": 6,
-			"long_file": 11,
-			"long_function": 2
+			"complex_function": 3,
+			"long_file": 9
 		},
 		"apps/ergoptia/src/macos/layouts/engine/pending_layout_activation.lua": {
 			"complex_function": 1,
@@ -5438,7 +5437,7 @@
 			"complex_function": 3,
 			"duplicate_block": 2,
 			"import_cycle": 1,
-			"long_file": 9,
+			"long_file": 8,
 			"long_function": 4
 		},
 		"apps/ergoptia/src/macos/layouts/engine/registry/rows_build.lua": {
@@ -5446,17 +5445,15 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
-			"complex_function": 2,
-			"dead_export": 1,
+			"complex_function": 1,
 			"import_cycle": 1,
 			"long_file": 2,
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/layouts/ui/menu/keyboard_layout.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_file": 5,
-			"long_function": 3
+			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/layouts/ui/menu/keyboard_slots.lua": {
 			"complex_function": 1,
@@ -11971,7 +11968,7 @@
 		},
 		"packages/services/ai/src/common/engine/api/parser_core.lua": {
 			"complex_function": 1,
-			"long_file": 5,
+			"long_file": 4,
 			"long_function": 1
 		},
 		"packages/services/ai/src/common/engine/api/token_exchange.lua": {
@@ -12028,7 +12025,7 @@
 			"complex_function": 1
 		},
 		"packages/services/ai/src/common/engine/ollama/local_model_policy.lua": {
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"packages/services/ai/src/common/engine/policy/app_profile_overrides.lua": {
 			"complex_function": 1,
@@ -13009,7 +13006,7 @@
 		},
 		"tools/build/import-xkb-layouts.cjs": {
 			"complex_function": 2,
-			"long_file": 2
+			"long_file": 1
 		},
 		"tools/build/macos-release-archives.cjs": {
 			"complex_function": 1,
@@ -13034,15 +13031,9 @@
 		},
 		"tools/ci/change-impact.cjs": {
 			"complex_function": 2,
-			"dead_export": 5,
+			"dead_export": 4,
 			"import_cycle": 1,
 			"long_file": 9
-		},
-		"tools/ci/dev-release-qualification.cjs": {
-			"complex_function": 4,
-			"import_cycle": 1,
-			"long_file": 6,
-			"long_function": 3
 		},
 		"tools/ci/download-sites.cjs": {
 			"complex_function": 1,
@@ -13057,7 +13048,6 @@
 		"tools/ci/macos-stage-roles.cjs": {
 			"complex_function": 1,
 			"dead_export": 1,
-			"import_cycle": 1,
 			"long_file": 5,
 			"long_function": 1
 		},
@@ -13073,9 +13063,6 @@
 			"dead_export": 2,
 			"long_file": 4,
 			"long_function": 2
-		},
-		"tools/ci/package-publication-plan.cjs": {
-			"complex_function": 1
 		},
 		"tools/ci/rename-drill.cjs": {
 			"complex_function": 1,
@@ -13096,9 +13083,9 @@
 		},
 		"tools/ci/site-deploy-admission.cjs": {
 			"complex_function": 1,
-			"dead_export": 5,
+			"dead_export": 2,
 			"long_file": 3,
-			"long_function": 3
+			"long_function": 2
 		},
 		"tools/ci/site-verdict.cjs": {
 			"long_function": 1
@@ -13336,8 +13323,7 @@
 		},
 		"tools/diagnostics/managed_http_pac_xctest_evidence.cjs": {
 			"complex_function": 2,
-			"duplicate_block": 5,
-			"import_cycle": 1,
+			"duplicate_block": 4,
 			"long_function": 1
 		},
 		"tools/diagnostics/native_daemon_log_xctest_evidence.cjs": {
@@ -13374,7 +13360,7 @@
 		},
 		"tools/diagnostics/native_pac_source_evidence.cjs": {
 			"complex_function": 2,
-			"duplicate_block": 6,
+			"duplicate_block": 5,
 			"long_function": 1
 		},
 		"tools/diagnostics/owned_program_xctest_notice.cjs": {
@@ -13386,9 +13372,7 @@
 			"duplicate_block": 2
 		},
 		"tools/diagnostics/swift_xctest_evidence.cjs": {
-			"complex_function": 3,
-			"import_cycle": 1,
-			"long_file": 2,
+			"complex_function": 2,
 			"long_function": 2
 		},
 		"tools/diagnostics/test_windows_group7_trace.cjs": {
@@ -13777,9 +13761,6 @@
 		"tools/test/fixtures/archive-contract-filesystem.cjs": {
 			"long_function": 1
 		},
-		"tools/test/fixtures/ci-scoped-full-branches.cjs": {
-			"long_function": 1
-		},
 		"tools/test/fixtures/common-unit-admission-controls.cjs": {
 			"long_file": 1,
 			"long_function": 1
@@ -13962,9 +13943,8 @@
 			"long_function": 1
 		},
 		"tools/test/linux-ci-evidence.cjs": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"dead_export": 1,
-			"long_file": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-feature-parity.cjs": {
@@ -14047,7 +14027,7 @@
 			"long_function": 1
 		},
 		"tools/test/run-linux-window-switch-receipts.cjs": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"dead_export": 1,
 			"long_function": 2
 		},
@@ -14238,20 +14218,19 @@
 			"long_function": 1
 		},
 		"tools/test/test-ci-full-default.cjs": {
-			"complex_function": 3,
+			"complex_function": 1,
 			"duplicate_block": 2,
-			"long_file": 12,
-			"long_function": 1
+			"long_file": 2
 		},
 		"tools/test/test-ci-pipeline-wiring.cjs": {
 			"complex_function": 13,
-			"long_file": 95,
+			"long_file": 92,
 			"long_function": 13
 		},
 		"tools/test/test-ci-release-reruns.cjs": {
 			"complex_function": 1,
-			"long_file": 23,
-			"long_function": 3
+			"long_file": 21,
+			"long_function": 2
 		},
 		"tools/test/test-click-lock-fix.cjs": {
 			"duplicate_block": 1
@@ -14294,10 +14273,6 @@
 			"duplicate_block": 3,
 			"long_file": 29,
 			"long_function": 4
-		},
-		"tools/test/test-dev-release-qualification.cjs": {
-			"long_file": 14,
-			"long_function": 1
 		},
 		"tools/test/test-dev-tool-paths.cjs": {
 			"long_function": 1
@@ -14404,7 +14379,7 @@
 		},
 		"tools/test/test-homebrew-cask.cjs": {
 			"duplicate_block": 8,
-			"long_file": 14,
+			"long_file": 13,
 			"long_function": 6
 		},
 		"tools/test/test-hotstring-catalogue-collisions.cjs": {
@@ -14593,8 +14568,7 @@
 		},
 		"tools/test/test-linux-ci-evidence.cjs": {
 			"complex_function": 1,
-			"long_file": 30,
-			"long_function": 1
+			"long_file": 30
 		},
 		"tools/test/test-linux-dev-script.cjs": {
 			"duplicate_block": 1
@@ -14744,13 +14718,6 @@
 		"tools/test/test-macos-dev-app-script.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/test/test-macos-dev-qualification-deferral.cjs": {
-			"complex_function": 4,
-			"duplicate_block": 2,
-			"import_cycle": 1,
-			"long_file": 13,
-			"long_function": 4
-		},
 		"tools/test/test-macos-field-run-contract.cjs": {
 			"duplicate_block": 3,
 			"long_file": 10,
@@ -14762,8 +14729,14 @@
 		"tools/test/test-macos-native-pac-qualification.cjs": {
 			"complex_function": 1,
 			"import_cycle": 1,
-			"long_file": 1,
-			"long_function": 2
+			"long_function": 1
+		},
+		"tools/test/test-macos-native-selectors.cjs": {
+			"complex_function": 3,
+			"duplicate_block": 2,
+			"import_cycle": 1,
+			"long_file": 8,
+			"long_function": 3
 		},
 		"tools/test/test-macos-opaque-network-admission.cjs": {
 			"complex_function": 1,
@@ -15022,8 +14995,8 @@
 		},
 		"tools/test/test-release-body-sections.cjs": {
 			"complex_function": 1,
-			"long_file": 8,
-			"long_function": 4
+			"long_file": 6,
+			"long_function": 2
 		},
 		"tools/test/test-release-install-contract.cjs": {
 			"duplicate_block": 1
@@ -15159,9 +15132,7 @@
 			"complex_function": 1
 		},
 		"tools/test/test-swift-xctest-evidence.cjs": {
-			"complex_function": 1,
-			"long_file": 13,
-			"long_function": 3
+			"long_file": 6
 		},
 		"tools/test/test-tap-hold-key-catalog-single-source.cjs": {
 			"complex_function": 3,

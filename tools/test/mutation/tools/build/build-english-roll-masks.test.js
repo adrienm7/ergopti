@@ -48,8 +48,7 @@ const LISTS = {
  * @param {object} [options] - loadTool's options, the file's text and the lists.
  * @returns {object} loadTool's result, with memory.
  */
-function load({ text = '', lists = LISTS, ...options } = {}) {
-	const memory = memoryFs({ [FILE]: text });
+function load({ text = '', lists = LISTS, memory = memoryFs({ [FILE]: text }), ...options } = {}) {
 	const tool = loadTool(TOOL, {
 		expose: ['readLexicon', 'entriesOf', 'render'],
 		...options,
@@ -209,4 +208,10 @@ test('the command writes, and --check fails on a stale section only', () => {
 		}
 	);
 	assert.deepEqual(command(stale, [], false).memory.written, []);
+});
+
+test('--check never writes, not even a stale section', () => {
+	const memory = memoryFs({ [FILE]: `${HEADER}old\n` });
+	assert.throws(() => load({ lists: SMALL, memory, argv: ['--check'], main: true }), Exit);
+	assert.deepEqual(memory.written, []);
 });

@@ -85,7 +85,16 @@ function load(layouts, { library = LIBRARY_JSON, ...options } = {}) {
 					compared.push(codes);
 					return kla.signature(rows, codes);
 				},
-				loadReaders: () => ({ DATA, F: { fromGenkey: (text) => JSON.parse(text) } })
+				loadReaders: () => ({
+					DATA,
+					F: {
+						// The real reader splits the text into lines: bytes would not do.
+						fromGenkey(text) {
+							assert.equal(typeof text, 'string');
+							return JSON.parse(text);
+						}
+					}
+				})
 			}
 		}
 	});
@@ -290,4 +299,11 @@ test('nothing runs on require, and the command needs a checkout', () => {
 	};
 	assert.throws(() => load(CHECKOUT, { main: true }), usage);
 	assert.throws(() => load({}, { argv: [DIR], main: true }), usage);
+});
+
+test('a folder without layouts is refused as a wrong checkout', () => {
+	// The name leads out of the layouts folder: the checkout exists without one.
+	assert.throws(() => load({ '../readme': 'not genkey' }, { argv: [DIR], main: true }), {
+		message: /^usage: node /
+	});
 });

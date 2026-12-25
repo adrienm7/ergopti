@@ -34,6 +34,12 @@ local function build(answer, committed)
 	return port, seen
 end
 
+--- Builds a port from here, so a refusal that blames its caller names this file.
+local function new_port(registry, choose)
+	local port = SavedPort.new(registry, choose)
+	return port
+end
+
 --- Registers the contract on a driver's test helpers.
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
@@ -44,19 +50,22 @@ function M.register(helpers)
 			for _, missing in ipairs({ "saved_sources", "emulate_saved_source", "composer_settings" }) do
 				local registry = registry_with(nil, seen)
 				registry[missing] = nil
-				local ok, failure = pcall(SavedPort.new, registry, choose)
+				local ok, failure = pcall(new_port, registry, choose)
 				helpers.assert_eq(ok, false, missing)
 				helpers.assert_true(tostring(failure):find("no saved layout source operations", 1, true) ~= nil, missing)
+				helpers.assert_contains(tostring(failure), "emulation_saved_port_contract", "the caller is blamed")
 			end
 			helpers.assert_eq(pcall(SavedPort.new, "registry", choose), false)
-			local ok, failure = pcall(SavedPort.new, registry_with(nil, seen), nil)
+			local ok, failure = pcall(new_port, registry_with(nil, seen), nil)
 			helpers.assert_eq(ok, false)
-			helpers.assert_true(tostring(failure):find("choose is required", 1, true) ~= nil)
+			helpers.assert_contains(tostring(failure), "choose is required")
+			helpers.assert_contains(tostring(failure), "emulation_saved_port_contract")
 			local broken = registry_with(nil, seen)
 			broken.composer_settings = function() return nil, "torn defaults" end
-			ok, failure = pcall(SavedPort.new, broken, choose)
+			ok, failure = pcall(new_port, broken, choose)
 			helpers.assert_eq(ok, false)
-			helpers.assert_true(tostring(failure):find("torn defaults", 1, true) ~= nil)
+			helpers.assert_contains(tostring(failure), "the composer settings are unreadable: torn defaults")
+			helpers.assert_contains(tostring(failure), "emulation_saved_port_contract")
 		end)
 
 		helpers.it("lists the registry's saved sources under the composer's id", function()

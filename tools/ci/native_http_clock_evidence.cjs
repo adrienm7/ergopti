@@ -50,9 +50,7 @@ const LOADERS = Object.freeze([
 	'.github/workflows/ci-macos.yml',
 	'tools/ci/native_http_clock_evidence.cjs',
 	'tools/ci/macos-stage-roles.cjs',
-	'tools/ci/dev-release-qualification.cjs',
-	'.github/ci/dev_release_qualification_exceptions.json',
-	'.github/ci/stable_release_qualification_exception.json',
+	'tools/lib/closed-json.cjs',
 	'tools/test/export-macos-managed-http-test-deps.py',
 	MAC + 'uv.lock'
 ]);

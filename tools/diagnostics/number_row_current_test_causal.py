@@ -4,7 +4,6 @@ import argparse
 from pathlib import Path
 import hashlib
 import json
-import os
 import re
 import subprocess
 import sys
@@ -33,6 +32,8 @@ TARGET_ROOTS = (
 CONTROL_INPUTS = {
     LAUNCHER + "Package.swift": "package-manifest",
     LAUNCHER + "Package.resolved": "dependency-lock",
+    # The approved roster is a record of its own date: it keeps the two files the
+    # retired release exceptions were read from.
     ".github/ci/dev_release_qualification_exceptions.json": "qualification-policy",
     ".github/ci/stable_release_qualification_exception.json": "qualification-policy",
     "apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_levels.json": (
@@ -280,10 +281,6 @@ def current_build_contract(
             or re.fullmatch(r"[0-9a-f]{" + str(size) + "}", received[name]) is None
         ):
             raise ValueError("independently received complete-current identity required")
-    # This dedicated selected-test invocation follows the existing PAC owner:
-    # complete default tests compile; no temporary release exclusion is applied.
-    if os.environ.get("ERGOPTI_DEV_QUALIFICATION_PROFILE"):
-        raise ValueError("current Carbon receiving requires no qualification profile")
     expected = {
         "schema": 4,
         "role": "reviewed-complete-current-carbon-local-inputs-not-native-qualification",
@@ -372,8 +369,6 @@ def current_build_inputs(core, repo, head, legacy, approved, build_approval, com
             != head
         ):
             raise ValueError("current complete-build source commit changed")
-        if os.environ.get("ERGOPTI_DEV_QUALIFICATION_PROFILE"):
-            raise ValueError("current complete-build qualification profile changed")
 
     def ancestor(commit):
         status = subprocess.run(

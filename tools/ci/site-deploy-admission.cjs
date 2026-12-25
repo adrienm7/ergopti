@@ -64,7 +64,8 @@ async function collectOnce(readApi, endpoint, field) {
 	const records = [];
 	const ids = new Set();
 	let expected;
-	for (let page = 1; page <= MAX_RECORDS / API_PAGE_SIZE; page++) {
+	// Each page ends the pass or adds a full page of new records, up to the bounded total.
+	for (let page = 1; ; page++) {
 		const response = await readApi(
 			endpoint +
 				(endpoint.includes('?') ? '&' : '?') +
@@ -95,7 +96,6 @@ async function collectOnce(readApi, endpoint, field) {
 		if (records.length === expected) return records;
 		refuse(response[field].length === API_PAGE_SIZE, 'API census is incomplete.');
 	}
-	throw new Error('Site deployment admission refused: API census did not terminate.');
 }
 
 /** Read the actual current CI identity without deployment, branch-tip or completed-run policy. */
@@ -494,7 +494,6 @@ async function admitProducer(selection, readApi, report = () => {}, plan = null)
 		);
 		return number(row.id);
 	});
-	refuse(artifactIds[0] !== artifactIds[1], 'artifact identities overlap.');
 	const final = await readApi(prefix + '/runs/' + runId);
 	for (const key of [
 		'id',
@@ -715,23 +714,19 @@ async function main(argv = process.argv.slice(2), env = process.env, ports = {})
 		} catch (error) {
 			if (!(error instanceof SupersededSource)) throw error;
 			// Not a failure: the run that moved the branch deploys its own source.
-			fs.appendFileSync(env.GITHUB_OUTPUT, 'superseded=true\n', { encoding: 'utf8' });
+			fs.appendFileSync(env.GITHUB_OUTPUT, 'superseded=true\n');
 			console.log(
 				'::notice::' + error.message + ' A newer push deploys instead; nothing to publish.'
 			);
 			return;
 		}
-		fs.writeFileSync(argv[3], JSON.stringify(admitted, null, 2) + '\n', {
-			flag: 'wx',
-			encoding: 'utf8'
-		});
+		fs.writeFileSync(argv[3], JSON.stringify(admitted, null, 2) + '\n', { flag: 'wx' });
 		fs.appendFileSync(
 			env.GITHUB_OUTPUT,
 			'superseded=false\n' +
 				Object.entries(admitted)
 					.map(([key, value]) => key + '=' + value + '\n')
-					.join(''),
-			{ encoding: 'utf8' }
+					.join('')
 		);
 		console.log(
 			'Admitted exact source/run site artifacts: ' + admitted.run_id + ' / ' + admitted.target

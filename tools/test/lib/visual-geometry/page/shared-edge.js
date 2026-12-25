@@ -21,7 +21,8 @@
  * 4. A table is read by the texts of its cells: pulled out by the padding of
  *    its cells, it puts them under its title.
  * 5. A centred block and an indented structure (list, quote, definition)
- *    explain their own edge.
+ *    explain their own edge. So does a drawing that hangs out of its column by
+ *    as much on each side: a keyboard takes a phone's margins to be larger.
  * ==============================================================================
  */
 
@@ -37,11 +38,11 @@
 		!element.matches('table, thead, tbody, tfoot, tr') &&
 		!model.ownLines(element).length;
 
-	/** A block in the middle of its container, or of the block it is compared with. */
+	/** A block in the middle of its container, narrower than it or hanging out of both sides alike. */
 	function centred(box, around) {
 		if (!around) return false;
 		const shift = (box.left + box.right) / 2 - (around.left + around.right) / 2;
-		return Math.abs(shift) <= limits.EDGE_PX && box.left - around.left > limits.EDGE_PX;
+		return Math.abs(shift) <= limits.EDGE_PX && Math.abs(box.left - around.left) > limits.EDGE_PX;
 	}
 
 	/** The element that draws a block's left edge: a card, inside the wrapper that holds it. */
