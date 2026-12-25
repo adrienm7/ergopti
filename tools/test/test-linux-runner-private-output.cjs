@@ -25,6 +25,9 @@ const REPORTER = path.join(ROOT, 'tools/test/report.cjs');
 const ENTRY = path.join(ROOT, 'apps/ergoptia/src/linux/tests/run.lua');
 const CONTINUATION = 'linux-unit-module-continuation';
 const PRIVATE_FAILURE = 'controlled earlier unit failure';
+// The canonical continuation loads every unit module, whose report outgrows
+// Node's default capture of 1 MiB.
+const TRANSCRIPT_BYTES = 64 * 1024 * 1024;
 const workspace = fs.mkdtempSync(
 	path.join(fs.realpathSync(os.tmpdir()), 'ergopti-private-runner-')
 );
@@ -53,7 +56,7 @@ const observations = [];
 
 /** Complete process waits precede reading either private stream. */
 function execute(label, program, args, cwd = ROOT) {
-	const result = spawnSync(program, args, { cwd, env });
+	const result = spawnSync(program, args, { cwd, env, maxBuffer: TRANSCRIPT_BYTES });
 	assert.ifError(result.error);
 	assert.equal(result.signal, null, label + ' must finish without a termination signal');
 	assert.ok(Buffer.isBuffer(result.stdout) && Buffer.isBuffer(result.stderr));
