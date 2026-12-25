@@ -192,9 +192,10 @@ final class OwnedRuntimeInstallCopyTests: XCTestCase {
 			Int(OwnedRuntimeDescriptorBudget.errnoDetail(code).split(separator: "-")[3]) ?? -1
 		}
 		let before = count(ENFILE)
-		let one = Darwin.open("/dev/null", O_RDONLY)
-		defer { Darwin.close(one) }
-		XCTAssertEqual(count(EMFILE), before + 1)
+		let opened = (0..<50).map { _ in Darwin.open("/dev/null", O_RDONLY) }
+		defer { for descriptor in opened { Darwin.close(descriptor) } }
+		// The system's own libraries may open a timer or two meanwhile.
+		XCTAssertTrue((50..<60).contains(count(EMFILE) - before))
 	}
 
 	func testTheLastRefusalBelongsToItsThreadAndCanBeForgotten() {
