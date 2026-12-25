@@ -57,11 +57,21 @@ local function begin_mutation()
 end
 
 local function mutation_is_current(generation)
-	return generation == _add_gen and _mutation_owner == generation
+	return _mutation_owner == generation
 end
 
-local function finish_mutation(generation)
-	if mutation_is_current(generation) then _mutation_owner = nil end
+--- Releases the lease. Every caller proved first that it still holds it.
+local function finish_mutation()
+	_mutation_owner = nil
+end
+
+--- Whether the native pause owner answers a literal "not paused". A missing or
+--- raising reader answers no, so nothing starts on an unknown pause state.
+--- @param read_paused function|nil The pause reader of the menu context.
+--- @return boolean unpaused
+local function reads_unpaused(read_paused)
+	local ok, paused = pcall(read_paused)
+	return ok and paused == false
 end
 
 --- Wraps pcall and logs Logger.error when the wrapped call fails.
@@ -73,7 +83,6 @@ local function pcall_log(name, fn, ...)
 	if not ok then
 		Logger.error(LOG, "pcall '%s' failed: %s", tostring(name), tostring(err))
 	end
-	return ok, err
 end
 
 --- Fills ``{1}``-style placeholders shared with the Windows driver (whose
@@ -83,7 +92,7 @@ end
 --- @param args table Positional values.
 --- @return string
 local function fill_placeholders(template, args)
-	return (tostring(template or ""):gsub("{(%d+)}", function(index)
+	return (template:gsub("{(%d+)}", function(index)
 		return tostring(args[tonumber(index)] or "")
 	end))
 end
@@ -91,7 +100,8 @@ end
 --- Starts the callback-based persistence transaction and converts an immediate
 --- throw into the same explicit failure result as an async rejection.
 --- @param label string Diagnostic label.
---- @param callback function Receives (ok, reason, durable).
+--- @param callback function Receives (ok, reason, durable); only a false ok
+---        when the persistence never started.
 --- @param options table|nil Persistence options.
 local function persist_entries(label, callback, options)
 	local ok, err = xpcall(function()
@@ -99,7 +109,7 @@ local function persist_entries(label, callback, options)
 	end, debug.traceback)
 	if not ok then
 		Logger.error(LOG, "%s raised before persistence started: %s", tostring(label), tostring(err))
-		pcall_log(label .. " failure callback", callback, false, "launch_raised", false)
+		pcall_log(label .. " failure callback", callback, false)
 	end
 end
 
@@ -181,9 +191,7 @@ function M.active_entry_display_name()
 		or type(remote.get_entries) ~= "function" then
 		return nil
 	end
-	local active_id = remote.get_active_entry_id()
-	if type(active_id) ~= "string" or active_id == "" then return nil end
-	return entry_names(remote, remote.get_entries() or {})[active_id]
+	return entry_names(remote, remote.get_entries() or {})[remote.get_active_entry_id()]
 end
 
 --- The active entry as the tray's model button names it: the provider's
@@ -225,27 +233,26 @@ local function probe_fail_body(label, detail)
 	end
 	return fail_body
 end
-local function notify_probe_verdict(ok, label, reply, ms, detail)
-	if ok then
-		pcall_log("notify(api_test_ok)", notifications.notify,
-			i18n.get("menu.llm.api_test_ok_title"),
-			fill_placeholders(i18n.get("menu.llm.api_test_ok_body"),
-				{ label, tostring(ms), excerpt_reply(reply) }),
-			"success")
-	else
-		-- An offline Mac is no fault (maintainer report 2026-12-18): the probe's
-		-- managed-network report (its worker receipt) names the network calmly,
-		-- as Windows and Linux do for the same report kind
-		local report = type(detail) == "table" and detail.network_report or nil
-		local offline = type(report) == "table" and report.kind == "offline" and type(report.message_key) == "string"
-		if offline then
-			Logger.info(LOG, "API test of '%s' found no network (cause %s).", tostring(label), tostring(report.cause))
-		end
-		pcall_log("notify(api_test_fail)", notifications.notify,
-			i18n.get("menu.llm.api_unreachable_title"),
-			probe_fail_body(label, detail) .. (offline and ("\n" .. i18n.get(report.message_key)) or ""),
-			offline and "info" or "error")
+local function notify_probe_answer(label, reply, ms)
+	pcall_log("notify(api_test_ok)", notifications.notify,
+		i18n.get("menu.llm.api_test_ok_title"),
+		fill_placeholders(i18n.get("menu.llm.api_test_ok_body"),
+			{ label, tostring(ms), excerpt_reply(reply) }),
+		"success")
+end
+local function notify_probe_failure(label, detail)
+	-- An offline Mac is no fault (maintainer report 2026-12-18): the probe's
+	-- managed-network report (its worker receipt) names the network calmly,
+	-- as Windows and Linux do for the same report kind
+	local report = type(detail) == "table" and detail.network_report or nil
+	local offline = type(report) == "table" and report.kind == "offline" and type(report.message_key) == "string"
+	if offline then
+		Logger.info(LOG, "API test of '%s' found no network (cause %s).", tostring(label), tostring(report.cause))
 	end
+	pcall_log("notify(api_test_fail)", notifications.notify,
+		i18n.get("menu.llm.api_unreachable_title"),
+		probe_fail_body(label, detail) .. (offline and ("\n" .. i18n.get(report.message_key)) or ""),
+		offline and "info" or "error")
 end
 
 --- Tells whether an entry's provider serves the agent's System 1 only (a
@@ -286,9 +293,9 @@ local function add_system1_entry(add)
 	local api_remote, new_entry = add.api_remote, add.new_entry
 	local label = entry_names(api_remote, add.entries)[new_entry.id]
 	if reset_prediction_identity(add.keymap, "stage System 1 API entry") ~= true then return false end
+	-- The admission also proves that no other mutation holds the lease
 	if add.admit() ~= true then return false end
 	local my_add_gen = begin_mutation()
-	if not my_add_gen then return false end
 	--- Restores the entries, and the prediction backend the staging invalidated.
 	local function restore_entries()
 		api_remote.set_entries(add.previous_entries)
@@ -302,14 +309,14 @@ local function add_system1_entry(add)
 			if not mutation_is_current(my_add_gen) then return end
 			persist_entries("persist_api_entries(add_system1_entry)", function(ok, reason, durable)
 				if not mutation_is_current(my_add_gen) then return end
-				finish_mutation(my_add_gen)
+				finish_mutation()
 				if ok == true or durable == true then
 					if ok ~= true then
 						Logger.error(LOG, "System 1 API entry committed with cleanup debt: %s", tostring(reason))
 					end
 					if add.previous_active_id ~= "" then add.WarmupCtrl.warmup("api_add_entry") end
 					pcall_log("update_menu(add system1 committed)", add.update_menu)
-					notify_probe_verdict(true, label, reply, ms, nil)
+					notify_probe_answer(label, reply, ms)
 					return
 				end
 				restore_entries()
@@ -318,16 +325,16 @@ local function add_system1_entry(add)
 			end)
 		end, function(_, detail)
 			if not mutation_is_current(my_add_gen) then return end
-			finish_mutation(my_add_gen)
+			finish_mutation()
 			restore_entries()
-			notify_probe_verdict(false, label, "", 0, detail)
+			notify_probe_failure(label, detail)
 			pcall_log("update_menu(add system1 rollback)", add.update_menu)
 		end)
 	end, debug.traceback)
 	if not call_ok then
 		Logger.error(LOG, "System 1 API entry probe raised: %s", tostring(dispatched))
 		if mutation_is_current(my_add_gen) then
-			finish_mutation(my_add_gen)
+			finish_mutation()
 			restore_entries()
 			pcall_log("update_menu(add system1 raised)", add.update_menu)
 		end
@@ -352,8 +359,8 @@ local function system1_entry_rows(ctx, api_remote, entry, busy, label)
 			Logger.info(LOG, "API test dispatched for '%s' (model %s).", label, tostring(entry.model or ""))
 			local call_ok, dispatched = xpcall(function()
 				return api_remote.test_request(entry, nil,
-					function(reply, ms) notify_probe_verdict(true, label, reply, ms, nil) end,
-					function(_, detail) notify_probe_verdict(false, label, "", 0, detail) end)
+					function(reply, ms) notify_probe_answer(label, reply, ms) end,
+					function(_, detail) notify_probe_failure(label, detail) end)
 			end, debug.traceback)
 			if not call_ok or dispatched ~= true then
 				Logger.error(LOG, "API test dispatch failed: %s", tostring(dispatched))
@@ -380,11 +387,11 @@ local function system1_entry_rows(ctx, api_remote, entry, busy, label)
 			if reset_prediction_identity(ctx.keymap, "delete System 1 API entry") ~= true then return false end
 			local my_generation = begin_mutation()
 			if not my_generation then return false end
-			local active_id = api_remote.get_active_entry_id() or ""
+			local active_id = api_remote.get_active_entry_id()
 			api_remote.set_entries(kept)
 			persist_entries("persist_api_entries(delete system1)", function(ok, reason, durable)
 				if not mutation_is_current(my_generation) then return end
-				finish_mutation(my_generation)
+				finish_mutation()
 				if durable ~= true then
 					api_remote.set_entries(previous_entries)
 					notify_persistence_failure("System 1 API entry deletion")
@@ -419,7 +426,7 @@ function M.build(ctx)
 	-- switches to the API backend before it runs one of them.
 	local collect = type(ctx.collect) == "table" and ctx.collect or nil
 	if state.llm_backend ~= "api" and not collect then
-		return nil, nil
+		return nil
 	end
 	if collect then
 		collect.entries, collect.select, collect.add = {}, {}, {}
@@ -427,7 +434,7 @@ function M.build(ctx)
 
 	local api_remote = llm_mod.api_remote
 	local entries    = (api_remote and api_remote.get_entries()) or {}
-	local active_id  = (api_remote and api_remote.get_active_entry_id()) or ""
+	local active_id  = api_remote and api_remote.get_active_entry_id()
 	local rows       = {}
 	local mutation_busy = _mutation_owner ~= nil
 	local names      = entry_names(api_remote, entries)
@@ -435,16 +442,12 @@ function M.build(ctx)
 	-- Retained provider choices must read the actual native owner, including
 	-- after each modal prompt. The menu-build pause snapshot is display data.
 	local function native_unpaused()
-		if type(ctx.is_paused) ~= "function" then return false end
-		local ok, current_paused = pcall(ctx.is_paused)
-		return ok and type(current_paused) == "boolean" and current_paused == false
+		return reads_unpaused(ctx.is_paused)
 	end
 	-- A key test contacts the provider: it waits for resume, through the real
 	-- pause the page hands over (EDD-1 keeps only configuration live).
 	local function runtime_unpaused()
-		if type(ctx.runtime_is_paused) ~= "function" then return false end
-		local ok, current_paused = pcall(ctx.runtime_is_paused)
-		return ok and current_paused == false
+		return reads_unpaused(ctx.runtime_is_paused)
 	end
 	local function add_commands_ready()
 		return native_unpaused() and state.llm_backend == "api" and _mutation_owner == nil
@@ -471,7 +474,7 @@ function M.build(ctx)
 					state.llm_model = tostring(e.model or "")
 					persist_entries("persist_api_entries(set_active)", function(ok, reason, durable)
 						if not mutation_is_current(my_generation) then return end
-						finish_mutation(my_generation)
+						finish_mutation()
 						if ok == true or durable == true then
 							if ok ~= true then
 								Logger.error(LOG, "Remote API selection committed with cleanup debt: %s",
@@ -521,25 +524,22 @@ function M.build(ctx)
 				disabled = (paused or mutation_busy) or nil,
 				action       = (not paused and not mutation_busy) and function()
 					if not add_commands_ready() then return false end
-					local function trim(s) return TextUtils.trim(tostring(s or "")) end
 					-- A secret is typed in a secure field and kept byte for byte, as Windows and Linux keep it
 					local function prompt_field(title_key, default_val, hint, secret)
-						if not add_commands_ready() then return false, nil end
 						local ok_label = i18n.get("button.ok")
-						local ok, ret_a, ret_b = pcall(dialog.text_prompt,
-							title_key, hint, default_val or "",
+						-- A dialog that raised names no button, which reads as a cancel
+						local _, ret_a, ret_b = pcall(dialog.text_prompt,
+							title_key, hint, default_val,
 							ok_label, i18n.get("button.cancel"), secret == true)
-						if not ok then return false, nil end
 						local picked_btn, picked_text
 						if ret_a == ok_label or ret_a == i18n.get("button.cancel") then
 							picked_btn, picked_text = ret_a, ret_b
 						else
 							picked_text, picked_btn = ret_a, ret_b
 						end
-						if picked_btn ~= ok_label then return false, nil end
-						if not add_commands_ready() then return false, nil end
-						if secret then return true, tostring(picked_text or "") end
-						return true, trim(picked_text)
+						if picked_btn ~= ok_label or not add_commands_ready() then return false end
+						local text = tostring(picked_text or "")
+						return true, secret and text or TextUtils.trim(text)
 					end
 
 					-- Use existing i18n keys for prompt hints so non-French users
@@ -582,7 +582,7 @@ function M.build(ctx)
 								"error")
 							return false
 						end
-						base_url = filled ~= "" and filled or p.base_url
+						base_url = filled
 					else
 						local base_url_ok
 						base_url_ok, base_url = prompt_field(
@@ -623,11 +623,11 @@ function M.build(ctx)
 					local new_entry = {
 						id       = id,
 						provider = pid,
-						base_url = (base_url ~= "" and base_url ~= p.base_url) and base_url or "",
+						base_url = base_url ~= p.base_url and base_url or "",
 						token    = token,
 						model    = (model ~= "" and model) or p.default_model,
 					}
-					local previous_active_id = api_remote.get_active_entry_id and api_remote.get_active_entry_id() or ""
+					local previous_active_id = api_remote.get_active_entry_id()
 					local previous_model = state.llm_model
 					local previous_entries = {}
 					local clone = {}
@@ -650,15 +650,15 @@ function M.build(ctx)
 					-- don't want to write a bad token into the Keychain. Persist only
 					-- on success; on failure, roll the in-memory state back.
 					if reset_prediction_identity(keymap, "stage remote API entry") ~= true then return false end
+					-- Readiness also proves that no other mutation holds the lease
 					if not add_commands_ready() then return false end
 					local my_add_gen = begin_mutation()
-					if not my_add_gen then return false end
 					api_remote.set_entries(clone)
 					api_remote.set_active_entry_id(id)
 					state.llm_model = new_entry.model
 					local function rollback_validation(kind, detail)
-						if not mutation_is_current(my_add_gen) then return false end
-						finish_mutation(my_add_gen)
+						if not mutation_is_current(my_add_gen) then return end
+						finish_mutation()
 						api_remote.set_entries(previous_entries)
 						api_remote.set_active_entry_id(previous_active_id)
 						state.llm_model = previous_model
@@ -677,7 +677,6 @@ function M.build(ctx)
 							notify_persistence_failure("Remote API validation")
 						end
 						pcall_log("update_menu(validation rollback)", update_menu)
-						return true
 					end
 
 					local validation_call_ok, validation_result = xpcall(function()
@@ -686,7 +685,7 @@ function M.build(ctx)
 							if not mutation_is_current(my_add_gen) then return end
 							persist_entries("persist_api_entries(add_entry_ok)", function(ok, reason, durable)
 								if not mutation_is_current(my_add_gen) then return end
-								finish_mutation(my_add_gen)
+								finish_mutation()
 								if ok == true or durable == true then
 									WarmupCtrl.warmup("api_add_entry")
 									pcall_log("update_menu(add committed)", update_menu)
@@ -710,13 +709,13 @@ function M.build(ctx)
 											Logger.error(LOG, "API test refused: shared test-request spec unavailable.")
 										else
 											Logger.info(LOG, "API test dispatched for '%s' (model %s).",
-												new_name, tostring(new_entry.model or ""))
+												new_name, new_entry.model)
 											api_remote.test_request(new_entry, spec,
 												function(reply, ms)
-													notify_probe_verdict(true, new_name, reply, ms, nil)
+													notify_probe_answer(new_name, reply, ms)
 												end,
 												function(_, detail)
-													notify_probe_verdict(false, new_name, "", 0, detail)
+													notify_probe_failure(new_name, detail)
 												end)
 										end
 									end
@@ -731,9 +730,9 @@ function M.build(ctx)
 						end,
 						function(_unreachable, status)
 							if status == 401 or status == 403 then
-								rollback_validation("key_refused", "HTTP " .. tostring(status))
+								rollback_validation("key_refused")
 							else
-								rollback_validation("unreachable", "HTTP " .. tostring(status))
+								rollback_validation("unreachable")
 							end
 						end,
 						function(reason)
@@ -764,7 +763,7 @@ function M.build(ctx)
 	local add_controls = ManifestMenu.template_rows("llm_api_add_provider_group", {}, {
 		llm_api_add_group_ready = function() return not paused and not mutation_busy end,
 	}, { api_add_entry = add_rows })
-	if not add_controls then return nil, nil end
+	if not add_controls then return nil end
 	for _, row in ipairs(add_controls) do
 		row.label = "➕ " .. row.label
 		table.insert(rows, row)
@@ -775,7 +774,7 @@ function M.build(ctx)
 	-- never dangling when no entry exists.
 	if #entries > 0 then
 		local separators = ManifestMenu.template_rows("llm_api_add_separator", {}, {}, {})
-		if not separators then return nil, nil end
+		if not separators then return nil end
 		for _, row in ipairs(separators) do table.insert(rows, row) end
 	end
 
@@ -783,7 +782,7 @@ function M.build(ctx)
 	-- The active entry is shared by the management rows below (Test,
 	-- Remove): resolve it once so the two cannot disagree mid-build.
 	local active_entry = api_remote and api_remote.get_active_entry() or nil
-	local active_label = active_entry and (names[active_entry.id] or "") or ""
+	local active_label = active_entry and names[active_entry.id]
 	local function active_commands_ready()
 		return native_unpaused() and _mutation_owner == nil and active_entry ~= nil
 			and api_remote.get_active_entry_id() == active_entry.id
@@ -839,11 +838,11 @@ function M.build(ctx)
 							if e.id == probed_id then still_there = true; break end
 						end
 						if not still_there then return end
-						notify_probe_verdict(true, probed_label, reply, ms, nil)
+						notify_probe_answer(probed_label, reply, ms)
 					end,
 					function(_reason, detail)
 						if api_remote.get_active_entry_id() ~= probed_id then return end
-						notify_probe_verdict(false, probed_label, "", 0, detail)
+						notify_probe_failure(probed_label, detail)
 					end)
 			end, debug.traceback)
 			if not call_ok or dispatched ~= true then
@@ -865,7 +864,6 @@ function M.build(ctx)
 	-- it: the destructive action stays last.
 	local remove_row = ManifestMenu.command_row("llm_api_active_commands", require("settings.engine.keys").COMMAND.API_REMOVE_ACTIVE, {
 		api_remove_active = function()
-			if _mutation_owner ~= nil then return false end
 			-- Confirm before destroying — the saved token is gone for good once
 			-- we delete it. Worth one extra click in a small menu.
 			local ok_c, choice = pcall(dialog.block_alert,
@@ -892,7 +890,7 @@ function M.build(ctx)
 			state.llm_model = next_active and tostring(next_active.model or "") or ""
 			persist_entries("persist_api_entries(delete)", function(ok, reason, durable)
 				if not mutation_is_current(my_generation) then return end
-				finish_mutation(my_generation)
+				finish_mutation()
 				if durable == true then
 					if next_active then WarmupCtrl.warmup("api_delete_entry") end
 					if ok ~= true then
@@ -944,7 +942,7 @@ function M.build(ctx)
 			end
 		end
 	end
-	if #system1_rows > 0 then
+	if next(system1_rows) then
 		local framed_rows = ManifestMenu.template_rows("llm_api_system1_frame", {}, {}, {
 			["llm_api_system1_rows"] = function() return system1_rows end,
 		})
@@ -970,9 +968,7 @@ end
 --- @return boolean started
 function M.clear_active_entry(ctx)
 	local state, keymap, update_menu = ctx.state, ctx.keymap, ctx.update_menu
-	if type(ctx.is_paused) ~= "function" then return false end
-	local ok_pause, paused = pcall(ctx.is_paused)
-	if not ok_pause or paused ~= false or _mutation_owner ~= nil then return false end
+	if not reads_unpaused(ctx.is_paused) or _mutation_owner ~= nil then return false end
 	local api_remote = llm_mod.api_remote
 	if not api_remote or type(api_remote.set_active_entry_id) ~= "function" then return false end
 	if reset_prediction_identity(keymap, "select No Model") ~= true then return false end
@@ -984,7 +980,7 @@ function M.clear_active_entry(ctx)
 	state.llm_model = ""
 	persist_entries("persist_api_entries(clear_active)", function(persisted, reason, durable)
 		if not mutation_is_current(my_generation) then return end
-		finish_mutation(my_generation)
+		finish_mutation()
 		if persisted == true or durable == true then
 			if persisted ~= true then
 				Logger.error(LOG, "No Model selection committed with cleanup debt: %s", tostring(reason))
@@ -1016,9 +1012,7 @@ function M.set_entry_model(ctx, entry_id, model)
 		Logger.warn(LOG, "API entry model change refused: the model id is empty.")
 		return false
 	end
-	if type(ctx.is_paused) ~= "function" then return false end
-	local ok_pause, paused = pcall(ctx.is_paused)
-	if not ok_pause or paused ~= false or _mutation_owner ~= nil then return false end
+	if not reads_unpaused(ctx.is_paused) or _mutation_owner ~= nil then return false end
 	local api_remote = llm_mod.api_remote
 	local previous_entries = api_remote.get_entries() or {}
 	local changed, found = {}, false
@@ -1048,7 +1042,7 @@ function M.set_entry_model(ctx, entry_id, model)
 	Logger.info(LOG, "API entry model change staged (entry=%s, model=%s).", tostring(entry_id), model)
 	persist_entries("persist_api_entries(set_model)", function(persisted, reason, durable)
 		if not mutation_is_current(my_generation) then return end
-		finish_mutation(my_generation)
+		finish_mutation()
 		if persisted == true or durable == true then
 			if persisted ~= true then
 				Logger.error(LOG, "Remote API model change committed with cleanup debt: %s", tostring(reason))
@@ -1079,9 +1073,7 @@ function M.set_entry_token(ctx, entry_id, token)
 		Logger.warn(LOG, "API entry key change refused: the key is empty.")
 		return false
 	end
-	if type(ctx.is_paused) ~= "function" then return false end
-	local ok_pause, paused = pcall(ctx.is_paused)
-	if not ok_pause or paused ~= false or _mutation_owner ~= nil then return false end
+	if not reads_unpaused(ctx.is_paused) or _mutation_owner ~= nil then return false end
 	local api_remote = llm_mod.api_remote
 	local previous_entries = api_remote.get_entries() or {}
 	local changed, found = {}, false
@@ -1101,12 +1093,11 @@ function M.set_entry_token(ctx, entry_id, token)
 		return false
 	end
 	local my_generation = begin_mutation()
-	if not my_generation then return false end
 	api_remote.set_entries(changed)
 	Logger.info(LOG, "API entry key change staged (entry=%s).", tostring(entry_id))
 	persist_entries("persist_api_entries(set_token)", function(persisted, reason, durable)
 		if not mutation_is_current(my_generation) then return end
-		finish_mutation(my_generation)
+		finish_mutation()
 		if persisted == true or durable == true then
 			if persisted ~= true then
 				Logger.error(LOG, "Remote API key change committed with cleanup debt: %s", tostring(reason))
@@ -1143,11 +1134,8 @@ function M.apply_local_server(ctx, server_id, fields, on_done, admission)
 		if type(on_done) == "function" then pcall_log("apply_local_server(on_done)", on_done, committed) end
 	end
 	local function admitted()
-		if type(ctx.is_paused) ~= "function" or ctx.paused == true then return false end
-		local ok, paused = pcall(ctx.is_paused)
-		if not ok or type(paused) ~= "boolean" or paused ~= false then return false end
+		if ctx.paused == true or not reads_unpaused(ctx.is_paused) then return false end
 		if admission ~= nil then
-			if type(admission) ~= "function" then return false end
 			local allowed, value = pcall(admission)
 			if not allowed or value ~= true then return false end
 		end
@@ -1215,7 +1203,7 @@ function M.apply_local_server(ctx, server_id, fields, on_done, admission)
 	local cleared_key = existing ~= nil and (existing.token or "") ~= "" and entry.token == ""
 	persist_entries("persist_api_entries(local server)", function(ok, reason, durable)
 		if not mutation_is_current(my_generation) then return end
-		finish_mutation(my_generation)
+		finish_mutation()
 		if api_remote.get_identity_generation() ~= staged_identity then
 			Logger.warn(LOG, "Local server entry completion discarded after its native identity changed.")
 			done(false)
