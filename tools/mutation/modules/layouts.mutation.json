@@ -1017,6 +1017,76 @@
 			"reason": "Both callers assign the answer to two locals (kind, kind_err), which Lua fills with nil when a value is missing; no caller counts the results."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if ai ~= bi then return ai > bi end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The comparison is only reached when the two components differ, where > and >= agree."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if not p then return out, false end",
+			"original": "out, false",
+			"replacement": "nil",
+			"reason": "The only reader of a listing that failed looks at its second value, which is false or missing alike."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if completed ~= true then return {}, false end",
+			"original": "{}, false",
+			"replacement": "nil",
+			"reason": "The only reader of a listing that failed looks at its second value, which is false or missing alike."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if type(dir) ~= \"string\" or dir == \"\" then return out, false end",
+			"original": "out, false",
+			"replacement": "nil",
+			"reason": "Every reader of a refused search looks at its second value only, or walks an empty list."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if status == \"error\" then error(\"directory classification refused\") end",
+			"original": "\"directory classification refused\"",
+			"replacement": "\"\"",
+			"reason": "The error only ends the read inside its own pcall, which drops the message."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
+			"source": "if not resources_listed then error(\"resource enumeration refused\") end",
+			"original": "\"resource enumeration refused\"",
+			"replacement": "\"\"",
+			"reason": "The error only ends the read inside its own pcall, which drops the message."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/registry.lua",
+			"source": "shipped_noun = \"app\",",
+			"original": "\"app\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/registry.lua",
+			"source": "and NetworkFailure.report(network_contract, result.failure_receipt, Logger, LOG, \"registry\") or nil)",
+			"original": "\"registry\"",
+			"replacement": "\"\"",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/registry.lua",
+			"source": "RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, false, network_kind)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/registry.lua",
+			"source": "local problem = outcome.error or { detail = \"no registry index\" }",
+			"original": "\"no registry index\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: a refresh outcome without an index always carries its error table, so this fallback is never read."
+		},
+		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/catalogue.lua",
 			"source": "if key ~= \"schema_version\" and key ~= \"layouts\" then root_members[key] = copy_json_value(value) end",
 			"original": "\"schema_version\"",
