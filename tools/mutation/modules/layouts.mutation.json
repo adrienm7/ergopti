@@ -954,6 +954,13 @@
 			"reason": "At exactly 600 characters text:sub(-600) returns the whole text, the same as not cutting."
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/engine/xkb_keymap.lua",
+			"source": "while i <= #text do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The closing quote of a text ending on it is read again by the caller, which then steps past the end: the text is over either way."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/ui/emulation_picker.lua",
 			"source": "local window = SessionWindow.new({ app_id = Session.APP_ID, name = \"emulation picker\", receive = \"receiveEmulationPicker\" })",
 			"original": "\"emulation picker\"",

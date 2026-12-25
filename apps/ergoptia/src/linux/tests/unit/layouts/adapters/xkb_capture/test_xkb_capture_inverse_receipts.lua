@@ -114,6 +114,15 @@ local function desktop_currency()
 		end
 	end)
 
+	helpers.it("reads nothing for a receipt whose state was reset", function()
+		with_receipt(function(capture, state, _, receipt)
+			capture.reset_state()
+			state.calls = {}
+			helpers.assert_eq(capture.inverse_current(receipt), false)
+			helpers.assert_eq(state.calls, {}, "the desktop's next answer is its successor's")
+		end)
+	end)
+
 	helpers.it("ends when the capture itself moved to another group", function()
 		with_receipt(function(capture, state, _, receipt)
 			state.capture_group = 1
