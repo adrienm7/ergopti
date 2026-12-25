@@ -1408,6 +1408,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_finish_payload.ahk
 #Include unit/onboarding/test_answers.ahk
 #Include unit/onboarding/test_answers_rules.ahk
+#Include unit/onboarding/test_gesture_worker_outcomes.ahk
 #Include unit/onboarding/test_metrics_path.ahk
 #Include unit/onboarding/test_import_request.ahk
 #Include unit/hotstrings/test_import_detection.ahk
