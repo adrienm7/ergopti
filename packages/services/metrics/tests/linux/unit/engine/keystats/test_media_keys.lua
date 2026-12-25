@@ -175,3 +175,4 @@ require("tests.lua.metrics.media_rules_contract").register(helpers, { catalogue 
 	handle:close()
 	return require("core.text.engine.json").decode(text)
 end })
+require("tests.lua.metrics.media_sql_contract").register(helpers)
