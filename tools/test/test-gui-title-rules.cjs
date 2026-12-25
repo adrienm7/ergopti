@@ -216,6 +216,8 @@ function assignments() {
 			['obj[T := "Ergopti x"\nGui_Create(o, T)', lost],
 
 			['T := "Ergopti x"\nfunction f()\nGui_Create(o, T)', lost],
+			['T := "Ergopti x"\n{\nGui_Create(o, T)', lost],
+			['T := "Ergopti x"\n}\nGui_Create(o, T)', lost],
 			['T := "{"\nU := "Ergopti x"\nGui_Create(o, U)', flagged(3)],
 			// Inside an expression: a bare name is followed, a member, a call or a table is not.
 			['T := "Ergopti x"\nGui_Create(o, "" T)', flagged(2)],
