@@ -2889,6 +2889,19 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/test_painted_font_family.ahk
 #Include unit/core/ui/windows/test_spotlight_drawn_pixels.ahk
 #Include unit/core/ui/windows/test_window_cycle_bounds.ahk
+#Include unit/ai/nav_event_owner/test_terminal_output_missing_guards.ahk
+#Include unit/apps/test_encryptor_empty_file.ahk
+#Include unit/core/crypto/test_random_integer_range.ahk
+#Include unit/core/fs/test_empty_byte_write.ahk
+#Include unit/core/fs/test_stream_read_byte_order_mark.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_programmable_hotstring_gate.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_quit_repeated_clicks.ahk
+#Include unit/core/network/adapters/test_final_line_feed_refusals.ahk
+#Include unit/core/network/adapters/test_pac_cache_settings_case.ahk
+#Include unit/core/text/toml/read_write_rules/test_malformed_paths_file.ahk
+#Include unit/core/text/toml/test_lone_quote_scalar.ahk
+#Include unit/core/text/toml/test_replacement_case_twin.ahk
+#Include unit/core/text/toml/test_uppercase_key_escapes.ahk
 
 ; Watchdog: kill the process if RunTests() never returns (e.g. a corpus
 ; consumer blocks on a synchronous HTTP call, an InputHook with no timeout,
