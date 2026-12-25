@@ -331,6 +331,10 @@ function fakeDocument() {
 	const window = {};
 	const context = vm.createContext({
 		window,
+		// The probes are evaluated from their source text: under mutation testing
+		// that text calls the instrumentation's helpers, which this gives them.
+		stryMutAct_9fa48: (...ids) => ids.includes(process.env.__STRYKER_ACTIVE_MUTANT__),
+		stryCov_9fa48: () => true,
 		NodeFilter: { SHOW_TEXT: 4 },
 		performance: { now: () => 77 },
 		PerformanceObserver: class {
