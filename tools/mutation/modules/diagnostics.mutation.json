@@ -2265,6 +2265,48 @@
 			"original": "\"./\"",
 			"replacement": "\"\"",
 			"reason": "The module's source always holds a folder, so the fallback is never taken."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/configuration.lua",
+			"source": "if type(key) ~= \"number\" then return false end",
+			"original": "type(key) ~= \"number\"",
+			"replacement": "false",
+			"reason": "only string-keyed or mixed tables take this branch, and no row is produced for them either way: a string-keyed table has a length of 0 and is dropped later"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/configuration.lua",
+			"source": "if not is_list(value) or not is_list(default) or #value ~= #default then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "only string-keyed or mixed tables take this branch, and no row is produced for them either way: a string-keyed table has a length of 0 and is dropped later"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/crash_report.lua",
+			"source": "if a.stem ~= b.stem then return a.stem < b.stem end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the comparison only runs for two different stems, where < and <= agree"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/issue_report.lua",
+			"source": "return count > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the only caller handles an empty table before asking, so the count is never 0"
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/runtime_log.lua",
+			"source": "suppressed[name] = (suppressed[name] or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a source with an earlier line always holds a count, set to 0 with that line, so the fallback is never read"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/keycodes/key_names.lua",
+			"source": "if type(template) ~= \"string\" or not template:find(\"{1}\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "{1} has no Lua pattern magic, so plain and pattern search find the same text"
 		}
 	]
 }
