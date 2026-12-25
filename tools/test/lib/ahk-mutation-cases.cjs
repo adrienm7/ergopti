@@ -18,6 +18,8 @@ const path = require('node:path');
 const { judging, openMutants, readSteps, refusedLine } = require('../../mutation/ahk-batch.cjs');
 const {
 	instrument,
+	isOf,
+	listDigest,
 	readLogs,
 	readReached,
 	recording,
@@ -117,6 +119,20 @@ function checkCoverage() {
 		},
 		'the coverage kept of a source names its own functions only'
 	);
+	const tests = [
+		{ test: 'a', ms: 1 },
+		{ test: 'b', ms: 2 }
+	];
+	const kept = { reached: [[1, [0]]], loading: [], of: listDigest(tests) };
+	assert.ok(
+		isOf(kept, [
+			{ test: 'a', ms: 5 },
+			{ test: 'b', ms: 9 }
+		]),
+		'the time is no matter'
+	);
+	assert.ok(!isOf(kept, tests.slice(0, 1)), 'fewer tests: the numbers name other ones');
+	assert.ok(!isOf(undefined, tests));
 	const logs = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-logs-'));
 	try {
 		assert.deepEqual(
