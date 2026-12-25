@@ -97,7 +97,6 @@ local function new_handler(spec)
 		local native_current = manager and manager.page_current
 		local function page_current()
 			if epoch == nil then return true end
-			if type(native_current) ~= "function" or manager.page_current ~= native_current then return false end
 			local called, current = pcall(native_current, spec.app_name, epoch)
 			return called and current == true and manager.page_current == native_current
 		end
@@ -122,8 +121,8 @@ local function new_handler(spec)
 				return false
 			end
 		end
-		-- Keep global install/refresh work running, but revoke its retired page callback
-		-- before the shared controller can read a snapshot or publish an old result.
+		-- Keep a global refresh running, but revoke its retired page callback before the
+		-- shared controller can read a snapshot or publish an old result.
 		local owned_registry = { snapshot = registry.snapshot }
 		owned_registry.refresh = live(function(done) return registry.refresh(live(done)) end)
 		-- « Install for all users » (install_system) is a layout operation too: the
@@ -137,7 +136,10 @@ local function new_handler(spec)
 					return operation(id, function(...)
 						if settled then return end
 						settled = true
-						if current() then return done(...) end
+						-- The change itself reaches the emulation and the extensions even once
+						-- the page is gone; push() then answers no one.
+						done(...)
+						if current() then return end
 						-- A replacement explicitly observes global busy state on ready.
 						-- Publish its fresh snapshot, never this retired operation's result.
 						local successor = _controller_owner
@@ -146,19 +148,13 @@ local function new_handler(spec)
 				end)
 			end
 		end
-		-- The composer's and the layout editor's operations take their callback last.
+		-- The end of these reaches the shared rules even once the page is gone: a saved
+		-- composition reloads the emulation that types it, while push() answers no one.
 		for _, method in ipairs({ "composer_open", "composer_save", "composer_emulate", "source_open",
 			"source_save", "source_export", "studio_list", "studio_save", "studio_remove", "studio_corpus",
 			"studio_profile_load", "studio_profile_save", "studio_workspace_load", "studio_workspace_save",
 			"source_export_step", "studio_setup_stub" }) do
-			local operation = registry[method]
-			if type(operation) == "function" then
-				owned_registry[method] = live(function(...)
-					local args = { ... }
-					args[#args] = live(args[#args])
-					return operation((table.unpack or unpack)(args))
-				end)
-			end
+			if type(registry[method]) == "function" then owned_registry[method] = live(registry[method]) end
 		end
 		local shell = dependency(state, "shell", "core.process.adapters.shell_runner")
 		local i18n = dependency(state, "i18n", "core.i18n.engine.i18n")
@@ -173,7 +169,8 @@ local function new_handler(spec)
 		-- A changed layout reloads the emulation whether or not « Emulate without
 		-- installing » is offered.
 		local layout_emulation = dependency(state, "layout_emulation", "layouts.engine.registry.emulation")
-		local emulation = preferences and capability(state, "layout_emulation", "layouts.engine.registry.emulation", "reload_if_started")
+		local emulation = preferences and layout_emulation and type(layout_emulation.reload_if_started) == "function"
+			and layout_emulation or nil
 		local run_script = live(function(text)
 			local ran, accepted = pcall(manager.eval_js, spec.app_name, text)
 			return ran and accepted == true
@@ -182,7 +179,7 @@ local function new_handler(spec)
 			local ok, encoded = pcall(Json.encode, payload)
 			if not ok or type(encoded) ~= "string" then
 				Logger.error(LOG, "The layout manager %s payload could not be pushed.", function_name)
-				return false
+				return
 			end
 			return run_script("if(window." .. function_name .. ") window." .. function_name .. "(" .. encoded .. ")")
 		end
