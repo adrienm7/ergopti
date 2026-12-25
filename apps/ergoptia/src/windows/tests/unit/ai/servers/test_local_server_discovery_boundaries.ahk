@@ -378,3 +378,53 @@ _LSDB_Superseded() {
 	AssertEqual("first a|probe z", Fixture.Trace())
 }
 Test("local discovery: a superseded sweep stops dispatching and stays accepted", _LSDB_Superseded)
+
+; The answer of a sweep that ended meanwhile is dropped, whenever the sweep ended.
+_LSDB_Stale() {
+	Classify := LocalServerDiscoveryController.GetOwnPropDesc("Classify")
+	for Name, End in Map("a new generation", (Fixture) => Fixture.Controller.Invalidate(),
+			"the same answer read twice", (Fixture) => Fixture.Settles["a"].Call(_LSDB_Down())) {
+		Fixture := _LSDB_Fixture(["a"])
+		Fixture.Sweep("a"), Fixture.Trace()
+		LocalServerDiscoveryController.DefineProp("Classify", {Call: _LSDB_During.Bind(Classify, End, Fixture)})
+		Fixture.Settles["a"].Call(_LSDB_Up())
+		LocalServerDiscoveryController.DefineProp("Classify", Classify)
+		AssertEqual(A_Index == 1 ? "" : "clock|publish 1", Fixture.Trace(), Name)
+		if A_Index == 2
+			AssertEqual("down", Fixture.Controller.Result("a")["status"], "the first answer stands")
+	}
+}
+_LSDB_During(Classify, End, Fixture, Owner, Response) {
+	Owner.DefineProp("Classify", Classify)
+	End.Call(Fixture)
+	return Owner.Classify(Response)
+}
+Test("local discovery: an answer read across the end of its sweep is dropped", _LSDB_Stale)
+
+_LSDB_FinishedStale() {
+	Fixture := _LSDB_Fixture(["a"])
+	Fixture.Sweep("a"), Fixture.Trace()
+	Fixture.Controller._Finish(Map("generation", Fixture.Controller.Generation - 1, "fresh", Map(), "identified", Map()))
+	AssertEqual("", Fixture.Trace(), "an older sweep reads no clock and publishes nothing")
+	Seen := []
+	Fixture.Controller.DefineProp("_SettleNonCritical", {Call: (*) => Seen.Push(A_IsCritical)})
+	Previous := Critical("On")
+	try Fixture.Controller._Settle(0, 0)
+	finally {
+		Kept := A_IsCritical
+		Critical(Previous)
+	}
+	AssertEqual(0, Seen[1], "an answer is read by an interruptible thread")
+	AssertTrue(Kept, "and the caller's own state comes back")
+}
+Test("local discovery: an ended sweep publishes nothing", _LSDB_FinishedStale)
+
+_LSDB_Unpublished() {
+	Errors := []
+	Bare := LocalServerDiscoveryController(Map("order", ["a"], "clock", (*) => 1, "max_age", (*) => 1,
+		"on_error", (Kind, *) => Errors.Push(Kind)))
+	Bare.Sweep([Map("id", "a", "base_url", "u")], (Target, Settle, Ticket) => (Settle.Call(_LSDB_Down()), true))
+	AssertEqual("down", Bare.Result("a")["status"])
+	AssertEqual(0, Errors.Length, "no publication port is no fault")
+}
+Test("local discovery: a sweep without a publication port reports nothing", _LSDB_Unpublished)
