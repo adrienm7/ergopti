@@ -129,14 +129,23 @@ local function installation_cases()
 	end)
 
 	helpers.it("stages no extension over a copy the user edited", function()
-		Fixture.run({ installed = true }, function(registry, deps, mac)
-			serve(mac, { extension = { manifest = "demo/manifest.toml" } })
-			mac.files[COPY] = "edited"
-			local kept = Json.encode(mac.files)
-			local answer = call(registry.install, "demo", deps)
-			helpers.assert_eq(answer[1], false)
-			helpers.assert_eq(Json.encode(mac.files), kept)
-		end)
+		local manifest = "[meta]"
+		local function part(path, text)
+			return { file = "demo/" .. path, path = path, size = #text, sha256 = Fixture.digest(text) }
+		end
+		for _, edited in ipairs({ true, false }) do
+			Fixture.run({ installed = true }, function(registry, deps, mac)
+				serve(mac, { extension = { id = "demo", name = "Demo", sha256 = Fixture.digest("both"),
+					files = { part("manifest.toml", manifest), part("demo.keylayout", mac.text) } } })
+				mac.served["manifest.toml"] = manifest
+				if edited then mac.files[COPY] = "edited" end
+				local answer = call(registry.install, "demo", deps)
+				helpers.assert_eq({ answer[1], edited and answer[2] or nil }, { not edited, edited and "foreign_file" or nil })
+				local staged = 0
+				for path in pairs(mac.files) do if path:find("/extensions/", 1, true) then staged = staged + 1 end end
+				helpers.assert_eq(staged, edited and 0 or 2)
+			end)
+		end
 	end)
 end
 
@@ -229,6 +238,7 @@ local function unusable_cases()
 			local answer = call(function(done) return registry.add_source("demo", done) end, nil)
 			fails(answer, "add_source_failed", reason)
 			helpers.assert_eq({ answer.dispatched, type(reason) }, { false, "string" })
+			helpers.assert_eq(call(function(done) return registry.composer_save({}, done) end, nil)[3], reason)
 		end)
 		Fixture.run({ installed = true }, function(registry, deps, _, lines)
 			deps.confirm_source = function(_, _, done) done(false, nil, "unreadable"); return true end

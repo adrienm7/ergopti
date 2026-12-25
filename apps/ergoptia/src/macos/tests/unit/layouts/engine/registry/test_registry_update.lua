@@ -232,7 +232,7 @@ local function owner_cases()
 				local answer = update()
 				undo()
 				helpers.assert_eq({ answer[1], answer[2] }, { false, "write_failed" }, label)
-				helpers.assert_contains(answer[3], "rollback remains pending", label)
+				helpers.assert_eq(answer[3], "layout publication owner changed; conditional rollback remains pending", label)
 				helpers.assert_eq(files_of(mac), { NEW, before[2], before[3] }, label)
 				helpers.assert_eq(update()[1], true, label .. ": undone, then done again")
 			end, { scope = { [INVERSE] = module } })
@@ -276,11 +276,13 @@ local function rollback_cases()
 			["an unreadable file"] = function(_, deps) deps.unreadable = "error" end,
 			["a link"] = function(_, deps) deps.link = true end,
 			["no attributes"] = function(_, deps) deps.link = "none" end,
+			["a refused look"] = function(_, deps) deps.link = "error" end,
 			["a raise"] = function(_, deps) deps.unreadable = "raise" end,
 		}) do
 			with_installed(function(update, deps, mac)
 				local inspect, read = deps.inspect_file, deps.read_status
 				deps.inspect_file = function(path)
+					if path == COPY and deps.link == "error" then return { mode = "file" }, "error" end
 					if path == COPY and deps.link then return deps.link == true and { mode = "link" } or nil, "ok" end
 					return inspect(path)
 				end
@@ -292,7 +294,8 @@ local function rollback_cases()
 				refuse(deps, COPY, function() change(mac, deps); return false, "unknown outcome" end)
 				local answer = update()
 				helpers.assert_eq({ answer[1], answer[2] }, { false, "write_failed" }, label)
-				for _, part in ipairs({ "unknown outcome", LOCAL_COPY, COPY }) do helpers.assert_contains(answer[3], part, label) end
+				helpers.assert_eq(answer[3], "unknown outcome; publication was not confirmed at " .. COPY
+					.. "; inspect retained layout copies at " .. LOCAL_COPY .. " and " .. COPY, label)
 				helpers.assert_eq(mac.files[LOCAL_COPY], NEW, label .. ": the verified candidate is kept")
 			end)
 		end
