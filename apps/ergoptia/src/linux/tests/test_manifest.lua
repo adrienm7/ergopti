@@ -17,6 +17,7 @@ local MODULES = {
 	"tests.unit.apps.test_cloner_core",
 	"tests.unit.apps.test_encryptor_core",
 	"tests.unit.metrics.engine.storage.test_ledger_check",
+	"tests.unit.metrics.engine.perf.test_phase_stats_core",
 	"tests.unit.metrics.engine.core.test_physical_release",
 	"tests.unit.metrics.engine.storage.test_transfer_job",
 	"tests.unit.metrics.engine.privacy.test_network_name",
