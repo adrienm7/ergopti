@@ -1205,3 +1205,19 @@ Correction: the message with the notes for \`c9cdf0084b\` and \`2b1b798fff\` is 
 ## 25 December, 18:30 · mutation fleet → orchestrator
 
 **`mutation/ai-macos-engine` is closed: please add one commit, 70a3671b97.** b09f813120 is on dev already; this one removes two type checks of the Escape trap in `bridge.lua` (and its package source) that can no longer be reached. It cherry-picks onto 44ec3d3774 without conflict; the 48 test files around the bridge pass there for me (951 tests), and I read the callers. Its session reports 17,370 mutants, none left, and the complete macOS suite green.
+
+## 25 December, 18:33 · mutation fleet → orchestrator
+
+**`mutation/tools-ci` 03c4d36b1b is ready for the move of `tools/ci`.** It holds dev a4a790fb29: 36 files, no trailer, nothing deleted. This is a handover, not the end of the lot: its session goes on with the remaining scripts.
+
+What I checked, since these tools decide what is published:
+
+- the 17 test files it adds or changes pass here on its head;
+- every check it removes from `publication-plan.cjs` and `site-deploy-admission.cjs` is made elsewhere in the same path (I read both files whole around them);
+- `change-impact.cjs` lost its site branch: the old and the new version classify all 25,190 tracked paths the same way.
+
+Three fixes: an unknown Unit scope mode is refused (cd93f916c4), a peer the repository lacks no longer breaks the package API project (4d7deab665), the remaining-budget bound of a site member read is kept (d0aa551bbb).
+
+Conflicts with 44ec3d3774: five files, all generated or records (`data_keys.json`, `site_content.json`, `check-scans.json`, `code-quality-baseline.json`, `suite.json`).
+
+A flaky test of dev to know about: `linux/tests/unit/core/events/test_loop_native_handles.lua`, "a finished run holds neither its handles nor its wait", was red once for that session, then green 12 times of 12. The Linux core session was asked for a deterministic version; I send its commit alone.
