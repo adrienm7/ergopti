@@ -215,15 +215,16 @@ Test("legacy paths.toml: a rewritten file keeps the folders moved", _LFU_Written
 ; =============================
 ; =============================
 
-; The log lines LegacyFolderLogReport adds for Report, one string.
+; The log lines LegacyFolderLogReport adds for Report, one string. A sink, not
+; the ring: once the ring is full its length no longer grows.
 _LFU_Logged(Report) {
-	Before := LoggerRingBufferSnapshot().Length
-	LegacyFolderLogReport(Report)
-	Lines := LoggerRingBufferSnapshot()
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	try LegacyFolderLogReport(Report)
+	finally LoggerClearTestSink()
 	Text := ""
 	for Line in Lines
-		if (A_Index > Before)
-			Text .= Line . "`n"
+		Text .= Line . "`n"
 	return Text
 }
 

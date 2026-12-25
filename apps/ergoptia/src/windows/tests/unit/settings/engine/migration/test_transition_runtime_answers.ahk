@@ -176,13 +176,16 @@ Test("transition runtime: only a restored old state lets the caller release the 
 	_TRA_FailedResolutionKeepsAdmissionClosed)
 
 _TRA_FailureIsLoggedAndAnsweredFalse() {
-	Before := LoggerRingBufferSnapshot().Length
-	AssertEqual(0, ConfigTransitionLogFailure("TRA", Map("status", "retry", "kind", "busy", "detail", "why-text")))
-	ConfigTransitionLogFailure("TRA", "junk")
+	; A sink, not the ring: once the ring is full its length no longer grows.
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	try {
+		AssertEqual(0, ConfigTransitionLogFailure("TRA", Map("status", "retry", "kind", "busy", "detail", "why-text")))
+		ConfigTransitionLogFailure("TRA", "junk")
+	} finally LoggerClearTestSink()
 	Text := ""
-	for Line in LoggerRingBufferSnapshot()
-		if (A_Index > Before)
-			Text .= Line . "`n"
+	for Line in Lines
+		Text .= Line . "`n"
 	AssertContains(Text, "Configuration transition failed (retry/busy): why-text")
 	AssertContains(Text, "Configuration transition failed (malformed/malformed_result): ")
 }
