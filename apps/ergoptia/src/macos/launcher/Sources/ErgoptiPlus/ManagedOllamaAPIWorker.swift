@@ -88,15 +88,16 @@ struct ManagedOllamaRequest {
 	}
 }
 
-private enum ManagedOllamaFailure: Error { case admission, protocolError, timeout, cancelled, io, output }
-private final class ManagedOllamaCancellation: @unchecked Sendable {
+enum ManagedOllamaFailure: Error { case admission, protocolError, timeout, cancelled, io, output }
+final class ManagedOllamaCancellation: @unchecked Sendable {
 	private let lock = NSLock()
 	private var value = false
 	func set() { lock.lock(); value = true; lock.unlock() }
 	var cancelled: Bool { lock.lock(); defer { lock.unlock() }; return value }
 }
-private final class ManagedOllamaConnection {
-	let descriptor: Int32
+/// One local TCP connection, and the stream its answer is framed on.
+final class ManagedOllamaConnection {
+	let descriptor: Int32, output: Int32
 	let deadline: TimeInterval?
 	let idleMilliseconds: Int
 	var lastProgress: TimeInterval
@@ -104,8 +105,8 @@ private final class ManagedOllamaConnection {
 	let cancellation: ManagedOllamaCancellation
 	var buffered = Data()
 	var closed = false
-	init(_ descriptor: Int32, deadline: TimeInterval?, idleMilliseconds: Int, lastProgress: TimeInterval, parent: pid_t, cancellation: ManagedOllamaCancellation) {
-		self.descriptor = descriptor; self.deadline = deadline; self.idleMilliseconds = idleMilliseconds
+	init(_ descriptor: Int32, output: Int32 = STDOUT_FILENO, deadline: TimeInterval?, idleMilliseconds: Int, lastProgress: TimeInterval, parent: pid_t, cancellation: ManagedOllamaCancellation) {
+		self.descriptor = descriptor; self.output = output; self.deadline = deadline; self.idleMilliseconds = idleMilliseconds
 		self.lastProgress = lastProgress; self.parent = parent; self.cancellation = cancellation
 	}
 	func remaining() throws -> UInt32 {
@@ -172,7 +173,7 @@ private final class ManagedOllamaConnection {
 	}
 	func frame(_ tag: UInt8, bytes: Data) throws {
 		guard let frame = ManagedHTTPFrame.encode(tag: tag, bytes: bytes) else { throw ManagedOllamaFailure.protocolError }
-		try send(frame, fd: STDOUT_FILENO)
+		try send(frame, fd: output)
 	}
 	func json(_ tag: UInt8, _ fields: [String: Any]) throws {
 		try frame(tag, bytes: JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys]))
@@ -184,7 +185,7 @@ private final class ManagedOllamaConnection {
 		guard closed, let frame = ManagedHTTPFrame.encode(tag: 67, bytes: bytes), frame.count <= 512 else {
 			throw ManagedOllamaFailure.output
 		}
-		let written = frame.withUnsafeBytes { Darwin.write(STDOUT_FILENO, $0.baseAddress!, frame.count) }
+		let written = frame.withUnsafeBytes { Darwin.write(output, $0.baseAddress!, frame.count) }
 		guard written == frame.count else { throw ManagedOllamaFailure.output }
 	}
 	func close() -> Bool {
@@ -349,7 +350,7 @@ enum ManagedOllamaAPIWorker {
 		try? connection.terminal(terminal)
 		return failure == "deadline" ? 124 : (failure == "cancelled" ? 130 : 74)
 	}
-	private static func perform(_ request: ManagedOllamaRequest, connection: ManagedOllamaConnection) throws {
+	static func perform(_ request: ManagedOllamaRequest, connection: ManagedOllamaConnection) throws {
 		guard let method = request.method, let path = request.path else { throw ManagedOllamaFailure.protocolError }
 		var header = "\(method) \(path) HTTP/1.1\r\nHost: 127.0.0.1:\(request.port)\r\nConnection: close\r\nAccept-Encoding: identity\r\nContent-Type: application/json\r\nContent-Length: \(request.body.count)\r\n"
 		for (name, value) in request.headers { header += name + ": " + value + "\r\n" }
