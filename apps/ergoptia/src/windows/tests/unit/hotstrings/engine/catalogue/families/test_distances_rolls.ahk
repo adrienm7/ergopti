@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_distances_rolls.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/families/test_distances_rolls.ahk
 
 ; ==============================================================================
 ; MODULE: Distance Reduction, Same-Finger and Roll Hotstrings
@@ -10,8 +10,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../hotstrings/engine/catalogue/helpers.ahk
-#Include ../../../../../hotstrings/engine/catalogue/distances.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/helpers.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/distances.ahk
 
 ; A delay no section has by itself, so a rule reading another section shows.
 global _DRT_USER_DELAY := 1.25

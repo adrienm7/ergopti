@@ -211,7 +211,7 @@ _HWL_Sections(Text, Entry := 0) {
 _HWL_SectionTitles() {
 	AssertEqual("", _HWL_Sections("# nothing`n"))
 	AssertEqual("two=two;one=one;", _HWL_Sections('[[Two]]`r`n  "a" = "b"`r`n[[one]]`n[[two]]`n'), "in the order of the file, once each")
-	AssertEqual('one=One;two=Second "q";three=Third;four=four;five=five;description=Named so;', _HWL_Sections('
+	Listed := '
 	(
 		sections_order = ["five"]
 		five = "before any header"
@@ -237,7 +237,8 @@ _HWL_SectionTitles() {
 		[[four]]
 		[[five]]
 		[[description]]
-	)'))
+	)'
+	AssertEqual('one=One;two=Second "q";three=Third;four=four;five=five;description=Named so;', _HWL_Sections(Listed))
 }
 Test("hotstring window lists: a section shows its description, never a hotstring's text (hotstring-window-lists)", _HWL_SectionTitles)
 

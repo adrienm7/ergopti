@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_registration_order.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/families/test_registration_order.ahk
 
 ; ==============================================================================
 ; MODULE: Text Expansion and Full Registration
@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../hotstrings/hotstrings.ahk
+#Include ../../../../../../hotstrings/hotstrings.ahk
 
 global _TRO_INFO := Map("bic", "BICXFRPP", "credit_card", "4970 0000", "iban", "FR76 3000 6000 01",
 	"social_security_number", "2 90 01 75 001 001 01", "phone_number", "0712345678",

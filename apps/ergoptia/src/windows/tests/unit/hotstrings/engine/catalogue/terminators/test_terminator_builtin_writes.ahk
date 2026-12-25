@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_terminator_builtin_writes.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/terminators/test_terminator_builtin_writes.ahk
 
 ; ==============================================================================
 ; MODULE: Writes of the Shipped Delimiters

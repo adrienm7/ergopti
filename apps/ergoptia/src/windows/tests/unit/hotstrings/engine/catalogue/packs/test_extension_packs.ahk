@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_extension_packs.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/packs/test_extension_packs.ahk
 
 ; ==============================================================================
 ; MODULE: Extension Pack Discovery and Switches
@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../hotstrings/engine/catalogue/extension_packs.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/extension_packs.ahk
 
 
 

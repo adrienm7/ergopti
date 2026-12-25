@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_masks_and_glyphs.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/families/test_masks_and_glyphs.ahk
 
 ; ==============================================================================
 ; MODULE: Hidden Personal Values and Category Symbols
@@ -9,8 +9,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../hotstrings/engine/catalogue/personal_info_mask.ahk
-#Include ../../../../../hotstrings/engine/catalogue/category_glyph.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/personal_info_mask.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/category_glyph.ahk
 
 
 

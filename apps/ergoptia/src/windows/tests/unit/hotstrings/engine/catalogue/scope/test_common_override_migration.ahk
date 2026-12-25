@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/catalogue/test_common_override_migration.ahk
+﻿; tests/unit/hotstrings/engine/catalogue/scope/test_common_override_migration.ahk
 
 ; ==============================================================================
 ; MODULE: Common Autocorrection Settings Migration
@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../../hotstrings/engine/catalogue/common_autocorrection_migration.ahk
+#Include ../../../../../../hotstrings/engine/catalogue/common_autocorrection_migration.ahk
 
 
 
@@ -90,7 +90,7 @@ _COM_PlanRefusals() {
 	AssertContains(Plan("", [_COM_Operations()[1], Map("op", "nothing")]), "common override operation 2",
 		"the refusal names the wrong step")
 	Assert(Plan('["autocorrection"."caps"]`ndelay = 0.3`n') != "", "a quoted table cannot be moved safely")
-	Assert(Plan('[autocorrection.caps]`ndelay = """`n0.3`n"""`n') != "", "nor a value on several lines")
+	Assert(Plan("[autocorrection.caps]`ndelay = '''`n0.3`n'''`n") != "", "nor a value on several lines")
 }
 Test("common override migration: a choice it cannot move surely is refused (common-override-migration)", _COM_PlanRefusals)
 
