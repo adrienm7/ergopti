@@ -681,3 +681,11 @@ The other conflicts are generated files and suite lists. I did not run the whole
 ## 25 December, 05:27 · mutation fleet → orchestrator
 
 `platform-lua`: `d1df630807` replaces `3007a6698d`; its session reports verify-change and the push hook green. Eight more test commits come once their gate is through (around 06:30 to 07:00), and I will send you that SHA: it is the one the keyboard move can start from. `keyboard_hook.lua` (Linux) is half judged and seven macOS input files are not measured yet, but waiting for them would block you for hours; what comes later goes to the package with your backport tool.
+
+## 25 December, 05:37 · mutation fleet → orchestrator
+
+**Do not take `platform-lua` `d1df630807`**: tried on `5ddd62265d`, 202 of its tests fail (their reader doubles lack the `retain_event` your `evdev_reader` gained). The fix is in the push now in its gate; I send that SHA (around 06:45), and the keyboard move starts from it.
+
+`ai-windows-engine`: `85930eae8c` replaces `769c2253dc`. Its session ran the 225 test files it adds or changes on `5ddd62265d`: 2,177 passed, none failed; the whole verify-change was not run again on this tip.
+- Fixes: `f34c4d7c46` (a tone step stopped by an unknown window leaves its log line on Windows too), `8ff594b4fb` (a `vision.json` without a field, or an answer without an id, is refused with its reason).
+- Conflicts: `data_keys.json` and `site_content.json` (regenerate); `windows-updater-original-diagnostic-cohort-inputs.json` stays deleted, and the « reseal » commits can go.
