@@ -9,31 +9,11 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
+local with_dialog = require("tests.support.core.ui.blocking_dialog")
 local Prompt = h.load_module("core.ui.ui.text_prompt")
 local Shell = require("core.process.adapters.shell_runner")
-local Modal = require("core.ui.ui.modal")
-local NativeDialog = require("core.ui.ui.native_dialog")
-local Logger = require("core.logger.engine.shim")
 local Errors = require("diagnostics.engine.adapter_errors")
 local WindowTitles = require("core.ui.engine.window_titles")
-
---- Runs a case with the shell, the keyboard hand-over and the log recorded.
---- @param answer table What the checked command answers.
---- @param body function Receives { commands, releases, errors }.
-local function with_dialog(answer, body)
-	local world = { commands = {}, releases = 0, errors = 0 }
-	local held = { Shell.exec_checked, Modal.run, NativeDialog.command, Logger.error }
-	Shell.exec_checked = function(command)
-		world.commands[#world.commands + 1] = command
-		return answer[1], answer[2], answer[3], answer[4], answer[5]
-	end
-	Modal.run = function(fn) world.releases = world.releases + 1; return fn() end
-	NativeDialog.command = function() return "HOST" end
-	Logger.error = function() world.errors = world.errors + 1 end
-	local ok, failure = pcall(body, world)
-	Shell.exec_checked, Modal.run, NativeDialog.command, Logger.error = held[1], held[2], held[3], held[4]
-	if not ok then error(failure, 0) end
-end
 
 local function title(text) return Shell.quote(WindowTitles.compose(text)) end
 

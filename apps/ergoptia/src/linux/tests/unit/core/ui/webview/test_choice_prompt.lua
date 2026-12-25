@@ -8,39 +8,13 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
+local with_dialog = require("tests.support.core.ui.blocking_dialog")
 local Prompt = h.load_module("core.ui.ui.choice_prompt")
 local Shell = require("core.process.adapters.shell_runner")
-local Modal = require("core.ui.ui.modal")
-local NativeDialog = require("core.ui.ui.native_dialog")
-local Logger = require("core.logger.engine.shim")
 local Errors = require("diagnostics.engine.adapter_errors")
 local WindowTitles = require("core.ui.engine.window_titles")
 
 local CHOICES = { { value = "a", label = "Alpha" }, { value = "b", label = "Beta" }, { value = "c", label = "It's" } }
-
---- Runs a case over a scripted dialog.
---- @param answer table What the checked shell returns: { ok, output, message, reason, status }.
---- @param body function Receives the world.
-local function with_dialog(answer, body)
-	local world = { commands = {}, errors = 0, in_modal = false }
-	local held = { Shell.exec_checked, Modal.run, NativeDialog.command, Logger.error }
-	Shell.exec_checked = function(command)
-		h.assert_true(world.in_modal, "the keyboard is released for the dialog")
-		world.commands[#world.commands + 1] = command
-		return answer[1], answer[2], answer[3], answer[4], answer[5]
-	end
-	Modal.run = function(fn)
-		world.in_modal = true
-		local results = { fn() }
-		world.in_modal = false
-		return (table.unpack or unpack)(results, 1, 5)
-	end
-	NativeDialog.command = function() return "HOST" end
-	Logger.error = function() world.errors = world.errors + 1 end
-	local ok, failure = pcall(body, world)
-	Shell.exec_checked, Modal.run, NativeDialog.command, Logger.error = held[1], held[2], held[3], held[4]
-	if not ok then error(failure, 0) end
-end
 
 h.describe("choice prompt", function()
 	h.it("lists the value in effect first, then the others in order", function()
