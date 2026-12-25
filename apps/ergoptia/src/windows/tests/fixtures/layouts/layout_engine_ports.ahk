@@ -47,7 +47,9 @@ SendNewResult(Text, Params*) {
 	global _News
 	_News.Push({ text: Text, args: Params, critical: A_IsCritical })
 }
-DllCall(Function, *) => Note("dll:" . Function)
+; The lock is recorded, not performed. The process id stays truthful: the
+; mutation tool names each child's coverage log with it, through this same name.
+DllCall(Function, *) => Function == "GetCurrentProcessId" ? ProcessExist() : Note("dll:" . Function)
 LoggerWarn(Module, Text, Params*) => Note("warn:" . Format(Text, Params*))
 LoggerInfo(Module, Text, Params*) => Note("info:" . Format(Text, Params*))
 LoggerDebug(Module, Text, Params*) => Note("debug:" . Format(Text, Params*))
