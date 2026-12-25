@@ -1541,9 +1541,9 @@ var LayoutSourceCompiler = (function () {
 		const internals = new Set(compiled.map(({ names }) => names.internal));
 		if (internals.size !== compiled.length)
 			fail('source_duplicate', 'exports.macos.ansi_internal_name');
-		const omitted = compiled[0].omitted.concat(
-			[...unread].map((path) => ({ path, reason: 'source_icon_missing' }))
-		);
+		const omitted = [...compiled[0].omitted];
+		const note = (path, reason) => omitted.push({ path, reason });
+		unread.forEach((path) => note(path, 'source_icon_missing'));
 		return {
 			files,
 			report: {
