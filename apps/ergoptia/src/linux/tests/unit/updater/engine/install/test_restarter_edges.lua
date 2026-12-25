@@ -11,6 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Restarter = require("updater.engine.restarter")
+local Await = require("tests.support.core.await")
 local Watch = require("tests.support.updater.watch_scenario")
 
 local quote, read, write = Watch.quote, Watch.read, Watch.write
@@ -103,15 +104,6 @@ helpers.describe("restart identity", function()
 	end)
 end)
 
---- Waits until path exists, at most two seconds.
-local function appears(path)
-	for _ = 1, 40 do
-		if read(path) then return true end
-		os.execute("sleep 0.05")
-	end
-	return false
-end
-
 local function alive(pid)
 	local ok = os.execute("kill -0 " .. pid .. " >/dev/null 2>&1")
 	return ok == true or ok == 0
@@ -124,7 +116,7 @@ local function stubborn(s, on_term)
 		'[ -n "$ERGOPTI_UPDATER_BOOT_READY" ] || exit 0',
 		"echo $$ > " .. quote(s.dir .. "/daemon.pid"),
 		"trap " .. quote(on_term) .. " TERM",
-		"n=0; while [ $n -lt 200 ]; do sleep 0.05; n=$((n + 1)); done", "" }, "\n"))
+		"n=0; while [ $n -lt 2400 ]; do sleep 0.05; n=$((n + 1)); done", "" }, "\n"))
 	assert(os.execute("chmod +x " .. quote(path)))
 	return path
 end
@@ -143,8 +135,9 @@ helpers.describe("updated daemon that does not start", function()
 		local s = scenario({})
 		watch("relay", s, { stubborn(s, "") })
 		local pid = assert(read(s.dir .. "/daemon.pid")):match("%d+")
-		os.execute("sleep 0.2")
-		helpers.assert_true(not alive(pid), "the daemon that did not start still runs")
+		local gone = Await.event(function() return not alive(pid) end)
+		if not gone then os.execute("kill -KILL " .. pid) end
+		helpers.assert_true(gone, "the daemon that did not start still runs")
 		cleanup(s)
 	end)
 
@@ -167,9 +160,7 @@ helpers.describe("update watcher inputs", function()
 		assert(os.execute("mkdir -p " .. quote(s.dir .. "/bin")))
 		write(s.dir .. "/bin/systemctl", "#!/bin/sh\n")
 		assert(os.execute("chmod +x " .. quote(s.dir .. "/bin/systemctl")))
-		local victim = s.dir .. "/victim.pid"
-		os.execute("sleep 20 >/dev/null 2>&1 & echo $! > " .. quote(victim))
-		local pid = assert(read(victim)):match("%d+")
+		local pid = Await.stand_in()
 		Watch.with_program("systemctl", s.dir .. "/bin/systemctl", function()
 			local original = Restarter.WATCH_SCRIPT
 			Restarter.WATCH_SCRIPT = original:gsub('%-gt %d+ %]; then failure', "-gt 5 ]; then failure")
@@ -180,7 +171,7 @@ helpers.describe("update watcher inputs", function()
 		end)
 		helpers.assert_eq(read(s.root .. "/marker"), "old")
 		helpers.assert_true(alive(pid), "a process the watcher never started was signalled")
-		os.execute("kill " .. pid)
+		Await.end_stand_in(pid)
 		cleanup(s)
 	end)
 
@@ -207,10 +198,7 @@ helpers.describe("update watcher inputs", function()
 			{ root = s.root, token = s.token, log = s.log })
 		Restarter.WATCH_SCRIPT = original
 		os.execute(command)
-		for _ = 1, 100 do
-			if select(2, (read(s.runs) or ""):gsub("\n", "")) >= 2 then break end
-			os.execute("sleep 0.05")
-		end
+		Await.event(function() return select(2, (read(s.runs) or ""):gsub("\n", "")) >= 2 end)
 		helpers.assert_eq(read(s.runs), "--tray two words\n--tray two words\n", read(s.log))
 		cleanup(s)
 	end)
@@ -233,7 +221,7 @@ helpers.describe("Flatpak restart patience", function()
 		ok = os.execute(command)
 		helpers.assert_true(ok ~= true and ok ~= 0, "a portal that starts nothing is a refusal")
 		helpers.assert_eq(select(2, read(slept):gsub("%.\n", "")), 100)
-		helpers.assert_true(appears(s.dir .. "/cancel"), "the late instance is told not to start")
+		helpers.assert_true(Await.file(s.dir .. "/cancel"), "the late instance is told not to start")
 		cleanup(s)
 	end)
 end)
