@@ -21,7 +21,6 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
-local TableUtil = require("core.text.engine.table_util")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 
 local LOG = "core.lifecycle.engine.shutdown.teardown_transaction"
@@ -43,9 +42,9 @@ local function validate_steps(steps)
 		Logger.error(LOG, "Teardown steps must be a table.")
 		return false
 	end
-	-- Any key outside 1..count leaves one of these positions empty.
-	for index = 1, TableUtil.count(steps) do
-		if rawget(steps, index) == nil then
+	-- Every position but the first follows another one, so no key is outside 1..n.
+	for key in pairs(steps) do
+		if key ~= 1 and (math.type(key) ~= "integer" or rawget(steps, key - 1) == nil) then
 			Logger.error(LOG, "Teardown steps must be a dense array.")
 			return false
 		end
