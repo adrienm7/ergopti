@@ -95,6 +95,41 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "if ra ~= rb then return ra < rb end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The line above already returned for equal ranks, so both comparisons order two different ranks alike."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "if type(value) ~= \"string\" then return false end",
+			"original": "type(value) ~= \"string\"",
+			"replacement": "false",
+			"reason": "A value that is no string equals no locale code, and the only caller passing one has already refused it."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "if type(value) ~= \"string\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A value that is no string equals no locale code, and the only caller passing one has already refused it."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "type(_available) == \"table\" and #_available > 0 and scope_known(_locale))",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty list holds no code, so the next test refuses it whichever comparison runs."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "LocaleScope.publish(locale_mod.set_locale, locale_mod, target.locale, \"native translation backend refused\")",
+			"original": "\"native translation backend refused\"",
+			"replacement": "\"\"",
+			"reason": "The refusal text is raised inside the scope owner, which catches it and discards it."
 		}
 	]
 }
