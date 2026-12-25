@@ -541,10 +541,10 @@ public final class Reglages
 		);
 		ui.toggle("Rangée des chiffres", "Masquée, les chiffres restent sur la touche ?⁠123", "digits" + e, true);
 		String[] ids = compact ? Board.LAST : new String[] { "show", "hide" },
-			names = compact ? Board.LAST_NAMES : new String[] { "Affichée", "Masquée" };
+			names = compact ? Board.lastNames(Store.layout(this)) : new String[] { "Affichée", "Masquée" };
 		ui.choice(
 			"Dernière colonne à droite",
-			"^ et ¨ sur Ergopti",
+			"L’auriculaire droit : ^ et ¨ sur Ergopti",
 			"last" + e,
 			ids,
 			names,

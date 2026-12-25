@@ -383,10 +383,30 @@ public class KeyboardTest {
 				}
 				if (m.equals("right") && l.equals("show")) Assert.assertTrue(x("KeyB") > x("Slash"));
 			}
-		Store.prefs(k).edit().putString("lastFold", "sides").putString("middleFold", "right").commit();
-		ShadowLooper.idleMainLooper();
-		lay();
-		Assert.assertTrue(x("Backslash") < x("KeyZ") && x("BracketRight") > x("Slash"));
+		String[] order = {
+			"third B A",
+			"third-swapped A B",
+			"left B A",
+			"left-swapped A B",
+			"sides B A",
+			"sides-swapped A B",
+		};
+		for (String o : order) {
+			String[] w = o.split(" ");
+			Store.prefs(k).edit().putString("lastFold", w[0]).putString("middleFold", "right").commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			float low = x("Backslash"),
+				up = x("BracketRight"),
+				from = x("IntlBackslash"),
+				to = x("KeyB");
+			boolean swapped = w[1].equals("A");
+			Assert.assertEquals(o, swapped, up < low);
+			Assert.assertEquals(o, w[0].startsWith("third"), Math.min(low, up) > to);
+			Assert.assertEquals(o, w[0].startsWith("left"), Math.max(low, up) < from);
+		}
+		String[] names = Board.lastNames((Layout) g("layout"));
+		Assert.assertEquals("3e rangée : « ^ » à gauche, « ¨ » à droite", names[6]);
 	}
 
 	@Test
@@ -973,14 +993,18 @@ public class KeyboardTest {
 		eq("bonjo" + other);
 	}
 
-	@Test @Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void launcherIcon() throws Exception {
 		Context c = RuntimeEnvironment.getApplication();
-		android.graphics.drawable.AdaptiveIconDrawable icon = (android.graphics.drawable.AdaptiveIconDrawable) c.getDrawable(R.mipmap.icon);
+		android.graphics.drawable.AdaptiveIconDrawable icon =
+			(android.graphics.drawable.AdaptiveIconDrawable) c.getDrawable(R.mipmap.icon);
 		Bitmap b = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888);
 		icon.setBounds(0, 0, 432, 432);
 		icon.draw(new Canvas(b));
-		try (FileOutputStream o = new FileOutputStream("out/shots/icon.png")) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+		try (FileOutputStream o = new FileOutputStream("out/shots/icon.png")) {
+			b.compress(Bitmap.CompressFormat.PNG, 100, o);
+		}
 		int star = b.getPixel(216, 216);
 		Assert.assertTrue(Palette.luminance(star) < .1);
 		Assert.assertNotEquals(star, b.getPixel(216, 340));

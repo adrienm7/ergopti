@@ -241,13 +241,39 @@ final class Board {
 	}
 
 	/** What becomes of the rightmost column of letters, ^ and ¨ on many layouts. */
-	static final String[] LAST = { "show", "hide", "third", "sides" };
-	static final String[] LAST_NAMES = {
+	static final String[] LAST = {
+		"show",
+		"hide",
+		"third",
+		"third-swapped",
+		"left",
+		"left-swapped",
+		"sides",
+		"sides-swapped",
+	};
+	/** « A » is the key of the second row, « B » the one above it; `lastNames` writes what they type instead. */
+	private static final String[] LAST_NAMES = {
 		"Affichée",
 		"Masquée",
-		"Sur la 3e rangée, à droite",
-		"Sur la 3e rangée, une à gauche et une à droite",
+		"3e rangée : à droite, A B",
+		"3e rangée : à droite, B A",
+		"3e rangée : à gauche, A B",
+		"3e rangée : à gauche, B A",
+		"3e rangée : A à gauche, B à droite",
+		"3e rangée : B à gauche, A à droite",
 	};
+
+	/** The choices of LAST in words, with the signs of the layout. */
+	static String[] lastNames(Layout l) {
+		String[] names = LAST_NAMES.clone();
+		String low = l.show(l.at(R2[11], 0)),
+			up = l.show(l.at(R1[11], 0));
+		if (!low.isEmpty() && !up.isEmpty()) for (int i = 2; i < names.length; i++) names[i] = names[i]
+			.replaceAll("\\bA\\b", java.util.regex.Matcher.quoteReplacement("« " + low + " »"))
+			.replaceAll("\\bB\\b", java.util.regex.Matcher.quoteReplacement("« " + up + " »"));
+		return names;
+	}
+
 	/** What becomes of the key between the two hands, on the layouts that use the key beside the left Shift. */
 	static final String[] MIDDLE = { "right", "center", "back", "inline", "hide" };
 	static final String[] MIDDLE_NAMES = {
@@ -299,11 +325,16 @@ final class Board {
 		all.addAll(right);
 		if (mid != null && all.size() == left.size() + right.size()) all.add(mid);
 		if (!last.equals("show") && !last.equals("hide")) {
-			if (low != null) {
-				if (last.equals("sides")) all.add(0, low);
-				else all.add(low);
-			}
-			if (up != null) all.add(up);
+			boolean swapped = last.endsWith("-swapped");
+			String first = swapped ? up : low,
+				second = swapped ? low : up;
+			if (last.startsWith("third")) {
+				if (first != null) all.add(first);
+			} else if (first != null) all.add(0, first);
+			if (second != null) all.add(
+				last.startsWith("left") && first != null ? 1 : last.startsWith("left") ? 0 : all.size(),
+				second
+			);
 			float u = Math.min(1, (float) cols / all.size()),
 				x = (cols - u * all.size()) / 2;
 			for (String c : all) {
