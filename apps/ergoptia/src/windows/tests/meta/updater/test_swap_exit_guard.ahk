@@ -54,7 +54,7 @@ _TUSEG_SuspendedOwnerPublishedBeforeResume() {
 		and HandlePublishPos > ReservationCheckPos,
 		"PROCESS_INFORMATION must be shared before CreateProcess, then transferred only after the live reservation is revalidated")
 	TakeProcessBody := _DriverFuncBody("_Updater_TakeSwapProcessHandles")
-	Assert(InStr(TakeProcessBody, 'Owner.Get("ProcessInfo"') > 0
+	Assert(InStr(TakeProcessBody, 'Owner["ProcessInfo"]') > 0
 		and InStr(TakeProcessBody, "NumGet(ProcessInfo") > 0,
 		"OnExit must be able to take and terminate handles written just before the creator publishes its Map slots")
 	Assert(FailureClaimPos > ResumePos and FailureClosePos > FailureClaimPos,
@@ -99,7 +99,7 @@ _TUSEG_AckGuardsExitIntent() {
 	ExitPos := InStr(ExitBody, "ExitApp(0)", , PublishPos)
 	FinallyPos := InStr(ExitBody, "finally", , ExitPos)
 	ClearPos := InStr(ExitBody,
-		"_Updater_ClearExitInvocation(TransactionId, Owner)", , FinallyPos)
+		"_Updater_ClearExitInvocation(Owner)", , FinallyPos)
 	Assert(InStr(ExitBody, 'Critical("On")') > 0 and PublishPos > 0
 		and ExitPos > PublishPos and FinallyPos > ExitPos and ClearPos > FinallyPos,
 		"only the synchronous guarded ExitApp call may own a transient invocation, and every refused exit must clear it in finally")
@@ -152,7 +152,7 @@ _TUSEG_PauseBetweenAckAndOnExitRevokesEveryBoundary() {
 	global UPDATER_SWAP_SYNCHRONIZE
 	HelperBody := _DriverFuncBody("_Updater_ExitIntentStillAuthorized")
 	Assert(HelperBody != "" and InStr(HelperBody, "SuspendedOverride") > 0
-		and InStr(HelperBody, 'Owner.Get("ProcessHandle"') > 0,
+		and InStr(HelperBody, 'Owner["ProcessHandle"]') > 0,
 		"the shared authorization seam must check injected pause state and the exact child handle")
 	for FunctionName in ["_Updater_RequestExitForIntent",
 		"_Updater_SignalFinalExitForIntent",
