@@ -20,6 +20,8 @@
  *    closes it, as a dead key followed by AltGr would on a real keyboard.
  * 3. Pure functions over plain objects: the state round-trips through a
  *    select value (layerStateId), so a page stores it as one string.
+ * 4. A page that stores only that string loses the view the modifiers were
+ *    latched from: releasing them returns its board to every slot.
  * ==============================================================================
  */
 
