@@ -88,6 +88,26 @@ helpers.describe("Ollama checker handing a verdict over", function()
 		end)
 	end)
 
+	helpers.it("leaves its window open when a pause lands while it is identified", function()
+		F.run({}, function(state, checker)
+			checker.check_and_install_deps(nil)
+			state.tasks[1]:chunk("OLLAMA_INSTALLING\n", "")
+			state.timer_start_mode = function(timer) return timer.delay > 0 and timer.delay < 60 and "false" or "true" end
+			state.tasks[1]:complete(0)
+			local window = package.loaded["updater.ui.download_window"]
+			local identify, asked = window.session_id, 0
+			window.session_id = function()
+				asked = asked + 1
+				-- The first question precedes the ready step, the second the closing.
+				if asked == 2 then pause(state) end
+				return identify()
+			end
+			state.daemon_requests[1].on_settled(true)
+			helpers.assert_eq(asked, 2)
+			helpers.assert_eq(#F.ui(state, "hide"), 0)
+		end)
+	end)
+
 	helpers.it("ends a running script when a resume comes without a pause", function()
 		F.run({}, function(state, checker)
 			checker.check_and_install_deps(nil)

@@ -365,7 +365,6 @@ end
 local arm_owned_timer, cancel_owned_timer, when_owned_timer_settled = _timers.arm, _timers.cancel, _timers.when_settled
 
 local function release_task_owner(owner)
-	if owner.settled == true then return end
 	owner.settled = true
 	_active_tasks[owner.task] = nil
 	_task_owner = nil
@@ -442,7 +441,7 @@ end
 
 schedule_hide_for_token = function(token, hide_session)
 	local authorization = _pause_controller.capture(token)
-	if authorization == nil then return false end
+	if authorization == nil then return end
 	local function is_current() return _pause_controller.is_current(token, authorization) end
 	local committed = arm_owned_timer("hide", SUCCESS_AUTO_HIDE_SEC, function()
 		if not is_current() then return end
@@ -480,7 +479,6 @@ replay_committed_intent = function(token, _epoch)
 	if intent.kind == "task" then
 		if _terminal_outcome == nil then return M.check_and_install_deps(nil, token) end
 		local authorization = _pause_controller.capture(token)
-		if authorization == nil then return false end
 		return settle_outcome(token, _terminal_outcome,
 			function() return _pause_controller.is_current(token, authorization) end)
 	end
@@ -575,9 +573,10 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	--- Ends a launch a pause took over. A committed intent is a replay: the next
 	--- resume launches it, so its waiters stay queued for that verdict.
 	local function settle_stale_intent()
-		if _pause_controller.is_committed(token) then return false end
-		_pause_controller.complete(token)
-		fire_pending_callbacks(false)
+		if not _pause_controller.is_committed(token) then
+			_pause_controller.complete(token)
+			fire_pending_callbacks(false)
+		end
 		return false
 	end
 	local function settle_preflight_failure(message)
@@ -734,7 +733,6 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		received[prefix .. "_stderr"] = received[prefix .. "_stderr"] + (type(stderr) == "string" and #stderr or 0)
 	end
 	local function consume_stream(native_task, stdout, stderr)
-		if not owner_is_current() then return false end
 		count_bytes("streamed", stdout, stderr)
 		diagnostic_tail.push(stdout, "stdout")
 		diagnostic_tail.push(stderr, "stderr")
@@ -767,7 +765,6 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		if not forward_stream(nil, stdout, stderr, true) then return end
 
 		local function publish_failure(message, failure_code, failure_domain, calm)
-			if not owner_is_current() then return end
 			local failure_label = failure_domain == "daemon" and "daemon start" or "bootstrap"
 			local log_outcome = calm and Logger.info or Logger.error
 			log_outcome(LOG, "Ollama %s failed (exit=%d) — %s", failure_label,
@@ -792,8 +789,6 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 				if not owner_is_current() then return end
 			end
 			if failure_domain == "daemon" then
-				_bootstrap_state = "ready"
-				_last_failure_message = nil
 				_daemon_state = "failed"
 				_last_daemon_failure_message = message
 			else
@@ -838,7 +833,6 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		_last_daemon_failure_message = nil
 
 		local active_ok, active = pcall(llm_progress.is_active)
-		if not owner_is_current() then return end
 		local owns_active_window = active_ok and active == true and owns_window()
 		if not owner_is_current() then return end
 		if owns_active_window then
