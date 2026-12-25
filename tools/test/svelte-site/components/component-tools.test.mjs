@@ -65,7 +65,10 @@ async function toolCard() {
 		t('compare.family.weaknesses')
 	]);
 	const lists = elements(out, 'ul').filter((list) => classes(list).includes('marked'));
-	assert.deepEqual(lists.map((list) => texts(list.inner, 'li')), [['Fast'], ['Paid']]);
+	assert.deepEqual(
+		lists.map((list) => texts(list.inner, 'li')),
+		[['Fast'], ['Paid']]
+	);
 	assert.equal(only(lists[0].inner, 'svg').attributes.class, 'good');
 	assert.equal(only(lists[1].inner, 'svg').attributes.class, undefined);
 	const move = elements(out, 'a')[1];

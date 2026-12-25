@@ -152,8 +152,7 @@ function rankingLinks(out, t, navigation) {
 		['/fr/compare/a-vs-b', t('compare.pair.index.pair', { first: 'A', second: 'B' })],
 		...families.map(([id, route]) => [`/fr${route}`, t(`compare.subnav.${id}`)])
 	]);
-	for (const [id] of families)
-		assert.ok(texts(out, 'p').includes(t(`compare.families.${id}`)), id);
+	for (const [id] of families) assert.ok(texts(out, 'p').includes(t(`compare.families.${id}`)), id);
 }
 
 const layout = (slug, extra) => ({
@@ -317,7 +316,9 @@ function pairLinks(out, t, date) {
 		['https://txt.test', 'external', `${UI(t, 'texts.code_python')} (${language})`],
 		['/fr/compare', undefined, UI(t, 'all')]
 	]);
-	const [en, fr] = elements(out, 'a').filter((a) => a.attributes.rel).slice(2, 4);
+	const [en, fr] = elements(out, 'a')
+		.filter((a) => a.attributes.rel)
+		.slice(2, 4);
 	assert.equal(en.attributes.lang, 'en', 'a source in another language than the page says so');
 	assert.equal(fr.attributes.lang, undefined);
 	const items = texts(out, 'li');

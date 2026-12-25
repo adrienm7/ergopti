@@ -29,10 +29,7 @@ async function escaped() {
 	const metas = elements(head, 'meta');
 	assert.deepEqual(metas[0].attributes, { name: 'robots', content: 'noindex' });
 	assert.match(head, /<noscript><meta http-equiv="refresh" content="0;url=/);
-	assert.equal(
-		metas[1].attributes.content,
-		'0;url=/a"b&c/fr/lab/essayer?layout=ergopti'
-	);
+	assert.equal(metas[1].attributes.content, '0;url=/a"b&c/fr/lab/essayer?layout=ergopti');
 	assert.match(head, /content="0;url=\/a&quot;b&amp;c\/fr\/lab\/essayer\?layout=ergopti"/);
 	assert.equal(only(head, 'title').text, 'Page déplacée');
 }

@@ -245,8 +245,7 @@ async function footer() {
 	assert.equal(given(out, 'ThemeChoice').length, 1);
 	assert.equal(only(out, 'nav').attributes['aria-label'], t('site.footer.title'));
 	const lists = elements(out, 'ul');
-	const expected = (names) =>
-		names.map((name) => [navigation.ROUTES[name], t(`nav.${name}`)]);
+	const expected = (names) => names.map((name) => [navigation.ROUTES[name], t(`nav.${name}`)]);
 	const links = (list) => elements(list.inner, 'a').map((a) => [a.attributes.href, a.text]);
 	assert.deepEqual(links(lists[0]), expected(navigation.FOOTER));
 	assert.deepEqual(links(lists[1]), expected(navigation.LEGAL));
@@ -315,7 +314,12 @@ async function communitySection() {
 
 /** The app's pages, the current one marked. */
 async function appPages() {
-	const { out, t, navigation } = await on('en', 'AppPages', {}, '/(site)/[[lang=language]]/ergoptia/keys');
+	const { out, t, navigation } = await on(
+		'en',
+		'AppPages',
+		{},
+		'/(site)/[[lang=language]]/ergoptia/keys'
+	);
 	assert.equal(only(out, 'nav').attributes['aria-label'], t('app.subnav.label'));
 	const ids = ['app', 'expansion', 'keys', 'actions', 'ai', 'statistics', 'settings', 'help'];
 	assert.deepEqual(
@@ -340,14 +344,20 @@ async function mainDownload() {
 		['arm', '/download/linux']
 	];
 	const line = ([id, href]) => [id, href, t(`download.main.${id}`)];
-	assert.deepEqual(answers(out), [['any', '/download'], ...systems, ['phone', '/download']].map(line));
+	assert.deepEqual(
+		answers(out),
+		[['any', '/download'], ...systems, ['phone', '/download']].map(line)
+	);
 	for (const a of elements(out, 'a')) assert.deepEqual(classes(a), ['button']);
 	const own = await on('en', 'MainDownload', {
 		windows: '/w.exe',
 		address: 'https://site.test/download?a=b c'
 	});
 	const mail = `mailto:?subject=${encodeURIComponent(t('products.app'))}&body=https%3A%2F%2Fsite.test%2Fdownload%3Fa%3Db%20c`;
-	assert.deepEqual(answers(own.out), [...systems.map(line), ['phone', mail, t('download.main.send')]]);
+	assert.deepEqual(answers(own.out), [
+		...systems.map(line),
+		['phone', mail, t('download.main.send')]
+	]);
 }
 
 await run('site frame components', async () => {

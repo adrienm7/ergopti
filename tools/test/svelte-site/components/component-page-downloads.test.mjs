@@ -126,10 +126,7 @@ function downloadPrintables(out, t) {
 	const problems = elements(out, 'a').filter((link) => link.attributes.href.includes('#problems'));
 	assert.deepEqual(
 		problems.map((link) => [link.attributes.href, link.text]),
-		['windows', 'macos', 'linux'].map((id) => [
-			`/fr/download/${id}#problems`,
-			t(`platforms.${id}`)
-		])
+		['windows', 'macos', 'linux'].map((id) => [`/fr/download/${id}#problems`, t(`platforms.${id}`)])
 	);
 }
 
@@ -164,7 +161,11 @@ const PROBLEMS = {
 /** Its release, its file and steps, what comes after and the problems it meets. */
 async function systemPage(id) {
 	const methods = id === 'linux' ? [{ id: 'deb' }] : null;
-	const data = system(id, { head: '<meta data-system content="x">', methods, style: methods && 'S' });
+	const data = system(id, {
+		head: '<meta data-system content="x">',
+		methods,
+		style: methods && 'S'
+	});
 	const page = await renderPage('download/[system]', { data, stubbed: SYSTEM_STUBS });
 	const { out, head, t, date, list } = page;
 	assert.equal(elements(head, 'meta')[0].attributes['data-system'], '');
@@ -215,9 +216,7 @@ function installWay(out, data, { t, list }) {
 	const chooser = given(out, 'LinuxChooser');
 	const steps = given(out, 'FileSteps');
 	if (data.methods) {
-		assert.deepEqual(chooser, [
-			{ methods: data.methods, style: 'S', find: 'cat /etc/os-release' }
-		]);
+		assert.deepEqual(chooser, [{ methods: data.methods, style: 'S', find: 'cat /etc/os-release' }]);
 		assert.equal(steps.length, 0);
 		return;
 	}

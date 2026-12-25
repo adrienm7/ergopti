@@ -45,7 +45,10 @@ async function marks() {
 	}
 	const { out } = await on('en', 'MarkedList', { items: ['One', 'Two'], good: false });
 	assert.deepEqual(texts(out, 'li'), ['One', 'Two']);
-	assert.deepEqual(elements(out, 'path').map((path) => path.attributes.d), [CROSS, CROSS]);
+	assert.deepEqual(
+		elements(out, 'path').map((path) => path.attributes.d),
+		[CROSS, CROSS]
+	);
 }
 
 /** A row of a chart: a name, a bar of its share, and its value. */

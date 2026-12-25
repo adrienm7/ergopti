@@ -194,11 +194,7 @@ const DOCS = {
 /** The documentation: a search form sent to the search page, then each group. */
 async function documentation() {
 	const stubs = { ...stubsOf(['PageTitle', 'Section']), ...MARKED_PATHS };
-	const page = await on(
-		'routes/(site)/docs/+page.svelte',
-		{ data: DOCS },
-		{ options: { stubs } }
-	);
+	const page = await on('routes/(site)/docs/+page.svelte', { data: DOCS }, { options: { stubs } });
 	const { out, head, t, navigation } = page;
 	assert.equal(elements(head, 'meta')[0].attributes['data-docs'], '');
 	assert.deepEqual(given(out, 'PageTitle'), [
@@ -257,7 +253,10 @@ async function documentationPage() {
 	assert.equal(only(out, 'article').attributes['data-pagefind-filter'], 'section:docs');
 	const [back, source] = elements(out, 'a');
 	assert.deepEqual([back.attributes.href, back.text], ['/docs', t('nav.docs')]);
-	assert.deepEqual([source.attributes.href, source.text], ['https://s.test/f.md', t('docs.source')]);
+	assert.deepEqual(
+		[source.attributes.href, source.text],
+		['https://s.test/f.md', t('docs.source')]
+	);
 	assert.equal(only(out, 'h1').text, 'Title');
 	assert.equal(byAttribute(out, 'h2', 'id', 'one').text, 'One');
 	assert.equal(byAttribute(out, 'p', 'data-intro', '').text, 'Intro');
