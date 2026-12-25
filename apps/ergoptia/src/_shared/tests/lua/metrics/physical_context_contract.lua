@@ -113,7 +113,12 @@ local function transaction_cases(helpers)
 				end
 			end
 		end)
+	end)
+end
 
+--- What keeps a context incomplete or retires the channel.
+local function refusal_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_context_observation: refusals", function()
 		helpers.it("stays incomplete while paused or on a state it cannot read whole", function()
 			local broken = { active_app_name = { "", 3 }, active_app_bundle = { "", 3 }, active_app_path = { "", 3 },
 				active_app_pid = { 0, -1, 1.5, "42" }, is_private_window = { "no" }, is_secure_field = { "no" } }
@@ -221,6 +226,7 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	transaction_cases(helpers)
+	refusal_cases(helpers)
 	correlation_cases(helpers)
 end
 

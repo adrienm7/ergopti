@@ -73,7 +73,12 @@ local function identity_cases(helpers)
 			helpers.assert_eq(capability.detach(owner, token), true)
 			helpers.assert_eq(asked, 4)
 		end)
+	end)
+end
 
+--- The one operation that detaches a source.
+local function operation_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_subscription_lifetime: the detach operation", function()
 		helpers.it("asks the source once while a detach is running", function()
 			local lifetime, capability, owner, token = fresh(false)
 			local asked, inner = 0, nil
@@ -140,7 +145,12 @@ local function frame_cases(helpers)
 			helpers.assert_eq({ told, retired_then }, { 1, false })
 			helpers.assert_eq(capability.retired(owner, token), true)
 		end)
+	end)
+end
 
+--- Late listeners and the source callbacks themselves.
+local function source_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_subscription_lifetime: source callbacks", function()
 		helpers.it("tells a listener registered after retirement at once, then lets it go", function()
 			local _, capability, owner, token = fresh()
 			capability.detach(owner, token)
@@ -188,7 +198,9 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	identity_cases(helpers)
+	operation_cases(helpers)
 	frame_cases(helpers)
+	source_cases(helpers)
 end
 
 return M

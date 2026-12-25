@@ -82,7 +82,12 @@ local function acceptance_cases(helpers)
 			helpers.assert_eq(w.projection.context_interval("1", "2"), DENIED)
 			helpers.assert_eq({ asked, called(w) }, { 0, "" })
 		end)
+	end)
+end
 
+--- What changes while a press is being read.
+local function interruption_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_accepted_context: permission withdrawn midway", function()
 		helpers.it("stops at once when permission is withdrawn while a port runs", function()
 			local paths = {
 				context = { "revision", "convert", "resolve_interval", "calendar", "revision", "resolve_interval",
@@ -177,7 +182,12 @@ local function failure_cases(helpers)
 			helpers.assert_eq({ ok, why }, { false, "clock gone" })
 			helpers.assert_eq(w.refusals, { "clock gone" })
 		end)
+	end)
+end
 
+--- Reentrancy, construction and detach.
+local function wiring_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_accepted_context: its wiring", function()
 		helpers.it("refuses a reentrant call, the outer one with it", function()
 			local w = world()
 			local inner
@@ -221,7 +231,9 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	acceptance_cases(helpers)
+	interruption_cases(helpers)
 	failure_cases(helpers)
+	wiring_cases(helpers)
 end
 
 return M

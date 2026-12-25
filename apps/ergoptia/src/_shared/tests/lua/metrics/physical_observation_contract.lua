@@ -106,32 +106,33 @@ local function copy_cases(helpers)
 	end)
 end
 
+--- A channel of one kind with its scripted ports.
+local function open(kind, capacity)
+	local w = ports()
+	return kind.new(w, capacity or 8), w
+end
+
+--- One refused publication: the reason told once, then nothing more.
+local function retired(helpers, kind, channel, w, why)
+	local accepted, reason = kind.send(channel)
+	helpers.assert_eq(accepted, false)
+	helpers.assert_contains(reason, why)
+	helpers.assert_eq(#w.refusals, 1, why)
+	helpers.assert_contains(w.refusals[1], why)
+	local count = #w.records
+	local again, retired_reason = kind.send(channel)
+	helpers.assert_eq(again, false)
+	helpers.assert_contains(retired_reason, "subscription is retired")
+	helpers.assert_eq(#w.records, count)
+	helpers.assert_eq(#w.refusals, 1)
+end
+
 --- The budget, the clock and the refusal, shared by both channels.
 --- @param kind table { name, new = function(w, capacity), send = function(channel), words = prefixes }
 local function channel_cases(helpers, kind)
-	local function open(capacity)
-		local w = ports()
-		return kind.new(w, capacity or 8), w
-	end
-
-	--- One refused publication: the reason told once, then nothing more.
-	local function retired(channel, w, why)
-		local accepted, reason = kind.send(channel)
-		helpers.assert_eq(accepted, false)
-		helpers.assert_contains(reason, why)
-		helpers.assert_eq(#w.refusals, 1, why)
-		helpers.assert_contains(w.refusals[1], why)
-		local count = #w.records
-		local again, retired_reason = kind.send(channel)
-		helpers.assert_eq(again, false)
-		helpers.assert_contains(retired_reason, "subscription is retired")
-		helpers.assert_eq(#w.records, count)
-		helpers.assert_eq(#w.refusals, 1)
-	end
-
 	helpers.describe("metrics.engine.capture receipts: " .. kind.name, function()
 		helpers.it("numbers and dates each acknowledged receipt", function()
-			local channel, w = open()
+			local channel, w = open(kind)
 			helpers.assert_eq(kind.send(channel), true)
 			helpers.assert_eq(kind.send(channel), true)
 			helpers.assert_eq({ w.records[1].revision, w.records[1].at, w.records[2].revision, w.records[2].at },
@@ -139,36 +140,41 @@ local function channel_cases(helpers, kind)
 		end)
 
 		helpers.it("stops at its budget", function()
-			local channel, w = open(1)
+			local channel, w = open(kind, 1)
 			helpers.assert_eq(kind.send(channel), true)
-			retired(channel, w, "budget exhausted")
+			retired(helpers, kind, channel, w, "budget exhausted")
 		end)
 
 		helpers.it("refuses a clock that does not move forward by whole nanoseconds", function()
 			for _, tick in ipairs({ 101, 100, 101.5, -1, 0 / 0, math.huge, "102" }) do
-				local channel, w = open()
+				local channel, w = open(kind)
 				helpers.assert_eq(kind.send(channel), true)
 				w.tick = function() return tick end
-				retired(channel, w, kind.clock_words)
+				retired(helpers, kind, channel, w, kind.clock_words)
 			end
-			local channel, w = open()
+			local channel, w = open(kind)
 			w.tick = function() error("no clock") end
-			retired(channel, w, kind.clock_words)
+			retired(helpers, kind, channel, w, kind.clock_words)
 		end)
 
 		helpers.it("retires when the consumer does not acknowledge", function()
 			for _, answer in ipairs({ false, "yes" }) do
-				local channel, w = open()
+				local channel, w = open(kind)
 				w.accept = answer
-				retired(channel, w, "subscriber refused")
+				retired(helpers, kind, channel, w, "subscriber refused")
 			end
-			local channel, w = open()
+			local channel, w = open(kind)
 			w.during = function() error("consumer failed") end
-			retired(channel, w, "subscriber refused")
+			retired(helpers, kind, channel, w, "subscriber refused")
 		end)
+	end)
+end
 
+--- Reentrancy, closing, detaching and construction.
+local function lifecycle_cases(helpers, kind)
+	helpers.describe("metrics.engine.capture subscriptions: " .. kind.name, function()
 		helpers.it("refuses a publication made from inside the consumer", function()
-			local channel, w = open()
+			local channel, w = open(kind)
 			local inner
 			w.during = function() w.during = nil; inner = { kind.send(channel) } end
 			local accepted, reason = kind.send(channel)
@@ -180,7 +186,7 @@ local function channel_cases(helpers, kind)
 		end)
 
 		helpers.it("publishes nothing once closed, during a receipt or before it", function()
-			local channel, w = open()
+			local channel, w = open(kind)
 			w.during = function() channel.close() end
 			local accepted, reason = kind.send(channel)
 			helpers.assert_eq(accepted, false)
@@ -253,7 +259,9 @@ local CONTEXT = {
 function M.register(helpers)
 	copy_cases(helpers)
 	channel_cases(helpers, CONFIGURATION)
+	lifecycle_cases(helpers, CONFIGURATION)
 	channel_cases(helpers, CONTEXT)
+	lifecycle_cases(helpers, CONTEXT)
 	helpers.describe("metrics.engine.capture.physical_configuration_observation: its receipt", function()
 		helpers.it("is the copied filters with their place and time", function()
 			local w = ports()
