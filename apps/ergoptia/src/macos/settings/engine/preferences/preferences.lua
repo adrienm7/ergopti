@@ -57,7 +57,6 @@ local function capture_schema_read(path, file_adapter)
 end
 local function schema_read_admitted(check, content, status)
 	if check == nil then return true end
-	if type(check) ~= "function" then return false end
 	local called, accepted = pcall(check, content, status)
 	return called and accepted == true
 end
@@ -216,7 +215,7 @@ local KEY_MAP = {
 	llm_user_profiles                    = { sec = "llm", key = LEAF.USER_PROFILES, codec = ProfileRegistry },
 
 	-- ── Layout ─────────────────────────────────────────────────────────────
-	layout_number_row_mode               = { sec = "layout", key = ConfigKeys.LEAF.DIRECT_ACCESS_DIGITS, enum = true },
+	layout_number_row_mode               = { sec = "layout", key = ConfigKeys.LEAF.DIRECT_ACCESS_DIGITS },
 	-- Declared for macOS like the ordering it extends: kept, never applied here.
 	layout_number_row_reorder_edges      = { sec = "layout", key = ConfigKeys.LEAF.NUMBER_ROW_REORDER_EDGES },
 	-- The layout emulation (layouts/engine/registry/emulation.lua): the layout it
@@ -224,7 +223,7 @@ local KEY_MAP = {
 	layout_emulated_layout               = { sec = "layout", key = LEAF.EMULATED_LAYOUT          },
 	-- The layouts chosen last, most recent first (layouts/engine/emulation/recents.lua).
 	layout_emulated_layout_recents       = { sec = "layout", key = LEAF.EMULATED_LAYOUT_RECENTS  },
-	layout_ergopti_variant               = { sec = "layout", key = LEAF.ERGOPTI_VARIANT, enum = true },
+	layout_ergopti_variant               = { sec = "layout", key = LEAF.ERGOPTI_VARIANT          },
 	layout_ergopti_base                  = { sec = "layout", key = LEAF.ERGOPTI_BASE             },
 	layout_ergopti_alt_gr                = { sec = "layout", key = LEAF.ERGOPTI_ALT_GR           },
 	layout_emulate_number_row            = { sec = "layout", key = LEAF.EMULATE_NUMBER_ROW       },
@@ -233,7 +232,7 @@ local KEY_MAP = {
 	layout_emulate_bottom_row            = { sec = "layout", key = LEAF.EMULATE_BOTTOM_ROW       },
 	-- « Touches de jeu » (layouts/engine/emulation/game_keys.lua): the global choice
 	-- and the bundle identifiers with their own.
-	layout_game_keys                     = { sec = "layout", key = LEAF.GAME_KEYS, enum = true   },
+	layout_game_keys                     = { sec = "layout", key = LEAF.GAME_KEYS                },
 	layout_game_keys_apps                = { sec = "layout", key = LEAF.GAME_KEYS_APPS           },
 	-- Game mode and chat mode (layouts/engine/emulation/game_chat.lua): the chat
 	-- keys of a game without its own, each game's own and the resync key.
@@ -248,7 +247,7 @@ local KEY_MAP = {
 	layout_on_pause                      = { sec = "layout", key = ConfigKeys.LEAF.ON_PAUSE                },
 	layout_on_resume                     = { sec = "layout", key = ConfigKeys.LEAF.ON_RESUME               },
 	-- The Karabiner virtual keyboard type (auto / iso / ansi): keyboard/engine deploys it.
-	layout_virtual_keyboard              = { sec = "layout", key = LEAF.VIRTUAL_KEYBOARD, enum = true },
+	layout_virtual_keyboard              = { sec = "layout", key = LEAF.VIRTUAL_KEYBOARD },
 
 	-- ── Shortcuts ──────────────────────────────────────────────────────────
 	shortcuts                            = { sec = "shortcuts", key = "enabled"              },
@@ -396,7 +395,7 @@ end
 local function known_profile_ids(grouped)
 	local Selector = require("ai.engine.settings.profile_selector")
 	local builtins = Selector.load_built_in_profiles()
-	if type(builtins) ~= "table" or #builtins == 0 then return nil, nil end
+	if type(builtins) ~= "table" or #builtins == 0 then return nil end
 	local ids, legacy = {}, {}
 	for _, profile in ipairs(builtins) do
 		if type(profile) == "table" and type(profile.id) == "string" then ids[profile.id] = true end
@@ -404,11 +403,8 @@ local function known_profile_ids(grouped)
 	for old in pairs(Selector.load_legacy_ids()) do legacy[old] = true end
 	local llm = type(grouped.llm) == "table" and grouped.llm or {}
 	-- An unreadable registry is reported by its own reader; it names no profile.
-	local stored = llm.user_profiles
-	local readable, user_profiles = false, nil
-	if type(stored) == "string" and not ProfileRegistry.is_outdated(stored) then
-		readable, user_profiles = pcall(ProfileRegistry.decode, stored)
-	end
+	-- The codec refuses every other shape, an older build's list included.
+	local readable, user_profiles = pcall(ProfileRegistry.decode, llm.user_profiles)
 	for _, profile in ipairs(readable and user_profiles or {}) do
 		if type(profile) == "table" and type(profile.id) == "string" then ids[profile.id] = true end
 	end
@@ -730,28 +726,11 @@ SCALAR_VALUE_RULES.caps_word_terminators = function(value)
 	return false, "the CapsWord delimiters are not distinct catalogue keys (" .. tostring(reason) .. ")"
 end
 
---- Whether a persisted scalar still holds a value its owner accepts: its own
---- rule, or membership of its manifest enum (ui.menubar_icon). A retired value
---- reaching the state was replayed into a refusal (an agent mode's boot ERROR)
---- or drawn with an ERROR; it is outdated configuration instead.
---- @param flat_key string Flat state key.
---- @param value any Persisted value.
---- @return boolean fits
---- @return string|nil detail Why the value is outdated.
-local function scalar_value_fits(flat_key, value)
-	if SCALAR_VALUE_RULES[flat_key] then return SCALAR_VALUE_RULES[flat_key](value) end
-	local spec = KEY_MAP[flat_key]
-	if not spec then return true end
-	local entry = Manifest.find_entry_by_path(scalar_path(flat_key, spec))
-	if type(entry) ~= "table" or entry.type ~= "enum" then return true end
-	return ConfigOutdated.manifest_value_fits(entry, value, "hs")
-end
-
 --- Lua type a stored value has for the manifest entry types whose name is not
---- a Lua type: a feature row and an array both persist as TOML tables.
+--- a Lua type: an array persists as a TOML table.
 -- A map (layout.game_keys_apps, hotstrings.typed_languages_apps) is a table too:
 -- without it every stored map was refused as « a map is expected here ».
-local VALUE_LUA_TYPE = { array = "table", feature = "table", map = "table" }
+local VALUE_LUA_TYPE = { array = "table", map = "table" }
 
 --- Whether a persisted scalar has the type and value its manifest entry
 --- declares. load() and current_view() both admit values through this one
@@ -815,18 +794,6 @@ local function group_for_disk(flat)
 	local grouped = {}
 	for _, s in ipairs(SECTIONS) do grouped[s] = {} end
 
-	-- Helper: write a value at a dot-separated path inside a parent table
-	local function set_path(parent, dotpath, value)
-		local parts = {}
-		for p in dotpath:gmatch("[^%.]+") do parts[#parts + 1] = p end
-		local t = parent
-		for i = 1, #parts - 1 do
-			if type(t[parts[i]]) ~= "table" then t[parts[i]] = {} end
-			t = t[parts[i]]
-		end
-		t[parts[#parts]] = value
-	end
-
 	for k, v in pairs(flat) do
 		local nested = NESTED_KEY_MAP[k]
 		local scalar  = KEY_MAP[k]
@@ -877,6 +844,8 @@ local function group_for_disk(flat)
 	return grouped
 end
 
+local MODULE_CHOICES_PREFIX = "hotstrings.modules."
+
 --- Builds leaf updates without claiming ownership of neighboring disk values.
 --- @param flat table Complete desired preference snapshot.
 --- @return table updates Explicit set/delete batch.
@@ -895,7 +864,7 @@ local function sparse_updates(flat)
 			-- one quoted segment of the path and one literal key, never two levels.
 			-- Elsewhere a dotted key is a path the key map spells on purpose.
 			local named = path == "hotstrings.groups" or path == "hotstrings.modules"
-				or path:find("hotstrings.modules.", 1, true) == 1
+				or path:sub(1, #MODULE_CHOICES_PREFIX) == MODULE_CHOICES_PREFIX
 			local dotted = named and key:find(".", 1, true) ~= nil or nil
 			local part = dotted and require("core.text.engine.toml_codec.key_path").render({ key }) or key
 			local leaf = path == "" and part or path .. "." .. part
@@ -933,7 +902,7 @@ local function sparse_updates(flat)
 					if value == require("hotstrings.engine.magic_key_display").layout_default() then
 						updates[#updates + 1] = Manifest.sparse_operation(leaf, Manifest.default_for(leaf))
 					else
-						updates[#updates + 1] = { section = path, key = key, value = value }
+						table.insert(updates, { section = path, key = key, value = value })
 					end
 				elseif not dotted and Manifest.has_default(leaf) then
 					updates[#updates + 1] = Manifest.sparse_operation(leaf, value)
@@ -957,7 +926,7 @@ end
 ---   flat state takes; the unused-key cleanup offers only the paths never marked.
 --- @return table A flat state dictionary.
 local function flatten_from_disk(grouped, mark, shapes)
-	if type(grouped) ~= "table" then return {} end
+	if type(grouped) ~= "table" then return end
 	local flat = {}
 	if shapes then
 		flat = WrapPreferences.project(grouped, shapes, mark, ConfigOutdated.report)
@@ -973,12 +942,14 @@ local function flatten_from_disk(grouped, mark, shapes)
 		if node ~= nil and type(node) ~= "table" then
 			ConfigOutdated.report(segments, "a table of settings is expected here")
 		else
-			for segment in (spec.path or ""):gmatch("[^.]+") do
-				node = node and node[segment]
-				segments[#segments + 1] = segment
-				if node ~= nil and type(node) ~= "table" then
-					ConfigOutdated.report(segments, "a table of settings is expected here")
-					break
+			if spec.path then
+				for segment in spec.path:gmatch("[^.]+") do
+					node = node and node[segment]
+					segments[#segments + 1] = segment
+					if node ~= nil and type(node) ~= "table" then
+						ConfigOutdated.report(segments, "a table of settings is expected here")
+						break
+					end
 				end
 			end
 		end
@@ -1004,14 +975,9 @@ local function flatten_from_disk(grouped, mark, shapes)
 		-- admits it (`agent_mode = "Auto"`); every rule below sees that spelling.
 		value = ConfigOutdated.canonical_enum_value(Manifest.find_entry_by_path(table.concat({ ... }, ".")), value)
 		local fits, detail = persisted_units_fit(KEY_MAP[flat_key], value)
-		local spec = KEY_MAP[flat_key]
-		if fits and spec and spec.enum then
-			-- A value the manifest no longer lists (a key a newer build added, a
-			-- hand edit) is outdated on its own, never a guess at another key.
-			fits, detail = ConfigOutdated.manifest_value_fits(
-				Manifest.find_entry_by_path(table.concat({ ... }, ".")), value, "hs")
-		end
-		if fits then fits, detail = scalar_value_fits(flat_key, value) end
+		-- The owner's rule comes first for its reason; the manifest then judges
+		-- the type, the platform and an enum's values.
+		if fits and SCALAR_VALUE_RULES[flat_key] then fits, detail = SCALAR_VALUE_RULES[flat_key](value) end
 		if fits then fits, detail = manifest_type_fits(flat_key, value) end
 		if fits and flat_key == "llm_active_profile" then
 			-- A deleted or renamed profile silently ran "basic" at every prediction.
@@ -1048,10 +1014,7 @@ local function flatten_from_disk(grouped, mark, shapes)
 		local prefix = table.concat(segments, ".") .. "."
 		local spelled = {}
 		for id, value in pairs(children) do
-			if type(id) == "string" then
-				value = ConfigOutdated.canonical_enum_value(Manifest.find_entry_by_path(prefix .. id), value)
-			end
-			spelled[id] = value
+			spelled[id] = ConfigOutdated.canonical_enum_value(Manifest.find_entry_by_path(prefix .. id), value)
 		end
 		flat[nested_fk] = ConfigOutdated.partition(segments, spelled,
 			function(id, value) return manifest_child_fits(nested_fk, prefix .. id, value) end, mark)
@@ -1066,11 +1029,7 @@ local function flatten_from_disk(grouped, mark, shapes)
 			for index, part in ipairs(parts) do child_parts[index] = part end
 			child_parts[#child_parts + 1] = key
 			local flat_key = _reverse_scalar[section .. ":" .. child_path]
-			if flat_key then
-				take_value(flat_key, value, table.unpack(child_parts))
-			elseif type(value) == "table" and #value == 0 then
-				take_scalar_descendants(section, child_path, value, child_parts)
-			end
+			if flat_key then take_value(flat_key, value, table.unpack(child_parts)) end
 		end
 	end
 
@@ -1145,29 +1104,19 @@ local function flatten_from_disk(grouped, mark, shapes)
 									ConfigOutdated.report({ sec_name, disk_key, inner_key }, "a table of settings is expected here")
 								end
 							elseif type(inner_val) == "table" then
-								-- TOML arrays decode as Lua sequences (#t > 0). Treat them
-								-- as scalars (llm_val_modifiers, …), not depth-3 maps.
-								if #inner_val > 0 then
-									local lookup = sec_name .. ":" .. disk_key .. "." .. inner_key
-									local fk     = _reverse_scalar[lookup] or _reverse_nested[lookup]
-									if fk and fk ~= "custom_wrap_symbols" and fk ~= "wrap_symbol_states" then
-										take_value(fk, inner_val, sec_name, disk_key, inner_key)
-									end
+								-- A structured scalar or a list mapped to one flat key, else
+								-- the declared scalars below (hotstrings.editor.*).
+								local lookup = sec_name .. ":" .. disk_key .. "." .. inner_key
+								local fk     = _reverse_scalar[lookup]
+								if fk and fk ~= "custom_wrap_symbols" and fk ~= "wrap_symbol_states" then
+									take_value(fk, inner_val, sec_name, disk_key, inner_key)
 								else
-									-- Structured scalar (a table value mapped to one flat key)
-									-- or depth-3 nested maps (hotstrings.editor.*).
-									local lookup = sec_name .. ":" .. disk_key .. "." .. inner_key
-									local fk     = _reverse_scalar[lookup]
-									if fk and fk ~= "custom_wrap_symbols" and fk ~= "wrap_symbol_states" then
-										take_value(fk, inner_val, sec_name, disk_key, inner_key)
+									local nfk = _reverse_nested[lookup]
+									if nfk and nfk ~= "custom_wrap_symbols" and nfk ~= "wrap_symbol_states" then
+										take_value(nfk, inner_val, sec_name, disk_key, inner_key)
 									else
-										local nfk = _reverse_nested[lookup]
-										if nfk and nfk ~= "custom_wrap_symbols" and nfk ~= "wrap_symbol_states" then
-											take_value(nfk, inner_val, sec_name, disk_key, inner_key)
-										else
-											take_scalar_descendants(sec_name, disk_key .. "." .. inner_key,
-												inner_val, { sec_name, disk_key, inner_key })
-										end
+										take_scalar_descendants(sec_name, disk_key .. "." .. inner_key,
+											inner_val, { sec_name, disk_key, inner_key })
 									end
 								end
 							else
@@ -1185,16 +1134,11 @@ local function flatten_from_disk(grouped, mark, shapes)
 					end
 				else
 					-- Scalar value
-					if sec_name == "gestures" and disk_key ~= "enabled" then
-						-- Check the reverse map first: a [gestures] scalar with its own
-						-- flat state entry in KEY_MAP must not be merged into
-						-- gesture_actions — that would create a phantom slot and leave
-						-- the real state key un-restored on reload.
-						local lookup = sec_name .. ":" .. disk_key
-						local fk     = _reverse_scalar[lookup]
-						if fk then
-							take_value(fk, disk_val, sec_name, disk_key)
-						elseif Manifest.has_default("gestures." .. disk_key) then
+					-- A [gestures] scalar with its own flat state entry in KEY_MAP must
+					-- not be merged into gesture_actions: that would create a phantom
+					-- slot and leave the real state key un-restored on reload.
+					if sec_name == "gestures" and not _reverse_scalar[sec_name .. ":" .. disk_key] then
+						if Manifest.has_default("gestures." .. disk_key) then
 							-- Gesture action slot (tap_2, pinch_2, etc.) merged into [gestures].
 							-- A retired action is outdated: warned once and left for the
 							-- cleanup, instead of a refused set_action at every load.
@@ -1295,7 +1239,7 @@ local function roi_encryption_request(source)
 	if source.status == "absent" then return false end
 	if source.status ~= "ok" or type(source.content) ~= "string" then return nil end
 	local called, document, shapes = pcall(require("core.text.engine.toml_codec.leaf_rows").decode_source, source.content)
-	if not called or type(document) ~= "table" or type(shapes) ~= "table" then return nil end
+	if not called or not document then return nil end
 	local metrics = rawget(document, "metrics")
 	if metrics == nil then return false end
 	if type(metrics) ~= "table" or shapes.arrays[metrics] then return nil end
@@ -1375,7 +1319,6 @@ end
 --- A failed reload revokes the earlier source before native reads can reenter.
 --- @return boolean|nil requested Nil means no known canonical policy.
 function M.roi_encryption_requested()
-	if _active_source_path == nil then return nil end
 	return _roi_encryption_requests[_active_source_path]
 end
 local _save_receipts = {}
@@ -1431,41 +1374,6 @@ verify_disk_agreement = function(path)
 		Logger.warn(LOG, "config.toml no longer holds the loaded settings; physical shortcuts are refused "
 			.. "until the settings are reloaded or saved.")
 	end
-end
-
---- The top-level tables and values of the current file that Preferences does
---- not own: [_meta] (the schema version the boot migration stamps), the expert
---- [script] and [features] layers config_overrides reads, and any table another
---- reader keeps here. A save carries them over unchanged; replacing the file
---- with the owned sections alone erased them at the first menu change. A file
---- the save creates gets the rows its creators must write instead (the schema
---- stamp the boot migration registered through toml_codec.writer).
---- @param prefs_file string Destination path.
---- @param source table Exact source classification `{ status, content? }`.
---- @return table|nil tables `{ [name] = value }`, nil when the file is not TOML.
---- @return string|nil detail
-local function unowned_tables(prefs_file, source)
-	if source.status ~= "ok" then
-		local out = {}
-		for _, row in ipairs(TomlWriter.create_rows(prefs_file) or {}) do
-			local node = out
-			for segment in row.section:gmatch("[^%.]+") do
-				if type(node[segment]) ~= "table" then node[segment] = {} end
-				node = node[segment]
-			end
-			node[row.key] = row.value
-		end
-		return out
-	end
-	local ok, decoded = pcall(TomlCodec.decode, source.content)
-	if not ok or type(decoded) ~= "table" then
-		return nil, "the current config.toml is not valid TOML, so the tables it holds cannot be kept"
-	end
-	local out = {}
-	for name, value in pairs(decoded) do
-		if not _known_sections[name] then out[name] = value end
-	end
-	return out
 end
 
 --- Adopts a demonstrably changed, valid external source as the baseline for a
@@ -1585,7 +1493,7 @@ end
 function M.current_view(prefs_file, tolerate_outdated)
 	if type(prefs_file) ~= "string" or prefs_file == "" then return nil, nil, "invalid_path" end
 	if _owned_publications[prefs_file] then
-		if prefs_file == _active_source_path then set_roi_encryption_request(prefs_file, nil) end
+		set_roi_encryption_request(prefs_file, nil)
 		return nil, nil, "publication_in_flight"
 	end
 	local called, values, source, reason, key_path = pcall(function()
@@ -1604,8 +1512,8 @@ function M.current_view(prefs_file, tolerate_outdated)
 		return flat, current
 	end)
 	if prefs_file == _active_source_path then
-		local requested
-		if called and values ~= nil then requested = roi_encryption_request(source) end
+		-- A refused or raised view has no source, which names no policy.
+		local requested = roi_encryption_request(source)
 		-- A read-only observation may revoke text but cannot adopt a source or
 		-- reopen capture. OFF needs the existing load/publication acknowledgement.
 		if requested ~= false then set_roi_encryption_request(prefs_file, requested) end
@@ -1634,7 +1542,7 @@ end
 function M.publication_receipt(prefs_file)
 	local receipt = _save_receipts[prefs_file]
 	if not receipt then return { id = 0 } end
-	return { id = receipt.id, source = { status = "ok", content = receipt.source.content } }
+	return { id = receipt.id, source = { status = "ok", content = receipt.content } }
 end
 
 --- Marks every config.toml path load() takes into the flat state, through the
@@ -1767,7 +1675,7 @@ function M.prepare_gesture_updates(source, updates)
 		if row.section == ConfigKeys.KEY.GESTURES_ACTION_PARAMETERS and type(row.key) == "string" and row.key:sub(1, 8) == "script__" then
 			local parameters = disk_gestures.action_parameters
 			local prior = type(parameters) == "table" and parameters[row.key] or nil
-			if row.delete ~= true and prior ~= nil and rawequal(prior, row.value) then
+			if prior ~= nil and rawequal(prior, row.value) then
 				-- A semantic no-op does not own the original source spelling or comment,
 				-- including when the genuine catalogue is not currently published.
 				retained_script = true
@@ -1786,7 +1694,7 @@ function M.prepare_gesture_updates(source, updates)
 	local direct_parents = {}
 	if retained_script_inline then
 		local direct_detail
-		direct_parents, direct_detail = TomlWriter.source_inline_scalar_parents(source.content or "", admitted_updates)
+		direct_parents, direct_detail = TomlWriter.source_inline_scalar_parents(source.content, admitted_updates)
 		assert(direct_parents, direct_detail)
 	end
 	for _, row in ipairs(admitted_updates) do
@@ -1803,7 +1711,7 @@ function M.prepare_gesture_updates(source, updates)
 			assert(type(disk_gestures[key]) == "table", "scope owned table is malformed")
 			local candidate = candidates[key] or clone_value(disk_gestures[key])
 			candidates[key] = candidate
-			if row.delete then candidate[row.key] = nil else candidate[row.key] = clone_value(row.value) end
+			candidate[row.key] = clone_value(row.value) -- a delete carries no value
 		else rows[#rows + 1] = row end
 	end
 	for key, candidate in pairs(candidates) do
@@ -1831,14 +1739,15 @@ end
 --- @param updates table Manifest-owned leaf operations.
 --- @return table rows Addressable operations with inline tables retained.
 local function prepare_inline_updates(source, updates, root)
-	local scanned, detail = require("core.text.engine.toml_codec.record_scanner").scan_records(source.content or "", { quoted_headers = true })
+	local content = source.content or ""
+	local scanned, detail = require("core.text.engine.toml_codec.record_scanner").scan_records(content, { quoted_headers = true })
 	assert(scanned, detail)
 	local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
-	local decoded = LeafRows.decode_source(source.content or "")
+	local decoded = LeafRows.decode_source(content)
 	if root == "llm" and user_models_scalar_is_obsolete(decoded) then
 		local preserved = {}
 		for _, row in ipairs(updates) do
-			local path = require("core.text.engine.toml_codec.key_path").parse(row.section, true)
+			local path = require("core.text.engine.toml_codec.key_path").parse(row.section)
 			if path then path[#path + 1] = row.key end
 			if path and #path == 3 and path[1] == "llm" and path[2] == "models" and path[3] == require("settings.engine.keys").LEAF.USER_MODELS then
 				-- A scope's neutral list is not an explicit obsolete-entry cleanup.
@@ -1858,8 +1767,9 @@ local function prepare_inline_updates(source, updates, root)
 		return result
 	end
 	local function leaf_path(section, key)
-		if root ~= "hotstrings" then return section == "" and key or section .. "." .. key end
-		local segments = section == "" and {} or parts(section)
+		-- A record or a row always sits in a named table.
+		if root ~= "hotstrings" then return section .. "." .. key end
+		local segments = parts(section)
 		segments[#segments + 1] = key
 		return require("core.text.engine.toml_codec.key_path").render(segments)
 	end
@@ -1879,7 +1789,7 @@ local function prepare_inline_updates(source, updates, root)
 	local direct_parents = {}
 	if next(inline) ~= nil then
 		local direct_detail
-		direct_parents, direct_detail = TomlWriter.source_inline_scalar_parents(source.content or "", updates)
+		direct_parents, direct_detail = TomlWriter.source_inline_scalar_parents(content, updates)
 		assert(direct_parents, direct_detail)
 	end
 
@@ -1887,11 +1797,8 @@ local function prepare_inline_updates(source, updates, root)
 		local path = leaf_path(row.section, row.key)
 		local parent = row.section
 		while parent ~= "" and not inline[parent] do
-			if root == "hotstrings" then
-				local segments = parts(parent)
-				table.remove(segments)
-				parent = #segments > 0 and require("core.text.engine.toml_codec.key_path").render(segments) or ""
-			else parent = parent:match("^(.*)%.[^.]+$") or "" end
+			-- A cut inside a quoted segment names no inline table and is walked past.
+			parent = parent:match("^(.*)%.[^.]+$") or ""
 		end
 		if path == ConfigKeys.KEY.LLM_PROFILES_SHORTCUTS and type(row.value) == "table" and next(row.value) == nil then
 			-- An empty runtime dictionary owns no unknown profile leaves on disk.
@@ -1909,7 +1816,7 @@ local function prepare_inline_updates(source, updates, root)
 				target = child
 			end
 			if not missing then
-				if row.delete then target[keys[#keys]] = nil else target[keys[#keys]] = clone_value(row.value) end
+				target[keys[#keys]] = clone_value(row.value) -- a delete carries no value
 				for index = #ancestry, 1, -1 do
 					local node = ancestry[index]
 					if next(node.parent[node.key]) == nil then node.parent[node.key] = nil else break end
@@ -1919,13 +1826,13 @@ local function prepare_inline_updates(source, updates, root)
 	end
 	for path, candidate in pairs(candidates) do
 		local record = inline[path].record
-		local path_segments = assert(require("core.text.engine.toml_codec.key_path").parse(record.section, true))
+		local path_segments = assert(require("core.text.engine.toml_codec.key_path").parse(record.section))
 		path_segments[#path_segments + 1] = record.key
 		local operation = next(candidate) == nil and { path = path_segments, delete = true }
 			or { path = path_segments, value = candidate }
 		-- Reissue a real same-source row after this native owner transforms the
 		-- value; forwarding a stale receipt or a plain model loses future kinds.
-		for _, prepared in ipairs(LeafRows.prepare(source.content or "", { operation })) do
+		for _, prepared in ipairs(LeafRows.prepare(content, { operation })) do
 			rows[#rows + 1] = prepared
 		end
 	end
@@ -2046,7 +1953,8 @@ function M.publish_owned(path, updates, source, on_error, publication_observer)
 	_owned_publications[path] = true
 	local called, committed, detail, encoded, native, candidate = pcall(TomlWriter.batch_write, path, updates, FileSystem, source, on_error)
 	_owned_publications[path] = nil
-	if called then handoff_native_publication(path, source, candidate, native, on_error, publication_observer, committed) end
+	-- A raised write returns no candidate, which the handoff ignores.
+	handoff_native_publication(path, source, candidate, native, on_error, publication_observer, committed)
 	if not called or committed ~= true then
 		report("publication", "error", "Owned preferences were not published: %s.", tostring(called and detail or committed))
 		return false
@@ -2210,7 +2118,6 @@ local function reset_keeping_outdated(row, outdated, document)
 			rows[#rows + 1] = { section = path, key = key, delete = true }
 		end
 	end
-	table.sort(rows, function(left, right) return left.key < right.key end)
 	return rows
 end
 
@@ -2222,15 +2129,16 @@ local function script_parameter_admission()
 	local owner = rawget(package.loaded, namespace)
 	local getter = type(owner) == "table" and rawget(owner, "published_binding_catalogue") or nil
 	local captured = BindingPublication.current("script", namespace, owner)
-	if captured ~= nil then BindingIdentity.script_binding_fits("script__", captured) end
+	-- No binding is judged here: the call refuses an invalid published catalogue,
+	-- which leaves every valid one with the same prefix.
+	BindingIdentity.script_binding_fits(nil, captured)
 	return function()
 		if not rawequal(rawget(package.loaded, namespace), owner)
 			or type(owner) == "table" and not rawequal(rawget(owner, "published_binding_catalogue"), getter) then return false end
 		local current = BindingPublication.current("script", namespace, owner)
 		if captured == nil then return current == nil end
 		if current == nil then return false end
-		BindingIdentity.script_binding_fits("script__", current)
-		if current.prefix ~= captured.prefix then return false end
+		BindingIdentity.script_binding_fits(nil, current)
 		for id, value in pairs(captured.slots) do if current.slots[id] ~= value then return false end end
 		for id, value in pairs(current.slots) do if captured.slots[id] ~= value then return false end end
 		return true
@@ -2249,9 +2157,7 @@ local SAVE_PREPARE_STAGES = { "snapshot", "decode", "models", "sparse", "wrap", 
 --- Reads the monotonic clock, or nil when the host has none (headless runs).
 --- @return number|nil nanoseconds
 local function save_clock()
-	local host_timer = type(hs) == "table" and hs.timer or nil
-	if type(host_timer) ~= "table" or type(host_timer.absoluteTime) ~= "function" then return nil end
-	local ok, value = pcall(host_timer.absoluteTime)
+	local ok, value = pcall(function() return hs.timer.absoluteTime() end)
 	return ok and type(value) == "number" and value or nil
 end
 
@@ -2327,12 +2233,10 @@ function M.save(prefs_file, state, hotfiles, core_mods, snapshot_view, on_error,
 	local replaced = {}
 	stage("snapshot")
 	local model_operation
-	local proposed_count = 0
+	local proposed_count
 	local ok, updates = pcall(function()
-		local document
-		if expected_source.status == "ok" then
-			document = require("core.text.engine.toml_codec.leaf_rows").decode_source(expected_source.content)
-		end
+		-- An absent file has no content and decodes to an empty document.
+		local document = require("core.text.engine.toml_codec.leaf_rows").decode_source(expected_source.content)
 		stage("decode")
 		local source_parameters = document and type(document.gestures) == "table" and document.gestures.action_parameters
 		for key in pairs(type(source_parameters) == "table" and source_parameters or {}) do
@@ -2365,7 +2269,7 @@ function M.save(prefs_file, state, hotfiles, core_mods, snapshot_view, on_error,
 				for _, child in ipairs(reset) do leaves[#leaves + 1] = child end
 			elseif not (row.delete and outdated[path]) then
 				leaves[#leaves + 1] = row
-				if outdated[path] then replaced[#replaced + 1] = path end
+				replaced[#replaced + 1] = path
 			end
 		end
 		stage("rows")
@@ -2377,7 +2281,7 @@ function M.save(prefs_file, state, hotfiles, core_mods, snapshot_view, on_error,
 		stage("shortcuts")
 		prepared = M.prepare_hotstring_updates(expected_source, prepared)
 		stage("hotstrings")
-		if model_operation then prepared[#prepared + 1] = model_operation end
+		prepared[#prepared + 1] = model_operation
 		return prepared
 	end)
 	if not ok then
@@ -2429,10 +2333,8 @@ function M.save(prefs_file, state, hotfiles, core_mods, snapshot_view, on_error,
 	end
 	if model_operation then RecordList.acknowledge(model_operation, encoded) end
 	set_source_snapshot(prefs_file, { status = "ok", content = encoded }, true)
-	if type(encoded) == "string" then
-		local prior = _save_receipts[prefs_file]
-		_save_receipts[prefs_file] = { id = (prior and prior.id or 0) + 1, source = { status = "ok", content = encoded } }
-	end
+	local prior = _save_receipts[prefs_file]
+	_save_receipts[prefs_file] = { id = (prior and prior.id or 0) + 1, content = encoded }
 	-- The user's own value replaced the outdated one: its later default is a
 	-- real choice again, saved sparsely like any other.
 	for _, path in ipairs(replaced) do outdated[path] = nil end
@@ -2471,13 +2373,6 @@ function M.merge_saved_data(state, saved)
 		for k, v in pairs(saved.script_control_shortcuts) do
 			state.script_control_shortcuts[k] = v
 		end
-	end
-
-	if type(saved.terminator_states) == "table" then
-		state.terminator_states = saved.terminator_states
-	end
-	if type(saved.terminator_consume) == "table" then
-		state.terminator_consume = saved.terminator_consume
 	end
 
 	-- A stored CapsWord kind overlays its default; an absent one keeps it.

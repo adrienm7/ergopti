@@ -697,6 +697,104 @@
 			"original": "1440",
 			"replacement": "1441",
 			"reason": "The fallback width is used only as floor(w * 0.55), which is 792 for 1440 and 1441, so the window is the same for every manifest width."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if current_source.status == \"ok\" then",
+			"original": "current_source.status == \"ok\"",
+			"replacement": "true",
+			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. TomlCodec.decode also accepts the nil content of an absent source, so the guard around it decides nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if prefs_file == _active_source_path then",
+			"original": "prefs_file == _active_source_path",
+			"replacement": "true",
+			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. For another path the branch only stores that path's request, which is read solely for the active path and is reset by the load that makes it active."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if current.status == \"absent\" then return {}, current end",
+			"original": "current.status == \"absent\"",
+			"replacement": "false",
+			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. The codec decodes the nil content of an absent file to an empty document, which flattens to the same empty view."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if current.status == \"absent\" then return {}, current end",
+			"original": "\"absent\"",
+			"replacement": "\"\"",
+			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. The codec decodes the nil content of an absent file to an empty document, which flattens to the same empty view."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "OperationReporter.new(on_error, Logger, LOG)(\"publication_receipt\", \"error\", \"Private publication receipt handoff was refused.\")",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. The severity is used only without on_error, where the writer forwards no receipt after a successful write, so this line is not reached."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "OperationReporter.new(on_error, Logger, LOG)(\"publication_receipt\", \"error\", \"Private publication receipt handoff was refused.\")",
+			"original": "\"Private publication receipt handoff was refused.\"",
+			"replacement": "\"\"",
+			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. The message is logged only without on_error, where the writer forwards no receipt after a successful write, so this line is not reached."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "updates = Parents.preserve(source.content or \"\", updates, Parents.shortcut_namespaces(containers))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. The fallback is used only for an absent file, where Parents.preserve finds no obsolete parent in either text."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "model_operation = RecordList.prepare(expected_source.content or \"\", existing.llm_user_models, prefs_file)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. The fallback is used only for an absent file, where neither text holds a model record to map."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "local content = source.content or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. The fallback is used only for an absent file: neither text yields a record, so no inline table is found and nothing else reads the value."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "elseif top_scalar_fk then",
+			"original": "top_scalar_fk",
+			"replacement": "false",
+			"reason": "Ran both versions side by side over 4393 generated config.toml documents (load, current_view, save, merge_saved_data): identical transcripts. No key below an owned scalar table is in the reverse maps, so walking it takes nothing and reports nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "elseif sec_name == \"gestures\" then",
+			"original": "sec_name == \"gestures\"",
+			"replacement": "false",
+			"reason": "Ran both versions side by side over 4393 generated config.toml documents (load, current_view, save, merge_saved_data): identical transcripts. No [gestures] sub-table member is in the reverse maps, so walking an unknown one takes nothing and reports nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "elseif sec_name == \"gestures\" then",
+			"original": "\"gestures\"",
+			"replacement": "\"\"",
+			"reason": "Ran both versions side by side over 4393 generated config.toml documents (load, current_view, save, merge_saved_data): identical transcripts. No [gestures] sub-table member is in the reverse maps, so walking an unknown one takes nothing and reports nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "assert(SCALAR_VALUE_RULES[state_key] == nil, \"a declared LLM value has one load rule\")",
+			"original": "assert(SCALAR_VALUE_RULES[state_key] == nil, \"a declared LLM value has one load rule\")",
+			"replacement": "do end",
+			"reason": "Ran both versions side by side over 4393 generated config.toml documents (load, current_view, save, merge_saved_data): identical transcripts. The assert guards two literal tables that share no key, so it cannot fire on this source."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "assert(SCALAR_VALUE_RULES[state_key] == nil, \"a declared LLM value has one load rule\")",
+			"original": "\"a declared LLM value has one load rule\"",
+			"replacement": "\"\"",
+			"reason": "Ran both versions side by side over 4393 generated config.toml documents (load, current_view, save, merge_saved_data): identical transcripts. The message is read only when the assert fails, which cannot happen with these two literal tables."
 		}
 	]
 }
