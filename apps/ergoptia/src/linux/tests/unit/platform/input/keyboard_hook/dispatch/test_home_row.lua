@@ -75,6 +75,17 @@ helpers.describe("home row in the hook: a letter", function()
 		end)
 	end)
 
+	helpers.it("reaches the tap-hold engine with the time it was struck", function()
+		local seen = {}
+		local engine = Engines.new({ process = function(_, code, value, at_ms) seen[#seen + 1] = { code, value, at_ms } end })
+		home_row({ engine = engine }, function(s)
+			s.type({ A, 1 })
+			s.at(1050)
+			s.type({ A, 0 })
+			assert_eq(seen, { { A, 1, 1000 }, { A, 0, 1050 } })
+		end)
+	end)
+
 	helpers.it("keeps its keyboard while it waits, whichever comes next", function()
 		home_row({ keyboards = { Dispatch.KEYBOARD, Dispatch.SECOND } }, function(s)
 			s.type({ A, 1 })
