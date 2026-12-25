@@ -91,9 +91,8 @@ end
 --- Writes or clears one native setting through an exact boundary.
 --- @param key string Native settings key.
 --- @param value any Value to write; nil restores absence.
---- @param label string Operation-specific callback label.
 --- @return boolean settled
-local function write_native_setting(key, value, label)
+local function write_native_setting(key, value)
 	if value == nil then
 		return Storage.delete_exact(key) == true
 	end
@@ -303,8 +302,7 @@ function M.new(deps)
 			end
 		end
 		if debt.setting then
-			if write_native_setting(snapshot.key, snapshot.setting_value,
-				"LLM native-setting rollback") then
+			if write_native_setting(snapshot.key, snapshot.setting_value) then
 				-- PreferencesTransaction may republish its last committed candidate
 				-- whenever rollback persistence refuses. Keep this reassertion as debt
 				-- until that owner settles, then perform it once more on the retry.
@@ -323,7 +321,6 @@ function M.new(deps)
 		end
 
 		if #failures > 0 then
-			setting_recovery_debt = debt
 			Logger.error(LOG,
 				"LLM setting '%s' rollback remains unsettled at: %s.",
 				tostring(snapshot.key), table.concat(failures, ", "))
@@ -420,7 +417,7 @@ function M.new(deps)
 			snapshot = snapshot,
 			publication_guard = options.publication_guard,
 			runtime_callback = runtime_callback,
-			runtime = false,
+			runtime = true,
 			persist = false,
 			setting = false,
 			menu = false,
@@ -437,7 +434,6 @@ function M.new(deps)
 
 		local candidate = clone_value(options.value)
 		setting_generation = setting_generation + 1
-		debt.runtime = true
 		if not invoke("LLM setting runtime sync", runtime_callback,
 			clone_value(candidate)) then
 			return reject_transition("runtime sync")
@@ -465,8 +461,7 @@ function M.new(deps)
 
 		if options.publish_setting == true then
 			debt.setting = true
-			if not write_native_setting(options.key, candidate,
-				"LLM native-setting publication") then
+			if not write_native_setting(options.key, candidate) then
 				return reject_transition("native-setting publication")
 			end
 		end
@@ -476,7 +471,6 @@ function M.new(deps)
 			return reject_transition("menu refresh")
 		end
 
-		setting_recovery_debt = nil
 		Logger.info(LOG, "LLM setting '%s' committed successfully.", tostring(options.key))
 		return true
 	end
@@ -509,7 +503,7 @@ function M.new(deps)
 					require("settings.engine.keys").KEY.LLM_TRIGGER_DEBOUNCE_MS, raw)
 				if typed_ms == nil then return false end
 				new_val = typed_ms
-				if new_val >= 0 then new_val = new_val / 1000 end
+				if new_val ~= -1 then new_val = new_val / 1000 end
 			end
 			
 			if new_val and is_finite_number(new_val) and new_val >= -1 then
