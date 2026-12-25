@@ -15,8 +15,7 @@
 		"ergotype-engine:common/index.js": "Loads the browser scripts into one Node context for the tests and tools; the page loads the pure files directly.",
 		"hotstrings:common/dynamic/core.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
 		"hotstrings:common/studio_hotstrings.lua": "Reads the limits file through the driver paths; the drivers must pass the parsed limits.",
-		"hotstrings:common/template/entry.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
-		"i18n:common/core.lua": "Reads the locale file itself; the drivers must hand their file reader in."
+		"hotstrings:common/template/entry.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it."
 	},
 	"parity": {},
 	"entry": {

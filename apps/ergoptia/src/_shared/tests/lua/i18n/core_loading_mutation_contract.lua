@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local Fixture = require("tests.lua.i18n.core_fixture")
+local FileHead = require("core.fs.engine.file_head")
 
 local with_core = Fixture.with_core
 local world = Fixture.world
@@ -140,11 +141,11 @@ end
 -- =============================
 -- =============================
 
---- Runs a case over a core with no injected reader.
+--- Runs a case over a core that reads through the drivers' file reader.
 local function with_files(path, case)
 	with_core(function(Core)
 		local w = world({ ["body"] = { a = "from disk" } })
-		w.opts.read_file = nil
+		w.opts.read_file = FileHead.read
 		w.opts.resolve_locale_path = function() return path end
 		Core.init(w.opts)
 		case(Core, w)
@@ -152,7 +153,7 @@ local function with_files(path, case)
 end
 
 local function real_file_cases(helpers)
-	helpers.it("reads the whole file when no reader is injected", function()
+	helpers.it("reads the whole file through the drivers' reader", function()
 		local path = os.tmpname()
 		local file = assert(io.open(path, "wb"))
 		assert(file:write("\239\187\191body"))
@@ -164,31 +165,19 @@ local function real_file_cases(helpers)
 		os.remove(path)
 	end)
 
-	helpers.it("ignores an injected reader that is not a function", function()
-		local path = os.tmpname()
-		local file = assert(io.open(path, "wb"))
-		assert(file:write("body"))
-		assert(file:close())
-		with_core(function(Core)
-			local w = world({ ["body"] = { a = "from disk" } })
-			w.opts.read_file = "body"
-			w.opts.resolve_locale_path = function() return path end
-			Core.init(w.opts)
-			helpers.assert_eq(Core.get("a"), "from disk")
-		end)
-		os.remove(path)
-	end)
-
 	helpers.it("reports a missing file and a directory as unreadable", function()
 		local missing = os.tmpname()
 		os.remove(missing)
-		for _, path in ipairs({ missing, "/" }) do
-			with_files(path, function(Core, w)
-				helpers.assert_eq(Core.all(), {})
-				helpers.assert_eq(w.logs, { { "warn", "locale", "Locale file could not be read: %s.", path } })
-				helpers.assert_eq(w.decoded, {})
-			end)
-		end
+		with_files(missing, function(Core, w)
+			helpers.assert_eq(Core.all(), {})
+			helpers.assert_eq(w.logs, { { "warn", "locale", "Locale file could not be read: %s.", missing } })
+			helpers.assert_eq(w.decoded, {})
+		end)
+		with_files("/", function(Core, w)
+			helpers.assert_eq(Core.all(), {})
+			helpers.assert_eq(w.logs, { { "warn", "locale", "Locale file could not be read: %s.", "/" } })
+			helpers.assert_eq(w.decoded, {})
+		end)
 	end)
 end
 

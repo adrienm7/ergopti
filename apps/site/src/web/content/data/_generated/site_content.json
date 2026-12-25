@@ -4692,7 +4692,7 @@
 					"reason": null
 				}
 			},
-			"entry": "packages/features/ergotype-engine/src/common/index.js",
+			"entry": "packages/features/ergotype-engine/src/node/index.js",
 			"test": "npm test --workspace @ergopti/ergotype-engine",
 			"where": [],
 			"readme": {
@@ -4705,7 +4705,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The browser loads the five classic scripts of `src/common/engine/`, each\ndefining one global: `TYPING_TRAINER_KEYS` (keys.js: `strokeIndex`,\n`typableBy`, `emulatedInput`), `TYPING_TRAINER_DRILLS` (drills.js: `DRILLS`,\n`allowedKeys`, `words`, `passage`, `seeded`), `TYPING_TRAINER_SESSION`\n(session.js: `MODES`, `REPLACE_MS`, `create`), `TYPING_TRAINER_STATS` (stats.js: `measure`)\nand `TYPING_TRAINER_BOARD` (board.js: `keyvizModel`, `marks`, `drawing`).\nThe Lab tree serves them through the mount of `manifest/paths.json`.\n\nThe Node entry is `src/common/index.js`: `load()` reads the same scripts into\none context and returns `{keys, drills, session, stats, board}`. npm receives the\nsame five as one ES module, under the same names."
+						"markdown": "The browser loads the five classic scripts of `src/common/engine/`, each\ndefining one global: `TYPING_TRAINER_KEYS` (keys.js: `strokeIndex`,\n`typableBy`, `emulatedInput`), `TYPING_TRAINER_DRILLS` (drills.js: `DRILLS`,\n`allowedKeys`, `words`, `passage`, `seeded`), `TYPING_TRAINER_SESSION`\n(session.js: `MODES`, `REPLACE_MS`, `create`), `TYPING_TRAINER_STATS` (stats.js: `measure`)\nand `TYPING_TRAINER_BOARD` (board.js: `keyvizModel`, `marks`, `drawing`).\nThe Lab tree serves them through the mount of `manifest/paths.json`.\n\nThe Node entry is `src/node/index.js`: `load()` reads the same scripts into\none context and returns `{keys, drills, session, stats, board}`. npm receives the\nsame five as one ES module, under the same names."
 					},
 					{
 						"heading": "Data",
@@ -4753,7 +4753,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le navigateur charge les cinq scripts classiques de `src/common/engine/`, qui définissent chacun\nune variable globale :\n\n- `TYPING_TRAINER_KEYS` (keys.js) : `strokeIndex`, `typableBy`, `emulatedInput` ;\n- `TYPING_TRAINER_DRILLS` (drills.js) : `DRILLS`, `allowedKeys`, `words`, `passage`, `seeded` ;\n- `TYPING_TRAINER_SESSION` (session.js) : `MODES`, `REPLACE_MS`, `create` ;\n- `TYPING_TRAINER_STATS` (stats.js) : `measure` ;\n- `TYPING_TRAINER_BOARD` (board.js) : `keyvizModel`, `marks`, `drawing`.\n\nL’arborescence du Lab les sert par le montage de\n`manifest/paths.json`.\n\nLe point d’entrée pour Node est `src/common/index.js`. Sa fonction `load()` lit les mêmes\nscripts dans un seul contexte et renvoie `{keys, drills, session, stats, board}`. npm reçoit les\nmêmes cinq objets, sous les mêmes noms, dans un seul module ES."
+							"markdown": "Le navigateur charge les cinq scripts classiques de `src/common/engine/`, qui définissent chacun\nune variable globale :\n\n- `TYPING_TRAINER_KEYS` (keys.js) : `strokeIndex`, `typableBy`, `emulatedInput` ;\n- `TYPING_TRAINER_DRILLS` (drills.js) : `DRILLS`, `allowedKeys`, `words`, `passage`, `seeded` ;\n- `TYPING_TRAINER_SESSION` (session.js) : `MODES`, `REPLACE_MS`, `create` ;\n- `TYPING_TRAINER_STATS` (stats.js) : `measure` ;\n- `TYPING_TRAINER_BOARD` (board.js) : `keyvizModel`, `marks`, `drawing`.\n\nL’arborescence du Lab les sert par le montage de\n`manifest/paths.json`.\n\nLe point d’entrée pour Node est `src/node/index.js`. Sa fonction `load()` lit les mêmes\nscripts dans un seul contexte et renvoie `{keys, drills, session, stats, board}`. npm reçoit les\nmêmes cinq objets, sous les mêmes noms, dans un seul module ES."
 						},
 						{
 							"heading": "Données",
@@ -4791,7 +4791,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/ergotype-engine/src/common/index.js"
+						"source": "packages/features/ergotype-engine/src/node/index.js"
 					},
 					{
 						"name": "SCRIPTS",
@@ -4802,7 +4802,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/ergotype-engine/src/common/index.js"
+						"source": "packages/features/ergotype-engine/src/node/index.js"
 					},
 					{
 						"name": "load",
@@ -4816,7 +4816,7 @@
 						},
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/ergotype-engine/src/common/index.js"
+						"source": "packages/features/ergotype-engine/src/node/index.js"
 					}
 				]
 			}
@@ -12772,7 +12772,7 @@
 						"name": "init",
 						"kind": "function",
 						"signature": "init(opts)",
-						"description": "Initialises the locale module with driver-specific dependencies.\nMust be called once before any other method. Idempotent — warns on\nduplicate calls.\n  .json_decode          function (raw_json_string) → table (required)\n  .resolve_locale_path  function (code) → absolute_path_string | \"\" (required)\n  .log_debug            function|nil (fmt, ...)\n  .log_warn             function|nil (fmt, ...)\n  .log_error            function|nil (fmt, ...)\n  .read_file            function|nil  (path) → string|nil  Injected file reader for\n                        tests — when present, io.open is bypassed entirely.\n                        Return nil to signal a missing file.",
+						"description": "Initialises the locale module with driver-specific dependencies.\nMust be called once before any other method. Idempotent — warns on\nduplicate calls.\n  .json_decode          function (raw_json_string) → table (required)\n  .resolve_locale_path  function (code) → absolute_path_string | \"\" (required)\n  .log_debug            function|nil (fmt, ...)\n  .log_warn             function|nil (fmt, ...)\n  .log_error            function|nil (fmt, ...)\n  .read_file            function (path) → string|nil, the driver's file reader\n                        (required); nil signals a file that cannot be read.",
 						"params": [
 							{
 								"name": "opts",
