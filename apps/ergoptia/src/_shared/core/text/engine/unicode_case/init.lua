@@ -134,7 +134,6 @@ end
 --- @param text string
 --- @return string
 function M.title(text)
-	if type(text) ~= "string" then return "" end
 	local at_word_start = true
 	-- Returning nothing keeps the run as it is.
 	return (M.lower(text):gsub(UTF8_RUN, function(run)

@@ -48,6 +48,8 @@ local ADVANCES = {
 	{ '"a [', 0, nil, 0, nil, nil },
 	{ "'a [", 0, nil, 0, nil, nil },
 	{ '"a [\\', 0, nil, 0, nil, nil },
+	{ '"[', 0, nil, 0, nil, nil },
+	{ '"#', 0, nil, 0, nil, nil },
 	-- Triple quotes stay open across lines, and only their own kind closes them.
 	{ BASIC, 0, nil, 0, BASIC, nil },
 	{ LITERAL .. "[#", 1, nil, 1, LITERAL, nil },
