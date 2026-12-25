@@ -89,3 +89,14 @@ test('a menu row takes an argument of words and path marks, never an empty one',
 	for (const item of ['m/x@', 'm/x@!', 'm/x@a b', 'm/x@a!'])
 		assert.equal(row(item), 'bad_menu_item /workflows/0/steps/0/item', item);
 });
+
+test('the value of a run action has its own bound, above the one of other texts', () => {
+	const { text_bytes, parameter_bytes } = CATALOGUE.limits;
+	const holding = (bytes) => ({
+		wf_a: [{ kind: 'run_action', action: 'cmd', parameter: 'x'.repeat(bytes) }]
+	});
+	assert.ok(parameter_bytes > text_bytes, 'the two bounds differ');
+	assert.equal(refusal(holding(text_bytes + 1)), null);
+	assert.equal(refusal(holding(parameter_bytes)), null);
+	assert.equal(refusal(holding(parameter_bytes + 1)), 'too_long /workflows/0/steps/0/parameter');
+});

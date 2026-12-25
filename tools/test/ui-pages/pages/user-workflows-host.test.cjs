@@ -200,7 +200,7 @@ test('the end of a run clears the highlight, frees Run and tells the outcome', (
 	page.click('btn-run');
 	page.window.onRunStep({ path: '1' });
 	page.window.onRunEnd({ op: 'stop', reason: 'timeout', path: '1' });
-	assert.deepEqual(page.document.querySelectorAll('.step.running'), []);
+	assert.equal(page.document.querySelectorAll('.step.running').length, 0);
 	assert.deepEqual(page.status(), ['<editor.run_failed 1 <reason.timeout>>', true]);
 	assert.deepEqual(enabled(page), ['btn-duplicate', 'btn-delete', 'btn-export', 'btn-run']);
 	page.window.onRunEnd({ op: 'done' });
