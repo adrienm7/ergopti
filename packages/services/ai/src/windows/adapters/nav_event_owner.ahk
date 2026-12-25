@@ -2664,7 +2664,7 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 		if !(Reply.Get("status", "") is Integer)
 			throw Error("Held terminal recipe query returned a malformed ACK.")
 		if Reply["status"] != 0
-			throw Error("Held terminal recipe query refused with status " . Reply["status"] . ".")
+			throw Error("Held terminal recipe query refused with status " . Reply["status"])
 		if !(Reply.Get("count", "") is Integer) || Reply["count"] < 0 || Reply["count"] > 64
 			throw Error("Held terminal recipe query returned an invalid count.")
 		Keep := Map(), Held := Map()
@@ -2672,7 +2672,7 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 			Keep[RecipeId] := true
 		Loop Reply["count"] {
 			RecipeId := NumGet(HeldBuffer, (A_Index - 1) * 8, "UInt64")
-			if RecipeId <= 0 || Held.Has(RecipeId) || !_LLM_NavEventOwnerTerminalRouteRecipes.Has(RecipeId)
+			if Held.Has(RecipeId) || !_LLM_NavEventOwnerTerminalRouteRecipes.Has(RecipeId)
 				throw Error("Held terminal recipe query returned an unknown or duplicate identity.")
 			Held[RecipeId] := true, Keep[RecipeId] := true
 		}
