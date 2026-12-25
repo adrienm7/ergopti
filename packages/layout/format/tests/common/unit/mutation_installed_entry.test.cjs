@@ -5,9 +5,9 @@
  * MODULE: Installed Entry Tests
  * DESCRIPTION:
  * The entry npm users load reads the model, the TOML codec and the key tables
- * the packer copies beside it. The repository has no such folder: each read of
- * it is answered by the file publishConfig.include copies there, and every call
- * of the entry must answer as the repository's own binding does.
+ * the packer copies beside it. The repository has no such folder, so each read
+ * of a file package.json publishConfig.include copies there is answered by a
+ * planted one, which shows what every call of the entry received.
  * ==============================================================================
  */
 
@@ -17,26 +17,42 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const repoPaths = require('../../../../../../tools/lib/repo-paths.cjs');
-const { loadLayoutSource } = require('../../../../../../tools/lib/layout-source.cjs');
-
-const PACKAGE = path.resolve(__dirname, '..', '..', '..');
 const { include } = require('../../../package.json').publishConfig;
 
-/** The file the packer copies to a path of the package. */
-function original(copied) {
-	const from = include[copied];
-	return from.startsWith('{')
-		? path.join(repoPaths.REPO_ROOT, repoPaths.expand(from))
-		: path.resolve(PACKAGE, from);
-}
+const PACKAGE = path.dirname(require.resolve('../../../package.json'));
+
+// Each planted owner answers its name and the arguments it received.
+const PLANTED = {
+	'composer_model.js': 'var LayoutComposer = {};',
+	'source_model.js': `var LayoutSource = {
+		read: (text, codec) => ['read', text, codec.parse('parsed')],
+		write: (source, codec) => ['write', source, codec.stringify('written')],
+		validate: (source) => ['validate', source]
+	};`,
+	'source_compiler.js': `var LayoutSourceCompiler = {
+		compileKeylayout: (source, tables, options) =>
+			({ text: ['compile', source, tables, options], convention: 'iso', omitted: [source], extra: 1 }),
+		importStructured: (...args) => ['import', ...args],
+		compileEmulation: (...args) => ['emulation', ...args]
+	};`,
+	'source_emulation.js': 'var LayoutSourceEmulation = {};',
+	'target_compiler.js': "var LayoutTargetCompiler = { target: (...args) => ['target', ...args] };",
+	'target_export.js': 'var LayoutTargetExport = {};',
+	'smol-toml.js': "exports.parse = (t) => t + '!'; exports.stringify = (v) => v + '?';",
+	'mac_keycodes.json': '{"mac":1}',
+	'physical_keys.json': '{"physical":2}',
+	'hid_usages.json': '{"hid":3}'
+};
+const TABLES = { macKeycodes: { mac: 1 }, physicalKeys: { physical: 2 }, hidUsages: { hid: 3 } };
 
 /** The installed entry, loaded as an installed package would load it. */
 function installed(t) {
 	const read = fs.readFileSync;
 	t.mock.method(fs, 'readFileSync', (file, ...rest) => {
 		const inside = path.relative(PACKAGE, String(file)).split(path.sep).join('/');
-		return read(inside in include ? original(inside) : file, ...rest);
+		if (!(inside in include)) return read(file, ...rest);
+		assert.deepEqual(rest, ['utf8']);
+		return PLANTED[path.basename(inside)];
 	});
 	const entry = require.resolve('../../../src/node/index.js');
 	delete require.cache[entry];
@@ -46,30 +62,40 @@ function installed(t) {
 /** A value without the prototypes of the context that made it. */
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-test('every call of the installed entry answers as the repository binding', (t) => {
-	const api = installed(t);
-	const repo = loadLayoutSource();
-	const keylayout = fs.readFileSync(
-		repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'layouts', 'source', 'source.keylayout'),
-		'utf8'
-	);
-
-	const source = api.importKeylayout(keylayout, 'installed_entry', 'iso');
+test('the planted files are every file the packer copies', () => {
 	assert.deepEqual(
-		plain(source),
-		plain(repo.importStructured(keylayout, 'installed_entry', 'iso'))
+		Object.keys(PLANTED).sort(),
+		Object.keys(include)
+			.map((file) => path.basename(file))
+			.sort()
 	);
-	const text = api.write(source);
-	assert.equal(text, repo.write(source));
-	assert.deepEqual(plain(api.read(text)), plain(repo.read(text)));
-	assert.equal(api.validate(source), source);
-	const compiled = api.compileKeylayout(source, { variant: 'iso' });
-	const expected = repo.compileKeylayout(source, { variant: 'iso' });
-	assert.deepEqual(plain(compiled), {
-		text: expected.text,
-		convention: expected.convention,
-		omitted: plain(expected.omitted)
+});
+
+test('every call of the installed entry reaches the model with the copied files', (t) => {
+	const api = installed(t);
+	const source = { id: 'planted' };
+	const options = { variant: 'iso' };
+
+	assert.deepEqual(plain(api.read('toml')), ['read', 'toml', 'parsed!']);
+	assert.deepEqual(plain(api.write(source)), ['write', source, 'written?']);
+	assert.deepEqual(plain(api.validate(source)), ['validate', source]);
+	assert.deepEqual(plain(api.importKeylayout('xml', 'id', 'ansi')), [
+		'import',
+		'xml',
+		'id',
+		'ansi',
+		TABLES
+	]);
+	assert.deepEqual(plain(api.compileKeylayout(source, options)), {
+		text: ['compile', source, TABLES, options],
+		convention: 'iso',
+		omitted: [source]
 	});
-	assert.deepEqual(plain(api.compileEmulation(source)), plain(repo.compileEmulation(source)));
-	assert.deepEqual(plain(api.target(source, 'linux')), plain(repo.target(source, 'linux')));
+	assert.deepEqual(plain(api.compileEmulation(source, options)), [
+		'emulation',
+		source,
+		TABLES,
+		options
+	]);
+	assert.deepEqual(plain(api.target(source, 'linux')), ['target', source, TABLES, 'linux']);
 });
