@@ -75,17 +75,20 @@ function measure() {
 	const noted = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'optimizer-')), 'reached');
 	const reached = {};
 	for (const file of files) {
+		const began = Date.now();
 		const { status, output } = run(file, { MUTATION_COVERAGE: noted });
 		if (status !== 0) throw new Error(`${file} fails without a mutant:\n${output}`);
-		for (const id of fs.readFileSync(noted, 'utf8').split(',').filter(Boolean))
-			(reached[id] ||= []).push(file);
+		const took = Date.now() - began;
+		// Each vm context notes its own: a test that opens two pages names a mutant twice.
+		for (const id of new Set(fs.readFileSync(noted, 'utf8').split(',').filter(Boolean)))
+			(reached[id] ||= []).push({ file, took });
 	}
 	fs.rmSync(path.dirname(noted), { recursive: true });
 	fs.writeFileSync(REACHED, JSON.stringify(reached));
 	fs.writeFileSync(KILLS, '');
 }
 
-/** The files that reach a mutant, those that killed its neighbours first. */
+/** The files that reach a mutant: those that killed its neighbours, then the quickest. */
 function candidates(mutant) {
 	const deadly = {};
 	for (const line of fs.readFileSync(KILLS, 'utf8').split('\n')) {
@@ -93,7 +96,9 @@ function candidates(mutant) {
 		if (file && Math.abs(id - mutant) <= NEAR) deadly[file] = (deadly[file] || 0) + 1;
 	}
 	const files = JSON.parse(fs.readFileSync(REACHED, 'utf8'))[mutant] || [];
-	return files.sort((a, b) => (deadly[b] || 0) - (deadly[a] || 0));
+	return files
+		.sort((a, b) => (deadly[b.file] || 0) - (deadly[a.file] || 0) || a.took - b.took)
+		.map(({ file }) => file);
 }
 
 /** Judges the active mutant: the exit code says whether a test noticed it. */
