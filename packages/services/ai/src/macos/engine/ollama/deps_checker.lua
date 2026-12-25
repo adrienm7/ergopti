@@ -177,7 +177,6 @@ end
 -- ===========================================
 
 local function chunk_contains(chunk, marker)
-	if type(chunk) ~= "string" or chunk == "" then return false end
 	for line in chunk:gmatch("([^\n\r]+)") do
 		if line == marker then return true end
 	end
@@ -185,9 +184,7 @@ local function chunk_contains(chunk, marker)
 end
 
 local function forward_chunk(chunk, is_current, owns_ui)
-	if type(chunk) ~= "string" or chunk == "" then return true end
-	is_current = type(is_current) == "function" and is_current or function() return true end
-	owns_ui = type(owns_ui) == "function" and owns_ui or function() return false end
+	if type(chunk) ~= "string" then return true end
 	for line in chunk:gmatch("([^\n\r]+)") do
 		local percent = line:match(DOWNLOAD_PROGRESS_PATTERN)
 		local install_failure = line:match(INSTALL_FAILURE_PATTERN)
@@ -234,21 +231,14 @@ local function developer_catalogue_failure(exit_code, lines)
 end
 
 local function tail_for_error(s)
-	if type(s) ~= "string" or s == "" then return "" end
-	local n = #s
-	local start = n > FAILURE_TAIL_CHARS and (n - FAILURE_TAIL_CHARS + 1) or 1
-	local tail = s:sub(start)
-	if start > 1 then
+	if #s > FAILURE_TAIL_CHARS then
 		-- A byte bound can fall inside an accented letter: its second half goes.
-		tail = tail:gsub("^[\128-\191]+", ""):gsub("^[^\n]*\n", "")
+		s = s:sub(-FAILURE_TAIL_CHARS):gsub("^[\128-\191]+", ""):gsub("^[^\n]*\n", "")
 	end
-	for marker, _ in pairs(KNOWN_MARKERS) do
-		tail = tail:gsub(marker .. "\n?", "")
-	end
-	tail = tail:gsub("OLLAMA_DOWNLOAD_PROGRESS %d+\n?", "")
-	tail = tail:gsub("[ \t]+\n", "\n"):gsub("\n\n+", "\n")
-	local last = tail:match("([^\n]+)%s*$")
-	return last or tail
+	for marker in pairs(KNOWN_MARKERS) do s = s:gsub(marker, "") end
+	s = s:gsub("OLLAMA_DOWNLOAD_PROGRESS %d+", "")
+	local last = s:match("([^\n]+)%s*$")
+	return last or ""
 end
 
 
@@ -276,7 +266,6 @@ local _ui_session = nil
 local _ui_claimed = false
 
 local function owned_session()
-	if type(llm_progress.session_id) ~= "function" then return nil end
 	local ok, sid = pcall(llm_progress.session_id)
 	return ok and sid or nil
 end
@@ -294,13 +283,11 @@ end
 
 local function release_window_claim()
 	_ui_claimed = false
-	_ui_session = nil
 end
 
 --- Builds a closure consuming stdout/stderr chunks. Lazily shows the
 --- progress UI on the first marker so a silent fast-path run never paints.
 local function make_streaming_handler(is_current)
-	is_current = type(is_current) == "function" and is_current or function() return true end
 	local shown    = {}
 	local ui_shown = false
 	local frame_output = require("ai.engine.bootstrap.output").new()
@@ -311,9 +298,7 @@ local function make_streaming_handler(is_current)
 		if not forward_chunk(stderr_chunk, is_current, owns_window) then return false end
 		if not forward_chunk(stdout_chunk, is_current, owns_window) then return false end
 
-		if type(stdout_chunk) ~= "string" or stdout_chunk == "" then
-			return true
-		end
+		if type(stdout_chunk) ~= "string" then return true end
 
 		for marker, label in pairs(PROGRESS_LABELS) do
 			if not shown[marker] and chunk_contains(stdout_chunk, marker) then
@@ -365,17 +350,15 @@ end
 local arm_owned_timer, cancel_owned_timer, when_owned_timer_settled = _timers.arm, _timers.cancel, _timers.when_settled
 
 local function release_task_owner(owner)
-	if type(owner) ~= "table" or owner.settled == true then return false end
+	if owner.settled == true then return end
 	owner.settled = true
-	local task = owner.task
-	if task ~= nil then _active_tasks[task] = nil end
-	if _task_owner == owner then _task_owner = nil end
+	_active_tasks[owner.task] = nil
+	_task_owner = nil
 	_task_running = false
-	return true
 end
 
 local function terminate_task_owner(owner, label)
-	if type(owner) ~= "table" or owner.settled == true then return true end
+	if owner == nil or owner.settled == true then return true end
 	owner.authorized = false
 	if type(owner.native_terminal_retry) == "function" then
 		owner.native_terminal_retry()
@@ -390,16 +373,29 @@ local function terminate_task_owner(owner, label)
 	return false
 end
 
+--- Rolls a prepared native launch back. A refused rollback stays owned: the
+--- next launch or pause retries it before anything else is prepared.
+--- @param native_pty table|nil Prepared launch, nil on the Python transport.
+local function rollback_native(native_pty)
+	if native_pty ~= nil and native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+end
+
+--- Retries the rollback an earlier launch left behind.
+--- @return boolean settled
+local function retire_native_preflight()
+	if _native_pty_preflight_owner ~= nil then
+		if _native_pty_preflight_owner.rollback() ~= true then return false end
+		_native_pty_preflight_owner = nil
+	end
+	return true
+end
+
 quiesce_owned_work = function()
 	local initial_settled = cancel_owned_timer("initial", "Ollama initial bootstrap")
 	local hide_settled = cancel_owned_timer("hide", "Ollama bootstrap auto-hide")
 	local deadline_settled = cancel_owned_timer("deadline", "Ollama dependency bootstrap deadline")
 	local task_settled = terminate_task_owner(_task_owner, "Ollama dependency bootstrap")
-	local preflight_settled = true
-	if _native_pty_preflight_owner ~= nil then
-		preflight_settled = _native_pty_preflight_owner.rollback() == true
-		if preflight_settled then _native_pty_preflight_owner = nil end
-	end
+	local preflight_settled = retire_native_preflight()
 	return initial_settled == true and hide_settled == true
 		and deadline_settled == true and task_settled == true and preflight_settled == true
 end
@@ -409,59 +405,52 @@ schedule_initial_for_token = function(token)
 	if authorization == nil then return false end
 	_resume_intent = { kind = "initial" }
 	local committed = arm_owned_timer("initial", 0, function()
-		if not _pause_controller.is_current(token, authorization) then return false end
-		return M.check_and_install_deps(nil, token)
+		if _pause_controller.is_current(token, authorization) then M.check_and_install_deps(nil, token) end
 	end, "Ollama initial bootstrap")
 	if committed ~= true then
 		_pause_controller.complete(token)
 		return false
 	end
-	if _pause_controller.commit(token) ~= true then
-		cancel_owned_timer("initial", "Ollama initial bootstrap rollback")
-		_pause_controller.complete(token)
-		return false
-	end
-	return true
+	return _pause_controller.commit(token)
+end
+
+--- Answers the callers an interrupted verdict still owes, then ends its intent.
+--- @param token table Exact bootstrap intent.
+--- @param outcome boolean|nil The verdict, nil when every caller had it.
+--- @param is_current function Authorization predicate, asked before each answer.
+--- @return boolean settled False when a pause took over: its resume answers the rest.
+local function settle_outcome(token, outcome, is_current)
+	if fire_pending_callbacks(outcome, is_current) ~= true then return false end
+	_terminal_outcome = nil
+	return _pause_controller.complete(token)
 end
 
 schedule_hide_for_token = function(token, hide_session)
 	local authorization = _pause_controller.capture(token)
 	if authorization == nil then return false end
+	local function is_current() return _pause_controller.is_current(token, authorization) end
 	local committed = arm_owned_timer("hide", SUCCESS_AUTO_HIDE_SEC, function()
-		if not _pause_controller.is_current(token, authorization) then return false end
+		if not is_current() then return end
+		local replaced = false
 		if hide_session ~= nil then
 			local ok_sid, current = pcall(llm_progress.session_id)
-			if not _pause_controller.is_current(token, authorization) then return false end
-			if ok_sid and current ~= hide_session then
-				Logger.debug(LOG,
-					"Auto-hide skipped — the progress window now belongs to another operation.")
-				release_window_claim()
-				if _terminal_outcome ~= nil then
-					if fire_pending_callbacks(_terminal_outcome, function()
-						return _pause_controller.is_current(token, authorization)
-					end) ~= true then return false end
-					_terminal_outcome = nil
-				end
-				_pause_controller.complete(token)
-				return true
-			end
+			if not is_current() then return end
+			replaced = ok_sid and current ~= hide_session
 		end
-		pcall(llm_progress.hide)
-		if not _pause_controller.is_current(token, authorization) then return false end
+		if replaced then
+			Logger.debug(LOG,
+				"Auto-hide skipped — the progress window now belongs to another operation.")
+		else
+			pcall(llm_progress.hide)
+			if not is_current() then return end
+		end
 		release_window_claim()
-		if _terminal_outcome ~= nil then
-			if fire_pending_callbacks(_terminal_outcome, function()
-				return _pause_controller.is_current(token, authorization)
-			end) ~= true then return false end
-			_terminal_outcome = nil
-		end
-		_pause_controller.complete(token)
-		return true
+		settle_outcome(token, _terminal_outcome, is_current)
 	end, "Ollama bootstrap auto-hide")
 	if committed ~= true then
 		return false
 	end
-	if not _pause_controller.is_current(token, authorization) then
+	if not is_current() then
 		cancel_owned_timer("hide", "Ollama bootstrap auto-hide rollback")
 		return false
 	end
@@ -473,18 +462,14 @@ replay_committed_intent = function(token, _epoch)
 	local intent = _resume_intent
 	if type(intent) ~= "table" then return _pause_controller.complete(token) end
 	if intent.kind == "initial" then return schedule_initial_for_token(token) end
-	if intent.kind == "task" and _terminal_outcome ~= nil then
+	if intent.kind == "task" then
+		if _terminal_outcome == nil then return M.check_and_install_deps(nil, token) end
 		local authorization = _pause_controller.capture(token)
 		if authorization == nil then return false end
-		if fire_pending_callbacks(_terminal_outcome, function()
-			return _pause_controller.is_current(token, authorization)
-		end) ~= true then return false end
-		_terminal_outcome = nil
-		return _pause_controller.complete(token)
+		return settle_outcome(token, _terminal_outcome,
+			function() return _pause_controller.is_current(token, authorization) end)
 	end
-	if intent.kind == "task" then return M.check_and_install_deps(nil, token) end
-	if intent.kind == "hide" then return schedule_hide_for_token(token, intent.session) end
-	return false
+	return schedule_hide_for_token(token, intent.session)
 end
 
 settle_replay_failure = function(token, _reason)
@@ -668,11 +653,8 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 			and _pause_controller.is_current(token, authorization)
 	end
 	if native_choice ~= nil then
-		if _native_pty_preflight_owner ~= nil then
-			if _native_pty_preflight_owner.rollback() ~= true then
-				return settle_preflight_failure(i18n.get("ollama.deps_failed"))
-			end
-			_native_pty_preflight_owner = nil
+		if not retire_native_preflight() then
+			return settle_preflight_failure(i18n.get("ollama.deps_failed"))
 		end
 		local prepared, context
 		native_pty, prepared, context = require("ai.adapters.managed_ollama_bootstrap").prepare(
@@ -685,7 +667,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		end
 		if prepared ~= true or type(native_bind_environment) ~= "function"
 			or not native_context_admitted() then
-			if native_pty ~= nil and native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+			rollback_native(native_pty)
 			return settle_preflight_failure(i18n.get("ollama.deps_failed"))
 		end
 	elseif not python_bin then
@@ -698,16 +680,13 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 			{ "ERGOPTI_BOOTSTRAP_OLLAMA_INSTALL_DIR", install_dir or "" },
 			{ "ERGOPTI_BOOTSTRAP_PYTHON", "" },
 		}
-		if _native_pty_preflight_owner ~= nil then
-			if _native_pty_preflight_owner.rollback() ~= true then
-				return settle_preflight_failure(i18n.get("ollama.deps_failed"))
-			end
-			_native_pty_preflight_owner = nil
+		if not retire_native_preflight() then
+			return settle_preflight_failure(i18n.get("ollama.deps_failed"))
 		end
 		local prepared
 		native_pty, prepared = NativePty.prepare(script_path, environment, BOOTSTRAP_TIMEOUT_SEC * 1000)
 		if prepared ~= true then
-			if native_pty ~= nil and native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+			rollback_native(native_pty)
 			return settle_preflight_failure(i18n.get("ollama.deps_failed"))
 		end
 	end
@@ -720,7 +699,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	end
 	if not _pause_controller.is_current(token, authorization) or not native_context_admitted() then
 		PtyProcessGroup.remove(pty_wrapper_path)
-		if native_pty ~= nil and native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+		rollback_native(native_pty)
 		return settle_stale_intent()
 	end
 
@@ -733,12 +712,9 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		start_committed = false,
 		settled = false,
 		terminal_received = false,
-		terminal_processed = false,
 		pending_terminal = nil,
 		pending_streams = {},
 		termination_accepted = false,
-		deadline_wait_registered = false,
-		timed_out = false,
 	}
 	local task
 	local function owner_is_current()
@@ -790,34 +766,34 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		count_bytes("final", stdout, stderr)
 		diagnostic_tail.push(stdout, "stdout")
 		diagnostic_tail.push(stderr, "stderr")
-		if not forward_stream(nil, stdout, stderr, true) then return false end
+		if not forward_stream(nil, stdout, stderr, true) then return end
 
 		local function publish_failure(message, failure_code, failure_domain, calm)
-			if not owner_is_current() then return false end
+			if not owner_is_current() then return end
 			local failure_label = failure_domain == "daemon" and "daemon start" or "bootstrap"
 			local log_outcome = calm and Logger.info or Logger.error
 			log_outcome(LOG, "Ollama %s failed (exit=%d) — %s", failure_label,
 				tonumber(failure_code) or -1, message:gsub("\n", " | "))
 			local active_ok, active = pcall(llm_progress.is_active)
-			if not owner_is_current() then return false end
+			if not owner_is_current() then return end
 			if active_ok and active ~= true then
 				local shown_ok = pcall(llm_progress.show, {
 					kind     = "ollama_install",
 					title    = i18n.get("ollama.install_title"),
 					subtitle = i18n.get("ollama.deps_failed"),
 				})
-				if not owner_is_current() then return false end
+				if not owner_is_current() then return end
 				if shown_ok then
 					local claimed_session = owned_session()
-					if not owner_is_current() then return false end
+					if not owner_is_current() then return end
 					_ui_session = claimed_session
 					_ui_claimed = true
 				end
 			end
-			if not owner_is_current() then return false end
+			if not owner_is_current() then return end
 			if owns_window() then
 				pcall(llm_progress.set_error, message)
-				if not owner_is_current() then return false end
+				if not owner_is_current() then return end
 			end
 			if failure_domain == "daemon" then
 				_bootstrap_state = "ready"
@@ -829,12 +805,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 				_last_failure_message = message
 			end
 			_terminal_outcome = false
-			local callbacks_delivered = fire_pending_callbacks(false, owner_is_current)
-			if callbacks_delivered == true then
-				_terminal_outcome = nil
-				_pause_controller.complete(token)
-			end
-			return callbacks_delivered
+			settle_outcome(token, false, owner_is_current)
 		end
 
 		if exit_code ~= 0 then
@@ -870,67 +841,61 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		_daemon_state = "pending"
 		_last_daemon_failure_message = nil
 
-		if not owner_is_current() then return false end
+		if not owner_is_current() then return end
 		local active_ok, active = pcall(llm_progress.is_active)
-		if not owner_is_current() then return false end
+		if not owner_is_current() then return end
 		local owns_active_window = active_ok and active == true and owns_window()
-		if not owner_is_current() then return false end
+		if not owner_is_current() then return end
 		if owns_active_window then
 			pcall(llm_progress.set_step, i18n.get("ollama.deps_step_starting"))
-			if not owner_is_current() then return false end
+			if not owner_is_current() then return end
 		end
 
 		local external_runtime = native_choice == nil and resolved_bin ~= nil
 			and require("core.lifecycle.engine.core.ollama_runtime_choice").classify(resolved_source) == "foreign"
 		local function finish_provisioning(daemon_ready)
-		if not owner_is_current() then return false end
+		if not owner_is_current() then return end
 
 		_daemon_state = daemon_ready and "ready" or "pending"
 		_last_daemon_failure_message = nil
 
 		Logger.success(LOG, "Ollama binary provisioned; daemon readiness=%s.", tostring(daemon_ready))
-		if not owner_is_current() then return false end
+		if not owner_is_current() then return end
 		-- Native startup may settle after another operation replaces the window.
 		-- The earlier bootstrap observation cannot authorize these final writes.
 		local active_ok, active = pcall(llm_progress.is_active)
-		if not owner_is_current() then return false end
+		if not owner_is_current() then return end
 		local owns_active_window = active_ok and active == true and owns_window()
-		if not owner_is_current() then return false end
+		if not owner_is_current() then return end
 		local hide_committed = false
 		if owns_active_window then
 			pcall(llm_progress.set_step, i18n.get(daemon_ready and "ollama.deps_step_ready" or "ollama.deps_step_verified"))
-			if not owner_is_current() then return false end
+			if not owner_is_current() then return end
 			pcall(llm_progress.set_progress, 100)
-			if not owner_is_current() then return false end
+			if not owner_is_current() then return end
 			hide_committed = schedule_hide_for_token(token, _ui_session)
 			if hide_committed ~= true then
-				if not owner_is_current() then return false end
+				if not owner_is_current() then return end
 				if owns_window() then
-					if not owner_is_current() then return false end
+					if not owner_is_current() then return end
 					pcall(llm_progress.hide)
-					if not owner_is_current() then return false end
+					if not owner_is_current() then return end
 				else
 					Logger.debug(LOG,
 						"Immediate hide skipped: the progress window now belongs to another operation.")
 				end
-				if not owner_is_current() then return false end
+				if not owner_is_current() then return end
 				release_window_claim()
 			end
 		end
-		if hide_committed == true then
-			if not owner_is_current() then return false end
-		elseif not owner_is_current() then
-			return false
-		end
+		if not owner_is_current() then return end
 		_bootstrap_state = "ready"
 		_last_failure_message = nil
 		_terminal_outcome = true
-		local callbacks_delivered = fire_pending_callbacks(true, owner_is_current)
-		if callbacks_delivered == true then
+		if fire_pending_callbacks(true, owner_is_current) == true then
 			_terminal_outcome = nil
 			if hide_committed ~= true then _pause_controller.complete(token) end
 		end
-		return callbacks_delivered
 		end
 		if external_runtime then
 			-- Installation presence permits client reuse, not daemon ownership.
@@ -950,17 +915,15 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 				})
 			end, debug.traceback)
 			if not daemon_ok or daemon_accepted ~= true then
-				if owner_is_current() then return publish_failure(i18n.get("ollama.daemon_fail"), -1, "daemon") end
-				return false
+				publish_failure(i18n.get("ollama.daemon_fail"), -1, "daemon")
 			end
-			return true
 		end
 		-- The runtime metadata is read off the UI thread, and the first read
 		-- after the install is still pending: starting then refused the daemon
 		-- (field run 2026-10-30 16:29). Wait for the read, within its budget.
 		local metadata_deadline = TimerScheduler.awake_time() + RUNTIME_METADATA_BUDGET_SEC
 		local function start_when_metadata_settled()
-			if not owner_is_current() then return false end
+			if not owner_is_current() then return end
 			local candidate_ok, _, _, state = pcall(OllamaBinary.native_candidate)
 			if not candidate_ok or state ~= "pending" then return start_daemon() end
 			if TimerScheduler.awake_time() >= metadata_deadline then
@@ -970,15 +933,13 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 			end
 			if arm_owned_timer("runtime_metadata", RUNTIME_METADATA_POLL_SEC, start_when_metadata_settled,
 				"Ollama runtime metadata wait") ~= true then
-				return publish_failure(i18n.get("ollama.daemon_fail"), -1, "daemon")
+				publish_failure(i18n.get("ollama.daemon_fail"), -1, "daemon")
 			end
-			return true
 		end
 		return start_when_metadata_settled()
 	end
 
 	local function process_settled_terminal(args)
-		if owner.terminal_processed == true then return false end
 		if native_pty ~= nil and native_pty.settle(args[1]) ~= true then
 			owner.native_terminal_retry = function() return process_settled_terminal(args) end
 			Logger.error(LOG, "Native Ollama bootstrap retained: physical receipt or cleanup remains unsettled.")
@@ -987,30 +948,19 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 				_last_failure_message = i18n.get("ollama.deps_failed")
 				if owns_window() then pcall(llm_progress.set_error, _last_failure_message) end
 			end
-			return false
+			return
 		end
 		owner.native_terminal_retry = nil
-		owner.terminal_processed = true
 		release_task_owner(owner)
 		PtyProcessGroup.remove(pty_wrapper_path)
-		if owner.start_committed ~= true or not owner_is_current() then return false end
+		if owner.start_committed ~= true or not owner_is_current() then return end
 		return process_terminal(table.unpack(args, 1, args.n))
 	end
 
 	local function deliver_terminal(args)
-		if owner.terminal_processed == true or owner.deadline_wait_registered == true then
-			return false
-		end
 		if cancel_owned_timer("deadline", "Ollama dependency bootstrap deadline") ~= true then
-			owner.pending_terminal = args
-			owner.deadline_wait_registered = true
-			when_owned_timer_settled("deadline", function()
-				owner.deadline_wait_registered = false
-				local pending = owner.pending_terminal
-				owner.pending_terminal = nil
-				if pending ~= nil then process_settled_terminal(pending) end
-			end)
-			return false
+			when_owned_timer_settled("deadline", function() process_settled_terminal(args) end)
+			return
 		end
 		return process_settled_terminal(args)
 	end
@@ -1055,9 +1005,8 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	end
 
 	if not task then
-		owner.authorized = false
 		PtyProcessGroup.remove(pty_wrapper_path)
-		if native_pty ~= nil and native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+		rollback_native(native_pty)
 		return settle_preflight_failure(i18n.get("ollama.deps_task_create_failed"))
 	end
 	owner.task = task
@@ -1065,16 +1014,12 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	_task_running = true
 	_active_tasks[task] = true
 	if owner.pending_terminal ~= nil then
-		owner.dispatching = false
 		deliver_terminal(owner.pending_terminal)
 		return settle_preflight_failure(i18n.get("ollama.deps_task_start_failed"))
 	end
 	local deadline_committed = arm_owned_timer("deadline", BOOTSTRAP_TIMEOUT_SEC, function()
-		if owner.terminal_received == true or owner.timed_out == true
-			or owner.start_committed ~= true or not owner_is_current() then
-			return false
-		end
-		owner.timed_out = true
+		if owner.terminal_received == true or owner.start_committed ~= true
+			or not owner_is_current() then return end
 		local message = i18n.get("ollama.deps_failed")
 		Logger.error(LOG,
 			"Ollama dependency bootstrap timed out after %.1f seconds; terminating the exact child.",
@@ -1085,12 +1030,8 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		_terminal_outcome = false
 		-- A caller may pause the script from its own answer: the others stay queued
 		-- and the resume answers them, as after an ordinary failure.
-		if fire_pending_callbacks(false, owner_is_current) == true then
-			_terminal_outcome = nil
-			_pause_controller.complete(token)
-		end
+		settle_outcome(token, false, owner_is_current)
 		terminate_task_owner(owner, "Ollama dependency bootstrap timeout")
-		return true
 	end, "Ollama dependency bootstrap deadline")
 	if deadline_committed ~= true or not native_context_admitted() then
 		-- A committed deadline remains an original native owner after currency withdrawal.
@@ -1098,21 +1039,17 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		if deadline_committed == true then
 			cancel_owned_timer("deadline", "Ollama dependency bootstrap deadline")
 		end
-		owner.dispatching = false
-		owner.authorized = false
 		release_task_owner(owner)
 		PtyProcessGroup.remove(pty_wrapper_path)
-		if native_pty ~= nil and native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+		rollback_native(native_pty)
 		return settle_preflight_failure(i18n.get("ollama.deps_failed"))
 	end
 
 	if not native_context_admitted()
 		or (native_pty ~= nil and native_pty.mark_start_attempted() ~= true) then
-		owner.dispatching = false
-		owner.authorized = false
 		cancel_owned_timer("deadline", "Ollama dependency bootstrap deadline")
 		release_task_owner(owner)
-		if native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+		rollback_native(native_pty)
 		return settle_preflight_failure(i18n.get("ollama.deps_task_start_failed"))
 	end
 	-- A failed post-marker fence keeps both original owners quarantined.
@@ -1124,18 +1061,21 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		cancel_owned_timer("deadline", "Ollama dependency bootstrap deadline")
 		return settle_preflight_failure(i18n.get("ollama.deps_task_start_failed"))
 	end
-	local started = TaskLifecycle.start(task, "Ollama bootstrap")
-	if started ~= true then
+	--- Withdraws a launch the native side already knows: its held completion
+	--- settles it, else its process is asked to end.
+	local function abandon_launch(label)
 		owner.dispatching = false
 		owner.authorized = false
 		cancel_owned_timer("deadline", "Ollama dependency bootstrap deadline")
 		if owner.pending_terminal ~= nil then
 			deliver_terminal(owner.pending_terminal)
 		else
-			terminate_task_owner(owner, "Ollama bootstrap start rollback")
+			terminate_task_owner(owner, label)
 		end
-		local current = _pause_controller.is_current(token, authorization)
-		if current then
+	end
+	if TaskLifecycle.start(task, "Ollama bootstrap") ~= true then
+		abandon_launch("Ollama bootstrap start rollback")
+		if _pause_controller.is_current(token, authorization) then
 			_bootstrap_state = "failed"
 			_last_failure_message = i18n.get("ollama.deps_task_start_failed")
 			_pause_controller.complete(token)
@@ -1151,14 +1091,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	owner.start_committed = true
 	if not native_context_admitted() or _pause_controller.commit(token) ~= true
 		or not native_context_admitted() then
-		owner.dispatching = false
-		owner.authorized = false
-		cancel_owned_timer("deadline", "Ollama dependency bootstrap deadline")
-		if owner.pending_terminal ~= nil then
-			deliver_terminal(owner.pending_terminal)
-		else
-			terminate_task_owner(owner, "Ollama bootstrap commit rollback")
-		end
+		abandon_launch("Ollama bootstrap commit rollback")
 		-- No pause replays a committed intent whose choice lapsed: it ends here.
 		if not _pause_controller.is_committed(token) or _pause_controller.is_current(token, authorization) then
 			_pause_controller.complete(token)
@@ -1171,13 +1104,10 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	for _, args in ipairs(owner.pending_streams) do
 		if not owner_is_current()
 			or consume_stream(table.unpack(args, 1, args.n)) ~= true then
-			owner.authorized = false
-			cancel_owned_timer("deadline", "Ollama dependency bootstrap deadline")
-			terminate_task_owner(owner, "Ollama bootstrap stream rollback")
+			abandon_launch("Ollama bootstrap stream rollback")
 			return false
 		end
 	end
-	owner.pending_streams = {}
 	if owner.pending_terminal ~= nil then deliver_terminal(owner.pending_terminal) end
 	return true
 end
