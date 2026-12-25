@@ -255,12 +255,26 @@ local function state_cases(helpers)
 	end)
 end
 
+--- What the key derivation refuses to put on a command line.
+local function command_cases(helpers)
+	helpers.describe("metrics.engine.privacy.text_crypto: the program it runs", function()
+		helpers.it("refuses a program holding a NUL byte, wherever it is", function()
+			for _, program in ipairs({ "\0openssl", "open\0ssl", "openssl\0" }) do
+				local command, why = TextCrypto.derive_key_command("file:/id", program)
+				helpers.assert_nil(command, "a shell would cut the word at the NUL")
+				helpers.assert_contains(why, "non-empty shell word")
+			end
+		end)
+	end)
+end
+
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	sealing_cases(helpers)
 	reading_cases(helpers)
 	state_cases(helpers)
+	command_cases(helpers)
 end
 
 return M
