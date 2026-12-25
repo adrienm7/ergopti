@@ -74,6 +74,6 @@ global _DefaultLogsDir := _LogsDir
 
 ; Both complete test modules retain their original registrations and callbacks.
 #Include unit/diagnostics/adapters/test_console_window.ahk
-#Include unit/keyboard/engine/key_combinations/test_key_combinations.ahk
+#Include support/key_combinations_test.ahk
 
 RunTests()

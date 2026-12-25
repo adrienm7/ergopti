@@ -22,6 +22,7 @@
 'use strict';
 
 const path = require('node:path');
+const { runnerPath } = require('../../lib/driver-tests.cjs');
 
 // Layer folders that do not tell two same-named files apart.
 const LAYER_FOLDER_NAMES = new Set([
@@ -63,8 +64,9 @@ function namesFile(text, file, basenameCounts) {
 		// only beside the nearest folder that tells it apart, spelled just before it
 		// (a path literal or a path.join argument list).
 		if ((basenameCounts().get(base) || 0) < 2) return true;
+		// A test kept beside its module is named by the path its runner knows.
 		const folder = path.posix
-			.dirname(file)
+			.dirname(runnerPath(file))
 			.split('/')
 			.reverse()
 			.find((name) => !LAYER_FOLDER_NAMES.has(name));

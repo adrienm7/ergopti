@@ -39,6 +39,7 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { appPath } = require('../lib/paths.cjs');
+const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const UPDATER = appPath('_shared', 'updater', 'data');
@@ -404,10 +405,10 @@ function checkModeRow() {
 function checkPorts() {
 	for (const entry of PORTS) {
 		expect(fs.existsSync(appPath(entry.port)), `${entry.port} must exist`);
-		const testPath = appPath(entry.test);
-		expect(fs.existsSync(testPath), `${entry.test} must exist`);
-		if (fs.existsSync(testPath)) {
-			let source = fs.readFileSync(testPath, 'utf8');
+		const replay = testPath(entry.test);
+		expect(fs.existsSync(replay), `${entry.test} must exist`);
+		if (fs.existsSync(replay)) {
+			let source = fs.readFileSync(replay, 'utf8');
 			// Both Lua drivers register one shared contract, which replays the file.
 			if (source.includes(`"${LUA_CONTRACT}"`))
 				source += fs.readFileSync(appPath('_shared', ...LUA_CONTRACT.split('.')) + '.lua', 'utf8');
@@ -417,7 +418,9 @@ function checkPorts() {
 			);
 		}
 		if (entry.wiring) {
-			const wiring = fs.readFileSync(appPath(entry.wiring.file), 'utf8');
+			const wiring = entry.wiring.file.endsWith('.ahk')
+				? windowsSuite()
+				: fs.readFileSync(appPath(entry.wiring.file), 'utf8');
 			expect(wiring.includes(entry.wiring.needle), `${entry.wiring.file} must run ${entry.test}`);
 		}
 	}

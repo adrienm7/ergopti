@@ -31,6 +31,7 @@ const os = require('node:os');
 const assert = require('node:assert/strict');
 const { scriptTokens } = require('../lib/script-source.cjs');
 const { filesUnder } = require('../lib/driver-files.cjs');
+const { runnerRelative } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests');
@@ -67,6 +68,8 @@ function resolveInclude(target, fromFile) {
 		t = t.replace(/%A_LineFile%/gi, fromFile);
 		return path.normalize(t).replace(/\\/g, '/');
 	}
+	// The script is run_all.ahk, whichever file names its folder.
+	if (/^%A_ScriptDir%\//i.test(t)) t = path.join(TESTS_DIR, t.replace(/^%A_ScriptDir%\//i, ''));
 	return path.resolve(path.dirname(fromFile), t).replace(/\\/g, '/');
 }
 
@@ -232,7 +235,7 @@ function main() {
 			`\x1b[31m[ERROR] ${orphans.length} test_*.ahk file(s) are not reachable from run_all.ahk's #Include closure — they never run.\x1b[0m`
 		);
 		for (const o of orphans) {
-			const rel = path.relative(TESTS_DIR, o).replace(/\\/g, '/');
+			const rel = runnerRelative(TESTS_DIR, o);
 			console.error(`    ${rel}   — add:  #Include ${rel}`);
 		}
 		console.error(

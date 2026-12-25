@@ -7,6 +7,7 @@ const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { testPath } = require('../lib/driver-tests.cjs');
 const { spawnSync } = require('node:child_process');
 
 // Execute the actual C#-assembled PAC expressions without networking or certificates.
@@ -110,13 +111,10 @@ for (const [name, rows] of [
 		}
 	}
 }
-const updaterSource = fs.readFileSync(
-	path.join(
-		__dirname,
-		'../../apps/ergoptia/src/windows/tests/unit/updater/engine/test_managed_transport.ahk'
-	),
-	'utf8'
+const managedTransportTest = testPath(
+	'windows/tests/unit/updater/engine/test_managed_transport.ahk'
 );
+const updaterSource = fs.readFileSync(managedTransportTest, 'utf8');
 assert.ok(
 	updaterSource.includes(
 		'this.Path == "/updater/407" ? "updater-refusal.managed-fixture.invalid" : "managed-fixture.invalid"'
@@ -386,6 +384,8 @@ const stagingResult = spawnSync(
 		path.join(__dirname, 'test_updater_staging_observation.ps1'),
 		'-WorkerSourcePath',
 		path.join(__dirname, '../../apps/ergoptia/src/windows/vendor/ergopti_updater_staging.ps1'),
+		'-FixturePath',
+		managedTransportTest,
 		'-HelperPath',
 		path.join(
 			__dirname,

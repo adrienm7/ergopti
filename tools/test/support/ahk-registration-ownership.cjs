@@ -14,7 +14,7 @@ const root = path.resolve(__dirname, '../../..');
 const source = fs.readFileSync(
 	path.join(
 		root,
-		'apps/ergoptia/src/windows/tests/unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
+		'packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_key_combinations.ahk'
 	),
 	'utf8'
 );

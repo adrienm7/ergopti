@@ -9,6 +9,7 @@
 
 local helpers = require("tests.helpers")
 local OnlySelector = require("tests.support.only_selector")
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
 
 helpers.describe("Focused fixture registration (fixture-only-selection)", function()
 	local variants = {
@@ -71,7 +72,7 @@ helpers.describe("Focused fixture registration (fixture-only-selection)", functi
 
 	helpers.it("retains the real shared gesture registration source", function()
 		local module_name = "tests.unit.gestures.engine.actions.test_dispatch_fences"
-		local path = helpers.driver_root() .. module_name:gsub("%.", "/") .. ".lua"
+		local path = DriverTests.path((helpers.driver_root():gsub("/$", "")), module_name)
 		local handle = assert(io.open(path, "rb"))
 		local source = assert(handle:read("*a"))
 		assert(handle:close())

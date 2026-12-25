@@ -58,6 +58,8 @@ local ports = {
 	["tests.lua.core.runner_poisoned_path"] = { install = function() return true end },
 	["luv"] = actual_require("luv"),
 	["tests.lua.core.runner_discovery"] = discovery,
+	-- No module keeps a test in this fixture.
+	["tests.lua.core_lifecycle.driver_tests"] = { install = function() end, kept_names = function() return {} end },
 	-- The --files selection is production code, like argument parsing.
 	["tests.lua.core.runner_files"] = actual_require("tests.lua.core.runner_files"),
 	["tests.lua.core.runner_red_file"] = actual_require("tests.lua.core.runner_red_file"),

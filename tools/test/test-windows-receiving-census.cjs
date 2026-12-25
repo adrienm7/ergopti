@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, rel } = require('#paths');
+const { keptPath, windowsSuite } = require('../lib/driver-tests.cjs');
 
 const SLUG = '(phys-w-receiving';
 const TESTS = `${rel('ergoptia.windows')}/tests`;
@@ -84,8 +85,8 @@ assert.equal(differences(['a: two (phys-w-receiving-x)', whole[1]], sample).leng
 assert.equal(differences(whole.slice(1), sample).length, 1, 'left out');
 assert.equal(differences([...whole].reverse(), sample).length, 1, 'moved');
 
-const included = [...read(`${TESTS}/run_all.ahk`).matchAll(/^#Include (unit\/\S+\.ahk)\s*$/gm)].map(
-	([, file]) => `${TESTS}/${file}`
+const included = [...windowsSuite().matchAll(/^#Include (unit\/\S+\.ahk)\s*$/gm)].map(([, file]) =>
+	keptPath(`${TESTS}/${file}`)
 );
 const cases = included.flatMap((file) => casesOf(read(file)));
 const census = censusOf(read(`${rel('tools.test')}/run-windows-receiving-scenarios.ps1`));

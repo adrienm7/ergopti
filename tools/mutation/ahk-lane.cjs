@@ -26,6 +26,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { runnerPath } = require('../lib/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { BatchJudge } = require('./ahk-batch.cjs');
@@ -213,7 +214,7 @@ async function openAhkLane({ tests, files, mutated, roots, cache, each, quick })
 	const suite = path.posix.join(rel('ergoptia.windows'), 'tests');
 	const chosen = files.filter(
 		(file) =>
-			file.startsWith(`${suite}/unit/`) &&
+			runnerPath(file).startsWith(`${suite}/unit/`) &&
 			/^test_.*\.ahk$/.test(path.posix.basename(file)) &&
 			tests(file)
 	);
@@ -234,7 +235,9 @@ async function openAhkLane({ tests, files, mutated, roots, cache, each, quick })
 		throw error;
 	}
 	const folders = [rel('ergoptia.windows'), rel('ergoptia.shared')];
-	const watched = files.filter((file) => folders.some((folder) => file.startsWith(`${folder}/`)));
+	const watched = files.filter((file) =>
+		folders.some((folder) => runnerPath(file).startsWith(`${folder}/`))
+	);
 	const tree = new TreeGuard(REPO_ROOT, roots, watched);
 	return new AhkLane({ ...parts, sources, coverage, tree, quick });
 }

@@ -29,6 +29,7 @@ const { pinnedNodeVersion } = require('./lib/host-toolchain.cjs');
 const { addExportForwards, readExports } = require('./lib/pe-export-forwards.cjs');
 const { FORWARDS, completeKernel32 } = require('./lib/wine-kernel32.cjs');
 const { filesUnder } = require('../lib/driver-files.cjs');
+const { runnerPath } = require('../lib/driver-tests.cjs');
 
 // The ledger's size. It only goes down: a red test is fixed, never listed.
 const LEDGER_CEILING = 404;
@@ -209,7 +210,8 @@ const files = suite.allFiles(driver);
 // Test files include other test files: a reader of run_all.ahk alone missed 233.
 const onDisk = ['meta', 'unit'].flatMap((folder) =>
 	filesUnder(path.join(driver, 'tests', folder))
-		.map((file) => path.relative(path.join(driver, 'tests'), file).split(path.sep).join('/'))
+		.map((file) => runnerPath(path.relative(repoPaths.REPO_ROOT, file).split(path.sep).join('/')))
+		.map((name) => path.posix.relative(repoPaths.rel('ergoptia.windows', 'tests'), name))
 		.filter((name) => /\/test_[^/]+\.ahk$/.test(name))
 );
 assert.ok(onDisk.length > 1000, `only ${onDisk.length} test files on disk; the reader broke`);

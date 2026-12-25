@@ -14,13 +14,7 @@
 			"windows/tests/fixtures",
 			"windows/tests/fixtures/core",
 			"windows/tests/meta/gestures",
-			"windows/tests/unit/ai/api",
-			"windows/tests/unit/ai/servers",
-			"windows/tests/unit/hotstrings/engine/engine",
-			"windows/tests/unit/metrics/engine/metrics",
-			"windows/tests/unit/metrics/engine/reader",
-			"windows/tests/unit/settings/engine/persistence",
-			"windows/tests/unit/updater/engine"
+			"windows/tests/unit/settings/engine/persistence"
 		]
 	},
 	"windows.tests_singleton": {
@@ -42,7 +36,7 @@
 	},
 	"macos.tests_oversized": {
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
-		"entries": ["macos/tests/support", "macos/tests/unit/metrics/engine/storage"]
+		"entries": ["macos/tests/support"]
 	},
 	"macos.tests_singleton": {
 		"reason": "A one-entry tests folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",

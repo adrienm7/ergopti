@@ -8,8 +8,8 @@
 				"{ai.package}/src/macos/adapters/**/*.lua"
 			],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/**/*.lua",
-				"!{ergoptia.macos}/tests/unit/ai/engine/vectors/test_rs256_signer_vectors.lua"
+				"{ai.package}/tests/macos/unit/**/*.lua",
+				"!{ai.package}/tests/macos/unit/engine/vectors/test_rs256_signer_vectors.lua"
 			]
 		}
 	],

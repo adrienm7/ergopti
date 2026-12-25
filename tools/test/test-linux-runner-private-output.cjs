@@ -24,6 +24,8 @@ const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
 const REPORTER = path.join(ROOT, 'tools/test/report.cjs');
 const ENTRY = path.join(ROOT, 'apps/ergoptia/src/linux/tests/run.lua');
 const CONTINUATION = 'linux-unit-module-continuation';
+// The runner names every test it skips: about 1 MiB of text, spawnSync's default bound.
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 const PRIVATE_FAILURE = 'controlled earlier unit failure';
 const workspace = fs.mkdtempSync(
 	path.join(fs.realpathSync(os.tmpdir()), 'ergopti-private-runner-')
@@ -53,7 +55,7 @@ const observations = [];
 
 /** Complete process waits precede reading either private stream. */
 function execute(label, program, args, cwd = ROOT) {
-	const result = spawnSync(program, args, { cwd, env });
+	const result = spawnSync(program, args, { cwd, env, maxBuffer: MAX_OUTPUT_BYTES });
 	assert.ifError(result.error);
 	assert.equal(result.signal, null, label + ' must finish without a termination signal');
 	assert.ok(Buffer.isBuffer(result.stdout) && Buffer.isBuffer(result.stderr));

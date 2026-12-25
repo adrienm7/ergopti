@@ -25,7 +25,8 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { trackedUnder } = require('../lib/driver-files.cjs');
+const { runnerPath } = require('../lib/driver-tests.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { APP_ROOT, isRunnableTest } = require('./lib/change-features.cjs');
 const { hostJobs } = require('./lib/job-slots.cjs');
@@ -58,9 +59,9 @@ function selectedFiles(options, prefix) {
 			.split(/\r?\n/)
 			.map((line) => line.trim())
 			.filter(Boolean);
-	return gitPaths(REPO_ROOT, ['ls-files', '-z', '--', prefix])
+	return trackedUnder([prefix])
 		.filter((file) => isRunnableTest(file, options.driver))
-		.map((file) => file.slice(prefix.length))
+		.map((file) => runnerPath(file).slice(prefix.length))
 		.sort();
 }
 

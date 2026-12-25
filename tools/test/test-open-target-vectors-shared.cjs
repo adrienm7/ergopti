@@ -26,6 +26,7 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS = appPath('_shared', 'tests', 'corpus', 'shortcuts', 'open_target_vectors.json');
@@ -246,7 +247,7 @@ const CONSUMERS = [
 	}
 ];
 for (const consumer of CONSUMERS) {
-	const abs = appPath(consumer.file);
+	const abs = testPath(consumer.file);
 	const source = fs.existsSync(abs) ? read(abs) : '';
 	check(source.includes(consumer.path), `${consumer.file} must read the shared open-target corpus`);
 }
@@ -255,7 +256,7 @@ check(
 	linuxManifest.includes('"tests.unit.shortcuts.actions.test_open_selection"'),
 	'the Linux test manifest must list test_open_selection'
 );
-const ahkRunner = read(appPath('windows', 'tests', 'run_all.ahk'));
+const ahkRunner = windowsSuite();
 check(
 	/^#Include unit\/shortcuts\/engine\/test_open_target_vectors\.ahk$/m.test(ahkRunner),
 	'windows/tests/run_all.ahk must #Include unit/shortcuts/engine/test_open_target_vectors.ahk'

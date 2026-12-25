@@ -35,6 +35,7 @@ const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const { windowsSuite } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN = appPath('windows');
@@ -210,7 +211,7 @@ for (const entry of previews) {
 }
 
 // 3. The AHK regression test runs.
-const runAll = read(path.join(WIN, 'tests', 'run_all.ahk'));
+const runAll = windowsSuite();
 check(
 	/^#Include unit\/hotstrings\/engine\/preview\/test_shows\.ahk$/m.test(runAll),
 	'run_all.ahk must include unit/hotstrings/engine/preview/test_shows.ahk'

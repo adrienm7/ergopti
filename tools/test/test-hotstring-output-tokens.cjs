@@ -22,6 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS_RELATIVE = ['tests', 'corpus', 'hotstrings', 'output_token_vectors.json'];
@@ -158,7 +159,7 @@ const CONSUMERS = [
 	'windows/tests/unit/hotstrings/engine/engine/test_output_tokens.ahk'
 ];
 for (const file of CONSUMERS) {
-	const abs = appPath(file);
+	const abs = testPath(file);
 	const source = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
 	check(source.includes('output_token_vectors.json'), `${file} must read the shared corpus`);
 }
@@ -167,7 +168,7 @@ check(
 	linuxManifest.includes('"tests.unit.hotstrings.engine.engine.test_output_token_vectors"'),
 	'the Linux test manifest must list test_output_token_vectors'
 );
-const ahkRunner = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
+const ahkRunner = windowsSuite();
 check(
 	/^#Include unit\/hotstrings\/engine\/engine\/test_output_tokens\.ahk$/m.test(ahkRunner),
 	'windows/tests/run_all.ahk must #Include test_hotstring_output_tokens.ahk'

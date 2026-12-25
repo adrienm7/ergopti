@@ -347,6 +347,8 @@ const COPIES = [
 	SCRIPT,
 	`${repoPath('{tools.lib}')}/repo-paths.cjs`,
 	`${repoPath('{tools.lib}')}/generated-file.cjs`,
+	`${repoPath('{tools.lib}')}/driver-tests.cjs`,
+	`${repoPath('{tools.lib}')}/paths.cjs`,
 	`${repoPath('{tools.lib}')}/products.cjs`
 ];
 

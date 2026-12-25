@@ -39,7 +39,7 @@ const PHASE_ALLOWLIST = new Set([
 	'apps/ergoptia/src/linux/hotstrings/engine/injector.lua',
 	'apps/ergoptia/src/macos/keyboard/adapters/karabiner/ke_lifecycle.lua',
 	'apps/ergoptia/src/macos/ai/engine/api/mlx_discovery.lua',
-	'apps/ergoptia/src/macos/tests/unit/metrics/engine/lifecycle/test_privacy.lua',
+	'packages/services/metrics/tests/macos/unit/engine/lifecycle/test_privacy.lua',
 	'apps/ergoptia/src/windows/metrics/engine/view/webview.ahk',
 	'apps/ergoptia/src/windows/ai/engine/ollama/deps_checker.ahk',
 	'apps/ergoptia/src/windows/keyboard/engine/keys/backspace.ahk',
