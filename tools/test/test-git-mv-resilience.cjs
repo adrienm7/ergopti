@@ -37,6 +37,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -86,23 +87,6 @@ const INTENTIONALLY_ABSENT = new Map([
 // ==================================================
 
 /**
- * Recursively collects every test file under a directory.
- * @param {string} dir Directory to walk.
- * @param {RegExp} nameRe Matches the basenames that count as tests.
- * @param {string[]} acc Accumulator.
- * @returns {string[]} Absolute paths.
- */
-function collectTests(dir, nameRe, acc) {
-	if (!fs.existsSync(dir)) return acc;
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) collectTests(full, nameRe, acc);
-		else if (entry.isFile() && nameRe.test(entry.name)) acc.push(full);
-	}
-	return acc;
-}
-
-/**
  * Extracts every capture group 1 match, slash-normalised.
  * @param {string} src Test file content.
  * @param {RegExp} re Stateful global regex.
@@ -126,15 +110,7 @@ function extract(src, re) {
  */
 function holdsAhk(abs) {
 	if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) return false;
-	const stack = [abs];
-	while (stack.length > 0) {
-		const dir = stack.pop();
-		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-			if (entry.isDirectory()) stack.push(path.join(dir, entry.name));
-			else if (entry.name.endsWith('.ahk')) return true;
-		}
-	}
-	return false;
+	return filesUnder(abs).some((file) => file.endsWith('.ahk'));
 }
 
 // ==================================================
@@ -194,7 +170,9 @@ for (const target of TARGETS) {
 	const pinnedFiles = new Set();
 	let pinCount = 0;
 
-	for (const testFile of collectTests(testsDir, target.testRe, [])) {
+	for (const testFile of filesUnder(testsDir).filter((file) =>
+		target.testRe.test(path.basename(file))
+	)) {
 		const src = fs.readFileSync(testFile, 'utf8');
 		if (target.skipRe && target.skipRe.test(src)) continue;
 		const pins = target.pins(src);

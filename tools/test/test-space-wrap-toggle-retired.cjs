@@ -39,6 +39,7 @@ const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
@@ -86,25 +87,15 @@ const errors = [];
  * @param {string[]} skip Top-level sub-directories left out.
  * @returns {string[]} Absolute paths.
  */
-function filesUnder(dir, exts, skip) {
-	const out = [];
-	(function walk(current) {
-		for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
-			const full = path.join(current, entry.name);
-			if (entry.isDirectory()) {
-				const skipped = current === dir && skip.includes(entry.name);
-				if (!SKIPPED_DIRS.has(entry.name) && !skipped) walk(full);
-			} else if (exts.some((ext) => entry.name.endsWith(ext))) {
-				out.push(full);
-			}
-		}
-	})(dir);
-	return out;
+function filesOf(dir, exts, skip) {
+	const isSkipped = (name, full) =>
+		SKIPPED_DIRS.has(name) || (path.dirname(full) === dir && skip.includes(name));
+	return filesUnder(dir, isSkipped).filter((file) => exts.some((ext) => file.endsWith(ext)));
 }
 
 let scanned = 0;
 for (const { dir, exts, skip = [] } of SCANNED) {
-	const files = filesUnder(dir, exts, skip);
+	const files = filesOf(dir, exts, skip);
 	if (files.length === 0) {
 		errors.push(
 			`${path.relative(ROOT, dir)}: no file read — the scan is broken and proves nothing.`

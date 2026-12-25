@@ -24,7 +24,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { trackedUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SELF = path.relative(ROOT, __filename).split(path.sep).join('/');
@@ -87,10 +87,7 @@ assert.deepEqual(
 );
 
 // 1. No tracked source or data file types the name.
-const scanned = gitPaths(ROOT, [
-	'ls-files',
-	'-z',
-	'--',
+const scanned = trackedUnder([
 	// The app folder, the parent of its shared tree.
 	path.posix.dirname(repoPaths.rel('ergoptia.shared')),
 	repoPaths.rel('tools')
