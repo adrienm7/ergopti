@@ -490,7 +490,9 @@ function M.new(ports)
 				constructing = false
 				if not execution_current() then return end
 				if not admitted then
-					installed_done(called, false, M.REASON.install, called and "refused" or dispatched)
+					-- A raised admission carries its error where installed would be.
+					if called then installed_done(true, false, M.REASON.install, "refused")
+					else installed_done(false, dispatched) end
 				elseif early then
 					installed_done(true, early[1], early[2], early[3], early[4])
 				end
