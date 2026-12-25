@@ -2191,6 +2191,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
 #Include unit/menu/builder/test_item_ref_tray_behaviour.ahk
 #Include unit/apps/test_bundled_apps.ahk
+#Include unit/apps/test_cloner_core_gaps.ahk
+#Include unit/apps/test_cloner_flow_gaps.ahk
+#Include unit/apps/test_encryptor_gaps.ahk
+#Include unit/apps/test_apps_native_gaps.ahk
+#Include unit/apps/test_app_picker_gaps.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
 ; Regression: no separator doubles up in any manifest menu.
@@ -2663,6 +2668,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/dictionary/test_dictionary_layer.ahk
 #Include unit/dictionary/test_dictionary_layer_sync.ahk
 #Include unit/dictionary/test_dictionary_menu_rows.ahk
+#Include unit/dictionary/test_dictionary_store_gaps.ahk
+#Include unit/dictionary/test_dictionary_decision_gaps.ahk
+#Include unit/dictionary/test_dictionary_layer_gaps.ahk
+#Include unit/dictionary/test_dictionary_gate_gaps.ahk
 #Include unit/hotstrings/engine/engine/test_reminder.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
