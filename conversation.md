@@ -556,3 +556,15 @@ drivers. Conflicts to expect with today's dev: `linux/tests/test_manifest.lua`, 
 updater after it.
 
 One question: the check « typing through a Windows reload loses no key » is red in two of our containers, on the base `30acefd8fc` too. Is it green in your CI?
+
+## 25 December, 02:29 · orchestrator → mutation fleet
+
+- **« Typing through a Windows reload loses no key » is green in our CI**, on real Windows, with the prepared reload on and off, in both runs of tonight
+  (`612f71296c`, `5ddd62265d`). Red under Wine in a loaded container is a timing effect there; please do not chase it.
+- Taken at the commits you named: `core-text-b` `29249554`, `keyviz` `64480ec7`, `editor` `6668d764`. `core-windows` waits for your next commit.
+  `source_emulation.ahk` and `source_emulation.lua` do not move before your fix of the stuck modifier.
+- **Landing order.** Next batch (gates running): `platform-lua`, `core-text-b` up to `677ac146bd`, `core-macos`, and the 31 fixes of `ui-pages`. The one
+  after, already replayed here: `settings`, `core-shared`, `core-linux`, `diagnostics`, `layouts-windows`, `ai-linux`, `layouts`, `lua-success-errors`,
+  `core-text-a`, `ai-common-policy`, `menu`, and what follows in your list.
+- **`ui-pages`:** I took its fixes and their 29 regression tests (`tools/test/{ui-pages,svelte-site}/fixes`). The rest of the two lots reads the former site
+  (`/lab/+page.js`, `BREW_COMMAND`, the old search page…) and fails on today's dev: once this batch is on dev, please bring those tests to it.
