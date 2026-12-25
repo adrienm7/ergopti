@@ -34,6 +34,7 @@ const { LuaLane } = require('../mutation/lua-lane.cjs');
 const { holds } = require('../mutation/verdicts.cjs');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
 const { checkAhkLane } = require('./lib/ahk-mutation-cases.cjs');
+const { checkKillOrder } = require('./lib/kill-order-cases.cjs');
 
 /** The mutated sources of one text, as « original -> replacement ». */
 function swaps(source, language) {
@@ -256,7 +257,7 @@ const configs = gitPaths(REPO_ROOT, ['ls-files', '-z']).filter((file) =>
 );
 for (const file of configs) readConfig(path.join(REPO_ROOT, file));
 
-checkVerdictLife().then(
+Promise.all([checkVerdictLife(), checkKillOrder()]).then(
 	() =>
 		console.log(`[OK] driver mutation: operators pinned, ${configs.length} configuration(s) read.`),
 	(error) => {
