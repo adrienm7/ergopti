@@ -767,6 +767,10 @@ InstallSendNoOps()
 #Include unit/settings/engine/test_io_save_queue.ahk
 #Include unit/settings/engine/test_io_collection.ahk
 #Include unit/settings/engine/test_io_script_shortcuts.ahk
+#Include unit/settings/engine/io/test_io_save_intent.ahk
+#Include unit/settings/engine/io/test_io_commit_reports.ahk
+#Include unit/settings/engine/io/test_io_selection.ahk
+#Include unit/settings/engine/io/test_io_slot_follow.ahk
 #Include unit/settings/engine/persistence/test_neutral_config_manifest.ahk
 #Include unit/test_config_scope_manifest.ahk
 #Include unit/settings/engine/scope/test_menus.ahk
