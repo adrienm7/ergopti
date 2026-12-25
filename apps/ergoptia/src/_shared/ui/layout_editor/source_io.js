@@ -611,6 +611,25 @@ var LayoutSourceIO = (function () {
 	}
 
 	/**
+	 * An added dead key beside the file's: the two state and action names are the
+	 * only things they can still share, and references go by id, so the added one
+	 * takes a free state and lets the compiler derive its action name.
+	 * @param {object} entry - The added dead key, its id unused by the file.
+	 * @param {object[]} fileKeys - The file's dead keys.
+	 * @returns {object}
+	 */
+	function besideDeadKey(entry, fileKeys) {
+		const states = new Set(fileKeys.map((dead) => dead.state || dead.id));
+		const kept = Object.assign({}, entry);
+		if (fileKeys.some((dead) => own(kept, 'action_id') && dead.action_id === kept.action_id))
+			delete kept.action_id;
+		if (!states.has(kept.state || kept.id)) return kept;
+		let n = 2;
+		while (states.has(`${kept.id}_${n}`)) n++;
+		return Object.assign(kept, { state: `${kept.id}_${n}` });
+	}
+
+	/**
 	 * Adds the records a preserved document holds beside its XML to that XML's
 	 * conversion: its names, its board and every record of ADDED_RECORDS as they
 	 * are, its export settings over the file's, and its layers and dead keys after
@@ -631,7 +650,9 @@ var LayoutSourceIO = (function () {
 		for (const field of ['layers', 'dead_keys']) {
 			const ids = new Set((converted[field] || []).map((entry) => entry.id));
 			const kept = (added[field] || []).filter((entry) => !ids.has(entry.id));
-			if (kept.length) next[field] = (converted[field] || []).concat(kept);
+			const file = converted[field] || [];
+			const beside = field === 'dead_keys' ? kept.map((entry) => besideDeadKey(entry, file)) : kept;
+			if (kept.length) next[field] = file.concat(beside);
 			if (kept.length < (added[field] || []).length) replaced = true;
 		}
 		if (replaced) lost.push('keylayout_added_records');
