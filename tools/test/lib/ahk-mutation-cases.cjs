@@ -136,16 +136,17 @@ function checkKeptCoverage() {
 		'one that does not load is no such file'
 	);
 	assert.ok(!isEmpty(['a.ahk', 'b.ahk'], '1..0'));
-	const kept = { reached: [[1, [0]]], loading: [], of: listDigest(tests) };
-	assert.ok(
-		isOf(kept, [
-			{ test: 'a', ms: 5 },
-			{ test: 'b', ms: 9 }
-		]),
-		'the time is no matter'
-	);
-	assert.ok(!isOf(kept, tests.slice(0, 1)), 'fewer tests: the numbers name other ones');
-	assert.ok(!isOf(undefined, tests));
+	const kept = { reached: [[1, [0]]], loading: [], of: listDigest(tests), hash: 'h' };
+	const later = [
+		{ test: 'a', ms: 5 },
+		{ test: 'b', ms: 9 }
+	];
+	assert.ok(isOf(kept, later, 'h'), 'the time is no matter');
+	assert.ok(!isOf(kept, tests.slice(0, 1), 'h'), 'fewer tests: the numbers name other ones');
+	assert.ok(!isOf(kept, tests, 'changed'), 'a changed source they enter');
+	assert.ok(isOf({ ...kept, reached: [] }, tests, 'changed'), 'one they never entered');
+	assert.ok(!isOf({ ...kept, reached: [], loading: [2] }, tests, 'changed'), 'one entered at load');
+	assert.ok(!isOf(undefined, tests, 'h'));
 }
 
 /** What the runner and the child scripts of its tests wrote is read together. */
