@@ -560,6 +560,15 @@ _ResolveFireCategory(Spec) {
 	return Spec.HasOwnProp("Category") ? Spec.Category : ""
 }
 
+; Queues the row of a fired Spec. A hotstring that waited for a longer one is
+; logged by its own trigger, not by the text typed since.
+_PrefixJournalFire(Spec, IsPrivate) {
+	_HSE_QueueFireLog(Spec.HasOwnProp("Waited") ? Spec.Waited.Trigger : Spec.Trigger,
+		Spec.HasOwnProp("Replacement") ? Spec.Replacement : Spec.Trigger,
+		_ResolveFireHType(Spec), _ResolveFireCategory(Spec),
+		Spec.HasOwnProp("Section") ? Spec.Section : "", IsPrivate)
+}
+
 ; Toggle the render/depth guard around an output transaction.  Synthetic
 ; provenance is enforced by the InputHook's I1 input level, so this guard must
 ; never suppress a physical character merely because it arrives near a send.
@@ -1593,7 +1602,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 							return
 					}
 				} catch as _UIAErr {
-					LoggerError("PrefixWatcher", "UIA wrap error for char '{1}': {2}.", Char, _UIAErr.Message)
+					LoggerError("PrefixWatcher", "Wrapping the selection failed: {1}.", _UIAErr.Message)
 				}
 			}
 		}
@@ -1770,18 +1779,6 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 						_PrefixAppendTypedChar(Char)
 					return
 				}
-				; Log the fired hotstring. ``h_type`` is taken from the
-				; preceding suggestion when available (richest categorisation —
-				; "autocorrection", "personal", …) and falls back to a basic
-				; star/endchar tag so dispatch paths that bypass the tooltip
-				; (single-char-after-magic-key triggers that fire below
-				; _MIN_PREFIX_LEN) still carry meaningful metadata.
-				HotstringHType := _ResolveFireHType(HSEMatch)
-				HotstringRepl := HSEMatch.HasOwnProp("Replacement") ? HSEMatch.Replacement : HSEMatch.Trigger
-				; A repeat is classified "repeat_key" so the WPM widget stays at the
-				; default colour, the same value every deferred owner logs.
-				HotstringCategory := _ResolveFireCategory(HSEMatch)
-				HotstringSection := HSEMatch.HasOwnProp("Section") ? HSEMatch.Section : ""
 				; Metrics logging is analytics — enqueue it and return; the heavy
 				; KL_LogHotstring work runs off the keystroke path (see
 				; _HSE_QueueFireLog) so a disk/lookup spike can never stall the fire
@@ -1790,7 +1787,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				; metrics/WPM pipeline as one — it inflated the hotstring counters and the
 				; per-section stats with expansions that never appeared on screen.
 				if _HseFired
-					_HSE_QueueFireLog(HSEMatch.HasOwnProp("Waited") ? HSEMatch.Waited.Trigger : HSEMatch.Trigger, HotstringRepl, HotstringHType, HotstringCategory, HotstringSection, HotstringIsPrivate)
+					_PrefixJournalFire(HSEMatch, HotstringIsPrivate)
 				; From here on the two keystroke buffers may hold the resolved value:
 				; the engine already applied the expansion to HSE_Buffer, and the sync
 				; below copies it into the watcher's. Raised for BOTH fire shapes — the
@@ -1851,7 +1848,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			_PrefixAppendTypedChar(Char)
 			HotPath_LogIfSlow("Prefix.AppendChar", AppendStarted)
 		} catch as Err {
-			LoggerError("PrefixWatcher", "OnChar error for char '{1}': {2}.", Char, Err.Message)
+			LoggerError("PrefixWatcher", "OnChar failed: {1}.", Err.Message)
 		}
 	} finally {
 		; A return between the open and the close of a stretch still closes it.
@@ -2105,9 +2102,7 @@ HotstringCompleteEndKey(Char, GateTick := 0) {
 		if IsPrivate
 			_PrefixPrivateResidue := true
 		_PrefixCommitPostFireEffect(Effect)
-		_HSE_QueueFireLog(Match.Trigger, Match.Replacement, "endchar",
-			Match.HasOwnProp("Category") ? Match.Category : "",
-			Match.HasOwnProp("Section") ? Match.Section : "", IsPrivate)
+		_PrefixJournalFire(Match, IsPrivate)
 		return true
 	} finally {
 		Critical(PreviousCritical)
