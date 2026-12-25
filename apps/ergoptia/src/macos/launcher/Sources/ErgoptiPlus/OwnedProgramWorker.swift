@@ -326,9 +326,9 @@ enum OwnedProgramWorker {
 		return ownedProgramWrite(line, to: STDOUT_FILENO) ? 0 : 74
 	}
 
-	private static func runBridge(executable: String, maximumRequestBytes: Int) -> Int32 {
+	static func runBridge(executable: String, maximumRequestBytes: Int, _ system: StoppedGuardianSystem = StoppedGuardianSystem()) -> Int32 {
 		prepareLeaseChildReaping()
-		guard let expectedExecutable = LeaseExecutableIdentity.capture(at: executable) else {
+		guard let expectedExecutable = system.identity(executable) else {
 			return refuseBridgeBeforeGuardian(ESTALE)
 		}
 		guard let sockets = makeReservedLeaseSocketEndpoints() else { return refuseBridgeBeforeGuardian(errno == 0 ? EIO : errno) }
@@ -371,14 +371,14 @@ enum OwnedProgramWorker {
 		guard error == 0 else { return refuseBridgeBeforeGuardian(error) }
 		// No private request is transferred until this exact suspended signed role
 		// passes its post-spawn vnode fence. Refusal proves no payload could exist.
-		guard LeaseExecutableIdentity.capture(at: executable) == expectedExecutable else {
-			return retireHeldGuardian(guardian, refusal: ESTALE)
+		guard system.identity(executable) == expectedExecutable else {
+			return retireHeldGuardian(guardian, refusal: ESTALE, system)
 		}
 		guard ownedProgramSetNonblocking(control), ownedProgramSetNonblocking(STDIN_FILENO) else {
-			return retireHeldGuardian(guardian, refusal: errno == 0 ? EIO : errno)
+			return retireHeldGuardian(guardian, refusal: errno == 0 ? EIO : errno, system)
 		}
-		guard Darwin.kill(guardian, SIGCONT) == 0 else {
-			return retireHeldGuardian(guardian, refusal: errno)
+		guard system.signal(guardian, SIGCONT) == 0 else {
+			return retireHeldGuardian(guardian, refusal: errno, system)
 		}
 		var input = OwnedProgramLineDecoder(maximumBytes: maximumRequestBytes)
 		var output = OwnedProgramLineDecoder(maximumBytes: 128)
@@ -472,14 +472,13 @@ enum OwnedProgramWorker {
 		return fields[1] != "RETIRED" || code <= 255
 	}
 
-	private static func retireHeldGuardian(_ guardian: pid_t, refusal: Int32) -> Int32 {
+	private static func retireHeldGuardian(_ guardian: pid_t, refusal: Int32, _ system: StoppedGuardianSystem) -> Int32 {
 		var pendingSent = false
 		var ownershipLost = false
-		while true {
+		repeat {
 			if !ownershipLost {
-				let signalError = Darwin.kill(guardian, SIGKILL) == 0 ? 0 : errno
-				var status: Int32 = 0
-				let waited = waitpid(guardian, &status, WNOHANG)
+				let signalError = system.signal(guardian, SIGKILL) == 0 ? 0 : errno
+				let waited = system.wait(guardian)
 				if waited == guardian { return refuseBridgeBeforeGuardian(refusal) }
 				let waitError = waited == -1 ? errno : 0
 				// No numeric operation is safe once another actor reaped the child.
@@ -491,8 +490,8 @@ enum OwnedProgramWorker {
 					_ = ownedProgramWrite(Data("V1 PENDING \(error)\n".utf8), to: STDOUT_FILENO)
 				}
 			}
-			ownedProgramWaitReadable(-1)
-		}
+		} while system.pause(useconds_t(ownedProgramPollMilliseconds) * 1000)
+		return 70
 	}
 
 	private static func reapGuardian(_ guardian: pid_t, verifiedTerminal: Bool) -> Int32 {

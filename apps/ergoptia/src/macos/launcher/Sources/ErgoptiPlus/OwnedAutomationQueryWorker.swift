@@ -443,31 +443,40 @@ enum OwnedAutomationQueryWorker {
 	}
 
 	/// This child is still stopped: no query/native group was allowed to exist.
-	private static func retireStoppedGuardian(_ guardian: pid_t, refusal: Int32) -> Int32 {
+	private static func retireStoppedGuardian(_ guardian: pid_t, refusal: Int32, _ system: StoppedGuardianSystem) -> Int32 {
 		var ownershipLost = false
-		while true {
+		repeat {
 			if !ownershipLost {
 				// A captured unreaped child reserves its PID until this exact wait.
-				_ = Darwin.kill(guardian, SIGKILL)
-				var status: Int32 = 0
-				let result = waitpid(guardian, &status, WNOHANG)
+				_ = system.signal(guardian, SIGKILL)
+				let result = system.wait(guardian)
 				if result == guardian { return refuseBeforeGuardian(refusal) }
 				if result < 0 && errno != EINTR { ownershipLost = true }
 			}
 			// Unknown child ownership retains debt; never signal a reused PID.
-			usleep(LauncherTimings.automationGuardianPoll.microseconds)
-		}
+		} while system.pause(LauncherTimings.automationGuardianPoll.microseconds)
+		return 70
 	}
 
-	private static func runBridge(arguments: [String]) -> Int32 {
+	/// What the bridge asks of the system. The defaults are the system itself: only a test answers otherwise.
+	struct BridgeSystem {
+		var guardian = StoppedGuardianSystem()
+		/// The running image: whether it is unchanged, and whether a stopped child is that very image.
+		var image: (String) -> (current: () -> Bool, matches: (pid_t) -> Bool)? = { path in
+			OriginalQueryImage.capture(path).map { ($0.current, $0.stoppedChildMatches) }
+		}
+		var now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+	}
+
+	static func runBridge(arguments: [String], _ system: BridgeSystem = BridgeSystem()) -> Int32 {
 		// Includes acquisition/source witnesses. Expiry denies admission rather
 		// than pretending native allocation/uncertain retirement is interruptible.
-		let deadline = ProcessInfo.processInfo.systemUptime + 20
+		let deadline = system.now() + 20
 		prepareLeaseChildReaping()
 		let executable = arguments[0]
-		guard let image = OriginalQueryImage.capture(executable) else { return refuseBeforeGuardian(ESTALE) }
+		guard let image = system.image(executable) else { return refuseBeforeGuardian(ESTALE) }
 		defer { withExtendedLifetime(image) {} }
-		guard let expected = LeaseExecutableIdentity.capture(at: executable),
+		guard let expected = system.guardian.identity(executable),
 			let controls = makePipe() else { return refuseBeforeGuardian(ESTALE) }
 		guard let results = makePipe() else {
 			Darwin.close(controls[0]); Darwin.close(controls[1]); return refuseBeforeGuardian(EIO)
@@ -514,12 +523,12 @@ enum OwnedAutomationQueryWorker {
 		guard spawned == 0 else { return refuseBeforeGuardian(spawned) }
 		// An impossible PID cannot authorize a numeric signal; retain ownership debt.
 		guard guardian > 1, guardian != getpid() else { while true { usleep(LauncherTimings.automationGuardianPoll.microseconds) } }
-		guard LeaseExecutableIdentity.capture(at: executable) == expected, image.stoppedChildMatches(guardian),
+		guard system.guardian.identity(executable) == expected, image.matches(guardian),
 			nonblocking(STDIN_FILENO), nonblocking(inputDescriptor),
-			ProcessInfo.processInfo.systemUptime < deadline else {
-			return retireStoppedGuardian(guardian, refusal: ESTALE)
+			system.now() < deadline else {
+			return retireStoppedGuardian(guardian, refusal: ESTALE, system.guardian)
 		}
-		guard Darwin.kill(guardian, SIGCONT) == 0 else { return retireStoppedGuardian(guardian, refusal: errno) }
+		guard system.guardian.signal(guardian, SIGCONT) == 0 else { return retireStoppedGuardian(guardian, refusal: errno, system.guardian) }
 		var input = OwnedProgramLineDecoder(maximumBytes: 32), output = OwnedProgramLineDecoder(maximumBytes: 90000)
 		var transcript = BridgeTranscript()
 		var outbound = Data(), offset = 0, inputOpen = true, closeAfterFlush = false
@@ -553,7 +562,7 @@ enum OwnedAutomationQueryWorker {
 			}
 		}
 		while true {
-			if ProcessInfo.processInfo.systemUptime >= deadline { cancel() }
+			if system.now() >= deadline { cancel() }
 			readInput()
 			if inputDescriptor >= 0, offset < outbound.count {
 				let count = outbound.withUnsafeBytes { buffer in
@@ -595,12 +604,13 @@ enum OwnedAutomationQueryWorker {
 			if let status = guardianStatus, resultEOF {
 				// EOF or a normal helper exit alone cannot acknowledge an inner group.
 				guard status == 0, let terminal = transcript.terminal, closeAcknowledged else {
-					usleep(LauncherTimings.automationGuardianPoll.microseconds); continue
+					guard system.guardian.pause(LauncherTimings.automationGuardianPoll.microseconds) else { return 70 }
+					continue
 				}
 				guard streamValid, output.buffered.isEmpty else { return 70 }
 				for fact in transcript.setup { guard marker(fact) else { return 74 } }
 				if let payload = transcript.publishablePayload(guardianStatus: status, cancelled: cancelled || !activationDispatched || !image.current(),
-					beforeDeadline: ProcessInfo.processInfo.systemUptime < deadline) {
+					beforeDeadline: system.now() < deadline) {
 					guard marker(payload) else { return 74 }
 				}
 				return marker(terminal) ? 0 : 74
@@ -677,16 +687,9 @@ enum OwnedAutomationQueryWorker {
 		}
 		#endif
 		let observer = AutomationQueryErrors()
-		func refusal(_ reason: String) -> [String: Any] {
-			return ["version": 1, "operation": operation, "nonce": nonce, "status": "refused", "reason": reason]
-		}
+		func refuse(_ reason: String) -> Int32 { publish(ShortcutCatalogue.refusal(reason, operation: operation, nonce: nonce)) }
 		func publish(_ packet: [String: Any]) -> Int32 {
-			guard let bytes = try? JSONSerialization.data(withJSONObject: packet),
-				bytes.count <= automationMaximumBytes else {
-				let bytes = try! JSONSerialization.data(withJSONObject: refusal("native_refused"))
-				return write(bytes) ? 0 : 74
-			}
-			return write(bytes) ? 0 : 74
+			write(ShortcutCatalogue.bounded(packet, maximum: automationMaximumBytes, operation: operation, nonce: nonce)) ? 0 : 74
 		}
 		// Ask only whether existing consent permits the readonly request. Discovery
 		// must not open a TCC prompt or silently grant automation permission.
@@ -695,7 +698,7 @@ enum OwnedAutomationQueryWorker {
 		let addressError = address.withUnsafeBytes { bytes in
 			AECreateDesc(typeApplicationBundleID, bytes.baseAddress, address.count, &target)
 		}
-		guard addressError == noErr else { return publish(refusal("native_refused")) }
+		guard addressError == noErr else { return refuse("native_refused") }
 		defer { AEDisposeDesc(&target) }
 		let started = ProcessInfo.processInfo.systemUptime
 		let permission = determinePermission(deadline: started + targetLaunchSeconds,
@@ -703,50 +706,16 @@ enum OwnedAutomationQueryWorker {
 			query: { AEDeterminePermissionToAutomateTarget(&target, typeWildCard, typeWildCard, false) },
 			launch: { launchShortcutsEvents(until: started + targetLaunchSeconds) },
 			pause: { usleep(LauncherTimings.automationPermissionPoll.microseconds) })
-		guard permission == noErr else {
-			return publish(refusal(permission == -1743 || permission == -1744
-				? "automation_permission_refused" : "native_refused"))
-		}
-		guard let app = SBApplication(bundleIdentifier: "com.apple.shortcuts.events") else {
-			return publish(refusal("native_refused"))
-		}
+		guard permission == noErr else { return refuse(ShortcutCatalogue.refusalReason(permission: permission)) }
+		guard let app = SBApplication(bundleIdentifier: "com.apple.shortcuts.events") else { return refuse("native_refused") }
 		app.delegate = observer
 		app.timeout = 600
 		guard let catalogue = app.value(forKey: "shortcuts") as? SBElementArray else {
-			return publish(refusal(observer.failure ?? "native_refused"))
+			return refuse(observer.failure ?? "native_refused")
 		}
-		func row(_ object: Any) -> [String: Any]? {
-			guard let object = object as? SBObject,
-				let id = object.value(forKey: "id") as? String, validIdentifier(id),
-				let name = object.value(forKey: "name") as? String, !name.utf8.contains(0), name.utf8.count <= 4096,
-				let accepts = object.value(forKey: "acceptsInput") as? NSNumber,
-				CFGetTypeID(accepts) == CFBooleanGetTypeID(), observer.failure == nil else { return nil }
-			return ["id": id, "name": name, "accepts_input": accepts.boolValue]
-		}
-		var rows: [[String: Any]] = [], truncated = false
-		if operation == "discover" {
-			let count = catalogue.count
-			if let failure = observer.failure { return publish(refusal(failure)) }
-			guard count <= 256 else { return publish(refusal("catalogue_limit")) }
-			var ids = Set<String>()
-			for index in 0..<min(count, 64) {
-				guard let value = row(catalogue.object(at: index)), let id = value["id"] as? String,
-					ids.insert(id).inserted else { return publish(refusal(observer.failure ?? "native_refused")) }
-				rows.append(value)
-			}
-			guard catalogue.count == count, observer.failure == nil else {
-				return publish(refusal(observer.failure ?? "native_refused"))
-			}
-			truncated = count > 64
-		} else {
-			let identifier = arguments[4]
-			guard let chosen = row(catalogue.object(withID: identifier)), chosen["id"] as? String == identifier,
-				let after = row(catalogue.object(withID: identifier)), NSDictionary(dictionary: chosen).isEqual(to: after)
-			else { return publish(refusal(observer.failure ?? "missing")) }
-			rows = [chosen]
-		}
-		return publish(["version": 1, "operation": operation, "nonce": nonce,
-			"status": "observed", "rows": rows, "truncated": truncated])
+		let shortcuts = ShortcutCatalogue(count: { catalogue.count }, element: { catalogue.object(at: $0) },
+			elementWithID: { catalogue.object(withID: $0) }, property: { ($0 as? SBObject)?.value(forKey: $1) }, failure: { observer.failure })
+		return publish(shortcuts.answer(operation: operation, nonce: nonce, identifier: arguments.count > 4 ? arguments[4] : nil))
 	}
 
 	/// A permission observation is metadata, never catalogue or invocation admission.

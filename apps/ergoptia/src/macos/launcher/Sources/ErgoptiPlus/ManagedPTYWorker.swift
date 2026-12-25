@@ -56,7 +56,7 @@ struct ManagedPTYRequest {
 	}
 }
 
-private final class ManagedPTYSignalLatch: @unchecked Sendable {
+final class ManagedPTYSignalLatch: @unchecked Sendable {
 	private let lock = NSLock()
 	private var value = false
 	func set() { lock.lock(); value = true; lock.unlock() }
@@ -260,7 +260,7 @@ enum ManagedPTYSource {
 	}
 }
 
-private final class ManagedPTYReceipt {
+final class ManagedPTYReceipt {
 	let descriptor: Int32
 	private let path: String
 	private let identity: stat
@@ -382,10 +382,10 @@ enum ManagedPTYWorker {
 			started: started, parent: parent, latch: latch)
 	}
 
-	private static func bridge(executable: String, input: Data, request: ManagedPTYRequest,
-		receipt: ManagedPTYReceipt, started: TimeInterval, parent: pid_t, latch: ManagedPTYSignalLatch) -> Int32 {
+	static func bridge(executable: String, input: Data, request: ManagedPTYRequest, receipt: ManagedPTYReceipt, started: TimeInterval,
+		parent: pid_t, latch: ManagedPTYSignalLatch, _ system: StoppedGuardianSystem = StoppedGuardianSystem()) -> Int32 {
 		prepareLeaseChildReaping()
-		guard let expected = LeaseExecutableIdentity.capture(at: executable),
+		guard let expected = system.identity(executable),
 			let sockets = makeReservedLeaseSocketEndpoints() else { return 74 }
 		let control = sockets.outerDescriptor
 		let inner = sockets.innerDescriptor
@@ -417,13 +417,7 @@ enum ManagedPTYWorker {
 		guard error == 0 else { return 74 }
 		// Keep this exact child unreaped until its privileged terminal arrives.
 		// A rejected suspended role cannot have created any payload descendant.
-		if LeaseExecutableIdentity.capture(at: executable) != expected {
-			_ = Darwin.kill(guardian, SIGKILL)
-			var status: Int32 = 0
-			while waitpid(guardian, &status, 0) < 0 && errno == EINTR { }
-			return 74
-		}
-		guard Darwin.kill(guardian, SIGCONT) == 0 else {
+		guard system.identity(executable) == expected, system.signal(guardian, SIGCONT) == 0 else {
 			_ = Darwin.kill(guardian, SIGKILL)
 			var status: Int32 = 0
 			while waitpid(guardian, &status, 0) < 0 && errno == EINTR { }
