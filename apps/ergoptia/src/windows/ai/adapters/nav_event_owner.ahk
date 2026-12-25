@@ -1741,8 +1741,7 @@ _LLM_NavEventOwnerApplyReceipt(Receipt) {
 		return 0
 	Token := Receipt.Get("owner_token", 0)
 	TargetIdx := Receipt.Get("target_idx", 0)
-	if !(Token is Integer) || Token <= 0
-			|| !_LLM_NavEventOwnerRecords.Has(Token)
+	if !_LLM_NavEventOwnerRecords.Has(Token)
 		return 0
 	Entry := _LLM_NavEventOwnerRecords[Token]
 	Record := Entry.Record
@@ -1761,8 +1760,7 @@ _LLM_NavEventOwnerProfileEntryFromReceipt(Receipt) {
 	Token := Receipt.Get("owner_token", 0)
 	Epoch := Receipt.Get("owner_epoch", 0)
 	TargetIdx := Receipt.Get("target_idx", 0)
-	if !(Token is Integer) || Token <= 0 || Epoch != Token
-			|| !_LLM_NavEventOwnerProfileOwners.Has(Token)
+	if Epoch != Token || !_LLM_NavEventOwnerProfileOwners.Has(Token)
 		return 0
 	Entry := _LLM_NavEventOwnerProfileOwners[Token]
 	if !IsObject(Entry) || !(Entry.Order is Array)
@@ -1778,14 +1776,10 @@ _LLM_NavEventOwnerApplyProfileReceipt(Receipt, SelectFn := 0) {
 	global _LLM_NavEventOwnerProfileEffectActive
 	global _LLM_NavEventOwnerProfileFailures
 	global LLM_NAV_EVENT_OWNER_PROFILE_MAX_ATTEMPTS
-	if !(Receipt is Map)
-		return false
 	Entry := _LLM_NavEventOwnerProfileEntryFromReceipt(Receipt)
 	if !IsObject(Entry)
 		return false
-	Sequence := Receipt.Get("seq", 0)
-	Token := Receipt.Get("owner_token", 0)
-	TargetIdx := Receipt.Get("target_idx", 0)
+	Sequence := Receipt["seq"], Token := Receipt["owner_token"], TargetIdx := Receipt["target_idx"]
 	if !Receipt.Get("profile_effect_done", false) {
 		PreviousCritical := Critical("On")
 		try {
@@ -1795,17 +1789,12 @@ _LLM_NavEventOwnerApplyProfileReceipt(Receipt, SelectFn := 0) {
 			ProfileId := Entry.Order[TargetIdx]
 		} finally Critical(PreviousCritical)
 		Applied := false
-		FailureDetail := ""
+		FailureDetail := "Profile hotkey selection was refused."
 		try {
-			if !HasMethod(SelectFn, "Call") {
-				if !IsSet(LLM_Menu_SetProfile)
-					throw Error("Profile selection callback is unavailable")
+			if !HasMethod(SelectFn, "Call")
 				SelectFn := LLM_Menu_SetProfile
-			}
 			Status := SelectFn.Call(ProfileId)
 			Applied := (Status is Integer) && Status == 1
-			if !Applied
-				FailureDetail := "Profile hotkey selection was refused."
 		} catch as Err
 			FailureDetail := "Profile hotkey selection raised an error: "
 				. Err.Message . "."
@@ -2132,17 +2121,11 @@ _LLM_NavEventOwnerCheckNativeHealth() {
 			return true
 		RuntimeEpoch := _LLM_NavEventOwnerRuntimeEpoch
 	} finally Critical(PreviousCritical)
-	HealthReadFailed := false
-	NativeErrorCode := 0
+	NativeErrorCode := -1
 	try NativeErrorCode := _LLM_NavEventOwnerCall("last_error",
 		_LLM_NavEventOwnerNativeGetLastOsError)
-	catch
-		HealthReadFailed := true
-	if !HealthReadFailed
-			&& NativeErrorCode is Integer && NativeErrorCode == 0
+	if NativeErrorCode is Integer && NativeErrorCode == 0
 		return true
-	if HealthReadFailed || !(NativeErrorCode is Integer)
-		NativeErrorCode := -1
 	return _LLM_NavEventOwnerRecoverNativeHealth(
 		NativeErrorCode, RuntimeEpoch)
 }
@@ -2156,15 +2139,13 @@ _LLM_NavEventOwnerService(RenderFn := 0, DegradeFn := 0) {
 	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerQuarantined
 	global _LLM_NavEventOwnerStartRollbackPending
 	global _LLM_NavEventOwnerStopPending
-	if IsSet(_HSE_RetryTerminalReplay)
-		try _HSE_RetryTerminalReplay()
+	try _HSE_RetryTerminalReplay()
 	; A refused quarantine Stop deliberately retains the only service route for
 	; receipts which were already suppressed. Drain them while fail-open
 	; quarantine blocks new decisions; a proved Stop disarms this timer instead.
 	if _LLM_NavEventOwnerStarted || _LLM_NavEventOwnerQuarantined
 		_LLM_NavEventOwnerDrain(RenderFn, DegradeFn)
-	if _LLM_NavEventOwnerStarted && !_LLM_NavEventOwnerQuarantined
-		_LLM_NavEventOwnerCheckNativeHealth()
+	_LLM_NavEventOwnerCheckNativeHealth()
 	if _LLM_NavEventOwnerStopPending {
 		_LLM_NavEventOwnerRecoverPendingStop()
 		return
@@ -2176,8 +2157,7 @@ _LLM_NavEventOwnerService(RenderFn := 0, DegradeFn := 0) {
 	; A non-pending Stop refusal keeps the only wake/watchdog route alive. Retry
 	; terminal cleanup at a throttled boundary after every receipt and repaint debt
 	; has converged; otherwise quarantine would remain permanent until unrelated UI.
-	if _LLM_NavEventOwnerQuarantined
-		_LLM_NavEventOwnerQuarantineNow(true)
+	_LLM_NavEventOwnerQuarantineNow(true)
 }
 
 LLM_NavEventOwner_ScheduleDrain() {
