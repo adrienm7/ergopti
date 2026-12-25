@@ -758,7 +758,7 @@ function M.set_llm_enabled(enabled)
 		if type(fn) ~= "function" then
 			Logger.error(LOG, "LLM settlement '%s' is unavailable.", tostring(label))
 			committed = false
-			return false
+			return
 		end
 		local args = { ... }
 		local ok, result = xpcall(function()
@@ -768,9 +768,7 @@ function M.set_llm_enabled(enabled)
 			Logger.error(LOG, "LLM settlement '%s' did not commit (result: %s).",
 				tostring(label), tostring(result))
 			committed = false
-			return false
 		end
-		return true
 	end
 
 	settle("runtime gate", core_llm.set_runtime_llm_enabled, is_llm_enabled)
@@ -877,7 +875,6 @@ function M.set_llm_model(model_name)
 		if _model_transition_generation ~= my_transition_generation then return false end
 	end
 	local backend = core_llm.get_backend()
-	if _model_transition_generation ~= my_transition_generation then return false end
 	local setter = backend == "mlx" and core_llm.set_llm_model_mlx
 		or core_llm.set_llm_model_ollama
 	local setter_ok, committed = xpcall(setter, debug.traceback, model_name)
