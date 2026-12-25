@@ -145,5 +145,12 @@
 		"mutator": "StringLiteral",
 		"replacement": "\"Stryker was here!\"",
 		"reason": "The fallback is only tested against /^[a-z]$/, which refuses it as it refuses the empty string."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/catalogue.server.js",
+		"source": "const read = [product, ...(product.facts ?? []), ...features].map(({ source }) => source);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "A string has no source: the undefined it adds is no web address and is filtered out of the list."
 	}
 ]
