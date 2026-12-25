@@ -31,7 +31,7 @@ from the release itself, and sends macOS straight to its file.
 			{#if id === ASKS}
 				<a class="button sized" {...link(DOWNLOAD_PAGES[id])}>{t(`app.download.${id}.action`)}</a>
 			{:else}
-				<AppFile {id} href={app} {files} {optional} />
+				<AppFile {id} href={app} {files} {optional} stage={status} />
 			{/if}
 			<p class="small">{t(`app.download.${id}.note`)}</p>
 			{#if id !== ASKS}

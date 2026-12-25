@@ -157,9 +157,14 @@ export const TRY_LAYOUT = `${ROUTES.labTry}?layout=ergopti`;
 /** The repository, and the release page that lists every published file. */
 export const REPOSITORY = 'https://github.com/adrienm7/ergopti';
 export const ISSUES = `${REPOSITORY}/issues`;
-export const LATEST_RELEASE = `${REPOSITORY}/releases/latest`;
+/** Every release, the prereleases too. */
+export const RELEASES = `${REPOSITORY}/releases`;
+export const LATEST_RELEASE = `${RELEASES}/latest`;
 /** The same release as data: its files and their sizes. */
-export const RELEASE_API = 'https://api.github.com/repos/adrienm7/ergopti/releases/latest';
+const RELEASES_API = 'https://api.github.com/repos/adrienm7/ergopti/releases';
+export const RELEASE_API = `${RELEASES_API}/latest`;
+/** The newest releases, prereleases first among them: enough to find a file each of them carries. */
+export const NEWEST_RELEASES_API = `${RELEASES_API}?per_page=5`;
 
 /** The Discord server « bépo | ergodis », shared by several layouts; ours is its « ergopti » channel. */
 export const DISCORD = 'https://discord.gg/ptxRzBqcQP';
