@@ -72,20 +72,6 @@
 			"reason": "NUL is no pattern character: as a pattern it matches the same byte, or everything on LuaJIT, where the decoding pass then gives the same text."
 		},
 		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/key_path.lua",
-			"source": "index = text:find(\"[^ \\t]\", index) or (#text + 1)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Every index past the end of the text reads as the empty string and ends each loop, so one or two past the end cannot be told apart."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/key_path.lua",
-			"source": "index = text:find(canonical and \"[^A-Za-z0-9_:%-]\" or \"[^A-Za-z0-9_%-]\", index) or (#text + 1)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Every index past the end of the text reads as the empty string and ends each loop, so one or two past the end cannot be told apart."
-		},
-		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/line_edits.lua",
 			"source": "if record.last < start then held = record.last end",
 			"original": "<",
@@ -234,13 +220,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if key then",
-			"original": "key",
-			"replacement": "true",
-			"reason": "With a nil key none of the comparisons below holds, so nothing is written."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
 			"source": "if entry == PARSE_ERROR then",
 			"original": "entry == PARSE_ERROR",
 			"replacement": "false",
@@ -285,27 +264,6 @@
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
 			"source": "if document == nil then return nil end",
 			"original": "document == nil",
-			"replacement": "false",
-			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if val then",
-			"original": "val",
-			"replacement": "true",
-			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if val == nil then return nil end",
-			"original": "val == nil",
-			"replacement": "false",
-			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if output == nil then return PARSE_ERROR end",
-			"original": "output == nil",
 			"replacement": "false",
 			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
 		},
@@ -364,13 +322,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "What follows removed records is a header of at least three characters or the end of the file, so the comparison with the length of the file gives the same answer."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if val == nil then return PARSE_ERROR end",
-			"original": "val == nil",
-			"replacement": "false",
-			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
@@ -448,34 +399,6 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Two new members never share a name, a duplicate row being refused before."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
-			"source": "and (kind ~= \"number\" or 1 / existing == 1 / desired)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
-			"source": "and (kind ~= \"number\" or 1 / existing == 1 / u.value)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
-			"source": "and (type(wanted) ~= \"number\" or 1 / actual == 1 / wanted)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
-			"source": "or 1 / actual ~= 1 / owned.value",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
