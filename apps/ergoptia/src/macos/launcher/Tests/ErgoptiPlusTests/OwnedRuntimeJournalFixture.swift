@@ -12,6 +12,13 @@ import Foundation
 import XCTest
 @testable import ErgoptiPlus
 
+/// The number the next opened file would get: unchanged when nothing stayed open.
+func nextFreeDescriptor() -> Int32 {
+	let next = Darwin.open("/dev/null", O_RDONLY)
+	Darwin.close(next)
+	return next
+}
+
 #if ERGOPTI_GUARDIAN_TEST_SUPPORT
 final class OwnedRuntimeJournalFixture {
 	let parent: URL
@@ -21,13 +28,6 @@ final class OwnedRuntimeJournalFixture {
 
 	init() throws { parent = try OwnedRuntimeFixtureDirectory.create() }
 	deinit { try? FileManager.default.removeItem(at: parent) }
-
-	/// The number the next opened file would get: unchanged when nothing stayed open.
-	static func nextDescriptor() -> Int32 {
-		let next = Darwin.open("/dev/null", O_RDONLY)
-		Darwin.close(next)
-		return next
-	}
 
 	private func withDescriptor(_ url: URL, _ body: (Int32) throws -> Void) throws {
 		let descriptor = Darwin.open(url.path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW)

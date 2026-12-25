@@ -62,7 +62,7 @@ final class OwnedRuntimePlistCustodyTests: XCTestCase {
 	}
 
 	func testANewServiceFileIsAnnouncedWrittenThenRemovedOnRollback() throws {
-		let descriptor = OwnedRuntimeJournalFixture.nextDescriptor()
+		let descriptor = nextFreeDescriptor()
 		do {
 			let custody = try open()
 			XCTAssertEqual(text(ledger), "CORE_PLIST|1|pending\n")
@@ -81,21 +81,21 @@ final class OwnedRuntimePlistCustodyTests: XCTestCase {
 			assertRefuses(.cleanupPending) { try custody.prepare() }
 		}
 		XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: parent.path), [])
-		XCTAssertEqual(OwnedRuntimeJournalFixture.nextDescriptor(), descriptor, "nothing stays open")
+		XCTAssertEqual(nextFreeDescriptor(), descriptor, "nothing stays open")
 	}
 
 	func testARestartContinuesFromTheLedger() throws {
 		do { _ = try open() }
 		do { try open().prepare() }
 		XCTAssertEqual(text(ledger), line("owned"))
-		let descriptor = OwnedRuntimeJournalFixture.nextDescriptor()
+		let descriptor = nextFreeDescriptor()
 		do {
 			let custody = try open()
 			XCTAssertTrue(custody.current())
 			XCTAssertTrue(custody.rollbackUnregistered())
 		}
 		XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: parent.path), [])
-		XCTAssertEqual(OwnedRuntimeJournalFixture.nextDescriptor(), descriptor)
+		XCTAssertEqual(nextFreeDescriptor(), descriptor)
 	}
 
 	func testAFileThatAppearedBeforeOursIsNeverReplacedNorRemoved() throws {
@@ -171,7 +171,7 @@ final class OwnedRuntimePlistCustodyTests: XCTestCase {
 			changed[index] = value
 			return changed.joined(separator: "|") + "\n"
 		}
-		let descriptor = OwnedRuntimeJournalFixture.nextDescriptor()
+		let descriptor = nextFreeDescriptor()
 		let refused = ["", "\n", String(owned.dropLast()), owned + "\n", owned.dropLast() + "|\n", with(0, "VHID_PLIST"),
 			with(1, "2"), with(2, "pending"), with(2, "owneD"), with(3, "0" + parts[3]), with(3, "+" + parts[3]),
 			with(3, parts[3] + "1"), with(3, ""), with(3, "x"), with(4, "0"), with(4, "0" + parts[4]), with(4, "+" + parts[4]),
@@ -182,7 +182,7 @@ final class OwnedRuntimePlistCustodyTests: XCTestCase {
 			try write(ledger, Data(text.utf8), mode: 0o600)
 			assertRefuses(.cleanupPending, text.debugDescription) { _ = try open() }
 		}
-		XCTAssertEqual(OwnedRuntimeJournalFixture.nextDescriptor(), descriptor, "a refusal closes what it opened")
+		XCTAssertEqual(nextFreeDescriptor(), descriptor, "a refusal closes what it opened")
 		try write(ledger, Data(owned.utf8), mode: 0o644)
 		assertRefuses(.protection, "readable by others") { _ = try open() }
 		try write(ledger, Data(owned.utf8), mode: 0o600)
@@ -238,11 +238,11 @@ final class OwnedRuntimePlistCustodyTests: XCTestCase {
 		for (name, adopt, expected, make) in cases {
 			try renew()
 			try make()
-			let descriptor = OwnedRuntimeJournalFixture.nextDescriptor()
+			let descriptor = nextFreeDescriptor()
 			assertRefuses(expected, name) { _ = try open(adopt: adopt) }
 			XCTAssertNil(mode(ledger), name)
 			XCTAssertNotNil(mode(plist), name)
-			XCTAssertEqual(OwnedRuntimeJournalFixture.nextDescriptor(), descriptor, name)
+			XCTAssertEqual(nextFreeDescriptor(), descriptor, name)
 		}
 	}
 
