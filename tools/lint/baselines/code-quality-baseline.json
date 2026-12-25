@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4098,
-		"total": 17756,
-		"complex_function": 3054,
-		"dead_export": 534,
-		"long_function": 4887,
+		"total": 17743,
+		"complex_function": 3052,
+		"dead_export": 529,
+		"long_function": 4884,
 		"duplicate_block": 3317,
-		"long_file": 5652,
+		"long_file": 5649,
 		"import_cycle": 312
 	},
 	"files": {
@@ -371,7 +371,7 @@
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_chat_vision.lua": {
 			"complex_function": 2,
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/game_keys.lua": {
 			"complex_function": 1
@@ -4899,7 +4899,7 @@
 		"apps/ergoptia/src/macos/ai/ui/menu/init.lua": {
 			"complex_function": 7,
 			"import_cycle": 1,
-			"long_file": 18,
+			"long_file": 17,
 			"long_function": 5
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/models/custom_models.lua": {
@@ -4968,10 +4968,10 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/panels/backend_panel.lua": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"import_cycle": 1,
-			"long_file": 4,
-			"long_function": 2
+			"long_file": 3,
+			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/panels/local_server_panel.lua": {
 			"complex_function": 1,
@@ -5022,8 +5022,8 @@
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/startup_controller.lua": {
 			"complex_function": 7,
-			"long_file": 9,
-			"long_function": 8
+			"long_file": 8,
+			"long_function": 6
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/trigger_orchestrator.lua": {
 			"complex_function": 5,
@@ -5039,7 +5039,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/macos/ai/ui/model_browser/init.lua": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"long_file": 1,
 			"long_function": 2
 		},
@@ -6458,7 +6458,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/support/template_fixture.lua": {
-			"dead_export": 2,
+			"dead_export": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/ai/adapters/test_raw_request_backends.lua": {
@@ -10757,14 +10757,13 @@
 			"long_function": 1
 		},
 		"apps/site/src/web/lib/js/driverWindowHost.js": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"apps/site/src/web/lib/keyboard/keyLegend.js": {
 			"dead_export": 1
 		},
 		"apps/video/src/common/lib/data.ts": {
-			"dead_export": 3
+			"dead_export": 2
 		},
 		"apps/video/src/node/scripts/make-audio.mjs": {
 			"long_function": 1
@@ -11369,7 +11368,7 @@
 			"long_function": 7
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/game_chat_mode.lua": {
-			"dead_export": 3,
+			"dead_export": 2,
 			"long_file": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/init.lua": {

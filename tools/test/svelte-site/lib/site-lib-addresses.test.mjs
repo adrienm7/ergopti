@@ -12,9 +12,8 @@
 import assert from 'node:assert/strict';
 import { openSite, run } from '../../../mutation/modules/svelte-site/index.mjs';
 
-await run('site addresses', async () => {
-	const site = openSite();
-
+/** The comparer's frame. */
+async function comparerLinks(site) {
 	const comparer = await site.import('lib/js/comparerLink.js');
 	assert.ok(Object.isFrozen(comparer.COMPARER_LINK_PARAMS));
 	const names = [
@@ -39,7 +38,10 @@ await run('site addresses', async () => {
 	);
 	const every = names.map((name) => `${name}=${name}`).join('&');
 	assert.equal(comparer.comparerSrc('/c', {}, `?${every}`), `/c?${every}`);
+}
 
+/** The page where a layout is tried. */
+async function tryLinks(site) {
 	const tries = await site.import('lib/js/tryLink.js');
 	assert.equal(tries.TRY_LAYOUT_MESSAGE, 'ergopti-studio:try-layout');
 	assert.equal(tries.TRY_DEFAULT_LAYOUT, 'ergopti');
@@ -52,7 +54,10 @@ await run('site addresses', async () => {
 	assert.equal(tries.trySrc('/p', 'en', '', 'keyboard_emulation'), '/p?lang=en#keyboard_emulation');
 	for (const hash of ['', '#other', 'x#input-text', '#input-text-2'])
 		assert.equal(tries.trySrc('/p', 'en', '', hash), '/p?lang=en', hash);
+}
 
+/** The size a model's name tells. */
+async function modelSizes(site) {
 	const { parseParams } = await site.import('lib/js/paramCount.js');
 	for (const [raw, billions] of [
 		['7B', 7],
@@ -68,7 +73,10 @@ await run('site addresses', async () => {
 	])
 		assert.equal(parseParams(raw), billions, raw);
 	for (const raw of [undefined, null, 7]) assert.equal(parseParams(raw), 0, String(raw));
+}
 
+/** The system and the distribution of a visitor. */
+async function visitors(site) {
 	const system = await site.import('lib/js/visitorSystem.js');
 	assert.deepEqual([...system.VISITOR_SYSTEMS], ['windows', 'macos', 'linux', 'arm', 'phone']);
 	assert.ok(Object.isFrozen(system.VISITOR_SYSTEMS));
@@ -99,4 +107,13 @@ await run('site addresses', async () => {
 		assert.equal(distribution(`X11; ${name}; Linux x86_64`), name.toLowerCase());
 	assert.equal(distribution('X11; Linux x86_64'), '');
 	assert.equal(distribution('Ubuntu'), '');
+}
+
+await run('site addresses', async () => {
+	const site = openSite();
+
+	await comparerLinks(site);
+	await tryLinks(site);
+	await modelSizes(site);
+	await visitors(site);
 });

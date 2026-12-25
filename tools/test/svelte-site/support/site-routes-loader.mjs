@@ -112,9 +112,6 @@ export function i18nDouble(lists = {}) {
 	};
 }
 
-/** The head double: the page's head is the argument pageHead received. */
-export const headDouble = { pageHead: (page) => page, seo: { origin: 'https://example.test' } };
-
 /**
  * The exports of '@sveltejs/kit' the routes use.
  */
