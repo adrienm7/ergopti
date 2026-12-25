@@ -4435,14 +4435,26 @@
 		"tools/dev/ahk/bench-ahk-startup.cjs": {
 			"app": 2
 		},
+		"tools/dev/ahk/install-ahk-watcher.js": {
+			"app": 1
+		},
+		"tools/dev/ahk/remove_ahk_personal_configuration.js": {
+			"app": 1
+		},
+		"tools/dev/ahk/sync-private-ahk.js": {
+			"app": 3
+		},
+		"tools/dev/ahk/watch-ahk.js": {
+			"app": 1
+		},
+		"tools/dev/coordinator/integration-sweep.sh": {
+			"app": 2
+		},
 		"tools/dev/field-report/collect-linux-field-report.sh": {
 			"app": 8
 		},
 		"tools/dev/field-report/collect-windows-field-report.ps1": {
 			"app": 7
-		},
-		"tools/dev/coordinator/integration-sweep.sh": {
-			"app": 2
 		},
 		"tools/dev/field-report/field-guided.py": {
 			"app": 1
@@ -4462,12 +4474,6 @@
 		"tools/dev/field-report/field-todo-summary.py": {
 			"app": 8
 		},
-		"tools/dev/ahk/install-ahk-watcher.js": {
-			"app": 1
-		},
-		"tools/dev/run-app/install-macos-dev-prerelease.sh": {
-			"app": 5
-		},
 		"tools/dev/field-report/machine/linux-field-run.sh": {
 			"app": 6
 		},
@@ -4480,8 +4486,8 @@
 		"tools/dev/regen-staged.cjs": {
 			"app": 1
 		},
-		"tools/dev/ahk/remove_ahk_personal_configuration.js": {
-			"app": 1
+		"tools/dev/run-app/install-macos-dev-prerelease.sh": {
+			"app": 5
 		},
 		"tools/dev/run-app/run-macos-dev-app.sh": {
 			"app": 11
@@ -4490,12 +4496,6 @@
 			"app": 7
 		},
 		"tools/dev/run-app/stage-macos-dev-ollama-catalogue.py": {
-			"app": 1
-		},
-		"tools/dev/ahk/sync-private-ahk.js": {
-			"app": 3
-		},
-		"tools/dev/ahk/watch-ahk.js": {
 			"app": 1
 		},
 		"tools/diagnostics/apple_shortcuts_probe/chosen_id_backend.py": {
