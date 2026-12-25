@@ -466,12 +466,12 @@ RegisterMenuItem(MenuObj, ItemName, Callback, ReplayIdentity := "", CheckedFn :=
 		if !(ReplayIdentity is String)
 				throw TypeError("A menu replay identity must be a String.")
 		_MenuDispatchRequireCheckedFn(CheckedFn)
-		global _MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatchTokens, _MenuDispatchTokenCounter
+		global _MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatcherEpoch, _MenuDispatchTokens, _MenuDispatchTokenCounter
 
 		; To avoid the double-Add penalty (placeholder then replace), we use a
 		; mutable object to capture the ItemId AFTER the Add call, while the
 		; closure is already registered.
-		TrackedObj := { ItemId: 0, Callback: Callback, Token: 0 }
+		TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }
 		Wrapper    := (Args*) => _TrackedDispatch(TrackedObj, Args*)
 
 		; A new label appends exactly one native item. Record the count on both sides
@@ -793,12 +793,12 @@ _MenuCommandRetry(Callback, Args, Attempt, BusyFn, ArmFn, Registration := 0, Hel
 RegisterMenuItemInsert(MenuObj, BeforeItem, ItemName, Callback, ReplayIdentity := "") {
 		if !(ReplayIdentity is String)
 				throw TypeError("A menu replay identity must be a String.")
-		global _MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatchTokens, _MenuDispatchTokenCounter
+		global _MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatcherEpoch, _MenuDispatchTokens, _MenuDispatchTokenCounter
 
 		; Keep the same registration identity as RegisterMenuItem. _TrackedDispatch
 		; atomically fences wrappers from obsolete menu generations; omitting either
 		; field here made a click on an inserted item dereference a missing property.
-		TrackedObj := { ItemId: 0, Callback: Callback, Token: 0 }
+		TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }
 		Wrapper    := (Args*) => _TrackedDispatch(TrackedObj, Args*)
 
 		try {
