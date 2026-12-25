@@ -30,38 +30,26 @@ enum ManagedPACSource {
 		}
 	}
 
-	/// Foundation UTF-16 conversion may repair malformed input. Admit every
-	/// surrogate pair explicitly so a PAC never executes replacement text.
+	/// Foundation UTF-16 conversion may repair malformed input. The standard
+	/// decoder names each error, so a PAC never executes replacement text.
 	static func decode(_ bytes: Data) throws -> String {
 		let maximum = ManagedNetworkBootstrapPolicy.maximumPACSourceBytes
-		guard !bytes.isEmpty, bytes.count <= maximum else { throw Refusal.size }
+		guard bytes.count <= maximum else { throw Refusal.size }
 		let values = [UInt8](bytes)
 		let script: String
 		if values.starts(with: [255, 254]) || values.starts(with: [254, 255]) {
-			guard (values.count - 2) % 2 == 0 else { throw Refusal.decoding }
-			let little = values[0] == 255
+			guard values.count % 2 == 0 else { throw Refusal.decoding }
+			let (low, high) = values[0] == 255 ? (0, 1) : (1, 0)
+			var units = stride(from: 2, to: values.count, by: 2)
+				.map { UInt16(values[$0 + low]) | UInt16(values[$0 + high]) << 8 }.makeIterator()
 			var scalars = String.UnicodeScalarView()
-			var at = 2
-			func unit(_ index: Int) -> UInt32 {
-				little ? UInt32(values[index]) | (UInt32(values[index + 1]) << 8)
-					: (UInt32(values[index]) << 8) | UInt32(values[index + 1])
-			}
-			while at < values.count {
-				let first = unit(at)
-				at += 2
-				let value: UInt32
-				if (0xD800...0xDBFF).contains(first) {
-					guard at < values.count else { throw Refusal.decoding }
-					let second = unit(at)
-					guard (0xDC00...0xDFFF).contains(second) else { throw Refusal.decoding }
-					at += 2
-					value = 0x10000 + ((first - 0xD800) << 10) + second - 0xDC00
-				} else {
-					guard !(0xDC00...0xDFFF).contains(first) else { throw Refusal.decoding }
-					value = first
+			var decoder = UTF16()
+			reading: while true {
+				switch decoder.decode(&units) {
+				case .scalarValue(let scalar): scalars.append(scalar)
+				case .emptyInput: break reading
+				case .error: throw Refusal.decoding
 				}
-				guard let scalar = UnicodeScalar(value) else { throw Refusal.decoding }
-				scalars.append(scalar)
 			}
 			script = String(scalars)
 		} else {
@@ -77,9 +65,7 @@ enum ManagedPACSource {
 	/// function's arguments are bound; an invalid/non-writable function refuses.
 	static func bind(_ script: String, url: URL) throws -> String {
 		_ = try Authority(url)
-		guard !script.isEmpty, !script.utf8.contains(0),
-			script.utf8.count <= ManagedNetworkBootstrapPolicy.maximumPACSourceBytes,
-			let host = url.host else { throw Refusal.size }
+		guard !script.isEmpty, !script.utf8.contains(0), let host = url.host else { throw Refusal.size }
 		let bytes = try JSONSerialization.data(withJSONObject: [url.absoluteString, host])
 		guard var arguments = String(data: bytes, encoding: .utf8) else { throw Refusal.decoding }
 		arguments = arguments.replacingOccurrences(of: "\u{2028}", with: "\\u2028")

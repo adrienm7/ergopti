@@ -48,8 +48,6 @@ enum OwnedRuntimeDownloadedHelper {
 	static let artifactHomeRelative = kMacOSSupportHomeRelativePath + "/RemapRuntime"
 	/// The manifest the Lua fetch reads, relative to the driver folder.
 	static let manifestRelative = "vendor/remap-runtime/manifest.json"
-	/// The receipt holds one digest line; anything larger is not a receipt.
-	private static let receiptLimit = 256
 	/// The pin keys runtime_artifact_fetch.lua requires before any fetch.
 	private static let pinKeys = ["version", "file_name", "source_url", "sha256", "size"]
 
@@ -73,17 +71,13 @@ enum OwnedRuntimeDownloadedHelper {
 	static func locate(pin: Pin, home: String) -> Result<URL, Refusal> {
 		guard home.hasPrefix("/"), !home.contains("\0"), !home.contains("\n") else { return .failure(.accountUnavailable) }
 		guard validVersion(pin.version), validDigest(pin.sha256) else { return .failure(.unpinned) }
-		let folder = URL(fileURLWithPath: home, isDirectory: true)
-			.appendingPathComponent(artifactHomeRelative, isDirectory: true)
-			.appendingPathComponent(pin.version, isDirectory: true)
-		let receipt: Data
-		switch readReceipt(folder.appendingPathComponent("receipt").path) {
-		case .success(let bytes): receipt = bytes
-		case .failure(let refusal): return .failure(refusal)
-		}
+		let folder = URL(fileURLWithPath: home).appendingPathComponent(artifactHomeRelative)
+			.appendingPathComponent(pin.version)
 		// The Lua fetch writes exactly the digest and one newline, after the payload is complete.
-		guard receipt == Data((pin.sha256 + "\n").utf8) else { return .failure(.receiptMismatch) }
-		let payload = folder.appendingPathComponent("payload", isDirectory: true)
+		if let refusal = receiptRefusal(folder.appendingPathComponent("receipt").path, expected: pin.sha256 + "\n") {
+			return .failure(refusal)
+		}
+		let payload = folder.appendingPathComponent("payload")
 		let helper = payload.appendingPathComponent(helperName, isDirectory: true)
 		guard isDirectory(payload.path), isDirectory(helper.path) else { return .failure(.helperAbsent) }
 		return .success(helper)
@@ -95,7 +89,7 @@ enum OwnedRuntimeDownloadedHelper {
 	///   - home: Absolute home folder of the current account.
 	/// - Returns: The helper bundle URL, or the named refusal.
 	static func locate(configDir: String, home: String) -> Result<URL, Refusal> {
-		let manifest = URL(fileURLWithPath: configDir, isDirectory: true).appendingPathComponent(manifestRelative)
+		let manifest = URL(fileURLWithPath: configDir).appendingPathComponent(manifestRelative)
 		guard let bytes = try? Data(contentsOf: manifest) else { return .failure(.manifestUnreadable) }
 		switch pin(manifest: bytes) {
 		case .success(let value): return locate(pin: value, home: home)
@@ -137,9 +131,8 @@ enum OwnedRuntimeDownloadedHelper {
 			let sha256 = pin["sha256"] as? String, validDigest(sha256),
 			let team = pin["team_identifier"] as? String, team.utf8.count == 10,
 			team.unicodeScalars.allSatisfy({ $0.isASCII && CharacterSet.alphanumerics.contains($0) }) else { return nil }
-		let path = URL(fileURLWithPath: home, isDirectory: true).appendingPathComponent(artifactHomeRelative, isDirectory: true)
-			.appendingPathComponent("VirtualHIDDevice", isDirectory: true).appendingPathComponent(version, isDirectory: true)
-			.appendingPathComponent(name).path
+		let path = URL(fileURLWithPath: home).appendingPathComponent(artifactHomeRelative)
+			.appendingPathComponent("VirtualHIDDevice").appendingPathComponent(version).appendingPathComponent(name).path
 		var info = stat()
 		guard lstat(path, &info) == 0, info.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG) else { return nil }
 		return DriverPackage(path: path, sha256: sha256, team: team)
@@ -153,7 +146,7 @@ enum OwnedRuntimeDownloadedHelper {
 			fileExists: { FileManager.default.fileExists(atPath: $0) }
 		)
 		guard let configDir = selection.configDir, let home = accountHome(),
-			let bytes = try? Data(contentsOf: URL(fileURLWithPath: configDir, isDirectory: true).appendingPathComponent(manifestRelative))
+			let bytes = try? Data(contentsOf: URL(fileURLWithPath: configDir).appendingPathComponent(manifestRelative))
 		else { return nil }
 		return driverPackage(manifest: bytes, home: home)
 	}
@@ -161,7 +154,7 @@ enum OwnedRuntimeDownloadedHelper {
 	/// The same version shape runtime_artifact_fetch.lua admits, minus the dot-only names that
 	/// would leave the RemapRuntime folder.
 	private static func validVersion(_ version: String) -> Bool {
-		guard !version.isEmpty, version != ".", version != "..", !version.contains("..") else { return false }
+		guard !version.isEmpty, version != ".", !version.contains("..") else { return false }
 		return version.unicodeScalars.allSatisfy { scalar in
 			scalar.isASCII && (CharacterSet.alphanumerics.contains(scalar) || ".-+".unicodeScalars.contains(scalar))
 		}
@@ -172,19 +165,17 @@ enum OwnedRuntimeDownloadedHelper {
 		digest.utf8.count == 64 && digest.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
 	}
 
-	/// Reads the receipt without following a link and without trusting a non-regular file.
-	private static func readReceipt(_ path: String) -> Result<Data, Refusal> {
+	/// Why a receipt does not hold exactly the expected text, or nil when it does. A link is not followed and
+	/// a non-regular file is not trusted.
+	private static func receiptRefusal(_ path: String, expected: String) -> Refusal? {
 		let descriptor = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
-		guard descriptor >= 0 else { return .failure(errno == ENOENT ? .downloadAbsent : .receiptMismatch) }
+		guard descriptor >= 0 else { return errno == ENOENT ? .downloadAbsent : .receiptMismatch }
 		defer { close(descriptor) }
 		var info = stat()
 		guard fstat(descriptor, &info) == 0, info.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG),
-			info.st_size >= 0, info.st_size <= off_t(receiptLimit) else { return .failure(.receiptMismatch) }
-		let capacity = receiptLimit + 1
-		var bytes = [UInt8](repeating: 0, count: capacity)
-		let count = read(descriptor, &bytes, capacity)
-		guard count >= 0, count <= receiptLimit else { return .failure(.receiptMismatch) }
-		return .success(Data(bytes.prefix(count)))
+			info.st_size == off_t(expected.utf8.count) else { return .receiptMismatch }
+		let held = try? FileHandle(fileDescriptor: descriptor).read(upToCount: expected.utf8.count)
+		return held == Data(expected.utf8) ? nil : .receiptMismatch
 	}
 
 	/// Whether a path is a real directory, not a link to one.
