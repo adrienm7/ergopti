@@ -39,7 +39,8 @@ class HsTplRefusal extends Error {
 		this.Reason := Reason
 		this.Pos := Pos
 		this.HasName := IsSet(Name)
-		this.Name := IsSet(Name) ? Name : ""
+		if this.HasName
+			this.Name := Name
 	}
 }
 
@@ -251,8 +252,8 @@ _HsTplNumberOptions(Registry, Node, Kind, Source, Position) {
 ; Checks a relative path under the personal folder.
 _HsTplRelativePath(Registry, Source, Position) {
 	Clean := HsTplUnescapeTag(Source)
-	if (Clean == "" || HsTplLength(Clean) > Registry.Limits["relative_path_max_chars"]
-		|| RegExMatch(Clean, "[\x00-\x1F\x7F\\:]") || SubStr(Clean, 1, 1) == "/" || SubStr(Clean, 1, 1) == "~")
+	if (HsTplLength(Clean) > Registry.Limits["relative_path_max_chars"]
+		|| RegExMatch(Clean, "[\x00-\x1F\x7F\\:]") || SubStr(Clean, 1, 1) == "~")
 		throw HsTplRefusal("bad_argument", Position)
 	for Segment in HsTplSplit(Clean, "/") {
 		if (Segment == "" || Segment == "." || Segment == "..")
@@ -317,8 +318,8 @@ _HsTplIntBounds(Registry, Kind, &Low, &High) {
 _HsTplParseFilter(Registry, Segment, Position, State) {
 	Colon := HsTplFindUnescaped(Segment, ":")
 	Name := Colon ? SubStr(Segment, 1, Colon - 1) : Segment
-	HasArgument := Colon > 0
-	Argument := Colon ? SubStr(Segment, Colon + 1) : ""
+	HasArgument := Colon
+	Argument := SubStr(Segment, Colon + 1)
 	if !Registry.Filter.Has(Name)
 		throw HsTplRefusal("unknown_filter", Position, Name)
 	Entry := Registry.Filter[Name]
@@ -370,7 +371,7 @@ _HsTplParseFilter(Registry, Segment, Position, State) {
 			if (HsTplLength(Node.text) != 1)
 				throw HsTplRefusal("bad_argument", Position, Name)
 		}
-	} else if (Kind == "name") {
+	} else {
 		Node.name_arg := _HsTplName(Registry, Argument, Position)
 		State.Locals[Node.name_arg] := Node.name_arg
 	}
@@ -392,13 +393,12 @@ _HsTplParseVariable(Registry, Body, Position, State) {
 	if !Registry.Var.Has(Name)
 		throw HsTplRefusal("unknown_variable", Position, Name)
 	Variable := Registry.Var[Name]
-	if (State.Os != "" && Variable["os"].Get(State.Os, "") == "no")
+	if (Variable["os"].Get(State.Os, "") == "no")
 		throw HsTplRefusal("unavailable_on_os", Position, Name)
-	Separator := Limit ? SubStr(Body, Limit, 1) : ""
-	Rest := Limit ? SubStr(Body, Limit + 1) : ""
+	Separator := SubStr(Body, Limit, 1)
+	Rest := SubStr(Body, Limit + 1)
 	Kind := Variable["arg"]
 	HasArgument := false
-	Argument := ""
 	Filters := []
 	if (Separator == ":") {
 		HasArgument := true
@@ -432,10 +432,10 @@ _HsTplParseVariable(Registry, Body, Position, State) {
 	} else if (Argument == "" && Kind != "text") {
 		throw HsTplRefusal(Variable["required"] ? "missing_argument" : "bad_argument", Position, Name)
 	}
-	if (HasArgument && Kind != "none")
+	if HasArgument
 		_HsTplParseArgument(Registry, Node, Kind, Argument, Position, State)
 	if (Filters.Length > 0) {
-		if (!(_HsTplFilterable(Variable["family"]) || Name == "get") || Name == "choose")
+		if !(_HsTplFilterable(Variable["family"]) || Name == "get")
 			throw HsTplRefusal("unexpected_argument", Position, Name)
 		for Index, Segment in Filters {
 			Filter := _HsTplParseFilter(Registry, Segment, Position, State)
@@ -607,7 +607,7 @@ _HsTplParseTag(Registry, State, Body, Position) {
 			_HsTplEmit(State, Node)
 			State.Stack.Push({ kind: "repeat", node: Node, list: Node.body, pos: Position, in_else: false })
 		} else {
-			if (State.Os != "" && Registry.Var["if"]["os"].Get(State.Os, "") == "no")
+			if (Registry.Var["if"]["os"].Get(State.Os, "") == "no")
 				throw HsTplRefusal("unavailable_on_os", Position, Head)
 			Node := { t: "if", pos: Position, yes: [], no: [] }
 			Node.condition := _HsTplParseCondition(Registry, SubStr(After, 2), Position, State)
@@ -637,13 +637,13 @@ _HsTplParseTag(Registry, State, Body, Position) {
 ; @param {String} Os "windows", "macos" or "linux" checks availability; "" skips it.
 ; @returns {Map} ok = true with nodes, secret (a password is drawn)
 ;   and draw ({ from, category } when the whole output is a #category draw), or ok = false with reason, pos and name.
-HsTplParse(Registry, Template, Os := "") {
+HsTplParse(Registry, Template, Os) {
 	State := { Os: Os, Locals: Map(), Cursor: false, Pending: "", Secret: false, Draw: "" }
 	try {
 		if (HsTplLength(Template) > Registry.Limits["template_max_chars"])
 			throw HsTplRefusal("template_too_long", 1)
 		Root := []
-		State.Stack := [{ kind: "root", list: Root, pos: 1, in_else: false }]
+		State.Stack := [{ kind: "root", list: Root, in_else: false }]
 		Size := StrLen(Template)
 		Index := 1
 		while (Index <= Size) {
@@ -679,8 +679,6 @@ HsTplParse(Registry, Template, Os := "") {
 				_HsTplFlush(State)
 				Body := SubStr(Template, Index + 1, Closing - Index - 1)
 				Index := Closing + 1
-				if (Body == "")
-					throw HsTplRefusal("empty_tag", Position)
 				_HsTplParseTag(Registry, State, Body, Position)
 			} else {
 				Stop := RegExMatch(Template, "[{}]", , Index)

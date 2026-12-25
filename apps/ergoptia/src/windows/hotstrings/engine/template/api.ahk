@@ -141,7 +141,7 @@ HsTplCompile(Registry, Template, Os := "") {
 ; @param {Map} Compiled A successful HsTplCompile result.
 ; @param {Boolean} Acts Set to true when the template presses keys or touches the desktop.
 ; @returns {Array} Maps { name, argument } in first-use order.
-HsTplRequirements(Compiled, &Acts := false) {
+HsTplRequirements(Compiled, &Acts := unset) {
 	return HsTplRequirementsOf("", Compiled["nodes"], &Acts)
 }
 

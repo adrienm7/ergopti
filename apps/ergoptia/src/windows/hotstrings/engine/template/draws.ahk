@@ -95,7 +95,6 @@ class HsTplChoiceRun extends HsTplExpansion {
 	; The entry itself, until a result is picked.
 	Take(Compiled) {
 		this.Entry := Compiled
-		return Compiled
 	}
 
 	; The gate is open: finds what to type, or asks for it.
@@ -183,6 +182,6 @@ class HsTplChoiceRun extends HsTplExpansion {
 		if Record["private"]
 			this.Options["private"] := true
 		Operation := Record["only_text"] ? Map("text", Record["output"]) : Map("send", Record["send"])
-		this.TypeOut(Map("ok", true, "ops", [Operation], "commits", []))
+		this.TypeOut(Map("ops", [Operation], "commits", []))
 	}
 }

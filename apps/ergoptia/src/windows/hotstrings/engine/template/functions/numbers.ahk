@@ -37,7 +37,7 @@ _HsTplNumberTokens(Source, &Runs, &Separators) {
 			Runs[Runs.Length] .= Character
 			continue
 		}
-		if InStr(" " . Chr(0xA0) . Chr(0x202F) . Chr(0x2009) . "'’", Character, true)
+		if InStr(" " . Chr(0xA0) . Chr(0x202F) . Chr(0x2009) . "'’", Character)
 			Separators.Push(" ")
 		else if (Character == "." || Character == ",")
 			Separators.Push(Character)
@@ -55,7 +55,7 @@ _HsTplAreGroups(Runs, Last) {
 	Width := StrLen(Runs[2])
 	if (Width != 3 && Width != 2)
 		return false
-	Index := 2
+	Index := 3
 	while (Index < Last) {
 		if (StrLen(Runs[Index]) != Width)
 			return false

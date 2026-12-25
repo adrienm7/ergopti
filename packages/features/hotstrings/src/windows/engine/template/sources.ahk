@@ -48,7 +48,6 @@ class HsTplFetch {
 		this.Now := Options.Get("now", () => A_TickCount)
 		this.Started := this.Now.Call()
 		this.CancelTimer := 0
-		this.Calling := false
 	}
 
 	; Starts the fetch; Done(Values) runs once, possibly before Start returns.
@@ -176,8 +175,6 @@ _HsTplBrowserProcesses() {
 ; Whether the personal information family is on.
 _HsTplPersonalInfoEnabled() {
 	global Features
-	if !IsSet(Features)
-		return false
 	try return Features["hotstrings"]["dynamic"][ConfigLeaf.TEXT_EXPANSION_PERSONAL_INFORMATION]["enabled"] ? true : false
 	catch
 		return false
@@ -253,11 +250,11 @@ _HsTplSourceApp(Argument, Request, Answer) {
 }
 
 _HsTplSourceUser(Argument, Request, Answer) {
-	Answer.Call(A_UserName == "" ? Map("reason", "unavailable") : Map("value", A_UserName))
+	Answer.Call(Map("value", A_UserName))
 }
 
 _HsTplSourceHost(Argument, Request, Answer) {
-	Answer.Call(A_ComputerName == "" ? Map("reason", "unavailable") : Map("value", A_ComputerName))
+	Answer.Call(Map("value", A_ComputerName))
 }
 
 _HsTplSourceLang(Argument, Request, Answer) {
@@ -266,7 +263,7 @@ _HsTplSourceLang(Argument, Request, Answer) {
 }
 
 _HsTplSourceClipboardHistory(Argument, Request, Answer) {
-	Answer.Call(HsTplDesktopClipboardHistory(Integer(Argument), A_TickCount + Max(1, Request.Remaining()),
+	Answer.Call(HsTplDesktopClipboardHistory(Integer(Argument), A_TickCount + Request.Remaining(),
 		Request.Options["poll_ms"]))
 }
 

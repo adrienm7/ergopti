@@ -76,8 +76,6 @@ _HsTplPow(Left, Right) {
 		return 1.0
 	if (Left == 1)
 		return 1.0
-	if (_HsTplIsNaN(Left) || _HsTplIsNaN(Right))
-		return _HsTplInfinity() - _HsTplInfinity()
 	if _HsTplIsInfinite(Right) {
 		Magnitude := Abs(Left)
 		if (Magnitude == 1)
@@ -112,7 +110,7 @@ _HsTplCalcFunctions() {
 
 ; Whether a character is one of a set of operators ("" never is).
 _HsTplCalcIsOperator(Character, Operators) {
-	return Character != "" && InStr(Operators, Character, true)
+	return Character != "" && InStr(Operators, Character)
 }
 
 _HsTplCalcPeek(Parser) {
@@ -218,8 +216,6 @@ _HsTplCalcSum(Parser) {
 ; @returns {Object|String} The tree, or "" when the expression is malformed.
 HsTplCalcParse(Source) {
 	Parser := { Source: RegExReplace(Source, "[ \t\n\x0B\f\r]+"), Index: 1 }
-	if (Parser.Source == "")
-		return ""
 	Tree := _HsTplCalcSum(Parser)
 	if (!IsObject(Tree) || Parser.Index <= StrLen(Parser.Source))
 		return ""

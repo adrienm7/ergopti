@@ -90,7 +90,7 @@ _HsTplWithoutTags(Registry, Html) {
 		if !First
 			return Out . SubStr(Html, Index)
 		if (SubStr(Html, First, 4) == "<!--") {
-			Closed := InStr(Html, "-->", true, First + 4)
+			Closed := InStr(Html, "-->", , First + 4)
 			Last := Closed ? Closed + 2 : StrLen(Html)
 		} else {
 			Last := _HsTplTagEnd(Html, First)
@@ -139,10 +139,10 @@ _HsTplBreakMarks(Source) {
 	Index := 1
 	while (Position := RegExMatch(Source, "[ \t]*[\x01-\x03][ \t\x01-\x03]*", &Found, Index)) {
 		Out .= SubStr(Source, Index, Position - Index)
-		if InStr(Found[0], HSTPL_PARAGRAPH_MARK, true) {
+		if InStr(Found[0], HSTPL_PARAGRAPH_MARK) {
 			Out .= "`n`n"
 		} else {
-			StrReplace(Found[0], HSTPL_BREAK_MARK, "", true, &Count)
+			StrReplace(Found[0], HSTPL_BREAK_MARK, , , &Count)
 			Out .= Count >= 2 ? "`n`n" : "`n"
 		}
 		Index := Position + Found.Len[0]
@@ -175,8 +175,6 @@ _HsTplBase64Decode(Source, &Reason) {
 	Reason := "bad_base64"
 	if !RegExMatch(Compact, "^([A-Za-z0-9+/]*)(=*)\z", &Parts)
 		return ""
-	if (Mod(StrLen(Parts[1]), 4) == 1)
-		return ""
 	Padded := Parts[1] . HsTplRepeat("=", Mod(4 - Mod(StrLen(Parts[1]), 4), 4))
 	if (Parts[2] != "" && Padded !== Compact)
 		return ""
@@ -193,9 +191,9 @@ _HsTplJsonEscape(Source) {
 	static Named := [["\", "\\"], ['"', '\"'], ["`b", "\b"], ["`f", "\f"], ["`n", "\n"], ["`r", "\r"], ["`t", "\t"]]
 	Out := Source
 	for Pair in Named
-		Out := StrReplace(Out, Pair[1], Pair[2], true)
+		Out := StrReplace(Out, Pair[1], Pair[2])
 	Loop 31
-		Out := StrReplace(Out, Chr(A_Index), Format("\u{:04x}", A_Index), true)
+		Out := StrReplace(Out, Chr(A_Index), Format("\u{:04x}", A_Index))
 	return Out
 }
 

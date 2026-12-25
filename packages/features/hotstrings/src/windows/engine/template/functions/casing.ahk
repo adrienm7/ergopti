@@ -178,9 +178,9 @@ _HsTplSentence(Source) {
 	AtStart := true
 	Pending := false
 	for Character in HsTplChars(StrLower(Source)) {
-		if (Character == "`n" || Character == "`r" || (Pending && InStr(HSTPL_WHITESPACE, Character, true))) {
+		if (Character == "`n" || Character == "`r" || (Pending && InStr(HSTPL_WHITESPACE, Character))) {
 			AtStart := true
-		} else if InStr(".!?…", Character, true) {
+		} else if InStr(".!?…", Character) {
 			Pending := true
 		} else if (HsTplIsLetter(Character) || HsTplIsDigit(Character)) {
 			if AtStart

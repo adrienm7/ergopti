@@ -64,7 +64,7 @@ global _HsTplGeneration := 0
  *   place of the broken text in an entry with several, else 0.
  * @returns {Map|Integer} The compiled template, or 0 when refused.
  */
-HsTplAdmitEntry(Output, Template, HasAction, &Refusal := 0, Entry := 0) {
+HsTplAdmitEntry(Output, Template, HasAction, &Refusal := unset, Entry := 0) {
 	Refusal := 0
 	if !(Template is Integer) || (Template != 0 && Template != 1) {
 		Refusal := Map("reason", "template_not_boolean", "pos", 0, "name", "", "result", 0)
@@ -117,10 +117,7 @@ class HsTplExpansion {
 		this.Ports := Ports
 		this.Compiled := this.Take(Compiled)
 		this.Registry := Ports.Has("registry") ? Ports["registry"] : HsTplSharedRegistry()
-		this.Started := 0
-		this.Capture := 0
 		this.Done := false
-		this.Outcome := ""
 	}
 
 	; An entry with several results in random mode types one of them.
@@ -279,11 +276,11 @@ _HsTplSameInput(Capture) {
 
 ; Whether the output may continue after a wait: same window and control, no
 ; pause, no newer template. Keys typed during a wait reach the field normally.
-_HsTplSameDestination(Capture, Generation := -1) {
+_HsTplSameDestination(Capture, Generation := unset) {
 	global _HsTplGeneration
 	return !A_IsSuspended && WinExist("A") == Capture["hwnd"]
 		&& WIGetFocusedControlToken() == Capture["control"]
-		&& (Generation < 0 || Generation == _HsTplGeneration)
+		&& (!IsSet(Generation) || Generation == _HsTplGeneration)
 }
 
 ; Sends one Send string of the template as a hotstring burst: one SendInput,
@@ -294,7 +291,6 @@ _HsTplSendKeys(IsPrivate, Keys) {
 	PrefixWatcherSuppress(true)
 	Owner := 0
 	try Owner := KL_MarkSynthetic("hotstring", IsPrivate)
-	Sent := false
 	try {
 		PreviousCritical := Critical("On")
 		try {
@@ -319,10 +315,10 @@ _HsTplSendKeys(IsPrivate, Keys) {
 ; the plain replacement's selection request (inline_completion.ahk).
 ; @param Erase {Integer} The Backspaces the plan sends.
 ; @param Proceed {Func} (Backspaces) once the selection was read.
-; @param Host {Map|Integer} The output-host receipt; 0 reads the foreground.
+; @param Host {Map} The output-host receipt; the foreground is read without one.
 ; @returns {Boolean} Whether Proceed will be called; false types the exact count now.
-_HsTplInlineCompletion(Erase, Proceed, Host := 0) {
-	if !(Host is Map)
+_HsTplInlineCompletion(Erase, Proceed, Host := unset) {
+	if !IsSet(Host)
 		Host := OutputHostResolve()
 	if !HSE_InlineCompletionWanted(Host, Erase)
 		return false
@@ -373,7 +369,7 @@ _HsTplNow() {
 	Stamp := A_Now
 	return Map("year", Integer(SubStr(Stamp, 1, 4)), "month", Integer(SubStr(Stamp, 5, 2)),
 		"day", Integer(SubStr(Stamp, 7, 2)), "hour", Integer(SubStr(Stamp, 9, 2)),
-		"min", Integer(SubStr(Stamp, 11, 2)), "sec", Integer(SubStr(Stamp, 13, 2)))
+		"min", Integer(SubStr(Stamp, 11, 2)), "sec", Integer(SubStr(Stamp, 13)))
 }
 
 /**
@@ -432,10 +428,10 @@ HsTplDispatch(Spec, EndChar, ForceConsumeEndChar, EndCharOnScreen, ExtraErase :=
 	; the trigger, the end character when it is on screen, a stripped no-break space.
 	Plan := HSE_ActionEntryPlan(Map("path", _HSE_ExpansionPath(EndChar),
 		"trigger_len", _TextCodepointLength(Spec.Trigger), "event_len", _TextCodepointLength(EndChar),
-		"event_on_screen", EndCharOnScreen ? 1 : 0, "event_text", EndChar, "terminator", EndChar,
+		"event_on_screen", EndCharOnScreen ? 1 : 0, "terminator", EndChar,
 		"consume_terminator", _HSE_EndCharConsumed(EndChar, ForceConsumeEndChar),
 		"nbsp_stripped", HSE_TypoNbspStripped, "output", ""))
-	Held := (!EndCharOnScreen && EndChar != "") ? EndChar : ""
+	Held := EndCharOnScreen ? "" : EndChar
 	; The driver's own ports unless a test installed its fakes; a seam that is
 	; neither 0 nor a Map is a broken test setup, refused instead of half-used.
 	if !_HsTplPortsOverride

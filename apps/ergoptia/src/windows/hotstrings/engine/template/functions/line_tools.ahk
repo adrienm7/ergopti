@@ -50,18 +50,15 @@ _HsTplOrderKey(Source) {
 	Address := StrPtr(Source)
 	Loop StrLen(Source) {
 		Unit := NumGet(Address, (A_Index - 1) * 2, "UShort")
-		; Surrogates (D800-DFFF) go last, the units after them take their place.
-		if (Unit >= 0xE000)
-			Unit -= 0x800
-		else if (Unit >= 0xD800)
-			Unit += 0x2000
-		Out .= Chr(Unit)
+		; From the surrogates on, each unit moves up by 0x2000: they reach F800-FFFF, and
+		; the units after them become pairs, whose first half sorts before.
+		Out .= Chr(Unit >= 0xD800 ? Unit + 0x2000 : Unit)
 	}
 	return Out
 }
 
 _HsTplCompareLines(Keys, Direction, Left, Right, *) {
-	Order := StrCompare(Keys[Left][1], Keys[Right][1], true)
+	Order := StrCompare(Keys[Left][1], Keys[Right][1])
 	if (Order == 0)
 		Order := StrCompare(Keys[Left][2], Keys[Right][2], true)
 	return Direction * Order
@@ -102,10 +99,8 @@ _HsTplJoinLines(Source, Separator) {
 _HsTplSortLines(Registry, Source, Descending) {
 	Lines := _HsTplBodyLines(Source, &Ending)
 	Keys := Map()
-	for Line in Lines {
-		if !Keys.Has(Line)
-			Keys[Line] := [_HsTplOrderKey(StrLower(HsTplUnaccent(Registry, Line))), _HsTplOrderKey(Line)]
-	}
+	for Line in Lines
+		Keys[Line] := [_HsTplOrderKey(StrLower(HsTplUnaccent(Registry, Line))), _HsTplOrderKey(Line)]
 	; Z keeps a blank last line as an item of its own.
 	return Sort(HsTplJoinWith(Lines, "`n"), "D`n Z", _HsTplCompareLines.Bind(Keys, Descending ? -1 : 1)) . Ending
 }

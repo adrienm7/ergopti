@@ -59,7 +59,7 @@ HsTplRandomText(Registry, Env, Name, Count) {
 	}
 	Out := []
 	Loop Count {
-		Source := Classes.Length > 1 && A_Index <= Classes.Length ? Classes[A_Index] : All
+		Source := A_Index <= Classes.Length ? Classes[A_Index] : All
 		Out.Push(Source[_HsTplDraw(Env, Name, 1, Source.Length)])
 	}
 	Index := Classes.Length > 1 ? Count : 1

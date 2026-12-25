@@ -77,8 +77,6 @@ _HsTplPush(Context, Operation) {
 }
 
 _HsTplEmitText(Context, Piece) {
-	if (Piece == "")
-		return
 	Context.Chars += HsTplLength(Piece)
 	if (Context.Chars > Context.Limits["output_max_chars"])
 		throw HsTplRefusal("output_too_long")
@@ -114,10 +112,10 @@ _HsTplProvide(Context, Name, Argument := "") {
 
 ; The host of a URL.
 _HsTplDomainOf(Address) {
-	Rest := RegExReplace(Address, "^[A-Za-z][A-Za-z0-9+.\-]*://", "", , 1)
+	Rest := RegExReplace(Address, "^[A-Za-z][A-Za-z0-9+.\-]*://")
 	RegExMatch(Rest, "^[^/?#]*", &Found)
-	Host := RegExReplace(Found[0], "s)^.*@", "", , 1)
-	return RegExReplace(Host, ":[0-9]+\z", "", , 1)
+	Host := RegExReplace(Found[0], "s)^.*@")
+	return RegExReplace(Host, ":[0-9]+\z")
 }
 
 ; The format of a date style: the driver language's date, its short time, or both.
@@ -150,9 +148,10 @@ _HsTplClock(Context, Node, TokenText := "") {
 
 _HsTplLorem(Context, Count) {
 	Words := Context.Registry.Data["lorem_words"]
-	Out := ""
+	Kept := []
 	Loop Count
-		Out .= (A_Index > 1 ? " " : "") . Words[Mod(A_Index - 1, Words.Length) + 1]
+		Kept.Push(Words[Mod(A_Index - 1, Words.Length) + 1])
+	Out := HsTplJoinWith(Kept, " ")
 	return StrUpper(SubStr(Out, 1, 1)) . SubStr(Out, 2) . "."
 }
 
@@ -206,19 +205,17 @@ _HsTplRawValue(Context, Node) {
 	}
 	if (Name == "choose" || Name == "random_choice")
 		return Node.options[Env.Random.Call(1, Node.options.Length)]
-	if (Name == "get") {
-		if !Context.Locals.Has(Node.name_arg)
-			throw HsTplRefusal("unset_variable", , Node.name_arg)
-		return Context.Locals[Node.name_arg]
-	}
-	throw HsTplRefusal("provider_unavailable", , Name)
+	; What is left is get.
+	if !Context.Locals.Has(Node.name_arg)
+		throw HsTplRefusal("unset_variable", , Node.name_arg)
+	return Context.Locals[Node.name_arg]
 }
 
 ; Evaluates a variable with its filters.
 ; @param {Boolean} Lenient True in a condition: an empty value is a value.
 ; @param {Object} Sink Set to the last filter when it is paste or open, else "".
 ; @returns {String}
-_HsTplEvaluate(Context, Node, Lenient, &Sink := "") {
+_HsTplEvaluate(Context, Node, Lenient, &Sink := unset) {
 	Sink := ""
 	; A preview names what it must not read or draw.
 	if (Context.Preview && Context.Registry.Var[Node.name].Get("preview", "") == "name")
@@ -416,7 +413,7 @@ HsTplRenderNodes(Registry, Nodes, Env) {
 ; @param {Boolean} Acts Set to true when the template presses keys or touches the desktop.
 ; @param {Boolean} Preview True lists only what a preview may read.
 ; @returns {Array} Maps { name, argument } in first-use order ("" when no argument).
-HsTplRequirementsOf(Registry, Nodes, &Acts := false, Preview := false) {
+HsTplRequirementsOf(Registry, Nodes, &Acts := unset, Preview := false) {
 	Walk := { Seen: Map(), List: [], Acts: false, Hidden: Preview ? Registry.Var : "" }
 	_HsTplVisit(Walk, Nodes)
 	Acts := Walk.Acts
@@ -424,7 +421,7 @@ HsTplRequirementsOf(Registry, Nodes, &Acts := false, Preview := false) {
 }
 
 _HsTplNeed(Walk, Name, Argument := "") {
-	Key := Name . ":" . Argument
+	Key := HsTplProviderKey(Name, Argument)
 	if Walk.Seen.Has(Key)
 		return
 	Walk.Seen[Key] := Key
