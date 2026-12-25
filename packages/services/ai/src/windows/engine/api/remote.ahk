@@ -2752,7 +2752,8 @@ _LLMRemote_CatalogTestRequestIsValid(req) {
 _LLMRemote_CatalogDecisionsTestIsValid(Section) {
     if !(Section is Map)
         return false
-    if !(Section.Get("state", "") is String) || Section["state"] == ""
+    State := Section.Get("state", "")
+    if !(State is String) || State == ""
         return false
     Questions := Section.Get("questions", "")
     if !(Questions is Map) || Questions.Count == 0
@@ -2761,7 +2762,8 @@ _LLMRemote_CatalogDecisionsTestIsValid(Section) {
         if !(Question is Map)
             return false
         for Field in ["type", "instructions"] {
-            if !(Question.Get(Field, "") is String) || Question[Field] == ""
+            Value := Question.Get(Field, "")
+            if !(Value is String) || Value == ""
                 return false
         }
     }
