@@ -707,6 +707,34 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "With no frame open there is no stamp at depth zero, which equals no start stamp."
+		},
+		{
+			"file": "{metrics}/src/common/finger_map.lua",
+			"source": "if upper ~= char then",
+			"original": "upper ~= char",
+			"replacement": "true",
+			"reason": "A character without another case writes the same entry twice under the same key."
+		},
+		{
+			"file": "{metrics}/src/common/metrics.lua",
+			"source": "if type(total_chars)   ~= \"number\" or total_chars  <= 0 then return 0.0 end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "No character gives zero words per minute by either branch."
+		},
+		{
+			"file": "{metrics}/src/common/metrics.lua",
+			"source": "if size < 1 then size = 1 end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A size of one is set to one."
+		},
+		{
+			"file": "{metrics}/src/common/metrics.lua",
+			"source": "if size < 1 then size = 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A window size is a whole number of characters, and every whole number below two already ends at one."
 		}
 	]
 }
