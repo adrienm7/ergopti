@@ -890,8 +890,6 @@ _MenuItemIdAtPosition(MenuObj, Index) {
 _MenuItemCount(MenuObj) {
 		try {
 				HMENU := MenuObj.Handle
-				if (!HMENU)
-						return -1
 				return DllCall("GetMenuItemCount", "ptr", HMENU, "int")
 		}
 		return -1
