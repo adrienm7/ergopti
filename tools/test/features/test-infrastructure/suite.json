@@ -1826,6 +1826,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-playwright-command.cjs"],
 			"repro": "npm run test:ci-playwright-command"
+		},
+		{
+			"id": "tools-ci-ci-download-policy",
+			"ordinal": 1135,
+			"name": "the download gate refuses a malformed policy, names each violation and fails its command on them",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-download-policy.cjs"],
+			"repro": "npm run test:ci-download-policy"
 		}
 	]
 }

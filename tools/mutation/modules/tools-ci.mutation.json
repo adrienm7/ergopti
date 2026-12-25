@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-download-policy.cjs",
 				"{tools.test}/test-ci-playwright-command.cjs",
 				"{tools.test}/test-ci-av-surface-limits.cjs",
 				"{tools.test}/test-ci-changesets-command.cjs",
@@ -686,6 +687,41 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "The workflow read as a buffer matches the same expression."
+		},
+		{
+			"file": "{tools}/ci/download-sites.cjs",
+			"source": "maxBuffer: 1 << 28",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A larger ceiling on git's listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/download-sites.cjs",
+			"source": "maxBuffer: 1 << 28",
+			"original": "28",
+			"replacement": "29",
+			"reason": "A larger ceiling on git's listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/download-sites.cjs",
+			"source": "primitive.regex.lastIndex = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A global expression's match starts from the beginning whatever lastIndex holds."
+		},
+		{
+			"file": "{tools}/ci/download-sites.cjs",
+			"source": "const guardText = guardFile === site.path ? text : read(guardFile);",
+			"original": "guardFile === site.path",
+			"replacement": "false",
+			"reason": "Reading the site's own file a second time gives the same text."
+		},
+		{
+			"file": "{tools}/ci/download-sites.cjs",
+			"source": "const policy = validatePolicy(JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
 		}
 	]
 }
