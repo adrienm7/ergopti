@@ -99,6 +99,51 @@ helpers.describe("one-shot upkeep: the virtual keyboard", function()
 	end)
 end)
 
+helpers.describe("one-shot upkeep: another keymap or another mouse", function()
+	--- Changes the keymap; whether it was applied, and whether it was loaded.
+	local function refreshed(s)
+		local loaded = false
+		local applied = s.hook.refresh_capture("azerty", function()
+			loaded, s.map = true, s.map + 1
+			return s.hook.set_layout("azerty")
+		end, function() return true end)
+		return { applied, loaded }
+	end
+
+	helpers.it("clears the arm first, and does without the change when it cannot", function()
+		armed({}, function(s)
+			assert_eq({ refreshed(s), s.cleared, s.hook.isRunning() }, { { true, true }, 1, true })
+			s.cleared = nil
+			s.type({ S, 1 })
+			assert_eq({ s.cleared, s.wire[#s.wire] }, { nil, "31:1" }, "the arm is not withdrawn twice")
+		end)
+		armed({}, function(s)
+			s.on.issuer.clear_input_arm = function() return false end
+			assert_eq({ refreshed(s), s.hook.isRunning() }, { { false, false }, true })
+		end)
+	end)
+
+	helpers.it("ends the capture when the arm was spent already", function()
+		armed({}, function(s)
+			s.owner_state = "consumed"
+			assert_eq({ refreshed(s), s.hook.isRunning() }, { { false, false }, false })
+		end)
+	end)
+
+	helpers.it("clears the arm when a mouse comes, with a keyboard listed or not, and never for the same devices", function()
+		for _, listed in ipairs({ true, false }) do
+			armed({}, function(s)
+				local keyboards = s.keyboards
+				for _, came in ipairs({ false, true }) do
+					s.keyboards, s.pointers = listed and keyboards or {}, came and { Dispatch.MOUSE } or {}
+					for _ = 1, s.hook.DEVICE_CHECK_TICKS do s.hook.check_device() end
+					assert_eq({ s.cleared, s.hook.isRunning() }, { came and 1 or nil, true })
+				end
+			end)
+		end
+	end)
+end)
+
 helpers.describe("one-shot upkeep: letting the engine go", function()
 	--- Withdraws an arm as its key is spent, `alter(session)` having run then,
 	--- and removes the engine.

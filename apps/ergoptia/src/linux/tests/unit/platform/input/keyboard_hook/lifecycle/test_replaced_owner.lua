@@ -78,6 +78,14 @@ helpers.describe("keyboard hook: replaced during a move", function()
 		end
 	end)
 
+	helpers.it("ends a capture without input rights for every owner that changed", function()
+		for label, replace in pairs(REPLACEMENTS) do
+			move({}, function(w) w.refused.lease["keyboard:" .. RIGHT] = true; replace(w) end, function(w, answer)
+				helpers.assert_eq({ answer, w.hook.isRunning() }, { false, false }, label)
+			end)
+		end
+	end)
+
 	helpers.it("ends the capture when a port of the hook, the writer or the broker changed", function()
 		local function replaced(owner, name)
 			move({}, function(w) w[owner][name] = function() return true end end, function(w, answer)

@@ -93,6 +93,27 @@ helpers.describe("keyboard hook: a keymap changed under held keys", function()
 		end)
 	end)
 
+	helpers.it("does not press again a modifier the output already spent", function()
+		Session.run({}, function(w)
+			w.type(LEFT, { 42, 1 })
+			w.on.view = function(view)
+				local seen = view()
+				for _, row in pairs(seen.owners) do row.state = "spent" end
+				return seen
+			end
+			w.happened()
+			helpers.assert_eq(w.hook.refresh_capture("azerty", change(w), yes), true)
+			helpers.assert_eq(w.happened(), { "refresh" })
+		end)
+	end)
+
+	helpers.it("works on an observed keyboard whose Shift is down", function()
+		Session.run({ observe = true }, function(w)
+			w.type(LEFT, { 42, 1 })
+			helpers.assert_eq(w.hook.refresh_capture("azerty", change(w), yes), true)
+		end)
+	end)
+
 	helpers.it("lets the next refresh run", function()
 		Session.run({}, function(w)
 			helpers.assert_eq(w.hook.refresh_capture("azerty", change(w), yes), true)
@@ -113,7 +134,6 @@ end)
 -- ====================================
 
 helpers.describe("keyboard hook: a keymap change it does not start", function()
-
 	helpers.it("refuses arguments it cannot use, and a stopped hook, without calling anything", function()
 		Session.run({}, function(w)
 			local called = false
@@ -162,6 +182,55 @@ helpers.describe("keyboard hook: a keymap change it does not start", function()
 		end)
 	end)
 
+	helpers.it("does not begin without a layout that can be read back", function()
+		for _, lacks in ipairs({ { "inverse_table" }, { "inverse_current" } }) do
+			Session.run({ lacks = lacks }, function(w)
+				helpers.assert_eq({ w.hook.refresh_capture("azerty", change(w), yes), w.hook.isRunning() }, { false, true }, lacks[1])
+				helpers.assert_eq(w.map, 1, "nothing was called")
+			end)
+		end
+	end)
+end)
+
+helpers.describe("keyboard hook: an old map it keeps or gives up", function()
+	helpers.it("does not begin when the map, the choice or the engine moved as they were read", function()
+		local cases = {
+			["the map was already another one"] = function(w)
+				w.on.inverse_table = function(inverse, ...)
+					local rows, reason, receipt = inverse(...)
+					w.map = w.map + 1
+					return rows, reason, receipt
+				end
+				return yes
+			end,
+			["the engine was replaced by the menu's answer"] = function(w)
+				return function() w.hook.set_remapper(nil); return true end
+			end,
+		}
+		for label, prepare in pairs(cases) do
+			Session.run({}, function(w)
+				local called = false
+				local selected = prepare(w)
+				helpers.assert_eq(w.hook.refresh_capture("azerty", function() called = true; return true end, selected), false, label)
+				helpers.assert_eq(called, false, label)
+			end)
+		end
+	end)
+
+	helpers.it("keeps the old map when only its family was named", function()
+		Session.run({}, function(w)
+			local applied = w.hook.refresh_capture("azerty", function() return w.hook.set_layout("azerty") end, yes)
+			assert_refused(w, applied, true, "a family without its map")
+		end)
+	end)
+
+	helpers.it("ends the capture when the new map loaded but says it did not", function()
+		Session.run({}, function(w)
+			local applied = w.hook.refresh_capture("azerty", function() change(w)(); return false end, yes)
+			assert_refused(w, applied, false, "a load that is not certain")
+		end)
+	end)
+
 	helpers.it("ends the capture when the map cannot be read at all", function()
 		Session.run({}, function(w)
 			w.on.inverse_table = function() return nil, "no map" end
@@ -178,12 +247,11 @@ helpers.describe("keyboard hook: a keymap change it does not start", function()
 					seen[state] = true
 					return seen
 				end
-				w.hook.refresh_capture("azerty", function() called = true; return true end, yes)
+				helpers.assert_eq(w.hook.refresh_capture("azerty", function() called = true; return true end, yes), false, state)
 				helpers.assert_eq(called, false, "the map must not change while the output is in " .. state)
 			end)
 		end
 	end)
-
 end)
 
 
