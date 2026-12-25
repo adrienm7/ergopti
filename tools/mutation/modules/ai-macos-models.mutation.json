@@ -2509,6 +2509,762 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The result of opening the prompt is read by no caller."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "and ctx.pause_epoch or function() return 0 end",
+			"original": "0",
+			"replacement": "nil",
+			"reason": "The default epoch is only compared with itself, so any constant value behaves the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "and ctx.pause_epoch or function() return 0 end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default epoch is only compared with itself, so any constant value behaves the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "local req_token = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "local profile_intent_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "local requirement_intent_serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "local pause_requirement_intent = function() return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The placeholder is replaced by the real function before anything can call it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "local resume_requirement_intent = function() return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The placeholder is replaced by the real function before anything can call it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "local supersede_requirement_intent = function() return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The placeholder is replaced by the real function before anything can call it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "Every caller reads the value only after a true first return, and a missing boundary yields no usable value either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "return false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller reads the value only after a true first return, and a missing boundary yields no usable value either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "return false, ok",
+			"original": "false, ok",
+			"replacement": "nil",
+			"reason": "Every caller reads the value only after a true first return, and a missing boundary yields no usable value either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(callback) ~= \"function\" then",
+			"original": "type(callback) ~= \"function\"",
+			"replacement": "false",
+			"reason": "run_model_boundary logs the same refusal and returns false for a callback that is not a function."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if prediction_lock == owner then prediction_lock = nil end",
+			"original": "prediction_lock == owner",
+			"replacement": "true",
+			"reason": "The only lock owner is this switcher's constant lease, so the comparison is always true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "req_token = req_token + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(info) ~= \"table\" then return 0, false, 0, 0 end",
+			"original": "type(info) ~= \"table\"",
+			"replacement": "false",
+			"reason": "get_model_info answers a table or nil, and every caller replaces nil with an empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(info) ~= \"table\" then return 0, false, 0, 0 end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "get_model_info answers a table or nil, and every caller replaces nil with an empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(info) ~= \"table\" then return 0, false, 0, 0 end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "get_model_info answers a table or nil, and every caller replaces nil with an empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "or (total_params > 0 and active_params > 0 and active_params < total_params)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An active size below the total already implies both are positive, once a missing active size took the total."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(model_name) ~= \"string\" or model_name == \"\" then return nil end",
+			"original": "type(model_name) ~= \"string\" or model_name == \"\"",
+			"replacement": "false",
+			"reason": "Every caller has already refused a model name that is not a non-empty string."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(model_name) ~= \"string\" or model_name == \"\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every caller has already refused a model name that is not a non-empty string."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(model_name) ~= \"string\" or model_name == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every caller has already refused a model name that is not a non-empty string."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(profile_id) ~= \"string\" then return \"basic\" end",
+			"original": "type(profile_id) ~= \"string\"",
+			"replacement": "false",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(profile_id) ~= \"string\" then return \"basic\" end",
+			"original": "\"basic\"",
+			"replacement": "nil",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(profile_id) ~= \"string\" then return \"basic\" end",
+			"original": "\"basic\"",
+			"replacement": "\"\"",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if profile_id == \"basic\" then return \"basic\" end",
+			"original": "profile_id == \"basic\"",
+			"replacement": "false",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if profile_id == \"basic\" then return \"basic\" end",
+			"original": "\"basic\"",
+			"replacement": "\"\"",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if profile_id == \"basic\" then return \"basic\" end",
+			"original": "\"basic\"",
+			"replacement": "nil",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if profile_id:match(\"^parallel_\") or profile_id == \"parallel\" then return \"parallel\" end",
+			"original": "profile_id:match(\"^parallel_\") or profile_id == \"parallel\"",
+			"replacement": "true",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if profile_id:match(\"^parallel_\") or profile_id == \"parallel\" then return \"parallel\" end",
+			"original": "profile_id:match(\"^parallel_\") or profile_id == \"parallel\"",
+			"replacement": "false",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if profile_id:match(\"^parallel_\") or profile_id == \"parallel\" then return \"parallel\" end",
+			"original": "\"^parallel_\"",
+			"replacement": "\"\"",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if profile_id:match(\"^parallel_\") or profile_id == \"parallel\" then return \"parallel\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if profile_id:match(\"^parallel_\") or profile_id == \"parallel\" then return \"parallel\" end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if profile_id:match(\"^parallel_\") or profile_id == \"parallel\" then return \"parallel\" end",
+			"original": "\"parallel\"",
+			"replacement": "\"\"",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if profile_id:match(\"^parallel_\") or profile_id == \"parallel\" then return \"parallel\" end",
+			"original": "\"parallel\"",
+			"replacement": "nil",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "return \"basic\"",
+			"original": "\"basic\"",
+			"replacement": "nil",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "return \"basic\"",
+			"original": "\"basic\"",
+			"replacement": "\"\"",
+			"reason": "Every identifier left after the tone rungs has the power of the basic profile, and an unknown key falls back to it too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "return rec, PROFILE_POWER_LEVELS[rec] or PROFILE_POWER_BASIC",
+			"original": "or",
+			"replacement": "and",
+			"reason": "No caller reads the power level returned beside the recommended profile."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "buffered_terminal = nil",
+			"original": "buffered_terminal = nil",
+			"replacement": "do end",
+			"reason": "The buffered terminal is read only while the dispatch is in progress or right after an accepted one."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if ok ~= true or type(paused) ~= \"boolean\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "Both callers test the first value against true, so nil and false are the same refusal."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "or intent.pending ~= true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An intent is pending exactly while it is the current one, so these tests cannot disagree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A stale terminal is refused by the freshness check before this settlement is reached."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "intent.pending = false",
+			"original": "intent.pending = false",
+			"replacement": "do end",
+			"reason": "The intent is detached on the next lines and every reader checks that it is current first."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "intent.pending = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The intent is detached on the next lines and every reader checks that it is current first."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "intent.needs_replay = false",
+			"original": "intent.needs_replay = false",
+			"replacement": "do end",
+			"reason": "The intent is detached on the next lines and every reader checks that it is current first."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "intent.needs_replay = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The intent is detached on the next lines and every reader checks that it is current first."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "intent.authorization = intent.authorization + 1",
+			"original": "intent.authorization = intent.authorization + 1",
+			"replacement": "do end",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "intent.authorization = intent.authorization + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "intent.authorization = intent.authorization + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "stage.cancelled = true",
+			"original": "stage.cancelled = true",
+			"replacement": "do end",
+			"reason": "A replay stage that survives its cancellation also has a stale authorization or a second cancel mark."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if requirement_replay_stage == stage then requirement_replay_stage = nil end",
+			"original": "requirement_replay_stage == stage",
+			"replacement": "true",
+			"reason": "The stage was read from this slot just above with nothing in between."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if requirement_replay_stage ~= stage then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The timer callback and settlement observer ignore what finishing a replay returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if stage.cancelled == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The timer callback and settlement observer ignore what finishing a replay returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "or intent.needs_replay ~= true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An intent is pending exactly while it is the current one, so these tests cannot disagree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "or intent.authorization ~= stage.authorization",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An intent is pending exactly while it is the current one, so these tests cannot disagree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The timer callback and settlement observer ignore what finishing a replay returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if pause_ok ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The timer callback and settlement observer ignore what finishing a replay returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "or intent.needs_replay ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An intent is pending exactly while it is the current one, so these tests cannot disagree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "stage.cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A replay stage that survives its cancellation also has a stale authorization or a second cancel mark."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if requirement_intent ~= intent or intent.pending ~= true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An intent is pending exactly while it is the current one, so these tests cannot disagree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if intent.needs_replay == true then return true end",
+			"original": "intent.needs_replay == true",
+			"replacement": "false",
+			"reason": "A paused intent has a newer authorization, so the check above already refused this stale callback."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if intent.needs_replay == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A paused intent has a newer authorization, so the check above already refused this stale callback."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if accepted ~= true and requirement_intent == intent",
+			"original": "accepted ~= true and requirement_intent == intent\n\t\t\tand intent.pending == true\n\t\t\tand intent.authorization == authorization",
+			"replacement": "false",
+			"reason": "A refused dispatch has already settled the intent through its failure continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if accepted ~= true and requirement_intent == intent",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "A refused dispatch has already settled the intent through its failure continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "and intent.pending == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "A refused dispatch has already settled the intent through its failure continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "and intent.pending == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A refused dispatch has already settled the intent through its failure continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "and intent.authorization == authorization then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "A refused dispatch has already settled the intent through its failure continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "settle_requirement_intent(intent, authorization,",
+			"original": "settle_requirement_intent(intent, authorization,\n\t\t\t\tintent.on_cancel, \"dispatch_refused\")",
+			"replacement": "do end",
+			"reason": "A refused dispatch has already settled the intent through its failure continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "intent.on_cancel, \"dispatch_refused\")",
+			"original": "\"dispatch_refused\"",
+			"replacement": "\"\"",
+			"reason": "A refused dispatch has already settled the intent through its failure continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if stage ~= nil then stage.cancelled = was_cancelled end",
+			"original": "stage ~= nil",
+			"replacement": "true",
+			"reason": "Cancelling with no replay stage always succeeds, so the stage exists on this branch."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "intent.on_cancel, reason or \"superseded\")",
+			"original": "\"superseded\"",
+			"replacement": "\"\"",
+			"reason": "Every caller passes its own reason."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "requirement_intent_serial = requirement_intent_serial + 1",
+			"original": "requirement_intent_serial = requirement_intent_serial + 1",
+			"replacement": "do end",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "requirement_intent_serial = requirement_intent_serial + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "requirement_intent_serial = requirement_intent_serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "authorization = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(settle_recovery_debts) ~= \"function\" then",
+			"original": "type(settle_recovery_debts) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Both transaction functions are defined before the switcher returns its interface."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "Logger.error(LOG, \"Cannot recommend a profile: recovery owner unavailable.\")",
+			"original": "Logger.error(LOG, \"Cannot recommend a profile: recovery owner unavailable.\")",
+			"replacement": "do end",
+			"reason": "Both transaction functions are defined before the switcher returns its interface."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "elseif is_moe and active_params > 0 and total_params > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A mixture model always has a positive active size once a missing one took the total."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if type(set_llm_profile) ~= \"function\" then",
+			"original": "type(set_llm_profile) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Both transaction functions are defined before the switcher returns its interface."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "Logger.error(LOG, \"Cannot apply the recommended profile: transaction owner unavailable.\")",
+			"original": "Logger.error(LOG, \"Cannot apply the recommended profile: transaction owner unavailable.\")",
+			"replacement": "do end",
+			"reason": "Both transaction functions are defined before the switcher returns its interface."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if not ok then return false, false end",
+			"original": "false, false",
+			"replacement": "nil",
+			"reason": "The caller tests both values for truth, so nil and false answer alike."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "return false, false",
+			"original": "false, false",
+			"replacement": "nil",
+			"reason": "The caller tests both values for truth, so nil and false answer alike."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "elseif opts.force_dialog then",
+			"original": "opts.force_dialog",
+			"replacement": "true",
+			"reason": "This branch is reached only for an explicit request, so the other arm never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "Logger.debug(LOG, \"Recommended profile already active \u2014 no action needed.\")",
+			"original": "Logger.debug(LOG, \"Recommended profile already active \u2014 no action needed.\")",
+			"replacement": "do end",
+			"reason": "This branch is reached only for an explicit request, so the other arm never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if debt.menu then",
+			"original": "debt.menu",
+			"replacement": "true",
+			"reason": "The restore step itself skips a boundary whose debt flag is not set."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "model_recovery_debt = debt",
+			"original": "model_recovery_debt = debt",
+			"replacement": "do end",
+			"reason": "The debt is already recorded by the caller or the retry, and no reader can run between the two writes."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if debt.runtime_touched ~= true then return true end",
+			"original": "debt.runtime_touched ~= true",
+			"replacement": "false",
+			"reason": "A transition is rejected only after the runtime boundary was marked as touched."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if debt.runtime_touched ~= true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A transition is rejected only after the runtime boundary was marked as touched."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "debt.runtime = true",
+			"original": "debt.runtime = true",
+			"replacement": "do end",
+			"reason": "A refused reassertion also sets runtime_failed, which restores this flag before the debt is kept."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "debt.runtime = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A refused reassertion also sets runtime_failed, which restores this flag before the debt is kept."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "reassert_runtime(\"Profile-switch runtime rollback\", debt.persist == true)",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The runtime debt is rewritten or cleared with the whole debt before anything can read this value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "reassert_runtime(\"Profile-switch runtime rollback\", debt.persist == true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The runtime debt is rewritten or cleared with the whole debt before anything can read this value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if debt.runtime_touched == true and not runtime_failed then",
+			"original": "debt.runtime_touched == true and not runtime_failed",
+			"replacement": "true",
+			"reason": "The runtime debt is rewritten or cleared with the whole debt before anything can read this value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if debt.runtime_touched == true and not runtime_failed then",
+			"original": "debt.runtime_touched == true and not runtime_failed",
+			"replacement": "false",
+			"reason": "The runtime debt is rewritten or cleared with the whole debt before anything can read this value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if debt.runtime_touched == true and not runtime_failed then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The runtime debt is rewritten or cleared with the whole debt before anything can read this value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if debt.runtime_touched == true and not runtime_failed then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The runtime debt is rewritten or cleared with the whole debt before anything can read this value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if debt.runtime_touched == true and not runtime_failed then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The runtime debt is rewritten or cleared with the whole debt before anything can read this value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "if debt.runtime_touched == true and not runtime_failed then",
+			"original": "not",
+			"replacement": "",
+			"reason": "The runtime debt is rewritten or cleared with the whole debt before anything can read this value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "debt.runtime = false",
+			"original": "debt.runtime = false",
+			"replacement": "do end",
+			"reason": "The runtime debt is rewritten or cleared with the whole debt before anything can read this value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "debt.runtime = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The runtime debt is rewritten or cleared with the whole debt before anything can read this value."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "profile_recovery_debt = debt",
+			"original": "profile_recovery_debt = debt",
+			"replacement": "do end",
+			"reason": "The debt is already recorded by the caller or the retry, and no reader can run between the two writes."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "runtime = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is set just before its boundary and no rejection can happen earlier."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "runtime_touched = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is set just before its boundary and no rejection can happen earlier."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "profile_recovery_debt = nil",
+			"original": "profile_recovery_debt = nil",
+			"replacement": "do end",
+			"reason": "Outstanding debts were settled before this transition began, so the slot is already empty."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "profile_intent_generation = profile_intent_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A token, serial or generation is only compared for equality with an earlier reading, so its step and start value are unobservable."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "runtime_model = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is set just before its boundary and no rejection can happen earlier."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "record_intent = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The generation is compared only by the model switch that records nothing here, so a later switch reads it afresh."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "model_recovery_debt = nil",
+			"original": "model_recovery_debt = nil",
+			"replacement": "do end",
+			"reason": "Outstanding debts were settled before this transition began, so the slot is already empty."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/switcher.lua",
+			"source": "pause_owner_registered = false",
+			"original": "pause_owner_registered = false",
+			"replacement": "do end",
+			"reason": "With script control present the flag already starts false."
 		}
 	]
 }
