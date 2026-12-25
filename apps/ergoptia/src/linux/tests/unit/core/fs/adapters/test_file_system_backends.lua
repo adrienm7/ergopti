@@ -62,7 +62,11 @@ helpers.describe("file system: which binding answers", function()
 	helpers.it("asks the first usable binding whether a path exists", function()
 		local function ffi_answering(status)
 			return function(paths)
-				return { cdef = function() end, C = { faccessat = function(_, path) paths[#paths + 1] = path; return status end } }
+				local declared = ""
+				return { cdef = function(text) declared = text end, C = setmetatable({}, { __index = function(_, name)
+					assert(declared:find("%f[%w]" .. name .. "%("), "undeclared symbol " .. name)
+					return function(_, path) paths[#paths + 1] = path; return status end
+				end }) }
 			end
 		end
 		local cases = {
@@ -145,9 +149,9 @@ helpers.describe("file system: the kind of an entry", function()
 			end)
 		end
 		with_bindings({}, function(Files)
-			local ok, err = pcall(Files.path_kind, "/a")
+			local ok, err = pcall(function() local kind = Files.path_kind("/a"); return kind end)
 			helpers.assert_eq(ok, false)
-			helpers.assert_contains(err, "neither lfs nor luv")
+			helpers.assert_true(err:match("test_file_system_backends%.lua:%d+: .*neither lfs nor luv") ~= nil, err)
 			-- The error names the caller's line, not the adapter's.
 			helpers.assert_nil(err:find("file_system.lua", 1, true))
 		end)

@@ -31,7 +31,7 @@ local ENOENT = 2 -- Native Linux errno: a failed unlink proves absence only here
 --- @param path any
 --- @return boolean
 local function valid_native_path(path)
-	return type(path) == "string" and path ~= "" and not path:find("\0", 1, true)
+	return type(path) == "string" and path ~= "" and not path:find("%z")
 end
 
 --- Reads exact bytes while distinguishing absence from a failed read.
@@ -68,10 +68,10 @@ end
 
 -- LuaFileSystem is optional — present on most LuaJIT installations.
 -- TODO(linux): declare lfs in vendor/ so it is always available.
-local ok_lfs, lfs = pcall(require, "lfs")
-if not ok_lfs then lfs = nil end
+-- Without it, this is the refusal's text, which names none of its functions.
+local _, lfs = pcall(require, "lfs")
 
-local native_stat = lfs and type(lfs.attributes) == "function" and lfs.attributes or nil
+local native_stat = type(lfs.attributes) == "function" and lfs.attributes or nil
 if not native_stat then
 	local ok_uv, uv = pcall(require, "luv")
 	if ok_uv and type(uv) == "table" and type(uv.fs_stat) == "function" then native_stat = uv.fs_stat end
@@ -87,31 +87,32 @@ function M.path_status(path)
 	local ok_uv, uv = pcall(require, "luv")
 	if ok_uv and type(uv) == "table" and type(uv.fs_lstat) == "function" then
 		local called, attributes, _, code = pcall(uv.fs_lstat, path)
-		if not called then return "error" end
-		if type(attributes) == "table" then return "present" end
+		if called and type(attributes) == "table" then return "present" end
 		return code == "ENOENT" and "absent" or "error"
 	end
-	if lfs and type(lfs.symlinkattributes) == "function" then
-		local called, attributes, _, errno = pcall(lfs.symlinkattributes, path)
-		if not called then return "error" end
-		if type(attributes) == "table" then return "present" end
-		return errno == ENOENT and "absent" or "error"
-	end
-	return "error"
+	local called, attributes, _, errno = pcall(lfs.symlinkattributes, path)
+	if called and type(attributes) == "table" then return "present" end
+	return errno == ENOENT and "absent" or "error"
 end
 
 -- Keep daemon reload metadata in-process on that normal runtime as well.
 local native_exists
-if not native_stat then
-	local ok_ffi, ffi = pcall(require, "ffi")
-	if ok_ffi and type(ffi) == "table" and pcall(ffi.cdef, "int faccessat(int fd, const char *path, int mode, int flags);") then
-		local ok_symbol, call = pcall(function() return ffi.C.faccessat end)
-		if ok_symbol then
-			local AT_FDCWD, F_OK, AT_EACCESS = -100, 0, 512 -- Linux libc ABI.
-			native_exists = function(path) return call(AT_FDCWD, path, F_OK, AT_EACCESS) == 0 end
-		end
+local ok_ffi, ffi = pcall(require, "ffi")
+if ok_ffi and type(ffi) == "table" and pcall(ffi.cdef, "int faccessat(int fd, const char *path, int mode, int flags);") then
+	local ok_symbol, call = pcall(function() return ffi.C.faccessat end)
+	if ok_symbol then
+		local AT_FDCWD, F_OK, AT_EACCESS = -100, 0, 512 -- Linux libc ABI.
+		native_exists = function(path) return call(AT_FDCWD, path, F_OK, AT_EACCESS) == 0 end
 	end
 end
+
+--- What a protected native call answered instead of succeeding: its detail, or
+--- the error it raised.
+--- @param called boolean
+--- @param value any
+--- @param detail any
+--- @return string
+local function native_refusal(called, value, detail) return tostring(called and detail or value) end
 
 
 -- ========================================
@@ -142,12 +143,12 @@ function M.read(path)
 		local close_ok, closed, close_err = pcall(fh.close, fh)
 		if not read_ok or type(content) ~= "string" then
 			Logger.error(LOG, "read(): native read failed for '%s' — %s", path,
-				tostring(read_ok and read_err or content))
+				native_refusal(read_ok, content, read_err))
 			return nil
 		end
 		if not close_ok or closed ~= true then
 			Logger.error(LOG, "read(): native close failed for '%s' — %s", path,
-				tostring(close_ok and close_err or closed))
+				native_refusal(close_ok, closed, close_err))
 			return nil
 		end
 		return content
@@ -179,7 +180,7 @@ function M.read_bounded(path, max_bytes)
 	local read_ok, content, read_err = pcall(fh.read, fh, max_bytes + 1)
 	local close_ok, closed, close_err = pcall(fh.close, fh)
 	if not read_ok or (content ~= nil and type(content) ~= "string") then
-		return nil, "error", tostring(read_ok and read_err or content)
+		return nil, "error", native_refusal(read_ok, content, read_err)
 	end
 	if not close_ok or closed ~= true then return nil, "error", tostring(close_ok and close_err or closed) end
 	-- read(n) answers nil alone at the end of an empty file, and nil with a
@@ -203,12 +204,12 @@ local function write_and_close(fh, content, path, operation)
 	local close_ok, closed, close_err = pcall(fh.close, fh)
 	if not write_ok or not written then
 		Logger.error(LOG, "%s(): write failed for '%s' — %s", operation, path,
-			tostring(write_ok and write_err or written))
+			native_refusal(write_ok, written, write_err))
 		return false
 	end
 	if not close_ok or not closed then
 		Logger.error(LOG, "%s(): close failed for '%s' — %s", operation, path,
-			tostring(close_ok and close_err or closed))
+			native_refusal(close_ok, closed, close_err))
 		return false
 	end
 	return true
@@ -361,7 +362,7 @@ function M.delete(path)
 	local ok, removed, detail, errno = pcall(os.remove, path)
 	if ok and (removed == true or errno == ENOENT) then return true end
 	Logger.error(LOG, "delete(): os.remove failed for '%s' — %s", path,
-		tostring(ok and detail or removed))
+		native_refusal(ok, removed, detail))
 	return false
 end
 
@@ -370,8 +371,7 @@ end
 -- This pure identity receipt neither invokes IO nor grants config readiness.
 local configuration_reader, configuration_writer, configuration_publisher =
 	rawget(M, "read_with_status"), rawget(M, "write_if_unchanged"), rawget(M, "write_if_unchanged_admitted")
-local configuration_remover, configuration_admitted_remover, configuration_exact_remover, configuration_delete =
-	rawget(M, "remove_if_unchanged"), rawget(M, "remove_if_unchanged_admitted"), rawget(M, "remove_exact"), rawget(M, "delete")
+local configuration_delete = rawget(M, "delete")
 
 --- Returns this initializer's actual native method identities without IO.
 --- Public export replacement cannot change these captured values. Consumers
@@ -386,7 +386,7 @@ local configuration_remover, configuration_admitted_remover, configuration_exact
 --- @return function delete
 function M.configuration_ports()
 	return M, configuration_reader, configuration_writer, configuration_publisher,
-		configuration_remover, configuration_admitted_remover, configuration_exact_remover, configuration_delete
+		nil, nil, nil, configuration_delete -- This owner removes nothing conditionally.
 end
 
 -- The owner is checked against the shared spec when it loads: a missing method
