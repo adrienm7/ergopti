@@ -178,4 +178,6 @@ return {
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_session_restart",
 	"tests.unit.platform.input.devices.test_home_row_stage",
 	"tests.unit.platform.focus.atspi.watch.test_paste_watch",
+	"tests.unit.platform.focus.atspi.watch.test_owner_paste",
+	"tests.unit.platform.focus.atspi.watch.test_worker_paste",
 }

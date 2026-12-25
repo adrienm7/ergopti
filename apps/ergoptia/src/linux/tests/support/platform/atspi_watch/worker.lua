@@ -174,6 +174,10 @@ local function focus_reader(world)
 				world.ledger.drop("field", handles)
 			end
 		end,
+		_native_watch_caret_offset = function(handles)
+			world.offset_reads = world.offset_reads + 1
+			return handles and handles.focus.offset
+		end,
 		_native_watch_selection_length = function(handles)
 			world.selection_reads = world.selection_reads + 1
 			during("during_selection")
@@ -227,9 +231,9 @@ local function controls(world)
 	--- Lets time pass while the main loop runs.
 	function world.advance(elapsed) world.loop.advance(elapsed) end
 	--- Sends one accessibility event, then lets the loop answer it.
-	function world.event(kind, source)
+	function world.event(kind, source, detail)
 		if world.listener.registered[kind or "window:activate"] then
-			world.listener.callback(world.ledger.take("event", { type = kind, source = source }), nil)
+			world.listener.callback(world.ledger.take("event", { type = kind, source = source, detail1 = detail }), nil)
 		end
 	end
 	--- Writes to the request pipe and wakes the loop.
@@ -260,7 +264,7 @@ function M.new()
 	require("core.timing.engine.timings")
 	local world = { now = 1000, parent = PARENT_PID, answers = {}, frames = {}, opened = {}, paths = {}, exits = 0,
 		descriptors = { [EVENTS_PATH] = 5, [CONTROL_PATH] = 6 }, ledger = Glib.ledger(), a11y_bus = { connected = 1 },
-		scans = 0, checks = 0, selection_reads = 0, caret_reads = {}, role_reads = {}, session_signals = true }
+		scans = 0, checks = 0, selection_reads = 0, offset_reads = 0, caret_reads = {}, role_reads = {}, session_signals = true }
 	local field = { role = 61, path = "/field/one", caret = { x = 10, y = 20, w = 0, h = 14 } }
 	world.desktop = { window = { name = "Document" }, focused = field, field = field }
 	function world.readable(descriptor) return world.paths[descriptor] == CONTROL_PATH and (world.input or world.read_errno) ~= nil end

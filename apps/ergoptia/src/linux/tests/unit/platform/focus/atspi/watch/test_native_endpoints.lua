@@ -164,6 +164,17 @@ helpers.describe("native focus endpoints: reading and asking", function()
 		end, { write = function(_, text) return #text - 1 end })
 	end)
 
+	helpers.it("announces a paste by its number and its length", function()
+		Endpoints.with(function(transport)
+			local reader = assert(uv.fs_open(transport.control_path, "r", 0))
+			helpers.assert_eq(transport.announce_paste(3, 12), true)
+			helpers.assert_eq(uv.fs_read(reader, 64), "P3:12\n")
+			assert(uv.fs_close(reader))
+			transport.close()
+			helpers.assert_eq(transport.announce_paste(4, 1), false)
+		end)
+	end)
+
 	helpers.it("waits on its own pipe only, for news to read", function()
 		local waits = {}
 		Endpoints.with(function(transport)

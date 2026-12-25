@@ -35,6 +35,10 @@ local function pipe(state)
 		if state.answer then state.answer(number) end
 		return true
 	end
+	function transport.announce_paste(number, length)
+		state.pastes[#state.pastes + 1] = { number = number, length = length }
+		return not state.pipe_full
+	end
 	function transport.wait(longest_ms)
 		state.waits[#state.waits + 1] = longest_ms
 		state.now = state.now + longest_ms
@@ -59,7 +63,7 @@ end
 --- @param changes table|nil Overrides of the watcher's options; false drops one.
 --- @return table state { watch, now, changes, logs, … }
 function M.new(changes)
-	local state = { now = 5000, sequence = 0, asked = 0, chunks = {}, reads = 0, requests = {}, waits = {}, changes = {}, said = {},
+	local state = { now = 5000, sequence = 0, asked = 0, chunks = {}, reads = 0, requests = {}, waits = {}, changes = {}, said = {}, pastes = {},
 		closes = 0, cleanups = 0, cancels = 0, spawns = {}, left = 0, restores = 0, pipe_status = "again",
 		started = true, running = true, settled = false, close_answer = true, cleanup_answer = true, restore = { true } }
 	local options = {
