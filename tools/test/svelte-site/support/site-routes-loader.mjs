@@ -19,14 +19,10 @@ import { registerHooks } from 'node:module';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import repoPaths from '../../../lib/repo-paths.cjs';
+import { loadAsset, resolveOutside } from './site-vite-imports.mjs';
 
 export const ROOT = repoPaths.REPO_ROOT;
 export const WEB = repoPaths.rel('site');
-
-const OUTSIDE = [
-	['#manifest/', 'manifest'],
-	['#site-seo/', `${repoPaths.rel('tools')}/site-seo`]
-];
 
 const doubles = new Map();
 const loaded = new Map();
@@ -40,13 +36,8 @@ registerHooks({
 			doubles.set(url, mocks[specifier]);
 			return { url, format: 'module', shortCircuit: true, importAttributes: {} };
 		}
-		// Vite accepts these targets above the site's package; Node refuses them.
-		const outside = OUTSIDE.find(([prefix]) => specifier.startsWith(prefix));
-		if (outside && context.parentURL?.includes(`/${WEB}/`)) {
-			const [prefix, folder] = outside;
-			const url = pathToFileURL(resolve(ROOT, folder, specifier.slice(prefix.length))).href;
-			return { url, shortCircuit: true };
-		}
+		const outside = resolveOutside(specifier, context.parentURL);
+		if (outside) return outside;
 		return nextResolve(specifier, context);
 	},
 	load(url, context, nextLoad) {
@@ -60,6 +51,8 @@ registerHooks({
 			const source = `const m = globalThis.__siteDoubles.get(${JSON.stringify(url)});\n${lines.join('\n')}`;
 			return { format: 'module', source, shortCircuit: true };
 		}
+		const asset = loadAsset(url, context);
+		if (asset) return asset;
 		const result = nextLoad(url, context);
 		if (!loaded.has(url)) return result;
 		const source = String(result.source).replaceAll('import.meta.glob(', 'globalThis.__siteGlob(');
@@ -120,12 +113,12 @@ export function i18nDouble(lists = {}) {
 }
 
 /** The head double: the page's head is the argument pageHead received. */
-const headDouble = { pageHead: (page) => page, seo: { origin: 'https://example.test' } };
+export const headDouble = { pageHead: (page) => page, seo: { origin: 'https://example.test' } };
 
 /**
  * The exports of '@sveltejs/kit' the routes use.
  */
-const kitDouble = {
+export const kitDouble = {
 	error: (status) => {
 		throw Object.assign(new Error(`http ${status}`), { status });
 	}
