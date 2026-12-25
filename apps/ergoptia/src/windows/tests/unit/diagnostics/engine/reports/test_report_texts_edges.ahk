@@ -90,6 +90,45 @@ _TRT_BuildBudgets() {
 }
 Test("issue link: the URL budget at its boundary", _TRT_BuildBudgets)
 
+_TRT_ErrorTexts() {
+	for Repository in [Map("repo", "r"), Map("owner", "o")]
+		_TRT_Says(IssueLink_BuildUrl.Bind(_TRT_Templates(), Repository, "bug", Map()), "needs an owner and a repo")
+	Templates := _TRT_Templates()
+	Templates["max_redirect_bytes"] := 10
+	Templates["login_redirect_prefix"] := "https://h/login?return_to="
+	_TRT_Says(() => _TRT_Url(Templates, Map()), "-byte login redirect left after every cut, budget 10.")
+	_TRT_Says(() => IssueLink_FitLines("aa`nbbbbbbbbbb", 6, "~", "n"), "not one line fits 6 bytes with its ending.")
+}
+
+; The message a refused call raises.
+_TRT_Says(Call, Part) {
+	Message := "(accepted)"
+	try
+		Call.Call()
+	catch as Err
+		Message := Err.Message
+	AssertContains(Message, Part)
+}
+Test("issue link: each refusal says what is wrong", _TRT_ErrorTexts)
+
+_TRT_DroppedThenCut() {
+	Templates := _TRT_Templates()
+	Templates["max_url_bytes"] := 46
+	AssertEqual("https://h/o/r/new?template=f.yml&version=abcd~",
+		_TRT_Url(Templates, Map("version", "abcdefghijklmnop", "text", "zz")),
+		"a parameter that keeps nothing is dropped, then the one before it is cut")
+}
+Test("issue link: a dropped parameter hands the cut to the one before", _TRT_DroppedThenCut)
+
+_TRT_OpenFenceCost() {
+	Fence := Chr(96) . Chr(96) . Chr(96)
+	Block := Fence . "`nx`nyyyyyyyyyyyyyyyyyyyyyyyy"
+	AssertEqual(Fence . "`nx`n" . Fence . "`n~`n`nn", IssueLink_FitLines(Block, 14, "~", "n"),
+		"the closing fence counts in the budget, and an exact fit is kept")
+	AssertThrows(() => IssueLink_FitLines(Block, 13, "~", "n"), "one byte less leaves no line")
+}
+Test("issue link: a block closed by the cut is counted", _TRT_OpenFenceCost)
+
 _TRT_Cut() {
 	AssertEqual("ab~", _IssueLink_CutValue("abcd", 3, 99, "~"), "room for two plus the marker")
 	AssertEqual("", _IssueLink_CutValue("abcd", 1, 99, "~"), "no code point fits")
@@ -144,6 +183,16 @@ _TRT_Dump() {
 	AssertThrows(() => IssueReport_Dump("x"), "a snapshot must be a Map")
 }
 Test("issue report: every value of a snapshot, keys sorted", _TRT_Dump)
+
+_TRT_DumpFoldedMap() {
+	; A Map that ignores case enumerates a, b, C: the report sorts by code unit
+	Snapshot := Map()
+	Snapshot.CaseSense := false
+	for Key in ["a", "b", "C"]
+		Snapshot[Key] := 1
+	AssertEqual("C: 1`na: 1`nb: 1", IssueReport_Dump(Snapshot))
+}
+Test("issue report: keys are ordered by code unit whatever the Map folds", _TRT_DumpFoldedMap)
 
 _TRT_Markdown() {
 	Info := Map("version", "1|2", "commit", "c`r`nd", "os", "o", "driver", "d", "generated_utc", "t",

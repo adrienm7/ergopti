@@ -102,6 +102,7 @@ _TRE_Helpers() {
 	AssertEqual(3, _Redact_CodePointCount("a" . Chr(0x1F600) . "b"), "a surrogate pair counts once")
 	AssertEqual(1, _Redact_CodePointCount(Chr(0xDBFF)), "a high surrogate counts")
 	AssertEqual(1, _Redact_CodePointCount(Chr(0xE000)), "the code after the low surrogates counts")
+	AssertEqual(0, _Redact_CodePointCount(Chr(0xDFFF)), "the last low surrogate only completes a pair")
 	AssertEqual(3, _Redact_RunStart("..ab", 4, "letter"))
 	AssertEqual(5, _Redact_RunStart("ab..", 4, "letter"), "an empty run starts after its end")
 	AssertEqual(2, _Redact_RunEnd("ab..", 1, "letter"))
@@ -156,6 +157,17 @@ _TRE_Emails() {
 	AssertEqual("<email> <email>", _TRE_Redact("a@b.io c@d.fr", Map()))
 }
 Test("redact: what is read as an e-mail address", _TRE_Emails)
+
+_TRE_AfterwardsText() {
+	AssertEqual("sk- abcdefghijklmnop", _TRE_Redact("sk- abcdefghijklmnop", Map()),
+		"a token starts right after its prefix")
+	AssertEqual("<email>. next", _TRE_Redact("a@b.io. next", Map()), "the sentence's dot before more text")
+	AssertEqual("<email>- next", _TRE_Redact("a@b.io- next", Map()))
+	for Value in ["abcdefg", "abcdefgh"]
+		AssertEqual('password="<secret>" tail', _TRE_Redact('password="' . Value . '" tail', Map()),
+			"a quoted value ends at its quote, whatever its length")
+}
+Test("redact: a match ends where its own text ends", _TRE_AfterwardsText)
 
 
 
