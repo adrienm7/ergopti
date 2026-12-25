@@ -36,8 +36,7 @@ _RFC_NoOwnerCopiesSpecCategory() {
 Test("fire category: Notepad and terminal owners do not copy Spec.Category (URW-002)", _RFC_NoOwnerCopiesSpecCategory)
 
 _RFC_AtomicCallerUsesResolver() {
-	Src := _DriverFileSource("inputhook.ahk")
-	Assert(InStr(Src, "HotstringCategory := _ResolveFireCategory(HSEMatch)") > 0,
+	Assert(InStr(_DriverFuncBody("_PrefixJournalFire"), "_ResolveFireCategory(Spec)") > 0,
 		"the synchronous caller must classify through the same resolver as the deferred owners")
 }
 Test("fire category: the atomic caller uses the shared resolver (URW-002)", _RFC_AtomicCallerUsesResolver)

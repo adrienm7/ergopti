@@ -1023,8 +1023,15 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/prediction/test_bridge_apply_expansion.ahk
 #Include unit/hotstrings/engine/prefix/test_char_admission.ahk
 #Include unit/hotstrings/engine/prefix/test_near_misses.ahk
+#Include unit/hotstrings/engine/prefix/test_watcher_render.ahk
+#Include unit/hotstrings/engine/prefix/test_watcher_word_edits.ahk
 #Include unit/hotstrings/engine/prefix/test_watcher_keys.ahk
 #Include unit/hotstrings/engine/prefix/test_watcher_character.ahk
+#Include unit/hotstrings/engine/prefix/test_watcher_modifiers.ahk
+#Include unit/hotstrings/engine/prefix/test_watcher_context.ahk
+#Include unit/hotstrings/engine/prefix/test_watcher_fire_journal.ahk
+#Include unit/hotstrings/engine/prefix/test_watcher_visible_decisions.ahk
+#Include unit/hotstrings/engine/prefix/test_watcher_suggestion_metric.ahk
 #Include unit/hotstrings/engine/prefix/test_watcher_lifecycle.ahk
 #Include unit/hotstrings/engine/prefix/test_llm_typing_privacy.ahk
 #Include unit/hotstrings/engine/prefix/test_cached_privacy_gap.ahk

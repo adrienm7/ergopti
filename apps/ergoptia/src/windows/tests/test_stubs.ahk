@@ -895,6 +895,17 @@ KL_LogHotstringSuggested(trigger, replacement, h_type := "unknown", app_name := 
         h_type: h_type, app_name: app_name })
 }
 
+; The journal's guarded row, as the driver has it: written while Guard holds,
+; then marked in the same step. The journal itself installs keyboard hooks when it
+; loads, so the suite only has its recorders.
+KL_LogHotstringSuggestedGuarded(trigger, replacement, h_type, PublishGuard, PublishCommit, app_name := "") {
+    if !PublishGuard.Call()
+        return false
+    KL_LogHotstringSuggested(trigger, replacement, h_type, app_name)
+    PublishCommit.Call()
+    return true
+}
+
 KL_LogHotstringDismissed(trigger, replacement, h_type := "unknown", app_name := "") {
     global _Stub_HotstringDismissedCalls
     _Stub_HotstringDismissedCalls.Push({ trigger: trigger, replacement: replacement,
@@ -1153,3 +1164,7 @@ _LLM_TestPrivacyExit(Saved) {
  _LLM_Bridge_Buffer := Saved.Buffer, _LLM_Bridge_ContentGeneration := Saved.Content
  _LLM_Bridge_AgentBuffer := Saved.AgentBuffer, _LLM_Bridge_AgentFeeding := Saved.Feeding
 }
+
+; The text selected in the focused field: none in the suite. Its owner installs the
+; layout's hotkeys when it loads, so the suite does not hold it.
+GetUIASelection() => ""

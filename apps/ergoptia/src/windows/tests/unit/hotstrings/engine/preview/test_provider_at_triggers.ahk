@@ -593,6 +593,12 @@ Test("hotstrings: masking the preview leaves the typed expansion complete (previ
 ; phone, IBAN, SSN and card number in there on every preview keystroke — a
 ; regression against the already-shipped log-redaction contract that no existing
 ; test would have caught, because nothing previewable reached that sink before.
+_PIPP_Show(Trigger, Output, Category, IsPrivate) {
+	TooltipSurfaceTokenIsCurrent.DefineProp("Call", { Call: (*) => true })
+	try _NotifySuggestionShownForSurface(Trigger, Output, Category, IsPrivate, {})
+	finally TooltipSurfaceTokenIsCurrent.DeleteProp("Call")
+}
+
 _PIPP_PrivateSuggestionIsWithheldWhole() {
 	global _Stub_HotstringSuggestedCalls, _Stub_HotstringDismissedCalls, _KLLastShownSuggestion
 	Prev := _KLLastShownSuggestion
@@ -600,7 +606,7 @@ _PIPP_PrivateSuggestionIsWithheldWhole() {
 	_Stub_HotstringSuggestedCalls := []
 	_Stub_HotstringDismissedCalls := []
 	try {
-		_NotifySuggestionShown("@iban" . Chr(0x2605), "FR7630006000011234567890189", "personal", true)
+		_PIPP_Show("@iban" . Chr(0x2605), "FR7630006000011234567890189", "personal", true)
 		AssertEqual(0, _Stub_HotstringSuggestedCalls.Length,
 			"a private mapping is withheld WHOLE. Both columns are secrets — the replacement IS the IBAN and the trigger is a fragment of it — so redacting one and keeping the other still leaks")
 		_NotifySuggestionDismissed()
@@ -623,7 +629,7 @@ _PIPP_OrdinarySuggestionIsStillPersisted() {
 	_Stub_HotstringSuggestedCalls := []
 	_Stub_HotstringDismissedCalls := []
 	try {
-		_NotifySuggestionShown("ct" . Chr(0x2605), "c'etait", "magickey")
+		_PIPP_Show("ct" . Chr(0x2605), "c'etait", "magickey", false)
 		AssertEqual(1, _Stub_HotstringSuggestedCalls.Length,
 			"an ordinary suggestion is still logged — the privacy guard must narrow the sink, not close it")
 		_NotifySuggestionDismissed()
@@ -646,8 +652,8 @@ _PIPP_PrivateRowStillClosesThePublicOne() {
 	_Stub_HotstringSuggestedCalls := []
 	_Stub_HotstringDismissedCalls := []
 	try {
-		_NotifySuggestionShown("ct" . Chr(0x2605), "c'etait", "magickey")
-		_NotifySuggestionShown("@iban" . Chr(0x2605), "FR7630006000011234567890189", "personal", true)
+		_PIPP_Show("ct" . Chr(0x2605), "c'etait", "magickey", false)
+		_PIPP_Show("@iban" . Chr(0x2605), "FR7630006000011234567890189", "personal", true)
 		AssertEqual(1, _Stub_HotstringDismissedCalls.Length,
 			"the public suggestion the private one replaced must still be dismissed — the state machine runs for both, only the write is withheld")
 		AssertEqual(1, _Stub_HotstringSuggestedCalls.Length,

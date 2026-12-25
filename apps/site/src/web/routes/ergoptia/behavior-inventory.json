@@ -75,7 +75,7 @@
 				{
 					"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk",
 					"symbol": "_OnPrefixKeyDown",
-					"sha256": "29fb5a5c9226aca66c58a46cab750e768b93368e6170f5c7374e400539e0526c"
+					"sha256": "5eeafa407c09514fd41bb55f8264048deae74fda8c5418cef4cb8d82750100a8"
 				},
 				{
 					"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk",

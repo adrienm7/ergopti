@@ -289,7 +289,7 @@ const JUDGED = [
 		file: 'metrics/engine/keystats.ahk',
 		match: '"hotstring_suggested"',
 		verdict: 'withheld-by-caller',
-		why: '_NotifySuggestionShown returns before calling it when IsPrivate — the pair is withheld whole because the replacement IS the secret.'
+		why: '_NotifySuggestionShownForSurface returns before calling it when IsPrivate — the pair is withheld whole because the replacement IS the secret.'
 	},
 	{
 		file: 'metrics/engine/keystats.ahk',
