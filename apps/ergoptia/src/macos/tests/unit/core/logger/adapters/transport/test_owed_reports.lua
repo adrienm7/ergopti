@@ -145,4 +145,44 @@ helpers.describe("log transport: the pump of a session", function()
 	end)
 end)
 
+helpers.describe("log transport: a start", function()
+	helpers.it("needs no clock of the scheduler when it is given one", function()
+		with_transport(nil, function(context)
+			context.transport.stop()
+			context.options.session = "own-clock"
+			context.scheduler.now_ns = nil
+			helpers.assert_eq({ context:start() }, { true })
+		end)
+	end)
+
+	helpers.it("asks the worker nothing when its request cannot be written", function()
+		with_transport(nil, function(context)
+			context.transport.stop()
+			context.options.session = "no-request"
+			context.hs.json.encode = function() error("codec", 0) end
+			local calls = context.state.bootstrap_new_calls
+			helpers.assert_eq({ context:start() }, { false, "log datagram JSON encoding failed: codec" })
+			helpers.assert_eq(context.state.bootstrap_new_calls, calls)
+		end)
+	end)
+end)
+
+helpers.describe("log transport: a drain", function()
+	helpers.it("does not answer for the failure of the one before it", function()
+		with_transport(nil, function(context)
+			local answers = {}
+			local function drain() context.transport.drain(function(settled) answers[#answers + 1] = settled end) end
+			context.transport.enqueue("line", "info")
+			tick(context)
+			drain()
+			context.state.delivered_mode = "false"
+			context:ack(1)
+			tick(context)
+			drain()
+			tick(context)
+			helpers.assert_eq(answers, { false, true })
+		end)
+	end)
+end)
+
 return true
