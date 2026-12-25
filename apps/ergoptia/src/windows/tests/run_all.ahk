@@ -2932,6 +2932,20 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/refusals/test_storage_and_folder_refusals.ahk
 #Include unit/core/fs/sqlite/test_copy_on_write_steps.ahk
 #Include unit/core/fs/sqlite/test_wrapper_refusals.ahk
+#Include unit/core/events/test_measurement_clock_numbers.ahk
+#Include unit/core/events/test_timer_scheduler_steps.ahk
+#Include unit/core/lifecycle/engine/reload/test_handover_stories.ahk
+#Include unit/core/lifecycle/engine/reload/test_terminal_handoff_stories.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_uninstall_stories.ahk
+#Include unit/core/lifecycle/engine/test_boot_block.ahk
+#Include unit/core/lifecycle/engine/test_bundle_boots.ahk
+#Include unit/core/lifecycle/engine/test_former_name_moves.ahk
+#Include unit/core/timing/test_first_calls.ahk
+#Include unit/core/ui/tooltip/test_window_steps.ahk
+#Include unit/core/ui/webview/test_browser_warmup_stories.ahk
+#Include unit/core/ui/webview/test_private_profile_steps.ahk
+#Include unit/core/ui/webview/test_reading_choices.ahk
+#Include unit/core/ui/windows/test_tooltip_style_loading.ahk
 
 ; Watchdog: kill the process if RunTests() never returns (e.g. a corpus
 ; consumer blocks on a synchronous HTTP call, an InputHook with no timeout,
