@@ -20,12 +20,16 @@
 //   Exit code 0 = clean (or warn-only), 1 = violations found (when --fail-on-violations).
 
 import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, extname, sep } from 'node:path';
+import { join, relative, dirname, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import repoPaths from '#paths';
 import hexColours from './hex-colours.cjs';
-const { rel: repoRel, expand: repoExpand } = repoPaths;
+import moduleMounts from '../build/build-module-mounts.cjs';
+const { expand: repoExpand } = repoPaths;
+const { mountList } = moduleMounts;
+// The tracked paths of the repository do not fit the default 1 MiB.
+const LISTING_BYTES = 64 * 1024 * 1024;
 
 const { REPO_ROOT } = repoPaths;
 
@@ -90,7 +94,7 @@ const LUA_COMMENT = /^---?\s*\S/;
 // Path-like: contains a slash and a dot (e.g. "core/logger/engine/logger.ahk")
 const PATH_LIKE = /[/\\][^/\\]+\.[a-z]+/i;
 
-function checkFileHeader({ warn }, file) {
+function checkFileHeader({ root, warn }, file) {
 	const top = readLines(file).slice(0, 5);
 	const index = top.findIndex((line) => line.trim() !== '');
 	if (index === -1) {
@@ -106,7 +110,10 @@ function checkFileHeader({ warn }, file) {
 		warn(file, firstIdx, `First non-empty line is not a comment: ${first.slice(0, 60)}`);
 		return;
 	}
-	if (!PATH_LIKE.test(first)) {
+	// A driver's entry point stands beside its modules: it has no path to name
+	// (tools/lint/audit-file-headers.cjs leaves it out too).
+	const folder = relative(root, dirname(file)).split(sep).join('/');
+	if (!ENTRY_FOLDERS.includes(folder) && !PATH_LIKE.test(first)) {
 		warn(file, firstIdx, `Header comment does not look like a file path: ${first.slice(0, 60)}`);
 	}
 }
@@ -530,242 +537,76 @@ function checkHexLiteralsOutsideTheme({ root, warn }, update) {
 // Runner
 // ──────────────────────────────────────────────────────────────────────────────
 
-// AHK files: each layer of the Windows driver, its tests and the shared tree,
-// whose portable AHK policy is audited with its native consumers.
-const AHK_DIRS = [
-	'{ergoptia.windows}/updater/adapters',
-	'{ergoptia.windows}/layouts/adapters',
-	'{ergoptia.windows}/diagnostics/adapters',
-	'{ergoptia.windows}/clipboard/adapters',
-	'{ergoptia.windows}/apps/adapters',
-	'{ergoptia.windows}/ai/adapters',
-	'{ergoptia.windows}/platform/system',
-	'{ergoptia.windows}/platform/input',
-	'{ergoptia.windows}/platform/focus',
-	'{ergoptia.windows}/core/ui/adapters',
-	'{ergoptia.windows}/core/process/adapters',
-	'{ergoptia.windows}/core/lifecycle',
-	'{ergoptia.windows}/core/fs/adapters',
-	'{ergoptia.windows}/core/events',
-	'{ergoptia.windows}/core/crypto',
-	'{ergoptia.windows}/shortcuts/engine',
-	'{ergoptia.windows}/metrics/engine',
-	'{ergoptia.windows}/keyboard/engine',
-	'{ergoptia.windows}/onboarding/engine',
-	'{ergoptia.windows}/diagnostics/engine/field_run',
-	'{ergoptia.windows}/diagnostics/engine/reports',
-	'{ergoptia.windows}/apps/engine',
-	'{ergoptia.windows}/ai/engine',
-	'{ergoptia.windows}/tray',
-	'{ergoptia.windows}/menu/engine',
-	'{ergoptia.windows}/settings/engine',
-	'{ergoptia.windows}/core/ui/engine',
-	'{ergoptia.windows}/core/timing/engine',
-	'{ergoptia.windows}/core/text/engine',
-	'{ergoptia.windows}/core/logger/engine',
-	'{ergoptia.windows}/core/i18n/engine',
-	'{ergoptia.windows}/core/fs/engine',
-	'{ergoptia.windows}/updater',
-	'{ergoptia.windows}/shortcuts',
-	'{ergoptia.windows}/layouts/engine',
-	'{ergoptia.windows}/hotstrings',
-	'{ergoptia.windows}/gestures/adapters',
-	'{ergoptia.windows}/gestures/engine',
-	'{ergoptia.windows}/updater/ui',
-	'{ergoptia.windows}/tap_hold/ui',
-	'{ergoptia.windows}/metrics/ui/menu',
-	'{ergoptia.windows}/metrics/ui/wpm',
-	'{ergoptia.windows}/layouts/ui',
-	'{ergoptia.windows}/onboarding/ui',
-	'{ergoptia.windows}/gestures/ui',
-	'{ergoptia.windows}/diagnostics/ui',
-	'{ergoptia.windows}/apps/ui/menu',
-	'{ergoptia.windows}/ai/ui/menu',
-	'{ergoptia.windows}/ai/ui/model_browser',
-	'{ergoptia.windows}/ai/ui/prompt_editor',
-	'{ergoptia.windows}/menu/ui',
-	'{ergoptia.windows}/settings/ui',
-	'{ergoptia.windows}/core/ui/ui',
-	'{ergoptia.windows}/core/network',
-	'{ergoptia.shared}',
-	'{ergoptia.windows}/tests'
-];
-
-// Lua files — every Lua tree the repo owns (walkFiles skips vendor/).
-//
-// This used to be the macOS driver alone, so the Linux driver and _shared
-// were never checked for file-path headers, banner alignment or section
-// spacing — the two trees that grew most recently, held to no convention at
-// all. The conventions are language-wide, not driver-wide.
-//
-// adapters/ was the residue of that fix: linux/shortcuts/adapters made it into the list
-// while macos/adapters and windows/adapters did not, leaving 45 files — the
-// entire port layer of two drivers — unchecked while the third was held to the
-// rules. A scan set assembled by hand drifts exactly this way, one directory at
-// a time, and the gap is invisible because the linter still reports a large
-// file count and passes.
-const LUA_DIRS = [
-	'{ergoptia.macos}/updater/adapters',
-	'{ergoptia.macos}/tap_hold',
-	'{ergoptia.macos}/shortcuts/adapters',
-	'{ergoptia.macos}/layouts/adapters',
-	'{ergoptia.macos}/keyboard/adapters',
-	'{ergoptia.macos}/onboarding/adapters',
-	'{ergoptia.macos}/diagnostics/adapters',
-	'{ergoptia.macos}/apps/adapters',
-	'{ergoptia.macos}/ai/adapters',
-	'{ergoptia.macos}/tray/adapters',
-	'{ergoptia.macos}/core/ui/adapters',
-	'{ergoptia.macos}/core/process/adapters',
-	'{ergoptia.macos}/core/logger/adapters',
-	'{ergoptia.macos}/core/fs/adapters',
-	'{ergoptia.macos}/core/events',
-	'{ergoptia.macos}/core/crypto',
-	'{ergoptia.macos}/shortcuts/engine',
-	'{ergoptia.macos}/metrics/engine',
-	'{ergoptia.macos}/keyboard/engine',
-	'{ergoptia.macos}/onboarding/engine',
-	'{ergoptia.macos}/hotstrings/engine',
-	'{ergoptia.macos}/gestures/engine',
-	'{ergoptia.macos}/clipboard',
-	'{ergoptia.macos}/apps/engine',
-	'{ergoptia.macos}/ai/engine',
-	'{ergoptia.macos}/menu/engine',
-	'{ergoptia.macos}/settings/engine',
-	'{ergoptia.macos}/core/ui/engine',
-	'{ergoptia.macos}/core/timing/engine',
-	'{ergoptia.macos}/core/text/engine',
-	'{ergoptia.macos}/core/logger/engine',
-	'{ergoptia.macos}/core/lifecycle/engine',
-	'{ergoptia.macos}/core/i18n/engine',
-	'{ergoptia.macos}/core/fs/engine',
-	'{ergoptia.macos}/updater/engine',
-	'{ergoptia.macos}/metrics/adapters',
-	'{ergoptia.macos}/layouts/engine',
-	'{ergoptia.macos}/gestures/adapters',
-	'{ergoptia.macos}/diagnostics/engine',
-	'{ergoptia.macos}/updater/ui',
-	'{ergoptia.macos}/shortcuts/ui/action_picker',
-	'{ergoptia.macos}/shortcuts/ui/menu',
-	'{ergoptia.macos}/metrics/ui/menu',
-	'{ergoptia.macos}/metrics/ui/metrics_apps',
-	'{ergoptia.macos}/metrics/ui/metrics_typing',
-	'{ergoptia.macos}/metrics/ui/wpm',
-	'{ergoptia.macos}/layouts/ui',
-	'{ergoptia.macos}/keyboard/ui',
-	'{ergoptia.macos}/onboarding/ui',
-	'{ergoptia.macos}/hotstrings/ui/hotstring_editor',
-	'{ergoptia.macos}/hotstrings/ui/hotstrings_config_window',
-	'{ergoptia.macos}/hotstrings/ui/menu',
-	'{ergoptia.macos}/hotstrings/ui/personal_info_editor',
-	'{ergoptia.macos}/gestures/ui',
-	'{ergoptia.macos}/diagnostics/ui',
-	'{ergoptia.macos}/apps/ui',
-	'{ergoptia.macos}/ai/ui',
-	'{ergoptia.macos}/menu/ui',
-	'{ergoptia.macos}/settings/ui',
-	'{ergoptia.macos}/core/ui/ui',
-	'{ergoptia.macos}/core/network',
-	'{ergoptia.macos}/tests',
-	'{ergoptia.linux}/shortcuts/adapters',
-	'{ergoptia.linux}/metrics/adapters',
-	'{ergoptia.linux}/layouts/adapters',
-	'{ergoptia.linux}/hotstrings/adapters',
-	'{ergoptia.linux}/clipboard/adapters',
-	'{ergoptia.linux}/apps/adapters',
-	'{ergoptia.linux}/tray/adapters',
-	'{ergoptia.linux}/core/ui/adapters',
-	'{ergoptia.linux}/core/process/adapters',
-	'{ergoptia.linux}/core/fs/adapters',
-	'{ergoptia.linux}/core/events',
-	'{ergoptia.linux}/core/crypto',
-	'{ergoptia.linux}/tap_hold/engine',
-	'{ergoptia.linux}/shortcuts/engine',
-	'{ergoptia.linux}/metrics/engine',
-	'{ergoptia.linux}/layouts/engine',
-	'{ergoptia.linux}/keyboard/engine/keys',
-	'{ergoptia.linux}/hotstrings/engine',
-	'{ergoptia.linux}/gestures/engine',
-	'{ergoptia.linux}/diagnostics/engine/field_run',
-	'{ergoptia.linux}/diagnostics/engine/reports',
-	'{ergoptia.linux}/ai/engine',
-	'{ergoptia.linux}/menu/engine',
-	'{ergoptia.linux}/settings/engine',
-	'{ergoptia.linux}/core/ui/engine',
-	'{ergoptia.linux}/core/timing/engine',
-	'{ergoptia.linux}/core/text/engine',
-	'{ergoptia.linux}/core/logger/engine',
-	'{ergoptia.linux}/core/lifecycle/engine',
-	'{ergoptia.linux}/core/i18n/engine',
-	'{ergoptia.linux}/core/fs/engine',
-	'{ergoptia.linux}/updater/engine',
-	'{ergoptia.linux}/keyboard/engine/layers',
-	'{ergoptia.linux}/gestures/adapters',
-	'{ergoptia.linux}/updater/ui',
-	'{ergoptia.linux}/tap_hold/ui',
-	'{ergoptia.linux}/shortcuts/ui',
-	'{ergoptia.linux}/metrics/ui',
-	'{ergoptia.linux}/layouts/ui',
-	'{ergoptia.linux}/keyboard/ui',
-	'{ergoptia.linux}/onboarding/ui',
-	'{ergoptia.linux}/hotstrings/ui/hotstring_editor',
-	'{ergoptia.linux}/hotstrings/ui/hotstrings_config_window',
-	'{ergoptia.linux}/hotstrings/ui/menu',
-	'{ergoptia.linux}/hotstrings/ui/personal_info_editor',
-	'{ergoptia.linux}/gestures/ui',
-	'{ergoptia.linux}/diagnostics/ui',
-	'{ergoptia.linux}/apps/ui',
-	'{ergoptia.linux}/ai/ui',
-	'{ergoptia.linux}/menu/ui',
-	'{ergoptia.linux}/settings/ui',
-	'{ergoptia.linux}/core/ui/ui',
-	'{ergoptia.linux}/core/network',
-	'{ergoptia.linux}/tests',
-	'{ergoptia.linux}/platform',
-	'{ergoptia.macos}/platform',
-	'{ergoptia.shared}'
-];
-
-// TOML files: the shared data and the three driver trees, plus the maintainer's
-// sibling config repository when it happens to be checked out next door. It is
-// never the reason this list is non-empty.
-const TOML_DIRS = [
-	'{ergoptia.shared}',
-	'{ergoptia.windows}',
-	'{ergoptia.macos}',
-	'{ergoptia.linux}'
-];
+// Each language is read from whole tracked trees, so a new folder is read
+// without editing a list: a hand-kept list of folders left 71 files unread.
+const DRIVER = {
+	windows: '{ergoptia.windows}',
+	macos: '{ergoptia.macos}',
+	linux: '{ergoptia.linux}'
+};
+const SHARED = '{ergoptia.shared}';
+const PACKAGES = '{packages}';
+const ENTRY_FOLDERS = Object.values(DRIVER).map((tree) => repoExpand(tree));
+/** The trees read for each language; each must hold it, or its path is stale. */
+export const TREES = Object.freeze({
+	ahk: [DRIVER.windows, SHARED, PACKAGES],
+	lua: [DRIVER.macos, DRIVER.linux, SHARED, PACKAGES],
+	toml: [SHARED, DRIVER.windows, DRIVER.macos, DRIVER.linux, PACKAGES]
+});
+// A driver tree without TOML of its own is not a moved tree; the shared data is.
+const TOML_REQUIRED = [SHARED];
+// The maintainer's sibling config repository when it happens to be checked out
+// next door. It is never the reason a language is non-empty.
 const SIBLING_TOML_DIR = ['..', 'config', 'ergopti_plus'];
+// Neither vendored code nor generated output is edited by hand; docs/history
+// archives the files a former generator released.
+const NOT_OURS = /(^|\/)(vendor|node_modules|_generated|docs\/history)\//;
 
 // paths.toml is written by the driver in a PascalCase convention that predates
 // ADR-003 and is read back by the same writer. An Ergopti layout source keys its
 // mappings by W3C KeyboardEvent.code (KeyA, IntlBackslash), so its corpus has
 // PascalCase keys by definition (packages/layout/format/schema/layout-source-format.md).
+// A pyproject.toml names its links with the labels PyPI shows (PEP 621).
 const FOREIGN_TOML = [
+	/[/\\]pyproject\.toml$/,
 	/[/\\]paths\.toml$/,
 	/[/\\]tests[/\\]corpus[/\\]layouts[/\\]source[/\\][^/\\]+\.toml$/
 ];
 
-/** The repository folders each language is read from. */
-export const SCANS = Object.freeze({ ahk: AHK_DIRS, lua: LUA_DIRS, toml: TOML_DIRS });
+/** The files of the checkout Git tracks or would: a new one is read before it is added. */
+function listed(root) {
+	const out = execSync('git ls-files -z --cached --others --exclude-standard', {
+		cwd: root,
+		encoding: 'utf8',
+		maxBuffer: LISTING_BYTES
+	});
+	return out.split('\0').slice(0, -1);
+}
 
 /**
- * A scan set assembled by hand drifts: a folder that moved makes its check pass
- * over nothing, so each listed folder must hold its language.
- * @throws {Error} When a folder holds no file of the language.
+ * The sources of one language in its trees.
+ * @param {{root: string, files: string[], mounts: string[]}} checkout What it holds; a mount
+ *   is a copy of a package's files, which are read where they are written.
+ * @throws {Error} When a required tree holds no file of the language.
  */
-function sources(root, dirs, extension, required = dirs) {
-	const files = dirs.flatMap((dir) => {
-		const found = walkFiles(join(root, repoExpand(dir)), [extension]);
-		if (found.length === 0 && required.includes(dir))
+function sources({ root, files, mounts }, trees, extension, required = trees) {
+	const mine = files.filter(
+		(file) =>
+			extname(file) === extension &&
+			!NOT_OURS.test(file) &&
+			!mounts.some((mount) => file === mount || file.startsWith(`${mount}/`)) &&
+			// A file deleted from the checkout is not source any more.
+			existsSync(join(root, file))
+	);
+	return trees.flatMap((tree) => {
+		const found = mine.filter((file) => file.startsWith(`${repoExpand(tree)}/`));
+		if (found.length === 0 && required.includes(tree))
 			throw new Error(
-				`lint-conventions: FATAL — no ${extension} found under ${repoExpand(dir)}. ` +
+				`lint-conventions: FATAL — no ${extension} found under ${repoExpand(tree)}. ` +
 					'The scan path is stale; fix it rather than letting the checks pass on an empty set.'
 			);
-		return found;
+		return found.map((file) => join(root, file));
 	});
-	// Some folders are listed inside others: a file is read, and reported, once.
-	return [...new Set(files)];
 }
 
 /** Each fix a flag asks for, applied to every source before the checks read it. */
@@ -778,16 +619,21 @@ const FIXES = [
 /**
  * Lints a checkout.
  * @param {string[]} [argv] The command line.
- * @param {{root?: string, scans?: {ahk: string[], lua: string[], toml: string[]}}} [input]
- *   The checkout and the folders read; this repository's by default.
+ * @param {{root?: string, trees?: typeof TREES, mounts?: string[]}} [input] The checkout, the
+ *   trees read and the folders that copy a package's files; this repository's by default.
  * @returns {number} The exit status.
  */
-export function main(argv = process.argv, { root = REPO_ROOT, scans = SCANS } = {}) {
+export function main(argv = process.argv, { root = REPO_ROOT, trees = TREES, mounts } = {}) {
 	console.log('lint-conventions: scanning…');
-	const ahk = sources(root, scans.ahk, '.ahk');
-	const lua = sources(root, scans.lua, '.lua');
+	const checkout = {
+		root,
+		files: listed(root),
+		mounts: mounts ?? mountList().map((mount) => mount.to)
+	};
+	const ahk = sources(checkout, trees.ahk, '.ahk');
+	const lua = sources(checkout, trees.lua, '.lua');
 	const toml = [
-		...sources(root, scans.toml, '.toml', ['{ergoptia.shared}']),
+		...sources(checkout, trees.toml, '.toml', TOML_REQUIRED),
 		...walkFiles(join(root, ...SIBLING_TOML_DIR), ['.toml'])
 	].filter((file) => !FOREIGN_TOML.some((foreign) => foreign.test(file)));
 

@@ -40,7 +40,7 @@ const runner =
 		console.log = (line) => printed.push(line);
 		console.warn = (line) => warned.push(line.replace(/^ {2}WARN {2}/, ''));
 		try {
-			return { status: main(argv, { root, scans: SMALL, ...given }), printed, warned };
+			return { status: main(argv, { root, trees: SMALL, mounts: [], ...given }), printed, warned };
 		} finally {
 			Object.assign(console, { log, warn });
 		}
