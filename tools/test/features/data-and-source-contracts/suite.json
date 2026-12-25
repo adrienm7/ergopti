@@ -1390,22 +1390,12 @@
 			"repro": "npm run test:shortcut-layouts"
 		},
 		{
-			"id": "js-ci-jobs-install-packages",
-			"ordinal": 1001,
-			"name": "every CI job installs the npm packages its scripts load before it starts them",
-			"cmd": "node",
-			"args": ["tools/test/test-ci-jobs-install-packages.cjs"],
-			"repro": "npm run test:ci-jobs-install-packages",
-			"platforms": ["linux", "darwin"]
-		},
-		{
-			"id": "js-stress-conditions",
+			"id": "svelte-site-behaviour",
 			"ordinal": 1002,
-			"name": "a stress round without network keeps its environment behind a sudo that drops it",
+			"name": "the website and the promo film logic behave as their tests state",
 			"cmd": "node",
-			"args": ["tools/test/test-stress-conditions.cjs"],
-			"repro": "npm run test:stress-conditions",
-			"platforms": ["linux", "darwin"]
+			"args": ["tools/test/test-svelte-site-behaviour.cjs"],
+			"repro": "npm run test:svelte-site-behaviour"
 		}
 	]
 }

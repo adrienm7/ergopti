@@ -1245,6 +1245,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-layout-letters-type-alone.cjs"],
 			"repro": "npm run test:layout-letters-type-alone"
+		},
+		{
+			"id": "ui-pages-behaviour",
+			"ordinal": 1001,
+			"name": "the shared pages, page scripts and page strings behave as their tests state",
+			"cmd": "node",
+			"args": ["tools/test/test-ui-pages-behaviour.cjs"],
+			"repro": "npm run test:ui-pages-behaviour"
 		}
 	]
 }
