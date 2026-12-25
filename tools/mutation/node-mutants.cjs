@@ -14,6 +14,8 @@
  * 2. JavaScript writes some of the Lua constructs another way, so the same
  *    operators also cover the conditional expression, the value of an arrow
  *    function, a regular expression (a Lua pattern is a string) and `throw`.
+ * 3. A mutant names where to look for its coverage when its own place misleads:
+ *    V8 leaves `|| b` out of the executed ranges when `b` was not needed.
  * ==============================================================================
  */
 
@@ -109,7 +111,9 @@ function binaryMutants({ source, add }, node, kept) {
 	if (!swap || (kept && node.operator === '+')) return;
 	const start =
 		node.left.end + TRIVIA.exec(source.slice(node.left.end, node.right.start))[0].length;
-	for (const replacement of swap[0]) add(start, start + node.operator.length, replacement, swap[1]);
+	const reach = node.type === 'LogicalExpression' ? node.left.start : start;
+	for (const replacement of swap[0])
+		add(start, start + node.operator.length, replacement, swap[1], reach);
 }
 
 /** A sign or a negation removed. */
@@ -203,16 +207,16 @@ function lineFinder(source) {
 /**
  * Lists the mutants of one JavaScript file, in source order.
  * @param {string} source File text.
- * @returns {{start: number, end: number, line: number, endLine: number, original: string, replacement: string, operator: string}[]}
+ * @returns {{start: number, end: number, reach: number, line: number, endLine: number, original: string, replacement: string, operator: string}[]}
  */
 function listNodeMutants(source) {
 	const mutants = [];
 	const lineAt = lineFinder(source);
-	const add = (start, end, replacement, operator) => {
+	const add = (start, end, replacement, operator, reach = start) => {
 		const original = source.slice(start, end);
 		if (original === replacement) return;
 		const [line, endLine] = [lineAt(start), lineAt(end)];
-		mutants.push({ start, end, line, endLine, original, replacement, operator });
+		mutants.push({ start, end, reach, line, endLine, original, replacement, operator });
 	};
 	visit({ source, add }, syntaxTree(source).program, false);
 	return mutants.sort((left, right) => left.start - right.start || right.end - left.end);
