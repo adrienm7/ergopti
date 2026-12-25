@@ -2,8 +2,8 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4192,
-		"total": 18422,
-		"complex_function": 3152,
+		"total": 18418,
+		"complex_function": 3148,
 		"dead_export": 860,
 		"long_function": 4938,
 		"duplicate_block": 3363,
@@ -1575,7 +1575,7 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/core/network/adapters/system_proxy_probe.lua": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/core/network/adapters/tcp_probe.lua": {
@@ -1594,7 +1594,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/http_output_target.lua": {
-			"complex_function": 3,
+			"complex_function": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/http_redirect_policy.lua": {
@@ -1602,7 +1602,7 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/http_redirect_receipt.lua": {
-			"complex_function": 2
+			"complex_function": 1
 		},
 		"apps/ergoptia/src/linux/core/network/engine/http_transport_policy.lua": {
 			"complex_function": 1,
