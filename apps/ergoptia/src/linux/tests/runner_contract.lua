@@ -56,13 +56,20 @@ end
 --- @return integer attempted
 --- @return table errors Array of { module, error }.
 function M.load_modules(modules, loader)
-	local errors = {}
+	local errors, exit = {}, os.exit
+	-- A driver script a test runs in this process may end it. With a success
+	-- status the modules left would never run, and the suite would read as green.
+	os.exit = function(status, ...)
+		if status == nil or status == true or status == 0 then error("a test ended the runner with a success status", 2) end
+		return exit(status, ...)
+	end
 	for _, module_name in ipairs(modules) do
 		local ok, load_error = pcall(loader, module_name)
 		if not ok then
 			errors[#errors + 1] = { module = module_name, error = tostring(load_error) }
 		end
 	end
+	os.exit = exit
 	return #modules, errors
 end
 
