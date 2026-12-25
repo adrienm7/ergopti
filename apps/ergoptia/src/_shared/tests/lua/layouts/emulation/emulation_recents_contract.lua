@@ -49,6 +49,22 @@ local function count_cases(helpers)
 		end
 	end)
 
+	helpers.it("closes the defaults it read", function()
+		with_defaults('{"emulation":{"recent_count":2}}', function(Recents)
+			local open, closed = io.open, 0
+			io.open = function(...)
+				local handle = assert(open(...))
+				return { read = function(_, ...) return handle:read(...) end, close = function()
+					closed = closed + 1
+					return handle:close()
+				end }
+			end
+			local ok, count = pcall(Recents.count)
+			io.open = open
+			helpers.assert_eq({ ok, count, closed }, { true, 2, 1 })
+		end)
+	end)
+
 	helpers.it("refuses defaults that declare no whole length of at least one", function()
 		for _, text in ipairs({ '{"emulation":{"recent_count":0}}', '{"emulation":{"recent_count":1.5}}',
 			'{"emulation":{"recent_count":"3"}}', '{"emulation":{}}', '{"emulation":4}', '4' }) do
@@ -61,7 +77,7 @@ local function count_cases(helpers)
 		with_defaults(nil, function(Recents, _, path)
 			local ok, failure = pcall(Recents.count)
 			helpers.assert_eq(ok, false)
-			helpers.assert_true(tostring(failure):find(path, 1, true) ~= nil)
+			helpers.assert_contains(tostring(failure), "The layout defaults are unreadable: " .. path)
 		end)
 	end)
 end
@@ -71,14 +87,15 @@ local function list_cases(helpers)
 
 	helpers.it("accepts only a list of distinct layout ids", function()
 		for _, case in ipairs({
-			{ {}, true }, { { "a" }, true }, { { "a", "b_2" }, true },
-			{ "a", false }, { nil, false }, { { 1 }, false }, { { "A" }, false }, { { "none" }, false },
-			{ { "a", "a" }, false }, { { "a", x = "b" }, false }, { { "a", [1.5] = "b" }, false },
-			{ { "a", [0] = "b" }, false }, { { "a", [3] = "b" }, false },
+			{ {} }, { { "a" } }, { { "a", "b_2" } },
+			{ "a", "not a list" }, { nil, "not a list" }, { { 1 }, "other than a layout id" },
+			{ { "A" }, "other than a layout id" }, { { "none" }, "other than a layout id" },
+			{ { "a", "a" }, "a layout twice" }, { { "a", x = "b" }, "not a list" }, { { "a", [1.5] = "b" }, "not a list" },
+			{ { "a", [0] = "b" }, "not a list" }, { { "a", [3] = "b" }, "not a list" },
 		}) do
 			local valid, detail = Recents.valid(case[1])
-			helpers.assert_eq(valid, case[2])
-			helpers.assert_eq(type(detail), case[2] and "nil" or "string")
+			helpers.assert_eq(valid, case[2] == nil)
+			if case[2] then helpers.assert_contains(detail, case[2]) else helpers.assert_nil(detail) end
 		end
 	end)
 

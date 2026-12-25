@@ -2207,6 +2207,20 @@
 			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
 		{
+			"file": "{ergoptia.shared}/layouts/engine/emulation/picker_session.lua",
+			"source": "local _serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only makes each token differ from the ones before it: where it starts is never read."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/emulation/reload.lua",
+			"source": "tostring(settings.base), tostring(settings.alt_gr), tostring(extras ~= nil))",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "The value is only written in the line that logs what the emulation runs; log wording is not a contract."
+		},
+		{
 			"file": "{ergoptia.shared}/layouts/engine/layers/control_signals.lua",
 			"source": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
 			"original": "\"control signal \"",

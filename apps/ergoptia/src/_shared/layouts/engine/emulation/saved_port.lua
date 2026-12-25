@@ -41,7 +41,7 @@ function M.new(registry, choose)
 		--- @param file string The source's file name.
 		--- @return boolean committed
 		choose = function(file)
-			local settled, stored, id = false, false, nil
+			local settled, stored, id = false, nil, nil
 			registry.emulate_saved_source(file, function(ok, _code, _detail, stored_id)
 				settled, stored, id = true, ok == true, stored_id
 			end)
