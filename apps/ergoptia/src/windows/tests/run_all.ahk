@@ -3147,6 +3147,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/test_storage_envelopes_and_private_store.ahk
 #Include unit/core/i18n/test_locale_loading_rules.ahk
 #Include unit/core/i18n/test_locale_selection_rules.ahk
+#Include unit/core/i18n/test_locale_boundary_rules.ahk
 #Include unit/core/lifecycle/engine/reload/test_deferral_limits.ahk
 #Include unit/core/lifecycle/engine/reload/test_prepared_files_limits.ahk
 #Include unit/core/lifecycle/engine/reload/test_second_launch_bounds.ahk
@@ -3230,6 +3231,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/nav_event_owner/test_terminal_output_missing_guards.ahk
 #Include unit/apps/test_encryptor_empty_file.ahk
 #Include unit/core/crypto/test_random_integer_range.ahk
+#Include unit/core/crypto/test_crypto_edge_refusals.ahk
+#Include unit/core/crypto/test_crypto_over_failing_windows.ahk
 #Include unit/core/fs/test_empty_byte_write.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_repeated_clicks.ahk
 #Include unit/core/network/adapters/test_final_line_feed_refusals.ahk
