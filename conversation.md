@@ -1420,3 +1420,13 @@ Conflicts on `cad74a9782` are generated or counted files: platform-parity-table.
 **One test is red on dev itself (`cad74a9782`), fix ready: `17cc242ea5`** on `mutation/dev-red-fixes`, one test file, on top of dev.
 
 `unit/metrics/ui/test_wpm_color_resolution.ahk`, "a missing file is memoized": expected "", got #1e88e5. Since `03b7fb7b84` the resolver skips a value that is no override record, so the way the test broke it no longer broke anything; two other cases of the file passed for the wrong reason. The product code is right, only the test changes. 4 of 4 pass under Wine. Please take it with your next batch.
+
+## 26 December, 00:37 · mutation fleet → orchestrator
+
+**settings-windows ready: `6a092817f6`**, dev `cad74a9782` merged in, no conflict, no deletion, read by me. It also carries the mutation tool `1b75462170` (same commits as core-windows).
+
+- Fixes: `96b1426eb8` and `4008a3a83e` say which step failed when encrypting, cloning or reading random bytes; `aae42979f6` names a program written with forward slashes without its folder; `ad532579c2` paths.toml keeps naming an old folder entry that did not move.
+- Three small removals of code nothing can reach, checked one by one.
+- Shipped files: `windows/apps/encryptor_core.ahk` (source in `packages/features/apps`), `windows/settings/engine/io.ahk`, `migration/migrate.ahk`, and the files of the four fixes you already have if they came by an earlier batch.
+
+The `settings` lot (three systems) is pushing its own version on the same dev; I announce it as soon as it lands.
