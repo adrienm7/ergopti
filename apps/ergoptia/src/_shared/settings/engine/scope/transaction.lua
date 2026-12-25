@@ -10,7 +10,6 @@ local preparation_lookup = assert(rawget(Writer, "preparation_admission"))
 local function preparation_current(check)
 	if check == nil then return true end
 	if not rawequal(rawget(Writer, "preparation_admission"), preparation_lookup) then return false end
-	if type(check) ~= "function" then return false end
 	local called, current = pcall(check)
 	return called and current == true
 end
@@ -117,10 +116,9 @@ function M.new(options)
 		end
 		for index = #debt.files, 1, -1 do
 			local file = debt.files[index]
-			if not file.restored then
-				if not FileInverse.restore(file, options.files) then return false end
-				file.restored = true
-			end
+			-- A file already restored answers without touching it again.
+			if not FileInverse.restore(file, options.files) then return false end
+			file.restored = true
 		end
 		if type(options.after_restore) == "function" then
 			local called, settled = pcall(options.after_restore, debt.snapshot)
@@ -289,7 +287,6 @@ function M.new(options)
 						return false
 					end
 				end
-				if not preparation_current(preparation_check) then return false end
 				if preparation_check == nil and not (config and config.skip) then return true end
 				local bytes, status = Writer.read_classified(config.path, options.files)
 				return preparation_current(preparation_check) and status == config.source.status
@@ -331,7 +328,6 @@ function M.new(options)
 		end)
 		busy = false
 		if not called or ok ~= true then
-			committed = nil
 			local restored = compensate()
 			return false, restored and tostring(called and detail or ok) or "runtime rollback remains pending"
 		end
@@ -365,7 +361,7 @@ function M.new(options)
 			rows[index] = { section = row.section, key = row.key, value = row.value, delete = row.delete, intent = row.intent }
 		end
 		if count ~= #updates then return false, "sparse edit rows" end
-		return perform(scope, "edit", rows)
+		return perform(scope, nil, rows)
 	end
 	return owner
 end

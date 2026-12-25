@@ -225,7 +225,7 @@ function M.new(options)
 
 		local function apply(owner, receipt, value)
 			local data = receipts[receipt]
-			if not rawequal(holder, owner) or not data or not rawequal(data.owner, owner) or data.forgotten or data.attempted
+			if not rawequal(holder, owner) or not data or not rawequal(data.owner, owner) or data.attempted
 				or data.generation ~= generation or not live() or not equal(state(), data.expected)
 				or not current_module() then return false end
 			local next_value = next_state(data.before, value)
@@ -240,10 +240,10 @@ function M.new(options)
 
 		local function restore(owner, receipt)
 			local data = receipts[receipt]
-			if not rawequal(holder, owner) or not data or not rawequal(data.owner, owner) or data.forgotten
+			if not rawequal(holder, owner) or not data or not rawequal(data.owner, owner)
 				or data.generation ~= generation or not live() then return false end
 			local current = state()
-			if not rawequal(current.module, module) or not current_module() or not live()
+			if not current_module() or not live()
 				or not restorable(current, data.before, data.expected) then return false end
 			if not data.attempted or data.restored then return equal(current, data.before) end
 			local called = pcall(publish, data.before)
@@ -283,9 +283,8 @@ function M.new(options)
 			local data = receipts[receipt]
 			if busy or rawequal(holder, owner) or not data or not rawequal(data.owner, owner)
 				or owner.pending() ~= false then return false end
-			if data.forgotten then return true end
+			-- A receipt without a generation matches no apply or restore again.
 			data.before, data.expected, data.generation = nil, nil, nil
-			data.forgotten = true
 			return true
 		end
 
