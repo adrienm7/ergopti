@@ -271,7 +271,6 @@ end
 --- Forgets the collaborators and the session (test seam).
 function M._reset_for_test()
 	_deps, _session, _extras, _evdev_to_code = nil, nil, nil, nil
-	_virtual = {}
 	_status = { active = false, id = nil, error = nil }
 end
 
@@ -519,6 +518,9 @@ local shared_json = require("core.fs.engine.shared_json").strict("layout_emulati
 	function(rel) return require("core.fs.engine.paths").shared(rel) end,
 	function(path) return require("core.fs.adapters.file_system").read(path) end)
 
+--- The physical-key registry, whose keys without a code hold a null.
+local function physical_keys() return shared_json("layouts/data/keycodes/physical_keys.json", true) end
+
 --- The daemon's collaborators for M.init, built from its ports.
 --- @param ports table { injector, is_paused, dispatch_char, dry_run, typed_text }
 --- @return table deps
@@ -544,7 +546,7 @@ function M.production_deps(ports)
 				read_composed = function() return Registry.composer_copy() end })
 		end,
 		keycodes = function() return shared_json("layouts/data/mac_keycodes.json") end,
-		registry = function() return shared_json("layouts/data/keycodes/physical_keys.json", true) end,
+		registry = physical_keys,
 		type_text = function(text)
 			if ports.dry_run then return false end
 			local direct = Injector.type_directly(text)
@@ -581,7 +583,7 @@ function M.production_deps(ports)
 		end,
 		emit_key = function(code, modifiers)
 			if ports.dry_run then return false end
-			local key = shared_json("layouts/data/keycodes/physical_keys.json", true).keys[code]
+			local key = physical_keys().keys[code]
 			if type(key) ~= "table" or type(key.evdev) ~= "number" then return false end
 			-- Through the broker, as the shortcut above: the chord holds exactly these
 			-- modifiers, and any other the hand holds is suspended for it.

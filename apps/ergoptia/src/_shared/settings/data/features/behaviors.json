@@ -113,7 +113,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/layouts/engine/registry/emulation.lua",
 			"symbol": "function M.on_key(detail)",
-			"sha256": "703259e4cc2d8d1d37a14f57e3cbd710771114c8e4fcf88b8b72b80bd17d6617"
+			"sha256": "c7b88421cf3a6768ed57199b61887fd19d837f701ef7f375227302590012ee72"
 		}
 	],
 	"behaviors": [
