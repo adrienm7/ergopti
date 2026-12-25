@@ -144,4 +144,5 @@ return {
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_layer_pointer_custody",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_lost_sources",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_ordered_journal",
+	"tests.unit.platform.focus.compositor_focus.test_worker_null_pointers",
 }
