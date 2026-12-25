@@ -22,7 +22,7 @@ local M = {}
 --- @return string text
 function M.unify(text)
 	-- Most files hold no carriage return: they are returned as they are.
-	if not text:find("\r", 1, true) then return text end
+	if not text:find("\r") then return text end
 	return (text:gsub("\r\n", "\n"):gsub("\r", "\n"))
 end
 
@@ -30,23 +30,21 @@ end
 --- @param source string The file's text.
 --- @return string eol A carriage return and line feed when the file holds one, else a line feed.
 function M.added(source)
-	return source:find("\r\n", 1, true) and "\r\n" or "\n"
+	return source:find("\r\n") and "\r\n" or "\n"
 end
 
 --- Reads the physical lines of a stream that only splits at line feeds.
 --- @param next_line function Iterator giving the text before each line feed.
 --- @return function iterator Gives each physical line, without its line break.
 function M.lines(next_line)
-	local held, position = {}, 0
+	local held = {}
 	return function()
-		position = position + 1
-		if held[position] then return held[position] end
-		held, position = {}, 1
+		if #held > 0 then return table.remove(held, 1) end
 		local text = next_line()
-		if not text or not text:find("\r", 1, true) then return text end
+		if not text or not text:find("\r") then return text end
 		-- The stream already took the line feed of a carriage return pair.
 		for line in (M.unify((text:gsub("\r$", ""))) .. "\n"):gmatch("([^\n]*)\n") do held[#held + 1] = line end
-		return held[1]
+		return table.remove(held, 1)
 	end
 end
 
