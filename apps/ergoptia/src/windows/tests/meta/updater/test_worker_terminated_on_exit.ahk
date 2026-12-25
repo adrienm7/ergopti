@@ -101,7 +101,7 @@ _UWTE_CloseOwnerTakesHandleBeforeTermination() {
 	ReleasePos := InStr(Body,
 		"_Updater_ReleaseSwapHandle(ProcessHandle, TerminateChild)", , TakePos)
 	QueuePos := InStr(ReleaseBody, "_Updater_QueueSwapCleanupDebt(Handle, Terminate)")
-	DrainPos := InStr(ReleaseBody, "_Updater_DrainSwapCleanupRecord(DebtId)", , QueuePos)
+	DrainPos := InStr(ReleaseBody, "_Updater_DrainSwapCleanupRecord(Handle)", , QueuePos)
 	TerminatePos := InStr(TryBody, "PLC_TerminateProcessHandle(Handle)")
 	ClosePos := InStr(TryBody, "PLC_CloseNativeHandle(Handle)", , TerminatePos)
 	Assert(TakePos > 0 and ReleasePos > TakePos

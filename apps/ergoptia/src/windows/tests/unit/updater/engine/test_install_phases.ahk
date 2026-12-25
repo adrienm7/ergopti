@@ -192,14 +192,14 @@ Test("updater install: a hand-off that fails half way leaves nothing behind", _T
 _TIPH_CaptureDebt() {
 	UpdaterInstall_With(Check)
 	Check(Install) {
-		global _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry, UPDATER_SWAP_CLEANUP_RETRY_MS
+		global _UpdaterCurlCaptureDebt, UPDATER_SWAP_CLEANUP_RETRY_MS
 		Capture := _UpdaterCurlCaptureLedger()
 		Answer := false, Tries := 0, Armed := [], Arms := true
 		Capture.DefineProp("Retire", {Call: (*) => (Tries += 1, Answer is Error ? _TIPH_Throw(Answer) : Answer)})
 		Arm(Fn, DelayMs) => (Armed.Push([Fn, DelayMs]), Arms is Error ? _TIPH_Throw(Arms) : Arms)
 		Retire() => _Updater_RetireCurlCapture(Capture)
 		try UpdaterDoubles_With([[TimerArmOneShotMs, Arm]], Body)
-		finally _UpdaterCurlCaptureDebt.Clear(), _UpdaterCurlCaptureRetry := 0
+		finally _UpdaterCurlCaptureDebt.Clear()
 		Body() {
 			AssertEqual(true, _Updater_RetireCurlCapture(0), "no download, nothing to remove")
 			AssertEqual("", UpdaterLog_Of(() => AssertEqual(false, Retire())))
@@ -207,10 +207,10 @@ _TIPH_CaptureDebt() {
 			AssertEqual(1, Armed.Length)
 			AssertEqual(UPDATER_SWAP_CLEANUP_RETRY_MS, Armed[1][2])
 			AssertEqual(false, Retire())
-			AssertEqual(1, Armed.Length, "one try at a time")
+			AssertTrue(Armed[2][1] == Armed[1][1], "one timer for all")
 			Answer := Error("in use")
 			AssertEqual(false, Armed[1][1].Call())
-			AssertEqual(2, Armed.Length)
+			AssertEqual(3, Armed.Length)
 			Answer := true
 			AssertEqual(true, Armed[2][1].Call())
 			AssertEqual(0, _UpdaterCurlCaptureDebt.Count)

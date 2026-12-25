@@ -653,7 +653,6 @@ _Updater_ClaimBalloon() {
 _Updater_ReleaseBalloon() {
 	global _UpdaterBalloon
 	_UpdaterBalloon.Owned := false
-	_UpdaterBalloon.ShowPending := false
 }
 
 ; NIN_BALLOONSHOW: the first show after a claim is the updater's own; any
@@ -789,10 +788,9 @@ global UPDATER_SWAP_RESUME_FAILED := 0xFFFFFFFF
 #Include %A_LineFile%\..\..\adapters\curl_capture.ahk
 
 global _UpdaterCurlCaptureDebt := Map()
-global _UpdaterCurlCaptureRetry := 0
 
 _Updater_RetireCurlCapture(Capture) {
-	global _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry, UPDATER_SWAP_CLEANUP_RETRY_MS
+	global _UpdaterCurlCaptureDebt, UPDATER_SWAP_CLEANUP_RETRY_MS
 	if !(Capture is _UpdaterCurlCaptureLedger)
 		return true
 	; The debt stands before the retirement: no install may start during it.
@@ -806,23 +804,16 @@ _Updater_RetireCurlCapture(Capture) {
 			_UpdaterCurlCaptureDebt.Delete(ObjPtr(Capture))
 		return true
 	}
-	if !HasMethod(_UpdaterCurlCaptureRetry, "Call") {
-		Retry := _Updater_RetryCurlCaptureDebt
-		_UpdaterCurlCaptureRetry := Retry
-		try Armed := TimerArmOneShotMs(Retry, UPDATER_SWAP_CLEANUP_RETRY_MS)
-		catch
-			Armed := false
-		if !Armed {
-			_UpdaterCurlCaptureRetry := 0
-			try LoggerWarn("Updater", "Curl capture retirement retry scheduling was refused; ownership debt is retained.")
-		}
-	}
+	try Armed := TimerArmOneShotMs(_Updater_RetryCurlCaptureDebt, UPDATER_SWAP_CLEANUP_RETRY_MS)
+	catch
+		Armed := false
+	if !Armed
+		try LoggerWarn("Updater", "Curl capture retirement retry scheduling was refused; ownership debt is retained.")
 	return false
 }
 
 _Updater_RetryCurlCaptureDebt(*) {
-	global _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry
-	_UpdaterCurlCaptureRetry := 0
+	global _UpdaterCurlCaptureDebt
 	Pending := []
 	for OwnerKey, Capture in _UpdaterCurlCaptureDebt
 		Pending.Push(Capture)
@@ -848,9 +839,8 @@ _Updater_RetireCurlCaptureArtifacts(Artifacts, DiscardStaging := false) {
 }
 
 
+; The native handles Windows refused to close, by their value.
 global _UpdaterSwapCleanupDebt := Map()
-global _UpdaterSwapCleanupDebtCounter := 0
-global _UpdaterSwapCleanupRetryTimer := 0
 global UPDATER_SWAP_CLEANUP_RETRY_MS := 50
 
 ; Returns the canonical executable encoded by a rollback recovery filename, or
@@ -2528,19 +2518,14 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 		return
 	}
 	try LoggerSuccess("Updater", "Update downloaded and verified for '{1}'.", Tag)
-	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-		return
 	_Updater_NotifyInstallPhase("installing", , Observation)
-	if !_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag,
-		StagingEpoch) {
+	if !_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, StagingEpoch) {
 		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 			return
 		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_install", Observation)
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return
 	}
-	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
-		return
 	_Updater_NotifyInstallPhase("restarting", , Observation)
 	_Updater_ClearNotifiedTagForStaging(StagingEpoch)
 }
@@ -2577,55 +2562,25 @@ _Updater_CreateNamedSwapEvent(Name) {
 }
 
 _Updater_QueueSwapCleanupDebt(Handle, Terminate) {
-	global _UpdaterSwapCleanupDebt, _UpdaterSwapCleanupDebtCounter
-	if !Handle
-		return 0
+	global _UpdaterSwapCleanupDebt
 	PreviousCritical := Critical("On")
 	try {
-		for DebtId, Record in _UpdaterSwapCleanupDebt {
-			if Record["handle"] == Handle {
-				Record["terminate"] := Record["terminate"] || Terminate
-				return DebtId
-			}
-		}
-		_UpdaterSwapCleanupDebtCounter += 1
-		DebtId := _UpdaterSwapCleanupDebtCounter
-		_UpdaterSwapCleanupDebt[DebtId] := Map(
-			"handle", Handle, "terminate", Terminate,
-			"running", false, "warned", false)
-		return DebtId
+		if !_UpdaterSwapCleanupDebt.Has(Handle)
+			_UpdaterSwapCleanupDebt[Handle] := Map("terminate", Terminate, "running", false, "warned", false)
+		else if Terminate
+			_UpdaterSwapCleanupDebt[Handle]["terminate"] := true
 	} finally Critical(PreviousCritical)
 }
 
 _Updater_ScheduleSwapCleanupRetry() {
-	global _UpdaterSwapCleanupDebt, _UpdaterSwapCleanupRetryTimer
 	global UPDATER_SWAP_CLEANUP_RETRY_MS
-	PreviousCritical := Critical("On")
-	try {
-		if _UpdaterSwapCleanupDebt.Count == 0
-			return true
-		if HasMethod(_UpdaterSwapCleanupRetryTimer, "Call")
-			return true
-		RetryTimer := (*) => _Updater_RetrySwapCleanupDebt()
-		_UpdaterSwapCleanupRetryTimer := RetryTimer
-	} finally Critical(PreviousCritical)
-	try {
-		SetTimer(RetryTimer, -UPDATER_SWAP_CLEANUP_RETRY_MS)
-		return true
-	} catch as Err {
-		PreviousCritical := Critical("On")
-		try {
-			if _UpdaterSwapCleanupRetryTimer == RetryTimer
-				_UpdaterSwapCleanupRetryTimer := 0
-		} finally Critical(PreviousCritical)
+	try SetTimer(_Updater_RetrySwapCleanupDebt, -UPDATER_SWAP_CLEANUP_RETRY_MS)
+	catch as Err
 		try LoggerError("Updater",
 			"Could not schedule updater swap cleanup retry: {1}.", Err.Message)
-		return false
-	}
 }
 
-_Updater_TrySwapCleanupRecord(Record) {
-	Handle := Record["handle"]
+_Updater_TrySwapCleanupRecord(Handle, Record) {
 	if Record["terminate"] {
 		Terminated := PLC_TerminateProcessHandle(Handle)
 		if !Terminated && PLC_WaitHandle(Handle, 0) != 0
@@ -2634,66 +2589,57 @@ _Updater_TrySwapCleanupRecord(Record) {
 	return PLC_CloseNativeHandle(Handle)
 }
 
-_Updater_DrainSwapCleanupRecord(DebtId) {
+_Updater_DrainSwapCleanupRecord(Handle) {
 	global _UpdaterSwapCleanupDebt
 	PreviousCritical := Critical("On")
 	try {
-		if !_UpdaterSwapCleanupDebt.Has(DebtId)
+		if !_UpdaterSwapCleanupDebt.Has(Handle)
 			return true
-		Record := _UpdaterSwapCleanupDebt[DebtId]
+		Record := _UpdaterSwapCleanupDebt[Handle]
+		; Its owner alone closes it, and alone writes the outcome below.
 		if Record["running"]
 			return false
 		Record["running"] := true
 	} finally Critical(PreviousCritical)
-	Complete := _Updater_TrySwapCleanupRecord(Record)
-	Warn := false
+	Complete := _Updater_TrySwapCleanupRecord(Handle, Record)
 	PreviousCritical := Critical("On")
 	try {
-		if (_UpdaterSwapCleanupDebt.Has(DebtId)
-				&& ObjPtr(_UpdaterSwapCleanupDebt[DebtId]) == ObjPtr(Record)) {
-			if Complete {
-				_UpdaterSwapCleanupDebt.Delete(DebtId)
-			} else {
-				Record["running"] := false
-				if !Record["warned"] {
-					Record["warned"] := true
-					Warn := true
-				}
-			}
+		if Complete {
+			_UpdaterSwapCleanupDebt.Delete(Handle)
+			return true
 		}
+		Record["running"] := false
+		FirstRefusal := !Record["warned"]
+		Record["warned"] := true
 	} finally Critical(PreviousCritical)
-	if Warn
+	if FirstRefusal
 		try LoggerWarn("Updater",
 			"Retaining updater swap handle {1} after native cleanup refusal.",
-			Record["handle"])
-	return Complete
+			Handle)
+	return false
 }
 
 _Updater_ReleaseSwapHandle(Handle, Terminate := false) {
 	if !Handle
 		return true
-	DebtId := _Updater_QueueSwapCleanupDebt(Handle, Terminate)
-	Complete := _Updater_DrainSwapCleanupRecord(DebtId)
+	_Updater_QueueSwapCleanupDebt(Handle, Terminate)
+	Complete := _Updater_DrainSwapCleanupRecord(Handle)
 	if !Complete
 		_Updater_ScheduleSwapCleanupRetry()
 	return Complete
 }
 
 _Updater_RetrySwapCleanupDebt() {
-	global _UpdaterSwapCleanupDebt, _UpdaterSwapCleanupRetryTimer
+	global _UpdaterSwapCleanupDebt
 	PreviousCritical := Critical("On")
-	try {
-		_UpdaterSwapCleanupRetryTimer := 0
-		Snapshot := _UpdaterSwapCleanupDebt.Clone()
-	} finally Critical(PreviousCritical)
-	for DebtId, _ in Snapshot
-		_Updater_DrainSwapCleanupRecord(DebtId)
-	PreviousCritical := Critical("On")
-	try Pending := _UpdaterSwapCleanupDebt.Count != 0
+	try Snapshot := _UpdaterSwapCleanupDebt.Clone()
 	finally Critical(PreviousCritical)
-	if Pending
-		_Updater_ScheduleSwapCleanupRetry()
-	return !Pending
+	for Handle, _ in Snapshot
+		_Updater_DrainSwapCleanupRecord(Handle)
+	if _UpdaterSwapCleanupDebt.Count == 0
+		return true
+	_Updater_ScheduleSwapCleanupRetry()
+	return false
 }
 
 _Updater_CloseNativeSwapHandle(Handle) {
@@ -2740,16 +2686,13 @@ _Updater_TakeSwapProcessHandles(Owner) {
 		}
 		Owner["ProcessHandle"] := 0
 		Owner["ThreadHandle"] := 0
-		Owner["ProcessInfo"] := 0
 	} finally {
 		Critical(PreviousCritical)
 	}
 	return [ProcessHandle, ThreadHandle]
 }
 
-_Updater_CloseSwapOwner(Owner, TerminateChild := false) {
-	if !(Owner is Map)
-		return true
+_Updater_CloseSwapOwner(Owner, TerminateChild) {
 	; Take-and-zero before TerminateProcess. A stale callback may still hold the
 	; same Owner Map; reading first and closing later would let that callback use
 	; a closed HANDLE value after Windows had already recycled it.
@@ -2787,12 +2730,10 @@ _Updater_NewSwapOwner(TransactionId) {
 		"AckHandle", 0,
 		"FinalExitHandle", 0,
 		"ProcessInfo", 0,
-		"ProcessId", 0,
 		"Phase", "Starting",
 		"PhaseStartedTick", A_TickCount,
 		"FinalExitSignaled", false,
 		"ExitRetryCount", 0,
-		"Tag", "",
 		"InstallObservation", _Updater_CaptureInstallObservation())
 }
 
@@ -2827,21 +2768,17 @@ _Updater_ReserveSwapOwner(TransactionId, StagingEpoch := 0) {
 	}
 }
 
-_Updater_CloseUnpublishedSwapHandles(Handles, TerminateChild) {
+_Updater_CloseUnpublishedSwapHandles(Handles) {
 	ProcessInfo := Handles["ProcessInfo"]
 	ProcessHandle := NumGet(ProcessInfo, 0, "Ptr")
 	ThreadHandle := NumGet(ProcessInfo, A_PtrSize, "Ptr")
 	; The swap owner shares this buffer: it must not close the same handles again.
 	NumPut("Ptr", 0, "Ptr", 0, ProcessInfo)
-	Complete := _Updater_ReleaseSwapHandle(ProcessHandle, TerminateChild)
-	Released := _Updater_CloseNativeSwapHandle(ThreadHandle)
-	Complete := Released && Complete
+	_Updater_ReleaseSwapHandle(ProcessHandle, true)
+	_Updater_CloseNativeSwapHandle(ThreadHandle)
 	for Name in ["ParentHandle", "ReadyHandle",
-		"CommitHandle", "AckHandle", "FinalExitHandle"] {
-		Released := _Updater_CloseNativeSwapHandle(Handles[Name])
-		Complete := Released && Complete
-	}
-	return Complete
+		"CommitHandle", "AckHandle", "FinalExitHandle"]
+		_Updater_CloseNativeSwapHandle(Handles[Name])
 }
 
 ; Creates the exact swapper process suspended. ParentProcessHandle is an
@@ -2858,7 +2795,7 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 	Owner := ReservedOwner is Map ? ReservedOwner : _Updater_NewSwapOwner(TransactionId)
 	if (Owner["Id"] != TransactionId)
 		throw ValueError("Reserved swap owner does not match its transaction")
-	ProcessInfo := Buffer((A_PtrSize * 2) + 8, 0)
+	ProcessInfo := Buffer(24, 0)
 	LocalHandles := Map(
 		"ProcessInfo", ProcessInfo,
 		"ParentHandle", ParentProcessHandle,
@@ -2889,9 +2826,9 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 		CommandLine := ""
 		for Arg in Args
 			CommandLine .= (CommandLine == "" ? "" : " ") . _Updater_QuoteCreateProcessArg(Arg)
-		CommandBuffer := Buffer((StrLen(CommandLine) + 1) * 2, 0)
+		CommandBuffer := Buffer(StrPut(CommandLine, "UTF-16"))
 		StrPut(CommandLine, CommandBuffer, "UTF-16")
-		StartupInfo := Buffer(A_PtrSize == 8 ? 104 : 68, 0)
+		StartupInfo := Buffer(104, 0)
 		NumPut("UInt", StartupInfo.Size, StartupInfo, 0)
 		PreviousCritical := Critical("On")
 		try {
@@ -2925,7 +2862,6 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 					Owner[Name] := LocalHandles[Name]
 					LocalHandles[Name] := 0
 				}
-				Owner["ProcessId"] := ProcessId
 				Owner["Phase"] := "AwaitReady"
 				Owner["PhaseStartedTick"] := A_TickCount
 			}
@@ -2936,8 +2872,7 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 			throw Error("Swap reservation was canceled while CreateProcessW was in flight")
 		return Owner
 	} catch {
-		_Updater_CloseUnpublishedSwapHandles(LocalHandles, true)
-		_Updater_CloseSwapOwner(Owner, true)
+		_Updater_CloseUnpublishedSwapHandles(LocalHandles)
 		throw
 	}
 }
@@ -3031,7 +2966,7 @@ _Updater_ArmSwapHandshakePoll(TransactionId) {
 		UPDATER_SWAP_HANDSHAKE_POLL_MS)
 }
 
-_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch) {
+_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, StagingEpoch) {
 	global _UpdaterSwapTransactionCounter
 	TransactionId := ++_UpdaterSwapTransactionCounter
 	Owner := _Updater_ReserveSwapOwner(TransactionId, StagingEpoch)
@@ -3041,8 +2976,7 @@ _Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag, StagingEp
 	}
 	try {
 		_Updater_CreateSuspendedSwapOwner(
-			SwapScriptPath, NewExe, CurrentExe, TransactionId, 0, Owner)
-		Owner["Tag"] := Tag
+			SwapScriptPath, NewExe, CurrentExe, TransactionId, , Owner)
 	} catch as Err {
 		Claimed := _Updater_ClaimSwapOwner(TransactionId)
 		if (Claimed is Map)

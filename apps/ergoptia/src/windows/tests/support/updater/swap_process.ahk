@@ -31,7 +31,7 @@ SwapStand_With(Fn, Doubles := []) {
 		Stand.Process := SwapStand_Event(), Stand.Thread := SwapStand_Event()
 		Stand.Made.Push(Stand.Process, Stand.Thread)
 		Stand.Program := Program, Stand.Command := StrGet(Command, "UTF-16"), Stand.Flags := Flags
-		AssertEqual(Startup.Size, NumGet(Startup, 0, "UInt"), "Windows refuses a structure without its size")
+		AssertEqual("104 104", Startup.Size . " " . NumGet(Startup, 0, "UInt"), "Windows refuses a structure without its size")
 		NumPut("Ptr", Stand.Process, "Ptr", Stand.Thread, "UInt", 4321, Info)
 	}
 	Terminate(Handle, *) => (Stand.Ended.Push(Handle), Stand.CanEnd && SwapStand_End(Handle) != 0)
@@ -54,7 +54,7 @@ SwapStand_Started(Install) {
 	_UpdaterDownloadInProgress := true
 	_UpdaterDownloadArtifacts := {InstallObservation: _Updater_CaptureInstallObservation()}
 	AssertTrue(_Updater_StartSwapTransaction(Install.Folder . "\swap.ps1", Install.Folder . "\new.exe", Install.Folder . "\App.exe",
-		"v9.9.9", _UpdaterSelfUpdateEpoch))
+		_UpdaterSelfUpdateEpoch))
 	return _UpdaterSwapOwner
 }
 

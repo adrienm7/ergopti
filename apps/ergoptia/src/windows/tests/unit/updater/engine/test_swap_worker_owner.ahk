@@ -58,6 +58,7 @@ _TSWO_Started() {
 		Words := _TSWO_Split(Stand.Command)
 		AssertEqual(Stand.Program, Words[1])
 		AssertEqual(A_WinDir . "\System32\WindowsPowerShell\v1.0\powershell.exe", Stand.Program)
+		AssertEqual("-NoProfile -NonInteractive", Words[2] . " " . Words[3], "nothing of the user's runs, nothing asks")
 		File := 0
 		for Index, Word in Words
 			if Word == "-File"
@@ -75,15 +76,15 @@ _TSWO_Started() {
 		AssertTrue(Integer(Given[6]) > 0, "the worker waits for this very process to end")
 		Seen := Map()
 		for Role in ["Ready", "Commit", "Ack", "FinalExit"] {
-			AssertTrue(RegExMatch(Owner[Role . "Name"], "^Local\\\w+$"), "the event belongs to this session")
+			AssertTrue(RegExMatch(Owner[Role . "Name"], "^Local\\[A-Za-z]+_" . ProcessExist() . "_" . Owner["Id"] . "_\d+_" . Role . "$"),
+				"the event belongs to this session, driver and update")
 			AssertFalse(Seen.Has(Owner[Role . "Name"]))
 			Seen[Owner[Role . "Name"]] := true
 			AssertTrue(PLC_SignalNamedEvent(Owner[Role . "Name"]), "the worker can open " . Role)
 			AssertEqual(0, PLC_WaitHandle(Owner[Role . "Handle"], 0))
 		}
 		AssertEqual(Stand.Process, Owner["ProcessHandle"])
-		AssertEqual(4321, Owner["ProcessId"])
-		AssertEqual("AwaitReady v9.9.9 " . _UpdaterSelfUpdateEpoch, Owner["Phase"] . " " . Owner["Tag"] . " " . Owner["Epoch"])
+		AssertEqual("AwaitReady " . _UpdaterSelfUpdateEpoch, Owner["Phase"] . " " . Owner["Epoch"])
 		AssertTrue(A_TickCount - Owner["PhaseStartedTick"] < 60000)
 		AssertEqual(1, Stand.Resumed.Length)
 		AssertEqual(Stand.Thread, Stand.Resumed[1])
@@ -92,6 +93,8 @@ _TSWO_Started() {
 		Handles := [Owner["ProcessHandle"], Owner["ReadyHandle"], Owner["CommitHandle"], Owner["AckHandle"], Owner["FinalExitHandle"]]
 		AssertTrue(_Updater_CloseSwapOwner(Owner, true))
 		AssertEqual(1, Stand.Ended.Length, "the worker is ended once")
+		for Name in ["Process", "Thread", "Parent", "Ready", "Commit", "Ack", "FinalExit"]
+			AssertEqual(0, Owner[Name . "Handle"], Name . ": Windows may give its number to another object")
 		for Handle in Handles
 			AssertFalse(SwapStand_Open(Handle), "handle " . A_Index . " is closed")
 		AssertTrue(_Updater_CloseSwapOwner(Owner, true), "closing again closes nothing")
@@ -132,7 +135,7 @@ _TSWO_FailedStarts() {
 		Begin() {
 			_UpdaterDownloadInProgress := true
 			_UpdaterDownloadArtifacts := {InstallObservation: _Updater_CaptureInstallObservation()}
-			return _Updater_StartSwapTransaction("s.ps1", "n.exe", "c.exe", "v9.9.9", _UpdaterSelfUpdateEpoch)
+			return _Updater_StartSwapTransaction("s.ps1", "n.exe", "c.exe", _UpdaterSelfUpdateEpoch)
 		}
 		Refused(Doubles, Words) {
 			Log := UpdaterLog_Of(() => AssertFalse(UpdaterDoubles_With(Doubles, Begin)))
@@ -159,7 +162,7 @@ _TSWO_FailedStarts() {
 		Refused([[PLC_ResumeThreadHandle, (*) => Raised]], "ResumeThread threw for swap worker transaction ")
 		AssertEqual(2, Stand.Ended.Length)
 		_UpdaterDownloadInProgress := false
-		Log := UpdaterLog_Of(() => AssertFalse(_Updater_StartSwapTransaction("s", "n", "c", "v", _UpdaterSelfUpdateEpoch)))
+		Log := UpdaterLog_Of(() => AssertFalse(_Updater_StartSwapTransaction("s", "n", "c", _UpdaterSelfUpdateEpoch)))
 		AssertContains(Log, "[ERROR] [Updater] Could not reserve current-epoch ownership for swap transaction ")
 	}
 }
@@ -241,10 +244,11 @@ Test("updater swap: one transaction owns the swap at a time", _TSWO_Reservations
 _TSWO_CleanupDebt() {
 	SwapStand_With(Check)
 	Check(Install, Stand) {
-		global _UpdaterSwapCleanupDebt, _UpdaterSwapCleanupRetryTimer
+		global _UpdaterSwapCleanupDebt
 		AssertTrue(_Updater_ReleaseSwapHandle(0), "no handle, nothing to do")
-		AssertTrue(_Updater_RetrySwapCleanupDebt())
-		AssertFalse(HasMethod(_UpdaterSwapCleanupRetryTimer, "Call"))
+		Armed := 0
+		UpdaterDoubles_With([[SetTimer, (*) => Armed += 1]], () => AssertTrue(_Updater_RetrySwapCleanupDebt()))
+		AssertEqual(0, Armed, "nothing is kept, nothing is tried again")
 		Closed := SwapStand_Event()
 		AssertTrue(_Updater_ReleaseSwapHandle(Closed))
 		AssertFalse(SwapStand_Open(Closed))
@@ -272,8 +276,7 @@ _TSWO_CleanupDebt() {
 		Count := Stand.Ended.Length
 		AssertTrue(_Updater_ReleaseSwapHandle(Late, true))
 		AssertEqual(Count + 1, Stand.Ended.Length)
-		SetTimer(_UpdaterSwapCleanupRetryTimer ? _UpdaterSwapCleanupRetryTimer : (*) => 0, 0)
-		_UpdaterSwapCleanupRetryTimer := 0
+		SetTimer(_Updater_RetrySwapCleanupDebt, 0)
 	}
 }
 Test("updater swap: a handle Windows keeps is retried until it is closed", _TSWO_CleanupDebt)
@@ -282,7 +285,7 @@ Test("updater swap: a handle Windows keeps is retried until it is closed", _TSWO
 _TSWO_CleanupReentry() {
 	SwapStand_With(Check)
 	Check(Install, Stand) {
-		global _UpdaterSwapCleanupDebt, _UpdaterSwapCleanupRetryTimer
+		global _UpdaterSwapCleanupDebt
 		Worker := SwapStand_Event(), Inner := []
 		Close(Handle) {
 			PLC_CloseNativeHandle.DeleteProp("Call")
@@ -297,13 +300,9 @@ _TSWO_CleanupReentry() {
 			throw Error("no timer left")
 		}
 		Kept := SwapStand_Event()
-		if HasMethod(_UpdaterSwapCleanupRetryTimer, "Call")
-			SetTimer(_UpdaterSwapCleanupRetryTimer, 0)
-		_UpdaterSwapCleanupRetryTimer := 0
 		Log := UpdaterLog_Of(() => UpdaterDoubles_With([[SetTimer, Refuse], [PLC_CloseNativeHandle, (*) => false]],
 			() => AssertFalse(_Updater_ReleaseSwapHandle(Kept))))
 		AssertContains(Log, "[ERROR] [Updater] Could not schedule updater swap cleanup retry: no timer left.`n")
-		AssertEqual(0, _UpdaterSwapCleanupRetryTimer, "a later debt may try the timer again")
 		AssertTrue(_Updater_RetrySwapCleanupDebt())
 	}
 }

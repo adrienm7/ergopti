@@ -104,7 +104,7 @@ class _UIPO_Fixture {
 		finally this.Done := true
 	}
 	ExerciseStagingCleanup() {
-		global _UpdaterDownloadWorker, _UpdaterDownloadArtifacts, _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry
+		global _UpdaterDownloadWorker, _UpdaterDownloadArtifacts, _UpdaterCurlCaptureDebt
 		global _UpdaterSwapTransactionCounter, UPDATER_REQUEST_ORIGIN_MANUAL
 		Old := this.Admit(this.OldFn, "original")
 		Capture := _UpdaterCurlCaptureLedger()
@@ -124,9 +124,7 @@ class _UIPO_Fixture {
 				_UpdaterDownloadWorker := Worker
 				AssertTrue(_Updater_CancelSelfUpdateTransaction(
 					"Install phase fixture: native capture retirement was deferred.", false, false, Old.Epoch))
-				if HasMethod(_UpdaterCurlCaptureRetry, "Call")
-					SetTimer(_UpdaterCurlCaptureRetry, 0)
-				_UpdaterCurlCaptureRetry := 0
+				SetTimer(_Updater_RetryCurlCaptureDebt, 0)
 				AssertEqual(this.Mode == "artifact-stage-reader", Capture.Retired,
 					"only a capture-file reader retains native capture handles")
 				Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
@@ -185,7 +183,7 @@ class _UIPO_Fixture {
 		finally this.Done := true
 	}
 	ExerciseAllocationAdmission() {
-		global _UpdaterDownloadArtifacts, _UpdaterCurlCaptureRetry
+		global _UpdaterDownloadArtifacts
 		Old := this.Admit(this.OldFn, "", false, false)
 		this.AllocationEpoch := Old.Epoch
 		this.AllocationTimer := ObjBindMethod(this, "OnAllocationCancel")
@@ -199,9 +197,7 @@ class _UIPO_Fixture {
 			AssertTrue(this.Done, "a genuine cancellation timer must cross allocation admission")
 			if IsObject(this.Error)
 				throw this.Error
-			if HasMethod(_UpdaterCurlCaptureRetry, "Call")
-				SetTimer(_UpdaterCurlCaptureRetry, 0)
-			_UpdaterCurlCaptureRetry := 0
+			SetTimer(_Updater_RetryCurlCaptureDebt, 0)
 			AssertTrue(_Updater_RetryCurlCaptureDebt())
 			AssertTrue(Owner.Retired)
 			AssertFalse(FileExist(this.NewExe) || FileExist(this.SwapPath), "cancelled allocation cannot orphan actual staged files")
@@ -219,7 +215,7 @@ class _UIPO_Fixture {
 		}
 	}
 	ExerciseCaptureAllocationAdmission() {
-		global _UpdaterDownloadArtifacts, _UpdaterCurlCaptureRetry
+		global _UpdaterDownloadArtifacts
 		Old := this.Admit(this.OldFn, "", false, false)
 		this.AllocationEpoch := Old.Epoch
 		this.AllocationTimer := ObjBindMethod(this, "OnAllocationCancel")
@@ -233,9 +229,7 @@ class _UIPO_Fixture {
 			AssertTrue(this.Done, "a genuine cancellation timer must cross capture admission")
 			if IsObject(this.Error)
 				throw this.Error
-			if HasMethod(_UpdaterCurlCaptureRetry, "Call")
-				SetTimer(_UpdaterCurlCaptureRetry, 0)
-			_UpdaterCurlCaptureRetry := 0
+			SetTimer(_Updater_RetryCurlCaptureDebt, 0)
 			AssertTrue(_Updater_RetryCurlCaptureDebt())
 			AssertTrue(Owner.Retired)
 			AssertFalse(DirExist(Owner.Path), "cancelled capture admission cannot orphan its actual private directory")

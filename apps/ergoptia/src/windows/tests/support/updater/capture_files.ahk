@@ -79,7 +79,7 @@ class CaptureFiles_Worker {
 
 ; Runs Fn(Folder) in a new temporary folder, which is removed afterwards.
 CaptureFiles_With(Fn) {
-	global _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry
+	global _UpdaterCurlCaptureDebt
 	static Sequence := 0
 	Sequence += 1
 	Folder := A_Temp . "\updater_capture_" . DllCall("GetCurrentProcessId", "UInt") . "_" . A_TickCount . "_" . Sequence
@@ -92,9 +92,7 @@ CaptureFiles_With(Fn) {
 			CaptureFiles_End(Capture)
 		CaptureFiles_Known(true)
 		_UpdaterCurlCaptureDebt.Clear()
-		if HasMethod(_UpdaterCurlCaptureRetry, "Call")
-			SetTimer(_UpdaterCurlCaptureRetry, 0)
-		_UpdaterCurlCaptureRetry := 0
+		SetTimer(_Updater_RetryCurlCaptureDebt, 0)
 		try DirDelete(Folder, true)
 	}
 }
