@@ -14,11 +14,11 @@
 #Include ../../../../support/metrics/journal_home.ahk
 #Include ../../../../support/metrics/privacy_home.ahk
 
-global _KMB_Buttons := Map("left", ["lbtn", KL_Mouse_OnLDown, KL_Mouse_OnLUp],
+global _KMBT_Buttons := Map("left", ["lbtn", KL_Mouse_OnLDown, KL_Mouse_OnLUp],
 	"right", ["rbtn", KL_Mouse_OnRDown, KL_Mouse_OnRUp], "middle", ["mbtn", KL_Mouse_OnMDown, KL_Mouse_OnMUp])
 
 ; Runs Body over a public focused window, with the recording journal.
-_KMB_Run(Body, Home) {
+_KMBT_Run(Body, Home) {
 	global _Stub_AppendLogRows
 	SavedRows := _Stub_AppendLogRows, Saved := Map()
 	for Name in KLMouse.OwnProps()
@@ -37,70 +37,70 @@ _KMB_Run(Body, Home) {
 
 ; Presses a button, changes what the press recorded, and releases it.
 ; @returns {Array} The rows the release wrote.
-_KMB_Press(Button, Changes := unset) {
-	global _KMB_Buttons, _Stub_AppendLogRows
-	Prefix := _KMB_Buttons[Button][1] . "_"
-	_KMB_Buttons[Button][2].Call()
+_KMBT_Press(Button, Changes := unset) {
+	global _KMBT_Buttons, _Stub_AppendLogRows
+	Prefix := _KMBT_Buttons[Button][1] . "_"
+	_KMBT_Buttons[Button][2].Call()
 	AssertTrue(KLMouse.%(Prefix . "held")%, Button . " is held")
 	if IsSet(Changes)
 		for Name, Value in Changes
 			KLMouse.%(Prefix . Name)% := Value
 	_Stub_AppendLogRows := []
-	_KMB_Buttons[Button][3].Call()
+	_KMBT_Buttons[Button][3].Call()
 	AssertFalse(KLMouse.%(Prefix . "held")%, Button . " is released")
 	AssertFalse(KLMouse.%(Prefix . "authorized")%)
 	return _Stub_AppendLogRows
 }
 
-_KMB_Clicks() {
+_KMBT_Clicks() {
 	CoordMode("Mouse", "Screen")
 	MouseGetPos(&X, &Y)
 	Count := 0
-	for Button in _KMB_Buttons {
-		Rows := _KMB_Press(Button)
+	for Button in _KMBT_Buttons {
+		Rows := _KMBT_Press(Button)
 		AssertEqual(1, Rows.Length, Button . " writes one row")
 		for Name, Value in Map("type", "mouse_click", "app", "editor.exe", "button", Button, "x", X, "y", Y)
 			AssertEqual(Value, Rows[1][Name], Button . " " . Name)
 		AssertEqual(5, Rows[1].Count)
 		AssertEqual(++Count, Keystats.session_clicks, "one click is counted once")
-		_KMB_Buttons[Button][3].Call()
+		_KMBT_Buttons[Button][3].Call()
 		AssertEqual(1, Rows.Length, "a release without a press is none")
 		AssertEqual(Count, Keystats.session_clicks)
 	}
 }
 Test("Mouse buttons: a press and its release are one click (mouse-buttons)",
-	JournalHome_Run.Bind(_KMB_Run.Bind(_KMB_Clicks)))
+	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_Clicks)))
 
-_KMB_Drags() {
+_KMBT_Drags() {
 	CoordMode("Mouse", "Screen")
 	MouseGetPos(&X, &Y)
 	Limit := KLMouseConst.DRAG_MIN_PX
 	for Button in ["left", "right"] {
-		Rows := _KMB_Press(Button, Map("down_x", X - Limit + 1))
+		Rows := _KMBT_Press(Button, Map("down_x", X - Limit + 1))
 		AssertEqual("mouse_click", Rows[1]["type"], "a tremor of the hand is a click")
 		AssertEqual(X - Limit + 1, Rows[1]["x"], "where the button was pressed")
-		Rows := _KMB_Press(Button, Map("down_x", X - Limit, "down_tick", A_TickCount - 500))
+		Rows := _KMBT_Press(Button, Map("down_x", X - Limit, "down_tick", A_TickCount - 500))
 		AssertEqual(1, Rows.Length)
 		for Name, Value in Map("type", "mouse_drag", "app", "editor.exe", "button", Button, "x1", X - Limit, "y1", Y,
 			"x2", X, "y2", Y, "dist_px", Limit)
 			AssertEqual(Value, Rows[1][Name], Button . " " . Name)
 		AssertTrue(Rows[1]["duration_ms"] >= 500 && Rows[1]["duration_ms"] < 60000)
-		Rows := _KMB_Press(Button, Map("down_x", X - 30, "down_y", Y + 40))
+		Rows := _KMBT_Press(Button, Map("down_x", X - 30, "down_y", Y + 40))
 		AssertEqual(50, Rows[1]["dist_px"])
 	}
-	Rows := _KMB_Press("middle", Map("down_x", X - 300))
+	Rows := _KMBT_Press("middle", Map("down_x", X - 300))
 	AssertEqual("mouse_click", Rows[1]["type"], "the middle button drags nothing")
 }
 Test("Mouse buttons: a press moved far enough is a drag (mouse-buttons)",
-	JournalHome_Run.Bind(_KMB_Run.Bind(_KMB_Drags)))
+	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_Drags)))
 
-_KMB_Refused() {
+_KMBT_Refused() {
 	global _Stub_AppendLogRows
-	for Button, Parts in _KMB_Buttons {
+	for Button, Parts in _KMBT_Buttons {
 		Prefix := Parts[1] . "_"
-		AssertEqual(0, _KMB_Press(Button, Map("hwnd", 1)).Length, "released over another window")
-		AssertEqual(0, _KMB_Press(Button, Map("focus_gen", MetricsFocusCache.generation - 1)).Length, "another focus")
-		AssertEqual(0, _KMB_Press(Button, Map("authorized", false)).Length, "pressed where nothing is recorded")
+		AssertEqual(0, _KMBT_Press(Button, Map("hwnd", 1)).Length, "released over another window")
+		AssertEqual(0, _KMBT_Press(Button, Map("focus_gen", MetricsFocusCache.generation - 1)).Length, "another focus")
+		AssertEqual(0, _KMBT_Press(Button, Map("authorized", false)).Length, "pressed where nothing is recorded")
 		MetricsFilters.disabled_apps := Map("editor.exe", true)
 		Parts[2].Call()
 		AssertFalse(KLMouse.%(Prefix . "authorized")%, "a press in an excluded application")
@@ -134,9 +134,9 @@ _KMB_Refused() {
 	AssertEqual(0, Keystats.session_clicks, "nothing refused is counted")
 }
 Test("Mouse buttons: a press nothing may record is neither written nor counted (mouse-buttons)",
-	JournalHome_Run.Bind(_KMB_Run.Bind(_KMB_Refused)))
+	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_Refused)))
 
-_KMB_Wheel() {
+_KMBT_Wheel() {
 	global _Stub_AppendLogRows
 	KLMouse.scroll_ticks := 0, KLMouse.scroll_h_ticks := 0, KLMouse.scroll_start := 0, KLMouse.scroll_last := 0
 	KLMouse.scroll_flush_fn := (*) => 0
@@ -158,12 +158,12 @@ _KMB_Wheel() {
 	AssertEqual(0, KLMouse.scroll_ticks + KLMouse.scroll_h_ticks + KLMouse.scroll_start + KLMouse.scroll_last)
 }
 Test("Mouse buttons: each turn of the wheel is counted, up from down (mouse-buttons)",
-	JournalHome_Run.Bind(_KMB_Run.Bind(_KMB_Wheel)))
+	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_Wheel)))
 
 ; The names of the subscriber lists the module joins.
-_KMB_Life() {
+_KMBT_Life() {
 	Events := ["LDOWN", "LUP", "RDOWN", "RUP", "MDOWN", "MUP", "WUP", "WDN", "WRIGHT", "WLEFT"]
-	Counts := () => _KMB_Subscribers(Events)
+	Counts := () => _KMBT_Subscribers(Events)
 	Before := Counts.Call()
 	for Name in ["lbtn", "rbtn", "mbtn"]
 		KLMouse.%Name . "_held"% := true, KLMouse.%Name . "_authorized"% := true
@@ -182,11 +182,11 @@ _KMB_Life() {
 	for Name in ["lbtn", "rbtn", "mbtn"]
 		AssertFalse(KLMouse.%Name . "_held"% || KLMouse.%Name . "_authorized"%, Name)
 }
-_KMB_Subscribers(Events) {
+_KMBT_Subscribers(Events) {
 	Counts := []
 	for Name in Events
 		Counts.Push(HookDispatcher._subscribers.Get(HookDispatcherConst.%"EVT_MS_" . Name%, []).Length)
 	return Counts
 }
 Test("Mouse buttons: the module joins the shared hook once and leaves it (mouse-buttons)",
-	JournalHome_Run.Bind(_KMB_Run.Bind(_KMB_Life)))
+	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_Life)))
