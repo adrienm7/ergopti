@@ -61,7 +61,8 @@ local function build(settings, source, hooks, broken)
 	return ok, state, env
 end
 
-local SETTINGS = { id = "ergol", base = true, alt_gr = false, layout = { "rows" }, number_row = "digits", edges = true }
+local SETTINGS = { id = "ergol", base = true, alt_gr = false, layout = { "rows" }, number_row = "digits", edges = true,
+	shortcut_layout = "own" }
 
 local function source(extra)
 	return { text = "xml", convention = "mac", composer = true, emulation = extra }

@@ -26,6 +26,7 @@ local DEFAULTS = {
 	[KEY.LAYOUT_EMULATE_NUMBER_ROW] = true, [KEY.LAYOUT_EMULATE_TOP_ROW] = true,
 	[KEY.LAYOUT_EMULATE_HOME_ROW] = true, [KEY.LAYOUT_EMULATE_BOTTOM_ROW] = true,
 	[KEY.LAYOUT_DIRECT_ACCESS_DIGITS] = "native", [KEY.LAYOUT_NUMBER_ROW_REORDER_EDGES] = false,
+	["layout.shortcut_layout"] = "own",
 }
 
 local function default_for(path) return DEFAULTS[path] end
