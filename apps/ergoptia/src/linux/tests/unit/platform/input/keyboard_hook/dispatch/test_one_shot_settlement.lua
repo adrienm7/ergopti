@@ -22,7 +22,7 @@ local function owed(code, holder) return { code = code, value = 0, holder = hold
 --- Spends an arm on S, withdrawn once Shift is on the wire, then removes the
 --- engine.
 --- @param case table { held = the engine's owed rows, answers?, rows?,
----   before?(session), start?, runs_on?, owned?, ended?(session), written?(rows, held, session) }
+---   before?(session), start?, runs_on?, owned?, until_up?, noted?(session), ended?(session), written?(rows, held, session) }
 --- @return table { engine removed, its acknowledgements }
 --- @return table wire
 --- @return integer asks How often it was asked to acknowledge by then.
@@ -42,7 +42,7 @@ local function settled(case)
 			session.owner_state = "consumed"
 			for index, row in ipairs(case.held or {}) do held[index] = row end
 			if not case.owned then return rows end
-			local delivery = Engines.step(nil, {})
+			local delivery = Engines.step(nil, {}, case.owned ~= true and case.owned or nil)
 			delivery.owned = true
 			return rows, nil, nil, delivery
 		end
@@ -53,14 +53,17 @@ local function settled(case)
 	end
 	local result, wire, asks
 	local engine = Engines.new(answers)
-	Dispatch.session({ engine = engine, on_tap = function() return ARM end, before = function(s)
+	Dispatch.session({ engine = engine, on_tap = function(action)
+		if action == "note" then case.noted(session) end
+		return ARM
+	end, before = function(s)
 		session, s.engine = s, engine
-		s.on.issuer.capture_input_guard = function() return function() return allowed end end
+		s.on.issuer.capture_input_guard = function() return function() return allowed and not s.stale end end
 		if case.before then case.before(s) end
 	end, start = case.start }, function(s)
 		s.type({ A, 1, 5000 })
 		s.on_wire = function(code, value)
-			if code ~= SHIFT or value ~= 1 then return end
+			if code ~= SHIFT or value ~= (case.until_up and 0 or 1) then return end
 			allowed = false
 			if case.written then case.written(rows, held, s) end
 		end
@@ -200,6 +203,74 @@ helpers.describe("one-shot settlement: an engine that changes its mind, part 2",
 			failed = function() error("engine fault") end }) do
 			assert_eq(settled({ held = { owed(SHIFT) }, answers = { ack_retirement = answer } }), KEPT, name)
 		end
+	end)
+end)
+
+--- One key-down the engine answers for.
+local function down(code) return { code = code, value = 1, holder = "shot" } end
+
+helpers.describe("one-shot settlement: a batch withdrawn before its end", function()
+	--- Withdraws the arm as the engine opens its delivery.
+	local function at_once(case)
+		local session
+		case.before = function(s) session = s end
+		case.answers = case.answers or {}
+		case.answers.begin_delivery = function() session.stale = session.owner_state == "consumed"; return {} end
+		return settled(case)
+	end
+
+	helpers.it("counts a key that went down and up as written", function()
+		local result, wire = settled({ rows = { down(SHIFT), owed(SHIFT), down(S) }, held = { owed(SHIFT) }, until_up = true })
+		assert_eq({ result, wire }, { KEPT, { "42:1", "42:0" } })
+	end)
+
+	helpers.it("counts its first key as cancelled when it was withdrawn before it", function()
+		local result, wire = at_once({ rows = { down(S), owed(S) }, held = { owed(S) } })
+		assert_eq({ result, wire }, { let_go(1), {} })
+	end)
+
+	helpers.it("proves nothing when the engine did not take the rest back", function()
+		local function refuse() return false end
+		assert_eq(at_once({ rows = { down(S) }, held = { owed(S) }, answers = { end_delivery = refuse } }), KEPT)
+	end)
+
+	helpers.it("counts the key after an action that withdrew it as cancelled", function()
+		local result, wire = settled({ rows = { { tap = "note" }, down(S) }, held = { owed(S) }, noted = function(s) s.stale = true end })
+		assert_eq({ result, wire }, { let_go(1), {} })
+	end)
+
+	helpers.it("does not hold up the next engine once it is settled", function()
+		settled({ held = { owed(SHIFT) }, answers = answering(3, function() error("engine fault") end), ended = function(s)
+			assert_eq({ s.hook.set_remapper(nil), s.hook.set_remapper(Engines.new()) }, { true, true })
+		end })
+	end)
+end)
+
+helpers.describe("one-shot settlement: an owned frame", function()
+	--- Spends the arm in one owned frame; what the engine heard of it.
+	local function heard(rows, fields, written)
+		local answers = {}
+		fields.ack = function(accepted) answers[#answers + 1] = accepted; return accepted and fields.agrees ~= false end
+		local detail
+		local _, wire = settled({ rows = rows, held = {}, owned = fields, written = written, before = fields.before, ended = function(s)
+			detail = s.hook.last_stop().detail
+		end })
+		return { answers, wire, detail }
+	end
+	local WITHDRAWN = "input-owner logical delivery was withdrawn"
+
+	helpers.it("is refused when the arm was withdrawn by its last key", function()
+		assert_eq(heard({ down(SHIFT) }, {}), { { false }, { "42:1", "42:0" }, WITHDRAWN })
+	end)
+
+	helpers.it("is refused before its first key when the arm was withdrawn before it", function()
+		local session
+		assert_eq(heard({ down(S) }, { before = function(s) session = s end, fresh = function() session.stale = true; return true end }),
+			{ { false }, {}, WITHDRAWN })
+	end)
+
+	helpers.it("ends the capture when the engine does not agree that it was written", function()
+		assert_eq(heard({ down(S) }, { agrees = false }), { { true }, { "31:1", "31:0" }, "owned input delivery acknowledgement refused" })
 	end)
 end)
 

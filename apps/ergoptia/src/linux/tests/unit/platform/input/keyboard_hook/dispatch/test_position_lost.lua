@@ -72,4 +72,36 @@ helpers.describe("position observation: a cancelled request", function()
 			assert_eq(s.hook.cancel_position(token), true, "the token is still known")
 		end)
 	end)
+
+	helpers.it("keeps nothing of its page either once it was answered", function()
+		Dispatch.session(nil, function(s)
+			local pages = setmetatable({}, { __mode = "v" })
+			local function ask()
+				local page = { open = true }
+				pages[1] = page
+				return s.hook.capture_position(function() return page.open end, yes)
+			end
+			local token = assert(ask())
+			s.type({ A, 1 })
+			if type(jit) == "table" then jit.flush() end
+			collectgarbage(); collectgarbage()
+			assert_eq({ pages[1] == nil, s.hook.cancel_position(token) }, { true, true })
+		end)
+	end)
+end)
+
+helpers.describe("position observation: a helper replaced by the last check of the layout", function()
+	helpers.it("tells the page nothing", function()
+		Dispatch.session(nil, function(s)
+			local checks, told = 0, 0
+			s.source_generation = function() return 1, nil, function()
+				checks = checks + 1
+				if checks == 2 then package.loaded["hotstrings.engine.device_finder"] = {} end
+				return true
+			end end
+			assert(s.hook.capture_position(yes, function() told = told + 1; return true end))
+			s.type({ A, 1 })
+			assert_eq({ checks, told, s.wire }, { 2, 0, { "30:1" } })
+		end)
+	end)
 end)
