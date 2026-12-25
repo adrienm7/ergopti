@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/template/counters/test_counter_refusals.ahk
+﻿; tests/unit/hotstrings/engine/template/run/test_counter_refusals.ahk
 
 ; ==============================================================================
 ; MODULE: Template Counters: Refusals And Order

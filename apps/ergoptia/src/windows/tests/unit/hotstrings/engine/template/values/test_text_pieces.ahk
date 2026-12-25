@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/template/text/test_text_pieces.ahk
+﻿; tests/unit/hotstrings/engine/template/values/test_text_pieces.ahk
 
 ; ==============================================================================
 ; MODULE: Template Text Pieces

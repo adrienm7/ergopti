@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/template/sources/test_reading_values.ahk
+﻿; tests/unit/hotstrings/engine/template/values/test_reading_values.ahk
 
 ; ==============================================================================
 ; MODULE: Template Values: Reading Them One By One

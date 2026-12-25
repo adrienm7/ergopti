@@ -1,4 +1,4 @@
-﻿; tests/unit/hotstrings/engine/template/registry/test_registry_checks.ahk
+﻿; tests/unit/hotstrings/engine/template/tags/test_registry_checks.ahk
 
 ; ==============================================================================
 ; MODULE: Template Registry Checks
