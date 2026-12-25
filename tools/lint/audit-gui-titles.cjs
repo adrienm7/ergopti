@@ -65,7 +65,8 @@ function tokens(source, lua) {
 		const long = lua && source.slice(i).match(/^(?:--)?\[(=*)\[/);
 		if (long) {
 			const close = ']' + long[1] + ']';
-			const end = find(close, i + long[0].length);
+			// The opening holds no « ] », so the search may start at it.
+			const end = find(close, i);
 			if (!long[0].startsWith('--')) {
 				const value = source.slice(i + long[0].length, end);
 				out.push({ value, raw: value, string: true, line: at });

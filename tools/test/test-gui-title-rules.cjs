@@ -5,23 +5,18 @@
  * MODULE: Window Title Audit Rules
  * DESCRIPTION:
  * What the title audit reads in a source (strings, comments, assignments) and
- * what it refuses at each call, then the command on a planted checkout.
+ * what it refuses at each call. test-gui-title-command.cjs runs the command.
  *
  * ROOT CAUSE ENCODED:
- * A platform folder that yielded no source was audited as a platform without
- * any window: the gate reported no violation and stayed green.
+ * A caption appended to after it was composed, and a title call opening a
+ * block, passed the audit; a compared caption was read as an assigned one.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 
-const { rel } = require('../lib/repo-paths.cjs');
 const audit = require('../lint/audit-gui-titles.cjs');
 const products = require('../lib/products.cjs');
 
@@ -102,6 +97,10 @@ function reading() {
 	assert.deepEqual(read('[[x]]y /* z */w', true).slice(0, 2), ['1:"x"', '1:y']);
 	assert.deepEqual(read('/* z */w'), ['1:w']);
 	assert.deepEqual(read('"a`b'), ['1:"ab"']);
+	// Neighbouring strings and comments end where they end.
+	assert.deepEqual(read('[[a]][[b]]', true), ['1:"a"', '1:"b"']);
+	assert.deepEqual(read('/**/x'), ['1:x']);
+	assert.deepEqual(read('/* a *//* b */c'), ['1:c']);
 	const [text] = audit.tokens('"a`nb"', false);
 	assert.deepEqual([text.value, text.raw], ['anb', 'a`nb']);
 	assert.equal(audit.tokens('[[a`n]]', true)[0].raw, 'a`n');
@@ -172,6 +171,9 @@ function definitions() {
 		// A call that opens a block is a call: only a definition is left alone.
 		['if set_window_title(w, "Ergopti x") {\n}', one(`1|set_window_title|${DOUBLE}|Ergopti x`)],
 		['static WindowTitle(label) {\n}', clean(0)],
+		['class C { WindowTitle(label) {\n}', clean(0)],
+		['} WindowTitle(label) {\n}', clean(0)],
+		['WindowTitle() {\n}', clean(0)],
 		['WindowTitle(label) {', clean(1, 1)],
 		['Ui_MsgBox(x, "Ergopti x") {\n}', clean(0), { lua: true }],
 		// A definition is not a call.
@@ -196,6 +198,17 @@ function definitions() {
 		],
 		['show_webview({ title = { "A" }, c = "Ergopti" })', clean(1), { lua: true }],
 		['show_webview({ width = 1 })', clean(0), { lua: true }],
+		// The title ends with its table.
+		['show_webview(o and { title = "Paths" } or "Ergopti x")', clean(1), { lua: true }],
+		// Only a dialog delegate receives assignments among its arguments.
+		...['Ui_MsgBox', 'Ui_InputBox', 'Ui_FileSelect', 'Ui_DirSelect'].map((name) => {
+			const caption = ['Ui_MsgBox', 'Ui_InputBox'].includes(name)
+				? '"Ergopti x"'
+				: name === 'Ui_FileSelect'
+					? '2, "Ergopti x"'
+					: '2, 3, "Ergopti x"';
+			return [`${name}(o := 1, ${caption})`, one(`1|${name}|${DOUBLE}|Ergopti x`)];
+		}),
 		...[
 			'{ a = x[1], title = "Ergopti x" }',
 			'{ "{", title = "Ergopti x" }',
@@ -326,6 +339,11 @@ function nativeDialogs() {
 		const body = `${opening}\nMsgBox(Text, ${title})\n}`;
 		assert.deepEqual(verdict(delegate('Ui_MsgBox', body), owner), clean(2, 1), opening);
 	}
+	// A function written after the delegate does not own its call.
+	const followed = `${delegate('Ui_MsgBox', `MsgBox(Text, ${title})`)}\nOther(x) {\n}`;
+	assert.deepEqual(verdict(followed, owner), clean(2, 1));
+	const joined = delegate('Ui_InputBox', `Caption := ${title}\nInputBox(Text, Caption . "x")`);
+	assert.equal(verdict(joined, owner).at(0), `3|InputBox|${BYPASS}`);
 	const nested = `Ui_MsgBox(Text, Title) {\n{ \n} "}"\nMsgBox(Text, ${title})\n}`;
 	assert.deepEqual(verdict(nested, owner), clean(2, 1));
 
@@ -373,109 +391,6 @@ function nativeDialogs() {
 	);
 }
 
-/** The command on a planted checkout. */
-function command() {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gui-titles-'));
-	const plant = (file, text) => {
-		fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-		fs.writeFileSync(path.join(root, file), text);
-	};
-	const manifest = `${rel('ergoptia.shared')}/ui/apps.manifest.json`;
-	const named = (names) =>
-		plant(manifest, JSON.stringify({ window_title: { product_names: names } }));
-	const run = () => {
-		const lines = [];
-		const { log, error } = console;
-		console.log = console.error = (line) => lines.push(line);
-		try {
-			return { status: audit.main(root), lines };
-		} finally {
-			Object.assign(console, { log, error });
-		}
-	};
-	const summary = (checked, dynamic, violations) =>
-		`GUI title audit: ${checked} call sites across Windows/macOS/Linux; ${dynamic} dynamic inputs ` +
-		`unresolved; 2 locales; ${violations} violations; 0 non-blocking raw-title review items.`;
-	const windows = `${rel('ergoptia.windows')}/a.ahk`;
-	const macos = `${rel('ergoptia.macos')}/deep/b.lua`;
-	const linux = `${rel('ergoptia.linux')}/c.lua`;
-	try {
-		named(NAMES);
-		const locales = rel('i18n', 'data/locales');
-		plant(`${locales}/en.json`, JSON.stringify({ brand: '{@app} - Paths' }));
-		plant(`${locales}/fr.json`, JSON.stringify({ brand: 'Chemins' }));
-		plant(`${locales}/notes.txt`, 'not a catalogue');
-		plant(windows, 'Gui_Create(o, "Paths")\n');
-		plant(macos, 'set_title(Name())\n');
-		plant(linux, 'window_title("Paths")\n');
-		for (const folder of ['tests', 'vendor', '_generated', 'node_modules', '.git'])
-			plant(`${rel('ergoptia.windows')}/${folder}/skipped.ahk`, 'Gui_Create(o, "Ergopti")');
-		plant(`${rel('ergoptia.macos')}/skipped.txt`, 'window_title("Ergopti")');
-		assert.deepEqual(run(), { status: 0, lines: [summary(3, 1, 0)] });
-
-		// Only each driver's own language is read, below its own folder.
-		plant(`${rel('ergoptia.windows')}/notes.txt`, 'Gui_Create(o, "Ergopti")');
-		plant(`${rel('ergoptia.shared')}/aside.ahk`, 'Gui_Create(o, "Ergopti")');
-		plant(`${rel('ergoptia.shared')}/aside.lua`, 'window_title("Ergopti")');
-		assert.deepEqual(run(), { status: 0, lines: [summary(3, 1, 0)] });
-		plant(`${locales}/fr.json`, JSON.stringify({ brand: 'Ergopti - Chemins' }));
-		plant(windows, 'Gui_Create(o, t("brand"))\n');
-		assert.equal(run().lines[0], `${windows}:1: Gui_Create: ${DOUBLE} (en:brand, fr:brand).`);
-		plant(`${locales}/fr.json`, JSON.stringify({ brand: 'Chemins' }));
-		plant(windows, 'Gui_Create(o, t("brand"))\nGui_Create(o, "Ergopti x")\n');
-		plant(linux, '\nwindow_title(flag and "Ergopti b" or "Ergopti b")\n');
-		const { status, lines } = run();
-		assert.equal(status, 1);
-		assert.deepEqual(lines, [
-			`${windows}:1: Gui_Create: ${DOUBLE} (en:brand).`,
-			`${windows}:2: Gui_Create: ${DOUBLE} ("Ergopti x").`,
-			`${linux}:2: window_title: ${DOUBLE} ("Ergopti b").`,
-			summary(4, 1, 3)
-		]);
-		// The delegate file is known by its place below the driver folder.
-		plant(
-			`${rel('ergoptia.windows')}/core/ui/engine/native_dialogs.ahk`,
-			'Ui_MsgBox(Text, Title) {\nMsgBox(Text, WindowTitle(Title))\n}\n'
-		);
-		assert.equal(run().lines.at(-1), summary(6, 2, 3));
-		// From the command line, on the checkout it is given.
-		const cli = require.resolve('../lint/audit-gui-titles.cjs');
-		const given = spawnSync(process.execPath, [cli, root], { encoding: 'utf8' });
-		assert.deepEqual([given.status, given.stdout], [1, `${summary(6, 2, 3)}\n`]);
-		const loaded = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(cli)})`], {
-			encoding: 'utf8'
-		});
-		assert.deepEqual([loaded.status, loaded.stdout], [0, '']);
-
-		refusals({ root, plant, named, run, manifest, macos });
-	} finally {
-		fs.rmSync(root, { recursive: true, force: true });
-	}
-}
-
-/** The manifest it refuses, and a platform it no longer finds. */
-function refusals({ root, plant, named, run, manifest, macos }) {
-	for (const names of [undefined, 'Ergopti', [''], [1]]) {
-		named(names);
-		assert.throws(() => audit.productNames(root), {
-			name: 'TypeError',
-			message: /window_title\.product_names must list non-empty names\.$/
-		});
-	}
-	plant(manifest, '{}');
-	assert.throws(() => run(), /must list non-empty names/);
-	named([]);
-	assert.deepEqual(audit.productNames(root), []);
-	assert.throws(() => audit.isBranded('Ergopti', undefined), {
-		message: 'isBranded requires the policy product names.'
-	});
-	// A platform folder without a source has moved: nothing was audited.
-	fs.rmSync(path.join(root, macos));
-	assert.throws(() => run(), {
-		message: `audit-gui-titles: no .lua source under ${rel('ergoptia.macos')}.`
-	});
-}
-
 reading();
 wrappers();
 definitions();
@@ -483,5 +398,4 @@ rawWindows();
 assignments();
 hostTitles();
 nativeDialogs();
-command();
 console.log('window title audit rules: ok');

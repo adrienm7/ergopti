@@ -920,6 +920,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-pinned-read-fixer.cjs"],
 			"repro": "npm run test:pinned-read-fixer"
+		},
+		{
+			"id": "gui-title-command",
+			"ordinal": 1009,
+			"name": "the window title audit command on a planted checkout: what it reads, prints and refuses",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-gui-title-command.cjs"],
+			"repro": "npm run test:gui-title-command"
 		}
 	]
 }

@@ -22,7 +22,8 @@
 				"{tools.test}/test-format-entry.cjs",
 				"{tools.test}/test-translation-audit.cjs",
 				"{tools.test}/test-gui-title-rules.cjs",
-				"{tools.test}/test-pinned-read-fixer.cjs"
+				"{tools.test}/test-pinned-read-fixer.cjs",
+				"{tools.test}/test-gui-title-command.cjs"
 			]
 		}
 	],
@@ -145,6 +146,62 @@
 			"original": "owned.length === 0",
 			"replacement": "false",
 			"reason": "Only avoids Git calls that change nothing when no staged file has a formatter."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "depth += nesting(t);",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The depth is only compared with zero, where the opposite sign of every bracket gives the same answer."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "nested += nesting(next);",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The depth is only compared with zero, where the opposite sign of every bracket gives the same answer."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "depth += nesting(ts[end]);",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The depth is only compared with zero, where the opposite sign of every bracket gives the same answer."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "function auditSource(source, lua, locales, relative = '', names = []) {",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The default place is only compared with the delegate file's: any other value refuses the same."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "const scope = scopes.findLast((s) => s.start < i && i < s.end);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The bounds are braces or a call name, never the position compared with them."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "const scope = scopes.findLast((s) => s.start < i && i < s.end);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The bounds are braces or a call name, never the position compared with them."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "k > scope.start &&",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The bounds are braces or a call name, never the position compared with them."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "k < scope.end &&",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The bounds are braces or a call name, never the position compared with them."
 		}
 	]
 }
