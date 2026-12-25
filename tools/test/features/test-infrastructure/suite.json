@@ -1802,6 +1802,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-rerun-limits.cjs"],
 			"repro": "npm run test:ci-rerun-limits"
+		},
+		{
+			"id": "tools-ci-ci-changesets-command",
+			"ordinal": 1132,
+			"name": "the changeset command reads the repository and refuses a change no changeset tells",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-changesets-command.cjs"],
+			"repro": "npm run test:ci-changesets-command"
 		}
 	]
 }
