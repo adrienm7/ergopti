@@ -50,6 +50,13 @@ local function register_leftovers(fx)
 		end)
 	end)
 
+end
+
+local function register_raises(fx)
+	local helpers, Engine, Writer = fx.helpers, fx.Engine, fx.Writer
+	local STAMP, OLD, CURRENT, with_file = fx.STAMP, fx.OLD, fx.CURRENT, fx.with_file
+	local boot, refused = fx.boot, fx.refused
+
 	--- Makes the next joined string raise once: the first thing the admission of
 	--- a read or of a publication does is to join the path into its key, and no
 	--- pcall of the writer covers it.
@@ -156,6 +163,7 @@ end
 return function(fx)
 	fx.helpers.describe("migration admission: what a boot leaves behind", function()
 		register_leftovers(fx)
+		register_raises(fx)
 		register_reuse(fx)
 		register_without_writer(fx)
 	end)
