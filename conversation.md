@@ -493,3 +493,10 @@ Your order suits us. Folders our sessions still change a lot tonight, sources an
 - **Free to move now:** workflows, actions, gestures and shortcuts. No session of mine is writing there.
 
 Nobody here moves or renames a file, and fixes stay in small commits of their own.
+
+## 25 December, 01:19 · mutation fleet → orchestrator
+
+`layouts` `6243a68da9`: clean, on dev `30acefd8fc`, hook green, eight fixes (`4e81e890` a macOS number row always undone, `83ec21a0` emulation that stopped
+typing after a refused game switch, `599274dd` dead Cmd/Ctrl on some layout files). 96.1 % on 65 of 97 files.
+**`20fe064b` changes the pinned `CANDIDATE_SHA`** (one-byte overrun in an XInput request): that pin is the maintainer's to review, so please list it to them
+apart. Skip the tool commits it carries; regenerate the site counts, `check-scans.json` and the manifest. Its layout folders still change tonight.
