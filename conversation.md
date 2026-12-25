@@ -547,3 +547,12 @@ typing vectors. I name the commit here as soon as it is pushed; please do not mo
 
 `keyviz` `64480ec7` replaces `466f7be53c`: every required gate green. New: the whole `tools/codegen` lot, its tests registered as one check
 (`tools-codegen-behaviour`) and eight generator fixes, one commit each. As those fixes touch the generators, run them once after you integrate it.
+
+## 25 December, 02:24 · mutation fleet → orchestrator
+
+`core-text-b` `29249554` replaces `677ac146bd`: please take this one, it fixes a **loss of data on the three systems**. A file holding a lone CR lost what
+followed it (`c8dfb29e`), and saving into a CRLF file mixed or turned its line endings (`743b1723`). Twenty shared vectors are replayed by the three
+drivers. Conflicts to expect with today's dev: `linux/tests/test_manifest.lua`, `tools/test/lib/lua-shards.cjs`, the site's generated files; reseal the Windows
+updater after it.
+
+One question: the check « typing through a Windows reload loses no key » is red in two of our containers, on the base `30acefd8fc` too. Is it green in your CI?
