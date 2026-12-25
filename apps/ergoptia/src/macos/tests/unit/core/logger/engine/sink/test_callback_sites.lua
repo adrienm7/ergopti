@@ -37,6 +37,16 @@ helpers.describe("logger callback sites", function()
 		end)
 	end)
 
+	helpers.it("name the owner behind the scheduler, whichever value it holds comes first", function()
+		with_capture(function(logger, f)
+			local wrapper = assert(load("local name, held = ...; return function() return name, held() end",
+				"@timer_scheduler.lua"))("after", callback_in("owner.lua"))
+			logger.begin_callback_accounting()
+			run(f, wrapper)
+			helpers.assert_eq(logger.end_callback_accounting()[1].site, "owner.lua:1")
+		end)
+	end)
+
 	helpers.it("keep the scheduler's own line when it wrapped no other function", function()
 		with_capture(function(logger, f)
 			local inner = callback_in("timer_scheduler_inner.lua")
