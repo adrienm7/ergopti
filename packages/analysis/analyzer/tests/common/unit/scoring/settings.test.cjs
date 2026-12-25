@@ -125,7 +125,9 @@ check('shortcuts gives a checked copy, bounds included', () => {
 });
 
 check('another shape is refused', () => {
-	for (const value of [null, 0, 'x', 5, {}, { letters: {} }, { ease: {} }])
+	// A function that carries a whole table is no table either.
+	const called = Object.assign(() => null, E.defaultShortcuts());
+	for (const value of [null, 0, 'x', 5, {}, { letters: {} }, { ease: {} }, called])
 		refuses(
 			() => E.shortcuts(value),
 			'shortcuts_not_object',
