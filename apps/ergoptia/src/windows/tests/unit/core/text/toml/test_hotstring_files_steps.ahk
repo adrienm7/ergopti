@@ -20,7 +20,7 @@ class HotstringFileStepPiece {
 	static Template := ": a template entry is skipped (brace at 4, -); it is never typed with its braces.>"
 	static Ended := " unreadable 0 owners 0 |"
 	static Locked := "': (32) Sharing violation.. Treated as empty for this call; not cached so a later read retries, and flagged unreadable so writers refuse to rebuild from it.>"
-	static Unset := "{Color='',Delay='',Priority='',Sections={"
+	static Blank := "{Color='',Delay='',Priority='',Sections={"
 	static Half := ",TimeActivationSeconds=0.5})"
 	static None := ",TimeActivationSeconds=0})"
 	static Own := ",TimeActivationSeconds=0.75})"
@@ -210,8 +210,8 @@ _HotstringFileStep_Counts() {
 		"end by an old owner", "'' raw 0 counts {} unreadable 0 owners 1 |",
 		"ended", "'' raw 0 counts {}" . P.Ended,
 		"group kept", "'{Color='',Delay='',Priority=1,Sections={},ShowTooltip=''}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8) +toml.group_config_hit!",
-		"group missing", "'" . P.Unset . "},ShowTooltip=''}1' raw 0 counts {}" . P.Ended . " +toml.group_config_parse",
-		"group locked", "'" . P.Unset . "},ShowTooltip=''}0' raw 0 counts {} unreadable 1 owners 0 | +toml.group_config_parse +toml.file_read read(C:\locked.toml,UTF-8) E<Cannot read 'C:\locked.toml" . P.Locked]
+		"group missing", "'" . P.Blank . "},ShowTooltip=''}1' raw 0 counts {}" . P.Ended . " +toml.group_config_parse",
+		"group locked", "'" . P.Blank . "},ShowTooltip=''}0' raw 0 counts {} unreadable 1 owners 0 | +toml.group_config_parse +toml.file_read read(C:\locked.toml,UTF-8) E<Cannot read 'C:\locked.toml" . P.Locked]
 }
 
 ; The metadata of a file, and the names a log line may hold.
@@ -222,11 +222,11 @@ _HotstringFileStep_Metadata() {
 		"log name of personal", "'*personal' raw 0 counts {}" . P.Ended,
 		"log name of missing", "'*missing' raw 0 counts {}" . P.Ended,
 		"log name of nothing", "'' raw 0 counts {}" . P.Ended,
-		"group of nothing", "'" . P.Unset . "},ShowTooltip=''}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
-		"group of refused values", "'" . P.Unset . "s={Color='',Delay='',Description='',Priority='',ShowTooltip=''}},ShowTooltip=''}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
+		"group of nothing", "'" . P.Blank . "},ShowTooltip=''}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
+		"group of refused values", "'" . P.Blank . "s={Color='',Delay='',Description='',Priority='',ShowTooltip=''}},ShowTooltip=''}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
 		"group of spaces", "'{Color='c',Delay=2,Priority=3,Sections={s={Color='',Delay=6,Description='',Priority=4,ShowTooltip=''}},ShowTooltip=0}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
 		"group of the whole file", "'{Color='#a\b',Delay=1.5,Glyph='★',GlyphNameKey='g.k',Priority=42,Sections={a-_9={Color='last',Delay=3,Description='say " . '"' . "hi" . '"' . "',Priority=42,ShowTooltip=1},long={Color='',Delay='',Description='',Priority='',ShowTooltip=''},new={Color='',Delay=4.25,Description='',Priority='',ShowTooltip=0}},ShowTooltip=1}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
-		"group of values not to be cut", "'" . P.Unset . "},ShowTooltip=''}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
+		"group of values not to be cut", "'" . P.Blank . "},ShowTooltip=''}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
 		"order of an empty list", "[] raw 1 counts {}" . P.Ended . " +toml.file_read read(C:\meta.toml,UTF-8)",
 		"order of another block", "[] raw 1 counts {}" . P.Ended . " +toml.file_read read(C:\meta.toml,UTF-8)",
 		"order of none", "[] raw 1 counts {}" . P.Ended . " +toml.file_read read(C:\meta.toml,UTF-8)",
