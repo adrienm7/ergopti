@@ -15,6 +15,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const {
+	childFile,
+	childInclude,
+	forgetChildren,
+	tellChildren
+} = require('../../mutation/ahk-child.cjs');
 const { judging, openMutants, readSteps, refusedLine } = require('../../mutation/ahk-batch.cjs');
 const {
 	instrument,
@@ -122,6 +128,36 @@ function checkCoverage() {
 	);
 	checkKeptCoverage();
 	checkLogs();
+	checkChildren();
+}
+
+/**
+ * What a child script is told never passes by a call its fixture can answer itself:
+ * one that answered EnvGet ran without any mutant, and seemed to enter nothing.
+ */
+function checkChildren() {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-child-'));
+	try {
+		const include = childInclude(root);
+		const source = 'F() {\n\treturn 1\n}\n';
+		const reporting = instrument(source, listFunctions(source), [1], include);
+		const woven = weave(source, listMutants(source, 'ahk'), include);
+		assert.ok(woven.woven.length > 0);
+		for (const text of [reporting, woven.text]) {
+			assert.ok(text.includes(`\n${include}\n`));
+			assert.doesNotMatch(text, /EnvGet|ProcessExist/);
+		}
+		assert.match(reporting, /if Append\.IsBuiltIn/, 'a replaced writer is not called');
+		tellChildren(root, 'Z:\\logs\\a`b.txt');
+		assert.equal(
+			fs.readFileSync(childFile(root), 'utf8'),
+			'class MutationTold {\n\tstatic Mutant := 0, Log := "Z:\\logs\\a``b.txt"\n}\n'
+		);
+		forgetChildren(root);
+		assert.ok(!fs.existsSync(childFile(root)), 'the source no longer includes it');
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
 }
 
 /** Coverage kept from an earlier run counts only for the very tests it was measured with. */
