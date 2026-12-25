@@ -155,7 +155,6 @@ end
 --- @param value string The setting just applied.
 local function offer_missing_local_model(ctx, system, value)
 	local current = selection_current(ctx, system, value)
-	if not current() then return end
 	local model = local_model_of(value)
 	if model == nil or not current() then return end
 	local Ollama = require("ai.engine.api.ollama")
@@ -193,7 +192,7 @@ local function apply(ctx, key, value, setter)
 		key = key, value = value, runtime_fn = setter, publish_setting = false,
 	}) == true
 	if not committed then Logger.warn(LOG, "Agent setting '%s' was not applied.", key)
-	elseif key == "llm_agent_system1" or key == "llm_agent_system2" then
+	else
 		local epochs = _selection_epochs[ctx.state] or {}
 		_selection_epochs[ctx.state] = epochs
 		epochs[key] = (epochs[key] or 0) + 1
@@ -209,10 +208,8 @@ local function set_mode(ctx, id)
 	local Runner = require("ai.engine.agent.runner")
 	if id == "auto" and not Runner.is_configured(ctx.state.llm_agent_system1) then
 		Logger.info(LOG, "Automatic mode refused from the menu: System 1 is not chosen.")
-		local ok_tooltip, tooltip = pcall(require, "core.ui.ui.tooltip")
-		if ok_tooltip and type(tooltip.show) == "function" then
-			pcall(tooltip.show, i18n.get("llm.agent.no_system1"), true, true)
-		end
+		-- The notice is best effort: the refusal holds whether or not it shows
+		pcall(function() require("core.ui.ui.tooltip").show(i18n.get("llm.agent.no_system1"), true, true) end)
 		return false
 	end
 	return apply(ctx, "llm_agent_mode", id, "set_llm_agent_mode")
@@ -371,10 +368,8 @@ end
 --- @return table rows
 local function disabled_apps_rows(ctx)
 	local apps = type(ctx.state.llm_agent_disabled_apps) == "table" and ctx.state.llm_agent_disabled_apps or {}
+	-- M.build already refused a malformed declaration
 	local definition = ManifestMenu.get_array("agent_excluded_apps_frame")
-	if type(definition) ~= "table" or #definition ~= 1
-		or type(definition[1]) ~= "table" or type(definition[1].i18n) ~= "string"
-		or definition[1].i18n == "" then return nil end
 	local label = i18n.get(definition[1].i18n):gsub("{1}", function() return tostring(#apps) end)
 	local frame = ManifestMenu.template_rows("agent_excluded_apps_frame", {}, {}, {
 		agent_disabled_apps = AppPickerLib.build_menu(apps, function(new_list)
@@ -471,7 +466,6 @@ function M.build(ctx)
 	})
 	if not submenu or refused_frame then return nil end
 	local children = ManifestMenu.native_child_rows(submenu)
-	if not children then return nil end
 	local frame = ManifestMenu.template_rows("agent_panel_frame", {}, {}, { agent_panel = children })
 	if not frame or #frame ~= 1 or type(frame[1].items) ~= "table" then return nil end
 	-- Preserve the existing public finished-submenu shape and its native callback identities.
