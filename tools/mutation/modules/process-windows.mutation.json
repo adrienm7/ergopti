@@ -1,0 +1,14 @@
+{
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/core/process/**/*.ahk"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/core/process/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/platform/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/shortcuts/engine/test_program_providers.ahk"
+			]
+		}
+	]
+}

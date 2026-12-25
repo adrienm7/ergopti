@@ -986,6 +986,10 @@ _LLM_Deps_State := "ready"
 #Include unit/platform/system/test_filesystem_native_write.ahk
 #Include unit/platform/system/test_filesystem_nul_paths.ahk
 #Include unit/core/process/test_lifecycle_app_events.ahk
+#Include unit/core/process/test_lifecycle_focus.ahk
+#Include unit/core/process/test_lifecycle_handles.ahk
+#Include unit/core/process/test_system_programs_open.ahk
+#Include unit/core/process/test_program_inventory.ahk
 #Include unit/core/logger/test_native_write.ahk
 #Include unit/metrics/engine/journal/test_sql_native_write.ahk
 #Include unit/metrics/engine/journal/test_sql_write_compensation.ahk
