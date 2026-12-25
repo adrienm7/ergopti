@@ -35,6 +35,6 @@ _NfpStep_Steps() {
 	; The published file is reopened: another one in its place is no success.
 	for Step in ["open2", "raise open2", "no answer reader", "snapshot reader", "another volume", "another index_high", "another index_low", "another size"]
 		Expected.Push(Step, _NfpStep_Line("0,0", 100000, Reopened))
-	AssertChildReport(Expected, TestReportOfChild("core\fs\new_file_publication_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\fs\new_file_publication_body.ahk"))
 }
 Test("new file publication: a step Windows refuses publishes nothing and leaves nothing (new-file-refusals)", _NfpStep_Steps)

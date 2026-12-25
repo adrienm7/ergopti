@@ -30,7 +30,7 @@ class CowStep {
 	static Line(Answer, Calls, Log := "") => Answer . " |" . Calls . " |" . Log
 }
 _CowSt_Expect(Expected) {
-	Report := TestReportOfChild("core\fs\copy_on_write_body.ahk")
+	Report := TestReportOfChild("fixtures\core\fs\copy_on_write_body.ahk")
 	loop Expected.Length // 2
 		AssertEqual(Expected[2 * A_Index], Report.Get(Expected[2 * A_Index - 1], "(no such line)"), Expected[2 * A_Index - 1])
 }

@@ -284,6 +284,6 @@ _HandoffStory_All() {
 	Expected.Push(_HandoffStory_Deferred()*)
 	Expected.Push(_HandoffStory_Cancelled()*)
 	Expected.Push(_HandoffStory_Others()*)
-	AssertChildReport(Expected, TestReportOfChild("core\lifecycle\terminal_handoff_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\lifecycle\terminal_handoff_body.ahk"))
 }
 Test("reload hand-off: each step that fails leaves one owner and tells it (reload-handoff-stories)", _HandoffStory_All)

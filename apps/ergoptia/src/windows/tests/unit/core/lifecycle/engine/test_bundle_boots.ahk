@@ -53,7 +53,7 @@ _BundleBoot_Boots() {
 
 _BundleBoot_In(Folder) {
 	Expected := _BundleBoot_Boots()
-	AssertChildReport(Expected, TestReportOfChild("core\lifecycle\bundle_boot_body.ahk", '"' . Folder . '"'))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\lifecycle\bundle_boot_body.ahk", '"' . Folder . '"'))
 }
 _BundleBoot_All() => CoreScratchFolder(_BundleBoot_In)
 Test("bundle: a build installs its files once, repairs them, and ends its boot when it cannot (bundle-boots)", _BundleBoot_All)

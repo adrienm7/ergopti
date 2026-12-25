@@ -98,7 +98,7 @@ Story.One("take from this name", () => Take(A_ScriptFullPath, "12")), Story.One(
 Identifiers.App.EXE := A_ScriptName, LEGACY_EXE_NAME := "Old.exe", Old := A_ScriptDir . "\Old.exe"
 Story.Each("take", () => Take(Old, "12")), Story.One("take, still running", () => Take(Old, "12"), Map("wait1", 0x102)), Story.One("take another folder", () => Take("C:\Old.exe", "12"))
 for Pid in ["", "0", "x", "12345678901", "1234567890"]
-	Story.One("take process " . Pid, () => Take(Old, Pid))
+	Story.One("take process " . Pid, Take.Bind(Old, Pid))
 Poll(Before) {
 	global _LegacyRenameRetireAttempts := Before
 	_LegacyRenameRetirePoll("C:\Old.exe")

@@ -98,6 +98,6 @@ _HandoffStep_All() {
 	Before := " | GetCurrentProcess():p OpenProcessToken(p-1,u8,p&0):i GetTokenInformation(p#1,i1,p0,u0,u&0):i"
 	Expected.Push("no size", "OSError (5) at size token user" . Before . S.Token, "nobody", "OSError (5) at format token SID" . Before . " GetTokenInformation(p#1,i1,p[24],u24,u&24):i" . S.Token,
 		"least size", StrReplace(StrReplace(S.Whole(), "p[24],u24", "p[8],u8"), "u&24", "u&8"))
-	AssertChildReport(Expected, TestReportOfChild("core\fs\private_handoff_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\fs\private_handoff_body.ahk"))
 }
 Test("private handoff: every refused step deletes, closes and gives back what it had (private-handoff-steps)", _HandoffStep_All)

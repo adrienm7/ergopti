@@ -111,23 +111,25 @@ Clear(), TimerAfter(1, Throwing), FakeTimers.Last()(), Told("callback raised", (
 Handle := Armed(), Told("cancel", () => TimerCancel(Handle)), Told("cancel again", () => TimerCancel(Handle)), Told("cancel nothing", () => TimerCancel(0)), Told("cancel an empty handle", () => TimerCancel(Map()))
 Handle := Armed(, "1"), Told("cancel refused", () => TimerCancel(Handle)), Handle := Asleep("asleep, cancel refused"), FakeTimers.Reset("2"), Told("second cancel refused", () => TimerCancel(Handle))
 ; The owner changes while Windows cancels.
+Turned(Handle, Name) => (Fn) => Handle[Name] := 99
 for Name in ["Fn", "RequeuedFn", "ArmEpoch"]
-	Handle := Armed(), Told("cancel while its " . Name . " changes", () => TimerCancel(Handle, (Fn) => Handle[Name] := 99))
+	Handle := Armed(), Told("cancel while its " . Name . " changes", TimerCancel.Bind(Handle, Turned(Handle, Name)))
 Clear(), _TIMER_ADAPTER_REGISTRY[0] := Map(), Told("cancel without a number", () => TimerCancel(Map("Id", 0, "Fn", Work))), Clear(), _TIMER_ADAPTER_REGISTRY[7] := Map(), Told("cancel beside another", () => TimerCancel(Map("Id", 7, "Fn", Work)))
 Clear(), TimerAfter(1, Work), TimerEvery(1, Work), FakeTimers.Reset(), Told("cancel all", TimerCancelAll), Clear(), TimerAfter(1, Work), TimerEvery(1, Work), FakeTimers.Reset("1"), Told("cancel all but one", TimerCancelAll)
 
 for Value in [250, -250, 0, 0.4, "x", 4294967296]
-	Clear(), Told("one shot " . Value, () => TimerArmOneShotMs(Work, Value))
+	Clear(), Told("one shot " . Value, TimerArmOneShotMs.Bind(Work, Value))
 FakeTimers.Reset("1"), Told("one shot refused", () => TimerArmOneShotMs(Work, 5)), Clear(), Told("one shot of nothing", () => TimerArmOneShotMs(0, 5))
 Told("next moment", () => TimerArmNextTick(Work)), Clear(), Told("next moment cancelled", () => TimerCancelNextTick(Work)), Told("next moment of nothing", () => TimerArmNextTick(0)), Told("next moment of nothing cancelled", () => TimerCancelNextTick(0))
 for Value in [5, -5, 0, 4294967295, 1.5, "x", 4294967296]
-	Clear(), Told("callback every " . Value, () => TimerSetCallback(Work, Value))
+	Clear(), Told("callback every " . Value, TimerSetCallback.Bind(Work, Value))
 Clear(), Told("callback of nothing", () => TimerSetCallback(0, 5))
 for Name, Owner in Map("models", _LocalServerModelsTimerNativeAdapter, "servers", _LocalServersTimerNativeAdapter)
 	for Value in [0, -40, 40, "x", -4294967296]
-		Clear(), Told(Name . " " . Value, () => Owner.Prototype._NativeTimer(Work, Value))
+		Clear(), Told(Name . " " . Value, ObjBindMethod(Owner.Prototype, "_NativeTimer", Work, Value))
+Delayed(Value) => "<" . TimerDelayMsFromSeconds(Value) . ">"
 for Value in ["x", 1.5, 1e306, -1e306]
-	Clear(), Told("seconds " . Value, () => "<" . TimerDelayMsFromSeconds(Value) . ">")
+	Clear(), Told("seconds " . Value, Delayed.Bind(Value))
 Text := ""
 for Name, Port in ADAPTER_TIMER_SCHEDULER
 	Text .= " " . Name . "=" . Port.Name

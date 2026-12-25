@@ -122,6 +122,6 @@ _HeldStep_Texts() {
 
 _HeldStep_All() {
 	Expected := _HeldStep_Copies(), Expected.Push(_HeldStep_Texts()*)
-	AssertChildReport(Expected, TestReportOfChild("core\fs\held_publication_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\fs\held_publication_body.ahk"))
 }
 Test("held publications: every refused step deletes the stage, closes its handles and says why (held-publication-steps)", _HeldStep_All)

@@ -192,6 +192,6 @@ _TipWindow_All() {
 	Expected.Push(_TipWindow_Target()*)
 	Expected.Push(_TipWindow_Redrawn()*)
 	Expected.Push(_TipWindow_Pool()*)
-	AssertChildReport(Expected, TestReportOfChild("core\ui\tooltip_windows_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\ui\tooltip_windows_body.ahk"))
 }
 Test("tooltip windows: every refused call gives back what it drew with, and says so (tooltip-window-steps)", _TipWindow_All)

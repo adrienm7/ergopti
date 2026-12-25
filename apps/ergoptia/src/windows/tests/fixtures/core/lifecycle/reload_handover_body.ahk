@@ -86,7 +86,7 @@ Take(Text) {
 Name := "Local\AppKeysReleased-12-34"
 Story.One("take", () => Take("12|34|" . Name)), Story.One("take nothing", () => Take("")), Story.One("take a longest offer", () => Take("1234567890|1234567890123456789|" . Name))
 for Text in ["x", "0|34|" . Name, "12|0|" . Name, "12345678901|34|" . Name, "12|34|Local\OtherReleased-12-34", "12|34|local\AppKeysReleased-12-34", "12|34|x" . Name, "12|34|" . Name . "x", "12|34|Local\AppKeysReleased--34"]
-	Story.One("take " . A_Index . " unfit", () => Take(Text))
+	Story.One("take " . A_Index . " unfit", Take.Bind(Text))
 Prepare() => (ReloadHandoverPrepared.Offer := Map("pid", 12, "hwnd", 34, "event", Name), ReloadHandoverPrepared.Files := [])
 Keep(Work, Offered := true) => (Prepare(), Offered ? 0 : ReloadHandoverPrepared.Offer := 0, Work(), ReloadHandoverPrepared.Files.Length)
 Files := () => ReloadHandover_KeepFiles("C:\cfg\", "D:\logs")

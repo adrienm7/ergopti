@@ -47,7 +47,7 @@ _BootBlock_Boots() {
 	]
 }
 
-_BootBlock_Case(Words, Left, Calls) => AssertChildReport(["left", Left, "calls", Calls], TestReportOfChild("core\lifecycle\boot_body.ahk", '"' . Words . '"'))
+_BootBlock_Case(Words, Left, Calls) => AssertChildReport(["left", Left, "calls", Calls], TestReportOfChild("fixtures\core\lifecycle\boot_body.ahk", '"' . Words . '"'))
 _BootBlock_All() {
 	for Row in _BootBlock_Boots()
 		_BootBlock_Case(Row*)

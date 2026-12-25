@@ -110,6 +110,6 @@ _FormerName_Next() {
 _FormerName_All() {
 	Expected := _FormerName_Moves()
 	Expected.Push(_FormerName_Next()*)
-	AssertChildReport(Expected, TestReportOfChild("core\lifecycle\former_name_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\lifecycle\former_name_body.ahk"))
 }
 Test("former name: each step that fails stops the move and leaves this copy running (former-name-moves)", _FormerName_All)

@@ -235,6 +235,6 @@ _ReadStep_All() {
 	Expected.Push(_ReadStep_Bytes()*)
 	Expected.Push(_ReadStep_Publish()*)
 	Expected.Push(_ReadStep_Span()*)
-	AssertChildReport(Expected, TestReportOfChild("core\fs\file_reads_body.ahk"))
+	AssertChildReport(Expected, TestReportOfChild("fixtures\core\fs\file_reads_body.ahk"))
 }
 Test("file reads: every refused call and unmet condition is answered and closed (file-reads-steps)", _ReadStep_All)

@@ -83,8 +83,9 @@ for Step in ["host1", "start1", "stage1", "stage2", "controller1", "controller-w
 for Names in ["begin begin", "stop begin", "begin stop environment", "begin environment stop controller", "begin environment stop refused", "begin lost", "begin environment refused", "begin stranger", "begin environment controller late", "stop stop", "begin environment controller retire retire"]
 	Story.One(Names, Steps.Bind(Names))
 Story.One("a late controller that does not close", Steps.Bind("begin environment stop controller stop"), Map("close1", Error("busy")))
+Partial(Row) => WebViewBrowserWarmup(Row[1] ? Steps : 0, Row[2] ? Steps : 0, Row[3] ? Steps : 0)
 for Row in [[0, 1, 1], [1, 0, 1], [1, 1, 0]]
-	Story.One("factory " . A_Index . " missing", () => WebViewBrowserWarmup(Row[1] ? Steps : 0, Row[2] ? Steps : 0, Row[3] ? Steps : 0))
+	Story.One("factory " . A_Index . " missing", Partial.Bind(Row))
 
 ; The environment every page shares.
 Shared(Env := 0, Creating := false, Promised := 0) {

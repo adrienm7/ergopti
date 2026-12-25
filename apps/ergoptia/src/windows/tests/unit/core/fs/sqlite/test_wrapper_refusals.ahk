@@ -16,7 +16,7 @@ _SqlRef_Line(Answer, Calls := "", Left := "", Log := "", Naps := 0) {
 	return Answer . " |" . Calls . " | left=" . Left . " faults= naps=" . Naps . " |" . (Log == "" ? "" : " E[sqlite3] " . Log)
 }
 _SqlRef_Expect(Rows) {
-	Report := TestReportOfChild("core\fs\sqlite_refusals_body.ahk")
+	Report := TestReportOfChild("fixtures\core\fs\sqlite_refusals_body.ahk")
 	for Row in Rows {
 		Label := Row.RemoveAt(1)
 		AssertEqual(_SqlRef_Line(Row*), Report.Get(Label, "(no such line)"), Label)

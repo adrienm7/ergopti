@@ -92,7 +92,7 @@ Profile(Names) {
 }
 Story.Each("profile", () => Profile("new watch retire exited tick"), , "^guid1$")
 for Names in ["bad", "new new", "new watch watch", "new nobody", "new watch other retire", "new watch exited retire tick", "new watch exited retire retire", "new confirm tick", "new abandon abandon", "new watch abandon exited tick", "new watch exited abandon tick", "new retire watch", "new link confirm tick tick tick tick tick", "retire confirm"]
-	Story.One("profile " . Names, () => Profile(Names))
+	Story.One("profile " . Names, Profile.Bind(Names))
 Story.One("profile with a stale receipt", () => Profile("new confirm tick tick"), Map("read1", "other")), Story.One("profile without an identity", () => Profile("new"), Map("guid1", 5))
 
 ; The receipts left by an earlier run; only a complete name is one of ours.
