@@ -124,10 +124,6 @@ local _failure_revision = 0
 -- must never be reused as installed.
 local _runtime_broken = nil
 
--- Repair authority. install_for_selection() grants it for a broken runtime or
--- the repair button; the next check consumes it, like the install grant.
-local _repair_granted = false
-
 -- Callbacks registered while the script is running. Fired all at once when
 -- the script exits so concurrent callers (startup probe + user click) each
 -- get their on_complete called without launching a second bash process.
@@ -144,6 +140,9 @@ local _task_running = false
 -- selects the MLX backend; the next check consumes it. Boot, an AI enable with
 -- another backend, a model check or an update therefore never run the script.
 local _install_granted = false
+-- What the granted selection asks for: a broken runtime or the repair button
+-- rebuilds. It is written with each grant and only read under one.
+local _repair_granted = nil
 
 -- GC root for the live bootstrap hs.task. The handle below is a FUNCTION-local, so
 -- it goes out of scope as soon as the spawning function returns while the
@@ -237,7 +236,7 @@ function M.import_probe()
 	local probe = type(source) == "string" and source:match('\nMLX_IMPORT_PROBE="([^"]+)"') or nil
 	-- The menu embeds it in a single-quoted shell argument: modules, dots,
 	-- spaces and semicolons only.
-	assert(probe and probe:match("^import [%w_%.; ]+$") and not probe:find("'", 1, true),
+	assert(probe and probe:match("^import [%w_%.; ]+$"),
 		"mlx_deps_checker.import_probe: ensure-mlx-deps.sh declares no usable MLX_IMPORT_PROBE")
 	_import_probe = probe
 	return probe
@@ -547,7 +546,7 @@ local function make_streaming_handler(is_current, record_output, on_real_sync)
 		if not is_current() then return false end
 		-- The completion receives only what this callback did not take: the
 		-- failure's cause must be kept here or it is gone.
-		if type(record_output) == "function" then record_output(stdout_chunk, stderr_chunk) end
+		record_output(stdout_chunk, stderr_chunk)
 		stdout_chunk, stderr_chunk = frame_output(stdout_chunk, stderr_chunk, terminal)
 		-- Forward stderr (uv's verbose output) so the live log AND the
 		-- progress UI's detail line both reflect real-time progress.
@@ -721,7 +720,6 @@ end
 local function settle_outcome(token, outcome, is_current)
 	-- An invalidated runtime withdrew the verdict: its callers wait for the rebuild.
 	if outcome ~= nil and fire_pending_callbacks(outcome, is_current) ~= true then return false end
-	_terminal_outcome = nil
 	return _pause_controller.complete(token)
 end
 
@@ -760,7 +758,6 @@ end
 
 replay_committed_intent = function(token, _epoch)
 	local intent = _resume_intent
-	if type(intent) ~= "table" then return _pause_controller.complete(token) end
 	if intent.kind == "initial" then return schedule_initial_for_token(token) end
 	if intent.kind == "task" then return M.check_and_install_deps(nil, token) end
 	return schedule_hide_for_token(token, intent.session)
@@ -841,10 +838,8 @@ function M.check_and_install_deps(on_complete, replay_token)
 	-- Every call consumes the selection's grant, whatever path it takes: one
 	-- left behind by a selection that found the runtime ready would let a
 	-- later plain check install without any selection.
-	local install_granted = _install_granted == true
+	local install_granted = _install_granted
 	_install_granted = false
-	local repair_granted = _repair_granted == true
-	_repair_granted = false
 	if not _pause_controller.is_admitted() then
 		Logger.debug(LOG, "MLX dependency bootstrap rejected by pause admission.")
 		return false
@@ -855,7 +850,6 @@ function M.check_and_install_deps(on_complete, replay_token)
 	if _bootstrap_state == "ready" and not _task_running and not M.runtime_installed() then
 		Logger.info(LOG, "The MLX runtime was removed since it was last ready; checking it again.")
 		_bootstrap_state = "pending"
-		_last_failure_message = nil
 	end
 	-- If already done, fire the callback immediately — no need to re-run.
 	if _bootstrap_state == "ready" then
@@ -906,20 +900,17 @@ function M.check_and_install_deps(on_complete, replay_token)
 			installed = false
 		end
 	end
-	local replaying_install = replay_token ~= nil and type(_resume_intent) == "table"
-		and _resume_intent.kind == "task"
+	local replaying_install = replay_token ~= nil and _resume_intent.kind == "task"
 	local install_allowed = install_granted or replaying_install
 	-- A repair rebuilds even a runtime that still reads as installed: the user
 	-- asked for it, or its import probe failed.
-	local repair = install_allowed and (repair_granted
-		or (replaying_install and _resume_intent.repair == true))
+	local repair = (install_granted and _repair_granted) or (replaying_install and _resume_intent.repair)
 	if repair then installed = false end
 	if installed or not install_allowed then
 		if installed then
 			_bootstrap_state = "ready"
 			_last_failure_message = nil
 			_failure_revision = _failure_revision + 1
-			_last_failure_cause = nil
 			Logger.info(LOG, "MLX runtime already installed (%s); reusing it.", tostring(venv_python))
 		else
 			_bootstrap_state = "missing"
@@ -1022,9 +1013,6 @@ function M.check_and_install_deps(on_complete, replay_token)
 			return settle_stale_intent()
 		end
 		pcall(llm_progress.set_step, i18n.get("mlx.deps_step_bootstrap"))
-		if not _pause_controller.is_current(token, authorization) then
-			return settle_stale_intent()
-		end
 	end
 	Logger.debug(LOG, "Full bash command: %s", bash_cmd)
 	if not _pause_controller.is_current(token, authorization) then
@@ -1041,7 +1029,8 @@ function M.check_and_install_deps(on_complete, replay_token)
 		local native_environment = {
 			{ "PROJECT_ROOT", hs_root },
 			{ "ERGOPTI_NATIVE_ARCH", PythonInterpreter.native_arch() or "" },
-			{ "ERGOPTI_NATIVE_PYTHONS", table.concat(PythonInterpreter.native_candidates(), ":") },
+			-- No interpreter was resolved, so there is no native one to list.
+			{ "ERGOPTI_NATIVE_PYTHONS", "" },
 		}
 		if repair then native_environment[#native_environment + 1] = { "ERGOPTI_MLX_REPAIR", "1" } end
 		if not retire_native_preflight() then
@@ -1166,7 +1155,6 @@ function M.check_and_install_deps(on_complete, replay_token)
 			_terminal_outcome = true
 			local callbacks_delivered = fire_pending_callbacks(true, owner_is_current)
 			if callbacks_delivered == true then
-				_terminal_outcome = nil
 				if hide_committed ~= true then _pause_controller.complete(token) end
 			end
 			return callbacks_delivered
@@ -1208,7 +1196,6 @@ function M.check_and_install_deps(on_complete, replay_token)
 			end
 			_bootstrap_state = "failed"
 			publish_failure_cause(cause)
-			_terminal_outcome = false
 			return settle_outcome(token, false, owner_is_current)
 		end
 	end
@@ -1305,7 +1292,6 @@ function M.check_and_install_deps(on_complete, replay_token)
 		if owns_window() then pcall(llm_progress.set_error, message) end
 		_bootstrap_state = "failed"
 		publish_failure_cause(cause)
-		_terminal_outcome = false
 		-- A caller may pause the script from its own answer: the others stay queued
 		-- and the resume answers them, as after an ordinary failure.
 		settle_outcome(token, false, owner_is_current)
@@ -1507,7 +1493,7 @@ function M.install_for_selection(on_complete, opts)
 	-- A running task already is the selection's bootstrap: joining it needs no
 	-- grant, and a leftover one must not leak to a later non-selection check.
 	_install_granted = not _task_running
-	_repair_granted = repair and not _task_running
+	_repair_granted = repair
 	local stale = _bootstrap_state == "failed" or _bootstrap_state == "missing"
 		or (repair and _bootstrap_state == "ready")
 	if not _task_running and stale then
@@ -1517,12 +1503,7 @@ function M.install_for_selection(on_complete, opts)
 		_last_failure_cause = nil
 		_terminal_outcome = nil
 	end
-	local accepted = M.check_and_install_deps(on_complete)
-	if accepted ~= true then
-		_install_granted = false
-		_repair_granted = false
-	end
-	return accepted
+	return M.check_and_install_deps(on_complete)
 end
 
 --- Resets a definitively-"failed" bootstrap back to "pending" so the tray
@@ -1553,7 +1534,6 @@ function M.reset_bootstrap_state()
 	_last_failure_message = nil
 	_failure_revision = _failure_revision + 1
 	_last_failure_cause   = nil
-	_terminal_outcome     = nil
 	return true
 end
 
