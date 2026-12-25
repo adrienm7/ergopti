@@ -629,7 +629,13 @@ public final class Reglages
 			"− et + changent la largeur, les flèches déplacent. Dictée, emojis, copier, réglages ou un texte au choix : tout peut s’ajouter."
 		);
 		final String even = "even" + mode.key;
-		ui.toggle("Même largeur pour toutes", "Espace prend la place qui reste", even, true, again);
+		ui.toggle(
+			"Même largeur pour toutes",
+			"Emojis et ★ un peu plus petits, Espace prend la place qui reste",
+			even,
+			true,
+			again
+		);
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
 		LinearLayout card = ui.column();

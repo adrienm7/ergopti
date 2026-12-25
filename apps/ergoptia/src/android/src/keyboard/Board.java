@@ -462,35 +462,48 @@ final class Board {
 	private static final float SPACE_LEAST = 1.5f,
 		SAME_MOST = 1.3f;
 
+	/** Emojis and ★ stand out by their drawing and are pressed less: they give a part of their width to the others. */
+	private static final float SMALLER = .8f;
+
+	/** How many keys wide this one is when the row has one width: Space counts for none, it takes what is left. */
+	private static float share(Bottom.Cell c) {
+		return c.id.equals("|") || c.id.equals("space") ? 0 : c.id.equals("emoji") || c.id.equals("star") ? SMALLER : 1;
+	}
+
+	private static int spaces(List<Bottom.Cell> l) {
+		int n = 0;
+		for (Bottom.Cell c : l) if (c.id.equals("space")) n++;
+		return n;
+	}
+
+	private static float shares(List<Bottom.Cell> l) {
+		float n = 0;
+		for (Bottom.Cell c : l) n += share(c);
+		return n;
+	}
+
 	/** Finds the width that suits every part of the last row: a list of cells and the units it fills. */
 	private void even(String row, List<List<Bottom.Cell>> parts, float... widths) {
 		if (!row.startsWith(Bottom.EVEN)) return;
 		same = SAME_MOST;
 		for (int i = 0; i < widths.length; i++) {
-			int others = 0,
-				spaces = 0;
-			for (Bottom.Cell c : parts.get(i))
-				if (c.id.equals("space")) spaces++;
-				else if (!c.id.equals("|")) others++;
-			if (spaces > 0) same = Math.min(same, widths[i] / (others + SPACE_LEAST * spaces));
+			int spaces = spaces(parts.get(i));
+			if (spaces > 0) same = Math.min(same, widths[i] / (shares(parts.get(i)) + SPACE_LEAST * spaces));
 		}
 	}
 
 	private void bottom(List<Bottom.Cell> l, float from, float w) {
 		float sum = 0,
-			x = from;
-		int others = 0,
-			spaces = 0;
-		for (Bottom.Cell c : l) {
-			if (c.id.equals("|")) continue;
-			sum += c.w;
-			if (c.id.equals("space")) spaces++;
-			else others++;
-		}
+			x = from,
+			shares = shares(l);
+		int spaces = spaces(l);
+		for (Bottom.Cell c : l) if (!c.id.equals("|")) sum += c.w;
 		for (Bottom.Cell c : l) {
 			if (c.id.equals("|")) continue;
 			float wide = (c.w * w) / sum;
-			if (same > 0) wide = spaces == 0 ? w / others : c.id.equals("space") ? (w - others * same) / spaces : same;
+			if (same > 0) wide = c.id.equals("space")
+				? (w - shares * same) / spaces
+				: share(c) * (spaces == 0 ? w / shares : same);
 			put(Bottom.kind(c.id), c.text, x, wide).label = c.label;
 			x += wide;
 		}

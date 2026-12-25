@@ -1074,8 +1074,12 @@ public class KeyboardTest {
 		for (Board.Key q : b.keys) {
 			if (q.y < y - .01f) continue;
 			if (q.kind == Board.SPACE) space = Math.min(space, q.w);
-			else if (one == 0) one = q.w;
-			else Assert.assertEquals(shape, one, q.w, .01f);
+			else {
+				// Emojis and ★ are a little narrower than the others.
+				float full = q.kind == Board.EMOJI || q.kind == Board.STAR ? q.w / .8f : q.w;
+				if (one == 0) one = full;
+				else Assert.assertEquals(shape, one, full, .01f);
+			}
 		}
 		Assert.assertTrue(shape + " " + space + " " + one, space > one * 1.4f);
 	}
