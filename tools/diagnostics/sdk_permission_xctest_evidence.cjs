@@ -195,7 +195,7 @@ function sourceReceipt(repository, candidate) {
 	for (const relative of [
 		'.github/workflows/ci-macos.yml',
 		'tools/test/test-macos-swift-launcher-ci.cjs',
-		'tools/test/test-macos-dev-qualification-deferral.cjs'
+		'tools/test/test-macos-native-selectors.cjs'
 	]) {
 		execFileSync('git', ['ls-files', '--error-unmatch', '--', relative], {
 			cwd: repository,

@@ -10,7 +10,10 @@
 local helpers = require("tests.helpers")
 local World = require("tests.support.ai.engine.mlx_inference_world")
 
-local LINE_STOP = { "\n\n", "</", "\"", "- " }
+local LINE_STOP = {
+	"<|eot_id|>", "<|im_end|>", "[/INST]", "PREFIX:", "TAIL:", "\n\n", "===", "</",
+	"Suite finale", "SUITE", "NEXT_WORDS:",
+}
 local CHAT_STOP = { "<|eot_id|>", "<|im_end|>", "[/INST]", "PREFIX:", "TAIL:" }
 
 --- Runs one request on both transports and hands over what the server received.

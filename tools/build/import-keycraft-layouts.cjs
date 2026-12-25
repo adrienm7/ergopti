@@ -51,7 +51,6 @@ const SOURCE = {
 };
 const TYPES = ['rowstag', 'anglemod', 'ortho', 'colstag'];
 const ROW_KEYS = [12, 12, 12, 6];
-const KEYS = 42;
 const EMPTY = ' ';
 // keycraft's escapes for the characters its notation uses (layout.go keyMap).
 const ESCAPES = { '~': EMPTY, _: EMPTY, '~~': '~', __: '_', '##': '#' };
@@ -103,7 +102,6 @@ function readKlf(file) {
 			keys.push(char);
 		}
 	});
-	if (keys.length !== KEYS) throw new Error(`${file}: ${keys.length} keys`);
 	return { type, keys: keys.join(''), credit: comment ? comment.trim().replace(/^#\s*/, '') : '' };
 }
 

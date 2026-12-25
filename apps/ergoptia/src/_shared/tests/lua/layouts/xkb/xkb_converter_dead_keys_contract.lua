@@ -102,6 +102,12 @@ local function describe_conflicts(helpers)
 		helpers.assert_eq((triggers(helpers, spec, 2)), { "fiveeighths", "dead_tilde" })
 	end)
 
+	-- The sign of s1 is itself one of the keysyms a dead key can borrow.
+	helpers.it("never borrows the keysym another dead key sends for its own sign", function()
+		local spec = dead_layout({ "s1", "s2" }, { s1 = "\226\133\157", s2 = "xy" })
+		helpers.assert_eq((triggers(helpers, spec, 2)), { "fiveeighths", "fivesixths" })
+	end)
+
 	helpers.it("sends a hint's keysym for the sign, once", function()
 		local spec = dead_layout({ "acute", "s2" }, { acute = "^", s2 = "^" })
 		local sent, result = triggers(helpers, spec, 2, { hints = { keysym_overrides = { { "^", "dead_hook" } } } })
@@ -144,6 +150,16 @@ local function describe_locale(helpers)
 			"a sequence the layout does not write shadows nothing")
 		helpers.assert_eq(sent_with({ "dead_circumflex e", "fiveeighths e", "dead_tilde e" }),
 			{ "fiveeighths", "fivesixths", "e" }, "a borrowed trigger is final")
+	end)
+
+	-- Without a composition, the sign then the letter are a written sequence too.
+	helpers.it("borrows a trigger when the locale extends the sign typed before a letter", function()
+		local spec = dead_layout({ "s1" }, { s1 = "^" })
+		spec.maps[0][2] = "a"
+		spec.actions[2] = { "e", { "s1", output = "\195\170" } }
+		local sent, result = triggers(helpers, spec, 2, { locale_extended_prefixes = { "dead_circumflex a" } })
+		helpers.assert_eq(sent, { "fiveeighths", "a" })
+		helpers.assert_contains(result.compose_text, '\n<fiveeighths> <a>\t: "^a"\n')
 	end)
 end
 

@@ -146,3 +146,14 @@ test('a statement missing or present twice is refused', (t) => {
 		assert.equal(read(root, SERVER), text);
 	}
 });
+
+test('the traces of every driver of one ledger are read together, and no other file', (t) => {
+	const root = copy(t, {
+		ledger: 'x',
+		'ledger.keys7': 'a\n',
+		'ledger.keys9': 'b\n',
+		'ledger.end': 'done',
+		'other.keys7': 'no\n'
+	});
+	assert.equal(api.readTrace(path.join(root, 'ledger')), 'a\nb\n');
+});

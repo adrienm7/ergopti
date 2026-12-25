@@ -99,9 +99,7 @@
 			"Install prerequisites for The WPM widget and tray readout draw on a real display",
 			"The WPM widget and tray readout draw on a real display",
 			"The preview's category glyphs read at 7:1 on their chips",
-			"What each page raises while loading",
-			"Retain the source-bound linux-e2e-suite qualification",
-			"Retain the contained simultaneous qualification"
+			"What each page raises while loading"
 		],
 		"updater": [
 			"Refuse malformed release pages through existing strict JSON admission",

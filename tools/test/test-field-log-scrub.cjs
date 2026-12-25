@@ -45,20 +45,6 @@ const CASES = [
 	[
 		WINDOWS,
 		'hotstrings/engine/matcher/inputhook.ahk',
-		"OnChar error for char '{1}': {2}.",
-		[CANARY, 'boom'],
-		': boom.'
-	],
-	[
-		WINDOWS,
-		'hotstrings/engine/matcher/inputhook.ahk',
-		"UIA wrap error for char '{1}': {2}.",
-		[CANARY, 'boom'],
-		': boom.'
-	],
-	[
-		WINDOWS,
-		'hotstrings/engine/matcher/inputhook.ahk',
 		"DBG calling TooltipShow: {1} item(s), first='{2}'.",
 		['1', CANARY],
 		'1 item(s)'
@@ -200,6 +186,13 @@ function check(name, body) {
 	checks++;
 	console.log(`PASS ${name}`);
 }
+
+// The driver no longer writes the character, but a machine's older logs still hold it.
+for (const head of ['OnChar error', 'UIA wrap error'])
+	check(`no typed text survives in an older log: ${head}`, () => {
+		const copy = runScrub(`${STAMP} [ERROR] [PrefixWatcher] ${head} for char '${CANARY}': boom.\n`);
+		assert(!copy.includes(CANARY) && copy.includes(': boom.'), copy);
+	});
 
 for (const [driver, file, template, values, kept] of CASES) {
 	check(`no typed text survives: ${template}`, () => {

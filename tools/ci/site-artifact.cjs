@@ -209,7 +209,8 @@ function members(directory) {
 	}
 	visit(root, '');
 	refuse(rows.length > 0, 'empty site artifact.');
-	return rows.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
+	// Member paths are unique, so two rows are never equal.
+	return rows.sort((left, right) => (left.path < right.path ? -1 : 1));
 }
 
 function canonical(value) {
@@ -462,7 +463,7 @@ function main(argv = process.argv.slice(2), env = process.env, cwd = process.cwd
 	const expectedCname = fileHash(sourceCname, { maximumBytes: 4096, capture: true }).content;
 	if (command === 'seal') {
 		const receipt = seal(directory, identity, expectedCname);
-		fs.writeFileSync(file, canonical(receipt), { encoding: 'utf8', flag: 'wx' });
+		fs.writeFileSync(file, canonical(receipt), { flag: 'wx' });
 		console.log('Site artifact sealed: ' + receipt.members.length + ' exact files.');
 	} else {
 		const receipt = readReceipt(file);

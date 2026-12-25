@@ -32,7 +32,9 @@ local function renderer(world)
 			if world.no_group then return nil end
 			return function(rows, options) return { rows = rows, options = options } end
 		end,
-		build = function(key, _, _, builders, ctx, providers)
+		build = function(key, category, _, builders, ctx, providers)
+			world.categories = world.categories or {}
+			world.categories[key] = category
 			if key == "layout_menu" then
 				world.builders, world.ctx, world.providers = builders, ctx, providers
 				return { "root rows" }

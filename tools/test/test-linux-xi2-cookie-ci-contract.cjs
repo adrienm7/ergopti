@@ -567,7 +567,7 @@ for (const [name, role, before, after] of luaJitMutations) {
 	const altered = { ...luaJitSubject, [role]: changed };
 	assert.throws(() => verifyLuaJitEnrollment(altered), undefined, name);
 }
-const unitTail = '      - name: Retain the source-bound linux-unit-suite qualification';
+const unitTail = '      - name: Upload mandatory unit evidence';
 const driverHead = '      - name: Run the driver integration tests';
 const uploadHead = '      - name: Upload mandatory integration evidence';
 const harmlessUnitStep = '      - name: LuaJIT guard harmless adjacent step\n        run: true\n\n';
