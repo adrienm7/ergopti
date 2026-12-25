@@ -611,6 +611,13 @@
 			"reason": "Every line read after the end only leads to stop(), which returns at once on the stopped status."
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/engine/game_keys_focus.lua",
+			"source": "local order = QWERTY_LAYOUTS[layout] * 2 + (spec == layout and 0 or 1)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A variant adds one to the order of its layout: any factor above one keeps each layout before its variant and both before the next layout."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/engine/hyprland_reload_watch.lua",
 			"source": "if type(signature) ~= \"string\" or signature == \"\" or signature:find(\"/\", 1, true) then",
 			"original": "true",
