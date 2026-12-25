@@ -39,6 +39,21 @@ helpers.describe("LLM activation superseded continuations", function()
 		end)
 	end)
 
+	helpers.it("replays nothing for an activation a refused switch off superseded", function()
+		local options = {}
+		with_activation("ollama", { true }, options, function(action, _, calls)
+			helpers.assert_eq(action(), true)
+			options.version_cancel_mode = "false"
+			helpers.assert_eq(action(), false, "the switch off could not join the probe")
+			options.version_cancel_mode = "true"
+			models().pause_requirements = function() return true, true end
+			local owner = calls.pause_owners.llm_activation
+			helpers.assert_eq(owner.pause(), true)
+			helpers.assert_eq(owner.resume(), true)
+			helpers.assert_eq(calls.requirements, 1)
+		end)
+	end)
+
 	helpers.it("keeps the pause refused while the requirement tasks cannot be joined", function()
 		with_activation("ollama", { true }, nil, function(action, _, calls)
 			helpers.assert_eq(action(), true)
