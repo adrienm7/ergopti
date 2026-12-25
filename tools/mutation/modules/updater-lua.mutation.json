@@ -1,0 +1,35 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"packages/services/updater/src/{common,linux}/engine/**/*.lua",
+				"apps/ergoptia/src/linux/updater/ui/**/*.lua"
+			],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/{updater,menu/about}/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/{lifecycle,network}/**/*.lua",
+				"!{ergoptia.linux}/tests/unit/updater/engine/check/test_manager_resolves_complete_standalone.lua",
+				"!{ergoptia.linux}/tests/unit/menu/about/{test_about_menu_uninstall,test_log_level_choices}.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"packages/services/updater/src/common/engine/**/*.lua",
+				"packages/services/updater/src/macos/{engine,adapters}/**/*.lua",
+				"apps/ergoptia/src/macos/updater/ui/**/*.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/{updater,menu/ui/about}/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/{lifecycle,network,ui/dialogs}/**/*.lua"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": ["packages/services/updater/src/common/data/*.js"]
+		}
+	],
+	"equivalents": []
+}

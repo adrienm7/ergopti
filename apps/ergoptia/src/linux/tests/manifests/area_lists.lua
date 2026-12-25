@@ -19,6 +19,7 @@ for _, area in ipairs({
 	require("tests.manifests.menu"),
 	require("tests.manifests.platform"),
 	require("tests.manifests.settings"),
+	require("tests.manifests.updater"),
 }) do
 	for _, module_name in ipairs(area) do MODULES[#MODULES + 1] = module_name end
 end

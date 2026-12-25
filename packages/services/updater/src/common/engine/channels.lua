@@ -76,9 +76,9 @@ local function split_dots(text)
 	end
 end
 
---- Parses a release tag into its X.Y.Z core and prerelease identifiers.
---- Build metadata ("+...") is refused: the workflow never publishes it. Only
---- ASCII blanks are trimmed, as in the JavaScript and AHK ports.
+--- Parses a release tag into its X.Y.Z core and prerelease identifiers. No
+--- rule matches an empty identifier or build metadata ("+..."): a core and a
+--- label are spelled out and a counter is digits only. Only ASCII blanks are trimmed, as in the JavaScript and AHK ports.
 --- @param tag any Release tag, with or without its leading "v".
 --- @return table|nil parsed { core = string, prerelease = table|nil }
 local function parse_tag(tag)
@@ -86,16 +86,11 @@ local function parse_tag(tag)
 	local text = tag:match("^[ \t\r\n]*(.-)[ \t\r\n]*$")
 	local first = text:sub(1, 1)
 	if first == "v" or first == "V" then text = text:sub(2) end
-	if text:find("+", 1, true) then return nil end
 	local dash = text:find("-", 1, true)
 	local core = dash and text:sub(1, dash - 1) or text
 	if not is_core(core) then return nil end
 	if not dash then return { core = core, prerelease = nil } end
-	local parts = split_dots(text:sub(dash + 1))
-	for _, part in ipairs(parts) do
-		if part == "" then return nil end
-	end
-	return { core = core, prerelease = parts }
+	return { core = core, prerelease = split_dots(text:sub(dash + 1)) }
 end
 
 --- Applies one channel's structured tag rule to a parsed tag.
@@ -258,7 +253,7 @@ function M.load(decoded)
 	--- @param id any
 	--- @return table|nil channel { id, rank, label_key, menu_label_key, github_prerelease, sparkle_feed }
 	function R.channel(id)
-		local record = type(id) == "string" and by_id[id] or nil
+		local record = by_id[id]
 		if not record then return nil end
 		return {
 			id = record.id,
@@ -274,7 +269,6 @@ function M.load(decoded)
 	--- @param value any
 	--- @return string|nil id
 	function R.resolve(value)
-		if type(value) ~= "string" then return nil end
 		if by_id[value] then return value end
 		return aliases[value]
 	end
@@ -282,7 +276,7 @@ function M.load(decoded)
 	--- Reports whether a release tag belongs to one channel.
 	--- @return boolean
 	function R.matches(id, tag)
-		local record = type(id) == "string" and by_id[id] or nil
+		local record = by_id[id]
 		return record ~= nil and matches_rule(record.rule, parse_tag(tag))
 	end
 
@@ -301,7 +295,7 @@ function M.load(decoded)
 	--- releases and those of every more stable channel.
 	--- @return boolean
 	function R.visible_in(view_id, tag)
-		local view = type(view_id) == "string" and by_id[view_id] or nil
+		local view = by_id[view_id]
 		if not view then return false end
 		local owner = R.channel_for_tag(tag)
 		return owner ~= nil and by_id[owner].rank <= view.rank
@@ -317,7 +311,7 @@ function M.load(decoded)
 	function R.should_offer(latest, current, selected, installed)
 		if not R.visible_in(selected, latest) then return false end
 		if selected ~= installed then
-			if not (type(installed) == "string" and by_id[installed] ~= nil) then return false end
+			if by_id[installed] == nil then return false end
 			if R.matches(selected, latest) then return true end
 		end
 		return Version.compare_versions(latest, current) > 0
@@ -343,7 +337,7 @@ function M.load(decoded)
 	--- @param id string Channel id.
 	--- @return number|nil index
 	function R.pick_latest(tags, id)
-		if type(tags) ~= "table" or not (type(id) == "string" and by_id[id]) then return nil end
+		if type(tags) ~= "table" then return nil end
 		return pick_highest(tags, function(tag) return R.visible_in(id, tag) end)
 	end
 
@@ -363,7 +357,7 @@ function M.load(decoded)
 	function R.pick_latest_with(tags, id, carries)
 		if type(carries) ~= "function" then error("pick_latest_with needs a carries predicate", 2) end
 		local skipped = {}
-		if type(tags) ~= "table" or not (type(id) == "string" and by_id[id]) then return nil, skipped end
+		if type(tags) ~= "table" then return nil, skipped end
 		local refused = {}
 		while true do
 			local best = pick_highest(tags, function(tag, index)
@@ -396,7 +390,7 @@ function M.load(decoded)
 		if carries ~= nil and type(carries) ~= "function" then
 			error("newer_elsewhere's carries must be a predicate", 2)
 		end
-		if type(releases) ~= "table" or not (type(selected) == "string" and by_id[selected]) then
+		if type(releases) ~= "table" or not by_id[selected] then
 			return found
 		end
 		local tags = {}
