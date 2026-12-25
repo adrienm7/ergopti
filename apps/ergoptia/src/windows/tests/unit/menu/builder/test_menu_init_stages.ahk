@@ -81,6 +81,19 @@ _TMIS_Separators() {
 }
 Test("root stages: separators only between staged rows, in declared order", _TMIS_Separators)
 
+; A row that stages nothing between two separators (the keyboard core status)
+; left both on each side of its place, or one ending the menu.
+_TMIS_EmptyRowBetweenSeparators() {
+	Builders := Map("a", () => TrayMenuStage_Add("a", 1), "b", () => TrayMenuStage_Add("b", 1), "empty", () => 0)
+	Middle := _TMIS_Staged(() => _MI_StageTopLevel([_TMIS_Row("a"), _TMIS_Row("---"), _TMIS_Row("empty"),
+		_TMIS_Row("---"), _TMIS_Row("b")], Builders))
+	AssertEqual("submenu:a|-|submenu:b", _TMIS_Shape(Middle))
+	Last := _TMIS_Staged(() => _MI_StageTopLevel([_TMIS_Row("a"), _TMIS_Row("---"), _TMIS_Row("empty")], Builders))
+	AssertEqual("submenu:a", _TMIS_Shape(Last))
+}
+Test("root stages: a row that stages nothing leaves no separator behind (root-empty-row-separator)",
+	_TMIS_EmptyRowBetweenSeparators)
+
 _TMIS_DisabledAndMissing() {
 	Built := []
 	Builders := Map("off", (*) => Built.Push("off"), "a", _TMIS_Stage.Bind("a"))
