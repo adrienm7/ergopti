@@ -442,6 +442,111 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The ranks were just compared equal and returned, so less-than and less-or-equal agree."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/wrap_preferences.lua",
+			"source": "if not dictionary(shortcuts, shapes) then return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "A nil second value is as false as false to the one caller test."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/wrap_preferences.lua",
+			"source": "if origin.source ~= content then",
+			"original": "origin.source ~= content",
+			"replacement": "true",
+			"reason": "Decoding the very same content again passes the identity checks it compares."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if name ~= \"kind\" and name ~= \"title_key\" and name ~= \"platforms\" then return nil end",
+			"original": "name ~= \"kind\" and name ~= \"title_key\" and name ~= \"platforms\"",
+			"replacement": "false",
+			"reason": "An extra field also raises the field count above three."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if fields ~= 3 then return nil end",
+			"original": "fields ~= 3",
+			"replacement": "false",
+			"reason": "The three fields were each required above and any fourth is refused in the loop."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > 3",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A slot this test lets through leaves a gap the density loop refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > 3",
+			"original": "3",
+			"replacement": "4",
+			"reason": "A slot this test lets through leaves a gap the density loop refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if not source_ok or not owners_live() then return nil end",
+			"original": "not source_ok or not owners_live()",
+			"replacement": "false",
+			"reason": "A raising lookup leaves a text that is no declaration, and liveness is read again."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if not source_ok or not owners_live() then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A raising lookup leaves a text that is no declaration, and liveness is read again."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if not lookup_ok or not owners_live() then return false end",
+			"original": "not lookup_ok or not owners_live()",
+			"replacement": "false",
+			"reason": "A raising lookup leaves a text whose key differs from the captured one."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if not lookup_ok or not owners_live() then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A raising lookup leaves a text whose key differs from the captured one."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current() then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The preparation runs protected and checks the same owners again."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current() then return nil end",
+			"original": "type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current()",
+			"replacement": "false",
+			"reason": "The preparation runs protected and checks the same owners again."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "or not owners_current() then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The preparation runs protected and checks the same owners again."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "local receipts = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "The weak mode only lets the collector free receipts nobody holds."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/wrap_mutation.lua",
+			"source": "local claims = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "The weak mode only lets the collector free claims nobody holds."
 		}
 	]
 }
