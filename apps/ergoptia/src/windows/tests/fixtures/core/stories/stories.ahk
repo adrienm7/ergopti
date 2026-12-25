@@ -13,6 +13,8 @@
 
 class Story {
 	static Trace := "", Mark := 0, Counts := Map(), Order := [], Fault := "", Kind := "", Said := Map()
+	; What takes out of a line the names this run alone gives, for the bodies that need it.
+	static Tidy := (Text) => Text
 
 	static Reset(Said := 0, Fault := "", Kind := "") {
 		this.Trace := "", this.Mark := 0, this.Counts := Map(), this.Order := []
@@ -42,7 +44,7 @@ class Story {
 			Answer := "raised " . Type(Err) . " " . Err.Message
 		if From != "" && !(this.Mark := RegExMatch(this.Trace, " (" . From . ")"))
 			this.Mark := StrLen(this.Trace) + 1
-		FileAppend(Label . ": " . Answer . (A_IsCritical ? " CRITICAL" : "") . " |" . StrReplace(SubStr(this.Trace, this.Mark || 1), "`n", "\n") . "`n", A_Args[1], "UTF-8-RAW")
+		FileAppend(Label . ": " . Answer . (A_IsCritical ? " CRITICAL" : "") . " |" . StrReplace((this.Tidy)(SubStr(this.Trace, this.Mark || 1)), "`n", "\n") . "`n", A_Args[1], "UTF-8-RAW")
 	}
 	; From, a pattern, leaves out the calls before the first one it names.
 	static One(Label, Work, Said := 0, From := "") => (this.Reset(Said), this.Tell(Label, Work, From))
