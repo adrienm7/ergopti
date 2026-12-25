@@ -373,6 +373,8 @@ helpers.describe("LLM scope runtime native acknowledgements", function()
 			if key ~= "llm_enabled" then w.keymap["set_" .. key] = nil end
 		end
 		w.keymap.set_llm_configuration_model = nil
+		-- Outside the scope rows, yet applied in the same unordered traversal
+		w.keymap.set_llm_display_model_name, w.keymap.set_llm_backend_name = nil, nil
 		w.labels = {}
 		helpers.assert_eq(w.runtime.apply({}, {}), false)
 		for _, label in ipairs(w.labels) do
