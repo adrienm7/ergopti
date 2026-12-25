@@ -441,6 +441,27 @@
 			"original": "\"[\\128-\\255]\"",
 			"replacement": "\"\"",
 			"reason": "Treating a title as non-ASCII lowercases it the same and tries markers an ASCII title cannot hold."
+		},
+		{
+			"file": "{metrics}/src/common/system/capture_presence.lua",
+			"source": "local active, exe = false, \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The program name is read only while a capture is active, and the sample that starts one replaces it."
+		},
+		{
+			"file": "{metrics}/src/common/system/capture_presence.lua",
+			"source": "active, exe = false, \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The program name is read only while a capture is active, and the sample that starts one replaces it."
+		},
+		{
+			"file": "{metrics}/src/common/system/network_transitions.lua",
+			"source": "if not transition.accepted then return end",
+			"original": "not transition.accepted",
+			"replacement": "false",
+			"reason": "A refused sample keeps the state and changes nothing, so applying it has no effect."
 		}
 	]
 }

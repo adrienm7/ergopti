@@ -224,6 +224,17 @@ end
 -- ===============================
 -- ===============================
 
+--- The process names counted as a capture, written out: a name emptied in the
+--- list would otherwise still match itself.
+local CAPTURE_PROGRAMS = {
+	linux = { "obs", "zoom", "teams-for-linux", "webex", "discord", "simplescreenrec", "kazam", "peek",
+		"vokoscreenng", "kooha", "gpu-screen-reco", "wf-recorder", "wl-screenrec", "flameshot", "spectacle" },
+	macos = { "com.obsproject.obs-studio", "us.zoom.xos", "com.microsoft.teams", "com.microsoft.teams2",
+		"com.cisco.webexmeetingsapp", "cisco-systems.spark", "com.hnc.discord", "com.loom.desktop",
+		"com.techsmith.camtasia2023", "com.techsmith.camtasia2024", "com.techsmith.camtasia2025",
+		"com.wulkano.kap", "pl.maketheweb.cleanshotx", "net.telestream.screenflow10" },
+}
+
 local function capture_cases()
 	local Capture = require("metrics.engine.system.capture_presence")
 
@@ -233,7 +244,7 @@ local function capture_cases()
 			for _, name in ipairs(Capture.PROGRAMS[os_name]) do
 				helpers.assert_eq(Capture.sample({ "bash", name:upper() }, set), { status = "active", exe = name }, name)
 			end
-			helpers.assert_eq(#Capture.PROGRAMS[os_name] > 10, true)
+			helpers.assert_eq(Capture.PROGRAMS[os_name], CAPTURE_PROGRAMS[os_name])
 		end
 		fails("no capture-program list for plan9", function() Capture.program_set("plan9") end)
 		local set = Capture.program_set("linux")
@@ -305,6 +316,30 @@ local function network_cases()
 		end
 	end)
 
+	helpers.it("(metrics-system) starts a probe again only once it answered and its cadence passed", function()
+		local starts, answer, now = 0, nil, 0
+		local opts = options()
+		opts.reach_ms, opts.now_ms = 10, function() return now end
+		opts.reach = function(done) starts, answer = starts + 1, done end
+		local sampler = Network.new(opts)
+		local function tick_at(at)
+			now = at
+			sampler.tick()
+			return starts
+		end
+		helpers.assert_eq(tick_at(0), 1)
+		helpers.assert_eq(tick_at(20), 1, "still in flight")
+		answer("up")
+		helpers.assert_eq(tick_at(20), 2)
+		answer("up")
+		helpers.assert_eq(tick_at(29), 2, "not before the cadence")
+		helpers.assert_eq(tick_at(30), 3)
+		local errors = {}
+		opts.reach, opts.on_error = function() error("gone", 0) end, function(message) errors[#errors + 1] = message end
+		Network.new(opts).tick()
+		helpers.assert_eq(errors, { "reach probe could not start; the state is kept: gone" })
+	end)
+
 	helpers.it("(metrics-system) reports a row the recorder refused", function()
 		local errors, opts = {}, options()
 		opts.record = function() error("full", 0) end
@@ -321,6 +356,8 @@ local function network_cases()
 				ssid_hash = hash, prev_ssid_hash = before })
 		end
 		helpers.assert_eq(Network.is_wifi_change("meta"), false)
+		helpers.assert_eq(Network.is_wifi_change(5), false)
+		helpers.assert_eq(Network.is_wifi_change(nil), false)
 		helpers.assert_eq(change("connected", "disconnected"), true)
 		helpers.assert_eq(change("disconnected", "connected"), true)
 		helpers.assert_eq(change("connected", "connected", "a", "b"), true)
