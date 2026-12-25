@@ -87,7 +87,7 @@ function M.new(deps)
 		and type(deps.pid) == "number" and type(deps.logger) == "table", "appimage_update: bad dependencies")
 	local fs, Log, tag = deps.fs, deps.logger, deps.tag or "updater.engine.appimage_update"
 	local updater = {}
-	local active -- the one running staging, { cancelled, stage_path, ticker }
+	local active -- the one running staging, { stage_path, ticker }
 
 	local function stop_ticker(run)
 		if run.ticker ~= nil and deps.timer then deps.timer.cancel(run.ticker) end
@@ -137,7 +137,6 @@ function M.new(deps)
 	function updater.cancel()
 		local run = active
 		if not run then return false end
-		run.cancelled = true
 		stop_ticker(run)
 		active = nil -- a late transport answer is ignored, and a new staging may start
 		deps.http.cancel(deps.owner)
@@ -181,8 +180,7 @@ function M.new(deps)
 		end
 		local target, why = updater.refusal(image)
 		if not target then return refuse("the AppImage cannot be replaced: " .. tostring(why)) end
-		local run = { cancelled = false,
-			stage_path = target.directory .. "/" .. M.STAGE_PREFIX .. NativePath.basename(target.path)
+		local run = { stage_path = target.directory .. "/" .. M.STAGE_PREFIX .. NativePath.basename(target.path)
 				.. "." .. string.format("%d", deps.pid) .. M.STAGE_SUFFIX }
 		active = run
 		local function finish(staged, message, stage)
@@ -193,10 +191,9 @@ function M.new(deps)
 			callback(staged, message, stage)
 		end
 		local function alive()
-			return active == run and not run.cancelled
+			return active == run
 		end
 		local function fail(message, stage)
-			if active ~= run then return end
 			finish(nil, message, stage)
 		end
 

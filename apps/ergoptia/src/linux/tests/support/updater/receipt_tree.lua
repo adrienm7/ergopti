@@ -1,4 +1,4 @@
---- tests/support/receipt_tree.lua
+--- tests/support/updater/receipt_tree.lua
 
 --- ==============================================================================
 --- MODULE: Receipt Tree Fixture

@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local Receipt = helpers.load_module("updater.engine.ownership_receipt")
 local Crypto = require("core.crypto.crypto")
 local uv = require("luv")
-local Tree = require("tests.support.receipt_tree")
+local Tree = require("tests.support.updater.receipt_tree")
 
 local SCHEMA_TEXT, write, mkdirs = Tree.SCHEMA_TEXT, Tree.write, Tree.mkdirs
 

@@ -9,6 +9,7 @@
 return {
 	"tests.unit.updater.engine.vectors.test_registry_admission",
 	"tests.unit.updater.engine.check.test_check_wording",
+	"tests.unit.updater.engine.install.test_appimage_update_edges",
 	"tests.unit.updater.engine.install.test_boot_ready_token",
 	"tests.unit.updater.engine.install.test_budgets",
 	"tests.unit.updater.engine.install.test_ownership_metadata",
