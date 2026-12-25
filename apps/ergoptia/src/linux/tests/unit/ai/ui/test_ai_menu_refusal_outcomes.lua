@@ -92,6 +92,25 @@ helpers.describe("AI submenu (linux): a part that is missing", function()
 		end)
 	end)
 
+	helpers.it("names the absent-engine list when one of its rows cannot be drawn", function()
+		local Logger = require("core.logger.engine.shim")
+		local warn, named = Logger.warn, {}
+		Logger.warn = function(_, text, ...) named[#named + 1] = string.format(text, ...) end
+		local ok, failure = xpcall(function()
+			renderer_with("template_rows", function(real)
+				return function(asked, ...)
+					if asked == "linux_llm_absent_rows" then return { {} } end
+					return real(asked, ...)
+				end
+			end, function()
+				with_menu({ ctx_without = { "llm" } }, function(w) w.menu.build(w.ctx) end)
+			end)
+		end, debug.traceback)
+		Logger.warn = warn
+		if not ok then error(failure, 0) end
+		helpers.assert_contains(table.concat(named, "\n"), "'linux_llm_absent_rows'")
+	end)
+
 	helpers.it("leaves the trigger group out when its settings cannot load", function()
 		logged(function(lines)
 			unloadable("ai.engine.settings.trigger_settings", function()
