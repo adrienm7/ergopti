@@ -462,6 +462,83 @@
 			"original": "not transition.accepted",
 			"replacement": "false",
 			"reason": "A refused sample keeps the state and changes nothing, so applying it has no effect."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.window, s.x, s.y, s.w, s.h, s.state = nil, nil, nil, 0, 0, \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every first observation after a reset differs by its window and overwrites this state."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.window, s.x, s.y, s.w, s.h, s.state = nil, nil, nil, 0, 0, \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every first observation after a reset differs by its window and overwrites this state."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor = \"\"",
+			"original": "s.monitor = \"\"",
+			"replacement": "do end",
+			"reason": "Every first observation after a reset differs by its window and overwrites this state."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every first observation after a reset differs by its window and overwrites this state."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.pending_type, s.pending_data, s.pending_ticks = \"\", nil, 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A pending kind is compared only with real change kinds, which this value is not."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.pending_type, s.pending_data, s.pending_ticks = \"\", nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is read only after a matching kind, and no kind matches an empty pending type."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The pending monitor pair is read only when it matches the current monitor and the new one, which these values never do, and is rewritten before any count."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The pending monitor pair is read only when it matches the current monitor and the new one, which these values never do, and is rewritten before any count."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_ticks = s.monitor_ticks + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "With a debounce of two polls the second observation reaches the threshold either way."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"original": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"replacement": "do end",
+			"reason": "The stale pair starts at the former monitor, and every observation made from another one rewrites it."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "self.reset()",
+			"original": "self.reset()",
+			"replacement": "do end",
+			"reason": "The first observation finds no window and resets before reading any state."
 		}
 	]
 }

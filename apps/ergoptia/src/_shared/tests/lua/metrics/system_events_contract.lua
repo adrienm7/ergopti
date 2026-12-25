@@ -177,13 +177,68 @@ local function window_cases()
 end
 
 local function monitor_cases()
+	helpers.it("(metrics-system) names the metadata keys each window row carries", function()
+		local _, _, _, Topology = topology()
+		helpers.assert_eq(Topology.KINDS, {
+			window_state_change = { "from_state", "to_state", "x", "y", "w", "h" },
+			window_resize = { "old_w", "old_h", "new_w", "new_h" },
+			window_move = { "from_x", "from_y", "to_x", "to_y" },
+			monitor_focus_change = { "from_monitor", "to_monitor" },
+		})
+	end)
+
+	helpers.it("(metrics-system) carries no pending change into a new baseline", function()
+		for _, restart in ipairs({ function(_, reducer) reducer.reset() end, function(see) see({ window = 2 }) end }) do
+			local see, rows, reducer = topology()
+			local window = 1
+			see()
+			see({ x = 50 })
+			see({ monitor = { id = "B" } })
+			restart(see, reducer)
+			window = 3
+			see({ window = window })
+			see({ window = window, x = 50, monitor = { id = "B" } })
+			helpers.assert_eq(rows, {})
+		end
+		local see, rows, reducer = topology()
+		see()
+		reducer.reset()
+		see({ x = 50 }, 3)
+		helpers.assert_eq(rows, {}, "the same window after a reset is a baseline")
+		see({ x = 100 }, 2)
+		see({ x = 150 })
+		helpers.assert_eq(#rows, 1, "a change just recorded starts the next count from nothing")
+	end)
+
+	helpers.it("(metrics-system) measures from any width but none", function()
+		local see, rows = topology()
+		see({ w = 1 })
+		see({ w = 1, x = 50 }, 2)
+		helpers.assert_eq(#rows, 1)
+		see({ window = 2, w = 0 })
+		see({ window = 2 }, 3)
+		helpers.assert_eq(#rows, 1, "a window seen without a width is read again as new")
+	end)
+
+	helpers.it("(metrics-system) counts each monitor target on its own", function()
+		local see, rows = topology()
+		see()
+		see({ monitor = { id = "B" } })
+		see({ monitor = { id = "C" } })
+		helpers.assert_eq(rows, {})
+		see({ monitor = { id = "C" } })
+		helpers.assert_eq(rows, { { "monitor_focus_change", { app = "App", from_monitor = "A", to_monitor = "C" } } })
+	end)
+
 	helpers.it("(metrics-system) keeps each small drift as the new reference", function()
 		local see, rows = topology()
 		see()
 		for x = 8, 48, 8 do see({ x = x }) end
 		helpers.assert_eq(rows, {})
 	end)
+end
 
+local function focus_cases()
 	helpers.it("(metrics-system) records a monitor change held two polls, from a known monitor", function()
 		local see, rows = topology()
 		local B = { id = "B", width = 1000 }
@@ -384,6 +439,7 @@ function M.register(test_helpers)
 		session_cases()
 		window_cases()
 		monitor_cases()
+		focus_cases()
 		capture_cases()
 		network_cases()
 	end)
