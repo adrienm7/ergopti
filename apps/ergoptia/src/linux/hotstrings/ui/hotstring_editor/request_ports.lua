@@ -18,6 +18,7 @@ local LOG = "bridge.hsEditor"
 --- Builds the handler's ports. The adapters are loaded when a request needs them.
 --- @param host table { push = function(name, payload) -> boolean: calls the page,
 ---   personal_path = function() -> string|nil: the personal hotstrings file,
+---   save_refused = function() -> boolean: whether the page's last save was,
 ---   save_title = function() -> string: the save dialog's title }
 --- @return table ports
 function M.new(host)
@@ -45,11 +46,14 @@ function M.new(host)
 		end,
 		write_store = function(text)
 			local target = store_path()
-			if not target then return false end
-			-- write() truncates in place; this publication replaces the file whole.
-			local FileSystem = require("core.fs.adapters.file_system")
-			local content, status = FileSystem.read_with_status(target)
-			return FileSystem.write_if_unchanged(target, text, { status = status, content = content }) == true
+			if target then
+				-- write() truncates in place; this publication replaces the file whole.
+				local FileSystem = require("core.fs.adapters.file_system")
+				local content, status = FileSystem.read_with_status(target)
+				if status == "ok" and host.save_refused() then text = EditorRequests.keep_drafts(content, text) end
+				return FileSystem.write_if_unchanged(target, text, { status = status, content = content }) == true
+			end
+			return false
 		end,
 	}
 end

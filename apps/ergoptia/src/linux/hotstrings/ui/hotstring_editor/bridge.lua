@@ -868,6 +868,7 @@ function M.on_message(payload, state, context)
 		end,
 		personal_path = function() return personal_path(state) end,
 		save_title = function() return i18n_label("editor.hotstrings.export") end,
+		save_refused = function() return _save_refused end,
 	}), action, data) then return nil end
 
 	if action == "close" then

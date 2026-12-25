@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.hotstrings.ui.test_hotstring_editor_drafts",
 	"tests.unit.hotstrings.adapters.test_user_hotstring_destination_identity",
 	"tests.unit.hotstrings.engine.engine.test_input_reader",
 	"tests.unit.hotstrings.engine.expander.test_output_keys",
