@@ -304,8 +304,7 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 			!nativeDialog &&
 			!DIALOG_WRAPPERS.includes(name) &&
 			call.args.some((a) => a.some((n) => n.value === ':='));
-		const dialog = nativeDialog || DIALOG_WRAPPERS.includes(name);
-		if ((dialog ? definition : ts[call.end + 1]?.value === '{') || defaults) continue;
+		if (definition || defaults) continue;
 		if (nativeDialog) {
 			// Ranges are listed as they open, so the last one around is the innermost.
 			const scope = scopes.findLast((s) => s.start < i && i < s.end);
