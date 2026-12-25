@@ -30,6 +30,314 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The anchored pattern accepts an empty match, so match always returns a string and the fallback is never taken."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local source = debug.getinfo(1, \"S\").source",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The function is only called from its own file, so the caller's source is the same file as its own."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local min_w = tonumber(opts.min_words) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing minimum only raises a positive maximum below it, and no whole maximum above zero is below one."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if max_w > 0 and max_w < min_w then max_w = min_w end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Raising the maximum to a minimum it already equals leaves it unchanged."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local is_rewrite = block:find(\"REWRITE:\", 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if tc == \"\" and nw ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "With both texts empty the fallback fills the correction with the typed tail, which types nothing and is refused further down."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if not full_length or not corrected_length then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both lengths are of texts whose UTF-8 was validated on entry, so neither is ever missing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "while #ops > 0 and ops[1].type == \"ins\" and is_spacing_only(ops[1].t2) do",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One operation that only inserts a blank cannot be returned: the correction and the next words are trimmed."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "while p_len < #c1 and p_len < #c2 and c1[p_len+1] == c2[p_len+1] do",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Past the end of one word the next character is missing, which differs from any character of the longer one and ends equal words together."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if op.type ~= \"ins\" then true_deletes = true_deletes + utils.utf8_len(op.t1) end",
+			"original": "op.type ~= \"ins\"",
+			"replacement": "true",
+			"reason": "An insertion has no typed text and the length of a missing text is zero."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if op.type ~= \"ins\" then true_deletes = true_deletes + utils.utf8_len(op.t1) end",
+			"original": "\"ins\"",
+			"replacement": "\"\"",
+			"reason": "An insertion has no typed text and the length of a missing text is zero."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "return token:match(\"[%w’']\") or token:byte() >= 128",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A token starts with a lead byte or an ASCII byte; 128 is a continuation byte, which no token starts with."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "return token:match(\"[%w’']\") or token:byte() >= 128",
+			"original": "128",
+			"replacement": "129",
+			"reason": "A token starts with a lead byte or an ASCII byte; 128 and 129 are continuation bytes, which no token starts with."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local nw_start_idx = #visual_ops + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The start is only read when no break moves it, and any start past the last operation selects nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "elseif found_word and not (visual_ops[j].t2 or \"\"):match(\"[%w’']\") then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only insertions and blanks follow the anchor, so the text the test reads holds a word character in the same cases."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "elseif found_word and not (visual_ops[j].t2 or \"\"):match(\"[%w’']\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An erased blank follows the anchor only when no word insertion follows it, so both answers select the same next words."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if is_rewrite then nw_start_idx = #visual_ops + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any start past the last operation selects no next words."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "display_nw = display_nw .. (visual_ops[k].t2 or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every operation after the anchor holds corrected text: no input aligns an erased blank there."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "elseif op.type == \"del\" then",
+			"original": "op.type == \"del\"",
+			"replacement": "true",
+			"reason": "Deletion is the only operation left when the earlier branches did not match."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local max = math.min(#s, #tag - 1)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The longer slice is the whole tag, which a text without that tag never ends with."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local s, e = self._pending:find(THINK_CLOSE, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The tag holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "local s, e = self._pending:find(THINK_OPEN, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The tag holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "self._pending = self._pending:sub(e + 1)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The two extra characters kept are the end of the opening tag: the closing tag starts with '<' and cannot begin in them, so they are dropped."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while p_len < #c1 and p_len < #c2 and c1[p_len+1] == c2[p_len+1] do",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Past the end of one word the next character is missing, which differs from any character of the longer one and ends equal words together."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while tail_start > 0 and tail_tokens > 0 do",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A missing token before the first one is no spacing, and a start below zero prices the same tokens as zero."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while last_text > 0 and is_spacing_only(tokens[last_text]) do last_text = last_text - 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A missing token before the first one is not spacing only, so the loop stops at zero in both."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "local unit, starts, places = len1 + 1, {}, {}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The unit only has to exceed the number of tokens that can be kept."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "for i = 0, len1 do starts[i], places[i] = 0, true end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every start of a rewrite is the same number, so adding one to all of them changes no choice."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "or (char:byte() or 0) >= 128",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A character handled here is never empty, so its first byte always exists."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "or (char:byte() or 0) >= 128",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A character starts with a lead byte or an ASCII byte; 128 is a continuation byte."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "or (char:byte() or 0) >= 128",
+			"original": "128",
+			"replacement": "129",
+			"reason": "A character starts with a lead byte or an ASCII byte; 128 and 129 are continuation bytes."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "local first = #chars + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any first index past the last character joins nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while last > 0 and is_spacing_character(chars[last]) do last = last - 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A missing character before the first one is no spacing, so the loop stops at zero in both."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while first <= last and is_padding(chars[first]) do first = first + 1 end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A single padding character the first loop leaves is removed by the second loop."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while last >= first and is_padding(chars[last]) do last = last - 1 end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The two ends can only meet on a character the first loop refused as padding."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "local tokens, current, current_type = {}, {}, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Nothing is collected before the first character, so flushing then does nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "current_type = 0",
+			"original": "current_type = 0",
+			"replacement": "do end",
+			"reason": "Punctuation is flushed as soon as it is read, so nothing is collected when the next class differs."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "current_type = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Punctuation is flushed as soon as it is read, so nothing is collected when the next class differs."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "return (is_spacing_only(token) and 2) or (token:match(\"[%w’']\") and 1) or 3",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The classes become 2, 3 and nil: still three distinct values, and they are only compared for equality."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "return (is_spacing_only(token) and 2) or (token:match(\"[%w’']\") and 1) or 3",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The classes are only compared for equality, and 4 is as distinct as 3."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "while prefix < #c1 and prefix < #c2 and c1[prefix + 1] == c2[prefix + 1] do prefix = prefix + 1 end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Past the end of one word the next character is missing, which differs from any character of the longer one and ends equal words together."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
+			"source": "for j = 0, #c2 do matrix[0][j] = j end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first cell of the row already holds zero from the loop above."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/remote_formats.lua",
+			"source": "if spec.temperature ~= nil then body.temperature = spec.temperature end",
+			"original": "spec.temperature ~= nil",
+			"replacement": "true",
+			"reason": "Assigning a missing temperature leaves the field absent from the body."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "local decoded = key:match(\"^%s*{\") and Json.decode(key) or nil",
+			"original": "\"^%s*{\"",
+			"replacement": "\"\"",
+			"reason": "Text that does not open an object decodes to nothing, a scalar or an array, and none of them holds a named field."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing placeholder makes the whole form refused, so the replacement text is never read."
 		}
 	]
 }
