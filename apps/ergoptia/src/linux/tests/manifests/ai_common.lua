@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.ollama.test_archive_installer_retained_mutation",
 	"tests.unit.ai.engine.ollama.test_archive_installer_admission_mutation",
 	"tests.unit.ai.engine.ollama.test_install_phase_policy_mutation",
 	"tests.unit.ai.engine.ollama.test_install_errors_refusals_mutation",

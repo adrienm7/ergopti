@@ -469,3 +469,147 @@ helpers.describe("archive installer listeners", function()
 		g.calls[6].retire()
 	end)
 end)
+
+
+
+
+
+-- ================================
+-- ================================
+-- ======= 5/ Withdrawals =========
+-- ================================
+-- ================================
+
+helpers.describe("archive installer withdrawals", function()
+	for allowed = 1, 2 do
+		helpers.it("dispatches nothing once the source answered " .. allowed .. " times only", function()
+			local asked = 0
+			local f = world(function(w)
+				w.options.authorized = function()
+					asked = asked + 1
+					return asked <= allowed
+				end
+			end)
+			helpers.assert_eq(f.operation.result.error, "install_source_stale")
+			helpers.assert_eq(f.operation.started, true)
+			helpers.assert_eq(f.operation:is_settled(), true)
+			helpers.assert_eq(#f.calls, 0)
+		end)
+	end
+
+	helpers.it("admits no receipt for a withdrawn source", function()
+		local f = world()
+		f.through(5)
+		f.current = false
+		f.calls[6].deliver()
+		f.calls[6].retire()
+		helpers.assert_eq(f.last_size_asset, nil)
+	end)
+
+	helpers.it("stops asking the source once the transaction ended", function()
+		local asked = 0
+		local f = world(function(w)
+			w.options.authorized = function() asked = asked + 1 return true end
+		end)
+		local authorized = f.calls[1].options.authorized
+		f.calls[1].deliver({ ok = false })
+		f.calls[1].retire()
+		local before = asked
+		helpers.assert_eq(authorized(), false)
+		helpers.assert_eq(asked, before)
+	end)
+
+	helpers.it("keeps its first reason when cancelled after it failed", function()
+		local f = world(function(w) w.cleanup_ok = false end)
+		f.through(5)
+		f.calls[6].deliver({ ok = false })
+		f.calls[6].retire()
+		f.cleanup_ok = true
+		helpers.assert_eq(f.operation:cancel(), true)
+		helpers.assert_eq(f.operation.result.error, "archive_download_failed")
+	end)
+
+	helpers.it("leaves the reservation of the running transaction to it", function()
+		local f = world()
+		helpers.assert_eq(f.start().result.error, "install_owner_busy")
+		helpers.assert_eq(f.start().result.error, "install_owner_busy")
+		f.operation:cancel()
+		f.calls[1].retire()
+	end)
+
+	helpers.it("retires once when the files ask to cancel while retiring", function()
+		local f = world(function(w) w.cleanup_ok = false end)
+		f.through(9)
+		local cleanups = 0
+		f.files.cleanup = function()
+			cleanups = cleanups + 1
+			if cleanups == 1 then f.operation:cancel() end
+			return false
+		end
+		f.operation:cancel()
+		helpers.assert_eq(cleanups, 1)
+	end)
+
+	helpers.it("continues on a receipt delivered after its owner retired", function()
+		local f = world()
+		local first = f.calls[1]
+		first.retired = true
+		first.deliver()
+		helpers.assert_eq(#f.calls, 2)
+		f.operation:cancel()
+		f.calls[2].retire()
+	end)
+
+	helpers.it("keeps the debt of a transfer that answers no owner", function()
+		local f = world(function(w) w.ports.http.get_owned = function() return nil end end)
+		f.through(5)
+		helpers.assert_eq(f.operation.result.error, "install_capability_malformed")
+		helpers.assert_eq(f.operation:is_settled(), false)
+	end)
+
+	helpers.it("runs one pass of the steps when every owner is settled as it is observed", function()
+		local f = fixture()
+		f.cleanup_ok = false
+		local outputs = { "--zero", "GNU tar", "--zstd --no-same-owner --no-same-permissions",
+			"--no-clobber --no-target-directory", "Zstandard CLI" }
+		local dispatched = 0
+		local function answer(done)
+			dispatched = dispatched + 1
+			done({ ok = true, exit_code = 0, status = 200, stdout = outputs[dispatched] or "" })
+			return { started = true, cancel = function() end, is_settled = function() return true end,
+				on_settled = function(_, listener) listener() return true end }
+		end
+		f.ports.process.start = function(_, _, _, done) return answer(done) end
+		f.ports.http.get_owned = function(_, _, _, done) return answer(done) end
+		f.start()
+		helpers.assert_eq(dispatched, 9)
+		-- The end of the steps retires, then the loop retries the refused cleanup once
+		helpers.assert_eq(f.cleanup_count, 2)
+	end)
+
+	helpers.it("stops on one withdrawn answer at a step's retirement", function()
+		local withdraw = false
+		local f = world(function(w)
+			w.options.authorized = function()
+				if not withdraw then return true end
+				withdraw = false
+				return false
+			end
+		end)
+		f.calls[1].deliver()
+		withdraw = true
+		f.calls[1].retire()
+		helpers.assert_eq(f.operation.result.error, "install_source_stale")
+		helpers.assert_eq(#f.calls, 1)
+	end)
+
+	helpers.it("keeps the cancellation as its reason when the cancelling step then refuses", function()
+		local f = world()
+		f.files.publish_command = function()
+			f.operation:cancel()
+			return nil, "no_room"
+		end
+		f.through(8)
+		helpers.assert_eq(f.operation.result.error, "cancelled")
+	end)
+end)

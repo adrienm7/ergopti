@@ -384,6 +384,216 @@
 			"original": "not class",
 			"replacement": "false",
 			"reason": "Both presentation tables hold no entry under a missing class, so the same three absences are returned."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(asset) ~= \"table\" or type(asset.url) ~= \"string\" or type(asset.version) ~= \"string\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The asset is always the installer's own table, so the first test is false either way and a wrong address still fails the comparison below."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(fn) == \"function\" then pcall(fn, ...) end",
+			"original": "type(fn) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a value that is no function inside pcall only returns false, which is discarded."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if settled or not terminal or dispatching or active then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A dispatch is only in flight while its receipt is active, so the active test already refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "artifact_finishing = true",
+			"original": "artifact_finishing = true",
+			"replacement": "do end",
+			"reason": "Artifact finishing only starts from the pump, which refuses reentry, so this guard is never reached twice."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "artifact_finishing = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Artifact finishing only starts from the pump, which refuses reentry, so this guard is never reached twice."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "local registered, ack = pcall(artifact_finish.on_settled, artifact_finish, function() if pump then pump() end end)",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump is assigned before any step can register this listener."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "listeners = {}",
+			"original": "listeners = {}",
+			"replacement": "do end",
+			"reason": "A settled operation tells a later listener at once and retires only once, so the old list is never read again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if retiring then return end",
+			"original": "retiring",
+			"replacement": "false",
+			"reason": "Every path that retires outside the pump ran it already or keeps an active receipt, so retirement is never reentered."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "retiring = true",
+			"original": "retiring = true",
+			"replacement": "do end",
+			"reason": "Every path that retires outside the pump ran it already or keeps an active receipt, so retirement is never reentered."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "retiring = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every path that retires outside the pump ran it already or keeps an active receipt, so retirement is never reentered."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not terminal then finish(\"cancelled\") end",
+			"original": "not terminal",
+			"replacement": "true",
+			"reason": "Finishing a terminal transaction returns at once."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if pump then pump() else retire() end",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump is assigned before the operation is returned, so a caller can only cancel once it exists."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if pump then pump() else retire() end",
+			"original": "retire()",
+			"replacement": "do end",
+			"reason": "The pump is assigned before the operation is returned, so a caller can only cancel once it exists."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(create) ~= \"function\" or type(master) ~= \"table\" or type(master.deadline_ms) ~= \"function\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A factory that is no function fails the protected call below with the same reason."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(brand) ~= \"table\" then artifact_unknown = true; error(\"unknown retained archive allocation\") end",
+			"original": "artifact_unknown = true",
+			"replacement": "do end",
+			"reason": "A dispatch that raised keeps its active receipt for ever, which already stops retirement."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(brand) ~= \"table\" then artifact_unknown = true; error(\"unknown retained archive allocation\") end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A dispatch that raised keeps its active receipt for ever, which already stops retirement."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not subscribed or ack ~= true then artifact_unknown = true; error(\"unknown artifact settlement subscription\") end",
+			"original": "artifact_unknown = true",
+			"replacement": "do end",
+			"reason": "A dispatch that raised keeps its active receipt for ever, which already stops retirement."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not subscribed or ack ~= true then artifact_unknown = true; error(\"unknown artifact settlement subscription\") end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A dispatch that raised keeps its active receipt for ever, which already stops retirement."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if type(brand) ~= \"table\" then artifact_unknown = true; error(\"unknown retained archive allocation\") end",
+			"original": "\"unknown retained archive allocation\"",
+			"replacement": "\"\"",
+			"reason": "The raised text is discarded by the protected call that launched the step."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not subscribed or ack ~= true then artifact_unknown = true; error(\"unknown artifact settlement subscription\") end",
+			"original": "\"unknown artifact settlement subscription\"",
+			"replacement": "\"\"",
+			"reason": "The raised text is discarded by the protected call that launched the step."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "error(\"unknown retained extraction capability\")",
+			"original": "\"unknown retained extraction capability\"",
+			"replacement": "\"\"",
+			"reason": "The raised text is discarded by the protected call that launched the step."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "local subscribed, ack = pcall(artifact.on_artifact_settled, brand, function() if pump then pump() end end)",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump is assigned before any step can register this listener."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "active.native_dispatch = true",
+			"original": "active.native_dispatch = true",
+			"replacement": "do end",
+			"reason": "The feed either answers nothing, which clears the flag, or raises, which keeps the debt whatever the flag says."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "active.native_dispatch = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The feed either answers nothing, which clears the flag, or raises, which keeps the debt whatever the flag says."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "dispatching = true",
+			"original": "dispatching = true",
+			"replacement": "do end",
+			"reason": "Dispatch only runs inside the pump with an active receipt, so both the pump and retirement are already refused without this flag."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "dispatching = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Dispatch only runs inside the pump with an active receipt, so both the pump and retirement are already refused without this flag."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not dispatching then pump() end",
+			"original": "not dispatching",
+			"replacement": "true",
+			"reason": "A pump during a dispatch returns at once."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if pumping or dispatching or settled then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A dispatch is only in flight while the pump runs, so the pumping test already refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if not terminal then",
+			"original": "not terminal",
+			"replacement": "true",
+			"reason": "A terminal transaction is not current, and finishing it again does nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/ollama/archive_installer.lua",
+			"source": "if terminal then retire() break end",
+			"original": "terminal",
+			"replacement": "false",
+			"reason": "A terminal transaction is not current, so the next test retires and leaves the loop the same way."
 		}
 	]
 }
