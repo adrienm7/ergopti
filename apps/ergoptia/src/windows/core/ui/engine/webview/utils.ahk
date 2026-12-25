@@ -418,9 +418,8 @@ class WebViewHost {
 		; larger than the work area at 150 % or 200 % would push the centred
 		; window's title bar off the screen: it is clamped to the primary work area
 		; less the frame and caption.
-		; Dpi: the screen's own density when it is not given.
 		; --------------------------------------------------------------------------
-		_Geometry(Dpi := unset) {
+		_Geometry() {
 				Entry := this._ManifestEntry()
 				W := Entry.Has("width")     && IsNumber(Entry["width"])     ? Entry["width"]     : 600
 				H := Entry.Has("height")    && IsNumber(Entry["height"])    ? Entry["height"]    : 400
@@ -428,11 +427,14 @@ class WebViewHost {
 				MH := Entry.Has("min_height") && IsNumber(Entry["min_height"]) ? Entry["min_height"] : H
 				Maximized := Entry.Has("maximized") && Entry["maximized"] == true
 				MonitorGetWorkArea(MonitorGetPrimary(), &Left, &Top, &Right, &Bottom)
-				Scale := (Dpi ?? A_ScreenDPI) / 96
+				Scale := this._ScreenDpi / 96
 				W := Min(W, Floor((Right - Left - 2 * SysGet(32)) / Scale))
 				H := Min(H, Floor((Bottom - Top - SysGet(4) - 2 * SysGet(33)) / Scale))
 				return {w: W, h: H, min_w: Min(MW, W), min_h: Min(MH, H), maximized: Maximized}
 		}
+
+		; The dots per inch of the screen the Gui scales by.
+		_ScreenDpi => A_ScreenDPI
 
 		/**
 		 * Returns the brandless label of this window's caption. The manifest owns it;

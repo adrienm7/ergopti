@@ -165,7 +165,7 @@ Bare(Opts := Map()) {
 	Host.AppId := "page", Host.Opts := Opts
 	return Host
 }
-Fitted(Opts := Map(), Dpi := 96) => (WebViewHost._LoadManifest(), Bare(Opts), G := Host._Geometry(Dpi), G.w . "x" . G.h . " at least " . G.min_w . "x" . G.min_h . " " . G.maximized . " " . Host._VhostName() . " " . Shown(Try1(() => Host._CaptionLabel())))
+Fitted(Opts := Map(), Dpi := 96) => (WebViewHost._LoadManifest(), Bare(Opts).DefineProp("_ScreenDpi", {value: Dpi}), G := Host._Geometry(), G.w . "x" . G.h . " at least " . G.min_w . "x" . G.min_h . " " . G.maximized . " " . Host._VhostName() . " " . Shown(Try1(() => Host._CaptionLabel())))
 Page(Fields) => Declared('{"apps":{"page":{' . Fields . '}}}')
 Run("window", Fitted), Run("window on a dense screen", () => (Screen.Right := 1000, Screen.Bottom := 800, Fitted(, 192))), Run("window titled", () => Fitted(Map("Title", "mine"))), Run("window on a small screen", () => (Screen.Right := 400, Screen.Bottom := 250, Fitted()))
 for Name, Fields in Map("whole screen", '"maximized":true', "not whole screen", '"maximized":false', "its own name", '"vhost":"mine","title_key":"k"', "no name", '"vhost":"","title_key":""', "words for sizes", '"width":"a","height":"b","min_width":"c","min_height":"d"', "no least size", '"width":300,"height":200', "a least size above", '"width":300,"height":200,"min_width":900,"min_height":901')
