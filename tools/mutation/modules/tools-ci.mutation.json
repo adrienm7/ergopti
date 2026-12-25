@@ -81,6 +81,13 @@
 			"original": "'pipe'",
 			"replacement": "''",
 			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
+		},
+		{
+			"file": "{tools}/ci/package-publication-plan.cjs",
+			"source": "const pkg = pkgText === null ? null : JSON.parse(pkgText);",
+			"original": "pkgText === null",
+			"replacement": "false",
+			"reason": "JSON.parse(null) is null, the same value the guard returns for an absent file."
 		}
 	]
 }

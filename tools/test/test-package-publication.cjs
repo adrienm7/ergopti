@@ -181,6 +181,11 @@ function reader(files) {
 		classifiers: ['A', 'B']
 	});
 	assert.equal(read('[project]\nname = "mine"\n[tool.x]\nname = "other"\n').name, 'mine');
+	const withheld = Plan.planPublication(
+		[{ name: 'zz-held', dir: 'p/zz-held', kind: 'package' }],
+		reader({ 'p/zz-held/pyproject.toml': `[project]\nclassifiers = ["${held}"]\n` })
+	);
+	assert.deepEqual(withheld.pypi, [], 'a project PyPI would refuse is never sent');
 }
 
 /** Two npm packages, one npm knows, and a PyPI one, behind a preloaded registry. */
@@ -257,11 +262,19 @@ function commandLine() {
 				sent.stderr
 			);
 		assert.ok(guide, sent.stderr);
-		assert.ok(fs.existsSync(path.join(repoPaths.REPO_ROOT, guide[1])), 'the notice names a guide');
+		assert.ok(fs.statSync(path.join(repoPaths.REPO_ROOT, guide[1])).isFile(), 'names a guide');
 		assert.equal(
 			fs.readFileSync(output, 'utf8'),
 			`npm=${JSON.stringify([known])}\npypi=${JSON.stringify([python])}\n`
 		);
+
+		// Another gate imports the plan; importing it runs no command.
+		const imported = spawnSync(
+			process.execPath,
+			['-e', `require(${JSON.stringify(require.resolve('../ci/package-publication-plan.cjs'))})`],
+			{ encoding: 'utf8' }
+		);
+		assert.deepEqual([imported.status, imported.stdout, imported.stderr], [0, '', '']);
 
 		for (const [args, env, message] of [
 			[['--github-output'], {}, '--github-output needs GITHUB_OUTPUT'],
