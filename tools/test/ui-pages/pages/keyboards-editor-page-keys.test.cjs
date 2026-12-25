@@ -13,26 +13,14 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { loadPage, openPage } = require('../support/mutation-keyboards-editor-page.cjs');
-
-const SET = {
-	id: 'built_in',
-	name: '',
-	keys: [
-		{
-			code: 'KeyA',
-			tap: 'copy',
-			label: 'Copy',
-			native: false,
-			hold: { kind: 'layer', id: 'nav:one' }
-		}
-	],
-	chords: [{ name: 'ctrl_KeyS', action: 'paste', label: 'Paste' }]
-};
-const USB = { id: 'usb1', name: 'Desk', connected: true, keys: [], chords: [] };
-
-const messages = (page) => page.take();
-const from = (action, rest) => ({ session: 's1', action, ...rest });
+const {
+	SET,
+	USB,
+	from,
+	loadPage,
+	messages,
+	openPage
+} = require('../support/mutation-keyboards-editor-page.cjs');
 
 test('listening is said, heard by the host and left by Escape or a blur', () => {
 	const page = openPage();

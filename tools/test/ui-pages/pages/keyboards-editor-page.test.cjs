@@ -13,27 +13,15 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { loadPage, openPage } = require('../support/mutation-keyboards-editor-page.cjs');
-
-const SET = {
-	id: 'built_in',
-	name: '',
-	keys: [
-		{
-			code: 'KeyA',
-			tap: 'copy',
-			label: 'Copy',
-			native: false,
-			hold: { kind: 'layer', id: 'nav:one' }
-		}
-	],
-	chords: [{ name: 'ctrl_KeyS', action: 'paste', label: 'Paste' }]
-};
-const USB = { id: 'usb1', name: 'Desk', connected: true, keys: [], chords: [] };
-const AWAY = { id: 'usb2', name: '', connected: false, keys: [], chords: [] };
-
-const messages = (page) => page.take();
-const from = (action, rest) => ({ session: 's1', action, ...rest });
+const {
+	AWAY,
+	SET,
+	USB,
+	from,
+	loadPage,
+	messages,
+	openPage
+} = require('../support/mutation-keyboards-editor-page.cjs');
 
 test('the page says it is ready, and posts nothing before the host answers', () => {
 	const page = loadPage();

@@ -177,4 +177,25 @@ function openPage(extra) {
 	return page;
 }
 
-module.exports = { DRAWN, loadPage, openPage, state };
+// What several test files say: three keyboards, the messages posted and the shape of one.
+const SET = {
+	id: 'built_in',
+	name: '',
+	keys: [
+		{
+			code: 'KeyA',
+			tap: 'copy',
+			label: 'Copy',
+			native: false,
+			hold: { kind: 'layer', id: 'nav:one' }
+		}
+	],
+	chords: [{ name: 'ctrl_KeyS', action: 'paste', label: 'Paste' }]
+};
+const USB = { id: 'usb1', name: 'Desk', connected: true, keys: [], chords: [] };
+const AWAY = { id: 'usb2', name: '', connected: false, keys: [], chords: [] };
+
+const messages = (page) => page.take();
+const from = (action, rest) => ({ session: 's1', action, ...rest });
+
+module.exports = { AWAY, DRAWN, SET, USB, from, loadPage, messages, openPage, state };
