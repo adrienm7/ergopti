@@ -1259,4 +1259,47 @@ public class KeyboardTest {
 		Learned.clear(k);
 		Assert.assertEquals(0, new Learned(k).known().size());
 	}
+
+	void dressed(String when) throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		for (String style : Dress.STYLES) {
+			Store.prefs(k).edit().putString("style", style).commit();
+			ShadowLooper.idleMainLooper();
+			v.shift = 0;
+			lay();
+			shot(fr, "style_" + when + "_" + style);
+			for (int kind = 0; kind < 30; kind++) for (boolean on : new boolean[] { true, false })
+				for (int at = 0; at < 5; at++) {
+					Dress d = Dress.of(style, v.colors, kind, at / 4f, on);
+					Assert.assertTrue(
+						style + kind + on + at + " " + Palette.contrast(d.ink, d.fill),
+						Palette.contrast(d.ink, d.fill) >= Palette.SIGN - .1
+					);
+				}
+		}
+		for (String sign : KeyboardView.WORD_SIGNS) {
+			Store.prefs(k)
+				.edit()
+				.putString("style", Dress.STYLES[0])
+				.putString("wordSign", sign)
+				.putString("rowFold", "shift,star,space,back,word,delete,deleteword")
+				.commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "sign_" + when + "_" + sign);
+		}
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void dressedNight() throws Exception {
+		dressed("night");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void dressedDay() throws Exception {
+		dressed("day");
+	}
 }

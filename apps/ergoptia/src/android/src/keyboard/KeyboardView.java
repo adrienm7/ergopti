@@ -131,7 +131,12 @@ final class KeyboardView extends View {
 		LOOK_NAMES = { "En relief", "Plates", "Contour seul", "Lettres sans touche" };
 	static final String[] FONTS = { "sans-serif", "sans-serif-condensed", "serif", "monospace", "casual" },
 		FONT_NAMES = { "Simple", "Étroite", "Avec empattements", "Machine à écrire", "Manuscrite" };
-	private String look;
+	private String look,
+		style = Dress.STYLES[0],
+		wordSign = WORD_SIGNS[0];
+	/** How the keys that remove a word differ from those that remove a letter. */
+	static final String[] WORD_SIGNS = { "under", "double", "edge", "letters" },
+		WORD_SIGN_NAMES = { "« mot » sous le symbole", "Deux symboles", "Flèche jusqu’au bord", "Lettres dans le symbole" };
 	private Typeface face, bold;
 	private boolean capitals, bumps, named, geared;
 	private float round, space, lines, scale, below;
@@ -368,6 +373,8 @@ final class KeyboardView extends View {
 		named = s.getBoolean("barName", true);
 		geared = s.getBoolean("barGear", true);
 		look = s.getString("look", LOOKS[0]);
+		style = s.getString("style", Dress.STYLES[0]);
+		wordSign = s.getString("wordSign", WORD_SIGNS[0]);
 		capitals = s.getBoolean("capitals", false);
 		bumps = s.getBoolean("bumps", false);
 		String font = s.getString("font", FONTS[0]);
@@ -435,8 +442,8 @@ final class KeyboardView extends View {
 	private boolean plain;
 
 	/** The body of a key; `strong` ones keep their color in every look. */
-	private void key(Canvas c, RectF r, int fill, boolean on, boolean strong) {
-		float x = Math.min(round, r.height() / 2);
+	private void key(Canvas c, RectF r, int fill, boolean on, boolean strong, boolean pill) {
+		float x = pill ? r.height() / 2 : Math.min(round, r.height() / 2);
 		if (look.equals("bare") && !on && !strong) return;
 		if (look.equals("outline") && !on && !strong) {
 			p.setStyle(Paint.Style.STROKE);
@@ -478,22 +485,20 @@ final class KeyboardView extends View {
 				(k.kind == Board.SHIFT && shift > 0) ||
 				(k.kind == Board.ALT && alt > 0) ||
 				(isDead && v.substring(1).equals(dead));
-			int fill =
-				k.kind == Board.STAR
-					? colors.accent
-					: k.kind == Board.ENTER
-						? colors.enter
-						: k.kind == Board.CHAR || k.kind == Board.TEXT || k.kind == Board.SPACE
-							? colors.key
-							: colors.special;
-			int ink = k.kind == Board.STAR ? colors.accentInk : k.kind == Board.ENTER ? colors.enterInk : colors.ink;
-			if (on) {
-				fill = colors.ink;
-				ink = colors.back;
-			}
+			boolean letter = k.kind == Board.CHAR || k.kind == Board.TEXT;
+			Dress dress = letter ? null : Dress.of(style, colors, k.kind, (k.x + k.w / 2) / board.width, on);
+			int fill = letter ? (on ? colors.ink : colors.key) : dress.fill,
+				ink = letter ? (on ? colors.back : colors.ink) : dress.ink;
 			if (hit && !still) fill = k.kind == Board.STAR ? Palette.mix(colors.accent, Palette.WHITE, .4f) : colors.pressed;
 			if (k.kind == Board.CHAR && v == null) fill = Palette.clear(fill, 85);
-			key(c, r, on || hit ? fill : see(fill), on || hit, k.kind == Board.STAR || k.kind == Board.ENTER);
+			if (letter || !dress.bare || hit) key(
+				c,
+				r,
+				on || hit ? fill : see(fill),
+				on || hit,
+				k.kind == Board.STAR || k.kind == Board.ENTER,
+				!letter && dress.pill
+			);
 			if (look.equals("bare") || look.equals("outline")) {
 				if (!on && k.kind != Board.STAR && k.kind != Board.ENTER) ink = around;
 			}
@@ -531,16 +536,36 @@ final class KeyboardView extends View {
 				false
 			);
 			else if (k.kind == Board.WORD || k.kind == Board.DELETE_WORD) {
-				Icons.draw(
+				boolean left = k.kind == Board.WORD;
+				float size = Math.min(w, Math.min(r.height() * .5f, 24 * dp));
+				String sign = wordSign.equals("double")
+					? left
+						? Icons.FAR_LEFT
+						: Icons.FAR_RIGHT
+					: wordSign.equals("edge")
+						? left
+							? Icons.TO_START
+							: Icons.TO_END
+						: wordSign.equals("letters")
+							? left
+								? Icons.HOLLOW_BACK
+								: Icons.HOLLOW_DELETE
+							: left
+								? Icons.BACK
+								: Icons.DELETE;
+				// The sign stays level with that of Backspace, whatever is written under or in it.
+				Icons.draw(c, sign, x, y, size, ink, false);
+				if (wordSign.equals("under")) text(
 					c,
-					k.kind == Board.WORD ? Icons.BACK : Icons.DELETE,
+					"mot",
 					x,
-					y - 6 * dp,
-					Math.min(w, 20 * dp),
+					Math.min(r.bottom - 6.5f * dp, y + size * .5f + 5 * dp),
+					11 * dp,
+					w,
 					ink,
 					false
 				);
-				text(c, "mot", x, y + 11 * dp, 12 * dp, w, ink, false);
+				if (wordSign.equals("letters")) text(c, "ab", x + (left ? 1.5f : -1.5f) * dp, y, 11 * dp, w, ink, true);
 			} else Icons.draw(
 				c,
 				icon(k.kind),

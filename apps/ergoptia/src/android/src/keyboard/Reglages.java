@@ -652,6 +652,24 @@ public final class Reglages
 		);
 		ui.into(card);
 		ui.choice(
+			"Couleurs",
+			"Pour toutes les touches qui ne sont pas des lettres",
+			"style",
+			Dress.STYLES,
+			Dress.STYLE_NAMES,
+			Dress.STYLES[0],
+			null
+		);
+		ui.choice(
+			"Effacer un mot",
+			"",
+			"wordSign",
+			KeyboardView.WORD_SIGNS,
+			KeyboardView.WORD_SIGN_NAMES,
+			KeyboardView.WORD_SIGNS[0],
+			null
+		);
+		ui.choice(
 			"Touche AltGr",
 			"Ce qui est dessiné dessus",
 			"third",
