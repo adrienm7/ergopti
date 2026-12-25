@@ -393,7 +393,8 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 	backend_now := _LLM_Engine.Has("backend") ? _LLM_Engine["backend"] : "ollama"
 	if (backend_now = "ollama" and IsSet(LLM_OllamaAllowInference) and !LLM_OllamaAllowInference()) {
 		static _LLM_LastDeferLogTick := 0
-		if TickElapsed(_LLM_LastDeferLogTick) > 5000 {
+		; Wrap-safe tick delta: A_TickCount overflows at ~49.7 days
+		if (((A_TickCount - _LLM_LastDeferLogTick + 0x100000000) & 0xFFFFFFFF) > 5000) {
 			_LLM_LastDeferLogTick := A_TickCount
 			try LoggerInfo("LLM", "Ollama warmup in progress — prediction deferred (retry shortly).")
 		}
