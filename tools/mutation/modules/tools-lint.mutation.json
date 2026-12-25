@@ -79,7 +79,9 @@
 				"{tools.test}/test-product-name-command.cjs",
 				"{tools.test}/test-audit-workflow.cjs",
 				"{tools.test}/test-audit-workflow-reports.cjs",
-				"{tools.test}/test-audit-workflow-worktrees.cjs"
+				"{tools.test}/test-audit-workflow-worktrees.cjs",
+				"{tools.test}/test-accent-gap-census.cjs",
+				"{tools.test}/test-log-vocabulary-census.cjs"
 			]
 		}
 	],
@@ -465,6 +467,34 @@
 		{
 			"file": "{tools}/audit/workflow.cjs",
 			"source": "manifest = JSON.parse(fs.readFileSync(reportFile, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/hotstring-accent-gaps.cjs",
+			"source": "terminator: 'echo',",
+			"original": "'echo'",
+			"replacement": "''",
+			"reason": "the engine only tells the consuming terminator from every other value"
+		},
+		{
+			"file": "{tools}/audit/hotstring-accent-gaps.cjs",
+			"source": "else if ((french.get(typed) ?? 0) >= Math.max(100, Math.floor(count / 5)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing count of 0 or 1 stays far under either threshold"
+		},
+		{
+			"file": "{tools}/audit/hotstring-accent-gaps.cjs",
+			"source": "else if ((english.get(typed) ?? 0) >= ENGLISH_WORD_COUNT)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing count of 0 or 1 stays far under either threshold"
+		},
+		{
+			"file": "{tools}/audit/census-log-vocabulary.cjs",
+			"source": "const vocabulary = JSON.parse(fs.readFileSync(path.join(root, VOCABULARY), 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "JSON.parse reads a buffer as UTF-8"

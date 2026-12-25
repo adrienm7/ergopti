@@ -53,11 +53,13 @@ function driverOf(file) {
 
 /**
  * Builds the census from a scan.
+ * @param {string} [root] The checkout read, this repository by default.
+ * @param {typeof Scan.scanTree} [scanTree] The scanner of its driver sources.
  * @returns {object} The data written to OUTPUT.
  */
-function census(root = ROOT) {
+function census(root = ROOT, scanTree = Scan.scanTree) {
 	const vocabulary = JSON.parse(fs.readFileSync(path.join(root, VOCABULARY), 'utf8'));
-	const { hits, missingFormatters } = Scan.scanTree(root, {
+	const { hits, missingFormatters } = scanTree(root, {
 		generated: new Set(allOutputs()),
 		formatters: vocabulary.evidence_record_formatters
 	});
@@ -101,8 +103,13 @@ function census(root = ROOT) {
 	return out;
 }
 
-function main() {
-	const data = census();
+/**
+ * Prints the census, and rewrites its data file on `--write`.
+ * @param {string[]} [argv] The command line.
+ * @param {{root?: string, scanTree?: typeof Scan.scanTree}} [input] What census() takes.
+ */
+function main(argv = process.argv.slice(2), { root = ROOT, scanTree } = {}) {
+	const data = census(root, scanTree);
 	for (const kind of Scan.KINDS) {
 		const k = data.kinds[kind];
 		console.log(
@@ -111,12 +118,12 @@ function main() {
 				`${k.files} file(s)`
 		);
 	}
-	if (process.argv.includes('--write')) {
-		fs.writeFileSync(path.join(ROOT, OUTPUT), JSON.stringify(data, null, '\t') + '\n', 'utf8');
+	if (argv.includes('--write')) {
+		fs.writeFileSync(path.join(root, OUTPUT), JSON.stringify(data, null, '\t') + '\n');
 		console.log(`wrote ${OUTPUT}`);
 	}
 }
 
 if (require.main === module) main();
 
-module.exports = { VOCABULARY, OUTPUT, census };
+module.exports = { VOCABULARY, OUTPUT, census, main };

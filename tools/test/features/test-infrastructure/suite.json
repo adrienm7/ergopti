@@ -1706,6 +1706,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-audit-workflow-worktrees.cjs"],
 			"repro": "npm run test:audit-workflow-worktrees"
+		},
+		{
+			"id": "accent-gap-census",
+			"ordinal": 1120,
+			"name": "the accent gap census proposes the frequent words no rule corrects and says why it skips the others",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-accent-gap-census.cjs"],
+			"repro": "npm run test:accent-gap-census"
+		},
+		{
+			"id": "log-vocabulary-census",
+			"ordinal": 1121,
+			"name": "the log vocabulary census counts each hand-typed value per driver and refuses what it cannot place",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-log-vocabulary-census.cjs"],
+			"repro": "npm run test:log-vocabulary-census"
 		}
 	]
 }
