@@ -146,8 +146,8 @@ local function run_bounded_process(label, executable, args, on_done, environment
 	local deadline_committed
 	deadline, deadline_committed = TimerScheduler.after(
 		INPUT_SOURCE_OPERATION_TIMEOUT_SEC,
+		-- A deadline the child's end cancelled never runs, even one slow to stop.
 		function()
-			if owner.sent then return end
 			Logger.error(LOG, "%s timed out after %.1f seconds; terminating the exact child.",
 				label, INPUT_SOURCE_OPERATION_TIMEOUT_SEC)
 			-- Fence the business terminal before terminate(): a hostile native
@@ -463,7 +463,6 @@ local function refresh_active_layouts_async(on_done)
 	deadline, deadline_committed = TimerScheduler.after(
 		INPUT_SOURCE_OPERATION_TIMEOUT_SEC,
 		function()
-			if owner.completed then return end
 			owner.timed_out = true
 			Logger.error(LOG,
 				"Active keyboard-layout probe timed out after %.1f seconds; terminating the exact child.",
