@@ -679,6 +679,13 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "The output is only read as a status, as JSON or as ASCII text, which a buffer gives alike."
+		},
+		{
+			"file": "{tools}/ci/mutation-rehearsal.cjs",
+			"source": "const budget = mutationBudgetMinutes(fs.readFileSync(COMMON_WORKFLOW, 'utf8')) * 60;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The workflow read as a buffer matches the same expression."
 		}
 	]
 }
