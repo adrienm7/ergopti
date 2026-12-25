@@ -222,8 +222,9 @@ _LXB_EachSourceStagedBody(State, LogsDir, DefaultDir, Destination) {
 ; Records the staged tree by relative name, then writes the archive.
 _LXB_Snapshot(State, Staged, Command) {
 	RegExMatch(Command, '-C "([^"]+)"', &Staging)
+	; The path as the pattern spells it: the full one is long where %TEMP% is a short name.
 	loop files, Staging[1] . "\*", "FR"
-		Staged[SubStr(A_LoopFileFullPath, StrLen(Staging[1]) + 2)] := FileRead(A_LoopFileFullPath, "UTF-8")
+		Staged[SubStr(A_LoopFilePath, StrLen(Staging[1]) + 2)] := FileRead(A_LoopFilePath, "UTF-8")
 	RegExMatch(Command, '-f "([^"]+)"', &Zip)
 	FileAppend("PK", Zip[1], "UTF-8-RAW")
 	return 0
@@ -347,8 +348,7 @@ Test("test progress: plans add up, never go negative and refuse bad input (test-
 _LXB_ShortcutBoundary() {
 	Counts := Map("n", 0)
 	Start := () => Counts["n"] += 1
-	; Far after any tick another test recorded.
-	Now := A_TickCount + 1000000
+	Now := _TRS_FreshPress()
 	AssertTrue(_ReportShortcut_Start(Now, 700, Start))
 	AssertFalse(_ReportShortcut_Start(Now + 699, 700, Start), "still a repetition one millisecond early")
 	AssertTrue(_ReportShortcut_Start(Now + 700, 700, Start), "a new press at the repeat delay")
