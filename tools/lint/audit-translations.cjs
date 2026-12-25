@@ -359,7 +359,7 @@ function main(argv = process.argv.slice(2), root = REPO_ROOT) {
 	if (argv.includes('--write-baseline')) {
 		fs.writeFileSync(baselinePath, JSON.stringify(unused, null, '\t') + '\n');
 		console.log(`wrote ${path.relative(root, baselinePath)} (${unused.length} key(s))`);
-		return 0;
+		return failed ? 1 : 0;
 	}
 	const baseline = new Set(readJson(root, BASELINE_PATH));
 	const fresh = unused.filter((key) => !baseline.has(key));
