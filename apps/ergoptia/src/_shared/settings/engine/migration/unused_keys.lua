@@ -55,19 +55,27 @@ local math_type     = math.type
 
 local RootCleanup = require("core.text.engine.toml_codec.cleanup_roots")
 local ConfigKeys = require("settings.engine.keys")
-local TableUtil = require("core.text.engine.table_util")
 local root_receipts = setmetatable({}, { __mode = "k" })
 
 local function protected_root(root)
 	return root:sub(1, 1) == "_" or root == "updater"
 end
 
+--- Whether the entry still carries the one-segment path its receipt was issued for.
+local function root_path_matches(entry, receipt)
+	local count = 0
+	for key in pairs(entry.path) do if key ~= 1 then return false end; count = count + 1 end
+	return count == 1 and entry.path[1] == receipt.root
+end
+
 local function root_fields_match(entry, receipt, source)
 	if receipt.consumed or receipt.source ~= source or getmetatable(entry) ~= nil then return false end
-	-- Five fields with these five compared below leave room for no other.
-	if TableUtil.count(entry) ~= 5 or entry.section ~= receipt.root or entry.key ~= "" or entry.kind ~= "section"
+	local allowed = { section = true, key = true, kind = true, value = true, path = true }
+	local count = 0
+	for key in pairs(entry) do if not allowed[key] then return false end; count = count + 1 end
+	if count ~= 5 or entry.section ~= receipt.root or entry.key ~= "" or entry.kind ~= "section"
 		or entry.value ~= receipt.value or entry.path ~= receipt.path or getmetatable(entry.path) ~= nil then return false end
-	return TableUtil.count(entry.path) == 1 and entry.path[1] == receipt.root
+	return root_path_matches(entry, receipt)
 end
 
 local function still_unread(receipt, source)
@@ -547,10 +555,9 @@ local function without_arrays(source, arrays)
 	end
 	local candidate = table.concat(chunks)
 	if source:sub(1, #BOM) == BOM and candidate:sub(1, #BOM) ~= BOM then candidate = BOM .. candidate end
-	local _, expected = pcall(TomlCodec.decode, source)
-	local _, actual = pcall(TomlCodec.decode, candidate)
-	-- A decoding that raised leaves its message, which is no table either.
-	if type(expected) ~= "table" or type(actual) ~= "table" then
+	local before_ok, expected = pcall(TomlCodec.decode, source)
+	local after_ok, actual = pcall(TomlCodec.decode, candidate)
+	if not before_ok or not after_ok or type(expected) ~= "table" or type(actual) ~= "table" then
 		return nil, "the table-array cleanup candidate would not parse"
 	end
 	for _, path in ipairs(arrays) do
@@ -728,7 +735,7 @@ function M.without_members(value, prefix, paths)
 	for _, path in ipairs(paths) do
 		local parents, node = {}, reduced
 		for index = #prefix + 1, #path - 1 do
-			if type(node) ~= "table" then break end
+			if type(node) ~= "table" then node = nil; break end
 			parents[#parents + 1] = { node = node, key = path[index] }
 			node = node[path[index]]
 		end
@@ -772,7 +779,7 @@ function M.remove(opts)
 	local publish = opts.publish or function(target, content, expected_source)
 		return TomlWriter.publish_if_unchanged(target, content, opts.file_adapter, expected_source)
 	end
-	local result = { backup = backup, removed = 0 }
+	local result = { status = "write_failed", backup = backup, removed = 0 }
 
 	Logger.start(LOG, "Removing %d unused key(s) from '%s'…", #opts.keys, path)
 	local function refuse(status, detail)

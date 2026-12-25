@@ -244,8 +244,7 @@ function M.on_message(payload, state, context)
 			return { saved = true, hidden = hidden, reloaded = reloaded }
 		end
 		local ok, result = pcall(save_paths)
-		-- Only this branch sets the owner, and it refuses a second save meanwhile.
-		_save_owner = nil
+		if _save_owner == owner then _save_owner = nil end
 		if not ok then error(result, 0) end
 		return result
 	elseif action == "cancel" then

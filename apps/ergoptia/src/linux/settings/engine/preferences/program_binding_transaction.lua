@@ -169,7 +169,9 @@ function M.new(options)
 		-- checkpoint just as it does after an immediately accepted inverse.
 		inverse_source = nil
 		checkpoint = nil
-		return release() == true
+		if release() ~= true then return false end
+		transaction.release()
+		return true
 	end
 	local function apply()
 		if options.is_paused() then return false end

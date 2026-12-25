@@ -100,7 +100,10 @@ function M.apply(mode, registry, on_done)
 			on_done(ok == true, report)
 		end)
 	end
-	-- With nothing owed the composition settles at once and the request runs.
+	if not owner.pending() then
+		run()
+		return true
+	end
 	owner.retry_restore(function(settled)
 		if settled == true then return run() end
 		_in_flight = false

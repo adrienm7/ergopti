@@ -199,10 +199,10 @@ function M.new(options)
 		done = done or function() end
 		if busy then done(false); return false end
 		busy = true
-		settle(function(settled)
+		settle(once(logger, LOG, "retry " .. options.scope, function(settled)
 			busy = false
 			return done(settled == true)
-		end)
+		end))
 		return true
 	end
 
@@ -260,16 +260,18 @@ function M.new(options)
 			return done(ok, report)
 		end
 		local function roll_back()
-			-- Settling asks the failed participant whether it retains anything.
-			debt = { queue = committed, failed = report.failed_step }
+			debt = { queue = committed }
+			if report.failed_step and report.failed_step.participant.pending() == true then
+				debt.failed = report.failed_step
+			end
 			report.failed_step = nil
-			return settle(function(settled)
+			return settle(once(logger, LOG, "rollback " .. options.scope, function(settled)
 				report.reverted = settled == true
 				report.point = report.reverted and "commit" or "rollback"
 				report.kind = report.reverted and "refused" or "rollback_pending"
 				if not settled then report.detail = tostring(report.detail) .. "; rollback remains pending" end
 				return finish(false)
-			end)
+			end))
 		end
 		local index = 0
 		local function step()
@@ -280,7 +282,7 @@ function M.new(options)
 				-- release is irreversible, so later refusals retain finalization,
 				-- never pretend the already released cohorts can roll back.
 				debt = { release_queue = committed, release_index = 1 }
-				return settle(function(settled, failed, detail)
+				return settle(once(logger, LOG, "finalize " .. options.scope, function(settled, failed, detail)
 					if settled ~= true then
 						report.failed, report.detail = failed, detail
 						report.point, report.kind = "finalize", "release_refused"
@@ -288,7 +290,7 @@ function M.new(options)
 						return finish(false)
 					end
 					return finish(true)
-				end)
+				end))
 			end
 			local function apply(continuation) return current.participant.apply(mode, continuation) end
 			return invoke(logger, LOG, "apply " .. current.id, apply, function(ok, detail)

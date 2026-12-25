@@ -162,7 +162,7 @@ function M.respell(source, addressed)
 	local inline = {}
 	local function mark(value)
 		if type(value) ~= "table" then return end
-		inline[value] = true
+		if not shapes.arrays[value] then inline[value] = true end
 		for _, child in pairs(value) do mark(child) end
 	end
 
@@ -179,12 +179,12 @@ function M.respell(source, addressed)
 	for _, record in ipairs(scan.records) do
 		local header = record.header
 		local key = record.key_text and KeyPath.parse(record.key_text)
-		if key and (header == nil or (header.segments and not header.array)) then
+		if key and #key > 0 and (header == nil or (header.segments and not header.array)) then
 			local base = header and header.segments or {}
 			local segments = extended(base, key)
 			local path = KeyPath.render(segments)
 			local value = lookup(segments)
-			mark(value)
+			if is_map(value) then mark(value) end
 			if #key > 1 then
 				if related(path, addressed.tables) then roots[#roots + 1] = extended(base, { key[1] }) end
 			elseif is_map(value) and opens(path, addressed.sources) then
@@ -270,9 +270,8 @@ function M.respell(source, addressed)
 	if candidate ~= "" then candidate = candidate .. eol end
 	candidate = candidate .. table.concat(blocks, eol)
 
-	-- A raised or refused reading is no table, which never equals the document.
-	local _, after, after_shapes = pcall(TomlCodec.decode_with_shapes, candidate)
-	if not same(document, after, shapes, after_shapes) then
+	local ok, after, after_shapes = pcall(TomlCodec.decode_with_shapes, candidate)
+	if not ok or type(after) ~= "table" or not same(document, after, shapes, after_shapes) then
 		return nil, "the respelled hand-edited tables would not read back as the same configuration"
 	end
 	return candidate

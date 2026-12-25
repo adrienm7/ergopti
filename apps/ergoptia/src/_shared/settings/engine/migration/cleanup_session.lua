@@ -21,19 +21,20 @@ function M.new(opts)
 	sequence = sequence + 1
 	local token = tostring(sequence)
 	local closed, busy, scan = false, false, nil
-	local state = { session = token, path = opts.path }
+	local state = { session = token, path = opts.path, keys = {}, status = "empty" }
 	local session = {}
 
 	--- Invalidates all callbacks belonging to the closing window.
 	function session:close()
 		closed = true
+		scan = nil
 	end
 
 	local function refresh()
 		local ok, result = pcall(Engine.find, opts)
 		if not ok then
 			Logger.error("ConfigCleanup", "The configuration preview failed: %s.", tostring(result))
-			result = { keys = {} }
+			result = { status = "unreadable", keys = {} }
 		end
 		scan = result
 		state.keys = scan.keys

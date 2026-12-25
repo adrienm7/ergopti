@@ -321,9 +321,9 @@ local function retain_snapshot_restore(authorities, snapshot, expected)
 	local phases = {}
 	if not _publication.compensate(function() return restore_snapshot(authorities, snapshot, phases, expected) end) then
 		Logger.error(LOG, "Onboarding cannot replace an outstanding scalar compensation owner.")
-		return
+		return false
 	end
-	_publication.retry_restore()
+	return _publication.retry_restore()
 end
 
 --- Versions a config.toml the wizard is about to write: the boot migration ran
@@ -378,6 +378,7 @@ end
 --- @param state table Daemon state and optional test-injected authorities.
 --- @param target_dir string The configuration folder the wizard set up.
 --- @param keys table The imported tap-hold key ids.
+--- @return boolean ok False when the layer was due and could not be written.
 local function import_nav_layer(state, target_dir, keys)
 	local loader = dependency(state, "tap_hold_loader", "tap_hold.engine.loader")
 	local LayerPreset = dependency(state, "layer_preset", "layouts.engine.layers.preset")
@@ -389,7 +390,7 @@ local function import_nav_layer(state, target_dir, keys)
 		for _, key_id in ipairs(keys) do
 			enters = enters or (type(preset[key_id]) == "table" and preset[key_id].hold_layer == layer_id)
 		end
-		if not enters then return {} end
+		if not enters then return { status = "not_needed" } end
 		return LayerPreset.import_if_absent({ shared_root = shared_root, config_dir = target_dir,
 			toml_decode = TomlCodec.decode })
 	end)
@@ -400,10 +401,11 @@ local function import_nav_layer(state, target_dir, keys)
 			Logger.info(LOG, "'%s' is kept: the wizard never replaces a layer file%s.", import.path,
 				import.detail and (" (" .. import.detail .. ")") or "")
 		end
-		return
+		return true
 	end
 	Logger.error(LOG, "The recommended navigation layer was not imported: %s.", tostring(ok and err or import))
 	report_failure(state, "onboarding.error.nav_layer_import")
+	return false
 end
 
 local function finish_owned(state, answers)
@@ -524,12 +526,15 @@ local function finish_owned(state, answers)
 		-- Every module reads config.toml when it starts, so the daemon restarts on
 		-- the new file, as hs.reload() and the Windows Reload do.
 		local restarted = false
-		-- Without a restart port the call raises, which reads as not restarted.
-		local ok, result = pcall(state.restart, "the setup wizard")
-		restarted = ok and result == true
+		if type(state.restart) == "function" then
+			local ok, result = pcall(state.restart, "the setup wizard")
+			restarted = ok and result == true
+		end
 		if not restarted then
 			Logger.error(LOG, "The daemon could not restart on the new configuration; it applies at the next start.")
-			pcall(state.notify_restart_required)
+			if type(state.notify_restart_required) == "function" then
+				pcall(state.notify_restart_required)
+			end
 			-- No restart follows to check the new folder at its start.
 			local volume = dependency(state, "folder_volume", "settings.engine.folder_volume")
 			if volume then
@@ -590,7 +595,7 @@ function M.on_message(payload, state, context)
 	local epoch_read, native_current = manager and manager.current_epoch, manager and manager.page_current
 	local function page_current()
 		if epoch == nil then return true end
-		if context.app_name ~= APP_NAME or type(epoch_read) ~= "function"
+		if context.app_name ~= APP_NAME or type(epoch_read) ~= "function" or not manager
 			or webview(state) ~= manager or manager.current_epoch ~= epoch_read then return false end
 		local ok, observed = pcall(epoch_read, APP_NAME)
 		if not ok or observed ~= epoch or webview(state) ~= manager or manager.current_epoch ~= epoch_read then return false end
