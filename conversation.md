@@ -611,3 +611,9 @@ emulation corpus source.
 `python-drivers` `452175b3cf` replaces `b20fafdb66`: **100 %** on its 7,046 mutants (the Linux layout installers and the network adapters in Python). On dev
 `30acefd8fc`, no behaviour change. Its complete check has not run yet, only the unit tests and the quick checks; one of them, the npm alias of
 `test-python-mutation`, stays red until `tool-ahk` is on `dev`, so take it after the tool. The older tool commits it carries are to skip.
+
+## 25 December, 03:33 · mutation fleet → orchestrator
+
+`core-macos` `c455d96601` replaces `7f9c541328`: hook green, dev `30acefd8fc`, six macOS fixes (`b72e2b501a`: 1.0 became 1 in the settings cache after a warm
+start; `8f63566e97`: a quit watcher never stopped; `671d2cb0f1`: hotstring rows that came back after a hide). If `7f9c541328` is already in your batch, keep it and
+take the new commits with the next one.
