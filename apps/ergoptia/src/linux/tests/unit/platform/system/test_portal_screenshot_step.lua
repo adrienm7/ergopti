@@ -47,13 +47,15 @@ end
 --- Runs the step over an empty reserved destination.
 --- @param lines string The monitor's lines, as quoted shell words.
 --- @param variables table|nil Beside the Wayland display.
+--- @param others table|nil Other stand-in programs.
 --- @return table outcome { code, picture, calls, left = names left in the temporary folder, monitor = still running }
-local function step(lines, variables)
+local function step(lines, variables, others)
 	local environment = { WAYLAND_DISPLAY = "wayland-0" }
 	for name, value in pairs(variables or {}) do environment[name] = value end
 	local outcome = {}
 	-- The words go through gsub's replacement: a percent sign is escaped.
 	local programs = { gdbus = (MONITOR:gsub(" %%s;", function() return " " .. lines .. ";" end)), gio = GIO }
+	for name, script in pairs(others or {}) do programs[name] = script end
 	Box.open(programs, function(box)
 		Box.write(box.out, "")
 		outcome.code = box:run(Portal.command(true) .. ' "$1"', { box.out }, environment)
@@ -74,6 +76,16 @@ helpers.describe("portal step: the request", function()
 			.. ' --method org.freedesktop.portal.Screenshot.Screenshot  {"handle_token": <"TOKEN">, "interactive": <true>}')
 		helpers.assert_eq({ outcome.calls[3], outcome.calls[4], #outcome.calls }, { "gio copy -- file:///home/me/shot%20one.png OUT",
 			"gio remove -- file:///home/me/shot%20one.png", 4 })
+	end)
+
+	helpers.it("gives its listener the time to listen before it asks", function()
+		local outcome = step(ANSWER, nil, { sleep = 'exec /bin/sleep "$@"' })
+		local waited, asked
+		for index, call in ipairs(outcome.calls) do
+			if call == "sleep " .. Portal.POLL_SECONDS then waited = waited or index end
+			if call:find("^gdbus call") then asked = index end
+		end
+		helpers.assert_true(waited ~= nil and waited < asked, "one wait comes before the request")
 	end)
 
 	helpers.it("waits as long as the registry says, and names its answers", function()

@@ -60,7 +60,7 @@ helpers.describe("display scale reader (Linux)", function()
 	end)
 
 	helpers.it("display scale: Xft.dpi over 96 gives the fractional scales", function()
-		for dpi, expected in pairs({ [96] = 1, [120] = 1.25, [144] = 1.5, [168] = 1.75, [192] = 2, [240] = 2.5, [288] = 3 }) do
+		for dpi, expected in pairs({ [96] = 1, [0.96] = 0.01, [120] = 1.25, [144] = 1.5, [168] = 1.75, [192] = 2, [240] = 2.5, [288] = 3 }) do
 			local scale = DisplayScale.read(ports({}, { ["/usr/bin/xrdb"] = "Xft.antialias:\t1\nXft.dpi:\t" .. dpi .. "\n" }))
 			helpers.assert_eq(scale, expected, "dpi " .. dpi)
 		end
