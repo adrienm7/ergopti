@@ -74,7 +74,7 @@ end
 --- @param current string The present drafts file.
 --- @param proposed string The text the page sends.
 --- @return string text `proposed` itself when it drops nothing or either is no drafts file.
-function M.keep_drafts(current, proposed)
+local function keep_drafts(current, proposed)
 	local before, after = Json.decode_lossless(current), Json.decode_lossless(proposed)
 	if not (type(before) == "table" and Json.is_array(before.drafts)
 		and type(after) == "table" and Json.is_array(after.drafts)) then return proposed end
@@ -104,7 +104,7 @@ end
 function M.write_drafts(files, path, text, keep)
 	if keep then
 		local current, status = files.read_with_status(path)
-		if status == "ok" then text = M.keep_drafts(current, text) end
+		if status == "ok" then text = keep_drafts(current, text) end
 	end
 	return files.write(path, text) == true
 end
