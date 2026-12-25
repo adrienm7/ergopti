@@ -228,7 +228,9 @@ h.describe("dialog host: text entry", function()
 		local _, _, world = run({ "--entry", "--", "only" }, { response = OK, typed = "only" })
 		h.assert_eq(calls_of(world, "gtk_combo_box_text_append_text"), { { "gtk_combo_box_text_append_text", "combo", "only" } })
 	end)
+end)
 
+h.describe("dialog host: text entry answers", function()
 	h.it("shows no caption without a text", function()
 		for _, argv in ipairs({ { "--entry" }, { "--entry", "--text=" } }) do
 			local _, _, world = run(argv, { response = OK, typed = "" })

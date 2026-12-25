@@ -261,7 +261,9 @@ helpers.describe("AI overlay: a half-drawn window", function()
 			helpers.assert_eq(overlay.hide(), true)
 		end)
 	end)
+end)
 
+helpers.describe("AI overlay: a half-drawn window that will not settle", function()
 	helpers.it("stays unsettled while its renderer cannot hide it", function()
 		for name, hide in pairs({ missing = false, throwing = function() error("gtk") end,
 			vague = function() return "hidden" end }) do
@@ -340,7 +342,9 @@ helpers.describe("AI overlay: the hotstring rows above the offer", function()
 				helpers.assert_eq(seen, true)
 			end)
 	end)
+end)
 
+helpers.describe("AI overlay: a preview it covers or ends with", function()
 	helpers.it("covers a preview that shows without rows to share", function()
 		for name, case in pairs({
 			shown = { showing = function() return true end, covered = 1 },
