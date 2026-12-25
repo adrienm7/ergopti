@@ -272,7 +272,7 @@ function M.open(existing, on_save)
 
 		if body.action == "cancel" then
 			close_window(window)
-		elseif body.action == "save" then
+		else -- "save": the only other action that reaches this point
 			if active.saving then return end
 			-- The scalar contract Windows and Linux enforce: a name and a prompt
 			-- that are not blank and a Boolean batch, or nothing is saved. A
@@ -341,12 +341,12 @@ function M.open(existing, on_save)
 			window.rollback_pending = true
 			if _active_window ~= window then return end
 			window.webview = nil
-			if not window.opening then close_window(window) end
+			-- A window still under construction is closed by open() itself
+			close_window(window)
 		end,
 		on_webview_created = function(candidate)
 			window.webview = candidate
 			window.webview_metatable = getmetatable(candidate)
-			if _active_window ~= window then return false end
 			return not window.rollback_pending
 		end,
 		is_current = function()
@@ -377,7 +377,8 @@ end
 --- Closes and destroys the Prompt Editor window.
 --- @return boolean committed
 --- @return boolean idle No prompt editor or retained window owns a draft.
-function M.scope_idle() return _active_window == nil and _active_context == nil end
+-- The context lives and dies with its window
+function M.scope_idle() return _active_window == nil end
 
 function M.close()
 	if not _active_window then return true end
