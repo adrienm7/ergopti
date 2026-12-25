@@ -141,6 +141,13 @@ const JS_OUT = shared('ui', '_generated', 'shortcut_sequences_data.js');
 
 const q = (value) => JSON.stringify(value);
 const luaList = (list) => `{ ${list.map(q).join(', ')} }`;
+// prettier-ignore
+const LUA_RESERVED = new Set(['and', 'break', 'do', 'else', 'elseif', 'end', 'false', 'for',
+	'function', 'goto', 'if', 'in', 'local', 'nil', 'not', 'or', 'repeat', 'return', 'then',
+	'true', 'until', 'while']);
+/** A table key: bare when it is a Lua name, bracketed for a digit or a reserved word. */
+const luaKey = (key) =>
+	/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) && !LUA_RESERVED.has(key) ? key : `[${q(key)}]`;
 const lua = [
 	`--- _shared/${below(LUA_OUT)}`,
 	'',
@@ -164,7 +171,7 @@ const lua = [
 	`\tscope_modes = ${luaList(model.scope_modes)},`,
 	`\tkeys = ${luaList(model.keys)},`,
 	`\tkey_signs = { ${Object.entries(model.key_signs)
-		.map(([key, sign]) => `${key} = ${q(sign)}`)
+		.map(([key, sign]) => `${luaKey(key)} = ${q(sign)}`)
 		.join(', ')} },`,
 	'\tos_reserved = {',
 	...DRIVERS.map((d) => `\t\t${d} = ${luaList(model.os_reserved[d])},`),
