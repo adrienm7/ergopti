@@ -1191,6 +1191,7 @@ _LLM_Deps_State := "ready"
 #Include ../ai/engine/api/parser.ahk
 #Include unit/ai/prediction/test_parser.ahk
 #Include unit/ai/prediction/parser/test_parser_text_and_tokens.ahk
+#Include unit/ai/prediction/parser/test_parser_ties_and_sizes.ahk
 #Include unit/ai/prediction/parser/test_parser_correction_records.ahk
 #Include unit/ai/prediction/parser/test_parser_plain_completions.ahk
 #Include meta/ai/prediction/test_batch_dedup_stats.ahk
