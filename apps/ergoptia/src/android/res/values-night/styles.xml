@@ -1,1 +1,1 @@
-<resources><style name="App" parent="android:Theme.Material"><item name="android:colorPrimary">#0d3338</item><item name="android:colorPrimaryDark">#0d3338</item><item name="android:colorAccent">#ff9c82</item></style></resources>
+<resources><style name="App" parent="android:Theme.Material.NoActionBar"><item name="android:colorPrimary">#0d3338</item><item name="android:colorPrimaryDark">#111315</item><item name="android:navigationBarColor">#111315</item><item name="android:colorAccent">#ff9c82</item></style></resources>

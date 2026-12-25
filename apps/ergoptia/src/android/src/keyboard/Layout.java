@@ -14,10 +14,8 @@ final class Layout {
     final Map<String, String[]> rows = new LinkedHashMap<String, String[]>();
     final Map<String, Map<String, String>> dead = new HashMap<String, Map<String, String>>();
     boolean altgr;
-    /** The user hides the keys that are dead on their own: ^ and ¨ stay behind AltGr, Shift or a long press. */
-    boolean hideDead;
     /** Whether a small keyboard must find room for this key. */
-    boolean wanted(String code) { String v = rows.get(code)[0]; return letter(v) && !(hideDead && isDead(v)); }
+    boolean wanted(String code) { return letter(rows.get(code)[0]); }
 
     static Layout parse(String id, String json) throws JSONException {
         JSONObject o = new JSONObject(json), r = o.getJSONObject("rows"), d = o.getJSONObject("dead");

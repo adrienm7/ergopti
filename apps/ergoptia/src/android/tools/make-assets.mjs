@@ -79,14 +79,8 @@ function boards(all) {
 	fs.writeFileSync(path.join(ASSETS, 'boards.json'), JSON.stringify(out));
 }
 
-const SHIPPED_ON = ['french_autocorrection', 'french_magickey', 'autocorrection', 'magic_key'];
-const OTHERS = [
-	'english_autocorrection',
-	'rolls',
-	'sfbs_reduction',
-	'distances_reduction',
-	'french_distancesreduction'
-];
+/** The hotstring families the app offers, and whether each is on until the user chooses. */
+const FAMILIES = JSON.parse(read(path.join(ANDROID, 'data/families.json')));
 const field = (text) => text.replaceAll('\n', '\\n').replaceAll('\t', '\\t');
 
 /** The shipped hotstrings, one file per family: trigger, output, flags (Hotstrings.java), priority. */
@@ -98,7 +92,7 @@ function hotstrings() {
 	);
 	const selection = [...defaultSelection(index, 'recommended')];
 	const kept = [];
-	for (const family of [...SHIPPED_ON, ...OTHERS]) {
+	for (const [family, on] of Object.entries(FAMILIES)) {
 		const list = catalogueHotstrings(
 			index,
 			families,
@@ -107,7 +101,7 @@ function hotstrings() {
 			const { text, cursor } = expandOutput(h.output);
 			return cursor === null && text === h.output;
 		});
-		if (SHIPPED_ON.includes(family)) kept.push(...list);
+		if (on) kept.push(...list);
 		const line = (h) =>
 			[
 				field(h.trigger),
@@ -178,5 +172,6 @@ fs.rmSync(ASSETS, { recursive: true, force: true });
 for (const folder of ['layouts', 'hotstrings', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
 for (const language of ['fr', 'en']) words(language);
-fs.copyFileSync(path.join(ANDROID, 'data/emoji.txt'), path.join(ASSETS, 'emoji.txt'));
+for (const file of ['emoji.txt', 'families.json'])
+	fs.copyFileSync(path.join(ANDROID, 'data', file), path.join(ASSETS, file));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

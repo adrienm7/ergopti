@@ -24,8 +24,9 @@ final class Store {
         new Family("english_autocorrection", "Corrections anglaises", "recieve → receive"),
         new Family("rolls", "Rolls", "Pensés pour Ergopti"), new Family("sfbs_reduction", "Moins de doigts répétés", "Pensé pour Ergopti"),
         new Family("distances_reduction", "Moins de distance", "Pensé pour Ergopti"), new Family("french_distancesreduction", "Suffixes français", "Pensés pour Ergopti") };
-    private static final List<String> ON = Arrays.asList("french_autocorrection", "french_magickey", "autocorrection", "magic_key");
+    private static JSONObject families;
 
+    static final String LAYOUT = "ergopti";
     /** From this width in dp the screen counts as open. */
     static final int WIDE = 580;
     static final String[] SHAPES = { "iso", "ansi", "compact", "planck", "corne", "ergodox", "moonlander", "kinesis_advantage" };
@@ -43,7 +44,11 @@ final class Store {
     }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("clavier", Context.MODE_PRIVATE); }
-    static boolean family(Context c, String id) { return prefs(c).getBoolean("family_" + id, ON.contains(id)); }
+    /** Whether a hotstring family is on: the user's choice, or that of data/families.json. */
+    static boolean family(Context c, String id) {
+        try { if (families == null) families = new JSONObject(asset(c, "families.json")); return prefs(c).getBoolean("family_" + id, families.getBoolean(id)); }
+        catch (IOException e) { throw new IllegalStateException("families", e); } catch (JSONException e) { throw new IllegalStateException("family " + id, e); }
+    }
 
     static String asset(Context c, String path) throws IOException {
         InputStream in = c.getAssets().open(path);
@@ -58,17 +63,19 @@ final class Store {
         try { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); return o.toString("UTF-8"); } finally { in.close(); }
     }
 
+    static void write(java.io.File f, String s) throws IOException { java.io.FileOutputStream o = new java.io.FileOutputStream(f); try { o.write(s.getBytes("UTF-8")); } finally { o.close(); } }
+
     /** The layouts the user imported, one file each. */
     static java.io.File imported(Context c) { java.io.File d = new java.io.File(c.getFilesDir(), "layouts"); if (!d.isDirectory() && !d.mkdirs()) throw new IllegalStateException("layouts folder"); return d; }
     static String importLayout(Context c, String name, byte[] file) throws IOException, JSONException {
         String s = new String(file, "UTF-8"); JSONObject o = s.trim().startsWith("{") ? new JSONObject(s) : Keylayout.read(file);
         String id = "own-" + Words.fold(o.getString("name")).replaceAll("[^a-z0-9]+", "-"); Layout.parse(id, o.toString());
-        java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(imported(c), id + ".json")); try { out.write(o.toString().getBytes("UTF-8")); } finally { out.close(); }
+        write(new java.io.File(imported(c), id + ".json"), o.toString());
         return id;
     }
 
     static Layout layout(Context c) {
-        String id = prefs(c).getString("layout", "ergopti");
+        String id = prefs(c).getString("layout", LAYOUT);
         try {
             Layout l = Layout.parse(id, id.startsWith("own-") ? text(new java.io.File(imported(c), id + ".json")) : asset(c, "layouts/" + id + ".json")); JSONObject own = own(c, id);
             for (java.util.Iterator<String> i = own.keys(); i.hasNext(); ) {
@@ -123,7 +130,7 @@ final class Store {
             int i = s.indexOf('=');
             if (i > 0 && !s.substring(0, i).trim().isEmpty() && !s.substring(i + 1).trim().isEmpty()) {
                 String t = s.substring(0, i).trim();
-                h.add(t, s.substring(i + 1).trim(), Hotstrings.WORD | (t.endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0), 50);
+                h.add(t, s.substring(i + 1).trim().replace("\\n", "\n"), Hotstrings.WORD | (t.endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0), 50);
             }
         }
         return h;

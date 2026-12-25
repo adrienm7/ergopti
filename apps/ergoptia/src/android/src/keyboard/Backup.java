@@ -1,0 +1,43 @@
+package keyboard;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** All the settings and the imported layouts in one file. The copied texts and the background picture stay out of it. */
+final class Backup {
+    private static final int FORMAT = 1; private static final List<String> LOCAL = Arrays.asList("back", "backAt", "captureSeen", "lastEmoji");
+    private Backup() { }
+
+    static String write(Context c) throws IOException, JSONException {
+        JSONObject yes = new JSONObject(), numbers = new JSONObject(), texts = new JSONObject(), layouts = new JSONObject();
+        for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet()) {
+            if (LOCAL.contains(e.getKey())) continue; Object v = e.getValue();
+            (v instanceof Boolean ? yes : v instanceof Integer ? numbers : texts).put(e.getKey(), v instanceof Boolean || v instanceof Integer ? v : v.toString());
+        }
+        for (File f : Store.imported(c).listFiles()) if (f.getName().endsWith(".json")) layouts.put(f.getName().replace(".json", ""), new JSONObject(Store.text(f)));
+        return new JSONObject().put("format", FORMAT).put("booleans", yes).put("numbers", numbers).put("texts", texts).put("layouts", layouts).toString(1);
+    }
+
+    /** Replaces the settings by those of the file. Everything is read before anything is changed. */
+    static void read(Context c, String file) throws IOException, JSONException {
+        JSONObject o = new JSONObject(file), yes = o.getJSONObject("booleans"), numbers = o.getJSONObject("numbers"), texts = o.getJSONObject("texts"), layouts = o.getJSONObject("layouts");
+        if (o.getInt("format") != FORMAT) throw new JSONException("version inconnue");
+        SharedPreferences p = Store.prefs(c); SharedPreferences.Editor e = p.edit(); for (String k : p.getAll().keySet()) if (!LOCAL.contains(k)) e.remove(k);
+        for (Iterator<String> i = yes.keys(); i.hasNext(); ) { String k = i.next(); e.putBoolean(k, yes.getBoolean(k)); }
+        for (Iterator<String> i = numbers.keys(); i.hasNext(); ) { String k = i.next(); e.putInt(k, numbers.getInt(k)); }
+        for (Iterator<String> i = texts.keys(); i.hasNext(); ) { String k = i.next(); String v = texts.getString(k); if (k.startsWith("own_")) new JSONObject(v); e.putString(k, v); }
+        for (Iterator<String> i = layouts.keys(); i.hasNext(); ) { String k = i.next(); if (!k.matches("own-[a-z0-9-]*")) throw new JSONException("nom de disposition"); Layout.parse(k, layouts.getJSONObject(k).toString()); }
+        String now = texts.optString("layout", Store.LAYOUT); boolean known = layouts.has(now); if (!known) for (Store.Item t : Store.items(c)) known |= t.id.equals(now);
+        if (!known) throw new JSONException("disposition absente : " + now);
+        for (Iterator<String> i = layouts.keys(); i.hasNext(); ) { String k = i.next(); Store.write(new File(Store.imported(c), k + ".json"), layouts.getJSONObject(k).toString()); }
+        e.apply();
+    }
+}

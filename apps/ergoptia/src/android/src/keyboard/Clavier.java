@@ -73,7 +73,8 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
         if (!secret) {
             String b = before(); Hotstrings.Edit e = hot.match(b, ch);
             if (e != null) { put(e.remove, e.insert); last = e; lastAt = SystemClock.uptimeMillis(); return true; }
-            last = null;
+            last = null; int n = b.length();
+            if (ch.equals(" ") && n > 1 && b.charAt(n - 1) == ' ' && Character.isLetterOrDigit(b.codePointBefore(n - 1)) && Store.prefs(this).getBoolean("point", true)) { put(1, ". "); return true; }
             if (ch.equals(Hotstrings.MAGIC) && !b.isEmpty()) {
                 int c = b.codePointBefore(b.length());
                 if (Character.isLetterOrDigit(c)) { put(0, new String(Character.toChars(c))); return true; }
@@ -105,7 +106,7 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
         done();
     }
     @Override public void back() {
-        if (last != null && SystemClock.uptimeMillis() - lastAt < UNDO_MS && before().endsWith(last.insert.substring(last.insert.lastIndexOf('\n') + 1))) { put(last.insert.length(), last.restore); last = null; }
+        if (last != null && Store.prefs(this).getBoolean("undo", true) && SystemClock.uptimeMillis() - lastAt < UNDO_MS && before().endsWith(last.insert.substring(last.insert.lastIndexOf('\n') + 1))) { put(last.insert.length(), last.restore); last = null; }
         else { last = null; sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL); }
         done();
     }
@@ -133,11 +134,12 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
         if (secret) return;
         final String w = current(); final String copied = clips.fresh();
         if (w.isEmpty() && copied != null) l.add(new Tip(Icons.CLIPS, copied.trim().replaceAll("\\s+", " "), null) { public void run() { clips.used(); paste(copied); } });
-        for (Hotstrings.Entry e : hot.suggest(w, 3)) { final String text = Hotstrings.cased(e, w); l.add(new Tip(Hotstrings.shown(e, w), text, null) { public void run() { take(w.length(), text); } }); }
+        int most = Store.prefs(this).getInt("tips", 3); if (most == 0) return;
+        for (Hotstrings.Entry e : hot.suggest(w, most)) { final String text = Hotstrings.cased(e, w); l.add(new Tip(Hotstrings.shown(e, w), text, null) { public void run() { take(w.length(), text); } }); }
         final String t = Words.tail(w); Words[] lists = words;
-        for (Words x : lists) for (final String s : x.suggest(t, lists.length > 1 ? 2 : 3)) l.add(new Tip("", s, null) { public void run() { take(t.length(), s); } });
+        for (Words x : lists) for (final String s : x.suggest(t, lists.length > 1 ? (most + 1) / 2 : most)) l.add(new Tip("", s, null) { public void run() { take(t.length(), s); } });
     }
-    private void take(int remove, String text) { last = null; put(remove, text + " "); done(); }
+    private void take(int remove, String text) { last = null; put(remove, Store.prefs(this).getBoolean("tipSpace", true) ? text + " " : text); done(); }
     private void words() {
         new Thread("words") { @Override public void run() {
             List<Words> l = new ArrayList<Words>(); String[][] all = { { "fr", "1" }, { "en", "" } };
@@ -206,8 +208,7 @@ public class Clavier extends InputMethodService implements KeyboardView.Host, Em
         over();
     }
     private void over() {
-        float dp = getResources().getDisplayMetrics().density;
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight() - (int) (48 * dp)); p.topMargin = (int) (48 * dp);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight() - (int) view.bar); p.topMargin = (int) view.bar;
         frame.addView(list, p);
     }
     @Override public void emojis() { view.stop(); closeList(); list = new Emojis(this, this, view.cBack, view.cInk); over(); }

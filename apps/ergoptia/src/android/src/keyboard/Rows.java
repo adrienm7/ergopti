@@ -15,6 +15,7 @@ final class Rows extends BaseAdapter {
     private final Context c; private final List<Store.Item> items; private final String current; private final float dp; private final boolean night;
     Rows(Context c, List<Store.Item> items, String current, boolean night) { this.c = c; this.items = items; this.current = current; dp = c.getResources().getDisplayMetrics().density; this.night = night; }
     static boolean night(Context c) { return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
+    static String language(String code) { return new Locale(code).getDisplayLanguage(Locale.FRENCH); }
     @Override public int getCount() { return items.size(); }
     @Override public Object getItem(int i) { return items.get(i); }
     @Override public long getItemId(int i) { return i; }
@@ -26,7 +27,7 @@ final class Rows extends BaseAdapter {
         }
         Store.Item t = items.get(i); TextView a = (TextView) l.getChildAt(0), b = (TextView) l.getChildAt(1); boolean on = t.id.equals(current);
         a.setText((on ? "✓ " : "") + t.name); a.setTextColor(on ? (night ? 0xffff9c82 : 0xffb63312) : night ? 0xfff0f1f3 : 0xff17191c);
-        String n = new Locale(t.lang).getDisplayLanguage(Locale.FRENCH); b.setText(n + " · " + t.source); b.setTextColor(night ? 0xffb9bec5 : 0xff565d67);
+        b.setText(language(t.lang) + " · " + t.source); b.setTextColor(night ? 0xffb9bec5 : 0xff565d67);
         return l;
     }
 }
