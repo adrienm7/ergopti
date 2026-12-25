@@ -781,7 +781,7 @@ end
 --- @param output any
 --- @return string|nil text Nil when the native task gave no string.
 local function stripped(output)
-	if type(output) == "string" then return (output:gsub("%s+$", "")) end
+	return type(output) == "string" and output:gsub("%s+$", "") or nil
 end
 
 --- Refuses one request before any program is involved.
