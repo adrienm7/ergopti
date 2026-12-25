@@ -425,10 +425,6 @@ end
 --- @param entry table The exact event retained by the deferred FIFO operation.
 --- @return boolean True only after the complete row is acknowledged.
 function M.append_log(entry)
-	if type(entry) ~= "table" or type(entry.type) ~= "string" then
-		Logger.warn(LOG, "append_log: invalid entry — skipping")
-		return false
-	end
 	return M.append_batch({ entry })
 end
 
