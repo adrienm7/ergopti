@@ -202,7 +202,7 @@ test('the moved characters are listed with a bar of their share of the most type
 		line('é', '1.5', 1.5),
 		line('-', '1.0', 1),
 		line(`${dead('^')} ${dead('¨')}`, '0.5', 0.5),
-		line(dead('★'), '0.0', 0)
+		line(dead('◌'), '0.0', 0)
 	]);
 });
 

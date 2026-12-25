@@ -1038,11 +1038,18 @@
 		/** The base cell of a key: its text, a dead key, null, or undefined for a key it lacks. */
 		const baseCell = (layout, code) => layout.rows[code] && layout.rows[code][0];
 
+		/**
+		 * A dead key by the accent it types alone; one that types none is named by
+		 * the dotted circle its key draws (keyviz deadKeyText), not by the magic
+		 * key's star.
+		 */
+		const deadKeyName = (layout, cell) =>
+			KEY_LEGEND.deadKeyText(((layout.dead || {})[cell.dead] || {})[' '] || '') || '◌';
+
 		/** The legend of a key's base level: a dead key shows its bare accent. */
 		function legend(layout, code) {
 			const cell = baseCell(layout, code);
-			if (cell && typeof cell === 'object')
-				return KEY_LEGEND.deadKeyText(((layout.dead || {})[cell.dead] || {})[' '] || '') || '★';
+			if (cell && typeof cell === 'object') return deadKeyName(layout, cell);
 			if (code === 'Space') return '␣';
 			return typeof cell === 'string' ? cell : '';
 		}
@@ -1811,12 +1818,7 @@
 				.filter((cell) => cell !== null)
 				.map((cell) =>
 					typeof cell === 'object'
-						? t('layout_editor.board.dead_key', {
-								name:
-									KEY_LEGEND.deadKeyText(
-										((state.startInUse.dead || {})[cell.dead] || {})[' '] || ''
-									) || '★'
-							})
+						? t('layout_editor.board.dead_key', { name: deadKeyName(state.startInUse, cell) })
 						: cell
 				);
 			return Array.from(new Set(shown)).join(' ');
