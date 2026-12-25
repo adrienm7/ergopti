@@ -5127,6 +5127,692 @@
 			"original": "operation.is_authorized() ~= true",
 			"replacement": "false",
 			"reason": "A paused deletion is already failed by its pause join, which keeps this callback from running."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local _module_source = (debug.getinfo(1, \"S\").source or \"\"):gsub(\"^@\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The module's chunk source is never nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(_native_network_directory) ~= \"string\" or _native_network_directory == \"\" then return nil end",
+			"original": "type(_native_network_directory) ~= \"string\" or _native_network_directory == \"\"",
+			"replacement": "false",
+			"reason": "A module loaded from another layout has no directory, and the protected length check then refuses it the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(_native_network_directory) ~= \"string\" or _native_network_directory == \"\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A module loaded from another layout has no directory, and the protected length check then refuses it the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(_native_network_directory) ~= \"string\" or _native_network_directory == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A module loaded from another layout has no directory, and the protected length check then refuses it the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if session ~= nil and not owns(session) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The one show call and every update ignore what the presentation answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The one show call and every update ignore what the presentation answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if not ok or shown ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The one show call and every update ignore what the presentation answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The one show call and every update ignore what the presentation answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if not owns(session) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The one show call and every update ignore what the presentation answers."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local download_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared with an earlier reading."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if handle == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller cancels an existing slot or ignores the answer for an empty one."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if delivery ~= nil then delivery.cancelled = true end",
+			"original": "delivery ~= nil",
+			"replacement": "true",
+			"reason": "Every stored timer candidate also stores its delivery record."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.timers[slot] == handle then owner.timers[slot] = nil end",
+			"original": "owner.timers[slot] == handle",
+			"replacement": "true",
+			"reason": "The slot still holds the handle that is being cancelled."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.timer_deliveries then owner.timer_deliveries[handle] = nil end",
+			"original": "owner.timer_deliveries",
+			"replacement": "true",
+			"reason": "The delivery map is only looked up for a handle still in a slot, so a left entry is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.timer_deliveries then owner.timer_deliveries[handle] = nil end",
+			"original": "owner.timer_deliveries",
+			"replacement": "false",
+			"reason": "The delivery map is only looked up for a handle still in a slot, so a left entry is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.timer_deliveries then owner.timer_deliveries[handle] = nil end",
+			"original": "owner.timer_deliveries[handle] = nil",
+			"replacement": "do end",
+			"reason": "The delivery map is only looked up for a handle still in a slot, so a left entry is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if delivery ~= nil and type(delivery.finish) == \"function\" then",
+			"original": "delivery ~= nil and type(delivery.finish) == \"function\"",
+			"replacement": "true",
+			"reason": "Every stored timer candidate also stores its delivery record."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if delivery ~= nil and type(delivery.finish) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every stored timer candidate also stores its delivery record."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what cancelling all timers returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "settled = false",
+			"original": "settled = false",
+			"replacement": "do end",
+			"reason": "No caller reads what cancelling all timers returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "settled = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what cancelling all timers returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return settled",
+			"original": "settled",
+			"replacement": "nil",
+			"reason": "No caller reads what cancelling all timers returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "delivery.observer_attached = false",
+			"original": "delivery.observer_attached = false",
+			"replacement": "do end",
+			"reason": "The observer runs on a stopped timer, which is never observed again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "delivery.observer_attached = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The observer runs on a stopped timer, which is never observed again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.callback_depth = (owner.callback_depth or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every owner starts with this counter, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if callback_ok ~= true then return false end",
+			"original": "callback_ok ~= true",
+			"replacement": "false",
+			"reason": "No caller reads what a timer delivery returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if callback_ok ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what a timer delivery returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.timer_acquisition_depth = (owner.timer_acquisition_depth or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every owner starts with this counter, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "acquisition.acquiring = false",
+			"original": "acquisition.acquiring = false",
+			"replacement": "do end",
+			"reason": "The acquisition record is dropped from its slot right after and not read again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "acquisition.acquiring = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The acquisition record is dropped from its slot right after and not read again."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "acquisition.cancel_requested = true",
+			"original": "acquisition.cancel_requested = true",
+			"replacement": "do end",
+			"reason": "A candidate on this branch already fails the slot test of the authorization below."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "acquisition.cancel_requested = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A candidate on this branch already fails the slot test of the authorization below."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "delivery.cancelled = true",
+			"original": "delivery.cancelled = true",
+			"replacement": "do end",
+			"reason": "The cancellation just below marks the same delivery record."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "delivery.cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The cancellation just below marks the same delivery record."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return (ignore_callback ~= true and (owner.callback_depth or 0) > 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every owner starts with this counter, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or (owner.timer_acquisition_depth or 0) > 0",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every owner starts with this counter, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or (owner.timer_acquisition_depth or 0) > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every owner starts with this counter, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or owner_has_native_work(owner) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what releasing the owner returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "and owner.remove_session() ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what releasing the owner returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.after_release = nil",
+			"original": "owner.after_release = nil",
+			"replacement": "do end",
+			"reason": "A released owner is no longer the current one, so it is never released a second time."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.requirement_registered = false",
+			"original": "owner.requirement_registered = false",
+			"replacement": "do end",
+			"reason": "A released owner is no longer the current one, so it is never released a second time."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.requirement_registered = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A released owner is no longer the current one, so it is never released a second time."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.task_acquisition_depth = (owner.task_acquisition_depth or 0) + 1",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every owner starts with this counter, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.task_acquisition_depth = (owner.task_acquisition_depth or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every owner starts with this counter, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return self",
+			"original": "self",
+			"replacement": "nil",
+			"reason": "No caller chains on the writer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if self.closed then return self.failed ~= true end",
+			"original": "self.closed",
+			"replacement": "false",
+			"reason": "Each writer is closed once by its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if self.closed then return self.failed ~= true end",
+			"original": "self.failed ~= true",
+			"replacement": "nil",
+			"reason": "Each writer is closed once by its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if self.closed then return self.failed ~= true end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "Each writer is closed once by its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if self.closed then return self.failed ~= true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Each writer is closed once by its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or type(script_path) ~= \"string\" or script_path == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The script path is derived from the log name and is never empty."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "or (signal_name ~= \"TERM\" and signal_name ~= \"KILL\") then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every caller passes TERM or KILL."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "generation = download_generation + 1,",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is written and never compared."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "generation = download_generation + 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is written and never compared."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "attempt_generation = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Attempt numbers are only compared with each other."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "download_generation = owner.generation",
+			"original": "download_generation = owner.generation",
+			"replacement": "do end",
+			"reason": "The generation is written and never compared."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.attempt_generation = owner.attempt_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Attempt numbers are only compared for equality, so any distinct step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.attempt_generation = owner.attempt_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Attempt numbers are only compared for equality, so any distinct step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if task == nil then return true end",
+			"original": "task == nil",
+			"replacement": "false",
+			"reason": "Every caller checks the slot holds a task before calling."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if task == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller checks the slot holds a task before calling."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tasks[slot] ~= task then return false end",
+			"original": "owner.tasks[slot] ~= task",
+			"replacement": "false",
+			"reason": "Every caller checks the slot holds a task before calling."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tasks[slot] ~= task then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller checks the slot holds a task before calling."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if (owner.task_acquisition_depth or 0) == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A fresh pull's owner always has the acquisition counter."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.partial.pid == nil then return true end",
+			"original": "owner.partial.pid == nil",
+			"replacement": "false",
+			"reason": "Only the second value of the cleanup poll is ever read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.partial.pid == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the second value of the cleanup poll is ever read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.timers.cleanup ~= nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the second value of the cleanup poll is ever read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "release_download_owner(owner)",
+			"original": "release_download_owner(owner)",
+			"replacement": "do end",
+			"reason": "The poll runs from a timer delivery, a cancellation or a cleanup retry, and each releases the owner itself afterwards."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return true, true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the second value of the cleanup poll is ever read."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(owner.retry_cleanup) == \"function\" then owner.retry_cleanup() end",
+			"original": "type(owner.retry_cleanup) == \"function\"",
+			"replacement": "true",
+			"reason": "Both functions are assigned before anything can cancel."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tasks.tail then",
+			"original": "owner.tasks.tail",
+			"replacement": "true",
+			"reason": "Signalling an empty task slot answers true without doing anything."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.tasks.launcher then",
+			"original": "owner.tasks.launcher",
+			"replacement": "true",
+			"reason": "Signalling an empty task slot answers true without doing anything."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return not owner_has_native_work(owner)",
+			"original": "not owner_has_native_work(owner)",
+			"replacement": "nil",
+			"reason": "No caller reads what the cleanup retry returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return not owner_has_native_work(owner)",
+			"original": "not",
+			"replacement": "",
+			"reason": "No caller reads what the cleanup retry returns."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.pause_requested = true",
+			"original": "owner.pause_requested = true",
+			"replacement": "do end",
+			"reason": "The pause also cancels, which revokes the owner and refuses every later continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.pause_requested = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The pause also cancels, which revokes the owner and refuses every later continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.revoked = true",
+			"original": "owner.revoked = true",
+			"replacement": "do end",
+			"reason": "The pause also cancels, which revokes the owner and refuses every later continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.revoked = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The pause also cancels, which revokes the owner and refuses every later continuation."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(owner.cancel) == \"function\" then",
+			"original": "type(owner.cancel) == \"function\"",
+			"replacement": "true",
+			"reason": "Both functions are assigned before anything can cancel."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if type(owner.retry_cleanup) == \"function\" then",
+			"original": "type(owner.retry_cleanup) == \"function\"",
+			"replacement": "true",
+			"reason": "Both functions are assigned before anything can cancel."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return download_owner ~= owner",
+			"original": "download_owner ~= owner",
+			"replacement": "nil",
+			"reason": "A released owner has no native work left, so both forms give the same answer."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "m_table = m",
+			"original": "m_table = m",
+			"replacement": "do end",
+			"reason": "The window sizes table is built and never read, so its source and its unit label change nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if m_table then",
+			"original": "m_table",
+			"replacement": "false",
+			"reason": "The window sizes table is built and never read, so its source and its unit label change nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "ui_sizes = {",
+			"original": "ui_sizes = {\n\t\t\t\t\tdl     = hw.download_gb and (hw.download_gb .. \" Go\"),\n\t\t\t\t\tparams = m_table.parameters and m_table.parameters.total\n\t\t\t\t}",
+			"replacement": "do end",
+			"reason": "The window sizes table is built and never read, so its source and its unit label change nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "dl     = hw.download_gb and (hw.download_gb .. \" Go\"),",
+			"original": "\" Go\"",
+			"replacement": "\"\"",
+			"reason": "The window sizes table is built and never read, so its source and its unit label change nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local clean_repo = repo:gsub(\"[%c%s]\", \"\")",
+			"original": "\"[%c%s]\"",
+			"replacement": "\"\"",
+			"reason": "The repository identifier was already validated at entry and holds no space or control character to strip."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local clean_repo = repo:gsub(\"[%c%s]\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The repository identifier was already validated at entry and holds no space or control character to strip."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "do_cancel(true, \"stale\")",
+			"original": "do_cancel(true, \"stale\")",
+			"replacement": "do end",
+			"reason": "The freshness check just above already cancelled this attempt as stale."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "do_cancel(true, \"stale\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The freshness check just above already cancelled this attempt as stale."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "do_cancel(true, \"stale\")",
+			"original": "\"stale\"",
+			"replacement": "\"\"",
+			"reason": "The freshness check just above already cancelled this attempt as stale."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if out_l:find(\"gated\", 1, true) or out_l:find(\"priv\u00e9\", 1, true) or out_l:find(\"401\", 1, true) or out_l:find(\"403\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if b and b > max_bytes then max_bytes = b end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Taking an equal byte count leaves the maximum unchanged."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if _bytes_total > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The total is either zero or many megabytes."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if out:find(\"Termin\u00e9 !\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if download_window and out ~= \"\" then",
+			"original": "download_window and out ~= \"\"",
+			"replacement": "true",
+			"reason": "An empty chunk returned earlier, and the carried tail is always a string."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if download_window and out ~= \"\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "An empty chunk returned earlier, and the carried tail is always a string."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if download_window and out ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty chunk returned earlier, and the carried tail is always a string."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local merged = (_stream_tail or \"\") .. out",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty chunk returned earlier, and the carried tail is always a string."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if complete ~= \"\" then",
+			"original": "complete ~= \"\"",
+			"replacement": "true",
+			"reason": "The complete part ends at a newline, so it is never empty."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if complete ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The complete part ends at a newline, so it is never empty."
 		}
 	]
 }
