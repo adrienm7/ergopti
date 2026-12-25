@@ -703,6 +703,160 @@
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
 		},
 		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "const neutral = root.map((stem) => ({ stem, dir: '' }));",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "No reader takes the dir of these file records."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "const paths = Object.keys(choices[0].writes).sort();",
+			"original": "0",
+			"replacement": "1",
+			"reason": "At least two choices exist and all of them write the same paths."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "for (const write of control.choices[0].writes)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "At least two choices exist and all of them write the same paths with the same defaults."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (!['order', 'description_key', 'platforms', 'subsections'].includes(key)) {",
+			"original": "!['order', 'description_key', 'platforms', 'subsections'].includes(key)",
+			"replacement": "true",
+			"reason": "The four reserved section keys hold a number, a string or a list, where the walk returns at once."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (!['order', 'description_key', 'platforms', 'subsections'].includes(key)) {",
+			"original": "'description_key'",
+			"replacement": "''",
+			"reason": "The four reserved section keys hold a number, a string or a list, where the walk returns at once."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (!['order', 'description_key', 'platforms', 'subsections'].includes(key)) {",
+			"original": "'order'",
+			"replacement": "''",
+			"reason": "The four reserved section keys hold a number, a string or a list, where the walk returns at once."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (!['order', 'description_key', 'platforms', 'subsections'].includes(key)) {",
+			"original": "'platforms'",
+			"replacement": "''",
+			"reason": "The four reserved section keys hold a number, a string or a list, where the walk returns at once."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (!['order', 'description_key', 'platforms', 'subsections'].includes(key)) {",
+			"original": "'subsections'",
+			"replacement": "''",
+			"reason": "The four reserved section keys hold a number, a string or a list, where the walk returns at once."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (Object.hasOwn(texts, id) && !sameValue(texts[id], translations)) {",
+			"original": "Object.hasOwn(texts, id) && !sameValue(texts[id], translations)",
+			"replacement": "false",
+			"reason": "One id is one file and section, so every read of it carries the same translations."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (candidate !== '' && typeof en[candidate] === 'string' && en[candidate] !== '') {",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "No candidate key is the empty string and no locale holds an empty key."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (dot <= 0) throw new Error(`${entryPath} is not a manifest path`);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every feature path holds a dot: a shorter prefix without one ends in the same message."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (dot <= 0) throw new Error(`${entryPath} is not a manifest path`);",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Every feature path holds a dot: a shorter prefix without one ends in the same message."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (key === undefined) continue;",
+			"original": "key === undefined",
+			"replacement": "false",
+			"reason": "The recommended keys are object keys, never undefined, so an undefined listed key matches none."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (magicKey) built.magic_key = magicKey;",
+			"original": "magicKey",
+			"replacement": "true",
+			"reason": "A choice missing on a platform leaves the mandatory practice step unfed, so the build refuses either way."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "if (parts.length > 0 && Array.isArray(node.platforms)) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The entry recorded for the root is keyed by an empty string, which no lookup asks for."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "neutral.push({ stem, dir: '', extension: true });",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "No reader takes the dir of these file records."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "parent = dot > 0 ? parent.slice(0, dot) : '';",
+			"original": "0",
+			"replacement": "1",
+			"reason": "With the dot at index 1 the parent is one dotless character, which names no feature."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "parent = dot > 0 ? parent.slice(0, dot) : '';",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A dot at index 0 slices to the empty string, as the other branch does."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "parent = dot > 0 ? parent.slice(0, dot) : '';",
+			"original": "dot > 0",
+			"replacement": "true",
+			"reason": "Every feature path holds a dot, so shortening a dotless parent can never reach one."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "throw new Error(`${id}: two different translations share one id`);",
+			"original": "throw new Error(`${id}: two different translations share one id`);",
+			"replacement": "{}",
+			"reason": "One id is one file and section, so two different translations cannot share it."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "throw new Error(`${where} has an unknown label segment`);",
+			"original": "throw new Error(`${where} has an unknown label segment`);",
+			"replacement": "{}",
+			"reason": "Every segment built here carries a key, a text, a text_ref or a template."
+		},
+		{
+			"file": "{tools.codegen}/codegen-onboarding-catalogue.cjs",
+			"source": "} else if (typeof segment.template === 'string') {",
+			"original": "typeof segment.template === 'string'",
+			"replacement": "true",
+			"reason": "Every segment built here carries a key, a text, a text_ref or a template."
+		},
+		{
 			"file": "{tools.codegen}/codegen-owned-runtimes.cjs",
 			"source": "fs.writeFileSync(Registry.DOC_PATH, next, 'utf8');",
 			"original": "'utf8'",
