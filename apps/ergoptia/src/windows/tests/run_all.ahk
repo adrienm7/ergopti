@@ -706,6 +706,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/terminators/test_terminator_record_rules.ahk
 #Include unit/hotstrings/engine/catalogue/terminators/test_terminator_record_edits.ahk
 #Include unit/hotstrings/engine/catalogue/terminators/test_terminator_builtin_writes.ahk
+#Include unit/hotstrings/engine/catalogue/terminators/test_terminator_write_outcomes.ahk
 #Include unit/hotstrings/engine/catalogue/test_terminator_builtin_state.ahk
 #Include unit/hotstrings/engine/catalogue/test_terminator_admission.ahk
 #Include unit/hotstrings/engine/personal/test_toml_editor.ahk

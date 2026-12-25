@@ -661,10 +661,14 @@ HotstringsTerminatorBuiltinCommit(Changes, WriterFn := 0, NotifyFn := 0) {
 	if !ConfigCommitUpdates(ConfigurationFile, Plan.Updates, "the word expander settings", WriterFn, NotifyFn,
 			_HotstringsTerminatorPublishBuiltin.Bind(Owner, Plan.State, Plan.Stored))
 		return 0
-	; The file changed: record edits compare against its exact source.
-	try Owner.Source := FSReadUtf8Exact(ConfigurationFile)
-	catch as Err
-		LoggerError("HotstringsConfig", Format("The delimiter source could not be re-read after the write: {1}.", Err.Message))
+	; The file changed: record edits compare against its exact source. The reader
+	; answers false for a file another program holds: the owner keeps its source,
+	; or no row of the user's own delimiters could be drawn any more.
+	Source := FSReadUtf8Exact(ConfigurationFile)
+	if Source is String
+		Owner.Source := Source
+	else
+		LoggerError("HotstringsConfig", "The delimiter source could not be re-read after the write.")
 	if IsSet(HSE_InvalidateRuntimeDecisionProjection)
 		HSE_InvalidateRuntimeDecisionProjection()
 	return 1
