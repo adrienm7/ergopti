@@ -10,7 +10,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { elements, openSite } from '../../../mutation/modules/svelte-site/index.mjs';
+import { componentStub, elements, openSite } from '../../../mutation/modules/svelte-site/index.mjs';
 
 export { assert, elements };
 
@@ -30,7 +30,9 @@ export async function languagePage(language = 'en', route = '/', options = {}) {
 	const words = translator(language);
 	const html = async (component, props, context) =>
 		(await site.render(component, props, context)).html;
-	return { site, ...words, navigation, html };
+	const days = new Intl.DateTimeFormat(words.locale, { dateStyle: 'long', timeZone: 'UTC' });
+	const date = (day) => days.format(new Date(day));
+	return { site, ...words, date, navigation, html };
 }
 
 /** The text of each element of one tag, in order. */
@@ -56,3 +58,35 @@ export const hrefs = (html) => elements(html, 'a').map((link) => link.attributes
 /** The classes of an element, sorted. */
 export const classes = (element) =>
 	(element.attributes.class ?? '').split(' ').filter(Boolean).sort();
+
+const SITE_COMPONENTS = 'lib/components/site';
+/** The folder of the pages written in every language. */
+export const PAGES = 'routes/(site)/[[lang=language]]';
+
+/** Stubs that write what each child component of a page is given. */
+export const stubsOf = (names) =>
+	Object.fromEntries(
+		names.map((name) => [`${SITE_COMPONENTS}/${name}.svelte`, componentStub(name)])
+	);
+
+/** The props each stubbed child received, by its name, in order. */
+export const given = (html, name) =>
+	elements(html, 'site-stub')
+		.filter((stub) => stub.attributes['data-stub'] === name)
+		.map((stub) => JSON.parse(stub.attributes['data-props']));
+
+/**
+ * One page of the site, its child components replaced by stubs.
+ * @param {string} path The folder of the page under PAGES ('' for the home page).
+ * @param {{language?: string, data?: object, stubbed?: string[], params?: object, options?: object}} [setup]
+ * @returns {Promise<object>} The language page, with `out` (markup) and `head`.
+ */
+export async function renderPage(path, setup = {}) {
+	const { language = 'en', data, stubbed = [], options = {} } = setup;
+	const route = `/(site)/[[lang=language]]${path && `/${path}`}`;
+	const page = await languagePage(language, route, { stubs: stubsOf(stubbed), ...options });
+	const file = `${PAGES}/${path && `${path}/`}+page.svelte`;
+	const props = data === undefined ? {} : { data };
+	const { html, head } = await page.site.render(file, props);
+	return { ...page, out: html, head };
+}
