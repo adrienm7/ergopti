@@ -1,4 +1,4 @@
-﻿; tests/unit/core/text/toml/test_toml_reading_steps.ahk
+﻿; tests/unit/core/text/toml/steps/test_toml_reading_steps.ahk
 
 ; ==============================================================================
 ; MODULE: TOML Reading
@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
 
 ; Texts several lines share.
 class TomlReadingPiece {
