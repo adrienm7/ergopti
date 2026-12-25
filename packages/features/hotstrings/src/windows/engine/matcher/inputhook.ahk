@@ -818,8 +818,7 @@ HotstringPrefixWatcherRebuildIndex() {
 	; scan (the 6422 ms boot-tail rebuild seen in the logs). Ensuring it here makes
 	; the in-memory path the guaranteed choice for every bundled category.
 	_ensureStart := A_TickCount
-	if IsSet(HotstringsCacheEnsure)
-		try HotstringsCacheEnsure()
+	try HotstringsCacheEnsure()
 	_ensureMs := TickElapsed(_ensureStart)
 	; Build each category from the in-memory precompiled cache when available
 	; (_HS_CACHE_ROWS, populated once at boot for the HSE fast path) instead of
@@ -1171,7 +1170,7 @@ _PrefixApplyIdleReset(NowTick) {
 		Boundary: HSE_StartIsWordBoundary, LineStart: HSE_StartIsLineStart,
 		Fragment: _PrefixHasIncompleteFragment() }
 	; The caret has not moved: a quotation opened before the pause stays open.
-	if (HSE_PrivateAncestry == "" and IsSet(TypographyLayer_Hold))
+	if (HSE_PrivateAncestry == "")
 		TypographyLayer_Hold(HSE_Buffer)
 	_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true, , "here")
 	; A Backspace that follows still edits the word typed before the pause:
@@ -1211,7 +1210,7 @@ _PrefixEnsureInputContext(FocusToken := unset) {
 		; line it promised (HSE_StartIsLineStart) is still the one being bound.
 		Unbound := (_PrefixFocusedControlToken == 0)
 		KnownBoundary := Unbound ? HSE_StartIsWordBoundary : true
-		if (!Unbound and IsSet(TypographyLayer_Forget))
+		if (!Unbound)
 			TypographyLayer_Forget()
 		_PrefixInvalidateInputContext(FocusToken, KnownBoundary, Unbound and HSE_StartIsLineStart,
 			Unbound ? "unsure" : "elsewhere")
@@ -1621,7 +1620,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				HSEMatch := HSE_TryPersonalInfoCombo(ScriptInformation["MagicKey"])
 			}
 			if (HSEMatch == "" and IsSet(ScriptInformation) and ScriptInformation.Has("MagicKey")) {
-				if IsSet(UserHotstringsOnChar) && UserHotstringsOnChar(HSE_Buffer) {
+				if UserHotstringsOnChar(HSE_Buffer) {
 					HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
 					_PrefixCancelRender()
 					_PrefixAppendTypedChar(Char)
@@ -1640,7 +1639,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				_PrefixRecordMagicOutcome(Char, "typed_text_erased")
 				return
 			}
-			if (HSEMatch == "" and IsSet(DictionaryLayer_CorrectionSpec)) {
+			if (HSEMatch == "") {
 				DictionaryStarted := HotPath_Now()
 				HSEMatch := DictionaryLayer_CorrectionSpec(Char)
 				HotPath_LogIfSlow("Prefix.Dictionary", DictionaryStarted)
@@ -1649,7 +1648,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			}
 			; Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
 			; dashes (design page typography.md), an immediate Spec with no end character.
-			if (HSEMatch == "" and IsSet(TypographyLayer_Spec)) {
+			if (HSEMatch == "") {
 				HSEMatch := TypographyLayer_Spec(Char)
 				if (HSEMatch != "")
 					HSE_LastEndChar := "", HSE_TypoNbspStripped := false
@@ -1790,8 +1789,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 	; acceptance before HookDispatcher sees the same physical down. Record it
 	; here; the shared key-state owner deduplicates the later dispatcher callback.
 	KS_RecordPhysicalKeyDown(VK, SC, "prefix")
-	if IsSet(UserHotstringsObserveInput)
-		UserHotstringsObserveInput()
+	UserHotstringsObserveInput()
 	; Inert while paused — pairs with the _OnPrefixChar guard so this watcher's
 	; private InputHook is fully silent during suspend.
 	if A_IsSuspended
@@ -1809,7 +1807,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 	}
 	; This Tab accepts a dictionary completion: the acceptance reads the buffers
 	; (or has already updated them), so the Tab must not reset them.
-	if (VK == 0x09 and IsSet(DictionaryLayer_ClaimTabKeyDown) and DictionaryLayer_ClaimTabKeyDown())
+	if (VK == 0x09 and DictionaryLayer_ClaimTabKeyDown())
 		return
 	; Synthetic key events are rejected by InputHook I1.  Only an explicit
 	; engine-level suppression (used by standalone/manual callers) blocks a
@@ -1914,7 +1912,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 			; follows is empty, and a Backspace there deletes nothing. Shift+Enter
 			; inserts a newline in the multi-line TUIs and keeps no such promise.
 			; Enter starts a new line of the same text.
-			if (VK == 0x0D and HSE_PrivateAncestry == "" and IsSet(TypographyLayer_Hold))
+			if (VK == 0x0D and HSE_PrivateAncestry == "")
 				TypographyLayer_Hold(HSE_Buffer)
 			AtLineStart := (VK == 0x0D and !_PrefixModifierIsDown.Call("LShift")
 				and !_PrefixModifierIsDown.Call("RShift") and _PrefixTerminalHostFocused())
@@ -2274,7 +2272,7 @@ _PrefixDismissStaleSuggestion(DbgTag := "PrefixChanged", HideFn := 0) {
 	HasVisibleDecision := IsObject(_PrefixVisibleFireDecisions)
 		and _PrefixVisibleFireDecisions.Length > 0
 	; A dictionary completion carries no hotstring decision but is hidden the same way.
-	HadOffer := IsSet(DictionaryLayer_TakeOffer) && DictionaryLayer_TakeOffer()
+	HadOffer := DictionaryLayer_TakeOffer()
 	if !IsObject(_KLLastShownSuggestion) and !HasVisibleDecision and !HadOffer
 		return false
 	if HasMethod(HideFn, "Call")
@@ -2296,10 +2294,8 @@ _PrefixInvalidateVisibleSuggestion() {
 	PreviousCritical := Critical("On")
 	try _PrefixVisibleFireDecisions := []
 	finally Critical(PreviousCritical)
-	if IsSet(DictionaryLayer_TakeOffer)
-		DictionaryLayer_TakeOffer()
-	if IsSet(TooltipCancelPendingRequest)
-		TooltipCancelPendingRequest()
+	DictionaryLayer_TakeOffer()
+	TooltipCancelPendingRequest()
 }
 
 _PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration) {
@@ -2328,7 +2324,7 @@ _PrefixFireDecisionStillCurrent(Decision, CompletedBuffer := unset,
 	; context. The decision must retain both epochs through pixel publication and
 	; the later dispatch claim.
 	if Decision.HasOwnProp("UserCodeGeneration")
-		&& (!IsSet(UserHotstringsPreviewStillCurrent) || !UserHotstringsPreviewStillCurrent(Decision))
+		&& !UserHotstringsPreviewStillCurrent(Decision)
 		return false
 	if (Decision.PrefixContentGeneration != _PrefixContentGeneration
 		or Decision.PrefixInputContextGeneration
@@ -2450,8 +2446,7 @@ HotstringPrefixWatcherOnSurfacePresented(Items, SurfaceToken) {
 	}
 	if ClosesHotstringSuggestion {
 		; A dictionary completion becomes acceptable only once its bubble is painted.
-		if IsSet(DictionaryLayer_CompletionPresented)
-			DictionaryLayer_CompletionPresented(Items, SurfaceToken)
+		DictionaryLayer_CompletionPresented(Items, SurfaceToken)
 		return _NotifySuggestionDismissedForSurfaceReplacement(SurfaceToken)
 	}
 	if !IsObject(PrimaryItem)
@@ -2851,8 +2846,6 @@ _PrefixDecisionDisplayText(Decision) {
 	; that will fire. Mask that snapshot for display without re-reading mutable
 	; personal state or changing the complete value frozen for dispatch.
 	if (Spec.HasOwnProp("PreviewFields") and Spec.HasOwnProp("PreviewValues")) {
-		if !IsSet(_PIPreviewMaskedText)
-			return ""
 		try return _PIPreviewMaskedText(Spec.PreviewFields, Spec.PreviewValues)
 		catch
 			return ""
@@ -3090,8 +3083,7 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 ; of the word (dictionary/engine/layer.ahk); otherwise the empty answer retires
 ; the surface. The offer passes the same last currency check as a hotstring row.
 _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration, InputContextGeneration) {
-	Items := IsSet(DictionaryLayer_CompletionItems)
-		? DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration) : ""
+	Items := DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration)
 	if !IsObject(Items)
 		return _PrefixRetireEmptyLookup(Owner, DbgTag)
 	if !_PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration)
