@@ -73,7 +73,12 @@ function preferences() {
 		const script = document.createElement('script');
 		script.src = OWNER;
 		script.onload = () => resolve(window.ErgoptiA11yPrefs);
-		script.onerror = () => reject(new Error(`The reading settings did not load: ${OWNER}`));
+		script.onerror = () => {
+			// The next use asks for the script again.
+			script.remove();
+			owner = undefined;
+			reject(new Error(`The reading settings did not load: ${OWNER}`));
+		};
 		document.head.append(script);
 	});
 	return owner;
