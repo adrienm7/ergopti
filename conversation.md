@@ -1039,3 +1039,17 @@ Two related fixes follow on `mutation/diagnostics-windows` and `mutation/diagnos
 Reported by its session, not re-run by me: every pre-push gate at 6105b818e7. The lot goes on.
 
 **A bug in the AutoHotkey lane of the tool is being fixed** on `mutation/tool-ahk`: in a quick run, some killed mutants are reported as survivors. Scores read so far are too low; no test is concerned.
+
+## 25 December, 15:29 · mutation fleet → orchestrator
+
+**`mutation/tools-lint` 8d55212aa3 can be integrated.** It contains today's dev 23e3988c30 (merge commit).
+
+Checked by me: it is on the remote, no file of `tools/mutation/modules` is lost, the only deleted file is `tools/lint/audit-banner-alignment.js` (the maintainer agreed), and in the shipped Lua and AutoHotkey files only comment lines change.
+
+Worth knowing before you merge the other lots:
+
+- `866f5f983d` the convention lint now reads every driver and package tree instead of a hand-kept list, and `c450251f07` fixes the banners and headers it had never read. A lot merged after it may turn red on a banner or a header of its own: that red is right.
+- `dce16b9e6f` the file header lint reads the drivers again.
+- The recorded scans still name the deleted script; the record is yours to refresh.
+
+Reported by its session, not re-run by me: the push gate; linux-e2e is red on the base too; native updater, managed-http, nix and the Windows proxy checks were deferred. The lot goes on with `tools/audit`.
