@@ -283,7 +283,7 @@ _ParseTomlFileImpl(Path, UseCache, StoreCache, ProvidedContent := unset,
 		; Values decoded by this parse, published per parse for the boot budget.
 		Decoded := 0
 
-		loop parse, Content, "`n", "`r" {
+		loop parse, Content, "`n`r" {
 				Line := Trim(A_LoopField)
 
 				; --- Continuation of a multi-line array ---
@@ -355,7 +355,7 @@ _ParseTomlFileImpl(Path, UseCache, StoreCache, ProvidedContent := unset,
 				if !eq
 						continue
 				; In a skipped section only an opening array changes the line state.
-				if !SectionKept && SubStr(LTrim(SubStr(Line, eq + 1), " `t"), 1, 1) != "["
+				if !SectionKept && !RegExMatch(SubStr(Line, eq + 1), "^[ `t]*[\[{]")
 						continue
 				key := TOML_DecodeKey(Trim(SubStr(Line, 1, eq - 1)))
 				val := Trim(SubStr(Line, eq + 1))
@@ -369,7 +369,7 @@ _ParseTomlFileImpl(Path, UseCache, StoreCache, ProvidedContent := unset,
 				; A quoted ] on the opening line is data, not the array terminator.
 				PendingQuote := ""
 				PendingEscaped := false
-				PendingDepth := (SubStr(val, 1, 1) = "[")
+				PendingDepth := (SubStr(val, 1, 1) = "[" || (SubStr(val, 1, 1) = "{" && SubStr(val, -1) != "}"))
 						? _TOML_ArrayScanFragment(val, 0, &PendingQuote, &PendingEscaped) : 0
 				if (PendingDepth > 0) {
 						PendingKey := key
@@ -672,7 +672,7 @@ TOML_CoerceValue(raw, PreserveBooleanLiterals := false) {
 		if (StrLower(raw) = "false")
 				return PreserveBooleanLiterals ? TOML_Bool(false) : false
 		; Quoted string.
-		if (SubStr(raw, 1, 1) = '"' && SubStr(raw, -1) = '"')
+		if (StrLen(raw) >= 2 && SubStr(raw, 1, 1) = '"' && SubStr(raw, -1) = '"')
 				return TOML_Unescape(SubStr(raw, 2, StrLen(raw) - 2))
 		; Array of strings: [ "a", "b", ... ]
 		if (SubStr(raw, 1, 1) = "[" && SubStr(raw, -1) = "]") {

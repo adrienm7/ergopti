@@ -1,0 +1,26 @@
+--- tests/manifests/area_lists.lua
+
+--- ==============================================================================
+--- MODULE: Linux Test Modules By Area
+--- DESCRIPTION:
+--- Joins the lists of this folder. One list per area lets several branches add
+--- tests without meeting in one file.
+--- ==============================================================================
+
+local MODULES = {}
+for _, area in ipairs({
+	require("tests.manifests.ai"),
+	require("tests.manifests.ai_common"),
+	require("tests.manifests.core"),
+	require("tests.manifests.core_shared"),
+	require("tests.manifests.core_text"),
+	require("tests.manifests.diagnostics"),
+	require("tests.manifests.layouts"),
+	require("tests.manifests.menu"),
+	require("tests.manifests.platform"),
+	require("tests.manifests.settings"),
+}) do
+	for _, module_name in ipairs(area) do MODULES[#MODULES + 1] = module_name end
+end
+
+return MODULES

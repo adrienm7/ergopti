@@ -34,9 +34,8 @@ local parent_of = NativePath.dirname
 -- fallback base when hs.configdir does not reach the repository root. The
 -- leading "@" from debug.getinfo source strings is stripped if present.
 local _script_dir = (function()
-	local src = (debug.getinfo(1, "S") or {}).source or ""
-	src = src:gsub("^@", "")
-	return parent_of(src) or ""
+	local src = debug.getinfo(1, "S").source:gsub("^@", "")
+	return parent_of(src)
 end)()
 
 
@@ -98,7 +97,7 @@ function M.find_from_configdir(relative_target, max_steps, required_mode)
 	-- This handles setups where hs.configdir = ~/.hammerspoon (a symlink to
 	-- the macos/ sub-tree) and therefore does not reach the repo root that
 	-- holds the app folder's _shared/.
-	if _script_dir ~= "" then
+	if _script_dir then
 		Logger.debug(LOG, "find_from_configdir('%s'): retrying from script dir '%s'.", relative_target, _script_dir)
 		result = M.find_upward(_script_dir, relative_target, max_steps, required_mode)
 		if result then return result end

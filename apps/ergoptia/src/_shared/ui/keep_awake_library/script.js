@@ -373,6 +373,7 @@ window.initData = hostCallback(function (data) {
 	_os = data.os || _os;
 	_defaults = Object.assign(_defaults, data.defaults || {});
 	applyDomStrings();
+	window.tellNamedRegions();
 	_doc = checkedDoc(data.doc);
 	_thumbnails = data.thumbnails || {};
 	render();
@@ -504,6 +505,8 @@ function wire() {
 		edit('set_apps', [_selected, _os, apps]);
 	});
 	document.addEventListener('keydown', function (e) {
+		// An input method composition keeps its own Escape.
+		if (e.isComposing || e.keyCode === 229) return;
 		if (e.key === 'Escape') _post({ action: 'close' });
 	});
 }

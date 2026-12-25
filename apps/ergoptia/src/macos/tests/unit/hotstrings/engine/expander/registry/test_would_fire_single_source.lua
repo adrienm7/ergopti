@@ -45,7 +45,7 @@ helpers.describe("would_fire: one rule for every consumer", function()
 		local consumers = {
 			{ symbol = "function M.would_fire", name = "expander (the definition)" },
 			{
-				symbol = "local resolution = Expander.resolve_magic_action",
+				symbol = "function M.expand_magic",
 				name = "the keyboard engine",
 			},
 			{
@@ -61,12 +61,12 @@ helpers.describe("would_fire: one rule for every consumer", function()
 				"because it did not")
 		end
 
-		local src = helpers.read_driver_source("function M.resolve_magic_action")
+		local src = helpers.read_driver_source("function M.resolve(engine")
 		helpers.assert_true(src ~= nil, "the shared prospective resolver must be readable")
-		helpers.assert_true(src:find("M.would_fire(mapping, auto_buffer)", 1, true) ~= nil,
+		helpers.assert_true(src:find("engine.would_fire(mapping, auto_buffer)", 1, true) ~= nil,
 			"star candidates must reach the shared match predicate")
 		helpers.assert_true(src:find(
-			"resolve_terminator_match(mapping, end_buffer, physical_magic, true)", 1, true) ~= nil,
+			"engine.terminator_match(mapping, end_buffer, physical_magic, true)", 1, true) ~= nil,
 			"end-character candidates must reach the emitter's shared terminator predicate")
 	end)
 

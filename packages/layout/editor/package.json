@@ -1,8 +1,81 @@
 {
 	"name": "@ergopti/editor",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "Edits an Ergopti layout source and compiles it to every target (macOS keylayout, Windows KLC and DLL, Linux XKB). It holds the model, the per-layer composer and the layer editor the Lab assembles.",
-	"license": "MIT",
-	"main": "src/common/layout_editor/editor_model.js"
+	"description": "Edit a keyboard layout in code: layers, dead keys, tap-holds and shortcuts, with undo, live typing and export to macOS, Windows and Linux.",
+	"keywords": [
+		"keyboard-layout",
+		"layout-editor",
+		"keylayout",
+		"klc",
+		"dead-keys",
+		"layers",
+		"tap-hold",
+		"undo-redo"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/layout/editor#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/layout/editor"
+	},
+	"license": "MIT AND BSD-3-Clause",
+	"main": "src/common/layout_editor/editor_model.js",
+	"exports": {
+		".": "./src/common/layout_editor/editor_model.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./dist/index.d.mts",
+				"default": "./dist/index.mjs"
+			},
+			"./package.json": "./package.json"
+		},
+		"include": {
+			"borrowed/smol-toml.js": "{lab.ui}/vendor/smol-toml.js",
+			"borrowed/edit_history.js": "{lab.ui}/edit_history.js"
+		},
+		"classicScripts": {
+			"scripts": [
+				"_generated/layer_editor/layer_data.js",
+				"_generated/layout_composer/composer_data.js",
+				"src/common/layer_editor/layer_model.js",
+				"src/common/layout_composer/composer_model.js",
+				"src/common/layout_composer/reference_layouts.js",
+				"src/common/layout_composer/source_model.js",
+				"src/common/layout_composer/source_compiler.js",
+				"src/common/layout_composer/source_emulation.js",
+				"_generated/layout_editor/key_tables.js",
+				"src/common/layout_editor/zip_writer.js",
+				"borrowed/smol-toml.js",
+				"src/common/layout_composer/target_compiler.js",
+				"_generated/layout_editor/kbd_dll_writer.js",
+				"_generated/layout_editor/kbd_setup_stub.js",
+				"src/common/layout_editor/source_io.js",
+				"borrowed/edit_history.js",
+				"src/common/layout_editor/editor_model.js"
+			],
+			"globals": {
+				"editor": "LayoutEditorModel",
+				"files": "LayoutSourceIO"
+			},
+			"commonjs": {
+				"borrowed/smol-toml.js": "exports"
+			}
+		}
+	}
 }

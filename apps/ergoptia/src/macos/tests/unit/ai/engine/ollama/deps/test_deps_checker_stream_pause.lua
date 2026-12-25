@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.ollama_deps_fixture")
+local F = require("tests.support.ai.ollama.ollama_deps_fixture")
 
 --- Starts a bootstrap, opens its window when `opened`, then hands over.
 local function running(opened, body)

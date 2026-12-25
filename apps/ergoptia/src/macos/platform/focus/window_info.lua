@@ -44,11 +44,10 @@ local function empty_info()
 end
 
 --- Builds a WindowInfo table from an hs.window object.
---- @param win userdata hs.window instance.
+--- @param win userdata|nil hs.window instance; without one every read fails and leaves its field empty.
 --- @return table WindowInfo with populated fields.
 local function info_from_window(win)
 	local info = empty_info()
-	if not win then return info end
 
 	local ok_title, title = pcall(function() return win:title() end)
 	if ok_title and type(title) == "string" then
@@ -206,10 +205,10 @@ end
 --- @return table|nil observation { window, x, y, w, h, state, monitor = { id, width }|nil }
 function M.focused_topology()
 	local ok, observation = pcall(function()
+		-- No focused window, or one without a frame, raises here: nothing to observe.
 		local win = hs.window.focusedWindow()
-		if not win then return nil end
 		local id, frame = win:id(), win:frame()
-		if id == nil or not frame or not frame.w or frame.w <= 0 or frame.h <= 0 then return nil end
+		if id == nil or frame.w <= 0 or frame.h <= 0 then return nil end
 		local screen = win:screen()
 		local screen_frame = screen and screen:frame() or nil
 		local state = "normal"

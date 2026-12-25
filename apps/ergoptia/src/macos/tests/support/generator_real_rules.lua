@@ -42,13 +42,12 @@ local STUBS = {
 	["keyboard.engine.runtime.generator"] = false,
 }
 
---- A model of the rules the recommended settings deploy, changed as asked.
---- @param pairs_config table Combo id -> { combo, tap, hold }.
---- @param holds table|nil Key id -> { tap, hold }.
---- @param tap_holds_off boolean|nil The Tap-Holds switch is off.
---- @return table engine
-function M.engine(pairs_config, holds, tap_holds_off)
-	local names, engine = {}, nil
+--- Builds the rules the recommended settings deploy, changed as asked.
+--- @param change function fn(state) changes the settings before the build.
+--- @param use function|nil fn(rules, Generator) runs while the real modules are loaded.
+--- @return table rules, table legacy What an older release's block is proven with.
+function M.rules(change, use)
+	local names, rules, legacy = {}, nil, nil
 	for name in pairs(STUBS) do names[#names + 1] = name end
 	helpers.with_fresh_modules(names, function()
 		for name, stub in pairs(STUBS) do
@@ -59,15 +58,30 @@ function M.engine(pairs_config, holds, tap_holds_off)
 		local keys   = assert(Config.load_tap_hold_keys(DATA_DIR .. "tap_hold_keys.json"))
 		local combos = assert(Config.load_mod_combos(DATA_DIR .. "mod_combos.json"))
 		local state  = Config.build_recommended_state(keys, combos)
-		state.tap_holds_enabled, state.lone_modifier_tap_max_ms = not tap_holds_off, 0
-		for id, slots in pairs(holds or {}) do state.tap_hold_config[id] = slots end
-		for id, slots in pairs(pairs_config) do state.mod_combos_config[id] = slots end
-		local config, err = Generator.build_karabiner_json(state,
+		change(state)
+		local config, err, legacy_rules = Generator.build_karabiner_json(state,
 			assert(Config.load_available_actions(DATA_DIR .. "actions.json")), keys, combos,
 			Config.compute_non_canonical_combos(combos), DATA_DIR, TOKEN)
 		assert(config, "generation failed: " .. tostring(err))
-		engine = KarabinerModel.new(config.profiles[1].complex_modifications.rules,
-			{ variables = { [Generator.mode_variable_name(TOKEN)] = 1 } })
+		rules, legacy = config.profiles[1].complex_modifications.rules, legacy_rules
+		if use then use(rules, Generator) end
+	end)
+	return rules, legacy
+end
+
+--- A model of the rules the recommended settings deploy, changed as asked.
+--- @param pairs_config table Combo id -> { combo, tap, hold }.
+--- @param holds table|nil Key id -> { tap, hold }.
+--- @param tap_holds_off boolean|nil The Tap-Holds switch is off.
+--- @return table engine
+function M.engine(pairs_config, holds, tap_holds_off)
+	local engine
+	M.rules(function(state)
+		state.tap_holds_enabled, state.lone_modifier_tap_max_ms = not tap_holds_off, 0
+		for id, slots in pairs(holds or {}) do state.tap_hold_config[id] = slots end
+		for id, slots in pairs(pairs_config) do state.mod_combos_config[id] = slots end
+	end, function(rules, Generator)
+		engine = KarabinerModel.new(rules, { variables = { [Generator.mode_variable_name(TOKEN)] = 1 } })
 	end)
 	return engine
 end

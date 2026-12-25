@@ -26,11 +26,16 @@
 ---    device's rows belong to its key.
 --- 4. Fail closed: a typing row this parser does not understand stops the pass
 ---    instead of being copied in clear under a claim that all is sealed.
---- 5. Pure: files, cipher and clock are ports, so a test drives every stop.
+--- 5. Read back whole before the move (ledger_check.lua): each statement of the
+---    stage must be the ledger's own bytes, or differ only by envelopes that open
+---    to exactly the text they replace. The trailing bytes are written once per
+---    size, so a flush the owner made of the finished stage stays true.
+--- 6. Pure: files, cipher and clock are ports, so a test drives every stop.
 --- ==============================================================================
 
 local M = {}
 
+local LedgerCheck = require("metrics.engine.journal.ledger_check")
 local Plan = require("metrics.engine.privacy.text_migration_core")
 local SqliteLiteral = require("core.fs.engine.sqlite.literal")
 local trim = require("core.text.engine.utils_core").trim
@@ -251,6 +256,41 @@ function M.convert(sql, device_id, cipher)
 	return splice(sql, row.values, replaced), changed, kept
 end
 
+--- Whether a stored literal is an envelope that opens to the text of another.
+local function opens_to(cipher, sealed, original)
+	local value = SqliteLiteral.decode(original)
+	return Plan.needs_seal(value) and Plan.opens_to(cipher, SqliteLiteral.decode(sealed), value)
+end
+
+--- Whether a staged statement holds everything its source does: the same bytes
+--- but for columns now sealed, each opening to the text it replaces, and columns
+--- a pass clears.
+--- @param sql string The ledger's statement.
+--- @param staged string The stage's.
+--- @param cipher table The driver's text cipher, its vault unlocked.
+--- @return boolean
+function M.holds(sql, staged, cipher)
+	local start = code_start(sql)
+	local spec = sealed_table(sql:sub(start, start + 80))
+	if not spec then return false end
+	local row, sealed_row = read_row(sql, start), read_row(staged, start)
+	if not row or not sealed_row or #row.values ~= #sealed_row.values then return false end
+	local replaced = {}
+	for _, column in ipairs(spec.columns) do
+		local position = row.index[column.name]
+		if position then
+			local before, after = trimmed(sql, row.values[position]), trimmed(staged, sealed_row.values[position])
+			if before ~= after and not opens_to(cipher, after, before) then return false end
+			replaced[position] = after
+		end
+	end
+	for _, column in ipairs(spec.cleared) do
+		local position = row.index[column]
+		if position and trimmed(sql, row.values[position]) ~= "NULL" then replaced[position] = "NULL" end
+	end
+	return splice(sql, row.values, replaced) == staged
+end
+
 --- Replaces one text column of a statement that inserts into one table, on
 --- whichever device the row was written.
 --- @param sql string One complete statement, with the blanks and comments before it.
@@ -297,45 +337,35 @@ local function is_state(state)
 	return true
 end
 
---- Puts the finished stage in the ledger's place.
+--- Puts the finished stage, read back whole, in the ledger's place.
 --- @param state table The rewrite's offsets.
 --- @param rest string Trailing comments and blanks: the rollover marker is one.
 local function publish(files, state, rest)
-	if rest ~= "" and files.write(state.stage, rest) ~= true then return "failed", "the stage could not be written" end
 	local published, reason = files.publish(state.source + #rest, state.stage + #rest)
 	if published == "done" then return "done" end
 	if published == "wait" then return "more" end
 	return "failed", reason
 end
 
---- Starts or resumes the rewrite of one ledger.
---- @param options table {
----   device_id = string, cipher = the driver's text cipher,
----   convert = function|nil: what to do with each statement instead of sealing
----     it, with the results of M.convert; it needs neither device nor cipher,
----   state = table|nil: what state() returned before a stop, for this same ledger,
----   files = {
----     read = function(offset, count) -> string|nil: the ledger's bytes, "" at its end,
----     write = function(offset, text) -> boolean: puts bytes in the stage and reads them back,
----     publish = function(source_size, stage_size) -> "done", "wait" or nil, reason:
----       replaces the ledger by a stage of exactly that size; "wait" asks for
----       another step, because the ledger grew or is being appended to,
----     discard = function(): removes the stage },
----   now_ms = function, budget_ms = number }
---- @return table rewrite { step, state, cancel }
-function M.new(options)
-	local files, device_id, cipher = options.files, options.device_id, options.cipher
-	local convert = options.convert
-	if convert == nil then
-		assert(type(device_id) == "string" and device_id ~= "", "a ledger rewrite needs its device")
-		convert = function(sql) return M.convert(sql, device_id, cipher) end
-	end
-	for _, name in ipairs({ "read", "write", "publish", "discard" }) do
-		assert(type(files[name]) == "function", "a ledger rewrite needs the port " .. name)
-	end
-	-- Offsets of the ledger bytes copied and of the stage bytes written
-	local state = is_state(options.state) and options.state or { source = 0, stage = 0, changed = 0, kept = 0 }
-	local rewrite = {}
+--- The conversion of a rewrite, and the check that a staged statement is its result.
+--- @return function convert, function same
+local function conversion(options)
+	-- Another conversion depends on no key: made again, it must give the same bytes
+	local own = options.convert
+	if own then return own, function(source, staged) return own(source) == staged end end
+	local device_id, cipher = options.device_id, options.cipher
+	assert(type(device_id) == "string" and device_id ~= "", "a ledger rewrite needs its device")
+	return function(sql) return M.convert(sql, device_id, cipher) end,
+		function(source, staged) return M.holds(source, staged, cipher) end
+end
+
+--- The copy of a ledger into its stage.
+--- @param options table The rewrite's.
+--- @param state table The rewrite's offsets, advanced here.
+--- @param convert function What to do with each statement.
+--- @return function copy_until
+local function copier(options, state, convert)
+	local files = options.files
 
 	--- Copies the statements of `text` that are complete, up to the deadline.
 	--- @return integer|nil consumed, string|nil reason
@@ -379,14 +409,52 @@ function M.new(options)
 		end
 	end
 
+	return copy_until
+end
+
+--- Starts or resumes the rewrite of one ledger.
+--- @param options table {
+---   device_id = string, cipher = the driver's text cipher,
+---   convert = function|nil: what to do with each statement instead of sealing
+---     it, with the results of M.convert; it needs neither device nor cipher,
+---   state = table|nil: what state() returned before a stop, for this same ledger,
+---   files = {
+---     read = function(offset, count) -> string|nil: the ledger's bytes, "" at its end,
+---     write = function(offset, text) -> boolean: puts bytes in the stage and reads them back,
+---     read_stage = function(offset, count) -> string|nil: the stage's bytes,
+---     publish = function(source_size, stage_size) -> "done", "wait" or nil, reason:
+---       replaces the ledger by a stage of exactly that size, once every byte
+---       written is on disk; "wait" asks for another step, because the flush is
+---       running or the ledger grew or is being appended to,
+---     discard = function(): removes the stage },
+---   now_ms = function, budget_ms = number }
+--- @return table rewrite { step, state, cancel }
+function M.new(options)
+	local files = options.files
+	local convert, same = conversion(options)
+	for _, name in ipairs({ "read", "write", "read_stage", "publish", "discard" }) do
+		assert(type(files[name]) == "function", "a ledger rewrite needs the port " .. name)
+	end
+	-- Offsets of the ledger bytes copied and of the stage bytes written
+	local state = is_state(options.state) and options.state or { source = 0, stage = 0, changed = 0, kept = 0 }
+	local copy_until = copier(options, state, convert)
+	local rewrite = {}
+	local check = LedgerCheck.new({ files = files, statement_end = M.statement_end, block_bytes = REWRITE_BLOCK_BYTES,
+		same = same })
+
 	--- Runs one bounded step.
 	--- @return string status "more", "done" or "failed"
 	--- @return string|nil reason
 	function rewrite.step()
-		local rest, status, reason = copy_until(options.now_ms() + options.budget_ms)
+		local deadline = options.now_ms() + options.budget_ms
+		local rest, status, reason = copy_until(deadline)
 		if not rest then return status, reason end
 		if code_start(rest) <= #rest then return "failed", "the ledger ends inside a statement" end
-		if state.changed > 0 then return publish(files, state, rest) end
+		if state.changed > 0 then
+			status, reason = check.finish(state.source, state.stage, rest, function() return options.now_ms() >= deadline end)
+			if status ~= "done" then return status, reason end
+			return publish(files, state, rest)
+		end
 		-- Nothing to seal: the ledger stays the file it is
 		files.discard()
 		return "done"

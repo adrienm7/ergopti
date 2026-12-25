@@ -56,6 +56,7 @@ local OWNED = {
 	"ai.engine.local_servers.ports_core",
 	"ai.engine.local_servers.model_capabilities",
 	"ai.engine.api.parser_core",
+	"ai.engine.api.parser_diff",
 	"ai.engine.settings.profile_selector",
 	"ai.engine.prediction.prompt_action",
 	"ai.engine.prediction.prompt_builder_core",
@@ -87,6 +88,7 @@ local OWNED = {
 	"core.text.engine.toml_codec.key_path",
 	"core.text.engine.toml_codec.reader",
 	"core.text.engine.toml_codec.record_scanner",
+	"core.text.engine.toml_codec.line_breaks",
 	-- The real TOML reader opens its source through this shared owner.
 	"core.text.engine.toml_codec.source_open",
 	"keyboard.engine.wrap_pair",
@@ -104,6 +106,7 @@ local OWNED = {
 	"onboarding.adapters.accessibility_permission",
 	"clipboard.adapters.clipboard",
 	"diagnostics.adapters.event_provenance",
+	"keyboard.adapters.event_tap_gate",
 	"core.fs.adapters.file_system",
 	"diagnostics.adapters.metadata_command_stats",
 	"core.fs.adapters.write_lock_path",

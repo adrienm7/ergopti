@@ -310,7 +310,7 @@ function M.new(ctx)
 				_timer_slots[slot] = nil
 			end
 			Logger.error(LOG, "Startup timer '%s' could not be armed: %s.",
-				slot, tostring(ok_timer and timer_committed or handle_or_error))
+				slot, ok_timer and tostring(timer_committed) or tostring(handle_or_error))
 			return false
 		end
 		if owner.authorized ~= true then
@@ -401,20 +401,16 @@ function M.new(ctx)
 			Logger.error(LOG, "Startup requirement settlement observation is unavailable.")
 			return
 		end
-		local generation = _startup_check_generation
 		local owner = { installing = true, authorized = true, lease = nil, ready = false }
 		_startup_settlement_observer = owner
 		local function retired()
 			if owner.installing == true then owner.ready = true; return end
 			if _startup_settlement_observer ~= owner then return end
 			if cancel_settlement_observer() ~= true then return end
-			if generation ~= _startup_check_generation or _startup_paused == true
-				or _startup_abort_pending ~= true then return end
-			if arm_startup_timer("settlement", 0, function()
-				if generation == _startup_check_generation and _startup_abort_pending == true then
-					settle_startup_abort()
-				end
-			end) ~= true then
+			-- Not fenced by the check generation: the refused dispatch that delivered
+			-- this terminal bumps it, and the pending abort is still this one.
+			if _startup_paused == true or _startup_abort_pending ~= true then return end
+			if arm_startup_timer("settlement", 0, settle_startup_abort) ~= true then
 				Logger.error(LOG, "Startup original settlement handoff was refused.")
 			end
 		end
@@ -1237,6 +1233,7 @@ function M.new(ctx)
 			_startup_paused = false
 			_startup_timer_generation = _startup_timer_generation + 1
 
+			-- An unsettled abort refuses the resume, so no branch may overwrite it
 			local committed = settle_startup_abort() == true
 			local deferred_start = _startup_requested == true
 			if deferred_start then
@@ -1244,7 +1241,7 @@ function M.new(ctx)
 				committed = check_startup(
 					_transactional_resume_authority,
 					resume_epoch) == true
-			elseif _pause_snapshot and _pause_snapshot.reattach_active then
+			elseif committed and _pause_snapshot and _pause_snapshot.reattach_active then
 				if type(models_mgr.resume_reattached_download) ~= "function" then
 					committed = false
 				else
@@ -1268,7 +1265,8 @@ function M.new(ctx)
 						})
 					committed = ok == true and result == true
 				end
-			elseif _pause_snapshot and _pause_snapshot.reattach_timer_pending then
+			elseif committed and _pause_snapshot and _pause_snapshot.reattach_timer_pending
+				and (state.llm_enabled == true or _reattach_awaits_enable ~= true) then
 				committed = type(_reattach_callback) == "function"
 					and arm_startup_timer("reattach", 0.5, _reattach_callback) == true
 			end
@@ -1357,8 +1355,9 @@ function M.new(ctx)
 	--- @return boolean settled True when no reattachment timer remains armed.
 	function runtime_switch.disarm()
 		if _timer_slots.reattach == nil then return true end
-		if cancel_startup_timer("reattach") ~= true then return false end
+		-- Even a refused stop fences the timer: only the next switch-on re-arms it
 		_reattach_awaits_enable = true
+		if cancel_startup_timer("reattach") ~= true then return false end
 		Logger.info(LOG, "AI switched off: the pending download reattachment is disarmed.")
 		return true
 	end

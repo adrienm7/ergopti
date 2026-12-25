@@ -8,8 +8,8 @@ function md4(message) {
 	const padded = Buffer.alloc(((message.length + 8) >>> 6) * 64 + 64);
 	message.copy(padded);
 	padded[message.length] = 0x80;
-	padded.writeUInt32LE((message.length * 8) >>> 0, padded.length - 8);
-	padded.writeUInt32LE(Math.floor((message.length * 8) / 2 ** 32), padded.length - 4);
+	// The upper half of the length stays zero: a longer message is refused here.
+	padded.writeUInt32LE(message.length * 8, padded.length - 8);
 	let [a, b, c, d] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
 	for (let offset = 0; offset < padded.length; offset += 64) {
 		const word = (index) => padded.readUInt32LE(offset + index * 4);

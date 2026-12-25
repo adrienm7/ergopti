@@ -603,11 +603,16 @@ ErgoptiLayout_Init(RegistryDir) {
  * default of its own (maintainer decision of 2026-12-14).
  * @param Feature {String} The key's shortcut id ("e_acute"...).
  * @param LayoutLetter {String} The layout's letter for the key.
- * @returns {String}
+ * @param ScanCode {String} The key ("SCxxx"): the shortcuts of another layout
+ *   replace the layout's letter there (layouts/engine/shortcut_layout.ahk).
+ * @returns {String} "" when the chosen layout has a dead key there.
  */
-ErgoptiShortcutLetter(Feature, LayoutLetter) {
+ErgoptiShortcutLetter(Feature, LayoutLetter, ScanCode := "") {
 	Picked := AccentedShortcutTargetLetter(Feature)
-	return Picked != "" ? Picked : LayoutLetter
+	if Picked != ""
+		return Picked
+	Cells := ScanCode != "" ? ShortcutLayout_Cells() : 0
+	return Cells && Cells.Has(ScanCode) ? Cells[ScanCode] : LayoutLetter
 }
 
 ; The scan code each accented key was registered on, with the letter
@@ -637,6 +642,29 @@ ErgoptiShortcutKeyRecord(Feature, ScanCode, Letter, LayoutLetter) {
 ErgoptiShortcutKeyIsEmulated(Feature) => _ErgoptiShortcutKeys().Has(Feature)
 
 /**
+ * The accented shortcut the built-in emulation registered on a key.
+ * @param ScanCode {String} "SCxxx".
+ * @returns {String} The shortcut id, "" for any other key.
+ */
+ErgoptiShortcutFeatureOf(ScanCode) {
+	for Feature, Key in _ErgoptiShortcutKeys()
+		if Key.scan == ScanCode
+			return Feature
+	return ""
+}
+
+/**
+ * The letter an accented key's chords send while none is picked.
+ * @param Feature {String} A shortcut id the emulation registered.
+ * @returns {String} "" when the chosen shortcut layout has a dead key there.
+ */
+ErgoptiShortcutDefaultLetter(Feature) {
+	Key := _ErgoptiShortcutKeys()[Feature]
+	Cells := ShortcutLayout_Cells()
+	return Cells && Cells.Has(Key.scan) ? Cells[Key.scan] : Key.layout
+}
+
+/**
  * Moves an accented key's RemappedList entry to the letter its shortcut now
  * picks: the slot validation and the shortcut helpers find a letter's key there.
  * @param Feature {String} The shortcut id.
@@ -646,6 +674,11 @@ ErgoptiShortcutLetterFollow(Feature) {
 	Keys := _ErgoptiShortcutKeys()
 	if !Keys.Has(Feature)
 		return false
+	; Another layout's shortcuts give each letter one key: the table is theirs.
+	if ShortcutLayout_Cells() {
+		ShortcutLayout_FillRemapped(LayoutEmulationRemapped())
+		return true
+	}
 	Key := Keys[Feature]
 	Letter := ErgoptiShortcutLetter(Feature, Key.layout)
 	; The emulation's own table: RemappedList while it is on, kept by its owner

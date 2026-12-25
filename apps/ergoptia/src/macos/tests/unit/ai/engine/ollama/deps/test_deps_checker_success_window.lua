@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.ollama_deps_fixture")
+local F = require("tests.support.ai.ollama.ollama_deps_fixture")
 
 local function hide_delay()
 	return require("core.timing.engine.timings").sec("tooltip", "success_banner_autohide_ms")

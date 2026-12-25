@@ -148,7 +148,7 @@ function M.arm(flags, on_applied)
 	end
 
 	local tap_candidate = nil
-	local ok, tap_or_err = pcall(hs.eventtap.new, { hs.eventtap.event.types.keyDown }, function(event)
+	local ok, tap_or_err = pcall(require("keyboard.adapters.event_tap_gate").new, { hs.eventtap.event.types.keyDown }, function(event)
 		if _delivering ~= true or _tap ~= tap_candidate then return false end
 		local provenance, status, fence = EventProvenance.classify_with_fence(
 			event, "modifier_injector")
@@ -198,7 +198,7 @@ function M.arm(flags, on_applied)
 		-- leaves that callback inert while keeping the arm recoverable.
 		committed = true
 		return false, fence_events
-	end)
+	end, { waits = false })
 
 	if not ok then
 		Logger.error(LOG, "arm(): hs.eventtap.new failed — %s", tostring(tap_or_err))

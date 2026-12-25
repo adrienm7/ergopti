@@ -23,8 +23,8 @@ local LOG = "metrics.ui.menu.metrics"
 
 --- Builds the metrics/keystats submenu.
 --- Reports the at-rest migration and offers to stop it.
---- Converting a year of stored rows takes minutes, and without this entry the
---- user ticks menu.metrics.encrypt_at_rest and sees nothing happen at all.
+--- Sealing a year of stored rows after an update takes minutes, and without this
+--- entry the menu would not say why the computer works.
 ---
 --- PROVIDER data — the `metrics_migration` list declares the slot and the shared
 --- renderer draws the row. A `list` and not a `command`, because the label IS the
@@ -189,7 +189,6 @@ local function _manifest_metrics_rows(ctx, k)
 				return
 			end
 			local result = setter(not privacy(key)())
-			-- Encryption returns its posture, so false can also acknowledge OFF.
 			-- Re-read the owner after either outcome; never publish an optimistic tick.
 			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 			return result
@@ -252,9 +251,7 @@ local function _manifest_metrics_rows(ctx, k)
 		if committed == true and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		return committed
 	end
-	getters["metrics_encrypt_enabled"] = privacy("encrypt")
 	local TransferHost = require("metrics.engine.transfer.host")
-	getters["metrics_vault_absent"] = TransferHost.vault_absent
 	TransferHost.set_on_changed(ctx.on_menu_changed)
 	--- One vault row: the service is built when a row is used, not with the menu.
 	local function vault(name)
@@ -344,7 +341,6 @@ local function _manifest_metrics_rows(ctx, k)
 	render_ctx.commands = require("metrics.engine.view.menu_commands").build({
 		collection = { toggle = toggle_collection },
 		scope = { restore = restore_metrics_scope },
-		encryption = { toggle = toggle("encrypt", k.set_encrypt_enabled) },
 		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
 			backup = vault("backup") },
 		filters = filter_port,
@@ -356,6 +352,11 @@ local function _manifest_metrics_rows(ctx, k)
 	-- The migration readout, as the one row a `list` provider returns: its label
 	-- is the progress itself.
 	local providers = {
+		[require("settings.engine.keys").COMMAND.VAULT_NOTICE] = function()
+			return TransferHost.notice_rows(function(commands, getters)
+				return ManifestMenu.template_rows("metrics_vault_notice_rows", commands, getters)
+			end)
+		end,
 		["metrics_migration"] = function() return { _migration_row(k) } end,
 		["metrics_availability"] = function() return _availability_rows(k) end,
 		-- The applications whose typing is never recorded: the same submenu the

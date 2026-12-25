@@ -32,7 +32,8 @@
 ---    actually left (a refused move keeps the old folder, which the file still
 ---    names). When the new text cannot be published, the configuration folder
 ---    moves back to the folder the file still names, so boot never selects an
----    empty folder while the user's one sits elsewhere.
+---    empty folder while the user's one sits elsewhere. The former parent the
+---    merge removed is created again first, and the report drops the move.
 --- 5. Permanent by Decision (maintainer decision, 2026-12-17): the migration
 ---    is rename infrastructure, kept for good and driven only by the products
 ---    manifest, so a later rename moves the folders of the name it replaces.
@@ -47,6 +48,8 @@
 local M = {}
 
 local NativePath = require("core.fs.engine.native_path")
+local Rows = require("settings.engine.migration.legacy_folder_rows")
+local same_folder, below = Rows.same_folder, Rows.below
 
 
 
@@ -249,27 +252,6 @@ end
 -- =====================================
 -- =====================================
 
---- Compares two folder spellings, ignoring trailing separators (a backslash is one only on Windows).
---- @param a string
---- @param b string
---- @return boolean
-local function same_folder(a, b)
-	return NativePath.without_trailing_separators(a) == NativePath.without_trailing_separators(b)
-end
-
---- The part of `path` below `folder`, separator first, or nil when `path` is
---- not inside it.
---- @param path string
---- @param folder string
---- @return string|nil rest
-local function below(path, folder)
-	local base = NativePath.without_trailing_separators(folder)
-	if base == "" or #path <= #base + 1 or path:sub(1, #base) ~= base then return nil end
-	local separator = path:sub(#base + 1, #base + 1)
-	if not NativePath.separators():find(separator, 1, true) then return nil end
-	return NativePath.without_trailing_separators(path:sub(#base + 1))
-end
-
 --- The folder a custom locator names in place of `renamed.from`: the same
 --- parent, with the folder named `renamed.to`. Only a folder whose last name is
 --- exactly the old one is renamed, or its `renamed.to` subfolder (the logs
@@ -458,17 +440,28 @@ end
 --- Where a path went, from the moves of a report.
 ---
 --- A path that is a moved or backed-up entry, or lies below one, is the same
---- path below where that entry went.
+--- path below where that entry went. With the plan, the former folder of a
+--- merge is the folder its entries joined, as soon as one of them left or the
+--- emptied folder was removed.
 --- @param report table Report from apply.
 --- @param path string Absolute path.
---- @return string|nil relocated Nil when no entry holding it moved.
---- @return table|nil entry The report row of the entry that moved.
-function M.relocated(report, path)
+--- @param plan table|nil The plan given to apply.
+--- @return string|nil relocated Nil when nothing holding it moved.
+--- @return table|nil holder What moved, for legacy_folder_rows move_back: the report row of the
+---   entry, or the merge step whose former folder the path names.
+function M.relocated(report, path, plan)
 	for _, kind in ipairs({ "moved", "backed_up" }) do
 		for _, entry in ipairs(report[kind]) do
 			if same_folder(path, entry.from) then return NativePath.without_trailing_separators(entry.to), entry end
 			local rest = below(path, entry.from)
 			if rest then return NativePath.without_trailing_separators(entry.to) .. rest, entry end
+		end
+	end
+	for _, step in ipairs(plan or {}) do
+		if step.from_dir and same_folder(path, step.from_dir) then
+			local left = #Rows.held(report, step) > 0
+			for _, dir in ipairs(report.removed) do left = left or same_folder(dir, step.from_dir) end
+			if left then return NativePath.without_trailing_separators(step.to_dir), step end
 		end
 	end
 	return nil
@@ -575,15 +568,7 @@ function M.publish_paths_file(path, rules, backup_suffix, report, ports)
 	for _, rule in ipairs(rules) do
 		local kind, entry = nil, nil
 		if rule.restorable and rule.source then kind, entry = outcome_of(report, rule.source) end
-		if kind == "moved" or kind == "backed_up" then
-			local back, why = ports.rename(entry.to, entry.from)
-			if back then
-				report.restored[#report.restored + 1] = { from = entry.to, to = entry.from }
-			else
-				report.kept[#report.kept + 1] = { from = entry.to, to = entry.from, reason = "restore_failed",
-					detail = why }
-			end
-		end
+		if kind == "moved" or kind == "backed_up" then Rows.move_back(report, entry, ports) end
 	end
 end
 

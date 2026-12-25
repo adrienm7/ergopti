@@ -3,14 +3,13 @@
 ; ==============================================================================
 ; MODULE: Configuration Transition Runtime Tests
 ; DESCRIPTION:
-; Exercises strict result typing, runtime target builders, retained terminal
-; ownership, real-path reset intention order, and non-Critical lifecycle entry.
+; Exercises strict result typing, the runtime target builder, retained terminal
+; ownership and non-Critical lifecycle entry.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Truthy/malformed values never authorize a transition outcome.
-; 2. Reset specs carry one present placeholder followed by two deletions.
-; 3. Runtime callbacks prove inherited Critical is disabled around I/O seams.
-; 4. Failed terminal acquisition remains a typed retry with no leaked barrier.
+; 2. Runtime callbacks prove inherited Critical is disabled around I/O seams.
+; 3. Failed terminal acquisition remains a typed retry with no leaked barrier.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -66,7 +65,6 @@ _CTRT_TargetBuildersUseExactSchema() {
 	Guarded := ConfigTransitionPresentTarget("C:\cfg\guarded.toml", "new",
 		Map("present", 1, "hash",
 			"0000000000000000000000000000000000000000000000000000000000000000"))
-	Absent := ConfigTransitionAbsentTarget("C:\cfg\tap_hold.toml")
 	AssertEqual(3, Present.Count)
 	AssertEqual("C:\cfg\config.toml", Present["path"])
 	AssertTrue((Present["new_present"] is Integer)
@@ -74,40 +72,13 @@ _CTRT_TargetBuildersUseExactSchema() {
 	AssertEqual("new", Present["new_content"])
 	AssertEqual(4, Guarded.Count)
 	AssertEqual(64, StrLen(Guarded["expected_old"]["hash"]))
-	AssertEqual(3, Absent.Count)
-	AssertTrue((Absent["new_present"] is Integer)
-		&& Absent["new_present"] == 0)
-	AssertEqual("", Absent["new_content"])
 	for InvalidExpected in ["0", 1, []]
 		_CTRT_MalformedExpectedOldIsRefused(InvalidExpected)
 }
-Test("config transition runtime: target builders match strict core schema "
+Test("config transition runtime: the target builder matches the strict core schema "
 	. "(config-transition-runtime-target-schema)",
 	_CTRT_TargetBuildersUseExactSchema)
 
-_CTRT_ResetSpecsAreCompleteAndOrdered() {
-	ConfigPath := "C:\cfg\config.toml"
-	TapHoldPath := "C:\cfg\tap_hold.toml"
-	ApiPath := "C:\cfg\api_entries.json"
-	Specs := _ConfigResetTransitionTargets(ConfigPath, TapHoldPath, ApiPath)
-	AssertEqual(3, Specs.Length)
-	AssertEqual(ConfigPath, Specs[1]["path"])
-	AssertTrue(Specs[1]["new_present"] == 1)
-	AssertContains(Specs[1]["new_content"], "[_meta]")
-	AssertContains(Specs[1]["new_content"], "schema_version = " . ConfigMigrateCurrentVersion() . "`n",
-		"the placeholder carries the version the boot migration reads")
-	AssertEqual(TapHoldPath, Specs[2]["path"])
-	AssertTrue(Specs[2]["new_present"] == 0)
-	AssertEqual(ApiPath, Specs[3]["path"])
-	AssertTrue(Specs[3]["new_present"] == 0)
-}
-Test("config transition runtime: reset declares placeholder then two deletes "
-	. "(config-transition-runtime-reset-specs)",
-	_CTRT_ResetSpecsAreCompleteAndOrdered)
-
-; One invalid directory per call, so the refused call reads a parameter, for
-; the same reason as _CTRT_MalformedExpectedOldIsRefused.
-; @param Invalid {String} A directory the absolute Windows-path grammar rejects.
 _CTRT_InvalidConfigDirIsRefused(Invalid) {
 	AssertFalse(ConfigTransitionNormalizeConfigDir(Invalid) is String,
 		"invalid config directory unexpectedly accepted: " . Invalid)

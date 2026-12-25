@@ -62,14 +62,14 @@ M.FLUSH_INTERVAL_MS = 60000
 -- Every counter, by name. A name is "<area>.<what>".
 local COUNTER_NAMES = {
 	"loop.idle_ticks", "loop.idle_wakes_input", "loop.idle_timeouts", "loop.idle_wakes_requested",
-	"loop.periodic_ticks", "loop.deferred_runs",
+	"loop.periodic_ticks",
 	"input.pump_calls", "input.events", "input.key_events", "input.pointer_events",
 	"input.forwarded_events",
 	"taphold.processed", "taphold.ticks",
-	"output.uinput_writes", "output.uinput_events", "shell.spawns",
+	"output.uinput_events", "shell.spawns",
 	"hotstring.matches", "hotstring.expansions",
 	"keystats.ingests", "keystats.flushes",
-	"tray.builds", "tray.opens", "tray.rows", "tray.fills", "tray.row_replacements",
+	"tray.builds", "tray.rows", "tray.fills", "tray.row_replacements",
 }
 
 -- Every span (a duration with its count, total and maximum), by name.
@@ -79,7 +79,7 @@ local SPAN_NAMES = {
 	"output.uinput_write",
 	"hotstring.match", "hotstring.expand",
 	"keystats.ingest", "keystats.flush",
-	"tray.build", "tray.open", "tray.fill",
+	"tray.build", "tray.fill",
 	-- A key's kernel stamp to its forwarded write: the latency a user feels,
 	-- queueing in the loop included. Wall clock on both ends (evdev stamps on
 	-- CLOCK_REALTIME), so it is aggregated, never judged as a segment.
@@ -87,10 +87,11 @@ local SPAN_NAMES = {
 	"layout.switch", "config.reload",
 }
 
-local _counts, _totals = {}, {}                 -- name -> interval / lifetime count
-local _span_n, _span_sum, _span_max = {}, {}, {} -- name -> interval figures
-local _life_n, _life_sum, _life_max = {}, {}, {} -- name -> lifetime figures
-local _span_slow, _life_slow = {}, {}            -- name -> slow occurrences
+-- Every figure is set by reset_state().
+local _counts, _totals                -- name -> interval / lifetime count
+local _span_n, _span_sum, _span_max   -- name -> interval figures
+local _life_n, _life_sum, _life_max   -- name -> lifetime figures
+local _span_slow, _life_slow          -- name -> slow occurrences
 local _interval_start_ms = nil
 
 -- Slow threshold in milliseconds of each span that is a declared Linux segment.
@@ -122,7 +123,7 @@ local function warn_slow(fmt, ...) Logger.warn(HOTPATH_LOG, fmt, ...) end
 
 -- Open spans, in nesting order; reset with the figures. The reporter holds the
 -- rate limiter of the WARNING (window shared with macOS); the slow counts stay exact.
-local _nesting = Segments.new_nesting(threshold_of, Segments.new_slow_reporter(warn_slow))
+local _nesting
 
 local function reset_state()
 	_counts, _totals = {}, {}
@@ -140,13 +141,20 @@ local function reset_state()
 end
 reset_state()
 
+--- Refuses a name that is not declared above, where its caller wrote it.
+--- @param known table The figures of its kind.
+--- @param kind string "counter" or "span".
+--- @param name string
+local function require_declared(known, kind, name)
+	if known[name] == nil then error("unknown perf " .. kind .. " '" .. tostring(name) .. "'", 3) end
+end
+
 --- Adds to a counter.
 --- @param name string A declared counter.
 --- @param amount number|nil Defaults to 1.
 function M.count(name, amount)
-	local current = _counts[name]
-	if current == nil then error("unknown perf counter '" .. tostring(name) .. "'", 2) end
-	_counts[name] = current + (amount or 1)
+	require_declared(_counts, "counter", name)
+	_counts[name] = _counts[name] + (amount or 1)
 end
 
 --- Opens a span: every clock() is closed by span(), which nesting relies on.
@@ -162,13 +170,12 @@ end
 --- @param started number The stamp clock() returned.
 --- @return number elapsed_ms The measured duration.
 function M.span(name, started)
-	local n = _span_n[name]
-	if n == nil then error("unknown perf span '" .. tostring(name) .. "'", 2) end
+	require_declared(_span_n, "span", name)
 	if type(started) ~= "number" then error("perf span '" .. name .. "' closed without a clock() stamp", 2) end
 	local elapsed, _, slow = _nesting.close(name, started, Monotonic.now_ms())
-	_span_n[name] = n + 1
+	_span_n[name] = _span_n[name] + 1
 	_span_sum[name] = _span_sum[name] + elapsed
-	if elapsed > _span_max[name] then _span_max[name] = elapsed end
+	_span_max[name] = math.max(_span_max[name], elapsed)
 	if slow then _span_slow[name] = _span_slow[name] + 1 end
 	return elapsed
 end
@@ -178,18 +185,14 @@ end
 --- @param name string A declared span.
 --- @param elapsed_ms number
 function M.record(name, elapsed_ms)
-	local n = _span_n[name]
-	if n == nil then error("unknown perf span '" .. tostring(name) .. "'", 2) end
+	require_declared(_span_n, "span", name)
 	if type(elapsed_ms) ~= "number" or elapsed_ms ~= elapsed_ms then
 		error("perf span '" .. name .. "' recorded without a duration", 2)
 	end
-	_span_n[name] = n + 1
+	_span_n[name] = _span_n[name] + 1
 	_span_sum[name] = _span_sum[name] + elapsed_ms
-	if elapsed_ms > _span_max[name] then _span_max[name] = elapsed_ms end
+	_span_max[name] = math.max(_span_max[name], elapsed_ms)
 end
-
--- luv.gettimeofday, bound at the first record_age(); false without luv.
-local _gettimeofday = nil
 
 --- Records the age of an event from its kernel stamp (evdev stamps on
 --- CLOCK_REALTIME unless EVIOCSCLOCKID changed it, which this driver never
@@ -199,12 +202,10 @@ local _gettimeofday = nil
 --- @param name string A declared span.
 --- @param stamp_us number The event's kernel stamp in microseconds.
 function M.record_age(name, stamp_us)
-	if _gettimeofday == nil then
-		local ok, luv = pcall(require, "luv")
-		_gettimeofday = ok and type(luv) == "table" and luv.gettimeofday or false
-	end
-	if not _gettimeofday then return end
-	local seconds, microseconds = _gettimeofday()
+	local ok, luv = pcall(require, "luv")
+	local gettimeofday = ok and type(luv) == "table" and luv.gettimeofday
+	if not gettimeofday then return end
+	local seconds, microseconds = gettimeofday()
 	local age_ms = ((seconds * 1000000 + microseconds) - stamp_us) / 1000
 	if age_ms >= 0 then M.record(name, age_ms) end
 end
@@ -213,7 +214,7 @@ end
 --- @return boolean
 local function debug_on()
 	local level = Logger.get_level
-	return type(level) == "function" and (tonumber(level()) or DEBUG_LEVEL + 1) <= DEBUG_LEVEL
+	return type(level) == "function" and (tonumber(level()) or math.huge) <= DEBUG_LEVEL
 end
 
 --- Opens a span that a person waits on, with its paired TRACE line at DEBUG.
@@ -221,7 +222,7 @@ end
 --- @param name string A declared span.
 --- @return number The stamp to pass to done().
 function M.trace(name)
-	if _span_n[name] == nil then error("unknown perf span '" .. tostring(name) .. "'", 2) end
+	require_declared(_span_n, "span", name)
 	if debug_on() then Logger.trace(SPAN_LOG, "%s…", name) end
 	return M.clock()
 end
@@ -291,7 +292,7 @@ local function flush(now_ms)
 		_span_slow[name] = 0
 		_life_n[name] = _life_n[name] + _span_n[name]
 		_life_sum[name] = _life_sum[name] + _span_sum[name]
-		if _span_max[name] > _life_max[name] then _life_max[name] = _span_max[name] end
+		_life_max[name] = math.max(_life_max[name], _span_max[name])
 		_span_n[name], _span_sum[name], _span_max[name] = 0, 0, 0
 	end
 	_interval_start_ms = now_ms

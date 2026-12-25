@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_metrics_encrypt_off_removed/expected.toml
+
+[_meta]
+schema_version = 32
+
+[metrics]
+enabled = true
+private_filter_enabled = false

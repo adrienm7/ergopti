@@ -50,10 +50,9 @@ local function reload_already_terminating()
 	return checked and in_progress == true
 end
 
--- Hard cap on how deep the recursive personal-hotstrings watcher scan descends.
--- Same rationale as hotstrings/engine/catalogue/personal_hotstrings.lua's SCAN_MAX_DEPTH: the scanned
--- tree is a user-writable folder, so a self-referential symlink would make a
--- naive recursion loop forever and abort boot with a stack overflow (F-LOW-4).
+-- How deep the Linux watcher walks the personal hotstrings folder. FSEvents
+-- reports the whole tree here, so nothing is walked; the two drivers keep the
+-- same declared bound.
 local SCAN_MAX_DEPTH = 16
 
 -- Ignore file-change events for this long after the watchers are armed. macOS
@@ -117,11 +116,11 @@ local function canonical_path(path, cache)
 	cache[path] = observed
 	local ok, resolved = pcall(hs.fs.pathToAbsolute, path)
 	if ok and type(resolved) == "string" and resolved ~= "" then
-		observed.key = resolved == "/" and resolved or resolved:gsub("/+$", "")
-		observed.absent = false
-		return observed.key, false
+		-- The root's key is "", the common prefix of every other key.
+		observed.key = resolved:gsub("/+$", "")
+		return observed.key
 	end
-	if not ok or resolved ~= nil or path == "/" then
+	if not ok or resolved ~= nil then
 		Logger.warn(LOG, "File-watcher path identity is unproved for '%s': %s.",
 			tostring(path), tostring(ok and "native resolution refused" or resolved))
 		return nil
@@ -142,7 +141,7 @@ local function canonical_path(path, cache)
 			return nil
 		end
 	end
-	observed.key = (parent_key == "/" and "" or parent_key) .. "/" .. NativePath.basename(path)
+	observed.key = parent_key .. "/" .. NativePath.basename(path)
 	observed.absent = true
 	return observed.key, true
 end
@@ -156,7 +155,6 @@ local function path_is_within(path, root)
 	local key = canonical_path(path, identities)
 	local prefix = canonical_path(root, identities)
 	if key == nil or prefix == nil then return false end
-	if prefix == "/" then return key:sub(1, 1) == "/" end
 	return key == prefix or key:sub(1, #prefix + 1) == prefix .. "/"
 end
 
@@ -210,7 +208,7 @@ function M.start(ctx)
 	local ignored_dirs = {}
 	for _, d in ipairs(ctx.ignored_dirs or {}) do
 		local key = canonical_path(d)
-		if key then ignored_dirs[#ignored_dirs + 1] = key == "/" and "/" or key .. "/" end
+		if key then ignored_dirs[#ignored_dirs + 1] = key .. "/" end
 	end
 
 	--- True when a changed path lies inside an ignored runtime directory.
@@ -259,8 +257,6 @@ function M.start(ctx)
 	local lifecycle_generation = 0
 	local native_watchers = {}
 	local timer_cleanup_backlog = {}
-	local callback_admissions = {}
-	local owner_published = false
 
 	-- Drop FSEvents replays delivered during the post-boot suppress window (see
 	-- BOOT_SUPPRESS_SEC). Captured now because M.start runs at the tail of boot,
@@ -295,7 +291,6 @@ function M.start(ctx)
 		-- Logical revocation precedes native cleanup. A callback already queued by
 		-- FSEvents/NSTimer is therefore inert even when native stop is uncertain.
 		lifecycle_active = false
-		for _, admission in ipairs(callback_admissions) do admission.active = false end
 		lifecycle_generation = lifecycle_generation + 1
 		if git_hold.since ~= nil then
 			Logger.warn(LOG, "File watchers stopped while a Git operation held their reload.")
@@ -330,10 +325,8 @@ function M.start(ctx)
 	--- as the root for exact rollback debt. A fully settled refusal publishes
 	--- nothing and therefore cannot be mistaken for operational ownership.
 	local function publish_owner()
-		if owner_published then return end
 		watcher_roots[#watcher_roots + 1] = owner
 		_G.script_watchers = watcher_roots
-		owner_published = true
 	end
 
 	--- Revokes callbacks and rolls every staged watcher back in reverse order.
@@ -353,8 +346,6 @@ function M.start(ctx)
 	--- @param candidate any Constructor result.
 	--- @return boolean valid
 	local function valid_watcher(candidate)
-		local candidate_type = type(candidate)
-		if candidate_type ~= "table" and candidate_type ~= "userdata" then return false end
 		local ok, valid = pcall(function()
 			return type(candidate.start) == "function" and type(candidate.stop) == "function"
 		end)
@@ -370,9 +361,11 @@ function M.start(ctx)
 	--- @param allow_unavailable boolean Whether constructor unavailability may be skipped.
 	--- @return boolean committed
 	local function acquire_watcher(path, callback, label, allow_unavailable)
-		local admission = { active = false }
+		-- A constructor can keep the callback and still give no watcher: only an
+		-- acquired one may reload.
+		local acquired = false
 		local function guarded_callback(...)
-			if not lifecycle_active or admission.active ~= true then return end
+			if not lifecycle_active or not acquired then return end
 			return callback(...)
 		end
 		local constructed, candidate_or_err = xpcall(function()
@@ -398,7 +391,7 @@ function M.start(ctx)
 				tostring(owner_or_err))
 			return false
 		end
-		callback_admissions[#callback_admissions + 1] = admission
+		acquired = true
 		return true
 	end
 	-- Distinct source paths changed since the current burst began, and the awake
@@ -409,8 +402,8 @@ function M.start(ctx)
 	-- mid-operation (macos-reload-during-git-pull).
 	local burst_paths     = {}
 	local burst_count     = 0
-	local last_change_sec = 0
-	local reload_refusal_logged = false
+	local last_change_sec
+	local reload_refusal_logged
 	-- One « Reloading » notice per burst: a refused reload is retried every
 	-- 0.5 s and used to notify on every attempt (NUI-005, measured: four
 	-- refusals then an admission gave five notices).
@@ -423,7 +416,7 @@ function M.start(ctx)
 	local fire_reload
 
 	local function arm_timer(msg)
-		if not lifecycle_active then return false end
+		if not lifecycle_active then return end
 		lifecycle_generation = lifecycle_generation + 1
 		local generation = lifecycle_generation
 		if reload_timer then
@@ -437,7 +430,7 @@ function M.start(ctx)
 		local timer
 		local ok, timer_or_err = pcall(hs.timer.doAfter, 0.5, function()
 			if not lifecycle_active or generation ~= lifecycle_generation then return end
-			if reload_timer == timer then reload_timer = nil end
+			reload_timer = nil
 			fire_reload(msg)
 		end)
 		timer = ok and timer_or_err or nil
@@ -446,27 +439,23 @@ function M.start(ctx)
 			or type(timer.stop) ~= "function" then
 			Logger.error(LOG, "Could not arm file-watcher debounce timer: %s",
 				tostring(ok and "timer unavailable" or timer_or_err))
-			return false
+			return
 		end
 		reload_timer = timer
-		return true
 	end
 
 	--- Records a batch of changed paths and (re)arms the settle poll.
 	--- @param msg string Notification message for the eventual reload.
 	--- @param changed table|nil Absolute paths that changed in this event.
 	local function note_change(msg, changed)
-		if not lifecycle_active then return end
 		local now = TimerScheduler.awake_time()
 		-- Ignore the FSEvents batch macOS replays right after an hs.reload(): during
 		-- the boot window these are the previous session's changes, not a new edit.
 		if TimerScheduler.awake_time() < suppress_until then return end
-		if type(changed) == "table" then
-			for _, p in ipairs(changed) do
-				if not burst_paths[p] then
-					burst_paths[p] = true
-					burst_count = burst_count + 1
-				end
+		for _, p in ipairs(changed) do
+			if not burst_paths[p] then
+				burst_paths[p] = true
+				burst_count = burst_count + 1
 			end
 		end
 		last_change_sec = now
@@ -476,7 +465,6 @@ function M.start(ctx)
 
 	local field_run_hold_logged = false
 	fire_reload = function(msg)
-		if not lifecycle_active then return end
 		-- Hold the reload while the working tree is still being written FROM ANY
 		-- SOURCE, so hs.reload() never re-execs init.lua against a half-updated,
 		-- internally inconsistent tree (which errors during boot and, via repeated
@@ -577,7 +565,6 @@ function M.start(ctx)
 					return false
 				end
 				burst_paths, burst_count = {}, 0
-				reload_refusal_logged = false
 				reload_notice_sent = false
 				return true
 			end)
@@ -601,7 +588,6 @@ function M.start(ctx)
 
 	-- Catches file creation, deletion, and renames in the hotstrings directory
 	local function hotstrings_changed(paths)
-		if not lifecycle_active then return end
 		local hit, identities = {}, {}
 		for _, p in ipairs(paths) do
 			if is_hotstring_source(p)
@@ -629,7 +615,6 @@ function M.start(ctx)
 	-- that no longer has to be walked at all.
 	local personal_root = NativePath.without_trailing_separators(personal_dir)
 	local function personal_hotstrings_changed(paths)
-		if not lifecycle_active then return end
 		local hit, identities = {}, {}
 		for _, p in ipairs(paths) do
 			-- /tmp is excluded for the same reason the old per-directory callback
@@ -662,7 +647,6 @@ function M.start(ctx)
 	then
 		local personal_info_key = canonical_path(personal_info_path)
 		local function personal_info_changed(paths)
-			if not lifecycle_active then return end
 			local hit, identities = {}, {}
 			for _, path in ipairs(paths) do
 				if (personal_info_key == nil or canonical_path(path, identities) == personal_info_key)
@@ -693,7 +677,6 @@ function M.start(ctx)
 		end
 		local config_key = canonical_path(config_source.path)
 		local function config_source_changed(paths)
-			if not lifecycle_active then return end
 			local identities = {}
 			for _, path in ipairs(paths) do
 				if config_key == nil or canonical_path(path, identities) == config_key then
@@ -715,7 +698,6 @@ function M.start(ctx)
 	-- drive Hammerspoon runtime behavior and warrant a reload
 	Logger.debug(LOG, "Configuring file watchers for auto-reloading…")
 	local function project_changed(paths)
-		if not lifecycle_active then return end
 		local hit, identities = {}, {}
 		for _, p in ipairs(paths) do
 			-- Ignore temporary files (tokens, etc.); a batch may still carry a real
@@ -748,7 +730,6 @@ function M.start(ctx)
 	-- applying the is_runtime_artefact filter they lacked.
 	publish_owner()
 	lifecycle_active = true
-	for _, admission in ipairs(callback_admissions) do admission.active = true end
 	-- A change between the settings load and this arming produced no event:
 	-- check the disk once now that every later change will be reported.
 	if config_source ~= nil then

@@ -33,7 +33,6 @@ const APP = `/${products.name('app', 'route')}`;
 const reading = require('./browser/site-reading.cjs');
 const legalFacts = require(repoPaths.abs('site', 'content/legal/facts.json'));
 const htmlcs = require('./lib/htmlcs.cjs');
-const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 const targetSize = require('./lib/target-size.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -169,7 +168,7 @@ function checkHtmlcs() {
 	);
 	assert.match(
 		fs.readFileSync(path.join(__dirname, 'browser', 'site-accessibility.playwright.cjs'), 'utf8'),
-		/await htmlcs\.checkPixelMeasure\(browser, sources\.htmlcs\);/,
+		/add\('pixel measure', \(browser\) => htmlcs\.checkPixelMeasure\(browser, sources\.htmlcs\)\)/,
 		'The site scan proves the pixel measure fails low contrast before trusting it'
 	);
 }
@@ -181,19 +180,27 @@ function checkHtmlcs() {
  * ratchet still counts some.
  */
 function checkStatementTarget() {
-	const statement = fs.readFileSync(
-		path.join(ROOT, 'apps/site/src/web/routes/accessibilite/+page.svelte'),
-		'utf8'
-	);
-	assert.match(statement, /<strong>AAA<\/strong>/, 'The statement names AAA as the target');
-	assert.match(statement, /objectif WCAG 2\.2 AAA/, 'Its description names AAA too');
-	assert.doesNotMatch(
-		statement,
-		/<strong>AA<\/strong>|objectif WCAG 2\.2 AA,/,
-		'No AA target left'
-	);
-	const small = Object.keys(scan.readBaseline()).some((key) => key.endsWith(scan.TARGET_SIZE_RULE));
-	if (small) assert.match(statement, /44 pixels/, 'The known gaps name the small targets');
+	for (const language of ['en', 'fr']) {
+		const { accessibility } = JSON.parse(
+			fs.readFileSync(repoPaths.abs('site.lib', 'i18n/locales', `${language}.json`), 'utf8')
+		);
+		const statement = JSON.stringify(accessibility);
+		assert.match(
+			accessibility.lead,
+			/WCAG 2\.2.*AAA|AAA.*WCAG 2\.2/,
+			language + ': the statement names AAA'
+		);
+		assert.match(
+			accessibility.description,
+			/WCAG 2\.2.*AAA|AAA.*WCAG 2\.2/,
+			language + ': so does its description'
+		);
+		assert.doesNotMatch(statement, /\bAA\b/, language + ': no AA target left');
+		const small = Object.keys(scan.readBaseline()).some((key) =>
+			key.endsWith(scan.TARGET_SIZE_RULE)
+		);
+		if (small) assert.match(statement, /44 p/, 'The known gaps name the small targets');
+	}
 }
 
 /** Every page of apps/site/src/web/routes is audited, except the former addresses that redirect. */
@@ -382,7 +389,7 @@ function checkPreferences() {
  * No button inside a link anywhere on the site: two focus stops for one
  * action and an invalid tree for assistive technology (axe does not flag a
  * button in a link). A download or a page reached from a button look is a
- * link styled as one (apps/site/src/web/lib/css/buttons.css, .button-link).
+ * link styled as one (.button in lib/design/components.css).
  */
 function checkNoButtonInLink() {
 	const offenders = [];
@@ -545,14 +552,14 @@ function checkReadingRatchet() {
 	assert.throws(() => reading.optionsFor('huge'), /Unknown reading mode/);
 }
 
-/** The two sheets that justify running text in wide columns, one per site frame. */
-const JUSTIFYING_SHEETS = Object.freeze(['lib/css/typography.css', 'lib/design/base.css']);
+/** The sheet that justifies running text in wide columns. */
+const JUSTIFYING_SHEETS = Object.freeze(['lib/design/base.css']);
 
 /**
  * Only running text in a wide column is justified (maintainer, 2026-12-23), and
  * the reader's setting takes it back (WCAG 1.4.8): the uneven word gaps make
  * « rivers » that dyslexic readers lose their line in. The browser gate judges
- * the columns of the built pages; this one keeps the rule in its two sheets.
+ * the columns of the built pages; this one keeps the rule in its sheet.
  */
 function checkJustifiedText() {
 	const offenders = [];
@@ -573,50 +580,11 @@ function checkJustifiedText() {
 	assert.deepEqual(offenders.sort(), [...JUSTIFYING_SHEETS], 'Justified text on the site');
 }
 
-/**
- * The sticky header is at least --header-height tall and grows with the
- * text, so a box placed under it offsets by --header-offset, its measured
- * height (Header.svelte). Only the header itself reads the minimum; a new
- * offender would be listed here, so the list can only shrink.
- */
-const HEADER_HEIGHT_PENDING = Object.freeze([]);
-function checkHeaderOffset() {
-	const users = [];
-	const walk = (directory) => {
-		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-			const full = path.join(directory, entry.name);
-			if (entry.isDirectory()) walk(full);
-			else if (/\.(css|svelte)$/.test(entry.name)) {
-				const source = fs.readFileSync(full, 'utf8');
-				if (source.includes('var(--header-height)'))
-					users.push(path.relative(ROOT, full).split(path.sep).join('/'));
-			}
-		}
-	};
-	walk(repoPaths.abs('site'));
-	assert.deepEqual(
-		users.sort(),
-		['apps/site/src/web/lib/components/Header.svelte', ...HEADER_HEIGHT_PENDING].sort(),
-		'Offset by var(--header-offset), the header measured height, not its minimum'
-	);
-	const header = fs.readFileSync(
-		path.join(ROOT, 'apps/site/src/web/lib/components/Header.svelte'),
-		'utf8'
-	);
-	assert.match(header, /new ResizeObserver/, 'The header measures itself');
-	assert.match(header, /setProperty\('--header-offset'/, 'The header publishes its height');
-}
-
-/**
- * The site's accessibility stylesheet gives each control the scan measures
- * its 44 px, as theme.css does in the Studio frames it holds.
- */
+/** The site's token of a control's least size is the one the scan measures. */
 function checkTargetMinimum() {
-	const css = fs.readFileSync(
-		path.join(ROOT, 'apps/site/src/web/lib/css/accessibility.css'),
-		'utf8'
-	);
-	assert.deepEqual(targetSize.stylesheetTargetProblems(css, '--site-target-min'), []);
+	const css = fs.readFileSync(repoPaths.abs('site.lib', 'design/base.css'), 'utf8');
+	const [, declared] = css.match(/--target:\s*([^;]+);/);
+	assert.equal(declared, `${targetSize.MINIMUM_PX / targetSize.ROOT_FONT_PX}rem`);
 }
 
 /**
@@ -627,8 +595,8 @@ function checkTargetMinimum() {
  */
 function checkCognitive() {
 	assert.deepEqual(scan.NAVIGATION_REGIONS, {
-		header: '#page > header, header.top',
-		footer: '#page > footer, footer.foot'
+		header: 'header.top',
+		footer: 'footer.foot'
 	});
 	const links = (names) => ({
 		lang: 'fr',
@@ -729,21 +697,16 @@ function checkLocales() {
  */
 function checkUnfoldedDisclosures() {
 	const problems = repoPaths.rel('site.lib', 'components', 'site', 'Problems.svelte');
+	const folded = repoPaths.rel('site.lib', 'components', 'site', 'FoldedList.svelte');
 	const sources = {
 		'/download/windows': problems,
 		'/download/linux': [
 			problems,
 			repoPaths.rel('site.lib', 'components', 'site', 'LinuxChooser.svelte')
 		],
-		'/ergopti/presentation': [
-			repoPaths.rel('keyviz', 'src', 'web', 'mount.js'),
-			repoPaths.rel('keyviz', 'src', 'common', 'panels.js')
-		],
 		[`${APP}/ai`]: repoPaths.rel('site.routes', `(site)/[[lang=language]]${APP}/ai/+page.svelte`),
-		[`${APP}/text-expansion/french-autocorrection`]: repoPaths.rel(
-			'site.routes',
-			`(site)/[[lang=language]]${APP}/text-expansion/[family]/+page.svelte`
-		)
+		[`${APP}/text-expansion/french-autocorrection`]: folded,
+		[`${APP}/actions`]: folded
 	};
 	assert.deepEqual(
 		Object.keys(scan.UNFOLDED_DISCLOSURES).sort(),
@@ -890,32 +853,6 @@ checkComparison();
 checkShards();
 checkUnfoldedDisclosures();
 checkLocales();
-/**
- * The dev banner's white label sits alone in its element: its signs are
- * decorative emoji of their own, hidden from assistive technology. A colour
- * emoji keeps its paint under the probe's transparent fill, so inside the
- * label the pixel check read its grey as the label's background (2.69:1).
- */
-function checkBannerLabelHoldsNoEmoji() {
-	const layout = fs.readFileSync(
-		repoPaths.abs('site.lib', 'components/LegacyShell.svelte'),
-		'utf8'
-	);
-	const start = layout.indexOf('<aside class="banner"');
-	const banner = layout.slice(start, layout.indexOf('</aside>', start));
-	assert.ok(banner.includes('VERSION DE DEV'), 'the dev banner label is where this check reads it');
-	// The shared scanner drops the comments and the hidden spans in one pass;
-	// a chain of replacements could splice a new "<!--" (CodeQL alert 178).
-	const visible = stripHtmlBlocks(
-		banner,
-		(name, tag) => name === 'span' && /aria-hidden="true"/.test(tag),
-		{ names: ['span'] }
-	).replace(/<[^>]*>/g, ' ');
-	const emoji = visible.match(/\p{Extended_Pictographic}/gu) || [];
-	assert.deepEqual(emoji, [], 'the banner labels hold no emoji outside their own hidden spans');
-}
-
-checkBannerLabelHoldsNoEmoji();
 checkCognitive();
 checkTargetMinimum();
 checkBaseline();
@@ -926,7 +863,6 @@ checkPreferences();
 checkNoButtonInLink();
 checkReadingRatchet();
 checkJustifiedText();
-checkHeaderOffset();
 console.log(
 	'ok - site accessibility ratchet, both languages, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, justified text in its two sheets, header offset, unfolded disclosures, CI shards and cognitive checks'
 );

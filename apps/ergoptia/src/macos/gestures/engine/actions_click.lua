@@ -283,7 +283,7 @@ end
 local function construct_eventtap(watched_types, callback)
 	local candidate = nil
 	local constructed, result_or_err = xpcall(function()
-		candidate = hs.eventtap.new(watched_types, callback)
+		candidate = require("keyboard.adapters.event_tap_gate").new(watched_types, callback, { waits = false })
 		return candidate
 	end, debug.traceback)
 	if not constructed or result_or_err == nil or result_or_err == false then

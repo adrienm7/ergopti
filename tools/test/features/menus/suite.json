@@ -301,7 +301,7 @@
 		},
 		{
 			"id": "menu-no-duplicate-actions",
-			"ordinal": 700,
+			"ordinal": 698,
 			"name": "every tray action has one place, and Ergopti Studio precedes the layout menu (menu-no-duplicate-actions)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-no-duplicate-actions.cjs"],
@@ -309,7 +309,7 @@
 		},
 		{
 			"id": "menu-settings-help-review",
-			"ordinal": 727,
+			"ordinal": 725,
 			"name": "every tray setting row is reviewed for help text, self-explained or needing help with its reason (WCAG 3.3.5)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-settings-help-review.cjs"],
@@ -317,7 +317,7 @@
 		},
 		{
 			"id": "gesture-row-reason-length",
-			"ordinal": 760,
+			"ordinal": 759,
 			"name": "greyed gesture rows show a short reason head in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-gesture-row-reason-length.cjs"],
@@ -325,7 +325,7 @@
 		},
 		{
 			"id": "menu-capability-gating",
-			"ordinal": 833,
+			"ordinal": 832,
 			"name": "every feature driving the remap engine declares the capability, and each driver probes it (menu-capability-gating)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-capability-gating.cjs"],
@@ -333,7 +333,7 @@
 		},
 		{
 			"id": "wrap-symbol-i18n",
-			"ordinal": 834,
+			"ordinal": 833,
 			"name": "every wrap catalogue group is translated and French wrap text uses the typographic apostrophe",
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-symbol-i18n.cjs"],
@@ -341,7 +341,7 @@
 		},
 		{
 			"id": "wrap-symbol-input",
-			"ordinal": 836,
+			"ordinal": 835,
 			"name": "the macOS wrap-symbol dialog enables OK for exactly one user-perceived character, as the Lua rule does",
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-symbol-input.cjs"],
@@ -349,7 +349,7 @@
 		},
 		{
 			"id": "hotstrings-restore-recommended-ticks",
-			"ordinal": 840,
+			"ordinal": 839,
 			"name": "a hotstrings restore turns every recommended row and category gate on, and only all-off categories read unticked",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-restore-recommended-ticks.cjs"],

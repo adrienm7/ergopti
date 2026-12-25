@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.ollama_deps_fixture")
+local F = require("tests.support.ai.ollama.ollama_deps_fixture")
 
 -- Where the module sits below its project tree, from its name.
 local TAIL = F.DRIVER_REL .. "/" .. ("ai.engine.ollama.deps_checker"):gsub("%.", "/") .. ".lua"

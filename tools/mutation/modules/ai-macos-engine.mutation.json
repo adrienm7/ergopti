@@ -957,13 +957,6 @@
 		},
 		{
 			"file": "packages/services/ai/src/macos/engine/bridge.lua",
-			"source": "trigger_label = validates_magic and magic_label or \"↵\",",
-			"original": "\"↵\"",
-			"replacement": "\"\"",
-			"reason": "Every row is resolved for the magic key, so the other label is never read; the hotstring suites pin this expression."
-		},
-		{
-			"file": "packages/services/ai/src/macos/engine/bridge.lua",
 			"source": "and \"autocorrect\" or \"personal\")",
 			"original": "\"personal\"",
 			"replacement": "\"\"",

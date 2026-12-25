@@ -1111,6 +1111,15 @@ function _handoffRelease() {
 	return offered ? runnable[best] : null;
 }
 
+/**
+ * Whether the selected release cannot be installed, whatever the catalogue
+ * holds: a missing sentence must not turn a refusal into an offer.
+ */
+function _installRefused(release) {
+	if (_installBlockedKey !== '') return true;
+	return ReleaseMinimumSystem.refusal(release.body, _runningSystem) !== null;
+}
+
 /** Why the selected release cannot be installed, in the page's language, or ''. */
 function _installRefusalText(release) {
 	if (_installBlockedKey !== '') return _t(_installBlockedKey) || '';
@@ -1176,7 +1185,7 @@ function _renderInstallControls() {
 		button.style.display = shown ? 'block' : 'none';
 		if (shown) {
 			button.textContent = _t(_installLabelKey(release)) || '';
-			button.disabled = refusal !== '' || _installRunning();
+			button.disabled = (!installed && _installRefused(release)) || _installRunning();
 			button.title = refusal;
 		} else {
 			// Hidden, it still says what it does: an empty button has no name (WCAG 4.1.2).
@@ -1230,7 +1239,7 @@ function _renderInstallControls() {
 function requestInstall() {
 	var release = _selectedIndex >= 0 ? _releases[_selectedIndex] : null;
 	if (!release || _installedVersion === null || _isInstalled(release)) return;
-	if (_installRefusalText(release) !== '' || _installRunning()) return;
+	if (_installRefused(release) || _installRunning()) return;
 	if (release === _handoffRelease()) {
 		_postHandoff(release.tag_name, _currentChannel);
 		return;
@@ -1320,7 +1329,7 @@ function _postHandoff(tag, channel) {
 function setInstallProgress(message) {
 	if (!message || typeof message !== 'object') return;
 	var tag = _hostString(message.tag);
-	if (!tag || !INSTALL_PHASES[message.phase]) return;
+	if (!tag || !Object.prototype.hasOwnProperty.call(INSTALL_PHASES, message.phase)) return;
 	var transfer = _installTransfer(tag, message);
 	_install = {
 		tag: tag,
@@ -1524,7 +1533,12 @@ function requestRestore() {
  * @param {Object} message
  */
 function setRestoreProgress(message) {
-	if (!message || typeof message !== 'object' || !RESTORE_PHASES[message.phase]) return;
+	if (
+		!message ||
+		typeof message !== 'object' ||
+		!Object.prototype.hasOwnProperty.call(RESTORE_PHASES, message.phase)
+	)
+		return;
 	_restoreState = message.phase;
 	_restoreReasonKey = _hostKey(message.reason_key, RESTORE_REASON_KEY);
 	_restorePath = _hostString(message.backup_path) || '';

@@ -6,11 +6,12 @@
 # and publishes. Common exposes JS contracts/parity, properties, and (on main)
 # mutation tests independently, each on a fresh shallow checkout.
 #
-# Every lane follows the same strictly sequential visible stages:
-#   Unit -> Integration -> E2E -> Build -> Install and launch -> Verdict
-# A failing stage skips every later one; no stage runs beside another.
-# Installation variants stay inside one matrix. Each verdict rejects missing
-# mandatory work.
+# Every lane has the same stages, named the same way:
+#   Unit, Integration, E2E, Build, Install and launch, Verdict
+# A job waits only for the one whose files it takes: Install and launch for
+# Build. The others run side by side, since they took nothing from each other
+# and Windows alone lasted 33 minutes one after the other (December 2026). The
+# verdict needs every job of its lane, and rejects missing mandatory work.
 #
 # Each package is built once; launch checks consume those same bytes and the
 # release publishes them. Only Release receives write permission. Signing
@@ -139,6 +140,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.node-version'
+          cache: 'npm'
+
+      # The runner reads the application's folder names from a TOML declaration.
+      - run: npm ci
 
       - name: Install Wine and the pinned AutoHotkey
         id: wine
@@ -188,6 +193,7 @@ jobs:
       tail_linux: ${{ steps.scope.outputs.tail_linux }}
       common_site: ${{ steps.scope.outputs.common_site }}
       common_scope: ${{ steps.scope.outputs.common_scope }}
+      complete: ${{ steps.scope.outputs.complete }}
 
     steps:
       # A depth-1 clone without tags, which the checks below expect.
@@ -397,7 +403,7 @@ jobs:
               fi
           done <<< "$messages"
           if [ -n "$request_commit" ] && [ "$branch" != "main" ]; then
-              echo "::notice::Release-As '$request' in commit ${request_commit:0:12} applies to main only: dev keeps $tag."
+              echo "::notice::Release-As '$request' in commit ${request_commit:0:12} applies to main only: dev names its version with Dev-Prerelease."
           elif [ -n "$request_commit" ]; then
               number='(0|[1-9][0-9]{0,8})'
               if [[ ! "$request" =~ ^${number}\.${number}\.${number}$ ]]; then
@@ -435,21 +441,39 @@ jobs:
           # --allow-empty it requests one for what dev already holds). Every
           # commit since the last dev tag counts, so a requested run that fails
           # or is cancelled is published by the next push, and once the tag
-          # exists the range starts after it. Any other value fails the plan
-          # rather than guessing. main ignores it: every main push releases.
+          # exists the range starts after it. A version instead of yes,
+          #
+          #     Dev-Prerelease: 2.0.0
+          #
+          # also names the release the series now leads to: the tag is
+          # v2.0.0-dev.1, and later requests stay on that core. The newest
+          # version named wins and a yes never cancels it. Any other value, or
+          # a version the series cannot take, fails the plan rather than
+          # guessing, until a newer commit names a valid version; a line older
+          # than a valid one was corrected by it. main ignores it: every main
+          # push releases.
           dev_request=""
+          dev_version=""
           while IFS= read -r line; do
               line="${line%$'\r'}"
               if [[ "$line" =~ ^[Dd][Ee][Vv]-[Pp][Rr][Ee][Rr][Ee][Ll][Ee][Aa][Ss][Ee]:[[:space:]]*(.*)$ ]]; then
                   value="${BASH_REMATCH[1]}"
                   value="${value%"${value##*[![:space:]]}"}"
-                  if [ "$value" != "yes" ]; then
-                      echo "::error::Dev-Prerelease '$value' is not 'yes'; write 'Dev-Prerelease: yes' or remove the line."
-                      exit 1
-                  fi
                   dev_request="yes"
+                  # The newest commit comes first, so the first version stands.
+                  if [ "$value" != "yes" ] && [ -z "$dev_version" ]; then
+                      dev_version="${value:-(empty)}"
+                  fi
               fi
           done <<< "$messages"
+          if [ "$branch" = "dev" ] && [ -n "$dev_version" ]; then
+              if ! dev_release_series "$dev_version"; then
+                  echo "::error::Dev-Prerelease '$dev_version' $series_error. A newer commit with a valid 'Dev-Prerelease: X.Y.Z' line replaces it."
+                  exit 1
+              fi
+              title="Ergopti ${tag}"
+              echo "::notice::Dev-Prerelease $dev_version names this prerelease $tag."
+          fi
           if [ "$branch" = "main" ] && [ -n "$dev_request" ]; then
               echo "::notice::Dev-Prerelease applies to dev only: main publishes $tag as every push does."
           elif [ "$branch" = "dev" ] && [ -z "$dev_request" ]; then
@@ -498,9 +522,9 @@ jobs:
       # run that proved that part green (job-ledger.cjs), so a job green on the
       # same inputs is not run again; a part a newer run left red runs whole
       # until it is green, and the plan names it. Shared infrastructure and
-      # unclassified paths run everything; main, manual and publishing runs keep
-      # everything, and the nightly full run (ci-nightly.yml) catches what a
-      # narrowed run left out. Inside a running lane, a change made only of
+      # unclassified paths run everything. main, manual and publishing runs are
+      # complete: they keep everything and add what no dev push waits for
+      # (complete-only.cjs lists it, and the run summary names it). Inside a running lane, a change made only of
       # feature sources and tests runs the Unit rows of those features' tests
       # alone (unit-scope.cjs), and the later stages run only when a change can
       # reach a package. A waiting push that a newer one replaces ran no job, so
@@ -616,6 +640,7 @@ jobs:
       channel: ${{ needs.validate.outputs.channel }}
       unit_scope: ${{ needs.validate.outputs.unit_scope_windows }}
       tail: ${{ needs.validate.outputs.tail_windows == 'true' }}
+      complete: ${{ needs.validate.outputs.complete == 'true' }}
     secrets:
       WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ needs.validate.outputs.release == 'true' && secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 || '' }}
       WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ needs.validate.outputs.release == 'true' && secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD || '' }}
@@ -640,6 +665,7 @@ jobs:
       linux_bundle: ${{ needs.validate.outputs.linux_bundle }}
       unit_scope: ${{ needs.validate.outputs.unit_scope_linux }}
       tail: ${{ needs.validate.outputs.tail_linux == 'true' }}
+      complete: ${{ needs.validate.outputs.complete == 'true' }}
     secrets:
       UPDATE_SIGNING_KEY: ${{ needs.validate.outputs.release == 'true' && secrets.UPDATE_SIGNING_KEY || '' }}
 
@@ -663,6 +689,61 @@ jobs:
       prerelease: ${{ needs.validate.outputs.prerelease }}
       channel: ${{ needs.validate.outputs.channel }}
 
+  # ─────────────────────────────────────────────────
+  # 2.5) What only a complete run checks
+  # ─────────────────────────────────────────────────
+  complete:
+    name: 'Complete checks'
+    needs: [validate]
+    if: needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'
+    uses: ./.github/workflows/ci-complete.yml
+    with:
+      release: ${{ needs.validate.outputs.release == 'true' }}
+
+  # Beside the release and not before it: a test that is red in some rounds only
+  # is no fault of the commit, but the run says so.
+  unstable:
+    name: 'Unstable tests'
+    needs: [validate]
+    if: needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'
+    uses: ./.github/workflows/unstable-tests.yml
+
+  # GitHub runs no job again before its run has ended, so another workflow waits
+  # for this one and then asks again for the Macs GitHub did not have. A dev push
+  # uses no machine that is rarely served and starts no such wait.
+  follow:
+    name: 'Watch for jobs GitHub never starts'
+    needs: [validate]
+    if: needs.validate.outputs.complete == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the workflow that runs them again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/rerun-unstarted.yml/dispatches" \
+              -f ref="$GITHUB_REF_NAME" -f "inputs[run_id]=$GITHUB_RUN_ID"
+
+  # The site goes out as soon as Common has passed it, while the other lanes still
+  # run: their red never held it back (maintainer, 2026-11-14). main publishes from
+  # a whole green run instead, by itself (deploy-site.yml).
+  dev-site:
+    name: 'Publish the development site'
+    needs: [validate, core]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the publication of the site this run tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-site.yml/dispatches" \
+              -f ref="$GITHUB_REF_NAME" -f "inputs[run_id]=$GITHUB_RUN_ID"
+
   # ========================================================
   # ========================================================
   # ======= 3/ Release — verify every lane, publish ========
@@ -681,6 +762,7 @@ jobs:
       - windows
       - linux
       - core
+      - complete
     if: always() && !cancelled()
     uses: ./.github/workflows/ci-release.yml
     permissions:

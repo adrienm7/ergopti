@@ -684,7 +684,7 @@ local function build_checked_xi(ffi, native, connection, owner_current, retain, 
 			-- libxcb 1.17.0 xcb_out.c: RAW skips extension-cache/length rewriting.
 			-- Bind the whole short wire header to the original negotiated XI opcode.
 			bytes = string.char(major, opcode) .. p16(#bytes / 4) .. bytes:sub(5)
-			request.bytes = ports.new("unsigned char[?]", #bytes, bytes)
+			request.bytes = ports.new("unsigned char[?]", #bytes + 1, bytes)
 			request.vector = ports.new("ErgoptiIovec107[4]")
 			request.vector[2].iov_base, request.vector[2].iov_len = request.bytes, #bytes
 			request.vector[3].iov_base, request.vector[3].iov_len = nil, 0

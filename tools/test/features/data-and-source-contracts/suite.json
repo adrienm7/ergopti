@@ -1015,7 +1015,7 @@
 		},
 		{
 			"id": "error-messages-recover",
-			"ordinal": 689,
+			"ordinal": 687,
 			"name": "error messages end with how to recover, translated in every locale with their own labels",
 			"cmd": "node",
 			"args": ["tools/test/test-error-messages-say-how-to-recover.cjs"],
@@ -1023,7 +1023,7 @@
 		},
 		{
 			"id": "windows-lua-export-out-parameters",
-			"ordinal": 693,
+			"ordinal": 691,
 			"name": "the Windows Lua export host initializes every out-parameter local, as MSVC C4701 under /WX requires",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-lua-export-out-parameters.cjs"],
@@ -1031,7 +1031,7 @@
 		},
 		{
 			"id": "reload-gate-single-source",
-			"ordinal": 697,
+			"ordinal": 695,
 			"name": "the Windows developer reload gate matches gate.lua (Git markers, bulk threshold, bulk settle)",
 			"cmd": "node",
 			"args": ["tools/test/test-reload-gate-single-source.cjs"],
@@ -1039,7 +1039,7 @@
 		},
 		{
 			"id": "layout-capability-contract",
-			"ordinal": 705,
+			"ordinal": 703,
 			"name": "layout install, removal, switch, emulation and tuning paths on Windows, macOS and Linux, from the menu and Studio",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-capability-contract.cjs"],
@@ -1047,7 +1047,7 @@
 		},
 		{
 			"id": "js-0554",
-			"ordinal": 771,
+			"ordinal": 769,
 			"name": "no locale string names Ctrl+M, and the keep-awake start notice names no key on the three OS",
 			"cmd": "node",
 			"args": ["tools/test/test-keep-awake-text-names-no-key.cjs"],
@@ -1055,7 +1055,7 @@
 		},
 		{
 			"id": "js-0555",
-			"ordinal": 773,
+			"ordinal": 771,
 			"name": "structure plan retires a folder's README with the last step that empties the folder",
 			"cmd": "node",
 			"args": ["tools/test/test-structure-retired-readme-step.cjs"],
@@ -1064,7 +1064,7 @@
 		{
 			"id": "js-0556",
 			"always": true,
-			"ordinal": 775,
+			"ordinal": 774,
 			"name": "every Linux hardware script resolves the repository modules it imports after a structure move",
 			"cmd": "node",
 			"args": ["tools/test/test-structure-python-sibling-imports.cjs"],
@@ -1072,7 +1072,7 @@
 		},
 		{
 			"id": "ergopti-shortcut-letters",
-			"ordinal": 776,
+			"ordinal": 775,
 			"name": "the emulated Ergopti accented-key shortcut letters have one source the drivers and the .keylayout Command level agree with",
 			"cmd": "node",
 			"args": ["tools/test/test-ergopti-shortcut-letters.cjs"],
@@ -1081,7 +1081,7 @@
 		{
 			"id": "js-0557",
 			"always": true,
-			"ordinal": 777,
+			"ordinal": 776,
 			"name": "product-name literals only shrink (every product name derives from manifest/products.json)",
 			"cmd": "node",
 			"args": ["tools/test/test-product-name-literals.cjs"],
@@ -1089,7 +1089,7 @@
 		},
 		{
 			"id": "js-0558",
-			"ordinal": 778,
+			"ordinal": 777,
 			"name": "rename-product moves replaced names to former and writes only the manifest and its projections",
 			"cmd": "node",
 			"args": ["tools/test/test-rename-product.cjs"],
@@ -1098,7 +1098,7 @@
 		{
 			"id": "js-0559",
 			"always": true,
-			"ordinal": 779,
+			"ordinal": 778,
 			"name": "repository-path literals only shrink (every repository path derives from manifest/paths.json)",
 			"cmd": "node",
 			"args": ["tools/test/test-repo-path-literals.cjs"],
@@ -1106,7 +1106,7 @@
 		},
 		{
 			"id": "js-0560",
-			"ordinal": 780,
+			"ordinal": 779,
 			"name": "move-folder records former paths, refuses remote contracts and re-points ../ chains across a move",
 			"cmd": "node",
 			"args": ["tools/test/test-move-folder.cjs"],
@@ -1114,7 +1114,7 @@
 		},
 		{
 			"id": "remote-mirrors",
-			"ordinal": 786,
+			"ordinal": 784,
 			"name": "remote contracts stay served through any folder move (registry, corpus, the pasted Linux layout installer)",
 			"cmd": "node",
 			"args": ["tools/test/test-remote-mirrors.cjs"],
@@ -1122,7 +1122,7 @@
 		},
 		{
 			"id": "site-public-map",
-			"ordinal": 787,
+			"ordinal": 786,
 			"name": "the site public map keeps every published URL through a folder move",
 			"cmd": "node",
 			"args": ["tools/test/test-site-public-map.cjs"],
@@ -1130,7 +1130,7 @@
 		},
 		{
 			"id": "rename-drill",
-			"ordinal": 789,
+			"ordinal": 787,
 			"name": "the rename drill keeps served roots published and names only tracked platform gates",
 			"cmd": "node",
 			"args": ["tools/test/test-rename-drill.cjs"],
@@ -1138,7 +1138,7 @@
 		},
 		{
 			"id": "i18n-app-name",
-			"ordinal": 793,
+			"ordinal": 791,
 			"name": "application texts name the application, never the layout, in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-i18n-app-name.cjs"],
@@ -1146,7 +1146,7 @@
 		},
 		{
 			"id": "i18n-no-raw-reasons",
-			"ordinal": 795,
+			"ordinal": 793,
 			"name": "no English failure detail is interpolated into localized text",
 			"cmd": "node",
 			"args": ["tools/test/test-i18n-no-raw-reasons.cjs"],
@@ -1155,7 +1155,7 @@
 		{
 			"id": "module-manifests",
 			"always": true,
-			"ordinal": 804,
+			"ordinal": 802,
 			"name": "every module.json follows the module schema and location rules, so the derived module registry is sound",
 			"cmd": "node",
 			"args": ["tools/test/test-module-manifests.cjs"],
@@ -1164,7 +1164,7 @@
 		{
 			"id": "module-structure",
 			"always": true,
-			"ordinal": 805,
+			"ordinal": 804,
 			"name": "every module follows the universal template and no unknown folder appears at the repository root or in packages/",
 			"cmd": "node",
 			"args": ["tools/test/test-module-structure.cjs"],
@@ -1173,7 +1173,7 @@
 		{
 			"id": "where-map",
 			"always": true,
-			"ordinal": 806,
+			"ordinal": 805,
 			"name": "docs/WHERE.md is current and every path it names exists",
 			"cmd": "node",
 			"args": ["tools/test/test-where-map.cjs"],
@@ -1182,7 +1182,7 @@
 		{
 			"id": "module-readmes",
 			"always": true,
-			"ordinal": 807,
+			"ordinal": 806,
 			"name": "every module README holds the sections of the module README template, in order",
 			"cmd": "node",
 			"args": ["tools/test/test-module-readmes.cjs"],
@@ -1191,7 +1191,7 @@
 		{
 			"id": "commit-scopes",
 			"always": true,
-			"ordinal": 808,
+			"ordinal": 807,
 			"name": "the closed commit scope list is derived from the module manifests and the transition areas, and commitlint, VS Code and Zed offer exactly that list",
 			"cmd": "node",
 			"args": ["tools/test/test-commit-scopes.cjs"],
@@ -1199,7 +1199,7 @@
 		},
 		{
 			"id": "new-module",
-			"ordinal": 809,
+			"ordinal": 808,
 			"name": "npm run new:module scaffolds a package, a catalog and an app that pass every module gate",
 			"cmd": "node",
 			"args": ["tools/test/test-new-module.cjs"],
@@ -1207,7 +1207,7 @@
 		},
 		{
 			"id": "i18n-product-placeholders",
-			"ordinal": 812,
+			"ordinal": 810,
 			"name": "translations name the products through placeholders and every catalogue reader fills them",
 			"cmd": "node",
 			"args": ["tools/test/test-i18n-product-placeholders.cjs"],
@@ -1215,7 +1215,7 @@
 		},
 		{
 			"id": "locale-fr-impersonal",
-			"ordinal": 813,
+			"ordinal": 812,
 			"name": "no French value addresses the person (impersonal infinitives, no vous or tu)",
 			"cmd": "node",
 			"args": ["tools/test/test-locale-fr-impersonal.cjs"],
@@ -1223,7 +1223,7 @@
 		},
 		{
 			"id": "module-mounts",
-			"ordinal": 814,
+			"ordinal": 813,
 			"name": "a package's web code reaches the app's WebView hosts, the release and the site through exact, tracked mounts whose pages load every file they name",
 			"cmd": "node",
 			"args": ["tools/test/test-module-mounts.cjs"],
@@ -1231,7 +1231,7 @@
 		},
 		{
 			"id": "video-prepare-data",
-			"ordinal": 821,
+			"ordinal": 819,
 			"name": "the promotional video's data step runs on the site's loaders and the driver files and hands the scenes the current product name",
 			"cmd": "node",
 			"args": ["tools/test/test-video-prepare-data.cjs"],
@@ -1239,7 +1239,7 @@
 		},
 		{
 			"id": "video-product-names",
-			"ordinal": 822,
+			"ordinal": 821,
 			"name": "no file of the promotional video types a current or former product display name; the film reads them from manifest/products.json",
 			"cmd": "node",
 			"args": ["tools/test/test-video-product-names.cjs"],
@@ -1247,7 +1247,7 @@
 		},
 		{
 			"id": "video-captions",
-			"ordinal": 823,
+			"ordinal": 822,
 			"name": "the promotional film's captions cover every film scene in English and French, follow its timing, keep the French impersonal and spaced, and their WebVTT files and transcript match the catalogs",
 			"cmd": "node",
 			"args": ["tools/test/test-video-captions.cjs"],
@@ -1255,7 +1255,7 @@
 		},
 		{
 			"id": "release-media",
-			"ordinal": 824,
+			"ordinal": 823,
 			"name": "the files the site plays from a GitHub release take their names and URLs from the paths and products manifests, and the workflows' resolver agrees with the page's",
 			"cmd": "node",
 			"args": ["tools/test/test-release-media.cjs"],
@@ -1264,7 +1264,7 @@
 		{
 			"id": "js-absolute-command-paths",
 			"always": true,
-			"ordinal": 831,
+			"ordinal": 829,
 			"name": "every external command the drivers run is named by its absolute path, never through a login shell",
 			"cmd": "node",
 			"args": ["tools/test/test-absolute-command-paths.cjs"],
@@ -1272,7 +1272,7 @@
 		},
 		{
 			"id": "js-poisoned-path-runner",
-			"ordinal": 832,
+			"ordinal": 831,
 			"name": "the Lua runners run production commands with poisoned fakes first on PATH and fail on a bare name",
 			"cmd": "node",
 			"args": ["tools/test/test-poisoned-path-runner.cjs"],
@@ -1282,7 +1282,7 @@
 		{
 			"id": "user-facing-runtime-names",
 			"always": true,
-			"ordinal": 838,
+			"ordinal": 836,
 			"name": "no locale value or menu literal names AutoHotkey or Hammerspoon outside a reasoned allowlist",
 			"cmd": "node",
 			"args": ["tools/test/test-user-facing-runtime-names.cjs"],
@@ -1290,7 +1290,7 @@
 		},
 		{
 			"id": "js-new-scaffolds",
-			"ordinal": 859,
+			"ordinal": 857,
 			"name": "npm run new:locale-key, new:hotstring, new:geometry and new:action plan files every gate accepts and refuse invalid requests",
 			"cmd": "node",
 			"args": ["tools/test/test-new-scaffolds.cjs"],
@@ -1299,7 +1299,7 @@
 		{
 			"id": "js-0568",
 			"always": true,
-			"ordinal": 860,
+			"ordinal": 859,
 			"name": "every user-facing module lists its competitors in a schema-valid competitors.json, each product's shared facts have one source, and README sections match the data",
 			"cmd": "node",
 			"args": ["tools/test/test-competitors.cjs"],
@@ -1308,7 +1308,7 @@
 		{
 			"id": "css-quality-ratchet",
 			"always": true,
-			"ordinal": 862,
+			"ordinal": 860,
 			"name": "every stylesheet only moves toward the quality bar (no hard-coded colour, px, !important, ID selector, heavy selector or unlayered rule; ratcheted per file)",
 			"cmd": "node",
 			"args": ["tools/test/test-css-quality-ratchet.cjs"],
@@ -1317,7 +1317,7 @@
 		{
 			"id": "code-quality-ratchet",
 			"always": true,
-			"ordinal": 863,
+			"ordinal": 862,
 			"name": "every JavaScript, TypeScript and Lua file only moves toward the quality bar (file and function length, complexity, clones, import cycles, dead exports; ratcheted per file)",
 			"cmd": "node",
 			"args": ["tools/test/test-code-quality-ratchet.cjs"],
@@ -1325,7 +1325,7 @@
 		},
 		{
 			"id": "site-content-generators",
-			"ordinal": 864,
+			"ordinal": 863,
 			"name": "the website content model and layout metrics match their generators, their extractors read README, changelog and API, and the history generator refuses a shallow clone",
 			"cmd": "node",
 			"args": ["tools/test/test-site-content.cjs"],
@@ -1334,7 +1334,7 @@
 		{
 			"id": "markdown-links",
 			"always": true,
-			"ordinal": 866,
+			"ordinal": 864,
 			"name": "every intra-repository Markdown link names a tracked path",
 			"cmd": "node",
 			"args": ["tools/test/test-markdown-links.cjs"],
@@ -1342,7 +1342,7 @@
 		},
 		{
 			"id": "insertion-policy-single-source",
-			"ordinal": 867,
+			"ordinal": 866,
 			"name": "insertion policy: one list decides where an expansion is typed, paced or pasted on the three drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-insertion-policy-single-source.cjs"],
@@ -1350,7 +1350,7 @@
 		},
 		{
 			"id": "social-preview",
-			"ordinal": 971,
+			"ordinal": 965,
 			"name": "the social preview picture is the one its source draws, and lives in one place",
 			"cmd": "node",
 			"args": ["tools/test/test-social-preview.cjs"],
@@ -1358,11 +1358,87 @@
 		},
 		{
 			"id": "key-use",
-			"ordinal": 972,
+			"ordinal": 967,
 			"name": "key use: a capital presses Shift too, a dead key is a press, and a character the layout lacks is reported",
 			"cmd": "node",
 			"args": ["tools/test/test-key-use.cjs"],
 			"repro": "npm run test:key-use"
+		},
+		{
+			"id": "product-name-occurrences",
+			"ordinal": 975,
+			"name": "the product-name inventory classifies the tree with rules whose path ids exist",
+			"cmd": "node",
+			"args": ["tools/test/test-product-name-occurrences.cjs"],
+			"repro": "npm run test:product-name-occurrences",
+			"always": true
+		},
+		{
+			"id": "format-versions",
+			"ordinal": 987,
+			"name": "every data format of the packages has a version, and a change that breaks its readers has the next one with a written migration",
+			"cmd": "node",
+			"args": ["tools/test/test-format-versions.cjs"],
+			"repro": "npm run test:format-versions"
+		},
+		{
+			"id": "shortcut-layouts",
+			"ordinal": 988,
+			"name": "the shortcuts of QWERTY and AZERTY an emulated layout can send are those of the reference keyboards, on the same keys and choices everywhere",
+			"cmd": "node",
+			"args": ["tools/test/test-shortcut-layouts.cjs"],
+			"repro": "npm run test:shortcut-layouts"
+		},
+		{
+			"id": "svelte-site-behaviour",
+			"ordinal": 1094,
+			"name": "the website and the promo film logic behave as their tests state",
+			"cmd": "node",
+			"args": ["tools/test/test-svelte-site-behaviour.cjs"],
+			"repro": "npm run test:svelte-site-behaviour"
+		},
+		{
+			"id": "js-ci-jobs-install-packages",
+			"ordinal": 1095,
+			"name": "every CI job installs the npm packages its scripts load before it starts them",
+			"cmd": "node",
+			"args": ["tools/test/test-ci-jobs-install-packages.cjs"],
+			"repro": "npm run test:ci-jobs-install-packages",
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "js-stress-conditions",
+			"ordinal": 1096,
+			"name": "a stress round without network keeps its environment behind a sudo that drops it",
+			"cmd": "node",
+			"args": ["tools/test/test-stress-conditions.cjs"],
+			"repro": "npm run test:stress-conditions",
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "corpus-replayed",
+			"ordinal": 1097,
+			"name": "shared tables: each is read by a check and replayed on every OS, or the ledger says why not",
+			"cmd": "node",
+			"args": ["tools/test/test-corpus-replayed.cjs"],
+			"repro": "npm run test:corpus-replayed"
+		},
+		{
+			"id": "windows-receiving-census",
+			"ordinal": 1098,
+			"name": "the census of the Windows receiving scenarios names every case, in order",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-receiving-census.cjs"],
+			"repro": "npm run test:windows-receiving-census"
+		},
+		{
+			"id": "lua-and-nil-or",
+			"always": true,
+			"ordinal": 1099,
+			"name": "Lua `and nil or` is no ternary (a success never carries the error text of its failure)",
+			"cmd": "node",
+			"args": ["tools/test/test-lua-and-nil-or.cjs"],
+			"repro": "npm run test:lua-and-nil-or"
 		}
 	]
 }

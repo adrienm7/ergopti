@@ -434,7 +434,7 @@
 		},
 		{
 			"id": "macos-config-folder",
-			"ordinal": 738,
+			"ordinal": 736,
 			"name": "macOS default configuration folder (the lower-case application folder under ~/.config declared once, generated outputs current, Windows and Linux unchanged)",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-config-folder.cjs"],
@@ -443,7 +443,7 @@
 		},
 		{
 			"id": "js-metrics-app-unicode-search",
-			"ordinal": 739,
+			"ordinal": 738,
 			"name": "application filter matches canonically equivalent Unicode names",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-app-unicode-search.cjs"],
@@ -451,7 +451,7 @@
 		},
 		{
 			"id": "js-metrics-app-fallback-icon-unicode",
-			"ordinal": 740,
+			"ordinal": 739,
 			"name": "typing metrics fallback badges preserve Unicode initials",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-app-fallback-icon-unicode.cjs"],
@@ -459,7 +459,7 @@
 		},
 		{
 			"id": "typing-metrics-partial-live",
-			"ordinal": 741,
+			"ordinal": 740,
 			"name": "typing metrics partial live slots preserve calendar and selected-range ownership",
 			"cmd": "node",
 			"args": ["tools/test/test-typing-metrics-partial-live.cjs"],
@@ -467,7 +467,7 @@
 		},
 		{
 			"id": "js-crash-worker-partial-write",
-			"ordinal": 742,
+			"ordinal": 741,
 			"name": "Windows crash workers publish only complete reports after a refused write",
 			"cmd": "node",
 			"args": ["tools/test/test-crash-worker-partial-write.cjs"],
@@ -476,7 +476,7 @@
 		},
 		{
 			"id": "js-metrics-key-names",
-			"ordinal": 743,
+			"ordinal": 742,
 			"name": "metrics heatmap names its special keys from the key name table in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-key-names.cjs"],
@@ -484,7 +484,7 @@
 		},
 		{
 			"id": "js-metrics-maintenance",
-			"ordinal": 744,
+			"ordinal": 743,
 			"name": "dashboard export and purge: a tombstone purges every device in any replay order and the page answers only its own request",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-maintenance.cjs"],
@@ -492,7 +492,7 @@
 		},
 		{
 			"id": "keystats-roi-case-profile",
-			"ordinal": 745,
+			"ordinal": 744,
 			"name": "trigger ROI lowercase projection replays its qualified native Windows profile and rejects changed receipts",
 			"cmd": "node",
 			"args": ["tools/test/test-keystats-roi-case.cjs"],
@@ -500,7 +500,7 @@
 		},
 		{
 			"id": "js-windows-diagnostic-progress-reader",
-			"ordinal": 746,
+			"ordinal": 745,
 			"name": "Windows diagnostic worker commits its archive while the host reads its progress",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-windows-diagnostic-progress-reader.cjs"],
@@ -509,7 +509,7 @@
 		},
 		{
 			"id": "js-0546",
-			"ordinal": 747,
+			"ordinal": 746,
 			"name": "typing dashboard cards each say what they count (help text, WCAG 3.3.5)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-cards-explained.cjs"],
@@ -517,7 +517,7 @@
 		},
 		{
 			"id": "metrics-number-locale",
-			"ordinal": 748,
+			"ordinal": 747,
 			"name": "metrics pages format every number in the interface language (MET-07)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-number-locale.cjs"],
@@ -525,7 +525,7 @@
 		},
 		{
 			"id": "metrics-view-states",
-			"ordinal": 749,
+			"ordinal": 748,
 			"name": "metrics dashboards show their empty, error and value states (MET-13, MET-14, MET-16)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-view-states.cjs"],
@@ -533,7 +533,7 @@
 		},
 		{
 			"id": "log-export-contract",
-			"ordinal": 750,
+			"ordinal": 749,
 			"name": "log export archive: generated data, every scrub rule exercised, field report scrubber agrees",
 			"cmd": "node",
 			"args": ["tools/test/test-log-export-contract.cjs"],
@@ -541,7 +541,7 @@
 		},
 		{
 			"id": "field-check-step-labels",
-			"ordinal": 815,
+			"ordinal": 814,
 			"name": "every literal field check step of the three drivers has its label in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-field-check-step-labels.cjs"],
@@ -549,7 +549,7 @@
 		},
 		{
 			"id": "metrics-shared-purity",
-			"ordinal": 816,
+			"ordinal": 815,
 			"name": "no shared metrics engine file opens a file, reads the clock or resolves a driver path; the list of the files that still do only shrinks",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-shared-purity.cjs"],
@@ -557,7 +557,7 @@
 		},
 		{
 			"id": "js-0566",
-			"ordinal": 825,
+			"ordinal": 824,
 			"name": "a private-root WPM child stages and loads the canon it reads",
 			"cmd": "node",
 			"args": ["tools/test/test-wpm-child-fixture-canon.cjs"],
@@ -565,7 +565,7 @@
 		},
 		{
 			"id": "metrics-wpm-canon",
-			"ordinal": 827,
+			"ordinal": 825,
 			"name": "the shared web pages' words per minute (metrics_wpm.js) replays the same vectors as the Lua drivers' metrics.lua canon and counts the same characters per word",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-wpm-canon.cjs"],
@@ -573,7 +573,7 @@
 		},
 		{
 			"id": "metrics-web-recorder",
-			"ordinal": 844,
+			"ordinal": 842,
 			"name": "the web typing recorder replays the shared WPM, live-speed and session corpora through the metrics canon, and its n-grams score in the analyser as the analyser's own count of the same text",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/services/metrics/tests/web/unit/*.test.js"],
@@ -581,7 +581,7 @@
 		},
 		{
 			"id": "js-ledger-row-format",
-			"ordinal": 846,
+			"ordinal": 844,
 			"name": "the typing ledger's row rule has one source, and every driver writes only its compact keystroke metadata",
 			"cmd": "node",
 			"args": ["tools/test/test-ledger-row-format.cjs"],
@@ -589,7 +589,7 @@
 		},
 		{
 			"id": "js-metrics-vault-codec",
-			"ordinal": 847,
+			"ordinal": 846,
 			"name": "the metrics vault corpus (envelope version 2, key ids, recovery codes) matches an independent implementation",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-vault-codec.cjs"],
@@ -597,7 +597,7 @@
 		},
 		{
 			"id": "metrics-formatter-reuse",
-			"ordinal": 877,
+			"ordinal": 871,
 			"name": "the typing dashboard builds one date formatter for its calendar and one number formatter per style",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-formatter-reuse.cjs"],
@@ -605,7 +605,7 @@
 		},
 		{
 			"id": "metrics-hotstrings",
-			"ordinal": 879,
+			"ordinal": 874,
 			"name": "hotstring statistics: the shared ranking and habit rules, and the dashboard card that draws them on the real page for the three hosts, names triggers as text and only from the host's rows",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-hotstrings.cjs"],
@@ -613,7 +613,7 @@
 		},
 		{
 			"id": "ui-translated-elements-hold-text-only",
-			"ordinal": 881,
+			"ordinal": 876,
 			"name": "every shared page that loads i18n.js translates elements that hold text only, so no translation removes a button",
 			"cmd": "node",
 			"args": ["tools/test/test-ui-translated-elements-hold-text-only.cjs"],
@@ -621,7 +621,7 @@
 		},
 		{
 			"id": "metrics-passive-partition",
-			"ordinal": 959,
+			"ordinal": 953,
 			"name": "metrics windows never subtract lock and sleep from application time",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-passive-partition.cjs"],
@@ -629,7 +629,7 @@
 		},
 		{
 			"id": "metrics-windows-weight",
-			"ordinal": 960,
+			"ordinal": 955,
 			"always": true,
 			"name": "metrics windows load no more bytes than their budget",
 			"cmd": "node",
@@ -638,7 +638,7 @@
 		},
 		{
 			"id": "metrics-hands",
-			"ordinal": 961,
+			"ordinal": 957,
 			"name": "the typing window gives each finger to the hand that has it",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-hands.cjs"],
@@ -646,7 +646,7 @@
 		},
 		{
 			"id": "metrics-words",
-			"ordinal": 962,
+			"ordinal": 959,
 			"name": "metrics: one name per speed unit, in every language",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-words.cjs"],

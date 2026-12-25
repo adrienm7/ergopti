@@ -210,14 +210,17 @@
 		for (var i = params.length - 1; i >= 1; i--) {
 			var joined = joinUrl(base, params);
 			var over = joined.length - max;
-			var redirectOver = redirectMax === undefined ? 0 : redirectLength(joined) - redirectMax;
+			// Negative when that budget has room left, which the marker may use; no
+			// redirect budget leaves unlimited room
+			var redirectOver =
+				redirectMax === undefined ? -Infinity : redirectLength(joined) - redirectMax;
 			if (over <= 0 && redirectOver <= 0) break;
 			var ending = notes[params[i][0]] ? marker + '\n\n' + notes[params[i][0]] : marker;
 			var encodedValue = percentEncode(params[i][1]);
 			var cut = cutValue(
 				params[i][1],
-				encodedValue.length - Math.max(over, 0),
-				encodedValue.length + reencodedGrowth(encodedValue) - Math.max(redirectOver, 0),
+				encodedValue.length - over,
+				encodedValue.length + reencodedGrowth(encodedValue) - redirectOver,
 				ending
 			);
 			if (cut === null) params.splice(i, 1);

@@ -90,6 +90,13 @@ function M.choose(choice)
 	return Settings.choose(choice, M.settings().recents, publish, Logger, LOG)
 end
 
+--- Chooses whose shortcuts the emulated layout sends: "own", "azerty" or "qwerty".
+--- @param choice string
+--- @return boolean committed
+function M.set_shortcut_layout(choice)
+	return Settings.set_shortcut_layout(choice, publish, Logger, LOG)
+end
+
 --- The « Touches de jeu » settings in force.
 --- @param config table|nil A parsed config.toml already read; read now when nil.
 --- @return table settings layouts/engine/emulation/game_keys.lua's resolve result.

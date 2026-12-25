@@ -20,8 +20,8 @@ deadline, wall-clock budgets, fixed sleeps and ports, writes in the checkout and
 unseeded randomness; its counts only go down. Judge a cost by counting the work,
 or by a ratio on the same machine (`TestCostRatio`, `tools/test/lib/cost-ratio.cjs`).
 
-Every night `unstable-tests.yml` does this for the four suites on `dev` and names
-what varied in its summary. The seed it prints replays the same rounds here. It also
+Every complete run of CI does this for the four suites (`unstable-tests.yml`) and
+names what varied in its summary. The seed it prints replays the same rounds here. It also
 reloads the Windows driver on a real Windows while a key is pressed, with slow keys:
 one press lost turns it red, and its trace says where that press went.
 

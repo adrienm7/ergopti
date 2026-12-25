@@ -1,0 +1,100 @@
+// tools/mutation/sandbox.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Mutation Sandboxes
+ * DESCRIPTION:
+ * One copy of the checkout per worker, so mutants run side by side and the
+ * working tree never holds one.
+ *
+ * FEATURES & RATIONALE:
+ * 1. A copy holds the working tree's own state (tracked and new files), so a
+ *    test written a minute ago counts before it is committed.
+ * 2. A package source and its generated mounts hold the same bytes; a mutant is
+ *    written to all of them, whichever one the tests load.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { bashExecutable } = require('../lib/git-bash.cjs');
+const { gitPaths } = require('../lib/git-paths.cjs');
+const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+
+/** Every file of the working tree Git tracks or would track, present on disk. */
+function treeFiles() {
+	return gitPaths(REPO_ROOT, [
+		'ls-files',
+		'-z',
+		'--cached',
+		'--others',
+		'--exclude-standard'
+	]).filter((file) => fs.existsSync(path.join(REPO_ROOT, file)));
+}
+
+/** Removes the copies. A child still writing there must not cost the report of a whole run. */
+function removeSandboxes(base) {
+	try {
+		fs.rmSync(base, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 });
+	} catch (error) {
+		console.warn(`The sandboxes stay in ${base}: ${error.message}`);
+	}
+}
+
+/**
+ * Copies the working tree once per worker.
+ * @param {number} count Workers.
+ * @param {string[]} files Repository-relative paths.
+ * @returns {{roots: string[], dispose: () => void}}
+ */
+function openSandboxes(count, files) {
+	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-'));
+	const list = path.join(base, 'files');
+	fs.writeFileSync(list, files.join('\0'));
+	const roots = [];
+	for (let index = 0; index < count; index += 1) {
+		const root = path.join(base, `w${index}`);
+		fs.mkdirSync(root);
+		const copy = spawnSync(
+			bashExecutable(),
+			[
+				'-c',
+				'set -o pipefail; tar -C "$1" --null -T "$2" -cf - | tar -C "$3" -xf -',
+				'copy',
+				REPO_ROOT,
+				list,
+				root
+			],
+			{ encoding: 'utf8' }
+		);
+		if (copy.status !== 0) throw new Error(`the sandbox copy failed: ${copy.stderr}`);
+		const modules = path.join(REPO_ROOT, 'node_modules');
+		if (fs.existsSync(modules)) fs.symlinkSync(modules, path.join(root, 'node_modules'));
+		roots.push(root);
+	}
+	return { roots, dispose: () => removeSandboxes(base) };
+}
+
+/**
+ * The files holding the same bytes under the same name: a source and its mounts.
+ * @param {string} file Repository-relative path.
+ * @param {string[]} files Every file of the tree.
+ * @returns {string[]} The file itself first.
+ */
+function twins(file, files) {
+	const bytes = fs.readFileSync(path.join(REPO_ROOT, file));
+	const name = path.posix.basename(file);
+	const same = files.filter(
+		(other) =>
+			other !== file &&
+			path.posix.basename(other) === name &&
+			bytes.equals(fs.readFileSync(path.join(REPO_ROOT, other)))
+	);
+	return [file, ...same];
+}
+
+module.exports = { treeFiles, openSandboxes, twins };

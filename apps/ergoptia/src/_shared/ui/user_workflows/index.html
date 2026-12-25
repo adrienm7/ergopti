@@ -28,19 +28,31 @@
 			</nav>
 
 			<section class="layout">
-				<section class="list-pane" aria-labelledby="list-heading">
+				<section role="region" class="list-pane" aria-labelledby="list-heading">
 					<h2 id="list-heading" data-i18n="workflows.editor.list_heading"></h2>
 					<p id="list-empty" class="hint" data-i18n="workflows.editor.list_empty" hidden></p>
 					<ul id="workflow-list" class="workflow-list"></ul>
 				</section>
 
-				<section id="editor" class="editor-pane" aria-labelledby="editor-heading" hidden>
+				<section
+					role="region"
+					id="editor"
+					class="editor-pane"
+					aria-labelledby="editor-heading"
+					hidden
+				>
 					<h2 id="editor-heading" data-i18n="workflows.editor.editor_heading"></h2>
 					<p class="field">
 						<label for="input-name" data-i18n="workflows.editor.name"></label>
 						<input type="text" id="input-name" autocomplete="off" />
 					</p>
-					<section id="import-banner" class="banner" aria-labelledby="import-text" hidden>
+					<section
+						role="region"
+						id="import-banner"
+						class="banner"
+						aria-labelledby="import-text"
+						hidden
+					>
 						<p id="import-text" data-i18n="workflows.editor.imported_shell"></p>
 						<button
 							type="button"

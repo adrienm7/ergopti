@@ -22,7 +22,7 @@ const path = require('node:path');
 const YAML = require('yaml');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const roles = require('../ci/macos-stage-roles.cjs');
-const { judge, report } = require('../ci/macos-apple-verdict.cjs');
+const { isRed, judge, lastProven, report } = require('../ci/macos-apple-verdict.cjs');
 const { admitted, complete, context, host } = require('./fixtures/macos-stage-chain.cjs');
 const { toleranceOf } = require('./fixtures/macos-stage-source.cjs');
 
@@ -55,9 +55,9 @@ const beside = Object.values(roles.APPLE_JOBS);
 for (const [id, job] of Object.entries(workflow.jobs))
 	if (!beside.includes(id) && id !== 'apple-ok') {
 		assert.ok(!(job.needs ?? []).some((need) => beside.includes(need)), `${id} waits for none`);
-		assert.equal(job['continue-on-error'], toleranceOf(id) ?? undefined, `${id} spares nothing`);
+		assert.equal(String(job['continue-on-error'] ?? null), String(toleranceOf(id)), id);
 	}
-// Only the failures that verdict judges turn the run red; main spares nothing.
+// Only the failures that verdict judges turn the run red.
 assert.equal(workflow.jobs['apple-ok']['continue-on-error'], undefined);
 for (const [own, other] of Object.entries(roles.APPLE_JOBS)) {
 	assert.equal(
@@ -66,8 +66,8 @@ for (const [own, other] of Object.entries(roles.APPLE_JOBS)) {
 		`${other} runs the same steps`
 	);
 	assert.equal(workflow.jobs[other].name, workflow.jobs[own].name, 'cells are found by lot');
-	assert.match(workflow.jobs[other].if, /!inputs\.release/, 'a release keeps its cells in stage');
-	assert.equal(workflow.jobs[other]['continue-on-error'], "${{ github.ref_name != 'main' }}");
+	assert.equal(workflow.jobs[other].if, workflow.jobs[own].if, 'in a release as in any run');
+	assert.equal(workflow.jobs[other]['continue-on-error'], true);
 }
 // A late or red Apple silicon receipt changes no admission and no proof.
 for (const extra of [apple, apple.map((receipt) => ({ ...receipt, result: 'failure' }))]) {
@@ -79,15 +79,11 @@ for (const extra of [apple, apple.map((receipt) => ({ ...receipt, result: 'failu
 	);
 	assert.deepEqual(admitted('build', joined), admitted('build', all));
 }
+// A release runs the same cells at the same places.
 const release = { ...context, release: true };
-assert.deepEqual(
-	['e2e', 'testbuild'].flatMap((stage) => roles.applePlan(stage, release)),
-	[]
-);
-// Nothing left the lane: a release's cells are the two halves of a run's.
-const keys = (cells) => cells.map(({ role, architecture }) => `${role}/${architecture}`);
-const halves = [...roles.plan('e2e', context), ...roles.applePlan('e2e', context)];
-assert.deepEqual(keys(halves).sort(), keys(roles.plan('e2e', release)).sort());
+for (const stage of roles.STAGES)
+	for (const plan of ['plan', 'applePlan'])
+		assert.deepEqual(roles[plan](stage, release), roles[plan](stage, context), `${plan} ${stage}`);
 
 // =================================
 // =================================
@@ -159,6 +155,28 @@ assert.doesNotMatch(text, /### Failed/);
 // =========================================
 // =========================================
 
+// A run that publishes needs macOS 15 on both processors, and never waits for macOS 26
+// on Apple silicon; a cell that ran and failed is red everywhere.
+const rowsWithout = (isMissing) =>
+	judge(
+		apple.filter((receipt) => !isMissing(receipt)),
+		apple.filter(isMissing).map((receipt) => jobFor(receipt, [])),
+		context
+	);
+const onMacos26 = ({ cell }) => cell.runner === 'macos-latest';
+assert.equal(apple.filter(onMacos26).length, 2, 'the probes and one launch lot');
+for (const isStrict of [false, true]) {
+	assert.equal(isRed(rowsWithout(onMacos26), isStrict), false, 'no macOS 26 Mac');
+	assert.equal(isRed(judge(apple, everyJob, context), isStrict), false, 'all proven');
+	for (const receipt of apple) {
+		const lone = (one) => one === receipt;
+		const row = rowsWithout(lone).find(({ lot }) => lot === lotOf(receipt));
+		assert.equal(row.state, 'unproven');
+		assert.equal(isRed(rowsWithout(lone), isStrict), isStrict && !onMacos26(receipt), row.lot);
+		assert.equal(isRed([{ ...row, state: 'failed' }], isStrict), true, `${row.lot} failed`);
+	}
+}
+
 const scenarios = JSON.parse(
 	execFileSync(
 		'python3',
@@ -172,10 +190,27 @@ const scenarios = JSON.parse(
 const real = { ...context, scenarios };
 const run = complete(real);
 const prior = admitted('e2e', run.all, real);
+// The runs GitHub lists before this one, the newest first, then this one.
+const EARLIER_RUNS = [
+	{ id: Number(real.run_id), created_at: '2026-12-24T09:00:00Z' },
+	{ id: 7, created_at: '2026-12-23T09:00:00Z' },
+	{ id: 6, created_at: '2026-12-20T09:00:00Z' }
+];
 /** Runs the verdict's own command on the receipts of the E2E cells. */
 async function verdict(kept, jobs, { branch = 'dev', result = 'success' } = {}) {
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-apple-verdict-'));
-	const server = http.createServer((_, response) => response.end(JSON.stringify({ jobs })));
+	const answers = {
+		[`/actions/runs/${real.run_id}/jobs`]: { jobs },
+		'/actions/workflows/ci.yml/runs': { workflow_runs: EARLIER_RUNS },
+		'/actions/runs/7/jobs': { jobs: [] },
+		'/actions/runs/6/jobs': {
+			jobs: [{ id: 1, name: `macOS / E2E tests (${lotOf(canvas)})`, conclusion: 'success' }]
+		}
+	};
+	const server = http.createServer(({ url }, response) => {
+		const [route] = url.split('?');
+		response.end(JSON.stringify(answers[route.slice('/repos/owner/repository'.length)]));
+	});
 	await new Promise((done) => server.listen(0, '127.0.0.1', done));
 	try {
 		fs.mkdirSync(path.join(scratch, 'receipts'));
@@ -231,16 +266,42 @@ async function verdict(kept, jobs, { branch = 'dev', result = 'success' } = {}) 
 	const ran = ({ role }) => role !== 'tooltip-canvas';
 	const spared = await verdict(ran, []);
 	assert.equal(spared.code, 0, spared.output);
-	assert.match(spared.output, /::warning::Tooltip canvas [^\n]+ is not proven on Apple silicon/);
+	assert.match(
+		spared.output,
+		/::warning::Tooltip canvas [^\n]+ is not proven on Apple silicon: [^\n]+; last proven on 2026-12-20/
+	);
+	assert.match(spared.output, /- Installed app[^\n]+; not proven in the 30 runs before/);
 	assert.match(
 		spared.lots,
 		/^unproven=Tooltip canvas [^\n]+; Installed app/m,
 		'the red job names it'
 	);
-	assert.equal((await verdict(ran, [], { branch: 'main' })).code, 1, 'main spares nothing');
+	assert.equal((await verdict(ran, [], { branch: 'main' })).code, 1, 'main needs macOS 15');
 	const failed = await verdict(ran, [], { result: 'failure' });
 	assert.equal(failed.code, 1, 'a cell that ran and failed is red everywhere');
 	assert.match(failed.output, /::error::Managed Ollama [^\n]+ failed on Apple silicon/);
+	const lots = ['first', 'second', 'never'];
+	const history = { 3: ['first'], 2: ['first', 'second'], 1: ['second'] };
+	const read = [];
+	const proofs = await lastProven(
+		lots,
+		[3, 2, 1].map((id) => ({ id, created_at: `2026-12-0${id}T00:00:00Z` })),
+		async ({ id }) => {
+			read.push(id);
+			return [
+				...history[id].map((lot) => ({ name: `a (${lot})`, conclusion: 'success' })),
+				{ name: 'a (never)', conclusion: 'cancelled' }
+			];
+		}
+	);
+	assert.deepEqual(
+		[...proofs],
+		[
+			['first', '2026-12-03'],
+			['second', '2026-12-02']
+		]
+	);
+	assert.deepEqual(read, [3, 2, 1], 'the search goes on for the cell nobody proved');
 	console.log('PASS: Apple silicon cells hold no stage, and one no Mac ran is named, never green.');
 })().catch((error) => {
 	console.error(error);

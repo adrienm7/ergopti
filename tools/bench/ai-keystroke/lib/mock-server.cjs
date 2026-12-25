@@ -121,6 +121,9 @@ async function startMock(options = {}) {
 	};
 	const bodies = [];
 	const slotCache = [];
+	// The request that last used each slot; an unused slot has none.
+	const slotUsed = new Array(config.slots).fill(0);
+	let uses = 0;
 	let busy = 0;
 	const queue = [];
 	const acquire = () =>
@@ -153,7 +156,8 @@ async function startMock(options = {}) {
 		});
 		try {
 			let best = 0;
-			let bestSlot = 0;
+			// A prompt no slot shares anything with takes the least recently used one.
+			let bestSlot = slotUsed.indexOf(Math.min(...slotUsed));
 			for (let slot = 0; slot < config.slots; slot += 1) {
 				const cached = slotCache[slot] || '';
 				let common = 0;
@@ -164,6 +168,7 @@ async function startMock(options = {}) {
 				}
 			}
 			slotCache[bestSlot] = promptText;
+			slotUsed[bestSlot] = ++uses;
 			const newTokens = Math.ceil((promptText.length - best) / CHARS_PER_TOKEN);
 			stats.prefillTokens += newTokens;
 			await sleep(newTokens * config.prefillMsPerToken);

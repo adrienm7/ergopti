@@ -306,7 +306,6 @@ function M.keys()
 			keys[#keys + 1] = native_key:sub(#PHYSICAL_PREFIX + 1)
 		end
 	end
-	table.sort(keys)
 	return keys
 end
 
@@ -353,8 +352,7 @@ end
 --- @return boolean committed
 --- @return string|nil detail
 local function migrate_one(legacy_key, logical_key)
-	local target_key, target_err = physical_key(logical_key)
-	if not target_key then return false, target_err end
+	local target_key = assert(physical_key(logical_key))
 	if _owned_aliases[logical_key] ~= nil then return false, "logical alias is acquired" end
 	local legacy_ok, legacy_value = pcall(hs.settings.get, legacy_key)
 	if not legacy_ok then return false, tostring(legacy_value) end
@@ -575,7 +573,6 @@ function M.publish_owned(owner, receipt, updates, backup_path, files)
 		record.pending, gate.debt = true, record
 		local backed, _, cleanup = owned_writer().publish_if_unchanged(backup_path, bytes, files, { status = "absent" })
 		if type(cleanup) == "function" then record.backup.publication_cleanup = cleanup end
-		record.backup.publication_effect = backed == true
 		if not owned_backup_settled(record) then return false end
 		if backed ~= true then record.pending, gate.debt = false, nil; return false end
 		local verified, status = owned_writer().read_classified(backup_path, files)
@@ -585,12 +582,11 @@ function M.publish_owned(owner, receipt, updates, backup_path, files)
 			if not owned_native_current(record, owned_native_cells(record.keys)) then return false end
 			if after and not owned_cell_equal(after, record.expected[key]) then
 				local before = owned_copy(record.expected[key])
-				record.attempt = { key = key, before = before, after = after, inverse = record.restoring == true }
+				record.attempt = { key = key, before = before, after = after }
 				local okay, result
 				if after.present then okay, result = pcall(hs.settings.set, assert(physical_key(key)), owned_copy(after.value))
 				else okay, result = pcall(hs.settings.clear, assert(physical_key(key))) end
 				local acknowledged = owned_native_ack(after, okay, result)
-				record.attempt.acknowledged = acknowledged
 				if not owned_native_attempt_settled(record) then return false end
 				if not acknowledged or not owned_cell_equal(record.expected[key], after) then
 					if next(record.changed) == nil then record.pending, gate.debt = false, nil end
@@ -603,7 +599,7 @@ function M.publish_owned(owner, receipt, updates, backup_path, files)
 			_owned_generations[key] = (_owned_generations[key] or 0) + 1
 			record.generations[key] = _owned_generations[key]
 		end
-		record.committed, record.pending, gate.debt = true, false, nil
+		record.pending, gate.debt = false, nil
 		return true
 	end)
 end
@@ -623,12 +619,12 @@ function M.restore_owned(owner, receipt)
 			record.restored, record.pending, gate.debt = true, false, nil; return true
 		end
 		if not owned_native_current(record, owned_native_cells(record.keys)) then return false end
-		record.pending, gate.debt, record.restoring = next(record.changed) ~= nil, record, true
+		record.pending, gate.debt = next(record.changed) ~= nil, record
 		for _, key in ipairs(record.keys) do
 			if record.changed[key] then
 				if not owned_native_current(record, owned_native_cells(record.keys)) then return false end
 				local before, after = owned_copy(record.expected[key]), record.snapshot[key]
-				record.attempt = { key = key, before = before, after = after, inverse = record.restoring == true }
+				record.attempt = { key = key, before = before, after = after, inverse = true }
 				local okay, result
 				if after.present then okay, result = pcall(hs.settings.set, assert(physical_key(key)), owned_copy(after.value))
 				else okay, result = pcall(hs.settings.clear, assert(physical_key(key))) end
@@ -636,7 +632,6 @@ function M.restore_owned(owner, receipt)
 				record.attempt.acknowledged = acknowledged
 				if not owned_native_attempt_settled(record) then return false end
 				if not acknowledged or not owned_cell_equal(record.expected[key], after) then return false end
-				record.changed[key] = nil
 			end
 		end
 		if not owned_native_current(record, owned_native_cells(record.keys)) then return false end

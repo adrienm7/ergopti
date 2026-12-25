@@ -24,12 +24,12 @@ for runtime in /run/user/[0-9]*; do
 		exit 1
 	fi
 	command=(runuser -u "$user" -- env "XDG_RUNTIME_DIR=$runtime" "DBUS_SESSION_BUS_ADDRESS=unix:path=$runtime/bus" systemctl --user)
-	if ! fragment="$("${command[@]}" show ergopti-hotstrings.service -p FragmentPath --value)"; then
+	if ! fragment="$("${command[@]}" show ergoptia.service -p FragmentPath --value)"; then
 		if [ -S "$runtime/bus" ]; then exit 1; fi
 		continue
 	fi
 	case "$fragment" in
-		/usr/lib/systemd/user/ergopti-hotstrings.service|/lib/systemd/user/ergopti-hotstrings.service)
-			"${command[@]}" disable --now ergopti-hotstrings.service ;;
+		/usr/lib/systemd/user/ergoptia.service|/lib/systemd/user/ergoptia.service)
+			"${command[@]}" disable --now ergoptia.service ;;
 	esac
 done

@@ -27,7 +27,7 @@ const MANIFEST = JSON.parse(
 	)
 );
 // The hosted runners need this long to load a page.
-const LOAD_TIMEOUT_MS = 30000;
+const LOAD_TIMEOUT_MS = 60000;
 
 /** The size a window opens at: its manifest entry, or a pane's own size. */
 function sizeOf(target) {

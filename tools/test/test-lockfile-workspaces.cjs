@@ -71,6 +71,25 @@ function lockProblems(declared, lock) {
 	return problems;
 }
 
+/**
+ * Lists the "imports" of a package.json whose target leaves the package: Node refuses
+ * them, whatever a bundler accepts. Another package is named by its name.
+ * @param {string} dir The package's folder.
+ * @param {{imports?: Record<string, unknown>}} pkg Its package.json.
+ * @returns {string[]} One message per target.
+ */
+function importProblems(dir, { imports = {} }) {
+	const targets = (value) =>
+		typeof value === 'object' && value ? Object.values(value).flatMap(targets) : [value];
+	return Object.entries(imports).flatMap(([key, value]) =>
+		targets(value)
+			.filter((target) => typeof target === 'string' && target.split('/').includes('..'))
+			.map((target) => `${dir}: « ${key} » leaves the package (${target})`)
+	);
+}
+assert.deepEqual(importProblems('a', { imports: { '#x/*': './x/*', '#y': '@s/y' } }), []);
+assert.equal(importProblems('a', { imports: { '#x/*': { default: '../x/*' } } }).length, 1);
+
 // Self-tests over synthetic roots: the globs select what npm selects, a missing or
 // stale entry is named.
 const PATTERNS = ['alpha/*', '!alpha/video', 'beta/**', '!beta/x/web', '!beta/x/web/**'];
@@ -105,6 +124,7 @@ const root = repoPaths.REPO_ROOT;
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
 const folders = execFileSync('git', ['ls-files', '-z', '--', '*package.json'], {
+	maxBuffer: 64 * 1024 * 1024,
 	cwd: root,
 	encoding: 'utf8'
 })
@@ -112,6 +132,10 @@ const folders = execFileSync('git', ['ls-files', '-z', '--', '*package.json'], {
 	.filter((file) => path.posix.basename(file) === 'package.json')
 	.map((file) => path.posix.dirname(file))
 	.filter((dir) => dir !== '.');
+const outside = ['.', ...folders].flatMap((dir) =>
+	importProblems(dir, JSON.parse(fs.readFileSync(path.join(root, dir, 'package.json'), 'utf8')))
+);
+assert.deepEqual(outside, [], 'name the other package instead: @ergopti/<name>/…');
 const declared = workspaceFolders(manifest.workspaces || [], folders);
 assert.ok(declared.length > 0, 'package.json declares no workspace this gate can see');
 const problems = lockProblems(declared, lock);

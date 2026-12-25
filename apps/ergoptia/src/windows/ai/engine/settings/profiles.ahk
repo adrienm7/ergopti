@@ -191,7 +191,6 @@ LLM_LoadProfilesJSON(path := "") {
 LLM_ParseProfilesJSON(raw) {
 	result := []
 	; Split on object boundaries — each profile is a { ... } block
-	pos := 1
 	depth := 0
 	obj_start := 0
 

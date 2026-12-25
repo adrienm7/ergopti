@@ -247,6 +247,7 @@ jobs:
           tag: ${{ needs.plan.outputs.tag }}
           channel: ${{ needs.plan.outputs.channel }}
           source_sha: ${{ needs.plan.outputs.sha }}
+          launch_check: 'true'
           build_number: ${{ needs.plan.outputs.macos_build }}
           sparkle_public_key: ${{ secrets.SPARKLE_PUBLIC_KEY }}
           sparkle_ed_private_key: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}

@@ -141,7 +141,7 @@ var AnswerCharts = (function () {
 		var scale = size.letters || 1;
 		var values = valuesOf(chart);
 		var targets = chart.target ? chart.target.values : [];
-		var top = Math.max.apply(null, values.concat(targets));
+		var top = Math.max.apply(null, values.concat(targets)) || 1;
 		var names = chart.points.map(function (point) {
 			return point.name;
 		});
@@ -355,26 +355,17 @@ var AnswerCharts = (function () {
 				var share = point.value / total;
 				var to = from + share * 2 * Math.PI;
 				var middle = (from + to) / 2;
-				// A full ring has no edge to separate it from another part.
-				var gap = share < 1 ? DONUT_GAP : 1e-4;
-				var start = from + gap;
-				var end = Math.max(start + 1e-3, to - gap);
-				var arc = function (radius, sweep) {
-					var large = end - start > Math.PI ? 1 : 0;
-					return 'A' + [radius, radius, 0, large, sweep, ''].join(' ');
+				var start = from + DONUT_GAP;
+				var end = Math.max(start + 1e-3, to - DONUT_GAP);
+				// SVG draws no arc whose ends meet.
+				var stops = share < 1 ? [start, end] : [from, middle, from];
+				var arcs = function (radius, sweep) {
+					var arc = ['A' + radius, radius, 0, end - start > Math.PI ? 1 : 0, sweep, ''].join(' ');
+					return stops.map((angle) => place(angle, radius)).join(arc);
 				};
-				marks +=
-					'<path class="part part-' +
-					(i + 1) +
-					'" d="M' +
-					place(start, DONUT_OUTER) +
-					arc(DONUT_OUTER, 1) +
-					place(end, DONUT_OUTER) +
-					'L' +
-					place(end, DONUT_INNER) +
-					arc(DONUT_INNER, 0) +
-					place(start, DONUT_INNER) +
-					'Z"/>';
+				marks += '<path class="part part-' + (i + 1) + '" d="M' + arcs(DONUT_OUTER, 1);
+				stops.reverse();
+				marks += (share < 1 ? 'L' : 'ZM') + arcs(DONUT_INNER, 0) + 'Z"/>';
 				if (share >= DONUT_LABEL_SHARE)
 					marks += text(
 						centre + Math.cos(middle) * DONUT_LABEL,

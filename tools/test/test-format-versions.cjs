@@ -1,0 +1,177 @@
+// tools/test/test-format-versions.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Versioned Formats Gate
+ * DESCRIPTION:
+ * Proves each rule of format-versions.cjs on planted formats, then checks
+ * manifest/formats.json, the files it covers and the shapes recorded in
+ * manifest/format-shapes.json. With --record it records the shapes the rules
+ * allow, and still refuses a change that breaks a reader.
+ *
+ * ROOT CAUSE ENCODED:
+ * A catalog could lose or retype a field without a word: a reader of another
+ * version, a published package or a file a user kept, failed on its own later.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const toml = require('smol-toml');
+const Formats = require('../lib/format-versions.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
+const REGISTER = path.join(ROOT, 'manifest', 'formats.json');
+const RECORD = path.join(ROOT, 'manifest', 'format-shapes.json');
+
+/** Whether a file is one a pattern names: « * » within a folder, « ** » across them. */
+function match(pattern, file) {
+	const source = repoPaths
+		.expand(pattern)
+		.split(/(\*\*|\*)/)
+		.map((part) =>
+			part === '**' ? '.*' : part === '*' ? '[^/]*' : part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+		)
+		.join('');
+	return new RegExp(`^${source}$`).test(file);
+}
+
+// ----- Every rule, on planted formats -----
+const planted = (documents, fields = {}) => [
+	{
+		schema: 1,
+		formats: [{ id: 'demo', files: ['a/*.json'], version: 1, ...fields }],
+		unversioned: []
+	},
+	{
+		files: Object.keys(documents),
+		match: (pattern, file) => file.startsWith(pattern.slice(0, 2)),
+		read: (file) => documents[file]
+	}
+];
+const recorded = (document, version = 1) => ({
+	demo: { version, shape: Formats.shapeOf([document]) }
+});
+const run = (documents, fields, record) =>
+	Formats.check(...planted(documents, fields), record).problems.join('\n');
+const v1 = { schema_version: 1, rows: [{ id: 'x', count: 2 }] };
+const file = (document) => ({ 'a/one.json': document });
+
+assert.equal(run(file(v1), {}, recorded(v1)), '');
+assert.match(run(file(v1), {}, {}), /not recorded/);
+assert.match(
+	run(file({ ...v1, rows: [{ id: 'x', count: 2, note: '' }] }), {}, recorded(v1)),
+	/shape moved/
+);
+const gone = { schema_version: 1, rows: [{ id: 'x' }] };
+assert.match(
+	run(file(gone), {}, recorded(v1)),
+	/reader of version 1 breaks \(rows\[\]\.count is gone/
+);
+const retyped = { schema_version: 1, rows: [{ id: 'x', count: '2' }] };
+assert.match(run(file(retyped), {}, recorded(v1)), /rows\[\]\.count now holds a string/);
+// Recording never hides a break: the old shape stays until the version moves.
+assert.deepEqual(
+	Formats.check(...planted(file(gone)), recorded(v1)).record.demo,
+	recorded(v1).demo
+);
+assert.match(
+	run(file(gone), { version: 2 }, recorded(v1)),
+	/migration to version 2 is not written/
+);
+const written = { version: 2, migrations: { 2: 'A reader takes a missing count as zero.' } };
+assert.match(run(file(gone), written, recorded(v1)), /run npm run formats:record/);
+const moved = Formats.check(...planted(file(gone), written), recorded(v1)).record;
+assert.equal(run(file(gone), written, moved), '');
+assert.match(run(file(gone), {}, moved), /older than the recorded 2/);
+assert.match(run(file(v1), { field: 'schema_version', version: 3 }, {}), /says schema_version 1/);
+assert.match(run(file(v1), { version: 0 }, {}), /whole number from 1/);
+assert.match(run(file(v1), { colour: 1 }, {}), /unknown field colour/);
+assert.match(run(file(v1), { ...written, migrations: { 2: 'short' } }, {}), /must say what/);
+assert.match(
+	run(file(v1), { ...written, version: 3 }, {}),
+	/migration to version 3 is not written/
+);
+assert.match(run({ ...file(v1), 'b/two.json': {} }, {}, recorded(v1)), /b\/two\.json: no format/);
+{
+	const [register, tree] = planted(file(v1));
+	register.unversioned.push({ files: ['a/*.json'], reason: 'covered by both lists on purpose' });
+	assert.match(Formats.check(register, tree, recorded(v1)).problems.join(), /covered twice/);
+	register.unversioned = [{ files: ['z/*'], reason: 'none' }];
+	const text = Formats.check(register, tree, recorded(v1)).problems.join();
+	assert.match(text, /a reason is expected/);
+	assert.match(text, /matches no file/);
+	assert.match(
+		Formats.check({ ...register, formats: [] }, tree, recorded(v1)).problems.join(),
+		/recorded format « demo » is not in the register/
+	);
+	assert.match(Formats.check({ schema: 2 }, tree, {}).problems.join(), /schema 1/);
+}
+// A table keyed by data gains entries without changing shape, and stays so.
+const words = (count) => ({
+	words: Object.fromEntries(Array.from({ length: count }, (_, i) => [`w${i}`, i]))
+});
+const keyed = { data_keys: ['words'] };
+const dictionary = { demo: { version: 1, shape: Formats.shapeOf([words(20)], ['words']) } };
+assert.deepEqual(dictionary.demo.shape, { words: ['table'], 'words.*': ['number'] });
+assert.equal(run(file(words(3)), keyed, dictionary), '');
+assert.match(run(file(words(3)), {}, recorded(words(20))), /words\.w10 is gone/);
+assert.deepEqual(Object.keys(Formats.shapeOf([{ keys: { 'a b': 1 } }])), ['keys', 'keys.*']);
+
+// ----- The register -----
+const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--', 'packages'], {
+	cwd: ROOT,
+	encoding: 'utf8',
+	maxBuffer: 1 << 28
+})
+	.split('\n')
+	.filter(
+		(name) =>
+			/\/catalog\/.*\.(?:json|toml)$/.test(name) &&
+			!/\/catalog\/(?:module|package|competitors(?:\.\w+)?)\.json$/.test(name) &&
+			fs.existsSync(path.join(ROOT, name))
+	);
+assert.ok(files.length > 100, 'the catalogs were found');
+const register = JSON.parse(fs.readFileSync(REGISTER, 'utf8'));
+const record = fs.existsSync(RECORD) ? JSON.parse(fs.readFileSync(RECORD, 'utf8')).formats : {};
+const read = (name) => {
+	const text = fs.readFileSync(path.join(ROOT, name), 'utf8');
+	return name.endsWith('.toml') ? toml.parse(text) : JSON.parse(text);
+};
+let result = Formats.check(register, { files, match, read }, record);
+if (process.argv.includes('--record')) {
+	const description =
+		'Written by test-format-versions.cjs --record: the field paths of each version of a format, with the types they hold. Do not edit by hand.';
+	fs.writeFileSync(
+		RECORD,
+		`${JSON.stringify({ _comment: description, formats: result.record }, null, '\t')}\n`
+	);
+	execFileSync('npx', ['prettier', '--write', RECORD], { cwd: ROOT, stdio: 'ignore' });
+	result = Formats.check(register, { files, match, read }, result.record);
+}
+
+// The layout source has its own reader, which must know the registered version.
+const source = register.formats.find((format) => format.id === 'layout-source');
+const model = fs.readFileSync(
+	repoPaths.abs('packages', 'layout/editor/src/common/layout_composer/source_model.js'),
+	'utf8'
+);
+const known = /\bconst VERSION = (\d+);/.exec(model);
+assert.ok(known, 'the layout source model declares the version it reads');
+if (Number(known[1]) !== source.version)
+	result.problems.push(
+		`format « layout-source »: its model reads version ${known[1]}, the register says ${source.version}`
+	);
+
+if (result.problems.length > 0) {
+	for (const problem of result.problems) console.error(`FAIL ${problem}`);
+	process.exit(1);
+}
+console.log(
+	`versioned formats: ok (${register.formats.length} formats over ${files.length} files; every rule proven on planted formats)`
+);

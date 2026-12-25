@@ -173,14 +173,4 @@ helpers.describe("keymap expander: the shared repeat_key_vectors.json corpus", f
 	end
 end)
 
-helpers.describe("keymap expander: the shared idle_reset_vectors.json corpus", function()
-	local Core = require("hotstrings.engine.matcher")
-	for _, vector in ipairs(corpus_vectors("idle_reset_vectors.json")) do
-		helpers.it(vector.id .. " (idle-reset-corpus)", function()
-			-- A JSON null decodes to nil or a sentinel: only a number is a keystroke time.
-			local last = type(vector.last_ms) == "number" and vector.last_ms or nil
-			helpers.assert_eq(Core.idle_resets_word(last, vector.now_ms, vector.idle_seconds, 0),
-				vector.resets, vector.description)
-		end)
-	end
-end)
+require("tests.lua.hotstrings.idle_clock_contract").replay(helpers, corpus_vectors("idle_reset_vectors.json"))

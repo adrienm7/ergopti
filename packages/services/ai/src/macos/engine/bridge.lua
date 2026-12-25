@@ -1011,7 +1011,6 @@ local function update_preview_body(buf)
 				-- shipped providers resolve personal_info.toml content.
 				is_private = true,
 				is_winner  = true,
-				validation_key = "magic",
 				action_token = action_token,
 			}
 			matches[#matches + 1] = winner_match
@@ -1057,9 +1056,6 @@ local function update_preview_body(buf)
 				field      = mapping.field,
 				mapping    = mapping,
 				is_winner  = action == resolution.winner,
-				-- Every action in this ledger was resolved for the question "what
-				-- happens if magic is pressed now?", including end-char mappings.
-				validation_key = "magic",
 				expires_at = action.remaining_delay and (preview_now + action.remaining_delay) or nil,
 			}
 			matches[#matches + 1] = match
@@ -1125,7 +1121,6 @@ local function update_preview_body(buf)
 
 		for _, m in ipairs(ordered) do
 			local is_star = (m.type == "star")
-			local validates_magic = m.validation_key == "magic"
 
 			local tint_key
 			if m.group == "personal" or m.group == "custom" or m.type == "provider" then
@@ -1181,7 +1176,7 @@ local function update_preview_body(buf)
 					-- interceptor that runs on the same key). An autocorrection may also
 					-- accept Enter, but advertising Enter is false whenever that
 					-- terminator is disabled; magic is the action actually resolved.
-					trigger_label = validates_magic and magic_label or "↵",
+					trigger_label = magic_label,
 					glyph         = glyph,
 					glyph_name_key = glyph_name_key,
 					dimmed        = not m.is_winner,
@@ -1544,7 +1539,7 @@ local function arm_escape_trap()
 	end
 
 	local create_ok, candidate_or_err = xpcall(function()
-		return hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function(event)
+		return require("keyboard.adapters.event_tap_gate").new({ hs.eventtap.event.types.keyDown }, function(event)
 		local fence_events = nil
 		local callback_ok, consume_or_err, returned_events = xpcall(function()
 			local provenance, status, fence = EventProvenance.classify_with_fence(

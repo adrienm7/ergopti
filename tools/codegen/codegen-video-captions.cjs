@@ -36,11 +36,10 @@ const LANGUAGES = Object.freeze([
 
 /** The site folder of the film's same-origin files (poster, captions). */
 const FILM_FOLDER = path.posix.join(repoPaths.rel('site_media'), 'film');
-/** The page's transcript, in the application's route folder. */
+/** The film's transcript, among the site's generated data. */
 const TRANSCRIPT_REL = path.posix.join(
-	repoPaths.rel('site.routes'),
-	products.name('app', 'route'),
-	'film-captions.json'
+	repoPaths.rel('site'),
+	'content/data/_generated/film-captions.json'
 );
 
 /**

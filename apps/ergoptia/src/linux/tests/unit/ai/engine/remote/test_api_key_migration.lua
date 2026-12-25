@@ -307,6 +307,22 @@ helpers.describe("api_key_migration: a locked keyring never delays input readine
 		end)
 	end)
 
+	helpers.it("(vault-no-keyring-prompt) stores nothing in a session that never made a keyring", function()
+		with_migration(function(migration, _, _, scheduler, log)
+			working_tool()
+			-- gdbus fails on the missing collection, and the alias names none
+			script(PROBE, "case \"$*\" in *ReadAlias*) printf \"(objectpath '/',)\\n\" ;; *) exit 1 ;; esac")
+			helpers.assert_eq(migration.start(), true)
+			scheduler.fire()
+			run_loop(SETTLE_MS, function() return logged(log, "probe:none") end)
+			helpers.assert_true(logged(log, "probe:none"), "the probe read that no default keyring exists")
+			helpers.assert_eq(logged(log, "store"), false, "a store would open a password window behind the user's back")
+			helpers.assert_eq(migration.status(), "waiting")
+			helpers.assert_eq(scheduler.pending()[1].delay_s, RETRY_MS / 1000, "the keyring is looked for again later")
+			helpers.assert_eq(read(PATH), LEGACY)
+		end)
+	end)
+
 	helpers.it("shutdown fences an attempt in flight and refuses a second owner", function()
 		with_migration(function(migration, _, _, scheduler, log)
 			blocking_tool()

@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.ollama_deps_fixture")
+local F = require("tests.support.ai.ollama.ollama_deps_fixture")
 
 local MODULE = "ai.engine.ollama.deps_checker"
 -- The file of that module under the driver folder.

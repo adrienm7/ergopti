@@ -37,8 +37,6 @@ local LOG = "prompt_editor"
 -- ====================================
 -- ====================================
 
-local _webview     = nil
-local _usercontent = nil
 local _context_serial = 0
 local _active_context = nil
 local _window_serial = 0
@@ -78,7 +76,6 @@ local function new_context(existing, on_save)
 		epoch = _context_serial,
 		on_save = on_save,
 		profile_id = profile_id,
-		settled = false,
 		saving = false,
 		javascript_failures = {},
 		payload = {
@@ -109,15 +106,12 @@ end
 --- @return boolean released Whether the native controller acknowledged itself.
 local function release_bridge(window)
 	local bridge = window.usercontent
-	if bridge == nil then return true end
 	local ok, result = pcall(function() return bridge:setCallback(nil) end)
 	if not ok or result ~= bridge then
 		Logger.error(LOG, "Prompt editor bridge release did not commit (window=%d): %s.",
 			window.epoch, tostring(result))
 		return false
 	end
-	window.usercontent = nil
-	if _usercontent == bridge then _usercontent = nil end
 	return true
 end
 
@@ -144,16 +138,11 @@ local function close_window(window)
 		-- Accepted native fade belongs to this view. Bridge retries must never
 		-- call delete again after its deferred native GC has consumed the userdata.
 		window.webview = nil
-		if _webview == webview then _webview = nil end
 	end
 	if not release_bridge(window) then window.closing = false; return false end
-	if _active_window == window then
-		_active_window = nil
-		_active_context = nil
-		_webview = nil
-		_usercontent = nil
-	end
-	window.closing = false
+	-- Nothing can replace a closing window, so it still is the active one
+	_active_window = nil
+	_active_context = nil
 	Logger.info(LOG, "Prompt editor closed.")
 	return true
 end
@@ -256,7 +245,6 @@ function M.open(existing, on_save)
 	}
 	_active_window = window
 	_active_context = context
-	_usercontent = uc
 	local function receive_message(msg)
 		if _active_window ~= window then return end
 		if window.opening then return end
@@ -273,7 +261,7 @@ function M.open(existing, on_save)
 		end
 		local active = _active_context
 		if not active or not message_matches(body, active) then return end
-		if window.rollback_pending or active.settled then
+		if window.rollback_pending then
 			-- A refused native delete leaves this exact page visible. Its queued
 			-- Save/Cancel may retry cleanup without persisting again; a retired
 			-- bridge whose window already closed owns no further actions.
@@ -283,9 +271,8 @@ function M.open(existing, on_save)
 		end
 
 		if body.action == "cancel" then
-			active.settled = true
 			close_window(window)
-		elseif body.action == "save" then
+		else -- "save": the only other action that reaches this point
 			if active.saving then return end
 			-- The scalar contract Windows and Linux enforce: a name and a prompt
 			-- that are not blank and a Boolean batch, or nothing is saved. A
@@ -311,7 +298,6 @@ function M.open(existing, on_save)
 				report_save_failure()
 				return
 			end
-			active.settled = true
 			if _active_context == active then close_window(window) end
 		end
 	end
@@ -354,16 +340,13 @@ function M.open(existing, on_save)
 			if window.closing then return end
 			window.rollback_pending = true
 			if _active_window ~= window then return end
-			local closed_view = window.webview
 			window.webview = nil
-			if _webview == closed_view then _webview = nil end
-			if not window.opening then close_window(window) end
+			-- A window still under construction is closed by open() itself
+			close_window(window)
 		end,
 		on_webview_created = function(candidate)
 			window.webview = candidate
 			window.webview_metatable = getmetatable(candidate)
-			if _active_window ~= window then return false end
-			_webview = candidate
 			return not window.rollback_pending
 		end,
 		is_current = function()
@@ -381,30 +364,12 @@ function M.open(existing, on_save)
 		close_window(window)
 		return false
 	end
-	if _active_window ~= window then
-		if webview and type(webview.delete) == "function" then
-			-- A synchronous on_close can retire the candidate before the factory
-			-- returns it. Re-publish it as rollback-only ownership so it cannot be
-			-- rebound to a new editing context when native deletion is ambiguous.
-			window.webview = webview
-			window.rollback_pending = true
-			_active_window = window
-			_active_context = context
-			_webview = webview
-			_usercontent = window.usercontent
-			if close_window(window) ~= true then
-				Logger.error(LOG, "Prompt editor reentrant candidate cleanup remains pending.")
-			end
-		end
-		return false
-	end
 	if not webview then
 		close_window(window)
 		return false
 	end
 	window.webview = webview
 	window.presented = true
-	_webview = webview
 	Logger.info(LOG, "Prompt editor opened successfully.")
 	return true
 end
@@ -412,7 +377,8 @@ end
 --- Closes and destroys the Prompt Editor window.
 --- @return boolean committed
 --- @return boolean idle No prompt editor or retained window owns a draft.
-function M.scope_idle() return _active_window == nil and _active_context == nil end
+-- The context lives and dies with its window
+function M.scope_idle() return _active_window == nil end
 
 function M.close()
 	if not _active_window then return true end

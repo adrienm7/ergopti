@@ -411,9 +411,6 @@ async function checkApp(browser) {
 // ======= 5/ The site ========
 // ============================
 
-// The button that shows the reference keyboard of the layout's pages.
-const REFERENCE_TOGGLE = '#afficher-clavier-reference';
-
 /** Every route of a built site. */
 async function checkSite(browser, site, basePath) {
 	const refused = [];
@@ -440,13 +437,7 @@ async function checkSite(browser, site, basePath) {
 				assert.ok(response?.ok(), 'route refused');
 				await page.locator('main').first().waitFor({ state: 'visible' });
 				await smoke.settleFrames(page);
-				const toggle = page.locator(REFERENCE_TOGGLE);
-				const hasReference = (await toggle.count()) > 0;
-				if (hasReference) {
-					await toggle.click();
-					await page.locator(BOARD).first().waitFor({ state: 'visible' });
-				}
-				return { seen: await sightPage(page), needsBoard: hasReference };
+				return { seen: await sightPage(page), needsBoard: false };
 			} finally {
 				await context.close();
 			}

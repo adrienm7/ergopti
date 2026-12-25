@@ -215,14 +215,19 @@ IssueLink_BuildUrl(Templates, Repository, TemplateId, Values, Notes := 0) {
 	while (Index >= 2) {
 		Joined := _IssueLink_JoinUrl(Base, Params)
 		Over := StrLen(Joined) - MaxUrlBytes
+		; Negative when that budget has room left, which the marker may use
 		RedirectOver := HasRedirect ? _IssueLink_RedirectLength(RedirectPrefix, Joined) - RedirectMax : 0
 		if (Over <= 0 && RedirectOver <= 0)
 			break
 		Note := (Notes is Map) ? Notes.Get(Params[Index][1], "") : ""
 		Ending := (Note != "") ? Marker . "`n`n" . Note : Marker
 		EncodedValue := IssueLink_PercentEncode(Params[Index][2])
-		Cut := _IssueLink_CutValue(Params[Index][2], StrLen(EncodedValue) - Max(Over, 0),
-			StrLen(EncodedValue) + _IssueLink_ReencodedGrowth(EncodedValue) - Max(RedirectOver, 0), Ending)
+		UrlRoom := StrLen(EncodedValue) - Over
+		; Without a redirect budget nothing but the URL binds: encoded again, a
+		; string at most triples
+		RedirectRoom := HasRedirect ? StrLen(EncodedValue) + _IssueLink_ReencodedGrowth(EncodedValue) - RedirectOver
+			: 3 * UrlRoom
+		Cut := _IssueLink_CutValue(Params[Index][2], UrlRoom, RedirectRoom, Ending)
 		if (Cut == "") {
 			Params.RemoveAt(Index)
 		} else {

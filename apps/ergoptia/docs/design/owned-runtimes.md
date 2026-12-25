@@ -280,7 +280,7 @@ runtime (pinned with Ahk2Exe 1.1.37.02a2 and SHA-256 in
 ### 6.1 Karabiner and the VirtualHIDDevice (macOS)
 
 - The DriverKit extension `org.pqrs.Karabiner-DriverKit-VirtualHIDDevice`
-  (`macos/keyboard/adapters/runtime/vhid.lua:26`) and its root daemon are
+  (`packages/features/keyboard/src/macos/adapters/runtime/vhid.lua:26`) and its root daemon are
   registered system-wide. A user who has Karabiner-Elements already has one,
   possibly of another version; only one daemon can serve the virtual device at
   a time.

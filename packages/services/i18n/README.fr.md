@@ -2,10 +2,11 @@
 
 # @ergopti/i18n
 
-<!-- translates: e6fe00328be2 -->
+<!-- translates: 91addff36d60 -->
 
 Charge les textes de l’interface dans toutes les langues, avec leur cascade de repli, pour les trois
-pilotes et les pages WebView.
+pilotes et les pages WebView. Installé depuis npm, il donne ces textes en 21 langues à un outil ou à un
+portage, qui choisit lui-même les noms de produits.
 
 ## Rôle
 
@@ -26,7 +27,7 @@ modifications se font ici, jamais dans un montage, que `npm run gen` et le hook 
 
 ## API publique
 
-<!-- translates: 55048bf7ad1f -->
+<!-- translates: 2c6ecfddb218 -->
 
 Le point d’entrée public est `src/common/core.lua`, la cascade partagée : la chaîne de repli, la recherche
 des clés et le remplacement de ★. Chaque pilote lui fournit son décodeur JSON et ses chemins de fichiers.
@@ -34,6 +35,9 @@ des clés et le remplacement de ★. Chaque pilote lui fournit son décodeur JSO
 dans `src/<os>/locale.lua` et `src/<os>/i18n.lua`. Windows lit les mêmes fichiers de langue avec son propre
 chargeur AutoHotkey, `src/windows/locale.ahk` et `src/windows/i18n.ahk`. Sur le web, `src/web/i18n.js` remplit
 les éléments `data-i18n` d’une page à partir des textes fournis d’avance ou des fichiers de langue.
+
+npm reçoit `src/node/index.js` (`listLocales`, `createTranslator`) et les fichiers de langue. C’est la même
+cascade en JavaScript, pour un outil extérieur à l’application.
 
 ## Données
 

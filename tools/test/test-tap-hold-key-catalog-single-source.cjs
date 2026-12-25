@@ -30,7 +30,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 

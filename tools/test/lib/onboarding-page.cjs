@@ -24,7 +24,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
 const { fillCatalogue } = require('../../lib/products.cjs');
-const { LOCALE_COUNT } = require('./locale-set.cjs');
+const { LOCALE_COUNT } = require('../../lib/locale-set.cjs');
 
 const PAGE = shared('ui', 'onboarding');
 const html = fs.readFileSync(path.join(PAGE, 'index.html'), 'utf8');

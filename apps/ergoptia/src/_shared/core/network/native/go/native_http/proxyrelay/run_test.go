@@ -46,7 +46,7 @@ func TestHelperChild(t *testing.T) {
 
 func TestRunServesTheChildAndReturnsItsExitCode(t *testing.T) {
 	proxy := startFakeProxy(t, "negotiate")
-	token, _ := NewToken()
+	token := NewToken()
 	events := &recorder{}
 	server := &Server{Upstream: proxy.upstream(t), Auth: fakeAuth{}, Token: token, Timings: testTimings, Log: events.log}
 	t.Setenv("ERGOPTI_RELAY_HELPER", "1")
@@ -70,7 +70,7 @@ func TestRunServesTheChildAndReturnsItsExitCode(t *testing.T) {
 
 func TestRunRefusesInvalidRequests(t *testing.T) {
 	proxy := startFakeProxy(t, "open")
-	token, _ := NewToken()
+	token := NewToken()
 	for _, c := range []struct {
 		variables []string
 		command   []string

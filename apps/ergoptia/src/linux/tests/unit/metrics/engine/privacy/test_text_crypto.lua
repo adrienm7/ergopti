@@ -26,6 +26,8 @@ local helpers = require("tests.helpers")
 
 local TextCrypto = require("metrics.engine.privacy.text_crypto")
 local Heredoc    = require("core.process.shell_heredoc")
+local OpenVault  = require("tests.lua.metrics.open_vault")
+local VaultCodec = require("metrics.engine.privacy.vault_codec")
 
 --- Resolves the shell adapter at CALL time, never once at file scope. Another
 --- test file reloads adapters.shell_runner through helpers.load_module, which
@@ -247,7 +249,7 @@ helpers.it("text cipher refuses a FIFO machine identity without blocking", funct
 	process = assert(uv.spawn("sh", { args = { "-c", helpers.program("sleep") .. ' 1; printf synthetic-machine-id > "$1"', "fixture", path } }, function()
 		exited = true; process:close()
 	end))
-	local called, available = pcall(cipher.is_available)
+	local called, available = pcall(cipher.legacy_available)
 	os.remove(path); os.remove(dir)
 	while not exited do uv.run("once") end
 	package.loaded["core.process.adapters.shell_runner"], package.loaded["metrics.engine.privacy.text_cipher"] = previous_shell, previous_cipher
@@ -276,7 +278,7 @@ for _, fault in ipairs({ "read_throw", "read_nil", "close_throw", "close_false" 
 				return fault ~= "close_false"
 			end }
 		end
-		local called, result = pcall(cipher.is_available)
+		local called, result = pcall(cipher.legacy_available)
 		Reader.open_source = original
 		package.loaded["core.process.adapters.shell_runner"], package.loaded["metrics.engine.privacy.text_cipher"] = previous_shell, previous_cipher
 		helpers.assert_true(called); helpers.assert_eq(result, false)
@@ -313,19 +315,18 @@ helpers.describe("text_cipher — default machine-ID candidate receipts", functi
 			end
 			local ok, err = pcall(function()
 				local cipher = load_cipher()
-				helpers.assert_eq(cipher.is_available(), case.expected ~= false)
+				helpers.assert_eq(cipher.legacy_available(), case.expected ~= false)
 				if case.expected then
 					helpers.assert_eq(#commands, 1, "derive once from the first usable native candidate")
 					helpers.assert_true(commands[1]:find("file:" .. case.expected, 1, true) ~= nil)
-					helpers.assert_true(cipher.is_available())
+					helpers.assert_true(cipher.legacy_available())
 					helpers.assert_eq(#commands, 1, "availability retains the derived session key")
 					helpers.assert_eq(closed, case.primary and case.primary:match("%S") and 1 or (case.primary and 2 or 1),
 						"every successfully opened native candidate is closed")
 				else
 					helpers.assert_eq(#commands, 0)
-					cipher.set_enabled(true)
-					helpers.assert_eq(cipher.encrypt("synthetic-device", 1, "Synthetic caller text"), nil,
-						"missing identities must keep encryption fail-closed")
+					helpers.assert_eq(cipher.decrypt(TextCrypto.wrap(IV, "Y2lwaGVydGV4dA==")), "",
+						"a version 1 value stays closed without the machine's identity")
 				end
 			end)
 			Reader.open_source = previous_open
@@ -336,13 +337,12 @@ helpers.describe("text_cipher — default machine-ID candidate receipts", functi
 	end
 end)
 
-helpers.describe("text_cipher — disabled means untouched", function()
+helpers.describe("text_cipher — without a vault the text is stored as it is", function()
 	helpers.it("returns the plaintext and spawns nothing", function()
 		local cipher = fresh_cipher()
 		local seen = capture_shell()
-		cipher.set_enabled(false)
 		helpers.assert_eq(cipher.encrypt("dev", 1, "hello"), "hello")
-		helpers.assert_eq(#seen, 0, "a disabled cipher must not run openssl at all")
+		helpers.assert_eq(#seen, 0, "no vault, no openssl")
 		Shell()._reset_runner()
 	end)
 end)
@@ -352,35 +352,33 @@ helpers.describe("text_cipher — enabled changes what is stored", function()
 	helpers.it("stores an envelope, not the typed text", function()
 		local cipher = fresh_cipher()
 		capture_shell()
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 		local stored = cipher.encrypt("dev", 1, "my secret sentence")
 		Shell()._reset_runner()
 
-		helpers.assert_true(TextCrypto.is_encrypted(stored),
+		helpers.assert_true(VaultCodec.is_envelope(stored),
 			"the stored value must be an envelope")
 		helpers.assert_true(stored:find("my secret sentence", 1, true) == nil,
 			"the typed text must not survive in the stored value")
 	end)
 
-	helpers.it("derives the key once however many values it encrypts", function()
+	helpers.it("derives the version 1 key once however many values it opens", function()
 		local cipher = fresh_cipher()
 		local seen = capture_shell()
-		cipher.set_enabled(true)
-		for i = 1, 20 do cipher.encrypt("dev", i, "value " .. i) end
+		for _ = 1, 20 do cipher.decrypt(TextCrypto.wrap(IV, "Y2lwaGVydGV4dA==")) end
 		Shell()._reset_runner()
 
 		local derivations = 0
 		for _, cmd in ipairs(seen) do
 			if cmd:find("pbkdf2", 1, true) then derivations = derivations + 1 end
 		end
-		helpers.assert_eq(derivations, 1,
-			"20 values must cost ONE derivation — per-value derivation is half a second each")
+		helpers.assert_eq(derivations, 1, "a derivation costs half a second")
 	end)
 
 	helpers.it("gives each row its own IV", function()
 		local cipher = fresh_cipher()
 		capture_shell()
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 		local a = cipher.encrypt("dev", 1, "same text")
 		local b = cipher.encrypt("dev", 2, "same text")
 		Shell()._reset_runner()
@@ -390,18 +388,18 @@ helpers.describe("text_cipher — enabled changes what is stored", function()
 	helpers.it("seals raw text that copies an envelope instead of trusting it", function()
 		local cipher = fresh_cipher()
 		capture_shell()
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 		local once  = cipher.encrypt("dev", 1, "text")
 		local twice = cipher.encrypt("dev", 2, once)
 		Shell()._reset_runner()
-		helpers.assert_true(TextCrypto.is_encrypted(twice) and twice ~= once,
+		helpers.assert_true(VaultCodec.is_envelope(twice) and twice ~= once,
 			"a raw value is sealed; only the migration skips stored envelopes")
 	end)
 
 	helpers.it("leaves an empty value alone", function()
 		local cipher = fresh_cipher()
 		capture_shell()
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 		helpers.assert_eq(cipher.encrypt("dev", 1, ""), "")
 		Shell()._reset_runner()
 	end)
@@ -421,15 +419,15 @@ helpers.describe("text_cipher — the payload reaches openssl unchanged", functi
 				return "\0ciphertext\255"
 			end })
 			local seen = capture_shell()
-			cipher.set_enabled(true)
+			OpenVault.attach(cipher)
 			local result = cipher.encrypt("binary-device", index, plaintext)
 			Shell()._reset_runner()
-			helpers.assert_true(TextCrypto.is_encrypted(result))
+			helpers.assert_true(VaultCodec.is_envelope(result))
 			helpers.assert_not_nil(received)
 			helpers.assert_eq(received.input, plaintext, "native byte count must retain embedded NUL and trailing LF")
-			helpers.assert_eq(received.key, KEY)
+			helpers.assert_eq(received.key, OpenVault.KEY)
 			helpers.assert_eq(#received.iv, 32)
-			local _, payload = TextCrypto.unwrap(result)
+			local payload = result:match("^[^:]+:%x+:%x+:([^:]+):")
 			helpers.assert_eq(require("core.lifecycle.engine.compat.base64").decode(payload), "\0ciphertext\255")
 			for _, command in ipairs(seen) do
 				helpers.assert_true(not command:find("-K", 1, true), "no per-value command may expose key arguments")
@@ -468,7 +466,7 @@ helpers.describe("text_cipher — the payload reaches openssl unchanged", functi
 		}
 		local cipher = fresh_cipher(provider)
 		local seen = capture_shell()
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 		local value = cipher.encrypt("dev", 1, "line\n\n")
 		helpers.assert_eq(cipher.decrypt(value), "line\n\n")
 		Shell()._reset_runner()
@@ -480,7 +478,7 @@ helpers.describe("text_cipher — the payload reaches openssl unchanged", functi
 end)
 
 
-helpers.describe("text_cipher — failure never falls back to plaintext", function()
+helpers.describe("text_cipher — a refusal loses nothing", function()
 	helpers.it("requires supervision for the native exact-stdin producer (openssl-stdin-producer)", function()
 		local shell, calls = Shell(), 0
 		local previous = shell.has_command
@@ -595,7 +593,7 @@ helpers.describe("text_cipher — failure never falls back to plaintext", functi
 			Shell()._set_runner(function(command)
 				return native_receipt(command, "key=" .. KEY .. "\n", status)
 			end)
-			local ok, result = pcall(cipher.is_available)
+			local ok, result = pcall(cipher.legacy_available)
 			Shell()._reset_runner()
 			helpers.assert_true(ok)
 			helpers.assert_eq(result, false)
@@ -609,8 +607,8 @@ helpers.describe("text_cipher — failure never falls back to plaintext", functi
 			provider[operation] = function() calls = calls + 1; return nil, "private body must never be logged" end
 			local cipher = fresh_cipher(provider)
 			local seen = capture_shell()
-			cipher.set_enabled(true)
-			if operation == "encrypt" then helpers.assert_nil(cipher.encrypt("dev", 1, "synthetic text"))
+			OpenVault.attach(cipher)
+			if operation == "encrypt" then helpers.assert_eq(cipher.encrypt("dev", 1, "synthetic text"), "synthetic text")
 			else helpers.assert_eq(cipher.decrypt(TextCrypto.wrap(IV, "Y2lwaGVydGV4dA==")), "") end
 			Shell()._reset_runner()
 			helpers.assert_eq(calls, 1)
@@ -620,10 +618,9 @@ helpers.describe("text_cipher — failure never falls back to plaintext", functi
 	helpers.it("refuses missing EVP before any KDF and preserves disabled and historical passthrough", function()
 		local cipher = fresh_cipher({ available = false })
 		local seen = capture_shell()
-		helpers.assert_eq(cipher.is_available(), false)
-		helpers.assert_eq(cipher.encrypt("dev", 1, "disabled"), "disabled")
-		cipher.set_enabled(true)
-		helpers.assert_nil(cipher.encrypt("dev", 1, "synthetic text"))
+		helpers.assert_eq(cipher.encrypt("dev", 1, "no vault"), "no vault")
+		OpenVault.attach(cipher)
+		helpers.assert_eq(cipher.encrypt("dev", 1, "synthetic text"), "synthetic text")
 		helpers.assert_eq(cipher.decrypt(TextCrypto.wrap(IV, "Y2lwaGVydGV4dA==")), "")
 		helpers.assert_eq(cipher.decrypt("historical plaintext"), "historical plaintext")
 		helpers.assert_eq(cipher.encrypt("dev", 1, ""), "")
@@ -631,21 +628,11 @@ helpers.describe("text_cipher — failure never falls back to plaintext", functi
 		helpers.assert_eq(#seen, 0, "capability refusal must precede key derivation")
 	end)
 
-	helpers.it("returns nil when the key cannot be derived", function()
-		local cipher = fresh_cipher()
-		Shell()._set_runner(function() return "" end)  -- openssl absent / no key
-		cipher.set_enabled(true)
-		local stored = cipher.encrypt("dev", 1, "my secret sentence")
-		Shell()._reset_runner()
-		helpers.assert_nil(stored,
-			"the caller must be told encryption failed, never handed the plaintext back")
-	end)
-
 	helpers.it("reports itself unavailable when there is no machine id", function()
 		local cipher = load_cipher()
 		cipher._set_machine_id_path("/nonexistent/ergopti/machine-id")
-		helpers.assert_eq(cipher.is_available(), false,
-			"a machine with no id must not claim it can encrypt")
+		helpers.assert_eq(cipher.legacy_available(), false,
+			"a machine with no id must not claim it can open version 1")
 	end)
 end)
 
@@ -668,7 +655,7 @@ end)
 -- =========================================
 -- =========================================
 
-helpers.describe("sqlite_writer — encryption is not optional once enabled", function()
+helpers.describe("sqlite_writer — every typed text goes through the cipher", function()
 	--- Drops lines whose first non-blank characters are a Lua comment marker.
 	local function strip_comment_lines(src)
 		local kept = {}
@@ -697,13 +684,5 @@ helpers.describe("sqlite_writer — encryption is not optional once enabled", fu
 		local Plan = require("metrics.engine.privacy.text_migration_core")
 		helpers.assert_eq(Plan.iv_event_id(7, "text"), "7", "the text column keeps its historical IV id")
 		helpers.assert_eq(Plan.iv_event_id(7, "events_json"), "7j", "the JSON column keeps a distinct IV id")
-	end)
-
-	helpers.it("drops the batch rather than storing plaintext on failure", function()
-		local code = writer_code()
-		helpers.assert_contains(code, "if enc_text == nil or enc_json == nil then",
-			"a failed encryption must be detected")
-		helpers.assert_contains(code, "dropped rather than stored in clear",
-			"and must abandon the batch — storing the plaintext would defeat the setting")
 	end)
 end)

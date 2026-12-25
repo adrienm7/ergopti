@@ -13,7 +13,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.ollama_deps_fixture")
+local F = require("tests.support.ai.ollama.ollama_deps_fixture")
 
 helpers.describe("an Ollama install that timed out or lapsed", function()
 	helpers.it("answers all its callers once, across the pause of one of them", function()

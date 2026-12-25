@@ -511,6 +511,50 @@
 			"min_words": 1,
 			"max_words": 5,
 			"expected": { "is_nil": true }
+		},
+		{
+			"id": "empty_tail_label_then_more_lines",
+			"description": "An empty TAIL_CORRECTED never takes the NEXT_WORDS line as its value.",
+			"full_text": "il est",
+			"tail_text": "il est",
+			"block": "TAIL_CORRECTED:\nNEXT_WORDS: là\nfoo",
+			"min_words": 1,
+			"max_words": 0,
+			"expected": {
+				"is_nil": false,
+				"deletes": 0,
+				"to_type": " là",
+				"nw": " là",
+				"has_corrections": false,
+				"disable_bold": false
+			}
+		},
+		{
+			"id": "empty_tail_label_then_comment",
+			"description": "An empty TAIL_CORRECTED never types the comment on the line below.",
+			"full_text": "il est",
+			"tail_text": "il est",
+			"block": "TAIL_CORRECTED:\nIl est déjà correct.\nNEXT_WORDS: là",
+			"min_words": 1,
+			"max_words": 0,
+			"expected": {
+				"is_nil": false,
+				"deletes": 0,
+				"to_type": " là",
+				"nw": " là",
+				"has_corrections": false,
+				"disable_bold": false
+			}
+		},
+		{
+			"id": "empty_rewrite_label_then_comment",
+			"description": "An empty REWRITE never replaces the text with the comment below it.",
+			"full_text": "il est",
+			"tail_text": "il est",
+			"block": "REWRITE:\nRien à changer.\nfin",
+			"min_words": 1,
+			"max_words": 0,
+			"expected": { "is_nil": true }
 		}
 	]
 }

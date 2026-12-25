@@ -1017,10 +1017,6 @@ const REQUALIFIED_PINS = [
 		why: 'the original key-combination cohort frame, read by its owner as --legacy-inputs'
 	},
 	{
-		file: 'tools/ci/windows-updater-original-diagnostic-cohort-inputs.json',
-		why: 'the original updater diagnostic cohort frame'
-	},
-	{
 		file: 'tools/test/portable-control-inputs.json',
 		why: 'the portable control inputs of the key-combination cohort'
 	},

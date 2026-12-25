@@ -3,7 +3,7 @@
 ; The real public RCtrl branch and complete real TextPressKey transaction send
 ; native keys only into this child's private Edit. Physical held-state and the
 ; post-commit logger are ports; no physical-key provenance is claimed.
-global TEXT_SENDER_SEND_LEVEL := 0
+global TEXT_SENDER_SEND_LEVEL := 0, _TextSenderKeepsHook := false
 ; A real supported setting selects the transaction's reset path, whose actual
 ; post-commit logger is interruptible. No transaction/effect function is stubbed.
 global HSE_ArrowResetsWord := true, HSE_ShortcutResetsWord := true, HSE_TapHoldResetsWord := true

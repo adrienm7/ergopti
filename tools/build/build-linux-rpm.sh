@@ -181,8 +181,10 @@ fi
 # 7. systemd user service
 # ----------------------------------------------------------------------
 sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergoptia --service --tray|' \
-  "$BUILD_DIR/linux/ergopti-hotstrings.service" \
-  > "$INSTALL_ROOT/usr/lib/systemd/user/ergopti-hotstrings.service"
+  "$BUILD_DIR/linux/ergoptia.service" \
+  > "$INSTALL_ROOT/usr/lib/systemd/user/ergoptia.service"
+# The unit's name up to 1.2.x: a login that wants it still starts the daemon.
+ln -s ergoptia.service "$INSTALL_ROOT/usr/lib/systemd/user/ergopti-hotstrings.service"
 
 # ----------------------------------------------------------------------
 # 8. SPEC file
@@ -266,6 +268,7 @@ cp -r -- . "\$RPM_BUILD_ROOT/"
 /usr/bin/ergoptia
 /usr/share/applications/ergoptia.desktop
 /usr/share/icons/hicolor/512x512/apps/ergoptia.png
+/usr/lib/systemd/user/ergoptia.service
 /usr/lib/systemd/user/ergopti-hotstrings.service
 /etc/xdg/autostart/ergoptia.desktop
 %config(noreplace) /etc/ergopti/config.toml

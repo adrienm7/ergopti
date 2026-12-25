@@ -489,7 +489,7 @@
 }
 
 /* Shorter lines and text aligned to the start, as on the site
-   (apps/site/src/web/lib/css/accessibility.css): running text only, not the tools' grids,
+   (apps/site/src/web/lib/design/settings.css): running text only, not the tools' grids,
    tables and buttons. */
 :root[data-a11y-measure='short'] :is(p, li, dd, dt, blockquote, figcaption, caption, summary) {
 	max-width: 50ch !important;

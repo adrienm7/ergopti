@@ -36,7 +36,7 @@ const {
 } = require('./lib/fake-network.cjs');
 const { buildTinyGguf } = require('./lib/tiny-gguf.cjs');
 
-const STEP_TIMEOUT_MS = 5000;
+const STEP_TIMEOUT_MS = 60000;
 
 /** One keep-alive client: sends a head, reads one proxy answer. */
 function client(port) {

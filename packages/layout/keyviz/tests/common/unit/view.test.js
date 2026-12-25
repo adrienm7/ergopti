@@ -180,6 +180,35 @@ test('captions of one size name the keys beside each other', () => {
 	);
 });
 
+test('a keycap shows the capital the layout gives, whatever the language of the system', () => {
+	const source = fs.readFileSync(
+		new URL('./fixtures/azerty_mini.keylayout', import.meta.url),
+		'utf8'
+	);
+	const upper = String.prototype.toLocaleUpperCase;
+	// What a Turkish browser answers.
+	String.prototype.toLocaleUpperCase = function () {
+		return upper.call(this, 'tr');
+	};
+	try {
+		for (const capital of ['I', 'İ']) {
+			const layout = parseKeylayout(
+				source
+					.replaceAll('output="a"', 'output="i"')
+					.replaceAll('output="A"', `output="${capital}"`),
+				{ convention: 'iso' }
+			);
+			const view = buildViewModel(layout, ISO, { slots: ['base', 'shift'], keycap: true });
+			assert.deepEqual(
+				keyOf(view, 'KeyQ').legends.map((entry) => [entry.slot, entry.text]),
+				[['single', capital]]
+			);
+		}
+	} finally {
+		String.prototype.toLocaleUpperCase = upper;
+	}
+});
+
 test('keycaps, captions, hands and emptied keys', () => {
 	const view = buildViewModel(AZERTY, ISO, {
 		slots: ['base', 'shift'],

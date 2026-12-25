@@ -24,6 +24,16 @@ layout editor](layout-editor.md) consumes this model through
 `layout_editor/source_io.js`; it adds no second format. The target remains
 [KbdEdit parity](../../editor/docs/layout-generator-kbdedit-parity.md).
 
+## Version and migration
+
+The version is the integer `version` of the document. People keep and exchange
+these files, so the format follows the rules of
+[Change a data format](../../../../docs/howto/change-a-format.md): an added field
+keeps version 1; a field removed, renamed or retyped, or a value whose meaning
+changes, needs version 2 and a migration that every later reader still applies.
+A reader refuses a version it does not know (`source_version`) and leaves the
+file as it is.
+
 ## Commands available now
 
 Run from the repository root with the pinned Node version and installed npm
@@ -384,6 +394,8 @@ Decided by the agent on 2026-11-13, to review by the maintainer.
 
 The rest is left out with a stable reason (`xkb_level5_taken`,
 `modifier_key_cannot_hold_xkb_level5`, `modifier_key_not_in_klc`,
+`modifier_key_taken_in_klc` (another modifier's bit is on that key, whose scan code
+a KLC names once),
 `locked_modifier_not_in_klc`, `klc_modifier_bits_taken`, `kana_level_taken_by_alt`,
 and the `.keylayout`'s own reasons spelled for the format, such as
 `shortcut_output_not_in_xkb`), and the driver's emulation table performs it. A
@@ -431,7 +443,9 @@ read the same physical key. On Windows the level is the real Kana (KBDKANA on Ri
 [layout-windows-dll.md](../../generator/docs/layout-windows-dll.md)), so Right Alt never doubles as AltGr there.
 
 When the source also selects a layer with `alt`, `alt_left` or `alt_right`, Kana cannot share the Option level: its
-layers are left out with `kana_level_taken_by_alt` (macOS, Linux, Windows KLC, emulation). `packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml`,
+layers are left out with `kana_level_taken_by_alt` (macOS, Linux, Windows KLC, emulation). Without such a layer, a
+layer asking for `kana` and a custom modifier together is left out with `modifier_not_in_keylayout`, by the
+`.keylayout` and the emulation alike: no driver reports Kana beside a modifier it emulates. `packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml`,
 imported from KbdEdit's macOS export of Ergopti v2.2.2 (Command renamed back to `kana`), compiles to that export with
 Kana on Option, every key, level and dead-key state (`tools/test/test-layout-sources.cjs`).
 
@@ -510,10 +524,11 @@ Icons: `exports.macos.icon` names a square PNG (16, 32, 64, 128, 256, 512 or
 the same). Each variant gets `Resources/<internal>.icns`, holding the PNG as
 the element of its size, and its `KLInfo_` entry names it (`ICNS`,
 `TISIconIsTemplate` false), as the shipped Ergopti bundles do; a single
-`.keylayout` gets `<internal>.icns` beside it. The page and the CLI pass the PNG
+`.keylayout` gets `<internal>.icns` beside it. The CLI passes the PNG
 bytes in; the compiler reads only the PNG header and refuses a missing file,
 another format or an unsupported size (`source_icon_missing`, `source_icon_png`,
-`source_icon_size`). Without an icon macOS shows its generic layout icon and the
+`source_icon_size`). The editor page holds the source alone, so it exports without the icons it names and
+reports each as omitted (`source_icon_missing`); the CLI refuses a file it cannot read. Without an icon macOS shows its generic layout icon and the
 report says so. The image is the user's: the generator draws none.
 
 ### Emulation of what no `.keylayout` holds
@@ -525,7 +540,9 @@ a driver sees (held or locked), every layer in order with its selectors, whether
 the `.keylayout` holds it (`native`) and the mappings the emulation performs
 (all of an emulated layer's `text`, `key`, `dead_key` and `disabled` mappings;
 a native layer's `key` chords), the shortcuts, the tap-holds and the remaps of
-system keys. A custom modifier may be held on Caps Lock and AltGr (`CapsLock`,
+system keys. A held custom modifier stays on while any of its keys, or a
+tap-hold that holds it, is down, as with the two Shift keys, and two tap-holds held together each keep their
+own hold until their own release; the layer of the last one started wins. A custom modifier may be held on Caps Lock and AltGr (`CapsLock`,
 `AltRight`): each driver's hook then takes the key as a plain key, so Caps Lock
 does not toggle and AltGr selects no system level (Windows suppresses SC03A
 and SC138 and ignores the LCtrl an AltGr layout adds; Linux keeps the grabbed
@@ -641,9 +658,10 @@ omissions. Either denotes the artifact format, not native execution evidence. Th
 reason. The pure browser model reports `tooling_export_required` for Linux and Windows;
 other unfinished routes report `exporter_not_implemented`. The preservation
 route names edits it cannot compile. These are tool limitations, not claims that
-the operating system cannot express a feature. The CLI reports `driver_macos` and
-`driver_linux` from the composer host route above (`emulated`, or `partial` with
-the omissions); Windows and web stay `unavailable` until they consume the source.
+the operating system cannot express a feature. The CLI and the editor's export
+panel report `driver_macos` and `driver_linux` from the composer host route above
+(`emulated`, or `partial` with the omissions: `driverOmissions` of the compiler, the
+one list both use); Windows and web stay `unavailable` until they consume the source.
 
 Next consumers must replace these conservative reports with measured per-feature
 native/emulated/impossible results and golden vectors before enabling export.
@@ -657,8 +675,7 @@ schema change if they cannot fit the declared records.
 ## The site's keyboard drawings
 
 The keyboards of ergopti.fr no longer read this model: they draw each layout's
-`.keylayout` with `@ergopti/keyviz` (`packages/layout/keyviz`), through the site's
-customization `apps/site/src/web/lib/keyboard/siteKeyboard.js` (maintainer request,
+`.keylayout` with `@ergopti/keyviz` (`packages/layout/keyviz`; maintainer request,
 2026-12-17). A layout source reaches the site through the `.keylayout` it
 compiles to.
 

@@ -2,10 +2,12 @@
 
 # @ergopti/format
 
-<!-- translates: d5acd89dc05b -->
+<!-- translates: 3a6cbc612720 -->
 
 Le format source des dispositions Ergopti : sa spécification et le chargeur qui lit, valide et compile une
-source.
+source. Un seul fichier TOML décrit les couches, les touches mortes, les tap-holds et les raccourcis d’une
+disposition. Installé depuis npm, le paquet convertit aussi un fichier `.keylayout` de macOS en source, et une
+source en `.keylayout`.
 
 ## Rôle
 
@@ -25,7 +27,7 @@ section 9.12).
 
 ## API publique
 
-<!-- translates: ab84f993139d -->
+<!-- translates: 1fb1fd5b8524 -->
 
 Le point d’entrée public est `src/common/index.js`. Il exporte :
 
@@ -35,7 +37,9 @@ Le point d’entrée public est `src/common/index.js`. Il exporte :
   contexte vm et renvoie l’API des sources (`read`, `write`, `validate`, `compileKeylayout`,
   `compileEmulation`, `target` et les autres).
 
-Il ne lit aucun fichier et ne connaît aucun chemin du dépôt. Dans ce dépôt, c’est
+npm reçoit `src/node/index.js`, qui l’appelle avec des copies du modèle, du codec et des tables.
+
+Ce point d’entrée ne lit aucun fichier et ne connaît aucun chemin du dépôt. Dans ce dépôt, c’est
 `tools/lib/layout-source.cjs` qui charge les scripts, le codec et les tables, puis l’appelle.
 
 ## Données

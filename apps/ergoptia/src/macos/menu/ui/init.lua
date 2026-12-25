@@ -38,6 +38,7 @@ local TrayMenu      = require("tray.adapters.menu")
 local MenuWindow    = require("tray.adapters.menu_window")
 local BadgeMeasure  = require("menu.ui.builder.badge_measure")
 local MenubarLogo   = require("menu.ui.menubar_logo")
+local AccessibilityRows = require("menu.ui.builder.accessibility_rows")
 local Paths         = require("core.fs.engine.paths")
 local Storage      = require("core.fs.adapters.storage")
 local TimerScheduler = require("core.events.timer_scheduler")
@@ -347,7 +348,8 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	local function update_icon(custom_text)
 		custom_text = custom_text or _status_text
 		local shortcuts = core_mods.shortcuts_mod
-		local paused    = shortcuts and type(shortcuts.is_paused) == "function" and shortcuts.is_paused() or false
+		-- No event tap runs without the Accessibility permission: the paused logo, and a tooltip saying why.
+		local paused    = AccessibilityRows.is_waiting() or shortcuts and type(shortcuts.is_paused) == "function" and shortcuts.is_paused() or false
 
 		-- config.toml [ui] menubar_icon, merged into the menu state. A value the
 		-- manifest does not list is reported once and drawn as its default.
@@ -379,7 +381,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 		-- The tooltip names the item for VoiceOver, paused or not, and says
 		-- when the logo file is missing.
-		local tooltip = _status_tooltip or i18n.get(MenubarLogo.tooltip_key(paused, missing_logo ~= nil))
+		local tooltip = _status_tooltip or (missing_logo == nil and AccessibilityRows.tooltip()) or i18n.get(MenubarLogo.tooltip_key(paused, missing_logo ~= nil))
 		local icon_key = tostring(variant) .. "|" .. tostring(paused) .. "|" .. tostring(tooltip)
 		if custom_text == nil and icon_key == _last_icon_key then return end
 		_last_icon_key = (custom_text == nil) and icon_key or nil
@@ -392,7 +394,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		if missing_logo then
 			if not _missing_logos_reported[missing_logo] then
 				_missing_logos_reported[missing_logo] = true
-				Logger.error(LOG, "Menu-bar logo '%s' is missing; the warning sign is drawn instead. Reinstall Ergopti+.",
+				Logger.error(LOG, "Menu-bar logo '%s' is missing; the warning sign is drawn instead. Reinstall Ergoptia.",
 					missing_logo)
 			end
 		else
@@ -1153,6 +1155,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		return accepted
 	end
 
+	local await_quit = QuitAdmission.single_wait()
 	--- Quits as the menu row asks, whatever asked for it.
 	--- @return boolean started True when the quit started or waits.
 	local function quit_from_menu()
@@ -1185,7 +1188,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		end
 		local pending_kind = TerminationCoordinator.pending_kind
 		local started = false
-		local state = QuitAdmission.await({
+		local state = await_quit({
 			facts = function()
 				local kind = pending_kind()
 				return {
@@ -1878,6 +1881,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end
 
 	ctx.updateMenu   = updateMenu
+	AccessibilityRows.follow(updateMenu)
 	ctx.refresh_icon = function() pcall(update_icon) end
 	-- About's check row completes a release whose restart was refused.
 	require("updater.ui.changelog").set_pending_install_observer(updateMenu)

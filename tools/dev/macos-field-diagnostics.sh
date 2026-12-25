@@ -236,7 +236,7 @@ field_mac_environment() {
 	displays="$(system_profiler SPDisplaysDataType 2>/dev/null | grep -c "Resolution:")"
 	power="$(pmset -g batt 2>/dev/null | head -n 1 | sed -n "s/.*'\(.*\)'.*/\1/p")"
 	vm="$(sysctl -n kern.hv_vmm_present 2>/dev/null)"
-	sip="$(csrutil status 2>/dev/null | sed -n 's/.*status: \([a-z]*\).*/\1/p')"
+	sip="$(csrutil status 2>/dev/null | LC_ALL=C sed -n 's/.*status: \([a-z]*\).*/\1/p')"
 	translated="$(sysctl -n sysctl.proc_translated 2>/dev/null)"
 	utun="$(ifconfig -l 2>/dev/null | tr ' ' '\n' | grep -c '^utun')"
 	field_fact env "os_name=macOS" "os_version=$(sw_vers -productVersion 2>/dev/null)" \

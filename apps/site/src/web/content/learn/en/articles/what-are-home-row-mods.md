@@ -300,18 +300,27 @@ add delay. It also only works on computers where you installed it.
 
 [Ergoptia](page:ergoptia), the free companion app of the
 [Ergopti](term:ergopti) layout, includes its own tap-hold engine on Windows,
-macOS and Linux. It is worth being precise about what it does:
+macOS and Linux {{data:platforms.ergoptia.linux.badge}}. It is worth being precise about what it does:
 
-- **It puts tap-holds around the letters, not on them.** Its tap-hold keys are
-  at the edges of the letter block: Caps Lock, Tab, Escape, Shift, Ctrl, Alt,
+- **Home row mods, if you turn them on.** They are off by default, because a letter that waits
+  should be your choice. A window sets them: GACS on Windows and Linux and CAGS on macOS to
+  begin with, GASC and others ready-made, or your own modifier for each key.
+- **Built to avoid misfires.** By default a modifier only acts on keys of the other hand. A letter
+  typed right after another one is always a letter, and so is a key you tap and press again.
+  Otherwise the letter waits: it becomes a modifier when a key of the other hand is pressed and
+  released under it, or when you hold it long enough. You can change each delay, and the window has a field
+  where every letter you type says what it became, and why.
+- **Callum mods, for those who want no waiting at all.** Your letters stay plain, and the home row
+  gives [one-shot modifiers](term:callum-mods) while you hold a layer key.
+- **Tap-holds around the letters.** They have their own settings, and sit at the edges of the letter
+  block: Caps Lock, Tab, Escape, Shift, Ctrl, Alt,
   AltGr, Space, Enter, Backspace and Delete. Depending on the system, the
-  Windows, Command, Option or Fn keys join them. The letter keys are not in its
-  list, so it does not offer classic home row mods. Its shipped defaults turn
+  Windows, Command, Option or Fn keys join them. The shipped defaults turn
   Caps Lock into Enter when tapped and Ctrl when held (Command on macOS). They
   make the left Alt key (the left Command key on macOS) Backspace when tapped
   and a navigation layer when held. Every key, action and delay can be changed
   from the menu.
-- **One global delay.** Every key follows one tap-or-hold threshold,
+- **One delay for those keys.** They all follow one tap-or-hold threshold,
   {{data:tap_hold.ergoptia.default_activation_ms}} ms by default, until you give
   a key its own.
 - **Windows and Linux.** Ergoptia's own engine takes the hold at key-down for
@@ -324,18 +333,16 @@ macOS and Linux. It is worth being precise about what it does:
   engine is built on AutoHotkey; on Linux {{data:platforms.ergoptia.linux.badge}} it reads the keyboard
   through the kernel's evdev interface and writes through uinput.
 - **macOS.** Ergoptia generates rules for Karabiner-Elements, which handles the
-  keys below the level of applications. Karabiner cannot decide from the order
-  of releases, so on macOS very fast chords on the typing keys become taps
-  instead of holds.
+  keys below the level of applications. For the keys around the letters, these rules do not look at the order of releases, so very fast
+  chords on the typing keys become taps instead of holds.
 
-The [Ergoptia features page](page:ergoptia-features) shows the defaults for
-each system. If you want home row mods on the letters themselves, a firmware
-such as QMK or ZMK, or kanata, is the tool for that job.
+The [Ergoptia features page](page:ergoptia-features) shows the defaults for each system. If your keyboard runs QMK or ZMK, home
+row mods in the firmware have one advantage over any program: they follow the keyboard to every computer.
 
 ## How do you start with home row mods?
 
 1. **Pick a tool.** Use your keyboard's firmware if it runs QMK or ZMK.
-   Otherwise try kanata, or Karabiner-Elements on a Mac.
+   Otherwise try a program: Ergoptia, kanata, or Karabiner-Elements on a Mac.
 2. **Pick an order.** GACS on Windows and Linux, CAGS on macOS, is a common
    start. Mirror it on both hands.
 3. **Start safe.** Keep the default tapping term or a little more. Turn on the
@@ -361,5 +368,6 @@ such as QMK or ZMK, or kanata, is the tool for that job.
 - Firmware (QMK, ZMK) works everywhere with a supported keyboard; software
   (kanata, Karabiner-Elements) works with any keyboard on the computer where
   it is installed.
-- [Ergoptia](page:ergoptia) offers tap-holds on the keys around the letters on
-  Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}, not on the letters themselves.
+- [Ergoptia](page:ergoptia) offers home row mods on Windows, macOS and Linux
+  {{data:platforms.ergoptia.linux.badge}}, off until you turn them on, and [Callum mods](term:callum-mods) as
+  an alternative without any waiting.

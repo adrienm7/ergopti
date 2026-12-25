@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The escapes tools apply before they splice literal text into a regular
  * expression, a regular-expression literal, a quoted JavaScript string or a
- * Markdown table cell.
+ * Markdown table cell, and the Lua and AutoHotkey literals generators write.
  *
  * FEATURES & RATIONALE:
  * 1. Complete: the escape character itself is escaped with the others, so a
@@ -66,4 +66,36 @@ function escapeTableCell(text) {
 		.replace(/\r?\n/g, ' ');
 }
 
-module.exports = { escapeRegExp, escapeRegExpLiteral, escapeSingleQuoted, escapeTableCell };
+/**
+ * Writes text as a Lua string literal.
+ * @param {string} text Raw text.
+ * @returns {string} The quoted literal.
+ */
+function quoteLua(text) {
+	// JSON's \uXXXX is no Lua escape: a low code is a byte, the rest stays text.
+	return JSON.stringify(text).replace(/\\u([0-9a-f]{4})/gi, (_match, hex) => {
+		const code = parseInt(hex, 16);
+		return code < 256 ? `\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);
+	});
+}
+
+/**
+ * Writes text as an AutoHotkey v2 string literal. Its escape character is the
+ * backtick and a backslash is literal, so a JSON spelling does not parse.
+ * Line breaks and tabs are named; a `;` is escaped so none starts a comment.
+ * @param {string} text Raw text.
+ * @returns {string} The quoted literal.
+ */
+function quoteAhk(text) {
+	const named = { '\t': '`t', '\r': '`r', '\n': '`n' };
+	return `"${text.replace(/[`";\t\r\n]/g, (ch) => named[ch] ?? '`' + ch)}"`;
+}
+
+module.exports = {
+	escapeRegExp,
+	escapeRegExpLiteral,
+	escapeSingleQuoted,
+	escapeTableCell,
+	quoteLua,
+	quoteAhk
+};

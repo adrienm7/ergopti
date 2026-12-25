@@ -16,6 +16,7 @@
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { findRuntime } = require('./run-linux-lua.cjs');
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const LUA_PATH = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;';
@@ -69,7 +70,7 @@ function run({
 	try {
 		if (
 			findRuntime((program, argv, options) =>
-				spawn(program, argv, { ...options, cwd: driver, env, timeout: 30000 })
+				spawn(program, argv, { ...options, cwd: driver, env, timeout: HANG_BOUND_MS })
 			) !== 'luajit'
 		)
 			throw new Error('Both Linux LuaJIT and Lua 5.4 are required.');
@@ -94,7 +95,7 @@ function run({
 			cwd: driver,
 			env,
 			encoding: 'utf8',
-			timeout: 30000
+			timeout: HANG_BOUND_MS
 		});
 		if (!receipt(result, witness, false)) {
 			error(

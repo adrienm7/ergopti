@@ -266,9 +266,8 @@ module.exports = [
 	},
 	{
 		prefix: 'layout_analysis.error.',
-		files: [POPOVER, OPTIMIZER],
-		source:
-			'every literal new AnalysisError code of analysis_engine.js (the Optimiser words the engine refusals it meets)',
+		files: [POPOVER],
+		source: 'every literal new AnalysisError code of analysis_engine.js (refusal() words them all)',
 		keys: () =>
 			ctx.keysOf(
 				'layout_analysis.error.',

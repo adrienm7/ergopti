@@ -205,6 +205,20 @@ local function kept_shared_runtime(ctx)
 		'[karabiner]\nruntime = "shared"\n')
 end
 
+--- Every feature that owns an event tap switched on, on the shared remap engine.
+--- @param ctx table Scenario context.
+local function tap_features_on(ctx)
+	kept_shared_runtime(ctx)
+	local relative = CONFIG_REL .. "/hammerspoon/config.toml"
+	local toml = assert(read(ctx.home .. "/" .. relative), "config.toml missing")
+	for _, section in ipairs({ "hotstrings", "shortcuts", "gestures", "metrics" }) do
+		local replaced
+		toml, replaced = toml:gsub("(\n%[" .. section .. "%]\nenabled = )false\n", "%1true\n", 1)
+		assert(replaced == 1, "the config template no longer opens [" .. section .. "] with enabled = false")
+	end
+	write_home(ctx.home, relative, toml)
+end
+
 --- The neutral defaults with the AI turned on in config.toml only: no value in
 --- this Mac's preferences, as after a copied or restored configuration.
 --- @param ctx table Scenario context.
@@ -373,6 +387,16 @@ local function scenarios(repo)
 		{ name = "a fresh install opens the first-run wizard", steps = { "boot" }, marker = WIZARD_MARKER },
 		{ name = "the neutral defaults boot", setup = neutral_defaults, steps = { "boot" }, marker = BOOTED_MARKER,
 			ai_enabled = false },
+		-- One refused event tap used to roll back the whole boot, which waited for
+		-- the grant with a few menu rows: everything else must start at once.
+		{ name = "a Mac without the Accessibility permission boots, then follows its grant (boot-without-accessibility)",
+			setup = tap_features_on, steps = { "grant_accessibility" }, marker = BOOTED_MARKER,
+			machine = "without_accessibility", facts = {
+				missing_live_taps = "0", missing_refused_starts = "0", missing_menu_names_it = "true",
+				missing_remap_on = "true", missing_features_on = "true", missing_signal_rules = "0",
+				granted_taps_run = "true", granted_refused_starts = "0", granted_menu_names_it = "false",
+				granted_key_reaches_taps = "true", granted_signal_rules = "true", removed_live_taps = "0", removed_menu_names_it = "true",
+				granted_again_same_taps = "true", native_reloads_seen = "0", lease_phase = "active" } },
 		{ name = "the AI turned on and consented boots its MLX port cleanup (init-boot-mlx)", setup = ai_consented,
 			steps = { "boot" }, marker = BOOTED_MARKER, ai_enabled = true },
 		-- The cleanup gate read the preferences alone while the AI bootstrap fell

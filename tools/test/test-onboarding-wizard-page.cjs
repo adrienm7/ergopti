@@ -33,7 +33,7 @@
 
 const { fillCatalogue } = require('../lib/products.cjs');
 const { deepFreeze, memoizeBySource } = require('../lib/script-source.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 const { html, loadPage } = require('./lib/onboarding-page.cjs');
 
 const assert = require('node:assert/strict');
