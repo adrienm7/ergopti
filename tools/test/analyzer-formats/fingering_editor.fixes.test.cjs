@@ -75,6 +75,18 @@ async function refusalBeforeMount() {
 	says(failing.editor(), word('load_failed'));
 }
 
+/** A refusal said while the editor is open is reworded with the page's strings. */
+function refusalReworded() {
+	const p = page();
+	const shown = p.editor();
+	p.storage.values.set(KEY, JSON.stringify({ version: 1 }));
+	p.storageEvent();
+	says(shown, NOT_A_SET);
+	p.window._i18n_strings['layout_analysis.error.fingering_not_object'] = 'autre';
+	p.document.dispatchEvent({ type: 'i18n:applied' });
+	says(shown, word('invalid').replace('{reason}', 'autre'));
+}
+
 /** (fingering-refused-shown) A refused finger leaves the list on the kept one. */
 function refusedChangeNotShown() {
 	for (const saved of [undefined, JSON.stringify({ version: 1 })]) {
@@ -105,6 +117,7 @@ module.exports = async () => {
 	unknownKeyboardAtStart();
 	await unknownKeyboardFromHost();
 	await refusalBeforeMount();
+	refusalReworded();
 	refusedChangeNotShown();
 	absentKeyLine();
 };
