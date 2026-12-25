@@ -221,7 +221,7 @@ key size)` per axis, lateral ×2.0, vertical pinky 1.6 / ring 1.3 / middle 1.1
   KLAnext's own values on short texts (Enter repeats, Tab, Shift, Space
   thumb, a character it cannot type, CR LF, Dvorak's number row), within the
   0.005 of its rounding. `tools/dev/measure/verify-analyser-scores.cjs` re-measures
-  the presets (it downloads them; their licence is unknown, so they are never
+  the presets (it downloads them; their license is unknown, so they are never
   stored here).
 
 ### a200 (200-analyzer)

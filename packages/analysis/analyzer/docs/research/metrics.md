@@ -217,7 +217,7 @@ downloadable file at a known commit:
   73.31 %, QWERTY 43.62 % (see [maltron.md](../../../../layout/layouts/docs/research/maltron.md)).
 
 None of these corpora is in the repository (the repository ships no
-third-party corpus whose licence it has not checked); a test against them
+third-party corpus whose license it has not checked); a test against them
 belongs in the maintainer tool `tools/dev/measure/verify-analyser-scores.cjs`, which
 already downloads or reads such inputs at run time, with the tolerance of
 each tool's printed rounding.

@@ -10,16 +10,17 @@
  * the site and the documents.
  *
  * FEATURES & RATIONALE:
- * 1. What a user reads is checked whole, with the texts of every folder listed
- *    under [surfaces]. The rest of the repository (comments, logs, documents) is
- *    checked on the lines a commit adds: it holds thousands of older forms, and
- *    no list of them is kept to hide them. A merge adds what no parent holds.
+ * 1. What a user reads ([surfaces]) and every document ([documents]) are checked
+ *    whole. The rest of the repository (comments, logs) is checked on the lines a
+ *    commit adds: it holds thousands of older forms, and no list of them is kept
+ *    to hide them. A merge adds what no parent holds.
  * 2. --write rewrites what the same options would refuse.
  *
  * USAGE:
  *   node check-american-english.cjs [--staged | --all] [--write] [path prefix...]
- * Without a mode, the texts for users. --staged: those of the next commit, and
- * the lines it adds elsewhere. --all: every English text of the repository.
+ * Without a mode, the texts for users and the documents. --staged: those of the
+ * next commit, and the lines it adds elsewhere. --all: every English text of the
+ * repository.
  * Exit: 0 none left, 1 some left, 2 usage.
  * ==============================================================================
  */
@@ -60,6 +61,7 @@ function patternsOf(table) {
 }
 
 const SURFACES = patternsOf(list.surfaces);
+const DOCUMENTS = patternsOf(list.documents);
 const EXCEPTIONS = patternsOf(list.exceptions.files);
 const QUOTES = Object.keys(list.exceptions.texts);
 // A mounted folder is a copy of a package, which is the one to correct.
@@ -72,6 +74,9 @@ const matches = (patterns, file) => patterns.some((pattern) => pattern.test(file
 
 /** Whether a user reads the file. */
 const isForUsers = (file) => matches(SURFACES, file);
+
+/** Whether every line of a file is checked, whoever wrote it. */
+const isWhole = (file) => isForUsers(file) || matches(DOCUMENTS, file);
 
 /** Whether a file keeps its words: a listed exception, a generated file or a copy. */
 const isLeftOut = (file) =>
@@ -146,7 +151,7 @@ function candidates({ mode, prefixes }) {
 		.split('\0')
 		.filter(Boolean)
 		.filter((file) => prefixes.length === 0 || prefixes.some((prefix) => file.startsWith(prefix)))
-		.filter((file) => (mode === undefined ? isForUsers(file) : true) && !isLeftOut(file));
+		.filter((file) => (mode === undefined ? isWhole(file) : true) && !isLeftOut(file));
 }
 
 /** Reads the files; returns each British form left, rewriting them on demand. */
@@ -159,7 +164,7 @@ function check(options) {
 		const text = fs.readFileSync(target, 'utf8');
 		let found = britishOf(file, text);
 		if (found.length === 0) continue;
-		if (options.mode === '--staged' && !isForUsers(file)) {
+		if (options.mode === '--staged' && !isWhole(file)) {
 			const added = addedLines(file);
 			found = found.filter(({ line }) => added.has(line));
 		}
@@ -200,4 +205,12 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { addedLines, americanized, britishOf, isForUsers, isLeftOut, pathPattern };
+module.exports = {
+	addedLines,
+	americanized,
+	britishOf,
+	isForUsers,
+	isLeftOut,
+	isWhole,
+	pathPattern
+};

@@ -353,7 +353,7 @@ strength, is on by default, and also serves the computer when it can. Nothing is
 field, and nothing typed leaves the device. The platform limits are to verify on real devices.
 
 The ideas come from the open source keyboards, the closed ones and the research, all surveyed that day:
-[phone keyboards](apps/ergoptia/docs/research/touch-keyboards.md) gives sources, licences and usable data. GPL, AGPL and
+[phone keyboards](apps/ergoptia/docs/research/touch-keyboards.md) gives sources, licenses and usable data. GPL, AGPL and
 source-available projects give ideas only, never code or data. Each line ends with (who does it; where it belongs;
 effort S, M or L).
 
@@ -375,7 +375,7 @@ effort S, M or L).
 
 ### 2. Touch: the key the finger meant
 
-- [ ] **High.** The area around the likely next letters grows without the drawing moving, and the centre of each key
+- [ ] **High.** The area around the likely next letters grows without the drawing moving, and the center of each key
       always types that key; strength setting. (Gboard, iOS; Android, iOS; M, in progress)
 - [ ] **High.** Learn where this user touches each key and shift the areas to match, from about 200 touches; seen and
       reset in the settings. (Gboard, published studies; Android, iOS; M)
@@ -401,17 +401,17 @@ its removal, and every correction below except accents between two real words, t
       already does it for corrections)
 - [ ] **Medium.** A quiet bar: only words that save enough keys, the typed word always there, three choices that do not
       move. Picking suggestions slows most people down. (measured on 37,000 people; Android, iOS; S)
-- [ ] **Medium.** Other languages as files to download from our releases or to import, each with its source and licence.
+- [ ] **Medium.** Other languages as files to download from our releases or to import, each with its source and license.
       The app has no Internet permission, so the browser downloads. (HeliBoard, Unexpected Keyboard; all; M)
 - [ ] **Medium.** Names of contacts and of installed apps as known words, each asked for, off by default. (HeliBoard;
       Android; S)
-- [ ] **Low.** The completion written in grey after the cursor, accepted by a key. (iOS; all; M)
+- [ ] **Low.** The completion written in gray after the cursor, accepted by a key. (iOS; all; M)
 - [ ] **Low.** Suggest an emoji for the word typed, and search one after a colon. (HeliBoard, FlorisBoard, FUTO; Android;
       S)
 
 ### 4. Correction
 
-- [ ] **High.** Correct a mistyped word with the neighbours of the current layout and shape, not those of QWERTY: letter
+- [ ] **High.** Correct a mistyped word with the neighbors of the current layout and shape, not those of QWERTY: letter
       beside, missing, doubled or swapped. (AOSP for its own grid; all; M)
 - [ ] **High.** One Backspace undoes a correction, and the word undone is not corrected again. (Gboard, SwiftKey, FUTO;
       all; S; the computer already undoes)
@@ -447,7 +447,7 @@ its removal, and every correction below except accents between two real words, t
       setting. (Gboard, SwiftKey, HeliBoard; Android, iOS; S)
 - [ ] **Medium.** Swipe a key to a corner for more characters, taken from the AltGr and Shift layers of the layout.
       (Unexpected Keyboard; Android, iOS; M)
-- [ ] **Medium.** Swipe typing on any layout, measured with the public traces of FUTO (MIT licence). (CleverKeys, FUTO;
+- [ ] **Medium.** Swipe typing on any layout, measured with the public traces of FUTO (MIT license). (CleverKeys, FUTO;
       Android, then iOS; L)
 - [ ] **Medium.** An optional row with Ctrl, Alt, Esc, Tab and the arrows. (Hacker's Keyboard; Android; S)
 - [ ] **Medium.** An action of ours on each swipe direction. (AnySoftKeyboard, CleverKeys; Android; M)

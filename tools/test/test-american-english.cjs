@@ -17,6 +17,7 @@ const {
 	britishOf,
 	isForUsers,
 	isLeftOut,
+	isWhole,
 	pathPattern
 } = require('../lint/check-american-english.cjs');
 const { buildPairs, pairs } = require('../lib/american-english.cjs');
@@ -75,6 +76,8 @@ assert.equal(
 	'a generated file is corrected in its source'
 );
 assert.equal(isLeftOut(rel('docs', 'README.md')), false);
+assert.equal(isWhole(rel('docs', 'development.md')), true, 'a document is checked whole');
+assert.equal(isWhole(rel('tools.lint', 'check-american-english.cjs')), false);
 assert.equal(pathPattern('a/**/b.md').test('a/c/d/b.md'), true);
 assert.equal(pathPattern('a/*.md').test('a/b/c.md'), false, 'one star stays in one folder');
 

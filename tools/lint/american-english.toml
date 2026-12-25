@@ -263,6 +263,15 @@ cataloguing = "cataloging"
 "{packages}/**/catalog/common/*.json" = "sources, credits and licenses shown beside the data"
 "{ergoptia.shared}/core/text/data/app_metadata.json" = "what each system shows of the apps"
 
+# The documents of the repository, checked whole too. « Catalogue » may stay in
+# them. The tools' own are checked on the lines a commit adds, like the code.
+[documents]
+"*.md" = "the documents at the root"
+"{docs}/**.md" = "the shared documents"
+"{agents}/**.md" = "the skills"
+"apps/**.md" = "the documents of the apps"
+"{packages}/**.md" = "the documents of the packages"
+
 # Texts that keep their British form, each with its reason. Paths are
 # written as above.
 [exceptions.files]

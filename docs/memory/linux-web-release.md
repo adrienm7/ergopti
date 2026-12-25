@@ -1551,7 +1551,7 @@ group alone) share one container, one runner (`run-linux-distro-unit.sh <distro>
 unit|integration`) and one log diagnostic
 (`tools/test/linux_distro_suite_diagnostic.py`), and `linux-install-matrix.cjs`
 refuses a coverage manifest whose rows miss an archive distribution. Unsigned stable Windows
-releases are a standing authorisation (`stable_windows_signing_exception.json`)
+releases are a standing authorization (`stable_windows_signing_exception.json`)
 until SignPath signing is integrated.
 
 ### project-site-structure-and-nested-routes
