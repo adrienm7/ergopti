@@ -382,14 +382,14 @@
 			"source": "stdio: ['ignore', 'pipe', 'pipe']",
 			"original": "'ignore'",
 			"replacement": "''",
-			"reason": "Git's standard streams: an empty entry means the same pipe, and gh reads no input."
+			"reason": "gh's standard streams: an empty entry means the same pipe, and gh api reads no input."
 		},
 		{
 			"file": "{tools}/ci/github-api-read.cjs",
 			"source": "stdio: ['ignore', 'pipe', 'pipe']",
 			"original": "'pipe'",
 			"replacement": "''",
-			"reason": "Git's standard streams: an empty entry means the same pipe, and gh reads no input."
+			"reason": "gh's standard streams: an empty entry means the same pipe, and gh api reads no input."
 		},
 		{
 			"file": "{tools}/ci/github-api-read.cjs",
