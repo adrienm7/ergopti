@@ -60,6 +60,9 @@ end
 -- What a lone UTF-16 surrogate decodes to: it names no character, and emitting
 -- it as-is would produce bytes no UTF-8 reader accepts.
 local REPLACEMENT_CHARACTER = 0xFFFD
+-- Read from its text: written -0.0 in the source, it is 0 for a LuaJIT that keeps whole
+-- numbers apart (Alpine's), and the sign was lost.
+local NEGATIVE_ZERO = tonumber("-0.0")
 
 -- The short escapes JSON defines; every other control character is \u00XX.
 local CONTROL_ESCAPES = { ["\b"] = "\\b", ["\f"] = "\\f", ["\n"] = "\\n", ["\r"] = "\\r", ["\t"] = "\\t" }
@@ -244,7 +247,7 @@ local function decode(raw, lossless, source_members)
 				if not number or number == math.huge or number == -math.huge then return nil end
 			end
 			-- Lua 5.4 reads this text as the integer 0, which holds no sign.
-			if token == "-0" then return -0.0 end
+			if token == "-0" then return NEGATIVE_ZERO end
 			return number
 		end
 
