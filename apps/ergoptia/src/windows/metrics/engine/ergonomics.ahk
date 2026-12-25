@@ -118,11 +118,8 @@ class KLErgo {
     ; ── Pinky streak ─────────────────────────────────────────────────────
     static pinky_run        := 0
     static pinky_vk         := 0       ; which pinky key
-    static pinky_app        := ""
 
     ; ── Flow window ──────────────────────────────────────────────────────
-    ; Track a rolling WPM over the last WPM_WINDOW_TICKS keystrokes
-    static flow_chars       := 0
     static flow_start       := 0
     static flow_active      := false
     static flow_app         := ""
@@ -216,9 +213,7 @@ KL_Ergo_UpdateBlock(delay_ms, now, app, is_bs) {
         if KLErgo.flow_active {
             flow_dur := (now - delay_ms - KLErgo.flow_start) & 0xFFFFFFFF
             block_ms_flow := (now - delay_ms - KLErgo.block_start) & 0xFFFFFFFF
-            wpm_flow := (block_ms_flow > 0)
-                ? Round((KLErgo.block_chars / 5) / (block_ms_flow / 60000), 1)
-                : 0
+            wpm_flow := Round((KLErgo.block_chars / 5) / (block_ms_flow / 60000), 1)
             KL_LogErgoEvent("flow_window_end", KLErgo.flow_app, Map(
                 "duration_ms", flow_dur,
                 "wpm",         wpm_flow
@@ -243,7 +238,7 @@ KL_Ergo_UpdateBlock(delay_ms, now, app, is_bs) {
             and ((now - KLErgo.block_start) & 0xFFFFFFFF) >= KLErgoConst.BLOCK_WARN_MS) {
         KLErgo.block_warned := true
         block_ms := (now - KLErgo.block_start) & 0xFFFFFFFF
-        wpm := (block_ms > 0) ? Round((KLErgo.block_chars / 5) / (block_ms / 60000), 1) : 0
+        wpm := Round((KLErgo.block_chars / 5) / (block_ms / 60000), 1)
         KL_LogErgoEvent("continuous_typing_block", KLErgo.block_app, Map(
             "duration_ms", block_ms,
             "chars",       KLErgo.block_chars,
@@ -266,15 +261,7 @@ KL_Ergo_UpdateBlock(delay_ms, now, app, is_bs) {
 ; ========================================
 
 KL_Ergo_CheckFlow(now, app) {
-    ; Reset flow tracking when the block resets
-    if (KLErgo.block_start = 0) {
-        KLErgo.flow_active := false
-        KLErgo.flow_chars  := 0
-        KLErgo.flow_start  := 0
-        return
-    }
-    ; Count chars in the last FLOW_WINDOW_MS window
-    ; Approximation: use the block's running WPM
+    ; Approximation of the last FLOW_WINDOW_MS: the block's running WPM
     block_ms := (now - KLErgo.block_start) & 0xFFFFFFFF
     if (block_ms < KLErgoConst.FLOW_WINDOW_MS)
         return
@@ -345,7 +332,6 @@ KL_Ergo_UpdatePinky(vk, sc, now, app) {
     if (KLErgo.pinky_vk != vk) {
         KLErgo.pinky_run := 0
         KLErgo.pinky_vk  := vk
-        KLErgo.pinky_app := app
     }
     KLErgo.pinky_run += 1
     if (KLErgo.pinky_run = KLErgoConst.PINKY_STREAK_THRESHOLD) {
