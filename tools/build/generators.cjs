@@ -36,7 +36,6 @@
 'use strict';
 
 const { expand } = require('../lib/repo-paths.cjs');
-const platformStatus = require('../codegen/codegen-platform-status.cjs');
 const workflowPathFilters = require('../codegen/codegen-workflow-path-filters.cjs');
 const remoteMirrors = require('./build-remote-mirrors.cjs');
 const moduleMounts = require('./build-module-mounts.cjs');
@@ -643,11 +642,6 @@ const GENERATORS = [
 		// parity check on dev (2026-11-23).
 		script: 'codegen/codegen-feature-requirements.cjs',
 		outputs: ['{ergoptia.docs}/design/feature-requirements.md']
-	},
-	{
-		// The maturity of each platform, between the markers of these documents.
-		script: 'codegen/codegen-platform-status.cjs',
-		outputs: platformStatus.OUTPUTS
 	},
 	{
 		script: 'codegen/codegen-platform-parity.cjs',

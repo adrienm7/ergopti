@@ -42,13 +42,13 @@
 
 # [platform_status.<os>]
 #   The release status of the app on an OS still short of the others: the only
-#   place that states it. tools/lib/platform-status.cjs reads it for the marked
-#   documents (tools/codegen/codegen-platform-status.cjs), the release notes and
-#   the version name of the Android app; tools/codegen/codegen-site-content.cjs
+#   place that states it. {tools.lib}/platform-status.cjs reads it for the marked
+#   documents ({tools.codegen}/codegen-platform-status.cjs), the release notes and
+#   the version name of the Android app; {tools.codegen}/codegen-site-content.cjs
 #   for the badge the site shows beside the OS name, which links to that OS's
 #   real parity gaps (the rows of kind not_yet and the unowned ledger).
 #   An OS without an entry carries no badge. `status` is one lower-case word, on
-#   the line below its table. tools/test/test-platform-status.cjs refuses the
+#   the line below its table. {tools.test}/test-platform-status.cjs refuses the
 #   word anywhere else.
 [platform_status.linux]
 status = "beta"

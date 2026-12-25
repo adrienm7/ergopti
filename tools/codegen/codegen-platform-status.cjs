@@ -9,8 +9,10 @@
  * value comes from platform_parity.toml through {tools.lib}/platform-status.cjs.
  *
  * WHY THIS EXISTS:
- * The README and the release notes still said Linux was an alpha long after the
- * site's badge had moved to the next stage: each had typed the word.
+ * The README and the release notes kept the former maturity of Linux long after
+ * the site's badge had moved on: each had typed the word. These documents are
+ * written by hand and formatted by Prettier, so this is no registered generator:
+ * test-platform-status.cjs, which always runs, fails when a marker is stale.
  *
  * USAGE:  node {tools.codegen}/codegen-platform-status.cjs [--check]
  * ==============================================================================
@@ -37,7 +39,7 @@ if (require.main === module) {
 		const after = fillMarkers(before);
 		if (after === before) continue;
 		if (process.argv.includes('--check'))
-			throw new Error(`${file} is stale; run node tools/codegen/${path.basename(__filename)}`);
+			throw new Error(`${file} is stale; run npm run gen:platform-status`);
 		fs.writeFileSync(absolute, after);
 	}
 }

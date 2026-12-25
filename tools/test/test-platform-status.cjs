@@ -26,6 +26,7 @@ const { OUTPUTS } = require('../codegen/codegen-platform-status.cjs');
 const status = require('../lib/platform-status.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
+const RELEASE_ACTION = repoPaths.rel('github', 'actions/publish-release/action.yml');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 /** The tracked text files holding a pattern: Git reads the tree far faster than one file at a time. */
 const holding = (pattern) => gitPaths(ROOT, ['grep', '-lIiE', '-z', pattern]);
@@ -42,11 +43,10 @@ const ALONE = new RegExp(`(?<![\\w:./-])${WORD}\\b`, 'i');
 
 const TEXT = /\.(?:md|json|toml|yml|yaml|svelte|m?js|cjs|ts|html|xml|java|sh|py|lua|ahk|txt)$/;
 /** Tests name what they check, audits are dated records, generated files carry the value itself. */
-const EXEMPT =
-	/(?:^|\/)(?:tests?|_generated|audits|history)\/|(?:^|\/)CHANGELOG\.md$|^tools\/test\//;
+const EXEMPT = /(?:^|\/)(?:tests?|_generated|audits|history)\/|(?:^|\/)CHANGELOG\.md$/;
 const STRICT = [
 	/^README\.md$/,
-	/^docs\/development\.md$/,
+	new RegExp(`^${repoPaths.rel('docs', 'development.md')}$`),
 	/^\.github\//,
 	new RegExp(`^${repoPaths.rel('site.lib', 'i18n/locales')}/`),
 	new RegExp(`^${repoPaths.rel('i18n', 'data/locales')}/`)
@@ -112,7 +112,7 @@ function checkMarkers() {
 	for (const file of OUTPUTS) {
 		const text = read(file);
 		assert.ok(text.match(status.MARKER), `${file}: a listed document has a marker`);
-		assert.equal(status.fillMarkers(text), text, `${file}: run npm run gen`);
+		assert.equal(status.fillMarkers(text), text, `${file}: run npm run gen:platform-status`);
 	}
 	const unlisted = holding('<!-- platform-status:[a-z]+ -->').filter(
 		(file) => file.endsWith('.md') && !OUTPUTS.includes(file)
@@ -123,19 +123,19 @@ function checkMarkers() {
 function checkNobodyTypesIt() {
 	// The words the gate exists for, then what it must leave alone.
 	for (const line of [
-		'| Ergoptia on Linux (alpha) | The .deb |',
+		'| The app on Linux (alpha) | The .deb |',
 		'## Linux driver (alpha)',
 		'Une version bêta pour Android'
 	])
-		assert.equal(typed('docs/other.md', line).length, 1, line);
+		assert.equal(typed('other.md', line).length, 1, line);
 	const [, notes] = ['', '> **Alpha.** CI exercises virtual input devices.'];
-	assert.equal(typed('.github/actions/publish-release/action.yml', notes).length, 1);
+	assert.equal(typed(RELEASE_ACTION, notes).length, 1);
 	for (const line of [
 		'<View android:alpha="0.5" />',
 		'In <!-- platform-status:linux -->beta<!-- /platform-status --> on Linux',
 		'linux/beta.lua'
 	])
-		assert.deepEqual(typed('docs/other.md', line), [], line);
+		assert.deepEqual(typed('other.md', line), [], line);
 	const files = holding('alpha|b(e|ê)ta').filter(
 		(file) => TEXT.test(file) && !EXEMPT.test(file) && file !== status.SOURCE
 	);
@@ -148,13 +148,14 @@ function checkNobodyTypesIt() {
 	assert.deepEqual(
 		files.flatMap((file) => typed(file, read(file))),
 		[],
-		`The maturity comes from ${status.SOURCE}: read it (tools/lib/platform-status.cjs), never type it`
+		`The maturity comes from ${status.SOURCE}: read it (platform-status.cjs), never type it`
 	);
 }
 
 function checkReleaseNotes() {
-	const action = read(repoPaths.rel('github', 'actions/publish-release/action.yml'));
-	assert.match(action, /linux_status="\$\(node tools\/lib\/platform-status\.cjs linux --title\)"/);
+	const action = read(RELEASE_ACTION);
+	const reader = repoPaths.rel('tools.lib', 'platform-status.cjs');
+	assert.ok(action.includes(`linux_status="$(node ${reader} linux --title)"`));
 	assert.match(action, /\*\*\$\{linux_status\}\.\*\*/);
 }
 
