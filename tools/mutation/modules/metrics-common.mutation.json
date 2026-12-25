@@ -231,6 +231,27 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "Writing the maximum with its own value changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/wpm/activity.lua",
+			"source": "state.pending_text_ms = nil",
+			"original": "state.pending_text_ms = nil",
+			"replacement": "do end",
+			"reason": "The last input time is already at least the pending one and never goes back, so a stale pending time changes no later stamp."
+		},
+		{
+			"file": "{metrics}/src/common/wpm/live_wpm.lua",
+			"source": "if keep_from > 1 then",
+			"original": "keep_from > 1",
+			"replacement": "true",
+			"reason": "Copying the stamps when none left the window gives the same list."
+		},
+		{
+			"file": "{metrics}/src/common/wpm/live_wpm.lua",
+			"source": "if keep_from > 1 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Copying the stamps when none left the window gives the same list."
 		}
 	]
 }

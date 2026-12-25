@@ -22,6 +22,14 @@ local function fails(message, body)
 	helpers.assert_true(tostring(failure):find(message, 1, true) ~= nil, tostring(failure))
 end
 
+--- As fails(), the error pointing at the line that made the call.
+local function blames_caller(message, body)
+	local ok, failure = pcall(body)
+	helpers.assert_eq(ok, false, message)
+	helpers.assert_true(tostring(failure):find("wpm_contract%.lua:%d+: ") ~= nil, tostring(failure))
+	helpers.assert_true(tostring(failure):find(message, 1, true) ~= nil, tostring(failure))
+end
+
 local function input_of(state) return Activity.snapshot(state, {}, 0).last_input_time end
 local function break_of(state) return Activity.snapshot(state, {}, 0).last_break_time end
 
@@ -107,6 +115,11 @@ local function burst_cases()
 	helpers.it("(metrics-wpm) holds each source and variant for its own time", function()
 		fails("WPM activity requires its hold duration", function() Activity.new(0) end)
 		fails("WPM activity requires its hold duration", function() Activity.new("5") end)
+		helpers.assert_type(Activity.new(1).holds, "table")
+		local twins = Activity.new(HOLD)
+		Activity.mark_source(twins, "ab", "c", 0)
+		Activity.mark_source(twins, "a", "bc", 0)
+		helpers.assert_eq(#Activity.snapshot(twins, {}, 0).source_holds, 2, "two sources, not one")
 		local state = Activity.new(HOLD)
 		Activity.mark_source(state, "hotstring", "magic", 0)
 		Activity.mark_source(state, "hotstring", "", 100)
@@ -130,13 +143,13 @@ end
 
 local function speed_cases()
 	helpers.it("(metrics-wpm) refuses a tracker without its three durations", function()
-		fails("live_wpm.new requires its timings", function() Live.new(nil) end)
+		blames_caller("live_wpm.new requires its timings", function() Live.new(nil) end)
 		for _, key in ipairs({ "window_ms", "min_duration_ms", "idle_reset_ms" }) do
 			for _, bad in ipairs({ 0, "5", false }) do
 				local opts = {}
 				for name, value in pairs(OPTS) do opts[name] = value end
 				opts[key] = bad
-				fails("live_wpm.new: " .. key .. " must be a positive number", function() Live.new(opts) end)
+				blames_caller("live_wpm.new: " .. key .. " must be a positive number", function() Live.new(opts) end)
 			end
 		end
 	end)
@@ -156,6 +169,23 @@ local function speed_cases()
 		Live.record(tracker, 10, 5000)
 		helpers.assert_eq(Live.stats(tracker, 5000).wpm, 48, "20 characters over 5 s")
 		helpers.assert_eq(Live.stats(tracker, 5001).wpm, 120, "the first ten left the window")
+	end)
+
+	helpers.it("(metrics-wpm) forgets what left the window as it records, one stamp at a time", function()
+		local tracker = Live.new(OPTS)
+		Live.record(tracker, 1, 0)
+		Live.record(tracker, 2, 6000)
+		helpers.assert_eq(tracker.stamps, { 6000, 6000 })
+		local one = Live.new({ window_ms = 1, min_duration_ms = 1, idle_reset_ms = 1, source_hold_ms = 1 })
+		Live.record(one, 1, 0)
+		helpers.assert_eq(#one.stamps, 1)
+	end)
+
+	helpers.it("(metrics-wpm) measures from the oldest character still in the window", function()
+		local tracker = Live.new(OPTS)
+		Live.record(tracker, 1, 0)
+		Live.record(tracker, 5, 3000)
+		helpers.assert_eq(Live.stats(tracker, 4000).wpm, 18)
 	end)
 
 	helpers.it("(metrics-wpm) rounds the speed to the nearest whole word", function()
@@ -232,11 +262,11 @@ local function key_cases()
 		helpers.assert_eq(Keys.index(REGISTRY, BURST, "hs"),
 			{ [53] = "ends", [59] = "modifier", [61] = "level", [56] = "level" })
 		helpers.assert_eq(Keys.index(REGISTRY, {}, "evdev"), {})
-		fails("typing_keys.index: the physical-key registry is missing its keys", function() Keys.index(nil, BURST, "evdev") end)
-		fails("typing_keys.index: the physical-key registry is missing its keys", function() Keys.index({}, BURST, "evdev") end)
-		fails("typing_keys.index: [typing_burst] is missing", function() Keys.index(REGISTRY, nil, "evdev") end)
+		blames_caller("typing_keys.index: the physical-key registry is missing its keys", function() Keys.index(nil, BURST, "evdev") end)
+		blames_caller("typing_keys.index: the physical-key registry is missing its keys", function() Keys.index({}, BURST, "evdev") end)
+		blames_caller("typing_keys.index: [typing_burst] is missing", function() Keys.index(REGISTRY, nil, "evdev") end)
 		for _, code in ipairs({ "Nowhere", "Broken" }) do
-			fails("typing_keys.index: [typing_burst].neutral_codes names an unknown key " .. code,
+			blames_caller("typing_keys.index: [typing_burst].neutral_codes names an unknown key " .. code,
 				function() Keys.index(REGISTRY, { neutral_codes = { code } }, "evdev") end)
 		end
 	end)
@@ -295,6 +325,38 @@ local function file_cases()
 			helpers.assert_eq({ Keys.native_index("hs", { shared = env.shared, read = read }) }, { [3] = false }, name)
 		end
 		Keys._reset()
+	end)
+
+	helpers.it("(metrics-wpm) gives the reason as it is, with no source position", function()
+		local Model = require("metrics.engine.wpm_widget_model")
+		local codec = require("core.text.engine.toml_codec")
+		local canon_path = env.shared("metrics/data/wpm_widget/constants.toml")
+		local _, expected = Model.load(canon_path, codec.decode, function() return nil end)
+		Keys._reset()
+		local _, err = Keys.native_index("hs", { shared = env.shared, read = function() return nil end })
+		helpers.assert_eq(err, expected)
+		Keys._reset()
+		local keys_path = env.shared("layouts/data/keycodes/physical_keys.json")
+		_, err = Keys.native_index("hs", { shared = env.shared, read = function(path)
+			if path == keys_path then return nil end
+			return read_file(path)
+		end })
+		helpers.assert_eq(err, "cannot open " .. keys_path)
+		Keys._reset()
+	end)
+
+	helpers.it("(metrics-wpm) logs an unusable ledger under its module, with the reason", function()
+		local Logger = require("core.logger.engine.shim")
+		local saved, logged, asked = Logger.error, {}, nil
+		Logger.error = function(module, message, ...) logged[#logged + 1] = { module, message:format(...) } end
+		Ledger._reset()
+		local ok, failure = pcall(Ledger.get, function() return nil end, function(rel) asked = rel return "nowhere.toml" end)
+		Logger.error = saved
+		helpers.assert_true(ok, tostring(failure))
+		helpers.assert_eq(asked, "dictionary/data/constants.toml")
+		helpers.assert_eq(#logged, 1)
+		helpers.assert_eq(logged[1][1], "metrics.engine.wpm.ledger")
+		helpers.assert_true(logged[1][2]:find("cannot open nowhere.toml", 1, true) ~= nil, logged[1][2])
 	end)
 
 	helpers.it("(metrics-wpm) reads the dictionary ledger once, and none when it cannot", function()
