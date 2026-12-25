@@ -267,6 +267,18 @@ try {
 	assert.deepEqual(edit(remove('two', 'a')), without(17));
 	assert.deepEqual(edit(remove('one', 'late')), without(21), 'a later block of the section counts');
 	assert.throws(() => edit(remove('two', 'long')), /« long » spans several lines/);
+	const twins = [
+		'[[one]]',
+		'"two" = { output = """',
+		'x""" }',
+		'[[two]]',
+		'"a" = { output = "b" }'
+	];
+	assert.throws(
+		() => File.editText(twins.join('\n'), [remove('one', 'two')], Import),
+		/« two » spans several lines/,
+		"the header of a category is no row, even under the trigger's name"
+	);
 	assert.throws(() => edit(remove('one', 'none')), /« none »/);
 	assert.deepEqual(edit(add('two', 'n', 'v')), original.toSpliced(20, 0, '"n" = { output = "v" }'));
 	assert.deepEqual(edit(add('one', 'n', 'v')), original.toSpliced(22, 0, '"n" = { output = "v" }'));

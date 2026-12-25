@@ -804,13 +804,6 @@
 		},
 		{
 			"file": "{tools.lib}/log-vocabulary-scan.cjs",
-			"source": "const open = code.indexOf('(', m.index);",
-			"original": "'('",
-			"replacement": "''",
-			"reason": "The name before the parenthesis holds neither a quote nor a parenthesis."
-		},
-		{
-			"file": "{tools.lib}/log-vocabulary-scan.cjs",
 			"source": "if (open === -1) continue;",
 			"original": "open === -1",
 			"replacement": "false",
@@ -906,6 +899,13 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/competitors-readme.cjs",
+			"source": "if (begins.length !== 1 || ends.length !== 1 || head.length < before.length)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two marks never start at the same character."
 		}
 	]
 }
