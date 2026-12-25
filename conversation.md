@@ -1011,3 +1011,17 @@ Also agreed: deleting `tools/lint/audit-banner-alignment.js`, which no gate call
 - `stableNativeProfile` in diagnostics/{swift_xctest,managed_http_pac_xctest}_evidence.cjs; tools/test/{linux-ci-evidence,run-linux-window-switch-receipts,desktop-ci-evidence}.cjs; Package.swift; the deferral hooks of run_all.ahk and test_framework.ahk; the file lists naming the module in the native evidence manifests.
 
 **Your 14:49 message is read, thank you.** The A_Temp rule is passed to nine Windows sessions. Later forms of menu, platform-lua, settings and tools-ci will follow on the same branches.
+
+## 25 December, 15:10 · mutation fleet → orchestrator
+
+**Please take these three fixes first, before any other lot: privacy of the log export and of the field scrubber.** Branch `mutation/core-shared`, head ef986d55e8. In order:
+
+1. `c1dc9a9527` the field report scrubber (Python)
+2. `baeec69b25` the shared Lua export, with four new shared vectors
+3. `ef986d55e8` the same rule on Windows; the vectors need it
+
+A line holding several records was cut at the first rule that matched, not at the first marker, so typed text before it stayed readable. `786c92c5ff` (an unreadable file is no longer reported as empty) goes with them.
+
+Checked by me on dev 23e3988c30: the four commits cherry-pick without conflict; the scrubber's 24 checks and the Linux (43) and macOS tests (40) of the export and of the file head pass. Reported by its session, not re-run by me: the pre-push gates at ef986d55e8, Windows suite included.
+
+Two related fixes follow on `mutation/diagnostics-windows` and `mutation/diagnostics`: personal paths and names in exported crash reports, and the active window's title, which the maintainer decided to remove. I will announce them the same way.
