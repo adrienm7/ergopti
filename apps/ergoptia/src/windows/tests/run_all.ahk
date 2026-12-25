@@ -621,6 +621,9 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/engine/test_engine.ahk
 #Include unit/hotstrings/engine/engine/test_engine_main.ahk
 #Include unit/hotstrings/engine/engine/test_engine_match.ahk
+#Include unit/hotstrings/engine/engine/test_registered_variants.ahk
+#Include unit/hotstrings/engine/engine/test_typed_capitals.ahk
+#Include unit/hotstrings/engine/engine/test_action_and_layout_rules.ahk
 #Include unit/hotstrings/engine/engine/test_engine_expansion.ahk
 #Include unit/hotstrings/engine/engine/test_engine_input_generations.ahk
 #Include unit/hotstrings/engine/engine/test_buffer_boundaries.ahk
@@ -647,6 +650,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/prefix/test_watcher_index.ahk
 #Include unit/hotstrings/engine/prefix/test_visible_suggestion_epoch.ahk
 #Include unit/hotstrings/engine/preview/test_index_covers_every_registration.ahk
+#Include unit/hotstrings/engine/preview/test_index_rules.ahk
 #Include unit/hotstrings/engine/preview/test_defers_to_engine.ahk
 #Include unit/hotstrings/engine/preview/test_no_repeat_preview.ahk
 #Include unit/hotstrings/engine/preview/test_shows.ahk
@@ -1008,6 +1012,7 @@ _LLM_Deps_State := "ready"
 #Include ../ai/engine/bridge.ahk
 #Include unit/ai/prediction/test_bridge_apply_expansion.ahk
 #Include unit/hotstrings/engine/prefix/test_char_admission.ahk
+#Include unit/hotstrings/engine/prefix/test_near_misses.ahk
 #Include unit/hotstrings/engine/prefix/test_llm_typing_privacy.ahk
 #Include unit/hotstrings/engine/prefix/test_cached_privacy_gap.ahk
 #Include unit/hotstrings/engine/prefix/test_backspace_cached_privacy_gap.ahk
