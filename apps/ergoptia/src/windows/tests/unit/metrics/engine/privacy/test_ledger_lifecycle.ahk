@@ -135,16 +135,22 @@ Test("Ledger lifecycle: a cancel forgets every debt and disarms it (ledger-lifec
 
 _KLLF_Timer(Home) {
 	KLMigration.timer_fn := 0
-	Calls := 0
+	Calls := 0, Later := 0
 	Callback := () => Calls += 1
+	; A timer that would run again is due long before this later one.
+	After := () => Later += 1
 	try {
 		AssertTrue(_KL_Mig_ArmTimer(Callback, 1))
+		SetTimer(After, -100)
 		Started := A_TickCount
-		while Calls == 0 && A_TickCount - Started < 2000
+		while Later == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
-		Sleep(30)
+		AssertEqual(1, Later, "the later timer ran")
 		AssertEqual(1, Calls, "a timer runs once, whatever the sign of its delay")
-	} finally SetTimer(Callback, 0)
+	} finally {
+		SetTimer(Callback, 0)
+		SetTimer(After, 0)
+	}
 	AssertFalse(_KL_Mig_ArmTimer("not a function", 1))
 	AssertEqual(1, JournalHome_Logged(Home, "[ERROR] [Keystats] At-rest migration could not schedule lifecycle work: "))
 }
