@@ -298,6 +298,17 @@ helpers.describe("AI overlay: a half-drawn window that will not settle", functio
 		end)
 	end)
 
+	helpers.it("is not hidden before the preview settled its own draw", function()
+		local settled = true
+		with_shared({ prepare = function() return settled end }, function(overlay, scene)
+			helpers.assert_eq(overlay.show(offer("a")), true)
+			settled = false
+			helpers.assert_eq({ overlay.hide(), scene.hides }, { false, 0 })
+			settled = true
+			helpers.assert_eq({ overlay.hide(), scene.hides }, { true, 1 })
+		end)
+	end)
+
 	helpers.it("is hidden when the preview is absent and redrawn by it otherwise", function()
 		for _, case in ipairs({ { false, 1, 0 }, { true, 0, 1 }, { "yes", 1, 0 } }) do
 			local redraws = 0

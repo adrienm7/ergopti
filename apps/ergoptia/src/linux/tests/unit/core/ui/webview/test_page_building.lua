@@ -411,6 +411,16 @@ helpers.describe("the page builder without its helpers (Linux)", function()
 		end)
 	end)
 
+	helpers.it("a page's folder needs both a root and a name", function()
+		with_files({ ["index.html"] = "root", ["page/index.html"] = "page" }, function(root)
+			with_host(function(host)
+				helpers.assert_eq(host.resolve_app_dir(root, "page"), root .. "/page")
+				helpers.assert_eq(host.resolve_app_dir(root, ""), "", "the root itself is no page")
+				helpers.assert_eq(host.resolve_app_dir("", root:sub(2) .. "/page"), "", "nor is a path of the whole machine")
+			end)
+		end)
+	end)
+
 	helpers.it("builds pages without a logger", function()
 		local restore = helpers.keep_loaded({ LOGGER, HOST })
 		local preload = package.preload[LOGGER]
