@@ -1,4 +1,4 @@
-// tools/ci/common-site-verdict.cjs
+// tools/ci/verdicts/common-site-verdict.cjs
 
 /**
  * ==============================================================================
@@ -21,9 +21,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { SITE_CHAIN_JOBS } = require('./change-impact.cjs');
-const PublicationPlan = require('./publication-plan.cjs');
-const CommonScope = require('./common-scope.cjs');
+const { SITE_CHAIN_JOBS } = require('../scope/change-impact.cjs');
+const PublicationPlan = require('../release/publication-plan.cjs');
+const CommonScope = require('../scope/common-scope.cjs');
 
 // The stages every run has, which start beside the site chain.
 const TESTS = Object.freeze({ 'shared-validation': 'Unit', 'common-integration': 'Integration' });
@@ -69,7 +69,7 @@ if (require.main === module) {
 		const [file, ...rest] = process.argv.slice(2);
 		if (!file || rest.length > 0)
 			throw new Error(
-				`Usage: node ${require('node:path').relative(require('../lib/repo-paths.cjs').REPO_ROOT, __filename)} <publication-plan.json>`
+				`Usage: node ${require('node:path').relative(require('../../lib/repo-paths.cjs').REPO_ROOT, __filename)} <publication-plan.json>`
 			);
 		console.log(verdict(PublicationPlan.read(file), process.env));
 	} catch (error) {

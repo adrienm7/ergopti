@@ -68,9 +68,9 @@ function checkWorkflow(body) {
 	// protocol. A deferred receipt reports missing proof, never native success.
 	assert.deepEqual(pipeline.runOf(native), [
 		"$receipt = Join-Path $env:RUNNER_TEMP 'stable-windows-native-desktop.json'",
-		'node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --receipt $receipt',
+		'node tools/ci/release/dev-release-qualification.cjs --scope windows-native-desktop --receipt $receipt',
 		"if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification selection refused.' }",
-		'$mode = node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --validate-scope-receipt $receipt',
+		'$mode = node tools/ci/release/dev-release-qualification.cjs --scope windows-native-desktop --validate-scope-receipt $receipt',
 		"if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification receipt refused.' }",
 		"if ($mode -ceq 'deferred') {",
 		"    Write-Host '[DEFERRED] windows-native-desktop: qualified=false; no desktop cohort executed.'",
@@ -282,7 +282,7 @@ for (const [stepName, before, after] of [
 	],
 	[
 		'Run native desktop AHK cohorts',
-		'$mode = node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --validate-scope-receipt $receipt',
+		'$mode = node tools/ci/release/dev-release-qualification.cjs --scope windows-native-desktop --validate-scope-receipt $receipt',
 		"$mode = 'deferred'"
 	],
 	[

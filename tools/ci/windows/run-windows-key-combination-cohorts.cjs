@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn, execFileSync } = require('node:child_process');
-const { validateAhkSuiteManifest } = require('../test/validate-ahk-suite-manifest.cjs');
+const { validateAhkSuiteManifest } = require('../../test/validate-ahk-suite-manifest.cjs');
 const inputs = require('./windows-key-combination-cohort-inputs.json');
-const root = path.resolve(__dirname, '../..');
+const root = path.resolve(__dirname, '../../..');
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const source = () =>
 	Object.fromEntries(

@@ -105,7 +105,7 @@ jobs:
     #   layout-matrix: every feature under every class of OS keyboard layout
     #     (AZERTY, QWERTY, US-International, QWERTZ, BEPO, both Ergopti builds)
     #   core: adapters, platform services, shared infrastructure and the runner
-    # The rows come from the change impact plan (tools/ci/unit-scope.cjs), which
+    # The rows come from the change impact plan (tools/ci/scope/unit-scope.cjs), which
     # reads TEST_MODULE_GROUPS: every category, or, on a narrowed run whose
     # change is made of feature sources and tests, only the categories holding
     # those features' tests, each running the listed files alone (--files).
@@ -122,7 +122,7 @@ jobs:
         run: ./tools/build/build_windows_nav_owner.ps1
 
       # The screen vision worker loads this assembly; nothing compiles C# at
-      # run time (tools/ci/windows-exe-av-surface.json). The AHK suites and the
+      # run time (tools/ci/security/windows-exe-av-surface.json). The AHK suites and the
       # static bundle both need it, and it is not tracked.
       - name: Build the screen vision assembly
         shell: pwsh
@@ -316,7 +316,7 @@ jobs:
         env:
           UNIT_SCOPE: ${{ inputs.unit_scope }}
         run: |
-          node tools/ci/unit-scope.cjs row windows "${{ matrix.module }}" "$env:RUNNER_TEMP\ahk-unit-files.txt" >> $env:GITHUB_OUTPUT
+          node tools/ci/scope/unit-scope.cjs row windows "${{ matrix.module }}" "$env:RUNNER_TEMP\ahk-unit-files.txt" >> $env:GITHUB_OUTPUT
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run AHK test suite
@@ -355,13 +355,13 @@ jobs:
           # #Include) errors to stderr and exits non-zero instead of popping a modal
           # dialog that no one can dismiss headlessly — which otherwise hangs the
           # runner until the 15 min step timeout. Must precede the script path.
-          $qualificationProfile = node -e "const q=require('./tools/ci/dev-release-qualification.cjs'); const p=q.resolveQualificationProfile(q.environmentContext()); if(p)process.stdout.write(p.id)"
+          $qualificationProfile = node -e "const q=require('./tools/ci/release/dev-release-qualification.cjs'); const p=q.resolveQualificationProfile(q.environmentContext()); if(p)process.stdout.write(p.id)"
           if ($LASTEXITCODE -ne 0) { throw "Qualification policy refused." }
           $qualificationArgument = if ($qualificationProfile) { " --qualification-profile=$qualificationProfile" } else { "" }
           $filesArgument = if ($env:UNIT_FILES) { " `"--files=$env:UNIT_FILES`"" } else { "" }
           $stdoutFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-suite.stdout.log'
           $stderrFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-suite.stderr.log'
-          . "${{ github.workspace }}\tools\ci\ahk-tap-follower.ps1"
+          . "${{ github.workspace }}\tools\ci\windows\ahk-tap-follower.ps1"
           $tapFollower = New-AhkTapFollower -Path $resultsFile
           $tapFailure = $null
           $proc = Start-Process -FilePath $ahk -ArgumentList "/ErrorStdOut `"$runner`" --module=$env:ERGOPTI_AHK_MODULE$qualificationArgument$filesArgument" -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
@@ -401,7 +401,7 @@ jobs:
               Write-Error "AHK planned/executed manifest is incomplete."; exit $manifestExit
           }
           if ($qualificationProfile) {
-              node tools/ci/dev-release-qualification.cjs --scope windows-pac-full-url `
+              node tools/ci/release/dev-release-qualification.cjs --scope windows-pac-full-url `
                   --ahk-tap $resultsFile --execution-manifest $manifestFile `
                   --receipt "$env:RUNNER_TEMP/windows-qualification.json"
               if ($LASTEXITCODE -ne 0) { throw "Full qualification registry is incomplete or expired." }
@@ -551,7 +551,7 @@ jobs:
         run: ./tools/build/build_windows_nav_owner.ps1
 
       # The screen vision worker loads this assembly; nothing compiles C# at
-      # run time (tools/ci/windows-exe-av-surface.json). The AHK suites and the
+      # run time (tools/ci/security/windows-exe-av-surface.json). The AHK suites and the
       # static bundle both need it, and it is not tracked.
       - name: Build the screen vision assembly
         shell: pwsh
@@ -788,9 +788,9 @@ jobs:
         timeout-minutes: 25
         run: |
           $receipt = Join-Path $env:RUNNER_TEMP 'stable-windows-native-desktop.json'
-          node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --receipt $receipt
+          node tools/ci/release/dev-release-qualification.cjs --scope windows-native-desktop --receipt $receipt
           if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification selection refused.' }
-          $mode = node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --validate-scope-receipt $receipt
+          $mode = node tools/ci/release/dev-release-qualification.cjs --scope windows-native-desktop --validate-scope-receipt $receipt
           if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification receipt refused.' }
           if ($mode -ceq 'deferred') {
               Write-Host '[DEFERRED] windows-native-desktop: qualified=false; no desktop cohort executed.'
@@ -950,7 +950,7 @@ jobs:
           # hanging on an undismissable modal dialog in the headless runner.
           $stdoutFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-e2e.stdout.log'
           $stderrFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-e2e.stderr.log'
-          . "${{ github.workspace }}\tools\ci\ahk-tap-follower.ps1"
+          . "${{ github.workspace }}\tools\ci\windows\ahk-tap-follower.ps1"
           $tapFollower = New-AhkTapFollower -Path $resultsFile
           $tapFailure = $null
           $proc = Start-Process -FilePath $ahk -ArgumentList "/ErrorStdOut `"$runner`"" -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
@@ -1609,7 +1609,7 @@ jobs:
           RELEASE: ${{ inputs.release }}
         run: |
           set -euo pipefail
-          NEEDS="$(node tools/ci/ci-stage-status.cjs complete windows)"
+          NEEDS="$(node tools/ci/verdicts/ci-stage-status.cjs complete windows)"
           export NEEDS
           node tools/test/desktop-ci-evidence.cjs verify windows "$RUNNER_TEMP/launch-evidence"
 
@@ -1637,4 +1637,4 @@ jobs:
       - name: Require the Unit stage the plan decided
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/unit-verdict.cjs windows publication-plan/ci-publication-plan.json
+        run: node tools/ci/verdicts/unit-verdict.cjs windows publication-plan/ci-publication-plan.json

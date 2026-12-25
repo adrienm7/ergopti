@@ -304,7 +304,7 @@ function sourceTransportControls(source, selectedPlan) {
 		['missing producer', '        id: install-plan\n', ''],
 		[
 			'foreign producer',
-			'run: node tools/ci/linux-install-matrix.cjs',
+			'run: node tools/ci/scope/linux-install-matrix.cjs',
 			'run: node tools/ci/foreign.cjs'
 		],
 		[

@@ -104,7 +104,7 @@ stable tag):
 | push to `main`, requested prerelease, manual run of `CI` | complete | everything, and `ci-complete.yml`: Publish waits for all of it |
 
 A fast run names in its summary what it leaves to the complete one
-(`tools/ci/complete-only.cjs`). No timer starts a complete run: it runs when its
+(`tools/ci/scope/complete-only.cjs`). No timer starts a complete run: it runs when its
 answer is needed, before anything is published. To ask for one, start `CI` by
 hand on `dev`. GitHub may have no Mac for one of its jobs; the run then starts
 `rerun-unstarted.yml`, which asks for that job again three times at most.

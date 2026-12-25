@@ -1,4 +1,4 @@
-# tools/ci/dev-release-series.sh
+# tools/ci/release/dev-release-series.sh
 #
 # The one numbering rule of the dev prereleases, sourced by ci.yml's
 # "Compute tag and version" and by fast-prerelease-plan.sh beside it, so the

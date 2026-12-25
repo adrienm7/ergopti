@@ -1545,7 +1545,7 @@ do not silently skip the guard.
 Every release-qualification deferral is a closed, dated, source-bound exception
 file in `.github/ci/` (for example
 `stable_v103_macos_native_qualification_exception.json` with
-`STABLE_V103_SCOPE_IDS` in `tools/ci/dev-release-qualification.cjs`). A deferred
+`STABLE_V103_SCOPE_IDS` in `tools/ci/release/dev-release-qualification.cjs`). A deferred
 scope shows DEFERRED with `qualified: false` and never counts as a pass; expired
 exceptions are not renewed without the maintainer. A deferred suite envelope
 stands in only for the matrix rows that `deferrable_shards` of

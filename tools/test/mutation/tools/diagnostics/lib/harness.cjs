@@ -34,7 +34,7 @@ childProcess.execFileSync = (command, args, options) => {
 
 const TOOLS = abs('tools');
 const diagnostics = (name) => abs('tools', 'diagnostics', name);
-const QUALIFICATION = abs('tools.ci', 'dev-release-qualification.cjs');
+const QUALIFICATION = abs('tools.ci', 'release/dev-release-qualification.cjs');
 
 /** Replaces one resolved module in the require cache with a fake. */
 function stubModule(file, exports) {

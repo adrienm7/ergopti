@@ -14,7 +14,7 @@
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
-const qualification = require('../ci/dev-release-qualification.cjs');
+const qualification = require('../ci/release/dev-release-qualification.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');

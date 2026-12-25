@@ -9,10 +9,10 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const Full = require('./ci-full-default.cjs');
 const Raw = require('./ci-pipeline.cjs');
-const Policy = require('../ci/dev-release-qualification.cjs');
+const Policy = require('../ci/release/dev-release-qualification.cjs');
 const Scoped = require('./fixtures/ci-scoped-full-branches.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
-const Publication = require('../ci/publication-plan.cjs');
+const Publication = require('../ci/release/publication-plan.cjs');
 const source = Raw.files();
 const MAC = '.github/workflows/ci-macos.yml';
 const ENTRY = '.github/workflows/ci.yml';
@@ -155,7 +155,7 @@ function assertNativeHTTPClockWorkflow(workflow, expected) {
 			{
 				name: 'Receive actual managed HTTP native clients',
 				if: macRole.condition('launcher-native'),
-				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt="$RUNNER_TEMP/stable-macos-native-http-package.json"\nmkdir -p "$(dirname "$receipt")"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"\nmode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"\nif [ "$mode" = deferred ]; then\n    echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."\nelif [ "$mode" = full ]; then\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nelse\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\nexit "$status"\n',
+				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt="$RUNNER_TEMP/stable-macos-native-http-package.json"\nmkdir -p "$(dirname "$receipt")"\nnode tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"\nmode="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"\nif [ "$mode" = deferred ]; then\n    echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."\nelif [ "$mode" = full ]; then\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nelse\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\nexit "$status"\n',
 				'timeout-minutes': 5
 			}
 		],
@@ -213,7 +213,7 @@ for (const [name, before, after] of [
 	],
 	[
 		'clock source-after judge cannot be omitted',
-		'              node tools/ci/native_http_clock_evidence.cjs judge ',
+		'              node tools/ci/verdicts/native_http_clock_evidence.cjs judge ',
 		'              true omitted_clock_judge '
 	],
 	[
@@ -554,11 +554,17 @@ for (const entry of source) {
 	for (const [name, fragment] of [
 		['public input', '      fast_prerelease: true\n'],
 		['environment authority', '  ERGOPTI_FAST_PRERELEASE: true\n'],
-		['selector', '        run: node tools/ci/dev-release-qualification.cjs --fast-action select\n'],
-		['admission', '        run: node tools/ci/dev-release-qualification.cjs --fast-action admit\n'],
+		[
+			'selector',
+			'        run: node tools/ci/release/dev-release-qualification.cjs --fast-action select\n'
+		],
+		[
+			'admission',
+			'        run: node tools/ci/release/dev-release-qualification.cjs --fast-action admit\n'
+		],
 		[
 			'receipt',
-			'        run: node tools/ci/dev-release-qualification.cjs --fast-action receipt --lane macos\n'
+			'        run: node tools/ci/release/dev-release-qualification.cjs --fast-action receipt --lane macos\n'
 		]
 	])
 		check(`${entry.rel} refuses retired ${name}`, () => {
@@ -945,7 +951,7 @@ check(
 		const code = Raw.runOf(Raw.step(job.body, 'Run Swift launcher tests on macOS 26')).join('\n');
 		assert.ok(
 			code.includes(
-				'node tools/ci/dev-release-qualification.cjs --scope macos-native-pac --receipt "$pac_receipt"'
+				'node tools/ci/release/dev-release-qualification.cjs --scope macos-native-pac --receipt "$pac_receipt"'
 			)
 		);
 		assert.ok(code.includes('elif [ "$mode" = full ]; then\n    :'));

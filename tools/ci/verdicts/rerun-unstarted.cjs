@@ -1,4 +1,4 @@
-// tools/ci/rerun-unstarted.cjs
+// tools/ci/verdicts/rerun-unstarted.cjs
 
 /**
  * ==============================================================================
@@ -42,9 +42,9 @@
 
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
-const { API_PAGE_SIZE } = require('./github-api-page.cjs');
-const { readGitHubApi } = require('./github-api-read.cjs');
-const Handoff = require('./managed-ollama-handoff.cjs');
+const { API_PAGE_SIZE } = require('../runner/github-api-page.cjs');
+const { readGitHubApi } = require('../runner/github-api-read.cjs');
+const Handoff = require('../release/managed-ollama-handoff.cjs');
 
 const NOT_ACQUIRED = /not acquired by Runner of type hosted/;
 // Jobs that run whatever happened before them and only report it.

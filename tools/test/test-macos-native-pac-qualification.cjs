@@ -403,7 +403,7 @@ module.exports = function run({ workflow, admitNativePacSelector, PAC_FILTER, PA
 	}
 	stableV101PacCollectorControls(repository);
 	if (
-		require('../ci/dev-release-qualification.cjs').STABLE_V103_SCOPE_IDS.includes(
+		require('../ci/release/dev-release-qualification.cjs').STABLE_V103_SCOPE_IDS.includes(
 			'macos-native-pac'
 		)
 	)
@@ -428,7 +428,7 @@ function stableV101PacCollectorControls(
 	const path = require('node:path');
 	const reader = require('../diagnostics/managed_http_pac_xctest_evidence.cjs');
 	const full = require('../diagnostics/swift_xctest_evidence.cjs');
-	const q = require('../ci/dev-release-qualification.cjs');
+	const q = require('../ci/release/dev-release-qualification.cjs');
 	const now = new Date(clock);
 	const sha = '0123456789abcdef0123456789abcdef01234567';
 	const env = {

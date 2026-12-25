@@ -1,12 +1,12 @@
-// tools/ci/validate-js-feature-results.cjs
+// tools/ci/verdicts/validate-js-feature-results.cjs
 
 /** Admit downloaded Common feature journals without replacing native qualification. */
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { validateFeatureJournals } = require('../test/lib/js-feature-results.cjs');
-const { stageOf } = require('./js-feature-matrix.cjs');
+const { validateFeatureJournals } = require('../../test/lib/js-feature-results.cjs');
+const { stageOf } = require('../scope/js-feature-matrix.cjs');
 
 // The rendered name of each Common stage's matrix job and the step that writes
 // its feature journal: a lot runs in exactly one of them.
@@ -185,7 +185,7 @@ function selectUnitJobs(plan, jobs, identity) {
 		}
 		// A lot a partial rerun did not execute again is listed as a copy under the
 		// new attempt; its journal names the attempt that really ran it.
-		const { producingAttempt } = require('./site-deploy-admission.cjs');
+		const { producingAttempt } = require('../release/site-deploy-admission.cjs');
 		selected[row.feature] = {
 			suite: row.suite,
 			job_id: String(job.id),
@@ -202,9 +202,9 @@ function selectUnitJobs(plan, jobs, identity) {
 async function receiveUnit(inventory, env, readApi, readJournals, pause = WRITER_LAG_PAUSE) {
 	if (env.COMMON_PREDECESSOR_RESULT !== 'success')
 		throw new Error('Common Unit matrix did not succeed');
-	const { admitPlan } = require('./js-feature-matrix.cjs');
-	const CommonScope = require('./common-scope.cjs');
-	const { collect, readCurrentRun } = require('./site-deploy-admission.cjs');
+	const { admitPlan } = require('../scope/js-feature-matrix.cjs');
+	const CommonScope = require('../scope/common-scope.cjs');
+	const { collect, readCurrentRun } = require('../release/site-deploy-admission.cjs');
 	const plan = admitPlan(
 		inventory,
 		{ source: env.GITHUB_SHA, ref: env.GITHUB_REF },
@@ -258,14 +258,14 @@ async function receiveUnit(inventory, env, readApi, readJournals, pause = WRITER
 async function main() {
 	if (process.argv.length !== 3)
 		throw new Error(
-			'Usage: node tools/ci/validate-js-feature-results.cjs <downloaded-artifacts-directory>|--admit-jobs'
+			'Usage: node tools/ci/verdicts/validate-js-feature-results.cjs <downloaded-artifacts-directory>|--admit-jobs'
 		);
-	const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
-	const inventory = loadInventory(path.resolve(__dirname, '..', '..'));
+	const { loadInventory } = require('../../test/lib/js-feature-inventory.cjs');
+	const inventory = loadInventory(path.resolve(__dirname, '..', '..', '..'));
 	const received = await receiveUnit(
 		inventory,
 		process.env,
-		(endpoint) => require('./github-api-read.cjs').readGitHubApi(endpoint),
+		(endpoint) => require('../runner/github-api-read.cjs').readGitHubApi(endpoint),
 		process.argv[2] === '--admit-jobs' ? null : () => collectJournals(process.argv[2])
 	);
 	console.log(JSON.stringify(received, null, 2));

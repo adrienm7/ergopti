@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/ci/fast-prerelease-plan.sh
+# tools/ci/release/fast-prerelease-plan.sh
 #
 # Validates the inputs of prerelease-fast.yml and resolves its plan: the exact
 # commit, the tag, the version, the OS lanes. It prints name=value lines for
@@ -126,7 +126,7 @@ if ! git merge-base --is-ancestor "$sha" refs/remotes/origin/dev; then
     fail "commit $sha is not on origin/dev; a fast prerelease publishes dev code only."
 fi
 # The build and publish jobs run the shared actions of that commit's tree.
-actions=$(node -p "require(require('node:path').resolve(process.argv[1])).rel('github', 'actions')" "$here/../lib/repo-paths.cjs")
+actions=$(node -p "require(require('node:path').resolve(process.argv[1])).rel('github', 'actions')" "$here/../../lib/repo-paths.cjs")
 needed=("$actions/publish-release/action.yml")
 if [ "$lane_windows" = true ]; then needed+=("$actions/build-windows/action.yml"); fi
 if [ "$lane_linux" = true ]; then needed+=("$actions/build-linux/action.yml"); fi
@@ -168,7 +168,7 @@ fi
 . "$here/dev-release-series.sh"
 dev_release_series
 dev_tag="$tag"
-channel=$(node "$here/../build/release-channel.cjs" "$dev_tag")
+channel=$(node "$here/../../build/release-channel.cjs" "$dev_tag")
 if [ "$channel" != dev ]; then
     fail "the next dev tag $dev_tag resolves to channel '$channel', expected dev."
 fi

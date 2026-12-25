@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const baseSource = require('../diagnostics/native_pac_source_evidence.cjs');
+const baseSource = require('../../diagnostics/native_pac_source_evidence.cjs');
 const { roleLot } = require('./macos-stage-roles.cjs');
 const MAC = 'apps/ergoptia/src/macos/';
 const SWIFT = Object.freeze([
@@ -48,9 +48,9 @@ const INPUTS = Object.freeze([...SWIFT, ...HEADERS, ...RUNTIME, ...OWNERS, RECEI
 const LOADERS = Object.freeze([
 	'.github/workflows/ci.yml',
 	'.github/workflows/ci-macos.yml',
-	'tools/ci/native_http_clock_evidence.cjs',
-	'tools/ci/macos-stage-roles.cjs',
-	'tools/ci/dev-release-qualification.cjs',
+	'tools/ci/verdicts/native_http_clock_evidence.cjs',
+	'tools/ci/verdicts/macos-stage-roles.cjs',
+	'tools/ci/release/dev-release-qualification.cjs',
 	'.github/ci/dev_release_qualification_exceptions.json',
 	'.github/ci/stable_release_qualification_exception.json',
 	'tools/test/export-macos-managed-http-test-deps.py',
@@ -787,7 +787,7 @@ function nativeStatuses(bytes) {
 	}
 	return fact;
 }
-function main(args, repository = path.resolve(__dirname, '../..')) {
+function main(args, repository = path.resolve(__dirname, '../../..')) {
 	try {
 		if (args.length === 6 && args[0] === 'begin') {
 			const epoch = baseSource.context(args[1], args[2], args[3], args[4]);

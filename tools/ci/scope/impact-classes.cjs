@@ -1,4 +1,4 @@
-// tools/ci/impact-classes.cjs
+// tools/ci/scope/impact-classes.cjs
 
 /**
  * ==============================================================================
@@ -29,7 +29,7 @@
 'use strict';
 
 const { rel } = require('#paths');
-const { APP_REL: APP, TREE_NAMES, TREES_REL, sharedRel } = require('../lib/paths.cjs');
+const { APP_REL: APP, TREE_NAMES, TREES_REL, sharedRel } = require('../../lib/paths.cjs');
 
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const SHARED = sharedRel() + '/';

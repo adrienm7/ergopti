@@ -11,7 +11,7 @@ const fs = require('node:fs');
 const Module = require('node:module');
 const path = require('node:path');
 
-const HELPER = path.resolve(__dirname, '../../ci/dev-release-qualification.cjs');
+const HELPER = path.resolve(__dirname, '../../ci/release/dev-release-qualification.cjs');
 const CONSTANT = /const STABLE_V103_SCOPE_IDS = Object\.freeze\(\[[^\]]*\]\);/;
 
 /** Rows for any deferrable scope: the v1.0.3 file's own, else the identical v1.0.2 row. */

@@ -112,8 +112,8 @@ const KEYCRAFT_REFERENCE_PATH = repoPaths.abs(
 	'keycraft_reference.json'
 );
 // The text patterns the Windows antivirus-surface gate refuses in the shipped
-// bundle (tools/ci/windows-exe-av-surface.cjs reads the same file).
-const AV_POLICY_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'windows-exe-av-surface.json');
+// bundle (tools/ci/security/windows-exe-av-surface.cjs reads the same file).
+const AV_POLICY_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'security/windows-exe-av-surface.json');
 // The Windows suite's shared-purity scanner, which refuses OS calls such as
 // `hs.` in _shared JS; its pattern list is read from the test itself.
 // Floor: a parse that lost the list must not read as « nothing forbidden ».

@@ -1,4 +1,4 @@
-// tools/ci/managed-ollama-reuse.cjs
+// tools/ci/release/managed-ollama-reuse.cjs
 'use strict';
 
 /**
@@ -25,7 +25,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const repoPaths = require('../lib/repo-paths.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const {
 	EVERY_ARCHITECTURE,
 	LABELS,

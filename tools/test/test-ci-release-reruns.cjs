@@ -63,7 +63,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const MacStage = require('./fixtures/macos-stage-source.cjs');
-const MacRoles = require('../ci/macos-stage-roles.cjs');
+const MacRoles = require('../ci/verdicts/macos-stage-roles.cjs');
 // Throws without bash: this test must fail, never skip, without it.
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { pythonExecutable } = require('../lib/python.cjs');
@@ -258,9 +258,9 @@ function repository(name, branch) {
 	for (const relative of [
 		'tools/build/release-channel.cjs',
 		// The plan's dev numbering rule, which it sources.
-		require('../lib/repo-paths.cjs').rel('tools.ci', 'dev-release-series.sh'),
-		'tools/ci/dev-release-qualification.cjs',
-		'tools/ci/windows-stable-signing.cjs',
+		require('../lib/repo-paths.cjs').rel('tools.ci', 'release/dev-release-series.sh'),
+		'tools/ci/release/dev-release-qualification.cjs',
+		'tools/ci/release/windows-stable-signing.cjs',
 		'.github/ci/dev_release_qualification_exceptions.json',
 		'.github/ci/stable_release_qualification_exception.json',
 		'.github/ci/stable_v102_macos_native_qualification_exception.json',
@@ -271,7 +271,7 @@ function repository(name, branch) {
 		].filter((file) => fs.existsSync(path.join(ROOT, file))),
 		'tools/build/publish-verified-release.cjs',
 		// The publication gate reads the release listings through it.
-		require('../lib/repo-paths.cjs').rel('tools.ci', 'github-api-read.cjs'),
+		require('../lib/repo-paths.cjs').rel('tools.ci', 'runner/github-api-read.cjs'),
 		'tools/build/macos-release-publication.cjs',
 		'tools/build/macos-release-archives.cjs',
 		'tools/lib/owned-descriptor-read.cjs',
@@ -285,7 +285,7 @@ function repository(name, branch) {
 		repoPaths.rel('updater', 'data/minimum_system.json'),
 		repoPaths.rel('lab.ui', 'update_channels.js'),
 		// The preflight names the promotional film through the site's resolver.
-		repoPaths.rel('tools.ci', 'release-media.cjs'),
+		repoPaths.rel('tools.ci', 'release/release-media.cjs'),
 		repoPaths.rel('site.lib', 'releaseMedia.js')
 	]) {
 		const target = path.join(work, relative);
@@ -1081,7 +1081,7 @@ const preflightScript = scriptOf(pipeline.step(releaseJob, PREFLIGHT), PREFLIGHT
 // The promotional film every ci.yml release carries, named by its owner.
 const FILM_ASSET = spawnSync(
 	process.execPath,
-	[repoPaths.abs('tools.ci', 'release-media.cjs'), 'asset', 'promo_film'],
+	[repoPaths.abs('tools.ci', 'release/release-media.cjs'), 'asset', 'promo_film'],
 	{ cwd: ROOT, encoding: 'utf8' }
 ).stdout.trim();
 if (!FILM_ASSET) throw new Error('release-media.cjs names no promotional film');
@@ -1197,7 +1197,7 @@ function assertMacLotSource(job) {
 	const admission = pipeline.step(job.body, 'Admit complete successful predecessor stage');
 	assert.equal(pipeline.stepField(admission, 'id'), 'stage-admission');
 	assert.deepEqual(pipeline.runOf(admission), [
-		'node tools/ci/macos-stage-roles.cjs admit ' +
+		'node tools/ci/verdicts/macos-stage-roles.cjs admit ' +
 			stage +
 			' "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"'
 	]);
@@ -1249,7 +1249,7 @@ function uploadMatrixPaths(listedPath, entry, job, candidate) {
 	assert.equal(pipeline.stepField(planStep, 'id'), 'stage-plan');
 	assert.equal(pipeline.stepField(planStep, 'if'), null);
 	assert.deepEqual(pipeline.runOf(planStep), [
-		'node tools/ci/macos-stage-roles.cjs plan testbuild'
+		'node tools/ci/verdicts/macos-stage-roles.cjs plan testbuild'
 	]);
 	assert(planStep.includes('MACOS_LAUNCH_SCENARIOS: ${{ steps.profile.outputs.scenarios }}'));
 	assert(
@@ -1396,9 +1396,9 @@ function preflight(
 	for (const relative of [
 		'tools/build/release-channel.cjs',
 		// The plan's dev numbering rule, which it sources.
-		require('../lib/repo-paths.cjs').rel('tools.ci', 'dev-release-series.sh'),
-		'tools/ci/dev-release-qualification.cjs',
-		'tools/ci/windows-stable-signing.cjs',
+		require('../lib/repo-paths.cjs').rel('tools.ci', 'release/dev-release-series.sh'),
+		'tools/ci/release/dev-release-qualification.cjs',
+		'tools/ci/release/windows-stable-signing.cjs',
 		'.github/ci/dev_release_qualification_exceptions.json',
 		'.github/ci/stable_release_qualification_exception.json',
 		'.github/ci/stable_v102_macos_native_qualification_exception.json',
@@ -2614,7 +2614,7 @@ check(
 		const work = repository('qualification-publication', 'main');
 		const marker = path.join(work, 'publication-marker');
 		const script =
-			'set -euo pipefail\nnode tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null\nprintf published > publication-marker';
+			'set -euo pipefail\nnode tools/ci/release/dev-release-qualification.cjs --publication-admit >/dev/null\nprintf published > publication-marker';
 		const foreign = {
 			ERGOPTI_NATIVE_QUALIFICATION_PROFILE: 'stable-v1-20261009-macos-native-deferred',
 			GITHUB_ACTIONS: 'true',
@@ -2657,7 +2657,7 @@ check(
 		const sha = commit(work, 'independent unsigned boundary fixture');
 		const marker = path.join(work, 'unsigned-marker');
 		const script =
-			'set -euo pipefail\nnode tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null\nprintf published > unsigned-marker';
+			'set -euo pipefail\nnode tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null\nprintf published > unsigned-marker';
 		const env = {
 			GITHUB_ACTIONS: 'true',
 			GITHUB_REPOSITORY: 'adrienm7/ergopti',
@@ -2688,9 +2688,9 @@ check(
 			'complete signed configuration retains full defaults'
 		);
 
-		const signing = require(path.join(work, 'tools/ci/windows-stable-signing.cjs'));
+		const signing = require(path.join(work, 'tools/ci/release/windows-stable-signing.cjs'));
 		const context = require(
-			path.join(work, 'tools/ci/dev-release-qualification.cjs')
+			path.join(work, 'tools/ci/release/dev-release-qualification.cjs')
 		).environmentContext(env);
 		const assets = path.join(work, 'release-assets');
 		fs.mkdirSync(assets, { recursive: true });

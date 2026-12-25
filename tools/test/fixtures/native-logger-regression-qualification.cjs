@@ -214,7 +214,7 @@ module.exports = function run({
 		...['.github/ci/stable_v103_macos_native_qualification_exception.json'].filter((file) =>
 			fs.existsSync(path.join(repository, file))
 		),
-		'tools/ci/dev-release-qualification.cjs',
+		'tools/ci/release/dev-release-qualification.cjs',
 		'tools/diagnostics/native_logger_regression_xctest_evidence.cjs',
 		'tools/diagnostics/native_daemon_log_xctest_evidence.cjs',
 		'tools/diagnostics/swift_xctest_evidence.cjs',

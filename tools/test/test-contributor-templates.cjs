@@ -33,7 +33,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules } = require('../lib/modules.cjs');
 const { parseIssueFormYaml } = require('./support/issue-form-yaml.cjs');
-const labels = require('../ci/repository-labels.cjs');
+const labels = require('../ci/runner/repository-labels.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const CODEOWNERS_LOCATIONS = [

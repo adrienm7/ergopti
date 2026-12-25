@@ -13,7 +13,7 @@
 # release to update from (Updater_IsLocalSource).
 #
 # USAGE:
-#   powershell -ExecutionPolicy Bypass -File tools\dev\run-windows-dev.ps1
+#   powershell -ExecutionPolicy Bypass -File tools\dev\run-app\run-windows-dev.ps1
 #   ... -AutoHotkey 'D:\AutoHotkey\v2\AutoHotkey64.exe'   another interpreter
 #
 # A running ErgoptiPlus holds the single-instance mutex, so it is asked to close

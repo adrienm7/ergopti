@@ -185,7 +185,7 @@ function canonical(model) {
 function provenDlls(model, label) {
 	assert.ok(
 		toolchainAvailable(),
-		'clang, llvm-rc and lld-link are required (tools/ci/ubuntu_apt.py clang lld llvm)'
+		'clang, llvm-rc and lld-link are required (tools/ci/runner/ubuntu_apt.py clang lld llvm)'
 	);
 	const { dlls } = buildDlls(model);
 	assert.deepEqual(

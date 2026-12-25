@@ -1,4 +1,4 @@
-# tools/ci/ubuntu_apt_sources_mutation_test.py
+# tools/ci/runner/ubuntu_apt_sources_mutation_test.py
 
 """
 ==============================================================================

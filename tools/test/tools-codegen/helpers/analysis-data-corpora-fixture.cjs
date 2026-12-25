@@ -207,7 +207,7 @@ const entry = (id, more = {}) =>
 // ===================================
 // ===================================
 
-const POLICY = repoPaths.abs('tools.ci', 'windows-exe-av-surface.json');
+const POLICY = repoPaths.abs('tools.ci', 'security/windows-exe-av-surface.json');
 
 const PURITY = path.join(
 	repoPaths.REPO_ROOT,

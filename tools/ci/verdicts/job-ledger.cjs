@@ -1,4 +1,4 @@
-// tools/ci/job-ledger.cjs
+// tools/ci/verdicts/job-ledger.cjs
 
 /**
  * ==============================================================================
@@ -39,7 +39,7 @@ const RED = Object.freeze(['failure', 'cancelled', 'timed_out', 'startup_failure
  * @returns {object[][]} The jobs of each run, in the order of the listings.
  */
 function readJobs(listings, readApis) {
-	const { API_PAGE_SIZE } = require('./github-api-page.cjs');
+	const { API_PAGE_SIZE } = require('../runner/github-api-page.cjs');
 	const pageOf = (endpoint, page) => endpoint + '&per_page=' + API_PAGE_SIZE + '&page=' + page;
 	const read = (endpoints) => {
 		const answers = readApis(endpoints);

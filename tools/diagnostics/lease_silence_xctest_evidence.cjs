@@ -14,7 +14,7 @@ const { cleanTranscript } = require('./swift_xctest_evidence.cjs');
 function sameNamedDevice(named, acquired, platform = process.platform) {
 	return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);
 }
-const { parseClosedJson } = require('../ci/dev-release-qualification.cjs');
+const { parseClosedJson } = require('../ci/release/dev-release-qualification.cjs');
 const { readBoundedRegular } = require('./native_pac_source_evidence.cjs');
 const SUITE = 'KarabinerLeaseWorkerTests';
 const METHOD = 'testRealInnerSilenceExitZeroBecomesOuterFailureAfterReady';
@@ -29,7 +29,7 @@ const EXTRA_INPUTS = Object.freeze([
 	'tools/test/test-lease-silence-xctest-evidence.cjs',
 	'tools/diagnostics/swift_xctest_evidence.cjs',
 	'tools/diagnostics/native_pac_source_evidence.cjs',
-	'tools/ci/dev-release-qualification.cjs'
+	'tools/ci/release/dev-release-qualification.cjs'
 ]);
 const METHOD_SHA = '9289fa2f2f551078546745ec87b55335526ebec189d0f165206440fa89dea519';
 const ROLE_SHA = '3504a31d99ddefcc411e3772e0f747f441727f2d02f9c7e844ce3029dd05caf8';

@@ -1,4 +1,4 @@
-// tools/ci/macos-apple-verdict.cjs
+// tools/ci/verdicts/macos-apple-verdict.cjs
 'use strict';
 
 /**
@@ -31,15 +31,17 @@ const {
 	readReceipts,
 	record
 } = require('./macos-stage-roles.cjs');
-const { api, listAll } = require('./managed-ollama-handoff.cjs');
+const { api, listAll } = require('../release/managed-ollama-handoff.cjs');
 const {
 	readColdBootstrapEvidence,
 	readEvidence,
 	readGuardianEvidence,
 	verifyMacCells
-} = require('../test/desktop-ci-evidence.cjs');
-const { partitionRecords } = require('../test/lib/macos-launch-records.cjs');
-const { environmentContext: qualificationContext } = require('./dev-release-qualification.cjs');
+} = require('../../test/desktop-ci-evidence.cjs');
+const { partitionRecords } = require('../../test/lib/macos-launch-records.cjs');
+const {
+	environmentContext: qualificationContext
+} = require('../release/dev-release-qualification.cjs');
 
 const STAGES = Object.freeze(['e2e', 'testbuild']);
 const NOT_PROVEN = 'not proven on Apple silicon';

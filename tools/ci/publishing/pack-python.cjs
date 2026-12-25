@@ -1,4 +1,4 @@
-// tools/ci/pack-python.cjs
+// tools/ci/publishing/pack-python.cjs
 
 /**
  * ==============================================================================
@@ -23,7 +23,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const toml = require('smol-toml');
-const { REPO_ROOT, ids } = require('../lib/repo-paths.cjs');
+const { REPO_ROOT, ids } = require('../../lib/repo-paths.cjs');
 const { ownedFile } = require('./pack-package.cjs');
 
 const PROJECT = 'pyproject.toml';

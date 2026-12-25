@@ -26,7 +26,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { pythonExecutable } = require('../lib/python.cjs');
 const { readExample } = require('../lib/package-example.cjs');
-const { stagePython } = require('../ci/pack-python.cjs');
+const { stagePython } = require('../ci/publishing/pack-python.cjs');
 
 const MODULE = repoPaths.abs('generator');
 const CONVERTER = path.join(MODULE, 'src', 'linux', 'xkb_generation', 'keylayout_to_xkb.py');

@@ -191,7 +191,7 @@ runs:
             true | false) ;;
             *) echo "::error::fast is '$FAST', expected true or false."; exit 1 ;;
         esac
-        film_asset=$(node tools/ci/release-media.cjs asset promo_film)
+        film_asset=$(node tools/ci/release/release-media.cjs asset promo_film)
         if [ "$FAST" = "false" ]; then
             required+=("$film_asset")
         fi
@@ -318,8 +318,8 @@ runs:
         ERGOPTI_WINDOWS_CREATE_RELEASE: ${{ steps.preflight.outputs.create_release }}
       run: |
         set -euo pipefail
-        node tools/ci/dev-release-qualification.cjs --publication-admit >> "$GITHUB_ENV"
-        node tools/ci/windows-stable-signing.cjs --publication-admit >> "$GITHUB_ENV"
+        node tools/ci/release/dev-release-qualification.cjs --publication-admit >> "$GITHUB_ENV"
+        node tools/ci/release/windows-stable-signing.cjs --publication-admit >> "$GITHUB_ENV"
         echo "ERGOPTI_WINDOWS_CREATE_RELEASE=$ERGOPTI_WINDOWS_CREATE_RELEASE" >> "$GITHUB_ENV"
 
     - name: Create git tag
@@ -331,8 +331,8 @@ runs:
         RELEASE_SHA: ${{ inputs.source_sha }}
       run: |
         set -euo pipefail
-        node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
-        node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
+        node tools/ci/release/dev-release-qualification.cjs --publication-admit >/dev/null
+        node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null
         tag="$TAG"
         sha="$RELEASE_SHA"
         gh api repos/${{ github.repository }}/git/refs \
@@ -358,8 +358,8 @@ runs:
         RELEASE_SHA: ${{ inputs.source_sha }}
       run: |
         set -euo pipefail
-        node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
-        node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
+        node tools/ci/release/dev-release-qualification.cjs --publication-admit >/dev/null
+        node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null
         if [ -n "${ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE:-}" ]; then
             ERGOPTI_NATIVE_QUALIFICATION_NOTE="${ERGOPTI_NATIVE_QUALIFICATION_NOTE:-}"$'\n\n'"$ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE"
         fi
@@ -389,8 +389,8 @@ runs:
             "${flags[@]}" \
             "${assets[@]}"
 
-        node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
-        node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
+        node tools/ci/release/dev-release-qualification.cjs --publication-admit >/dev/null
+        node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null
         node tools/build/publish-verified-release.cjs \
             "$TAG" "$GITHUB_REPOSITORY" "${assets[@]}"
 
@@ -466,8 +466,8 @@ runs:
         done
         if ! git -C "$worktree" diff --cached --quiet; then
             git -C "$worktree" commit -m "chore(release): update ${targets[*]} for $TAG"
-            node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
-            node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
+            node tools/ci/release/dev-release-qualification.cjs --publication-admit >/dev/null
+            node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null
             git -C "$worktree" push origin "HEAD:refs/heads/${branch}"
         fi
 
@@ -530,8 +530,8 @@ runs:
             echo "$cask already names $TAG."
         else
             git -C "$tap" commit -m "chore(release): $cask for $TAG"
-            node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
-            node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
+            node tools/ci/release/dev-release-qualification.cjs --publication-admit >/dev/null
+            node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null
             git -C "$tap" push origin HEAD
             echo "Published $cask for $TAG to $TAP_REPOSITORY."
         fi
@@ -803,8 +803,8 @@ runs:
         if [ -n "${ERGOPTI_NATIVE_QUALIFICATION_NOTE:-}" ]; then
             printf '\n## Native qualification limits\n\n%s\n' "$ERGOPTI_NATIVE_QUALIFICATION_NOTE" >> "$body_file"
         fi
-        node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
-        node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
+        node tools/ci/release/dev-release-qualification.cjs --publication-admit >/dev/null
+        node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null
         if [ -n "${ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE:-}" ]; then
             printf '\n## Windows signature qualification\n\n%s\n' "$ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE" >> "$body_file"
         fi

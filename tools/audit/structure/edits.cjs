@@ -1013,7 +1013,7 @@ const DERIVED_PINS = [
 // then requalified on the real Windows PC.
 const REQUALIFIED_PINS = [
 	{
-		file: 'tools/ci/windows-key-combination-cohort-original-inputs.json',
+		file: 'tools/ci/windows/windows-key-combination-cohort-original-inputs.json',
 		why: 'the original key-combination cohort frame, read by its owner as --legacy-inputs'
 	},
 	{
@@ -1021,7 +1021,7 @@ const REQUALIFIED_PINS = [
 		why: 'the portable control inputs of the key-combination cohort'
 	},
 	{
-		file: 'tools/ci/prepare_windows_key_combination_cohort_inputs.py',
+		file: 'tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py',
 		why: 'LEGACY_SHA pins the original key-combination frame'
 	},
 	{

@@ -79,7 +79,7 @@ jobs:
       - name: Summarize where the run's time went
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/run-timing.cjs --step-summary
+        run: node tools/ci/verdicts/run-timing.cjs --step-summary
 
       - name: Download the original validated plan
         uses: actions/download-artifact@v4
@@ -92,7 +92,7 @@ jobs:
         env:
           CI_OS_SELECTION: ${{ inputs.os_lanes }}
           CI_JOB_RESULTS: ${{ inputs.lane_results }}
-        run: node tools/ci/publication-plan.cjs receive publication-plan/ci-publication-plan.json
+        run: node tools/ci/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json
 
   # ============================================================
   # ============================================================
@@ -128,7 +128,7 @@ jobs:
         id: film
         run: |
           set -euo pipefail
-          echo "asset=$(node tools/ci/release-media.cjs asset promo_film)" >> "$GITHUB_OUTPUT"
+          echo "asset=$(node tools/ci/release/release-media.cjs asset promo_film)" >> "$GITHUB_OUTPUT"
           echo "remotion=$(node -p "require('./apps/video/package.json').dependencies.remotion")" >> "$GITHUB_OUTPUT"
 
       - name: Install the repository and the video app

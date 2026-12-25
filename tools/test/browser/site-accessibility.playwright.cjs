@@ -48,7 +48,7 @@ const { checkLineCount } = require('./site-reading-check.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
 const { runScenarios } = require('../lib/browser-scenarios.cjs');
 const { assertFrameLanguage, frameLanguage, withSiteContext } = require('../lib/site-visit.cjs');
-const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
+const { SITE_ROUTES } = require('../../ci/release/site-artifact.cjs');
 // WCAG 2.2 level AAA is the target: the tags axe runs (A, AA and AAA).
 const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
 // The 44 px targets of WCAG 2.5.5, which axe does not measure.

@@ -31,8 +31,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules } = require('../lib/modules.cjs');
 const { readExample } = require('../lib/package-example.cjs');
 const Links = require('../lib/package-links.cjs');
-const Packer = require('../ci/pack-package.cjs');
-const LEDGER = require('../ci/package-tarballs.json').packages;
+const Packer = require('../ci/publishing/pack-package.cjs');
+const LEDGER = require('../ci/publishing/package-tarballs.json').packages;
 
 const SCOPE = '@ergopti/';
 // The domains RFC 2606 reserves for examples; any other address is a person's.

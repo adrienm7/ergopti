@@ -98,7 +98,7 @@ jobs:
       - name: Load the Linux release artifact contract
         id: contract
         shell: bash
-        run: bash "$(node -p "require('#paths').rel('tools.ci', 'linux-bundle-asset.sh')")" >> "$GITHUB_OUTPUT"
+        run: bash "$(node -p "require('#paths').rel('tools.ci', 'release/linux-bundle-asset.sh')")" >> "$GITHUB_OUTPUT"
 
       - name: Resolve and validate the fast prerelease plan
         id: plan
@@ -108,7 +108,7 @@ jobs:
           FAST_OS: ${{ inputs.os }}
           FAST_NOTES: ${{ inputs.notes }}
           FAST_OFFER: ${{ inputs.offer_to_dev_updater }}
-        run: bash "$(node -p "require('#paths').rel('tools.ci', 'fast-prerelease-plan.sh')")" >> "$GITHUB_OUTPUT"
+        run: bash "$(node -p "require('#paths').rel('tools.ci', 'release/fast-prerelease-plan.sh')")" >> "$GITHUB_OUTPUT"
 
   windows:
     name: 'Build Windows'

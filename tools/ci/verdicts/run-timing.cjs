@@ -1,4 +1,4 @@
-// tools/ci/run-timing.cjs
+// tools/ci/verdicts/run-timing.cjs
 
 /**
  * ==============================================================================
@@ -24,8 +24,8 @@
  * summary and raised as a warning annotation, and publication goes on.
  *
  * USAGE:
- *   node tools/ci/run-timing.cjs <run-id> [--top N]
- *   node tools/ci/run-timing.cjs --step-summary [--top N]   (in GitHub Actions)
+ *   node tools/ci/verdicts/run-timing.cjs <run-id> [--top N]
+ *   node tools/ci/verdicts/run-timing.cjs --step-summary [--top N]   (in GitHub Actions)
  * Needs an authenticated `gh`. Pages are 30 jobs: a larger page makes the API
  * answer 502 on runs with several hundred jobs.
  * ==============================================================================
@@ -33,7 +33,7 @@
 
 'use strict';
 
-const { escapeTableCell: cell } = require('../lib/text-escape.cjs');
+const { escapeTableCell: cell } = require('../../lib/text-escape.cjs');
 
 const REPOSITORY = 'adrienm7/ergopti';
 const PAGE_SIZE = 30;
@@ -206,7 +206,7 @@ function readJobs(runId, readApi, repository = REPOSITORY) {
  * @returns {object}
  */
 function readGitHubApi(endpoint) {
-	return require('./github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);
+	return require('../runner/github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);
 }
 
 /**

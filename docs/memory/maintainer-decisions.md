@@ -33,7 +33,7 @@ of 2.0.0, not after the release.
 « SendInput to 0 » (2026-11-25) went from 73 occurrences in the compiled script to one, which stays:
 `_LLM_TerminalOutputPacketNative` types an accepted prediction in a terminal and needs the number of packets Windows
 really inserted, which AutoHotkey's `Send` does not report. Hiding the name would look worse to an antivirus than the
-call. `tools/ci/windows-exe-av-sites.json` names the site and refuses another.
+call. `tools/ci/security/windows-exe-av-sites.json` names the site and refuses another.
 
 ## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
 
@@ -601,7 +601,7 @@ the generated files, shared corpora, the Windows `#Include` resolved at load
 time) are the manifest's `literal_holders`, which
 `tools/maintainer/rename-product.cjs` rewrites and then regenerates; old names
 go to `former`, which the folder migration reads. The product rename drill
-(`tools/ci/rename-drill.cjs --product`, the Rename drill workflow)
+(`tools/ci/drills/rename-drill.cjs --product`, the Rename drill workflow)
 renames the application to a dummy name in a scratch copy and runs the
 product gates and the folder-migration tests of the three OS there; it must
 pass with no other edit. Markdown and the shipped helpers kept the real name
@@ -1945,7 +1945,7 @@ The maintainer removed `/ergopti-plus-old` and the « Ancienne version de cette
 page » link. The old address is a prerendered 308 redirect to `/ergopti-plus`
 (`apps/site/src/web/routes/ergopti-plus-old/+page.js`, the `/editeur` pattern), exercised by
 `site-structure.playwright.cjs`'s redirects; it is no site page in
-`tools/ci/site-artifact.cjs`. Do not restore the old content.
+`tools/ci/release/site-artifact.cjs`. Do not restore the old content.
 
 ## A switch for the screen-reader notices of the previews (2026-11-21)
 
@@ -3007,7 +3007,7 @@ Recycle Bin's `$R` entries. A replacement before the rename gets its name back
 and nothing is recycled; one inside the recycle fails the uninstall with an
 error, never a success. Permanent deletion stays out of the contract. Windows
 PowerShell 5.1 has no public identity reader and the bundled scripts may not
-declare P/Invoke (`tools/ci/windows-exe-av-surface.json`), so the identity is
+declare P/Invoke (`tools/ci/security/windows-exe-av-surface.json`), so the identity is
 read through PowerShell's own `GetFileInformationByHandle` wrapper; do not
 replace it with `Add-Type`. Linux and macOS remove their installed trees
 through their own owners (`uninstall.sh`, `UninstallWorker.swift`); this
@@ -3314,7 +3314,7 @@ Decided by the coordinator on 2026-11-11, to review by the maintainer.
 
 - A `main` push whose site deployment is overtaken by a newer push keeps
   failing with "target branch no longer names the admitted source"
-  (`tools/ci/site-deploy-admission.cjs`, `SupersededSource`). The red job is
+  (`tools/ci/release/site-deploy-admission.cjs`, `SupersededSource`). The red job is
   true: that source was never deployed, and the newer push deploys its own.
 - No admitted skip output is added: the closed publication chain of
   `test-ci-pipeline-wiring` forbids conditional jobs and steps, and a quiet
@@ -3796,7 +3796,7 @@ shared (`Catalogue.registry_source` and `registry_changes_args` in
   Build's full Swift run repeats them on macOS 26 (`macos-latest`). Skipping them in Build saves
   about 42 s of 364 s of test time (measured 2026-10-20, run 39388400901) and nothing on the
   critical path, and drops their only macOS 26 coverage. Job, lot and step names state each cell's
-  macOS version, read from `HOSTS` in `tools/ci/macos-stage-roles.cjs`.
+  macOS version, read from `HOSTS` in `tools/ci/verdicts/macos-stage-roles.cjs`.
 - **Windows unit shards are grouped by test category, not by duration.** A new test file with no
   category fails a gate; a minute more of wall time buys a CI whose red job says what broke.
 - **Ergopti's own Karabiner follows Ergopti running, not a menu switch (2026-10-31, ADR 011).** While
@@ -4158,7 +4158,7 @@ The elevated keyboard layout installer and its P/Invoke
 (`windows/vendor/keyboard_layout/*.ps1`) and the keyboard DLL builds never ship
 in `ErgoptiPlus.exe`: the exclude group `system-layout-installer` of
 `tools/build/windows_bundle_manifest.json` keeps them out, and no antivirus
-ceiling of `tools/ci/windows-exe-av-surface.json` is raised for them. They ship
+ceiling of `tools/ci/security/windows-exe-av-surface.json` is raised for them. They ship
 only as `Ergopti_windows_layout.zip` (`release_asset` of
 `_shared/layouts/data/windows_system_layout.json`), an asset of every release
 (`ci-release.yml` preflight and notes, pinned by
@@ -4864,7 +4864,7 @@ capabilities, never a tray row; never add an elevated path the maintainer did no
 
 The maintainer saw French in the v1.2.1-dev.4 and v1.2.1-dev.5 release bodies: the fast prerelease notice and the
 `notes` line passed to `prerelease-fast.yml`. Every release text is English, like the code and the commits; only the
-French UI labels a changelog entry quotes stay French. The notice is English and `tools/ci/fast-prerelease-plan.sh`
+French UI labels a changelog entry quotes stay French. The notice is English and `tools/ci/release/fast-prerelease-plan.sh`
 refuses a notes line with a French letter or quote. The two published bodies were left as they are, by the
 maintainer's choice. Action: write every release title, notes line and body in English.
 

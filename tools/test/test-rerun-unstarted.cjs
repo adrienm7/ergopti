@@ -16,8 +16,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const YAML = require('yaml');
 const { rel, abs } = require('../lib/repo-paths.cjs');
-const { API_PAGE_SIZE } = require('../ci/github-api-page.cjs');
-const { FOLLOWED, rerunUnstarted, followRun, followAll } = require('../ci/rerun-unstarted.cjs');
+const { API_PAGE_SIZE } = require('../ci/runner/github-api-page.cjs');
+const {
+	FOLLOWED,
+	rerunUnstarted,
+	followRun,
+	followAll
+} = require('../ci/verdicts/rerun-unstarted.cjs');
 
 const PREFIX = '/repos/o/r';
 const RUN = { id: 7, event: 'push', head_branch: 'dev', status: 'completed', html_url: 'u' };
@@ -400,6 +405,6 @@ const [checkout] = rerun.steps;
 assert.deepEqual(checkout.with, { 'persist-credentials': false }, 'the checkout keeps no token');
 assert.deepEqual(
 	rerun.steps.filter((step) => step.env).map((step) => step.run),
-	[`node ${rel('tools.ci', 'rerun-unstarted.cjs')}`],
+	[`node ${rel('tools.ci', 'verdicts/rerun-unstarted.cjs')}`],
 	'one step alone holds the token'
 );

@@ -27,7 +27,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const qualification = require('../ci/dev-release-qualification.cjs');
+const qualification = require('../ci/release/dev-release-qualification.cjs');
 
 // A shard is a matrix value that also names an artifact and a file.
 const SHARD = /^[a-z0-9][a-z0-9-]*$/;
@@ -162,8 +162,8 @@ const SCOPED_JOB = 'test-linux';
  */
 function scopedOutRows(plan, expectedSha) {
 	if (plan === null) return new Set();
-	const { validate } = require('../ci/publication-plan.cjs');
-	const UnitScope = require('../ci/unit-scope.cjs');
+	const { validate } = require('../ci/release/publication-plan.cjs');
+	const UnitScope = require('../ci/scope/unit-scope.cjs');
 	validate(plan);
 	if (plan.context.source_sha !== expectedSha) fail('the persisted plan belongs to another source');
 	const known = UnitScope.everyRow('linux');
@@ -179,9 +179,9 @@ function scopedOutRows(plan, expectedSha) {
  * @returns {{jobs: Set<string>, keys: Set<string>}} keys are job/subject.
  */
 function leftToComplete(manifest, plan) {
-	const { isComplete } = require('../ci/publication-plan.cjs');
+	const { isComplete } = require('../ci/release/publication-plan.cjs');
 	if (plan === null || isComplete(plan)) return { jobs: new Set(), keys: new Set() };
-	const { loadPlan, lotsOfRun } = require('../ci/linux-install-matrix.cjs');
+	const { loadPlan, lotsOfRun } = require('../ci/scope/linux-install-matrix.cjs');
 	const install = loadPlan(path.resolve(__dirname, '../..'));
 	const kept = new Set(lotsOfRun(install, false));
 	return {
@@ -522,7 +522,7 @@ function main(argv) {
 			needs: JSON.parse(options.needs),
 			evidence: loadEvidence(options.evidence_dir),
 			expectedSha: options.sha,
-			plan: options.plan ? require('../ci/publication-plan.cjs').read(options.plan) : null
+			plan: options.plan ? require('../ci/release/publication-plan.cjs').read(options.plan) : null
 		});
 		if (result.scoped_out.length)
 			process.stdout.write(

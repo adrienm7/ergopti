@@ -5,7 +5,7 @@
 # a complete run of CI, this waits for its end, and for the newest runs of the
 # other workflows a release depends on, then runs those jobs again,
 # three times at most each and half an hour apart, never one that ran and failed
-# (tools/ci/rerun-unstarted.cjs decides and names them in the summary).
+# (tools/ci/verdicts/rerun-unstarted.cjs decides and names them in the summary).
 # The run starts it (ci.yml, job follow): GitHub runs no job again before its run
 # has ended, so the wait cannot be a job of the run. A dev push starts none, for
 # it uses no machine that is rarely served.
@@ -48,4 +48,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.run_id }}
-        run: node tools/ci/rerun-unstarted.cjs
+        run: node tools/ci/verdicts/rerun-unstarted.cjs

@@ -1,16 +1,16 @@
-// tools/ci/site-artifact.cjs
+// tools/ci/release/site-artifact.cjs
 
 /** Seal and receive the exact static site files produced by one source-bound CI build. */
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
-const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const products = require('../../lib/products.cjs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { resolveSiteContext, resolveSiteTarget } = require('../dev/site/site-context.cjs');
+const { resolveSiteContext, resolveSiteTarget } = require('../../dev/site/site-context.cjs');
 
 function refuse(condition, message) {
 	if (!condition) throw new Error('Site artifact refused: ' + message);

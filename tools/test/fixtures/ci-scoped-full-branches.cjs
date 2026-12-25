@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { memoizeBySource } = require('../../lib/script-source.cjs');
 const raw = require('../ci-pipeline.cjs');
-const qualification = require('../../ci/dev-release-qualification.cjs');
+const qualification = require('../../ci/release/dev-release-qualification.cjs');
 const contract = require('./ci-scoped-full-branches.json');
 
 function validateBoundary() {

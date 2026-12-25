@@ -1,14 +1,14 @@
-// tools/ci/publication-plan.cjs
+// tools/ci/release/publication-plan.cjs
 
 /** Persists the validation plan across failed-job reruns without reusable outputs. */
 'use strict';
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { readBounded } = require('./bounded-image.cjs');
-const { selectLanes, verifyManualJobs } = require('./manual-ci-lanes.cjs');
-const { loadChannels } = require('../build/release-channel.cjs');
-const UnitScope = require('./unit-scope.cjs');
+const { readBounded } = require('../runner/bounded-image.cjs');
+const { selectLanes, verifyManualJobs } = require('../scope/manual-ci-lanes.cjs');
+const { loadChannels } = require('../../build/release-channel.cjs');
+const UnitScope = require('../scope/unit-scope.cjs');
 
 // A scalar plan carries no logs or assets; bound its complete retained image.
 const MAX_PLAN_BYTES = 64 * 1024;

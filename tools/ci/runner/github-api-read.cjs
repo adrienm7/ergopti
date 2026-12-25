@@ -1,4 +1,4 @@
-// tools/ci/github-api-read.cjs
+// tools/ci/runner/github-api-read.cjs
 
 /**
  * One authenticated GitHub API read for the CI scripts, repeated only after a

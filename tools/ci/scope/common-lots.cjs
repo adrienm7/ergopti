@@ -1,4 +1,4 @@
-// tools/ci/common-lots.cjs
+// tools/ci/scope/common-lots.cjs
 
 /**
  * ==============================================================================
@@ -23,7 +23,7 @@ const Matrix = require('./js-feature-matrix.cjs');
 const { BASELINE } = require('./impact-classes.cjs');
 const { FULL } = require('./common-scope.cjs');
 
-const REPO_ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
+const REPO_ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 // Every Common lot runs on an Ubuntu runner.
 const LOT_PLATFORM = 'linux';
 const STAGE_NAMES = Object.freeze({ unit: 'Unit tests', integration: 'Integration tests' });
@@ -36,7 +36,9 @@ const FORMATTED_HOTSTRINGS = /(?:\/hotstrings\/.*\.toml|\/format_toml\.py)$/;
 let loaded = null;
 function inventory() {
 	if (loaded === null)
-		loaded = require('../test/lib/js-feature-inventory.cjs').loadInventory(path.resolve(REPO_ROOT));
+		loaded = require('../../test/lib/js-feature-inventory.cjs').loadInventory(
+			path.resolve(REPO_ROOT)
+		);
 	return loaded;
 }
 

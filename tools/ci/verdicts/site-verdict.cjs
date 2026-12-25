@@ -1,16 +1,16 @@
-// tools/ci/site-verdict.cjs
+// tools/ci/verdicts/site-verdict.cjs
 
 /** Receive both source-bound site proof bundles without claiming another build or browser run. */
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
-const repoPaths = require('../lib/repo-paths.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { siteLots, resolveSiteContext } = require('../dev/site/site-context.cjs');
-const { selectSiteJobs, readCurrentRun } = require('./site-deploy-admission.cjs');
+const { siteLots, resolveSiteContext } = require('../../dev/site/site-context.cjs');
+const { selectSiteJobs, readCurrentRun } = require('../release/site-deploy-admission.cjs');
 
 function refuse(ok, detail) {
 	if (!ok) throw new Error('Site Verdict refused: ' + detail);
@@ -65,7 +65,7 @@ function requireManifestMetadata(build, target, source, cname) {
 }
 
 /** Bind actual copied manifests and browser proofs to both latest successful writer jobs. */
-const { readWithServerRetry, readGitHubApi } = require('./github-api-read.cjs');
+const { readWithServerRetry, readGitHubApi } = require('../runner/github-api-read.cjs');
 
 async function verifyBundles(files, env, ports = {}) {
 	closed(files, ['bundleRoot', 'sourceRoot']);
@@ -75,7 +75,7 @@ async function verifyBundles(files, env, ports = {}) {
 			'absolute source and proof paths are required.'
 		);
 	refuse(env.SITE_PREDECESSOR_RESULT === 'success', 'actual preceding site stage did not succeed.');
-	const artifact = ports.artifact || require('./site-artifact.cjs');
+	const artifact = ports.artifact || require('../release/site-artifact.cjs');
 	const git =
 		ports.git ||
 		((args) =>

@@ -22,7 +22,7 @@ const path = require('node:path');
 const { loadModules } = require('../lib/modules.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
-const Changesets = require('../ci/package-changesets.cjs');
+const Changesets = require('../ci/publishing/package-changesets.cjs');
 
 // 1/ The rules, on planted packages.
 const FILES = {

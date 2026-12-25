@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules } = require('../lib/modules.cjs');
-const Plan = require('../ci/package-publication-plan.cjs');
+const Plan = require('../ci/publishing/package-publication-plan.cjs');
 
 const WORKFLOW_REL = repoPaths.rel('github.workflows', 'publish-packages.yml');
 
@@ -193,7 +193,7 @@ function reader(files) {
 	const jobs = workflow.split(/^ {2}(?=[a-z]+:\n)/m).slice(1);
 	const idToken = jobs.filter((job) => /id-token: write/.test(job)).map((job) => job.split(':')[0]);
 	assert.deepEqual(idToken, ['npm', 'pypi'], 'only the two upload jobs may mint an OIDC token');
-	assert.match(workflow, /node tools\/ci\/pack-package\.cjs "\$PACKAGE_DIR" /);
+	assert.match(workflow, /node tools\/ci\/publishing\/pack-package\.cjs "\$PACKAGE_DIR" /);
 	assert.match(workflow, /npm publish "\$TARBALL" --provenance --access public/);
 	assert.match(workflow, /uses: pypa\/gh-action-pypi-publish@release\/v1/);
 	// Both packers add the LICENSE, which test-package-tarballs.cjs and test-package-python.cjs check.

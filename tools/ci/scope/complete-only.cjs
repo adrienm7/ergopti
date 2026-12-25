@@ -1,4 +1,4 @@
-// tools/ci/complete-only.cjs
+// tools/ci/scope/complete-only.cjs
 
 /**
  * ==============================================================================

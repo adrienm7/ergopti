@@ -1,4 +1,4 @@
-// tools/ci/package-publication-plan.cjs
+// tools/ci/publishing/package-publication-plan.cjs
 
 /**
  * ==============================================================================
@@ -35,8 +35,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { loadModules } = require('../lib/modules.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { loadModules } = require('../../lib/modules.cjs');
 
 // The PyPI classifier that marks a project as never to upload, as PyPI itself refuses it.
 const PRIVATE_CLASSIFIER = 'Private :: Do Not Upload';

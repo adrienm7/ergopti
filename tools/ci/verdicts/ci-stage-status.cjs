@@ -1,4 +1,4 @@
-// tools/ci/ci-stage-status.cjs
+// tools/ci/verdicts/ci-stage-status.cjs
 
 /**
  * ==============================================================================

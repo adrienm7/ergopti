@@ -32,7 +32,7 @@ const { findRuntime, run: runLinux } = require('./run-linux-lua.cjs');
 const { verifyAggregate } = require('./linux-ci-evidence.cjs');
 const pipeline = require('./ci-full-default.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
-const installMatrix = require('../ci/linux-install-matrix.cjs');
+const installMatrix = require('../ci/scope/linux-install-matrix.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 const LINUX_E2E_SHARDS = require('./fixtures/linux-e2e-shards.json');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
@@ -1363,7 +1363,7 @@ verifyAggregate({ manifest: MANIFEST, ...fixtures(), expectedSha: SHA });
 // against that plan, never for a row the plan runs. A distribution row follows
 // the same rule: it is left out when no source changed since its proof.
 {
-	const { create } = require('../ci/publication-plan.cjs');
+	const { create } = require('../ci/release/publication-plan.cjs');
 	// A persisted plan binds a full commit SHA; the rows here carry it too.
 	const PLAN_SHA = 'a'.repeat(40);
 	const wholeFixtures = () => {
@@ -1624,7 +1624,7 @@ assert.match(
 	pipeline
 		.runOf(pipeline.step(GATE.body, 'Assert all mandatory subjects ran and passed'))
 		.join('\n'),
-	/NEEDS="\$\(node tools\/ci\/ci-stage-status\.cjs complete linux\)"/
+	/NEEDS="\$\(node tools\/ci\/verdicts\/ci-stage-status\.cjs complete linux\)"/
 );
 assert.deepStrictEqual(
 	Object.keys(MANIFEST.jobs).sort(),
@@ -1793,7 +1793,7 @@ function assertInstallProducer(body) {
 	assert.strictEqual(pipeline.stepField(producer, 'id'), 'install-plan');
 	assert.strictEqual(pipeline.stepField(producer, 'if'), null);
 	assert.strictEqual(pipeline.stepField(producer, 'continue-on-error'), null);
-	assert.deepStrictEqual(pipeline.runOf(producer), ['node tools/ci/linux-install-matrix.cjs']);
+	assert.equal(pipeline.runOf(producer).join(), 'node tools/ci/scope/linux-install-matrix.cjs');
 	assert.strictEqual(
 		pipeline.steps(body).at(-1).name,
 		'Plan the authored installation lots of this run'
@@ -2106,7 +2106,7 @@ for (const [before, after] of [
 	['steps.install-plan.outputs.matrix', 'steps.install-plan.outputs.metadata'],
 	['steps.install-plan.outputs.metadata', 'steps.install-plan.outputs.matrix'],
 	['id: install-plan', 'id: foreign-plan'],
-	['run: node tools/ci/linux-install-matrix.cjs', 'run: node tools/ci/foreign-plan.cjs'],
+	['run: node tools/ci/scope/linux-install-matrix.cjs', 'run: node tools/ci/foreign-plan.cjs'],
 	['id: install-plan', 'id: install-plan\n        if: false'],
 	['id: install-plan', 'id: install-plan\n        continue-on-error: true'],
 	[pipeline.step(installProducer, 'Plan the authored installation lots of this run'), '']

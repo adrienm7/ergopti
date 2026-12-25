@@ -1,4 +1,4 @@
-// tools/ci/js-feature-matrix.cjs
+// tools/ci/scope/js-feature-matrix.cjs
 
 /** Build one Common row per declared feature and one row per additional suite. */
 'use strict';
@@ -123,14 +123,16 @@ function selectPlannedLot(inventory, context, lot, encoded, stage = 'unit') {
 }
 
 if (require.main === module) {
-	const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
-	const inventory = loadInventory(path.resolve(__dirname, '../..'));
+	const { loadInventory } = require('../../test/lib/js-feature-inventory.cjs');
+	const inventory = loadInventory(path.resolve(__dirname, '../../..'));
 	const [command, stage] = process.argv.slice(2);
 	if (
 		!(process.argv.length === 3 && command === 'plan') &&
 		!(process.argv.length === 4 && command === 'select' && STAGES.includes(stage))
 	)
-		throw new Error('Usage: node tools/ci/js-feature-matrix.cjs plan|select unit|integration');
+		throw new Error(
+			'Usage: node tools/ci/scope/js-feature-matrix.cjs plan|select unit|integration'
+		);
 	if (!process.env.GITHUB_OUTPUT) throw new Error('GITHUB_OUTPUT is required');
 	const context = { source: process.env.GITHUB_SHA, ref: process.env.GITHUB_REF };
 	if (command === 'plan') {

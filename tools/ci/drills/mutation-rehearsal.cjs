@@ -1,4 +1,4 @@
-// tools/ci/mutation-rehearsal.cjs
+// tools/ci/drills/mutation-rehearsal.cjs
 
 /**
  * ==============================================================================
@@ -25,7 +25,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 
-const repoPaths = require('../lib/repo-paths.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const COMMON_WORKFLOW = repoPaths.abs('github.workflows', 'ci-common.yml');

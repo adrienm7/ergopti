@@ -46,7 +46,7 @@ folders (`tools/codegen/codegen-app-dirs.cjs`). Every replaced value goes to
 `former`, and each driver's folder migration moves the folders of every former
 name at the next start (maintainer decisions, 2026-12-16).
 
-`node tools/ci/rename-drill.cjs --product [--platform linux|macos|windows]`
+`node tools/ci/drills/rename-drill.cjs --product [--platform linux|macos|windows]`
 renames the application to a dummy name (its current name reversed) in a scratch copy of HEAD and runs the
 product gates and the folder-migration tests there; the Rename drill workflow
 runs it on the three OS. It must pass with no other edit: a failure is a file
@@ -55,14 +55,14 @@ the list.
 
 ## Reading the names
 
-| Consumer   | Read                                                                 |
-| ---------- | -------------------------------------------------------------------- |
-| Node       | `require('#products').name('app', 'display')`                        |
-| Python     | `PRODUCTS["app.display"]` in `tools/lib/_generated/repo_paths.py`    |
-| Lua        | `require(...).products["app.display"]` (`repo_paths.lua`)            |
-| AutoHotkey | `RepoPaths.Products["app.display"]` (`_generated/repo_paths.ahk`)    |
-| Shell      | `$PRODUCT_APP_DISPLAY` from `tools/lib/_generated/paths.env`         |
-| CI         | `node tools/ci/paths-env.cjs >> "$GITHUB_ENV"`, then `env.PRODUCT_*` |
+| Consumer   | Read                                                                        |
+| ---------- | --------------------------------------------------------------------------- |
+| Node       | `require('#products').name('app', 'display')`                               |
+| Python     | `PRODUCTS["app.display"]` in `tools/lib/_generated/repo_paths.py`           |
+| Lua        | `require(...).products["app.display"]` (`repo_paths.lua`)                   |
+| AutoHotkey | `RepoPaths.Products["app.display"]` (`_generated/repo_paths.ahk`)           |
+| Shell      | `$PRODUCT_APP_DISPLAY` from `tools/lib/_generated/paths.env`                |
+| CI         | `node tools/ci/runner/paths-env.cjs >> "$GITHUB_ENV"`, then `env.PRODUCT_*` |
 
 ## Ratchet
 

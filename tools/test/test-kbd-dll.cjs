@@ -37,7 +37,7 @@ let checks = 0;
 
 assert.ok(
 	toolchainAvailable(),
-	'clang, llvm-rc and lld-link are required (tools/ci/ubuntu_apt.py clang lld llvm)'
+	'clang, llvm-rc and lld-link are required (tools/ci/runner/ubuntu_apt.py clang lld llvm)'
 );
 
 /** Every resource leaf of an image as hex, keyed type/name/language (read with the reader's PE parser). */

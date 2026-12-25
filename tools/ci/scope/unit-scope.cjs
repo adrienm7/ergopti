@@ -1,4 +1,4 @@
-// tools/ci/unit-scope.cjs
+// tools/ci/scope/unit-scope.cjs
 
 /**
  * ==============================================================================
@@ -33,9 +33,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const Features = require('../test/lib/change-features.cjs');
+const Features = require('../../test/lib/change-features.cjs');
 
-const REPO_ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
+const REPO_ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const APP = Features.APP_ROOT;
 const FULL = 'full';
 const SCOPED = 'scoped';

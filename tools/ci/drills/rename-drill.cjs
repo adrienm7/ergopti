@@ -1,4 +1,4 @@
-// tools/ci/rename-drill.cjs
+// tools/ci/drills/rename-drill.cjs
 
 /**
  * ==============================================================================
@@ -35,7 +35,7 @@
  * per OS, the folder-migration tests, which must move the folders of the
  * replaced name with no other edit.
  *
- * USAGE: node tools/ci/rename-drill.cjs [--scratch <dir>] [--skip-build] [--list]
+ * USAGE: node tools/ci/drills/rename-drill.cjs [--scratch <dir>] [--skip-build] [--list]
  *                                       [--product]
  *                                       [--platform windows|macos] [--emit <tar>]
  *        (the same script) --moved <tar> --platform windows|macos
@@ -45,16 +45,16 @@
 'use strict';
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach the moved tree's git calls.
-require('../test/lib/isolated-git-env.cjs').isolateProcessGitEnv();
+require('../../test/lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { scannedFiles, readText } = require('../lib/literal-ratchet.cjs');
-const { makeCounter } = require('../test/test-repo-path-literals.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { scannedFiles, readText } = require('../../lib/literal-ratchet.cjs');
+const { makeCounter } = require('../../test/test-repo-path-literals.cjs');
+const { allOutputs } = require('../../build/generators.cjs');
 
 /** The Node gates run in the moved copy: fast, and each reads the manifest. */
 const FAST_SUBSET = [
@@ -431,7 +431,7 @@ function productDrill(opts) {
 	linkPackages(scratch);
 	// The current name reversed: a real word in no file, so every hit the
 	// gates find after the rename was derived, never typed.
-	const current = require('../lib/products.cjs').name('app', 'display');
+	const current = require('../../lib/products.cjs').name('app', 'display');
 	const reversed = [...current.toLowerCase()]
 		.reverse()
 		.join('')

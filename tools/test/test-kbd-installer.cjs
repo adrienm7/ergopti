@@ -37,7 +37,10 @@ const LayoutIni = kbdDll('layout-ini.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
-assert.ok(Installer.makensisAvailable(), 'makensis is required (tools/ci/ubuntu_apt.py nsis)');
+assert.ok(
+	Installer.makensisAvailable(),
+	'makensis is required (tools/ci/runner/ubuntu_apt.py nsis)'
+);
 const model = fromKlc(
 	fs.readFileSync(path.join(ROOT, 'tools', 'test', 'fixtures', 'kbd-dll', 'bepo.klc'))
 );

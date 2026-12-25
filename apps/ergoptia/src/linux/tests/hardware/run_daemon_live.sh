@@ -92,10 +92,10 @@ if [ "${CUSTODY}" = "0" ]; then
 		if [ -z "${RUNNER_TEMP:-}" ]; then CUSTODY=2; fi
 		receipt="${RUNNER_TEMP:-}/stable-linux-simultaneous-native.json"
 		if [ "$CUSTODY" = "0" ]; then
-			node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt "$receipt" || CUSTODY=$?
+			node ../../../../tools/ci/release/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt "$receipt" || CUSTODY=$?
 		fi
 		if [ "$CUSTODY" = "0" ]; then
-			mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?
+			mode="$(node ../../../../tools/ci/release/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?
 		fi
 	else
 		mode=full

@@ -2919,91 +2919,91 @@
 		"tools/build/write_build_stamp.sh": {
 			"slash": 6
 		},
-		"tools/ci/dev-release-qualification.cjs": {
+		"tools/ci/release/dev-release-qualification.cjs": {
 			"hop": 5,
 			"slash": 12
 		},
-		"tools/ci/download-sites.cjs": {
+		"tools/ci/security/download-sites.cjs": {
 			"hop": 1,
 			"slash": 2
 		},
-		"tools/ci/download-sites.json": {
+		"tools/ci/security/download-sites.json": {
 			"slash": 64
 		},
-		"tools/ci/install-playwright.cjs": {
+		"tools/ci/runner/install-playwright.cjs": {
 			"hop": 1,
 			"slash": 2
 		},
-		"tools/ci/js-feature-matrix.cjs": {
+		"tools/ci/scope/js-feature-matrix.cjs": {
 			"slash": 1
 		},
-		"tools/ci/linux-install-matrix.cjs": {
+		"tools/ci/scope/linux-install-matrix.cjs": {
 			"slash": 3
 		},
-		"tools/ci/macos-stage-roles.cjs": {
+		"tools/ci/verdicts/macos-stage-roles.cjs": {
 			"slash": 2
 		},
-		"tools/ci/managed-ollama-handoff.cjs": {
+		"tools/ci/release/managed-ollama-handoff.cjs": {
 			"hop": 1
 		},
-		"tools/ci/native_http_clock_evidence.cjs": {
+		"tools/ci/verdicts/native_http_clock_evidence.cjs": {
 			"slash": 15
 		},
-		"tools/ci/paths-env.cjs": {
+		"tools/ci/runner/paths-env.cjs": {
 			"slash": 1
 		},
-		"tools/ci/prepare_windows_key_combination_cohort_inputs.py": {
+		"tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py": {
 			"slash": 19
 		},
-		"tools/ci/rename-drill.cjs": {
+		"tools/ci/drills/rename-drill.cjs": {
 			"slash": 2
 		},
-		"tools/ci/run-timing.cjs": {
+		"tools/ci/verdicts/run-timing.cjs": {
 			"slash": 3
 		},
-		"tools/ci/run-windows-key-combination-cohorts.cjs": {
+		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
 			"slash": 14
 		},
-		"tools/ci/shipped-av-surface.cjs": {
+		"tools/ci/security/shipped-av-surface.cjs": {
 			"hop": 1,
 			"piecewise": 4,
 			"slash": 5
 		},
-		"tools/ci/shipped-av-surface.json": {
+		"tools/ci/security/shipped-av-surface.json": {
 			"slash": 5
 		},
-		"tools/ci/site-deploy-admission.cjs": {
+		"tools/ci/release/site-deploy-admission.cjs": {
 			"slash": 2
 		},
-		"tools/ci/site-matrix.cjs": {
+		"tools/ci/scope/site-matrix.cjs": {
 			"slash": 1
 		},
-		"tools/ci/ubuntu_apt.py": {
+		"tools/ci/runner/ubuntu_apt.py": {
 			"slash": 1
 		},
-		"tools/ci/validate-js-feature-results.cjs": {
+		"tools/ci/verdicts/validate-js-feature-results.cjs": {
 			"hop": 1,
 			"slash": 1
 		},
-		"tools/ci/windows-exe-av-sites.json": {
+		"tools/ci/security/windows-exe-av-sites.json": {
 			"slash": 1
 		},
-		"tools/ci/windows-exe-av-surface.cjs": {
+		"tools/ci/security/windows-exe-av-surface.cjs": {
 			"slash": 3
 		},
-		"tools/ci/windows-exe-av-surface.json": {
+		"tools/ci/security/windows-exe-av-surface.json": {
 			"slash": 4
 		},
-		"tools/ci/windows-exe-version-info.cjs": {
+		"tools/ci/windows/windows-exe-version-info.cjs": {
 			"slash": 6
 		},
-		"tools/ci/windows-stable-signing.cjs": {
+		"tools/ci/release/windows-stable-signing.cjs": {
 			"slash": 2
 		},
-		"tools/ci/windows-test-replay.cjs": {
+		"tools/ci/windows/windows-test-replay.cjs": {
 			"slash": 2
 		},
-		"tools/ci/workflow-path-filters.json": {
+		"tools/ci/scope/workflow-path-filters.json": {
 			"slash": 1
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {

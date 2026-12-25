@@ -6,7 +6,7 @@ const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { spawnSync } = require('node:child_process');
 const os = require('node:os');
-const q = require('../ci/dev-release-qualification.cjs');
+const q = require('../ci/release/dev-release-qualification.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 const { run } = require('./run-linux-window-switch-receipts.cjs');
 const { verifyAggregate } = require('./linux-ci-evidence.cjs');
@@ -248,7 +248,7 @@ try {
 	const result = spawnSync(
 		process.execPath,
 		[
-			path.join(ROOT, 'tools/ci/dev-release-qualification.cjs'),
+			path.join(ROOT, 'tools/ci/release/dev-release-qualification.cjs'),
 			'--scope',
 			'macos-brew-archive',
 			'--github-env',
@@ -686,7 +686,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			]) {
 				const result = spawnSync(
 					process.execPath,
-					[path.join(ROOT, 'tools/ci/dev-release-qualification.cjs'), ...args],
+					[path.join(ROOT, 'tools/ci/release/dev-release-qualification.cjs'), ...args],
 					{
 						cwd: owner,
 						encoding: 'utf8',
@@ -893,8 +893,10 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		path.join(ROOT, '.github/actions/publish-release/action.yml'),
 		'utf8'
 	);
-	const guard = 'node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null';
-	const signatureGuard = 'node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null';
+	const guard =
+		'node tools/ci/release/dev-release-qualification.cjs --publication-admit >/dev/null';
+	const signatureGuard =
+		'node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null';
 	function requirePublicationGuard(source, push) {
 		assert.equal(source.split(push).length, 2, 'the actual publication push must be unique');
 		const prefix = source.slice(0, source.indexOf(push)).trimEnd();
@@ -937,7 +939,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 
 // Standing stable signature permission never defers any tests.
 {
-	const Signing = require('../ci/windows-stable-signing.cjs');
+	const Signing = require('../ci/release/windows-stable-signing.cjs');
 	const context = {
 		github_actions: 'true',
 		repository: 'adrienm7/ergopti',
@@ -1521,7 +1523,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		const vm = require('node:vm');
 		const helper = path.resolve(
 			path.dirname(q.STABLE_V102_POLICY_PATH),
-			'../../tools/ci/dev-release-qualification.cjs'
+			'../../tools/ci/release/dev-release-qualification.cjs'
 		);
 		const source = fs.readFileSync(helper, 'utf8');
 		const env = {

@@ -8,8 +8,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const subject = require('../../ci/site-verdict.cjs');
-const admission = require('../../ci/site-deploy-admission.cjs');
+const subject = require('../../ci/verdicts/site-verdict.cjs');
+const admission = require('../../ci/release/site-deploy-admission.cjs');
 const { fixture, reader } = require('./site-deploy-admission-controls.cjs');
 const { siteLots } = require('../../dev/site/site-context.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
@@ -117,7 +117,7 @@ function setup(artifact, { event = 'push', source = 'a'.repeat(40) } = {}) {
 }
 
 /** Run only under an explicitly approved controller with all actor APIs disabled. */
-async function run(owner = subject, artifact = require('../../ci/site-artifact.cjs')) {
+async function run(owner = subject, artifact = require('../../ci/release/site-artifact.cjs')) {
 	let controls = 0;
 	async function control(label, mutate, reason, options) {
 		const value = setup(artifact, options);

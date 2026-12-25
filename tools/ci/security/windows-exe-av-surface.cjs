@@ -1,4 +1,4 @@
-// tools/ci/windows-exe-av-surface.cjs
+// tools/ci/security/windows-exe-av-surface.cjs
 
 /**
  * ==============================================================================
@@ -35,10 +35,10 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
-const { app } = require('../lib/identifiers.cjs');
-const repoPaths = require('../lib/repo-paths.cjs');
+const { app } = require('../../lib/identifiers.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
-const { compareKnownDebt, withOrdinals } = require('../test/lib/known-debt.cjs');
+const { compareKnownDebt, withOrdinals } = require('../../test/lib/known-debt.cjs');
 
 const POLICY_PATH = path.join(__dirname, 'windows-exe-av-surface.json');
 const SITES_PATH = path.join(__dirname, 'windows-exe-av-sites.json');
@@ -591,7 +591,7 @@ if (require.main === module) {
 	const positional = args.filter((arg) => arg !== '--breakdown');
 	if (positional.length !== 1) {
 		process.stderr.write(
-			'Usage: node tools/ci/windows-exe-av-surface.cjs [--breakdown] [--sources <windows dir>] ' +
+			'Usage: node tools/ci/security/windows-exe-av-surface.cjs [--breakdown] [--sources <windows dir>] ' +
 				`[--sites <sites.json>] [--record <counts.json>] <${app.exe}>\n`
 		);
 		process.exit(2);

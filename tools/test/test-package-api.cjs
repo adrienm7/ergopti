@@ -29,8 +29,8 @@ const path = require('node:path');
 const { loadModules } = require('../lib/modules.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { breakingChanges, typedEntries, untyped } = require('../lib/package-api.cjs');
-const Release = require('../ci/package-api-release.cjs');
-const { packPackage } = require('../ci/pack-package.cjs');
+const Release = require('../ci/publishing/package-api-release.cjs');
+const { packPackage } = require('../ci/publishing/pack-package.cjs');
 const { isolatedGitEnv, isolateProcessGitEnv } = require('./lib/isolated-git-env.cjs');
 
 const work = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-package-api-')));

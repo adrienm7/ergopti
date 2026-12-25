@@ -1,4 +1,4 @@
-// tools/ci/unit-verdict.cjs
+// tools/ci/verdicts/unit-verdict.cjs
 
 /**
  * ==============================================================================
@@ -14,7 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const PublicationPlan = require('./publication-plan.cjs');
+const PublicationPlan = require('../release/publication-plan.cjs');
 
 const UNIT_JOBS = Object.freeze({ windows: 'test-ahk', macos: 'test-hs', linux: 'test-linux' });
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tools/ci/ubuntu_apt.py
+# tools/ci/runner/ubuntu_apt.py
 """Acquire CI dependencies from the runner's signed Ubuntu archives only."""
 
 import errno

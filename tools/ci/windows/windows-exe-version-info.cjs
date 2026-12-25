@@ -1,4 +1,4 @@
-// tools/ci/windows-exe-version-info.cjs
+// tools/ci/windows/windows-exe-version-info.cjs
 // Owns the version resource of Ergoptia.exe. The identity fields come from
 // tools/lib/app-metadata.cjs, shared with the macOS and Linux packages, and
 // reach Ahk2Exe as the directives of the generated include
@@ -7,10 +7,10 @@
 'use strict';
 const path = require('node:path');
 
-const { app } = require('../lib/identifiers.cjs');
-const metadata = require('../lib/app-metadata.cjs');
+const { app } = require('../../lib/identifiers.cjs');
+const metadata = require('../../lib/app-metadata.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = path.resolve(__dirname, '../../..');
 const ENTRY = `apps/ergoptia/src/windows/${app.ahk}`;
 const BUNDLE = 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk';
 const INCLUDE = 'apps/ergoptia/src/windows/_generated/exe_version_info.ahk';
@@ -124,7 +124,9 @@ module.exports = {
 if (require.main === module) {
 	const args = process.argv.slice(2);
 	if (args.length !== 2 || args[0] !== '--version') {
-		process.stderr.write('Usage: node tools/ci/windows-exe-version-info.cjs --version <version>\n');
+		process.stderr.write(
+			'Usage: node tools/ci/windows/windows-exe-version-info.cjs --version <version>\n'
+		);
 		process.exit(2);
 	}
 	process.stdout.write(asciiJson(expectedVersionInfo(args[1], metadata.buildYear())) + '\n');

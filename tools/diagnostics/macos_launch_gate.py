@@ -991,7 +991,7 @@ def launch_command(scenario, app):
 
 def read_launch_qualification(receipt_path, scenario):
     """Validate the explicit CLI record before profile mutation; ambient profile is insufficient."""
-    helper = Path(__file__).resolve().parents[1] / "ci/dev-release-qualification.cjs"
+    helper = Path(__file__).resolve().parents[1] / "ci/release/dev-release-qualification.cjs"
     result = subprocess.run(
         [
             "node",

@@ -1015,7 +1015,7 @@ function assertReplayChildTimeoutWiring() {
 		);
 		const launches = steps[0].run.split('\n').filter((line) => /^\s*node /.test(line));
 		assert.deepEqual(launches, [
-			'node tools/ci/windows-test-replay.cjs --ahk "$env:ERGOPTI_REPLAY_AHK" --selection "$env:ERGOPTI_REPLAY_SELECTION" --timeout-ms "$env:ERGOPTI_REPLAY_CHILD_TIMEOUT_MS" --output "$output"'
+			'node tools/ci/windows/windows-test-replay.cjs --ahk "$env:ERGOPTI_REPLAY_AHK" --selection "$env:ERGOPTI_REPLAY_SELECTION" --timeout-ms "$env:ERGOPTI_REPLAY_CHILD_TIMEOUT_MS" --output "$output"'
 		]);
 	}
 	check(workflow);

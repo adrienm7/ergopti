@@ -12,9 +12,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { create } = require('../ci/publication-plan.cjs');
-const { verdict } = require('../ci/common-site-verdict.cjs');
-const { SITE_CHAIN_JOBS } = require('../ci/change-impact.cjs');
+const { create } = require('../ci/release/publication-plan.cjs');
+const { verdict } = require('../ci/verdicts/common-site-verdict.cjs');
+const { SITE_CHAIN_JOBS } = require('../ci/scope/change-impact.cjs');
 const products = require('../lib/products.cjs');
 
 let checks = 0;

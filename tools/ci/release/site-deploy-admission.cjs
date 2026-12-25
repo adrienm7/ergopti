@@ -1,15 +1,15 @@
-// tools/ci/site-deploy-admission.cjs
+// tools/ci/release/site-deploy-admission.cjs
 
 /** Admit one completed canonical CI site artifact before an independent Pages deployment. */
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
-const repoPaths = require('../lib/repo-paths.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { resolveSiteTarget, siteLot, siteLots } = require('../dev/site/site-context.cjs');
-const { API_PAGE_SIZE } = require('./github-api-page.cjs');
+const { resolveSiteTarget, siteLot, siteLots } = require('../../dev/site/site-context.cjs');
+const { API_PAGE_SIZE } = require('../runner/github-api-page.cjs');
 const REPOSITORY = 'adrienm7/ergopti';
 const MAX_RECORDS = 1000;
 // A listing that moved between pages is re-read from page one at most this often.
@@ -692,7 +692,8 @@ async function main(argv = process.argv.slice(2), env = process.env, ports = {})
 	);
 	const artifact = ports.artifact || require('./site-artifact.cjs');
 	const readApi =
-		ports.readApi || ((endpoint) => require('./github-api-read.cjs').readGitHubApi(endpoint));
+		ports.readApi ||
+		((endpoint) => require('../runner/github-api-read.cjs').readGitHubApi(endpoint));
 	if (argv[0] === 'admit') {
 		const bytes = artifact.fileHash(argv[1], {
 			maximumBytes: 2 * 1024 * 1024,

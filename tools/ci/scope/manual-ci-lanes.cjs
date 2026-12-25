@@ -1,4 +1,4 @@
-// tools/ci/manual-ci-lanes.cjs
+// tools/ci/scope/manual-ci-lanes.cjs
 
 /**
  * ==============================================================================

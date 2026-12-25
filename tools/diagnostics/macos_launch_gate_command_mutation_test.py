@@ -28,7 +28,9 @@ class CommandTests(Temporary):
             self.assertEqual(
                 gate.read_launch_qualification(Path("/r.json"), "clean"), {"status": "deferred"}
             )
-        helper = Path(gate.__file__).resolve().parents[1] / "ci/dev-release-qualification.cjs"
+        helper = (
+            Path(gate.__file__).resolve().parents[1] / "ci/release/dev-release-qualification.cjs"
+        )
         self.assertTrue(helper.is_file())
         self.assertEqual(
             runner.calls,

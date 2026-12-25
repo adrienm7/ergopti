@@ -163,7 +163,7 @@
 			"docs/plans/**",
 			"packages/layout/layouts/catalog/platforms/linux/**",
 			"apps/site/src/web/content/data/catalog/layout_metrics_selection.json",
-			"tools/ci/package-tarballs.json",
+			"tools/ci/publishing/package-tarballs.json",
 			".claude/**"
 		]
 	},

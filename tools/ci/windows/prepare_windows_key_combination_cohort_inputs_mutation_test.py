@@ -1,4 +1,4 @@
-# tools/ci/prepare_windows_key_combination_cohort_inputs_mutation_test.py
+# tools/ci/windows/prepare_windows_key_combination_cohort_inputs_mutation_test.py
 
 """
 ==============================================================================
@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import prepare_windows_key_combination_cohort_inputs as owner  # noqa: E402
 
-sys.path.insert(0, str(HERE.parent / "lib"))
+sys.path.insert(0, str(HERE.parents[1] / "lib"))
 from paths import REPO_ROOT, repo  # noqa: E402
 
 
@@ -45,12 +45,12 @@ PRODUCED = [
 ]
 ENROLLMENT = sorted(
     [
-        at("tools.ci", "run-windows-key-combination-cohorts.cjs"),
-        at("tools.ci", "prepare_windows_key_combination_cohort_inputs.py"),
+        at("tools.ci", "windows/run-windows-key-combination-cohorts.cjs"),
+        at("tools.ci", "windows/prepare_windows_key_combination_cohort_inputs.py"),
         at("tools.test", "test-windows-key-combination-cohorts.cjs"),
         at("tools.test", "test_windows_key_combination_source_roster.py"),
         at("tools.test", "validate-ahk-suite-manifest.cjs"),
-        at("tools.ci", "windows-key-combination-cohort-original-inputs.json"),
+        at("tools.ci", "windows/windows-key-combination-cohort-original-inputs.json"),
         at("tools.test", "portable-control-inputs.json"),
     ]
 )

@@ -117,7 +117,7 @@ jobs:
         id: plan
         run: |
           set -euo pipefail
-          node tools/ci/js-feature-matrix.cjs plan
+          node tools/ci/scope/js-feature-matrix.cjs plan
 
   # ─────────────────────────────────────────────────
   # 1.1) Load the Windows driver before its lane starts
@@ -214,7 +214,7 @@ jobs:
         env:
           CI_EVENT: ${{ github.event_name }}
           CI_OS_SELECTION: ${{ inputs.os_lanes }}
-        run: node tools/ci/manual-ci-lanes.cjs select >> "$GITHUB_OUTPUT"
+        run: node tools/ci/scope/manual-ci-lanes.cjs select >> "$GITHUB_OUTPUT"
 
       # The release plan starts here: tag, version, title and channel. It
       # numbers the next tag from every tag of its series and the commit
@@ -265,7 +265,7 @@ jobs:
       - name: Load the Linux release artifact contract
         id: contract
         shell: bash
-        run: bash tools/ci/linux-bundle-asset.sh >> "$GITHUB_OUTPUT"
+        run: bash tools/ci/release/linux-bundle-asset.sh >> "$GITHUB_OUTPUT"
 
       - name: Compute tag and version
         id: meta
@@ -327,7 +327,7 @@ jobs:
               # dev branch: the numbering rule is the dev-release-series.sh of
               # the CI tools, which the fast prerelease plan sources too. It
               # sets series_glob, series_re, last_dev and tag, the next dev tag.
-              . tools/ci/dev-release-series.sh
+              . tools/ci/release/dev-release-series.sh
               dev_release_series
               if [ -z "$last_dev" ]; then
                   request_range="HEAD"
@@ -513,7 +513,7 @@ jobs:
           ERGOPTI_DEV_RELEASE_CHANNEL: ${{ steps.meta.outputs.channel }}
           ERGOPTI_DEV_RELEASE_TAG: ${{ steps.meta.outputs.tag }}
           ERGOPTI_DEV_RELEASE_VERSION: ${{ steps.meta.outputs.version }}
-        run: node tools/ci/dev-release-qualification.cjs --publication-select >> "$GITHUB_OUTPUT"
+        run: node tools/ci/release/dev-release-qualification.cjs --publication-select >> "$GITHUB_OUTPUT"
 
       # A dev push that publishes nothing, or a pull request, runs only the
       # native lanes its changed files affect (change-impact.cjs, the planner
@@ -542,7 +542,7 @@ jobs:
           CI_LANE_WINDOWS: ${{ steps.lanes.outputs.lane_windows }}
           CI_LANE_MACOS: ${{ steps.lanes.outputs.lane_macos }}
           CI_LANE_LINUX: ${{ steps.lanes.outputs.lane_linux }}
-        run: node tools/ci/change-impact.cjs ci >> "$GITHUB_OUTPUT"
+        run: node tools/ci/scope/change-impact.cjs ci >> "$GITHUB_OUTPUT"
 
       - name: Persist the exact validated publication plan
         env:
@@ -569,7 +569,7 @@ jobs:
           CI_PLAN_COMMON_SITE: ${{ steps.scope.outputs.common_site }}
           CI_PLAN_SITE_SOURCE_RUN: ${{ steps.scope.outputs.site_source_run }}
           CI_PLAN_SITE_SOURCE_SHA: ${{ steps.scope.outputs.site_source_sha }}
-        run: node tools/ci/publication-plan.cjs create ci-publication-plan.json
+        run: node tools/ci/release/publication-plan.cjs create ci-publication-plan.json
 
       - name: Retain the plan for failed-job reruns
         uses: actions/upload-artifact@v4

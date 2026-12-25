@@ -1,5 +1,5 @@
 {
-	"$comment": "Antivirus heuristics surface of every file the Windows bundle, the macOS app and the Linux packages ship (scope shipped) or the repository tracks (scope tracked), checked by tools/ci/shipped-av-surface.cjs in the JS suite. A rule fails on any occurrence outside its allow list; an allow entry names one file, its exact count and why, and must be lowered when the count drops. Patterns are case-insensitive JavaScript regular expressions. Ergoptia.exe's compiled script and resource bundle keep their own ceilings in windows-exe-av-surface.json.",
+	"$comment": "Antivirus heuristics surface of every file the Windows bundle, the macOS app and the Linux packages ship (scope shipped) or the repository tracks (scope tracked), checked by tools/ci/security/shipped-av-surface.cjs in the JS suite. A rule fails on any occurrence outside its allow list; an allow entry names one file, its exact count and why, and must be lowered when the count drops. Patterns are case-insensitive JavaScript regular expressions. Ergoptia.exe's compiled script and resource bundle keep their own ceilings in windows-exe-av-surface.json.",
 	"schema": 1,
 	"rules": [
 		{

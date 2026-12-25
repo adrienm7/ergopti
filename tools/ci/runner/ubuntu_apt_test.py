@@ -1,4 +1,4 @@
-# tools/ci/ubuntu_apt_test.py
+# tools/ci/runner/ubuntu_apt_test.py
 """Constructed archive and argv controls; native APT remains a CI obligation."""
 
 from pathlib import Path

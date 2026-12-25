@@ -1,7 +1,7 @@
 # CI timing on dev and main
 
 Where a push's CI time goes, measured from the GitHub jobs API, and what was
-changed to shorten it. `node tools/ci/run-timing.cjs <run-id>` ranks one
+changed to shorten it. `node tools/ci/verdicts/run-timing.cjs <run-id>` ranks one
 finished run; this page keeps the cross-run picture. Times are in Paris time.
 
 ## Method
@@ -139,12 +139,12 @@ failed in Unit tests on unrelated rename work, so none reached Build or
 Install and launch. Run 49434513165 confirmed the new plan step ("Native
 lanes run: .agents/skills/ahk-driver/SKILL.md is outside the docs and site
 sources."). Once a dev run is green, record it here with
-`node tools/ci/run-timing.cjs <run-id>`: the Common lane's end against the
+`node tools/ci/verdicts/run-timing.cjs <run-id>`: the Common lane's end against the
 98 minutes of run 49261451964 and its E2E and Install and launch columns.
 
 ## Changes (2026-12-18): only the affected native lanes
 
-`tools/ci/change-impact.cjs` replaces the docs and site scope, which never
+`tools/ci/scope/change-impact.cjs` replaces the docs and site scope, which never
 fired: it counted from the last green dev run, and none had been green since
 2026-12-16. A dev push or a pull request now runs only the native lanes its
 changed files affect; each part counts from its own last green run, and

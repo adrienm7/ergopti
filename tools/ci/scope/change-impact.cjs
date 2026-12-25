@@ -1,4 +1,4 @@
-// tools/ci/change-impact.cjs
+// tools/ci/scope/change-impact.cjs
 
 /**
  * ==============================================================================
@@ -44,16 +44,16 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { manifest, rel, expand } = require('#paths');
-const Features = require('../test/lib/change-features.cjs');
+const Features = require('../../test/lib/change-features.cjs');
 const UnitScope = require('./unit-scope.cjs');
 const Classes = require('./impact-classes.cjs');
-const Ledger = require('./job-ledger.cjs');
+const Ledger = require('../verdicts/job-ledger.cjs');
 const CommonScope = require('./common-scope.cjs');
 const PartPlan = require('./part-plan.cjs');
 const { lotsOf } = require('./common-lots.cjs');
 const { summaryTable } = require('./plan-summary.cjs');
 
-const REPO_ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
+const REPO_ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const APP = Features.APP_ROOT;
 const SHARED_TREE = APP + '/_shared/';
@@ -548,7 +548,7 @@ function laneToolClosure(closeOver = toolCloser()) {
  * @returns {Set<string>}
  */
 function commonChecks() {
-	const { checks } = require('../test/lib/js-feature-inventory.cjs').loadInventory(REPO_ROOT);
+	const { checks } = require('../../test/lib/js-feature-inventory.cjs').loadInventory(REPO_ROOT);
 	return new Set([
 		...checks.flatMap((check) => check.args.filter((arg) => CODE_FILE.test(arg))),
 		...['browser', 'features', 'run-js-suite.cjs', 'verify-change.cjs'].flatMap((name) =>
@@ -841,7 +841,7 @@ function siteGuardRoot(file) {
 /**
  * Whether a quoted string a site source holds reads a file: the file itself, a
  * folder above it below its guard root, or a glob over it (a template
- * placeholder counts as a wildcard, a leading slash or ./ as the repository root).
+ * placeholder counts as a wildcard, a leading slash or ../ as the repository root).
  * @param {string} read The quoted string, without its quotes.
  * @param {string} file Repo-relative path.
  * @returns {boolean}
@@ -852,7 +852,7 @@ function siteStringReads(read, file) {
 	// Required here: the scratch copies of verify-change, which requires this
 	// module, carry the lane rule's dependencies, not the site guard's.
 	if (/[*?]/.test(clean))
-		return require('../lib/literal-ratchet.cjs').globToRegExp(clean).test(file);
+		return require('../../lib/literal-ratchet.cjs').globToRegExp(clean).test(file);
 	const folder = clean.replace(/\/+$/, '');
 	if (file === folder) return true;
 	const root = siteGuardRoot(file);
@@ -1222,7 +1222,7 @@ function carriedNames(reds) {
  * @returns {Set<string>}
  */
 function repositoryChecks(plan, base) {
-	const Verify = require('../test/verify-change.cjs');
+	const Verify = require('../../test/verify-change.cjs');
 	return Verify.changeCheckIds(
 		plan.files.map((record) => record.file),
 		Verify.diffTextReader(base + '..HEAD')
@@ -1240,7 +1240,7 @@ function repositoryChecks(plan, base) {
  */
 function repositoryUnitScope(lane, plan, base) {
 	// Required here: verify-change requires this module for its lane rule.
-	const Verify = require('../test/verify-change.cjs');
+	const Verify = require('../../test/verify-change.cjs');
 	const changedText = Verify.diffTextReader(base + '..HEAD');
 	return UnitScope.unitScope(lane, plan, (files) => Verify.driverTestScope(files, changedText));
 }
@@ -1278,7 +1278,7 @@ module.exports = {
 
 if (require.main === module) {
 	try {
-		const { readGitHubApi, readGitHubApis } = require('./github-api-read.cjs');
+		const { readGitHubApi, readGitHubApis } = require('../runner/github-api-read.cjs');
 		const [command, ...rest] = process.argv.slice(2);
 		if (command === 'ci' && rest.length === 0) {
 			main(process.env, {

@@ -17,8 +17,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { rel, expand } = require('#paths');
-const UnitScope = require('../ci/unit-scope.cjs');
-const Impact = require('../ci/change-impact.cjs');
+const UnitScope = require('../ci/scope/unit-scope.cjs');
+const Impact = require('../ci/scope/change-impact.cjs');
 const Features = require('./lib/change-features.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
@@ -105,7 +105,10 @@ const refuses = (action) => {
 			workflow.includes('ERGOPTI_TEST_FILES: ${{ steps.unit-scope.outputs.files }}'),
 			lane + ' workflow'
 		);
-		assert.ok(workflow.includes(`node ${rel('tools.ci')}/unit-scope.cjs row ` + lane + ' '), lane);
+		assert.ok(
+			workflow.includes(`node ${rel('tools.ci')}/scope/unit-scope.cjs row ` + lane + ' '),
+			lane
+		);
 	}
 	const windows = fs.readFileSync(
 		path.join(ROOT, rel('github.workflows', 'ci-windows.yml')),

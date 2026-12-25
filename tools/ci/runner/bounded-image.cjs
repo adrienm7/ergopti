@@ -1,4 +1,4 @@
-// tools/ci/bounded-image.cjs
+// tools/ci/runner/bounded-image.cjs
 'use strict';
 
 /** Reads one small file a CI step wrote, through a single handle, refusing a link or a change meanwhile. */

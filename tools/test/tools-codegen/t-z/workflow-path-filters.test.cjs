@@ -113,7 +113,7 @@ test('outputs() names the workflows of the specification, comments apart', () =>
 test('the command rewrites the stale workflows of the specification only', (t) => {
 	const current = workflow(EXPANDED_APP, EXPANDED_DOCS);
 	const repo = makeTree(t, [SCRIPT, `${repoPath('{tools.lib}')}/repo-paths.cjs`], {
-		[`${repoPath('{tools.ci}')}/workflow-path-filters.json`]: {
+		[`${repoPath('{tools.ci}')}/scope/workflow-path-filters.json`]: {
 			_comment: 'x',
 			'stale.yml': FILTERS,
 			'current.yml': FILTERS

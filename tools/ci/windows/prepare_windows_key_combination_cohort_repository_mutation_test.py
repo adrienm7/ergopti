@@ -1,4 +1,4 @@
-# tools/ci/prepare_windows_key_combination_cohort_repository_mutation_test.py
+# tools/ci/windows/prepare_windows_key_combination_cohort_repository_mutation_test.py
 
 """
 ==============================================================================

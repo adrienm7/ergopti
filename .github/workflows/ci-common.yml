@@ -92,13 +92,13 @@ jobs:
 
       - name: Admit the complete Common lot map
         id: common-lot
-        run: node tools/ci/js-feature-matrix.cjs select unit
+        run: node tools/ci/scope/js-feature-matrix.cjs select unit
 
       - name: Install native validation tools
         if: steps.common-lot.outputs.suite != 'left-out'
         timeout-minutes: 10
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils clang lld llvm nsis p7zip-full
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils clang lld llvm nsis p7zip-full
 
       - name: Check hotstring TOML files are sorted and formatted
         id: hotstrings-format
@@ -115,8 +115,8 @@ jobs:
           mode=full
           if [ "${{ steps.common-lot.outputs.suite }}" = js ]; then
               receipt="$RUNNER_TEMP/stable-core-js-suite.json"
-              node tools/ci/dev-release-qualification.cjs --scope core-js-suite --receipt "$receipt"
-              mode="$(node tools/ci/dev-release-qualification.cjs --scope core-js-suite --validate-scope-receipt "$receipt")"
+              node tools/ci/release/dev-release-qualification.cjs --scope core-js-suite --receipt "$receipt"
+              mode="$(node tools/ci/release/dev-release-qualification.cjs --scope core-js-suite --validate-scope-receipt "$receipt")"
           fi
           if [ "$mode" = deferred ]; then
               echo '[DEFERRED] core-js-suite: qualified=false; properties and mutation unchanged.'
@@ -165,7 +165,7 @@ jobs:
   # generator pipelines with their drift guards, the three drivers' manifest
   # projections compared, the Linux install and uninstall sandboxes, the
   # bundlers and the boot smokes. Their features carry the integration- prefix
-  # (tools/ci/js-feature-matrix.cjs), so the plan lists them here and never in
+  # (tools/ci/scope/js-feature-matrix.cjs), so the plan lists them here and never in
   # a Unit lot; E2E admits the union of both stages, every check exactly once.
   common-integration:
     name: 'Integration tests'
@@ -199,13 +199,13 @@ jobs:
 
       - name: Admit the complete Common integration lot map
         id: common-lot
-        run: node tools/ci/js-feature-matrix.cjs select integration
+        run: node tools/ci/scope/js-feature-matrix.cjs select integration
 
       - name: Install native integration tools
         if: steps.common-lot.outputs.suite != 'left-out'
         timeout-minutes: 10
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit sqlite3 nsis
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit sqlite3 nsis
 
       - name: Run shared integration suite
         env:
@@ -235,7 +235,7 @@ jobs:
       - name: Rename drill (move every derived root, build the site)
         if: steps.common-lot.outputs.feature == 'integration-generators-and-parity' && steps.common-lot.outputs.suite == 'js' && steps.common-lot.outputs.checks == ''
         timeout-minutes: 15
-        run: node tools/ci/rename-drill.cjs
+        run: node tools/ci/drills/rename-drill.cjs
 
       - name: Retain shared integration timings, including interrupted runs
         if: always()
@@ -284,7 +284,7 @@ jobs:
       # the slow Azure mirror three runs in a row (2026-11-05). Like the Linux
       # rows, this job keeps the archives it fetched, completed ones included
       # when the install stops, and reuses a file only when it matches the
-      # signed index (tools/ci/ubuntu_apt.py).
+      # signed index (tools/ci/runner/ubuntu_apt.py).
       - name: Create the Ubuntu archive cache directory
         run: sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /var/cache/ergopti-ubuntu-apt-debs
 
@@ -310,7 +310,7 @@ jobs:
       # the previous attempt fetched; this bound ends a run that never recovers.
       - name: Install shared UI browsers
         timeout-minutes: 30
-        run: node tools/ci/install-playwright.cjs chromium webkit
+        run: node tools/ci/runner/install-playwright.cjs chromium webkit
 
       # Saved even when the install failed, so the next run resumes the download
       - name: Name the used Ubuntu archive set
@@ -479,7 +479,7 @@ jobs:
       # recovers.
       - name: Install the layout editor browser
         timeout-minutes: 30
-        run: node tools/ci/install-playwright.cjs chromium
+        run: node tools/ci/runner/install-playwright.cjs chromium
 
       - name: Test shared layout editor page
         run: npm run test:browser:layout-editor
@@ -506,7 +506,7 @@ jobs:
 
       - name: Plan both production site targets
         id: site-plan
-        run: node tools/ci/site-matrix.cjs plan
+        run: node tools/ci/scope/site-matrix.cjs plan
 
   common-build:
     name: 'Build'
@@ -541,7 +541,7 @@ jobs:
 
       - name: Admit the complete production site map
         id: site-plan
-        run: node tools/ci/site-matrix.cjs admit
+        run: node tools/ci/scope/site-matrix.cjs admit
 
       - name: Build and seal production site — ${{ matrix.lot }}
         run: |
@@ -551,7 +551,7 @@ jobs:
           npm run build
           cmp -- apps/site/src/web/static/CNAME build/CNAME
           mv build "$bundle/site"
-          node tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"
+          node tools/ci/release/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"
 
       - name: Retain exact production site
         uses: actions/upload-artifact@v4
@@ -596,11 +596,11 @@ jobs:
 
       - name: Admit the complete production site map
         id: site-plan
-        run: node tools/ci/site-matrix.cjs admit
+        run: node tools/ci/scope/site-matrix.cjs admit
 
       - name: Install the accessibility scan browser
         timeout-minutes: 30
-        run: node tools/ci/install-playwright.cjs chromium
+        run: node tools/ci/runner/install-playwright.cjs chromium
 
       - name: Receive exact production site to scan
         uses: actions/download-artifact@v4
@@ -637,8 +637,8 @@ jobs:
     # stable lot on its last page under the former 30-minute budget, then was
     # still downloading when a 15-minute bound stopped it (run 45271461283).
     # The install keeps its own 30-minute bound below, inside which its
-    # downloads retry and resume (tools/ci/ubuntu_apt.py,
-    # tools/ci/install-playwright.cjs).
+    # downloads retry and resume (tools/ci/runner/ubuntu_apt.py,
+    # tools/ci/runner/install-playwright.cjs).
     timeout-minutes: 55
     strategy:
       fail-fast: false
@@ -661,11 +661,11 @@ jobs:
 
       - name: Admit the complete production site map
         id: site-plan
-        run: node tools/ci/site-matrix.cjs admit
+        run: node tools/ci/scope/site-matrix.cjs admit
 
       - name: Install production site browsers
         timeout-minutes: 30
-        run: node tools/ci/install-playwright.cjs chromium webkit
+        run: node tools/ci/runner/install-playwright.cjs chromium webkit
 
       - name: Receive exact production site
         uses: actions/download-artifact@v4
@@ -722,7 +722,7 @@ jobs:
 
       - name: Install the visual geometry browser
         timeout-minutes: 30
-        run: node tools/ci/install-playwright.cjs chromium
+        run: node tools/ci/runner/install-playwright.cjs chromium
 
       - name: Receive the stable production site to measure
         uses: actions/download-artifact@v4
@@ -838,11 +838,11 @@ jobs:
       - name: Require every declared check exactly once
         run: |
           set -euo pipefail
-          mode="$(node tools/ci/dev-release-qualification.cjs --scope core-js-suite --validate-scope-receipt qualification/stable-core-js-suite.json)"
+          mode="$(node tools/ci/release/dev-release-qualification.cjs --scope core-js-suite --validate-scope-receipt qualification/stable-core-js-suite.json)"
           if [ "$mode" = full ]; then
-              node tools/ci/validate-js-feature-results.cjs feature-timings
+              node tools/ci/verdicts/validate-js-feature-results.cjs feature-timings
           elif [ "$mode" = deferred ]; then
-              node tools/ci/validate-js-feature-results.cjs --admit-jobs
+              node tools/ci/verdicts/validate-js-feature-results.cjs --admit-jobs
               echo '[DEFERRED] core-js-suite: qualified=false; no complete unit qualification claimed.'
           else
               exit 1
@@ -858,7 +858,7 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
           CI_SITE: ${{ inputs.site }}
-        run: node tools/ci/common-site-verdict.cjs publication-plan/ci-publication-plan.json
+        run: node tools/ci/verdicts/common-site-verdict.cjs publication-plan/ci-publication-plan.json
 
       - name: Receive stable production browser proof
         if: inputs.site
@@ -876,4 +876,4 @@ jobs:
 
       - name: Require both exact Build and browser receipts
         if: inputs.site
-        run: node tools/ci/site-verdict.cjs verify site-proof
+        run: node tools/ci/verdicts/site-verdict.cjs verify site-proof

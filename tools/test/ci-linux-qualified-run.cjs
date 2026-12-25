@@ -15,8 +15,8 @@ function assertLinuxQualifiedRun(actual, original) {
 	assert.deepEqual(actual, [
 		'set -euo pipefail',
 		'receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"',
-		'node tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --receipt "$receipt"',
-		'mode="$(node tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --validate-scope-receipt "$receipt")"',
+		'node tools/ci/release/dev-release-qualification.cjs --scope linux-e2e-suite --receipt "$receipt"',
+		'mode="$(node tools/ci/release/dev-release-qualification.cjs --scope linux-e2e-suite --validate-scope-receipt "$receipt")"',
 		'if [ "$mode" = deferred ]; then',
 		'    echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."',
 		'elif [ "$mode" = full ]; then',

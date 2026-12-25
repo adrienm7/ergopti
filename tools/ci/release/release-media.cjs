@@ -1,4 +1,4 @@
-// tools/ci/release-media.cjs
+// tools/ci/release/release-media.cjs
 
 /**
  * ==============================================================================
@@ -17,8 +17,8 @@
 'use strict';
 
 const { pathToFileURL } = require('node:url');
-const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs').manifest;
+const repoPaths = require('../../lib/repo-paths.cjs');
+const products = require('../../lib/products.cjs').manifest;
 
 /**
  * The release asset name of a medium.

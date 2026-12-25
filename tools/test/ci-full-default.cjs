@@ -16,7 +16,7 @@ const YAML = require('yaml');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const { CONDITIONS: BESIDE } = require('./lib/ci-beside-jobs.cjs');
-const macPlans = require('../ci/macos-stage-roles.cjs');
+const macPlans = require('../ci/verdicts/macos-stage-roles.cjs');
 const { projectScopedSteps } = require('./fixtures/ci-scoped-full-branches.cjs');
 const ROOT = raw.ROOT;
 const ENTRY_REL = raw.ENTRY_REL;
@@ -677,7 +677,7 @@ function validateRaw(files) {
 			requireEqual(raw.stepField(body, 'id'), 'ollama-native-build', 'native admission build id');
 			requireEqual(
 				raw.runOf(body)?.join('\n'),
-				`set -euo pipefail\nnode ${repoPaths.rel('tools.ci')}/managed-ollama-handoff.cjs receive "$RUNNER_TEMP/managed-ollama-handoff"`,
+				`set -euo pipefail\nnode ${repoPaths.rel('tools.ci')}/release/managed-ollama-handoff.cjs receive "$RUNNER_TEMP/managed-ollama-handoff"`,
 				'native admission exact command'
 			);
 			const members = raw.steps(job.body);
@@ -731,7 +731,7 @@ function validateRaw(files) {
 		{
 			name: 'Admit the authored unit lot',
 			id: 'stage-selection',
-			run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs select unit`
+			run: `node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs select unit`
 		}
 	]);
 	assert.equal(
@@ -777,7 +777,7 @@ function validateRaw(files) {
 				name: 'Admit complete successful predecessor stage',
 				id: 'stage-admission',
 				env: { MACOS_STAGE_NEEDS: '${{ toJSON(needs) }}' },
-				run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs admit ${prior} "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"`
+				run: `node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs admit ${prior} "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"`
 			}
 		]);
 		assert.equal(macJobs[id].steps.indexOf(admissions[0]), 2, `${id} admits before products`);

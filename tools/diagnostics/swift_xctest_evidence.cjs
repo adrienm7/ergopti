@@ -35,7 +35,7 @@ function pacClasses() {
 
 /** Admits only the same existing PAC scope and current source/context/expiry. */
 function pacQualification(receipt, env = process.env, now = new Date()) {
-	const q = require('../ci/dev-release-qualification.cjs');
+	const q = require('../ci/release/dev-release-qualification.cjs');
 	const mode = q.scopeDisposition(
 		receipt,
 		'macos-native-pac',
@@ -56,7 +56,7 @@ function pacQualification(receipt, env = process.env, now = new Date()) {
 }
 
 function readPacQualification(file) {
-	const q = require('../ci/dev-release-qualification.cjs');
+	const q = require('../ci/release/dev-release-qualification.cjs');
 	return pacQualification(q.parseClosedJson(fs.readFileSync(file, 'utf8')));
 }
 
@@ -67,7 +67,7 @@ function readPacQualification(file) {
  * deferred without the other.
  */
 function brewQualification(receipt, env = process.env, now = new Date()) {
-	const q = require('../ci/dev-release-qualification.cjs');
+	const q = require('../ci/release/dev-release-qualification.cjs');
 	const context = q.environmentContext(env);
 	const mode = q.scopeDisposition(receipt, 'macos-brew-archive', env.GITHUB_SHA, context, now);
 	if (mode === 'deferred' && !q.stableNativeProfile(receipt.profile_id))
@@ -100,15 +100,16 @@ function brewQualification(receipt, env = process.env, now = new Date()) {
 }
 
 function readBrewQualification(file) {
-	const q = require('../ci/dev-release-qualification.cjs');
+	const q = require('../ci/release/dev-release-qualification.cjs');
 	return brewQualification(q.parseClosedJson(fs.readFileSync(file, 'utf8')));
 }
 
 function narrowPac(admission) {
 	return (
 		admission !== null &&
-		require('../ci/dev-release-qualification.cjs').stableNativeProfile(admission.profile_id) !==
-			null
+		require('../ci/release/dev-release-qualification.cjs').stableNativeProfile(
+			admission.profile_id
+		) !== null
 	);
 }
 
@@ -154,7 +155,7 @@ function rootPattern(admission, brewAdmission = null) {
 function pacQualificationDetails(admission) {
 	rootPattern(admission);
 	if (admission === null || admission.mode !== 'deferred') return null;
-	const q = require('../ci/dev-release-qualification.cjs');
+	const q = require('../ci/release/dev-release-qualification.cjs');
 	return {
 		scope: 'macos-native-pac',
 		status: 'deferred',
@@ -564,7 +565,7 @@ function archiveAnnotation(receipt) {
 	)
 		throw new TypeError('Invalid native archive XCTest receipt.');
 	if (receipt.outcome === 'DEFERRED') {
-		const q = require('../ci/dev-release-qualification.cjs');
+		const q = require('../ci/release/dev-release-qualification.cjs');
 		const fact = receipt.qualification;
 		const policy = fact ? q.stableNativeProfile(fact.profile_id) : null;
 		const row = policy && policy.scopes['macos-brew-archive'];

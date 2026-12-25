@@ -59,8 +59,8 @@ const CORPUS = path.join(SHARED, 'tests', 'corpus', 'updater');
 // ci-release.yml and prerelease-fast.yml both run.
 const WORKFLOW = path.join(ROOT, '.github', 'actions', 'publish-release', 'action.yml');
 const BODY_STEP = 'Write release body with platform sections';
-const qualification = require('../ci/dev-release-qualification.cjs');
-const signing = require('../ci/windows-stable-signing.cjs');
+const qualification = require('../ci/release/dev-release-qualification.cjs');
+const signing = require('../ci/release/windows-stable-signing.cjs');
 const crypto = require('node:crypto');
 const MIN_VECTORS = 8;
 const EN = fillCatalogue(
@@ -267,7 +267,10 @@ function buildCiBody(
 			body += '\n## Native qualification limits\n\n' + env.ERGOPTI_NATIVE_QUALIFICATION_NOTE + '\n';
 			continue;
 		}
-		if (trimmed === 'node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null') {
+		if (
+			trimmed ===
+			'node tools/ci/release/dev-release-qualification.cjs --publication-admit >/dev/null'
+		) {
 			const notice = qualification.stablePublicationNotice(
 				env.ERGOPTI_NATIVE_QUALIFICATION_PROFILE || '',
 				qualification.environmentContext(env),
@@ -282,7 +285,9 @@ function buildCiBody(
 			continue;
 		}
 
-		if (trimmed === 'node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null') {
+		if (
+			trimmed === 'node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null'
+		) {
 			let notice = '';
 			if (signingFixture) {
 				signing.requireFreshUnsigned(env.ERGOPTI_WINDOWS_CREATE_RELEASE);

@@ -131,7 +131,8 @@ function validate(root) {
 	assert.equal(Pipeline.stepField(step, 'timeout-minutes'), '4', 'native step is bounded');
 	const command = Pipeline.stepField(step, 'run');
 	assert.match(command, /set -euo pipefail/);
-	const apt = (line) => /^sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/ubuntu_apt\.py" /.test(line);
+	const apt = (line) =>
+		/^sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" /.test(line);
 	assert.equal(
 		Pipeline.runOf(step).filter(apt).length,
 		0,

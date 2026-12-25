@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const Signing = require('../ci/windows-stable-signing.cjs');
+const Signing = require('../ci/release/windows-stable-signing.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();

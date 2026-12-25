@@ -12,7 +12,7 @@
  * The directives were typed in Ergoptia.ahk, so the exe's copyright, the
  * macOS Info.plist and the Linux packages each spelled their own notice. The
  * values now come from tools/lib/app-metadata.cjs through
- * tools/ci/windows-exe-version-info.cjs, which the CI check of the compiled
+ * tools/ci/windows/windows-exe-version-info.cjs, which the CI check of the compiled
  * exe reads too.
  *
  * USAGE:  node tools/codegen/codegen-exe-version-info.cjs
@@ -23,7 +23,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { INCLUDE, renderInclude } = require('../ci/windows-exe-version-info.cjs');
+const { INCLUDE, renderInclude } = require('../ci/windows/windows-exe-version-info.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const output = path.join(ROOT, INCLUDE);

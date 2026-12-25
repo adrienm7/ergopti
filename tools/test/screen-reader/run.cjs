@@ -523,7 +523,7 @@ async function main(args = process.argv.slice(2)) {
 		...STUDIO_PAGES.map((page) => ({ kind: 'page', ...page, url: origin + page.path })),
 		...WINDOWS.map((window) => ({ kind: 'window', id: 'window/' + window.id, window })),
 		...(siteServer
-			? require('../../ci/site-artifact.cjs').SITE_ROUTES.map((route) => ({
+			? require('../../ci/release/site-artifact.cjs').SITE_ROUTES.map((route) => ({
 					kind: 'page',
 					id: 'site' + route,
 					url: 'http://127.0.0.1:' + siteServer.address().port + route,

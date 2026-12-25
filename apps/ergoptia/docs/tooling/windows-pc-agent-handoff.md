@@ -292,7 +292,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   before section 5 can be checked the same way.
 - The macOS and Linux CI timing: the release preflight now writes the run's
   lane, job and per-step elapsed tables into its job summary
-  (`tools/ci/run-timing.cjs --step-summary`); nothing to do on the PC, but the
+  (`tools/ci/verdicts/run-timing.cjs --step-summary`); nothing to do on the PC, but the
   Windows lane's slowest steps are read there from now on.
 - Thinking off (the TODO item is closed on macOS and Linux): the generic names
   are split (`*-r1*`, `*think*`, `*reasoning*` send nothing; `*qwen3*`,

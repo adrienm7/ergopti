@@ -1,4 +1,4 @@
-// tools/ci/github-api-page.cjs
+// tools/ci/runner/github-api-page.cjs
 
 /**
  * ==============================================================================

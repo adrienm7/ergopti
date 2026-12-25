@@ -1,4 +1,4 @@
-// tools/ci/windows-test-replay.cjs
+// tools/ci/windows/windows-test-replay.cjs
 
 /** Replay a declared native AHK selection in isolated processes and reverse order. */
 'use strict';
@@ -9,8 +9,8 @@ const os = require('node:os');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { spawnSync, execFileSync } = require('node:child_process');
-const { validateAhkSuiteManifest } = require('../test/validate-ahk-suite-manifest.cjs');
-const root = path.resolve(__dirname, '../..');
+const { validateAhkSuiteManifest } = require('../../test/validate-ahk-suite-manifest.cjs');
+const root = path.resolve(__dirname, '../../..');
 const runner = path.join(root, 'apps/ergoptia/src/windows/tests/run_all.ahk');
 const demand = (condition, message) => {
 	if (!condition) throw new Error(message);

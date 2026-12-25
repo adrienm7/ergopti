@@ -53,7 +53,7 @@
 		"rename-drill": [
 			"manifest/**",
 			"{tools.maintainer}/**",
-			"{tools.ci}/rename-drill.cjs",
+			"{tools.ci}/drills/rename-drill.cjs",
 			"{github.workflows}/rename-drill.yml"
 		]
 	}

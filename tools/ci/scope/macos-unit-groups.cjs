@@ -1,10 +1,10 @@
-// tools/ci/macos-unit-groups.cjs
+// tools/ci/scope/macos-unit-groups.cjs
 'use strict';
 
 /** Names the Lua module groups of the macOS suite, each of which is one cell of the lane. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const repoPaths = require('../lib/repo-paths.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const MODULE_GROUPS = repoPaths.abs('ergoptia.macos', 'tests/support/module_groups.lua');
 let unitGroupNames;

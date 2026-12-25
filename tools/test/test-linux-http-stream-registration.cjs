@@ -116,7 +116,7 @@ function validate(root) {
 			Pipeline.step(job, 'Install prerequisites for Qualify native HTTP streaming receipts'),
 			'run'
 		),
-		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/ubuntu_apt\.py" -y --no-install-recommends curl lua-luv/
+		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" -y --no-install-recommends curl lua-luv/
 	);
 	assert.match(
 		command,

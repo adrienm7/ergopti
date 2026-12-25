@@ -1,4 +1,4 @@
-// tools/ci/windows-stable-signing.cjs
+// tools/ci/release/windows-stable-signing.cjs
 
 /**
  * ==============================================================================
@@ -27,8 +27,8 @@ const {
 	parseClosedJson,
 	environmentContext
 } = require('./dev-release-qualification.cjs');
-const { app } = require('../lib/identifiers.cjs');
-const ROOT = path.resolve(__dirname, '../..');
+const { app } = require('../../lib/identifiers.cjs');
+const ROOT = path.resolve(__dirname, '../../..');
 const POLICY_PATH = path.join(ROOT, '.github/ci/stable_windows_signing_exception.json');
 const RECEIPT = 'windows-signing-qualification.json';
 // The only channel whose releases are stable, signed or under the exception.

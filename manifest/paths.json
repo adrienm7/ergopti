@@ -1332,7 +1332,7 @@
 		"**/*.md",
 		"{github}/dependabot.yml",
 		"{video}/tsconfig.json",
-		"{tools.ci}/windows-key-combination-cohort-original-inputs.json",
+		"{tools.ci}/windows/windows-key-combination-cohort-original-inputs.json",
 		"{ergoptia.windows}/vendor/ergopti_nav_owner.manifest.json",
 		"package.json",
 		".prettierignore",

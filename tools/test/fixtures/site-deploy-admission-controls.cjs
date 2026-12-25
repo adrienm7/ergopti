@@ -2,12 +2,12 @@
 
 /** Recording API controls for exact completed-CI admission; no hosted or native actors. */
 'use strict';
-const { API_PAGE_SIZE } = require('../../ci/github-api-page.cjs');
+const { API_PAGE_SIZE } = require('../../ci/runner/github-api-page.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/products.cjs');
 
 const assert = require('node:assert/strict');
-const subject = require('../../ci/site-deploy-admission.cjs');
+const subject = require('../../ci/release/site-deploy-admission.cjs');
 const { siteLot } = require('../../dev/site/site-context.cjs');
 
 function fixture(target = 'main') {
@@ -99,7 +99,7 @@ function fixture(target = 'main') {
  * @returns {object} A validated publication plan record.
  */
 function producerPlan(selection, overrides = {}) {
-	const { create } = require('../../ci/publication-plan.cjs');
+	const { create } = require('../../ci/release/publication-plan.cjs');
 	const trigger = selection?.trigger || {};
 	const runId = /^[1-9][0-9]*$/.test(String(trigger.run_id)) ? String(trigger.run_id) : '123';
 	const sha = /^[a-f0-9]{40}$/.test(trigger.source_sha || '') ? trigger.source_sha : 'a'.repeat(40);
@@ -172,7 +172,7 @@ function reader(model) {
 }
 
 /** Executed by the existing site owner, preserving a direct scoped CLI as well. */
-async function run(owner = subject, artifact = require('../../ci/site-artifact.cjs')) {
+async function run(owner = subject, artifact = require('../../ci/release/site-artifact.cjs')) {
 	let controls = 0;
 	for (const target of ['main', 'dev']) {
 		const model = fixture(target),

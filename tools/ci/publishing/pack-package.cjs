@@ -1,4 +1,4 @@
-// tools/ci/pack-package.cjs
+// tools/ci/publishing/pack-package.cjs
 
 /**
  * ==============================================================================
@@ -46,7 +46,7 @@ const path = require('node:path');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const vm = require('node:vm');
-const repoPaths = require('../lib/repo-paths.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const execFileAsync = promisify(execFile);
 
@@ -113,7 +113,7 @@ async function git(...args) {
 /**
  * Lists the files an export map names.
  * @param {unknown} exportsMap A package.json "exports" value.
- * @returns {string[]} The targets, each starting with ./.
+ * @returns {string[]} The targets, each starting with ..
  */
 function exportTargets(exportsMap) {
 	if (typeof exportsMap === 'string') return [exportsMap];

@@ -8,7 +8,7 @@
 # inside E2E, the clean managed Ollama builds run first, in the e2e-ollama-build job
 # that the E2E job needs.
 # Lua unit and stubbed engine E2E tests run on Ubuntu. Every macOS cell names
-# its macOS version (tools/ci/macos-stage-roles.cjs HOSTS owns the runner
+# its macOS version (tools/ci/verdicts/macos-stage-roles.cjs HOSTS owns the runner
 # labels and versions, and each cell's admission refuses a runner of another
 # version): the E2E cells, the cold cell and most launch lots run on macOS 15
 # (Apple silicon macos-15, Intel macos-15-intel); the E2E launcher cell and the
@@ -119,9 +119,9 @@ jobs:
 
       - name: Admit the authored unit lot
         id: stage-selection
-        run: node tools/ci/macos-stage-roles.cjs select unit
+        run: node tools/ci/verdicts/macos-stage-roles.cjs select unit
 
-      # On a narrowed run the change impact plan (tools/ci/unit-scope.cjs) may
+      # On a narrowed run the change impact plan (tools/ci/scope/unit-scope.cjs) may
       # scope the lots: a lot holding the changed features' tests runs them
       # alone (run.lua --files), any other lot runs none and says why.
       - name: Select this lot's tests from the change impact plan
@@ -129,11 +129,11 @@ jobs:
         env:
           UNIT_SCOPE: ${{ inputs.unit_scope }}
           MACOS_UNIT_GROUP: ${{ fromJSON(steps.stage-selection.outputs.cell).scenario }}
-        run: node tools/ci/unit-scope.cjs row macos "$MACOS_UNIT_GROUP" "$RUNNER_TEMP/macos-unit-files.txt" >> "$GITHUB_OUTPUT"
+        run: node tools/ci/scope/unit-scope.cjs row macos "$MACOS_UNIT_GROUP" "$RUNNER_TEMP/macos-unit-files.txt" >> "$GITHUB_OUTPUT"
 
       - name: Install Lua 5.4 + luarocks
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 liblua5.4-dev luarocks lua-luv
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 liblua5.4-dev luarocks lua-luv
           lua5.4 -e 'local uv = require("luv"); local a = uv.hrtime(); local b = uv.hrtime(); assert(type(a) == "number" and a >= 0 and b >= a, "native Lua wall clock is mandatory")'
 
       - name: Install luafilesystem
@@ -172,8 +172,8 @@ jobs:
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-macos-stubbed-unit.json"
           mkdir -p "$(dirname "$receipt")"
-          node ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-unit --receipt "$receipt"
-          mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-unit --validate-scope-receipt "$receipt")"
+          node ../../../../tools/ci/release/dev-release-qualification.cjs --scope macos-stubbed-unit --receipt "$receipt"
+          mode="$(node ../../../../tools/ci/release/dev-release-qualification.cjs --scope macos-stubbed-unit --validate-scope-receipt "$receipt")"
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] macos-stubbed-unit: qualified=false; original command not executed."
           elif [ "$mode" = full ]; then
@@ -206,7 +206,7 @@ jobs:
         env:
           MACOS_STAGE_CELL: ${{ steps.stage-selection.outputs.cell }}
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/macos-stage-roles.cjs record unit - "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs record unit - "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: always()
         uses: actions/upload-artifact@v4
@@ -247,11 +247,11 @@ jobs:
         id: stage-admission
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/macos-stage-roles.cjs admit integration "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs admit integration "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
 
       - name: Install Lua 5.4 + luarocks
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 liblua5.4-dev luarocks lua-luv
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 liblua5.4-dev luarocks lua-luv
           lua5.4 -e 'local uv = require("luv"); local a = uv.hrtime(); local b = uv.hrtime(); assert(type(a) == "number" and a >= 0 and b >= a, "native Lua wall clock is mandatory")'
 
       - name: Install luafilesystem
@@ -275,13 +275,13 @@ jobs:
 
       - name: Resolve exact E2E stage roles
         id: stage-plan
-        run: node tools/ci/macos-stage-roles.cjs plan e2e
+        run: node tools/ci/verdicts/macos-stage-roles.cjs plan e2e
       - name: Record actual stage role outcome
         if: always()
         env:
           MACOS_STAGE_CELL: '{"role":"lua-integration","runner":"ubuntu-latest","architecture":"stubbed","timeout_minutes":20,"scenario":"integration"}'
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/macos-stage-roles.cjs record integration "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs record integration "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: always()
         uses: actions/upload-artifact@v4
@@ -299,7 +299,7 @@ jobs:
     # cell that receives a build starts after it was sealed instead of
     # polling for an artifact whose producer may still be queued behind the
     # account's five macOS runners. Its cells keep the E2E stage, receipts and
-    # visible names; tools/ci/macos-stage-roles.cjs STAGE_JOBS owns the split.
+    # visible names; tools/ci/verdicts/macos-stage-roles.cjs STAGE_JOBS owns the split.
     # It reads no run listing, so it keeps the workflow's read-only token.
     needs:
       - integration-hs
@@ -327,13 +327,13 @@ jobs:
         id: stage-admission
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
       # Retained original role: managed-ollama-build
       # The clean native source build of the receiving managed-ollama-native
       # cell runs here, in the job the E2E job needs, from a fresh Go cache as
       # before. It seals its exact outputs; the receiving cell, which starts
       # only after this job, admits them only for this commit, run,
-      # architecture and bridge sources (tools/ci/managed-ollama-handoff.cjs).
+      # architecture and bridge sources (tools/ci/release/managed-ollama-handoff.cjs).
       # The build itself is the shared build-managed-ollama action, which
       # prerelease-fast.yml runs too; this cell adds the admission above and
       # the seal, handoff and evidence below.
@@ -361,7 +361,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node tools/ci/managed-ollama-handoff.cjs seal "$RUNNER_TEMP/managed-ollama-handoff"
+          node tools/ci/release/managed-ollama-handoff.cjs seal "$RUNNER_TEMP/managed-ollama-handoff"
         timeout-minutes: 3
       - name: Hand the clean native source build to its receiving cell
         env:
@@ -403,7 +403,7 @@ jobs:
         env:
           MACOS_STAGE_CELL: ${{ env.MACOS_STAGE_CELL }}
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/macos-stage-roles.cjs record e2e "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs record e2e "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: always()
         uses: actions/upload-artifact@v4
@@ -450,13 +450,13 @@ jobs:
         id: stage-admission
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
       # Retained original role: e2e-hs
 
       - name: Install the E2E interpreter
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'e2e-hs' }}
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-filesystem
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-filesystem
 
       # Hammerspoon virtual-keyboard harness (stubbed, NOT real macOS/HS).
       # This step runs on ubuntu-latest against the same in-memory
@@ -480,8 +480,8 @@ jobs:
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-macos-stubbed-e2e.json"
           mkdir -p "$(dirname "$receipt")"
-          node ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-e2e --receipt "$receipt"
-          mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-e2e --validate-scope-receipt "$receipt")"
+          node ../../../../tools/ci/release/dev-release-qualification.cjs --scope macos-stubbed-e2e --receipt "$receipt"
+          mode="$(node ../../../../tools/ci/release/dev-release-qualification.cjs --scope macos-stubbed-e2e --validate-scope-receipt "$receipt")"
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] macos-stubbed-e2e: qualified=false; original command not executed."
           elif [ "$mode" = full ]; then
@@ -720,7 +720,7 @@ jobs:
         run: |
           set -euo pipefail
           # The Sparkle clone failed once on a hosted runner; only the resolve is retried (bounded).
-          bash tools/ci/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$ERGOPTI_OLLAMA_BUILD_ROOT/swift"
+          bash tools/ci/runner/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$ERGOPTI_OLLAMA_BUILD_ROOT/swift"
           swift build -c release --product ErgoptiPlus --package-path apps/ergoptia/src/macos/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" 2>&1 | tee "$RUNNER_TEMP/managed-ollama-launcher-build.log"
           launcher_bin="$(swift build -c release --show-bin-path --package-path apps/ergoptia/src/macos/launcher --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift")"
@@ -1268,9 +1268,9 @@ jobs:
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-macos-native-pac-${{ env.MACOS_STAGE_ARCHITECTURE }}.json"
           mkdir -p "$(dirname "$receipt")"
-          node tools/ci/dev-release-qualification.cjs --scope macos-native-pac --receipt "$receipt"
-          mode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-pac --validate-scope-receipt "$receipt")"
-          profile="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-pac --validate-scope-receipt-profile "$receipt")"
+          node tools/ci/release/dev-release-qualification.cjs --scope macos-native-pac --receipt "$receipt"
+          mode="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-pac --validate-scope-receipt "$receipt")"
+          profile="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-pac --validate-scope-receipt-profile "$receipt")"
           native_pac_skip_args=()
           pac_evidence_args=()
           if [ "$mode" = deferred ]; then
@@ -1338,9 +1338,9 @@ jobs:
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-macos-native-http-${{ env.MACOS_STAGE_ARCHITECTURE }}.json"
           mkdir -p "$(dirname "$receipt")"
-          node tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"
-          mode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"
-          profile="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt-profile "$receipt")"
+          node tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"
+          mode="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"
+          profile="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt-profile "$receipt")"
           if [ "$mode" = deferred ] && [ "$profile" = stable-v1-20261009-macos-native-deferred ]; then
               echo "[DEFERRED] macos-native-http: legacy cohort not executed; qualified=false."
               exit 0
@@ -1364,7 +1364,7 @@ jobs:
               "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only 2>&1 | tee "$clock_root/public-native.log"
               public_status=("${PIPESTATUS[@]}")
               set -e
-              node tools/ci/native_http_clock_evidence.cjs begin "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/source-before.json" || clock_status=1
+              node tools/ci/verdicts/native_http_clock_evidence.cjs begin "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/source-before.json" || clock_status=1
               set +e
               ERGOPTI_NATIVE_CLOCK_EVIDENCE="$clock_root/payload" "$ERGOPTI_NATIVE_HTTP_PYTHON" -I -B -X "pycache_prefix=$clock_root/private-cache" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py 2>&1 | tee "$clock_root/independent-client.log"
               client_status=("${PIPESTATUS[@]}")
@@ -1373,7 +1373,7 @@ jobs:
                   if [ "$code" -ne 0 ]; then status=1; fi
               done
               node -e '    const fs = require('"'"'node:fs'"'"');'$'\n''    const args = process.argv.slice(2);'$'\n''    if (args.length !== 7 || args.slice(1).some(value => !/^(?:0|[1-9][0-9]{0,2})$/.test(value) || Number(value) > 255)) process.exit(1);'$'\n''    fs.writeFileSync(args[0], JSON.stringify({schema:1, owned_process:{command:Number(args[1]),capture:Number(args[2])},public_native:{command:Number(args[3]),capture:Number(args[4])},independent_client:{command:Number(args[5]),capture:Number(args[6])}}) + '"'"'\n'"'"', {flag:'"'"'wx'"'"',mode:0o600});'$'\n' - "$clock_root/native-statuses.json" "${owned_status[@]}" "${public_status[@]}" "${client_status[@]}" || clock_status=1
-              node tools/ci/native_http_clock_evidence.cjs judge "$clock_root/source-before.json" "$clock_root/payload" "$clock_root/native-statuses.json" "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/clock-verdict.json" || clock_status=1
+              node tools/ci/verdicts/native_http_clock_evidence.cjs judge "$clock_root/source-before.json" "$clock_root/payload" "$clock_root/native-statuses.json" "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/clock-verdict.json" || clock_status=1
               if [ "$clock_status" -ne 0 ]; then status=1; fi
               exit "$status"
           else
@@ -1428,7 +1428,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node tools/ci/managed-ollama-handoff.cjs receive "$RUNNER_TEMP/managed-ollama-handoff"
+          node tools/ci/release/managed-ollama-handoff.cjs receive "$RUNNER_TEMP/managed-ollama-handoff"
         timeout-minutes: 50
       - name: Receive actual native model create, pull, inference and retirement
         env:
@@ -1444,8 +1444,8 @@ jobs:
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-macos-native-model-receiving-${{ env.MACOS_STAGE_ARCHITECTURE }}.json"
-          node tools/ci/dev-release-qualification.cjs --scope macos-native-model-receiving --receipt "$receipt"
-          mode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-model-receiving --validate-scope-receipt "$receipt")"
+          node tools/ci/release/dev-release-qualification.cjs --scope macos-native-model-receiving --receipt "$receipt"
+          mode="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-model-receiving --validate-scope-receipt "$receipt")"
           if [ "$mode" = deferred ]; then
               echo '[DEFERRED] macos-native-model-receiving: qualified=false; producer/catalogue/assets still mandatory.'
           elif [ "$mode" = full ]; then
@@ -1644,7 +1644,7 @@ jobs:
           ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_ARCHITECTURE == 'arm64' && github.event_name != 'pull_request' && success()) }}
         id: reusable-inputs
-        run: node tools/ci/managed-ollama-reuse.cjs qualified-name
+        run: node tools/ci/release/managed-ollama-reuse.cjs qualified-name
       - name: Keep the qualified Apple silicon inputs for later runs
         env:
           GOTOOLCHAIN: 'local'
@@ -1918,7 +1918,7 @@ jobs:
       - name: Resolve SwiftPM dependencies
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
         shell: bash
-        run: bash tools/ci/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
+        run: bash tools/ci/runner/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
 
       - name: Lint remap guardian LaunchAgent
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
@@ -1931,7 +1931,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/dev-release-qualification"
-          node tools/ci/dev-release-qualification.cjs \
+          node tools/ci/release/dev-release-qualification.cjs \
             --scope macos-brew-archive --github-env "$GITHUB_ENV" \
             --receipt "$RUNNER_TEMP/dev-release-qualification/macos-brew-archive.json"
           cp "$RUNNER_TEMP/dev-release-qualification/macos-brew-archive.json" "$RUNNER_TEMP/stable-macos-brew-archive.json"
@@ -1980,8 +1980,8 @@ jobs:
           "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1
           receipt="$RUNNER_TEMP/stable-macos-native-http-package.json"
           mkdir -p "$(dirname "$receipt")"
-          node tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"
-          mode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"
+          node tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"
+          mode="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."
           elif [ "$mode" = full ]; then
@@ -2034,11 +2034,11 @@ jobs:
           export ERGOPTI_TIS_EVIDENCE_SESSION="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
           pac_receipt="$RUNNER_TEMP/swift-launcher-evidence/native-pac-package-qualification.json"
           brew_receipt="$RUNNER_TEMP/dev-release-qualification/macos-brew-archive.json"
-          node tools/ci/dev-release-qualification.cjs --scope macos-native-pac --receipt "$pac_receipt"
-          mode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-pac --validate-scope-receipt "$pac_receipt")"
-          profile="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-pac --validate-scope-receipt-profile "$pac_receipt")"
-          brew_mode="$(node tools/ci/dev-release-qualification.cjs --scope macos-brew-archive --validate-scope-receipt "$brew_receipt")"
-          brew_profile="$(node tools/ci/dev-release-qualification.cjs --scope macos-brew-archive --validate-scope-receipt-profile "$brew_receipt")"
+          node tools/ci/release/dev-release-qualification.cjs --scope macos-native-pac --receipt "$pac_receipt"
+          mode="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-pac --validate-scope-receipt "$pac_receipt")"
+          profile="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-pac --validate-scope-receipt-profile "$pac_receipt")"
+          brew_mode="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-brew-archive --validate-scope-receipt "$brew_receipt")"
+          brew_profile="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-brew-archive --validate-scope-receipt-profile "$brew_receipt")"
           pac_skip_args=()
           brew_evidence_args=()
           swift_root_suite="All tests"
@@ -2238,12 +2238,12 @@ jobs:
           set -euo pipefail
           python3 -m unittest discover -s tools/diagnostics/apple_shortcuts_probe -p test_probe.py -v
           node tools/diagnostics/apple_shortcuts_probe/test_probe.cjs
-          node tools/ci/dev-release-qualification.cjs \
+          node tools/ci/release/dev-release-qualification.cjs \
             --scope macos-shortcuts-discovery --github-env "$GITHUB_ENV" \
             --receipt "$RUNNER_TEMP/dev-release-qualification/macos-shortcuts-discovery.json"
           shortcuts_mode="$(node - "$RUNNER_TEMP/dev-release-qualification/macos-shortcuts-discovery.json" <<'NODE'
           const fs = require('node:fs');
-          const policy = require('./tools/ci/dev-release-qualification.cjs');
+          const policy = require('./tools/ci/release/dev-release-qualification.cjs');
           const receipt = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           if (receipt.schema !== 1 || receipt.scope !== 'macos-shortcuts-discovery' ||
               receipt.source_sha !== process.env.GITHUB_SHA || receipt.qualified !== false ||
@@ -2359,7 +2359,7 @@ jobs:
         env:
           MACOS_STAGE_CELL: ${{ env.MACOS_STAGE_CELL }}
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/macos-stage-roles.cjs record e2e "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs record e2e "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: always()
         uses: actions/upload-artifact@v4
@@ -2414,7 +2414,7 @@ jobs:
         id: stage-admission
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/macos-stage-roles.cjs admit build "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs admit build "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
       # A depth-1 clone: the build reads tracked files and HEAD, never history.
       - uses: actions/checkout@v4
         if: ${{ steps.stage-admission.outcome == 'success' }}
@@ -2451,7 +2451,7 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node tools/ci/managed-ollama-reuse.cjs await-qualified
+        run: node tools/ci/release/managed-ollama-reuse.cjs await-qualified
         timeout-minutes: 40
       - name: Receive both source-qualified native producer inputs
         if: ${{ steps.stage-admission.outcome == 'success' && steps.qualified-inputs.outputs.pattern != '' }}
@@ -2490,13 +2490,13 @@ jobs:
         id: stage-plan
         env:
           MACOS_LAUNCH_SCENARIOS: ${{ steps.profile.outputs.scenarios }}
-        run: node tools/ci/macos-stage-roles.cjs plan testbuild
+        run: node tools/ci/verdicts/macos-stage-roles.cjs plan testbuild
       - name: Record actual stage role outcome
         if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         env:
           MACOS_STAGE_CELL: '{"role":"package-macos","runner":"macos-26-intel","architecture":"host_amd64","timeout_minutes":45,"scenario":""}'
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/macos-stage-roles.cjs record build "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs record build "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         uses: actions/upload-artifact@v4
@@ -2536,7 +2536,7 @@ jobs:
         id: stage-admission
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/macos-stage-roles.cjs admit testbuild "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs admit testbuild "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
       # Retained original role: launch
       - uses: actions/checkout@v4
         env:
@@ -2653,12 +2653,12 @@ jobs:
             lipo -archs /Applications/Ergoptia.app/Contents/MacOS/Ergoptia
             lipo /Applications/Ergoptia.app/Contents/MacOS/Ergoptia -verify_arch arm64 x86_64
             echo "runner machine: $(uname -m)"
-            node tools/ci/dev-release-qualification.cjs --scope macos-launch-appleevents \
+            node tools/ci/release/dev-release-qualification.cjs --scope macos-launch-appleevents \
                 --scenario "$scenario" --runner "$MATRIX_RUNNER" \
                 --receipt "$receipt"
             node - "$receipt" "$scenario" "$MATRIX_RUNNER" <<'NODE'
           const fs = require('node:fs');
-          const policy = require('./tools/ci/dev-release-qualification.cjs');
+          const policy = require('./tools/ci/release/dev-release-qualification.cjs');
           const scenario = process.argv[3], runner = process.argv[4];
           const receipt = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           policy.validateLaunchQualificationReceipt(receipt, scenario, runner, process.env.GITHUB_SHA, policy.environmentContext());
@@ -2996,7 +2996,7 @@ jobs:
         env:
           MACOS_STAGE_CELL: ${{ env.MACOS_STAGE_CELL }}
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/macos-stage-roles.cjs record testbuild "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs record testbuild "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         uses: actions/upload-artifact@v4
@@ -3109,7 +3109,7 @@ jobs:
         id: stage-verdict
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/macos-stage-roles.cjs verdict "$RUNNER_TEMP/macos-stage-inputs"
+        run: node tools/ci/verdicts/macos-stage-roles.cjs verdict "$RUNNER_TEMP/macos-stage-inputs"
       - name: Download launch evidence
         uses: actions/download-artifact@v4
         with:
@@ -3184,7 +3184,7 @@ jobs:
         id: judge
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node tools/ci/macos-apple-verdict.cjs "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/launch-evidence"
+        run: node tools/ci/verdicts/macos-apple-verdict.cjs "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/launch-evidence"
 
       # The launcher cell of macOS 26 decided each deferral where its tests ran; this
       # admits exactly its two receipts for this source and republishes them,
@@ -3205,7 +3205,7 @@ jobs:
           received="$RUNNER_TEMP/native-qualification"
           test "$(find "$received" -type f | sort)" = "$(printf '%s\n' "$received/stable-macos-brew-archive.json" "$received/stable-macos-shortcuts-discovery.json")"
           for scope in macos-brew-archive macos-shortcuts-discovery; do
-              mode="$(node tools/ci/dev-release-qualification.cjs --scope "$scope" --validate-scope-receipt "$received/stable-$scope.json")"
+              mode="$(node tools/ci/release/dev-release-qualification.cjs --scope "$scope" --validate-scope-receipt "$received/stable-$scope.json")"
               echo "$scope: $mode"
           done
 
@@ -3264,4 +3264,4 @@ jobs:
       - name: Require the Unit stage the plan decided
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/unit-verdict.cjs macos publication-plan/ci-publication-plan.json
+        run: node tools/ci/verdicts/unit-verdict.cjs macos publication-plan/ci-publication-plan.json

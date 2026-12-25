@@ -1,4 +1,4 @@
-// tools/ci/dev-release-qualification.cjs
+// tools/ci/release/dev-release-qualification.cjs
 'use strict';
 
 const fs = require('node:fs');
@@ -11,8 +11,8 @@ const path = require('node:path');
  * @returns {string} The releases URL, without a trailing slash.
  */
 function releasesUrl() {
-	const { hosts } = require('../lib/identifiers.cjs');
-	const { shared } = require('../lib/paths.cjs');
+	const { hosts } = require('../../lib/identifiers.cjs');
+	const { shared } = require('../../lib/paths.cjs');
 	const { github } = JSON.parse(
 		fs.readFileSync(shared('updater', 'data', 'defaults.json'), 'utf8')
 	);
@@ -20,15 +20,15 @@ function releasesUrl() {
 }
 const POLICY_PATH = path.resolve(
 	__dirname,
-	'../../.github/ci/dev_release_qualification_exceptions.json'
+	'../../../.github/ci/dev_release_qualification_exceptions.json'
 );
 const STABLE_POLICY_PATH = path.resolve(
 	__dirname,
-	'../../.github/ci/stable_release_qualification_exception.json'
+	'../../../.github/ci/stable_release_qualification_exception.json'
 );
 const STABLE_V102_POLICY_PATH = path.resolve(
 	__dirname,
-	'../../.github/ci/stable_v102_macos_native_qualification_exception.json'
+	'../../../.github/ci/stable_v102_macos_native_qualification_exception.json'
 );
 const STABLE_V102_PROFILE_ID = 'stable-v1-0-2-20261017-six-macos-native-scopes';
 const STABLE_V102_SCOPE_IDS = Object.freeze([
@@ -42,7 +42,7 @@ const STABLE_V102_SCOPE_IDS = Object.freeze([
 ]);
 const STABLE_V103_POLICY_PATH = path.resolve(
 	__dirname,
-	'../../.github/ci/stable_v103_macos_native_qualification_exception.json'
+	'../../../.github/ci/stable_v103_macos_native_qualification_exception.json'
 );
 const STABLE_V103_PROFILE_ID = 'stable-v1-0-3-20261018-macos-native-scopes';
 // The 2026-10-18 decision lets v1.0.3 defer the same seven scopes as v1.0.2.
@@ -182,7 +182,7 @@ const SCOPE_IDS = Object.freeze([
  * The closed AppleEvent launch matrix every policy defers: the two scenarios
  * whose consent boundary hosted runners cannot answer, on the two macOS 15
  * runners. Any other scenario records a full receipt on whatever launch runner
- * the test-build plan gives it (tools/ci/macos-stage-roles.cjs).
+ * the test-build plan gives it (tools/ci/verdicts/macos-stage-roles.cjs).
  */
 const LAUNCH_QUALIFICATION_MATRIX = Object.freeze({
 	scenarios: Object.freeze(['clean', 'karabiner_config']),
@@ -640,7 +640,7 @@ function launchQualificationReceipt(profile, scenario, runner, details) {
 	// lazily: the stage roles read this module's closed JSON parser at load.
 	const runners = row.scenarios.includes(scenario)
 		? row.runners
-		: require('./macos-stage-roles.cjs').launchRunners();
+		: require('../verdicts/macos-stage-roles.cjs').launchRunners();
 	if (
 		typeof scenario !== 'string' ||
 		!scenario ||
@@ -910,7 +910,7 @@ function main(argv) {
 		);
 		if (notice)
 			admitCommandReceipts(
-				path.resolve(__dirname, '../../release-assets'),
+				path.resolve(__dirname, '../../../release-assets'),
 				environmentContext(),
 				process.env.GITHUB_SHA
 			);

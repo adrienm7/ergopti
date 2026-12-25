@@ -55,7 +55,7 @@ vm.runInNewContext(
 	{
 		require: (name) => {
 			if (name === 'node:child_process') return { spawn: forbidChild, execFileSync: forbidChild };
-			if (name === '../test/validate-ahk-suite-manifest.cjs') return validatorModule.exports;
+			if (name.endsWith('/test/validate-ahk-suite-manifest.cjs')) return validatorModule.exports;
 			if (name === './windows-key-combination-cohort-inputs.json') return JSON.parse(inputBytes);
 			assert.ok(
 				['node:fs', 'node:path', 'node:crypto'].includes(name),

@@ -1,4 +1,4 @@
-// tools/ci/macos-stage-roles.cjs
+// tools/ci/verdicts/macos-stage-roles.cjs
 'use strict';
 
 /** Keeps the six visible Mac stages complete through exact source-bound stage receipts. */
@@ -6,9 +6,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { parseClosedJson, LAUNCH_QUALIFICATION_MATRIX } = require('./dev-release-qualification.cjs');
-const { INTEGRATION_GROUP, unitGroups } = require('./macos-unit-groups.cjs');
-const { readBounded } = require('./bounded-image.cjs');
+const {
+	parseClosedJson,
+	LAUNCH_QUALIFICATION_MATRIX
+} = require('../release/dev-release-qualification.cjs');
+const { INTEGRATION_GROUP, unitGroups } = require('../scope/macos-unit-groups.cjs');
+const { readBounded } = require('../runner/bounded-image.cjs');
 const MAX_RECEIPT_BYTES = 65536;
 const STAGES = ['unit', 'integration', 'e2e', 'build', 'testbuild'];
 /**
@@ -176,7 +179,7 @@ function plan(stage, context) {
 	// Each managed-ollama-build cell runs the clean native source build of the
 	// managed-ollama-native cell of its architecture in the e2e-ollama-build job,
 	// which the E2E job needs (STAGE_JOBS); the sealed bytes travel through
-	// tools/ci/managed-ollama-handoff.cjs.
+	// tools/ci/release/managed-ollama-handoff.cjs.
 	// The Intel managed-ollama-native role runs as two cells: its XCTest cohorts
 	// ("xctest") beside the runtime receiving ("runtime"). Apple silicon keeps
 	// one cell that runs both.

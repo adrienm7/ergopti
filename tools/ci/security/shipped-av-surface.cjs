@@ -1,4 +1,4 @@
-// tools/ci/shipped-av-surface.cjs
+// tools/ci/security/shipped-av-surface.cjs
 
 /**
  * ==============================================================================
@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Scans every file the Windows bundle, the macOS app and the Linux packages
  * ship, and every tracked text file of the repository for an encoded
- * executable, against tools/ci/shipped-av-surface.json: the patterns
+ * executable, against tools/ci/security/shipped-av-surface.json: the patterns
  * antivirus heuristics read as a dropper or a loader (an executable encoded
  * in text, PowerShell download-and-run, encoded commands, runtime C#
  * compilation, hidden PowerShell windows, script-host objects, eval of
@@ -26,7 +26,7 @@
  * 3. Born from a field report: a user's scanner quarantined the extracted
  *    Windows bundle because a generated JavaScript file carried the layout
  *    installer as base64 (GT:JS.ScareCrow.3). Ergoptia.exe's own resource
- *    surface stays with tools/ci/windows-exe-av-surface.cjs.
+ *    surface stays with tools/ci/security/windows-exe-av-surface.cjs.
  * ==============================================================================
  */
 
@@ -35,9 +35,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
-const repoPaths = require('../lib/repo-paths.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = path.resolve(__dirname, '..', '..', '..');
 const POLICY_PATH = path.join(__dirname, 'shipped-av-surface.json');
 
 // Executable magic numbers: PE (MZ), ELF, Mach-O 32/64 in both byte orders, and

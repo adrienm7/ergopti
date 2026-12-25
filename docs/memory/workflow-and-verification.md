@@ -429,7 +429,7 @@ count results from the execution manifest, not the console. Manual `ci.yml`
 dispatches choose `os_lanes` (all, one OS or a pair), run under a per-run
 concurrency group, and never run Release / Publish, which stays push-only.
 A dev push that publishes nothing, or a pull request, runs only the native
-lanes its changed files affect (`tools/ci/change-impact.cjs`, the one owner of
+lanes its changed files affect (`tools/ci/scope/change-impact.cjs`, the one owner of
 the rule; verify-change prints the same plan in the pre-push hook). A dev push
 counts the changes of each part of the run (a Unit row, a lane's stages after
 Unit, a Common lot, the site chain) from the newest dev run that proved that
@@ -574,7 +574,7 @@ cold-receiving cell of the plan (`receivesColdBootstrap`), so two, from
 macos-15 and macos-latest. Action:
 count macOS jobs per stage against the five-runner budget before splitting a
 cell, and keep the receipt chain one link per stage (`PREDECESSORS` in
-`tools/ci/macos-stage-roles.cjs`); the chain refuses a missing stage. The
+`tools/ci/verdicts/macos-stage-roles.cjs`); the chain refuses a missing stage. The
 managed Ollama build and its qualification belong to macOS E2E on purpose;
 Build downloads the `managed-ollama-inputs-*` it packages and republishes the
 archives as `assets-managed-ollama-<architecture>`, so every published
@@ -583,7 +583,7 @@ application at Install and launch on purpose.
 
 ### project-ci-run-timing-and-rerun-facts
 
-`node tools/ci/run-timing.cjs <run-id>` ranks a finished run's lanes, jobs
+`node tools/ci/verdicts/run-timing.cjs <run-id>` ranks a finished run's lanes, jobs
 (with queue time) and steps; the report reporter prints the ten slowest AHK and
 Lua tests. The account runs at most 20 jobs at once across every workflow,
 5 on macOS (measured 2026-12-14, [CI timing](../tooling/ci-timing.md)): split a

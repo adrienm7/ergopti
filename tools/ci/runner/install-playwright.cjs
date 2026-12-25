@@ -1,10 +1,10 @@
-// tools/ci/install-playwright.cjs
+// tools/ci/runner/install-playwright.cjs
 /** Keeps Playwright's pinned native catalogue behind the signed Ubuntu owner. */
 'use strict';
 
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const root = path.resolve(__dirname, '../..');
+const root = path.resolve(__dirname, '../../..');
 
 /** Refuses either installed SDK owner when its exact lock binding is missing. */
 function pinnedVersion(actual, expected) {
@@ -49,7 +49,7 @@ function status(result) {
 // The browser download from Playwright's CDN gets bounded attempts of its own:
 // one stalled transfer must not hold the step until its timeout, and a rerun
 // skips the browsers an earlier attempt completed. The native packages before
-// it retry inside tools/ci/ubuntu_apt.py, which resumes their archives.
+// it retry inside tools/ci/runner/ubuntu_apt.py, which resumes their archives.
 const BROWSER_ATTEMPTS = 3;
 const BROWSER_ATTEMPT_TIMEOUT_MS = 10 * 60 * 1000;
 const BROWSER_BACKOFF_MS = [15 * 1000, 30 * 1000];
@@ -91,7 +91,7 @@ function prepare(browsers, ports) {
 	const acquired = status(
 		ports.execute('sudo', [
 			'python3',
-			path.join(root, 'tools/ci/ubuntu_apt.py'),
+			path.join(root, 'tools/ci/runner/ubuntu_apt.py'),
 			'-y',
 			'--no-install-recommends',
 			...packages
@@ -109,7 +109,7 @@ function main(browsers) {
 	const installed = require(path.join(core, 'package.json'));
 	const cliRoot = path.dirname(require.resolve('playwright/package.json'));
 	const cliPackage = require(path.join(cliRoot, 'package.json'));
-	const pinned = require('../../package-lock.json').packages;
+	const pinned = require('../../../package-lock.json').packages;
 	pinnedVersion(installed.version, pinned['node_modules/playwright-core'].version);
 	pinnedVersion(cliPackage.version, pinned['node_modules/playwright'].version);
 	const host = require(path.join(core, 'lib/server/utils/hostPlatform.js'));

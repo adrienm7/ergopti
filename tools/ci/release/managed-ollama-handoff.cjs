@@ -1,4 +1,4 @@
-// tools/ci/managed-ollama-handoff.cjs
+// tools/ci/release/managed-ollama-handoff.cjs
 'use strict';
 
 /**
@@ -29,12 +29,12 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
-const { API_PAGE_SIZE } = require('./github-api-page.cjs');
+const { API_PAGE_SIZE } = require('../runner/github-api-page.cjs');
 const path = require('node:path');
-const repoPaths = require('../lib/repo-paths.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = path.resolve(__dirname, '..', '..', '..');
 const CONTRACT = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
 const CATALOGUE = 'managed_ollama_release.json';
 const OFFICIAL_RECEIPT = 'official-input-receipt.json';
@@ -42,7 +42,7 @@ const PRODUCER_LOG = 'managed-ollama-producer-build.log';
 const MANIFEST = 'handoff.json';
 const LABELS = Object.freeze({ arm64: 'Apple silicon', amd64: 'Intel' });
 // The visible cell names, macOS version included, come from the stage plan owner.
-const { roleLot } = require('./macos-stage-roles.cjs');
+const { roleLot } = require('../verdicts/macos-stage-roles.cjs');
 // In an artifact name, the pattern that downloads both architectures.
 const EVERY_ARCHITECTURE = '*';
 const POLL_MILLISECONDS = 15000;
@@ -437,7 +437,7 @@ function selectQualified(jobs, artifacts, context, architectures = Object.keys(L
 
 // One 502 on the run's job listing failed the macOS build: the shared reader
 // repeats a server error or a dropped connection with a bounded backoff.
-const api = (route) => require('./github-api-read.cjs').fetchGitHubApi(route);
+const api = (route) => require('../runner/github-api-read.cjs').fetchGitHubApi(route);
 
 /**
  * Lists every record of one run listing, one page of API_PAGE_SIZE at a time.

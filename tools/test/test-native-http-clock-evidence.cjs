@@ -19,7 +19,7 @@ const os = require('node:os');
 const crypto = require('node:crypto');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const childProcess = require('node:child_process');
-const evidence = require('../ci/native_http_clock_evidence.cjs');
+const evidence = require('../ci/verdicts/native_http_clock_evidence.cjs');
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const SWIFT = [
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
@@ -451,11 +451,11 @@ function workflowDisposition(body, mode, commandStatus = 0, captureStatus = 0) {
 	fs.writeFileSync(
 		node,
 		`#!/bin/sh
-if [ "$1" = tools/ci/dev-release-qualification.cjs ]; then
+if [ "$1" = tools/ci/release/dev-release-qualification.cjs ]; then
  if [ "$4" = --validate-scope-receipt ]; then printf '%s\\n' "$CLOCK_MODEL_MODE"; fi
  exit 0
 fi
-if [ "$1" = tools/ci/native_http_clock_evidence.cjs ]; then exit 0; fi
+if [ "$1" = tools/ci/verdicts/native_http_clock_evidence.cjs ]; then exit 0; fi
 exec ${shellQuote(process.execPath)} "$@"
 `,
 		{ mode: 0o700 }

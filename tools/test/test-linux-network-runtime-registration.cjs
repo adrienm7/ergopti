@@ -357,7 +357,7 @@ function validateRuntimeCI(workflow, coverage) {
 	assert.ok(install.includes('elif [ "$mode" = full ]; then'));
 	assert.ok(
 		install.includes(
-			'sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas'
+			'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas'
 		)
 	);
 	assert.ok(
@@ -427,8 +427,8 @@ for (const [before, after] of [
 	['- name: ' + NATIVE_STEP, '- name: omitted native runtime'],
 	['npm run test:linux:network-runtime | tee', 'npm run test:linux-network-runtime | tee'],
 	[
-		'elif [ "$mode" = full ]; then\n          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas',
-		'elif false; then\n          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas'
+		'elif [ "$mode" = full ]; then\n          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas',
+		'elif false; then\n          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas'
 	],
 	[COUNT_LINE, 'network_runtime_assertions=4'],
 	[COUNT_LINE, COUNT_LINE + '\n          ' + COUNT_LINE],

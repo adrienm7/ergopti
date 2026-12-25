@@ -1038,7 +1038,7 @@ console.log(
 // The duplicate PAC family uses its existing scope; every other XCTest receipt stays mandatory.
 {
 	const evidence = require('../diagnostics/swift_xctest_evidence.cjs');
-	const qualification = require('../ci/dev-release-qualification.cjs');
+	const qualification = require('../ci/release/dev-release-qualification.cjs');
 	const configuration = JSON.parse(fs.readFileSync(qualification.STABLE_POLICY_PATH, 'utf8'));
 	const now = new Date(Date.parse(configuration.expires_at) - 60000);
 	const sourceSha = '0123456789abcdef0123456789abcdef01234567';
@@ -1267,7 +1267,7 @@ function stableV101PackageCollectorControls(repository) {
 	const path = require('node:path');
 	const evidence = require('../diagnostics/swift_xctest_evidence.cjs');
 	const notice = require('../diagnostics/owned_program_xctest_notice.cjs');
-	const q = require('../ci/dev-release-qualification.cjs');
+	const q = require('../ci/release/dev-release-qualification.cjs');
 	const now = new Date('2026-10-10T20:00:00Z');
 	const source = '0123456789abcdef0123456789abcdef01234567';
 	const env = {
@@ -1362,7 +1362,7 @@ function stableV101PackageCollectorControls(repository) {
 	assert.equal(result.qualification.expires_at, profile.expires_at);
 	// The same admitted v1.0.2 receipt defers the named owned-runtime methods only.
 	const ownedMethods =
-		require('../ci/dev-release-qualification.cjs').STABLE_V102_OWNED_RUNTIME_METHODS;
+		require('../ci/release/dev-release-qualification.cjs').STABLE_V102_OWNED_RUNTIME_METHODS;
 	assert.equal(result.owned_runtime_qualification.qualified, false);
 	assert.equal(result.owned_runtime_qualification.scope, 'macos-owned-runtime');
 	assert.deepEqual(result.owned_runtime_qualification.methods, ownedMethods);
@@ -1520,7 +1520,7 @@ stableV101PackageCollectorControls(repository);
 function stableV103PackageCollectorControls(repository) {
 	const evidence = require('../diagnostics/swift_xctest_evidence.cjs');
 	const notice = require('../diagnostics/owned_program_xctest_notice.cjs');
-	const q = require('../ci/dev-release-qualification.cjs');
+	const q = require('../ci/release/dev-release-qualification.cjs');
 	const V103 = require('./fixtures/stable-v103-profile.cjs');
 	const now = new Date('2026-10-19T10:00:00Z');
 	const source = '0123456789abcdef0123456789abcdef01234567';

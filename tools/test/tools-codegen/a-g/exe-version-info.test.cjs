@@ -21,7 +21,7 @@ const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-exe-version-info.cjs`;
 test('writes the rendered include at its declared path, creating folders', (t) => {
 	const tree = makeTree(t, [SCRIPT]);
 	tree.write(
-		`${repoPath('{tools.ci}')}/windows-exe-version-info.cjs`,
+		`${repoPath('{tools.ci}')}/windows/windows-exe-version-info.cjs`,
 		"exports.INCLUDE = 'deep/new/version.ahk';\nexports.renderInclude = () => '\\uFEFF; é\\n';\n"
 	);
 	const run = tree.run(SCRIPT);

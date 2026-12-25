@@ -9,10 +9,10 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
-const q = require('../ci/dev-release-qualification.cjs');
+const q = require('../ci/release/dev-release-qualification.cjs');
 const { guardianRecord } = require('./fixtures/macos-guardian-receipt.cjs');
 const { recordMac, verifyMacCells } = require('./desktop-ci-evidence.cjs');
-const { appleLaunches, testbuildCells } = require('../ci/macos-stage-roles.cjs');
+const { appleLaunches, testbuildCells } = require('../ci/verdicts/macos-stage-roles.cjs');
 const policy = JSON.parse(fs.readFileSync(q.POLICY_PATH, 'utf8'));
 const scope = 'macos-launch-appleevents';
 const now = '2026-10-09T00:00:00Z';
@@ -323,7 +323,7 @@ try {
 	const receipt = q.launchQualificationReceipt(profile, 'clean', runners[0], { source_sha: sha });
 	const modelInput = path.join(owner, 'python-input.json');
 	const commandSource = fs.readFileSync(
-		path.resolve(__dirname, '../ci/dev-release-qualification.cjs'),
+		path.resolve(__dirname, '../ci/release/dev-release-qualification.cjs'),
 		'utf8'
 	);
 	const environment = {
@@ -368,7 +368,7 @@ try {
 		vm.runInNewContext(commandSource, {
 			require: modelRequire,
 			module: modelModule,
-			__dirname: path.resolve(__dirname, '../ci'),
+			__dirname: path.resolve(__dirname, '../ci/release'),
 			process: modelProcess,
 			Date: ModelDate,
 			console: { log() {}, error() {} }

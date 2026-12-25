@@ -4271,50 +4271,50 @@
 		"tools/build/write_build_stamp.sh": {
 			"app": 1
 		},
-		"tools/ci/dev-release-qualification.cjs": {
+		"tools/ci/release/dev-release-qualification.cjs": {
 			"app": 5
 		},
-		"tools/ci/download-sites.json": {
+		"tools/ci/security/download-sites.json": {
 			"app": 65,
 			"lab": 1
 		},
-		"tools/ci/native_http_clock_evidence.cjs": {
+		"tools/ci/verdicts/native_http_clock_evidence.cjs": {
 			"app": 5
 		},
-		"tools/ci/paths-env.cjs": {
+		"tools/ci/runner/paths-env.cjs": {
 			"app": 1
 		},
-		"tools/ci/prepare_windows_key_combination_cohort_inputs.py": {
+		"tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py": {
 			"app": 2
 		},
-		"tools/ci/run-windows-key-combination-cohorts.cjs": {
+		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
 			"app": 11
 		},
-		"tools/ci/shipped-av-surface.cjs": {
+		"tools/ci/security/shipped-av-surface.cjs": {
 			"app": 7
 		},
-		"tools/ci/shipped-av-surface.json": {
+		"tools/ci/security/shipped-av-surface.json": {
 			"app": 5
 		},
-		"tools/ci/site-artifact.cjs": {
+		"tools/ci/release/site-artifact.cjs": {
 			"app": 2
 		},
-		"tools/ci/windows-exe-av-sites.json": {
+		"tools/ci/security/windows-exe-av-sites.json": {
 			"app": 2
 		},
-		"tools/ci/windows-exe-av-surface.cjs": {
+		"tools/ci/security/windows-exe-av-surface.cjs": {
 			"app": 3
 		},
-		"tools/ci/windows-exe-av-surface.json": {
+		"tools/ci/security/windows-exe-av-surface.json": {
 			"app": 2
 		},
-		"tools/ci/windows-exe-version-info.cjs": {
+		"tools/ci/windows/windows-exe-version-info.cjs": {
 			"app": 4
 		},
-		"tools/ci/windows-key-combination-cohort-original-inputs.json": {
+		"tools/ci/windows/windows-key-combination-cohort-original-inputs.json": {
 			"app": 1964
 		},
-		"tools/ci/windows-test-replay.cjs": {
+		"tools/ci/windows/windows-test-replay.cjs": {
 			"app": 1
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {

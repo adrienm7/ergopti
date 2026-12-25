@@ -1,4 +1,4 @@
-// tools/ci/linux-install-matrix.cjs
+// tools/ci/scope/linux-install-matrix.cjs
 
 /** Plan human-readable Linux lots from their single authored map and mandatory coverage. */
 'use strict';
@@ -129,7 +129,7 @@ function loadPlan(root) {
 
 if (require.main === module) {
 	const args = process.argv.slice(2);
-	const plan = loadPlan(path.resolve(__dirname, '../..'));
+	const plan = loadPlan(path.resolve(__dirname, '../../..'));
 	if (args.length === 3 && args[0] === 'distro') {
 		process.stdout.write(selectDistro(plan, args[1], args[2]) + '\n');
 	} else if (args.length === 0 && process.env.GITHUB_OUTPUT) {
@@ -142,7 +142,7 @@ if (require.main === module) {
 		);
 	} else {
 		throw new Error(
-			'Usage: node tools/ci/linux-install-matrix.cjs (with GITHUB_OUTPUT and COMPLETE) | distro <distro> <image|prep>'
+			'Usage: node tools/ci/scope/linux-install-matrix.cjs (with GITHUB_OUTPUT and COMPLETE) | distro <distro> <image|prep>'
 		);
 	}
 }

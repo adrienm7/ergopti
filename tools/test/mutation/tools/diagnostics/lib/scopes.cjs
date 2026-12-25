@@ -98,7 +98,7 @@ const INPUTS = {
 		rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs'),
 		rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
 		rel('tools', 'diagnostics', 'item36_xctest_evidence.cjs'),
-		rel('tools.ci', 'dev-release-qualification.cjs')
+		rel('tools.ci', 'release/dev-release-qualification.cjs')
 	],
 	numeric: [
 		rel('github.workflows', 'ci-macos.yml'),
@@ -110,7 +110,7 @@ const INPUTS = {
 		rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs'),
 		rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
 		rel('tools', 'diagnostics', 'item36_xctest_evidence.cjs'),
-		rel('tools.ci', 'dev-release-qualification.cjs'),
+		rel('tools.ci', 'release/dev-release-qualification.cjs'),
 		rel('ergoptia.macos', 'launcher', 'Sources', `${MODULE}`, 'LoggerDatagramWorker.swift'),
 		rel('ergoptia.macos', 'launcher', 'Tests', `${MODULE}Tests`, 'LoggerDatagramNumericTests.swift')
 	],
@@ -123,7 +123,7 @@ const INPUTS = {
 		rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs'),
 		rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
 		rel('tools', 'diagnostics', 'item36_xctest_evidence.cjs'),
-		rel('tools.ci', 'dev-release-qualification.cjs'),
+		rel('tools.ci', 'release/dev-release-qualification.cjs'),
 		rel('ergoptia.macos', 'launcher', 'Sources', `${MODULE}`, 'LoggerDatagramWorker.swift'),
 		rel('ergoptia.macos', 'launcher', 'Sources', `${MODULE}`, 'OwnedLogDirectory.swift'),
 		rel('ergoptia.macos', 'launcher', 'Tests', `${MODULE}Tests`, 'LoggerDatagramWorkerTests.swift'),

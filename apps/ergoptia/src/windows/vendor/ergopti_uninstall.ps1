@@ -26,7 +26,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 # Framework assemblies are loaded by strong name: loading them through the
 # type compiler cmdlet counts toward the antivirus surface of the exe
-# (tools/ci/windows-exe-av-surface.json) although nothing is compiled.
+# (tools/ci/security/windows-exe-av-surface.json) although nothing is compiled.
 $FormsAssembly = 'System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'
 $VisualBasicAssembly = 'Microsoft.VisualBasic, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'
 
@@ -65,7 +65,7 @@ function Get-ErgoptiFileIdentity {
 	# The volume serial and file index of the open object, which no rename or
 	# replacement of a name can fake. The stock Windows 5.1 shell has no public
 	# reader; its own hard-link code calls GetFileInformationByHandle, and the
-	# bundled scripts may not declare P/Invoke (tools/ci/windows-exe-av-surface.json).
+	# bundled scripts may not declare P/Invoke (tools/ci/security/windows-exe-av-surface.json).
 	$owner = [Management.Automation.PSObject].Assembly.GetType(
 		'Microsoft.PowerShell.Commands.InternalSymbolicLinkLinkCodeMethods', $true)
 	$reader = $owner.GetMethod('GetFileInformationByHandle', [Reflection.BindingFlags]'Static,Public,NonPublic')

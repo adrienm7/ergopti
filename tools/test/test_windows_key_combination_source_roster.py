@@ -19,7 +19,7 @@ import tempfile
 import types
 
 OLD = "7e518faa752e71dce07575b61c91306bf208ff8e9931c4962aeb99eeca8c6a64"
-HELPER = "7cd387ef056f6460fd2562fe4e820ba10785bf3802b03224e455d70dda2df498"
+HELPER = "259304bc59ca3f2cab917d08cd9b4ddc7ff661f8ae72982def55ec6e88d089d2"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
 CONTROL = "7adf645a1a2b79b9358d7e793dd12ccb0b113f25d49b50ef991a37079b4a470a"
 W = "apps/ergoptia/src/windows/"
@@ -28,12 +28,12 @@ PAC = sorted(
     W + "vendor/ergopti_network_pac" + suffix for suffix in (".exe", ".json", ".LICENSE.txt")
 )
 ENROLLMENT = {
-    "tools/ci/run-windows-key-combination-cohorts.cjs",
-    "tools/ci/prepare_windows_key_combination_cohort_inputs.py",
+    "tools/ci/windows/run-windows-key-combination-cohorts.cjs",
+    "tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py",
     "tools/test/test-windows-key-combination-cohorts.cjs",
     "tools/test/test_windows_key_combination_source_roster.py",
     "tools/test/validate-ahk-suite-manifest.cjs",
-    "tools/ci/windows-key-combination-cohort-original-inputs.json",
+    "tools/ci/windows/windows-key-combination-cohort-original-inputs.json",
     "tools/test/portable-control-inputs.json",
 }
 BUILDS = {

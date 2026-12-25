@@ -1,4 +1,4 @@
-// tools/ci/package-changesets.cjs
+// tools/ci/publishing/package-changesets.cjs
 
 /**
  * ==============================================================================
@@ -29,8 +29,8 @@
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadModules } = require('../lib/modules.cjs');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { loadModules } = require('../../lib/modules.cjs');
+const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
 
 const FOLDER = '.changeset';
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;

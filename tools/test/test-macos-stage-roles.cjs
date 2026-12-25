@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const YAML = require('yaml');
-const roles = require('../ci/macos-stage-roles.cjs');
+const roles = require('../ci/verdicts/macos-stage-roles.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 let controls = 0;
@@ -791,7 +791,7 @@ check('whole lot metadata refuses a foreign profile and duplicate wire keys', ()
 			}),
 		/Complete human lot metadata map differs/
 	);
-	const { parseClosedJson } = require('../ci/dev-release-qualification.cjs');
+	const { parseClosedJson } = require('../ci/release/dev-release-qualification.cjs');
 	const entry = JSON.stringify(selectedLot) + ':' + JSON.stringify(lotPlan.metadata[selectedLot]);
 	assert.throws(
 		() =>
@@ -1080,7 +1080,7 @@ function assertLiteralUnit(source) {
 	}
 	exact('Admit the authored unit lot', {
 		id: 'stage-selection',
-		run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs select unit`
+		run: `node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs select unit`
 	});
 	exact('Record actual stage role outcome', {
 		if: 'always()',
@@ -1088,7 +1088,7 @@ function assertLiteralUnit(source) {
 			MACOS_STAGE_CELL: '${{ steps.stage-selection.outputs.cell }}',
 			MACOS_STAGE_RESULT: '${{ job.status }}'
 		},
-		run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record unit - "$RUNNER_TEMP/macos-stage-output/receipt.json"`
+		run: `node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs record unit - "$RUNNER_TEMP/macos-stage-output/receipt.json"`
 	});
 	exact('Retain exact stage role outcome', {
 		if: 'always()',
@@ -1181,7 +1181,7 @@ function assertLiteralIntegration(source) {
 	exact('Admit complete successful predecessor stage', {
 		id: 'stage-admission',
 		env: { MACOS_STAGE_NEEDS: '${{ toJSON(needs) }}' },
-		run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs admit integration "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"`
+		run: `node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs admit integration "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"`
 	});
 	exact('Run integration tests', {
 		'working-directory': `${repoPaths.rel('ergoptia.macos')}`,
@@ -1192,12 +1192,12 @@ function assertLiteralIntegration(source) {
 	});
 	exact('Resolve exact E2E stage roles', {
 		id: 'stage-plan',
-		run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs plan e2e`
+		run: `node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs plan e2e`
 	});
 	exact('Record actual stage role outcome', {
 		if: 'always()',
 		env: { MACOS_STAGE_CELL: JSON.stringify(cell), MACOS_STAGE_RESULT: '${{ job.status }}' },
-		run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record integration "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"`
+		run: `node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs record integration "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"`
 	});
 	exact('Retain exact stage role outcome', {
 		if: 'always()',
@@ -1344,7 +1344,7 @@ for (const [name, mutate] of [
 			job.steps.push({
 				name: 'Resolve exact E2E stage roles',
 				id: 'stage-plan',
-				run: `node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs plan e2e`
+				run: `node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs plan e2e`
 			});
 		}
 	],
@@ -1360,7 +1360,7 @@ for (const [name, mutate] of [
 		'wrong receipt stage',
 		(job) => {
 			job.steps.find((step) => step.name === 'Record actual stage role outcome').run =
-				`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record e2e - receipt.json`;
+				`node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs record e2e - receipt.json`;
 		}
 	],
 	[
@@ -1469,7 +1469,7 @@ for (const [name, mutate] of [
 		'a foreign E2E plan',
 		(job) => {
 			job.steps.find((step) => step.id === 'stage-plan').run =
-				`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs plan testbuild`;
+				`node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs plan testbuild`;
 		}
 	],
 	[
@@ -1491,14 +1491,14 @@ for (const [name, mutate] of [
 		'a receipt of another stage',
 		(job) => {
 			job.steps.find((step) => step.name === 'Record actual stage role outcome').run =
-				`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record unit - receipt.json`;
+				`node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs record unit - receipt.json`;
 		}
 	],
 	[
 		'admission of another stage',
 		(job) => {
 			job.steps.find((step) => step.id === 'stage-admission').run =
-				`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"`;
+				`node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"`;
 		}
 	],
 	[

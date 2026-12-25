@@ -24,7 +24,7 @@
  * 3. Deterministic: makensis gives the same bytes for the same script and
  *    release, with no timestamp; the release is pinned
  *    (installer.cjs STUB_MAKENSIS_VERSION, the one CI installs through
- *    tools/ci/ubuntu_apt.py), and any other one is refused.
+ *    tools/ci/runner/ubuntu_apt.py), and any other one is refused.
  * 4. Fail fast: no makensis, a script it refuses, or a defaults path whose
  *    file name is not the one makensis writes stops the generation.
  * ==============================================================================
@@ -99,7 +99,7 @@ function metadataSource(bytes) {
  */
 function buildFiles() {
 	if (!Installer.makensisAvailable())
-		throw new Error('makensis is required (tools/ci/ubuntu_apt.py nsis)');
+		throw new Error('makensis is required (tools/ci/runner/ubuntu_apt.py nsis)');
 	const stub = Installer.buildStub();
 	return { bytes: stub.bytes, metadata: metadataSource(stub.bytes) };
 }

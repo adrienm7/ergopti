@@ -1,4 +1,4 @@
-// tools/ci/download-sites.cjs
+// tools/ci/security/download-sites.cjs
 
 /**
  * ==============================================================================
@@ -7,7 +7,7 @@
  * Proves that nothing heavy downloads behind the user's back, on Windows,
  * macOS and Linux: every driver source that can start a download (a model, a
  * runtime, a Python, a release, an installer) is registered in
- * tools/ci/download-sites.json with the trigger that admits it (an explicit
+ * tools/ci/security/download-sites.json with the trigger that admits it (an explicit
  * menu action, a consent question, or the AI feature the user enabled) and
  * the guard that enforces that trigger in its own source; and the boot paths
  * of the three drivers keep the guards that make every AI download
@@ -36,9 +36,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { TREES_REL } = require('../lib/paths.cjs');
+const { TREES_REL } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = path.resolve(__dirname, '..', '..', '..');
 const POLICY_PATH = path.join(__dirname, 'download-sites.json');
 const SCOPE = `${TREES_REL}/`;
 const SOURCE = /\.(lua|ahk|ps1|sh|py|swift|cs)$/;
@@ -153,7 +153,7 @@ function check(policy, files, read) {
 		found[file] = counts;
 		if (!registered.has(file))
 			errors.push(
-				`${file}: unregistered download site ${JSON.stringify(counts)}; register it in tools/ci/download-sites.json with the trigger and guard that admit it`
+				`${file}: unregistered download site ${JSON.stringify(counts)}; register it in tools/ci/security/download-sites.json with the trigger and guard that admit it`
 			);
 	}
 	for (const site of policy.sites) {

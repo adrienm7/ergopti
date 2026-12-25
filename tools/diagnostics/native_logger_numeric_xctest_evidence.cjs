@@ -10,7 +10,7 @@ const { cleanTranscript, evaluate: fullEvaluate } = require('./swift_xctest_evid
 const { readBoundedRegular } = require('./native_pac_source_evidence.cjs');
 const { sourceReceipt: trackedSourceReceipt } = require('./item36_xctest_evidence.cjs');
 const { context } = require('./native_daemon_log_xctest_evidence.cjs');
-const { parseClosedJson } = require('../ci/dev-release-qualification.cjs');
+const { parseClosedJson } = require('../ci/release/dev-release-qualification.cjs');
 const CLASS = 'LoggerDatagramNumericTests';
 const METHODS = Object.freeze([
 	'testUnrepresentableEnvelopeNumbersRefuseWithoutCrashingOrConfiguring',
@@ -114,7 +114,7 @@ const INPUTS = Object.freeze([
 	'tools/diagnostics/swift_xctest_evidence.cjs',
 	'tools/diagnostics/native_pac_source_evidence.cjs',
 	'tools/diagnostics/item36_xctest_evidence.cjs',
-	'tools/ci/dev-release-qualification.cjs',
+	'tools/ci/release/dev-release-qualification.cjs',
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
 	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift'
 ]);

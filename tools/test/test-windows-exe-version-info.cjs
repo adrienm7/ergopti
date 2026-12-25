@@ -21,7 +21,7 @@ const {
 	renderInclude,
 	expectedVersionInfo,
 	asciiJson
-} = require('../ci/windows-exe-version-info.cjs');
+} = require('../ci/windows/windows-exe-version-info.cjs');
 const metadata = require('../lib/app-metadata.cjs');
 
 const root = path.resolve(__dirname, '../..');
@@ -175,7 +175,7 @@ assert.ok(yearStep.includes('node tools/lib/app-metadata.cjs build-year'));
 assert.ok(yearStep.includes('$text.Replace("__BUNDLE_BUILD_YEAR__", $year)'));
 assert.ok(yearStep.includes('[Text.UTF8Encoding]::new($true)'), 'the stamp keeps the AHK BOM');
 const step = workflow.slice(verify, sign);
-assert.ok(step.includes('node tools/ci/windows-exe-version-info.cjs --version $version'));
+assert.ok(step.includes('node tools/ci/windows/windows-exe-version-info.cjs --version $version'));
 for (const stage of [yearStep, step])
 	assert.ok(
 		!stage.includes('ERGOPTI_BUILD_COMMIT') && !stage.includes('SOURCE_DATE_EPOCH'),

@@ -47,8 +47,9 @@ function parseMap(text) {
  * The place of every file the map moves, tracked or already moved.
  * @param {{from: string, to: string}[]} rows The map.
  * @param {string[]} tracked Repository-relative tracked files.
- * @returns {{places: Map<string, string>, moves: {from: string, to: string}[]}}
- *   `places` gives old to new for the references; `moves` the files still to move.
+ * @returns {{places: Map<string, string>, moves: {from: string, to: string}[], gone: string[]}}
+ *   `places` gives old to new for the references; `moves` the files still to move;
+ *   `gone` the rows whose file is at neither place, removed since the split.
  * @throws {Error} When two files take one place, or a file sits at both places.
  */
 function planSplit(rows, tracked) {
@@ -72,17 +73,18 @@ function planSplit(rows, tracked) {
 		}
 	const owners = new Map();
 	const moves = [];
+	const gone = [];
 	for (const [from, to] of places) {
 		if (owners.has(to)) throw new Error(`${from} and ${owners.get(to)} both go to ${to}.`);
 		owners.set(to, from);
 		if (!present.has(from)) {
-			if (!present.has(to)) throw new Error(`${from}: neither it nor ${to} is tracked.`);
+			if (!present.has(to)) gone.push(from);
 			continue;
 		}
 		if (present.has(to)) throw new Error(`${from} and ${to} both exist: merge them by hand.`);
 		moves.push({ from, to });
 	}
-	return { places, moves };
+	return { places, moves, gone };
 }
 
 /**

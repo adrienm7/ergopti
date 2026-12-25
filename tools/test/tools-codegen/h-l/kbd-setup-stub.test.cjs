@@ -108,7 +108,7 @@ test('without makensis nothing is written', () => {
 	withSandbox(tree({ available: false }), (box) => {
 		const result = box.run(SCRIPT);
 		assert.notEqual(result.status, 0);
-		assert.match(result.stderr, /makensis is required \(tools\/ci\/ubuntu_apt\.py nsis\)/);
+		assert.match(result.stderr, /makensis is required \(tools\/ci\/runner\/ubuntu_apt\.py nsis\)/);
 		assert.ok(!box.exists(EXE) && !box.exists(META));
 	});
 });

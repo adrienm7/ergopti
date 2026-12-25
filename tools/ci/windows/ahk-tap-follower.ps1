@@ -1,4 +1,4 @@
-# tools/ci/ahk-tap-follower.ps1
+# tools/ci/windows/ahk-tap-follower.ps1
 
 # The TAP writer remains authoritative. Each poll owns a separate shared read;
 # decoder state alone spans polls so partial UTF-8 cannot become replacement text.

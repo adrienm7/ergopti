@@ -51,7 +51,7 @@ runs:
       # luajit of its own build container instead, see the next step.
       shell: bash
       run: |
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y luajit lua-luv curl binutils pkg-config libdeflate-tools \
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y luajit lua-luv curl binutils pkg-config libdeflate-tools \
           libglib2.0-dev glib-networking dconf-gsettings-backend \
           gsettings-desktop-schemas
 
@@ -148,7 +148,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y rpm
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y rpm
         rpmbuild --version
 
     - name: Build the .deb and the .rpm
@@ -291,7 +291,7 @@ runs:
         # flatpak could read the rest of the script as their input.
         script="$RUNNER_TEMP/install-flatpak-toolchain.sh"
         cat > "$script" << 'SCRIPT'
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y flatpak flatpak-builder libarchive-tools
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y flatpak flatpak-builder libarchive-tools
         sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 ||
             echo "::notice::no apparmor_restrict_unprivileged_userns knob here — continuing"
         flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
@@ -392,7 +392,7 @@ runs:
     # package-size-budgets.json: a package that grew past its budget fails here.
     - name: Check the package sizes
       shell: bash
-      run: node tools/ci/check-package-sizes.cjs linux
+      run: node tools/ci/publishing/check-package-sizes.cjs linux
 
     - name: Upload packages
       # The one Linux artifact of the run: the smoke jobs below install from

@@ -25,7 +25,7 @@
 ;    prefix-watcher suppression or suppressing input hook is active. A busy
 ;    tick is skipped and tried again at the next. The asynchronous key state is
 ;    not scanned: it would add a key-state polling call to the compiled script
-;    (the antivirus surface ceiling of tools/ci/windows-exe-av-surface.json).
+;    (the antivirus surface ceiling of tools/ci/security/windows-exe-av-surface.json).
 ; 3. The cadence is [adapters] keyboard_hook_reinstall_interval_ms, the one
 ;    source of both drivers' timings. A reinstall costs microseconds and the
 ;    gate keeps it off typing, so a minute bounds the outage to the user's next

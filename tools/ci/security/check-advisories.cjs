@@ -1,4 +1,4 @@
-// tools/ci/check-advisories.cjs
+// tools/ci/security/check-advisories.cjs
 
 /**
  * ==============================================================================
@@ -26,11 +26,11 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
-const identifiers = require('../lib/identifiers.cjs');
-const repoPaths = require('../lib/repo-paths.cjs');
+const identifiers = require('../../lib/identifiers.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const REGISTER = path.join(__dirname, '../data/accepted-advisories.json');
+const REGISTER = path.join(__dirname, '../../data/accepted-advisories.json');
 const OSV = 'https://api.osv.dev/v1';
 // The most queries osv.dev takes in one batch.
 const BATCH = 1000;

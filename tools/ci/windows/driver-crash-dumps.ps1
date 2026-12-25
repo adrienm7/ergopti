@@ -1,4 +1,4 @@
-# tools/ci/driver-crash-dumps.ps1
+# tools/ci/windows/driver-crash-dumps.ps1
 <#
 ==============================================================================
 MODULE: Driver Crash Dumps

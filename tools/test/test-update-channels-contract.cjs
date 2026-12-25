@@ -53,7 +53,7 @@ const LOCALES_DIR = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const WORKFLOW_PATH = path.join(ROOT, '.github', 'workflows', 'ci.yml');
 const DEV_SERIES_PATH = path.join(
 	ROOT,
-	require('../lib/repo-paths.cjs').rel('tools.ci', 'dev-release-series.sh')
+	require('../lib/repo-paths.cjs').rel('tools.ci', 'release/dev-release-series.sh')
 );
 const RELEASE_CHANNEL_TOOL = path.join(ROOT, 'tools', 'build', 'release-channel.cjs');
 // The one expression every release step reads the published channel from.

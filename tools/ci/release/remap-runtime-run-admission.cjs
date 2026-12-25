@@ -1,4 +1,4 @@
-// tools/ci/remap-runtime-run-admission.cjs
+// tools/ci/release/remap-runtime-run-admission.cjs
 
 /**
  * ==============================================================================
@@ -25,9 +25,9 @@
 
 'use strict';
 
-const { rel } = require('../lib/repo-paths.cjs');
-const { API_PAGE_SIZE } = require('./github-api-page.cjs');
-const { readGitHubApi } = require('./github-api-read.cjs');
+const { rel } = require('../../lib/repo-paths.cjs');
+const { API_PAGE_SIZE } = require('../runner/github-api-page.cjs');
+const { readGitHubApi } = require('../runner/github-api-read.cjs');
 
 const WORKFLOW = rel('github.workflows', 'remap-runtime-build.yml');
 /** The job names that must each appear once and have succeeded. */
