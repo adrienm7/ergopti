@@ -1046,6 +1046,8 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_extension_menu.ahk
 #Include unit/layouts/engine/registry/test_extension_refresh.ahk
 #Include unit/hotstrings/engine/catalogue/test_ergopti_extension_hotstrings.ahk
+#Include unit/hotstrings/engine/catalogue/test_distances_rolls.ahk
+#Include unit/hotstrings/engine/catalogue/test_registration_order.ahk
 #Include unit/hotstrings/engine/catalogue/test_extension_live.ahk
 #Include ../layouts/ui/layout_manager/init.ahk
 #Include ../layouts/ui/layout_manager/editor_window.ahk

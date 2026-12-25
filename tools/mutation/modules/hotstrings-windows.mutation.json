@@ -1,0 +1,51 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{hotstrings}/src/windows/**/*.ahk", "{ergoptia.windows}/hotstrings/ui/**/*.ahk"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/hotstrings/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/scope/test_hotstring*.ahk",
+				"{ergoptia.windows}/tests/unit/shortcuts/engine/test_wrap_selection_action.ahk",
+				"{ergoptia.windows}/tests/unit/shortcuts/adapters/test_uia_*.ahk",
+				"{ergoptia.windows}/tests/unit/platform/focus/uia/*.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/scope/test_personal_*.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/tooltip/test_caret_follow.ahk",
+				"{ergoptia.windows}/tests/unit/shortcuts/engine/test_send_input_actions.ahk",
+				"{ergoptia.windows}/tests/unit/metrics/engine/ergonomics/test_near_miss_row_privacy.ahk",
+				"{ergoptia.windows}/tests/unit/metrics/engine/ergonomics/test_synthetic_typing_row_privacy.ahk",
+				"{ergoptia.windows}/tests/unit/layouts/engine/registry/test_extension_menu.ahk",
+				"{ergoptia.windows}/tests/unit/layouts/engine/registry/test_extension_runtime.ahk",
+				"{ergoptia.windows}/tests/unit/layouts/engine/registry/test_catalogue.ahk",
+				"{ergoptia.windows}/tests/unit/menu/builder/test_language_rows.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/windows/test_manager_present_window.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/shutdown/test_quit_admission.ahk",
+				"{ergoptia.windows}/tests/unit/ai/prediction/test_bridge_apply_expansion.ahk",
+				"{ergoptia.windows}/tests/unit/ai/prediction/test_hotstring_tooltip_hold.ahk",
+				"{ergoptia.windows}/tests/unit/shortcuts/engine/test_text_case_vectors.ahk",
+				"{ergoptia.windows}/tests/unit/metrics/engine/test_fire_publication_owner.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/persistence/test_apply_config_toml.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/migration/test_common_autocorrection_migration.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_hotstrings_config_webview_only.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_personal_toml_startup_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_hcw_early_show_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_hcw_startup_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_editor_early_show_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_reading_preferences.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_personal_editors_webview_only.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/reload/test_worker_identity.ahk",
+				"{ergoptia.windows}/tests/unit/menu/test_manifest_menu_captions.ahk",
+				"{ergoptia.windows}/tests/unit/menu/test_row_order.ahk",
+				"{ergoptia.windows}/tests/unit/menu/test_helpers.ahk",
+				"{ergoptia.windows}/tests/unit/keyboard/engine/altgr/test_detection.ahk",
+				"{ergoptia.windows}/tests/unit/keyboard/engine/altgr/test_family_follows_layout.ahk",
+				"{ergoptia.windows}/tests/unit/keyboard/engine/altgr/test_kana_altgr_*.ahk",
+				"{ergoptia.windows}/tests/unit/onboarding/test_import_request.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/windows/test_hcw_palette_generated.ahk",
+				"{ergoptia.windows}/tests/unit/metrics/engine/reader/test_hotstring_usage.ahk"
+			]
+		}
+	],
+	"equivalents": []
+}
