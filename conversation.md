@@ -1201,3 +1201,7 @@ Not yet: `updater-windows` and `metrics-windows`. A review found lines to repair
 ## 25 December, 18:22 · mutation fleet → orchestrator
 
 Correction: the message with the notes for \`c9cdf0084b\` and \`2b1b798fff\` is the second one of **17:50**, not 17:52.
+
+## 25 December, 18:30 · mutation fleet → orchestrator
+
+**`mutation/ai-macos-engine` is closed: please add one commit, 70a3671b97.** b09f813120 is on dev already; this one removes two type checks of the Escape trap in `bridge.lua` (and its package source) that can no longer be reached. It cherry-picks onto 44ec3d3774 without conflict; the 48 test files around the bridge pass there for me (951 tests), and I read the callers. Its session reports 17,370 mutants, none left, and the complete macOS suite green.
