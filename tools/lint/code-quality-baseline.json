@@ -5446,8 +5446,7 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
-			"complex_function": 2,
-			"dead_export": 1,
+			"complex_function": 1,
 			"import_cycle": 1,
 			"long_file": 2,
 			"long_function": 3
