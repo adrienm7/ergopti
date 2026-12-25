@@ -159,9 +159,8 @@ CrashReport_Build(ErrorObj) {
 	}
 
 	; ── Active window context ─────────────────────────────────────────────────
-	ActiveWindowTitle   := ""
+	; The application only: a window's title can name a document or a person
 	ActiveWindowProcess := ""
-	try ActiveWindowTitle   := WinGetTitle("A")
 	try ActiveWindowProcess := WinGetProcessName("A")
 
 	; ── Stuck modifiers ───────────────────────────────────────────────────────
@@ -243,7 +242,7 @@ CrashReport_Build(ErrorObj) {
 		"commit_source",        Sys.Get("commit_source", "unknown"),
 		; ── Runtime context ──
 		"uptime_sec",           String(UptimeSec),
-		"active_title",         ActiveWindowTitle,
+		"active_title",         "",
 		"active_app",           ActiveWindowProcess,
 		"stuck_modifiers",      StuckModsStr,
 		; ── Adapter / session health ──
