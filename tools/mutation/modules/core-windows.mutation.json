@@ -1307,6 +1307,412 @@
 			"reason": "Without a sink the variable is 0, and calling a number raises inside the \"try\" of the next line."
 		},
 		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"element\", \"\\G()\" . Ws . Scalar . Ws . \"([,\\]])\")",
+			"original": "\"element\"",
+			"replacement": "\"\"",
+			"reason": "Without its pattern the try beside it gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"member\", \"\\G\" . Key . Scalar . Ws . \"([,}])\",",
+			"original": "\"member\"",
+			"replacement": "\"\"",
+			"reason": "Without its pattern the try beside it gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|\\[(?:\" . Item . \"(?:,\" . Item . \")*+|\" . Ws . \")\\])\"",
+			"original": "\"|\\[(?:\"",
+			"replacement": "\"\"",
+			"reason": "Without it the pattern does not compile, and the try around each use gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Excluded .= (Excluded == \"\" ? \"\" : \"|\") . \"\\Q\" . Key . \"\\E\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The empty alternative it adds only leaves an empty key to the exact walk."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Ws := \"[ \\t\\r\\n]*+\"",
+			"original": "\"[ \\t\\r\\n]*+\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "_JsonParseObject(&text, &pos, depth, selection := 0, WellFormed := false, Fast := 0, Lossless := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every call where that value is read gives it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "_JsonSkipValue(&text, &pos, depth, WellFormed := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every call where that value is read gives it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if !RegExMatch(text, '[\\x00-\\x1f\"\\\\\\x{2028}\\x{2029}]')",
+			"original": "'[\\x00-\\x1f\"\\\\\\x{2028}\\x{2029}]'",
+			"replacement": "\"\"",
+			"reason": "The shortcut only saves time: a text with nothing to escape goes through the escapes unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if !Sets.Has(WellFormed) {",
+			"original": "!Sets.Has(WellFormed)",
+			"replacement": "(true)",
+			"reason": "The patterns kept would be built again the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (SubStr(text, pos, 1) == \"-\")",
+			"original": "\"-\"",
+			"replacement": "\"\"",
+			"reason": "The run measured below takes the sign too."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09) {",
+			"original": "(code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09)",
+			"replacement": "(true)",
+			"reason": "The span of whitespace is empty where there is none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (found && match.Len > 0) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty match moves nothing and closes nothing, so the exact walk follows as without a match."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
+			"original": "(pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
+			"replacement": "(false)",
+			"reason": "The loop meets the same character next and refuses it with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if InStr(Key, \"\\E\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A key refused by the run alone is found by the exact walk."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if found",
+			"original": "found",
+			"replacement": "(false)",
+			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if found {",
+			"original": "found",
+			"replacement": "(false)",
+			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, \"`t\", \"\\t\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched holds no letter, so its case cannot matter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(text, \"\\\", \"\\\\\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched holds no letter, so its case cannot matter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "useRun := selective && selection.Run != \"\" && depth + 3 <= JSON_MAX_NESTING_DEPTH",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "One level below the limit the run is not tried, and the exact walk reads the members."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "wanted[key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Descendants := false",
+			"original": "Descendants := false",
+			"replacement": "",
+			"reason": "A table that no written member covers is refused before this point, so the value is always read after being set."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Descendants := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A table that no written member covers is refused before this point, so the value is always read after being set."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "HeaderSource .= \"`n\"",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Headers := [], RecordIndex := 0, HeaderSource := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A line that assigns nothing changes no answer about the headers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "KeyParts := TOML_ParseKeyPath(KeyText, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The same key was read strictly with the document."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Owners[_TOML_ConfigPathName(Parts)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Parts := TOML_ParseKeyPath(Prefix, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "PrefixParts := TOML_ParseKeyPath(ParentPrefix, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Raw := Trim(SubStr(Record, SplitPosition), \" \" . Chr(9) . Chr(13) . Chr(10))",
+			"original": "10",
+			"replacement": "11",
+			"reason": "A record is trimmed before it is cut, and a line break cannot stand between its « = » and its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Sealed[Value] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Seen[Current] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 1",
+			"original": "SpanEnd := Position + 1",
+			"replacement": "",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 2",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 2",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "TOML_ParseDocument(Source, &Records := 0, &Physical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "TOML_ParseDocumentShared(Source, &Records := 0, &Physical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "UpdateParts := TOML_ParseKeyPath(ParentUpdate.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "_TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, Canonical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array counts as records already read: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "else if !(Segment == Segments[Index])",
+			"original": "!(Segment == Segments[Index])",
+			"replacement": "(false)",
+			"reason": "The two paths were found equal over that length a few lines above."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "global _TOML_DocumentSlowSteps := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only how much the count grows is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Original[\"found\"] || !(Original[\"value\"] is Array)",
+			"original": "!Original[\"found\"] || !(Original[\"value\"] is Array)",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Original[\"found\"] || Original[\"blocked\"] || Desired[\"blocked\"]",
+			"original": "!Original[\"found\"] || Original[\"blocked\"] || Desired[\"blocked\"]",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !TOML_SameValue(TOML_ParseDocument(Candidate), Expected)",
+			"original": "!TOML_SameValue(TOML_ParseDocument(Candidate), Expected)",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Content != \"\" && Separator != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A record of the user stands there before any new section, and adding an empty text adds nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if HeaderSource != \"\" && !TOML_EndsWithLineBreak(HeaderSource)",
+			"original": "!=",
+			"replacement": "=",
+			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if MemberToken == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An inline table with an empty member was refused when the document was read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if OtherIndex == ArrayCandidateIndex",
+			"original": "OtherIndex == ArrayCandidateIndex",
+			"replacement": "(false)",
+			"reason": "A path compared with itself is neither shorter nor earlier."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if PhysicalRecord.Kind != \"header\" || SubStr(Trim(PhysicalRecord.Text), 1, 2) == \"[[\"",
+			"original": "\"[[\"",
+			"replacement": "\"\"",
+			"reason": "The name of a table array never holds a table, so owning it keeps nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Raw == \"true\" || Raw == \"false\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A shortcut: TOML_CoerceValue below reads the two words the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if StrLen(Raw) >= 2 && SubStr(Raw, 1, 1) == Chr(34) && SubStr(Raw, -1) == Chr(34)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A shortcut: TOML_CoerceValue below decodes such a text the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if SubStr(Raw, SpanStart, 1) != \"{\" || SubStr(Raw, SpanEnd, 1) != \"}\"",
+			"original": "SubStr(Raw, SpanStart, 1) != \"{\" || SubStr(Raw, SpanEnd, 1) != \"}\"",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if SubStr(Trim(PhysicalRecord.Text), 1, 2) != \"[[\"",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The question asked next answers the same for the header of a table array."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Trim(SubStr(Body, Position), \" \" . Chr(9) . Chr(13) . Chr(10)) != \"\"",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "An empty token that no comma ends stands at the end of the text: nothing is left to trim."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Type(Position) == \"Integer\" && Position > 0",
+			"original": "\"Integer\"",
+			"replacement": "\"\"",
+			"reason": "Without the native search the loop below takes the same characters one by one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "The caller asks only whether a place was found."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "throw ValueError(\"The physical TOML candidate differs from the requested model\")",
+			"original": "\"The physical TOML candidate differs from the requested model\"",
+			"replacement": "\"\"",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
 			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
 			"source": "ClearDequeue := false, ExpectedRequestSerial := -1,",
 			"original": "false",
