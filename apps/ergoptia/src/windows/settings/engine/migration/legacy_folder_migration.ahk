@@ -438,7 +438,7 @@ LegacyFolderRewritePathsText(Text, Rewrites) {
 						New := LegacyFolderRebased(Parts["value"], Rule)
 						if (New == "")
 								continue
-						if (New !== Parts["value"]) {
+						if (!Rule.Has("keep") && New !== Parts["value"]) {
 								Replacement := Parts["indent"] . Parts["key_text"] . Parts["spacing"]
 										. LegacyFolderSpellTomlString(New, Parts["kind"]) . Parts["rest"]
 								Changed := true
@@ -548,7 +548,17 @@ LegacyFolderSettleRewrites(Rules, Report) {
 ; @param Rules {Array} Maps with "key", "old", "new", "source", "restorable".
 ; @param Report {Map} Receives "paths_file" and the "restored" rows.
 LegacyFolderPublishPathsFile(PathsFile, Rules, Report) {
-		Report["paths_file"] := LegacyFolderRewritePathsFile(PathsFile, LegacyFolderSettleRewrites(Rules, Report))
+		; An entry that stayed keeps the name the file gives it, whatever rule covers
+		; its parent; an emptied folder that could not be removed holds nothing.
+		Rewrites := []
+		for Row in Report["kept"] {
+			if (Row["reason"] == "remove_failed")
+				continue
+			for Key in ["ConfigDirPath", AppDirsLogsOverrideKey()]
+				Rewrites.Push(Map("key", Key, "old", [Row["from"]], "new", Row["from"], "keep", true))
+		}
+		Rewrites.Push(LegacyFolderSettleRewrites(Rules, Report)*)
+		Report["paths_file"] := LegacyFolderRewritePathsFile(PathsFile, Rewrites)
 		if !LEGACY_FOLDER_PATHS_REFUSALS.Has(Report["paths_file"])
 				return
 		for Rule in Rules {

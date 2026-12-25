@@ -135,7 +135,11 @@ _LFU_Scenario(Root) {
 	Rules := [], Report := Map("moved", [], "backed_up", [], "kept", [], "restored", [])
 	for Name, Outcome in Map("config", "moved", "second", "backed_up", "logs", "moved", "stayed", "kept") {
 		_LFU_Put(Root . "\new\" . Name . "\data", Name)
-		Report[Outcome].Push(Map("from", Root . "\old\" . Name, "to", Root . "\new\" . Name))
+		Row := Map("from", Root . "\old\" . Name, "to", Root . "\new\" . Name)
+		; Every kept row of a real report says why the entry stayed.
+		if (Outcome == "kept")
+			Row["reason"] := "rename_failed"
+		Report[Outcome].Push(Row)
 		Rule := Map("key", "K", "old", [Root . "\old\" . Name], "new", Root . "\n", "source", Root . "\old\" . Name)
 		if (Name != "logs")
 			Rule["restorable"] := true
@@ -205,6 +209,35 @@ _LFU_WrittenFileMovesNothingBack() {
 	}
 }
 Test("legacy paths.toml: a rewritten file keeps the folders moved", _LFU_WrittenFileMovesNothingBack)
+
+; A configuration folder the system refused to move stays where paths.toml names
+; it: the rule of its parent, which did move, must not rename it all the same.
+_LFU_KeptEntriesStayNamed() {
+	_LFU_WithDir(Body)
+	Body(Root) {
+		Path := Root . "\paths.toml"
+		Text := "ConfigDirPath = 'C:/old/config/'`nLogsDirPath = 'C:\old\mine\logs'`n"
+		_LFU_Put(Path, Text)
+		Rules := [Map("key", "ConfigDirPath", "old", ["C:\old\config"], "new", "C:\new\config",
+				"source", "C:\old\config", "restorable", true),
+			Map("key", "ConfigDirPath", "old", ["C:\old"], "new", "C:\new"),
+			Map("key", "LogsDirPath", "old", ["C:\old"], "new", "C:\new")]
+		for Reason in ["rename_failed", "backup_exists"] {
+			Report := Map("moved", [], "backed_up", [], "restored", [], "paths_file", "",
+				"kept", [Map("from", "C:\old\config", "to", "C:\new\config", "reason", Reason),
+					Map("from", "C:\OLD\mine", "to", "C:\new\mine", "reason", Reason)])
+			LegacyFolderPublishPathsFile(Path, Rules, Report)
+			AssertEqual("unchanged", Report["paths_file"], Reason)
+			AssertEqual(Text, _LFU_Read(Path), Reason)
+		}
+		; An emptied folder that could not be removed holds nothing: its value moves.
+		Report := Map("moved", [], "backed_up", [], "restored", [], "paths_file", "",
+			"kept", [Map("from", "C:\old\mine", "to", "C:\new\mine", "reason", "remove_failed")])
+		LegacyFolderPublishPathsFile(Path, Rules, Report)
+		AssertEqual("ConfigDirPath = 'C:/new/config/'`nLogsDirPath = 'C:\new\mine\logs'`n", _LFU_Read(Path))
+	}
+}
+Test("legacy paths.toml: an entry that stayed keeps the name the file gives it", _LFU_KeptEntriesStayNamed)
 
 
 
