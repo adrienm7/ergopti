@@ -1006,6 +1006,118 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The searched text has no pattern characters, so both searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if type(decoded) ~= \"table\" or Json.is_array(decoded) then return nil, \"ollama_release_unreadable\" end",
+			"original": "nil, \"ollama_release_unreadable\"",
+			"replacement": "nil",
+			"reason": "An unread release without a reason falls back to this same reason in the caller."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not loaded then return nil, \"application_directory_unreadable\" end",
+			"original": "not loaded",
+			"replacement": "false",
+			"reason": "The error value left as the folder names is refused by posix_plan with this same reason."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "prepared, preparing = true, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "prepared is already true, and the next call refuses on either flag alike."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "prepared, preparing = true, false",
+			"original": "prepared, preparing = true, false",
+			"replacement": "do end",
+			"reason": "preparing stays true, so the next call refuses on it with the same reason."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
+			"source": "if not built or type(resolver) ~= \"table\" then return \"unavailable\" end",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The only reader compares the status with installed, so any other word reads the same."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
+			"source": "if not built or type(resolver) ~= \"table\" then return \"unavailable\" end",
+			"original": "\"unavailable\"",
+			"replacement": "nil",
+			"reason": "The only reader compares the status with installed, so any other word reads the same."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
+			"source": "return ok and type(verdict) == \"table\" and type(verdict.status) == \"string\" and verdict.status or \"unavailable\"",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The only reader compares the status with installed, so any other word reads the same."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if not available then native = nil end",
+			"original": "native = nil",
+			"replacement": "do end",
+			"reason": "Without luv the value left is an error string, which the table check refuses like a missing binding."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if not available then native = nil end",
+			"original": "not available",
+			"replacement": "false",
+			"reason": "Without luv the value left is an error string, which the table check refuses like a missing binding."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "for _, field in ipairs({ \"uid\", \"mode\", \"dev\", \"ino\", \"size\", \"type\", \"target\", \"resolved\" }) do",
+			"original": "\"uid\"",
+			"replacement": "\"\"",
+			"reason": "Every identity is already refused unless its owner is the current user, so two receipts cannot differ by owner."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if receipt.type == \"file\" then library_files = library_files + 1 return true end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The count is only compared with zero."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if receipt.type == \"file\" then library_files = library_files + 1 return true end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The count is only compared with zero."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if type(name) ~= \"string\" or name == \".\" or name == \"..\" or name:find(\"/\", 1, true) or name:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern characters, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if released then return true end",
+			"original": "released",
+			"replacement": "false",
+			"reason": "A second release walks the new empty listener list and returns true all the same."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "local pending = listeners; listeners = {}",
+			"original": "listeners = {}",
+			"replacement": "do end",
+			"reason": "release returns early from then on and on_settled calls at once, so the list is never read again."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if target.type ~= \"directory\" then return unavailable(\"installed_runtime_tree_invalid\") end",
+			"original": "target.type ~= \"directory\"",
+			"replacement": "false",
+			"reason": "The inventory checks the same directory again and refuses with this same reason before listing anything."
 		}
 	]
 }
