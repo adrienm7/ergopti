@@ -159,6 +159,27 @@
 			"reason": "Windows writes this value before anything reads it."
 		},
 		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Creation := Buffer(8, 0), Unused := Buffer(8, 0), Now := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "ExitTime := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Handles := Buffer(Needed, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "&& (Expected[\"status\"] != FS_STATUS_OK || !(Expected.Get(\"content\", 0) is String)))",
 			"original": "0",
@@ -1447,6 +1468,111 @@
 			"reason": "Only the presence of the key is asked for, never its value."
 		},
 		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "&MigratedOverrides := 0, &OutdatedEntries := 0, &AdmittedSnapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Parts.Push(Key), Parts.Push(\"_\")",
+			"original": "\"_\"",
+			"replacement": "\"\"",
+			"reason": "The last part is cut off by the callee, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "SkippedSections[CurrentSection] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "TomlConfigUnknownKind(Features, SectionPath, Key, &ForeignOwner := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if !(Entry is Map) || Entry.Get(\"type\", \"\") != \"feature\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any other word than « feature » gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if StrLen(Trimmed) >= 2 && SubStr(Trimmed, 1, 1) == \"'\" && SubStr(Trimmed, -1) == \"'\"",
+			"original": "2",
+			"replacement": "3",
+			"reason": "An empty text is read the same way by the reader of plain values."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Namespaces[Section] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "RightFields.CaseSense := \"On\"",
+			"original": "RightFields.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_TomlReadFailures[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if !IsSet(ConfigurationFile) || ConfigurationFile == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No file is kept under an empty name, so the next test ends the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot",
+			"original": "DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot\n\t\t\t|| CompareOwner != _ConfigTomlSnapshotEqual",
+			"replacement": "(false)",
+			"reason": "The name of a function cannot be assigned: both sides are always the same object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if IsObject(Value) {",
+			"original": "IsObject(Value)",
+			"replacement": "(true)",
+			"reason": "A shortcut: the same function compares two plain values the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if Right.CaseSense != \"On\" {",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "The copy it then makes of a Map that tells cases apart holds the same members."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if Value is Map && ((Canonical != \"\" && Namespaces.Has(Canonical))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No namespace has an empty name."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "|| CompareOwner != _ConfigTomlSnapshotEqual",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function cannot be assigned: both sides are always the same object."
+		},
+		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "Descendants := false",
 			"original": "Descendants := false",
@@ -1714,10 +1840,59 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingEscaped := false",
+			"original": "PendingEscaped := false",
+			"replacement": "",
+			"reason": "The line that opens the next list sets it again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingQuote := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The line that opens the next list sets it again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingVal  := \"\"   ; accumulated raw characters of the multi-line value",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The line that opens the next list sets it again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingVal := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The line that opens the next list sets it again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreserveBooleanLiterals := false, &DiscardedArrays := 0, SectionFilter := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is set before it is read, and only an object is a filter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "if !Sections.Has(Section)",
+			"original": "!Sections.Has(Section)",
+			"replacement": "(false)",
+			"reason": "The header of the section made it already."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "if (Line = \"\" || SubStr(Line, 1, 1) = \"#\")",
+			"original": "(Line = \"\" || SubStr(Line, 1, 1) = \"#\")",
+			"replacement": "(false)",
+			"reason": "A shortcut: an empty line and a comment hold no assignment, which the next test finds too."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
@@ -1767,6 +1942,132 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The owner is an object: no number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/style.ahk",
+			"source": "global _UiStyleAppliedKey := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No system state is written with either word, so the first one is always applied."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/style.ahk",
+			"source": "if (w > sharedW)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A width equal to the widest one leaves it as it is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "MsgSub     := unset",
+			"original": "MsgSub     := unset",
+			"replacement": "",
+			"reason": "A property set to no value is a property never set."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "_RunScript(Js, OnResult := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every call gives the value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "if (Ev is Map && Ev.Has(\"host\") && Ev.Has(\"path\"))",
+			"original": "(Ev is Map && Ev.Has(\"host\") && Ev.Has(\"path\"))",
+			"replacement": "(true)",
+			"reason": "What is no such page raises inside the try on the next line, which does nothing then."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "if this.CloseRequested",
+			"original": "this.CloseRequested",
+			"replacement": "(false)",
+			"reason": "Nothing is done before the same question is asked again a few lines below; where something is, the change is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The callers of this step do not read its answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ModifyLink(gui, NewValue, WriterFn := 0, NotifyFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ModifyMagicKey(gui, NewValue, WriterFn := 0, NotifyFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PromptHotstringsBackspaceRestoreWindowMs(PromptFn := 0, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "SetHotstringsCascadeMaxArrows(Arrows, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsBackspaceRestore(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsClickResetsWord(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsWordResetFlag(Key, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_EditorReloadAfterCommit(ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_MagicKeyEditorGui := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is a window."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_MagicKeyEditorStopDebt := false",
+			"original": "_MagicKeyEditorStopDebt := false",
+			"replacement": "",
+			"reason": "Only a capture still held leaves a debt, and none is held where the line stands."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_PersonalInfoReportSaveFailure(NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
