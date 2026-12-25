@@ -80,6 +80,8 @@ helpers.describe("module construction directory: lfs (engine-source-directory)",
 	helpers.it("answers nil for a provider that is absent or incomplete", function()
 		helpers.assert_nil(capture(nil, {}), "no currentdir")
 		helpers.assert_nil(capture(nil, { currentdir = "/text" }), "not a function")
+		helpers.assert_nil(capture(nil, { currentdir = setmetatable({}, { __call = answering("/from/object") }) }),
+			"a callable object is not the native function")
 		helpers.assert_nil(capture(nil, true), "not a table")
 		helpers.assert_nil(capture(nil, setmetatable({}, { __index = LFS })), "an inherited currentdir")
 		helpers.assert_nil(capture(nil, function() error(LFS) end), "a refused require")
