@@ -235,6 +235,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-emulation-defaults-lua.cjs',
+		outputs: ['{ergoptia.shared}/layouts/engine/emulation/emulation_defaults.lua']
+	},
+	{
 		script: 'codegen/codegen-terminators.cjs',
 		outputs: [
 			'{ergoptia.windows}/_generated/terminators.ahk',
