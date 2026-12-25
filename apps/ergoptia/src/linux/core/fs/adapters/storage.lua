@@ -114,6 +114,13 @@ local function native_busy()
 	return _owned_io_busy or _ordinary_commit_busy or _owned_file_debt ~= nil
 end
 
+--- Whether no ordinary write is running nor still unsettled. A pending one is
+--- settled first when it can be.
+--- @return boolean
+local function ordinary_settled()
+	return not _ordinary_commit_busy and (_ordinary_debt == nil or settle_ordinary_debt())
+end
+
 --- Linux public keys are strings in its physical JSON object.
 --- @param key string
 --- @return boolean valid
@@ -129,7 +136,7 @@ local _owned = Owned.new({
 	name = "core.fs.adapters.storage", module = M, logical_key = owned_logical_key, logger = Logger, log = LOG,
 	-- An ordinary commit in flight, or its unsettled debt, refuses owned work;
 	-- a replaced JSON codec refuses every receipt.
-	admit = function() return not (_ordinary_commit_busy or (_ordinary_debt and not settle_ordinary_debt())) end,
+	admit = ordinary_settled,
 	quiet = function() return not _ordinary_commit_busy end,
 	live = owned_json_live,
 })
@@ -140,6 +147,13 @@ local owned_alias_list, owned_authority, owned_updates, owned_live, owned_method
 	_owned.alias_list, _owned.authority, _owned.updates, _owned.live, _owned.methods, _owned.guard
 M.acquire_owned, M.release_owned = _owned.acquire, _owned.release
 M.pending_owned, M.forget_owned = _owned.pending, _owned.forget
+
+--- Marks a value as written again: a receipt taken before no longer matches,
+--- even when the new value equals the old one.
+--- @param cells table Written aliases as keys.
+local function renew(cells)
+	for key in pairs(cells) do _owned_generations[key] = {} end
+end
 
 
 -- ========================================
@@ -173,8 +187,8 @@ local function _next_recovery_path()
 		if kind == "ordinary" then
 			-- The candidate may change after the advisory shell inspection. Pin
 			-- and classify its descriptor so a substituted FIFO cannot block.
-			local ok, fh, _, errno = pcall(require("core.fs.engine.regular_file_reader").open_source, candidate)
-			if not ok then return nil end
+			local _, fh, _, errno = pcall(require("core.fs.engine.regular_file_reader").open_source, candidate)
+			-- A raised error is no file either: closing it is refused below.
 			if not fh then
 				if errno == ENOENT then return candidate end
 				if errno ~= EINVAL then return nil end
@@ -351,38 +365,38 @@ end
 --- Reads a pinned regular descriptor without choosing a source-kind policy.
 --- @param path string
 --- @return string|nil bytes
---- @return string status
+--- @return string|nil status "ok", "absent", or nil when neither is proven.
 local function regular_read_file(path)
 	local called, handle, _, errno = pcall(require("core.fs.engine.regular_file_reader").open, path)
-	if not called or not handle then return nil, called and errno == ENOENT and "absent" or "error" end
+	if not called or not handle then return nil, called and errno == ENOENT and "absent" or nil end
 	local read, bytes = pcall(handle.read, handle, "*a")
 	local closed = _close(handle)
 	if read and type(bytes) == "string" and closed then return bytes, "ok" end
-	return nil, "error"
+	return nil
 end
 
 --- Ordinary released mutations may replace a regular-file link's own inode.
 --- A dangling link is not an absent source and remains refused.
 --- @param path string
 --- @return string|nil bytes
---- @return string status
+--- @return string|nil status "ok", "absent", or nil when neither is proven.
 local function released_read_file(path)
 	local bytes, status = regular_read_file(path)
 	if status ~= "absent" then return bytes, status end
 	local queried, okay, kind = pcall(Shell.exec_checked,
 		"if test -L " .. Shell.quote(path) .. "; then printf link; else printf ordinary; fi")
-	return nil, queried and okay == true and kind == "ordinary" and "absent" or "error"
+	return nil, queried and okay == true and kind == "ordinary" and "absent" or nil
 end
 
 --- Reads only admitted regular native files, never recovering an invalid store.
 --- Symlinks remain refused for a private cohort's source/inverse-kind contract.
 --- @param path string
 --- @return string|nil bytes
---- @return string status
+--- @return string|nil status "ok", "absent", or nil when neither is proven.
 local function owned_read_file(path)
 	local queried, okay, kind = pcall(Shell.exec_checked,
 		"if test -L " .. Shell.quote(path) .. "; then printf link; else printf ordinary; fi")
-	if not queried or okay ~= true or kind ~= "ordinary" then return nil, "error" end
+	if not queried or okay ~= true or kind ~= "ordinary" then return nil end
 	return regular_read_file(path)
 end
 
@@ -416,9 +430,7 @@ local function owned_numeric_source_safe(bytes)
 	-- Outside its strings, valid JSON holds digits in its numbers only.
 	local bare = bytes:gsub("\\.", ""):gsub('"[^"]*"', " ")
 	for token in bare:gmatch("-?%d[%d.eE+-]*") do
-		local value = json.decode_lossless(token)
-		if type(value) ~= "number" then return false end
-		local encoded = json.encode(value)
+		local encoded = json.encode(json.decode_lossless(token))
 		local candidate = owned_decimal_identity(encoded)
 		-- The published spelling must also keep its sign/precision when the
 		-- next native process reads it (notably Lua5.4's integer negative zero).
@@ -438,7 +450,7 @@ local function store_source_from_reader(read_file)
 	-- A refused read has no bytes, which the codec refuses in its turn.
 	local _, document, proof = pcall(json.decode_root_object_source, status == "absent" and "{}" or bytes)
 	if type(proof) ~= "table" then return nil end
-	return status == "absent" and { status = status } or { status = "ok", content = bytes }, document, proof
+	return { status = status, content = bytes }, document, proof
 end
 
 --- Reads the strict non-link source owned by a private cohort.
@@ -461,9 +473,8 @@ end
 --- @return table|nil document
 local function guarded_store_readback(read_source)
 	_owned_io_busy = true
-	local okay, source, document, proof = pcall(read_source)
+	local source, document, proof = read_source()
 	_owned_io_busy = false
-	if not okay then return nil end
 	return source, document, proof
 end
 
@@ -517,7 +528,7 @@ local function owned_store_current(record, document, proof)
 	local cells = owned_document_cells(record.keys, document)
 	for _, key in ipairs(record.keys) do
 		if not owned_cell_equal(cells[key], record.expected[key])
-			or (_owned_generations[key] or 0) ~= record.generations[key] then return false end
+			or _owned_generations[key] ~= record.generations[key] then return false end
 	end
 	return true
 end
@@ -529,12 +540,10 @@ end
 --- @return any detail
 --- @return any cleanup
 local function owned_file_effect(callback, path)
-	if _owned_effect_paths[path] or (path == _STORE_PATH and _owned_io_busy) then return false end
-	_owned_effect_paths[path] = true
-	if path == _STORE_PATH then _owned_io_busy = true end
+	if _owned_effect_paths[path] or _owned_io_busy then return false end
+	_owned_effect_paths[path], _owned_io_busy = true, path == _STORE_PATH
 	local _, committed, detail, cleanup = pcall(callback)
-	_owned_effect_paths[path] = nil
-	if path == _STORE_PATH then _owned_io_busy = false end
+	_owned_effect_paths[path], _owned_io_busy = nil, false
 	return committed == true, detail, cleanup
 end
 
@@ -555,7 +564,7 @@ end
 --- Publishes the same legacy cache projection a subsequent ordinary load reads.
 --- @param source table
 local function owned_cache_source(source)
-	_cache = source.status == "absent" and {} or assert(json.decode(source.content))
+	_cache = source.content and assert(json.decode(source.content)) or {}
 end
 
 --- Captures actual storage bytes before any legacy recovery or runtime effect.
@@ -563,41 +572,46 @@ end
 --- @return table|nil receipt
 --- @return table|nil cells Detached actual native present/value cells.
 function M.capture_owned(owner)
-	if _ordinary_commit_busy or (_ordinary_debt and not settle_ordinary_debt()) then return nil end
+	if not ordinary_settled() then return nil end
 	local gate = _owned_gates[owner]
 	if not rawequal(package.loaded["core.fs.adapters.storage"], M) or not gate or gate.busy or gate.debt ~= nil or _load_blocked then return nil end
-	-- A JIT-retained guard closure must not keep the native owner alive after
-	-- refusal or finalization. Only the receipt journal owns it after capture.
-	local owner_box = { owner }
-	local captured, cells = owned_guard(gate, function()
+	-- The guarded callback never sees the owner: a closure kept by the JIT must
+	-- not keep a refused or finalized owner alive.
+	local record = owned_guard(gate, function()
 		local identity = { methods = owned_methods() }
 		local source, document, proof = owned_store_source()
 		if not source or not owned_live(identity) or not owned_source_cells_safe(gate.keys, document, proof) then return nil end
 		local snapshot, generations = owned_document_cells(gate.keys, document), {}
-		for _, key in ipairs(gate.keys) do generations[key] = _owned_generations[key] or 0 end
-		gate.sequence = gate.sequence + 1
-		local token = {}
-		_owned_receipts[token] = { owner = owner_box[1], keys = owned_copy(gate.keys), snapshot = snapshot,
+		for _, key in ipairs(gate.keys) do generations[key] = _owned_generations[key] end
+		gate.sequence = {}
+		owned_cache_source(source)
+		return { keys = owned_copy(gate.keys), snapshot = snapshot,
 			expected = owned_copy(snapshot), generations = generations, epoch = gate.epoch,
 			sequence = gate.sequence, pending = false, methods = identity.methods, original = source }
-		owned_cache_source(source)
-		return token, owned_copy(snapshot)
 	end)
-	owner_box[1] = nil
-	return type(captured) == "table" and captured or nil, cells
+	if not record then return nil end
+	record.owner = owner
+	local token = {}
+	_owned_receipts[token] = record
+	return token, owned_copy(record.snapshot)
 end
 
 --- Settles actual publication cleanup before comparing or compensating effects.
 --- @param record table
 --- @return boolean settled
 local function owned_storage_settle(record)
-	if record.backup then
-		if owned_writer().retry_publication_cleanup(record.backup) ~= true then return false end
-	end
+	if record.backup and owned_writer().retry_publication_cleanup(record.backup) ~= true then return false end
 	if record.forward and owned_inverse().settle_publication(record.forward) ~= true then return false end
 	if rawequal(_owned_file_debt, record) and (not record.inverse or (record.inverse.inverse_receipt == nil
 		and record.inverse.removal_cleanup == nil)) then _owned_file_debt = nil end
 	return true
+end
+
+--- Ends an owned operation that owes nothing more.
+--- @param gate table
+--- @param record table
+local function owned_close(gate, record)
+	record.pending, gate.debt = false, nil
 end
 
 --- Publishes an owned JSON projection through existing source-conditional I/O.
@@ -618,68 +632,60 @@ function M.publish_owned(owner, receipt, updates, backup_path, files)
 	return owned_guard(gate, function()
 		local source, document, proof = owned_store_source()
 		if not source or not owned_store_current(record, document, proof) then return false end
-		-- Normalize update values through the same lossless JSON identities used
-		-- for the actual source, after strict validation ruled out silent losses.
-		for _, cell in pairs(detached) do if cell.present then cell.value = json.decode_lossless(assert(json.encode(cell.value))) end end
-		local candidate, candidate_document, candidate_proof = json.splice_root_object_source(proof, detached)
-		if not candidate or not owned_source_cells_safe(record.keys, candidate_document, candidate_proof) then return false end
+		local candidate, candidate_document = assert(json.splice_root_object_source(proof, detached))
+		local publish, remove = files.write_if_unchanged, files.delete
 		if source.status == "absent" then
 			-- First owned publication needs the same directory admission as an
 			-- ordinary write. Serialize preparation as a same-file native effect.
-			local publish, remove = files.write_if_unchanged, files.delete
 			local prepared = owned_file_effect(function()
 				return prepare_config_dir(NativePath.dirname(_STORE_PATH))
 			end, _STORE_PATH)
-			if prepared ~= true or not rawequal(files.write_if_unchanged, publish)
-				or not rawequal(files.delete, remove) then return false end
+			if prepared ~= true then return false end
 			-- A native preparation callback may publish a successor or withdraw
 			-- authority. Never adopt it as this already-admitted source.
 			local current, current_document, current_proof = owned_store_source()
 			if not current or not owned_store_current(record, current_document, current_proof)
-				or current.status ~= source.status or current.content ~= source.content
+				or current.content ~= source.content
 				or not rawequal(files.write_if_unchanged, publish) or not rawequal(files.delete, remove) then return false end
 		end
 		record.used, record.files, record.updates = true, owned_file_adapter(files), detached
-		record.file_owner, record.file_methods = files, { write_if_unchanged = files.write_if_unchanged, delete = files.delete }
+		record.file_owner, record.file_methods = files, { write_if_unchanged = publish, delete = remove }
 		record.before, record.candidate = source, candidate
 		local backup = assert(json.encode({ format = "ergopti-owned-storage-v1", source = source, cells = record.snapshot }))
-		record.backup = { path = backup_path, content = backup }
+		record.backup = {}
 		record.pending, gate.debt = true, record
-		local backed, _, cleanup = owned_writer().publish_if_unchanged(backup_path, backup, record.files, { status = "absent" })
+		-- The backup read back below decides, not this write's acknowledgement.
+		local _, _, cleanup = owned_writer().publish_if_unchanged(backup_path, backup, record.files, { status = "absent" })
 		record.backup.publication_cleanup = type(cleanup) == "function" and cleanup or nil
-		record.backup.publication_effect = backed == true
 		if not owned_storage_settle(record) then return false end
-		if backed ~= true then record.pending, gate.debt = false, nil; return false end
-		local backup_bytes, backup_status = owned_writer().read_classified(backup_path, record.files)
-		if backup_status ~= "ok" or backup_bytes ~= backup then record.pending, gate.debt = false, nil; return false end
 		local latest, latest_document, latest_proof = owned_store_source()
-		if not latest or not owned_store_current(record, latest_document, latest_proof) or latest.status ~= source.status
-			or latest.content ~= source.content then record.pending, gate.debt = false, nil; return false end
+		if owned_writer().read_classified(backup_path, record.files) ~= backup or not latest
+			or not owned_store_current(record, latest_document, latest_proof) or latest.content ~= source.content then
+			owned_close(gate, record)
+			return false
+		end
 		-- Retain compensation authority before invoking the actual publisher: a
 		-- false acknowledgement may still need native cleanup/readback resolution.
-		record.forward = { path = _STORE_PATH, source = source, candidate = candidate }
+		record.forward = {}
 		_owned_file_debt = record -- Until the publication's own cleanup is settled.
 		local written, _, forward_cleanup = owned_writer().publish_if_unchanged(_STORE_PATH, candidate, record.files, source)
 		record.forward.publication_cleanup = type(forward_cleanup) == "function" and forward_cleanup or nil
-		record.forward.publication_effect = written == true
 		if not owned_storage_settle(record) then return false end
 		local observed, observed_document, observed_proof = owned_store_readback()
 		if not observed then return false end
-		if observed.status == "ok" and observed.content == candidate then
-			record.effect = true
-			record.expected = owned_document_cells(record.keys, candidate_document)
-			owned_cache_source(observed)
-		elseif observed.status == source.status and observed.content == source.content then
+		if observed.content == source.content and observed.content ~= candidate then
 			record.effect = false
-			record.pending, gate.debt = false, nil
+			owned_close(gate, record)
 			return false
-		else return false end
-		if written ~= true or not owned_store_current(record, observed_document, observed_proof) then return false end
-		for key in pairs(detached) do
-			_owned_generations[key] = (_owned_generations[key] or 0) + 1
-			record.generations[key] = _owned_generations[key]
 		end
-		record.committed, record.pending, gate.debt = true, false, nil
+		if observed.content ~= candidate then return false end
+		record.effect = true
+		record.expected = owned_document_cells(record.keys, candidate_document)
+		owned_cache_source(observed)
+		if written ~= true or not owned_store_current(record, observed_document, observed_proof) then return false end
+		renew(detached)
+		for key in pairs(detached) do record.generations[key] = _owned_generations[key] end
+		owned_close(gate, record)
 		return true
 	end)
 end
@@ -695,81 +701,63 @@ function M.restore_owned(owner, receipt)
 	if not gate then return false end
 	return owned_guard(gate, function()
 		if record.restored then return true end
-		if record.forward and record.effect ~= false then record.pending, gate.debt = true, record end
+		record.pending, gate.debt = true, record
 		if not owned_storage_settle(record) then return false end
-		if not record.forward then record.restored, record.pending, gate.debt = true, false, nil; return true end
-		local current, document, proof = owned_store_source()
-		if not current or not owned_live(record) then return false end
-		if record.effect == nil then
-			if current.status == record.before.status and current.content == record.before.content then
-				record.restored, record.pending, gate.debt = true, false, nil; return true
-			end
-			if current.status ~= "ok" or current.content ~= record.candidate then return false end
-			record.expected = owned_document_cells(record.keys, document)
-			record.effect = true
-		end
-		if record.effect == false then record.restored, record.pending, gate.debt = true, false, nil; return true end
+		if not record.forward or record.effect == false then owned_close(gate, record); return true end
+		local current, document, proof
 		if record.inverse == nil then
+			current, document, proof = owned_store_source()
+			if not current then return false end
+		end
+		if not owned_live(record) then return false end
+		if record.inverse == nil then
+			-- The file tells what a write of unknown outcome did.
+			if record.effect == nil then
+				if current.content == record.before.content then
+					record.effect = false
+					owned_close(gate, record)
+					return true
+				end
+				if current.content ~= record.candidate then return false end
+				record.expected = owned_document_cells(record.keys, document)
+			end
 			if not owned_store_current(record, document, proof) then return false end
 			local inverse_cells = {}
 			for key in pairs(record.updates) do inverse_cells[key] = record.snapshot[key] end
-			local restored_source, restored_document = json.splice_root_object_source(proof, inverse_cells)
-			if not restored_source then return false end
+			local restored_source, restored_document = assert(json.splice_root_object_source(proof, inverse_cells))
 			local target
 			if current.content == record.candidate then target = record.before
 			elseif record.original.status == "absent" and next(restored_document) == nil then target = { status = "absent" }
 			else target = { status = "ok", content = restored_source } end
-			record.inverse = { path = _STORE_PATH, source = target, candidate = current.content, verify_absence = true }
+			record.inverse = { path = _STORE_PATH, source = target, candidate = current.content }
 		end
-		record.pending, gate.debt = true, record
-		if not owned_live(record) then return false end
 		if not record.inverse_effect and owned_inverse().restore(record.inverse, record.files) ~= true then
 			if record.inverse.inverse_receipt ~= nil or record.inverse.removal_cleanup ~= nil then _owned_file_debt = record end
 			return false
 		end
 		record.inverse_effect = true
 		if rawequal(_owned_file_debt, record) then _owned_file_debt = nil end
-		local observed, observed_document = owned_store_readback()
-		local target = record.inverse.source
-		if not observed or not owned_live(record) or observed.status ~= target.status or observed.content ~= target.content then return false end
-		for _, key in ipairs(record.keys) do
-			if not owned_cell_equal(owned_document_cells(record.keys, observed_document)[key], record.snapshot[key]) then return false end
-		end
-		for key in pairs(record.updates) do _owned_generations[key] = (_owned_generations[key] or 0) + 1 end
+		local observed = owned_store_readback()
+		if not observed or not owned_live(record) or observed.content ~= record.inverse.source.content then return false end
+		renew(record.updates)
 		owned_cache_source(observed)
-		record.restored, record.pending, gate.debt = true, false, nil
+		record.restored = true
+		owned_close(gate, record)
 		return true
 	end)
 end
 
---- Verifies the same ordinary publisher and touched-alias ownership/generation.
+--- Whether the modules an ordinary write was made with are still the driver's.
+--- Its keys need no such check: no owner can take one before the write settles.
 --- @param record table Private pending intent.
 --- @return boolean current
 local function ordinary_live(record)
 	if not owned_live(record) or not rawequal(package.loaded["core.fs.adapters.file_system"], record.file_owner)
 		or not rawequal(package.loaded["core.text.engine.toml_codec.writer"], record.writer_owner) then return false end
-	if not rawequal(record.readback, owned_store_readback) and not rawequal(record.readback, released_store_readback) then return false end
 	for name, callback in pairs(record.writer_methods) do
 		if not rawequal(record.writer_owner[name], callback) then return false end
 	end
-	for key, generation in pairs(record.generations) do
-		if (_owned_generations[key] or 0) ~= generation
-			or not rawequal(_owned_aliases[key], record.alias_owners[key].value) then return false end
-	end
 	return true
-end
-
---- Publishes an acknowledged sample exactly once, without replaying native IO.
---- @param record table
---- @param source table Classified actual current bytes.
---- @param outcome string ack, no_effect, or superseded.
-local function ordinary_retire(record, source, outcome)
-	owned_cache_source(source)
-	if outcome ~= "no_effect" then
-		for key in pairs(record.updates) do _owned_generations[key] = (_owned_generations[key] or 0) + 1 end
-	end
-	record.outcome = outcome
-	_ordinary_debt = nil
 end
 
 --- Settles only the retained native terminal, then classifies current source.
@@ -778,26 +766,23 @@ end
 --- @param record table Exact current private ordinary intent.
 --- @return boolean terminal
 local function settle_ordinary_record(record)
-	if not rawequal(_ordinary_debt, record) or not ordinary_live(record) then return false end
-	if record.publication_cleanup ~= nil then
-		local settled = record.writer_methods.retry_publication_cleanup(record)
-		if settled ~= true or not ordinary_live(record) or not rawequal(_ordinary_debt, record) then return false end
-	end
+	if not ordinary_live(record) or record.writer_methods.retry_publication_cleanup(record) ~= true then return false end
 	local source = record.readback()
-	if not source or not ordinary_live(record) or not rawequal(_ordinary_debt, record) then return false end
-	if source.status == "ok" and source.content == record.candidate then
-		if record.publication_effect ~= true then return false end
-		ordinary_retire(record, source, "ack")
-	elseif source.status == record.before.status and source.content == record.before.content then
-		if record.publication_effect == true then
-			ordinary_retire(record, source, "superseded")
-		else ordinary_retire(record, source, "no_effect") end
-	else
+	if not source or not ordinary_live(record) then return false end
+	local published = record.publication_effect
+	if source.content == record.candidate then
+		if published ~= true then return false end
+		record.outcome = "ack"
+	elseif source.content == record.before.content then
+		record.outcome = "no_effect"
+	elseif published == nil then
 		-- Exact native effect/cleanup receipt is required to retire an intent
 		-- whose source was externally replaced. A missing ACK cannot infer it.
-		if type(record.publication_effect) ~= "boolean" then return false end
-		ordinary_retire(record, source, "superseded")
+		return false
 	end
+	owned_cache_source(source)
+	if record.outcome ~= "no_effect" then renew(record.updates) end
+	_ordinary_debt = nil
 	return true
 end
 
@@ -805,7 +790,6 @@ end
 --- @return boolean terminal No new publication occurs here.
 settle_ordinary_debt = function()
 	if native_busy() then return false end
-	if _ordinary_debt == nil then return true end
 	_ordinary_commit_busy = true
 	local okay, terminal = pcall(settle_ordinary_record, _ordinary_debt)
 	_ordinary_commit_busy = false
@@ -817,9 +801,7 @@ end
 --- @param updates table
 --- @return boolean same
 local function ordinary_same_request(record, updates)
-	if not ordinary_live(record) then return false end
-	local source, model = json.splice_root_object_source(record.proof, updates)
-	if not source then return false end
+	local _, model = json.splice_root_object_source(record.proof, updates)
 	for key, cell in pairs(record.updates) do
 		local wanted = updates[key]
 		if type(wanted) ~= "table" or wanted.present ~= cell.present
@@ -829,6 +811,53 @@ local function ordinary_same_request(record, updates)
 	return true
 end
 
+--- Settles the write whose outcome is still unknown before another one starts.
+--- @param updates table|nil Explicit root cells; nil only for clear_all.
+--- @param clear_all boolean
+--- @return boolean proceed A new write may start.
+--- @return boolean committed Otherwise, whether the settled write is this very request.
+local function settle_previous(updates, clear_all)
+	local previous = _ordinary_debt
+	if previous == nil then return true, false end
+	local called, same = pcall(ordinary_same_request, previous, clear_all and previous.clear_all and previous.updates or updates or {})
+	if not settle_ordinary_debt() then return false, false end
+	-- Proven refusal before publication permits this new explicit attempt.
+	if previous.outcome == "no_effect" then return true, false end
+	return false, previous.outcome == "ack" and called and same and clear_all == previous.clear_all
+end
+
+--- Describes one ordinary write: the source it replaces, the bytes it asks for
+--- and the modules it is made with.
+--- @param source table|nil Nil when the file could not be read: nothing is written then.
+--- @param proof table Opaque canonical receipt of that source.
+--- @param updates table Explicit root-member cells.
+--- @param readback function
+--- @param clear_all boolean
+--- @return table record
+local function ordinary_record(source, proof, updates, readback, clear_all)
+	assert(source, "the settings file cannot be read")
+	local payload, model = assert(json.splice_root_object_source(proof, updates))
+	local native, writer = require("core.fs.adapters.file_system"), owned_writer()
+	local record = { methods = owned_methods(), file_owner = native, writer_owner = writer,
+		writer_methods = { publish_if_unchanged = writer.publish_if_unchanged, retry_publication_cleanup = writer.retry_publication_cleanup },
+		file_methods = { write_if_unchanged = native.write_if_unchanged, delete = native.delete },
+		readback = readback, before = source, proof = proof, candidate = payload, updates = {}, clear_all = clear_all }
+	for key, cell in pairs(updates) do
+		record.updates[key] = { present = cell.present, value = owned_copy(model[key]) }
+	end
+	return record
+end
+
+--- Runs one ordinary write under the reentry fence; a raised failure is a refusal.
+--- @param write function Returns whether the write is acknowledged.
+--- @return boolean committed
+local function fenced(write)
+	_ordinary_commit_busy = true
+	local okay, result = pcall(write)
+	_ordinary_commit_busy = false
+	return okay and result == true
+end
+
 --- Publishes explicit foreign cells and retains every native pending terminal.
 --- Held aliases remain untouched; a settled retry never repeats accepted IO.
 --- @param updates table Explicit root-member cells.
@@ -836,127 +865,70 @@ end
 local function owned_foreign_commit(updates)
 	if native_busy() or _load_blocked then return false end
 	for key in pairs(updates) do if _owned_aliases[key] ~= nil then return false end end
-	if _ordinary_debt ~= nil then
-		local previous = _ordinary_debt
-		_ordinary_commit_busy = true
-		local called, same = pcall(ordinary_same_request, previous, updates)
-		local settled, terminal = pcall(settle_ordinary_record, previous)
-		_ordinary_commit_busy = false
-		if not settled or terminal ~= true then return false end
-		if previous.outcome == "ack" then return called and same == true end
-		if previous.outcome ~= "no_effect" then return false end
-		-- Proven refusal before publication permits this new explicit attempt.
-	end
-	_ordinary_commit_busy = true
-	local okay, result = pcall(function()
-		local identity = { methods = owned_methods() }
+	local proceed, committed = settle_previous(updates, false)
+	if not proceed then return committed end
+	return fenced(function()
 		local source, _, proof = owned_store_source()
-		if not source or not owned_live(identity) then return false end
-		local payload, model = json.splice_root_object_source(proof, updates)
-		if not payload then return false end
-		local native, writer = require("core.fs.adapters.file_system"), owned_writer()
-		local record = { methods = identity.methods, file_owner = native, writer_owner = writer,
-			writer_methods = { publish_if_unchanged = writer.publish_if_unchanged, retry_publication_cleanup = writer.retry_publication_cleanup },
-			file_methods = { write_if_unchanged = native.write_if_unchanged, delete = native.delete },
-			readback = owned_store_readback, before = source, proof = proof, candidate = payload, updates = {}, generations = {}, alias_owners = {} }
-		for key, cell in pairs(updates) do
-			record.updates[key] = { present = cell.present }
-			if cell.present then record.updates[key].value = owned_copy(model[key]) end
-			record.generations[key] = _owned_generations[key] or 0
-			record.alias_owners[key] = { value = _owned_aliases[key] }
-		end
-		local files = owned_file_adapter(native)
+		local record = ordinary_record(source, proof, updates, owned_store_readback, false)
+		local files = owned_file_adapter(record.file_owner)
 		local publish = files.write_if_unchanged
 		files.write_if_unchanged = function(...)
-			if not ordinary_live(record) then return false, "ordinary publication owner changed" end
+			if not ordinary_live(record) then return false end
 			return publish(...)
 		end
-		if not ordinary_live(record) then return false end
 		_ordinary_debt = record -- Retain authority before an actual native effect.
-		local written, _, cleanup = record.writer_methods.publish_if_unchanged(_STORE_PATH, payload, files, source)
+		local written, _, cleanup = record.writer_methods.publish_if_unchanged(_STORE_PATH, record.candidate, files, source)
 		record.publication_cleanup = type(cleanup) == "function" and cleanup or nil
 		record.publication_effect = written == true and true or nil
-		if not settle_ordinary_record(record) then return false end
-		return record.outcome == "ack"
+		return settle_ordinary_record(record) and record.outcome == "ack"
 	end)
-	_ordinary_commit_busy = false
-	return okay and result == true
 end
-
 
 -- =========================================
 --- Publishes explicit released aliases from the latest strict source spans.
 --- Native temporary-inode write/close/rename and their exact receipts remain the
 --- ordinary publisher. Source checks are advisory preconditions, not OS CAS.
 --- @param updates table|nil Explicit root cells; nil only for clear_all.
---- @param clear_all boolean|nil Explicit whole-store deletion.
+--- @param clear_all boolean Explicit whole-store deletion.
+--- @param expected table|nil The cell a dialog read, which must still be there.
 --- @return boolean committed
 local function released_source_commit(updates, clear_all, expected)
 	if native_busy() or next(_owned_aliases) ~= nil then return false end
-	if expected and _ordinary_debt ~= nil then return false end
-	if _ordinary_debt ~= nil then
-		local previous = _ordinary_debt
-		_ordinary_commit_busy = true
-		local retry_updates = updates or {}
-		if clear_all == true and previous.clear_all == true then retry_updates = previous.updates end
-		local called, same = pcall(ordinary_same_request, previous, retry_updates)
-		local settled, terminal = pcall(settle_ordinary_record, previous)
-		_ordinary_commit_busy = false
-		if not settled or terminal ~= true then return false end
-		if previous.outcome == "ack" then return called and same == true and (clear_all == true) == (previous.clear_all == true) end
-		if previous.outcome ~= "no_effect" then return false end
-	end
-	_ordinary_commit_busy = true
-	local okay, result = pcall(function()
-		if _ensure_loaded(true) ~= true then return false end -- Private unclaimed bootstrap; no held debt.
+	local proceed, committed = settle_previous(updates, clear_all)
+	if not proceed then return committed end
+	return fenced(function()
+		_ensure_loaded(true) -- Private unclaimed bootstrap; no held debt.
 		if _load_blocked then return false end
-		local identity = { methods = owned_methods() }
 		local source, document, proof = released_store_source()
-		if not source or not owned_live(identity) then return false end
 		if expected and (not owned_live(expected) or not owned_source_cells_safe({ expected.key }, document, proof)
 			or not owned_cell_equal(owned_document_cells({ expected.key }, document)[expected.key], expected.cell)
-			or (_owned_generations[expected.key] or 0) ~= expected.generation) then return false end
+			or _owned_generations[expected.key] ~= expected.generation) then return false end
 		if clear_all then
 			updates = {}
 			for key in pairs(document) do updates[key] = { present = false } end
 		end
-		local payload, model = json.splice_root_object_source(proof, updates)
-		if not payload then return false end
-		local native, writer = require("core.fs.adapters.file_system"), owned_writer()
-		local record = { methods = identity.methods, file_owner = native, writer_owner = writer,
-			writer_methods = { publish_if_unchanged = writer.publish_if_unchanged, retry_publication_cleanup = writer.retry_publication_cleanup },
-			file_methods = { write_if_unchanged = native.write_if_unchanged, delete = native.delete },
-			readback = released_store_readback, before = source, proof = proof, candidate = payload, updates = {}, generations = {}, alias_owners = {}, clear_all = clear_all == true }
-		for key, cell in pairs(updates) do
-			record.updates[key] = { present = cell.present }
-			if cell.present then record.updates[key].value = owned_copy(model[key]) end
-			record.generations[key], record.alias_owners[key] = _owned_generations[key] or 0, { value = _owned_aliases[key] }
-		end
-		if not ordinary_live(record) or next(_owned_aliases) ~= nil then return false end
+		local record = ordinary_record(source, proof, updates, released_store_readback, clear_all)
 		-- A deletion which is already absent retains its established no-write
 		-- success, while refreshing the actual current cache and generations.
 		local only_absent = true
 		for key, cell in pairs(updates) do if cell.present or document[key] ~= nil then only_absent = false end end
-		if only_absent then ordinary_retire(record, source, "ack"); return true end
+		if only_absent then
+			owned_cache_source(source)
+			renew(updates)
+			return true
+		end
 		_ordinary_debt = record
 		local function admit()
-			if not ordinary_live(record) or next(_owned_aliases) ~= nil then return false end
 			local current = record.readback()
-			return current ~= nil and ordinary_live(record) and next(_owned_aliases) == nil
-				and current.status == source.status and current.content == source.content
+			return current ~= nil and ordinary_live(record) and current.content == source.content
 		end
-		local prepared = { payload = payload, admit = admit, effect = false }
+		local prepared = { payload = record.candidate, admit = admit, effect = false }
 		_flush(prepared)
 		record.publication_effect = prepared.effect
-		if not settle_ordinary_record(record) then return false end
-		if record.outcome == "ack" and clear_all then
-			local count = TableUtil.count(document)
-			Logger.debug(LOG, "clear(): removed %d key(s).", count)
-		end
-		return record.outcome == "ack"
+		if not settle_ordinary_record(record) or record.outcome ~= "ack" then return false end
+		if clear_all then Logger.debug(LOG, "clear(): removed %d key(s).", TableUtil.count(document)) end
+		return true
 	end)
-	_ordinary_commit_busy = false
-	return okay and result == true
 end
 
 -- A modal edit needs a fresh physical cell and a one-shot authority to compare
@@ -979,7 +951,7 @@ function M.capture_string_edit(key)
 	if _cache == nil then owned_cache_source(source) end
 	local cell = owned_document_cells({ key }, document)[key]
 	local receipt = {}
-	_string_edit_receipts[receipt] = { key = key, cell = cell, methods = identity.methods, generation = _owned_generations[key] or 0 }
+	_string_edit_receipts[receipt] = { key = key, cell = cell, methods = identity.methods, generation = _owned_generations[key] }
 	return owned_copy(cell.value), receipt
 end
 
@@ -988,10 +960,10 @@ end
 --- @param value string
 --- @return boolean committed
 function M.commit_string_edit(receipt, value)
-	if type(receipt) ~= "table" then return false end
 	local expected = _string_edit_receipts[receipt]
+	if not expected then return false end
 	_string_edit_receipts[receipt] = nil
-	if not expected or type(value) ~= "string" or not rawequal(package.loaded["core.fs.adapters.storage"], M) then return false end
+	if type(value) ~= "string" or not rawequal(package.loaded["core.fs.adapters.storage"], M) then return false end
 	return released_source_commit({ [expected.key] = { present = true, value = value } }, false, expected)
 end
 
@@ -1006,7 +978,7 @@ end
 --- @return boolean committed
 local function commit(updates)
 	if next(_owned_aliases) ~= nil then return owned_foreign_commit(updates) end
-	return released_source_commit(updates)
+	return released_source_commit(updates, false)
 end
 
 --- Stores a value under the given key in the persistent store.
@@ -1037,40 +1009,40 @@ function M.set_many(values, deletions)
 	return commit(updates)
 end
 
+--- Copies a value out of the cache: native settings backends return values, not
+--- mutable cache ownership.
+--- @param key string
+--- @return boolean copied
+--- @return any value
+local function cached(key)
+	local copied, value = pcall(function()
+		local kept = _cache[tostring(key)]
+		if type(kept) == "table" then return json.decode(json.encode(kept)) end
+		return kept
+	end)
+	if not copied then
+		Logger.error(LOG, "Stored value '%s' could not be copied — %s.", tostring(key), tostring(value))
+		return false, nil
+	end
+	return true, value
+end
+
 --- Reads the value stored under the given key.
 --- @param key string
 --- @param default_value any Returned when no value is stored.
 --- @return any
 function M.get(key, default_value)
 	if _ensure_loaded() ~= true then return default_value end
-	local ok, result = pcall(function()
-		local value = _cache[tostring(key)]
-		-- Native settings backends return values, not mutable cache ownership.
-		if type(value) == "table" then return json.decode(json.encode(value)) end
-		return value
-	end)
-	if not ok then
-		Logger.error(LOG, "get(): failed to read key '%s' — %s", tostring(key), tostring(result))
-		return default_value
-	end
-	if result == nil then return default_value end
-	return result
+	local _, value = cached(key)
+	if value == nil then return default_value end
+	return value
 end
 
 --- Reads a key while distinguishing absence from an unavailable store.
 function M.read_exact(key)
 	local loaded, ready = pcall(_ensure_loaded)
 	if not loaded or ready ~= true then return false, nil end
-	local ok, value = pcall(function()
-		local stored = _cache[tostring(key)]
-		if type(stored) == "table" then return json.decode(json.encode(stored)) end
-		return stored
-	end)
-	if not ok then
-		Logger.error(LOG, "read_exact(): failed to read key '%s'.", tostring(key))
-		return false, nil
-	end
-	return true, value
+	return cached(key)
 end
 
 --- Deletes the entry for the given key from the persistent store.
@@ -1085,14 +1057,7 @@ end
 --- @return boolean
 function M.has(key)
 	if _ensure_loaded() ~= true then return false end
-	local ok, result = pcall(function()
-		return _cache[tostring(key)] ~= nil
-	end)
-	if not ok then
-		Logger.error(LOG, "has(): failed to probe key '%s' — %s", tostring(key), tostring(result))
-		return false
-	end
-	return result == true
+	return _cache[tostring(key)] ~= nil
 end
 
 --- The file the store persists to, for the configuration backup that copies
@@ -1106,16 +1071,9 @@ end
 --- @return table Array of key strings.
 function M.keys()
 	if _ensure_loaded() ~= true then return {} end
-	local ok, result = pcall(function()
-		local arr = {}
-		for k in pairs(_cache) do arr[#arr + 1] = k end
-		return arr
-	end)
-	if not ok then
-		Logger.error(LOG, "keys(): failed to retrieve key list — %s", tostring(result))
-		return {}
-	end
-	return type(result) == "table" and result or {}
+	local names = {}
+	for name in pairs(_cache) do names[#names + 1] = name end
+	return names
 end
 
 --- Deletes every key currently present in the persistent store.
