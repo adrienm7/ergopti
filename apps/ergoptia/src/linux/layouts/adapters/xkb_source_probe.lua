@@ -19,7 +19,8 @@ local Runtime = require("_generated.native_runtime")
 local _native, _connection, _display_name = nil, nil, nil
 local receiving_controllers = setmetatable({}, { __mode = "k" })
 local original_receiving_capture = nil
-local receiving_declared = setmetatable({}, { __mode = "k" })
+-- Which C declarations of the receiving source this process already holds.
+local receiving_declared = {}
 local _retiring_connection, _construction, _closing, _binding = nil, nil, nil, nil
 local _property_facts = { status = "unavailable", reason = "native-xi-undeclared" }
 local _generation, _last_keymap, _last_group = 0, nil, nil
@@ -27,11 +28,11 @@ local _locked_generation, _last_locked = 0, nil
 local _input_generation, _last_input = 0, nil
 local _last_canonical_keymap = nil
 local _last_expected, _last_canonical_expected = nil, nil
--- XkbNewKeyboardNotify and XkbMapNotify events drained so far: any change of the
--- core keyboard's keymap reaches this connection as one of them.
-local _keymap_events = 0
+-- Replaced by a new table at each XkbNewKeyboardNotify and XkbMapNotify event: any
+-- change of the core keyboard's keymap reaches this connection as one of them.
+local _keymap_events = nil
 -- The keymap text read() last downloaded, on which connection and at which
--- keymap event count: while neither moved, the server still holds that keymap,
+-- keymap event: while neither moved, the server still holds that keymap,
 -- and read() reuses the text instead of downloading and serializing it again
 -- (about 0.6 ms of every injected press on an idle Xvfb, more on a busy server).
 local _downloaded = { connection = nil, events = nil, text = nil }
@@ -41,6 +42,7 @@ local LOCKED_COMPONENT = 0x8
 local INPUT_COMPONENTS = 0xf -- Effective, depressed, latched and locked masks.
 local OBSERVED_COMPONENTS = GROUP_COMPONENTS + INPUT_COMPONENTS
 local SOURCE_EVENTS = 0x7
+local SUPERSEDED = "native-construction-owner-retired"
 
 
 
@@ -90,10 +92,11 @@ local function required_port(ffi, owner, name)
 		if signature:match("^ctype<[^{}()]+%([^()]*%)>$")
 			or signature:match("^ctype<[^{}()]+%(%*%)%([^()]*%)>$") then return port end
 	end
-	error("required native port is not callable: " .. name)
+	return nil
 end
 
 --- Captures all construction, queue and cookie cleanup ports before any open.
+--- @return table|nil ports nil when one of them cannot be called.
 local function resolve_ports(native)
 	local ffi = native.ffi
 	local specs = {
@@ -108,19 +111,22 @@ local function resolve_ports(native)
 		{ "next", native.x11, "XNextEvent" }, { "new", ffi, "new" }, { "cast", ffi, "cast" },
 	}
 	if native.xi then
-		specs[#specs + 1] = { "query_xi", native.x11, "XQueryExtension" }
-		specs[#specs + 1] = { "root", native.x11, "XDefaultRootWindow" }
-		specs[#specs + 1] = { "version_xi", native.xi, "XIQueryVersion" }
-		specs[#specs + 1] = { "select_xi", native.xi, "XISelectEvents" }
-		specs[#specs + 1] = { "get", native.x11, "XGetEventData" }
-		specs[#specs + 1] = { "free", native.x11, "XFreeEventData" }
+		for _, spec in ipairs({
+			{ "query_xi", native.x11, "XQueryExtension" }, { "root", native.x11, "XDefaultRootWindow" },
+			{ "version_xi", native.xi, "XIQueryVersion" }, { "select_xi", native.xi, "XISelectEvents" },
+			{ "get", native.x11, "XGetEventData" }, { "free", native.x11, "XFreeEventData" },
+		}) do table.insert(specs, spec) end
 	end
 	local ports = { specs = specs }
-	for _, spec in ipairs(specs) do ports[spec[1]] = required_port(ffi, spec[2], spec[3]) end
+	for _, spec in ipairs(specs) do
+		local port = required_port(ffi, spec[2], spec[3])
+		if not port then return nil end
+		ports[spec[1]] = port
+	end
 	return ports
 end
 
---- External symbol reads precede the final private bundle identity check.
+--- Whether every captured port is still the one its library answers with.
 local function ports_current(native)
 	local called, current = pcall(function()
 		for _, spec in ipairs(native.ports.specs) do
@@ -128,7 +134,7 @@ local function ports_current(native)
 		end
 		return true
 	end)
-	return called and current == true and _native == native
+	return called and current == true
 end
 
 local function bind_native()
@@ -190,7 +196,7 @@ local function bind_native()
 		char *xkb_keymap_get_as_string(struct xkb_keymap *keymap, int format);
 		void free(void *pointer);
 	]])
-	if not declared and not tostring(detail):find("redefin", 1, true) then return nil, "native-declarations-refused" end
+	if not declared and not tostring(detail):find("redefin") then return nil, "native-declarations-refused" end
 	local bound, native = pcall(function()
 		return { ffi = ffi, x11 = ffi.load(Runtime.x11), bridge = ffi.load(Runtime.x11_xcb),
 			xkb = ffi.load(Runtime.xkbcommon), xkb11 = ffi.load(Runtime.xkbcommon_x11), bit = require("bit") }
@@ -205,7 +211,7 @@ local function bind_native()
 		native.xi = xi
 	end
 	local resolved, ports = pcall(resolve_ports, native)
-	if not resolved then return nil, "native-required-ports-refused" end
+	if not resolved or not ports then return nil, "native-required-ports-refused" end
 	native.ports = ports
 	_native = native
 	return native
@@ -223,49 +229,40 @@ local function bind()
 	return native, reason
 end
 
+--- Whether a native release took its handle back, answering what it should.
+local function given_back(release, handle, expected)
+	local called, answer = pcall(release, handle)
+	return called and answer == expected
+end
+
 --- Keeps the physical Display alive until drain/cookie/cleanup custody is settled.
 --- Closing admission spans Logger sinks even after the retired roster is cleared.
 local function finish_retirement(connection)
 	if connection.receiving then
 		for controller in pairs(connection.receiving) do
-			if controller.retire() ~= true then return false end
+			if controller.retire() ~= true then return end
 		end
 	end
 	if _closing or connection.draining or connection.borrowed ~= 0 or connection.cookie_debt
-		or connection.cleanup_debt or connection.acquisition_debt or connection.cleanup_running then return false end
-	local closing = {}
-	_closing, connection.cleanup_running = closing, true
-	if not connection.context_released then
-		local called, value = pcall(connection.unref_context, connection.context)
-		if not called or value ~= nil then
-			connection.cleanup_debt = true; connection.cleanup_running = false; _closing = nil; return false
-		end
-		connection.context_released = true
+		or connection.cleanup_debt or connection.acquisition_debt then return end
+	_closing = true
+	-- A release that failed is never tried again: the connection stays retired.
+	if (connection.context ~= nil and not given_back(connection.unref_context, connection.context, nil))
+		or not given_back(connection.close_display, connection.display, 0) then
+		connection.cleanup_debt, _closing = true, nil
+		return
 	end
-	if not connection.display_closed then
-		local called, status = pcall(connection.close_display, connection.display)
-		if not called or status ~= 0 then
-			connection.cleanup_debt = true; connection.cleanup_running = false; _closing = nil; return false
-		end
-		connection.display_closed = true
-	end
-	connection.cleanup_running = false
-	if _retiring_connection == connection then _retiring_connection = nil end
+	_retiring_connection = nil
 	pcall(Logger.info, LOG, "Closed the native X11 source connection.")
-	if _closing == closing then _closing = nil end
-	return true
+	_closing = nil
 end
 
 --- Internal retirement preserves an exact ongoing construction attempt.
 local function retire_published()
 	local connection = _connection
 	_connection, _display_name, _last_keymap, _last_group = nil, nil, nil, nil
+	-- A read still running must not match the map of a server it has left.
 	_last_canonical_keymap = nil
-	_downloaded.connection, _downloaded.events, _downloaded.text = nil, nil, nil
-	_last_expected, _last_canonical_expected = nil, nil
-	_generation = _generation + 1
-	_locked_generation, _last_locked = _locked_generation + 1, nil
-	_input_generation, _last_input = _input_generation + 1, nil
 	_property_facts = { status = "unavailable", reason = "native-property-connection-retired" }
 	if connection then connection.retired = true; _retiring_connection = connection end
 	if _retiring_connection then
@@ -290,9 +287,7 @@ local function construction_current(native, attempt)
 		and _closing == nil and _retiring_connection == nil and _connection == nil
 end
 
-local function abandon_construction(attempt)
-	local connection = attempt.owner
-	connection.retired = true
+local function abandon_construction(connection)
 	if connection.display ~= nil or connection.acquisition_debt then
 		_retiring_connection = connection
 		finish_retirement(connection)
@@ -307,40 +302,41 @@ local function connect(native, display_name)
 	if _retiring_connection then return nil, "native-cookie-retirement-pending" end
 	if _connection and _display_name == display_name then return _connection end
 	local ports = native.ports
-	local connection = { native = native, lifetime = {}, cursor = 0, borrowed = 0,
+	local connection = { native = native, borrowed = 0,
 		unref_context = ports.unref, close_display = ports.close,
 		get_cookie = ports.get, free_cookie = ports.free, cast = ports.cast,
-		sync = ports.sync, pending = ports.pending, next_event = ports.next,
-		context_released = true, display_closed = true }
-	local attempt = { owner = connection }
+		sync = ports.sync, pending = ports.pending, next_event = ports.next }
+	local attempt = {}
 	_construction = attempt
 	if _connection then retire_published() end
+	--- Ends the construction once it is no longer the one in progress.
+	local function still_ours()
+		if not construction_current(native, attempt) then error(SUPERSEDED, 0) end
+	end
 	local called, reason = pcall(function()
-		if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+		still_ours()
 		local opened, display = pcall(ports.open, display_name)
 		if not opened then connection.acquisition_debt = true; return "native-display-acquisition-unresolved" end
 		if display == nil then return "native-display-unavailable" end
-		connection.display, connection.display_closed = display, false
-		if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+		connection.display = display
 		local opcode, event, failure = ports.new("int[1]"), ports.new("int[1]"), ports.new("int[1]")
 		local major, minor = ports.new("int[1]", 1), ports.new("int[1]", 0)
-		if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+		still_ours()
 		if ports.query_xkb(display, opcode, event, failure, major, minor) == 0 then return "native-xkb-unavailable" end
-		if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+		still_ours()
 		local xcb = ports.xcb(display)
-		if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+		still_ours()
 		if xcb == nil or ports.setup(xcb, 1, 0, 0, nil, nil, nil, nil) == 0 then return "native-xkb-connection-unavailable" end
 		connection.xcb = xcb
-		if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+		still_ours()
 		local allocated, context = pcall(ports.context, 0)
 		if not allocated then connection.acquisition_debt = true; return "native-context-acquisition-unresolved" end
 		if context == nil then return "native-context-unavailable" end
-		connection.context, connection.context_released = context, false
-		if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+		connection.context = context
+		still_ours()
 		if ports.select_xkb(display, CORE_KEYBOARD, SOURCE_EVENTS, SOURCE_EVENTS) == 0 then return "native-source-events-unavailable" end
-		if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+		still_ours()
 		if ports.select_details(display, CORE_KEYBOARD, 2, OBSERVED_COMPONENTS, OBSERVED_COMPONENTS) == 0 then return "native-source-events-unavailable" end
-		if not construction_current(native, attempt) then return "native-construction-owner-retired" end
 		if native.xi then
 			local extension, xi_event, xi_error = ports.new("int[1]"), ports.new("int[1]"), ports.new("int[1]")
 			local xi_major, xi_minor = ports.new("int[1]", 2), ports.new("int[1]", 0)
@@ -348,25 +344,24 @@ local function connect(native, display_name)
 			mask[1] = 16 -- XI_PropertyEvent (12), native XI2.h bit; no input event selection.
 			local selected = ports.new("ErgoptiXIPropertyMaskV2[1]")
 			selected[0].deviceid, selected[0].mask_len, selected[0].mask = 0, 2, mask -- XIAllDevices.
-			if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+			still_ours()
 			if ports.query_xi(display, "XInputExtension", extension, xi_event, xi_error) == 0 then return "native-property-events-unavailable" end
-			if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+			still_ours()
 			if ports.version_xi(display, xi_major, xi_minor) ~= 0 or tonumber(xi_major[0]) < 2 then return "native-property-events-unavailable" end
-			if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+			still_ours()
 			local root = ports.root(display)
-			if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+			still_ours()
 			if ports.select_xi(display, root, selected, 1) ~= 0 then return "native-property-events-unavailable" end
-			if not construction_current(native, attempt) then return "native-construction-owner-retired" end
 			connection.xi_opcode = tonumber(extension[0])
 		end
 		connection.event_base = tonumber(event[0])
 		connection.xkb_opcode = tonumber(opcode[0])
-		if not construction_current(native, attempt) then return "native-construction-owner-retired" end
+		still_ours()
 	end)
 	if not called or reason then
-		abandon_construction(attempt)
-		if _construction == attempt then _construction = nil end
-		return nil, called and reason or "native-construction-refused"
+		abandon_construction(connection)
+		_construction = nil
+		return nil, (called or reason == SUPERSEDED) and reason or "native-construction-refused"
 	end
 	_connection, _display_name = connection, display_name
 	_property_facts = { status = "unavailable", reason = connection.xi_opcode and "native-property-unobserved" or "native-xi-undeclared" }
@@ -378,9 +373,9 @@ local function connect(native, display_name)
 	local current = logged and ports_match and _construction == attempt and not attempt.cancelled
 		and _connection == connection and not connection.retired and _retiring_connection == nil and _closing == nil
 	if not current then
-		if _connection == connection then retire_published() end
-		if _construction == attempt then _construction = nil end
-		return nil, "native-construction-owner-retired"
+		retire_published()
+		_construction = nil
+		return nil, SUPERSEDED
 	end
 	_construction = nil
 	return connection
@@ -395,34 +390,31 @@ end
 -- =========================================
 -- =========================================
 
---- Checks unsigned native values before any lossy Lua-number conversion.
+--- Checks an unsigned native value before any lossy Lua-number conversion.
 local function scalar_unsigned(value, maximum)
-	if value < 0 or value > maximum then return nil end
-	local scalar = tonumber(value)
-	if not scalar or scalar < 0 or scalar > maximum or scalar % 1 ~= 0 then return nil end
-	return scalar
+	if value > maximum then return nil end
+	return tonumber(value)
 end
 
-local function connection_current(native, connection, lifetime, cursor)
+local function connection_current(native, connection)
 	local current = ports_current(native)
 	return current and _connection == connection and not connection.retired
-		and not connection.cookie_debt and connection.lifetime == lifetime and connection.cursor == cursor
+		and not connection.cookie_debt
 		and connection.draining == true and _retiring_connection == nil and _construction == nil and _closing == nil
 end
 
 --- Borrows only the original Display and frees exactly once after successful get.
 --- Initialized scalar copies are detached; payload.display is deliberately unread.
 local function property_cookie(native, connection, event)
-	local lifetime, cursor = connection.lifetime, connection.cursor
 	local cookie = connection.cast("ErgoptiXIPropertyCookieV2 *", event)
-	if not connection_current(native, connection, lifetime, cursor)
+	if not connection_current(native, connection)
 		or tonumber(cookie[0].type) ~= 35 or cookie[0].display ~= connection.display
 		or tonumber(cookie[0].send_event) ~= 0 or tonumber(cookie[0].extension) ~= connection.xi_opcode
 		or tonumber(cookie[0].evtype) ~= 12 then return nil, "native-property-envelope-refused" end
 	connection.borrowed = connection.borrowed + 1
 	local fetched, acquired = pcall(connection.get_cookie, connection.display, cookie)
 	if not fetched or (acquired ~= 0 and acquired ~= 1) then
-		connection.cookie_debt = true; M.close()
+		M.close() -- What is still borrowed keeps the display open.
 		return nil, "native-cookie-acquisition-unresolved"
 	end
 	if acquired == 0 then
@@ -430,7 +422,7 @@ local function property_cookie(native, connection, event)
 		return nil, "native-property-cookie-unavailable"
 	end
 	local copied, facts = pcall(function()
-		if not connection_current(native, connection, lifetime, cursor) or cookie[0].data == nil then return nil end
+		if not connection_current(native, connection) or cookie[0].data == nil then return nil end
 		local body = connection.cast("ErgoptiXIPropertyEventV2 *", cookie[0].data)[0]
 		-- libXi wireToPropertyEvent initializes these fields, not payload.display.
 		if tonumber(body.type) ~= 35 or tonumber(body.send_event) ~= 0
@@ -440,19 +432,18 @@ local function property_cookie(native, connection, event)
 		local time = scalar_unsigned(body.time, 4294967295)
 		local property = scalar_unsigned(body.property, 4294967295)
 		local device, what = tonumber(body.deviceid), tonumber(body.what)
-		if not serial or not time or not property or property == 0 or not device
-			or device < 0 or device > 2147483647 or device % 1 ~= 0
+		if not serial or not time or not property or property == 0 or device < 0
 			or (what ~= 0 and what ~= 1 and what ~= 2) then return nil end
 		return { serial = serial, time = time, property = property, deviceid = device, what = what }
 	end)
 	-- No exception/refusal path after acquired=1 bypasses this original free.
 	local freed, free_value = pcall(connection.free_cookie, connection.display, cookie)
 	if not freed or free_value ~= nil then
-		connection.cookie_debt = true; M.close()
+		M.close()
 		return nil, "native-cookie-release-unresolved"
 	end
 	connection.borrowed = connection.borrowed - 1
-	if not connection_current(native, connection, lifetime, cursor) then return nil, "native-property-owner-retired" end
+	if not connection_current(native, connection) then return nil end
 	if not copied or not facts then return nil, "native-property-scalars-refused" end
 	return facts
 end
@@ -464,25 +455,23 @@ end
 local function drain(native, connection, replied)
 	if connection.draining or connection.retired or connection.cookie_debt then return false, "native-queue-unavailable" end
 	connection.draining = true
-	local lifetime = connection.lifetime
 	local called, reason = pcall(function()
 		if not replied then connection.sync(connection.display, 0) end
 		local event = native.ports.new("ErgoptiXkbEvent[1]")
-		while connection_current(native, connection, lifetime, connection.cursor) and connection.pending(connection.display) > 0 do
-			if not connection_current(native, connection, lifetime, connection.cursor) then return "native-queue-owner-retired" end
+		while connection_current(native, connection) and connection.pending(connection.display) > 0 do
+			if not connection_current(native, connection) then return end
 			connection.next_event(connection.display, event)
-			connection.cursor = connection.cursor + 1
-			if not connection_current(native, connection, lifetime, connection.cursor) then return "native-queue-owner-retired" end
+			if not connection_current(native, connection) then return end
 		local state = event[0].state
 		if tonumber(state.type) == connection.event_base then
 			local kind = tonumber(state.xkb_type)
 			if kind == 0 or kind == 1 or (kind == 2 and native.bit.band(tonumber(state.changed), GROUP_COMPONENTS) ~= 0) then
 				_generation = _generation + 1
 			end
-			if kind == 0 or kind == 1 then _keymap_events = _keymap_events + 1 end
+			if kind == 0 or kind == 1 then _keymap_events = {} end
 			if connection.receiving and (kind == 0 or kind == 1
 				or (kind == 2 and native.bit.band(tonumber(state.changed), GROUP_COMPONENTS + LOCKED_COMPONENT) ~= 0)) then
-				connection.receiving_revision = connection.receiving_revision + 1
+				connection.receiving_revision = {}
 			end
 			if kind == 0 or kind == 1 or (kind == 2 and native.bit.band(tonumber(state.changed), LOCKED_COMPONENT) ~= 0) then
 				_locked_generation = _locked_generation + 1
@@ -506,21 +495,20 @@ local function drain(native, connection, replied)
 					if obtained and status == 1 then
 						local released, result = pcall(connection.free_cookie, connection.display, outer)
 						clean = released and result == nil
-					elseif not obtained or status ~= 0 then connection.cookie_debt = true end
+					end
 					connection.borrowed = connection.borrowed - 1
-					connection.receiving_revision = connection.receiving_revision + 1
+					connection.receiving_revision = {}
 					if not clean then connection.cookie_debt = true; return "native-output-cookie-unresolved" end
 				else
 					facts, refusal = property_cookie(native, connection, event)
-					if connection.receiving then connection.receiving_revision = connection.receiving_revision + 1 end
+					if connection.receiving then connection.receiving_revision = {} end
 				end
-				if not connection_current(native, connection, lifetime, connection.cursor) then return refusal or "native-property-owner-retired" end
+				if not connection_current(native, connection) then return refusal or "native-property-owner-retired" end
 				_property_facts = facts and { status = "observed", fields = facts } or { status = "refused", reason = refusal }
 			end
 		end
-		if not connection_current(native, connection, lifetime, connection.cursor) then return "native-queue-owner-retired" end
 	end)
-	local current = connection_current(native, connection, lifetime, connection.cursor)
+	local current = connection_current(native, connection)
 	connection.draining = false
 	if connection.retired then finish_retirement(connection) end
 	if not called then
@@ -582,28 +570,30 @@ local function canonical_keymap(native, connection, text)
 	return canonical and ordered_aliases(canonical) or nil
 end
 
---- Internal implementation fragment for layouts/adapters/xkb_source_probe.lua.
---- SOURCE DRAFT: no execution, binding, native grant or standalone connection.
---- Called inside the original Probe binder, before publishing an optional owner.
---- retain/release/debt belong to that exact connection's existing Display custody.
-
-local function build_checked_xi(ffi, native, connection, owner_current, retain, release, debt)
+--- Asks the X server checked XInput and XKB requests over the connection the probe
+--- already owns. hold, release and debt are that connection's own accounting: a
+--- request holds the display until its answer or its discard, and debt() ends the
+--- receiving source for good, so nothing here needs a second flag for either.
+--- @param owner_current function Whether the receiving source still stands.
+--- @param hold function () -> boolean, release function (), debt function (record).
+--- @return table|nil checked { query_device, query_property, select_xkb, poll,
+---   cancel, current, retirement_ready }, nil on an ABI it does not know.
+local function build_checked_xi(ffi, native, connection, owner_current, hold, release, debt)
 	if not ffi.abi("le") or not ffi.abi("64bit")
-		or (ffi.arch ~= "x64" and ffi.arch ~= "arm64") or not connection.xi_opcode then return nil end
-	receiving_declared[ffi] = receiving_declared[ffi] or {}
-	if not receiving_declared[ffi].checked then
-	ffi.cdef([[
-		typedef struct { void *iov_base; size_t iov_len; } ErgoptiIovec107;
-		typedef struct {
-			size_t count; void *ext; uint8_t opcode, isvoid;
-		} ErgoptiXcbRequest107;
-		struct xcb_generic_error_t;
-		uint64_t xcb_send_request64(struct xcb_connection_t *, int, ErgoptiIovec107 *, const ErgoptiXcbRequest107 *);
-		int xcb_poll_for_reply64(struct xcb_connection_t *, uint64_t, void **, struct xcb_generic_error_t **);
-		void xcb_discard_reply64(struct xcb_connection_t *, uint64_t);
-		int xcb_connection_has_error(struct xcb_connection_t *);
-	]])
-	receiving_declared[ffi].checked = true
+		or (ffi.arch ~= "x64" and ffi.arch ~= "arm64") then return nil end
+	if not receiving_declared.checked then
+		ffi.cdef([[
+			typedef struct { void *iov_base; size_t iov_len; } ErgoptiIovec107;
+			typedef struct {
+				size_t count; void *ext; uint8_t opcode, isvoid;
+			} ErgoptiXcbRequest107;
+			struct xcb_generic_error_t;
+			uint64_t xcb_send_request64(struct xcb_connection_t *, int, ErgoptiIovec107 *, const ErgoptiXcbRequest107 *);
+			int xcb_poll_for_reply64(struct xcb_connection_t *, uint64_t, void **, struct xcb_generic_error_t **);
+			void xcb_discard_reply64(struct xcb_connection_t *, uint64_t);
+			int xcb_connection_has_error(struct xcb_connection_t *);
+		]])
+		receiving_declared.checked = true
 	end
 	if ffi.sizeof("ErgoptiIovec107") ~= 16 or ffi.offsetof("ErgoptiIovec107", "iov_len") ~= 8
 		or ffi.sizeof("ErgoptiXcbRequest107") ~= 24 or ffi.offsetof("ErgoptiXcbRequest107", "ext") ~= 8
@@ -615,156 +605,123 @@ local function build_checked_xi(ffi, native, connection, owner_current, retain, 
 		poll = handle.xcb_poll_for_reply64, discard = handle.xcb_discard_reply64,
 		error = handle.xcb_connection_has_error,
 		free = ffi.C.free, new = ffi.new, string = ffi.string, cast = ffi.cast }
-	local xi_opcode, xcb, display, lifetime = connection.xi_opcode, connection.xcb, connection.display, connection.lifetime
-	local xkb_opcode = connection.xkb_opcode
-	local pending = setmetatable({}, { __mode = "k" })
-	local broken, busy = false, false
+	local xi_opcode, xkb_opcode, xcb = connection.xi_opcode, connection.xkb_opcode, connection.xcb
+	local busy = false
 	local function current()
 		local called, value = pcall(function()
-			if owner_current() ~= true then return false end
-			local unchanged = native.xkb11 == handle and connection.xi_opcode == xi_opcode
-				and connection.xkb_opcode == xkb_opcode
-				and connection.xcb == xcb and connection.display == display and connection.lifetime == lifetime
-				and handle.xcb_send_request64 == ports.send and handle.xcb_poll_for_reply64 == ports.poll
+			return handle.xcb_send_request64 == ports.send and handle.xcb_poll_for_reply64 == ports.poll
 				and handle.xcb_discard_reply64 == ports.discard
 				and handle.xcb_connection_has_error == ports.error and ffi.C.free == ports.free
 				and ffi.new == ports.new and ffi.string == ports.string and ffi.cast == ports.cast
-			return unchanged and owner_current() == true
+				and owner_current()
 		end)
-		return not broken and called and value == true
+		return called and value == true
 	end
-	local function unresolved(request)
-		broken = true -- Set before external retirement; no replacement request is admitted.
-		pcall(debt, request)
+	--- Drops the interest in a request whose answer will not be read.
+	local function discard(request)
+		local called, answer = pcall(ports.discard, xcb, request.sequence)
+		if not called or answer ~= nil then debt(request) end
 	end
-	local function relinquish(request)
-		if request.released then return false end
-		request.released = true
-		local called, value = pcall(release)
-		if not called or value ~= true then unresolved(); return false end
-		return true
+	--- Gives one block of libxcb back.
+	local function free(pointer)
+		if pointer == nil then return end
+		local called, answer = pcall(ports.free, pointer)
+		if not called or answer ~= nil then debt(pointer) end
 	end
-	local function destroy_buffers(reply, failure)
-		local clean = true
-		-- Distinct owned allocations, each attempted exactly once, including refusal paths.
-		for index = 1, 2 do
-			local pointer = reply
-			if index == 2 then pointer = failure end
-			if pointer ~= nil and (index == 1 or pointer ~= reply) then
-				local called, value = pcall(ports.free, pointer)
-				if not called or value ~= nil then clean = false end
-			end
-		end
-		if not clean then unresolved() end
-		return clean
-	end
+	-- A read past the end of the bytes raises, which refuses the whole reply.
 	local function u16(bytes, offset)
-		local a, b = bytes:byte(offset + 1, offset + 2)
-		if not b then return nil end
-		return a + b * 256
+		local low, high = bytes:byte(offset + 1, offset + 2)
+		return low + high * 256
 	end
-	local function u32(bytes, offset)
-		local a, b, c, d = bytes:byte(offset + 1, offset + 4)
-		if not d then return nil end
-		return a + b * 256 + c * 65536 + d * 16777216
-	end
-	local function p16(n) return string.char(n % 256, math.floor(n / 256) % 256) end
+	local function u32(bytes, offset) return u16(bytes, offset) + u16(bytes, offset + 2) * 65536 end
+	local function p16(n) return string.char(n % 256, math.floor(n / 256)) end
 	local function p32(n) return p16(n % 65536) .. p16(math.floor(n / 65536)) end
-	local function uint(n, maximum) return type(n) == "number" and n >= 0 and n <= maximum and n % 1 == 0 end
+	--- Sends one request.
+	--- @return table|nil request nil when no answer is awaited.
 	local function send(opcode, bytes, major, isvoid)
-		major = major or xi_opcode
-		if busy or not current() or not uint(major, 255) or major < 128
-			or #bytes > 24 or #bytes % 4 ~= 0 then return nil, "checked-xi-unavailable" end
+		if busy or major < 128 or major > 255 then return nil end
 		busy = true
-		local request = { opcode = opcode, isvoid = isvoid == true, native = native, connection = connection }
-		local held, held_value = pcall(retain)
-		if not held or held_value ~= true then busy = false; unresolved(); return nil, "checked-xi-custody-unresolved" end
-		local called, reason = pcall(function()
-			if not current() or ports.error(connection.xcb) ~= 0 then return "checked-xi-connection-refused" end
+		if not hold() then busy = false; return nil end
+		local request = { isvoid = isvoid, opcode = opcode }
+		local called, sent = pcall(function()
+			if ports.error(xcb) ~= 0 then return false end
 			-- libxcb 1.17.0 xcb_out.c: RAW skips extension-cache/length rewriting.
-			-- Bind the whole short wire header to the original negotiated XI opcode.
+			-- Bind the whole short wire header to the original negotiated opcode.
 			bytes = string.char(major, opcode) .. p16(#bytes / 4) .. bytes:sub(5)
 			request.bytes = ports.new("unsigned char[?]", #bytes + 1, bytes)
+			-- Zeroed by LuaJIT: the last vector stays empty, for libxcb's padding.
 			request.vector = ports.new("ErgoptiIovec107[4]")
 			request.vector[2].iov_base, request.vector[2].iov_len = request.bytes, #bytes
-			request.vector[3].iov_base, request.vector[3].iov_len = nil, 0
 			request.descriptor = ports.new("ErgoptiXcbRequest107[1]")
 			request.descriptor[0].count, request.descriptor[0].ext = 2, nil
-			request.descriptor[0].opcode, request.descriptor[0].isvoid = opcode, request.isvoid and 1 or 0
-			if not current() then return "checked-xi-owner-retired" end
+			request.descriptor[0].opcode, request.descriptor[0].isvoid = opcode, isvoid and 1 or 0
+			if not current() then return false end
 			-- CHECKED|RAW=3; vector[-2] and vector[-1] are allocated and retained.
-			request.sequence = ports.send(connection.xcb, 3, request.vector + 2, request.descriptor)
-			if request.sequence == 0 then return "checked-xi-request-refused" end
-			request.sent = true
-			if ports.error(connection.xcb) ~= 0 or not current() then return "checked-xi-owner-retired" end
+			request.sequence = ports.send(xcb, 3, request.vector + 2, request.descriptor)
+			if request.sequence == 0 then return false end
+			request.awaited = true
+			return ports.error(xcb) == 0 and current()
 			-- No new flush/wait. The original Probe queue drive owns XSync and
 			-- thus its existing local-X11 synchronous transport posture.
 		end)
 		busy = false
 		if not called then
 			-- A throwing send may have enqueued a request without returning its sequence.
-			unresolved(request); return nil, "checked-xi-send-unresolved"
+			debt(request)
+			return nil
 		end
-		if reason then
-			if request.sent then
-				local discarded, value = pcall(ports.discard, connection.xcb, request.sequence)
-				if not discarded or value ~= nil then unresolved(request); return nil, "checked-xi-discard-unresolved" end
-			end
-			relinquish(request)
-			return nil, reason
-		end
-		local token = {}
-		pending[token] = request
-		return token
+		if sent then return request end
+		if request.awaited then discard(request) end
+		release()
+		return nil
 	end
-	local function query_devices()
-		return send(48, "\0\0\0\0" .. p16(0) .. p16(0)) -- XIAllDevices, no names/ID guesses.
-	end
+	--- Asks for one device, or for all of them (0, XIAllDevices): no ID guesses.
 	local function query_device(device)
-		if not uint(device, 65535) or device == 0 then return nil, "checked-xi-device-refused" end
-		return send(48, "\0\0\0\0" .. p16(device) .. p16(0))
+		return send(48, "\0\0\0\0" .. p16(device) .. p16(0), xi_opcode, false)
 	end
 	local function query_property(device, atom)
-		if not uint(device, 65535) or device == 0 or not uint(atom, 4294967295) or atom == 0 then return nil, "checked-xi-property-refused" end
 		-- Native protocol Atom is CARD32; delete=false, type=XA_STRING, offset=0,
 		-- length=256 words gives at most 1024 bytes, never a write or delete.
-		return send(59, "\0\0\0\0" .. p16(device) .. "\0\0" .. p32(atom) .. p32(31) .. p32(0) .. p32(256))
+		return send(59, "\0\0\0\0" .. p16(device) .. "\0\0" .. p32(atom) .. p32(31) .. p32(0) .. p32(256), xi_opcode, false)
 	end
 	local function select_xkb(device)
-		if not uint(device, 127) or device == 0 or not uint(xkb_opcode, 255) or xkb_opcode < 128 then return nil end
 		-- XKBproto.h xkbSelectEventsReq16 / XKB.h minor1, masks7/255.
 		-- No Xlib asynchronous error handler or guessed public Xlib structure.
 		return send(1, "\0\0\0\0" .. p16(device) .. p16(7) .. p16(0) .. p16(7)
 			.. p16(255) .. p16(255), xkb_opcode, true)
 	end
+	--- Reads one XIKeyClass: its key codes as a set, nil when malformed.
+	local function key_class(bytes, position, words)
+		local keys = u16(bytes, position + 6)
+		if keys > 768 or words ~= 2 + keys then return nil end
+		local set = {}
+		for index = 1, keys do
+			local code = u32(bytes, position + 4 + index * 4)
+			if set[code] then return nil end
+			set[code] = true
+		end
+		return set
+	end
 	local function devices(bytes)
 		local count = u16(bytes, 8)
-		if not count or count > 128 then return nil end
+		if count > 128 then return nil end
 		local result, seen, position = {}, {}, 32
 		for _ = 1, count do
-			if position + 12 > #bytes then return nil end
 			local id, use, attachment = u16(bytes, position), u16(bytes, position + 2), u16(bytes, position + 4)
 			local classes, name_length = u16(bytes, position + 6), u16(bytes, position + 8)
 			local enabled = bytes:byte(position + 11)
-			if not id or id == 0 or seen[id] or use < 1 or use > 5 or classes > 128 or name_length > 1024
+			if id == 0 or seen[id] or use < 1 or use > 5 or classes > 128 or name_length > 1024
 				or (enabled ~= 0 and enabled ~= 1) then return nil end
 			seen[id] = true
 			local device = { id = id, use = use, attachment = attachment, enabled = enabled == 1, key_sources = {} }
 			position = position + 12 + math.floor((name_length + 3) / 4) * 4
-			if position > #bytes then return nil end
 			for _ = 1, classes do
-				if position + 8 > #bytes then return nil end
 				local kind, words, source = u16(bytes, position), u16(bytes, position + 2), u16(bytes, position + 4)
-				if words < 2 or position + words * 4 > #bytes then return nil end
-				if kind == 0 then -- XIKeyClass, exact key prefix plus CARD32 codes.
-					local keys = u16(bytes, position + 6)
-					if keys > 768 or words ~= 2 + keys or device.key_sources[source] then return nil end
-					local set = {}
-					for k = 1, keys do
-						local code = u32(bytes, position + 8 + (k - 1) * 4)
-						if set[code] then return nil end
-						set[code] = true
-					end
+				if words < 2 then return nil end
+				if kind == 0 then
+					if device.key_sources[source] then return nil end
+					local set = key_class(bytes, position, words)
+					if not set then return nil end
 					device.key_sources[source] = set
 				end
 				position = position + words * 4
@@ -777,272 +734,197 @@ local function build_checked_xi(ffi, native, connection, owner_current, retain, 
 		local kind, remaining, count = u32(bytes, 8), u32(bytes, 12), u32(bytes, 16)
 		local format = bytes:byte(21)
 		if kind == 0 and remaining == 0 and count == 0 and format == 0 and #bytes == 32 then return { absent = true } end
-		if kind ~= 31 or remaining ~= 0 or format ~= 8 or count == 0 or count > 1024
+		if kind ~= 31 or remaining ~= 0 or format ~= 8 or count > 1024
 			or #bytes ~= 32 + math.floor((count + 3) / 4) * 4 then return nil end
 		local path = bytes:sub(33, 32 + count)
 		if not path:match("^/dev/input/event[0-9]+$") then return nil end
 		return { path = path }
 	end
-	local function poll(token)
-		local request = pending[token]
-		if busy or not request or request.done or not current() then return nil, "checked-xi-owner-refused", false end
+	--- What a complete reply holds, nil when it does not answer the request.
+	local function answer(request, reply)
+		if request.isvoid then return reply == nil end
+		if reply == nil then return nil end
+		local copied, fields = pcall(function()
+			local prefix = ports.string(reply, 32)
+			local words = u32(prefix, 4)
+			if prefix:byte(1) ~= 1 or prefix:byte(2) ~= request.opcode
+				or u16(prefix, 2) ~= tonumber(ports.cast("uint16_t", request.sequence))
+				or words > 4096 then return nil end
+			local bytes = ports.string(reply, 32 + words * 4)
+			if request.opcode == 48 then return devices(bytes) end
+			return property(bytes)
+		end)
+		return copied and fields
+	end
+	--- Reads the answer of a request, which is consumed unless this one waits.
+	--- @return any fields Falsy for a refusal, true for a confirmed subscription.
+	--- @return boolean waiting True while the server has not answered yet.
+	local function poll(request)
+		if busy then return nil, false end
 		busy = true
 		local allocated, reply_slot, failure_slot = pcall(function()
 			return ports.new("void *[1]"), ports.new("struct xcb_generic_error_t *[1]")
 		end)
-		if not allocated then
-			busy = false
-			return nil, "checked-xi-poll-storage-refused", false -- Pending request still has exact cancel custody.
-		end
-		local called, value = pcall(ports.poll, connection.xcb, request.sequence, reply_slot, failure_slot)
+		if not allocated then busy = false; return nil, false end -- Still awaited: cancel() takes it back.
+		local called, value = pcall(ports.poll, xcb, request.sequence, reply_slot, failure_slot)
 		local reply, failure = reply_slot[0], failure_slot[0]
-		local copied, fields, reason
-		if not called then
-			unresolved(request); reason = "checked-xi-poll-unresolved"
-		elseif value == 0 and reply == nil and failure == nil then
-			if ports.error(connection.xcb) == 0 and current() then busy = false; return nil, "pending", false end
-			reason = "checked-xi-connection-refused"
-		elseif value ~= 1 or failure ~= nil or ports.error(connection.xcb) ~= 0 or not current() then
-			reason = "checked-xi-reply-refused"
-		elseif request.isvoid then
-			-- libxcb poll_for_reply returns terminal1/nil/nil only once the
-			-- checked sequence is completed. Original XSync drives that boundary.
-			if reply == nil then fields = { selected = true } else reason = "checked-xkb-void-reply-refused" end
-		elseif reply == nil then reason = "checked-xi-reply-refused"
-		else
-			copied, fields = pcall(function()
-				local prefix = ports.string(reply, 32)
-				local words = u32(prefix, 4)
-				if prefix:byte(1) ~= 1 or prefix:byte(2) ~= request.opcode
-					or u16(prefix, 2) ~= tonumber(ports.cast("uint16_t", request.sequence))
-					or not words or words > 4096 then return nil end
-				local bytes = ports.string(reply, 32 + words * 4)
-				if request.opcode == 48 then return devices(bytes) end
-				return property(bytes)
-			end)
-			if not copied or not fields then reason = "checked-xi-shape-refused" end
-		end
-		request.done = true
-		pending[token] = nil
-		local clean = destroy_buffers(reply, failure)
-		if not called then clean = false end
-		if called and value ~= 1 then
-			-- No reply was received; retire only this request's reply interest.
-			local discarded, ack = pcall(ports.discard, connection.xcb, request.sequence)
-			if not discarded or ack ~= nil then unresolved(); clean = false end
-		end
-		if clean then clean = relinquish(request) end
+		local usable = called and failure == nil and ports.error(xcb) == 0 and current()
+		if usable and value == 0 and reply == nil then busy = false; return nil, true end
+		-- libxcb answers a checked void request 1 with neither reply nor error, only
+		-- once its sequence is completed. Original XSync drives that boundary.
+		local fields = usable and value == 1 and answer(request, reply)
+		request.awaited = false
+		free(reply)
+		if failure ~= reply then free(failure) end
+		if not called then debt(request) elseif value ~= 1 then discard(request) end
+		release()
 		busy = false
-		if not clean or not current() then return nil, "checked-xi-custody-unresolved", true end
-		return fields, reason, true
+		return fields, false
 	end
-	local function cancel(token)
-		local request = pending[token]
-		if busy or not request or request.done then return false end
-		busy = true
-		request.done = true
-		pending[token] = nil -- Never attempt the same discard twice.
-		local ok, value = pcall(ports.discard, connection.xcb, request.sequence)
-		local clean = ok and value == nil
-		if not clean then unresolved() else clean = relinquish(request) end
-		busy = false
-		return clean
+	--- Takes back a request nobody will poll any more, once.
+	local function cancel(request)
+		if not request.awaited then return end
+		request.awaited = false
+		discard(request)
+		release()
 	end
-	return { query_devices = query_devices, query_device = query_device, query_property = query_property,
+	return { query_device = query_device, query_property = query_property,
 		select_xkb = select_xkb, retirement_ready = function() return not busy end,
 		poll = poll, cancel = cancel, current = current }
 end
 
---- Internal consumer fragment for layouts/adapters/xkb_source_probe.lua.
---- Connects the two native primitives; it is not an output authorization API.
---- writer ports are private closures from the original Writer capability, not a
---- descriptor copied from a view. drive() runs only on the existing Hook pump.
---- hold/release/debt are the same original Probe Display lifetime accounting.
-
-local function build_output_association(checked, writer, atom, owner_current, hold, release, debt)
-	local records = setmetatable({}, { __mode = "k" })
-	local busy = false
+--- Finds the X device of the writer's own keyboard, by the kernel node each device
+--- names, and looks at both twice. It grants no output.
+--- @param checked table build_checked_xi()'s requests.
+--- @param writer table The private ports of the original Writer capability.
+--- @param atom number The Device Node property.
+--- @return table association { start, drive, retire, current, retirement_ready };
+---   drive() runs only on the existing Hook pump.
+local function build_output_association(checked, writer, atom, hold, release, debt)
+	local ALL_DEVICES = 0
+	local busy, retired = false, true -- Until start() holds the display.
+	local request, step               -- What the server was asked, and what reads its answer.
+	local candidates, index, masters
+	local nodes, selected, node, path, observed = {}, nil, nil, nil, nil
+	local function current()
+		local called, value = pcall(function()
+			return not retired and (node == nil or writer.current(node) == true) and checked.current()
+		end)
+		return called and value == true
+	end
+	--- Gives back the request, the nodes and the display, once.
+	local function retire()
+		if retired then return end
+		retired = true
+		if request then checked.cancel(request) end
+		for position = #nodes, 1, -1 do
+			if not given_back(writer.retire, nodes[position], true) then debt(nodes[position]) end
+		end
+		if not given_back(writer.closed, nil, true) then debt(nodes) end
+		release()
+	end
+	--- Whether two answers describe one device with the same keys of its own.
 	local function same_device(a, b)
-		if not a or not b or a.id ~= b.id or a.use ~= b.use or a.attachment ~= b.attachment
-			or a.enabled ~= b.enabled then return false end
-		local aa, bb = a.key_sources[a.id], b.key_sources[b.id]
-		if not aa or not bb then return false end
-		for key in pairs(aa) do if bb[key] ~= true then return false end end
-		for key in pairs(bb) do if aa[key] ~= true then return false end end
+		if a.id ~= b.id or a.use ~= b.use or a.attachment ~= b.attachment or a.enabled ~= b.enabled then return false end
+		local before, after = a.key_sources[a.id], b.key_sources[b.id]
+		for key in pairs(before) do if after[key] ~= true then return false end end
+		for key in pairs(after) do if before[key] ~= true then return false end end
 		return true
 	end
-	local function current(record)
-		local ok, result = pcall(function()
-			if record.retired or owner_current() ~= true or checked.current() ~= true
-			or writer.owner_current() ~= true or writer.closed() ~= true then return false end
-			if record.node and writer.current(record.node) ~= true then return false end
-			return not record.retired and owner_current() == true and checked.current() == true
-				and writer.owner_current() == true and writer.closed() == true
-		end)
-		return ok and result == true
+	--- Waits for the answer of one request.
+	local function ask(asked, read)
+		request, step = asked, read
+		return asked ~= nil
 	end
-	local function retire(record)
-		if record.retired then return record.closed == true end
-		record.retired = true
-		local closed = true
-		if record.request then
-			local request = record.request
-			record.request = nil
-			local ok, ack = pcall(checked.cancel, request)
-			if not ok or ack ~= true then closed = false end
-		end
-		for index = #record.nodes, 1, -1 do
-			local ok, ack = pcall(writer.retire, record.nodes[index])
-			if not ok or ack ~= true then closed = false end
-		end
-		local intact, no_debt = pcall(writer.closed)
-		if not intact or no_debt ~= true then closed = false end
-		if closed then
-			local ok, ack = pcall(release)
-			closed = ok and ack == true
-		end
-		record.closed = closed
-		if not closed then pcall(debt, record) end -- Retain the original Display debt.
-		return closed
+	local function on_second_property(property)
+		if property.path ~= path then return false end
+		observed = { device = selected.id, attachment = selected.attachment, path = path }
+		return true
 	end
+	local function on_second_look(devices)
+		if #devices ~= 1 or not same_device(selected, devices[1]) then return false end
+		return ask(checked.query_property(selected.id, atom), on_second_property)
+	end
+	local on_property
+	--- Asks the next candidate for its node, or the only match for a second look.
+	local function advance()
+		index = index + 1
+		if candidates[index] then return ask(checked.query_property(candidates[index].id, atom), on_property) end
+		if #nodes ~= 1 then return false end
+		local keys = selected.key_sources[selected.id]
+		if selected.id > 127 or selected.attachment > 127 or not masters[selected.attachment] or not keys then return false end
+		for code = 10, 19 do if keys[code] ~= true then return false end end
+		return ask(checked.query_device(selected.id), on_second_look)
+	end
+	on_property = function(property)
+		if not property.absent then
+			local found, disposition = writer.acquire_path(property.path)
+			if found then
+				nodes[#nodes + 1] = found -- Retain before any observer.
+				if disposition ~= "matched" then return false end
+				selected, node, path = candidates[index], found, property.path
+			elseif disposition ~= "nonmatch" then
+				return false
+			end
+		end
+		return advance()
+	end
+	local function on_devices(devices)
+		candidates, index, masters = {}, 0, {}
+		for _, device in ipairs(devices) do
+			if device.use == 2 and device.enabled then masters[device.id] = true end
+			-- Test association for every enabled keyboard slave, including IDs
+			-- outside xkbcommon's narrower range. Never hide a second match.
+			if device.use == 4 and device.enabled then candidates[#candidates + 1] = device end
+		end
+		return advance()
+	end
+	--- Asks for the devices.
+	--- @return boolean started
 	local function start()
-		if busy or owner_current() ~= true or checked.current() ~= true then return nil end
-		busy = true
-		local record = { phase = "devices", nodes = {} }
-		local held, ack = pcall(hold)
-		if not held or ack ~= true then busy = false; pcall(debt, record); return nil end
-		local ok, request = pcall(checked.query_devices)
-		if not ok or not request or not current(record) then
-			record.request = ok and request or nil
-			retire(record); busy = false; return nil
-		end
-		record.request = request
-		local token = {}
-		records[token] = record
-		busy = false
-		return token
+		if not hold() then return false end
+		retired = false
+		return ask(checked.query_device(ALL_DEVICES), on_devices)
 	end
-	local function next_property(record)
-		local device = record.candidates[record.index]
-		if not device then
-			if #record.nodes ~= 1 then return false, "output-device-missing-or-ambiguous" end
-			local selected = record.selected
-			local keys = selected.key_sources[selected.id]
-			if selected.id > 127 or selected.attachment > 127 or not record.masters[selected.attachment] or not keys then
-				return false, "output-keymap-device-unsupported"
-			end
-			for code = 10, 19 do if keys[code] ~= true then return false, "output-row-keycodes-missing" end end
-			record.phase = "requery"
-			record.request = checked.query_device(record.selected.id)
-		else
-			record.phase = "property"
-			record.request = checked.query_property(device.id, atom)
-		end
-		return record.request ~= nil
-	end
-	local function drive(token)
-		local record = records[token]
-		if busy or not record or not current(record) then return nil, "output-association-unavailable" end
-		if record.phase == "observed" then
-			return { device = record.selected.id, attachment = record.selected.attachment, path = record.path,
-				status = "kernel-node-associated", output_authorized = false }
-		end
+	--- Takes one step.
+	--- @return table|nil facts { device, attachment, path } once both looks agree.
+	--- @return boolean going Without facts: whether a later drive may find them.
+	local function drive()
+		if busy or not current() then return nil, false end
+		if observed then return observed, false end
 		busy = true
-		local called, fields, reason = pcall(function()
-			local result, refusal, consumed = checked.poll(record.request)
-			if not result then
-				if refusal == "pending" then return nil, "pending" end
-				if consumed == true then record.request = nil end -- Otherwise retire still owns the exact request.
-				return nil, refusal
-			end
-			record.request = nil
-			if not current(record) then return nil, "output-association-owner-retired" end
-			if record.phase == "devices" then
-				local masters, candidates = {}, {}
-				for _, device in ipairs(result) do
-					if device.use == 2 and device.enabled then masters[device.id] = true end
-				end
-				for _, device in ipairs(result) do
-					-- Test association for every enabled keyboard slave, including IDs
-					-- outside xkbcommon's narrower range. Never hide a second match.
-					if device.use == 4 and device.enabled then candidates[#candidates + 1] = device end
-				end
-				record.candidates, record.index, record.masters = candidates, 1, masters
-				local ok, refusal = next_property(record)
-				return nil, ok and "pending" or refusal or "output-property-request-refused"
-			elseif record.phase == "property" then
-				local candidate = record.candidates[record.index]
-				if not result.absent then
-					local node, disposition = writer.acquire_path(result.path)
-					if node and disposition == "matched" then
-						record.nodes[#record.nodes + 1] = node -- Retain before any observer.
-						record.selected, record.node, record.path = candidate, node, result.path
-					elseif node then
-						record.nodes[#record.nodes + 1] = node
-						return nil, "output-node-disposition-refused"
-					elseif disposition ~= "nonmatch" then
-						return nil, "output-node-census-unresolved"
-					end
-				end
-				record.index = record.index + 1
-				local ok, refusal = next_property(record)
-				return nil, ok and "pending" or refusal or "output-property-request-refused"
-			elseif record.phase == "requery" then
-				if #result ~= 1 or not same_device(record.selected, result[1]) or not current(record) then
-					return nil, "output-device-replaced"
-				end
-				record.phase = "reproperty"
-				record.request = checked.query_property(record.selected.id, atom)
-				return nil, record.request and "pending" or "output-property-request-refused"
-			elseif record.phase == "reproperty" then
-				if result.path ~= record.path or not current(record) then return nil, "output-property-replaced" end
-				record.phase = "observed"
-				return { device = record.selected.id, attachment = record.selected.attachment, path = record.path,
-					status = "kernel-node-associated", output_authorized = false }
-			end
-			return nil, "output-association-phase-refused"
+		local called, going = pcall(function()
+			local fields, waiting = checked.poll(request)
+			return waiting or (fields and step(fields))
 		end)
-		if not called or (not fields and reason ~= "pending") then
-			retire(record)
-			busy = false
-			return nil, called and reason or "output-association-refused"
-		end
-		local joined = current(record)
-		if not joined then retire(record) end
+		local kept = called and going and current()
+		if not kept then retire() end
 		busy = false
-		if not joined then return nil, "output-association-owner-retired" end
-		return fields, reason
+		if not kept then return nil, false end
+		return observed, true
 	end
-	local function cancel(token)
-		local record = records[token]
-		if busy or not record then return false end
-		busy = true
-		local closed = retire(record)
-		busy = false
-		return closed
-	end
-	return { start = start, drive = drive, cancel = cancel,
-		retirement_ready = function() return not busy end,
-		current = function(token) local record = records[token]; return record and current(record) or false end }
+	return { start = start, drive = drive, retire = retire, current = current,
+		retirement_ready = function() return not busy end }
 end
 
---- Internal receiving-map producer for layouts/adapters/xkb_source_probe.lua.
---- SOURCE DRAFT. Uses the same borrowed Display/Xcb/context and selected Writer.
---- No cached/core-only map can substitute for the selected slave/master join.
-
-local function build_receiving_map(ffi, native, connection, association, token, owner_current, drain, hold, release, debt, ordered_aliases, input_epoch)
-	receiving_declared[ffi] = receiving_declared[ffi] or {}
-	if not receiving_declared[ffi].map then
-	ffi.cdef([[
-		struct xkb_state;
-		struct xkb_state *xkb_x11_state_new_from_device(struct xkb_keymap *, struct xcb_connection_t *, int32_t);
-		void xkb_state_unref(struct xkb_state *);
-		unsigned int xkb_state_serialize_mods(struct xkb_state *, int);
-		unsigned int xkb_state_serialize_layout(struct xkb_state *, int);
-		unsigned int xkb_keymap_mod_get_index(struct xkb_keymap *, const char *);
-		size_t strnlen(const char *, size_t);
-	]])
-	receiving_declared[ffi].map = true
+--- Lends the selected device's and its master's map, over the same borrowed
+--- display, XCB connection and context. No cached or core-only map can substitute
+--- for the selected slave/master join.
+--- @param association table build_output_association()'s, started.
+--- @param drain function () -> boolean, input_epoch function () -> number.
+--- @return table map { inspect, current }
+local function build_receiving_map(ffi, native, connection, association, drain, hold, release, debt, input_epoch)
+	if not receiving_declared.map then
+		ffi.cdef([[
+			struct xkb_state;
+			struct xkb_state *xkb_x11_state_new_from_device(struct xkb_keymap *, struct xcb_connection_t *, int32_t);
+			void xkb_state_unref(struct xkb_state *);
+			unsigned int xkb_state_serialize_mods(struct xkb_state *, int);
+			unsigned int xkb_state_serialize_layout(struct xkb_state *, int);
+			unsigned int xkb_keymap_mod_get_index(struct xkb_keymap *, const char *);
+			size_t strnlen(const char *, size_t);
+		]])
+		receiving_declared.map = true
 	end
 	local ports = { keymap = native.xkb11.xkb_x11_keymap_new_from_device,
 		state = native.xkb11.xkb_x11_state_new_from_device,
@@ -1051,11 +933,10 @@ local function build_receiving_map(ffi, native, connection, association, token, 
 		map_text = native.xkb.xkb_keymap_get_as_string, map_parse = native.xkb.xkb_keymap_new_from_string, mod_index = native.xkb.xkb_keymap_mod_get_index,
 		mods = native.xkb.xkb_state_serialize_mods, layout = native.xkb.xkb_state_serialize_layout,
 		free = ffi.C.free, length = ffi.C.strnlen, string = ffi.string }
-	local busy, unresolved, revision = false, false, 0
+	local lease = nil -- The running inspection: what it borrowed, in order.
 	local function current()
-		local ok, value = pcall(function()
-			if owner_current() ~= true or association.current(token) ~= true then return false end
-			local unchanged = native.xkb11.xkb_x11_keymap_new_from_device == ports.keymap
+		local called, value = pcall(function()
+			return native.xkb11.xkb_x11_keymap_new_from_device == ports.keymap
 				and native.xkb11.xkb_x11_state_new_from_device == ports.state
 				and native.xkb11.xkb_x11_get_core_keyboard_device_id == ports.core
 				and native.xkb.xkb_keymap_unref == ports.map_unref and native.xkb.xkb_state_unref == ports.state_unref
@@ -1063,94 +944,90 @@ local function build_receiving_map(ffi, native, connection, association, token, 
 				and native.xkb.xkb_keymap_new_from_string == ports.map_parse and native.xkb.xkb_keymap_mod_get_index == ports.mod_index
 				and native.xkb.xkb_state_serialize_mods == ports.mods and native.xkb.xkb_state_serialize_layout == ports.layout
 				and ffi.C.free == ports.free and ffi.C.strnlen == ports.length and ffi.string == ports.string
-			return unchanged and owner_current() == true and association.current(token) == true
+				and association.current()
 		end)
-		return not unresolved and ok and value == true
+		return called and value == true
 	end
 	local function uint(value, maximum)
 		return type(value) == "number" and value >= 0 and value % 1 == 0 and value <= maximum
 	end
+	--- Borrows one native object until the end of the inspection.
+	local function borrow(give_back, port, ...)
+		if not current() then return nil end
+		local called, value = pcall(port, ...)
+		if not called then debt(lease); return nil end
+		if value == nil then return nil end
+		lease[#lease + 1] = { value = value, give_back = give_back }
+		return value
+	end
+	local function text(map)
+		local pointer = borrow(ports.free, ports.map_text, map, 1)
+		if not pointer then return nil end
+		local size = tonumber(ports.length(pointer, 1048577))
+		if size == 0 or size > 1048576 then return nil end
+		return ports.string(pointer, size)
+	end
+	-- Both sides go through the same parse and serialization: libxkbcommon
+	-- 1.13 drops the types a parsed map never references, so a raw text
+	-- and its own reparsed copy no longer compare equal.
+	local function project(raw)
+		if not raw then return nil end
+		local parsed = borrow(ports.map_unref, ports.map_parse, connection.context, raw, 1, 0)
+		local rendered = parsed and text(parsed)
+		return rendered and ordered_aliases(rendered) or nil
+	end
+	--- The state of the acknowledged map, with the objects it was read from.
+	local function scope_of(expected_map, expected_groups)
+		local facts = association.drive()
+		if not facts then return nil end
+		if tonumber(ports.core(connection.xcb)) ~= facts.attachment then return nil end
+		local slave = borrow(ports.map_unref, ports.keymap, connection.context, connection.xcb, facts.device, 0)
+		local master = borrow(ports.map_unref, ports.keymap, connection.context, connection.xcb, facts.attachment, 0)
+		if not slave or not master then return nil end
+		local slave_map, master_map = project(text(slave)), project(text(master))
+		local acknowledged = project(expected_map)
+		if not acknowledged or slave_map ~= acknowledged or master_map ~= acknowledged then return nil end
+		local state = borrow(ports.state_unref, ports.state, master, connection.xcb, facts.attachment)
+		if not state then return nil end
+		local group = tonumber(ports.layout(state, 128))
+		local depressed, latched, locked = tonumber(ports.mods(state, 1)), tonumber(ports.mods(state, 2)), tonumber(ports.mods(state, 4))
+		local shift, lock = tonumber(ports.mod_index(master, "Shift")), tonumber(ports.mod_index(master, "Lock"))
+		if not uint(group, expected_groups - 1) or not uint(depressed, 4294967295)
+			or not uint(latched, 4294967295) or not uint(locked, 4294967295)
+			or not uint(shift, 31) or not uint(lock, 31) then return nil end
+		return { keymap = master, state = state, group = group, raw_map = master_map,
+			depressed = depressed, latched = latched, locked = locked, shift_mask = 2 ^ shift,
+			caps = math.floor(locked / (2 ^ lock)) % 2 == 1, device = facts.device, attachment = facts.attachment }
+	end
+	--- Lends the receiving scope to a callback, for the time of its call.
+	--- @param receive function (scope, current) -> any
+	--- @return any|nil result What the callback answered, nil when anything moved.
 	local function inspect(expected_map, expected_groups, receive)
-		if busy or not current() or type(expected_map) ~= "string" or expected_map == ""
+		if lease or type(expected_map) ~= "string" or expected_map == ""
 			or not uint(expected_groups, 255) or expected_groups == 0 or type(receive) ~= "function" then return nil end
-		busy = true
-		local record = { owned = {} }
-		local held, held_value = pcall(hold)
-		if not held or held_value ~= true then unresolved = true; pcall(debt, record); busy = false; return nil end
-		local function allocation(port, kind, ...)
-			if not current() then return nil end
-			local called, value = pcall(port, ...)
-			if not called then unresolved = true; return nil end
-			if value == nil then return nil end
-			record.owned[#record.owned + 1] = { value = value, kind = kind }
-			return value
-		end
-		local function text(map)
-			local pointer = allocation(ports.map_text, "text", map, 1)
-			if not pointer then return nil end
-			local size = tonumber(ports.length(pointer, 1048577))
-			if not uint(size, 1048576) or size == 0 then return nil end
-			return ports.string(pointer, size)
-		end
-		-- Both sides go through the same parse and serialization: libxkbcommon
-		-- 1.13 drops the types a parsed map never references, so a raw text
-		-- and its own reparsed copy no longer compare equal.
-		local function project(raw)
-			if not raw then return nil end
-			local parsed = allocation(ports.map_parse, "map", connection.context, raw, 1, 0)
-			local rendered = parsed and text(parsed)
-			return rendered and ordered_aliases(rendered) or nil
-		end
-		local function canonical(map) return project(text(map)) end
+		local own = {}
+		lease = own
+		if not hold() then lease = nil; return nil end
 		local called, result = pcall(function()
-			if drain() ~= true or not current() then return nil end
+			if not drain() then return nil end
 			local observed_input_epoch = input_epoch()
-			local facts = association.drive(token)
-			if not facts or facts.status ~= "kernel-node-associated" or not uint(facts.device, 127)
-				or facts.device == 0 or not uint(facts.attachment, 127) or facts.attachment == 0 then return nil end
-			if tonumber(ports.core(connection.xcb)) ~= facts.attachment or not current() then return nil end
-			local slave = allocation(ports.keymap, "map", connection.context, connection.xcb, facts.device, 0)
-			local master = allocation(ports.keymap, "map", connection.context, connection.xcb, facts.attachment, 0)
-			if not slave or not master then return nil end
-			local slave_map, master_map = canonical(slave), canonical(master)
-			local acknowledged = project(expected_map)
-			if not acknowledged or slave_map ~= acknowledged or master_map ~= acknowledged or not current() then return nil end
-			local state = allocation(ports.state, "state", master, connection.xcb, facts.attachment)
-			if not state or not current() then return nil end
-			local group = tonumber(ports.layout(state, 128))
-			local depressed, latched, locked = tonumber(ports.mods(state, 1)), tonumber(ports.mods(state, 2)), tonumber(ports.mods(state, 4))
-			local shift, lock = tonumber(ports.mod_index(master, "Shift")), tonumber(ports.mod_index(master, "Lock"))
-			if not uint(group, expected_groups - 1) or not uint(depressed, 4294967295)
-				or not uint(latched, 4294967295) or not uint(locked, 4294967295)
-				or not uint(shift, 31) or not uint(lock, 31) or not current() then return nil end
-			revision = revision + 1
-			local observed_revision = revision
-			local scope = { keymap = master, state = state, group = group, raw_map = master_map,
-				depressed = depressed, latched = latched, locked = locked, shift_mask = 2 ^ shift,
-				caps = math.floor(locked / (2 ^ lock)) % 2 == 1, device = facts.device, attachment = facts.attachment }
+			local scope = scope_of(expected_map, expected_groups)
+			if not scope then return nil end
 			-- This current predicate is valid only within this retained buffer scope.
 			local function scoped_current()
-				return busy and revision == observed_revision and input_epoch() == observed_input_epoch and current()
+				return lease == own and input_epoch() == observed_input_epoch and current()
 			end
+			if not scoped_current() then return nil end
 			local value = receive(scope, scoped_current)
-			if not scoped_current() or drain() ~= true or not scoped_current() then return nil end
+			if not drain() or not scoped_current() then return nil end
 			return value
 		end)
-		local clean = not unresolved
-		for index = #record.owned, 1, -1 do
-			local item = record.owned[index]
-			item.attempted = true -- Never retry an ambiguous original release.
-			local port = item.kind == "state" and ports.state_unref or item.kind == "map" and ports.map_unref or ports.free
-			local freed, ack = pcall(port, item.value)
-			if not freed or ack ~= nil then clean = false end
+		for index = #own, 1, -1 do
+			if not given_back(own[index].give_back, own[index].value, nil) then debt(own) end
 		end
-		if clean then
-			local released, ack = pcall(release)
-			clean = released and ack == true
-		end
-		if not clean then unresolved = true; pcall(debt, record) end
-		busy = false
-		if not clean or not called or not current() then return nil end
+		release()
+		lease = nil
+		if not called or not current() then return nil end
 		return result
 	end
 	return { inspect = inspect, current = current }
@@ -1339,15 +1216,14 @@ local function number_row_names(native, connection)
 	local raw
 	if status == 0 and tonumber(actual[0]) == 31 and tonumber(format[0]) == 8
 		and tonumber(count[0]) <= 4096 and tonumber(remaining[0]) == 0 and bytes[0] ~= nil then
-		local called, result = pcall(ffi.string, bytes[0], tonumber(count[0]))
-		if called then raw = result end
+		local _, result = pcall(ffi.string, bytes[0], tonumber(count[0]))
+		raw = result -- The text of a failure lacks the final NUL, refused below.
 	end
 	if bytes[0] ~= nil then native.x11.XFree(bytes[0]) end
 	if type(raw) ~= "string" or raw:sub(-1) ~= "\0" then return nil end
 	local fields, offset = {}, 1
 	while offset <= #raw do
-		local last = raw:find("\0", offset, true)
-		if not last then return nil end
+		local last = raw:find("\0", offset)
 		fields[#fields + 1] = raw:sub(offset, last - 1)
 		offset = last + 1
 	end
@@ -1367,7 +1243,7 @@ end
 function M.installed_number_row_source(id, include_root)
 	if type(id) ~= "string" or not id:match("^[a-z][a-z0-9_]*$")
 		or type(include_root) ~= "string" or include_root:sub(1, 1) ~= "/"
-		or include_root:find("\0", 1, true) then return nil, "number-row-invalid-installed-source" end
+		or include_root:find("\0") then return nil, "number-row-invalid-installed-source" end
 	local native, reason = bind()
 	if not native then return nil, reason end
 	local display_name = os.getenv("DISPLAY")
@@ -1375,7 +1251,6 @@ function M.installed_number_row_source(id, include_root)
 	local connection
 	connection, reason = connect(native, display_name)
 	if not connection then return nil, reason end
-	drain(native, connection)
 	local fields, raw = number_row_names(native, connection)
 	if not fields then return nil, "number-row-native-layout-names-unavailable" end
 	local context, keymap, bytes
@@ -1399,16 +1274,15 @@ function M.installed_number_row_source(id, include_root)
 	if bytes ~= nil then native.ffi.C.free(bytes) end
 	if keymap ~= nil then native.xkb.xkb_keymap_unref(keymap) end
 	if context ~= nil then native.xkb.xkb_context_unref(context) end
-	if not called or type(expected) ~= "string" or type(groups) ~= "number" then
+	if not called or not groups then
 		return nil, "number-row-installed-map-unavailable"
 	end
 	local receipt = M.read(expected, groups)
-	if not receipt or _native ~= native or _connection ~= connection then
+	if not receipt or _connection ~= connection then
 		return nil, "number-row-installed-source-raced"
 	end
 	local _, current_raw = number_row_names(native, connection)
-	if _native ~= native or _connection ~= connection or _generation ~= receipt.generation
-		or _last_group ~= receipt.group or raw ~= current_raw then return nil, "number-row-installed-source-raced" end
+	if _connection ~= connection or _generation ~= receipt.generation or raw ~= current_raw then return nil, "number-row-installed-source-raced" end
 	local layout_ids = {}
 	for value in (fields[3] .. ","):gmatch("(.-),") do layout_ids[#layout_ids + 1] = value end
 	if layout_ids[receipt.group + 1] ~= id then return nil, "number-row-desired-layout-inactive" end
@@ -1435,9 +1309,7 @@ function M.number_row_source_current(capability)
 	if not owned then return false end
 	local receipt = M.read(owned.keymap, owned.groups)
 	if not receipt or receipt.group ~= owned.group or receipt.generation ~= owned.generation then return false end
-	local native, connection = _native, _connection
-	if not native or not connection then return false end
-	local _, raw = number_row_names(native, connection)
+	local _, raw = number_row_names(_native, _connection)
 	return raw == owned.rules
 end
 
@@ -1447,36 +1319,31 @@ function M.capture_number_row_namespace(id, expected, groups)
  if type(id) ~= "string" or not id:match("^[a-z][a-z0-9_]*$") then return nil end
  local receipt = M.read(expected, groups)
  local native, connection = _native, _connection
- if not receipt or not native or not connection then return nil end
+ if not receipt then return nil end
  local fields, raw = number_row_names(native, connection)
  if not fields then return nil end
  local layouts = {}; for value in (fields[3] .. ","):gmatch("(.-),") do layouts[#layouts + 1] = value end
  if layouts[receipt.group + 1] ~= id then return nil end
  local after = M.read(expected, groups)
- if not after or after.generation ~= receipt.generation or after.group ~= receipt.group
-  or _native ~= native or _connection ~= connection then return nil end
+ if not after or after.generation ~= receipt.generation or _connection ~= connection then return nil end
  local _, current_raw = number_row_names(native, connection)
- if _native ~= native or _connection ~= connection or _generation ~= after.generation
-  or _last_group ~= after.group or raw ~= current_raw then return nil end
+ if _connection ~= connection or _generation ~= after.generation or raw ~= current_raw then return nil end
  local cap = setmetatable({}, { __newindex = function() error("native namespace snapshots are immutable", 2) end, __metatable = false })
  asynchronous_number_row_sources[cap] = { map = expected, groups = groups, fields = fields, raw = raw,
-  generation = receipt.generation, group = receipt.group, connection = connection, native = native }
+  generation = receipt.generation, group = receipt.group, connection = connection }
  return cap
 end
 
 --- Returns only the exact issuer's detached namespace while the native epoch holds.
 function M.number_row_namespace_view(capability)
  local owned = asynchronous_number_row_sources[capability]
- if not owned or _native ~= owned.native or _connection ~= owned.connection then return nil end
+ if not owned or _connection ~= owned.connection then return nil end
  local before = M.read(owned.map, owned.groups)
- if not before or before.generation ~= owned.generation or before.group ~= owned.group
-  or _native ~= owned.native or _connection ~= owned.connection then return nil end
- local _, raw = number_row_names(owned.native, owned.connection)
- if _native ~= owned.native or _connection ~= owned.connection then return nil end
+ if not before or before.generation ~= owned.generation or _connection ~= owned.connection then return nil end
+ local _, raw = number_row_names(_native, owned.connection)
+ if _connection ~= owned.connection then return nil end
  local after = M.read(owned.map, owned.groups)
- if not after or after.generation ~= owned.generation or after.group ~= owned.group
-  or _native ~= owned.native or _connection ~= owned.connection or _generation ~= after.generation
-  or _last_group ~= after.group or raw ~= owned.raw then return nil end
+ if not after or after.generation ~= owned.generation or raw ~= owned.raw then return nil end
  local fields = owned.fields
  return { rules = fields[1], model = fields[2], layout = fields[3], variant = fields[4], options = fields[5],
   generation = owned.generation, group = owned.group }
@@ -1506,7 +1373,7 @@ function M.acknowledge_number_row_projection(capability, projected, groups)
  if context ~= nil then native.xkb.xkb_context_unref(context) end
  if not called or type(canonical) ~= "string" then return nil end
  local receipt = M.read(canonical, groups)
- if not receipt or receipt.generation ~= owned.generation or receipt.group ~= owned.group
+ if not receipt or receipt.generation ~= owned.generation
   or not M.number_row_namespace_view(capability) then return nil end
  return canonical
 end
@@ -1562,11 +1429,11 @@ function M.capture_receiving_source(kernel)
 	local connection = connect(native, display_name)
 	if not connection or not connection.xi_opcode or not drain(native, connection) then return nil end
 	connection.receiving = connection.receiving or {}
-	connection.receiving_revision = connection.receiving_revision or 0
-	local revision, lifetime = connection.receiving_revision, connection.lifetime
+	local revision = connection.receiving_revision
 	local intern_atom = native.x11.XInternAtom
 	local retired, constructing, unresolved = false, true, false
-	local controller, association, token, target, checked = {}, nil, nil, nil, nil
+	-- What a failed native call may still use stays referenced: kept.
+	local controller, association, target, checked = { kept = {} }, nil, nil, nil
 	local subscriptions = { index = 1, complete = false }
 	local writer_ports = {}
 	for _, name in ipairs({ "owner_current", "acquire_path", "current", "retire", "closed", "close" }) do writer_ports[name] = writer[name] end
@@ -1574,53 +1441,43 @@ function M.capture_receiving_source(kernel)
 		if retired or unresolved or M.capture_receiving_source ~= original_receiving_capture
 			or package.loaded["platform.input.uinput_writer"] ~= Writer or Writer.kernel_source_ports ~= kernel_ports
 			or kernel_ports(kernel) ~= writer or native.x11.XInternAtom ~= intern_atom
-			or _native ~= native or _connection ~= connection or connection.retired
-			or connection.lifetime ~= lifetime or connection.receiving_revision ~= revision
-			or connection.cookie_debt or connection.cleanup_debt or not ports_current(native) then return false end
+			or _connection ~= connection or connection.receiving_revision ~= revision
+			or not ports_current(native) then return false end
 		for name, port in pairs(writer_ports) do if writer[name] ~= port then return false end end
 		return writer_ports.owner_current() == true and writer_ports.closed() == true
 	end
+	--- Borrows the display while the source stands.
 	local function hold()
-		if not current() then return false end
+		local called, held = pcall(current)
+		if not called or not held then return false end
 		connection.borrowed = connection.borrowed + 1
 		return true
 	end
-	local function release()
-		if connection.borrowed <= 0 then return false end
-		connection.borrowed = connection.borrowed - 1
-		-- No recursive close while controller cleanup is in flight.
-		return true
-	end
+	-- No recursive close while controller cleanup is in flight.
+	local function release() connection.borrowed = connection.borrowed - 1 end
+	--- Ends the source and keeps its display for good: a native call left something
+	--- whose custody nobody can tell.
 	local function debt(record)
 		unresolved, connection.cleanup_debt = true, true
-		controller.debt = record or controller.debt or {}
+		table.insert(controller.kept, record)
 	end
 	controller.retire = function()
 		if controller.retiring then return false end
 		if controller.closed then return true end
-		retired, controller.retiring = true, true
-		if constructing or (association and association.retirement_ready() ~= true)
-			or (checked and checked.retirement_ready() ~= true) then
-			controller.retiring = false; return false
-		end
-		local clean = not unresolved
-		if subscriptions.request then
-			local owned = subscriptions.request; subscriptions.request = nil
-			local called, value = pcall(checked.cancel, owned)
-			if not called or value ~= true then clean = false end
-		end
-		if token then
-			local owned = token; token = nil
-			local called, value = pcall(association.cancel, owned)
-			if not called or value ~= true then clean = false end
-		end
-		local called, value = pcall(writer_ports.close)
-		if not called or value ~= true then clean = false end
+		retired = true
+		if constructing or (association and not association.retirement_ready())
+			or (checked and not checked.retirement_ready()) then return false end
+		controller.retiring = true
+		if subscriptions.request then checked.cancel(subscriptions.request) end
+		if association then association.retire() end
+		if not given_back(writer_ports.close, nil, true) then debt(writer_ports) end
 		controller.retiring = false
-		if clean then controller.closed = true; connection.receiving[controller] = nil else debt(controller) end
-		return clean
+		if unresolved then return false end
+		controller.closed = true
+		connection.receiving[controller] = nil
+		return true
 	end
-	connection.receiving[controller] = true -- Before any constructor/FFI callbacks.
+	connection.receiving[controller] = controller -- Before any constructor/FFI callbacks.
 	local called, value = pcall(function()
 		local mask = native.ports.new("unsigned char[2]")
 		mask[0], mask[1] = 2, 24 -- DeviceChanged (1), Hierarchy (11), Property (12).
@@ -1632,41 +1489,36 @@ function M.capture_receiving_source(kernel)
 		if not atom or atom <= 0 or atom > 4294967295 or atom % 1 ~= 0 or not current() then return false end
 		checked = build_checked_xi(native.ffi, native, connection, current, hold, release, debt)
 		if not checked then return false end
-		association = build_output_association(checked, writer_ports, atom, current, hold, release, debt)
-		token = association.start()
-		if not token or not current() then return false end
-		target = build_receiving_map(native.ffi, native, connection, association, token, current,
-			function() return drain(native, connection) end, hold, release, debt, ordered_aliases,
+		association = build_output_association(checked, writer_ports, atom, hold, release, debt)
+		if not association.start() then return false end
+		target = build_receiving_map(native.ffi, native, connection, association,
+			function() return drain(native, connection) end, hold, release, debt,
 			function() return _input_generation end)
-		return target ~= nil and current()
+		return current()
 	end)
 	constructing = false
-	if not called or value ~= true or retired then controller.retire(); return nil end
+	if not called or value ~= true then controller.retire(); return nil end
 	local capability = {}
 	receiving_controllers[capability] = controller
-	controller.current = function() return current() and target.current() == true end
+	controller.current = target.current
 	controller.drive = function()
-		if not current() or not drain(native, connection) or not current() then return false end
-		local facts, reason = association.drive(token)
+		if not drain(native, connection) then return false end
+		local facts, going = association.drive()
 		if not facts then
-			if reason == "pending" then return nil end
+			if going then return nil end
 			return false
 		end
 		if not subscriptions.complete then
 			if subscriptions.request then
-				local observed, refusal, consumed = checked.poll(subscriptions.request)
-				if consumed == true then subscriptions.request = nil end
-				if not observed then
-					if refusal == "pending" then return nil end
-					return false
-				end
-				if observed.selected ~= true or not current() then return false end
+				local confirmed, waiting = checked.poll(subscriptions.request)
+				if waiting then return nil end
+				if not confirmed then return false end
 				subscriptions.index = subscriptions.index + 1
 			end
 			if subscriptions.index <= 2 then
 				local id = subscriptions.index == 1 and facts.device or facts.attachment
 				subscriptions.request = checked.select_xkb(id)
-				if not subscriptions.request or not current() then return false end
+				if not subscriptions.request then return false end
 				return nil -- Retained checked void ACK on the next original queue drive.
 			end
 			subscriptions.complete = true
@@ -1677,11 +1529,11 @@ function M.capture_receiving_source(kernel)
 		-- Data exclusion only. An input lease is authenticated separately by Hook.
 		-- Canonical kernel event names exclude symlink/by-id/hardlink aliases that
 		-- are absent from the original /proc device inventory.
-		if type(source) ~= "string" or #source > 1024 or not current() or not subscriptions.complete then return false end
+		if type(source) ~= "string" or #source > 1024 or not subscriptions.complete then return false end
 		local number = source:match("^/dev/input/event([0-9]+)$")
 		if not number or (#number > 1 and number:sub(1, 1) == "0") then return false end
-		local facts = association.drive(token)
-		return facts ~= nil and facts.status == "kernel-node-associated" and facts.path ~= source and current()
+		local facts = association.drive()
+		return facts ~= nil and facts.path ~= source
 	end
 	controller.inspect = function(expected, groups, receive)
 		if controller.drive() ~= true then return nil end
