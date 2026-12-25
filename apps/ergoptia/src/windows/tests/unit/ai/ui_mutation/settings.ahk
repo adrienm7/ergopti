@@ -22,3 +22,5 @@
 #Include settings/test_hotkeys_chords.ahk
 #Include settings/test_hotkeys_identity.ahk
 #Include settings/test_hotkeys_plan.ahk
+#Include settings/test_g2kill_identity.ahk
+#Include settings/test_g2kill_persist.ahk

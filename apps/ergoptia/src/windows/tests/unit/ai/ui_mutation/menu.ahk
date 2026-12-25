@@ -30,3 +30,6 @@
 #Include menu/test_agentinit_init_runtime.ahk
 #Include menu/test_agentinit_init_boot.ahk
 #Include menu/test_agentinit_blank_values.ahk
+#Include menu/test_g2kill_init.ahk
+#Include menu/test_g2kill_labels.ahk
+#Include menu/test_g2kill_models.ahk
