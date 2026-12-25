@@ -1493,7 +1493,9 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			const t = of(a);
 			if (t) return t.shift ? 1 : 0;
 			const c = count.get(a + b);
-			return c ? (map.get(a + b) || 0) / c : 0;
+			// A table cut to its most frequent n-grams may hold more triples than
+			// their pair: past a whole share, a run of spaces would grow for ever.
+			return c ? Math.min(1, (map.get(a + b) || 0) / c) : 0;
 		};
 		for (;;) {
 			const next = new Map();

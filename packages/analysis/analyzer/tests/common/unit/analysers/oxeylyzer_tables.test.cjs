@@ -254,21 +254,23 @@ check("another analyser's counts leave the tables to stand for the text", () => 
 });
 
 check('an n-gram split between the main tables and the breaks counts once', () => {
-	// Half of each pair and triple on either side: the counts of the text.
-	const text = textOfLoneGaps(500, 13);
-	const { chars, bigrams, trigrams, breaks } = engine.ngramsFromText(text);
-	const pairs = multiplied({ ...bigrams, ...breaks.bigrams }, 1 / 2);
-	const triples = multiplied({ ...trigrams, ...breaks.trigrams }, 1 / 2);
-	checkScore(
-		{
-			chars,
-			bigrams: pairs,
-			trigrams: triples,
-			breaks: { chars: breaks.chars, bigrams: pairs, trigrams: triples }
-		},
-		countTokens(text, { own: false }),
-		'split'
-	);
+	// Half of each pair and triple on either side: the counts of the text. In the
+	// second, « D » follows a held Shift one time in four.
+	for (const text of [textOfLoneGaps(500, 13), 'E De De De Ded'.repeat(8)]) {
+		const { chars, bigrams, trigrams, breaks } = engine.ngramsFromText(text);
+		const pairs = multiplied({ ...bigrams, ...breaks.bigrams }, 1 / 2);
+		const triples = multiplied({ ...trigrams, ...breaks.trigrams }, 1 / 2);
+		checkScore(
+			{
+				chars,
+				bigrams: pairs,
+				trigrams: triples,
+				breaks: { chars: breaks.chars, bigrams: pairs, trigrams: triples }
+			},
+			countTokens(text, { own: false }),
+			text.slice(0, 20)
+		);
+	}
 });
 
 // ==========================================
