@@ -982,13 +982,12 @@ end
 --- Sends a message into the session's page.
 --- @param session table
 --- @param message table
---- @return boolean submitted
 local function send(session, message)
-	if _session ~= session or _window ~= session.webview then return false end
+	if _session ~= session or _window ~= session.webview then return end
 	local ok_json, json = pcall(hs.json.encode, message)
 	if not ok_json or type(json) ~= "string" then
 		Logger.error(LOG, "A diagnostics message could not be encoded: %s.", tostring(json))
-		return false
+		return
 	end
 	local WebviewResult = require("core.ui.adapters.webview_result")
 	local ok, err = pcall(function()
@@ -1001,9 +1000,7 @@ local function send(session, message)
 	end)
 	if not ok then
 		Logger.error(LOG, "The diagnostics page could not be reached: %s.", tostring(err))
-		return false
 	end
-	return true
 end
 
 --- Starts the probes of the session's snapshot; each answer is kept in the
