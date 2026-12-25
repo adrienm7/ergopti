@@ -44,7 +44,7 @@ _HCfgTestOverridePath() {
 	global _HCfgTestFixtureRoot
 	if _HCfgTestFixtureRoot == "" {
 		Candidate := A_Temp . "\ergopti_hotstrings_config_unit_"
-			. DllCall("GetCurrentProcessId", "UInt") . "_" . A_ScriptHwnd
+			. DllCall("GetCurrentProcessId", "UInt") . "_" . A_ScriptHwnd . "_" . Random(1000, 999999)
 		FSCreateDirectoryExclusiveStrict(Candidate)
 		_HCfgTestFixtureRoot := Candidate
 	}

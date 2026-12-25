@@ -15,8 +15,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { MODULE } = require('./lib/harness.cjs');
 const h = require('./lib/harness.cjs');
-const { EXPIRY, SOURCE, STABLE_ID, fakeQualification } = require('./lib/fake-qualification.cjs');
-const state = fakeQualification({ owned: null });
+const { SOURCE } = h;
 const swift = h.fresh('swift_xctest_evidence.cjs');
 const notice = require(h.diagnostics('owned_program_xctest_notice.cjs'));
 
@@ -219,10 +218,7 @@ test('a tampered or malformed verdict is invalid evidence', () => {
 		summary_null: (v) => (v.summary = null),
 		summary_tests: (v) => v.summary.tests++,
 		summary_failures: (v) => v.summary.failures++,
-		summary_unexpected: (v) => v.summary.unexpected++,
-		qualification: (v) => (v.qualification = {}),
-		brew: (v) => (v.brew_qualification = {}),
-		owned: (v) => (v.owned_runtime_qualification = {})
+		summary_unexpected: (v) => v.summary.unexpected++
 	};
 	// A verdict refused for its shape echoes nothing; a mismatch echoes its statuses.
 	const shape = [
@@ -265,40 +261,6 @@ test('a verdict without summary matches only a transcript without one', () => {
 	});
 });
 
-test('a deferred run never qualifies the root', () => {
-	const receipt = {
-		mode: 'deferred',
-		profile_id: STABLE_ID,
-		expires_at: EXPIRY,
-		artifact: { methods: { P: ['testP'] }, path: 'x/B.swift', name: 'testB' }
-	};
-	const env = { GITHUB_SHA: SOURCE };
-	const selected = h.text(h.run({ [SUITE]: METHODS }));
-	const scenarios = [
-		[swift.pacQualification({ ...receipt, profile_id: 'auto' }, env, new Date(0)), null],
-		[
-			swift.pacQualification({ ...receipt, mode: 'full' }, env, new Date(0)),
-			swift.brewQualification(receipt, env, new Date(0))
-		]
-	];
-	state.owned = {
-		id: STABLE_ID,
-		expires_at: EXPIRY,
-		scopes: { 'macos-owned-runtime': { methods: { O: ['testO'] } } }
-	};
-	scenarios.push([
-		swift.pacQualification({ ...receipt, mode: 'full' }, env, new Date(0)),
-		swift.brewQualification({ ...receipt, mode: 'full' }, env, new Date(0))
-	]);
-	for (const [admission, brewAdmission] of scenarios) {
-		const verdict = verdictOf(selected, 0, 0, admission, brewAdmission);
-		assert.equal(verdict.complete, true);
-		const result = notice.judge(verdict, selected, admission, brewAdmission);
-		assert.equal(result.own_qualified, true);
-		assert.equal(result.root_qualified, false);
-	}
-});
-
 const line = (level, sha, r) =>
 	`::${level} title=Owned program native XCTest::sha=${sha}; own_qualified=${r.own_qualified}; root_xctest_qualified=${r.root_qualified}; expected=14; started=${r.started}; completed=${r.completed}; passed=${r.passed}; unexecuted=${r.unexecuted}; skipped=${r.skipped}; failed=${r.failed}; duplicate=${r.duplicate}; unexpected=${r.unexpected}; ordering=${r.ordering}; script=${r.script}; capture=${r.capture}; collector=${r.collector}; reason=${r.reason}.`;
 const UNAVAILABLE = { ...INVALID, reason: 'input-unavailable' };
@@ -331,61 +293,17 @@ test('main needs a validated commit and a closed argument shape', (t) => {
 	const logs = [];
 	const call = (args) => notice.main(args, (text) => logs.push(text));
 	const three = [verdict, log, SOURCE];
-	const P = '--pac-qualification-receipt';
-	const B = '--brew-qualification-receipt';
 	for (const args of [
 		[verdict, log, 'x' + SOURCE],
 		[verdict, log, SOURCE + 'x'],
 		[verdict, log, SOURCE.slice(1)],
 		[verdict, log],
-		[...three, P],
-		[...three, B, log],
-		[...three, P, log, B],
-		[...three, P, log, P, log],
-		[...three, B, log, B, log],
-		[...three, P, log, B, log, B, log]
+		[...three, log],
+		[...three, log, log]
 	]) {
 		assert.equal(call(args), 1, args.join(' '));
 		assert.equal(logs.pop(), line('warning', 'unknown', UNAVAILABLE), args.join(' '));
 	}
-});
-
-test('main loads the optional receipts', (t) => {
-	h.patch(t, process.env, { GITHUB_SHA: SOURCE });
-	state.owned = null;
-	const receipt = (mode) =>
-		JSON.stringify({
-			mode,
-			profile_id: STABLE_ID,
-			expires_at: EXPIRY,
-			artifact: { methods: { P: ['testP'] }, path: 'x/B.swift', name: 'testB' }
-		});
-	const directory = h.tmp(t);
-	const selected = h.text(h.run({ [SUITE]: METHODS }));
-	const pac = h.write(directory, 'pac', receipt('full'));
-	const brew = h.write(directory, 'brew', receipt('deferred'));
-	const admissions = [swift.readPacQualification(pac), swift.readBrewQualification(brew)];
-	const log = h.write(directory, 'log', selected);
-	const verdict = h.write(
-		directory,
-		'verdict',
-		JSON.stringify(verdictOf(selected, 0, 0, ...admissions))
-	);
-	const logs = [];
-	const call = (...extra) =>
-		notice.main([verdict, log, SOURCE, ...extra], (text) => logs.push(text));
-	const P = '--pac-qualification-receipt';
-	const B = '--brew-qualification-receipt';
-	assert.equal(call(P, pac, B, brew), 0);
-	assert(logs.pop().includes('root_xctest_qualified=false'));
-	assert.equal(call(P, pac), 1);
-	assert(logs.pop().includes('reason=invalid-evidence'));
-	const plain = files(t, full());
-	assert.equal(
-		notice.main([plain.verdict, plain.log, SOURCE, P, pac], (text) => logs.push(text)),
-		0
-	);
-	assert.equal(logs.pop(), line('notice', SOURCE, COMPLETE));
 });
 
 test('main defaults to the process arguments and console', (t) => {
@@ -435,15 +353,4 @@ test('a second ending of another verdict removes the pass', () => {
 	lines.splice(at + 1, 0, lines[at].replace(' passed ', ' failed '));
 	const result = judge(h.text(lines));
 	assert.deepEqual([result.passed, result.failed, result.duplicate], [13, 1, 1]);
-});
-
-test('a named receipt that cannot be read is refused even alone', (t) => {
-	const { log, verdict, directory } = files(t, full());
-	const logs = [];
-	const args = [verdict, log, SOURCE, '--pac-qualification-receipt', directory + '/none'];
-	assert.equal(
-		notice.main(args, (text) => logs.push(text)),
-		1
-	);
-	assert.equal(logs[0], line('warning', SOURCE, INVALID));
 });

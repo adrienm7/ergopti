@@ -11,7 +11,6 @@
 'use strict';
 const assert = require('node:assert/strict');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
-const { assertLinuxQualifiedRun } = require('./ci-linux-qualified-run.cjs');
 const path = require('node:path');
 const { run, receipt, readCount } = require('./run-linux-fd-sha256-native.cjs');
 
@@ -256,7 +255,7 @@ assert.equal(
 assert.equal(Pipeline.stepField(step, 'continue-on-error'), null);
 assert.equal(Pipeline.stepField(step, 'working-directory'), null);
 assert.equal(Pipeline.stepField(step, 'timeout-minutes'), '3');
-assertLinuxQualifiedRun(Pipeline.runOf(step), [
+assert.deepEqual(Pipeline.runOf(step), [
 	'set -euo pipefail',
 	'npm run --silent test:linux:fd-sha256-native | tee "$RUNNER_TEMP/linux-fd-sha256-native.log"'
 ]);

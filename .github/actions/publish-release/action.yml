@@ -9,9 +9,9 @@
 # prerelease-fast.yml for a fast prerelease; neither keeps a copy of a step.
 #
 # The caller checks out the source with its full history and a token that can
-# push tags, sets up Node, and sets the job env the qualification helpers
-# read: LINUX_BUNDLE_ASSET, ERGOPTI_NATIVE_QUALIFICATION_PROFILE,
-# ERGOPTI_DEV_RELEASE_* and ERGOPTI_WINDOWS_SIGNING_CONFIGURED.
+# push tags, sets up Node, and sets the job env the publication helpers
+# read: LINUX_BUNDLE_ASSET, ERGOPTI_DEV_RELEASE_*
+# and ERGOPTI_WINDOWS_SIGNING_CONFIGURED.
 # platforms names the OS assets the release carries. ci.yml always passes the
 # three; a fast prerelease passes the OSes it built, and without macOS the
 # Sparkle feeds and the Homebrew cask stay untouched (skip_feed), since their
@@ -312,13 +312,12 @@ runs:
 
     # Skipped only when the preflight found this commit's tag from an earlier
     # attempt of this run.
-    - name: Recheck selected native qualification before publication
+    - name: Recheck the Windows signing evidence before publication
       shell: bash
       env:
         ERGOPTI_WINDOWS_CREATE_RELEASE: ${{ steps.preflight.outputs.create_release }}
       run: |
         set -euo pipefail
-        node tools/ci/dev-release-qualification.cjs --publication-admit >> "$GITHUB_ENV"
         node tools/ci/windows-stable-signing.cjs --publication-admit >> "$GITHUB_ENV"
         echo "ERGOPTI_WINDOWS_CREATE_RELEASE=$ERGOPTI_WINDOWS_CREATE_RELEASE" >> "$GITHUB_ENV"
 
@@ -331,7 +330,6 @@ runs:
         RELEASE_SHA: ${{ inputs.source_sha }}
       run: |
         set -euo pipefail
-        node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
         node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
         tag="$TAG"
         sha="$RELEASE_SHA"
@@ -358,11 +356,7 @@ runs:
         RELEASE_SHA: ${{ inputs.source_sha }}
       run: |
         set -euo pipefail
-        node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
         node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
-        if [ -n "${ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE:-}" ]; then
-            ERGOPTI_NATIVE_QUALIFICATION_NOTE="${ERGOPTI_NATIVE_QUALIFICATION_NOTE:-}"$'\n\n'"$ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE"
-        fi
         mapfile -t assets < <(find release-assets -type f)
         echo "Assets to attach (${#assets[@]}):"
         printf '  %s\n' "${assets[@]}"
@@ -374,7 +368,7 @@ runs:
         # release is public: an app that checks before the full body is written
         # must not offer it to a computer it does not run on.
         minimum_system=$(node tools/build/release-minimum-system.cjs line)
-        flags=("--notes" "$minimum_system"$'\n\n'"${ERGOPTI_NATIVE_QUALIFICATION_NOTE:-}")
+        flags=("--notes" "$minimum_system"$'\n\n'"${ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE:-}")
         case "$PRERELEASE" in
             true) flags+=("--prerelease") ;;
             false) ;;
@@ -389,7 +383,6 @@ runs:
             "${flags[@]}" \
             "${assets[@]}"
 
-        node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
         node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
         node tools/build/publish-verified-release.cjs \
             "$TAG" "$GITHUB_REPOSITORY" "${assets[@]}"
@@ -466,7 +459,6 @@ runs:
         done
         if ! git -C "$worktree" diff --cached --quiet; then
             git -C "$worktree" commit -m "chore(release): update ${targets[*]} for $TAG"
-            node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
             node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
             git -C "$worktree" push origin "HEAD:refs/heads/${branch}"
         fi
@@ -530,7 +522,6 @@ runs:
             echo "$cask already names $TAG."
         else
             git -C "$tap" commit -m "chore(release): $cask for $TAG"
-            node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
             node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
             git -C "$tap" push origin HEAD
             echo "Published $cask for $TAG to $TAP_REPOSITORY."
@@ -781,18 +772,6 @@ runs:
         <!-- ergopti:section=footer -->
         EOF
 
-        node - "$TAG" >> "$body_file" <<'NODE'
-        const policy = require('./.github/ci/dev_release_qualification_exceptions.json');
-        if (process.argv[2] === policy.tag) {
-          console.log('\n### Native validation limitations\n');
-          console.log('This dev prerelease has maintainer-authorized temporary qualification deferrals. Deferred checks are not passes and do not certify the affected features.\n');
-          for (const [scope, record] of Object.entries(policy.scopes)) {
-            console.log('- **DEFERRED — ' + scope + ':** ' + record.reason + ' (qualified:false)');
-          }
-          console.log('\nThe CI qualification artifacts record the exact source and missing evidence. Build, signing, installation and all other test requirements remain active. Full execution returns for the next tag or after ' + policy.expires_at + '.\n');
-        }
-        NODE
-
         cat >> "$body_file" << EOF
 
         ---
@@ -800,10 +779,6 @@ runs:
 
         <!-- /ergopti:section -->
         EOF
-        if [ -n "${ERGOPTI_NATIVE_QUALIFICATION_NOTE:-}" ]; then
-            printf '\n## Native qualification limits\n\n%s\n' "$ERGOPTI_NATIVE_QUALIFICATION_NOTE" >> "$body_file"
-        fi
-        node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null
         node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null
         if [ -n "${ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE:-}" ]; then
             printf '\n## Windows signature qualification\n\n%s\n' "$ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE" >> "$body_file"

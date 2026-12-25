@@ -55,7 +55,6 @@ _RejectRunnerArguments(Message) {
 global _AHK_DRY_RUN := false
 global _AHK_ONLY_FILTER := ""
 global _AHK_INTERACTIVE := false
-global _AHK_QUALIFICATION_PROFILE := ""
 global _AHK_MODULE := ""
 global _AHK_LIST_FILE := ""
 global _AHK_LIST_ORDER := false
@@ -80,13 +79,6 @@ while (_riArgIndex <= A_Args.Length) {
 		if !RegExMatch(_riArg, "^--shuffle=[1-9]\d{0,9}$") || Integer(SubStr(_riArg, 11)) >= 2147483647
 			_RejectRunnerArguments("--shuffle requires a whole number from 1 to 2147483646")
 		_AHK_SHUFFLE := Integer(SubStr(_riArg, 11))
-	}
-	else if (SubStr(_riArg, 1, 24) == "--qualification-profile=") {
-		if _AHK_QUALIFICATION_PROFILE != ""
-			_RejectRunnerArguments("--qualification-profile may be supplied only once")
-		_AHK_QUALIFICATION_PROFILE := SubStr(_riArg, 25)
-		if _AHK_QUALIFICATION_PROFILE == ""
-			_RejectRunnerArguments("--qualification-profile requires a non-empty id")
 	}
 	else if (SubStr(_riArg, 1, 9) == "--module=") {
 		if _AHK_MODULE != ""
@@ -395,8 +387,6 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 ; json.ahk must precede locale.ahk — _I18nLoadLocaleMap delegates to JsonParse.
 #Include ../settings/engine/registry.ahk
 #Include ../core/text/engine/json.ahk
-; Keep the standalone assertion library independent of production JSON symbols.
-TestQualificationRegisterParser(JsonParse)
 #Include ../settings/engine/program_parameter.ahk
 #Include ../core/process/adapters/program_providers.ahk
 #Include ../shortcuts/ui/action_picker_webview.ahk
@@ -699,6 +689,7 @@ InstallSendNoOps()
 #Include unit/menu/test_manifest_menu_declarations_are_read.ahk
 #Include unit/menu/test_manifest_menu_declared_groups.ahk
 #Include unit/menu/test_manifest_menu_captions.ahk
+#Include unit/menu/test_hotstring_menu_row_clicks.ahk
 #Include unit/menu/test_manifest_menu_parent_groups.ahk
 #Include unit/core/i18n/test_language_deferred_declared_parent.ahk
 #Include unit/menu/test_manifest_menu_checked_when.ahk
@@ -1885,7 +1876,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/suite/test_runner_only_filter.ahk
 #Include meta/suite/test_host_capability_probes.ahk
 #Include meta/suite/test_runner_failure_ergonomics.ahk
-#Include unit/suite/test_qualification_parser_owner.ahk
 #Include unit/suite/test_process_residue.ahk
 #Include meta/suite/test_ahk_os_purity_ratchet.ahk
 #Include meta/suite/test_ahk_os_purity_inputs.ahk
@@ -3146,6 +3136,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/test_storage_envelopes_and_private_store.ahk
 #Include unit/core/i18n/test_locale_loading_rules.ahk
 #Include unit/core/i18n/test_locale_selection_rules.ahk
+#Include unit/core/i18n/test_locale_boundary_rules.ahk
 #Include unit/core/lifecycle/engine/reload/test_deferral_limits.ahk
 #Include unit/core/lifecycle/engine/reload/test_prepared_files_limits.ahk
 #Include unit/core/lifecycle/engine/reload/test_second_launch_bounds.ahk
@@ -3229,6 +3220,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/nav_event_owner/test_terminal_output_missing_guards.ahk
 #Include unit/apps/test_encryptor_empty_file.ahk
 #Include unit/core/crypto/test_random_integer_range.ahk
+#Include unit/core/crypto/test_crypto_edge_refusals.ahk
+#Include unit/core/crypto/test_crypto_over_failing_windows.ahk
 #Include unit/core/fs/test_empty_byte_write.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_repeated_clicks.ahk
 #Include unit/core/network/adapters/test_final_line_feed_refusals.ahk

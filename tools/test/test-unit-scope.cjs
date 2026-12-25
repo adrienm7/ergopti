@@ -113,7 +113,7 @@ const refuses = (action) => {
 	);
 	assert.ok(windows.includes('module: ${{ fromJSON(inputs.unit_scope).rows }}'));
 	assert.ok(windows.includes('UNIT_FILES: ${{ steps.unit-scope.outputs.files }}'));
-	assert.ok(windows.includes('$qualificationArgument$filesArgument'));
+	assert.ok(windows.includes('--module=$env:ERGOPTI_AHK_MODULE$filesArgument'));
 	checks++;
 }
 // A row's decision: a full scope runs it whole, a scoped one runs its list or

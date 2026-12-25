@@ -24,7 +24,6 @@ const FIELDS = Object.freeze([
 	'prerelease',
 	'channel',
 	'linux_bundle',
-	'native_qualification_profile',
 	'lane_windows',
 	'lane_macos',
 	'lane_linux',
@@ -157,7 +156,7 @@ function context(env) {
 	return result;
 }
 
-/** Validates the original plan, retaining its approved qualification selection. */
+/** Validates the original plan. */
 function validate(record) {
 	exactKeys(record, ['schema_version', 'context', 'plan']);
 	assert.equal(record.schema_version, 1);
@@ -181,7 +180,6 @@ function validate(record) {
 		);
 	assert.ok(['true', 'false'].includes(p.release));
 	assert.match(p.linux_bundle, /^[A-Za-z0-9._+-]+\.tar\.gz$/);
-	assert.match(p.native_qualification_profile, /^[A-Za-z0-9_.-]*$/);
 	const lanes = selectLanes(c.event, c.selection);
 	for (const [os, enabled] of Object.entries(lanes))
 		if (!laneLeftOut(c, p, os)) assert.equal(p[`lane_${os}`], String(enabled));
