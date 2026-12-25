@@ -19,5 +19,19 @@
 		"mutator": "ConditionalExpression",
 		"replacement": "true",
 		"reason": "The cache only saves building an identical formatter: the same locale and options print the same text."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/actions.server.js",
+		"source": "(word) => (word.match(/\\p{L}/gu) ?? []).length > 1 && !DRAWN_CASE.test(word)",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "Only the length of the fallback is read, and 1 is no more than 1: the word is refused either way."
+	},
+	{
+		"file": "apps/site/src/web/lib/server/actions.server.js",
+		"source": "const line = byName.get(name) ?? { name, toSet: Boolean(parameter), systems: [] };",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "The list is replaced on the next statement by the known systems it or the action names, which drops any other string."
 	}
 ]
