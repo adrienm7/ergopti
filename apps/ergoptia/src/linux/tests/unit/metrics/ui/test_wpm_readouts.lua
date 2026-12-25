@@ -1386,3 +1386,15 @@ helpers.describe("wpm readouts: edit position and size", function()
 		end)
 	end)
 end)
+
+do
+	local function canon()
+		local path = require("core.fs.engine.paths").shared("metrics/data/wpm_widget/constants.toml")
+		local handle = assert(io.open(path, "rb"), "cannot open " .. path)
+		local text = handle:read("*a")
+		handle:close()
+		return require("core.text.engine.toml_codec").decode(text)
+	end
+	require("tests.lua.metrics.wpm_widget_canon_contract").register(require("tests.helpers"), { canon = canon })
+	require("tests.lua.metrics.wpm_widget_geometry_contract").register(require("tests.helpers"), { canon = canon })
+end
