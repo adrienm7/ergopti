@@ -1,0 +1,9 @@
+--- tests/unit/metrics/engine/core/test_aggregator_helpers.lua
+
+--- ==============================================================================
+--- MODULE: Aggregator Helpers
+--- DESCRIPTION:
+--- Replays the shared cases of the rules the statistics figures are built from.
+--- ==============================================================================
+
+require("tests.lua.metrics.aggregator_helpers_contract").register(require("tests.helpers"))
