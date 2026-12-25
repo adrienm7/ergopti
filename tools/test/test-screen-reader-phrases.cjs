@@ -148,8 +148,9 @@ const region = [{ role: 'region', name: 'Settings' }];
 const orcaSays = (phrase, reader = 'orca') => sr.landmarkProblems([phrase], region, reader).length;
 check(orcaSays('leaving region., Settings, heading 2') === 0, 'a region said by its heading');
 check(orcaSays('Settings, heading 2', 'nvda') === 1, 'NVDA always says the region');
-check(orcaSays('Names, heading 2, Settings, button') === 1, 'another heading names no region');
-check(orcaSays('Settings, button') === 1, 'a name without its heading is no region');
+check(orcaSays('Names, heading 2, Settings, button') === 1, 'only its first content names it');
+check(orcaSays('Settings by area, heading 2') === 1, 'a longer name is another one');
+check(orcaSays('main content, panel, Settings, combo box') === 0, 'a region said by its group');
 check(
 	sr.landmarkProblems(
 		['main content, Settings, heading 2, a box'],
