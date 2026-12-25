@@ -287,6 +287,7 @@ function checkWeaving() {
 			'if (MutationSwitch.On = 6) {\nG(C,\n\t\t\t8)\n}\nelse {\nG(C,\n\t\t\t7)\n}'
 		)
 	);
+	checkOpenings(cloth.text);
 	// AutoHotkey reads a line starting with « ( » as a continuation section.
 	assert.doesNotMatch(cloth.text.replace(body, ''), /^\s*\(/m);
 	cloth.text.split('\n').forEach((line, index) => {
@@ -298,6 +299,26 @@ function checkWeaving() {
 	const spread = 'F(A) {\n\tG(A*)\n}\n';
 	const star = { start: spread.indexOf('*'), end: spread.indexOf('*') + 1 };
 	assert.deepEqual(weave(spread, [{ ...cut, ...star }]).apart, [0], 'a spread is no product');
+}
+
+/**
+ * A block alone on its line after a call « Fn(A, B) » turns the call into the
+ * definition of a function, which nobody runs: the tests then fail without any
+ * mutant. The variants of a statement stand in a block no line can take for its own.
+ */
+function checkOpenings(woven) {
+	assert.doesNotMatch(woven, /\n\{\n/);
+	assert.equal(
+		woven.match(/\nswitch 1 \{\ncase 1:\nif \(MutationSwitch\.On = /g).length,
+		woven.match(/^else \{$/gm).length
+	);
+	const calls = 'F(A, B) {\n\tG(A, B)\n\tH(A, 1)\n}\n';
+	const [change] = listMutants(calls, 'ahk').filter(({ original }) => original === '1');
+	assert.ok(
+		weave(calls, [change]).text.includes(
+			'\tG(A, B)\n\t\nswitch 1 {\ncase 1:\nif (MutationSwitch.On = 1) {\nH(A, 2)\n}\nelse {\nH(A, 1)\n}\n}\n'
+		)
+	);
 }
 
 /** Which verdicts of a batch are kept, and how long one mutant may take. */

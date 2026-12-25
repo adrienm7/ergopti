@@ -204,7 +204,8 @@ function slotText({ kind }, original, variants) {
 		return ` (${choices.join('')}(${original}\n))`;
 	}
 	const branches = variants.map(({ number, text }) => `if (${on(number)}) {\n${text}\n}\nelse `);
-	return `\n{\n${branches.join('')}{\n${original}\n}\n}\n`;
+	// A bare block after a line « Fn(A, B) » would make it the definition of a function.
+	return `\nswitch 1 {\ncase 1:\n${branches.join('')}{\n${original}\n}\n}\n`;
 }
 
 /** Gives each mutant its slot, and sorts out those no slot takes. */
