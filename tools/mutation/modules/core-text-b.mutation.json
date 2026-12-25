@@ -100,21 +100,21 @@
 			"reason": "What follows the first character is only read for a sigma that has a cased character before it, which the first character never has."
 		},
 		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/line_breaks.lua",
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua",
 			"source": "if not text:find(\"\\r\") then return text end",
 			"original": "not text:find(\"\\r\")",
 			"replacement": "false",
 			"reason": "The early return only spares the work: a text without a carriage return goes through both replacements unchanged."
 		},
 		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/line_breaks.lua",
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua",
 			"source": "if not text:find(\"\\r\") then return text end",
 			"original": "\"\\r\"",
 			"replacement": "\"\"",
 			"reason": "The early return only spares the work: a text without a carriage return goes through both replacements unchanged."
 		},
 		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/line_breaks.lua",
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua",
 			"source": "if not text or not text:find(\"\\r\") then return text end",
 			"original": "\"\\r\"",
 			"replacement": "\"\"",
@@ -413,6 +413,13 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "The option key only separates two readings of one text, and this memo holds one: any constant does."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
+			"source": "while index <= #raw do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Three closing quotes cannot start on the last character, so looking at it finds nothing either way."
 		}
 	]
 }

@@ -33,7 +33,6 @@ if not _ok_log or type(Logger) ~= "table" then
 end
 local LOG    = "toml_reader"
 local Bom    = require("core.text.engine.toml_codec.bom")
-local LineBreaks = require("core.text.engine.toml_codec.line_breaks")
 local BasicString = require("core.text.engine.toml_codec.basic_string")
 local Codec = require("core.text.engine.toml_codec.codec")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
@@ -771,7 +770,7 @@ end
 --- @return boolean committed Whether the complete text was accepted.
 function M.parse_text(content)
 	-- A value that is not text has no line: the parser refuses it like a malformed one.
-	return parse_lines(function() return (LineBreaks.unify(content) .. "\n"):gmatch("([^\n]*)\n") end)
+	return parse_lines(function() return (RecordScanner.unify_breaks(content) .. "\n"):gmatch("([^\n]*)\n") end)
 end
 
 --- Parses a given TOML file and returns a structured table.
@@ -820,7 +819,7 @@ function M.parse(path)
 			Logger.warn(LOG, "TOML file open failed (failure content withheld).")
 			return empty_document(), false
 		end
-		result, committed = parse_lines(function() return LineBreaks.lines(f:lines()) end)
+		result, committed = parse_lines(function() return RecordScanner.physical_lines(f:lines()) end)
 		local close_ok, closed = pcall(f.close, f)
 		if not close_ok or closed ~= true then committed = false end
 	end
