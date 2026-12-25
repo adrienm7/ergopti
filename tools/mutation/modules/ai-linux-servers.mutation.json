@@ -1272,6 +1272,13 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/local_model_probe.lua",
+			"source": "if type(capture) ~= \"function\" or type(current) ~= \"function\" then return false end",
+			"original": "type(capture) ~= \"function\" or type(current) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
 		}
 	]
 }
