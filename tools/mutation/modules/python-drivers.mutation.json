@@ -1,0 +1,265 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "python",
+			"mutate": [
+				"{ergoptia.linux}/layouts/adapters/xkb_installation/*.py"
+			],
+			"tests": [
+				"{ergoptia.linux}/layouts/adapters/xkb_installation/tests/test_*.py",
+				"{ergoptia.linux}/tests/unit/layouts/xkb_installation/test_*.py"
+			]
+		},
+		{
+			"lane": "python",
+			"mutate": [
+				"{ergoptia.shared}/core/network/adapters/*.py",
+				"{ergoptia.macos}/core/network/adapters/*.py"
+			],
+			"tests": [
+				"tools/test/python-network/test_*.py"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "declared = env.get(\"XDG_SESSION_TYPE\", \"\").strip().lower()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only wayland and x11 count as declared; any other text falls through to the display variables."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "tokens = [fields.get(\"ID\", \"\")] + fields.get(\"ID_LIKE\", \"\").split()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text names a distribution of the package table, so both reach the general hint."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "name = pwd.getpwuid(int(os.environ.get(\"PKEXEC_UID\", \"\"))).pw_name",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a number, so both are refused by the same ValueError."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "version = parse_version(run_capture(command) or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text holds a version number, so both say that the probe reported none."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "run_capture([\"gsettings\", \"get\", GNOME_SCHEMA, GNOME_KEY]) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a list of input sources, so both read as no value at all."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "match = _SYMBOLS_NAME.search(keymap or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No keymap section, group or key matches either text, so the answer is the same as for an empty keymap."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "block = keymap_key_block(keymap, key) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No keymap section, group or key matches either text, so the answer is the same as for an empty keymap."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "run_capture([\"gsettings\", \"get\", GNOME_SCHEMA, key]) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a list of input sources, so both read as no value at all."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "held = x11_loaded_keymap(display) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No keymap section, group or key matches either text, so the answer is the same as for an empty keymap."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/desktop_activation.py",
+			"source": "text=True,",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The errors argument alone already opens the pipes in text mode."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/user_layout_installer.py",
+			"source": "return env.get(ENV_SESSION_TYPE, \"\").strip().lower() == \"x11\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only x11 names an Xorg session, and neither text is x11."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/xkb_diagnose.py",
+			"source": "text=True,",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The errors argument alone already opens the pipes in text mode."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_installation/xkb_diagnose.py",
+			"source": "if package_dir.is_dir():",
+			"original": "package_dir.is_dir()",
+			"replacement": "True",
+			"reason": "Walking an absent folder yields nothing and it holds no rules file, so the body then prints nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/managed_http.py",
+			"source": "Native = _load(\"ergopti_native_http\", Path(__file__).with_name(\"native_http.py\"))",
+			"original": "\"ergopti_native_http\"",
+			"replacement": "\"\"",
+			"reason": "The module name is only a label: the module is reached through the returned object, never by its name."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/managed_http.py",
+			"source": "\"ergopti_proxy_policy\",",
+			"original": "\"ergopti_proxy_policy\"",
+			"replacement": "\"\"",
+			"reason": "The module name is only a label: the module is reached through the returned object, never by its name."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/managed_http.py",
+			"source": "raise Native.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"reason": "The error class turns any reason outside its closed list, the empty one included, into this very reason."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "spec = importlib.util.spec_from_file_location(\"_ergopti_identifiers\", path)",
+			"original": "\"_ergopti_identifiers\"",
+			"replacement": "\"\"",
+			"reason": "The module name is only a label: the module is reached through the returned object, never by its name."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "launcher = os.environ.get(\"ERGOPTI_LAUNCHER_EXECUTABLE\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text ends with the path of a launcher inside an app, so both are refused alike."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"reason": "The error class turns any reason outside its closed list, the empty one included, into this very reason."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "self._terminal_value = None",
+			"original": "self._terminal_value = None",
+			"replacement": "pass",
+			"reason": "Every reader of this field gives the same default to an absent one, and an owner is opened only once."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "self._role_progress = None",
+			"original": "self._role_progress = None",
+			"replacement": "pass",
+			"reason": "Every reader of this field gives the same default to an absent one, and an owner is opened only once."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "self._role_process_constructor = False",
+			"original": "self._role_process_constructor = False",
+			"replacement": "pass",
+			"reason": "Every reader of this field gives the same default to an absent one, and an owner is opened only once."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "if len(digits) > 19:",
+			"original": "19",
+			"replacement": "20",
+			"reason": "A number of twenty digits passes the largest signed 64-bit length, which the next check refuses alike."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "return b\"\"",
+			"original": "b\"\"",
+			"replacement": "None",
+			"reason": "The one caller that allows an end of file only asks whether a byte came."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise ValueError(\"duplicate protocol key\")",
+			"original": "\"duplicate protocol key\"",
+			"replacement": "\"\"",
+			"reason": "The message is dropped: the caller catches the error and raises its own closed reason."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "raise NativeHTTPError(\"protocol\") from None",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"reason": "The error class turns any reason outside its closed list, the empty one included, into this very reason."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "failure = NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"reason": "The error class turns any reason outside its closed list, the empty one included, into this very reason."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "getattr(self, \"_role_process_constructor\", False)",
+			"original": "False",
+			"replacement": "True",
+			"reason": "A child exists only once the request was opened, which always sets this field first."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "self._stderr_file = None",
+			"original": "self._stderr_file = None",
+			"replacement": "pass",
+			"reason": "Reading a closed file raises the ValueError its reader turns into no mark, as for an absent file."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "specification = importlib.util.spec_from_file_location(\"ergopti_ollama_native_wire\", ENGINE_PATH)",
+			"original": "\"ergopti_ollama_native_wire\"",
+			"replacement": "\"\"",
+			"reason": "The module name is only a label: the module is reached through the returned object, never by its name."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"reason": "The error class turns any reason outside its closed list, the empty one included, into this very reason."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "spec = importlib.util.spec_from_file_location(\"ergopti_ollama_alias_schema\", policy_path)",
+			"original": "\"ergopti_ollama_alias_schema\"",
+			"replacement": "\"\"",
+			"reason": "The module name is only a label: the module is reached through the returned object, never by its name."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
+			"source": "raise ENGINE.NativeHTTPError(\"protocol\") from None",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"reason": "The error class turns any reason outside its closed list, the empty one included, into this very reason."
+		},
+		{
+			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
+			"source": "register is not None",
+			"original": "register is not None\n                or absolute_deadline is not None\n                or progress is not None\n                or pre_acquire is not None",
+			"replacement": "True",
+			"reason": "Without any of these options no callback has run since the selector was opened, so every check of this block holds, and the next wait reads the same deadline."
+		}
+	]
+}
