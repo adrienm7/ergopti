@@ -3198,6 +3198,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/read_write_rules/test_batch_write_admission.ahk
 #Include unit/core/text/toml/read_write_rules/test_category_registration.ahk
 #Include unit/core/text/toml/read_write_rules/test_config_document_edits.ahk
+#Include unit/core/text/toml/read_write_rules/test_rewritten_line_comments.ahk
 #Include unit/core/text/toml/read_write_rules/test_config_value_rules.ahk
 #Include unit/core/text/toml/read_write_rules/test_document_reader_rules.ahk
 #Include unit/core/text/toml/read_write_rules/test_flat_reader_rules.ahk

@@ -55,7 +55,7 @@ Test("toml flat writer: owned rows render sorted, three blank lines before a chi
 _TFWR_RetainedRecords() {
 	Five := "`n`n`n`n`n"
 	AssertEqual("", _TFWR_Mismatches([
-		["[a]`ny=5`nx = 2`n", "[a]`ny=5`nx = 1 # c`n", _TCWR_Set("a", "x", 2)],
+		["[a]`ny=5`nx = 2 # c`n", "[a]`ny=5`nx = 1 # c`n", _TCWR_Set("a", "x", 2)],
 		["[a]`ny=5`nx = 1 # c`nw = 2`nz = 1`n", "[a]`ny=5`nx = 1 # c`n", [_TCWR_Set("a", "z", 1), _TCWR_Set("a", "w", 2)]],
 		["# top`n[a]`nx = 2`n", "# top`n[a]`nx = 1`n", _TCWR_Set("a", "x", 2)],
 		["[a] # c`nx = 2`n", "[a] # c`nx = 1`n", _TCWR_Set("a", "x", 2)], ["[a]`nx = 2`n[b]`n", "[a]`nx=1`n[b]`n", _TCWR_Set("a", "x", 2)],
