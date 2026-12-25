@@ -906,6 +906,8 @@ LegacyFolderMigrationRun(PathsFile) {
 				Rules.Push(Map("key", "ConfigDirPath", "old", [OldLocal], "new", Root))
 				Rules.Push(Map("key", AppDirsLogsOverrideKey(), "old", [OldLocal . "\logs"], "new", NewLogs,
 						"source", OldLocal . "\logs"))
+				; Any other folder chosen below the old root moved with it.
+				Rules.Push(Map("key", AppDirsLogsOverrideKey(), "old", [OldLocal], "new", Root))
 		}
 		; A rename keeps the runtime folder's protected ACL and file identity, which
 		; its root-owner.json receipt records; the second old folder, when the first
