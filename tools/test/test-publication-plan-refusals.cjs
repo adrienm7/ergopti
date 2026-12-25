@@ -212,8 +212,7 @@ function environmentOfSize(bytes) {
 	};
 	const missing = bytes - Buffer.byteLength(JSON.stringify(create(env)) + '\n');
 	// An escaped byte takes six, a plain one takes one.
-	env.GITHUB_REF += escaped(Math.floor(missing / 6));
-	env.CI_PLAN_NATIVE_QUALIFICATION_PROFILE = 'p'.repeat(missing % 6);
+	env.GITHUB_REF += escaped(Math.floor(missing / 6)) + 'p'.repeat(missing % 6);
 	return env;
 }
 
