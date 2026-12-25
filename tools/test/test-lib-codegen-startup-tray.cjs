@@ -181,6 +181,8 @@ for (const [name, change] of Object.entries({
 		p.locales.ZA = p.locales.za;
 		delete p.locales.za;
 	},
+	'no policy': (p) => (p.policy = null),
+	'no captions': (p) => (p.policy.captions = null),
 	'an empty language': (p) => (p.locales.zb = null),
 	'a list as language': (p) => (p.locales.zb = Object.assign([], p.locales.zb)),
 	'a caption missing': (p) => delete p.locales.zb['k.quit'],

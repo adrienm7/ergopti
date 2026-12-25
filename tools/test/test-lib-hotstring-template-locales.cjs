@@ -92,6 +92,18 @@ try {
 	Intl.DateTimeFormat.prototype.formatToParts = formatToParts;
 }
 
+// No style of these languages writes the short weekday today; one may tomorrow.
+Intl.DateTimeFormat.prototype.formatToParts = function (date) {
+	return formatToParts
+		.call(this, date)
+		.map((part) => (part.type === 'weekday' ? { ...part, value: 'Wed' } : part));
+};
+try {
+	assert.equal(templateLocales(['en']).en.date.full, 'ddd, MMMM D, YYYY');
+} finally {
+	Intl.DateTimeFormat.prototype.formatToParts = formatToParts;
+}
+
 const read = fs.readdirSync;
 fs.readdirSync = (folder) => {
 	assert.ok(read(folder).includes('en.json'), 'the locales are those of the i18n package');

@@ -99,6 +99,7 @@ try {
 	spawn = (command, args, options) => {
 		const [script, ...rest] = args;
 		scripts.push(script);
+		assert.match(path.basename(path.dirname(script)), /^ergopti-bash-./);
 		assert.equal(fs.readFileSync(script, 'utf8'), 'echo "$1"');
 		assert.equal(fs.statSync(script).mode & 0o777, 0o600, 'the script is private');
 		assert.deepEqual([command, rest, options], [bash.bashExecutable(), ['$(x)', ''], { cwd: '/' }]);
