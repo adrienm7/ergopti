@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Visitor System
  * DESCRIPTION:
- * Which computer a visitor is on, as far as the browser tells it, so that the
+ * Which computer or phone a visitor is on, as far as the browser tells it, so that the
  * download offered first is the right one. earlyPreferences.js writes these
  * functions into the head of every page: the answer is there before the first
  * paint, stays in the page and is sent nowhere.
@@ -16,8 +16,15 @@
  * ==============================================================================
  */
 
-/** The answers that have a download, then « arm », Linux on a processor we have no file for, and « phone ». */
-export const VISITOR_SYSTEMS = Object.freeze(['windows', 'macos', 'linux', 'arm', 'phone']);
+/** The answers that have a download, then « arm », Linux on a processor we have no file for, and « phone », an iPhone, an iPad or another phone we have no app for. */
+export const VISITOR_SYSTEMS = Object.freeze([
+	'windows',
+	'macos',
+	'linux',
+	'android',
+	'arm',
+	'phone'
+]);
 
 /** Where the visitor's own choice of a distribution is kept. */
 export const DISTRIBUTION_STORAGE_KEY = 'ergopti-distribution';
@@ -31,7 +38,8 @@ export const DISTRIBUTION_STORAGE_KEY = 'ergopti-distribution';
 export function visitorSystem(browser) {
 	const agent = browser.userAgent;
 	const hints = browser.userAgentData;
-	if ((hints && hints.mobile) || /Android|iPhone|iPad|iPod|Mobile/.test(agent)) return 'phone';
+	if ((hints && hints.platform === 'Android') || /Android/.test(agent)) return 'android';
+	if ((hints && hints.mobile) || /iPhone|iPad|iPod|Mobile/.test(agent)) return 'phone';
 	// An iPad says it is a Mac; no Mac has a touch screen.
 	if (/Macintosh/.test(agent)) return browser.maxTouchPoints > 1 ? 'phone' : 'macos';
 	if (/Windows NT/.test(agent)) return 'windows';

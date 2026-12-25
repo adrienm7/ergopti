@@ -10,7 +10,9 @@
  * FEATURES & RATIONALE:
  * 1. A button lists how the names of the files it accepts end, the preferred
  *    first: the macOS app has had two names, and its link then opens the file.
- * 2. When GitHub does not answer (offline, blocked, too many requests), each
+ * 2. A file that not every release carries says whether this one does: its button
+ *    then downloads it, or says that it is not published and leads nowhere.
+ * 3. When GitHub does not answer (offline, blocked, too many requests), each
  *    button keeps the working link the page came with, without a size.
  * ==============================================================================
  */
@@ -31,6 +33,12 @@ function inWords(bytes) {
 	}).format(bytes / (small ? BYTES_PER_KB : BYTES_PER_MB));
 }
 
+/** A button whose file is in no release yet says so, and is no longer a link. */
+function withdraw(button) {
+	button.textContent = button.dataset.missing;
+	button.removeAttribute('href');
+}
+
 /** Give each button the first of its files the release has. */
 function fill(assets) {
 	for (const button of document.querySelectorAll('[data-files]')) {
@@ -38,7 +46,11 @@ function fill(assets) {
 			.split(' ')
 			.map((ending) => assets.find(({ name }) => name.endsWith(ending)))
 			.find(Boolean);
-		if (!file) continue;
+		if (!file) {
+			if (button.dataset.missing) withdraw(button);
+			continue;
+		}
+		if (button.dataset.found) button.textContent = button.dataset.found;
 		button.href = file.browser_download_url;
 		const size = document.createElement('span');
 		size.className = 'size';
