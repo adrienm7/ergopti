@@ -200,6 +200,7 @@ _PersonalTomlAppendSource(&Content, Text) {
 ; The source model is read from these exact bytes rather than a mutable cache.
 ; Explicit deletion owns displayed rows and headers, never hidden assignments.
 _PersonalTomlPreserveModel(Source, Data, Order) {
+	Source := _PersonalTomlJoinNames(Source)
 	Document := TOML_ParseDocument(Source, &Records, &Physical)
 	Projected := ReadPersonalToml(true, 0, Source)
 	Groups := Map(), ProjectedLines := Map(), DesiredSections := Map()
@@ -459,4 +460,40 @@ _PersonalTomlRetiredHeaderComment(Text) {
 	_TOML_DocumentToken(Text, &Position, "", , , &HeaderEnd)
 	Tail := SubStr(Text, HeaderEnd + 1)
 	return SubStr(LTrim(Tail, " `t"), 1, 1) == "#" ? Tail : ""
+}
+
+; The editor writes the name of a section as « words = "Name" » under
+; [_meta.sections], a setting of the section goes under [_meta.sections.words]:
+; the two together are no TOML. The name then moves into the table, where every
+; driver reads it too. A table that has a name keeps its own.
+; @param {String} Content The text of the file.
+; @returns {String} The same text, its names joined.
+_PersonalTomlJoinNames(Content) {
+	Lines := StrSplit(Content, "`n"), Names := Map(), Tables := Map(), Named := Map()
+	Zone := ""
+	for Index, Line in Lines {
+		Header := TOML_StripInlineComment(Trim(Line, " `t`r"))
+		if (SubStr(Header, 1, 1) == "[") {
+			Zone := Header
+			if RegExMatch(Header, "^\[_meta\.sections\.([A-Za-z0-9_-]+)\]$", &Table)
+				Tables[Zone] := { Name: Table[1], Index: Index }
+		} else if (Zone == "[_meta.sections]" && RegExMatch(Line, "^\s*([" . Chr(34) . "']?)([A-Za-z0-9_-]+)\1\s*=\s*", &Pair))
+			Names[Pair[2]] := { Index: Index, Text: SubStr(Line, StrLen(Pair[0]) + 1) }
+		else if Tables.Has(Zone) && RegExMatch(Line, "^\s*description\s*=")
+			Named[Zone] := true
+	}
+	Removed := Map()
+	for Zone, Table in Tables {
+		if !Names.Has(Table.Name)
+			continue
+		Name := Names[Table.Name]
+		Removed[Name.Index] := true
+		if !Named.Has(Zone)
+			Lines[Table.Index] .= "`ndescription = " . Name.Text
+	}
+	Kept := []
+	for Index, Line in Lines
+		if !Removed.Has(Index)
+			Kept.Push(Line)
+	return ArrayJoin(Kept, "`n")
 }

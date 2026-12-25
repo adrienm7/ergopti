@@ -374,7 +374,7 @@ _HCW_BuildTomlMetaPatch(Sec, Field, Value, FileContent) {
 			NewContent .= "`n"
 		}
 	}
-	return NewContent
+	return _PersonalTomlJoinNames(NewContent)
 }
 
 _HCW_IsOverrideField(Field) {
@@ -384,7 +384,7 @@ _HCW_IsOverrideField(Field) {
 }
 
 _HCW_IsPersonalMetaTargetValid(Sec, Field) {
-	return Sec is String && (Sec == "" || RegExMatch(Sec, "^[a-z0-9_]+$"))
+	return Sec is String && (Sec == "" || RegExMatch(Sec, "^[a-z0-9_-]+$"))
 		&& _HCW_IsOverrideField(Field)
 }
 
