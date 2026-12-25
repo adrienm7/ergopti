@@ -78,9 +78,38 @@ async function oneIcon({ all, one, press, document, dom, settle }) {
 		assert.equal(heading.querySelectorAll('.la-section-icon').length, 1);
 }
 
+/** A preset being renamed keeps its field and what is typed while settings are saved. */
+async function renameSurvivesASave({ one, press, choose }) {
+	await press(one('#la-preset-mine li[data-index="0"] [data-mine="rename"]'));
+	const field = one('#la-preset-rename-field');
+	field.value = 'Half typed';
+	await choose('la-weight-sfb', '300');
+	assert.ok(one('#la-preset-rename-field') === field, 'the field is not drawn again');
+	assert.equal(field.value, 'Half typed');
+}
+
+/** Ticking everything again, in another order, is no step to take back. */
+async function sameTicksNoStep({ one, press }) {
+	const box = () => one('#la-layout-list input[type="checkbox"]');
+	await press('la-every');
+	await press(box());
+	await press(box());
+	await press('la-every');
+	await press('la-undo');
+	assert.equal(box().checked, false, 'the undo takes back the last real change');
+}
+
 (async () => {
 	const page = await open();
-	for (const scenario of [replaceFirst, emptyGrade, formLabels, ownLicence, oneIcon])
+	for (const scenario of [
+		replaceFirst,
+		emptyGrade,
+		formLabels,
+		ownLicence,
+		oneIcon,
+		renameSurvivesASave,
+		sameTicksNoStep
+	])
 		await scenario(page);
 	console.log('[OK] the Comparer’s settings at their edges');
 })().catch((error) => {
