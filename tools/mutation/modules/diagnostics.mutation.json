@@ -2132,6 +2132,27 @@
 			"original": "nil, nil",
 			"replacement": "nil",
 			"reason": "One nil and two nils read alike in both named results."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/runtime_capture_port.lua",
+			"source": "local lost_reported = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "start clears the flag before anything can report a loss."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/runtime_capture_port.lua",
+			"source": "if acquiring.handle then timer.cancel(acquiring.handle) end",
+			"original": "acquiring.handle",
+			"replacement": "true",
+			"reason": "Timer.cancel answers true for a nil handle and does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/owned_activation.lua",
+			"source": "local waited, pane_opened = 0, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The wait is a multiple of the poll, so starting at one second reaches the bound after the same number of looks."
 		}
 	]
 }

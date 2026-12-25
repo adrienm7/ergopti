@@ -95,7 +95,9 @@ function M.new(dependencies)
 	local source = dependencies.source or Source.new()
 	local history = dependencies.history or require("metrics.engine.capture.physical_history_session")
 	local timer = dependencies.timer or require("core.events.timer_scheduler")
-	local manager, lost_observer, lost_reported, finalized = nil, nil, false, false
+	local manager, lost_observer = nil, nil
+	local lost_reported = false
+	local finalized = false
 	local stop_target, acquiring
 
 	--- Tells the owner, once, that the session is gone.
@@ -122,7 +124,8 @@ function M.new(dependencies)
 	local function stop_notify(value)
 		if value ~= true then return end
 		finalize()
-		if stop_target then stop_target(true) end
+		-- Only a stop given an observer hands this function to the session
+		stop_target(true)
 	end
 
 	--- Prepares and starts the managed session once the native owner is held.
