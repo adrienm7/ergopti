@@ -569,7 +569,7 @@ local function make_profile_edit_owner(deps)
 			return false
 		end
 		if not settle_recovery() then return false end
-		boundary_depth = boundary_depth + 1
+		boundary_depth = 1
 		local action_ok, action_result = xpcall(function()
 			if not settle_profile_mutation_recovery(
 				deps, {skip_edit_recovery = true}) then
