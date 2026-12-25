@@ -70,7 +70,8 @@
 				"{tools.test}/test-structure-shell-paths.cjs",
 				"{tools.test}/test-structure-tool-lua-roots.cjs",
 				"{tools.test}/test-structure-widened-join.cjs",
-				"{tools.test}/test-structure-windows-tool-paths.cjs"
+				"{tools.test}/test-structure-windows-tool-paths.cjs",
+				"{tools.test}/test-literal-inventory-scan.cjs"
 			]
 		}
 	],

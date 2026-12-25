@@ -1642,6 +1642,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-convention-lint-fixers.cjs"],
 			"repro": "npm run test:convention-lint-fixers"
+		},
+		{
+			"id": "literal-inventory-scan",
+			"ordinal": 1112,
+			"name": "the shared literal inventory lists each hand-typed value and Lua twin, and writes its appendices",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-literal-inventory-scan.cjs"],
+			"repro": "npm run test:literal-inventory-scan"
 		}
 	]
 }
