@@ -200,7 +200,7 @@ KL_Ergo_CheckHesitation(delay_ms, now, app) {
 
 KL_Ergo_UpdateBlock(delay_ms, now, app, is_bs) {
     ; A gap >= BLOCK_BREAK_MS resets the block
-    if (KLErgo.block_start > 0 and delay_ms >= KLErgoConst.BLOCK_BREAK_MS) {
+    if (delay_ms >= KLErgoConst.BLOCK_BREAK_MS) {
         if KLErgo.block_warned {
             block_ms := (now - delay_ms - KLErgo.block_start) & 0xFFFFFFFF
             KL_LogErgoEvent("continuous_typing_block_end", KLErgo.block_app, Map(
@@ -222,7 +222,6 @@ KL_Ergo_UpdateBlock(delay_ms, now, app, is_bs) {
         KLErgo.block_start   := 0
         KLErgo.block_chars   := 0
         KLErgo.block_warned  := false
-        KLErgo.block_app     := ""
         KLErgo.flow_active   := false
     }
 

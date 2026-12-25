@@ -91,8 +91,6 @@ class KLNet {
 ; a false down/up pair around a transient Win32 failure.
 KL_Net_ReduceBinarySample(previous_up, status) {
 		result := Map("accepted", false, "next_up", previous_up)
-		if (status = NI_BINARY_STATUS_UNKNOWN)
-				return result
 		if (status != NI_BINARY_STATUS_UP and status != NI_BINARY_STATUS_DOWN)
 				return result
 		result["accepted"] := true
@@ -126,9 +124,6 @@ KL_Net_ReduceWifiSample(previous_status, previous_hash, previous_signal, sample)
 				return result
 
 		status := sample.Get("status", NI_WIFI_STATUS_UNKNOWN)
-		if (status = NI_WIFI_STATUS_UNKNOWN)
-				return result
-
 		if (status = NI_WIFI_STATUS_DISCONNECTED) {
 				result["accepted"]    := true
 				result["next_status"] := NI_WIFI_STATUS_DISCONNECTED
