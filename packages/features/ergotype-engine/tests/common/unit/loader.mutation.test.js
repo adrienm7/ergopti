@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const engine = require('../../../src/common/index.js');
+const engine = require('../../../src/node/index.js');
 
 const DIR = path.join(__dirname, '../../../src/common/engine');
 

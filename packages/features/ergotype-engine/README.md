@@ -93,7 +93,7 @@ defining one global: `TYPING_TRAINER_KEYS` (keys.js: `strokeIndex`,
 and `TYPING_TRAINER_BOARD` (board.js: `keyvizModel`, `marks`, `drawing`).
 The Lab tree serves them through the mount of `manifest/paths.json`.
 
-The Node entry is `src/common/index.js`: `load()` reads the same scripts into
+The Node entry is `src/node/index.js`: `load()` reads the same scripts into
 one context and returns `{keys, drills, session, stats, board}`. npm receives the
 same five as one ES module, under the same names.
 
