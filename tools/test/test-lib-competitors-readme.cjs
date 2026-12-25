@@ -140,6 +140,7 @@ for (const readme of [
 	end,
 	`${end} ${begin}`,
 	`${begin} ${begin} ${end}`,
+	`${begin} ${end} ${begin}`,
 	`${begin} ${end} ${end}`
 ])
 	assert.throws(

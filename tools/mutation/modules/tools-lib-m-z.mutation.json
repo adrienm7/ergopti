@@ -395,13 +395,6 @@
 			"reason": "There is no character past the end."
 		},
 		{
-			"file": "{tools.lib}/quality/lua-facts.cjs",
-			"source": "const m = pattern.exec(lx.text.slice(lx.i, lx.i + 256));",
-			"original": "256",
-			"replacement": "257",
-			"reason": "No name or number is that long."
-		},
-		{
 			"file": "{tools.lib}/repo-paths.cjs",
 			"source": "if (Object.hasOwn(resolved, id)) return resolved[id];",
 			"original": "Object.hasOwn(resolved, id)",
@@ -519,6 +512,13 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "A word in place of the code is no link."
+		},
+		{
+			"file": "{tools.lib}/quality/lua-facts.cjs",
+			"source": "const [value] = pattern.exec(lx.text.slice(lx.i, lx.i + 256));",
+			"original": "256",
+			"replacement": "257",
+			"reason": "No name or number is that long."
 		}
 	]
 }
