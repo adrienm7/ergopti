@@ -721,6 +721,8 @@
 		"test:shared-lua-gate-coverage": "node ./tools/test/test-shared-lua-gate-coverage.cjs",
 		"test:verify-change-git-paths": "node ./tools/test/test-verify-change-git-paths.cjs",
 		"test:file-header-lint": "node ./tools/test/test-file-header-lint.cjs",
+		"test:audit-workflow-worktrees": "node ./tools/test/test-audit-workflow-worktrees.cjs",
+		"test:audit-workflow-reports": "node ./tools/test/test-audit-workflow-reports.cjs",
 		"test:product-name-command": "node ./tools/test/test-product-name-command.cjs",
 		"test:product-name-rules": "node ./tools/test/test-product-name-rules.cjs",
 		"test:keystats-sql-report": "node ./tools/test/test-keystats-sql-report.cjs",

@@ -76,7 +76,10 @@
 				"{tools.test}/test-keystats-sql-extraction.cjs",
 				"{tools.test}/test-keystats-sql-report.cjs",
 				"{tools.test}/test-product-name-rules.cjs",
-				"{tools.test}/test-product-name-command.cjs"
+				"{tools.test}/test-product-name-command.cjs",
+				"{tools.test}/test-audit-workflow.cjs",
+				"{tools.test}/test-audit-workflow-reports.cjs",
+				"{tools.test}/test-audit-workflow-worktrees.cjs"
 			]
 		}
 	],
@@ -437,6 +440,34 @@
 			"original": "'x.cjs'",
 			"replacement": "''",
 			"reason": "the self-test classifies a file under the tools folder, and no rule tells that folder from a file in it"
+		},
+		{
+			"file": "{tools}/audit/workflow.cjs",
+			"source": "const scope = SCOPE_ALIASES.get(String(value || '').toLowerCase());",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a missing value and the planted text are refused alike"
+		},
+		{
+			"file": "{tools}/audit/workflow.cjs",
+			"source": "if (!/^[0-9a-f]{40}$/.test(manifest.audited_sha || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a missing value and the planted text are refused alike"
+		},
+		{
+			"file": "{tools}/audit/workflow.cjs",
+			"source": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(manifest.created_at || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a missing value and the planted text are refused alike"
+		},
+		{
+			"file": "{tools}/audit/workflow.cjs",
+			"source": "manifest = JSON.parse(fs.readFileSync(reportFile, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a buffer as UTF-8"
 		}
 	]
 }

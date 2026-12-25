@@ -1690,6 +1690,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-product-name-command.cjs"],
 			"repro": "npm run test:product-name-command"
+		},
+		{
+			"id": "audit-workflow-reports",
+			"ordinal": 1118,
+			"name": "the audit workflow accepts only a well-formed command line and report",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-audit-workflow-reports.cjs"],
+			"repro": "npm run test:audit-workflow-reports"
+		},
+		{
+			"id": "audit-workflow-worktrees",
+			"ordinal": 1119,
+			"name": "the audit workflow judges the fix worktree, its commits and their status",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-audit-workflow-worktrees.cjs"],
+			"repro": "npm run test:audit-workflow-worktrees"
 		}
 	]
 }
