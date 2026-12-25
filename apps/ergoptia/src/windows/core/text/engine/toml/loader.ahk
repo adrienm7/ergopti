@@ -1191,7 +1191,13 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 					if (Line == "")
 							continue
 					if (SubStr(Line, 1, 2) == "[[") {
-							break
+							; Settings may follow the hotstrings, as the personal editor writes them.
+							; A bundled file has none there, and its thousands of lines are not read.
+							if (InStr(FileContent, "[_meta", true, -1) < InStr(FileContent, "[[", true))
+									break
+							Mode := ""
+							CurrentSec := ""
+							continue
 					}
 					if RegExMatch(Line, "^\[_meta\.sections\.([A-Za-z0-9_\-]+)\]$", &SecMatch) {
 							Mode := "meta_section"
