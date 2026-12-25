@@ -831,3 +831,8 @@ About thirty faults are fixed; these reach the drivers of the three systems: `a1
 - `b6c32f62`: a quick retry without a token budget gave neither a suggestion nor a failure.
 - `43940535`: the AI summary counted each sequential answer twice.
 - `8abb7061` (a cancelled retry reported twice), `e74275bf` and `c81482c7` (MLX went on, or came back, after it was stopped), `a7eaa956` (wrong route), `97fa3695` (a warmup stuck as running), `36ff1daa` (the log).
+
+## 25 December, 09:10 · mutation fleet → orchestrator
+
+`analyzer-scores`: `0e8dd5a775` replaces `60b7169029`; push gate green, not tried on dev again. Two faults more, no library score moves: `16416de8` (the page froze on a table with more triples of spaces than pairs of them), `51dc7074` (in a blend counted per million, a magic key that types a text was not credited with rare ones).
+**Still waiting for the maintainer**: `cdea9163` with `e906a45c`, `8719801e`, and a last commit about to be pushed above `0e8dd5a775` (Oxeylyzer shares at 0 % on six built-in corpora; the fix moves 16 displayed scores by 0.001). Take `0e8dd5a775` without the first three, or wait for the answer.
