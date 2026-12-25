@@ -22,7 +22,7 @@ final class OwnedRuntimeWholeInstallTests: XCTestCase {
 	private let lock = ".runtime-service-lifecycle-lock"
 	private let coreLedger = ".runtime-service-journal"
 
-	override func setUpWithError() throws { files = openFileCount(); fixture = try Fixture() }
+	override func setUpWithError() throws { files = steadyOpenFileCount(); fixture = try Fixture() }
 	override func tearDownWithError() throws {
 		try fixture.remove(); fixture = nil
 		assertOpenFiles(comeBackTo: files, "every file the helper held is closed")

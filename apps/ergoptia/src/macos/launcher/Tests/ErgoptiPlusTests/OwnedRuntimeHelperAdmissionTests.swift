@@ -21,7 +21,7 @@ final class OwnedRuntimeHelperAdmissionTests: XCTestCase {
 	private var files = 0
 	private let journal = ".runtime-install-journal"
 
-	override func setUpWithError() throws { files = openFileCount(); fixture = try Fixture() }
+	override func setUpWithError() throws { files = steadyOpenFileCount(); fixture = try Fixture() }
 	override func tearDownWithError() throws {
 		try fixture.remove(); fixture = nil
 		assertOpenFiles(comeBackTo: files, "a refused owner holds nothing")

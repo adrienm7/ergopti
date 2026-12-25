@@ -183,7 +183,7 @@ final class OwnedRuntimeInstallRequestTests: XCTestCase {
 		XCTAssertEqual(Operation.oneLine(" one \n\n two\r\n"), "one | two")
 	}
 	func testARequestHoldsNoFileOnceItIsAnswered() throws {
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		XCTAssertEqual(try run(), 0)
 		assertOpenFiles(comeBackTo: files, "the launcher and the helper are let go")
 	}
