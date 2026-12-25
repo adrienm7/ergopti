@@ -1154,6 +1154,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/prefix/test_watcher_visible_decisions.ahk
 #Include unit/hotstrings/engine/prefix/test_watcher_suggestion_metric.ahk
 #Include unit/hotstrings/engine/prefix/test_watcher_lifecycle.ahk
+#Include unit/hotstrings/engine/prefix/test_watcher_edges.ahk
 #Include unit/hotstrings/engine/prefix/test_llm_typing_privacy.ahk
 #Include unit/hotstrings/engine/prefix/test_cached_privacy_gap.ahk
 #Include unit/hotstrings/engine/prefix/test_backspace_cached_privacy_gap.ahk
@@ -1232,6 +1233,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/matching/test_typed_events.ahk
 #Include unit/hotstrings/engine/matching/test_synthetic_effects.ahk
 #Include unit/hotstrings/engine/matching/test_start_state.ahk
+#Include unit/hotstrings/engine/sending/test_start_values.ahk
 #Include unit/hotstrings/engine/matching/test_collision_rules.ahk
 #Include unit/hotstrings/engine/matching/test_backspace_families.ahk
 #Include unit/hotstrings/engine/matching/test_cascade_links.ahk
@@ -3173,6 +3175,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/dynamic/test_typography.ahk
 #Include unit/hotstrings/engine/dynamic/test_typography_layer.ahk
 #Include unit/hotstrings/engine/dynamic/test_typography_settings.ahk
+#Include unit/hotstrings/engine/sending/test_inline_rules.ahk
+#Include unit/hotstrings/engine/sending/test_output_window.ahk
+#Include unit/hotstrings/engine/sending/test_selection_edges.ahk
+#Include unit/hotstrings/engine/sending/test_send_outcomes.ahk
 #Include unit/core/process/shell_runner/test_legacy_state_machine.ahk
 #Include unit/core/process/shell_runner/test_multiline_arg.ahk
 #Include unit/core/process/shell_runner/test_tree_owned.ahk

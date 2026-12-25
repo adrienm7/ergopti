@@ -58,6 +58,9 @@ _SICO_RequestCopy(Phase) {
 ; observe its complete unlocked return before the original authentication step.
 CB_Write(Text) => _SICO_ActualWrite(Text)
 
+; CapsWord is not part of this child: a text sent ends nothing here.
+CapsWordAutoOffObserveOutput(Text) => 0
+
 _CB_PlainNativeMutationCAS(Record, Text) {
 	global _SICO
 	try {

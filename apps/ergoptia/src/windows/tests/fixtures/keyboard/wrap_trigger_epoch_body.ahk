@@ -18,6 +18,7 @@ _WTE_Require(Condition, Message) {
 }
 LoggerError(*) => 0
 LoggerWarn(*) => 0
+CapsWordAutoOffObserveOutput(Text) => 0
 LoggerDebug(*) => 0
 _WTE_Target() {
 	global _WTE

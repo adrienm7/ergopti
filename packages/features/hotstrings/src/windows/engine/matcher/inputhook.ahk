@@ -292,7 +292,6 @@ _PrefixEmitDetachedSuggestionDismissal(Rec) {
 
 _NotifySuggestionDismissed() {
 	global _KLLastShownSuggestion
-	Prev := 0
 	PreviousCritical := Critical("On")
 	try {
 		Prev := _KLLastShownSuggestion
@@ -312,7 +311,6 @@ _NotifySuggestionDismissed() {
 ; detach and cannot mutate a newer owner.
 _NotifySuggestionDismissedForSurfaceReplacement(SurfaceToken) {
 	global _KLLastShownSuggestion
-	Prev := 0
 	PreviousCritical := Critical("On")
 	try {
 		if !TooltipSurfaceTokenIsCurrent(SurfaceToken)
@@ -338,11 +336,11 @@ _NotifySuggestionConsumed() {
 ; A fire resolves the suggestion instead of dismissing it. Detach that metric
 ; owner before TooltipHide clears the visible decisions, otherwise the hide
 ; callback can emit a dismissed row for the same suggestion that just fired.
-_PrefixRetireConsumedSuggestion(DbgTag, HideFn := 0) {
+_PrefixRetireConsumedSuggestion(DbgTag, HideFn := unset) {
 	PreviousCritical := Critical("On")
 	try {
 		_NotifySuggestionConsumed()
-		if HasMethod(HideFn, "Call")
+		if IsSet(HideFn)
 			return HideFn.Call(DbgTag, true)
 		return TooltipHide(DbgTag, true)
 	} finally {
@@ -404,8 +402,6 @@ _PrefixLogSuggestionPublishFailure(Err) {
 _NotifySuggestionShownForSurface(Trigger, Output, Category, IsPrivate,
 	SurfaceToken) {
 	global _KLLastShownSuggestion
-	Prev := 0
-	Record := 0
 	PreviousCritical := Critical("On")
 	try {
 		if !TooltipSurfaceTokenIsCurrent(SurfaceToken)
@@ -701,18 +697,16 @@ _HSE_DrainFireLog(Generation := unset, PausedOverride := unset) {
 		: _PrefixDeferredCanPublish(OwnerGeneration)
 	if (!_HSE_FireLogScheduled or !CanPublish) {
 		; A paused attempt relinquishes its timer lease but never its records.
-		if (OwnerGeneration == _HSE_FireLogScheduledGeneration) {
-			PreviousCritical := Critical("On")
-			try {
-				if (OwnerGeneration == _HSE_FireLogScheduledGeneration) {
-					_HSE_FireLogScheduled := false
-					_HSE_FireLogScheduledGeneration := -1
-					TimerCancel(_HSE_FireLogTimer)
-					_HSE_FireLogTimer := 0
-				}
-			} finally {
-				Critical(PreviousCritical)
+		PreviousCritical := Critical("On")
+		try {
+			if (OwnerGeneration == _HSE_FireLogScheduledGeneration) {
+				_HSE_FireLogScheduled := false
+				_HSE_FireLogScheduledGeneration := -1
+				TimerCancel(_HSE_FireLogTimer)
+				_HSE_FireLogTimer := 0
 			}
+		} finally {
+			Critical(PreviousCritical)
 		}
 		return false
 	}
@@ -1006,13 +1000,10 @@ _PrefixPrepareScalarContext(Char, ContextFn := unset, IH := 0) {
 ; Stamp only completed characters, including a pair split across callbacks.
 _PrefixStampCompletedInput(Char) {
 	global HSE_Buffer
-	Observed := Char
-	if Char != "" && HSE_Buffer != "" {
-		First := NumGet(StrPtr(Char), 0, "UShort")
-		Last := NumGet(StrPtr(HSE_Buffer), (StrLen(HSE_Buffer) - 1) * 2, "UShort")
-		if First >= 0xDC00 && First <= 0xDFFF && Last >= 0xD800 && Last <= 0xDBFF
-			Observed := SubStr(HSE_Buffer, -1) . Char
-	}
+	; A half waiting at the end of the buffer goes with this key; alone, it is
+	; no character and the loop leaves it out.
+	Waiting := _TextCompleteTailScalar(HSE_Buffer) == ""
+	Observed := Waiting ? SubStr(HSE_Buffer, -1) . Char : Char
 	ObservedTick := A_TickCount
 	for DeliveredChar in _TextCodepoints(Observed) {
 		if _TextCompleteTailScalar(DeliveredChar) != ""
@@ -1315,9 +1306,8 @@ _PrefixHandleCtrlContextChord(VK, CtrlHeld, AltGrHeld) {
 _PrefixWordDeleteChordHeld() {
 	global _PrefixModifierIsDown
 	IsDown := _PrefixModifierIsDown
-	RAltIsAltGr := KS_AltGrAddsFakeLCtrl()
-	CtrlDown := (IsDown.Call("LControl") or IsDown.Call("RControl"))
-		and !(RAltIsAltGr and IsDown.Call("RAlt"))
+	; AltGr holds the right Alt, which the Alt reading below refuses.
+	CtrlDown := IsDown.Call("LControl") or IsDown.Call("RControl")
 	AltDown := IsDown.Call("LAlt") or IsDown.Call("RAlt")
 	WinDown := IsDown.Call("LWin") or IsDown.Call("RWin")
 	return CtrlDown and !AltDown and !WinDown
@@ -1387,8 +1377,8 @@ _PrefixCommitPostFireEffect(Effect) {
 	; old answer claimable after its trigger had already fired.
 	_PrefixRetireConsumedSuggestion("PostFire")
 	_PrefixSetBuffer(Decision.Buffer)
-	if Decision.Schedule
-		_PrefixScheduleRender()
+	; A buffer that is not reset holds a word, so it is always asked about.
+	_PrefixScheduleRender()
 	return Decision.Schedule
 }
 
@@ -1549,7 +1539,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; and holds it across the whole clipboard transaction, which is why that
 			; transaction is now gated on a contention probe rather than allowed to
 			; retry for #ClipboardTimeout with the keyboard hook starved behind it.
-			Critical("On")
+			; Critical holds since the selection wrap above gave it back.
 			; Lengths and suppression depths diagnose buffer synchronization without
 			; persisting either ordinary typing or resolved private expansions.
 			if LoggerIsDebugEnabled()
@@ -2043,7 +2033,7 @@ HotstringEndCharOfTap(KeyId) {
 ; the preview having to remember anything the engine already knows.
 _PrefixWordTailFromEngine() {
 	global HSE_Buffer
-	return IsSet(HSE_Buffer) ? _PrefixWordTail(HSE_Buffer) : ""
+	return _PrefixWordTail(HSE_Buffer)
 }
 
 ; The trailing word of an arbitrary buffer, using the matcher's word-opening
@@ -2054,10 +2044,10 @@ _PrefixWordTail(Buf) {
 	Boundaries := _PrefixWordBoundaries()
 	Tail := ""
 	Position := StrLen(Buf)
-	while Position > 0 {
+	while Position {
 		Start := _TextCodepointStart(Buf, Position)
 		Ch := SubStr(Buf, Start, Position - Start + 1)
-		if _TextCompleteTailScalar(Ch) != "" && _HSE_CharOpensWord(Ch, Boundaries)
+		if _HSE_CharOpensWord(Ch, Boundaries)
 			break
 		Tail := Ch . Tail
 		Position := Start - 1
@@ -2271,7 +2261,7 @@ _PrefixSetBuffer(Value) {
 ; Hide only when a suggestion lifecycle is actually armed. This keeps the
 ; ordinary no-match keystroke path allocation-free while immediately removing
 ; pixels that stopped describing the engine's next outcome.
-_PrefixDismissStaleSuggestion(DbgTag := "PrefixChanged", HideFn := 0) {
+_PrefixDismissStaleSuggestion(DbgTag := "PrefixChanged", HideFn := TooltipHide) {
 	global _KLLastShownSuggestion, _PrefixVisibleFireDecisions
 	HasVisibleDecision := IsObject(_PrefixVisibleFireDecisions)
 		and _PrefixVisibleFireDecisions.Length > 0
@@ -2279,10 +2269,7 @@ _PrefixDismissStaleSuggestion(DbgTag := "PrefixChanged", HideFn := 0) {
 	HadOffer := DictionaryLayer_TakeOffer()
 	if !IsObject(_KLLastShownSuggestion) and !HasVisibleDecision and !HadOffer
 		return false
-	if HasMethod(HideFn, "Call")
-		HideFn.Call(DbgTag, true)
-	else
-		TooltipHide(DbgTag, true)
+	HideFn.Call(DbgTag, true)
 	_NotifySuggestionDismissed()
 	return true
 }
@@ -2396,7 +2383,6 @@ HotstringPrefixWatcherPublishVisibleDecisions(Items) {
 
 HotstringPrefixWatcherClearVisibleDecisions(EmitDismissed := true) {
 	global _PrefixVisibleFireDecisions, _KLLastShownSuggestion
-	DismissedRecord := 0
 	PreviousCritical := Critical("On")
 	try {
 		_PrefixVisibleFireDecisions := []
@@ -2427,7 +2413,6 @@ HotstringPrefixWatcherOnSurfacePresented(Items, SurfaceToken) {
 	; A surface already replaced was drawn all the same. A prediction carries no row.
 	if Items.Length > 0
 		_PrefixLastDrawWallMs := BootClockWallMs()
-	PrimaryItem := 0
 	ClosesHotstringSuggestion := false
 	PreviousCritical := Critical("On")
 	try {
@@ -2453,7 +2438,7 @@ HotstringPrefixWatcherOnSurfacePresented(Items, SurfaceToken) {
 		DictionaryLayer_CompletionPresented(Items, SurfaceToken)
 		return _NotifySuggestionDismissedForSurfaceReplacement(SurfaceToken)
 	}
-	if !IsObject(PrimaryItem)
+	if !IsSet(PrimaryItem)
 		return false
 	if PrimaryItem.HasOwnProp("PreviewStartedWallMs") && PrimaryItem.PreviewStartedWallMs > 0
 		HotPath_RecordLatency("Prefix.InputToVisible",
@@ -2628,8 +2613,8 @@ _NearMissFirst(Triggers, Key) {
 		for Bucket in [Near . "^" . First, Near . "$" . Last]
 			if Ends.Has(Bucket)
 				for Trigger in Ends[Bucket]
-					; A map lists its texts by code unit, which is this comparison.
-					if (Best == "" || StrCompare(Trigger, Best, true) < 0) && Triggers.Has(Trigger)
+					; A map lists its lowercase texts in this order.
+					if (Best == "" || StrCompare(Trigger, Best) < 0) && Triggers.Has(Trigger)
 							&& _EditDistance1(Key, Trigger)
 						Best := Trigger
 	}
@@ -2657,42 +2642,17 @@ _NearMissEnds(Triggers) {
 	return Buckets
 }
 
-; Returns true when the Levenshtein distance between a and b is exactly 1.
-; Only evaluates strings whose lengths differ by at most 1 (pre-filtered).
+; Returns true when the Levenshtein distance between a and b is exactly 1: past
+; their common start, what is left differs by its first character only, which was
+; changed, or which one of the two does not have.
 _EditDistance1(a, b) {
-	la := StrLen(a)
-	lb := StrLen(b)
-	if (la = lb) {
-		; Same length — must be exactly one substitution
-		diffs := 0
-		loop la {
-			if (SubStr(a, A_Index, 1) != SubStr(b, A_Index, 1))
-				diffs += 1
-			if (diffs > 1)
-				return false
-		}
-		return diffs = 1
-	}
-	; Length differs by 1 — one insertion or deletion
-	longer  := (la > lb) ? a : b
-	shorter := (la > lb) ? b : a
-	llong   := (la > lb) ? la : lb
-	lshort  := (la > lb) ? lb : la
-	i := 1
-	j := 1
-	skipped := false
-	while (i <= llong and j <= lshort) {
-		if (SubStr(longer, i, 1) != SubStr(shorter, j, 1)) {
-			if skipped
-				return false
-			skipped := true
-			i += 1
-		} else {
-			i += 1
-			j += 1
-		}
-	}
-	return true
+	if (a == b)
+		return false
+	At := 1
+	while (SubStr(a, At, 1) == SubStr(b, At, 1))
+		At += 1
+	RestA := SubStr(a, At), RestB := SubStr(b, At)
+	return SubStr(RestA, 2) == SubStr(RestB, 2) || SubStr(RestA, 2) == RestB || RestA == SubStr(RestB, 2)
 }
 
 KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
@@ -2939,9 +2899,8 @@ _PrefixCollectCandidates(ContentGeneration := unset,
 		InputContextGeneration := _PrefixInputContextGeneration
 
 	; Delimiter selection is by scalar; a UTF-16 high half cannot complete an END body.
-	EndCompletion := HSE_WORD_TERMINATORS == "" ? ""
-		: SubStr(HSE_WORD_TERMINATORS, 1, _TextCodepointWidth(
-			HSE_WORD_TERMINATORS, 1, StrLen(HSE_WORD_TERMINATORS)))
+	EndCompletion := SubStr(HSE_WORD_TERMINATORS, 1, _TextCodepointWidth(
+		HSE_WORD_TERMINATORS, 1, StrLen(HSE_WORD_TERMINATORS)))
 	if EndCompletion != "" {
 		EndDecision := HSE_PreviewNextDecision(HSE_Buffer, EndCompletion)
 		if !_PrefixDecisionIsDoubling(EndDecision) {

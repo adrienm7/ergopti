@@ -31,8 +31,9 @@ global _OUTPUT_HOST_METADATA_PROBE := 0
 global _OUTPUT_HOST_TITLE_PROBE := 0
 global _OUTPUT_HOST_RESOLVE_SERIAL := 0
 
-OutputHostResolverConfigure(IdentityProbe := 0, MetadataProbe := 0,
-		TitleProbe := 0) {
+; Replaces the readings of the window; one that is not callable reads the desktop.
+OutputHostResolverConfigure(IdentityProbe := _OutputHostForegroundIdentity,
+		MetadataProbe := _OutputHostReadMetadata, TitleProbe := _OutputHostReadTitle) {
 	global _OUTPUT_HOST_CACHE, _OUTPUT_HOST_IDENTITY_PROBE
 	global _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE
 	global _OUTPUT_HOST_RESOLVE_SERIAL
@@ -44,22 +45,15 @@ OutputHostResolverConfigure(IdentityProbe := 0, MetadataProbe := 0,
 }
 
 _OutputHostForegroundIdentity() {
-	Hwnd := WIGetForegroundHwnd()
-	if !Hwnd
-		return Map("Hwnd", 0, "Pid", 0)
-	Pid := 0
-	ThreadId := DllCall("User32\GetWindowThreadProcessId", "Ptr", Hwnd,
-		"UInt*", &Pid, "UInt")
-	if !ThreadId || !Pid
-		return Map("Hwnd", 0, "Pid", 0)
-	return Map("Hwnd", Hwnd, "Pid", Pid)
+	Hwnd := WIGetForegroundHwnd(), Pid := 0
+	DllCall("User32\GetWindowThreadProcessId", "Ptr", Hwnd, "UInt*", &Pid)
+	return Map("Hwnd", Pid ? Hwnd : 0, "Pid", Pid)
 }
 
 _OutputHostReadMetadata(Hwnd, Pid) {
 	CurrentPid := 0
-	ThreadId := DllCall("User32\GetWindowThreadProcessId", "Ptr", Hwnd,
-		"UInt*", &CurrentPid, "UInt")
-	if !ThreadId || CurrentPid != Pid
+	DllCall("User32\GetWindowThreadProcessId", "Ptr", Hwnd, "UInt*", &CurrentPid)
+	if !Pid || CurrentPid != Pid
 		throw Error("foreground process identity changed")
 	Identity := _WIReadProcessIdentityCached(Pid)
 	if !IsObject(Identity) || Identity.process_id != Pid
@@ -76,10 +70,9 @@ _OutputHostReadTitle(Hwnd, Pid) {
 		"TimedOut", Result.timed_out)
 }
 
-_OutputHostInvalidReceipt(Failure, Hwnd := 0, Pid := 0,
-		TimedOut := false) {
+_OutputHostInvalidReceipt(Failure, Hwnd := 0, Pid := 0) {
 	return Map(
-		"Valid", false, "Failure", Failure, "TimedOut", TimedOut,
+		"Valid", false, "Failure", Failure, "TimedOut", false,
 		"Hwnd", Hwnd, "Pid", Pid,
 		"Exe", "", "Class", "", "Title", ""
 	)
@@ -89,13 +82,10 @@ _OutputHostInvalidReceipt(Failure, Hwnd := 0, Pid := 0,
 ; Extracted so the degraded-title path can carry the same throttled diagnostic
 ; without also having to fail the receipt (hotstring-title-timeout-eats-expansion).
 _OutputHostLogFailure(Failure) {
-	static LastFailure := ""
-	static LastAt := 0
-	Now := A_TickCount
-	Elapsed := LastAt == 0 ? 0xFFFFFFFF : ((Now - LastAt) & 0xFFFFFFFF)
-	if (Failure != LastFailure || Elapsed >= 60000) {
+	static LastFailure, LastAt
+	if (!IsSet(LastFailure) || Failure != LastFailure || TickElapsed(LastAt) >= 60000) {
 		LastFailure := Failure
-		LastAt := Now
+		LastAt := A_TickCount
 		; No foreground window (Alt+Tab, the desktop, a window closing) is an
 		; ordinary desktop transition, as the metrics focus snapshot reports it.
 		if (Failure == "identity_unavailable") {
@@ -108,13 +98,12 @@ _OutputHostLogFailure(Failure) {
 	}
 }
 
-_OutputHostReject(Failure, Hwnd := 0, Pid := 0, TimedOut := false) {
+_OutputHostReject(Failure, Hwnd := 0, Pid := 0) {
 	_OutputHostLogFailure(Failure)
-	return _OutputHostInvalidReceipt(Failure, Hwnd, Pid, TimedOut)
+	return _OutputHostInvalidReceipt(Failure, Hwnd, Pid)
 }
 
-_OutputHostValidReceipt(Hwnd, Pid, Exe, ClassName, Title := "",
-		TitleTimedOut := false) {
+_OutputHostValidReceipt(Hwnd, Pid, Exe, ClassName, Title, TitleTimedOut) {
 	return Map(
 		"Valid", true, "Failure", "", "TimedOut", TitleTimedOut,
 		"Hwnd", Hwnd, "Pid", Pid,
@@ -122,37 +111,32 @@ _OutputHostValidReceipt(Hwnd, Pid, Exe, ClassName, Title := "",
 	)
 }
 
+; The window in front and its process, or nothing when they are not both known.
 _OutputHostProbeIdentity() {
 	global _OUTPUT_HOST_IDENTITY_PROBE
-	; MicrosoftApps() is a parse-time #HotIf criterion. Keep this leaf safe even
-	; when AHK evaluates it during the first message pump before module globals
-	; have been assigned.
-	if !IsSet(_OUTPUT_HOST_IDENTITY_PROBE)
-		return Map("Hwnd", 0, "Pid", 0)
 	Identity := HasMethod(_OUTPUT_HOST_IDENTITY_PROBE, "Call")
 		? _OUTPUT_HOST_IDENTITY_PROBE.Call() : _OutputHostForegroundIdentity()
-	if !(Identity is Map) || !Identity.Has("Hwnd") || !Identity.Has("Pid")
-		return Map("Hwnd", 0, "Pid", 0)
-	Hwnd := Identity["Hwnd"]
-	Pid := Identity["Pid"]
-	if !(Hwnd is Integer) || Hwnd <= 0 || !(Pid is Integer) || Pid <= 0
-		return Map("Hwnd", 0, "Pid", 0)
-	return Map("Hwnd", Hwnd, "Pid", Pid)
+	if Identity is Map && _OutputHostIsId(Identity.Get("Hwnd", 0)) && _OutputHostIsId(Identity.Get("Pid", 0))
+		return Identity
 }
 
-_OutputHostNormalizeTitle(Result) {
-	if (Result is String)
-		return Map("Ok", true, "Title", Result, "TimedOut", false)
-	if !(Result is Map)
-		return Map("Ok", false, "Title", "", "TimedOut", false)
-	Title := Result.Get("Title", "")
-	Ok := Result.Get("Ok", Result.Has("Title"))
-	TimedOut := Result.Get("TimedOut", false)
-	return Map(
-		"Ok", (Ok is Integer) && Ok && (Title is String),
-		"Title", (Title is String) ? Title : "",
-		"TimedOut", (TimedOut is Integer) && TimedOut
-	)
+_OutputHostIsId(Value) {
+	return Value is Integer && Value > 0
+}
+
+; The title a reading gives: a text, or the title of an answer that says it is good.
+; Any other reading is answered as it is, which is no text.
+_OutputHostTitleOf(Reading) {
+	if !(Reading is Map)
+		return Reading
+	Ok := Reading.Get("Ok", true)
+	return Ok is Integer && Ok ? Reading.Get("Title", Reading) : Reading
+}
+
+; Whether a reading without a title says that the window was too busy to give it.
+_OutputHostTitleTimedOut(Reading) {
+	TimedOut := Reading is Map && Reading.Get("TimedOut", false)
+	return TimedOut is Integer && TimedOut
 }
 
 /** Acquires a current receipt; a title predicate may skip an irrelevant caption. */
@@ -162,10 +146,8 @@ OutputHostResolve(RequireTitle := false) {
 	global _OUTPUT_HOST_RESOLVE_SERIAL
 	; MicrosoftApps() is a parse-time #HotIf criterion and reaches this resolver
 	; during Bundle_Init's first message pump, before these module globals exist.
-	if (!IsSet(_OUTPUT_HOST_CACHE) || !IsSet(_OUTPUT_HOST_IDENTITY_PROBE)
-			|| !IsSet(_OUTPUT_HOST_METADATA_PROBE)
-			|| !IsSet(_OUTPUT_HOST_TITLE_PROBE)
-			|| !IsSet(_OUTPUT_HOST_RESOLVE_SERIAL))
+	; The serial is the last of them to be assigned.
+	if !IsSet(_OUTPUT_HOST_RESOLVE_SERIAL)
 		return _OutputHostInvalidReceipt("not_initialized")
 
 	Serial := ++_OUTPUT_HOST_RESOLVE_SERIAL
@@ -173,13 +155,13 @@ OutputHostResolve(RequireTitle := false) {
 	catch {
 		return _OutputHostReject("identity_error")
 	}
-	Hwnd := Identity["Hwnd"]
-	Pid := Identity["Pid"]
-	if !Hwnd || !Pid {
+	if !(Identity is Map) {
 		if (_OUTPUT_HOST_RESOLVE_SERIAL == Serial)
 			_OUTPUT_HOST_CACHE := 0
 		return _OutputHostReject("identity_unavailable")
 	}
+	Hwnd := Identity["Hwnd"]
+	Pid := Identity["Pid"]
 
 	if (_OUTPUT_HOST_CACHE is Map
 			&& _OUTPUT_HOST_CACHE["Hwnd"] == Hwnd
@@ -195,14 +177,11 @@ OutputHostResolve(RequireTitle := false) {
 			return _OutputHostReject("metadata_error", Hwnd, Pid)
 		}
 		if !(Metadata is Map)
-				|| !(Metadata.Get("Exe", "") is String)
-				|| Metadata.Get("Exe", "") == ""
-				|| !(Metadata.Get("Class", "") is String)
-				|| Metadata.Get("Class", "") == ""
 			return _OutputHostReject("metadata_invalid", Hwnd, Pid)
-		Candidate := Map(
-			"Hwnd", Hwnd, "Pid", Pid,
-			"Exe", Metadata["Exe"], "Class", Metadata["Class"])
+		Exe := Metadata.Get("Exe", ""), ClassName := Metadata.Get("Class", "")
+		if !(Exe is String) || Exe == "" || !(ClassName is String) || ClassName == ""
+			return _OutputHostReject("metadata_invalid", Hwnd, Pid)
+		Candidate := Map("Hwnd", Hwnd, "Pid", Pid, "Exe", Exe, "Class", ClassName)
 	}
 
 	Title := ""
@@ -223,8 +202,8 @@ OutputHostResolve(RequireTitle := false) {
 		catch {
 			return _OutputHostReject("title_error", Hwnd, Pid)
 		}
-		TitleResult := _OutputHostNormalizeTitle(RawTitle)
-		if !TitleResult["Ok"] {
+		Title := _OutputHostTitleOf(RawTitle)
+		if !(Title is String) {
 			; A title probe is a 5 ms SendMessageTimeout against the foreground
 			; window. Missing that deadline says the window was busy, not that this
 			; receipt names the wrong one -- identity and metadata are already proven
@@ -235,12 +214,10 @@ OutputHostResolve(RequireTitle := false) {
 			;
 			; Degrade instead. The title feeds exactly one decision, an embedded
 			; terminal substring match, which falls back to the executable list.
-			if !TitleResult["TimedOut"]
+			if !_OutputHostTitleTimedOut(RawTitle)
 				return _OutputHostReject("title_error", Hwnd, Pid)
 			_OutputHostLogFailure("title_timeout")
-			TitleTimedOut := true
-		} else {
-			Title := TitleResult["Title"]
+			Title := "", TitleTimedOut := true
 		}
 	}
 
@@ -248,7 +225,7 @@ OutputHostResolve(RequireTitle := false) {
 	catch {
 		return _OutputHostReject("identity_error", Hwnd, Pid)
 	}
-	if (FinalIdentity["Hwnd"] != Hwnd || FinalIdentity["Pid"] != Pid) {
+	if !(FinalIdentity is Map) || FinalIdentity["Hwnd"] != Hwnd || FinalIdentity["Pid"] != Pid {
 		if (_OUTPUT_HOST_RESOLVE_SERIAL == Serial)
 			_OUTPUT_HOST_CACHE := 0
 		return _OutputHostReject("focus_changed", Hwnd, Pid)
@@ -277,7 +254,7 @@ OutputHostResolve(RequireTitle := false) {
 OutputHostTakesTextByPaste(Host) {
 	if !(Host is Map) || !Host.Get("Valid", false)
 		return false
-	return InsertionPolicyRule(Host.Get("Exe", ""))["id"] == "notepad"
+	return InsertionPolicyRule(Host["Exe"])["id"] == "notepad"
 }
 
 OutputHostResolverPrimeForTest(Exe, ClassName := "fixture") {
@@ -303,11 +280,7 @@ _RegisterHotstringFast(Rec, HseFlags, Abbrev, TrigSpec, Callback, Meta := unset)
 		if Rec {
 				Rec(TrigSpec, Callback)
 		}
-		if IsSet(Meta) {
-				HSE_Register(HseFlags, Abbrev, Callback, Meta)
-		} else {
-				HSE_Register(HseFlags, Abbrev, Callback)
-		}
+		HSE_Register(HseFlags, Abbrev, Callback, Meta?)
 }
 
 ; Extract just the matching-relevant flag letters (``*``, ``?``, ``C``) in
@@ -390,7 +363,7 @@ SendNewResult(Text, OnlyText := True, UpdateRing := True, Atomic := False) {
 				; The ring records the last character only; a delimiter anywhere in
 				; the literal text ends CapsWord. Key syntax ("{BackSpace}", "^v")
 				; is not text and says nothing about what reached the screen.
-				if OnlyText and IsSet(CapsWordAutoOffObserveOutput)
+				if OnlyText
 						CapsWordAutoOffObserveOutput(Text)
 		}
 		return true
@@ -411,7 +384,7 @@ _SendFinalResultUnchecked(Text, OnlyText) {
 		}
 		; SendInput lifts the script's own hook, so the auto-off InputHook never
 		; sees this text: a checked delimiter in it ends CapsWord here.
-		if Sent and OnlyText and IsSet(CapsWordAutoOffObserveOutput)
+		if Sent and OnlyText
 				CapsWordAutoOffObserveOutput(Text)
 		return Sent
 }
@@ -442,8 +415,7 @@ _SendInstant_RestoreClipboard(OldClip, OwnedSequence, OwnerToken) {
 ; the auto-off InputHook never sees what SendInstant puts on screen: a checked
 ; delimiter in it ends CapsWord here, once the injection succeeded.
 _SendInstantReport(Text) {
-	if IsSet(CapsWordAutoOffObserveOutput)
-		CapsWordAutoOffObserveOutput(Text)
+	CapsWordAutoOffObserveOutput(Text)
 }
 
 ; Native focus observations never retain document or clipboard contents.
@@ -452,8 +424,10 @@ _SendInstantCaptureTarget() {
 	try {
 		Window := WIGetForegroundHwnd()
 		Control := WIGetFocusedControlToken()
-		Pid := Window ? WinGetPID("ahk_id " . Window) : 0
-		if !Window || !Control || !Pid || WIGetForegroundHwnd() != Window
+		if !Window || !Control
+			return 0
+		Pid := WinGetPID("ahk_id " . Window)
+		if !Pid || WIGetForegroundHwnd() != Window
 			return 0
 		return Map("hwnd", Window, "control", Control, "pid", Pid)
 	} catch {
@@ -569,7 +543,6 @@ SendInstant(Text, Prefix := "", ExpectedTarget := unset, TypesWhenRefused := tru
 		CB_EndOwnedTransaction(OwnerToken)
 		return false
 	}
-	Captured := 0
 	if !CB_SavePlainSnapshot(OwnerToken, &Captured) {
 		CB_EndOwnedTransaction(OwnerToken)
 		try LoggerWarn("Hotstrings", "SendInstant: clipboard snapshot changed or was unavailable; expansion was not injected.")
@@ -582,9 +555,7 @@ SendInstant(Text, Prefix := "", ExpectedTarget := unset, TypesWhenRefused := tru
 		CB_EndOwnedTransaction(OwnerToken)
 		return false
 	}
-	RestoreCallback := false
 	RestoreTimerArmed := false
-	OwnedSequence := 0
 	try {
 		; This native CAS owns the complete old snapshot before EmptyClipboard.
 		; A later copy wins without any publication, paste or stale rollback.
@@ -731,12 +702,10 @@ ActivateHotstrings() {
 										; expansion committed by a punctuation key leaks while the
 										; other two paths are clean.
 										FiredIsPrivate := PendingMatch.HasOwnProp("IsPrivate") && PendingMatch.IsPrivate
-										if FiredIsPrivate and IsSet(_PrefixPrivateResidue)
+										if FiredIsPrivate
 												_PrefixPrivateResidue := true
-										if IsSet(_PrefixCommitPostFireEffect)
-												_PrefixCommitPostFireEffect(CommittedScreenEffect)
-										if IsSet(_HSE_QueueFireLog)
-												try _HSE_QueueFireLog(PendingMatch.Trigger, FiredReplacement, "endchar", FiredCategory, FiredSection, FiredIsPrivate)
+										_PrefixCommitPostFireEffect(CommittedScreenEffect)
+										try _HSE_QueueFireLog(PendingMatch.Trigger, FiredReplacement, "endchar", FiredCategory, FiredSection, FiredIsPrivate)
 								}
 						} catch as CommitErr {
 								; ERROR is severity 40 — ABOVE the default INFO level — so unlike the
@@ -758,8 +727,7 @@ ActivateHotstrings() {
 				if !SendNewResult("{BackSpace}", False, false) {
 						; Cleanup failed, so the poke is now real screen state. Preserve the
 						; already-appended HSE/LLM Space and publish it to the output ring.
-						if IsSet(_ResetPrefixBuffer)
-								try _ResetPrefixBuffer()
+						try _ResetPrefixBuffer()
 						UpdateLastSentCharacter(" ")
 						return false
 				}
@@ -785,7 +753,7 @@ global _SelectionCaptureJob := false
 global _SelectionCaptureNextId := 0
 global SELECTION_CAPTURE_POLL_MS := 15
 
-GetSelectionAsync(OnReady, Ports := 0) {
+GetSelectionAsync(OnReady, Ports := unset) {
 		global _SelectionCaptureJob, _SelectionCaptureNextId
 		global SELECTION_CAPTURE_POLL_MS
 
@@ -793,7 +761,7 @@ GetSelectionAsync(OnReady, Ports := 0) {
 				return false
 		if !IsObject(OnReady)
 				throw TypeError("GetSelectionAsync requires a callback object")
-		if !(Ports is Map)
+		if !IsSet(Ports)
 				Ports := Map()
 		OnEmpty := Ports.Get("on_empty", 0)
 		if !((OnEmpty is Integer) && OnEmpty == 0) && !HasMethod(OnEmpty, "Call")
@@ -806,12 +774,10 @@ GetSelectionAsync(OnReady, Ports := 0) {
 		if IsObject(_SelectionCaptureJob) {
 				; A native snapshot or clear may still be on the interrupted stack.
 				; Its owner must unwind before another request can take a snapshot.
-				if _SelectionCaptureJob.Get("starting", false)
+				if _SelectionCaptureJob["starting"]
 						return false
-				_SelectionCaptureFinish(_SelectionCaptureJob, "", false, "superseded")
+				_SelectionCaptureFinish(_SelectionCaptureJob, , false, "superseded")
 		}
-		if A_IsSuspended or _SelectionCaptureNextId != CaptureId
-				return false
 		SaveFn := Ports.Get("save", CB_SaveAll)
 		ClearFn := Ports.Get("clear", CB_ClearWithReceipt)
 		SendFn := Ports.Get("send", _SelectionSendCopy)
@@ -832,13 +798,9 @@ GetSelectionAsync(OnReady, Ports := 0) {
 				"started", A_TickCount,
 				"physical_generation", GenerationFn.Call(),
 				"generation_fn", GenerationFn,
-				"foreground", 0,
 				"foreground_fn", ForegroundFn,
-				"control", 0,
 				"control_fn", ControlFn,
-				"clipboard", "",
 				"clear_sequence", 0,
-				"owned_sequence", 0,
 				"owner_token", 0,
 				"expected_change", 0,
 				"timer", 0,
@@ -849,7 +811,8 @@ GetSelectionAsync(OnReady, Ports := 0) {
 		)
 		PreviousCritical := Critical("On")
 		try {
-				if _SelectionCaptureNextId != Job["id"] or IsObject(_SelectionCaptureJob)
+				; A port that cancelled or replaced this request moved the id.
+				if _SelectionCaptureNextId != CaptureId
 						return false
 				_SelectionCaptureJob := Job
 		} finally Critical(PreviousCritical)
@@ -946,9 +909,6 @@ _SelectionForegroundProcess() {
 
 _SelectionCaptureStartCurrent(Job) {
 		global _SelectionCaptureJob, _SelectionCaptureNextId
-		if A_IsSuspended or _SelectionCaptureJob != Job
-				or _SelectionCaptureNextId != Job["id"]
-				return false
 		; Legacy manually assembled jobs have no control observer. Every job
 		; created by GetSelectionAsync captures one before its first clipboard call.
 		if Job.Has("control") && Job["control_fn"].Call() != Job["control"]
@@ -996,28 +956,26 @@ _SelectionCaptureReleaseTimer(Job) {
 }
 
 _SelectionCapturePoll(Job) {
-		global _SelectionCaptureJob, GET_SELECTION_TIMEOUT_SEC
+		global GET_SELECTION_TIMEOUT_SEC
 
-		if !IsObject(_SelectionCaptureJob) || _SelectionCaptureJob["id"] != Job["id"]
-				return
 		Elapsed := TickElapsed(Job["started"])
 		if A_IsSuspended {
-				_SelectionCaptureFinish(Job, "", false, "suspended")
+				_SelectionCaptureFinish(Job, , false, "suspended")
 				return
 		}
 		; If a new physical action happened after the shortcut, never inject into
 		; its potentially different selection. Releasing the initiating chord is
 		; not a new action and leaves the generation unchanged.
 		if (Job["generation_fn"].Call() != Job["physical_generation"]) {
-				_SelectionCaptureFinish(Job, "", false, "superseded by input")
+				_SelectionCaptureFinish(Job, , false, "superseded by input")
 				return
 		}
 		if (WinExist("A") != Job["foreground"]) {
-				_SelectionCaptureFinish(Job, "", false, "foreground changed")
+				_SelectionCaptureFinish(Job, , false, "foreground changed")
 				return
 		}
 		if !_SelectionCaptureStartCurrent(Job) {
-				_SelectionCaptureFinish(Job, "", false, "focused control changed")
+				_SelectionCaptureFinish(Job, , false, "focused control changed")
 				return
 		}
 		; Zero timeout is a probe, never a blocking wait. Accept every clipboard
@@ -1028,61 +986,52 @@ _SelectionCapturePoll(Job) {
 		}
 		; A caller that waits less asks whether anything is selected at all: an
 		; unanswered copy is then an ordinary answer, not a warning.
-		Shorter := Job.Get("timeout_ms", 0)
+		Shorter := Job["timeout_ms"]
 		if (Elapsed >= (Shorter ? Shorter : Round(GET_SELECTION_TIMEOUT_SEC * 1000))) {
 				try (Shorter ? LoggerDebug : LoggerWarn)("hotstring_engine",
 						"GetSelectionAsync timed out after {1}s; returning no selection.",
 						Shorter ? Shorter / 1000 : GET_SELECTION_TIMEOUT_SEC)
-				_SelectionCaptureFinish(Job, "", false, "timeout")
+				_SelectionCaptureFinish(Job, , false, "timeout")
 		}
 }
 
 ; Admit the sequence of a ready copy before its potentially blocking text
 ; read. A later cancellation or external copy cannot rename the clipboard's
 ; new contents as this job's own mutation. Zero never replaces proven ownership.
-_SelectionCaptureReadReady(Job, ReadFn := 0, SequenceFn := 0,
-		RestoreFn := 0, ContextFn := 0) {
+_SelectionCaptureReadReady(Job, ReadFn := unset, SequenceFn := unset,
+		RestoreFn := unset, ContextFn := unset) {
 		global _SelectionCaptureJob, _SelectionCaptureNextId
-		if !_SelectionCaptureStartCurrent(Job)
-				return false
-		if !IsObject(SequenceFn)
+		if !IsSet(SequenceFn)
 				SequenceFn := _SelectionClipboardSequence
-		if !IsObject(ReadFn)
+		if !IsSet(ReadFn)
 				ReadFn := () => A_Clipboard
 		Sequence := _SelectionCaptureProbeSequence(SequenceFn)
 		if !_SelectionCaptureStartCurrent(Job)
 				return false
 		if !Sequence {
 				try LoggerWarn("hotstring_engine", "Selection read refused: clipboard ownership is unavailable.")
-				if !_SelectionCaptureStartCurrent(Job)
-						return false
-				_SelectionCaptureFinish(Job, "", false, "clipboard sequence unavailable", RestoreFn, SequenceFn, ContextFn)
+				_SelectionCaptureFinish(Job, , false, "clipboard sequence unavailable", RestoreFn?, SequenceFn, ContextFn?)
 				return true
 		}
 		Job["owned_sequence"] := Sequence
-		try Text := Job.Get("is_selection", 0) && !Job["is_selection"].Call() ? "" : ReadFn.Call()
+		try Text := Job["is_selection"] && !Job["is_selection"].Call() ? "" : ReadFn.Call()
 		catch as Err {
 				try LoggerWarn("hotstring_engine", "Selection clipboard read failed: {1}.", Err.Message)
 				; A failed getter must not retain its repeating timer forever.
 				; Cleanup is permitted while paused, but never for a replaced job.
 				if _SelectionCaptureJob != Job or _SelectionCaptureNextId != Job["id"]
 						return false
-				_SelectionCaptureFinish(Job, "", false, "clipboard read failed", RestoreFn, SequenceFn, ContextFn)
+				_SelectionCaptureFinish(Job, , false, "clipboard read failed", RestoreFn?, SequenceFn, ContextFn?)
 				return true
 		}
-		if !_SelectionCaptureStartCurrent(Job)
-				return false
 		VerifiedSequence := _SelectionCaptureProbeSequence(SequenceFn)
 		if !_SelectionCaptureStartCurrent(Job)
 				return false
 		Deliver := VerifiedSequence && VerifiedSequence == Sequence
-		if !Deliver {
+		if !Deliver
 				try LoggerWarn("hotstring_engine", "Selection read refused: clipboard ownership changed or became unavailable while reading.")
-				if !_SelectionCaptureStartCurrent(Job)
-						return false
-		}
-		_SelectionCaptureFinish(Job, Deliver ? Text : "", Deliver,
-				Deliver ? "ready" : "clipboard changed during read", RestoreFn, SequenceFn, ContextFn)
+		_SelectionCaptureFinish(Job, Text, Deliver,
+				Deliver ? "ready" : "clipboard changed during read", RestoreFn?, SequenceFn, ContextFn?)
 		return true
 }
 
@@ -1094,8 +1043,9 @@ _SelectionCaptureProbeSequence(SequenceFn) {
 		}
 }
 
-_SelectionCaptureFinish(Job, Text, Deliver, Reason, RestoreFn := 0,
-		SequenceFn := 0, ContextFn := 0) {
+; Text is given only with Deliver.
+_SelectionCaptureFinish(Job, Text := unset, Deliver := unset, Reason := unset, RestoreFn := unset,
+		SequenceFn := unset, ContextFn := unset) {
 		global _SelectionCaptureJob, _SelectionCaptureNextId
 
 		if !IsObject(_SelectionCaptureJob) || _SelectionCaptureJob["id"] != Job["id"]
@@ -1114,29 +1064,26 @@ _SelectionCaptureFinish(Job, Text, Deliver, Reason, RestoreFn := 0,
 		; Restore only the clear or received-copy sequence this job admitted.
 		; Sampling current contents here would authorize overwriting a newer
 		; copy on cancellation, or one published during the text read above.
-		if !IsObject(SequenceFn)
-				SequenceFn := _SelectionClipboardSequence
 		if Job["expected_change"]
 				CB_CancelExpectedChange(Job["expected_change"])
 		OwnedSequence := Job["owned_sequence"]
 		RestoreSettled := CB_RestoreOwnedAllEventually(Job["clipboard"], OwnedSequence,
 				Job["owner_token"], "selection_capture_" . Reason, true,
-				!OwnedSequence, RestoreFn, SequenceFn)
+				!OwnedSequence, RestoreFn?, SequenceFn?)
 		if !RestoreSettled
 				try LoggerError("hotstring_engine", "GetSelectionAsync clipboard restore failed ({1}).", Reason)
 		Job["clipboard"] := ""
 
 		; A timeout may spend its original key only after acknowledged cleanup.
 		; Cancellation and errors never become a late bare-symbol continuation.
-		OnEmpty := Job.Get("on_empty", 0)
-		DeliverEmpty := !Deliver && Reason == "timeout" && RestoreSettled
-				&& HasMethod(OnEmpty, "Call")
+		DeliverEmpty := Reason == "timeout" && RestoreSettled
+				&& Job.Has("on_empty") && HasMethod(Job["on_empty"], "Call")
 		if (!Deliver && !DeliverEmpty) || A_IsSuspended
 				return
 		; Restoring ClipboardAll can yield after the job was retired. Reacquire
 		; its input context, then fence revocations which happened during either
 		; the restore or the context probe before invoking the continuation.
-		Context := IsObject(ContextFn) ? ContextFn.Call(Job)
+		Context := IsSet(ContextFn) ? ContextFn.Call(Job)
 				: _SelectionCaptureCurrentContext(Job)
 		if (Context["foreground"] != Job["foreground"]) {
 				try LoggerInfo("hotstring_engine",
@@ -1160,7 +1107,7 @@ _SelectionCaptureFinish(Job, Text, Deliver, Reason, RestoreFn := 0,
 				if Deliver
 						Job["callback"].Call(Text)
 				else
-						OnEmpty.Call()
+						Job["on_empty"].Call()
 		} catch as Err {
 				try LoggerError("hotstring_engine", "GetSelectionAsync callback failed: {1}", Err.Message)
 		}
@@ -1171,8 +1118,8 @@ GetSelectionCancel(*) {
 		; A completion has already retired its job while restoring the clipboard.
 		; Revoke that continuation even when there is no timer left to cancel.
 		_SelectionCaptureNextId += 1
-		if IsObject(_SelectionCaptureJob) and !_SelectionCaptureJob.Get("starting", false)
-				_SelectionCaptureFinish(_SelectionCaptureJob, "", false, "cancelled")
+		if IsObject(_SelectionCaptureJob) and !_SelectionCaptureJob["starting"]
+				_SelectionCaptureFinish(_SelectionCaptureJob, , false, "cancelled")
 }
 
 _SelectionCaptureCurrentContext(Job) {
@@ -1204,7 +1151,7 @@ global MICROSOFT_OFFICE_EXES := Map(
 MicrosoftApps() {
 		try {
 				Host := OutputHostResolve()
-				return Host["Valid"] && MICROSOFT_OFFICE_EXES.Has(Host["Exe"])
+				return Host["Valid"] && MICROSOFT_OFFICE_EXES.Get(Host["Exe"], false)
 		}
 		return false
 }
@@ -1247,6 +1194,7 @@ _LSCPush(Char) {
 ; so tests can seed state without reaching into globals.
 _LSCResetFrom(Chars) {
 		global _LSC_RING, _LSC_CAP, _LSC_CURSOR, _LSC_LEN
+		; The characters before the reset are forgotten, not only out of reach.
 		_LSC_RING := []
 		loop _LSC_CAP {
 				_LSC_RING.Push("")
