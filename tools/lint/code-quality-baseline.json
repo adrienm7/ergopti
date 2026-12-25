@@ -13532,9 +13532,6 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/lint/audit-banner-alignment.js": {
-			"complex_function": 1
-		},
 		"tools/lint/audit-gui-titles.cjs": {
 			"complex_function": 5,
 			"dead_export": 1,
