@@ -158,6 +158,7 @@ _LNKC_Moved(Body) {
 _LNKC_Captured() {
 	_LNLB_InOpen(Digits)
 	Digits(Scope, Frame) {
+		_LNKC_Moved(Scope["capture_digit_source"])
 		_LNLB_Replaced(_LLM_NavEventOwnerCaptureDigitSource, () => _LNLB_Refused(
 			"The original direct-digit capture helper was withdrawn.", Scope["capture_digit_source"]))
 		_LNLB_Refused("The registration frame already attempted source capture.", Scope["capture_digit_source"])
