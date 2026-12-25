@@ -2686,20 +2686,15 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 	global _LLM_NavEventOwnerTerminalRouteOwner
 	global _LLM_NavEventOwnerTerminalRouteRecipes, _LLM_NavEventOwnerTerminalRouteModels
 	static OriginalLoader := _LLM_NavEventOwnerNativeEnsureLoaded
-	static OriginalUnknown := _LLM_NavEventOwnerTerminalRegistrationUnknown
 	GuardFrame() {
 		if Object.Prototype.HasOwnProp.Call(OriginalLoader, "Call")
 			throw Error("The original held-query constructor was withdrawn.")
 		if !OriginalLoader.Call("guard_frame", Frame)
 			throw Error("The original held-query Frame was withdrawn.")
 	}
-	RetainUnknown() {
-		Func.Prototype.Call.Call(OriginalUnknown, Frame)
-	}
 	if !(Frame is Map)
 		throw ValueError("Held-query pruning requires its already issued Frame.")
 	try {
-		GuardFrame()
 		HeldFn := _LLM_NavEventOwnerPortFn("list_terminal_held_recipes", Port)
 		if !HasMethod(HeldFn, "Call") {
 			RegisterFn := _LLM_NavEventOwnerPortFn("register_terminal_routes", Port)
@@ -2760,13 +2755,7 @@ _LLM_NavEventOwnerTerminalRoutePrune(Candidate, Source, Port, Frame := 0) {
 		_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
 		return true
 	} catch Error as Err {
-		try {
-			GuardFrame()
-			if !_LLM_NavEventOwnerTerminalRegistrationCurrent(Frame)
-				RetainUnknown()
-		} catch {
-			RetainUnknown()
-		}
+		; The refresh checks its frame again and retains one that is no longer current.
 		_LLM_NavEventOwnerReport("Terminal route recipe retirement deferred: " . Err.Message)
 		return false
 	}
