@@ -43,6 +43,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_offer",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_pacing",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_predict",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_quiet_snapshot",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_request",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_rewrite",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_schedule",
