@@ -120,6 +120,87 @@
 			"reason": "a choice that is a string has no delta or text, so nothing is recorded"
 		},
 		{
+			"file": "tools/bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 161,
+			"column": 23,
+			"mutator": "EqualityOperator",
+			"source": "for (let slot = 0; slot < config.slots; slot += 1) {",
+			"replacement": "slot <= config.slots",
+			"reason": "the slot past the end is empty and never beats the best one"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 164,
+			"column": 12,
+			"mutator": "EqualityOperator",
+			"source": "while (common < cached.length && cached[common] === promptText[common]) common += 1;",
+			"replacement": "common <= cached.length",
+			"reason": "one character past the end gives the same zero new tokens"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 187,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "const content = payload.choices.map((choice) => choice.delta.content).join('');",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "each payload carries one choice"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 197,
+			"column": 29,
+			"mutator": "MethodExpression",
+			"source": "while (keepDecoding() && produced.some((count) => count < maxTokens)) {",
+			"replacement": "produced.every(count => count < maxTokens)",
+			"reason": "every choice advances by the same count"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 204,
+			"column": 10,
+			"mutator": "ConditionalExpression",
+			"source": "if (produced[index] >= maxTokens) continue;",
+			"replacement": "false",
+			"reason": "the choices reach the limit on the same pass, which ends the loop"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 204,
+			"column": 10,
+			"mutator": "EqualityOperator",
+			"source": "if (produced[index] >= maxTokens) continue;",
+			"replacement": "produced[index] > maxTokens",
+			"reason": "the choices reach the limit on the same pass, which ends the loop"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 229,
+			"column": 10,
+			"mutator": "ConditionalExpression",
+			"source": "if (!closed) send({ choices: [choice] });",
+			"replacement": "true",
+			"reason": "what is written to a closed response is dropped"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 241,
+			"column": 15,
+			"mutator": "ConditionalExpression",
+			"source": "} else if (!closed) {",
+			"replacement": "true",
+			"reason": "what is written to a closed response is dropped"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 272,
+			"column": 8,
+			"mutator": "StringLiteral",
+			"source": ": 'chat/completions';",
+			"replacement": "\"\"",
+			"reason": "the chat route is what the two compared names are not"
+		},
+		{
 			"file": "tools/bench/ai-keystroke/lib/phases.cjs",
 			"line": 46,
 			"column": 22,
@@ -181,6 +262,186 @@
 			"source": "value === null || value === undefined ? null : Number(value.toFixed(digits));",
 			"replacement": "false",
 			"reason": "every caller passes a number or null, never undefined"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/suite.cjs",
+			"line": 43,
+			"column": 3,
+			"mutator": "StringLiteral",
+			"source": "'utf8'",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/suite.cjs",
+			"line": 190,
+			"column": 89,
+			"mutator": "StringLiteral",
+			"source": "const catalogue = JSON.parse(fs.readFileSync(repoPaths.abs('ai', 'data/models.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/suite.cjs",
+			"line": 335,
+			"column": 49,
+			"mutator": "ArrayDeclaration",
+			"source": "const sweep = outcome.report.summary.sweep || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no row is found in the placeholder, as none is in an empty list"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/suite.cjs",
+			"line": 365,
+			"column": 81,
+			"mutator": "StringLiteral",
+			"source": "const plan = JSON.parse(fs.readFileSync(path.join(__dirname, 'runtimes.json'), 'utf8')).runtimes;",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/suite.cjs",
+			"line": 415,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (server.extraBody)",
+			"replacement": "true",
+			"reason": "merging an absent body adds no key"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/suite.cjs",
+			"line": 465,
+			"column": 90,
+			"mutator": "StringLiteral",
+			"source": "for (const entry of JSON.parse(fs.readFileSync(path.join(__dirname, 'runtimes.json'), 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/bench/ai-keystroke/suite.cjs",
+			"line": 481,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "`${fs.readFileSync(path.join(folder, 'comparison.md'), 'utf8')}\\nReports in ${folder}\\n`",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/build-english-roll-masks.cjs",
+			"line": 124,
+			"column": 31,
+			"mutator": "MethodExpression",
+			"source": "const key = ({ trigger }) => trigger.toLowerCase();",
+			"replacement": "trigger.toUpperCase()",
+			"reason": "triggers hold letters and punctuation below the letters, which sort the same in either case"
+		},
+		{
+			"file": "tools/build/build-english-roll-masks.cjs",
+			"line": 126,
+			"column": 33,
+			"mutator": "ConditionalExpression",
+			"source": "key(a) < key(b) ? -1 : Number(key(a) > key(b))",
+			"replacement": "false",
+			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
+		},
+		{
+			"file": "tools/build/build-english-roll-masks.cjs",
+			"line": 126,
+			"column": 33,
+			"mutator": "ConditionalExpression",
+			"source": "key(a) < key(b) ? -1 : Number(key(a) > key(b))",
+			"replacement": "true",
+			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
+		},
+		{
+			"file": "tools/build/build-english-roll-masks.cjs",
+			"line": 126,
+			"column": 33,
+			"mutator": "EqualityOperator",
+			"source": "key(a) < key(b) ? -1 : Number(key(a) > key(b))",
+			"replacement": "key(a) <= key(b)",
+			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
+		},
+		{
+			"file": "tools/build/build-english-roll-masks.cjs",
+			"line": 126,
+			"column": 33,
+			"mutator": "EqualityOperator",
+			"source": "key(a) < key(b) ? -1 : Number(key(a) > key(b))",
+			"replacement": "key(a) >= key(b)",
+			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
+		},
+		{
+			"file": "tools/build/build-english-roll-masks.cjs",
+			"line": 146,
+			"column": 49,
+			"mutator": "EqualityOperator",
+			"source": "const next = text.slice(0, from) + render() + (blank < 0 ? '' : text.slice(blank + 1));",
+			"replacement": "blank <= 0",
+			"reason": "the search starts after the header, so it never answers column 0"
+		},
+		{
+			"file": "tools/build/build-features-manifest.js",
+			"line": 278,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "typeof value !== 'number' ||",
+			"replacement": "false",
+			"reason": "Number.isFinite already refuses every non-number"
+		},
+		{
+			"file": "tools/build/build-features-manifest.js",
+			"line": 280,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "(index > 0 && value <= presets[index - 1])",
+			"replacement": "true",
+			"reason": "the first value has no predecessor, and comparing with undefined is false"
+		},
+		{
+			"file": "tools/build/build-features-manifest.js",
+			"line": 280,
+			"column": 8,
+			"mutator": "EqualityOperator",
+			"source": "(index > 0 && value <= presets[index - 1])",
+			"replacement": "index >= 0",
+			"reason": "the first value has no predecessor, and comparing with undefined is false"
+		},
+		{
+			"file": "tools/build/build-features-manifest.js",
+			"line": 686,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if ((field === 'default' || field === 'recommended') && differs(field)) {",
+			"replacement": "true",
+			"reason": "only the default and recommended values depend on the platform"
+		},
+		{
+			"file": "tools/build/build-features-manifest.js",
+			"line": 766,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (Number.isInteger(value)) return String(value);",
+			"replacement": "false",
+			"reason": "both branches give the same digits"
+		},
+		{
+			"file": "tools/build/build-features-manifest.js",
+			"line": 766,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (Number.isInteger(value)) return String(value);",
+			"replacement": "true",
+			"reason": "both branches give the same digits"
+		},
+		{
+			"file": "tools/build/build-features-manifest.js",
+			"line": 825,
+			"column": 38,
+			"mutator": "ConditionalExpression",
+			"source": "return typeof def === 'object' && def !== null && !Array.isArray(def);",
+			"replacement": "true",
+			"reason": "TOML has no null value"
 		},
 		{
 			"file": "tools/build/build-layouts-index.cjs",
@@ -795,6 +1056,87 @@
 			"reason": "exactly one home has already returned, so only zero reaches this line"
 		},
 		{
+			"file": "tools/dev/css-px-to-rem.cjs",
+			"line": 37,
+			"column": 16,
+			"mutator": "Regex",
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
+		},
+		{
+			"file": "tools/dev/css-px-to-rem.cjs",
+			"line": 37,
+			"column": 16,
+			"mutator": "Regex",
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[^']'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
+		},
+		{
+			"file": "tools/dev/css-px-to-rem.cjs",
+			"line": 37,
+			"column": 16,
+			"mutator": "Regex",
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[^']*'|\"[\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
+		},
+		{
+			"file": "tools/dev/css-px-to-rem.cjs",
+			"line": 37,
+			"column": 16,
+			"mutator": "Regex",
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[^']*'|\"[^\"]\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
+		},
+		{
+			"file": "tools/dev/css-px-to-rem.cjs",
+			"line": 86,
+			"column": 67,
+			"mutator": "MethodExpression",
+			"source": "if (!rule.selectors.some((selector) => /^(?:html|:root)$/i.test(selector.trim()))) return;",
+			"replacement": "selector",
+			"reason": "postcss already trims each selector"
+		},
+		{
+			"file": "tools/dev/css-px-to-rem.cjs",
+			"line": 96,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (r.count) {",
+			"replacement": "true",
+			"reason": "writing back the same text keeps the source bytes"
+		},
+		{
+			"file": "tools/dev/css-px-to-rem.cjs",
+			"line": 102,
+			"column": 34,
+			"mutator": "Regex",
+			"source": "const r = rewrite(rule.params, /^media$/i.test(rule.name) ? 'em' : 'rem');",
+			"replacement": "/^media/i",
+			"reason": "only media and container rules reach this line"
+		},
+		{
+			"file": "tools/dev/css-px-to-rem.cjs",
+			"line": 102,
+			"column": 34,
+			"mutator": "Regex",
+			"source": "const r = rewrite(rule.params, /^media$/i.test(rule.name) ? 'em' : 'rem');",
+			"replacement": "/media$/i",
+			"reason": "only media and container rules reach this line"
+		},
+		{
+			"file": "tools/dev/css-px-to-rem.cjs",
+			"line": 103,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (r.count) {",
+			"replacement": "true",
+			"reason": "writing back the same text keeps the source bytes"
+		},
+		{
 			"file": "tools/dev/doctor.cjs",
 			"line": 54,
 			"column": 28,
@@ -1018,6 +1360,51 @@
 			"source": ".sort((a, b) => b.date - a.date || (a.tag < b.tag ? 1 : -1))",
 			"replacement": "a.tag <= b.tag",
 			"reason": "two releases never carry the same tag, so the comparison never sees equal tags"
+		},
+		{
+			"file": "tools/site-seo/lib/gate.js",
+			"line": 62,
+			"column": 15,
+			"mutator": "MethodExpression",
+			"source": "if (!raw || raw.startsWith('data:') || raw.startsWith('#')) return;",
+			"replacement": "raw.endsWith('data:')",
+			"reason": "a data: address resolves to nothing and matches no network prefix"
+		},
+		{
+			"file": "tools/site-seo/lib/gate.js",
+			"line": 74,
+			"column": 30,
+			"mutator": "StringLiteral",
+			"source": "const rel = (attrs.rel ?? '').toLowerCase();",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder names a relation searched for"
+		},
+		{
+			"file": "tools/site-seo/lib/gate.js",
+			"line": 191,
+			"column": 23,
+			"mutator": "EqualityOperator",
+			"source": "for (let index = 1; index < levels.length; index++)",
+			"replacement": "index <= levels.length",
+			"reason": "the level past the end is undefined, which is never greater"
+		},
+		{
+			"file": "tools/site-seo/lib/gate.js",
+			"line": 207,
+			"column": 47,
+			"mutator": "StringLiteral",
+			"source": "!/aspect-ratio/.test(image.attrs.style ?? '')",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder names aspect-ratio"
+		},
+		{
+			"file": "tools/site-seo/lib/gate.js",
+			"line": 303,
+			"column": 30,
+			"mutator": "ArithmeticOperator",
+			"source": "inbound.set(target.path, inbound.get(target.path) + 1);",
+			"replacement": "inbound.get(target.path) - 1",
+			"reason": "a count that only goes down never returns to zero, like one that only goes up"
 		},
 		{
 			"file": "tools/site-seo/lib/generate.js",
