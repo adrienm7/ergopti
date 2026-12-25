@@ -52,7 +52,12 @@ local function snapshot_cases(helpers)
 	end)
 
 	helpers.it("retires a capture made on another platform", function()
-		helpers.assert_eq(Policy.intent(snapshot("platform", "hs"), snapshot("platform", "linux"), "native"), false)
+		local captured = snapshot("platform", "hs")
+		local current = {}
+		for field, value in pairs(captured) do current[field] = value end
+		helpers.assert_eq(Policy.intent(captured, current, "native"), true)
+		current.platform = "linux"
+		helpers.assert_eq(Policy.intent(captured, current, "native"), false)
 	end)
 
 	helpers.it("needs a digit string and a text or dead descriptor to resolve a level", function()
@@ -60,9 +65,27 @@ local function snapshot_cases(helpers)
 		helpers.assert_eq(Policy.symbols_shift("4", digit, symbol), true)
 		helpers.assert_eq(Policy.symbols_shift("4", symbol, digit), false)
 		for _, case in ipairs({ { 4, digit, symbol }, { "44", digit, symbol }, { "a", digit, symbol },
+			{ "x", { Kind = "text", Text = "x" }, symbol },
 			{ "4", digit, { Kind = "text", Text = 5 } }, { "4", digit, { Kind = "text", Text = "" } },
 			{ "4", digit, { Kind = "dead", Text = "", State = "s", Action = "a" } } }) do
 			helpers.assert_nil(Policy.symbols_shift(case[1], case[2], case[3]))
+		end
+	end)
+end
+
+local function unknown_cases(helpers)
+	helpers.it("reads an ordering it does not know as the system's own", function()
+		helpers.assert_eq(Policy.effective("other", { digits = "", symbols = "" }), { mode = "native", reason = "" })
+		local key = { plain = { Kind = "text", Text = "a" }, shift = { Kind = "text", Text = "b" } }
+		helpers.assert_eq(Policy.edges_availability({ key, key, key }, "other"), "no_ordering")
+		helpers.assert_eq(Policy.edges_availability({ key, key, key }, "digits"), "")
+	end)
+
+	helpers.it("names the keys an availability lacks", function()
+		for name, needed in pairs({ availability = "the ten digit keys", edges_availability = "the three edge keys" }) do
+			local read, reason = pcall(Policy[name], {}, "digits")
+			helpers.assert_eq(read, false)
+			helpers.assert_contains(tostring(reason), needed)
 		end
 	end)
 end
@@ -220,6 +243,7 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	helpers.describe("number-row policy bounds: snapshots (shared contract)", function()
+		unknown_cases(helpers)
 		snapshot_cases(helpers)
 	end)
 	helpers.describe("number-row policy bounds: menu rows (shared contract)", function()
