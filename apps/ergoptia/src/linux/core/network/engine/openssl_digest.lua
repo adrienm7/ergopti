@@ -10,7 +10,7 @@ local M = { available = false }
 local DIGEST_BYTES = 32 -- SHA-256's native ABI output size.
 local Native = require("core.network.engine.openssl_library")
 local ffi = Native.ffi
-local library, null_pointer
+local library
 local streaming = false
 if ffi then
 	local declared = pcall(ffi.cdef, [[
@@ -18,7 +18,7 @@ if ffi then
 	]])
 	if declared then
 		if pcall(function() return Native.library.SHA256 end) then
-			library, null_pointer = Native.library, ffi.cast("void *", 0)
+			library = Native.library
 			M.available = true
 		end
 	end
@@ -84,11 +84,11 @@ function M.sha256(data)
 	if type(data) ~= "string" then return nil, "expected a byte string" end
 	if not library then return nil, "OpenSSL 3 SHA256 binding unavailable" end
 	local ok, result = pcall(function()
-		local input = ffi.new("unsigned char[?]", math.max(1, #data))
+		local input = ffi.new("unsigned char[?]", #data)
 		ffi.copy(input, data, #data)
 		local buffer = ffi.new("unsigned char[?]", DIGEST_BYTES)
 		local pointer = library.SHA256(input, #data, buffer)
-		if pointer == nil or pointer == null_pointer then
+		if pointer == nil then
 			error("OpenSSL SHA256 refused the input")
 		end
 		local hex = {}

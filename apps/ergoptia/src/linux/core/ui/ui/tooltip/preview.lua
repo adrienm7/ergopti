@@ -310,7 +310,7 @@ local function tint_category(kind, group)
 	-- A user's own hotstring keeps its own colour whichever key validates it:
 	-- "personal" is a family as much as a pack, and macOS treats it that way.
 	if group == PERSONAL_CATEGORY then return PERSONAL_CATEGORY end
-	return TINT_FAMILY[kind or ""]
+	return TINT_FAMILY[kind]
 end
 
 --- What a candidate's replacement may look like on screen.
@@ -546,7 +546,7 @@ function M.retry_render_cleanup()
 	_surface_guard.cleanup_busy = false
 	if not called or hidden ~= true or _surface_guard.debt ~= debt then return false end
 	_surface_guard.debt = nil
-	if _on_hidden then pcall(_on_hidden) end
+	pcall(_on_hidden)
 	local expiry = debt.expiry
 	if expiry and expiry.revision == _revision and expiry.callback == _on_expire and _on_expire then
 		pcall(_on_expire)
@@ -569,7 +569,7 @@ local function failed_render(hide)
 	local revision = _revision
 	_showing_rows, _showing_opts = nil, nil
 	_surface_guard.debt = { renderer = Renderer, hide = hide, owner = M }
-	if _on_render_failed then pcall(_on_render_failed) end
+	pcall(_on_render_failed)
 	if revision ~= _revision then return end
 	cancel_expiry()
 	if revision ~= _revision then return end
