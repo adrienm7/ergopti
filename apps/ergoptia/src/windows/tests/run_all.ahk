@@ -2955,6 +2955,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/logger/test_logger_lines_steps.ahk
 #Include unit/core/ui/pages/test_prediction_bubble_steps.ahk
 #Include unit/core/ui/pages/test_prediction_choice_steps.ahk
+#Include unit/core/ui/pages/test_shared_bubble_life_steps.ahk
+#Include unit/core/ui/pages/test_shared_bubble_steps.ahk
+#Include unit/core/ui/windows/terminal_output/test_terminal_custody_steps.ahk
+#Include unit/core/ui/windows/terminal_output/test_terminal_sender_steps.ahk
 
 ; Watchdog: kill the process if RunTests() never returns (e.g. a corpus
 ; consumer blocks on a synchronous HTTP call, an InputHook with no timeout,
