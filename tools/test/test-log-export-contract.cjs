@@ -90,6 +90,8 @@ const UNSPELLED = {
 	"# roll: last sent '": 'logs of earlier versions',
 	"Script shortcut key after '": 'logs of earlier versions',
 	'wrap key=': 'logs of earlier versions',
+	'OnChar error for char ': 'logs of earlier versions',
+	'UIA wrap error for char ': 'logs of earlier versions',
 	'KEEP: keystroke ': 'logs of earlier versions',
 	'DISMISS: keystroke ': 'logs of earlier versions',
 	'Invalid active wrap pair for key ': 'logs of earlier versions',
