@@ -120,21 +120,21 @@ helpers.describe("a guarded pair posts nothing without its authority", function(
 	end)
 end)
 
-helpers.describe("a guarded pair owes one key-up per attempted Down", function()
-	--- Runs one pair under a fault and settles it.
-	--- @param arrange function Receives world, tx, batch.
-	--- @param check function Receives world, tx.
-	local function run(arrange, check)
-		with_world(nil, function(world)
-			local tx, batch = world:guarded()
-			arrange(world, tx, batch)
-			world:settle()
-			helpers.assert_eq(tx.completion_status, "failed")
-			check(world, tx)
-			helpers.assert_eq(world.api.stats().active_transactions, 0)
-		end)
-	end
+--- Runs one pair under a fault and settles it.
+--- @param arrange function Receives world, tx, batch.
+--- @param check function Receives world, tx.
+local function run(arrange, check)
+	with_world(nil, function(world)
+		local tx, batch = world:guarded()
+		arrange(world, tx, batch)
+		world:settle()
+		helpers.assert_eq(tx.completion_status, "failed")
+		check(world, tx)
+		helpers.assert_eq(world.api.stats().active_transactions, 0)
+	end)
+end
 
+helpers.describe("a guarded pair owes one key-up per attempted Down", function()
 	helpers.it("reports a refused Down once and still releases it", function()
 		run(function(world) world.refuse = function(event) return event.isDown end end, function(world, tx)
 			helpers.assert_eq(world:posted(), "v:up")
@@ -202,7 +202,9 @@ helpers.describe("a guarded pair owes one key-up per attempted Down", function()
 			helpers.assert_contains(tx.failure, "fault at native_down_attempted")
 		end)
 	end)
+end)
 
+helpers.describe("a guarded pair owes one key-up per attempted Down, part 2", function()
 	helpers.it("posts nothing more once its end is decided", function()
 		with_world({ timer_stop_failures = 1 }, function(world)
 			local tick = world.api.PERIODIC_OWNER_TICK_SEC

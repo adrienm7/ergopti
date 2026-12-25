@@ -87,7 +87,9 @@ helpers.describe("a reserved successor posts once its gate opens", function()
 			helpers.assert_eq(owner.batch.status, "dispatched")
 		end)
 	end)
+end)
 
+helpers.describe("a reserved successor posts once its gate opens, part 2", function()
 	helpers.it("fails with the native cause after the whole budget", function()
 		with_world(nil, function(world)
 			world.refuse = function(event) return not event.isDown end
@@ -144,24 +146,24 @@ helpers.describe("a reserved successor posts once its gate opens", function()
 	end)
 end)
 
-helpers.describe("a reservation is built whole or not at all", function()
-	--- Builds a successor and expects its refusal.
-	--- @param cause string Logged cause.
-	--- @param build function Receives the world.
-	local function refuse_build(cause, build)
-		with_world(nil, function(world)
-			local predecessor = world.api.begin("unit.predecessor", "replacement")
-			local owner = world.api.prepare_reserved_successor(predecessor, function() return build(world) end)
-			helpers.assert_nil(owner)
-			helpers.assert_eq(world.api.is_collecting_callback(), false, "its private collector is closed")
-			world:settle()
-			helpers.assert_eq(world:logged("error", cause), 1, "the refusal names its cause: " .. cause)
-			helpers.assert_eq(world.api.stats().active_transactions, 1 + (world.foreign or 0), "only the predecessor stays open")
-			helpers.assert_eq(world:live(world.api.PERIODIC_OWNER_TICK_SEC), 0, "its timer is stopped")
-			helpers.assert_eq(world:posted(), "")
-		end)
-	end
+--- Builds a successor and expects its refusal.
+--- @param cause string Logged cause.
+--- @param build function Receives the world.
+local function refuse_build(cause, build)
+	with_world(nil, function(world)
+		local predecessor = world.api.begin("unit.predecessor", "replacement")
+		local owner = world.api.prepare_reserved_successor(predecessor, function() return build(world) end)
+		helpers.assert_nil(owner)
+		helpers.assert_eq(world.api.is_collecting_callback(), false, "its private collector is closed")
+		world:settle()
+		helpers.assert_eq(world:logged("error", cause), 1, "the refusal names its cause: " .. cause)
+		helpers.assert_eq(world.api.stats().active_transactions, 1 + (world.foreign or 0), "only the predecessor stays open")
+		helpers.assert_eq(world:live(world.api.PERIODIC_OWNER_TICK_SEC), 0, "its timer is stopped")
+		helpers.assert_eq(world:posted(), "")
+	end)
+end
 
+helpers.describe("a reservation is built whole or not at all", function()
 	helpers.it("refuses a construction that failed or made anything but one batch", function()
 		refuse_build("reserved successor construction refused", function(world)
 			world.api.emit_key_stroke({}, "return", 0)
@@ -233,7 +235,9 @@ helpers.describe("a reservation is built whole or not at all", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("a reservation is built whole or not at all, part 2", function()
 	helpers.it("authorizes once, then holds one queue position", function()
 		with_world(nil, function(world)
 			local owner = world:prepare_reserved(world.api.begin("unit.predecessor", "replacement"))
