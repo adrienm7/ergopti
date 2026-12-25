@@ -250,7 +250,14 @@ function selectors() {
 	]);
 }
 
-function command({ root, write, read, git, remove }) {
+function command(repo) {
+	const staged = stage(repo);
+	judged(repo, staged);
+	fixedAndGone(repo, staged);
+}
+
+/** Commits the planted driver, then stages the tests; returns what a run says of them. */
+function stage({ root, write, git, remove }) {
 	for (const [file, text] of Object.entries(MODULES)) write(inDriver(file), text);
 	const tests = Object.fromEntries(
 		Object.keys(CASES).map((name, index) => [name, inDriver(`tests/unit/test_${index}.lua`)])
@@ -288,6 +295,11 @@ function command({ root, write, read, git, remove }) {
 			'  silently changes what it asserts. Make the assertion order-independent\n' +
 			'  first, then use helpers.read_driver_source(symbol).'
 	];
+	return { tests, names, report, offenders, blocked, ok };
+}
+
+/** A report and a survey write nothing, --fix writes each expected text. */
+function judged({ root, read }, { tests, report, offenders, blocked }) {
 	const checked = said(root);
 	assert.equal(checked.status, 1);
 	assert.deepEqual(
@@ -319,7 +331,10 @@ function command({ root, write, read, git, remove }) {
 	assert.deepEqual(fixed.lines.slice(0, -blocked.length).sort(), report('fixed').sort());
 	for (const [name, one] of Object.entries(CASES))
 		assert.equal(read(tests[name]), one.fixed ?? one.text, name);
+}
 
+/** A staged pin alone, then a test tree that is gone. */
+function fixedAndGone({ root, git }, { offenders, ok }) {
 	// With nothing left to refuse, a staged pin is an error until --fix converts it.
 	git('reset', '-q');
 	git('add', '--', inDriver('tests/test_unstaged.lua'));
