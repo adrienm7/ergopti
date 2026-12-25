@@ -215,6 +215,10 @@ function fakeReader() {
 			);
 		const heard = await calibrated('nvda', [CALIBRATION_TEXTS.alert], false);
 		check(heard.measurable === true, 'a reader that says the alert is measured');
+		const half = await calibrated('voiceover', [CALIBRATION_TEXTS.alert], true);
+		assert.equal(half.measurable, false, 'an alert alone proves no polite text is heard');
+		const whole = await calibrated('voiceover', Object.values(CALIBRATION_TEXTS), true);
+		assert.equal(whole.measurable, true, 'both texts do');
 		const deaf = await calibrated('voiceover', ['You are currently in web content.'], true);
 		check(deaf.measurable === false, 'a transcript that holds no announcement is not measured');
 		await assert.rejects(
