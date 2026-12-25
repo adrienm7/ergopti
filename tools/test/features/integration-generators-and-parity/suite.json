@@ -116,6 +116,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-generated-writes.cjs"],
 			"repro": "npm run test:generated-writes"
+		},
+		{
+			"id": "tools-codegen-behaviour",
+			"ordinal": 990,
+			"name": "every generator and repository tool writes what its unit tests state and refuses bad input",
+			"cmd": "node",
+			"args": ["tools/test/test-tools-codegen-behaviour.cjs"],
+			"repro": "npm run test:tools-codegen-behaviour",
+			"requires": ["lua", "luajit", "makensis", "python3", "symlink"]
 		}
 	]
 }

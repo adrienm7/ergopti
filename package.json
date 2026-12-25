@@ -15,6 +15,7 @@
 	"scripts": {
 		"test:keyviz": "node --test \"packages/layout/keyviz/tests/*/*/*.test.js\"",
 		"test:metrics-shared-purity": "node ./tools/test/test-metrics-shared-purity.cjs",
+		"test:tools-codegen-behaviour": "node ./tools/test/test-tools-codegen-behaviour.cjs",
 		"test:layouts-format-behaviour": "node --test \"packages/layout/layouts/tests/web/unit/mutation_*.test.js\" \"packages/layout/format/tests/common/unit/*.test.cjs\"",
 		"test:hotstrings-web-catalogue": "node --test \"packages/features/hotstrings/tests/web/unit/*.test.js\"",
 		"test:metrics-web-recorder": "node --test \"packages/services/metrics/tests/web/unit/*.test.js\"",
