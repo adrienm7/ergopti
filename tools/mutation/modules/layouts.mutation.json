@@ -548,6 +548,27 @@
 			"reason": "Weak keys only let an abandoned plan be collected: no plan is ever listed, and a lookup needs the token itself."
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua",
+			"source": "local function u32(bytes, offset) return u16(bytes, offset) + u16(bytes, offset + 2) * 65536 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The high half times this and the low half, below 65536, still give a different number for each value, and no value with a high half meets a bound or a code the reply is compared with: such a length, count, type or remainder is refused either way."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua",
+			"source": "local function u32(bytes, offset) return u16(bytes, offset) + u16(bytes, offset + 2) * 65536 end",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The high half times this and the low half, below 65536, still give a different number for each value, and no value with a high half meets a bound or a code the reply is compared with: such a length, count, type or remainder is refused either way."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua",
+			"source": "if not checked then return false end",
+			"original": "not checked",
+			"replacement": "false",
+			"reason": "Without requests, the first use the association makes of them raises inside the same protected construction, which then ends and gives everything back as this refusal does."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/engine/emulation/number_row_preferences.lua",
 			"source": "return M.resolve(Codec.decode(bytes or \"\")), { status = status, content = bytes }",
 			"original": "\"\"",

@@ -501,7 +501,7 @@ local function drain(native, connection, replied)
 					if not clean then connection.cookie_debt = true; return "native-output-cookie-unresolved" end
 				else
 					facts, refusal = property_cookie(native, connection, event)
-					if connection.receiving then connection.receiving_revision = {} end
+					connection.receiving_revision = {}
 				end
 				if not connection_current(native, connection) then return refusal or "native-property-owner-retired" end
 				_property_facts = facts and { status = "observed", fields = facts } or { status = "refused", reason = refusal }
@@ -630,8 +630,7 @@ local function build_checked_xi(ffi, native, connection, owner_current, hold, re
 	end
 	-- A read past the end of the bytes raises, which refuses the whole reply.
 	local function u16(bytes, offset)
-		local low, high = bytes:byte(offset + 1, offset + 2)
-		return low + high * 256
+		return bytes:byte(offset + 1) + bytes:byte(offset + 2) * 256
 	end
 	local function u32(bytes, offset) return u16(bytes, offset) + u16(bytes, offset + 2) * 65536 end
 	local function p16(n) return string.char(n % 256, math.floor(n / 256)) end
@@ -758,14 +757,14 @@ local function build_checked_xi(ffi, native, connection, owner_current, hold, re
 	end
 	--- Reads the answer of a request, which is consumed unless this one waits.
 	--- @return any fields Falsy for a refusal, true for a confirmed subscription.
-	--- @return boolean waiting True while the server has not answered yet.
+	--- @return boolean|nil waiting True while the server has not answered yet.
 	local function poll(request)
-		if busy then return nil, false end
+		if busy then return nil end
 		busy = true
 		local allocated, reply_slot, failure_slot = pcall(function()
 			return ports.new("void *[1]"), ports.new("struct xcb_generic_error_t *[1]")
 		end)
-		if not allocated then busy = false; return nil, false end -- Still awaited: cancel() takes it back.
+		if not allocated then busy = false; return nil end -- Still awaited: cancel() takes it back.
 		local called, value = pcall(ports.poll, xcb, request.sequence, reply_slot, failure_slot)
 		local reply, failure = reply_slot[0], failure_slot[0]
 		local usable = called and failure == nil and ports.error(xcb) == 0 and current()
@@ -888,11 +887,15 @@ local function build_output_association(checked, writer, atom, hold, release, de
 	end
 	--- Takes one step.
 	--- @return table|nil facts { device, attachment, path } once both looks agree.
-	--- @return boolean going Without facts: whether a later drive may find them.
+	--- @return boolean|nil going Without facts: whether a later drive may find them.
 	local function drive()
-		if busy or not current() then return nil, false end
-		if observed then return observed, false end
-		busy = true
+		if busy then return nil end
+		busy = true -- Before the writer is asked: a retirement from its answer waits.
+		local still = current()
+		if observed or not still then
+			busy = false
+			return still and observed or nil
+		end
 		local called, going = pcall(function()
 			local fields, waiting = checked.poll(request)
 			return waiting or (fields and step(fields))
@@ -900,7 +903,7 @@ local function build_output_association(checked, writer, atom, hold, release, de
 		local kept = called and going and current()
 		if not kept then retire() end
 		busy = false
-		if not kept then return nil, false end
+		if not kept then return nil end
 		return observed, true
 	end
 	return { start = start, drive = drive, retire = retire, current = current,
@@ -1339,7 +1342,7 @@ function M.number_row_namespace_view(capability)
  local owned = asynchronous_number_row_sources[capability]
  if not owned or _connection ~= owned.connection then return nil end
  local before = M.read(owned.map, owned.groups)
- if not before or before.generation ~= owned.generation or _connection ~= owned.connection then return nil end
+ if not before or _connection ~= owned.connection then return nil end
  local _, raw = number_row_names(_native, owned.connection)
  if _connection ~= owned.connection then return nil end
  local after = M.read(owned.map, owned.groups)
@@ -1458,7 +1461,7 @@ function M.capture_receiving_source(kernel)
 	--- Ends the source and keeps its display for good: a native call left something
 	--- whose custody nobody can tell.
 	local function debt(record)
-		unresolved, connection.cleanup_debt = true, true
+		unresolved = true -- Never retired, so the connection never closes.
 		table.insert(controller.kept, record)
 	end
 	controller.retire = function()

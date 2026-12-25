@@ -218,6 +218,24 @@ local function verification_cases()
 	end)
 end
 
+local function same_drive_cases()
+	helpers.it("ends in the very drive that learns there is nothing to find", function()
+		Receiving.captured(function(ports, x)
+			x.devices = {}
+			helpers.assert_eq(ports.drive(), false)
+		end)
+	end)
+
+	helpers.it("answers no while its queue cannot be read, then goes on", function()
+		Receiving.settled(function(ports, x)
+			x.on.XSync = function() error("connection lost") end
+			helpers.assert_eq(ports.drive(), false)
+			x.on = {}
+			helpers.assert_eq(ports.drive(), true)
+		end)
+	end)
+end
+
 local function reentrancy_cases()
 	helpers.it("refuses a drive made during another, which goes on", function()
 		Receiving.captured(function(ports, x)
@@ -314,6 +332,7 @@ end
 helpers.describe("xkb receiving source: device selection", selection_cases)
 helpers.describe("xkb receiving source: no usable device", unusable_cases)
 helpers.describe("xkb receiving source: second look", verification_cases)
+helpers.describe("xkb receiving source: the drive that ends it", same_drive_cases)
 helpers.describe("xkb receiving source: association reentrancy", reentrancy_cases)
 helpers.describe("xkb receiving source: subscriptions", subscription_cases)
 helpers.describe("xkb receiving source: allowed input", input_cases)

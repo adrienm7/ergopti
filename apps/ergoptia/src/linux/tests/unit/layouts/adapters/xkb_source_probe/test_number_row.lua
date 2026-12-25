@@ -134,8 +134,8 @@ local function unavailable_cases()
 
 	helpers.it("refuses a property whose answer has no bytes", function()
 		installed(function(probe, x)
-			x.on.XGetWindowProperty = function(_, _, _, _, _, _, _, _, actual, format)
-				actual[0], format[0] = 31, 8
+			x.on.XGetWindowProperty = function(_, _, _, _, _, _, _, _, actual, format, count)
+				actual[0], format[0], count[0] = 31, 8, 5
 				return 0
 			end
 			helpers.assert_eq(refusal(probe, x), "number-row-native-layout-names-unavailable")

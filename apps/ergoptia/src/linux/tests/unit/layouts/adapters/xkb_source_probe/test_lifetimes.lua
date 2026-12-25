@@ -147,6 +147,16 @@ local function view_cases()
 		end
 	end)
 
+	helpers.it("signs its lines with its own name", function()
+		Fixture.with({}, function(probe)
+			local tags = {}
+			require("core.logger.engine.shim").info = function(tag) tags[#tags + 1] = tag end
+			probe.read(MAP, 2)
+			probe.close()
+			helpers.assert_eq(tags, { "layouts.adapters.xkb_source_probe", "layouts.adapters.xkb_source_probe" })
+		end)
+	end)
+
 	helpers.it("needs the identity and the group count it compares with", function()
 		Fixture.with({}, function(probe)
 			for _, case in ipairs({ { nil, 2, "identity" }, { "", 2, "identity" }, { MAP, 0, "group count" }, { MAP, 1.5, "group count" } }) do
