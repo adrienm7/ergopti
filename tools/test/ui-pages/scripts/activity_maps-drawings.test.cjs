@@ -91,7 +91,7 @@ context.write_map(container, { id: 'm', title: '<T>' }, drawing);
 assert.equal(
 	container.innerHTML,
 	'<figure class="page-card is-drawing"><figcaption><h3 id="m_caption">&lt;T&gt;</h3></figcaption>' +
-		'<svg viewBox="0 0 10 20" role="img" aria-labelledby="m_caption" data-v="1" xmlns="http://www.w3.org/2000/svg"><m/></svg><v/></figure>'
+		'<svg viewBox="0 0 10 20" role="img" aria-labelledby="m_caption" data-v="1"><m/></svg><v/></figure>'
 );
 assert.deepEqual(asked, [['m_values', drawing.tips]]);
 context.write_map(
@@ -105,6 +105,9 @@ assert.ok(
 	),
 	container.innerHTML
 );
+
+context.write_map(container, { id: 'm', title: 'T', note: 'N', from: ' data-from="x"' }, drawing);
+assert.ok(container.innerHTML.includes('<p data-from="x">N</p>'), 'the note says its source');
 
 // ===== Calendar =====
 

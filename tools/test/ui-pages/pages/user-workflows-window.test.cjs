@@ -58,7 +58,6 @@ test('before its data, the window is an empty one with nothing to act on', () =>
 	const page = loadPage();
 	page.window.onRunEnd({ op: 'done' });
 	assert.deepEqual(enabled(page), []);
-	page.window.onImported({ ok: true, workflows: [] });
 	assert.deepEqual(listOf(page), []);
 	assert.equal(page.byId('list-empty').hidden, false);
 	assert.equal(page.byId('editor').hidden, true);

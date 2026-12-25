@@ -57,8 +57,8 @@ test('a shell step is found in every nested list', () => {
 	assert.equal(shown({ kind: 'repeat', count: 2, steps: [NOTIFY] }), false);
 	assert.equal(
 		shown({ ...NOTIFY, steps: [SHELL] }),
-		false,
-		'a stray list no step kind runs asks for nothing'
+		true,
+		'a command held in any step list is shown before it can run'
 	);
 });
 

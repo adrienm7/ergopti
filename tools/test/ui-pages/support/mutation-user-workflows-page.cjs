@@ -91,7 +91,13 @@ function loadPage({ random = [] } = {}) {
 		if (draws.length === 0) throw new Error('the page drew more random numbers than expected');
 		return draws.shift();
 	};
-	for (const file of ['host_bridge.js', 'workflow_model.js', `${PAGE_DIR}/script.js`])
+	for (const file of [
+		'host_bridge.js',
+		'workflow_model.js',
+		'program_parameter.js',
+		`${PAGE_DIR}/step_value.js`,
+		`${PAGE_DIR}/script.js`
+	])
 		vm.runInContext(readUi(file), context, { filename: file });
 
 	const page = {
