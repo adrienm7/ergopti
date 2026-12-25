@@ -602,7 +602,7 @@ InstallSendNoOps()
 #Include unit/settings/engine/scope/test_scope_state_patches.ahk
 #Include unit/settings/engine/scope/test_scope_commit_live.ahk
 #Include unit/settings/engine/test_send_input_parameter.ahk
-#Include unit/settings/ui/cleanup/test_cleanup_session.ahk
+#Include unit/settings/ui/test_cleanup_session.ahk
 #Include unit/diagnostics/ui/healthcheck/test_healthcheck_core.ahk
 #Include unit/diagnostics/ui/healthcheck/test_configuration.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection.ahk

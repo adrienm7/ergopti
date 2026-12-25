@@ -85,9 +85,14 @@ _PEB_World(Callback) {
 	}
 }
 
+; The editor answers from a one-shot timer, so the script thread has to yield to it.
+_PEB_Flush() {
+	Sleep(60) ; host-bound: the handler's own SetTimer can only fire while this thread sleeps
+}
+
 _PEB_Post(Json, Epoch := 500) {
 	_PathsEdWeb_OnWebMessage(Epoch, 0, _PEB_Args(Json))
-	Sleep(60)
+	_PEB_Flush()
 }
 
 
@@ -201,11 +206,11 @@ Test("paths editor: a ready page is sent its data", _PEB_World.Bind(_PEB_Ready))
 
 _PEB_NavigationCompleted(View) {
 	_PathsEdWeb_OnNavigationCompleted(500, 0, 0)
-	Sleep(60)
+	_PEB_Flush()
 	AssertEqual(1, View.Scripts.Length)
 	AssertEqual(_PEB_ExpectedInitData(), View.Scripts[1])
 	_PathsEdWeb_OnNavigationCompleted(499, 0, 0)
-	Sleep(60)
+	_PEB_Flush()
 	AssertEqual(1, View.Scripts.Length, "a retired session sends nothing")
 }
 Test("paths editor: the end of the page load sends the data of the current session only",

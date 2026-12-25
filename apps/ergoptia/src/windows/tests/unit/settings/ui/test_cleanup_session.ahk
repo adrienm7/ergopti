@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/ui/cleanup/test_cleanup_session.ahk
+﻿; tests/unit/settings/ui/test_cleanup_session.ahk
 
 ; ==============================================================================
 ; MODULE: Configuration Cleanup Session Tests
