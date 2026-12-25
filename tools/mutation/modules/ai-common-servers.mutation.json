@@ -989,6 +989,545 @@
 			"original": "retiring",
 			"replacement": "true",
 			"reason": "Retiring refuses on its own when no retirement was asked."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if port then host = '[::1]' end",
+			"original": "port",
+			"replacement": "true",
+			"reason": "Without an IPv6 match the port is absent, so the address is refused whatever the host says."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "return nil, 'runtime_port_exception'",
+			"original": "'runtime_port_exception'",
+			"replacement": "\"\"",
+			"reason": "No caller reads the second value of a failed port call."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "return nil, 'runtime_port_exception'",
+			"original": "nil, 'runtime_port_exception'",
+			"replacement": "nil",
+			"reason": "No caller reads the second value of a failed port call."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if app ~= record or record.stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller has already refused a stopping or replaced application, or checks it again on the answer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not held or held.acquiring or held.unknown then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only settled, acquired operations reach a different outcome, and both answers of this helper are ignored by its callers."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not held or held.acquiring or held.unknown then return false end",
+			"original": "not held or held.acquiring or held.unknown",
+			"replacement": "false",
+			"reason": "Only settled, acquired operations reach a different outcome, and both answers of this helper are ignored by its callers."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not held or held.acquiring or held.unknown then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only settled, acquired operations reach a different outcome, and both answers of this helper are ignored by its callers."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if op_settled(held) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Callers ignore the answer of this helper."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "return op_settled(held)",
+			"original": "op_settled(held)",
+			"replacement": "nil",
+			"reason": "Callers ignore the answer of this helper."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if record==nil or app ~= record then return app == nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Only the current record changes anything, and a mismatched record's answer is ignored by every caller."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if record==nil or app ~= record then return app == nil end",
+			"original": "app == nil",
+			"replacement": "nil",
+			"reason": "Only the current record changes anything, and a mismatched record's answer is ignored by every caller."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if record==nil or app ~= record then return app == nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the current record changes anything, and a mismatched record's answer is ignored by every caller."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if record==nil or app ~= record then return app == nil end",
+			"original": "record==nil or app ~= record",
+			"replacement": "false",
+			"reason": "Only the current record changes anything, and a mismatched record's answer is ignored by every caller."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not app then return true end",
+			"original": "not app",
+			"replacement": "false",
+			"reason": "Retiring no application answers true on its own."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if app~=record then return app and 'retiring' or 'absent' end",
+			"original": "app~=record",
+			"replacement": "false",
+			"reason": "A replaced record is never admitted, and retiring it does nothing, which reaches the same answer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not held or held.acquiring or held.unknown or type(held.is_current)~='function'",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A promoted service is acquired, known and typed, so these terms are all false and can be joined either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "or type(held.running)~='function' or not app_current(record) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A promoted service is typed, so these terms are all false and can be joined either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not yes(held.is_current,held.operation) or app~=record or record.stopping then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An application is only replaced by stopping it, so the stopping flag is set whenever the record differs."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not yes(held.running,held.operation) or app~=record or record.stopping then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An application is only replaced by stopping it, so the stopping flag is set whenever the record differs."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "return app==record and record.service==held",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every term is true once the two observers above have passed."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "and responses[receipt]==witness and witness.sequence==sequence and not record.stopping",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every term is true once the two observers above have passed."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "local entry = {request=request, snapshot=snapshot, resources={}, stage='admission',",
+			"original": "'admission'",
+			"replacement": "\"\"",
+			"reason": "A pump during admission finds no stage to act on, and a failed currency check gives the reason the next admission check gives."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "local candidate_app, pumping, again, failing = nil, false, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first pass of the pump clears this flag before reading it."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if active ~= entry or entry.cancelled or entry.settled or type(snapshot)~='table'",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every ended or replaced request has also lost its budget, which the next test refuses, and the snapshot is always a table here."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if candidate_app.stopping then return false end",
+			"original": "candidate_app.stopping",
+			"replacement": "false",
+			"reason": "The application check below refuses a stopping candidate with the same answer."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if active == entry then active = nil end",
+			"original": "active == entry",
+			"replacement": "true",
+			"reason": "A request completes once, while it is still the active one."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "local listeners=entry.listeners; entry.listeners={}",
+			"original": "entry.listeners={}",
+			"replacement": "do end",
+			"reason": "A settled request tells a later listener at once and never reads the list again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if held ~= service or not entry.promoted then stop_held(held) end",
+			"original": "held ~= service or not entry.promoted",
+			"replacement": "true",
+			"reason": "A promoted request is never cleaned again, so both tests stop every resource."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if held ~= service or not entry.promoted then stop_held(held) end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "A promoted request is never cleaned again, so both tests stop every resource."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if budget_owner then budget_owner:cancel(request.result and request.result.error or 'runtime_cancelled') end",
+			"original": "'runtime_cancelled'",
+			"replacement": "\"\"",
+			"reason": "The budget's listeners find the request already failing, so the cause is not read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "local pending=entry.result_listeners;entry.result_listeners={}",
+			"original": "entry.result_listeners={}",
+			"replacement": "do end",
+			"reason": "A request with a result tells a later observer at once and never reads the list again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.promoted then return end",
+			"original": "entry.promoted",
+			"replacement": "false",
+			"reason": "A promoted request has finished its budget and no other path fails it."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "failing=true; request.result={ok=false,error=reason or 'runtime_refused',install_failure=install_failure,",
+			"original": "'runtime_refused'",
+			"replacement": "\"\"",
+			"reason": "Every caller gives a reason."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='cleanup'; clean()",
+			"original": "'cleanup'",
+			"replacement": "\"\"",
+			"reason": "The budget is cancelled by the cleanup on the same line, so a later pump reaches the cleanup again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.promoted or entry.settled then return true end",
+			"original": "entry.promoted or entry.settled",
+			"replacement": "false",
+			"reason": "Failing an already settled request changes nothing and answers the same."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.promoted or entry.settled then return true end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Failing an already settled request changes nothing and answers the same."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.stage=='cleanup' then clean() elseif pump then pump() end",
+			"original": "'cleanup'",
+			"replacement": "\"\"",
+			"reason": "The pump of a failed request reaches the same cleanup."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.stage=='cleanup' then clean() elseif pump then pump() end",
+			"original": "entry.stage=='cleanup'",
+			"replacement": "false",
+			"reason": "The pump of a failed request reaches the same cleanup."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.stage=='cleanup' then clean() elseif pump then pump() end",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump of a failed request reaches the same cleanup."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if kind=='service' then held.is_current=operation.is_current;held.running=operation.is_running end",
+			"original": "kind=='service'",
+			"replacement": "true",
+			"reason": "Only the service's two observers are ever read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if candidate_app then retire_app(candidate_app) end",
+			"original": "candidate_app",
+			"replacement": "true",
+			"reason": "A promoted request always has a candidate."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage~='cleanup' then fail('runtime_service_unavailable')",
+			"original": "'cleanup'",
+			"replacement": "\"\"",
+			"reason": "A second failure of a failing request only cleans again, which the pump would do."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage~='cleanup' then fail('runtime_service_unavailable')",
+			"original": "entry.stage~='cleanup'",
+			"replacement": "true",
+			"reason": "A second failure of a failing request only cleans again, which the pump would do."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif pump then pump() end",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump is assigned before any operation can register this listener."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "else held.acquiring=false; held.unknown=true end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An unknown operation is never settled, whether or not it still counts as acquiring."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "else held.acquiring=false; held.unknown=true end",
+			"original": "held.acquiring=false",
+			"replacement": "do end",
+			"reason": "An unknown operation is never settled, whether or not it still counts as acquiring."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='writing'",
+			"original": "'writing'",
+			"replacement": "\"\"",
+			"reason": "The writer runs inside the pump, which refuses reentry until the stage has moved on."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='writing'",
+			"original": "entry.stage='writing'",
+			"replacement": "do end",
+			"reason": "The writer runs inside the pump, which refuses reentry until the stage has moved on."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if acknowledged or accepting or entry.cancelled or active~=entry or not budget.current() then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancelled or replaced request has also lost its budget, which the next term refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if source==nil or source==false or active~=entry or entry.cancelled",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancelled or replaced request has also lost its budget, which the next term refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if written~=true or not acknowledged or active~=entry or entry.cancelled",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A cancelled or replaced request has also lost its budget, which the next term refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='done'; complete(); announce_result()",
+			"original": "'done'",
+			"replacement": "\"\"",
+			"reason": "A done request fails no more, so the pump's currency check changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='done'; complete(); announce_result()",
+			"original": "entry.stage='done'",
+			"replacement": "do end",
+			"reason": "A done request fails no more, so the pump's currency check changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.retry=nil",
+			"original": "entry.retry=nil",
+			"replacement": "do end",
+			"reason": "The listener of a settled operation pumps while the pump is running, which only asks for another pass after the assignment."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.retry=acquire('retry', function(done)",
+			"original": "'retry'",
+			"replacement": "\"\"",
+			"reason": "Only the service kind is read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "return P.after(delay_ms, function() done(true) end)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The retry reads only that the timer delivered."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.probe=nil",
+			"original": "entry.probe=nil",
+			"replacement": "do end",
+			"reason": "The listener of a settled operation pumps while the pump is running, which only asks for another pass after the assignment."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.probe=acquire('probe', function(done)",
+			"original": "'probe'",
+			"replacement": "\"\"",
+			"reason": "Only the service kind is read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='service'",
+			"original": "'service'",
+			"replacement": "\"\"",
+			"reason": "The probe stage is set on the same turn, before the pump can run again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.stage='service'",
+			"original": "entry.stage='service'",
+			"replacement": "do end",
+			"reason": "The probe stage is set on the same turn, before the pump can run again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.network=acquire('network', function(done)",
+			"original": "'network'",
+			"replacement": "\"\"",
+			"reason": "Only the service kind is read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.verify=acquire('verify', function(done)",
+			"original": "'verify'",
+			"replacement": "\"\"",
+			"reason": "Only the service kind is read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if type(executable)~='string' or executable:sub(1,1)~='/' or executable:find('\\0',1,true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The searched byte is not a pattern character, and the first byte was just required to be a slash."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if type(executable)~='string' or executable:sub(1,1)~='/' or executable:find('\\0',1,true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched byte is not a pattern character, and the first byte was just required to be a slash."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.stage=='cleanup' then clean()",
+			"original": "'cleanup'",
+			"replacement": "\"\"",
+			"reason": "A failed request is not current, so the next branch fails it again and cleans it."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if entry.stage=='cleanup' then clean()",
+			"original": "entry.stage=='cleanup'",
+			"replacement": "false",
+			"reason": "A failed request is not current, so the next branch fails it again and cleans it."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission' then",
+			"original": "'admission'",
+			"replacement": "\"\"",
+			"reason": "These stages fail no request that is current, and a failed one is already cleaning."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission' then",
+			"original": "'done'",
+			"replacement": "\"\"",
+			"reason": "These stages fail no request that is current, and a failed one is already cleaning."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission' then",
+			"original": "'writing'",
+			"replacement": "\"\"",
+			"reason": "These stages fail no request that is current, and a failed one is already cleaning."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission' then",
+			"original": "entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission'",
+			"replacement": "false",
+			"reason": "These stages fail no request that is current, and a failed one is already cleaning."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='writing' or entry.stage=='done' or entry.stage=='admission' then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "These stages fail no request that is current, and a failed one is already cleaning."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not remaining or remaining<=0 then fail('runtime_timeout')",
+			"original": "'runtime_timeout'",
+			"replacement": "\"\"",
+			"reason": "Reading a spent remainder already failed the request with the budget's own reason."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if not remaining or remaining<=0 then fail('runtime_timeout')",
+			"original": "fail('runtime_timeout')",
+			"replacement": "do end",
+			"reason": "Reading a spent remainder already failed the request with the budget's own reason."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "elseif entry.stage=='retire_budget' then",
+			"original": "entry.stage=='retire_budget'",
+			"replacement": "true",
+			"reason": "Every other stage is handled above or has moved on before the pump runs again."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "if budget_owner:retire() then publish() end",
+			"original": "budget_owner:retire()",
+			"replacement": "true",
+			"reason": "Publishing retires the budget first and waits again when it cannot."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "budget_owner:on_settled(function() if pump then pump() end end)",
+			"original": "pump",
+			"replacement": "true",
+			"reason": "The pump is assigned before the budget can settle."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/runtime_repair.lua",
+			"source": "entry.install=acquire('install', function(done)",
+			"original": "'install'",
+			"replacement": "\"\"",
+			"reason": "Only the service kind is read."
 		}
 	]
 }
