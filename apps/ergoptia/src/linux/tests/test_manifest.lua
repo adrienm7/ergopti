@@ -214,6 +214,7 @@ local MODULES = {
 	"tests.unit.platform.input.keyboard_hook.test_hybrid_capture",
 	"tests.unit.platform.input.keyboard_hook.test_device_watchdog_aggregate_modifier_contract",
 	"tests.unit.platform.input.keyboard_hook.test_device_watchdog_managed_source_cohort",
+	"tests.unit.platform.input.keyboard_hook.test_device_watchdog_held_keys",
 	"tests.unit.platform.input.keyboard_hook.test_remap_departure",
 	"tests.unit.platform.input.keyboard_hook.test_remap_multisource",
 	"tests.unit.platform.input.keyboard_hook.test_key_combination_multidevice_passthrough",
