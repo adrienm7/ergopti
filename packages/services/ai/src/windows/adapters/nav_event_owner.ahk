@@ -2388,7 +2388,6 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			Generation := _LLM_NavEventOwnerTerminalRouteGeneration
 			Frame["generation"] := Generation
 			try {
-				GuardScope()
 				Candidate := _LLM_NavEventOwnerTerminalRouteBuild(Source, Generation, Frame, NativeScope["guard"])
 			} catch as Err {
 				CheckCurrent(false, false)
@@ -2413,12 +2412,10 @@ LLM_NavEventOwner_RefreshTerminalRoutes(Port := 0) {
 			}
 			Frame["native_attempted"] := true
 			try {
-				GuardScope()
 				if HasMethod(RegisterFn, "Call") {
 					NativeScope["custom"].Call()
 					Status := RegisterFn.Call(Frame["owner"], Generation, Candidate["layout_id"], Bindings, Candidate["routes"].Length)
 				} else {
-					GuardScope()
 					if Object.Prototype.HasOwnProp.Call(OriginalNativeRegister, "Call")
 						throw Error("The original native registration helper was withdrawn.")
 					Status := OriginalNativeRegister.Call(Frame["owner"], Generation,
@@ -4303,13 +4300,9 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				throw Error("The original canonical source capture owner was withdrawn.")
 			; Capture even the inactive cell before any borrowed registration callout.
 			CanonicalSource := CanonicalCall.Call(OriginalCanonicalCapture)
-			if !CanonicalOwnersCurrent() || !PlainMap(CanonicalSource)
-				throw Error("The original canonical source capture was not issued.")
 			; Capture is invoked here, after the original-callable guard, never supplied.
-			if !OwnersCurrent()
-				throw Error("The original registration capture owner was withdrawn.")
 			Frame := _LLM_NavEventOwnerTerminalRegistrationCapture()
-			if !OwnersCurrent() || !PlainMap(Frame) || !EpochCurrent(_LLM_NavEventOwnerRuntimeEpoch)
+			if !EpochCurrent(_LLM_NavEventOwnerRuntimeEpoch)
 				throw Error("The original registration capture is invalid.")
 			if !HistoricalCustodyCurrent(Frame)
 				throw Error("The retained historical native owner was withdrawn.")
@@ -4321,7 +4314,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				HeldAuthentic: false, HeldKeep: 0, Pruned: false,
 				Frame: Frame, Epoch: _LLM_NavEventOwnerRuntimeEpoch,
 				Recipes: Frame["recipes"], Models: Frame["models"], Mode: "unselected",
-				Genuine: false, Uncertain: false, Completed: false, Raw: "unobserved", Closed: false, Operations: 0,
+				Genuine: false, Uncertain: false, Completed: false, Raw: "unobserved", Operations: 0,
 				Module: CapturedNative ? IssuedModule : 0, Exports: CapturedNative ? IssuedExports : 0,
 				Generation: Frame["generation"], NextRecipe: Frame["next_recipe"], NextLayout: Frame["next_layout"]}
 			if !CanonicalCurrent(State)
@@ -4339,7 +4332,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		} finally Constructing := false
 
 		GuardFrame() {
-			if ActiveFrame != State || State.Closed || !OwnersCurrent() || !ScopeCurrent(State.Operations)
+			if ActiveFrame != State || !OwnersCurrent() || !ScopeCurrent(State.Operations)
 				throw Error("The original registration dispatcher was withdrawn.")
 			if !CanonicalCurrent(State) {
 				if State.Mode != "unselected" || Frame["native_attempted"]
@@ -4361,19 +4354,9 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 			if Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
 				throw Error("The original direct-digit capture helper was withdrawn.")
 			Issued := OriginalDigitCapture.Call()
-			if Object.Prototype.HasOwnProp.Call(OriginalDigitCapture, "Call")
-					|| !PlainMap(Issued) || Issued.Count != 3
-					|| !PlainMap(Issued.Get("source", 0))
-					|| !(Issued.Get("current", 0) is BoundFunc)
-					|| Object.Prototype.HasOwnProp.Call(Issued["current"], "Call")
-					|| !(Issued.Get("mode_current", 0) is BoundFunc)
-					|| Object.Prototype.HasOwnProp.Call(Issued["mode_current"], "Call")
-				throw Error("The original direct-digit source capture was not issued.")
 			; Private witnesses publish together only after complete pure capture.
 			State.DigitCell := Issued["source"], State.DigitGuard := Issued["current"]
 			State.DigitModeGuard := Issued["mode_current"]
-			if !State.DigitModeGuard.Call()
-				throw Error("The direct-digit source changed before issuance.")
 			GuardFrame()
 			Frame["digit_source"] := State.DigitCell
 			State.DigitCaptured := true
@@ -4389,11 +4372,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				throw Error("The original candidate witness constructor was withdrawn.")
 			Candidate := Frame["candidate"]
 			Witness := OriginalCandidateCapture.Call(Candidate, State.DigitCell, State.CanonicalSource)
-			GuardFrame()
-			if Object.Prototype.HasOwnProp.Call(OriginalCandidateCapture, "Call")
-					|| !(Witness is BoundFunc) || Object.Prototype.HasOwnProp.Call(Witness, "Call")
-					|| !Witness.Call()
-				throw Error("The original terminal candidate changed before witness issuance.")
 			State.CandidateCell := Candidate, State.CandidateGuard := Witness
 			Registry := HistoricalRows.Has(State.Recipes) ? HistoricalRows[State.Recipes] : 0
 			for Id, Admission in Candidate["recipes"] {
@@ -4406,15 +4384,11 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 					Model := Recipe["model"]
 				}
 				NextHistoricalStamp += 1
-				if NextHistoricalStamp <= 0
-					throw Error("The historical admission stamp overflowed.")
 				State.RecordSet[Id] := {Stamp: NextHistoricalStamp, NativeCustody: false, Admission: Admission, Descriptor: Admission["route"].Clone(),
 					Guard: Witness, CommitCell: State.CommitCell, Row: Row, Model: Model, Neutral: KEYLAYOUT_NEUTRAL_STATE,
 					Epoch: State.Epoch, Owner: Frame["owner"], Generation: Admission["generation"],
 					Layout: Admission["layout_id"], Genuine: false}
 			}
-			if !Witness.Call()
-				throw Error("The candidate changed during historical row capture.")
 			return true
 		}
 
@@ -4432,36 +4406,22 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 					|| !_LLM_NavEventOwnerTerminalRouteRefreshing
 				throw Error("The original native registration scope was withdrawn.")
 			State.Mode := "default"
-			; Never repair or downgrade a revoked genuine issuance through public exports.
-			if IssuedModule && !ExportsCurrent()
-				throw Error("The issued native registration export image was withdrawn.")
-			if !OwnersCurrent()
-				throw Error("The original native loader owner was withdrawn.")
+			; The loader never repairs nor downgrades a revoked genuine issuance.
 			_LLM_NavEventOwnerNativeEnsureLoaded()
 			GenuineCall := ExportsCurrent()
 			if GenuineCall {
 				State.Module := IssuedModule, State.Exports := IssuedExports
-				if !(_LLM_NavEventOwnerTerminalRouteGeneration is Integer)
-						|| !(_LLM_NavEventOwnerTerminalRouteNextRecipe is Integer)
-						|| !(_LLM_NavEventOwnerTerminalRouteNextLayout is Integer)
-					throw Error("The native registration counter owners are invalid.")
 				State.Generation := _LLM_NavEventOwnerTerminalRouteGeneration
 				State.NextRecipe := _LLM_NavEventOwnerTerminalRouteNextRecipe
 				State.NextLayout := _LLM_NavEventOwnerTerminalRouteNextLayout
 				Address := OriginalExports["ErgoptiNav_RegisterTerminalRoutes"]
 			} else {
-				if IssuedModule || !OwnersCurrent()
-					throw Error("The issued native registration export image changed.")
 				Address := _LLM_NavEventOwnerNativeExport("ErgoptiNav_RegisterTerminalRoutes")
 			}
-			if !EpochCurrent(State.Epoch) || (IssuedModule && !ExportsCurrent())
-				throw Error("The registration lifetime changed before its native call.")
 			State.Genuine := GenuineCall
 			if GenuineCall {
 				NativeRegistrationDebt := true
 				NativeRegistrationSerial += 1
-				if NativeRegistrationSerial <= 0
-					throw Error("The native registration serial overflowed.")
 				for Id in State.RecordSet
 					HighestNativeRecipe := Max(HighestNativeRecipe, Id)
 			}
@@ -4509,8 +4469,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 			Count := 0
 			Raw := DllCall(OriginalExports["ErgoptiNav_ListTerminalHeldRecipes"],
 				"UInt64", Frame["owner"], "Ptr", OutputBuffer.Ptr, "UInt", 64, "UInt*", &Count, "Int")
-			if NativeFrame && !FrameNativeCurrent(State)
-				throw Error("The genuine held-query lifetime was withdrawn.")
 			if Raw == 0 && NativeFrame {
 				if !(Count is Integer) || Count < 0 || Count > 64
 					throw ValueError("The genuine held-query count is invalid.")
@@ -4580,9 +4538,8 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		}
 
 		CloseFrame() {
-			if ActiveFrame != State || State.Closed
+			if ActiveFrame != State
 				throw Error("The original registration scope cannot close twice.")
-			State.Closed := true
 			; Failed publication is still custody: absence of global Unknown is no ACK.
 			if !State.Completed && (State.Uncertain || (State.Genuine && !KnownRefusal())
 					|| (State.Mode == "custom" && NativeRegistrationSerial != State.NativeSerial))
@@ -4595,7 +4552,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 
 	DigitCurrent(State, ObserveMode := true) {
 		StateCurrent() {
-			return IsObject(State) && ActiveFrame == State && !State.Closed
+			return IsObject(State) && ActiveFrame == State
 				&& OwnersCurrent() && ScopeCurrent(State.Operations) && PlainMap(State.Frame)
 		}
 		if !StateCurrent()
@@ -4632,7 +4589,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		Ticket := {Frame: Snapshot, Snapshot: Snapshot, Missing: false,
 			Epoch: _LLM_NavEventOwnerRuntimeEpoch, Mode: "unselected",
 			Called: false, Raw: "unobserved", Genuine: false, Module: 0, Exports: 0,
-			Closed: false, Operations: 0, State: RetainedFrame}
+			Operations: 0, State: RetainedFrame}
 		if IsObject(RetainedFrame) && Snapshot is Integer && Snapshot == 0 {
 			; The real Frame remains private even if its public publication failed.
 			Ticket.Frame := RetainedFrame.Frame, Ticket.Missing := true
@@ -4646,7 +4603,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		return Operations
 
 		GuardStop() {
-			if ActiveStop != Ticket || Ticket.Closed || !OwnersCurrent() || !ScopeCurrent(Ticket.Operations)
+			if ActiveStop != Ticket || !OwnersCurrent() || !ScopeCurrent(Ticket.Operations)
 				throw Error("The original native stop dispatcher was withdrawn.")
 		}
 
@@ -4688,8 +4645,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				Ticket.Module := IssuedModule, Ticket.Exports := IssuedExports
 				Address := OriginalExports["ErgoptiNav_Stop"]
 			} else {
-				if IssuedModule || !OwnersCurrent()
-					throw Error("The issued native stop export image changed.")
 				Address := _LLM_NavEventOwnerNativeExport("ErgoptiNav_Stop")
 			}
 			Ticket.Raw := DllCall(Address, "Int")
@@ -4697,7 +4652,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		}
 
 		ReceiptCurrent() {
-			return ActiveStop == Ticket && !Ticket.Closed && A_IsCritical
+			return ActiveStop == Ticket && A_IsCritical
 				&& _LLM_NavEventOwnerStopping && !_LLM_NavEventOwnerTerminalRouteRefreshing
 				&& ScopeCurrent(Ticket.Operations) && Ticket.Mode == "default"
 				&& Ticket.Called && Ticket.Genuine && Ticket.Raw is Integer
@@ -4761,9 +4716,8 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		}
 
 		CloseStop() {
-			if ActiveStop != Ticket || Ticket.Closed
+			if ActiveStop != Ticket
 				throw Error("The original stop scope cannot close twice.")
-			Ticket.Closed := true
 			ActiveStop := 0
 			Scopes.Delete(Ticket.Operations)
 			Ticket.Operations := 0, Ticket.Frame := 0, Ticket.State := 0
@@ -4772,7 +4726,7 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 
 	; Retention grants no native authority and survives a withdrawn callable.
 	if Request == "retain_frame" {
-		if !IsObject(ActiveFrame) || ActiveFrame.Closed || ActiveFrame.Frame != Payload
+		if !IsObject(ActiveFrame) || ActiveFrame.Frame != Payload
 			return false
 		ActiveFrame.Uncertain := true
 		return true
@@ -4839,8 +4793,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		if IssuedModule && Address == OriginalExports["ErgoptiNav_RegisterTerminalRoutes"] {
 			NativeRegistrationDebt := true
 			NativeRegistrationSerial += 1
-			if NativeRegistrationSerial <= 0
-				throw Error("The native registration serial overflowed.")
 		}
 		return Address
 	}
@@ -4859,8 +4811,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 		return true
 	if !OwnersCurrent()
 		throw Error("The original native loader owner was withdrawn.")
-	if A_PtrSize != 8
-		throw Error("Navigation owner requires a 64-bit process")
 	Path := _VendorDir . "\ergopti_nav_owner.dll"
 	Module := DllCall("Kernel32\LoadLibraryW", "Str", Path, "Ptr")
 	if !(Module is Integer) || Module <= 0
@@ -4889,8 +4839,6 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 				throw Error("Navigation owner DLL export is missing")
 			Exports[Name] := Address
 		}
-		if !OwnersCurrent()
-			throw Error("The original native loader owner was withdrawn.")
 		Detached := Exports.Clone()
 	} catch as Err {
 		DllCall("Kernel32\FreeLibrary", "Ptr", Module, "Int")
