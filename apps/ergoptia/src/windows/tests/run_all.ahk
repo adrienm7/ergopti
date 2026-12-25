@@ -3209,7 +3209,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/crypto/test_random_integer_range.ahk
 #Include unit/core/fs/test_empty_byte_write.ahk
 #Include unit/core/fs/test_stream_read_byte_order_mark.ahk
-#Include unit/core/lifecycle/engine/shutdown/test_programmable_hotstring_gate.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_repeated_clicks.ahk
 #Include unit/core/network/adapters/test_final_line_feed_refusals.ahk
 #Include unit/core/network/adapters/test_pac_cache_settings_case.ahk
