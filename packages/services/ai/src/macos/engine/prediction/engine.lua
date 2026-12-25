@@ -209,7 +209,6 @@ local last_buffer_signature = nil
 
 -- Fires perform_check() after inactivity_debounce_sec of silence
 local _inactivity_timer = nil
-local timer_running
 local stop_inactivity_timer
 local _inactivity_generation = 0
 
@@ -1451,24 +1450,6 @@ local function start_inactivity_timer(delay_override, ends_word)
 	Logger.trace(LOG, "Inactivity timer started (%s: %.3fs).", overridden and "override" or "debounce", delay)
 	return true
 end
---- Reads a timer's native running state.
---- @param timer table|userdata Timer candidate.
---- @return boolean readable True when the probe completed.
---- @return boolean|string running_or_error Running state, or a diagnostic.
-timer_running = function(timer)
-	local timer_type = type(timer)
-	if timer_type ~= "table" and timer_type ~= "userdata" then
-		return false, "invalid timer"
-	end
-	local probe = timer.running
-	if type(probe) == "function" then
-		local ok, running_or_err = pcall(probe, timer)
-		if not ok then return false, tostring(running_or_err) end
-		return true, running_or_err == true
-	end
-	if type(probe) == "boolean" then return true, probe end
-	return false, "running-state probe unavailable"
-end
 
 
 --- Cancels the exact inactivity timer without firing the LLM check.
@@ -1513,58 +1494,6 @@ stop_inactivity_timer = function(plan_superseded)
 	if _inactivity_timer == descriptor then _inactivity_timer = nil end
 	Logger.done(LOG, "Inactivity timer stopped.")
 	return withdrawn()
-end
-
-
---- Verifies ownership of a newly created one-shot timer.
---- @param timer table|userdata Timer candidate.
---- @param label string Diagnostic label.
---- @return boolean committed True only when the timer is running.
-local function verify_started_timer(timer, label)
-	local timer_type = type(timer)
-	if timer_type ~= "table" and timer_type ~= "userdata" then
-		Logger.error(LOG, "%s timer creation returned %s.", tostring(label), timer_type)
-		return false
-	end
-	local status_ok, running_or_err = timer_running(timer)
-	if not status_ok then
-		Logger.error(LOG, "Cannot verify started %s timer: %s", tostring(label), tostring(running_or_err))
-		return false
-	end
-	if not running_or_err then
-		Logger.error(LOG, "%s timer was created stopped.", tostring(label))
-		return false
-	end
-	return true
-end
-
-
---- Stops one owned timer and preserves its handle until native state commits.
---- @param timer table|userdata|nil Timer handle.
---- @param label string Diagnostic label.
---- @return boolean stopped True only when no live callback remains.
-local function stop_timer_handle(timer, label)
-	if timer == nil then return true end
-	local timer_type = type(timer)
-	if (timer_type ~= "table" and timer_type ~= "userdata") or type(timer.stop) ~= "function" then
-		Logger.error(LOG, "Cannot stop %s timer: stop() is unavailable.", tostring(label))
-		return false
-	end
-	local stop_ok, stop_err = xpcall(function() timer:stop() end, debug.traceback)
-	if not stop_ok then
-		Logger.error(LOG, "Cannot stop %s timer: %s", tostring(label), tostring(stop_err))
-		return false
-	end
-	local status_ok, running_or_err = timer_running(timer)
-	if not status_ok then
-		Logger.error(LOG, "Cannot verify stopped %s timer: %s", tostring(label), tostring(running_or_err))
-		return false
-	end
-	if running_or_err then
-		Logger.error(LOG, "%s timer remained running after stop().", tostring(label))
-		return false
-	end
-	return true
 end
 
 
