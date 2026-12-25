@@ -16,3 +16,5 @@ local vectors = assert(Json.decode(handle:read("*a")), "the words-per-minute vec
 handle:close()
 
 require("tests.lua.metrics.wpm_canon_contract").register(helpers, { vectors = vectors })
+require("tests.lua.metrics.wpm_contract").register(helpers,
+	{ shared = function(rel) return helpers.driver_root() .. "/../_shared/" .. rel end })
