@@ -39,7 +39,7 @@ function tree({ available = true, defaults } = {}) {
 		],
 		files: {
 			[`${repoPath('{tools.lib}')}/generator.cjs`]: `'use strict';
-module.exports = { kbdDll: (name) => {
+module.exports = { windowsBuild: (name) => {
 	if (name !== 'installer.cjs') throw new Error('unexpected module ' + name);
 	return {
 		STUB_FILE: 'Stub_Setup.exe',

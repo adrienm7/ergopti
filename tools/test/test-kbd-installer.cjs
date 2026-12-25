@@ -20,7 +20,7 @@
 
 'use strict';
 
-const { kbdDll } = require('../lib/generator.cjs');
+const { kbdDll, windowsBuild } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -28,10 +28,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { fromKlc } = kbdDll('klc.cjs');
-const { buildDlls } = kbdDll('build.cjs');
+const { buildDlls } = windowsBuild('build.cjs');
 const { readDll } = kbdDll('reader.cjs');
 const { compareLayout } = kbdDll('compare.cjs');
-const Installer = kbdDll('installer.cjs');
+const Installer = windowsBuild('installer.cjs');
 const LayoutIni = kbdDll('layout-ini.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

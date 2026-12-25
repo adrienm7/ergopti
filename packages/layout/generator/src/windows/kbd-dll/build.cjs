@@ -1,4 +1,4 @@
-// packages/layout/generator/src/common/kbd-dll/build.cjs
+// packages/layout/generator/src/windows/kbd-dll/build.cjs
 
 /**
  * ==============================================================================
@@ -26,8 +26,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const Emit = require('./emit-c.cjs');
-const Model = require('./model.cjs');
+const Emit = require('../../common/kbd-dll/emit-c.cjs');
+const Model = require('../../common/kbd-dll/model.cjs');
 
 // clang target and lld-link machine of each image.
 const TARGETS = Object.freeze({

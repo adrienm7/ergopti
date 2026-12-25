@@ -1,4 +1,4 @@
-// packages/layout/generator/tests/common/unit/build.test.cjs
+// packages/layout/generator/tests/windows/unit/build.test.cjs
 
 /**
  * ==============================================================================
@@ -17,10 +17,10 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { test } = require('node:test');
-const Build = require('../../../src/common/kbd-dll/build.cjs');
-const { NO_FAKE_TOOLS, withFakeTools } = require('./lib/build-fixtures.cjs');
-const { MINIMAL_C } = require('./lib/emit-c-expected.cjs');
-const { bannerFile, emptyModel } = require('./lib/emit-c-fixtures.cjs');
+const Build = require('../../../src/windows/kbd-dll/build.cjs');
+const { NO_FAKE_TOOLS, withFakeTools } = require('../../common/unit/lib/build-fixtures.cjs');
+const { MINIMAL_C } = require('../../common/unit/lib/emit-c-expected.cjs');
+const { bannerFile, emptyModel } = require('../../common/unit/lib/emit-c-fixtures.cjs');
 
 const skip = NO_FAKE_TOOLS;
 
