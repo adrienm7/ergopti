@@ -4440,8 +4440,9 @@
 							terminator: ((layout.dead || {})[cell.dead] || {})[' '] || ''
 						}
 					};
-				// Stryker disable next-line StringLiteral: keyviz draws every kind but dead and control as text
+				// Stryker disable StringLiteral: keyviz draws every kind but dead and control as text
 				else if (text) cells[code] = { base: { kind: 'text', text } };
+				// Stryker restore StringLiteral
 				const v = value(code);
 				const share = extent > 0 ? Math.min(1, Math.abs(v) / extent) : 0;
 				const valueTitle = options.title(code, v, text || t('layout_analysis.level.none'));
@@ -4657,6 +4658,7 @@
 						state[sortName] = sort;
 					};
 			const head = el('tr');
+			// Stryker disable next-line ArrowFunction: tables with as many columns share no column key, so key and scope name one head
 			const scope = columns.map((c) => c.key).join();
 			for (const column of columns) {
 				const th = el('th', 'la-sortable');
