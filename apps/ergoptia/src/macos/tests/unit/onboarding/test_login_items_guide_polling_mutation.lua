@@ -277,6 +277,17 @@ local function login_items_steps_behind_the_accessibility_ones_cases()
 		end)
 	end)
 
+	helpers.it("waits behind the single-copy Accessibility steps too", function()
+		with_guide(function(guide, ctx)
+			ctx.accessibility = "accessibility"
+			helpers.assert_eq(guide.offer(ctx.remap), true)
+			helpers.assert_eq(drain(ctx), { START:format("automatic"), QUEUED })
+			ctx.accessibility = false
+			tick(ctx)
+			helpers.assert_eq(drain(ctx), { "show login_items" })
+		end)
+	end)
+
 	helpers.it("gives up when the queued steps cannot be shown", function()
 		with_guide(function(guide, ctx)
 			ctx.accessibility = true
