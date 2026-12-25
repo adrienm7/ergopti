@@ -1,0 +1,18 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["packages/services/metrics/src/common/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["packages/services/metrics/src/common/**/*.lua"]
+		},
+		{
+			"lane": "node",
+			"mutate": ["packages/services/metrics/src/web/**/*.js"]
+		}
+	],
+	"equivalents": []
+}
