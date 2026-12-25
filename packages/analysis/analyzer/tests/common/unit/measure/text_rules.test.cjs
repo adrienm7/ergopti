@@ -308,12 +308,43 @@ check('what rounding leaves of a count is gone', () => {
 	assert.equal(kept.includes('d'), true);
 });
 
-check('an estimate of half an occurrence is none', () => {
-	const estimate = (n) =>
-		E.textRuleTable(magicLayout([], 'ab'), { chars: { a: 9, b: 9 }, bigrams: { ab: n } }).tokens
-			.size;
-	assert.equal(estimate(0.5), 0);
-	assert.equal(estimate(0.6), 1);
+check('a text is typed as often whatever the unit of the counts', () => {
+	// A blend of texts counts per million characters: a rare text is there less
+	// than once, and its key types it all the same.
+	const table = E.ngramsFromText('ab S\nSab\nS');
+	const scaled = (factor) =>
+		Object.fromEntries(
+			['chars', 'bigrams', 'trigrams'].map((size) => [
+				size,
+				Object.fromEntries(Object.entries(table[size]).map(([gram, n]) => [gram, n * factor]))
+			])
+		);
+	for (const factor of [1, 0.5, 0.125, 2 ** -10]) {
+		const { table: found } = E.textRuleTable(magicLayout([], 'ab'), scaled(factor));
+		const [, n] = found.uni.find(([token]) => token === `ab${SEPARATOR}t0`);
+		assert.equal(n / factor, 2, `counts times ${factor}`);
+	}
+});
+
+check('a fallback whose every context has its own rule types nothing', () => {
+	// 0.3 - 0.1 - 0.2 leaves a rounding, and a text not there leaves 0.
+	const rules = [
+		{ after: 'a', types: 'x' },
+		{ after: 'b', types: 'x' }
+	];
+	const tokens = (cd, trigrams) =>
+		E.textRuleTable(magicLayout(rules, 'cd'), {
+			chars: { a: 1, b: 1, c: 1, d: 1 },
+			bigrams: { cd },
+			trigrams
+		}).tokens.size;
+	assert.equal(tokens(0.1 + 0.2, { acd: 0.1, bcd: 0.2 }), 0);
+	assert.equal(tokens(0.1 + 0.2, { acd: 0.2, bcd: 0.1 }), 0);
+	assert.equal(tokens(0.1 + 0.2, { acd: 0.1 }), 1);
+	assert.equal(tokens(0, {}), 0);
+	// One in a billion is still a rounding, two are not.
+	assert.equal(tokens(1e9, { acd: 1e9 - 1 }), 0);
+	assert.equal(tokens(1e9, { acd: 1e9 - 2 }), 1);
 });
 
 check('no token without such a text', () => {
