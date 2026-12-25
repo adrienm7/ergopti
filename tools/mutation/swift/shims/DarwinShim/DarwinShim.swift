@@ -81,8 +81,22 @@ public struct kinfo_proc {
 	public var kp_eproc = eproc()
 	public init() {}
 }
+/// One process by its number, from /proc/<pid>/stat. A process that is gone answers nothing, without an error.
 public func sysctl(_ name: UnsafeMutablePointer<Int32>?, _ count: u_int, _ old: UnsafeMutableRawPointer?,
-	_ oldSize: UnsafeMutablePointer<Int>?, _ new: UnsafeMutableRawPointer?, _ newSize: Int) -> Int32 { needsMac() }
+	_ oldSize: UnsafeMutablePointer<Int>?, _ new: UnsafeMutableRawPointer?, _ newSize: Int) -> Int32 {
+	guard let name, count == 4, name[0] == CTL_KERN, name[1] == KERN_PROC, name[2] == KERN_PROC_PID, new == nil,
+		let old, let oldSize, oldSize.pointee == MemoryLayout<kinfo_proc>.size else { needsMac() }
+	oldSize.pointee = 0
+	// The name stands between parentheses and may hold any character; the state and the parent follow it.
+	guard let text = try? String(contentsOfFile: "/proc/\(name[3])/stat", encoding: .utf8), let end = text.lastIndex(of: ")"),
+		case let fields = text[text.index(after: end)...].split(separator: " "), fields.count > 1, let parent = pid_t(fields[1]) else { return 0 }
+	var process = kinfo_proc()
+	process.kp_proc.p_pid = name[3]
+	process.kp_eproc.e_ppid = parent
+	old.storeBytes(of: process, as: kinfo_proc.self)
+	oldSize.pointee = MemoryLayout<kinfo_proc>.size
+	return 0
+}
 
 // ===== C integer types =====
 //

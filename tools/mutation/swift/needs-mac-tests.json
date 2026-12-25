@@ -83,8 +83,6 @@
 	"NumberRowSourceProbeTests/testFrozenNativeLayoutIsAlignedDetachedFromControlledMutableStorage": "skips itself here",
 	"OwnedAutomationQueryWorkerTests/testActualDiscoverRoleObservesOrRefusesConsentWithoutPrompting": "its worker reaches a call only a Mac answers",
 	"OwnedAutomationQueryWorkerTests/testActualNoPromptPermissionAPIOnlyPublishesRetiredMetadata": "its worker reaches a call only a Mac answers",
-	"OwnedRuntimeCLIGuestOwnerTests/testCurrentProcessIsNotItsOwnNativeChild": "reaches sysctl(_:_:_:_:_:_:)",
-	"OwnedRuntimeCLIGuestOwnerTests/testCurrentXCTestImageCannotAuthenticateInstalledCLI": "reaches sysctl(_:_:_:_:_:_:)",
 	"OwnedRuntimeConsoleConfigurationTests/testForeignOpaquePointerCannotGrantNativeConfiguration": "reaches ergopti_owned_configuration_capture",
 	"OwnedRuntimeConsoleConfigurationTests/testMissingConfigurationTokenCannotGrantCurrentnessOrCleanup": "reaches ergopti_owned_configuration_capture",
 	"OwnedRuntimeConsoleConfigurationTests/testOrdinaryXCTestCannotAcquireLauncherConfigurationToken": "reaches ergopti_owned_configuration_acquire",

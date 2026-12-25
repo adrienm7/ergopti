@@ -91,6 +91,25 @@ final class ShimSelfTests: XCTestCase {
 		XCTAssertEqual(access(marker, F_OK), 0)
 	}
 
+	/// One process by its number: itself, then its parent, and nothing once it is gone.
+	func testTheKernelNamesTheParentOfAProcess() {
+		func parent(of process: pid_t) -> pid_t? {
+			var query = [CTL_KERN, KERN_PROC, KERN_PROC_PID, process], answer = kinfo_proc(), size = MemoryLayout<kinfo_proc>.size
+			XCTAssertEqual(sysctl(&query, u_int(query.count), &answer, &size, nil, 0), 0)
+			guard size > 0 else { return nil }
+			XCTAssertEqual(answer.kp_proc.p_pid, process)
+			return answer.kp_eproc.e_ppid
+		}
+		XCTAssertEqual(parent(of: getpid()), getppid())
+		let (status, child) = spawn("read never", flags: POSIX_SPAWN_START_SUSPENDED)
+		XCTAssertEqual(status, 0)
+		XCTAssertEqual(parent(of: child), getpid())
+		kill(child, SIGKILL)
+		var raw: Int32 = 0
+		XCTAssertEqual(waitpid(child, &raw, 0), child)
+		XCTAssertNil(parent(of: child))
+	}
+
 	func testOnlyNamedDescriptorsSurviveAClosingSpawn() throws {
 		var pair: [Int32] = [0, 0]
 		XCTAssertEqual(pipe(&pair), 0)

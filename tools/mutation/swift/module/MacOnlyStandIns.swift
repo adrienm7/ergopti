@@ -30,10 +30,19 @@ enum ScreenVisionWorker {
 }
 
 /// The C inheritance callback hands over the platform's own handle, a pointer on
-/// macOS and a structure here. Only a suspended macOS spawn ever invokes it.
+/// macOS and a structure here: the same action is added to it through the optional.
+private func withHandle(_ actions: inout posix_spawn_file_actions_t, _ add: (inout posix_spawn_file_actions_t?) throws -> Void) throws {
+	var handle: posix_spawn_file_actions_t? = actions
+	defer { if let handle { actions = handle } }
+	try add(&handle)
+}
 extension OwnedRuntimeInstalledPeerOwner.CLIImageLease {
-	func installLifecycleInheritance(actions: inout posix_spawn_file_actions_t) throws { needsMac() }
+	func installLifecycleInheritance(actions: inout posix_spawn_file_actions_t) throws {
+		try withHandle(&actions) { try installLifecycleInheritance(actions: &$0) }
+	}
 }
 extension OwnedRuntimeInstalledPeerOwner.ConsoleImageLease {
-	func installLifecycleInheritance(actions: inout posix_spawn_file_actions_t) throws { needsMac() }
+	func installLifecycleInheritance(actions: inout posix_spawn_file_actions_t) throws {
+		try withHandle(&actions) { try installLifecycleInheritance(actions: &$0) }
+	}
 }
