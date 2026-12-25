@@ -791,6 +791,34 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 	}
 }
 
+; Files written since an exit began, whose content only the system holds yet.
+global _LOGGER_STABLE_DEFERRED := false
+global _LOGGER_UNSTABLE_PATHS := Map()
+
+/**
+ * Leaves the forced writes of an exit to its last flush. An exit flushes about five times,
+ * two files each, and each forced write waits for the disk; the lines reach the system at
+ * once, so only a power cut in between could lose them.
+ * @param Defer {Boolean} False when the exit was refused: the driver goes on as before.
+ */
+LoggerDeferStableFlush(Defer) {
+	global _LOGGER_STABLE_DEFERRED
+	_LOGGER_STABLE_DEFERRED := Defer ? true : false
+	if !Defer
+		_LoggerStabilize()
+}
+
+; Forces to the disk each file an exit wrote without waiting for it. A failure leaves no
+; line: the log is what fails.
+; @param FlushFn {Func} Test seam: forces one path.
+_LoggerStabilize(FlushFn := FSFlushPath) {
+	global _LOGGER_UNSTABLE_PATHS
+	Paths := _LOGGER_UNSTABLE_PATHS
+	_LOGGER_UNSTABLE_PATHS := Map()
+	for Path in Paths
+		FlushFn.Call(Path)
+}
+
 _LoggerFlush(ForceFlush := false) {
 	global _LOGGER_FLUSH_ACTIVE, _LOGGER_FORCE_FLUSH_PENDING
 	PreviousCritical := Critical("On")
@@ -1137,14 +1165,18 @@ _LoggerDatedPathForDate(Date, ErrorsOnly := false) {
 }
 
 _LoggerAppendDatedQueue(Lines, ErrorsOnly, FallbackDate, ForceFlush) {
+	global _LOGGER_STABLE_DEFERRED, _LOGGER_UNSTABLE_PATHS
 	Result := Map("failed", [], "wrote", false)
+	IsDeferred := ForceFlush && _LOGGER_STABLE_DEFERRED
 	for Date, DatedLines in _LoggerGroupLinesByDate(Lines, FallbackDate) {
 		Blob := ""
 		for _, Line in DatedLines
 			Blob .= Line . "`r`n"
 		Path := _LoggerDatedPathForDate(Date, ErrorsOnly)
-		if (Path != "" && _LoggerAppendComplete(Path, Blob, ForceFlush, 0, 0, 0, 0, DatedLines)) {
+		if (Path != "" && _LoggerAppendComplete(Path, Blob, ForceFlush && !IsDeferred, 0, 0, 0, 0, DatedLines)) {
 			Result["wrote"] := true
+			if IsDeferred
+				_LOGGER_UNSTABLE_PATHS[Path] := true
 			continue
 		}
 		for _, Line in DatedLines
@@ -1225,6 +1257,7 @@ _LoggerOnExitFlush(ExitReason, ExitCode) {
 		; Use the forced-flush path on exit too — a subsequent OS kill cannot
 		; replay the buffered append.
 		_LoggerFlush(true)
+		LoggerDeferStableFlush(false)
 		return 0
 }
 

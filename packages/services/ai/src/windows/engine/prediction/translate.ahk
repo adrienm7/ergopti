@@ -219,8 +219,8 @@ LLM_Translate_LocaleNames() {
 	if !(Locales is Map) || Locales.Count == 0
 		throw ValueError(Path . ": locales must be a non-empty object.")
 	for Code, Entry in Locales {
-		if !(Entry is Map) || !(Entry.Get("name", "") is String) || Entry["name"] == ""
-				|| !(Entry.Get("flag", "") is String)
+		if !(Entry is Map) || !(Entry.Get("name", "") is String) || Entry.Get("name", "") == ""
+				|| !(Entry.Get("flag", 0) is String)
 			throw ValueError(Path . ": the locale '" . Code . "' needs a name and a flag.")
 	}
 	Names := Candidate

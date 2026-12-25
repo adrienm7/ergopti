@@ -4,24 +4,23 @@
  * ==============================================================================
  * MODULE: File-Path Header Lint
  * DESCRIPTION:
- * Enforces convention 3 (copilot-instructions.md): the first comment line of
- * every source file is its own path. The two in-driver suites
- * (test_file_headers.ahk / .lua) only WARN on a mismatch and only cover the AHK
- * and HS drivers' lib/modules/ui — so stale headers (the static/drivers ->
- * apps/ergoptia reorg left ``drivers/autohotkey/...`` / ``drivers/_shared/...``
- * prefixes, and some headers never tracked a file's move into a sub-dir) and
- * full-path variants slipped through silently.
+ * Enforces convention 3: the first comment line of every driver source file is
+ * its own path. The two in-driver suites (test_file_headers.ahk / .lua) only
+ * warn on a mismatch, so a header that did not follow its file's move slipped
+ * through silently.
  *
  * Canonical form (matches the in-driver tests' ``rel = abs - DRIVER_ROOT``):
- *   - under windows/ , macos/ , linux/  → path relative to that driver root
+ *   - under a driver folder → path relative to that folder
  *     (e.g. ``core/ui/engine/window_utils.ahk``, ``ui/menu/init.lua``).
- *   - under _shared/                    → ``_shared/<rest>`` (it is shared by all
- *     drivers, so the header keeps the _shared/ identifier).
+ *   - under _shared/        → ``_shared/<rest>`` (it is shared by all drivers,
+ *     so the header keeps the _shared/ identifier).
  *
  * SAFETY:
- * Only a first comment line that already ends with the file's own basename is
- * treated as a path header and rewritten; anything else is reported as a missing
- * header and never overwritten, so a non-path opening comment is never clobbered.
+ * 1. Only a first comment line that is a path to the file's own name is
+ *    treated as a path header and rewritten; anything else is reported as a
+ *    missing header and never overwritten.
+ * 2. A walk that finds no file fails: after a folder move this lint once read
+ *    nothing and stayed green.
  *
  * USAGE: node tools/lint/audit-file-headers.cjs [--fix]
  * ==============================================================================
@@ -29,350 +28,126 @@
 
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
+const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
+const { mountList } = require('../build/build-module-mounts.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const FIX = process.argv.includes('--fix');
+/** Each source tree, and what its headers write before the path inside it. */
+const TREES = Object.freeze({
+	[rel('ergoptia.windows')]: '',
+	[rel('ergoptia.macos')]: '',
+	[rel('ergoptia.linux')]: '',
+	[rel('ergoptia.shared')]: `${path.posix.basename(rel('ergoptia.shared'))}/`
+});
+/** The comment marker of each extension that carries a path header. */
+const MARKERS = Object.freeze({
+	'.ahk': ';',
+	'.lua': '---',
+	'.py': '#',
+	'.sh': '#',
+	'.toml': '#',
+	'.js': '//',
+	'.cjs': '//',
+	'.mjs': '//',
+	'.swift': '//'
+});
+const SKIPPED_FOLDERS = new Set(['tests', 'vendor', '_generated', 'node_modules']);
+// The Swift application and the install scripts write their headers from
+// another root, and the files beside the modules are entry points.
+const OTHER_ROOTS = new Set(['launcher', 'install']);
+const BOM = '\uFEFF';
+// A line the system or the compiler must read first, above the header.
+const FIRST_LINE = /^#!|^\/\/\s*swift-tools-version/;
 
-// Source trees to validate, and the file extensions that carry a path header.
-const TREES = [
-	'windows/shortcuts/engine',
-	'windows/metrics/engine',
-	'windows/keyboard/engine',
-	'windows/onboarding/engine',
-	'windows/diagnostics/engine/field_run',
-	'windows/diagnostics/engine/reports',
-	'windows/apps/engine',
-	'windows/ai/engine',
-	'windows/tray',
-	'windows/menu/engine',
-	'windows/settings/engine',
-	'windows/core/ui/engine',
-	'windows/core/timing/engine',
-	'windows/core/text/engine',
-	'windows/core/logger/engine',
-	'windows/core/i18n/engine',
-	'windows/core/fs/engine',
-	'windows/updater',
-	'windows/shortcuts',
-	'windows/layouts/engine',
-	'windows/hotstrings',
-	'windows/gestures/adapters',
-	'windows/gestures/engine',
-	'windows/platform',
-	'windows/tap_hold/engine',
-	'windows/keyboard/adapters',
-	'windows/updater/ui',
-	'windows/tap_hold/ui',
-	'windows/metrics/ui/menu',
-	'windows/metrics/ui/wpm',
-	'windows/layouts/ui',
-	'windows/onboarding/ui',
-	'windows/gestures/ui',
-	'windows/diagnostics/ui',
-	'windows/apps/ui/menu',
-	'windows/ai/ui/menu',
-	'windows/ai/ui/model_browser',
-	'windows/ai/ui/prompt_editor',
-	'windows/menu/ui',
-	'windows/settings/ui',
-	'windows/core/ui/ui',
-	'windows/core/network',
-	'windows/updater/adapters',
-	'windows/layouts/adapters',
-	'windows/diagnostics/adapters',
-	'windows/clipboard/adapters',
-	'windows/apps/adapters',
-	'windows/ai/adapters',
-	'windows/core/ui/adapters',
-	'windows/core/process/adapters',
-	'windows/core/lifecycle',
-	'windows/core/fs/adapters',
-	'windows/core/events',
-	'windows/core/crypto',
-	'macos/updater/engine',
-	'macos/shortcuts/engine',
-	'macos/metrics/engine',
-	'macos/keyboard/engine',
-	'macos/onboarding/engine',
-	'macos/hotstrings/engine',
-	'macos/gestures/engine',
-	'macos/clipboard',
-	'macos/apps/engine',
-	'macos/ai/engine',
-	'macos/menu/engine',
-	'macos/settings/engine',
-	'macos/core/ui/engine',
-	'macos/core/timing/engine',
-	'macos/core/text/engine',
-	'macos/core/logger/engine',
-	'macos/core/lifecycle/engine',
-	'macos/core/i18n/engine',
-	'macos/core/fs/engine',
-	'macos/updater/engine',
-	'macos/metrics/adapters',
-	'macos/layouts/engine',
-	'macos/gestures/adapters',
-	'macos/diagnostics/engine',
-	'macos/platform',
-	'macos/ai/adapters',
-	'macos/updater/ui',
-	'macos/shortcuts/ui/action_picker',
-	'macos/shortcuts/ui/menu',
-	'macos/metrics/ui/menu',
-	'macos/metrics/ui/metrics_apps',
-	'macos/metrics/ui/metrics_typing',
-	'macos/metrics/ui/wpm',
-	'macos/layouts/ui',
-	'macos/keyboard/ui',
-	'macos/onboarding/ui',
-	'macos/hotstrings/ui/hotstring_editor',
-	'macos/hotstrings/ui/hotstrings_config_window',
-	'macos/hotstrings/ui/menu',
-	'macos/hotstrings/ui/personal_info_editor',
-	'macos/gestures/ui',
-	'macos/diagnostics/ui',
-	'macos/apps/ui',
-	'macos/ai/ui',
-	'macos/menu/ui',
-	'macos/settings/ui',
-	'macos/core/ui/ui',
-	'macos/core/network',
-	'macos/updater/adapters',
-	'macos/tap_hold',
-	'macos/shortcuts/adapters',
-	'macos/layouts/adapters',
-	'macos/keyboard/adapters',
-	'macos/onboarding/adapters',
-	'macos/diagnostics/adapters',
-	'macos/apps/adapters',
-	'macos/tray/adapters',
-	'macos/core/ui/adapters',
-	'macos/core/process/adapters',
-	'macos/core/logger/adapters',
-	'macos/core/fs/adapters',
-	'macos/core/events',
-	'macos/core/crypto',
-	'linux/updater/engine',
-	'linux/shortcuts/engine',
-	'linux/metrics/engine',
-	'linux/layouts/engine',
-	'linux/keyboard/engine/layers',
-	'linux/hotstrings/engine',
-	'linux/gestures/adapters',
-	'linux/gestures/engine',
-	'linux/diagnostics/engine/reports',
-	'linux/shortcuts/adapters',
-	'linux/metrics/adapters',
-	'linux/layouts/adapters',
-	'linux/hotstrings/adapters',
-	'linux/clipboard/adapters',
-	'linux/apps/adapters',
-	'linux/tray/adapters',
-	'linux/platform/system',
-	'linux/platform/input',
-	'linux/platform/focus',
-	'linux/core/ui/adapters',
-	'linux/core/process/adapters',
-	'linux/core/fs/adapters',
-	'linux/core/events',
-	'linux/core/crypto',
-	'linux/updater/engine',
-	'linux/tap_hold/engine',
-	'linux/keyboard/engine/keys',
-	'linux/diagnostics/engine/field_run',
-	'linux/ai/engine',
-	'linux/menu/engine',
-	'linux/settings/engine',
-	'linux/core/ui/engine',
-	'linux/core/timing/engine',
-	'linux/core/text/engine',
-	'linux/core/logger/engine',
-	'linux/core/lifecycle/engine',
-	'linux/core/i18n/engine',
-	'linux/core/fs/engine',
-	'linux/updater/ui',
-	'linux/tap_hold/ui',
-	'linux/shortcuts/ui',
-	'linux/metrics/ui',
-	'linux/layouts/ui',
-	'linux/keyboard/ui',
-	'linux/onboarding/ui',
-	'linux/hotstrings/ui/hotstring_editor',
-	'linux/hotstrings/ui/hotstrings_config_window',
-	'linux/hotstrings/ui/menu',
-	'linux/hotstrings/ui/personal_info_editor',
-	'linux/gestures/ui',
-	'linux/diagnostics/ui',
-	'linux/apps/ui',
-	'linux/ai/ui',
-	'linux/menu/ui',
-	'linux/settings/ui',
-	'linux/core/ui/ui',
-	'linux/core/network',
-	// _shared (the port specs) and _shared were outside the audit,
-	// and had drifted to a repo-relative header (`apps/ergoptia/src/_shared/…`)
-	// where every other tree under _shared/ uses the BASE-relative form.
-	'_shared',
-	'_shared/ui',
-	'_shared',
-	'_shared'
-];
-const EXTS = new Set(['.ahk', '.lua', '.js', '.cjs', '.mjs', '.py', '.sh', '.swift', '.toml']);
-const SKIP_DIR = new Set(['tests', 'vendor', '_generated', 'node_modules']);
-// A module mount is an exact copy of a package's files, so each header names
-// the package file to edit, not the mount path (restructure plan section 9.12).
-const MOUNT_DIRS = require('../build/build-module-mounts.cjs')
-	.mountList()
-	.map((mount) => `${mount.to}/`);
+/** The folders of a tree whose headers follow the convention. */
+const moduleFolders = (root, tree) =>
+	fs
+		.readdirSync(path.join(root, tree), { withFileTypes: true })
+		.filter(({ name }) => !SKIPPED_FOLDERS.has(name) && !OTHER_ROOTS.has(name))
+		.filter((entry) => entry.isDirectory())
+		.map(({ name }) => `${tree}/${name}`);
 
-// Comment marker the fixer emits per extension (Lua uses three dashes per §3).
-function markerFor(ext, base) {
-	if (ext === '.lua') return '---';
-	if (ext === '.ahk') return ';';
-	if (ext === '.py' || ext === '.sh' || ext === '.toml') return '#';
-	if (ext === '.js' || ext === '.cjs' || ext === '.mjs' || ext === '.swift') return '//';
-	// extensionless executables (e.g. linux/install/ergopti-hotstrings) are shell scripts
-	if (ext === '') return '#';
-	return null;
+/** The source files below a folder, as paths from the root. */
+function sourceFiles(root, folder) {
+	return fs.readdirSync(path.join(root, folder), { withFileTypes: true }).flatMap((entry) => {
+		const file = `${folder}/${entry.name}`;
+		if (entry.isDirectory()) return SKIPPED_FOLDERS.has(entry.name) ? [] : sourceFiles(root, file);
+		return entry.isFile() && Object.hasOwn(MARKERS, path.extname(file)) ? [file] : [];
+	});
 }
 
-// Strip a leading comment marker and surrounding whitespace from a line.
-function commentBody(line) {
-	const m = line.match(/^\s*(;+|#+|\/\/+|-{2,})\s*(.*?)\s*$/);
-	return m ? m[2] : null;
-}
-
-// Expected header path for an absolute file path, or null when out of scope.
-function expectedRel(absPosix) {
-	const m = absPosix.replace(/\\/g, '/').match(/apps\/ergoptia\/(.+)$/);
-	if (!m) return null;
-	const after = m[1];
-	const top = after.split('/')[0];
-	if (top === 'windows' || top === 'macos' || top === 'linux') {
-		return after.split('/').slice(1).join('/');
-	}
-	if (top === '_shared') return after;
-	return null;
-}
-
-function walk(dir, out = []) {
-	let entries;
-	try {
-		entries = fs.readdirSync(dir, { withFileTypes: true });
-	} catch {
-		return out;
-	}
-	for (const e of entries) {
-		if (e.isDirectory()) {
-			if (!SKIP_DIR.has(e.name) && !e.name.endsWith('.app')) walk(path.join(dir, e.name), out);
-		} else if (e.isFile()) {
-			const ext = path.extname(e.name);
-			// Accept known extensions, plus extensionless files under bin/.
-			if (EXTS.has(ext) || (ext === '' && /[/\\]bin[/\\]/.test(path.join(dir, e.name)))) {
-				out.push(path.join(dir, e.name));
-			}
-		}
-	}
-	return out;
-}
-
-const mismatches = [];
-const missing = [];
-let checked = 0;
-
-for (const tree of TREES) {
-	for (const abs of walk(path.join(BASE, tree.replace('/', path.sep)))) {
-		const ext = path.extname(abs);
-		const base = path.basename(abs);
-		const repoRel = path.relative(ROOT, abs).replace(/\\/g, '/');
-		if (MOUNT_DIRS.some((dir) => repoRel.startsWith(dir))) continue;
-		const rel = expectedRel(abs);
-		if (!rel) continue;
-		const marker = markerFor(ext, base);
-		if (!marker) continue;
-
-		const buf = fs.readFileSync(abs);
-		const hasBom = buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf;
-		const text = buf.slice(hasBom ? 3 : 0).toString('utf8');
-		const eol = text.includes('\r\n') ? '\r\n' : '\n';
-		const lines = text.split(/\r?\n/);
-
-		// The header is line 0 unless line 0 is a shebang or a swift-tools directive.
-		let idx = 0;
-		if (/^#!/.test(lines[0] || '')) idx = 1;
-		else if (/^\/\/\s*swift-tools-version/.test(lines[0] || '')) idx = 1;
-
-		checked++;
-
-		// Resolve the header line and its current path, handling both single-line
-		// comments and JSDoc block headers (``/**`` then `` * <path>``).
-		let body, fixIdx, rewrite;
-		if ((lines[idx] || '').trim() === '/**') {
-			const next = lines[idx + 1] || '';
-			const bm = next.match(/^(\s*\*\s*)(.*?)\s*$/);
-			if (bm && bm[2].endsWith(base)) {
-				body = bm[2];
-				fixIdx = idx + 1;
-				rewrite = (p) => `${bm[1]}${p}`;
-			} else {
-				body = null; // block opens but its first line is not a path
-			}
-		} else {
-			const cb = commentBody(lines[idx] || '');
-			if (cb !== null && cb.endsWith(base)) {
-				body = cb;
-				fixIdx = idx;
-				rewrite = (p) => `${marker} ${p}`;
-			} else {
-				body = null;
-			}
-		}
-
-		if (body === null) {
-			missing.push({ abs: path.relative(ROOT, abs).replace(/\\/g, '/'), line: lines[idx] || '' });
-			continue;
-		}
-		if (body === rel) continue; // already canonical
-
-		mismatches.push({
-			abs: path.relative(ROOT, abs).replace(/\\/g, '/'),
-			actual: body,
-			expected: rel
-		});
-
-		if (FIX) {
-			lines[fixIdx] = rewrite(rel);
-			const outBuf = Buffer.concat([
-				hasBom ? Buffer.from([0xef, 0xbb, 0xbf]) : Buffer.alloc(0),
-				Buffer.from(lines.join(eol), 'utf8')
-			]);
-			fs.writeFileSync(abs, outBuf);
-		}
-	}
-}
-
-for (const m of mismatches) {
-	console.log(
-		`${FIX ? 'FIXED' : 'STALE'}  ${m.abs}\n   header: ${m.actual}\n   expect: ${m.expected}`
+/**
+ * Finds the header of a source text.
+ * @param {string[]} lines The lines.
+ * @param {string} file The file's path.
+ * @returns {{index: number, start: string, header: string}|null} Its line, what
+ *   precedes the path once rewritten and the path; null without a path header.
+ */
+function readHeader(lines, file) {
+	const name = path.posix.basename(file);
+	const first = FIRST_LINE.test(lines[0]) ? 1 : 0;
+	const inBlock = lines[first]?.trim() === '/**';
+	const index = inBlock ? first + 1 : first;
+	const match = (inBlock ? /^(\s*\*\s*)(\S+)\s*$/ : /^\s*(;+|#+|\/\/+|-{2,})\s*(\S+)\s*$/).exec(
+		lines[index]
 	);
-}
-for (const m of missing) {
-	console.log(`MISSING ${m.abs}\n   first comment is not a path header: ${m.line}`);
+	if (!match || path.posix.basename(match[2]) !== name) return null;
+	const start = inBlock ? match[1] : `${MARKERS[path.extname(file)]} `;
+	return { index, start, header: match[2] };
 }
 
-console.log(
-	`\nChecked ${checked} file(s): ${mismatches.length} ${FIX ? 'fixed' : 'stale'}, ${missing.length} missing/unrecognized.`
-);
+/**
+ * Checks every header, and rewrites the stale ones when asked to.
+ * @param {{root?: string, trees?: Record<string, string>, mounts?: string[], fix?: boolean}} [input]
+ *   The checkout, its source trees, and the folders that are exact copies of a
+ *   package's files: each header there names the package file to edit.
+ * @returns {{checked: number, stale: {file: string, actual: string, expected: string}[],
+ *   missing: {file: string, line: string}[]}}
+ * @throws {Error} When a tree holds no source file.
+ */
+function auditHeaders(input = {}) {
+	const { root = REPO_ROOT, trees = TREES, fix = false } = input;
+	const mounts = input.mounts ?? mountList().map((mount) => mount.to);
+	const result = { checked: 0, stale: [], missing: [] };
+	for (const [tree, prefix] of Object.entries(trees)) {
+		const files = moduleFolders(root, tree)
+			.flatMap((folder) => sourceFiles(root, folder))
+			.filter((file) => !mounts.some((mount) => file.startsWith(`${mount}/`)));
+		if (files.length === 0) throw new Error(`${tree} holds no source file to check`);
+		result.checked += files.length;
+		for (const file of files) {
+			const text = fs.readFileSync(path.join(root, file), 'utf8');
+			const mark = text.startsWith(BOM) ? BOM : '';
+			const lines = text.slice(mark.length).split('\n');
+			const found = readHeader(lines, file);
+			const expected = prefix + file.slice(tree.length + 1);
+			if (!found) result.missing.push({ file, line: lines[0] });
+			else if (found.header !== expected) {
+				result.stale.push({ file, actual: found.header, expected });
+				const [ending] = /\r?$/.exec(lines[found.index]);
+				lines[found.index] = found.start + expected + ending;
+				if (fix) fs.writeFileSync(path.join(root, file), mark + lines.join('\n'));
+			}
+		}
+	}
+	return result;
+}
 
-if (!FIX && (mismatches.length > 0 || missing.length > 0)) {
-	console.error(
-		'\x1b[31m[ERROR] File-path headers diverge from convention 3. Run: node tools/lint/audit-file-headers.cjs --fix\x1b[0m'
-	);
-	process.exit(1);
+/** Runs the lint from the command line. */
+function main() {
+	const fix = process.argv.includes('--fix');
+	const { checked, stale, missing } = auditHeaders({ fix });
+	for (const { file, actual, expected } of stale)
+		console.log(
+			`${fix ? 'FIXED' : 'STALE'}  ${file}\n   header: ${actual}\n   expect: ${expected}`
+		);
+	for (const { file, line } of missing)
+		console.log(`MISSING ${file}\n   first comment is not a path header: ${line}`);
+	console.log(`Checked ${checked} file(s): ${stale.length} stale, ${missing.length} missing.`);
+	if (missing.length > 0 || (stale.length > 0 && !fix)) process.exitCode = 1;
 }
-if (mismatches.length === 0 && missing.length === 0) {
-	console.log('\x1b[32m[OK] Every source file header matches its path (convention 3).\x1b[0m');
-}
+
+if (require.main === module) main();
+
+module.exports = { auditHeaders };

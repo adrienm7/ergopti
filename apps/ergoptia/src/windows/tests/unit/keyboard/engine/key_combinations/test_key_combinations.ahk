@@ -866,18 +866,25 @@ _KCT_EveryKeyHasItsPairHotkeys() {
 	Remap := FileRead(A_ScriptDir . "\..\keyboard\adapters\remap.ahk", "UTF-8")
 	Mine := RegExMatch(Remap, "m)^#Include \S*/combination_keys\.ahk$")
 	Assert(Mine > 0, "keyboard/adapters/remap.ahk must include the pair hotkeys")
-	Later := 0
+	Later := 0, HomeRow := false
 	Loop Parse, Remap, "`n", "`r" {
-		if !RegExMatch(A_LoopField, "^#Include \S*/(\w+)\.ahk$", &Found)
+		if !RegExMatch(A_LoopField, "^#Include (?:\S*/)?(\w+)\.ahk$", &Found)
 			continue
 		Other := Found[1]
 		; The tap-hold loader, roll and tap-dance logic come first: the pair hotkeys read them.
 		if (Other == "constants" || Other == "combination_keys"
-			|| RegExMatch(A_LoopField, "/tap_hold/engine/(loader|roll|tap_dance)\.ahk$"))
+			|| RegExMatch(A_LoopField, "/tap_hold/engine/(loader|roll|tap_dance|home_row|home_row_settings|home_row_input)\.ahk$"))
 			continue
+		; A key struck while a home row letter waits waits behind it, a pair's key too.
+		if (Other == "home_row_keys") {
+			Assert(InStr(Remap, A_LoopField) < Mine, "the home row's hotkeys come before the pair hotkeys")
+			HomeRow := true
+			continue
+		}
 		Assert(InStr(Remap, A_LoopField) > Mine, Other . ".ahk declares hotkeys and must come after the pair hotkeys")
 		Later += 1
 	}
+	Assert(HomeRow, "keyboard/adapters/remap.ahk must include the home row's hotkeys")
 	Assert(Later >= 16, "every key file, the rolled keys and the layer follow the pair hotkeys")
 }
 Test("key combinations: every key has its pair hotkeys, created first (key-combinations-2026-10-01)",

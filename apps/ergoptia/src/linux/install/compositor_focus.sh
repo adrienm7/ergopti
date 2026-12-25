@@ -51,7 +51,8 @@ KWIN_TARGET="${DATA_HOME}/kwin/scripts/${KWIN_FOCUS_ID}"
 
 # True when XDG_CURRENT_DESKTOP names the given desktop as a whole token.
 _desktop_is() {
-	local token
+	# In Turkish, COSMIC would become « cosmıc ».
+	local token LC_ALL=C
 	local IFS=:
 	for token in ${XDG_CURRENT_DESKTOP:-}; do
 		[ "${token,,}" = "$1" ] && return 0

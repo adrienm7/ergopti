@@ -2,6 +2,6 @@
 
 # @ergopti/updater
 
-## Unreleased
+## 0.1.0
 
-- Created from the updater folders of the app tree; the update windows and menus stay in the app.
+- First version: the version ordering and the update-check schedule, with type declarations.

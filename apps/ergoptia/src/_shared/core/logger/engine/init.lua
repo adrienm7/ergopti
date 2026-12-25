@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Logger Core (Shared)
 --- DESCRIPTION:
---- Platform-neutral logger core shared by all Ergopti+ drivers. Provides the
+--- Platform-neutral logger core shared by all Ergoptia drivers. Provides the
 --- canonical log-line formatter, ring buffer, severity level filter, and the
 --- eight variants (debug/trace/done/info/start/success/warn/error) as specified
 --- in apps/ergoptia/src/_shared/core/logger/data/SPEC.md.

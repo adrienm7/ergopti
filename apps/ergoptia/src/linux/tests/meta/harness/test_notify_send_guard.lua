@@ -82,6 +82,14 @@ helpers.describe("notify-send spawn guard (nui-003-spawn-guard)", function()
 		helpers.assert_eq(notices[1].urgency, "normal", "the level maps to its urgency")
 	end)
 
+	helpers.it("gives each case the recorder's own functions, whatever the case before put there", function()
+		local notifier = NoticeRecorder.notifier()
+		local send = notifier.send
+		notifier.send = function() return true end
+		NoticeRecorder.begin_case(function() return false end)
+		helpers.assert_true(notifier.send == send, "the recorder records again")
+	end)
+
 	helpers.it("fails the run and names the case whose notice reached the real notifier", function()
 		if type(jit) ~= "table" then return end
 		local loaded_luv, luv = pcall(require, "luv")

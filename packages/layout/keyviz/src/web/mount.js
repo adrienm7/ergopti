@@ -496,7 +496,8 @@ export function mountKeyviz(container, config) {
 		left = Math.max(0, Math.min(left, rootBox.width - box.width));
 		let top = keyBox.top - rootBox.top - box.height - MAGNIFIER_GAP;
 		if (top < 0) top = keyBox.bottom - rootBox.top + MAGNIFIER_GAP;
-		magnifier.style.left = `${Math.round(left)}px`;
+		// Rounded down: half a pixel less room at the right edge would break its lines again.
+		magnifier.style.left = `${Math.floor(left)}px`;
 		magnifier.style.top = `${Math.round(top)}px`;
 	}
 

@@ -5,4 +5,4 @@ description = "Left Command holds the layer and right Command AltGr: both pairs 
 drivers = ["hs"]
 outcome = "migrated"
 from_version = 30
-to_version = 31
+to_version = 32

@@ -65,6 +65,12 @@ const EXTRA_MODULE_DIRS = Object.freeze([repoPaths.expand('{ergoptia}')]);
  * covers the comparison.
  */
 const INTERNAL_MODULES = Object.freeze({
+	shortcuts:
+		'The shortcuts that run the actions; {ergoptia} compares them with the remappers and the macro apps.',
+	keyboard:
+		"The application's own keyboard functions; {ergoptia} compares them with the remappers.",
+	actions:
+		'The actions a shortcut or a gesture runs; {ergoptia} compares them with the other apps.',
 	corpus: 'Internal text corpora the analyzer and optimizer read; the analysis modules compare.',
 	format: 'The internal layout file format; the layouts and editor modules compare.',
 	generator: 'The build step that emits driver layout files; the layouts module compares.',
@@ -307,7 +313,7 @@ function validateCompetitors(sources, { schema, required }) {
 			}
 		}
 	if (problems.length) throw new Error(`invalid competitors files:\n  ${problems.join('\n  ')}`);
-	return files.sort((a, b) => (a.dir < b.dir ? -1 : a.dir > b.dir ? 1 : 0));
+	return files.sort((a, b) => (a.dir < b.dir ? -1 : 1));
 }
 
 // ---------------------------------------------------------------------------
@@ -413,7 +419,7 @@ function staleFacts(files, referenceDate, days = STALE_AFTER_DAYS) {
 			if (entry.product) check(where, `${entry.id} product`, product.checked);
 			if (entry.product?.activity) check(where, `${entry.id} activity`, product.activity.checked);
 			for (const feature of entry.features)
-				if (feature.checked) check(where, `${entry.id} feature ${feature.key}`, feature.checked);
+				check(where, `${entry.id} feature ${feature.key}`, feature.checked);
 		}
 	}
 	return stale;

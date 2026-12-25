@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/actions",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Runs the actions a shortcut, a gesture, a held key or a hotstring starts: windows, media, screenshots, text, applications and commands.",
+	"license": "MIT",
+	"main": "src/common/engine/actions/catalogue.lua"
+}

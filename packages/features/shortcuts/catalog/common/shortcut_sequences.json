@@ -1,0 +1,34 @@
+{
+	"schema_version": 1,
+	"description": "Grammar of the double-tap and chord-sequence triggers of the personal shortcuts (ADR 013). A trigger id names its kind, then its steps, joined by \"separator\": double-primary_c (Ctrl+C or Cmd+C twice), double-shift (Shift tapped alone twice), tap3-shift (three times; {n} runs from 3 to max_tap_count of tap_hold/data/shared_file.toml [tap_dance], the one maximum of the repository), seq-primary_k-s (Ctrl/Cmd+K, then S), seq-primary_k-primary_c, seq-leader-w-v (the leader key, then W, then V), release-left_ctrl-left_shift (the two modifier keys pressed together and let go with no other key or click). The steps of a release are two physical keys of \"release_keys\", in that order; Alt and the Windows key are absent, since letting them go alone opens a menu, and the right Ctrl, whose tap-hold can act at its key-down. A step is a neutral keyboard slot of slot_roles.json (primary_k), a lone tap of one modifier role (shift), a key of modifier_chords.json or of the slot_roles.json extra_keys (s), or, as the first step of a sequence only, the leader token, which the setting shortcuts.sequence_settings.leader names. A double-tap step and the first step of a sequence are a slot or a lone modifier: a bare key would fire while typing. The cancel key ends a waiting sequence and is never a step. The shortcut sequences codegen projects this file to the Lua, AutoHotkey and page twins; the shared sequence_vectors.json corpus is the behaviour every driver replays. \"os_reserved\" lists, per driver, the first steps the operating system takes before any application (a binding on one is reported at binding time, never refused: the OS may let it through on some setups). \"no_action\" is the action of a trigger that is switched off; \"no_modifier_reason\" is why a listed binding never runs on a keyboard without its modifier; \"editor\" bounds what the page may send: the longest group or application name and the most applications of one scope; \"key_signs\" names the keys that read as a sign rather than a name.",
+	"separator": "-",
+	"kinds": {
+		"double": "double",
+		"taps": "tap{n}",
+		"sequence": "seq",
+		"release": "release"
+	},
+	"leader_token": "leader",
+	"cancel_key": "escape",
+	"release_keys": ["left_ctrl", "left_shift", "right_shift"],
+	"key_signs": { "period": ".", "comma": ",", "quote": "'", "sc029": "²" },
+	"max_steps": 4,
+	"no_action": "none",
+	"no_modifier_reason": "unavailable",
+	"editor": { "text_max": 200, "apps_max": 50 },
+	"unknown_continuation": ["pass", "report"],
+	"scope_modes": ["all", "only", "except"],
+	"os_reserved": {
+		"windows": ["meta_l", "meta_d", "meta_e", "meta_r", "meta_space"],
+		"macos": [
+			"primary_space",
+			"primary_q",
+			"primary_h",
+			"primary_m",
+			"primary_shift_3",
+			"primary_shift_4",
+			"primary_shift_5"
+		],
+		"linux": ["meta_l", "meta_space"]
+	}
+}

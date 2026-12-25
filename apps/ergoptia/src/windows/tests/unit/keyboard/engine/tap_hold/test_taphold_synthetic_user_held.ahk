@@ -574,3 +574,48 @@ _TSLX_PostPortCustody(Mode) {
 for _TSLX_Mode in ["withdrawn", "sibling", "pending-up"]
 	Test("lifted restoration custody: " . _TSLX_Mode . " resolves after the real sender port (synthetic-lifted-down-custody)",
 		_TSLX_PostPortCustody.Bind(_TSLX_Mode))
+
+
+
+
+
+; =======================================================
+; =======================================================
+; ======= 4/ Releases while the script is paused ========
+; =======================================================
+; =======================================================
+
+; Runs Body with the script really suspended, over an empty ledger.
+_TSUH_WhilePaused(Body) {
+	WasSuspended := A_IsSuspended
+	_TSUH_Begin(Map(), Map())
+	try {
+		Suspend(true)
+		Body.Call()
+	} finally {
+		Suspend(WasSuspended)
+		_TSUH_End()
+	}
+}
+
+; A key whose Up was refused is still down in the system. The pause must not end the
+; retries, or Ctrl stays held for every key the user then types.
+_TSUH_PausedRetryReleasesTheKey() {
+	global _TSUH_Sent, _TH_SyntheticReleasePendingKeys
+	_TH_MarkSyntheticKeyReleasePending("LCtrl")
+	AssertTrue(TapHoldSyntheticKeyUp("LCtrl"), "the owed release goes out while paused")
+	AssertEqual(1, _TSUH_Count("{LCtrl Up}"), "once")
+	AssertFalse(_TH_SyntheticReleasePendingKeys.Has("LCtrl"), "and nothing is owed any more")
+}
+Test("synthetic hold: a refused release is retried while the script is paused (tap-hold-paused-release)",
+	_TSUH_WhilePaused.Bind(_TSUH_PausedRetryReleasesTheKey))
+
+; A key this script does not hold may be the user's own: a paused script types nothing.
+_TSUH_PausedScriptLiftsNoForeignKey() {
+	global _TSUH_Sent, _TH_SyntheticReleasePendingKeys
+	AssertFalse(TapHoldSyntheticKeyUp("LCtrl"), "no release is claimed")
+	AssertEqual(0, _TSUH_Sent.Length, "nothing is sent")
+	AssertEqual(0, _TH_SyntheticReleasePendingKeys.Count, "and nothing is owed for later")
+}
+Test("synthetic hold: a paused script releases no key it does not hold (tap-hold-paused-release)",
+	_TSUH_WhilePaused.Bind(_TSUH_PausedScriptLiftsNoForeignKey))

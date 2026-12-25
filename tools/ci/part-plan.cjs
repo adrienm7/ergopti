@@ -14,8 +14,8 @@
  *    when it is green and nothing since reaches it.
  * 2. A lane whose tail runs keeps one Unit row at least: its later stages admit
  *    a Unit stage that ran.
- * 3. The distribution rows of Linux run the whole suite on another interpreter,
- *    so they run for a source change, not for a translation or one unit test.
+ * 3. The distribution rows of Linux run the whole suite on another interpreter.
+ *    The complete run makes them; a push runs one only while it is red.
  * ==============================================================================
  */
 
@@ -108,13 +108,12 @@ function planRows(lane, { rowEntry, planOf, unitScope }, because) {
 			result.whole.push(row);
 			because(row, state.reason);
 		}
-		if (state.plan === null || !state.plan.lanes[lane]) continue;
+		if (state.plan === null || distros.has(row) || !state.plan.lanes[lane]) continue;
 		const { mode, reason, rows, files } = scopeAt(entry.base, state.plan);
 		const full = mode === UnitScope.FULL;
-		const whole = full || (distros.has(row) && state.plan.tail[lane] !== '');
-		if (!whole && !rows.includes(row)) continue;
-		result[whole ? 'whole' : 'scoped'].push(row);
-		if (!whole) result.files.push(...files);
+		if (!full && !rows.includes(row)) continue;
+		result[full ? 'whole' : 'scoped'].push(row);
+		if (!full) result.files.push(...files);
 		because(row, (full ? reason : state.plan.reasons[lane]) + ' — ' + state.reason);
 	}
 	return result;

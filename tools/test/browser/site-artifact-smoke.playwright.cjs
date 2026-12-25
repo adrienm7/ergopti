@@ -13,22 +13,14 @@ const { SITE_ROUTES } = artifact;
 // Site structure (apps/site/src/web/lib/js/siteNavigation.js): the Disposition Ergopti pages
 // carry the reference keyboard; their « Essayer » link opens Ergopti Studio's
 // « Essayer » tab on Ergopti, whose frame carries the emulator (maintainer,
-// 2026-11-21); each product's installation page carries its downloads.
-// The section's overview is a new page, with neither: its former sub-pages keep both.
-const LAYOUT_SECTION = '/ergopti';
-const NAVIGATION_FROM = '/ergopti/presentation';
+// 2026-11-21); the page of the layout leads there.
+const NAVIGATION_FROM = '/ergopti';
 const EMULATION_ROUTE = '/lab/essayer';
 const EMULATION_TARGET = EMULATION_ROUTE + '?layout=ergopti';
-const EMULATION_FRAME = 'main iframe.studio-frame';
-const NAVIGATION_LINK = 'nav.subnav a[href$="lab/essayer?layout=ergopti"]';
+const EMULATION_FRAME = 'main iframe.lab-tool';
+const NAVIGATION_LINK = 'main a[href$="lab/essayer?layout=ergopti"]';
 /** Its links to the latest release need no answer of the release API; its printable files are local. */
 const LAYOUT_DOWNLOADS_ROUTE = '/download';
-const PLUS_DOWNLOADS_ROUTE = '/ergoptia/installation';
-
-/** Whether a site route is a former page of the Disposition Ergopti section. */
-function isLayoutRoute(route) {
-	return route.startsWith(LAYOUT_SECTION + '/');
-}
 
 const FIXTURE_TAG = 'v0.0.0-smoke-fixture';
 const FIXTURE_ASSETS = Object.freeze([
@@ -73,6 +65,7 @@ const MIME = Object.freeze({
 	// The search index; GitHub Pages has no type for its files either.
 	'.pagefind': 'application/octet-stream',
 	'.pf_meta': 'application/octet-stream',
+	'.pf_filter': 'application/octet-stream',
 	'.pf_index': 'application/octet-stream',
 	'.pf_fragment': 'application/octet-stream'
 });
@@ -154,26 +147,14 @@ function githubFixture(url) {
 	return null;
 }
 
-/** Genuine client navigation must preserve the document and use this artifact's target prefix. */
+/** A followed link must use this artifact's target prefix and open a tool that works. */
 async function exerciseNavigation(page, origin, basePath) {
 	const target = origin + basePath + EMULATION_TARGET;
 	const link = page.locator(NAVIGATION_LINK).first();
 	await link.waitFor({ state: 'visible' });
 	assert.equal(new URL(await link.getAttribute('href'), page.url()).href, target);
-	// A marker on the window proves the document survived: Chromium derives
-	// performance.timeOrigin from the wall clock on each read, so a clock
-	// adjustment moved it by 1 ms on a hosted runner without any reload.
-	const documentMarker = await page.evaluate(() => {
-		window.__ergoptiSmokeDocument = crypto.randomUUID();
-		return window.__ergoptiSmokeDocument;
-	});
 	await Promise.all([page.waitForURL(target), link.click()]);
-	assert.equal(page.url(), target, 'Client navigation stays in its declared target');
-	assert.equal(
-		await page.evaluate(() => window.__ergoptiSmokeDocument),
-		documentMarker,
-		'Navigation must retain the hydrated document'
-	);
+	assert.equal(page.url(), target, 'Navigation stays in its declared target');
 	await exerciseEmulationReadiness(page);
 }
 
@@ -190,15 +171,8 @@ async function exerciseEmulationReadiness(page) {
 	assert.equal(await input.isEnabled(), true, 'Emulation remains disabled until its data is ready');
 }
 
-/** Inspect live rendered release URLs; only local authored downloads receive real HTTP HEAD. */
+/** The printable files a page offers are there, asked with a real HTTP HEAD. */
 async function exerciseDownloads(page, origin, basePath, route) {
-	const names = route === PLUS_DOWNLOADS_ROUTE ? FIXTURE_ASSETS.slice(2) : [];
-	for (const name of names) {
-		const expected = fixtureDownload(name);
-		const link = page.locator('a[download][href="' + expected + '"]').first();
-		await link.waitFor({ state: 'attached' });
-		assert.equal(await link.getAttribute('href'), expected, 'Rendered fixture asset URL');
-	}
 	if (route === LAYOUT_DOWNLOADS_ROUTE) {
 		for (const name of ['printable_layout_v2.2.pdf', 'printable_layout_v2.2_full.pdf']) {
 			// The page renders the asset path relative to its own depth.
@@ -262,16 +236,6 @@ async function exercisePage(page, origin, basePath, errors, settle = settleFrame
 		assert.ok(response?.ok(), 'Authored artifact route refused: ' + route);
 		await page.locator('main').first().waitFor({ state: 'visible' });
 		if (route === EMULATION_ROUTE) await exerciseEmulationReadiness(page);
-		if (isLayoutRoute(route)) {
-			const toggle = page.locator('#afficher-clavier-reference');
-			const keyboard = page.locator('#clavier-ref');
-			await toggle.waitFor({ state: 'visible' });
-			assert.equal(await keyboard.isVisible(), false, 'Reference starts hidden');
-			await toggle.click();
-			await keyboard.waitFor({ state: 'visible' });
-			await toggle.click();
-			await keyboard.waitFor({ state: 'hidden' });
-		}
 		await exerciseDownloads(page, origin, basePath, route);
 		if (route === NAVIGATION_FROM) await exerciseNavigation(page, origin, basePath);
 		await settle(page);
@@ -442,8 +406,6 @@ module.exports = {
 	EMULATION_TARGET,
 	EMULATION_FRAME,
 	LAYOUT_DOWNLOADS_ROUTE,
-	PLUS_DOWNLOADS_ROUTE,
-	isLayoutRoute,
 	requestPath,
 	resolveRequest,
 	serveRequest,

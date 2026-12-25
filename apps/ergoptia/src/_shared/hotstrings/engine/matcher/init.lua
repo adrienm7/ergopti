@@ -15,10 +15,10 @@
 --- 1. Tail-char bucketing: mappings are indexed by the last codepoint of their
 ---    trigger so only the relevant bucket is scanned per keypress — O(1) lookup
 ---    regardless of the total number of hotstrings.
---- 2. Priority-first: within a bucket, mappings are sorted by collision
----    priority descending, then trigger length descending, then registration
----    order, so a higher-priority rule wins even against a longer trigger and
----    a longer trigger wins at equal priority (maintainer decision 2026-12-04).
+--- 2. Longest-first: within a bucket, mappings are sorted by trigger length
+---    descending, then collision priority descending, then registration order.
+---    A hotstring fires at once, and a longer one typed over it takes its text
+---    back (longer_match.lua; maintainer decision 2026-12-24).
 --- 3. Word-boundary enforcement: is_word mappings only fire when preceded by a
 ---    non-word character (space, tab, punctuation) or start-of-buffer.
 --- 4. Case handling in three modes, selected per entry by the TWO schema flags —
@@ -62,8 +62,8 @@ local Cascade = require("hotstrings.engine.matcher.cascade")
 local InjectionPlan = require("hotstrings.engine.matcher.injection_plan")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local SuffixIndex = require("hotstrings.engine.matcher.suffix_index")
--- Lua 5.4 only: LuaJIT has no integer subtype, so the guarded use stays inert there.
-local math_type = math.type
+local LongerMatch = require("hotstrings.engine.matcher.longer_match")
+local Candidates = require("hotstrings.engine.matcher.candidates")
 
 local LOG = "shared.hotstring_engine"
 
@@ -315,7 +315,7 @@ function M.best_match_at(buf_cps, buckets, body_len, want_auto, start_is_boundar
 	local bucket = candidates_ending_at(buf_cps, buckets, body_len)
 	if not bucket then return nil end
 
-	-- The bucket is sorted priority-first, then longest-first, so the first
+	-- The bucket is sorted longest-first, then by priority, so the first
 	-- survivor is the winner for this path. The per-mapping decision itself is
 	-- M.decide, which macOS calls directly from its own buffer — this loop is
 	-- only the "which one" half.
@@ -333,10 +333,9 @@ end
 --- Whether a final end-character entry holds an immediate candidate back.
 ---
 --- The immediate entry would fire on the last letter, before the end character
---- that the final entry of strictly higher priority is waiting for, so priority
---- alone could never reach it. Priority comes before length, so the final entry
---- holds it back whatever its trigger length. Windows `_HSE_FinalEndOutranks`
---- and macOS `final_end_outranks` apply the same rule.
+--- that the final entry is waiting for. A final entry of strictly higher priority,
+--- and not shorter, holds it back. Windows `_HSE_FinalEndOutranks` and macOS
+--- `final_end_outranks` apply the same rule.
 --- @param buf_cps table Array of UTF-8 codepoint strings (the rolling buffer).
 --- @param buckets table Tail-char buckets.
 --- @param body_len number Index the candidates must end at.
@@ -348,7 +347,7 @@ function M.final_end_outranks(buf_cps, buckets, body_len, start_is_boundary, aut
 	if not bucket then return false end
 	for _, mapping in ipairs(bucket) do
 		if not mapping.auto_expand and mapping.final_result
-			and mapping.priority > auto_map.priority then
+			and mapping.tlen >= auto_map.tlen and mapping.priority > auto_map.priority then
 			local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 			if eff or is_noop then return true end
 		end
@@ -360,164 +359,14 @@ end
 
 
 --- Whether an end-character winner beats the immediate winner of the same
---- keystroke: a strictly higher priority, or an equal priority and a strictly
---- longer trigger. The immediate entry keeps a full tie. Windows
+--- keystroke: a strictly longer trigger, or an equal length and a strictly
+--- higher priority. The immediate entry keeps a full tie. Windows
 --- `_HSE_EndCharBeats` and the macOS `end_beats_auto` apply the same rule.
 --- @param end_map table The end-character winner.
 --- @param auto_map table The immediate winner.
 --- @return boolean
 function M.end_beats_auto(end_map, auto_map)
-	if end_map.priority ~= auto_map.priority then return end_map.priority > auto_map.priority end
-	return end_map.tlen > auto_map.tlen
-end
-
---- Every mapping the engine would CONSIDER at this position, not just the winner.
----
---- WHY THIS EXISTS SEPARATELY FROM best_match_at:
---- The preview bubble is not a completion list. It shows what the driver is about
---- to do, which is the only way a user can learn a trigger they half-remember and
---- the only way they can tell "nothing happened" from "something else won". So it
---- needs the losers as well as the winner, in the order the engine ranked them,
---- and it needs to know WHY each loser lost.
----
---- best_match_at returns on the first survivor by design — it is the hot path, and
---- collecting the rest there would allocate a table on every keystroke for a
---- result nothing reads when no preview is drawn.
----
---- @param buf_cps table Array of UTF-8 codepoint strings (the rolling buffer).
---- @param buckets table Tail-char buckets, longest-trigger-first within each.
---- @param body_len number Index in `buf_cps` the candidate trigger must end at.
---- @param start_is_boundary boolean Whether the buffer's start abuts a terminator.
---- @param limit number|nil Stop after this many; the panel shows a handful.
---- @return table Array of { trigger, replacement, group, section, fires, blocked }.
-function M.candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)
-	local out = {}
-	if type(buf_cps) ~= "table" or type(buckets) ~= "table" then return out end
-	if type(body_len) ~= "number" or body_len < 1 then return out end
-
-	local bucket = buckets[text_utils.trig_fold(buf_cps[body_len])]
-	if not bucket then return out end
-
-	-- The first survivor of the auto_expand pass is the one that would actually
-	-- fire; everything after it, and every non-survivor, is shown dimmed. Tracked
-	-- rather than recomputed so the preview and the engine cannot disagree about
-	-- which row is the live one.
-	local winner_found = false
-
-	for _, mapping in ipairs(bucket) do
-		if limit and #out >= limit then break end
-		local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
-		-- A mapping blocked in this application is not offered at all, not even struck through.
-		if not eff and not is_noop and AppGate.blocks(mapping) then goto next_candidate end
-		local fires = false
-		if eff and mapping.auto_expand and not winner_found then
-			fires = true
-			winner_found = true
-		end
-		-- An identity rule masks the immediate entries below it.
-		if is_noop and mapping.auto_expand then winner_found = true end
-		out[#out + 1] = {
-			trigger     = mapping.trigger,
-			replacement = eff or mapping.replacement,
-			has_key_tokens = mapping.has_key_tokens,
-			group       = mapping.group,
-			section     = mapping.section,
-			personal_source_id = mapping.personal_source and mapping.personal_source.id or nil,
-			fires       = fires,
-			-- Distinguished from merely losing: a mapping whose own conditions
-			-- refuse it here (word boundary, case, terminator) is struck through,
-			-- while one that simply ranked lower is only dimmed. The user asking
-			-- "why did nothing happen" needs those to look different.
-			blocked     = eff == nil,
-			-- Provenance, carried since 2026-08-05 so a display path can decide
-			-- what it may SHOW. This record was strictly poorer than `decide`'s,
-			-- which has carried is_private all along — and the layer that most
-			-- needs to know a value is a secret is the one that puts it on screen.
-			-- `field` names the personal_info.toml field a value was built from,
-			-- and is nil for everything else; _shared/hotstrings/data/personal_info/
-			-- fields.toml says which of those are masked in a preview.
-			is_private  = mapping.is_private,
-			field       = mapping.field,
-		}
-		::next_candidate::
-	end
-
-	return out
-end
-
---- Whether a timed match stayed within its configured expansion delay: the time
---- between the LAST LETTER OF THE INPUT and the EXPANDER, to decide whether to
---- give the output (the expander is the magic key when the trigger ends with it,
---- otherwise the end character that completes the trigger).
---- A zero delay disables expiry. A positive delay fails closed when the caller
---- did not provide monotonic timestamps for the letter and its expander.
----
---- A gap is the difference of two clock readings, which overstates the real
---- pause by up to the clock's resolution: on a whole-second clock two keys
---- typed a millisecond apart read 1000 ms apart when the second turns over
---- between them, and a 0.75 s delay then dropped the trigger. So only a pause
---- that exceeds the delay by more than the resolution expires the match.
---- @param result table Match returned by engine:on_char().
---- @param delay_sec number Maximum last-letter-to-expander pause in seconds; zero disables it.
---- @param resolution_ms number Resolution of the clock that stamped the keys; zero when exact.
---- @return boolean
-function M.within_expansion_delay(result, delay_sec, resolution_ms, multiplier)
-	if type(resolution_ms) ~= "number" or resolution_ms < 0 then
-		error("within_expansion_delay(): the clock resolution must be a non-negative number, got "
-			.. tostring(resolution_ms), 2)
-	end
-	local limit = tonumber(delay_sec)
-	if not limit or limit <= 0 then return true end
-	if multiplier ~= nil and (type(multiplier) ~= "number" or multiplier < 1) then
-		error("within_expansion_delay(): the complex-key multiplier must be a number of at least 1, got "
-			.. tostring(multiplier), 2)
-	end
-	if type(result) ~= "table" then return false end
-	local gap_ms = tonumber(result.expander_gap_ms)
-	-- Whole milliseconds, as Windows (Round(seconds * 1000)) and macOS: 1.005 s is
-	-- 1005 ms, not 1004.9999999999999, so the exact deadline instant fires. The
-	-- multiplier widens the allowed delay (never the measured gap).
-	return gap_ms ~= nil and gap_ms - resolution_ms <= math.floor(limit * (multiplier or 1) * 1000 + 0.5)
-end
-
---- The factor that widens the expansion delay for a complex keystroke (PAR-7).
----
---- A Shift, Alt or AltGr/Option keystroke is slower than a bare letter, so the
---- allowed delay is multiplied when the EXPANDER keystroke is complex, or when
---- the REFERENCE keystroke (the last letter of the input) was complex and the
---- gap to the expander is at most `carry_ms` (the lag between releasing Shift
---- and pressing the next key). The factor and the carry are the shared timing
---- registry's `[hotstrings] complex_key_delay_multiplier` / `complex_key_carry_ms`,
---- passed in by each driver; this function owns the rule, never the values.
---- Autocorrections are not widened: they fire on letter combinations.
---- @param expander_complex boolean Shift/Alt/AltGr was held on the expander keystroke.
---- @param reference_complex boolean Shift/Alt/AltGr was held on the reference keystroke.
---- @param gap_ms number|nil Reference-to-expander gap in milliseconds; nil when unknown.
---- @param multiplier number The registry's complex_key_delay_multiplier (at least 1).
---- @param carry_ms number The registry's complex_key_carry_ms (not negative).
---- @param widenable boolean|nil False for a category that is never widened (autocorrection).
---- @return number factor `multiplier` or 1.
-function M.complex_delay_multiplier(expander_complex, reference_complex, gap_ms, multiplier, carry_ms, widenable)
-	if type(multiplier) ~= "number" or multiplier < 1 then
-		error("complex_delay_multiplier(): the multiplier must be a number of at least 1, got "
-			.. tostring(multiplier), 2)
-	end
-	if type(carry_ms) ~= "number" or carry_ms < 0 then
-		error("complex_delay_multiplier(): the carry must be a non-negative number of milliseconds, got "
-			.. tostring(carry_ms), 2)
-	end
-	if widenable == false then return 1 end
-	if expander_complex == true then return multiplier end
-	if reference_complex == true and type(gap_ms) == "number" and gap_ms <= carry_ms then return multiplier end
-	return 1
-end
-
---- Whether a value is a valid `hotstrings.idle_reset_seconds`: a finite
---- non-negative number of seconds, 0 meaning the reset is disabled.
---- @param value any Candidate read from config.toml or a menu prompt.
---- @return boolean
-function M.valid_idle_reset_seconds(value)
-	return type(value) == "number" and value == value and value >= 0 and value ~= math.huge
+	return LongerMatch.outranks(end_map, auto_map) == true
 end
 
 --- Fewest and most arrows `hotstrings.cascade_max_arrows` accepts. One arrow is
@@ -535,39 +384,6 @@ M.CASCADE_MAX_ARROWS = 10
 function M.valid_cascade_max_arrows(value)
 	return type(value) == "number" and value % 1 == 0
 		and value >= M.CASCADE_MIN_ARROWS and value <= M.CASCADE_MAX_ARROWS
-end
-
---- Whether the pause before the current keystroke starts a new word.
----
---- Without it the buffer kept the last word for as long as the user stayed
---- away, so the first key typed after a pause was read as the middle of that
---- word and every word-start hotstring stayed silent until a delimiter. The
---- caller resets its buffer at a known word boundary when this is true. The
---- Windows engine applies the same rule in HSE_IdleResetsWord.
---- @param last_ms number|nil Monotonic time of the previous keystroke, nil before any.
---- @param now_ms number Monotonic time of the current keystroke.
---- As in within_expansion_delay, a gap read on a coarse clock overstates the
---- real pause by up to its resolution, so only a gap that still reaches the
---- delay once the resolution is taken off starts a new word: two keys typed
---- together across a whole-second turnover must not split a word.
---- @param idle_seconds number `hotstrings.idle_reset_seconds`; 0 disables the reset.
---- @param resolution_ms number Resolution of the clock that stamped the keys; zero when exact.
---- @return boolean
-function M.idle_resets_word(last_ms, now_ms, idle_seconds, resolution_ms)
-	if not M.valid_idle_reset_seconds(idle_seconds) then
-		error("idle_resets_word(): the idle delay must be a non-negative number of seconds, got "
-			.. tostring(idle_seconds), 2)
-	end
-	if type(resolution_ms) ~= "number" or resolution_ms < 0 then
-		error("idle_resets_word(): the clock resolution must be a non-negative number, got "
-			.. tostring(resolution_ms), 2)
-	end
-	if idle_seconds == 0 or last_ms == nil then return false end
-	-- Preserve exact reachable integer deadlines. Beyond this Int64 quotient,
-	-- floating scaling prevents Lua 5.4 integer wrap without capping the setting.
-	local exact_integer = math_type and math_type(idle_seconds) == "integer"
-	local milliseconds = exact_integer and idle_seconds <= 9223372036854775 and idle_seconds * 1000 or idle_seconds * 1000.0
-	return now_ms - last_ms - resolution_ms >= milliseconds
 end
 
 
@@ -619,8 +435,17 @@ function M.new()
 	-- last expansion, undo or caret move: the only text the missed-hotstring
 	-- reminder (matcher/reminder.lua) may call hand-typed.
 	local _hand_typed = 0
+	-- The hotstring that completed and waits for the next key, since a longer one
+	-- can still cover it and its result cannot be taken back (an action, a pressed
+	-- key): { mapping, result, covered, keys }, keys being the text typed since. nil when none does.
+	local _held = nil
+	-- The letters as typed, while a longer hotstring can still take back what a
+	-- shorter one wrote: { cps, times, boundary, mapping, covered, prefix = how many
+	-- of them the screen still shows, shown = how many codepoints follow them there }.
+	local _raw = nil
 
 	local engine = {}
+	local commit, on_key
 
 	--- The expansion delay's interval: the time between the LAST LETTER OF THE
 	--- INPUT and the EXPANDER, which decides whether to give the output. The
@@ -853,17 +678,15 @@ function M.new()
 			end
 		end
 
-		-- Sort each bucket by collision priority, then longest-first, then by
+		-- Sort each bucket longest-first, then by collision priority, then by
 		-- registration order. Same key order as the macOS registry and the
-		-- AutoHotkey engine (maintainer decision 2026-12-04): PRIORITY is
-		-- primary, so a higher-priority shorter trigger beats a longer one, and
-		-- length arbitrates an equal priority. Registration order follows the
-		-- loader's group order, the two last keys of the other drivers.
+		-- AutoHotkey engine (maintainer decision 2026-12-24). Registration order
+		-- follows the loader's group order, the two last keys of the other drivers.
 		for _, bucket in pairs(candidate_buckets) do
 			table.sort(bucket, function(a, b)
-				if a.priority ~= b.priority then return a.priority > b.priority end
-				if a.tlen ~= b.tlen then return a.tlen > b.tlen end
-				return a.seq < b.seq
+				local wins = LongerMatch.outranks(a, b)
+				if wins == nil then return a.seq < b.seq end
+				return wins
 			end)
 		end
 		local bucket_count = TableUtil.count(candidate_buckets)
@@ -954,6 +777,8 @@ function M.new()
 	--- @return boolean|nil nbsp_stripped Whether a no-break space preceded the terminator.
 	--- @return boolean|nil final_noop Whether a final immediate entry that changes
 	---   nothing won, which claims its text against the next end character.
+	--- @return number|nil masked How many codepoints a winner that changes nothing covers.
+	--- @return table|nil mask That winner.
 	local function select_match(cps, is_terminator, text_is_claimed)
 		local buf_len = #cps
 		-- Path A — auto_expand: fires on the trigger's own last character.
@@ -999,11 +824,11 @@ function M.new()
 		-- changes nothing is a mask: no edit, and nothing below it fires. Only an
 		-- immediate final mask claims its text against the next end character.
 		if end_map and (not auto_map or M.end_beats_auto(end_map, auto_map)) then
-			if end_noop then return nil end
+			if end_noop then return nil, nil, nil, nil, nil, nil, end_len + (nbsp_stripped and 2 or 1), end_map end
 			return end_map, end_len, end_repl, true, nbsp_stripped
 		end
 		if auto_map then
-			if auto_noop then return nil, nil, nil, nil, nil, auto_map.final_result == true end
+			if auto_noop then return nil, nil, nil, nil, nil, auto_map.final_result == true, auto_len, auto_map end
 			return auto_map, auto_len, auto_repl, false, false
 		end
 		return nil
@@ -1148,17 +973,16 @@ function M.new()
 		return first
 	end
 
-	--- Appends a character to the rolling buffer and checks for a trigger match.
-	--- Call this on every keypress (excluding modifier-only events).
-	---
-	--- @param ch     string  The typed character (UTF-8, one or more codepoints).
-	--- @param opts   table   Optional terminator detection and consume policy.
-	--- @return table|nil  On match: { trigger, replacement, backspace_count,
-	---                               consume_terminator, group }.
-	---                    Nil when no trigger matched.
-	function engine:on_char(ch, opts)
-		if type(ch) ~= "string" or ch == "" then return nil end
-		local options            = type(opts) == "table" and opts or NO_OPTIONS
+	--- Appends a character to the rolling buffer and checks for a trigger match,
+	--- as if no longer hotstring could follow.
+	--- @param ch string The typed character (UTF-8, one or more codepoints).
+	--- @param options table As engine:on_char's.
+	--- @return table|nil result As engine:on_char's.
+	--- @return number appended Codepoints of `ch`.
+	--- @return number covered Codepoints up to the caret that the winner covers, a
+	---   winner that changes nothing included; 0 without one.
+	--- @return table|nil mapping The winner, one that changes nothing included.
+	local function press(ch, options)
 		local terminator_consumed = options.terminator_consumed == true
 		local typed_at_ms         = tonumber(options.typed_at_ms) or false
 
@@ -1193,10 +1017,10 @@ function M.new()
 
 		local text_is_claimed = _final_noop_pending
 		_final_noop_pending = false
-		local mapping, tlen, replacement, via_end_char, nbsp_stripped, final_noop =
+		local mapping, tlen, replacement, via_end_char, nbsp_stripped, final_noop, masked, mask =
 			select_match(_buf_cps, options.is_terminator == true, text_is_claimed)
 		_final_noop_pending = final_noop == true
-		if not mapping then return nil end
+		if not mapping then return nil, appended, masked or 0, mask end
 
 		-- An end-char match always ERASES the terminator because it sits between
 		-- the trigger and the caret. Whether it stays erased is a separate policy:
@@ -1286,7 +1110,189 @@ function M.new()
 			})
 			result.backspace_count, result.replacement, result.replay_terminator = plan.erase, plan.text, plan.tail
 		end
+		return result, appended, bc, mapping
+	end
+
+	--- Puts the text of an expansion in the buffer in place of what it replaced, and
+	--- keeps the letters typed while a longer hotstring can still come over it.
+	--- @param result table
+	function commit(result)
+		local consumed = tonumber(result.backspace_count) or 0
+		local after = (result.end_char and not result.consume_terminator) and result.terminator or ""
+		local shown, tail = utf8_codepoints(result.replacement or ""), utf8_codepoints(after)
+		local replacement_time = _buf_times[#_buf_times] or false
+		if _raw then
+			-- Something else fired meanwhile: only what the screen shows has changed.
+			_raw.shown = _raw.shown - consumed + #shown + #tail
+			if _raw.shown < #shown + #tail then
+				_raw.prefix, _raw.shown = _raw.prefix - (#shown + #tail - _raw.shown), #shown + #tail
+			end
+		elseif result.longer then
+			local raw = result.longer
+			raw.prefix, raw.shown = #raw.cps - (raw.erased or consumed), #shown + #tail
+			_raw = raw
+		end
+		if result.typed_over then
+			-- A longer one took a shorter one's text back: the line is the letters typed.
+			_buf_cps, _buf_times = {}, {}
+			for index = 1, result.typed_over.stable do
+				_buf_cps[index], _buf_times[index] = result.typed_over.cps[index], result.typed_over.times[index]
+			end
+			_start_is_boundary = result.typed_over.boundary
+		else
+			for _ = 1, consumed do
+				if #_buf_cps == 0 then break end
+				table.remove(_buf_cps)
+				table.remove(_buf_times)
+			end
+		end
+		for _, cps in ipairs({ shown, tail }) do
+			for _, cp in ipairs(cps) do
+				_buf_cps[#_buf_cps + 1] = cp
+				_buf_times[#_buf_times + 1] = replacement_time
+			end
+		end
+		while #_buf_cps > BUFFER_MAX_CHARS do
+			table.remove(_buf_cps, 1)
+			table.remove(_buf_times, 1)
+			_start_is_boundary = false
+			_start_is_line_start = false
+		end
+	end
+
+	--- Whether a longer hotstring can still be typed over the one that completed.
+	--- @param mapping table
+	--- @param covered number Codepoints up to the caret that belong to it.
+	--- @param cps table The letters typed, up to the caret.
+	--- @param boundary boolean Whether their start abuts a terminator.
+	--- @return boolean
+	local function awaits_longer(mapping, covered, cps, boundary)
+		return LongerMatch.expected(_buckets, function(visit)
+			for _, bucket in pairs(_buckets) do
+				for _, entry in ipairs(bucket) do visit(entry) end
+			end
+		end, mapping, cps, covered, boundary)
+	end
+
+	--- Whether the driver can put back what a result replaced: it writes text and
+	--- nothing else, so its length on screen is known.
+	local function can_be_taken_back(result)
+		return not (result.action or result.template or result.has_key_tokens)
+	end
+
+	--- Fires the hotstring that waited: no longer one can complete any more. The keys
+	--- typed since are typed back after it.
+	--- @param held table The `_held` record, its keys included.
+	--- @return table result
+	local function release(held)
+		local result, keys = held.result, held.keys
+		-- An action that keeps its trigger edits nothing: the keys stay as typed.
+		if result.action and result.erase_trigger == false then return result end
+		local _, typed = utf8_codepoints(keys)
+		result.backspace_count = result.backspace_count + typed
+		result.end_char, result.consume_terminator = true, false
+		result.terminator = (result.replay_terminator or "") .. keys
+		result.replay_terminator = result.terminator
 		return result
+	end
+
+	--- Matches a key against the letters as typed, under the text a shorter hotstring
+	--- wrote over them.
+	--- @return table|nil result The longer one's, erasing what the screen shows.
+	local function press_on_raw(ch, options)
+		local raw, claimed = _raw, _final_noop_pending
+		local cps, times, boundary = _buf_cps, _buf_times, _start_is_boundary
+		local line_start, hand_typed = _start_is_line_start, _hand_typed
+		_buf_cps, _buf_times, _start_is_boundary, _final_noop_pending = raw.cps, raw.times, raw.boundary, false
+		local size = #raw.cps
+		local result, appended, covered, mapping = press(ch, options)
+		local evicted = #raw.cps < size + appended
+		_buf_cps, _buf_times, _start_is_boundary, _final_noop_pending = cps, times, boundary, claimed
+		_start_is_line_start, _hand_typed = line_start, hand_typed
+		raw.covered, raw.shown = raw.covered + appended, raw.shown + appended
+		if evicted then
+			_raw = nil
+			return nil
+		end
+		if covered < raw.covered then
+			if not awaits_longer(raw.mapping, raw.covered, raw.cps, raw.boundary) then _raw = nil end
+			return nil
+		end
+
+		_raw = nil
+		local start = #raw.cps - (result and result.backspace_count or covered)
+		if not result then
+			-- A word to protect: its letters come back as they were typed.
+			result = { trigger = mapping.trigger, group = mapping.group, section = mapping.section,
+				source_trigger = mapping.source_trigger, final_result = mapping.final_result, is_private = false,
+				replacement = table.concat(raw.cps, "", start + 1), end_char = false, consume_terminator = false,
+				typed_trigger = table.concat(raw.cps, "", start + 1), expander_gap_ms = 0, no_undo = true }
+		end
+		local stable = math.min(raw.prefix, start)
+		if stable < start then
+			if not can_be_taken_back(result) then return nil end
+			local kept = table.concat(raw.cps, "", stable + 1, start)
+			result.replacement, result.typed_trigger = kept .. result.replacement, kept .. result.typed_trigger
+		end
+		result.backspace_count = raw.shown + raw.prefix - stable
+		result.typed_over = { cps = raw.cps, times = raw.times, boundary = raw.boundary, stable = stable }
+		return result, covered, mapping
+	end
+
+	--- on_char on the options of one key.
+	function on_key(ch, options)
+		local waiting = _held
+		local over, over_covered, over_mapping
+		if _raw then over, over_covered, over_mapping = press_on_raw(ch, options) end
+		local result, appended, covered, mapping = press(ch, options)
+		local cps, times, boundary = _buf_cps, _buf_times, _start_is_boundary
+		if over then
+			result, covered, mapping = over, over_covered, over_mapping
+			cps, times, boundary = over.typed_over.cps, over.typed_over.times, over.typed_over.boundary
+		end
+		if waiting then
+			waiting.keys = waiting.keys .. ch
+			waiting.covered = waiting.covered + appended
+			_held = nil
+			if covered < waiting.covered then
+				if not awaits_longer(waiting.mapping, waiting.covered, cps, boundary) then return release(waiting) end
+				_held = waiting
+				return nil
+			end
+		end
+		if not result or _raw or not awaits_longer(mapping, covered, cps, boundary) then return result end
+		if not can_be_taken_back(result) and not over then
+			_held = { mapping = mapping, result = result, covered = covered, keys = "" }
+			return nil
+		end
+		-- Fired now; a longer one is matched on these letters (commit).
+		local raw = { cps = {}, times = {}, boundary = boundary, mapping = mapping, covered = covered }
+		for index, cp in ipairs(cps) do raw.cps[index], raw.times[index] = cp, times[index] end
+		if over then raw.erased = #cps - over.typed_over.stable end
+		result.longer = can_be_taken_back(result) and raw or nil
+		return result
+	end
+
+	--- Appends a character to the rolling buffer and checks for a trigger match.
+	--- Call this on every keypress (excluding modifier-only events). When a longer
+	--- hotstring completes over one that fired, its result erases what that one left.
+	--- One that cannot be taken back is returned by a later key, or never.
+	---
+	--- @param ch     string  The typed character (UTF-8, one or more codepoints).
+	--- @param opts   table   Optional terminator detection and consume policy.
+	--- @return table|nil  On match: { trigger, replacement, backspace_count,
+	---                               consume_terminator, group }.
+	---                    Nil when no trigger matched.
+	function engine:on_char(ch, opts)
+		if type(ch) ~= "string" or ch == "" then return nil end
+		return (on_key(ch, type(opts) == "table" and opts or NO_OPTIONS))
+	end
+
+	--- Whether a hotstring completed and waits for the next key, since it cannot be
+	--- taken back and a longer one is still possible.
+	--- @return boolean
+	function engine:is_waiting()
+		return _held ~= nil
 	end
 
 	--- Clears the rolling typing buffer (e.g., on focus change or Escape key).
@@ -1306,6 +1312,7 @@ function M.new()
 		_start_is_boundary = at_boundary ~= false
 		_start_is_line_start = _start_is_boundary and at_line_start == true
 		_final_noop_pending = false
+		_held, _raw = nil, nil
 		Logger.debug(LOG, "Buffer reset.")
 	end
 
@@ -1337,6 +1344,7 @@ function M.new()
 	--- (keymap) apply the same rules.
 	function engine:backspace()
 		_final_noop_pending = false
+		_held, _raw = nil, nil
 		_hand_typed = math.max(0, _hand_typed - 1)
 		if #_buf_cps == 0 then
 			if _start_is_line_start and _start_is_boundary then return end
@@ -1362,33 +1370,17 @@ function M.new()
 	--- @param result table The table returned by on_char.
 	function engine:apply_expansion(result)
 		if type(result) ~= "table" then return end
-		_hand_typed = 0
-		local replacement_time = _buf_times[#_buf_times] or false
-		local consumed = tonumber(result.backspace_count) or 0
-		for _ = 1, consumed do
-			if #_buf_cps == 0 then break end
-			table.remove(_buf_cps)
-			table.remove(_buf_times)
-		end
-		local cps = utf8_codepoints(result.replacement or "")
-		for _, cp in ipairs(cps) do
-			_buf_cps[#_buf_cps + 1] = cp
-			_buf_times[#_buf_times + 1] = replacement_time
-		end
-		if result.end_char and not result.consume_terminator then
-			local terminator_cps = utf8_codepoints(result.terminator or "")
-			for _, cp in ipairs(terminator_cps) do
-				_buf_cps[#_buf_cps + 1] = cp
-				_buf_times[#_buf_times + 1] = replacement_time
-			end
-		end
-		while #_buf_cps > BUFFER_MAX_CHARS do
-			table.remove(_buf_cps, 1)
-			table.remove(_buf_times, 1)
-			_start_is_boundary = false
-			_start_is_line_start = false
-		end
+		commit(result)
 		Logger.debug(LOG, "Expansion applied: buffer %d codepoint(s).", #_buf_cps)
+	end
+
+	--- Drops the buffer after a final text, so nothing chains off it. A longer
+	--- hotstring still matches the letters that text replaced.
+	--- @param reset function|nil The owner's own reset, engine:reset by default.
+	function engine:forget_final_output(reset)
+		local raw = _raw
+		if reset then reset() else engine:reset() end
+		_raw = raw
 	end
 
 	--- Rewrites the buffer to the text a Backspace undo typed back in place of an
@@ -1418,6 +1410,7 @@ function M.new()
 		_start_is_boundary = at_boundary
 		_start_is_line_start = false
 		_final_noop_pending = false
+		_held, _raw = nil, nil
 		while #_buf_cps > BUFFER_MAX_CHARS do
 			table.remove(_buf_cps, 1)
 			table.remove(_buf_times, 1)
@@ -1464,9 +1457,16 @@ function M.new()
 	--- exactly how a preview ends up disagreeing with the engine about whether a
 	--- trigger can fire.
 	--- @param limit number|nil Stop after this many candidates.
-	--- @return table Array of { trigger, replacement, group, section, fires, blocked }.
-	function engine:candidates(limit)
-		return M.candidates_at(_buf_cps, _buckets, #_buf_cps, _start_is_boundary, limit)
+	--- @param magic string|nil The magic key, to announce what it completes over a
+	---   shorter hotstring's text.
+	--- @return table Array of candidates (candidates.lua).
+	--- @return number over How many of the first ones take a shorter one's text back.
+	function engine:candidates(limit, magic)
+		local rows = _raw and Candidates.over(M.mapping_fires, _buckets, _raw, magic, limit) or {}
+		local over = #rows
+		local own = Candidates.at(M.mapping_fires, _buckets, _buf_cps, _start_is_boundary, limit and limit - over)
+		for _, row in ipairs(own) do rows[#rows + 1] = row end
+		return rows, over
 	end
 
 	return engine

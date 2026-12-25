@@ -73,9 +73,10 @@ _OTO_RefusalKeepsGestureHookLive() {
 	Assert(HeldPos > RecoveryPos && KeysPos > HeldPos && KeysPos < FirstIrreversiblePos
 			&& KeysPos < InStr(ShutdownBody, "UninstallCommit(", true),
 		"an accepted exit must release its keys before any teardown, those held for a game first")
-	AnswerPos := InStr(ShutdownBody, "KeyboardHookGuard_AnswerUntilQuiet()", true)
-	Assert(AnswerPos > KeysPos && AnswerPos < InStr(ShutdownBody, "LLM_NavEventOwner_Stop(", true),
-		"the keyboard hook must be answered before its thread is joined")
+	OutPos := InStr(ShutdownBody, "ExitKeysLetThrough()", true, KeysPos)
+	JoinPos := InStr(ShutdownBody, "LLM_NavEventOwner_Stop(", true)
+	Assert(OutPos > KeysPos && OutPos < JoinPos,
+		"no hook may ask this thread about a key while it joins the native hook's thread")
 	LetThroughPos := InStr(ShutdownBody, "ExitKeysLetThrough()", true)
 	DeferPos := InStr(ShutdownBody, "_LifecycleReloadMayInterruptKey(reason)", true)
 	Assert(DeferPos > 0 && DeferPos < LetThroughPos,

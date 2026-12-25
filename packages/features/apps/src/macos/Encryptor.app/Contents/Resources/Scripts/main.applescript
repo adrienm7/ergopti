@@ -11,8 +11,8 @@
 -- <ERGOPTI_LOCALES_DIR>/<code>.json (injecté par menu_apps.lua).
 -- Cela couvre automatiquement toutes les locales supportées par Ergopti.
 --
--- Compilation : osacompile -o main.scpt main.applescript
--- (à lancer sur macOS depuis le dossier Scripts/).
+-- Compilation : par la construction macOS, jamais à la main
+-- (compile-macos-applescripts.py).
 
 use AppleScript version "2.4"
 use scripting additions

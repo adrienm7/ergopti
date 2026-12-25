@@ -1,0 +1,154 @@
+{
+	"title": "{@layout} ou Ergo-L : quelle disposition moderne choisir ?",
+	"description": "{@layout} et Ergo-L, deux dispositions pour le français, l’anglais et le code : accents, roulements, claviers compacts, raccourcis et communauté, chiffres à l’appui.",
+	"heading": "{@layout} ou Ergo‑L : laquelle choisir ?",
+	"lead": "{@layout} tape les accents directement et fait mieux en français et en anglais. Ergo‑L fait mieux sur du code, tient sur les plus petits claviers et réunit une plus grande communauté.",
+	"choose": {
+		"title": "Deux réponses au même besoin.",
+		"lead": "Les deux sont récentes, open source, et pensées à la fois pour le français et l’anglais.",
+		"items": {
+			"ergopti": [
+				"Pour é, è, ê et à d’une seule touche : Ergo‑L tape chaque accent avec une touche morte.",
+				"Pour l’anglais : {average.ergopti.en} de moyenne, contre {average.ergo-l.en}.",
+				"Pour une main qui revient rarement sur ses pas : {fr.redirect.ergopti} des suites de trois lettres en français, contre {fr.redirect.ergo-l}."
+			],
+			"ergo-l": [
+				"Pour programmer : {average.ergo-l.code} de moyenne sur trois projets de code, contre {average.ergopti.code}.",
+				"Pour un clavier compact, à partir de {quoted.ergol_keys} touches.",
+				"Pour garder Ctrl avec Z, X, C et V sous la main gauche.",
+				"Pour Linux, qui la fournit d’origine.",
+				"Pour sa communauté : {quoted.ergol_members} membres sur Discord."
+			]
+		}
+	},
+	"facts": {
+		"accents": {
+			"ergopti": "é è ê à directs",
+			"ergo-l": "Avec une touche morte"
+		},
+		"open_source": {
+			"ergopti": "Oui, {license.ergopti}",
+			"ergo-l": "Oui, {license.ergo-l}"
+		},
+		"shortcuts": {
+			"ergopti": "Copiés sous les accents",
+			"ergo-l": "Oui"
+		},
+		"digits": {
+			"ergopti": "Oui",
+			"ergo-l": "Oui"
+		},
+		"compact": {
+			"ergopti": "Non",
+			"ergo-l": "Oui, {quoted.ergol_keys} touches"
+		},
+		"linux": {
+			"ergopti": "Non",
+			"ergo-l": "Oui"
+		},
+		"community": {
+			"ergopti": "Quelques dizaines d’utilisateurs",
+			"ergo-l": "{quoted.ergol_members} membres sur Discord"
+		}
+	},
+	"uses": {
+		"title": "Selon le travail.",
+		"lead": "Chacune gagne là où elle a été pensée pour gagner.",
+		"items": {
+			"french": {
+				"verdict": "{@layout}, avec des mesures des deux côtés",
+				"text": "{@layout} a {average.ergopti.fr} de moyenne en français, contre {average.ergo-l.fr}, et les sous-titres de films les laissent à égalité. Derrière la note, Ergo‑L a moins de paires sur un même doigt, {fr.sfb.ergo-l} contre {fr.sfb.ergopti}, et plus de roulements. {@layout} alterne bien plus les mains et évite les changements de sens."
+			},
+			"english": {
+				"verdict": "{@layout}",
+				"text": "Elle gagne sur {ahead.ergopti.en} textes anglais sur {ahead.texts.en}. Avec Ergo‑L, l’index va au milieu du clavier dans {en.lsb.ergo-l} des paires, contre {en.lsb.ergopti}. Ses auteurs le disent sans détour : une disposition faite pour l’anglais seul y réussit mieux."
+			},
+			"accents": {
+				"verdict": "{@layout}, pour moins de frappes",
+				"text": "Ergo‑L fait passer tous les accents du français par une touche morte, l’étoile. La règle se retient vite, mais ses auteurs comptent {quoted.dead_least} à {quoted.dead_most} % de frappes en plus en français. {@layout} consacre quatre touches à é, è, ê et à ; ç, ù et œ demandent AltGr."
+			},
+			"code": {
+				"verdict": "Ergo‑L, nettement",
+				"text": "Sur trois projets en JavaScript, Python et Rust, Ergo‑L l’emporte à chaque fois. En Python, un même doigt y tape {code_python.sfb.ergo-l} des paires, contre {code_python.sfb.ergopti}. {@layout} place presque tous ses symboles sous AltGr : {code_python.modifier_usage.ergopti} des caractères y demandent Maj ou AltGr, contre {code_python.modifier_usage.ergo-l}. Les deux donnent les chiffres sans Maj."
+			},
+			"keyboards": {
+				"verdict": "Ergo‑L",
+				"text": "Aucune lettre d’Ergo‑L n’est à plus d’une touche d’un doigt au repos. Elle tient donc sur des claviers en deux parties ou en colonnes, avec trois rangées de cinq touches par main. {@layout} utilise les touches du bord droit et demande un clavier complet."
+			},
+			"community": {
+				"verdict": "Ergo‑L",
+				"text": "Son serveur Discord, les Ergonautes, compte {quoted.ergol_members} membres, et son équipe publie aussi un analyseur et un outil pour créer des dispositions. {@layout} a quelques dizaines d’utilisateurs."
+			}
+		}
+	},
+	"sides": {
+		"title": "Là où chacune gagne.",
+		"lead": "Sur Wikipédia en français, sauf quand la ligne parle d’anglais.",
+		"items": {
+			"ergopti": {
+				"strong": [
+					"Un va-et-vient constant entre les mains : {fr.alternation.ergopti} des suites de trois lettres, contre {fr.alternation.ergo-l}.",
+					"Les longues suites d’une seule main sont rares : {fr.hand_run.ergopti}, contre {fr.hand_run.ergo-l}.",
+					"Presque aucune touche morte : {fr.dead_key_usage.ergopti} des caractères, contre {fr.dead_key_usage.ergo-l}."
+				],
+				"weak": [
+					"Moins à l’aise avec le code : plus de paires sur un même doigt, et presque tous ses symboles sous AltGr.",
+					"Plus de paires sur un même doigt, en français comme en anglais.",
+					"Les auriculaires tapent {fr.pinky_load.ergopti} des touches, contre {fr.pinky_load.ergo-l}.",
+					"Aucune version pour les petits claviers, et Linux ne la fournit pas encore."
+				]
+			},
+			"ergo-l": {
+				"strong": [
+					"Très peu de paires sur un même doigt : {fr.sfb.ergo-l}, le taux le plus bas des dispositions comparées ici.",
+					"Plus de roulements vers l’index : {fr.roll_in.ergo-l} des paires, contre {fr.roll_in.ergopti}.",
+					"Les doigts voisins s’écartent rarement : {fr.scissors.ergo-l}, contre {fr.scissors.ergopti}."
+				],
+				"weak": [
+					"Un mot avec des accents demande plus de frappes.",
+					"Une même main revient souvent en arrière : {en.redirect.ergo-l} des suites de trois lettres en anglais."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Devant sur du texte, derrière sur du code.",
+		"lead": "Nous avons choisi les poids, et ils récompensent l’alternance. Qui préfère les roulements peut les changer dans {@lab}, et l’ordre peut alors s’inverser."
+	},
+	"boards": {
+		"title": "Deux claviers presque sans point commun.",
+		"lead": "Seules {kept.each_other} lettres partagent une touche.",
+		"note": "{@layout} rassemble les voyelles sous la main gauche. Ergo‑L les répartit sur les deux, entoure les auriculaires de lettres rares et réserve une touche à son étoile."
+	},
+	"story": {
+		"title": "Deux familles.",
+		"text": [
+			"Ergo‑L descend de QWERTY-Lafayette, un QWERTY français de {quoted.lafayette_year} signé Fabien Cazenave, déjà bâti autour d’une seule touche morte. Sa première version stable sort en {quoted.ergol_release}, menée par Léo Cazenave après plus de quatre ans de travail.",
+			"{@layout} vient du bépo et d’Optimot, dont elle garde le goût des mains qui alternent. L’équipe d’Ergo‑L refuse la note unique : pour elle, une disposition vaut ce que vaut sa pire mesure. Le tableau des mesures permet de vérifier les deux points de vue."
+		]
+	},
+	"questions": {
+		"title": "Pour trancher.",
+		"items": [
+			{
+				"question": "Laquelle est la plus facile depuis l’AZERTY ?",
+				"answer": "Aucune n’en est proche. Ergo‑L laisse {kept.azerty.ergo-l} lettres en place, {@layout} aucune, et Ergo‑L garde les raccourcis du QWERTY."
+			},
+			{
+				"question": "La touche étoile est-elle gênante ?",
+				"answer": "Elle ajoute une frappe à chaque accent, mais libère quatre touches. Pour qui tape surtout de l’anglais ou du code, elle se remarque à peine."
+			},
+			{
+				"question": "{@layout} va-t-elle sur un clavier en deux parties ?",
+				"answer": "Sur un grand, oui. Avec trois rangées de cinq touches par main, non : il manquerait des lettres."
+			},
+			{
+				"question": "Peut-on comparer les deux sur son propre texte ?",
+				"answer": "Oui, {@lab} ouvre les deux côte à côte et accepte n’importe quel texte."
+			}
+		]
+	},
+	"sources": {
+		"title": "Ce sur quoi la page s’appuie."
+	}
+}

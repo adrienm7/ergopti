@@ -47,9 +47,11 @@ local _ports = nil
 local _available = nil
 local _excluded = nil
 local _constants = nil
--- The shared engine while the dictionaries are loaded, and the languages it holds.
+-- The shared engine while the dictionaries are loaded, and the languages it
+-- holds: their load key and their set.
 local _engine = nil
 local _loaded_key = nil
+local _loaded = {}
 -- The load scheduled for a later loop turn: { key }.
 local _pending = nil
 -- The completion on screen: { candidates, completion }.
@@ -129,6 +131,16 @@ local function languages_to_load(settings)
 	return out
 end
 
+--- Whether the engine holds every language the settings use. They change at
+--- once and the dictionaries a loop turn later: the engine is not asked in
+--- between, since it cannot judge a word of a language it does not hold.
+local function loaded_for(settings)
+	for _, code in ipairs(languages_to_load(settings)) do
+		if not _loaded[code] then return false end
+	end
+	return true
+end
+
 --- Reads the dictionaries now. Runs on its own loop turn (apply_settings).
 local function load(languages, key)
 	Logger.start(LOG, "Loading the dictionaries (%s)…", key)
@@ -137,11 +149,12 @@ local function load(languages, key)
 		{ data_dir = _ports.data_dir, languages = languages, constants = _constants,
 			read_file = FileSystem.read })
 	if not loaded then
-		_engine, _loaded_key = nil, nil
+		_engine, _loaded_key, _loaded = nil, nil, {}
 		Logger.error(LOG, "The dictionaries (%s) were not loaded; the layer stays off: %s.", key, tostring(engine))
 		return false
 	end
-	_engine, _loaded_key = engine, key
+	_engine, _loaded_key, _loaded = engine, key, {}
+	for _, code in ipairs(languages) do _loaded[code] = true end
 	Logger.success(LOG, "Dictionaries (%s) loaded in %.0f ms.", key, Monotonic.now_ms() - started)
 	return true
 end
@@ -159,7 +172,7 @@ end
 local function release(reason)
 	if _engine == nil and _pending == nil and _offer == nil then return end
 	M.withdraw()
-	_engine, _loaded_key, _pending = nil, nil, nil
+	_engine, _loaded_key, _loaded, _pending = nil, nil, {}, nil
 	Logger.info(LOG, "Dictionary layer released (%s): autocorrection and completion are off.", reason)
 end
 
@@ -176,7 +189,11 @@ function M.apply_settings(reason)
 	end
 	local languages = languages_to_load(settings)
 	local key = table.concat(languages, ",")
-	if _engine ~= nil and _loaded_key == key then return "ready" end
+	if _engine ~= nil and _loaded_key == key then
+		-- A load queued for languages no longer wanted must not replace this engine.
+		_pending = nil
+		return "ready"
+	end
 	if _pending ~= nil and _pending.key == key then return "pending" end
 	local token = { key = key }
 	_pending = token
@@ -277,6 +294,7 @@ function M.correction(ctx)
 	if reason then return nil, reason end
 	local word, unread = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator, true)
 	if not word then return nil, unread end
+	if not loaded_for(settings) then return nil, "not_loaded" end
 	local correction, refusal = _engine:correct(word, active_for(settings, ctx.app_id))
 	if not correction then return nil, refusal end
 	Logger.debug(LOG, "Correction (%s, %s): %d char(s) replaced.", correction.kind, correction.language, correction.erase)
@@ -335,6 +353,7 @@ function M.on_key(ctx)
 	if not reason then
 		local word
 		word, reason = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator_char, false)
+		if word and not loaded_for(settings) then word, reason = nil, "not_loaded" end
 		if word then completion, reason = _engine:complete(word, active_for(settings, ctx.app_id)) end
 		if completion then
 			local chunks = completion.suffix
@@ -408,7 +427,7 @@ end
 --- Forgets every state (test seam).
 function M._reset_for_tests()
 	_ports, _available, _excluded, _constants = nil, nil, nil, nil
-	_engine, _loaded_key, _pending, _offer = nil, nil, nil, nil
+	_engine, _loaded_key, _loaded, _pending, _offer = nil, nil, {}, nil, nil
 end
 
 return M

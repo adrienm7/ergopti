@@ -137,7 +137,7 @@ function M.register(helpers, opts)
 
 		helpers.it("names this engine's tap-hold keys, never as configuration paths", function()
 			local catalogue = require("tap_hold.engine.key_catalog").load(
-				require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml"), TAP_HOLD_PLATFORM[driver])
+				require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml"), TAP_HOLD_PLATFORM[driver], require("core.fs.engine.file_head").read)
 			local engine_keys = {}
 			for _, key in ipairs(catalogue) do engine_keys[key.id] = true end
 			local count = 0

@@ -372,7 +372,7 @@ helpers.describe("menu state sync: hotstring groups", function()
 			World.keymap(f, {})
 			f.state.hotstrings = { accents = true, codes = false }
 			helpers.assert_eq(f.sync(), true)
-			helpers.assert_eq(f.take(), { "keymap.set_llm_model nil", "cipher.set_enabled false true",
+			helpers.assert_eq(f.take(), { "keymap.set_llm_model nil",
 				"info menu_state: Hotstring group sync: 0 enable / 0 disable in 250.0 ms." })
 		end)
 	end)

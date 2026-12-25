@@ -1,25 +1,11 @@
 --- tests/unit/menu/ui/metrics_and_about/test_metrics_dir_guard.lua
 
---- Regression test for two defects in metrics/ui/menu/metrics.lua.
+--- Regression test for metrics/ui/menu/metrics.lua (ui-menu-misc-3).
 ---
---- ui-menu-misc-3: the encrypt and decrypt toggle paths called
---- `for file in fs.dir(log_dir)` without checking whether fs.dir returned a
---- valid iterator. When the directory does not exist fs.dir returns nil, and
---- iterating nil crashes Lua mid-toggle — leaving state.keystats_encrypt
---- mutated while the UI stayed unsynchronised.
----
---- The guard used to be asserted by counting the `dir_iter` variable, which was
---- a proxy for "both loops are guarded". Those loops are gone: they scanned for
---- *.log.gz files, a storage format retired when persistence moved to SQLite.
---- Counting a variable that no longer exists would only assert that the code was
---- deleted, so the check is now the GENERAL form of the same rule — no fs.dir
---- result may be iterated directly, anywhere in the file. That is strictly
---- stronger than the original and survives the removal.
----
---- The second defect is the one that made the whole feature a lie: the
---- "Chiffrement" entry ticked its box and persisted the setting while the
---- backend was two empty stubs. The toggle must now ask the real backend whether
---- it can encrypt before claiming that it does.
+--- A menu handler called `for file in fs.dir(log_dir)` without checking whether
+--- fs.dir returned a valid iterator. When the directory does not exist fs.dir
+--- returns nil, and iterating nil crashes Lua in the middle of the handler. No
+--- fs.dir result may be iterated directly, anywhere in the file.
 
 local helpers = require("tests.helpers")
 
@@ -71,17 +57,5 @@ for line in (code .. "\n"):gmatch("([^\n]*)\n") do
 		)
 	end
 end
-
--- Test 3: the encryption toggle must consult the real backend before ticking.
--- Without this the entry can regress into what it was — a box reporting
--- encryption while nothing encrypts.
-helpers.assert_true(
-	code:find("TextCipher.is_available()", 1, true) ~= nil,
-	"the encryption toggle must ask the backend whether it can encrypt before claiming that it does"
-)
-helpers.assert_true(
-	code:find("TextCipher.set_enabled(", 1, true) ~= nil,
-	"the encryption toggle must drive the real cipher, not just persist a preference"
-)
 
 print("[PASS] test_menu_metrics_dir_guard")

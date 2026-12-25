@@ -64,6 +64,7 @@ local function owner_doubles(f, recorder)
 	end },
 	["ai.ui.menu.backend_labels"] = { brand = function(backend) return "Brand " .. backend end },
 	["ai.engine.context_limit"] = { valid = function(value) return value ~= 7 end },
+	-- The vault rules the cipher: any call of the synchroniser shows in the transcript.
 	["metrics.engine.privacy.text_cipher"] = { set_enabled = f.method("cipher.set_enabled") },
 	}
 end
@@ -103,8 +104,7 @@ function M.with_state(body)
 	function f.lines()
 		local kept = {}
 		for _, line in ipairs(recorder.take()) do
-			if line ~= "keymap.set_llm_model nil" and not line:find("Hotstring group sync: 0 enable / 0 disable", 1, true)
-				and line ~= "cipher.set_enabled false true" then
+			if line ~= "keymap.set_llm_model nil" and not line:find("Hotstring group sync: 0 enable / 0 disable", 1, true) then
 				kept[#kept + 1] = line
 			end
 		end

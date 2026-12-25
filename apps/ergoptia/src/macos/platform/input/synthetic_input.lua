@@ -56,8 +56,7 @@ local new_key_event = assert(event_api.newKeyEvent,
 	"platform.input.synthetic_input: hs.eventtap.event.newKeyEvent is unavailable")
 local new_mouse_event = assert(event_api.newMouseEvent,
 	"platform.input.synthetic_input: hs.eventtap.event.newMouseEvent is unavailable")
-local new_tap = assert(eventtap.new,
-	"platform.input.synthetic_input: hs.eventtap.new is unavailable")
+local new_tap = require("keyboard.adapters.event_tap_gate").new
 local timer_api = assert(hs.timer,
 	"platform.input.synthetic_input: hs.timer is unavailable")
 local do_after = assert(timer_api.doAfter,
@@ -855,7 +854,7 @@ function M.post_mouse_event(owner)
 		return false, "prepared mouse event is unavailable"
 	end
 	if owner.attempted ~= true then
-		if owner.active ~= true then return false, "prepared mouse event is not active" end
+		if active_prepared_mouse(owner) == nil then return false, "prepared mouse event is not active" end
 		owner.active = false
 		owner.attempted = true
 		owner.handed_off = true
@@ -1170,16 +1169,12 @@ local publication_allowed
 --- Stops the reusable pump watchdog only when it belongs to this batch.
 --- @param batch table Deferred batch.
 local function clear_pump_watchdog(batch)
-	if _pump_watchdog_batch ~= batch then
-		batch.watchdog = nil
-		return
-	end
+	if _pump_watchdog_batch ~= batch then return end
 	if _pump_watchdog and type(_pump_watchdog.stop) == "function" then
 		pcall(_pump_watchdog.stop, _pump_watchdog)
 	end
 	_pump_watchdog_batch = nil
 	_pump_watchdog_tag = nil
-	batch.watchdog = nil
 end
 
 
@@ -1226,10 +1221,11 @@ local function finish_batch(batch, status)
 	tx.pending_batches = tx.pending_batches - 1
 	assert(tx.pending_batches >= 0,
 		"platform.input.synthetic_input: transaction batch count underflow")
-	-- The original of a physical replay was consumed when it was queued, so a
-	-- replay that ends before its post is a typed key the user never sees.
+	-- The original of a physical replay is consumed once it is queued, so such a
+	-- replay that ends before its post is a typed key the user never sees. One
+	-- refused while it was prepared let the original through: nothing is lost.
 	if batch.mode == "physical" and status ~= "dispatched"
-		and batch.physical_owner and batch.physical_owner.ordinal == 1 then
+		and batch.original_consumed == true and batch.physical_owner.ordinal == 1 then
 		pcall(require("core.logger.engine.keystroke_integrity").report_drop, string.format(
 			"their delayed replay ended %s before it was posted (%s)",
 			status, tostring(tx.failure or "no failure detail")))
@@ -1238,7 +1234,7 @@ local function finish_batch(batch, status)
 		invoke_lifecycle("on_dispatched", callback, tx, batch, status)
 	end
 	try_complete(tx)
-	if batch.mode == "deferred" and schedule_broker then schedule_broker() end
+	if batch.mode == "deferred" then schedule_broker() end
 end
 
 
@@ -1522,7 +1518,6 @@ local function build_key_pair(batch, modifiers, key, unicode, loopback, selftest
 		effect = tx.effect,
 		batch = batch.id,
 		ordinal = ordinal,
-		control = false,
 		loopback = loopback == true,
 	}
 	local down_tag, up_tag
@@ -1556,7 +1551,6 @@ local function build_key_pair(batch, modifiers, key, unicode, loopback, selftest
 	tx.next_ordinal = ordinal
 	if tx.effect == "action" and not loopback then
 		batch.has_observable_action = true
-		batch.first_observable_ordinal = batch.first_observable_ordinal or ordinal
 	end
 	return down, up, down_tag, up_tag
 end
@@ -1690,7 +1684,7 @@ local function ensure_pump_started()
 		end
 		return consume, events
 	end
-	local ok, tap_or_err = pcall(new_tap, { OTHER_MOUSE_UP_EVENT_TYPE }, callback)
+	local ok, tap_or_err = pcall(new_tap, { OTHER_MOUSE_UP_EVENT_TYPE }, callback, { waits = false })
 	if not ok or tap_or_err == nil or type(tap_or_err.start) ~= "function" then
 		Logger.error(LOG, "Cannot create synthetic batch pump - %s.",
 			tostring(tap_or_err or "eventtap.new returned no usable tap"))
@@ -1736,18 +1730,13 @@ end
 
 
 --- Terminates one queued deferred batch and optionally recreates its pump later.
+--- A paced, physical or reserved batch never comes here: its own periodic owner
+--- ends it, and the FIFO adoption leaves it in the queue.
 --- @param batch table Queued batch.
 --- @param reason string Logged failure reason.
 --- @param reset_pump boolean Stop/drop the current pump before the next dispatch.
 fail_queued_batch = function(batch, reason, reset_pump, quiet)
 	if batch.status ~= "queued" then return end
-	if batch.mode == "paced" and invalidate_paced_owner then
-		invalidate_paced_owner(batch.paced_owner, "failed")
-	elseif batch.mode == "physical" and batch.physical_owner then
-		invalidate_periodic_owner(batch.physical_owner, "failed")
-	elseif batch.mode == "reserved" and batch.reserved_owner then
-		invalidate_periodic_owner(batch.reserved_owner, "failed")
-	end
 	clear_pump_watchdog(batch)
 	if _inflight_batch == batch then _inflight_batch = nil end
 	discard_active_trigger(batch)
@@ -2102,7 +2091,7 @@ function M.cancel(tx)
 			batch.loopback_owner.cancel()
 			loopback_pending = true
 		elseif batch.status == "building" or batch.status == "queued" then
-			if batch.paced_owner and invalidate_paced_owner then
+			if batch.paced_owner then
 				invalidate_paced_owner(batch.paced_owner, "cancelled")
 			end
 			if batch.physical_owner then
@@ -2257,7 +2246,6 @@ function M.keyStrokes(batch, value)
 	local ordinal_start = batch.tx.next_ordinal
 	local collector_start = batch.collector and #batch.collector.events or 0
 	local observable_start = batch.has_observable_action
-	local first_observable_start = batch.first_observable_ordinal
 	local ok, err = xpcall(function()
 		if select(2, require("platform.input.unicode_carrier").keycode()) then
 			defer_diagnostic("debug",
@@ -2279,7 +2267,6 @@ function M.keyStrokes(batch, value)
 	end
 	batch.tx.next_ordinal = ordinal_start
 	batch.has_observable_action = observable_start
-	batch.first_observable_ordinal = first_observable_start
 	defer_diagnostic("error", "Cannot build synthetic UTF-8 text - %s.", tostring(err))
 	return false, err
 end
@@ -2362,16 +2349,13 @@ local function ensure_pump_watchdog()
 	local ok, handle_or_err = pcall(new_delayed_timer, M.PUMP_DELIVERY_TIMEOUT_SEC, function()
 		local batch = _pump_watchdog_batch
 		local trigger_tag = _pump_watchdog_tag
-		local failure_counted = false
 		_pump_watchdog_batch = nil
 		_pump_watchdog_tag = nil
-		if batch then batch.watchdog = nil end
 		local ran_ok, ran_err = xpcall(function()
 			if batch == nil or batch.status ~= "queued"
 				or batch.trigger_tag ~= trigger_tag then return end
 			discard_active_trigger(batch)
 			batch.watchdog_failure_count = (batch.watchdog_failure_count or 0) + 1
-			failure_counted = true
 			if batch.watchdog_failure_count >= M.PUMP_WATCHDOG_MAX_FAILURES then
 				fail_queued_batch(batch,
 					"synthetic pump trigger repeatedly timed out", true)
@@ -2393,9 +2377,6 @@ local function ensure_pump_watchdog()
 			pcall(Logger.error, LOG, "Synthetic pump watchdog failed - %s.",
 				tostring(ran_err))
 			if batch and batch.status == "queued" then
-				if not failure_counted then
-					batch.watchdog_failure_count = (batch.watchdog_failure_count or 0) + 1
-				end
 				local recovered_ok, recovered_err = xpcall(function()
 					discard_active_trigger(batch)
 					if batch.watchdog_failure_count >= M.PUMP_WATCHDOG_MAX_FAILURES then
@@ -2440,7 +2421,6 @@ local function arm_pump_watchdog(batch, trigger_tag)
 		"platform.input.synthetic_input: pump watchdog is already armed")
 	_pump_watchdog_batch = batch
 	_pump_watchdog_tag = trigger_tag
-	batch.watchdog = _pump_watchdog
 	local ok, result = pcall(_pump_watchdog.start, _pump_watchdog,
 		M.PUMP_DELIVERY_TIMEOUT_SEC)
 	if ok and result ~= nil and result ~= false then return true end
@@ -3805,6 +3785,8 @@ function M.cancel_reserved_successor(owner)
 		end
 		discard_unposted_suffix(batch, 1)
 		invalidate_periodic_owner(owner, "cancelled")
+		-- Without the mark its observers would hear that the output was posted.
+		owner.tx.cancelled = true
 		_owned_completion_depth = _owned_completion_depth + 1
 		pcall(finish_batch, batch, "cancelled")
 		_owned_completion_depth = _owned_completion_depth - 1
@@ -3880,6 +3862,7 @@ end
 --- @param owner table Owner returned by prepare_physical_replay().
 function _ordered_input.commit_replay(owner)
 	local batch = owner.batch
+	batch.original_consumed = true
 	batch.status = "queued"
 	_pending_count = _pending_count + 1
 	batch.pending_counted = true
@@ -3905,10 +3888,8 @@ end
 --- Builds an immutable adoption plan before touching the live FIFO. Allocation
 --- and validation happen here so a later commit cannot destroy the only copy of
 --- queued user output and then fail while assembling its return table.
---- @param excluded_collector table|nil Current collector whose paced batch must
----        remain queued until this callback returns.
---- @return table adoption { batches, events, event_groups, remaining_batches }.
-local function prepare_pending_adoption(excluded_collector)
+--- @return table adoption { batches, events, remaining_batches, refused_batches }.
+local function prepare_pending_adoption()
 	local all_batches = {}
 	local seen = {}
 	if _inflight_batch and _inflight_batch.status == "queued" then
@@ -3923,7 +3904,7 @@ local function prepare_pending_adoption(excluded_collector)
 		end
 	end
 	if #all_batches == 0 then
-		return { batches = {}, events = nil, event_groups = {}, remaining_batches = {} }
+		return { batches = {}, events = nil, remaining_batches = {} }
 	end
 	assert(#all_batches == _pending_count,
 		"platform.input.synthetic_input: pending FIFO count cannot be adopted atomically")
@@ -3951,13 +3932,7 @@ local function prepare_pending_adoption(excluded_collector)
 		elseif excluded then
 			remaining_batches[#remaining_batches + 1] = batch
 		else
-			local owner = batch.paced_owner
-			if excluded_collector ~= nil and batch.mode == "paced"
-				and owner and owner.collector == excluded_collector then
-				excluded = true
-			end
-			if not excluded and (batch.mode == "paced" or batch.mode == "physical"
-				or batch.mode == "reserved") then
+			if batch.mode == "paced" or batch.mode == "physical" or batch.mode == "reserved" then
 				-- Paced output may never be flattened into a callback-return table:
 				-- doing so removes its inter-pair render turns. Physical replay must
 				-- remain globally posted so every tap observes it.
@@ -3988,41 +3963,18 @@ local function prepare_pending_adoption(excluded_collector)
 	end
 	batches = admitted_batches
 
-	local event_groups = {}
-	local event_count = 0
-	for index, batch in ipairs(batches) do
-		local group = batch.events
-		if batch.mode == "paced" then
-			local owner = batch.paced_owner
-			assert(owner and owner._marker == PACED_OWNER_MARKER
-				and owner.committed == true and owner.ordinal <= #owner.events,
-				"platform.input.synthetic_input: paced batch has no adoptable suffix")
-			if owner.ordinal > 1 then
-				group = {}
-				for event_index = owner.ordinal, #owner.events do
-					group[#group + 1] = owner.events[event_index]
-				end
-			end
-		end
-		event_groups[index] = group
-		event_count = event_count + #group
-	end
-
 	local events = nil
 	if #batches == 1 then
-		events = event_groups[1]
+		events = batches[1].events
 	elseif #batches > 1 then
 		events = {}
-		for _, group in ipairs(event_groups) do
-			for _, event in ipairs(group) do events[#events + 1] = event end
+		for _, batch in ipairs(batches) do
+			for _, event in ipairs(batch.events) do events[#events + 1] = event end
 		end
-		assert(#events == event_count,
-			"platform.input.synthetic_input: adoption event count changed during preparation")
 	end
 	return {
 		batches = batches,
 		events = events,
-		event_groups = event_groups,
 		remaining_batches = remaining_batches,
 		refused_batches = refused_batches,
 	}
@@ -4059,12 +4011,7 @@ local function commit_pending_adoption(adoption)
 		end
 	end
 
-	for index, batch in ipairs(adoption.batches) do
-		if batch.mode == "paced" then
-			batch.events = adoption.event_groups[index]
-			invalidate_paced_owner(batch.paced_owner, "adopted")
-			batch.paced_owner = nil
-		end
+	for _, batch in ipairs(adoption.batches) do
 		clear_pump_watchdog(batch)
 		discard_active_trigger(batch)
 		if batch.pending_counted then
@@ -4081,10 +4028,9 @@ end
 
 
 --- Detaches every older deferred payload so a later callback cannot overtake it.
---- @param excluded_collector table|nil Current callback's paced owner.
 --- @return table adoption Prepared and committed FIFO payload.
-local function adopt_pending_deferred_batches(excluded_collector)
-	local adoption = prepare_pending_adoption(excluded_collector)
+local function adopt_pending_deferred_batches()
+	local adoption = prepare_pending_adoption()
 	commit_pending_adoption(adoption)
 	return adoption
 end
@@ -4266,7 +4212,7 @@ function M.leave_callback(consume)
 	-- Eligible older FIFO work is returned before this callback's own events. A
 	-- target-mismatched paced batch, the freshly committed paced batch, and every
 	-- later sibling remain queued behind their retained post-return wake
-	local adoption = adopt_pending_deferred_batches(collector)
+	local adoption = adopt_pending_deferred_batches()
 	local adopted = adoption.batches
 	if #adopted > 0 then
 		if #collector.events == 0 then

@@ -149,7 +149,7 @@ helpers.describe("focus worker: the selected length answers a selection request 
 	--- Connects the actual parent watcher to the actual worker bodies.
 	local function watcher_fixture()
 		local Json = require("core.text.engine.json")
-		local worker = require("tests.support.focus_watch_worker_fixture").new()
+		local worker = require("tests.support.platform.focus_watch_worker_fixture").new()
 		local next_message = 1
 		local operation = { started = true }
 		function operation:is_running() return true end

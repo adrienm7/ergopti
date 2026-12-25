@@ -128,6 +128,41 @@ check(
 	).length === 1,
 	'a landmark the walk skipped is refused'
 );
+// NVDA says a landmark and the one that starts inside it in one move.
+const footer = [
+	{ role: 'contentinfo', name: '' },
+	{ role: 'navigation', name: 'Site map' }
+];
+const nested = 'content info landmark, Site map, navigation landmark, list, with 12 items';
+check(sr.landmarkProblems([nested], footer).length === 0, 'two nested landmarks in one phrase');
+check(
+	sr.landmarkProblems([nested], [...footer, footer[1]]).length === 1,
+	'a landmark said once announces one landmark'
+);
+check(
+	sr.landmarkProblems([nested], [footer[1], footer[0]]).length === 1,
+	'nested landmarks keep their order'
+);
+// Orca leaves the role of a region its own heading names to that heading.
+const region = [{ role: 'region', name: 'Settings' }];
+const orcaSays = (phrase, reader = 'orca') => sr.landmarkProblems([phrase], region, reader).length;
+check(orcaSays('leaving region., Settings, heading 2') === 0, 'a region said by its heading');
+check(orcaSays('Settings, heading 2', 'nvda') === 1, 'NVDA always says the region');
+check(orcaSays('Names, heading 2, Settings, button') === 1, 'only its first content names it');
+check(orcaSays('Settings by area, heading 2') === 1, 'a longer name is another one');
+check(orcaSays('main content, panel, Settings, combo box') === 0, 'a region said by its group');
+check(
+	sr.landmarkProblems(
+		['main content, Settings, heading 2, a box'],
+		[{ role: 'main', name: '' }, ...region],
+		'orca'
+	).length === 0,
+	'a region that starts its page is said with it'
+);
+check(
+	sr.headingProblems(['One, heading, level 1, Two, heading, level 2'], headings).length === 1,
+	'a heading move announces one heading'
+);
 assert.throws(() => sr.landmarkMismatch('x', { role: 'article', name: '' }), /No reader words/);
 checks++;
 

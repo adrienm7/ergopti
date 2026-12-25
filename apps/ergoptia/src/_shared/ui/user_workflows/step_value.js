@@ -257,8 +257,80 @@
 		return needed;
 	}
 
+	/**
+	 * Gives the focus to the first control of a step that can take it: a disabled
+	 * button takes none, and the only step of a list has Up and Down disabled.
+	 * Remove is never chosen, or a second press of Enter would undo the addition.
+	 * @param {HTMLElement} node The step's element.
+	 * @param {string} [preferred] Selector of the button to try first.
+	 */
+	function focusStep(node, preferred = '.btn-up') {
+		const target = [
+			node.querySelector(preferred),
+			node.querySelector('.btn-up'),
+			node.querySelector('.btn-down'),
+			node.querySelector('.step-fields').querySelector('input, select, textarea')
+		].find((control) => control && !control.disabled);
+		if (target) target.focus();
+	}
+
+	/**
+	 * @param {object} spec A field declaration of steps.json.
+	 * @param {string} name
+	 * @param {Array<object>} actions The actions of the host.
+	 * @returns {*} A starting value the user then edits.
+	 */
+	function defaultValue(spec, name, actions) {
+		switch (spec.type) {
+			case 'integer':
+				return Math.max(spec.min, name === 'count' ? 1 : spec.min);
+			case 'enum':
+				return spec.values[0];
+			case 'shortcut':
+				return 'ctrl+a';
+			case 'variable':
+				return 'text';
+			case 'action':
+				return actions.length > 0 ? actions[0].id : 'select_all';
+			case 'steps':
+				return [];
+			case 'target':
+				return { type: 'text', text: '' };
+			case 'condition':
+				return { type: 'app_front', app: '' };
+			default:
+				return '';
+		}
+	}
+
+	/**
+	 * Whether the host's answer is still for the step that asked: the step is one
+	 * of the workflow's, at any depth, and still runs the action asked about.
+	 * @param {{step: object, action: string}|null} asking
+	 * @param {{target: string}} result
+	 * @param {{steps: Array<object>}|undefined} workflow The one being edited.
+	 * @returns {boolean}
+	 */
+	function answers(asking, result, workflow) {
+		if (result.target !== asking?.action || asking.step.action !== result.target) return false;
+		let held = false;
+		eachStep(workflow?.steps ?? [], (step) => {
+			held ||= step === asking.step;
+		});
+		return held;
+	}
+
 	/** Drops what was typed for a step whose action changed. */
 	const forget = (step) => drafts.delete(step);
 
-	window.ErgoptiStepValue = { control, missing, adopt, needsApproval, forget };
+	window.ErgoptiStepValue = {
+		control,
+		missing,
+		adopt,
+		needsApproval,
+		answers,
+		forget,
+		focusStep,
+		defaultValue
+	};
 })();

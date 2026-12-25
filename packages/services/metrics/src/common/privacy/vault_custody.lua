@@ -118,7 +118,7 @@ end
 
 --- The folder key another vault's file holds for this device, then its former ones.
 --- @return table|nil keys Array of { id, folder_key }, string|nil reason
-local function keys_of(ports, file, wrapping)
+function M.keys_of(ports, file, wrapping)
 	local key, reason = M.open_line(ports, file, wrapping)
 	if not key then return nil, reason end
 	local keys, former_key = { { file.folder_id, key } }, Wrap.former_key(ports, key)
@@ -143,7 +143,7 @@ function M.keep_former(ports, file, key, copy, wrapping)
 		for _, id in ipairs(copy.former_order) do changed = File.add_former(file, id, copy.former[id]) or changed end
 		return changed
 	end
-	local keys, reason = keys_of(ports, copy, wrapping)
+	local keys, reason = M.keys_of(ports, copy, wrapping)
 	if not keys then return nil, reason end
 	for _, entry in ipairs(keys) do
 		local envelope, seal_reason = Wrap.seal_key(ports, Wrap.former_key(ports, key), entry[2])

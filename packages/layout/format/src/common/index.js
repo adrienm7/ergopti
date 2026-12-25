@@ -82,6 +82,8 @@ function createLayoutSource({ scripts, codec, tables }) {
 		compileKeylayout: (source, options) => compiler.compileKeylayout(source, tables, options),
 		exportMacos: (source, format, icons) => compiler.exportMacos(source, tables, format, icons),
 		compileEmulation: (source, options) => compiler.compileEmulation(source, tables, options),
+		driverOmissions: (source, platform, omitted) =>
+			compiler.driverOmissions(source, tables, platform, omitted),
 		targetKeylayout: (source, platform) => compiler.targetKeylayout(source, tables, platform),
 		target: (source, platform) => targetCompiler.target(source, tables, platform),
 		hostTarget: (source) => targetCompiler.hostTarget(source, tables)

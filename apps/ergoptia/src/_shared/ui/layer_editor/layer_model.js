@@ -46,14 +46,15 @@ var LayerModel = (function () {
 
 	// The layer-file format, as tools/lib/keymap-layers.cjs states it.
 	const CONTROL_CHARACTER = /[\u0000-\u0008\u000A-\u001F\u007F]/;
+	// The s flag: U+2028 and U+2029 end no TOML line, but stop a plain `.`.
 	const TABLE_HEADER =
-		/^\[[ \t]*([A-Za-z0-9_-]+(?:[ \t]*\.[ \t]*[A-Za-z0-9_-]+)*)[ \t]*\][ \t]*(?:#.*)?$/;
-	const KEY_VALUE = /^(?:([A-Za-z0-9_-]+)|"((?:[^"\\]|\\.)*)"|'([^']*)')[ \t]*=[ \t]*(.*)$/;
-	const BASIC_STRING_VALUE = /^"((?:[^"\\]|\\.)*)"[ \t]*(?:#.*)?$/;
-	const LITERAL_STRING_VALUE = /^'([^']*)'[ \t]*(?:#.*)?$/;
-	const BOOLEAN_VALUE = /^(true|false)[ \t]*(?:#.*)?$/;
-	const INTEGER_VALUE = /^([+-]?(?:0|[1-9](?:_?[0-9])*))[ \t]*(?:#.*)?$/;
-	const FLOAT_VALUE = /^([+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)[ \t]*(?:#.*)?$/;
+		/^\[[ \t]*([A-Za-z0-9_-]+(?:[ \t]*\.[ \t]*[A-Za-z0-9_-]+)*)[ \t]*\][ \t]*(?:#.*)?$/s;
+	const KEY_VALUE = /^(?:([A-Za-z0-9_-]+)|"((?:[^"\\]|\\.)*)"|'([^']*)')[ \t]*=[ \t]*(.*)$/s;
+	const BASIC_STRING_VALUE = /^"((?:[^"\\]|\\.)*)"[ \t]*(?:#.*)?$/s;
+	const LITERAL_STRING_VALUE = /^'([^']*)'[ \t]*(?:#.*)?$/s;
+	const BOOLEAN_VALUE = /^(true|false)[ \t]*(?:#.*)?$/s;
+	const INTEGER_VALUE = /^([+-]?(?:0|[1-9](?:_?[0-9])*))[ \t]*(?:#.*)?$/s;
+	const FLOAT_VALUE = /^([+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)[ \t]*(?:#.*)?$/s;
 	const MAX_INTEGER_DIGITS = 15;
 	const MAX_UNICODE_SCALAR = 0x10ffff;
 	const SURROGATE_FIRST = 0xd800;
@@ -164,6 +165,17 @@ var LayerModel = (function () {
 	const SOFT_HYPHEN = /\u00AD/g;
 
 	const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+	/**
+	 * Sets a field of a table read from a file. A plain assignment to a key named
+	 * __proto__ would change the object's prototype and lose the entry.
+	 */
+	const put = (object, key, value) =>
+		Object.defineProperty(object, key, {
+			value,
+			writable: true,
+			enumerable: true,
+			configurable: true
+		});
 	const isTable = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 	// ==============================
@@ -283,7 +295,7 @@ var LayerModel = (function () {
 					} else if (kind === undefined) {
 						kinds.set(path, 'implicit');
 					}
-					if (!hasOwn(node, segments[depth])) node[segments[depth]] = {};
+					if (!hasOwn(node, segments[depth])) put(node, segments[depth], {});
 					node = node[segments[depth]];
 				}
 				current = node;
@@ -312,7 +324,7 @@ var LayerModel = (function () {
 			const path = JSON.stringify(currentPath.concat([key]));
 			if (kinds.has(path)) return { root: null, problem: `${where}: "${key}" is defined twice` };
 			kinds.set(path, 'value');
-			current[key] = value;
+			put(current, key, value);
 		}
 		return { root: rootTable, problem: null };
 	}
@@ -341,12 +353,13 @@ var LayerModel = (function () {
 		for (const layerId of Object.keys(layers)) {
 			const layer = layers[layerId];
 			if (!isTable(layer)) return { doc: empty(), problem: `layers.${layerId} must be a table` };
-			doc.layers[layerId] = {};
+			const sections = {};
 			for (const section of Object.keys(layer)) {
 				if (!isTable(layer[section]))
 					return { doc: empty(), problem: `layers.${layerId}.${section} must be a table` };
-				doc.layers[layerId][section] = Object.assign({}, layer[section]);
+				put(sections, section, { ...layer[section] });
 			}
+			put(doc.layers, layerId, sections);
 		}
 		return { doc, problem: null };
 	}
@@ -443,7 +456,7 @@ var LayerModel = (function () {
 		for (const section of [SECTION_ALL, os]) {
 			const table = layer[section];
 			if (!isTable(table)) continue;
-			for (const code of Object.keys(table)) out[code] = { value: table[code], section };
+			for (const code of Object.keys(table)) put(out, code, { value: table[code], section });
 		}
 		return out;
 	}

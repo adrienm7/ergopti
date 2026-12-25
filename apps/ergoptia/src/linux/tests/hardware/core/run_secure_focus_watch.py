@@ -3,7 +3,7 @@
 
 """Exercise the real resident privacy owner against owned GTK/AT-SPI controls.
 
-Requires Xvfb, a session bus, openbox, xdotool, xprop, LuaJIT/luv and Python GTK3
+Requires Xvfb, a session bus, openbox, xdotool, xprop, xclip, LuaJIT/luv and Python GTK3
 bindings.
 No /dev/uinput or physical keyboard is needed. DUMMY enters the original logical
 input callback seam; no claim of native text injection is made. Exit 2 means an
@@ -31,6 +31,8 @@ import x11_window_manager as WindowManager  # noqa: E402
 
 DRIVER = Path(__file__).resolve().parents[3]
 TITLE = "Ergopti owned secure focus watcher"
+# A text whose bytes and characters differ in number.
+PASTED = "thé 🎉"
 
 
 class Interrupted(Exception):
@@ -112,6 +114,9 @@ def gtk(root):
                 entries[0].grab_focus()
             elif action in ("focus1", "focus2"):
                 entries[int(action[-1])].grab_focus()
+            elif action == "back0":
+                # As a window that gets the focus back: its field selects nothing.
+                entries[0].grab_focus_without_selecting()
             elif action == "silent0":
                 # The role changes and no event leaves the application, as in Chromium.
                 entries[0].get_accessible().freeze_notify()
@@ -137,6 +142,35 @@ def gtk(root):
         server.close()
         with contextlib.suppress(FileNotFoundError):
             (root / "gtk.sock").unlink()
+
+
+def check_pastes(command, focus):
+    """Paste into the real field, which must say when it took the text, by its caret alone."""
+
+    def keys(*names):
+        subprocess.run(["xdotool", "key", "--delay", "0", *names], check=True, timeout=5)
+
+    def paste(case, length, before, taken):
+        subprocess.run(["xclip", "-selection", "clipboard"], input=PASTED.encode(), check=True)
+        assert command(f"announce {length}")["announced"], case
+        keys(*before)
+        receipt = command("taken")
+        assert receipt["taken"] is taken, (case, receipt)
+        return {"case": case, "after_ms": receipt["after_ms"]}
+
+    keys("a", "b", "c", "d")
+    pastes = [
+        paste("after typed keys", len(PASTED), ["ctrl+v"], True),
+        paste(
+            "after Backspaces still on their way", len(PASTED), ["BackSpace"] * 3 + ["ctrl+v"], True
+        ),
+        paste("keys that are no paste", len(PASTED), ["BackSpace", "x"], False),
+    ]
+    # The session's writer takes the focus on GNOME: the caret is asked again.
+    assert focus("focus1")["field"] == 1
+    focus("back0")
+    command("normal")
+    return [*pastes, paste("after the focus came back", len(PASTED), ["ctrl+v"], True)]
 
 
 def session(root):
@@ -308,6 +342,8 @@ def session(root):
             focus("reset")
             command("normal")
             command("reset")
+            pastes = check_pastes(command, focus)
+            command("reset")
             # Deliberately stop pumping the parent longer than the source lease;
             # old queued frames may withhold, but may not kill its healthy child.
             time.sleep(initial["lease_ms"] / 1000 + 0.25)
@@ -350,6 +386,7 @@ def session(root):
                     {
                         "scope": "native GTK/AT-SPI; controlled logical input seam; no evdev claim",
                         "receipts": receipts,
+                        "pastes": pastes,
                         "parent_jit": initial["parent_jit"],
                         "warmup_requests": initial["warmup_requests"],
                         "warmup_latency_ms": initial["warmup_latency_ms"],
@@ -357,6 +394,8 @@ def session(root):
                             name: hashlib.sha256((DRIVER / name).read_bytes()).hexdigest()
                             for name in (
                                 "platform/focus/atspi_focus.lua",
+                                "platform/focus/atspi/paste_watch.lua",
+                                "platform/focus/atspi/watch_transport.lua",
                                 "platform/focus/atspi_focus_watch.lua",
                                 "platform/focus/atspi_focus_watch_worker.lua",
                                 "platform/focus/secure_field_detector.lua",
@@ -472,7 +511,16 @@ def main():
         if os.getenv(name):
             print("ENVIRONMENT: unset " + name + " to load the original modules", file=sys.stderr)
             return 2
-    for name in ("Xvfb", "dbus-run-session", "openbox", "xdotool", "xprop", "luajit", "ps"):
+    for name in (
+        "Xvfb",
+        "dbus-run-session",
+        "openbox",
+        "xdotool",
+        "xprop",
+        "xclip",
+        "luajit",
+        "ps",
+    ):
         if shutil.which(name) is None:
             print("ENVIRONMENT: required executable missing: " + name, file=sys.stderr)
             return 2

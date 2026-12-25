@@ -171,11 +171,13 @@ local function read_bytes(path, offset, count)
 	return bytes, size
 end
 
---- Writes bytes into a file of the private folder.
+--- Writes bytes into a file of the private folder. A small write to a full disk
+--- succeeds and only the close reports it, so both results are required.
 local function write_bytes(path, bytes, mode)
 	local file = assert(io.open(path, mode or "wb"), "cannot write " .. path)
-	file:write(bytes)
-	file:close()
+	local written, write_error = file:write(bytes)
+	local closed, close_error = file:close()
+	assert(written and closed, "cannot write " .. path .. ": " .. tostring(write_error or close_error))
 end
 
 --- a XOR b for two bytes, spelt arithmetically: LuaJIT has no bitwise operators.

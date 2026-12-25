@@ -298,10 +298,7 @@ func (r *recorder) all() string {
 
 func startRelay(t *testing.T, proxy *fakeProxy, auth Authenticator) (*Server, *recorder) {
 	t.Helper()
-	token, err := NewToken()
-	if err != nil {
-		t.Fatal(err)
-	}
+	token := NewToken()
 	events := &recorder{}
 	server := &Server{Upstream: proxy.upstream(t), Auth: auth, Token: token, Timings: testTimings, Log: events.log}
 	if err := server.Listen(); err != nil {
@@ -371,7 +368,7 @@ func TestRelayTunnelsAfterSigningIn(t *testing.T) {
 func TestRelayRefusesClientsWithoutTheRunToken(t *testing.T) {
 	proxy := startFakeProxy(t, "open")
 	server, events := startRelay(t, proxy, fakeAuth{})
-	other, _ := NewToken()
+	other := NewToken()
 	for _, authorization := range []string{"", basic(other), "Basic !!!", "Negotiate " + encode("x"), basic(server.Token[:10])} {
 		status, _, _ := connectThrough(t, server, authorization, http.MethodConnect)
 		if !strings.HasPrefix(status, "407") {
@@ -441,7 +438,7 @@ func TestLoopbackPeerOnly(t *testing.T) {
 
 func TestServerRefusesIncompleteConfiguration(t *testing.T) {
 	proxy := startFakeProxy(t, "open")
-	token, _ := NewToken()
+	token := NewToken()
 	for _, server := range []*Server{
 		{Upstream: proxy.upstream(t), Auth: fakeAuth{}, Token: "short", Timings: testTimings, Log: (&recorder{}).log},
 		{Upstream: proxy.upstream(t), Auth: fakeAuth{}, Token: token, Timings: Timings{Dial: 1, Handshake: 1}, Log: (&recorder{}).log},

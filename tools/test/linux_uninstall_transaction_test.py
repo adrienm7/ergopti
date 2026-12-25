@@ -92,7 +92,7 @@ class UninstallTransactionTests(unittest.TestCase):
         for relative in [
             "uninstall.sh",
             "install/config_home.sh",
-            "install/desktop_entry.sh",
+            "install/startup/desktop_entry.sh",
             "install/messages.sh",
             "install/ownership_schema.sh",
         ]:
@@ -235,7 +235,7 @@ class UninstallTransactionTests(unittest.TestCase):
                 self.manifest,
                 self.installed,
                 self.library / "linux/install/config_home.sh",
-                self.library / "linux/install/desktop_entry.sh",
+                self.library / "linux/install/startup/desktop_entry.sh",
                 self.library / "linux/install/messages.sh",
                 self.library / "linux/install/ownership_schema.sh",
             ]
@@ -347,7 +347,7 @@ class UninstallTransactionTests(unittest.TestCase):
                 "-c",
                 'source "$1"; ergopti_systemd_exec "$2"',
                 "service-owner",
-                str(DRIVER / "install/desktop_entry.sh"),
+                str(DRIVER / "install/startup/desktop_entry.sh"),
                 str(self.wrapper),
             ],
             capture_output=True,

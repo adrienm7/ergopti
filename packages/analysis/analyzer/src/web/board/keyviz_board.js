@@ -4,27 +4,23 @@
  * ==============================================================================
  * MODULE: Lab Keyboards
  * DESCRIPTION:
- * What the Lab's pages give @ergopti/keyviz to draw a keyboard: every board
- * of the Comparer, the Optimiser, the fingering editor, the « Essayer » tab
- * and the layout editor is a keyviz board, so the Lab, the site and the app
- * draw keys one way. keyviz reads a .keylayout into a model of cells per key
- * and layer, on a geometry of key positions; the Lab holds the same facts as
- * library rows (four levels and dead-key tables) on the analysis engine's
- * boards and physical_keys.json, so this module writes that model and that
- * geometry, and the page passes its marks (heat colours, pressed keys) as
- * keyviz key options.
+ * What the Lab's pages give @ergopti/keyviz to draw a keyboard: the Comparer,
+ * Optimiser, fingering editor, « Essayer » tab and layout editor all draw keyviz
+ * boards, one way on the site and in the app. keyviz reads a model of cells per
+ * key and layer on a geometry of key positions; the Lab holds those facts as
+ * library rows (four levels, dead-key tables) on the engine's boards and
+ * physical_keys.json, so this module writes model and geometry, and the page
+ * passes its marks (heat colours, pressed keys) as keyviz key options.
  *
  * FEATURES & RATIONALE:
  * 1. Levels map to keyviz layers one to one: base, Shift, AltGr (option),
  *    Shift+AltGr (shift_option); a dead key's terminator is its rule for Space.
- * 2. A geometry from the engine's board (key centres, rows, widths) or from
- *    the editor's key places, each key at its own place; a code keyviz does
- *    not know (the ErgoDox's extra keys) is drawn by its id and shows the
- *    cells of that id (remap), so every key the Lab measures is drawn.
- * 3. The heat scale of theme.css (--theme-chart-heat-1 to 5) read at a share
- *    as two stops and a mix, so a key's colour is the scale's own at that
- *    point, its ink the heat ink at 7:1 (test-heat-scale.cjs).
- * 4. The words of the boards from the shared catalogue's keyviz.* keys.
+ * 2. A geometry from the engine's board (key centres, rows, widths) or the
+ *    editor's key places; a code keyviz does not know (the ErgoDox's extra
+ *    keys) is drawn by its id with that id's cells (remap): every key is drawn.
+ * 3. The heat scale of theme.css (--theme-chart-heat-1 to 5) at a share is two
+ *    stops and a mix, its ink the heat ink at 7:1 (test-heat-scale.cjs).
+ * 4. The boards' words are the shared catalogue's keyviz.* keys.
  * 5. Fail fast: an undeclared dead key, an empty board or a share outside
  *    0 to 1 throws; keyviz refuses an invalid geometry.
  * ==============================================================================
@@ -383,7 +379,11 @@ var LAYOUT_KEYVIZ = (function () {
 	function draw(container, config) {
 		const current = drawn.get(container);
 		if (current && container.contains(current.controller.element)) {
+			// An opened dead key may be missing from the new layout.
+			const { layerStateAvailable: has, INITIAL_LAYER_STATE: closed } = keyviz();
+			const held = current.controller.layerState();
 			current.controller.update({
+				...(has(config.model, held, config.overlays) || { layerState: closed }),
 				...config,
 				options: {
 					remap: undefined,
@@ -419,7 +419,7 @@ var LAYOUT_KEYVIZ = (function () {
 		const current = drawn.get(container);
 		if (!current) throw new Error('layout keyboards: mark on a container draw() never filled');
 		const ids = new Set(current.controller.view().keys.map((key) => key.id));
-		const keys = { ...(current.config.options.keys || {}) };
+		const keys = { ...(current.config.options?.keys || {}) };
 		for (const [code, extra] of Object.entries(marks || {})) {
 			if (!ids.has(code)) continue;
 			const base = keys[code] || {};

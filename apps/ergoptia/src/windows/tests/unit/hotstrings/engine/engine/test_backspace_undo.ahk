@@ -79,6 +79,37 @@ _BSU_BackspaceRestoresTheTrigger() {
 Test("hotstrings: an immediate Backspace restores the trigger and its Space (backspace-undo)",
 	_BSU_BackspaceRestoresTheTrigger)
 
+; « abde » completes over « S » that « ab » wrote, and over « T » that « xSd » made of
+; it: one Backspace gives back every letter typed, not what they had shown.
+_BSU_ALongerOneGivesTheLettersBack() {
+	global HSE_Undoable, HSE_Buffer, _PrefixFocusedControlToken
+	for Typing in [["wabde", "w"], ["wxabde", "wx"]] {
+		try {
+			ResetHotstringRecorders()
+			SimulateRegularApp()
+			HSE_TestReset()
+			_PrefixFocusedControlToken := 1
+			CreateHotstring("*?C", "ab", "S")
+			CreateHotstring("*?C", "xSd", "T")
+			CreateHotstring("*?C", "abde", "L")
+			HSE_FeedReset(true)
+			for Char in StrSplit(Typing[1])
+				if IsObject(Match := HSE_FeedChar(Char, true))
+					AssertTrue(HSE_DispatchMatch(Match, HSE_LastEndChar), "control: " . Match.Trigger . " fires")
+			AssertEqual(Typing[2] . "L", HSE_Buffer, "the longer one took the shorter one's text back")
+			Undo := HSE_Undoable
+			AssertTrue(IsObject(Undo), "it keeps its undo")
+			HSE_Undoable := ""
+			AssertTrue(HSE_UndoExpansion(Undo, 1), "the immediate Backspace undoes it")
+			AssertEqual(Typing[1], HSE_Buffer, "the buffer reads the letters typed")
+			AssertEqual(Typing[2] == "wx" ? "{BackSpace 1}{Text}xabde" : "{Text}abde",
+				RegExReplace(_BSU_LastBurst(), "^\{BackSpace 0\}"), "and so does the line")
+		} finally HSE_TestReset()
+	}
+}
+Test("hotstrings: the Backspace undo of a longer hotstring gives the letters typed back (undo-longer)",
+	_BSU_ALongerOneGivesTheLettersBack)
+
 ; Fires « pce » + Space into a host whose focused control has ControlClass,
 ; then restores it, and returns the burst.
 _BSU_UndoBurstIn(Replacement, ControlClass) {

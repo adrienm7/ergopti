@@ -19,6 +19,7 @@ const {
 	checkFrenchPage,
 	checkTranslation
 } = require('./learn-translation-check.cjs');
+const { MAX_WORDS, longSentences } = require('../../lib/sentences.cjs');
 
 // =================================
 // ======= 1/ Limits of a page =======
@@ -147,6 +148,8 @@ function textProblems(data, { type }) {
 		if (/[*_`[\]]|\]\(/.test(data.summary)) problems.push('summary holds Markdown');
 		if (type === 'term' && !/\.$/.test(data.summary.trim()))
 			problems.push('a term summary is a sentence ending with a period');
+		for (const { words, start } of longSentences(data.summary))
+			problems.push(`summary: a sentence of ${words} words, over ${MAX_WORDS}: « ${start}… »`);
 	}
 	return problems.concat(
 		lengthProblems(data, 'description', DESCRIPTION_MIN, DESCRIPTION_MAX),

@@ -295,7 +295,7 @@ _KLE_BaseCriterion(Sc, Shift, ForegroundFn := 0, *) {
 	; recording field's (platform/input/recording_field.ahk).
 	if GameChatMode_InGameMode() || RecordingFieldHeld()
 		return false
-	if KLE_State != KEYLAYOUT_NEUTRAL_STATE
+	if KLE_State !== KEYLAYOUT_NEUTRAL_STATE
 		return true
 	; A row switched off is the OS layout's (LayoutRowIsEmulated).
 	return KeylayoutEmulation_LayerIsActive(ConfigLeaf.ERGOPTI_BASE) && LayoutRowIsEmulated(Sc)
@@ -489,7 +489,7 @@ _KLE_BuildCompositions(Model, Reached) {
 				Result[State] := Map()
 			if Result[State].Has(Text) {
 				Previous := Result[State][Text]
-				if Previous["Output"] != Step["Output"] || Previous["Next"] != Step["Next"]
+				if Previous["Output"] !== Step["Output"] || Previous["Next"] !== Step["Next"]
 					throw ValueError("The layout has ambiguous native character composition.", -1, State . ": " . Text)
 			}
 			Result[State][Text] := Step
@@ -629,7 +629,8 @@ KeylayoutEmulation_ComposeNative(Native) {
  * typing an accented letter (or ★) unshifted sends the letter the user picked
  * for it on any layout; with none picked, a layout of the Ergopti family
  * sends the letter it defines (AccentedShortcutLayoutLetter, as the built-in
- * base) and any other its Command level.
+ * base) and any other its Command level. The shortcuts of another layout
+ * (ShortcutLayout_Cells) replace all of these but the picked letter.
  * @param {string} Sc - AHK scan code.
  * @param {string} Mods - The chord's AutoHotkey modifier prefix ("^", "!+", "#"...);
  *   its first character names the modifier. Win (the Command level) by default.
@@ -641,6 +642,7 @@ KeylayoutEmulation_ShortcutChar(Sc, Mods := "#") {
 	if !IsObject(KLE_Model) || !KLE_KeyCodes.Has(Sc)
 		return ""
 	global KLE_Ergopti, ACCENTED_SHORTCUT_LETTERS
+	Cells := ShortcutLayout_Cells()
 	Base := Keylayout_Resolve(KLE_Model, KLE_LevelIndex[_KLE_ComboKey(false, false, false)], KLE_KeyCodes[Sc])
 	if Base["Kind"] == "text"
 		for Id, Letter in ACCENTED_SHORTCUT_LETTERS
@@ -648,15 +650,36 @@ KeylayoutEmulation_ShortcutChar(Sc, Mods := "#") {
 				Picked := AccentedShortcutTargetLetter(Id)
 				if Picked != ""
 					return Picked
-				if KLE_Ergopti
+				if KLE_Ergopti && !(Cells && Cells.Has(Sc))
 					return AccentedShortcutLayoutLetter(Id)
 			}
+	; The shortcuts of another layout ([layout] shortcut_layout).
+	if Cells && Cells.Has(Sc)
+		return Cells[Sc]
 	Level := Map("^", "ctrl", "!", "alt").Get(SubStr(LTrim(Mods, "<"), 1, 1), "win")
 	Resolved := Keylayout_Resolve(KLE_Model, KLE_LevelIndex[Level], KLE_KeyCodes[Sc])
 	if (Resolved["Kind"] != "text")
 		return ""
 	Text := Resolved["Text"]
 	return (StrLen(Text) == 1) ? Text : ""
+}
+
+/**
+ * The key that types an accented shortcut's letter unshifted on the emulated layout.
+ * @param {String} Id - Feature id of ACCENTED_SHORTCUT_LETTERS.
+ * @returns {String} "SCxxx", or "" when the layout types it on no key.
+ */
+KeylayoutEmulation_AccentedScan(Id) {
+	global KLE_Model, KLE_KeyCodes, KLE_LevelIndex, ACCENTED_SHORTCUT_LETTERS
+	if !IsObject(KLE_Model)
+		return ""
+	Level := KLE_LevelIndex[_KLE_ComboKey(false, false, false)]
+	for Sc, Code in KLE_KeyCodes {
+		Base := Keylayout_Resolve(KLE_Model, Level, Code)
+		if Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]
+			return Sc
+	}
+	return ""
 }
 
 KeylayoutEmulation_ResetDeadKey(*) {

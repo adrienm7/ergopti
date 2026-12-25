@@ -1,0 +1,143 @@
+{
+	"title": "Colemak vs Colemak-DH: do D and H matter?",
+	"description": "Our score cannot tell Colemak from Colemak-DH. What moves, what the index gains in English, what is lost, and which keyboards the change was made for.",
+	"heading": "Colemak or Colemak‑DH: do D and H matter?",
+	"lead": "The same layout but for six letters. Colemak‑DH spares the index in English; Colemak is easier to install and keeps every shortcut.",
+	"choose": {
+		"title": "A small difference.",
+		"lead": "Our score sees none, on any text: comfort and practical matters decide.",
+		"items": {
+			"colemak": [
+				"To use it without installing anything on a recent Windows.",
+				"To keep Ctrl+V on its QWERTY key.",
+				"On a regular keyboard, when the reach for D and H does not bother."
+			],
+			"colemak-dh": [
+				"For English on a split or column keyboard, where the index curls down easily.",
+				"For fewer sideways reaches in English: {en.lsb.colemak-dh} of pairs, against {en.lsb.colemak}.",
+				"When typing HE on Colemak feels like a twist of the hand."
+			]
+		}
+	},
+	"facts": {
+		"kept": {
+			"colemak": "{kept.qwerty.colemak} of {kept.letters}",
+			"colemak-dh": "{kept.qwerty.colemak-dh} of {kept.letters}"
+		},
+		"shortcuts": {
+			"colemak": "Yes",
+			"colemak-dh": "Yes, but V moves"
+		},
+		"windows": {
+			"colemak": "Yes, recent Windows 11",
+			"colemak-dh": "No"
+		},
+		"linux": {
+			"colemak": "Yes",
+			"colemak-dh": "Yes"
+		},
+		"columns": {
+			"colemak": "No",
+			"colemak-dh": "Yes"
+		},
+		"year": {
+			"colemak": "{quoted.colemak_year}",
+			"colemak-dh": "{quoted.dh_year}"
+		}
+	},
+	"uses": {
+		"title": "What the move changes.",
+		"lead": "D, H, G, B, V and M trade places, and no letter changes finger.",
+		"items": {
+			"english": {
+				"verdict": "Colemak‑DH, for the index",
+				"text": "Reaches toward the middle of the keyboard fall by {fewer.en.lsb.colemak-dh}. The price: D and H leave the home row, which takes {en.home_row.colemak-dh} of the keys instead of {en.home_row.colemak}. Whether a curl down beats a step sideways is a matter of hands, and our score does not settle it."
+			},
+			"french": {
+				"verdict": "Colemak, slightly",
+				"text": "French reverses the result: M, now in the middle, often stands next to E, as in “même”, while H is rare. Sideways reaches go from {fr.lsb.colemak} to {fr.lsb.colemak-dh} of pairs. Both layouts still lack the accents."
+			},
+			"keyboards": {
+				"verdict": "It depends on the shape",
+				"text": "The change was drawn for column keyboards, where the key below the index is close. On a regular slanted keyboard, its authors advise shifting the bottom-left keys by one, the Angle Mod. We measured the plain version on a regular ISO keyboard, so the gain for those boards may differ."
+			},
+			"learning": {
+				"verdict": "Colemak, from QWERTY",
+				"text": "Colemak‑DH leaves {kept.qwerty.colemak-dh} letters on their QWERTY key, against {kept.qwerty.colemak}. For someone who already types Colemak, only six letters move, each under the same finger: far less than a new layout."
+			},
+			"systems": {
+				"verdict": "Colemak",
+				"text": "Microsoft lists Colemak among the layouts of Windows, not Colemak‑DH. Linux includes both, with DH versions for several keyboard shapes. The project also offers files for Windows, macOS and keyboard firmware."
+			}
+		}
+	},
+	"sides": {
+		"title": "What each gains and gives up.",
+		"lead": "English Wikipedia, on a regular keyboard.",
+		"items": {
+			"colemak": {
+				"strong": [
+					"More typing without leaving the home row.",
+					"Older, better known, and present in more systems.",
+					"All four editing shortcuts stay side by side."
+				],
+				"weak": [
+					"H, in every “the”, asks the index to step sideways.",
+					"Its center columns took {quoted.center_colemak}% of the keys in the count of the DH project."
+				]
+			},
+			"colemak-dh": {
+				"strong": [
+					"The center columns drop to {quoted.center_dh}% in that same count.",
+					"Exactly as few pairs on one finger as Colemak: {en.sfb.colemak-dh}.",
+					"Versions for regular, slanted and column keyboards."
+				],
+				"weak": [
+					"Several versions exist, and the advice changed twice before settling.",
+					"Paste is no longer next to copy.",
+					"The model that favors it was written by its own author, who says so openly."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Ties everywhere.",
+		"lead": "Equal scores do not mean equal hands: the score adds up gains and losses that cancel out here."
+	},
+	"boards": {
+		"title": "Six letters apart.",
+		"lead": "Of {kept.letters} letters, {kept.each_other} have a frame: the same key on both.",
+		"note": "Look at the index columns. Colemak has D and H between the hands; Colemak‑DH has G and M there, with D and H one row lower."
+	},
+	"story": {
+		"title": "One bigram, four years of debate.",
+		"text": [
+			"In {quoted.workman_year}, OJ Bucao wrote that typing HE on Colemak twisted the wrist, and designed Workman to avoid it. Colemak’s author replied that a wrist that twists is typing the wrong way.",
+			"In {quoted.dh_year}, a forum member named SteveP proposed a smaller cure: keep Colemak and move two letters. The M and K keys then traded places in {quoted.dhk_year} and came back in {quoted.dhm_year}, which is why older guides show another drawing."
+		]
+	},
+	"questions": {
+		"title": "Common doubts.",
+		"items": [
+			{
+				"question": "Is Colemak‑DH better than Colemak?",
+				"answer": "For the index in English, yes by our count. Colemak keeps more typing on the home row, and the rest of our measures are the same or nearly so."
+			},
+			{
+				"question": "Should a Colemak typist switch?",
+				"answer": "Only if the reach for D and H is a nuisance. Six letters take some days to relearn, for a gain that our overall score does not see."
+			},
+			{
+				"question": "What is the Angle Mod?",
+				"answer": "A shift of the bottom-left letters by one key, so that the left wrist stays straight on a regular keyboard. It goes with Colemak‑DH but is a separate choice."
+			},
+			{
+				"question": "Why do several DH drawings exist?",
+				"answer": "The place of M and K changed over the years, and each keyboard shape has its version. The current advice is M on the home row, for all shapes."
+			}
+		]
+	},
+	"sources": {
+		"title": "Read for this page."
+	}
+}

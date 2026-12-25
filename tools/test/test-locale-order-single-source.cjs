@@ -15,7 +15,7 @@
  *     locales behind, so both columns are generated now.
  *   - The Windows locale table (windows/_generated/locale_table.ahk) is emitted in
  *     that order.
- *   - The site loader (routes/ergoptia/site-data.server.js) and the Linux
+ *   - The presentation film (driver-facts.mjs) and the Linux
  *     driver (linux/core/i18n/engine/i18n.lua) read locale_order.json at runtime rather
  *     than sorting on their own.
  *
@@ -29,6 +29,7 @@
 'use strict';
 const fs = require('fs');
 const p = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = p.resolve(__dirname, '..', '..');
 const SHARED = p.join(ROOT, 'apps/ergoptia/src/_shared');
@@ -94,11 +95,11 @@ if (order.length > 0) {
 	}
 }
 
-// ── 5. Site + Linux read the shared file (do not roll their own order) ───────
-const site = read('apps/site/src/web/routes/ergoptia/site-data.server.js');
-if (!/locale_order\.json/.test(site)) {
+// ── 5. The film + Linux read the shared file (do not roll their own order) ───────
+const film = read(repoPaths.abs('video', 'src', 'common', 'scripts', 'driver-facts.mjs'));
+if (!/locale_order\.json/.test(film)) {
 	errors.push(
-		'site-data.server.js does not read locale_order.json — it must single-source the order.'
+		'driver-facts.mjs does not read locale_order.json — it must single-source the order.'
 	);
 }
 const linux = read('apps/ergoptia/src/linux/core/i18n/engine/i18n.lua');
@@ -107,6 +108,23 @@ if (!/locale_order\.json/.test(linux)) {
 		'linux/core/i18n/engine/i18n.lua does not read locale_order.json — it must single-source the order.'
 	);
 }
+
+// ── 6. No generator or build tool counts the locales with a literal ──────────
+// Three refused to run once a language was added (« expected 21 locales, found
+// 22 »): a count comes from locale-set.cjs.
+const TYPED_COUNT = /\b(?:length|size)\s*[!=]==?\s*21\b/;
+if (!TYPED_COUNT.test('codes.length !== 21')) errors.push('the typed-count check matches nothing.');
+let toolsRead = 0;
+for (const folder of ['tools.lib', 'tools.build', 'tools.codegen']) {
+	const dir = repoPaths.abs(folder);
+	for (const name of fs.readdirSync(dir)) {
+		if (!/\.(?:cjs|js|mjs)$/.test(name)) continue;
+		toolsRead++;
+		if (TYPED_COUNT.test(read(p.join(dir, name))))
+			errors.push(`${name} types the number of locales; read locale-set.cjs.`);
+	}
+}
+if (toolsRead < 100) errors.push(`only ${toolsRead} generator and build tools were read.`);
 
 // ── Report ───────────────────────────────────────────────────────────────────
 if (errors.length) {

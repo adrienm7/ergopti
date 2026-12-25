@@ -52,7 +52,7 @@ local _capturing = false
 --- @return number|nil window_number Number the native call asked for, or nil.
 --- @return any direct Result of a call that never asked hs.window.
 local function read_window_number(resolve)
-	if _capturing then error("own_window: re-entrant window number read", 2) end
+	if _capturing then error("own_window: re-entrant window number read", 0) end
 	local native = rawget(_G, "hs")
 	local window_module = type(native) == "table" and native.window or nil
 	if type(window_module) ~= "table" then return nil, resolve() end
@@ -69,7 +69,7 @@ local function read_window_number(resolve)
 	if not ok then error(result, 0) end
 	if not asked then return nil, result end
 	if type(number) ~= "number" then
-		error("own_window: hswindow() passed a non-numeric window number", 2)
+		error("own_window: hswindow() passed a non-numeric window number", 0)
 	end
 	return number, nil
 end

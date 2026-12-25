@@ -881,7 +881,10 @@ class _Converter:
                             self.result.unheld_states.append(state)
                         continue
                     for prefix in list(sequences[state]):
-                        if longest is not None and len(prefix) >= longest[next_state]:
+                        # A state only an action no key uses enters has no measured
+                        # length; it gains no sequence below either.
+                        limit = None if longest is None else longest.get(next_state)
+                        if limit is not None and len(prefix) >= limit:
                             continue
                         for keysym in self._keysyms_typing_action(action_id):
                             candidate = prefix + [keysym]
@@ -897,7 +900,7 @@ class _Converter:
         text = re.sub(r'xkb_symbols\s+"[^"]+"', 'xkb_symbols "%s"' % layout_id, template)
         text = re.sub(
             r'name\[Group1\]\s*=\s*"[^"]+";',
-            lambda _match: 'name[Group1] = "%s";' % display_name,
+            lambda _match: 'name[Group1] = "%s";' % _xkb_string(display_name),
             text,
         )
         # Optional keys the template has no line for, written after its level3 include.
@@ -1076,6 +1079,11 @@ def compose_string(text: str) -> str:
     """
     escaped = text.replace("\\", "\\\\").replace('"', '\\"')
     return '"%s"' % escaped
+
+
+def _xkb_string(text: str) -> str:
+    """The body of an XKB quoted string holding ``text``."""
+    return text.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def convert(

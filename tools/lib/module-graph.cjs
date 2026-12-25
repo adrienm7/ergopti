@@ -154,7 +154,7 @@ function findCycles(graph) {
 		} while (member !== name);
 		if (component.length > 1) cycles.push(component.sort());
 	};
-	for (const n of graph.nodes) if (!index.has(n.name)) visit(n.name);
+	for (const n of graph.nodes) visit(n.name);
 	return cycles.sort((a, b) => a[0].localeCompare(b[0]));
 }
 

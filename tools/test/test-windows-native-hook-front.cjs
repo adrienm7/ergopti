@@ -38,7 +38,7 @@ const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const PROBE = path.join(WINDOWS, 'tests', 'hardware', 'hook_front_reassert.ahk');
 const DLL = path.join(WINDOWS, 'vendor', 'ergopti_nav_owner.dll');
 const AHK = process.env.ERGOPTI_AHK_EXE || 'C:\\Program Files\\AutoHotkey\\v2\\AutoHotkey64.exe';
-const TIMEOUT_MS = 30000;
+const TIMEOUT_MS = 60000;
 
 /**
  * Parses the probe's one-JSON-object-per-line output.

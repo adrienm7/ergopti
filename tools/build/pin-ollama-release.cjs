@@ -291,6 +291,8 @@ async function measureArchive(file, name = path.basename(file)) {
 		return { sha256: hash.digest('hex'), bytes, unpacked_bytes: zipUnpackedBytes(file) };
 	}
 	const counter = new TarCounter();
+	// Named before the file is opened: an unknown format must leave no stream open
+	const decompressor = tarDecompressor(name);
 	await pipeline(
 		fs.createReadStream(file),
 		async function* tap(source) {
@@ -300,7 +302,7 @@ async function measureArchive(file, name = path.basename(file)) {
 				yield chunk;
 			}
 		},
-		tarDecompressor(name),
+		decompressor,
 		async (tar) => {
 			for await (const chunk of tar) counter.push(chunk);
 		}

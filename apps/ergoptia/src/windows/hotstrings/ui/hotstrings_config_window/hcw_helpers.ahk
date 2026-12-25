@@ -333,7 +333,7 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 	InMetaSecBlock := ""
 	SectionsOrderRaw := ""
 	FileContent := ReadFn.Call(Path)
-	loop parse, FileContent, "`n", "`r" {
+	loop parse, FileContent, "`n`r" {
 		Line := Trim(A_LoopField, " `t")
 		if (Line == "" or SubStr(Line, 1, 1) == "#") {
 			continue

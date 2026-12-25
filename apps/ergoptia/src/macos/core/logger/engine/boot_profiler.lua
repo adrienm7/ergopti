@@ -34,11 +34,6 @@
 ---    Linux; a second call is a programming error and raises. begin() used to
 ---    restart the clock and drop every closed stage, and a second complete()
 ---    judged and logged the boot again (BPF-04).
---- 8. The User's Time Is Not Boot Time: pause_for_user() and resume_after_user()
----    bracket a wait for the user (the Accessibility grant). The wait is logged
----    on its own and left out of every stage, total and the budget verdict: a
----    boot that waited 220 s for the grant was reported « Over budget: boot took
----    221745 ms », which hid the real boot cost (field report 2026-12-18).
 --- ==============================================================================
 
 local M = {}
@@ -80,12 +75,6 @@ local _last_completed = nil
 local _complete       = false
 -- True once begin() ran: the single boot owner (see M._reset_for_test()).
 local _begun          = false
-
--- Monotonic start of the running wait for the user, nil while none runs, and
--- the milliseconds every finished wait took.
-local _user_wait_ns   = nil
-local _user_wait_ms   = 0
-local _user_wait_name = nil
 
 -- Monotonic nanoseconds → milliseconds. The AHK driver works directly in ticks
 -- (A_TickCount is already ms); Hammerspoon's clock is in nanoseconds, so every
@@ -188,7 +177,7 @@ end
 function M.sub(label)
 	if _open_stage == nil then return nil end
 	local now = now_ns()
-	local elapsed_ms = (now - (_sub_last_ns or _stage_start_ns or now)) / NS_PER_MS
+	local elapsed_ms = (now - _sub_last_ns) / NS_PER_MS
 	_sub_last_ns = now
 	PhaseStats.add("boot_sub." .. tostring(label), elapsed_ms * NS_PER_MS)
 	if elapsed_ms >= SUB_STAGE_INFO_MS then
@@ -208,7 +197,6 @@ function M.begin()
 	_last_ns  = _start_ns
 	_start_cpu_ms = _cpu_ms()
 	_last_cpu_ms  = _start_cpu_ms
-	_stage_cpu_ms = nil
 	_open_stage, _stage_start_ns, _last_completed, _complete = nil, nil, nil, false
 	_boot_complete_ms, _boot_cpu_ms, _stage_durations = nil, nil, {}
 	pcall(Logger.info, LOG, "Boot timing started.")
@@ -229,58 +217,6 @@ function M.stage(stage_name)
 	_sub_last_ns = _stage_start_ns
 	pcall(Logger.start, LOG, "Boot stage started: %s.", name)
 	pcall(BootJournal.append, "START", "Boot stage started: " .. name .. ".")
-end
-
---- Opens a stage unless the boot is already inside that exact stage. A boot
---- that pauses inside a stage and runs again when it resumes (the Accessibility
---- wait) keeps one stage whose duration includes the pause; any other stage
---- still open is reported as by M.stage().
---- @param stage_name string Human-readable stage label, closed by M.mark().
-function M.stage_once(stage_name)
-	local name = tostring(stage_name)
-	if _open_stage == name then
-		pcall(Logger.debug, LOG, "Boot stage '%s' resumed.", name)
-		return
-	end
-	M.stage(name)
-end
-
---- Stops the boot clock while the boot waits for the user. Every clock the
---- profiler keeps resumes later as if the wait had not happened.
---- @param reason string Closed label of what the user is asked for.
-function M.pause_for_user(reason)
-	if _user_wait_ns ~= nil then
-		error("boot_profiler.pause_for_user() called while '" .. tostring(_user_wait_name) .. "' waits.", 2)
-	end
-	_user_wait_ns, _user_wait_name = now_ns(), tostring(reason)
-	pcall(Logger.info, LOG, "Boot timing paused while waiting for the user: %s.", _user_wait_name)
-	pcall(BootJournal.append, "INFO", "Boot timing paused while waiting for the user: " .. _user_wait_name .. ".")
-end
-
---- Restarts the boot clock after a wait for the user, shifting every origin by
---- the wait so no stage, total or budget verdict counts it.
---- @return number waited_ms Milliseconds the user took.
-function M.resume_after_user()
-	if _user_wait_ns == nil then error("boot_profiler.resume_after_user() called with no wait running.", 2) end
-	local waited = now_ns() - _user_wait_ns
-	_user_wait_ns = nil
-	if _start_ns then _start_ns = _start_ns + waited end
-	if _last_ns then _last_ns = _last_ns + waited end
-	if _stage_start_ns then _stage_start_ns = _stage_start_ns + waited end
-	if _sub_last_ns then _sub_last_ns = _sub_last_ns + waited end
-	local waited_ms = waited / NS_PER_MS
-	_user_wait_ms = _user_wait_ms + waited_ms
-	pcall(Logger.info, LOG, "Boot timing resumed: the user took %.0f ms (%s), left out of the boot time.",
-		waited_ms, tostring(_user_wait_name))
-	pcall(BootJournal.append, "INFO", string.format("Boot timing resumed after %.0f ms waiting for the user.",
-		waited_ms))
-	return waited_ms
-end
-
---- Milliseconds the boot spent waiting for the user, left out of its time.
---- @return number
-function M.user_wait_ms()
-	return _user_wait_ms
 end
 
 --- Names the stage a fatal abort interrupted.
@@ -414,7 +350,6 @@ function M._reset_for_test()
 	_start_cpu_ms, _last_cpu_ms, _stage_cpu_ms = nil, nil, nil
 	_open_stage, _stage_start_ns, _last_completed, _sub_last_ns = nil, nil, nil, nil
 	_boot_complete_ms, _boot_cpu_ms, _stage_durations, _loaded_modules = nil, nil, {}, {}
-	_user_wait_ns, _user_wait_ms, _user_wait_name = nil, 0, nil
 end
 
 --- Returns the milliseconds elapsed since M.begin() without emitting a log.

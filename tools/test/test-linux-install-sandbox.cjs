@@ -43,6 +43,8 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+// The command and its systemd unit bear the application's name.
+const COMMAND = require('../lib/products.cjs').name('app', 'slug');
 const { fillCatalogue } = require('../lib/products.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
@@ -57,6 +59,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { openShare } = require('./lib/check-shares.cjs');
+const { upgradesFormerNames } = require('./lib/linux-former-names-upgrade.cjs');
+const { bashPath, stub } = require('./lib/linux-install-sandbox-tools.cjs');
 const { checkoutWithPythonCaches, installedPayload } = require('./lib/python-cache-checkout.cjs');
 const { isLocalWindowsHost, reportNotExecuted } = require('./lib/host-capabilities.cjs');
 // The application's XDG folder, which install.sh seeds under the config root.
@@ -76,20 +80,6 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // Each case installs a whole tree, so the suite's workers share them.
 const { run: sandboxCase, conclude } = openShare(__filename, process.argv[2]);
 const INSTALLER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux', 'install.sh');
-
-function bashPath(value) {
-	if (process.platform !== 'win32') return value;
-	return value
-		.replaceAll('\\', '/')
-		.replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowerCase()}`);
-}
-
-/** Writes an executable stub. */
-function stub(dir, name, body) {
-	const file = path.join(dir, name);
-	fs.writeFileSync(file, `#!/usr/bin/env bash\n${body}\n`, 'utf8');
-	fs.chmodSync(file, 0o755);
-}
 
 /**
  * Runs install.sh in a fresh sandbox.
@@ -134,13 +124,13 @@ function runInstaller(scenario) {
 	stub(
 		stubs,
 		'systemctl',
-		`${log}\n[ "$2" = is-enabled ] && [ "${scenario.systemdEnabled ? 1 : 0}" = 1 ] && exit 0\n[ "$2" = show ] && { ${scenario.refuseShow ? 'exit 1;' : `printf 'FragmentPath=%s\\nDropInPaths=\\n' "\${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/ergopti-hotstrings.service"; exit 0;`} }\n[ "$4" = list-unit-files ] && { echo 'ergopti-hotstrings.service ${scenario.systemdEnabled ? 'enabled' : 'disabled'} enabled'; exit 0; }\n[ "$2 $3" = '--no-reload disable' ] && exit 0\n` +
+		`${log}\n[ "$2" = is-enabled ] && [ "${scenario.systemdEnabled ? 1 : 0}" = 1 ] && exit 0\n[ "$2" = show ] && { ${scenario.refuseShow ? 'exit 1;' : `printf 'FragmentPath=%s\\nDropInPaths=\\n' "\${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/${COMMAND}.service"; exit 0;`} }\n[ "$4" = list-unit-files ] && { echo '${COMMAND}.service ${scenario.systemdEnabled ? 'enabled' : 'disabled'} enabled'; exit 0; }\n[ "$2 $3" = '--no-reload disable' ] && exit 0\n` +
 			// scenario.userBus: a reachable user bus; scenario.graphicalTarget: a
 			// session that starts graphical-session.target (GNOME, Plasma).
 			(scenario.userBus
 				? '[ "$2" = show-environment ] && exit 0\n' +
 					`[ "$2" = is-active ] && [ "$4" = graphical-session.target ] && exit ${scenario.graphicalTarget ? 0 : 3}\n` +
-					'case "$2" in daemon-reload|enable|disable|restart) exit 0 ;; esac\n'
+					'case "$2" in daemon-reload|enable|disable|restart|stop) exit 0 ;; esac\n'
 				: '') +
 			'exit 1'
 	);
@@ -150,10 +140,10 @@ function runInstaller(scenario) {
 		scenario.refuseAutostartPublish
 	) {
 		const destination = scenario.refuseUnitPublish
-			? '*/ergopti-hotstrings.service'
+			? `*/${COMMAND}.service`
 			: scenario.refuseLauncherPublish
-				? '*/bin/ergopti-hotstrings'
-				: '*/ergopti-hotstrings.desktop';
+				? `*/bin/${COMMAND}`
+				: `*/${COMMAND}-standalone.desktop`;
 		stub(
 			stubs,
 			'mv',
@@ -303,8 +293,11 @@ function verifyOwnership(run, contents, prefix = path.join(run.home, '.local'), 
 	const rows = manifest.endsWith('\n') ? manifest.slice(0, -1).split('\n') : manifest.split('\n');
 	const external = {
 		'@wrapper': path.join(prefix, 'bin/ergopti-hotstrings'),
+		// Only where an installation of 1.2.x left its unit.
 		'@unit': path.join(run.configRoot, 'systemd/user/ergopti-hotstrings.service'),
-		'@autostart': path.join(run.configRoot, 'autostart/ergopti-hotstrings.desktop')
+		'@command': path.join(prefix, `bin/${COMMAND}`),
+		'@service': path.join(run.configRoot, `systemd/user/${COMMAND}.service`),
+		'@login': path.join(run.configRoot, `autostart/${COMMAND}-standalone.desktop`)
 	};
 	const observed = new Set();
 	for (const row of rows) {
@@ -345,10 +338,10 @@ function verifyOwnership(run, contents, prefix = path.join(run.home, '.local'), 
 			'a checkout install stamps the commit it was installed from'
 		);
 	}
-	if (hasStartup) requiredOwners.push('@unit', '@autostart');
+	if (hasStartup) requiredOwners.push('@service', '@login');
 	else
 		assert.ok(
-			!observed.has('@unit') && !observed.has('@autostart'),
+			!observed.has('@service') && !observed.has('@login'),
 			'--no-service must own no startup entries'
 		);
 	for (const required of requiredOwners) {
@@ -383,7 +376,7 @@ for (const candidate of process.platform === 'linux' ? PREFIX_CASES : [])
 			assert.equal(run.status, 0, run.output.slice(-1800));
 			const selected = path.join(run.home, candidate.prefix);
 			const prefix = fs.realpathSync(selected);
-			const wrapper = path.join(prefix, 'bin/ergopti-hotstrings');
+			const wrapper = path.join(prefix, `bin/${COMMAND}`);
 			const fullReceipt = verifyOwnership(run, undefined, prefix, !candidate.noService);
 			// c7b743's full-content layer above validates every installed digest.
 			// This layer isolates prefix ownership with a faithful small receipt;
@@ -393,8 +386,8 @@ for (const candidate of process.platform === 'linux' ? PREFIX_CASES : [])
 				'_shared/core/i18n/data/locales/en.json',
 				'bin/ergopti-hotstrings',
 				'@wrapper',
-				'@unit',
-				'@autostart'
+				'@service',
+				'@login'
 			]);
 			const receipt = fullReceipt.split('\n').filter((row) => ownerPaths.has(row.split('\t')[1]));
 			fs.writeFileSync(
@@ -593,7 +586,7 @@ for (const sudoUid of [undefined, '0', '999', '65534', 'invalid'])
 				),
 				'existing installation\n'
 			);
-			assert.equal(fs.existsSync(path.join(run.home, '.local/bin/ergopti-hotstrings')), false);
+			assert.equal(fs.existsSync(path.join(run.home, `.local/bin/${COMMAND}`)), false);
 		} finally {
 			run.cleanup();
 		}
@@ -609,7 +602,7 @@ sandboxCase(() => {
 	});
 	try {
 		assert.equal(run.status, 0, run.output);
-		assert.ok(fs.existsSync(path.join(run.home, 'explicit/bin/ergopti-hotstrings')));
+		assert.ok(fs.existsSync(path.join(run.home, `explicit/bin/${COMMAND}`)));
 	} finally {
 		run.cleanup();
 	}
@@ -702,8 +695,8 @@ sandboxCase(() => {
 	try {
 		if (run.status !== 0) errors.push(`XDG config install failed: ${run.output.slice(-1800)}`);
 		for (const relative of [
-			'systemd/user/ergopti-hotstrings.service',
-			'autostart/ergopti-hotstrings.desktop',
+			`systemd/user/${COMMAND}.service`,
+			`autostart/${COMMAND}-standalone.desktop`,
 			`${APP_FOLDER}/hotstrings/.ergopti-canonical-packs-v2`
 		]) {
 			if (!fs.existsSync(path.join(run.configRoot, relative)))
@@ -733,13 +726,13 @@ sandboxCase(() => {
 	const run = runInstaller({ desktopProvided: true, prefixName: 'Applications Ergopti' });
 	try {
 		if (run.status !== 0) errors.push(`install with spaces failed: ${run.output.slice(-1800)}`);
-		const wrapper = `${bashPath(run.home)}/Applications Ergopti/bin/ergopti-hotstrings`;
+		const wrapper = `${bashPath(run.home)}/Applications Ergopti/bin/${COMMAND}`;
 		const unit = fs.readFileSync(
-			path.join(run.home, '.config/systemd/user/ergopti-hotstrings.service'),
+			path.join(run.home, `.config/systemd/user/${COMMAND}.service`),
 			'utf8'
 		);
 		const desktop = fs.readFileSync(
-			path.join(run.home, '.config/autostart/ergopti-hotstrings.desktop'),
+			path.join(run.home, `.config/autostart/${COMMAND}-standalone.desktop`),
 			'utf8'
 		);
 		if (!unit.includes(`ExecStart=/bin/bash "${wrapper}" --tray\n`))
@@ -778,7 +771,7 @@ sandboxCase(() => {
 					run.output.split('\n').slice(-12).join('\n')
 			);
 		}
-		const launcher = path.join(run.home, '.local', 'bin', 'ergopti-hotstrings');
+		const launcher = path.join(run.home, '.local', 'bin', `${COMMAND}`);
 		if (!fs.existsSync(launcher)) errors.push('no launcher was installed');
 		const daemon = path.join(
 			run.home,
@@ -850,7 +843,7 @@ sandboxCase(() => {
 					run.output.split('\n').slice(-8).join('\n')
 			);
 		}
-		if (!fs.existsSync(path.join(run.home, '.local', 'bin', 'ergopti-hotstrings'))) {
+		if (!fs.existsSync(path.join(run.home, '.local', 'bin', `${COMMAND}`))) {
 			errors.push('no launcher was installed after an optional Lua package failed');
 		}
 		// The installer prints in the session's language (C.UTF-8 here: English), so the
@@ -956,13 +949,13 @@ for (const graphicalTarget of [true, false])
 				return;
 			}
 			const enabled = run.calls.some((call) =>
-				/systemctl --user enable +ergopti-hotstrings/.test(call)
+				new RegExp(String.raw`systemctl --user enable +${COMMAND}`).test(call)
 			);
 			const disabled = run.calls.some((call) =>
-				/systemctl --user disable ergopti-hotstrings/.test(call)
+				new RegExp(String.raw`systemctl --user disable ${COMMAND}`).test(call)
 			);
 			const autostart = fs.existsSync(
-				path.join(run.home, '.config/autostart/ergopti-hotstrings.desktop')
+				path.join(run.home, `.config/autostart/${COMMAND}-standalone.desktop`)
 			);
 			if (enabled !== graphicalTarget)
 				errors.push(`${label}: the unit was ${enabled ? '' : 'not '}enabled`);
@@ -971,7 +964,11 @@ for (const graphicalTarget of [true, false])
 			if (!graphicalTarget) {
 				if (!disabled)
 					errors.push(`${label}: an earlier enabled unit was left enabled beside the XDG entry`);
-				if (!/graphical-session\.target[\s\S]*exec \S*\/bin\/ergopti-hotstrings/.test(run.output))
+				if (
+					!new RegExp(String.raw`graphical-session\.target[\s\S]*exec \S*/bin/${COMMAND}`).test(
+						run.output
+					)
+				)
 					errors.push(
 						`${label}: the user was not told how the daemon starts: ${run.output.slice(-800)}`
 					);
@@ -1057,10 +1054,10 @@ for (const kind of [
 ])
 	sandboxCase(() => {
 		const relative = kind.endsWith('launcher')
-			? '../.local/bin/ergopti-hotstrings'
+			? `../.local/bin/${COMMAND}`
 			: kind.endsWith('unit')
-				? 'systemd/user/ergopti-hotstrings.service'
-				: 'autostart/ergopti-hotstrings.desktop';
+				? `systemd/user/${COMMAND}.service`
+				: `autostart/${COMMAND}-standalone.desktop`;
 		const run = runInstaller({
 			desktopProvided: true,
 			noService: kind.endsWith('launcher'),
@@ -1105,8 +1102,8 @@ for (const kind of [
 		const run = runInstaller({
 			desktopProvided: true,
 			seed(home, configRoot) {
-				const desktop = path.join(configRoot, 'autostart/ergopti-hotstrings.desktop');
-				const launcher = `${bashPath(home)}/.local/bin/ergopti-hotstrings`;
+				const desktop = path.join(configRoot, `autostart/${COMMAND}-standalone.desktop`);
+				const launcher = `${bashPath(home)}/.local/bin/${COMMAND}`;
 				fs.mkdirSync(path.dirname(desktop), { recursive: true });
 				const foreign = {
 					duplicate: 'Exec=/other/program',
@@ -1127,7 +1124,10 @@ for (const kind of [
 		try {
 			assert.notEqual(run.status, 0, `${kind} main entry must be refused`);
 			assert.equal(
-				fs.readFileSync(path.join(run.configRoot, 'autostart/ergopti-hotstrings.desktop'), 'utf8'),
+				fs.readFileSync(
+					path.join(run.configRoot, `autostart/${COMMAND}-standalone.desktop`),
+					'utf8'
+				),
 				original
 			);
 			assert.equal(fs.existsSync(path.join(run.home, '.local/lib/ergopti')), false);
@@ -1227,7 +1227,7 @@ sandboxCase(() => {
 			const bin = path.join(home, '.local/bin');
 			fs.mkdirSync(bin, { recursive: true });
 			fs.writeFileSync(
-				path.join(bin, 'ergopti-hotstrings'),
+				path.join(bin, `${COMMAND}`),
 				`INSTALL_ROOT=${bashPath(home)}/.local/lib/ergopti\nexec bash "\${INSTALL_ROOT}/bin/ergopti-hotstrings" "$@"\n`
 			);
 		}
@@ -1238,6 +1238,10 @@ sandboxCase(() => {
 		run.cleanup();
 	}
 });
+
+// linux-public-names: an installation of 1.2.x takes the application's name.
+for (const graphicalTarget of [true, false])
+	sandboxCase(() => upgradesFormerNames({ runInstaller, installer: INSTALLER, graphicalTarget }));
 
 // Skipping service setup on an upgrade must not erase ownership of the startup
 // files that the earlier install left in place.
@@ -1258,7 +1262,7 @@ sandboxCase(() => {
 			{ env: run.env, encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(uninstall.status, 0, uninstall.stderr);
-		const unit = path.join(run.configRoot, 'systemd/user/ergopti-hotstrings.service');
+		const unit = path.join(run.configRoot, `systemd/user/${COMMAND}.service`);
 		fs.appendFileSync(unit, '# user modification\n');
 		const modified = spawnSync(
 			bashExecutable(),
@@ -1277,9 +1281,9 @@ sandboxCase(() => {
 	const run = runInstaller({
 		desktopProvided: true,
 		seed(home, configRoot) {
-			const wrapper = path.join(home, '.local/bin/ergopti-hotstrings');
-			const unit = path.join(configRoot, 'systemd/user/ergopti-hotstrings.service');
-			const desktop = path.join(configRoot, 'autostart/ergopti-hotstrings.desktop');
+			const wrapper = path.join(home, `.local/bin/${COMMAND}`);
+			const unit = path.join(configRoot, `systemd/user/${COMMAND}.service`);
+			const desktop = path.join(configRoot, `autostart/${COMMAND}-standalone.desktop`);
 			for (const file of [wrapper, unit, desktop])
 				fs.mkdirSync(path.dirname(file), { recursive: true });
 			fs.writeFileSync(
@@ -1296,16 +1300,16 @@ sandboxCase(() => {
 	try {
 		assert.equal(run.status, 0, run.output);
 		assert.equal(
-			fs.statSync(path.join(run.home, '.local/bin/ergopti-hotstrings')).mode & 0o777,
+			fs.statSync(path.join(run.home, `.local/bin/${COMMAND}`)).mode & 0o777,
 			0o700 | (0o111 & ~process.umask())
 		);
 		assert.equal(
-			fs.statSync(path.join(run.configRoot, 'systemd/user/ergopti-hotstrings.service')).mode &
-				0o777,
+			fs.statSync(path.join(run.configRoot, `systemd/user/${COMMAND}.service`)).mode & 0o777,
 			0o600
 		);
 		assert.equal(
-			fs.statSync(path.join(run.configRoot, 'autostart/ergopti-hotstrings.desktop')).mode & 0o777,
+			fs.statSync(path.join(run.configRoot, `autostart/${COMMAND}-standalone.desktop`)).mode &
+				0o777,
 			0o600
 		);
 	} finally {
@@ -1320,14 +1324,14 @@ for (const fault of ['refuseAutostartWrite', 'refuseAutostartMode', 'refuseAutos
 			desktopProvided: true,
 			[fault]: true,
 			seed(home, configRoot) {
-				const file = path.join(configRoot, 'autostart/ergopti-hotstrings.desktop');
+				const file = path.join(configRoot, `autostart/${COMMAND}-standalone.desktop`);
 				fs.mkdirSync(path.dirname(file), { recursive: true });
-				const previous = `[Desktop Entry]\nExec=${bashPath(home)}/.local/bin/ergopti-hotstrings --tray\n# previous\n`;
+				const previous = `[Desktop Entry]\nExec=${bashPath(home)}/.local/bin/${COMMAND} --tray\n# previous\n`;
 				fs.writeFileSync(file, previous);
 				const library = path.join(home, '.local/lib/ergopti');
 				fs.mkdirSync(library, { recursive: true });
 				const digest = createHash('sha256').update(previous).digest('hex');
-				fs.writeFileSync(path.join(library, '.ergopti-owned-files'), `${digest}\t@autostart\n`);
+				fs.writeFileSync(path.join(library, '.ergopti-owned-files'), `${digest}\t@login\n`);
 			}
 		});
 		try {
@@ -1344,7 +1348,7 @@ for (const fault of ['refuseAutostartWrite', 'refuseAutostartMode', 'refuseAutos
 			);
 			const directory = path.join(run.configRoot, 'autostart');
 			assert.match(
-				fs.readFileSync(path.join(directory, 'ergopti-hotstrings.desktop'), 'utf8'),
+				fs.readFileSync(path.join(directory, `${COMMAND}-standalone.desktop`), 'utf8'),
 				/# previous/
 			);
 			assert.equal(
@@ -1367,7 +1371,7 @@ for (const fault of ['refuseLauncherWrite', 'refuseLauncherMode', 'refuseLaunche
 				const bin = path.join(home, '.local/bin');
 				fs.mkdirSync(bin, { recursive: true });
 				fs.writeFileSync(
-					path.join(bin, 'ergopti-hotstrings'),
+					path.join(bin, `${COMMAND}`),
 					`INSTALL_ROOT=${bashPath(home)}/.local/lib/ergopti\nexec bash "\${INSTALL_ROOT}/bin/ergopti-hotstrings" "$@"\n# previous launcher\n`
 				);
 			}
@@ -1375,10 +1379,7 @@ for (const fault of ['refuseLauncherWrite', 'refuseLauncherMode', 'refuseLaunche
 		try {
 			assert.notEqual(run.status, 0);
 			const bin = path.join(run.home, '.local/bin');
-			assert.match(
-				fs.readFileSync(path.join(bin, 'ergopti-hotstrings'), 'utf8'),
-				/# previous launcher/
-			);
+			assert.match(fs.readFileSync(path.join(bin, `${COMMAND}`), 'utf8'), /# previous launcher/);
 			assert.equal(
 				fs.readdirSync(bin).filter((name) => name.startsWith('.ergopti-launcher.')).length,
 				0
@@ -1396,22 +1397,19 @@ for (const fault of ['refuseUnitWrite', 'refuseUnitMode', 'refuseUnitPublish'])
 			desktopProvided: true,
 			[fault]: true,
 			seed(home, configRoot) {
-				const unit = path.join(configRoot, 'systemd/user/ergopti-hotstrings.service');
+				const unit = path.join(configRoot, `systemd/user/${COMMAND}.service`);
 				fs.mkdirSync(path.dirname(unit), { recursive: true });
 				fs.writeFileSync(
 					unit,
-					`[Service]\nExecStart=${bashPath(home)}/.local/bin/ergopti-hotstrings --tray\n# previous unit\n`
+					`[Service]\nExecStart=${bashPath(home)}/.local/bin/${COMMAND} --tray\n# previous unit\n`
 				);
 			}
 		});
 		try {
 			assert.notEqual(run.status, 0, 'refused publication must stop installation');
 			assert.equal(
-				fs.readFileSync(
-					path.join(run.configRoot, 'systemd/user/ergopti-hotstrings.service'),
-					'utf8'
-				),
-				`[Service]\nExecStart=${bashPath(run.home)}/.local/bin/ergopti-hotstrings --tray\n# previous unit\n`
+				fs.readFileSync(path.join(run.configRoot, `systemd/user/${COMMAND}.service`), 'utf8'),
+				`[Service]\nExecStart=${bashPath(run.home)}/.local/bin/${COMMAND} --tray\n# previous unit\n`
 			);
 			assert.equal(
 				fs
@@ -1434,7 +1432,7 @@ for (const format of ['plain', 'crlf', 'spaced', 'numeric'])
 			seed(home) {
 				const directory = path.join(home, '.config/autostart');
 				fs.mkdirSync(directory, { recursive: true });
-				let entry = `[Desktop Entry]\nType=Application\nName=Ergopti\nExec=${bashPath(home)}/.local/bin/ergopti-hotstrings --tray\nHidden=true\nX-Ergopti-Startup=true\n`;
+				let entry = `[Desktop Entry]\nType=Application\nName=Ergopti\nExec=${bashPath(home)}/.local/bin/${COMMAND} --tray\nHidden=true\nX-Ergopti-Startup=true\n`;
 				if (format === 'crlf') entry = entry.replaceAll('\n', '\r\n');
 				if (format === 'numeric')
 					entry = entry
@@ -1444,14 +1442,14 @@ for (const format of ['plain', 'crlf', 'spaced', 'numeric'])
 					entry = entry
 						.replace('Hidden=true', ' Hidden = true')
 						.replace('X-Ergopti-Startup=true', ' X-Ergopti-Startup = true');
-				fs.writeFileSync(path.join(directory, 'ergopti-hotstrings.desktop'), entry);
+				fs.writeFileSync(path.join(directory, `${COMMAND}-standalone.desktop`), entry);
 			}
 		});
 		try {
 			if (run.status !== 0)
 				errors.push(`install with disabled startup failed: ${run.output.slice(-1800)}`);
 			const desktop = fs.readFileSync(
-				path.join(run.home, '.config/autostart/ergopti-hotstrings.desktop'),
+				path.join(run.home, `.config/autostart/${COMMAND}-standalone.desktop`),
 				'utf8'
 			);
 			if (!/^Hidden=true$/m.test(desktop))
@@ -1463,7 +1461,7 @@ for (const format of ['plain', 'crlf', 'spaced', 'numeric'])
 				path.join(run.home, '.local/lib/ergopti/.ergopti-owned-files'),
 				'utf8'
 			);
-			if (/\t@autostart\n/.test(receipt))
+			if (/\t@login\n/.test(receipt))
 				errors.push('a preexisting unowned startup entry must not be adopted');
 		} finally {
 			run.cleanup();
@@ -1478,8 +1476,8 @@ for (const kind of ['unowned', 'modified', 'owned'])
 			desktopProvided: true,
 			seed(home) {
 				const library = path.join(home, '.local/lib/ergopti');
-				const desktop = path.join(home, '.config/autostart/ergopti-hotstrings.desktop');
-				const original = `[Desktop Entry]\nExec=${bashPath(home)}/.local/bin/ergopti-hotstrings --tray\nHidden=true\nX-Ergopti-Startup=true\n`;
+				const desktop = path.join(home, `.config/autostart/${COMMAND}-standalone.desktop`);
+				const original = `[Desktop Entry]\nExec=${bashPath(home)}/.local/bin/${COMMAND} --tray\nHidden=true\nX-Ergopti-Startup=true\n`;
 				oldDigest = createHash('sha256').update(original).digest('hex');
 				fs.mkdirSync(path.dirname(desktop), { recursive: true });
 				fs.writeFileSync(
@@ -1488,28 +1486,25 @@ for (const kind of ['unowned', 'modified', 'owned'])
 				);
 				if (kind !== 'unowned') {
 					fs.mkdirSync(library, { recursive: true });
-					fs.writeFileSync(
-						path.join(library, '.ergopti-owned-files'),
-						`${oldDigest}\t@autostart\n`
-					);
+					fs.writeFileSync(path.join(library, '.ergopti-owned-files'), `${oldDigest}\t@login\n`);
 				}
 			}
 		});
 		try {
 			assert.equal(run.status, 0, run.output);
-			const desktop = path.join(run.home, '.config/autostart/ergopti-hotstrings.desktop');
+			const desktop = path.join(run.home, `.config/autostart/${COMMAND}-standalone.desktop`);
 			if (kind !== 'owned')
 				assert.match(fs.readFileSync(desktop, 'utf8'), /^# personal startup setting$/m);
 			const receipt = fs.readFileSync(
 				path.join(run.home, '.local/lib/ergopti/.ergopti-owned-files'),
 				'utf8'
 			);
-			const row = receipt.split('\n').find((value) => value.endsWith('\t@autostart'));
+			const row = receipt.split('\n').find((value) => value.endsWith('\t@login'));
 			if (kind === 'unowned') assert.equal(row, undefined);
-			else if (kind === 'modified') assert.equal(row, `${oldDigest}\t@autostart`);
+			else if (kind === 'modified') assert.equal(row, `${oldDigest}\t@login`);
 			else {
 				const digest = createHash('sha256').update(fs.readFileSync(desktop)).digest('hex');
-				assert.equal(row, `${digest}\t@autostart`);
+				assert.equal(row, `${digest}\t@login`);
 			}
 		} finally {
 			run.cleanup();
@@ -1522,17 +1517,17 @@ sandboxCase(() => {
 		desktopProvided: true,
 		refuseShow: true,
 		seed(home) {
-			const desktop = path.join(home, '.config/autostart/ergopti-hotstrings.desktop');
+			const desktop = path.join(home, `.config/autostart/${COMMAND}-standalone.desktop`);
 			fs.mkdirSync(path.dirname(desktop), { recursive: true });
 			fs.writeFileSync(
 				desktop,
-				`[Desktop Entry]\nExec=${bashPath(home)}/.local/bin/ergopti-hotstrings --tray\nHidden=true\n# personal manual choice\n`
+				`[Desktop Entry]\nExec=${bashPath(home)}/.local/bin/${COMMAND} --tray\nHidden=true\n# personal manual choice\n`
 			);
 		}
 	});
 	try {
 		assert.equal(run.status, 0, run.output);
-		const desktop = path.join(run.home, '.config/autostart/ergopti-hotstrings.desktop');
+		const desktop = path.join(run.home, `.config/autostart/${COMMAND}-standalone.desktop`);
 		const content = fs.readFileSync(desktop, 'utf8');
 		assert.match(content, /^Hidden=true$/m);
 		assert.match(content, /^# personal manual choice$/m);
@@ -1540,7 +1535,7 @@ sandboxCase(() => {
 			path.join(run.home, '.local/lib/ergopti/.ergopti-owned-files'),
 			'utf8'
 		);
-		assert.doesNotMatch(receipt, /\t@autostart\n/);
+		assert.doesNotMatch(receipt, /\t@login\n/);
 	} finally {
 		run.cleanup();
 	}
@@ -1552,21 +1547,21 @@ for (const kind of ['owned', 'modified', 'owned-disabled'])
 		const run = runInstaller({
 			desktopProvided: true,
 			seed(home) {
-				const desktop = path.join(home, '.config/autostart/ergopti-hotstrings.desktop');
+				const desktop = path.join(home, `.config/autostart/${COMMAND}-standalone.desktop`);
 				const library = path.join(home, '.local/lib/ergopti');
-				const original = `[Desktop Entry]\nExec=${bashPath(home)}/.local/bin/ergopti-hotstrings --tray\nHidden=${kind === 'owned' ? 'false' : 'true'}\n`;
+				const original = `[Desktop Entry]\nExec=${bashPath(home)}/.local/bin/${COMMAND} --tray\nHidden=${kind === 'owned' ? 'false' : 'true'}\n`;
 				fs.mkdirSync(path.dirname(desktop), { recursive: true });
 				fs.mkdirSync(library, { recursive: true });
 				fs.writeFileSync(desktop, original + (kind === 'modified' ? '# personal setting\n' : ''));
 				fs.writeFileSync(
 					path.join(library, '.ergopti-owned-files'),
-					`${createHash('sha256').update(original).digest('hex')}\t@autostart\n`
+					`${createHash('sha256').update(original).digest('hex')}\t@login\n`
 				);
 			}
 		});
 		try {
 			assert.equal(run.status, 0, run.output);
-			const desktop = path.join(run.home, '.config/autostart/ergopti-hotstrings.desktop');
+			const desktop = path.join(run.home, `.config/autostart/${COMMAND}-standalone.desktop`);
 			const content = fs.readFileSync(desktop, 'utf8');
 			if (kind === 'modified') {
 				assert.match(content, /^# personal setting$/m);
@@ -1578,7 +1573,7 @@ for (const kind of ['owned', 'modified', 'owned-disabled'])
 				assert.ok(
 					fs
 						.readFileSync(path.join(run.home, '.local/lib/ergopti/.ergopti-owned-files'), 'utf8')
-						.includes(`${digest}\t@autostart\n`)
+						.includes(`${digest}\t@login\n`)
 				);
 			}
 		} finally {

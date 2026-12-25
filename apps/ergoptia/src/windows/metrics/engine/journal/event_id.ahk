@@ -126,7 +126,7 @@ KL_RecoverSqlEventId(Path, DeviceLiteral, ChunkChars := unset) {
 ; inside captured text or nested metadata as the record's durable identity.
 KL_ScanMaxJournalEventId(journal_text) {
 	max_id := 0
-	Refusal := Map("invalid", false)
+	Refusal := Map("invalid", false, "sealed", [])
 	for line in StrSplit(journal_text, "`n", "`r") {
 		if (line = "")
 			continue

@@ -143,7 +143,7 @@ _HTTP_CurlRuntimeLimitSupported(CurlExe, VersionFn := 0) {
 		HTTP_CURL_RUNTIME_LIMIT_MIN_VERSION)
 }
 
-; The system curl the loopback requests start. Ergopti+ keeps it rather than
+; The system curl the loopback requests start. Ergoptia keeps it rather than
 ; pinning a copy (maintainer decision): the start check below refuses in words.
 ; @returns {String} Its absolute path.
 HTTP_SystemCurlPath() {
@@ -923,7 +923,7 @@ class CurlAsyncRequest {
 ; Returns whether a proxy URL is one curl accepts in its config file.
 SystemProxy_IsValidProxyUrl(Url) {
 	return (Url is String)
-		&& RegExMatch(Url, "i)^(https?|socks4a?|socks5h?)://[A-Za-z0-9._-]+(:\d{1,5})?$") > 0
+		&& RegExMatch(Url, "i)^(https?|socks4a?|socks5h?)://[A-Za-z0-9._-]+(:\d{1,5})?\z") > 0
 }
 
 ; Reads the signed-in user's Windows proxy settings (the WinINet settings that
@@ -1081,7 +1081,8 @@ _SystemProxy_RefreshCache(Config) {
 	global _SYSTEM_PROXY_PAC_CACHE, _SYSTEM_PROXY_PAC_CONFIG
 	Identity := Config.Get("auto_detect", false) . "`n" . Config["pac_url"]
 		. "`n" . Config["proxy"] . "`n" . Config["bypass"]
-	if Identity != _SYSTEM_PROXY_PAC_CONFIG {
+	; A path is exact: a script renamed only in case is another script.
+	if Identity !== _SYSTEM_PROXY_PAC_CONFIG {
 		_SYSTEM_PROXY_PAC_CONFIG := Identity
 		_SYSTEM_PROXY_PAC_CACHE := Map()
 	}
@@ -1312,7 +1313,7 @@ _SystemProxy_FinishPac(PacRun, ExitCode, Stdout, Stderr) {
 		if Waiter.Strict {
 			try {
 				Current := _SystemProxy_Config(Waiter.Reader, true)
-				Redo := Redo || _SystemProxy_RefreshCache(Current) != PacRun.ConfigIdentity
+				Redo := Redo || _SystemProxy_RefreshCache(Current) !== PacRun.ConfigIdentity
 			} catch {
 				WaiterResolved := false
 				Redo := false
@@ -1426,7 +1427,7 @@ _SystemProxy_UsableNativeProxy(List, Scheme) {
 _SystemProxy_NativeBypassIsUsable(Bypass) {
 	for Pattern in StrSplit(Bypass, [";", " ", ","]) {
 		Pattern := RegExReplace(StrLower(Trim(Pattern)), "^https?://")
-		if Pattern != "" && Pattern != "<local>" && !RegExMatch(Pattern, "^[a-z0-9.*_-]+$")
+		if Pattern != "" && Pattern != "<local>" && !RegExMatch(Pattern, "^[a-z0-9.*_-]+\z")
 			return false
 	}
 	return true
@@ -1525,7 +1526,7 @@ _SystemProxy_IsLoopbackHost(Host) {
 ; Dotted decimal to a number, -1 for anything else. A leading zero is refused, as
 ; Python's ipaddress does: resolvers read it as octal.
 _SystemProxy_Ipv4Number(Text) {
-	if !RegExMatch(Text, "^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$", &M)
+	if !RegExMatch(Text, "^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\z", &M)
 		return -1
 	Packed := 0
 	loop 4 {
@@ -1538,7 +1539,7 @@ _SystemProxy_Ipv4Number(Text) {
 
 ; One spelling for an IPv6 address (eight colon-separated numbers), "" when it is not one.
 _SystemProxy_Ipv6Key(Text) {
-	if !RegExMatch(Text, "^[0-9A-Fa-f:]{2,39}$") || InStr(Text, ":::") || StrSplit(Text, "::").Length > 2
+	if !RegExMatch(Text, "^[0-9A-Fa-f:]{2,39}\z") || InStr(Text, ":::") || StrSplit(Text, "::").Length > 2
 		return ""
 	Sides := StrSplit(Text, "::")
 	Head := Sides[1] == "" ? [] : StrSplit(Sides[1], ":")

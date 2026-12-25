@@ -449,9 +449,12 @@ const APPS_DRIVERS = ['ahk', 'hs', 'linux'];
 // The Windows keyboard core status row opens the tray (maintainer,
 // 2026-11-25), drawn only while the press ledger's native owner could not
 // start; macOS shows that state as a dot on a title, Linux in its tray adapter.
-const STATUS_DRIVERS = { keyboard_core_status: ['ahk'] };
+// The macOS row of the missing Accessibility permission opens it too (2026-12-23).
+const STATUS_DRIVERS = { accessibility_missing: ['hs'], keyboard_core_status: ['ahk'] };
 
 const APPROVED_TOP_LEVEL = [
+	'accessibility_missing',
+	SEPARATOR,
 	'keyboard_core_status',
 	SEPARATOR,
 	'keyboard_map',

@@ -70,13 +70,35 @@ local function show_notice(text)
 end
 
 
---- Checks the retained manual requester before acquiring source or UI ports.
+--- Asks one opaque currency callback; one that raises or answers anything but
+--- true is retired.
+--- @param callback function
+--- @return boolean current
+local function answers_true(callback)
+	local ok, current = pcall(callback)
+	return ok and current == true
+end
+
+--- Checks the retained manual requester, when the offer has one.
 --- @param owner table Captured offer owner.
 --- @return boolean current
 local function requester_current(owner)
-	if owner.request_current == nil then return true end
-	local ok, current = pcall(owner.request_current)
-	return ok == true and current == true
+	return owner.request_current == nil or answers_true(owner.request_current)
+end
+
+--- A held consent cannot borrow a successor endpoint, API or installer.
+--- The callbacks are opaque and any of them may retire the owner, so they are
+--- asked first and the plain comparisons, which run nothing, come last.
+--- @param owner table
+--- @return boolean current
+local function owner_current(owner)
+	if not requester_current(owner) or not answers_true(owner.service_current) then return false end
+	local read_ok, origin = pcall(owner.origin_reader)
+	if not read_ok or origin ~= owner.origin or not requester_current(owner)
+		or not answers_true(owner.service_current) then return false end
+	local api = package.loaded["ai.engine.api.ollama"]
+	return owner.generation == _installer_generation and api == owner.api
+		and api.get_base_url == owner.origin_reader and api.capture_service_owner == owner.service_reader
 end
 
 --- Captures the original configured endpoint and download registration.
@@ -84,50 +106,19 @@ end
 local function capture_owner(opts)
 	local owner = { installer = _installer, generation = _installer_generation }
 	if type(opts) == "table" then owner.request_current = opts.current end
-	if owner.request_current ~= nil and type(owner.request_current) ~= "function" then return nil end
 	if not requester_current(owner) then return nil end
 	local ok, api = pcall(require, "ai.engine.api.ollama")
 	if not ok or type(api) ~= "table" or type(api.get_base_url) ~= "function"
-		or type(api.capture_service_owner) ~= "function" or not requester_current(owner) then return nil end
+		or type(api.capture_service_owner) ~= "function" then return nil end
 	owner.api, owner.origin_reader, owner.service_reader = api, api.get_base_url, api.capture_service_owner
 	local service_ok, service_current = pcall(owner.service_reader)
 	if not service_ok or type(service_current) ~= "function" or not requester_current(owner) then return nil end
 	owner.service_current = service_current
-	local current_ok, current = pcall(owner.service_current)
-	if not current_ok or current ~= true or not requester_current(owner) then return nil end
+	if not answers_true(owner.service_current) then return nil end
 	local read_ok, origin = pcall(owner.origin_reader)
-	current_ok, current = pcall(owner.service_current)
-	if not current_ok or current ~= true or not read_ok or type(origin) ~= "string" or origin == ""
-		or not requester_current(owner) or owner.installer ~= _installer or owner.generation ~= _installer_generation
-		or package.loaded["ai.engine.api.ollama"] ~= api or api.get_base_url ~= owner.origin_reader
-		or api.capture_service_owner ~= owner.service_reader then return nil end
-	-- The requester is opaque; its last callback may retire this exact service.
-	current_ok, current = pcall(owner.service_current)
-	if not current_ok or current ~= true then return nil end
+	if not read_ok or type(origin) ~= "string" or origin == "" then return nil end
 	owner.origin = origin
-	return owner
-end
-
---- A held consent cannot borrow a successor endpoint, API or installer.
---- @param owner table
---- @return boolean current
-local function owner_current(owner)
-	if type(owner) ~= "table" or not requester_current(owner) or owner.installer ~= _installer
-		or owner.generation ~= _installer_generation then return false end
-	local ok, api = pcall(require, "ai.engine.api.ollama")
-	if not ok or api ~= owner.api or api.get_base_url ~= owner.origin_reader
-		or api.capture_service_owner ~= owner.service_reader then return false end
-	local current_ok, current = pcall(owner.service_current)
-	if not current_ok or current ~= true then return false end
-	local read_ok, origin = pcall(owner.origin_reader)
-	current_ok, current = pcall(owner.service_current)
-	if not (current_ok and current == true and read_ok and origin == owner.origin
-		and requester_current(owner) and owner.installer == _installer and owner.generation == _installer_generation
-		and package.loaded["ai.engine.api.ollama"] == api and api.get_base_url == owner.origin_reader
-		and api.capture_service_owner == owner.service_reader) then return false end
-	-- Recheck the genuine lexical service fence after the final opaque callback.
-	current_ok, current = pcall(owner.service_current)
-	return current_ok and current == true
+	return owner_current(owner) and owner or nil
 end
 
 --- Clears only the exact notice captured before download acquisition.
@@ -136,13 +127,9 @@ local function forget_notification(owner, model, original_rows, original_receipt
 	if rows and rows == original_rows and rows[model] == original_receipt then rows[model] = nil end
 end
 
---- Dispatches exactly the owner whose consent was accepted.
+--- Dispatches exactly the owner whose consent was accepted, current until now.
 --- @return boolean accepted
 local function install_owned(model, owner)
-	if not owner_current(owner) then
-		Logger.warn(LOG, "Local model download consent expired after its source changed.")
-		return false
-	end
 	if type(owner.installer) ~= "function" then
 		Logger.error(LOG, "Local model '%s' cannot be downloaded: no installer is registered.", model)
 		show_notice(i18n.format("llm.local_model.missing_notice", model))
@@ -152,7 +139,6 @@ local function install_owned(model, owner)
 	local original_receipt = original_rows and original_rows[model]
 	local admitted, terminal, pending = false, false, nil
 	local function publish(done, reason)
-		if terminal then return end
 		terminal = true
 		if not owner_current(owner) then return end
 		if type(owner.api.forget_local_models) == "function" then owner.api.forget_local_models() end
@@ -174,7 +160,6 @@ local function install_owned(model, owner)
 		publish(done, reason)
 	end, function() return owner_current(owner) end)
 	if not ok or accepted ~= true or not owner_current(owner) then
-		terminal = true
 		Logger.error(LOG, "The download of local model '%s' was refused.", model)
 		return false
 	end
@@ -250,7 +235,6 @@ local function offer_owned(model, opts, owner)
 		local ok, sent = pcall(Notifications.notify, title, i18n.format("llm.local_model.missing_click", model),
 			"warning", on_click)
 		if not ok or sent ~= true then
-			closed = true
 			Logger.error(LOG, "The missing-model notification for '%s' was not posted.", model)
 			if rows[model] == owner then rows[model] = nil end
 			return false

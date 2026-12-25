@@ -2,9 +2,9 @@
 type: article
 slug: how-to-move-from-kanata
 locale: fr
-translates: '25e356fe6426'
+translates: 'a4ecf5b0ccb0'
 title: Faut-il passer de Kanata à Ergoptia ?
-summary: Souvent, non. Kanata change n’importe quelle touche, avec autant de couches que l’on veut. Ergoptia règle les touches autour des lettres et une couche de navigation. Sur macOS et Linux, elle règle aussi toutes les touches d’un clavier choisi. Elle suffit quand Kanata sert pour Verr. Maj, Espace ou les pouces.
+summary: Souvent, non. Kanata change n’importe quelle touche, avec autant de couches que l’on veut. Ergoptia règle les touches autour des lettres, met des modificateurs sur la rangée de repos et a une couche de navigation. Elle suffit quand Kanata sert pour Verr. Maj, Espace, les pouces ou la rangée de repos.
 description: 'Kanata ou Ergoptia : ce qu’Ergoptia peut reprendre d’un fichier .kbd, ce qu’elle ne peut pas reprendre, et à qui Kanata convient mieux.'
 keywords:
   - alternative à kanata
@@ -31,25 +31,30 @@ donne les réglages à copier pour :
 Rien n’est modifié automatiquement. Le rapport est décrit dans
 [l’article sur l’import des remappages](article:how-to-import-key-remaps).
 
+Les [modificateurs sur les lettres](article:what-are-home-row-mods) n’y figurent pas. Ils
+ont leur propre fenêtre, dans le menu Tap-Holds, et restent éteints tant qu’on ne les
+active pas. L’ordre s’y choisit et s’y essaie, comme la main qui tape chaque touche.
+
 ## Que perdrait-on ?
 
-- Les [modificateurs sur les lettres](article:what-are-home-row-mods), tels qu’on peut
-  s’en servir à pleine vitesse. Sur macOS et Linux, une lettre peut devenir un modificateur sur un
-  clavier choisi, mais sans règle pour chaque main. Sur Windows, aucune lettre ne peut
-  changer.
+- Des délais propres à chaque lettre. Dans Ergoptia, les lettres de la rangée de repos ont
+  toutes les mêmes.
+- Des lettres qui font autre chose. Pour tous les claviers à la fois, une lettre ne peut
+  que devenir un modificateur. Sur macOS et Linux, toutes les touches d’un clavier choisi
+  peuvent changer.
 - Les [couches](article:what-are-keyboard-layers) autres que la navigation.
 - Les macros, et les touches pressées ensemble pour faire autre chose.
 
 ## Qui devrait garder Kanata ?
 
-Toute personne qui a pris l’habitude d’une de ces fonctions. Kanata a des règles pour
-distinguer les deux mains, ce qui rend les modificateurs sur les lettres utilisables, et
-Ergoptia n’a rien de tel.
+Toute personne qui a pris l’habitude d’une de ces fonctions. Pour les seuls modificateurs
+sur les lettres, les deux font l’essentiel : par défaut, une lettre maintenue
+n’agit que sur les touches de l’autre main.
 
 ## À qui Ergoptia conviendrait-elle mieux ?
 
-Aux personnes qui se servent de Kanata pour quelques touches de pouce et préfèrent les
-régler dans un menu plutôt que dans un fichier. S’y ajoutent les abréviations et les
+Aux personnes qui se servent de Kanata pour les pouces ou la rangée de repos, et préfèrent
+un menu à un fichier. S’y ajoutent les abréviations et les
 corrections, dans la même application.
 
 ## Les deux peuvent-ils tourner ensemble ?

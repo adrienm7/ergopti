@@ -136,4 +136,19 @@ function Window:reset()
 	self.active = nil
 end
 
+--- What the WebKit manager calls on the module of a page such a window shows.
+--- @param window table M.new's.
+--- @param bridge_name string The page's native bridge.
+--- @return table module { bridge_name, on_message, on_window_closed, _reset }
+function M.page(window, bridge_name)
+	return {
+		bridge_name = bridge_name,
+		-- Only messages from the currently owned native page are handled.
+		on_message = function(payload, _state, context) window:on_message(payload, context) end,
+		-- Only the session belonging to the closed page is retired.
+		on_window_closed = function(epoch) window:on_window_closed(epoch) end,
+		_reset = function() window:reset() end,
+	}
+end
+
 return M

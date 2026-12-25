@@ -29,20 +29,14 @@ function scan(source, extension) {
 		}
 		const start = at;
 		const include = ahk && ahkLineLeading ? matchAt(INCLUDE_DIRECTIVE, source, at) : null;
-		if (ahk) ahkLineLeading = false;
+		ahkLineLeading = false;
 		if (include) {
 			// Native Include operands are literal paths, so an apostrophe cannot
 			// open a language string and hide the following statement/comment.
 			at += include[0].length;
 			while (at < source.length && source[at] !== '\n' && source[at] !== '\r') {
+				// An escaped `; follows a backtick, never a space, so it opens no comment.
 				if (source[at] === ';' && /\s/.test(source[at - 1])) break;
-				if (
-					source[at] === '`' &&
-					at + 1 < source.length &&
-					source[at + 1] !== '\n' &&
-					source[at + 1] !== '\r'
-				)
-					at += 1;
 				at += 1;
 			}
 			tokens.push({
@@ -147,7 +141,7 @@ function memoizeBySource(compute, bound = DEFAULT_SOURCE_BYTES) {
  * @returns {T} The same root.
  */
 function deepFreeze(value) {
-	if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value;
+	if (Object.isFrozen(value)) return value;
 	Object.freeze(value);
 	for (const child of Object.values(value)) deepFreeze(child);
 	return value;

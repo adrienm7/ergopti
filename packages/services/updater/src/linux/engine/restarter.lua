@@ -32,9 +32,15 @@ local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local SystemCommands = require("core.process.engine.system_commands")
 
+local PublicNames = require("updater.engine.public_names")
+
 local LOG = "updater.engine.restarter"
 
-M.UNIT = "ergopti-hotstrings.service"
+M.UNIT = PublicNames.UNIT
+
+-- The unit's name up to 1.2.x. A daemon started before the renaming still runs
+-- in it, and only that unit can restart it.
+M.FORMER_UNIT = PublicNames.FORMER_UNIT
 
 -- A restart or stop of the unit this process runs in makes systemd TERM every
 -- process of its cgroup, the shell and the systemctl client still reporting
@@ -104,6 +110,7 @@ end
 --- Whether this process runs inside the daemon's systemd user unit.
 --- @param cgroup string|nil The text of /proc/self/cgroup (read when nil).
 --- @return boolean|nil in_unit nil when the native cgroup cannot be read.
+--- @return string|nil unit The unit's name, current or former, when in one.
 function M.under_unit(cgroup)
 	if cgroup == nil then cgroup = read_file("/proc/self/cgroup") end
 	if type(cgroup) ~= "string" then return nil end
@@ -111,17 +118,17 @@ function M.under_unit(cgroup)
 		or cgroup:gsub("\n", ""):find("%c") then return nil end
 	-- A similarly named scope or service cannot restart this process. Match an
 	-- exact ancestor in either hierarchy format, including delegated subgroups.
-	local seen, matched = false, false
+	local seen, unit = false, nil
 	for line in cgroup:gmatch("[^\n]+") do
 		local path = line:match("^%d+:[^:]*:(/.*)$")
 		if not path then return nil end
 		seen = true
 		for component in path:gmatch("[^/]+") do
-			if component == M.UNIT then matched = true end
+			if component == M.UNIT or component == M.FORMER_UNIT then unit = component end
 		end
 	end
 	if not seen then return nil end
-	return matched
+	return unit ~= nil, unit
 end
 
 -- The watcher of an updated daemon. $1 mode (relay or systemd), $2 installation
@@ -241,9 +248,10 @@ end
 --- the tree to `<root>.failed-$`, and the next one found that name taken and
 --- could not move aside. Doubling every `$` hands the script over intact.
 --- @param successor table { root, token, log }.
+--- @param unit string|nil The unit the daemon runs in, M.UNIT when nil.
 --- @return string
-function M.systemd_watch_command(successor)
-	return (M.watch_command("systemd", successor, { M.UNIT }):gsub("%$", "$$"))
+function M.systemd_watch_command(successor, unit)
+	return (M.watch_command("systemd", successor, { unit or M.UNIT }):gsub("%$", "$$"))
 end
 
 --- The launcher and its arguments as one list.
@@ -375,6 +383,7 @@ function M.cancel(how, opts)
 	opts = opts or {}
 	local run = opts.run or ShellRunner.run
 	if how == "systemd" then
+		local _, unit = M.under_unit(opts.cgroup)
 		-- A Quit is no failed start: the watcher must not restore and start anything.
 		if watch_unit then
 			if not run(SystemCommands.path("systemctl") .. " --user stop " .. ShellRunner.quote(watch_unit)) then
@@ -384,7 +393,7 @@ function M.cancel(how, opts)
 			if watch_token then os.remove(watch_token); os.remove((watch_token:gsub("/ready$", ""))) end
 			watch_unit, watch_token = nil, nil
 		end
-		if run(M.OWN_UNIT_JOB_PREFIX .. SystemCommands.path("systemctl") .. " --user --no-block stop " .. M.UNIT) then
+		if run(M.OWN_UNIT_JOB_PREFIX .. SystemCommands.path("systemctl") .. " --user --no-block stop " .. (unit or M.UNIT)) then
 			Logger.info(LOG, "The pending restart was replaced by a stop.")
 			return true
 		end
@@ -444,7 +453,7 @@ function M.restart(opts)
 		successor = nil
 	end
 	local function dispatch()
-		local under_unit = M.under_unit(opts.cgroup)
+		local under_unit, unit_name = M.under_unit(opts.cgroup)
 		if under_unit == nil then
 			Logger.error(LOG, "Own cgroup unavailable or invalid — restart route cannot be determined.")
 			return nil
@@ -461,7 +470,7 @@ function M.restart(opts)
 				else
 					local unit = "ergopti-update-watch-" .. successor.token:match("ergopti%-boot%-ready%.(%w+)/ready$") .. ".service"
 					if not run(SystemCommands.path("systemd-run") .. " --user --collect --quiet --unit=" .. ShellRunner.quote(unit) .. " "
-						.. M.systemd_watch_command(successor)) then
+						.. M.systemd_watch_command(successor, unit_name)) then
 						Logger.warn(LOG, "The update watcher unit could not start; the updated daemon starts unwatched.")
 						run(SystemCommands.path("systemctl") .. " --user unset-environment ERGOPTI_UPDATER_BOOT_READY")
 						unwatched()
@@ -473,7 +482,7 @@ function M.restart(opts)
 			end
 			-- --no-block: systemd restarts the unit after this call returns, by
 			-- stopping this process the way a logout does.
-			if run(M.OWN_UNIT_JOB_PREFIX .. SystemCommands.path("systemctl") .. " --user --no-block restart " .. M.UNIT) then
+			if run(M.OWN_UNIT_JOB_PREFIX .. SystemCommands.path("systemctl") .. " --user --no-block restart " .. unit_name) then
 				Logger.info(LOG, "Restart on the update requested from systemd.")
 				return "systemd"
 			end

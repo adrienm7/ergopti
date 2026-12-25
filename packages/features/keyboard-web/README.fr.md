@@ -8,14 +8,14 @@ CapsWord, une couche de navigation et une touche de répétition pour le navigat
 
 ## Rôle
 
-<!-- translates: f597ce377d32 -->
+<!-- translates: 01463b8bc081 -->
 
 L’émulateur du site (`@ergopti/emulator`) permet d’essayer Ergoptia dans la page. Ce paquet lui
 fournit les règles du clavier qu’appliquent les pilotes, sous forme de modules ES purs qui
 reçoivent des événements horodatés : ni DOM, ni minuteur, ni horloge.
 
 - **CapsWord** : le portage pour navigateur de la règle commune de désactivation automatique
-  (`_shared/keyboard/engine/caps_word_auto_off.lua` et son équivalent AutoHotkey), et la session
+  (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` et son équivalent AutoHotkey), et la session
   que gère autour d’elle le gestionnaire Linux.
 - **La couche de navigation** : le fichier de la couche recommandée, résolu pour chaque système par
   le chargeur de référence `tools/lib/keymap-layers.cjs`, et le nombre de répétitions des pilotes.

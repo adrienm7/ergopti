@@ -40,11 +40,12 @@ import sys
 
 # A token shorter than this would also mask ordinary words of the report.
 MIN_TOKEN_LENGTH = 3
-# Any e-mail address, a directory login with its domain included. The top
+# Any e-mail address, a directory login with its domain included; the part
+# before the @ may hold any non-ASCII character. The top
 # level label is alphabetic, so a version pin such as `uv@0.5.1` is kept, and
 # not a source file extension (`step@Owner.swift` names a code location).
 EMAIL = re.compile(
-    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*"
+    r"[A-Za-z0-9._%+\-\u0080-\U0010ffff]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*"
     r"\.(?!(?:swift|lua|ahk|py|js|cjs|mjs|ts|json|sh|ps1|txt|log|md|toml|plist)\b)[A-Za-z]{2,}\b"
 )
 # Someone's home folder on any OS, whoever's it is; placeholders and the

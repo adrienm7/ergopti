@@ -310,7 +310,7 @@ local function tint_category(kind, group)
 	-- A user's own hotstring keeps its own colour whichever key validates it:
 	-- "personal" is a family as much as a pack, and macOS treats it that way.
 	if group == PERSONAL_CATEGORY then return PERSONAL_CATEGORY end
-	return TINT_FAMILY[kind or ""]
+	return TINT_FAMILY[kind]
 end
 
 --- What a candidate's replacement may look like on screen.
@@ -410,9 +410,12 @@ local function cancel_pending()
 	if timer then pcall(Scheduler.cancel, timer) end
 end
 
+--- Arms the hide that ends a preview just drawn; M.show has cancelled the last one.
+--- @param group string|nil
+--- @param section string|nil
+--- @param revision integer The preview's own revision.
+--- @return boolean kept False when a newer preview, or the hide, took over.
 local function arm_expiry(group, section, revision)
-	cancel_expiry()
-	if revision ~= _revision then return false end
 	if not _config or type(_config.resolve) ~= "function" or not group then return true end
 
 	local ok, resolved = pcall(_config.resolve, group, section)
@@ -452,7 +455,6 @@ local function arm_expiry(group, section, revision)
 	end)
 	if not called or type(handle) ~= "table" or handle.armed ~= true then
 		if _expiry_token == token then
-			_expiry_token = nil
 			Logger.warn(LOG, "Preview expiry could not be armed; hiding the stale preview now.")
 			M.hide()
 		end
@@ -544,7 +546,7 @@ function M.retry_render_cleanup()
 	_surface_guard.cleanup_busy = false
 	if not called or hidden ~= true or _surface_guard.debt ~= debt then return false end
 	_surface_guard.debt = nil
-	if _on_hidden then pcall(_on_hidden) end
+	pcall(_on_hidden)
 	local expiry = debt.expiry
 	if expiry and expiry.revision == _revision and expiry.callback == _on_expire and _on_expire then
 		pcall(_on_expire)
@@ -567,7 +569,7 @@ local function failed_render(hide)
 	local revision = _revision
 	_showing_rows, _showing_opts = nil, nil
 	_surface_guard.debt = { renderer = Renderer, hide = hide, owner = M }
-	if _on_render_failed then pcall(_on_render_failed) end
+	pcall(_on_render_failed)
 	if revision ~= _revision then return end
 	cancel_expiry()
 	if revision ~= _revision then return end
@@ -634,7 +636,6 @@ function M.show(candidates, kind)
 		_surface_guard.debt = _surface_guard.debt or { renderer = Renderer, hide = hide, owner = M }
 		return false
 	end
-	if revision ~= _revision then return false end
 	if not called or drawn ~= true then failed_render(hide); return false end
 
 	_showing_rows, _showing_opts = rows, draw_opts
@@ -678,7 +679,6 @@ function M.request(candidates, kind, on_drawn)
 		DrawThrottle.wait_ms(Monotonic.now_ms(), _last_draw_ms, RENDER_THROTTLE_MS) / 1000, flush_pending)
 	if not called or type(handle) ~= "table" or handle.armed ~= true then
 		Logger.error(LOG, "Preview draw could not be scheduled: %s", tostring(handle))
-		_pending = nil
 		M.hide()
 		return false
 	end
@@ -735,8 +735,7 @@ end
 --- @return boolean drawn
 function M.redraw()
 	local before = _revision
-	if not M.retry_render_cleanup() or before ~= _revision or not _showing_rows or not _showing_opts then return false end
-	local revision = _revision
+	if not M.retry_render_cleanup() or before ~= _revision or not _showing_rows then return false end
 	local hide = Renderer.hide
 	_surface_guard.render_busy = true
 	local called, drawn = pcall(Renderer.show, _showing_rows, _showing_opts)
@@ -745,7 +744,6 @@ function M.redraw()
 		_surface_guard.debt = _surface_guard.debt or { renderer = Renderer, hide = hide, owner = M }
 		return false
 	end
-	if revision ~= _revision then return false end
 	if not called or drawn ~= true then failed_render(hide); return false end
 	return true
 end

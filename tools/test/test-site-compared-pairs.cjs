@@ -33,8 +33,8 @@ const CONTENT = repoPaths.abs('site', 'content', 'compare');
 const LANGUAGES = ['en', 'fr'];
 const SEPARATOR = '-vs-';
 /** Names spelled with a digit. */
-const NAMES_WITH_DIGITS = /\bOptim7\b/g;
-const SLOT = /\{@?[\w.]+\}/g;
+const NAMES_WITH_DIGITS = /\b(?:Optim7|Windows 11|NF Z71-300)\b/g;
+const SLOT = /\{@?[\w.-]+\}/g;
 /** « vous » and « tu » in every form, and a verb of the second person plural. */
 const ADDRESSED = /(?<![\p{L}])(?:vous|votre|vos|vôtres?|tu|toi|tes|\p{L}+ez)(?![\p{L}])/giu;
 const NOT_VERBS = new Set(['assez', 'chez', 'nez']);
@@ -102,14 +102,23 @@ function checkClaims(figures, metrics, pair, layouts) {
 	const both = pair.layouts.map((slug) => ({ slug, ...layouts[slug] }));
 	figures.checkClaims(metrics, pair.claims, both);
 	figures.checkHalves(metrics, pair.half ?? {}, both);
-	figures.checkAverages(metrics, pair.averages);
-	for (const [language, order] of Object.entries(pair.averages))
+	const averages = pair.averages ?? {};
+	figures.checkAverages(metrics, averages);
+	for (const [language, order] of Object.entries(averages))
 		assert.throws(
 			() => figures.checkAverages(metrics, { [language]: [...order].reverse() }),
 			/does not beat/
 		);
-	for (const { ahead } of Object.values(pair.facts))
-		assert.ok(pair.layouts.includes(ahead), `${ahead} is one of the two`);
+	const level = pair.level_averages ?? [];
+	figures.checkLevelAverages(metrics, level, both);
+	for (const language of Object.keys(averages))
+		if (averages[language].every((id) => both.some(({ metrics: layout }) => layout === id)))
+			assert.throws(() => figures.checkLevelAverages(metrics, [language], both), /is ahead/);
+	for (const [id, { ahead, average, measure }] of Object.entries(pair.facts))
+		assert.ok(
+			average || measure ? ahead === undefined : [...pair.layouts, undefined].includes(ahead),
+			`${id}: a measure says who is ahead, words say one of the two`
+		);
 	const [claim, ahead] = Object.entries(pair.claims).find(([, slug]) => slug !== figures.LEVEL);
 	const other = pair.layouts.find((slug) => slug !== ahead);
 	assert.throws(

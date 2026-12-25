@@ -53,6 +53,8 @@ const TOOLS = path.join(ROOT, 'tools');
 const RESOLVERS = new Set(['tools/lib/git-bash.cjs', 'tools/lib/git_bash.py']);
 // This guard's own fixtures spell every rejected shape on purpose.
 const SELF = 'tools/test/test-bash-resolution.cjs';
+// The resolver's own test plants a fake Git for Windows, so it names the program.
+const RESOLVER_TEST = `${path.posix.dirname(SELF)}/test-lib-git-bash.cjs`;
 
 // Floors: the scripts migrated to the shared resolvers when this guard landed.
 // The Python floor dropped from 3 when karabiner_manifest_test.py stopped
@@ -234,7 +236,7 @@ let jsConsumers = 0;
 let pyConsumers = 0;
 const scanned = sources(TOOLS, ['.cjs', '.js', '.mjs', '.py']);
 for (const file of scanned) {
-	if (RESOLVERS.has(file) || file === SELF) continue;
+	if (RESOLVERS.has(file) || file === SELF || file === RESOLVER_TEST) continue;
 	const text = code(file);
 	if (file.endsWith('.py')) {
 		if (PY_WHICH_BASH.test(text))

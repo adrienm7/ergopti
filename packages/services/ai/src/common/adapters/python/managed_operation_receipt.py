@@ -24,7 +24,11 @@ class ReservedReceipt:
         self.path = Path(path)
         self.descriptor = None
         try:
-            descriptor = os.open(self.path, os.O_WRONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            # O_NONBLOCK: without it, opening a FIFO planted at the path waits for a
+            # reader before the regular-file check below can refuse it.
+            descriptor = os.open(
+                self.path, os.O_WRONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
+            )
             self.descriptor = descriptor
             current = os.fstat(descriptor)
             if (

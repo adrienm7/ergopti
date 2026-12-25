@@ -1,18 +1,19 @@
 # .github/workflows/dependency-advisories.yml
 #
-# Known flaws of the pinned dependencies of dev, asked from osv.dev every day and
+# Known flaws of the pinned dependencies of dev, asked from osv.dev every Monday and
 # whenever a pin or a shipped library changes. GitHub's alerts read main, often weeks behind. A red
 # run means an update to make, or an accepted flaw that a release now fixes
 # (tools/ci/check-advisories.cjs names which). It gates nothing: the CI lanes
-# stay network-independent. The daily run starts once this file is on main,
+# stay network-independent. The weekly run starts once this file is on main,
 # where GitHub reads schedules; it then checks dev, not main.
 
 name: Dependency advisories
 
 on:
   schedule:
-    # 04:41 UTC, 05:41 or 06:41 in Paris.
-    - cron: '41 4 * * *'
+    # The one timer of the repository: a flaw is published while nothing changes
+    # here. Mondays 04:41 UTC, 05:41 or 06:41 in Paris.
+    - cron: '41 4 * * 1'
   push:
     branches: [dev]
     paths:

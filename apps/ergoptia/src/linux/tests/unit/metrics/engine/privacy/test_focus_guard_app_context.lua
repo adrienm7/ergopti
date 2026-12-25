@@ -33,7 +33,7 @@ local function fixture(body, asynchronous)
 			WordReset = { observe_key = function() return false end, backspace_restore_enabled = function() return false end, apply_typed_newline = function() return false end, cascade_max_arrows = function() return 0 end },
 			terminators_mod = { is_terminator = function() return false end,
 				terminator_is_consumed = function() return false end },
-			engine = { on_char = function() state.engine_calls = (state.engine_calls or 0) + 1; return nil end },
+			engine = { is_waiting = function() return false end, on_char = function() state.engine_calls = (state.engine_calls or 0) + 1; return nil end },
 			RepeatKey = { is_enabled = function() return false end },
 			keyboard_hook = { held_modifiers = function() return {} end, held_modifier_role = function() return false end },
 		}, { __index = _G })

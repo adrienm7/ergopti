@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Metrics Privacy Defaults — Single Source
  * DESCRIPTION:
- * The three keystats privacy filters and the at-rest encryption opt-in are
- * declared once, in `_shared/settings/data/features/manifest.toml` under
+ * The three keystats privacy filters are declared once, in
+ * `_shared/settings/data/features/manifest.toml` under
  * `[[features.metrics]]`, and every driver resolves its default from there.
  *
  * THE ROOT CAUSE THIS FREEZES:
@@ -29,7 +29,7 @@
  * second, independent statement of which ids are the real ones.
  *
  * FAIL-CLOSED, DELIBERATELY:
- * The three filters default ON and encryption defaults OFF. The gate asserts the
+ * The three filters default ON. The gate asserts the
  * direction, not just the agreement — two drivers agreeing on "filtering off"
  * would satisfy a pure parity check and be exactly the wrong answer.
  * ==============================================================================
@@ -63,18 +63,16 @@ const HS_KEYSTATS = P('apps', 'ergoptia', 'src', 'macos', 'metrics', 'engine', '
 const CANONICAL = [
 	['private_filter_enabled', true],
 	['secure_filter_enabled', true],
-	['system_auth_filter_enabled', true],
-	['encrypt', false]
+	['system_auth_filter_enabled', true]
 ];
 
-// Ids that named the same four settings before they were merged. Any of these
+// Ids that named the same settings before they were merged. Any of these
 // reappearing anywhere is the duplication coming back.
 const RETIRED_IDS = [
 	'filter_private_browsing',
 	'metrics_filter_private_browsing',
 	'metrics_filter_secure_field',
-	'metrics_filter_system_auth',
-	'metrics_encrypt'
+	'metrics_filter_system_auth'
 ];
 
 const errors = [];
@@ -142,8 +140,7 @@ for (const [id, expected] of CANONICAL) {
 	if (actual !== String(expected)) {
 		errors.push(
 			`metrics.${id} defaults to ${actual}, expected ${expected}. The three filters fail CLOSED ` +
-				'(on) and encryption is an opt-in (off) — flipping either direction is a privacy change, ' +
-				'not a config tweak'
+				'(on): turning one off by default is a privacy change, not a config tweak'
 		);
 	}
 }

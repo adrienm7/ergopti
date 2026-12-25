@@ -95,7 +95,7 @@ ENV_USER_ROOT = "ERGOPTI_XKB_USER_ROOT"
 ENV_USER_HOME = "ERGOPTI_XKB_USER_HOME"
 
 # A registry id: the rule of tools/build/build-layouts-index.cjs.
-LAYOUT_ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+LAYOUT_ID_RE = re.compile(r"^[a-z][a-z0-9_]*\Z")
 
 MANIFEST_NAME = ".ergopti_plus_layouts.json"
 # The Compose input method state the daemon's layout menu reads
@@ -245,8 +245,8 @@ def write_text(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary = tempfile.mkstemp(prefix="." + path.name + ".", dir=str(path.parent))
     try:
-        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
-            stream.write(content)
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(content.encode("utf-8"))
         os.replace(temporary, str(path))
     finally:
         if os.path.exists(temporary):
@@ -326,7 +326,7 @@ def publish_shared_files(
     composes = [layout_paths(root, layout_id)["compose"] for layout_id in sorted(layouts)]
     texts = [(path, path.read_text(encoding="utf-8")) for path in composes if path.exists()]
     lines = kept + inline_xcompose_block(XCOMPOSE_MARKER, texts)
-    content = "\n".join(lines) + ("\n" if lines else "")
+    content = "\n".join(lines) + "\n"
     if content.strip():
         if content != existing:
             write_text(xcompose, content)
@@ -413,6 +413,10 @@ def install(
         raise InstallError(
             EXIT_VALIDATION, "the converted layout is inconsistent: " + "; ".join(problems)
         )
+    try:
+        patched_symbols = patch_symbols_default(symbols)
+    except ValueError as error:
+        raise InstallError(EXIT_VALIDATION, "the converted layout is inconsistent: %s" % error)
     installed = read_manifest(root)
     check_conflicts(root, layout_id, installed)
     paths = layout_paths(root, layout_id)
@@ -421,7 +425,7 @@ def install(
         name: path.read_text(encoding="utf-8") for name, path in paths.items() if path.exists()
     }
     try:
-        write_text(paths["symbols"], with_file_marker(patch_symbols_default(symbols), layout_id))
+        write_text(paths["symbols"], with_file_marker(patched_symbols, layout_id))
         write_text(paths["types"], with_file_marker(types, layout_id))
         if compose_source.exists():
             write_text(paths["compose"], compose_source.read_text(encoding="utf-8"))
@@ -446,7 +450,7 @@ def install(
     sibling = live_slots(layout_id)[1]
     if source_id is None and sibling in installed:
         # An update reaches the live copy too (apply_wayland keeps both alike).
-        mirrored = install(
+        return install(
             sibling,
             display_name,
             source_dir,
@@ -457,8 +461,6 @@ def install(
             allow_xorg,
             source_id=layout_id,
         )
-        if not mirrored["ok"]:
-            return mirrored
     return {"ok": True, "verified": verified, "detail": "installed in %s" % root}
 
 
@@ -660,7 +662,7 @@ def _live_refusal(code: str, detail: str) -> dict:
     return {"ok": False, "verified": False, "code": code, "detail": detail}
 
 
-def parse_arguments(argv: List[str]) -> argparse.Namespace:
+def parse_arguments(argv: Optional[List[str]]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Install registry layouts in the user XKB tree.")
     commands = parser.add_subparsers(dest="command", required=True)
     install_parser = commands.add_parser("install")
@@ -683,8 +685,8 @@ def parse_arguments(argv: List[str]) -> argparse.Namespace:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    args = parse_arguments(sys.argv[1:] if argv is None else argv)
-    if not LAYOUT_ID_RE.match(args.layout_id):
+    args = parse_arguments(argv)
+    if not LAYOUT_ID_RE.fullmatch(args.layout_id):
         print(json.dumps({"ok": False, "verified": None, "detail": "invalid layout id"}))
         return EXIT_ARGUMENTS
     root, home = user_root(), user_home()

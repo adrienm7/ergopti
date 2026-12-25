@@ -1,0 +1,14 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/core/**/*.ahk", "!{ergoptia.windows}/core/process/**"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/core/**/*.ahk",
+				"!{ergoptia.windows}/tests/unit/core/process/**"
+			]
+		}
+	],
+	"equivalents": []
+}

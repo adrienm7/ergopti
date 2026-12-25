@@ -577,14 +577,6 @@
 			"repro": "npm run test:app-colour-contrast"
 		},
 		{
-			"id": "ergopti-plus-languages",
-			"ordinal": 685,
-			"name": "Ergopti+ sections written only in French say so under the English page and every t() key has its English entry",
-			"cmd": "node",
-			"args": ["tools/test/test-ergopti-plus-languages.cjs"],
-			"repro": "npm run test:ergopti-plus-languages"
-		},
-		{
 			"id": "keyboard-walk",
 			"ordinal": 688,
 			"name": "the Studio keyboard walk refuses a trap, a repeated or hidden stop, a positive tabindex, a jump back up the page and a Shift+Tab order that differs",
@@ -594,7 +586,7 @@
 		},
 		{
 			"id": "keyboards-use-keyviz",
-			"ordinal": 690,
+			"ordinal": 689,
 			"name": "every keyboard the Lab, the site, the app's pages and the videos display is drawn by keyviz, no page drawing keys of its own",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboards-use-keyviz.cjs"],
@@ -602,7 +594,7 @@
 		},
 		{
 			"id": "heat-scale",
-			"ordinal": 691,
+			"ordinal": 690,
 			"name": "the Studio's heat figures read one blue-to-red scale, readable with its ink on every point in both themes, with key edges and legends",
 			"cmd": "node",
 			"args": ["tools/test/test-heat-scale.cjs"],
@@ -626,7 +618,7 @@
 		},
 		{
 			"id": "site-video-captions",
-			"ordinal": 698,
+			"ordinal": 697,
 			"name": "every video and embedded player of the site has a WebVTT captions track whose file exists and a transcript, and the checker refuses each missing part",
 			"cmd": "node",
 			"args": ["tools/test/test-site-video-captions.cjs"],
@@ -642,7 +634,7 @@
 		},
 		{
 			"id": "site-semantic-html",
-			"ordinal": 701,
+			"ordinal": 700,
 			"name": "every div and span of the site is justified in the reviewed allowlist with its exact count, none is interactive, and no Svelte accessibility warning is left",
 			"cmd": "node",
 			"args": ["tools/test/test-site-semantic-html.cjs"],
@@ -650,7 +642,7 @@
 		},
 		{
 			"id": "site-image-alternatives",
-			"ordinal": 702,
+			"ordinal": 701,
 			"name": "every img of the site has an alt, every inline svg and icon glyph is hidden or a named image, and the checker refuses each missing one",
 			"cmd": "node",
 			"args": ["tools/test/test-site-image-alternatives.cjs"],
@@ -658,7 +650,7 @@
 		},
 		{
 			"id": "keyboard-operability",
-			"ordinal": 703,
+			"ordinal": 702,
 			"name": "the keyboard operability judgement refuses every control only a mouse can use and every disclosure, popup or composite widget the keys do not drive, and the site and app window gates call it",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-operability.cjs"],
@@ -674,7 +666,7 @@
 		},
 		{
 			"id": "studio-reading-preferences",
-			"ordinal": 706,
+			"ordinal": 705,
 			"name": "every Studio page, on the site and in the app's windows, loads the shared reading preferences right after the theme, and the theme styles each of them",
 			"cmd": "node",
 			"args": ["tools/test/test-studio-reading-preferences.cjs"],
@@ -683,7 +675,7 @@
 		},
 		{
 			"id": "page-images",
-			"ordinal": 707,
+			"ordinal": 706,
 			"name": "the rendered page image check refuses an img without alt, a shown svg neither hidden nor named and a nameless role=img element",
 			"cmd": "node",
 			"args": ["tools/test/test-page-images.cjs"],
@@ -691,7 +683,7 @@
 		},
 		{
 			"id": "app-windows-semantic-markup",
-			"ordinal": 708,
+			"ordinal": 707,
 			"name": "the app windows write no div or span without a listed reason, no div or span acts as a control, and every img and svg has a text alternative or is hidden",
 			"cmd": "node",
 			"args": ["tools/test/test-app-windows-semantic-markup.cjs"],
@@ -699,7 +691,7 @@
 		},
 		{
 			"id": "reading-preferences-seed",
-			"ordinal": 709,
+			"ordinal": 708,
 			"name": "the reader's font and spacing are features with a11y_prefs.js's values, offered in the Configuration menu on the three drivers, and every app window's host seeds them",
 			"cmd": "node",
 			"args": ["tools/test/test-reading-preferences-seed.cjs"],
@@ -707,7 +699,7 @@
 		},
 		{
 			"id": "layout-editor-levels",
-			"ordinal": 710,
+			"ordinal": 709,
 			"name": "Neo 2's Mod3 and Mod4 levels and their held keys go through the layout editor's TOML save and reload, its exports name what they leave out, and the drivers' emulation lists the keys it cannot hold",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-editor-levels.cjs"],
@@ -715,7 +707,7 @@
 		},
 		{
 			"id": "page-direction",
-			"ordinal": 713,
+			"ordinal": 712,
 			"name": "every app window sets its root lang and dir from the locale, so Arabic and Hebrew lay out right to left, and no window rule names a physical left or right",
 			"cmd": "node",
 			"args": ["tools/test/test-page-direction.cjs"],
@@ -723,7 +715,7 @@
 		},
 		{
 			"id": "webview-host-pause-census",
-			"ordinal": 714,
+			"ordinal": 713,
 			"name": "every Windows window built on WebViewHost is placed in the pause census, and each configuration window among them answers its page while the driver is paused",
 			"cmd": "node",
 			"args": ["tools/test/test-webview-host-pause-census.cjs"],
@@ -731,7 +723,7 @@
 		},
 		{
 			"id": "studio-edit-history",
-			"ordinal": 715,
+			"ordinal": 714,
 			"name": "Ergopti Studio's undo history walks its named steps in order, a new edit after an undo clears Redo, it keeps the registry's number of steps, fails fast on an inconsistent use, answers Ctrl or Cmd with Z, Y and Shift+Z outside text fields, and names its steps in all 21 locales",
 			"cmd": "node",
 			"args": ["tools/test/test-studio-edit-history.cjs"],
@@ -739,7 +731,7 @@
 		},
 		{
 			"id": "studio-try",
-			"ordinal": 716,
+			"ordinal": 715,
 			"name": "Ergopti Studio's « Essayer » tab types a library layout's levels and dead keys, takes ?layout= and the former page's anchors, is listed by the Studio and the Disposition Ergopti, receives the redirect of /ergopti/utilisation, and names its strings in all 21 locales",
 			"cmd": "node",
 			"args": ["tools/test/test-studio-try.cjs"],
@@ -747,7 +739,7 @@
 		},
 		{
 			"id": "hotstring-editor-collapsed-sections",
-			"ordinal": 717,
+			"ordinal": 716,
 			"name": "the personal hotstring editor opens every category collapsed, while a fold click, a search, a new entry and a host refresh still show the right rows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-collapsed-sections.cjs"],
@@ -755,7 +747,7 @@
 		},
 		{
 			"id": "menu-font-faces",
-			"ordinal": 721,
+			"ordinal": 720,
 			"name": "every tray-menu reading-font face is an sfnt file whose name table carries the family and PostScript names the drivers select it by, one per non-default reading font",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-font-faces.cjs"],
@@ -763,7 +755,7 @@
 		},
 		{
 			"id": "layout-analysis-views",
-			"ordinal": 723,
+			"ordinal": 722,
 			"name": "layout analysis Pareto layers match a brute-force dominance check and the text trace counts every event exactly as the analysis measures the same text",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-analysis-views.cjs"],
@@ -771,7 +763,7 @@
 		},
 		{
 			"id": "js-shortcut-typing",
-			"ordinal": 724,
+			"ordinal": 723,
 			"name": "a corpus typed with the user's Ergopti+ shortcuts replays its shared vectors, uses only the enabled sections and personal hotstrings, and expands back to the clean text",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-typing.cjs"],
@@ -779,7 +771,7 @@
 		},
 		{
 			"id": "js-emulation-picker-page",
-			"ordinal": 725,
+			"ordinal": 724,
 			"name": "emulation picker page (search, keyboard, choice, refusal, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-emulation-picker-page.cjs"],
@@ -795,7 +787,7 @@
 		},
 		{
 			"id": "layout-context-keys",
-			"ordinal": 728,
+			"ordinal": 727,
 			"name": "a layout's own repeat and magic keys type what the shared vectors say, are refused when malformed, and are analysed as context-dependent ways that keep every count and never cost more than the fixed typing",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-context-keys.cjs"],
@@ -803,7 +795,7 @@
 		},
 		{
 			"id": "layout-context-keys-all-sources",
-			"ordinal": 729,
+			"ordinal": 728,
 			"name": "repeat, skip-repeat and magic keys of every shipped and corpus layout source type what the shared definition says on all three platforms",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-layout-context-keys-all-sources.cjs"],
@@ -811,7 +803,7 @@
 		},
 		{
 			"id": "macos-permission-dialog-keys",
-			"ordinal": 730,
+			"ordinal": 729,
 			"name": "the macOS permission dialog answers Enter once, with the focused button, and Escape with later",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-permission-dialog-keys.cjs"],
@@ -819,7 +811,7 @@
 		},
 		{
 			"id": "heat-key-label-contrast",
-			"ordinal": 751,
+			"ordinal": 750,
 			"name": "each key label of the typing dashboard's two keyboard heat maps reads at 7:1 on its fill, the fill moving out of the band no black or white ink reads on (WCAG 1.4.6)",
 			"cmd": "node",
 			"args": ["tools/test/test-heat-key-label-contrast.cjs"],
@@ -827,7 +819,7 @@
 		},
 		{
 			"id": "hotstring-editor-trigger-sort",
-			"ordinal": 757,
+			"ordinal": 756,
 			"name": "the personal hotstring editor sorts triggers in French collation: an accented letter with its base letter, never after z, and a ligature as its two letters",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-trigger-sort.cjs"],
@@ -835,7 +827,7 @@
 		},
 		{
 			"id": "screen-reader-phrases",
-			"ordinal": 764,
+			"ordinal": 763,
 			"name": "the screen-reader walk refuses a heading, landmark or control said with a wrong name, level, role or state, an order the reader did not follow and a live region it did not say",
 			"cmd": "node",
 			"args": ["tools/test/test-screen-reader-phrases.cjs"],
@@ -851,7 +843,7 @@
 		},
 		{
 			"id": "transfer-progress",
-			"ordinal": 767,
+			"ordinal": 766,
 			"name": "the shared transfer meter words raw byte counts as size, speed and time left in the page language, never goes back, and fills the download window's download and install kinds",
 			"cmd": "node",
 			"args": ["tools/test/test-transfer-progress.cjs"],
@@ -875,7 +867,7 @@
 		},
 		{
 			"id": "corpus-office-files",
-			"ordinal": 782,
+			"ordinal": 781,
 			"name": "a .docx and a .odt written on disk read end to end as their paragraphs, a deflated part whose central directory records two different sizes, and a document whose text part the archive lacks is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-office-files.cjs"],
@@ -883,7 +875,7 @@
 		},
 		{
 			"id": "layout-optimizer-search",
-			"ordinal": 783,
+			"ordinal": 782,
 			"name": "the arrangement search behind the Optimizer page, from the problem it builds through the change cost to the whole iteration trace of each of its five methods",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-optimizer-search.cjs"],
@@ -891,7 +883,7 @@
 		},
 		{
 			"id": "site-former-routes",
-			"ordinal": 784,
+			"ordinal": 783,
 			"name": "every former site address (the app and Lab ones renamed in v1.2.0 and the older ones) forwards to a real page with its query and anchor, and no site page links to a former app or Lab address",
 			"cmd": "node",
 			"args": ["tools/test/test-site-former-routes.cjs"],
@@ -899,7 +891,7 @@
 		},
 		{
 			"id": "keyviz-boundary",
-			"ordinal": 799,
+			"ordinal": 798,
 			"name": "@ergopti/keyviz imports nothing of the repository, its consumers import its declared entries only, and its ISO Enter outline is the layout editor's",
 			"cmd": "node",
 			"args": ["tools/test/test-keyviz-boundary.cjs"],
@@ -907,7 +899,7 @@
 		},
 		{
 			"id": "keyviz-keylayout-parity",
-			"ordinal": 800,
+			"ordinal": 799,
 			"name": "@ergopti/keyviz reads the shared .keylayout corpus to its canonical forms and every shipped layout as the web composer does, every layer and dead-key output",
 			"cmd": "node",
 			"args": ["tools/test/test-keyviz-keylayout-parity.cjs"],
@@ -915,7 +907,7 @@
 		},
 		{
 			"id": "site-keyboard-no-typed-characters",
-			"ordinal": 801,
+			"ordinal": 800,
 			"name": "the site keyboards' data and the keyviz geometries type no layout character by hand, and the retired hand-kept keyboard JSON stays gone",
 			"cmd": "node",
 			"args": ["tools/test/test-site-keyboard-no-typed-characters.cjs"],
@@ -931,7 +923,7 @@
 		},
 		{
 			"id": "js-i18n-missing",
-			"ordinal": 855,
+			"ordinal": 854,
 			"name": "npm run i18n:missing finds the absent, empty and untranslated values of every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-i18n-missing.cjs"],
@@ -962,24 +954,8 @@
 			"repro": "node tools/test/test-site-seo-gate.cjs"
 		},
 		{
-			"id": "site-tap-hold-legends",
-			"ordinal": 868,
-			"name": "the site's plus-variant tap-hold legends are derived from the drivers' tap-hold defaults, and drift in that file reaches or refuses the drawing",
-			"cmd": "node",
-			"args": ["tools/test/test-site-tap-hold-legends.cjs"],
-			"repro": "npm run test:site-tap-hold-legends"
-		},
-		{
-			"id": "site-hotstring-overlays",
-			"ordinal": 869,
-			"name": "the site's plus-variant « Virgule » and « Suffixes (À) » layers are read from the Ergopti extension's hotstring files on the keys of its .keylayout, refuse drift, and are named in all 21 locales",
-			"cmd": "node",
-			"args": ["tools/test/test-site-hotstring-overlays.cjs"],
-			"repro": "npm run test:site-hotstring-overlays"
-		},
-		{
 			"id": "layouts-web-emulation",
-			"ordinal": 870,
+			"ordinal": 867,
 			"name": "the browser's keylayout emulation types every shared keystroke and [layout] option vector as the drivers do, its legends are what a key types from rest, and every registry layout compiles",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/layout/layouts/tests/web/unit/keylayout_emulation.test.js"],
@@ -987,7 +963,7 @@
 		},
 		{
 			"id": "hotstrings-web-catalogue",
-			"ordinal": 871,
+			"ordinal": 868,
 			"name": "the shipped hotstring catalogue in the browser: its projection matches the generator and the manifest defaults, and it replays the output-token, catalogue-regression and family-sample corpora through @ergopti/hotstrings-web",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/features/hotstrings/tests/web/unit/*.test.js"],
@@ -995,20 +971,20 @@
 		},
 		{
 			"id": "emulator-web",
-			"ordinal": 872,
+			"ordinal": 869,
 			"name": "the web emulator routes physical keys through every real adapter (layout, tap-hold, navigation layer, CapsWord, repeat key, shipped hotstrings, metrics) as a visitor types",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
 				"--experimental-strip-types",
 				"--no-warnings",
 				"--test",
-				"packages/features/emulator/tests/web/integration/emulator.test.js"
+				"packages/features/emulator/tests/web/*/*.test.js"
 			],
 			"repro": "npm test --workspace @ergopti/emulator"
 		},
 		{
 			"id": "layout-analysis-properties",
-			"ordinal": 873,
+			"ordinal": 870,
 			"name": "layout analysis metrics hold under a left-right mirror, a row swap and a reversed text, partition every key bigram and trigram, equal a plain re-count of the Keyboard Layouts Doc definitions and stay near the Ergo-L analyser's published QWERTY values",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-analysis-properties.cjs"],
@@ -1016,7 +992,7 @@
 		},
 		{
 			"id": "css-px-to-rem",
-			"ordinal": 874,
+			"ordinal": 872,
 			"name": "the px to rem converter turns declaration lengths into rem and query lengths into em at the 16 px root, leaves strings and selectors alone and refuses a sheet whose root sets its font size, and no app window stylesheet sizes its root",
 			"cmd": "node",
 			"args": ["tools/test/test-css-px-to-rem.cjs"],
@@ -1024,7 +1000,7 @@
 		},
 		{
 			"id": "web-theme-scale",
-			"ordinal": 875,
+			"ordinal": 873,
 			"name": "the app windows' colour scale, derived at build from two base hues, keeps AAA text and 3:1 control edges for every hue of the wheel in the light and the dark appearance",
 			"cmd": "node",
 			"args": ["tools/test/test-web-theme-scale.cjs"],
@@ -1032,7 +1008,7 @@
 		},
 		{
 			"id": "tray-paused-icon-shape",
-			"ordinal": 876,
+			"ordinal": 875,
 			"name": "the paused tray logo differs from the running one by its outline, not only its colour",
 			"cmd": "node",
 			"args": ["tools/test/test-tray-paused-icon-shape.cjs"],
@@ -1040,7 +1016,7 @@
 		},
 		{
 			"id": "onboarding-import-step",
-			"ordinal": 882,
+			"ordinal": 879,
 			"name": "the first-run wizard ends on the offer to import from another application on every platform, starts it at No and never refuses Finish, and each host names the installed tools, keeps the answer across the restart and opens the import dialog",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-import-step.cjs"],
@@ -1048,7 +1024,7 @@
 		},
 		{
 			"id": "js-hotstring-palette-search",
-			"ordinal": 883,
+			"ordinal": 880,
 			"name": "hotstring palette search (accent folding, trigger word, exact trigger first, #category pills, pause command, history)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-search.cjs"],
@@ -1056,7 +1032,7 @@
 		},
 		{
 			"id": "js-hotstring-palette-page",
-			"ordinal": 884,
+			"ordinal": 881,
 			"name": "hotstring palette page (personal first, exact trigger first, Enter, actions, modifier digits and keycaps, history, category pills, pause, concealed clipboard, Escape, blur, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-page.cjs"],
@@ -1064,7 +1040,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-palette-intent",
-			"ordinal": 885,
+			"ordinal": 883,
 			"name": "the personal editor opens the palette's New prefilled in the default section and its Edit on the hotstring's trigger",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-palette-intent.cjs"],
@@ -1072,7 +1048,7 @@
 		},
 		{
 			"id": "js-hotstring-palette-limits-single-source",
-			"ordinal": 886,
+			"ordinal": 885,
 			"name": "the hotstring palette's history size, pause bounds and private mask are the page's on the Lua hosts and Windows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-limits-single-source.cjs"],
@@ -1080,7 +1056,7 @@
 		},
 		{
 			"id": "lab-page-turns",
-			"ordinal": 915,
+			"ordinal": 912,
 			"name": "the Lab scores the layout library in slices bounded by time that stop and go on, so the editor's panel ranks 819 layouts without freezing the page",
 			"cmd": "node",
 			"args": ["tools/test/test-lab-page-turns.cjs"],
@@ -1088,7 +1064,7 @@
 		},
 		{
 			"id": "layout-analysis-walks",
-			"ordinal": 916,
+			"ordinal": 913,
 			"name": "the layout analysis counts the same stream to the last bit whether it groups the key n-grams or adds them by kind, on whole and fractional counts",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-analysis-walks.cjs"],
@@ -1096,7 +1072,7 @@
 		},
 		{
 			"id": "lab-strings",
-			"ordinal": 917,
+			"ordinal": 914,
 			"name": "the Lab fills its strings from templates parsed once: every placeholder, a value as text, a missing value visible, a fraction without decimals refused",
 			"cmd": "node",
 			"args": ["tools/test/test-lab-strings.cjs"],
@@ -1104,15 +1080,15 @@
 		},
 		{
 			"id": "hotstring-trigger-conflicts",
-			"ordinal": 918,
-			"name": "the personal hotstring editor says whether a trigger is free, taken or shadowed by an entry that fires first (\",d\" at once hides \",date\"), lists the entries that can never fire and proposes short free triggers",
+			"ordinal": 915,
+			"name": "the personal hotstring editor says whether a trigger is free or taken, or which entry appears before it or replaces it (\",d\" at once, then \",date\"), lists the entries that can never fire and proposes short free triggers",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-trigger-conflicts.cjs"],
 			"repro": "npm run test:hotstring-trigger-conflicts"
 		},
 		{
 			"id": "onboarding-typography-page",
-			"ordinal": 919,
+			"ordinal": 916,
 			"name": "the first-run wizard offers typography while typing after the hotstrings on every platform, off until one click, with an example that follows the chosen rules and rules that start from the wizard's language",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-typography-page.cjs"],
@@ -1120,7 +1096,7 @@
 		},
 		{
 			"id": "onboarding-practice-step",
-			"ordinal": 920,
+			"ordinal": 917,
 			"name": "the first-run wizard closes on one shipped hotstring to type when the answers turn it on, with the chosen magic key, never blocks Finish, saves nothing and says its result in words, on every platform and in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-practice-step.cjs"],
@@ -1128,7 +1104,7 @@
 		},
 		{
 			"id": "site-playground",
-			"ordinal": 935,
+			"ordinal": 932,
 			"name": "the site's playground types what its page says to try through the shipped layouts, tap-hold keys and abbreviations, a feature turned off is absent, every registry layout opens, and Tab always leaves the field",
 			"cmd": "node",
 			"args": ["tools/test/test-site-playground.cjs"],
@@ -1136,7 +1112,7 @@
 		},
 		{
 			"id": "site-design",
-			"ordinal": 936,
+			"ordinal": 933,
 			"name": "the site's palette keeps AAA contrast round the hue circle in both themes, its generated colours are fresh, the new pages' styles hold no px, !important, typed colour, ID selector or unlayered rule, ship no script, type no release status, and the code sample on the home page runs",
 			"cmd": "node",
 			"args": ["tools/test/test-site-design.cjs"],
@@ -1144,7 +1120,7 @@
 		},
 		{
 			"id": "site-preferences",
-			"ordinal": 937,
+			"ordinal": 934,
 			"name": "the site's head script restores the kept theme and reading settings before the first paint and survives damaged or refused storage, and the visit counter is one setting that loads and allows nothing while it is empty",
 			"cmd": "node",
 			"args": ["tools/test/test-site-preferences.cjs"],
@@ -1152,7 +1128,7 @@
 		},
 		{
 			"id": "onboarding-typed-english",
-			"ordinal": 938,
+			"ordinal": 935,
 			"name": "the first-run wizard offers to leave English words alone on every platform, keeps the other typed languages, and starts as the setting is recommended",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-typed-english.cjs"],
@@ -1160,7 +1136,7 @@
 		},
 		{
 			"id": "shared-ui-classes-survive-scripts",
-			"ordinal": 943,
+			"ordinal": 940,
 			"name": "no app window script erases, by assigning className, the class its stylesheet selects an element by",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-ui-classes-survive-scripts.cjs"],
@@ -1168,7 +1144,7 @@
 		},
 		{
 			"id": "app-windows-engine-floor",
-			"ordinal": 944,
+			"ordinal": 941,
 			"name": "every app window script calls only functions and regular expressions the oldest supported WebView has",
 			"cmd": "node",
 			"args": ["tools/test/test-app-windows-engine-floor.cjs"],
@@ -1176,7 +1152,7 @@
 		},
 		{
 			"id": "keyboard-sighting",
-			"ordinal": 951,
+			"ordinal": 949,
 			"name": "the rendered keyboard check sees a hand-drawn keyboard by its letters or its key names, and leaves alphabets, keypads and lists alone",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-sighting.cjs"],
@@ -1184,7 +1160,7 @@
 		},
 		{
 			"id": "site-downloads",
-			"ordinal": 954,
+			"ordinal": 951,
 			"name": "the site offers the download of the visitor's system, and Linux files a release publishes and CI installs",
 			"cmd": "node",
 			"args": ["tools/test/test-site-downloads.cjs"],
@@ -1192,7 +1168,7 @@
 		},
 		{
 			"id": "layout-licences",
-			"ordinal": 955,
+			"ordinal": 952,
 			"name": "layout analysis: every layout names its licence, linked to its text, or says none is known",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-licences.cjs"],
@@ -1200,7 +1176,7 @@
 		},
 		{
 			"id": "subject-hues",
-			"ordinal": 956,
+			"ordinal": 954,
 			"name": "one hue per tab, AAA on every ground and apart for every vision",
 			"cmd": "node",
 			"args": ["tools/test/test-subject-hues.cjs"],
@@ -1208,7 +1184,7 @@
 		},
 		{
 			"id": "answer-charts",
-			"ordinal": 957,
+			"ordinal": 956,
 			"name": "the drawings of the answer blocks keep honest axes and whole tables",
 			"cmd": "node",
 			"args": ["tools/test/test-answer-charts.cjs"],
@@ -1216,7 +1192,7 @@
 		},
 		{
 			"id": "site-reference-layouts",
-			"ordinal": 970,
+			"ordinal": 969,
 			"name": "the site reads AZERTY from the .keylayout the repository generates",
 			"cmd": "node",
 			"args": ["tools/test/test-site-reference-layouts.cjs"],
@@ -1224,7 +1200,7 @@
 		},
 		{
 			"id": "site-compared-pairs",
-			"ordinal": 985,
+			"ordinal": 1022,
 			"name": "the site's layout comparisons type no figure by hand, claim nothing the data contradicts and never share a sentence",
 			"cmd": "node",
 			"args": ["tools/test/test-site-compared-pairs.cjs"],
@@ -1232,11 +1208,87 @@
 		},
 		{
 			"id": "visual-geometry",
-			"ordinal": 986,
+			"ordinal": 1024,
 			"name": "every rule of the visual geometry gate has its planted page and its list only names walked screens",
 			"cmd": "node",
 			"args": ["tools/test/test-visual-geometry.cjs"],
 			"repro": "npm run test:visual-geometry"
+		},
+		{
+			"id": "layout-letters-type-alone",
+			"ordinal": 1026,
+			"name": "in every published layout of the three systems, a letter types itself at once and is never a dead key",
+			"cmd": "node",
+			"args": ["tools/test/test-layout-letters-type-alone.cjs"],
+			"repro": "npm run test:layout-letters-type-alone"
+		},
+		{
+			"id": "ui-pages-behaviour",
+			"ordinal": 1034,
+			"name": "the shared pages, page scripts and page strings behave as their tests state",
+			"cmd": "node",
+			"args": ["tools/test/test-ui-pages-behaviour.cjs"],
+			"repro": "npm run test:ui-pages-behaviour"
+		},
+		{
+			"id": "layouts-format-behaviour",
+			"ordinal": 1036,
+			"name": "the layouts web emulation and the layout source loader keep the behaviour their unit tests state",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": [
+				"--test",
+				"packages/layout/layouts/tests/web/unit/mutation_*.test.js",
+				"packages/layout/format/tests/common/unit/*.test.cjs"
+			],
+			"repro": "npm run test:layouts-format-behaviour"
+		},
+		{
+			"id": "corpus-package",
+			"ordinal": 1085,
+			"name": "@ergopti/corpus names the languages, folders and files its catalog holds, lists every licensed code text and refuses an unknown language",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["--test", "packages/analysis/corpus/tests/common/unit/*.test.js"],
+			"repro": "npm test --workspace @ergopti/corpus"
+		},
+		{
+			"id": "optimizer-package",
+			"ordinal": 1087,
+			"name": "@ergopti/optimizer: the real Optimiser page, its runner, worker and answers act as a reader sees them, and the search keeps its rules from one trial to the next",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["--test", "packages/analysis/optimizer/tests/*/unit/*.test.js"],
+			"repro": "npm run test:optimizer-package"
+		},
+		{
+			"id": "analyzer-comparer-behaviour",
+			"ordinal": 1090,
+			"name": "the Comparer's real page shows, saves and hands over what its reader asks",
+			"cmd": "node",
+			"args": ["tools/test/test-analyzer-comparer-behaviour.cjs"],
+			"repro": "npm run test:analyzer-comparer-behaviour"
+		},
+		{
+			"id": "analyzer-package",
+			"ordinal": 1091,
+			"name": "@ergopti/analyzer measures, plans and scores small layouts as its documentation defines, metric by metric and analyser by analyser",
+			"cmd": "node",
+			"args": ["--test", "packages/analysis/analyzer/tests/common/unit/*/*.test.cjs"],
+			"repro": "node --test \"packages/analysis/analyzer/tests/common/unit/*/*.test.cjs\""
+		},
+		{
+			"id": "ergotype-behaviour",
+			"ordinal": 1092,
+			"name": "the typing trainer and the diagnostics, versions and first-run pages keep every behaviour their tests state",
+			"cmd": "node",
+			"args": ["tools/test/test-ergotype-behaviour.cjs"],
+			"repro": "npm run test:ergotype-behaviour"
+		},
+		{
+			"id": "editor-package",
+			"ordinal": 1093,
+			"name": "the layout editor package sources behave as their formats and docs say",
+			"cmd": "node",
+			"args": ["tools/test/test-editor-package.cjs"],
+			"repro": "npm run test:editor-package"
 		}
 	]
 }

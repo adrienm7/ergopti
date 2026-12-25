@@ -67,7 +67,7 @@ page. This package gives it the keyboard rules the drivers run, as pure ES
 modules fed events with their timestamps: no DOM, no timer, no clock.
 
 - **CapsWord**: the browser port of the shared auto-off policy
-  (`_shared/keyboard/engine/caps_word_auto_off.lua` and its AutoHotkey twin)
+  (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` and its AutoHotkey twin)
   and the session the Linux manager runs around it.
 - **Navigation layer**: the recommended layer file resolved per OS by the
   reference loader `tools/lib/keymap-layers.cjs`, and the drivers' repeat count.

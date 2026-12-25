@@ -63,10 +63,15 @@ const workflow = read(WORKFLOW);
 assert.doesNotMatch(workflow, /secrets\./, 'the proof signs with a throwaway identity only');
 assert.match(workflow, /macos-update-identity\.cjs archives "\$published"/);
 assert.match(workflow, /macos-update-identity\.cjs app "\$RUNNER_TEMP\/unpacked/);
-assert.match(workflow, /cron: '[^']+'/, 'the proof runs every night');
 const release = read(RELEASE);
 assert.match(release, /uses: \.\/\.github\/workflows\/macos-update-proof\.yml/);
 assert.match(release, /needs: \[[^\]]*macos-update\]/, 'Publish waits for the proof');
+const complete = read(repoPaths.abs('github.workflows', 'ci-complete.yml'));
+assert.match(
+	complete,
+	/if: \$\{\{ !inputs\.release \}\}\n\s+uses: \.\/\.github\/workflows\/macos-update-proof\.yml/,
+	'a complete run that publishes nothing makes the proof too'
+);
 
 if (process.platform === 'win32') {
 	reportNotExecuted('macOS update proof decisions', 'the proof runs on a POSIX host');

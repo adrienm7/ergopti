@@ -229,15 +229,15 @@ var LayoutTargetCompiler = (function () {
 		const characterKeys = new Set(tables.macKeycodes.keys.map((key) => key.code));
 		const free = ['roya', 'loya', 'kana'];
 		const usesKana = (source.layers || []).some((layer) => layerIds(layer).includes('kana'));
-		// The key a bit's virtual key goes on, or the reason it cannot.
-		const placed = (keys) => {
-			for (const key of keys) {
-				if (characterKeys.has(key)) continue;
-				const sc = plainScanCode(tables, key);
-				if (sc !== null) return { key, scan_code: sc };
-			}
-			return null;
-		};
+		// The keys a bit's virtual key can go on, and the first no other bit holds:
+		// a KLC names each scan code in one LAYOUT row.
+		const movable = (keys) =>
+			keys
+				.filter((key) => !characterKeys.has(key))
+				.map((key) => ({ key, scan_code: plainScanCode(tables, key) }))
+				.filter((place) => place.scan_code !== null);
+		const placed = (places) =>
+			places.find((place) => !bits.some((bit) => bit.scan_code === place.scan_code)) || null;
 		const take = (id, bit, key) => {
 			free.splice(free.indexOf(bit), 1);
 			bits.push(
@@ -248,7 +248,7 @@ var LayoutTargetCompiler = (function () {
 			tokens[id] = bit;
 		};
 		if (usesKana) {
-			const kanaKey = placed(holder(source, 'kana').keys);
+			const kanaKey = placed(movable(holder(source, 'kana').keys));
 			// Right Alt (E0) keeps Kana on the AltGr columns, as before.
 			if (kanaKey !== null) take('kana', 'kana', kanaKey);
 			else if (tokens.kana === null) refused.set('kana', 'kana_level_taken_by_alt');
@@ -269,9 +269,10 @@ var LayoutTargetCompiler = (function () {
 				refused.set(id, 'locked_modifier_not_in_klc');
 				continue;
 			}
-			const key = placed(held.keys);
+			const places = movable(held.keys);
+			const key = placed(places);
 			if (key === null) {
-				refused.set(id, 'modifier_key_not_in_klc');
+				refused.set(id, places.length ? 'modifier_key_taken_in_klc' : 'modifier_key_not_in_klc');
 				continue;
 			}
 			const bit = free.includes(id) && id !== 'kana' ? id : free[0];
