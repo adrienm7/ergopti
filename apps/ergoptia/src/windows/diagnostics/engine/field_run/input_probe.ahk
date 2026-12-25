@@ -337,8 +337,6 @@ _IP_TryAcquire(AdmissionFn := 0) {
 ; Opens the window the check types into and makes it the foreground window.
 ; @returns {Map|Integer} { gui, edit, owner }, 0 when native target admission failed.
 _IP_OpenTarget() {
-	if A_IsSuspended
-		return 0
 	Window := Gui("", WindowTitle(t("input_probe.title")))
 	; What happens, before anything is typed (field report 2026-12-09)
 	Window.AddText("w560", t("field_check.scratch.instruction"))
