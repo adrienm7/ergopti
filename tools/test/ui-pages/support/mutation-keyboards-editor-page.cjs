@@ -79,9 +79,11 @@ function loadPage() {
 		selector === '#list button'
 			? document.getElementById('list').querySelector('button')
 			: byTag(selector);
+	// As in a browser, the body holds the focus when no control does.
+	const body = { id: '' };
 	Object.defineProperty(document, 'activeElement', {
 		get() {
-			return this.focused && this.focused.isConnected ? this.focused : null;
+			return this.focused && this.focused.isConnected ? this.focused : body;
 		}
 	});
 	const element = Object.getPrototypeOf(document.createElement('p'));

@@ -65,6 +65,7 @@ test('a key with no code is shown by its HID number', () => {
 	assert.equal(Keys.numberOf('usage_000c_0184'), '0C:0184');
 	assert.equal(Keys.numberOf('usage_0007_00f0'), '07:00F0');
 	assert.equal(Keys.numberOf('KeyA'), null);
+	assert.equal(Keys.numberOf('usage_000c_01840'), null, 'five digits are no usage');
 });
 
 test('a HID number typed names a key of the keyboard or consumer page only', () => {
@@ -75,7 +76,8 @@ test('a HID number typed names a key of the keyboard or consumer page only', () 
 		'c0184',
 		'0x0c0184',
 		'000c/0184',
-		'c:184'
+		'c:184',
+		'0C : 0184'
 	])
 		assert.equal(Keys.fromNumber(text), 'usage_000c_0184', text);
 	assert.equal(Keys.fromNumber('7:4'), 'usage_0007_0004');

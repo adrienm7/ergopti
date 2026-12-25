@@ -466,3 +466,45 @@ test('Escape closes the window unless the page is listening or used it', () => {
 	page.click('close');
 	assert.deepEqual(messages(page), [from('cancel')]);
 });
+
+test('the drawings offered are these, the most common first', () => {
+	const forms = ['apple_iso', 'apple_ansi', 'iso', 'ansi', 'jis', 'abnt', 'ortho_4x12'];
+	assert.deepEqual(
+		openPage().options('form'),
+		forms.map((form) => [form, `<${form}>`])
+	);
+});
+
+test('a hold is named by its kind and its id together', () => {
+	const holds = [
+		{ kind: 'modifier', id: 'x', label: 'Modifier X' },
+		{ kind: 'layer', id: 'x', label: 'Layer X' }
+	];
+	const keys = [{ code: 'KeyA', native: true, hold: { kind: 'layer', id: 'x' } }];
+	const page = openPage({ holds, keyboards: [{ ...SET, keys, chords: [] }] });
+	assert.equal(page.lines()[0][2], 'Layer X');
+	assert.equal(page.byId('list-empty').hidden, true);
+});
+
+test('the same keyboards answered again keep the one chosen, and say nothing', () => {
+	const page = openPage({ keyboards: [SET, USB] });
+	page.change('keyboard', 'usb1');
+	page.receive({ keyboards: [SET, USB] });
+	assert.equal(page.byId('keyboard').value, 'usb1');
+	assert.deepEqual(page.status(), ['', 'status']);
+});
+
+test('a redraw moves the focus only from a control that was redrawn', () => {
+	const page = openPage({ keyboards: [SET] });
+	page.receive({ keyboards: [SET] });
+	assert.equal(page.document.focusedId, null, 'no control had it');
+	page.byId('set-ctrl_KeyS').focus();
+	page.receive({ keyboards: [SET] });
+	assert.equal(page.document.focusedId, 'set-ctrl_KeyS');
+	page.byId('forget').focus();
+	page.receive({ keyboards: [SET] });
+	assert.equal(page.document.focusedId, 'forget');
+	page.byId('remove-ctrl_KeyS').focus();
+	page.receive({ keyboards: [] });
+	assert.equal(page.document.focusedId, null, 'no keyboard is left to go to');
+});

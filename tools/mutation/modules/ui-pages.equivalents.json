@@ -1428,13 +1428,6 @@
 		"reason": "the four mutants of `known && rate > 0`: where the original yields `null`, the mutant passes `formatDuration` a value that is NaN, infinite or not above 0 (unknown total: `-shown / rate`; rate 0 or null: division by zero, or 0/0; rate is never negative), and it returns `null`."
 	},
 	{
-		"file": "user_workflows/editor_controls.js",
-		"source": "if (target) target.focus();",
-		"mutator": "ConditionalExpression",
-		"replacement": "true",
-		"reason": "every step kind declares a field, so a control is always found"
-	},
-	{
 		"file": "user_workflows/script.js",
 		"source": "let _actions = [];",
 		"mutator": "ArrayDeclaration",
@@ -1457,20 +1450,6 @@
 	},
 	{
 		"file": "user_workflows/script.js",
-		"source": "if (el.tagName === 'TITLE') document.title = _strings[key];",
-		"mutator": "ConditionalExpression",
-		"replacement": "false",
-		"reason": "setting the text of the title element already sets the document title"
-	},
-	{
-		"file": "user_workflows/script.js",
-		"source": "if (el.tagName === 'TITLE') document.title = _strings[key];",
-		"mutator": "StringLiteral",
-		"replacement": "\"\"",
-		"reason": "setting the text of the title element already sets the document title"
-	},
-	{
-		"file": "user_workflows/script.js",
 		"source": "rows.unshift({ value: current, label: current, type: '' });",
 		"mutator": "StringLiteral",
 		"replacement": "\"Stryker was here!\"",
@@ -1485,7 +1464,7 @@
 	},
 	{
 		"file": "user_workflows/script.js",
-		"source": "if (target) focusStep(target, to < from ? '.btn-up' : '.btn-down');",
+		"source": "if (target) StepValue.focusStep(target, to < from ? '.btn-up' : '.btn-down');",
 		"mutator": "EqualityOperator",
 		"replacement": "to <= from",
 		"reason": "a step never moves to its own place, so to < from and to <= from agree"
@@ -1580,5 +1559,54 @@
 		"mutator": "ConditionalExpression",
 		"replacement": "true",
 		"reason": "without images the empty map is checked, which every rule accepts"
+	},
+	{
+		"file": "keyboards_editor/keys.js",
+		"source": "return usage && `${usage[1].slice(-2)}:${usage[2]}`.toUpperCase();",
+		"mutator": "UnaryOperator",
+		"replacement": "+2",
+		"reason": "the page of a usage is four digits, so the last two are those from the third"
+	},
+	{
+		"file": "keyboards_editor/keys.js",
+		"source": "if (!CODE.test(event.code || '')) return { name: null, lone };",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "the filler has blanks, so it is no key code either"
+	},
+	{
+		"file": "keyboards_editor/keys.js",
+		"source": "? []",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "nameOf keeps the modifiers it knows only, and the filler is none"
+	},
+	{
+		"file": "keyboards_editor/script.js",
+		"source": "const setting = Keys.settingOf(keyboard, Keys.nameOf(code, Keys.isModifier(code) ? [] : held));",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "nameOf keeps the modifiers it knows only, and the filler is none"
+	},
+	{
+		"file": "keyboards_editor/script.js",
+		"source": "chosen.name = Keys.nameOf(code, Keys.isModifier(code) ? [] : held);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "nameOf keeps the modifiers it knows only, and the filler is none"
+	},
+	{
+		"file": "keyboards_editor/script.js",
+		"source": "say = speaker({ os: next.platform, levels: next.levels, layers: {} }, () => []);",
+		"mutator": "ArrowFunction",
+		"replacement": "() => undefined",
+		"reason": "the page asks for key names only, never who opens a layer"
+	},
+	{
+		"file": "keyboards_editor/script.js",
+		"source": "say = speaker({ os: next.platform, levels: next.levels, layers: {} }, () => []);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "the page asks for key names only, never who opens a layer"
 	}
 ]

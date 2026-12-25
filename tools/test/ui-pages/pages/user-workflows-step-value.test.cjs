@@ -311,8 +311,11 @@ test('a step gets the focus on its first control that can take it', () => {
 		};
 		return {
 			focused,
-			querySelector: (selector) =>
-				selector === '.step-fields' ? fields : (controls[selector] ?? null)
+			querySelector: (selector) => {
+				// As the DOM, which refuses a selector that says nothing.
+				if (selector === '') throw new SyntaxError('empty selector');
+				return selector === '.step-fields' ? fields : (controls[selector] ?? null);
+			}
 		};
 	};
 	const taken = (node, ...preferred) => {
