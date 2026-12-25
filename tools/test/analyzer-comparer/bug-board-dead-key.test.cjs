@@ -45,7 +45,7 @@ async function openDeadKeyAcrossLayouts({ page, keyOf }) {
 		['f'],
 		'the layout itself is drawn'
 	);
-	assert.equal(box.querySelector('.keyviz-dead-panel button'), null);
+	assert.equal(box.querySelector('.keyviz-dead-panel').hidden, true, 'no dead-key panel is left');
 }
 
 run('a board left on a dead key', {}, [openDeadKeyAcrossLayouts]).catch((error) => {
