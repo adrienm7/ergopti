@@ -1778,6 +1778,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-feature-matrix-command.cjs"],
 			"repro": "npm run test:ci-feature-matrix-command"
+		},
+		{
+			"id": "tools-ci-ci-stable-signing-publication",
+			"ordinal": 1129,
+			"name": "an unsigned stable exe is published only with its receipt, and every other case is refused",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-stable-signing-publication.cjs"],
+			"repro": "npm run test:ci-stable-signing-publication"
 		}
 	]
 }

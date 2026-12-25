@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-stable-signing-publication.cjs",
 				"{tools.test}/test-ci-feature-matrix-command.cjs",
 				"{tools.test}/test-ci-unit-admission-command.cjs",
 				"{tools.test}/test-ci-unit-admission.cjs",
@@ -449,6 +450,41 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "An absent value fails the pattern, or is no JSON, with either fallback."
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "typeof value !== 'object' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A value that is not an object cannot hold the required keys, so the key list refuses it either way."
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "text = fs.readFileSync(file, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "const value = parseClosedJson(fs.readFileSync(filename, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "now.getTime() < Date.parse(policy.authorization_date + 'T00:00:00Z')",
+			"original": "'T00:00:00Z'",
+			"replacement": "''",
+			"reason": "A date alone is read as midnight UTC, the instant the suffix spells."
+		},
+		{
+			"file": "{tools}/ci/windows-stable-signing.cjs",
+			"source": "const source = env.GITHUB_SHA || '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset source fails the commit pattern with either fallback."
 		}
 	]
 }
