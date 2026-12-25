@@ -86,7 +86,7 @@ Reset() {
 Save() => KLR_CacheSave(9, Map(), "D:\m\", "log", Map())
 
 ; What a refused save did once its stage was open: its lines, and no publication.
-Refused() {
+RefusedSave() {
 	Same(0, Save())
 	Same("1 ", Store.closed, "the stage is closed")
 	Same(1, RegExMatch(Store.opened[1], "^D:\\m\\cache\\reader\.sqlite\.stage\.\d+\.\d+$"), "a stage has its writer and its instant: " . Store.opened[1])
@@ -98,14 +98,14 @@ Refused() {
 
 Case_SavePageCopy() {
 	Child.answers["copy"] := 0
-	Same(true, InStr(Refused(), "KLR cache save failed: page copy") > 0)
+	Same(true, InStr(RefusedSave(), "KLR cache save failed: page copy") > 0)
 }
 
 Case_SaveTables() {
 	; Only the first statement, the image's own tables, is refused.
 	Asked := 0
 	Child.answers["exec"] := (*) => ++Asked > 1
-	Same(true, InStr(Refused(), "KLR cache save failed: state tables") > 0)
+	Same(true, InStr(RefusedSave(), "KLR cache save failed: state tables") > 0)
 }
 
 Case_SaveOpen() {
