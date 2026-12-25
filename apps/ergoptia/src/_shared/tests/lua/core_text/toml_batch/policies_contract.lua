@@ -43,6 +43,9 @@ local function register_create_rows(helpers)
 			check(helpers, writer, {
 				{ "the table is found segment by segment", "[deep.er]\nk = 2\n", {}, KEPT },
 				{ "a table on the way lacks the last segment", "[deep]\nx = 1\n", {}, "[deep]\nx = 1\n\n[deep.er]\nk = 1\n" },
+				-- A table header below a plain value would make the file unreadable.
+				{ "(toml-seed-below-scalar) a plain value on the way holds the place", "deep = 5\n", { set("a", "x", 1) }, "deep = 5\n\n[a]\nx = 1\n" },
+				{ "(toml-seed-below-scalar) so does a false one", "deep = false\n", {}, KEPT },
 				{ "an inline table gains the missing key", "deep = { er = { x = 1 } }\n", {}, "deep = { er = { x = 1 ,k = 1} }\n" },
 			}, { path = PATH })
 			writer.set_create_rows(PATH, { set("ext:p.q.r", "k", 1) })
