@@ -67,13 +67,13 @@ function M.new(options)
 	--- Reads the complete ScriptControl admission publication.
 	--- Before production configuration, the controller remains usable by isolated
 	--- checker tests; a failed configuration attempt permanently fails closed.
-	--- @return boolean paused
-	--- @return boolean transition_pending
-	--- @return integer epoch
-	--- @return boolean valid
+	--- @return integer|nil epoch Nil when the publication cannot be read.
+	--- @return boolean|nil paused
+	--- @return boolean|nil transition_pending
 	local function read_control_state()
 		if script_control == nil then
-			return false, false, 0, configuration_attempted ~= true
+			if configuration_attempted then return nil end
+			return 0, false, false
 		end
 		local paused_ok, paused = xpcall(script_control.is_paused, debug.traceback)
 		local transition_ok, transition_pending = xpcall(
@@ -82,18 +82,34 @@ function M.new(options)
 		if not paused_ok or type(paused) ~= "boolean"
 			or not transition_ok or type(transition_pending) ~= "boolean"
 			or not epoch_ok or type(epoch) ~= "number" then
-			return true, true, -1, false
+			return nil
 		end
-		return paused, transition_pending, epoch, true
+		return epoch, paused, transition_pending
 	end
 
 	--- Returns the active epoch only while new business work may be admitted.
 	--- @return integer|nil epoch
 	local function admission_epoch()
 		if configuration_attempted and registered ~= true then return nil end
-		local paused, transition_pending, epoch, valid = read_control_state()
-		if valid ~= true or paused == true or transition_pending == true then return nil end
+		local epoch, paused, transition_pending = read_control_state()
+		if paused or transition_pending then return nil end
 		return epoch
+	end
+
+	--- Withdraws the authority of every callback holding a token's authorization.
+	--- @param token table Exact bootstrap intent token.
+	local function revoke(token)
+		token.authorization = token.authorization + 1
+		token.authorized = false
+	end
+
+	--- Ends an intent for good: nothing may run or replay for it any more.
+	--- @param token table Exact bootstrap intent token.
+	local function retire(token)
+		revoke(token)
+		token.cancelled = true
+		token.intent_committed = false
+		token.resume_needed = false
 	end
 
 	--- Invokes the checker-owned exact resource join.
@@ -108,22 +124,19 @@ function M.new(options)
 		return true
 	end
 
-	--- Cancels the exact post-resume staging timer.
+	--- Cancels the exact post-resume staging timer. A stage whose timer is gone
+	--- owes nothing: its settlement released it, or nothing ever started.
 	--- @return boolean settled
 	local function cancel_resume_stage()
 		local stage = resume_stage
 		if stage == nil then return true end
 		stage.cancelled = true
 		if stage.acquiring == true then
-			stage.cancel_requested = true
 			Logger.debug(LOG,
 				"%s bootstrap resume-stage cancellation joined acquisition.", label)
 			return false
 		end
-		if not timer_live(stage.handle) then
-			if resume_stage == stage then resume_stage = nil end
-			return true
-		end
+		if not timer_live(stage.handle) then return true end
 		local ok, settled_or_error = xpcall(function()
 			return TimerScheduler.cancel(stage.handle)
 		end, debug.traceback)
@@ -132,161 +145,110 @@ function M.new(options)
 				label, tostring(settled_or_error))
 			return false
 		end
-		if resume_stage == stage then resume_stage = nil end
 		return true
 	end
 
 	--- Transfers an unreplayable committed intent to its checker terminal owner.
 	--- @param token table Exact bootstrap intent token.
 	--- @param reason string Stable failure reason.
-	--- @return boolean consumed
 	local function consume_replay_failure(token, reason)
-		if current ~= token then return token.cancelled == true end
-		if token.cancelled == true or token.intent_committed ~= true then return false end
+		if current ~= token then return end
 		local ok, consumed_or_error = xpcall(function()
 			return replay_failure(token, reason)
 		end, debug.traceback)
 		if not ok or consumed_or_error ~= true then
 			Logger.error(LOG, "%s bootstrap replay failure was not consumed: %s.",
 				label, tostring(consumed_or_error))
-			return false
+			return
 		end
-		token.authorization = token.authorization + 1
-		token.authorized = false
-		token.paused = true
-		token.cancelled = true
-		token.intent_committed = false
-		token.resume_needed = false
+		retire(token)
 		if current == token then current = nil end
-		return true
-	end
-
-	--- Reports whether a pause published during a replay took its intent over.
-	--- @param token table Replayed intent.
-	--- @param replay_authorization integer Authorization the replay ran under.
-	--- @param epoch integer Epoch the replay was staged for.
-	--- @return boolean owned
-	local function newer_pause_owns(token, replay_authorization, epoch)
-		if current ~= token or token.cancelled == true then return false end
-		return token.authorization ~= replay_authorization or admission_epoch() ~= epoch
 	end
 
 	--- Re-authorizes and replays one committed intent after exact RESUMED.
 	--- @param stage table Settled staging descriptor.
-	--- @return boolean replayed
 	local function activate_resume(stage)
 		local token = stage.token
-		if current ~= token or token.cancelled == true
-			or token.intent_committed ~= true or token.resume_needed ~= true then
-			return false
-		end
-		token.authorization = token.authorization + 1
 		local replay_authorization = token.authorization
 		token.authorized = true
-		token.paused = false
 		token.epoch = stage.epoch
 		local ok, replayed_or_error = xpcall(function()
 			return replay(token, stage.epoch)
 		end, debug.traceback)
-		if not ok or replayed_or_error ~= true then
-			local superseded = newer_pause_owns(token, replay_authorization, stage.epoch)
-			token.authorization = token.authorization + 1
-			token.authorized = false
-			token.paused = true
-			-- A pause that landed inside the replay refused it: nothing failed, and
-			-- that pause's own resume replays the intent, still in debt.
-			if ok and superseded then
-				Logger.debug(LOG, "%s bootstrap replay left to the newer pause.", label)
-				return false
-			end
-			Logger.error(LOG, "%s bootstrap replay refused: %s.",
-				label, tostring(replayed_or_error))
-			consume_replay_failure(token, "replay refused")
-			return false
-		end
 		-- Replay may synchronously complete the token or trigger another pause
-		-- through a native/user callback. Clear debt only while this exact replay
-		-- authorization is still current; a nested pause owns the newer debt.
-		if current == token and token.authorization == replay_authorization
-			and token.authorized == true and token.paused ~= true then
-			local epoch = admission_epoch()
-			if epoch == stage.epoch then token.resume_needed = false end
+		-- through a native/user callback: the debt then belongs to that pause.
+		local superseded = token.authorization ~= replay_authorization
+			or admission_epoch() ~= stage.epoch
+		if ok and replayed_or_error == true then
+			if not superseded then token.resume_needed = false end
+			return
 		end
-		return true
+		-- A pause that landed inside the replay refused it: nothing failed, and
+		-- that pause's own resume replays the intent, still in debt.
+		if ok and superseded and token.resume_needed then
+			revoke(token)
+			Logger.debug(LOG, "%s bootstrap replay left to the newer pause.", label)
+			return
+		end
+		revoke(token)
+		Logger.error(LOG, "%s bootstrap replay refused: %s.",
+			label, tostring(replayed_or_error))
+		consume_replay_failure(token, "replay refused")
 	end
 
-	--- Finishes or re-stages one post-resume continuation.
+	--- Finishes or re-stages one post-resume continuation. The timer callback and
+	--- its settlement both end here; the first one to find the timer gone acts.
 	--- @param stage table Exact staging descriptor.
-	--- @return boolean settled
 	local function finish_resume_stage(stage)
-		if resume_stage ~= stage then return false end
-		if timer_live(stage.handle) then return false end
-		if resume_stage == stage then resume_stage = nil end
-		if stage.cancelled == true then
-			-- complete() fences before attempting native cancellation. If that
-			-- rollback initially refused, exact later settlement can now release
-			-- the otherwise-blocking cancelled token as well as its stage.
-			if current == stage.token and stage.token.cancelled == true then
-				current = nil
-			end
-			return false
-		end
+		-- A timer firing before its start was acknowledged is no committed one.
+		if stage.acquiring == true then stage.cancelled = true end
+		if resume_stage ~= stage or stage.acquiring == true or timer_live(stage.handle) then return end
+		resume_stage = nil
+		local token = stage.token
+		-- complete() fences before attempting native cancellation. If that rollback
+		-- initially refused, exact later settlement releases the completed token,
+		-- which otherwise blocks its successors.
+		if current == token and token.cancelled == true then current = nil end
 		-- A candidate whose native start did not commit may still survive as
 		-- exact rollback debt. Its eventual settlement only releases that debt;
 		-- it must never authorize the replay it failed to stage.
-		if stage.committed ~= true then return false end
-		local paused, transition_pending, epoch, valid = read_control_state()
-		if valid ~= true or epoch ~= stage.epoch then
+		if stage.cancelled == true or stage.committed ~= true then return end
+		local epoch, paused, transition_pending = read_control_state()
+		if epoch ~= stage.epoch then
 			Logger.error(LOG, "%s bootstrap resume stage lost its exact epoch.", label)
-			consume_replay_failure(stage.token, "resume stage lost its exact epoch")
-			return false
+			consume_replay_failure(token, "resume stage lost its exact epoch")
+		elseif transition_pending then
+			stage_resume(token, stage.epoch)
+		elseif not paused then
+			-- A rolled-back resume publishes stable PAUSED for this same epoch: the
+			-- intent then stays parked until the next explicit resume stages it.
+			activate_resume(stage)
 		end
-		-- A rolled-back resume publishes stable PAUSED for this same epoch. Keep
-		-- the intent parked; the next explicit resume call will stage it again.
-		if paused == true and transition_pending ~= true then return false end
-		if transition_pending == true then
-			return stage_resume(stage.token, stage.epoch)
-		end
-		return activate_resume(stage)
 	end
 
 	--- Retains one zero-delay timer until the public pause state reaches RESUMED.
-	--- @param token table Current bootstrap intent token.
+	--- @param token table Current bootstrap intent token, still owing its replay.
 	--- @param epoch integer Exact ScriptControl resume generation.
 	--- @return boolean committed
 	stage_resume = function(token, epoch)
-		if current ~= token or token.cancelled == true
-			or token.intent_committed ~= true or token.resume_needed ~= true then
-			return false
-		end
 		if cancel_resume_stage() ~= true then return false end
 		local stage = {
 			token = token,
 			epoch = epoch,
 			cancelled = false,
-			cancel_requested = false,
 			acquiring = true,
 			committed = false,
 			handle = nil,
 		}
 		resume_stage = stage
-		local acquiring = true
-		local callback_during_acquisition = false
 		local ok, handle_or_error, committed = xpcall(function()
-			return TimerScheduler.after(0, function()
-				if acquiring then
-					callback_during_acquisition = true
-					return
-				end
-				finish_resume_stage(stage)
-			end)
+			return TimerScheduler.after(0, function() finish_resume_stage(stage) end)
 		end, debug.traceback)
 		if ok and type(handle_or_error) == "table" then stage.handle = handle_or_error end
 		stage.acquiring = false
-		acquiring = false
 		-- TimerScheduler fences a one-shot before invoking its user callback,
 		-- but a native stop refusal keeps the exact handle live. Settlement is
-		-- therefore the authoritative replay edge; the ordinary callback below
+		-- therefore the authoritative replay edge; the ordinary callback above
 		-- is merely an immediate retry when stop completed synchronously.
 		local observed_ok, observed = xpcall(function()
 			return TimerScheduler.onSettled(stage.handle, function()
@@ -296,21 +258,14 @@ function M.new(options)
 		if not observed_ok or observed ~= true then
 			Logger.error(LOG, "%s bootstrap resume-stage settlement observer refused: %s.",
 				label, tostring(observed))
-			stage.cancelled = true
 			cancel_resume_stage()
 			return false
 		end
-		local _, _, current_epoch, valid = read_control_state()
-		if not ok or committed ~= true or not timer_live(stage.handle)
-			or callback_during_acquisition == true
-			or stage.cancel_requested == true or stage.cancelled == true
-			or resume_stage ~= stage or current ~= token
-			or token.cancelled == true or token.intent_committed ~= true
-			or token.resume_needed ~= true or valid ~= true
-			or current_epoch ~= epoch then
+		-- A pause, a completion or a delivery that landed meanwhile cancelled it.
+		if committed ~= true or not timer_live(stage.handle)
+			or stage.cancelled == true or read_control_state() ~= epoch then
 			Logger.error(LOG, "%s bootstrap resume-stage acquisition refused: %s.",
 				label, tostring(ok and committed or handle_or_error))
-			stage.cancelled = true
 			cancel_resume_stage()
 			return false
 		end
@@ -324,13 +279,9 @@ function M.new(options)
 	--- @return boolean settled
 	function owner.pause()
 		local token = current
-		if token ~= nil and token.cancelled ~= true then
-			if token.paused ~= true then
-				token.authorization = token.authorization + 1
-				token.authorized = false
-				token.paused = true
-			end
-			if token.intent_committed == true then token.resume_needed = true end
+		if token ~= nil then
+			revoke(token)
+			token.resume_needed = token.intent_committed
 		end
 		local stage_settled = cancel_resume_stage()
 		local work_settled = invoke_quiesce()
@@ -343,12 +294,9 @@ function M.new(options)
 		if cancel_resume_stage() ~= true then return false end
 		if invoke_quiesce() ~= true then return false end
 		local token = current
-		if token == nil or token.cancelled == true
-			or token.intent_committed ~= true or token.resume_needed ~= true then
-			return true
-		end
-		local _, _, epoch, valid = read_control_state()
-		if valid ~= true then return false end
+		if token == nil or token.resume_needed ~= true then return true end
+		local epoch = read_control_state()
+		if epoch == nil then return false end
 		return stage_resume(token, epoch)
 	end
 
@@ -408,7 +356,6 @@ function M.new(options)
 			serial = serial,
 			authorization = 1,
 			authorized = true,
-			paused = false,
 			cancelled = false,
 			intent_committed = false,
 			resume_needed = false,
@@ -422,7 +369,7 @@ function M.new(options)
 	--- @param token table Exact token returned by begin().
 	--- @return boolean committed
 	function controller.commit(token)
-		if current ~= token or token.cancelled == true or token.authorized ~= true then
+		if current ~= token or token.authorized ~= true then
 			return false
 		end
 		token.intent_committed = true
@@ -434,15 +381,14 @@ function M.new(options)
 	--- @param token table Exact token returned by begin().
 	--- @return boolean committed
 	function controller.is_committed(token)
-		return current == token and token.cancelled ~= true
-			and token.intent_committed == true
+		return current == token and token.intent_committed == true
 	end
 
 	--- Captures the current in-memory authorization identity.
 	--- @param token table Exact token returned by begin().
 	--- @return integer|nil authorization
 	function controller.capture(token)
-		if current ~= token or token.cancelled == true or token.authorized ~= true then
+		if current ~= token or token.authorized ~= true then
 			return nil
 		end
 		local epoch = admission_epoch()
@@ -455,7 +401,7 @@ function M.new(options)
 	--- @param authorization integer Captured authorization identity.
 	--- @return boolean current_now
 	function controller.is_current(token, authorization)
-		if current ~= token or token.cancelled == true or token.authorized ~= true
+		if current ~= token or token.authorized ~= true
 			or token.authorization ~= authorization then
 			return false
 		end
@@ -468,11 +414,7 @@ function M.new(options)
 	--- @return boolean settled
 	function controller.complete(token)
 		if current ~= token then return false end
-		token.authorization = token.authorization + 1
-		token.authorized = false
-		token.cancelled = true
-		token.intent_committed = false
-		token.resume_needed = false
+		retire(token)
 		if cancel_resume_stage() ~= true then return false end
 		if current == token then current = nil end
 		return true
