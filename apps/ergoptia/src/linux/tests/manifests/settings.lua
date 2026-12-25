@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.core.text.test_inline_table_multiline_array",
 	"tests.unit.apps.test_app_chooser_mutation",
 	"tests.unit.apps.test_apps_menu_rows_mutation",
 	"tests.unit.apps.test_bundled_apps_mutation",

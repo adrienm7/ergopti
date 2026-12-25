@@ -961,8 +961,10 @@ local function decode_document(content, shapes)
 			if not target then return nil end
 			-- Arrays and multiline strings share one exact record boundary. Defer
 			-- coercion until neither a container nor a triple quote remains open.
+			-- An inline table may hold such a value, whose lines are its own.
 			local depth, multiline_quote = scan_bracket_depth(raw_trimmed, 0, nil)
-			if multiline_quote ~= nil or (raw_trimmed:sub(1, 1) == "[" and depth > 0) then
+			local opener = raw_trimmed:sub(1, 1)
+			if multiline_quote ~= nil or ((opener == "[" or opener == "{") and depth > 0) then
 				pending = {
 					key = parsed_key,
 					target = target,
