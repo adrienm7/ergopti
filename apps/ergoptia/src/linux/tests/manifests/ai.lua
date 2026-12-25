@@ -7,6 +7,16 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.local_servers.test_inventory_proof_mutation",
+	"tests.unit.ai.engine.local_servers.test_model_download_window_mutation",
+	"tests.unit.ai.engine.local_servers.test_owner_late_retirement_mutation",
+	"tests.unit.ai.engine.local_servers.test_policy_files_mutation",
+	"tests.unit.ai.engine.local_servers.test_owner_retention_mutation",
+	"tests.unit.ai.engine.local_servers.test_owner_receipts_mutation",
+	"tests.unit.ai.engine.local_servers.test_owner_lifecycle_mutation",
+	"tests.unit.ai.engine.local_servers.test_model_download_report_mutation",
+	"tests.unit.ai.engine.local_servers.test_model_download_guards_mutation",
+	"tests.unit.ai.engine.local_servers.test_model_delete_mutation",
 	"tests.unit.ai.engine.agent.test_connectors_behaviour",
 	"tests.unit.ai.engine.agent.test_connectors_handoff_behaviour",
 	"tests.unit.ai.engine.agent.test_connectors_tools_behaviour",
