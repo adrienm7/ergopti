@@ -212,6 +212,16 @@ _UFP_RetryOutcomes(State, Browser) {
 }
 _UFP_Test("a retry that fails again shows the new failure", _UFP_RetryOutcomes)
 
+_UFP_RetryBroken(State, Browser) {
+	AssertTrue(ManagedDownloadFailureWindow.Show(_MNW_ProxyReceipt(), State["owner"], (*) => true, _UFW_Refuse))
+	Host := ManagedDownloadFailureWindow.Current
+	Browser.Page.Loaded()
+	Log := UpdaterLog_Of(() => Browser.Page.Post(_UFW_Message(Host, "failure_action", "retry")))
+	AssertContains(Log, "[WARNING] [ManagedDownload] The failure action was refused (error_type=ValueError).")
+	_UFW_AssertGone(Host, Browser, "a retry that broke: its buttons would do nothing")
+}
+_UFP_Test("a retry that breaks closes the window", _UFP_RetryBroken)
+
 _UFP_MessageRefusals(State, Browser) {
 	Host := _UFW_Open(State, Browser)
 	Page := Browser.Page

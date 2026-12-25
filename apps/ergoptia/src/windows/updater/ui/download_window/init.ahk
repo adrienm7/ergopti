@@ -252,7 +252,7 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 		try Accepted := this.Failure.Handle(Payload, CurrentFn)
 		catch Any as Err {
 			LoggerWarn("ManagedDownload", "The failure action was refused (error_type={1}).", Type(Err))
-			return false
+			Accepted := false
 		}
 		; A retry consumed the failure without publishing another: nothing is left to show.
 		if this.Failure.Owner == 0
