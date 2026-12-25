@@ -539,6 +539,27 @@
 			"original": "self.reset()",
 			"replacement": "do end",
 			"reason": "The first observation finds no window and resets before reading any state."
+		},
+		{
+			"file": "{metrics}/src/common/media/identity.lua",
+			"source": "if page ~= 12 or not integer(usage, 65535) then return nil end",
+			"original": "65535",
+			"replacement": "65536",
+			"reason": "The catalogue admits no usage above 65535, so the lookup answers nil there either way."
+		},
+		{
+			"file": "{metrics}/src/common/media/identity.lua",
+			"source": "if not integer(code, 767) then return nil end",
+			"original": "not integer(code, 767)",
+			"replacement": "false",
+			"reason": "The table holds only admitted integer codes, so any other code already looks up nil."
+		},
+		{
+			"file": "{metrics}/src/common/media/identity.lua",
+			"source": "if not integer(code, 767) then return nil end",
+			"original": "767",
+			"replacement": "768",
+			"reason": "The catalogue admits no code above 767, so the lookup answers nil there either way."
 		}
 	]
 }

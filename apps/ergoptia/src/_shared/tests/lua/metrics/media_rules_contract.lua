@@ -69,6 +69,8 @@ local function document_cases()
 			refused("Media catalogue requires a dense array", function(c, first) c.keys[key] = first end)
 		end
 		refused("Media catalogue row is missing", function(c) c.keys[2] = 5 end)
+		refused("Media catalogue row is missing", function(c) c.keys[1] = 5 end)
+		helpers.assert_type(Identity.new(changed(function(c) c.keys = { c.keys[1] } end)), "table", "one key")
 		helpers.assert_type(Identity.new(changed(function(c) c._description = nil end)), "table")
 	end)
 
@@ -190,6 +192,8 @@ local function event_cases()
 		local policy, bucket = Identity.new(catalogue()), {}
 		policy.aggregate_hold(bucket, press_entry({ hold_ms = 20 }), 15)
 		helpers.assert_eq(policy.aggregate_hold(bucket, press_entry({ hold_ms = 10 }), 15), row())
+		helpers.assert_eq(policy.aggregate_hold({}, press_entry({ hold_ms = 0 }), 15),
+			row({ count = 1, sum_ms = 0, max_ms = 0, tap_count = 1, hold_count = 0 }))
 		fails("Media hold aggregate requires a bucket", function() policy.aggregate_hold(nil, press_entry(), 1) end)
 		for _, threshold in ipairs({ -1, 1.5, Release.MAX_HOLD_MS * 2 }) do
 			fails("Invalid media tap threshold", function() policy.aggregate_hold({}, press_entry(), threshold) end)
