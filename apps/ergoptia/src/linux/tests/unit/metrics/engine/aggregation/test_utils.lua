@@ -63,6 +63,18 @@ helpers.describe("_shared/metrics/engine/utils.lua", function()
 			helpers.assert_eq(K.char_class("è"), "letter")
 		end)
 
+		helpers.it("counts no quotation mark, degree or section sign as a letter", function()
+			for _, sign in ipairs({ "«", "»", "°", "§", "¿", "¡", "±", "©" }) do
+				helpers.assert_eq(K.char_class(sign), "other", sign)
+			end
+		end)
+
+		helpers.it("keeps the letters that share a lead byte with those signs", function()
+			for _, letter in ipairs({ "ª", "µ", "º", "À", "ß", "ÿ", "α", "я" }) do
+				helpers.assert_eq(K.char_class(letter), "letter", letter)
+			end
+		end)
+
 		helpers.it("classifies punctuation", function()
 			helpers.assert_eq(K.char_class("."), "punct")
 			helpers.assert_eq(K.char_class(","), "punct")
