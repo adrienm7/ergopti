@@ -2006,7 +2006,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		_menu_refresh_timer = hs.timer.doAfter(MENU_REFRESH_COALESCE_SEC, function()
 			_menu_refresh_timer = nil
 			Logger.debug(LOG, "Menu refresh requested by %s.", requester)
-			pcall(refresh_menu_now)
+			local refreshed, reason = pcall(refresh_menu_now)
+			if not refreshed then
+				Logger.error(LOG, "Menu refresh failed; the previous menu stays: %s.", tostring(reason))
+			end
 		end)
 	end
 
