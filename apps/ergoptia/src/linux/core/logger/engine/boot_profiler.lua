@@ -57,7 +57,8 @@ local _cpu_ms = process_cpu_ms
 
 -- Reads the process age at begin(); replaceable in tests, whose own process
 -- age is the test runner's.
-local _process_age_ms = function() return M.process_age_ms() end
+local function process_age_ms() return M.process_age_ms() end
+local _process_age_ms = process_age_ms
 
 -- Monotonic milliseconds at begin(); nil until the profiler is started.
 local _origin_ms = nil
@@ -99,9 +100,11 @@ end
 --- @return number|nil
 function M.process_age_ms(read)
 	read = read or read_small
-	local uptime = tonumber(((read("/proc/uptime") or ""):match("^(%d+%.?%d*)")))
+	local clock, stat = read("/proc/uptime"), read("/proc/self/stat")
+	if not clock or not stat then return nil end
+	local uptime = tonumber((clock:match("^(%d+%.?%d*)")))
 	-- Field 22 counted after the command name, which may hold spaces and parentheses.
-	local after_name = (read("/proc/self/stat") or ""):match("^.*%)%s(.*)$")
+	local after_name = stat:match("^.*%)%s(.*)$")
 	if not uptime or not after_name then return nil end
 	local fields = {}
 	for field in after_name:gmatch("%S+") do fields[#fields + 1] = field end
@@ -240,15 +243,14 @@ end
 --- Replaces the process age read at begin() (tests only). Pass nil to restore /proc.
 --- @param fn function|nil Zero-argument function returning milliseconds or nil.
 function M._use_process_age(fn)
-	_process_age_ms = fn or function() return M.process_age_ms() end
+	_process_age_ms = fn or process_age_ms
 end
 
 --- Resets every piece of state. Tests only.
 function M._reset_for_test()
-	_origin_ms, _cpu_origin_ms, _open, _open_cpu, _boot_ms, _done_stages = nil, nil, {}, {}, nil, {}
-	_load_ms = nil
-	_cpu_ms = process_cpu_ms
-	_process_age_ms = function() return M.process_age_ms() end
+	_origin_ms, _cpu_origin_ms, _load_ms, _boot_ms = nil, nil, nil, nil
+	_open, _open_cpu, _done_stages = {}, {}, {}
+	_cpu_ms, _process_age_ms = process_cpu_ms, process_age_ms
 end
 
 return M
