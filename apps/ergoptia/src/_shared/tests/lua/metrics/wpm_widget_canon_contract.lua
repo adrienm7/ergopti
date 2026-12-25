@@ -151,6 +151,7 @@ local function colour_cases()
 		helpers.assert_eq(Model.rgb("#ff0033"), { red = 1, green = 0, blue = 0.2 })
 		helpers.assert_eq(Model.rgb("ff0033"), { red = 1, green = 0, blue = 0.2 })
 		for _, bad in ipairs({ 5, "#ff003", "##ff0033", "#ff0033x", "x#ff0033" }) do helpers.assert_nil(Model.rgb(bad)) end
+		helpers.assert_eq(Model.rgb("#3366cc"), { red = 0.2, green = 0.4, blue = 0.8 })
 		helpers.assert_eq(Model.darken_hex("#ff0305", 0.5), "#800203")
 		helpers.assert_eq(Model.darken_hex("646464", 0.4), "#282828")
 		for _, bad in ipairs({ 5, "#12345", "#1234567", "x123456" }) do helpers.assert_nil(Model.darken_hex(bad, 1)) end

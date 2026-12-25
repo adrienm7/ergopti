@@ -41,6 +41,8 @@ local function frame_cases()
 		helpers.assert_eq(Model.compact_frame(canon, HELD, plain({ use_colors = false })).background, canon.colors.bg_manual)
 		helpers.assert_eq(Model.compact_frame(canon, { wpm = "x" }, OPTS).number, "0")
 		helpers.assert_eq(Model.compact_frame(canon, {}, OPTS).background, canon.colors.bg_manual)
+		canon.neutral_sources.none = false
+		helpers.assert_eq(Model.compact_frame(canon, nil, OPTS).background, canon.colors.bg_manual, "nothing held")
 	end)
 
 	helpers.it("(metrics-widget) draws the curve inside the panel, capped at its scale", function()
@@ -124,6 +126,12 @@ local function icon_cases()
 		local row = wide.widths[1] + wide.widths[2] + (wide.lefts[2] - wide.lefts[1] - wide.widths[1])
 		helpers.assert_true(row <= 12, "the row fits: " .. row)
 		helpers.assert_eq(wide.height, 10)
+		helpers.assert_eq(layout({ 4, 4 }, 2, 10, 16, 10), { top = 3, height = 10, scale_y = 1, lefts = { 3, 9 },
+			widths = { 4, 4 } }, "a row that just fits is left alone")
+		helpers.assert_eq(layout({ 10, 10 }, 2, 10, 16, 8), { top = 4, height = 8, scale_y = 0.8, lefts = { 4, 8 },
+			widths = { 3, 3 } })
+		local narrow = layout({ 100, 100 }, 20, 101, 160, 120)
+		helpers.assert_eq({ narrow.height, narrow.top, narrow.widths, narrow.lefts }, { 100, 30, { 54, 54 }, { 20, 85 } })
 		for _, bad in ipairs({ { {}, 0, 1 }, { { 1 }, -1, 1 }, { { 1 }, 0, 0 } }) do
 			helpers.assert_eq(pcall(layout, bad[1], bad[2], bad[3], 16), false)
 		end
@@ -229,6 +237,8 @@ local function dock_cases()
 		for _, edge in ipairs({ { -300, 732 }, { 200, -34 } }) do
 			helpers.assert_true(reason({ dock = { x = edge[1], y = edge[2], w = 600, h = 68 } }) ~= "dock_on_other_screen")
 		end
+		helpers.assert_eq(reason({ dock = { x = 200, y = 732, w = 1, h = 68 } }), "bottom_dock")
+		helpers.assert_eq(reason({ dock = { x = 200, y = 732, w = 600, h = 1 } }), "dock_height_out_of_range")
 		helpers.assert_eq(reason({ visible = FULL }), "no_bottom_dock")
 		helpers.assert_eq(place({ visible = false }).reason, "no_bottom_dock")
 		helpers.assert_eq(reason({ dock = { x = 200, y = 595, w = 600, h = 205 } }), "dock_height_out_of_range")
@@ -283,7 +293,7 @@ local function edit_cases()
 		local bare = { mode = "graph", width = 216, height = 72 }
 		helpers.assert_eq({ Model.frame_origin(canon, bare, 500, 400) }, { 364, 396 })
 		helpers.assert_eq({ Model.anchor_from_origin(canon, bare, 364, 396) }, { 500, 400 })
-		local pill = { mode = "compact", width = 80, height = 68 }
+		local pill = { mode = "compact", width = 40, height = 68 }
 		helpers.assert_eq({ Model.frame_origin(canon, pill, 1, 2) }, { 1, 2 })
 		helpers.assert_eq({ Model.anchor_from_origin(canon, pill, 3, 4) }, { 3, 4 })
 	end)
@@ -322,6 +332,7 @@ local function edit_cases()
 		near(Model.resize_scale(canon, 1, 40, 0), 1.5)
 		near(Model.resize_scale(canon, 1, 0, 34), 1.5)
 		near(Model.resize_scale(canon, 2, -40, -68), 1.5)
+		near(Model.resize_scale(canon, 2, -100, 0), 2)
 		near(Model.resize_scale(canon, 1, 900, 0), 3)
 		near(Model.resize_scale(canon, 1, -900, -900), 0.5)
 	end)
