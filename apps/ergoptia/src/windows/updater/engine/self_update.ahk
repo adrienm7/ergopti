@@ -270,42 +270,23 @@ _Updater_OnPowerBroadcast(wParam, lParam, msg, hwnd, ReevaluateFn := () => SetTi
 }
 
 ; Restarts the boot delay at the wake and re-arms the live cadence owner from
-; the schedule. Nothing is dispatched here: a due check runs from its timer.
+; the schedule. Nothing is dispatched here: a due check runs from its timer. A
+; queued callback of the superseded timer is inert: its arm epoch is stale.
 _Updater_ReevaluateAfterWake(*) {
-	global _UpdaterStartedAt
+	global _UpdaterStartedAt, _UpdaterBackgroundOwner
 	_UpdaterStartedAt := _Updater_EpochNow()
-	return _Updater_RearmBackgroundOwner("wake")
-}
-
-; Re-arms the one armed cadence owner for the current schedule and disarms the
-; timer it supersedes. A queued old callback is inert: its arm epoch is stale.
-_Updater_RearmBackgroundOwner(Reason) {
-	global _UpdaterBackgroundOwner
-	Owner := 0
-	PreviousCritical := Critical("On")
-	try {
-		if (IsObject(_UpdaterBackgroundOwner) and _UpdaterBackgroundOwner.Active
-			and _UpdaterBackgroundOwner.Armed and _UpdaterBackgroundOwner.Phase == "armed")
-			Owner := _UpdaterBackgroundOwner
-	} finally {
-		Critical(PreviousCritical)
-	}
-	if !IsObject(Owner) {
-		try LoggerDebug("Updater", "No armed update-check timer to re-evaluate after a {1}.", Reason)
+	Owner := _UpdaterBackgroundOwner
+	if !IsObject(Owner) or Owner.Phase != "armed" {
+		try LoggerDebug("Updater", "No armed update-check timer to re-evaluate after a wake.")
 		return false
 	}
-	OldTimerFn := Owner.TimerFn
 	Decision := _Updater_ScheduleDecision()
-	if !_Updater_ArmBackgroundOwner(Owner, -Decision.WaitMs) {
-		if Updater_StopBackgroundChecks(false, Owner)
-			try LoggerError("Updater", "Could not re-arm the background update timer after a {1}: {2}.",
-				Reason, Owner.LastArmError)
+	OldTimerFn := Owner.TimerFn
+	if !_Updater_ArmBackgroundOrRetire(Owner, -Decision.WaitMs, "re-arm the background update timer after a wake")
 		return false
-	}
-	if IsObject(OldTimerFn)
-		try _Updater_BackgroundSchedule(Owner, 0, OldTimerFn)
-	try LoggerInfo("Updater", "Update-check schedule re-evaluated after a {1}: next evaluation in {2} s ({3}).",
-		Reason, Decision.WaitMs // 1000, Decision.Reason)
+	try Owner.ScheduleFn.Call(OldTimerFn, 0)
+	try LoggerInfo("Updater", "Update-check schedule re-evaluated after a wake: next evaluation in {1} s ({2}).",
+		Decision.WaitMs // 1000, Decision.Reason)
 	return true
 }
 
@@ -322,12 +303,8 @@ _Updater_RearmBackgroundOwner(Reason) {
 ; Every period is one exact negative one-shot. Its callback publishes the next
 ; owned one-shot before dispatching HTTP, so a queued callback from an older
 ; Stop-Start epoch cannot adopt the successor's timer handle.
-Updater_StartBackgroundChecks(ScheduleFn := 0, IsLocalSource := unset) {
-	global UPDATER_CHECK_INTERVAL, _UpdaterBackgroundFn
-	global _UpdaterBackgroundOwner, _UpdaterBackgroundOwnerCounter
-	global _UpdaterAsyncAdmissionBoundary
-	if !IsSet(IsLocalSource)
-		IsLocalSource := Updater_IsLocalSource()
+Updater_StartBackgroundChecks(ScheduleFn := _Updater_ScheduleBackgroundTimer, IsLocalSource := Updater_IsLocalSource()) {
+	global UPDATER_CHECK_INTERVAL, _UpdaterBackgroundOwner, _UpdaterAsyncAdmissionBoundary
 	if IsLocalSource {
 		try LoggerDebug("Updater", "Local source — background checks disabled.")
 		return true
@@ -336,29 +313,22 @@ Updater_StartBackgroundChecks(ScheduleFn := 0, IsLocalSource := unset) {
 		try LoggerDebug("Updater", "Check interval is 0 (never) — background checks disabled.")
 		return true
 	}
+	; The first timer follows the persisted schedule: the boot delay for a fresh
+	; install or an overdue check, the remaining wait otherwise (bounded by the
+	; re-evaluation period). It used to fire min(30 s, interval) after every boot.
+	Decision := _Updater_ScheduleDecision()
 	Owner := 0
-	AlreadyRunning := false
-	AdmissionClosed := false
 	PreviousCritical := Critical("On")
 	try {
 		AdmissionClosed := IsObject(_UpdaterAsyncAdmissionBoundary)
-		AlreadyRunning := IsSet(_UpdaterBackgroundFn)
-			or IsObject(_UpdaterBackgroundOwner)
-		if !AdmissionClosed and !AlreadyRunning {
-			_UpdaterBackgroundOwnerCounter += 1
-			Owner := {
-				Id: _UpdaterBackgroundOwnerCounter,
-				Active: true,
-				Armed: false,
-				Phase: "reserved",
+		if !AdmissionClosed and !IsObject(_UpdaterBackgroundOwner)
+			_UpdaterBackgroundOwner := Owner := {
+				Phase: "idle",
 				ScheduleFn: ScheduleFn,
 				TimerFn: 0,
 				ArmEpoch: 0,
-				FiredArmEpoch: 0,
 				LastArmError: ""
 			}
-			_UpdaterBackgroundOwner := Owner
-		}
 	} finally {
 		Critical(PreviousCritical)
 	}
@@ -366,205 +336,131 @@ Updater_StartBackgroundChecks(ScheduleFn := 0, IsLocalSource := unset) {
 		try LoggerDebug("Updater", "Background checks refused during channel replacement.")
 		return false
 	}
-	if AlreadyRunning {
+	if !IsObject(Owner) {
 		try LoggerDebug("Updater", "Background checks already running — ignoring start.")
 		return true
 	}
-	; The first timer follows the persisted schedule: the boot delay for a fresh
-	; install or an overdue check, the remaining wait otherwise (bounded by the
-	; re-evaluation period). It used to fire min(30 s, interval) after every boot.
-	Decision := _Updater_ScheduleDecision()
-	FirstMs := Decision.WaitMs
-	if !_Updater_ArmBackgroundOwner(Owner, -FirstMs) {
-		Retired := false
-		PreviousCritical := Critical("On")
-		try {
-			if (IsObject(_UpdaterBackgroundOwner)
-				and ObjPtr(_UpdaterBackgroundOwner) == ObjPtr(Owner)) {
-				Owner.Active := false
-				Owner.Armed := false
-				Owner.Phase := "retired"
-				_UpdaterBackgroundFn := unset
-				_UpdaterBackgroundOwner := 0
-				Retired := true
-			}
-		} finally {
-			Critical(PreviousCritical)
-		}
-		if Retired and IsObject(Owner.TimerFn) {
-			try _Updater_BackgroundSchedule(Owner, 0)
-			; Owner.TimerFn is a BoundFunc that captures Owner. Break that reference
-			; cycle after the exact callback has been disarmed.
-			Owner.TimerFn := 0
-		}
-		try LoggerError("Updater", "Could not arm background update timer: {1}.",
-			Owner.LastArmError == "" ? "timer owner was displaced" : Owner.LastArmError)
+	if !_Updater_ArmBackgroundOrRetire(Owner, -Decision.WaitMs, "arm the background update timer")
 		return false
-	}
 	try LoggerInfo("Updater", "Background update checks armed (every {1} s; next evaluation in {2} s, {3}).",
-		UPDATER_CHECK_INTERVAL, FirstMs // 1000, Decision.Reason)
+		UPDATER_CHECK_INTERVAL, Decision.WaitMs // 1000, Decision.Reason)
 	return true
 }
 
-; Arms one exact one-shot callback. If an injected scheduler dispatches inline,
-; the callback records that this arm was consumed and Start retries once with a
-; fresh epoch; success therefore always means a future callback exists.
-_Updater_ArmBackgroundOwner(Owner, DelayMs) {
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
-	global _UpdaterAsyncAdmissionBoundary
-	global UPDATER_BACKGROUND_ARM_MAX_ATTEMPTS
-	if Type(Owner) != "Object"
-		return false
-	loop UPDATER_BACKGROUND_ARM_MAX_ATTEMPTS {
-		ArmEpoch := 0
-		TimerFn := 0
-		PreviousCritical := Critical("On")
-		try {
-			if IsObject(_UpdaterAsyncAdmissionBoundary) {
-				Owner.LastArmError := "channel replacement closed timer admission"
-				return false
-			}
-			if (!Owner.Active or !IsObject(_UpdaterBackgroundOwner)
-				or ObjPtr(_UpdaterBackgroundOwner) != ObjPtr(Owner)) {
-				Owner.LastArmError := "timer owner lost before arm"
-				return false
-			}
-			Owner.ArmEpoch += 1
-			ArmEpoch := Owner.ArmEpoch
-			Owner.FiredArmEpoch := 0
-			Owner.Armed := false
-			Owner.Phase := "arming"
-			TimerFn := Updater_BackgroundTick.Bind(Owner, ArmEpoch)
-			Owner.TimerFn := TimerFn
-			_UpdaterBackgroundFn := TimerFn
-		} finally {
-			Critical(PreviousCritical)
-		}
-		ArmOk := false
-		ArmErr := 0
-		try ArmOk := _Updater_ResultSucceeded(
-			_Updater_BackgroundSchedule(Owner, DelayMs))
-		catch as Err
-			ArmErr := Err
-		ExactOwner := false
-		ConsumedInline := false
-		PreviousCritical := Critical("On")
-		try {
-			ExactOwner := Owner.Active and IsObject(_UpdaterBackgroundOwner)
-				and ObjPtr(_UpdaterBackgroundOwner) == ObjPtr(Owner)
-				and !IsObject(_UpdaterAsyncAdmissionBoundary)
-				and Owner.ArmEpoch == ArmEpoch
-				and IsSet(_UpdaterBackgroundFn)
-				and ObjPtr(_UpdaterBackgroundFn) == ObjPtr(TimerFn)
-			ConsumedInline := ExactOwner and Owner.FiredArmEpoch == ArmEpoch
-			if (ExactOwner and ArmOk and !ConsumedInline) {
-				Owner.Armed := true
-				Owner.Phase := "armed"
-				Owner.LastArmError := ""
-			} else if ExactOwner {
-				Owner.Phase := ArmOk ? "armConsumed" : "armFailed"
-				Owner.LastArmError := IsObject(ArmErr)
-					? ArmErr.Message
-					: (ArmOk
-						? "timer callback consumed the arm inline"
-						: "timer scheduler returned false")
-			}
-		} finally {
-			Critical(PreviousCritical)
-		}
-		if !ExactOwner {
-			; Stop may have retired this owner while its scheduler pumped messages.
-			; Disarm only the detached callback; never touch the replacement owner.
-			try _Updater_BackgroundSchedule(Owner, 0, TimerFn)
-			Owner.TimerFn := 0
-			return false
-		}
-		if !ArmOk
-			return false
-		if !ConsumedInline
-			return true
-	}
-	Owner.LastArmError := "timer callback consumed every bounded arm attempt inline"
+; The cadence arms only one-shots. Keeping the negative sign at the SetTimer site
+; lets the fast-timer inventory prove this cannot become a hidden repeating
+; poller; a delay of 0 deletes the timer.
+_Updater_ScheduleBackgroundTimer(TimerFn, DelayMs) {
+	SetTimer(TimerFn, -Abs(DelayMs))
+	return true
+}
+
+_Updater_BackgroundOwnerCurrent(Owner) {
+	global _UpdaterBackgroundOwner
+	return IsObject(_UpdaterBackgroundOwner) and ObjPtr(_UpdaterBackgroundOwner) == ObjPtr(Owner)
+}
+
+; Arms the owner, or retires it and says why. A successor installed while the
+; scheduler ran keeps the cadence, and nothing is reported.
+; @param Action {String} What could not be done, for the log.
+_Updater_ArmBackgroundOrRetire(Owner, DelayMs, Action) {
+	if _Updater_ArmBackgroundOwner(Owner, DelayMs)
+		return true
+	if Updater_StopBackgroundChecks(false, Owner)
+		try LoggerError("Updater", "Could not {1}: {2}.", Action, Owner.LastArmError)
 	return false
 }
 
-_Updater_BackgroundSchedule(Owner, DelayMs, TimerFn := unset) {
-	if Type(Owner) != "Object" or !Owner.HasOwnProp("TimerFn")
-		return false
-	if !IsSet(TimerFn)
-		TimerFn := Owner.TimerFn
-	if !IsObject(TimerFn)
-		return false
-	if Owner.HasOwnProp("ScheduleFn") and IsObject(Owner.ScheduleFn)
-		return Owner.ScheduleFn.Call(TimerFn, DelayMs)
-	; Default cadence arms only one-shots. Keeping the negative sign at the
-	; SetTimer site also lets the fast-timer inventory prove this cannot become a
-	; hidden repeating poller.
-	if DelayMs == 0
-		SetTimer(TimerFn, 0)
-	else
-		SetTimer(TimerFn, -Abs(DelayMs))
-	return true
+; Arms one exact one-shot callback. If a scheduler dispatches inline, the
+; callback records that this arm was consumed and a fresh epoch is armed;
+; success therefore always means a future callback exists.
+_Updater_ArmBackgroundOwner(Owner, DelayMs) {
+	global _UpdaterAsyncAdmissionBoundary, UPDATER_BACKGROUND_ARM_MAX_ATTEMPTS
+	loop UPDATER_BACKGROUND_ARM_MAX_ATTEMPTS {
+		if !_Updater_BackgroundOwnerCurrent(Owner)
+			return false
+		Owner.ArmEpoch += 1
+		Owner.Phase := "arming"
+		TimerFn := Owner.TimerFn := Updater_BackgroundTick.Bind(Owner, Owner.ArmEpoch)
+		Scheduled := false
+		Refusal := "the scheduler refused the timer"
+		try Scheduled := _Updater_ResultSucceeded(Owner.ScheduleFn.Call(TimerFn, DelayMs))
+		catch as Err
+			Refusal := Err.Message
+		PreviousCritical := Critical("On")
+		try {
+			Kept := _Updater_BackgroundOwnerCurrent(Owner) and !IsObject(_UpdaterAsyncAdmissionBoundary)
+			if Kept and Scheduled and Owner.Phase == "arming" {
+				Owner.Phase := "armed"
+				return true
+			}
+		} finally {
+			Critical(PreviousCritical)
+		}
+		if !Kept {
+			; Stop may have retired this owner while its scheduler pumped messages.
+			; Disarm only the detached callback; never touch the replacement owner.
+			try Owner.ScheduleFn.Call(TimerFn, 0)
+			Owner.TimerFn := 0
+			Owner.LastArmError := "a channel replacement closed the timer"
+			return false
+		}
+		if !Scheduled {
+			Owner.LastArmError := Refusal
+			return false
+		}
+	}
+	Owner.LastArmError := "the timer fired each time it was armed"
+	return false
 }
 
 ; Stops the periodic timer if armed. Safe to call when nothing is running.
+; @param ExpectedOwner {Object} Stops only this owner's cadence, when given.
 Updater_StopBackgroundChecks(CancelInFlight := true, ExpectedOwner := 0) {
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
-	Stopped := false
-	ExpectedOwnerLost := false
-	Owner := 0
-	TimerFn := 0
+	global _UpdaterBackgroundOwner
 	PreviousCritical := Critical("On")
 	try {
-		if (IsObject(ExpectedOwner)
-			and (!IsObject(_UpdaterBackgroundOwner)
-				or ObjPtr(_UpdaterBackgroundOwner) != ObjPtr(ExpectedOwner))) {
-			ExpectedOwnerLost := true
-		} else if IsSet(_UpdaterBackgroundFn) or IsObject(_UpdaterBackgroundOwner) {
-			Stopped := true
-			Owner := IsObject(_UpdaterBackgroundOwner)
-				? _UpdaterBackgroundOwner : 0
-			TimerFn := IsObject(Owner) ? Owner.TimerFn : _UpdaterBackgroundFn
-			if IsObject(Owner) {
-				Owner.Active := false
-				Owner.Armed := false
-				Owner.Phase := "retiring"
-			}
-			; Producer retirement is visible before SetTimer or cancellation can
-			; pump a queued callback.
-			_UpdaterBackgroundFn := unset
-			_UpdaterBackgroundOwner := 0
-		}
+		if IsObject(ExpectedOwner) and !_Updater_BackgroundOwnerCurrent(ExpectedOwner)
+			return false
+		Owner := _UpdaterBackgroundOwner
+		; Producer retirement is visible before SetTimer or cancellation can
+		; pump a queued callback.
+		_UpdaterBackgroundOwner := 0
 	} finally {
 		Critical(PreviousCritical)
 	}
-	StopErr := 0
-	if Stopped
+	Failure := ""
+	if IsObject(Owner) {
 		try LoggerTrace("Updater", "Stopping background update checks…")
-	if Stopped and IsObject(TimerFn) {
-		try {
-			if IsObject(Owner) {
-				if !_Updater_ResultSucceeded(_Updater_BackgroundSchedule(Owner, 0))
-					StopErr := Error("background scheduler returned false while disarming")
-			} else {
-				SetTimer(TimerFn, 0)
+		if IsObject(Owner.TimerFn) {
+			try {
+				if !_Updater_ResultSucceeded(Owner.ScheduleFn.Call(Owner.TimerFn, 0))
+					Failure := "the scheduler refused to disarm it"
+			} catch as Err {
+				Failure := Err.Message
 			}
-		} catch as Err {
-			StopErr := Err
-		}
-		if IsObject(Owner)
-			Owner.Phase := IsObject(StopErr) ? "disarmFailed" : "retired"
-		if IsObject(Owner)
+			; The callback captures its owner: break that reference cycle.
 			Owner.TimerFn := 0
+		}
+		if Failure != ""
+			try LoggerError("Updater", "Could not disarm the background update timer: {1}.", Failure)
 	}
-	if IsObject(StopErr)
-		try LoggerError("Updater", "Could not disarm background update timer: {1}.", StopErr.Message)
 	; Cancellation runs only after the producer has become unreachable.
-	if CancelInFlight and !ExpectedOwnerLost
+	if CancelInFlight
 		_Updater_CancelAsyncChecks()
-	if Stopped
+	if IsObject(Owner)
 		try LoggerDone("Updater", "Background update checks stopped.")
-	return !ExpectedOwnerLost and !IsObject(StopErr)
+	return Failure == ""
+}
+
+; Pause invariant: a suspended driver must be fully silent. SetTimer callbacks
+; are not gated by native Suspend, so the tick re-arms itself first (the loop
+; survives the pause) and asks nothing here while suspended. The record is left
+; unchanged, so the check runs at the first re-evaluation after resuming.
+_Updater_BackgroundMayDispatch(Owner) {
+	global _UpdaterAsyncAdmissionBoundary
+	return !A_IsSuspended and !IsObject(_UpdaterAsyncAdmissionBoundary)
+		and _Updater_BackgroundOwnerCurrent(Owner) and !Updater_IsLocalSource()
 }
 
 ; One iteration of the background poller: re-arms itself for the next interval,
@@ -572,84 +468,37 @@ Updater_StopBackgroundChecks(CancelInFlight := true, ExpectedOwner := 0) {
 ; off this tick in _Updater_HandleBackgroundResult, so the network round-trip
 ; never blocks the main thread — the synchronous call here was what froze
 ; keyboard remapping a few seconds after startup on a slow or stalled network.
-_Updater_BackgroundMayDispatch(IsLocalSource := unset, ExpectedOwner := 0) {
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
-	global _UpdaterAsyncAdmissionBoundary
-	if A_IsSuspended
-		return false
-	if IsObject(_UpdaterAsyncAdmissionBoundary)
-		return false
-	if !IsSet(_UpdaterBackgroundFn) or !IsObject(_UpdaterBackgroundOwner)
-		return false
-	if (IsObject(ExpectedOwner)
-		and ObjPtr(ExpectedOwner) != ObjPtr(_UpdaterBackgroundOwner))
-		return false
-	if (!_UpdaterBackgroundOwner.Active or !_UpdaterBackgroundOwner.Armed
-		or _UpdaterBackgroundOwner.Phase != "armed")
-		return false
-	if !IsSet(IsLocalSource)
-		IsLocalSource := Updater_IsLocalSource()
-	return !IsLocalSource
-}
-
-Updater_BackgroundTick(Owner := 0, ArmEpoch := 0, *) {
-	global UPDATER_CHANNEL, UPDATER_CHECK_INTERVAL, _UpdaterBackgroundFn
-	global _UpdaterBackgroundOwner
-	global UPDATER_REQUEST_ORIGIN_BACKGROUND
-	if !IsObject(Owner) {
-		Owner := _UpdaterBackgroundOwner
-		if IsObject(Owner)
-			ArmEpoch := Owner.ArmEpoch
-	}
-	InlineArm := false
+Updater_BackgroundTick(Owner, ArmEpoch, *) {
+	global UPDATER_CHANNEL, UPDATER_REQUEST_ORIGIN_BACKGROUND
 	MayRun := false
 	PreviousCritical := Critical("On")
 	try {
-		Current := IsObject(Owner) and IsObject(_UpdaterBackgroundOwner)
-			and ObjPtr(Owner) == ObjPtr(_UpdaterBackgroundOwner)
-			and Owner.Active and Owner.ArmEpoch == ArmEpoch
-		if Current and Owner.Phase == "arming" {
-			Owner.FiredArmEpoch := ArmEpoch
-			InlineArm := true
-		} else if (Current and Owner.Phase == "armed" and Owner.Armed) {
-			Owner.Armed := false
-			Owner.Phase := "firing"
-			MayRun := true
+		if _Updater_BackgroundOwnerCurrent(Owner) and Owner.ArmEpoch == ArmEpoch {
+			; An arm still in progress reads that its callback was consumed.
+			MayRun := Owner.Phase == "armed"
+			Owner.Phase := "fired"
 		}
 	} finally {
 		Critical(PreviousCritical)
 	}
-	if InlineArm or !MayRun
+	if !MayRun
 		return false
 	; The wall clock decides, so a timer that slept through a suspend is
 	; corrected at its next re-evaluation.
 	try Decision := _Updater_ScheduleDecision()
 	catch as Err {
 		try LoggerError("Updater", "Update-check schedule could not be evaluated: {1}.", Err.Message)
-		Decision := { Due: false, WaitMs: UpdateSchedule_Timing()["reevaluate_sec"] * 1000, Reason: "error" }
+		Decision := { Due: false, WaitMs: UpdateSchedule_Timing()["reevaluate_sec"] * 1000 }
 	}
 	; Re-arm first so a thrown error below cannot leave the loop dead. A due
 	; check is re-evaluated after reevaluate_sec: its completion records the
 	; check, from which the next due time follows.
-	if !_Updater_ArmBackgroundOwner(
-		Owner, -(Decision.Due ? Decision.ReevaluateMs : Decision.WaitMs)) {
-		; Retire only the owner whose arm failed. A yielding scheduler may already
-		; have run Stop -> Start and installed a successor.
-		if Updater_StopBackgroundChecks(false, Owner)
-			try LoggerError("Updater", "Could not rearm background update timer: {1}.",
-				Owner.LastArmError)
+	if !_Updater_ArmBackgroundOrRetire(Owner, -(Decision.Due ? Decision.ReevaluateMs : Decision.WaitMs),
+			"re-arm the background update timer")
 		return false
-	}
 	if !Decision.Due
 		return
-	; Pause invariant: a suspended driver must be fully silent. SetTimer
-	; callbacks are not gated by native Suspend, so we re-arm above (so the
-	; loop survives pause and resumes cleanly) but skip the network dispatch,
-	; the TrayTip and the tray-menu rebuild while suspended. The record is left
-	; unchanged, so the check runs at the first re-evaluation after resuming.
-	if A_IsSuspended
-		return
-	if !_Updater_BackgroundMayDispatch(, Owner)
+	if !_Updater_BackgroundMayDispatch(Owner)
 		return
 	try LoggerInfo("Updater", "Background update check due ({1}).", Decision.Reason)
 	Current := Updater_CurrentVersion()

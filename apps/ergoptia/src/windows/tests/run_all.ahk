@@ -830,6 +830,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_balloon_click_ownership.ahk
 #Include unit/updater/engine/test_update_prompt.ahk
 #Include unit/updater/engine/test_background_check.ahk
+#Include unit/updater/engine/test_background_cadence.ahk
 #Include unit/updater/engine/test_channel_selection.ahk
 #Include unit/updater/engine/test_release_list_budget.ahk
 #Include unit/updater/engine/test_release_list_reading.ahk
@@ -2205,7 +2206,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/menu/test_dispatch_error_propagation.ahk
 #Include meta/core/ui/windows/test_launch_error_msgbox_on_timer_thread.ahk
 #Include meta/platform/focus/uia/test_error_logged.ahk
-#Include meta/updater/test_background_tick_suspend_guard.ahk
 #Include meta/updater/test_setchannel_cancels_async.ahk
 #Include meta/updater/test_setchannel_blocks_during_download.ahk
 #Include meta/updater/test_setcheckinterval_coerces.ahk

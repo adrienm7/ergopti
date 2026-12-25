@@ -239,6 +239,8 @@ UpdateChannels_PickLatest(Tags, Id) {
 ; @param Skipped {VarRef} Receives the positions of the newer releases skipped, newest first.
 ; @returns {Integer}
 UpdateChannels_PickLatestWith(Tags, Id, Carries, &Skipped?) {
+	if !HasMethod(Carries)
+		throw ValueError("UpdateChannels_PickLatestWith needs a Carries predicate")
 	Skipped := []
 	if !(Tags is Array) || !UpdateChannels_IsKnown(Id)
 		return 0
@@ -271,6 +273,8 @@ _UpdateChannels_IsPublishTime(Value) {
 ; release this driver could install, or is left out.
 ; @param Carries {Func} Optional, called as (Index), true when that release holds the platform's files.
 UpdateChannels_NewerElsewhere(Releases, Selected, Installed, Carries := (*) => true) {
+	if !HasMethod(Carries)
+		throw ValueError("UpdateChannels_NewerElsewhere needs a Carries predicate or none")
 	Found := []
 	if !(Releases is Array) || !UpdateChannels_IsKnown(Selected)
 		return Found

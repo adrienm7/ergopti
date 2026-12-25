@@ -94,7 +94,13 @@ _UpdChanRef_Questions() {
 	AssertEqual(0, UpdateChannels_PickLatest("v1.0.0", "main"), "no list, no pick")
 	AssertEqual(0, UpdateChannels_PickLatest(["v1.0.0"], "beta"), "no channel, no pick")
 	AssertEqual(2, UpdateChannels_PickLatest(["v1.0.0", "v1.1.0", "v1.1.0"], "main"), "the first of two equal tags is kept")
-	AssertThrows(() => UpdateChannels_PickLatestWith(["v1.0.0"], "main", 0), "a predicate is required")
+	try UpdateChannels_PickLatestWith([], "main", 0)
+	catch ValueError as Refusal
+		AssertEqual("UpdateChannels_PickLatestWith needs a Carries predicate", Refusal.Message)
+	try UpdateChannels_NewerElsewhere([], "main", "v0.9.0", 0)
+	catch ValueError as Refused
+		AssertEqual("UpdateChannels_NewerElsewhere needs a Carries predicate or none", Refused.Message)
+	AssertTrue(IsSet(Refusal) && IsSet(Refused), "a predicate is required even for an empty list")
 	for Arguments in [["v1.0.0", "main"], [["v1.0.0"], "beta"]] {
 		AssertEqual(0, UpdateChannels_PickLatestWith(Arguments[1], Arguments[2], (*) => true, &Skipped))
 		AssertEqual(0, Skipped.Length, "nothing was looked at")

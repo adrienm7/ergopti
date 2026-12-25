@@ -84,7 +84,7 @@ _UpdOffer_TooOld() {
 	_UpdOffer_WithRuntime("110.0", Body)
 	Free() {
 		List := _UpdOffer_List(_UpdOffer_Release("v3.0.0", "Minimum system: WebView2 120.0"))
-		AssertEqual(0, _Updater_SpanSystemRefusal(List, _Updater_ReleaseListIndex(List)[1]),
+		AssertEqual("", _Updater_SpanSystemRefusal(List, _Updater_ReleaseListIndex(List)[1]),
 			"a computer without the runtime is refused nothing")
 	}
 	_UpdOffer_WithRuntime("", Free)

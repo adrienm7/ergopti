@@ -203,7 +203,7 @@ Test("Channel change: one overtaken by another action gives the files back (chan
 ; ===============================
 
 _UpdChg_NotWritten(Scene, Action) {
-	global UPDATER_CHANNEL, _UpdaterChannelEpoch, _UpdaterBackgroundFn, _UpdaterBackgroundOwner
+	global UPDATER_CHANNEL, _UpdaterChannelEpoch, _UpdaterBackgroundOwner
 	Scene.Write := 0
 	NotKept := "[ERROR] [Updater] Could not persist update channel 'dev'; keeping 'main'.`n"
 	AssertEqual(NotKept, Action.Ask("dev"))
@@ -219,7 +219,7 @@ _UpdChg_NotWritten(Scene, Action) {
 	AssertEqual("stop, write, release", Scene.Done)
 	AssertEqual("channel transition ended before commit", Action.Recoveries[1][1])
 	AssertEqual(0, Action.Recoveries[1][2])
-	_UpdaterBackgroundOwner := 0, _UpdaterBackgroundFn := () => 0
+	_UpdaterBackgroundOwner := {}
 	Scene.Done := ""
 	AssertEqual(NotKept, Action.Ask("dev", , , , , 0))
 	AssertEqual("stop, write, start, release", Scene.Done, "the usual recovery starts them again")

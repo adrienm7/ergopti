@@ -134,7 +134,7 @@ Test("Check frequency: the schedule follows the choice and its way back (check-f
 	() => _UpdFrq_With(_UpdFrq_Applied))
 
 _UpdFrq_NotApplied(Scene) {
-	global UPDATER_CHECK_INTERVAL, _UpdaterBackgroundFn
+	global UPDATER_CHECK_INTERVAL, _UpdaterBackgroundOwner
 	Plan := 0
 	Apply(Menu := (*) => 1) => UpdaterLog_Of(() => (Plan := _Updater_BuildCheckIntervalPlan(3600, Menu),
 		AssertFalse(Plan.finalize.Call())))
@@ -159,7 +159,7 @@ _UpdFrq_NotApplied(Scene) {
 	AssertEqual("[ERROR] [Updater] Could not arm the new check cadence: no timer.`n", Apply())
 	AssertEqual("", Back(true))
 	Scene.Start := 1
-	_UpdaterBackgroundFn := () => 0
+	_UpdaterBackgroundOwner := {}
 	AssertEqual("", Apply((*) => 0), "a menu that cannot be drawn")
 	AssertThrows(Plan.publish)
 	AssertEqual(3600, UPDATER_CHECK_INTERVAL)

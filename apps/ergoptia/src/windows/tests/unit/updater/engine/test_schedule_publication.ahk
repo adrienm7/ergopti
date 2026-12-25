@@ -180,7 +180,7 @@ class _USP_Fixture {
 _USP_Case(Mode) {
 	global BUNDLE_CHANNEL, UPDATER_CHANNEL
 	global _UpdaterAsyncRequests, _UpdaterActiveSendLeaseCount, _UpdaterActiveAsyncTerminalDeliveryCount
-	global _UpdaterAsyncActionLeases, _UpdaterBackgroundOwner, _UpdaterBackgroundFn
+	global _UpdaterAsyncActionLeases, _UpdaterBackgroundOwner
 	global _UpdaterFetchCache, _UpdaterListDiskLoaded, _UpdaterListDiskEntry
 	global _LOGGER_TEST_SINK, _LOGGER_REPEAT_ENABLED, _LOGGER_PATH_DATE, _LOGGER_CLOCK_FN, _LOGGER_STAMP_FN
 	global _HealthCheckWarnCount, _HealthCheckLastError, _HealthCheckErrCount, _ED_Policy, _ED_Busy, _ED_PendingRecord
@@ -190,7 +190,6 @@ _USP_Case(Mode) {
 	AssertEqual(0, _UpdaterActiveAsyncTerminalDeliveryCount)
 	AssertEqual(0, _UpdaterAsyncActionLeases.Count)
 	AssertFalse(IsObject(_UpdaterBackgroundOwner), "no foreign background timer may be detached")
-	AssertFalse(IsSet(_UpdaterBackgroundFn), "no foreign cadence callback may be detached")
 	AssertFalse(IsSet(_ED_Busy) && _ED_Busy)
 	AssertFalse(IsSet(_ED_PendingRecord) && IsObject(_ED_PendingRecord))
 	AssertEqual(0, _LOGGER_TEST_SINK)

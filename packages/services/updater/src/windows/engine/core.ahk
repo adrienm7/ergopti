@@ -145,9 +145,7 @@ global UPDATER_LATEST_RELEASE      := unset
 
 ; Background timer handle so ``Updater_SetCheckInterval`` can stop the previous
 ; timer before scheduling a new one with the freshly chosen cadence.
-global _UpdaterBackgroundFn        := unset
 global _UpdaterBackgroundOwner     := 0
-global _UpdaterBackgroundOwnerCounter := 0
 global UPDATER_BACKGROUND_ARM_MAX_ATTEMPTS := 2
 
 ; Per-channel GitHub API cache for conditional GET (If-None-Match). A 304
@@ -960,7 +958,7 @@ Updater_LoadChannel() {
 Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, ReloadFn := 0, ReloadScheduleFn := 0, ReloadFailureFn := 0, ReloadRecoverFn := 0) {
 	global UPDATER_CHANNEL, ConfigurationFile, UPDATER_INI_SECTION, UPDATER_INI_KEY
 	global _UpdaterDownloadInProgress
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
+	global _UpdaterBackgroundOwner
 	global _UpdaterChannelEpoch, _UpdaterFetchCache
 	global UPDATER_LATEST_RELEASE, _UpdaterPendingReleaseNotification
 	global UPDATER_REQUEST_ORIGIN_MANUAL
@@ -1023,8 +1021,7 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 			BoundaryOwner := _Updater_BeginAsyncAdmissionBoundary(
 				UPDATER_CANCEL_REASON_CHANNEL_SWITCH)
 			if IsObject(BoundaryOwner)
-				CadenceWasRunning := IsSet(_UpdaterBackgroundFn)
-					or IsObject(_UpdaterBackgroundOwner)
+				CadenceWasRunning := IsObject(_UpdaterBackgroundOwner)
 		}
 	} finally {
 		Critical(PreviousCritical)
@@ -1222,12 +1219,11 @@ Updater_LoadCheckInterval() {
 _Updater_BuildCheckIntervalPlan(Seconds, MenuScheduleFn := 0) {
 	global UPDATER_CHECK_INTERVAL, UPDATER_INI_SECTION
 	global UPDATER_INI_INTERVAL_KEY
-	global _UpdaterBackgroundFn, _UpdaterBackgroundOwner
+	global _UpdaterBackgroundOwner
 	PreviousCritical := Critical("On")
 	try {
 		OldSeconds := UPDATER_CHECK_INTERVAL
-		CadenceWasRunning := IsSet(_UpdaterBackgroundFn)
-			or IsObject(_UpdaterBackgroundOwner)
+		CadenceWasRunning := IsObject(_UpdaterBackgroundOwner)
 	} finally Critical(PreviousCritical)
 	State := {
 		OldSeconds: OldSeconds,
