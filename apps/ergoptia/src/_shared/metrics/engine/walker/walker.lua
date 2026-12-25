@@ -60,7 +60,6 @@ local FAMILIES = {
 -- stay comparable across languages.
 local WORD_SEPARATOR_PATTERN = "[%s.,!?;:\"'()%%{}%[%]<>=+*/\\|%-]"
 local EXTRA_WORD_SEPARATORS = {
-	["\n"] = true,
 	["\194\160"] = true, -- U+00A0 NO-BREAK SPACE
 	["\226\128\175"] = true, -- U+202F NARROW NO-BREAK SPACE
 }
