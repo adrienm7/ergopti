@@ -38,8 +38,10 @@ _KL_JournalDateValid(Date, AllowEmpty := false) {
 		return AllowEmpty
 	if !RegExMatch(Date, "\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z")
 		return false
-	; Written back from its digits, only a day of the calendar gives the same text.
-	try return FormatTime(StrReplace(Date, "-"), "yyyy-MM-dd") == Date
+	; Written back from its digits, only a day of the calendar gives the same ones.
+	; FormatTime would follow the user's own calendar, whose years may differ.
+	Stamp := StrReplace(Date, "-")
+	try return SubStr(DateAdd(Stamp, 0, "Days"), 1, 8) == Stamp
 	catch
 		return false
 }

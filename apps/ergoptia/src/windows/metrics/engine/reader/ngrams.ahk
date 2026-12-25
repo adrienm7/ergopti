@@ -756,6 +756,8 @@ KLR_NewTodayBucket() {
 }
 
 KLR_PrevDay(yyyy_mm_dd) {
-		; DateAdd reads a YYYYMMDD stamp, without separators.
-		return FormatTime(DateAdd(StrReplace(yyyy_mm_dd, "-"), -1, "Days"), "yyyy-MM-dd")
+		; DateAdd reads a YYYYMMDD stamp, without separators. FormatTime would follow
+		; the user's own calendar, whose years may differ.
+		Before := DateAdd(StrReplace(yyyy_mm_dd, "-"), -1, "Days")
+		return SubStr(Before, 1, 4) . "-" . SubStr(Before, 5, 2) . "-" . SubStr(Before, 7, 2)
 }
