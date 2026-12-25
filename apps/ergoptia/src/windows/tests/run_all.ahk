@@ -1749,6 +1749,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/privacy/test_filtered_windows.ahk
 #Include unit/metrics/engine/privacy_edges/test_journal_edges.ahk
 #Include unit/metrics/engine/privacy_edges/test_filter_edges.ahk
+#Include unit/metrics/engine/privacy_edges/test_collection_choice.ahk
 #Include unit/metrics/engine/privacy/test_transfer.ahk
 #Include unit/metrics/engine/privacy/test_held_transfer_file.ahk
 #Include unit/metrics/engine/privacy/test_backup_rules.ahk
@@ -1908,6 +1909,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_replay_scope.ahk
 #Include unit/metrics/engine/reader/test_event_replay.ahk
 #Include unit/metrics/engine/reader_edges/test_file_edges.ahk
+#Include unit/metrics/engine/reader_edges/test_build_edges.ahk
 #Include unit/metrics/engine/reader_edges/test_manifest_edges.ahk
 #Include unit/metrics/engine/reader_edges/test_cache_edges.ahk
 #Include unit/metrics/engine/reader_edges/test_ngram_edges.ahk
@@ -1917,11 +1919,14 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_prefetch_cleanup.ahk
 #Include unit/metrics/engine/journal/test_history_receipts.ahk
 #Include unit/metrics/engine/prefetch_edges/test_request_edges.ahk
+#Include unit/metrics/engine/prefetch_edges/test_document_edges.ahk
 #Include unit/metrics/engine/prefetch_edges/test_stage_edges.ahk
+#Include unit/metrics/engine/prefetch_edges/test_worker_edges.ahk
 #Include unit/metrics/engine/journal/test_prefetch_blob.ahk
 #Include unit/metrics/engine/journal/test_prefetch_worker_entry.ahk
 #Include unit/metrics/engine/perf/test_phase_summary.ahk
 #Include unit/metrics/engine/perf/test_segment_nesting.ahk
+#Include unit/metrics/engine/perf/test_short_segments.ahk
 #Include unit/metrics/engine/perf/test_latency_records.ahk
 #Include unit/metrics/engine/view/test_host_lifecycle.ahk
 #Include unit/metrics/engine/view/test_page_messages.ahk
