@@ -509,12 +509,13 @@ local function save_to_disk(overrides)
 		Logger.error(LOG, "Override save refused because the candidate schema is invalid: %s.", refusal)
 		return false
 	end
-	local content, prepare_error = prepare_override_content(overrides)
-	if not content then
+	local prepared, prepare_error = prepare_override_content(overrides)
+	if not prepared then
 		Logger.error(LOG, "Override source preparation refused: %s.", tostring(prepare_error))
 		refresh_after_failed_publication()
 		return false
 	end
+	local content = prepared
 	local previous_common_admission = _state.common_admitted
 	if not begin_publication_attempt() then return false end
 	local function publish()
