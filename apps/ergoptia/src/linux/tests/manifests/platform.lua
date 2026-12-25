@@ -76,6 +76,8 @@ return {
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_number_row_looks",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_one_shot_lease",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_one_shot_retry",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_one_shot_settlement",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_one_shot_upkeep",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_owned_frame",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_pointer_events",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_position_lost",
