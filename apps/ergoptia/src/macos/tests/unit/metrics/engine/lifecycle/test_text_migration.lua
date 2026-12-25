@@ -476,3 +476,4 @@ require("tests.lua.core.text_migration_durability").register(helpers, {
 })
 require("tests.lua.metrics.text_migration_plan_contract").register(helpers)
 require("tests.lua.metrics.text_migration_surface_contract").register(helpers)
+require("tests.lua.metrics.text_migration_runner_contract").register(helpers)
