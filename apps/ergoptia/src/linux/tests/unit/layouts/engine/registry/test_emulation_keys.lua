@@ -236,6 +236,14 @@ local function route_cases()
 		helpers.assert_eq(world.take(), "type:È char:È@16")
 	end)
 
+	helpers.it("lets the system's key through after the accent it ends, even with a key to hold", function()
+		local M, world = ergopti({ emulate_bottom_row = false }, { steps = { ["^"] = { keycode = 26, mods = {} } } })
+		M.on_key(event("Backslash"))
+		local consumed, _, _, hold = M.on_key(event("KeyC"))
+		helpers.assert_eq({ consumed, hold }, { false, nil })
+		helpers.assert_eq(world.take(), "type:^ char:^@46")
+	end)
+
 	helpers.it("holds the session layout's key under exactly the modifiers of the hand", function()
 		local M, world = ergopti({}, { steps = { ["<"] = { keycode = 86, mods = { "altgr" } }, e = { keycode = 18, mods = { "shift" } },
 			["E"] = { keycode = 18, mods = { "shift" } } } })

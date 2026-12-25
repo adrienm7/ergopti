@@ -122,6 +122,25 @@ local function text_cases()
 		end)
 	end)
 
+	helpers.it("logs a character that goes through the clipboard, and no other", function()
+		local Logger = require("core.logger.engine.shim")
+		local debug_line, logged = Logger.debug, 0
+		Logger.debug = function() logged = logged + 1 end
+		local called, failure = pcall(with_daemon, {}, function(M)
+			local answer = { ok = true }
+			local type_text = M.production_deps({ injector = { type_directly = function() return answer end,
+				inject = function() return { ok = true } end } }).type_text
+			logged = 0
+			type_text("a")
+			helpers.assert_eq(logged, 0)
+			answer = { ok = false, error = "untypable" }
+			type_text("★")
+			helpers.assert_eq(logged, 1)
+		end)
+		Logger.debug = debug_line
+		if not called then error(failure, 0) end
+	end)
+
 	helpers.it("runs only outside a pause, a game's own layout and game mode", function()
 		local paused, passes, gaming = false, false, false
 		with_daemon({ ["layouts.engine.game_keys_focus"] = { passes_through = function() return passes end,
@@ -195,7 +214,7 @@ local function file_cases()
 		with_daemon({ ["layouts.engine.registry.registry"] = broken }, function(M)
 			local ok, err = pcall(M.production_deps({}).ergopti_family)
 			helpers.assert_eq(ok, false)
-			helpers.assert_true(tostring(err):find("gone", 1, true) ~= nil, tostring(err))
+			helpers.assert_contains(tostring(err), "the layout registry settings are unreadable: gone")
 		end)
 	end)
 
@@ -214,7 +233,7 @@ local function file_cases()
 			bytes, status = nil, "error"
 			local ok, err = pcall(read)
 			helpers.assert_eq(ok, false)
-			helpers.assert_true(tostring(err):find("denied", 1, true) ~= nil, tostring(err))
+			helpers.assert_contains(tostring(err), "config.toml is unreadable: denied")
 		end)
 	end)
 
@@ -241,6 +260,8 @@ local function file_cases()
 			helpers.assert_eq(M.status(), { active = false, ergopti = false, number_row = false }, "nothing runs before the start")
 			local deps = M.production_deps({})
 			helpers.assert_eq(deps.registry().keys.KeyA.evdev, 30)
+			helpers.assert_true(require("core.text.engine.json").is_null(deps.registry().keys.WheelUp.evdev),
+				"a key without a code says so, apart from one whose code is missing")
 			helpers.assert_eq(type(deps.keycodes()), "table")
 		end)
 	end)

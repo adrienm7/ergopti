@@ -737,6 +737,20 @@
 			"reason": "The third flag, subscribed, is assigned before attaching is lowered and attaching refuses any earlier call, so its first value is never the one that decides."
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/emulation.lua",
+			"source": "if next(_virtual) == nil then return mods end",
+			"original": "next(_virtual) == nil",
+			"replacement": "false",
+			"reason": "Without a held modifier the copy made below holds the same names and values, and every reader only reads it: only an allocation per key is saved."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/engine/registry/emulation.lua",
+			"source": "if extras.held_keys[code] ~= nil then perform(select(2, SourceEmulation.release(extras, code, now)), detail.code) end",
+			"original": "extras.held_keys[code] ~= nil",
+			"replacement": "true",
+			"reason": "Releasing a key that is not held changes nothing and answers no action to perform: the check only saves the call."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/engine/registry/emulation_preferences.lua",
 			"source": "return Codec.decode(bytes or \"\"), { status = status, content = bytes }",
 			"original": "\"\"",
