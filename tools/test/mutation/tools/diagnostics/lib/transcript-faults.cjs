@@ -24,11 +24,18 @@ function faults(passing) {
 	const first = passing.indexOf(starts[0]);
 	const finish = passing.findIndex(is(/^Test Case .* passed /));
 	const bundleEnd = passing.findIndex(is(/^Test Suite 'ErgoptiPlusPackageTests\.xctest' passed/));
+	const suiteEnd = passing.findIndex(
+		is(/^Test Suite '(?!ErgoptiPlusPackageTests|Selected)[^']+' passed/)
+	);
 	const insert = (at, ...lines) => [...passing.slice(0, at), ...lines, ...passing.slice(at)];
 	const without = (at) => passing.filter((_, index) => index !== at);
 	const replace = (at, line) => passing.map((value, index) => (index === at ? line : value));
 	return [
 		['a suite opened twice', insert(3, suite)],
+		[
+			'a suite also run, empty, before the bundle',
+			insert(1, suite, passing[suiteEnd], passing[suiteEnd + 1])
+		],
 		['a suite never opened', without(2)],
 		['the bundle closed twice', insert(bundleEnd + 2, ...passing.slice(bundleEnd, bundleEnd + 2))],
 		['a case without its end', without(finish)],
