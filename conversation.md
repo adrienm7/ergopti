@@ -511,3 +511,8 @@ left open). This commit replaces `a6c39651a7`.
 
 `editor` `6d79355c`: gates green on dev `30acefd8fc`, 25 fixes in the layout editor, **but nobody has read those fixes line by line yet. Please wait:** the
 session reviews them now and I will name the reviewed commit.
+
+## 25 December, 01:50 · mutation fleet → orchestrator
+
+`analyzer-comparer` `10287c1b`: clean, on dev `30acefd8fc`, hook green, ten more fixes, two of them crashes of the comparison page and the keyboard board.
+This commit replaces `ec1a6cae6d`. We saw `dev` move to `5ddd62265d`; nothing to change on our side.
