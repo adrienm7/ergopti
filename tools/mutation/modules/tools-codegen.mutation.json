@@ -129,6 +129,13 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-adapter-errors.cjs",
+			"source": "assert(ids[index - 1] < id, `adapter_errors must be sorted (${ids[index - 1]} before ${id})`);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Object.keys never repeats a key, so two neighbouring ids are never equal."
+		},
+		{
 			"file": "{tools.codegen}/codegen-app-dirs.cjs",
 			"source": "fs.writeFileSync(abs, content.replace(/\\r\\n/g, '\\n'), 'utf8');",
 			"original": "'utf8'",
@@ -192,11 +199,25 @@
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
 		},
 		{
+			"file": "{tools.codegen}/codegen-bootstrap-retry.cjs",
+			"source": "keys.some((key) => !(key in data)) ||",
+			"original": "!(key in data)",
+			"replacement": "undefined",
+			"reason": "A missing key reads as undefined, which the schema_version test and the positive safe integer test of the next two clauses refuse."
+		},
+		{
 			"file": "{tools.codegen}/codegen-brightness-actions.cjs",
 			"source": "const data = JSON.parse(fs.readFileSync(source, 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-brightness-actions.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
 			"file": "{tools.codegen}/codegen-commit-scopes.cjs",
@@ -346,6 +367,41 @@
 			"reason": "OP_OPENING has a space after '{', so slicing from 2 only removes blank space that splitTopLevel trims."
 		},
 		{
+			"file": "{tools.codegen}/codegen-config-schema-metrics.cjs",
+			"source": "if (start < 0 || schemaText.indexOf(BLOCK_START, start + 1) >= 0) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A second block opening cannot start at start + 1: the block opens with two tabs then a quote, so it cannot overlap itself by one."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-schema-metrics.cjs",
+			"source": "if (start < 0 || schemaText.indexOf(BLOCK_START, start + 1) >= 0) {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "indexOf from start + 1 returns -1 or at least 1, never 0."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-schema-metrics.cjs",
+			"source": "if (start < 0 || schemaText.indexOf(BLOCK_START, start + 1) >= 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "In the second comparison indexOf from start + 1 is -1 or at least 1; the first comparison's mutant is killed by the splice test."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-schema-metrics.cjs",
+			"source": "if (end < 0) throw new Error('the metrics definition block has no closing brace');",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The end marker cannot match where the block opening does, so end is -1 or greater than start, never 0."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-schema-metrics.cjs",
+			"source": "if (end < 0) throw new Error('the metrics definition block has no closing brace');",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The end marker cannot match where the block opening does, so end is -1 or greater than start, never 0."
+		},
+		{
 			"file": "{tools.codegen}/codegen-contracts-json.cjs",
 			"source": "const vocabulary = JSON.parse(fs.readFileSync(shared(VOCABULARY_REL), 'utf8'));",
 			"original": "'utf8'",
@@ -472,6 +528,27 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-game-keys.cjs",
+			"source": "fs.readFileSync(shared('settings', 'data', 'config_schema', 'config.schema.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-game-keys.cjs",
+			"source": "fs.readFileSync(shared('layouts', 'data', 'keycodes', 'physical_keys.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-game-keys.cjs",
+			"source": "const chatScan = (code) => registry[known('chat', code)].ahk;",
+			"original": "'chat'",
+			"replacement": "''",
+			"reason": "The label only appears in known()'s error, and every code passed to chatScan was already validated by known() or codeList."
+		},
+		{
 			"file": "{tools.codegen}/codegen-gesture-emit-actions-hs.cjs",
 			"source": "fs.writeFileSync(OUT, lines.join('\\n'), 'utf8');",
 			"original": "'utf8'",
@@ -479,11 +556,25 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-gesture-emit-actions-hs.cjs",
+			"source": "if (!entry || typeof entry !== 'object' || !entry.emit_hs_key) continue;",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "TOML has no null, and a non-table entry has no emit_hs_key, so the last clause skips every entry the first ones would."
+		},
+		{
 			"file": "{tools.codegen}/codegen-gesture-emit-actions-linux.cjs",
 			"source": "fs.writeFileSync(OUT, lines.join('\\n'), 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-gesture-emit-actions-linux.cjs",
+			"source": "if (!entry || typeof entry !== 'object' || typeof entry.emit_linux !== 'string') continue;",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "TOML has no null, and a non-table entry has no string emit_linux, so the last clause skips every entry the first ones would."
 		},
 		{
 			"file": "{tools.codegen}/codegen-gesture-emit-actions.cjs",
@@ -612,6 +703,13 @@
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
 		},
 		{
+			"file": "{tools.codegen}/codegen-hotstring-families.cjs",
+			"source": "families.map(({ id, label, language }) => [id, language ? { label, language } : { label }])",
+			"original": "language",
+			"replacement": "true",
+			"reason": "A family without language gets language: undefined, a property JSON.stringify leaves out: the same text."
+		},
+		{
 			"file": "{tools.codegen}/codegen-hotstring-import-sources.cjs",
 			"source": "const catalogue = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
 			"original": "'utf8'",
@@ -621,6 +719,20 @@
 		{
 			"file": "{tools.codegen}/codegen-hotstring-import-sources.cjs",
 			"source": "fs.writeFileSync(OUTPUT, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hotstring-import-sources.cjs",
+			"source": "fs.readFileSync(shared('hotstrings', 'data', 'magic_key.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-hotstring-import-sources.cjs",
+			"source": "'utf8'",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
@@ -710,6 +822,13 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-key-names.cjs",
+			"source": "fs.readFileSync(shared('layouts', 'data', 'keycodes', 'key_names.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
 			"file": "{tools.codegen}/codegen-keycode-data-js.cjs",
 			"source": "const parsed = JSON.parse(fs.readFileSync(MEDIA_JSON_PATH, 'utf8'));",
 			"original": "'utf8'",
@@ -794,6 +913,13 @@
 			"reason": "It matters only for exponent 16, where toFixed(1) gives an integer plus '.0' that the trailing-zero regex strips back to toFixed(0)."
 		},
 		{
+			"file": "{tools.codegen}/codegen-keystats-queries.cjs",
+			"source": "else if ((ch === '-' && line[i + 1] === '-') || (ch === '/' && line[i + 1] === '*'))",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A pair of hyphens read backwards is found one character later on the same line, and both report quote null and comment true."
+		},
+		{
 			"file": "{tools.codegen}/codegen-keystats-roi-case.cjs",
 			"source": "const profile = JSON.parse(fs.readFileSync(path.join(ROOT, SOURCE), 'utf8'));",
 			"original": "'utf8'",
@@ -869,6 +995,20 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keyviz-bundle.cjs",
+			"source": "const root = postcss.parse(fs.readFileSync(repoPaths.abs('keyviz', ...STYLESHEET), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "postcss calls toString() on the Buffer it is given, which decodes utf8: the same stylesheet text."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keyviz-bundle.cjs",
+			"source": "dropped += rule.selectors.length - kept.length;",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "Every increment is zero or more and the total is only compared with 0: a sum of them is zero exactly when its negation is."
 		},
 		{
 			"file": "{tools.codegen}/codegen-layer-editor-data-js.cjs",
@@ -1186,6 +1326,13 @@
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
 		},
 		{
+			"file": "{tools.codegen}/codegen-linux-menu-icons.cjs",
+			"source": "for (let k = 0; k < raw.length; k++)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Both buffers have the same length there, and the extra index compares undefined - undefined = NaN, never above the tolerance."
+		},
+		{
 			"file": "{tools.codegen}/codegen-linux-native-runtime.cjs",
 			"source": "const data = JSON.parse(fs.readFileSync(path.join(ROOT, SOURCE), 'utf8'));",
 			"original": "'utf8'",
@@ -1263,11 +1410,74 @@
 			"reason": "Checking the source locale against its own messages compares identical placeholders and finds nothing missing."
 		},
 		{
+			"file": "{tools.codegen}/codegen-llm-profiles-data-ahk.cjs",
+			"source": "const raw = fs.readFileSync(LEGACY_IDS_PATH, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-llm-profiles-data-ahk.cjs",
+			"source": "const raw = fs.readFileSync(PROFILES_PATH, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-llm-profiles-data-ahk.cjs",
+			"source": "const body = Buffer.from(normalized, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.from treats an empty encoding as utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-llm-profiles-data-ahk.cjs",
+			"source": "const normalized = content.replace(/\\r\\n?/g, '\\n');",
+			"original": "/\\r\\n?/g",
+			"replacement": "/(?!)/",
+			"reason": "The text is built from LF literals and values escapeAhkString turns CR and LF into backtick sequences, so the pattern never matches."
+		},
+		{
+			"file": "{tools.codegen}/codegen-llm-profiles-data-ahk.cjs",
+			"source": "const normalized = content.replace(/\\r\\n?/g, '\\n');",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "The text is built from LF literals and values escapeAhkString turns CR and LF into backtick sequences, so the pattern never matches."
+		},
+		{
 			"file": "{tools.codegen}/codegen-locale-tables.cjs",
 			"source": "fs.writeFileSync(abs, content.replace(/\\r\\n/g, '\\n'), 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-locale-tables.cjs",
+			"source": "fs.readFileSync(path.join(SHARED, 'core/i18n/data/locale_order.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-locale-tables.cjs",
+			"source": "fs.readFileSync(path.join(SHARED, 'core/i18n/data/locale_names.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-locale-tables.cjs",
+			"source": "fs.writeFileSync(abs, content.replace(/\\r\\n/g, '\\n'), 'utf8');",
+			"original": "/\\r\\n/g",
+			"replacement": "/(?!)/",
+			"reason": "Every datum is written through quoteLua or quoteAhk, which escape CR and LF, and the rest is LF literals: CR LF never occurs."
+		},
+		{
+			"file": "{tools.codegen}/codegen-locale-tables.cjs",
+			"source": "fs.writeFileSync(abs, content.replace(/\\r\\n/g, '\\n'), 'utf8');",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "Every datum is written through quoteLua or quoteAhk, which escape CR and LF, and the rest is LF literals: CR LF never occurs."
 		},
 		{
 			"file": "{tools.codegen}/codegen-log-export.cjs",
@@ -1359,6 +1569,13 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-managed-python-release.cjs",
+			"source": "version !== selections[0].version || entry.build !== selections[0].entry.build",
+			"original": "0",
+			"replacement": "1",
+			"reason": "There are exactly two selections: some entry differs from the second one exactly when some entry differs from the first."
 		},
 		{
 			"file": "{tools.codegen}/codegen-menu-capabilities.cjs",
@@ -1662,11 +1879,39 @@
 			"reason": "render ignores what validate returns."
 		},
 		{
+			"file": "{tools.codegen}/codegen-prompt-builder-ahk.cjs",
+			"source": "const body = Buffer.from(normalized, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.from treats an empty encoding as utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-prompt-builder-ahk.cjs",
+			"source": "const normalized = content.replace(/\\r\\n?/g, '\\n');",
+			"original": "/\\r\\n?/g",
+			"replacement": "/(?!)/",
+			"reason": "The text is built only from literals of the generator, which hold no carriage return, so the pattern never matches."
+		},
+		{
+			"file": "{tools.codegen}/codegen-prompt-builder-ahk.cjs",
+			"source": "const normalized = content.replace(/\\r\\n?/g, '\\n');",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "The text is built only from literals of the generator, which hold no carriage return, so the pattern never matches."
+		},
+		{
 			"file": "{tools.codegen}/codegen-proxy-precedence.cjs",
 			"source": "const policy = JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-proxy-precedence.cjs",
+			"source": "NESTED.lastIndex = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "project() then calls String.replace with the global pattern, which resets lastIndex to 0 before anything reads it."
 		},
 		{
 			"file": "{tools.codegen}/codegen-reference-keylayouts.cjs",
@@ -1781,6 +2026,13 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-site-content.cjs",
+			"source": "const kind = cell.reason_key ? parity.reasons[cell.reason_key]?.kind : null;",
+			"original": "cell.reason_key",
+			"replacement": "true",
+			"reason": "Without a reason key the lookup is parity.reasons[null or undefined], which no reason is named, so kind is still nullish and never not_yet."
+		},
+		{
 			"file": "{tools.codegen}/codegen-site-data-keys.cjs",
 			"source": "for (const layout of JSON.parse(fs.readFileSync(path.join(ROOT, registryRel), 'utf8')).layouts)",
 			"original": "'utf8'",
@@ -1793,6 +2045,41 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-site-data-keys.cjs",
+			"source": "if (/^\\p{Ll}$/u.test(lower)) letters.set(lower, (letters.get(lower) || 0) + count);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every letter's total grows by exactly one, which changes neither the order of the counts nor their ties; the counts are not returned."
+		},
+		{
+			"file": "{tools.codegen}/codegen-site-data-keys.cjs",
+			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The letters are distinct Map keys, so two compared letters are never equal."
+		},
+		{
+			"file": "{tools.codegen}/codegen-site-data-keys.cjs",
+			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "In the letter tiebreak only the sign of -1 or 1 is read by sort; the mutants of the count indices are killed by the ranking test."
+		},
+		{
+			"file": "{tools.codegen}/codegen-site-history.cjs",
+			"source": ".sort((a, b) => (a.date < b.date ? -1 : 1))[0];",
+			"original": "1",
+			"replacement": "2",
+			"reason": "sort reads only the sign of the comparator, which -2 or 2 keeps."
+		},
+		{
+			"file": "{tools.codegen}/codegen-site-history.cjs",
+			"source": ".reduce((a, b) => (Date.parse(b) < Date.parse(a) ? b : a));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Equal instants from Git in one time zone have the same strict ISO text, so keeping a or b gives the same date."
 		},
 		{
 			"file": "{tools.codegen}/codegen-site-layout-metrics.cjs",
@@ -1886,6 +2173,20 @@
 			"reason": "Exhaustive over all pairs of 8-bit colour luminances: none has a contrast of exactly 3, 4.5 or 7."
 		},
 		{
+			"file": "{tools.codegen}/codegen-tap-dance-schema.cjs",
+			"source": "if (layer < 0 || end < 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A JSON schema opens with a brace, so no property text is at index 0, and end is -1 or past the start offset, never 0."
+		},
+		{
+			"file": "{tools.codegen}/codegen-tap-dance-schema.cjs",
+			"source": "if (layer < 0 || end < 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A JSON schema opens with a brace, so no property text is at index 0, and end is -1 or past the start offset, never 0."
+		},
+		{
 			"file": "{tools.codegen}/codegen-terminal-chords.cjs",
 			"source": "fs.writeFileSync(OUTPUTS.linux, lua(chords.linux), 'utf8');",
 			"original": "'utf8'",
@@ -1900,6 +2201,13 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-terminal-chords.cjs",
+			"source": "const parsed = parseChord(text, 'windows');",
+			"original": "'windows'",
+			"replacement": "''",
+			"reason": "The label only appears in parseChord's error, and chordsOf already parsed every Windows chord the emitter receives."
+		},
+		{
 			"file": "{tools.codegen}/codegen-terminators.cjs",
 			"source": "fs.writeFileSync(filePath, content, 'utf8');",
 			"original": "'utf8'",
@@ -1907,11 +2215,32 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-terminators.cjs",
+			"source": "const body = Buffer.from(lf, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.from treats an empty encoding as utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-terminators.cjs",
+			"source": "const specSource = fs.readFileSync(shared('core/text/data/domain/Terminators.spec.js'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The Buffer then given to new Function as its body is converted with its default, utf8, to the same text."
+		},
+		{
 			"file": "{tools.codegen}/codegen-touchpad-registry.cjs",
 			"source": "fs.writeFileSync(output.path, output.content.replace(/\\r\\n/g, '\\n'), 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-touchpad-registry.cjs",
+			"source": "return value;",
+			"original": "value",
+			"replacement": "undefined",
+			"reason": "claim() is valueName's only caller and ignores its return value: it returns the name it was given."
 		},
 		{
 			"file": "{tools.codegen}/codegen-tray-paused-icons.cjs",
@@ -2481,6 +2810,13 @@
 			"reason": "It writes 0 to at+4, which the following writeUInt16LE(1, at+4) overwrites."
 		},
 		{
+			"file": "{tools.codegen}/codegen-windows-app-icons.cjs",
+			"source": "for (let k = 0; k < raw.length; k++)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Both buffers have the same length there, and the extra index compares undefined - undefined = NaN, never above the tolerance."
+		},
+		{
 			"file": "{tools.codegen}/codegen-windows-keyboard-layout.cjs",
 			"source": "const keycodes = JSON.parse(fs.readFileSync(KEYCODES_PATH, 'utf8'));",
 			"original": "'utf8'",
@@ -2537,6 +2873,27 @@
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
 		},
 		{
+			"file": "{tools.codegen}/codegen-workflow-path-filters.cjs",
+			"source": "if (endIndex < 0) throw new Error(`${file}: path filter \"${name}\" has no END marker.`);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "findIndex only accepts an index greater than the BEGIN line's, so endIndex is -1 or at least 1."
+		},
+		{
+			"file": "{tools.codegen}/codegen-workflow-path-filters.cjs",
+			"source": "if (endIndex < 0) throw new Error(`${file}: path filter \"${name}\" has no END marker.`);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "findIndex only accepts an index greater than the BEGIN line's, so endIndex is -1 or at least 1."
+		},
+		{
+			"file": "{tools.codegen}/codegen-workflow-path-filters.cjs",
+			"source": "(l, j) => j > i && l.trim() === `# END GENERATED path filter: ${name}`",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Line i is the BEGIN marker, whose trimmed text never equals the END marker, so including it finds the same line."
+		},
+		{
 			"file": "{tools.codegen}/gen-architecture-diagram.cjs",
 			"source": "fs.writeFileSync(OUT_FILE, markdown, 'utf8');",
 			"original": "'utf8'",
@@ -2549,6 +2906,13 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/gen-architecture-svg.cjs",
+			"source": "const current = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The fallback is only compared with the rendered SVG, which is neither empty nor that word: both report the file stale."
 		},
 		{
 			"file": "{tools.codegen}/new-driver.js",
@@ -2663,6 +3027,13 @@
 			"reason": "It is only called on the target just created by mkdir and on directory entries just listed, so the directory always exists."
 		},
 		{
+			"file": "{tools}/kbd-dll.cjs",
+			"source": "fs.writeFileSync(path.join(output, rel), data, { flag: 'wx' });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The output directory was just made by a non-recursive mkdir and every file name in it is written once, so no write meets an existing file."
+		},
+		{
 			"file": "{tools}/layout-source.cjs",
 			"source": "fs.writeFileSync(output, `${JSON.stringify(payload)}\\n`, { encoding: 'utf8', flag: 'wx' });",
 			"original": "'utf8'",
@@ -2724,6 +3095,13 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/locale/inject-locales.cjs",
+			"source": "const raw = fs.readFileSync(filePath, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
 		},
 		{
 			"file": "{tools}/locale/report-identical-to-english.cjs",
