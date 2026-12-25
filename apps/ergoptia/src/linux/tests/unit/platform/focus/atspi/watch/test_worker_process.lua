@@ -130,6 +130,14 @@ helpers.describe("resident focus worker: refusals that stop it", function()
 		end
 	end)
 
+	helpers.it("never says it is ready without a main loop", function()
+		local world = Process.new()
+		world.answers.main_loop = false
+		assert_refused(world, "main loop")
+		helpers.assert_eq(world.kinds(), { "unknown" })
+		helpers.assert_eq(world.owed(), {})
+	end)
+
 	helpers.it("needs every event it listens to", function()
 		for _, kind in ipairs(require("platform.focus.atspi_focus_watch_worker").EVENT_TYPES) do
 			for _, how in ipairs({ "silent", "with an error", "only" }) do

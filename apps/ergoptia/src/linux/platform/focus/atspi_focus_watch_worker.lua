@@ -339,7 +339,9 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		session_signals = watched and subscribed == true
 		atspi.atspi_set_timeout(timeout_ms, timeout_ms)
 		assert(atspi.atspi_init() == 0, "AT-SPI listener initialization failed")
-		loop = assert(glib.g_main_loop_new(nil, 0))
+		loop = glib.g_main_loop_new(nil, 0)
+		-- LuaJIT takes a NULL pointer for a true value: it is compared, never tested.
+		assert(loop ~= nil, "main loop unavailable")
 		idle_callback = ffi.cast("int (*)(void *)", function()
 			idle_source = nil
 			local accepted = pcall(function()
