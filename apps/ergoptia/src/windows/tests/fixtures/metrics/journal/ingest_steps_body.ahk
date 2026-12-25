@@ -151,6 +151,13 @@ Case_StoresWhatWaited() {
 	Same("11 none", Answered(KL_IngestOnce()))
 	Same(true, FileGetSize(Keystats.data_sql_path) > Stored)
 	Same("11 already_current", Answered(KL_IngestOnce()))
+	; A pass that found nothing but blank lines reached the end as well
+	KL_CloseTodayFh()
+	FileAppend("`n", Keystats.today_log_path, "UTF-8-RAW")
+	Keystats._ingest_drained_mark := ""
+	Same("11 none", Answered(KL_IngestOnce()))
+	Keystats._today_fh := KL_OpenTodayFh()
+	Same("11 already_current", Answered(KL_IngestOnce()))
 }
 
 Case_OtherDay() {

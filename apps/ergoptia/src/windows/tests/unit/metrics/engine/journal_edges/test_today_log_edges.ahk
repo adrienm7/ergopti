@@ -236,3 +236,29 @@ _KTE_ExitAnswers(Home) {
 	AssertEqual("settled armed100 expired ", Said)
 }
 Test("Today's journal: the exit is told what still holds it (today-log-edges)", JournalHome_Run.Bind(_KTE_ExitAnswers))
+
+; A row is recorded in clear rather than lost, and then nothing says it is sealed.
+_KTE_VaultThatCannotSeal() {
+	global KL_VAULT_FolderKey
+	OpenVault_Attach()
+	Key := KL_VAULT_FolderKey, Entry := Map("type", "typing", "text", "typed")
+	try {
+		KL_VAULT_FolderKey := Buffer(3, 0)
+		AssertTrue(KL_JournalSealEntry(Entry) == Entry)
+	} finally {
+		KL_VAULT_FolderKey := Key
+		OpenVault_Detach()
+	}
+}
+Test("Today's journal: a vault that cannot seal leaves the row as it is (today-log-edges)", _KTE_VaultThatCannotSeal)
+
+_KTE_GivenBackInOrder(Home) {
+	Keystats._pending_entries := ["typed meanwhile"]
+	_KL_JournalRestoreSnapshot(["first", "second", "third"])
+	Order := ""
+	for Entry in Keystats._pending_entries
+		Order .= Entry . ", "
+	AssertEqual("first, second, third, typed meanwhile, ", Order)
+}
+Test("Today's journal: rows that could not be written come back in their order (today-log-edges)",
+	JournalHome_Run.Bind(_KTE_GivenBackInOrder))
