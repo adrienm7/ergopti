@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-rerun-limits.cjs",
 				"{tools.test}/test-ci-advisories.cjs",
 				"{tools.test}/test-ci-stable-signing-publication.cjs",
 				"{tools.test}/test-ci-feature-matrix-command.cjs",
@@ -507,6 +508,20 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/rerun-unstarted.cjs",
+			"source": "if (!/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(repository || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset repository or run id fails its pattern with either fallback."
+		},
+		{
+			"file": "{tools}/ci/rerun-unstarted.cjs",
+			"source": "if (!/^[1-9][0-9]{0,19}$/.test(runId || '')) throw new Error('Invalid run id.');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset repository or run id fails its pattern with either fallback."
 		}
 	]
 }

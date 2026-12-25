@@ -252,7 +252,7 @@ function requireTarget(repository, runId) {
  * Reads the run, decides and asks GitHub for the re-run.
  * @param {{repository: string, runId: string, workflow?: string, sha?: string}} target
  *   sha is the commit of the complete run this wait belongs to.
- * @param {{read: (endpoint: string) => object, post: (endpoint: string, fields?: object) => void,
+ * @param {{read: (endpoint: string) => object, post: (endpoint: string) => void,
  *   summary: (text: string) => void, pause: () => Promise<void>}} io
  * @param {Map<string, Set<string>>} [refusals] What the earlier attempts told.
  * @returns {Promise<string>} The kind of re-run asked for.
@@ -310,7 +310,7 @@ async function completedRun({ repository, branch, runId, workflow, judged }, { r
  * Follows one workflow's run: judges it once it ended, and asks for the next
  * attempt while only missing machines keep it red.
  * @param {{repository: string, runId: string, sha: string, branch: string, workflow?: string}} target
- * @param {{read: (endpoint: string) => object, post: (endpoint: string, fields?: object) => void,
+ * @param {{read: (endpoint: string) => object, post: (endpoint: string) => void,
  *   summary: (text: string) => void, sleep: () => Promise<void>}} io
  * @returns {Promise<number>} How many times it was run again.
  */
@@ -361,9 +361,8 @@ if (require.main === module)
 		{ repository: process.env.GITHUB_REPOSITORY, runId: process.env.RUN_ID },
 		{
 			read: readGitHubApi,
-			post: (endpoint, fields = {}) => {
-				const values = Object.entries(fields).flatMap(([key, value]) => ['-f', `${key}=${value}`]);
-				execFileSync('gh', ['api', '--method', 'POST', endpoint, ...values], { stdio: 'inherit' });
+			post: (endpoint) => {
+				execFileSync('gh', ['api', '--method', 'POST', endpoint], { stdio: 'inherit' });
 			},
 			summary: (text) => {
 				console.log(text);

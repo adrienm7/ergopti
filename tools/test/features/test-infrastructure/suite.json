@@ -1794,6 +1794,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-advisories.cjs"],
 			"repro": "npm run test:ci-advisories"
+		},
+		{
+			"id": "tools-ci-ci-rerun-limits",
+			"ordinal": 1131,
+			"name": "the wait for never started jobs keeps its limits, says why and asks GitHub for the re-run",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-rerun-limits.cjs"],
+			"repro": "npm run test:ci-rerun-limits"
 		}
 	]
 }

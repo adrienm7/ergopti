@@ -732,6 +732,7 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
+		"test:ci-rerun-limits": "node ./tools/test/test-ci-rerun-limits.cjs",
 		"test:ci-advisories": "node ./tools/test/test-ci-advisories.cjs",
 		"test:ci-stable-signing-publication": "node ./tools/test/test-ci-stable-signing-publication.cjs",
 		"test:ci-feature-matrix-command": "node ./tools/test/test-ci-feature-matrix-command.cjs",
