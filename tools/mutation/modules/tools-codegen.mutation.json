@@ -45,6 +45,76 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "if (item === '--') return;",
+			"original": "item === '--'",
+			"replacement": "false",
+			"reason": "Without the early return '--' matches neither the heading pattern nor the chord placeholder, and no action can be named '--' (ids are [a-z_][a-z0-9_]*), so nothing is pushed."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "if (item === '--') return;",
+			"original": "'--'",
+			"replacement": "''",
+			"reason": "'--' still falls through every branch without pushing anything, and '' is not a possible sg_order item of a validated registry."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "if (!claimed.includes('hs') && pc(id) && Array.isArray(hs) && hs.length === 1) {",
+			"original": "'hs'",
+			"replacement": "''",
+			"reason": "validateAbsence refuses equivalent_hs on any row that claims hs, so rows where the claim test now differs never have the one-entry equivalent_hs the condition also requires."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "const ahkQ = (s) => '\"' + String(s).replace(/`/g, '``').replace(/\"/g, '`\"') + '\"';",
+			"original": "/`/g",
+			"replacement": "/(?!)/",
+			"reason": "ahkQ only receives model values that parseRegistry has restricted to ids, locale keys, enum kinds, 'ahk' and 'ai:on' (renderAhk is not exported), none of which can hold a backtick or a double quote, so the replacement never changes the output."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "const ahkQ = (s) => '\"' + String(s).replace(/`/g, '``').replace(/\"/g, '`\"') + '\"';",
+			"original": "'``'",
+			"replacement": "''",
+			"reason": "ahkQ only receives model values that parseRegistry has restricted to ids, locale keys, enum kinds, 'ahk' and 'ai:on' (renderAhk is not exported), none of which can hold a backtick or a double quote, so the replacement never changes the output."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "const ahkQ = (s) => '\"' + String(s).replace(/`/g, '``').replace(/\"/g, '`\"') + '\"';",
+			"original": "/\"/g",
+			"replacement": "/(?!)/",
+			"reason": "ahkQ only receives model values that parseRegistry has restricted to ids, locale keys, enum kinds, 'ahk' and 'ai:on' (renderAhk is not exported), none of which can hold a backtick or a double quote, so the replacement never changes the output."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "const ahkQ = (s) => '\"' + String(s).replace(/`/g, '``').replace(/\"/g, '`\"') + '\"';",
+			"original": "'`\"'",
+			"replacement": "''",
+			"reason": "ahkQ only receives model values that parseRegistry has restricted to ids, locale keys, enum kinds, 'ahk' and 'ai:on' (renderAhk is not exported), none of which can hold a backtick or a double quote, so the replacement never changes the output."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "else if (JSON.stringify(known.item) !== JSON.stringify(item))",
+			"original": "JSON.stringify(known.item) !== JSON.stringify(item)",
+			"replacement": "false",
+			"reason": "The item at one sg_order position is derived only from that string and the headings before it, which are the same for both Lua drivers, so the comparison is never true."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "throw new Error(`sg_order item ${order} differs between the Lua drivers`);",
+			"original": "throw new Error(`sg_order item ${order} differs between the Lua drivers`);",
+			"replacement": "{}",
+			"reason": "The branch is unreachable for the same reason: both drivers build the identical item for one sg_order position."
+		},
+		{
+			"file": "{tools.codegen}/codegen-action-catalogue.cjs",
+			"source": "const claimed = platformsOf(row.platform, `${name}.${id}`);",
+			"original": "`${name}.${id}`",
+			"replacement": "``",
+			"reason": "generateAvailability validates every row's platform through parseRegistry before renderAvailability (not exported) calls platformsOf, so the location string is never used."
+		},
+		{
 			"file": "{tools.codegen}/codegen-adapter-errors.cjs",
 			"source": "const items = entries(JSON.parse(fs.readFileSync(VOCABULARY, 'utf8')));",
 			"original": "'utf8'",
@@ -64,6 +134,41 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-app-dirs.cjs",
+			"source": "const value = table ? table[key] : undefined;",
+			"original": "table",
+			"replacement": "true",
+			"reason": "Every requireSegments caller passes a table already guaranteed by requireTable or '|| fail', so table is always truthy."
+		},
+		{
+			"file": "{tools.codegen}/codegen-app-dirs.cjs",
+			"source": "value === '.' ||",
+			"original": "'.'",
+			"replacement": "''",
+			"reason": "'' is already refused by the previous term and '.' is refused by the /[. ]$/ term."
+		},
+		{
+			"file": "{tools.codegen}/codegen-app-dirs.cjs",
+			"source": "value === '.' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The joined terms become never true, but '.' and '..' are still refused by the /[. ]$/ term."
+		},
+		{
+			"file": "{tools.codegen}/codegen-app-dirs.cjs",
+			"source": "value === '..' ||",
+			"original": "'..'",
+			"replacement": "''",
+			"reason": "'..' is refused by the /[. ]$/ term."
+		},
+		{
+			"file": "{tools.codegen}/codegen-app-dirs.cjs",
+			"source": "if (/[\\\\/]/.test(name) || name === '' || name === '.' || name === '..')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "name === '' is unreachable (formerFolders replaces an empty field with the neighbouring name); the mutant differs only for a former folder literally called 'mutated', an artefact of the mutation operator."
 		},
 		{
 			"file": "{tools.codegen}/codegen-bootstrap-retry.cjs",
@@ -122,11 +227,102 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "if (Array.isArray(node)) return node.forEach(walk);",
+			"original": "Array.isArray(node)",
+			"replacement": "false",
+			"reason": "A parsed-JSON array falls through to Object.entries, which visits the same elements in the same order under non-underscore keys, and arrays have no path, id or type."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
+			"original": "a[0] > b[0]",
+			"replacement": "true",
+			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
+			"original": "a[0] > b[0]",
+			"replacement": "false",
+			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
+			"original": ">",
+			"replacement": "<=",
+			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "for (let end = 1; end < segments.length; end++) keys.add(segments.slice(0, end).join('.'));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The extra iteration re-adds the full key, which the Set already holds."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-keys.cjs",
+			"source": "'LEAF',",
+			"original": "'LEAF'",
+			"replacement": "''",
+			"reason": "The label only appears in errors, and leaves are segments already validated by the KEY table, without dots, so upper-casing is injective and LEAF can never throw."
+		},
+		{
 			"file": "{tools.codegen}/codegen-config-migration-ops.cjs",
 			"source": "fs.writeFileSync(TARGET, emitAhk(ops), 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-migration-ops.cjs",
+			"source": "const ROOT = path.resolve(__dirname, '..', '..');",
+			"original": "'..'",
+			"replacement": "''",
+			"reason": "ROOT is declared and never read."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-migration-ops.cjs",
+			"source": "let declaration = lines[index].slice(1).trim();",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Character 1 is a space (the line starts with '#   {'), and the result is trimmed."
+		},
+		{
+			"file": "{tools.codegen}/codegen-config-migration-ops.cjs",
+			"source": "declaration += ' ' + lines[index].slice(1).trim();",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Continuation lines start with '#     ', so the extra character dropped is a space that trim removes."
 		},
 		{
 			"file": "{tools.codegen}/codegen-contracts-json.cjs",
@@ -162,6 +358,48 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-feature-inventory.cjs",
+			"source": "`- [ ] \\`${row.path}\\` (${row.family}; declared: ${available}${row.reason_key ? `; reason: \\`${row.reason_key}\\`` : '; reason: review section/platform implementation'})`",
+			"original": "row.reason_key",
+			"replacement": "true",
+			"reason": "A row absent on a system has fewer than three platforms, which render refuses without reason_key; only a repeated platform could evade this and the manifest schema requires uniqueItems."
+		},
+		{
+			"file": "{tools.codegen}/codegen-feature-inventory.cjs",
+			"source": "`- [ ] \\`${row.path}\\` (${row.family}; declared: ${available}${row.reason_key ? `; reason: \\`${row.reason_key}\\`` : '; reason: review section/platform implementation'})`",
+			"original": "'; reason: review section/platform implementation'",
+			"replacement": "''",
+			"reason": "The alternative is reachable only with repeated platforms, which the manifest schema (uniqueItems) refuses."
+		},
+		{
+			"file": "{tools.codegen}/codegen-feature-inventory.cjs",
+			"source": "lines.push('');",
+			"original": "lines.push('')",
+			"replacement": "void 0",
+			"reason": "The blank line precedes a heading or the end of the document, and the output goes through prettier, which writes the same blank lines and final newline either way."
+		},
+		{
+			"file": "{tools.codegen}/codegen-feature-inventory.cjs",
+			"source": "fs.readFileSync(require.resolve('prettier/package.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a Buffer with the same bytes, which JSON.parse or the length-framed cache hash treat identically."
+		},
+		{
+			"file": "{tools.codegen}/codegen-feature-inventory.cjs",
+			"source": "const configuration = fs.readFileSync(path.join(ROOT, '.prettierrc'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a Buffer with the same bytes, which JSON.parse or the length-framed cache hash treat identically."
+		},
+		{
+			"file": "{tools.codegen}/codegen-feature-inventory.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a Buffer with the same bytes, which JSON.parse or the length-framed cache hash treat identically."
 		},
 		{
 			"file": "{tools.codegen}/codegen-feature-requirements.cjs",
@@ -239,6 +477,13 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-glossary.cjs",
+			"source": "const doc = fs.readFileSync(path.join(repoPaths.REPO_ROOT, OUTPUT), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "readFileSync with '' returns a Buffer whose indexOf/slice use byte offsets around ASCII markers and which splice concatenates back as UTF-8, giving the same string."
 		},
 		{
 			"file": "{tools.codegen}/codegen-hid-key-identity-hs.cjs",
@@ -395,11 +640,102 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-keystats-queries.cjs",
+			"source": "let space = false;",
+			"original": "false",
+			"replacement": "true",
+			"reason": "At the first non-space character out is empty, so no space is added and space is reset to false."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-queries.cjs",
+			"source": "for (let i = 0; i < line.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The extra iteration reads undefined, which matches no quote or comment character."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-queries.cjs",
+			"source": "while (rest.length > 0) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The body always ends with its only ';', which follows the last placeholder, so rest is never empty at the loop test."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-queries.cjs",
+			"source": "if (close < 0) throw new SyntaxError(`${name}: unterminated placeholder.`);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "'}}' searched from an index holding '{{' is -1 or at least 2."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-queries.cjs",
+			"source": "if (close < 0) throw new SyntaxError(`${name}: unterminated placeholder.`);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "'}}' searched from an index holding '{{' is -1 or at least 2."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-queries.cjs",
+			"source": "const sign = exponent < 0 ? '-' : '+';",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "That branch is reached only when exponent < -4 or >= 17, never 0."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-queries.cjs",
+			"source": "const sign = exponent < 0 ? '-' : '+';",
+			"original": "0",
+			"replacement": "1",
+			"reason": "That branch is reached only when exponent < -4 or >= 17, never 1 or 0."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-queries.cjs",
+			"source": "const fixed = value.toFixed(Math.max(0, 16 - exponent));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It matters only for exponent 16, where toFixed(1) gives an integer plus '.0' that the trailing-zero regex strips back to toFixed(0)."
+		},
+		{
 			"file": "{tools.codegen}/codegen-keystats-roi-case.cjs",
 			"source": "const profile = JSON.parse(fs.readFileSync(path.join(ROOT, SOURCE), 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-roi-case.cjs",
+			"source": "let previous = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "previous=-2 differs from -1 only for a start of -1, which the preceding range[0] < 0 check already rejects."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-roi-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "codepoint >= 0xd800 && codepoint <= 0xdfff",
+			"replacement": "false",
+			"reason": "A lone surrogate has no lowercase form and no retained range may contain one, so processing it reaches the same `continue`."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-roi-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A lone surrogate has no lowercase form and no retained range may contain one, so processing it reaches the same `continue`."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-roi-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "0xd800",
+			"replacement": "55297",
+			"reason": "A lone surrogate has no lowercase form and no retained range may contain one, so processing it reaches the same `continue`."
+		},
+		{
+			"file": "{tools.codegen}/codegen-keystats-roi-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A lone surrogate has no lowercase form and no retained range may contain one, so processing it reaches the same `continue`."
 		},
 		{
 			"file": "{tools.codegen}/codegen-keystats-tokens.cjs",
@@ -612,6 +948,41 @@
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
 		},
 		{
+			"file": "{tools.codegen}/codegen-linux-native-runtime.cjs",
+			"source": "const network = manager && !privateRuntime ? data.network_runtime.providers[manager] || [] : [];",
+			"original": "manager && !privateRuntime",
+			"replacement": "false",
+			"reason": "manager is set only for deb, rpm and arch, which are all private-runtime formats, so the condition is always false."
+		},
+		{
+			"file": "{tools.codegen}/codegen-linux-native-runtime.cjs",
+			"source": "const network = manager && !privateRuntime ? data.network_runtime.providers[manager] || [] : [];",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The expression sits in a branch never taken (every format with a manager ships a private runtime)."
+		},
+		{
+			"file": "{tools.codegen}/codegen-linux-native-runtime.cjs",
+			"source": ": format === 'deb'",
+			"original": "format === 'deb'",
+			"replacement": "false",
+			"reason": "deb is in PRIVATE_RUNTIME_FORMATS, so this test is only reached for other formats."
+		},
+		{
+			"file": "{tools.codegen}/codegen-linux-native-runtime.cjs",
+			"source": "? [data.archive_digest_runtime.deb_dependency_alternatives.join(' | ')]",
+			"original": "' | '",
+			"replacement": "''",
+			"reason": "The deb digest branch is unreachable because deb is a private-runtime format."
+		},
+		{
+			"file": "{tools.codegen}/codegen-linux-native-runtime.cjs",
+			"source": ": format === 'nix_library_path'",
+			"original": "format === 'nix_library_path'",
+			"replacement": "true",
+			"reason": "Of the supported formats only nix_library_path reaches this test (unsupported ones are never passed)."
+		},
+		{
 			"file": "{tools.codegen}/codegen-linux-shell-messages.cjs",
 			"source": "JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${code}.json`), 'utf8'))",
 			"original": "'utf8'",
@@ -631,6 +1002,48 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-macos-app-icon.cjs",
+			"source": "for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > PIXEL_TOLERANCE) return false;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Buffers have equal length there, and the extra index compares undefined - undefined = NaN, which is never above the tolerance."
+		},
+		{
+			"file": "{tools.codegen}/codegen-managed-bootstrap.cjs",
+			"source": "if (tokens[at] === ',') at++;",
+			"original": "tokens[at] === ','",
+			"replacement": "false",
+			"reason": "If the array comma is not skipped, the next read() consumes it as a scalar with no other effect."
+		},
+		{
+			"file": "{tools.codegen}/codegen-managed-bootstrap.cjs",
+			"source": "if (tokens[at] === ',') at++;",
+			"original": "','",
+			"replacement": "''",
+			"reason": "No token equals '', so the comma is consumed by the next read() with no other effect."
+		},
+		{
+			"file": "{tools.codegen}/codegen-managed-bootstrap.cjs",
+			"source": "typeof source !== 'object' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "'non-object && array' is never true, and every primitive or array fails the following key-set comparison with the same error."
+		},
+		{
+			"file": "{tools.codegen}/codegen-managed-bootstrap.cjs",
+			"source": "typeof fallback !== 'object' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "'non-object && array' is never true, and every primitive or array fails the following key-set comparison with the same error."
+		},
+		{
+			"file": "{tools.codegen}/codegen-managed-bootstrap.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse decodes as the same UTF-8 text."
 		},
 		{
 			"file": "{tools.codegen}/codegen-managed-python-release.cjs",
@@ -906,6 +1319,27 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-registry-constants.cjs",
+			"source": "const MAX_LAUNCHER_MS = Math.floor(0xffffffff / 1000);",
+			"original": "0xffffffff",
+			"replacement": "4294967296",
+			"reason": "floor(4294967295/1000) and floor(4294967296/1000) are both 4294967."
+		},
+		{
+			"file": "{tools.codegen}/codegen-registry-constants.cjs",
+			"source": "if (!Number.isSafeInteger(quitMs) || quitMs < 1 || quitMs > MAX_LAUNCHER_MS)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "For the first `||`: the EARLY_AHK_KEYS loop already proved the value a safe integer >= 1, so both forms reduce to value > MAX (the second `||` mutant is killed)."
+		},
+		{
+			"file": "{tools.codegen}/codegen-registry-constants.cjs",
+			"source": "if (!Number.isSafeInteger(marginMs) || marginMs < 1 || marginMs > MAX_LAUNCHER_MS)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "For the first `||`: the EARLY_AHK_KEYS loop already proved the value a safe integer >= 1, so both forms reduce to value > MAX (the second `||` mutant is killed)."
+		},
+		{
 			"file": "{tools.codegen}/codegen-repo-paths.cjs",
 			"source": "fs.writeFileSync(file, text, 'utf8');",
 			"original": "'utf8'",
@@ -981,6 +1415,34 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-subject-hues.cjs",
+			"source": "const end = worst('#000000') >= worst('#ffffff') ? 0 : 1;",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Exhaustive over all 2^24 grounds: none has equal contrast with black and white, and with several grounds both ends fail the 7.15 target and throw the same message."
+		},
+		{
+			"file": "{tools.codegen}/codegen-subject-hues.cjs",
+			"source": "if (worst(oklchToHex(end, 0, hue)) < target)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "oklchToHex(0 or 1, 1, hue) is gamut-mapped to #000000 or #ffffff (checked for hues 0..360 in 0.01 steps)."
+		},
+		{
+			"file": "{tools.codegen}/codegen-subject-hues.cjs",
+			"source": "if (worst(oklchToHex(end, 0, hue)) < target)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Exhaustive over all 2^24 grounds: no contrast with black or white equals any target exactly."
+		},
+		{
+			"file": "{tools.codegen}/codegen-subject-hues.cjs",
+			"source": ".filter(([, ratio, min]) => ratio < min)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Exhaustive over all pairs of 8-bit colour luminances: none has a contrast of exactly 3, 4.5 or 7."
 		},
 		{
 			"file": "{tools.codegen}/codegen-terminal-chords.cjs",
@@ -1340,6 +1802,76 @@
 			"reason": "The inputs are pinned (Node Unicode version and the fold file digest), so this guard never fires and no count equals its threshold."
 		},
 		{
+			"file": "{tools.codegen}/codegen-unicode-names.cjs",
+			"source": "for (const word of name.split(' ')) frequency.set(word, (frequency.get(word) || 0) + 1);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every word count shifts by the same 1, leaving all differences used by the sort unchanged."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-names.cjs",
+			"source": "for (const word of name.split(' ')) frequency.set(word, (frequency.get(word) || 0) + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every word count doubles, preserving the sign of every difference."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-names.cjs",
+			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-names.cjs",
+			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-names.cjs",
+			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
+			"original": "a > b",
+			"replacement": "true",
+			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-names.cjs",
+			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
+			"original": "a > b",
+			"replacement": "false",
+			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-names.cjs",
+			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-names.cjs",
+			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
+			"original": ">",
+			"replacement": "<=",
+			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-names.cjs",
+			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
+		},
+		{
+			"file": "{tools.codegen}/codegen-unicode-names.cjs",
+			"source": "return [parseRange(code)[0], alias, type];",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The script refuses any NameAliases file but the pinned one, which has no '..' range, so first equals last on every line."
+		},
+		{
 			"file": "{tools.codegen}/codegen-update-channels.cjs",
 			"source": "const registry = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
 			"original": "'utf8'",
@@ -1431,6 +1963,48 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-windows-app-icons.cjs",
+			"source": "header.writeUInt16LE(0, 0);",
+			"original": "header.writeUInt16LE(0, 0)",
+			"replacement": "void 0",
+			"reason": "Buffer.alloc already zero-fills those bytes."
+		},
+		{
+			"file": "{tools.codegen}/codegen-windows-app-icons.cjs",
+			"source": "header.writeUInt16LE(0, 0);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Surviving occurrence is the offset: the zero written at offset 1 lands on bytes that are zero or overwritten by the next write (the value occurrence is killed)."
+		},
+		{
+			"file": "{tools.codegen}/codegen-windows-app-icons.cjs",
+			"source": "header.writeUInt8(0, at + 2);",
+			"original": "header.writeUInt8(0, at + 2)",
+			"replacement": "void 0",
+			"reason": "Buffer.alloc already zero-fills that byte."
+		},
+		{
+			"file": "{tools.codegen}/codegen-windows-app-icons.cjs",
+			"source": "header.writeUInt8(0, at + 2);",
+			"original": "2",
+			"replacement": "3",
+			"reason": "It writes 0 to at+3, which is 0 anyway, leaving at+2 at its allocated 0."
+		},
+		{
+			"file": "{tools.codegen}/codegen-windows-app-icons.cjs",
+			"source": "header.writeUInt8(0, at + 3);",
+			"original": "header.writeUInt8(0, at + 3)",
+			"replacement": "void 0",
+			"reason": "Buffer.alloc already zero-fills that byte."
+		},
+		{
+			"file": "{tools.codegen}/codegen-windows-app-icons.cjs",
+			"source": "header.writeUInt8(0, at + 3);",
+			"original": "3",
+			"replacement": "4",
+			"reason": "It writes 0 to at+4, which the following writeUInt16LE(1, at+4) overwrites."
+		},
+		{
 			"file": "{tools.codegen}/codegen-windows-keyboard-layout.cjs",
 			"source": "const keycodes = JSON.parse(fs.readFileSync(KEYCODES_PATH, 'utf8'));",
 			"original": "'utf8'",
@@ -1494,6 +2068,83 @@
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
 		},
 		{
+			"file": "{tools}/agents/audit-skills.cjs",
+			"source": "const prose = text.replace(/^```[\\s\\S]*?^```/gm, '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "'mutated' holds no backtick and only replaces text starting at a line start, so the extracted code spans are unchanged."
+		},
+		{
+			"file": "{tools}/agents/audit-skills.cjs",
+			"source": "if (!token || PLACEHOLDER.test(token)) continue;",
+			"original": "!token || PLACEHOLDER.test(token)",
+			"replacement": "false",
+			"reason": "An empty token or one holding * < > { } $ | matches none of SCRIPT_TOKEN, pathProblem's two anchored patterns or MEMORY_SLUG, so skipping it early changes nothing."
+		},
+		{
+			"file": "{tools}/agents/audit-skills.cjs",
+			"source": "if (!token || PLACEHOLDER.test(token)) continue;",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "An empty token or one holding * < > { } $ | matches none of SCRIPT_TOKEN, pathProblem's two anchored patterns or MEMORY_SLUG, so skipping it early changes nothing."
+		},
+		{
+			"file": "{tools}/agents/audit-skills.cjs",
+			"source": "const PLACEHOLDER = /[*<>{}$|]/;",
+			"original": "/[*<>{}$|]/",
+			"replacement": "/(?!)/",
+			"reason": "A token holding a placeholder character matches none of the later anchored checks, so skipping it early or not yields the same problems."
+		},
+		{
+			"file": "{tools}/agents/audit-skills.cjs",
+			"source": "else if (line.trim() && !/^\\s/.test(line)) fields.set(`invalid:${line}`, '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The value stored under an `invalid:` key is never read; only the key is."
+		},
+		{
+			"file": "{tools}/agents/sync-skills.cjs",
+			"source": "if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {",
+			"original": "!relative || relative.startsWith('..') || path.isAbsolute(relative)",
+			"replacement": "false",
+			"reason": "canonical and mirror are resolve(root, two fixed names), so their relative path is always a non-empty, downward, relative path and the guard can never fire."
+		},
+		{
+			"file": "{tools}/agents/sync-skills.cjs",
+			"source": "if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "canonical and mirror are resolve(root, two fixed names), so their relative path is always a non-empty, downward, relative path and the guard can never fire."
+		},
+		{
+			"file": "{tools}/agents/sync-skills.cjs",
+			"source": "fail(`${label} must be a child of the repository root`);",
+			"original": "fail(`${label} must be a child of the repository root`)",
+			"replacement": "void 0",
+			"reason": "canonical and mirror are resolve(root, two fixed names), so their relative path is always a non-empty, downward, relative path and the guard can never fire."
+		},
+		{
+			"file": "{tools}/agents/sync-skills.cjs",
+			"source": "assertSafeDirectory(root, canonical, 'canonical skill directory');",
+			"original": "assertSafeDirectory(root, canonical, 'canonical skill directory')",
+			"replacement": "void 0",
+			"reason": "canonical and mirror are resolve(root, two fixed names), so their relative path is always a non-empty, downward, relative path and the guard can never fire."
+		},
+		{
+			"file": "{tools}/agents/sync-skills.cjs",
+			"source": "assertSafeDirectory(root, mirror, 'Claude mirror directory');",
+			"original": "assertSafeDirectory(root, mirror, 'Claude mirror directory')",
+			"replacement": "void 0",
+			"reason": "canonical and mirror are resolve(root, two fixed names), so their relative path is always a non-empty, downward, relative path and the guard can never fire."
+		},
+		{
+			"file": "{tools}/agents/sync-skills.cjs",
+			"source": "if (!fs.existsSync(directory)) return;",
+			"original": "!fs.existsSync(directory)",
+			"replacement": "false",
+			"reason": "It is only called on the target just created by mkdir and on directory entries just listed, so the directory always exists."
+		},
+		{
 			"file": "{tools}/layout-source.cjs",
 			"source": "fs.writeFileSync(output, `${JSON.stringify(payload)}\\n`, { encoding: 'utf8', flag: 'wx' });",
 			"original": "'utf8'",
@@ -1527,6 +2178,13 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/layout-source.cjs",
+			"source": "encoding: 'utf8',",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "writeFileSync treats an empty encoding as utf8 for string data (checked on Node 22)."
 		},
 		{
 			"file": "{tools}/locale/i18n-missing.cjs",
