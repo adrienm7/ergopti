@@ -91,7 +91,10 @@ function M.load(config)
 			shared_root = function() return config.paths.shared end, driver_root = function() return config.paths.driver end,
 		}
 	end
-	package.loaded["core.logger.engine.shim"] = { error = function() state.errors = state.errors + 1 end }
+	package.loaded["core.logger.engine.shim"] = { error = function(tag)
+		assert(tag == "core.network.adapters.system_proxy", "a report names its module")
+		state.errors = state.errors + 1
+	end }
 	local ok, adapter = pcall(helpers.fresh_module, "core.network.adapters.system_proxy")
 	restore()
 	package.preload.luv = preload
