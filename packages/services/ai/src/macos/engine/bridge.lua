@@ -1035,6 +1035,7 @@ local function update_preview_body(buf)
 				-- shipped providers resolve personal_info.toml content.
 				is_private = true,
 				is_winner  = true,
+				validation_key = "magic",
 				action_token = action_token,
 			}
 			matches[#matches + 1] = winner_match
@@ -1076,10 +1077,14 @@ local function update_preview_body(buf)
 				type       = action.kind,
 				group      = mapping.group,
 				section    = mapping.section,
+				has_magic  = mapping.has_magic,
 				is_private = mapping.is_private,
 				field      = mapping.field,
 				mapping    = mapping,
 				is_winner  = action == resolution.winner,
+				-- Every action in this ledger was resolved for the question "what
+				-- happens if magic is pressed now?", including end-char mappings.
+				validation_key = "magic",
 				expires_at = action.remaining_delay and (preview_now + action.remaining_delay) or nil,
 			}
 			matches[#matches + 1] = match
@@ -1145,6 +1150,7 @@ local function update_preview_body(buf)
 
 		for _, m in ipairs(ordered) do
 			local is_star = (m.type == "star")
+			local validates_magic = m.validation_key == "magic"
 
 			local tint_key
 			if m.group == "personal" or m.group == "custom" or m.type == "provider" then
@@ -1200,7 +1206,7 @@ local function update_preview_body(buf)
 					-- interceptor that runs on the same key). An autocorrection may also
 					-- accept Enter, but advertising Enter is false whenever that
 					-- terminator is disabled; magic is the action actually resolved.
-					trigger_label = magic_label,
+					trigger_label = validates_magic and magic_label or "↵",
 					glyph         = glyph,
 					glyph_name_key = glyph_name_key,
 					dimmed        = not m.is_winner,
@@ -1325,7 +1331,7 @@ local function update_preview_body(buf)
 		local function publish_visible_match()
 			arm_match_timer()
 			local action_token = primary_match.action_token or primary_match.mapping
-			if action_token then
+			if primary_match.validation_key == "magic" and action_token then
 				_visible_magic_lease = { action_token = action_token, buffer = buf }
 			else
 				_visible_magic_lease = nil
@@ -1396,6 +1402,7 @@ local function update_preview_body(buf)
 						if _state.buffer == buf and _state.llm_context_generation == context_generation then M.update_preview(buf) else M.reset_predictions(false) end
 						return
 					end
+					if #live_rows == 0 then M.reset_predictions(false); return end
 					tooltip_timeout = live_timeout or tooltip_timeout
 					tooltip.set_timeout(tooltip_timeout)
 					local render_result = tooltip.show_stacked(live_rows, true)
