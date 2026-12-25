@@ -976,6 +976,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-site-artifact-limits.cjs"],
 			"repro": "npm run test:site-artifact-limits"
+		},
+		{
+			"id": "tools-ci-package-api-release",
+			"ordinal": 1016,
+			"name": "The package API release check refuses a breaking change no major version announces, on planted releases",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-package-api-release.cjs"],
+			"repro": "npm run test:package-api-release"
 		}
 	]
 }

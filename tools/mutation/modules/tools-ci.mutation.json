@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-package-api-release.cjs",
 				"{tools.test}/test-site-artifact-limits.cjs",
 				"{tools.test}/test-site-admission-command.cjs",
 				"{tools.test}/test-site-admission-refusals.cjs",
@@ -178,6 +179,69 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Member paths are unique, so no two compared rows are equal and only the sign of the answer orders them."
+		},
+		{
+			"file": "{tools}/ci/package-api-release.cjs",
+			"source": "const OUTPUT_LIMIT = 1 << 28;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer bound far above any output read here: its exact size decides nothing."
+		},
+		{
+			"file": "{tools}/ci/package-api-release.cjs",
+			"source": "const OUTPUT_LIMIT = 1 << 28;",
+			"original": "28",
+			"replacement": "29",
+			"reason": "A buffer bound far above any output read here: its exact size decides nothing."
+		},
+		{
+			"file": "{tools}/ci/package-api-release.cjs",
+			"source": "const pkg = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads the bytes of a file as UTF-8 text, so the encoding changes no value."
+		},
+		{
+			"file": "{tools}/ci/package-api-release.cjs",
+			"source": "const read = (rel) => fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads the bytes of a file as UTF-8 text, so the encoding changes no value."
+		},
+		{
+			"file": "{tools}/ci/package-api-release.cjs",
+			"source": "const tree = path.join(work, `tree-${commit}`);",
+			"original": "`tree-${commit}`",
+			"replacement": "``",
+			"reason": "Each release's entries are named by its own package.json, which the archive writes last over a shared folder; a file left from another release is named by none."
+		},
+		{
+			"file": "{tools}/ci/package-api-release.cjs",
+			"source": "fs.mkdirSync(tree, { recursive: true });",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The work folder exists and each tree name is new, so there is nothing to create above it and nothing the recursion changes."
+		},
+		{
+			"file": "{tools}/ci/package-api-release.cjs",
+			"source": "const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-api-'));",
+			"original": "'ergopti-api-'",
+			"replacement": "''",
+			"reason": "A temporary folder's name prefix decides nothing: the folder is removed whole."
+		},
+		{
+			"file": "{tools}/ci/package-api-release.cjs",
+			"source": "const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-api-all-'));",
+			"original": "'ergopti-api-all-'",
+			"replacement": "''",
+			"reason": "A temporary folder's name prefix decides nothing: the folder is removed whole."
+		},
+		{
+			"file": "{tools}/ci/package-api-release.cjs",
+			"source": "fs.rmSync(work, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The folder exists when it is removed, so ignoring an absent one changes nothing."
 		}
 	]
 }
