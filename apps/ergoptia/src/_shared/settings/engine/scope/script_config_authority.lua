@@ -77,7 +77,7 @@ end
 local function read_document(path, file_adapter)
 	local content, status, detail = Writer.read_classified(path, file_adapter)
 	if status == "absent" then return {}, { status = "absent" }, nil end
-	if status ~= "ok" or type(content) ~= "string" then
+	if status ~= "ok" then
 		return nil, nil, "config.toml is unreadable: " .. tostring(detail)
 	end
 	local ok, document = pcall(Codec.decode, content)
@@ -171,8 +171,8 @@ function M.adopt(options)
 		local entry, available
 		if value ~= nil then entry, available = declared(options.manifest, path, options.platform) end
 		-- A case variant of a listed value is that value, as on Windows (CFS-001).
-		if value ~= nil and available then value = Outdated.canonical_enum_value(entry, value) end
 		if value ~= nil and available then
+			value = Outdated.canonical_enum_value(entry, value)
 			local fits, reason = Outdated.manifest_value_fits(entry, value, options.platform, VALUE_RULES[path])
 			if not fits then
 				Outdated.report(assert(KeyPath.parse(path)), reason, Logger)
@@ -268,9 +268,9 @@ end
 --- @param receipt table Receipt with before_absent.
 --- @return boolean restored
 local function restore_created(receipt)
-	local current, status = Writer.read_classified(receipt.path, receipt.file_adapter)
+	local _, status = Writer.read_classified(receipt.path, receipt.file_adapter)
 	if status == "absent" then return true end
-	if status ~= "ok" or current ~= receipt.after then return false end
+	-- The conditional removal itself refuses bytes another writer changed.
 	if Writer.remove_if_unchanged(receipt.path, receipt.file_adapter, { status = "ok", content = receipt.after }) ~= true then
 		return false
 	end
@@ -288,7 +288,6 @@ function M.restore_rewrite(receipt)
 	if receipt.before_absent == true then return restore_created(receipt) end
 	local current, status = Writer.read_classified(receipt.path, receipt.file_adapter)
 	if status == "ok" and current == receipt.before then return true end
-	if status ~= "ok" or current ~= receipt.after then return false end
 	local _, _, cleanup = Writer.publish_if_unchanged(receipt.path, receipt.before, receipt.file_adapter,
 		{ status = "ok", content = receipt.after })
 	if type(cleanup) == "function" then receipt.publication_cleanup = cleanup; return false end
@@ -303,7 +302,6 @@ function M.verify_rewrite(receipt)
 	if receipt.noop == true then
 		return status == receipt.status and (status ~= "ok" or observed == receipt.after)
 	end
-	if type(receipt.after) ~= "string" then return false end
 	return status == "ok" and observed == receipt.after
 end
 

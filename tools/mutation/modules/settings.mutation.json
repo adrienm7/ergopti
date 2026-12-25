@@ -151,6 +151,83 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The only placeholders are {1} and {2}, and braces are not Lua pattern magic, so a pattern search finds the same position."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "if not rawequal(left.module, right.module) then return false end",
+			"original": "not rawequal(left.module, right.module)",
+			"replacement": "false",
+			"reason": "snapshot.module is package.loaded[name] read an instant earlier, and every caller of this comparison also asks current_module(). Tried: the module replaced before and inside capture, apply and restore, and before an unused restore; same answers and state."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "if not rawequal(left.module, right.module) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "snapshot.module is package.loaded[name] read an instant earlier, and every caller of this comparison also asks current_module(). Tried: the module replaced before and inside capture, apply and restore, and before an unused restore; same answers and state."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "if not rawequal(current.module, before.module) then return false end",
+			"original": "not rawequal(current.module, before.module)",
+			"replacement": "false",
+			"reason": "snapshot.module is package.loaded[name] read an instant earlier, and every caller of this comparison also asks current_module(). Tried: the module replaced before and inside capture, apply and restore, and before an unused restore; same answers and state."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "if not rawequal(current.module, before.module) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "snapshot.module is package.loaded[name] read an instant earlier, and every caller of this comparison also asks current_module(). Tried: the module replaced before and inside capture, apply and restore, and before an unused restore; same answers and state."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "assert(type(snapshot) == \"table\" and snapshot.module == nil, \"scope owner: state must return the declared fields\")",
+			"original": "\"scope owner: state must return the declared fields\"",
+			"replacement": "\"\"",
+			"reason": "The guard around every port that reads the state drops the raised text. Tried: a state returning a module field; capture answers nil either way."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "for field in pairs(values) do assert(declared[field], \"scope owner: accept returned an undeclared field\") end",
+			"original": "\"scope owner: accept returned an undeclared field\"",
+			"replacement": "\"\"",
+			"reason": "The guard around apply drops the raised text. Tried: an undeclared field; apply answers false and the value stays."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "if type(values) ~= \"table\" then return nil end",
+			"original": "type(values) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Without the test, pairs of a non-table raises and the guard answers the same false. Tried: nil, a string, a number and both booleans from accept; same answers and state."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/script_config_authority.lua",
+			"source": "return entry, false",
+			"original": "entry, false",
+			"replacement": "nil",
+			"reason": "The only caller reads the second result as a truth value. Tried: a row of another platform and a row without platforms; nothing is adopted or stored either way."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/script_scope_runtime.lua",
+			"source": "local document = Codec.decode(source and source.content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The codec reads a text without any assignment as an empty document. Tried: decode and decode_with_shapes of \"\" and of \"mutated\" return the same empty document and shapes."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/transaction.lua",
+			"source": "local document, shapes = Codec.decode_with_shapes(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The codec reads a text without any assignment as an empty document. Tried: decode and decode_with_shapes of \"\" and of \"mutated\" return the same empty document and shapes."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/transaction.lua",
+			"source": "if type(retry_cleanup) == \"function\" then",
+			"original": "type(retry_cleanup) == \"function\"",
+			"replacement": "true",
+			"reason": "Called without on_error, the writer returns a function or nil as its receipt, and a nil entry settles at once. Tried: a refused backup whose adapter answers a table, a string or a boolean receipt; same result and pending state."
 		}
 	]
 }

@@ -61,12 +61,10 @@ function M.new(options)
 		for index = #held, 1, -1 do
 			local called, released = pcall(held[index].release, native_token)
 			if not called or released ~= true then
-				if #held < claimed then
-					-- A later refusal cannot leave an acknowledged admission gate
-					-- open while this cohort still owns its sibling cleanup debt.
-					release_claim_limit = claimed
-					reclaim_releases()
-				end
+				-- A later refusal cannot leave an acknowledged admission gate
+				-- open while this cohort still owns its sibling cleanup debt.
+				release_claim_limit = claimed
+				reclaim_releases()
 				return false, "configuration release remains pending"
 			end
 			held[index] = nil
