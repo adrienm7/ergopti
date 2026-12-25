@@ -59,6 +59,7 @@ return {
 	"tests.unit.platform.input.devices.test_keysym_library",
 	"tests.unit.platform.input.evdev_reader.test_backend_lifecycle",
 	"tests.unit.platform.input.evdev_reader.test_native_reads",
+	"tests.unit.platform.input.evdev_reader.test_rare_moments",
 	"tests.unit.platform.input.evdev_reader.test_receipts",
 	"tests.unit.platform.input.evdev_reader.test_reconciliation",
 	"tests.unit.platform.input.evdev_reader.test_source_owners",
