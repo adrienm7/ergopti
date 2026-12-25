@@ -26,7 +26,7 @@ helpers.describe("updater (linux): the AppImage replaces its own file", function
 		helpers.assert_true(result.started)
 		helpers.assert_eq(result.called, 1)
 		helpers.assert_type(result.staged, "table", tostring(result.err))
-		helpers.assert_eq(result.staged.path, DIRECTORY .. "/.Ergoptia-x86_64.AppImage.4242.ergopti-update.part",
+		helpers.assert_eq(result.staged.path, DIRECTORY .. "/.Sample-x86_64.AppImage.4242.ergopti-update.part",
 			"the stage is a hidden sibling in the target's own folder, so rename(2) stays atomic")
 		helpers.assert_eq(state.files[IMAGE].content, OLD_IMAGE, "nothing replaces the file before the swap")
 		helpers.assert_eq(state.decided.asset.sha256, sha(NEW_IMAGE))
@@ -87,7 +87,7 @@ helpers.describe("updater (linux): the AppImage update refuses before it replace
 		helpers.assert_eq(result.stage, "verify")
 		helpers.assert_contains(result.err, "SHA-256")
 		helpers.assert_eq(state.files[IMAGE].content, OLD_IMAGE)
-		helpers.assert_nil(state.files[DIRECTORY .. "/.Ergoptia-x86_64.AppImage.4242.ergopti-update.part"])
+		helpers.assert_nil(state.files[DIRECTORY .. "/.Sample-x86_64.AppImage.4242.ergopti-update.part"])
 	end)
 
 	helpers.it("(appimage-update-refusal) a refused signature is named as one and deletes the stage", function()

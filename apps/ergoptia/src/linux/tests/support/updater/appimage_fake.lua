@@ -13,9 +13,9 @@ local AppImageUpdate = helpers.load_module("updater.engine.appimage_update")
 
 local M = {}
 
-local IMAGE = "/home/user/Apps/Ergoptia-x86_64.AppImage"
+local IMAGE = "/home/user/Apps/Sample-x86_64.AppImage"
 local DIRECTORY = "/home/user/Apps"
-local DOWNLOAD_URL = "https://example.invalid/releases/download/v9/Ergoptia-x86_64.AppImage"
+local DOWNLOAD_URL = "https://example.invalid/releases/download/v9/Sample-x86_64.AppImage"
 local CHECKSUM_URL = DOWNLOAD_URL .. ".sha256"
 local SIGNATURE_URL = DOWNLOAD_URL .. ".sig"
 -- ELF magic, seven filler bytes, then the AppImage type 2 marker at offset 8.
@@ -171,7 +171,7 @@ function M.build(opts)
 			if not body:match("^%x+$") then return nil, "checksum record does not bind the canonical AppImage" end
 			return body, nil
 		end,
-		asset_name = "Ergoptia-x86_64.AppImage", owner = "updater.appimage", headers = {},
+		asset_name = "Sample-x86_64.AppImage", owner = "updater.appimage", headers = {},
 		timeouts = { checksum_ms = 1, download_ms = 1, hash_ms = 1 }, max_download_bytes = 1048576,
 		pid = 4242, timer = state.timer,
 	}
