@@ -19,3 +19,4 @@ Corpus.register(helpers, {
 	encode = json.encode,
 	label = "app category store vectors (macOS)",
 })
+require("tests.lua.metrics.category_store_contract").register(helpers)
