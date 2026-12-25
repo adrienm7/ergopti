@@ -107,15 +107,15 @@ test('a preserved import keeps the format owner’s report', () => {
 });
 
 test('a target the compiler refuses is unavailable, with the refusal', async () => {
-	const missingIcon = structured();
-	missingIcon.exports.macos = { format: 'bundle', icon: 'demo.png' };
-	const rows = IO.capabilities(missingIcon);
+	const sameNames = structured();
+	sameNames.exports.macos = { format: 'bundle', internal_name: 'a', ansi_internal_name: 'a' };
+	const rows = IO.capabilities(sameNames);
 	assert.deepEqual(row(rows, 'macos'), {
 		target: 'macos',
 		status: 'unavailable',
 		artifact: 'bundle',
-		reason: 'source_icon_missing',
-		blockers: ['exports.macos.icon']
+		reason: 'source_duplicate',
+		blockers: ['exports.macos.ansi_internal_name']
 	});
 	assert.equal(row(rows, 'driver_macos').status, 'emulated', 'the other rows stand');
 

@@ -1410,16 +1410,22 @@ var LayoutSourceCompiler = (function () {
 	 * as the shipped Ergopti bundles carry them. `exports.macos.icon` (and
 	 * `ansi_icon` for the ANSI variant, else the same) names a PNG whose bytes the
 	 * caller passes in `icons`, keyed by that name; each variant gets its .icns.
-	 * @param {object} [icons] - PNG file name -> Uint8Array.
+	 * @param {object|null} [icons] - PNG file name -> Uint8Array; null when the caller
+	 *   holds no file, so the declared icons are left out and reported omitted.
 	 * @returns {{files: {path: string, text?: string, bytes?: Uint8Array,
 	 *   encoding: 'utf8'|'utf16le'|'binary'}[], report: object}}
 	 */
 	function exportMacos(source, tables, format, icons = {}) {
 		LayoutSource.validate(source);
 		const declared = (source.exports && source.exports.macos) || {};
+		const unread = new Set();
 		const iconOf = (variant) => {
 			const field = variant === 'ansi' && own(declared, 'ansi_icon') ? 'ansi_icon' : 'icon';
 			if (!own(declared, field)) return null;
+			if (icons === null) {
+				unread.add(`exports.macos.${field}`);
+				return null;
+			}
 			const png = own(icons, declared[field]) ? icons[declared[field]] : undefined;
 			if (png === undefined) fail('source_icon_missing', `exports.macos.${field}`);
 			return icns(png, `exports.macos.${field}`);
@@ -1535,15 +1541,18 @@ var LayoutSourceCompiler = (function () {
 		const internals = new Set(compiled.map(({ names }) => names.internal));
 		if (internals.size !== compiled.length)
 			fail('source_duplicate', 'exports.macos.ansi_internal_name');
+		const omitted = compiled[0].omitted.concat(
+			[...unread].map((path) => ({ path, reason: 'source_icon_missing' }))
+		);
 		return {
 			files,
 			report: {
 				target: 'macos',
-				status: compiled[0].omitted.length ? 'partial' : 'native',
+				status: omitted.length ? 'partial' : 'native',
 				artifact: chosen === 'bundle' ? 'bundle' : 'keylayout',
 				format: chosen,
 				variants: compiled.map(({ variant, names }) => ({ variant, ...names })),
-				omitted: compiled[0].omitted,
+				omitted,
 				limitations: [
 					...(compiled.some(({ icon }) => icon === null)
 						? ['A variant without exports.macos.icon shows the generic layout icon.']

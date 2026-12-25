@@ -194,7 +194,8 @@ var LayoutSourceIO = (function () {
 			report[report.findIndex((entry) => entry.target === row.target)] = row;
 		};
 		try {
-			set(LayoutSourceCompiler.exportMacos(doc, tables()).report);
+			// The page holds the source alone: it has no icon file to pass.
+			set(LayoutSourceCompiler.exportMacos(doc, tables(), undefined, null).report);
 		} catch (error) {
 			set(refusedRow('macos', 'bundle', error));
 		}
@@ -238,7 +239,7 @@ var LayoutSourceIO = (function () {
 				throw new SourceIOError('source_export_unavailable', 'physical.base');
 			return { filename: `${doc.layout.id}.keylayout`, text: exportKeylayout(doc) };
 		}
-		const [file] = LayoutSourceCompiler.exportMacos(doc, tables(), variant).files;
+		const [file] = LayoutSourceCompiler.exportMacos(doc, tables(), variant, null).files;
 		return { filename: file.path, text: file.text };
 	}
 
@@ -251,7 +252,7 @@ var LayoutSourceIO = (function () {
 	function macosBundleArchive(doc) {
 		if (isPreserved(doc))
 			throw new SourceIOError('source_export_unavailable', 'imported_keylayout');
-		const { files } = LayoutSourceCompiler.exportMacos(doc, tables(), 'bundle');
+		const { files } = LayoutSourceCompiler.exportMacos(doc, tables(), 'bundle', null);
 		const root = files[0].path.split('/')[0];
 		return { filename: `${root}.zip`, bytes: LayoutZipWriter.pack(files) };
 	}
@@ -345,7 +346,7 @@ var LayoutSourceIO = (function () {
 	/**
 	 * The macOS download the export drop-down chooses (`exports.macos.format`,
 	 * `bundle` by default): the bundle as one ZIP, or the single .keylayout of
-	 * ISO or ANSI, zipped only when an icon file travels beside it. A preserved
+	 * ISO or ANSI (the page passes no icon file, so none travels beside it). A preserved
 	 * import downloads unchanged, as its own variant only.
 	 * @param {object} doc
 	 * @param {'bundle'|'iso'|'ansi'} [format] - Defaults to the source's choice.
@@ -359,7 +360,7 @@ var LayoutSourceIO = (function () {
 			const file = keylayoutFile(doc, variant);
 			return { filename: file.filename, mime: 'application/xml', text: file.text };
 		}
-		const { files } = LayoutSourceCompiler.exportMacos(doc, tables(), format);
+		const { files } = LayoutSourceCompiler.exportMacos(doc, tables(), format, null);
 		if (files.length === 1 && files[0].encoding === 'utf8')
 			return { filename: files[0].path, mime: 'application/xml', text: files[0].text };
 		const root = files[0].path.split('/')[0].replace(/\.keylayout$/, '');
