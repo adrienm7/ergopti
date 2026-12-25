@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.local_servers.test_inventory_proof_mutation",
 	"tests.unit.ai.engine.local_servers.test_model_download_window_mutation",
 	"tests.unit.ai.engine.local_servers.test_owner_late_retirement_mutation",
 	"tests.unit.ai.engine.local_servers.test_policy_files_mutation",

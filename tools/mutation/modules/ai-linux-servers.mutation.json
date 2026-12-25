@@ -432,6 +432,125 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The request leaves every slot on the next lines and nothing reads terminal afterwards."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "frame.unknown_debt, frame.revoked = true, true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both callers set frame.revoked when attach returns false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "attach has already revoked the frame, so the caller has nothing left to add."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "if not ok or accepted ~= true then frame.revoked = true; return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Either attach or its caller still revokes the frame."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "if not ok or accepted ~= true then frame.revoked = true; return false end",
+			"original": "frame.revoked = true",
+			"replacement": "do end",
+			"reason": "Either attach or its caller still revokes the frame."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "if not ok or accepted ~= true then frame.revoked = true; return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Either attach or its caller still revokes the frame."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "or not physically_settled(frame) or active ~= frame or frame.revoked",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A frame is only revoked later through cancel_frame, which clears the intent, so the intent check still refuses it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "or frame.after_mutation ~= intent then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The intent only changes through that revocation, or in a nested follow that also replaces the active frame."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "frame.after_mutation, frame.finishing = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The old frame is dropped, and finish returns on the active check before it reads finishing."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "active = nil",
+			"original": "active = nil",
+			"replacement": "do end",
+			"reason": "request assigns active immediately afterwards."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "frame.after_mutation = nil",
+			"original": "frame.after_mutation = nil",
+			"replacement": "do end",
+			"reason": "cancel_frame has already cleared the intent whenever a revoked frame reaches finish."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "frame.finishing = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "active is cleared on the next line, so finishing is never read again."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "frame.finishing = false",
+			"original": "frame.finishing = false",
+			"replacement": "do end",
+			"reason": "active is cleared on the next line, so finishing is never read again."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "if not authorized(frame) then cancel_frame(frame); return end",
+			"original": "not authorized(frame)",
+			"replacement": "false",
+			"reason": "The check after ollama_endpoint, which has no side effect, cancels in the same way."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "elseif not attach(frame, operation, true) then frame.revoked = true end",
+			"original": "frame.revoked = true",
+			"replacement": "do end",
+			"reason": "attach only returns false after revoking the frame."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "elseif not attach(frame, operation, false) then frame.revoked = true end",
+			"original": "frame.revoked = true",
+			"replacement": "do end",
+			"reason": "attach only returns false after revoking the frame."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "function owner.refresh() return project(true, false) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "cold is only read when explicit is false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "function owner.refresh_after_mutation() return project(true, false, true) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "cold is only read when explicit is false."
 		}
 	]
 }
