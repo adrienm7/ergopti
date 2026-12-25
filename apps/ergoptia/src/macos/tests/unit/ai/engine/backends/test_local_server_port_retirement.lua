@@ -40,8 +40,8 @@ local function with_scanner(scenario)
 		local Scanner = require(PORTS)
 		Scanner._home = function() return "/Users/u" end
 		Scanner._read_file = function() return nil end
-		Scanner._run = function(executable, _, on_done)
-			local run = { executable = executable, on_done = on_done, asked = 0 }
+		Scanner._run = function(executable, args, on_done)
+			local run = { executable = executable, args = args, on_done = on_done, asked = 0 }
 			world.runs[#world.runs + 1] = run
 			return true, { isSettled = function() return run.settled == true end,
 				terminate = function() run.asked = run.asked + 1; run.settled = world.obeys end }
@@ -79,6 +79,18 @@ helpers.describe("Local server port command past its deadline", function()
 				helpers.assert_eq({ #world.runs, world.runs[1].asked }, { before + 1, asked })
 			end)
 		end
+	end)
+
+	helpers.it("frees the very scan that asks it again when it obeys at last", function()
+		with_scanner(function(world)
+			world.scan()
+			world.timers[1].fn()
+			local before, asked = #world.runs, world.runs[1].asked
+			world.obeys = true
+			world.scan()
+			helpers.assert_eq({ #world.runs, world.runs[1].asked }, { before + 1, asked + 1 })
+			helpers.assert_eq(world.runs[before + 1].args, world.runs[1].args, "that scan skips no listing")
+		end)
 	end)
 end)
 
