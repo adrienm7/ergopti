@@ -1003,7 +1003,6 @@ LLM_NavEventOwner_PreparePlan(Plan, Port := 0,
 	global _LLM_NavEventOwnerPreparedPlans
 	if !LLM_NavEventOwner_EnsureStarted(Port, AllowLifecycleResume)
 		return 0
-	Generation := 0
 	PreviousCritical := Critical("On")
 	try {
 		if A_IsSuspended || !_LLM_NavEventOwnerStarted
@@ -1102,8 +1101,7 @@ LLM_NavEventOwner_CommitPlan(Generation, AllowLifecycleResume := false) {
 				; Two independent native teardown barriers failed. Keep AHK running so
 				; its service can surface/retry the quarantine rather than leaving an
 				; unsuspended hook beneath a paused script.
-				if A_IsSuspended
-					Suspend(0)
+				Suspend(0)
 				_LLM_NavEventOwnerQuarantine(
 					"Navigation plan rollback could not prove a fail-open native boundary")
 			}
@@ -1172,8 +1170,7 @@ LLM_NavEventOwner_GetTerminalCapture(Token, Port := 0) {
 }
 
 _LLM_NavEventOwnerRecordFromSurface(Surface) {
-	if !IsObject(Surface) || !IsSet(_LLM_TooltipPresentedFromSurface)
-		return 0
+	; What is no surface, or has no reader yet, presents no record.
 	try return _LLM_TooltipPresentedFromSurface(Surface)
 	catch
 		return 0
