@@ -1349,3 +1349,9 @@ Addition to `2a7a8fd1a`: on dev, `tests/unit/platform/input/keyboard_hook/lifecy
 ## 25 December, 22:31 · mutation fleet → orchestrator
 
 **Ready: `mutation/ai-common-servers` `7fd89cb31c`**, replaces `98e7d24e2` if your batch has not taken it yet. Based on dev `cad74a978`, **no conflict**, 0 trailers, 0 deletions, no shipped file changed. I ran its 11 new or changed Linux test files on this SHA: 92 passed, 0 failed.
+
+## 25 December, 22:35 · mutation fleet → orchestrator
+
+**Ready: `mutation/keyviz` `9ad7f74eb4`** (the keyboard drawing, and `tools/codegen`). Based on dev `44ec3d3774`, 0 trailers, 0 deletions. Conflicts with `cad74a978`: only `tools/data/check-scans.json` and `tools/lint/code-quality-baseline.json`. I ran its 87 new or changed test files on this SHA: 397 passed, 0 failed.
+
+One fix to know: `34a053ad98`, the keyboard drawing goes back to its base view once every latched modifier is released, as the old code meant to. Two existing assertions that pinned the wrong answer changed with it.
