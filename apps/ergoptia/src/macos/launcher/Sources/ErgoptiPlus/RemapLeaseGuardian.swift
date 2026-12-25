@@ -63,6 +63,9 @@ private let kGuardianArmTimeoutSeconds: TimeInterval = 3
 private let kGuardianArmPollMicroseconds = LauncherTimings.guardianArmPoll.microseconds
 private let kGuardianSingletonRetryMicroseconds = LauncherTimings.guardianSingletonRetry.microseconds
 private let kGuardianMaximumRecordBytes = 256
+/// How a file of the guardian's folder is read. Without O_NONBLOCK, a pipe left under a record's name held the
+/// guardian in open() for ever: it answered no session and revoked none.
+private let kGuardianReadFlags = O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK
 let kGuardianMaximumUnacknowledgedRecords = 64
 private let kGuardianSafetyScanSeconds: TimeInterval = 10
 private let kLegacyLaunchctlTimeoutSeconds: TimeInterval = 3
@@ -581,7 +584,7 @@ private func readGuardianAcknowledgement(
 ) -> (acknowledgement: LeaseGuardianAcknowledgement, identity: LeaseGuardianFileIdentity)? {
 	let descriptor = Darwin.open(
 		paths.acknowledgementPath(token: token),
-		O_RDONLY | O_CLOEXEC | O_NOFOLLOW
+		kGuardianReadFlags
 	)
 	guard descriptor >= 0 else { return nil }
 	defer { Darwin.close(descriptor) }
@@ -601,7 +604,7 @@ private func removeGuardianAcknowledgement(
 	paths: LeaseGuardianPaths
 ) {
 	let path = paths.acknowledgementPath(token: expected.token)
-	let descriptor = Darwin.open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW)
+	let descriptor = Darwin.open(path, kGuardianReadFlags)
 	guard descriptor >= 0 else { return }
 	defer { Darwin.close(descriptor) }
 	guard let identity = guardianFileIdentity(descriptor: descriptor),
@@ -1514,7 +1517,7 @@ final class RemapLeaseGuardianRuntime {
 	) -> Bool {
 		let descriptor = Darwin.open(
 			paths.recordPath(token: acknowledgement.token),
-			O_RDONLY | O_CLOEXEC | O_NOFOLLOW
+			kGuardianReadFlags
 		)
 		guard descriptor >= 0 else { return false }
 		defer { Darwin.close(descriptor) }
@@ -1531,7 +1534,7 @@ final class RemapLeaseGuardianRuntime {
 	private func recordHasMatchingAcknowledgement(token: String) -> Bool {
 		let descriptor = Darwin.open(
 			paths.recordPath(token: token),
-			O_RDONLY | O_CLOEXEC | O_NOFOLLOW
+			kGuardianReadFlags
 		)
 		guard descriptor >= 0 else { return false }
 		defer { Darwin.close(descriptor) }
@@ -1728,7 +1731,7 @@ final class RemapLeaseGuardianRuntime {
 	private func readRecord(token: String) -> LeaseGuardianRecord? {
 		let descriptor = Darwin.open(
 			paths.recordPath(token: token),
-			O_RDONLY | O_CLOEXEC | O_NOFOLLOW
+			kGuardianReadFlags
 		)
 		guard descriptor >= 0 else { return nil }
 		defer { Darwin.close(descriptor) }
@@ -1852,7 +1855,7 @@ private func legacyGuardianPlistMatches(
 	_ expected: Data,
 	path: String
 ) -> Bool {
-	let descriptor = Darwin.open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW)
+	let descriptor = Darwin.open(path, kGuardianReadFlags)
 	guard descriptor >= 0 else { return false }
 	defer { Darwin.close(descriptor) }
 	guard guardianFileIdentity(descriptor: descriptor) != nil,
