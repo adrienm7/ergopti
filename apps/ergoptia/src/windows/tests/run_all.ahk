@@ -1100,6 +1100,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_layout_editor_window_behaviour.ahk
 #Include unit/layouts/engine/registry/test_layout_editor_reads_behaviour.ahk
 #Include unit/layouts/test_layout_menu_behaviour.ahk
+#Include unit/layouts/test_layout_menu_choices_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_keylayout_model_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_keylayout_typing_behaviour.ahk
 #Include unit/layouts/engine/keylayout/test_keylayout_criteria_behaviour.ahk
