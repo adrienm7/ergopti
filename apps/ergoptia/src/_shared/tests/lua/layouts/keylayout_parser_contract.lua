@@ -83,13 +83,14 @@ function M.register(helpers, paths)
 			helpers.assert_true(parsed == nil and type(err) == "string", "refused")
 		end)
 
-		helpers.it("refuses wrapped hexadecimal attributes without changing ordinary numeric grammar", function()
+		helpers.it("takes the signed decimal and hexadecimal integers Windows takes, and no other number", function()
 			for _, attribute in ipairs({"code", "defaultIndex", "mapIndex", "index", "baseIndex"}) do
-				for _, raw in ipairs({"0x10000000000000003", "-0xFFFFFFFFFFFFFFFD", "0x8000000000000000", "-0x8000000000000001"}) do
+				for _, raw in ipairs({"0x10000000000000003", "-0xFFFFFFFFFFFFFFFD", "0x8000000000000000", "-0x8000000000000001",
+					"9223372036854775808", "-9223372036854775809", "3.5", "3e0", "0x3p0", "0x", "+", "3 3", ""}) do
 					local parsed, err = Keylayout.parse(numeric_fixture(attribute, raw))
 					helpers.assert_true(parsed == nil and type(err) == "string", attribute .. ": " .. raw .. " refused")
 				end
-				for _, raw in ipairs({"3", "0003", "+3", "0x3", "0X0003", " +0x0003 ", "3.5", "3e0"}) do
+				for _, raw in ipairs({"3", "0003", "+3", "0x3", "0X0003", " +0x0003 "}) do
 					local parsed, err = Keylayout.parse(numeric_fixture(attribute, raw))
 					helpers.assert_true(parsed ~= nil, attribute .. ": " .. raw .. " retained: " .. tostring(err))
 				end
@@ -97,7 +98,8 @@ function M.register(helpers, paths)
 		end)
 
 		helpers.it("keeps both exact signed native hexadecimal edges", function()
-			for _, raw in ipairs({"0x7FFFFFFFFFFFFFFF", "-0x8000000000000000", "0x000000000000000000000003"}) do
+			for _, raw in ipairs({"0x7FFFFFFFFFFFFFFF", "-0x8000000000000000", "0x000000000000000000000003",
+				"9223372036854775807", "-9223372036854775808", "00000000000000000000003"}) do
 				local parsed, err = Keylayout.parse(numeric_fixture("code", raw))
 				helpers.assert_true(parsed ~= nil, raw .. ": " .. tostring(err))
 				helpers.assert_true(parsed.key_map_sets[1].key_maps[1].keys[1].code == tonumber(raw), raw .. " keeps its value")
