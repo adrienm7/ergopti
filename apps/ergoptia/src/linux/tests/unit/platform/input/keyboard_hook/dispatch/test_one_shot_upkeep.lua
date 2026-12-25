@@ -114,6 +114,8 @@ helpers.describe("one-shot upkeep: another keymap or another mouse", function()
 		armed({}, function(s)
 			assert_eq({ refreshed(s), s.cleared, s.hook.isRunning() }, { { true, true }, 1, true })
 			s.cleared = nil
+			local _, reason = s.hook.arm_action_one_shot()
+			assert_eq((reason or ""):find("already", 1, true), nil, "a new arm would not meet the old one")
 			s.type({ S, 1 })
 			assert_eq({ s.cleared, s.wire[#s.wire] }, { nil, "31:1" }, "the arm is not withdrawn twice")
 		end)

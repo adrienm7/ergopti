@@ -115,6 +115,32 @@ helpers.describe("leftover: a key the hand held as its keyboard left", function(
 		end)
 	end)
 
+	helpers.it("is not pressed again either when no keyboard has a lease", function()
+		Dispatch.session({ keyboards = BOTH, before = function(s)
+			s.on.reader.capture_source_owner = function() return nil end
+		end }, function(s)
+			s.type({ A, 1 })
+			s.queue(KEYBOARD, UNPLUGGED)
+			s.hook.pump()
+			s.wire = {}
+			s.queue(SECOND, DROPPED, FRAME)
+			s.hook.pump()
+			assert_eq({ s.wire, s.hook.isRunning() }, { {}, true })
+		end)
+	end)
+
+	helpers.it("is lifted under the engine's name when the engine lost count of it", function()
+		local engine = Engines.new({ process = function(_, code, value) if code == A and value == 1 then return { { code = 29, value = 1, holder = "a" } } end end },
+			{ has_combinations = false })
+		Dispatch.session({ keyboards = BOTH, engine = engine }, function(s)
+			s.type({ A, 1 })
+			assert_eq(s.hook.held_modifiers(), { ctrl = true })
+			s.queue(KEYBOARD, UNPLUGGED)
+			s.hook.pump()
+			assert_eq({ s.wire[#s.wire], s.hook.held_modifiers() }, { "29:0", {} })
+		end)
+	end)
+
 	helpers.it("lifts a modifier for the layout only when no keyboard holds it any more", function()
 		for _, shared in ipairs({ true, false }) do
 			Dispatch.session({ keyboards = BOTH }, function(s)

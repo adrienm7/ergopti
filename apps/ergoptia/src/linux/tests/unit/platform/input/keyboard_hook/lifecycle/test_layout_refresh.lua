@@ -203,6 +203,7 @@ helpers.describe("keyboard hook: an old map it keeps or gives up", function()
 				end
 				return yes
 			end,
+			["the menu's choice moved on"] = function() return function() return false end end,
 			["the engine was replaced by the menu's answer"] = function(w)
 				return function() w.hook.set_remapper(nil); return true end
 			end,

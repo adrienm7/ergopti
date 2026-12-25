@@ -83,6 +83,11 @@ helpers.describe("keyboard hook: replaced during a move", function()
 			move({}, function(w) w.refused.lease["keyboard:" .. RIGHT] = true; replace(w) end, function(w, answer)
 				helpers.assert_eq({ answer, w.hook.isRunning() }, { false, false }, label)
 			end)
+			Session.run({ engine = engine }, function(w)
+				w.refused.lease["keyboard:" .. RIGHT], w.keyboards = true, { LEFT, RIGHT }
+				w.on.reset_state = function(reset) w.on.reset_state = nil; replace(w); return reset() end
+				helpers.assert_eq({ w.check(), w.hook.isRunning() }, { false, false }, label .. ", once the devices are open")
+			end)
 		end
 	end)
 

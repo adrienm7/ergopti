@@ -246,3 +246,30 @@ helpers.describe("keyboard hook: a session started while another one stops", fun
 	end)
 
 end)
+
+helpers.describe("keyboard hook: a session started as an emergency gives the output up", function()
+
+	helpers.it("keeps its keyboard and its output", function()
+		local cases = {
+			["a release is refused"] = function(w, replace) w.on.emit = function() replace(); return false end end,
+			["the output that owes a key is retired"] = function(w, replace)
+				w.on.has_debt = function() return true end
+				w.on.retire_output = function() replace(); return true end
+			end,
+		}
+		for label, arrange in pairs(cases) do
+			Session.run({}, function(w)
+				w.type(LEFT, { 30, 1 })
+				w.happened()
+				arrange(w, function()
+					w.on = {}
+					w.hook.stop()
+					helpers.assert_eq(w.hook.start(w.start_options), true, label)
+				end)
+				helpers.assert_eq({ w.hook.emergency_stop("old session"), w.hook.isRunning() }, { false, true }, label)
+				for _, step in ipairs(w.happened()) do helpers.assert_true(step ~= "retire output", label) end
+			end)
+		end
+	end)
+
+end)

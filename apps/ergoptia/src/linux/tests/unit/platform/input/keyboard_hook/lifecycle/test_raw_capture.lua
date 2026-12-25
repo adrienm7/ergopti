@@ -92,6 +92,12 @@ helpers.describe("raw capture: a reader whose ports changed", function()
 			w.keyboards = { RIGHT, LEFT }
 			helpers.assert_eq({ w.check(), w.hook.isRunning() }, { true, true })
 		end)
+		Session.run({}, function(w)
+			replace(w)
+			reopen(w, LEFT, LEFT_SLOT)
+			w.keyboards = { LEFT, RIGHT }
+			helpers.assert_eq({ w.check(), w.hook.isRunning() }, { true, true }, "reopened before the check")
+		end)
 	end)
 
 end)
@@ -173,7 +179,7 @@ helpers.describe("owned capture: a device that changed during the check", functi
 		Session.run(options, function(w)
 			local find = w.finder.find_devices
 			w.finder.find_devices = function() change(w); w.happened(); return find() end
-			if moved then w.keyboards = { LEFT, RIGHT } end
+			if moved then w.keyboards = { RIGHT, LEFT } end
 			answer = { w.check(), w.hook.isRunning() }
 			for _, step in ipairs(w.happened()) do if step:find("^open") then answer[3] = step end end
 		end)
