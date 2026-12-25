@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/webview/test_private_profile_steps.ahk
+﻿; tests/unit/core/ui/webview/steps/test_private_profile_steps.ahk
 
 ; ==============================================================================
 ; MODULE: Private Browser Profiles
@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
 
 ; Texts several lines share.
 class ProfileStepPiece {
