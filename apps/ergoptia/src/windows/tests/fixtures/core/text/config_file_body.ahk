@@ -149,8 +149,9 @@ Read("read one section", Many, () => _ParseTomlFileImpl("c.toml", false, false, 
 Read("read typed through the cache", Flat, () => _ParseTomlFileImpl("c.toml", true, false, , true)), Read("read typed into the cache", Flat, () => _ParseTomlFileImpl("c.toml", false, true, , true)), Read("read a section through the cache", Flat, () => _ParseTomlFileImpl("c.toml", true, false, , , &Lost, (Name) => 1)), Read("read a section into the cache", Flat, () => _ParseTomlFileImpl("c.toml", false, true, , , &Lost, (Name) => 1))
 Read("read locked", Flat, () => ParseTomlFile("c.toml"), Map("read1", Error("locked"))), Read("read gone meanwhile", Flat, () => ParseTomlFile("c.toml"), Map("read1", Error("gone"), "exists2", "")), Read("read after failures", Flat, () => (_TomlReadFailures["c.toml"] := 1, _TomlUnreadableFiles["c.toml"] := 1, ParseTomlFile("c.toml")))
 Read("read a list whose text was cut", 0, () => _ParseTomlFileImpl("c.toml", false, false, '[a]`nx = ["a\`n[b]`ny = [1,`n2]`nz = 3')), Read("read a list whose text is cut by an empty line", 0, () => _ParseTomlFileImpl("c.toml", false, false, '[a]`nx = ["a`n`n# c`nb", []]`ny = [ ]'))
-for Text in ['"x""y # z" # c', '""""a"""" # c', '"""a""""" # c', "'a''b # c' # d", '"" # c', '"a\" # b" # c', "'a\' # c"]
-	Story.One("comment cut from " . Text, TOML_StripInlineComment.Bind(Text))
+; A quote is « ° » here.
+for Shape in ["°x°°y # z° # c", "°°°°a°°°° # c", "°°°a°°°°° # c", "'a''b # c' # d", "°° # c", "°a\° # b° # c", "'a\' # c"]
+	Story.One("comment cut from " . StrReplace(Shape, "°", '"'), TOML_StripInlineComment.Bind(StrReplace(Shape, "°", '"')))
 Meanwhile(What) {
 	Change() {
 		global _ParseTomlCache
