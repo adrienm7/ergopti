@@ -264,8 +264,6 @@
 	],
 	"voiceover": [
 		"window/action_picker | headings | not announced in order: heading level 1 « Action de la touche »",
-		"window/changelog | headings | not announced in order: heading level 1 « Releases »",
-		"window/metrics_typing | headings | not announced in order: heading level 2 « Average speed Stable trend »",
-		"window/metrics_typing | headings | not announced in order: heading level 2 « SFBs Doublings included »"
+		"window/changelog | headings | not announced in order: heading level 1 « Releases »"
 	]
 }
