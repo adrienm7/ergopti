@@ -7,3 +7,5 @@
 --- ==============================================================================
 
 require("tests.lua.metrics.aggregator_helpers_contract").register(require("tests.helpers"))
+require("tests.lua.metrics.walker_typing_contract").register(require("tests.helpers"))
+require("tests.lua.metrics.walker_correction_contract").register(require("tests.helpers"))
