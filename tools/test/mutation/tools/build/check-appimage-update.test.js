@@ -498,3 +498,18 @@ test('requiring the module runs no command', () => {
 	assert.equal(got.stdout(), '');
 	assert.equal(got.proc.exitCode, undefined);
 });
+
+test('a section name with no NUL up to the end of the file is refused', () => {
+	// Header, three section headers, then the name table as the last bytes.
+	const image = Buffer.alloc(64 + 3 * 64 + 4, 0);
+	elf().copy(image, 0, 0, 64);
+	image.writeBigUInt64LE(64n, 0x28);
+	image.writeUInt16LE(3, 0x3c);
+	image.writeUInt16LE(0, 0x3e);
+	image.writeBigUInt64LE(256n, 64 + 0x18);
+	image.writeBigUInt64LE(4n, 64 + 0x20);
+	image.fill(0xff, 256);
+	assert.throws(() => check.readEmbeddedUpdateInformation(image), {
+		message: 'the ELF section name is not terminated within its table'
+	});
+});

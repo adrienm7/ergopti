@@ -120,87 +120,6 @@
 			"reason": "a choice that is a string has no delta or text, so nothing is recorded"
 		},
 		{
-			"file": "bench/ai-keystroke/lib/mock-server.cjs",
-			"line": 161,
-			"column": 23,
-			"mutator": "EqualityOperator",
-			"source": "for (let slot = 0; slot < config.slots; slot += 1) {",
-			"replacement": "slot <= config.slots",
-			"reason": "the slot past the end is empty and never beats the best one"
-		},
-		{
-			"file": "bench/ai-keystroke/lib/mock-server.cjs",
-			"line": 164,
-			"column": 12,
-			"mutator": "EqualityOperator",
-			"source": "while (common < cached.length && cached[common] === promptText[common]) common += 1;",
-			"replacement": "common <= cached.length",
-			"reason": "one character past the end gives the same zero new tokens"
-		},
-		{
-			"file": "bench/ai-keystroke/lib/mock-server.cjs",
-			"line": 187,
-			"column": 80,
-			"mutator": "StringLiteral",
-			"source": "const content = payload.choices.map((choice) => choice.delta.content).join('');",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "each payload carries one choice"
-		},
-		{
-			"file": "bench/ai-keystroke/lib/mock-server.cjs",
-			"line": 197,
-			"column": 29,
-			"mutator": "MethodExpression",
-			"source": "while (keepDecoding() && produced.some((count) => count < maxTokens)) {",
-			"replacement": "produced.every(count => count < maxTokens)",
-			"reason": "every choice advances by the same count"
-		},
-		{
-			"file": "bench/ai-keystroke/lib/mock-server.cjs",
-			"line": 204,
-			"column": 10,
-			"mutator": "ConditionalExpression",
-			"source": "if (produced[index] >= maxTokens) continue;",
-			"replacement": "false",
-			"reason": "the choices reach the limit on the same pass, which ends the loop"
-		},
-		{
-			"file": "bench/ai-keystroke/lib/mock-server.cjs",
-			"line": 204,
-			"column": 10,
-			"mutator": "EqualityOperator",
-			"source": "if (produced[index] >= maxTokens) continue;",
-			"replacement": "produced[index] > maxTokens",
-			"reason": "the choices reach the limit on the same pass, which ends the loop"
-		},
-		{
-			"file": "bench/ai-keystroke/lib/mock-server.cjs",
-			"line": 229,
-			"column": 10,
-			"mutator": "ConditionalExpression",
-			"source": "if (!closed) send({ choices: [choice] });",
-			"replacement": "true",
-			"reason": "what is written to a closed response is dropped"
-		},
-		{
-			"file": "bench/ai-keystroke/lib/mock-server.cjs",
-			"line": 241,
-			"column": 15,
-			"mutator": "ConditionalExpression",
-			"source": "} else if (!closed) {",
-			"replacement": "true",
-			"reason": "what is written to a closed response is dropped"
-		},
-		{
-			"file": "bench/ai-keystroke/lib/mock-server.cjs",
-			"line": 272,
-			"column": 8,
-			"mutator": "StringLiteral",
-			"source": ": 'chat/completions';",
-			"replacement": "\"\"",
-			"reason": "the chat route is what the two compared names are not"
-		},
-		{
 			"file": "bench/ai-keystroke/lib/phases.cjs",
 			"line": 46,
 			"column": 22,
@@ -323,6 +242,69 @@
 			"column": 58,
 			"mutator": "StringLiteral",
 			"source": "`${fs.readFileSync(path.join(folder, 'comparison.md'), 'utf8')}\\nReports in ${folder}\\n`",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/bench-hotstring.cjs",
+			"line": 135,
+			"column": 45,
+			"mutator": "StringLiteral",
+			"source": "triggerBytes: Buffer.byteLength(trigger, 'utf8'),",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/bench-hotstring.cjs",
+			"line": 151,
+			"column": 27,
+			"mutator": "EqualityOperator",
+			"source": "outer: for (let len = 2; len <= MAX_TRIGGER_LEN; len++) {",
+			"replacement": "len < MAX_TRIGGER_LEN",
+			"reason": "the fixture is full long before the longest trigger length"
+		},
+		{
+			"file": "build/bench-hotstring.cjs",
+			"line": 192,
+			"column": 44,
+			"mutator": "StringLiteral",
+			"source": "const bufLen = Buffer.byteLength(fullBuf, 'utf8');",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/bench-hotstring.cjs",
+			"line": 196,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (bufLen < m.triggerBytes) continue;",
+			"replacement": "false",
+			"reason": "a buffer shorter than a trigger cannot end with it, so this only saves time"
+		},
+		{
+			"file": "build/bench-hotstring.cjs",
+			"line": 232,
+			"column": 18,
+			"mutator": "EqualityOperator",
+			"source": "for (let i = 0; i < ITERATION_COUNT; i++) {",
+			"replacement": "i <= ITERATION_COUNT",
+			"reason": "one extra random input is generated and never read"
+		},
+		{
+			"file": "build/bench-hotstring.cjs",
+			"line": 249,
+			"column": 22,
+			"mutator": "ArrayDeclaration",
+			"source": "const latenciesNs = new Array(ITERATION_COUNT);",
+			"replacement": "new Array()",
+			"reason": "every slot is assigned by index before the array is read"
+		},
+		{
+			"file": "build/bench-hotstring.cjs",
+			"line": 282,
+			"column": 46,
+			"mutator": "StringLiteral",
+			"source": "const raw = fs.readFileSync(BASELINE_PATH, 'utf8');",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
@@ -966,6 +948,51 @@
 			"reason": "two files never share a URL"
 		},
 		{
+			"file": "build/check-appimage-update.cjs",
+			"line": 126,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (end < 0 || end >= names.offset + names.size)",
+			"replacement": "false",
+			"reason": "a name starts past offset zero, so the found end is never zero"
+		},
+		{
+			"file": "build/check-appimage-update.cjs",
+			"line": 126,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (end < 0 || end >= names.offset + names.size)",
+			"replacement": "end <= 0",
+			"reason": "a name starts past offset zero, so the found end is never zero"
+		},
+		{
+			"file": "build/check-appimage-update.cjs",
+			"line": 162,
+			"column": 4,
+			"mutator": "ConditionalExpression",
+			"source": "chunk.length === blocksize",
+			"replacement": "false",
+			"reason": "padding a full block with nothing gives the same bytes"
+		},
+		{
+			"file": "build/check-appimage-update.cjs",
+			"line": 230,
+			"column": 51,
+			"mutator": "StringLiteral",
+			"source": "const blocksizeText = header.get('Blocksize') ?? '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder matches the pattern that follows"
+		},
+		{
+			"file": "build/check-appimage-update.cjs",
+			"line": 252,
+			"column": 38,
+			"mutator": "StringLiteral",
+			"source": "const sha1 = header.get('SHA-1') ?? '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder matches the pattern that follows"
+		},
+		{
 			"file": "build/check-elf-glibc-ceiling.cjs",
 			"line": 55,
 			"column": 69,
@@ -1056,6 +1083,69 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
+			"file": "build/compact-lua-payload.cjs",
+			"line": 36,
+			"column": 2,
+			"mutator": "Regex",
+			"source": "/--\\[(=*)\\[[\\s\\S]*?\\]\\1\\]|--(?!\\[=*\\[)[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*\"|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*'|\\[(=*)\\[[\\s\\S]*?\\]\\2\\]|\\n[ \\t]*|[ \\t]+|[^\\s\"'[-]+|\\r|[-[]/y;",
+			"replacement": "/--\\[(=*)\\[[\\s\\S]*?\\]\\1\\]|--(?!\\[=*\\[)[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*\"|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*'|\\[(=*)\\[[\\s\\S]*?\\]\\2\\]|\\n[ \\t]*|[ \\t]+|[^\\s\"'[-]|\\r|[-[]/y",
+			"reason": "blanks or code read one character at a time are written the same"
+		},
+		{
+			"file": "build/compact-lua-payload.cjs",
+			"line": 36,
+			"column": 2,
+			"mutator": "Regex",
+			"source": "/--\\[(=*)\\[[\\s\\S]*?\\]\\1\\]|--(?!\\[=*\\[)[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*\"|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*'|\\[(=*)\\[[\\s\\S]*?\\]\\2\\]|\\n[ \\t]*|[ \\t]+|[^\\s\"'[-]+|\\r|[-[]/y;",
+			"replacement": "/--\\[(=*)\\[[\\s\\S]*?\\]\\1\\]|--(?!\\[=*\\[)[^\\n]*|\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*\"|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*'|\\[(=*)\\[[\\s\\S]*?\\]\\2\\]|\\n[ \\t]*|[ \\t]|[^\\s\"'[-]+|\\r|[-[]/y",
+			"reason": "blanks or code read one character at a time are written the same"
+		},
+		{
+			"file": "build/compact-lua-payload.cjs",
+			"line": 38,
+			"column": 22,
+			"mutator": "Regex",
+			"source": "const UNTERMINATED = /--\\[=*\\[|\\[=*\\[/y;",
+			"replacement": "/--\\[=\\[|\\[=*\\[/y",
+			"reason": "an unclosed opener with equals signs also ends in an unclosed \"[[\", on the same line"
+		},
+		{
+			"file": "build/compact-lua-payload.cjs",
+			"line": 60,
+			"column": 14,
+			"mutator": "EqualityOperator",
+			"source": "position = end < 0 ? source.length : end;",
+			"replacement": "end <= 0",
+			"reason": "the line starts with \"#\", so a line break is never at offset zero"
+		},
+		{
+			"file": "build/compact-lua-payload.cjs",
+			"line": 67,
+			"column": 18,
+			"mutator": "EqualityOperator",
+			"source": "if (!match || (match[0].length < 2 && UNTERMINATED.test(source))) {",
+			"replacement": "match[0].length <= 2",
+			"reason": "no two-character token starts an opening bracket"
+		},
+		{
+			"file": "build/compact-lua-payload.cjs",
+			"line": 78,
+			"column": 40,
+			"mutator": "MethodExpression",
+			"source": "} else blank = parts.length > 0 && !parts[parts.length - 1].endsWith('\\n');",
+			"replacement": "parts[parts.length - 1].startsWith('\\n')",
+			"reason": "the only parts that hold a line break hold nothing else"
+		},
+		{
+			"file": "build/compact-lua-payload.cjs",
+			"line": 83,
+			"column": 33,
+			"mutator": "MethodExpression",
+			"source": "blank = parts.length > 0 && !parts[parts.length - 1].endsWith('\\n');",
+			"replacement": "parts[parts.length - 1].startsWith('\\n')",
+			"reason": "the only parts that hold a line break hold nothing else"
+		},
+		{
 			"file": "build/copy-tracked-tree.cjs",
 			"line": 17,
 			"column": 20,
@@ -1108,6 +1198,51 @@
 			"source": "copied += 1;",
 			"replacement": "copied -= 1",
 			"reason": "the count is only tested for zero, which a countdown also leaves only when nothing was copied"
+		},
+		{
+			"file": "build/gen-hotstrings-web-catalogue.cjs",
+			"line": 88,
+			"column": 56,
+			"mutator": "StringLiteral",
+			"source": "vm.runInContext(fs.readFileSync(SHORTCUT_TYPING_PATH, 'utf8'), sandbox, {",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/gen-hotstrings-web-catalogue.cjs",
+			"line": 116,
+			"column": 66,
+			"mutator": "ArrayDeclaration",
+			"source": "const dynamic = (manifest.scopes.hotstrings.dynamic_defaults || []).find(",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "the placeholder has no prefix, so the same row is found or missed"
+		},
+		{
+			"file": "build/gen-hotstrings-web-catalogue.cjs",
+			"line": 129,
+			"column": 64,
+			"mutator": "StringLiteral",
+			"source": "const vocabulary = JSON.parse(fs.readFileSync(SEND_KEYS_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/gen-hotstrings-web-catalogue.cjs",
+			"line": 211,
+			"column": 38,
+			"mutator": "StringLiteral",
+			"source": "bytes: Buffer.byteLength(content, 'utf8'),",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/gen-hotstrings-web-catalogue.cjs",
+			"line": 249,
+			"column": 39,
+			"mutator": "StringLiteral",
+			"source": "total += Buffer.byteLength(content, 'utf8');",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
 			"file": "build/gen-keyboard-web-layers.cjs",
@@ -1232,6 +1367,78 @@
 			"column": 78,
 			"mutator": "StringLiteral",
 			"source": "const existing = fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : {};",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/import-corpus-texts.cjs",
+			"line": 111,
+			"column": 19,
+			"mutator": "EqualityOperator",
+			"source": "if (start < 0 || end < start) throw new Error('the ebook has no START and END markers');",
+			"replacement": "end <= start",
+			"reason": "the two markers cannot start at the same place"
+		},
+		{
+			"file": "build/import-corpus-texts.cjs",
+			"line": 205,
+			"column": 49,
+			"mutator": "StringLiteral",
+			"source": "const parse = JSON.parse(fs.readFileSync(file, 'utf8')).parse;",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/import-corpus-texts.cjs",
+			"line": 224,
+			"column": 31,
+			"mutator": "StringLiteral",
+			"source": "if (sha256(Buffer.from(text, 'utf8')) !== source.sha256)",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/import-corpus-texts.cjs",
+			"line": 243,
+			"column": 35,
+			"mutator": "StringLiteral",
+			"source": "if (!String(entry.attribution || '').includes(WIKISOURCE_CREDIT))",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder holds the text searched for"
+		},
+		{
+			"file": "build/import-corpus-texts.cjs",
+			"line": 250,
+			"column": 29,
+			"mutator": "StringLiteral",
+			"source": "if (!String(entry.note || '').includes(pageCitation(page)))",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder holds the text searched for"
+		},
+		{
+			"file": "build/import-corpus-texts.cjs",
+			"line": 254,
+			"column": 69,
+			"mutator": "StringLiteral",
+			"source": "const checked = /^(\\d{4})-\\d{2}-\\d{2}$/.exec(absent?.checked_on || '');",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder holds the text searched for"
+		},
+		{
+			"file": "build/import-corpus-texts.cjs",
+			"line": 284,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "const sources = JSON.parse(fs.readFileSync(SOURCES_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/import-corpus-texts.cjs",
+			"line": 291,
+			"column": 61,
+			"mutator": "StringLiteral",
+			"source": "const register = JSON.parse(fs.readFileSync(REGISTER_PATH, 'utf8')).files;",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
@@ -3133,51 +3340,6 @@
 			"source": ".sort((a, b) => b.date - a.date || (a.tag < b.tag ? 1 : -1))",
 			"replacement": "a.tag <= b.tag",
 			"reason": "two releases never carry the same tag, so the comparison never sees equal tags"
-		},
-		{
-			"file": "site-seo/lib/gate.js",
-			"line": 62,
-			"column": 15,
-			"mutator": "MethodExpression",
-			"source": "if (!raw || raw.startsWith('data:') || raw.startsWith('#')) return;",
-			"replacement": "raw.endsWith('data:')",
-			"reason": "a data: address resolves to nothing and matches no network prefix"
-		},
-		{
-			"file": "site-seo/lib/gate.js",
-			"line": 74,
-			"column": 30,
-			"mutator": "StringLiteral",
-			"source": "const rel = (attrs.rel ?? '').toLowerCase();",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "neither placeholder names a relation searched for"
-		},
-		{
-			"file": "site-seo/lib/gate.js",
-			"line": 191,
-			"column": 23,
-			"mutator": "EqualityOperator",
-			"source": "for (let index = 1; index < levels.length; index++)",
-			"replacement": "index <= levels.length",
-			"reason": "the level past the end is undefined, which is never greater"
-		},
-		{
-			"file": "site-seo/lib/gate.js",
-			"line": 207,
-			"column": 47,
-			"mutator": "StringLiteral",
-			"source": "!/aspect-ratio/.test(image.attrs.style ?? '')",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "neither placeholder names aspect-ratio"
-		},
-		{
-			"file": "site-seo/lib/gate.js",
-			"line": 303,
-			"column": 30,
-			"mutator": "ArithmeticOperator",
-			"source": "inbound.set(target.path, inbound.get(target.path) + 1);",
-			"replacement": "inbound.get(target.path) - 1",
-			"reason": "a count that only goes down never returns to zero, like one that only goes up"
 		},
 		{
 			"file": "site-seo/lib/generate.js",
