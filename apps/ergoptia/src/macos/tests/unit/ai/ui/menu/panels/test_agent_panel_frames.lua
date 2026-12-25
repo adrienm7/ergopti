@@ -127,3 +127,82 @@ helpers.describe("AI agent menu refused frames, part 2", function()
 		end)
 	end)
 end)
+
+helpers.describe("AI agent menu fences, part 3", function()
+	local function choose(build, icon, label)
+		return row_starting(row_starting(build().submenu, icon).menu, label).fn()
+	end
+
+	helpers.it("revokes a System 1 question on a later System 1 choice", function()
+		with_panel(base_state(), function(build, world)
+			choose(build, "⚡", "Local")
+			choose(build, "⚡", "Cerebras")
+			choose(build, "⚡", "Local")
+			world.verifications[1].on_result(false)
+			helpers.assert_eq(#world.alerts, 0)
+		end)
+	end)
+
+	helpers.it("asks the server nothing once the status read chose again", function()
+		with_panel(base_state(), function(build, world)
+			local Ollama = package.loaded["ai.engine.api.ollama"]
+			local reading = false
+			Ollama.local_model_installed = function()
+				if reading then return nil end
+				reading = true
+				choose(build, "🧠", "Cerebras")
+				reading = false
+				return nil
+			end
+			local row = row_starting(row_starting(build().submenu, "🧠").menu, "Local")
+			row.fn()
+			helpers.assert_eq(#world.verifications, 0)
+		end)
+	end)
+
+	helpers.it("ticks Off for a System never stored", function()
+		local state = base_state()
+		state.llm_agent_system2 = nil
+		with_panel(state, function(build)
+			local row = row_starting(row_starting(build().submenu, "🧠").menu, "Off")
+			helpers.assert_eq(row.checked, true)
+		end)
+	end)
+
+	helpers.it("lists a chosen server that answers exactly once", function()
+		local state = base_state()
+		state.llm_agent_system2 = "lmstudio|m1"
+		with_panel(state, function(build)
+			local Servers = require("ai.engine.local_servers.local_servers")
+			Servers.detected = function() return { "lmstudio" } end
+			Servers.result = function() return { status = "up", models = { "m1" } } end
+			local count = 0
+			for _, row in ipairs(row_starting(build().submenu, "🧠").menu) do
+				if tostring(row.title):sub(1, 9) == "LM Studio" then count = count + 1 end
+			end
+			helpers.assert_eq(count, 1)
+		end)
+	end)
+
+	helpers.it("keeps the menu when a System's Off row is refused", function()
+		refusing("template_rows", "agent_system_controls", nil, function(build)
+			local item = build()
+			helpers.assert_true(item ~= nil and item.submenu ~= nil)
+		end)
+	end)
+
+	helpers.it("builds nothing when a System's rows raise", function()
+		with_panel(base_state(), function(build)
+			require("ai.engine.api.remote").is_local_server = function() error("boom", 0) end
+			helpers.assert_eq(build(), nil)
+		end)
+	end)
+
+	helpers.it("hands out the submenu alone, without the frame's own items", function()
+		with_panel(base_state(), function(build)
+			local item = build()
+			helpers.assert_eq(item.items, nil)
+			helpers.assert_true(type(item.submenu) == "table")
+		end)
+	end)
+end)
