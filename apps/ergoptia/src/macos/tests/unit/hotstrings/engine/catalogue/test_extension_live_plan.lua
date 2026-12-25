@@ -257,7 +257,9 @@ helpers.describe("live extensions: applying a generation", function()
 			helpers.assert_eq(w.paths.rolls, "/a/rolls")
 		end
 	end)
+end)
 
+helpers.describe("live extensions: applying a generation, part 2", function()
 	helpers.it("stops at the first refused unload or move", function()
 		local w = booted()
 		w.refuse["ext:a:old"] = true

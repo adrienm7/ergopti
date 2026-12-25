@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Doubles = require("tests.support.hotstrings.config_reader_doubles")
 
 local NAME = "hotstrings.engine.catalogue.config"
 local BASE, BASE_MS = 0.75, 750
@@ -26,21 +27,9 @@ local function with_config(world, callback)
 	world.reads, world.errors, world.warnings = {}, {}, {}
 	local ok, detail = pcall(helpers.with_fresh_modules, { NAME, "core.text.engine.toml.reader",
 		"core.fs.adapters.file_system", "core.logger.engine.logger" }, function()
-		local function collect(list)
-			return function(_, message, ...) list[#list + 1] = string.format(message, ...) end
-		end
-		package.loaded["core.logger.engine.logger"] = setmetatable({ error = collect(world.errors),
-			warn = collect(world.warnings) }, { __index = function() return function() end end })
-		local real = require("core.text.engine.toml.reader")
-		package.loaded["core.text.engine.toml.reader"] = setmetatable({ parse = function(path, ...)
-			local data = (world.files or {})[path]
-			if data == nil then return real.parse(path, ...) end
-			world.reads[path] = (world.reads[path] or 0) + 1
-			if data == "throw" then error("broken") end
-			if data == "uncommitted" then return { meta = {}, sections = {} }, false end
-			if data == "nothing" then return nil, true end
-			return data, true
-		end }, { __index = real })
+		package.loaded["core.logger.engine.logger"] = setmetatable({ error = Doubles.collect(world.errors),
+			warn = Doubles.collect(world.warnings) }, { __index = function() return function() end end })
+		package.loaded["core.text.engine.toml.reader"] = Doubles.toml_reader(world)
 		package.loaded["core.fs.adapters.file_system"] = require("tests.support.file_system_write_stub")
 		local Config = require(NAME)
 		world.init = function()
@@ -136,14 +125,14 @@ end)
 
 local COLORS = "#1e88e5"
 
-helpers.describe("hotstrings config: the cascade", function()
-	local function cascade_world(overrides)
-		return { overrides = overrides, files = { ["/cat/abc"] = file({ delay = 2, color = "#aaaaaa",
-			show_tooltip = false, priority = 11, sections = {
-				Sec = { delay = 3, color = "#bbbbbb", show_tooltip = true, priority = 12 },
-				bare = {} } }) } }
-	end
+local function cascade_world(overrides)
+	return { overrides = overrides, files = { ["/cat/abc"] = file({ delay = 2, color = "#aaaaaa",
+		show_tooltip = false, priority = 11, sections = {
+			Sec = { delay = 3, color = "#bbbbbb", show_tooltip = true, priority = 12 },
+			bare = {} } }) } }
+end
 
+helpers.describe("hotstrings config: the cascade", function()
 	helpers.it("takes the section's file values, then the category's", function()
 		with_config(cascade_world(), function(Config, world)
 			world.init()
@@ -214,7 +203,9 @@ helpers.describe("hotstrings config: the cascade", function()
 			helpers.assert_eq(Config.get_global_default_delay_ms(), 1001)
 		end)
 	end)
+end)
 
+helpers.describe("hotstrings config: the cascade, part 2", function()
 	helpers.it("refuses an identifier no file could carry", function()
 		with_config({ files = {} }, function(Config, world)
 			world.init()
@@ -291,7 +282,9 @@ helpers.describe("hotstrings config: the cascade", function()
 			helpers.assert_contains(world.errors[1], "/bad")
 		end)
 	end)
+end)
 
+helpers.describe("hotstrings config: the cascade, part 3", function()
 	helpers.it("reports a glyph the file declares and that is not one symbol", function()
 		with_config({ files = { ["/cat/abc"] = file({ glyph = "long" }) } }, function(Config, world)
 			world.init()

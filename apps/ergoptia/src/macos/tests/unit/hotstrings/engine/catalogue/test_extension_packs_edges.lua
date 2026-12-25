@@ -235,7 +235,9 @@ helpers.describe("extension generation", function()
 			helpers.assert_eq(#Packs.catalogue(), 3, "a rescan commits nothing")
 		end)
 	end)
+end)
 
+helpers.describe("extension generation, part 2", function()
 	helpers.it("refuses every reader before discovery, and a generation without packs or routes", function()
 		with_packs({ dirs = {} }, function(Packs)
 			for _, read in ipairs({ Packs.rescan, Packs.committed, Packs.catalogue, Packs.routes }) do

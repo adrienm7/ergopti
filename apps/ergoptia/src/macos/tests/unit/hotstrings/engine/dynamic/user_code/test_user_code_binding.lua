@@ -151,7 +151,9 @@ helpers.describe("programmable hotstrings binding (user-code-binding)", function
 		w.defer_answer = false
 		helpers.assert_eq((w.invoke(w.rule("x"))).start(), false)
 	end)
+end)
 
+helpers.describe("programmable hotstrings binding, part 2 (user-code-binding)", function()
 	helpers.it("skips a callback whose context was cancelled (user-code-binding)", function()
 		local w = world()
 		local action, done = w.invoke(w.rule("x"), true)

@@ -71,6 +71,12 @@ end
 
 local HEADER = "# mine\n[__global__]\nwords = [\n  \"[rolls]\",\n]\n\n"
 
+local unowned = {
+	"[ rolls ]\n", "[Rolls]\n", 'rolls.color = "#000"\n', 'rolls = { color = "#000" }\n',
+	'[rolls]\n"color" = "#000"\n', "[[rolls]]\n", "[rolls.color]\nx = 1\n", '[rolls]\nColor = "#000"\n',
+	'[rolls]\ncolor.x = 1\n',
+}
+
 helpers.describe("hotstrings config: what a change writes", function()
 	helpers.it("writes each field in its stored form under its own table", function()
 		with_config({}, function(Config, world)
@@ -145,7 +151,9 @@ helpers.describe("hotstrings config: what a change writes", function()
 			helpers.assert_nil(Config.get_user_override("rolls"))
 		end)
 	end)
+end)
 
+helpers.describe("hotstrings config: what a change writes, part 2", function()
 	helpers.it("refuses a field, identifier or value the file cannot hold", function()
 		with_config({}, function(Config, world)
 			world.init()
@@ -164,11 +172,6 @@ helpers.describe("hotstrings config: what a change writes", function()
 		end)
 	end)
 
-	local unowned = {
-		"[ rolls ]\n", "[Rolls]\n", 'rolls.color = "#000"\n', 'rolls = { color = "#000" }\n',
-		'[rolls]\n"color" = "#000"\n', "[[rolls]]\n", "[rolls.color]\nx = 1\n", '[rolls]\nColor = "#000"\n',
-		'[rolls]\ncolor.x = 1\n',
-	}
 	for index, source in ipairs(unowned) do
 		helpers.it("leaves alone a file whose rung it does not own, form " .. index, function()
 			with_config({ overrides = source }, function(Config, world)
@@ -227,7 +230,9 @@ helpers.describe("hotstrings config: what a change writes", function()
 			helpers.assert_contains(read(world.path), 'color = "#111111"')
 		end)
 	end)
+end)
 
+helpers.describe("hotstrings config: what a change writes, part 3", function()
 	helpers.it("keeps the category's values when a section without any is reset", function()
 		with_config({}, function(Config, world)
 			world.init()

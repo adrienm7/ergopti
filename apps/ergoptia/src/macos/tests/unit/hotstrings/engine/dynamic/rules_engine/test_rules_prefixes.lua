@@ -250,15 +250,15 @@ helpers.describe("dynamic prefixes: the menu sections (dynamic-prefixes-menu)", 
 	end)
 end)
 
-helpers.describe("dynamic prefixes: a change of the personal data (dynamic-prefixes-refresh)", function()
-	local OLD = { phone_number = "07" }
-	local NEW = { phone_number = "0912" }
-	local function old_again(w)
-		w.adds = {}
-		w.hook()
-		return w.adds[1].replacement
-	end
+local OLD = { phone_number = "07" }
+local NEW = { phone_number = "0912" }
+local function old_again(w)
+	w.adds = {}
+	w.hook()
+	return w.adds[1].replacement
+end
 
+helpers.describe("dynamic prefixes: a change of the personal data (dynamic-prefixes-refresh)", function()
 	helpers.it("re-registers the group inside one transaction, then publishes (dynamic-prefixes-refresh)", function()
 		local w = started(OLD)
 		w.log = {}
@@ -319,7 +319,9 @@ helpers.describe("dynamic prefixes: a change of the personal data (dynamic-prefi
 		helpers.assert_eq(w.engine.refresh_personal_data(NEW, function() published = true return true end), false)
 		helpers.assert_eq(published, false)
 	end)
+end)
 
+helpers.describe("dynamic prefixes: a change of the personal data, part 2 (dynamic-prefixes-refresh)", function()
 	helpers.it("refuses a malformed call, a stopped engine and a keymap missing a step (dynamic-prefixes-refresh)", function()
 		local w = started(OLD)
 		local function never() error("must not publish") end

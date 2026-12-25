@@ -8,14 +8,15 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Doubles = require("tests.support.hotstrings.config_reader_doubles")
 
 local STAR = "\u{2605}"
 
 local function world()
 	local w = { errors = {}, warns = {}, registered = 0, invalidations = 0 }
 	local logger = helpers.make_logger_stub()
-	logger.error = function(_, format, ...) w.errors[#w.errors + 1] = string.format(format, ...) end
-	logger.warn = function(_, format, ...) w.warns[#w.warns + 1] = string.format(format, ...) end
+	logger.error = Doubles.collect(w.errors)
+	logger.warn = Doubles.collect(w.warns)
 	package.loaded["core.logger.engine.logger"] = logger
 	package.loaded["core.i18n.engine.locale"] = { get = function() return "" end }
 	package.loaded["menu.engine.manifest_menu"] = { get_dynamic_hotstring_families = function()
@@ -134,7 +135,9 @@ helpers.describe("dynamic rules lifecycle: start (dynamic-rules-start)", functio
 		local text = table.concat(stuck.errors, "\n")
 		helpers.assert_true(text:find("could not clear its resolver reporter", 1, true) ~= nil, text)
 	end)
+end)
 
+helpers.describe("dynamic rules lifecycle: start, part 2 (dynamic-rules-start)", function()
 	helpers.it("a start overtaken by a stop does not commit (dynamic-rules-start)", function()
 		local w = world()
 		w.keymap.set_post_load_hook = function() w.engine.stop() end

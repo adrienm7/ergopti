@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Doubles = require("tests.support.hotstrings.config_reader_doubles")
 
 local NAME = "hotstrings.engine.catalogue.config"
 
@@ -19,21 +20,9 @@ local function with_config(world, callback)
 	world.reads, world.errors, world.success, world.turns, world.admit = {}, {}, {}, {}, true
 	local ok, detail = pcall(helpers.with_fresh_modules, { NAME, "core.text.engine.toml.reader",
 		"core.fs.adapters.file_system", "core.logger.engine.logger", "core.timing.engine.deferred_work" }, function()
-		local function collect(list)
-			return function(_, message, ...) list[#list + 1] = string.format(message, ...) end
-		end
-		package.loaded["core.logger.engine.logger"] = setmetatable({ error = collect(world.errors),
-			success = collect(world.success) }, { __index = function() return function() end end })
-		local real = require("core.text.engine.toml.reader")
-		package.loaded["core.text.engine.toml.reader"] = setmetatable({ parse = function(path, ...)
-			local data = world.files[path]
-			if data == nil then return real.parse(path, ...) end
-			world.reads[path] = (world.reads[path] or 0) + 1
-			if data == "throw" then error("broken") end
-			if data == "uncommitted" then return { meta = {}, sections = {} }, false end
-			if data == "nothing" then return nil, true end
-			return data, true
-		end }, { __index = real })
+		package.loaded["core.logger.engine.logger"] = setmetatable({ error = Doubles.collect(world.errors),
+			success = Doubles.collect(world.success) }, { __index = function() return function() end end })
+		package.loaded["core.text.engine.toml.reader"] = Doubles.toml_reader(world)
 		package.loaded["core.fs.adapters.file_system"] = require("tests.support.file_system_write_stub")
 		package.loaded["core.timing.engine.deferred_work"] = { after = function(delay, fn, label)
 			if not world.admit then return false end

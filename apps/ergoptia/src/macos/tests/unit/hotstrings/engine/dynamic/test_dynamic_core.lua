@@ -148,7 +148,9 @@ helpers.describe("dynamic hotstrings core (dynamic-core)", function()
 			end
 		end
 	end)
+end)
 
+helpers.describe("dynamic hotstrings core, part 2 (dynamic-core)", function()
 	helpers.it("stays refused while a failed start could not be cleaned up (dynamic-core)", function()
 		for _, stuck in ipairs({ { "user.stop", false }, { "rules.stop", false },
 			{ "personal.stop", function() error("boom") end } }) do

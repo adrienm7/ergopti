@@ -169,7 +169,9 @@ helpers.describe("macOS template runtime: ownership and guard (template-runtime-
 		local _, unknown = guard()
 		helpers.assert_eq(answer(unknown), "true:nil", "no captured field, nothing to lose")
 	end)
+end)
 
+helpers.describe("macOS template runtime: ownership and guard, part 2 (template-runtime-guard)", function()
 	helpers.it("draws one of several results and leaves a single one (template-runtime-guard)", function()
 		local R = runtime()
 		local single = { nodes = {} }

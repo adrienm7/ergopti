@@ -108,7 +108,9 @@ helpers.describe("game mode: what a look reads", function()
 			helpers.assert_eq(Mode.state(), GameChat.GAME)
 		end)
 	end)
+end)
 
+helpers.describe("game mode: what a look reads, part 2", function()
 	helpers.it("waits the grace after a resync, from the key or the shortcut", function()
 		for _, way in ipairs({ "key", "shortcut" }) do
 			watching(function(Mode, world)
@@ -128,15 +130,15 @@ helpers.describe("game mode: what a look reads", function()
 	end)
 end)
 
-helpers.describe("game mode: what stops the looks", function()
-	local function stopped(world, Mode, reason)
-		helpers.assert_nil(Fixture.pending(world), reason)
-		helpers.assert_eq(Mode.vision_refusal(Fixture.GAME), reason)
-		local warnings = Fixture.logged(world, "warn")
-		helpers.assert_eq(warnings, { "Chat detection off in " .. Fixture.GAME .. ": " .. reason
-			.. "; the chat key alone switches the mode." })
-	end
+local function stopped(world, Mode, reason)
+	helpers.assert_nil(Fixture.pending(world), reason)
+	helpers.assert_eq(Mode.vision_refusal(Fixture.GAME), reason)
+	local warnings = Fixture.logged(world, "warn")
+	helpers.assert_eq(warnings, { "Chat detection off in " .. Fixture.GAME .. ": " .. reason
+		.. "; the chat key alone switches the mode." })
+end
 
+helpers.describe("game mode: what stops the looks", function()
 	helpers.it("stops on a capture or a matcher refusal, once", function()
 		local cases = {
 			capture_window_gone = function(world) Fixture.tick(world); world.on_capture(nil, "capture_window_gone") end,
@@ -203,7 +205,9 @@ helpers.describe("game mode: what stops the looks", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("game mode: what stops the looks, part 2", function()
 	helpers.it("keeps one run of looks while the same game stays in front", function()
 		watching(function(Mode, world)
 			Mode.key_down(Fixture.event(), Fixture.KEY.T)
