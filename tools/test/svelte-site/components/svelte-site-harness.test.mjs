@@ -168,6 +168,16 @@ const limit = timeLimit(1234.5678);
 assert.equal(limit, 21173);
 assert.equal(spawnSync(process.execPath, ['-e', ''], { timeout: limit }).status, 0);
 
+// Two cases in one file: the second one passing must not hide the first one's failure.
+const INDEX = new URL('../../../mutation/modules/svelte-site/index.mjs', import.meta.url).href;
+const twice = spawnSync(process.execPath, [
+	'--input-type=module',
+	'-e',
+	`import { run } from ${JSON.stringify(INDEX)};` +
+		"await run('a', () => { throw new Error('a'); }); await run('b', () => {});"
+]);
+assert.equal(twice.status, 1, String(twice.stderr));
+
 await run('site mutation harness', async () => {
 	await compilesTheDisk();
 	await isolatesEachSite();
