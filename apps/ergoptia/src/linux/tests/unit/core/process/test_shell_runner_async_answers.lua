@@ -35,7 +35,7 @@ local function with_owner(operation, body, early)
 			for _, listener in ipairs(listeners) do listener() end
 		end
 		function w.finish(result) w.now = w.now + 5; operation.result = result; w.publish(result); w.settle(result) end
-		function w.run(options) return runner.run_async("/usr/bin/df", { "-P" }, options or { timeout_ms = 40 }, function(answer) w.answers[#w.answers + 1] = answer; if w.raise then error("reader gone", 0) end end) end
+		function w.run(options) return runner.run_async("/opt/df", { "-P" }, options or { timeout_ms = 40 }, function(answer) w.answers[#w.answers + 1] = answer; if w.raise then error("reader gone", 0) end end) end
 		body(runner, w)
 	end)
 end
@@ -51,7 +51,7 @@ h.describe("shell runner: a program run without blocking", function()
 		with_owner({ started = true }, function(_, w)
 			w.run({ timeout_ms = "40" })
 			local first = w.asked
-			h.assert_eq({ first[1], first[2], first[3].timeout_ms, first[3].max_output_bytes }, { "/usr/bin/df", { "-P" }, 40, 65536 })
+			h.assert_eq({ first[1], first[2], first[3].timeout_ms, first[3].max_output_bytes }, { "/opt/df", { "-P" }, 40, 65536 })
 			h.assert_contains(first[3].owner, "shell_runner:")
 			w.run({ timeout_ms = 1, max_output_bytes = 1 })
 			h.assert_eq({ w.asked[3].timeout_ms, w.asked[3].max_output_bytes, w.asked[3].owner ~= first[3].owner }, { 1, 1, true })
@@ -67,7 +67,7 @@ h.describe("shell runner: a program run without blocking", function()
 			with_owner({ started = true }, function(_, w)
 				w.run()
 				w.finish(case[1])
-				h.assert_eq({ w.answers, w.records, w.logs }, { { case[2] }, { "count shell.spawns", "process./usr/bin/df 5", "exit /usr/bin/df " .. case[1].exit_code .. " 5" }, {} }, "case " .. index)
+				h.assert_eq({ w.answers, w.records, w.logs }, { { case[2] }, { "count shell.spawns", "process./opt/df 5", "exit /opt/df " .. case[1].exit_code .. " 5" }, {} }, "case " .. index)
 			end)
 		end
 	end)
@@ -85,7 +85,7 @@ h.describe("shell runner: a program run without blocking", function()
 			local heard = 0
 			h.assert_eq({ refusal, handle.cancel(), handle.on_settled(function() heard = heard + 1 end), w.cancels }, { nil, "cancel answer", "subscribed", 1 })
 			w.settle({ exit_code = nil })
-			h.assert_eq({ heard, w.answers, w.records[3] }, { 1, {}, "exit /usr/bin/df -1 5" }, "a cancelled child is still recorded")
+			h.assert_eq({ heard, w.answers, w.records[3] }, { 1, {}, "exit /opt/df -1 5" }, "a cancelled child is still recorded")
 		end)
 	end)
 
@@ -94,7 +94,7 @@ h.describe("shell runner: a program run without blocking", function()
 			w.raise = true
 			w.run()
 			w.finish(native(0))
-			h.assert_eq({ #w.answers, w.logs }, { 1, { "error: run_async() callback for /usr/bin/df raised: reader gone." } })
+			h.assert_eq({ #w.answers, w.logs }, { 1, { "error: run_async() callback for /opt/df raised: reader gone." } })
 		end)
 	end)
 end)
