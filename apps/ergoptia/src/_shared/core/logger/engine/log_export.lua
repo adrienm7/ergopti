@@ -117,22 +117,35 @@ local function starts_record(line)
 	return line:find("^%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d") ~= nil or line:sub(1, 5) == "====="
 end
 
+--- The rule whose marker comes first in a line, whatever the order of the rules:
+--- a line may hold several records (a crash report keeps its log tail on one),
+--- and everything from the first marker on may be typed text.
+--- @param line string
+--- @param from number
+--- @return table|nil rule, number|nil marker_start, number|nil marker_end
+local function first_marker(line, from)
+	local rule, first, last
+	for _, candidate in ipairs(Data.rules) do
+		local start, finish = line:find(candidate.marker, from, true)
+		if start and (not first or start < first) then rule, first, last = candidate, start, finish end
+	end
+	return rule, first, last
+end
+
 --- One line without the user's typed text.
 --- @param line string
 --- @return string kept, boolean withheld
 function M.scrub_line(line)
-	for _, rule in ipairs(Data.rules) do
-		local _, marker_end = line:find(rule.marker, 1, true)
-		if marker_end then
-			local keep = marker_end
-			if rule.cut ~= "" then
-				local _, cut_end = line:find(rule.cut, marker_end + 1, true)
-				if cut_end then keep = cut_end end
-			end
-			return line:sub(1, keep) .. Data.withheld, true
-		end
+	local rule, _, marker_end = first_marker(line, 1)
+	if not rule then return line, false end
+	local keep = marker_end
+	if rule.cut ~= "" then
+		local cut_start, cut_end = line:find(rule.cut, marker_end + 1, true)
+		local _, following = first_marker(line, marker_end + 1)
+		-- A cut beyond another marker is a later record's: what lies before it is not.
+		if cut_end and (not following or following >= cut_start) then keep = cut_end end
 	end
-	return line, false
+	return line:sub(1, keep) .. Data.withheld, true
 end
 
 --- A whole file without the user's typed text: LF line endings, no BOM, and

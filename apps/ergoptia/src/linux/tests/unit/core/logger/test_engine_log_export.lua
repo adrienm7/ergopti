@@ -236,3 +236,43 @@ helpers.describe("log export: scrubbed text", function()
 		raises_at_caller(function() Export.scrub_text(nil) end, "text must be a string")
 	end)
 end)
+
+helpers.describe("log export: crash reports and joined lines", function()
+	local CrashReport = require("diagnostics.engine.reports.crash_report")
+	local STAMP = "2026-11-25 10:00:00:000"
+	local TYPED = { "bleu indigo", "vert olive", "zzq", "cerise noire", "12 allée Imaginaire", "lundi matin" }
+	local RECORDS = {
+		"[TRACE] [inject] inject(): bc=3 text='bleu indigo'",
+		"[DEBUG] [expander] Auto-expand: 'zzq' → 'vert olive'.",
+		"[DEBUG] [llm] STREAM chunk (9 bytes): 'cerise noire'",
+		"[DEBUG] [expander] Terminator-expand: 'zzq' → '12 allée Imaginaire'.",
+		"[INFO] [llm] Model answered «lundi matin»",
+	}
+
+	--- The report document the drivers write, with these records as its log tail.
+	local function report(records)
+		local tail = {}
+		for _, record in ipairs(records) do tail[#tail + 1] = STAMP .. " " .. record end
+		return CrashReport.encode(CrashReport.build({ driver = "linux", error_msg = "boom",
+			log_tail = table.concat(tail, "\n") }))
+	end
+
+	helpers.it("keeps no typed text of a log tail, whatever record comes first", function()
+		for first = 1, #RECORDS do
+			local records = {}
+			for offset = 0, #RECORDS - 1 do records[#records + 1] = RECORDS[(first + offset - 1) % #RECORDS + 1] end
+			local out = Export.scrub_text(report(records))
+			for _, typed in ipairs(TYPED) do
+				helpers.assert_true(not out:find(typed, 1, true), records[1] .. " first keeps " .. typed)
+			end
+			helpers.assert_true(out:find('"error_msg": "boom"', 1, true) ~= nil, "the rest of the report stays")
+		end
+	end)
+
+	helpers.it("does not take a cut from beyond another marker", function()
+		helpers.assert_eq(Export.scrub_line("PROMPT (12 chars) orange amère\\nSTREAM chunk (4 bytes): 'prune' -> done"),
+			"PROMPT (" .. W)
+		helpers.assert_eq(Export.scrub_line("PROMPT (1 chars) m -> x «y»"), "PROMPT (1 chars) m -> " .. W,
+			"a marker after the cut leaves it")
+	end)
+end)
