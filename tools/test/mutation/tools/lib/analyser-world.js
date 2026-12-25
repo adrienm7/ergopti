@@ -136,7 +136,7 @@ function journalVm(options, note) {
 		ngramsFromText: (text) => ({ text }),
 		prepareNgrams: (tables) => ({ prepared: tables }),
 		libraryLayouts: () => (options.layouts || defaultLayouts)(),
-		keyboard: () => options.board
+		keyboard: (name) => (name === 'ansi' ? options.board : undefined)
 	};
 	const S = {
 		textTables: (text) => ({ skip: text }),

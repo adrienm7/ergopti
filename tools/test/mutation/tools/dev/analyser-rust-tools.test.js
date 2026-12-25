@@ -341,3 +341,41 @@ test('genkey reports a failed command, an unranked layout and unreadable analyse
 	const short = await genkey({ answer: genkeyAnswer({ analyze: analysis('1.5') }) });
 	assert.match(short.err[0], /finger_speed_lr: not a number \(ours 2, theirs undefined\)/);
 });
+
+test('genkey reads columns however its files and output space them', async () => {
+	const files = {
+		...GENKEY_FILES,
+		'/g/layouts/two': genkeyFile('two', [' q   w ', 'a  s ', ' z x'], [' 0   1', '0 1 ', '0  1']),
+		'/g/layouts/blank': genkeyFile('blank', ['q w', 'a s', ''], ['0 1', '0 1', '']),
+		'/g/layouts/short': genkeyFile('short', ['q w', 'a s', ''], ['0 1', '0 1', '0']),
+		'/g/config.toml': 'XCorpus = "kept"\nCorpus = "old"\n'
+	};
+	const analyze = `${ESC}[1;38;5;12m${ESC}[mFinger Speed (weighted): [  1.5   2.5  ]\nIndex Usage: 10.5% 11.5%\nSFBs: 2.5%\nLSBs: 0.5%\n`;
+	const rank = 'blank 1\n  Layout One      40.5\ntwo -8\ntwo 9 points\ntwo 99pts\n';
+	const world = await genkey({ files, answer: genkeyAnswer({ analyze, rank }) });
+	assert.deepEqual(world.err, []);
+	const scored = world.of('score').slice(0, 3);
+	assert.deepEqual(
+		scored.map(([, layout]) => layout.id),
+		['Layout One', 'two', 'blank']
+	);
+	assert.deepEqual(Object.keys(scored[2][1].rows), ['KeyQ', 'KeyW', 'KeyA', 'KeyS']);
+	assert.equal(world.of('write')[0][1], 'XCorpus = "kept"\nCorpus = "shai-iweb"\n');
+	assert.match(world.out[0], /^genkey: 15 points \(3 of its layouts\)/);
+});
+
+test('a data folder holding other static files is not Oxeylyzer’s', async () => {
+	const files = { '/exe': '', '/data/static/other': '', '/conf': CONFIG };
+	const world = await oxeylyzer(OXEY_ARGS, { files });
+	assert.equal(world.err.length, 1);
+	assert.match(world.err[0], /layouts/);
+});
+
+test('a statistic line naming a score does not split a layout block', async () => {
+	const answer = () =>
+		oxeyOutput((text) => text.replace(/\nScore: /g, '\nTrigram Score: 7\nScore: '));
+	const plain = await oxeylyzer(OXEY_ARGS);
+	const noisy = await oxeylyzer(OXEY_ARGS, { answer });
+	assert.deepEqual(noisy.err, []);
+	assert.deepEqual(noisy.out, plain.out);
+});
