@@ -45,6 +45,7 @@ local function export(world)
 	}, { TAG }, function()
 		local Export = require(TAG)
 		Export._set_services({
+			redactor = function() return function(line) return line end end,
 			logs_dir = function() return "/l" end,
 			default_dir = function() return "/d" end,
 			destination_dir = function() return "/out" end,

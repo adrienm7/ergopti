@@ -111,6 +111,16 @@ helpers.describe("logger folder", function()
 end)
 
 helpers.describe("logger failure of a replaced session", function()
+	helpers.it("is archived under generation 0 when no session had started", function()
+		with_logger({}, function(logger)
+			io.open = function() return nil, "no file" end
+			logger.set_error_notification_handler(function() return false, "no window" end)
+			logger.error("module", "early")
+			logger.start_async_sink({})
+			helpers.assert_eq(logger.async_sink_status().retired_sink_failure.generation, 0)
+		end)
+	end)
+
 	helpers.it("is archived with what its handler last did", function()
 		with_logger({}, function(logger, transport)
 			local refuse = true

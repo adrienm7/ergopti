@@ -907,6 +907,7 @@ function checkCore(
 		'SUITE: ${{ steps.common-lot.outputs.suite }} FEATURE: ${{ steps.common-lot.outputs.feature }} LOT_CHECKS: ${{ steps.common-lot.outputs.checks }}'
 	);
 	assert.deepEqual(pipeline.runOf(pipeline.step(body, 'Run shared validation suite')), [
+		'set -euo pipefail',
 		'case "$SUITE" in',
 		'    js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;',
 		'    properties) npm run test:properties ;;',
@@ -1095,7 +1096,7 @@ for (const [job, platform] of [
 }
 /** Requires actual native Ollama inputs and receiving before Brew can fail. */
 function checkManagedOllamaNative(body, buildBody) {
-	const role = macRoleBody(body, 'managed-ollama-native', 41);
+	const role = macRoleBody(body, 'managed-ollama-native', 40);
 	// The clean source build runs in a cell of its own job, which the
 	// receiving job needs: a matrix cell cannot need another cell.
 	// The build itself is the shared build-managed-ollama action (which

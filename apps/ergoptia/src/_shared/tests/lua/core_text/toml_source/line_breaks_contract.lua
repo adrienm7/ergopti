@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: TOML Line Break Contract
 --- DESCRIPTION:
---- Pins toml_codec/line_breaks.lua and the readers that use it, on both Lua
+--- Pins the line breaks of toml_codec/record_scanner.lua and the readers that use it, on both Lua
 --- runners: a carriage return alone ends a line, so no reader loses what stands
 --- before it. The vectors all three drivers replay are in
 --- _shared/tests/corpus/toml (group toml-line-breaks).
@@ -15,7 +15,7 @@ local M = {}
 --- @param helpers table Driver test API.
 function M.register(helpers)
 	local eq = helpers.assert_eq
-	local LineBreaks = require("core.text.engine.toml_codec.line_breaks")
+	local Scanner = require("core.text.engine.toml_codec.record_scanner")
 	local Codec = require("core.text.engine.toml_codec.codec")
 	local Reader = require("core.text.engine.toml_codec.reader")
 
@@ -25,14 +25,14 @@ function M.register(helpers)
 				{ "", "" }, { "a\nb\n", "a\nb\n" }, { "a\r\nb", "a\nb" }, { "a\rb\r", "a\nb\n" },
 				{ "a\r\r\nb", "a\n\nb" }, { "a\n\rb", "a\n\nb" }, { "\r\n\r\n", "\n\n" },
 			}) do
-				eq({ LineBreaks.unify(row[1]), select("#", LineBreaks.unify(row[1])) }, { row[2], 1 })
+				eq({ Scanner.unify_breaks(row[1]), select("#", Scanner.unify_breaks(row[1])) }, { row[2], 1 })
 			end
 		end)
 
 		helpers.it("(toml-line-breaks) gives the same lines from a stream as from the whole text", function()
 			for _, text in ipairs({ "", "a", "a\nb", "a\r\nb\r\n", "a\rb\rc\nd", "\ra\n", "a\r\r\nb", "a\r\r", "\r", "a\n\nb\r\n\r\nc" }) do
 				local streamed, whole = {}, {}
-				for line in LineBreaks.lines((text .. "\n"):gmatch("([^\n]*)\n")) do streamed[#streamed + 1] = line end
+				for line in Scanner.physical_lines((text .. "\n"):gmatch("([^\n]*)\n")) do streamed[#streamed + 1] = line end
 				for line in (text:gsub("\r\n", "\n"):gsub("\r", "\n") .. "\n"):gmatch("([^\n]*)\n") do whole[#whole + 1] = line end
 				-- A stream cannot tell a carriage return at the very end of the file
 				-- from the first half of a pair, and an empty last line says nothing.

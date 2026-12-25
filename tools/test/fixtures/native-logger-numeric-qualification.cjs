@@ -155,10 +155,6 @@ module.exports = function run({
 		...new Set([
 			...reader.INPUTS,
 			'tools/diagnostics/managed_http_pac_xctest_evidence.cjs',
-			'.github/ci/stable_v102_macos_native_qualification_exception.json',
-			...['.github/ci/stable_v103_macos_native_qualification_exception.json'].filter((file) =>
-				fs.existsSync(path.join(ROOT, file))
-			),
 			...[
 				'ReleaseArchiveStagingTests',
 				'SparkleArchiveUpdateAcceptanceTests',

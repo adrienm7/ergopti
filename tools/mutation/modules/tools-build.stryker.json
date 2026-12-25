@@ -1,0 +1,3426 @@
+{
+	"schema": 1,
+	"tool": "stryker",
+	"equivalents": [
+		{
+			"file": "bench/ai-keystroke/bench.cjs",
+			"line": 247,
+			"column": 71,
+			"mutator": "StringLiteral",
+			"source": "const sentences = JSON.parse(fs.readFileSync(options.sentencesFile, 'utf8')).sentences;",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "bench/ai-keystroke/bench.cjs",
+			"line": 301,
+			"column": 11,
+			"mutator": "MethodExpression",
+			"source": "host: `${os.platform()} ${os.arch()} ${os.cpus()[0]?.model || ''} ${Math.round(os.totalmem() / 2 ** 30)} GB`.trim(),",
+			"replacement": "`${os.platform()} ${os.arch()} ${os.cpus()[0]?.model || ''} ${Math.round(os.totalmem() / 2 ** 30)} GB`",
+			"reason": "the host line starts with the platform name and ends with GB: there is nothing to trim"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/app-request.cjs",
+			"line": 50,
+			"column": 17,
+			"mutator": "ObjectLiteral",
+			"source": "const module = { exports: {} };",
+			"replacement": "{}",
+			"reason": "the module assigns its exports, and both readers take the bytes as UTF-8"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/app-request.cjs",
+			"line": 52,
+			"column": 35,
+			"mutator": "StringLiteral",
+			"source": "fs.readFileSync(PROMPT_BUILDER, 'utf8'),",
+			"replacement": "\"\"",
+			"reason": "the module assigns its exports, and both readers take the bytes as UTF-8"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/app-request.cjs",
+			"line": 54,
+			"column": 3,
+			"mutator": "ObjectLiteral",
+			"source": "{",
+			"replacement": "{}",
+			"reason": "the module assigns its exports, and both readers take the bytes as UTF-8"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/app-request.cjs",
+			"line": 79,
+			"column": 62,
+			"mutator": "StringLiteral",
+			"source": "return JSON.parse(fs.readFileSync(path.join(AI_DATA, name), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "the module assigns its exports, and both readers take the bytes as UTF-8"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/app-request.cjs",
+			"line": 107,
+			"column": 19,
+			"mutator": "EqualityOperator",
+			"source": "if (index > 1 && effective < policy.effective_base_floor) effective = policy.effective_base_floor;",
+			"replacement": "effective <= policy.effective_base_floor",
+			"reason": "at the floor both forms give the floor"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/client.cjs",
+			"line": 36,
+			"column": 17,
+			"mutator": "ConditionalExpression",
+			"source": "if (!source || typeof source !== 'object') return;",
+			"replacement": "false",
+			"reason": "a string or number has no key that names a speculative counter"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/client.cjs",
+			"line": 40,
+			"column": 21,
+			"mutator": "ConditionalExpression",
+			"source": "else if (value && typeof value === 'object' && !Array.isArray(value))",
+			"replacement": "true",
+			"reason": "a string or number has no key that names a speculative counter"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/client.cjs",
+			"line": 107,
+			"column": 18,
+			"mutator": "MethodExpression",
+			"source": "const data = line.slice(5).trim();",
+			"replacement": "line.slice(5)",
+			"reason": "an untrimmed or unrecognised \"[DONE]\" fails JSON.parse, which skips the line too"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/client.cjs",
+			"line": 108,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (data === '[DONE]') continue;",
+			"replacement": "false",
+			"reason": "an untrimmed or unrecognised \"[DONE]\" fails JSON.parse, which skips the line too"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/client.cjs",
+			"line": 108,
+			"column": 18,
+			"mutator": "StringLiteral",
+			"source": "if (data === '[DONE]') continue;",
+			"replacement": "\"\"",
+			"reason": "an untrimmed or unrecognised \"[DONE]\" fails JSON.parse, which skips the line too"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/client.cjs",
+			"line": 116,
+			"column": 43,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const choice of event.choices || []) {",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "a choice that is a string has no delta or text, so nothing is recorded"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 161,
+			"column": 23,
+			"mutator": "EqualityOperator",
+			"source": "for (let slot = 0; slot < config.slots; slot += 1) {",
+			"replacement": "slot <= config.slots",
+			"reason": "the slot past the end is empty and never beats the best one"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 164,
+			"column": 12,
+			"mutator": "EqualityOperator",
+			"source": "while (common < cached.length && cached[common] === promptText[common]) common += 1;",
+			"replacement": "common <= cached.length",
+			"reason": "one character past the end gives the same zero new tokens"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 187,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "const content = payload.choices.map((choice) => choice.delta.content).join('');",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "each payload carries one choice"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 197,
+			"column": 29,
+			"mutator": "MethodExpression",
+			"source": "while (keepDecoding() && produced.some((count) => count < maxTokens)) {",
+			"replacement": "produced.every(count => count < maxTokens)",
+			"reason": "every choice advances by the same count"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 204,
+			"column": 10,
+			"mutator": "ConditionalExpression",
+			"source": "if (produced[index] >= maxTokens) continue;",
+			"replacement": "false",
+			"reason": "the choices reach the limit on the same pass, which ends the loop"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 204,
+			"column": 10,
+			"mutator": "EqualityOperator",
+			"source": "if (produced[index] >= maxTokens) continue;",
+			"replacement": "produced[index] > maxTokens",
+			"reason": "the choices reach the limit on the same pass, which ends the loop"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 229,
+			"column": 10,
+			"mutator": "ConditionalExpression",
+			"source": "if (!closed) send({ choices: [choice] });",
+			"replacement": "true",
+			"reason": "what is written to a closed response is dropped"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 241,
+			"column": 15,
+			"mutator": "ConditionalExpression",
+			"source": "} else if (!closed) {",
+			"replacement": "true",
+			"reason": "what is written to a closed response is dropped"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 272,
+			"column": 8,
+			"mutator": "StringLiteral",
+			"source": ": 'chat/completions';",
+			"replacement": "\"\"",
+			"reason": "the chat route is what the two compared names are not"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/phases.cjs",
+			"line": 46,
+			"column": 22,
+			"mutator": "EqualityOperator",
+			"source": "for (let index = 1; index < text.length; index += 1)",
+			"replacement": "index <= text.length",
+			"reason": "no character after the end is a blank"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/phases.cjs",
+			"line": 59,
+			"column": 6,
+			"mutator": "EqualityOperator",
+			"source": "if (items.length <= count) return items.slice();",
+			"replacement": "items.length < count",
+			"reason": "sampling as many items as there are picks each one in order, and no caller changes the list"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/phases.cjs",
+			"line": 59,
+			"column": 36,
+			"mutator": "MethodExpression",
+			"source": "if (items.length <= count) return items.slice();",
+			"replacement": "items",
+			"reason": "sampling as many items as there are picks each one in order, and no caller changes the list"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/phases.cjs",
+			"line": 96,
+			"column": 17,
+			"mutator": "ArrayDeclaration",
+			"source": "let pending = [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "Promise.all passes a plain string through"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/phases.cjs",
+			"line": 143,
+			"column": 13,
+			"mutator": "ArrayDeclaration",
+			"source": "pending = [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "Promise.all passes a plain string through"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/phases.cjs",
+			"line": 212,
+			"column": 19,
+			"mutator": "LogicalOperator",
+			"source": "metricsDelta: before && after ? specDelta(before, after) : null",
+			"replacement": "before || after",
+			"reason": "both scrapes run under the same condition, and a failed one throws"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/report.cjs",
+			"line": 32,
+			"column": 20,
+			"mutator": "ConditionalExpression",
+			"source": "value === null || value === undefined ? null : Number(value.toFixed(digits));",
+			"replacement": "false",
+			"reason": "every caller passes a number or null, never undefined"
+		},
+		{
+			"file": "bench/ai-keystroke/suite.cjs",
+			"line": 43,
+			"column": 3,
+			"mutator": "StringLiteral",
+			"source": "'utf8'",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "bench/ai-keystroke/suite.cjs",
+			"line": 190,
+			"column": 89,
+			"mutator": "StringLiteral",
+			"source": "const catalogue = JSON.parse(fs.readFileSync(repoPaths.abs('ai', 'data/models.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "bench/ai-keystroke/suite.cjs",
+			"line": 335,
+			"column": 49,
+			"mutator": "ArrayDeclaration",
+			"source": "const sweep = outcome.report.summary.sweep || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no row is found in the placeholder, as none is in an empty list"
+		},
+		{
+			"file": "bench/ai-keystroke/suite.cjs",
+			"line": 365,
+			"column": 81,
+			"mutator": "StringLiteral",
+			"source": "const plan = JSON.parse(fs.readFileSync(path.join(__dirname, 'runtimes.json'), 'utf8')).runtimes;",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "bench/ai-keystroke/suite.cjs",
+			"line": 415,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (server.extraBody)",
+			"replacement": "true",
+			"reason": "merging an absent body adds no key"
+		},
+		{
+			"file": "bench/ai-keystroke/suite.cjs",
+			"line": 465,
+			"column": 90,
+			"mutator": "StringLiteral",
+			"source": "for (const entry of JSON.parse(fs.readFileSync(path.join(__dirname, 'runtimes.json'), 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "bench/ai-keystroke/suite.cjs",
+			"line": 481,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "`${fs.readFileSync(path.join(folder, 'comparison.md'), 'utf8')}\\nReports in ${folder}\\n`",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 145,
+			"column": 21,
+			"mutator": "MethodExpression",
+			"source": "for (const line of lines.slice(1)) {",
+			"replacement": "lines",
+			"reason": "the header cell of the word column holds a digit, which normalise refuses"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 151,
+			"column": 27,
+			"mutator": "EqualityOperator",
+			"source": "if (!words.has(word) || words.get(word) < z) words.set(word, z);",
+			"replacement": "words.get(word) <= z",
+			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 180,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!words.has(word) || words.get(word) < z) words.set(word, z);",
+			"replacement": "true",
+			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 180,
+			"column": 27,
+			"mutator": "ConditionalExpression",
+			"source": "if (!words.has(word) || words.get(word) < z) words.set(word, z);",
+			"replacement": "false",
+			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 180,
+			"column": 27,
+			"mutator": "EqualityOperator",
+			"source": "if (!words.has(word) || words.get(word) < z) words.set(word, z);",
+			"replacement": "words.get(word) <= z",
+			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 180,
+			"column": 27,
+			"mutator": "EqualityOperator",
+			"source": "if (!words.has(word) || words.get(word) < z) words.set(word, z);",
+			"replacement": "words.get(word) >= z",
+			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 197,
+			"column": 47,
+			"mutator": "EqualityOperator",
+			"source": "const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] <= b[0]",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 197,
+			"column": 66,
+			"mutator": "ConditionalExpression",
+			"source": "const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "false",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 197,
+			"column": 66,
+			"mutator": "ConditionalExpression",
+			"source": "const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "true",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 197,
+			"column": 66,
+			"mutator": "EqualityOperator",
+			"source": "const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] <= b[0]",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 197,
+			"column": 66,
+			"mutator": "EqualityOperator",
+			"source": "const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] >= b[0]",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 249,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (key === word) continue;",
+			"replacement": "false",
+			"reason": "a word equal to its folded key is itself in the word list, which the accent loop skips"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 254,
+			"column": 66,
+			"mutator": "EqualityOperator",
+			"source": "for (const [key, forms] of [...byKey.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {",
+			"replacement": "a[0] <= b[0]",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 256,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "forms.sort(byFrequency);",
+			"replacement": "forms",
+			"reason": "the entries are walked in frequency order, so each list is already sorted"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 277,
+			"column": 20,
+			"mutator": "EqualityOperator",
+			"source": ".sort((a, b) => (a[0] < b[0] ? -1 : 1))",
+			"replacement": "a[0] <= b[0]",
+			"reason": "two entries never share a word or key"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 318,
+			"column": 61,
+			"mutator": "StringLiteral",
+			"source": "const physical = JSON.parse(fs.readFileSync(PHYSICAL_KEYS, 'utf8')).keys;",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 321,
+			"column": 16,
+			"mutator": "ConditionalExpression",
+			"source": "const text = typeof binding.text === 'string' ? binding.text : null;",
+			"replacement": "true",
+			"reason": "the charset holds only strings"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 380,
+			"column": 54,
+			"mutator": "StringLiteral",
+			"source": "const sources = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 386,
+			"column": 42,
+			"mutator": "StringLiteral",
+			"source": "JSON.parse(fs.readFileSync(AV_SURFACE, 'utf8')).bundle.forbidden",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 425,
+			"column": 38,
+			"mutator": "StringLiteral",
+			"source": "sha256: sha256(Buffer.from(text, 'utf8')),",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 426,
+			"column": 36,
+			"mutator": "StringLiteral",
+			"source": "bytes: Buffer.byteLength(text, 'utf8'),",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/build-dictionaries.cjs",
+			"line": 452,
+			"column": 54,
+			"mutator": "MethodExpression",
+			"source": "if (require.main === module) process.exitCode = main(process.argv.slice(2));",
+			"replacement": "process.argv",
+			"reason": "the flags are searched by name, which the two extra entries are not"
+		},
+		{
+			"file": "build/build-english-roll-masks.cjs",
+			"line": 124,
+			"column": 31,
+			"mutator": "MethodExpression",
+			"source": "const key = ({ trigger }) => trigger.toLowerCase();",
+			"replacement": "trigger.toUpperCase()",
+			"reason": "triggers hold letters and punctuation below the letters, which sort the same in either case"
+		},
+		{
+			"file": "build/build-english-roll-masks.cjs",
+			"line": 126,
+			"column": 33,
+			"mutator": "ConditionalExpression",
+			"source": "key(a) < key(b) ? -1 : Number(key(a) > key(b))",
+			"replacement": "false",
+			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
+		},
+		{
+			"file": "build/build-english-roll-masks.cjs",
+			"line": 126,
+			"column": 33,
+			"mutator": "ConditionalExpression",
+			"source": "key(a) < key(b) ? -1 : Number(key(a) > key(b))",
+			"replacement": "true",
+			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
+		},
+		{
+			"file": "build/build-english-roll-masks.cjs",
+			"line": 126,
+			"column": 33,
+			"mutator": "EqualityOperator",
+			"source": "key(a) < key(b) ? -1 : Number(key(a) > key(b))",
+			"replacement": "key(a) <= key(b)",
+			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
+		},
+		{
+			"file": "build/build-english-roll-masks.cjs",
+			"line": 126,
+			"column": 33,
+			"mutator": "EqualityOperator",
+			"source": "key(a) < key(b) ? -1 : Number(key(a) > key(b))",
+			"replacement": "key(a) >= key(b)",
+			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
+		},
+		{
+			"file": "build/build-english-roll-masks.cjs",
+			"line": 146,
+			"column": 49,
+			"mutator": "EqualityOperator",
+			"source": "const next = text.slice(0, from) + render() + (blank < 0 ? '' : text.slice(blank + 1));",
+			"replacement": "blank <= 0",
+			"reason": "the search starts after the header, so it never answers column 0"
+		},
+		{
+			"file": "build/build-features-manifest.js",
+			"line": 278,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "typeof value !== 'number' ||",
+			"replacement": "false",
+			"reason": "Number.isFinite already refuses every non-number"
+		},
+		{
+			"file": "build/build-features-manifest.js",
+			"line": 280,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "(index > 0 && value <= presets[index - 1])",
+			"replacement": "true",
+			"reason": "the first value has no predecessor, and comparing with undefined is false"
+		},
+		{
+			"file": "build/build-features-manifest.js",
+			"line": 280,
+			"column": 8,
+			"mutator": "EqualityOperator",
+			"source": "(index > 0 && value <= presets[index - 1])",
+			"replacement": "index >= 0",
+			"reason": "the first value has no predecessor, and comparing with undefined is false"
+		},
+		{
+			"file": "build/build-features-manifest.js",
+			"line": 686,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if ((field === 'default' || field === 'recommended') && differs(field)) {",
+			"replacement": "true",
+			"reason": "only the default and recommended values depend on the platform"
+		},
+		{
+			"file": "build/build-features-manifest.js",
+			"line": 766,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (Number.isInteger(value)) return String(value);",
+			"replacement": "false",
+			"reason": "both branches give the same digits"
+		},
+		{
+			"file": "build/build-features-manifest.js",
+			"line": 766,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (Number.isInteger(value)) return String(value);",
+			"replacement": "true",
+			"reason": "both branches give the same digits"
+		},
+		{
+			"file": "build/build-features-manifest.js",
+			"line": 825,
+			"column": 38,
+			"mutator": "ConditionalExpression",
+			"source": "return typeof def === 'object' && def !== null && !Array.isArray(def);",
+			"replacement": "true",
+			"reason": "TOML has no null value"
+		},
+		{
+			"file": "build/build-layouts-index.cjs",
+			"line": 140,
+			"column": 10,
+			"mutator": "BlockStatement",
+			"source": "} catch {",
+			"replacement": "{}",
+			"reason": "the empty catch answers undefined, which is as false as false"
+		},
+		{
+			"file": "build/build-layouts-index.cjs",
+			"line": 324,
+			"column": 48,
+			"mutator": "ArrayDeclaration",
+			"source": "} else if (!(metas.get(variant).variants || []).includes(id)) {",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no layout is named after the placeholder"
+		},
+		{
+			"file": "build/build-layouts-index.cjs",
+			"line": 449,
+			"column": 41,
+			"mutator": "StringLiteral",
+			"source": "!VERSION_RE.test(extension.version || '')",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the version pattern refuses the placeholder as it refuses the empty text"
+		},
+		{
+			"file": "build/build-layouts-index.cjs",
+			"line": 627,
+			"column": 85,
+			"mutator": "StringLiteral",
+			"source": "const current = fs.existsSync(INDEX_PATH) ? fs.readFileSync(INDEX_PATH, 'utf8') : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "an absent file differs from the rendered text under either placeholder"
+		},
+		{
+			"file": "build/build-lua-export-host.cjs",
+			"line": 82,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (at === -1) return false;",
+			"replacement": "false",
+			"reason": "an index of -1 makes the first comparison fail and answer false as well"
+		},
+		{
+			"file": "build/build-lua-export-host.cjs",
+			"line": 84,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (line === '') {",
+			"replacement": "false",
+			"reason": "for an empty line both branches compare the header line with the empty string"
+		},
+		{
+			"file": "build/build-lua-export-host.cjs",
+			"line": 84,
+			"column": 16,
+			"mutator": "StringLiteral",
+			"source": "if (line === '') {",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "for an empty line both branches compare the header line with the empty string"
+		},
+		{
+			"file": "build/build-lua-export-host.cjs",
+			"line": 96,
+			"column": 51,
+			"mutator": "StringLiteral",
+			"source": "const pin = JSON.parse(fs.readFileSync(PIN_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 216,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "feature?.type !== 'number' ||",
+			"replacement": "false",
+			"reason": "the numeric map holds number features only, so this test is already true"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 237,
+			"column": 39,
+			"mutator": "EqualityOperator",
+			"source": "label_prefix: value === 0 ? '' : `${value > 0 ? '+' : ''}${value} `",
+			"replacement": "value >= 0",
+			"reason": "zero has already been given the empty prefix"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 245,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "feature?.type !== 'number' ||",
+			"replacement": "false",
+			"reason": "the numeric map holds number features only, so this test is already true"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 250,
+			"column": 32,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isFinite(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "false",
+			"reason": "the first value is pinned and the values ascend, so no value goes below it"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 250,
+			"column": 46,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isFinite(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "true",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 250,
+			"column": 46,
+			"mutator": "EqualityOperator",
+			"source": "!Number.isFinite(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "index >= 0",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 274,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "feature?.type !== 'number' ||",
+			"replacement": "false",
+			"reason": "the numeric map holds number features only, so this test is already true"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 279,
+			"column": 37,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "false",
+			"reason": "the first value is pinned and the values ascend, so no value goes below it"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 279,
+			"column": 51,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "true",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 279,
+			"column": 51,
+			"mutator": "EqualityOperator",
+			"source": "!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])",
+			"replacement": "index >= 0",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 302,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "feature?.type !== 'number' ||",
+			"replacement": "false",
+			"reason": "the numeric map holds number features only, so this test is already true"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 307,
+			"column": 37,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
+			"replacement": "false",
+			"reason": "the first value is pinned and the values ascend, so no value goes below it"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 307,
+			"column": 51,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
+			"replacement": "true",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 307,
+			"column": 51,
+			"mutator": "EqualityOperator",
+			"source": "!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
+			"replacement": "index >= 0",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 331,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "feature?.type !== 'number' ||",
+			"replacement": "false",
+			"reason": "the numeric map holds number features only, so this test is already true"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 336,
+			"column": 47,
+			"mutator": "ConditionalExpression",
+			"source": "!Number.isInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
+			"replacement": "true",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 336,
+			"column": 47,
+			"mutator": "EqualityOperator",
+			"source": "!Number.isInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
+			"replacement": "index >= 0",
+			"reason": "before the first value there is undefined, which no comparison matches"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 403,
+			"column": 43,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const entry of flattened.entries || []) {",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "the placeholder has no type, so it enters neither map"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 405,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (entry.type === 'number') numeric.set(`${entry.path_prefix}.${entry.id}`, entry);",
+			"replacement": "true",
+			"reason": "every projector refuses a feature that is not a number itself"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 483,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "!hasCustomCommand ||",
+			"replacement": "false",
+			"reason": "the typeof tests that follow refuse an absent command or label"
+		},
+		{
+			"file": "build/build-menu-manifest.js",
+			"line": 483,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "!hasCustomCommand ||",
+			"replacement": "!hasCustomCommand && !hasCustomI18n",
+			"reason": "the typeof tests that follow refuse an absent command or label"
+		},
+		{
+			"file": "build/build-module-mounts.cjs",
+			"line": 133,
+			"column": 32,
+			"mutator": "StringLiteral",
+			"source": "for (const rel of single ? [''] : listFiles(root, source)) {",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "for a single file the relative name is never read"
+		},
+		{
+			"file": "build/build-module-mounts.cjs",
+			"line": 145,
+			"column": 20,
+			"mutator": "EqualityOperator",
+			"source": ".sort((a, b) => (a.mount < b.mount ? -1 : 1));",
+			"replacement": "a.mount <= b.mount",
+			"reason": "two entries never share a mount path"
+		},
+		{
+			"file": "build/build-sbom.cjs",
+			"line": 244,
+			"column": 8,
+			"mutator": "MethodExpression",
+			"source": "main(process.argv.slice(2));",
+			"replacement": "process.argv",
+			"reason": "the two extra entries are the node and script paths, which match no option name"
+		},
+		{
+			"file": "build/build-site-static.cjs",
+			"line": 121,
+			"column": 36,
+			"mutator": "ArrayDeclaration",
+			"source": "const exclude = (entry.exclude || []).map(globToRegExp);",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no published file is named after the placeholder"
+		},
+		{
+			"file": "build/build-site-static.cjs",
+			"line": 155,
+			"column": 4,
+			"mutator": "UpdateOperator",
+			"source": "count++;",
+			"replacement": "count--",
+			"reason": "the count is only tested for zero, which a countdown also leaves only when nothing matched"
+		},
+		{
+			"file": "build/build-site-static.cjs",
+			"line": 157,
+			"column": 39,
+			"mutator": "StringLiteral",
+			"source": "if (entry.generated && folder.split('/').includes('*'))",
+			"replacement": "\"\"",
+			"reason": "a segment holding \"*\" is the single character \"*\", so both splits find the same"
+		},
+		{
+			"file": "build/build-site-static.cjs",
+			"line": 168,
+			"column": 20,
+			"mutator": "EqualityOperator",
+			"source": ".sort((a, b) => (a.url < b.url ? -1 : 1));",
+			"replacement": "a.url <= b.url",
+			"reason": "two files never share a URL"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 55,
+			"column": 69,
+			"mutator": "StringLiteral",
+			"source": "const GLIBC_GROUP = JSON.parse(fs.readFileSync(RECIPIENT_LIBRARIES, 'utf8')).groups.find(",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 99,
+			"column": 32,
+			"mutator": "Regex",
+			"source": "const fileMatch = line.match(/File: (\\S+)\\s+Cnt: \\d+/);",
+			"replacement": "/File: (\\S+)\\s+Cnt: \\d/",
+			"reason": "only the file name group is read, and both patterns capture it"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 120,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (name === 'GLIBC_PRIVATE') return true;",
+			"replacement": "false",
+			"reason": "the name then fails the version pattern and its prefix gives the same answer"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 120,
+			"column": 15,
+			"mutator": "StringLiteral",
+			"source": "if (name === 'GLIBC_PRIVATE') return true;",
+			"replacement": "\"\"",
+			"reason": "the name then fails the version pattern and its prefix gives the same answer"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 128,
+			"column": 22,
+			"mutator": "EqualityOperator",
+			"source": "for (let index = 0; index < 3; index++) {",
+			"replacement": "index <= 3",
+			"reason": "a fourth part is undefined on both sides"
+		},
+		{
+			"file": "build/check-elf-glibc-ceiling.cjs",
+			"line": 130,
+			"column": 40,
+			"mutator": "EqualityOperator",
+			"source": "if (version[index] !== bound) return version[index] > bound;",
+			"replacement": "version[index] >= bound",
+			"reason": "the two numbers differ on this line"
+		},
+		{
+			"file": "build/check-elf-needed-closure.cjs",
+			"line": 95,
+			"column": 39,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const name of group.sonames || []) {",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no library is named after the placeholder"
+		},
+		{
+			"file": "build/check-elf-needed-closure.cjs",
+			"line": 99,
+			"column": 42,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const prefix of group.prefixes || []) prefixes.push([prefix, group.id]);",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "a prefix that is the placeholder text matches no library"
+		},
+		{
+			"file": "build/check-elf-needed-closure.cjs",
+			"line": 208,
+			"column": 15,
+			"mutator": "ConditionalExpression",
+			"source": "} else if (stat.isSymbolicLink()) {",
+			"replacement": "true",
+			"reason": "a regular file resolves to itself and its name is added by the later loop when it is bundled"
+		},
+		{
+			"file": "build/check-elf-needed-closure.cjs",
+			"line": 248,
+			"column": 63,
+			"mutator": "StringLiteral",
+			"source": "const data = JSON.parse(fs.readFileSync(RECIPIENT_LIBRARIES, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 17,
+			"column": 20,
+			"mutator": "ArrayDeclaration",
+			"source": "const exclusions = [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no tracked path equals or starts with the placeholder"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 41,
+			"column": 47,
+			"mutator": "StringLiteral",
+			"source": "JSON.parse(fs.readFileSync(groupsManifest, 'utf8')).exclude",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 43,
+			"column": 4,
+			"mutator": "ArrayDeclaration",
+			"source": ": [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "without a manifest the groups are never read"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 76,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (directories.has(directory)) return;",
+			"replacement": "false",
+			"reason": "a directory verified again gives the same verdict"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 77,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (directory !== root && directory !== destinationOwner)",
+			"replacement": "true",
+			"reason": "the destination is strictly inside its owner, which the walk up reaches first"
+		},
+		{
+			"file": "build/copy-tracked-tree.cjs",
+			"line": 135,
+			"column": 2,
+			"mutator": "AssignmentOperator",
+			"source": "copied += 1;",
+			"replacement": "copied -= 1",
+			"reason": "the count is only tested for zero, which a countdown also leaves only when nothing was copied"
+		},
+		{
+			"file": "build/gen-keyboard-web-layers.cjs",
+			"line": 121,
+			"column": 56,
+			"mutator": "Regex",
+			"source": "const head = JSON.stringify(rest, null, '\\t').replace(/\\n}$/, ',');",
+			"replacement": "/\\n}/",
+			"reason": "only the closing brace of the whole object starts a line without a tab"
+		},
+		{
+			"file": "build/gen-keyboard-web-rules.cjs",
+			"line": 115,
+			"column": 81,
+			"mutator": "StringLiteral",
+			"source": "new Function('require', 'module', 'exports', fs.readFileSync(TERMINATORS_PATH, 'utf8'))(",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/gen-keyboard-web-rules.cjs",
+			"line": 140,
+			"column": 40,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const entry of parsed.entries || []) byPath.set(`${entry.path_prefix}.${entry.id}`, entry);",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "the placeholder only adds an entry that no rule looks up"
+		},
+		{
+			"file": "build/gen-keyboard-web-rules.cjs",
+			"line": 190,
+			"column": 63,
+			"mutator": "StringLiteral",
+			"source": "const schema = JSON.parse(fs.readFileSync(VALUE_SCHEMA_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/gen-keyboard-web-rules.cjs",
+			"line": 214,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "const data = JSON.parse(fs.readFileSync(MAGIC_KEY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/gen-keyboard-web-rules.cjs",
+			"line": 257,
+			"column": 26,
+			"mutator": "StringLiteral",
+			"source": "`${declarations.join('\\n')}\\n(${source})(...${probe})`,",
+			"replacement": "\"\"",
+			"reason": "every declaration ends with a semicolon, so they need no line break between them"
+		},
+		{
+			"file": "build/gen-layouts-web-emulation-data.cjs",
+			"line": 98,
+			"column": 66,
+			"mutator": "ArrayDeclaration",
+			"source": "const rows = (manifest.features && manifest.features.layout) || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "with no layout rows every setting is refused with the same message"
+		},
+		{
+			"file": "build/gen-layouts-web-emulation-data.cjs",
+			"line": 118,
+			"column": 22,
+			"mutator": "MethodExpression",
+			"source": "Object.fromEntries(CATALOGUE_FIELDS.filter((field) => field in entry).map((f) => [f, entry[f]]))",
+			"replacement": "CATALOGUE_FIELDS",
+			"reason": "JSON.stringify drops the fields a layout does not hold"
+		},
+		{
+			"file": "build/gen-metrics-category-aliases.cjs",
+			"line": 73,
+			"column": 76,
+			"mutator": "StringLiteral",
+			"source": "const v = valueFor(JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, f), 'utf8')));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/gen-metrics-web-recorder-timings.cjs",
+			"line": 35,
+			"column": 20,
+			"mutator": "Regex",
+			"source": "const WPM_BANNER = /^[\\s\\S]*?\\n \\*\\/\\n/;",
+			"replacement": "/[\\s\\S]*?\\n \\*\\/\\n/",
+			"reason": "the leftmost lazy match starts at the first character with or without the anchor"
+		},
+		{
+			"file": "build/generated-writes.cjs",
+			"line": 55,
+			"column": 90,
+			"mutator": "StringLiteral",
+			"source": "return Buffer.from(data, (typeof options === 'string' ? options : options?.encoding) ?? 'utf8');",
+			"replacement": "\"\"",
+			"reason": "Buffer.from takes an empty encoding as UTF-8"
+		},
+		{
+			"file": "build/homebrew-cask.cjs",
+			"line": 145,
+			"column": 61,
+			"mutator": "StringLiteral",
+			"source": "const registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/homebrew-cask.cjs",
+			"line": 252,
+			"column": 61,
+			"mutator": "StringLiteral",
+			"source": "const registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/homebrew-cask.cjs",
+			"line": 274,
+			"column": 78,
+			"mutator": "StringLiteral",
+			"source": "const existing = fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : {};",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/import-genkey-layouts.cjs",
+			"line": 83,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 596,
+			"column": 42,
+			"mutator": "StringLiteral",
+			"source": "return JSON.parse(fs.readFileSync(out, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 668,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (output && typeof output === 'object' && !reached.has(output.dead)) {",
+			"replacement": "true",
+			"reason": "a plain string output has no dead state, and the state \"undefined\" holds no rule"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 668,
+			"column": 9,
+			"mutator": "LogicalOperator",
+			"source": "if (output && typeof output === 'object' && !reached.has(output.dead)) {",
+			"replacement": "output || typeof output === 'object'",
+			"reason": "a plain string output has no dead state, and the state \"undefined\" holds no rule"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 668,
+			"column": 19,
+			"mutator": "ConditionalExpression",
+			"source": "if (output && typeof output === 'object' && !reached.has(output.dead)) {",
+			"replacement": "true",
+			"reason": "a plain string output has no dead state, and the state \"undefined\" holds no rule"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 683,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (Object.keys(rules).length > 0) deadRules[state] = rules;",
+			"replacement": "true",
+			"reason": "the pruning that follows removes a state without rules"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 683,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (Object.keys(rules).length > 0) deadRules[state] = rules;",
+			"replacement": "Object.keys(rules).length >= 0",
+			"reason": "the pruning that follows removes a state without rules"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 726,
+			"column": 27,
+			"mutator": "EqualityOperator",
+			"source": "const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] <= b[0]",
+			"reason": "the two compared keys are never equal"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 726,
+			"column": 46,
+			"mutator": "ConditionalExpression",
+			"source": "const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "false",
+			"reason": "the two compared keys are never equal"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 726,
+			"column": 46,
+			"mutator": "ConditionalExpression",
+			"source": "const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "true",
+			"reason": "the two compared keys are never equal"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 726,
+			"column": 46,
+			"mutator": "EqualityOperator",
+			"source": "const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] <= b[0]",
+			"reason": "the two compared keys are never equal"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 726,
+			"column": 46,
+			"mutator": "EqualityOperator",
+			"source": "const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] >= b[0]",
+			"reason": "the two compared keys are never equal"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 814,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/import-kalamine-layouts.cjs",
+			"line": 831,
+			"column": 60,
+			"mutator": "StringLiteral",
+			"source": "const current = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/import-xkb-layouts.cjs",
+			"line": 138,
+			"column": 9,
+			"mutator": "ObjectLiteral",
+			"source": "altgr: { levels: null, beyond: 'ctrl', pc_space: false },",
+			"replacement": "{}",
+			"reason": "an absent field is as falsy as null or false, and any other beyond value reads the same"
+		},
+		{
+			"file": "build/import-xkb-layouts.cjs",
+			"line": 138,
+			"column": 33,
+			"mutator": "StringLiteral",
+			"source": "altgr: { levels: null, beyond: 'ctrl', pc_space: false },",
+			"replacement": "\"\"",
+			"reason": "an absent field is as falsy as null or false, and any other beyond value reads the same"
+		},
+		{
+			"file": "build/import-xkb-layouts.cjs",
+			"line": 201,
+			"column": 22,
+			"mutator": "ConditionalExpression",
+			"source": "if (point < 0 && ((value >= 0x20 && value <= 0x7e) || (value >= 0xa0 && value <= 0xff)))",
+			"replacement": "true",
+			"reason": "a code point below U+0020 gives no character either way"
+		},
+		{
+			"file": "build/import-xkb-layouts.cjs",
+			"line": 203,
+			"column": 20,
+			"mutator": "ConditionalExpression",
+			"source": "if (point < 0 && value > UNICODE_KEYSYM) point = value - UNICODE_KEYSYM;",
+			"replacement": "true",
+			"reason": "a code point below U+0020 gives no character either way"
+		},
+		{
+			"file": "build/import-xkb-layouts.cjs",
+			"line": 203,
+			"column": 20,
+			"mutator": "EqualityOperator",
+			"source": "if (point < 0 && value > UNICODE_KEYSYM) point = value - UNICODE_KEYSYM;",
+			"replacement": "value >= UNICODE_KEYSYM",
+			"reason": "a code point below U+0020 gives no character either way"
+		},
+		{
+			"file": "build/linux-package-version.cjs",
+			"line": 37,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (typeof version !== 'string' || loadChannels().channelForTag(version) === null)",
+			"replacement": "false",
+			"reason": "channelForTag answers null for every non-string, so the second test refuses the same values"
+		},
+		{
+			"file": "build/linux-release-aliases.cjs",
+			"line": 100,
+			"column": 8,
+			"mutator": "EqualityOperator",
+			"source": "if (colon < 0 || (field !== 'Filename' && field !== 'URL')) return line;",
+			"replacement": "colon <= 0",
+			"reason": "a colon in column 0 gives an empty field name, which the second test skips too"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 90,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "value === '' ||",
+			"replacement": "false",
+			"reason": "splitting the value gives an empty part, which the last test refuses"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 90,
+			"column": 13,
+			"mutator": "StringLiteral",
+			"source": "value === '' ||",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "splitting the value gives an empty part, which the last test refuses"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 92,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "value.startsWith('/') ||",
+			"replacement": "value.endsWith('/')",
+			"reason": "splitting the value gives an empty part, which the last test refuses"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 93,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "value.endsWith('/') ||",
+			"replacement": "value.startsWith('/')",
+			"reason": "splitting the value gives an empty part, which the last test refuses"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 173,
+			"column": 70,
+			"mutator": "StringLiteral",
+			"source": "return parseManifest(fs.readFileSync(path.join(root, MANIFEST_REL), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 206,
+			"column": 35,
+			"mutator": "ArrayDeclaration",
+			"source": "return listFiles(root, manifest, []);",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "an extra path that matches nothing adds no file to the listing"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 245,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (only) seenOnly.add(relative);",
+			"replacement": "true",
+			"reason": "the set is only read when the tree has an \"only\" list"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 256,
+			"column": 4,
+			"mutator": "AssignmentOperator",
+			"source": "staged += 1;",
+			"replacement": "staged -= 1",
+			"reason": "the count is only tested for zero, which a countdown also leaves only when nothing was staged"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 272,
+			"column": 3,
+			"mutator": "EqualityOperator",
+			"source": "left.target < right.target ? -1 : left.target > right.target ? 1 : 0",
+			"replacement": "left.target <= right.target",
+			"reason": "two files never share a target"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 272,
+			"column": 37,
+			"mutator": "ConditionalExpression",
+			"source": "left.target < right.target ? -1 : left.target > right.target ? 1 : 0",
+			"replacement": "false",
+			"reason": "two files never share a target"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 272,
+			"column": 37,
+			"mutator": "ConditionalExpression",
+			"source": "left.target < right.target ? -1 : left.target > right.target ? 1 : 0",
+			"replacement": "true",
+			"reason": "two files never share a target"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 272,
+			"column": 37,
+			"mutator": "EqualityOperator",
+			"source": "left.target < right.target ? -1 : left.target > right.target ? 1 : 0",
+			"replacement": "left.target <= right.target",
+			"reason": "two files never share a target"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 272,
+			"column": 37,
+			"mutator": "EqualityOperator",
+			"source": "left.target < right.target ? -1 : left.target > right.target ? 1 : 0",
+			"replacement": "left.target >= right.target",
+			"reason": "two files never share a target"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 316,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (known.has(directory)) return;",
+			"replacement": "false",
+			"reason": "a directory verified again gives the same verdict, up to a root that is a plain directory"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 318,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (parent !== directory) ensureDirectory(parent, known);",
+			"replacement": "true",
+			"reason": "a directory verified again gives the same verdict, up to a root that is a plain directory"
+		},
+		{
+			"file": "build/macos-bundle-payload.cjs",
+			"line": 347,
+			"column": 24,
+			"mutator": "ArrayDeclaration",
+			"source": "const known = new Set([destination]);",
+			"replacement": "[]",
+			"reason": "a directory verified again gives the same verdict, up to a root that is a plain directory"
+		},
+		{
+			"file": "build/macos-dev-source-guard.cjs",
+			"line": 25,
+			"column": 84,
+			"mutator": "StringLiteral",
+			"source": "const key = JSON.parse(fs.readFileSync(shared('core/text/data/identifiers.json'), 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/macos-engine-names.cjs",
+			"line": 76,
+			"column": 28,
+			"mutator": "StringLiteral",
+			"source": "process.stdin.setEncoding('utf8');",
+			"replacement": "\"\"",
+			"reason": "setEncoding takes an empty name as UTF-8"
+		},
+		{
+			"file": "build/macos-release-aliases.cjs",
+			"line": 55,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "defaults ?? JSON.parse(fs.readFileSync(shared('updater/data/defaults.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/macos-release-aliases.cjs",
+			"line": 100,
+			"column": 46,
+			"mutator": "BooleanLiteral",
+			"source": "fs.rmSync(stage, { recursive: true, force: true });",
+			"replacement": "false",
+			"reason": "the staging folder exists when it is removed, so force changes nothing"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 45,
+			"column": 16,
+			"mutator": "OptionalChaining",
+			"source": "const name = defaults?.release_assets?.[binding?.asset_key];",
+			"replacement": "defaults.release_assets",
+			"reason": "the only caller passes a defaults object"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 82,
+			"column": 23,
+			"mutator": "MethodExpression",
+			"source": "for (const name of fs.readdirSync(target).sort()) visit(path.join(relative, name));",
+			"replacement": "fs.readdirSync(target)",
+			"reason": "readdirSync answers sorted names, and at most one name is compared"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 145,
+			"column": 21,
+			"mutator": "MethodExpression",
+			"source": "if (JSON.stringify(fs.readdirSync(extracted).sort()) !== JSON.stringify([basename]))",
+			"replacement": "fs.readdirSync(extracted)",
+			"reason": "readdirSync answers sorted names, and at most one name is compared"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 164,
+			"column": 88,
+			"mutator": "StringLiteral",
+			"source": "options.defaults ?? JSON.parse(fs.readFileSync(shared('updater/data/defaults.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 278,
+			"column": 88,
+			"mutator": "StringLiteral",
+			"source": "options.defaults ?? JSON.parse(fs.readFileSync(shared('updater/data/defaults.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 367,
+			"column": 51,
+			"mutator": "OptionalChaining",
+			"source": "(a) => a.name === record?.name && a.format === record?.format",
+			"replacement": "record.format",
+			"reason": "an absent record fails the name comparison first"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 403,
+			"column": 10,
+			"mutator": "ConditionalExpression",
+			"source": "(a) => a.name === selected.name && a.format === selected.format",
+			"replacement": "true",
+			"reason": "each binding has its own name, and the name fixes the format"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 403,
+			"column": 10,
+			"mutator": "LogicalOperator",
+			"source": "(a) => a.name === selected.name && a.format === selected.format",
+			"replacement": "a.name === selected.name || a.format === selected.format",
+			"reason": "each binding has its own name, and the name fixes the format"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 403,
+			"column": 38,
+			"mutator": "ConditionalExpression",
+			"source": "(a) => a.name === selected.name && a.format === selected.format",
+			"replacement": "true",
+			"reason": "each binding has its own name, and the name fixes the format"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 413,
+			"column": 37,
+			"mutator": "ObjectLiteral",
+			"source": "fs.writeFileSync(payload, bytes, { flag: 'wx' });",
+			"replacement": "{}",
+			"reason": "the folder was just made, so there is no file to protect"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 413,
+			"column": 45,
+			"mutator": "StringLiteral",
+			"source": "fs.writeFileSync(payload, bytes, { flag: 'wx' });",
+			"replacement": "\"\"",
+			"reason": "the folder was just made, so there is no file to protect"
+		},
+		{
+			"file": "build/macos-release-archives.cjs",
+			"line": 460,
+			"column": 4,
+			"mutator": "ConditionalExpression",
+			"source": "args.length === 4 ? { quarantine: args[3] } : {}",
+			"replacement": "true",
+			"reason": "the missing fourth argument gives an undefined quarantine, as the empty object does"
+		},
+		{
+			"file": "build/macos-release-publication.cjs",
+			"line": 26,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "defaults ?? JSON.parse(fs.readFileSync(shared('updater/data/defaults.json'), 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/macos-release-publication.cjs",
+			"line": 84,
+			"column": 31,
+			"mutator": "Regex",
+			"source": "return { text: value.replace(/\\n$/, ''), signature: match[1] };",
+			"replacement": "/\\n/",
+			"reason": "the fragment pattern admits one line break at most, at the very end"
+		},
+		{
+			"file": "build/macos-release-publication.cjs",
+			"line": 94,
+			"column": 11,
+			"mutator": "ArrayDeclaration",
+			"source": "owned = [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "removing the placeholder entry fails inside the cleanup, which keeps the first refusal"
+		},
+		{
+			"file": "build/macos-release-publication.cjs",
+			"line": 359,
+			"column": 24,
+			"mutator": "StringLiteral",
+			"source": "else throw new Error('Invalid public archive command.');",
+			"replacement": "\"\"",
+			"reason": "the catch prints one fixed message whatever was thrown"
+		},
+		{
+			"file": "build/pin-ollama-release.cjs",
+			"line": 127,
+			"column": 38,
+			"mutator": "ArithmeticOperator",
+			"source": "const name = data.toString('utf8', offset + 46, offset + 46 + nameLength);",
+			"replacement": "offset - 46",
+			"reason": "only the end of the slice decides whether the name ends with a slash"
+		},
+		{
+			"file": "build/pin-ollama-release.cjs",
+			"line": 172,
+			"column": 47,
+			"mutator": "Regex",
+			"source": "const text = field.toString('ascii').replace(/\\0.*$/s, '').trim();",
+			"replacement": "/\\0.*/s",
+			"reason": "with the s flag the greedy match runs to the end with or without the anchor"
+		},
+		{
+			"file": "build/pin-ollama-release.cjs",
+			"line": 332,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (write) asset[field] = measured[field];",
+			"replacement": "true",
+			"reason": "the changed object is only written when write is set"
+		},
+		{
+			"file": "build/pin-ollama-release.cjs",
+			"line": 361,
+			"column": 7,
+			"mutator": "MethodExpression",
+			"source": "main(process.argv.slice(2)).catch((error) => {",
+			"replacement": "process.argv",
+			"reason": "the two extra entries are the node and script paths, which match no flag"
+		},
+		{
+			"file": "build/publish-linux-rpm.cjs",
+			"line": 69,
+			"column": 45,
+			"mutator": "ConditionalExpression",
+			"source": "(!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))",
+			"replacement": "true",
+			"reason": "its only caller tests both directions: a child that is the parent folder contains it, so the other call refuses it"
+		},
+		{
+			"file": "build/publish-linux-rpm.cjs",
+			"line": 69,
+			"column": 45,
+			"mutator": "EqualityOperator",
+			"source": "(!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))",
+			"replacement": "relative === '..'",
+			"reason": "its only caller tests both directions: a child that is the parent folder contains it, so the other call refuses it"
+		},
+		{
+			"file": "build/publish-linux-rpm.cjs",
+			"line": 69,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "(!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))",
+			"replacement": "\"\"",
+			"reason": "its only caller tests both directions: a child that is the parent folder contains it, so the other call refuses it"
+		},
+		{
+			"file": "build/publish-linux-rpm.cjs",
+			"line": 157,
+			"column": 48,
+			"mutator": "BooleanLiteral",
+			"source": "fs.rmSync(staging, { recursive: true, force: true });",
+			"replacement": "false",
+			"reason": "the staging folder exists when it is removed, so force changes nothing"
+		},
+		{
+			"file": "build/publish-verified-release.cjs",
+			"line": 192,
+			"column": 74,
+			"mutator": "ConditionalExpression",
+			"source": "if (!release || !Number.isSafeInteger(release.id) || release.id < 1 || release.tag_name !== tag)",
+			"replacement": "false",
+			"reason": "findRelease keeps only the releases that carry the tag"
+		},
+		{
+			"file": "build/publish-verified-release.cjs",
+			"line": 212,
+			"column": 24,
+			"mutator": "EqualityOperator",
+			"source": "for (let attempt = 0; attempt < 3; attempt++) {",
+			"replacement": "attempt <= 3",
+			"reason": "the third attempt throws, so a fourth is never reached"
+		},
+		{
+			"file": "build/release-channel.cjs",
+			"line": 55,
+			"column": 48,
+			"mutator": "StringLiteral",
+			"source": "vm.runInContext(fs.readFileSync(MATCHER_PATH, 'utf8'), sandbox, { filename: MATCHER_PATH });",
+			"replacement": "\"\"",
+			"reason": "the script constructor turns the bytes into the same text, and the file name only shows in stack traces"
+		},
+		{
+			"file": "build/release-channel.cjs",
+			"line": 55,
+			"column": 66,
+			"mutator": "ObjectLiteral",
+			"source": "vm.runInContext(fs.readFileSync(MATCHER_PATH, 'utf8'), sandbox, { filename: MATCHER_PATH });",
+			"replacement": "{}",
+			"reason": "the script constructor turns the bytes into the same text, and the file name only shows in stack traces"
+		},
+		{
+			"file": "build/release-channel.cjs",
+			"line": 56,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "return sandbox.createUpdateChannels(JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/release-channel.cjs",
+			"line": 89,
+			"column": 35,
+			"mutator": "MethodExpression",
+			"source": "const feeds = feedsFor(args[1], args.slice(2), await loadCompare());",
+			"replacement": "args",
+			"reason": "the two extra entries are no owned tag or repeat the released one, which wins its own tie"
+		},
+		{
+			"file": "build/render-appimage-libc-preflight.cjs",
+			"line": 85,
+			"column": 75,
+			"mutator": "StringLiteral",
+			"source": "fs.readFileSync(path.join(dataDir, 'core/i18n/data/locale_order.json'), 'utf8')",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/render-appimage-libc-preflight.cjs",
+			"line": 94,
+			"column": 83,
+			"mutator": "StringLiteral",
+			"source": "fs.readFileSync(path.join(dataDir, 'core/i18n/data/locales', `${code}.json`), 'utf8')",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/site-locale-packs.cjs",
+			"line": 68,
+			"column": 40,
+			"mutator": "StringLiteral",
+			"source": ".map((file) => fs.readFileSync(file, 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "join turns each buffer into the same UTF-8 text"
+		},
+		{
+			"file": "build/site-locale-packs.cjs",
+			"line": 69,
+			"column": 9,
+			"mutator": "StringLiteral",
+			"source": ".join('\\n');",
+			"replacement": "\"\"",
+			"reason": "every joined source ends with a newline, so no quoted key can span two files"
+		},
+		{
+			"file": "build/site-locale-packs.cjs",
+			"line": 88,
+			"column": 68,
+			"mutator": "StringLiteral",
+			"source": "fillCatalogue(JSON.parse(fs.readFileSync(shared(LOCALES, file), 'utf8')))",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 76,
+			"column": 28,
+			"mutator": "Regex",
+			"source": "const CONFLICTS_ANYWHERE = /(^|[{,])\\s*conflicts\\s*=/;",
+			"replacement": "/([{,])\\s*conflicts\\s*=/",
+			"reason": "the body always opens with a brace, so the line start never stands alone"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 83,
+			"column": 70,
+			"mutator": "StringLiteral",
+			"source": "return new Set(Object.keys(JSON.parse(fs.readFileSync(LOCALE_NAMES, 'utf8')).locales));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 93,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "for (const source of JSON.parse(fs.readFileSync(SOURCES, 'utf8')).lists) {",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 139,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "chars[0] !== chars[0].toLowerCase() &&",
+			"replacement": "true",
+			"reason": "a first character without a case leaves a trigger already returned as all lower case"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 229,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (over.length === 0 || firesInLanguage(entry, withoutMasked(list, over), own))",
+			"replacement": "false",
+			"reason": "with no mask the list is unchanged and the same test answers true again"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 244,
+			"column": 35,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const id of packs.order ?? []) {",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no pack or section is named after the placeholder"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 296,
+			"column": 63,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const section of Array.isArray(sections) ? sections : [])",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no pack or section is named after the placeholder"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 297,
+			"column": 9,
+			"mutator": "OptionalChaining",
+			"source": "if (section?.recommended?.enabled === true) on.add(`${group}.${section.id}`);",
+			"replacement": "section.recommended",
+			"reason": "a TOML section list holds no null"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 320,
+			"column": 76,
+			"mutator": "ArrowFunction",
+			"source": "function tagText(text, ownLanguage, lists, languages, label, recommended = () => false) {",
+			"replacement": "() => undefined",
+			"reason": "undefined is as false as false"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 331,
+			"column": 18,
+			"mutator": "EqualityOperator",
+			"source": "for (let i = 0; i < lines.length; i++) {",
+			"replacement": "i <= lines.length",
+			"reason": "the line past the end matches no header and no entry"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 355,
+			"column": 38,
+			"mutator": "ConditionalExpression",
+			"source": "const bad = written.filter((c) => typeof c !== 'string' || !languages.has(c));",
+			"replacement": "false",
+			"reason": "the language set holds only strings"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 359,
+			"column": 73,
+			"mutator": "StringLiteral",
+			"source": "} else if (CONFLICTS_ANYWHERE.test(body.replace(/\"(?:[^\"\\\\]|\\\\.)*\"/g, '\"\"'))) {",
+			"replacement": "\"\"",
+			"reason": "no valid entry puts a conflicts member right after a string without a comma"
+		},
+		{
+			"file": "build/tag-hotstring-conflicts.cjs",
+			"line": 413,
+			"column": 18,
+			"mutator": "ObjectLiteral",
+			"source": "if (!check) run({ check: false });",
+			"replacement": "{}",
+			"reason": "an absent check is as false as false"
+		},
+		{
+			"file": "deploy/fix-ahk-encoding.cjs",
+			"line": 34,
+			"column": 41,
+			"mutator": "MethodExpression",
+			"source": "return process.platform === 'win32' ? resolved.toLowerCase() : resolved;",
+			"replacement": "resolved.toUpperCase()",
+			"reason": "both sides of the comparison are folded the same way"
+		},
+		{
+			"file": "deploy/fix-ahk-encoding.cjs",
+			"line": 124,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "original.length >= BOM.length &&",
+			"replacement": "true",
+			"reason": "a shorter file cannot equal the mark"
+		},
+		{
+			"file": "deploy/fix-ahk-encoding.cjs",
+			"line": 153,
+			"column": 24,
+			"mutator": "ConditionalExpression",
+			"source": "if (options.staged && files.length > 0) stageFiles(root, files);",
+			"replacement": "true",
+			"reason": "staging an empty list runs no git command"
+		},
+		{
+			"file": "deploy/fix-ahk-encoding.cjs",
+			"line": 153,
+			"column": 24,
+			"mutator": "EqualityOperator",
+			"source": "if (options.staged && files.length > 0) stageFiles(root, files);",
+			"replacement": "files.length >= 0",
+			"reason": "staging an empty list runs no git command"
+		},
+		{
+			"file": "dev/bench-ahk-compare.cjs",
+			"line": 156,
+			"column": 48,
+			"mutator": "BooleanLiteral",
+			"source": "fs.rmSync(scratch, { recursive: true, force: true });",
+			"replacement": "false",
+			"reason": "the scratch folder exists when it is removed, so force changes nothing"
+		},
+		{
+			"file": "dev/bench-ahk-keystroke.cjs",
+			"line": 130,
+			"column": 42,
+			"mutator": "Regex",
+			"source": "fs.readFileSync(BODY, 'utf8').replace(/^\\uFEFF/, '')",
+			"replacement": "/\\uFEFF/",
+			"reason": "the AutoHotkey body keeps its BOM (encoding gate), and the first match is that BOM either way"
+		},
+		{
+			"file": "dev/bench-ahk-parse.cjs",
+			"line": 51,
+			"column": 3,
+			"mutator": "StringLiteral",
+			"source": "'utf8'",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 65,
+			"column": 71,
+			"mutator": "StringLiteral",
+			"source": "pathsFile: path.join(fixture, ...AppDirs.segments('config.windows', 'windows', 'paths_file')),",
+			"replacement": "\"\"",
+			"reason": "every system but linux has the same folder name"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 66,
+			"column": 66,
+			"mutator": "StringLiteral",
+			"source": "logDir: path.join(fixture, ...AppDirs.segments('logs.windows', 'windows'))",
+			"replacement": "\"\"",
+			"reason": "every system but linux has the same folder name"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 204,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (graph === 'full') fs.rmSync(variantDir, { recursive: true, force: true });",
+			"replacement": "true",
+			"reason": "the variant folder is written again before the next boot that wants it"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 223,
+			"column": 20,
+			"mutator": "EqualityOperator",
+			"source": "for (let i = 0; i + 1 < usable.length; i += 2) {",
+			"replacement": "i + 1 <= usable.length",
+			"reason": "the pairs step by two over an even count"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 247,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (wrappers.prepare) fs.rmSync(wrappers.prepare, { force: true });",
+			"replacement": "false",
+			"reason": "the copy that holds the wrapper is deleted next"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 247,
+			"column": 53,
+			"mutator": "ObjectLiteral",
+			"source": "if (wrappers.prepare) fs.rmSync(wrappers.prepare, { force: true });",
+			"replacement": "{}",
+			"reason": "the copy that holds the wrapper is deleted next"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 247,
+			"column": 62,
+			"mutator": "BooleanLiteral",
+			"source": "if (wrappers.prepare) fs.rmSync(wrappers.prepare, { force: true });",
+			"replacement": "false",
+			"reason": "the copy that holds the wrapper is deleted next"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 321,
+			"column": 12,
+			"mutator": "ConditionalExpression",
+			"source": "warmup: sample === 'prepare' || sample < warmup,",
+			"replacement": "false",
+			"reason": "the record of the preparation boot is never used"
+		},
+		{
+			"file": "dev/bench-ahk-startup.cjs",
+			"line": 321,
+			"column": 23,
+			"mutator": "StringLiteral",
+			"source": "warmup: sample === 'prepare' || sample < warmup,",
+			"replacement": "\"\"",
+			"reason": "the record of the preparation boot is never used"
+		},
+		{
+			"file": "dev/coordinator/backport-mount-edits.cjs",
+			"line": 74,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "git(root, [...args, '-z', '--', ...dirs])",
+			"replacement": "git(root, [...args, '-z', '--', ...dirs]).toString().split('\\0')",
+			"reason": "the empty path belongs to no mount and is skipped"
+		},
+		{
+			"file": "dev/coordinator/backport-mount-edits.cjs",
+			"line": 137,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (homes.length > 1) break;",
+			"replacement": "homes.length >= 1",
+			"reason": "exactly one home has already returned, so only zero reaches this line"
+		},
+		{
+			"file": "dev/css-px-to-rem.cjs",
+			"line": 37,
+			"column": 16,
+			"mutator": "Regex",
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
+		},
+		{
+			"file": "dev/css-px-to-rem.cjs",
+			"line": 37,
+			"column": 16,
+			"mutator": "Regex",
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[^']'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
+		},
+		{
+			"file": "dev/css-px-to-rem.cjs",
+			"line": 37,
+			"column": 16,
+			"mutator": "Regex",
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[^']*'|\"[\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
+		},
+		{
+			"file": "dev/css-px-to-rem.cjs",
+			"line": 37,
+			"column": 16,
+			"mutator": "Regex",
+			"source": "const OPAQUE = /url\\((?:[^()'\"]|'[^']*'|\"[^\"]*\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi;",
+			"replacement": "/url\\((?:[^()'\"]|'[^']*'|\"[^\"]\")*\\)|'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"/gi",
+			"reason": "valid CSS holds in url() either one quoted string, which the string branch protects too, or unquoted text without quotes"
+		},
+		{
+			"file": "dev/css-px-to-rem.cjs",
+			"line": 86,
+			"column": 67,
+			"mutator": "MethodExpression",
+			"source": "if (!rule.selectors.some((selector) => /^(?:html|:root)$/i.test(selector.trim()))) return;",
+			"replacement": "selector",
+			"reason": "postcss already trims each selector"
+		},
+		{
+			"file": "dev/css-px-to-rem.cjs",
+			"line": 96,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (r.count) {",
+			"replacement": "true",
+			"reason": "writing back the same text keeps the source bytes"
+		},
+		{
+			"file": "dev/css-px-to-rem.cjs",
+			"line": 102,
+			"column": 34,
+			"mutator": "Regex",
+			"source": "const r = rewrite(rule.params, /^media$/i.test(rule.name) ? 'em' : 'rem');",
+			"replacement": "/^media/i",
+			"reason": "only media and container rules reach this line"
+		},
+		{
+			"file": "dev/css-px-to-rem.cjs",
+			"line": 102,
+			"column": 34,
+			"mutator": "Regex",
+			"source": "const r = rewrite(rule.params, /^media$/i.test(rule.name) ? 'em' : 'rem');",
+			"replacement": "/media$/i",
+			"reason": "only media and container rules reach this line"
+		},
+		{
+			"file": "dev/css-px-to-rem.cjs",
+			"line": 103,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (r.count) {",
+			"replacement": "true",
+			"reason": "writing back the same text keeps the source bytes"
+		},
+		{
+			"file": "dev/doctor.cjs",
+			"line": 54,
+			"column": 28,
+			"mutator": "Regex",
+			"source": "const line = raw.replace(/#.*$/, '').trim();",
+			"replacement": "/#.*/",
+			"reason": "the tool file is LF text split on newlines, so the comment always runs to the end of the line"
+		},
+		{
+			"file": "dev/doctor.cjs",
+			"line": 136,
+			"column": 16,
+			"mutator": "ConditionalExpression",
+			"source": "const match = text === null ? null : /(\\d+\\.\\d+(?:\\.\\d+)?)/.exec(text);",
+			"replacement": "false",
+			"reason": "exec(null) reads the word \"null\", which holds no version number"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 71,
+			"column": 3,
+			"mutator": "StringLiteral",
+			"source": "'utf8'",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 80,
+			"column": 79,
+			"mutator": "StringLiteral",
+			"source": "throw new Error(`--days needs an integer of at least 2, got ${option('days', '90')}`);",
+			"replacement": "\"\"",
+			"reason": "the fallback of an option given on the command line is never used"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 82,
+			"column": 90,
+			"mutator": "StringLiteral",
+			"source": "if (Number.isNaN(LAST_DAY.getTime())) throw new Error(`--end is no date: ${option('end', '')}`);",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the fallback of an option given on the command line is never used"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 635,
+			"column": 3,
+			"mutator": "StringLiteral",
+			"source": "'utf8'",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 843,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (present.length === 0) continue;",
+			"replacement": "false",
+			"reason": "two applications have a weekday and one a weekend presence of one, so no day is empty"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 925,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (hs_input_chars > 0) {",
+			"replacement": "true",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 925,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (hs_input_chars > 0) {",
+			"replacement": "hs_input_chars >= 0",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 930,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (llm_input_chars > 0) {",
+			"replacement": "true",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 930,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (llm_input_chars > 0) {",
+			"replacement": "llm_input_chars >= 0",
+			"reason": "a volume of zero is not written to the output, whatever its buckets hold"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1162,
+			"column": 41,
+			"mutator": "ArithmeticOperator",
+			"source": "sequenceTotal(BIGRAM_WEIGHTS, c_dict, totals.chars * 0.8),",
+			"replacement": "totals.chars / 0.8",
+			"reason": "the letter counts cap the total below the wanted share, which a larger share does not change"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1174,
+			"column": 42,
+			"mutator": "ArithmeticOperator",
+			"source": "sequenceTotal(TRIGRAM_WEIGHTS, c_dict, totals.chars * 0.55),",
+			"replacement": "totals.chars / 0.55",
+			"reason": "the letter counts cap the total below the wanted share, which a larger share does not change"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1219,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (count <= 0) return;",
+			"replacement": "false",
+			"reason": "every count passed here comes from a table that holds it above zero"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1219,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (count <= 0) return;",
+			"replacement": "count < 0",
+			"reason": "every count passed here comes from a table that holds it above zero"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1221,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!kc_dict[key]) kc_dict[key] = ngram_item(0, 0, 0, 0, 0);",
+			"replacement": "true",
+			"reason": "each keycode is added once: the characters and the special keys map to different codes"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1231,
+			"column": 69,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_TAB, c_dict['[TAB]'].c + Math.round((sc_dict.tab || { c: 0 }).c));",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1236,
+			"column": 44,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_ESCAPE, (sc_dict.escape || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1237,
+			"column": 40,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_LEFT, (sc_dict.left || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1238,
+			"column": 42,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_RIGHT, (sc_dict.right || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1239,
+			"column": 36,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_UP, (sc_dict.up || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1240,
+			"column": 40,
+			"mutator": "ObjectLiteral",
+			"source": "add_kc(KEYCODE_DOWN, (sc_dict.down || { c: 0 }).c);",
+			"replacement": "{}",
+			"reason": "the shortcut table lists tab, escape and the four arrows, so no fallback is read"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1537,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (today_day && today_day.is_today) {",
+			"replacement": "true",
+			"reason": "the last day of the window is always present and marked today"
+		},
+		{
+			"file": "dev/gen-demo-metrics.cjs",
+			"line": 1537,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "if (today_day && today_day.is_today) {",
+			"replacement": "today_day || today_day.is_today",
+			"reason": "the last day of the window is always present and marked today"
+		},
+		{
+			"file": "dev/install-ahk-watcher.js",
+			"line": 78,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (args[0] !== 'ping') {",
+			"replacement": "true",
+			"reason": "the only call that may fail with \"ping\" sits in a try that ignores the error"
+		},
+		{
+			"file": "dev/install-ahk-watcher.js",
+			"line": 78,
+			"column": 18,
+			"mutator": "StringLiteral",
+			"source": "if (args[0] !== 'ping') {",
+			"replacement": "\"\"",
+			"reason": "the only call that may fail with \"ping\" sits in a try that ignores the error"
+		},
+		{
+			"file": "dev/lib/ahk-boot-profile.cjs",
+			"line": 59,
+			"column": 54,
+			"mutator": "ArrayDeclaration",
+			"source": "const [, method, name] = DEFINITION.exec(line) || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "without a match the method and name stay undefined with either fallback"
+		},
+		{
+			"file": "dev/measure-issue-url-limits.cjs",
+			"line": 37,
+			"column": 86,
+			"mutator": "StringLiteral",
+			"source": "fs.readFileSync(path.join(ROOT, repoPaths.rel('updater'), 'data', 'defaults.json'), 'utf8')",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "dev/rank-graded-costs.cjs",
+			"line": 103,
+			"column": 53,
+			"mutator": "StringLiteral",
+			"source": "const candidate = JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "dev/rank-graded-costs.cjs",
+			"line": 154,
+			"column": 9,
+			"mutator": "EqualityOperator",
+			"source": "return delta > 0 ? `+${delta}` : `−${-delta}`;",
+			"replacement": "delta >= 0",
+			"reason": "a zero move has already returned"
+		},
+		{
+			"file": "dev/rank-graded-costs.cjs",
+			"line": 161,
+			"column": 17,
+			"mutator": "MethodExpression",
+			"source": "const byRank = ids.slice().sort((x, y) => graded.get(x).rank - graded.get(y).rank);",
+			"replacement": "ids",
+			"reason": "the other reader of the list only sums over it"
+		},
+		{
+			"file": "dev/rank-graded-costs.cjs",
+			"line": 200,
+			"column": 35,
+			"mutator": "EqualityOperator",
+			"source": ".sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1));",
+			"replacement": "x[0] <= y[0]",
+			"reason": "two entries never share a name"
+		},
+		{
+			"file": "dev/remove_ahk_personal_configuration.js",
+			"line": 37,
+			"column": 10,
+			"mutator": "Regex",
+			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
+			"replacement": "/([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m",
+			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
+		},
+		{
+			"file": "dev/remove_ahk_personal_configuration.js",
+			"line": 37,
+			"column": 10,
+			"mutator": "Regex",
+			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
+			"replacement": "/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n))/m",
+			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
+		},
+		{
+			"file": "dev/sync-private-ahk.js",
+			"line": 67,
+			"column": 48,
+			"mutator": "StringLiteral",
+			"source": "const extra2 = after2Match ? after2Match[0] : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the block is only compared, and both sides get the same placeholder"
+		},
+		{
+			"file": "dev/sync-private-ahk.js",
+			"line": 82,
+			"column": 24,
+			"mutator": "StringLiteral",
+			"source": "let publicForCompare = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "both are read only after the public file has filled them"
+		},
+		{
+			"file": "dev/sync-private-ahk.js",
+			"line": 83,
+			"column": 21,
+			"mutator": "StringLiteral",
+			"source": "let publicContent = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "both are read only after the public file has filled them"
+		},
+		{
+			"file": "dev/sync-private-ahk.js",
+			"line": 113,
+			"column": 47,
+			"mutator": "Regex",
+			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
+			"replacement": "/\\uFEFF/",
+			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
+		},
+		{
+			"file": "dev/sync-private-ahk.js",
+			"line": 113,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
+		},
+		{
+			"file": "dev/sync-private-ahk.js",
+			"line": 113,
+			"column": 64,
+			"mutator": "StringLiteral",
+			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 46,
+			"column": 43,
+			"mutator": "StringLiteral",
+			"source": "assert.equal(process.platform, 'darwin', 'actual Darwin guardian capability required');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 100,
+			"column": 49,
+			"mutator": "StringLiteral",
+			"source": "assert.ok(remaining > 0 && remaining <= 120, 'same original receiving deadline');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 124,
+			"column": 14,
+			"mutator": "StringLiteral",
+			"source": "state: 'open'",
+			"replacement": "\"\"",
+			"reason": "the state is only compared with \"closed\""
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 157,
+			"column": 25,
+			"mutator": "StringLiteral",
+			"source": "descriptor.state = 'closing';",
+			"replacement": "\"\"",
+			"reason": "the state is only compared with \"closed\""
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 161,
+			"column": 14,
+			"mutator": "BlockStatement",
+			"source": "} catch {",
+			"replacement": "{}",
+			"reason": "the state then stays \"closing\", which fails the closure assertion just as well"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 162,
+			"column": 26,
+			"mutator": "StringLiteral",
+			"source": "descriptor.state = 'uncertain-close';",
+			"replacement": "\"\"",
+			"reason": "the state is only compared with \"closed\""
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 167,
+			"column": 6,
+			"mutator": "StringLiteral",
+			"source": "'actual capture descriptor closure'",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 172,
+			"column": 5,
+			"mutator": "StringLiteral",
+			"source": "'original deadline after native close and capture closure'",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 182,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "const closed = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 199,
+			"column": 5,
+			"mutator": "StringLiteral",
+			"source": "'original deadline after native closed receipt admission'",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 210,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "const result = JSON.parse(fs.readFileSync(corpusPath, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 259,
+			"column": 82,
+			"mutator": "StringLiteral",
+			"source": "const ready = JSON.parse(fs.readFileSync(path.join(directory, 'ready.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 260,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "const sent = JSON.parse(fs.readFileSync(path.join(directory, 'sent.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 298,
+			"column": 33,
+			"mutator": "MethodExpression",
+			"source": "capture_descriptors_closed: descriptors.every((entry) => entry.state === 'closed'),",
+			"replacement": "descriptors.some(entry => entry.state === 'closed')",
+			"reason": "every descriptor was already asserted closed"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 298,
+			"column": 62,
+			"mutator": "ConditionalExpression",
+			"source": "capture_descriptors_closed: descriptors.every((entry) => entry.state === 'closed'),",
+			"replacement": "true",
+			"reason": "every descriptor was already asserted closed"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 316,
+			"column": 49,
+			"mutator": "StringLiteral",
+			"source": "assert.ok(process.hrtime.bigint() < deadline, 'original deadline before success publication');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 334,
+			"column": 49,
+			"mutator": "StringLiteral",
+			"source": "assert.ok(process.hrtime.bigint() < deadline, 'original deadline before final PASS');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 55,
+			"column": 18,
+			"mutator": "Regex",
+			"source": "const count = /^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d+) unexpected\\) in /.exec(",
+			"replacement": "/^\\s*Executed (\\d+) tests?, with (\\d) failures? \\((\\d+) unexpected\\) in /",
+			"reason": "a count of ten or more failures is refused by either pattern"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 55,
+			"column": 18,
+			"mutator": "Regex",
+			"source": "const count = /^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d+) unexpected\\) in /.exec(",
+			"replacement": "/^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d) unexpected\\) in /",
+			"reason": "a count of ten or more failures is refused by either pattern"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 73,
+			"column": 34,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 73,
+			"column": 52,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 76,
+			"column": 58,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 76,
+			"column": 76,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 78,
+			"column": 15,
+			"mutator": "ConditionalExpression",
+			"source": "} else if (Object.hasOwn(methods, opening[1])) {",
+			"replacement": "true",
+			"reason": "an unknown suite makes the final suite count wrong or stays open"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 82,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "suite === null &&",
+			"replacement": "true",
+			"reason": "an open case implies an open suite, and a second open suite can never close"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 83,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "active === null &&",
+			"replacement": "true",
+			"reason": "an open case implies an open suite, and a second open suite can never close"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 92,
+			"column": 35,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'after' && suite === null);",
+			"replacement": "true",
+			"reason": "the bundle cannot close with a suite open, and the end requires it closed"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 92,
+			"column": 57,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'after' && suite === null);",
+			"replacement": "true",
+			"reason": "the bundle cannot close with a suite open, and the end requires it closed"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 93,
+			"column": 12,
+			"mutator": "StringLiteral",
+			"source": "root = 'summary';",
+			"replacement": "\"\"",
+			"reason": "the marker is only compared with the three other states"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 97,
+			"column": 14,
+			"mutator": "StringLiteral",
+			"source": "bundle = 'summary';",
+			"replacement": "\"\"",
+			"reason": "the marker is only compared with the three other states"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 105,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "an open suite or case already implies a running bundle and run"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 105,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "an open suite or case already implies a running bundle and run"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 105,
+			"column": 5,
+			"mutator": "LogicalOperator",
+			"source": "root === 'running' &&",
+			"replacement": "root === 'running' || bundle === 'running'",
+			"reason": "an open suite or case already implies a running bundle and run"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 106,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "bundle === 'running' &&",
+			"replacement": "true",
+			"reason": "an open suite or case already implies a running bundle and run"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 115,
+			"column": 12,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && finish[1] === active && finish[2] === 'passed');",
+			"replacement": "true",
+			"reason": "an open suite or case already implies a running bundle and run"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 122,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "bundle === 'after' &&",
+			"replacement": "true",
+			"reason": "the states required before imply each of these at the end"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 123,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "summary === null &&",
+			"replacement": "true",
+			"reason": "the states required before imply each of these at the end"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 124,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "suite === null &&",
+			"replacement": "true",
+			"reason": "the states required before imply each of these at the end"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 125,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "active === null &&",
+			"replacement": "true",
+			"reason": "the states required before imply each of these at the end"
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 126,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "opened.size === Object.keys(methods).length &&",
+			"replacement": "true",
+			"reason": "the states required before imply each of these at the end"
+		},
+		{
+			"file": "diagnostics/windows_group7_trace.cjs",
+			"line": 61,
+			"column": 40,
+			"mutator": "ConditionalExpression",
+			"source": "assert(row && !Array.isArray(row) && typeof row === 'object');",
+			"replacement": "true",
+			"reason": "every row is then checked for its exact keys, which a non-object lacks"
+		},
+		{
+			"file": "diagnostics/windows_group7_trace.cjs",
+			"line": 69,
+			"column": 51,
+			"mutator": "StringLiteral",
+			"source": "assert.equal(new Set(names).size, names.length, 'Duplicate trace field.');",
+			"replacement": "\"\"",
+			"reason": "a repeated name leaves fewer keys than names, which the line above refuses"
+		},
+		{
+			"file": "diagnostics/windows_group7_trace.cjs",
+			"line": 289,
+			"column": 51,
+			"mutator": "EqualityOperator",
+			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x100).length, 1);",
+			"replacement": "row.message !== 0x100",
+			"reason": "with exactly two edges, one of each message is the only way both counts are one"
+		},
+		{
+			"file": "diagnostics/windows_group7_trace.cjs",
+			"line": 290,
+			"column": 51,
+			"mutator": "EqualityOperator",
+			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x101).length, 1);",
+			"replacement": "row.message !== 0x101",
+			"reason": "with exactly two edges, one of each message is the only way both counts are one"
+		},
+		{
+			"file": "site-seo/cli.js",
+			"line": 54,
+			"column": 50,
+			"mutator": "StringLiteral",
+			"source": "? JSON.parse(fs.readFileSync(flags.releases, 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "site-seo/lib/browser-budget.js",
+			"line": 49,
+			"column": 22,
+			"mutator": "Regex",
+			"source": "const COMPRESSIBLE = /^(text\\/|application\\/(json|xml)|image\\/svg)/;",
+			"replacement": "/(text\\/|application\\/(json|xml)|image\\/svg)/",
+			"reason": "content types come from the server table, where no value holds these names mid-word"
+		},
+		{
+			"file": "site-seo/lib/browser-budget.js",
+			"line": 63,
+			"column": 46,
+			"mutator": "StringLiteral",
+			"source": "sitePath = sitePath.slice(base.length) || '/';",
+			"replacement": "\"\"",
+			"reason": "fileForPath strips the leading slashes, so \"\" and \"/\" both name the index"
+		},
+		{
+			"file": "site-seo/lib/browser-budget.js",
+			"line": 73,
+			"column": 84,
+			"mutator": "StringLiteral",
+			"source": "if (COMPRESSIBLE.test(type) && /gzip/.test(request.headers['accept-encoding'] ?? '')) {",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder names gzip"
+		},
+		{
+			"file": "site-seo/lib/browser-budget.js",
+			"line": 187,
+			"column": 11,
+			"mutator": "StringLiteral",
+			"source": "{ base = '', chromium, log = () => {} } = {}",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "pages are requested below their own base, which the placeholder never matches"
+		},
+		{
+			"file": "site-seo/lib/browser-budget.js",
+			"line": 219,
+			"column": 14,
+			"mutator": "ConditionalExpression",
+			"source": "else if (target !== undefined && rounded > target)",
+			"replacement": "true",
+			"reason": "no number is greater than an undefined target"
+		},
+		{
+			"file": "site-seo/lib/csp.js",
+			"line": 35,
+			"column": 54,
+			"mutator": "StringLiteral",
+			"source": "return `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;",
+			"replacement": "\"\"",
+			"reason": "Hash.update takes an empty encoding as UTF-8"
+		},
+		{
+			"file": "site-seo/lib/csp.js",
+			"line": 74,
+			"column": 34,
+			"mutator": "StringLiteral",
+			"source": "(node.attrs['http-equiv'] ?? '').toLowerCase() === 'content-security-policy'",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder matches the value searched for"
+		},
+		{
+			"file": "site-seo/lib/csp.js",
+			"line": 90,
+			"column": 46,
+			"mutator": "StringLiteral",
+			"source": "!/json|template/i.test(node.attrs.type ?? '')",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder matches the value searched for"
+		},
+		{
+			"file": "site-seo/lib/csp.js",
+			"line": 91,
+			"column": 75,
+			"mutator": "StringLiteral",
+			"source": ").map((node) => hashSource(node.children.map((child) => child.text).join('')));",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "a script holds one text node, so the separator is never written"
+		},
+		{
+			"file": "site-seo/lib/feed.js",
+			"line": 57,
+			"column": 39,
+			"mutator": "EqualityOperator",
+			"source": ".sort((a, b) => b.date - a.date || (a.tag < b.tag ? 1 : -1))",
+			"replacement": "a.tag <= b.tag",
+			"reason": "two releases never carry the same tag, so the comparison never sees equal tags"
+		},
+		{
+			"file": "site-seo/lib/gate.js",
+			"line": 62,
+			"column": 15,
+			"mutator": "MethodExpression",
+			"source": "if (!raw || raw.startsWith('data:') || raw.startsWith('#')) return;",
+			"replacement": "raw.endsWith('data:')",
+			"reason": "a data: address resolves to nothing and matches no network prefix"
+		},
+		{
+			"file": "site-seo/lib/gate.js",
+			"line": 74,
+			"column": 30,
+			"mutator": "StringLiteral",
+			"source": "const rel = (attrs.rel ?? '').toLowerCase();",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder names a relation searched for"
+		},
+		{
+			"file": "site-seo/lib/gate.js",
+			"line": 191,
+			"column": 23,
+			"mutator": "EqualityOperator",
+			"source": "for (let index = 1; index < levels.length; index++)",
+			"replacement": "index <= levels.length",
+			"reason": "the level past the end is undefined, which is never greater"
+		},
+		{
+			"file": "site-seo/lib/gate.js",
+			"line": 207,
+			"column": 47,
+			"mutator": "StringLiteral",
+			"source": "!/aspect-ratio/.test(image.attrs.style ?? '')",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder names aspect-ratio"
+		},
+		{
+			"file": "site-seo/lib/gate.js",
+			"line": 303,
+			"column": 30,
+			"mutator": "ArithmeticOperator",
+			"source": "inbound.set(target.path, inbound.get(target.path) + 1);",
+			"replacement": "inbound.get(target.path) - 1",
+			"reason": "a count that only goes down never returns to zero, like one that only goes up"
+		},
+		{
+			"file": "site-seo/lib/generate.js",
+			"line": 70,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (csp || cards.length) site = readSite(config, root, { base });",
+			"replacement": "false",
+			"reason": "a CSP tag and share cards written in between change nothing the files below are built from"
+		},
+		{
+			"file": "site-seo/lib/generate.js",
+			"line": 70,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (csp || cards.length) site = readSite(config, root, { base });",
+			"replacement": "true",
+			"reason": "a CSP tag and share cards written in between change nothing the files below are built from"
+		},
+		{
+			"file": "site-seo/lib/generate.js",
+			"line": 70,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "if (csp || cards.length) site = readSite(config, root, { base });",
+			"replacement": "csp && cards.length",
+			"reason": "a CSP tag and share cards written in between change nothing the files below are built from"
+		},
+		{
+			"file": "site-seo/lib/generate.js",
+			"line": 70,
+			"column": 57,
+			"mutator": "ObjectLiteral",
+			"source": "if (csp || cards.length) site = readSite(config, root, { base });",
+			"replacement": "{}",
+			"reason": "the second read only repeats the first one"
+		},
+		{
+			"file": "site-seo/lib/head.js",
+			"line": 128,
+			"column": 64,
+			"mutator": "Regex",
+			"source": "tags.push({ tag: 'meta', attrs: { property: property.replace(/#.*$/, ''), content } });",
+			"replacement": "/#.*/",
+			"reason": "a property name holds no line break, so the fragment always runs to its end"
+		},
+		{
+			"file": "site-seo/lib/html.js",
+			"line": 128,
+			"column": 9,
+			"mutator": "EqualityOperator",
+			"source": "while (index < length) {",
+			"replacement": "index <= length",
+			"reason": "the extra turn finds no tag and pushes an empty text, which is dropped"
+		},
+		{
+			"file": "site-seo/lib/html.js",
+			"line": 134,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (open > index) pushText(html.slice(index, open));",
+			"replacement": "true",
+			"reason": "an empty slice is dropped by pushText"
+		},
+		{
+			"file": "site-seo/lib/html.js",
+			"line": 134,
+			"column": 7,
+			"mutator": "EqualityOperator",
+			"source": "if (open > index) pushText(html.slice(index, open));",
+			"replacement": "open >= index",
+			"reason": "an empty slice is dropped by pushText"
+		},
+		{
+			"file": "site-seo/lib/html.js",
+			"line": 149,
+			"column": 8,
+			"mutator": "EqualityOperator",
+			"source": "if (at > 0) stack.length = at;",
+			"replacement": "at >= 0",
+			"reason": "the root carries no tag name a closing tag could match"
+		},
+		{
+			"file": "site-seo/lib/share-image.js",
+			"line": 50,
+			"column": 26,
+			"mutator": "ConditionalExpression",
+			"source": "kept[maxLines - 1] = `${last.length > maxChars - 1 ? last.slice(0, maxChars - 1) : last}…`;",
+			"replacement": "true",
+			"reason": "slicing a line that is short enough returns the line itself"
+		},
+		{
+			"file": "site-seo/lib/share-image.js",
+			"line": 50,
+			"column": 26,
+			"mutator": "EqualityOperator",
+			"source": "kept[maxLines - 1] = `${last.length > maxChars - 1 ? last.slice(0, maxChars - 1) : last}…`;",
+			"replacement": "last.length >= maxChars - 1",
+			"reason": "slicing a line that is short enough returns the line itself"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 78,
+			"column": 56,
+			"mutator": "StringLiteral",
+			"source": "(node) => node.tag === 'meta' && (node.attrs[key] ?? '').toLowerCase() === value",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is the value compared with"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 115,
+			"column": 55,
+			"mutator": "StringLiteral",
+			"source": "(node) => node.tag === 'link' && (node.attrs.rel ?? '').toLowerCase() === 'canonical'",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is the value compared with"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 125,
+			"column": 49,
+			"mutator": "StringLiteral",
+			"source": "node.tag === 'script' && (node.attrs.type ?? '').toLowerCase() === 'application/ld+json'",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is the value compared with"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 153,
+			"column": 23,
+			"mutator": "StringLiteral",
+			"source": "(node.attrs.rel ?? '').toLowerCase() === 'alternate' &&",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is the value compared with"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 208,
+			"column": 24,
+			"mutator": "EqualityOperator",
+			"source": "pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));",
+			"replacement": "a.path <= b.path",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 208,
+			"column": 47,
+			"mutator": "ConditionalExpression",
+			"source": "pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));",
+			"replacement": "false",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 208,
+			"column": 47,
+			"mutator": "ConditionalExpression",
+			"source": "pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));",
+			"replacement": "true",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 208,
+			"column": 47,
+			"mutator": "EqualityOperator",
+			"source": "pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));",
+			"replacement": "a.path <= b.path",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 208,
+			"column": 47,
+			"mutator": "EqualityOperator",
+			"source": "pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));",
+			"replacement": "a.path >= b.path",
+			"reason": "two pages never share a path"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 230,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (page.base) {",
+			"replacement": "true",
+			"reason": "every path starts with the empty base, and slicing it removes nothing"
+		},
+		{
+			"file": "site-seo/lib/site-pages.js",
+			"line": 234,
+			"column": 73,
+			"mutator": "Regex",
+			"source": "return { path: sitePath, fragment: decodeURIComponent(url.hash.replace(/^#/, '')) };",
+			"replacement": "/#/",
+			"reason": "a URL hash holds its only leading hash mark first"
+		},
+		{
+			"file": "site-seo/lib/sitemap.js",
+			"line": 86,
+			"column": 15,
+			"mutator": "MethodExpression",
+			"source": "if (!src || src.startsWith('data:')) continue;",
+			"replacement": "src.endsWith('data:')",
+			"reason": "resolveLink refuses a data: address as well"
+		},
+		{
+			"file": "social-preview/board.cjs",
+			"line": 84,
+			"column": 24,
+			"mutator": "StringLiteral",
+			"source": "const key = { label: '', at, row: letterRows.length, width, color: content.OTHER_KEYS };",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the bottom row is never the readable row, so its labels are never written"
+		},
+		{
+			"file": "social-preview/misfits.js",
+			"line": 204,
+			"column": 76,
+			"mutator": "ArrayDeclaration",
+			"source": "return [...compared, ...(part.startsWith('li') || part === 'h3' ? [2] : [])].some(apart)",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "a card holds no place under that name: the extra index compares NaN, which is never over the grid"
+		},
+		{
+			"file": "social-preview/published.cjs",
+			"line": 74,
+			"column": 17,
+			"mutator": "EqualityOperator",
+			"source": "if (at < 0 || readme.indexOf(marker, at + 1) >= 0)",
+			"replacement": "readme.indexOf(marker, at + 1) > 0",
+			"reason": "the search starts after the first marker, so it never answers 0"
+		},
+		{
+			"file": "social-preview/published.cjs",
+			"line": 92,
+			"column": 61,
+			"mutator": "StringLiteral",
+			"source": "{ file: README, text: withPicture(fs.readFileSync(README, 'utf8')) },",
+			"replacement": "\"\"",
+			"reason": "indexOf, slice and the template give the same text over the UTF-8 bytes"
+		}
+	]
+}

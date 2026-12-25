@@ -76,7 +76,10 @@ check('standing refuses a layout that is not among the results', () => {
 // ==============================
 
 // 20 references in no order: 9 and 10 sort as numbers, not as text.
-const REFERENCES = [10, 9, 1, 2, 3, 100, 4, 5, 6, 7, 8, 11, 12, 12, 12, 12, 13, 14, 15, 16];
+// Frozen: placing a value must not reorder them.
+const REFERENCES = Object.freeze([
+	10, 9, 1, 2, 3, 100, 4, 5, 6, 7, 8, 11, 12, 12, 12, 12, 13, 14, 15, 16
+]);
 
 check('a value beats the references on its better side, a tie counting half', () => {
 	const place = Object.fromEntries(

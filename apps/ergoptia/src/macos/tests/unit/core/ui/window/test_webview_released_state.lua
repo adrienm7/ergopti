@@ -48,6 +48,40 @@ helpers.describe("webview close owner: after the deletion", function()
 	end)
 end)
 
+helpers.describe("webview close owner: a window that deleted itself", function()
+	--- A bound window whose close is notified, with its calls counted.
+	local function closed()
+		local f = { calls = 0, view = {} }
+		local owner = CloseOwner.new({ after = function(_, work) f.deferred = work; return true end }, LOGGER)
+		local function count(self) f.calls = f.calls + 1; return self end
+		setmetatable(f.view, { __index = { delete = count,
+			deleteOnClose = function(self, state) if state == nil then return false end; return self end,
+			windowCallback = function(self, work) f.notify = work; return self end } })
+		owner.bind(f.view)
+		f.notify("closing")
+		setmetatable(f.view, nil)
+		f.view.delete, f.view.deleteOnClose = count, count
+		f.owner = owner
+		return f
+	end
+
+	helpers.it("is not called again by its deferred cleanup", function()
+		local f = closed()
+		f.deferred()
+		helpers.assert_eq(f.calls, 0)
+	end)
+
+	helpers.it("is not kept once its cleanup is settled", function()
+		local f = closed()
+		f.deferred()
+		local kept = setmetatable({ f.view }, { __mode = "v" })
+		f.view, f.notify, f.deferred = nil, nil, nil
+		collectgarbage()
+		helpers.assert_eq(kept[1], nil)
+		helpers.assert_eq(f.owner.retry_cleanup(), true)
+	end)
+end)
+
 helpers.describe("webview controller pool: after a refusal or a release", function()
 	helpers.it("gives the next window a controller of its own, not the one that was never made", function()
 		local answer = nil

@@ -940,9 +940,6 @@ function render_kc_heatmap(kc_data_arr) {
 		if (c > max_count) max_count = c;
 	});
 
-	// Also collect the full kc item from app_state for extra stats in tooltips
-	const kc_full = app_state.data.kc || {};
-
 	const kc_name_map =
 		window.keycode_layout && Object.keys(window.keycode_layout).length > 0
 			? window.keycode_layout
@@ -1476,9 +1473,6 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 		raw_pairs.forEach((p) => {
 			pairs_map[p.partner_kc] = (pairs_map[p.partner_kc] || 0) + p.count;
 		});
-
-		// Self-doubling: partner_kc === kc_str (AA, BB…)
-		const self_count = pairs_map[kc_str] || 0;
 
 		// All possible partners: finger-mates + self (for doubling)
 		const all_partner_kcs = [kc_str, ...finger_mates]; // self first, then others

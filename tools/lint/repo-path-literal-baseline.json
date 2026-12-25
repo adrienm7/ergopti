@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2174,
-		"total": 9991,
-		"slash": 8550,
-		"hop": 944,
-		"piecewise": 458,
+		"files": 2164,
+		"total": 9516,
+		"slash": 8102,
+		"hop": 919,
+		"piecewise": 456,
 		"backslash": 39
 	},
 	"files": {
@@ -17,18 +17,6 @@
 		},
 		".github/ISSUE_TEMPLATE/feature_request.yml": {
 			"slash": 2
-		},
-		".github/ci/dev_release_qualification_exceptions.json": {
-			"slash": 2
-		},
-		".github/ci/stable_release_qualification_exception.json": {
-			"slash": 12
-		},
-		".github/ci/stable_v102_macos_native_qualification_exception.json": {
-			"slash": 6
-		},
-		".github/ci/stable_v103_macos_native_qualification_exception.json": {
-			"slash": 6
 		},
 		".husky/commit-msg": {
 			"slash": 2
@@ -942,7 +930,7 @@
 			"slash": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Package.swift": {
-			"slash": 2
+			"slash": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedInstalledConfiguration.cpp": {
 			"hop": 1
@@ -1563,7 +1551,6 @@
 			"slash": 2
 		},
 		"apps/ergoptia/src/windows/tests/test_framework.ahk": {
-			"hop": 1,
 			"slash": 1
 		},
 		"apps/ergoptia/src/windows/tests/test_stubs.ahk": {
@@ -2919,10 +2906,6 @@
 		"tools/build/write_build_stamp.sh": {
 			"slash": 6
 		},
-		"tools/ci/dev-release-qualification.cjs": {
-			"hop": 5,
-			"slash": 12
-		},
 		"tools/ci/download-sites.cjs": {
 			"hop": 1,
 			"slash": 2
@@ -2947,7 +2930,7 @@
 			"hop": 1
 		},
 		"tools/ci/native_http_clock_evidence.cjs": {
-			"slash": 15
+			"slash": 13
 		},
 		"tools/ci/paths-env.cjs": {
 			"slash": 1
@@ -3717,10 +3700,10 @@
 			"slash": 11
 		},
 		"tools/diagnostics/native_logger_numeric_xctest_evidence.cjs": {
-			"slash": 13
+			"slash": 11
 		},
 		"tools/diagnostics/native_logger_regression_xctest_evidence.cjs": {
-			"slash": 14
+			"slash": 12
 		},
 		"tools/diagnostics/native_notification_constructors/run_native.py": {
 			"slash": 8
@@ -3923,8 +3906,6 @@
 			"slash": 4
 		},
 		"tools/lint/audit-translations.cjs": {
-			"hop": 1,
-			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/lint/check-commit-identity.cjs": {
@@ -3934,8 +3915,6 @@
 			"slash": 2
 		},
 		"tools/lint/fix-pinned-source-reads.cjs": {
-			"hop": 1,
-			"piecewise": 1,
 			"slash": 5
 		},
 		"tools/lint/format.cjs": {
@@ -3946,8 +3925,7 @@
 			"slash": 2
 		},
 		"tools/lint/lint-conventions.js": {
-			"hop": 1,
-			"slash": 5
+			"slash": 3
 		},
 		"tools/lint/locale-identical-to-english-allowlist.json": {
 			"slash": 1
@@ -4071,9 +4049,6 @@
 		"tools/test/browser/user-workflows-window.playwright.cjs": {
 			"hop": 1
 		},
-		"tools/test/ci-linux-qualified-run.cjs": {
-			"slash": 2
-		},
 		"tools/test/ci-pipeline.cjs": {
 			"hop": 1,
 			"slash": 5
@@ -4094,10 +4069,6 @@
 		"tools/test/find-false-greens.cjs": {
 			"hop": 1,
 			"slash": 1
-		},
-		"tools/test/fixtures/ci-scoped-full-branches.json": {
-			"hop": 10,
-			"slash": 280
 		},
 		"tools/test/fixtures/diagnostic-checks-controls.cjs": {
 			"slash": 1
@@ -4163,19 +4134,16 @@
 			"slash": 2
 		},
 		"tools/test/fixtures/native-logger-numeric-qualification.cjs": {
-			"slash": 10
+			"slash": 8
 		},
 		"tools/test/fixtures/native-logger-regression-qualification.cjs": {
-			"slash": 20
+			"slash": 16
 		},
 		"tools/test/fixtures/native-menu-census-legacy.json": {
 			"slash": 1
 		},
-		"tools/test/fixtures/native_http_clock_profile_workflow.yml": {
-			"slash": 10
-		},
 		"tools/test/fixtures/native_http_clock_workflow.yml": {
-			"slash": 7
+			"slash": 5
 		},
 		"tools/test/fixtures/perplexity-agent-client.lua": {
 			"slash": 1
@@ -4925,19 +4893,19 @@
 			"hop": 1
 		},
 		"tools/test/test-ci-full-default.cjs": {
-			"slash": 36
+			"slash": 20
 		},
 		"tools/test/test-ci-pipeline-wiring.cjs": {
 			"backslash": 2,
-			"hop": 8,
-			"slash": 124
+			"hop": 5,
+			"slash": 118
 		},
 		"tools/test/test-ci-pipeline.cjs": {
 			"slash": 10
 		},
 		"tools/test/test-ci-release-reruns.cjs": {
 			"hop": 1,
-			"slash": 68
+			"slash": 53
 		},
 		"tools/test/test-click-lock-fix.cjs": {
 			"slash": 2
@@ -5019,10 +4987,6 @@
 		},
 		"tools/test/test-desktop-navigation-vectors-shared.cjs": {
 			"hop": 1
-		},
-		"tools/test/test-dev-release-qualification.cjs": {
-			"hop": 1,
-			"slash": 19
 		},
 		"tools/test/test-dev-tool-paths.cjs": {
 			"hop": 1,
@@ -5271,7 +5235,7 @@
 		"tools/test/test-homebrew-cask.cjs": {
 			"hop": 1,
 			"piecewise": 5,
-			"slash": 69
+			"slash": 55
 		},
 		"tools/test/test-hook-scripts-exist.cjs": {
 			"hop": 1,
@@ -5611,7 +5575,7 @@
 		},
 		"tools/test/test-lint-banner-marker-safety.cjs": {
 			"hop": 1,
-			"slash": 13
+			"slash": 11
 		},
 		"tools/test/test-linux-appimage-container-path.cjs": {
 			"piecewise": 1,
@@ -5998,9 +5962,6 @@
 			"hop": 1,
 			"slash": 3
 		},
-		"tools/test/test-macos-dev-qualification-deferral.cjs": {
-			"slash": 93
-		},
 		"tools/test/test-macos-dev-source-build.cjs": {
 			"hop": 1,
 			"slash": 4
@@ -6017,9 +5978,6 @@
 		},
 		"tools/test/test-macos-journal-native-receipt.cjs": {
 			"slash": 1
-		},
-		"tools/test/test-macos-launch-qualification-lifetime.cjs": {
-			"slash": 2
 		},
 		"tools/test/test-macos-launcher-localizations.cjs": {
 			"hop": 1,
@@ -6040,8 +5998,10 @@
 			"slash": 3
 		},
 		"tools/test/test-macos-native-pac-qualification.cjs": {
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
+		},
+		"tools/test/test-macos-native-selectors.cjs": {
+			"slash": 80
 		},
 		"tools/test/test-macos-opaque-network-admission.cjs": {
 			"slash": 33
@@ -6083,7 +6043,7 @@
 			"slash": 8
 		},
 		"tools/test/test-macos-stage-roles.cjs": {
-			"hop": 10
+			"hop": 9
 		},
 		"tools/test/test-macos-swift-launcher-ci.cjs": {
 			"piecewise": 1,
@@ -6129,7 +6089,7 @@
 		},
 		"tools/test/test-managed-ollama-protocol.cjs": {
 			"hop": 2,
-			"slash": 58
+			"slash": 56
 		},
 		"tools/test/test-managed-proxy-route-contract.cjs": {
 			"hop": 1
@@ -6344,7 +6304,7 @@
 			"piecewise": 3
 		},
 		"tools/test/test-native-http-clock-evidence.cjs": {
-			"slash": 54
+			"slash": 53
 		},
 		"tools/test/test-native-menu-census-admission.cjs": {
 			"hop": 1,
@@ -6561,9 +6521,9 @@
 			"slash": 1
 		},
 		"tools/test/test-release-body-sections.cjs": {
-			"hop": 2,
+			"hop": 1,
 			"piecewise": 3,
-			"slash": 6
+			"slash": 4
 		},
 		"tools/test/test-release-install-contract.cjs": {
 			"hop": 1
@@ -6874,7 +6834,7 @@
 			"slash": 1
 		},
 		"tools/test/test-swift-xctest-evidence.cjs": {
-			"slash": 10
+			"slash": 7
 		},
 		"tools/test/test-tap-hold-defaults-lifecycle.cjs": {
 			"hop": 1
@@ -7156,7 +7116,7 @@
 		},
 		"tools/test/test-windows-native-desktop.cjs": {
 			"backslash": 1,
-			"slash": 12
+			"slash": 7
 		},
 		"tools/test/test-windows-native-hook-front.cjs": {
 			"piecewise": 1,

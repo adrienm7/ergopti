@@ -26,6 +26,11 @@ local function recording_logger()
 			logger.lines[#logger.lines + 1] = { level = level, tag = tag, text = string.format(format, ...) }
 		end
 	end
+	logger.pcall = function(tag, callback, ...)
+		local outcome = table.pack(pcall(callback, ...))
+		if not outcome[1] then logger.error(tag, "Protected call failed: %s", tostring(outcome[2])) end
+		return table.unpack(outcome, 1, outcome.n)
+	end
 	logger.callback = function(tag, label, callback, ...)
 		if type(callback) ~= "function" then
 			logger.error(tag, "Callback '%s' is not callable.", label)

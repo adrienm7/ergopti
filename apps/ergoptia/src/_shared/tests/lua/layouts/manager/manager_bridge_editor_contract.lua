@@ -207,6 +207,7 @@ local function register_files(helpers)
 				{ { saved = true, applied = true, errors = { "e" } }, { saved = true, applied = true, errors = { "e" } } },
 				{ { saved = "yes", applied = 1, errors = "e" }, { saved = false, applied = false, errors = {} } },
 				{ "refused", { saved = false, applied = false, errors = {} } },
+				{ 5, { saved = false, applied = false, errors = {} } },
 			}
 			for _, answer in ipairs(answers) do
 				World.assert_completed(helpers, world, "apply_nav", { answer[1] }, { { "navResult", answer[2] } })

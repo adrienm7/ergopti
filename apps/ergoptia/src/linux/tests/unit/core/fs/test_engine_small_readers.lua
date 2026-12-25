@@ -52,6 +52,13 @@ helpers.describe("file head (engine-file-head)", function()
 		helpers.assert_nil(FileHead.read("/nonexistent/scratch-head", 8))
 	end)
 
+	-- A folder opens like a file and then fails every read: the metrics transfer
+	-- must say it is unreadable, not that it holds something else
+	helpers.it("answers nil for what opens and cannot be read", function()
+		helpers.assert_nil(FileHead.read("/"))
+		helpers.assert_nil(FileHead.read("/", 8))
+	end)
+
 	helpers.it("closes the file it opened", function()
 		with_file("x", function(path)
 			collectgarbage()

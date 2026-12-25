@@ -15,7 +15,8 @@
 ; for their rows, the registered hotstrings, an expansion the next Backspace would
 ; undo, the time of the last key, the application in front, the one the metrics
 ; time and the counts they have not written, the log's level and the lines it holds
-; back.
+; back, the pollers of finished child processes, a warm-up to ask again, the open latency frames, the
+; hotstring categories a menu build added and the owners of the keyboard output.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -27,6 +28,8 @@ ProcessResidueHeld() {
 	global SCRIPT_SHORTCUT_SLOTS, KEYBOARD_SHORTCUT_DEFAULTS, _ConfigTransitionRetainedBarrier
 	global _SR_TreeOwnedTasks
 	static MIN_CATALOGUE := 1000
+	; The end of a command line names its script, which tells whose child it is.
+	static COMMAND_TAIL := 160
 	Held := Map()
 	for Key, _ in _ConfigWriteLeaseState().owners
 		Held["configuration writer of " . Key] := true
@@ -43,7 +46,8 @@ ProcessResidueHeld() {
 	for Id, Handle in _TIMER_ADAPTER_REGISTRY
 		Held["timer " . Id . ", " . Handle["Kind"] . " " . Abs(Handle["Interval"]) . " ms"] := true
 	for Id, State in _SR_TreeOwnedTasks
-		Held["child process " . Id . ", " . State.Get("PhaseProgram", "")] := true
+		Held["child process " . Id . ", " . State.Get("PhaseProgram", "") . " "
+			. SubStr(State.Get("Command", ""), -COMMAND_TAIL)] := true
 	if _LLM_Remote_Async.Count
 		Held["AI request in flight"] := true
 	if SFD_FIELD_CACHE.Get("focus_tracking_active", false) || SFD_FIELD_CACHE.Get("focus_hook", 0)
@@ -65,7 +69,8 @@ ProcessStatePutBack() {
 	global HSE_Undoable, _PrefixIdleForgotten, _PrefixLastKeyTick
 	global _TomlReadFailures, _TomlUnreadableFiles, _ConfigBootReadFailed, LayerEnabled, _TH_OwnedModifiers
 	global _MenuDeferredChildren
-	global LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
+	global LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT, _SR_TreePollRunning, _SR_PollRunning
+	global _LLM_Ollama_WarmupRetryFn
 	static MinLevel := LOGGER_MIN_LEVEL
 	; A file whose read once failed refuses every write until a restart. Each test
 	; stands for one: a refusal left on the suite's own config.toml failed forty
@@ -98,4 +103,49 @@ ProcessStatePutBack() {
 	; Counts no ledger has taken yet: the next reader wrote them into its own database.
 	KLW_ResetBatch()
 	KLW.ctx := Map()
+	; A warm-up asked again seconds later sends its request from another test, whose
+	; own children it then joins.
+	if IsSet(_LLM_Ollama_WarmupRetryFn) && _LLM_Ollama_WarmupRetryFn
+		LLM_OllamaCancelWarmupRetry(true)
+	; A poller with nobody left to watch stops itself at its next tick: that tick fell
+	; in a later test, which read the stop as one of its own timers.
+	if _SR_TreePollRunning
+		_SR_TreePoll()
+	if _SR_PollRunning
+		_SR_Poll()
+	; A frame a test left open holds back the slow line of every later segment.
+	_HotPathResetForTest()
+	_ProcessResidueCategoriesPutBack()
+	_ProcessResidueOutputOwnersPutBack()
+}
+
+; A keyboard owner left "started" on a test's port refuses the hide of every later
+; tooltip, and an expansion left pending takes the keys of the next test.
+_ProcessResidueOutputOwnersPutBack() {
+	global
+	static NAMES := ["_LLM_NavEventOwnerStarted", "_LLM_NavEventOwnerQuarantined", "_LLM_NavEventOwnerStarting",
+		"_LLM_NavEventOwnerStartRollbackPending", "_LLM_NavEventOwnerStopping", "_LLM_NavEventOwnerStopPending",
+		"_LLM_NavEventOwnerPendingStopRecovery", "_LLM_NavEventOwnerLifecycleQuiesced", "_LLM_NavEventOwnerPort",
+		"_HSE_TerminalOwner", "_HSE_TerminalReplayPending", "_HSE_TerminalReplaying", "_PrefixWatcherSuppressed"]
+	static AtStart := Map()
+	local Name
+	for Name in NAMES {
+		if AtStart.Has(Name)
+			%Name% := AtStart[Name]
+		else
+			AtStart[Name] := %Name%
+	}
+}
+
+; The menu build adds the categories of the languages to these tables, in place.
+_ProcessResidueCategoriesPutBack() {
+	global _FLAT_HOTSTRING_V1_CATS, _V1CatToV2CatMap, _LegacyTopCategoryMap
+	static Flat := _FLAT_HOTSTRING_V1_CATS.Clone(), Groups := _V1CatToV2CatMap.Clone()
+	static Paths := _LegacyTopCategoryMap.Clone()
+	if _FLAT_HOTSTRING_V1_CATS.Length != Flat.Length
+		_FLAT_HOTSTRING_V1_CATS := Flat.Clone()
+	if _V1CatToV2CatMap.Count != Groups.Count
+		_V1CatToV2CatMap := Groups.Clone()
+	if _LegacyTopCategoryMap.Count != Paths.Count
+		_LegacyTopCategoryMap := Paths.Clone()
 }

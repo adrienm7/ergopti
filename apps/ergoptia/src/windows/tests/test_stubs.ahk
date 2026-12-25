@@ -58,8 +58,7 @@ ResetHotstringRecorders() {
     _Stub_RecordedSends := []
     _Stub_LastChars := []
     ; HSE_LastMatch may hold a stale match from a prior test (e.g. the v2 engine
-    ; test suite), causing _HotstringDispatch to abort via the "yield to longer
-    ; trigger" guard. Clear it here so every callback invocation starts clean.
+    ; test suite). Clear it here so every test starts clean.
     HSE_LastMatch := ""
 }
 
@@ -405,7 +404,7 @@ global ActivitySimulation := false
 ; that are NOT defined in any included infra/ file. The list below covers the
 ; functions that production infra/ files reference but live in modules/
 ; (which run_all.ahk deliberately does not #Include).
-; Production helpers like SendNewResult / CreateHotstring / ReloadPersonalSection
+; Production helpers like SendNewResult / CreateHotstring / ReloadPersonalHotstrings
 ; are exercised through their real implementations; their downstream effects
 ; (notably UpdateLastSentCharacter calls and recorded LastSentCharacters
 ; updates) are the observable surface we assert against.
@@ -532,9 +531,8 @@ GetCapsLockCondition() {
 ; =========================================
 
 ; Recorder consumed by ``_HotstringRegistrar`` once installed. Stores the
-; trigger spec (``:flags:abbrev``) and the callback so individual tests can
-; both count registrations and invoke the callback directly to drive
-; HotstringHandler with controlled inputs.
+; trigger spec (``:flags:abbrev``) so individual tests can count and read the
+; registrations. An entry that types by itself also gives its callback.
 _HOOK_RecordHotstring(TriggerSpec, Callback) {
     global _Stub_HotstringRegistrations
     _Stub_HotstringRegistrations.Push({ spec: TriggerSpec, callback: Callback })
@@ -550,7 +548,7 @@ _HOOK_RecordSend(FnName, Args*) {
 }
 
 ; Wire both hooks into the production globals so subsequent CreateHotstring /
-; HotstringHandler / Send* calls record instead of touching the OS.
+; Send* calls record instead of touching the OS.
 InstallHotstringHooks() {
     global _HotstringRegistrar, _SendHook
     _HotstringRegistrar := _HOOK_RecordHotstring
@@ -564,7 +562,7 @@ UninstallHotstringHooks() {
 }
 
 ; ── Active-app cache simulators — bypass WinGet* calls so the
-; ── Notepad / Office branches of HotstringHandler can be exercised in tests.
+; ── Notepad / Office branches of the dispatcher can be exercised in tests.
 ;
 ; These write to the REAL KLHook class (metrics/engine/capture/hook.ahk is
 ; included by the runner so the typing-row privacy test can drive its callbacks).
@@ -902,6 +900,17 @@ KL_LogHotstringSuggested(trigger, replacement, h_type := "unknown", app_name := 
         h_type: h_type, app_name: app_name })
 }
 
+; The journal's guarded row, as the driver has it: written while Guard holds,
+; then marked in the same step. The journal itself installs keyboard hooks when it
+; loads, so the suite only has its recorders.
+KL_LogHotstringSuggestedGuarded(trigger, replacement, h_type, PublishGuard, PublishCommit, app_name := "") {
+    if !PublishGuard.Call()
+        return false
+    KL_LogHotstringSuggested(trigger, replacement, h_type, app_name)
+    PublishCommit.Call()
+    return true
+}
+
 KL_LogHotstringDismissed(trigger, replacement, h_type := "unknown", app_name := "") {
     global _Stub_HotstringDismissedCalls
     _Stub_HotstringDismissedCalls.Push({ trigger: trigger, replacement: replacement,
@@ -1160,3 +1169,7 @@ _LLM_TestPrivacyExit(Saved) {
  _LLM_Bridge_Buffer := Saved.Buffer, _LLM_Bridge_ContentGeneration := Saved.Content
  _LLM_Bridge_AgentBuffer := Saved.AgentBuffer, _LLM_Bridge_AgentFeeding := Saved.Feeding
 }
+
+; The text selected in the focused field: none in the suite. Its owner installs the
+; layout's hotkeys when it loads, so the suite does not hold it.
+GetUIASelection() => ""

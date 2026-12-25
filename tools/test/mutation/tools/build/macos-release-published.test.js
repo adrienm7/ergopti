@@ -162,3 +162,7 @@ test('downloaded bytes differing in size or digest are refused', (t) => {
 	for (const options of [{ payload: 'DATA' }, { size: 5 }])
 		refuses(gh(t, options).download, 'Published archive bytes differ from their receipt.');
 });
+
+test('an empty tag names no release, even one that carries it', () => {
+	assert.throws(() => select(release([asset('App.app.zip')], { tagName: '' }), ''));
+});
