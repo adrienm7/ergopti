@@ -14,5 +14,34 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/core/process/engine/system_commands.lua",
+			"source": "if covers and #point > best then best, read_only = #point, flag end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two mount points of one length that both cover a path are the same prefix of it, hence one key of the table: a tie never happens."
+		},
+		{
+			"file": "{ergoptia.linux}/core/process/engine/system_commands.lua",
+			"source": "while bit <= mask do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The bit equals the mask only for a single-bit mask; the two masks asked, 0o022 and 0o111, hold several bits, so the loop ends at the same bit."
+		},
+		{
+			"file": "{ergoptia.shared}/core/process/engine/spawn_args.lua",
+			"source": "if args[index]:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL is no pattern character: LuaJIT and Lua 5.4, the two interpreters of the drivers, find it alike as a pattern and as plain text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/process/engine/spawn_args.lua",
+			"source": "if executable:find(\"\\0\", 1, true) then return \"executable must not contain NUL\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL is no pattern character: LuaJIT and Lua 5.4, the two interpreters of the drivers, find it alike as a pattern and as plain text."
+		}
+	]
 }
