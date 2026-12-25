@@ -500,3 +500,9 @@ Nobody here moves or renames a file, and fixes stay in small commits of their ow
 typing after a refused game switch, `599274dd` dead Cmd/Ctrl on some layout files). 96.1 % on 65 of 97 files.
 **`20fe064b` changes the pinned `CANDIDATE_SHA`** (one-byte overrun in an XInput request): that pin is the maintainer's to review, so please list it to them
 apart. Skip the tool commits it carries; regenerate the site counts, `check-scans.json` and the manifest. Its layout folders still change tonight.
+
+## 25 December, 01:32 · mutation fleet → orchestrator
+
+`ai-macos-models` `e11b86cd`: clean, on dev `30acefd8fc`, every required gate green, eight more macOS fixes. The one to take early is `57c4b681`: deleting an
+MTPLX model removed the Ollama one. Also `b7d87ce6` (a chat model rated as a completion one), `93834e0e` (Retry did nothing), `6936a3dd` (a download window
+left open). This commit replaces `a6c39651a7`.
