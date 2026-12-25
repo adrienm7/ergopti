@@ -309,7 +309,9 @@ helpers.describe("curl identity bounds: the ledger", function()
 		helpers.assert_eq(owner:observe_planned("/bin/curl"), expected(5))
 		helpers.assert_eq(answers, { {}, false })
 	end)
+end)
 
+helpers.describe("curl identity bounds: a cancel and a foreign file", function()
 	helpers.it("(identity-bounds) a cancel during a read withholds the bytes and closes the file", function()
 		local owner
 		local native, state = scripted({ hook = function(name, _, fd) if name == "fs_read" and fd == 101 then owner:cancel() end end })
@@ -345,7 +347,9 @@ helpers.describe("curl identity bounds: the ledger", function()
 		helpers.assert_nil(Exact.new(native):read_regular("/bin/curl", 5))
 		for _, call in ipairs(state.reads) do helpers.assert_true(call[1] ~= 101, "only its kernel record is read") end
 	end)
+end)
 
+helpers.describe("curl identity bounds: the listeners", function()
 	helpers.it("(identity-bounds) tells each listener once, whatever another raises", function()
 		local reports, order = 0, {}
 		local owner = Exact.new((scripted()), function(text)
