@@ -357,6 +357,230 @@
 			"original": "\"local API entry is not supported\"",
 			"replacement": "\"\"",
 			"reason": "the same validation succeeded on this entry just above, so it cannot fail here"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
+			"replacement": "false",
+			"reason": "NativeParent.begin refuses any renderer that is not a table, so the menu is nil with or without this line"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "NativeParent.begin refuses any renderer that is not a table, so the menu is nil with or without this line"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "ManifestMenu = nil",
+			"replacement": "do end",
+			"reason": "NativeParent.begin refuses any renderer that is not a table, so the menu is nil with or without this line"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not ports_current() then return false end",
+			"original": "not ports_current()",
+			"replacement": "false",
+			"reason": "the final return repeats ports_current(), so the early return only spares one read of the configuration path"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not current() then return refused(page_current) end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "the next guard calls current() again and refuses through the same refused(page_current)"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(config) ~= \"function\" then return nil end",
+			"original": "type(config) ~= \"function\"",
+			"replacement": "false",
+			"reason": "a config that is no function fails the pcall, and a callable table is refused again by commit_choice's own type test"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not okay or type(path) ~= \"string\" or Paths.config ~= config then return nil end",
+			"original": "not okay or type(path) ~= \"string\" or Paths.config ~= config",
+			"replacement": "false",
+			"reason": "every origin this returns nil for is refused again by commit_choice (root type, root ~= origin.path, origin.config ~= config)"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not okay or type(path) ~= \"string\" or Paths.config ~= config then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "every origin this returns nil for is refused again by commit_choice (root type, root ~= origin.path, origin.config ~= config)"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not module_name then return false end",
+			"original": "not module_name",
+			"replacement": "false",
+			"reason": "every caller passes one of the four prefixes of the table, so module_name is never nil"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not module_name then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every caller passes one of the four prefixes of the table, so module_name is never nil"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not root_ok or type(root) ~= \"string\" or root ~= origin.path or not read_ok or type(values) ~= \"table\" or type(observed) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "origin.path is always a string (choice_origin), so root ~= origin.path already refuses a failed or non-string read"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local snapshot = {owner = TriggerSettings, generation = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a snapshot that keeps this initial generation also stays blocked, which refuses whatever the generation says"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "paused = true, blocked = true}",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the snapshot is only refused on failure: blocked is set again by the failure branch and paused is never compared"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "snapshot.blocked = true",
+			"original": "snapshot.blocked = true",
+			"replacement": "do end",
+			"reason": "blocked starts true and the failing statement runs before the assignment that would clear it"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "rows = ManifestMenu.build(\"llm_trigger_menu\", \"LLM\", nil, nil, trigger_ctx, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local count = ProfileSettings.get(require(\"settings.engine.keys\").LEAF.NUM_PREDICTIONS) or 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "NUM_PREDICTIONS has a declared default, so ProfileSettings.get never returns nil"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
+			"original": "type(profile_id) ~= \"string\" or profile_id == \"\"",
+			"replacement": "false",
+			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if create and not create_ready() then return false end",
+			"original": "create and not create_ready()",
+			"replacement": "false",
+			"reason": "the second create_ready() guard a few lines below refuses the same click; only a read of an unused profile id comes between"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "snapshot.generation = generation",
+			"original": "snapshot.generation = generation",
+			"replacement": "do end",
+			"reason": "the line above blocks the snapshot whenever the two generations differ, which refuses whatever it holds"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local display_rows = ManifestMenu.build(\"llm_display_menu\", \"LLM\", nil, nil, display_ctx, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local rows = ManifestMenu.build(\"llm_navigation_rows\", \"LLM navigation\", nil, nil, ctx, navigation_providers)",
+			"original": "\"LLM navigation\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "for key, value in pairs(ctx) do runtime_ctx[key] = value end",
+			"original": "runtime_ctx[key] = value",
+			"replacement": "do end",
+			"reason": "the runtime rows are commands and a separator only, and both fields the build reads from them are replaced below"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local rows = ManifestMenu.build(\"llm_ollama_runtime_rows\", \"LLM Ollama\", nil, nil, runtime_ctx, nil)",
+			"original": "\"LLM Ollama\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local generation_rows = ManifestMenu.build(\"llm_generation_menu\", \"LLM\", nil, nil, generation_ctx, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local reset_rows = ManifestMenu.build(\"llm_generation_reset_navigation\", \"LLM\", nil, nil, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "for key, value in pairs(ctx.commands or {}) do llm_ctx.commands[key] = value end",
+			"original": "llm_ctx.commands[key] = value",
+			"replacement": "do end",
+			"reason": "every command row of llm_menu is assigned below, so none of the copied commands is ever read"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if llm.toggle then llm.toggle(ctx.on_menu_changed) end",
+			"original": "llm.toggle",
+			"replacement": "true",
+			"reason": "toggle_ready() just returned true, which it only does when llm.toggle is a function"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "for key, value in pairs(ctx.state_getters or {}) do llm_ctx.state_getters[key] = value end",
+			"original": "llm_ctx.state_getters[key] = value",
+			"replacement": "do end",
+			"reason": "every getter a row of llm_menu names is assigned below, so none of the copied getters is ever read"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "and ManifestMenu.build(\"llm_menu\", \"LLM\", nil, group_builders, llm_ctx, providers)",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
 		}
 	]
 }
