@@ -4937,9 +4937,6 @@
 		"tools/lint/config-key-literal-baseline.json": {
 			"app": 1
 		},
-		"tools/lint/fix-pinned-source-reads.cjs": {
-			"app": 1
-		},
 		"tools/lint/hex-literal-baseline.json": {
 			"app": 15
 		},

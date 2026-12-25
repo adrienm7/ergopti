@@ -3932,8 +3932,6 @@
 			"slash": 2
 		},
 		"tools/lint/fix-pinned-source-reads.cjs": {
-			"hop": 1,
-			"piecewise": 1,
 			"slash": 5
 		},
 		"tools/lint/format.cjs": {

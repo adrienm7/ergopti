@@ -1610,6 +1610,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-gui-title-rules.cjs"],
 			"repro": "npm run test:gui-title-rules"
+		},
+		{
+			"id": "pinned-read-fixer",
+			"ordinal": 1098,
+			"name": "what the pinned source-read fixer rewrites, refuses and prints on a planted driver",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-pinned-read-fixer.cjs"],
+			"repro": "npm run test:pinned-read-fixer"
 		}
 	]
 }

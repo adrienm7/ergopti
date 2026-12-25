@@ -31,6 +31,8 @@
  *    a population it could not see.
  * 5. Default scope is staged files, so the pre-commit hook can block a NEW pinned
  *    read without churning the tolerated legacy ones.
+ * 6. A run that cannot read what it judges fails: a Git error, or a test tree
+ *    without a test, is never « no pinned read ».
  *
  * USAGE:
  *   node tools/lint/fix-pinned-source-reads.cjs            # staged files, report
@@ -40,14 +42,11 @@
  * ==============================================================================
  */
 
-const fs = require('fs');
-const path = require('path');
-const { execSync } = require('child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { SOURCE_PATH_LITERAL, collectLuaTests } = require('./pinned-source-read.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
-const MACOS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
-const TESTS_DIR = path.join(MACOS, 'tests');
 
 // The quoted path, as a capturing group. SOURCE_PATH_LITERAL includes its own
 // quotes, so the capture keeps them and the caller trims.
@@ -87,25 +86,20 @@ const SHAPES = [
 	{ name: 'inline-open', re: SHAPE_B, indent: 1, quoted: 3, srcVar: 4 }
 ];
 
-/** Production sources, cached — every selector is checked against this set. */
-let productionCache = null;
-function productionSources() {
-	if (!productionCache) {
-		const acc = [];
-		(function walk(dir) {
-			if (!fs.existsSync(dir)) return;
-			for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-				const full = path.join(dir, e.name);
-				if (e.isDirectory()) {
-					if (e.name === 'tests') continue;
-					walk(full);
-				} else if (e.name.endsWith('.lua')) acc.push(full);
-			}
-		})(MACOS);
-		productionCache = acc.map((f) => ({ file: f, body: fs.readFileSync(f, 'utf8') }));
-	}
-	return productionCache;
+/** The production modules of the driver: every Lua file outside its tests. */
+function productionSources(folder) {
+	return fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+		const full = path.join(folder, entry.name);
+		if (entry.isDirectory()) return entry.name === 'tests' ? [] : productionSources(full);
+		return entry.name.endsWith('.lua') ? [{ file: full, body: fs.readFileSync(full, 'utf8') }] : [];
+	});
 }
+
+/** A driver-relative module path without its quotes and leading dots. */
+const moduleOf = (literal) => literal.slice(1, -1).replace(/^[.\\/]+/, '');
+
+/** The file a driver-relative module path names. */
+const fileOf = (driver, module) => path.join(driver.folder, ...module.split('/'));
 
 /**
  * Builds the ordered selector candidates for one module.
@@ -156,13 +150,13 @@ function selectorCandidates(body) {
  * Uniqueness is the whole safety argument: read_driver_source concatenates every
  * file containing the symbol, so a selector matching two files changes what the
  * calling test is actually asserting about.
+ * @param {{folder: string, sources: {file: string, body: string}[]}} driver - The driver.
  * @param {string} relTarget - Driver-relative path of the module, e.g. "core/logger/engine/logger.lua".
  * @returns {string|null} A proven-unique selector, or null when none exists.
  */
-function uniqueSelectorFor(relTarget) {
-	const sources = productionSources();
-	const abs = path.join(MACOS, relTarget.split('/').join(path.sep));
-	const entry = sources.find((s) => s.file === abs);
+function uniqueSelectorFor(driver, relTarget) {
+	const { sources } = driver;
+	const entry = sources.find((s) => s.file === fileOf(driver, relTarget));
 	if (!entry) return null;
 
 	for (const c of selectorCandidates(entry.body)) {
@@ -183,11 +177,12 @@ function uniqueSelectorFor(relTarget) {
  * Refuses the whole helper unless EVERY call site passes a resolvable literal
  * with a proven-unique selector: a helper taking a selector at some call sites
  * and a path at others is worse than one that never changed.
+ * @param {object} driver - The driver the sources are read from.
  * @param {string} src - Test file contents.
  * @param {string[]} blocked - Accumulator for refusals.
  * @returns {{src: string, converted: number}} Rewritten source and pin count.
  */
-function convertHelpers(src, blocked) {
+function convertHelpers(driver, src, blocked) {
 	let converted = 0;
 	// Helpers converted so far in this file. A second-level wrapper —
 	// assert_gc_pinned(rel) forwarding to read_source(rel) — reads no file itself,
@@ -209,31 +204,24 @@ function convertHelpers(src, blocked) {
 	)) {
 		convertedNames.add(m[1]);
 	}
-	for (let pass = 0; pass < 4; pass++) {
-		const before = converted;
-		converted += convertHelperPass(
-			() => src,
-			(s) => {
-				src = s;
-			},
-			convertedNames,
-			blocked
-		);
-		if (converted === before) break;
+	// A wrapper becomes convertible one pass after its callee.
+	for (;;) {
+		const pass = convertHelperPass(driver, src, convertedNames, blocked);
+		if (pass.converted === 0) return { src, converted };
+		src = pass.src;
+		converted += pass.converted;
 	}
-	return { src, converted };
 }
 
 /**
  * One fixpoint pass of the helper conversion.
- * @param {() => string} get - Reads the current source.
- * @param {(s: string) => void} set - Writes the rewritten source.
+ * @param {object} driver - The driver the sources are read from.
+ * @param {string} src - The current source.
  * @param {Set<string>} convertedNames - Helpers already taking a selector.
  * @param {string[]} blocked - Accumulator for refusals.
- * @returns {number} Pins converted in this pass.
+ * @returns {{src: string, converted: number}} The source and the pins converted in this pass.
  */
-function convertHelperPass(get, set, convertedNames, blocked) {
-	let src = get();
+function convertHelperPass(driver, src, convertedNames, blocked) {
 	let converted = 0;
 	// The path is always the FIRST parameter; later ones (a marker to look for, a
 	// baseline) ride along untouched. Restricting this to single-parameter
@@ -277,31 +265,20 @@ function convertHelperPass(get, set, convertedNames, blocked) {
 		// A helper whose every call names a file outside the driver (a shared JSON
 		// corpus read from SHARED .. path) is not a source reader: there is no
 		// driver source to select, so it is neither converted nor refused.
-		const driverFile = (c) =>
-			fs.existsSync(
-				path.join(
-					MACOS,
-					c[1]
-						.slice(1, -1)
-						.replace(/^[.\\/]+/, '')
-						.split('/')
-						.join(path.sep)
-				)
-			);
+		const driverFile = (c) => fs.existsSync(fileOf(driver, moduleOf(c[1])));
 		if (!calls.some(driverFile)) continue;
 		const selectors = new Map();
 		let refused = null;
 		for (const c of calls) {
 			const literal = c[1];
 			if (selectors.has(literal)) continue;
-			const rel = literal.slice(1, -1).replace(/^[.\\/]+/, '');
-			if (!fs.existsSync(path.join(MACOS, rel.split('/').join(path.sep)))) {
+			if (!driverFile(c)) {
 				refused = `${name}(${literal}) [not a driver source file]`;
 				break;
 			}
-			const selector = uniqueSelectorFor(rel);
+			const selector = uniqueSelectorFor(driver, moduleOf(literal));
 			if (!selector) {
-				refused = `${rel} [no declaration or constant unique to it]`;
+				refused = `${moduleOf(literal)} [no declaration or constant unique to it]`;
 				break;
 			}
 			selectors.set(literal, selector);
@@ -345,17 +322,17 @@ function convertHelperPass(get, set, convertedNames, blocked) {
 		convertedNames.add(name);
 		converted += calls.length;
 	}
-	set(src);
-	return converted;
+	return { src, converted };
 }
 
 /**
  * Rewrites every convertible pinned read in one test file.
+ * @param {object} driver - The driver the sources are read from.
  * @param {string} file - Absolute path to the test file.
  * @param {boolean} apply - Whether to write the result back.
  * @returns {{converted: number, blocked: string[]}} Conversion outcome.
  */
-function convertFile(file, apply) {
+function convertFile(driver, file, apply) {
 	let src = fs.readFileSync(file, 'utf8');
 	const blocked = [];
 	let converted = 0;
@@ -365,16 +342,13 @@ function convertFile(file, apply) {
 		// happen on a SCRATCH copy only. Doing it on `src` wrote the sentinel to
 		// disk for any file holding both a convertible and a refused read.
 		let scan = src;
-		for (;;) {
-			const m = scan.match(shape.re);
-			if (!m) break;
-
+		for (let m = scan.match(shape.re); m; m = scan.match(shape.re)) {
 			const indent = m[shape.indent];
-			const relTarget = m[shape.quoted].slice(1, -1).replace(/^[.\\/]+/, '');
+			const relTarget = moduleOf(m[shape.quoted]);
 			const srcVar = m[shape.srcVar];
 			const skip = `${indent}local __PINNED_UNRESOLVED__ = true\n`;
 
-			const selector = uniqueSelectorFor(relTarget);
+			const selector = uniqueSelectorFor(driver, relTarget);
 			if (!selector) {
 				blocked.push(`${relTarget} [no declaration or constant unique to it]`);
 				scan = scan.replace(shape.re, skip);
@@ -396,7 +370,7 @@ function convertFile(file, apply) {
 		}
 	}
 
-	const viaHelper = convertHelpers(src, blocked);
+	const viaHelper = convertHelpers(driver, src, blocked);
 	src = viaHelper.src;
 	converted += viaHelper.converted;
 
@@ -406,70 +380,93 @@ function convertFile(file, apply) {
 
 // ---------- entry point ----------
 
-const argv = process.argv.slice(2);
-const apply = argv.includes('--fix');
-const all = argv.includes('--all');
-
-let targets;
-if (all) {
-	targets = collectLuaTests(TESTS_DIR, []);
-} else {
-	let staged = '';
-	try {
-		staged = execSync('git diff --cached --name-only --diff-filter=ACM', {
-			cwd: ROOT,
-			encoding: 'utf8'
-		});
-	} catch {
-		staged = '';
+/**
+ * The test files a run judges: every one, or the staged ones.
+ * @param {string} root - The checkout.
+ * @param {string} folder - The macOS driver.
+ * @param {boolean} all - Whether the whole test tree is surveyed.
+ * @returns {string[]} Absolute paths.
+ * @throws {Error} When Git fails, or the whole tree holds no test.
+ */
+function testFiles(root, folder, all) {
+	const tests = path.join(folder, 'tests');
+	if (all) {
+		const found = collectLuaTests(tests, []);
+		if (found.length === 0) throw new Error(`no test_*.lua under ${tests}; the path is stale.`);
+		return found;
 	}
-	targets = staged
-		.split('\n')
-		.map((l) => l.trim())
-		.filter((l) => l.endsWith('.lua') && l.includes('macos/tests/'))
-		.map((l) => path.join(ROOT, l.split('/').join(path.sep)))
-		.filter((f) => fs.existsSync(f));
+	const staged = execFileSync(
+		'git',
+		['diff', '--cached', '--name-only', '-z', '--diff-filter=ACM', '--', tests],
+		{ cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+	);
+	return staged
+		.split('\0')
+		.filter((file) => file.endsWith('.lua'))
+		.map((file) => path.join(root, file))
+		.filter((file) => fs.existsSync(file));
 }
 
-let totalConverted = 0;
-const offenders = [];
-for (const file of targets) {
-	const rel = path.relative(ROOT, file).replace(/\\/g, '/');
-	const { converted, blocked } = convertFile(file, apply);
-	if (converted > 0) {
-		totalConverted += converted;
-		console.log(`${apply ? 'fixed' : 'convertible'}: ${rel} (${converted} read(s))`);
+/**
+ * Runs the fixer as a command.
+ * @param {string[]} [argv] - The command line; `--fix` and `--all` are read.
+ * @param {string} [root] - The checkout.
+ * @returns {number} The exit status.
+ */
+function main(argv = process.argv, root = REPO_ROOT) {
+	const apply = argv.includes('--fix');
+	const all = argv.includes('--all');
+	const folder = path.join(root, rel('ergoptia.macos'));
+	const targets = testFiles(root, folder, all);
+	const driver = { folder, sources: targets.length ? productionSources(folder) : [] };
+
+	let totalConverted = 0;
+	const offenders = [];
+	for (const file of targets) {
+		const name = path.relative(root, file).replace(/\\/g, '/');
+		const { converted, blocked } = convertFile(driver, file, apply);
+		if (converted > 0) {
+			totalConverted += converted;
+			console.log(`${apply ? 'fixed' : 'convertible'}: ${name} (${converted} read(s))`);
+		}
+		for (const b of blocked) offenders.push(`${name} -> ${b}`);
 	}
-	for (const b of blocked) offenders.push(`${rel} -> ${b}`);
+
+	// --all is a survey of the tolerated legacy population, so it reports without
+	// failing. Staged mode is the gate: a NEW pinned read must not land.
+	if (all) {
+		console.log(
+			`\nsurvey: ${totalConverted} ${apply ? 'converted' : 'auto-convertible'}, ${offenders.length} need a human`
+		);
+		for (const o of offenders) console.log('  ' + o);
+		return 0;
+	}
+
+	if (offenders.length > 0) {
+		console.error('\x1b[31m[BLOCKED] Staged test(s) read driver source by a pinned path:\x1b[0m');
+		for (const o of offenders) console.error('  ' + o);
+		console.error(
+			'\n  These could not be converted automatically. Where the note says the module\n' +
+				'  has no unique declaration, read_driver_source would return several files\n' +
+				'  concatenated — and if the test compares positions inside the source, that\n' +
+				'  silently changes what it asserts. Make the assertion order-independent\n' +
+				'  first, then use helpers.read_driver_source(symbol).'
+		);
+		return 1;
+	}
+
+	if (totalConverted === 0) {
+		console.log('\x1b[32m[OK] No pinned source reads in staged tests.\x1b[0m');
+	} else if (!apply) {
+		console.error(
+			`\x1b[31m[ERROR] ${totalConverted} pinned source read(s) in staged tests.\x1b[0m`
+		);
+		console.error('  Run `npm run fix:pinned-reads` to convert them automatically.');
+		return 1;
+	}
+	return 0;
 }
 
-// --all is a survey of the tolerated legacy population, so it reports without
-// failing. Staged mode is the gate: a NEW pinned read must not land.
-if (all) {
-	console.log(
-		`\nsurvey: ${totalConverted} ${apply ? 'converted' : 'auto-convertible'}, ${offenders.length} need a human`
-	);
-	for (const o of offenders) console.log('  ' + o);
-	process.exit(0);
-}
+if (require.main === module) process.exitCode = main();
 
-if (offenders.length > 0) {
-	console.error('\x1b[31m[BLOCKED] Staged test(s) read driver source by a pinned path:\x1b[0m');
-	for (const o of offenders) console.error('  ' + o);
-	console.error(
-		'\n  These could not be converted automatically. Where the note says the module\n' +
-			'  has no unique declaration, read_driver_source would return several files\n' +
-			'  concatenated — and if the test compares positions inside the source, that\n' +
-			'  silently changes what it asserts. Make the assertion order-independent\n' +
-			'  first, then use helpers.read_driver_source(symbol).'
-	);
-	process.exit(1);
-}
-
-if (totalConverted === 0) {
-	console.log('\x1b[32m[OK] No pinned source reads in staged tests.\x1b[0m');
-} else if (!apply) {
-	console.error(`\x1b[31m[ERROR] ${totalConverted} pinned source read(s) in staged tests.\x1b[0m`);
-	console.error('  Run `npm run fix:pinned-reads` to convert them automatically.');
-	process.exit(1);
-}
+module.exports = { main, selectorCandidates };
