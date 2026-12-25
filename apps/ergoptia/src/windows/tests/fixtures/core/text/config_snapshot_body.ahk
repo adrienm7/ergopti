@@ -99,8 +99,9 @@ for Name, Work in Map("read", ConfigTomlReadSnapshot, "parse", ParseConfigTomlFi
 	for Answer in [0, 1, 2, "1", 3]
 		Tell(Name . " without admission, " . Type(Answer) . " " . Answer, Work, Map("admit1", 0, "consume_read_failure1", Answer))
 	Tell(Name . " raising", Work, Map("read1", Error("disk"))), Tell(Name . " raising as it goes", Work, Map("read1", Error("disk"), "exists2", "")), Tell(Name . " a file changed", Work, Map("still1", 0)), Tell(Name . " what cannot be read", Work, Map("read1", "a = 1`na = 2"))
-	Tell(Name . " after a failure", (File) => (_TomlReadFailures[File] := true, _TomlUnreadableFiles[File] := true, Work(File)))
+	Tell(Name . " after a failure", AfterFailure.Bind(Work))
 }
+AfterFailure(Work, File) => (_TomlReadFailures[File] := true, _TomlUnreadableFiles[File] := true, Work(File))
 Tell("parse, writes refused already", (File) => (TOML_RefuseWrites(File, "before"), ParseConfigTomlFile(File), TOML_WriteRefusal(File)), Map("admit1", 0)), Tell("parse, writes refused", (File) => (ParseConfigTomlFile(File), TOML_WriteRefusal(File)), Map("admit1", 0)), Tell("parse, unreadable", (File) => (ParseConfigTomlFile(File), TOML_WriteRefusal(File)), Map("read1", Error("disk")))
 Again(Change, File) {
 	ParseConfigTomlFile(File), First := _ConfigTomlSnapshots[File], Story.Trace := ""

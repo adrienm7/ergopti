@@ -44,7 +44,7 @@ All("letters", () => Letters(2)), All("packets", () => Packets(2))
 Story.Each("letters in two", Whole.Bind(() => Letters(3, 2)), , "^(copy|peek|plan)\d|\D1$", Kinds)
 for Name, Kind in Map("letters", Letters, "packets", Packets)
 	for Taken in [0, 1, 3, 5, -1, "4", "nobody"]
-		Story.One(Name . " taken by " . Taken, () => Whole(() => Kind(3, Taken)))
+		Story.One(Name . " taken by " . Taken, Whole.Bind(Kind.Bind(3, Taken)))
 for Name, Kind in Map("letters", Letters, "packets", Packets) {
 	Unsent(Kind) => Kind(0) . Try1(() => World.Consumer.Cancel()) . ", " . Try1(() => World.Consumer.Cancel()) . ", " . Try1(() => World.Consumer.Service())
 	Sent(Kind) => Kind(1, 1) . ", " . Try1(() => World.Consumer.Cancel())
@@ -88,12 +88,12 @@ Ported(Status) => Map("plan_terminal_output", (Owner, Token, Sequence, Text, Len
 Told("plan by a port, number 0", () => Plan(Ported(0))), Told("plan by a port, refused", () => Plan(Ported(4)))
 Resized(Size) => Map("plan_terminal_output", (Owner, Token, Sequence, Text, Length, Key) => (Key.Size := Size, 0))
 for Size in [0, 16, 32]
-	Told("plan with a key of " . Size, () => Plan(Resized(Size)))
+	Told("plan with a key of " . Size, Plan.Bind(Resized(Size)))
 for Index, Name in ["Units", "Count", "Attempt"]
-	Told("begin with other " . Name, () => Plan(Map("begin_terminal_output_attempt", Other.Bind(Index))), Begin)
+	Told("begin with other " . Name, Plan.Bind(Map("begin_terminal_output_attempt", Other.Bind(Index))), Begin)
 Other(Index, Owner, Key, Units, Room, Count, Attempt) {
 	Native.BeginTerminalOutputAttempt(Owner, Key, Units, Room, Count, Attempt), [Units, Count, Attempt][Index].Size := 32
 	return 0
 }
 for Status in [0, 1, 2, 3, 4, 5, 6, 7, 8]
-	Told("status " . Status, () => _LLM_TerminalOutputKnownStatus(Status), () => _LLM_TerminalOutputStatus(Status))
+	Told("status " . Status, _LLM_TerminalOutputKnownStatus.Bind(Status), _LLM_TerminalOutputStatus.Bind(Status))
