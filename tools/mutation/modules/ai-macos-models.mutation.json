@@ -6611,6 +6611,13 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "Every caller has already cancelled all timers and cleared retry_pending, so which slot is spared changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local attempts = owner.partial.pid_term_attempts or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The attempts are only compared with PID_TERM_ATTEMPT_LIMIT, which is 4, so a first attempt counted as 0 or 1 chooses the same signal."
 		}
 	]
 }

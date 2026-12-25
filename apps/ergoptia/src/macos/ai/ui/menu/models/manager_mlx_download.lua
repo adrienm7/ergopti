@@ -580,7 +580,7 @@ function M.install(ctx)
 			.. "kill -" .. signal_name .. " -- \"$MLX_PID\" 2>/dev/null || exit "
 			.. tostring(PID_SIGNAL_REFUSED_EXIT)
 		local results = table.pack(Logger.callback(LOG, label, os.execute, command))
-		if results[1] ~= true then return "probe_failed" end
+		-- A command that raised carries no exit status and falls to probe_failed
 		local result = results[2]
 		local exit_code = tonumber(results[4])
 		if result == true or result == 0 or exit_code == 0 then return "signalled" end
