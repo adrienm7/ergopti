@@ -3,16 +3,128 @@
 	"targets": [
 		{
 			"lane": "linux",
-			"mutate": ["{metrics}/src/common/**/*.lua"]
+			"mutate": [
+				"{metrics}/src/common/**/*.lua"
+			]
 		},
 		{
 			"lane": "macos",
-			"mutate": ["{metrics}/src/common/**/*.lua"]
+			"mutate": [
+				"{metrics}/src/common/**/*.lua"
+			]
 		},
 		{
 			"lane": "node",
-			"mutate": ["{metrics}/src/web/**/*.js"]
+			"mutate": [
+				"{metrics}/src/web/**/*.js"
+			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{metrics}/src/common/transfer/transfer_job.lua",
+			"source": "local UNPACK_SCRIPT = [[",
+			"original": "[[\nset -u\n]]",
+			"replacement": "\"\"",
+			"reason": "Every variable the script reads is an argument the job always passes or is set by its own loop, so set -u never has anything to refuse."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_job.lua",
+			"source": "local sha256, bytes = tostring(stdout or \"\"):match(\"^(%x+) (%d+)%s*$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only a nil output reaches the replacement text, and neither it nor the empty string matches a digest line."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_job.lua",
+			"source": "local called, device = pcall(ports.json.decode, text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An unreadable device.json makes the decoder raise on either text, and both are refused alike."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_job.lua",
+			"source": "local _, added = outcome:gsub(\"added\\n\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the number of replacements is used, never the text they produce."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_job.lua",
+			"source": "local _, kept = outcome:gsub(\"kept\\n\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the number of replacements is used, never the text they produce."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/backup_job.lua",
+			"source": "local called, value = pcall(ports.json.decode, ports.read_state() or \"{}\")",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "Without a state file the decoder raises on the empty string and nothing is remembered, as with an empty object."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/backup_job.lua",
+			"source": "if type(value.copied_at) == \"number\" then job.state.copied_at = value.copied_at end",
+			"original": "type(value.copied_at) == \"number\"",
+			"replacement": "true",
+			"reason": "The kept time is only read by is_due, which treats everything but a number as never copied."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_job.lua",
+			"source": "if not ports.write(work .. \"/password\", password .. \"\\n\") then return finish(nil, \"write-failed\") end",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "openssl reads the password as the first line of the file, with or without the newline that ends it."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_job.lua",
+			"source": "if not ports.write(work .. \"/password\", opened.note.password .. \"\\n\") then return finish(nil, \"write-failed\") end",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "openssl reads the password as the first line of the file, with or without the newline that ends it."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_job.lua",
+			"source": "return ports.write(path, ports.json.encode(device) .. \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A final newline after the JSON object changes nothing for any reader of device.json."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/backup_job.lua",
+			"source": "if ports.write_state(ports.json.encode({ folder = folder, copied_at = copied_at }) .. \"\\n\") ~= true then return false end",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "The state file is read back by a JSON decoder alone, which ignores the final newline."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_file.lua",
+			"source": "return type(name) == \"string\" and #name <= 128 and name:find(\"^[%w][%w%._%-]*$\") ~= nil and not name:find(\"..\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A device name starts with a letter or digit, so two dots can never begin at its first byte."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_file.lua",
+			"source": "local close = head:find(\"\\n\\n\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The head starts with the header line, so an empty line can never begin at its first byte."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_file.lua",
+			"source": "local close = head:find(\"\\n\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Two newlines hold no pattern character, so a plain and a pattern search find the same place."
+		},
+		{
+			"file": "{metrics}/src/common/transfer/transfer_service.lua",
+			"source": "return keyring and keyring.state() or \"locked\"",
+			"original": "\"locked\"",
+			"replacement": "\"\"",
+			"reason": "The backup job only asks whether the state is unlocked, so any other word refuses the copy alike."
+		}
+	]
 }
