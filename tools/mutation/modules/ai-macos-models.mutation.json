@@ -5960,6 +5960,104 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "The launcher completion callback that receives this result ignores it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local pid_str = tostring(out or \"\"):match(\"__DLPID__:(%d+)\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the replaced fallback nor an absent output holds the sentinel."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if owner.partial.pid then schedule_pid_cleanup() end",
+			"original": "owner.partial.pid",
+			"replacement": "true",
+			"reason": "Scheduling the cleanup without a PID does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local final_output = tostring(stdout or \"\") .. tostring(stderr or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The joined output is only searched for the sentinel, which the replaced fallback does not hold."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "local out = (stdout or \"\") .. (stderr or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The native stream callback always passes both strings."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "pending_launcher_chunks = {}",
+			"original": "pending_launcher_chunks = {}",
+			"replacement": "do end",
+			"reason": "The buffered chunks are not read again after this point."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "task_settled = owner.tasks.launcher ~= launcher_task",
+			"original": "task_settled = owner.tasks.launcher ~= launcher_task",
+			"replacement": "do end",
+			"reason": "Clearing a task whose slot no longer holds it does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "launcher_starting = false",
+			"original": "launcher_starting = false",
+			"replacement": "do end",
+			"reason": "No task was constructed, so no callback ever reads this flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "launcher_starting = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No task was constructed, so no callback ever reads this flag."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.pause_epoch = (owner.pause_epoch or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Pause epochs are only compared for equality, so any start and step work."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.pause_epoch = (owner.pause_epoch or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Pause epochs are only compared for equality, so any start and step work."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "owner.pause_epoch = (owner.pause_epoch or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Pause epochs are only compared for equality, so any start and step work."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "return (owner.callback_depth or 0) == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A reattached owner is built with these counters, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "and (owner.timer_acquisition_depth or 0) == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A reattached owner is built with these counters, so the fallback never applies."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if (owner.callback_depth or 0) > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A reattached owner is built with these counters, so the fallback never applies."
 		}
 	]
 }
