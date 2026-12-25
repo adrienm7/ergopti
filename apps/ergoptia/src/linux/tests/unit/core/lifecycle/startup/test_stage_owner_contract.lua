@@ -161,6 +161,15 @@ helpers.describe("stage owner: liveness", function()
 		helpers.assert_eq(owner.owner_gone("8", "1"), false, "a short record proves no exit")
 	end)
 
+	helpers.it("tells a running process, a finished one not yet collected, and itself", function()
+		local owner = load_owner()
+		owner._set_reader_for_test(function(path)
+			return ({ ["/proc/self/stat"] = OWN, ["/proc/9/stat"] = stat_of(9, "S", 5), ["/proc/10/stat"] = stat_of(10, "Z", 5) })[path]
+		end)
+		helpers.assert_eq({ owner.owner_gone("9", "5"), owner.owner_gone("9", "6"), owner.owner_gone("10", "5") }, { false, true, true })
+		helpers.assert_eq(owner.owner_gone("4242", "987654"), false, "this process runs, whatever /proc shows of it")
+	end)
+
 	helpers.it("calls a process gone when the kernel holds no record of it", function()
 		local owner = load_owner()
 		helpers.assert_eq(with_record("/proc/100/stat", nil, function() return owner.owner_gone("100", "1") end), true)
@@ -202,6 +211,20 @@ helpers.describe("stage owner: reaping", function()
 		outcome = reap((lonely()), { max_age_ms = 60000,
 			directory = directory_of({ NAME }, { kind = "file", modified = os.time() }) })
 		helpers.assert_eq(outcome.removed, 0)
+	end)
+
+	helpers.it("leaves alone a file that only looks like a stage", function()
+		local names = { "a.ergopti-notes.txt", "a.ergopti", "a.ergopti-200-9.tmp.bak", "a.ergopti-200.tmp", "a.ergopti-200-x.tmp" }
+		local outcome = reap((lonely()), { now = 50000, max_age_ms = 1, directory = directory_of(names, { kind = "file", modified = 0 }) })
+		helpers.assert_eq(outcome, { removed = 0, kept = 0, paths = {} })
+	end)
+
+	helpers.it("needs no option to look at a real folder", function()
+		local uv = require("luv")
+		local folder = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/linux-stages-XXXXXX"))
+		local ok, removed, kept = pcall(load_owner().reap, folder)
+		assert(uv.fs_rmdir(folder))
+		helpers.assert_eq({ ok, removed, kept }, { true, 0, 0 })
 	end)
 
 	helpers.it("keeps a stage it cannot date, and one that is no file", function()
