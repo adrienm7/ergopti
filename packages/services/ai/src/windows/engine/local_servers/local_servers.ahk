@@ -213,7 +213,7 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 	_ScanThenRescan(OnDone) {
 		if OnDone != 0 && !HasMethod(OnDone, "Call")
 			throw TypeError("Local server completion observer must be callable.")
-		if !this._NetworkAdmitted() || this.Closed || A_IsSuspended
+		if !this._NetworkAdmitted()
 			return false
 		if this.ScanWaiters is Array {
 			this.ScanWaiters.Push(OnDone)
@@ -261,9 +261,8 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 	ServerViews() {
 		Views := []
 		for Id in this.Order {
-			Server := this.Servers.Get(Id, 0)
 			Target := this.Target(Id)
-			if !(Server is Map) || !(Target is Map)
+			if !(Target is Map)
 				continue
 			Scan := this.PortScans.Get(Id, 0)
 			Verdict := this.Result(Id)
@@ -320,10 +319,8 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 				try {
 					Request := this.QueuedRescan
 					this.QueuedRescan := 0
-					if !(Request is Map) || this.Closed || A_IsSuspended {
-						Request := 0
+					if !(Request is Map)
 						this.RescanBusy := false
-					}
 				} finally Critical(PreviousCritical)
 			}
 			if !(Request is Map) {
@@ -336,14 +333,8 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 
 	_SetupRescan(Request) {
 		Intent := Request["intent"]
-		if !this._NetworkAdmitted()
+		if !this._NetworkAdmitted() || Intent != this.RescanGeneration
 			return false
-		PreviousCritical := Critical("On")
-		try {
-			if Intent != this.RescanGeneration
-				return false
-			Configuration := this.ConfigurationGeneration
-		} finally Critical(PreviousCritical)
 		Source := this._Call("capture_source")
 		if !IsObject(Source)
 			return false
@@ -376,15 +367,13 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 			"configuration", Configuration, "intent", Intent, "generation", 0, "accepted", false)
 		OnDone := Request["observer"]
 		Done := HasMethod(OnDone, "Call") ? ObjBindMethod(this, "_Done", Sweep, OnDone) : 0
-		; No running server leaves no probe to register the sweep: the controller
-		; publishes it at once, under its next generation
-		if Targets.Length == 0 {
-			PreviousCritical := Critical("On")
-			try {
-				Sweep["generation"] := this.Controller.Generation + 1
-				this.Sweeps := Map(Sweep["generation"], Sweep)
-			} finally Critical(PreviousCritical)
-		}
+		; Registered ahead under the controller's next generation: without a
+		; running server it publishes at once, and no probe could register it
+		PreviousCritical := Critical("On")
+		try {
+			Sweep["generation"] := this.Controller.Generation + 1
+			this.Sweeps := Map(Sweep["generation"], Sweep)
+		} finally Critical(PreviousCritical)
 		; RescanBusy remains held through the shared creator and all synchronous
 		; native factories. A newer intent is replayed after this call unwinds.
 		return this.Controller.Sweep(Targets, ObjBindMethod(this, "_Probe", Sweep), Done)
@@ -404,13 +393,11 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 		try {
 			if Generation != this.Controller.Generation || Sweep["intent"] != this.RescanGeneration
 					|| Sweep["configuration"] != this.ConfigurationGeneration || this.Closed || A_IsSuspended
-					|| (Sweep["generation"] != 0 && Sweep["generation"] != Generation)
+					|| Sweep["generation"] != Generation
 				; The live shared record must finish even if cancellation leaves
 				; no queued successor; its automatic refusal receipt remains
 				; fenced by exact-generation publication rejection.
 				return false
-			Sweep["generation"] := Generation
-			this.Sweeps := Map(Generation, Sweep)
 			Old := this.Jobs.Get(Id, 0)
 			NativeRecord := this.Models.Records.Get(Id, 0)
 			if Old is Map {
@@ -508,12 +495,9 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 		try {
 			; The native pause owner invalidates/cancels explicitly. A waiting
 			; queue timer which reaches suspension first preserves the cache.
-			if A_IsSuspended && Job["phase"] != "cancelled"
+			; A cancelled job is dropped below, once it is no longer busy.
+			if A_IsSuspended || Job["phase"] == "cancelled"
 				return
-			if Job["phase"] == "cancelled" {
-				this._DropJob(Job)
-				return
-			}
 			; Models owns live request source cancellation and its final delivery
 			; fence. This queue observer has no effect while a retained request in
 			; this provider slot is pending; duplicate source reads can starve the creator.
@@ -531,8 +515,6 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 					this._SettleJob(Job, 0)
 				return
 			}
-			if Job["phase"] != "waiting"
-				return
 			PreviousCritical := Critical("On")
 			try NativeRecord := this._OwnsJob(Job) ? this.Models.Records.Get(Job["id"], 0) : 0
 			finally Critical(PreviousCritical)
@@ -549,8 +531,6 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 			} finally Critical(PreviousCritical)
 			Accepted := this.Models.Probe(Job["target"], ObjBindMethod(this, "_SettleJob", Job),
 				Map("is_current", ObjBindMethod(this, "_CurrentJob", Job)))
-			if !this._OwnsJob(Job)
-				return
 			if !((Accepted is Integer) && Accepted == true)
 				this._SettleJob(Job, 0)
 			else {
@@ -567,12 +547,10 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 			PreviousCritical := Critical("On")
 			try Job["busy"] := false
 			finally Critical(PreviousCritical)
-			if this._OwnsJob(Job) {
-				if Job["phase"] == "cancelled"
-					this._DropJob(Job)
-				if this._OwnsJob(Job) && (Job["phase"] == "waiting" || Job["phase"] == "active" || Job["phase"] == "cancelled")
-					this._Timer(Job["timer"], -this.Options["poll_ms"])
-			}
+			if Job["phase"] == "cancelled"
+				this._DropJob(Job)
+			if this._OwnsJob(Job)
+				this._Timer(Job["timer"], -this.Options["poll_ms"])
 		}
 	}
 
@@ -584,8 +562,6 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 			this._InvalidateSweep(Job["sweep"])
 			return
 		}
-		if !this._OwnsJob(Job) || Job["phase"] == "cancelled"
-			return
 		PreviousCritical := Critical("On")
 		try {
 			if !this._OwnsJob(Job) || Job["phase"] == "cancelled"
@@ -594,13 +570,11 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 			Job["phase"] := "cancelled"
 			Job["settle"] := 0
 		} finally Critical(PreviousCritical)
-		try {
-			if HasMethod(Settle, "Call")
-				Settle.Call(Response)
-		} finally this._DropJob(Job)
+		try Settle.Call(Response)
+		finally this._DropJob(Job)
 	}
 
-	/** Discards a source-stale search without publishing false server failures. */
+	/** Ends the jobs of a search; one not accepted is discarded, without false server failures. */
 	_InvalidateSweep(Sweep) {
 		PreviousCritical := Critical("On")
 		try {
@@ -637,7 +611,6 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 			return false
 		if !this._Timer(Callback, 0)
 			return false
-		Successor := 0
 		PreviousCritical := Critical("On")
 		try {
 			if !this._OwnsJob(Job) || Job["busy"]
@@ -888,11 +861,7 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 					|| !(Type(Capability) == "LLM_Menu_ApiPrivateCandidateReceipt") {
 				return false
 			}
-			if Phase == "committed" {
-				ClaimCritical := Critical("On")
-				try Claim["candidate"] := 0
-				finally Critical(ClaimCritical)
-			}
+			Claim["candidate"] := 0
 			; No source_current, entry or native admit port belongs in the
 			; committed branch: ordinary old source authority remains revoked.
 			if !this._WriteModelsMatch(Claim) || !this._WritePendingMatch(Claim)
@@ -949,14 +918,11 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 		if !(Verdict is Map) || !(Verdict["status"] == "up") || !(Verdict["base_url"] == Target["base_url"])
 				|| Verdict["models"].Length != Claim["models"].Length
 			return false
-		Found := false
-		for Index, Id in Verdict["models"] {
+		; The claimed model was found in this same list when its view was admitted.
+		for Index, Id in Verdict["models"]
 			if !(Id == Claim["models"][Index])
 				return false
-			if Id == Claim["model"]
-				Found := true
-		}
-		return Found
+		return true
 	}
 
 	_Apply(Receipt, Fields) {
@@ -1130,8 +1096,7 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 		if !(Verdict is Map)
 			return 0
 		Copy := Verdict.Clone()
-		if Copy.Has("models") && Copy["models"] is Array
-			Copy["models"] := Copy["models"].Clone()
+		Copy["models"] := Copy["models"].Clone()
 		return Copy
 	}
 
@@ -1215,7 +1180,6 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 		}
 		; Shared results and observer snapshots cannot mutate this native cache.
 		PrivateResults := this._CopyResults(Fresh)
-		Accepted := false
 		try {
 			if !this._NetworkAdmitted() || !this._True("source_current", Sweep["source"])
 				return
@@ -1234,14 +1198,10 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 				this.Cache := Map("results", PrivateResults, "source", Sweep["source"], "targets", Sweep["targets"],
 					"configuration", Sweep["configuration"], "generation", Generation)
 				Sweep["accepted"] := true
-				Accepted := true
 				if Changed
 					this.ModelGeneration += 1
 			} finally Critical(PreviousCritical)
-		} finally {
-			if !Accepted
-				this._InvalidateSweep(Sweep)
-		}
+		} finally this._InvalidateSweep(Sweep)
 		Notify := this.Options.Get("on_publish", 0)
 		if HasMethod(Notify, "Call")
 			Notify.Call(this._CopyResults(PrivateResults), Changed)
