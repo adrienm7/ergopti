@@ -1133,6 +1133,20 @@
 			"original": "30000",
 			"replacement": "30001",
 			"reason": "A bound on the child's run time changes nothing a test can read without a hung child."
+		},
+		{
+			"file": "{tools}/ci/macos-stage-roles.cjs",
+			"source": "assert.match(raw.trim(), /^scenarios=/);",
+			"original": "assert.match(raw.trim(), /^scenarios=/)",
+			"replacement": "void 0",
+			"reason": "Output without that prefix is not the JSON the next line reads, so the run is refused either way."
+		},
+		{
+			"file": "{tools}/ci/macos-stage-roles.cjs",
+			"source": "execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8', timeout: 10000 }).trim()",
+			"original": "10000",
+			"replacement": "10001",
+			"reason": "A bound on the child's run time changes nothing a test can read without a hung child."
 		}
 	]
 }

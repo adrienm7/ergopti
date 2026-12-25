@@ -109,6 +109,19 @@ function thePlanWritesEveryJobsLots() {
 	const published = command(['plan', 'e2e'], {
 		env: { ERGOPTI_DEV_RELEASE_RELEASE: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch' }
 	});
+	// A release launches the scenarios of its own profile, which the build hands over.
+	const profile = execFileSync(
+		'python3',
+		[`${rel('tools')}/diagnostics/macos_launch_gate.py`, '--print-matrix', 'release'],
+		{ cwd: REPO_ROOT, encoding: 'utf8' }
+	);
+	const launched = command(['plan', 'testbuild'], {
+		env: {
+			ERGOPTI_DEV_RELEASE_RELEASE: 'true',
+			MACOS_LAUNCH_SCENARIOS: profile.trim().slice('scenarios='.length)
+		}
+	});
+	assert.equal(launched.status, 0, launched.stderr);
 	// A release adds no manual cell, whoever started it.
 	assert.equal(published.status, 0, published.stderr);
 	assert.doesNotMatch(published.output, /Lease silence/);

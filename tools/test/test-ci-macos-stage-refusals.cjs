@@ -92,6 +92,10 @@ function aLotNameIsOfItsRoleAndMac() {
 		roles.roleLot('testbuild', 'launch', 'amd64', 'clean__upgraded'),
 		'Installed app: clean, upgraded (macOS 15, Intel)'
 	);
+	assert.equal(
+		roles.roleLot('testbuild', 'launch', 'host', 'clean__upgraded'),
+		'Installed app: clean, upgraded, cold MLX bootstrap (macOS 26)'
+	);
 	// Every job of the stages before the build is named when more than one is red.
 	const needs = { 'e2e-ollama-build': { result: 'failure' }, 'e2e-hs': { result: 'cancelled' } };
 	assert.equal(
