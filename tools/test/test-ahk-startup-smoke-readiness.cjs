@@ -974,16 +974,23 @@ function checkScratchRemovalBound(root = ROOT) {
 		budget += attempt * bound.retryDelay;
 	assert.ok(budget >= 5000, `the shared scratch removal must wait at least 5 s, not ${budget} ms`);
 	const owners = ['tools/test', 'tools/dev', 'tools/maintainer']
-		.flatMap((dir) => fs.readdirSync(path.join(root, dir)).map((name) => `${dir}/${name}`))
+		.flatMap((dir, index) =>
+			// The scripts of the last two are in folders; the checks are at one level.
+			fs
+				.readdirSync(path.join(root, dir), { recursive: index > 0 })
+				.map((name) => `${dir}/${name.split(path.sep).join('/')}`)
+		)
 		.filter(
 			(file) => file.endsWith('.cjs') && file !== 'tools/test/test-ahk-startup-smoke-readiness.cjs'
 		)
+		// A helper of lib/ builds the tree for the script that owns and removes it.
+		.filter((file) => !file.includes('/lib/'))
 		.filter((file) =>
 			/require\([^)]*ahk-startup-fixture\.cjs'\)/.test(
 				fs.readFileSync(path.join(root, file), 'utf8')
 			)
 		);
-	assert.ok(owners.length >= 4, 'the scratch removal check must find the fixture owners');
+	assert.ok(owners.length >= 10, 'the scratch removal check must find the fixture owners');
 	for (const file of owners) {
 		const source = fs.readFileSync(path.join(root, file), 'utf8');
 		const removals = [
