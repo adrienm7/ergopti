@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2189,
-		"total": 10249,
-		"slash": 8793,
-		"hop": 951,
-		"piecewise": 466,
+		"files": 2188,
+		"total": 10236,
+		"slash": 8788,
+		"hop": 950,
+		"piecewise": 459,
 		"backslash": 39
 	},
 	"files": {
@@ -1096,9 +1096,6 @@
 		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_port_adapter_coverage.lua": {
 			"slash": 3
-		},
-		"apps/ergoptia/src/macos/tests/meta/corpus/test_corpus_healthcheck_snapshot.lua": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/macos/tests/meta/corpus/test_corpus_hotstrings.lua": {
 			"slash": 1
@@ -4036,13 +4033,10 @@
 			"slash": 4
 		},
 		"tools/maintainer/windows-live-checks-list.cjs": {
-			"piecewise": 6,
-			"slash": 4
+			"slash": 1
 		},
 		"tools/maintainer/windows-live-checks.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/ahk-ai-runtime-boundary-ledger.json": {
 			"slash": 1

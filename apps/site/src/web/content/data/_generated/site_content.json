@@ -50754,10 +50754,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1004,
+			"js_checks": 1005,
 			"windows_ahk_files": 2111,
-			"macos_lua_files": 2746,
-			"linux_lua_files": 1295,
+			"macos_lua_files": 2749,
+			"linux_lua_files": 1298,
 			"shared_lua_files": 2
 		}
 	},
