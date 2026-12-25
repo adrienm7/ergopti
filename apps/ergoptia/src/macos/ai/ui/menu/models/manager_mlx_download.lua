@@ -264,6 +264,7 @@ function M.install(ctx)
 		}
 		owner.timers[slot] = acquisition
 		local handle
+		local retained_slot = slot
 		local delivery = { cancelled = false, delivered = false, observer_attached = false }
 		local function finish_delivery()
 			if delivery.delivered == true then return true end
@@ -271,7 +272,7 @@ function M.install(ctx)
 			-- candidate crosses back into this scope. The acquisition transaction
 			-- below rejects that delivery; do not index cleanup ledgers by nil here.
 			if handle == nil then return false end
-			if owner.timers[slot] ~= handle then
+			if owner.timers[retained_slot] ~= handle then
 				if owner.timer_deliveries then owner.timer_deliveries[handle] = nil end
 				return false
 			end
@@ -291,7 +292,7 @@ function M.install(ctx)
 				return false
 			end
 			delivery.delivered = true
-			owner.timers[slot] = nil
+			owner.timers[retained_slot] = nil
 			if owner.timer_deliveries then owner.timer_deliveries[handle] = nil end
 			if delivery.cancelled == true then
 				if owner.revoked == true or owner.terminal_sent == true then
@@ -300,6 +301,7 @@ function M.install(ctx)
 				return true
 			end
 			if owner.paused == true and cleanup_only ~= true then
+				owner.deferred_timers = owner.deferred_timers or {}
 				owner.deferred_timers[slot] = {
 					delay = delay,
 					callback = callback,
@@ -324,12 +326,21 @@ function M.install(ctx)
 		owner.timer_acquisition_depth = owner.timer_acquisition_depth - 1
 		acquisition.acquiring = false
 		handle = candidate
-		-- Nothing replaces an acquiring slot: a cancel only marks it and a second
-		-- request for it is refused, so the answer always belongs to this slot
-		if type(candidate) == "table" and timer_handle_live(candidate) then
-			owner.timers[slot] = candidate
+		if owner.timers[slot] == acquisition then
+			if type(candidate) == "table" and timer_handle_live(candidate) then
+				owner.timers[slot] = candidate
+			else
+				owner.timers[slot] = nil
+			end
 		else
-			owner.timers[slot] = nil
+			acquisition.cancel_requested = true
+			-- Keep an otherwise-unreachable live candidate under its own opaque
+			-- cleanup slot. It is permanently cancelled and can only be removed by
+			-- exact TimerScheduler settlement.
+			if type(candidate) == "table" and timer_handle_live(candidate) then
+				retained_slot = candidate
+				owner.timers[retained_slot] = candidate
+			end
 		end
 		if type(candidate) == "table" then
 			owner.timer_deliveries = owner.timer_deliveries or {}
@@ -345,19 +356,21 @@ function M.install(ctx)
 			and download_owner == owner
 			and (cleanup_only == true or business_authorized == true)
 		if ok ~= true or type(candidate) ~= "table" or committed ~= true
-			or timer_handle_live(candidate) ~= true or authorized ~= true then
+			or timer_handle_live(candidate) ~= true or authorized ~= true
+			or retained_slot ~= slot or owner.timers[retained_slot] ~= candidate then
 			Logger.error(LOG, "MLX download '%s' timer acquisition was refused.",
 				tostring(slot))
 			if owner.paused == true and cleanup_only ~= true
 				and download_owner == owner and owner.revoked ~= true
 				and owner.terminal_sent ~= true then
+				owner.deferred_timers = owner.deferred_timers or {}
 				owner.deferred_timers[slot] = {
 					delay = delay,
 					callback = callback,
 				}
 			end
 			delivery.cancelled = true
-			cancel_owner_timer(owner, slot)
+			cancel_owner_timer(owner, retained_slot)
 			return false
 		end
 		return true
@@ -580,7 +593,7 @@ function M.install(ctx)
 			.. "kill -" .. signal_name .. " -- \"$MLX_PID\" 2>/dev/null || exit "
 			.. tostring(PID_SIGNAL_REFUSED_EXIT)
 		local results = table.pack(Logger.callback(LOG, label, os.execute, command))
-		-- A command that raised carries no exit status and falls to probe_failed
+		if results[1] ~= true then return "probe_failed" end
 		local result = results[2]
 		local exit_code = tonumber(results[4])
 		if result == true or result == 0 or exit_code == 0 then return "signalled" end
@@ -984,8 +997,9 @@ function M.install(ctx)
 				return signalled
 			end
 			owner.cancel = do_cancel
-			-- Every caller has revoked the owner or read it settled first
 			owner.retry_cleanup = function()
+				if owner.revoked ~= true and owner.retry_pending ~= true
+					and owner.terminal_sent ~= true then return false end
 				cancel_owner_timers(owner, owner.retry_pending and "retry" or nil)
 				if owner.tasks.tail then
 					signal_owned_task("tail", "download_tail", "MLX download log tail")
@@ -1000,6 +1014,7 @@ function M.install(ctx)
 					remove_owned_session()
 				end
 				release_download_owner(owner)
+				return not owner_has_native_work(owner)
 			end
 			if owner.requirement_registered ~= true
 				and type(requirement_lifecycle) == "table"
@@ -2187,7 +2202,7 @@ function M.install(ctx)
 			or owner.revoked == true or owner.terminal_sent == true
 			or download_owner ~= owner then return false end
 		owner.paused = false
-		for slot, pending in pairs(owner.deferred_timers) do
+		for slot, pending in pairs(owner.deferred_timers or {}) do
 			if schedule_owner_timer(owner, slot, pending.delay, pending.callback) ~= true then
 				owner.paused = true
 				return false
@@ -2208,7 +2223,8 @@ function M.install(ctx)
 		end
 		if owner.tail_completion_pending == true
 			and owner.timers.resume_commit == nil
-			and owner.deferred_timers.resume_commit == nil then
+			and (owner.deferred_timers == nil
+				or owner.deferred_timers.resume_commit == nil) then
 			local drain_after_resume_commit
 			drain_after_resume_commit = function()
 				if owner.tail_completion_pending ~= true then return true end
@@ -2873,7 +2889,7 @@ function M.install(ctx)
 			local settled = handle_done_reattached()
 			if settled == true or owner.terminal_sent == true then return true end
 			return owner.timers.poll ~= nil
-				or owner.deferred_timers.poll ~= nil
+				or (owner.deferred_timers and owner.deferred_timers.poll ~= nil)
 		end
 
 		tail_task = TaskLifecycle.native("MLX reattached download log tail", "/usr/bin/tail", function()
