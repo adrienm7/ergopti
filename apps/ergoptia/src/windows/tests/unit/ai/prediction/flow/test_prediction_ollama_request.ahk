@@ -76,21 +76,32 @@ _LXI_WarmupNoticeIsNotRepeated() {
 		global _LLM_Ollama_IsReady, _LLM_Deps_State
 		_LLM_Ollama_IsReady := false, _LLM_Deps_State := "unknown"
 		Notice := "Ollama warmup in progress — prediction deferred (retry shortly)."
-		; Another test may have had the notice just now: it comes back within five
-		; seconds, and at once when none had it.
-		Started := A_TickCount
-		while (!World.Logged(Notice) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS) {
-			World.Clear()
-			_LXF_Fire()
-		}
-		AssertEqual(1, World.Logged(Notice), "a postponed request says why")
-		World.Clear()
-		_LXF_Fire()
-		AssertEqual(0, World.Logged(Notice), "the notice was given less than five seconds ago")
-		AssertEqual("arm", World.Order(), "the second request is postponed all the same")
+		try {
+			for Row in [[5001, 1, "a postponed request says why"], [5000, 0, "the notice was given five seconds ago at most"]] {
+				World.Clear()
+				TickElapsed.DefineProp("Call", { Call: _LXI_Elapsed.Bind(Row[1]) })
+				_LXF_Fire()
+				AssertEqual(Row[2], World.Logged(Notice), Row[3])
+				AssertEqual("arm", World.Order(), "the request is postponed all the same")
+			}
+		} finally TickElapsed.DeleteProp("Call")
 	}
 }
+_LXI_Elapsed(Ms, Self, *) {
+	return Ms
+}
 Test("LLM fire: the loading notice is not repeated for each postponed request", _LXI_WarmupNoticeIsNotRepeated)
+
+; The timing line names the way the predictions were asked for.
+_LXI_DispatchPath() {
+	for Row in [["batch_advanced", 2, "network_batch"], ["batch_advanced", 1, "network_sequential"], ["advanced", 2, "network_sequential"]]
+		_LXA_Run(Map(), _Body.Bind(Row))
+	_Body(Row, World) {
+		_LXF_Fire(, Map("profile_id", Row[1], "num_predictions", Row[2]))
+		AssertEqual(1, World.Logged("dispatch: path=" . Row[3] . ","), Row[1] . " for " . Row[2])
+	}
+}
+Test("LLM fire: only several predictions of a batch prompt leave as one batch", _LXI_DispatchPath)
 
 ; Eight seconds into the warmup, a request may be the first to reach the model.
 _LXI_WarmupGrace() {
