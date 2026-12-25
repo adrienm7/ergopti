@@ -894,7 +894,14 @@ local function sparse_updates(flat)
 	for flat_key, spec in pairs(KEY_MAP) do owned_paths[scalar_path(flat_key, spec)] = true end
 	local function visit(node, path)
 		for key, value in pairs(node) do
-			local leaf = path == "" and key or path .. "." .. key
+			-- A hotstring group is named by its file and may hold a dot: the name is
+			-- one quoted segment of the path and one literal key, never two levels.
+			-- Elsewhere a dotted key is a path the key map spells on purpose.
+			local named = path == "hotstrings.groups" or path == "hotstrings.modules"
+				or path:find("hotstrings.modules.", 1, true) == 1
+			local dotted = named and key:find(".", 1, true) ~= nil or nil
+			local part = dotted and require("core.text.engine.toml_codec.key_path").render({ key }) or key
+			local leaf = path == "" and part or path .. "." .. part
 			local segments = require("core.text.engine.toml_codec.key_path").parse(path, true)
 			if segments and #segments == 3 and segments[1] == "hotstrings" and segments[2] == "modules"
 				and PersonalFiles.components(segments[3]) then
@@ -929,10 +936,10 @@ local function sparse_updates(flat)
 					else
 						updates[#updates + 1] = { section = path, key = key, value = value }
 					end
-				elseif Manifest.has_default(leaf) then
+				elseif not dotted and Manifest.has_default(leaf) then
 					updates[#updates + 1] = Manifest.sparse_operation(leaf, value)
 				else
-					updates[#updates + 1] = { section = path, key = key, value = value }
+					updates[#updates + 1] = { section = path, key = key, value = value, literal_key = dotted }
 				end
 			end
 		end
