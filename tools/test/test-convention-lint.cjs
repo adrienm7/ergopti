@@ -305,6 +305,18 @@ function repository(repo) {
 	]);
 	write(script, "btnGh.style.display = 'none';\n");
 	write(style, '.btn-github{display:none;}\n');
+	// A page that moved is not a page that follows the rule.
+	for (const file of [script, style]) {
+		const text = read(file);
+		fs.rmSync(path.join(root, file));
+		assert.throws(() => lint(root), /ENOENT/, file);
+		write(file, text);
+	}
+	// Nor is a history Git cannot read a history without a trailer.
+	const gitDir = path.join(root, '.git');
+	fs.renameSync(gitDir, `${gitDir}-away`);
+	assert.throws(() => lint(root), /Command failed: git rev-parse --git-dir/);
+	fs.renameSync(`${gitDir}-away`, gitDir);
 
 	// The hex baseline only goes down.
 	const owned = `${SHARED}/ui/theme.css`;
