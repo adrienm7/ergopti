@@ -721,9 +721,8 @@
 				return node;
 			};
 			const open = state.editorLayouts.map(E.layoutFromRows);
-			const own = open.length > 0 && group(t(`${PREFIX}start.editor_group`), open);
 			select.replaceChildren(group(t(`${PREFIX}start.library_group`), libraryByName));
-			if (own) select.prepend(own);
+			if (open.length > 0) select.prepend(group(t(`${PREFIX}start.editor_group`), open));
 			select.value = startLayouts().some((layout) => layout.id === kept) ? kept : DEFAULT_START;
 			// The layout the editor handed over, once listed: chosen, and said in words.
 			if (state.handedStart && select.value === state.handedStart) {
@@ -1683,7 +1682,6 @@
 			if (!running) {
 				state.launch = null;
 				showLaunch('lo-run');
-				setStatus('');
 				root.querySelector('.lo-launch').classList.add('is-ready');
 				sayReady();
 				return;
@@ -2973,13 +2971,10 @@
 		return mounted;
 	}
 
-	// This folder's URL, read while the script runs: the worker and the sibling
+	// This script's URL, read while it runs: the worker and the sibling
 	// pages resolve against it. A script a host inlines has none: it runs the
 	// search on the page and opens no sibling page.
-	const SCRIPT_BASE =
-		document.currentScript && document.currentScript.src
-			? new URL('.', document.currentScript.src).href
-			: null;
+	const SCRIPT_BASE = document.currentScript ? document.currentScript.src : '';
 	const BASE = SCRIPT_BASE || location.href;
 
 	window.LAYOUT_OPTIMIZER_PAGE = { mount, numberLocale, formatNumber, libraryCard };
