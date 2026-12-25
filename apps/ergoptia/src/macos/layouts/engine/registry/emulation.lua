@@ -86,10 +86,7 @@ local _caps_lock_announced = nil  -- the Caps Lock level the relay last heard
 -- The engine's built-in modifier ids and the event flags they are.
 local FLAG_OF = { shift = "shift", control = "ctrl", alt = "alt", alt_right = "alt", meta = "cmd" }
 -- The inverse: an event flag names the unsided id (alt, not alt_right).
-local ID_OF_FLAG = {}
-for id, flag in pairs(FLAG_OF) do
-	if id ~= "alt_right" then ID_OF_FLAG[flag] = id end
-end
+local ID_OF_FLAG = { shift = "shift", ctrl = "control", alt = "alt", cmd = "meta" }
 
 local REQUIRED_DEPS = { "read_config", "default_for", "source", "keycodes", "registry", "keyboard_type",
 	"physical_code", "keycode_for_char", "is_active", "autorepeat", "now_ms", "post",
@@ -159,15 +156,14 @@ function M.reload()
 	local config = _deps.read_config()
 	local settings = Settings.resolve(config, _deps.default_for, _deps.report_outdated)
 	_game_keys = GameKeys.resolve(config, _deps.default_for, _deps.report_outdated)
-	if _extras ~= nil then M.reset() end
-	_extras = nil
+	M.reset()
 	local ok, state = require("layouts.engine.emulation.reload").build(_deps, settings, nil, Logger, LOG)
 	_session, _extras, _status = state.session, state.extras, state.status
 	local holds = M.caps_lock_level()
 	if _caps_lock_relay ~= nil and holds ~= _caps_lock_announced then
 		_caps_lock_announced = holds
-		Logger.info(LOG, "The emulated layout %s a custom modifier on Caps Lock: the Karabiner rules follow.",
-			holds and "now holds" or "no longer holds")
+		Logger.info(LOG, "The emulated layout holds a custom modifier on Caps Lock: %s; the Karabiner rules follow.",
+			tostring(holds))
 		_caps_lock_relay.changed(holds)
 	end
 	return ok
@@ -211,7 +207,7 @@ end
 --- @return string|nil text nil when the emulation is off or leaves the key to
 ---   the system layout.
 function M.legend(code)
-	if not _status.active or _session == nil then return nil end
+	if _session == nil then return nil end
 	local text = Emulation.legend(_session, code)
 	return text ~= "" and text or nil
 end
@@ -363,7 +359,7 @@ local function outputs_of(e, actions)
 			if target == nil then
 				Logger.error(LOG, "The emulated key %s has no key code.", tostring(action.key))
 			else
-				if _session ~= nil then Emulation.reset(_session) end
+				Emulation.reset(_session)
 				outputs[#outputs + 1] = { type = "key", key_code = target, flags = flags }
 			end
 		end
@@ -436,24 +432,19 @@ end
 --- @return boolean consume True when the edge is the custom modifier's (delete it).
 function M.flags_changed(e, key_code)
 	local extras = _extras
-	if key_code ~= RIGHT_OPTION_KEY_CODE or extras == nil or _session == nil then return false end
+	if key_code ~= RIGHT_OPTION_KEY_CODE or extras == nil then return false end
 	if not SourceEmulation.holds_modifier_key(extras.model, ALTGR) then return false end
 	local down = _deps.option_sides(e).right == true
 	local held = extras.held_keys[ALTGR] ~= nil
-	local actions
+	-- A custom modifier's own edges type nothing: a pending tap waits for a key.
 	if down and not held then
 		-- A paused driver leaves the key to macOS; a key it already holds ends below.
 		if _deps.is_active() ~= true then return false end
-		actions = select(2, SourceEmulation.press(extras, ALTGR, engine_held(e:getFlags()), _deps.now_ms(),
-			_deps.typed_text()))
-	elseif not down and held then
-		actions = select(2, SourceEmulation.release(extras, ALTGR, _deps.now_ms()))
-	else
-		return held
+		SourceEmulation.press(extras, ALTGR, engine_held(e:getFlags()), _deps.now_ms(), _deps.typed_text())
+		return true
 	end
-	local outputs = outputs_of(e, actions)
-	if #outputs > 0 then _deps.post(outputs) end
-	return true
+	if not down then SourceEmulation.release(extras, ALTGR, _deps.now_ms()) end
+	return held
 end
 
 --- Whether a key event is Karabiner's relay of Caps Lock (keypad =) while the
@@ -484,11 +475,10 @@ function M.key_up(e, key_code)
 		e:setKeyCode(target)
 		return false
 	end
-	if _extras == nil or _session == nil then return false end
+	if _extras == nil then return false end
 	-- Caps Lock's release as Karabiner relays it: never application input.
 	if relayed_caps_lock(key_code) then
-		local outputs = outputs_of(e, select(2, SourceEmulation.release(_extras, CAPS_LOCK, _deps.now_ms())))
-		if #outputs > 0 then _deps.post(outputs) end
+		SourceEmulation.release(_extras, CAPS_LOCK, _deps.now_ms())
 		return true
 	end
 	local code = physical(e, key_code)
@@ -519,9 +509,7 @@ function M.key_down(e, key_code)
 		-- Caps Lock's press as Karabiner relays it: the custom modifier's press,
 		-- and never application input, even paused (its release ends a held one).
 		if _deps.is_active() ~= true and _extras.held_keys[CAPS_LOCK] == nil then return true end
-		local consumed, prefix = source_down(e, key_code, CAPS_LOCK)
-		if consumed ~= nil then return consumed end
-		if #prefix > 0 then _deps.post(prefix) end
+		source_down(e, key_code, CAPS_LOCK)
 		return true
 	end
 	local code = physical(e, key_code)
@@ -613,10 +601,7 @@ local US_KEY_NAMES = { ["."] = "Period", [","] = "Comma", ["/"] = "Slash", [";"]
 --- @param keycodes table mac_keycodes.json.
 --- @return integer|nil key_code
 function M.us_keycode(char, keycodes)
-	local name = US_KEY_NAMES[char]
-	if not name and char:match("^%a$") then name = "Key" .. char:upper() end
-	if not name and char:match("^%d$") then name = "Digit" .. char end
-	if not name then return nil end
+	local name = US_KEY_NAMES[char] or char:match("^%a$") and "Key" .. char:upper() or "Digit" .. char
 	for _, key in ipairs(keycodes.keys) do
 		if key.code == name and type(key.mac) == "number" then return key.mac end
 	end
@@ -652,14 +637,14 @@ function M.start(ports)
 				read_emulation = function() return Registry.composer_emulation() end,
 				read_composed = function() return Registry.composer_copy() end })
 		end,
-		keycodes = function() return shared_json("layouts/data/mac_keycodes.json", false) end,
+		keycodes = function() return shared_json("layouts/data/mac_keycodes.json") end,
 		registry = function() return shared_json("layouts/data/keycodes/physical_keys.json", true) end,
 		keyboard_type = Geometry.event_type,
 		physical_code = Geometry.physical_code,
 		-- The key the selected input source types a character with.
 		-- On the US position when the source has none (a non-Latin source).
 		keycode_for_char = function(char)
-			return hs.keycodes.map[char] or M.us_keycode(char, shared_json("layouts/data/mac_keycodes.json", false))
+			return hs.keycodes.map[char] or M.us_keycode(char, shared_json("layouts/data/mac_keycodes.json"))
 		end,
 		is_active = function() return not ports.is_paused() end,
 		-- A layout's own repeat and magic keys type from the text typed before them.
@@ -672,7 +657,7 @@ function M.start(ports)
 		-- The selected input source's TIS identity names the Ergopti bundle.
 		ergopti_source_selected = function()
 			local current = require("layouts.adapters.keyboard_source_probe").current_source_id()
-			return type(current) == "string" and current:lower():find("ergopti", 1, true) ~= nil
+			return type(current) == "string" and current:lower():find("ergopti") ~= nil
 		end,
 		autorepeat = function(e)
 			local value = e:getProperty(hs.eventtap.event.properties.keyboardEventAutorepeat)

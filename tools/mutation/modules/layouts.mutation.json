@@ -1157,6 +1157,13 @@
 			"reason": "Both callers assign the answer to two locals (kind, kind_err), which Lua fills with nil when a value is missing; no caller counts the results."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/engine/registry/emulation.lua",
+			"source": "if next(_virtual) == nil then return flags end",
+			"original": "next(_virtual) == nil",
+			"replacement": "false",
+			"reason": "Without a held modifier the copy made below holds the same names and values, and every reader only reads it: only an allocation per key is saved."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/engine/registry/install.lua",
 			"source": "if ai ~= bi then return ai > bi end",
 			"original": ">",
