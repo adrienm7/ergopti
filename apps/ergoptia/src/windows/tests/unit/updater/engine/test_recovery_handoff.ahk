@@ -124,7 +124,7 @@ _TRHO_BootReady() {
 	Check(Folder) {
 		global _UpdaterInheritedBootReadyName
 		AssertTrue(_Updater_SignalInheritedBootReady(), "no worker waits after an ordinary start")
-		Name := "Local\Ergoptia.Updater.BootReady." . Format("{:032}", A_TickCount)
+		Name := _TRIN_EventStem(Identifiers.App.EXE) . Format("{:032}", A_TickCount)
 		_UpdaterInheritedBootReadyName := Name
 		Log := UpdaterLog_Of(() => AssertFalse(_Updater_SignalInheritedBootReady()))
 		AssertEqual("[ERROR] [Updater] Inherited boot-ready event could not be signaled.`n", Log)

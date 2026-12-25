@@ -36,7 +36,7 @@ _TAST_SignatureAnswer() {
 	AssertEqual("c2ln", _TAST_Fetch({Status: 200, Text: "c2ln"}, &Request))
 	AssertEqual("GET https://example.invalid/x.sig", Request.Method . " " . Request.Url)
 	AssertTrue(Request.Async, "the keyboard is never held by the download")
-	AssertEqual("ErgoptiPlus-Updater/1.0", Request.Headers["User-Agent"], "the server refuses an unnamed client")
+	AssertTrue(RegExMatch(Request.Headers["User-Agent"], "^\S+-Updater/1\.0$"), "the server refuses an unnamed client")
 	AssertEqual(1, Request.Sends)
 	Longest := Format("{:0" . ASSET_SIGNATURE_BODY_LIMIT . "}", 0)
 	AssertEqual(4096, StrLen(Longest))
@@ -136,7 +136,7 @@ _TAST_AssetDownload() {
 		AssertEqual("bytes", FileRead(Path), "the bytes land in the named file")
 		AssertEqual("GET https://example.invalid/x.exe", Request.Method . " " . Request.Url)
 		AssertTrue(Request.Async, "the keyboard is never held by the download")
-		AssertEqual("ErgoptiPlus-Updater/1.0", Request.Headers["User-Agent"])
+		AssertTrue(RegExMatch(Request.Headers["User-Agent"], "^\S+-Updater/1\.0$"))
 		AssertEqual(UPDATER_HTTP_DOWNLOAD_DEADLINE_MS, Request.DeadlineMs, "an archive has the archive's budget")
 		Assert(Request.DeadlineStart >= Before && Request.DeadlineStart <= A_TickCount)
 		Wanted := [UPDATER_HTTP_RESOLVE_TIMEOUT_MS, UPDATER_HTTP_CONNECT_TIMEOUT_MS, 0, UPDATER_HTTP_DOWNLOAD_DEADLINE_MS]

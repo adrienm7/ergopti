@@ -56,12 +56,16 @@ _TRIN_CleanupPath() {
 }
 Test("updater recovery: a driver deletes only its own recovery copy", _TRIN_CleanupPath)
 
+; The start of the swap worker's event name for one executable's name.
+_TRIN_EventStem(Executable) => "Local\" . StrReplace(Executable, ".exe") . ".Updater.BootReady."
+
 _TRIN_EventName() {
+	Stem := _TRIN_EventStem(Identifiers.App.EXE)
 	Id := "0123456789abcdefABCDEF0123456789"
-	for Name in ["Local\Ergoptia.Updater.BootReady." . Id, "Local\ErgoptiPlus.Updater.BootReady." . Id]
+	for Name in [Stem . Id, _TRIN_EventStem(UpdateFormerNameData()["former_exe"]) . Id]
 		AssertEqual(Name, _Updater_ValidateBootReadyEventName(Name))
-	for Name in [[], "", "Global\Ergoptia.Updater.BootReady." . Id, "Local\Ergoptia.Updater.BootReady." . Id . "0",
-		"xLocal\Ergoptia.Updater.BootReady." . Id, "Local\Ergoptia.Updater.BootReady." . SubStr(Id, 2)]
+	for Name in [[], "", StrReplace(Stem, "Local", "Global") . Id, Stem . Id . "0",
+		"x" . Stem . Id, Stem . SubStr(Id, 2)]
 		AssertEqual("", _Updater_ValidateBootReadyEventName(Name), "event " . A_Index)
 }
 Test("updater recovery: only the swap worker's own event is signalled", _TRIN_EventName)

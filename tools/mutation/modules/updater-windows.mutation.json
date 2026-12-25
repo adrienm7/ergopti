@@ -4,7 +4,7 @@
 		{
 			"lane": "windows",
 			"mutate": [
-				"packages/services/updater/src/windows/**/*.ahk",
+				"{updater.package}/src/windows/**/*.ahk",
 				"{ergoptia.windows}/updater/ui/**/*.ahk"
 			],
 			"tests": [

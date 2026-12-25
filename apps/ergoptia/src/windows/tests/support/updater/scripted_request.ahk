@@ -142,3 +142,25 @@ UpdaterExit_Asked(Fn) {
 	}
 	return Asked
 }
+
+; Runs Fn while some functions answer what the test wrote, even when the driver
+; calls them directly.
+; @param Doubles {Array} Pairs [function, replacement]; a replacement receives the call's arguments.
+; @param Fn {Func}
+; @returns {Any} What Fn returned.
+UpdaterDoubles_With(Doubles, Fn) {
+	Answer(Replacement) => {Call: (This, Args*) => Replacement(Args*)}
+	Replaced := []
+	try {
+		for Pair in Doubles {
+			Replaced.InsertAt(1, [Pair[1], Pair[1].HasOwnProp("Call") ? Pair[1].GetOwnPropDesc("Call") : 0])
+			Pair[1].DefineProp("Call", Answer(Pair[2]))
+		}
+		return Fn.Call()
+	} finally
+		for Pair in Replaced
+			if Pair[2]
+				Pair[1].DefineProp("Call", Pair[2])
+			else
+				Pair[1].DeleteProp("Call")
+}
