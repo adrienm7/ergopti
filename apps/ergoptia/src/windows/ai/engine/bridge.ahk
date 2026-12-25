@@ -147,7 +147,6 @@ _LLM_Bridge_TypingFieldCurrent(Source) {
 ; No native lookup: unknown/secure text may warm the deferred detector but is
 ; never mirrored into either LLM context. A later verdict opens future input.
 _LLM_Bridge_CachedTypingSecure(Source, FreshFocus := unset) {
-	Secure := true
 	if !_LLM_Bridge_TypingFieldCurrent(Source)
 		return true
 	AllowNativeNegative := true
@@ -501,8 +500,6 @@ _LLM_Bridge_CommitInjectedText(Transaction) {
 			throw Error("LLM engine state is unavailable during inline commit.")
 		_LLM_Engine["inline_last_typed"] := Transaction.Text
 	}
-	if !IsSet(_PrefixCommitInputContext) or !IsSet(_PrefixFinishInputContext)
-		throw Error("Prefix/HSE paired commit owner is unavailable.")
 	PrefixCommit := _PrefixCommitInputContext(Transaction.SourceControl, false)
 	; Feed the WPM widget one sample per accepted character, marked AI, so the
 	; pill turns the AI colour as it does on macOS and Linux. Nothing marked
@@ -516,14 +513,12 @@ _LLM_Bridge_CommitInjectedText(Transaction) {
 		Loop StrLen(Transaction.Text)
 			try WPMWidget_Push(false, true)
 	}
-	if IsSet(_LSCResetFrom) {
-		Tail := []
-		N := Min(StrLen(Transaction.Text), 5)
-		loop N
-			Tail.Push(SubStr(Transaction.Text,
-				StrLen(Transaction.Text) - N + A_Index, 1))
-		_LSCResetFrom(Tail)
-	}
+	Tail := []
+	N := Min(StrLen(Transaction.Text), 5)
+	loop N
+		Tail.Push(SubStr(Transaction.Text,
+			StrLen(Transaction.Text) - N + A_Index, 1))
+	_LSCResetFrom(Tail)
 	return _PrefixFinishInputContext.Bind(PrefixCommit)
 }
 
@@ -543,14 +538,10 @@ _LLM_Bridge_RecoverInjectedState(Transaction, CommitError := "") {
 		else
 			Failures.Push("inline=engine state unavailable")
 	}
-	if !IsSet(_PrefixCommitInputContext) or !IsSet(_PrefixFinishInputContext) {
-		Failures.Push("prefix=paired commit owner unavailable")
-	} else {
-		try
-			PrefixCommit := _PrefixCommitInputContext(0, false)
-		catch as Err
-			Failures.Push("prefix=" . Err.Message)
-	}
+	try
+		PrefixCommit := _PrefixCommitInputContext(0, false)
+	catch as Err
+		Failures.Push("prefix=" . Err.Message)
 	try
 		_LSCResetFrom([])
 	catch as Err
@@ -660,9 +651,7 @@ _LLM_Accept_ReadInputSnapshot() {
 _LLM_Accept_HasDeclaredModifiers(Modifiers) {
 	if (Modifiers is Array)
 		return Modifiers.Length > 0
-	if (Modifiers is String)
-		return Modifiers != ""
-	return true
+	return Modifiers != ""
 }
 
 _LLM_Accept_ReleaseClaim() {
@@ -726,8 +715,8 @@ _LLM_Accept_FocusMatchesSource(InputSnapshot, RenderedSource) {
 	CurrentControl := InputSnapshot.Get("current_control", 0)
 	if !(SourceHwnd is Integer and SourceHwnd > 0
 			and SourceControl is Integer and SourceControl > 0
-			and CurrentHwnd is Integer and CurrentHwnd > 0
-			and CurrentControl is Integer and CurrentControl > 0)
+			and CurrentHwnd is Integer
+			and CurrentControl is Integer)
 		return false
 	return (SourceHwnd == CurrentHwnd and SourceControl == CurrentControl)
 }
@@ -840,8 +829,7 @@ LLM_Tooltip_TryAcceptTab(TabProvenance := false, Modifiers := [], InputSnapshot 
 		if _LLM_AcceptInProgress {
 			Joined := _LLM_Accept_IsBareUserTabEvent(
 				TabProvenance, Modifiers, InputSnapshot)
-			if !Joined
-				RefusedGate := "another acceptance owns the claim"
+			RefusedGate := "another acceptance owns the claim"
 		} else if !IsObject(Presented) {
 			RefusedGate := "the shown prediction offers no acceptable snapshot"
 		} else if !_LLM_Accept_IsAllowed(
@@ -1220,8 +1208,6 @@ _LLM_Bridge_Activate(source) {
 _LLM_Bridge_RegisterDispatcherFallback(Port := 0) {
 	global _LLM_Bridge_DispatcherCharFn, _LLM_Bridge_DispatcherKeyFn
 	if !(Port is Map) {
-		if !IsSet(HookDispatcher) or !IsSet(HookDispatcherConst)
-			throw Error("HookDispatcher is unavailable for the LLM keyboard fallback.")
 		Port := Map(
 			"register", (EventType, Callback) => HookDispatcher.Register(EventType, Callback, "LLM"),
 			"unregister", (EventType, Callback) => HookDispatcher.Unregister(EventType, Callback))
@@ -1248,10 +1234,8 @@ _LLM_Bridge_RegisterDispatcherFallback(Port := 0) {
 			Registered.Push(Subscription)
 		}
 	} catch as Err {
-		loop Registered.Length {
-			Subscription := Registered[Registered.Length - A_Index + 1]
+		for Subscription in Registered
 			try UnregisterFn.Call(Subscription[1], Subscription[2])
-		}
 		throw Err
 	} finally {
 		Critical(PreviousCritical)
@@ -1398,7 +1382,8 @@ LLM_Bridge_FeedCharForPrefix(ch, ScheduleFn := TimerSetCallback, FocusFn := unse
 	}
 	ReadFocus := IsSet(FocusFn) ? FocusFn : _LLM_Bridge_ReadLiveFocus
 	FreshFocus := ReadFocus.Call()
-	if A_IsSuspended || Active != _LLM_Bridge_Active || EntryEpoch != _PrefixDeferredGeneration
+	; A pause or a bridge switched meanwhile is refused by the binding below.
+	if EntryEpoch != _PrefixDeferredGeneration
 		|| EntryGeneration != (Active ? _LLM_Bridge_ContentGeneration : _LLM_Bridge_AgentContentGeneration)
 		|| EntryFieldGeneration != SFD_FIELD_CACHE["focus_generation"]
 		|| EntryElement !== SFD_FIELD_CACHE["current_element_id"]
@@ -1418,18 +1403,15 @@ LLM_Bridge_FeedCharForPrefix(ch, ScheduleFn := TimerSetCallback, FocusFn := unse
 		_LLM_Bridge_RejectPrivateTyping(Active, Source, Generation)
 	} else {
 		_LLM_Bridge_PrepareInput(ch)
-	}
-	if Active && !RejectedPrivate {
-		if !CapturedSecure || !_LLM_Engine.Get("disable_password_fields", true)
+		if Active {
 			_LLM_Bridge_ApplyBufferEdit(0, ch)
-		if CapturedSecure && !_LLM_Engine.Get("disable_password_fields", true)
-			_LLM_Bridge_BufferAgentSafe := false
-		; Invalidate stale responses now; transport release and callbacks are deferred.
-		LLM_Engine_CancelTimer()
-		_LLM_Engine["request_id"] := _LLM_Engine.Get("request_id", 0) + 1
-		_LLM_Engine["active_request_signature"] := ""
-	} else if !Active && !RejectedPrivate {
-		if !CapturedSecure
+			if CapturedSecure
+				_LLM_Bridge_BufferAgentSafe := false
+			; Invalidate stale responses now; transport release and callbacks are deferred.
+			LLM_Engine_CancelTimer()
+			_LLM_Engine["request_id"] := _LLM_Engine.Get("request_id", 0) + 1
+			_LLM_Engine["active_request_signature"] := ""
+		} else
 			LLM_Bridge_MirrorAgentEdit(0, ch)
 	}
 	BridgeBuffer := Active ? _LLM_Bridge_Buffer : _LLM_Bridge_AgentBuffer
@@ -1641,9 +1623,6 @@ LLM_Bridge_ScheduleAfterHotstring(items, SurfaceToken := 0) {
 		return false
 	if !(IsObject(items) && items.Length > 0)
 		return false
-	if (IsObject(SurfaceToken)
-		and !TooltipSurfaceTokenIsCurrent(SurfaceToken))
-		return false
 
 	minDur := 0
 	hasDur := false
@@ -1666,8 +1645,6 @@ LLM_Bridge_ScheduleAfterHotstring(items, SurfaceToken := 0) {
 	; rechecks this surface token atomically with cancel + re-arm. A stale tooltip
 	; callback therefore cannot cancel a newer typing timer or install its own.
 	Source := _LLM_Bridge_BufferSource
-	if !(Source is Map)
-		return false
 	Current := IsObject(SurfaceToken)
 		? _LLM_Bridge_TypingSourceCurrent.Bind(Source, true, _LLM_Bridge_ContentGeneration, TooltipSurfaceTokenIsCurrent.Bind(SurfaceToken))
 		: _LLM_Bridge_TypingSourceCurrent.Bind(Source, true, _LLM_Bridge_ContentGeneration)
@@ -1733,7 +1710,8 @@ LLM_Bridge_OnChar(ch) {
 	try {
 		; Preparation may yield, but cannot acquire a new lifecycle or relabel
 		; this input after a newer edit or a same-HWND field transition.
-		if A_IsSuspended || !_LLM_Bridge_Active || EntryEpoch != _PrefixDeferredGeneration
+		; The binding refuses a pause or a bridge stopped meanwhile.
+		if EntryEpoch != _PrefixDeferredGeneration
 			|| EntryGeneration != _LLM_Bridge_ContentGeneration
 			|| EntryFieldGeneration != SFD_FIELD_CACHE["focus_generation"]
 			|| EntryElement !== SFD_FIELD_CACHE["current_element_id"]
@@ -1767,16 +1745,15 @@ LLM_Bridge_OnChar(ch) {
 	return _LLM_Bridge_NotifyChar(ch, BridgeBuffer, Current, Source, Receipt)
 }
 
+; Tells the agent and the engine of the text now typed. They read the whole
+; buffer: ch only names the event, "" for one that typed nothing.
 _LLM_Bridge_NotifyChar(ch, Buffer, PublishGuard := unset, Source := unset, Receipt := unset) {
 	global _LLM_Bridge_BufferAgentSafe, _LLM_Bridge_ReadLiveFocus, _LLM_Bridge_ContentGeneration, _LLM_Bridge_Buffer
 	if IsSet(PublishGuard) && !PublishGuard.Call()
 		return false
 	if Buffer != "" {
-		CompletedScalar := _TextCompleteTailScalar(Buffer)
-		if CompletedScalar == ""
+		if _TextCompleteTailScalar(Buffer) == ""
 			return false
-		if StrLen(ch) == 1 && StrLen(CompletedScalar) == 2
-			ch := CompletedScalar
 	}
 	if !IsSet(Source) {
 		Source := _LLM_Bridge_BindTypingSource(_LLM_Bridge_ReadLiveFocus.Call(), true)
@@ -1891,7 +1868,8 @@ LLM_Bridge_OnBackspace() {
 		EntryFieldGeneration := SFD_FIELD_CACHE["focus_generation"]
 		EntryElement := SFD_FIELD_CACHE["current_element_id"]
 		FreshFocus := _LLM_Bridge_ReadLiveFocus.Call()
-		if !_LLM_Bridge_Active || A_IsSuspended || EntryEpoch != _PrefixDeferredGeneration
+		; The binding refuses a pause or a bridge stopped meanwhile.
+		if EntryEpoch != _PrefixDeferredGeneration
 			|| EntryGeneration != _LLM_Bridge_ContentGeneration
 			|| EntryFieldGeneration != SFD_FIELD_CACHE["focus_generation"]
 			|| EntryElement !== SFD_FIELD_CACHE["current_element_id"]
@@ -1906,7 +1884,7 @@ LLM_Bridge_OnBackspace() {
 			_LLM_Bridge_RejectPrivateTyping(true, Source, _LLM_Bridge_ContentGeneration)
 		} else {
 			_LLM_Bridge_ApplyBufferEdit(_TextTailCodeUnits(_LLM_Bridge_Buffer, 1), "")
-			if CapturedSecure && !_LLM_Engine.Get("disable_password_fields", true)
+			if CapturedSecure
 				_LLM_Bridge_BufferAgentSafe := false
 			LLM_Engine_CancelTimer()
 			_LLM_Engine["request_id"] := _LLM_Engine.Get("request_id", 0) + 1
@@ -1980,7 +1958,8 @@ _LLM_Bridge_ObserveAgentTyping(DeleteFromEnd, InsertedText) {
 	SFD_EnsureFocusTracking()
 	EditCritical := Critical("On")
 	try {
-		if A_IsSuspended || _LLM_Bridge_Active || EntryEpoch != _PrefixDeferredGeneration
+		; The binding refuses a pause or a bridge started meanwhile.
+		if EntryEpoch != _PrefixDeferredGeneration
 			|| EntryGeneration != _LLM_Bridge_AgentContentGeneration
 			|| EntryFieldGeneration != SFD_FIELD_CACHE["focus_generation"]
 			|| EntryElement !== SFD_FIELD_CACHE["current_element_id"]
@@ -2293,7 +2272,6 @@ _LLM_PointerWatch_Start(Port := 0) {
 		_LLM_PointerWatch_LastX := unset
 		_LLM_PointerWatch_LastY := unset
 		_LLM_PointerWatch_ActivityFn := ActivityFn
-		_LLM_PointerWatch_CleanupPending := false
 		_LLM_PointerWatch_Armed := true
 	} catch as Err {
 		CleanupErrors := []
@@ -2334,10 +2312,8 @@ _LLM_PointerWatch_Start(Port := 0) {
 			throw Error("Pointer watcher start failed and rollback left cleanup debt: "
 				. Err.Message . "; " . CleanupErrors[1])
 		}
-		_LLM_PointerWatch_ActivityFn := unset
+		; Nothing else was published yet: the watch still reads as never armed.
 		_LLM_PointerWatch_MoveFn := unset
-		_LLM_PointerWatch_CleanupPending := false
-		_LLM_PointerWatch_Armed := false
 		throw Err
 	} finally {
 		Critical(_PointerCritical)
