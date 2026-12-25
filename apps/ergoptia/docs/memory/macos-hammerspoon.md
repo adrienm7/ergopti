@@ -1015,29 +1015,27 @@ Action: the guided wait always shows `ui/permission_dialog` steps naming the
 launcher bundle (`accessibility_permission.grant_app_path`), never the nested
 runtime; the stale-entry reset still targets the runtime's identifier only.
 
-### project-macos-engine-folder-is-pinned-in-the-installed-runtime
+### project-macos-engine-folder-is-not-checked-by-the-shipped-runtime
 
 The embedded engine's folder and executable are `identifiers.json`
 `app.engine_bundle` and `app.engine_executable` (still `Hammerspoon.app` and
 `Hammerspoon`), read by the launcher, the build scripts and the Lua runtime.
-Two native copies cannot read them: `OwnedRuntimeMaintenanceLineage.hpp`
-(compiled into the owned remap runtime, a separately signed release asset whose
-source is pinned in `core_sdk/sdk_source.py`) and
-`installed_physical_source.mm`, which ships inside the app. The app updates by
-itself, the installed runtime only on the user's administrator install, and a
-runtime that does not know the running app's folder refuses its capture
-(`remap_runtime_installed_peer.hpp` `acquire`), so every tap-hold stops. From
-16.3.0-ergoptia.11 the runtime admits exactly two folders, `ErgoptiaEngine.app`
-and `Hammerspoon.app`; an earlier one admits only the second. A new pin never
-replaces the installed runtime by itself: `owner.lua` compares its bytes with
-the pinned payload and, when an unpinned one ends the capture before its first
-stream, names `capture_identity_refused`, whose menu fix is the reinstall.
-Action: rename the engine only in or after the commit that pins runtime .11 or
-later, keep both folders while an app of either side can run, and let
-`test-macos-engine-folder-native-copies.cjs` hold the two native copies; the
+Two native copies cannot read them: `installed_physical_source.mm`, which ships
+inside the app and moves with it, and `OwnedRuntimeMaintenanceLineage.hpp`,
+which belongs to the runtime's SDK source profile
+(`owned_installed_sdk_source_v1`). The published build (`--package-owned`)
+compiles `owned_vhd_broker_source_v2`, without that check: the programs of .9
+and .11 hold no engine folder and never import `proc_pidpath`, so neither can
+refuse a renamed engine. Until 2026-12-25 this entry said the opposite, read in
+the source and never in the programs, and the rename waited for .11 for nothing.
+A new pin never replaces the installed runtime by itself: `owner.lua` compares
+its bytes with the pinned payload.
+Action: before saying what a released runtime accepts, read its programs
+(`python3 tools/build/remap_runtime_engine_folders.py --pinned`; the artifact
+build and the macOS update proof run it), never the source. Keep the bundle
+identifier: TCC grants, preferences and the stale-entry reset key on it. The
 `engine_bundle` kind of `identifier-literal-baseline.json` lists every other
-typed copy. Keep the bundle identifier: TCC grants, preferences and the
-stale-entry reset key on it.
+typed copy.
 
 ### project-hs-input-source-single-owner
 

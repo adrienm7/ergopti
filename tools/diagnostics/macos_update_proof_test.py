@@ -22,6 +22,7 @@ GOOD = {
     "engine_runs": True,
     "expected_preference": "kept",
     "preference": "kept",
+    "permission": "asked",
     "previous_retired": True,
 }
 
@@ -85,10 +86,38 @@ class Verdict(unittest.TestCase):
             "launcher_runs": False,
             "engine_runs": False,
             "preference": "",
+            "permission": "silent",
             "previous_retired": False,
         }.items():
             with self.subTest(name):
                 self.assertEqual(len(proof.judge({**GOOD, name: value})), 1)
+
+
+class Permission(unittest.TestCase):
+    """The new application keeps the Accessibility permission or asks for it."""
+
+    def test_a_permission_still_granted_is_kept(self):
+        log = "[INFO] [onboarding.permissions] The accessibility permission reads granted."
+        self.assertEqual(proof.permission_state(log), "granted")
+
+    def test_the_setup_assistant_or_the_steps_ask(self):
+        for line in (
+            "[INFO] [onboarding] Onboarding wizard opened.",
+            "[INFO] [accessibility_wait] Waiting for the Accessibility permission, for as long as",
+        ):
+            with self.subTest(line):
+                self.assertEqual(proof.permission_state(line), "asked")
+
+    def test_an_application_that_only_waits_is_silent(self):
+        log = "[WARNING] [init] Accessibility permission is missing; everything else starts now."
+        self.assertEqual(proof.permission_state(log), "silent")
+
+    def test_the_published_application_answers_nothing_for_the_new_one(self):
+        old = "2026-12-25 02:17:59:336 [INFO] [onboarding] Onboarding wizard opened."
+        new = "2026-12-25 02:19:04:100 [INFO] [init] Hammerspoon boot SUCCESSFUL."
+        own = proof.lines_since(f"{old}\n{new}", "2026-12-25 02:19:03")
+        self.assertEqual(own, new)
+        self.assertEqual(proof.permission_state(own), "silent")
 
 
 class Identity(unittest.TestCase):
