@@ -1695,6 +1695,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/metrics/engine/metrics/test_reader_image_reset.ahk
 #Include unit/metrics/engine/metrics/test_store_edge.ahk
 #Include unit/metrics/engine/metrics/test_store_projection.ahk
+#Include unit/core/ui/webview/page_hosting/test_awaited_refusal.ahk
 #Include unit/core/ui/webview/test_script_outcomes.ahk
 #Include unit/core/ui/webview/test_range_outcomes.ahk
 #Include unit/core/ui/webview/test_range_stage_owner.ahk
