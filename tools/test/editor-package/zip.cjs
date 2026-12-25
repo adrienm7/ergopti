@@ -144,8 +144,9 @@ for (const path of ['', undefined])
 
 const empty = new Uint8Array(0);
 const many = (count) => Array.from({ length: count }, () => ({ path: 'a', bytes: empty }));
-assert.throws(() => Zip.pack(many(0x10000)), { message: 'zip: too many entries' });
-assert.equal(u16(Buffer.from(Zip.pack(many(0xffff))).subarray(-22), 10), 0xffff);
+// 0xFFFF and 0xFFFFFFFF are the ZIP64 markers (APPNOTE 4.4.1.4): no plain field holds them.
+assert.throws(() => Zip.pack(many(0xffff)), { message: 'zip: too many entries' });
+assert.equal(u16(Buffer.from(Zip.pack(many(0xfffe))).subarray(-22), 10), 0xfffe);
 
 // Sizes past 4 GiB cannot be allocated in a test: a view that declares a length
 // stands for them, and throws once the writer starts reading it.
@@ -161,9 +162,9 @@ function declared(length) {
 	return bytes;
 }
 const tooLarge = { message: 'zip: archive too large' };
-assert.throws(() => Zip.pack([{ path: 'a', bytes: declared(0x100000000) }]), tooLarge);
+assert.throws(() => Zip.pack([{ path: 'a', bytes: declared(0xffffffff) }]), tooLarge);
 assert.throws(
-	() => Zip.pack([{ path: 'a', bytes: declared(0xffffffff) }]),
+	() => Zip.pack([{ path: 'a', bytes: declared(0xfffffffe) }]),
 	(error) => error === reading
 );
 // The offset of an entry is limited too: the first entry ends at `offset`.
@@ -176,9 +177,14 @@ const after = (offset) => {
 	];
 };
 assert.throws(
-	() => Zip.pack(after(0xffffffff)),
+	() => Zip.pack(after(0xfffffffe)),
 	(error) => error === reading
 );
-assert.throws(() => Zip.pack(after(0x100000000)), tooLarge);
+assert.throws(() => Zip.pack(after(0xffffffff)), tooLarge);
+// The last entry's end is where the directory starts: it has the same limit.
+const unread = new Uint8Array(0);
+Object.defineProperty(unread, 'length', { value: 0xfffffffe });
+Object.defineProperty(unread, Symbol.iterator, { value: () => [][Symbol.iterator]() });
+assert.throws(() => Zip.pack([{ path: 'a', bytes: unread }]), tooLarge);
 
 console.log('[OK] editor mutation: ZIP writer');
