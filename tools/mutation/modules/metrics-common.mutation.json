@@ -14,5 +14,167 @@
 			"mutate": ["{metrics}/src/web/**/*.js"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{metrics}/src/common/capture/physical_accepted_context.lua",
+			"source": "and value < math.huge and value % 1 == 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "math.huge % 1 is NaN, never 0, so the integer test refuses an infinity that the bound lets through."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_accepted_context.lua",
+			"source": "assert(frame, \"Accepted context lost source-frame ownership\")",
+			"original": "assert(frame, \"Accepted context lost source-frame ownership\")",
+			"replacement": "do end",
+			"reason": "The permission check just above saw the subscription attached and calls nothing in between, so enter() cannot return nil."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_accepted_context.lua",
+			"source": "assert(frame, \"Accepted context lost source-frame ownership\")",
+			"original": "\"Accepted context lost source-frame ownership\"",
+			"replacement": "\"\"",
+			"reason": "The permission check just above saw the subscription attached and calls nothing in between, so enter() cannot return nil."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_accepted_context.lua",
+			"source": "assert(lifetime.leave(frame), \"Accepted context frame already released\")",
+			"original": "\"Accepted context frame already released\"",
+			"replacement": "\"\"",
+			"reason": "The frame is a local of this call and left once, so this assertion message cannot be raised."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "return type(value) == \"number\" and value > -math.huge and value < math.huge and value % 1 == 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "math.huge % 1 is NaN, never 0, so the integer test refuses an infinity that the bound lets through."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "return type(value) == \"number\" and value > -math.huge and value < math.huge and value % 1 == 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "math.huge % 1 is NaN, never 0, so the integer test refuses an infinity that the bound lets through."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "if not ok then publishing = false; return refuse(tostring(record)) end",
+			"original": "publishing = false",
+			"replacement": "do end",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "if not ok then publishing = false; return refuse(tostring(record)) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "if not active then publishing = false; return false, \"Physical configuration subscription was revoked\" end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "dispatching = false; return channel.refuse(\"Invalid or unordered native context clock\")",
+			"original": "dispatching = false",
+			"replacement": "do end",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "dispatching = false; return channel.refuse(\"Invalid or unordered native context clock\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "if not active then dispatching = false; return false, \"Physical context subscription was revoked\" end",
+			"original": "dispatching = false",
+			"replacement": "do end",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "if not active then dispatching = false; return false, \"Physical context subscription was revoked\" end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "if not active then return nil end",
+			"original": "not active",
+			"replacement": "false",
+			"reason": "On a closed channel the publication below refuses and no ticket is returned; owns, mark and finish refuse a closed channel, so the ticket kept inside is never read."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "app_pid = integral(pid) and pid > 0 and pid or nil",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A process id of 0 would be kept, but completion also needs the state's id above 0 and equal to it, so it never correlates."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "window_pid = integral(pid) and pid > 0 and pid or nil",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A process id of 0 would be kept, but completion also needs the state's id above 0 and equal to it, so it never correlates."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "if rawequal(pending, ticket) then pending = nil end",
+			"original": "rawequal(pending, ticket)",
+			"replacement": "true",
+			"reason": "No writer can replace the pending ticket during a publication: begin refuses while dispatching, so pending is this ticket or already nil."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_release.lua",
+			"source": "M.MAX_HOLD_MS = math.floor((2 ^ 63 - 1) / 1000000)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "2^63 is a double, and adding or subtracting 1 or 2 rounds back to it, so the bound is the same number."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_release.lua",
+			"source": "M.MAX_HOLD_MS = math.floor((2 ^ 63 - 1) / 1000000)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "2^63 is a double, and subtracting 2 rounds back to it, so the bound is the same number."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_subscription_lifetime.lua",
+			"source": "active, detached = false, true",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Admission is read as active and not detached, and this line sets detached, so the value of active is never read again."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_subscription_lifetime.lua",
+			"source": "assert(lifetime.leave(frame), \"Subscription hint frame was already released\")",
+			"original": "\"Subscription hint frame was already released\"",
+			"replacement": "\"\"",
+			"reason": "The frame is a local of this call and left once, so this assertion message cannot be raised."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_subscription_lifetime.lua",
+			"source": "assert(lifetime.leave(frame), \"Subscription source frame was already released\")",
+			"original": "\"Subscription source frame was already released\"",
+			"replacement": "\"\"",
+			"reason": "The frame is a local of this call and left once, so this assertion message cannot be raised."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "if not active then publishing = false; return false, \"Physical configuration subscription was revoked\" end",
+			"original": "publishing = false",
+			"replacement": "do end",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		}
+	]
 }
