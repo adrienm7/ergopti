@@ -724,7 +724,7 @@ _KL_Hook_FrameCharacters(Intent, Token, &Delay) {
 	Pending := Keystats.scalar_fragment
 	Keystats.scalar_fragment := false
 	Paired := false
-	if Token != "" && _KL_Hook_ScalarOwnerCurrent(Pending, Intent)
+	if _KL_Hook_ScalarOwnerCurrent(Pending, Intent)
 		&& History.gaps.Length && History.gaps[-1] == Pending.gap
 		&& Pending.gap.position = History.position {
 		First := NumGet(StrPtr(Token), 0, "UShort")
@@ -790,11 +790,8 @@ _KL_Hook_CommitInput(Intent) {
 	} finally Critical(EntryCritical)
 	; FIFO commits the named predecessor first. Only its actual canonical
 	; publication can consume the matching native control-character echo.
-	if Intent.kind = "char" && IsObject(Intent.echo_of) && Intent.echo_of.recorded
-			&& _KL_Hook_InputLifecycleCurrent(Intent.echo_of)
+	if IsObject(Intent.echo_of) && Intent.echo_of.recorded
 		return true
-	if !Intent.filtered && !_KL_LlmJournalPrivacyStillCurrent(Intent.privacy)
-		Intent.filtered := true
 	GuardFn := _KL_Hook_InputCurrent.Bind(Intent)
 	NoteStarted := HotPath_Now()
 	delay := KL_Hook_NoteActivity(false, !Intent.filtered, Intent.tick,

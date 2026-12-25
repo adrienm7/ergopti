@@ -617,9 +617,7 @@ KL_Mouse_ParkTick(FilterFn := unset, PositionFn := unset, DistanceFn := unset) {
 		MouseGetPos(&mx, &my)
 	}
 
-	filtered := true
-	if (!KL_CaptureHeld() and Keystats.initialized)
-		filtered := _KL_Mouse_ShouldFilter(FilterFn?)
+	filtered := KL_CaptureHeld() || !Keystats.initialized || _KL_Mouse_ShouldFilter(FilterFn?)
 	return _KL_Mouse_ProcessParkSample(
 		KLMouse,
 		mx,

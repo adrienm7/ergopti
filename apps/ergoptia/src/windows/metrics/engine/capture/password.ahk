@@ -194,7 +194,6 @@ KL_PwClassStyleVerdict(Cls, Style, &Conclusive) {
 ; a window that cannot be read leaves it false so the caller fails safe.
 KL_DetectPasswordCheap(hwnd, &Conclusive) {
 		Conclusive := false
-		Cls := ""
 		Style := 0
 		try {
 				Cls := WinGetClass("ahk_id " . hwnd)
@@ -251,13 +250,11 @@ KL_PasswordFocusTrackingStart() {
 		}
 		if IsSet(_AHK_DRY_RUN)
 				return false
-		CallbackPtr := 0
 		try CallbackPtr := CallbackCreate(KL_PasswordFocusEventCallback, "F", 7)
 		catch as err {
 				try LoggerError("Keystats", "Password focus tracking callback creation failed: {1}.", err.Message)
 				return false
 		}
-		Hook := 0
 		try Hook := DllCall("SetWinEventHook",
 				"UInt", 0x8005,  ; EVENT_OBJECT_FOCUS
 				"UInt", 0x8005,
@@ -405,7 +402,7 @@ KL_OnPasswordWorkerTerminal(hwnd, FocusGeneration, CurrentHwndFn, ContextFn,
 				if A_IsSuspended
 						return false
 				Verdict := KL_ParsePasswordWorkerVerdict(Status, Result)
-				if !Verdict.Get("known", false) {
+				if !Verdict["known"] {
 						if (Status = "timeout" || Status = "failed")
 								try LoggerDebug("Keystats",
 										"Password UIA worker returned {1}; the verdict remains fail-closed.",
@@ -414,15 +411,14 @@ KL_OnPasswordWorkerTerminal(hwnd, FocusGeneration, CurrentHwndFn, ContextFn,
 				}
 				LiveContext := ContextFn.Call()
 				CurrentFocus := KL_PasswordFocusSnapshot()
-				if !(LiveContext is Map) || !(Context is Map) || !(Result is Map)
+				if !(LiveContext is Map) || !(Context is Map)
 						return false
 				if (CurrentFocus.Generation != FocusGeneration
 						|| CurrentHwndFn.Call() != hwnd
 						|| !UIASW_ContextMatches(Context, Result, LiveContext))
 						return false
 				KL_CommitPwCache(hwnd, A_TickCount,
-						Verdict.Get("secure", true), FocusGeneration,
-						Verdict.Get("element_id", ""))
+						Verdict["secure"], FocusGeneration, Verdict["element_id"])
 				return true
 		} finally {
 				KL_ClearPendingPasswordDetect(hwnd, FocusGeneration)

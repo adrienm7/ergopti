@@ -188,8 +188,7 @@ KL_Clip_OnChange(data_type) {
 			_KL_Clip_InvalidateProvenance(Generation)
 		return
 	}
-	if !_KL_Clip_InvalidateProvenance(Generation)
-		return
+	_KL_Clip_InvalidateProvenance(Generation)
 	PreviousCritical := Critical("On")
 	try Context := _KL_Clip_CaptureContext()
 	finally Critical(PreviousCritical)
@@ -232,13 +231,12 @@ KL_Clip_OnChange(data_type) {
 	}
 
 	Now := A_TickCount
-	RejectedBySuspend := false
 	; Provenance belongs to the same acceptance transaction as the actual row.
 	; A refused old handler cannot publish or erase a successor's metadata.
 	KL_AppendLog(Map(
 		"type", "clipboard_copy", "app", Context.app,
 		"content_type", content_type, "char_count", char_count
-	), &RejectedBySuspend, _KL_Clip_ContextCurrent.Bind(Context),
+	), , _KL_Clip_ContextCurrent.Bind(Context),
 		_KL_Clip_CommitCopy.Bind(Now, char_count, Context.app))
 }
 
@@ -338,18 +336,17 @@ KL_Clip_OnPaste() {
 	Fresh.Push(Now)
 	EmitBurst := Fresh.Length >= KLClipConst.PASTE_BURST_THRESHOLD
 	NextTicks := EmitBurst ? [] : Fresh
-	RejectedBySuspend := false
 	Accepted := KL_AppendLog(Map(
 		"type", "clipboard_paste", "app", Context.app,
 		"char_count", CopyLen, "copy_lag_ms", CopyLag, "source_app", CopyApp
-	), &RejectedBySuspend, _KL_Clip_PasteCurrent.Bind(Context, PreviousTicks),
+	), , _KL_Clip_PasteCurrent.Bind(Context, PreviousTicks),
 		_KL_Clip_CommitPaste.Bind(NextTicks))
 
 	if Accepted && EmitBurst {
 		KL_AppendLog(Map(
 			"type", "paste_burst", "app", Context.app,
 			"count", Fresh.Length, "window_ms", KLClipConst.PASTE_BURST_WINDOW_MS
-		), &RejectedBySuspend, _KL_Clip_PasteCurrent.Bind(Context, NextTicks))
+		), , _KL_Clip_PasteCurrent.Bind(Context, NextTicks))
 	}
 }
 

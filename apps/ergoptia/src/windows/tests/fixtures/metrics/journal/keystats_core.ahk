@@ -51,6 +51,8 @@ class Child {
 	static root := ""
 	; The time a case sets, "yyyy-MM-dd HH:mm:ss" and milliseconds; "" reads the clock.
 	static clock := ""
+	; Told each measured step, "label detail", as the capture ends it.
+	static step := (*) => 0
 }
 
 ; Records a call as "name arguments" and answers what the case asked for, 1 by default.
@@ -78,7 +80,7 @@ LoggerWarn(Tag, Message, Values*) => Child.logs.Push("warn " . Tag . " " . Forma
 LoggerError(Tag, Message, Values*) => Child.logs.Push("error " . Tag . " " . Format(Message, Values*))
 
 HotPath_Now() => 0
-HotPath_LogIfSlow(Label, Started, Detail := "") => 0
+HotPath_LogIfSlow(Label, Started, Detail := "") => (Child.step)(Label, Detail)
 HotPath_RecordLatency(Label, Elapsed, Threshold := 0) => Child.calls.Push("latency " . Label . " " . Threshold)
 HotPath_TimerSpan(Label, Fn) => (Child.calls.Push("span " . Label), Fn)
 
@@ -212,7 +214,7 @@ _Child_Restore() {
 ; An open journal in a folder of its own, no key typed yet.
 _Child_Open(Name) {
 	_Child_Restore()
-	Child.calls := [], Child.logs := [], Child.answers := Map(), Child.clock := ""
+	Child.calls := [], Child.logs := [], Child.answers := Map(), Child.clock := "", Child.step := (*) => 0
 	Child.root := A_Args[1] . "-" . Name
 	DirCreate(Child.root . "\app")
 	Keystats.initialized := true

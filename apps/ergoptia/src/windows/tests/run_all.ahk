@@ -1659,6 +1659,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/system/test_session_spans.ahk
 #Include unit/metrics/engine/capture/test_hook_tick_pause.ahk
 #Include unit/metrics/engine/capture/test_capture_hook.ahk
+#Include unit/metrics/engine/context/test_capture_receipts.ahk
 #Include unit/metrics/engine/journal/test_journal_owner.ahk
 ; Event-ID recovery is a pure module extracted from keystats.ahk so its real
 ; tail parser can be exercised without loading the OS-hooking entry module.
