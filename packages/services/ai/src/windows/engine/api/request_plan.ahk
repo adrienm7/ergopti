@@ -66,10 +66,10 @@ class LLMRequestPlan {
 		if !(Text is String)
 			throw TypeError("the word boundary needs a string")
 		Index := StrLen(Text)
-		if Index == 0 || !InStr(LLMRequestPlan.BOUNDARY_CHARS, SubStr(Text, Index, 1), true)
+		if Index == 0 || !InStr(LLMRequestPlan.BOUNDARY_CHARS, SubStr(Text, Index))
 			return false
 		while --Index >= 1 {
-			if !InStr(LLMRequestPlan.BOUNDARY_CHARS, SubStr(Text, Index, 1), true)
+			if !InStr(LLMRequestPlan.BOUNDARY_CHARS, SubStr(Text, Index, 1))
 				return true
 		}
 		return false

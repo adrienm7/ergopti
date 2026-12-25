@@ -68,8 +68,6 @@ LLM_Parser_StripThinking(text, streaming := false) {
 ; caller's slots.Length guard fires (llm-split-batch-no-cap fix).
 LLM_Parser_SplitBlocks(raw, max_count := 0) {
 	blocks := []
-	if (raw == "")
-		return blocks
 	work := raw . "==="
 	pos := 1
 	while RegExMatch(work, "s)(.*?)===", &m, pos) {
@@ -116,28 +114,22 @@ _LLM_Parser_CleanModelOutput(text) {
 }
 
 _LLM_Parser_EnforceWordLimits(text, max_w) {
-	if (text == "")
-		return ""
 	if !(max_w is Number) or max_w <= 0
 		return RegExReplace(text, "\s+$", "")
 	count := 0
 	rebuilt := ""
 	pos := 1
-	while RegExMatch(text, "(\S+)(\s*)", &m, pos) {
+	while RegExMatch(text, "\S+\s*", &m, pos) {
 		count += 1
 		if (count > max_w)
 			break
-		rebuilt .= m[1]
-		if (count < max_w)
-			rebuilt .= m[2]
+		rebuilt .= m[0]
 		pos := m.Pos + m.Len
 	}
 	return RegExReplace(rebuilt, "\s+$", "")
 }
 
 _LLM_Parser_ApplyFrenchTypography(s) {
-	if (s == "")
-		return s
 	s := StrReplace(s, "'", "’")
 	s := RegExReplace(s, " ([?!;])", " $1")
 	s := RegExReplace(s, " :", " :")
@@ -173,10 +165,6 @@ _LLM_Parser_DiffWithinLimits(Original, Corrected) {
 _LLM_Parser_CharLev(a, b) {
 	m := StrLen(a)
 	n := StrLen(b)
-	if (m = 0)
-		return n
-	if (n = 0)
-		return m
 	; AHK arrays are 1-based and reject index 0, so the classic 0..n Levenshtein
 	; rows are shifted by +1: array slot k holds the value for DP column k-1.
 	; (The previous port used 0-based indices — prev[0]/curr[0] — which threw
@@ -229,9 +217,10 @@ _LLM_Parser_GetChars(s) {
  * @returns {Boolean} True for nonspacing Unicode, ASCII word, or apostrophe.
  */
 _LLM_Parser_IsWordCharacter(Char) {
-	if (Char = "" or Char ~= "^\s$" or Char = Chr(0x00A0) or Char = Chr(0x202F))
+	if (Char = Chr(0x00A0) or Char = Chr(0x202F))
 		return false
-	return Char ~= "^[\w']$" or Char = Chr(0x2019) or Ord(Char) >= 128
+	; The typographic apostrophe is one of the characters past ASCII
+	return Char ~= "^[\w']$" or Ord(Char) >= 128
 }
 
 ; Tokenize into semantic elements: words (type 1), whitespace runs (type 2) and
@@ -479,13 +468,12 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		return ""
 	full_text := (Type(full_text) = "String") ? full_text : ""
 	tail_text := (Type(tail_text) = "String") ? tail_text : ""
-	block := StrReplace(block, "'", "’")
 	block := _LLM_Parser_CleanModelOutput(block)
 
 	; A rewrite answers a rewrite prompt (ai/engine/prediction/rewrite.ahk): it replaces the
 	; whole tail span the caller sent and never appends next words. The cleaner
 	; above normalised every spelling of the tag to this exact one.
-	is_rewrite := InStr(block, "REWRITE:", true) > 0
+	is_rewrite := InStr(block, "REWRITE:") > 0
 	is_advanced := (is_rewrite or InStr(block, "TAIL_CORRECTED") or InStr(block, "NEXT_WORDS"))
 
 	if is_advanced {

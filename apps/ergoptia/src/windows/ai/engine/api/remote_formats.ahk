@@ -172,18 +172,13 @@ LLM_RemoteFormats_BackboardDecisionAnswers(Response, &Where) {
 		Where := "answers"
 		return Response["answers"]
 	}
-	Content := Response.Get("content", 0)
-	if (Content is String) {
-		Decoded := ""
-		; Prose is the expected case here, not an error: the content is JSON
-		; only when Backboard puts Jev's decision in it
-		try Decoded := JsonParse(Content)
-		catch
-			Decoded := ""
-		if (Decoded is Map) && _LLM_RemoteFormats_IsTable(Decoded.Get("answers", "")) {
-			Where := "content"
-			return Decoded["answers"]
-		}
+	Decoded := ""
+	; Prose is the expected case here, not an error: the content is JSON
+	; only when Backboard puts Jev's decision in it
+	try Decoded := JsonParse(Response["content"])
+	if (Decoded is Map) && _LLM_RemoteFormats_IsTable(Decoded.Get("answers", "")) {
+		Where := "content"
+		return Decoded["answers"]
 	}
 	return ""
 }

@@ -97,7 +97,7 @@ LLM_Option_NormalizeStringArray(Value, Lowercase := false) {
  */
 LLM_Option_NormalizeModifierArray(Value) {
 	global CHORD_SEPARATOR
-	Items := LLM_Option_NormalizeStringArray(Value, true)
+	Items := LLM_Option_NormalizeStringArray(Value)
 	if !(Items is Array)
 		return false
 	if (Items.Length == 0)
@@ -120,6 +120,7 @@ LLM_Option_NormalizeModifierString(Value) {
 	if !_LLM_Option_TryConsumeString(Value, &AggregateChars)
 		return false
 	Value := Trim(Value)
+	; Nothing to read: the settings may ask before the chord grammar is loaded
 	if (Value == "")
 		return ""
 	Parts := StrSplit(StrReplace(Value, ",", CHORD_SEPARATOR), CHORD_SEPARATOR)
@@ -134,8 +135,6 @@ LLM_Option_NormalizeModifierString(Value) {
 
 LLM_Option_IsBuiltinProfileId(Id) {
 	global LLM_PROFILE_BUILTIN_ORDER
-	if !(Id is String)
-		return false
 	for BuiltinId in LLM_PROFILE_BUILTIN_ORDER
 		if Id == BuiltinId
 			return true
@@ -204,7 +203,7 @@ LLM_Option_NormalizeProfileRecords(Value, AllowBuiltinIds) {
 				return false
 			Copy[Key] := Item
 		}
-		for Key in ["id", "label", "system_single", "system_multi",
+		for Key in ["label", "system_single", "system_multi",
 			"system_multi_template", "raw_prompt"]
 			if Copy.Has(Key) && !(Copy[Key] is String)
 				return false
