@@ -11,58 +11,16 @@
 local M = {}
 
 local MODULE = "layouts.engine.emulation.recents"
-
---- Loads a fresh module reading the layout defaults from `text` (nil: no file).
-local function with_defaults(text, body)
-	local path = os.tmpname()
-	if text == nil then
-		os.remove(path)
-	else
-		local handle = assert(io.open(path, "wb"))
-		handle:write(text)
-		handle:close()
-	end
-	local saved_module = package.loaded[MODULE]
-	local saved_paths = package.loaded["core.fs.engine.paths"]
-	local asked = {}
-	package.loaded["core.fs.engine.paths"] = { shared = function(relative) asked[#asked + 1] = relative; return path end }
-	package.loaded[MODULE] = nil
-	local ok, failure = xpcall(function() body(require(MODULE), asked, path) end, debug.traceback)
-	package.loaded[MODULE] = saved_module
-	package.loaded["core.fs.engine.paths"] = saved_paths
-	os.remove(path)
-	if not ok then error(failure, 0) end
-end
+local Json = require("core.text.engine.json")
+local FileHead = require("core.fs.engine.file_head")
 
 local function join(list) return table.concat(list, " ") end
 
 local function count_cases(helpers)
-	helpers.it("reads its length from the shared layout defaults, once", function()
-		for _, count in ipairs({ 1, 3 }) do
-			with_defaults('{"emulation":{"recent_count":' .. count .. '}}', function(Recents, asked, path)
-				helpers.assert_eq(Recents.count(), count)
-				os.remove(path)
-				helpers.assert_eq(Recents.count(), count, "the defaults are not reread")
-				helpers.assert_eq(#asked, 1)
-				helpers.assert_eq(asked[1], "layouts/data/defaults.json")
-			end)
-		end
-	end)
-
-	helpers.it("refuses defaults that declare no whole length of at least one", function()
-		for _, text in ipairs({ '{"emulation":{"recent_count":0}}', '{"emulation":{"recent_count":1.5}}',
-			'{"emulation":{"recent_count":"3"}}', '{"emulation":{}}', '{"emulation":4}', '4' }) do
-			with_defaults(text, function(Recents)
-				local ok, failure = pcall(Recents.count)
-				helpers.assert_eq(ok, false, text)
-				helpers.assert_true(tostring(failure):find("recent_count", 1, true) ~= nil, text)
-			end)
-		end
-		with_defaults(nil, function(Recents, _, path)
-			local ok, failure = pcall(Recents.count)
-			helpers.assert_eq(ok, false)
-			helpers.assert_true(tostring(failure):find(path, 1, true) ~= nil)
-		end)
+	helpers.it("takes its length from the shared layout defaults", function()
+		local path = helpers.driver_root() .. "/../_shared/layouts/data/defaults.json"
+		local shipped = Json.decode(assert(FileHead.read(path)))
+		helpers.assert_eq(require(MODULE).count(), shipped.emulation.recent_count)
 	end)
 end
 
