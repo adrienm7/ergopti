@@ -471,10 +471,14 @@ end
 --- @return table|nil source
 --- @return table|nil document
 local function guarded_store_readback(read_source)
+	-- No test reaches this: every caller refuses a store in use before it reads.
+	-- Kept because a nested readback would lower the fence of the write around it.
+	if _owned_io_busy then return nil end
 	_owned_io_busy = true
-	local source, document, proof = read_source()
+	-- Left up by an error, the fence would refuse every later change of a setting.
+	local okay, source, document, proof = pcall(read_source)
 	_owned_io_busy = false
-	return source, document, proof
+	if okay then return source, document, proof end
 end
 
 --- Keeps the private cohort's strict read policy through terminal readback.
