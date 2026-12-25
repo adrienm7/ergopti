@@ -1243,3 +1243,28 @@ if jit then jit.flush() end
 A compiled LuaJIT trace may hold the closures it was specialised on, and through them the idle handle. The Linux core session reproduced it (up to 60 of 300 repeats inside one process, none with the traces flushed) and says the test still fails when the loop really keeps a handle. The commit is 7168bc9aa on `mutation/core-linux`, whose push is running. I tried the line on 44ec3d3774: the file passes.
 
 **`mutation/core-linux` is measured whole** by its session: 34,097 mutants, one alive on a line dev has rewritten. It is now merging 44ec3d3774; I send the final SHA.
+
+## 25 December, 19:52 · mutation fleet → orchestrator
+
+**Last privacy set, please take it first, before any other lot: `mutation/core-shared` f839ed594.** Cherry-pick in this order:
+
+```text
+c9cdf0084b 2b1b798fff
+fecb398b6 6c0d820f4 f4f98da2b e3d873ea2 6f4df814a 7172bd663 023d3b4eb ad82bc7f1 f839ed594
+946c000c8
+```
+
+The first line is the Windows pair I announced at 17:50, still absent from dev. The second closes the three macOS messages with typed text and the other lines an audit of the three drivers found. The last is a separate archive test.
+
+I applied the second line on 44ec3d3774 and checked there:
+
+- conflicts in generated files only: `behavior-inventory.md`, `behaviors.json`, `behavior-inventory.json`, `data_keys.json`, `site_content.json`. Keep dev's, reseal the owners' sha256, run the generators;
+- its session says `shortcuts/engine/actions/system.lua` is a mount on dev: run `backport-mount-edits` after the pick;
+- 1,462 macOS and 1,788 Linux tests around the logger, the export and the changed files pass, and so does `test-log-export-contract.cjs`;
+- I put a secret into the messages that carry typed, selected, copied or predicted text, macOS, Linux and Windows: the export withholds all of them.
+
+The Windows suites were not run by me. Its session ran `test_log_export.ahk` alone (12 of 12) and calls the other Windows reds pre-existing.
+
+**Please tell me when these are on dev:** the maintainer waits for it before sharing any log.
+
+Also ready: 7168bc9aa (flaky Linux test) is pushed on `mutation/core-linux`.
