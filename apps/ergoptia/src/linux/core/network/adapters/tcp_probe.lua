@@ -168,10 +168,10 @@ end
 --- @param relay string "scheme://[user@]host:port" as the proxy policy admits it.
 --- @return string|nil host, integer|nil port
 function M.relay_address(relay)
-	if type(relay) ~= "string" then return nil, nil end
+	if type(relay) ~= "string" then return nil end
 	-- Policy and curl both use the URL authority, independently of its suffix.
 	local scheme, authority = relay:match("^(%a[%w+%.%-]*)://([^/?#]+)")
-	if not authority then return nil, nil end
+	if not authority then return nil end
 	scheme = scheme:lower()
 	authority = authority:gsub("^.*@", "")
 	-- IPv4-mapped IPv6 addresses may contain a dotted decimal suffix.
@@ -179,14 +179,14 @@ function M.relay_address(relay)
 	if not host then host, port = authority:match("^([^:]+):(%d+)$") end
 	if not host then
 		host = authority:match("^%[([^%]]+)%]$") or authority:match("^([^:%[%]]+)$")
-		if host then port = scheme == "https" and 443 or 1080 end -- libcurl proxy defaults.
+		port = scheme == "https" and 443 or 1080 -- libcurl proxy defaults.
 	end
 	port = tonumber(port)
-	if not host or not port or port < 1 or port > 65535 then return nil, nil end
+	if not host or port < 1 or port > 65535 then return nil end
 	-- Curl resolves percent-encoded hostname bytes before connecting; the
 	-- reachability probe must contact that same host, including IPv6 zones.
 	host = host:gsub("%%(%x%x)", function(hex) return string.char(tonumber(hex, 16)) end)
-	if host:find("%z") then return nil, nil end
+	if host:find("%z") then return nil end
 	return host, port
 end
 

@@ -56,7 +56,7 @@ function M.exec(command, input, options)
 	else
 		framed = command .. "; " .. receipt
 	end
-	local contents, status = (Shell.exec(framed) or ""):match("^(.*)\n" .. prefix .. "(%d+)\n$")
+	local contents, status = Shell.exec(framed):match("^(.*)\n" .. prefix .. "(%d+)\n$")
 	local code = tonumber(status)
 	if not code or code > 255 then return nil, "missing OpenSSL exit receipt" end
 	if code ~= 0 then return nil, "OpenSSL exited with status " .. status end

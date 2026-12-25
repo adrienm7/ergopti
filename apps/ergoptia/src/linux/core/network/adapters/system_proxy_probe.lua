@@ -98,11 +98,11 @@ end
 --- @param names table Every bound that must be there.
 --- @return table|nil limits
 local function policy_limits(pick, names)
-	local picked, limits = pcall(function()
+	local _, limits = pcall(function()
 		return pick(Json.decode(shared_file("core/network/data/proxy_policy.json", 32768)))
 	end)
-	if not picked then return nil end
 	for _, name in ipairs(names) do
+		-- A refusal is a text, which names no bound.
 		local value = limits[name]
 		if type(value) ~= "number" or value < 1 or value % 1 ~= 0 then return nil end
 	end

@@ -385,6 +385,11 @@ helpers.describe("curl identity bounds: ambiguous receipts", function()
 			helpers.assert_nil(owner:observe_planned("/bin/curl"), "case " .. index)
 			helpers.assert_eq(owner:is_settled(), case[2], "case " .. index)
 		end
+		local closes = 0
+		Exact.new((scripted({ answers = { fs_open = function() return 2147483648 end, fs_close = function() closes = closes + 1; return true end } }))):observe_planned("/bin/curl")
+		helpers.assert_eq(closes, 0, "a number that is no descriptor is not closed")
+		local _, named = Exact.new((scripted({ answers = { fs_fstat = function() return nil, "EIO" end } }))):observe_planned("/bin/curl")
+		helpers.assert_nil(named, "a file without an identity is not named")
 		local native, state = scripted({ answers = { fs_open = function(_, state, path)
 			if state.used then return "default" end
 			state.used = true

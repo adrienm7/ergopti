@@ -59,7 +59,8 @@ local function load(config)
 		["core.network.engine.managed_http_deadline"] = { start = function(...) seen.pause = { ... }; return "pause" end },
 		["core.network.engine.managed_http_resume"] = { new = function(ports) seen.resume = ports; return "resume" end },
 		["core.logger.engine.shim"] = {
-			error = function() seen.errors = seen.errors + 1 end, warn = function() seen.warnings = seen.warnings + 1 end,
+			error = function(tag) assert(tag == "core.network.adapters.http_client"); seen.errors = seen.errors + 1 end,
+			warn = function(tag) assert(tag == "core.network.adapters.http_client"); seen.warnings = seen.warnings + 1 end,
 		},
 	}
 	local names = {}

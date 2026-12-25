@@ -259,6 +259,14 @@ helpers.describe("system proxy lookup: ownership", function()
 		helpers.assert_eq(state.errors, 0)
 	end)
 
+	helpers.it("(proxy-lookup) answers once when each close is over in its own call", function()
+		local operation, state, answers = Ports.start({ answers = { close = function(_, _, handle, callback) handle.closing = true; callback() end } })
+		local told = 0
+		operation.on_settled(function() told = told + 1 end)
+		state.finish(Json.encode(Ports.selection()))
+		helpers.assert_eq({ #answers, told, operation.is_settled() }, { 1, 1, true })
+	end)
+
 	helpers.it("(proxy-lookup) reports each raising callback", function()
 		local adapter, state = Ports.load()
 		local operation = assert(adapter.lookup_owned(Ports.URL, { owner = "owner", timeout_ms = 5, on_native_terminal = raise }, raise))

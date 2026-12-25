@@ -139,7 +139,7 @@ function M.new(native, report)
 	end
 	--- A cancelled observation makes no further native call but its closes.
 	function token:cancel()
-		self._cancelled, self._sealed = true, true
+		self._cancelled = true
 		settle()
 		return self._settled
 	end

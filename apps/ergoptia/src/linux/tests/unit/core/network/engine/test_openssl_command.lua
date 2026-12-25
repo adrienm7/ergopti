@@ -56,6 +56,16 @@ helpers.describe("OpenSSL command receipts", function()
 			eq(reason, nil)
 		end
 	end)
+	helpers.it("ends the text on a line of its own, which the text does not hold", function()
+		for _, text in ipairs({ "", "abc", "abc\n", "ERGOPTI_STDIN" }) do
+			scripted(function(command)
+				local token = command:match("4<<'([%w_]+)'")
+				eq(command:sub(-#text - #token - 3), "\n" .. text .. "\n" .. token .. "\n")
+				eq(("\n" .. text .. "\n"):find("\n" .. token .. "\n", 1, true), nil)
+				return ""
+			end, CAT, text)
+		end
+	end)
 	helpers.it("leaves the text on stdin only, under no other descriptor", function()
 		-- The process that runs the tests may itself hold a fourth descriptor: only the text's own counts.
 		eq(Command.exec("{ read -r text; [ /proc/$$/fd/4 -ef /proc/$$/fd/0 ] && printf open || printf closed; }", "secret\n"), "closed")

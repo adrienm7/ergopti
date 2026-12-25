@@ -66,7 +66,6 @@ end
 --- @param handle any
 local function close_handle(request, handle)
 	local receipt = request.handles[handle]
-	if not receipt then return end
 	local inspected, closing = pcall(luv.is_closing, handle)
 	if not inspected or closing then return end
 	pcall(luv.close, handle, function()
@@ -250,7 +249,6 @@ function M.lookup_owned(url, options, callback)
 		owner = options.owner, callback = callback, operation = operation,
 		on_native_terminal = options.on_native_terminal,
 		handles = {}, packet = "", stderr_bytes = 0,
-		exited = false, spawned = false, terminal = false,
 	}
 	_owned[request.owner] = operation
 	function operation.is_settled() return operation._settled end
@@ -273,7 +271,7 @@ function M.lookup_owned(url, options, callback)
 	function operation.retry_cleanup()
 		if operation._settled then return true end
 		if not request.terminal then return false end
-		if not stop(request) then return false end
+		stop(request)
 		cleanup(request)
 		return operation._settled
 	end
