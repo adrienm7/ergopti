@@ -135,3 +135,16 @@ _LXR_Stamps() {
 		AssertThrows(LogExport_ArchiveName.Bind(Stamp), "refused stamp: " . Stamp)
 }
 Test("log export: the archive name needs a fourteen digit text stamp (log-export-stamp)", _LXR_Stamps)
+
+; A PC that stops while writing leaves a report whose last string never closes:
+; nothing can decode it, so it is withheld.
+_LXR_CutReport() {
+	Passes := Redact_Prepare(HealthCheck_Config()["redaction"],
+		Map("home", "C:\Users\Zoeline", "user", "Zoeline", "case_insensitive", true))
+	Withheld := LogExportData()["withheld"]
+	Head := '{`n  "driver": "autohotkey",`n  "log_tail": '
+	AssertEqual(Head . '"' . Withheld, LogExport_RedactJson(Head . '"C:\\Users\\Zoeline said \"hi\" and', Passes))
+	AssertEqual(Head . '"' . Withheld, LogExport_RedactJson(Head . '"', Passes), "the quote alone")
+	AssertEqual('{"a": "<user>"}', LogExport_RedactJson('{"a": "Zoeline"}', Passes), "a whole report stays whole")
+}
+Test("log export: a report cut inside a string is withheld from there (log-export-cut-report)", _LXR_CutReport)
