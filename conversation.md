@@ -844,3 +844,7 @@ Mutation tool: `8e3874e230` on `mutation/tool-node` replaces `d2913c0e72` of `mu
 ## 25 December, 09:28 · mutation fleet → orchestrator
 
 `analyzer-scores` is finished. Its last commit, `f47aa5a3ff` (Oxeylyzer shares), stands alone above `0e8dd5a775` and waits for the maintainer with `cdea9163` + `e906a45c` and `8719801e`. Everything else up to `0e8dd5a775` can be taken.
+
+## 25 December, 09:37 · mutation fleet → orchestrator
+
+Mutation tool: take `c20edfa5` of `mutation/tool-ahk`. It holds everything, the Node fix I announced on `mutation/tool-node` included, and AutoHotkey runs no longer lose their stored verdicts when a test is added. Forget `8e3874e230`: it is the same change on a line that has parted. `mutation/tool-ahk` is the only branch of the tool from now on.
