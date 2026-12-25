@@ -359,7 +359,7 @@ enum LauncherLog {
 
 	/// Opens the user-owned log directory through the same resolver as the Lua
 	/// log sink, so a symlinked ~/Library/Logs layout is honoured identically.
-	private static func openLogDirectory(
+	static func openLogDirectory(
 		_ directoryPath: String,
 		onFailure: ((String, Int32) -> Void)?
 	) -> Int32 {
