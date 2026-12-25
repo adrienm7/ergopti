@@ -2706,8 +2706,6 @@ _SR_TreePoll(ApplyTimer := 0) {
 					claim := _SR_TreeClaimTaskLocked(state, true, false)
 					if IsObject(claim)
 						claim["NativeErrors"].Push(wait_diagnostic)
-				} else {
-					continue
 				}
 			}
 

@@ -260,6 +260,18 @@ _SRJ_ThreadNotClosed(World) {
 }
 _SRJ_Test("a handle that cannot be closed at the start is closed later", _SRJ_ThreadNotClosed)
 
+_SRJ_OpenThreadSaid(World) {
+	World.Refuse("close thread", 6)
+	Task := _SRJ_Started(World)
+	AssertContains(_SRJ_Log(_SR_TreePoll), " poll diagnostic: CloseHandle(thread) failed (Win32 6).", "while the program runs, not once it is over")
+	AssertEqual("", _SRJ_Log(_SR_TreePoll), "said once")
+	World.Refuse("close thread", 7)
+	AssertContains(_SRJ_Log(_SR_TreePoll), "(Win32 7).")
+	World.Accept("close thread")
+	AssertEqual(true, Task.Handle.terminate())
+}
+_SRJ_Test("a handle that stays open is said while the program runs", _SRJ_OpenThreadSaid)
+
 ; What the owner does while its child starts, and the answers it gets.
 _SRJ_During(World, Act) {
 	Receipt := "none", Again := "none"
