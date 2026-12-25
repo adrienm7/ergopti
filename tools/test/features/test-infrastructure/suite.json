@@ -968,6 +968,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-site-admission-command.cjs"],
 			"repro": "npm run test:site-admission-command"
+		},
+		{
+			"id": "tools-ci-site-artifact-limits",
+			"ordinal": 1015,
+			"name": "The site artifact refuses one foreign field, one byte or one member past each limit, and closes what it reads",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-artifact-limits.cjs"],
+			"repro": "npm run test:site-artifact-limits"
 		}
 	]
 }

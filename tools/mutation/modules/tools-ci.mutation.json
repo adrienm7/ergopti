@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-site-artifact-limits.cjs",
 				"{tools.test}/test-site-admission-command.cjs",
 				"{tools.test}/test-site-admission-refusals.cjs",
 				"{tools.test}/test-change-impact-run.cjs",
@@ -135,6 +136,48 @@
 			"original": "'pipe'",
 			"replacement": "''",
 			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
+		},
+		{
+			"file": "{tools}/ci/site-artifact.cjs",
+			"source": "fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "O_NOFOLLOW and O_NONBLOCK are non-zero wherever Node defines them, so the fallback is added only where they are absent (Windows), which this measure does not run."
+		},
+		{
+			"file": "{tools}/ci/site-artifact.cjs",
+			"source": "const buffer = Buffer.allocUnsafe(65536);",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The size of the read buffer changes no byte of the capture or of its hash."
+		},
+		{
+			"file": "{tools}/ci/site-artifact.cjs",
+			"source": "execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })",
+			"original": "'ignore'",
+			"replacement": "''",
+			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
+		},
+		{
+			"file": "{tools}/ci/site-artifact.cjs",
+			"source": "execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })",
+			"original": "'pipe'",
+			"replacement": "''",
+			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
+		},
+		{
+			"file": "{tools}/ci/site-artifact.cjs",
+			"source": "return rows.sort((left, right) => (left.path < right.path ? -1 : 1));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Member paths are unique, so no two compared rows are equal and only the sign of the answer orders them."
+		},
+		{
+			"file": "{tools}/ci/site-artifact.cjs",
+			"source": "return rows.sort((left, right) => (left.path < right.path ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Member paths are unique, so no two compared rows are equal and only the sign of the answer orders them."
 		}
 	]
 }
