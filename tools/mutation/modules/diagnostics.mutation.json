@@ -970,6 +970,97 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "the only refusal of surviving is the unreachable guard above"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "session.action_epoch = (session.action_epoch or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the epoch is only compared for equality: any new value retires the previous action"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "session.action_epoch = (session.action_epoch or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the epoch is only compared for equality: any new value retires the previous action"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "session.action_epoch = (session.action_epoch or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the epoch is only compared for equality: any new value retires the previous action"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "completed = true",
+			"original": "completed = true",
+			"replacement": "",
+			"reason": "the failure was just reported, and the reported flag refuses a later completion"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "completed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the failure was just reported, and the reported flag refuses a later completion"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "session.controller = nil",
+			"original": "session.controller = nil",
+			"replacement": "",
+			"reason": "the retired session is dropped as a whole: only the garbage collector could tell"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "NativeClose.disarm(webview)",
+			"original": "NativeClose.disarm(webview)",
+			"replacement": "",
+			"reason": "binding the close owner disarms the same view again before it is shown"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "local ok_html, html = pcall(ui_builder.build_injected_html, (Paths.shared(\"ui/error_dialog\") or \"\") .. \"/\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the fallback is reached only without the installed shared tree, where no page can be built either way"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "if _session ~= session then return false end",
+			"original": "_session ~= session",
+			"replacement": "false",
+			"reason": "every caller of close has just checked that the session is the current one"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "if _session ~= session then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every caller of close has just checked that the session is the current one"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "if session.closing then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the one caller reading the answer also requires the session to be gone, and this one is kept: it refuses either way"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the one caller reading the answer also requires the session to be gone, and this one is kept: it refuses either way"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the one caller reading the answer also requires the session to be gone, and this one is kept: it refuses either way"
 		}
 	]
 }
