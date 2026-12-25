@@ -52,7 +52,6 @@ end
 -- ====================================
 
 helpers.describe("keyboard hook: a start refused before it opens a device", function()
-
 	helpers.it("refuses options it cannot honour", function()
 		refuses("an unknown layout family", { start = { layout = "dvorak" } })
 		refuses("a hold policy that is no function", { start = { onHoldAdmission = true } }, nil, true)
@@ -64,6 +63,40 @@ helpers.describe("keyboard hook: a start refused before it opens a device", func
 	helpers.it("refuses managed capture when the reader is not the original one", function()
 		refuses("a reader loaded before the hook", { managed = true, warm_reader = true })
 		refuses("a replaced reader port", { managed = true }, function(w) w.reader.grab = function() return true end end)
+	end)
+
+	helpers.it("says that the reader is not the original one", function()
+		for _, warm in ipairs({ true, false }) do
+			Session.run({ idle = true, managed = true, warm_reader = warm }, function(w)
+				if not warm then w.reader.grab = function() return true end end
+				w.hook.start(w.start_options)
+				helpers.assert_eq(w.said[#w.said], "start(): original Reader authority is unavailable — refusing managed capture.")
+			end)
+		end
+	end)
+
+	helpers.it("needs no right on the output for a recorder", function()
+		local function starts(label, prepare)
+			Session.run({ idle = true }, function(w)
+				prepare(w)
+				helpers.assert_eq({ w.hook.start(w.start_options), w.hook.isRunning() }, { true, true }, label)
+			end)
+		end
+		starts("the writer disowns its broker", function(w) w.unbound = true end)
+		starts("the broker directory was replaced", function(w) w.brokers.for_channel = function() return w.broker, w.binding end end)
+		starts("another broker than the last session's", function(w)
+			w.hook.start(w.start_options)
+			w.hook.stop()
+			w.start_options.outputBroker = w.brokers.controlled()
+		end)
+	end)
+
+	helpers.it("names the step that failed for a reader it does not own", function()
+		Session.run({ idle = true, warm_reader = true }, function(w)
+			w.refused.open["keyboard:" .. LEFT] = true
+			w.hook.start(w.start_options)
+			helpers.assert_eq(w.hook.last_stop(), { deliberate = false, reason = "emergency_stop", detail = "startup source publication refused" })
+		end)
 	end)
 
 	helpers.it("refuses to capture without a readable layout", function()
@@ -93,7 +126,9 @@ helpers.describe("keyboard hook: a start refused before it opens a device", func
 			w.on.output_current = function() error("controlled output failure", 0) end
 		end)
 	end)
+end)
 
+helpers.describe("keyboard hook: the outputs and devices a start refuses", function()
 	helpers.it("refuses devices that are missing, unreadable or not keyboards", function()
 		refuses("no keyboard at all", { keyboards = {} })
 		refuses("the second keyboard is unreadable", {}, function(w) w.refused.available[RIGHT] = true end)
@@ -118,7 +153,6 @@ helpers.describe("keyboard hook: a start refused before it opens a device", func
 			package.loaded["platform.focus.window_info"].getFocused = function() w.hook.stop() end
 		end, true)
 	end)
-
 end)
 
 

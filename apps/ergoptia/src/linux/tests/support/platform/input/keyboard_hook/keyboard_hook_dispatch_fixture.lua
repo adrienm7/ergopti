@@ -40,6 +40,8 @@ local function layout_ports(s)
 		modifier_role = function(code) return ROLES[code], nil end,
 		caps_locked = function() return false end,
 		restore_compose = function(mark) s.restored[#s.restored + 1] = mark; return true end,
+		inverse_table = function() return {}, nil, { map = s.map } end,
+		inverse_current = function(receipt) return receipt.map == s.map end,
 		peek_text = function(code) return TEXT[code] and TEXT[code][1], nil end,
 		process = function(code, value)
 			s.captures[#s.captures + 1] = code .. ":" .. value
@@ -225,7 +227,7 @@ local function new_session(options)
 	local s = { on = { reader = {}, layout = {}, finder = {}, issuer = {} }, now = options.now or 1000, resolution = 0,
 		keyboards = options.keyboards or { M.KEYBOARD }, pointers = options.pointers or {},
 		logs = {}, wire = {}, chars = {}, keys = {}, physical = {}, holds = {}, clicks = {}, reports = {},
-		captures = {}, restored = {},
+		captures = {}, restored = {}, map = 1,
 		source_generation = function() return 1, nil, function() return true end end }
 	event_methods(s)
 	return s

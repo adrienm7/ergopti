@@ -39,7 +39,7 @@ local LETTERS = { [30] = "a", [48] = "b", [46] = "c" }
 --- @return table world
 local function new_world(options)
 	local world = { trail = {}, on = {}, kernel = {}, queues = {}, held = {}, leds = {}, masks = {}, names = {},
-		virtual = {}, validated = {}, log = {}, stamp = 0, map = 1,
+		virtual = {}, validated = {}, log = {}, said = {}, stamp = 0, map = 1,
 		keyboards = options.keyboards or { "/dev/input/event1" }, pointers = options.pointers or {},
 		refused = { open = {}, grab = {}, ungrab = {}, available = {}, kind = {}, lease = {}, retire = {}, emit = {} },
 		output = { current = true, retired = false, retires = true } }
@@ -190,13 +190,16 @@ function M.engine(world, keys, combinations)
 	return engine
 end
 
---- A logger that keeps the level of every line.
+--- A logger that keeps the level and the text of every line.
 --- @param world table
 --- @return table module
 local function new_logger(world)
 	local logger = {}
 	for _, level in ipairs(LEVELS) do
-		logger[level] = function() world.log[level] = (world.log[level] or 0) + 1 end
+		logger[level] = function(_, format, ...)
+			world.log[level] = (world.log[level] or 0) + 1
+			world.said[#world.said + 1] = string.format(format, ...)
+		end
 	end
 	return logger
 end
@@ -210,6 +213,7 @@ local function install(world, options)
 	for _, name in ipairs(WRITER_PORTS) do world.writer[name] = function() return nil end end
 	world.broker = new_broker(world)
 	world.capture, world.brokers, world.issuer = new_capture(world), new_brokers(world), new_issuer(world)
+	for _, name in ipairs(options.lacks or {}) do world.capture[name] = nil end
 	package.loaded[WRITER] = world.writer
 	package.loaded["platform.input.modifier_broker"] = world.brokers
 	package.loaded["layouts.adapters.xkb_capture"] = world.capture
@@ -281,7 +285,7 @@ end
 
 --- Runs one case over a fresh hook and restores the package table.
 --- @param options table|nil keyboards, pointers, observe, managed, warm_reader, start, engine
----   (function(world) returning the engine), idle (do not start the hook).
+---   (function(world) returning the engine), idle (do not start the hook), lacks (the layout ports missing).
 --- @param body function Receives the world.
 function M.run(options, body)
 	options = options or {}
