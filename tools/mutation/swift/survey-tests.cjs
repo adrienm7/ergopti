@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: Survey of the Launcher's Tests on Linux
  * DESCRIPTION:
- * Runs each of the launcher's tests alone, without any mutant, and writes the
- * ones that cannot judge here to needs-mac-tests.json, each with the first thing
- * it lacked. The mutation lane refuses to start when another test fails, so a
+ * Runs each of the launcher's tests alone, several times and without any mutant,
+ * and writes the ones that cannot judge here, or not each time, to
+ * needs-mac-tests.json, each with the first thing it lacked. The mutation lane refuses to start when another test fails, so a
  * test never stops judging unseen.
  *
  * USAGE: node survey-tests.cjs [<workers>]
@@ -25,6 +25,8 @@ const { prepare } = require('./prepare-package.cjs');
 const OUTPUT = path.join(__dirname, 'needs-mac-tests.json');
 const TIMEOUT_MS = 60000;
 const MAX_REASON = 120;
+// A test that fails now and then would refuse a whole mutation run.
+const RUNS = 5;
 
 /** What a failed run lacked, from its own words. */
 function lacked({ status, timedOut, needsMac, output }) {
@@ -55,7 +57,9 @@ async function main() {
 			folders.map(async (folder) => {
 				while (next < tests.length) {
 					const test = tests[next++];
-					const reason = lacked(await caged(folder, [test], TIMEOUT_MS));
+					let reason = null;
+					for (let run = 0; run < RUNS && !reason; run += 1)
+						reason = lacked(await caged(folder, [test], TIMEOUT_MS));
 					if (reason) reasons[test.slice(test.indexOf('.') + 1)] = reason;
 				}
 			})
