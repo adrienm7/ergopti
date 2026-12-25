@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_candidate_witness.ahk
+﻿; tests/fixtures/ai/nav_owner/terminal_cases/candidate_witness.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Candidate Witness
@@ -60,6 +60,10 @@ _LNQC_AdmittedCase() {
 	Inactive := _LLM_NavEventOwnerTerminalRouteBuild(Map("active", 0, "caps", 0), 1)
 	Native := Map("mode", "native", "factory", 0, "rows", Map())
 	AssertEqual(1, _LLM_NavEventOwnerCaptureTerminalCandidate(Inactive, Native).Call(), "natural routes need no layout")
+	Inactive["routes"].Length := 1
+	Loop 15
+		Inactive["recipes"].Delete(Inactive["routes"][1]["recipe_id"] + A_Index)
+	AssertEqual(1, _LLM_NavEventOwnerCaptureTerminalCandidate(Inactive, Native).Call(), "one route is enough")
 }
 Test("terminal candidate witness: a complete build is witnessed", () => _LNQF_WithState(_LNQC_AdmittedCase))
 
@@ -71,7 +75,7 @@ _LNQC_ShapeCase() {
 	_LNQC_AssertRefused("The pending terminal candidate has an invalid shape.", Map(
 		"no candidate", (P) => P.Candidate := 0, "no digit cell", (P) => P.Cell := 0,
 		"no routes", (P) => P.Candidate.Delete("routes"), "routes in a Map", (P) => P.Candidate["routes"] := Map(),
-		"observed routes", (P) => Observed(P.Routes), "no reasons", (P) => P.Candidate.Delete("unconverted"),
+		"observed routes", (P) => Observed(P.Routes), "derived routes", (P) => ObjSetBase(P.Routes, _LNQC_List.Prototype), "no reasons", (P) => P.Candidate.Delete("unconverted"),
 		"observed reasons", (P) => Observed(P.Reasons), "no recipes", (P) => P.Candidate["recipes"] := []))
 	_LNQC_AssertRefused("The pending terminal candidate is incomplete.", Map(
 		"no route", (P) => (P.Candidate["routes"] := [], P.Candidate["recipes"] := Map()),
@@ -87,6 +91,9 @@ _LNQC_ShapeCase() {
 	_LNQC_AssertRefused("A pending coverage explanation is not text.", Map("a number", (P) => P.Reasons[3] := 5))
 }
 
+class _LNQC_List extends Array {
+}
+
 ; Moves the first admission under another identity.
 _LNQC_Rekey(Parts, Id) {
 	Parts.Recipes[Id] := Parts.Recipes[1], Parts.Recipes.Delete(1)
@@ -98,6 +105,7 @@ _LNQC_FamilyCase() {
 	Kinds := Map()
 	for Kind in [0, 7, "4"]
 		Kinds["kind <" . Kind . ">"] := _LNQC_SetKind.Bind(Kind)
+	Kinds["no kind"] := (P) => (P.Routes[1].Delete("kind"), P.Recipes[1]["route"].Delete("kind"))
 	_LNQC_AssertRefused("A pending canonical admission has an invalid route kind.", Kinds)
 	_LNQC_AssertRefused("A pending model recipe is not a plain Map.",
 		Map("observed", (P) => P.Recipes[17]["recipe"].DefineProp("Get", {Call: (*) => 0})))
@@ -160,7 +168,7 @@ Test("terminal candidate witness: ten digits keep their own bindings", () => _LN
 ; ====================================
 _LNQC_CanonicalCase() {
 	Foreign := "The pending recipe does not belong to the captured canonical source."
-	Changes := Map("no source", (P) => P.Canonical := 0, "an inactive source", (P) => P.Canonical["active"] := 0,
+	Changes := Map("no source", (P) => P.Canonical := 0, "no activity", (P) => P.Canonical.Delete("active"), "an inactive source", (P) => P.Canonical["active"] := 0,
 		"text", (P) => P.Canonical["active"] := "1", "no model", (P) => P.Canonical["model"] := 0,
 		"another model", (P) => P.Canonical["model"] := Map(), "another layout", (P) => P.Canonical["layout_name"] := "other",
 		"another case", (P) => P.Canonical["layout_name"] := StrUpper(P.Canonical["layout_name"]))

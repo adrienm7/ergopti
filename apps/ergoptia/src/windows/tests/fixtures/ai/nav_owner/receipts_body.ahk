@@ -11,6 +11,7 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\library_standins.ahk
+#Include %A_LineFile%\..\layout_standins.ahk
 
 
 
@@ -167,6 +168,20 @@ _LNRC_Served() {
 		_LOCH_Equal(Told . "; restarting its exact plan.", _LNLB_Errors(), "code <" . Code . ">")
 		_LOCH_Equal(false, _LLM_NavEventOwnerQuarantined)
 	}
+	; The hook's answer may come after another transition took the owner.
+	for Name in ["Starting", "Stopping", "StopPending", "PendingStopRecovery", "Quarantined"] {
+		_LNRC_Owner()
+		_LLM_NavEventOwnerPort["last_error"] := _LNRC_Taken.Bind(Name, true)
+		_LLM_NavEventOwnerCheckNativeHealth()
+		_LNRC_Set(Name, false)
+		_LOCH_Equal("", _LOCH_Take() . _LNLB_Errors(), Name . ": a late fault stops nothing")
+		_LOCH_Equal(true, _LLM_NavEventOwnerStarted, Name)
+	}
+	Epoch := _LLM_NavEventOwnerRuntimeEpoch
+	_LNRC_Owner(), _LLM_NavEventOwnerPort["last_error"] := _LNRC_Taken.Bind("RuntimeEpoch", 99)
+	_LLM_NavEventOwnerCheckNativeHealth()
+	_LNRC_Set("RuntimeEpoch", Epoch)
+	_LOCH_Equal("", _LOCH_Take(), "nor does the fault of an earlier lifetime")
 	; A fault without a committed plan keeps the intent an earlier stop left.
 	_LNRC_Owner()
 	_LLM_NavEventOwnerLifecycleResumePlan := ["older"], _LLM_NavEventOwnerLifecycleResumePort := _LLM_NavEventOwnerPort
@@ -186,6 +201,14 @@ _LNRC_Served() {
 	_LLM_NavEventOwnerStarted := true
 	_LNLB_Hooks[1][2].Call()
 	_LOCH_Equal("complete 8 3 2 | render record surface 2", _LOCH_Take())
+}
+_LNRC_Set(Name, Value) {
+	global
+	_LLM_NavEventOwner%Name% := Value
+}
+_LNRC_Taken(Name, Value, *) {
+	_LNRC_Set(Name, Value)
+	return 5
 }
 _LNRC_Code(Code, *) {
 	if Code == -1

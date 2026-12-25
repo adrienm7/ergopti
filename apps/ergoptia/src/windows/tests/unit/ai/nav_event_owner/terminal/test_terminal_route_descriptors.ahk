@@ -278,3 +278,15 @@ _LNQD_MissingEntryCase() {
 			[_LNQF_Route()], "a foreign storage owner sizes nothing"))
 }
 Test("terminal route registry: a missing entry or storage owner refuses", _LNQD_MissingEntryCase)
+
+_LNQD_NeighbourCase() {
+	; Two selectors whose digits would read alike without what separates them.
+	for Fields in [["code", "required_modifiers", 1, 14, 11, 4], ["required_modifiers", "required_prefixes", 1, 12, 11, 2],
+			["required_prefixes", "required_dead_key_id", 1, 12, 11, 2]] {
+		Routes := []
+		Loop 2
+			Routes.Push(_LNQF_Route("route_id", A_Index, "recipe_id", A_Index, Fields[1], Fields[A_Index * 2 + 1], Fields[2], Fields[A_Index * 2 + 2]))
+		AssertEqual(80, _LLM_NavEventOwnerTerminalRouteMarshal(Routes).Size, Fields[1] . " beside " . Fields[2])
+	}
+}
+Test("terminal route registry: two selectors never read as one", _LNQD_NeighbourCase)

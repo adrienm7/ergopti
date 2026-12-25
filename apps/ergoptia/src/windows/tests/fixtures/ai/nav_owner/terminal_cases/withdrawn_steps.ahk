@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_withdrawn_steps.ahk
+﻿; tests/fixtures/ai/nav_owner/terminal_cases/withdrawn_steps.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Withdrawn Steps

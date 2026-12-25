@@ -11,6 +11,7 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\library_standins.ahk
+#Include %A_LineFile%\..\layout_standins.ahk
 
 
 
@@ -248,6 +249,21 @@ _LNLC_Supplied() {
 }
 _LOCH_Case("supplied", _LNLC_Supplied)
 
+; A retirement answers whether it was done.
+_LNLC_Answered() {
+	_LNLB_InFrame(0, Body)
+	_LNLB_Stopped()
+	Body(Scope, Frame, Candidate) {
+		Retire := (Port) => _LLM_NavEventOwnerTerminalRoutePrune(Candidate, _LNLB_Source(0), Port, Frame)
+		_LNLB_Register(Scope, Frame, Candidate)
+		_LOCH_Equal("", Retire(Map("register_terminal_routes", (*) => 0)), "a port without a list retires nothing")
+		_LOCH_Equal(true, Retire(0))
+		_LOCH_Equal(false, Retire(0), "one retirement a frame")
+		_LOCH_Equal("Terminal route recipe retirement deferred: The original held-query output lifetime is invalid.", _LNLB_Errors())
+	}
+}
+_LOCH_Case("answered", _LNLC_Answered)
+
 ; Another caller registers by itself while a frame uses its own port.
 _LNLC_Outside() {
 	_LNLB_InFrame(0, (Scope, *) => (Scope["custom"].Call(), _LNLB_Loader("export", "ErgoptiNav_Stop")))
@@ -317,6 +333,8 @@ _LNLC_Started() {
 	_LNLB.Answers["ErgoptiNav_Start"] := (Args) => (Calls.Push(Args[2] . " " . Args[4]), 0)
 	_LOCH_Equal(1, Start())
 	_LOCH_Equal("1234 32855", Calls[1])
+	_LOCH_Equal("warn stage=key_ledger desktop_watch=0: a release missed on a secure desktop or the lock screen can stay held.",
+		_LNLB.Journal[_LNLB.Journal.Length], "the desktop watch is told")
 	_LOCH_Equal("ErgoptiNav_Start | key port Closure", SubStr(_LOCH_Take(), 1, 35), "the press ledger is published")
 	_LNLB_Registers(-11)
 	_LNLB_Refused("Terminal route metadata registration was not admitted at startup.", Start)
@@ -336,5 +354,16 @@ _LNLC_Started() {
 	}
 }
 _LOCH_Case("started", _LNLC_Started)
+
+; Each release without a port goes to its own export.
+_LNLC_Direct() {
+	for Committed, Name in Map(true, "Commit", false, "Abort") {
+		_LNLB.Answers["ErgoptiNav_" . Name . "TerminalCapture"] := (Args) => (_LOCH_Note("token " . Args[2]), 0)
+		_LOCH_Equal(true, LLM_NavEventOwner_ReleaseTerminalCapture(5, Committed), Name)
+		_LOCH_Equal("ErgoptiNav_" . Name . "TerminalCapture | token 5", _LOCH_Take())
+	}
+	_LNLB.Answers := Map()
+}
+_LOCH_Case("direct", _LNLC_Direct)
 
 _LOCH_RunAll()

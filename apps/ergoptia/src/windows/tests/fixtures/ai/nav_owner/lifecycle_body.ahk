@@ -11,6 +11,7 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\library_standins.ahk
+#Include %A_LineFile%\..\layout_standins.ahk
 ; Read while the script loads, before any case.
 global _LNGC_Rest := _LNGC_State()
 
@@ -138,8 +139,9 @@ _LNGC_Service() {
 _LOCH_Case("service", _LNGC_Service)
 
 _LNGC_Started() {
-	global _LNLB_Hooks := []
+	global _LNLB_Hooks := [], _LLM_NavEventOwnerQuarantined
 	_LNLB_Loader(), _LOCH_Take()
+	_LLM_NavEventOwnerQuarantined := true
 	_LOCH_Equal(true, LLM_NavEventOwner_EnsureStarted(_LNGC_Port(1)), "started: " . _LLM_NavEventOwnerLastStartFailure)
 	_LOCH_Equal("start 1 32855", _LNGC_Take())
 	_LNLB_AssertHooks("a start listens then serves", _LNGC_HEARD, _LNGC_ARMED)
@@ -342,8 +344,9 @@ _LNGC_Taken(Status, *) {
 
 _LNGC_Replayed() {
 	global _LNLB_Hooks := []
-	Plan := ["plan"], Port := _LNGC_Planned((*) => 1)
+	Plan := ["plan"], Seen := 0, Port := _LNGC_Planned((*) => (Seen := _LLM_NavEventOwnerLifecycleResumePort, 1))
 	_LOCH_Equal(true, _LLM_NavEventOwnerRestartLifecyclePlan(Plan, Port))
+	_LOCH_Equal(true, Seen == Port, "the intent is published before the plan is committed")
 	_LOCH_Equal("0 0", _LLM_NavEventOwnerLifecycleResumePlan . " " . _LLM_NavEventOwnerLifecycleResumePort, "a proved replay owes nothing")
 	_LOCH_Equal(true, _LLM_NavEventOwnerCommittedPlan == Plan)
 	for Status in [1, 0] {
@@ -368,6 +371,19 @@ _LNGC_Committed() {
 	_LNGC_Planned(0)
 }
 _LOCH_Case("committed", _LNGC_Committed)
+
+; A start that answers while the owner is no longer the started one prepares nothing.
+_LNGC_Unstarted() {
+	Port := _LNGC_Planned((*) => 1)
+	Port["prepare_plan"] := (*) => (_LOCH_Note("prepare"), 4)
+	_LNGC_Set("Port", Port)
+	_LNLB_Replaced(LLM_NavEventOwner_EnsureStarted, () => (
+		_LOCH_Equal(0, LLM_NavEventOwner_PreparePlan(["plan"], Port), "no plan"),
+		_LOCH_Equal(0, _LNGC_BeginProfiles(Port), "no profile swap")))
+	_LOCH_Equal("", _LNGC_Take(), "neither reaches the hook")
+	_LNGC_Planned(0)
+}
+_LOCH_Case("unstarted", _LNGC_Unstarted)
 
 ; A pause lands while the plan is committed, and the hook cannot be stopped.
 _LNGC_Paused() {
@@ -425,7 +441,9 @@ _LNGC_Profiled() {
 		_LOCH_Equal("Profile hotkey owner preparation returned an invalid pending mask.", _LNGC_Told())
 		_LOCH_Equal(1, _LLM_NavEventOwnerProfileOwners.Count, "no owner is added")
 	}
-	_LNGC_Set("Quarantined", true)
+	_LNGC_Set("LifecycleQuiesced", true)
+	_LOCH_Equal(0, _LNGC_BeginProfiles(Port), "nor does a paused one")
+	_LNGC_Set("LifecycleQuiesced", false), _LNGC_Set("Quarantined", true)
 	_LOCH_Equal(0, _LNGC_BeginProfiles(Port), "a quarantined owner begins nothing")
 	_LOCH_Equal("", _LNGC_Take())
 	_LNGC_Planned(0), _LNGC_Set("ProfileOwners", Map())

@@ -11,6 +11,7 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\library_standins.ahk
+#Include %A_LineFile%\..\layout_standins.ahk
 
 
 
@@ -73,6 +74,22 @@ _LNKC_Rows() {
 	_LOCH_Equal(0, Issued["current"].Call(), "a changed binding")
 	Kept[11]["criterion"] := "row"
 	_LOCH_Equal(1, Issued["current"].Call())
+	Kept[2]["criterion"] := "changed"
+	_LOCH_Equal(0, Issued["current"].Call(), "a changed first binding")
+	Kept[2]["criterion"] := "row"
+	; What a second reading answers, or does, counts as much as what was captured.
+	for Name, Late in Map("another binding", (Row) => (Row := Row.Clone(), Row["digit"] := "9", Row),
+			"a replaced function", (Row) => (_LLM_NavEventOwnerTerminalRegistrationPlainMap.DefineProp("Call", {Call: (*) => 1}), Row),
+			"a changed cell", (Row) => (Issued["source"]["mode"] := "native", Row),
+			"an added row", (Row) => (Issued["source"]["rows"][99] := Row, Row)) {
+		_LNLB_Row10.Bind := _LNKC_Late.Bind(Bind, Late)
+		_LOCH_Equal(0, Issued["current"].Call(), Name . " at the last key")
+		Object.Prototype.DeleteProp.Call(_LLM_NavEventOwnerTerminalRegistrationPlainMap, "Call")
+		_LNLB_Row10.Bind := Bind, Issued["source"]["mode"] := "digits"
+		if Issued["source"]["rows"].Has(99)
+			Issued["source"]["rows"].Delete(99)
+		_LOCH_Equal(1, Issued["current"].Call(), "after " . Name)
+	}
 	_LNLB_Row10.Factory := _LNKC_Answer.Bind(1)
 	_LOCH_Equal(0, Issued["current"].Call(), "another factory")
 	_LNLB_Row10 := {Mode: () => "native", Factory: 0, Bind: (*) => 0}
@@ -85,6 +102,7 @@ _LNKC_Rows() {
 		return Kept[Scan]
 	}
 }
+_LNKC_Late(Bind, Late, Factory, Scan) => Scan == 11 ? Late.Call(Bind(Factory, Scan)) : Bind(Factory, Scan)
 _LOCH_Case("rows", _LNKC_Rows)
 
 
@@ -224,6 +242,40 @@ _LNKC_Selected() {
 	}
 }
 _LOCH_Case("selected", _LNKC_Selected)
+
+; An extended key keeps its whole code, from the layout to the descriptor.
+_LNKC_Extended() {
+	_LNLB_InOpen(Body)
+	Body(Scope, Frame) {
+		Scope["capture_digit_source"].Call()
+		Source := _LNLB_Source(1), Source["keys"] := Map("SC11C", 0)
+		Frame["generation"] := 1
+		Candidate := Frame["candidate"] := _LLM_NavEventOwnerTerminalRouteBuild(Source, 1, Frame, Scope["guard"])
+		_LOCH_Equal(18, Candidate["routes"].Length)
+		_LOCH_Equal(0x11C, Candidate["routes"][17]["code"])
+		_LOCH_Equal(1, Scope["seal_candidate"].Call())
+	}
+}
+
+; Direct digits take the ten keys of the row, not an extended key that ends alike.
+_LNKC_Neighbour() {
+	global _LNLB_Row10
+	Kept := Map()
+	_LNLB_Row10 := {Mode: () => "digits", Factory: _LNKC_Answer.Bind(1), Bind: Once}
+	Once(Factory, Scan) => Kept.Has(Scan) ? Kept[Scan] : Kept[Scan] := _LNKC_Binding(Factory, Scan)
+	_LNLB_InOpen(Body)
+	_LNLB_Row10 := {Mode: () => "native", Factory: 0, Bind: (*) => 0}
+	Body(Scope, Frame) {
+		Scope["capture_digit_source"].Call()
+		Source := _LNLB_Source(1), Source["keys"] := Map("SC002", 0, "SC102", 0), Codes := ""
+		for Route in _LLM_NavEventOwnerTerminalRouteBuild(Source, 1, Frame, Scope["guard"])["routes"]
+			if Route["kind"] == 1
+				Codes .= Route["code"] . "/" . Route["required_modifiers"] . " "
+		_LOCH_Equal("2/4 258/0 258/4 ", Codes)
+	}
+}
+_LOCH_Case("extended", _LNKC_Extended)
+_LOCH_Case("neighbour", _LNKC_Neighbour)
 
 ; A registration of the caller's own port, whose rows no library holds.
 _LNKC_Completed() {

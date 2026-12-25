@@ -15,6 +15,6 @@ for _LNKV_Row in [["mode", "the number row has three choices"], ["rows", "ten di
 	["issuance", "a frame needs the current layout"], ["custody", "a frame needs the owner of the registered rows"],
 	["captured", "the number row is captured once"], ["sealed", "a candidate changed while it is read is refused"],
 	["selected", "no step follows a changed layout"], ["completed", "a recipe identity serves once"],
-	["closed", "a scope closes once"]]
+	["extended", "an extended key keeps its code"], ["neighbour", "a digit binding takes its own key only"], ["closed", "a scope closes once"]]
 	Test("terminal capture: " . _LNKV_Row[2] . " (nav-owner-capture)",
 		_LOCH_Verdict.Bind(_LNKV_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner\capture_body.ahk"))

@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/terminal/test_terminal_registration_authority.ahk
+﻿; tests/fixtures/ai/nav_owner/terminal_cases/registration_authority.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Registration Authority
@@ -35,18 +35,6 @@ _LNQY_CaptureCase() {
 	}
 }
 Test("terminal registration authority: a capture names the current owners", _LNQY_CaptureCase)
-
-; The public state of a registration, by the name the tables use.
-_LNQY_Globals() {
-	global _LLM_NavEventOwnerTerminalRouteOwner, _LLM_NavEventOwnerTerminalRouteGeneration
-	global _LLM_NavEventOwnerTerminalRouteRecipes, _LLM_NavEventOwnerTerminalRouteModels
-	global _LLM_NavEventOwnerTerminalRouteCoverage, _LLM_NavEventOwnerTerminalRouteNextRecipe
-	global _LLM_NavEventOwnerTerminalRouteNextLayout
-	return Map("owner", &_LLM_NavEventOwnerTerminalRouteOwner, "generation", &_LLM_NavEventOwnerTerminalRouteGeneration,
-		"recipes", &_LLM_NavEventOwnerTerminalRouteRecipes, "models", &_LLM_NavEventOwnerTerminalRouteModels,
-		"coverage", &_LLM_NavEventOwnerTerminalRouteCoverage, "next_recipe", &_LLM_NavEventOwnerTerminalRouteNextRecipe,
-		"next_layout", &_LLM_NavEventOwnerTerminalRouteNextLayout)
-}
 
 _LNQY_AssertCapture(Expected, Name, Value, Message) {
 	_LNQF_With(_LNQY_Globals()[Name], Value,
