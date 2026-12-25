@@ -71,6 +71,10 @@ test('formatted outputs are cached in their own folder', () => {
 		i.behaviors,
 		i.hidden
 	);
-	const entries = fs.readdirSync(shared.abs('node_modules/.cache/ergopti/formatted-outputs'));
+	// The cache's owner folder is named by derived-cache.cjs: the run made only it.
+	const cache = shared.abs('node_modules/.cache');
+	const [owner, ...others] = fs.readdirSync(cache);
+	assert.deepEqual(others, []);
+	const entries = fs.readdirSync(`${cache}/${owner}/formatted-outputs`);
 	assert.equal(entries.filter((name) => name.endsWith('.json')).length, 6);
 });
