@@ -111,7 +111,7 @@ function checkFileHeader({ root, warn }, file) {
 		return;
 	}
 	// A driver's entry point stands beside its modules: it has no path to name
-	// (tools/lint/audit-file-headers.cjs leaves it out too).
+	// (the file-header audit leaves it out too).
 	const folder = relative(root, dirname(file)).split(sep).join('/');
 	if (!ENTRY_FOLDERS.includes(folder) && !PATH_LIKE.test(first)) {
 		warn(file, firstIdx, `Header comment does not look like a file path: ${first.slice(0, 60)}`);
@@ -558,7 +558,7 @@ const TOML_REQUIRED = [SHARED];
 // The maintainer's sibling config repository when it happens to be checked out
 // next door. It is never the reason a language is non-empty.
 const SIBLING_TOML_DIR = ['..', 'config', 'ergopti_plus'];
-// Neither vendored code nor generated output is edited by hand; docs/history
+// Neither vendored code nor generated output is edited by hand; the history archive under docs
 // archives the files a former generator released.
 const NOT_OURS = /(^|\/)(vendor|node_modules|_generated|docs\/history)\//;
 
