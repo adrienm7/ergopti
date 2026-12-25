@@ -40,6 +40,9 @@ const LACKING = 'needs a Mac';
 const TEST_TIMEOUT_MS = 60000;
 const MIN_TIMEOUT_MS = 10000;
 const TIMEOUT_FACTOR = 10;
+// Beyond a few seconds of tests, twice their time and this much more is already late: their
+// usual times are measured alone and hold one start each, which a common run has once.
+const TIMEOUT_MARGIN_MS = 20000;
 // The first run of a mutant holds the tests that end within this time together;
 // each following run may last this many times longer.
 const FIRST_RUN_MS = 500;
@@ -215,7 +218,10 @@ class SwiftLane {
 	/** Runs some tests over the active mutant; a failure must happen twice. */
 	async notice(folder, ids) {
 		const usual = ids.reduce((sum, id) => sum + this.tests.get(id).ms, 0);
-		const timeoutMs = Math.max(MIN_TIMEOUT_MS, usual * TIMEOUT_FACTOR);
+		const timeoutMs = Math.max(
+			MIN_TIMEOUT_MS,
+			Math.min(usual * TIMEOUT_FACTOR, usual * 2 + TIMEOUT_MARGIN_MS)
+		);
 		for (let attempt = 0; attempt < 2; attempt += 1) {
 			const result = await caged(folder, ids, timeoutMs);
 			if (result.needsMac) return LACKING;
