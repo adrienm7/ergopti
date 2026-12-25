@@ -119,6 +119,9 @@ _UpdSchedRef_Records() {
 	AssertEqual(1, Next["failures"], "the first failure counts as one")
 	AssertFalse(Next.Has("foreign"), "only the record's own fields are kept")
 	AssertEqual(0, UpdateSchedule_SanitizeState("").Dropped.Length, "a first start drops nothing")
+	Due := UpdateSchedule_NextDue(1700000000, 0, 86400, Map("last_check_at", 1700000000))
+	AssertEqual(UpdateSchedule_NextDue(1700000000, 0, 86400, Map("last_check_at", 1700000000, "seed", "")).DueAt, Due.DueAt,
+		"without a seed, the delay is the one of an empty seed")
 	Whole := UpdateSchedule_SanitizeState(7)
 	AssertEqual(1, Whole.Dropped.Length)
 	AssertEqual("check_state", Whole.Dropped[1], "a record that is no record is dropped whole")

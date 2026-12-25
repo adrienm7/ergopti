@@ -9,9 +9,20 @@
 			],
 			"tests": [
 				"{ergoptia.windows}/tests/unit/test_updater.ahk",
-				"{ergoptia.windows}/tests/unit/updater/**/*.ahk"
+				"{ergoptia.windows}/tests/unit/updater/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/core/network/adapters/test_managed_network_windows_actions.ahk",
+				"{ergoptia.windows}/tests/unit/core/network/adapters/test_managed_terminal_failure.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_changelog_*.ahk"
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{updater.package}/src/windows/engine/schedule.ahk",
+			"source": "Best := Presets[1]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the loop's first two passes compare the first and second presets whatever it starts from, and keep the same one: tried with intervals below, between, at the tie of and above two presets"
+		}
+	]
 }
