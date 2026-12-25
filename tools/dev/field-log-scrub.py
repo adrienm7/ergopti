@@ -42,7 +42,7 @@ FIRED_TRIGGER = re.compile(
 WITHHELD = tuple(
     re.compile(pattern)
     for pattern in (
-        # Windows: the typed character, the first tooltip row, the model's text.
+        # Windows: the typed character (older logs), the first tooltip row, the model's text.
         r"(?P<head>\b(?:KEEP|DISMISS): keystroke )'.*'(?P<tail> (?:ignored|typed) .*)$",
         r"(?P<head>\b(?:OnChar error|UIA wrap error) for char )'.*'(?P<tail>: .*)$",
         r"(?P<head>DBG calling TooltipShow: \d+ item\(s\), first=)'.*'(?P<tail>\.)$",

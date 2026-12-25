@@ -241,8 +241,8 @@ for (const [name, text] of [
 assert.match(io, /non-Boolean template/);
 assert.match(
 	io,
-	/E\.Get\("template", false\)[\s\S]{0,200}HsTplAdmitEntry\(/,
-	'the live reload admits a template entry'
+	/^ReloadPersonalHotstrings\(\) \{[\s\S]*?HotstringsLoadPersonalSections\(\)/m,
+	'the live reload goes through the loader of the start, which admits a template entry'
 );
 const preservation = ahk('hotstrings/engine/catalogue/personal_toml_preservation.ahk');
 assert.match(
