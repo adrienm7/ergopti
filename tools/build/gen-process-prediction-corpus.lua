@@ -64,6 +64,18 @@ local VECTORS = {
 		block = "TAIL_CORRECTED: hello é\nNEXT_WORDS: é tomorrow", min_words = 1, max_words = 0,
 	},
 	{
+		id = "unicode_repeated_word_other_case",
+		description = "A repeated word is removed when only the case of an accented letter differs.",
+		full_text = "une École", tail_text = "une École",
+		block = "TAIL_CORRECTED: une École\nNEXT_WORDS: école maternelle", min_words = 1, max_words = 0,
+	},
+	{
+		id = "unicode_raw_repeated_word_other_case",
+		description = "A raw answer repeating the typed word in another case adds only the new words.",
+		full_text = "une École", tail_text = "une École",
+		block = "école maternelle", min_words = 1, max_words = 0,
+	},
+	{
 		id = "unicode_raw_nonapostrophe_join",
 		description = "A closing double quotation mark does not suppress a word separator.",
 		full_text = "hello”", tail_text = "hello”",

@@ -29,6 +29,7 @@
 local M = {}
 
 local utils  = require("core.text.engine.utils_core")
+local UnicodeCase = require("core.text.engine.unicode_case")
 local Logger = require("core.logger.engine.shim")
 local LOG    = "ai.engine.api.parser_core"
 -- Maximum combined token-comparison scans and dynamic-programming cells per
@@ -761,7 +762,8 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		local function get_word_tokens(text)
 			local words = {}
 			for _, token in ipairs(assert(tokenize(text), "word overlap requires valid UTF-8")) do
-				if is_word_character(utils.utf8_sub(token, 1, 1)) then words[#words + 1] = token end
+				-- Compared without case, accented letters included: string.lower knows ASCII alone.
+				if is_word_character(utils.utf8_sub(token, 1, 1)) then words[#words + 1] = UnicodeCase.lower(token) end
 			end
 			return words
 		end
@@ -773,7 +775,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		for i = 1, math.min(#tc_words, #nw_words) do
 			local match = true
 			for j = 1, i do
-				if tc_words[#tc_words - i + j]:lower() ~= nw_words[j]:lower() then
+				if tc_words[#tc_words - i + j] ~= nw_words[j] then
 					match = false
 					break
 				end
@@ -1156,8 +1158,8 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			if buf_suffix_count <= #nw_words then
 				local match = true
 				for j = 1, buf_suffix_count do
-					local bw = full_words[i + j - 1]:lower():gsub("[%p%c]", "")
-					local pw = nw_words[j]:lower():gsub("[%p%c]", "")
+					local bw = UnicodeCase.lower(full_words[i + j - 1]):gsub("[%p%c]", "")
+					local pw = UnicodeCase.lower(nw_words[j]):gsub("[%p%c]", "")
 					if bw ~= pw or bw == "" then
 						match = false
 						break
