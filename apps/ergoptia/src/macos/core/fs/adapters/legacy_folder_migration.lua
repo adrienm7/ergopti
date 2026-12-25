@@ -261,33 +261,6 @@ local function followed_rewrites(home, report, plan, ports)
 	return rewrites
 end
 
---- The paths.toml rewrites of the folders that moved under a key naming them: a
---- folder the user chose inside a former folder, or that former folder itself.
---- The key follows the receipts of the report, so a folder that stayed keeps
---- its key. An entry comes back when paths.toml cannot be rewritten; a whole
---- former folder does not, because it holds paths.toml itself.
---- @param home string Absolute home folder, without a trailing slash.
---- @param report table Report of the plan.
---- @param plan table The plan the report comes from.
---- @param ports table Native ports (exists, read).
---- @return table rewrites Empty when paths.toml is absent or unreadable; its
----   publication reports the unreadable one.
-local function followed_rewrites(home, report, plan, ports)
-	local paths_file = home .. "/" .. AppDirs.config.macos_paths_file
-	local text = ports.exists(paths_file) and ports.read(paths_file)
-	if type(text) ~= "string" then return {} end
-	local rewrites = {}
-	for _, key in ipairs({ AppDirs.config.override_key, AppDirs.override_key }) do
-		local value = Core.paths_value(text, key) or ""
-		local path = value:sub(1, 2) == "~/" and home .. value:sub(2) or value
-		local target, holder = Core.relocated(report, path, plan)
-		if target then
-			rewrites[#rewrites + 1] = { key = key, old = { value }, new = target, source = holder.from, restorable = true }
-		end
-	end
-	return rewrites
-end
-
 --- Whether the old configuration folders move: only for a user who kept the
 --- default configuration folder.
 ---

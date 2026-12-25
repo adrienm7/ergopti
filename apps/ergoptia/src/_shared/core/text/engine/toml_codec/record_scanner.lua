@@ -205,14 +205,6 @@ function M.without_comment(text)
 	return comment_at and trim(text:sub(1, comment_at - 1)) or text
 end
 
---- The text of a one-line value without its trailing comment.
---- @param text string One complete value, as a record holds it.
---- @return string value
-function M.without_comment(text)
-	local _, _, comment_at = M.advance(text, 0, nil)
-	return comment_at and trim(text:sub(1, comment_at - 1)) or text
-end
-
 --- Splits a dotted bare-key path. Returns nil for anything that is not a plain
 --- run of bare segments (quotes, empty segments), which is never offered.
 --- @param text string Key or header body.
