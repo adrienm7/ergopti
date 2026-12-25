@@ -323,6 +323,18 @@ helpers.describe("system proxy lookup: cancellation and retry", function()
 		helpers.assert_eq({ operation.is_settled(), #answers }, { true, 0 })
 	end)
 
+	helpers.it("(proxy-lookup) asks a child again that could not be stopped, until it is over", function()
+		local refused = true
+		local operation, state = Ports.start({ answers = { kill = function(_, default, ...) if refused then return nil, "refused", "EPERM" end; return default(...) end } })
+		helpers.assert_eq(operation.cancel(), false)
+		helpers.assert_eq(signals(state), { "sigterm" })
+		refused = false
+		helpers.assert_eq({ operation.retry_cleanup(), signals(state) }, { false, { "sigterm", "sigterm", "sigkill" } })
+		state.exit(0, 9)
+		state.retire()
+		helpers.assert_eq({ operation.retry_cleanup(), #signals(state) }, { true, 3 }, "a child that is over is asked nothing more")
+	end)
+
 	helpers.it("(proxy-lookup) retries a refused close, and never one that may be pending", function()
 		--- Refuses the first close of the stdout pipe.
 		local function refusing(answer, closing)
