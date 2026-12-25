@@ -594,6 +594,405 @@
 			"original": "terminal",
 			"replacement": "false",
 			"reason": "A terminal transaction is not current, so the next test retires and leaves the loop the same way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "local status = tonumber(response.status) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The status is only compared with 401, 403 and, raw, with 0."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if response.ok ~= true then return M.STATUS_DOWN, nil end",
+			"original": "response.ok ~= true",
+			"replacement": "false",
+			"reason": "The models receipt refuses a response that is not ok, with the same result."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "local key = identity.group[1] .. \"\\n\" .. tostring(verdict.base_url)",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A normalised address starts with its scheme, so the name and the address stay separable."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "local key = identity.group[1] .. \"\\n\" .. tostring(verdict.base_url)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every member of a group holds a copy of the same group, so its second name keys it as well as its first."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "local results, checked_at, generation, active, waiters = {}, nil, 0, false, {}",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality and still only grows."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "generation, active, checked_at, results, held, paused_age = generation + 1, false, nil, kept, true, nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality and still only grows."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "generation, active, checked_at, results = generation + 1, false, nil, {}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality and still only grows."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality and still only grows."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "generation, active, waiters = generation + 1, false, {}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality and still only grows."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if on_done then waiters[#waiters + 1] = on_done end",
+			"original": "on_done",
+			"replacement": "true",
+			"reason": "Appending no caller leaves the list unchanged."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if own_generation ~= generation then return end",
+			"original": "own_generation ~= generation",
+			"replacement": "false",
+			"reason": "A sweep only finishes from its own current dispatch or from a settlement that just checked its generation."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if held then checked_at = nil end",
+			"original": "held",
+			"replacement": "true",
+			"reason": "A resume recomputes the check time from the frozen age and the held flag, so its value while paused is never used."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if held then checked_at = nil end",
+			"original": "held",
+			"replacement": "false",
+			"reason": "A resume recomputes the check time from the frozen age and the held flag, so its value while paused is never used."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/discovery.lua",
+			"source": "if held then checked_at = nil end",
+			"original": "checked_at = nil",
+			"replacement": "do end",
+			"reason": "A resume recomputes the check time from the frozen age and the held flag, so its value while paused is never used."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/fingerprint.lua",
+			"source": "if reason then errors[#errors + 1] = reason end",
+			"original": "reason",
+			"replacement": "true",
+			"reason": "Appending no reason leaves the list unchanged."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/fingerprint.lua",
+			"source": "if not first or other < first then first = other end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only the same name compares equal, and assigning it again changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/fingerprint.lua",
+			"source": "repeated[id], repeated[first] = true, true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are read, and a key holding false is still a key."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/menu.lua",
+			"source": "if type(is_paused) ~= \"function\" then return nil end",
+			"original": "type(is_paused) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Calling a value that is no function fails inside pcall, which returns the same nil."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if value:upper():find(\"M\", 1, true) and not value:upper():find(\"B\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if repo then return repo end",
+			"original": "repo",
+			"replacement": "true",
+			"reason": "Without a match the captured value is nil, which the next line returns anyway."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if type(is_installed) == \"function\" then",
+			"original": "type(is_installed) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a value that is no function fails inside pcall, which leaves the model not installed."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "is_moe = active_parameters > 0 and active_parameters < total,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The active count is replaced by the total when it is not positive, so zero is never smaller than the total."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "and (model.urls.hf or model.urls[backend]) or \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A row is only built for a model with a string source for this backend, so the fallback is never taken."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
+			"source": "if segment == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty segment has no first character, so the next test refuses it too."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
+			"source": "if segment == \"\" then return false end",
+			"original": "segment == \"\"",
+			"replacement": "false",
+			"reason": "An empty segment has no first character, so the next test refuses it too."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
+			"source": "local at = text:find(separator, start, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
+			"source": "if type(name) ~= \"string\" or name == \"\" or #name > M.MAX_LENGTH then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty name splits into one empty segment, which is refused."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
+			"source": "if type(repo) ~= \"string\" or repo == \"\" or #repo > M.MAX_LENGTH then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty name splits into one empty segment, which is refused."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "for line in tostring(text or \"\"):gmatch(\"[^\\r\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The substitute text holds nothing a line of this format matches."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "local host, port = split_address(columns[4] or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The substitute text holds nothing a line of this format matches."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "if not host or not port or port < 1 or port > 65535 then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "The callers unpack two values, and the missing second one is nil either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "return nil, nil",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "The callers unpack two values, and the missing second one is nil either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "if not host or not port or port < 1 or port > 65535 then return nil, nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The pattern captures the host and the port together and the port is digits, so both are present or both absent."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "from = first + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A name holds no separator, so a match starting one byte later is never preceded by one."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if type(raw) ~= \"string\" or raw:find(\"[%c%s]\") or raw:find(\"\\\\\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A byte found only at the start fails the address pattern or the loopback host comparison anyway."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if type(raw) ~= \"string\" or raw:find(\"[%c%s]\") or raw:find(\"\\\\\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if not scheme or authority:find(\"@\", 1, true) or path:find(\"[?#]\") then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A byte found only at the start fails the address pattern or the loopback host comparison anyway."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if not scheme or authority:find(\"@\", 1, true) or path:find(\"[?#]\") then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if not host and not authority:find(\":\", 1, true) then host = authority end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A host holding a colon or a stray first byte is not a loopback name, so the address is refused either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if not host and not authority:find(\":\", 1, true) then host = authority end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A host holding a colon or a stray first byte is not a loopback name, so the address is refused either way."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "if not host and not authority:find(\":\", 1, true) then host = authority end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
+			"source": "return scheme .. \":\" .. tostring(number) .. (path:gsub(\"/+$\", \"\"))",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "The value is only compared with another of its kind, and no scheme ends in a digit."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "if fields == nil then fields = key_fields(key) end",
+			"original": "fields == nil",
+			"replacement": "true",
+			"reason": "Reading the same key again gives the same fields."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "local called, armed = pcall(schedule, function() if active then tick() end end)",
+			"original": "active",
+			"replacement": "true",
+			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "active = false",
+			"original": "active = false",
+			"replacement": "do end",
+			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "for index = 1, 5 do",
+			"original": "5",
+			"replacement": "6",
+			"reason": "There is no sixth candidate, and a missing one is skipped."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/url_template.lua",
+			"source": "return type(url) == \"string\" and url:find(\"{\", 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so the plain and pattern searches find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/url_template.lua",
+			"source": "local rest = template:gsub(PLACEHOLDER, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The substitute text holds no brace, so the same templates are refused."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/url_template.lua",
+			"source": "return type(value) == \"string\" and #value > 0 and #value <= M.MAX_VALUE_LENGTH",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The pattern below needs a first character, so an empty value is refused anyway."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/url_template.lua",
+			"source": "if not M.valid_value(value) or value:find(\"..\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A valid value starts with a letter or a digit, so two dots never start it."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/url_template.lua",
+			"source": "if #value <= #suffix or value:sub(-#suffix):lower() ~= suffix:lower() then return nil end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A value as long as the suffix starts with a letter or digit and the suffix with a dot, so they differ."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/bootstrap/budget.lua",
+			"source": "if retire then retire() end",
+			"original": "retire",
+			"replacement": "true",
+			"reason": "The revocation can only run once the retirement function exists."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/bootstrap/budget.lua",
+			"source": "return value ~= nil and value > 0 and not cancelled and not complete and deadline or nil",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A remainder of zero revokes the budget, which the next test refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/bootstrap/budget.lua",
+			"source": "return value ~= nil and value > 0 and not cancelled and not complete",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A remainder of zero revokes the budget, which the next test refuses."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/bootstrap/budget.lua",
+			"source": "elseif not complete then cancel_listeners[#cancel_listeners + 1] = callback end",
+			"original": "not complete",
+			"replacement": "true",
+			"reason": "A completed budget is never revoked, so a listener kept after it is never called."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/bootstrap/budget.lua",
+			"source": "if retiring then retire() end",
+			"original": "retiring",
+			"replacement": "true",
+			"reason": "Retiring refuses on its own when no retirement was asked."
 		}
 	]
 }
