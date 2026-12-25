@@ -111,7 +111,9 @@ helpers.describe("macOS template provider answers (template-provider-answers)", 
 		expect({ frontmost = function() return { bundle_id = "com.apple.Notes" } end,
 			address_bar = function() return "https://x.y/" end }, "url", nil, "no_browser_url")
 	end)
+end)
 
+helpers.describe("macOS template provider answers, part 2 (template-provider-answers)", function()
 	helpers.it("is unavailable without an identifiable front application (template-provider-answers)", function()
 		expect(front(nil), "url", nil, "unavailable")
 		expect(front({ name = "X" }), "url", nil, "unavailable")
@@ -182,7 +184,9 @@ helpers.describe("macOS template provider answers (template-provider-answers)", 
 		helpers.assert_eq(Providers.is_inside("/a/b", "/a/bc"), false)
 		helpers.assert_eq(Providers.is_inside("/a/b", "/x/a/b/c"), false)
 	end)
+end)
 
+helpers.describe("macOS template provider answers, part 3 (template-provider-answers)", function()
 	helpers.it("an unknown provider cannot be fetched (template-provider-answers)", function()
 		local ok, err = pcall(fetch, {}, "weather")
 		helpers.assert_eq(ok, false)

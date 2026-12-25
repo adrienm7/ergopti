@@ -118,7 +118,9 @@ helpers.describe("macOS template sequence: what is typed (template-sequence)", f
 		helpers.assert_eq(f.timer.delays[3], 1)
 		helpers.assert_eq(seen.ends[1].completed, true)
 	end)
+end)
 
+helpers.describe("macOS template sequence: what is typed, part 2 (template-sequence)", function()
 	helpers.it("lets the head settle before anything follows it (template-sequence)", function()
 		local f = world({ fence = 0.25 })
 		run(f, { { text = "a" }, { beep = true }, { text = "b" }, { beep = true }, { text = "c" } })
@@ -211,7 +213,9 @@ helpers.describe("macOS template sequence: stops (template-sequence-stop)", func
 			helpers.assert_eq(#f.desktop.calls, 0)
 		end
 	end)
+end)
 
+helpers.describe("macOS template sequence: stops, part 2 (template-sequence-stop)", function()
 	helpers.it("a cancel still ends the sequence when the timer cannot be stopped (template-sequence-stop)", function()
 		local f = world()
 		local execution, seen = prepare(f, { { beep = true } })

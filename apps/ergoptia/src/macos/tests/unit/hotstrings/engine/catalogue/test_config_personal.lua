@@ -194,7 +194,9 @@ helpers.describe("personal file: a held settings change", function()
 				"a legacy table spelled otherwise cannot be edited")
 		end)
 	end)
+end)
 
+helpers.describe("personal file: a held settings change, part 2", function()
 	helpers.it("answers the staged effective values of the registered file", function()
 		local inventory = { [ID] = { metadata = { delay = 2, color = "#222222", priority = 9, show_tooltip = false,
 			section_delays = { a = 3 } } } }

@@ -118,7 +118,9 @@ helpers.describe("hotstrings config: a scope holds the override file", function(
 			helpers.assert_eq(Config.scope_snapshot().source.content, ORIGINAL)
 		end)
 	end)
+end)
 
+helpers.describe("hotstrings config: a scope holds the override file, part 2", function()
 	helpers.it("takes the published bytes into memory and the registry", function()
 		with_config({ project = true }, function(Config, world)
 			world.init()
