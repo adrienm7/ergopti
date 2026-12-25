@@ -16,6 +16,16 @@ local M = {}
 M.URL = "https://destination.example/private"
 M.PID = 8173
 
+--- A logger that counts the errors of the lookup, under its own tag.
+--- @param state table
+--- @return table logger
+local function counting_logger(state)
+	return { error = function(tag)
+		assert(tag == "core.network.adapters.system_proxy", "a report names its module")
+		state.errors = state.errors + 1
+	end }
+end
+
 --- Loads the adapter over its scripted ports.
 --- @param config table|nil answers = native name -> function(call number, ...) replacing one
 ---   native call; luv = false refuses the module; paths = { shared, driver }.
@@ -91,10 +101,7 @@ function M.load(config)
 			shared_root = function() return config.paths.shared end, driver_root = function() return config.paths.driver end,
 		}
 	end
-	package.loaded["core.logger.engine.shim"] = { error = function(tag)
-		assert(tag == "core.network.adapters.system_proxy", "a report names its module")
-		state.errors = state.errors + 1
-	end }
+	package.loaded["core.logger.engine.shim"] = counting_logger(state)
 	local ok, adapter = pcall(helpers.fresh_module, "core.network.adapters.system_proxy")
 	restore()
 	package.preload.luv = preload

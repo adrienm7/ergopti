@@ -176,19 +176,19 @@ helpers.describe("stage owner: liveness", function()
 	end)
 end)
 
+local NAME = "config.toml.ergopti-200-9.tmp"
+
+--- An owner for which every process but this one is gone.
+--- @param replaced table|nil
+--- @return table owner
+--- @return table levels
+local function lonely(replaced)
+	local owner, levels = load_owner(replaced)
+	owner._set_reader_for_test(function(path) return path == "/proc/self/stat" and OWN or nil end)
+	return owner, levels
+end
+
 helpers.describe("stage owner: reaping", function()
-	local NAME = "config.toml.ergopti-200-9.tmp"
-
-	--- An owner for which every process but this one is gone.
-	--- @param replaced table|nil
-	--- @return table owner
-	--- @return table levels
-	local function lonely(replaced)
-		local owner, levels = load_owner(replaced)
-		owner._set_reader_for_test(function(path) return path == "/proc/self/stat" and OWN or nil end)
-		return owner, levels
-	end
-
 	helpers.it("reaps from the exact age limit on, in milliseconds", function()
 		local shared = require("core.timing.engine.timings").ms("adapters", "stale_temp_age_ms")
 		for _, case in ipairs({
@@ -234,7 +234,9 @@ helpers.describe("stage owner: reaping", function()
 			helpers.assert_eq(outcome, { removed = 0, kept = 1, paths = {} }, label)
 		end
 	end)
+end)
 
+helpers.describe("stage owner: what reaping reports", function()
 	helpers.it("counts a refused removal as kept and warns", function()
 		local owner, levels = lonely()
 		local outcome = reap(owner, { now = 50000, max_age_ms = 1,
