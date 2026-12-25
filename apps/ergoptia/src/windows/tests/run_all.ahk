@@ -535,6 +535,9 @@ InstallSendNoOps()
 #Include unit/platform/input/test_clipboard_plain_recovery.ahk
 #Include unit/platform/input/test_native_editor_admission.ahk
 #Include unit/platform/input/test_native_editor_shipped_port.ahk
+#Include unit/platform/input/test_clipboard_plain_protocol.ahk
+#Include unit/platform/input/test_clipboard_restore_debt_log.ahk
+#Include unit/platform/input/test_clipboard_receipt_refusals.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
 #Include unit/platform/input/test_suppressive_inputhook_ownership.ahk
@@ -1860,6 +1863,11 @@ global _AhkSubDir := ""
 #Include unit/tray/test_tray_bootstrap_surface.ahk
 #Include unit/tray/test_tray_menu_adapter.ahk
 #Include unit/tray/test_tray_startup_owners.ahk
+#Include unit/tray/test_tray_menu_adapter_refusals.ahk
+#Include unit/tray/test_menu_font_messages.ahk
+#Include unit/tray/test_menu_style_hook.ahk
+#Include unit/tray/test_notify_icon_paint.ahk
+#Include unit/tray/test_tray_startup_records.ahk
 #Include unit/metrics/engine/system/test_network_transitions.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk

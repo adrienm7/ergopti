@@ -67,6 +67,126 @@
 			"original": "\"windows\"",
 			"replacement": "\"\"",
 			"reason": "Only the macOS platform name changes how an application key is read; any other value behaves like Windows."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No window of this process can belong to process id 0 or 1."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial value is always reassigned before it is read."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"original": "\"UInt\"",
+			"replacement": "\"\"",
+			"reason": "The third format test never decides: format 8 exists whenever 17 does."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"original": "0",
+			"replacement": "1",
+			"reason": "DeleteObject on 1 fails without effect, as on 0."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 can be called, so the omitted port is chosen either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"original": "Owner.CallbackPublished := true",
+			"replacement": "",
+			"reason": "Done already refuses a second finish; the flag is not read again."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is ever read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"original": "92",
+			"replacement": "93",
+			"reason": "One spare byte: GDI reads the 92 of the structure."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"original": "!DllCall(\"uxtheme\\IsThemeActive\", \"int\")",
+			"replacement": "(false)",
+			"reason": "OpenThemeData already answers 0 while themes are inactive."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"original": "0x4",
+			"replacement": "5",
+			"reason": "Combined with the state flag, both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows ignores the fields the mask does not name."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"original": "-",
+			"replacement": "",
+			"reason": "The string holds one character, so both lengths read all of it."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"original": "16",
+			"replacement": "17",
+			"reason": "One spare byte in the buffer."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"original": "Pair[2]",
+			"replacement": "(true)",
+			"reason": "Deleting a null handle does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is ever read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject answers false for 0 and 1 alike."
 		}
 	]
 }
