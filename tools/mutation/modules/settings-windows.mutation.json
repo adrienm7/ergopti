@@ -8,9 +8,9 @@
 				"{ergoptia.windows}/onboarding/**/*.ahk",
 				"{ergoptia.windows}/apps/ui/**/*.ahk",
 				"{ergoptia.windows}/dictionary/menu_rows.ahk",
-				"packages/features/apps/src/windows/**/*.ahk",
-				"packages/features/dictionary/src/windows/**/*.ahk",
-				"packages/services/i18n/src/windows/**/*.ahk"
+				"{apps.package}/src/windows/**/*.ahk",
+				"{dictionary.package}/src/windows/**/*.ahk",
+				"{i18n.package}/src/windows/**/*.ahk"
 			],
 			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
 		}
