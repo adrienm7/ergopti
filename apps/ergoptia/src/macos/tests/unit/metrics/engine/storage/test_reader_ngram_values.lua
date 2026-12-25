@@ -9,41 +9,23 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local load_reader = require("tests.support.metrics.reader_fixture")
 
 local DAY = "2026-11-04"
+
+--- Answers the rows of the first fragment the statement holds.
+local function rows_for(world, sql)
+	for _, entry in ipairs(world.rows) do
+		if sql:find(entry[1], 1, true) then return entry[2] end
+	end
+	return {}
+end
 
 --- Loads the reader over rows chosen by a fragment of the statement.
 --- @param world table { rows = { { fragment, rows } }, refuse = fragment|nil }
 --- @param body function Receives the reader.
 local function with_reader(world, body)
-	world.sql, world.closed = {}, 0
-	helpers.with_fresh_modules({ "metrics.engine.reader.sqlite_reader", "metrics.engine.queries",
-		"core.logger.engine.logger" }, function()
-		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-		package.loaded["metrics.engine.queries"] = { render = function(name, _, params)
-			params = params or {}
-			return "<" .. name .. ":" .. (params.table or "") .. ">" .. (params.where or "")
-		end }
-		body(helpers.load_with_stubs("metrics.engine.reader.sqlite_reader", { sqlite3 = {
-			OPEN_READONLY = 1,
-			open = function()
-				return {
-					exec = function() return 0 end,
-					close = function() world.closed = world.closed + 1 end,
-					nrows = function(_, sql)
-						table.insert(world.sql, sql)
-						if world.refuse and sql:find(world.refuse, 1, true) then error("refused") end
-						local rows = {}
-						for _, entry in ipairs(world.rows) do
-							if sql:find(entry[1], 1, true) then rows = entry[2] break end
-						end
-						local index = 0
-						return function() index = index + 1 return rows[index] end
-					end,
-				}
-			end,
-		} }))
-	end)
+	load_reader(world, rows_for, body)
 end
 
 local function item(c, t, e, hs, llm, o)

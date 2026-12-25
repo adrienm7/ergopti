@@ -104,7 +104,9 @@ helpers.describe("system events: counted once, under their own day and app", fun
 		for _ in pairs(batch.kc_ngram) do rows = rows + 1 end
 		helpers.assert_eq(rows, 2, "a textual keycode adds no row")
 	end)
+end)
 
+helpers.describe("system events: holds, passive time and night wakes", function()
 	helpers.it("splits holds into taps and holds at the shared threshold, both edges", function()
 		local limit
 		with_aggregator(function()
@@ -165,7 +167,9 @@ helpers.describe("system events: counted once, under their own day and app", fun
 		helpers.assert_eq(row.night_wake_count, 1)
 		helpers.assert_eq(row.passive_count, 0)
 	end)
+end)
 
+helpers.describe("system events: batch and aggregator lifecycle", function()
 	helpers.it("answers a batch holds nothing until an event counts", function()
 		with_aggregator(function(aggregator)
 			helpers.assert_eq(aggregator.has_pending_batch(), false, "no batch yet")

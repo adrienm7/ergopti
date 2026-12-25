@@ -9,42 +9,24 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local load_reader = require("tests.support.metrics.reader_fixture")
 
 local DAY = "2026-11-04"
+
+--- Answers the rows of the key the statement holds.
+local function rows_for(world, sql)
+	local rows = {}
+	for key, value in pairs(world.rows) do
+		if sql:find(key, 1, true) then rows = value end
+	end
+	return rows
+end
 
 --- Loads the reader over scripted rows.
 --- @param world table { rows = { key = rows }, refuse = key|nil, sql = {} }
 --- @param body function Receives the reader.
 local function with_reader(world, body)
-	world.sql, world.closed = {}, 0
-	helpers.with_fresh_modules({ "metrics.engine.reader.sqlite_reader", "metrics.engine.queries",
-		"core.logger.engine.logger" }, function()
-		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-		package.loaded["metrics.engine.queries"] = { render = function(name, _, params)
-			params = params or {}
-			return "<" .. name .. ":" .. (params.table or "") .. ">" .. (params.where or "")
-		end }
-		body(helpers.load_with_stubs("metrics.engine.reader.sqlite_reader", { sqlite3 = {
-			OPEN_READONLY = 1,
-			open = function()
-				if world.no_db then return nil, "locked" end
-				return {
-					exec = function() return 0 end,
-					close = function() world.closed = world.closed + 1 end,
-					nrows = function(_, sql)
-						table.insert(world.sql, sql)
-						if world.refuse and sql:find(world.refuse, 1, true) then error("refused " .. world.refuse) end
-						local rows = {}
-						for key, value in pairs(world.rows) do
-							if sql:find(key, 1, true) then rows = value end
-						end
-						local index = 0
-						return function() index = index + 1 return rows[index] end
-					end,
-				}
-			end,
-		} }))
-	end)
+	load_reader(world, rows_for, body)
 end
 
 local function row(fields)

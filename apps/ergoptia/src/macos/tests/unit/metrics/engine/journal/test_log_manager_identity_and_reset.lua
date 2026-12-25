@@ -193,7 +193,9 @@ helpers.describe("cache reset of a rotation", function()
 			end, case[2])
 		end)
 	end
+end)
 
+helpers.describe("cache replay and ledger rewrite admission", function()
 	helpers.it("schedules a whole replay for a cache of an older revision", function()
 		with_reset(function(world, reset, manager)
 			helpers.assert_eq(reset(), true)

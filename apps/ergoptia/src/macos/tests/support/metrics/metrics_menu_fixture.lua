@@ -37,32 +37,37 @@ local function readout(name, world)
 	return module
 end
 
+--- Installs the recording engine, picker and dialog.
+local function install_ports(world)
+	local engine = { DEFAULT_STATE = default_state() }
+	for _, method in ipairs({ "start", "stop", "set_options", "set_disabled_apps", "show_metrics",
+		"set_private_filter_enabled", "set_secure_field_filter_enabled", "set_system_auth_filter_enabled" }) do
+		engine[method] = function(value)
+			world.calls[#world.calls + 1] = { "engine." .. method, value }
+			local answer = world.answers["engine." .. method]
+			if answer == nil then return true end
+			return answer
+		end
+	end
+	world.engine = engine
+	package.loaded["metrics.engine"] = engine
+	package.loaded["apps.engine.picker"] = { build_menu = function(apps, on_change, title)
+		world.picker = { apps = apps, change = on_change, title = title }
+		return { { label = "picker row" } }
+	end }
+	package.loaded["core.ui.engine.dialog_util"] = { block_alert = function(...)
+		world.alert = { ... }
+		return world.alert_answer or "button.cancel"
+	end }
+end
+
 --- @param options table state overrides, paused, and ctx overrides.
 --- @param callback function Receives the world.
 return function(options, callback)
 	helpers.with_fresh_modules(MODULES, function()
 		local world = { calls = {}, answers = {}, saves = 0, updates = 0, editing = false, paused = options.paused,
 			saved = true }
-		local engine = { DEFAULT_STATE = default_state() }
-		for _, method in ipairs({ "start", "stop", "set_options", "set_disabled_apps", "show_metrics",
-			"set_private_filter_enabled", "set_secure_field_filter_enabled", "set_system_auth_filter_enabled" }) do
-			engine[method] = function(value)
-				world.calls[#world.calls + 1] = { "engine." .. method, value }
-				local answer = world.answers["engine." .. method]
-				if answer == nil then return true end
-				return answer
-			end
-		end
-		world.engine = engine
-		package.loaded["metrics.engine"] = engine
-		package.loaded["apps.engine.picker"] = { build_menu = function(apps, on_change, title)
-			world.picker = { apps = apps, change = on_change, title = title }
-			return { { label = "picker row" } }
-		end }
-		package.loaded["core.ui.engine.dialog_util"] = { block_alert = function(...)
-			world.alert = { ... }
-			return world.alert_answer or "button.cancel"
-		end }
+		install_ports(world)
 		package.loaded["metrics.ui.wpm.menubar"] = readout("menubar", world)
 		package.loaded["metrics.ui.wpm.widget"] = readout("widget", world)
 		package.loaded["metrics.ui.metrics_apps"] = { show = function() world.apps_shown = true end }

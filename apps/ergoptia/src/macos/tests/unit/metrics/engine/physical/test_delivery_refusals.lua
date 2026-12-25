@@ -88,7 +88,9 @@ helpers.describe("physical delivery refusals", function()
 			helpers.assert_eq(#seen.presses, 0, tostring(key))
 		end
 	end)
+end)
 
+helpers.describe("physical delivery record refusals", function()
 	helpers.it("refuses a record with an unqualified identity or usage", function()
 		local cases = {
 			{ "device", "0", "decimal identifier" }, { "sequence", "0", "decimal identifier" },
@@ -144,7 +146,9 @@ helpers.describe("physical delivery refusals", function()
 			{ page = 7, usage = 53, keyboard_type = "ansi", reason = "b", count = 3 },
 		})
 	end)
+end)
 
+helpers.describe("physical delivery opening, baseline and ports", function()
 	helpers.it("admits only one well-formed opening", function()
 		local cases = { kind = "batch", incarnation = "", coverage = false, lease = "0" }
 		for field, value in pairs(cases) do

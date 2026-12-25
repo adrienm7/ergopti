@@ -110,7 +110,9 @@ helpers.describe("KC ledger counts", function()
 			})
 		end)
 	end)
+end)
 
+helpers.describe("KC ledger counts: application, gate and restart", function()
 	helpers.it("lends no press time to a release after a stop and restart", function()
 		with_bridge(function(ctx)
 			ctx.now_ms = 1000
@@ -153,7 +155,9 @@ helpers.describe("KC ledger counts", function()
 			end })
 		end
 	end)
+end)
 
+helpers.describe("KC ledger counts: sinks, truncation and stats", function()
 	helpers.it("still counts presses for a log manager without a release sink", function()
 		with_bridge(function(ctx)
 			ctx.log_manager.log_karabiner_release = nil

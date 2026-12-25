@@ -119,7 +119,9 @@ helpers.describe("Metrics scope: applying settings", function()
 			helpers.assert_eq(#world.calls, 0)
 		end)
 	end)
+end)
 
+helpers.describe("Metrics scope: refusals and demotion", function()
 	helpers.it("reports the first owner that refuses", function()
 		for _, refusing in ipairs({ "core.stop", "core.apply_configuration", "menubar.apply_configuration",
 			"widget.apply_configuration" }) do

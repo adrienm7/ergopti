@@ -102,16 +102,16 @@ helpers.describe("writers: stored entries", function()
 	end)
 end)
 
-helpers.describe("writers: synthetic text", function()
-	--- Events of the deferred synthetic row.
-	local function synthetic_row(w, ...)
-		local log = package.loaded["metrics.engine.journal.log_manager"]
-		local builders = {}
-		log.defer_typing_builder = function(builder) builders[#builders + 1] = builder; return true end
-		local accepted = w.engine.notify_synthetic(...)
-		return accepted, builders[1] and builders[1]()
-	end
+--- Events of the deferred synthetic row.
+local function synthetic_row(w, ...)
+	local log = package.loaded["metrics.engine.journal.log_manager"]
+	local builders = {}
+	log.defer_typing_builder = function(builder) builders[#builders + 1] = builder; return true end
+	local accepted = w.engine.notify_synthetic(...)
+	return accepted, builders[1] and builders[1]()
+end
 
+helpers.describe("writers: synthetic text", function()
 	World.it("stores deletions then characters, tagged with the source", function(w)
 		local accepted, row = synthetic_row(w, "é\n", "hotstring", 2.9)
 		helpers.assert_eq(accepted, true)
@@ -151,7 +151,9 @@ helpers.describe("writers: synthetic text", function()
 		synthetic_row(w, "ab", "llm", 0)
 		helpers.assert_eq(w.engine.get_live_stats().source_variant, "llm")
 	end)
+end)
 
+helpers.describe("writers: deferred accounting and refusals", function()
 	World.it("moves the live character count by its net output, at its own time", function(w)
 		for _ = 1, 3 do w.wait(100); w.type("a") end
 		local at = w.now
