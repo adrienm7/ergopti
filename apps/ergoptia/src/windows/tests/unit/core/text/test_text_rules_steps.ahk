@@ -22,7 +22,7 @@ class _TRSPiece {
 	static NotUrl := '{ok=0 reason="not_url"}'
 	static Broken := "raised ValueError The text source contains an unpaired UTF-16 surrogate."
 	static Kind := "raised ValueError value_check: unknown declared type "
-	static Unset := "raised ValueError value_check: the value schema declares no setting "
+	static Undeclared := "raised ValueError value_check: the value schema declares no setting "
 	static Range := "raised ValueError Wall-clock capture contains an out-of-range field."
 }
 
@@ -698,12 +698,12 @@ __TRS_Settings1() {
 	return ["setting a.b", '{type="boolean"} |',
 		"setting a.c", '{max=9 min=1 type="integer"} |',
 		"setting a.*", '{max=9 min=1 type="integer"} |',
-		"setting a", P.Unset . "a |",
-		"setting a.b.c", P.Unset . "a.b.c |",
+		"setting a", P.Undeclared . "a |",
+		"setting a.b.c", P.Undeclared . "a.b.c |",
 		"setting x.y.z", '{type="string"} |',
-		"setting x.y.Z", P.Unset . "x.y.Z |",
-		"setting X.y.z", P.Unset . "X.y.z |",
-		"setting x.y.q", P.Unset . "x.y.q |",
+		"setting x.y.Z", P.Undeclared . "x.y.Z |",
+		"setting X.y.z", P.Undeclared . "X.y.z |",
+		"setting x.y.q", P.Undeclared . "x.y.q |",
 		"setting A.C", '{type="path"} |',
 		"setting 5", "raised TypeError value_check: a setting key must be a string |",
 		"value of address, 0", P.Wrong . " |",
@@ -1469,7 +1469,7 @@ __TRS_Typed5() {
 		"required", "5 |",
 		"required badly", "raised ValueError value_check: a.c refused (above_maximum): 10 |",
 		"required, an object", "raised ValueError value_check: a.c refused (wrong_type): Map |",
-		"required, unknown", P.Unset . "q |",
+		"required, unknown", P.Undeclared . "q |",
 		"refusal shown", '"' . "shown" . '"' . " | W<Typed value 'typed' for KEY* refused (empty).> box(...,dialog.value_check.title,Iconx)",
 		"refusal of an object shown", '"' . "shown" . '"' . " | W<Typed value 'Map' for KEY* refused (empty).> box(...,dialog.value_check.title,Iconx)"]
 }
