@@ -80,8 +80,8 @@ _KL_ScanEventIdChunk(Text, DeviceLiteral, &Carry, Final := false) {
 		}
 	}
 	if !Final {
-		Length := Min(StrLen(Text), StrLen(Prefix) - 1)
-		while Length > 0 {
+		Length := Min(StrLen(Text), StrLen(Prefix))
+		while Length {
 			if SubStr(Text, -Length) = SubStr(Prefix, 1, Length) {
 				Carry := SubStr(Text, -Length)
 				break
@@ -109,7 +109,8 @@ KL_RecoverSqlEventId(Path, DeviceLiteral, ChunkChars := unset) {
 		loop {
 			Before := Reader.Pos
 			Text := Reader.Read(ChunkChars)
-			if Reader.Length != Length || (Reader.Pos <= Before && Reader.Pos < Length)
+			; A refused read stays where it was; no program can write meanwhile
+			if Reader.Pos = Before && Reader.Pos < Length
 				throw Error("SQL identity recovery source was not completely read")
 			; Preserve later markers after native NUL holes, as the tail path does.
 			Text := RegExReplace(Text, "\x00", " ")
@@ -121,34 +122,15 @@ KL_RecoverSqlEventId(Path, DeviceLiteral, ChunkChars := unset) {
 	} finally Reader.Close()
 }
 
-; Scans the uncommitted JSONL tail for stable ids already published before a
-; crash. Decoding each complete line avoids treating an `_event_id` substring
-; inside captured text or nested metadata as the record's durable identity.
-KL_ScanMaxJournalEventId(journal_text) {
-	max_id := 0
-	Refusal := Map("invalid", false, "sealed", [])
-	for line in StrSplit(journal_text, "`n", "`r") {
-		if (line = "")
-			continue
-		entry := _KL_JournalDecodeIdentity(Refusal, line)
-		if Refusal["invalid"]
-			throw ValueError("Journal reserved event identity must be a JSON number.")
-		if (entry is Map && entry.Has("type") && entry.Has("_event_id")
-				&& entry["_event_id"] is Integer && entry["_event_id"] > 0)
-			max_id := Max(max_id, entry["_event_id"])
-	}
-	return max_id
-}
-
 ; Selects the larger of the persisted identifier and one past the highest
 ; identifier already stored for this device.
 KL_ResolveStartId(persisted_next_id, max_id_in_sql) {
 	if !(max_id_in_sql is Integer) || max_id_in_sql < 0
 		throw ValueError("A recovered event identity must be a nonnegative signed integer.")
 	candidate := max_id_in_sql + 1
-	if !(candidate is Integer) || candidate <= max_id_in_sql
+	if candidate < 1
 		throw ValueError("The recovered event identity capacity is exhausted.")
-	return (persisted_next_id > candidate) ? persisted_next_id : candidate
+	return Max(persisted_next_id, candidate)
 }
 
 ; Recovery must distinguish a missing source from an unreadable existing one.
@@ -160,12 +142,12 @@ _KL_ReadRecoveryText(Path, Offset := 0, TailBytes := 0) {
 	try {
 		Length := Fh.Length
 		Position := TailBytes ? Max(Fh.Pos, Length - TailBytes) : Min(Max(Fh.Pos, Offset), Length)
-		Fh.Seek(Position, 0)
-		if Fh.Pos != Position
-			throw Error("Cannot seek to event identity recovery boundary")
+		Fh.Pos := Position
 		Remaining := Length - Position
-		Bytes := Buffer(Remaining + 1, 0)
-		if Fh.RawRead(Bytes, Remaining) != Remaining || Fh.Pos != Length || Fh.Length != Length
+		if !Remaining
+			return ""
+		Bytes := Buffer(Remaining)
+		if Fh.RawRead(Bytes) != Remaining || Fh.Length != Length
 			throw Error("Event identity recovery source was not completely read")
 		; SQL replay already tolerates NUL holes between appended statements.
 		; Replace only the scan copy's NUL bytes so StrGet cannot hide later IDs.
@@ -179,7 +161,7 @@ _KL_ReadRecoveryText(Path, Offset := 0, TailBytes := 0) {
 			NumPut("UChar", 32, Hole)
 			Cursor := Hole + 1
 		}
-		return Remaining ? StrGet(Bytes, Remaining, "UTF-8") : ""
+		return StrGet(Bytes, Remaining, "UTF-8")
 	} finally {
 		Fh.Close()
 	}
@@ -194,7 +176,7 @@ _KL_RecoverJournalEventId(Path, Offset) {
 		if !Read["ok"]
 			throw Error("Cannot read journal event identities")
 		for Entry in Read["entries"] {
-			if Entry.Has("_event_id") && Entry["_event_id"] is Integer && Entry["_event_id"] > 0
+			if Entry.Get("_event_id", "") is Integer
 				MaxId := Max(MaxId, Entry["_event_id"])
 		}
 		if Read["eof"] || Read["offset"] = Offset

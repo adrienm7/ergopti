@@ -224,10 +224,17 @@ Test("keystats event id: stale state advances monotonically (event-id-tail-ancho
 _KLEI_JournalTailAdvancesPastUncommittedIds() {
 	journal := '{"type":"shortcut","_event_id":204}`n'
 		. '{"type":"system_event","message":"escaped \\"_event_id\\":999","_event_id":203}`n'
-	AssertEqual(204, KL_ScanMaxJournalEventId(journal),
-		"restart must reserve ids beyond every uncommitted durable JSONL record")
-	AssertEqual(205, KL_ResolveStartId(100, KL_ScanMaxJournalEventId(journal)),
-		"a stale state counter must advance past the durable journal tail")
+	Path := _FSWL_Path()
+	try {
+		FileAppend(journal, Path, "UTF-8-RAW")
+		AssertEqual(204, _KL_RecoverJournalEventId(Path, 0),
+			"restart must reserve ids beyond every uncommitted durable JSONL record")
+		AssertEqual(205, KL_ResolveStartId(100, _KL_RecoverJournalEventId(Path, 0)),
+			"a stale state counter must advance past the durable journal tail")
+	} finally {
+		if FileExist(Path)
+			FileDelete(Path)
+	}
 }
 Test("keystats event id: uncommitted journal tail advances allocator (journal-stable-event-id)",
 	_KLEI_JournalTailAdvancesPastUncommittedIds)

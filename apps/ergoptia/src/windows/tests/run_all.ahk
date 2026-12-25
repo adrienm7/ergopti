@@ -1665,6 +1665,7 @@ global _AhkSubDir := ""
 #Include ../metrics/engine/journal/event_id.ahk
 #Include ../metrics/engine/journal/next_driver.ahk
 #Include unit/metrics/engine/journal/test_event_id.ahk
+#Include unit/metrics/engine/journal/test_identity_scan.ahk
 #Include unit/metrics/engine/capture/test_device_uuid.ahk
 #Include unit/metrics/engine/test_full_id_recovery.ahk
 ; keystats_text_cipher.ahk (KL_Enc_* at-rest encryption) is pure definitions
