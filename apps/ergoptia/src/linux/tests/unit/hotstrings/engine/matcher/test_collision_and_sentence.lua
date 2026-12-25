@@ -156,26 +156,26 @@ helpers.describe("shared.collisions: the log line", function()
 	end)
 end)
 
+local function chars(text) return Cascade.codepoints(text) end
+
+local function resolve(first, steps, fields)
+	local seen = {}
+	local spec = { buffer = chars("x é ab"), max_arrows = 5, first = first,
+		pick = function(vcps, vtimes, terminator, stable)
+			seen[#seen + 1] = { text = table.concat(vcps), times = vtimes, terminator = terminator, stable = stable }
+			return steps[#seen]
+		end }
+	for key, value in pairs(fields or {}) do spec[key] = value end
+	return Cascade.resolve(spec), seen
+end
+
+local function step(key, erase, text, fields)
+	local out = { key = key, backspace_count = erase, replacement = text, trigger_length = erase }
+	for name, value in pairs(fields or {}) do out[name] = value end
+	return out
+end
+
 helpers.describe("shared.cascade: one net edit for a chain", function()
-	local function chars(text) return Cascade.codepoints(text) end
-
-	local function resolve(first, steps, fields)
-		local seen = {}
-		local spec = { buffer = chars("x é ab"), max_arrows = 5, first = first,
-			pick = function(vcps, vtimes, terminator, stable)
-				seen[#seen + 1] = { text = table.concat(vcps), times = vtimes, terminator = terminator, stable = stable }
-				return steps[#seen]
-			end }
-		for key, value in pairs(fields or {}) do spec[key] = value end
-		return Cascade.resolve(spec), seen
-	end
-
-	local function step(key, erase, text, fields)
-		local out = { key = key, backspace_count = erase, replacement = text, trigger_length = erase }
-		for name, value in pairs(fields or {}) do out[name] = value end
-		return out
-	end
-
 	helpers.it("splits text into whole characters, a truncated one included", function()
 		helpers.assert_eq(table.concat(chars("aé€𝄞"), "|"), "a|é|€|𝄞")
 		helpers.assert_eq(table.concat(chars("\128a"), "|"), "\128|a")
@@ -216,6 +216,9 @@ helpers.describe("shared.cascade: one net edit for a chain", function()
 		helpers.assert_eq(net.terminator, " ")
 	end)
 
+end)
+
+helpers.describe("shared.cascade: times and where a chain stops", function()
 	helpers.it("stamps what it produced and keeps the typed times", function()
 		local _, seen = resolve(step("a", 2, "c"), {}, { times = { 1, 2, 3, 4, 5, 6 }, stamp = "now" })
 		helpers.assert_eq(seen[1].times[4], 4)

@@ -9,17 +9,8 @@
 
 local helpers = require("tests.helpers")
 
-local Filters = require("hotstrings.engine.template.filters")
-
-local engine = require("hotstrings.engine.template.entry")
-	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"))
-
---- Applies one filter node to a text.
-local function apply(name, value, node)
-	local filter = { name = name }
-	for key, field in pairs(node or {}) do filter[key] = field end
-	return Filters.apply(engine.registry, filter, value, { lang = "en" })
-end
+local FilterApply = require("tests.unit.hotstrings.engine.template.filter_apply")
+local engine, apply = FilterApply.engine, FilterApply.apply
 
 --- The text a template types when the clipboard holds a value.
 local function typed(template, clipboard)

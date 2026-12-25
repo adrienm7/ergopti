@@ -10,16 +10,8 @@
 
 local helpers = require("tests.helpers")
 
-local Filters = require("hotstrings.engine.template.filters")
-
-local engine = require("hotstrings.engine.template.entry")
-	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"))
-
-local function apply(name, value, node)
-	local filter = { name = name }
-	for key, field in pairs(node or {}) do filter[key] = field end
-	return Filters.apply(engine.registry, filter, value, { lang = "en" })
-end
+local FilterApply = require("tests.unit.hotstrings.engine.template.filter_apply")
+local apply = FilterApply.apply
 
 local function each(name, cases)
 	for _, case in ipairs(cases) do helpers.assert_eq(apply(name, case[1]), case[2], name .. " of " .. case[1]) end
