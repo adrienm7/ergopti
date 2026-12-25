@@ -4,8 +4,8 @@
 		{
 			"lane": "macos",
 			"mutate": [
-				"packages/services/metrics/src/macos/**/*.lua",
-				"!packages/services/metrics/src/macos/adapters/clipboard_telemetry.lua",
+				"{metrics}/src/macos/**/*.lua",
+				"!{metrics}/src/macos/adapters/clipboard_telemetry.lua",
 				"{ergoptia.macos}/metrics/ui/**/*.lua"
 			],
 			"tests": [
