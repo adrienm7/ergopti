@@ -1479,6 +1479,20 @@
 			"reason": "Only the wording of a log line changes: that the line is logged, and at which level, stays the same."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "if type(fn) ~= \"function\" then return false end",
+			"original": "type(fn) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Every caller passes a function, and the deferral itself refuses anything else with the same answer, which no caller reads."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "if type(fn) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller passes a function, and the deferral itself refuses anything else with the same answer, which no caller reads."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_slots.lua",
 			"source": "local LOG = \"menu.keyboard_slots\"",
 			"original": "\"menu.keyboard_slots\"",

@@ -144,6 +144,7 @@ end
 --- to return before the TIS mutation is dispatched.
 --- @param fn function The TIS-touching callback to defer.
 local function defer_tis_call(fn)
+	if type(fn) ~= "function" then return false end
 	return DeferredWork.after(TIS_CALL_DELAY,
 		fn,
 		"menu_keyboard_layout.tis_call")
