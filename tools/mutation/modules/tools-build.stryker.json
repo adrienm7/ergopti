@@ -2361,6 +2361,159 @@
 			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
 		},
 		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 46,
+			"column": 43,
+			"mutator": "StringLiteral",
+			"source": "assert.equal(process.platform, 'darwin', 'actual Darwin guardian capability required');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 100,
+			"column": 49,
+			"mutator": "StringLiteral",
+			"source": "assert.ok(remaining > 0 && remaining <= 120, 'same original receiving deadline');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 124,
+			"column": 14,
+			"mutator": "StringLiteral",
+			"source": "state: 'open'",
+			"replacement": "\"\"",
+			"reason": "the state is only compared with \"closed\""
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 157,
+			"column": 25,
+			"mutator": "StringLiteral",
+			"source": "descriptor.state = 'closing';",
+			"replacement": "\"\"",
+			"reason": "the state is only compared with \"closed\""
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 161,
+			"column": 14,
+			"mutator": "BlockStatement",
+			"source": "} catch {",
+			"replacement": "{}",
+			"reason": "the state then stays \"closing\", which fails the closure assertion just as well"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 162,
+			"column": 26,
+			"mutator": "StringLiteral",
+			"source": "descriptor.state = 'uncertain-close';",
+			"replacement": "\"\"",
+			"reason": "the state is only compared with \"closed\""
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 167,
+			"column": 6,
+			"mutator": "StringLiteral",
+			"source": "'actual capture descriptor closure'",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 172,
+			"column": 5,
+			"mutator": "StringLiteral",
+			"source": "'original deadline after native close and capture closure'",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 182,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "const closed = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 199,
+			"column": 5,
+			"mutator": "StringLiteral",
+			"source": "'original deadline after native closed receipt admission'",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 210,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "const result = JSON.parse(fs.readFileSync(corpusPath, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 259,
+			"column": 82,
+			"mutator": "StringLiteral",
+			"source": "const ready = JSON.parse(fs.readFileSync(path.join(directory, 'ready.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 260,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "const sent = JSON.parse(fs.readFileSync(path.join(directory, 'sent.json'), 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 298,
+			"column": 33,
+			"mutator": "MethodExpression",
+			"source": "capture_descriptors_closed: descriptors.every((entry) => entry.state === 'closed'),",
+			"replacement": "descriptors.some(entry => entry.state === 'closed')",
+			"reason": "every descriptor was already asserted closed"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 298,
+			"column": 62,
+			"mutator": "ConditionalExpression",
+			"source": "capture_descriptors_closed: descriptors.every((entry) => entry.state === 'closed'),",
+			"replacement": "true",
+			"reason": "every descriptor was already asserted closed"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 316,
+			"column": 49,
+			"mutator": "StringLiteral",
+			"source": "assert.ok(process.hrtime.bigint() < deadline, 'original deadline before success publication');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
+			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
+			"line": 334,
+			"column": 49,
+			"mutator": "StringLiteral",
+			"source": "assert.ok(process.hrtime.bigint() < deadline, 'original deadline before final PASS');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line, so no assertion message is ever shown"
+		},
+		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
 			"line": 55,
 			"column": 18,
