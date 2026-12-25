@@ -30,6 +30,13 @@
 	],
 	"equivalents": [
 		{
+			"file": "{ergoptia.linux}/layouts/adapters/input_source_switch.lua",
+			"source": "local LOG = \"layouts.adapters.input_source_switch\"",
+			"original": "\"layouts.adapters.input_source_switch\"",
+			"replacement": "\"\"",
+			"reason": "LOG is only the prefix of the log lines; no value returned or stored depends on it and log wording is not a contract."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/adapters/keyboard_layout.lua",
 			"source": "math.ceil(Timings.ms(\"adapters\", \"wayland_keymap_dump_timeout_ms\") / 1000))",
 			"original": "1000",
