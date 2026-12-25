@@ -111,6 +111,7 @@ _HeldStep_Texts() {
 	Expected.Push("text", "1 <> " . All . " | CreateFileW(s'C:\out',u0x100022,u3,p0,u3,u0x2000000,p0):p" . S.Stage(1, "a.txt.new", "u128") . Write(5) . S.Flushed(2) . Ends(),
 		"text in pieces", "1 <> " . All . " |" . Write(5) . Write(3) . Write(1) . S.Flushed(2) . Ends(),
 		"text not written", "0 <" . Unwritten . ">  |" . S.Undone(2), "text written too much", "0 <" . Unwritten . "> " . All . " |" . S.Undone(2),
+		"text written too much later", "0 <" . Unwritten . "> ca\C3\A9 |" . S.Undone(2),
 		"text stuck", "0 <" . Stuck . "; the stage stayed on disk (error 5)> " . All . " | SetFileInformationByHandle(p#2,i0,p[40],u40):i{0 0 0 0 80/0}" . S.Closed(2),
 		"text closes refused", "0 <; owned text stage close was not acknowledged; owned text folder close was not acknowledged> " . All . " held #1 #2 | CloseHandle(p#1):i",
 		"text empty", "1 <>  |" . S.Flushed(2) . Ends(), "text admitted", "1 <> a | admission16" . Ends(),
