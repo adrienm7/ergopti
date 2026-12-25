@@ -111,7 +111,7 @@ _UMF_ReceiptObserver() {
 	Receipt := Map("backend", "dotnet", "stage", "file_write", "native_errno", "112")
 	try {
 		_UpdaterInstallObserver := (Phase, Reason, NativeReceipt) => Calls.Push(NativeReceipt)
-		Assert(_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", Receipt))
+		Assert(_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", , Receipt))
 		AssertEqual(1, Calls.Length, "one terminal observer owns one native receipt")
 		Assert(Calls[1] == Receipt, "the actual typed receipt must reach Versions unchanged")
 		AssertEqual(0, _UpdaterInstallObserver, "terminal observation retires the old phase observer")
@@ -133,7 +133,7 @@ _UMF_ObserverIdentitySurvivesNewRequest() {
 		Old := _Updater_CaptureInstallObservation()
 		_UpdaterInstallObserver := NewObserver, _UpdaterInstallObserverEpoch += 1
 		AssertFalse(_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download",
-			Map("backend", "dotnet", "stage", "connect"), Old))
+			Old, Map("backend", "dotnet", "stage", "connect")))
 		AssertEqual(0, Calls.Length, "old completion cannot borrow a newer observer")
 		Assert(_UpdaterInstallObserver == NewObserver, "old terminal cannot clear newer Versions operation")
 	} finally {

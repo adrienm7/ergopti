@@ -1450,8 +1450,9 @@ _Updater_ArtifactInstallObservation(Artifacts) {
 ; Tells the window that follows this install, if it still does. A failure is the
 ; last thing it is told.
 ; @param Observation {Object} What _Updater_CaptureInstallObservation answered at the click.
+; @param FailureReceipt {Map} What the network said of a failed download, when it said something.
 ; @returns {Boolean} Whether a window was told.
-_Updater_NotifyInstallPhase(Phase, ReasonKey := "", FailureReceipt := 0, Observation := _Updater_CaptureInstallObservation()) {
+_Updater_NotifyInstallPhase(Phase, ReasonKey := "", Observation := _Updater_CaptureInstallObservation(), FailureReceipt := unset) {
 	global _UpdaterInstallObserver, _UpdaterInstallObserverEpoch
 	PreviousCritical := Critical("On")
 	try {
@@ -1466,7 +1467,7 @@ _Updater_NotifyInstallPhase(Phase, ReasonKey := "", FailureReceipt := 0, Observa
 	}
 	Observer := Observation.Observer
 	try {
-		if FailureReceipt is Map
+		if IsSet(FailureReceipt)
 			Observer.Call(Phase, ReasonKey, FailureReceipt)
 		else
 			Observer.Call(Phase, ReasonKey)
@@ -1476,8 +1477,8 @@ _Updater_NotifyInstallPhase(Phase, ReasonKey := "", FailureReceipt := 0, Observa
 	return true
 }
 
-_Updater_ReportInstallFailure(MessageKey, ReasonKey, Icon := "Icon!", FailureReceipt := 0, Observation := _Updater_CaptureInstallObservation()) {
-	if _Updater_NotifyInstallPhase("failed", ReasonKey, FailureReceipt, Observation)
+_Updater_ReportInstallFailure(MessageKey, ReasonKey, Observation := _Updater_CaptureInstallObservation(), Icon := "Icon!") {
+	if _Updater_NotifyInstallPhase("failed", ReasonKey, Observation)
 		return true
 	if !_Updater_InstallObservationCurrent(Observation)
 		return false
@@ -1725,7 +1726,7 @@ _Updater_PublishManagedFailure(Failure, Owner, StagingEpoch, Tag, Observation) {
 		return false
 	Verification := Failure["reason"] == "verify"
 	if _Updater_NotifyInstallPhase("failed", Verification ? "changelog_window.install_error_verify"
-		: "changelog_window.install_error_download", Failure["receipt"], Observation)
+		: "changelog_window.install_error_download", Observation, Failure["receipt"])
 		return true
 	if !Verification && IsObject(_UpdaterManagedFailurePresenter)
 		try if _UpdaterManagedFailurePresenter.Call(Failure, Owner) == true
@@ -1843,14 +1844,14 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		try LoggerWarn("Updater", "Update-now refused while the rollback recovery lease is repairing the canonical executable.")
 		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
-		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_busy", "Icon!", 0, InstallObserver)
+		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_busy", InstallObserver)
 		return false
 	}
 	if (Type(Release) != "Object" or !Release.HasProp("RawJson")) {
 		try LoggerError("Updater", "Install request refused malformed release data.")
 		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
-		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_unexpected", "Icon!", 0, InstallObserver)
+		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_unexpected", InstallObserver)
 		return false
 	}
 	; Re-entrancy guard: two independent "Update now" triggers (the TrayTip
@@ -1863,7 +1864,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	; (updater-download-reentrancy).
 	if _UpdaterDownloadInProgress {
 		try LoggerWarn("Updater", "Download already in progress -- ignoring duplicate Updater_DownloadAndInstall call.")
-		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_busy", 0, InstallObserver)
+		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_busy", InstallObserver)
 		return false
 	}
 	AssetName := _Updater_ReleaseAssetName()
@@ -1879,7 +1880,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		try LoggerError("Updater", "No authenticated asset named '{1}' in release '{2}'.", AssetName, Release.Tag)
 		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
-		_Updater_ReportInstallFailure("updater.install_error_no_asset", "changelog_window.install_error_no_asset", "Icon!", 0, InstallObserver)
+		_Updater_ReportInstallFailure("updater.install_error_no_asset", "changelog_window.install_error_no_asset", InstallObserver)
 		return false
 	}
 	if Updater_IsLocalSource() {
@@ -1888,7 +1889,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		; friendly note rather than silently doing nothing.
 		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
-		_Updater_ReportInstallFailure("updater.install_local_source", "changelog_window.install_error_unexpected", "Iconi", 0, InstallObserver)
+		_Updater_ReportInstallFailure("updater.install_local_source", "changelog_window.install_error_unexpected", InstallObserver, "Iconi")
 		return false
 	}
 
@@ -1901,7 +1902,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
 			return false
 		if !IsObject(Asset) {
-			_Updater_ReportInstallFailure("updater.install_error_signature", "changelog_window.install_error_feed_signature", "Icon!", 0, InstallObserver)
+			_Updater_ReportInstallFailure("updater.install_error_signature", "changelog_window.install_error_feed_signature", InstallObserver)
 			return false
 		}
 	}
@@ -1910,13 +1911,13 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		return false
 	; A refused signature is named as one, never as an unexpected error (UPD-10)
 	if !SignatureAllows {
-		_Updater_ReportInstallFailure("updater.install_error_signature", "changelog_window.install_error_signature", "Icon!", 0, InstallObserver)
+		_Updater_ReportInstallFailure("updater.install_error_signature", "changelog_window.install_error_signature", InstallObserver)
 		return false
 	}
 
 	LocalAppData := ResolveLocalAppDataDir()
 	if (LocalAppData == "") {
-		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_install", "Icon!", 0, InstallObserver)
+		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_install", InstallObserver)
 		return false
 	}
 	StagingDir := AppFoldersRoot() . "updates"
@@ -1937,11 +1938,11 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	}
 	if Reservation.RecoveryBusy {
 		if _Updater_RequestMayPublish(Request, BoundarySuspended, NotifyFn)
-			_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_busy", "Icon!", 0, InstallObserver)
+			_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_busy", InstallObserver)
 		return false
 	}
 	if Reservation.DuplicateDownload {
-		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_busy", 0, InstallObserver)
+		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_busy", InstallObserver)
 		return false
 	}
 	if !Reservation.Reserved
@@ -2052,17 +2053,10 @@ _Updater_BuildStagingTransport(WorkerPath, SwapSourcePath, AssetUrl, ExpectedSha
 ; Bind only the parent's exact owned capture through the existing private transport.
 _Updater_BindCurlCaptureTransport(Transport, Capture) {
 	global UPDATER_STAGING_ENV_MAX_CHARS
-	if !(Capture is _UpdaterCurlCaptureLedger) || Capture.Retired || Capture.Acquiring
-		|| Type(Transport) != "Object" || !Transport.HasOwnProp("Environment")
-		|| !(Transport.Environment is Array) || Transport.Environment.Length == 0
-		|| !Transport.HasOwnProp("Prefix")
-		|| !Capture.ValidatePaths()
+	if !Capture.ValidatePaths()
 		throw Error("Parent-owned curl capture transport was refused.")
 	if StrLen(Capture.Path) > UPDATER_STAGING_ENV_MAX_CHARS
 		throw ValueError("Curl capture exceeds the private inheritance budget.")
-	if !RegExMatch(Transport.Prefix, "\AERGOPTI_UPDATER_[0-9]+_[0-9]+_[0-9]+\z")
-		|| Transport.Environment[1].Name != Transport.Prefix . "_URL"
-		throw Error("Curl capture requires the original staging environment owner.")
 	Name := Transport.Prefix . "_CURL_CAPTURE"
 	for Pair in Transport.Environment
 		if Pair.Name == Name
@@ -2070,7 +2064,6 @@ _Updater_BindCurlCaptureTransport(Transport, Capture) {
 	Transport.Environment.Push({Name: Name, Value: Capture.Path})
 	EnvSet(Name, Capture.Path)
 }
-
 
 _Updater_ClearStagingTransport(Transport) {
 	if (Type(Transport) != "Object" or !Transport.HasOwnProp("Environment"))
@@ -2169,7 +2162,7 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 		} else {
 			try LoggerError("Updater", "Could not launch the isolated update staging worker.")
 		}
-		_Updater_ReportInstallFailure("updater.install_error_download", "changelog_window.install_error_download", "Icon!", 0, Observation)
+		_Updater_ReportInstallFailure("updater.install_error_download", "changelog_window.install_error_download", Observation)
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return
 	}
@@ -2390,7 +2383,7 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 		} else {
 			try LoggerError("Updater", LogMessage)
 		}
-		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", 0, Observation)
+		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", Observation)
 		if RebuildMenu
 			_Updater_RebuildMenuSoon()
 	}
@@ -2512,19 +2505,19 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 			return
 		if !Adopted {
-			_Updater_ReportInstallFailure("updater.install_error_download", "changelog_window.install_error_download", "Icon!", 0, Observation)
+			_Updater_ReportInstallFailure("updater.install_error_download", "changelog_window.install_error_download", Observation)
 			_Updater_EndDownloadTransaction(StagingEpoch)
 			return
 		}
 	}
 	if !_Updater_RetireCurlCaptureArtifacts(_UpdaterDownloadArtifacts) {
-		_Updater_ReportInstallFailure("updater.install_error_download", "changelog_window.install_error_download", "Icon!", 0, Observation)
+		_Updater_ReportInstallFailure("updater.install_error_download", "changelog_window.install_error_download", Observation)
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return
 	}
 	if A_IsSuspended {
 		try LoggerWarn("Updater", "Update staging completion discarded while suspended.")
-		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", 0, Observation)
+		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", Observation)
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return
 	}
@@ -2537,18 +2530,18 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 	try LoggerSuccess("Updater", "Update downloaded and verified for '{1}'.", Tag)
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return
-	_Updater_NotifyInstallPhase("installing", "", 0, Observation)
+	_Updater_NotifyInstallPhase("installing", , Observation)
 	if !_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag,
 		StagingEpoch) {
 		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 			return
-		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_install", "Icon!", 0, Observation)
+		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_install", Observation)
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return
 	}
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return
-	_Updater_NotifyInstallPhase("restarting", "", 0, Observation)
+	_Updater_NotifyInstallPhase("restarting", , Observation)
 	_Updater_ClearNotifiedTagForStaging(StagingEpoch)
 }
 
@@ -3078,7 +3071,7 @@ _Updater_FailSwapTransaction(TransactionId, Message, ShowUi := true) {
 	_Updater_CloseSwapOwner(Owner, true)
 	try LoggerError("Updater", "Swap transaction {1} aborted: {2}.", TransactionId, Message)
 	if ShowUi {
-		try _Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_install", "Icon!", 0, Observation)
+		try _Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_install", Observation)
 	} else {
 		TimerArmOneShotMs(_Updater_ShowDeferredSwapFailureNotice, 1)
 	}

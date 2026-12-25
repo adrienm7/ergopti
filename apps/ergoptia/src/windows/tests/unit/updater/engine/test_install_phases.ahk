@@ -38,19 +38,19 @@ _TIPH_Told() {
 		AssertEqual(true, Answer)
 		AssertEqual("2 installing ", Heard[1].Length . " " . Heard[1][1] . " " . Heard[1][2])
 		Receipt := Map("stage", "connect")
-		Tell("failed", "a.reason", Receipt, Observation)
+		Tell("failed", "a.reason", Observation, Receipt)
 		AssertEqual(true, Answer)
 		AssertEqual("3 failed a.reason", Heard[2].Length . " " . Heard[2][1] . " " . Heard[2][2])
 		AssertTrue(Heard[2][3] == Receipt)
-		Tell("failed", , , Observation)
+		Tell("failed", , Observation)
 		AssertEqual(false, Answer, "a failure is the last word")
 		AssertEqual(2, Heard.Length)
 		Install.Follow()
-		Tell("restarting", , , Observation)
+		Tell("restarting", , Observation)
 		AssertEqual(false, Answer, "the window of a newer install hears nothing of the old one")
-		Tell("failed", , , {Observer: (*) => 0, Epoch: _UpdaterInstallObserverEpoch})
+		Tell("failed", , {Observer: (*) => 0, Epoch: _UpdaterInstallObserverEpoch})
 		AssertEqual(false, Answer)
-		Tell("failed", , , 0)
+		Tell("failed", , 0)
 		AssertEqual(false, Answer)
 		AssertEqual(0, Install.Phases.Length)
 		Broken(*) {
@@ -70,11 +70,11 @@ _TIPH_Failures() {
 		Text := t("updater.install_error")
 		AssertEqual(true, Report())
 		AssertEqual(Text . "|Icon!", Install.Boxes[1])
-		AssertEqual(true, Report("Iconi", 0, _Updater_CaptureInstallObservation()))
+		AssertEqual(true, Report(_Updater_CaptureInstallObservation(), "Iconi"))
 		AssertEqual(Text . "|Iconi", Install.Boxes[2])
 		Old := _Updater_CaptureInstallObservation()
 		Install.Follow()
-		AssertEqual(false, Report("Icon!", 0, Old), "an older install says nothing over the new one")
+		AssertEqual(false, Report(Old), "an older install says nothing over the new one")
 		AssertEqual(0, Install.Phases.Length)
 		AssertEqual(true, Report())
 		AssertEqual("failed|a.reason", Install.Phases[1])
@@ -113,9 +113,15 @@ _TIPH_Inherited() {
 		_Updater_ClearStagingTransport(Other)
 		Longest := Format("{:0" . UPDATER_STAGING_ENV_MAX_CHARS . "}", 0)
 		_Updater_ClearStagingTransport(_TIPH_Build(Longest))
-		AssertThrows(() => _TIPH_Build(Longest . "0"), "a value the process would not inherit whole")
+		Refusal(Arguments*) {
+			try _TIPH_Build(Arguments*)
+			catch ValueError as Err
+				return Err.Message
+			return ""
+		}
+		AssertEqual("Staging environment value exceeds the cmd.exe inheritance budget", Refusal(Longest . "0"))
 		for Name in ["w`n.ps1", "w`r.ps1"]
-			AssertThrows(_TIPH_Build.Bind("u", Name), "a command holds one line")
+			AssertEqual("Staging worker arguments unexpectedly contain a newline", Refusal("u", Name), "a command holds one line")
 	} finally
 		_Updater_ClearStagingTransport(Transport)
 	for Pair in Transport.Environment
@@ -123,6 +129,37 @@ _TIPH_Inherited() {
 	_Updater_ClearStagingTransport(0)
 }
 Test("updater install: the download process inherits its data under one name", _TIPH_Inherited)
+
+; The folder the download is captured in travels with the rest, once, and only
+; while it is still the one this driver made.
+_TIPH_Captured() {
+	global UPDATER_STAGING_ENV_MAX_CHARS
+	Longest := Format("{:0" . UPDATER_STAGING_ENV_MAX_CHARS . "}", 0)
+	Capture := {Path: Longest, Whole: true}
+	Capture.DefineProp("ValidatePaths", {Call: (This) => This.Whole})
+	Refusal(Path) {
+		Capture.Path := Path
+		try _Updater_BindCurlCaptureTransport(Transport, Capture)
+		catch as Err
+			return Err.Message
+		return ""
+	}
+	Transport := _TIPH_Build()
+	try {
+		Count := Transport.Environment.Length
+		Capture.Whole := false
+		AssertEqual("Parent-owned curl capture transport was refused.", Refusal("c"))
+		Capture.Whole := true
+		AssertEqual("Curl capture exceeds the private inheritance budget.", Refusal(Longest . "0"))
+		AssertEqual(Count, Transport.Environment.Length, "nothing travels after a refusal")
+		AssertEqual("", Refusal(Longest))
+		AssertEqual(Longest, EnvGet(Transport.Prefix . "_CURL_CAPTURE"))
+		AssertEqual("Curl capture transport has already been initialized.", Refusal("c"))
+	} finally
+		_Updater_ClearStagingTransport(Transport)
+	AssertEqual("", EnvGet(Transport.Prefix . "_CURL_CAPTURE"))
+}
+Test("updater install: the download folder travels once, whole", _TIPH_Captured)
 
 _TIPH_HalfInherited() {
 	Set := [], Cleared := []

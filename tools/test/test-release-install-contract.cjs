@@ -350,9 +350,7 @@ function windowsProgressOwned(poll) {
 	const phases = ['installing', 'restarting'].map((phase) => [
 		...code.matchAll(
 			new RegExp(
-				'\\b_Updater_NotifyInstallPhase\\(\\s*"' +
-					phase +
-					'"\\s*,\\s*""\\s*,\\s*0\\s*,\\s*Observation\\s*\\)',
+				'\\b_Updater_NotifyInstallPhase\\(\\s*"' + phase + '"\\s*,\\s*,\\s*Observation\\s*\\)',
 				'g'
 			)
 		)
@@ -391,8 +389,8 @@ function checkWindowsSequence() {
 		windowsProgressOwned(poll),
 		'Windows: the verified download and the swap must reach the Versions window'
 	);
-	const installing = '_Updater_NotifyInstallPhase("installing", "", 0, Observation)';
-	const restarting = '_Updater_NotifyInstallPhase("restarting", "", 0, Observation)';
+	const installing = '_Updater_NotifyInstallPhase("installing", , Observation)';
+	const restarting = '_Updater_NotifyInstallPhase("restarting", , Observation)';
 	const rejectsMutation = (before, after, reason) => {
 		const changed = poll.replace(before, after);
 		expect(changed !== poll && !windowsProgressOwned(changed), reason);
