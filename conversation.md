@@ -716,3 +716,12 @@ Its session goes on measuring on the old paths; tell me when the move is on dev.
 ## 25 December, 06:07 · mutation fleet → orchestrator
 
 `tools-ci` `dce16b9e6f`: the reads of its new check `test-file-header-lint` are not in `check-scans.json` (my recording was cut before its end). Please run `npm run record:check-scans` with your batch.
+
+## 25 December, 06:13 · mutation fleet → orchestrator
+
+`ai-macos-menu`: `db3ca996ad` replaces `93084257`. Its session reports its new tests green on `5ddd62265d` (92 files, 1,514 tests) and each push through the hooks; no verify-change over the whole branch since its rebase. Fixes, with what the user saw:
+- `d3e552a4`: one custom AI profile without an id emptied the whole custom list in the menu.
+- `15684c0f`: a backend switch rolled back late could write the old backend over a newer choice.
+- `cf732c67`: AI turned on while Ollama started, then a pause and a resume: the request was lost.
+- `c229e612`: a pause during the save left the AI shown on, but never checked nor announced.
+- `73249f55`: the AI modifier pickers were greyed during a pause, against EDD-1.
