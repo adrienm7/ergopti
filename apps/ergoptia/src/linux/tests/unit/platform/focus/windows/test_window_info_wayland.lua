@@ -81,6 +81,12 @@ helpers.describe("window_info under Wayland: sway's tree", function()
 	--- What a tree gives.
 	local function tree(json) return focus(speaking("swaymsg", json)) end
 
+	helpers.it("knows nothing, without an error, when no window has the focus", function()
+		local session = speaking("swaymsg", '{"id":1,"focused":false,"nodes":[{"id":2,"focused":false}]}')
+		helpers.assert_eq(focus(session), { info("", "") })
+		helpers.assert_eq(Session.written(session.lines), { "warn " .. TAG })
+	end)
+
 	helpers.it("finds the focused window among tiled and floating ones", function()
 		helpers.assert_eq(tree('{"nodes":[{"nodes":[],"focused":false},{"floating_nodes":[{"id":9,"focused":true,"app_id":"calc"}]}]}'),
 			{ info("calc", ""), "sway::9" })

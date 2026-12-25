@@ -93,7 +93,9 @@ helpers.describe("window_info: the life of the desktop's focus source", function
 	helpers.it("starts once, with the family and the caller's options", function()
 		local session, source, ok = started(KDE, {}, { decode = "own decoder" })
 		helpers.assert_eq({ ok, source.created }, { true, { { family = "kde", decode = "own decoder" } } })
-		helpers.assert_throws(function() session.window.start_compositor_focus() end, "a second start is a caller's mistake")
+		local accepted, failure = pcall(session.window.start_compositor_focus)
+		helpers.assert_eq(accepted, false, "a second start is a caller's mistake")
+		helpers.assert_true(tostring(failure):find("already started", 1, true) ~= nil, tostring(failure))
 		helpers.assert_eq({ session.window.compositor_focus_status(), session.window.compositor_script_state(),
 			session.window.compositor_extension_problem() }, { "ready", "loaded", "absent" })
 	end)

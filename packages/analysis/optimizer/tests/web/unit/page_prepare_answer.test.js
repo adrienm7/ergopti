@@ -72,3 +72,19 @@ test('a run begun before the start was scored leaves it scored when it ends', as
 		assert.match(page.root.querySelector('.answer-figure').textContent, /Colemak/, end);
 	}
 });
+
+test('a start already scored is not scored again when a run ends', async () => {
+	const page = openPage({ workers: true, threads: 2 });
+	await startRun(page);
+	const { analyse } = page.E;
+	const analysed = [];
+	page.E.analyse = (layout, ...rest) => {
+		analysed.push(layout.name);
+		return analyse(layout, ...rest);
+	};
+	page.fail();
+	await page.clock.advance(A_WHILE);
+	assert.deepEqual(analysed, []);
+	page.$('lo-step-prepare').click();
+	assert.notEqual(figureOf(page), null);
+});

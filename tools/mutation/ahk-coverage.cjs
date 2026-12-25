@@ -184,10 +184,13 @@ function listDigest(tests) {
 /**
  * Whether the coverage kept of a source was measured with these very tests: a
  * later run for other sources can have settled fewer of them, and then the
- * numbers name other tests.
+ * numbers name other tests. A changed source is measured again only for the
+ * tests that entered it: the others cannot enter it now, since what they run
+ * has not changed.
  */
-function isOf(shared, tests) {
-	return shared !== undefined && shared.of === listDigest(tests);
+function isOf(shared, tests, hash) {
+	if (shared === undefined || shared.of !== listDigest(tests)) return false;
+	return shared.hash === hash || shared.reached.length === 0;
 }
 
 /** Whether a run without a result is that of one file that loaded and holds no test. */
@@ -207,7 +210,8 @@ class Coverage {
 
 	/**
 	 * Reads or measures the coverage of every test file for the sources given.
-	 * Each pair is kept apart, so another selection of sources reuses it.
+	 * Each pair is kept apart, so another selection of sources reuses it. The
+	 * latest state of a source is the one kept.
 	 */
 	async measure(files, sources) {
 		const wanted = [...sources].map(([file, entry]) => ({
@@ -216,12 +220,19 @@ class Coverage {
 			...entry
 		}));
 		const own = (file) => `coverage:${COVERAGE_FORMAT}:${file}:${this.hashes.get(file)}`;
-		const pair = (file, source) => `${own(file)}:${source.file}:${source.hash}`;
+		const pair = (file, source) => `${own(file)}:${source.file}`;
 		const known = (file) => {
 			const tests = this.cache.get(own(file));
-			return tests && wanted.every((source) => isOf(this.cache.get(pair(file, source)), tests));
+			return (
+				tests &&
+				wanted.every((source) => isOf(this.cache.get(pair(file, source)), tests, source.hash))
+			);
 		};
 		const left = files.filter((file) => !known(file));
+		// What the driver enters as it loads is the same beside every test: one is enough.
+		const fresh = (source) => (file) =>
+			left.includes(file) || this.cache.get(pair(file, source)).hash === source.hash;
+		if (!wanted.every((source) => files.some(fresh(source)))) left.push(files[0]);
 		if (left.length > 0)
 			await this.fill(left, wanted, (file, tests, loading) => {
 				const mine = tests.filter((test) => test.file === file);
@@ -229,14 +240,18 @@ class Coverage {
 				for (const source of wanted)
 					this.cache.set(pair(file, source), {
 						...share(source, mine, loading),
-						of: listDigest(list)
+						of: listDigest(list),
+						hash: source.hash
 					});
 				this.cache.set(own(file), list);
 			});
 		for (const file of files) {
 			const tests = this.cache.get(own(file));
 			this.all.push(...tests);
-			for (const source of wanted) this.read(source, tests, this.cache.get(pair(file, source)));
+			for (const source of wanted) {
+				const shared = this.cache.get(pair(file, source));
+				if (shared.hash === source.hash) this.read(source, tests, shared);
+			}
 		}
 	}
 

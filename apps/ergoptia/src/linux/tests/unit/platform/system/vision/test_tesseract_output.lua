@@ -104,7 +104,7 @@ helpers.describe("tesseract output: the picture it reads", function()
 		local ok, reason = Ocr.write_pgm(image, "/nonexistent/capture.pgm")
 		helpers.assert_eq(ok, false)
 		helpers.assert_contains(reason, "/nonexistent/capture.pgm")
-		for _, call in ipairs({ "write", "close" }) do
+		for _, call in ipairs({ "write", "first write", "close" }) do
 			local path = os.tmpname()
 			local open = Files.watch({ full = call }, function() ok, reason = Ocr.write_pgm(image, path) end)
 			os.remove(path)
