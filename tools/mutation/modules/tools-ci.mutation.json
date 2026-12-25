@@ -486,6 +486,27 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "An unset source fails the commit pattern with either fallback."
+		},
+		{
+			"file": "{tools}/ci/check-advisories.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024,",
+			"original": "64",
+			"replacement": "65",
+			"reason": "A larger ceiling on git's listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/check-advisories.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024,",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "A larger ceiling on git's listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/check-advisories.cjs",
+			"source": "const { advisories } = JSON.parse(fs.readFileSync(REGISTER, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
 		}
 	]
 }

@@ -159,18 +159,18 @@ function aChangeRunsTheRowsThatCoverIt() {
 	const scope = {
 		mode: UnitScope.SCOPED,
 		reason: '2 test file(s) of core cover the change',
-		rows: ['core', 'ui', ...DISTROS],
+		rows: ['meta', 'core', ...DISTROS],
 		files: ['z.lua', 'a.lua', 'z.lua']
 	};
 	const narrowed = lane({ plan, scope });
 	assert.deepEqual(narrowed.scoped, [['linux', BASE]], 'one scope answers every row of a base');
-	assert.deepEqual(narrowed.decided.scope.rows, ['core', 'ui']);
+	assert.deepEqual(narrowed.decided.scope.rows, ['meta', 'core']);
 	assert.deepEqual(narrowed.decided.scope.whole, []);
 	assert.deepEqual(narrowed.decided.scope.files, ['a.lua', 'z.lua']);
 	assert.equal(narrowed.decided.tail, false);
 	assert.equal(narrowed.decided.runs, true);
 	// A narrowed row says why the lane is reached, a broadened one why it runs whole.
-	assert.equal(narrowed.decided.reason, `core, ui: ${plan.reasons.linux} — ${SINCE}`);
+	assert.equal(narrowed.decided.reason, `meta, core: ${plan.reasons.linux} — ${SINCE}`);
 	const full = { mode: UnitScope.FULL, reason: 'x', rows: ['ui'], files: ['ignored'] };
 	const broad = lane({ plan, scope: full, rows: { core: unproven() } }).decided;
 	const rowsOfLane = EVERY.filter((row) => !DISTROS.includes(row));
