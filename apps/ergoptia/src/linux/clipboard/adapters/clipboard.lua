@@ -325,12 +325,13 @@ end
 local MAX_RICH_SNAPSHOT_BYTES = 64 * 1024 * 1024
 
 --- Reads every advertised format's bytes for the multi-format owner.
+--- They are listed again: asking the owner whether it runs starts a process, and
+--- the restore would destroy the formats of a copy made meanwhile.
 --- @param selected_backend table
---- @param names table From advertised.
---- @return table|nil targets Ordered { { name, data } }, nil when one read failed.
-local function read_all_targets(selected_backend, names)
+--- @return table|nil targets Ordered { { name, data } }, nil when a read failed or no format is listed.
+local function read_all_targets(selected_backend)
 	local targets, seen, total = {}, {}, 0
-	for _, name in ipairs(names) do
+	for _, name in ipairs(advertised(selected_backend) or {}) do
 		if not Targets.BOOKKEEPING[name] and not seen[name] then
 			seen[name] = true
 			local read_ok, data = Shell.exec_checked(selected_backend.read_target(name))
@@ -346,6 +347,7 @@ local function read_all_targets(selected_backend, names)
 			targets[#targets + 1] = { name = name, data = data }
 		end
 	end
+	if #targets == 0 then return nil end
 	return targets
 end
 
@@ -400,7 +402,7 @@ local function read_restorable_snapshot(selected_backend)
 			table.concat(lost, ", "))
 		return false, nil, "clipboard_snapshot_not_restorable"
 	end
-	local targets = read_all_targets(selected_backend, names)
+	local targets = read_all_targets(selected_backend)
 	if not targets then return false, nil, "clipboard_snapshot_not_restorable" end
 	return true, { text = contents, targets = targets }, nil
 end

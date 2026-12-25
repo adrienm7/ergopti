@@ -72,6 +72,36 @@ h.describe("clipboard paste", function()
 	end)
 end)
 
+-- The question to the owner starts a process: another application has the time
+-- to copy meanwhile, and its formats are the ones the user expects back.
+h.describe("clipboard paste: a copy made while the owner is asked", function()
+	--- Pastes over RICH while another application copies during the question.
+	local function paste_over(formats, body)
+		with_session({ formats = RICH, owner = {} }, function(clipboard, s)
+			local owner = package.loaded["clipboard.adapters.owner"]
+			local available = owner.available
+			owner.available = function() s.formats = formats; return available() end
+			body(paste(clipboard, s)[1], s)
+		end)
+	end
+
+	h.it("gives back every format of that copy", function()
+		paste_over({ RICH[1], RICH[2], RICH[3], { name = "image/png", data = "\137PNG" } }, function(accepted, s)
+			h.assert_eq(accepted, true)
+			h.assert_eq(s.formats, { RICH[2], RICH[3], { name = "image/png", data = "\137PNG" } })
+		end)
+	end)
+
+	h.it("borrows nothing when that copy offers nothing to give back", function()
+		for name, formats in pairs({ bookkeeping = { RICH[1] }, unowned = false }) do
+			paste_over(formats or nil, function(accepted, s)
+				h.assert_eq({ accepted, s.keys, s.formats }, { false, {}, formats or nil }, name)
+				h.assert_eq(s.logs[#s.logs], "error: paste_text(): could not snapshot the clipboard via xclip — clipboard_snapshot_not_restorable.", name)
+			end)
+		end
+	end)
+end)
+
 h.describe("clipboard paste: an empty clipboard and an early take", function()
 	h.it("gives an empty clipboard back empty and without an owner", function()
 		for _, kind in ipairs({ "wayland", "xclip" }) do
