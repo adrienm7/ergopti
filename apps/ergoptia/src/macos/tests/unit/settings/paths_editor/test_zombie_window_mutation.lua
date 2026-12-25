@@ -29,11 +29,22 @@ local function close_during_construction(editor, world)
 		return view
 	end
 	helpers.assert_eq(editor.init("/base/", world.reload), true)
-	editor.open_editor()
+	local opened_editor = editor.open_editor()
 	world.show, world.lines = nil, {}
+	return opened_editor
 end
 
 helpers.describe("paths editor closed during construction", function()
+	helpers.it("answers that no editor opened, whether or not the close committed", function()
+		for _, refusal in ipairs({ "none", "bridge", "delete" }) do
+			with_editor(nil, function(editor, world)
+				if refusal == "bridge" then world.release_result = {} end
+				if refusal == "delete" then world.delete_result = false end
+				helpers.assert_eq(close_during_construction(editor, world), false, refusal)
+			end)
+		end
+	end)
+
 	helpers.it("saves nothing when the bridge of the closed window could not be released", function()
 		with_editor(nil, function(editor, world)
 			world.release_result = {}

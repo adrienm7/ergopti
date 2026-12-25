@@ -576,7 +576,8 @@ local function open_editor_impl()
 			return candidate_is_owned()
 		end,
 	})
-	if webview == nil or webview ~= candidate or closed then
+	-- A close that ran while the window was built leaves nothing to show.
+	if webview ~= candidate or not candidate_is_owned() then
 		Logger.error(LOG, "Paths editor webview could not be created.")
 		return false
 	end
