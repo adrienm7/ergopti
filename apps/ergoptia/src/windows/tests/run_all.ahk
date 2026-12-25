@@ -1111,6 +1111,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/layout_manager/test_exact_names_behaviour.ahk
 #Include unit/layouts/layout_manager/test_letter_case_behaviour.ahk
 #Include unit/layouts/test_layout_adapters_behaviour.ahk
+#Include unit/layouts/test_layout_install_ports_behaviour.ahk
 #Include unit/layouts/test_typing_trainer_window.ahk
 #Include unit/keyboard/engine/test_keyboard_map.ahk
 #Include unit/hotstrings/engine/expander/test_kbd_register.ahk
