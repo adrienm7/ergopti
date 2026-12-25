@@ -1352,6 +1352,545 @@
 			"original": "\"exiting\"",
 			"replacement": "\"\"",
 			"reason": "Any name other than preparing and authorizing refuses the next protocol line."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/badge_measure.lua",
+			"source": "_state[field] = nil",
+			"original": "_state[field] = nil",
+			"replacement": "do end",
+			"reason": "cancel only disarms a native timer and the whole state table is dropped on the next line"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/branch_rows.lua",
+			"source": "titles[title] = (owner == nil or owner == key) and key or false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a shared title is never a module key whether stored as false or true, and branch_of admits only strings"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "_top_level_separator_receiver = nil",
+			"original": "_top_level_separator_receiver = nil",
+			"replacement": "do end",
+			"reason": "the receiver is only ever set together with the cache, so it is already nil on this path"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "local projected = { id = entry.id, boot_deferred = entry.boot_deferred == true, declared_entry = entry }",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "the projected boot_deferred field is never read on macOS, only the Windows boot shell uses that mark"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "local projected = { id = entry.id, boot_deferred = entry.boot_deferred == true, declared_entry = entry }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the projected boot_deferred field is never read on macOS, only the Windows boot shell uses that mark"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "for condition in tostring(signature or \"\"):gmatch(\"[^,]+\") do holds[condition] = true end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a nil signature only adds an unknown condition name that no provider ever reads"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if name == nil then",
+			"original": "name == nil",
+			"replacement": "true",
+			"reason": "the cache only avoids a concatenation, recomputing the phase name yields the same string"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "_item_phase_names[id] = name",
+			"original": "_item_phase_names[id] = name",
+			"replacement": "do end",
+			"reason": "the cache only avoids a concatenation, recomputing the phase name yields the same string"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if type(submenu) ~= \"table\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if root == nil then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not configuration_dense(rows, true) then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "or not configuration_parent_unchanged(parent, fields) then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if type(i18n.build_language_menu_items) ~= \"function\" then return {} end",
+			"original": "type(i18n.build_language_menu_items) ~= \"function\"",
+			"replacement": "false",
+			"reason": "without the guard pcall refuses the missing function and the next line returns the same empty list"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if type(i18n.build_language_menu_items) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not ok_locales then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not admitted then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not row then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not debug_dense(debug_items, true) then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "or not debug_parent_unchanged(parent, fields) then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if type(ctx.script_control.toggle_script_control) == \"function\" then pcall(ctx.script_control.toggle_script_control) end",
+			"original": "type(ctx.script_control.toggle_script_control) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall swallows the call of a missing toggle, which has the same effect as not calling it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if type(ctx.script_control.toggle) == \"function\" then pcall(ctx.script_control.toggle) end",
+			"original": "type(ctx.script_control.toggle) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall swallows the call of a missing toggle, which has the same effect as not calling it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/canvas_badge.lua",
+			"source": "if pending_canvas == canvas then pending_canvas = nil end",
+			"original": "pending_canvas == canvas",
+			"replacement": "true",
+			"reason": "the busy flag blocks every reassignment during delete, so the pending canvas is still this one"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/canvas_badge.lua",
+			"source": "if width and width > widest then widest = width end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "when both widths are equal the assignment stores the value already held"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/canvas_badge.lua",
+			"source": "if rect_stroke then",
+			"original": "rect_stroke",
+			"replacement": "true",
+			"reason": "with a nil stroke the two guarded assignments store nil in fields that are already absent"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/click_gate.lua",
+			"source": "local stored, committed = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "stored is overwritten whenever encoding succeeds, and committed stays nil otherwise"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/shortcut_hint.lua",
+			"source": "local widest = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "at least one row is measured here and its width plus a 24 point gap always exceeds 1"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/shortcut_hint.lua",
+			"source": "if #hinted == 0 then return 0 end",
+			"original": "#hinted == 0",
+			"replacement": "false",
+			"reason": "with no hinted row the stop is 0, no title is written and the returned count is still 0"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/shortcut_hint.lua",
+			"source": "if type(layout.column) == \"number\" and layout.column > stop then stop = layout.column end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "when the column equals the widest row the assignment stores the value already held"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "local _keystats_start_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation is only compared for equality, so its starting value cannot be observed"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(fn) ~= \"function\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only callers that pass a checked function read the result of try, so this value is never read"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "rejected_keys[ct.key] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the rejected keys are read through pairs for their keys only, the stored value is unused"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(gestures.set_action) == \"function\" then try(\"gestures\", \"gestures.set_action\", gestures.set_action, slot, action) end",
+			"original": "type(gestures.set_action) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if not llm_committed then llm_refusal = \"keymap.set_llm_model was refused\" end",
+			"original": "not llm_committed",
+			"replacement": "true",
+			"reason": "the refusal text is read only after a failure, and every later failure overwrites it first"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if not llm_committed then llm_refusal = \"keymap.set_llm_enabled was refused\" end",
+			"original": "not llm_committed",
+			"replacement": "true",
+			"reason": "the refusal text is read only after a failure, and every later failure overwrites it first"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(hotstring_editor.set_trigger_char) == \"function\"    then try(\"hotstring_editor\", \"hotstring_editor.set_trigger_char\", hotstring_editor.set_trigger_char, state.trigger_char) end",
+			"original": "type(hotstring_editor.set_trigger_char) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(hotstring_editor.set_default_section) == \"function\" then try(\"hotstring_editor\", \"hotstring_editor.set_default_section\", hotstring_editor.set_default_section, state.custom_default_section) end",
+			"original": "type(hotstring_editor.set_default_section) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(hotstring_editor.set_close_on_add) == \"function\"    then try(\"hotstring_editor\", \"hotstring_editor.set_close_on_add\", hotstring_editor.set_close_on_add, state.custom_close_on_add) end",
+			"original": "type(hotstring_editor.set_close_on_add) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(kl.set_options) == \"function\" then",
+			"original": "type(kl.set_options) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(kl.set_disabled_apps) == \"function\" then try(\"metrics\", \"keystats.set_disabled_apps\", kl.set_disabled_apps, state.keystats_disabled_apps or {}) end",
+			"original": "type(kl.set_disabled_apps) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(kl.set_private_filter_enabled) == \"function\" then",
+			"original": "type(kl.set_private_filter_enabled) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(kl.set_secure_field_filter_enabled) == \"function\" then",
+			"original": "type(kl.set_secure_field_filter_enabled) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(kl.set_system_auth_filter_enabled) == \"function\" then",
+			"original": "type(kl.set_system_auth_filter_enabled) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(keymap.resume_processing) == \"function\" then try(\"hotstrings\", \"keymap.resume_processing\", keymap.resume_processing) end",
+			"original": "type(keymap.resume_processing) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(gestures.set_mode) == \"function\" then try(\"gestures\", \"gestures.set_mode\", gestures.set_mode, slot, mode) end",
+			"original": "type(gestures.set_mode) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(gestures.set_sensitivity) == \"function\" then try(\"gestures\", \"gestures.set_sensitivity\", gestures.set_sensitivity, slot, sens) end",
+			"original": "type(gestures.set_sensitivity) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(core_mods.dyn_hot_mod.enable) == \"function\" then try(\"personal_info\", \"dyn_hot.enable\", core_mods.dyn_hot_mod.enable) end",
+			"original": "type(core_mods.dyn_hot_mod.enable) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "if type(core_mods.dyn_hot_mod.disable) == \"function\" then try(\"personal_info\", \"dyn_hot.disable\", core_mods.dyn_hot_mod.disable) end",
+			"original": "type(core_mods.dyn_hot_mod.disable) == \"function\"",
+			"replacement": "true",
+			"reason": "try returns without recording anything when the value is not a function, exactly like the guard"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "_keystats_start_generation = _keystats_start_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the generation is only compared for equality, so any step that yields a new value behaves alike"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "local _lifecycle_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation is only compared for equality, so its starting value cannot be observed"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "local git_hold = { since = nil, reported = false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "step_git_hold resets reported when a hold starts and never reads it while no hold is open"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "local last_change_sec = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the debounce fires only after a change stored its own time, so the initial value is never read"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "local reload_refusal_logged = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a matched change resets the flag before arming the only timer that can read it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "_lifecycle_generation = _lifecycle_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the generation is only compared for equality and a stopped watcher ignores every callback"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "_lifecycle_generation = _lifecycle_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the generation is only compared for equality, so any step that yields a new value behaves alike"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "if _debounce_timer == timer then _debounce_timer = nil end",
+			"original": "_debounce_timer == timer",
+			"replacement": "true",
+			"reason": "a callback of the current generation holds the only armed timer or nil, so clearing is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "if type(p) == \"string\" and p ~= \"\" then self_written[p] = true end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty or placeholder path never ends in .lua or .toml, so it is never looked up"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "_callback_admitted = false",
+			"original": "_callback_admitted = false",
+			"replacement": "do end",
+			"reason": "reload_config already returns on the inactive lifecycle before it reads the admission flag"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "_callback_admitted = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "reload_config already returns on the inactive lifecycle before it reads the admission flag"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "git_hold.since, git_hold.reported = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "after stop only the nil test of since is ever read again, reported is never read"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "local _suppress_watcher_until_awake = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the boot stores the suppression deadline before it hands the getter to the watcher"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "local icon_key = tostring(variant) .. \"|\" .. tostring(paused) .. \"|\" .. tostring(tooltip)",
+			"original": "\"|\"",
+			"replacement": "\"\"",
+			"reason": "the variant is v1 or v2 and paused is true or false, so the joined key stays unambiguous"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "local ok_img, ico = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "when no logo is loaded ico stays nil, so the draw test fails whatever ok_img holds"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if ok_img and ico then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "ok_img is true exactly when ico is an image and load_image never answers false"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "pcall(function() if type(scaled.setSize) == \"function\" then scaled:setSize({ w = TARGET, h = TARGET }) end end)",
+			"original": "type(scaled.setSize) == \"function\"",
+			"replacement": "true",
+			"reason": "the call sits in pcall, so a logo without setSize is skipped with or without the type test"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(run_global_exclusive) ~= \"function\" then return false end",
+			"original": "type(run_global_exclusive) ~= \"function\"",
+			"replacement": "false",
+			"reason": "every caller of do_reload is registered after run_global_exclusive has been assigned"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(run_global_exclusive) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every caller of do_reload is registered after run_global_exclusive has been assigned"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(keymap.disable_group) == \"function\" then pcall(keymap.disable_group, name) end",
+			"original": "type(keymap.disable_group) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall swallows the call of a missing setter, which has the same effect as not calling it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(keymap.enable_group) == \"function\"  then pcall(keymap.enable_group, name) end",
+			"original": "type(keymap.enable_group) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall swallows the call of a missing setter, which has the same effect as not calling it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(hotstring_editor.set_update_menu) == \"function\" then pcall(hotstring_editor.set_update_menu, function() if type(updateMenu) == \"function\" then updateMenu() end end) end",
+			"original": "type(hotstring_editor.set_update_menu) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall swallows the call of a missing setter, which has the same effect as not calling it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(core_mods.shortcuts_mod.set_on_pause_change) == \"function\" then",
+			"original": "type(core_mods.shortcuts_mod.set_on_pause_change) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall swallows the call of a missing setter, which has the same effect as not calling it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if hotstring_editor then",
+			"original": "hotstring_editor",
+			"replacement": "true",
+			"reason": "hotstring_editor is a required module already indexed during boot, so it is never falsy here"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(hotstring_editor.close) == \"function\" then pcall(hotstring_editor.close) end",
+			"original": "type(hotstring_editor.close) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall swallows the call of a missing method, which has the same effect as not calling it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(hotstring_editor.open) == \"function\" then pcall(hotstring_editor.open, \"shortcut\") end",
+			"original": "type(hotstring_editor.open) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall swallows the call of a missing method, which has the same effect as not calling it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(core_mods.shortcuts_mod.set_chatgpt_url) == \"function\" then",
+			"original": "type(core_mods.shortcuts_mod.set_chatgpt_url) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall swallows the call of a missing setter, which has the same effect as not calling it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(candidate) ~= \"table\" then return false end",
+			"original": "type(candidate) ~= \"table\"",
+			"replacement": "false",
+			"reason": "the only caller hands over a table it has just type-checked, so the candidate is always a table"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "if type(candidate) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the only caller hands over a table it has just type-checked, so the candidate is always a table"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "on_changed = function() if type(updateMenu) == \"function\" then updateMenu() end end,",
+			"original": "type(updateMenu) == \"function\"",
+			"replacement": "true",
+			"reason": "updateMenu is assigned long before these options are built, so the type test is always true"
 		}
 	]
 }

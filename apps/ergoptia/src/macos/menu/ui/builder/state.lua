@@ -284,10 +284,8 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 					Logger.warn(LOG, "sync_state_to_modules: rejected one invalid custom terminator.")
 				end
 			else
+				-- Malformed or a repeated key: the repair drops the record only.
 				custom_repaired = true
-				if type(ct) == "table" and type(ct.key) == "string" then
-					rejected_keys[ct.key] = true
-				end
 			end
 		end
 		if not custom_runtime_failed then
@@ -392,9 +390,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				disabled_apps = state.dictionary_disabled_apps,
 			} },
 		}) do
-			if type(keymap[item.fn]) == "function" then
-				try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)
-			end
+			try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)
 		end
 		if type(keymap.set_typography_settings) == "function" then
 			try("hotstrings", "keymap.set_typography_settings", function()

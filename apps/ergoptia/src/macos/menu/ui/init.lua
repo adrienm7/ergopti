@@ -57,7 +57,6 @@ local LogOpeners = require("diagnostics.ui.log_openers")
 local ShellRunner = require("core.process.adapters.shell_runner")
 
 local LOG = "menu"
-local load_errors = {}
 
 -- Delay before applying the user's "resume" keyboard layout at startup / reload.
 -- The script boots in the active (non-paused) state, so the resume layout should
@@ -94,7 +93,6 @@ local function safe_require(module_id, label)
 	local ok, mod_or_err = pcall(require, module_id)
 	if not ok then
 		local err_msg = tostring(mod_or_err)
-		load_errors[module_id] = err_msg
 		Logger.error(LOG, string.format("Failed to load \"%s\" (%s): %s.", tostring(label), tostring(module_id), err_msg))
 		return nil
 	end
@@ -602,7 +600,6 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	for slot in pairs(gestures_core_mod and gestures_core_mod.DEFAULT_GESTURES or {}) do
 		if not global_gesture_slot_set[slot] then
 			global_gesture_slots[#global_gesture_slots + 1] = slot
-			global_gesture_slot_set[slot] = true
 		end
 	end
 	table.sort(global_gesture_slots)
@@ -1925,9 +1922,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end
 
 	local function rebuild_menu_cache()
-		require("onboarding.ui.menu_start_at_login").request("status", function()
-			if type(updateMenu) == "function" then updateMenu() end
-		end)
+		require("onboarding.ui.menu_start_at_login").request("status", updateMenu)
 		local t0 = hs.timer.secondsSinceEpoch()
 		local ok_b, items = pcall(Builder.generate, ctx, menu_mods, actions)
 		local elapsed_ms = (hs.timer.secondsSinceEpoch() - t0) * 1000
@@ -2057,9 +2052,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- by that build, an enabled login item flipped the baked state and forced a
 	-- second full rebuild at every boot (two 0.5 to 0.6 s holds on the Mac, 23:34).
 	-- Before priming its answer only marks the menu dirty.
-	require("onboarding.ui.menu_start_at_login").request("status", function()
-		if type(updateMenu) == "function" then updateMenu() end
-	end)
+	require("onboarding.ui.menu_start_at_login").request("status", updateMenu)
 
 	-- Warm the expensive menu-discovery caches off the boot path so the FIRST
 	-- click renders instantly. Without this, building the keyboard-layout and
@@ -2181,15 +2174,13 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	M._layout_sources_cache = require("layouts.engine.registry.sources_cache").start({
 		LayoutInstall.SYSTEM_LAYOUTS_DIR, LayoutInstall.USER_LAYOUTS_DIR })
 
-	M._theme_watcher = MenuWatchers.start_theme_watcher(function()
-		-- updateMenu refreshes the icon itself, so the bare call was the same double
-		-- render as the pause listener's. And the icon does not depend on the system
-		-- theme in the first place: the variant is chosen from `paused` alone and it
-		-- is pushed with setIcon(icon, false) — the non-template form, so macOS never
-		-- re-tints it for light or dark either. What a theme change actually needs is
-		-- the menu rebuild below.
-		if type(updateMenu) == "function" then updateMenu() end
-	end)
+	-- updateMenu refreshes the icon itself, so the bare call was the same double
+	-- render as the pause listener's. And the icon does not depend on the system
+	-- theme in the first place: the variant is chosen from `paused` alone and it
+	-- is pushed with setIcon(icon, false) — the non-template form, so macOS never
+	-- re-tints it for light or dark either. What a theme change actually needs is
+	-- the menu rebuild below.
+	M._theme_watcher = MenuWatchers.start_theme_watcher(updateMenu)
 
 	-- No "script ready" notification: boot is now ~1 s (like the AHK driver), so a
 	-- per-launch banner is pure noise. Notifications are reserved for things the

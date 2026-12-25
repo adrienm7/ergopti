@@ -135,7 +135,7 @@ function M.start_config_watcher(base_dir, on_reload, get_suppress_until_awake, u
 	end
 
 	local function arm_reload()
-		if not _lifecycle_active then return false end
+		if not _lifecycle_active then return end
 		_lifecycle_generation = _lifecycle_generation + 1
 		local generation = _lifecycle_generation
 		-- Cancel any pending timer and restart it; the reload fires only once the
@@ -158,14 +158,12 @@ function M.start_config_watcher(base_dir, on_reload, get_suppress_until_awake, u
 			or type(timer.stop) ~= "function" then
 			Logger.error(LOG, "Could not arm menu debounce timer: %s",
 				tostring(ok and "timer unavailable" or timer_or_err))
-			return false
+			return
 		end
 		_debounce_timer = timer
-		return true
 	end
 
 	fire_reload = function()
-		if not _lifecycle_active then return end
 		-- Hold the reload while base_dir is still being written FROM ANY SOURCE, so
 		-- the driver never reloads ../init.lua against a half-updated tree (the freeze).
 		-- Two signals, shared with infra/file_watchers through reload_gate: quiescence
@@ -346,7 +344,6 @@ function M.start_config_watcher(base_dir, on_reload, get_suppress_until_awake, u
 	function owner:stop()
 		_lifecycle_active = false
 		_callback_admitted = false
-		_lifecycle_generation = _lifecycle_generation + 1
 		if git_hold.since ~= nil then
 			Logger.warn(LOG, "Menu watcher stopped while a Git operation held its reload.")
 			git_hold.since, git_hold.reported = nil, false
