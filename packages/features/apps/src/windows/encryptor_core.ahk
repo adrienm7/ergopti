@@ -266,11 +266,13 @@ global ENCRYPTOR_ERROR_ALREADY_EXISTS := 183
  * @param {String} Input
  * @param {String} Output
  * @param {String} Password
+ * @param {Func} Write (Handle, Buffer) => bytes written; the stage write (tests).
  * @returns {String} "converted"; "refused" for a wrong password, a corrupted or a
  *   foreign file; "legacy_keeps_destination" for a file in the former container
  *   whose Output exists. Output is untouched unless "converted".
  */
-Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password) {
+Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password,
+	Write := (Handle, Bytes) => Handle.RawWrite(Bytes, Bytes.Size)) {
 	if Mode != "encrypt" && Mode != "decrypt"
 		throw ValueError("Unknown Encryptor mode: " . Mode)
 	Source := FileRead(Input, "RAW")
@@ -290,10 +292,12 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password) {
 		if !IsObject(Handle)
 			throw OSError(A_LastError, -1, "Cannot create the stage next to the output.")
 		; An empty file decrypts to nothing, and the native write refuses no bytes.
-		try {
-			if Result.Size
-				Handle.RawWrite(Result, Result.Size)
-		} finally Handle.Close()
+		try Written := Result.Size ? Write(Handle, Result) : 0
+		finally Handle.Close()
+		; A full disk can write part of the bytes without raising: a truncated
+		; stage must never replace the output.
+		if Written != Result.Size
+			throw Error("Only " . Written . " of " . Result.Size . " bytes were written.")
 		if Legacy {
 			; Nothing proves a former container's password: its result never
 			; replaces a file, even one created since the check above.
