@@ -25,15 +25,13 @@ function M.parse(value, syntax)
 	local accepts = EXECUTABLE_SYNTAXES[syntax]
 	if type(value) ~= "string" or not accepts then return nil end
 	local ok, data = pcall(Json.decode_lossless, value)
-	if not ok or type(data) ~= "table" or Json.is_array(data) or Json.is_null(data) then return nil end
+	if not ok or type(data) ~= "table" then return nil end
 	local count = 0
-	for key in pairs(data) do
-		if key ~= "version" and key ~= "executable" and key ~= "arguments" then return nil end
-		count = count + 1
-	end
-	if count ~= 3 or type(data.version) ~= "number" or data.version ~= 1 then return nil end
+	for _ in pairs(data) do count = count + 1 end
+	-- Three fields with these three checked below leave room for no other.
+	if count ~= 3 or data.version ~= 1 then return nil end
 	local executable = data.executable
-	if not clean(executable) or executable == "" or not accepts(executable) then return nil end
+	if not clean(executable) or not accepts(executable) then return nil end
 	if not Json.is_array(data.arguments) then return nil end
 	local arguments = {}
 	for index, argument in ipairs(data.arguments) do

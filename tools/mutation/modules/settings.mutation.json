@@ -228,6 +228,34 @@
 			"original": "type(retry_cleanup) == \"function\"",
 			"replacement": "true",
 			"reason": "Called without on_error, the writer returns a function or nil as its receipt, and a nil entry settles at once. Tried: a refused backup whose adapter answers a table, a string or a boolean receipt; same result and pending state."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/value_check.lua",
+			"source": "if name:find(\"*\", 1, true) then",
+			"original": "name:find(\"*\", 1, true)",
+			"replacement": "true",
+			"reason": "An exact name equal to the key was returned before the loop, so matching the other names as patterns finds nothing more; the test only skips that work. Tried: exact, starred, undeclared, empty and dotted-edge keys give the same entry or refusal."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/value_check.lua",
+			"source": "if name:find(\"*\", 1, true) then",
+			"original": "\"*\"",
+			"replacement": "\"\"",
+			"reason": "An empty needle matches every name, and an exact name equal to the key was returned before the loop. Tried: exact, starred, undeclared, empty and dotted-edge keys give the same entry or refusal."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/value_check.lua",
+			"source": "if name:find(\"*\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A leading * is not a repetition operator in a Lua pattern, so a pattern search finds the same names. Tried: exact, starred, undeclared, empty and dotted-edge keys give the same entry or refusal."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/value_check.lua",
+			"source": "local _, count = text:gsub(\"[^\\128-\\191]\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the number of replacements is read. Tried: empty, ASCII, accented, three-byte and stray continuation texts; same verdicts."
 		}
 	]
 }
