@@ -1,0 +1,16 @@
+[
+	{
+		"file": "apps/site/src/web/lib/components/site/LinuxChooser.svelte",
+		"source": "<p class=\"small\" role=\"status\" data-shown={t('download.linux.shown', { name: '%' })}></p>",
+		"mutator": "ObjectLiteral",
+		"replacement": "{}",
+		"reason": "download.linux.shown writes its % literally in en.json and fr.json and has no {name} slot, so the variables are never read."
+	},
+	{
+		"file": "apps/site/src/web/lib/components/site/LinuxChooser.svelte",
+		"source": "<p class=\"small\" role=\"status\" data-shown={t('download.linux.shown', { name: '%' })}></p>",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "download.linux.shown has no {name} slot in en.json nor fr.json, so the value of name is never read."
+	}
+]
