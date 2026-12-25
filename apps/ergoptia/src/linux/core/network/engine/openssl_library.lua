@@ -35,7 +35,7 @@ function M.declare(declarations)
 	if not M.ffi then return false, "ffi unavailable" end
 	for _, declaration in ipairs(declarations) do
 		local ok, err = pcall(M.ffi.cdef, declaration)
-		if not ok and not tostring(err):find("attempt to redefine", 1, true) then
+		if not ok and not tostring(err):find("attempt to redefine") then
 			return false, tostring(err)
 		end
 	end

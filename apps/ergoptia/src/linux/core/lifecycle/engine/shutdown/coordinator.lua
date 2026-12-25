@@ -50,9 +50,10 @@ function M.new(opts)
 		end
 	end
 
-	local requested, complete, polling = false, false, false
+	local requested, complete = false, false
 	local failure = nil
-	local registering, input_stopped = false, false
+	-- Set once every owner was asked; busy while one of them is being asked.
+	local input_stopped, busy
 	local pending, native_claims, final_claims = {}, {}, {}
 	local final_started = false
 	local coordinator = {}
@@ -75,9 +76,9 @@ function M.new(opts)
 	-- Terminal signal watchers must survive the external cleanup barrier: a second
 	-- TERM while native owners retire still belongs to this transaction.
 	finish = function()
-		if preparation or complete or registering or polling or not input_stopped or next(pending) ~= nil then return end
+		if complete or busy or not input_stopped or next(pending) ~= nil then return end
 		if not final_started then
-			final_started, registering = true, true
+			final_started, busy = true, true
 			for _, claim in ipairs(final_claims) do
 				native_claims[#native_claims + 1] = claim
 				pending[claim] = true
@@ -86,7 +87,7 @@ function M.new(opts)
 					pcall(claim.when_settled, function() acknowledge(claim) end)
 				end
 			end
-			registering = false
+			busy = false
 			if next(pending) ~= nil then return end
 		end
 		complete = true
@@ -100,7 +101,7 @@ function M.new(opts)
 	--- @return boolean started True only for the first request.
 	function coordinator.request(reason, emergency_reason)
 		if requested then return false end
-		requested, polling, registering = true, true, true
+		requested = true
 		-- Pin both polling and observer owners before diagnostics or earlier cleanup can reenter.
 		local owners, claims, waits_for_native = {}, {}, false
 		for index, owner in ipairs(final_wait) do
@@ -117,7 +118,6 @@ function M.new(opts)
 			end
 		end
 		dispatch = function()
-			polling, registering = true, true
 			if waits_for_native then
 				pcall(Logger.start, LOG, "Shutdown quiescence started (%s).", tostring(reason or "unspecified"))
 			else
@@ -148,10 +148,9 @@ function M.new(opts)
 					keyboard_hook.stop()
 				end
 			end
-			input_stopped, registering, polling = true, false, false
+			input_stopped = true
 			finish()
 		end
-		polling = false
 		if not preparation then dispatch() end
 		return true
 	end
@@ -194,10 +193,10 @@ function M.new(opts)
 	--- Ordinary owners retain their original one-shot cleanup contract.
 	--- @return boolean complete Every opt-in owner acknowledged physical retirement.
 	function coordinator.poll()
-		if preparation or not requested or complete or polling then return complete end
-		polling = true
+		if complete or busy or not input_stopped then return complete end
+		busy = true
 		for _, claim in ipairs(native_claims) do acknowledge(claim) end
-		polling = false
+		busy = false
 		finish()
 		return complete
 	end

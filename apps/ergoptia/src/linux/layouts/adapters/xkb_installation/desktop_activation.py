@@ -42,7 +42,7 @@ import tempfile
 import time
 import traceback
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, auto
 from pathlib import Path
 from typing import Callable
 
@@ -155,15 +155,15 @@ XKBCLI_PACKAGES = {
 
 
 class CleanupStatus(Enum):
-    ABSENT = "absent"
-    CHANGED = "changed"
-    FAILED = "failed"
+    ABSENT = auto()
+    CHANGED = auto()
+    FAILED = auto()
 
 
 class CommandCaptureStatus(Enum):
-    ABSENT = "absent"
-    SUCCEEDED = "succeeded"
-    FAILED = "failed"
+    ABSENT = auto()
+    SUCCEEDED = auto()
+    FAILED = auto()
 
 
 # ---------------------------------------------------------------------------
@@ -396,17 +396,14 @@ def desktop_user() -> str | None:
         value = os.environ.get(name, "").strip()
         if value and value != "root":
             return value
-    uid = os.environ.get("PKEXEC_UID", "").strip()
-    if uid:
-        try:
-            import pwd
+    try:
+        import pwd
 
-            name = pwd.getpwuid(int(uid)).pw_name
-        except (ImportError, KeyError, ValueError):
-            return None
-        if name != "root":
-            return name
-    return None
+        # Absent or empty, the number is refused like any other text.
+        name = pwd.getpwuid(int(os.environ.get("PKEXEC_UID", ""))).pw_name
+    except (ImportError, KeyError, ValueError):
+        return None
+    return name if name != "root" else None
 
 
 def resolve_user_identity() -> tuple[Path, int | None, int | None]:
@@ -581,7 +578,7 @@ def run_reported(command: list[str], label: str, timeout: int = 30) -> bool:
         print(f"   ✅ {label}.")
         return True
     print(f"   ⚠️  {label} : échec (code {result.returncode}).")
-    for line in (result.stdout or "").strip().splitlines()[:10]:
+    for line in result.stdout.strip().splitlines()[:10]:
         print(f"      {line}")
     return False
 
@@ -1099,7 +1096,7 @@ def keymap_layout_group(keymap: str, layout: str) -> int | None:
         return None
     for part in match.group(1).split("+"):
         name, _, index = part.partition(":")
-        if name.split("(", 1)[0] == layout:
+        if name.partition("(")[0] == layout:
             return int(index) if index.isdigit() else 1
     return None
 
@@ -1198,9 +1195,9 @@ def apply_x11_user_tree(
     if result.returncode != 0:
         return False, X11_COMPILE_FAILED
     held = x11_loaded_keymap(display)
-    if keymap_layout_group(held or "", spec.layout) is None:
+    if held is None or keymap_layout_group(held, spec.layout) is None:
         return False, X11_NOT_LOADED
-    if not keymap_carries_layout(held or "", expected, spec.layout):
+    if not keymap_carries_layout(held, expected, spec.layout):
         return False, X11_STALE_KEYMAP
     return True, X11_APPLIED
 
@@ -1732,7 +1729,7 @@ def run_compiler(
     except (OSError, subprocess.TimeoutExpired) as error:
         return CompileResult(command, None, f"{command[0]} : {error}", environment)
     diagnostics = result.stderr or ""
-    if result.returncode != 0 or not (result.stdout or "").strip():
+    if result.returncode != 0 or not result.stdout.strip():
         if not diagnostics.strip():
             diagnostics = f"code de sortie {result.returncode}, aucune keymap produite"
         return CompileResult(command, None, diagnostics, environment)
@@ -1785,7 +1782,7 @@ def compile_with_xkbcomp(xkbcomp: str, probe: XkbcompProbe) -> CompileResult:
     files are valid XKB even where libxkbcommon predates extension
     directories.
     """
-    handle, temporary = tempfile.mkstemp(prefix="ergopti-", suffix=".xkb", text=True)
+    handle, temporary = tempfile.mkstemp(prefix="ergopti-", suffix=".xkb")
     command = [xkbcomp]
     command += [f"-I{directory}" for directory in probe.include_dirs]
     command += ["-xkb", temporary, "-"]
@@ -1919,7 +1916,7 @@ def _verify_with_xkbcli(
                 needles,
             )
             return False
-        problems = inspect_keymap(result.keymap or "", required_type, probe_key, group)
+        problems = inspect_keymap(result.keymap, required_type, probe_key, group)
         if problems:
             _report_failure(
                 f"libxkbcommon : « {label} » compile mais la disposition est inutilisable.",
@@ -1929,7 +1926,7 @@ def _verify_with_xkbcli(
             )
             return False
         if not summary:
-            summary = describe_probe(result.keymap or "", required_type, probe_key, group)
+            summary = describe_probe(result.keymap, required_type, probe_key, group)
     print(
         f"   ✅ Keymap vérifiée par libxkbcommon : « {spec.gnome_id} » compile avec {required_type}, "
         f"seule et à côté de « {COMPANION_LAYOUT.gnome_id} » ({summary})."
@@ -1945,7 +1942,7 @@ def _verify_with_xkbcomp(
     if not result.succeeded:
         _report_failure("xkbcomp (Xorg) rejette la disposition.", [], result, needles)
         return False
-    problems = inspect_keymap(result.keymap or "", required_type, probe_key, 1)
+    problems = inspect_keymap(result.keymap, required_type, probe_key, 1)
     if problems:
         _report_failure(
             "xkbcomp (Xorg) compile la disposition mais elle est inutilisable.",
@@ -1956,7 +1953,7 @@ def _verify_with_xkbcomp(
         return False
     print(
         f"   ✅ Keymap vérifiée par xkbcomp (Xorg) : « {probe.symbols} » compile avec {required_type} "
-        f"({describe_probe(result.keymap or '', required_type, probe_key, 1)})."
+        f"({describe_probe(result.keymap, required_type, probe_key, 1)})."
     )
     return True
 
@@ -2056,7 +2053,7 @@ def deactivate_layouts(owned: Callable[[LayoutSpec], bool] = is_ergopti_spec) ->
             mru = _gnome_get(GNOME_MRU_KEY)
             if mru is None:
                 failed = True
-            elif mru:
+            else:
                 kept_mru = [
                     pair
                     for pair in mru
@@ -2078,7 +2075,7 @@ def deactivate_layouts(owned: Callable[[LayoutSpec], bool] = is_ergopti_spec) ->
         layouts_status, layouts_value = _kde_read(reader, KDE_LAYOUTS_KEY)
         if layouts_status is CommandCaptureStatus.FAILED:
             failed = True
-        elif layouts_status is CommandCaptureStatus.SUCCEEDED:
+        else:
             variants_status, variants_value = _kde_read(reader, KDE_VARIANTS_KEY)
             names_status, names_value = _kde_read(reader, KDE_NAMES_KEY)
             if any(

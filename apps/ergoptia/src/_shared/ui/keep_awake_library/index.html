@@ -17,7 +17,7 @@
 			<p class="subtitle" data-i18n="keepawake.library.subtitle"></p>
 
 			<section class="layout">
-				<section class="list-pane" aria-labelledby="presets-heading">
+				<section role="region" class="list-pane" aria-labelledby="presets-heading">
 					<h2 id="presets-heading" data-i18n="keepawake.library.presets_heading"></h2>
 					<nav class="toolbar" data-i18n-aria-label="keepawake.library.toolbar">
 						<button type="button" id="btn-new" data-i18n="keepawake.library.new"></button>
@@ -33,7 +33,13 @@
 					<ul id="preset-list" class="preset-list"></ul>
 				</section>
 
-				<section id="editor" class="editor-pane" aria-labelledby="editor-heading" hidden>
+				<section
+					role="region"
+					id="editor"
+					class="editor-pane"
+					aria-labelledby="editor-heading"
+					hidden
+				>
 					<h2 id="editor-heading"></h2>
 					<p class="field">
 						<label for="input-name" data-i18n="keepawake.library.name"></label>

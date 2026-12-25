@@ -23,7 +23,7 @@ keywords:
   - boo layout autohotkey
 pages:
   - ergoptia
-  - ergoptia-features
+  - ergopti-plus
 history:
   - path: apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     text: 'Atouts d'
@@ -38,7 +38,7 @@ sources:
     publisher: ballerboo
     accessed: 2026-12-21
   - title: Exclusive Ergopti+ features (Ergoptia page source)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte
+    url: https://github.com/adrienm7/ergopti/blob/30acefd8fc2f3f7e715001fbbc42da284f3fa21c/apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte
     publisher: Ergopti repository
     accessed: 2026-12-22
 last_reviewed: 2026-12-22

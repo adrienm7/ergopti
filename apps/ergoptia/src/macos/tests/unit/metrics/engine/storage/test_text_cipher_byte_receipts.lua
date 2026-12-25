@@ -24,6 +24,8 @@
 local helpers = require("tests.helpers")
 local Double = require("tests.support.keystats.cipher_shell_double")
 local TextCrypto = require("metrics.engine.privacy.text_crypto")
+local VaultCodec = require("metrics.engine.privacy.vault_codec")
+local OpenVault = require("tests.lua.metrics.open_vault")
 
 local MODULES = { "core.crypto.crypto", "core.process.adapters.shell_runner", "metrics.engine.privacy.text_cipher", "core.logger.engine.logger" }
 
@@ -43,20 +45,19 @@ local function with_cipher(faults, callback)
 		require("core.process.adapters.shell_runner")._set_private_stdin_native(native)
 		local cipher = require("metrics.engine.privacy.text_cipher")
 		cipher._set_machine_id_command("/usr/sbin/ioreg -rd1 -c IOPlatformExpertDevice")
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 		local ok, err = pcall(callback, cipher, seen, logs, native)
 		require("core.process.adapters.shell_runner")._set_private_stdin_native(nil)
 		if not ok then error(err, 0) end
 	end)
 end
 
---- Encrypts with a healthy double, returning the stored envelope.
+--- A value a former version sealed under the key derived from this Mac.
 --- @param plaintext string
---- @return string|nil
-local function healthy_envelope(plaintext)
-	local envelope
-	with_cipher(nil, function(cipher) envelope = cipher.encrypt("mac", 7, plaintext) end)
-	return envelope
+--- @return string envelope
+local function former_envelope(plaintext)
+	local iv = ("ab"):rep(16)
+	return TextCrypto.wrap(iv, (assert(require("core.crypto.aes_cbc").encrypt(Double.KEY, iv, plaintext))))
 end
 
 
@@ -78,7 +79,7 @@ helpers.describe("metrics.engine.privacy.text_cipher_core: arbitrary bytes survi
 		helpers.it("round-trips " .. case[1] .. " byte for byte", function()
 			with_cipher(nil, function(cipher, seen)
 				local envelope = cipher.encrypt("mac", 7, case[2])
-				helpers.assert_true(TextCrypto.is_encrypted(envelope), "encryption must produce an envelope")
+				helpers.assert_true(VaultCodec.is_envelope(envelope), "encryption must produce an envelope")
 				helpers.assert_eq(cipher.decrypt(envelope), case[2],
 					"the stored envelope must decrypt to the exact typed bytes")
 				for _, command in ipairs(seen) do
@@ -93,7 +94,7 @@ end)
 
 helpers.describe("metrics.engine.privacy.text_cipher_core: openssl success requires its exit status (cipher-exit-receipt-2026-10-21)", function()
 	helpers.it("returns no part of a value whose payload is damaged", function()
-		local envelope = healthy_envelope(("secret words "):rep(4))
+		local envelope = former_envelope(("secret words "):rep(4))
 		local head, payload = envelope:match("^(.*:)(.*)$")
 		local Aes = require("core.crypto.aes_cbc")
 		local cut = head .. Aes.encode_base64(Aes.decode_base64(payload):sub(1, 32))
@@ -106,7 +107,7 @@ helpers.describe("metrics.engine.privacy.text_cipher_core: openssl success requi
 
 	helpers.it("treats a failed key derivation as unavailable even when it printed a key", function()
 		with_cipher({ derive = { "key=" .. Double.KEY .. "\n", 1 } }, function(cipher)
-			helpers.assert_eq(cipher.is_available(), false,
+			helpers.assert_eq(cipher.legacy_available(), false,
 				"a key from a failed derivation is not a key")
 		end)
 	end)
@@ -114,10 +115,10 @@ end)
 
 
 helpers.describe("metrics.engine.privacy.text_cipher_core: the derivation's input is supervised (cipher-pipeline-receipt-2026-10-21)", function()
-	helpers.it("refuses to encrypt when the hardware UUID was only partly delivered", function()
+	helpers.it("reads nothing when the hardware UUID was only partly delivered", function()
 		with_cipher({ producer = 1 }, function(cipher, _, _, native)
-			helpers.assert_eq(cipher.encrypt("mac", 7, "typed"), nil,
-				"a key derived from a prefix of the UUID opens nothing after a restart")
+			helpers.assert_eq(cipher.decrypt(former_envelope("typed")), "",
+				"a key derived from a prefix of the UUID opens nothing")
 			helpers.assert_eq(#native.leftover_files(), 0, "a refused call must remove its output file")
 		end)
 	end)
@@ -128,8 +129,9 @@ helpers.describe("metrics.engine.privacy.text_cipher_core: secrets never reach a
 	local SECRET = "my bank PIN is 4711"
 	helpers.it("keeps the typed text and the hardware UUID out of every shell command", function()
 		with_cipher(nil, function(cipher, seen, _, native)
+			helpers.assert_eq(cipher.decrypt(former_envelope(SECRET)), SECRET)
 			local envelope = cipher.encrypt("mac", 7, SECRET)
-			helpers.assert_true(TextCrypto.is_encrypted(envelope), "encryption must produce an envelope")
+			helpers.assert_true(VaultCodec.is_envelope(envelope), "encryption must produce an envelope")
 			helpers.assert_eq(cipher.decrypt(envelope), SECRET, "the envelope must still round-trip")
 			helpers.assert_true(#seen >= 1, "the derivation must run")
 			for _, command in ipairs(seen) do
@@ -146,7 +148,7 @@ helpers.describe("metrics.engine.privacy.text_cipher_core: secrets never reach a
 
 	helpers.it("starts no process to seal or open a value (cipher-key-argv-2026-12-22)", function()
 		with_cipher(nil, function(cipher, seen)
-			helpers.assert_true(cipher.is_available(), "the key is derived first")
+			helpers.assert_true(cipher.legacy_available(), "the key is derived first")
 			local before = #seen
 			for id = 1, 5 do cipher.decrypt(cipher.encrypt("mac", id, SECRET)) end
 			helpers.assert_eq(#seen, before)
@@ -158,25 +160,22 @@ end)
 helpers.describe("metrics.engine.privacy.text_cipher_core refuses private cleanup debt (cipher-private-output-cleanup)", function()
 	helpers.it("does not publish a derived key whose private output file remains", function()
 		with_cipher({ cleanup_refused = true }, function(cipher, _, logs, native)
-			helpers.assert_eq(cipher.is_available(), false,
+			helpers.assert_eq(cipher.legacy_available(), false,
 				"a native process exit cannot publish a key before private output cleanup")
 			helpers.assert_eq(#native.leftover_files(), 1)
 			helpers.assert_true(#logs > 0)
 		end)
 	end)
 
-	helpers.it("keeps the leftover and refuses every value while it remains", function()
+	helpers.it("keeps the leftover and reads no former value while it remains", function()
+		local value = former_envelope("private former value")
 		with_cipher({ cleanup_refused = true }, function(cipher, _, logs, native)
-			helpers.assert_nil(cipher.encrypt("mac", 7, "private failed value"),
-				"an uncleared private output must not lead to a stored envelope")
+			helpers.assert_eq(cipher.decrypt(value), "")
 			local allocations = native.allocation_count()
-			helpers.assert_nil(cipher.encrypt("mac", 8, "private later value"))
+			helpers.assert_eq(cipher.decrypt(value), "")
 			helpers.assert_eq(native.allocation_count(), allocations, "a failed derivation is not retried per value")
 			helpers.assert_eq(#native.leftover_files(), 1)
-			for _, line in ipairs(logs) do
-				helpers.assert_nil(line:find("private failed value", 1, true))
-				helpers.assert_nil(line:find("private later value", 1, true))
-			end
+			for _, line in ipairs(logs) do helpers.assert_nil(line:find("private former value", 1, true)) end
 		end)
 	end)
 end)

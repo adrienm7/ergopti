@@ -319,6 +319,77 @@
 			"context": {},
 			"input": "profile C:\\Users\\John Smith",
 			"expected": "profile C:\\Users\\<user>"
+		},
+		{
+			"id": "config_dir_names_like_object_members_are_masked",
+			"context": {
+				"home": "/home/jdoe",
+				"user": "jdoe",
+				"config_dir": "/home/jdoe/.config/ergoptia",
+				"case_insensitive": false
+			},
+			"input": "Read /home/jdoe/.config/ergoptia/hotstrings/constructor/__proto__ and ~/.config/ergoptia/toString/valueOf/hasOwnProperty",
+			"expected": "Read <config>/hotstrings/<name>/<name> and <config>/<name>/<name>/<name>"
+		},
+		{
+			"id": "quoted_secret_is_removed_to_its_closing_quote",
+			"context": {},
+			"input": "password=\"my long phrase\" x=1; {\"token\": \"ab, cd; ef\", \"n\": 2} secret = 'it is (very) \"long\" & odd'.",
+			"expected": "password=\"<secret>\" x=1; {\"token\": \"<secret>\", \"n\": 2} secret = '<secret>'."
+		},
+		{
+			"id": "quoted_secret_with_escaped_quotes",
+			"context": {},
+			"input": "{\"password\": \"my \\\"best\\\" phrase\", \"n\": 2}",
+			"expected": "{\"password\": \"<secret>\", \"n\": 2}"
+		},
+		{
+			"id": "quoted_secret_without_its_closing_quote_ends_with_the_line",
+			"context": {},
+			"input": "password=\"my long phrase\nnext line\r\ntoken='cut short\\\nlast line",
+			"expected": "password=\"<secret>\nnext line\r\ntoken='<secret>\nlast line"
+		},
+		{
+			"id": "quoted_secret_too_short_is_kept",
+			"context": {},
+			"input": "token=\"a b\" and password='' then \"more\" text",
+			"expected": "token=\"a b\" and password='' then \"more\" text"
+		},
+		{
+			"id": "key_value_key_may_end_a_longer_name",
+			"context": {},
+			"input": "GITHUB_TOKEN=abcdef123456 client_secret=q1w2e3r4 \"db_password\": \"my phrase\" MY_API_KEY: zyxwvu98 _token=aaaaaaaa",
+			"expected": "GITHUB_TOKEN=<secret> client_secret=<secret> \"db_password\": \"<secret>\" MY_API_KEY: <secret> _token=<secret>"
+		},
+		{
+			"id": "key_value_key_inside_a_word_is_kept",
+			"context": {},
+			"input": "mytoken=abcdef123456 2token=abcdef123456 GITHUB_TOKENS=abcdef123456 client_secret_count=123456",
+			"expected": "mytoken=abcdef123456 2token=abcdef123456 GITHUB_TOKENS=abcdef123456 client_secret_count=123456"
+		},
+		{
+			"id": "url_credentials_with_any_password_character",
+			"context": {},
+			"input": "https://jdoe:p$ss@host.test/x https://jdoe:p@ss@host.test ftp://jdoe:a@b@c&d(e),f;'g'@host.test/x@y https://zoé:été@host.test",
+			"expected": "https://<secret>@host.test/x https://<secret>@host.test ftp://<secret>@host.test/x@y https://<secret>@host.test"
+		},
+		{
+			"id": "url_credentials_holding_a_token",
+			"context": {},
+			"input": "https://jdoe:ghp_ABCDEFGHIJKLMNOPQRSTUVWX$x@host.test/r",
+			"expected": "https://<secret>@host.test/r"
+		},
+		{
+			"id": "url_at_sign_after_the_host_is_no_credential",
+			"context": {},
+			"input": "https://a.test?q=1@2 https://a.test#x@2 https://a.test\\x@2 [\"https://a.test\",\"x@2\"] https://a.test\nx@2 https://@host.test",
+			"expected": "https://a.test?q=1@2 https://a.test#x@2 https://a.test\\x@2 [\"https://a.test\",\"x@2\"] https://a.test\nx@2 https://@host.test"
+		},
+		{
+			"id": "email_with_a_non_ascii_local_part",
+			"context": {},
+			"input": "Mail josé@example.com, zoé.durand@example.com, élodie@example.com and 李雷@example.com",
+			"expected": "Mail <email>, <email>, <email> and <email>"
 		}
 	]
 }

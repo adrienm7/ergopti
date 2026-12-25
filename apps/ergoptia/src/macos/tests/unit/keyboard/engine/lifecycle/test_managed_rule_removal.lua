@@ -79,7 +79,7 @@ end
 local function load_remover(content, write_result)
 	local calls = { writes = {}, reads = 0 }
 	package.loaded["core.fs.adapters.file_system"] = {
-		read_with_status = function()
+		read_optional = function()
 			calls.reads = calls.reads + 1
 			if content == nil then return nil, "absent" end
 			return content, "ok"

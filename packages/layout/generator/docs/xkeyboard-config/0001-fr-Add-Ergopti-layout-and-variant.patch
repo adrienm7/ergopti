@@ -1,0 +1,154 @@
+From 11c6a6f27d864139a8daf64ecacb9c88889e1da8 Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 15:57:28 +0000
+Subject: [PATCH] fr: Add Ergopti layout and variant
+
+French layout with accented letters in direct access, an AltGr layer for
+programming and a variant for ANSI keyboards.
+
+Project page: https://ergopti.fr
+---
+ changes/layouts/+add-fr-ergopti.feature.md |  1 +
+ rules/base.extras.xml                      | 12 +++
+ symbols/fr                                 | 97 ++++++++++++++++++++++
+ 3 files changed, 110 insertions(+)
+ create mode 100644 changes/layouts/+add-fr-ergopti.feature.md
+
+diff --git a/changes/layouts/+add-fr-ergopti.feature.md b/changes/layouts/+add-fr-ergopti.feature.md
+new file mode 100644
+index 0000000..8d8ad4d
+--- /dev/null
++++ b/changes/layouts/+add-fr-ergopti.feature.md
+@@ -0,0 +1 @@
++Added French (Ergopti) layout and variant (`ergopti`, `ergopti_ansi`).
+diff --git a/rules/base.extras.xml b/rules/base.extras.xml
+index b6e8e51..51cb2dc 100644
+--- a/rules/base.extras.xml
++++ b/rules/base.extras.xml
+@@ -1302,6 +1302,18 @@
+             <description>French (US, AZERTY)</description>
+           </configItem>
+         </variant>
++        <variant>
++          <configItem popularity="exotic">
++            <name>ergopti</name>
++            <description>French (Ergopti)</description>
++          </configItem>
++        </variant>
++        <variant>
++          <configItem popularity="exotic">
++            <name>ergopti_ansi</name>
++            <description>French (Ergopti, ANSI variant)</description>
++          </configItem>
++        </variant>
+       </variantList>
+     </layout>
+     <layout>
+diff --git a/symbols/fr b/symbols/fr
+index 6751dab..2170733 100644
+--- a/symbols/fr
++++ b/symbols/fr
+@@ -1402,3 +1402,100 @@ xkb_symbols "afnor" {
+ 
+     include "level3(ralt_switch)"
+ };
++
++// Ergopti
++//
++// Project page: https://ergopti.fr
++// Author: Adrien Moyaux
++// Version: 2.2.2
++//
++// Shift is above, AltGr on the right. A `*` before a character is a dead key.
++//
++// ┌───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┐
++// │ €  *¤ │ 1   ₁ │ 2   ₂ │ 3   ₃ │ 4   ₄ │ 5   ₅ │ 6   ₆ │ 7   ₇ │ 8   ₈ │ 9   ₉ │ 0   ₀ │ %   ‱ │ º   ª │
++// │ $   € │ 1   ¹ │ 2   ² │ 3   ³ │ 4   ⁴ │ 5   ⁵ │ 6   ⁶ │ 7   ⁷ │ 8   ⁸ │ 9   ⁹ │ 0   ⁰ │ %   ‰ │ =   ° │
++//   ├───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┤
++//   │ È   „ │ Y   € │ O   Œ │ W   Ù │ B   “ │ F   ” │ G   ≈ │ H   % │ C   Ç │ X   × │ Z   ‰ │ _   ★ │
++//   │ è   ` │ y   @ │ o   œ │ w   ù │ b   « │ f   » │ g   ~ │ h   # │ c   ç │ x   * │ z   % │ *¨  - │
++//     ├───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┤
++//     │ A   ≤ │ I   ≥ │ E   ᵉ │ U  *µ │ :   · │ V   ¦ │ S   — │ N   – │ T  *¨ │ R   ℝ │ Q  *¤ │ !   ¡ │
++//     │ a   < │ i   > │ e   { │ u   } │ .   : │ v   | │ s   ( │ n   ) │ t   [ │ r   ] │ q   ’ │ *^  ! │
++//       ├───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┬───────┤
++//       │ Ê  *^ │ É   ÷ │ À   ᵢ │ J   j │ ;   … │ K   + │ M   − │ D   § │ L   ≠ │ P   ± │ ?   ¿ │
++//       │ ê   ^ │ é   / │ à   \ │ j   " │ ,   ; │ k   … │ m   & │ d   $ │ l   = │ p   + │ '   ? │
++//       └───────┴───────┴───────┴───────┴───────┴───────┴───────┴───────┴───────┴───────┴───────┘
++
++partial alphanumeric_keys
++xkb_symbols "ergopti" {
++
++    include "latin"
++
++    name[Group1]="French (Ergopti)";
++
++    key <AB01> { [ eacute              , Eacute              , slash               , division             ] }; // é É / ÷
++    key <AB02> { [ agrave              , Agrave              , backslash           , U1D62                ] }; // à À \ ᵢ
++    key <AB03> { [ j                   , J                   , quotedbl            , j                    ] }; // j J " j
++    key <AB04> { [ comma               , semicolon           , semicolon           , ellipsis             ] }; // , ; ; …
++    key <AB05> { [ k                   , K                   , ellipsis            , plus                 ] }; // k K … +
++    key <AB06> { [ m                   , M                   , ampersand           , U2212                ] }; // m M & −
++    key <AB07> { [ d                   , D                   , dollar              , section              ] }; // d D $ §
++    key <AB08> { [ l                   , L                   , equal               , notequal             ] }; // l L = ≠
++    key <AB09> { [ p                   , P                   , plus                , plusminus            ] }; // p P + ±
++    key <AB10> { [ apostrophe          , question            , question            , questiondown         ] }; // ' ? ? ¿
++    key <AC01> { [ a                   , A                   , less                , lessthanequal        ] }; // a A < ≤
++    key <AC02> { [ i                   , I                   , greater             , greaterthanequal     ] }; // i I > ≥
++    key <AC03> { [ e                   , E                   , braceleft           , U1D49                ] }; // e E { ᵉ
++    key <AC04> { [ u                   , U                   , braceright          , dead_greek           ] }; // u U } *µ
++    key <AC05> { [ period              , colon               , colon               , periodcentered       ] }; // . : : ·
++    key <AC06> { [ v                   , V                   , bar                 , brokenbar            ] }; // v V | ¦
++    key <AC07> { [ s                   , S                   , parenleft           , emdash               ] }; // s S ( —
++    key <AC08> { [ n                   , N                   , parenright          , endash               ] }; // n N ) –
++    key <AC09> { [ t                   , T                   , bracketleft         , dead_diaeresis       ] }; // t T [ *¨
++    key <AC10> { [ r                   , R                   , bracketright        , U211D                ] }; // r R ] ℝ
++    key <AC11> { [ q                   , Q                   , rightsinglequotemark, dead_currency        ] }; // q Q ’ *¤
++    key <AD01> { [ egrave              , Egrave              , grave               , doublelowquotemark   ] }; // è È ` „
++    key <AD02> { [ y                   , Y                   , at                  , EuroSign             ] }; // y Y @ €
++    key <AD03> { [ o                   , O                   , oe                  , OE                   ] }; // o O œ Œ
++    key <AD04> { [ w                   , W                   , ugrave              , Ugrave               ] }; // w W ù Ù
++    key <AD05> { [ b                   , B                   , guillemotleft       , leftdoublequotemark  ] }; // b B « “
++    key <AD06> { [ f                   , F                   , guillemotright      , rightdoublequotemark ] }; // f F » ”
++    key <AD07> { [ g                   , G                   , asciitilde          , U2248                ] }; // g G ~ ≈
++    key <AD08> { [ h                   , H                   , numbersign          , percent              ] }; // h H # %
++    key <AD09> { [ c                   , C                   , ccedilla            , Ccedilla             ] }; // c C ç Ç
++    key <AD10> { [ x                   , X                   , asterisk            , multiply             ] }; // x X * ×
++    key <AD11> { [ z                   , Z                   , percent             , U2030                ] }; // z Z % ‰
++    key <AD12> { [ dead_diaeresis      , underscore          , minus               , U2605                ] }; // *¨ _ - ★
++    key <AE01> { [ 1                   , 1                   , onesuperior         , U2081                ] }; // 1 1 ¹ ₁
++    key <AE02> { [ 2                   , 2                   , twosuperior         , U2082                ] }; // 2 2 ² ₂
++    key <AE03> { [ 3                   , 3                   , threesuperior       , U2083                ] }; // 3 3 ³ ₃
++    key <AE04> { [ 4                   , 4                   , U2074               , U2084                ] }; // 4 4 ⁴ ₄
++    key <AE05> { [ 5                   , 5                   , U2075               , U2085                ] }; // 5 5 ⁵ ₅
++    key <AE06> { [ 6                   , 6                   , U2076               , U2086                ] }; // 6 6 ⁶ ₆
++    key <AE07> { [ 7                   , 7                   , U2077               , U2087                ] }; // 7 7 ⁷ ₇
++    key <AE08> { [ 8                   , 8                   , U2078               , U2088                ] }; // 8 8 ⁸ ₈
++    key <AE09> { [ 9                   , 9                   , U2079               , U2089                ] }; // 9 9 ⁹ ₉
++    key <AE10> { [ 0                   , 0                   , U2070               , U2080                ] }; // 0 0 ⁰ ₀
++    key <AE11> { [ percent             , percent             , U2030               , U2031                ] }; // % % ‰ ‱
++    key <AE12> { [ equal               , masculine           , degree              , ordfeminine          ] }; // = º ° ª
++    key <BKSL> { [ dead_circumflex     , exclam              , exclam              , exclamdown           ] }; // *^ ! ! ¡
++    key <LSGT> { [ ecircumflex         , Ecircumflex         , asciicircum         , dead_circumflex      ] }; // ê Ê ^ *^
++    key <SPCE> { [ space               , minus               , underscore          , minus                ] }; // ␣ - _ -
++    key <TLDE> { [ dollar              , EuroSign            , EuroSign            , dead_currency        ] }; // $ € € *¤
++
++    include "level3(ralt_switch)"
++};
++
++// Ergopti for keyboards without the <LSGT> key, whose letter ê goes to <TLDE>.
++
++partial alphanumeric_keys
++xkb_symbols "ergopti_ansi" {
++
++    include "fr(ergopti)"
++
++    name[Group1]="French (Ergopti, ANSI variant)";
++
++    key <AD12> { [ dead_circumflex     , exclam              , exclam              , exclamdown           ] }; // *^ ! ! ¡
++    key <BKSL> { [ dead_diaeresis      , underscore          , minus               , U2605                ] }; // *¨ _ - ★
++    key <LSGT> { [ dollar              , EuroSign            , EuroSign            , dead_currency        ] }; // $ € € *¤
++    key <TLDE> { [ ecircumflex         , Ecircumflex         , asciicircum         , dead_circumflex      ] }; // ê Ê ^ *^
++};
+-- 
+2.43.0
+

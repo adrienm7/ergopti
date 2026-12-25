@@ -67,7 +67,7 @@ Le jeu devient presque injouable, et il faut alors changer un réglage.
 
 ## Que faire quand un jeu attend W, A, S et D ?
 
-1. **Changer les commandes du jeu.** Une seule fois par jeu, il s’agit d’appuyer sur les bonnes touches quand il demande
+1. **Changer les commandes du jeu.** Il suffit, une seule fois par jeu, d’appuyer sur les bonnes touches quand il demande
    chaque direction. La messagerie du jeu garde la disposition habituelle.
 2. **Passer l’ordinateur en QWERTY pendant la partie.** Windows, macOS et Linux savent garder plusieurs dispositions et
    passer de l’une à l’autre avec un raccourci. Toutes les commandes se remettent en place d’un coup. En revanche, les
@@ -79,8 +79,7 @@ La première solution est la meilleure quand le jeu la propose, et la deuxième 
 ## Et les chiffres de l’AZERTY ?
 
 C’est le piège suivant. La rangée du haut d’un AZERTY écrit « & » ou « é », et les chiffres demandent la touche Maj. Un jeu
-qui attend le caractère 1 ne voit donc rien quand on appuie sur la première touche. Lui attribuer la touche elle-même,
-dans les options, règle le problème.
+qui attend le caractère 1 ne voit donc rien quand on appuie sur la première touche. Choisir cette touche dans les options du jeu règle le problème.
 
 Les autres raccourcis bougent aussi. Un I pour l’inventaire se retient bien, mais il peut tomber loin de la main gauche.
 Rapprocher les quatre ou cinq actions les plus utiles prend une minute.

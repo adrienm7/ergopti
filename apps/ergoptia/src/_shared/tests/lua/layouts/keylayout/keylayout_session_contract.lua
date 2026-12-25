@@ -208,25 +208,6 @@ local function chord_cases(helpers)
 	end)
 end
 
-local function accented_cases(helpers)
-	helpers.it("resolves each accented letter to the pick, else to the layout's own letter", function()
-		local letters = { grave = "è", acute = "é", star = "★" }
-		local choices = { grave = { letter = "z" }, acute = {}, star = {} }
-		helpers.assert_eq(Emulation.accented_choices(choices, letters, { grave = "k", acute = "s" }), { ["è"] = "z", ["é"] = "s" })
-		helpers.assert_eq(Emulation.accented_choices(choices, letters), { ["è"] = "z" })
-	end)
-
-	helpers.it("refuses choices it cannot resolve", function()
-		local needs, resolved = "The accented shortcuts need the choices and their letters.", "The accented shortcut grave has no resolved choice."
-		local letters = { grave = "è" }
-		Fixture.assert_raises(helpers, needs, Emulation.accented_choices, nil, letters)
-		Fixture.assert_raises(helpers, needs, Emulation.accented_choices, {}, nil)
-		Fixture.assert_raises(helpers, "The layout's accented shortcut letters are a table.", Emulation.accented_choices, { grave = {} }, letters, "s")
-		Fixture.assert_raises(helpers, resolved, Emulation.accented_choices, {}, letters)
-		Fixture.assert_raises(helpers, resolved, Emulation.accented_choices, { grave = { letter = 5 } }, letters)
-	end)
-end
-
 --- Legends, the row map and the session's own life.
 local function session_cases(helpers)
 	helpers.it("shows what a key types unshifted, a dead key by its terminator", function()
@@ -288,7 +269,6 @@ function M.register(helpers)
 		switched_off_cases(helpers)
 		number_row_cases(helpers)
 		chord_cases(helpers)
-		accented_cases(helpers)
 		session_cases(helpers)
 	end)
 end

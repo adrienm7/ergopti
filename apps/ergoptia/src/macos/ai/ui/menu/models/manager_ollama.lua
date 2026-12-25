@@ -1632,22 +1632,32 @@ function M.new(deps, presets, ram_getter)
 				maybe_release_pull_owner()
 				return false
 			end
-			if not current_or_cancel() then
+			local detached = owner.retry_detached == true
+			if not detached and not current_or_cancel() then
 				maybe_release_pull_owner()
 				return false
 			end
-			local accepted = obj.pull_model(target_model, repo,
-				on_success, on_cancel, opts)
+			local accepted
+			if detached then
+				accepted = obj.pull_model(target_model, repo)
+			else
+				accepted = obj.pull_model(target_model, repo, on_success, on_cancel, opts)
+			end
 			maybe_release_pull_owner()
 			return accepted == true
 		end
 
 		local function do_retry()
 			if not owns_progress_ui(owner) then return false end
-			if not current_or_cancel() then return false end
+			if owner.cancel_requested then return false end
+			-- A requirement ends with its failed pull and has had its answer: the
+			-- button is then the user's own download, which no caller hears from
+			local detached = terminal_sent and requirement_lifecycle ~= nil and not still_current()
+			if not detached and not current_or_cancel() then return false end
 			if owner.task_settled ~= true then return false end
 			if deps.active_tasks and deps.active_tasks["ollama_pull"] then return false end
 			if owner.retry_timer ~= nil or owner.retry_started == true then return false end
+			owner.retry_detached = detached or nil
 			owner.retry_delivery_seen = false
 			owner.retry_cancel_requested = false
 			owner.retry_acquisition_valid = false
@@ -1676,7 +1686,7 @@ function M.new(deps, presets, ram_getter)
 				and committed == true and owner.retry_timer == candidate
 				and owner.retry_cancel_requested ~= true
 				and owner.cancel_requested ~= true and owner.authorized == true
-				and still_current()
+				and (detached or still_current())
 			if acquisition_committed ~= true then
 				owner.retry_awaiting_delivery = false
 				cancel_retry_timer()
@@ -1738,7 +1748,11 @@ function M.new(deps, presets, ram_getter)
 				return finish_result(false)
 			end
 			if not authorized then return finish_result(true) end
-			if not current_or_cancel() then return finish_result(false) end
+			local function abandon()
+				complete_progress_ui(owner, code == 0, target_model)
+				return finish_result(false)
+			end
+			if not current_or_cancel() then return abandon() end
 			network_admission.push(stderr or "")
 			scan_pac_fallback(stderr)
 			local pac_fallback = NetworkAdmission.pac_fallback_stage(pac_fallback_scan)
@@ -1749,7 +1763,7 @@ function M.new(deps, presets, ram_getter)
 					NetworkAdmission.report, network_receipt, {})
 				if reported then network_report = report end
 			end
-			if not current_or_cancel() then return finish_result(false) end
+			if not current_or_cancel() then return abandon() end
 			if code == 0 then
 				if pac_fallback then
 					Logger.info(LOG, "The direct connection worked after the automatic network configuration failed (%s).",
@@ -1837,6 +1851,7 @@ function M.new(deps, presets, ram_getter)
 				elseif requires_upgrade then
 					pcall(notifications.notify, i18n.get("ollama.upgrade_required_title"),
 						i18n.get("ollama.upgrade_required_body"), "warning")
+					complete_progress_ui(owner, false, target_model)
 				elseif connection_error then
 					pcall(notifications.notify, i18n.get("ollama.fail_title"), i18n.get("ollama.service_disconnected"), "error")
 					complete_progress_ui(owner, false, target_model)

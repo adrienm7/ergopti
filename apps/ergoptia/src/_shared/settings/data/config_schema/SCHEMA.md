@@ -1,4 +1,4 @@
-# Ergopti+ — unified configuration schema (v2)
+# Ergoptia — unified configuration schema (v2)
 
 This folder describes the target user-configuration schema after the Scope C refactor. The files under `examples/*.toml` are **reviewable drafts** — no driver reads them. They illustrate a configured file; the neutral first-run state is each driver's generated `config_template.toml`, and the `[layout]` values of the Windows example are held equal to the manifest defaults by `tools/test/test-neutral-installation.cjs`.
 
@@ -139,7 +139,7 @@ It calls [`tools/build/build-features-manifest.js`](../../../../../../../tools/b
    - `macos/_generated/config_template.toml` and `linux/_generated/config_template.toml` — same purpose, filtered per driver.
 
    The tap-hold template is **not** generated: `first_boot.ahk` reads
-   `apps/ergoptia/src/_shared/tap_hold/data/defaults.toml` directly, eliminating the
+   `packages/features/tap-hold/catalog/common/defaults.toml` directly, eliminating the
    redundant generated copy.
 
 `_generated/` is tracked; never hand-edit it. Run `npm run build:manifest` after editing the manifest, and `npm run gen:check` proves the committed output is current.
@@ -157,13 +157,13 @@ If the driver's `config.toml` does not exist at first boot:
 4. It writes the file and continues its normal boot.
 
 `tap_hold.toml` does **not** follow that mechanism, despite three places in this
-document having said it did. Every driver reads `_shared/tap_hold/data/defaults.toml`
+document having said it did. Every driver reads `packages/features/tap-hold/catalog/common/defaults.toml`
 at runtime, on every boot — and each reads it differently. See
 [Tap-hold](#tap-hold) below for what each one actually does.
 
 ## Tap-hold
 
-`_shared/tap_hold/data/defaults.toml` is read **at runtime, on every boot, by all
+`packages/features/tap-hold/catalog/common/defaults.toml` is read **at runtime, on every boot, by all
 three drivers**. It was documented here as a first-boot generation template whose
 output is thereafter complete — "the shared file is never read again at runtime"
 — and that was wrong in three separate places. The three loaders do not even
@@ -193,7 +193,7 @@ This means:
 - On Windows and Linux, a left alias (`lctrl`, `lshift`, `lalt`, `lwin`) holds the left key, and a plain `ctrl` or `shift` on `right_ctrl` / `right_shift` holds that key's own side.
 - On macOS the `[hs_*]` sections are not user-editable (Karabiner owns the key rules, so there is no per-key user file to merge): an edit of `defaults.toml` always applies.
 - The one-shot Shift timeout is the timing registry's `tap_hold.one_shot_shift_timeout_ms` (2000 ms) on all three drivers.
-- No key ships a hold delay, on any driver. Every key follows the global delay: the user's `[tap_hold] time_activation_seconds` on Windows and Linux (the Delay row of the menu on macOS), else the timing registry's `tap_hold.default_activation_ms` (200 ms). A key's own `time_activation_seconds` overrides it for that key and survives a change of the global delay; « Use global delay » removes it. `[tap_hold.retired_delays]` records the per-key delays earlier builds shipped so that the versioned migration of `tap_hold.toml` can remove the copies a rewrite left in a user file. On Linux that is step `v0_to_v1` of `_shared/tap_hold/data/migrations.toml` (stamp `[_meta] schema_version`, run once at boot, replacing the `[tap_hold] explicit_delays` flag); Windows still uses the flag until its loader and writer replay the same step.
+- No key ships a hold delay, on any driver. Every key follows the global delay: the user's `[tap_hold] time_activation_seconds` on Windows and Linux (the Delay row of the menu on macOS), else the timing registry's `tap_hold.default_activation_ms` (200 ms). A key's own `time_activation_seconds` overrides it for that key and survives a change of the global delay; « Use global delay » removes it. `[tap_hold.retired_delays]` records the per-key delays earlier builds shipped so that the versioned migration of `tap_hold.toml` can remove the copies a rewrite left in a user file. On Linux that is step `v0_to_v1` of `packages/features/tap-hold/catalog/common/migrations.toml` (stamp `[_meta] schema_version`, run once at boot, replacing the `[tap_hold] explicit_delays` flag); Windows still uses the flag until its loader and writer replay the same step.
 
 ### Semantics of a tap-hold key
 

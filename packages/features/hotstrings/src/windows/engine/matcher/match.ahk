@@ -27,22 +27,21 @@
 ; ====================================================
 
 ; Collision precedence between two candidate Specs of the SAME kind (both star,
-; or both end-char). The higher Priority wins, even against a longer trigger;
-; at equal priority the longest trigger wins; ties are broken by GroupOrder,
-; then by lower Seq (first-registered) for a stable, deterministic result
-; (maintainer decision 2026-12-04, the order of the shared Lua engine and the
-; macOS registry). Returns true when Cand should replace Best.
+; or both end-char). The longest trigger wins, whatever the priorities; at equal
+; length the higher Priority wins; ties are broken by GroupOrder, then by lower
+; Seq (first-registered) for a stable, deterministic result (maintainer decision
+; 2026-12-24, the order of the shared Lua engine and the macOS registry). Returns true when Cand should replace Best.
 _HSE_Beats(Cand, Best) {
 		if (!IsObject(Best)) {
 				return true
+		}
+		if (Cand.Length != Best.Length) {
+				return Cand.Length > Best.Length
 		}
 		CandPrio := _HSE_SpecPriority(Cand)
 		BestPrio := _HSE_SpecPriority(Best)
 		if (CandPrio != BestPrio) {
 				return CandPrio > BestPrio
-		}
-		if (Cand.Length != Best.Length) {
-				return Cand.Length > Best.Length
 		}
 		; Guarded like Priority above. The preview's prefix-index entries are built
 		; from the same TOML but carry only the fields the tooltip needs, so they
@@ -73,20 +72,18 @@ _HSE_SpecPriority(Spec) {
 
 ; Precedence for an end-char candidate against the current best, which may be a
 ; star match carried over from the star path. A star match yields to a STRICTLY
-; higher priority, or at equal priority to a STRICTLY longer end-char trigger: a
+; longer end-char trigger, or at equal length to a STRICTLY higher priority: a
 ; star trigger keeps a full tie. The shared Lua engine (end_beats_auto) and macOS
 ; apply the same rule. Among end-char candidates the full _HSE_Beats order
-; (priority, length, GroupOrder, Seq) applies.
+; (length, priority, GroupOrder, Seq) applies.
 _HSE_EndCharBeats(Cand, Best, BestIsEndChar) {
 		if (Best == "") {
 				return true
 		}
 		if !BestIsEndChar {
-				CandPrio := _HSE_SpecPriority(Cand)
-				BestPrio := _HSE_SpecPriority(Best)
-				if (CandPrio != BestPrio)
-						return CandPrio > BestPrio
-				return Cand.Length > Best.Length
+				if (Cand.Length != Best.Length)
+						return Cand.Length > Best.Length
+				return _HSE_SpecPriority(Cand) > _HSE_SpecPriority(Best)
 		}
 		return _HSE_Beats(Cand, Best)
 }
@@ -112,7 +109,7 @@ _HSE_CaseConformAllows(Buf, Spec, ObservedLength := 0) {
 
 ; Look for a trigger that fires given the just-typed char.
 ;
-; Two paths, both scanned because they can both succeed; priority, then length,
+; Two paths, both scanned because they can both succeed; length, then priority,
 ; wins across them (_HSE_EndCharBeats):
 ;
 ;   STAR path — ``Spec.Star`` triggers (immediate). The trigger's last
@@ -132,16 +129,17 @@ _HSE_CaseConformAllows(Buf, Spec, ObservedLength := 0) {
 ;
 ; TextIsClaimed: the previous key completed a final entry that changes nothing,
 ; so this end character must not hand that text to a lower entry.
-; HSE_FinalNoOpFound reports that outcome for this call.
+; HSE_FinalNoOpFound reports that outcome for this call, and HSE_MaskFound the winner
+; that changes nothing: {Spec, EndChar, Nbsp}, or "".
 HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_RegistryByLastChar
 		global HSE_WORD_TERMINATORS, HSE_LastEndChar, HSE_TypoNbspStripped
 		global HSE_RebuildInProgress, HSE_RegistryTransitionDepth
 		global HSE_StarByTriggerCI, HSE_StarByTriggerCS
 		global HSE_EndByTriggerCI, HSE_EndByTriggerCS
-		global HSE_MAX_BUFFER_LEN, HSE_FinalNoOpFound
+		global HSE_MAX_BUFFER_LEN, HSE_FinalNoOpFound, HSE_MaskFound
 
-		HSE_FinalNoOpFound := false
+		HSE_FinalNoOpFound := false, HSE_MaskFound := ""
 		if (HSE_RebuildInProgress or HSE_RegistryTransitionDepth > 0) {
 				return ""
 		}
@@ -183,7 +181,7 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 		; already ends in JustTypedChar, since that char was just appended). Only the
 		; lengths some trigger with these last characters has are looked up, in
 		; the by-trigger index. Every matching suffix is ranked by _HSE_Beats
-		; (priority, then length, then GroupOrder and Seq), so the probe order decides
+		; (length, then priority, then GroupOrder and Seq), so the probe order decides
 		; nothing. The CS map is probed before CI, as the exact-character bucket was.
 		MaxSuffix := Min(BufLen, HSE_MAX_BUFFER_LEN)
 		if LengthsCS
@@ -257,6 +255,7 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 				HSE_TypoNbspStripped) {
 				HSE_FinalNoOpFound := BestEndChar == ""
 						and BestMatch.HasOwnProp("FinalResult") and BestMatch.FinalResult
+				HSE_MaskFound := { Spec: BestMatch, EndChar: BestEndChar, Nbsp: HSE_TypoNbspStripped }
 				BestMatch := ""
 				BestEndChar := ""
 		}
@@ -265,9 +264,8 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 		return BestMatch
 }
 
-; Whether a final end-character entry of strictly higher priority, of any length
-; (priority comes before length), also ends at the caret: it holds the immediate
-; Star back. The shared Lua engine and macOS apply the same rule
+; Whether a final end-character entry of strictly higher priority, and not shorter,
+; also ends at the caret: it holds the immediate Star back. The shared Lua engine and macOS apply the same rule
 ; (final_end_outranks).
 _HSE_FinalEndOutranks(Star) {
 		global HSE_Buffer, HSE_MAX_BUFFER_LEN
@@ -282,7 +280,7 @@ _HSE_FinalEndOutranks(Star) {
 				if !Lengths
 						continue
 				for Length in Lengths {
-						if Length > MaxSuffix or !Index.Has(Suffix := SubStr(Text, -Length))
+						if Length < Star.Length or Length > MaxSuffix or !Index.Has(Suffix := SubStr(Text, -Length))
 								continue
 						for _, Spec in Index[Suffix] {
 								if (Spec.HasOwnProp("FinalResult") and Spec.FinalResult
@@ -354,103 +352,10 @@ _HSE_ConsiderEndSpecs(Specs, EffBody, JustTypedChar, &BestMatch, &BestEndChar) {
 		for _, Spec in Specs {
 				if !_HSE_WordBoundaryAllows(EffBody, Spec) or !_HSE_CaseConformAllows(EffBody, Spec)
 						continue
-				if _HSE_StarTriggerCoversBody(EffBody, Spec, JustTypedChar)
-						continue
 				if _HSE_EndCharBeats(Spec, BestMatch, BestEndChar != "") {
 						BestMatch := Spec
 						BestEndChar := JustTypedChar
 				}
-		}
-}
-
-; Return true when a registered star trigger would shadow the given end-char
-; Spec, taking the typed end character into account. Suppression only happens
-; when EndChar itself is the character that would continue Spec.Trigger toward
-; the star trigger — i.e. when (Spec.Trigger + EndChar) is a prefix of a
-; registered star trigger. If the end char cannot extend the prefix (e.g. the
-; user typed space but the star trigger continues with the magic key), the
-; end-char match is NOT suppressed.
-;
-; Example: Spec.Trigger = "ia", star trigger "ia★" (magic key = F20) registered.
-;   - EndChar = " " (space): HSE_StarPrefixSetCI["ia"] has no " " entry →
-;     suppression is FALSE → "ia " fires and expands to "IA ".   ✓
-;   - EndChar = F20 (magic key): HSE_StarPrefixSetCI["ia"] has F20 entry →
-;     suppression is TRUE → end-char match yields to the star trigger "ia★". ✓
-;
-; Prefix and continuation lookups remain bounded; their candidates retain the
-; word/case policy needed to prove the longer trigger is still completable.
-_HSE_StarTriggerCoversBody(BodyBuf, Spec, EndChar) {
-		global HSE_StarPrefixSetCI, HSE_StarPrefixSetCS
-		; Arbitration follows the STAR candidate's sensitivity, not the end
-		; candidate's. A CI star can continue any cased end match. A CS star can
-		; continue a CI end only when the text actually typed has its exact case.
-		; Use that typed suffix instead of Spec.Trigger: a CI end's registered case
-		; is not evidence of what is present in the buffer.
-		TypedTrigger := SubStr(BodyBuf, -Spec.Length)
-		LowerTrigger := StrLower(TypedTrigger)
-		if _HSE_EligibleStarPrefix(HSE_StarPrefixSetCI, LowerTrigger,
-				StrLower(EndChar), BodyBuf, EndChar, Spec.Length) {
-				return true
-		}
-		return _HSE_EligibleStarPrefix(HSE_StarPrefixSetCS, TypedTrigger,
-				EndChar, BodyBuf, EndChar, Spec.Length)
-}
-
-; A registered continuation is insufficient when its word scope or conform case
-; already rejects the observed prefix. Do not invoke callbacks while incomplete.
-_HSE_EligibleStarPrefix(Index, Prefix, NextChar, BodyBuf, EndChar, BodyLength) {
-		if !Index.Has(Prefix) or !Index[Prefix].Has(NextChar)
-				return false
-		for _, StarSpec in Index[Prefix][NextChar] {
-				if _HSE_WordBoundaryAllows(BodyBuf, StarSpec, BodyLength)
-						and _HSE_CaseConformAllows(BodyBuf . EndChar, StarSpec,
-								BodyLength + StrLen(EndChar))
-						return true
-		}
-		return false
-}
-
-; Populate HSE_StarPrefixSetCI and HSE_StarPrefixSetCS with all strict prefixes
-; of the given star-trigger Spec, recording for each prefix which character
-; immediately follows it in this star trigger. Multiple star triggers can share
-; the same prefix with different continuation characters — each is recorded.
-; Called once per registration (cold path only).
-_HSE_IndexStarPrefixes(Spec) {
-		global HSE_StarPrefixSetCI, HSE_StarPrefixSetCS, HSE_MAX_BUFFER_LEN
-		; Only an executable continuation may suppress a shorter end-char match.
-		if (Spec.Length <= 1 or Spec.Length > HSE_MAX_BUFFER_LEN) {
-				return
-		}
-		; Pick the target set and (for the case-insensitive path) lowercase the whole
-		; trigger ONCE up front instead of StrLower-ing every prefix and next-char
-		; inside the loop. Lowercasing commutes with substring for these triggers, so
-		; the keys land byte-identical — this is a pure speedup of the magic-key boot
-		; registration, which is the single heaviest category at startup (every star
-		; trigger walks all its prefixes here). ``Set`` aliases the global Map by
-		; reference, so inserts below mutate the real index.
-		if Spec.CaseSensitive {
-				TriggerText := Spec.Trigger
-				Set := HSE_StarPrefixSetCS
-		} else {
-				TriggerText := StrLower(Spec.Trigger)
-				Set := HSE_StarPrefixSetCI
-		}
-		; Build each successive prefix by appending one char rather than re-slicing
-		; from position 1 each iteration (the old SubStr(Trigger, 1, i) was O(len^2)
-		; in total characters copied per registration).
-		Len := StrLen(TriggerText)
-		Prefix := ""
-		loop (Len - 1) {
-				Prefix .= SubStr(TriggerText, A_Index, 1)
-				; END arbitration queries a complete scalar, including a consumed pair.
-				NextPosition := A_Index + 1
-				NextChar := SubStr(TriggerText, NextPosition, _TextCodepointWidth(TriggerText, NextPosition, Len))
-				if !Set.Has(Prefix) {
-						Set[Prefix] := Map()
-				}
-				if !Set[Prefix].Has(NextChar)
-						Set[Prefix][NextChar] := []
-				Set[Prefix][NextChar].Push(Spec)
 		}
 }
 
@@ -559,8 +464,8 @@ _HSE_RebuildEndTriggerIndex() {
 }
 
 ; Rebuild the by-trigger index from the current HSE_StarSpecs. Used after a
-; group toggle splices the star set (HSE_DisableGroup), mirroring how the star
-; prefix sets are rebuilt there — HSE_StarSpecs is the single source of truth.
+; group toggle splices the star set (HSE_DisableGroup): HSE_StarSpecs is the single
+; source of truth.
 _HSE_RebuildStarTriggerIndex() {
 		global HSE_StarSpecs, HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_MaxStarTriggerLen
 		HSE_StarByTriggerCI := Map()

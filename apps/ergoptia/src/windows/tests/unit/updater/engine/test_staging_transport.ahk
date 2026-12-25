@@ -232,6 +232,10 @@ _UST_ProductionLaunchesOnlyBundledWorkers() {
 	Swap := _DriverFuncBody("_Updater_CreateSuspendedSwapOwner")
 	Assert(InStr(Swap, '"-File", SwapScriptPath') > 0,
 		"the swap worker copy runs with -File")
+	Assert(InStr(Swap, "_Updater_PowerShellPath()") > 0 and !RegExMatch(Swap, "i)(?<!\\)\b(?:powershell|pwsh)\.exe"),
+		"the swap worker starts System32's PowerShell too, never one found by its name")
+	AssertEqual(A_WinDir . "\System32\WindowsPowerShell\v1.0\powershell.exe", _Updater_PowerShellPath(),
+		"the updater's PowerShell is named by its whole path")
 	Fallback := _DriverFuncBody("_CrashReportWorkerFallbackArgs")
 	Assert(InStr(Fallback, '"-File", _VendorDir . "\ergopti_crash_fallback_worker.ps1"') > 0,
 		"the crash-report minimal writer runs its bundled script with -File")

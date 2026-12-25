@@ -668,7 +668,9 @@ end
 --- @param level5_keys table|nil { { xkb, keysym }... }: the keys holding the fifth level.
 function Converter:symbols(template, layout_id, display_name, level5_keys)
 	local text = template:gsub('xkb_symbols%s+"[^"]+"', function() return 'xkb_symbols "' .. layout_id .. '"' end)
-	text = text:gsub('name%[Group1%]%s*=%s*"[^"]+";', function() return 'name[Group1] = "' .. display_name .. '";' end)
+	-- The body of an XKB quoted string: a bare quote or backslash would end it.
+	local quoted = display_name:gsub("\\", "\\\\"):gsub('"', '\\"')
+	text = text:gsub('name%[Group1%]%s*=%s*"[^"]+";', function() return 'name[Group1] = "' .. quoted .. '";' end)
 	-- Optional keys the template has no line for, written after its level3 include.
 	local added = {}
 	for _, key in ipairs(self.keycodes) do

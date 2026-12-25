@@ -17,7 +17,7 @@ from gi.repository import Gio  # noqa: E402
 
 def main():
     root = Path(__file__).resolve().parents[3]
-    helper = root / "install/desktop_entry.sh"
+    helper = root / "install/startup/desktop_entry.sh"
     with tempfile.TemporaryDirectory(prefix="ergopti-desktop-") as temporary:
         folder = Path(temporary)
         executable = folder / 'a space $cash `tick` "quote" \\slash %percent'

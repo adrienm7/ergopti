@@ -516,6 +516,16 @@ function M.build(ctx)
 			toggle = function(value) emulation_changed(Preferences.set_switch(state, save_prefs, path, value)) end,
 		})
 	end
+	-- « Shortcuts of »: whose shortcuts the emulated layout sends, typing nothing else.
+	local ConfigKeys = require("settings.engine.keys")
+	render_ctx.state_getters[ConfigKeys.KEY.LAYOUT_SHORTCUT_LAYOUT] = function()
+		return require("layouts.engine.registry.emulation_preferences").settings(state).shortcut_layout
+	end
+	render_ctx.commands[ConfigKeys.COMMAND.SHORTCUT_LAYOUT] = function(choice)
+		local committed = require("layouts.engine.registry.emulation_preferences").set_shortcut_layout(state, save_prefs, choice)
+		emulation_changed(committed)
+		return committed
+	end
 	render_ctx.feature_rows = {}
 	for path, row in pairs(type(ctx.feature_rows) == "table" and ctx.feature_rows or {}) do
 		render_ctx.feature_rows[path] = row

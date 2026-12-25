@@ -182,7 +182,7 @@ run_debian_detector() {
     # the entire probe surface, read from the detector itself so that a probe
     # added there later cannot re-open the leak without a stub.
     local probes probe
-    probes=$(grep -oE 'probe_version [a-z0-9-]+' \
+    probes=$(LC_ALL=C grep -oE 'probe_version [a-z0-9-]+' \
         "$INSTALLER_DIR/detect_installation_method.sh" | sed 's/^probe_version //' | sort -u)
     # A renamed helper would produce an empty list and silently restore the
     # leak this stubbing exists to close.

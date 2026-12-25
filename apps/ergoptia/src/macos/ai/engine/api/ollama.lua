@@ -103,7 +103,6 @@ local _ollama_started = false
 local _ollama_starting = false
 local _ollama_start_generation = 0
 local _ollama_start_transaction = nil
-local _ollama_launch_timer = nil
 local _ollama_serve_task = nil
 local _ollama_ambiguous_task = nil
 local _ollama_start_resume_pending = false
@@ -115,7 +114,6 @@ local _ollama_start_pause_fenced = false
 -- revalidated, so PAUSE/RESUME must refuse cleanup while this depth is non-zero.
 local _ollama_start_acquisition_depth = 0
 local _ollama_server_retirement_depth = 0
-local _ollama_launch_cleanup_observers = {}
 local DEDUPLICATION_ENABLED = ApiCommon.DEFAULT_DEDUPLICATION_ENABLED
 -- Retry policy lives in _shared/ai/data/inference.json so the AHK twin can read
 -- the same numbers. ``max_mult`` is the upper bound on attempts as a
@@ -341,8 +339,10 @@ local function arm_warmup_resume(epoch)
 		if type(handle) == "table" and handle.timer ~= nil then
 			observe_warmup_resume_settlement(handle, epoch, generation)
 		end
-		Logger.error(LOG, "Ollama warmup resume staging failed: %s.",
-			tostring(arm_ok and committed or arm_error))
+		-- `ok and committed or error` would drop a refusal's own false or nil.
+		local cause = arm_error
+		if arm_ok then cause = committed end
+		Logger.error(LOG, "Ollama warmup resume staging failed: %s.", tostring(cause))
 		return false
 	end
 	handle.committed = true
@@ -510,8 +510,7 @@ end
 --- A published daemon deliberately remains outside pause ownership.
 --- @return boolean pending
 has_pending_ollama_start_owner = function()
-	return _ollama_launch_timer ~= nil
-		or _ollama_ambiguous_task ~= nil
+	return _ollama_ambiguous_task ~= nil
 		or (_ollama_serve_task ~= nil and _ollama_started ~= true)
 end
 
@@ -540,56 +539,10 @@ local function settle_ollama_start_task(label, task, owns, release)
 	return false
 end
 
---- Observes exact settlement of a launch timer retained after stop refusal.
---- @param handle table TimerScheduler handle.
---- @return boolean registered
-local function observe_ollama_launch_cleanup(handle)
-	if type(handle) ~= "table" then return false end
-	if _ollama_launch_cleanup_observers[handle] == true then return true end
-	if type(TimerScheduler.onSettled) ~= "function" then return false end
-	_ollama_launch_cleanup_observers[handle] = true
-	local ok, registered_or_err = xpcall(function()
-		return TimerScheduler.onSettled(handle, function()
-			if _ollama_launch_cleanup_observers[handle] ~= true then return end
-			_ollama_launch_cleanup_observers[handle] = nil
-			if _ollama_launch_timer ~= handle then return end
-			_ollama_launch_timer = nil
-			if type(recover_ollama_start_after_settlement) == "function" then
-				recover_ollama_start_after_settlement()
-			end
-		end)
-	end, debug.traceback)
-	if not ok or registered_or_err ~= true then
-		_ollama_launch_cleanup_observers[handle] = nil
-		return false
-	end
-	return true
-end
-
---- Cancels the exact daemon launch timer while retaining refusal debt.
---- @return boolean settled
-local function settle_ollama_launch_timer()
-	local handle = _ollama_launch_timer
-	if type(handle) ~= "table" or handle.timer == nil then
-		_ollama_launch_timer = nil
-		return true
-	end
-	observe_ollama_launch_cleanup(handle)
-	local ok, result = xpcall(function()
-		return TimerScheduler.cancel(handle)
-	end, debug.traceback)
-	if _ollama_launch_timer ~= handle then return true end
-	if ok ~= true or result ~= true then return false end
-	_ollama_launch_cleanup_observers[handle] = nil
-	_ollama_launch_timer = nil
-	return true
-end
-
 --- Retries every non-terminal daemon-start cleanup owner.
 --- @return boolean settled
 local function settle_ollama_start_cleanup()
 	if _ollama_start_acquisition_depth > 0 then return false end
-	local timer_settled = settle_ollama_launch_timer()
 	local serve_settled = true
 	if _ollama_started ~= true then
 		local serve_task = _ollama_serve_task
@@ -603,7 +556,7 @@ local function settle_ollama_start_cleanup()
 		"Ollama ambiguous startup task", ambiguous_task,
 		function() return _ollama_ambiguous_task == ambiguous_task end,
 		function() if _ollama_ambiguous_task == ambiguous_task then _ollama_ambiguous_task = nil end end)
-	local settled = timer_settled and serve_settled
+	local settled = serve_settled
 		and ambiguous_settled and not has_pending_ollama_start_owner()
 	if settled then _ollama_start_cleanup_pending = false end
 	return settled
@@ -2517,10 +2470,11 @@ function M.fetch_parallel(full_text, tail_text, model_name, temperature,
 			-- The quick retry is an attempt of the budget, as in the sequential path.
 			if attempt < 2 and attempts_started < max_attempts and not launches_stopped then
 				attempts_started = attempts_started + 1
-				local retry_tokens = tokens + _RETRY_EXTRA_TOKENS
+				-- No budget given stays no budget: the retry adds room only to one.
+				local retry_tokens = tokens and tokens + _RETRY_EXTRA_TOKENS
 				local retry_temp   = math.min(1.30, (tonumber(temp) or ApiCommon.DEFAULT_TEMPERATURE) + _RETRY_TEMP_STEP)
-				Logger.debug(LOG, "[%s] Candidate %d quick retry: tokens=%d temp=%.2f",
-					tostring(model_name), slot, retry_tokens, retry_temp)
+				Logger.debug(LOG, "[%s] Candidate %d quick retry: tokens=%s temp=%.2f",
+					tostring(model_name), slot, tostring(retry_tokens), retry_temp)
 				launch(slot, attempt + 1, retry_tokens, retry_temp)
 				return
 			end
@@ -2529,10 +2483,10 @@ function M.fetch_parallel(full_text, tail_text, model_name, temperature,
 
 		if stream_attempt then
 			post_and_parse_streaming(model_name, system_prompt, full_text, tail_text,
-				temp, tokens, 1, false, on_answer, on_failure, dedup_stats, candidate_partial, group)
+				temp, tokens, 1, false, on_answer, on_failure, ApiCommon.new_dedup_stats(), candidate_partial, group)
 		else
 			post_and_parse(model_name, system_prompt, full_text, tail_text,
-				temp, tokens, 1, false, on_answer, on_failure, dedup_stats, nil, nil, candidate_client(slot))
+				temp, tokens, 1, false, on_answer, on_failure, ApiCommon.new_dedup_stats(), nil, nil, candidate_client(slot))
 		end
 	end
 
@@ -2661,16 +2615,17 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 					-- outside it one prediction at multiplier 2 sent four requests, not two.
 					if attempt < 2 and attempt_index <= max_attempts then
 						attempt_index = attempt_index + 1
-						local retry_tokens = tokens + _RETRY_EXTRA_TOKENS
+						-- No budget given stays no budget: the retry adds room only to one.
+						local retry_tokens = tokens and tokens + _RETRY_EXTRA_TOKENS
 						local retry_temp   = math.min(1.30, (tonumber(temp) or ApiCommon.DEFAULT_TEMPERATURE) + _RETRY_TEMP_STEP)
-						Logger.debug(LOG, "[%s] Variant %d/%d quick retry: tokens=%d temp=%.2f",
-							model_name, variant_index, max_attempts, retry_tokens, retry_temp)
+						Logger.debug(LOG, "[%s] Variant %d/%d quick retry: tokens=%s temp=%.2f",
+							model_name, variant_index, max_attempts, tostring(retry_tokens), retry_temp)
 						request_variant(attempt + 1, retry_tokens, retry_temp)
 						return
 					end
 					do_next()
 				end,
-				dedup_stats,
+				ApiCommon.new_dedup_stats(),
 				variant_partial)
 		end
 

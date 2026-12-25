@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2394,
-		"total": 14290,
-		"app": 13650,
-		"reverse_dns": 226,
-		"lab": 414
+		"files": 2317,
+		"total": 13413,
+		"app": 12840,
+		"reverse_dns": 224,
+		"lab": 349
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -38,10 +38,6 @@
 		".github/workflows/accessibility.yml": {
 			"app": 2
 		},
-		".github/workflows/ci-linux.yml": {
-			"app": 215,
-			"reverse_dns": 2
-		},
 		".github/workflows/ci-macos.yml": {
 			"app": 73,
 			"reverse_dns": 1
@@ -62,7 +58,7 @@
 			"app": 2
 		},
 		".prettierignore": {
-			"app": 24
+			"app": 15
 		},
 		".signpath/artifact-configuration.xml": {
 			"app": 5
@@ -465,9 +461,6 @@
 		"apps/ergoptia/src/_shared/tests/corpus/native_presentations/original_captions.json": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/tap_hold_shared_file/linux_written.toml": {
-			"app": 1
-		},
 		"apps/ergoptia/src/_shared/tests/lua/core/log_export_contract.lua": {
 			"app": 1
 		},
@@ -593,9 +586,6 @@
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/gestures/engine/manager.lua": {
-			"lab": 1
-		},
 		"apps/ergoptia/src/linux/install/build_native_luv.sh": {
 			"app": 1
 		},
@@ -606,9 +596,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/install/config_home.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/install/desktop_entry.sh": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/install/layout_registry.sh": {
@@ -626,17 +613,8 @@
 		"apps/ergoptia/src/linux/install/standalone_launcher.sh": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/install/start_at_login.sh": {
-			"app": 5
-		},
-		"apps/ergoptia/src/linux/install/stop_sessions.sh": {
-			"app": 1
-		},
 		"apps/ergoptia/src/linux/install/xkb_helpers.sh": {
 			"app": 1
-		},
-		"apps/ergoptia/src/linux/keyboard/engine/layers/nav_layer_save.lua": {
-			"lab": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_installation/desktop_activation.py": {
 			"app": 1,
@@ -723,15 +701,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/platform/input/keyboard_hook.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/manager.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/script_chords.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/writer.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua": {
@@ -860,22 +829,7 @@
 		"apps/ergoptia/src/linux/tests/hardware/desktop/run_encryptor.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_keep_awake_logind.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_linux_dev_mode.sh": {
-			"app": 1
-		},
 		"apps/ergoptia/src/linux/tests/hardware/desktop/run_release_notes.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_take_note.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_update_restart_watcher.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_wpm_ordering.sh": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/tests/hardware/desktop/tray_panel.py": {
@@ -1328,56 +1282,8 @@
 		"apps/ergoptia/src/macos/diagnostics/ui/healthcheck/probes.lua": {
 			"app": 3
 		},
-		"apps/ergoptia/src/macos/gestures/engine/system_actions.lua": {
-			"app": 2
-		},
 		"apps/ergoptia/src/macos/init.lua": {
 			"app": 11
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/ke_paths.lua": {
-			"app": 5
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/ke_variables.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/lease_contract.lua": {
-			"app": 8
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/lease_controller.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/lease_helper.lua": {
-			"app": 7
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/artifact_fetch.lua": {
-			"app": 8
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/managed_rule_removal.lua": {
-			"app": 14
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/vhid_update.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/init.lua": {
-			"app": 10
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/layers/nav_layer_save.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/layers/script_chord_rules.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/config.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/defaults.lua": {
-			"app": 4
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/generator.lua": {
-			"app": 11
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/watchers.lua": {
-			"app": 2
 		},
 		"apps/ergoptia/src/macos/keyboard/ui/legacy_rules_cleanup.lua": {
 			"app": 2
@@ -1680,7 +1586,7 @@
 			"reverse_dns": 1
 		},
 		"apps/ergoptia/src/macos/onboarding/engine/accessibility_wait.lua": {
-			"app": 5
+			"app": 1
 		},
 		"apps/ergoptia/src/macos/onboarding/engine/former_identity_notice.lua": {
 			"app": 1
@@ -1723,18 +1629,6 @@
 			"app": 2
 		},
 		"apps/ergoptia/src/macos/settings/engine/paths.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/mouse_control.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/screen_capture_flow.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/text.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
@@ -2636,44 +2530,8 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/probes.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/gestures/adapters/window_cycle.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/actions.ahk": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/config.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/constants.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/init.ahk": {
-			"app": 3
-		},
-		"apps/ergoptia/src/windows/gestures/engine/system_actions.ahk": {
-			"app": 2
-		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/constants.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/nav_layer.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/nav_layer_save.ahk": {
-			"lab": 2
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/nav_layer_table.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/suppressive_inputhook_ownership.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/wrap_symbols_config.ahk": {
-			"app": 2
 		},
 		"apps/ergoptia/src/windows/layouts/engine/accented_shortcuts.ahk": {
 			"app": 1
@@ -2781,12 +2639,6 @@
 		"apps/ergoptia/src/windows/settings/engine/preferences/feature_state.ahk": {
 			"app": 2
 		},
-		"apps/ergoptia/src/windows/shortcuts/adapters/mouse_control.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/take_note.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.c": {
 			"app": 1
 		},
@@ -2807,9 +2659,6 @@
 		},
 		"apps/ergoptia/src/windows/shortcuts/native/script_assemblies/ergopti_winhttp_transport.cs": {
 			"app": 2
-		},
-		"apps/ergoptia/src/windows/tap_hold/engine/writer.ahk": {
-			"app": 1
 		},
 		"apps/ergoptia/src/windows/tests/e2e/run_e2e.ahk": {
 			"app": 2
@@ -3459,30 +3308,6 @@
 		"apps/lab/src/web/layout_try/try_page.js": {
 			"lab": 1
 		},
-		"apps/site/src/web/lib/components/A11ySettings.svelte": {
-			"app": 3,
-			"lab": 2
-		},
-		"apps/site/src/web/lib/components/ErgoptiPlus.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/lib/components/Ergoptia.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/lib/components/LegacyShell.svelte": {
-			"app": 1,
-			"lab": 1
-		},
-		"apps/site/src/web/lib/components/SubNav.svelte": {
-			"app": 1,
-			"lab": 1
-		},
-		"apps/site/src/web/lib/css/accessibility.css": {
-			"app": 1
-		},
-		"apps/site/src/web/lib/css/ergopti_name.css": {
-			"app": 1
-		},
 		"apps/site/src/web/lib/js/comparerLink.js": {
 			"app": 1
 		},
@@ -3492,25 +3317,15 @@
 		"apps/site/src/web/lib/js/frameTheme.js": {
 			"lab": 1
 		},
-		"apps/site/src/web/lib/js/getGitHubRelease.js": {
-			"app": 2
-		},
 		"apps/site/src/web/lib/js/getVersions.js": {
 			"app": 2
 		},
 		"apps/site/src/web/lib/js/siteNavigation.js": {
-			"app": 33,
-			"lab": 7
+			"app": 6,
+			"lab": 3
 		},
 		"apps/site/src/web/lib/js/tryLink.js": {
 			"app": 1
-		},
-		"apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonPlus.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/accessibilite/+page.svelte": {
-			"app": 11,
-			"lab": 7
 		},
 		"apps/site/src/web/routes/editeur/+page.svelte": {
 			"lab": 1
@@ -3542,157 +3357,29 @@
 		"apps/site/src/web/routes/ergopti-plus/presentation/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergopti/presentation/+page.svelte": {
-			"app": 3
-		},
-		"apps/site/src/web/routes/ergopti/presentation/alternance_mains.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/chiffres_acces_direct.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/ergopti_plus.svelte": {
-			"app": 7
-		},
-		"apps/site/src/web/routes/ergopti/presentation/espace_insecable_automatique.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/introduction_ergopti.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/minimisation_sfbs.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/placement_logique_touches.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/presentation/utilisation_une_main.svelte": {
-			"app": 6
-		},
 		"apps/site/src/web/routes/ergopti/utilisation/+page.svelte": {
 			"lab": 1
-		},
-		"apps/site/src/web/routes/ergoptia/+layout.svelte": {
-			"app": 10
-		},
-		"apps/site/src/web/routes/ergoptia/Compare.svelte": {
-			"app": 8
-		},
-		"apps/site/src/web/routes/ergoptia/DriverFrame.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte": {
-			"app": 5
-		},
-		"apps/site/src/web/routes/ergoptia/KeyboardPower.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/LangToggle.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/LiveWpm.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/MetricsSection.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergoptia/Personas.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/Platforms.svelte": {
-			"app": 7
-		},
-		"apps/site/src/web/routes/ergoptia/Steps.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/StickyCta.svelte": {
-			"app": 3
-		},
-		"apps/site/src/web/routes/ergoptia/Trackpad.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/WindowChrome.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/action-platforms.js": {
-			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/configuration/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergoptia/countup.js": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/ergoptia.css": {
-			"app": 4
-		},
 		"apps/site/src/web/routes/ergoptia/faq/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergoptia/fonctionnalites/+page.server.js": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/fonctionnalites/+page.svelte": {
-			"app": 4
+			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/hotstrings/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergoptia/i18n.svelte.js": {
-			"app": 3
-		},
 		"apps/site/src/web/routes/ergoptia/ia/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergoptia/installation/+page.server.js": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/installation/+page.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergoptia/locales/en.js": {
-			"app": 52,
-			"lab": 14
+			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/presentation/+page.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergoptia/reveal.js": {
 			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/site-data.server.js": {
-			"app": 6
-		},
-		"apps/site/src/web/routes/ergoptia/state.svelte.js": {
-			"app": 3
-		},
-		"apps/site/src/web/routes/ergoptia/tabs.js": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/lab/+layout.svelte": {
-			"lab": 6
-		},
-		"apps/site/src/web/routes/lab/+page.svelte": {
-			"app": 2,
-			"lab": 6
-		},
-		"apps/site/src/web/routes/lab/comparer/+page.svelte": {
-			"app": 2,
-			"lab": 5
-		},
-		"apps/site/src/web/routes/lab/essayer/+page.svelte": {
-			"app": 1,
-			"lab": 5
-		},
-		"apps/site/src/web/routes/lab/optimiser/+page.svelte": {
-			"app": 1,
-			"lab": 5
 		},
 		"apps/site/src/web/routes/studio/+page.svelte": {
 			"lab": 1
@@ -3709,17 +3396,17 @@
 		"apps/site/src/web/static/img/logo/studio.svg": {
 			"lab": 1
 		},
+		"apps/video/src/common/scripts/driver-facts.mjs": {
+			"app": 2
+		},
 		"apps/video/src/common/scripts/prepare.mjs": {
-			"app": 3
+			"app": 1
 		},
 		"apps/video/src/common/scripts/render-gifs.mjs": {
 			"app": 1
 		},
-		"apps/video/src/common/styles.ts": {
-			"app": 2
-		},
 		"package.json": {
-			"app": 5
+			"app": 3
 		},
 		"packages/analysis/analyzer/catalog/common/analysis_model.json": {
 			"app": 2
@@ -3774,6 +3461,33 @@
 		"packages/analysis/optimizer/src/web/style.css": {
 			"app": 1
 		},
+		"packages/features/actions/src/macos/adapters/apple_shortcuts_native.lua": {
+			"app": 1
+		},
+		"packages/features/actions/src/macos/adapters/mouse_control.lua": {
+			"app": 1
+		},
+		"packages/features/actions/src/macos/engine/shortcuts/screen_capture_flow.lua": {
+			"app": 1
+		},
+		"packages/features/actions/src/macos/engine/shortcuts/text.lua": {
+			"app": 1
+		},
+		"packages/features/actions/src/macos/engine/system_actions.lua": {
+			"app": 2
+		},
+		"packages/features/actions/src/windows/adapters/mouse_control.ahk": {
+			"app": 1
+		},
+		"packages/features/actions/src/windows/engine/actions.ahk": {
+			"lab": 1
+		},
+		"packages/features/actions/src/windows/engine/system_actions.ahk": {
+			"app": 2
+		},
+		"packages/features/actions/src/windows/engine/take_note.ahk": {
+			"app": 1
+		},
 		"packages/features/apps/src/macos/App Cloner.app/Contents/Info.plist": {
 			"app": 1,
 			"reverse_dns": 1
@@ -3795,6 +3509,21 @@
 		},
 		"packages/features/apps/src/windows/bundled_app_entry.ahk": {
 			"app": 1
+		},
+		"packages/features/gestures/src/linux/engine/manager.lua": {
+			"lab": 1
+		},
+		"packages/features/gestures/src/windows/adapters/window_cycle.ahk": {
+			"app": 1
+		},
+		"packages/features/gestures/src/windows/engine/config.ahk": {
+			"app": 1
+		},
+		"packages/features/gestures/src/windows/engine/constants.ahk": {
+			"app": 1
+		},
+		"packages/features/gestures/src/windows/engine/init.ahk": {
+			"app": 3
 		},
 		"packages/features/hotstrings-web/src/web/matcher.ts": {
 			"app": 1
@@ -3848,6 +3577,84 @@
 		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
 			"app": 1
 		},
+		"packages/features/keyboard/src/linux/engine/layers/nav_layer_save.lua": {
+			"lab": 1
+		},
+		"packages/features/keyboard/src/macos/adapters/karabiner/ke_paths.lua": {
+			"app": 5
+		},
+		"packages/features/keyboard/src/macos/adapters/karabiner/ke_variables.lua": {
+			"app": 2
+		},
+		"packages/features/keyboard/src/macos/adapters/karabiner/lease_contract.lua": {
+			"app": 8
+		},
+		"packages/features/keyboard/src/macos/adapters/karabiner/lease_controller.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/src/macos/adapters/karabiner/lease_helper.lua": {
+			"app": 7
+		},
+		"packages/features/keyboard/src/macos/adapters/runtime/artifact_fetch.lua": {
+			"app": 8
+		},
+		"packages/features/keyboard/src/macos/adapters/runtime/managed_rule_removal.lua": {
+			"app": 14
+		},
+		"packages/features/keyboard/src/macos/adapters/runtime/vhid_update.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/src/macos/engine/init.lua": {
+			"app": 10
+		},
+		"packages/features/keyboard/src/macos/engine/layers/nav_layer_save.lua": {
+			"lab": 1
+		},
+		"packages/features/keyboard/src/macos/engine/layers/script_chord_rules.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/src/macos/engine/runtime/config.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/src/macos/engine/runtime/defaults.lua": {
+			"app": 4
+		},
+		"packages/features/keyboard/src/macos/engine/runtime/generator.lua": {
+			"app": 11
+		},
+		"packages/features/keyboard/src/macos/engine/runtime/watchers.lua": {
+			"app": 2
+		},
+		"packages/features/keyboard/src/windows/engine/keys/constants.ahk": {
+			"app": 2
+		},
+		"packages/features/keyboard/src/windows/engine/layers/nav_layer.ahk": {
+			"app": 1
+		},
+		"packages/features/keyboard/src/windows/engine/layers/nav_layer_save.ahk": {
+			"lab": 2
+		},
+		"packages/features/keyboard/src/windows/engine/layers/nav_layer_table.ahk": {
+			"app": 1
+		},
+		"packages/features/keyboard/src/windows/engine/suppressive_inputhook_ownership.ahk": {
+			"app": 1
+		},
+		"packages/features/keyboard/src/windows/engine/wrap_symbols_config.ahk": {
+			"app": 2
+		},
+		"packages/features/shortcuts/src/linux/engine/manager.lua": {
+			"app": 1
+		},
+		"packages/features/shortcuts/src/linux/engine/script_chords.lua": {
+			"app": 1
+		},
+		"packages/features/tap-hold/src/linux/engine/writer.lua": {
+			"app": 1
+		},
+		"packages/features/tap-hold/tests/common/unit/tap_hold_shared_file/linux_written.toml": {
+			"app": 1
+		},
 		"packages/layout/editor/src/common/layer_editor/layer_model.js": {
 			"app": 1
 		},
@@ -3860,9 +3667,6 @@
 		"packages/layout/editor/src/common/layout_editor/source_io.js": {
 			"app": 1,
 			"lab": 1
-		},
-		"packages/layout/generator/src/common/utilities/rolls_mappings.py": {
-			"app": 5
 		},
 		"packages/layout/generator/src/linux/xkb_generation/generate_xkb_files.py": {
 			"app": 4
@@ -3887,9 +3691,6 @@
 		},
 		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_creation.py": {
 			"app": 8
-		},
-		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_plus_creation.py": {
-			"app": 2
 		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"app": 1
@@ -4358,7 +4159,7 @@
 			"app": 2
 		},
 		"tools/build/generators.cjs": {
-			"app": 12
+			"app": 7
 		},
 		"tools/build/homebrew-cask.cjs": {
 			"app": 5
@@ -4489,12 +4290,6 @@
 		"tools/ci/run-windows-key-combination-cohorts.cjs": {
 			"app": 11
 		},
-		"tools/ci/run-windows-updater-original-diagnostic-cohort.cjs": {
-			"app": 1
-		},
-		"tools/ci/seal-windows-updater-original-source.cjs": {
-			"app": 20
-		},
 		"tools/ci/shipped-av-surface.cjs": {
 			"app": 7
 		},
@@ -4502,7 +4297,7 @@
 			"app": 5
 		},
 		"tools/ci/site-artifact.cjs": {
-			"app": 5
+			"app": 2
 		},
 		"tools/ci/windows-exe-av-sites.json": {
 			"app": 2
@@ -4522,20 +4317,8 @@
 		"tools/ci/windows-test-replay.cjs": {
 			"app": 1
 		},
-		"tools/ci/windows-updater-original-diagnostic-cohort-inputs.json": {
-			"app": 20
-		},
-		"tools/ci/windows-updater-original-label-oracle.json": {
-			"app": 2
-		},
-		"tools/ci/windows-updater-original-source.cjs": {
-			"app": 2
-		},
-		"tools/ci/windows-updater-sdk-auth.cjs": {
-			"app": 1
-		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
-			"app": 4
+			"app": 3
 		},
 		"tools/codegen/codegen-app-dirs.cjs": {
 			"app": 2
@@ -4556,7 +4339,7 @@
 			"app": 3
 		},
 		"tools/codegen/codegen-feature-inventory.cjs": {
-			"app": 10
+			"app": 5
 		},
 		"tools/codegen/codegen-file-system-ports.cjs": {
 			"app": 1
@@ -4700,9 +4483,6 @@
 		"tools/dev/install-macos-dev-prerelease.sh": {
 			"app": 5
 		},
-		"tools/dev/linux-field-diagnostics.sh": {
-			"app": 1
-		},
 		"tools/dev/linux-field-run.sh": {
 			"app": 6
 		},
@@ -4718,11 +4498,8 @@
 		"tools/dev/remove_ahk_personal_configuration.js": {
 			"app": 1
 		},
-		"tools/dev/run-linux-dev.sh": {
-			"app": 6
-		},
 		"tools/dev/run-macos-dev-app.sh": {
-			"app": 13
+			"app": 11
 		},
 		"tools/dev/run-windows-dev.ps1": {
 			"app": 7
@@ -5150,9 +4927,6 @@
 		"tools/lib/shell-identifiers.cjs": {
 			"app": 1
 		},
-		"tools/lint/audit-file-headers.cjs": {
-			"app": 4
-		},
 		"tools/lint/audit-gui-titles.cjs": {
 			"app": 5,
 			"lab": 1
@@ -5176,7 +4950,7 @@
 			"app": 1
 		},
 		"tools/lint/log-vocabulary-free-form-baseline.json": {
-			"app": 13
+			"app": 10
 		},
 		"tools/locale/translate_radio_labels.ps1": {
 			"app": 19
@@ -5191,10 +4965,10 @@
 			"app": 2
 		},
 		"tools/maintainer/windows-live-checks-list.cjs": {
-			"app": 15
+			"app": 4
 		},
 		"tools/maintainer/windows-live-checks.cjs": {
-			"app": 10
+			"app": 2
 		},
 		"tools/test/ahk-parallel.cjs": {
 			"app": 1
@@ -5246,16 +5020,15 @@
 			"app": 1
 		},
 		"tools/test/browser/site-accessibility.playwright.cjs": {
-			"app": 6,
+			"app": 3,
 			"lab": 2
 		},
 		"tools/test/browser/site-artifact-smoke.playwright.cjs": {
-			"app": 4,
+			"app": 3,
 			"lab": 1
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
-			"app": 62,
-			"lab": 4
+			"app": 42
 		},
 		"tools/test/browser/studio-controls.cjs": {
 			"app": 4
@@ -5291,7 +5064,7 @@
 			"lab": 1
 		},
 		"tools/test/features/shared-ui/suite.json": {
-			"app": 8,
+			"app": 4,
 			"lab": 2
 		},
 		"tools/test/fixtures/badge-root-predecessor/macos_menu_ui_init.lua.txt": {
@@ -5397,9 +5170,6 @@
 			"app": 1
 		},
 		"tools/test/lib/i18n-key-sites.cjs": {
-			"app": 1
-		},
-		"tools/test/lib/locale-set.cjs": {
 			"app": 1
 		},
 		"tools/test/lib/script-assembly.cjs": {
@@ -5621,8 +5391,7 @@
 			"app": 1
 		},
 		"tools/test/screen-reader/baseline.json": {
-			"app": 68,
-			"lab": 4
+			"app": 21
 		},
 		"tools/test/screen-reader/phrases.cjs": {
 			"app": 1
@@ -5637,8 +5406,7 @@
 			"app": 1
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"app": 118,
-			"lab": 1
+			"app": 7
 		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
 			"app": 1
@@ -5679,9 +5447,6 @@
 		},
 		"tools/test/support/windows-startup-log-runtime.cjs": {
 			"app": 1
-		},
-		"tools/test/test-action-catalogue-codegen.cjs": {
-			"app": 3
 		},
 		"tools/test/test-action-catalogue-shared-projection.cjs": {
 			"app": 1
@@ -5976,9 +5741,6 @@
 		"tools/test/test-encryptor-shared-vectors.cjs": {
 			"app": 1
 		},
-		"tools/test/test-ergopti-plus-languages.cjs": {
-			"app": 10
-		},
 		"tools/test/test-ergopti-shortcut-letters.cjs": {
 			"app": 3
 		},
@@ -6222,7 +5984,7 @@
 			"lab": 4
 		},
 		"tools/test/test-layout-optimizer-page.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/test-layout-source-compiler.cjs": {
 			"app": 4
@@ -6252,7 +6014,7 @@
 			"app": 5
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
-			"app": 20
+			"app": 16
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
 			"app": 3
@@ -6291,7 +6053,7 @@
 			"app": 9
 		},
 		"tools/test/test-linux-feature-parity.cjs": {
-			"app": 21
+			"app": 10
 		},
 		"tools/test/test-linux-field-report-contract.cjs": {
 			"app": 11
@@ -6452,10 +6214,10 @@
 			"app": 5
 		},
 		"tools/test/test-locale-names-single-source.cjs": {
-			"app": 4
+			"app": 1
 		},
 		"tools/test/test-locale-order-single-source.cjs": {
-			"app": 6
+			"app": 4
 		},
 		"tools/test/test-locale-resolution-single-source.cjs": {
 			"app": 6
@@ -6888,7 +6650,7 @@
 			"app": 1
 		},
 		"tools/test/test-release-notes-assets-are-uploaded.cjs": {
-			"app": 6
+			"app": 5
 		},
 		"tools/test/test-release-packaging-workflow.cjs": {
 			"app": 62
@@ -6972,20 +6734,17 @@
 			"app": 1
 		},
 		"tools/test/test-showcase-action-platforms.cjs": {
-			"app": 5
+			"app": 1
 		},
 		"tools/test/test-site-accessibility-ratchet.cjs": {
 			"app": 7
 		},
 		"tools/test/test-site-former-routes.cjs": {
-			"app": 9,
+			"app": 6,
 			"lab": 1
 		},
-		"tools/test/test-site-github-release.cjs": {
-			"app": 4
-		},
 		"tools/test/test-site-languages.cjs": {
-			"app": 6,
+			"app": 3,
 			"lab": 1
 		},
 		"tools/test/test-slot-roles-single-source.cjs": {
@@ -7086,7 +6845,6 @@
 			"lab": 1
 		},
 		"tools/test/test-studio-try.cjs": {
-			"app": 1,
 			"lab": 1
 		},
 		"tools/test/test-swift-xctest-evidence.cjs": {
@@ -7301,9 +7059,6 @@
 		},
 		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"app": 1
-		},
-		"tools/test/test-windows-updater-original-source.cjs": {
-			"app": 4
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {
 			"app": 1

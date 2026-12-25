@@ -12,7 +12,8 @@ shown.
 	import { page } from '$app/state';
 	import CommunityIcons from '#lib/components/site/CommunityIcons.svelte';
 	import CommunityLinks from '#lib/components/site/CommunityLinks.svelte';
-	import { otherLanguages, pageTranslator } from '#lib/i18n/page.js';
+	import LanguageChoice from '#lib/components/site/LanguageChoice.svelte';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { HEADER, ROUTES, isAt, isUnder } from '#lib/navigation.js';
 
 	const { t, link } = pageTranslator();
@@ -26,10 +27,7 @@ shown.
 			<img src={asset('img/logo/logo_simple.svg')} alt="" width="24" height="24" />
 			{t('site.name')}
 		</a>
-		{#each otherLanguages() as { language, href } (language)}
-			<a class="language" {href} hreflang={language} lang={language}>{t(`languages.${language}`)}</a
-			>
-		{/each}
+		<LanguageChoice />
 		<button
 			class="settings-button"
 			type="button"
@@ -50,6 +48,18 @@ shown.
 			{t('site.menu')}
 		</button>
 		<nav id="site-menu" class="menu" popover aria-label={t('nav.label')}>
+			<button class="menu-close" type="button" popovertarget="site-menu" popovertargetaction="hide">
+				{t('site.close_menu')}
+				<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+					<path
+						d="m6 6 12 12M18 6 6 18"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+					/>
+				</svg>
+			</button>
 			<ul>
 				{#each HEADER as name (name)}
 					<li>

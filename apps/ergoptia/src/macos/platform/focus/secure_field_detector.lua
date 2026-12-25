@@ -70,7 +70,6 @@ local _cached_secure = true
 --- @return number|nil pid
 local function resolve_pid(application_or_pid)
 	if type(application_or_pid) == "number" then return application_or_pid end
-	if application_or_pid == nil then return nil end
 	local ok, pid = pcall(function() return application_or_pid:pid() end)
 	if not ok or type(pid) ~= "number" then return nil end
 	return pid
@@ -128,8 +127,7 @@ function M.isElementSecure(element, observe)
 	local subrole_read = ok_sub and (type(subrole) == "string" or (subrole == nil and subrole_error == nil))
 	if observe then
 		local confirmed_secure = (role_read and role == SECURE_ROLE) or (subrole_read and subrole == SECURE_ROLE)
-		observe(confirmed_secure or (role_read and subrole_read and type(role) == "string" and role ~= ""
-			and (subrole == nil or type(subrole) == "string")))
+		observe(confirmed_secure or (role_read and subrole_read))
 	end
 	if (role_read and role == SECURE_ROLE) or (subrole_read and subrole == SECURE_ROLE) then
 		return true
@@ -293,7 +291,6 @@ function M.refresh(observe)
 	if not ok then
 		Logger.debug(LOG, "refresh(): axuielement unavailable — %s", tostring(err))
 		fail_closed()
-		complete = false
 	end
 	-- Optional evidence follows the exact existing reads and cache assignment.
 	-- The default path has no observer and retains its nil/void return contract.
@@ -315,8 +312,7 @@ end
 --- @param appId string|nil The application name to check.
 --- @return boolean True when appId is a macOS name of the shared list.
 function M.isSecureApp(appId)
-	if appId == nil or appId == "" then return false end
-	return SecureApps.is_secure_app("macos", tostring(appId))
+	return SecureApps.is_secure_app("macos", appId)
 end
 
 return M

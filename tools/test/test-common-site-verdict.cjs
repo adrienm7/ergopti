@@ -51,6 +51,7 @@ const skippedPlan = create({
 const ranPlan = create(base);
 const FULL_SCOPE = { mode: 'full', lots: {} };
 const needs = (result) => ({
+	'shared-validation': { result: 'success' },
 	'common-integration': { result: 'success' },
 	...Object.fromEntries(SITE_CHAIN_JOBS.map((job) => [job, { result }]))
 });
@@ -77,7 +78,8 @@ for (const [record, environment] of [
 	[skippedPlan, env('false', { ...needs('skipped'), 'common-e2e': { result: 'cancelled' } })],
 	// The workflow input disagrees with the persisted plan.
 	[skippedPlan, env('true', needs('skipped'))],
-	// A red Integration stage, a plan of another run or source.
+	// A red Unit or Integration stage, a plan of another run or source.
+	[ranPlan, env('true', { ...needs('success'), 'shared-validation': { result: 'failure' } })],
 	[skippedPlan, env('false', { ...needs('skipped'), 'common-integration': { result: 'failure' } })],
 	[skippedPlan, { ...env('false', needs('skipped')), GITHUB_RUN_ID: '43' }],
 	[skippedPlan, { ...env('false', needs('skipped')), GITHUB_SHA: 'c'.repeat(40) }],
@@ -90,7 +92,7 @@ for (const [record, environment] of [
 		}
 	],
 	// A missing site job.
-	[ranPlan, env('true', { 'common-integration': { result: 'success' } })]
+	[ranPlan, env('true', { ...needs('success'), 'common-build': undefined })]
 ]) {
 	assert.throws(() => verdict(record, environment));
 	checks++;

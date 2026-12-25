@@ -23,7 +23,8 @@
  * 4. Fail fast: undoing with nothing to undo, a step without a name, an edit
  *    recorded while a step is being taken back, or a page that does not take
  *    back the state it was given throws instead of leaving the history and
- *    the page apart.
+ *    the page apart. A step whose effect throws has not happened: the
+ *    history stays where it was.
  * 5. Two shapes: create() holds values the page already keeps immutable (the
  *    editor's documents); track() captures a page's settings as JSON, records
  *    a step when they changed and puts a captured state back on undo.
@@ -127,6 +128,16 @@ var ERGOPTI_EDIT_HISTORY = (function () {
 			if (busy) throw new Error(`edit history: ${what} while a step is being taken back`);
 		}
 
+		/** Runs a step's side effect; the caller moves the cursor once it is done. */
+		function run(step, direction) {
+			busy = true;
+			try {
+				if (step.effect) step.effect[direction]();
+			} finally {
+				busy = false;
+			}
+		}
+
 		const canUndo = () => cursor > 0;
 		const canRedo = () => cursor < steps.length - 1;
 
@@ -179,30 +190,18 @@ var ERGOPTI_EDIT_HISTORY = (function () {
 			undo() {
 				idle('undo was asked');
 				if (!canUndo()) throw new Error('edit history: nothing to undo');
-				const step = steps[cursor];
+				run(steps[cursor], 'undo');
 				cursor -= 1;
-				busy = true;
-				try {
-					if (step.effect) step.effect.undo();
-				} finally {
-					busy = false;
-				}
 				check();
 				return steps[cursor].state;
 			},
 			redo() {
 				idle('redo was asked');
 				if (!canRedo()) throw new Error('edit history: nothing to redo');
+				run(steps[cursor + 1], 'redo');
 				cursor += 1;
-				const step = steps[cursor];
-				busy = true;
-				try {
-					if (step.effect) step.effect.redo();
-				} finally {
-					busy = false;
-				}
 				check();
-				return step.state;
+				return steps[cursor].state;
 			}
 		};
 	}
@@ -244,6 +243,11 @@ var ERGOPTI_EDIT_HISTORY = (function () {
 			applying = true;
 			try {
 				page.apply(JSON.parse(target));
+			} catch (error) {
+				// The page did not take the step: the history goes back with it.
+				if (direction === 'undo') history.redo();
+				else history.undo();
+				throw error;
 			} finally {
 				applying = false;
 			}

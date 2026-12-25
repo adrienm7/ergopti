@@ -257,7 +257,7 @@ class DiagnosticCollectionWindows {
 					&& Ack.Get("session_id", "") == this.Id && (Ack.Get("archive_committed", false) is Integer)
 					&& Ack.Get("archive_committed", false) == true
 					&& (Ack.Get("bytes", 0) is Integer) && Ack.Get("bytes", 0) > 0
-					&& Ack.Get("bytes", 0) <= this.Contract["max_archive_bytes"] && RegExMatch(Ack.Get("sha256", ""), "^[0-9a-f]{64}$")
+					&& Ack.Get("bytes", 0) <= this.Contract["max_archive_bytes"] && RegExMatch(Ack.Get("sha256", ""), "D)^[0-9a-f]{64}$")
 					&& FileExist(this.Archive) && FileGetSize(this.Archive) == Ack["bytes"]
 				if Committed
 					Committed := CryptoSha256Bytes(FSReadBytesStrict(this.Archive)) == Ack["sha256"]
@@ -267,6 +267,8 @@ class DiagnosticCollectionWindows {
 				LoggerWarn("DiagnosticsCollection", "Diagnostic archive acknowledgement was refused.")
 			}
 		}
+		; && hands back its last operand, "" for an archive that is not there.
+		Committed := Committed ? true : false
 		this.Result["phase"] := ExitCode == 0 && Committed && !this.ProgressFault ? "completed" : "failed"
 		this.Result["archive_created"] := Committed
 		this.Result["owner_pending"] := false

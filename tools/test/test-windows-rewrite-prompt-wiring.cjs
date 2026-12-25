@@ -251,7 +251,7 @@ check(impl !== '', 'parser.ahk must define _LLM_Parser_ProcessPredictionImpl');
 for (const [needle, why] of [
 	['is_rewrite := InStr(block, "REWRITE:", true) > 0', 'detects a rewrite from the normalised tag'],
 	[
-		'while (!is_rewrite and ops.Length > 0 and ops[1]["type"] = "del")',
+		'ops.InsertAt(1, Map("type", "del", "t1", kept_tokens.Pop()))',
 		"keeps a rewrite's leading deletions"
 	],
 	['if (first_change_idx = -1 and is_rewrite)', 'offers nothing for an unchanged rewrite'],

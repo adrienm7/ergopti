@@ -678,6 +678,20 @@
 			"count": 1,
 			"kind": "dl-group",
 			"reason": "Groups each measure's dt and dd inside the statistics list, as HTML allows a div to group a dl's name and value."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/markup.js",
+			"element": "div.page-top-row",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The row of the title, the tabs, the search and the filters: a box of its own because Orca joins the children of a flex landmark into one line and its next-landmark command then never leaves the tabs. Layout only, no element means a row of a header."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
+			"element": "div.page-top-row",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The row of the title, the tabs, the search and the filters: a box of its own because Orca joins the children of a flex landmark into one line and its next-landmark command then never leaves the tabs. Layout only, no element means a row of a header."
 		}
 	],
 	"svelteIgnores": []

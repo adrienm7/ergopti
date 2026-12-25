@@ -24,6 +24,7 @@
 
 local M = {}
 
+local FileHead = require("core.fs.engine.file_head")
 local Logger = require("core.logger.engine.logger")
 local Paths = require("core.fs.engine.paths")
 local TomlCodec = require("core.text.engine.toml.codec")
@@ -118,7 +119,7 @@ end
 --- The validated migration registry, read once.
 --- @return table See migrate.parse_registry.
 function M.registry()
-	if _registry == nil then _registry = Migrate.load_registry(Paths.shared("tap_hold/data/migrations.toml")) end
+	if _registry == nil then _registry = Migrate.load_registry(Paths.shared("tap_hold/data/migrations.toml"), FileHead.read) end
 	return _registry
 end
 

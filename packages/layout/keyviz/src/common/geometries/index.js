@@ -44,7 +44,10 @@ import {
 	TYPEMATRIX_2030
 } from './ergonomic.js';
 
-/** Every shipped geometry, by id. */
+/**
+ * Every shipped geometry, by id.
+ * @type {Readonly<Record<string, Readonly<import('../geometry.js').Geometry>>>}
+ */
 export const GEOMETRIES = Object.freeze(
 	Object.fromEntries(
 		[
@@ -89,9 +92,11 @@ const PLATFORM_GEOMETRIES = Object.freeze({
  * @throws {Error} On an unknown platform or form.
  */
 export function platformGeometry(platform, form = 'iso') {
-	const id = Object.prototype.hasOwnProperty.call(PLATFORM_GEOMETRIES, platform)
-		? PLATFORM_GEOMETRIES[platform][form]
-		: undefined;
+	// Own keys only, at both levels: « toString » is a member of every object.
+	const own = (object, key) =>
+		Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined;
+	const forms = own(PLATFORM_GEOMETRIES, platform);
+	const id = forms && own(forms, form);
 	if (!id) throw new Error(`keyviz: no default geometry for « ${platform} », « ${form} »`);
 	return id;
 }
@@ -126,7 +131,7 @@ export function hasFunctionRow(id) {
  * @param {string} id - A GEOMETRIES id.
  * @param {{functionRow?: boolean}} [options] - functionRow: with its Esc and F row
  *   above the number row.
- * @returns {object} The geometry.
+ * @returns {Readonly<import('../geometry.js').Geometry>} The geometry.
  * @throws {Error} On an unknown id, or a function row this board has none of.
  */
 export function getGeometry(id, { functionRow = false } = {}) {

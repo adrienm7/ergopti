@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tooltip Layout Engine
  * DESCRIPTION:
- * Pure position-resolution and geometry engine for the Ergopti+ tooltip.
+ * Pure position-resolution and geometry engine for the Ergoptia tooltip.
  * Accepts a platform-supplied anchor descriptor and a canvas size, then returns
  * the final (x, y) position clamped to the visible screen area.
  *

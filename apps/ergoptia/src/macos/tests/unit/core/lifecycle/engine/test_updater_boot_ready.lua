@@ -77,7 +77,7 @@ helpers.describe("updater boot ready (release-successor-boot-ready)", function()
 					return os.rename(from, to)
 				end,
 			}
-			helpers.assert_eq(Ready.report("waiting for Accessibility", deps), true)
+			helpers.assert_eq(Ready.report("boot complete", deps), true)
 			helpers.assert_eq(#renames, 1)
 			helpers.assert_eq(renames[1][1], dir .. "/ready.tmp")
 		end)
@@ -112,8 +112,8 @@ helpers.describe("updater boot ready (release-successor-boot-ready)", function()
 		helpers.assert_true(complete_at ~= nil and unit:find(
 			'require("updater.engine.boot_ready").report("boot complete")', complete_at, true) ~= nil,
 			"boot complete reports ready")
-		helpers.assert_true(unit:find('report("waiting for Accessibility")', 1, true) ~= nil,
-			"a new signature's Accessibility wait is a healthy start")
+		helpers.assert_nil(unit:find('report("waiting', 1, true),
+			"a missing Accessibility grant no longer stops the boot, so it reports at its end")
 		helpers.assert_true(unit:find('report("onboarding")', 1, true) ~= nil, "onboarding is a healthy start")
 	end)
 

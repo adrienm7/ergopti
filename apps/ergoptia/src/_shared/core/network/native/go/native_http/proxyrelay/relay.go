@@ -9,10 +9,13 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -32,13 +35,12 @@ type Server struct {
 	closed   bool
 }
 
-// NewToken draws the per-run client token.
-func NewToken() (string, error) {
+// NewToken draws the per-run client token. The system's random source never
+// reports a failure: it ends the program rather than give a weak token.
+func NewToken() string {
 	raw := make([]byte, TokenBytes)
-	if _, err := rand.Read(raw); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(raw), nil
+	rand.Read(raw)
+	return hex.EncodeToString(raw)
 }
 
 // Listen binds 127.0.0.1 on a random port; the relay never binds another
@@ -110,19 +112,17 @@ func writeStatus(conn net.Conn, status int, extra string) {
 // authorized checks the client's Basic credentials against the run token in
 // constant time.
 func (s *Server) authorized(request *http.Request) bool {
-	const prefix = "Basic "
-	value := request.Header.Get("Proxy-Authorization")
-	if len(value) <= len(prefix) || value[:len(prefix)] != prefix {
-		return false
-	}
-	decoded, err := base64.StdEncoding.DecodeString(value[len(prefix):])
-	if err != nil {
+	encoded, basic := strings.CutPrefix(request.Header.Get("Proxy-Authorization"), "Basic ")
+	decoded, err := base64.StdEncoding.DecodeString(encoded)
+	if !basic || err != nil {
 		return false
 	}
 	expected := []byte(RelayUser + ":" + s.Token)
 	return subtle.ConstantTimeCompare(decoded, expected) == 1
 }
 
+// handle serves one client. Each refusal is logged before it is answered, so
+// whoever reads the answer finds its event already there.
 func (s *Server) handle(conn net.Conn) {
 	defer conn.Close()
 	if !loopbackPeer(conn.RemoteAddr()) {
@@ -138,16 +138,18 @@ func (s *Server) handle(conn net.Conn) {
 		return
 	}
 	if !s.authorized(request) {
-		writeStatus(conn, http.StatusProxyAuthRequired, "Proxy-Authenticate: Basic realm=\"ergopti-relay\"\r\n")
 		s.Log("relay_client_refused", "")
+		writeStatus(conn, http.StatusProxyAuthRequired, "Proxy-Authenticate: Basic realm=\"ergopti-relay\"\r\n")
 		return
 	}
 	if request.Method != http.MethodConnect {
-		writeStatus(conn, http.StatusMethodNotAllowed, "")
 		s.Log("relay_method_refused", "")
+		writeStatus(conn, http.StatusMethodNotAllowed, "")
 		return
 	}
 	tunnel, err := OpenTunnel(context.Background(), s.Upstream, request.Host, s.Auth, s.Timings)
+	// The upstream may have used up the first deadline; the answer needs its own.
+	conn.SetDeadline(time.Now().Add(s.Timings.Handshake))
 	if err != nil {
 		reason := ReasonOf(err)
 		status := http.StatusBadGateway
@@ -156,52 +158,67 @@ func (s *Server) handle(conn net.Conn) {
 		}
 		// The reason is a closed enum value: it names the refusal to the
 		// client and carries no secret.
-		writeStatus(conn, status, "X-Ergopti-Relay-Refusal: "+reason+"\r\n")
 		s.Log("relay_tunnel_refused", reason)
+		writeStatus(conn, status, "X-Ergopti-Relay-Refusal: "+reason+"\r\n")
 		return
 	}
 	if tunnel.Conn == nil {
-		writeStatus(conn, tunnel.Status, "")
 		s.Log("relay_tunnel_status", strconv.Itoa(tunnel.Status))
+		writeStatus(conn, tunnel.Status, "")
 		return
 	}
 	defer tunnel.Conn.Close()
-	if _, err := io.WriteString(conn, "HTTP/1.1 200 Connection established\r\n\r\n"); err != nil {
-		return
-	}
-	conn.SetDeadline(time.Time{})
-	limiter.remaining = int(^uint(0) >> 1)
+	// A client that already left ends both copies below, which set their own deadlines.
+	io.WriteString(conn, "HTTP/1.1 200 Connection established\r\n\r\n")
+	limiter.remaining = math.MaxInt
 	splice(conn, reader, tunnel.Conn, tunnel.Reader, s.Timings.Idle)
 }
 
-// copyIdle renews its deadlines on each read and write, so a tunnel leg closes
-// only after Idle without a byte.
-func copyIdle(destination net.Conn, source io.Reader, sourceConn net.Conn, idle time.Duration) {
+// idleClock is one tunnel's idle deadline: a byte in either direction renews it.
+type idleClock struct {
+	started time.Time
+	idle    time.Duration
+	// last is the time of the newest byte, counted from started.
+	last atomic.Int64
+}
+
+func (c *idleClock) touch() { c.last.Store(int64(time.Since(c.started))) }
+
+func (c *idleClock) deadline() time.Time {
+	return c.started.Add(time.Duration(c.last.Load()) + c.idle)
+}
+
+// copyIdle copies one direction until it ends or the whole tunnel is idle: a
+// direction with nothing to say stays open while the other one moves bytes.
+func copyIdle(destination net.Conn, source io.Reader, sourceConn net.Conn, clock *idleClock) {
 	buffer := make([]byte, 32*1024)
 	for {
-		sourceConn.SetReadDeadline(time.Now().Add(idle))
+		deadline := clock.deadline()
+		sourceConn.SetReadDeadline(deadline)
 		n, err := source.Read(buffer)
 		if n > 0 {
-			destination.SetWriteDeadline(time.Now().Add(idle))
+			clock.touch()
+			destination.SetWriteDeadline(clock.deadline())
 			if _, writeErr := destination.Write(buffer[:n]); writeErr != nil {
 				return
 			}
 		}
-		if err != nil {
+		if err != nil && !(isTimeout(err) && clock.deadline().After(deadline)) {
 			return
 		}
 	}
 }
 
 func splice(client net.Conn, clientReader io.Reader, upstream net.Conn, upstreamReader io.Reader, idle time.Duration) {
+	clock := &idleClock{started: time.Now(), idle: idle}
 	done := make(chan struct{}, 2)
 	go func() {
-		copyIdle(upstream, clientReader, client, idle)
+		copyIdle(upstream, clientReader, client, clock)
 		closeWrite(upstream)
 		done <- struct{}{}
 	}()
 	go func() {
-		copyIdle(client, upstreamReader, upstream, idle)
+		copyIdle(client, upstreamReader, upstream, clock)
 		closeWrite(client)
 		done <- struct{}{}
 	}()

@@ -639,6 +639,7 @@ function M.start(ports)
 		end,
 		keycodes = function() return shared_json("layouts/data/mac_keycodes.json") end,
 		registry = function() return shared_json("layouts/data/keycodes/physical_keys.json", true) end,
+		shortcut_layouts = function() return shared_json("layouts/data/shortcut_layouts.json", false) end,
 		keyboard_type = Geometry.event_type,
 		physical_code = Geometry.physical_code,
 		-- The key the selected input source types a character with.

@@ -65,14 +65,14 @@ runs every action it offers.
 
 ## Generated outputs
 
-| Driver          | File                                                                             |
-| --------------- | -------------------------------------------------------------------------------- |
-| macOS and Linux | `_shared/shortcuts/engine/actions/catalogue_data.lua` (every entry names its OS) |
-| macOS           | `macos/_generated/action_catalogue.lua` (filters it, adds aliases)               |
-| Linux           | `linux/_generated/action_catalogue.lua` (filters it, adds slots)                 |
-| Windows         | `windows/_generated/action_catalogue.ahk`                                        |
+| Driver          | File                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| macOS and Linux | `packages/features/actions/_generated/common/catalogue_data.lua` (every entry names its OS) |
+| macOS           | `macos/_generated/action_catalogue.lua` (filters it, adds aliases)                          |
+| Linux           | `linux/_generated/action_catalogue.lua` (filters it, adds slots)                            |
+| Windows         | `windows/_generated/action_catalogue.ahk`                                                   |
 
-The two Lua drivers share one catalogue: `_shared/shortcuts/engine/actions/catalogue.lua`
+The two Lua drivers share one catalogue: `packages/features/actions/src/common/engine/actions/catalogue.lua`
 keeps the entries that name the driver when its `_generated` file loads, and
 `tools/test/test-action-catalogue-shared-projection.cjs` checks that each
 driver loads exactly the catalogue the generator's model of it holds.
@@ -103,10 +103,10 @@ for and explained by each driver's gesture module: macOS
 (`GestureValidateActionParameter`, `GestureActionParameterPrompt`). A new kind
 is added to all three and to `PARAMETER_KINDS` in the generator in one change;
 the `wrap_pair` rule is pinned by
-`_shared/tests/corpus/action_parameters/wrap_pair_vectors.json`, and the
+`packages/features/actions/tests/common/unit/parameters/wrap_pair_vectors.json`, and the
 `text`, `key` and `shortcut` rules (over `send_keys.json`, parsed by
 `_shared/platform/input` and `windows/settings/engine/send_input_parameter.ahk`) by
-`_shared/tests/corpus/action_parameters/send_input_vectors.json`.
+`packages/features/actions/tests/common/unit/parameters/send_input_vectors.json`.
 
 The shared action picker (`_shared/ui/action_picker/`) edits the `text`, `key`
 and `shortcut` kinds itself: a text field, a key capture and a shortcut
@@ -162,7 +162,7 @@ against the manifest, pinned by
 ## Picker sections
 
 After the catalogue, the shared action picker lists two sections of presets
-(`_shared/shortcuts/engine/actions/picker_sections.lua`, and its AutoHotkey
+(`packages/features/actions/src/common/engine/actions/picker_sections.lua`, and its AutoHotkey
 twin in `windows/shortcuts/ui/action_picker_webview.ahk`). A preset confirms
 its action with its value through the ordinary confirm, so each host validates
 and stores it like a value the page's own editor collected.
@@ -182,11 +182,11 @@ A section is listed only when the picker offers its action enabled.
 
 `run_command`, `open_path` and `run_apple_shortcut` carry the `command`,
 `path` and `apple_shortcut` kinds, decoded by
-`_shared/shortcuts/engine/actions/user_action_parameter.lua` and pinned by
-`_shared/tests/corpus/action_parameters/user_action_vectors.json`. They run in
+`packages/features/actions/src/common/engine/actions/user_action_parameter.lua` and pinned by
+`packages/features/actions/tests/common/unit/parameters/user_action_vectors.json`. They run in
 `gestures/engine/user_actions.lua` on macOS and Linux and in
 `gestures/engine/apple_shortcut_action.lua` on macOS. On Windows the first two
-run in `windows/shortcuts/engine/user_actions.ahk`, which owns the Windows path spelling
+run in `packages/features/actions/src/windows/engine/user_actions.ahk`, which owns the Windows path spelling
 (`windows_path_vectors` of the same corpus); `run_apple_shortcut` declares `hs`.
 
 - `run_command` runs `/bin/sh -c <command>`, never a login or interactive

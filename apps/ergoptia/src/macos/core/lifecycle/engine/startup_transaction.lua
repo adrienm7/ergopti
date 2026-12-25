@@ -16,6 +16,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local TableUtil = require("core.text.engine.table_util")
 
 local LOG = "core.lifecycle.engine.startup_transaction"
 
@@ -36,6 +37,14 @@ local function validate_steps(steps)
 	if type(steps) ~= "table" or #steps == 0 then
 		Logger.error(LOG, "Startup transaction requires at least one step.")
 		return false
+	end
+	-- ipairs stops at a hole: the steps after it would be neither judged nor
+	-- started, and the transaction would still answer that it committed.
+	for index = 1, TableUtil.count(steps) do
+		if steps[index] == nil then
+			Logger.error(LOG, "Startup steps must be a dense array.")
+			return false
+		end
 	end
 
 	local names = {}
@@ -58,29 +67,22 @@ local function validate_steps(steps)
 	return true
 end
 
---- Runs one cleanup callback and reports whether ownership was settled.
+--- Runs one cleanup callback and reports one that did not settle.
 --- @param step table Startup descriptor containing name and stop callback.
---- @return boolean settled True only on the exact cleanup commit value.
 local function settle_step(step)
 	local ok, result_or_err = xpcall(step.stop, debug.traceback)
 	if not ok or result_or_err ~= true then
 		Logger.error(LOG, "Startup rollback for '%s' did not settle: %s.",
 			step.name, tostring(result_or_err))
-		return false
 	end
-	return true
 end
 
 --- Rolls back the failing step, then every committed predecessor in reverse.
 --- @param failed_step table Descriptor whose start callback refused or raised.
 --- @param committed table[] Successfully started descriptors.
---- @return boolean settled True only when every cleanup committed.
 local function rollback(failed_step, committed)
-	local settled = settle_step(failed_step)
-	for index = #committed, 1, -1 do
-		if not settle_step(committed[index]) then settled = false end
-	end
-	return settled
+	settle_step(failed_step)
+	for index = #committed, 1, -1 do settle_step(committed[index]) end
 end
 
 

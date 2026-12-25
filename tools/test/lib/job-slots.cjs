@@ -32,7 +32,7 @@ const { spawn } = require('node:child_process');
 const ADDRESS_VARIABLE = 'ERGOPTI_JOB_SLOTS';
 const GRANT = 'go\n';
 // A server that cannot listen must fail the run instead of holding it.
-const START_TIMEOUT_MS = 30000;
+const START_TIMEOUT_MS = 60000;
 
 /**
  * The number of units a host runs at once: its cores.

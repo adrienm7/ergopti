@@ -138,4 +138,6 @@ return {
 	"tests.unit.layouts.ui.test_manager_bridge_ownership_edges",
 	"tests.unit.layouts.ui.test_manager_bridge_wiring",
 	"tests.unit.layouts.ui.test_tray_actions_edges",
+	"tests.unit.layouts.engine.composer.test_xkb_converter_quoted_name",
+	"tests.unit.layouts.adapters.test_group_worker_without_display",
 }

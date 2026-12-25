@@ -64,7 +64,8 @@ export interface Expansion {
 	consumedKey: boolean;
 	/**
 	 * What a Backspace undo gives back (see undo.ts): the trigger as typed,
-	 * without a final magic key, then the echoed terminator.
+	 * without a final magic key, then the echoed terminator. Over a shorter
+	 * hotstring's text, the letters as typed.
 	 */
 	restore: string;
 }

@@ -31,7 +31,7 @@ const { existsSync, readFileSync, readdirSync } = require('fs');
 const { fillCatalogue } = require('../lib/products.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { tapHoldKeyIncludes } = require('./lib/tap-hold-key-includes.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const { resolve, dirname } = require('path');
@@ -350,6 +350,7 @@ function checkChoiceProjection() {
 		for (const relativePath of [
 			'tools/build/build-menu-manifest.js',
 			'tools/lib/codegen-startup-tray.cjs',
+			repoPaths.rel('tools.lib', 'locale-set.cjs'),
 			'apps/ergoptia/src/_shared/menu/data/startup_tray.toml',
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(
@@ -8686,6 +8687,7 @@ console.log(
 		for (const rel of [
 			'tools/build/build-menu-manifest.js',
 			'tools/lib/codegen-startup-tray.cjs',
+			repoPaths.rel('tools.lib', 'locale-set.cjs'),
 			'apps/ergoptia/src/_shared/menu/data/startup_tray.toml',
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(

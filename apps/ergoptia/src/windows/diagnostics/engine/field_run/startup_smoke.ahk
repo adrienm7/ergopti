@@ -28,7 +28,7 @@ _StartupSmokeRuntimeIdentity() {
 ; @return {String} Path of the newly created process-bound JSON receipt.
 StartupSmokePublishReady(Directory, Nonce, LogsFlushed) {
 	global _DriverReady, _DriverMenuReady, _DriverBootPhase, BUNDLE_COMMIT
-	if !RegExMatch(Nonce, "^[0-9a-f]{32}$")
+	if !RegExMatch(Nonce, "D)^[0-9a-f]{32}$")
 		throw ValueError("Invalid startup smoke nonce.")
 	if !_DriverReady or !_DriverMenuReady or _DriverBootPhase != "ready" or !LogsFlushed
 		throw Error("Startup readiness is incomplete or its logs are not durable.")
@@ -55,7 +55,7 @@ StartupSmokePublishReady(Directory, Nonce, LogsFlushed) {
 StartupSmokePublishFullSave(Directory, Nonce) {
 	global CONFIG_SAVE_OK, BUNDLE_COMMIT
 	global _DriverReady, _DriverMenuReady, _DriverBootPhase
-	if !RegExMatch(Nonce, "^[0-9a-f]{32}$")
+	if !RegExMatch(Nonce, "D)^[0-9a-f]{32}$")
 		throw ValueError("Invalid startup smoke nonce.")
 	if !_DriverReady || !_DriverMenuReady || _DriverBootPhase != "ready"
 		throw Error("The startup full save requires complete driver readiness.")
@@ -104,7 +104,7 @@ StartupSmokePublishFullSave(Directory, Nonce) {
 ; private to this run; a missing observer remains bounded and fails visibly.
 ; @return {Boolean} True after the observer owns this process's terminal receipt.
 StartupSmokeAwaitObserver(Directory, Nonce, TimeoutMs := 10000, PollMs := 10) {
-	if !RegExMatch(Nonce, "^[0-9a-f]{32}$")
+	if !RegExMatch(Nonce, "D)^[0-9a-f]{32}$")
 		throw ValueError("Invalid startup smoke nonce.")
 	StartedAt := A_TickCount
 	AckPath := Directory . "\ack.txt"

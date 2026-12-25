@@ -41,7 +41,12 @@ function describe() {
 	const links = [...document.querySelectorAll('.top a, main a, .foot a, .settings a')];
 	return {
 		language: document.documentElement.lang,
-		other: document.querySelector('.language').href,
+		other: document.querySelector('.language a:not([aria-current])').href,
+		offered: [...document.querySelectorAll('.language a')].map((link) => [
+			link.textContent.trim(),
+			link.querySelector('img').naturalWidth > 0,
+			link.ariaCurrent
+		]),
 		alternates: [...document.querySelectorAll('link[rel=alternate][hreflang]')].map((link) => [
 			link.hreflang,
 			new URL(link.href).pathname
@@ -50,7 +55,7 @@ function describe() {
 		breakable: breakable(),
 		sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
 		links: links
-			.filter((link) => within(link) && !link.classList.contains('language'))
+			.filter((link) => within(link) && !link.closest('.language'))
 			// A file to download is no page: it has no language to say.
 			.filter((link) => !link.hasAttribute('download'))
 			.map((link) => [link.pathname, link.hreflang])
@@ -67,6 +72,14 @@ async function exercisePage(page, address, route, isTranslated) {
 	assert.equal(seen.language, 'fr', `${route} says it is in French`);
 	assert.equal(local(new URL(seen.other).pathname), neutral, `${route} leads to its English page`);
 	assert.deepEqual(
+		seen.offered,
+		[
+			['English', true, null],
+			['Français', true, 'true']
+		],
+		`${route} offers each language by its flag and its name`
+	);
+	assert.deepEqual(
 		seen.alternates,
 		[
 			['en', neutral],
@@ -79,7 +92,6 @@ async function exercisePage(page, address, route, isTranslated) {
 	assert.deepEqual(seen.breakable, [], `${route} keeps its double signs with their words`);
 	for (const [pathname, hreflang] of seen.links) {
 		const target = local(pathname);
-		if (target.startsWith('/lab')) continue;
 		if (target === FRENCH || target.startsWith(`${FRENCH}/`))
 			assert.equal(hreflang, '', `${route} -> ${target} is in the page's language`);
 		else {
@@ -102,7 +114,18 @@ async function exerciseLanguages(page, origin, basePath) {
 	for (const route of routes) await exercisePage(page, address, route, isTranslated);
 	await page.setViewportSize(WIDE);
 	const french = await exercisePage(page, address, FRENCH, isTranslated);
-	await page.locator('.language').click();
+	const list = page.locator('.language ul');
+	const button = page.locator('.language summary');
+	await button.click();
+	await list.waitFor({ state: 'visible' });
+	await page.keyboard.press('Escape');
+	await list.waitFor({ state: 'hidden' });
+	await button.click();
+	await list.waitFor({ state: 'visible' });
+	await page.mouse.click(1, WIDE.height - 1);
+	await list.waitFor({ state: 'hidden' });
+	await button.click();
+	await Promise.all([page.waitForURL(address + '/'), page.locator('.language a').first().click()]);
 	const english = await page.evaluate(describe);
 	assert.equal(english.language, 'en', 'The language link leads to the English page');
 	assert.equal(french.header, english.header, 'The French menu holds on the English one’s height');

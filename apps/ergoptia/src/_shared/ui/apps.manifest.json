@@ -35,6 +35,14 @@
 			"min_height": 320,
 			"vhost": "ergopti.hotstringpalette"
 		},
+		"home_row": {
+			"title_key": "home_row.title",
+			"width": 960,
+			"height": 860,
+			"min_width": 420,
+			"min_height": 360,
+			"vhost": "ergopti.homerow"
+		},
 		"keyboards_editor": {
 			"title_key": "keyboards_editor.title",
 			"width": 960,

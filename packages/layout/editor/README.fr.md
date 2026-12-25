@@ -2,11 +2,12 @@
 
 # @ergopti/editor
 
-<!-- translates: 89a4ac62696f -->
+<!-- translates: 8234efa81f95 -->
 
 Modifie une source de disposition Ergopti et la compile pour chaque cible (keylayout de macOS, KLC et
 DLL de Windows, XKB de Linux). Le paquet contient le modèle, l’outil qui compose une disposition couche
-par couche et l’éditeur de couches que le Lab assemble.
+par couche et l’éditeur de couches que le Lab assemble. Installé depuis npm, il modifie une disposition par le
+code, vérifie chaque changement et l’exporte pour macOS et Windows, sans page ni compilateur.
 
 ## Rôle
 
@@ -27,7 +28,7 @@ font donc ici, jamais dans le montage, que `npm run gen` et le hook pre-commit r
 
 ## API publique
 
-<!-- translates: 266efe7d958f -->
+<!-- translates: 49b62ff9b068 -->
 
 Chaque fichier est un script classique qui définit une seule variable globale. Le point d’entrée public est
 `src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), qui lit
@@ -36,6 +37,9 @@ générées de `_generated/`. Les scripts purs (sans DOM ni fetch) sont dans `sr
 d’un navigateur sont dans `src/web/` : `layout_editor/workspace.js` (IndexedDB),
 `layout_editor/unicode_names.js` et `layout_composer/target_export.js` (téléchargements). Leurs liens
 relatifs vers les utilitaires d’interface partagés de l’application se résolvent dans le montage.
+
+npm reçoit les scripts purs réunis en un seul module ES. Il exporte le modèle d’édition sous le nom `editor`,
+et la lecture et l’export des fichiers sous le nom `files`.
 
 ## Données
 

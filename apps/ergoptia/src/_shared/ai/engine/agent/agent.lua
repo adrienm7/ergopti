@@ -346,6 +346,8 @@ function M.validate_action(config, action, opts)
 		local start = M.parse_datetime(out.start)
 		if out["end"] == nil then
 			out["end"] = M.format_datetime(start + config.default_duration_minutes)
+			-- Past the last minute of year 9999 the default end is no local time
+			if M.parse_datetime(out["end"]) == nil then return nil, "end is not a local time" end
 		elseif M.parse_datetime(out["end"]) <= start then
 			return nil, "end is not after start"
 		end

@@ -18,8 +18,8 @@
 ;    _shared/tests/corpus/keystats/vault_vectors.json on these functions.
 ; 2. The device key never leaves DPAPI unprotected on disk and never enters
 ;    the synced folder: a copied folder opens only with the recovery code.
-; 3. Fail closed: a vault file that exists but does not open here leaves the
-;    keyring locked, and KL_Enc_Encrypt then refuses to store typed text.
+; 3. A vault file that exists but does not open here leaves the keyring locked, and
+;    KL_Enc_Encrypt then stores the rows in clear until it opens (vault_keeper.ahk).
 ; 4. vault.key is replaced whole and flushed (FSWriteReplaceOwned), and a write
 ;    counts only once it reads back. This device keeps its own copy of the last
 ;    file it opened in the local app folder and heals a lost file or line from
@@ -52,6 +52,8 @@ global KL_VAULT_Known := Map()
 global KL_VAULT_FilePath := ""
 global KL_VAULT_DeviceKeyPath := ""
 global KL_VAULT_CopyPath := ""
+; The file that names the vault whose recovery code was noted (vault_keeper.ahk).
+global KL_VAULT_NotedPath := ""
 
 
 
@@ -407,12 +409,13 @@ KL_Vault_SerializeFile(VaultFile) {
 ; @param LocalDir {String} This device's own folder, never the synced one: the
 ;   DPAPI blob of its key and its copy of the vault file.
 KL_Vault_Init(MetricsDir, LocalDir) {
-	global KL_VAULT_FilePath, KL_VAULT_DeviceKeyPath, KL_VAULT_CopyPath
+	global KL_VAULT_FilePath, KL_VAULT_DeviceKeyPath, KL_VAULT_CopyPath, KL_VAULT_NotedPath
 	if KL_VAULT_FilePath != ""
 		throw Error("KL_Vault_Init: the metrics vault is already initialized")
 	KL_VAULT_FilePath := RTrim(MetricsDir, "\/") . "\" . KL_VAULT_FILE_NAME
 	KL_VAULT_DeviceKeyPath := RTrim(LocalDir, "\/") . "\" . KL_VAULT_DEVICE_FILE_NAME
 	KL_VAULT_CopyPath := RTrim(LocalDir, "\/") . "\" . KL_VAULT_COPY_FILE_NAME
+	KL_VAULT_NotedPath := RTrim(LocalDir, "\/") . "\" . KL_VAULT_NOTED_FILE_NAME
 	LoggerInfo("Keystats", "Metrics vault: file {1}.", KL_VAULT_FilePath)
 }
 
@@ -572,8 +575,6 @@ _KL_Vault_Lock(Reason) {
 	global KL_VAULT_State, KL_VAULT_LockedReason, KL_VAULT_FolderKey, KL_VAULT_FolderId, KL_VAULT_Known
 	KL_VAULT_FolderKey := "", KL_VAULT_FolderId := "", KL_VAULT_Known := Map()
 	KL_VAULT_State := Reason == "absent" ? "absent" : "locked", KL_VAULT_LockedReason := Reason == "absent" ? "" : Reason
-	if KL_VAULT_State == "locked"
-		LoggerWarn("Keystats", "Metrics vault locked on this device ({1}); typed text is not stored.", Reason)
 	return KL_VAULT_State
 }
 
@@ -595,6 +596,22 @@ _KL_Vault_OpenLine(VaultFile, Wrapping, &Reason) {
 	return _KL_Vault_Open(Wrapping, VaultFile["devices"][Id], VaultFile["folder_id"], &Reason)
 }
 
+; The folder key another vault's file holds for this device, then its former ones.
+; @return {Array|String} [id, key] pairs, or "" with a reason.
+_KL_Vault_KeysOf(VaultFile, Wrapping, &Reason) {
+	Key := _KL_Vault_OpenLine(VaultFile, Wrapping, &Reason)
+	if !(Key is Buffer)
+		return ""
+	Keys := [[VaultFile["folder_id"], Key]]
+	for Id in VaultFile["former_order"] {
+		Former := _KL_Vault_Open(_KL_Vault_FormerKey(Key), VaultFile["former"][Id], Id, &Reason)
+		if !(Former is Buffer)
+			return ""
+		Keys.Push([Id, Former])
+	}
+	return Keys
+}
+
 ; Adds the former keys of this device's copy that a synced file lacks: the lines
 ; of the same vault as they are, and the key of another vault this device created
 ; or used before, sealed under the current one.
@@ -609,17 +626,11 @@ _KL_Vault_KeepFormer(VaultFile, Key, Copy, Wrapping, &Changed, &Reason) {
 		for Id in Copy["former_order"]
 			Carried.Push([Id, Copy["former"][Id]])
 	} else {
-		Other := _KL_Vault_OpenLine(Copy, Wrapping, &Reason)
-		if !(Other is Buffer)
+		Keys := _KL_Vault_KeysOf(Copy, Wrapping, &Reason)
+		if !(Keys is Array)
 			return false
-		SealKey := _KL_Vault_FormerKey(Key)
-		Carried.Push([Copy["folder_id"], _KL_Vault_Seal(SealKey, Other)])
-		for Id in Copy["former_order"] {
-			Former := _KL_Vault_Open(_KL_Vault_FormerKey(Other), Copy["former"][Id], Id, &Reason)
-			if !(Former is Buffer)
-				return false
-			Carried.Push([Id, _KL_Vault_Seal(SealKey, Former)])
-		}
+		for Entry in Keys
+			Carried.Push([Entry[1], _KL_Vault_Seal(_KL_Vault_FormerKey(Key), Entry[2])])
 	}
 	for Entry in Carried {
 		if Entry[1] == VaultFile["folder_id"] || VaultFile["former"].Has(Entry[1])
@@ -656,8 +667,15 @@ KL_Vault_Load(ReadOnly := false) {
 			Healed := true
 		}
 	}
-	if !(Key is Buffer)
-		return _KL_Vault_Lock(Reason)
+	if !(Key is Buffer) {
+		_KL_Vault_Lock(Reason)
+		; Another vault took this one's place in the synced folder: the rows this
+		; device sealed before stay readable here until the code is entered.
+		if Copy is Map
+			for Entry in _KL_Vault_KeysOf(Copy, Wrapping, &CopyReason) || []
+				_KL_Vault_Learn(Entry[2])
+		return KL_VAULT_State
+	}
 	Kept := _KL_Vault_KeepFormer(VaultFile, Key, Copy, Wrapping, &Changed, &Reason)
 	if !Kept
 		LoggerWarn("Keystats", "The former vault of this device could not be carried over ({1}).", Reason)
@@ -857,10 +875,20 @@ KL_Vault_KeyFor(Id) {
 	return KL_VAULT_Known.Has(Id) ? KL_VAULT_Known[Id]["key"] : ""
 }
 
+; The ids of every folder key this device opened, as one comparable text: a row
+; that could not be read is worth another look only when this changes.
+KL_Vault_KnownIds() {
+	Ids := ""
+	; A Map enumerates its string keys in order
+	for Id in KL_VAULT_Known
+		Ids .= (Ids == "" ? "" : ",") . Id
+	return Ids
+}
+
 ; Forgets the keyring and its files (test seam: KL_Vault_Init is once per process).
 KL_Vault_ResetForTest() {
-	global KL_VAULT_FilePath, KL_VAULT_DeviceKeyPath, KL_VAULT_CopyPath, KL_VAULT_State
+	global KL_VAULT_FilePath, KL_VAULT_DeviceKeyPath, KL_VAULT_CopyPath, KL_VAULT_NotedPath, KL_VAULT_State
 	_KL_Vault_Lock("absent")
 	KL_VAULT_State := ""
-	KL_VAULT_FilePath := "", KL_VAULT_DeviceKeyPath := "", KL_VAULT_CopyPath := ""
+	KL_VAULT_FilePath := "", KL_VAULT_DeviceKeyPath := "", KL_VAULT_CopyPath := "", KL_VAULT_NotedPath := ""
 }

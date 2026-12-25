@@ -33,6 +33,9 @@ local function doubles(env)
 	}
 end
 
+-- The chord letters of the QWERTY choice.
+local QWERTY = { KeyA = "a" }
+
 --- Builds once over the doubles and returns (ok, state, env).
 local function build(settings, source, hooks, broken)
 	local env = { logs = {}, asked = {}, broken = broken }
@@ -54,6 +57,10 @@ local function build(settings, source, hooks, broken)
 			source = function(id) env.asked[#env.asked + 1] = id; return source, "no copy" end,
 			keycodes = function() return "keycodes" end,
 			registry = function() return "registry" end,
+			shortcut_layouts = function()
+				env.chord_reads = (env.chord_reads or 0) + 1
+				return { layouts = { qwerty = QWERTY } }
+			end,
 		}, settings, hooks, logger, "tag")
 	end, debug.traceback)
 	for _, name in ipairs({ MODULE, ENGINE, SOURCE }) do package.loaded[name] = saved[name] end
@@ -130,7 +137,19 @@ local function on_cases(helpers)
 		helpers.assert_true(options.layout == SETTINGS.layout)
 		helpers.assert_eq(options.number_row, "digits")
 		helpers.assert_eq(options.edges, true)
+		helpers.assert_nil(options.shortcut_cells, "the layout keeps its own shortcuts")
+		helpers.assert_nil(env.chord_reads, "and no shortcut table is read")
 		helpers.assert_eq(env.logs[1].level, "info")
+	end)
+
+	helpers.it("passes the shortcut letters of the chosen layout to the session", function()
+		local settings = {}
+		for name, value in pairs(SETTINGS) do settings[name] = value end
+		settings.shortcut_layout = "qwerty"
+		local ok, _, env = build(settings, source())
+		helpers.assert_eq(ok, true)
+		helpers.assert_true(env.configured[2].shortcut_cells == QWERTY)
+		helpers.assert_eq(env.chord_reads, 1)
 	end)
 
 	helpers.it("lets the driver add options and complete the status", function()

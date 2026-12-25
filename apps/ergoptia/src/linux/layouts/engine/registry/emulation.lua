@@ -151,6 +151,7 @@ function M.reload()
 		-- Windows, and the layout's own letters stay.
 		configure = function(options, source)
 			local Accented = require("shortcuts.engine.accented_shortcuts")
+			local ShortcutLayout = require("layouts.engine.emulation.shortcut_layout")
 			local ergopti = source.family ~= nil and source.family == _deps.ergopti_family()
 			local choices = Accented.resolve(config)
 			local master = type(config) == "table" and type(config.shortcuts) == "table" and config.shortcuts.enabled
@@ -158,7 +159,7 @@ function M.reload()
 			if master ~= true then
 				for id in pairs(choices) do choices[id] = {} end
 			end
-			options.accented = Emulation.accented_choices(choices, Accented.LETTERS,
+			options.accented, options.accented_picked = ShortcutLayout.accented_choices(choices, Accented.LETTERS,
 				ergopti and Accented.layout_letters() or nil)
 		end,
 		-- Whether the installed Ergopti layout types what this emulation types
@@ -238,12 +239,17 @@ end
 --- @param id string Accented shortcut id (shortcuts/engine/accented_shortcuts.lua).
 --- @return string|nil letter
 function M.accented_layout_letter(id)
-	if _status.ergopti ~= true then return nil end
+	if not _status.active or _session == nil or _evdev_to_code == nil then return nil end
 	local Accented = require("shortcuts.engine.accented_shortcuts")
 	local char = Accented.LETTERS[id]
 	if char == nil then error("layout_emulation: unknown accented shortcut " .. tostring(id), 2) end
 	for _, code in pairs(_evdev_to_code) do
-		if Emulation.legend(_session, code) == char then return Accented.layout_letters()[id] end
+		if Emulation.legend(_session, code) == char then
+			-- Another layout's shortcuts replace the letter the emulated layout defines.
+			local cell = Emulation.shortcut_cell(_session, code)
+			if cell ~= nil then return cell ~= "" and cell or nil end
+			return _status.ergopti == true and Accented.layout_letters()[id] or nil
+		end
 	end
 	return nil
 end
@@ -547,6 +553,7 @@ function M.production_deps(ports)
 		end,
 		keycodes = function() return shared_json("layouts/data/mac_keycodes.json") end,
 		registry = physical_keys,
+		shortcut_layouts = function() return shared_json("layouts/data/shortcut_layouts.json") end,
 		type_text = function(text)
 			if ports.dry_run then return false end
 			local direct = Injector.type_directly(text)

@@ -300,6 +300,9 @@ GameKeys_HeldAdmissible(Text, Step, Held) {
 ; here gets its up from the physical key's release (GameKeys_Release), a
 ; suspend or a reload (GameKeys_ReleaseAll): no key is left held.
 global _GK_Held := Map()
+; The physical keys whose release the hook saw while nothing was held for them: a
+; quick press, or one on a busy PC, comes up before its own thread has run.
+global _GK_EarlyReleases := Map()
 ; The scan code names whose release hotkey is registered (GameKeys_RegisterReleases).
 global _GK_ReleaseScans := Map()
 ; The foreground window the last decision read, and the executable it runs.
@@ -551,11 +554,11 @@ _GameKeys_HeldState() {
  * @param {String} Sc The physical key ("SC012").
  * @param {String} Text The emulated text of the press.
  * @param {Map} Ports Test seam: "step" (Text => GameKeys_WindowsStep's answer), "held",
- *   "app" and "klid" callables.
+ *   "app", "klid" and "down" (Sc => whether the physical key is held) callables.
  * @returns {Boolean} True when the key was sent held.
  */
 GameKeys_TryHold(Sc, Text, Ports := 0) {
-	global _GK_Held, _GK_InstalledKlid, _GK_ReleaseScans
+	global _GK_Held, _GK_InstalledKlid, _GK_ReleaseScans, _GK_EarlyReleases
 	; Without its release hotkey a held down would never get its up.
 	if !_GK_ReleaseScans.Count
 		return false
@@ -576,6 +579,14 @@ GameKeys_TryHold(Sc, Text, Ports := 0) {
 		GameKeys_Release(Sc)
 	_GameKeys_Send("{Blind}{" . Keys . " down}")
 	_GK_Held[Sc] := Map("keys", Keys, "char", Text)
+	; The hand may have let go before this thread ran: that release found nothing held
+	; and passed, so no other would come and the character's key stayed down. The hook's
+	; state alone cannot say it, never down for a key another program sends.
+	if _GK_EarlyReleases.Has(Sc) {
+		_GK_EarlyReleases.Delete(Sc)
+		if !(Ports.Has("down") ? Ports["down"].Call(Sc) : KS_IsHeld(Sc))
+			GameKeys_Release(Sc)
+	}
 	if !IsSet(_EmitReachedScreen) || _EmitReachedScreen()
 		UpdateLastSentCharacter(Text)
 	return true
@@ -612,10 +623,14 @@ GameKeys_ReleaseAll() {
 }
 
 ; The release hotkey's criterion: only while this driver holds a key for Sc,
-; so every other release of the key keeps its own owner.
+; so every other release of the key keeps its own owner, and is remembered for
+; the press whose thread has not run yet (GameKeys_TryHold).
 _GameKeys_HeldCriterion(Sc, *) {
-	global _GK_Held
-	return _GK_Held.Has(Sc)
+	global _GK_Held, _GK_EarlyReleases
+	if _GK_Held.Has(Sc)
+		return true
+	_GK_EarlyReleases[Sc] := true
+	return false
 }
 
 /**
@@ -749,8 +764,9 @@ GameKeys_Invalidate() {
 
 /** Forgets the held keys, the registration and the foreground (test seam). */
 _GameKeys_ResetForTest() {
-	global _GK_Held, _GK_ReleaseScans, _GK_Foreground, _GK_Switched, _GK_InstalledKlid
+	global _GK_Held, _GK_ReleaseScans, _GK_Foreground, _GK_Switched, _GK_InstalledKlid, _GK_EarlyReleases
 	_GK_Held := Map(), _GK_ReleaseScans := Map(), _GK_InstalledKlid := ""
+	_GK_EarlyReleases := Map()
 	_GK_Foreground := Map("hwnd", -1, "app", "")
 	_GK_Switched := Map("active", false, "previous", "")
 	; A decision a criterion armed earlier must not run on the real window mid-test.

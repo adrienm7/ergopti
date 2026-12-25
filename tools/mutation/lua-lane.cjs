@@ -8,10 +8,14 @@
  *
  * FEATURES & RATIONALE:
  * 1. Each test file runs once under a line hook first; a mutant then runs only
- *    the files that reach its line, the quickest first.
+ *    the files that reach its line, the likeliest to kill it first
+ *    (kill-order.cjs), in runs that grow: most mutants never meet the others.
  * 2. The coverage of a test file is kept while that file and every file that is
  *    not a test stay the same, so writing a test measures that test alone.
- * 3. Only tests/unit counts: a meta test reads the source text, so it would
+ * 3. A test the line hook breaks is measured by the files it loads instead, and
+ *    then counts for every line of them: it runs more often than it must, but
+ *    it judges.
+ * 4. Only tests/unit counts: a meta test reads the source text, so it would
  *    kill a mutant without ever running the code.
  * ==============================================================================
  */
@@ -24,18 +28,27 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
+const { KillOrder } = require('./kill-order.cjs');
 
 const DRIVERS = {
 	linux: { interpreter: 'luajit', root: rel('ergoptia.linux') },
 	macos: { interpreter: 'lua', root: rel('ergoptia.macos') }
 };
-const FIRST_FILES = 12;
+// The files of the first runs of a mutant; the last run takes all the others.
+const RUN_FILES = [3, 12];
 const COVERAGE_TIMEOUT_MS = 600000;
 const MIN_TIMEOUT_MS = 15000;
 const TIMEOUT_FACTOR = 12;
-const MEMORY_KB = 4 * 1024 * 1024;
+// Endless allocation in several workers at once must not exhaust a 16 GB machine.
+const MEMORY_KB = 1536 * 1024;
 // A line inside a multi-line statement is executed at the statement's first line.
 const STATEMENT_LINES = 40;
+
+const MOST_OUTPUT = 200000;
+const LOADING = />>> Loading (\S+)/g;
+
+// Stands for every line of a file.
+const WHOLE = '*';
 
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
@@ -50,7 +63,7 @@ function run(command, args, options) {
 		let output = '';
 		for (const stream of [child.stdout, child.stderr])
 			stream.on('data', (text) => {
-				if (output.length < 200000) output += text;
+				if (output.length < MOST_OUTPUT) output += text;
 			});
 		let timedOut = false;
 		const stop = () => {
@@ -102,7 +115,8 @@ function readCoverage(out, sandbox, root) {
 		used.add(file);
 		if (file.includes('/tests/')) continue;
 		// A Lua process the test started writes its own rows for the same file.
-		lines[file] = [...new Set([...(lines[file] || []), ...numbers.split(',').map(Number)])];
+		const own = numbers === WHOLE ? [WHOLE] : numbers.split(',').map(Number);
+		lines[file] = [...new Set([...(lines[file] || []), ...own])];
 	}
 	return { lines, used: [...used].sort() };
 }
@@ -129,6 +143,29 @@ function loadable(interpreter, folder, texts) {
 		.map((answer) => answer === '1');
 }
 
+/** Splits the files of a mutant, in their order, into its runs. */
+function runsOf(testFiles) {
+	const runs = [];
+	let from = 0;
+	for (const size of [...RUN_FILES, testFiles.length]) {
+		runs.push(testFiles.slice(from, from + size));
+		from += size;
+	}
+	return runs.filter((files) => files.length > 0);
+}
+
+/**
+ * The test file a run stopped in, or null when its output was cut before it.
+ * @param {string} output What tests/run.lua printed: it names each module it loads.
+ * @param {string[]} testFiles The files of the run.
+ */
+function stoppedIn(output, testFiles) {
+	if (output.length >= MOST_OUTPUT) return null;
+	const last = [...output.matchAll(LOADING)].pop();
+	const end = last && `/${last[1].replaceAll('.', '/')}.lua`;
+	return testFiles.find((file) => end && file.endsWith(end)) || null;
+}
+
 /** One driver's unit suite, in the sandboxes. */
 class LuaLane {
 	constructor({ driver, files, roots, cache, repo = REPO_ROOT }) {
@@ -137,6 +174,7 @@ class LuaLane {
 		this.data = dataDigest(files, repo);
 		this.hashes = new Map();
 		this.coverage = new Map();
+		this.order = new KillOrder();
 	}
 
 	/** The digest of some files; one that is gone differs from any content. */
@@ -171,28 +209,42 @@ class LuaLane {
 		});
 	}
 
+	/**
+	 * Runs one test file under the coverage hook.
+	 * @param {boolean} whole Whether to note the files it loads instead of its lines.
+	 * @returns {Promise<{ms: number, lines: object, used: string[]}|null>} Null when it is red.
+	 */
+	async cover(file, worker, whole) {
+		const out = path.join(this.base, `coverage-${worker}`);
+		fs.rmSync(out, { force: true });
+		const started = Date.now();
+		const { status } = await this.launch(
+			worker,
+			[file],
+			{
+				ERGOPTI_MUTATION_COVERAGE: out,
+				ERGOPTI_MUTATION_COVERAGE_WHOLE: whole ? '1' : '0',
+				LUA_INIT: `@${path.join(__dirname, 'coverage.lua')}`
+			},
+			COVERAGE_TIMEOUT_MS
+		);
+		if (status !== 0) return null;
+		const ms = Date.now() - started;
+		return { ms, ...readCoverage(out, this.roots[worker], this.root) };
+	}
+
 	/** Measures the lines one test file executes, unless an earlier run did. */
 	async measure(file, worker) {
 		const key = `coverage:${this.driver}:${file}`;
 		let entry = this.cache.get(key);
 		if (!entry || entry.state !== this.stateOf([file, ...entry.used])) {
-			const out = path.join(this.base, `coverage-${worker}`);
-			fs.rmSync(out, { force: true });
-			const hook = `@${path.join(__dirname, 'coverage.lua')}`;
-			const started = Date.now();
-			const { status } = await this.launch(
-				worker,
-				[file],
-				{ ERGOPTI_MUTATION_COVERAGE: out, LUA_INIT: hook },
-				COVERAGE_TIMEOUT_MS
-			);
-			if (status !== 0) {
+			const run = (await this.cover(file, worker, false)) || (await this.cover(file, worker, true));
+			if (!run) {
 				// It may come from this host's load, so it is measured again next time.
 				console.log(`  red without any mutant, left out: ${file}`);
 				return;
 			}
-			const { lines, used } = readCoverage(out, this.roots[worker], this.root);
-			entry = { ms: Date.now() - started, lines, used, state: this.stateOf([file, ...used]) };
+			entry = { ...run, state: this.stateOf([file, ...run.used]) };
 			this.cache.set(key, entry);
 		}
 		const sets = Object.entries(entry.lines).map(([source, lines]) => [source, new Set(lines)]);
@@ -216,22 +268,30 @@ class LuaLane {
 		let found = this.executing(paths, [line, endLine]);
 		for (let back = 1; back <= STATEMENT_LINES && found.length === 0; back += 1)
 			found = this.executing(paths, [line - back]);
-		return found;
+		return [...found, ...this.executing(paths, [WHOLE])];
 	}
 
 	loads(texts) {
 		return loadable(this.interpreter, this.base, texts);
 	}
 
-	/** Runs a mutant already written to the worker's sandbox. */
-	async judge(worker, testFiles) {
-		const chunks = [testFiles.slice(0, FIRST_FILES), testFiles.slice(FIRST_FILES)];
-		for (const chunk of chunks.filter((part) => part.length > 0)) {
+	/**
+	 * Runs a mutant already written to the worker's sandbox. It survives only
+	 * when every file passed, whatever their order.
+	 */
+	async judge(worker, testFiles, _expected, { file: source }) {
+		const describe = (file) => ({ file, ms: this.coverage.get(file).ms });
+		for (const chunk of runsOf(this.order.sort(source, testFiles, describe))) {
 			const usual = chunk.reduce((sum, file) => sum + this.coverage.get(file).ms, 0);
 			const timeoutMs = Math.max(MIN_TIMEOUT_MS, usual * TIMEOUT_FACTOR);
-			const result = await this.launch(worker, chunk, {}, timeoutMs);
+			const hook = { LUA_INIT: `@${path.join(__dirname, 'failfast.lua')}` };
+			const result = await this.launch(worker, chunk, hook, timeoutMs);
 			if (result.timedOut) return { state: 'timeout', tests: chunk };
-			if (result.status !== 0) return { state: 'killed', tests: chunk };
+			if (result.status !== 0) {
+				const killer = stoppedIn(result.output, chunk);
+				if (killer) this.order.record(source, killer);
+				return { state: 'killed', tests: chunk };
+			}
 		}
 		return { state: 'survived', tests: testFiles };
 	}
@@ -255,4 +315,4 @@ async function openLuaLane(options) {
 	return lane;
 }
 
-module.exports = { LuaLane, openLuaLane };
+module.exports = { LuaLane, openLuaLane, run };

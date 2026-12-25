@@ -19,182 +19,189 @@
 	</head>
 	<body>
 		<header class="page-top">
-			<h1 id="page_title" data-i18n="ui_typing.title"></h1>
-			<nav class="page-tabs" aria-labelledby="page_title">
-				<ul>
-					<li class="subject-blue">
-						<button
-							type="button"
-							id="page_tab_summary"
-							data-view="overview"
-							data-tab-of="summary"
-							data-i18n="ui_typing.page_summary"
-						></button>
-					</li>
-					<li class="subject-orange">
-						<button
-							type="button"
-							id="page_tab_typing"
-							data-view="speed"
-							data-tab-of="typing"
-							data-i18n="ui_typing.page_typing"
-						></button>
-					</li>
-					<li class="subject-red">
-						<button
-							type="button"
-							id="page_tab_fingers"
-							data-view="keyboard"
-							data-tab-of="fingers"
-							data-i18n="ui_typing.page_fingers"
-						></button>
-					</li>
-					<li class="subject-violet">
-						<button
-							type="button"
-							id="page_tab_shortcuts"
-							data-view="gains"
-							data-tab-of="shortcuts"
-							data-i18n="ui_typing.page_shortcuts"
-						></button>
-					</li>
-					<li class="subject-black">
-						<button
-							type="button"
-							id="page_tab_data"
-							data-view="tables"
-							data-tab-of="data"
-							data-i18n="ui_typing.page_data"
-						></button>
-					</li>
-				</ul>
-			</nav>
-			<section
-				class="page-search search-field"
-				role="search"
-				aria-labelledby="measure_search_label"
-			>
-				<label
-					id="measure_search_label"
-					for="measure_search"
-					data-i18n="ui_typing.page_search"
-				></label>
-				<input
-					type="search"
-					id="measure_search"
-					autocomplete="off"
-					aria-describedby="measure_search_status"
-				/>
-				<output id="measure_search_status" class="theme-sr-only"></output>
-				<ul id="measure_search_results" hidden></ul>
-			</section>
-			<button
-				type="button"
-				id="page_filters_toggle"
-				class="page-filters-toggle"
-				aria-expanded="false"
-				aria-controls="page_filters"
-				data-i18n="ui_typing.page_filters"
-			></button>
-			<section id="page_filters" class="page-filters" aria-labelledby="page_filters_toggle">
-				<p class="filter-field">
-					<label for="date_start" data-i18n="ui_typing.label_from"></label
-					><input
-						type="date"
-						id="date_start"
-						onchange="app_state.hour_window = null; apply_date_app_filters()"
-					/>
-				</p>
-				<p class="filter-field">
-					<label for="date_end" data-i18n="ui_typing.label_to"></label
-					><input
-						type="date"
-						id="date_end"
-						onchange="app_state.hour_window = null; apply_date_app_filters()"
-					/>
-				</p>
-				<!-- Each list shows its label: a title alone is only read on hover
-					     and by screen readers (WCAG 3.3.2, 2.5.3). -->
-				<p class="filter-field">
-					<label for="quick_range" data-i18n="ui_typing.title_quick_range"></label
-					><select
-						id="quick_range"
-						class="filter-btn"
-						onchange="apply_quick_date_range()"
-						data-i18n-option-prefix="ui_typing.opt_quick_range"
-					>
-						<option value=""></option>
-						<option value="last_hour"></option>
-						<option value="today"></option>
-						<option value="week"></option>
-						<option value="month"></option>
-						<option value="30d"></option>
-						<option value="3m"></option>
-						<option value="6m"></option>
-						<option value="year"></option>
-						<option value="all"></option>
-					</select>
-				</p>
-
-				<button
-					type="button"
-					class="filter-btn active"
-					id="app_filter_btn"
-					aria-haspopup="dialog"
-					onclick="open_app_modal()"
-					data-i18n="ui_typing.btn_apps_all"
-				></button>
-				<button
-					type="button"
-					class="filter-btn active"
-					id="btn_toggle_llm"
-					onclick="toggle_llm_source()"
-					data-i18n-title="ui_typing.btn_toggle_llm_title"
-					data-i18n="ui_typing.btn_toggle_llm"
-				></button>
-				<button
-					type="button"
-					class="filter-btn active"
-					id="btn_toggle_hs"
-					onclick="toggle_hs_source()"
-					data-i18n-title="ui_typing.btn_toggle_hs_title"
+			<div class="page-top-row">
+				<h1 id="page_title" data-i18n="ui_typing.title"></h1>
+				<nav class="page-tabs" aria-labelledby="page_title">
+					<ul>
+						<li class="subject-blue">
+							<button
+								type="button"
+								id="page_tab_summary"
+								data-view="overview"
+								data-tab-of="summary"
+								data-i18n="ui_typing.page_summary"
+							></button>
+						</li>
+						<li class="subject-orange">
+							<button
+								type="button"
+								id="page_tab_typing"
+								data-view="speed"
+								data-tab-of="typing"
+								data-i18n="ui_typing.page_typing"
+							></button>
+						</li>
+						<li class="subject-red">
+							<button
+								type="button"
+								id="page_tab_fingers"
+								data-view="keyboard"
+								data-tab-of="fingers"
+								data-i18n="ui_typing.page_fingers"
+							></button>
+						</li>
+						<li class="subject-violet">
+							<button
+								type="button"
+								id="page_tab_shortcuts"
+								data-view="gains"
+								data-tab-of="shortcuts"
+								data-i18n="ui_typing.page_shortcuts"
+							></button>
+						</li>
+						<li class="subject-black">
+							<button
+								type="button"
+								id="page_tab_data"
+								data-view="tables"
+								data-tab-of="data"
+								data-i18n="ui_typing.page_data"
+							></button>
+						</li>
+					</ul>
+				</nav>
+				<section
+					class="page-search search-field"
+					role="search"
+					aria-labelledby="measure_search_label"
 				>
-					Hotstrings
-				</button>
-
+					<label
+						id="measure_search_label"
+						for="measure_search"
+						data-i18n="ui_typing.page_search"
+					></label>
+					<input
+						type="search"
+						id="measure_search"
+						autocomplete="off"
+						aria-describedby="measure_search_status"
+					/>
+					<output id="measure_search_status" class="theme-sr-only"></output>
+					<ul id="measure_search_results" hidden></ul>
+				</section>
 				<button
 					type="button"
-					class="filter-btn active"
-					id="btn_case_sensitive"
-					onclick="toggle_filter('btn_case_sensitive')"
-					data-i18n="ui_typing.btn_case_sensitive"
+					id="page_filters_toggle"
+					class="page-filters-toggle"
+					aria-expanded="false"
+					aria-controls="page_filters"
+					data-i18n="ui_typing.page_filters"
 				></button>
+				<section
+					role="region"
+					id="page_filters"
+					class="page-filters"
+					data-i18n-aria-label="ui_typing.page_filters"
+				>
+					<p class="filter-field">
+						<label for="date_start" data-i18n="ui_typing.label_from"></label
+						><input
+							type="date"
+							id="date_start"
+							onchange="app_state.hour_window = null; apply_date_app_filters()"
+						/>
+					</p>
+					<p class="filter-field">
+						<label for="date_end" data-i18n="ui_typing.label_to"></label
+						><input
+							type="date"
+							id="date_end"
+							onchange="app_state.hour_window = null; apply_date_app_filters()"
+						/>
+					</p>
+					<!-- Each list shows its label: a title alone is only read on hover
+						     and by screen readers (WCAG 3.3.2, 2.5.3). -->
+					<p class="filter-field">
+						<label for="quick_range" data-i18n="ui_typing.title_quick_range"></label
+						><select
+							id="quick_range"
+							class="filter-btn"
+							onchange="apply_quick_date_range()"
+							data-i18n-option-prefix="ui_typing.opt_quick_range"
+						>
+							<option value=""></option>
+							<option value="last_hour"></option>
+							<option value="today"></option>
+							<option value="week"></option>
+							<option value="month"></option>
+							<option value="30d"></option>
+							<option value="3m"></option>
+							<option value="6m"></option>
+							<option value="year"></option>
+							<option value="all"></option>
+						</select>
+					</p>
 
-				<p class="filter-field">
-					<label
-						for="pause_threshold"
-						class="pause-threshold-label"
-						data-i18n="ui_typing.label_pause_threshold"
-					></label
-					><select
-						id="pause_threshold"
-						class="filter-btn"
-						onchange="apply_local_filters()"
-						data-i18n-title="ui_typing.title_pause_threshold"
-						data-i18n-option-prefix="ui_typing.opt_pause"
+					<button
+						type="button"
+						class="filter-btn active"
+						id="app_filter_btn"
+						aria-haspopup="dialog"
+						onclick="open_app_modal()"
+						data-i18n="ui_typing.btn_apps_all"
+					></button>
+					<button
+						type="button"
+						class="filter-btn active"
+						id="btn_toggle_llm"
+						onclick="toggle_llm_source()"
+						data-i18n-title="ui_typing.btn_toggle_llm_title"
+						data-i18n="ui_typing.btn_toggle_llm"
+					></button>
+					<button
+						type="button"
+						class="filter-btn active"
+						id="btn_toggle_hs"
+						onclick="toggle_hs_source()"
+						data-i18n-title="ui_typing.btn_toggle_hs_title"
 					>
-						<option value="1000"></option>
-						<option value="2000"></option>
-						<option value="3000"></option>
-						<option value="5000" selected></option>
-						<option value="10000"></option>
-						<option value="20000"></option>
-						<option value="30000"></option>
-						<option value="60000"></option>
-						<option value="99999999"></option>
-					</select>
-				</p>
-			</section>
+						Hotstrings
+					</button>
+
+					<button
+						type="button"
+						class="filter-btn active"
+						id="btn_case_sensitive"
+						onclick="toggle_filter('btn_case_sensitive')"
+						data-i18n="ui_typing.btn_case_sensitive"
+					></button>
+
+					<p class="filter-field">
+						<label
+							for="pause_threshold"
+							class="pause-threshold-label"
+							data-i18n="ui_typing.label_pause_threshold"
+						></label
+						><select
+							id="pause_threshold"
+							class="filter-btn"
+							onchange="apply_local_filters()"
+							data-i18n-title="ui_typing.title_pause_threshold"
+							data-i18n-option-prefix="ui_typing.opt_pause"
+						>
+							<option value="1000"></option>
+							<option value="2000"></option>
+							<option value="3000"></option>
+							<option value="5000" selected></option>
+							<option value="10000"></option>
+							<option value="20000"></option>
+							<option value="30000"></option>
+							<option value="60000"></option>
+							<option value="99999999"></option>
+						</select>
+					</p>
+				</section>
+			</div>
 		</header>
 		<main class="page-main">
 			<p id="sparkline_caption" hidden data-i18n="ui_typing.sparkline_caption"></p>
@@ -302,6 +309,7 @@
 				<figure class="answer-drawing"></figure>
 			</header>
 			<section
+				role="region"
 				class="page-view subject-blue"
 				id="view_overview"
 				data-tab="summary"
@@ -311,6 +319,7 @@
 				<div class="page-wide" id="activity_calendar_container"></div>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-blue"
 				id="view_records"
 				data-tab="summary"
@@ -353,6 +362,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-orange"
 				id="view_speed"
 				data-tab="typing"
@@ -436,6 +446,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-orange"
 				id="view_errors"
 				data-tab="typing"
@@ -505,6 +516,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-orange"
 				id="view_rhythm"
 				data-tab="typing"
@@ -549,6 +561,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-orange"
 				id="view_sessions"
 				data-tab="typing"
@@ -595,6 +608,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-red"
 				id="view_keyboard"
 				data-tab="fingers"
@@ -603,11 +617,12 @@
 			>
 				<div class="heatmaps-row page-wide">
 					<section
+						role="region"
 						class="page-card"
 						id="kc_heatmap_container"
 						aria-labelledby="kc_heatmap_caption"
 					></section>
-					<section class="page-card" aria-labelledby="sfb_heatmap_caption">
+					<section role="region" class="page-card" aria-labelledby="sfb_heatmap_caption">
 						<div id="sfb_heatmap_container"></div>
 						<button
 							type="button"
@@ -629,6 +644,7 @@
 				<section class="page-wide" id="media_keys_container" hidden></section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-red"
 				id="view_load"
 				data-tab="fingers"
@@ -659,6 +675,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-red"
 				id="view_sequences"
 				data-tab="fingers"
@@ -803,6 +820,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-red"
 				id="view_health"
 				data-tab="fingers"
@@ -860,6 +878,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-violet"
 				id="view_gains"
 				data-tab="shortcuts"
@@ -927,6 +946,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-violet"
 				id="view_hotstrings"
 				data-tab="shortcuts"
@@ -1011,6 +1031,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-violet"
 				id="view_ai"
 				data-tab="shortcuts"
@@ -1059,6 +1080,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-black"
 				id="view_tables"
 				data-tab="data"
@@ -1366,6 +1388,7 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-black"
 				id="view_words"
 				data-tab="data"
@@ -1448,13 +1471,14 @@
 				</section>
 			</section>
 			<section
+				role="region"
 				class="page-view subject-black"
 				id="view_store"
 				data-tab="data"
 				aria-labelledby="answer_title"
 				hidden
 			>
-				<section class="page-card" aria-labelledby="store_title">
+				<section role="region" class="page-card" aria-labelledby="store_title">
 					<h2 id="store_title" data-i18n="ui_typing.store_title"></h2>
 					<p class="page-help" data-i18n="ui_typing.store_help"></p>
 					<menu class="page-actions">

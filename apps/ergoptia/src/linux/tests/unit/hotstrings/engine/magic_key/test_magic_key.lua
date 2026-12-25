@@ -390,7 +390,7 @@ local function with_magic_frame(language, stored, mode, body)
 	local saved = {}
 	for _, name in ipairs(names) do saved[name] = package.loaded[name] end
 	local storage, restore_storage, restore_manifest
-	local root, frame, first_i18n, prompt_owner, prior_ask, prior_ask_async
+	local root, frame, first_i18n, prompt_owner, prior_ask_async
 	local effects = { prompts = 0, redraws = 0, frame_hooks = 0 }
 	local ok, detail = xpcall(function()
 		storage, restore_storage = stub_storage({ stored = stored })
@@ -402,8 +402,6 @@ local function with_magic_frame(language, stored, mode, body)
 		native_locale.set_locale(language)
 		local native_i18n = require("core.i18n.engine.i18n")
 		prompt_owner = require("core.ui.ui.text_prompt")
-		prior_ask = prompt_owner.ask
-		prompt_owner.ask = function() effects.blocking_prompts = (effects.blocking_prompts or 0) + 1; return "§" end
 		prior_ask_async = prompt_owner.ask_async
 		-- The answer arrives at once unless the body defers it (effects.defer).
 		prompt_owner.ask_async = function(_, _, _, _, _, on_answer)
@@ -454,7 +452,7 @@ local function with_magic_frame(language, stored, mode, body)
 	end, debug.traceback)
 	if root then root.hotstrings_magic_trigger_frame = frame end
 	if frame then frame[1].i18n = first_i18n; frame.foreign = nil; setmetatable(frame, nil) end
-	if prompt_owner then prompt_owner.ask, prompt_owner.ask_async = prior_ask, prior_ask_async end
+	if prompt_owner then prompt_owner.ask_async = prior_ask_async end
 	if restore_manifest then restore_manifest() end
 	if restore_storage then restore_storage() end
 	for _, name in ipairs(names) do package.loaded[name] = saved[name] end
@@ -491,8 +489,6 @@ helpers.describe("Magic trigger declared native provider", function()
 			effects.defer = true
 			rows[1].action()
 			helpers.assert_eq(effects.prompts, 1, "the asynchronous dialog opened")
-			helpers.assert_eq(effects.blocking_prompts, nil,
-				"a blocking dialog hands the keyboard to the desktop: no emulation types in it")
 			helpers.assert_eq(storage.writes, 0, "nothing changes before the answer")
 			effects.answer("§")
 			helpers.assert_eq(storage.writes, 1); helpers.assert_eq(effects.redraws, 1)

@@ -264,3 +264,60 @@ _LRS_MalformedSuccessCannotPublish() {
 }
 Test("menu_rebuild: malformed success cannot publish a generation (live-rebuild-strict-outcome)",
 	_LRS_MalformedSuccessCannotPublish)
+
+; Registers « ax » the way a rebuild publishes a registry while the user types.
+_LRS_RegisterOne(*) {
+	HSE_RegisterFromTomlFlags(false, "*", "ax", "AX", Map("OnlyText", true,
+		"Category", "magickey", "Section", "replace", "TimeActivationSeconds", 0))
+}
+
+; Runs the real pass over an « a » typed before it. The registration of the whole
+; catalogue, the preview index and the tray are ports: only the pass is judged.
+_LRS_TypedAcrossRebuild(Suppressed) {
+	global HSE_Suppressed, HSE_Buffer, _PrefixBuffer, _PrefixInputContextGeneration
+	Ports := Map(RegisterAllHotstrings, _LRS_RegisterOne,
+		HotstringPrefixWatcherRebuildIndex, (*) => true, RebuildTrayMenu, (*) => true)
+	SavedSuppressed := HSE_Suppressed
+	HSE_TestReset()
+	try {
+		for Owner, Port in Ports
+			Owner.DefineProp("Call", { Call: Port })
+		HSE_FeedChar("a", true)
+		_PrefixSetBuffer("a")
+		HSE_Suppressed := Suppressed
+		Generation := _PrefixInputContextGeneration
+		AssertTrue(_RebuildHotstringsLiveOnce(), "the pass must complete")
+		HSE_Suppressed := 0
+		Facts := { Engine: HSE_Buffer, Preview: _PrefixBuffer,
+			Commits: _PrefixInputContextGeneration - Generation }
+		Match := HSE_FeedChar("x", true)
+		Facts.Fired := IsObject(Match) ? Match.Trigger : ""
+		return Facts
+	} finally {
+		for Owner in Ports
+			if Owner.HasOwnProp("Call")
+				Owner.DeleteProp("Call")
+		HSE_Suppressed := SavedSuppressed
+		_PrefixInvalidateInputContext(0, false)
+		HSE_TestReset()
+	}
+}
+
+_LRS_RebuildForgetsTypedText() {
+	Facts := _LRS_TypedAcrossRebuild(0)
+	AssertEqual("", Facts.Engine, "the engine must forget what was typed before the rebuild")
+	AssertEqual("", Facts.Preview, "the preview must forget it with the engine")
+	AssertEqual(1, Facts.Commits, "both are forgotten in one input-context transaction")
+	AssertEqual("", Facts.Fired, "« x » must not complete a trigger with an « a » typed before the rebuild")
+}
+Test("menu_rebuild: a live rebuild forgets the word typed before it (hse-rebuild-stale-prefix-buffer)",
+	_LRS_RebuildForgetsTypedText)
+
+_LRS_RebuildSparesRunningExpansion() {
+	Facts := _LRS_TypedAcrossRebuild(1)
+	AssertEqual("a", Facts.Engine, "a rebuild during an expansion must leave its text alone")
+	AssertEqual("a", Facts.Preview)
+	AssertEqual(0, Facts.Commits)
+}
+Test("menu_rebuild: a live rebuild leaves an expansion being sent alone (hse-rebuild-stale-prefix-buffer)",
+	_LRS_RebuildSparesRunningExpansion)

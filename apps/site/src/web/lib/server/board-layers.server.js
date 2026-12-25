@@ -32,11 +32,12 @@ function described({ id, dead }, t) {
 export const drawingIds = () => [...boardLayers().map(({ id }) => id), ...useBoards().keys()];
 
 /**
- * One drawing of the list.
+ * One drawing of the list. Its name is not that of the same layer drawn with the page: the
+ * browser would cut its hatched keys with the outlines of that one, which is hidden then.
  * @param {string} id An id of drawingIds.
  * @returns {string|undefined} SVG, or nothing when there is no such drawing.
  */
-export const drawing = (id) => layerBoard(id) ?? useBoards().get(id)?.();
+export const drawing = (id) => layerBoard(id, `chosen-${id}`) ?? useBoards().get(id)?.();
 
 /**
  * The drawings and the list of the layout's layers.

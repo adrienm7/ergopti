@@ -210,7 +210,7 @@ two disagree in either direction.
 | `metrics.private_filter_enabled`                              | `karabiner`     | `evdev`                                | `webview2`           |
 | `metrics.secure_filter_enabled`                               | `karabiner`     | `evdev`                                | `webview2`           |
 | `metrics.system_auth_filter_enabled`                          | `karabiner`     | `evdev`                                | `webview2`           |
-| `metrics.encrypt`                                             | `karabiner`     | `evdev`                                | `webview2`           |
+| `metrics.never_clear`                                         | `karabiner`     | `evdev`                                | `webview2`           |
 | `metrics.disabled_apps`                                       | `karabiner`     | `evdev`                                | `webview2`           |
 | `metrics.wpm_widget_visible`                                  | `karabiner`     | `evdev`                                | `webview2`           |
 | `metrics.wpm_widget_colors`                                   | `karabiner`     | `evdev`                                | `webview2`           |
@@ -419,6 +419,7 @@ two disagree in either direction.
 | `layout.virtual_keyboard`                                     | `karabiner`     | n/a                                    | n/a                  |
 | `layout.number_row_reorder_edges`                             | —               | —                                      | —                    |
 | `layout.ergopti_alt_gr`                                       | —               | `evdev`, `uinput`                      | —                    |
+| `layout.shortcut_layout`                                      | —               | `evdev`, `uinput`                      | —                    |
 | `layout.ergopti_variant`                                      | —               | `evdev`, `uinput`                      | —                    |
 | `layout.emulate_number_row`                                   | —               | `evdev`, `uinput`                      | —                    |
 | `layout.emulate_top_row`                                      | —               | `evdev`, `uinput`                      | —                    |

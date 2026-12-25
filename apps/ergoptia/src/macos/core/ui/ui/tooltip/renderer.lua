@@ -95,13 +95,8 @@ end
 --- @param observed any Native attribute value read after the write.
 --- @return boolean matches Whether the native value represents the request.
 local function canvas_values_match(expected, observed)
-	if type(expected) ~= "userdata" and type(observed) ~= "userdata" then
-		return observed == expected
-	end
-	if type(expected) ~= "userdata" or type(observed) ~= "userdata" then return false end
-	local method_ok, identity_method = pcall(function() return expected.isIdentical end)
-	if not method_ok or type(identity_method) ~= "function" then return false end
-	local identity_ok, identical = pcall(identity_method, expected, observed)
+	if type(expected) ~= "userdata" then return observed == expected end
+	local identity_ok, identical = pcall(function() return expected:isIdentical(observed) end)
 	return identity_ok and identical == true
 end
 
@@ -315,9 +310,7 @@ function M.resolve_placement()
 					anchor = { x = window_frame.x + window_frame.w / 2, y = window_frame.y + window_frame.h - Config.layout.window_bottom_inset, h = 0, type = "window" }
 				end
 			end
-			if type(active_window.screen) == "function" then
-				pcall(function() window_screen = active_window:screen() end)
-			end
+			pcall(function() window_screen = active_window:screen() end)
 		end
 	end
 	return anchor, (window_screen or hs.screen.mainScreen()):frame()
@@ -415,7 +408,6 @@ end
 function M.announcement_for_blocks(blocks)
 	local preds = type(blocks) == "userdata" and blocks or (type(blocks) == "table" and blocks.preds or nil)
 	if type(preds) == "string" then return preds end
-	if preds == nil then return nil end
 	local ok, text = pcall(function() return preds:getString() end)
 	if ok and type(text) == "string" then return text end
 	return nil
@@ -455,7 +447,7 @@ function M.render(blocks, state, start_watchers_callback)
 	end
 	local ok, rendered_or_err = xpcall(function()
 
-		local size_predictions = { w = 0, h = 0 }
+		local size_predictions
 		if type(blocks) == "userdata" then
 			size_predictions = M.canvas:minimumTextSize(3, blocks)
 			blocks = { preds = blocks }
@@ -468,8 +460,8 @@ function M.render(blocks, state, start_watchers_callback)
 		local space_divider = blocks.SP or Config.llm_ui.footer_space_divider
 		local combined_sep  = Config.llm_ui.footer_combined_sep
 
-		local size_hint = hint_styled and M.canvas:minimumTextSize(3, hint_styled) or { w = 0, h = 0 }
-		local size_info = info_styled and M.canvas:minimumTextSize(3, info_styled) or { w = 0, h = 0 }
+		local size_hint = hint_styled and M.canvas:minimumTextSize(3, hint_styled) or nil
+		local size_info = info_styled and M.canvas:minimumTextSize(3, info_styled) or nil
 
 		local max_width = state.fixed_width or size_predictions.w
 		local is_combined_layout = false
@@ -610,8 +602,6 @@ end
 
 -- Reusable stacked canvas (separate from the LLM canvas so the two never
 -- interfere). Created lazily on first render_stacked() call.
-M.stacked_canvas = nil
-
 -- Builds the canvas element descriptors for a `row_count`-row stacked tooltip.
 -- Pure (no canvas side effects) so the structure is unit-testable even though the
 -- stub hs.canvas is a no-op mock.
@@ -820,7 +810,7 @@ function M.render_stacked(rows, state, start_watchers_callback)
 			}
 		end
 
-		for _, row in ipairs(rows) do
+		for i, row in ipairs(rows) do
 			local sz = measure_styled(temp_canvas, 2, row.text, "main", build_text_style(row.dimmed))
 			if sz.w > max_text_w then max_text_w = sz.w end
 			table.insert(row_heights, sz.h)
@@ -834,13 +824,10 @@ function M.render_stacked(rows, state, start_watchers_callback)
 			end
 			if row.trigger_label and row.trigger_label ~= "" then
 				local lsz = measure_styled(temp_canvas, 2, row.trigger_label, "hint", {
-					font  = { name = Config.fonts.main, size = Config.sizes.hint },
-					color = { white = 0.45, alpha = 1 },
+					font = { name = Config.fonts.main, size = Config.sizes.hint },
 				})
 				if lsz.w > max_label_w then max_label_w = lsz.w end
-				table.insert(label_heights, lsz.h)
-			else
-				table.insert(label_heights, 0)
+				label_heights[i] = lsz.h
 			end
 		end
 
@@ -885,7 +872,6 @@ function M.render_stacked(rows, state, start_watchers_callback)
 			-- Background base. Only the outer box corners round (plan.rounded); middle
 			-- rows are square. The same-color cap below flattens the inner corners the
 			-- rounded base would otherwise carry into a separator.
-			M.stacked_canvas[base].action    = "fill"
 			M.stacked_canvas[base].frame     = { x = 0, y = top_y, w = canvas_width, h = row_h }
 			M.stacked_canvas[base].fillColor = col
 			M.stacked_canvas[base].roundedRectRadii = plan.rounded and round_radii or nil
@@ -903,8 +889,6 @@ function M.render_stacked(rows, state, start_watchers_callback)
 				cap.action    = "fill"
 				cap.fillColor = col
 				cap.frame     = { x = 0, y = top_y, w = canvas_width, h = CORNER_RADIUS }
-			else
-				cap.action = "skip"
 			end
 
 			-- The category glyph chip, the row's first cell: a square fill in the
@@ -917,7 +901,6 @@ function M.render_stacked(rows, state, start_watchers_callback)
 				frame_el.action      = "fill"
 				frame_el.fillColor   = row.dimmed
 					and { white = Config.colors.glyph_badge.white, alpha = 0.55 } or Config.colors.glyph_badge
-				frame_el.roundedRectRadii = nil
 				frame_el.frame       = { x = pad_x, y = badge_y, w = badge.w, h = badge.h }
 				glyph_el.action = "fill"
 				-- Filled and outlined, as on Linux: the system font may draw ✎ with
@@ -975,7 +958,6 @@ function M.render_stacked(rows, state, start_watchers_callback)
 			local sep_y = row_top_y[i] + content_h[i] + pad_y * 2
 			M.stacked_canvas[sep_base + i - 1].frame     = { x = 0, y = sep_y, w = canvas_width, h = 1 }
 			M.stacked_canvas[sep_base + i - 1].fillColor = Config.colors.sep
-			M.stacked_canvas[sep_base + i - 1].action    = "fill"
 		end
 
 		-- Rounded border on top (last element): rows + separators + border.

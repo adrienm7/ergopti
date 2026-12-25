@@ -512,7 +512,7 @@ TomlCountSectionEntries(Content) {
 		PerfCount("toml.section_count_scan")
 		Counts := Map()
 		CurrentSec := ""
-		loop parse, Content, "`n", "`r" {
+		loop parse, Content, "`n`r" {
 			Line := Trim(A_LoopField, " `t")
 			if (Line == "" or SubStr(Line, 1, 1) == "#")
 					continue
@@ -899,7 +899,7 @@ HotstringsSectionEntries(FilePath, FileContent, Section) {
 		if !Known.Has(FilePath) || !(Known[FilePath].Text == FileContent) {
 				Sections := Map()
 				CurrentSection := ""
-				loop parse, FileContent, "`n", "`r" {
+				loop parse, FileContent, "`n`r" {
 						Line := Trim(A_LoopField, " `t")
 						if (Line == "" or SubStr(Line, 1, 1) == "#")
 								continue
@@ -1004,7 +1004,7 @@ LoadExtTomlFile(FilePath, CategoryLabel, SelectedSection := "", PersonalSource :
 		if SelectedSection != "" && TOML_UnreadableFile(FilePath)
 				throw Error("The selected extension source could not be read: " . FilePath)
 		SelectedFound := false
-		loop parse, FileContent, "`n", "`r" {
+		loop parse, FileContent, "`n`r" {
 				Line := Trim(A_LoopField, " `t")
 				if (Line == "" or SubStr(Line, 1, 1) == "#") {
 						continue
@@ -1182,7 +1182,7 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 			CurrentSec := ""
 
 			FileContent := ReadTomlFile(FilePath, Owner)
-			loop parse, FileContent, "`n", "`r" {
+			loop parse, FileContent, "`n`r" {
 					Line := Trim(A_LoopField, " `t")
 					if (Line == "" or SubStr(Line, 1, 1) == "#") {
 							continue
@@ -1286,7 +1286,7 @@ ReadTomlSectionsOrder(CategoryName, FilePath := "") {
 				return []
 		}
 		InMeta := false
-		loop parse, ReadTomlFile(FilePath), "`n", "`r" {
+		loop parse, ReadTomlFile(FilePath), "`n`r" {
 				Line := Trim(A_LoopField, " `t")
 				if (Line == "" or SubStr(Line, 1, 1) == "#") {
 						continue

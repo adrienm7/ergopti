@@ -21,7 +21,7 @@
  * build scripts and loads and runs the AutoHotkey suite's fast subset in the
  * moved copy; `--platform macos` runs the Lua meta group and `swift build` of
  * the native launcher there. Some generators need Linux tools (the pinned
- * Debian makensis), so the nightly rename-drill workflow moves on Linux,
+ * Debian makensis), so the rename-drill workflow moves on Linux,
  * keeps the moved tree with `--emit <tar>`, and the Windows and macOS jobs
  * run their gates in it with `--moved <tar>`: a move that only Windows or
  * macOS code notices fails too.

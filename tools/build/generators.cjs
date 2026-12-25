@@ -202,6 +202,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-home-row-hotkeys.cjs',
+		outputs: ['{ergoptia.windows}/_generated/home_row_hotkeys.ahk']
+	},
+	{
 		script: 'codegen/codegen-hotstring-template-registry.cjs',
 		outputs: ['{ergoptia.shared}/ui/_generated/hotstring_template_registry.js']
 	},
@@ -249,7 +253,7 @@ const GENERATORS = [
 		outputs: [
 			'{site_media}/film/captions.en.vtt',
 			'{site_media}/film/captions.fr.vtt',
-			`{site.routes}/${products.name('app', 'route')}/film-captions.json`
+			'{site}/content/data/_generated/film-captions.json'
 		]
 	},
 	{
@@ -331,7 +335,7 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-brightness-actions.cjs',
-		outputs: ['{ergoptia.shared}/shortcuts/engine/brightness_actions_data.lua']
+		outputs: ['{actions}/_generated/common/brightness_actions_data.lua']
 	},
 	{
 		script: 'codegen/codegen-secure-apps.cjs',
@@ -528,9 +532,9 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-action-catalogue.cjs',
 		outputs: [
-			'{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua',
+			'{actions}/_generated/common/catalogue_data.lua',
 			'{actions.catalog}/_generated/availability.md',
-			'{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua',
+			'{actions}/_generated/common/refused_actions.lua',
 			'{ergoptia.macos}/_generated/action_catalogue.lua',
 			'{ergoptia.linux}/_generated/action_catalogue.lua',
 			'{ergoptia.windows}/_generated/action_catalogue.ahk'
@@ -580,15 +584,7 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-feature-inventory.cjs',
-		outputs: [
-			'{ergoptia.docs}/feature-inventory.md',
-			'{site.routes}/ergoptia/feature-inventory.json',
-			'{site.routes}/ergoptia/action-inventory.json',
-			'{site.routes}/ergoptia/menu-gaps.json',
-			'{site.routes}/ergoptia/input-inventory.json',
-			'{site.routes}/ergoptia/behavior-inventory.json',
-			'{ergoptia.docs}/behavior-inventory.md'
-		]
+		outputs: ['{ergoptia.docs}/feature-inventory.md', '{ergoptia.docs}/behavior-inventory.md']
 	},
 	{
 		script: 'codegen/codegen-site-tokens.cjs',

@@ -61,7 +61,7 @@ end
 --- @return string|nil
 function M.character_for(numeric_code)
 	local name = hs.keycodes.map[numeric_code]
-	if type(name) ~= "string" or name == "" then return nil end
+	if type(name) ~= "string" then return nil end
 	local _, characters = name:gsub("[^\128-\191]", "")
 	if characters ~= 1 then return nil end
 	return name

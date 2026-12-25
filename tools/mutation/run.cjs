@@ -4,10 +4,11 @@
  * ==============================================================================
  * MODULE: Driver Mutation Testing
  * DESCRIPTION:
- * Changes the Lua and AutoHotkey code of a module one small piece at a time and
- * requires the driver's unit tests to notice each change. JavaScript and
- * TypeScript modules use Stryker; this command covers the two languages it
- * does not know, with the same rule: 100 %.
+ * Changes the Lua, AutoHotkey, Python or Go code of a module, or a Node script
+ * of the tools, one small piece at a time and requires the unit tests to notice
+ * each change. The other JavaScript and TypeScript modules use Stryker; this
+ * command covers what it does not know or judges too slowly, with the same
+ * rule: 100 %.
  *
  * FEATURES & RATIONALE:
  * 1. Verdicts are kept in .mutation-cache/ and reused while the source file and
@@ -21,6 +22,8 @@
  *   node run.cjs modules/<name>.mutation.json
  *       [--file=<repository path or glob>] [--sample=<count>] [--shard=<i>/<n>]
  *       [--workers=<count>] [--budget=<seconds>] [--report=<json>] [--list]
+ *       [--quick] (AutoHotkey lane: judge with the likeliest tests only, and once)
+ *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
  */
@@ -33,16 +36,16 @@ const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { readConfig } = require('./config.cjs');
-const { listMutants, applyMutant } = require('./mutants.cjs');
+const { LISTERS, openLane } = require('./lanes.cjs');
+const { applyMutant } = require('./mutants.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
-const { openLuaLane } = require('./lua-lane.cjs');
 const { DEAD, pending } = require('./verdicts.cjs');
 
 const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
 const PROGRESS_MS = 30000;
 const ALIVE = ['survived', 'uncovered'];
-const REPORTED = ['file', 'line', 'state', 'operator', 'original', 'replacement'];
+const REPORTED = ['file', 'line', 'state', 'operator', 'original', 'replacement', 'unrun'];
 const REPORTED_TESTS = 10;
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
@@ -53,11 +56,14 @@ function parseArguments(argv) {
 		const [name, value] = argument.split(/=(.*)/s);
 		if (!argument.startsWith('--') && !options.config) options.config = argument;
 		else if (['--file', '--report'].includes(name) && value) options[name.slice(2)] = value;
-		else if (['--sample', '--workers', '--budget'].includes(name) && /^[1-9]\d*$/.test(value))
+		else if (
+			['--sample', '--workers', '--budget', '--check-ceiling'].includes(name) &&
+			/^[1-9]\d*$/.test(value)
+		)
 			options[name.slice(2)] = Number(value);
 		else if (name === '--shard' && /^[1-9]\d*\/[1-9]\d*$/.test(value))
 			options.shard = value.split('/').map(Number);
-		else if (argument === '--list') options.list = true;
+		else if (['--list', '--quick'].includes(argument)) options[argument.slice(2)] = true;
 		else throw new Error(`unknown or incomplete option ${argument}`);
 	}
 	if (!options.config) throw new Error('name a <name>.mutation.json file');
@@ -109,12 +115,12 @@ function collect(config, files, options) {
 	let mutants = [];
 	for (const [file, lanes] of chosen) {
 		const source = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
-		const language = { '.lua': 'lua', '.ahk': 'ahk' }[path.extname(file)];
-		if (!language) throw new Error(`${file}: only Lua and AutoHotkey are mutated here`);
+		const list = LISTERS[path.extname(file)];
+		if (!list) throw new Error(`${file}: no lane mutates this language`);
 		const lines = source.split('\n');
 		const paths = twins(file, files);
 		const hash = digest(source).slice(0, 16);
-		for (const mutant of listMutants(source, language))
+		for (const mutant of list(source, file))
 			mutants.push({
 				...mutant,
 				file,
@@ -140,21 +146,48 @@ function collect(config, files, options) {
 
 /** Runs one mutant in a worker's sandbox and restores the source. */
 async function judge(lane, { mutant, tests }, worker, root) {
+	if (lane.judgeMutant) return lane.judgeMutant(worker, mutant, tests);
 	const expected = lane.baseline && (await lane.baseline(worker, tests));
 	const write = (text) => {
 		for (const file of mutant.paths) fs.writeFileSync(path.join(root, file), text);
 	};
 	write(applyMutant(mutant.source, mutant));
 	try {
-		return await lane.judge(worker, tests, expected);
+		return await lane.judge(worker, tests, expected, mutant);
 	} finally {
 		write(mutant.source);
 	}
 }
 
+/**
+ * Judges what the lane can judge many at a time, and returns the mutants left.
+ * A survivor is judged again alone, unless the run is a quick one: such a
+ * verdict can only be too severe, so it is reported but never kept.
+ */
+async function settle(name, lane, todo, { cache, deadline, quick }) {
+	if (!lane.settle) return todo;
+	const settled = new Set();
+	let told = Date.now();
+	const record = (job, state) => {
+		const { mutant, id, tests } = job;
+		if (state === 'survived' && !quick) return;
+		settled.add(job);
+		Object.assign(mutant, { state, tests });
+		if (state === 'killed')
+			cache.set(id, { state, tests: tests.map((file) => [file, lane.hashOf(file)]) });
+		if (Date.now() - told > PROGRESS_MS) {
+			told = Date.now();
+			console.log(`  ${name}: ${settled.size} of ${todo.length} mutants settled in batches`);
+		}
+	};
+	await lane.settle(todo, record, deadline);
+	return todo.filter((job) => !settled.has(job));
+}
+
 /** Judges every mutant in one lane, skipping those an earlier lane killed. */
-async function runLane(name, lane, mutants, { cache, roots, each, deadline }) {
-	const todo = pending(name, lane, mutants, cache);
+async function runLane(name, lane, mutants, context) {
+	const { cache, roots, each, deadline, quick } = context;
+	const todo = await settle(name, lane, pending(name, lane, mutants, cache), context);
 	for (let index = 0; index < todo.length; index += LOAD_BATCH) {
 		const batch = todo.slice(index, index + LOAD_BATCH);
 		const loads = lane.loads(batch.map(({ mutant }) => applyMutant(mutant.source, mutant)));
@@ -169,7 +202,9 @@ async function runLane(name, lane, mutants, { cache, roots, each, deadline }) {
 		else {
 			const { state, tests } = await judge(lane, job, worker, roots[worker]);
 			Object.assign(mutant, { state, tests });
-			cache.set(id, { state, tests: tests.map((file) => [file, lane.hashOf(file)]) });
+			// The other tests can still kill what a quick look let live.
+			if (!quick || state !== 'survived')
+				cache.set(id, { state, tests: tests.map((file) => [file, lane.hashOf(file)]) });
 			done += 1;
 		}
 		if (Date.now() - told > PROGRESS_MS) {
@@ -218,7 +253,8 @@ function printSurvivors(alive) {
 	for (const mutant of alive)
 		console.log(
 			`${mutant.state.toUpperCase().padEnd(9)} ${mutant.file}:${mutant.line} ${mutant.operator}: ` +
-				`${short(mutant.original)} -> ${short(mutant.replacement) || '(removed)'}`
+				`${short(mutant.original)} -> ${short(mutant.replacement) || '(removed)'}` +
+				(mutant.unrun?.length ? ` [${mutant.unrun.length} checks not run]` : '')
 		);
 }
 
@@ -242,6 +278,11 @@ function report(mutants, total, stale, options) {
 		`\nMutation score ${percent(value)} over ${mutants.length} of ${total} mutants ` +
 			`${JSON.stringify(states)}${left ? `; ${left} left out` : ''}`
 	);
+	const partly = alive.filter(({ unrun }) => unrun?.length);
+	if (partly.length > 0) {
+		console.log(`${partly.length} survivors were judged without these checks:`);
+		for (const check of new Set(partly.flatMap(({ unrun }) => unrun))) console.log(`  ${check}`);
+	}
 	if (options.report) {
 		const survivors = alive.map(({ text, tests, ...mutant }) => ({
 			...Object.fromEntries(REPORTED.map((key) => [key, mutant[key]])),
@@ -254,6 +295,25 @@ function report(mutants, total, stale, options) {
 	return alive.length === 0 && left === 0 && stale.length === 0 && value !== null ? 0 : 1;
 }
 
+/** What a lane needs to run: its tests, the files it mutates and the sandboxes. */
+function laneOptions(name, { config, files, mutants, options, sandboxes, cache, each }) {
+	const own = config.targets.filter(({ lane }) => lane === name);
+	const chosen = mutants.filter(({ lanes }) => lanes.includes(name));
+	return {
+		driver: name,
+		tests: (file) => own.some((target) => target.tests(file)),
+		files,
+		roots: sandboxes.roots,
+		cache,
+		each,
+		quick: options.quick,
+		mutated: [...new Set(chosen.map(({ file }) => file))],
+		ceiling: options['check-ceiling'],
+		// What a check executes is the same whichever configuration asks.
+		coverage: name === 'node' ? openCache('node-coverage') : undefined
+	};
+}
+
 async function main() {
 	const options = parseArguments(process.argv.slice(2));
 	const config = readConfig(options.config);
@@ -261,7 +321,9 @@ async function main() {
 	const { mutants, total } = collect(config, files, options);
 	console.log(`${total} mutants listed, ${mutants.length} to judge`);
 	if (options.list) return 0;
-	const sandboxes = openSandboxes(options.workers, files);
+	// The Go lane compiles through an overlay: it needs no copy of the tree.
+	const copied = config.targets.some(({ lane }) => lane !== 'go');
+	const sandboxes = openSandboxes(copied ? options.workers : 0, files);
 	const interrupt = () => {
 		sandboxes.dispose();
 		process.exit(130);
@@ -273,19 +335,17 @@ async function main() {
 		cache,
 		each,
 		roots: sandboxes.roots,
+		quick: options.quick,
 		deadline: options.budget ? Date.now() + options.budget * 1000 : null
 	};
 	try {
 		for (const name of new Set(mutants.flatMap(({ lanes }) => lanes))) {
-			const own = config.targets.filter(({ lane }) => lane === name);
-			const tests = (file) => own.some((target) => target.tests(file));
-			// Wine is asked for only by a module that mutates AutoHotkey.
-			const lane =
-				name === 'windows'
-					? await require('./ahk-lane.cjs').openAhkLane({ tests, roots: sandboxes.roots })
-					: await openLuaLane({ driver: name, tests, files, roots: sandboxes.roots, cache, each });
+			const lane = await openLane(
+				laneOptions(name, { config, files, mutants, options, sandboxes, cache, each })
+			);
 			try {
 				await runLane(name, lane, mutants, context);
+				lane.annotate?.(mutants.filter(({ lanes }) => lanes.includes(name)));
 			} finally {
 				lane.dispose();
 			}
@@ -293,7 +353,8 @@ async function main() {
 	} finally {
 		sandboxes.dispose();
 	}
-	const partial = options.file || options.sample || options.shard || options.budget;
+	const partial =
+		options.file || options.sample || options.shard || options.budget || options.quick;
 	const stale = acceptEquivalents(mutants, config.equivalents);
 	return report(mutants, total, partial ? [] : stale, options);
 }

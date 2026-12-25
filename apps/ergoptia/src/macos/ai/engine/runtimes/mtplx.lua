@@ -333,11 +333,12 @@ function M.pull(repo, on_progress, on_done, options)
 		local ok = status == 0 and M.model_installed(repo)
 		if ok then
 			Logger.success(LOG, "The MTPLX pack %s is pulled.", repo)
+			settle(true)
 		else
 			Logger.error(LOG, "The MTPLX pull of %s failed (exit %s): %s.", repo, tostring(status),
 				tostring(job.failed_message))
+			settle(false, job.failed_message or "exit " .. tostring(status))
 		end
-		settle(ok, ok and nil or (job.failed_message or "exit " .. tostring(status)))
 	end, function(line)
 		local percent, event = M.parse_progress(line)
 		if percent and percent ~= job.percent then
@@ -383,7 +384,7 @@ end
 
 --- Whether a port is taken by a server this module started.
 local function port_owned(port)
-	for _, entry in pairs(_servers) do if entry.port == port then return true end end
+	for entry in pairs(_servers) do if entry.port == port then return true end end
 	return false
 end
 
@@ -395,7 +396,8 @@ function M.find_free_port(on_found)
 		if port > config.port_range.last then on_found(nil) return end
 		if port_owned(port) then try(port + 1) return end
 		host().probe("http://" .. config.host .. ":" .. port .. config.ready_path, function(status)
-			if status == 0 then on_found(port) else try(port + 1) end
+			-- Another search may have taken the port while this probe was out.
+			if status == 0 and not port_owned(port) then on_found(port) else try(port + 1) end
 		end)
 	end
 	try(config.port_range.first)

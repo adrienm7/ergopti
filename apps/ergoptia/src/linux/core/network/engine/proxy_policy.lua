@@ -36,8 +36,9 @@ local function read_declaration(relative, unavailable, invalid)
 	local read_ok, bytes = pcall(file.read, file, 32769)
 	local close_ok, closed = pcall(file.close, file)
 	if not read_ok or type(bytes) ~= "string" or #bytes > 32768 or not close_ok or not closed then return nil, unavailable end
-	local decoded, data = pcall(Json.decode, bytes)
-	if not decoded then return nil, invalid end
+	-- The decoder answers nil for malformed text; it never raises on a string.
+	local data = Json.decode(bytes)
+	if type(data) ~= "table" then return nil, invalid end
 	return data, nil
 end
 

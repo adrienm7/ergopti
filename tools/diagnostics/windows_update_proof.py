@@ -21,7 +21,7 @@ Verdict, for each published release:
 4. nothing but the new application is left in the folder.
 
 Usage:
-    windows_update_proof.py run <application.exe> <output>
+    windows_update_proof.py run [--disposable] <application.exe> <output>
 """
 
 import argparse
@@ -36,6 +36,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from application_logs import read_logs  # noqa: E402
 from local_github import HOSTS, NEW_TAG, command, prepare_github, serve  # noqa: E402
 from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
@@ -195,12 +196,6 @@ def digest(file):
         return None
 
 
-def read_logs(profile):
-    """Return everything the application logged for this profile."""
-    logs = sorted(profile.rglob("*.log"), key=lambda log: log.stat().st_mtime)
-    return "\n".join(log.read_text(encoding="utf-8", errors="replace") for log in logs)
-
-
 def judge(observed):
     """Return every reason one update is refused, none when it is accepted."""
     reasons = []
@@ -319,6 +314,15 @@ def registry_keys():
     ]
 
 
+def clear_registry(disposable):
+    """Forget what an earlier start left, on a machine that says it is disposable alone."""
+    keys = registry_keys()
+    if keys and not disposable:
+        raise RuntimeError("The application was used here: run this on a disposable machine.")
+    for key in keys:
+        command("reg", "delete", key, "/f")
+
+
 def trust(work):
     """Point GitHub's names here and trust the throwaway authority; return how to undo it."""
     authority = work / "certificate/authority.pem"
@@ -342,10 +346,9 @@ def trust(work):
     return undo
 
 
-def run(application, output):
+def run(application, output, disposable):
     """Prove every chosen published release against one built application."""
-    if registry_keys():
-        raise RuntimeError("The application was used here: run this on a disposable machine.")
+    clear_registry(disposable)
     work = output.resolve()
     offered = work / "offered"
     offered.mkdir(parents=True)
@@ -364,8 +367,7 @@ def run(application, output):
                 observed = update(archive, offered / CURRENT_EXE, home)
             finally:
                 stop(home)
-                for key in registry_keys():
-                    command("reg", "delete", key, "/f")
+                clear_registry(disposable=True)
             reasons = judge(observed)
             print(f"  {json.dumps(observed)}", flush=True)
             for reason in reasons:
@@ -386,8 +388,13 @@ def main():
     step = parser.add_subparsers(dest="step", required=True).add_parser("run")
     step.add_argument("application", type=Path)
     step.add_argument("output", type=Path)
+    step.add_argument(
+        "--disposable",
+        action="store_true",
+        help="this machine is thrown away: delete the registry keys earlier starts left",
+    )
     arguments = parser.parse_args()
-    return run(arguments.application, arguments.output)
+    return run(arguments.application, arguments.output, arguments.disposable)
 
 
 if __name__ == "__main__":

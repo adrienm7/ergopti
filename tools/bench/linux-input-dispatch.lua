@@ -96,7 +96,7 @@ end
 local requests, counting = 0, false
 if FOCUS == "admitted" then
 	package.preload["platform.focus.atspi_focus_watch"] = function()
-		local Fixture = require("tests.support.focus_watch_fixture")
+		local Fixture = require("tests.support.platform.focus_watch_fixture")
 		return { new = function()
 			local watcher = Fixture.new()
 			local barrier = watcher.barrier

@@ -11,7 +11,12 @@
  * 1. A tokenizer that loses its place would silently list fewer mutants, and a
  *    module would then reach 100 % by testing less: each construct that could
  *    hide code (comments, long strings, escapes) is followed by code here.
- * 2. Every configuration of the repository is read, so a typo in one fails now
+ * 2. The AutoHotkey lane runs only the tests it measured entering a function. A
+ *    function it does not see, or a test file its trimmed runner forgets, would
+ *    leave mutants to the wrong tests: each shape of both is pinned here.
+ * 3. A batch weaves many mutants into one script: what it weaves, what it leaves
+ *    apart and which line holds which mutant are pinned.
+ * 4. Every configuration of the repository is read, so a typo in one fails now
  *    rather than in the next mutation run.
  * ==============================================================================
  */
@@ -28,6 +33,9 @@ const { CONFIG_SUFFIX, readConfig } = require('../mutation/config.cjs');
 const { LuaLane } = require('../mutation/lua-lane.cjs');
 const { holds } = require('../mutation/verdicts.cjs');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
+const { checkAhkLane } = require('./lib/ahk-mutation-cases.cjs');
+const { checkKillOrder } = require('./lib/kill-order-cases.cjs');
+const { checkLuaCoverage } = require('./lib/lua-coverage-cases.cjs');
 
 /** The mutated sources of one text, as « original -> replacement ». */
 function swaps(source, language) {
@@ -97,6 +105,68 @@ assert.deepEqual(swaps(ahk, 'ahk'), [
 
 const [first] = listMutants('return a == b\n', 'lua').filter(({ original }) => original === '==');
 assert.equal(applyMutant('return a == b\n', first), 'return a ~= b\n');
+
+// An assignment is removed; a declaration, a table key and a function stay.
+const assignments = (source, language) =>
+	listMutants(source, language)
+		.filter(({ operator }) => operator === 'assignment')
+		.map(({ original }) => original);
+assert.deepEqual(
+	assignments(
+		[
+			'if a then b = 2 else c.d[k] = f(x)',
+			'\tor 3 end',
+			'local e = 1',
+			'x, y = y, x',
+			'M.g = function()',
+			'\th = nil',
+			'end',
+			't = { u = 1; v = 2 }',
+			'w = not z',
+			'local n <const> = 1'
+		].join('\n'),
+		'lua'
+	),
+	['b = 2', 'c.d[k] = f(x)\n\tor 3', 'x, y = y, x', 'h = nil', 't = { u = 1; v = 2 }', 'w = not z']
+);
+assert.deepEqual(
+	assignments(
+		'F(A := 1) {\n\tstatic S := 2\n\tthis.B := A\n\t\t. "c"\n\tC := Map("k", 1)\n\tC.D := true\n\tG()\n\tC.D .= "x"\n}\n',
+		'ahk'
+	),
+	['this.B := A\n\t\t. "c"', 'C := Map("k", 1)', 'C.D := true', 'C.D .= "x"']
+);
+
+// Names every JavaScript object has, wording handed to pcall and attributes are no mutants.
+assert.deepEqual(swaps('local toString <const> = constructor', 'lua'), []);
+assert.deepEqual(swaps('local ok = pcall(Logger.info, LOG, "wording")', 'lua'), []);
+
+// A replacement never merges with its neighbour.
+const applied = (source, replaced) =>
+	applyMutant(
+		source,
+		listMutants(source, 'lua').find(({ original }) => original === replaced)
+	);
+assert.equal(applied('local v = x+-z', '+'), 'local v = x- -z');
+assert.equal(applied('return-x', '-'), 'return x');
+
+// A condition and a value go on over the lines their operators join.
+assert.deepEqual(
+	swaps(
+		'F(A*) {\n\tif A\n\t\t&& B {\n\t\tN := N.%A%\n\t}\n\tG(A*)\n\treturn A\n\t\t. B\n}\n',
+		'ahk'
+	),
+	[
+		'A\n\t\t&& B -> (true)',
+		'A\n\t\t&& B -> (false)',
+		'&& -> ||',
+		'N := N.%A% -> ',
+		'G(A*) -> ',
+		'A\n\t\t. B -> ""'
+	]
+);
+
+checkAhkLane();
 
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-config-'));
 try {
@@ -188,7 +258,7 @@ const configs = gitPaths(REPO_ROOT, ['ls-files', '-z']).filter((file) =>
 );
 for (const file of configs) readConfig(path.join(REPO_ROOT, file));
 
-checkVerdictLife().then(
+Promise.all([checkVerdictLife(), checkKillOrder(), checkLuaCoverage()]).then(
 	() =>
 		console.log(`[OK] driver mutation: operators pinned, ${configs.length} configuration(s) read.`),
 	(error) => {

@@ -12,7 +12,7 @@ dialog, fills it and applies each change; its button shows only when it can.
 	import paths from '#manifest/paths.json' with { type: 'json' };
 	import { DEFAULT_LANGUAGE } from '#lib/i18n/languages.js';
 	import { pageTranslator } from '#lib/i18n/page.js';
-	import { READING_ATTRIBUTE } from '#lib/js/earlyPreferences.js';
+	import { READING_ATTRIBUTE, READING_STORAGE_KEY } from '#lib/js/earlyPreferences.js';
 	import { ROUTES, isAt } from '#lib/navigation.js';
 	import { publicRoot } from '#lib/publicRoot.js';
 
@@ -29,8 +29,8 @@ dialog, fills it and applies each change; its button shows only when it can.
 		colors: 'cvd',
 		motion: 'reduce'
 	};
-	/** The page of the former one-page site's sections, for the home page's old anchors. */
-	const FORMER_SECTIONS = '/ergopti/presentation';
+	/** The page about the layout, for the home page's old anchors: its sections were about it. */
+	const FORMER_SECTIONS = '/fr/ergopti';
 </script>
 
 <dialog
@@ -39,6 +39,7 @@ dialog, fills it and applies each change; its button shows only when it can.
 	closedby="any"
 	data-owner={asset(`${publicRoot(paths, 'lab.ui')}/a11y_prefs.js`)}
 	data-prefix={READING_ATTRIBUTE}
+	data-storage={READING_STORAGE_KEY}
 	data-refused={t('reading.refused')}
 	data-missing={t('reading.missing')}
 	data-former={isAt(page.route.id, ROUTES.home) && language === DEFAULT_LANGUAGE

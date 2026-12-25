@@ -2,9 +2,9 @@
 
 # @ergopti/corpus
 
-<!-- translates: da7890910b85 -->
+<!-- translates: 1f79c54345e4 -->
 
-Le corpus que compte l’analyse des dispositions : des textes, des listes de fréquences de mots et des tables de comptage par langue, avec le registre de leurs licences.
+Le corpus que compte l’analyse des dispositions : des textes, des listes de fréquences de mots et des tables de comptage par langue, avec le registre de leurs licences. Installé depuis npm, il donne les fréquences des mots, des lettres, des paires et des triplets de lettres dans sept langues. Chaque table vient avec sa source, sa licence et la mention à citer.
 
 ## Rôle
 
@@ -27,7 +27,7 @@ la table des chemins publics de `manifest/paths.json`.
 
 ## API publique
 
-<!-- translates: 0a118195a50e -->
+<!-- translates: 703a576b78bb -->
 
 Le point d’entrée public est `src/common/index.js`. Il exporte l’emplacement des données, pour que
 personne n’ait à écrire l’arborescence en dur. Ses exports sont `CATALOG_DIR`, `COMMON_DIR`,
@@ -35,6 +35,9 @@ personne n’ait à écrire l’arborescence en dur. Ses exports sont `CATALOG_D
 une langue inconnue), `REGISTER_PATH`, `TEXT_SOURCES_PATH`, `COUNT_TABLE_SOURCES_PATH` et
 `CODE_DIR`. Les outils du dépôt lisent les mêmes dossiers par les identifiants `corpus`,
 `corpus.common` et `corpus.languages` de `manifest/paths.json`.
+
+npm reçoit `src/node/index.js` (`listTables`, `readTable`) et les tables de fréquences dont la
+licence est ouverte, sans les textes.
 
 `src/common/conversion_corpus.py` est le script Python que le site propose au
 téléchargement : il réécrit un dossier de textes avec les raccourcis d’Ergopti+.

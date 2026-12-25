@@ -57,6 +57,7 @@ local function fixture(layout, form, source_override)
 		end,
 		keycodes = function() return KEYCODES end,
 		registry = function() return REGISTRY end,
+		shortcut_layouts = function() return Json.decode(read_all(helpers.shared("layouts/data/shortcut_layouts.json"))) end,
 		keyboard_type = function() return 1 end,
 		physical_code = function(entry)
 			local iso = type(entry.macos_iso) == "table" and entry.macos_iso.hs or entry.hs
@@ -198,6 +199,20 @@ helpers.describe("layout emulation (macOS keymap tap)", function()
 		helpers.assert_true(not M.key_down(e, KC_Q), "the chord is kept")
 		helpers.assert_eq(e.keycode, 6, "Cmd+Z where Ergopti has z")
 		helpers.assert_nil(e.unicode, "a chord's text is the application's")
+	end)
+
+	helpers.it("sends the shortcuts of another layout and types its own (shortcut-layout)", function()
+		local M, record = fixture({ emulated_layout = "ergopti", ergopti_base = true, shortcut_layout = "azerty" })
+		helpers.assert_true(M.reload(), "the choice loads")
+		record.keys = { a = 0, z = 6 }
+		for _, flags in ipairs({ { cmd = true }, { ctrl = true }, { cmd = true, shift = true } }) do
+			local e = event(flags, "q")
+			helpers.assert_true(not M.key_down(e, KC_Q), "the chord is kept")
+			helpers.assert_eq(e.keycode, 0, "the A of AZERTY, not the layout's z")
+		end
+		local typed = event({}, "q")
+		M.key_down(typed, KC_Q)
+		helpers.assert_eq(typed.unicode, "è", "the key still types è")
 	end)
 
 	-- A chord of two modifiers takes the key of the layout's character, as a

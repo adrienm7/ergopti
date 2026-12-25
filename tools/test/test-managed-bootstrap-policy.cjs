@@ -317,7 +317,7 @@ function admitGoClosure(moduleText, inputs) {
 		moduleText,
 		/^module github\.com\/adrienm7\/ergopti\/static\/ergopti_plus\/_shared\/go\/native_http$/m
 	);
-	assert.match(moduleText, /^go 1\.22$/m, 'integer range tests require Go 1.22');
+	assert.match(moduleText, /^go 1\.24$/m, 'a token draw that cannot fail requires Go 1.24');
 	assert.doesNotMatch(
 		moduleText,
 		/^(?:require|replace|exclude)\b/m,
@@ -353,7 +353,7 @@ for (const name of canonicalEmbeds.keys()) {
 	assert.throws(() => admitGoClosure(goModule, stale));
 	controls += 2;
 }
-assert.throws(() => admitGoClosure(goModule.replace('go 1.22', 'go 1.21'), goInputs));
+assert.throws(() => admitGoClosure(goModule.replace('go 1.24', 'go 1.23'), goInputs));
 assert.throws(() =>
 	admitGoClosure(
 		goModule.replace('module github.com/adrienm7/', 'module foreign.invalid/'),
