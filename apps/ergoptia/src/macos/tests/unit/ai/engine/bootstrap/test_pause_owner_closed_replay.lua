@@ -33,4 +33,18 @@ helpers.describe("bootstrap pause owner replay refused while the script closes",
 			helpers.assert_eq(controller.is_committed(token), true)
 		end)
 	end)
+
+	helpers.it("does not leave to a newer pause an intent the replay ended itself", function()
+		World.run(function(controller, world)
+			local token = World.committed(controller)
+			helpers.assert_eq(world.owner.pause(), true)
+			world.epoch = 6
+			helpers.assert_eq(world.owner.resume(), true)
+			world.replay = function() controller.complete(token); return false end
+			world.fire()
+			helpers.assert_nil(controller.current_for_test())
+			helpers.assert_eq(token.resume_needed, false)
+			helpers.assert_eq(World.errors(world), 1, "the refused replay is reported")
+		end)
+	end)
 end)

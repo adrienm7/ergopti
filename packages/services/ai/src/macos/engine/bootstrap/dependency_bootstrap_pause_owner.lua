@@ -106,6 +106,7 @@ function M.new(options)
 		revoke(token)
 		token.cancelled = true
 		token.intent_committed = false
+		token.resume_needed = false
 	end
 
 	--- Invokes the checker-owned exact resource join.
