@@ -135,8 +135,6 @@ end
 --- A fresh handler of one window.
 local function handler(app)
 	local Bridge = helpers.load_module(MODULE)
-	Bridge._reset()
-	Bridge.editor._reset()
 	return app == EDITOR and Bridge.editor or Bridge, Bridge
 end
 
@@ -176,6 +174,36 @@ local function message_cases()
 				handler(message[1]).on_message(message[2], state, context)
 				helpers.assert_eq(record.late, {}, message[2].action .. " after look " .. allowed)
 			end
+		end
+	end)
+
+	helpers.it("refuses to open the editor for a page that is gone, or a machine-wide install no registry offers", function()
+		local state = daemon({ allowed = 1 })
+		local context = { app_name = MANAGER, epoch = 1 }
+		helpers.assert_eq(handler(MANAGER).on_message({ action = "open_editor" }, state, context), { handled = false })
+		state = daemon()
+		state.layout_registry.install_system = nil
+		helpers.assert_eq(handler(MANAGER).on_message({ action = "install_system", id = "a" }, state, context), { handled = false })
+	end)
+
+	-- A window closed during an operation left the emulation typing the old layout, and
+	-- the extension of the new one unloaded until the next start.
+	helpers.it("applies a layout change whose window closed while it ran (layout-change-closed-window)", function()
+		for operation, message in pairs({ composer_save = { action = "composer_save", source = "s", keylayout = "k" },
+			install = { action = "install", id = "composed" }, uninstall = { action = "uninstall", id = "composed" } }) do
+			local app = operation == "composer_save" and EDITOR or MANAGER
+			local state, record = daemon()
+			local finish = nil
+			local layout = { id = "composed", name = "C" }
+			state.layout_registry.snapshot = function() return { platform = "linux", installed = { composed = layout }, index = { layouts = { layout } } } end
+			state.layout_registry[operation] = function(...) finish = select(select("#", ...), ...) end
+			state.layout_emulation.status = function() return { active = true, id = "composed" } end
+			local Window = handler(app)
+			Window.on_message(message, state, { app_name = app, epoch = 1 })
+			Window.on_window_closed(1)
+			local scripts = #record.scripts
+			finish(true)
+			helpers.assert_eq({ record.effects.reload_if_started, #record.scripts }, { 1, scripts }, operation)
 		end
 	end)
 
@@ -272,6 +300,9 @@ local function waiting_cases()
 		Editor._reset()
 		Editor.on_message({ action = "ready" }, state, { app_name = EDITOR, epoch = 1 })
 		helpers.assert_eq({ pushes(record, EDITOR, "studioNav"), pushes(record, EDITOR, "studioTab") }, { 0, 0 })
+		Editor._reset()
+		Editor.want_tab("compare")
+		helpers.assert_eq(pushes(record, EDITOR, "studioTab"), 0, "nor the page it had")
 	end)
 
 	helpers.it("tells the page and the log why the navigation layer cannot be shown", function()
