@@ -1307,6 +1307,153 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "The value is only compared with a snapshot reached after MenuRenderer_GroupRow and MenuRenderer_TemplateRows succeeded, which both require the key to hold an Array of rows in the same manifest root; nothing runs in between that edits the root, so the default is never used. Probed: with the key absent, false or true the function returns false before and after the mutation."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_OnWarningInstallClick(ItemName := \"\", ItemPos := 0, MenuObj := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The three menu-callback parameters are never read in the body; their defaults only make the arguments optional, which stays true."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_OnWarningInstallClick(ItemName := \"\", ItemPos := 0, MenuObj := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The three menu-callback parameters are never read in the body; their defaults only make the arguments optional, which stays true."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "return MenuRenderer_Build(\"llm_ollama_runtime_rows\", \"LLM\", Map(), Map(), Map(), Commands, Getters)",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "CategoryName reaches only feature, group, action and letter_picker rows; llm_ollama_runtime_rows holds command rows and a separator only, so no row, label or log reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "LLM_Menu_OnToggle(EnablePort := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "EnablePort is only passed to LLM_Menu_RequestEnableAdmission, whose every read goes through _LLM_Menu_EnablePort, which ignores any value that is not a Map: 1 behaves like 0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "ToggleResult := \"not-confirmed\"",
+			"original": "\"not-confirmed\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_ObservationEnd maps every value other than 1, 0 and 'reentrant-refusal' to status=not-confirmed, and ToggleResult is returned only after being reassigned, so '' and 'not-confirmed' are indistinguishable."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "&& LLM_EnableRequiresProbe(_LLM_Menu.Get(\"backend\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "LLM_EnableRequiresProbe returns Backend == 'ollama'; '' and 'mutated' are both false and the value is used nowhere else."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SaveFullConfig and everything it forwards WriterFn to test it only with HasMethod(WriterFn, 'Call'), false for both 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "TimerFn is only forwarded to _ConfigArmFullSaveRetry, which tests HasMethod(TimerFn, 'Call'): false for both 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ExistingOwner is only tested with 'is Object', false for both 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CollectFn is only tested with HasMethod(CollectFn, 'Call'), false for both 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "try ReloadAccepted := ReloadPreservingSuspend(0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ExistingBundle is only tested with 'is Object', and when it is not one the acquired bundle replaces it: 1 behaves like 0 in ReloadPreservingSuspend."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_PrivacyWrite(Expected, Key, Path, Updates, WriterFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "WriterFn is only used through HasMethod(WriterFn, 'Call'), false for both 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "LLM_Menu_ScheduleBackendLifecycle(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "ShowUi only becomes the intent's show_ui, read by the Ollama branch alone. This line runs when the committed backend is 'api', and in production Candidate is the state just published to _LLM_Menu (the configuration bundle is still held), so the captured intent takes the API branch, which never reads it. Only a hand-built Candidate that disagrees with _LLM_Menu could show it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_InfoBarWrite(Expected, Path, Updates, WriterFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "WriterFn is only used through HasMethod(WriterFn, 'Call'), false for both 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "LLM_Menu_SetIndent(lvl, Expected := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Expected is only tested with 'is Map', false for both 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "Writer := Expected is Map ? _LLM_Menu_IndentWrite.Bind(Expected) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The unheld Writer becomes CommitMutation's WriterFn, tested only with HasMethod(..., 'Call'): false for both 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_IndentWrite(Expected, Path, Updates, WriterFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "WriterFn is only used through HasMethod(WriterFn, 'Call'), false for both 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "Outcome := receipt is Map && receipt.Get(\"durable_mode\", false) ? AppPicker_BeginDurableSave(receipt) : 0",
+			"original": "false",
+			"replacement": "true",
+			"reason": "When the receipt has no durable_mode the mutant calls AppPicker_BeginDurableSave, which itself reads durable_mode with a false default and returns 0: same Outcome, no side effect."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "Outcome := receipt is Map && receipt.Get(\"durable_mode\", false) ? AppPicker_BeginDurableSave(receipt) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Outcome is consumed only through 'is Map' (CommitMutation, _ConfigDurableWriteStart/End); 1 and 0 are both ignored."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_ApplyStandardCommitted, 0, 0, 0, 0, 0, 0, 0, Outcome)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "WriterFn, NotifyFn, AcquireFn, SettleFn, CollectFn, PrepareFn and PublishFn are each used only through HasMethod(fn, 'Call') (or forwarded to code that does), false for both 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "new_tag := _LLM_ResolveOllamaTagCore(replacement, false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The replacement comes from LLM_PickBestInstalledDisplayName: either a name whose resolved tag is in the installed list, or an installed tag itself. Both resolve before the log_unknown branch, so the flag changes nothing."
 		}
 	]
 }
