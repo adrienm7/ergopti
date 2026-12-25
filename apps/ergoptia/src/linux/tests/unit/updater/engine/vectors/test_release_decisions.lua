@@ -284,4 +284,11 @@ helpers.describe("release decision edges", function()
 		helpers.assert_eq(ok, true)
 		helpers.assert_nil(chosen)
 	end)
+
+	helpers.it("(release-assets) a list numbered from zero with a hole is not a list", function()
+		-- Two entries and a length of two, yet neither is the first.
+		local assets = { nil, asset("app.zip") }
+		assets[0] = asset("app.tar.xz")
+		helpers.assert_eq({ ReleaseAssets.select(release(assets), identity()) }, { nil, "invalid-release" })
+	end)
 end)

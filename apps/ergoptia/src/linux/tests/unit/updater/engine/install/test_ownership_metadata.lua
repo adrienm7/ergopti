@@ -150,6 +150,8 @@ helpers.describe("installation receipt listings", function()
 		for folder, name in pairs({ ["/linux/sib"] = ".", ["/linux/e1/e2"] = "..", ["/linux/e1"] = "/../sib" }) do
 			helpers.assert_nil(owned_listing(folder, function() return name, "directory" end), name)
 		end
+		-- A leading separator is the only one of this name.
+		helpers.assert_nil(owned_listing("/linux/e1", function() return "/e2", "directory" end), "/e2")
 	end)
 
 	helpers.it("(receipt-listing) a failed listing is never read as an empty folder", function()
