@@ -81,6 +81,8 @@ function M.new(ports)
 		return accepted or (decision.abandon_reload and ports.shutdown.is_requested())
 	end
 
+	local await = QuitAdmission.single_wait()
+
 	return function(reason)
 		-- The tray row's closed reason (_shared/core/logger/data/vocabulary.json);
 		-- a shortcut or gesture names its own source.
@@ -88,7 +90,7 @@ function M.new(ports)
 		assert(type(reason) == "string" and reason ~= "", "a user Quit names its source")
 		local returned = false
 		local result = false
-		local state = QuitAdmission.await({
+		local state = await({
 			facts = function()
 				local reloading = ports.reload_in_flight() == true
 				return {
@@ -108,7 +110,8 @@ function M.new(ports)
 			on_refused = function(decision)
 				if not decision.timed_out then Logger.warn(LOG, "%s", decision.message) end
 				result = false
-				if returned then ports.notify_refused(decision) end
+				-- A click during the wait returns true: only this notice can answer it.
+				if returned or decision.already_waiting then ports.notify_refused(decision) end
 			end,
 		})
 		returned = true
