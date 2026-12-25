@@ -38,8 +38,8 @@ vite.config.ts.timestamp-*
 /apps/video/out/
 # The browser hotstring engine's coverage and mutation reports (its Stryker
 # sandbox is .stryker-tmp/ below)
-**/hotstrings-web/coverage/
-**/hotstrings-web/reports/
+packages/features/hotstrings/web/coverage/
+packages/features/hotstrings/web/reports/
 
 
 

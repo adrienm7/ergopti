@@ -124,6 +124,16 @@ assert.deepEqual(
 	[]
 );
 
+// So is the package a feature publishes for the browser, with the package shape.
+const WEB_PACKAGE = [`${FEATURE}/web/module.json`, `${FEATURE}/web/src/web/index.ts`];
+const NESTED = [
+	{ dir: FEATURE, kind: 'package' },
+	{ dir: `${FEATURE}/web`, kind: 'package' }
+];
+assert.deepEqual(check([...complete, ...WEB_PACKAGE], NESTED), []);
+refuses([...WEB_PACKAGE, `${FEATURE}/web/lib/index.ts`], /zz\/web\/lib\/: unknown folder/, NESTED);
+refuses([`${FEATURE}/web/index.ts`], /zz\/web\/: unknown folder/);
+
 // The module around it is still checked, its own files alone.
 refuses([`${FEATURE}/notes.txt`, `${FEATURE}/catalog/module.json`], /zz\/notes.txt: unknown file/, [
 	{ dir: FEATURE, kind: 'package' },

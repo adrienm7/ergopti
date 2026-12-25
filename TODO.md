@@ -156,11 +156,8 @@ fifteen geometries as an accessible SVG with a table view, and every keyboard of
 is drawn with it (`test-keyboards-use-keyviz.cjs`); the hand-kept `static/layouts/visualisation` JSON, its display patch
 and its codegen are retired, and the plus variant reads its hotstring layers and tap-hold keys from their data. Left:
 
-- [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
-      once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
-      of `packages/features/hotstrings`, which since 2026-12-20 holds the shared engine, its vectors and the
-      catalogue (`@ergopti/hotstrings-catalog`). Its vectors keep their `*_vectors.json` names until the drivers read
-      them as `tests/common/unit/*.cases.json` instead of through the mount.
+- [ ] **Hotstrings vectors as unit cases.** They keep their `*_vectors.json` names until the drivers read them as
+      `tests/common/unit/*.cases.json` instead of through the mount.
 - [ ] **Every top-level module importable by other projects (maintainer wish, 2026-12-17).** Each part becomes an
       `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyviz` installs only that
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of

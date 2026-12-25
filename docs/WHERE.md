@@ -201,10 +201,10 @@ The hotstring catalog every Ergopti engine loads: the shared rules, the French a
 
 Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency. (package, `@ergopti/hotstrings-web`)
 
-- The module: [`packages/features/hotstrings-web`](../packages/features/hotstrings-web)
-- Change how the browser matches and expands hotstrings: [`packages/features/hotstrings-web/src/web/matcher.ts`](../packages/features/hotstrings-web/src/web/matcher.ts)
-- Change the hotstring TOML reader and writer: [`packages/features/hotstrings-web/src/web/toml.ts`](../packages/features/hotstrings-web/src/web/toml.ts)
-- Change the browser's hotstring editor: [`packages/features/hotstrings-web/src/web/HotstringEditor.svelte`](../packages/features/hotstrings-web/src/web/HotstringEditor.svelte)
+- The module: [`packages/features/hotstrings/web`](../packages/features/hotstrings/web)
+- Change how the browser matches and expands hotstrings: [`packages/features/hotstrings/web/src/web/matcher.ts`](../packages/features/hotstrings/web/src/web/matcher.ts)
+- Change the hotstring TOML reader and writer: [`packages/features/hotstrings/web/src/web/toml.ts`](../packages/features/hotstrings/web/src/web/toml.ts)
+- Change the browser's hotstring editor: [`packages/features/hotstrings/web/src/web/HotstringEditor.svelte`](../packages/features/hotstrings/web/src/web/HotstringEditor.svelte)
 
 ### i18n
 

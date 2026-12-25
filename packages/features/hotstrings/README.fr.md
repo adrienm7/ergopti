@@ -42,7 +42,7 @@ noms en `hotstrings.engine.` qu’avant le déplacement.
 ### Adaptateur web : `@ergopti/hotstrings/web`
 
 `src/web/index.js` transforme le catalogue livré en la liste `Hotstring[]` qu’attend le
-`HotstringMatcher` de [`@ergopti/hotstrings-web`](../hotstrings-web/README.md). Il ne fait que
+`HotstringMatcher` de [`@ergopti/hotstrings-web`](./web/README.md). Il ne fait que
 convertir des données. La reconnaissance, l’adaptation de la casse, les débuts de mot, les
 priorités, les variables et l’annulation par Retour arrière restent dans ce moteur. Il lit la
 projection de `_generated/web/catalogue/` (voir Données), que l’appelant charge : d’abord

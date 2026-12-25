@@ -11126,22 +11126,6 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"packages/features/hotstrings-web/src/web/editor_model.ts": {
-			"duplicate_block": 1
-		},
-		"packages/features/hotstrings-web/tests/web/unit/HotstringEditor.test.ts": {
-			"long_function": 1
-		},
-		"packages/features/hotstrings-web/tests/web/unit/editor_model.test.ts": {
-			"duplicate_block": 1,
-			"long_function": 1
-		},
-		"packages/features/hotstrings-web/tests/web/unit/toml.test.ts": {
-			"long_function": 2
-		},
-		"packages/features/hotstrings-web/tests/web/unit/toml_reader.test.ts": {
-			"long_function": 1
-		},
 		"packages/features/hotstrings/src/common/bulk_scope.lua": {
 			"complex_function": 1
 		},
@@ -11440,6 +11424,22 @@
 		},
 		"packages/features/hotstrings/src/macos/engine/template/runtime.lua": {
 			"import_cycle": 1
+		},
+		"packages/features/hotstrings/web/src/web/editor_model.ts": {
+			"duplicate_block": 1
+		},
+		"packages/features/hotstrings/web/tests/web/unit/HotstringEditor.test.ts": {
+			"long_function": 1
+		},
+		"packages/features/hotstrings/web/tests/web/unit/editor_model.test.ts": {
+			"duplicate_block": 1,
+			"long_function": 1
+		},
+		"packages/features/hotstrings/web/tests/web/unit/toml.test.ts": {
+			"long_function": 2
+		},
+		"packages/features/hotstrings/web/tests/web/unit/toml_reader.test.ts": {
+			"long_function": 1
 		},
 		"packages/features/keyboard/src/common/engine/caps_word_auto_off.lua": {
 			"complex_function": 1

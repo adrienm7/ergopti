@@ -107,7 +107,7 @@ all are the folder path), `Ergopti+` 26,893 / 3,294, `ErgoptiPlus` 7,608 /
 | TODO files                         |     4 |     65 |                                                                                                                                      |
 | layout registry                    |     9 |     39 | `index.json` (generated), `ergopti_plus*/meta.toml`                                                                                  |
 | agent skills (`.agents`, mirror)   |    20 |     32 | `windows-toolchain/SKILL.md`                                                                                                         |
-| `packages/features/hotstrings-web` |     7 |     12 |                                                                                                                                      |
+| `packages/features/hotstrings/web` |     7 |     12 |                                                                                                                                      |
 | SignPath                           |     1 |      3 | `.signpath/artifact-configuration.xml`                                                                                               |
 
 Distinct technical identifiers (excluding `docs/`): 15 `com.ergoptiplus.*`
