@@ -3539,7 +3539,8 @@ local function accept_candidate(index, complete)
 			complete(true)
 		end)
 		if not ok or committed ~= true then
-			context.selection_accepting = nil
+			-- The refusal's callback may have accepted again: its pending one stays.
+			if context.selection_accepting == pending then context.selection_accepting = nil end
 			return false
 		end
 		return completed ~= false
