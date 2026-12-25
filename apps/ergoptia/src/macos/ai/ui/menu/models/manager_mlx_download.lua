@@ -268,7 +268,6 @@ function M.install(ctx)
 		}
 		owner.timers[slot] = acquisition
 		local handle
-		local retained_slot = slot
 		local delivery = { cancelled = false, delivered = false, observer_attached = false }
 		local function finish_delivery()
 			if delivery.delivered == true then return true end
@@ -276,7 +275,7 @@ function M.install(ctx)
 			-- candidate crosses back into this scope. The acquisition transaction
 			-- below rejects that delivery; do not index cleanup ledgers by nil here.
 			if handle == nil then return false end
-			if owner.timers[retained_slot] ~= handle then
+			if owner.timers[slot] ~= handle then
 				if owner.timer_deliveries then owner.timer_deliveries[handle] = nil end
 				return false
 			end
@@ -296,7 +295,7 @@ function M.install(ctx)
 				return false
 			end
 			delivery.delivered = true
-			owner.timers[retained_slot] = nil
+			owner.timers[slot] = nil
 			if owner.timer_deliveries then owner.timer_deliveries[handle] = nil end
 			if delivery.cancelled == true then
 				if owner.revoked == true or owner.terminal_sent == true then
@@ -330,21 +329,12 @@ function M.install(ctx)
 		owner.timer_acquisition_depth = owner.timer_acquisition_depth - 1
 		acquisition.acquiring = false
 		handle = candidate
-		if owner.timers[slot] == acquisition then
-			if type(candidate) == "table" and timer_handle_live(candidate) then
-				owner.timers[slot] = candidate
-			else
-				owner.timers[slot] = nil
-			end
+		-- Nothing replaces an acquiring slot: a cancel only marks it and a second
+		-- request for it is refused, so the answer always belongs to this slot
+		if type(candidate) == "table" and timer_handle_live(candidate) then
+			owner.timers[slot] = candidate
 		else
-			acquisition.cancel_requested = true
-			-- Keep an otherwise-unreachable live candidate under its own opaque
-			-- cleanup slot. It is permanently cancelled and can only be removed by
-			-- exact TimerScheduler settlement.
-			if type(candidate) == "table" and timer_handle_live(candidate) then
-				retained_slot = candidate
-				owner.timers[retained_slot] = candidate
-			end
+			owner.timers[slot] = nil
 		end
 		if type(candidate) == "table" then
 			owner.timer_deliveries = owner.timer_deliveries or {}
@@ -360,8 +350,7 @@ function M.install(ctx)
 			and download_owner == owner
 			and (cleanup_only == true or business_authorized == true)
 		if ok ~= true or type(candidate) ~= "table" or committed ~= true
-			or timer_handle_live(candidate) ~= true or authorized ~= true
-			or retained_slot ~= slot or owner.timers[retained_slot] ~= candidate then
+			or timer_handle_live(candidate) ~= true or authorized ~= true then
 			Logger.error(LOG, "MLX download '%s' timer acquisition was refused.",
 				tostring(slot))
 			if owner.paused == true and cleanup_only ~= true
@@ -374,7 +363,7 @@ function M.install(ctx)
 				}
 			end
 			delivery.cancelled = true
-			cancel_owner_timer(owner, retained_slot)
+			cancel_owner_timer(owner, slot)
 			return false
 		end
 		return true
