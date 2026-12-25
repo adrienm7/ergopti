@@ -67,6 +67,15 @@ function runNpmScript(scriptName) {
 }
 
 /**
+ * The last line a command printed.
+ * @param {string} output Everything it printed.
+ * @returns {string} That line, empty when nothing was printed.
+ */
+function lastLine(output) {
+	return output.trim().split('\n').pop();
+}
+
+/**
  * Checks whether the given file paths have uncommitted changes according to Git.
  * Returns an array of drifted paths (relative to ROOT).
  * @param {string[]} filePaths  Absolute or relative paths to check.
@@ -219,27 +228,21 @@ const PIPELINE = [
 		run() {
 			const { ok, stdout, stderr } = runNpmScript('test:manifest-parity');
 			// Extract summary line from test output (last non-empty line)
-			const lines = (stdout + stderr).trim().split('\n').filter(Boolean);
-			const summary = lines[lines.length - 1] || '';
-			return { ok, detail: ok ? undefined : summary };
+			return { ok, detail: ok ? undefined : lastLine(stdout + stderr) };
 		}
 	},
 	{
 		name: 'test:llm-legacy-basic-prompt-single-source — legacy/basic-prompt parity',
 		run() {
 			const { ok, stdout, stderr } = runNpmScript('test:llm-legacy-basic-prompt-single-source');
-			const lines = (stdout + stderr).trim().split('\n').filter(Boolean);
-			const summary = lines[lines.length - 1] || '';
-			return { ok, detail: ok ? undefined : summary };
+			return { ok, detail: ok ? undefined : lastLine(stdout + stderr) };
 		}
 	},
 	{
 		name: 'test:keycode-data-js-parity — DC-1 parity',
 		run() {
 			const { ok, stdout, stderr } = runNpmScript('test:keycode-data-js-parity');
-			const lines = (stdout + stderr).trim().split('\n').filter(Boolean);
-			const summary = lines[lines.length - 1] || '';
-			return { ok, detail: ok ? undefined : summary };
+			return { ok, detail: ok ? undefined : lastLine(stdout + stderr) };
 		}
 	},
 
@@ -250,9 +253,7 @@ const PIPELINE = [
 		name: 'test:port-compliance — 13 port adapter contracts',
 		run() {
 			const { ok, stdout, stderr } = runNpmScript('test:port-compliance');
-			const lines = (stdout + stderr).trim().split('\n').filter(Boolean);
-			const summary = lines[lines.length - 1] || '';
-			return { ok, detail: ok ? undefined : summary };
+			return { ok, detail: ok ? undefined : lastLine(stdout + stderr) };
 		}
 	},
 
@@ -263,10 +264,10 @@ const PIPELINE = [
 		name: 'test:config-schema — config_template.toml vs config.schema.json',
 		run() {
 			const { ok, stdout, stderr } = runNpmScript('test:config-schema');
-			const lines = (stdout + stderr).trim().split('\n').filter(Boolean);
+			const lines = (stdout + stderr).split('\n');
 			// Surface every violation line, not just the summary, on failure.
 			const detail = lines.filter((l) => l.includes('✗') || l.trim().startsWith('-')).join('\n');
-			return { ok, detail: ok ? undefined : detail || lines[lines.length - 1] || '' };
+			return { ok, detail: ok ? undefined : detail || lastLine(stdout + stderr) };
 		}
 	},
 
@@ -279,11 +280,11 @@ const PIPELINE = [
 		name: 'test:feature-read-sites — AHK Features[...] reads ⊆ manifest',
 		run() {
 			const { ok, stdout, stderr } = runNpmScript('test:feature-read-sites');
-			const lines = (stdout + stderr).trim().split('\n').filter(Boolean);
+			const lines = (stdout + stderr).split('\n');
 			const detail = lines
 				.filter((l) => l.includes('✗') || l.trim().startsWith('Features['))
 				.join('\n');
-			return { ok, detail: ok ? undefined : detail || lines[lines.length - 1] || '' };
+			return { ok, detail: ok ? undefined : detail || lastLine(stdout + stderr) };
 		}
 	},
 
@@ -307,12 +308,11 @@ const PIPELINE = [
 				}
 			);
 			const combined = (result.stdout || '') + (result.stderr || '');
-			const lines = combined.trim().split('\n').filter(Boolean);
 			const detail =
-				result.status === 0
-					? undefined
-					: lines.filter((l) => l.includes('MISSING:') || l.includes('ERROR:')).join('\n') ||
-						combined.slice(-200);
+				combined
+					.split('\n')
+					.filter((l) => l.includes('MISSING:') || l.includes('ERROR:'))
+					.join('\n') || combined.slice(-200);
 			return { ok: result.status === 0, detail };
 		}
 	}
