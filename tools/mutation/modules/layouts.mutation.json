@@ -884,6 +884,48 @@
 			"reason": "At exactly 600 characters text:sub(-600) returns the whole text, the same as not cutting."
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/ui/emulation_picker.lua",
+			"source": "local window = SessionWindow.new({ app_id = Session.APP_ID, name = \"emulation picker\", receive = \"receiveEmulationPicker\" })",
+			"original": "\"emulation picker\"",
+			"replacement": "\"\"",
+			"reason": "The window name is only written in log lines."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/ergotype.lua",
+			"source": "local LOG = \"bridge.ergotype\"",
+			"original": "\"bridge.ergotype\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/ergotype.lua",
+			"source": "if ports.current() then return done(...) end",
+			"original": "ports.current()",
+			"replacement": "true",
+			"reason": "The text only reaches push, which checks again that the exact page still shows."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/ergotype.lua",
+			"source": "Logger.warn(LOG, \"Refused the unknown typing trainer action %s.\", tostring(action or payload))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of a log line reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/bridge.lua",
+			"source": "local LOG = \"bridge.layout_manager\"",
+			"original": "\"bridge.layout_manager\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/layout_manager/change.lua",
+			"source": "local LOG = \"layouts.ui.layout_manager.change\"",
+			"original": "\"layouts.ui.layout_manager.change\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/ui/layout_manager/tray_actions.lua",
 			"source": "local LOG = \"layouts.ui.layout_manager.tray_actions\"",
 			"original": "\"layouts.ui.layout_manager.tray_actions\"",
@@ -903,6 +945,34 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "The expression is only an argument of the warning's text; it changes log wording and nothing else."
+		},
+		{
+			"file": "{ergoptia.linux}/layouts/ui/menu/active_layout_rows.lua",
+			"source": "local LOG = \"layouts.ui.menu.active_layout_rows\"",
+			"original": "\"layouts.ui.menu.active_layout_rows\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/input_source_broker.lua",
+			"source": "local LOG = \"layouts.adapters.input_source_broker\"",
+			"original": "\"layouts.adapters.input_source_broker\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/installed_physical_source.lua",
+			"source": "local LOG = \"layouts.adapters.installed_physical_source\"",
+			"original": "\"layouts.adapters.installed_physical_source\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/adapters/keyboard_layout_files.lua",
+			"source": "local LOG = \"layouts.adapters.keyboard_layout_files\"",
+			"original": "\"layouts.adapters.keyboard_layout_files\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
 		{
 			"file": "{ergoptia.macos}/layouts/engine/input_sources.lua",
@@ -1085,6 +1155,27 @@
 			"original": "\"no registry index\"",
 			"replacement": "\"\"",
 			"reason": "Unreachable: a refresh outcome without an index always carries its error table, so this fallback is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/ergotype.lua",
+			"source": "local LOG = \"ergotype\"",
+			"original": "\"ergotype\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/ergotype.lua",
+			"source": "if channel then pcall(function() channel:setCallback(nil) end) end",
+			"original": "channel",
+			"replacement": "true",
+			"reason": "Without a channel the protected call fails at once and its result is dropped."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
+			"source": "local LOG = \"layout_manager\"",
+			"original": "\"layout_manager\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/catalogue.lua",

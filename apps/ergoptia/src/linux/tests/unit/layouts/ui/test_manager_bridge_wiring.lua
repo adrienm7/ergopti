@@ -163,6 +163,9 @@ local function message_cases()
 			helpers.assert_eq(handler(message[1]).on_message(message[2], state, context), { handled = true }, message[2].action)
 			if message[3] then helpers.assert_true(pushes(record, message[1], message[3]) >= 1, message[2].action) end
 			if message.does then helpers.assert_eq(record.effects[message.does], 1, message[2].action) end
+			if message[2].action == "install" then
+				helpers.assert_eq(pushes(record, MANAGER, "updateState"), 2, "its end, then what runs now")
+			end
 		end
 	end)
 
@@ -185,7 +188,9 @@ local function message_cases()
 		state.layout_registry.install_system = nil
 		helpers.assert_eq(handler(MANAGER).on_message({ action = "install_system", id = "a" }, state, context), { handled = false })
 	end)
+end
 
+local function interrupted_cases()
 	-- A window closed during an operation left the emulation typing the old layout, and
 	-- the extension of the new one unloaded until the next start.
 	helpers.it("applies a layout change whose window closed while it ran (layout-change-closed-window)", function()
@@ -377,7 +382,9 @@ local function owner_cases()
 			helpers.assert_eq(pushes(record, MANAGER, "updateState") - before, ready and 1 or 0)
 		end
 	end)
+end
 
+local function failure_cases()
 	helpers.it("answers the reason an emulation was not saved or not reloaded", function()
 		for port, answer in pairs({
 			choose = { '"code":"emulate_not_saved"', '"detail":"the layout emulation settings were not saved"' },
@@ -411,6 +418,8 @@ local function owner_cases()
 end
 
 helpers.describe("layout manager bridge wiring: messages", message_cases)
+helpers.describe("layout manager bridge wiring: a window or a page that fails on the way", interrupted_cases)
 helpers.describe("layout manager bridge wiring: the daemon's modules", own_module_cases)
 helpers.describe("layout manager bridge wiring: what waits for a page", waiting_cases)
 helpers.describe("layout manager bridge wiring: one owner per page", owner_cases)
+helpers.describe("layout manager bridge wiring: what it cannot do", failure_cases)
