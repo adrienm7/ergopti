@@ -49,7 +49,6 @@ local function scan(scanner, bytes, final)
 		elseif char == "'" then scanner.quoted = true
 		elseif char == "\n" and text:sub(at + 1, at + 8) == "COMMIT;\n" then
 			scanner.committed = scanner.processed + at + 8
-			at = at + 8
 		end
 		at = at + 1
 	end
