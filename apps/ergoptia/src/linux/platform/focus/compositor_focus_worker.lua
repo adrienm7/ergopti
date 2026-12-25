@@ -260,9 +260,7 @@ function M.run(service, parent_pid, silence_ms)
 	gio.g_variant_unref(requested)
 	assert(granted == REQUEST_NAME_PRIMARY_OWNER, "bus name " .. Focus.BUS_NAME .. " already owned")
 
-	local loop = glib.g_main_loop_new(nil, 0)
-	-- LuaJIT takes a NULL pointer for a true value: it is compared, never tested.
-	assert(loop ~= nil, "main loop unavailable")
+	local loop = checked(glib.g_main_loop_new(nil, 0), error_slot, "main loop unavailable")
 	local failed = nil
 	local function stop(reason)
 		failed = failed or reason
@@ -335,8 +333,8 @@ function M.run(service, parent_pid, silence_ms)
 	end)
 
 	local node = checked(gio.g_dbus_node_info_new_for_xml(INTROSPECTION, error_slot), error_slot, "interface description refused")
-	local info = gio.g_dbus_node_info_lookup_interface(node, Focus.INTERFACE)
-	assert(info ~= nil, "interface description incomplete")
+	local info = checked(gio.g_dbus_node_info_lookup_interface(node, Focus.INTERFACE),
+		error_slot, "interface description incomplete")
 	local vtable = ffi.new("ErgoptiInterfaceVTable")
 	vtable.method_call = method_callback
 	local registration = gio.g_dbus_connection_register_object(connection, Focus.OBJECT_PATH, info, vtable, nil, nil, error_slot)
