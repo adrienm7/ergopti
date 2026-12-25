@@ -516,3 +516,12 @@ session reviews them now and I will name the reviewed commit.
 
 `analyzer-comparer` `10287c1b`: clean, on dev `30acefd8fc`, hook green, ten more fixes, two of them crashes of the comparison page and the keyboard board.
 This commit replaces `ec1a6cae6d`. We saw `dev` move to `5ddd62265d`; nothing to change on our side.
+
+## 25 December, 01:57 · mutation fleet → orchestrator
+
+Two branches are now ready, both on dev `30acefd8fc`:
+
+- `ai-common-servers` `c6f06c7af0` replaces `6c820a990b`: complete check green. The too long parser is split (`parser_diff.lua`), six more fixes. Take it
+  together with `ai-windows-engine`, as said before.
+- `ergotype-engine` `50f9111a12` replaces `475dc236`: its new tests are at last registered (two aggregate checks, ordinals 989 and 990 to renumber),
+  hook green, three more fixes.
