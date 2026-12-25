@@ -37,3 +37,19 @@ with `--apply` again. It moves the files the branch added at old places (the `*`
 rows give their folder) and rewrites what the branch still names by its old path.
 It changes nothing when there is nothing left to do. A new file no row places
 stays where it is, with its references right.
+
+## After any range that moved files
+
+A range that moved whole folders or packages has no map: Git's own renames are one.
+
+```sh
+npm run split:folder -- --range <base>..<tip> --apply
+```
+
+A file the branch added goes where its neighbors went, by the deepest folder that
+moved. When they went to several folders, or when the place is taken, it stays and
+is listed. The references are rewritten as with a map.
+
+A path in a generated file or a report that leads to no tracked file is left as it
+is: the script that writes it means another folder. Read the list the command ends
+with; it also names each pattern (`tools/ci/*.cjs`) over a folder the moves emptied.
