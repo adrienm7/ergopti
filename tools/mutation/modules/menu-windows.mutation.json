@@ -32,6 +32,41 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "One spare byte more in the buffer: the loop reads only the bytes of the key."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "_HS_TypedLanguageRows(Settings := unset, App := unset, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port takes the default writer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "_HS_DisabledEntryRows(Settings := unset, Last := unset, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port takes the default writer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "InForce := LanguageConflicts_LanguagesFor(Settings, \"windows\", App)",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "Only the macOS platform name changes how an application key is read; any other value behaves like Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "Write(ConfigKey.HOTSTRINGS_TYPED_LANGUAGES_APPS, LanguageConflicts_AppsWith(Settings, \"windows\", App, \"\")))]",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "Only the macOS platform name changes how an application key is read; any other value behaves like Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "LanguageConflicts_AppsWith(Settings, \"windows\", App, LanguageConflicts_Toggled(Own, Code)))))",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "Only the macOS platform name changes how an application key is read; any other value behaves like Windows."
 		}
 	]
 }
