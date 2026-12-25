@@ -1100,6 +1100,27 @@
 			"original": "\"daemon_bound_sessions\"",
 			"replacement": "\"\"",
 			"reason": "A label of the loaded module: nothing looks it up or reads it."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
+			"source": "\"_bootstrap_identifiers\", IDENTIFIERS",
+			"original": "\"_bootstrap_identifiers\"",
+			"replacement": "\"\"",
+			"reason": "A label of the loaded module: nothing looks it up or reads it."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
+			"source": "\"_bootstrap_proxy_policy\", PROXY_POLICY",
+			"original": "\"_bootstrap_proxy_policy\"",
+			"replacement": "\"\"",
+			"reason": "A label of the loaded module: nothing looks it up or reads it."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/bootstrap/managed_network_check.py",
+			"source": "specification = importlib.util.spec_from_file_location(\"_network_check_bootstrap\", BOOTSTRAP)",
+			"original": "\"_network_check_bootstrap\"",
+			"replacement": "\"\"",
+			"reason": "A label of the loaded module: nothing looks it up or reads it."
 		}
 	]
 }
