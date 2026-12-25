@@ -459,6 +459,8 @@ local _warmup_explicitly_stopped = false
 local _warmup_resume_timer = nil
 local _warmup_resume_observers = {}
 local _warmup_resume_activation_pending = false
+-- The acquisition report of the resume in flight; a newer warmup takes it over.
+local _warmup_resume_activation = nil
 local _warmup_token_lease = nil
 local WARMUP_RESUME_COMMIT_DELAY_SEC = 0.05
 local _token_cache = {}
@@ -710,18 +712,19 @@ begin_warmup_resume_activation = function(epoch, allow_direct_recovery)
 	local terminal = false
 	local outcome = false
 	_warmup_resume_activation_pending = true
+	_warmup_resume_activation = function(committed)
+		if terminal then return end
+		terminal = true
+		_warmup_resume_activation_pending = false
+		if committed == true then
+			_warmup_resume_pending = false
+			outcome = true
+			return
+		end
+		outcome = recover_warmup_after_client(epoch, allow_direct_recovery)
+	end
 	local call_ok, accepted_or_err = xpcall(function()
-		return M.warmup(_warmup_last_model, _warmup_last_profile, function(committed)
-			if terminal then return end
-			terminal = true
-			_warmup_resume_activation_pending = false
-			if committed == true then
-				_warmup_resume_pending = false
-				outcome = true
-				return
-			end
-			outcome = recover_warmup_after_client(epoch, allow_direct_recovery)
-		end)
+		return M.warmup(_warmup_last_model, _warmup_last_profile, _warmup_resume_activation)
 	end, debug.traceback)
 	local accepted = call_ok == true and accepted_or_err or false
 	if not call_ok then
@@ -1932,11 +1935,25 @@ function M.is_ready()
 	return _is_ready
 end
 
+--- A warmup over a resume still waiting for its key cancels that read: it then
+--- answers for the resume, which stays owed until a probe is really sent.
+--- @param on_acquired function|nil The caller's own acquisition report.
+--- @return function|nil report
+local function take_over_resume_report(on_acquired)
+	local resume = _warmup_resume_activation
+	if _warmup_resume_activation_pending ~= true or on_acquired == resume then return on_acquired end
+	return function(committed)
+		resume(committed)
+		if on_acquired then on_acquired(committed) end
+	end
+end
+
 --- API "warmup" maps to a cheap availability check rather than a model load —
 --- remote providers don't have a GPU-cache cold-start the way Ollama/MLX do.
 --- A successful ping flips ``_is_ready`` so the prediction engine starts
 --- dispatching real requests immediately.
 function M.warmup(_model_name, _profile, on_acquired)
+	on_acquired = take_over_resume_report(on_acquired)
 	local acquisition_reported = false
 	local function report_acquisition(committed)
 		if acquisition_reported then return end
