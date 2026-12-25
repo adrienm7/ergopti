@@ -22,12 +22,13 @@ local function read(relative)
 	if not resolved or type(path) ~= "string" or path == "" or path:find("%z") then return nil end
 	local opened, file = pcall(Reader.open_source, path)
 	if not opened or not file then return nil end
-	retained[file] = true
 	local read_ok, bytes = pcall(file.read, file, 32769)
 	local close_ok, closed, close_error, close_status = pcall(file.close, file)
-	if close_ok and closed == true and close_error == nil and close_status == nil then retained[file] = nil end
-	if not read_ok or type(bytes) ~= "string" or #bytes > 32768
-		or not close_ok or closed ~= true or close_error ~= nil or close_status ~= nil then return nil end
+	if not close_ok or closed ~= true or close_error ~= nil or close_status ~= nil then
+		retained[file] = file
+		return nil
+	end
+	if not read_ok or type(bytes) ~= "string" or #bytes > 32768 then return nil end
 	local decoded, data = pcall(Json.decode, bytes)
 	return decoded and type(data) == "table" and data or nil
 end
