@@ -58,7 +58,7 @@ class Story {
 		for Kind in Kinds
 			for Step in Steps
 				if !(Step ~= Except)
-					this.Reset(Said, Step, Kind), this.Tell(Label . " without " . Step . (Kind == "raise" ? " raising" : ""), Work)
+					this.Reset(Said, Step, Kind), this.Tell(Label . " without " . Step . (Kind == "raise" ? " raising" : Kind is Integer && !Kind ? "" : " answering " . Type(Kind) . " " . Kind), Work)
 	}
 }
 OnError((Err, *) => (FileAppend("failed: " . Err.Message . " " . Err.What . " " . Err.Line . "`n", A_Args[1], "UTF-8-RAW"), 1))
