@@ -3930,7 +3930,7 @@
 		"tools/lint/check-commit-identity.cjs": {
 			"slash": 2
 		},
-		"tools/lint/config-key-literal-baseline.json": {
+		"tools/lint/baselines/config-key-literal-baseline.json": {
 			"slash": 2
 		},
 		"tools/lint/fix-pinned-source-reads.cjs": {
@@ -3949,10 +3949,10 @@
 			"hop": 1,
 			"slash": 5
 		},
-		"tools/lint/locale-identical-to-english-allowlist.json": {
+		"tools/lint/baselines/locale-identical-to-english-allowlist.json": {
 			"slash": 1
 		},
-		"tools/lint/log-vocabulary-free-form-baseline.json": {
+		"tools/lint/baselines/log-vocabulary-free-form-baseline.json": {
 			"slash": 25
 		},
 		"tools/locale/check_locales.py": {

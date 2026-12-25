@@ -71,7 +71,7 @@ the list.
 application name (« Ergoptia », `ergoptia`, `ERGOPTIA` and the former
 « Ergopti+ », `ErgoptiPlus`, `ergoptiplus`, `ergopti-plus`, `ergopti_plus`,
 `ERGOPTI_PLUS`), the reverse-DNS root and the Lab's display name, against
-`tools/lint/product-name-literal-baseline.json`. A count may only go down;
+`tools/lint/baselines/product-name-literal-baseline.json`. A count may only go down;
 after removing literals, run it with `--shrink` and commit the lower baseline
 in the same commit. A rename that changes the current names rebuilds the
 baseline once (`--init` after deleting it), since the counted spellings change. The bare « Ergopti » is also the brand and the layout, so

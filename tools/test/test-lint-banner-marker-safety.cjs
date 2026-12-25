@@ -71,7 +71,9 @@ function prepareLintFixture() {
 	);
 	// The hex-colour rule lists the tracked sources of the tree it lints, so the
 	// miniature tree is a repository with an empty baseline.
-	fs.writeFileSync(path.join(FIXTURE_ROOT, 'tools/lint/hex-literal-baseline.json'), '{}\n');
+	const baseline = path.join(FIXTURE_ROOT, 'tools/lint/baselines/hex-literal-baseline.json');
+	fs.mkdirSync(path.dirname(baseline), { recursive: true });
+	fs.writeFileSync(baseline, '{}\n');
 	// Every Lua folder of a driver the lint scans holds one file, read from the
 	// lint itself: a fixed list here fell behind the first folder the structure
 	// plan added to the lint's scan.

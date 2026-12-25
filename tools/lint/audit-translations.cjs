@@ -49,8 +49,11 @@ const REPO_ROOT = path.resolve(__dirname, '../../');
 const DRIVERS_DIR = repoPaths.abs('ergoptia', 'src');
 const LOCALES_DIR = shared('core/i18n/data/locales');
 const MANIFEST_PATH = shared('menu/data/menu_manifest.json');
-const BASELINE_PATH = path.join(__dirname, 'audit-translations-unused-baseline.json');
-const IDENTICAL_ALLOWLIST_PATH = path.join(__dirname, 'locale-identical-to-english-allowlist.json');
+const BASELINE_PATH = path.join(__dirname, 'baselines/audit-translations-unused-baseline.json');
+const IDENTICAL_ALLOWLIST_PATH = path.join(
+	__dirname,
+	'baselines/locale-identical-to-english-allowlist.json'
+);
 // The antivirus surface inventory names each locale row that spells a flagged
 // word; it lists keys as bundle sites, it does not read them.
 const AV_SITES_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'windows-exe-av-sites.json');

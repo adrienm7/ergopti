@@ -231,7 +231,7 @@ jobs:
       # Restructure plan section 1.8: moves every movable root that no file
       # spells any more to a throwaway name in a scratch copy, then runs the
       # ratchets, a fast gate subset and the site build there. Its reach grows
-      # as tools/lint/repo-path-literal-baseline.json shrinks.
+      # as tools/lint/baselines/repo-path-literal-baseline.json shrinks.
       - name: Rename drill (move every derived root, build the site)
         if: steps.common-lot.outputs.feature == 'integration-generators-and-parity' && steps.common-lot.outputs.suite == 'js' && steps.common-lot.outputs.checks == ''
         timeout-minutes: 15

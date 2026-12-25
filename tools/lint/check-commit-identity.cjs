@@ -41,7 +41,7 @@ const FORBIDDEN_EMAIL = /@anthropic\.com$/i;
 const FORBIDDEN_TRAILER = /^\s*(co-authored-by:.*(claude|anthropic)|claude-session:)/im;
 // RFC 2606 reserves .invalid: only a test fixture's identity uses it.
 const FIXTURE_EMAIL = /\.invalid$/i;
-const EXCEPTIONS = require('./commit-identity-exceptions.json');
+const EXCEPTIONS = require('./baselines/commit-identity-exceptions.json');
 const commitScopes = require('../lib/commit-scopes.cjs');
 /** The full commit ids exempt from the fixture-identity refusal, and no other. */
 const FIXTURE_EXEMPT = new Set(EXCEPTIONS.fixture_identity.commits);
