@@ -316,4 +316,87 @@ _LNGC_StopNoted(*) {
 _LNGC_Replace(Target, Called, *) => Target.DefineProp("Call", {Call: (*) => (Called.Push(1), 1)})
 _LOCH_Case("withdrawn", _LNGC_Withdrawn)
 
+
+
+
+
+; ========================
+; ========================
+; ======= 3/ Plans =======
+; ========================
+; ========================
+; A running owner whose plan 4 is committed by ``Commit``.
+_LNGC_Planned(Commit) {
+	Port := _LNGC_Port(1)
+	Port["prepare_plan"] := (*) => 4, Port["commit_plan"] := Commit, Port["suspend"] := (*) => 1
+	_LNGC_Reset()
+	_LNGC_Set("LifecycleResumePlan", 0), _LNGC_Set("LifecycleResumePort", 0)
+	return Port
+}
+
+; Another transition takes the intent while the plan is being committed.
+_LNGC_Taken(Status, *) {
+	_LNGC_Set("LifecycleResumePlan", ["other"]), _LNGC_Set("LifecycleResumePort", Map())
+	return Status
+}
+
+_LNGC_Replayed() {
+	global _LNLB_Hooks := []
+	Plan := ["plan"], Port := _LNGC_Planned((*) => 1)
+	_LOCH_Equal(true, _LLM_NavEventOwnerRestartLifecyclePlan(Plan, Port))
+	_LOCH_Equal("0 0", _LLM_NavEventOwnerLifecycleResumePlan . " " . _LLM_NavEventOwnerLifecycleResumePort, "a proved replay owes nothing")
+	_LOCH_Equal(true, _LLM_NavEventOwnerCommittedPlan == Plan)
+	for Status in [1, 0] {
+		Port := _LNGC_Planned(_LNGC_Taken.Bind(Status))
+		_LOCH_Equal(false, _LLM_NavEventOwnerRestartLifecyclePlan(Plan, Port), "status " . Status)
+		_LOCH_Equal(true, _LLM_NavEventOwnerLifecycleResumePlan == Plan, "its plan is owed again")
+		_LOCH_Equal(true, _LLM_NavEventOwnerLifecycleResumePort == Port, "with its port")
+		_LOCH_Equal(false, _LLM_NavEventOwnerStarted, "no unproved hook keeps running")
+	}
+	_LNGC_Planned(0)
+}
+_LOCH_Case("replayed", _LNGC_Replayed)
+
+_LNGC_Committed() {
+	global _LNLB_Hooks := []
+	for Resuming, Committed in Map(0, false, 1, true) {
+		Port := _LNGC_Planned((*) => 1)
+		Generation := LLM_NavEventOwner_PreparePlan(["plan"], Port)
+		_LNGC_Set("LifecycleQuiesced", true)
+		_LOCH_Equal(Committed, LLM_NavEventOwner_CommitPlan(Generation, (Resuming ? [true] : [])*), "only a resume commits under a pause")
+	}
+	_LNGC_Planned(0)
+}
+_LOCH_Case("committed", _LNGC_Committed)
+
+; A pause lands while the plan is committed, and the hook cannot be stopped.
+_LNGC_Paused() {
+	global _LNLB_Hooks := []
+	Stop := LLM_NavEventOwner_Stop
+	for Boundary, Suspended in Map(1, true, 0, false) {
+		Port := _LNGC_Planned((*) => (Suspend(1), 1))
+		Port["suspend"] := _LNGC_Answer.Bind(Boundary), Port["stop"] := (*) => 0
+		Generation := LLM_NavEventOwner_PreparePlan(["plan"], Port)
+		_LNLB_Hooks := []
+		Stop.DefineProp("Call", {Call: _LNGC_Lost})
+		_LOCH_Equal(false, LLM_NavEventOwner_CommitPlan(Generation))
+		Paused := A_IsSuspended
+		Suspend(0)
+		_LOCH_Equal(Suspended, Paused == 1, "boundary " . Boundary)
+		_LOCH_Equal(true, _LLM_NavEventOwnerLifecycleQuiesced)
+		_LOCH_Equal(true, _LLM_NavEventOwnerLifecycleResumePlan is Array, "the acknowledged plan is owed")
+		_LOCH_Equal(true, _LLM_NavEventOwnerLifecycleResumePort == Port)
+		_LOCH_Equal(!Suspended, _LLM_NavEventOwnerQuarantined != 0, "an unproved boundary is quarantined")
+		_LOCH_Equal(!Suspended, _LLM_NavEventOwnerServiceArmed != 0, "a safe one needs no service")
+	}
+	_LNGC_Planned(0)
+}
+_LNGC_Answer(Value, *) => Value
+; Raises once: the next stop is the shipped one.
+_LNGC_Lost(Stop, *) {
+	Stop.DeleteProp("Call")
+	throw Error("the hook is lost")
+}
+_LOCH_Case("paused", _LNGC_Paused)
+
 _LOCH_RunAll()
