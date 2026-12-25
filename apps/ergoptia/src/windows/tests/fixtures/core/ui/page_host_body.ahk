@@ -165,9 +165,9 @@ Bare(Opts := Map()) {
 	Host.AppId := "page", Host.Opts := Opts
 	return Host
 }
-Fitted(Opts := Map()) => (WebViewHost._LoadManifest(), Bare(Opts), G := Host._Geometry(), G.w . "x" . G.h . " at least " . G.min_w . "x" . G.min_h . " " . G.maximized . " " . Host._VhostName() . " " . Shown(Try1(() => Host._CaptionLabel())))
+Fitted(Opts := Map(), Dpi := 96) => (WebViewHost._LoadManifest(), Bare(Opts), G := Host._Geometry(Dpi), G.w . "x" . G.h . " at least " . G.min_w . "x" . G.min_h . " " . G.maximized . " " . Host._VhostName() . " " . Shown(Try1(() => Host._CaptionLabel())))
 Page(Fields) => Declared('{"apps":{"page":{' . Fields . '}}}')
-Run("window", Fitted), Run("window titled", () => Fitted(Map("Title", "mine"))), Run("window on a small screen", () => (Screen.Right := 400, Screen.Bottom := 250, Fitted()))
+Run("window", Fitted), Run("window on a dense screen", () => (Screen.Right := 1000, Screen.Bottom := 800, Fitted(, 192))), Run("window titled", () => Fitted(Map("Title", "mine"))), Run("window on a small screen", () => (Screen.Right := 400, Screen.Bottom := 250, Fitted()))
 for Name, Fields in Map("whole screen", '"maximized":true', "not whole screen", '"maximized":false', "its own name", '"vhost":"mine","title_key":"k"', "no name", '"vhost":"","title_key":""', "words for sizes", '"width":"a","height":"b","min_width":"c","min_height":"d"', "no least size", '"width":300,"height":200', "a least size above", '"width":300,"height":200,"min_width":900,"min_height":901')
 	Run("window, " . Name, Fitted, Page(Fields))
 
@@ -188,7 +188,7 @@ Run("open in a corner", () => Open(Map("Place", (W, H) => (Story.Say("place " . 
 NoLanguage() {
 	global _I18nLocale := unset
 }
-Run("open while a page of the others closes it", () => Open(Map("ExtraVhosts", [Map("host", "h1", "path", "p1"), Map("host", "h2", "path", "p2")])), Map("map2", Closing))
+Run("open while a page of the others closes it", () => Open(Map("ExtraVhosts", [Map("host", "h1", "path", "p1"), Map("host", "h2", "path", "p2")])), Map("map2", Closing)), Run("open while the last page of the others closes it", () => Open(Map("ExtraVhosts", [Map("host", "h1", "path", "p1"), Map("host", "h2", "path", "p2")])), Map("map3", Closing)), Run("open, closed while its browser is refused", Open, Map("controller1", () => (Closing(), [][1])))
 Again(First := Map(), Second := Map(), Between := (*) => 0) => (Quietly(() => Open(First)), Kept := Host, Between(Kept), Open(Second) . " " . (Kept == Host ? "same" : "another"))
 Run("open again", Again, , true, "^(folder|boot|watch|wait)"), Run("open again without focus", () => Again(Map("NoActivate", true))), Run("open again, several", () => Again(, Map("AllowMultiple", true))), Run("open several", () => Open(Map("AllowMultiple", true))), Run("open again while closing", () => Again(, , (Kept) => Kept.CloseRequested := true)), Run("open again while built", () => Again(, , (Kept) => (Kept.BuildActive := true, Kept.CloseRequested := true))), Run("open again once over", () => Again(, , (Kept) => Kept.ResetDone := true)), Run("open again without its window", () => Again(, , (Kept) => Kept.Gui := 0)), Run("open again without its page", () => Again(, , Blind))
 Run("open, no browser", Open, Map("version", "1.0")), Run("open, no browser in the end", Open, Map("exists2", ""))
