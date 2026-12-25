@@ -22,7 +22,10 @@ helpers.describe("MLX download launch text", function()
 
 	helpers.it("starts nothing for a caller that left while the window opened", function()
 		run({}, function(world)
-			world.on["window show"] = function() world.current = false end
+			-- The caller is current until the window has been asked to open
+			world.on["is_current"] = function()
+				return table.concat(world.journal, "\n"):find("window show ", 1, true) == nil
+			end
 			world.pull()
 			local journal = table.concat(world.take(), "\n")
 			helpers.assert_nil(journal:find("icon 📥 0%", 1, true), journal)
