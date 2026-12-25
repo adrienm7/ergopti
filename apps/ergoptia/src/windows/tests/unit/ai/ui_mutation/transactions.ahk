@@ -19,3 +19,4 @@
 #Include transactions/lifecycle_aux_ownership.ahk
 #Include transactions/lifecycle_backend_lifecycle.ahk
 #Include transactions/lifecycle_enable_admission.ahk
+#Include transactions/lifecycle_coordinator_contract.ahk

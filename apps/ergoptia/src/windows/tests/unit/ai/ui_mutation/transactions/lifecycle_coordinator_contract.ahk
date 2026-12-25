@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/ui_mutation/coordinator_kill/coordinator_kill_contract.ahk
+﻿; tests/unit/ai/ui_mutation/transactions/lifecycle_coordinator_contract.ahk
 
 ; ==============================================================================
 ; MODULE: AI Window Mutation Tests: menu build coordinator contract

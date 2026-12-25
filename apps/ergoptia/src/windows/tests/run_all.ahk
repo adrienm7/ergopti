@@ -1200,7 +1200,6 @@ _LogBootProgress("loading menu_llm/persist")
 #Include unit/ai/ui_mutation/browser.ahk
 #Include unit/ai/ui_mutation/transactions.ahk
 #Include unit/ai/ui_mutation/menu.ahk
-#Include unit/ai/ui_mutation/coordinator_kill.ahk
 _LogBootProgress("menu_llm persist + tests included")
 
 ; Gestures module — included here because its pure logic (assignments, action
