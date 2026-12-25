@@ -29,6 +29,9 @@ mount -t proc proc "$root/proc"
 mount -t tmpfs -o mode=1777 tmpfs "$root/dev/shm"
 mount -t tmpfs -o mode=1777 tmpfs "$root/tmp"
 mkdir "$root/tmp/home"
+# A test may start a copy of the launcher from a folder of its own: the switch is
+# also found above /tmp, and what the copy reaches is written beside the original.
+for name in mutation-active mutation-reached mutation-needs-mac; do ln -s "$folder/$name" "$root/tmp/$name"; done
 # The builds may lie under /tmp, which the line above hid. Tests read their sources.
 builds=$(dirname "$folder")
 mkdir -p "$root$builds"

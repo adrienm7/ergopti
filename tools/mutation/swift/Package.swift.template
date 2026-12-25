@@ -9,7 +9,7 @@ let shims = ["NeedsMac", "DarwinShim", "CoreFoundationShim", "Security", "Crypto
 let shimDependencies: [String: [String]] = [
 	"CFNetwork": ["NeedsMac", "CoreFoundationShim", "Security"],
 	"NeedsMac": ["CNeedsMac"], "DarwinShim": ["NeedsMac", "CDarwinShim"], "CoreFoundationShim": ["NeedsMac"],
-	"CryptoKit": ["CDarwinShim"], "Cocoa": ["AppKit"],
+	"Security": ["NeedsMac", "CoreFoundationShim", "CryptoKit"], "CryptoKit": ["CDarwinShim"], "Cocoa": ["AppKit"],
 	"AppKit": ["NeedsMac", "CoreFoundationShim", "DarwinShim", "Carbon"], "ScriptingBridge": ["NeedsMac", "CoreFoundationShim", "Carbon"],
 ]
 
@@ -22,8 +22,8 @@ var targets: [Target] = []
 targets.append(.target(name: "CDarwinShim", path: "shims/CDarwinShim"))
 targets.append(.target(name: "CNeedsMac", path: "shims/CNeedsMac"))
 targets.append(.target(name: "IOKit", dependencies: ["CNeedsMac"], path: "shims/IOKit"))
-targets.append(.target(name: "CPOSIXCompatibility", dependencies: ["CNeedsMac"], path: "CPOSIXCompatibility", publicHeadersPath: "include",
-	cSettings: [.define("ERGOPTI_GUARDIAN_TEST_SUPPORT")]))
+targets.append(.target(name: "CPOSIXCompatibility", dependencies: ["CNeedsMac", "CDarwinShim"], path: "CPOSIXCompatibility",
+	publicHeadersPath: "include", cSettings: [.define("ERGOPTI_GUARDIAN_TEST_SUPPORT"), .headerSearchPath("kernel")]))
 for name in shims {
 	targets.append(.target(name: name, dependencies: named(shimDependencies[name] ?? ["NeedsMac", "CoreFoundationShim"]),
 		path: "shims/" + name))

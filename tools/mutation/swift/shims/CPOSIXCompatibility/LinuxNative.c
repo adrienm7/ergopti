@@ -1,8 +1,8 @@
 // tools/mutation/swift/shims/CPOSIXCompatibility/LinuxNative.c
 //
 // The launcher's C entry points on Linux. flock and the process-exit monitor have
-// a kernel call with the same contract; the others (libproc, codesign, suspended
-// spawn, SO_NOSIGPIPE peers) stop the process, so no test can pass on a made-up answer.
+// a kernel call with the same contract, and LinuxProcesses.c answers what the launcher asks
+// of processes and connections; the others (codesign, LOCAL_PEERPID peers) stop the process, so no test can pass on a made-up answer.
 
 #define _GNU_SOURCE
 #include "CNeedsMac.h"
@@ -48,28 +48,6 @@ int ergopti_process_exit_monitor_read(int descriptor, int *raw_wait_status, int 
 
 #define NEEDS_MAC(type, name, parameters) type name parameters { ergopti_needs_mac(#name); }
 
-// OwnedProgramCompatibility.h
-NEEDS_MAC(int, ergopti_owned_program_create_private_session, (void))
-NEEDS_MAC(ergopti_owned_program_observation, ergopti_owned_program_observe, (pid_t p))
-NEEDS_MAC(ergopti_owned_program_observation, ergopti_owned_program_prepared_identity, (ergopti_owned_program *o))
-NEEDS_MAC(ergopti_owned_program_observation, ergopti_owned_program_active_identity, (ergopti_owned_program *o))
-NEEDS_MAC(int, ergopti_owned_program_prepare,
-	(const char *e, char *const a[], char *const v[], ergopti_owned_program **o))
-NEEDS_MAC(int, ergopti_owned_program_prepare_with_tty,
-	(const char *e, char *const a[], char *const v[], int t, ergopti_owned_program **o))
-NEEDS_MAC(int, ergopti_owned_program_prepare_with_tty_source,
-	(const char *e, char *const a[], char *const v[], int t, int s, ergopti_owned_program **o))
-NEEDS_MAC(int, ergopti_owned_query_prepare,
-	(const char *e, char *const a[], char *const v[], int out, int err, ergopti_owned_program **o))
-NEEDS_MAC(int, ergopti_owned_stream_prepare,
-	(const char *e, char *const a[], char *const v[], int in, int out, int err,
-		ergopti_owned_stream_inheritance i, void *l, ergopti_owned_program **o))
-NEEDS_MAC(ergopti_owned_program_receipt, ergopti_owned_program_activate, (ergopti_owned_program *o))
-NEEDS_MAC(int, ergopti_owned_program_request_stream_stop, (ergopti_owned_program *o))
-NEEDS_MAC(ergopti_owned_program_receipt, ergopti_owned_program_cancel, (ergopti_owned_program *o))
-NEEDS_MAC(ergopti_owned_program_receipt, ergopti_owned_program_poll, (ergopti_owned_program *o))
-NEEDS_MAC(bool, ergopti_owned_program_destroy, (ergopti_owned_program **o))
-
 // OwnedInstalledConfiguration.h
 NEEDS_MAC(ergopti_owned_configuration *, ergopti_owned_configuration_acquire, (void))
 NEEDS_MAC(int, ergopti_owned_configuration_observe_route,
@@ -80,24 +58,6 @@ NEEDS_MAC(int, ergopti_owned_configuration_namespace_current, (ergopti_owned_con
 NEEDS_MAC(int, ergopti_owned_configuration_release, (ergopti_owned_configuration *c))
 NEEDS_MAC(int, ergopti_owned_configuration_retired, (ergopti_owned_configuration *c))
 NEEDS_MAC(int, ergopti_owned_configuration_destroy, (ergopti_owned_configuration *c))
-
-// LoopbackListenerCompatibility.h, OwnedSuspendedImageCompatibility.h
-NEEDS_MAC(int, ergopti_listener_discover, (int s, const char *e, uint64_t d, uint64_t i, uint32_t r,
-	ergopti_listener_identity *o))
-NEEDS_MAC(int, ergopti_listener_discover_diagnostic, (int s, const char *e, uint64_t d, uint64_t i, uint32_t r,
-	ergopti_listener_identity *o, ergopti_listener_diagnostic *g))
-NEEDS_MAC(void, ergopti_listener_known_peer_diagnostic, (pid_t p, const char *e, uint64_t d, uint64_t i,
-	ergopti_listener_peer_diagnostic *l, ergopti_listener_peer_diagnostic *h))
-NEEDS_MAC(int, ergopti_listener_validate, (int s, const char *e, const ergopti_listener_identity *x, uint32_t r,
-	ergopti_listener_identity *o))
-NEEDS_MAC(int, ergopti_suspended_image_validate, (const char *e, const ergopti_listener_identity *x, uint32_t r,
-	ergopti_listener_identity *o))
-NEEDS_MAC(int, ergopti_active_image_validate, (const char *e, const ergopti_listener_identity *x, uint32_t r,
-	ergopti_listener_identity *o))
-NEEDS_MAC(int, ergopti_owned_suspended_image_validate, (ergopti_owned_program *p, const char *e, int f, uint64_t d,
-	uint64_t i, uint32_t r, ergopti_listener_identity *o))
-NEEDS_MAC(int, ergopti_owned_active_image_validate, (ergopti_owned_program *p, const char *e, int f, uint64_t d,
-	uint64_t i, uint32_t r, ergopti_listener_identity *o))
 
 // OwnedVHDReportSocketIdentity.h
 NEEDS_MAC(int, ergopti_vhd_report_channel_peer, (int d, ergopti_vhd_report_peer_identity *o))

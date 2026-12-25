@@ -2,16 +2,14 @@
 //
 // MODULE: Security
 // DESCRIPTION:
-// Names and constants of Security.framework. Code signing, trust and the keychain
-// exist only on macOS: each call stops the process through needsMac(). The random
-// source is the kernel's on both systems.
+// Names and constants of Security.framework. Certificates, requirements, trust and the
+// keychain exist only on macOS: each call stops the process through needsMac(). The random
+// source is the kernel's on both systems; RunningCode.swift tells which program runs.
 
 @_exported import CoreFoundationShim
 import Glibc
 import NeedsMac
 
-public final class SecCode {}
-public class SecStaticCode {}
 public final class SecCertificate {}
 public final class SecRequirement {}
 public final class SecTrust {}
@@ -71,12 +69,7 @@ public func SecRandomCopyBytes(_ source: SecRandomRef?, _ count: Int, _ bytes: U
 	getentropy(bytes, count)
 }
 
-public func SecCodeCopySelf(_ flags: SecCSFlags, _ code: UnsafeMutablePointer<SecCode?>) -> OSStatus { needsMac() }
-public func SecCodeCopyStaticCode(_ code: SecCode, _ flags: SecCSFlags, _ result: UnsafeMutablePointer<SecStaticCode?>) -> OSStatus { needsMac() }
 public func SecCodeCopyPath(_ code: SecStaticCode, _ flags: SecCSFlags, _ path: UnsafeMutablePointer<CFURL?>) -> OSStatus { needsMac() }
-public func SecCodeCopySigningInformation(_ code: SecStaticCode, _ flags: SecCSFlags, _ information: UnsafeMutablePointer<CFDictionary?>) -> OSStatus { needsMac() }
-public func SecCodeCheckValidity(_ code: SecCode, _ flags: SecCSFlags, _ requirement: SecRequirement?) -> OSStatus { needsMac() }
-public func SecCodeCopyGuestWithAttributes(_ host: SecCode?, _ attributes: CFDictionary?, _ flags: SecCSFlags, _ guest: UnsafeMutablePointer<SecCode?>) -> OSStatus { needsMac() }
 public func SecStaticCodeCreateWithPath(_ path: CFURL, _ flags: SecCSFlags, _ code: UnsafeMutablePointer<SecStaticCode?>) -> OSStatus { needsMac() }
 public func SecStaticCodeCreateWithPathAndAttributes(_ path: CFURL, _ flags: SecCSFlags, _ attributes: CFDictionary, _ code: UnsafeMutablePointer<SecStaticCode?>) -> OSStatus { needsMac() }
 public func SecStaticCodeCheckValidity(_ code: SecStaticCode, _ flags: SecCSFlags, _ requirement: SecRequirement?) -> OSStatus { needsMac() }

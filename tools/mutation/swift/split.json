@@ -1,5 +1,11 @@
 {
-	"compiledC": ["OwnedRuntimeLifecycleContract.c", "OwnedImageAliasCompatibility.c"],
+	"compiledC": [
+		"OwnedRuntimeLifecycleContract.c",
+		"OwnedImageAliasCompatibility.c",
+		"OwnedProgramCompatibility.c",
+		"LoopbackListenerCompatibility.c",
+		"OwnedSuspendedImageCompatibility.c"
+	],
 	"macOnlySources": {
 		"ScreenVisionCaptureKit.swift": "ScreenCaptureKit window capture",
 		"ScreenVisionWorker.swift": "ImageIO, Core Graphics and Vision behind every operation",

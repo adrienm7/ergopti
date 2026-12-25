@@ -217,7 +217,9 @@ function prepare(treeDirectory, { replaced = {}, added = {} } = {}) {
 			fs.readFileSync(path.join(headers, name))
 		);
 	}
-	for (const name of fs.readdirSync(native)) {
+	// Read by the launcher's own C alone: Swift keeps Glibc's headers.
+	mirror(path.join(native, 'kernel'), inPackage('CPOSIXCompatibility/kernel'));
+	for (const name of fs.readdirSync(native).filter((name) => name !== 'kernel')) {
 		const folder = name.endsWith('.c') ? 'CPOSIXCompatibility' : 'CPOSIXCompatibility/include';
 		writeChanged(inPackage(folder, name), fs.readFileSync(path.join(native, name)));
 	}

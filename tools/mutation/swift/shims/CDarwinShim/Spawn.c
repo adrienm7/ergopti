@@ -175,6 +175,9 @@ int ergopti_shim_spawn(pid_t *child, const char *path, posix_spawn_file_actions_
 				kill(identifier, SIGKILL);
 				waitpid(identifier, &status, 0);
 			}
+			// The stop is asked for, not yet seen: macOS answers once the child is held.
+			siginfo_t held;
+			while (error == 0 && waitid(P_PID, (id_t)identifier, &held, WSTOPPED | WNOWAIT) != 0 && errno == EINTR) { }
 		}
 	}
 	close(report[0]);
