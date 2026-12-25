@@ -76,6 +76,7 @@ return {
 	"tests.unit.diagnostics.ui.field_check.test_field_report_mutants",
 	"tests.unit.diagnostics.ui.healthcheck.test_bridge_mutants",
 	"tests.unit.diagnostics.ui.healthcheck.test_bridge_ownership_mutants",
+	"tests.unit.diagnostics.ui.healthcheck.test_bridge_reentry",
 	"tests.unit.diagnostics.ui.healthcheck.test_probes_mutants",
 	"tests.unit.diagnostics.ui.healthcheck.test_report_mutants",
 	"tests.unit.diagnostics.ui.test_error_dialog_mutants",

@@ -127,15 +127,14 @@ local function cut_value(value, url_room, redirect_room, marker)
 	local encoded_marker = M.percent_encode(marker)
 	local room = url_room - #encoded_marker
 	local redirect = redirect_room - #encoded_marker - reencoded_growth(encoded_marker)
-	local parts = code_points(value)
 	local kept, used, used_redirect = {}, 0, 0
-	-- Strictly shorter than the value: a cut that keeps everything is no cut
-	for i = 1, #parts - 1 do
-		local encoded = TextUtils.percent_encode(parts[i])
+	-- The room is always shorter than the whole value, so the loop never keeps it all
+	for _, part in ipairs(code_points(value)) do
+		local encoded = TextUtils.percent_encode(part)
 		local cost = #encoded
 		local redirect_cost = cost + reencoded_growth(encoded)
 		if used + cost > room or used_redirect + redirect_cost > redirect then break end
-		kept[#kept + 1] = parts[i]
+		kept[#kept + 1] = part
 		used = used + cost
 		used_redirect = used_redirect + redirect_cost
 	end
@@ -256,7 +255,7 @@ function M.fit_lines(text, max_bytes, marker, note)
 		start = stop + 1
 	end
 	local prefix_bytes = { [0] = 0 }
-	local open, best, best_open = false, 0, false
+	local open, best, best_open = false, 0, nil
 	-- Strictly fewer lines than the text: a cut that keeps everything is no cut
 	for k = 1, #lines - 1 do
 		local line = lines[k]

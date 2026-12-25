@@ -1936,6 +1936,76 @@
 			"original": "not known",
 			"replacement": "true",
 			"reason": "Only rebuilds the same set of shipped names."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/issue_link.lua",
+			"source": "local _, count = encoded:gsub(\"[^%w%-%._~]\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the count of matches is read, not the replaced text."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/issue_link.lua",
+			"source": "local owner_at = base:find(\"{owner}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A brace is literal in a Lua pattern here, so both finds answer alike."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/issue_link.lua",
+			"source": "if not owner_at or not base:find(\"{repo}\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A brace is literal in a Lua pattern here, so both finds answer alike."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/issue_link.lua",
+			"source": "local repo_at = base:find(\"{repo}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A brace is literal in a Lua pattern here, so both finds answer alike."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/issue_link.lua",
+			"source": "local stop = text:find(\"\\n\", start, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line feed is no pattern character, so both finds answer alike."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/issue_link.lua",
+			"source": "local prefix_bytes = { [0] = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Entry zero only prices a cut of no line, which is refused whatever it costs."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/issue_link.lua",
+			"source": "if count >= 1 then",
+			"original": "count >= 1",
+			"replacement": "true",
+			"reason": "A cut of no line sets the best cut to none, which it already is."
+		},
+		{
+			"file": "{ergoptia.linux}/diagnostics/ui/healthcheck/bridge.lua",
+			"source": "local _action_revision = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Revisions are only compared with one another."
+		},
+		{
+			"file": "{ergoptia.linux}/diagnostics/ui/healthcheck/bridge.lua",
+			"source": "if not ok then return nil end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "Without lgi the protected lookup of Gdk raises and the function still answers nil."
+		},
+		{
+			"file": "{ergoptia.linux}/diagnostics/ui/healthcheck/bridge.lua",
+			"source": "local text = read_file(\"/proc/bus/input/devices\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither substitute lists a device."
 		}
 	]
 }
