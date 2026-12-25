@@ -136,11 +136,9 @@ function M.open(path, mode, keep_created_on_failure)
 	if mode == "wx" and keep_created_on_failure and diagnostic_close_debt then
 		return nil, "a diagnostic identity descriptor close remains unconfirmed", EIO
 	end
-	local open_image
-	if mode == "wx" then
-		open_image = require("core.fs.engine.regular_file_reader").open
-		if type(open_image) ~= "function" then return nil, "native staging image reader unavailable", EIO end
-	end
+	-- The reader this stage will be proven with is the one loaded now.
+	local open_image = require("core.fs.engine.regular_file_reader").open
+	if type(open_image) ~= "function" then return nil, "native staging image reader unavailable", EIO end
 	local fd, operations, errno = native_open(path, mode)
 	if not fd then return nil, operations, errno end
 	local inspected, regular = pcall(operations.regular)

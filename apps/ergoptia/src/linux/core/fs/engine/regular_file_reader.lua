@@ -54,8 +54,7 @@ local function native_open(path)
 			-- Linux's fixed 256-byte statx UAPI is independent of libc's per-arch
 			-- struct stat layout. Query the owned fd without spawning a child.
 			local record = ffi.new("struct ergopti_read_statx")
-			assert(ffi.sizeof(record) == 256 and ffi.offsetof("struct ergopti_read_statx", "mode") == 28,
-				"unexpected native statx record layout")
+			assert(ffi.sizeof(record) == 256 and ffi.offsetof("struct ergopti_read_statx", "mode") == 28)
 			if statx(fd, "", AT_EMPTY_PATH, STATX_TYPE, record) ~= 0 or tonumber(record.mask) % 2 ~= 1 then return false end
 			local mode = tonumber(record.mode)
 			return mode - mode % 4096 == S_IFREG

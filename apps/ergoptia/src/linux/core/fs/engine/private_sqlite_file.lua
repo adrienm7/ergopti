@@ -18,13 +18,11 @@ M.creation_mask = Policy.creation_mask
 --- Selects actual descriptor primitives without importing an unavailable runtime.
 --- LuaJIT's FFI preserves the public synchronous SQLite reader without luv.
 local function native_backend()
-	local _, uv = pcall(require, "luv")
+	local _, uv = pcall(require, "luv") -- Its error text, without it, has none of these calls.
 	local names = { "fs_open", "fs_fstat", "fs_lstat", "fs_stat", "fs_fchmod", "fs_close", "fs_realpath" }
-	if type(uv) == "table" then
-		local operations, complete = {}, true
-		for _, name in ipairs(names) do operations[name] = uv[name]; complete = complete and type(uv[name]) == "function" end
-		if complete then return operations end
-	end
+	local operations, complete = {}, true
+	for _, name in ipairs(names) do operations[name] = uv[name]; complete = complete and type(uv[name]) == "function" end
+	if complete then return operations end
 	local available, ffi = pcall(require, "ffi")
 	if not available or ffi.os ~= "Linux" then return nil end
 	pcall(ffi.cdef, [[
