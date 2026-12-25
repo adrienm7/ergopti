@@ -136,6 +136,12 @@ _LOWV_TimerRefused() {
 	_LOCH_Equal("timer -1", _LOCH_Take())
 	_LOWV_Fire(), _LOWV_Fire()
 	_LOCH_Equal('addLog("kept") | addLog("after")', _LOWV_Join(_LOWV_Scripts), "the unsent script keeps its place")
+	; The page is lost just as its timer is armed, without the window closing.
+	Old := _OllamaWV_Delivery
+	_LOWV_Set.Hooks["timer"] := _LOWV_DropView
+	OllamaWV_AddLog("x")
+	_LOCH_Equal("0 0", _LOWV_Timers.Length . " " . Old["scheduled"], "the turn is given back")
+	_LOWV_Open(true)
 	; The window closes just as its timer is armed.
 	Old := _OllamaWV_Delivery
 	_LOWV_Set.Hooks["timer"] := () => OllamaWV_Close()
@@ -197,7 +203,7 @@ _LOWV_FlushPaused() {
 }
 
 _LOWV_FlushStale() {
-	global _OllamaWV_WebView, _OllamaWV_PendingFlush
+	global _OllamaWV_WebView, _OllamaWV_PendingFlush, _I18nLocale
 	View := _LOWV_Open()
 	OllamaWV_FlushQueue(20)
 	_LOCH_Equal(false, _OllamaWV_Ready, "an older window's timer")
@@ -206,6 +212,7 @@ _LOWV_FlushStale() {
 	_LOCH_Equal(false, _OllamaWV_Ready, "no page yet")
 	_OllamaWV_WebView := View
 	; A debt of another window, page or queue flushes nothing.
+	_I18nLocale := "absent"
 	for Change in [["epoch", 20], ["view", {}], ["queue", []]] {
 		Owner := Map("epoch", 21, "view", View, "queue", _OllamaWV_Queue)
 		Owner[Change[1]] := Change[2]
@@ -213,6 +220,7 @@ _LOWV_FlushStale() {
 		OllamaWV_OnResume()
 		_LOCH_Equal(false, _OllamaWV_Ready, "debt " . A_Index)
 		_LOCH_Equal(true, _OllamaWV_PendingFlush == Owner)
+		_LOCH_Equal("", _LOCH_Take(), "and does not even read the page's words")
 	}
 	; Only the flush that read the debt may consume it.
 	_OllamaWV_PendingFlush := 0
@@ -254,10 +262,100 @@ _LOWV_FlushInterrupted() {
 	_LOWV_FlushDuring(() => (OllamaWV_FlushQueue(), Won.Push(_OllamaWV_Delivery)))
 	_LOCH_Equal(true, _OllamaWV_Delivery == Won[1])
 	_LOCH_Equal(0, _OllamaWV_Delivery["retired"])
+	; The page is lost, or belongs to another window, with its queue unchanged.
+	for Change in [_LOWV_DropView, _LOWV_NextEpoch] {
+		_LOWV_FlushDuring(Change)
+		_LOCH_Equal(false, _OllamaWV_Ready, "lost page " . A_Index)
+	}
 	; The queue was replaced under the same window.
 	_LOWV_FlushDuring(() => _LOWV_SetQueue([]))
 	_LOCH_Equal(false, _OllamaWV_Ready)
 	_LOCH_Equal(0, A_IsCritical)
+}
+
+/** A table that tells its readings and writings to Told(Verb, Key). */
+class _LOWV_Watched extends Map {
+	Told := (*) => 0
+	__Item[Key] {
+		get {
+			(this.Told)("get", Key)
+			return super[Key]
+		}
+		set {
+			(this.Told)("set", Key)
+			super[Key] := Value
+		}
+	}
+}
+
+/** The delivery owner of the open page, watched. */
+_LOWV_WatchDelivery() {
+	global _OllamaWV_Delivery
+	Watched := _LOWV_Watched()
+	for Key, Value in _OllamaWV_Delivery
+		Watched[Key] := Value
+	return _OllamaWV_Delivery := Watched
+}
+
+_LOWV_Fenced() {
+	; The page is taken last, after the script it will run: a pause or a close at that very moment refuses the script.
+	for Row in [["a pause", () => Suspend(true)], ["a lost page", _LOWV_DropView]] {
+		_LOWV_Open(true)
+		OllamaWV_AddLog("kept")
+		Owner := _LOWV_WatchDelivery()
+		Views := [0]
+		Owner.Told := _Change.Bind(Views, Row[2])
+		OllamaWV_RunScript(_OllamaWV_Epoch)
+		Suspend(false)
+		_LOCH_Equal(true, Views[1] >= 2, Row[1] . ": the page was checked, then taken")
+		_LOCH_Equal(0, _LOWV_Scripts.Length, Row[1] . ": nothing runs")
+		_LOCH_Equal('addLog("kept") 1 0', Owner["pending"][1] . " " . Owner["head"] . " " . Owner["running"], Row[1] . ": the script waits")
+	}
+	_Change(Views, Action, Verb, Key) {
+		if Key == "view" && Verb == "get" && ++Views[1] == 2
+			Action()
+	}
+	; A refused script is reported under the window's own name.
+	_LOWV_Open(true)
+	_LOWV_Set.Hooks["script"] := _LOWV_ThrowPlain
+	OllamaWV_AddLog("refused")
+	_LOCH_Take()
+	_LOWV_Fire()
+	_LOCH_Equal(true, InStr(_LOCH_Take(), "LLM.ollama") > 0)
+}
+
+_LOWV_ThrowPlain() {
+	throw Error("refused")
+}
+
+; Another thread must never see half of a change: each one is made while no thread can interrupt it.
+_LOWV_Committed() {
+	global _OllamaWV_PendingFlush, _OllamaWV_Delivery
+	_LOWV_Open(true)
+	OllamaWV_AddLog("one")
+	Owner := _LOWV_WatchDelivery()
+	Seen := []
+	Owner.Told := (Verb, Key) => Verb == "set" ? Seen.Push(Key . (A_IsCritical ? "" : " unguarded")) : 0
+	OllamaWV_RunScript(_OllamaWV_Epoch)
+	_LOCH_Equal("scheduled | running | head unguarded | pending | head | running", _LOWV_Join(Seen), "only the claim of the script needs no guard")
+	; The readiness recorded during a pause is checked again and committed in one piece.
+	View := _LOWV_Open()
+	Debt := _LOWV_Watched("epoch", _OllamaWV_Epoch, "view", View, "queue", _OllamaWV_Queue)
+	Reads := []
+	Debt.Told := (Verb, Key) => Verb == "get" && Key == "queue" ? Reads.Push(A_IsCritical ? "guarded" : "free") : 0
+	_OllamaWV_PendingFlush := Debt
+	Old := Map("retired", false, "scheduled", true, "timer", () => 0)
+	_OllamaWV_Delivery := Old
+	OllamaWV_OnResume()
+	_LOCH_Equal("guarded | free | guarded", _LOWV_Join(Reads))
+	_LOCH_Equal("1 0", Old["retired"] . " " . Old["scheduled"], "a delivery still installed is retired")
+	; A drained queue is released once threads can interrupt again.
+	_LOWV_Open(true)
+	OllamaWV_AddLog("last")
+	_OllamaWV_Delivery["pending"].Mark := _LOWV_Freed("queue")
+	_LOCH_Take()
+	_LOWV_Fire()
+	_LOCH_Equal("queue freed last", _LOCH_Take())
 }
 
 _LOWV_SetDebt(Debt) {

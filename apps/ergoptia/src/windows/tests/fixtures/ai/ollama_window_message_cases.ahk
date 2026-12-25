@@ -42,6 +42,7 @@ _LOWV_Messages() {
 	View := _LOWV_Open()
 	OllamaWV_OnWebMessage(View, {TryGetWebMessageAsString: _LOWV_Throw})
 	_LOCH_Equal("0 ", _OllamaWV_Ready . " " . _LOCH_Take())
+	_LOCH_Equal("WebView message: ''.", _LOWV_Infos[_LOWV_Infos.Length], "and says so")
 	_LOCH_Equal(true, View.Receive == OllamaWV_OnWebMessage, "the subscription is this handler")
 }
 
@@ -51,8 +52,10 @@ _LOWV_RetryDuring(Hook, Action, Sender := 0) {
 	OllamaWV_Show(, , () => _LOCH_Note("cancelled"), () => _LOCH_Note("retried"))
 	if Hook == ""
 		Action()
-	else
+	else {
+		_LOWV_Set.Hooks["read"] := () => 0
 		_LOWV_Set.Hooks[Hook] := Action
+	}
 	_LOWV_Send(View, "retry", Sender)
 	Suspend(false)
 	return _LOCH_Take()
@@ -65,11 +68,20 @@ _LOWV_MessageRefused() {
 	_LOCH_Equal("", _LOWV_RetryDuring("", _LOWV_DropView), "a page that is gone")
 	; Whatever changes at each step of the reading retires the message.
 	for Hook in ["sender", "read", "info"] {
-		_LOCH_Equal("", _LOWV_RetryDuring(Hook, () => Suspend(true)), "paused at " . Hook)
-		_LOCH_Equal("", _LOWV_RetryDuring(Hook, _LOWV_NextEpoch), "another window at " . Hook)
-		_LOCH_Equal("", _LOWV_RetryDuring(Hook, _LOWV_DropView), "no page at " . Hook)
-		_LOCH_Equal("", _LOWV_RetryDuring(Hook, _LOWV_OtherView), "another page at " . Hook)
+		for Change in [() => Suspend(true), _LOWV_NextEpoch, _LOWV_DropView, _LOWV_OtherView] {
+			_LOCH_Equal("", _LOWV_RetryDuring(Hook, Change), "change " . A_Index . " at " . Hook)
+			_LOCH_Equal(Hook == "info" ? 1 : 0, _LOWV_Heard(), "change " . A_Index . " at " . Hook . ": a retired message is not told")
+			_LOCH_Equal(Hook == "sender", _LOWV_Set.Hooks.Has("read"), "nor read once the page changed")
+		}
 	}
+}
+
+/** How many messages were told since the window opened. */
+_LOWV_Heard() {
+	Count := 0
+	for Line in _LOWV_Infos
+		Count += InStr(Line, "WebView message: 'retry'.") == 1
+	return Count
 }
 
 _LOWV_NextEpoch() {
@@ -116,6 +128,7 @@ _LOWV_Presenter() {
 	_LOWV_Set.Alive := true
 	Window.Done(false, "why")
 	_LOCH_Equal('done(false,"why")', _OllamaWV_Queue[4])
+	_LOCH_Equal(false, Window.Current(), "the window stays open, but the update is over")
 	_OllamaWV_Epoch := 1
 	_LOCH_Equal(false, Window.Current(), "an ended update shows nothing more")
 	_LOWV_Presented("v3")

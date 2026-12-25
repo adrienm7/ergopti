@@ -16,6 +16,8 @@ global _I18nLocale := "fr"
 ; The armed timers in order, and what a case makes a stand-in do.
 global _LOWV_Timers := []
 global _LOWV_Set := 0
+; The information lines logged, in order.
+global _LOWV_Infos := []
 ; The page scripts the browser was handed, in order.
 global _LOWV_Scripts := []
 
@@ -71,6 +73,8 @@ RegRead(Key, Name, Default) => Default
 
 DllCall(Name, Values*) {
 	if Name == "SystemParametersInfo" {
+		if Values[1] . Values[3] . Values[5] . Values[7] != "UIntUIntPtrUInt"
+			throw TypeError("the work area was asked with other argument types")
 		_LOCH_Note("work area " . Values[2] . " " . Values[4] . " " . Values[8])
 		NumPut("Int", 100, "Int", 50, "Int", 1920, "Int", 1040, Values[6])
 	}
@@ -167,7 +171,12 @@ TimingsGet(Section, Key) {
 }
 
 LoggerDebug(*) => 0
-LoggerInfo(*) => _LOWV_Hook("info")
+
+LoggerInfo(Tag, Text, *) {
+	global _LOWV_Infos
+	_LOWV_Infos.Push(_LOWV_Short(Text))
+	_LOWV_Hook("info")
+}
 
 LoggerError(Tag, Text, Values*) {
 	_LOCH_Note("error " . _LOWV_Short(Format(Text, Values*)))
@@ -189,14 +198,14 @@ global _LOWV_NeverOpened := UpdateDownloadProgressWindow.Epoch
 
 /** A closed window, the files it needs, and stand-ins that all succeed. */
 _LOWV_Reset() {
-	global _LOWV_NeverOpened, _LOWV_Set, _LOWV_Timers, _LOWV_Scripts, _OllamaWV_OnCancel, _OllamaWV_OnRetry, _I18nLocale, _OllamaWV_Epoch
+	global _LOWV_NeverOpened, _LOWV_Set, _LOWV_Timers, _LOWV_Scripts, _LOWV_Infos, _OllamaWV_OnCancel, _OllamaWV_OnRetry, _I18nLocale, _OllamaWV_Epoch
 	Suspend(false)
 	_LOWV_Set := {Alive: false, TimerFails: false, BrowserFails: false, WatchFails: false, Hooks: Map(), Window: 0, Controller: 0}
 	OllamaWV_Close()
 	_OllamaWV_OnCancel := unset, _OllamaWV_OnRetry := unset
 	_OllamaWV_Epoch := 20, _I18nLocale := "fr"
 	UpdateDownloadProgressWindow.Epoch := _LOWV_NeverOpened
-	_LOWV_Timers := [], _LOWV_Scripts := []
+	_LOWV_Timers := [], _LOWV_Scripts := [], _LOWV_Infos := []
 	DirCreate(_VendorDir . "\64bit")
 	DirCreate(_SharedDir . "\core\i18n\data\locales")
 	DirCreate(_SharedDir . "\ui\download_window")

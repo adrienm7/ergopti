@@ -43,6 +43,22 @@ _LETL_RefusedChain() {
 }
 Test("LLM engine chain: a chain that cannot start leaves the armed timer", _LETL_RefusedChain)
 
+; "Never" arms nothing, but the text the armed prediction waited on has changed.
+_LETL_NeverTrigger() {
+	_LEKT_Run(_Body)
+	_Body(World) {
+		global _LLM_Engine
+		Waiting := () => 0
+		_LLM_Engine["pending_timer"] := Waiting, _LLM_Engine["timer_active"] := true
+		_LLM_Engine["debounce_ms"] := -1
+		AssertEqual(false, LLM_Engine_StartTimer("", "mot ", _LEKT_Guard(9).Fn), "nothing is armed")
+		AssertEqual(1, World.CancelledTimers.Length, "the prediction of the older text is withdrawn")
+		AssertEqual("", _LLM_Engine["pending_timer"], "and forgotten")
+		AssertEqual(false, _LLM_Engine["timer_active"])
+	}
+}
+Test("LLM engine chain: a chain that arms nothing still withdraws the older prediction", _LETL_NeverTrigger)
+
 _LETL_ActiveWindow() {
 	_LEKT_Run(_Body)
 	_Body(World) {
@@ -107,6 +123,8 @@ Test("LLM engine ports: the default renderer times the chain", _LETL_ChainAnswer
 
 Test("LLM live mode: live.json is checked at its first use, then kept",
 	_LOCH_Verdict.Bind("reads", "LLM_Live_Config", "live_config_body.ahk"))
+Test("LLM live mode: it is off in a driver that just started",
+	_LOCH_Verdict.Bind("rest", "LLM_Live_Config", "live_config_body.ahk"))
 
 _LETL_LiveAtRest() {
 	global _LLM_Live

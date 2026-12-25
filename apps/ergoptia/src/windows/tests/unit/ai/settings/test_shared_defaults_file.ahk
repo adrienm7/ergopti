@@ -185,3 +185,20 @@ _LSDF_Chords() {
 	}
 }
 Test("shared defaults: a chord is given only once loaded", _LSDF_Chords)
+
+; A refusal names the reader, not the code that asked it.
+_LSDF_ChordRefusals() {
+	_LSDF_KeepDefaults(Body)
+	Body() {
+		global LLM_Defaults
+		LLM_Defaults := Map()
+		for Key in ["llm_model", "llm_val_modifiers"] {
+			Raised := 0
+			try LLM_Defaults_ModifierString(Key)
+			catch as Err
+				Raised := Err
+			AssertEqual("LLM_Defaults_ModifierString", Raised.What, Key)
+		}
+	}
+}
+Test("shared defaults: a refused chord names its reader", _LSDF_ChordRefusals)
