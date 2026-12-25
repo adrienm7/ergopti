@@ -295,6 +295,15 @@ local function previewing()
 		end)
 	end)
 
+	helpers.it("previews no text for a symbol that types none", function()
+		Receiving.with_ports(function(ports, state)
+			state.scope.depressed = 1
+			local plan = ports.prepare(Receiving.codes(), "digits", 8, true)
+			helpers.assert_true(plan ~= nil)
+			helpers.assert_nil(assert(ports.preview(plan)).text)
+		end, { extra = " replace key <AE08> {[8, F13], [8, F13]};" })
+	end)
+
 	helpers.it("previews nothing once its owner is lost", function()
 		Receiving.with_ports(function(ports, state)
 			local plan = planned(ports, "digits", 1)

@@ -149,6 +149,22 @@ local function resetting()
 		end)
 	end)
 
+	helpers.it("starts each state in the group the desktop shows", function()
+		Session.with_backend(function(capture, state, backend)
+			local probe = "layouts.adapters.xkb_source_probe"
+			local prior = package.loaded[probe]
+			package.loaded[probe] = { close = function() end }
+			backend.desktop_proof = true
+			helpers.assert_eq(capture.load("keymap", "C"), true)
+			helpers.assert_eq(state.calls, { { "create", "C" }, { "source_group", true } })
+			state.calls = {}
+			helpers.assert_eq(capture.reset_state(), true)
+			helpers.assert_eq(state.calls, { { "create", "C" }, { "source_group", true }, { "destroy" } })
+			backend.desktop_proof = nil
+			package.loaded[probe] = prior
+		end)
+	end)
+
 	helpers.it("keeps the live session when the rebuild is refused", function()
 		Session.with_session(function(capture, state)
 			state.answer.create = function() return nil, "out of memory" end
