@@ -1670,6 +1670,90 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "hs.fs always exists and the probe is protected, so a missing function reads as a free name"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "assert(clock() >= owner.started, \"Original diagnostic clock is not current\")",
+			"original": "\"Original diagnostic clock is not current\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: the refusal is one fixed detail"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "assert(type(uuid) == \"string\", \"Native nonce unavailable\")",
+			"original": "assert(type(uuid) == \"string\", \"Native nonce unavailable\")",
+			"replacement": "",
+			"reason": "a missing nonce raises at the next line inside the same pcall, with the same refusal"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "assert(type(uuid) == \"string\", \"Native nonce unavailable\")",
+			"original": "\"Native nonce unavailable\"",
+			"replacement": "\"\"",
+			"reason": "a missing nonce raises at the next line inside the same pcall, with the same refusal"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "assert(#nonce == 32 and nonce:match(\"^[0-9a-f]+$\"), \"Native nonce invalid\")",
+			"original": "\"Native nonce invalid\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: the refusal is one fixed detail"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "assert(current(owner.identity), \"Runtime identity changed\")",
+			"original": "\"Runtime identity changed\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: the refusal is one fixed detail"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "assert(spawned, \"Native task construction refused\")",
+			"original": "\"Native task construction refused\"",
+			"replacement": "\"\"",
+			"reason": "the message never leaves the pcall that runs it: the refusal is one fixed detail"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "active[owner] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the set is only walked for its keys: any value marks the owner"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "if owner.timer then",
+			"original": "owner.timer",
+			"replacement": "true",
+			"reason": "cancelling no timer is protected by pcall and changes nothing"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "owner.process_creating = true",
+			"original": "owner.process_creating = true",
+			"replacement": "",
+			"reason": "a retirement is refused while the probe is preparing, which covers the whole spawn"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "owner.process_creating = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a retirement is refused while the probe is preparing, which covers the whole spawn"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "if owner.result then retry() return end",
+			"original": "owner.result",
+			"replacement": "false",
+			"reason": "a second choice is ignored, so the late completion only retries the retirement"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
+			"source": "and value < math.huge, \"Native diagnostic clock unavailable\")",
+			"original": "\"Native diagnostic clock unavailable\"",
+			"replacement": "\"\"",
+			"reason": "every reader of the clock runs it under pcall and reads only that it failed"
 		}
 	]
 }
