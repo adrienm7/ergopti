@@ -11,6 +11,10 @@
  * 1. The command runner cannot select tests by mutant: a group names its sources
  *    and its tests, and MUTATION_GROUP picks it.
  * 2. A mounted file is mutated at its package source.
+ * 3. A surviving mutant is listed with its reason in ui-pages.equivalents.json;
+ *    ui-pages.check.cjs judges the groups' reports against that list.
+ * 4. program_parameter.js, update_channels.js, version_order.js and the value
+ *    check are mutated by the repository's root Stryker configuration.
  *
  * USAGE:
  *   MUTATION_GROUP=<name> npx stryker run <this file>
