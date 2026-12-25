@@ -43,8 +43,10 @@ const COPIES = 'copies a driver as a package or a checkout holds it, without jud
 const SPAWNS = 'runs a script that this gate already holds to the shared list';
 const ONE_FOLDER = 'lists one known folder that holds no unit test';
 const INCLUDES = 'follows the #Include lines of the runner, which name every test it runs';
+const OWN_CHECK = 'compares the shared rule with what Git holds, so it cannot ask that rule';
 /** The checks that read driver tests without the shared list, and why. */
 const EXEMPT = new Map([
+	['driver-tests', OWN_CHECK],
 	['js-0019', SPAWNS],
 	['js-0028', COPIES],
 	['js-0031', COPIES],
@@ -157,6 +159,9 @@ const RUNNER_FAKES = ['core/runner_cli_child.lua', 'discovery_runner_probe.lua']
 	rel('ergoptia.macos', 'tests/support', name)
 );
 
+// The shared list of the AutoHotkey suite itself.
+const AHK_SHARED_LIST = rel('ergoptia.windows', 'tests/support/module_test_files.ahk');
+
 /** Whether a test of the suite lists the folders of the other tests. */
 const listsTests = (source) =>
 	(LUA_FOLDER.test(source) && LUA_LIST.test(source)) || AHK_LIST.test(source);
@@ -170,7 +175,11 @@ test('no test of a driver lists the folders of the other tests', () => {
 			.filter((file) => fs.existsSync(path.join(REPO_ROOT, file)))
 			.filter((file) => /\.(?:lua|ahk)$/.test(file) && listsTests(readSource(file)))
 	);
-	assert.deepEqual(offenders.sort(), RUNNER_FAKES, 'ask the shared list of the driver instead');
+	assert.deepEqual(
+		offenders.sort(),
+		[...RUNNER_FAKES, AHK_SHARED_LIST],
+		'ask the shared list of the driver instead'
+	);
 });
 
 test('the shared list gives what the disk and Git hold', () => {

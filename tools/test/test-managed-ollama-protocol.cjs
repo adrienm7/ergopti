@@ -12,6 +12,7 @@ const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/python.cjs');
 const { trustCheckout } = require('./lib/git-safe-directory.cjs');
+const { testPath } = require('../lib/driver-tests.cjs');
 
 // Children list this checkout's files with git. Run by a user who does not own
 // the checkout (a cloud container cloned as root), git refused it as "dubious
@@ -801,7 +802,7 @@ local driver = root .. "/apps/ergoptia/src/macos"
 local shared = root .. "/apps/ergoptia/src/_shared"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. driver .. "/tests/stubs/?.lua;" .. package.path
 _G.hs = require("hs")
-assert(loadfile(driver .. "/tests/unit/ai/ui/menu/ollama/test_managed_ollama_pull_activation.lua"))()
+assert(loadfile(${JSON.stringify(testPath('macos/tests/unit/ai/ui/menu/ollama/test_managed_ollama_pull_activation.lua'))}))()
 local results = require("tests.helpers").get_results()
 assert(results.failed == 0 and results.passed == 18, "all pull activation controls must pass")
 print("Managed pull activation controls passed: " .. results.passed)

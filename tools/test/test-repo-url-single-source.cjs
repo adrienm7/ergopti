@@ -42,6 +42,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const assert = require('node:assert/strict');
 const { trackedUnder } = require('../lib/driver-files.cjs');
+const { runnerPath } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = 'apps/ergoptia/src';
@@ -84,7 +85,7 @@ const FIXTURE_PATH =
 
 /** Classifies the canonical test trees without admitting adjacent owners. */
 function isFixturePath(file) {
-	return FIXTURE_PATH.test(file);
+	return FIXTURE_PATH.test(runnerPath(file));
 }
 
 // Self-test: canonical roots are fixtures; a production folder named tests is not.

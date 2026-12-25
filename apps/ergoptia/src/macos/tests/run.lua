@@ -141,12 +141,15 @@ local function discover_tests(directory)
 	return modules
 end
 
+-- The tests a module keeps in its own folder, under the same names.
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
+DriverTests.install(driver_root)
+
 --- Reads one discovered test module without executing its top-level code.
 --- @param module_name string Dotted module name below the driver root.
 --- @return string|nil source UTF-8/Lua source, or nil when unreadable.
 local function read_test_module_source(module_name)
-	local relative_path = module_name:gsub("%.", "/") .. ".lua"
-	local handle = io.open(driver_root .. "/" .. relative_path, "rb")
+	local handle = io.open(DriverTests.path(driver_root, module_name), "rb")
 	if not handle then return nil end
 	local source = handle:read("*a")
 	handle:close()
@@ -173,6 +176,10 @@ for _, dir in ipairs(TEST_DIRS) do
 		discovered_modules[#discovered_modules + 1] = mod_name
 	end
 end
+for _, mod_name in ipairs(DriverTests.kept_names(driver_root)) do
+	discovered_modules[#discovered_modules + 1] = mod_name
+end
+table.sort(discovered_modules)
 if module_group then
 	local total = #discovered_modules
 	discovered_modules = ModuleGroups.select(discovered_modules, module_group)

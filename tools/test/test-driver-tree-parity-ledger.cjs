@@ -63,10 +63,19 @@ try {
 	fs.mkdirSync(path.join(fixture, 'tools/test'), { recursive: true });
 	fs.copyFileSync(path.join(ROOT, GATE), path.join(fixture, GATE));
 	// The gate finds the driver trees through the path helper and its manifest.
-	for (const file of ['tools/lib/paths.cjs', 'tools/lib/repo-paths.cjs', 'manifest/paths.json']) {
+	for (const file of [
+		...['paths', 'repo-paths', 'git-paths', 'driver-files', 'driver-tests'].map((name) =>
+			repoPaths.rel('tools.lib', `${name}.cjs`)
+		),
+		repoPaths.MANIFEST_REL
+	]) {
 		fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, file), path.join(fixture, file));
 	}
+	fs.writeFileSync(
+		path.join(fixture, 'package.json'),
+		`${JSON.stringify({ imports: { '#paths': `./${repoPaths.rel('tools.lib', 'repo-paths.cjs')}` } })}\n`
+	);
 	fs.mkdirSync(path.dirname(path.join(fixture, FEATURES)), { recursive: true });
 	fs.writeFileSync(
 		path.join(fixture, FEATURES),

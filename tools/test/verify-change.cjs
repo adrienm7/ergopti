@@ -43,6 +43,7 @@ const { runStaticFirst } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { filesUnder } = require('../lib/driver-files.cjs');
+const { keptPath, runnerPath } = require('../lib/driver-tests.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 // The shared tree's tests folder, spelled once for the gate selectors below.
 const SHARED_TESTS = repoExpand('{ergoptia.shared}/tests/');
@@ -168,7 +169,9 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	};
 	const problems = [];
 	for (const f of files) {
-		const m = f.match(/^apps\/ergoptia\/src\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i);
+		const m = runnerPath(f).match(
+			/^apps\/ergoptia\/src\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i
+		);
 		if (!m) continue;
 		const absolute = path.resolve(repoRoot, f).replace(/\\/g, '/');
 		if (!fs.existsSync(absolute)) continue;
@@ -312,7 +315,7 @@ function hasAhkFunctionDefinition(source, name) {
 function checkScannedSymbolsExist(files) {
 	const testFiles = files.filter(
 		(f) =>
-			/apps\/ergoptia\/src\/windows\/tests\/.*\.ahk$/.test(f) &&
+			/apps\/ergoptia\/src\/windows\/tests\/.*\.ahk$/.test(runnerPath(f)) &&
 			fs.existsSync(path.join(REPO_ROOT, f))
 	);
 	if (testFiles.length === 0) return [];
@@ -1200,17 +1203,19 @@ function driverTestScope(files, changedText) {
 		}
 		// A multi-feature data file (menu.toml) belongs to the features its changed
 		// lines name; only lines naming none fall back to its own folder.
-		let fileDomains = new Set(Features.domainsOfFile(file, domains));
+		// A file the tests of a module share counts as one of its driver's.
+		const named = runnerPath(file);
+		let fileDomains = new Set(Features.domainsOfFile(named, domains));
 		if (Features.isMultiFeatureData(file) && changedText) {
-			const named = Features.domainsInText(changedText(file) || '', domains);
-			if (named.length > 0) fileDomains = new Set(named);
+			const inText = Features.domainsInText(changedText(file) || '', domains);
+			if (inText.length > 0) fileDomains = new Set(inText);
 		}
 		// A feature source runs the feature's tests on every OS; shared AHK or Lua
 		// stays with the drivers of its language.
 		const drivers =
 			fileDomains.size > 0 && !isSharedAhkSource(file) && !isSharedLuaSource(file)
 				? DRIVERS
-				: driversOfFile(file);
+				: driversOfFile(named);
 		for (const driver of drivers) {
 			const selected = tests.get(driver);
 			for (const test of readers.scanningTests(driver)) selected.add(test);
@@ -1228,7 +1233,7 @@ function driverTestScope(files, changedText) {
 			// navigation layer (layouts) by the tap-hold manager's (2026-12-23).
 			if (Features.isSharedData(file) && !Features.isMultiFeatureData(file))
 				for (const test of readers.testsReading(driver, file)) selected.add(test);
-			if (fileDomains.size > 0 || !file.startsWith(`${Features.APP_ROOT}/`)) continue;
+			if (fileDomains.size > 0 || !named.startsWith(`${Features.APP_ROOT}/`)) continue;
 			// No feature owns the file: run the tests of this driver that name it.
 			const naming = readers.testsReading(driver, file);
 			for (const test of naming) selected.add(test);
@@ -1315,7 +1320,8 @@ function jsChecksForFiles(inventory, files) {
 function selectGates(files, options = {}) {
 	const selected = new Map();
 	for (const rule of RULES) {
-		const hits = files.filter(rule.match);
+		// A test a module keeps runs in its driver's suite.
+		const hits = files.filter((file) => rule.match(file) || rule.match(runnerPath(file)));
 		if (hits.length > 0) selected.set(rule.gate, { why: rule.why, sample: hits.slice(0, 3) });
 	}
 	if (files.length === 0) return omitCoveredGates(selected);
@@ -1545,8 +1551,9 @@ const GATE_COMMANDS = {
 function writeTestList(gate, files, base) {
 	const prefix = `${Features.APP_ROOT}/${base}/`;
 	const lines = files.map((file) => {
-		if (!file.startsWith(prefix)) throw new Error(`${file} is not below ${prefix}`);
-		return file.slice(prefix.length);
+		const named = runnerPath(file);
+		if (!named.startsWith(prefix)) throw new Error(`${file} is not below ${prefix}`);
+		return named.slice(prefix.length);
 	});
 	const listFile = path.join(os.tmpdir(), `verify_change_${gate}_${process.pid}_${Date.now()}.txt`);
 	fs.writeFileSync(listFile, `${lines.join('\n')}\n`, 'utf8');
@@ -1587,7 +1594,8 @@ function startLuaFiles(gate, files) {
 		child.on('error', (error) => resolve({ error, finishedAt: finishedAt() }));
 		child.on('close', (status, signal) => {
 			const outcome = fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : {};
-			const inRepo = (names) => names.map((name) => `${Features.APP_ROOT}/${driver}/${name}`);
+			const inRepo = (names) =>
+				names.map((name) => keptPath(`${Features.APP_ROOT}/${driver}/${name}`));
 			const shards = outcome.shards?.map(({ files: ran, red, names }) => ({
 				files: inRepo(ran),
 				red: inRepo(red),

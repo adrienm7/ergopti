@@ -25,6 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS = appPath('_shared', 'tests', 'corpus', 'desktop_navigation', 'vectors.json');
@@ -137,7 +138,7 @@ const CONSUMERS = [
 	}
 ];
 for (const consumer of CONSUMERS) {
-	const abs = appPath(consumer.file);
+	const abs = testPath(consumer.file);
 	const source = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
 	check(source.includes(consumer.needle), `${consumer.file} must replay the shared corpus`);
 }
@@ -146,7 +147,7 @@ check(
 	linuxManifest.includes('"tests.unit.gestures.engine.actions.test_desktop_navigation_vectors"'),
 	'the Linux test manifest must list test_desktop_navigation_vectors'
 );
-const ahkRunner = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
+const ahkRunner = windowsSuite();
 check(
 	/^#Include unit\/gestures\/adapters\/test_virtual_desktops\.ahk$/m.test(ahkRunner),
 	'windows/tests/run_all.ahk must #Include unit/gestures/adapters/test_virtual_desktops.ahk'

@@ -14,6 +14,7 @@
 
 const ledger = require('./ahk-wine-ledger.cjs');
 const { NOT_EXECUTED_MARKER } = require('../validate-ahk-suite-manifest.cjs');
+const { windowsTestName } = require('../../lib/driver-tests.cjs');
 
 const E2E_RUNNER = 'e2e/run_e2e.ahk';
 // The slowest passing test, a real encrypted file exchange, took 160 s on a loaded
@@ -36,9 +37,8 @@ function joinResults(plan, tap) {
 		.filter(Boolean)
 		.map((line) => {
 			const [, file, ...name] = line.split('\t');
-			const relative = file.replace(/\\/g, '/').replace(/^.*\/windows\/tests\//i, '');
 			return {
-				file: relative,
+				file: windowsTestName(file),
 				test: name.join('\t'),
 				status: 'unfinished',
 				detail: '',

@@ -24,6 +24,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { APP_ROOT } = require('./change-features.cjs');
+const { keptPath, runnerPath } = require('../../lib/driver-tests.cjs');
 const { wasInterrupted } = require('./gate-interruption.cjs');
 const host = require('./wine-host.cjs');
 const ledger = require('./ahk-wine-ledger.cjs');
@@ -78,7 +79,7 @@ function run(gate, mode, files, root) {
 	if (reason) return { skipped: `the Windows CI alone runs ${gate}: ${reason}` };
 	if (mode !== 'suite') return execute([`--${mode}`], null, root);
 	if (!Array.isArray(files)) return execute(['--all', `--budget=${FULL_BUDGET_S}`], null, root);
-	const listed = files.map((file) => file.slice(TESTS_PREFIX.length));
+	const listed = files.map((file) => runnerPath(file).slice(TESTS_PREFIX.length));
 	return execute(['--with-meta'], listed, root);
 }
 
@@ -102,7 +103,11 @@ function rerun(mode, files, root, driver) {
  * @returns {object|null} The report, or null when the base has none of them.
  */
 function baseReport(gate, mode, files, root, tests) {
-	const present = files.filter((file) => fs.existsSync(path.join(tests, file)));
+	const present = files.filter(
+		(file) =>
+			fs.existsSync(path.join(tests, file)) ||
+			fs.existsSync(path.join(root, keptPath(TESTS_PREFIX + file, root)))
+	);
 	if (files.length > 0 && present.length === 0) return null;
 	console.log(`verify-change: running ${gate} reds on the base under Wine...`);
 	return rerun(mode, present, root, path.dirname(tests));

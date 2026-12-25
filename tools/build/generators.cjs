@@ -83,6 +83,15 @@ const GENERATORS = [
 			'{docs.tooling}/repo-paths.md'
 		]
 	},
+	{
+		script: 'codegen/codegen-module-tests.cjs',
+		precommitInputs: ['{packages}/', '{tools.lib}/driver-tests.cjs'],
+		outputs: [
+			'{ergoptia.windows}/tests/support/module_tests.ahk',
+			'{ergoptia.windows}/tests/support/key_combinations_test.ahk',
+			'{ergoptia.windows}/tests/support/process_lease_test.ahk'
+		]
+	},
 	// Copies of moved remote contracts at the paths installed clients fetch,
 	// registered once a contract's folder has moved (until then it writes nothing).
 	...(remoteMirrors.mirrorOutputs().length

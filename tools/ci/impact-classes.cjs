@@ -30,6 +30,7 @@
 
 const { rel } = require('#paths');
 const { APP_REL: APP, TREE_NAMES, TREES_REL, sharedRel } = require('../lib/paths.cjs');
+const { runnerPath } = require('../lib/driver-tests.cjs');
 
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const SHARED = sharedRel() + '/';
@@ -141,9 +142,9 @@ const CLASSES = Object.freeze([
 	],
 	[(file) => WINDOW_ASSET.test(file), testedData('shared window: the tests that name it')],
 	[
-		(file) => LANE_TEST.test(file),
+		(file) => LANE_TEST.test(runnerPath(file)),
 		(file, { featuresOf }) => {
-			const [, lane] = LANE_TEST.exec(file);
+			const [, lane] = LANE_TEST.exec(runnerPath(file));
 			return record('driver', [lane], lane + ' unit test', {
 				tail: [],
 				features: featuresOf(file)

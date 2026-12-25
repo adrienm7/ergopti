@@ -11,6 +11,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { runnerPath } = require('../lib/driver-tests.cjs');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '..', '..');
 const SCOPES = {
@@ -455,7 +456,7 @@ function verifyCommit(rootCandidate, reportOption, scopeOption, id, commitOption
 	}
 	const tests = files.filter(
 		(file) =>
-			(file.startsWith(`${driverPrefix}tests/`) &&
+			(runnerPath(file).startsWith(`${driverPrefix}tests/`) &&
 				(file.endsWith('.ahk') || file.endsWith('.lua'))) ||
 			(file.startsWith(`${driverPrefix}launcher/Tests/`) && file.endsWith('.swift')) ||
 			/^tools\/test\/test-.*\.c?js$/.test(file)

@@ -26,6 +26,7 @@ const path = require('path');
 const vm = require('vm');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
@@ -145,7 +146,7 @@ for (const [driver, relative] of [
 	['linux', 'tests/unit/shortcuts/test_workflow_model.lua'],
 	['macos', 'tests/unit/shortcuts/engine/test_workflow_model.lua']
 ]) {
-	const file = appPath(driver, ...relative.split('/'));
+	const file = testPath(driver, relative);
 	const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 	for (const contract of [
 		'workflow_model_contract',
@@ -168,13 +169,13 @@ check(
 );
 // The AutoHotkey port cannot run the Lua contracts: its suite replays both
 // corpora itself, and only a test run_all.ahk includes ever runs.
-const ahkRunAll = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
+const ahkRunAll = windowsSuite();
 for (const [corpusName, test] of [
 	['validation_vectors.json', 'test_model.ahk'],
 	['interpreter_vectors.json', 'test_interpreter.ahk']
 ]) {
 	const relative = `unit/shortcuts/engine/workflows/${test}`;
-	const file = appPath('windows', 'tests', ...relative.split('/'));
+	const file = testPath('windows', 'tests', relative);
 	const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 	check(text.includes(corpusName), `the Windows suite does not replay ${corpusName}`);
 	check(ahkRunAll.includes(`#Include ${relative}`), `run_all.ahk does not include ${relative}`);

@@ -39,6 +39,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { writeOrCheck } = require('../lib/generated-file.cjs');
+const { runnerPath } = require('../lib/driver-tests.cjs');
 const products = require('../lib/products.cjs');
 const competitors = require('../lib/competitors.cjs');
 const { siteOurs, siteProducts } = require('../lib/competitors-site.cjs');
@@ -367,7 +368,8 @@ function platformStatus(en) {
  * @returns {object} The counts.
  */
 function counts({ modules, actionRows, hotstringSummary, layoutRows }) {
-	const files = trackedFiles();
+	// A test a module keeps counts for its driver.
+	const files = trackedFiles().map(runnerPath);
 	const countFiles = (prefix, pattern) =>
 		files.filter((file) => file.startsWith(prefix) && pattern.test(path.posix.basename(file)))
 			.length;

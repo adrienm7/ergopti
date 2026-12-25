@@ -43,6 +43,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const { testPath, windowsSuite } = require('../lib/driver-tests.cjs');
 const {
 	generate,
 	generateShared,
@@ -385,13 +386,13 @@ const PARITY_TESTS = [
 	'linux/tests/unit/shortcuts/actions/test_catalogue_parity.lua'
 ];
 for (const rel of PARITY_TESTS) {
-	const abs = appPath(rel);
+	const abs = testPath(rel);
 	check(
 		fs.existsSync(abs) && fs.readFileSync(abs, 'utf8').includes(PARITY_SLUG),
 		`${rel} must carry the runtime catalogue parity test ${PARITY_SLUG}`
 	);
 }
-const runAll = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
+const runAll = windowsSuite();
 check(
 	/^#Include unit\/gestures\/engine\/test_gestures\.ahk$/m.test(runAll),
 	'run_all.ahk must include unit/gestures/engine/test_gestures.ahk'

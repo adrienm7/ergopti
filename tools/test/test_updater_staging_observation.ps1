@@ -1,5 +1,5 @@
 # tools/test/test_updater_staging_observation.ps1
-param([string]$HelperPath, [string]$OwnedDirectory, [string]$WorkerSourcePath)
+param([string]$HelperPath, [string]$OwnedDirectory, [string]$WorkerSourcePath, [string]$FixturePath)
 $ErrorActionPreference = 'Stop'
 . $HelperPath
 # The worker is the bundled vendor/ergopti_updater_staging.ps1 the driver runs with -File.
@@ -8,7 +8,7 @@ $Source = [IO.File]::ReadAllText($WorkerSourcePath)
 $Observed = New-ErgoptiObservedStagingScript $Source ''
 # Receive the actual AHK fixture's literal seam with the real PowerShell parser.
 # This mode never executes a staging worker, native watch, download or trust operation.
-$FixturePath = [IO.Path]::GetFullPath((Join-Path (Split-Path $WorkerSourcePath -Parent) '../tests/unit/updater/engine/test_managed_transport.ahk'))
+if ($FixturePath -eq '') { throw 'The actual fixture source is required.' }
 $FixtureText = [IO.File]::ReadAllText($FixturePath)
 $FixtureStart = $FixtureText.IndexOf('_UpdaterNativeObservedStagingScript(OriginalScript) {', [StringComparison]::Ordinal)
 if ($FixtureStart -lt 0) { throw 'Actual fixture constructor is required.' }

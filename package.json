@@ -745,6 +745,7 @@
 		"test:pre-push-hook": "node ./tools/test/test-pre-push-hook.cjs",
 		"test:push-verdict": "node ./tools/test/test-push-verdict.cjs",
 		"test:change-impact": "node ./tools/test/test-change-impact.cjs",
+		"test:driver-tests": "node ./tools/test/test-driver-tests.cjs",
 		"test:driver-files-single-list": "node ./tools/test/test-driver-files-single-list.cjs",
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",

@@ -15,13 +15,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { filesUnder } = require('../lib/driver-files.cjs');
+const { testPath } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS = path.join(ROOT, 'apps/ergoptia/src/windows/tests');
 const BOUND = 'TEST_NATIVE_SETTLE_TIMEOUT_MS';
 
 function read(relative) {
-	return fs.readFileSync(path.join(TESTS, relative), 'utf8').replace(/^﻿/, '');
+	return fs.readFileSync(testPath('windows/tests', relative), 'utf8').replace(/^﻿/, '');
 }
 
 function count(text, needle) {

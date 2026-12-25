@@ -2187,8 +2187,3 @@ _UpdaterTest_BackgroundArmCannotCrossChannelBoundary() {
 Test("Updater AHK-31: background arm cannot cross channel admission (updater-channel-replacement-transaction)",
 	_UpdaterTest_BackgroundArmCannotCrossChannelBoundary)
 
-
-
-
-
-#Include updater/test_global_config_admission.ahk

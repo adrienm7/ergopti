@@ -28,6 +28,7 @@ const path = require('node:path');
 const { findPinnedPaths, collectLuaTests } = require('../lint/pinned-source-read.cjs');
 const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
+const { runnerRelative } = require('../lib/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
@@ -99,7 +100,7 @@ const readIds = [];
 let reads = 0;
 for (const file of collectLuaTests(TESTS_DIR)) {
 	const src = fs.readFileSync(file, 'utf8');
-	const rel = path.relative(TESTS_DIR, file).replace(/\\/g, '/');
+	const rel = runnerRelative(TESTS_DIR, file);
 	// Only literals resolving to a real file count: a test asserting a module is
 	// gone must name it, and there is nothing there to convert.
 	const hits = findPinnedPaths(src, DRIVER_ROOT).filter((hit) => hit.resolves);
