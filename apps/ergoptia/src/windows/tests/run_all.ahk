@@ -2967,6 +2967,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/servers/managed/test_managed_pull_edges.ahk
 #Include unit/ai/servers/managed/test_managed_end_edges.ahk
 #Include unit/ai/servers/managed/test_managed_owner_edges.ahk
+#Include unit/ai/servers/managed/test_runtime_owner_edges.ahk
 #Include unit/ai/servers/test_ollama_model_offer_ports.ahk
 #Include unit/shortcuts/engine/test_run_program_actions.ahk
 #Include unit/gestures/engine/test_user_actions.ahk
