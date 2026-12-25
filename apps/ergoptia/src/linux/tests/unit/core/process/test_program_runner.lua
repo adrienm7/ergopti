@@ -112,6 +112,16 @@ h.describe("program runner: what may start", function()
 		h.assert_true(world.spawns[1][2] ~= arguments, "the caller keeps its own list")
 	end)
 
+	h.it("(program-runner) starts and settles with more arguments than unpack can return", function()
+		local world, arguments = native(), {}
+		for index = 1, 9000 do arguments[index] = "a" .. index end
+		h.assert_eq(pcall(unpack, arguments), false, "the list is past the limit")
+		local handle, told = started(world, { arguments = arguments })
+		h.assert_eq(world.spawns[1][2], arguments)
+		finish(world, 0, 0)
+		h.assert_eq({ handle.isSettled(), told.settled, #told.statuses }, { true, 1, 1 })
+	end)
+
 	h.it("(program-runner) starts nothing for a request it cannot pass on", function()
 		for name, options in pairs({ hole = { arguments = { "a", nil, "c" } }, named = { arguments = { x = "a" } }, number = { arguments = { 1 } },
 			nul = { arguments = { "a\0" } }, text = { arguments = "a" }, ["no callback"] = { completed = "x" }, absent = { executable = ABSENT },

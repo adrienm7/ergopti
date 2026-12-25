@@ -102,11 +102,15 @@ function M.spawn(executable, arguments, completed, admitted, native)
 		if state ~= "prepared" or cancelled or not authorized()
 			or not M.available(executable, port) then return false end
 		if arguments == nil or SpawnArgs.validate(executable, arguments) ~= "" or type(completed) ~= "function" then return false end
+		-- Copied one by one: unpack raises past some 8,000 values, a list the system
+		-- itself admits, and a start that raised is never known to be over.
+		local args = {}
+		for index, argument in ipairs(arguments) do args[index] = argument end
 		-- A start that raised, or named no process, may have started one: its group
 		-- cannot be named (and -1 would name every process), so it never settles.
 		state = "unknown"
 		local _, acquired, native_pid = pcall(port.spawn, executable, {
-			args = { unpack(arguments) }, stdio = { nil, nil, nil }, detached = true,
+			args = args, stdio = { nil, nil, nil }, detached = true,
 		}, function(exit_code, signal)
 			code = code or Exit.status(exit_code, signal)
 			refresh()
