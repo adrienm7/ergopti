@@ -1794,6 +1794,27 @@
 			"reason": "The word is only written in the line that logs the unreadable pointer; log wording is not a contract."
 		},
 		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
+			"source": "status == \"ok\" and \"not UTF-8 text\" or tostring(status))",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Only the wording of the log line changes: that one error is logged, and what open() answers, stay the same."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
+			"source": "status == \"ok\" and \"not UTF-8 text\" or tostring(status))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only the wording of the log line changes: that one error is logged, and what open() answers, stay the same."
+		},
+		{
+			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
+			"source": "status == \"ok\" and \"not UTF-8 text\" or tostring(status))",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the wording of the log line changes: that one error is logged, and what open() answers, stay the same."
+		},
+		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/studio_corpus_text.lua",
 			"source": "if not ext or not EXTENSIONS[ext] or path:find(\"..\", 1, true) or path:find(\"//\", 1, true) then",
 			"original": "1",

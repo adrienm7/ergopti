@@ -133,6 +133,21 @@ local function app_cases(helpers)
 		helpers.assert_nil(GameKeys.replaced(settings.apps, "linux", " ", "letters"))
 	end)
 
+	helpers.it("reads a game's own spelling first, and none for no game", function()
+		-- Every case of six letters: whichever a search met first, one entry is the exact one.
+		local apps, letters = { [" "] = "letters" }, "gameab"
+		for mask = 0, 63 do
+			local name = letters:gsub("()(.)", function(at, letter)
+				return math.floor(mask / 2 ^ (at - 1)) % 2 == 1 and letter:upper() or letter
+			end)
+			apps[name] = "other " .. mask
+		end
+		apps[letters] = "exact"
+		helpers.assert_eq(GameKeys.stored(apps, "windows", "GameAB"), "exact")
+		helpers.assert_nil(GameKeys.stored(apps, "windows", nil), "an entry without a name answers for nothing")
+		helpers.assert_nil(GameKeys.stored(apps, "windows", ""))
+	end)
+
 	helpers.it("logs one error for a choice the menu may not write", function()
 		local Logger = require("core.logger.engine.shim")
 		local settings = { choice = "physical", apps = {} }

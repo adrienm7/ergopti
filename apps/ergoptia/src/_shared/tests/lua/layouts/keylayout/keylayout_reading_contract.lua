@@ -92,6 +92,11 @@ local function key_map_cases(helpers)
 		helpers.assert_eq(open_map, { { index = 0, keys = {} } }, "a closed set takes no more keys or keyMaps")
 	end)
 
+	helpers.it("reads no element in loose text that only looks like one", function()
+		helpers.assert_eq(key_maps(helpers, '<keyMap index="0"> key code="5" output="n"/> <key code="6" output="y"/></keyMap>')[1].keys,
+			key_maps(helpers, '<keyMap index="0"><key code="6" output="y"/></keyMap>')[1].keys)
+	end)
+
 	helpers.it("reads a hexadecimal code whatever its digits and leading zeros", function()
 		for _, case in ipairs({ { "0xF", 15 }, { "0x8", 8 }, { "0x00000000000000000A", 10 }, { "0x007FFFFFFFFFFFFFFF", tonumber("0x7FFFFFFFFFFFFFFF") },
 			{ "0x0", 0 } }) do
