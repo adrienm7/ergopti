@@ -360,6 +360,8 @@ TapHoldTrackKeyDownByScancode(vk, sc) {
 	; A key-down, never a key-up: letting go of a letter is not using a key.
 	if IsSet(TapDanceOnActivity)
 		TapDanceOnActivity(keyId)
+	if IsSet(HomeRowOnOtherKey)
+		HomeRowOnOtherKey(keyId, vk, sc)
 	if (keyId == "")
 		return
 	now := A_TickCount
@@ -416,6 +418,8 @@ TapHoldTrackActivityCancel(ExceptKeyId := "", Reason := "other input") {
 	; A key is told at its key-down (TapHoldTrackKeyDownByScancode).
 	if (Reason != TAPHOLD_CANCEL_BY_OTHER_KEY && IsSet(TapDanceOnActivity))
 		TapDanceOnActivity()
+	if (Reason != TAPHOLD_CANCEL_BY_OTHER_KEY && IsSet(HomeRowOnPointer))
+		HomeRowOnPointer()
 	for keyId, state in _TH_TapHoldTrackState {
 		if (state.Has("down") and state["down"] and keyId != ExceptKeyId) {
 			state["canceled_by_activity"] := true
@@ -493,6 +497,8 @@ TapHoldTrackScrollCancel() {
 	_TH_LastTapHoldWheelCancelTick := A_TickCount
 	if IsSet(TapDanceOnActivity)
 		TapDanceOnActivity()
+	if IsSet(HomeRowOnPointer)
+		HomeRowOnPointer()
 	active := 0
 	activeList := ""
 	for keyId, state in _TH_TapHoldTrackState {
@@ -675,6 +681,9 @@ _TapHoldClaimPress(KeyId) {
 	; and what it types goes before this key's hold.
 	if IsSet(TapDanceOnSuppressedKey)
 		TapDanceOnSuppressedKey(KeyId)
+	; So is a home row letter that waits.
+	if IsSet(HomeRowOnOtherKey)
+		HomeRowOnOtherKey(KeyId)
 	_TH_OwnedPresses[KeyId] := _TH_OwnedPresses.Get(KeyId, 0) + 1
 }
 
@@ -1352,6 +1361,9 @@ TapHoldReleaseSyntheticKeys() {
 	; Deferred copy retries are synthetic input owners too: revoke them before
 	; the first yielding key-release operation of suspend or shutdown.
 	TapCopyCheckStop()
+	; The letters that wait are typed, and the modifiers of the home row go up.
+	if IsSet(HomeRowReleaseAll)
+		HomeRowReleaseAll()
 	; The dances forget their presses; the ledger below releases them.
 	if IsSet(TapDanceReleaseAll)
 		TapDanceReleaseAll()

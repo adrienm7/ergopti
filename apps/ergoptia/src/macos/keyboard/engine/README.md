@@ -2,14 +2,14 @@
 
 ## Purpose
 
-This module generates ErgoptiPlus complex modifications and merges them into the user's existing `karabiner.json`. It also persists the ErgoptiPlus remapping preferences stored in the shared `tap_hold.toml` (`_shared/tap_hold/data/SCHEMA.md`; an old `config_karabiner.toml` is carried over once).
+This module generates ErgoptiPlus complex modifications and merges them into the user's existing `karabiner.json`. It also persists the ErgoptiPlus remapping preferences stored in the shared `tap_hold.toml` (`packages/features/tap-hold/catalog/common/SCHEMA.md`; an old `config_karabiner.toml` is carried over once).
 
 Its tap-holds and chords are configured under the same "Tap-Holds" menu
 Windows uses.
 
 ## Runtime modes
 
-[ADR 011](../../../../docs/adr/011-owned-karabiner-runtime.md) defines two modes.
+[ADR 011](https://github.com/adrienm7/ergopti/blob/dev/apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md) defines two modes.
 Owned is the default since the release after 1.0.9; shared stays as a
 hand-written `[karabiner] runtime = "shared"` until it is retired. The sections
 after this one describe the shared mode's merge and lease, which the owned mode

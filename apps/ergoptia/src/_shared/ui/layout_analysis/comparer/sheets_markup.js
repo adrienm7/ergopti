@@ -143,7 +143,7 @@ window.LAYOUT_ANALYSIS_SHEETS = (function () {
 		<button id="la-all" type="button" data-i18n="layout_analysis.layouts.all"></button>
 		<button id="la-none" type="button" data-i18n="layout_analysis.layouts.none"></button>
 	</p>
-	<section id="la-add" class="la-add" aria-labelledby="la-add-title">
+	<section role="region" id="la-add" class="la-add" aria-labelledby="la-add-title">
 		<h3 id="la-add-title" class="la-add-title" data-i18n="layout_analysis.add.title"></h3>
 		<p class="la-muted" data-i18n="layout_analysis.add.help"></p>
 		<p id="la-drop" class="la-drop" data-i18n-text="layout_analysis.add.drop">
@@ -217,7 +217,7 @@ window.LAYOUT_ANALYSIS_SHEETS = (function () {
 		<button type="button" class="la-side-close" data-i18n="common.close"></button>
 	</header>
 	
-	<section class="la-presets" aria-labelledby="la-presets-title">
+	<section role="region" class="la-presets" aria-labelledby="la-presets-title">
 		<h3 id="la-presets-title" data-i18n="layout_analysis.presets.title"></h3>
 		<p class="la-muted" data-i18n="layout_analysis.presets.help"></p>
 		<ul id="la-preset-list" class="la-preset-list" aria-labelledby="la-presets-title"></ul>
@@ -231,7 +231,7 @@ window.LAYOUT_ANALYSIS_SHEETS = (function () {
 		</form>
 	</section>
 
-	<section class="la-weights la-accent-2" data-section-icon="weights" aria-labelledby="la-weights-label">
+	<section role="region" class="la-weights la-accent-2" data-section-icon="weights" aria-labelledby="la-weights-label">
 		<header class="la-heading">
 			<h2 id="la-weights-label" data-i18n="layout_analysis.weights.title"></h2>
 			<button
@@ -248,7 +248,7 @@ window.LAYOUT_ANALYSIS_SHEETS = (function () {
 		<div id="la-weight-list" class="la-weight-groups"></div>
 	</section>
 
-	<section class="la-weights la-accent-3" data-section-icon="ideal" aria-labelledby="la-ideal-label">
+	<section role="region" class="la-weights la-accent-3" data-section-icon="ideal" aria-labelledby="la-ideal-label">
 		<header class="la-heading">
 			<h2 id="la-ideal-label" data-i18n="layout_analysis.ideal.title"></h2>
 			<button
@@ -279,7 +279,7 @@ window.LAYOUT_ANALYSIS_SHEETS = (function () {
 		<p id="la-ideal-sum" data-figure-of="total: #la-ideal-list input" class="la-muted" role="status"></p>
 	</section>
 
-	<section class="la-weights la-accent-4" data-section-icon="shortcuts" aria-labelledby="la-shortcuts-label">
+	<section role="region" class="la-weights la-accent-4" data-section-icon="shortcuts" aria-labelledby="la-shortcuts-label">
 		<header class="la-heading">
 			<h2 id="la-shortcuts-label" data-i18n="layout_analysis.shortcuts.title"></h2>
 			<button
@@ -304,7 +304,7 @@ window.LAYOUT_ANALYSIS_SHEETS = (function () {
 		<p id="la-shortcuts-status" class="la-muted" role="status"></p>
 	</section>
 
-	<section class="la-weights la-accent-6" data-section-icon="forms" aria-labelledby="la-forms-label">
+	<section role="region" class="la-weights la-accent-6" data-section-icon="forms" aria-labelledby="la-forms-label">
 		<header class="la-heading">
 			<h2 id="la-forms-label" data-i18n="layout_analysis.forms.title"></h2>
 			<button
@@ -321,7 +321,7 @@ window.LAYOUT_ANALYSIS_SHEETS = (function () {
 		<ul id="la-form-list" class="la-weight-list"></ul>
 		<p id="la-forms-status" class="la-muted" role="status"></p>
 	</section>
-	<section class="la-weights la-config la-accent-1" data-section-icon="config" aria-labelledby="la-config-label">
+	<section role="region" class="la-weights la-config la-accent-1" data-section-icon="config" aria-labelledby="la-config-label">
 		<header class="la-heading">
 			<h2 id="la-config-label" data-i18n="layout_analysis.config.title"></h2>
 		</header>
@@ -347,35 +347,35 @@ window.LAYOUT_ANALYSIS_SHEETS = (function () {
 	</header>
 	
 		<p class="la-muted la-tab-intro" data-i18n="layout_analysis.help.intro"></p>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-compare">
+		<section role="region" class="la-figure la-figure-wide" aria-labelledby="la-help-compare">
 			<h3 id="la-help-compare" data-i18n="layout_analysis.help.compare_title"></h3>
 			<p data-i18n="layout_analysis.help.compare_text"></p>
 		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-rank">
+		<section role="region" class="la-figure la-figure-wide" aria-labelledby="la-help-rank">
 			<h3 id="la-help-rank" data-i18n="layout_analysis.help.rank_title"></h3>
 			<p data-i18n="layout_analysis.help.rank_text"></p>
 		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-pareto">
+		<section role="region" class="la-figure la-figure-wide" aria-labelledby="la-help-pareto">
 			<h3 id="la-help-pareto" data-i18n="layout_analysis.help.pareto_title"></h3>
 			<p data-i18n="layout_analysis.help.pareto_text"></p>
 		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-trace">
+		<section role="region" class="la-figure la-figure-wide" aria-labelledby="la-help-trace">
 			<h3 id="la-help-trace" data-i18n="layout_analysis.help.trace_title"></h3>
 			<p data-i18n="layout_analysis.help.trace_text"></p>
 		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-words">
+		<section role="region" class="la-figure la-figure-wide" aria-labelledby="la-help-words">
 			<h3 id="la-help-words" data-i18n="layout_analysis.help.words_title"></h3>
 			<p data-i18n="layout_analysis.help.words_text"></p>
 		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-blend">
+		<section role="region" class="la-figure la-figure-wide" aria-labelledby="la-help-blend">
 			<h3 id="la-help-blend" data-i18n="layout_analysis.help.blend_title"></h3>
 			<p data-i18n="layout_analysis.help.blend_text"></p>
 		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-share">
+		<section role="region" class="la-figure la-figure-wide" aria-labelledby="la-help-share">
 			<h3 id="la-help-share" data-i18n="layout_analysis.help.share_title"></h3>
 			<p data-i18n="layout_analysis.help.share_text"></p>
 		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-metrics">
+		<section role="region" class="la-figure la-figure-wide" aria-labelledby="la-help-metrics">
 			<h3 id="la-help-metrics" data-i18n="layout_analysis.help.metrics_title"></h3>
 			<p data-i18n="layout_analysis.help.metrics_text"></p>
 			<p data-i18n="layout_analysis.help.metrics_syntax"></p>

@@ -157,6 +157,54 @@ TestConfigKeyboardBindingIdentity_OwnerAndLoaderAgree() {
 Test("Config binding identity: the keyboard input owner and the boot loader admit the same slots (keyboard-slot-publication)",
 	TestConfigKeyboardBindingIdentity_OwnerAndLoaderAgree)
 
+; An action an upgrade retired, or a mistyped one, leaves its slot on the shipped
+; default: the key then runs another action than the configured one, so both
+; readers must name it in the log. The two are drifted twins, and only one had
+; learned to.
+TestConfigKeyboardBindingIdentity_UnknownActionsAreReported() {
+	global KeyboardShortcutAssignments, KEYBOARD_SHORTCUT_DEFAULTS, _IniCache
+	global SCRIPT_SHORTCUT_SLOTS, ScriptShortcutAssignments, ScriptShortcutChordsOn, ScriptShortcutChordsRead
+	SavedAssignments := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : unset
+	SavedDefaults := IsSet(KEYBOARD_SHORTCUT_DEFAULTS) ? KEYBOARD_SHORTCUT_DEFAULTS : unset
+	SavedCache := IsSet(_IniCache) ? _IniCache : unset
+	SavedScript := IsSet(ScriptShortcutAssignments) ? ScriptShortcutAssignments : unset
+	SavedSlots := IsSet(SCRIPT_SHORTCUT_SLOTS) ? SCRIPT_SHORTCUT_SLOTS : unset
+	SavedOn := IsSet(ScriptShortcutChordsOn) ? ScriptShortcutChordsOn : unset
+	SavedRead := IsSet(ScriptShortcutChordsRead) ? ScriptShortcutChordsRead : unset
+	ScriptSlot := "script_altgr_enter"
+	Lines := []
+	try {
+		KEYBOARD_SHORTCUT_DEFAULTS := Map("primary_k", "none")
+		KeyboardShortcutAssignments := Map()
+		SCRIPT_SHORTCUT_SLOTS := [ScriptSlot]
+		ScriptShortcutAssignments := Map(ScriptSlot, "none")
+		_IniCache := Map(ConfigKey.SHORTCUTS_KEYBOARD, Map("primary_k", "retired_keyboard_action"),
+			ConfigKey.SHORTCUTS_SCRIPT_CONTROL, Map(ScriptSlot, "retired_script_action"))
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		ReadKeyboardShortcutsConfig()
+		ReadScriptShortcutsConfig()
+		KeptScript := ScriptShortcutAssignments[ScriptSlot]
+	} finally {
+		LoggerClearTestSink()
+		KeyboardShortcutAssignments := IsSet(SavedAssignments) ? SavedAssignments : unset
+		KEYBOARD_SHORTCUT_DEFAULTS := IsSet(SavedDefaults) ? SavedDefaults : unset
+		_IniCache := IsSet(SavedCache) ? SavedCache : unset
+		ScriptShortcutAssignments := IsSet(SavedScript) ? SavedScript : unset
+		SCRIPT_SHORTCUT_SLOTS := IsSet(SavedSlots) ? SavedSlots : unset
+		ScriptShortcutChordsOn := IsSet(SavedOn) ? SavedOn : unset
+		ScriptShortcutChordsRead := IsSet(SavedRead) ? SavedRead : unset
+	}
+	AssertEqual("none", KeptScript, "the slot keeps its default")
+	for Expected in [["primary_k", "retired_keyboard_action"], [ScriptSlot, "retired_script_action"]] {
+		Reported := 0
+		for Line in Lines
+			Reported += InStr(Line, "[WARNING]") && InStr(Line, Expected[1]) && InStr(Line, Expected[2]) ? 1 : 0
+		AssertEqual(1, Reported, Expected[1] . ": the unknown action is reported once")
+	}
+}
+Test("Config binding identity: both shortcut readers report an action this build does not have",
+	TestConfigKeyboardBindingIdentity_UnknownActionsAreReported)
+
 TestConfigKeyboardBindingIdentity_ParametersFollowThePublication() {
 	global GestureActionParameters
 	Saved := GestureActionParameters

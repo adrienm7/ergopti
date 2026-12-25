@@ -80,9 +80,9 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const BOUND = { timeout: require('./lib/hang-bound.cjs').HANG_BOUND_MS };
 const pipeline = require('./ci-full-default.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
-const scoped = require('./fixtures/ci-scoped-full-branches.cjs');
 const {
 	COMMON_DISPATCH,
 	INTEGRATION_DISPATCH,
@@ -92,6 +92,7 @@ const {
 } = require('./fixtures/ci-scoped-commands.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
+const StageStatus = require('../ci/ci-stage-status.cjs');
 const macContract = require('./fixtures/macos-stage-contract.json');
 const YAML = require('yaml');
 // Initialized before early matrix admission invokes the Mac source guard.
@@ -175,18 +176,21 @@ function macStageProblems(source) {
 		return ['Mac stage source refused: ' + error.message];
 	}
 }
-function isRetainedQualification(entry, candidate, step) {
-	const owner = scoped.contract.retained_steps.find(
-		(owner) => owner.file === entry.rel && owner.job === candidate.id && owner.name === step.name
-	);
-	if (!owner) return false;
-	assert.equal(
-		step.body.replace(/\n+$/, ''),
-		owner.body,
-		'exact qualification receipt transport must remain'
-	);
-	return true;
-}
+/** The timings of every Common lot, kept whatever its result: the verdict reads them. */
+const TIMINGS_STEP = Object.freeze({
+	name: 'Retain shared validation timings, including interrupted runs',
+	condition: "always() && steps.common-lot.outputs.suite == 'js'",
+	body: [
+		'      - name: Retain shared validation timings, including interrupted runs',
+		"        if: always() && steps.common-lot.outputs.suite == 'js'",
+		'        uses: actions/upload-artifact@v4',
+		'        with:',
+		'          name: core-js-timings-${{ steps.common-lot.outputs.feature }}',
+		'          path: ${{ runner.temp }}/ergopti-js-suite-*/timings.ndjson',
+		'          if-no-files-found: warn',
+		'          overwrite: true'
+	].join('\n')
+});
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -222,6 +226,7 @@ const LANE_JOB_NAMES = Object.freeze({
 	'common-e2e': ['e2e', 'Shared UI rendering'],
 	// The layout editor walk, beside the other shared UI tests in the E2E column.
 	'common-e2e-studio': ['e2e', 'Studio layout editor'],
+	'common-site-plan': ['build', 'Site plan'],
 	'common-build': ['build', null],
 	// The accessibility scan's shards of the received site (Install and launch).
 	'common-site-a11y': ['install', null],
@@ -239,6 +244,7 @@ const LANE_JOB_NAMES = Object.freeze({
 	'windows-rows-ok': ['verdict', 'Unit tests only'],
 	'test-linux': ['unit', null],
 	'integration-linux': ['integration', null],
+	'integration-linux-distros': ['integration', null],
 	'e2e-linux': ['e2e', null],
 	'package-linux': ['build', '.deb, .rpm, AppImage and archive'],
 	'install-linux': ['install', null],
@@ -270,6 +276,8 @@ const releaseJobsContract = require('./lib/ci-release-jobs.cjs');
 const { RELEASE_NEEDS, RELEASE_ONLY_JOBS, UPDATE_PROOF_BOX } = releaseJobsContract;
 // ci.yml's caller of RELEASE_BOX: it alone needs the lanes and grants write.
 const PUBLICATION = 'publication';
+const repoPaths = require('../lib/repo-paths.cjs');
+const { BESIDE, isBeside } = require('./lib/ci-beside-jobs.cjs');
 // The run graph's single root: the repository-wide checks, then the release
 // plan every lane and release read.
 const ROOT = 'validate';
@@ -591,12 +599,7 @@ const STEP_CONDITIONS = [
 		owner.condition
 	]),
 	...MACOS_NATIVE_STEP_CONDITIONS,
-	...scoped.contract.retained_steps.map((owner) => [
-		owner.file,
-		owner.job,
-		owner.name,
-		owner.condition
-	]),
+	[COMMON_BOX, 'shared-validation', TIMINGS_STEP.name, TIMINGS_STEP.condition],
 	[
 		WINDOWS_BOX,
 		'test-ahk',
@@ -792,12 +795,6 @@ const STEP_CONDITIONS = [
 	[
 		MACOS_BOX,
 		'launcher-native',
-		'Retain scoped native Brew qualification receipt',
-		'${{ always() }}'
-	],
-	[
-		MACOS_BOX,
-		'launcher-native',
 		'Retain archive diagnostic session',
 		"${{ always() && steps.swift-launcher-tests.outputs.archive_session_dir != '' }}"
 	],
@@ -838,12 +835,6 @@ const STEP_CONDITIONS = [
 	[MACOS_BOX, 'launcher-native', 'Retain native Apple Shortcuts observation', '${{ always() }}'],
 	[MACOS_BOX, 'launch', 'Retain launch evidence', 'always()'],
 	[MACOS_BOX, 'launch', 'Retain failed launch evidence of this attempt', 'failure()'],
-	[
-		MACOS_BOX,
-		'launch',
-		'Retain source-bound AppleEvent launch qualification receipt',
-		"${{ contains(format('__{0}__', env.MACOS_STAGE_SCENARIO), '__clean__') || contains(format('__{0}__', env.MACOS_STAGE_SCENARIO), '__karabiner_config__') }}"
-	],
 	[
 		MACOS_BOX,
 		'tooltip-canvas',
@@ -1062,23 +1053,12 @@ const STEP_CONDITIONS = [
 		'Record mandatory distro unit evidence',
 		"matrix.distro && steps.unit-scope.outputs.run == 'true'"
 	],
-	// The Integration matrix has the same two kinds: the host rows (driver,
-	// native) on Ubuntu, and the integration group on each distribution.
-	[LINUX_BOX, 'integration-linux', 'Install LuaJIT and native event dependencies', 'matrix.group'],
 	[
 		LINUX_BOX,
-		'integration-linux',
-		"The integration group on this distribution's LuaJIT",
-		'matrix.distro'
-	],
-	[
-		LINUX_BOX,
-		'integration-linux',
+		'integration-linux-distros',
 		'Upload the native distro integration log',
-		'${{ !cancelled() && matrix.distro }}'
+		NOT_CANCELLED
 	],
-	[LINUX_BOX, 'integration-linux', 'Record mandatory distro integration evidence', 'matrix.distro'],
-	[LINUX_BOX, 'integration-linux', 'Record mandatory integration evidence', 'matrix.group'],
 	[
 		LINUX_BOX,
 		'install-linux',
@@ -1514,14 +1494,9 @@ for (const [key, value] of planOutputs) {
 					['windows', 'macos', 'linux'].map((os) => name + '_' + os)
 				),
 				'common_site',
-				'common_scope'
+				'common_scope',
+				'complete'
 			].includes(key)
-		) &&
-		!(
-			source[1] === 'qualification' &&
-			key === 'native_qualification_profile' &&
-			pipeline.stepField(owner.body, 'run') ===
-				'node tools/ci/dev-release-qualification.cjs --publication-select >> "$GITHUB_OUTPUT"'
 		) &&
 		!(
 			source[1] === 'contract' &&
@@ -1629,9 +1604,9 @@ function commonPlanProblems(files) {
 			unit.steps.findIndex((step) => step.id === 'common-lot') <
 				unit.steps.findIndex((step) => step.name === 'Install native validation tools')
 		);
-		// The Integration lots follow every Unit lot and admit the same whole plan.
+		// The Integration lots start beside the Unit lots and admit the same whole plan.
 		const integration = common.jobs['common-integration'];
-		assert.deepEqual(integration.needs, ['shared-validation']);
+		assert.equal(integration.needs, undefined);
 		assert.deepEqual(integration.strategy, {
 			'fail-fast': false,
 			matrix: '${{ fromJSON(inputs.common_plan).integration_matrix }}'
@@ -1652,8 +1627,8 @@ function commonPlanProblems(files) {
 			integration.steps.findIndex((step) => step.id === 'common-lot') <
 				integration.steps.findIndex((step) => step.name === 'Install native integration tools')
 		);
-		// The E2E jobs run beside them; Build waits for both stages.
-		assert.deepEqual(common.jobs['common-e2e'].needs, ['shared-validation']);
+		// The E2E jobs start beside them, and so does Build.
+		assert.equal(common.jobs['common-e2e'].needs, undefined);
 		const expectedReads = [
 			[ENTRY, '      common_plan: ${{ needs.prepare-common.outputs.plan }}'],
 			[COMMON_BOX, '      matrix: ${{ fromJSON(inputs.common_plan).matrix }}'],
@@ -1710,10 +1685,7 @@ const LUA_TIMING_RETENTION = [
 /** The jobs of its own stage a lot consumer also needs, authored independently of the roles owner. */
 const SAME_STAGE_NEEDS = Object.freeze({
 	'e2e-hs': Object.freeze(['e2e-ollama-build']),
-	'apple-e2e': Object.freeze(['apple-ollama-build']),
-	// Build waits for both shared UI E2E jobs, whose first plans the site, and
-	// for the Integration lots that run beside them.
-	'common-build': Object.freeze(['common-e2e-studio', 'common-integration'])
+	'apple-e2e': Object.freeze(['apple-ollama-build'])
 });
 /** Admits only each matrix include and its exact authored stage-plan producer. */
 /** Bind every human-lot output read to its exact adjacent producer and closed field. */
@@ -1756,7 +1728,7 @@ function lotTransport(source, rel) {
 				: rel === COMMON_BOX
 					? [
 							[
-								'common-e2e',
+								'common-site-plan',
 								'common-build',
 								'site-plan',
 								'site_matrix',
@@ -1791,7 +1763,7 @@ function lotTransport(source, rel) {
 									'install-plan',
 									'install_matrix',
 									'install_metadata',
-									'Plan every authored installation lot',
+									'Plan the authored installation lots of this run',
 									'node tools/ci/linux-install-matrix.cjs'
 								]
 							]
@@ -1817,6 +1789,7 @@ function lotTransport(source, rel) {
 			const expected = { name, id, run };
 			if (rel === MACOS_BOX && producer === 'package-macos')
 				expected.env = { MACOS_LAUNCH_SCENARIOS: '${{ steps.profile.outputs.scenarios }}' };
+			if (rel === LINUX_BOX) expected.env = { COMPLETE: '${{ inputs.complete }}' };
 			assert.deepEqual(
 				preceding.steps.filter((step) => step.id === id),
 				[expected],
@@ -2083,29 +2056,10 @@ function rootProblems(files) {
 	const expected = [
 		DEEPEN_STEP,
 		...PLAN_STEPS,
-		'Select the proposed one-candidate native qualification',
 		'Plan the native lanes the changes affect',
 		'Persist the exact validated publication plan',
 		'Retain the plan for failed-job reruns'
 	];
-	const qualifier = after.at(-4);
-	if (
-		pipeline.stepField(qualifier?.body ?? '', 'run') !==
-		'node tools/ci/dev-release-qualification.cjs --publication-select >> "$GITHUB_OUTPUT"'
-	)
-		problems.push('the native qualification selector must use the sole typed owner');
-	for (const field of ['RELEASE', 'PRERELEASE', 'CHANNEL', 'TAG', 'VERSION']) {
-		if (
-			!qualifier?.body.includes(
-				'          ERGOPTI_DEV_RELEASE_' +
-					field +
-					': ${{ steps.meta.outputs.' +
-					field.toLowerCase() +
-					' }}'
-			)
-		)
-			problems.push('qualification must bind the current plan ' + field);
-	}
 	if (JSON.stringify(after.map((candidate) => candidate.name)) !== JSON.stringify(expected)) {
 		problems.push(
 			`${ROOT} must run exactly, after "${VALIDATE_SETUP}": ${expected.join(' | ')}; ` +
@@ -2144,7 +2098,6 @@ function rootProblems(files) {
 		prerelease: 'meta',
 		channel: 'meta',
 		linux_bundle: 'contract',
-		native_qualification_profile: 'qualification',
 		lane_windows: 'scope',
 		lane_macos: 'scope',
 		lane_linux: 'scope'
@@ -2288,7 +2241,7 @@ if (contract !== null) {
 // ======================================
 
 // What each caller needs is pinned with the graph shape in section 3.
-/** Keep release qualification inputs and the independent shallow inventory producer exact. */
+/** Keep the release inputs and the independent shallow inventory producer exact. */
 function callerInputProblems(id, inputs) {
 	const problems = [];
 	if (inputs.get('release') !== RELEASE_INPUT) {
@@ -2313,6 +2266,11 @@ function callerInputProblems(id, inputs) {
 		if (key === 'tail' && id !== 'core') {
 			if (value !== `\${{ needs.${ROOT}.outputs.tail_${id} == 'true' }}`)
 				problems.push(`caller ${id} must pass its own later stages decision, got: ${value}`);
+			continue;
+		}
+		if (key === 'complete') {
+			if (value !== `\${{ needs.${ROOT}.outputs.complete == 'true' }}`)
+				problems.push(`caller ${id} must pass the level of the run as a Boolean, got: ${value}`);
 			continue;
 		}
 		if (key === 'site' && id === 'core') {
@@ -2379,7 +2337,7 @@ for (const [label, before, after] of [
 	assert.ok(publicationCallerProblems(altered).length > 0, label);
 }
 
-const callers = pipeline.calls().filter((call) => call.id !== PUBLICATION);
+const callers = pipeline.calls().filter((call) => call.id !== PUBLICATION && !isBeside(call.id));
 if (callers.length !== 4)
 	errors.push(`ci.yml must call Common and the three OS lanes, found ${callers.length} call(s)`);
 let gatedSecrets = 0;
@@ -2454,7 +2412,7 @@ for (const [label, id, entries] of [
 		]
 	],
 	[
-		'qualification input uses inventory owner',
+		'release input uses inventory owner',
 		'core',
 		[
 			['release', RELEASE_INPUT],
@@ -2489,6 +2447,8 @@ const COMMON_INPUTS = ['release', 'version', 'tag', 'prerelease', 'channel'];
 /** Preserve the reusable Common caller, literal inventory, exact union and browser custody. */
 /** Keep production output custody separate from the existing source-rendering E2Es. */
 /** Pin the actual receipt pair consumer; a display-only final job cannot pass. */
+/** The union of every lot's timings: a declared check missing or run twice refuses. */
+const FEATURE_UNION = 'node tools/ci/validate-js-feature-results.cjs feature-timings';
 function commonVerdictProblems(source) {
 	const problems = [];
 	try {
@@ -2497,9 +2457,11 @@ function commonVerdictProblems(source) {
 		assert.deepEqual(job, {
 			name: 'Verdict (All mandatory results)',
 			needs: [
+				'shared-validation',
 				'common-integration',
 				'common-e2e',
 				'common-e2e-studio',
+				'common-site-plan',
 				'common-build',
 				'common-site-a11y',
 				'common-testbuild',
@@ -2512,25 +2474,16 @@ function commonVerdictProblems(source) {
 			env: {
 				COMMON_PLAN: '${{ inputs.common_plan }}',
 				COMMON_SCOPE: '${{ inputs.common_scope }}',
-				COMMON_PREDECESSOR_RESULT: '${{ needs.common-integration.result }}',
+				COMMON_PREDECESSOR_RESULT:
+					"${{ needs.shared-validation.result == 'success' && needs.common-integration.result || needs.shared-validation.result }}",
 				SITE_PREDECESSOR_RESULT: '${{ needs.common-site-judge.result }}',
-				GH_TOKEN: '${{ github.token }}',
-				ERGOPTI_DEV_RELEASE_RELEASE: '${{ inputs.release }}',
-				ERGOPTI_DEV_RELEASE_PRERELEASE: '${{ inputs.prerelease }}',
-				ERGOPTI_DEV_RELEASE_CHANNEL: '${{ inputs.channel }}',
-				ERGOPTI_DEV_RELEASE_TAG: '${{ inputs.tag }}',
-				ERGOPTI_DEV_RELEASE_VERSION: '${{ inputs.version }}'
+				GH_TOKEN: '${{ github.token }}'
 			},
 			steps: [
 				{ uses: 'actions/checkout@v4' },
 				{
 					uses: 'actions/setup-node@v4',
 					with: { 'node-version-file': '.node-version', cache: 'npm' }
-				},
-				{
-					name: 'Download exact source-bound qualification',
-					uses: 'actions/download-artifact@v4',
-					with: { name: 'assets-qualification-core-js', path: 'qualification' }
 				},
 				{
 					name: 'Download completed feature timings',
@@ -2540,7 +2493,7 @@ function commonVerdictProblems(source) {
 				{ run: 'npm ci' },
 				{
 					name: 'Require every declared check exactly once',
-					run: scoped.contract.receipt_consumers[0].body + '\n'
+					run: FEATURE_UNION
 				},
 				{
 					name: 'Download the original validated plan',
@@ -2622,13 +2575,9 @@ function commonSiteProblems(source) {
 			scan = doc.jobs['common-site-a11y'],
 			test = doc.jobs['common-testbuild'],
 			judge = doc.jobs['common-site-judge'];
-		same(
-			build.needs,
-			['common-e2e', 'common-e2e-studio', 'common-integration'],
-			'Build after both shared UI E2E jobs and the Integration lots'
-		);
+		same(build.needs, ['common-site-plan'], 'Build once the sites are planned');
 		for (const [job, previous, name, timeout] of [
-			[build, 'common-e2e', 'Build', 60],
+			[build, 'common-site-plan', 'Build', 60],
 			[scan, 'common-build', 'Install and launch', 55],
 			// The browser tests run beside the accessibility shards.
 			[test, 'common-build', 'Install and launch', 55]
@@ -2820,7 +2769,15 @@ function commonSiteProblems(source) {
 			judge,
 			{
 				name: 'Install and launch (Site accessibility judge)',
-				needs: ['common-site-a11y', 'common-testbuild', 'common-site-geometry'],
+				needs: [
+					'shared-validation',
+					'common-integration',
+					'common-e2e',
+					'common-e2e-studio',
+					'common-site-a11y',
+					'common-testbuild',
+					'common-site-geometry'
+				],
 				'runs-on': 'ubuntu-latest',
 				'timeout-minutes': 15,
 				steps: [
@@ -3196,20 +3153,11 @@ function siteDeploymentProblems(source) {
 const SITE_BUILD_REFUSALS = [
 	['missing production build', '  common-build:\n', '  foreign-build:\n'],
 	['missing production testbuild', '  common-testbuild:\n', '  foreign-testbuild:\n'],
+	['crossed Build dependency', '    needs: [common-site-plan]\n', '    needs: [common-verdict]\n'],
 	[
-		'crossed Build dependency',
-		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
-		'    needs: [common-verdict]\n'
-	],
-	[
-		'Build beside the layout editor walk',
-		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
-		'    needs: [common-e2e, common-integration]\n'
-	],
-	[
-		'Build beside the Integration lots',
-		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
-		'    needs: [common-e2e, common-e2e-studio]\n'
+		'Build waits for a browser suite again',
+		'    needs: [common-site-plan]\n',
+		'    needs: [common-site-plan, common-e2e]\n'
 	],
 	[
 		'crossed accessibility dependency',
@@ -3224,8 +3172,8 @@ const SITE_BUILD_REFUSALS = [
 	['missing accessibility judge', '  common-site-judge:\n', '  foreign-judge:\n'],
 	[
 		'judge before the browser tests',
-		'    needs: [common-site-a11y, common-testbuild, common-site-geometry]\n',
-		'    needs: [common-site-a11y]\n'
+		'      - common-site-a11y\n      - common-testbuild\n      - common-site-geometry\n    runs-on',
+		'      - common-site-a11y\n    runs-on'
 	],
 	[
 		'skipped accessibility judge',
@@ -3300,7 +3248,7 @@ const SITE_BUILD_REFUSALS = [
 	],
 	[
 		'false stable base',
-		'      BASE_PATH: ${{ fromJSON(needs.common-e2e.outputs.site_metadata)[matrix.lot].base_path }}\n',
+		'      BASE_PATH: ${{ fromJSON(needs.common-site-plan.outputs.site_metadata)[matrix.lot].base_path }}\n',
 		"      BASE_PATH: '/dev'\n"
 	]
 ];
@@ -3453,23 +3401,34 @@ function commonProblems(files) {
 	const dependencies = {
 		'shared-validation': [],
 		'common-verdict': [
+			'shared-validation',
 			'common-integration',
 			'common-e2e',
 			'common-e2e-studio',
+			'common-site-plan',
 			'common-build',
 			'common-site-a11y',
 			'common-testbuild',
 			'common-site-geometry',
 			'common-site-judge'
 		],
-		'common-integration': ['shared-validation'],
-		'common-e2e': ['shared-validation'],
-		'common-e2e-studio': ['shared-validation'],
-		'common-build': ['common-e2e', 'common-e2e-studio', 'common-integration'],
+		'common-integration': [],
+		'common-e2e': [],
+		'common-e2e-studio': [],
+		'common-site-plan': [],
+		'common-build': ['common-site-plan'],
 		'common-site-a11y': ['common-build'],
 		'common-testbuild': ['common-build'],
 		'common-site-geometry': ['common-build'],
-		'common-site-judge': ['common-site-a11y', 'common-testbuild', 'common-site-geometry']
+		'common-site-judge': [
+			'shared-validation',
+			'common-integration',
+			'common-e2e',
+			'common-e2e-studio',
+			'common-site-a11y',
+			'common-testbuild',
+			'common-site-geometry'
+		]
 	};
 	if (
 		JSON.stringify(children.map((job) => job.id).sort()) !==
@@ -3491,7 +3450,7 @@ function commonProblems(files) {
 						: id === 'common-verdict'
 							? 'always()'
 							: // The site chain runs when the persisted plan says so.
-								['common-e2e', 'common-e2e-studio'].includes(id)
+								['common-e2e', 'common-e2e-studio', 'common-site-plan'].includes(id)
 								? 'inputs.site'
 								: null)
 			)
@@ -3514,26 +3473,15 @@ function commonProblems(files) {
 			'    outputs:\n      plan: ${{ steps.plan.outputs.plan }}'
 	)
 		problems.push('Common must expose the actual prepared matrix');
-	const environment =
-		'    env:\n' +
-		['RELEASE', 'PRERELEASE', 'CHANNEL', 'TAG', 'VERSION']
-			.map((key) => `      ERGOPTI_DEV_RELEASE_${key}: \${{ inputs.${key.toLowerCase()} }}`)
-			.join('\n');
 	for (const job of [child, integration, verdict])
 		if (
 			!job ||
 			fieldBlock(job.body, 'env') !==
 				(job !== verdict
-					? environment.replace(
-							'    env:\n',
-							'    env:\n      COMMON_LOT: ${{ matrix.lot }}\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}\n'
-						)
-					: environment.replace(
-							'    env:\n',
-							'    env:\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}\n      COMMON_PREDECESSOR_RESULT: ${{ needs.common-integration.result }}\n      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n      GH_TOKEN: ${{ github.token }}\n'
-						))
+					? '    env:\n      COMMON_LOT: ${{ matrix.lot }}\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}'
+					: "    env:\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}\n      COMMON_PREDECESSOR_RESULT: ${{ needs.shared-validation.result == 'success' && needs.common-integration.result || needs.shared-validation.result }}\n      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n      GH_TOKEN: ${{ github.token }}")
 		)
-			problems.push('Common must retain exact qualification input bindings');
+			problems.push('Common must retain its exact plan bindings');
 	if (common) {
 		if (/^concurrency:/m.test(common.text))
 			problems.push('Common must leave concurrency ownership with its root caller');
@@ -3618,14 +3566,8 @@ function commonProblems(files) {
 	)
 		problems.push('Common must dispatch the exact suite and feature from its declared matrix');
 	// The verdict admits the Unit lots: the E2E job that held it may be skipped.
-	const consumer = scoped.contract.receipt_consumers[0];
-	exactStep(verdict, consumer.step, consumer.body);
+	exactStep(verdict, 'Require every declared check exactly once', FEATURE_UNION);
 	for (const [name, artifact, directory] of [
-		[
-			'Download exact source-bound qualification',
-			'name: assets-qualification-core-js',
-			'qualification'
-		],
 		['Download completed feature timings', 'pattern: core-js-timings-*', 'feature-timings']
 	]) {
 		const matches = verdict
@@ -3672,7 +3614,9 @@ function commonProblems(files) {
 	if (verdict) {
 		// The Unit lots are admitted before the site chain is judged.
 		const steps = pipeline.steps(verdict.body);
-		const admission = steps.findIndex((step) => step.name === consumer.step);
+		const admission = steps.findIndex(
+			(step) => step.name === 'Require every declared check exactly once'
+		);
 		const site = steps.findIndex((step) => step.name === 'Require the site chain the plan decided');
 		if (admission < 0 || site < 0 || admission >= site)
 			problems.push('Unit receipt admission must precede the site chain verdict');
@@ -3836,15 +3780,12 @@ for (const [what, file, from, to] of [
 		`\${{ fromJSON('["js","properties"]') }}`
 	],
 	[
-		'Common changes release binding',
+		'Common changes its plan binding',
 		COMMON_BOX,
 		pipeline.job('shared-validation'),
 		pipeline
 			.job('shared-validation')
-			.replace(
-				'      ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}\n',
-				'      ERGOPTI_DEV_RELEASE_RELEASE: false\n'
-			)
+			.replace('      COMMON_PLAN: ${{ inputs.common_plan }}\n', '      COMMON_PLAN: foreign\n')
 	],
 	[
 		'Common changes input type',
@@ -3868,8 +3809,8 @@ for (const [what, file, from, to] of [
 	[
 		'Common omits a unit verdict prerequisite',
 		COMMON_BOX,
-		'    needs: [shared-validation]\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n',
-		'    needs: [prepare-common]\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n'
+		'      - shared-validation\n      - common-integration\n      - common-e2e\n      - common-e2e-studio\n      - common-site-plan\n',
+		'      - common-integration\n      - common-e2e\n      - common-e2e-studio\n      - common-site-plan\n'
 	],
 	[
 		'Common browsers bypass exact unit union',
@@ -3924,16 +3865,16 @@ for (const [what, file, from, to] of [
 		'        run: node tools/ci/js-feature-matrix.cjs select unit\n'
 	],
 	[
-		'Common E2E waits for no unit lot',
+		'Common E2E waits for the unit lots again',
 		COMMON_BOX,
-		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [shared-validation]\n",
-		"    name: 'E2E tests (Shared UI rendering)'\n"
+		"    name: 'E2E tests (Shared UI rendering)'\n",
+		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [shared-validation]\n"
 	],
 	[
-		'Common layout editor E2E waits for no unit lot',
+		'Common layout editor E2E waits for the unit lots again',
 		COMMON_BOX,
-		"    name: 'E2E tests (Studio layout editor)'\n    needs: [shared-validation]\n",
-		"    name: 'E2E tests (Studio layout editor)'\n"
+		"    name: 'E2E tests (Studio layout editor)'\n",
+		"    name: 'E2E tests (Studio layout editor)'\n    needs: [shared-validation]\n"
 	],
 	[
 		'Common Integration drops its suite',
@@ -3966,12 +3907,6 @@ for (const [what, file, from, to] of [
 		'echo skipped-union'
 	],
 	[
-		'Common substitutes qualification artifact',
-		COMMON_BOX,
-		'          name: assets-qualification-core-js\n          path: qualification',
-		'          name: unrelated-qualification\n          path: qualification'
-	],
-	[
 		'Common substitutes feature artifacts',
 		COMMON_BOX,
 		'          pattern: core-js-timings-*\n',
@@ -3986,70 +3921,18 @@ for (const [what, file, from, to] of [
 ])
 	mustCatch(what, file, from, to, commonProblems);
 
-/** Reject additional issuers, missing consumers and changed readonly union commands. */
-function checkCommonReceiptConsumer() {
-	const owners = scoped.contract.receipt_consumers.filter((owner) => owner.file === COMMON_BOX);
-	assert.equal(owners.length, 1);
-	const owner = owners[0];
-	// The verdict admits the Unit lots: the site chain that held it may be skipped.
-	assert.equal(owner.job, 'common-verdict');
-	assert.equal(owner.scope, 'core-js-suite');
-	assert.equal(owner.issuer_job, 'shared-validation');
-	assert.equal(owner.issuer_step, 'Run shared validation suite');
-	assert.equal(owner.issuer_command, 'npm run test:js');
+/** The timings upload keeps its exact transport; a re-run must replace the older file. */
+function checkTimingsTransport() {
 	const source = pipeline.rawFiles().find((entry) => entry.rel === COMMON_BOX).text;
-	const job = pipeline.jobsOfText(source, COMMON_BOX).find((entry) => entry.id === owner.job);
-	const step = pipeline.step(job.body, owner.step);
-	assert.equal(pipeline.runOf(step).join('\n'), owner.body);
-	assert.ok(scoped.projectScopedSteps(source, COMMON_BOX));
-	const retained = scoped.contract.retained_steps.filter((entry) => entry.file === COMMON_BOX);
-	assert.equal(retained.length, 2);
-	for (const entry of retained) {
-		const child = pipeline
-			.jobsOfText(source, COMMON_BOX)
-			.find((candidate) => candidate.id === entry.job);
-		const transport = pipeline.step(child.body, entry.name).replace(/\n+$/, '');
-		assert.match(transport, /^ {10}overwrite: true$/m);
-		assert.equal(
-			isRetainedQualification(
-				{ rel: COMMON_BOX },
-				{ id: entry.job },
-				{ name: entry.name, body: transport }
-			),
-			true
-		);
-		const missingOverwrite = transport.replace('          overwrite: true', '');
-		assert.notEqual(missingOverwrite, transport);
-		assert.throws(() =>
-			isRetainedQualification(
-				{ rel: COMMON_BOX },
-				{ id: entry.job },
-				{ name: entry.name, body: missingOverwrite }
-			)
-		);
-	}
-	for (const [before, after] of [
-		[owner.step, 'Unknown readonly consumer'],
-		[
-			'--validate-scope-receipt qualification/stable-core-js-suite.json',
-			'--receipt qualification/stable-core-js-suite.json'
-		],
-		[
-			'node tools/ci/validate-js-feature-results.cjs feature-timings',
-			'node tools/ci/validate-js-feature-results.cjs feature-timings || true'
-		],
-		['node tools/ci/validate-js-feature-results.cjs feature-timings', 'echo skipped-union']
-	]) {
-		const changed = source.replace(before, after);
-		assert.notEqual(changed, source);
-		assert.throws(() => scoped.projectScopedSteps(changed, COMMON_BOX));
-	}
-	assert.throws(() => scoped.projectScopedSteps(source.replace(step, ''), COMMON_BOX));
-	const unknown =
-		'      - name: Unknown receipt reader\n        run: node tools/ci/dev-release-qualification.cjs --scope core-js-suite --validate-scope-receipt qualification/stable-core-js-suite.json\n';
-	assert.throws(() => scoped.projectScopedSteps(source.replace(step, step + unknown), COMMON_BOX));
+	const job = pipeline.jobsOfText(source, COMMON_BOX).find(({ id }) => id === 'shared-validation');
+	assert.equal(pipeline.step(job.body, TIMINGS_STEP.name).replace(/\n+$/, ''), TIMINGS_STEP.body);
 }
-checkCommonReceiptConsumer();
+checkTimingsTransport();
+for (const [what, from, to] of [
+	['Common forgives the feature union', FEATURE_UNION, FEATURE_UNION + ' || true'],
+	['Common skips the feature union', FEATURE_UNION, 'echo skipped-union']
+])
+	mustCatch(what, COMMON_BOX, from, to, commonProblems);
 
 // Release waits for every original job: its caller in ci.yml must reach every
 // other job of ci.yml through needs, and inside ci-release.yml publication
@@ -4068,7 +3951,8 @@ while (pending.length > 0) {
 	pending.push(...(needsById.get(id) ?? []));
 }
 for (const candidate of topJobs) {
-	if (candidate.id !== PUBLICATION && !awaited.has(candidate.id)) {
+	const isExempt = candidate.id === PUBLICATION || BESIDE[candidate.id]?.awaited === false;
+	if (!isExempt && !awaited.has(candidate.id)) {
 		errors.push(`release can publish without waiting for ${candidate.id}`);
 	}
 }
@@ -4099,9 +3983,9 @@ if (JSON.stringify(pipeline.needsOf(pipeline.job('release'))) !== JSON.stringify
 
 /**
  * Each lane's jobs in file order, with the exact needs and the stage of each.
- * Every lane reads unit -> integration -> E2E -> build -> install and launch
- * -> verdict. Stages follow one another strictly: no job runs beside the
- * stage before the verdict, and the verdict waits for the last stage alone. A
+ * Every lane has the stages unit, integration, E2E, build, install and launch
+ * and verdict. On Windows and Linux a job waits only for the one whose files it
+ * takes, and the verdict needs every job of the lane. A
  * run whose later stages the change impact plan left out ends on the verdict of
  * its Unit rows instead: exactly one of the two runs.
  */
@@ -4109,20 +3993,21 @@ const LANE_GRAPHS = {
 	[MACOS_BOX]: macRole.GRAPH,
 	[WINDOWS_BOX]: [
 		['test-ahk', [], 'unit'],
-		['integration-ahk', ['test-ahk'], 'integration'],
-		['e2e-ahk', ['integration-ahk'], 'e2e'],
-		['package-windows', ['e2e-ahk'], 'build'],
+		['integration-ahk', [], 'integration'],
+		['e2e-ahk', [], 'e2e'],
+		['package-windows', [], 'build'],
 		['launch-windows', ['package-windows'], 'testbuild'],
-		['windows-ok', ['launch-windows'], 'verdict'],
+		['windows-ok', StageStatus.JOBS.windows, 'verdict'],
 		['windows-rows-ok', ['test-ahk'], 'rows-verdict']
 	],
 	[LINUX_BOX]: [
 		['test-linux', [], 'unit'],
-		['integration-linux', ['test-linux'], 'integration'],
-		['e2e-linux', ['integration-linux'], 'e2e'],
-		['package-linux', ['e2e-linux'], 'build'],
+		['integration-linux', [], 'integration'],
+		['integration-linux-distros', [], 'integration'],
+		['e2e-linux', [], 'e2e'],
+		['package-linux', [], 'build'],
 		['install-linux', ['package-linux'], 'testbuild'],
-		['linux-ok', ['install-linux'], 'verdict'],
+		['linux-ok', StageStatus.JOBS.linux, 'verdict'],
 		['linux-rows-ok', ['test-linux'], 'rows-verdict']
 	]
 };
@@ -4139,8 +4024,16 @@ function graphProblems(files) {
 		);
 	}
 	const lanes = topLevel.filter(
-		(candidate) => pipeline.field(candidate.body, 'uses') !== null && candidate.id !== PUBLICATION
+		(candidate) =>
+			pipeline.field(candidate.body, 'uses') !== null &&
+			candidate.id !== PUBLICATION &&
+			!isBeside(candidate.id)
 	);
+	for (const [id, { needs }] of Object.entries(BESIDE)) {
+		const beside = topLevel.find((candidate) => candidate.id === id);
+		if (!beside || JSON.stringify(pipeline.needsOf(beside.body)) !== JSON.stringify(needs))
+			problems.push(`${id} must need exactly [${needs.join(', ')}]`);
+	}
 	// The load check runs only when the plan runs the Windows lane it guards.
 	const load = topLevel.find((candidate) => candidate.id === 'windows-load');
 	if (!load || JSON.stringify(pipeline.needsOf(load.body)) !== JSON.stringify([ROOT]))
@@ -4188,14 +4081,15 @@ function graphProblems(files) {
 		!verdict ||
 		pipeline.field(verdict.body, 'uses') !== `./${RELEASE_BOX}` ||
 		JSON.stringify(pipeline.needsOf(verdict.body)) !==
-			JSON.stringify(['macos', 'windows', 'linux', 'core'])
+			JSON.stringify(['macos', 'windows', 'linux', 'core', 'complete'])
 	) {
 		problems.push('the release caller must wait for the shared core and every OS result');
 	}
 	if (
-		topLevel.length !== 8 ||
+		topLevel.length !== 8 + Object.keys(BESIDE).length ||
 		topLevel.some(
 			(job) =>
+				!isBeside(job.id) &&
 				![
 					'prepare-common',
 					'windows-load',
@@ -4209,7 +4103,7 @@ function graphProblems(files) {
 		)
 	) {
 		problems.push(
-			'ci.yml must contain only the two roots, the Windows load check, the four lane callers and Release'
+			'ci.yml must contain only the two roots, the Windows load check, the four lane callers, Release and the jobs beside them'
 		);
 	}
 	for (const rel of BOXES) {
@@ -4231,23 +4125,12 @@ function graphProblems(files) {
 			if (!job || JSON.stringify(pipeline.needsOf(job.body)) !== JSON.stringify(expected)) {
 				problems.push(`${rel} ${id} must need exactly ${expected.join(', ')}`);
 			}
-			if (job && rel !== MACOS_BOX && !['unit', 'verdict', 'rows-verdict'].includes(stage)) {
-				const expectedOutputs = [
-					'    outputs:',
-					...(id === 'package-linux'
-						? [
-								'      install_matrix: ${{ steps.install-plan.outputs.matrix }}',
-								'      install_metadata: ${{ steps.install-plan.outputs.metadata }}'
-							]
-						: []),
-					'      ci_predecessors: ${{ toJSON(needs) }}',
-					'      ci_source_sha: ${{ github.sha }}',
-					'      ci_run_id: ${{ github.run_id }}',
-					'      ci_attempt: ${{ github.run_attempt }}'
-				].join('\n');
-				const blocks = [...job.body.matchAll(/^ {4}outputs:\n((?: {6}[^\n]*(?:\n|$)|\n)*)/gm)];
-				if (blocks.length !== 1 || blocks[0][0].trimEnd() !== expectedOutputs)
-					problems.push(`${rel} ${id} must retain genuine adjacent scheduler custody`);
+			// The verdict reads every result itself: only Build hands anything on, the
+			// installation lots of the run.
+			if (job && rel !== MACOS_BOX) {
+				const handsOn = pipeline.field(job.body, 'outputs') !== null;
+				if (handsOn !== (id === 'package-linux'))
+					problems.push(`${rel} ${id} must hand on the installation plan alone`);
 			}
 			if (job && pipeline.field(job.body, 'continue-on-error') !== macRole.toleranceOf(id)) {
 				problems.push(`${rel} ${id} must remain a mandatory phase`);
@@ -4268,8 +4151,9 @@ function graphProblems(files) {
 		const exits = jobs
 			.filter((candidate) => !needed.has(candidate.id))
 			.map((candidate) => candidate.id);
-		if (JSON.stringify(entries) !== JSON.stringify([sequence[0]]))
-			problems.push(rel + ' must retain exactly its unit entry.');
+		const starts = graph.filter(([, needs]) => needs.length === 0).map(([id]) => id);
+		if (JSON.stringify(entries) !== JSON.stringify(starts))
+			problems.push(rel + ' must start exactly the jobs that take nothing from another.');
 		const verdicts = graph.filter(([, , stage]) => stage.endsWith('verdict')).map(([id]) => id);
 		if (JSON.stringify(exits) !== JSON.stringify(verdicts))
 			problems.push(rel + ' must retain exactly its verdict exits.');
@@ -4361,68 +4245,78 @@ for (const [label, before, after] of [
 ])
 	mustCatch(label, MACOS_BOX, before, after, graphProblems);
 
-// Independent Linux suites still gate packaging and the mandatory verdict.
-// Ordered Linux suites still gate packaging and the mandatory verdict.
-for (const [what, from, to] of [
-	[
-		'Linux E2E omits its integration prerequisite',
-		"  e2e-linux:\n    name: 'E2E tests'\n    needs: [integration-linux]\n",
-		"  e2e-linux:\n    name: 'E2E tests'\n"
-	],
-	[
-		'Linux integration omits its unit prerequisite',
-		"  integration-linux:\n    name: 'Integration tests'\n    needs: [test-linux]\n",
-		"  integration-linux:\n    name: 'Integration tests'\n"
-	],
-	['Linux package omits E2E', '    needs: [e2e-linux]\n', '    needs: []\n'],
-	[
-		'Linux package admits a failed E2E on manual dispatch',
-		'    needs: [e2e-linux]\n',
-		"    needs: [e2e-linux]\n    if: ${{ !cancelled() && (needs.e2e-linux.result == 'success' || github.event_name == 'workflow_dispatch') }}\n"
-	],
-	[
-		'Linux package runs whatever the E2E result',
-		'    needs: [e2e-linux]\n',
-		'    needs: [e2e-linux]\n    if: always()\n'
-	],
-	[
-		'Linux E2E forwards an integration predicate for a diagnostic build',
-		'      ci_attempt: ${{ github.run_attempt }}\n\n    steps:\n      - uses: actions/checkout@v4\n\n      # The rows spent',
-		'      ci_attempt: ${{ github.run_attempt }}\n      ci_integration_result: ${{ needs.integration-linux.result }}\n\n    steps:\n      - uses: actions/checkout@v4\n\n      # The rows spent'
-	]
+// The verdict of a lane needs each of its jobs: one it leaves out gates nothing.
+for (const [rel, names] of [
+	[WINDOWS_BOX, StageStatus.JOBS.windows],
+	[LINUX_BOX, StageStatus.JOBS.linux]
 ]) {
-	mustCatch(what, LINUX_BOX, from, to, graphProblems);
+	const [verdict] = LANE_GRAPHS[rel].filter(([, , stage]) => stage === 'verdict');
+	const body = pipeline.job(verdict[0]);
+	for (const name of names)
+		mustCatch(
+			`the verdict leaves ${name} out`,
+			rel,
+			body,
+			body.replace(new RegExp(`(?:, ${name}(?=[,\\]])|${name}, |\n {6}- ${name}(?=\n))`), ''),
+			graphProblems
+		);
 }
+for (const [what, rel, from, to] of [
+	[
+		'Windows installs whatever its build said',
+		WINDOWS_BOX,
+		'    needs: [package-windows]\n',
+		'    needs: [package-windows]\n    if: always()\n'
+	],
+	[
+		'Linux installs without its build',
+		LINUX_BOX,
+		'    needs: [package-linux]\n',
+		'    needs: [e2e-linux]\n'
+	]
+])
+	mustCatch(what, rel, from, to, graphProblems);
 
-// Unit completion precedes Integration, Integration precedes E2E, and neither
-// conditions nor forgiveness may turn any required phase into a silent success.
+// Neither a condition nor forgiveness may turn a phase into a silent success. On
+// macOS Integration still follows Unit, and E2E follows Integration.
 for (const [rel, id, unit] of [
-	[WINDOWS_BOX, 'integration-ahk', 'test-ahk'],
-	[WINDOWS_BOX, 'e2e-ahk', 'integration-ahk'],
+	[WINDOWS_BOX, 'integration-ahk', null],
+	[WINDOWS_BOX, 'e2e-ahk', null],
+	[WINDOWS_BOX, 'package-windows', null],
 	[MACOS_BOX, 'integration-hs', 'test-hs'],
 	[MACOS_BOX, 'e2e-hs', 'integration-hs'],
-	[LINUX_BOX, 'integration-linux', 'test-linux'],
-	[LINUX_BOX, 'e2e-linux', 'integration-linux']
+	[LINUX_BOX, 'integration-linux', null],
+	[LINUX_BOX, 'e2e-linux', null],
+	[LINUX_BOX, 'package-linux', null]
 ]) {
-	const prerequisite =
-		rel === MACOS_BOX
-			? id === 'integration-hs'
-				? `    needs:\n      - ${unit}\n    outputs:`
-				: `      actions: read\n    needs:\n      - ${unit}\n      - e2e-ollama-build\n    runs-on: \${{ fromJSON(needs.${unit}`
-			: `    needs: [${unit}]\n${id.startsWith('integration-') ? '    if: inputs.tail\n' : ''}`;
-	for (const suffix of ['    if: false\n', '    continue-on-error: true\n']) {
+	const job = pipeline.job(id);
+	const macos =
+		id === 'integration-hs'
+			? `    needs:\n      - ${unit}\n    outputs:`
+			: `      actions: read\n    needs:\n      - ${unit}\n      - e2e-ollama-build\n    runs-on: \${{ fromJSON(needs.${unit}`;
+	const from = rel === MACOS_BOX ? macos : job;
+	for (const [suffix, altered] of [
+		[
+			'    if: false\n',
+			rel === MACOS_BOX ? null : job.replace('    if: inputs.tail\n', '    if: false\n')
+		],
+		[
+			'    continue-on-error: true\n',
+			rel === MACOS_BOX
+				? null
+				: job.replace('    if: inputs.tail\n', '    if: inputs.tail\n    continue-on-error: true\n')
+		]
+	])
 		mustCatch(
 			`${id} must remain mandatory`,
 			rel,
-			prerequisite,
-			rel === MACOS_BOX
-				? id === 'integration-hs'
-					? prerequisite.replace('    outputs:', suffix + '    outputs:')
-					: prerequisite.replace('    runs-on:', suffix + '    runs-on:')
-				: prerequisite + suffix,
+			from,
+			altered ??
+				(id === 'integration-hs'
+					? from.replace('    outputs:', suffix + '    outputs:')
+					: from.replace('    runs-on:', suffix + '    runs-on:')),
 			graphProblems
 		);
-	}
 }
 
 errors.push(...graphProblems(pipeline.files()));
@@ -4437,9 +4331,9 @@ const MACOS_BUILD_NEEDS_BLOCK = '    needs:\n      - e2e-ollama-build\n      - e
 const MACOS_BUILD_NEEDS =
 	'      actions: read\n' +
 	MACOS_BUILD_NEEDS_BLOCK +
-	"    runs-on: ${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}\n";
-const MACOS_LAUNCH_NEEDS =
-	'    needs:\n      - package-macos\n    runs-on: ${{ fromJSON(needs.package-macos';
+	'    # Outside a release a red cell never hides whether the application starts';
+// The Apple silicon launches beside the stage have the same needs, after another key.
+const MACOS_LAUNCH_NEEDS = `    name: Install and launch\n    needs:\n      - package-macos\n    if: ${START.launch}\n`;
 const MACOS_INTEGRATION_NEEDS = '    needs:\n      - test-hs\n    outputs:\n';
 for (const [what, rel, from, to] of [
 	[
@@ -4562,43 +4456,6 @@ for (const [what, rel, from, to] of [
 		"    name: 'Install and launch'\n    runs-on: ubuntu-latest\n    needs: [package-linux]\n",
 		"    name: 'Install and launch'\n    runs-on: ubuntu-latest\n"
 	],
-	['a third entry in the Windows lane', WINDOWS_BOX, '    needs: [e2e-ahk]\n', ''],
-	[
-		'Windows packaging stops waiting for unit and integration tests',
-		WINDOWS_BOX,
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n    needs: [integration-ahk]\n    runs-on: windows-latest\n    outputs:\n      ci_predecessors: ${{ toJSON(needs) }}\n",
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n    needs: [integration-ahk]\n    runs-on: windows-latest\n    outputs:\n      ci_predecessors: success\n"
-	],
-	[
-		'Windows packaging stops waiting for E2E tests',
-		WINDOWS_BOX,
-		'    needs: [e2e-ahk]\n',
-		'    needs: [test-ahk]\n'
-	],
-	[
-		'Windows E2E omits its integration prerequisite',
-		WINDOWS_BOX,
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n    needs: [integration-ahk]\n",
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n"
-	],
-	[
-		'Windows E2E skips its integration prerequisite',
-		WINDOWS_BOX,
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n    needs: [integration-ahk]\n",
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n    needs: [test-ahk]\n"
-	],
-	[
-		'Windows integration omits its unit prerequisite',
-		WINDOWS_BOX,
-		"  integration-ahk:\n    name: 'Integration tests'\n    needs: [test-ahk]\n",
-		"  integration-ahk:\n    name: 'Integration tests'\n"
-	],
-	[
-		'Linux E2E skips its integration prerequisite',
-		LINUX_BOX,
-		"  e2e-linux:\n    name: 'E2E tests'\n    needs: [integration-linux]\n",
-		"  e2e-linux:\n    name: 'E2E tests'\n    needs: [test-linux]\n"
-	],
 	[
 		'a second exit in the macOS lane',
 		MACOS_BOX,
@@ -4608,7 +4465,7 @@ for (const [what, rel, from, to] of [
 	[
 		'a second exit in the Linux lane',
 		LINUX_BOX,
-		'    needs: [install-linux]\n    if: always() && inputs.tail\n',
+		'      - install-linux\n    if: always() && inputs.tail\n',
 		'    if: always() && inputs.tail\n'
 	]
 ]) {
@@ -4650,7 +4507,9 @@ function topJobProblems(files) {
 						: // The Windows caller needs it, and Release refuses a planned lane that is skipped.
 							candidate.file === ENTRY && candidate.id === 'windows-load'
 							? LANE_IF('windows')
-							: null;
+							: candidate.file === ENTRY && isBeside(candidate.id)
+								? BESIDE[candidate.id].when
+								: null;
 		const condition = pipeline.field(candidate.body, 'if');
 		if (condition !== expected) {
 			problems.push(
@@ -4698,6 +4557,15 @@ function permissionProblems(files) {
 		// The release preflight reads the run's own jobs for the timing summary.
 		`${RELEASE_BOX}:publication-plan`
 	]);
+	// Each starts one workflow and runs no code of the commit with that token.
+	const dispatchers = new Set([`${ENTRY}:follow`, `${ENTRY}:dev-site`]);
+	const grantOf = (rel, id) => {
+		// The Release caller grants its preflight's actions: read too.
+		if (rel === ENTRY && id === PUBLICATION) return 'contents: write actions: read';
+		if (rel === RELEASE_BOX && id === 'release') return 'contents: write';
+		if (evidenceReaders.has(`${rel}:${id}`)) return 'contents: read actions: read';
+		return dispatchers.has(`${rel}:${id}`) ? 'actions: write' : null;
+	};
 	for (const entry of files) {
 		const lines = entry.text.split('\n');
 		const at = lines.findIndex((line) => /^permissions:/.test(line));
@@ -4718,15 +4586,9 @@ function permissionProblems(files) {
 		}
 		for (const candidate of pipeline.jobsOfText(entry.text, entry.rel)) {
 			const value = pipeline.field(candidate.body, 'permissions');
-			// The Release caller grants its preflight's actions: read too.
-			const expected =
-				entry.rel === ENTRY && candidate.id === PUBLICATION
-					? 'contents: write actions: read'
-					: entry.rel === RELEASE_BOX && candidate.id === 'release'
-						? 'contents: write'
-						: evidenceReaders.has(`${entry.rel}:${candidate.id}`)
-							? 'contents: read actions: read'
-							: null;
+			const expected = grantOf(entry.rel, candidate.id);
+			if (dispatchers.has(`${entry.rel}:${candidate.id}`) && /\buses:/.test(candidate.body))
+				problems.push(`${entry.rel} job ${candidate.id} must run no action with its token`);
 			if (value !== expected) {
 				problems.push(
 					`${entry.rel} job ${candidate.id} must ${expected ? `grant exactly ${expected}` : 'not widen the permissions'}, got: ${value}`
@@ -4764,8 +4626,9 @@ errors.push(
 		errors.push(
 			`${rel} must check out the Karabiner-Elements revision ${pinned} of remap_runtime_patch.py`
 		);
-	if (!/\n {2}vendor-header-tests:\n/.test(text) || /continue-on-error|\|\| true/.test(text))
-		errors.push(`${rel} must keep one vendor-header-tests job that no step forgives`);
+	// test-remap-runtime-run-admission.cjs holds which job of it may be forgiven.
+	if (!/\n {2}vendor-header-tests:\n/.test(text))
+		errors.push(`${rel} must keep one vendor-header-tests job`);
 	const names = fs.readdirSync(path.join(root, 'tools/diagnostics'));
 	const runner = read('tools/test/run-hs274-diagnostics-tests.cjs');
 	const pythonTests = names
@@ -5979,8 +5842,8 @@ for (const [what, rel, from, to] of [
 	[
 		'`|| true` after the Hammerspoon harness',
 		MACOS_BOX,
-		'run: lua5.4 tests/e2e/run_e2e.lua\n',
-		'run: lua5.4 tests/e2e/run_e2e.lua || true\n'
+		'          lua5.4 tests/e2e/run_e2e.lua\n',
+		'          lua5.4 tests/e2e/run_e2e.lua || true\n'
 	],
 	[
 		'`|| true` after the Linux unit suite',
@@ -5991,8 +5854,8 @@ for (const [what, rel, from, to] of [
 	[
 		'`|| true` after the continued evidence verdict',
 		LINUX_BOX,
-		'              --sha "$GITHUB_SHA"\n          echo "Linux mandatory evidence verified;',
-		'              --sha "$GITHUB_SHA" || true\n          echo "Linux mandatory evidence verified;'
+		'              --sha "$GITHUB_SHA"\n          echo "Linux mandatory evidence verified.',
+		'              --sha "$GITHUB_SHA" || true\n          echo "Linux mandatory evidence verified.'
 	],
 	[
 		'a `| tee` left without pipefail',
@@ -6080,7 +5943,6 @@ for (const entry of pipeline.files()) {
 				continue;
 			const name = /^ {10}name: (assets-\S+)$/m.exec(found.body)?.[1];
 			if (!name) continue;
-			if (isRetainedQualification(entry, candidate, found)) continue;
 			retained.set(name, /^ {10}retention-days: (.+)$/m.exec(found.body)?.[1] ?? null);
 			if (!/^ {10}if-no-files-found: error$/m.test(found.body)) {
 				errors.push(
@@ -6116,7 +5978,7 @@ function assertLotTransportControls() {
 	for (const [rel, producer, consumer, matrix, metadata] of [
 		[COMMON_BOX, null, 'shared-validation', 'matrix', 'metadata'],
 		[COMMON_BOX, null, 'common-integration', 'integration_matrix', 'metadata'],
-		[COMMON_BOX, 'common-e2e', 'common-build', 'site_matrix', 'site_metadata'],
+		[COMMON_BOX, 'common-site-plan', 'common-build', 'site_matrix', 'site_metadata'],
 		[COMMON_BOX, 'common-build', 'common-site-a11y', 'site_a11y_matrix', 'site_metadata'],
 		[COMMON_BOX, 'common-build', 'common-testbuild', 'site_matrix', 'site_metadata'],
 		[MACOS_BOX, 'integration-hs', 'e2e-hs', 'e2e_matrix', 'e2e_metadata'],
@@ -6250,25 +6112,27 @@ function namingProblems(files) {
 			const name = (pipeline.field(candidate.body, 'name') ?? '').replace(/^(['"])(.*)\1$/, '$2');
 			const caller = pipeline.field(candidate.body, 'uses') !== null;
 			const valid =
-				entry.rel === ENTRY
-					? caller
-						? {
-								core: 'Common',
-								macos: 'macOS',
-								windows: 'Windows',
-								linux: 'Linux',
-								[PUBLICATION]: 'Release'
-							}[candidate.id] === name
-						: {
-								'prepare-common': 'Check formatting and plan shared tests',
-								'windows-load': 'Load the Windows driver (Wine)',
-								validate: 'Release plan'
-							}[candidate.id] === name
-					: entry.rel === RELEASE_BOX
-						? releaseJobsContract.RELEASE_JOB_NAMES[candidate.id] === name
-						: entry.rel === UPDATE_PROOF_BOX
-							? releaseJobsContract.UPDATE_PROOF_JOB_NAMES[candidate.id] === name
-							: !name.includes('${{') && !name.includes(' / ') && laneJobName(candidate) === name;
+				entry.rel === ENTRY && isBeside(candidate.id)
+					? BESIDE[candidate.id].name === name
+					: entry.rel === ENTRY
+						? caller
+							? {
+									core: 'Common',
+									macos: 'macOS',
+									windows: 'Windows',
+									linux: 'Linux',
+									[PUBLICATION]: 'Release'
+								}[candidate.id] === name
+							: {
+									'prepare-common': 'Check formatting and plan shared tests',
+									'windows-load': 'Load the Windows driver (Wine)',
+									validate: 'Release plan'
+								}[candidate.id] === name
+						: entry.rel === RELEASE_BOX
+							? releaseJobsContract.RELEASE_JOB_NAMES[candidate.id] === name
+							: entry.rel === UPDATE_PROOF_BOX
+								? releaseJobsContract.UPDATE_PROOF_JOB_NAMES[candidate.id] === name
+								: !name.includes('${{') && !name.includes(' / ') && laneJobName(candidate) === name;
 			if (!valid)
 				problems.push(`${entry.rel} job ${candidate.id} has an invalid display name: ${name}`);
 			for (const found of pipeline.steps(candidate.body)) {
@@ -6280,7 +6144,6 @@ function namingProblems(files) {
 					entry.rel !== RELEASE_BOX &&
 					// A macOS version ("macOS 26") states the cell's OS release, not the lane zone.
 					/\b(?:macOS(?! \d)|Linux|Windows(?! Defender))\b/.test(found.name) &&
-					!isRetainedQualification(entry, candidate, found) &&
 					!(
 						admittedTiming &&
 						LUA_TIMING_RETENTION.some(
@@ -6299,36 +6162,6 @@ function namingProblems(files) {
 	return problems;
 }
 
-for (const owner of scoped.contract.retained_steps) {
-	const entry = { rel: owner.file },
-		candidate = { id: owner.job };
-	assert.equal(
-		isRetainedQualification(entry, candidate, { name: owner.name, body: owner.body }),
-		true
-	);
-	for (const [before, after] of [
-		['uses: actions/upload-artifact@v4', 'uses: unrelated/uploader@v4'],
-		['path:', 'unrelated_path:'],
-		['if-no-files-found:', 'continue-on-error: true\n          if-no-files-found:']
-	]) {
-		const body = owner.body.replace(before, after);
-		assert.notEqual(body, owner.body);
-		assert.throws(() => isRetainedQualification(entry, candidate, { name: owner.name, body }));
-	}
-	assert.equal(
-		isRetainedQualification(entry, candidate, { name: owner.name + ' unknown', body: owner.body }),
-		false
-	);
-}
-for (const [before, after] of [
-	['--publication-select', '--unknown-select'],
-	['ERGOPTI_DEV_RELEASE_TAG: ${{ steps.meta.outputs.tag }}', 'ERGOPTI_DEV_RELEASE_TAG: fixed'],
-	[
-		'ERGOPTI_DEV_RELEASE_VERSION: ${{ steps.meta.outputs.version }}',
-		'ERGOPTI_DEV_RELEASE_VERSION: fixed'
-	]
-])
-	mustCatch('qualification owner ' + before, ENTRY, before, after, rootProblems);
 errors.push(...namingProblems(pipeline.files()));
 for (const [what, rel, from, to] of [
 	['an incorrect Common caller name', ENTRY, "name: 'Common'", "name: 'Linux'"],
@@ -6560,32 +6393,26 @@ if (cancellationFor('true', { ref: 'refs/heads/dev', event_name: 'push' }) === f
 	errors.push('the original unconditional cancellation must fail the dev-release control');
 }
 
-// The VoiceOver walk holds one of the account's five macOS runners for most of
-// an hour: it walks main's candidates and manual runs, never a dev push, while
-// NVDA and Orca walk every push.
+// The screen reader walks take over an hour and used more machine time than any
+// other workflow beside every push (2026-12-24): a complete run makes them, whole.
 {
 	const readers = YAML.parse(
-		fs.readFileSync(path.join(__dirname, '../../.github/workflows/accessibility.yml'), 'utf8'),
+		fs.readFileSync(repoPaths.abs('github.workflows', 'accessibility.yml'), 'utf8'),
 		{ uniqueKeys: true }
+	);
+	if (Object.keys(readers.on).join() !== 'workflow_call,workflow_dispatch')
+		errors.push('a screen reader walk must start from a complete run or by hand only');
+	for (const id of ['dry', 'nvda', 'voiceover', 'orca'])
+		if (!readers.jobs[id] || readers.jobs[id].if !== undefined)
+			errors.push(`the ${id} screen reader walk must run in every complete run`);
+	const complete = YAML.parse(
+		fs.readFileSync(repoPaths.abs('github.workflows', 'ci-complete.yml'), 'utf8')
 	).jobs;
-	const MAIN_ONLY =
-		"github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name == 'workflow_dispatch'";
-	if (readers.voiceover?.if !== MAIN_ONLY)
-		errors.push('the VoiceOver walk must run on main, pull requests to main and manual runs only');
-	for (const id of ['dry', 'nvda', 'orca'])
-		if (!readers[id] || readers[id].if !== undefined)
-			errors.push(`the ${id} screen reader walk must run on every push`);
-	const voiceOverRuns = (github) =>
-		require('node:vm').runInNewContext(readers.voiceover.if, { github }, BOUND);
-	for (const [github, expected] of [
-		[{ ref: 'refs/heads/main', base_ref: '', event_name: 'push' }, true],
-		[{ ref: 'refs/pull/7/merge', base_ref: 'main', event_name: 'pull_request' }, true],
-		[{ ref: 'refs/heads/dev', base_ref: '', event_name: 'workflow_dispatch' }, true],
-		[{ ref: 'refs/heads/dev', base_ref: '', event_name: 'push' }, false],
-		[{ ref: 'refs/pull/8/merge', base_ref: 'dev', event_name: 'pull_request' }, false]
-	])
-		if (voiceOverRuns(github) !== expected)
-			errors.push(`the VoiceOver walk condition is wrong for ${github.event_name} ${github.ref}`);
+	if (
+		complete.readers?.uses !== `./${repoPaths.rel('github.workflows', 'accessibility.yml')}` ||
+		complete.readers.if
+	)
+		errors.push('a complete run must walk every page with the real screen readers');
 }
 
 /** Requires real reporter subprocess regressions on each native host before product units. */
@@ -7507,11 +7334,11 @@ const DISTRO_SUITE_ROWS = Object.freeze([
 		logs: 'linux-distro-unit-logs'
 	}),
 	Object.freeze({
-		job: 'integration-linux',
+		job: 'integration-linux-distros',
 		step: "The integration group on this distribution's LuaJIT",
 		id: 'distro_integration',
 		distro: '$LINUX_INTEGRATION_DISTRO',
-		condition: 'matrix.distro',
+		condition: null,
 		suite: 'integration',
 		logs: 'linux-distro-integration-logs'
 	})
@@ -7807,7 +7634,7 @@ const distroUnitBody = pipeline.step(
 	"The unit suite on this distribution's LuaJIT"
 );
 const distroIntegrationBody = pipeline.step(
-	pipeline.job('integration-linux'),
+	pipeline.job('integration-linux-distros'),
 	"The integration group on this distribution's LuaJIT"
 );
 for (const [what, changed] of [
@@ -8080,9 +7907,9 @@ for (const [what, from, to] of [
 		'"$native_status" unit\n'
 	],
 	[
-		'host-row Integration distro suite',
-		'        if: matrix.distro\n',
-		'        if: matrix.group\n'
+		'conditional Integration distro suite',
+		'        id: distro_integration\n',
+		'        id: distro_integration\n        if: inputs.release\n'
 	],
 	[
 		'renamed Integration evidence source',
@@ -8511,7 +8338,7 @@ function linuxAudioPrerequisiteProblems(files) {
 	if (
 		pipeline.stepField(setup[0].body, 'timeout-minutes') !== '20' ||
 		JSON.stringify(logicalLines(setup[0].body)) !==
-			JSON.stringify([LINUX_AUDIO_INSTALL, LINUX_AUDIO_LOCALES])
+			JSON.stringify(['set -euo pipefail', LINUX_AUDIO_INSTALL, LINUX_AUDIO_LOCALES])
 	) {
 		problems.push(
 			'native audio setup must install the exact packages/locales with its separate budget'
@@ -8519,7 +8346,8 @@ function linuxAudioPrerequisiteProblems(files) {
 	}
 	if (
 		pipeline.stepField(native[0].body, 'timeout-minutes') !== '2' ||
-		JSON.stringify(logicalLines(native[0].body)) !== JSON.stringify(LINUX_AUDIO_COMMANDS)
+		JSON.stringify(logicalLines(native[0].body)) !==
+			JSON.stringify(['set -euo pipefail', ...LINUX_AUDIO_COMMANDS])
 	) {
 		problems.push(
 			'native audio must retain both exact interpreter invocations and its two-minute budget'
@@ -8587,7 +8415,7 @@ for (const [what, from, to] of [
 
 // A disjoint mandatory cohort; literal ownership is narrower than a generic Swift filter.
 const PAC_SOURCE_STEP = retainedManagedStep(
-	'      - name: Qualify actual native PAC source ownership XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          test -n "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -z "${ERGOPTI_DEV_QUALIFICATION_PROFILE:-}"\n          transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-xctest.log"\n          source_receipt="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-inputs.json"\n          node tools/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"\n          set +e\n          swift test --package-path apps/ergoptia/src/macos/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])ManagedPACSourceTests([/.]|$)\' 2>&1 | tee "$transcript"\n          source_statuses=("${PIPESTATUS[@]}")\n          set -e\n          test "${#source_statuses[@]}" -eq 2\n          node tools/diagnostics/native_pac_source_evidence.cjs judge "$transcript" "${source_statuses[0]}" "${source_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-verdict.json"\n        timeout-minutes: 10\n'
+	'      - name: Qualify actual native PAC source ownership XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          test -n "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-xctest.log"\n          source_receipt="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-inputs.json"\n          node tools/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"\n          set +e\n          swift test --package-path apps/ergoptia/src/macos/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])ManagedPACSourceTests([/.]|$)\' 2>&1 | tee "$transcript"\n          source_statuses=("${PIPESTATUS[@]}")\n          set -e\n          test "${#source_statuses[@]}" -eq 2\n          node tools/diagnostics/native_pac_source_evidence.cjs judge "$transcript" "${source_statuses[0]}" "${source_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-verdict.json"\n        timeout-minutes: 10\n'
 );
 function nativePacSourceProblems(files) {
 	const mac = files.find((file) => file.rel === MACOS_BOX)?.text ?? '';
@@ -8864,29 +8692,8 @@ const LINUX_SIMULTANEOUS_ENVELOPE = [
 	'CUSTODY=$?',
 	'fi',
 	'if [ "${CUSTODY}" = "0" ]; then',
-	'if [ "${GITHUB_ACTIONS:-}" = true ]; then',
-	'mode=full',
-	'if [ -z "${RUNNER_TEMP:-}" ]; then CUSTODY=2; fi',
-	'receipt="${RUNNER_TEMP:-}/stable-linux-simultaneous-native.json"',
-	'if [ "$CUSTODY" = "0" ]; then',
-	'node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt "$receipt" || CUSTODY=$?',
-	'fi',
-	'if [ "$CUSTODY" = "0" ]; then',
-	'mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?',
-	'fi',
-	'else',
-	'mode=full',
-	'fi',
-	'if [ "$CUSTODY" != "0" ]; then',
-	': # The existing owned-host failure enclosure below performs cleanup.',
-	'elif [ "$mode" = deferred ]; then',
-	"echo '[DEFERRED] linux-simultaneous-native: qualified=false; saved-configuration supplement not executed.'",
-	'elif [ "$mode" = full ]; then',
 	LINUX_SIMULTANEOUS_COMMAND,
 	'CUSTODY=$?',
-	'else',
-	'CUSTODY=2',
-	'fi',
 	'fi',
 	'if [ "${CUSTODY}" != "0" ]; then',
 	'kill ${PIDS} 2>/dev/null',
@@ -8901,12 +8708,7 @@ const LINUX_SIMULTANEOUS_ENV = [
 	'GITHUB_EVENT_NAME',
 	'GITHUB_REF',
 	'GITHUB_SHA',
-	'RUNNER_TEMP',
-	'ERGOPTI_DEV_RELEASE_RELEASE',
-	'ERGOPTI_DEV_RELEASE_PRERELEASE',
-	'ERGOPTI_DEV_RELEASE_CHANNEL',
-	'ERGOPTI_DEV_RELEASE_TAG',
-	'ERGOPTI_DEV_RELEASE_VERSION'
+	'RUNNER_TEMP'
 ];
 const LINUX_SIMULTANEOUS_SOURCE_ENTRY =
 	'sudo env \\\n' +
@@ -8916,10 +8718,12 @@ const LINUX_SIMULTANEOUS_ENTRY = `bash ${LINUX_SIMULTANEOUS_HARNESS}`;
 // The packages install in their own step just before, under the install budget.
 const LINUX_SIMULTANEOUS_INSTALL_STEP = `Install prerequisites for ${LINUX_SIMULTANEOUS_STEP}`;
 const LINUX_SIMULTANEOUS_INSTALL_WORKFLOW = [
+	'set -euo pipefail',
 	'sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends at-spi2-core openbox python3-gi gir1.2-gtk-3.0 \\',
 	'  dbus-x11 xvfb x11-xkb-utils libayatana-appindicator3-1 lua-luv lua-lgi xclip'
 ];
 const LINUX_SIMULTANEOUS_NATIVE_WORKFLOW = [
+	'set -euo pipefail',
 	'sudo modprobe uinput',
 	'sudo env \\',
 	'  GITHUB_ACTIONS="$GITHUB_ACTIONS" \\',
@@ -8928,11 +8732,6 @@ const LINUX_SIMULTANEOUS_NATIVE_WORKFLOW = [
 	'  GITHUB_REF="$GITHUB_REF" \\',
 	'  GITHUB_SHA="$GITHUB_SHA" \\',
 	'  RUNNER_TEMP="$RUNNER_TEMP" \\',
-	'  ERGOPTI_DEV_RELEASE_RELEASE="$ERGOPTI_DEV_RELEASE_RELEASE" \\',
-	'  ERGOPTI_DEV_RELEASE_PRERELEASE="$ERGOPTI_DEV_RELEASE_PRERELEASE" \\',
-	'  ERGOPTI_DEV_RELEASE_CHANNEL="$ERGOPTI_DEV_RELEASE_CHANNEL" \\',
-	'  ERGOPTI_DEV_RELEASE_TAG="$ERGOPTI_DEV_RELEASE_TAG" \\',
-	'  ERGOPTI_DEV_RELEASE_VERSION="$ERGOPTI_DEV_RELEASE_VERSION" \\',
 	`  ${LINUX_SIMULTANEOUS_ENTRY}`
 ];
 
@@ -8960,7 +8759,7 @@ function linuxSimultaneousWorkflowProblems(files) {
 	/** Whether a step keeps the qualified wrapper, its row, budget and failure. */
 	const fits = (step, original, budget) => {
 		try {
-			require('./ci-linux-qualified-run.cjs').assertLinuxQualifiedRun(
+			assert.deepEqual(
 				(pipeline.runOf(step.body) ?? []).filter((line) => !line.trimStart().startsWith('#')),
 				original
 			);
@@ -9034,26 +8833,8 @@ for (const [what, from, to, target] of [
 		'install'
 	],
 	['missing strict wrapper status', 'set -euo pipefail', 'set +e'],
-	[
-		'wrong workflow selection scope',
-		'--scope linux-e2e-suite --receipt',
-		'--scope linux-simultaneous-native --receipt'
-	],
-	[
-		'fabricated workflow disposition',
-		'mode="$(node tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --validate-scope-receipt "$receipt")"',
-		'mode=deferred'
-	],
-	['false workflow native credit', 'qualified=false', 'qualified=true'],
-	['workflow full branch disabled', 'elif [ "$mode" = full ]; then', 'elif false; then'],
-	['unknown workflow mode forgiven', 'exit 1', 'exit 0'],
 	['sudo environment omitted', 'sudo env \\', 'sudo \\'],
 	['sudo current source omitted', 'GITHUB_SHA="$GITHUB_SHA"', 'GITHUB_SHA=unbound'],
-	[
-		'sudo policy context omitted',
-		'ERGOPTI_DEV_RELEASE_VERSION="$ERGOPTI_DEV_RELEASE_VERSION"',
-		'ERGOPTI_DEV_RELEASE_VERSION=unbound'
-	],
 	['sudo receipt root omitted', 'RUNNER_TEMP="$RUNNER_TEMP"', 'RUNNER_TEMP=/unrelated']
 ]) {
 	const body = target === 'install' ? linuxSimultaneousInstallBody : linuxSimultaneousStepBody;
@@ -9069,7 +8850,7 @@ for (const [what, from, to, target] of [
 	);
 	linuxSimultaneousWorkflowRefusals++;
 }
-assert.equal(linuxSimultaneousWorkflowRefusals, 21);
+assert.equal(linuxSimultaneousWorkflowRefusals, 15);
 
 /** Retains exact ordered native calls, status admission and failing teardown. */
 function linuxSimultaneousEnrollmentProblems(source) {
@@ -9108,9 +8889,6 @@ function linuxSimultaneousEnrollmentProblems(source) {
 	return [];
 }
 
-// This enrollment guard owns the raw saved-selection protocol. Its full
-// projection is inspected separately below; projection cannot replace policy
-// admission and its failure/cleanup assertions with the native command alone.
 const linuxSimultaneousHarness = fs.readFileSync(
 	path.resolve(__dirname, '../..', LINUX_SIMULTANEOUS_HARNESS),
 	'utf8'
@@ -9169,32 +8947,7 @@ for (const [what, from, to] of [
 		LINUX_SIMULTANEOUS_ENVELOPE[0],
 		`if false; then\n${LINUX_SIMULTANEOUS_ENVELOPE[0]}`
 	],
-	['only a commented supplement', LINUX_SIMULTANEOUS_COMMAND, `# ${LINUX_SIMULTANEOUS_COMMAND}`],
-	['missing CI identity gate', '${GITHUB_ACTIONS:-}', '${UNBOUND_ACTIONS:-}'],
-	['missing receipt root refusal', 'if [ -z "${RUNNER_TEMP:-}" ]; then CUSTODY=2; fi', 'true'],
-	[
-		'wrong saved selection scope',
-		'--scope linux-simultaneous-native --receipt',
-		'--scope linux-e2e-suite --receipt'
-	],
-	[
-		'forgiven saved selection failure',
-		'--receipt "$receipt" || CUSTODY=$?',
-		'--receipt "$receipt" || true'
-	],
-	[
-		'fabricated saved disposition',
-		'mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?',
-		'mode=deferred'
-	],
-	[
-		'forgiven saved receipt failure',
-		'--validate-scope-receipt "$receipt")" || CUSTODY=$?',
-		'--validate-scope-receipt "$receipt")" || true'
-	],
-	['false saved native credit', 'qualified=false', 'qualified=true'],
-	['saved full branch disabled', 'elif [ "$mode" = full ]; then', 'elif false; then'],
-	['unknown saved mode forgiven', 'else\nCUSTODY=2\nfi', 'else\nCUSTODY=0\nfi']
+	['only a commented supplement', LINUX_SIMULTANEOUS_COMMAND, `# ${LINUX_SIMULTANEOUS_COMMAND}`]
 ]) {
 	assert.ok(linuxSimultaneousNormalized.includes(from), `${what}: causal preimage must exist`);
 	assert.ok(
@@ -9203,65 +8956,13 @@ for (const [what, from, to] of [
 	);
 	linuxSimultaneousEnvelopeRefusals++;
 }
-assert.equal(linuxSimultaneousEnvelopeRefusals, 23);
+assert.equal(linuxSimultaneousEnvelopeRefusals, 14);
 console.log(
 	`PASS: Linux simultaneous wiring ${linuxSimultaneousWorkflowRefusals} workflow and ${linuxSimultaneousEnvelopeRefusals} custody-envelope refusals; native execution unqualified.`
 );
 
-// The separate full projection must preserve every executable native command
-// and its failing custody status after strict raw scope admission.
-const linuxSimultaneousProjected =
-	require('./fixtures/ci-scoped-full-branches.cjs').projectLinuxHarness(linuxSimultaneousHarness);
-const LINUX_SIMULTANEOUS_FULL_ENVELOPE = [
-	LINUX_SIMULTANEOUS_ENVELOPE[0],
-	'CUSTODY=$?',
-	'if [ "${CUSTODY}" = "0" ]; then',
-	LINUX_SIMULTANEOUS_ENVELOPE[3],
-	'CUSTODY=$?',
-	'fi',
-	'if [ "${CUSTODY}" = "0" ]; then',
-	LINUX_SIMULTANEOUS_COMMAND,
-	'CUSTODY=$?',
-	'fi',
-	'if [ "${CUSTODY}" != "0" ]; then',
-	'kill ${PIDS} 2>/dev/null',
-	'exit "${CUSTODY}"',
-	'fi'
-];
-function linuxSimultaneousProjectedProblems(source) {
-	const lines = logicalLines(
-		`        run: |\n${source
-			.split('\n')
-			.map((line) => `          ${line}`)
-			.join('\n')}`
-	).filter((line) => line !== '');
-	const at = lines.indexOf(LINUX_SIMULTANEOUS_ENVELOPE[0]);
-	const end = lines.indexOf('LLM_READY="$(mktemp -u)"');
-	return at >= 0 &&
-		end > at &&
-		JSON.stringify(lines.slice(at, end)) === JSON.stringify(LINUX_SIMULTANEOUS_FULL_ENVELOPE)
-		? []
-		: ['full native projection must preserve the ordered custody commands and failure cleanup'];
-}
-assert.equal(linuxSimultaneousProjectedProblems(linuxSimultaneousProjected).length, 0);
-for (const [name, from, to] of [
-	['missing full native command', LINUX_SIMULTANEOUS_COMMAND, 'true'],
-	[
-		'forgiven full native command',
-		LINUX_SIMULTANEOUS_COMMAND,
-		`${LINUX_SIMULTANEOUS_COMMAND} || true`
-	],
-	['forgiven full custody status', 'exit "${CUSTODY}"', 'exit 0']
-]) {
-	assert.ok(linuxSimultaneousProjected.includes(from), `${name}: causal preimage exists`);
-	assert.ok(
-		linuxSimultaneousProjectedProblems(linuxSimultaneousProjected.replace(from, to)).length > 0,
-		`${name} must refuse full native qualification`
-	);
-}
-
 // The temporary Mac exception still requires closed context and retained gates.
-require('./test-macos-dev-qualification-deferral.cjs').run({ includeLeafControls: false });
+require('./test-macos-native-selectors.cjs').run({ includeLeafControls: false });
 
 // GitHub Pages reads the domain from the deployed root after each replacement.
 const siteRoot = path.resolve(__dirname, '../..');
@@ -9444,13 +9145,7 @@ for (const [label, before, after] of [
 			/receiver exact shell/
 		]
 	];
-	for (const condition of [
-		'false',
-		'success()',
-		'always()',
-		'${{ !cancelled() }}',
-		'${{ env.ERGOPTI_DEV_QUALIFICATION_PROFILE }}'
-	])
+	for (const condition of ['false', 'success()', 'always()', '${{ !cancelled() }}'])
 		mutants.push([
 			`conditional receiver ${condition}`,
 			body.replace('        if: ' + runtimeOnly + '\n', `        if: ${condition}\n`),

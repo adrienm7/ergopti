@@ -81,7 +81,13 @@
 		"site.assets": "{site}/static",
 		"dictionary.package": "{packages}/features/dictionary",
 		"apps.package": "{packages}/features/apps",
-		"clipboard.package": "{packages}/services/clipboard"
+		"clipboard.package": "{packages}/services/clipboard",
+		"workflows": "{packages}/features/workflows",
+		"actions": "{packages}/features/actions",
+		"gestures": "{packages}/features/gestures",
+		"keyboard.package": "{packages}/features/keyboard",
+		"shortcuts": "{packages}/features/shortcuts",
+		"tap_hold.package": "{packages}/features/tap-hold"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -741,6 +747,483 @@
 		{
 			"to": "{ergoptia.linux}/clipboard",
 			"from": ["{clipboard.package}/src/linux"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/data/workflows",
+			"from": ["{workflows}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/workflows",
+			"from": ["{workflows}/src/common/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/workflows",
+			"from": ["{workflows}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/workflows",
+			"from": ["{workflows}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/engine/workflows.lua",
+			"from": ["{workflows}/src/macos/engine/workflows.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/workflows.lua",
+			"from": ["{workflows}/src/linux/engine/workflows.lua"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/actions",
+			"from": ["{actions}/src/common/engine/actions"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/brightness_actions.lua",
+			"from": ["{actions}/src/common/engine/brightness_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/ocr_capture.lua",
+			"from": ["{actions}/src/common/engine/ocr_capture.lua"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/open_target.lua",
+			"from": ["{actions}/src/common/engine/open_target.lua"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/action_parameters",
+			"from": ["{actions}/tests/common/unit/parameters"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/shortcuts/open_target_vectors.json",
+			"from": ["{actions}/tests/common/unit/open_target_vectors.json"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keep_awake/ocr_capture_vectors.json",
+			"from": ["{actions}/tests/common/unit/ocr_capture_vectors.json"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/engine/actions.ahk",
+			"from": ["{actions}/src/windows/engine/actions.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/engine/power_actions.ahk",
+			"from": ["{actions}/src/windows/engine/power_actions.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/engine/radio_actions.ahk",
+			"from": ["{actions}/src/windows/engine/radio_actions.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/engine/speech_actions.ahk",
+			"from": ["{actions}/src/windows/engine/speech_actions.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/engine/system_actions.ahk",
+			"from": ["{actions}/src/windows/engine/system_actions.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/engine/window_placement.ahk",
+			"from": ["{actions}/src/windows/engine/window_placement.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/ocr_capture.ahk",
+			"from": ["{actions}/src/windows/engine/ocr_capture.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/ocr_capture_action.ahk",
+			"from": ["{actions}/src/windows/engine/ocr_capture_action.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/open_target.ahk",
+			"from": ["{actions}/src/windows/engine/open_target.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/program_actions.ahk",
+			"from": ["{actions}/src/windows/engine/program_actions.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/take_note.ahk",
+			"from": ["{actions}/src/windows/engine/take_note.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/user_actions.ahk",
+			"from": ["{actions}/src/windows/engine/user_actions.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/win.ahk",
+			"from": ["{actions}/src/windows/engine/win.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/adapters/mouse_control.ahk",
+			"from": ["{actions}/src/windows/adapters/mouse_control.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/adapters/screen_brightness.ahk",
+			"from": ["{actions}/src/windows/adapters/screen_brightness.ahk"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/action_confirm.lua",
+			"from": ["{actions}/src/macos/engine/action_confirm.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/actions.lua",
+			"from": ["{actions}/src/macos/engine/actions.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/actions_aux_owner.lua",
+			"from": ["{actions}/src/macos/engine/actions_aux_owner.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/actions_click.lua",
+			"from": ["{actions}/src/macos/engine/actions_click.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/app_switch.lua",
+			"from": ["{actions}/src/macos/engine/app_switch.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/apple_shortcut_action.lua",
+			"from": ["{actions}/src/macos/engine/apple_shortcut_action.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/pointer_actions.lua",
+			"from": ["{actions}/src/macos/engine/pointer_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/session_actions.lua",
+			"from": ["{actions}/src/macos/engine/session_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/speech_actions.lua",
+			"from": ["{actions}/src/macos/engine/speech_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/system_actions.lua",
+			"from": ["{actions}/src/macos/engine/system_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/user_actions.lua",
+			"from": ["{actions}/src/macos/engine/user_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine/window_actions.lua",
+			"from": ["{actions}/src/macos/engine/window_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/engine/actions",
+			"from": ["{actions}/src/macos/engine/shortcuts"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/engine/ai_actions.lua",
+			"from": ["{actions}/src/macos/engine/ai_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/adapters/apple_shortcuts.lua",
+			"from": ["{actions}/src/macos/adapters/apple_shortcuts.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/adapters/apple_shortcuts_cli.lua",
+			"from": ["{actions}/src/macos/adapters/apple_shortcuts_cli.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/adapters/apple_shortcuts_native.lua",
+			"from": ["{actions}/src/macos/adapters/apple_shortcuts_native.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/adapters/mouse_control.lua",
+			"from": ["{actions}/src/macos/adapters/mouse_control.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/adapters/screen_text_native.lua",
+			"from": ["{actions}/src/macos/adapters/screen_text_native.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/adapters/apple_shortcuts_query.js",
+			"from": ["{actions}/src/macos/adapters/apple_shortcuts_query.js"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/engine/background_commands.lua",
+			"from": ["{actions}/src/linux/engine/background_commands.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/engine/desktop_state_actions.lua",
+			"from": ["{actions}/src/linux/engine/desktop_state_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/engine/media_actions.lua",
+			"from": ["{actions}/src/linux/engine/media_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/engine/session_actions.lua",
+			"from": ["{actions}/src/linux/engine/session_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/engine/system_actions.lua",
+			"from": ["{actions}/src/linux/engine/system_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/engine/user_actions.lua",
+			"from": ["{actions}/src/linux/engine/user_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/actions",
+			"from": ["{actions}/src/linux/engine/shortcuts"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/action_handlers.lua",
+			"from": ["{actions}/src/linux/engine/action_handlers.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/ai_actions.lua",
+			"from": ["{actions}/src/linux/engine/ai_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/chatgpt.lua",
+			"from": ["{actions}/src/linux/engine/chatgpt.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/open_selection.lua",
+			"from": ["{actions}/src/linux/engine/open_selection.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/take_note.lua",
+			"from": ["{actions}/src/linux/engine/take_note.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/script_actions.lua",
+			"from": ["{actions}/src/linux/engine/script_actions.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/adapters/window_switch.lua",
+			"from": ["{actions}/src/linux/adapters/window_switch.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/adapters/window_switch_worker.lua",
+			"from": ["{actions}/src/linux/adapters/window_switch_worker.lua"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua",
+			"from": ["{actions}/_generated/common/catalogue_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua",
+			"from": ["{actions}/_generated/common/refused_actions.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/brightness_actions_data.lua",
+			"from": ["{actions}/_generated/common/brightness_actions_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/gestures/engine",
+			"from": ["{gestures}/src/common"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/engine",
+			"from": ["{gestures}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/gestures/adapters",
+			"from": ["{gestures}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/engine",
+			"from": ["{gestures}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/gestures/adapters",
+			"from": ["{gestures}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/engine",
+			"from": ["{gestures}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/gestures/adapters",
+			"from": ["{gestures}/src/linux/adapters"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/gestures",
+			"from": ["{gestures}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.shared}/keyboard/data",
+			"from": ["{keyboard.package}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/keyboard/engine",
+			"from": ["{keyboard.package}/src/common/engine", "{keyboard.package}/src/windows/shared"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keyboard",
+			"from": ["{keyboard.package}/tests/common/unit/keyboard"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/caps_word",
+			"from": ["{keyboard.package}/tests/common/unit/caps_word"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keyboard_map",
+			"from": ["{keyboard.package}/tests/common/unit/keyboard_map"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keymap_layers",
+			"from": ["{keyboard.package}/tests/common/unit/keymap_layers"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/desktop_navigation",
+			"from": ["{keyboard.package}/tests/common/unit/desktop_navigation"]
+		},
+		{
+			"to": "{ergoptia.windows}/keyboard/adapters",
+			"from": ["{keyboard.package}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/keyboard/engine",
+			"from": ["{keyboard.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/keyboard/adapters",
+			"from": ["{keyboard.package}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/keyboard/engine",
+			"from": ["{keyboard.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/keyboard/data",
+			"from": ["{keyboard.package}/catalog/platforms/macos"]
+		},
+		{
+			"to": "{ergoptia.linux}/keyboard/engine",
+			"from": ["{keyboard.package}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/capsword.ahk",
+			"from": ["{keyboard.package}/src/windows/shortcuts/capsword.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/capsword_auto_off.ahk",
+			"from": ["{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/capsword_touch.ahk",
+			"from": ["{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/caps_word_auto_off.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/caps_word_contacts.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/caps_word_contacts.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/key_combinations.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/key_combinations.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/layout_switch.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/layout_switch.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/wrap_on_type.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/wrap_symbol_settings.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/wrap_symbol_settings.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/native",
+			"from": ["{keyboard.package}/src/macos/native"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/data",
+			"from": ["{shortcuts}/catalog/common", "{shortcuts}/src/windows/shared"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine",
+			"from": ["{shortcuts}/src/common/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/shortcuts",
+			"from": ["{shortcuts}/tests/common/unit/shortcuts"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keep_awake",
+			"from": ["{shortcuts}/tests/common/unit/keep_awake"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/shortcuts.ahk",
+			"from": ["{shortcuts}/src/windows/shortcuts.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine",
+			"from": ["{shortcuts}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/engine",
+			"from": ["{shortcuts}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/adapters",
+			"from": ["{shortcuts}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine",
+			"from": ["{shortcuts}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/sequences/sequences_data.lua",
+			"from": ["{shortcuts}/_generated/common/sequences/sequences_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/shortcuts/engine/slot_roles_data.lua",
+			"from": ["{shortcuts}/_generated/common/slot_roles_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/tap_hold/data",
+			"from": ["{tap_hold.package}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/common/engine", "{tap_hold.package}/src/windows/shared"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_dance",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_dance"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold_migrations",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold_migrations"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold_shared_file",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold_shared_file"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/tap_hold_spellings",
+			"from": ["{tap_hold.package}/tests/common/unit/tap_hold_spellings"]
+		},
+		{
+			"to": "{ergoptia.windows}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/tap_hold/engine",
+			"from": ["{tap_hold.package}/src/linux/engine"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],

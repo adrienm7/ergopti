@@ -1,0 +1,674 @@
+{
+	"version": 1,
+	"description": "Cross-driver vectors of the double-tap and chord-sequence shortcuts (ADR 013): the trigger grammar (_shared/shortcuts/engine/sequences/grammar.lua), the conflicts found at binding time, the bindings read from the [shortcuts.sequences] table over the manifest rows (\"rows\", each expected binding as [trigger, action]) and the decisions of the engine for timed steps. The Lua engine of macOS and Linux, its AutoHotkey port and the page script replay every vector. An event is [\"press\", step, at_ms, context?], [\"tick\", at_ms], [\"interrupt\", at_ms] or [\"cancel\", at_ms]; a context holds app (the application id) and repeat (a key auto-repeat). The expected decision lists only what is set (replay_times past one): consume (the key is swallowed), fire (the action run), replay (a swallowed first press to send again), waiting (a sequence waits for its next step), cancelled (escape, timeout or unknown) and unknown (the steps of an unknown continuation); {} is a key let through untouched. \"hints\", when present, is what the which-key list shows after the events. Options not given are \"defaults\".",
+	"defaults": {
+		"double_window_ms": 300,
+		"step_wait_ms": 1500,
+		"unknown": "pass"
+	},
+	"grammar": {
+		"valid": [
+			{ "trigger": "double-primary_c", "kind": "taps", "count": 2, "steps": ["primary_c"] },
+			{ "trigger": "double-shift", "kind": "taps", "count": 2, "steps": ["shift"] },
+			{ "trigger": "double-primary", "kind": "taps", "count": 2, "steps": ["primary"] },
+			{ "trigger": "tap3-shift", "kind": "taps", "count": 3, "steps": ["shift"] },
+			{ "trigger": "tap5-primary_c", "kind": "taps", "count": 5, "steps": ["primary_c"] },
+			{ "trigger": "double-alt", "kind": "taps", "count": 2, "steps": ["alt"] },
+			{ "trigger": "seq-primary_k-s", "kind": "sequence", "steps": ["primary_k", "s"] },
+			{
+				"trigger": "seq-primary_k-primary_c",
+				"kind": "sequence",
+				"steps": ["primary_k", "primary_c"]
+			},
+			{ "trigger": "seq-leader-w-v", "kind": "sequence", "steps": ["leader", "w", "v"] },
+			{
+				"trigger": "seq-alt_space-g-s-t",
+				"kind": "sequence",
+				"steps": ["alt_space", "g", "s", "t"]
+			},
+			{ "trigger": "seq-shift-space", "kind": "sequence", "steps": ["shift", "space"] },
+			{
+				"trigger": "release-left_ctrl-left_shift",
+				"kind": "release",
+				"steps": ["left_ctrl", "left_shift"]
+			},
+			{
+				"trigger": "release-left_shift-right_shift",
+				"kind": "release",
+				"steps": ["left_shift", "right_shift"]
+			}
+		],
+		"invalid": [
+			"",
+			"double",
+			"tap2-shift",
+			"tap1-shift",
+			"tap03-shift",
+			"tap6-shift",
+			"tap3",
+			"tap3-shift-s",
+			"tap3-s",
+			"tap3-leader",
+			"triple-primary_c",
+			"double-c",
+			"double-primary_c-s",
+			"double-leader",
+			"seq-primary_k",
+			"seq-s-primary_k",
+			"seq-primary_k-leader",
+			"seq-primary_k-shift",
+			"seq-primary_k-escape",
+			"seq-primary_k-s-t-u-v",
+			"seq-primary_k--s",
+			"seq-shift_primary_k-s",
+			"seq-primary_k-tab",
+			"double-primary_escape",
+			"release-left_shift-left_ctrl",
+			"release-left_ctrl",
+			"release-left_ctrl-left_ctrl",
+			"release-left_ctrl-left_shift-right_ctrl",
+			"release-left_ctrl-left_alt",
+			"release-left_ctrl-s",
+			"double-left_ctrl"
+		],
+		"leaders": {
+			"valid": ["", "alt_space", "shift", "primary_k"],
+			"invalid": ["leader", "s", "escape", "nonsense"]
+		}
+	},
+	"checks": [
+		{
+			"id": "several counts of the same key live together, more taps than the maximum are refused",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "tap3-shift", "action": "a2" },
+				{ "trigger": "tap3-shift", "action": "a3" },
+				{ "trigger": "tap6-shift", "action": "a4" }
+			],
+			"accepted": ["double-shift", "tap3-shift"],
+			"problems": [
+				["tap3-shift", "duplicate", "tap3-shift"],
+				["tap6-shift", "too_many_taps", "5"]
+			]
+		},
+		{
+			"id": "duplicate trigger",
+			"bindings": [
+				{ "trigger": "seq-primary_k-s", "action": "a1" },
+				{ "trigger": "seq-primary_k-s", "action": "a2" }
+			],
+			"accepted": ["seq-primary_k-s"],
+			"problems": [["seq-primary_k-s", "duplicate", "seq-primary_k-s"]]
+		},
+		{
+			"id": "a sequence that is the prefix of another",
+			"bindings": [
+				{ "trigger": "seq-primary_k-s", "action": "a1" },
+				{ "trigger": "seq-primary_k-s-t", "action": "a2" },
+				{ "trigger": "seq-primary_k-t", "action": "a3" }
+			],
+			"accepted": ["seq-primary_k-s", "seq-primary_k-t"],
+			"problems": [["seq-primary_k-s-t", "prefix", "seq-primary_k-s"]]
+		},
+		{
+			"id": "a double tap on the first step of a sequence",
+			"bindings": [
+				{ "trigger": "seq-primary_k-s", "action": "a1" },
+				{ "trigger": "double-primary_k", "action": "a2" }
+			],
+			"accepted": ["seq-primary_k-s"],
+			"problems": [["double-primary_k", "double_vs_sequence", "seq-primary_k-s"]]
+		},
+		{
+			"id": "a first step an assigned keyboard slot takes",
+			"options": { "slots": ["primary_k"] },
+			"bindings": [
+				{ "trigger": "seq-primary_k-s", "action": "a1" },
+				{ "trigger": "double-primary_c", "action": "a2" }
+			],
+			"accepted": ["double-primary_c"],
+			"problems": [["seq-primary_k-s", "slot_taken", "primary_k"]]
+		},
+		{
+			"id": "the leader expands before comparing",
+			"options": { "leader": "primary_k" },
+			"bindings": [
+				{ "trigger": "seq-leader-s", "action": "a1" },
+				{ "trigger": "seq-primary_k-s", "action": "a2" }
+			],
+			"accepted": ["seq-leader-s"],
+			"problems": [["seq-primary_k-s", "duplicate", "seq-leader-s"]]
+		},
+		{
+			"id": "a leader sequence without a leader",
+			"bindings": [{ "trigger": "seq-leader-s", "action": "a1" }],
+			"accepted": [],
+			"problems": [["seq-leader-s", "no_leader"]]
+		},
+		{
+			"id": "invalid triggers, actions and scopes",
+			"bindings": [
+				{ "trigger": "double-c", "action": "a1" },
+				{ "trigger": "double-primary_c", "action": "" },
+				{ "trigger": "double-primary_v", "action": "a3", "scope": { "mode": "only", "apps": [] } },
+				{
+					"trigger": "double-primary_x",
+					"action": "a4",
+					"scope": { "mode": "sometimes", "apps": ["code"] }
+				}
+			],
+			"accepted": [],
+			"problems": [
+				["double-c", "invalid"],
+				["double-primary_c", "invalid"],
+				["double-primary_v", "invalid_scope"],
+				["double-primary_x", "invalid_scope"]
+			]
+		},
+		{
+			"id": "scopes that cannot meet do not conflict",
+			"bindings": [
+				{
+					"trigger": "seq-primary_k-s",
+					"action": "a1",
+					"scope": { "mode": "only", "apps": ["code"] }
+				},
+				{
+					"trigger": "seq-primary_k-s",
+					"action": "a2",
+					"scope": { "mode": "only", "apps": ["firefox"] }
+				},
+				{
+					"trigger": "seq-primary_k-s",
+					"action": "a3",
+					"scope": { "mode": "except", "apps": ["code", "firefox"] }
+				},
+				{
+					"trigger": "seq-primary_k-s",
+					"action": "a4",
+					"scope": { "mode": "except", "apps": ["code"] }
+				}
+			],
+			"accepted": ["seq-primary_k-s", "seq-primary_k-s", "seq-primary_k-s"],
+			"problems": [["seq-primary_k-s", "duplicate", "seq-primary_k-s"]]
+		},
+		{
+			"id": "a chord the operating system reserves is reported and kept",
+			"options": { "driver": "macos" },
+			"bindings": [{ "trigger": "double-primary_space", "action": "a1" }],
+			"accepted": ["double-primary_space"],
+			"problems": [["double-primary_space", "os_reserved", "primary_space"]]
+		},
+		{
+			"id": "a release lives beside the taps and chords of the same modifiers, and only its own twin is refused",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "seq-primary_k-s", "action": "a2" },
+				{ "trigger": "release-left_ctrl-left_shift", "action": "a3" },
+				{ "trigger": "release-left_ctrl-right_shift", "action": "a4" },
+				{ "trigger": "release-left_ctrl-left_shift", "action": "a5" }
+			],
+			"accepted": [
+				"double-shift",
+				"seq-primary_k-s",
+				"release-left_ctrl-left_shift",
+				"release-left_ctrl-right_shift"
+			],
+			"problems": [["release-left_ctrl-left_shift", "duplicate", "release-left_ctrl-left_shift"]]
+		}
+	],
+	"bindings": [
+		{
+			"id": "an empty table takes the trigger bound out of the box",
+			"rows": [{ "id": "double-shift", "default": "a1" }],
+			"table": {},
+			"expected": [["double-shift", "a1"]]
+		},
+		{
+			"id": "none switches a shipped trigger off",
+			"rows": [{ "id": "double-shift", "default": "a1" }],
+			"table": { "double-shift": "none" },
+			"expected": []
+		},
+		{
+			"id": "the user's action replaces the shipped one",
+			"rows": [{ "id": "double-shift", "default": "a1" }],
+			"table": { "double-shift": "a2" },
+			"expected": [["double-shift", "a2"]]
+		},
+		{
+			"id": "a shipped trigger is read after the user's own, so a conflict never refuses the user's",
+			"rows": [{ "id": "double-shift", "default": "a1" }],
+			"table": { "seq-shift-s": "a2" },
+			"expected": [
+				["seq-shift-s", "a2"],
+				["double-shift", "a1"]
+			],
+			"problems": [["double-shift", "double_vs_sequence", "seq-shift-s"]]
+		},
+		{
+			"id": "a switched-off trigger of the user's is unbound, not invalid",
+			"rows": [],
+			"table": {
+				"double-primary_c": "none",
+				"seq-primary_k-s": { "action": "a2", "swallow": false }
+			},
+			"expected": [["seq-primary_k-s", "a2"]],
+			"problems": []
+		}
+	],
+	"vectors": [
+		{
+			"id": "a double tap keeps the first press and fires on the second",
+			"bindings": [{ "trigger": "double-primary_c", "action": "a1" }],
+			"first_steps": [{ "step": "primary_c", "taps": true, "sequence": false, "swallow": false }],
+			"events": [
+				["press", "primary_c", 0, {}, {}],
+				["press", "primary_c", 200, {}, { "consume": true, "fire": "a1" }]
+			]
+		},
+		{
+			"id": "a second press past the window is a first press",
+			"bindings": [{ "trigger": "double-primary_c", "action": "a1" }],
+			"events": [
+				["press", "primary_c", 0, {}, {}],
+				["press", "primary_c", 301, {}, {}],
+				["press", "primary_c", 600, {}, { "consume": true, "fire": "a1" }]
+			]
+		},
+		{
+			"id": "a key typed between the presses is no double tap",
+			"bindings": [{ "trigger": "double-primary_c", "action": "a1" }],
+			"events": [
+				["press", "primary_c", 0, {}, {}],
+				["interrupt", 80, {}],
+				["press", "primary_c", 160, {}, {}],
+				["press", "primary_c", 260, {}, { "consume": true, "fire": "a1" }]
+			]
+		},
+		{
+			"id": "a held chord that auto-repeats is no double tap",
+			"bindings": [{ "trigger": "double-primary_c", "action": "a1" }],
+			"events": [
+				["press", "primary_c", 0, {}, {}],
+				["press", "primary_c", 30, { "repeat": true }, {}],
+				["press", "primary_c", 60, { "repeat": true }, {}],
+				["press", "primary_c", 200, {}, {}],
+				["press", "primary_c", 300, {}, { "consume": true, "fire": "a1" }]
+			]
+		},
+		{
+			"id": "a swallowed first press is replayed when no second comes",
+			"bindings": [{ "trigger": "double-primary_c", "action": "a1", "swallow": true }],
+			"first_steps": [{ "step": "primary_c", "taps": true, "sequence": false, "swallow": true }],
+			"events": [
+				["press", "primary_c", 0, {}, { "consume": true }],
+				["tick", 300, {}],
+				["tick", 301, { "replay": "primary_c" }],
+				["press", "primary_c", 400, {}, { "consume": true }],
+				["press", "primary_c", 500, {}, { "consume": true, "fire": "a1" }],
+				["tick", 900, {}]
+			]
+		},
+		{
+			"id": "a swallowed first press is replayed before another key",
+			"bindings": [{ "trigger": "double-primary_c", "action": "a1", "swallow": true }],
+			"events": [
+				["press", "primary_c", 0, {}, { "consume": true }],
+				["interrupt", 50, { "replay": "primary_c" }],
+				["tick", 400, {}]
+			]
+		},
+		{
+			"id": "a swallowed chord held down is replayed once",
+			"bindings": [{ "trigger": "double-primary_c", "action": "a1", "swallow": true }],
+			"events": [
+				["press", "primary_c", 0, {}, { "consume": true }],
+				["press", "primary_c", 30, { "repeat": true }, { "replay": "primary_c" }],
+				["press", "primary_c", 60, { "repeat": true }, {}]
+			]
+		},
+		{
+			"id": "double Shift tapped alone",
+			"bindings": [{ "trigger": "double-shift", "action": "palette" }],
+			"events": [
+				["press", "shift", 0, {}, {}],
+				["press", "shift", 250, {}, { "consume": true, "fire": "palette" }],
+				["press", "shift", 400, {}, {}]
+			]
+		},
+		{
+			"id": "two different double taps do not mix",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "double-primary", "action": "a2" }
+			],
+			"events": [
+				["press", "shift", 0, {}, {}],
+				["press", "primary", 100, {}, {}],
+				["press", "shift", 200, {}, {}],
+				["press", "primary", 300, {}, {}],
+				["press", "primary", 400, {}, { "consume": true, "fire": "a2" }]
+			]
+		},
+		{
+			"id": "a chord then a key",
+			"bindings": [{ "trigger": "seq-primary_k-s", "action": "a1" }],
+			"first_steps": [{ "step": "primary_k", "taps": false, "sequence": true, "swallow": true }],
+			"events": [
+				["press", "primary_k", 0, {}, { "consume": true, "waiting": true }],
+				["press", "s", 900, {}, { "consume": true, "fire": "a1" }],
+				["press", "s", 1000, {}, {}]
+			]
+		},
+		{
+			"id": "a chord then a chord, beside a chord then a key",
+			"bindings": [
+				{ "trigger": "seq-primary_k-primary_c", "action": "comment" },
+				{ "trigger": "seq-primary_k-primary_u", "action": "uncomment" },
+				{ "trigger": "seq-primary_k-s", "action": "save_all" }
+			],
+			"events": [
+				["press", "primary_k", 0, {}, { "consume": true, "waiting": true }],
+				["press", "primary_u", 300, {}, { "consume": true, "fire": "uncomment" }],
+				["press", "primary_k", 1000, {}, { "consume": true, "waiting": true }],
+				["press", "primary_c", 1200, {}, { "consume": true, "fire": "comment" }]
+			]
+		},
+		{
+			"id": "a leader, then a group, then a key",
+			"options": { "leader": "alt_space" },
+			"bindings": [
+				{ "trigger": "seq-leader-w-v", "action": "split_vertical" },
+				{ "trigger": "seq-leader-w-h", "action": "split_horizontal" },
+				{ "trigger": "seq-leader-t", "action": "title_case" }
+			],
+			"first_steps": [{ "step": "alt_space", "taps": false, "sequence": true, "swallow": true }],
+			"events": [
+				["press", "alt_space", 0, {}, { "consume": true, "waiting": true }],
+				["press", "w", 1400, {}, { "consume": true, "waiting": true }],
+				["press", "v", 2800, {}, { "consume": true, "fire": "split_vertical" }]
+			]
+		},
+		{
+			"id": "the which-key list after the leader",
+			"options": { "leader": "alt_space" },
+			"bindings": [
+				{ "trigger": "seq-leader-w-v", "action": "split_vertical" },
+				{ "trigger": "seq-leader-w-h", "action": "split_horizontal" },
+				{ "trigger": "seq-leader-t", "action": "title_case" }
+			],
+			"events": [["press", "alt_space", 0, {}, { "consume": true, "waiting": true }]],
+			"hints": [
+				{ "step": "t", "action": "title_case", "trigger": "seq-leader-t" },
+				{ "step": "w", "prefix": "seq-leader-w" }
+			],
+			"path": ["leader"]
+		},
+		{
+			"id": "the which-key list inside a group",
+			"options": { "leader": "alt_space" },
+			"bindings": [
+				{ "trigger": "seq-leader-w-v", "action": "split_vertical" },
+				{ "trigger": "seq-leader-w-h", "action": "split_horizontal" }
+			],
+			"events": [
+				["press", "alt_space", 0, {}, { "consume": true, "waiting": true }],
+				["press", "w", 100, {}, { "consume": true, "waiting": true }]
+			],
+			"hints": [
+				{ "step": "h", "action": "split_horizontal", "trigger": "seq-leader-w-h" },
+				{ "step": "v", "action": "split_vertical", "trigger": "seq-leader-w-v" }
+			],
+			"path": ["leader", "w"]
+		},
+		{
+			"id": "a sequence waits no longer than its step timeout",
+			"bindings": [{ "trigger": "seq-primary_k-s", "action": "a1" }],
+			"events": [
+				["press", "primary_k", 0, {}, { "consume": true, "waiting": true }],
+				["tick", 1500, {}],
+				["tick", 1501, { "cancelled": "timeout" }],
+				["press", "s", 1600, {}, {}]
+			]
+		},
+		{
+			"id": "a late step after the timeout is let through",
+			"bindings": [{ "trigger": "seq-primary_k-s", "action": "a1" }],
+			"events": [
+				["press", "primary_k", 0, {}, { "consume": true, "waiting": true }],
+				["press", "s", 1700, {}, {}]
+			]
+		},
+		{
+			"id": "Escape cancels a waiting sequence",
+			"bindings": [{ "trigger": "seq-primary_k-s", "action": "a1" }],
+			"events": [
+				["press", "primary_k", 0, {}, { "consume": true, "waiting": true }],
+				["press", "escape", 100, {}, { "consume": true, "cancelled": "escape" }],
+				["press", "s", 200, {}, {}]
+			]
+		},
+		{
+			"id": "cancel() ends a waiting sequence",
+			"bindings": [{ "trigger": "seq-primary_k-s", "action": "a1" }],
+			"events": [
+				["press", "primary_k", 0, {}, { "consume": true, "waiting": true }],
+				["cancel", 100, { "consume": true, "cancelled": "escape" }],
+				["cancel", 200, { "cancelled": "escape" }]
+			]
+		},
+		{
+			"id": "an unknown continuation is let through",
+			"bindings": [{ "trigger": "seq-primary_k-s", "action": "a1" }],
+			"events": [
+				["press", "primary_k", 0, {}, { "consume": true, "waiting": true }],
+				["press", "x", 100, {}, { "cancelled": "unknown", "unknown": ["primary_k", "x"] }]
+			]
+		},
+		{
+			"id": "an unknown continuation is reported and swallowed",
+			"options": { "unknown": "report", "leader": "alt_space" },
+			"bindings": [{ "trigger": "seq-leader-w-v", "action": "a1" }],
+			"events": [
+				["press", "alt_space", 0, {}, { "consume": true, "waiting": true }],
+				["press", "w", 100, {}, { "consume": true, "waiting": true }],
+				[
+					"press",
+					"q",
+					200,
+					{},
+					{ "consume": true, "cancelled": "unknown", "unknown": ["leader", "w", "q"] }
+				]
+			]
+		},
+		{
+			"id": "the leader auto-repeating while held stays swallowed",
+			"bindings": [{ "trigger": "seq-primary_k-s", "action": "a1" }],
+			"events": [
+				["press", "primary_k", 0, {}, { "consume": true, "waiting": true }],
+				["press", "primary_k", 30, { "repeat": true }, { "consume": true }],
+				["press", "s", 300, {}, { "consume": true, "fire": "a1" }]
+			]
+		},
+		{
+			"id": "a sequence scoped to some applications",
+			"bindings": [
+				{
+					"trigger": "seq-primary_k-s",
+					"action": "a1",
+					"scope": { "mode": "only", "apps": ["Code"] }
+				}
+			],
+			"events": [
+				["press", "primary_k", 0, { "app": "firefox" }, {}],
+				["press", "primary_k", 100, { "app": "code" }, { "consume": true, "waiting": true }],
+				["press", "s", 200, { "app": "code" }, { "consume": true, "fire": "a1" }]
+			]
+		},
+		{
+			"id": "a double tap excluded from some applications",
+			"bindings": [
+				{
+					"trigger": "double-shift",
+					"action": "a1",
+					"scope": { "mode": "except", "apps": ["game"] }
+				}
+			],
+			"events": [
+				["press", "shift", 0, { "app": "game" }, {}],
+				["press", "shift", 100, { "app": "game" }, {}],
+				["press", "shift", 500, { "app": "editor" }, {}],
+				["press", "shift", 600, { "app": "editor" }, { "consume": true, "fire": "a1" }]
+			]
+		},
+		{
+			"id": "one chord, a different action per application",
+			"bindings": [
+				{
+					"trigger": "seq-primary_k-s",
+					"action": "a1",
+					"scope": { "mode": "only", "apps": ["code"] }
+				},
+				{
+					"trigger": "seq-primary_k-s",
+					"action": "a2",
+					"scope": { "mode": "except", "apps": ["code"] }
+				}
+			],
+			"events": [
+				["press", "primary_k", 0, { "app": "code" }, { "consume": true, "waiting": true }],
+				["press", "s", 100, { "app": "code" }, { "consume": true, "fire": "a1" }],
+				["press", "primary_k", 200, { "app": "word" }, { "consume": true, "waiting": true }],
+				["press", "s", 300, { "app": "word" }, { "consume": true, "fire": "a2" }]
+			]
+		},
+		{
+			"id": "a sequence replays a swallowed first press before it starts",
+			"bindings": [
+				{ "trigger": "double-primary_c", "action": "a1", "swallow": true },
+				{ "trigger": "seq-primary_k-s", "action": "a2" }
+			],
+			"events": [
+				["press", "primary_c", 0, {}, { "consume": true }],
+				[
+					"press",
+					"primary_k",
+					100,
+					{},
+					{ "consume": true, "waiting": true, "replay": "primary_c" }
+				],
+				["press", "s", 200, {}, { "consume": true, "fire": "a2" }]
+			]
+		},
+		{
+			"id": "the longest count bound fires at its press, the ones before it pass through",
+			"bindings": [{ "trigger": "tap3-primary_c", "action": "a1" }],
+			"events": [
+				["press", "primary_c", 0, {}, {}],
+				["press", "primary_c", 100, {}, {}],
+				["press", "primary_c", 200, {}, { "consume": true, "fire": "a1" }],
+				["press", "primary_c", 300, {}, {}],
+				["press", "primary_c", 400, {}, {}],
+				["tick", 900, {}]
+			]
+		},
+		{
+			"id": "five taps count, a gap past the window starts again",
+			"bindings": [{ "trigger": "tap5-shift", "action": "a1" }],
+			"events": [
+				["press", "shift", 0, {}, {}],
+				["press", "shift", 200, {}, {}],
+				["press", "shift", 501, {}, {}],
+				["press", "shift", 600, {}, {}],
+				["press", "shift", 700, {}, {}],
+				["press", "shift", 800, {}, {}],
+				["press", "shift", 900, {}, { "consume": true, "fire": "a1" }]
+			]
+		},
+		{
+			"id": "a shorter count waits for the window while a longer one is bound",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "tap3-shift", "action": "a2" }
+			],
+			"events": [
+				["press", "shift", 0, {}, {}],
+				["press", "shift", 100, {}, { "consume": true }],
+				["tick", 400, {}],
+				["tick", 401, { "fire": "a1" }],
+				["press", "shift", 410, {}, {}],
+				["press", "shift", 500, {}, { "consume": true }],
+				["press", "shift", 600, {}, { "consume": true, "fire": "a2" }],
+				["tick", 2000, {}]
+			]
+		},
+		{
+			"id": "another key fires the waiting shorter count once, before it goes through",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "tap3-shift", "action": "a2" }
+			],
+			"events": [
+				["press", "shift", 0, {}, {}],
+				["press", "shift", 100, {}, { "consume": true }],
+				["interrupt", 150, { "fire": "a1" }],
+				["press", "shift", 200, {}, {}],
+				["tick", 900, {}]
+			]
+		},
+		{
+			"id": "a sequence begun during a waiting count fires that count first",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "tap3-shift", "action": "a2" },
+				{ "trigger": "seq-primary_k-s", "action": "a3" }
+			],
+			"events": [
+				["press", "shift", 0, {}, {}],
+				["press", "shift", 100, {}, { "consume": true }],
+				["press", "primary_k", 200, {}, { "consume": true, "waiting": true, "fire": "a1" }],
+				["press", "s", 300, {}, { "consume": true, "fire": "a3" }]
+			]
+		},
+		{
+			"id": "every swallowed press of an unfinished run is replayed",
+			"bindings": [{ "trigger": "tap3-primary_c", "action": "a1", "swallow": true }],
+			"events": [
+				["press", "primary_c", 0, {}, { "consume": true }],
+				["press", "primary_c", 100, {}, { "consume": true }],
+				["tick", 401, { "replay": "primary_c", "replay_times": 2 }]
+			]
+		},
+		{
+			"id": "holding the key at a waiting count is that count, once",
+			"bindings": [
+				{ "trigger": "double-primary_c", "action": "a1" },
+				{ "trigger": "tap3-primary_c", "action": "a2" }
+			],
+			"events": [
+				["press", "primary_c", 0, {}, {}],
+				["press", "primary_c", 100, {}, { "consume": true }],
+				["press", "primary_c", 200, { "repeat": true }, { "fire": "a1" }],
+				["press", "primary_c", 250, { "repeat": true }, {}],
+				["tick", 900, {}]
+			]
+		},
+		{
+			"id": "an unhooked press reports nothing",
+			"bindings": [{ "trigger": "double-primary_c", "action": "a1" }],
+			"events": [
+				["press", "primary_v", 0, {}, {}],
+				["press", "primary_c", 50, {}, {}],
+				["press", "primary_v", 100, {}, {}],
+				["press", "primary_c", 150, {}, {}]
+			]
+		},
+		{
+			"id": "a release hooks no key",
+			"bindings": [{ "trigger": "release-left_ctrl-left_shift", "action": "a1" }],
+			"first_steps": [],
+			"events": [["press", "shift", 0, {}, {}]]
+		}
+	]
+}

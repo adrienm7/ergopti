@@ -5,8 +5,9 @@
  * MODULE: Driver Tests That Read A File
  * DESCRIPTION:
  * Finds the driver tests a changed file concerns though no feature links them: the
- * tests that name it, those whose helper does, those that list its folder, and those
- * that read the tooling. verify-change.cjs selects the local suites with it.
+ * tests that name it, those whose helper does, those that list its folder, those that
+ * read the tooling, and the AutoHotkey ones that extract one of its functions by name.
+ * verify-change.cjs selects the local suites with it.
  * ==============================================================================
  */
 
@@ -22,6 +23,13 @@ const DRIVERS = Object.freeze(['windows', 'macos', 'linux']);
 // one process (2026-12-24), beside the other gates and in shards.
 const SCANNING_DRIVERS = new Set(['macos', 'linux']);
 
+// A function an AutoHotkey source defines or calls at column zero, and an identifier a
+// test holds as a string. A comment that quotes a name extracts nothing.
+const AHK_DEFINITION = /^([A-Za-z_]\w*)\(/gm;
+const REMOVED_AHK_DEFINITION = /^-([A-Za-z_]\w*)\(/gm;
+const AHK_COMMENT_LINE = /^[ \t]*;.*$/gm;
+const QUOTED_IDENTIFIER = /(["'])([A-Za-z_]\w*)\1/g;
+
 class DriverTestReaders {
 	/**
 	 * @param {{trackedFiles: () => string[], readTracked: (file: string) => string,
@@ -33,6 +41,8 @@ class DriverTestReaders {
 		// The test files a driver's runner does not select: the helpers other tests load.
 		this.helpers = new Map();
 		this.scanning = new Map();
+		// The AutoHotkey tests by each identifier they hold as a string.
+		this.quoting = null;
 	}
 
 	/**
@@ -79,6 +89,35 @@ class DriverTestReaders {
 			for (const index of helpers.naming(source)) reached.add(helpers.files[index]);
 		}
 		return [...found];
+	}
+
+	/**
+	 * The AutoHotkey tests that name, as a string, a function a source defines: they copy
+	 * it into a script of their own (_DriverFuncBody("DeadKey")) or read its body, from any
+	 * feature's folder and without naming the file. Moving a line of DeadKey into a new
+	 * function turned 17 of them red with this gate green (2026-12-24).
+	 * @param {string} file Repo-relative path.
+	 * @param {string} [changed] The change's added and removed lines, for the functions it
+	 *   deletes.
+	 * @returns {string[]} Test files, none for another language or a test.
+	 */
+	testsExtracting(file, changed = '') {
+		if (!file.endsWith('.ahk') || file.includes('/tests/')) return [];
+		if (this.quoting === null) {
+			this.quoting = new Map();
+			for (const test of this.checkout
+				.trackedFiles()
+				.filter((one) => Features.isRunnableTest(one, 'windows'))) {
+				const code = this.checkout.readTracked(test).replace(AHK_COMMENT_LINE, '');
+				for (const [, , name] of code.matchAll(QUOTED_IDENTIFIER))
+					this.quoting.set(name, (this.quoting.get(name) ?? new Set()).add(test));
+			}
+		}
+		const names = [
+			...this.checkout.readTracked(file).matchAll(AHK_DEFINITION),
+			...changed.matchAll(REMOVED_AHK_DEFINITION)
+		].map(([, name]) => name);
+		return [...new Set(names.flatMap((name) => [...(this.quoting.get(name) ?? [])]))];
 	}
 
 	/**

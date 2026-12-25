@@ -140,7 +140,7 @@ _ParseExtTomlSections(FilePath) {
 		SectionDescs := Map()
 		SectionOrder := []
 		InMetaSections := false
-		loop parse, Content, "`n", "`r" {
+		loop parse, Content, "`n`r" {
 				Trimmed := Trim(A_LoopField, " `t")
 				if RegExMatch(Trimmed, "^\[([^\[\]]+)\]$", &HM) {
 						InMetaSections := (Trim(HM[1]) == "_meta.sections")
@@ -160,7 +160,7 @@ _ParseExtTomlSections(FilePath) {
 		}
 		SectionCounts := Map()
 		CurSec := ""
-		loop parse, Content, "`n", "`r" {
+		loop parse, Content, "`n`r" {
 				Trimmed := Trim(A_LoopField, " `t")
 				if RegExMatch(Trimmed, "^\[+([^\[\]]+)\]+$", &SecM) {
 						CurSec := StrLower(Trim(SecM[1]))

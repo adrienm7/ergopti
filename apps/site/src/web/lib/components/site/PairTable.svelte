@@ -19,7 +19,7 @@
 		<thead>
 			<tr>
 				<th scope="col">{corner}</th>
-				{#each columns as column (column)}<th class:amount={!worded} scope="col">{column}</th
+				{#each columns as column (column)}<th class:layout-name={!worded} scope="col">{column}</th
 					>{/each}
 			</tr>
 		</thead>
@@ -44,6 +44,15 @@
 
 <style>
 	@layer components {
+		/* Over figures, and as narrow as a layout's name: a phone shows both layouts at once. */
+		.layout-name {
+			text-align: end;
+		}
+
+		th.layout-name {
+			padding-inline: 1rem 0;
+		}
+
 		small {
 			color: var(--muted);
 			display: block;

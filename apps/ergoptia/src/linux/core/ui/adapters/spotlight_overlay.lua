@@ -51,7 +51,7 @@ local function bind()
 	_gtk = false
 	local ok, bound = pcall(function()
 		local lgi = require("lgi")
-		assert(not GuiStack.display_absent(lgi), "no display")
+		assert(not GuiStack.display_absent(lgi))
 		-- Atk names the ring for AT-SPI; without its introspection data the
 		-- overlay still draws.
 		local found, atk = pcall(lgi.require, "Atk")
@@ -199,7 +199,6 @@ end
 --- @return number|nil y
 function M.pointer()
 	local g = bind()
-	if not g then return nil, nil end
 	local ok, x, y = pcall(function()
 		local _, px, py = g.Gdk.Display.get_default():get_default_seat():get_pointer():get_position()
 		return px, py

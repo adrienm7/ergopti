@@ -1,6 +1,34 @@
 {
 	"_comment": "What each prepared package (a package.json with a publishConfig) puts on npm: the exact files of its tarball and the size it may not exceed. The gate test-package-tarballs.cjs packs every one and compares, so a file never enters or leaves a published package unnoticed.",
 	"packages": {
+		"@ergopti/ai": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"catalog": {
+					"common": {
+						"api_providers.json": true,
+						"local_servers.json": true,
+						"models.json": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"common": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 28000
+		},
 		"@ergopti/analyzer": {
 			"max_bytes": 159000,
 			"files": {
@@ -13,6 +41,161 @@
 				},
 				"package.json": true
 			}
+		},
+		"@ergopti/corpus": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"catalog": {
+					"common": {
+						"register.json": true
+					},
+					"languages": {
+						"dutch": {
+							"frequency": {
+								"leipzig": {
+									"nl_wikipedia_2021_1M.json": true
+								}
+							}
+						},
+						"english": {
+							"frequency": {
+								"google_books": {
+									"en_1grams_2020.json": true
+								},
+								"leipzig": {
+									"en_news_2024_1M.json": true,
+									"en_wikipedia_2016_1M.json": true
+								},
+								"opensubtitles_2018": {
+									"en_50k.txt": true
+								},
+								"taskmaster": {
+									"en_tm1_self_dialogs.json": true
+								},
+								"tatoeba": {
+									"en_sentences_2026_11_21.json": true
+								}
+							}
+						},
+						"french": {
+							"frequency": {
+								"comere": {
+									"fr_88milsms.json": true
+								},
+								"google_books": {
+									"fr_1grams_2020.json": true
+								},
+								"leipzig": {
+									"fr_news_2024_1M.json": true,
+									"fr_wikipedia_2021_1M.json": true
+								},
+								"lexique": {
+									"fr_lexique_4_10.json": true
+								},
+								"opensubtitles_2018": {
+									"fr_50k.txt": true
+								},
+								"tatoeba": {
+									"fr_sentences_2026_11_21.json": true
+								}
+							}
+						},
+						"german": {
+							"frequency": {
+								"google_books": {
+									"de_1grams_2020.json": true
+								},
+								"leipzig": {
+									"de_news_2024_1M.json": true,
+									"de_wikipedia_2021_1M.json": true
+								},
+								"opensubtitles_2018": {
+									"de_50k.txt": true
+								},
+								"tatoeba": {
+									"de_sentences_2026_11_21.json": true
+								}
+							}
+						},
+						"italian": {
+							"frequency": {
+								"google_books": {
+									"it_1grams_2020.json": true
+								},
+								"leipzig": {
+									"it_news_2024_1M.json": true,
+									"it_wikipedia_2021_1M.json": true
+								},
+								"opensubtitles_2018": {
+									"it_50k.txt": true
+								},
+								"tatoeba": {
+									"it_sentences_2026_11_21.json": true
+								}
+							}
+						},
+						"portuguese": {
+							"frequency": {
+								"leipzig": {
+									"pt_wikipedia_2021_1M.json": true
+								}
+							}
+						},
+						"spanish": {
+							"frequency": {
+								"google_books": {
+									"es_1grams_2020.json": true
+								},
+								"leipzig": {
+									"es_news_2024_1M.json": true,
+									"es_wikipedia_2021_1M.json": true
+								},
+								"opensubtitles_2018": {
+									"es_50k.txt": true
+								},
+								"tatoeba": {
+									"es_sentences_2026_11_21.json": true
+								}
+							}
+						}
+					}
+				},
+				"package.json": true,
+				"src": {
+					"common": {
+						"index.js": true
+					},
+					"node": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"index.d.ts": true
+						},
+						"node": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 6557000
+		},
+		"@ergopti/editor": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"dist": {
+					"index.d.mts": true,
+					"index.mjs": true
+				},
+				"package.json": true
+			},
+			"max_bytes": 161000
 		},
 		"@ergopti/emulator": {
 			"max_bytes": 18000,
@@ -44,6 +227,109 @@
 					}
 				}
 			}
+		},
+		"@ergopti/ergotype-engine": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"dist": {
+					"index.d.mts": true,
+					"index.mjs": true
+				},
+				"package.json": true
+			},
+			"max_bytes": 20000
+		},
+		"@ergopti/format": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"model": {
+					"composer_model.js": true,
+					"hid_usages.json": true,
+					"mac_keycodes.json": true,
+					"physical_keys.json": true,
+					"smol-toml.js": true,
+					"source_compiler.js": true,
+					"source_emulation.js": true,
+					"source_model.js": true,
+					"target_compiler.js": true,
+					"target_export.js": true
+				},
+				"package.json": true,
+				"schema": {
+					"layout-source-format.md": true
+				},
+				"src": {
+					"common": {
+						"index.js": true
+					},
+					"node": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"index.d.ts": true
+						},
+						"node": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 108000
+		},
+		"@ergopti/generator": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"data": {
+					"physical_keys.json": true
+				},
+				"package.json": true,
+				"src": {
+					"common": {
+						"kbd-dll": {
+							"constants.cjs": true,
+							"emit-c.cjs": true,
+							"klc.cjs": true,
+							"model.cjs": true,
+							"pe-writer.cjs": true,
+							"reader.cjs": true,
+							"shortcut-keys.cjs": true,
+							"source.cjs": true
+						}
+					},
+					"node": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"kbd-dll": {
+								"constants.d.cts": true,
+								"emit-c.d.cts": true,
+								"klc.d.cts": true,
+								"model.d.cts": true,
+								"pe-writer.d.cts": true,
+								"reader.d.cts": true,
+								"shortcut-keys.d.cts": true,
+								"source.d.cts": true
+							}
+						},
+						"node": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 57000
 		},
 		"@ergopti/hotstrings-web": {
 			"max_bytes": 38000,
@@ -83,6 +369,56 @@
 				},
 				"package.json": true
 			}
+		},
+		"@ergopti/i18n": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"catalog": {
+					"common": {
+						"locale_names.json": true,
+						"locale_order.json": true
+					}
+				},
+				"locales": {
+					"ar.json": true,
+					"cs.json": true,
+					"da.json": true,
+					"de.json": true,
+					"en.json": true,
+					"es.json": true,
+					"fr.json": true,
+					"he.json": true,
+					"hi.json": true,
+					"it.json": true,
+					"ja.json": true,
+					"ko.json": true,
+					"nl.json": true,
+					"no.json": true,
+					"pl.json": true,
+					"pt.json": true,
+					"ru.json": true,
+					"sv.json": true,
+					"tr.json": true,
+					"uk.json": true,
+					"zh.json": true
+				},
+				"package.json": true,
+				"src": {
+					"node": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"node": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 4385000
 		},
 		"@ergopti/keyboard-web": {
 			"max_bytes": 35000,
@@ -315,6 +651,47 @@
 				}
 			}
 		},
+		"@ergopti/metrics": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"_generated": {
+					"web": {
+						"recorder_timings.js": true,
+						"wpm.js": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"web": {
+						"index.js": true,
+						"live_wpm.js": true,
+						"page_text.js": true,
+						"recorder.js": true,
+						"session_events.js": true
+					}
+				},
+				"types": {
+					"_generated": {
+						"web": {
+							"recorder_timings.d.ts": true,
+							"wpm.d.ts": true
+						}
+					},
+					"src": {
+						"web": {
+							"index.d.ts": true,
+							"live_wpm.d.ts": true,
+							"page_text.d.ts": true,
+							"recorder.d.ts": true,
+							"session_events.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 20000
+		},
 		"@ergopti/optimizer": {
 			"max_bytes": 27000,
 			"files": {
@@ -374,6 +751,33 @@
 					}
 				}
 			}
+		},
+		"@ergopti/updater": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"package.json": true,
+				"src": {
+					"common": {
+						"data": {
+							"schedule.js": true,
+							"version.js": true
+						}
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"data": {
+								"schedule.d.ts": true,
+								"version.d.ts": true
+							}
+						}
+					}
+				}
+			},
+			"max_bytes": 11000
 		}
 	}
 }

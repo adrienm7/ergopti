@@ -2,7 +2,7 @@
 
 # Developer mode on the three OS
 
-Maintainer requirement (27 October): each Ergopti+ app has a developer mode
+Maintainer requirement (27 October): each Ergoptia app has a developer mode
 that runs the code of a clone with every feature of the built and installed
 app (the same native helpers, guardian and agents, AI runtimes, menus and
 configuration), reloads a saved source file, and starts with one documented

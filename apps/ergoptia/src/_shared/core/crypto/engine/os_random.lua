@@ -33,7 +33,7 @@ function M.bytes(count, open)
 	return type(bytes) == "string" and #bytes == count and bytes or nil
 end
 
---- Draws an integer in [low, high], inclusive.
+--- Draws an integer in [low, high], inclusive; at most INTEGER_RANGE values.
 --- @param low integer
 --- @param high integer
 --- @param open function|nil See `bytes`.
@@ -41,6 +41,8 @@ end
 function M.integer(low, high, open)
 	assert(high >= low, "a random range must not be empty")
 	local span = high - low + 1
+	-- A wider range leaves no draw to keep: the loop below would never end.
+	assert(span <= INTEGER_RANGE, "a random range must not be wider than the random bytes")
 	local limit = INTEGER_RANGE - INTEGER_RANGE % span
 	while true do
 		local bytes = M.bytes(INTEGER_BYTES, open)

@@ -198,27 +198,6 @@ def extract_actions_body(body: str) -> str:
     return match.group(1)
 
 
-def get_last_used_layer(body: str) -> int:
-    """
-    Scan the keylayout body to find the highest layer number in use.
-    Returns this number (not the next available one).
-    Useful to get the last used layer, then add +1 if needed.
-    """
-    logger.info("%sScanning for last used layer…", LOGS_INDENTATION + "\t")
-
-    # Find all numbers in 'state="sX"' and 'next="sX"'
-    state_indices = [int(m) for m in re.findall(r'state="s(\d+)', body)]
-    next_indices = [int(m) for m in re.findall(r'next="s(\d+)', body)]
-
-    if state_indices or next_indices:
-        max_layer = max(state_indices + next_indices)
-    else:
-        max_layer = 0
-
-    logger.info("%sLast used layer: s%d", LOGS_INDENTATION + "\t", max_layer)
-    return max_layer
-
-
 def get_symbol(keymap_body: str, macos_code: int, actions_body: str) -> str:
     """Extract the symbol (output or action) for a given macOS key code
     in a keyMap body.

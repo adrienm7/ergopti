@@ -32,7 +32,12 @@ local function scan(scanner, bytes, final)
 	while at <= limit do
 		local char = text:sub(at, at)
 		if scanner.comment then
-			if char == "\n" then scanner.comment = false end
+			-- The newline that ends a comment also starts the next line: read it
+			-- again outside the comment, so a COMMIT there is seen.
+			if char == "\n" then
+				scanner.comment = false
+				at = at - 1
+			end
 		elseif scanner.quoted then
 			if char == "'" then
 				if text:sub(at + 1, at + 1) == "'" then at = at + 1

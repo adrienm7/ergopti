@@ -39,7 +39,7 @@ local function child()
 	local vectors = json.decode(assert(handle:read("*a"))); assert(handle:close())
 	local helpers = require("tests.helpers")
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-	package.loaded["metrics.engine.privacy.text_cipher"] = { is_enabled = function() return false end,
+	package.loaded["metrics.engine.privacy.text_cipher"] = { is_enabled = function() return false end, is_sealing = function() return false end,
 		encrypt = function(_, _, value) return value end }
 	local Maintenance = require("metrics.engine.maintenance")
 	local Queries = require("metrics.engine.queries")

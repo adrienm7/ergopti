@@ -60,12 +60,18 @@ function publishedPackages(modules, readFile) {
  * @param {string} file Its path, for the messages.
  * @param {string} text Its content.
  * @param {Set<string>} names The published packages.
- * @returns {{file: string, packages: string[], problems: string[]}} What it says.
+ * @returns {{file: string, packages: string[], majors: string[], problems: string[]}} What
+ *   it says; majors: the packages it releases a new major version of.
  */
 function readChangeset(file, text, names) {
 	const match = FRONT_MATTER.exec(text.replaceAll('\r\n', '\n'));
 	if (!match)
-		return { file, packages: [], problems: [`${file}: no front matter; run npm run changeset`] };
+		return {
+			file,
+			packages: [],
+			majors: [],
+			problems: [`${file}: no front matter; run npm run changeset`]
+		};
 	const releases = match[1].split('\n').map((line) => RELEASE.exec(line.trim()));
 	const packages = releases.filter(Boolean).map((release) => release[1]);
 	const unknown = packages.filter((name) => !names.has(name));
@@ -74,7 +80,8 @@ function readChangeset(file, text, names) {
 		unknown.length > 0 && `${file}: not a published package: ${unknown.join(', ')}`,
 		match[2].trim() === '' && `${file}: says nothing about the change`
 	].filter(Boolean);
-	return { file, packages, problems };
+	const majors = releases.filter((one) => one?.[2] === 'major').map((release) => release[1]);
+	return { file, packages, majors, problems };
 }
 
 /**
@@ -137,7 +144,8 @@ function changedFiles(range) {
 /**
  * Checks the repository.
  * @param {string} [range] `base..head`; the waiting files alone without it.
- * @returns {{waiting: number, problems: string[]}} What was read and what is refused.
+ * @returns {{waiting: number, majors: Set<string>, problems: string[]}} What was read, the
+ *   packages a waiting changeset gives a new major version, and what is refused.
  */
 function check(range) {
 	const read = (rel) => {
@@ -153,7 +161,8 @@ function check(range) {
 		.map((file) => readChangeset(file, read(file), names));
 	const problems = changesets.flatMap((changeset) => changeset.problems);
 	if (range) problems.push(...undocumented(packages, changedFiles(range), changesets));
-	return { waiting: changesets.length, problems };
+	const majors = new Set(changesets.flatMap((changeset) => changeset.majors));
+	return { waiting: changesets.length, majors, problems };
 }
 
 if (require.main === module) {

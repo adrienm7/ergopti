@@ -154,9 +154,7 @@ LLM_Tone_Extract(Block) {
 	for Pair in LLM_TONE_QUOTE_PAIRS {
 		Open := Pair[1]
 		Close := Pair[2]
-		if (StrLen(Text) > StrLen(Open) + StrLen(Close)
-				&& SubStr(Text, 1, StrLen(Open)) == Open
-				&& SubStr(Text, -StrLen(Close)) == Close) {
+		if _LLM_Tone_WrapsWhole(Text, Open, Close) {
 			Text := _LLM_Tone_TrimSpace(SubStr(Text, StrLen(Open) + 1,
 				StrLen(Text) - StrLen(Open) - StrLen(Close)))
 			break
@@ -194,4 +192,29 @@ LLM_ToneActions() {
 _LLM_Tone_TrimSpace(Text) {
 	global LLM_TONE_SPACE_CLASS
 	return RegExReplace(Text, "^" . LLM_TONE_SPACE_CLASS . "+|" . LLM_TONE_SPACE_CLASS . "+\z", "")
+}
+
+/**
+ * Tells whether one quote pair wraps a whole text. Two quoted parts also begin
+ * and end with quotes, so the first quote met inside must open another pair,
+ * never close the first one.
+ * @param {String} Text The trimmed answer.
+ * @param {String} Open Opening quote.
+ * @param {String} Close Closing quote, the same character for straight quotes.
+ * @returns {Boolean}
+ */
+_LLM_Tone_WrapsWhole(Text, Open, Close) {
+	if (StrLen(Text) < StrLen(Open) + StrLen(Close)
+			|| !(SubStr(Text, 1, StrLen(Open)) == Open)
+			|| !(SubStr(Text, -StrLen(Close)) == Close))
+		return false
+	Inner := SubStr(Text, StrLen(Open) + 1, StrLen(Text) - StrLen(Open) - StrLen(Close))
+	Closing := InStr(Inner, Close, true)
+	if !Closing
+		return true
+	; A straight quote opens at the start, after spacing or after a bracket
+	if (Open == Close)
+		return Closing == 1 || RegExMatch(SubStr(Inner, Closing - 1, 1), "[ \t\n\x0B\f\r(\[]") > 0
+	Opening := InStr(Inner, Open, true)
+	return Opening > 0 && Opening < Closing
 }

@@ -187,7 +187,7 @@ async function main() {
 			);
 			fs.writeFileSync(
 				prepare,
-				`\uFEFF#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := _BenchAiOffSelect\n#Include ${app.ahk}\n_BenchAiOffSelect(*) {\n\tif !AiOffVariant_Refresh()\n\t\tthrow Error("the AI-off variant was not selected")\n}\n`
+				`\uFEFF#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := _BenchAiOffSelect\n#Include ${app.ahk}\n_BenchAiOffSelect(*) {\n\tSetTimer(_AiOffVariant_RefreshTimer, 0)\n\tif !AiOffVariant_Refresh()\n\t\tthrow Error("the AI-off variant was not selected")\n}\n`
 			);
 			wrappers.prepare = prepare;
 			await bootOnce('prepare', null);

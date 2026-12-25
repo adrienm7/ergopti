@@ -426,24 +426,17 @@ class NativeHTTPResponse:
             self._close_initial_role_failure(register is not None, failure)
             raise
 
-    def _close_initial_role_failure(self, registered, failure=None, source=None):
+    def _close_initial_role_failure(self, registered, failure, source=None):
         if not registered:
-            if failure is None:
-                self.close()
-            else:
-                self._close_for_failure(failure, source)
+            self._close_for_failure(failure, source)
             return
         try:
             self.close()
         except BaseException as refused:
             # The captured registered close records its exact failure; _closed
             # remains false. Preserve the primary without granting retirement.
-            if failure is not None:
-                self._observe_failure(refused, "native_cleanup")
-        if failure is not None:
-            self._observe_failure(
-                failure, getattr(self, "_diagnostic_stage", "native_request"), source
-            )
+            self._observe_failure(refused, "native_cleanup")
+        self._observe_failure(failure, getattr(self, "_diagnostic_stage", "native_request"), source)
 
     def _receive_http_head(self, tag, payload):
         """Validate the existing generic H schema for HTTP-bearing native roles."""
@@ -514,7 +507,7 @@ class NativeHTTPResponse:
 
     def _ready(self):
         while not self._selector.select(self._remaining()):
-            self._remaining()
+            pass
 
     def _read_exact(self, count, allow_eof=False):
         parts = []
@@ -587,7 +580,6 @@ class NativeHTTPResponse:
             or value.get("reason") not in FAILURE_STAGES.get(stage, ())
         ):
             raise NativeHTTPError("protocol")
-        self._validate_completion(value)
 
     @staticmethod
     def _terminal_error(reason):
@@ -712,7 +704,7 @@ class NativeHTTPResponse:
             "stage": stage,
             "exception_class": kind,
             "native_child_pid": pid if type(pid) is int and pid > 0 else None,
-            "native_child_status": status if type(status) is int else None,
+            "native_child_status": status,
             "native_receipt_reason": reason if type(reason) is str and reason in REASONS else None,
             "cleanup": "confirmed" if retired else "unconfirmed",
         }

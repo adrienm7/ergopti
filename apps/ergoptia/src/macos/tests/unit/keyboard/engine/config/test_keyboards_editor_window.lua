@@ -50,7 +50,7 @@ local function with_editor(document, body)
 		local karabiner = {
 			AVAILABLE_ACTIONS = { { id = "none", label = "None" }, { id = "return", label = "Enter" }, { id = "copy", label = "Copy" },
 				{ id = "ctrl", label = "Control", tappable = false, holdable = true }, { id = "layer", label = "Navigation", tappable = false, holdable = true } },
-			edit_keyboards = function(mutate) mutate(host.document) return true end,
+			edit_document = function(mutate) mutate(host.document) return true end,
 		}
 		require("tap_hold.ui.keyboards_editor").open(karabiner, function(mutate)
 			host.commits = host.commits + 1

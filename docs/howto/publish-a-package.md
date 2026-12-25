@@ -12,7 +12,8 @@ repository licence inside; no token is stored. The details live in
    last commit, just before [its first version](#the-first-version-of-a-package)) and
    give it a SemVer `version`, a `license`, `"README.md"` in `files` and
    `publishConfig` with `access: "public"` and `provenance: true`. A PyPI
-   package needs a `pyproject.toml` with its name and SemVer version, without
+   package needs a `pyproject.toml` with its name, its SemVer version and its files
+   (`[tool.ergopti.files]`, see `tools/ci/pack-python.cjs`), without
    the `Private :: Do Not Upload` classifier.
 3. Once per package, the maintainer links the trusted publisher: the
    `@ergopti` npm organisation with this repository and
@@ -35,6 +36,12 @@ commit. `npm run test:package-changesets`, part of every push, refuses one witho
    changeset into a new version and a `CHANGELOG.md` entry, and moves the packages
    that depend on it. Review and commit the result; it is published from `main`.
 
+A change that breaks a program written against the released version needs a major
+changeset. `npm run test:package-api`, part of every push, packs the released version
+again from Git, compares the types of both and names what is gone or no longer fits;
+the workflow asks again before it publishes. The same check refuses `any` in the public
+API of a prepared package: it hides such changes, so give the name a type in its JSDoc.
+
 A private package needs none: its first publication sets its version. Until
 `packages/features/hotstrings-web` is a workspace of the root `package.json`, the tool
 does not see it: bump its version and write its `CHANGELOG.md` entry by hand.
@@ -44,7 +51,8 @@ does not see it: bump its version and write its `CHANGELOG.md` entry by hand.
 npm accepts a trusted publisher only on a package that exists, so the maintainer
 publishes each first version from their own account, with two-factor
 authentication and no token. The commit that removes `"private": true` must be on
-`dev`, and not yet on `main`, where the workflow would try first.
+`dev`. Should it reach `main` first, nothing breaks: the workflow leaves out a package
+npm does not know, with a notice, and exits without an error.
 
 1. In a new folder, take that exact commit and the pinned tools:
 

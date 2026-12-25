@@ -35,7 +35,7 @@
 
 'use strict';
 const repoPaths = require('../lib/repo-paths.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 
 const fs = require('fs');
 const p = require('path');

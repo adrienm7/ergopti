@@ -19,21 +19,25 @@ const ORIGIN = 'http://127.0.0.1:1';
 const pause = () => new Promise((resolve) => setTimeout(resolve, 5));
 
 /** Browsers that count what runs in them, and scenarios that report to them. */
-function fixture(count, failing = []) {
+function fixture(count, failing = [], crashing = []) {
 	const browsers = [];
 	const ran = [];
 	const launch = async () => {
-		const browser = { busy: 0, closed: false, close: async () => (browser.closed = true) };
+		const browser = { busy: 0, closed: false, crashed: false };
+		browser.close = async () => (browser.closed = true);
+		browser.isConnected = () => !browser.crashed;
 		browsers.push(browser);
 		return browser;
 	};
 	const scenarios = Array.from({ length: count }, (_, index) => {
 		const scenario = async (browser, origin) => {
 			assert.equal(origin, ORIGIN);
+			assert.ok(!browser.crashed, 'nothing runs in a browser that crashed');
 			assert.equal(++browser.busy, 1, 'a browser runs one scenario at a time');
 			await pause();
 			browser.busy--;
 			ran.push(index);
+			browser.crashed = crashing.includes(index);
 			if (failing.includes(index)) throw new Error(`fault ${index}`);
 		};
 		return Object.defineProperty(scenario, 'name', { value: `scenario${index}` });
@@ -72,6 +76,15 @@ async function main() {
 	assert.equal(faulty.ran.length, 12, 'a fault stops no other scenario');
 	assert.equal(lines.filter((line) => line.includes('FAILED')).length, 2);
 	assert.ok(faulty.browsers.every((browser) => browser.closed));
+
+	// A browser that crashes fails its own scenario; another one takes those after it.
+	const crashed = fixture(6, [1], [1]);
+	await assert.rejects(
+		runScenarios(crashed.scenarios, { ...options, jobs: 1, launch: crashed.launch }),
+		(error) => error.errors.length === 1 && /scenario1: [^]*fault 1/.test(error.message)
+	);
+	assert.equal(crashed.ran.length, 6);
+	assert.equal(crashed.browsers.length, 2);
 
 	// One browser that does not start is a red, even when the others did the work.
 	const partial = fixture(6);

@@ -67,21 +67,10 @@ KL_BuildInsertTyping(e, id) {
     ts := e["timestamp"]
 
     ; text and events_json are the only columns holding what the user literally
-    ; typed, so they are the only ones encrypted; the aggregates stay in clear.
-    ; A "" return with non-empty input means encryption is on but could not run —
-    ; conversion is refused rather than storing the plaintext the user asked to
-    ; protect. Empty input legitimately returns "" and must NOT be treated as a
-    ; failure.
-    rawText := KL_GetMap(e, "text", "")
+    ; typed, so they are the only ones sealed; the aggregates stay in clear.
     rawJson := KL_JsonEncode(KL_GetMap(e, "events", ""))
     if (rawJson = "")
         rawJson := "{}"
-    encText := KL_Enc_Encrypt(Keystats.device_id, id, rawText)
-    encJson := KL_Enc_Encrypt(Keystats.device_id, id . "j", rawJson)
-    if (rawText != "" && encText = "") || (rawJson != "" && encJson = "") {
-        LoggerError("Keystats", "At-rest encryption failed - typing event {1} requires conversion retry.", id)
-        return ""
-    }
 
     Slots := KL_EventSlots(e, id)
     Slots["app"] := String(KL_GetMap(e, "app", "Unknown"))
@@ -93,8 +82,9 @@ KL_BuildInsertTyping(e, id) {
     KL_SlotNullableNumber(Slots, "battery_level", KL_GetMap(e, "battery_level", ""))
     KL_SlotNullableNumber(Slots, "audio_volume", KL_GetMap(e, "audio_volume", ""))
     KL_SlotNullableNumber(Slots, "wpm", KL_GetMap(e, "wpm", 0))
-    Slots["text"] := String(encText)
-    Slots["events_json"] := String(encJson)
+    Slots["text"] := String(KL_GetMap(e, "text", ""))
+    Slots["events_json"] := rawJson
+    KL_Mig_SealSlots(Slots, KL_MIG_TYPED_TABLE)
     return KeystatsQuery("events.typing", Slots)
 }
 
@@ -180,7 +170,7 @@ KL_BuildInsertHotstring(e, id, kind) {
     Slots["replacement"] := String(KL_GetMap(e, "replacement", ""))
     KL_SlotNullableText(Slots, "h_type", KL_GetMap(e, "h_type", ""))
     KL_SlotNullableNumber(Slots, "net_saved_chars", KL_GetMap(e, "net_saved_chars", ""))
-    KL_Mig_SealSlots(Slots, "events_hotstring", id)
+    KL_Mig_SealSlots(Slots, "events_hotstring")
     Sql := KeystatsQuery("events.hotstring", Slots)
     return Sql . (kind = "fired" ? KLHotstringUnits.DeclarationSql(Keystats.device_id) : "")
 }
@@ -214,7 +204,7 @@ KL_BuildInsertLlm(e, id, kind) {
         KL_SlotNullableNumber(Slots, Name, KL_GetMap(e, Name, ""))
     for Field in KL_LlmAccountingFields()
         KL_SlotNullableNumber(Slots, Field, KL_GetMap(e, Field, ""))
-    KL_Mig_SealSlots(Slots, "events_llm", id)
+    KL_Mig_SealSlots(Slots, "events_llm")
     return KeystatsQuery("events.llm", Slots)
 }
 
@@ -231,14 +221,6 @@ KL_GetMap(m, key, default := "") {
     return default
 }
 
-; An empty builder result is a refused conversion, not an absent event. Abort
-; the ingest batch so its journal offset cannot acknowledge an omitted row.
-KL_TypingRow(sql) {
-    if (sql = "")
-        throw Error("Typing SQL conversion failed; journal retry required.")
-    return [sql]
-}
-
 KL_BuildInserts(entry) {
     EventType := entry["type"]
 	; Output transactions reserve ids at their real screen-order boundary. A
@@ -247,7 +229,7 @@ KL_BuildInserts(entry) {
 	; producer receives the same stable identity at KL_AppendLog publication.
 	id := KL_AssignStableEventId(entry)
     switch EventType {
-        case "typing":              return KL_TypingRow(KL_BuildInsertTyping(entry, id))
+        case "typing":              return [KL_BuildInsertTyping(entry, id)]
         case "app_switch":          return [KL_BuildInsertAppSwitch(entry, id)]
         case "window_switch":       return [KL_BuildInsertWindowSwitch(entry, id)]
         case "shortcut":            return [KL_BuildInsertShortcut(entry, id)]
@@ -311,7 +293,7 @@ KL_BuildInsertKindRow(Table, Kind, e, id, Excluded) {
     Time := KL_EventTime(e)
     Slots := Map("meta_json", KL_JsonEncode(meta))
     if KL_MIG_TABLES.Has(Table)
-        KL_Mig_SealSlots(Slots, Table, id)
+        KL_Mig_SealSlots(Slots, Table)
     return Format(
         "INSERT OR IGNORE INTO {1} (device_id, id, ts, date, kind, app, meta_json, utc_offset_min) VALUES ({2}, {3}, {4}, {5}, {6}, {7}, {8}, {9});",
         Table, Keystats._device_id_lit, id,

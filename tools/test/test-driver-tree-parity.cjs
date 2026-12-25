@@ -56,10 +56,7 @@ const TRACKED_PREFIX = `${TREES_REL}/`;
 const trackedFiles = execFileSync(
 	'git',
 	['ls-files', '--cached', '-z', '--', 'apps/ergoptia/src'],
-	{
-		cwd: ROOT,
-		encoding: 'utf8'
-	}
+	{ maxBuffer: 64 * 1024 * 1024, cwd: ROOT, encoding: 'utf8' }
 )
 	.split('\0')
 	.filter(Boolean)

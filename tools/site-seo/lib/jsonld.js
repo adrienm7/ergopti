@@ -390,9 +390,8 @@ function visit(node, where, problems, topLevel) {
 	}
 	if (!node || typeof node !== 'object') return;
 	const type = node['@type'];
-	const isReference = Object.keys(node).length === 1 && typeof node['@id'] === 'string';
 	if (topLevel && !type) problems.push(`${where}: node has no @type`);
-	if (!isReference && typeof type === 'string' && REQUIRED[type]) {
+	if (typeof type === 'string' && REQUIRED[type]) {
 		for (const property of REQUIRED[type]) {
 			const value = node[property];
 			if (

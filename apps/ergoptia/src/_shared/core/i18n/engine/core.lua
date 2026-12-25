@@ -313,14 +313,12 @@ function M.catalogue()
 	if not _state then return {} end
 	ensure_fallbacks()
 	local merged = {}
-	-- A file that failed to load is nil: false keeps ipairs going past it.
-	local layers = { _state.strings_fr or false, _state.strings_en or false, _state.strings or false }
-	for _, layer in ipairs(layers) do
-		if type(layer) == "table" then
-			for key, value in pairs(layer) do
-				if type(value) == "string" and (value ~= "" or merged[key] == nil) then
-					merged[key] = value
-				end
+	-- A locale file that failed to load leaves an empty layer, never a hole that
+	-- would end the walk before the layers above it.
+	for _, layer in ipairs({ _state.strings_fr or {}, _state.strings_en or {}, _state.strings or {} }) do
+		for key, value in pairs(layer) do
+			if type(value) == "string" and (value ~= "" or merged[key] == nil) then
+				merged[key] = value
 			end
 		end
 	end

@@ -20,7 +20,7 @@
  *    no file spells it, and that declaration is itself checked.
  * 3. A reason is two texts: `technical` in platform_parity.toml is for the
  *    developer (the OS API, the session, the permission), and the locale key is
- *    what the menu shows, which must exist in all 21 locales.
+ *    what the menu shows, which must exist in every locale.
  * 4. An owner found by its spelling is source evidence, not proof that the
  *    feature works on that OS; native receiving stays a separate question.
  * ============================================================================
@@ -33,6 +33,7 @@ const path = require('path');
 const { codeLines } = require('./feature-platform-reads.cjs');
 const { driverProductionFiles } = require('./driver-source-owner.cjs');
 const { gitPaths } = require('./git-paths.cjs');
+const { LOCALE_COUNT } = require('./locale-set.cjs');
 const { expand } = require('./repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -357,13 +358,15 @@ function buildTable({ catalogues, sources, parity }) {
 				continue;
 			}
 			const found = findOwner(sources[os], tokens, entry.kind);
-			const declared = found ? null : declaredOwner(parity, os, entry);
+			const owner = found
+				? { file: found.file, files: found.files, rule: 'spelled' }
+				: { files: 1, ...declaredOwner(parity, os, entry) };
 			cells[os] = {
 				status: entry.degraded[os] ? 'degraded' : 'supported',
 				reason_key: entry.degraded[os] || null,
-				owner: found ? found.file : declared ? declared.file : null,
-				owner_files: found ? found.files : declared ? 1 : 0,
-				owner_rule: found ? 'spelled' : declared ? declared.rule : null
+				owner: owner.file ?? null,
+				owner_files: owner.file ? owner.files : 0,
+				owner_rule: owner.rule ?? null
 			};
 		}
 		return { ...entry, cells };
@@ -422,7 +425,8 @@ function validateTable(table, { parity, locales, readSource }) {
 	const usedReasons = new Set();
 	const usedRules = new Set();
 	const localeNames = Object.keys(locales);
-	if (localeNames.length !== 21) errors.push(`expected 21 locales, found ${localeNames.length}`);
+	if (localeNames.length !== LOCALE_COUNT)
+		errors.push(`expected ${LOCALE_COUNT} locales, found ${localeNames.length}`);
 	for (const [key, entry] of Object.entries(reasons)) {
 		if (!Object.hasOwn(REASON_KINDS, entry.kind))
 			errors.push(`platform_parity.toml reason ${key} has unknown kind ${entry.kind}`);
@@ -465,9 +469,9 @@ function validateTable(table, { parity, locales, readSource }) {
 					`platform_parity.toml unowned ${os} ${row.path} is stale: ` +
 						(cell.owner ? `${cell.owner} owns it now` : 'the cell is unavailable')
 				);
-			if (ledger && !/^PPT-\d{2}$/.test(ledger.finding || ''))
+			if (ledger && !/^PPT-\d{2}$/.test(ledger.finding))
 				errors.push(`platform_parity.toml unowned ${os} ${row.path} names no PPT-nn finding`);
-			if (cell.owner_rule) usedRules.add(cell.owner_rule);
+			usedRules.add(cell.owner_rule);
 		}
 		// A menu row bound to a feature shows on an OS only where the feature is, or greyed with its reason.
 		if (row.kind === 'menu' && row.feature_path && featurePaths.has(row.feature_path)) {

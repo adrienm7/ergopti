@@ -12,11 +12,6 @@
 					"path": "tools/test/macos_managed_ollama_catalogue_test.py",
 					"count": 2,
 					"reason": "test fixture, never shipped: the first 32 bytes of a Mach-O header (no code) that the managed Ollama catalogue reader must recognise"
-				},
-				{
-					"path": "tools/test/test-windows-updater-original-source.cjs",
-					"count": 1,
-					"reason": "test fixture, never shipped: an inert zero-filled PE header (no code section) the updater source check must recognise inside a synthetic SDK archive"
 				}
 			]
 		},

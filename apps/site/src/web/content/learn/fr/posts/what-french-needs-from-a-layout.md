@@ -2,7 +2,7 @@
 type: post
 slug: what-french-needs-from-a-layout
 locale: fr
-translates: 'a4be9cb4abdb'
+translates: 'f803740e85e7'
 title: Les besoins du français que les dispositions anglaises ignorent
 summary: 'Le français n’est pas de l’anglais avec quelques accents. Il lui faut é, è, à, ç et œ, des guillemets, une espace insécable avant ; : ? et !, et beaucoup d’apostrophes. Les outils pensés pour l’anglais écartent souvent ces caractères et cachent ainsi leur coût. Voici comment les dispositions françaises y répondent.'
 description: Les caractères et habitudes de frappe propres au français, la réponse des dispositions françaises, et pourquoi les analyseurs anglais les manquent.
@@ -112,7 +112,7 @@ aussi que ; : ! et ? sont sur Maj, si bien que l’on reste sur le même niveau
 La couche Maj d’Ergopti va un peu plus loin : elle tape ; : ? et ! déjà précédés d’une espace
 insécable. D’après la source de la disposition, c’est la fine devant ; ? et ! seulement. AltGr
 donne au contraire le signe seul, pour le code et l’anglais
-([source de la page de présentation d’Ergopti](https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/presentation/espace_insecable_automatique.svelte)).
+([source de la page de présentation d’Ergopti](https://github.com/adrienm7/ergopti/blob/30acefd8fc2f3f7e715001fbbc42da284f3fa21c/apps/site/src/web/routes/ergopti/presentation/espace_insecable_automatique.svelte)).
 L’AZERTY de l’AFNOR a laissé les 26 lettres à leur place et réparti les caractères spéciaux
 avec un optimiseur, une histoire racontée dans
 [L’AZERTY de la norme AFNOR 2019](post:the-afnor-2019-azerty-standard).

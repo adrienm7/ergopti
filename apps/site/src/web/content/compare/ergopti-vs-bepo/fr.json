@@ -1,0 +1,153 @@
+{
+	"title": "{@layout} ou bépo : quelle disposition française choisir ?",
+	"description": "Le bépo est une norme française, fournie avec Windows 11 et Linux. {@layout} a de meilleures notes, surtout en anglais. Accents, chiffres, communauté.",
+	"heading": "{@layout} ou bépo : laquelle choisir ?",
+	"lead": "Le bépo est une norme officielle, déjà dans Windows 11 et Linux. {@layout} demande moins d’efforts aux doigts, surtout en anglais.",
+	"choose": {
+		"title": "La reconnaissance ou le confort.",
+		"lead": "Le bépo a une institution derrière lui, {@layout} de meilleures mesures.",
+		"items": {
+			"ergopti": [
+				"Pour l’anglais : {average.ergopti.en} de moyenne, contre {average.bepo.en} pour le bépo.",
+				"Pour moins de paires sur un même doigt en français : {fr.sfb.ergopti}, contre {fr.sfb.bepo}.",
+				"Pour des chiffres sans Maj, et copier et coller sous la main gauche."
+			],
+			"bepo": [
+				"Pour une disposition qui durera : une norme, une association et une vingtaine d’années d’existence.",
+				"Pour un Windows récent ou pour Linux, sans rien installer.",
+				"Pour les caractères rares : nous en comptons {fr.distinct_chars.bepo}, contre {fr.distinct_chars.ergopti}.",
+				"Pour ç et « » sans AltGr."
+			]
+		}
+	},
+	"facts": {
+		"standard": {
+			"ergopti": "Non",
+			"bepo": "NF Z71-300, en {quoted.norm_year}"
+		},
+		"windows": {
+			"ergopti": "Non",
+			"bepo": "Oui, Windows 11 récent"
+		},
+		"linux": {
+			"ergopti": "Non",
+			"bepo": "Oui"
+		},
+		"open_source": {
+			"ergopti": "Oui, {license.ergopti}",
+			"bepo": "Oui, {license.bepo}"
+		},
+		"digits": {
+			"ergopti": "Oui",
+			"bepo": "Non"
+		},
+		"characters": {
+			"ergopti": "{fr.distinct_chars.ergopti}",
+			"bepo": "{fr.distinct_chars.bepo}"
+		},
+		"community": {
+			"ergopti": "Quelques dizaines d’utilisateurs",
+			"bepo": "{quoted.bepo_members} membres sur un Discord partagé"
+		}
+	},
+	"uses": {
+		"title": "Point par point.",
+		"lead": "L’aîné face à l’une de ses descendantes.",
+		"items": {
+			"systems": {
+				"verdict": "Le bépo, et pour longtemps",
+				"text": "L’AFNOR a fait du bépo une norme française en {quoted.norm_year}, et Microsoft l’a ensuite ajouté à Windows 11. Aucune autre disposition ergonomique du français n’a cela, ni {@layout} ni Optimot. Aucune ne l’aura sans doute jamais : la démarche a pris plus de quatre ans. Sous Linux, la variante « bepo_afnor » est celle que nous mesurons ; celle nommée « bepo » est plus ancienne."
+			},
+			"french": {
+				"verdict": "{@layout}",
+				"text": "Elle gagne sur les {ahead.ergopti.fr} textes français, avec {average.ergopti.fr} de moyenne contre {average.bepo.fr}. Le bépo l’emporte sur deux mesures : sa rangée de repos reçoit {fr.home_row.bepo} des touches, contre {fr.home_row.ergopti}, et les grands écarts entre rangées y sont plus rares."
+			},
+			"english": {
+				"verdict": "{@layout}, de loin",
+				"text": "Le bépo a été dessiné pour le français seul. En anglais, ses auriculaires se chargent de {en.pinky_load.bepo} des frappes, contre {en.pinky_load.ergopti}, en grande partie parce que le W est tout à droite. Avec {@layout}, un même doigt tape deux lettres de suite {fewer.en.sfb.ergopti} moins souvent."
+			},
+			"accents": {
+				"verdict": "Égalité pour les accents courants",
+				"text": "é, è, ê et à ont chacun leur touche sur les deux. Le bépo y ajoute ç et les guillemets français ; {@layout} les place avec AltGr. Les majuscules suivent avec Maj des deux côtés, ce que l’AZERTY ne sait pas faire."
+			},
+			"shortcuts": {
+				"verdict": "{@layout}, pour la main gauche",
+				"text": "C, V et Z sont à droite dans les deux cas. {@layout} répète copier, coller, couper et annuler sur ses touches accentuées, à gauche. Le bépo n’a pas d’équivalent."
+			},
+			"community": {
+				"verdict": "Le bépo",
+				"text": "Il a une association, un wiki et des leçons dans la plupart des logiciels de dactylographie. Dans un sondage de LinuxFr, {quoted.poll_bepo} votants sur {quoted.poll_votes} l’utilisaient. Les utilisateurs d’{@layout} se comptent en dizaines."
+			}
+		}
+	},
+	"sides": {
+		"title": "Ce qui plaide pour chacune.",
+		"lead": "Pour le français, sauf mention de l’anglais.",
+		"items": {
+			"ergopti": {
+				"strong": [
+					"Presque deux fois moins de paires sur un même doigt : {fr.sfb.ergopti} contre {fr.sfb.bepo}.",
+					"Moins de changements de sens dans une même main : {fr.redirect.ergopti}, contre {fr.redirect.bepo}.",
+					"Des auriculaires moins chargés en anglais : {en.pinky_load.ergopti} des touches, contre {en.pinky_load.bepo}."
+				],
+				"weak": [
+					"Ni norme, ni présence d’origine dans un système.",
+					"Plus de paires pour l’auriculaire et l’annulaire : {fr.pinky_ring.ergopti}, contre {fr.pinky_ring.bepo}.",
+					"Très peu d’utilisateurs à qui demander de l’aide."
+				]
+			},
+			"bepo": {
+				"strong": [
+					"La seule disposition ergonomique qui soit une norme française.",
+					"Fournie avec Windows 11 et Linux.",
+					"Beaucoup de caractères, pour toutes les langues d’Europe."
+				],
+				"weak": [
+					"Les chiffres demandent Maj, comme en AZERTY.",
+					"Les touches tout à droite travaillent beaucoup, et les petits claviers ne les ont pas.",
+					"L’index gauche fait une grande part du travail : {finger.fr.li.bepo} des touches, contre {finger.fr.li.ergopti}."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Devant sur tous les textes.",
+		"lead": "L’écart est modeste en français et large en anglais. Le QWERTY est à {reference.fr} partout."
+	},
+	"boards": {
+		"title": "La même idée à gauche, redessinée.",
+		"lead": "Seules {kept.each_other} lettres ont gardé leur touche.",
+		"note": "Les deux gardent les voyelles à gauche et les consonnes fréquentes à droite. {@layout} en change l’ordre, et allège l’extrême droite, où le bépo place M, Z, W et Ç."
+	},
+	"story": {
+		"title": "D’un wiki à une norme.",
+		"text": [
+			"Le bépo naît en {quoted.bepo_start} sur une liste de diffusion et un wiki, dans les pas de Dvorak. Des bénévoles comptent les lettres, comparent les touches deux à deux, votent, puis figent la disposition en {quoted.bepo_frozen}. L’AFNOR l’accueille ensuite dans sa norme de clavier, à côté d’un AZERTY amélioré.",
+			"L’auteur d’{@layout} tapait en bépo avant de dessiner une autre disposition. Il en reste beaucoup : les voyelles sous la main gauche, les accents directs, et l’idée qu’une disposition se juge en comptant."
+		]
+	},
+	"questions": {
+		"title": "Les questions des bépoètes.",
+		"items": [
+			{
+				"question": "Faut-il quitter le bépo pour {@layout} ?",
+				"answer": "Pour le français seul, le gain est réel mais modeste, et seules {kept.each_other} lettres sur {kept.letters} gardent leur touche. Beaucoup d’anglais ou des auriculaires fatigués sont de meilleures raisons."
+			},
+			{
+				"question": "{@layout} sera-t-elle un jour dans Windows ?",
+				"answer": "Sans doute pas. Le bépo y est entré grâce à une norme nationale, un long chemin pour une disposition qui a peu d’utilisateurs. {@app} la tape sans rien installer dans le système."
+			},
+			{
+				"question": "Laquelle prendre pour un clavier compact ?",
+				"answer": "Aucune des deux : elles utilisent plus de dix touches par rangée. Ergo‑L a été dessinée pour cela."
+			},
+			{
+				"question": "Quelle version du bépo est mesurée ici ?",
+				"answer": "La version {version.bepo}, celle de la norme."
+			}
+		]
+	},
+	"sources": {
+		"title": "Sources et dates."
+	}
+}

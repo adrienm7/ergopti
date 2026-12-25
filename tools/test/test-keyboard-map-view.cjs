@@ -138,3 +138,26 @@ assert.ok(routed > 10000, `${routed} links routed`);
 assert.equal(routes.route(getGeometry('iso'), ['CapsLock', 'Nowhere'], 0), null);
 
 console.log(`keyboard map view: ok (${routed} links cross no label)`);
+
+// What a keycap reads, in a browser set to Turkish: the layout decides, never the browser.
+const words = vm.runInNewContext(
+	`String.prototype.toLocaleUpperCase = function () { return this.replaceAll('i', 'İ').toUpperCase(); };
+	${read('keyboard_map', 'model.js')};${read('keyboard_map', 'words.js')};KeyboardMapWords`
+);
+const caps = (levels) => {
+	const say = words.speaker({ levels, os: 'windows', layers: {} }, () => []);
+	return Object.keys(levels.base).map((code) => say.cap(code));
+};
+const FRENCH = { KeyI: 'i', Digit2: 'é', Comma: ',', BracketLeft: { dead: '^' } };
+assert.deepEqual(caps({ base: FRENCH }), ['I', 'É', ',', '^'], 'only the first level is known');
+assert.deepEqual(caps({ base: FRENCH, shift: { KeyI: 'I', Digit2: '2', Comma: '?' } }), [
+	'I',
+	'É',
+	',',
+	'^'
+]);
+const TURKISH = { KeyI: 'ı', Quote: 'i' };
+assert.deepEqual(caps({ base: TURKISH }), ['I', 'İ'], 'two keys of I, so one is dotted');
+assert.deepEqual(caps({ base: TURKISH, shift: { KeyI: 'I', Quote: 'İ' } }), ['I', 'İ']);
+assert.deepEqual(caps({ base: { KeyI: 'I', Quote: 'i' } }), ['I', 'İ'], 'as Windows names VK_I');
+assert.deepEqual(caps({ base: { Minus: 'ß' }, shift: { Minus: '?' } }), ['ß']);

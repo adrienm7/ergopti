@@ -17,27 +17,28 @@ files.forEach((file) => {
 	);
 	if (!start2Match) return;
 	const start2Index = start2Match.index;
-	const start2Block = start2Match[0];
-	const after2Slice = content.slice(start2Index + start2Block.length);
+	const start2End = start2Index + start2Match[0].length;
 
-	// 2. Capture everything up to and including #InputLevel and any empty lines after it
-	const after2Match = after2Slice.match(/^([\s\S]*?\n#InputLevel[^\n]*\n(?:\s*\n)*)/m);
-	const extra2 = after2Match ? after2Match[0] : '';
-
-	// 3. Match the "3/ LAYOUT MODIFICATION" block delimiters
+	// 2. Match the "3/ LAYOUT MODIFICATION" block delimiters
 	const start3Match = content.match(
 		/(?:^; ={5,}\s*\n){2,}; ={3,} 3\/ LAYOUT MODIFICATION ={3,}\s*\n(?:^; ={5,}\s*\n){2,}/m
 	);
 	if (!start3Match) return;
 	const start3Index = start3Match.index;
-	const endBlock = start3Match[0];
 
-	// 4. Everything before 2/ and after 3/ remains unchanged
-	const before = content.slice(0, start2Index);
-	const after = content.slice(start3Index + endBlock.length);
+	// 3. With nothing between the two sections, the 2/ block takes in the 3/
+	// banner's first lines: stop it where 3/ starts, so no line is written twice.
+	const headerEnd = Math.min(start2End, start3Index);
 
-	// 5. Combine everything: before + 2/ block + preserved comments/#InputLevel + 3/ block + after
-	const newContent = before + start2Block + extra2 + endBlock + after;
+	// 4. Capture everything in section 2 up to and including #InputLevel and any
+	// empty lines after it
+	const after2Match = content
+		.slice(headerEnd, start3Index)
+		.match(/^([\s\S]*?\n#InputLevel[^\n]*\n(?:\s*\n)*)/m);
+	const extra2 = after2Match ? after2Match[0] : '';
+
+	// 5. Up to the 2/ block + preserved comments/#InputLevel + 3/ block onwards
+	const newContent = content.slice(0, headerEnd) + extra2 + content.slice(start3Index);
 
 	fs.writeFileSync(filePath, newContent, 'utf8');
 	console.log(`✅ ${file} cleaned`);

@@ -147,7 +147,7 @@
 # tools/test/test-config-migrations.cjs.
 
 [registry]
-current_version = 31
+current_version = 32
 unstamped_version = 2
 oldest_version = 20
 
@@ -544,4 +544,14 @@ ops = [
 	{ op = "set_if_absent_when", section = "mod_combos.config.right_option_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "hold", absent = true }] },
 	{ op = "set_if_absent_when", section = "mod_combos.config.right_option_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = false }, { section = "mod_combos.config.right_option_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "hold", absent = true }] },
 	{ op = "set_if_absent_when", section = "mod_combos.config.right_option_then_caps_lock", key = "tap", value = "caps_word", when = [{ section = "tap_holds", key = "enabled", value = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_option", key = "tap_action", absent = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_option", key = "hold_modifier", absent = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_option", key = "hold_layer", absent = true }, { file = "tap_hold.toml", section = "tap_hold.keys.right_option", key = "hold_action", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "combo", absent = true }, { section = "mod_combos.config.right_option_then_caps_lock", key = "hold", absent = true }] },
+]
+
+[steps.v31_to_v32]
+from = 31
+to = 32
+drivers = ["ahk", "hs", "linux"]
+reason = "The metrics vault is always on (maintainer decision of 2026-12-24): whoever has statistics on has them sealed, so the option that turned encryption on or off is gone. Whoever had it on keeps the promise it made as never_clear: while the vault cannot open, their texts are sealed under the former key instead of being written in clear."
+ops = [
+	{ op = "set_if_absent_when", section = "metrics", key = "never_clear", value = true, when = [{ section = "metrics", key = "encrypt", value = true }] },
+	{ op = "delete", section = "metrics", key = "encrypt" },
 ]

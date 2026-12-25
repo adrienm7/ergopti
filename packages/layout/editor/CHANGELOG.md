@@ -2,7 +2,6 @@
 
 # @ergopti/editor
 
-## Unreleased
+## 0.1.0
 
-- Created from the Lab's layout_editor, layout_composer and layer_editor
-  folders of the app tree.
+- First version: the editing model, its history and typist, and the exports to macOS and Windows, with type declarations.

@@ -243,10 +243,17 @@ if ! $SETUP_PERMS_ONLY; then
 	fi
 fi
 
-# The public launcher is outside the payload tree. Do not truncate a foreign
-# command or follow a link when installing over an existing prefix.
+# An installation of 1.2.x or earlier takes the application's name first, so
+# everything below reads and writes one set of names.
 if ! $SETUP_PERMS_ONLY; then
-	public_launcher="${BIN_DIR}/ergopti-hotstrings"
+	"$BASH" "${SRC_DRIVER}/install/startup/public_names.sh" rename "$PREFIX" "$CONFIG_ROOT" || exit 1
+fi
+
+# The public launchers are outside the payload tree: the command, and its name
+# up to 1.2.x. Do not truncate a foreign command or follow a link when
+# installing over an existing prefix.
+for public_launcher in "${BIN_DIR}/ergoptia" "${BIN_DIR}/ergopti-hotstrings"; do
+	if $SETUP_PERMS_ONLY; then break; fi
 	if [ -L "$public_launcher" ] || { [ -e "$public_launcher" ] && [ ! -f "$public_launcher" ]; }; then
 		printf '[install] code=invalid-launcher path=%q\n' "$public_launcher" >&2
 		exit 1
@@ -264,20 +271,20 @@ if ! $SETUP_PERMS_ONLY; then
 			exit 1
 		fi
 	fi
-fi
+done
 
 # Startup paths may already belong to another application or installation.
 # Check them before copying the payload: truncating a link or a foreign unit
 # would destroy user data and make the subsequent ownership receipt misleading.
 if $INSTALL_SERVICE && ! $SETUP_PERMS_ONLY; then
-	source "${SRC_DRIVER}/install/desktop_entry.sh"
-	startup_wrapper="${BIN_DIR}/ergopti-hotstrings"
+	source "${SRC_DRIVER}/install/startup/desktop_entry.sh"
+	startup_wrapper="${BIN_DIR}/ergoptia"
 	# Validate both formats before installing files or requesting permissions.
 	# A newline, carriage return or tab cannot be represented by either owner.
 	startup_unit_exec="$(ergopti_systemd_exec "$startup_wrapper")" || exit 1
 	startup_desktop_exec="$(ergopti_desktop_exec "$startup_wrapper")" || exit 1
-	for startup_path in "${SYSTEMD_DIR}/ergopti-hotstrings.service" \
-		"${CONFIG_ROOT}/autostart/ergopti-hotstrings.desktop"; do
+	for startup_path in "${SYSTEMD_DIR}/ergoptia.service" \
+		"${CONFIG_ROOT}/autostart/ergoptia-standalone.desktop"; do
 		if [ -L "$startup_path" ] || { [ -e "$startup_path" ] && [ ! -f "$startup_path" ]; }; then
 			printf '[install] code=invalid-startup path=%q\n' "$startup_path" >&2
 			exit 1
@@ -485,7 +492,8 @@ source "${SRC_DRIVER}/install/native_source_build.sh"
 # A failed/malformed observation never grants repair or falls through to an
 # arbitrary package. Installing a provider still requires the native re-probe.
 _available_apt_runtime_package() {
-	local package_name metadata label value rest candidate count
+	# In Turkish, [a-z] leaves the letter i out of a version.
+	local package_name metadata label value rest candidate count LC_ALL=C
 	# apt-cache ships beside apt-get; without it nothing is observed or granted.
 	command -v apt-cache >/dev/null 2>&1 || return 1
 	for package_name in "$@"; do
@@ -1128,7 +1136,7 @@ SRC_XKB_HELPERS="$(xkb_helpers_source "${SRC_DRIVER}" "${DRIVERS_ROOT}")"
 # The menu compares the old desktop digest before renewing ownership.
 PRESERVED_STARTUP_RECEIPTS=()
 preserve_desktop_choice=false
-prior_desktop="${CONFIG_ROOT}/autostart/ergopti-hotstrings.desktop"
+prior_desktop="${CONFIG_ROOT}/autostart/ergoptia-standalone.desktop"
 if $INSTALL_SERVICE && [ -f "$prior_desktop" ]; then
 	preserve_desktop_choice=true
 	# Only an unchanged installer-owned fallback may be migrated automatically.
@@ -1141,7 +1149,7 @@ if $INSTALL_SERVICE && [ -f "$prior_desktop" ]; then
 			prior_desktop_hash="${prior_desktop_hash%% *}"
 			prior_desktop_rows=0 prior_desktop_match=false
 			while IFS=$'\t' read -r prior_digest prior_relative || [ -n "$prior_digest$prior_relative" ]; do
-				[ "$prior_relative" = @autostart ] || continue
+				[ "$prior_relative" = @login ] || continue
 				prior_desktop_rows=$((prior_desktop_rows + 1))
 				[ "$prior_digest" != "$prior_desktop_hash" ] || prior_desktop_match=true
 			done < "$prior_manifest"
@@ -1158,8 +1166,8 @@ if ! $INSTALL_SERVICE || "$preserve_desktop_choice"; then
 		declare -A preserved_startup_seen=()
 		while IFS=$'\t' read -r prior_digest prior_relative || [ -n "$prior_digest$prior_relative" ]; do
 			case "$prior_relative" in
-				@unit|@autostart)
-					if [ "$prior_relative" = @unit ] && $INSTALL_SERVICE; then continue; fi
+				@unit|@service|@login)
+					if [ "$prior_relative" = @service ] && $INSTALL_SERVICE; then continue; fi
 					[[ "$prior_digest" =~ ^[0-9a-f]{64}$ ]] || exit 1
 					[ -z "${preserved_startup_seen[$prior_relative]:-}" ] || exit 1
 					preserved_startup_seen["$prior_relative"]=1
@@ -1464,8 +1472,8 @@ if ! luajit "${LIB_DIR}/linux/install/compile_bytecode.lua" "${LIB_DIR}" >/dev/n
 	ergopti_msg_with "  ⚠  " install.bytecode_skipped
 fi
 
-# Create the wrapper script in ~/.local/bin/ that points to the installed libs.
-LAUNCHER_TMP="$(mktemp "${BIN_DIR}/.ergopti-launcher.XXXXXX")"
+# Create the wrapper scripts in ~/.local/bin/ that point to the installed libs:
+# the command, then its name up to 1.2.x, an alias that starts the same thing.
 write_public_launcher() {
 	cat << WRAPPER
 #!/usr/bin/env bash
@@ -1476,22 +1484,25 @@ exec bash "\${INSTALL_ROOT}/bin/ergopti-hotstrings" "\$@"
 WRAPPER
 }
 # Keep an existing launcher usable until all replacement bytes and mode exist.
-printf -v LAUNCHER_MODE '%03o' "$((0777 & ~ 8#$(umask)))"
-if [ -f "${BIN_DIR}/ergopti-hotstrings" ]; then
-	if ! existing_mode="$(stat -c '%a' -- "${BIN_DIR}/ergopti-hotstrings")" \
-		|| [[ ! "$existing_mode" =~ ^[0-7]{1,4}$ ]]; then
+for public_command in ergoptia ergopti-hotstrings; do
+	LAUNCHER_TMP="$(mktemp "${BIN_DIR}/.ergopti-launcher.XXXXXX")"
+	printf -v LAUNCHER_MODE '%03o' "$((0777 & ~ 8#$(umask)))"
+	if [ -f "${BIN_DIR}/${public_command}" ]; then
+		if ! existing_mode="$(stat -c '%a' -- "${BIN_DIR}/${public_command}")" \
+			|| [[ ! "$existing_mode" =~ ^[0-7]{1,4}$ ]]; then
+			rm -f -- "$LAUNCHER_TMP"
+			exit 1
+		fi
+		printf -v LAUNCHER_MODE '%03o' "$((8#$existing_mode | (0111 & ~ 8#$(umask))))"
+	fi
+	if ! write_public_launcher > "$LAUNCHER_TMP" \
+		|| ! chmod "$LAUNCHER_MODE" "$LAUNCHER_TMP" \
+		|| ! mv -f -- "$LAUNCHER_TMP" "${BIN_DIR}/${public_command}"; then
 		rm -f -- "$LAUNCHER_TMP"
 		exit 1
 	fi
-	printf -v LAUNCHER_MODE '%03o' "$((8#$existing_mode | (0111 & ~ 8#$(umask))))"
-fi
-if ! write_public_launcher > "$LAUNCHER_TMP" \
-	|| ! chmod "$LAUNCHER_MODE" "$LAUNCHER_TMP" \
-	|| ! mv -f -- "$LAUNCHER_TMP" "${BIN_DIR}/ergopti-hotstrings"; then
-	rm -f -- "$LAUNCHER_TMP"
-	exit 1
-fi
-ergopti_msg_with "  ✔  " install.launcher_installed "${BIN_DIR}/ergopti-hotstrings"
+done
+ergopti_msg_with "  ✔  " install.launcher_installed "${BIN_DIR}/ergoptia"
 
 
 # The permissions the daemon cannot start without. Run as part of a normal
@@ -1510,7 +1521,7 @@ if $INSTALL_SERVICE; then
 	echo ""
 	_section install.section_services
 	AUTOSTART_DIR="${CONFIG_ROOT}/autostart"
-	AUTOSTART_FILE="${AUTOSTART_DIR}/ergopti-hotstrings.desktop"
+	AUTOSTART_FILE="${AUTOSTART_DIR}/ergoptia-standalone.desktop"
 	STARTUP_OWNER="xdg"
 
 	install -d "${SYSTEMD_DIR}"
@@ -1523,12 +1534,12 @@ if $INSTALL_SERVICE; then
 	#
 	# Only the ExecStart differs between install roots, so that one line is
 	# rewritten and everything else is taken verbatim.
-	source "${SRC_DRIVER}/install/desktop_entry.sh"
-	SERVICE_EXEC="$(ergopti_systemd_exec "${BIN_DIR}/ergopti-hotstrings")"
+	source "${SRC_DRIVER}/install/startup/desktop_entry.sh"
+	SERVICE_EXEC="$(ergopti_systemd_exec "${BIN_DIR}/ergoptia")"
 	SERVICE_TMP="$(mktemp "${SYSTEMD_DIR}/.ergopti-service.XXXXXX")"
 	printf -v SERVICE_MODE '%03o' "$((0666 & ~ 8#$(umask)))"
-	if [ -f "${SYSTEMD_DIR}/ergopti-hotstrings.service" ]; then
-		if ! SERVICE_MODE="$(stat -c '%a' -- "${SYSTEMD_DIR}/ergopti-hotstrings.service")" \
+	if [ -f "${SYSTEMD_DIR}/ergoptia.service" ]; then
+		if ! SERVICE_MODE="$(stat -c '%a' -- "${SYSTEMD_DIR}/ergoptia.service")" \
 			|| [[ ! "$SERVICE_MODE" =~ ^[0-7]{1,4}$ ]]; then
 			rm -f -- "$SERVICE_TMP"
 			exit 1
@@ -1540,13 +1551,13 @@ if $INSTALL_SERVICE; then
 				ExecStart=*) printf '%s\n' "$SERVICE_EXEC" || return 1 ;;
 				*) printf '%s\n' "$service_line" || return 1 ;;
 			esac
-		done < "${SRC_DRIVER}/ergopti-hotstrings.service"
+		done < "${SRC_DRIVER}/ergoptia.service"
 	}
 	# Publish only complete service bytes. Truncating the live unit in place
 	# would leave an existing installation unable to start after an interruption.
 	if ! write_service_unit > "$SERVICE_TMP" \
 		|| ! chmod "$SERVICE_MODE" "$SERVICE_TMP" \
-		|| ! mv -f -- "$SERVICE_TMP" "${SYSTEMD_DIR}/ergopti-hotstrings.service"; then
+		|| ! mv -f -- "$SERVICE_TMP" "${SYSTEMD_DIR}/ergoptia.service"; then
 		rm -f -- "$SERVICE_TMP"
 		exit 1
 	fi
@@ -1586,10 +1597,12 @@ if $INSTALL_SERVICE; then
 		rm -f -- "${AUTOSTART_FILE}"
 		systemctl --user daemon-reload
 
-		systemctl --user enable  ergopti-hotstrings.service
-		systemctl --user restart ergopti-hotstrings.service
+		# The unit an earlier version ran in ends here: its successor takes over.
+		"$BASH" "${LIB_DIR}/linux/install/startup/public_names.sh" retire "$CONFIG_ROOT" "$(command -v systemctl)"
+		systemctl --user enable  ergoptia.service
+		systemctl --user restart ergoptia.service
 		STARTUP_OWNER="systemd"
-		ergopti_msg_with "  ✔  " install.service_started
+		ergopti_msg_with "  ✔  " install.service_started ergoptia
 
 	elif command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
 		# A user bus whose session never starts graphical-session.target: i3,
@@ -1598,13 +1611,13 @@ if $INSTALL_SERVICE; then
 		# the daemon at the next login. XDG owns startup there; a unit enabled by
 		# an earlier install is disabled so a later GNOME or Plasma login, which
 		# runs both, does not start two daemons competing for the grab.
-		if systemctl --user is-enabled --quiet ergopti-hotstrings.service; then
-			systemctl --user disable ergopti-hotstrings.service
+		if systemctl --user is-enabled --quiet ergoptia.service; then
+			systemctl --user disable ergoptia.service
 		fi
-		ergopti_msg_with "  ⚠  " install.session_without_graphical_target "${BIN_DIR}/ergopti-hotstrings"
+		ergopti_msg_with "  ⚠  " install.session_without_graphical_target "${BIN_DIR}/ergoptia"
 	elif command -v systemctl >/dev/null 2>&1; then
 		ergopti_msg_with "  ⚠  " install.systemd_without_bus
-		if systemctl --user is-enabled ergopti-hotstrings.service >/dev/null 2>&1; then
+		if systemctl --user is-enabled ergoptia.service >/dev/null 2>&1; then
 			# Preserve an already-enabled owner and retire an older fallback.
 			rm -f -- "${AUTOSTART_FILE}"
 			STARTUP_OWNER="systemd"
@@ -1626,7 +1639,7 @@ if $INSTALL_SERVICE; then
 Type=Application
 Name=Ergoptia
 Comment=Expansion de texte et métriques clavier
-$(ergopti_desktop_exec "${BIN_DIR}/ergopti-hotstrings")
+$(ergopti_desktop_exec "${BIN_DIR}/ergoptia")
 Terminal=false
 X-GNOME-Autostart-enabled=true
 AUTOSTART
@@ -1665,20 +1678,25 @@ bash "${LIB_DIR}/linux/install/compositor_focus.sh" install "${LIB_DIR}/linux" |
 # =======================================
 # =======================================
 
-for kind in wrapper unit autostart; do
+for kind in wrapper command unit service login; do
 	case "$kind" in
-		wrapper) owned="${BIN_DIR}/ergopti-hotstrings" ;;
+		# Still there when this install restarted nothing: a daemon may run in it.
 		unit) owned="${SYSTEMD_DIR}/ergopti-hotstrings.service" ;;
-		autostart) owned="${CONFIG_ROOT}/autostart/ergopti-hotstrings.desktop" ;;
+		wrapper) owned="${BIN_DIR}/ergopti-hotstrings" ;;
+		command) owned="${BIN_DIR}/ergoptia" ;;
+		service) owned="${SYSTEMD_DIR}/ergoptia.service" ;;
+		login) owned="${CONFIG_ROOT}/autostart/ergoptia-standalone.desktop" ;;
 	esac
-	if [ "$kind" != wrapper ] && ! $INSTALL_SERVICE; then continue; fi
+	if [[ "$kind" = service || "$kind" = login ]] && ! $INSTALL_SERVICE; then continue; fi
 	# The startup helper alone decides whether a preexisting choice was owned;
 	# do not adopt an unrecorded user file at the end of reinstallation.
-	if [ "$kind" = autostart ] && [ "${STARTUP_OWNER:-}" = user-choice ]; then continue; fi
+	if [ "$kind" = login ] && [ "${STARTUP_OWNER:-}" = user-choice ]; then continue; fi
 	if [ -f "$owned" ]; then
 		# The startup-choice helper may already have recorded the new desktop.
 		if grep -q $'\t@'"$kind"'$' "${LIB_DIR}/.ergopti-owned-files"; then continue; fi
 		digest="$(sha256sum < "$owned")"
+		# A former unit the user edited stays the user's.
+		if [ "$kind" = unit ] && [[ " ${PRIOR_RECEIPT_ROWS[*]} " != *" ${digest%% *}"$'\t'"@unit "* ]]; then continue; fi
 		printf '%s\t@%s\n' "${digest%% *}" "$kind" >> "${LIB_DIR}/.ergopti-owned-files"
 	fi
 done
@@ -1686,7 +1704,7 @@ done
 echo ""
 _section install.section_done
 echo ""
-ergopti_msg_with "  " install.summary_launcher "${BIN_DIR}/ergopti-hotstrings"
+ergopti_msg_with "  " install.summary_launcher "${BIN_DIR}/ergoptia"
 ergopti_msg_with "  " install.summary_config "${CONFIG_DIR}/"
 echo ""
 
@@ -1700,8 +1718,8 @@ fi
 
 if $INSTALL_SERVICE; then
 	ergopti_msg install.daemon_running
-	echo "  systemctl --user status ergopti-hotstrings"
+	echo "  systemctl --user status ergoptia"
 else
 	ergopti_msg install.daemon_manual
-	echo "  ergopti-hotstrings"
+	echo "  ergoptia"
 fi

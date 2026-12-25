@@ -39,7 +39,7 @@
 
 const { fillCatalogue } = require('../lib/products.cjs');
 const { SCRIPTS, comparerMarkup } = require('./lib/comparer-page-files.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -242,7 +242,7 @@ for (const file of locales) {
 	check(format(1234.5, 1) === '1,234.5', 'format: a later language of the strings is followed');
 }
 
-// The site sizes its frame from this message (contract with apps/site/src/web/routes/lab).
+// The site sizes its frame from this message (contract with the site's lib/islands/lab).
 check(
 	page.includes("'ergopti-layout-analysis:height'") && page.includes('postMessage'),
 	'the page no longer posts its height to the framing site'
@@ -265,9 +265,9 @@ check(
 		JSON.stringify(listOf(site, 'COMPARER_LINK_PARAMS')) === JSON.stringify(pageParams),
 		`link parameters: the site hands on ${listOf(site, 'COMPARER_LINK_PARAMS')}, the page reads ${pageParams}`
 	);
-	const tab = path.join(repoPaths.abs('site'), 'routes', 'lab', 'comparer', '+page.svelte');
+	const tab = path.join(repoPaths.abs('site'), 'lib', 'islands', 'lab', 'index.js');
 	check(
-		fs.readFileSync(tab, 'utf8').includes('#lib/js/comparerLink.js'),
+		fs.readFileSync(tab, 'utf8').includes('js/comparerLink.js'),
 		'the Lab does not hand the link parameters on to the Comparer'
 	);
 }
@@ -600,8 +600,8 @@ check(
 	);
 	check(
 		fs
-			.readFileSync(path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'), 'utf8')
-			.includes('#lib/js/frameTheme.js'),
+			.readFileSync(path.join(repoPaths.abs('site'), 'lib', 'islands', 'lab', 'index.js'), 'utf8')
+			.includes('js/frameTheme.js'),
 		'the Studio shell does not send the chosen theme to its frames'
 	);
 }
@@ -1369,14 +1369,14 @@ check(
 		(m) => m[1]
 	);
 	const shell = fs.readFileSync(
-		path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'),
+		path.join(repoPaths.abs('site'), 'lib', 'islands', 'lab', 'index.js'),
 		'utf8'
 	);
 	check(sent.length > 0, 'shell messages: corpus_files.js posts none');
+	const routed = /HAND_OFFS = Object\.freeze\(\{([^}]+)\}/.exec(shell)?.[1] ?? '';
 	for (const message of sent) {
-		const constant = (shell.match(new RegExp(`const (\\w+) = '${message}'`)) || [])[1];
 		check(
-			constant !== undefined && new RegExp(`event\\.data\\.type === ${constant}\\)`).test(shell),
+			routed.includes(`'${message}':`),
 			`shell messages: the site's Studio shell does not route ${message}`
 		);
 	}

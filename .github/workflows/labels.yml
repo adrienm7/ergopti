@@ -1,0 +1,69 @@
+# .github/workflows/labels.yml
+#
+# The labels of the repository and of its pull requests and issues
+# (tools/ci/repository-labels.cjs): labels.json and the module.json files say
+# which labels exist, the files of a pull request say which modules it touches,
+# the Module answer of an issue form says which one it is about.
+#
+# pull_request_target gives the token the right to label a pull request from a
+# fork. It is safe here because nothing of the pull request runs or is checked
+# out: the checkout is the base branch, and the changed file names are read
+# from the API.
+
+name: Labels
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/labels.json'
+      - '.github/workflows/labels.yml'
+      - 'apps/*/module.json'
+      - 'packages/**/module.json'
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: labels-${{ github.event.number || github.event.issue.number || github.ref }}
+
+jobs:
+  labels:
+    name: Labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Create and correct the repository's labels
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: node tools/ci/repository-labels.cjs sync
+
+      - name: Label the pull request with its modules
+        if: github.event_name == 'pull_request_target'
+        env:
+          NUMBER: ${{ github.event.number }}
+        run: node tools/ci/repository-labels.cjs pull-request "$NUMBER"
+
+      - name: Label the issue with its module
+        if: github.event_name == 'issues'
+        env:
+          NUMBER: ${{ github.event.issue.number }}
+        run: node tools/ci/repository-labels.cjs issue "$NUMBER"

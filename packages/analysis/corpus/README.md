@@ -2,7 +2,51 @@
 
 # @ergopti/corpus
 
-The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register.
+How often each word, letter, letter pair and letter triple comes, in seven languages.
+
+- **Seven languages**: English, French, German, Spanish, Italian, Portuguese and Dutch.
+- **Many registers**: news, Wikipedia, books, subtitles, text messages, everyday sentences.
+- **Ready to use**: each table is already counted, so a layout analyser, a typing trainer or a word game loads it in
+  one call.
+- **Credited**: every table comes with its source, its licence and the credit to give.
+
+It runs in Node and has no dependency. The licence of the code is MIT; **each table keeps its own**, CC BY or
+CC BY-SA, which `listTables()` gives with the credit it asks for.
+
+```sh
+npm install @ergopti/corpus
+```
+
+<!-- example -->
+
+```js
+import { listTables, readTable } from '@ergopti/corpus';
+
+for (const table of listTables('dutch')) console.log(table.id, '|', table.licence);
+
+const { words, bigrams } = readTable('french/leipzig/fr_news_2024_1M');
+console.log(Object.keys(words).slice(0, 5).join(' '));
+
+const pairs = Object.entries(bigrams).filter(([pair]) => !pair.includes(' '));
+pairs.sort(([, a], [, b]) => b - a);
+console.log(
+	pairs
+		.slice(0, 5)
+		.map(([pair]) => pair)
+		.join(' ')
+);
+```
+
+It prints:
+
+```text
+dutch/leipzig/nl_wikipedia_2021_1M | CC BY 4.0
+de la le les et
+es de en on le
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
@@ -31,6 +75,9 @@ so a consumer never spells the layout: `CATALOG_DIR`, `COMMON_DIR`,
 `COUNT_TABLE_SOURCES_PATH` and `CODE_DIR`. Repository tools read the same
 folders through the `corpus`, `corpus.common` and `corpus.languages` ids of
 `manifest/paths.json`.
+
+npm receives `src/node/index.js` (`listTables`, `readTable`) and the frequency
+tables whose licence is open, without the texts.
 
 `src/common/conversion_corpus.py` is the Python script the site offers for
 download, which rewrites a folder of texts for Ergopti+ shortcuts.
