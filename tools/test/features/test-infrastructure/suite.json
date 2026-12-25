@@ -1578,6 +1578,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-site-artifact.cjs"],
 			"repro": "npm run test:site-artifact"
+		},
+		{
+			"id": "js-false-green-child-scripts",
+			"ordinal": 1104,
+			"name": "a function of a child script is no helper of the suite for the false-green scan",
+			"cmd": "node",
+			"args": ["tools/test/test-false-green-child-scripts.cjs"],
+			"repro": "npm run test:false-green-child-scripts"
 		}
 	]
 }

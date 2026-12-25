@@ -1086,6 +1086,7 @@
 		"test:wpm-color-normalisation-single-source": "node ./tools/test/test-wpm-color-normalisation-single-source.cjs",
 		"test:find-false-greens": "node ./tools/test/find-false-greens.cjs",
 		"test:false-green-pcall-rejection": "node ./tools/test/test-false-green-pcall-rejection.cjs",
+		"test:false-green-child-scripts": "node ./tools/test/test-false-green-child-scripts.cjs",
 		"test:agent-skills": "node ./tools/test/test-agent-skills-sync.cjs",
 		"test:agent-skills-references": "node ./tools/test/test-agent-skills-references.cjs",
 		"test:audit-workflow": "node ./tools/test/test-audit-workflow.cjs",
