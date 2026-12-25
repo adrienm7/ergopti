@@ -53,3 +53,20 @@ test('an AHK scaffold writes the reviewed stub', (t) => {
 	const { tree } = scaffold(t, ['mine', '--lang', 'ahk']);
 	assert.equal(tree.read(`${DRIVER}/adapters/keyboard_hook.ahk`), expected('ahk-stub'));
 });
+
+test('each refusal prints its whole message and nothing after it', (t) => {
+	const tree = makeTree(t, { copy: [TOOL], files: { 'package.json': { type: 'module' } } });
+	const stderr = (args) => tree.run(TOOL, args).stderr.split(tree.root).join('<root>');
+	assert.equal(stderr([]), 'Usage: node scripts/new-driver.js <driver-name> [--lang lua|ahk]\n');
+	assert.equal(
+		stderr(['mine']),
+		`Error: no port specs found in <root>/${SHARED}/ports\n` +
+			'Refusing to scaffold a driver with zero adapters — fix the spec path first.\n'
+	);
+	tree.write(`${DRIVER}/README.md`, '');
+	assert.equal(
+		stderr(['mine']),
+		`Error: directory already exists: <root>/${DRIVER}\n` +
+			'Remove it first or choose a different driver name.\n'
+	);
+});
