@@ -395,7 +395,7 @@ _CrashReport_Stem(Timestamp) {
 ; @param Stem {String} From _CrashReport_Stem.
 ; @param Attempt {Integer} 1 for the plain name, n >= 2 for a collision.
 ; @return {String}
-_CrashReport_FileName(Stem, Attempt) {
+_CrashReport_FileName(Stem, Attempt := 1) {
 	return Stem . (Attempt == 1 ? "" : "-" . Attempt) . ".json"
 }
 
