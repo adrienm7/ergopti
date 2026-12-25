@@ -605,7 +605,9 @@ local function handle_message(msg, owner)
 				local current, status = FileSystem.read_with_status(path)
 				if status == "ok" then text = SaveValidation.keep_drafts(current, text) end
 			end
-			return FileSystem.write(path, text) == true
+			if FileSystem.write(path, text) == true then return true end
+			pcall(notifications.notify, i18n.get("editor.hotstrings.save_error"), nil, "error")
+			return false
 		end,
 	}, action, data) then return end
 
