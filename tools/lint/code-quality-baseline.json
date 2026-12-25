@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4194,
-		"total": 18421,
-		"complex_function": 3166,
-		"dead_export": 837,
-		"long_function": 4938,
+		"total": 18405,
+		"complex_function": 3153,
+		"dead_export": 836,
+		"long_function": 4937,
 		"duplicate_block": 3369,
-		"long_file": 5793,
+		"long_file": 5792,
 		"import_cycle": 318
 	},
 	"files": {
@@ -1934,9 +1934,9 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_source_probe.lua": {
-			"complex_function": 23,
-			"long_file": 12,
-			"long_function": 7
+			"complex_function": 10,
+			"long_file": 11,
+			"long_function": 6
 		},
 		"apps/ergoptia/src/linux/layouts/engine/emulation/number_row_live.lua": {
 			"import_cycle": 1
@@ -6099,7 +6099,6 @@
 		},
 		"apps/ergoptia/src/macos/layouts/ui/menu/keyboard_layout.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_file": 4,
 			"long_function": 2
 		},
