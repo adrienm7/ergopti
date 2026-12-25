@@ -94,4 +94,13 @@ helpers.describe("linux-locale-wiring", function()
 			helpers.assert_eq(log[1][1], "warn")
 		end)
 	end)
+
+	helpers.it("names a decoder that is no decoder, before any catalogue is read", function()
+		for label, decoder in pairs({ boolean = true, empty = {}, text = "x", ["no function"] = { decode = "x" } }) do
+			local ok, err = pcall(Doubles.run, "core.i18n.engine.locale", { ["core.text.engine.json"] = decoder,
+				["core.i18n.engine.core"] = package.loaded["core.i18n.engine.core"] }, function() end)
+			helpers.assert_eq(ok, false, label)
+			helpers.assert_contains(tostring(err), "locale: JSON decoder unavailable", label)
+		end
+	end)
 end)

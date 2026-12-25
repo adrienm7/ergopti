@@ -27,7 +27,7 @@ local Core   = require("core.i18n.engine.core")
 -- Locale files are JSON data, never executable Lua. A missing decoder is a
 -- broken installation and must be reported before any locale file is read.
 local _, json = pcall(require, "core.text.engine.json")
-assert(type(json.decode) == "function", "locale: JSON decoder unavailable")
+assert(type(json) == "table" and type(json.decode) == "function", "locale: JSON decoder unavailable")
 
 -- Resolves _shared/core/i18n/data/locales/<code>.json through core/fs/engine/paths.lua, the one
 -- resolver that knows both shipped layouts. This used to cut three levels off
