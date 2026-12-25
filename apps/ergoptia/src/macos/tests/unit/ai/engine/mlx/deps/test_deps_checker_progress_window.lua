@@ -95,6 +95,23 @@ helpers.describe("The MLX bootstrap's progress window", function()
 		end
 	end
 
+	-- The marker table has no order: every pair is tried, so one is always met backwards.
+	helpers.it("jumps to the further of any two markers of a chunk", function()
+		for index = 2, #MARKERS do
+			for earlier = 1, index - 1 do
+				World.scoped(function(world, checker)
+					local task = claimed(world, checker)
+					task.emit(MARKERS[index].name .. "\n" .. MARKERS[earlier].name .. "\n", "")
+					local moves = {}
+					for _, write in ipairs(world.window.writes) do
+						if write[1] == "set_progress" then moves[#moves + 1] = write[2] end
+					end
+					helpers.assert_eq(moves, { math.max(MARKERS[index].percent, MARKERS[earlier].percent) })
+				end)()
+			end
+		end
+	end)
+
 	helpers.it("jumps once to the furthest marker of a chunk", World.scoped(function(world, checker)
 		local task = claimed(world, checker)
 		task.emit("PYTHON_INSTALLED\nUV_INSTALLED\nVENV_CREATED\n", "")
