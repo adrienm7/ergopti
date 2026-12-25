@@ -549,6 +549,7 @@ InstallSendNoOps()
 #Include unit/diagnostics/adapters/test_console_window_behaviour.ahk
 #Include unit/diagnostics/adapters/test_diagnostics_control_behaviour.ahk
 #Include unit/layouts/test_keyboard_layout_switch.ahk
+#Include unit/layouts/test_keyboard_layout_switch_reports_behaviour.ahk
 #Include unit/apps/test_launcher_native_targets.ahk
 #Include unit/core/ui/windows/test_spotlight_ownership.ahk
 #Include unit/shortcuts/engine/take_note/test_async_job.ahk
