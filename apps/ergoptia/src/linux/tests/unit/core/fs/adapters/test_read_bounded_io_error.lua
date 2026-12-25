@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- A read error was reported as an empty file, so a caller could take a failing
 --- disk for an empty document. /proc/self/mem is a regular file whose first byte
---- cannot be read: read(n) answers nil, "Input/output error".
+--- cannot be read: read(n) answers nil and the system's input/output error.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -17,6 +17,10 @@ helpers.describe("file system: a bounded read that fails", function()
 		local content, status, detail = Files.read_bounded("/proc/self/mem", 10)
 		helpers.assert_nil(content)
 		helpers.assert_eq(status, "error")
-		helpers.assert_contains(detail, "Input/output error")
+		-- The C library words the error: musl says "I/O error".
+		local file = assert(io.open("/proc/self/mem", "rb"))
+		local _, worded = file:read(1)
+		file:close()
+		helpers.assert_contains(detail, worded)
 	end)
 end)

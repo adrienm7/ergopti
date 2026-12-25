@@ -51,7 +51,7 @@ local function encoder(helpers, Json)
 
 		helpers.it("writes integral values as integers up to fifteen digits", function()
 			eq(Json.encode(0), "0")
-			eq(Json.encode(-0.0), "-0")
+			eq(Json.encode(tonumber("-0.0")), "-0")
 			eq(Json.encode(1), "1")
 			eq(Json.encode(-7.0), "-7")
 			eq(Json.encode(999999999999999), "999999999999999")
