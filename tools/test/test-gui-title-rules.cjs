@@ -22,8 +22,14 @@ const path = require('node:path');
 
 const { rel } = require('../lib/repo-paths.cjs');
 const audit = require('../lint/audit-gui-titles.cjs');
+const products = require('../lib/products.cjs');
 
-const NAMES = ['Ergopti Lab'];
+// The brands the composers add, as the product manifest spells them.
+const APP = products.name('app', 'display');
+const LAB = products.name('lab', 'display');
+const PLUS = products.manifest.products.app.former[0].file_stem;
+
+const NAMES = [LAB];
 const LOCALES = {
 	en: { brand: 'Ergopti - Paths', plain: 'Paths' },
 	fr: { brand: 'Chemins', plain: 'Chemins' }
@@ -114,8 +120,8 @@ function wrappers() {
 	hold([
 		['Gui_Create("Ergopti", "A", "Ergopti")', clean(1)],
 		['Gui_Create("o", "Ergopti A")', one(`1|Gui_Create|${DOUBLE}|Ergopti A`)],
-		['Ui_MsgBox("Ergopti", "Ergoptia T")', one(`1|Ui_MsgBox|${DOUBLE}|Ergoptia T`)],
-		['Ui_InputBox("Ergopti", "ErgoptiPlus")', one(`1|Ui_InputBox|${DOUBLE}|ErgoptiPlus`)],
+		[`Ui_MsgBox("Ergopti", "${APP} T")`, one(`1|Ui_MsgBox|${DOUBLE}|${APP} T`)],
+		[`Ui_InputBox("Ergopti", "${PLUS}")`, one(`1|Ui_InputBox|${DOUBLE}|${PLUS}`)],
 		[
 			'Ui_FileSelect("Ergopti", "Ergopti", "Ergopti x")',
 			one(`1|Ui_FileSelect|${DOUBLE}|Ergopti x`)
@@ -131,16 +137,16 @@ function wrappers() {
 		['set_title("Paths")', one(`1|set_title|${RAW}|Paths`)],
 		['set_title("Ergopti Paths")', clean(1)],
 		['windowTitle("Paths")', one(`1|windowTitle|${RAW}|Paths`)],
-		['windowTitle("Ergoptia Paths")', clean(1)],
+		[`windowTitle("${APP} Paths")`, clean(1)],
 		['windowTitle(t("brand"))', clean(1)],
 		['windowTitle(t("plain"))', one(`1|windowTitle|${RAW}|en:plain|fr:plain`)],
 		['Gui_Create("o", t("brand"))', one(`1|Gui_Create|${DOUBLE}|en:brand`)],
 		['Gui_Create("o", t("plain"))', clean(1)],
 		['Gui_Create("o", I18n.get("brand"))', one(`1|Gui_Create|${DOUBLE}|en:brand`)],
-		['Gui_Create("o", "Ergopti Lab")', clean(1)],
-		['Gui_Create("o", "Ergopti Lab")', one(`1|Gui_Create|${DOUBLE}|Ergopti Lab`), { names: [] }],
+		[`Gui_Create("o", "${LAB}")`, clean(1)],
+		[`Gui_Create("o", "${LAB}")`, one(`1|Gui_Create|${DOUBLE}|${LAB}`), { names: [] }],
 		// A composed caption already carries the brand.
-		['Gui_Create("o", WindowTitle("A"))', [`1|Gui_Create|${DOUBLE}|ErgoptiPlus`, ...clean(2)]],
+		['Gui_Create("o", WindowTitle("A"))', [`1|Gui_Create|${DOUBLE}|${PLUS}`, ...clean(2)]],
 		['windowTitle(window_title("A"))', clean(2)],
 		// Unresolved captions are counted, a missing one is not a call to check.
 		['Gui_Create("o", Name())', clean(1, 1)],
