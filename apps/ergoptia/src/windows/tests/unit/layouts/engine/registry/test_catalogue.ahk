@@ -39,7 +39,8 @@ _LCT_LayoutText(Id) {
 _LCT_TempDir() {
 	Dir := A_Temp . "\ergopti_layout_catalogue_" . A_TickCount . "_" . Random(1000, 9999) . "\"
 	DirCreate(Dir)
-	return Dir
+	; A hosted machine gives a short name (RUNNER~1); a folder scan gives the long one.
+	return _SRAV_LongPath(RTrim(Dir, "\")) . "\"
 }
 
 _LCT_WriteRaw(Path, Text) {
