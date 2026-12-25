@@ -30,6 +30,55 @@
 			"reason": "A refused string leaves no index, so the next read restarts at the body's first character: that is always the opening brace, neither a comma nor a closing bracket, and the answer is nil all the same."
 		},
 		{
+			"file": "{ergoptia.linux}/core/fs/adapters/storage.lua",
+			"source": "if digits == \"\" then return sign end",
+			"original": "sign",
+			"replacement": "nil",
+			"reason": "Every zero reads back with the sign it was written with, so both sides of the comparison are the same zero."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/adapters/storage.lua",
+			"source": "if type(kept) == \"table\" then return json.decode(json.encode(kept)) end",
+			"original": "type(kept) == \"table\"",
+			"replacement": "true",
+			"reason": "A scalar read from JSON is the same value after another round trip; the test only spares that work at each read of a setting."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/adapters/storage.lua",
+			"source": "local bare = bytes:gsub(\"\\\\.\", \"\"):gsub('\"[^\"]*\"', \" \")",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "What replaces an escape stays inside its string, and what replaces a string stands between two JSON separators: neither can add, join or cut the digits of a number."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/adapters/storage.lua",
+			"source": "local bare = bytes:gsub(\"\\\\.\", \"\"):gsub('\"[^\"]*\"', \" \")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "What replaces an escape stays inside its string, and what replaces a string stands between two JSON separators: neither can add, join or cut the digits of a number."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/native_directory.lua",
+			"source": "local READDIR_BATCH = 64",
+			"original": "64",
+			"replacement": "65",
+			"reason": "The kernel is asked again until the directory ends, so the size of one batch changes the number of calls and never the listing."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/private_file.lua",
+			"source": "local CREATE_NEW = 193 -- O_WRONLY + O_CREAT + O_EXCL",
+			"original": "193",
+			"replacement": "194",
+			"reason": "The next number is O_RDWR + O_CREAT + O_EXCL: the file is created just as exclusively and the module only writes to it."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/sqlite_batch_process.lua",
+			"source": "request.received = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "After an overflow only a text shorter than one token is kept, and no text that short can end the script or overflow again before it is cancelled."
+		},
+		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
 			"source": "if relative:find(\"/./\", 1, true) or relative:find(\"/../\", 1, true) then return false end",
 			"original": "1",
