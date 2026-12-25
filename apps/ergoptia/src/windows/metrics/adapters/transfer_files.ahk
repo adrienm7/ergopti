@@ -62,6 +62,9 @@ KL_TransferFiles_Create(Path) {
 
 ; Puts a finished file in place of another.
 KL_TransferFiles_Publish(Stage, Destination) {
+	; FileMove puts a file inside a folder of that name, and answers success
+	if DirExist(Destination)
+		throw Error("'" . Destination . "' is a folder")
 	if !FSMove(Stage, Destination, true)
 		throw OSError(A_LastError, -1, "'" . Destination . "' could not be replaced")
 }
