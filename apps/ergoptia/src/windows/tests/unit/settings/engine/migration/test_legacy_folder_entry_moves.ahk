@@ -304,3 +304,24 @@ _LFE_RefusedRemovalIsReported() {
 	}
 }
 Test("legacy entry moves: a folder the system will not remove is reported, not emptied", _LFE_RefusedRemovalIsReported)
+
+; A destination that holds data is never opened for writing: moving the old
+; entry aside works even when that destination is write-protected.
+_LFE_HeldDestinationIsNeverWritten() {
+	_LFE_WithTree(Body)
+	Body(Root) {
+		_LFE_Put(Root . "\from\a", "OLD")
+		_LFE_Put(Root . "\to\b", "NEW")
+		Refuse(Path) {
+			if (Path == Root . "\to")
+				throw OSError(5, -1, "write refused")
+		}
+		FSWriteGate.Fn := Refuse
+		Report := _LFE_Report()
+		LegacyFolderMoveEntry(Root . "\from", Root . "\to", Root . "\bak", Report)
+		AssertEqual("0/1/0/0", _LFE_Counts(Report))
+		AssertEqual("NEW", _LFE_Read(Root . "\to\b"))
+		AssertEqual("OLD", _LFE_Read(Root . "\bak\a"))
+	}
+}
+Test("legacy entry moves: a destination holding data is left untouched", _LFE_HeldDestinationIsNeverWritten)

@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 
 
@@ -137,7 +138,7 @@ Test('onboarding host: a wizard that cannot start says so and closes', _OBW_With
 _OBW_Locales() {
 	global _ImgDir
 	Locales := _OnbWeb_LocalesJson()
-	AssertTrue(SubStr(Locales, 1, 1) == '[' && SubStr(Locales, -1) == ']')
+	AssertTrue(SubStr(Locales, 1, 7) == '[{code:' && SubStr(Locales, -1) == ']', 'the array starts on its first entry')
 	Count := 0
 	for Locale in _I18nSortedLocales() {
 		Count += 1
@@ -221,3 +222,174 @@ _OBW_Urls() {
 	AssertTrue(InStr(_OnbWeb_SeedScript('fr'), 'window._i18n_locale="fr";') == 1)
 }
 Test('onboarding sources: the page loads from its mapped origin with its language', _OBW_Urls)
+
+
+
+
+
+; ==============================================
+; ==============================================
+; ======= 3/ Refusals and late callbacks =======
+; ==============================================
+; ==============================================
+
+; Records every native window Show instead of displaying it.
+_OBW_HiddenShows(Body) {
+	Original := Gui.Prototype.GetOwnPropDesc('Show')
+	Titles := []
+	Gui.Prototype.DefineProp('Show', { Call: (Window, *) => Titles.Push(Window.Title) })
+	try Body.Call(Titles)
+	finally Gui.Prototype.DefineProp('Show', Original)
+}
+
+_OBW_NoWebView(Epoch) {
+	Told := []
+	TestMsgBoxResponder((Text, *) => (Told.Push(Text), 'OK'))
+	try AssertFalse(_Onboarding_TryWeb(), 'without WebView2 the wizard is not shown')
+	finally TestMsgBoxResponder('')
+	AssertEqual(1, Told.Length, 'the user is told how to recover')
+}
+Test('onboarding host: without WebView2 the opening reports failure', _OBW_WithHost.Bind(_OBW_NoWebView))
+
+_OBW_Manual(Epoch) {
+	Title := t('onboarding.gestures.register_manual')
+	_OBW_HiddenShows(Body)
+	Body(Titles) {
+		Suspend(true)
+		_OnbWeb_RegisterGesturesManual(Epoch)
+		Suspend(false)
+		_OnbWeb_RegisterGesturesManual(Epoch + 1)
+		AssertEqual(0, Titles.Length, 'a paused driver or an old page opens no tutorial')
+		_OBW_Post(Epoch, '{"action":"registerGesturesManual"}')
+		_OBW_Await(() => Titles.Length > 0)
+		AssertEqual(1, Titles.Length, 'the manual button opens the tutorial')
+		AssertContains(Titles[1], Title)
+		if Hwnd := WinExistHidden(Titles[1])
+			WinClose(Hwnd)
+	}
+}
+WinExistHidden(Title) {
+	Previous := DetectHiddenWindows(true)
+	try return WinExist(Title . ' ahk_pid ' . DllCall('GetCurrentProcessId', 'UInt'))
+	finally DetectHiddenWindows(Previous)
+}
+Test('onboarding host: the manual gesture button opens the tutorial once', _OBW_WithHost.Bind(_OBW_Manual))
+
+; A worker already being started refuses the click, so no registry is touched.
+_OBW_AutoRefused(Epoch) {
+	global _OnboardingGestureJob, _OnbWeb_Queue
+	Saved := _OnboardingGestureJob
+	try {
+		_OnboardingGestureJob := Map('epoch', 1, 'pid', 0, 'script', '', 'result', '', 'done', 0, 'starting', true)
+		_OnbWeb_RegisterGesturesAuto()
+		AssertEqual('window.setGestureRegisterStatus(false)', _OnbWeb_Queue[1], 'the page is told it did not start')
+	} finally _OnboardingGestureJob := Saved
+}
+Test('onboarding host: a refused gesture start answers the current page', _OBW_WithHost.Bind(_OBW_AutoRefused))
+
+_OBW_PausedDone(Epoch) {
+	global _OnbWeb_Queue
+	Suspend(true)
+	_OnbWeb_GestureAutoDone(Epoch, true)
+	AssertEqual(0, _OnbWeb_Queue.Length, 'a paused driver reports nothing yet')
+	Suspend(false)
+	_OBW_Await(() => _OnbWeb_Queue.Length > 0)
+	AssertEqual('window.setGestureRegisterStatus(true)', _OnbWeb_Queue[1], 'the result arrives after the pause')
+}
+Test('onboarding host: a gesture result waits for the pause to end', _OBW_WithHost.Bind(_OBW_PausedDone))
+
+_OBW_PickCurrent(Epoch) {
+	Seen := []
+	Names := ['ProcessId', 'ThreadId', 'InitCom', 'ReleaseCom', 'MakeCallback', 'FreeCallback', 'Browse',
+		'MatchesWindow', 'ClaimWindow', 'SetCaption', 'OwnsWindow', 'SetInitial', 'ExistsWindow']
+	Held := Map()
+	Browse(this, Info) {
+		Held['fn'].Call(1, 1, 0, NumGet(Info, A_PtrSize * 6, 'Ptr'))
+		return 0
+	}
+	Keep(this, Fn) {
+		Held['fn'] := Fn
+		return 1
+	}
+	Ports := Map('ProcessId', (*) => 1, 'ThreadId', (*) => 1, 'InitCom', (*) => 0, 'ReleaseCom', (*) => 0,
+		'MakeCallback', Keep, 'FreeCallback', (*) => 0, 'Browse', Browse, 'MatchesWindow', (*) => true,
+		'ClaimWindow', (*) => true, 'SetCaption', (*) => true, 'OwnsWindow', (*) => true,
+		'SetInitial', (this, Hwnd, Path) => Seen.Push(Path), 'ExistsWindow', (*) => false)
+	Saved := Map()
+	try {
+		for Name in Names {
+			Saved[Name] := _Ui_FolderNative.HasOwnProp(Name) ? _Ui_FolderNative.GetOwnPropDesc(Name) : 0
+			_Ui_FolderNative.DefineProp(Name, { Call: Ports[Name] })
+		}
+		_OBW_Post(Epoch, '{"action":"pickConfigDir","current":"C:\\Now"}')
+	} finally {
+		for Name, Descriptor in Saved
+			if Descriptor
+				_Ui_FolderNative.DefineProp(Name, Descriptor)
+			else
+				_Ui_FolderNative.DeleteProp(Name)
+	}
+	AssertEqual(1, Seen.Length, 'the folder dialog is opened once')
+	AssertEqual('C:\Now', Seen[1], 'on the folder the field names')
+}
+Test('onboarding host: the folder button opens on the folder in the field', _OBW_WithHost.Bind(_OBW_PickCurrent))
+
+; Runs Body over a shared tree holding only the given locale files.
+_OBW_WithShared(Files, Body) {
+	global _SharedDir
+	static Serial := 0
+	Saved := _SharedDir
+	Root := TestLongTemp() . '\ergopti-onboarding-shared-' . A_ScriptHwnd . '-' . A_TickCount . '-' . ++Serial
+	DirCreate(Root . '\core\i18n\data\locales')
+	try {
+		for Name, Content in Files
+			FileAppend(Content, Root . '\core\i18n\data\locales\' . Name . '.json', 'UTF-8-RAW')
+		_SharedDir := Root
+		Body.Call()
+	} finally {
+		_SharedDir := Saved
+		DirDelete(Root, true)
+	}
+}
+
+_OBW_NoCatalogue(Epoch) {
+	global _OnboardingCatalogue
+	Saved := _OnboardingCatalogue, Why := []
+	try {
+		_OnboardingCatalogue := 0
+		_OBW_WithShared(Map(), () => _OnbWeb_InjectInitData(Epoch, , (Detail, *) => Why.Push(Detail)))
+	} finally _OnboardingCatalogue := Saved
+	AssertEqual(1, Why.Length, 'an unreadable catalogue closes the wizard with its reason')
+	AssertContains(Why[1], 'the onboarding catalogue is unavailable')
+}
+Test('onboarding host: a missing catalogue fails the opening', _OBW_WithHost.Bind(_OBW_NoCatalogue))
+
+_OBW_UntranslatedTitle(Epoch) {
+	global _ob_gui
+	_ob_gui := { Title: 'kept' }
+	_OBW_WithShared(Map('fr', '{}'), () => _OnbWeb_PreviewLocale('fr', Epoch, (*) => '{}'))
+	AssertEqual('kept', _ob_gui.Title, 'a locale without a window title never shows its key')
+}
+Test('onboarding host: a preview keeps the caption it cannot translate', _OBW_WithHost.Bind(_OBW_UntranslatedTitle))
+
+_OBW_NoFlag() {
+	_OBW_WithShared(Map('zz', '{}'), () => AssertEqual('', _OnbWeb_LocaleFlag('zz'), 'a locale without a flag has none'))
+}
+Test('onboarding sources: a locale without a flag shows none', _OBW_NoFlag)
+
+_OBW_Refit(Epoch) {
+	global _OnbWeb_Controller
+	Filled := []
+	Host := Gui()
+	try {
+		_OnbWeb_Controller := { ParentWindow: Host.Hwnd, Fill: (this) => Filled.Push(1), Close: (this) => 0 }
+		_OnbWeb_OnResize(0, -1, 10, 10)
+		AssertEqual(0, Filled.Length, 'a minimised window is not refitted')
+		_OnbWeb_OnResize(0, 1, 10, 10)
+		AssertEqual(1, Filled.Length, 'a maximised window is refitted')
+		_OnbWeb_Reset()
+		_OnbWeb_OnResize(0, 0, 10, 10)
+		AssertEqual(1, Filled.Length, 'a closed web view is never resized')
+	} finally Host.Destroy()
+}
+Test('onboarding host: only a live visible web view follows the window', _OBW_WithHost.Bind(_OBW_Refit))
