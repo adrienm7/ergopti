@@ -27,6 +27,7 @@ const newPages = require('./site-new-pages.cjs');
 const { exerciseBoardLayers } = require('./site-board-layers.cjs');
 const { exerciseSiteDownloads } = require('./site-downloads.cjs');
 const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const { exerciseLab } = require('./site-lab.cjs');
 const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
@@ -35,8 +36,6 @@ const { exercisePreferences } = require('./site-preferences.cjs');
 
 const { MENU, visit } = newPages;
 
-// How long a former address may take to land on its new page.
-const REDIRECT_TIMEOUT_MS = 15000;
 /** What changed in each version of the layout, on the new site. */
 const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
 // Former addresses and where each must land, anchors included.
@@ -202,7 +201,7 @@ async function exerciseRedirects(page, origin, basePath) {
 			// and once on the runner the commit waitForURL waited 15 s for. The
 			// document itself is asked where it stands until it names the target,
 			// and the page's own menu proves it rendered.
-			const deadline = Date.now() + REDIRECT_TIMEOUT_MS;
+			const deadline = Date.now() + HANG_BOUND_MS;
 			let landed = '';
 			while (landed !== target && Date.now() < deadline) {
 				// A document being replaced has no context left to answer: asked again.
