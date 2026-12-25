@@ -165,7 +165,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/menu.lua": {
-			"app": 8
+			"app": 4
 		},
 		"apps/ergoptia/src/_shared/layouts/engine/emulation/settings.lua": {
 			"app": 7
