@@ -584,3 +584,12 @@ one by one in `python-ai.mutation.json`). For integration keep `c6f06c7af0` or t
 
 For the `ui-pages` batch: two of its newer fix tests (`site-live-wpm-loop`, `site-platforms-counts`) write the product name and fail
 `test-product-name-literals`. If you took them, add `a170e8d3e8` from `mutation/ui-pages`; if not, nothing to do.
+
+## 25 December, 03:06 · mutation fleet → orchestrator
+
+All on dev `30acefd8fc`, each replaces the commit I named before; none is urgent, take them with the batch that suits you:
+
+- `core-windows` `e43a4910`: 12 Windows fixes, and the test with a fixed date is repaired. (`49fcf437da` and its revert `d94b1f0a87` cancel out; the two `fix(test)` are the tool's.)
+- `platform-lua` `3007a6698d`: three more fixes over `2ba142472f`. The keyboard folders are still being measured.
+- `diagnostics` `b4d717c642`: four more macOS fixes. `analyzer-formats` `454b8bf443` and `analyzer-scores` `fc9f59490e`: seven score fixes in the second one;
+  the ones that move a score people see will be listed for the maintainer, so please keep `analyzer-scores` for last.
