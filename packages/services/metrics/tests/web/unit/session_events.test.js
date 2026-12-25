@@ -73,3 +73,31 @@ test('the tracker refuses bad timings and times', () => {
 	const tracker = createSessionTracker({ micro_idle_ms: 1, session_timeout_ms: 2 });
 	assert.throws(() => tracker.input(Number.NaN, true), /needs a time/);
 });
+
+const short = () => createSessionTracker({ micro_idle_ms: 100, session_timeout_ms: 1000 });
+
+test('the tracker names what it refuses', () => {
+	for (const bad of [undefined, null, 5])
+		assert.throws(() => createSessionTracker(bad), /the timings are required/);
+	assert.throws(
+		() => createSessionTracker({ micro_idle_ms: 5, session_timeout_ms: 5 }),
+		/must exceed/
+	);
+	assert.throws(() => short().input(Infinity, true), /input needs a time/);
+	assert.throws(() => short().tick(Number.NaN), /tick needs a time/);
+});
+
+test('a session holds up to its timeout exactly', () => {
+	const tracker = short();
+	tracker.input(5000, true);
+	assert.deepEqual(tracker.input(6000, true), []);
+	assert.deepEqual(tracker.tick(7000), [{ kind: 'idle_start' }]);
+});
+
+test('an idle span ends once, with its own length', () => {
+	const tracker = short();
+	tracker.input(0, true);
+	tracker.tick(100.5);
+	assert.deepEqual(tracker.input(100.5, false), [{ kind: 'idle_end', duration_ms: 0.5 }]);
+	assert.deepEqual(tracker.input(101, true), []);
+});

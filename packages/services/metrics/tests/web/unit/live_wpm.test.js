@@ -94,3 +94,53 @@ test('the tracker refuses missing timings, canon and counts', () => {
 	);
 	assert.throws(() => tracker().record(1.5, 0), /whole character count/);
 });
+
+// Round timings, so every bound below is a plain number.
+const ROUND = { window_ms: 10000, min_duration_ms: 1000, idle_reset_ms: 5000 };
+const round = (overrides = {}) => createLiveWpm({ ...ROUND, ...overrides }, WPM);
+
+test('the tracker refuses timings that are no positive numbers', () => {
+	for (const bad of [undefined, null, 5])
+		assert.throws(() => createLiveWpm(bad, WPM), /the timings are required/);
+	assert.throws(() => round({ window_ms: '10' }), /window_ms must be a positive number/);
+	assert.throws(() => round({ idle_reset_ms: 0 }), /idle_reset_ms must be a positive number/);
+	assert.throws(() => round().record(-1, 0), /record needs a whole character count/);
+	assert.throws(() => round().retract(1.5, 0), /retract needs a whole character count/);
+});
+
+test('a character leaves the count once the window has passed it', () => {
+	const live = round();
+	live.record(1, 0);
+	assert.equal(live.count(10000), 1, 'still inside at the window exactly');
+	assert.equal(live.count(10001), 0);
+	live.record(1, 20000);
+	live.record(1, 21000);
+	assert.equal(live.count(30500), 1, 'only the older one has left');
+});
+
+test('a retraction takes back only characters already typed at its time', () => {
+	const live = round();
+	live.record(1, 10);
+	live.record(1, 20);
+	live.retract(1, 5);
+	assert.equal(live.count(30), 2);
+	live.retract(1, 10);
+	assert.equal(live.count(30), 1, 'the later character stays');
+});
+
+test('the readout is measured from the oldest character in the window', () => {
+	const live = round();
+	live.record(1, 1000);
+	assert.equal(live.wpm(1001), 0, 'one character is no speed');
+	live.record(1, 3000);
+	assert.equal(live.wpm(6000), 5, '2 characters over 5 s');
+	live.record(0, 8001);
+	assert.equal(live.wpm(8000), 3, 'idle only past the reset');
+	assert.equal(live.wpm(8001), 0, 'an empty record is no activity');
+});
+
+test('the readout forgets the characters outside the window before it reads', () => {
+	const live = round({ idle_reset_ms: 60000 });
+	live.record(2, 0);
+	assert.equal(live.wpm(10001), 0);
+});

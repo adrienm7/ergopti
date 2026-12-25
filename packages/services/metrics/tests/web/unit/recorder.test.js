@@ -141,3 +141,78 @@ test('the recorder fails fast', () => {
 		/time went back/
 	);
 });
+
+test('a recorder names each dependency it lacks', () => {
+	for (const bad of [undefined, null, 5])
+		assert.throws(() => createRecorder(bad), /metrics recorder: dependencies are required/);
+	for (const wpm of [undefined, {}])
+		assert.throws(() => make({ wpm }), /metrics recorder: the metrics canon/);
+	for (const timings of [undefined, 5])
+		assert.throws(() => make({ timings }), /metrics recorder: the timings are required/);
+	for (const geometry of [undefined, {}, { keys: 5 }])
+		assert.throws(() => make({ geometry }), /keyviz geometry with its keys/);
+	// Any positive time is a timing.
+	make({ timings: { ...RECORDER_TIMINGS, wpm_min_duration_ms: 0.5 } });
+});
+
+test('a recorder names what an event lacks', () => {
+	const record = (event) => () => make().record(event);
+	for (const bad of [undefined, 5])
+		assert.throws(record(bad), /metrics recorder: an event is required/);
+	for (const at of ['5', Infinity])
+		assert.throws(record({ kind: 'char', code: 'KeyA', text: 'a', at }), /needs its time/);
+	for (const kind of ['char', 'repeat', 'hotstring'])
+		assert.throws(record({ kind, code: 'KeyA', deletes: 0, at: 0 }), /event needs its text/);
+	assert.throws(record({ kind: 'char', code: '', text: 'a', at: 0 }), /physical code/);
+});
+
+test('a key the board does not fully describe has no finger', () => {
+	const keys = [
+		{ code: 'A' },
+		{ code: 'B', hand: 'left' },
+		{ code: 'C', finger: 'index' },
+		{ hand: 'left', finger: 'index' }
+	];
+	const recorder = make({ geometry: { keys } });
+	for (const [at, code] of ['A', 'B', 'C'].entries())
+		recorder.record({ kind: 'char', code, text: 'a', at });
+	const summary = recorder.summary();
+	assert.deepEqual(summary.perFinger, {});
+	assert.deepEqual(summary.unplaced, { A: 1, B: 1, C: 1 });
+});
+
+test('a new recorder has counted nothing, and its first key has no delay', () => {
+	assert.deepEqual(make().summary(), {
+		keystrokes: 0,
+		backspaces: 0,
+		erasedChars: 0,
+		typedChars: 0,
+		perKey: {},
+		perFinger: {},
+		unplaced: {},
+		hotstrings: { uses: 0, chars: 0, erased: 0, savedChars: 0 },
+		repeats: { uses: 0, chars: 0, savedKeystrokes: 0 },
+		entryEvents: 0,
+		entryTimeMs: 0,
+		wpm: 0
+	});
+	const recorder = make();
+	recorder.record({ kind: 'char', code: 'KeyA', text: 'ab', at: 5000 });
+	recorder.record({ kind: 'backspace', code: 'Backspace', text: '', at: 5100 });
+	const summary = recorder.summary();
+	assert.equal(summary.typedChars, 2);
+	assert.equal(summary.entryEvents, 2, 'a correction is an entry whatever text it carries');
+	assert.equal(summary.entryTimeMs, 100);
+});
+
+test('stopping closes the session at the last event', () => {
+	const recorder = make();
+	recorder.record({ kind: 'char', code: 'KeyA', text: 'a', at: 100 });
+	recorder.record({ kind: 'char', code: 'KeyA', text: 'a', at: 400 });
+	recorder.stop();
+	assert.deepEqual(recorder.sessionEvents().at(-1), {
+		kind: 'session_end',
+		duration_ms: 300,
+		at: 400
+	});
+});
