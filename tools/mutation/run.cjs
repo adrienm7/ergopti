@@ -22,7 +22,7 @@
  *   node run.cjs modules/<name>.mutation.json
  *       [--file=<repository path or glob>] [--sample=<count>] [--shard=<i>/<n>]
  *       [--workers=<count>] [--budget=<seconds>] [--report=<json>] [--list]
- *       [--quick] (AutoHotkey lane: skip the second look at the survivors of a batch)
+ *       [--quick] (AutoHotkey lane: judge with the likeliest tests only, and once)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -186,7 +186,7 @@ async function settle(name, lane, todo, { cache, deadline, quick }) {
 
 /** Judges every mutant in one lane, skipping those an earlier lane killed. */
 async function runLane(name, lane, mutants, context) {
-	const { cache, roots, each, deadline } = context;
+	const { cache, roots, each, deadline, quick } = context;
 	const todo = await settle(name, lane, pending(name, lane, mutants, cache), context);
 	for (let index = 0; index < todo.length; index += LOAD_BATCH) {
 		const batch = todo.slice(index, index + LOAD_BATCH);
@@ -202,7 +202,9 @@ async function runLane(name, lane, mutants, context) {
 		else {
 			const { state, tests } = await judge(lane, job, worker, roots[worker]);
 			Object.assign(mutant, { state, tests });
-			cache.set(id, { state, tests: tests.map((file) => [file, lane.hashOf(file)]) });
+			// The other tests can still kill what a quick look let live.
+			if (!quick || state !== 'survived')
+				cache.set(id, { state, tests: tests.map((file) => [file, lane.hashOf(file)]) });
 			done += 1;
 		}
 		if (Date.now() - told > PROGRESS_MS) {
@@ -304,6 +306,7 @@ function laneOptions(name, { config, files, mutants, options, sandboxes, cache, 
 		roots: sandboxes.roots,
 		cache,
 		each,
+		quick: options.quick,
 		mutated: [...new Set(chosen.map(({ file }) => file))],
 		ceiling: options['check-ceiling'],
 		// What a check executes is the same whichever configuration asks.
