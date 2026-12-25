@@ -118,12 +118,14 @@ const ended = (said, previous) =>
  * Repeats a move until the reader says the walk is over, or says nothing twice.
  * @param {function(): Promise<string[]>} move
  * @param {number} most Moves after which the walk stops anyway.
- * @returns {Promise<{phrases: string[], spoken: number}>} One phrase per spoken move.
+ * @returns {Promise<{phrases: string[], spoken: number, end: string}>} One phrase per
+ *   spoken move, and what ended the walk, to tell a page's end from a reader stuck on it.
  */
 async function walkMoves(move, most) {
 	const phrases = [];
 	let spoken = 0;
 	let silent = 0;
+	let end = 'silence';
 	for (let count = 0; count < most && silent < MAX_SILENT_MOVES; count++) {
 		const said = await move();
 		spoken += said.length;
@@ -131,11 +133,14 @@ async function walkMoves(move, most) {
 			silent++;
 			continue;
 		}
-		if (ended(said, phrases.at(-1) ?? null)) break;
+		if (ended(said, phrases.at(-1) ?? null)) {
+			end = whole(said);
+			break;
+		}
 		silent = 0;
 		phrases.push(whole(said));
 	}
-	return { phrases, spoken };
+	return { phrases, spoken, end };
 }
 
 /**
@@ -162,6 +167,7 @@ async function walkTarget(reader, page, target) {
 	spoken += headings.spoken;
 	problems.headings = phrases.headingProblems(headings.phrases, outline.headings);
 	heard.headings = headings.phrases;
+	heard.ends = { headings: headings.end };
 
 	if (reader.landmarks) {
 		await reader.toContent(page);
@@ -173,6 +179,7 @@ async function walkTarget(reader, page, target) {
 			reader.name
 		);
 		heard.landmarks = landmarks.phrases;
+		heard.ends.landmarks = landmarks.end;
 	}
 
 	// The Tab walk last: it leaves NVDA and Orca in focus mode on a field.

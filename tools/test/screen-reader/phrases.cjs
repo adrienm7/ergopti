@@ -181,10 +181,14 @@ function landmarkMismatch(spoken, landmark) {
 	return null;
 }
 
+// What Orca says before the content it lands on: what it leaves, and what it enters.
+const ORCA_ENTERING =
+	/^(?:leaving .*|main content|banner|information|article|panel|navigation|search|complementary content)$/i;
+
 /**
- * Why Orca's phrase does not announce one landmark, or null when it does. Entering a
- * region named by the heading it starts with, Orca leaves out the region's name, as the
- * heading says it, and its role with the name (generator.py,
+ * Why Orca's phrase does not announce one landmark, or null when it does. When the first
+ * thing in a region has the region's own name (its heading, a group), Orca leaves the
+ * name to that thing and the role with it (generator.py,
  * _generate_accessible_label_and_name, and speech_generator.py, _generate_region,
  * Orca 51): « Settings, heading 2 » is its whole announcement of the region « Settings ».
  * @param {string} spoken
@@ -193,9 +197,11 @@ function landmarkMismatch(spoken, landmark) {
  */
 function orcaLandmarkMismatch(spoken, landmark) {
 	const reason = landmarkMismatch(spoken, landmark);
-	if (reason === null || landmark.role !== 'region' || !normalize(landmark.name)) return reason;
-	const heading = /^(.*?), heading \d(?:,|$)/.exec(spoken);
-	const isItsName = heading && normalize(heading[1]).endsWith(normalize(landmark.name));
+	const name = normalize(landmark.name);
+	if (reason === null || landmark.role !== 'region' || !name) return reason;
+	const parts = spoken.split(',').map((part) => part.trim());
+	const content = parts.slice(parts.findIndex((part) => part && !ORCA_ENTERING.test(part)));
+	const isItsName = content.some((_, at) => normalize(content.slice(0, at + 1).join(' ')) === name);
 	return isItsName ? null : reason;
 }
 
