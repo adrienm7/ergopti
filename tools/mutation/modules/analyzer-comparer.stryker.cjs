@@ -4,16 +4,16 @@
  * ==============================================================================
  * MODULE: Stryker Configuration of the Lot analyzer-comparer
  * DESCRIPTION:
- * Mutates the Comparer's page (comparer_page.js and comparer/) and runs, for
- * each area of it, the behaviour tests of the analyzer-comparer folder that
- * drive that area.
+ * Mutates the Comparer's page (comparer_page.js and comparer/) area by area and
+ * runs the behaviour tests of the analyzer-comparer folder against each mutant.
  *
  * FEATURES & RATIONALE:
  * 1. Run one area at a time: AREA=<name> npx stryker run <this file>. The
- *    command runner reruns every test of a mutant, so the whole page against
- *    every test would take days.
+ *    command runner runs test files in order until one fails, so the tests that
+ *    drive the area go first.
  * 2. An area of comparer_page.js starts at a function it names and ends where
- *    the next begins, so an edit does not shift the ranges.
+ *    the next begins, so an edit does not shift the ranges; its prefixes name the
+ *    test files that drive it.
  * 3. The mounted copy is mutated: it is what the tests load.
  * ==============================================================================
  */
@@ -31,7 +31,7 @@ const PAGE = path.join(PAGE_DIR, 'comparer_page.js');
 const TESTS = path.join(repoPaths.rel('tools.test'), 'analyzer-comparer');
 
 // comparer_page.js in file order: the area, the function it starts at (null:
-// the file's first line) and the prefixes of its test files.
+// the file's first line) and the prefixes of the test files that run first.
 const PAGE_AREAS = [
 	['state', null, ['state-']],
 	['analysis', 'analysisOptions', ['analysis-']],
@@ -95,15 +95,15 @@ function areaOf(name) {
 
 const name = process.env.AREA;
 const { mutate, prefixes } = areaOf(name);
-const tests = fs
+const all = fs
 	.readdirSync(TESTS)
-	.filter(
-		(file) =>
-			file.endsWith('.test.cjs') && [...prefixes, 'contract-'].some((p) => file.startsWith(p))
-	)
+	.filter((file) => file.endsWith('.test.cjs'))
 	.sort();
-if (!tests.some((file) => prefixes.some((p) => file.startsWith(p))))
-	throw new Error(`analyzer-comparer: the area ${name} has no test`);
+const own = all.filter((file) => prefixes.some((p) => file.startsWith(p)));
+if (own.length === 0) throw new Error(`analyzer-comparer: the area ${name} has no test`);
+// The command stops at the first failing file: the area's own go first, so a
+// killed mutant is quick, and a survivor has passed every file of the folder.
+const tests = own.concat(all.filter((file) => !own.includes(file)));
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
