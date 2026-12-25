@@ -25,6 +25,7 @@ const artifact = require('../ci/site-artifact.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { setup } = require('./fixtures/site-verdict-controls.cjs');
 const { reader } = require('./fixtures/site-deploy-admission-controls.cjs');
+const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
 const SCRIPT = path.join(__dirname, '..', 'ci', 'site-verdict.cjs');
 const CNAME_LIMIT = 4096;
@@ -171,7 +172,8 @@ async function replacedDirectories() {
 /** The command line, with the real Git and a `gh` answering from the modelled run. */
 async function commandLine() {
 	const repository = fs.mkdtempSync(path.join(fs.realpathSync(require('node:os').tmpdir()), 'sv-'));
-	const git = (...args) => execFileSync('git', ['-C', repository, ...args], { encoding: 'utf8' });
+	const git = (...args) =>
+		execFileSync('git', ['-C', repository, ...args], { encoding: 'utf8', env: isolatedGitEnv() });
 	git('init', '-q');
 	const identity = ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid'];
 	git(...identity, '-c', 'commit.gpgsign=false', 'commit', '-q', '--allow-empty', '-m', 'planted');
@@ -210,7 +212,7 @@ child.execFileSync = (command, args, options) => {
 			cwd: value.files.sourceRoot,
 			encoding: 'utf8',
 			env: {
-				...process.env,
+				...isolatedGitEnv(),
 				...value.env,
 				NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --require ${JSON.stringify(preload)}`
 			}

@@ -67,14 +67,14 @@
 	],
 	"equivalents": [
 		{
-			"file": "tools/ci/site-verdict.cjs",
+			"file": "{tools}/ci/site-verdict.cjs",
 			"source": "stdio: ['ignore', 'pipe', 'pipe']",
 			"original": "'ignore'",
 			"replacement": "''",
 			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
 		},
 		{
-			"file": "tools/ci/site-verdict.cjs",
+			"file": "{tools}/ci/site-verdict.cjs",
 			"source": "stdio: ['ignore', 'pipe', 'pipe']",
 			"original": "'pipe'",
 			"replacement": "''",
