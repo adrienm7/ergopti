@@ -193,6 +193,10 @@ end
 --- @param options table { config, paused, enabled, llm, without, ctx, ctx_without, is_paused, before }
 --- @param body function Receives the world.
 function M.with_menu(options, body)
+	-- The catalogue and the renderer hold no case state, and dropping them after
+	-- each case made every case parse the whole locale again.
+	require("core.i18n.engine.i18n").get("button.cancel")
+	require("menu.engine.manifest_menu")
 	local saved = {}
 	for name, value in pairs(package.loaded) do saved[name] = value end
 	local saved_safe = rawget(_G, "i18n_safe")
