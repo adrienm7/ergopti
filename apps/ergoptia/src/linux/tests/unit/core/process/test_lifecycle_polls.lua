@@ -110,7 +110,9 @@ h.describe("focus polls", function()
 			h.assert_eq(world.listed, 0, "a refused listener wants no table")
 		end)
 	end)
+end)
 
+h.describe("focus polls: their life", function()
 	h.it("(lifecycle-polls) run between a start and a stop, once each", function()
 		with_polls(function(lifecycle, world)
 			local events = 0
