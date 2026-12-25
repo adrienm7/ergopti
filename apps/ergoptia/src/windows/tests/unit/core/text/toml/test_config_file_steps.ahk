@@ -28,7 +28,7 @@ class ConfigFileStepPiece {
 	static Unterminated := " W<Unterminated multi-line array for key "
 	static Unreadable := "Reported as unreadable so writers refuse to rebuild from it.>"
 	; The former name of the product: the locator's comment still gives it.
-	static Product := SecondLaunchProductNames()[2]
+	static Product := StrReplace(SecondLaunchEntryScripts()[2], ".ahk")
 }
 
 ; The generic writer.
