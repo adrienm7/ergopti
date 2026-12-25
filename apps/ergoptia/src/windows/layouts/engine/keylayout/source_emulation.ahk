@@ -604,6 +604,22 @@ _SrcEmu_Perform(Session, Mapping, Actions) {
 		Actions.Push(Map("type", "key", "key", Mapping["key"], "modifiers", Mapping["modifiers"].Clone()))
 }
 
+; Whether a held key or the running hold still holds a custom modifier: like the
+; two Shift keys, it stays on until the last one is released.
+_SrcEmu_StillHeld(Session, Id) {
+	Hold := Session["hold"]
+	if (Hold is Map) && Hold["entry"]["hold_modifier"] == Id
+		return true
+	for Code, Role in Session["held_keys"] {
+		if Role != "modifier"
+			continue
+		Held := Session["model"]["modifier_keys"][Code]
+		if Held["id"] == Id && Held["mode"] == "held"
+			return true
+	}
+	return false
+}
+
 _SrcEmu_StartHold(Session, Actions) {
 	Entry := Session["pending"]["entry"]
 	Session["hold"] := Map("entry", Entry, "code", Session["pending"]["code"])
@@ -620,9 +636,10 @@ _SrcEmu_EndHold(Session, Actions) {
 	Entry := Session["hold"]["entry"]
 	Session["hold"] := 0
 	if Entry["hold_modifier"] != "" {
-		if Session["model"]["custom"].Has(Entry["hold_modifier"])
-			Session["active"].Delete(Entry["hold_modifier"])
-		else
+		if Session["model"]["custom"].Has(Entry["hold_modifier"]) {
+			if !_SrcEmu_StillHeld(Session, Entry["hold_modifier"]) && Session["active"].Has(Entry["hold_modifier"])
+				Session["active"].Delete(Entry["hold_modifier"])
+		} else
 			Actions.Push(Map("type", "modifier", "id", Entry["hold_modifier"], "down", false))
 	}
 }
@@ -808,7 +825,7 @@ SourceEmulation_Release(Session, Code, Now) {
 	Session["held_keys"].Delete(Code)
 	if Role == "modifier" {
 		Modifier := Session["model"]["modifier_keys"][Code]
-		if Modifier["mode"] == "held" && Session["active"].Has(Modifier["id"])
+		if Modifier["mode"] == "held" && Session["active"].Has(Modifier["id"]) && !_SrcEmu_StillHeld(Session, Modifier["id"])
 			Session["active"].Delete(Modifier["id"])
 		return _SrcEmu_Result(true, Actions)
 	}

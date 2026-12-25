@@ -1169,6 +1169,79 @@
 					"actions": []
 				}
 			]
+		},
+		{
+			"name": "a custom modifier held by two keys stays until the last is released",
+			"steps": [
+				{ "press": "IntlBackslash", "held": [], "at": 0, "consumed": true, "actions": [] },
+				{ "press": "IntlRo", "held": [], "at": 0, "consumed": true, "actions": [] },
+				{ "release": "IntlBackslash", "at": 0, "consumed": true, "actions": [] },
+				{
+					"press": "KeyA",
+					"held": [],
+					"at": 0,
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "α" }]
+				},
+				{ "release": "KeyA", "at": 0, "consumed": false, "actions": [] },
+				{ "release": "IntlRo", "at": 0, "consumed": true, "actions": [] },
+				{ "press": "KeyA", "held": [], "at": 0, "consumed": false, "actions": [] },
+				{ "release": "KeyA", "at": 0, "consumed": false, "actions": [] }
+			]
+		},
+		{
+			"name": "a tap-hold and a key holding one custom modifier: the key outlives the hold",
+			"steps": [
+				{ "press": "IntlBackslash", "held": [], "at": 0, "consumed": true, "actions": [] },
+				{ "press": "Enter", "held": [], "at": 0, "consumed": true, "actions": [] },
+				{
+					"press": "KeyA",
+					"held": [],
+					"at": 200,
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "α" }]
+				},
+				{ "release": "KeyA", "at": 200, "consumed": false, "actions": [] },
+				{ "release": "Enter", "at": 250, "consumed": true, "actions": [] },
+				{
+					"press": "KeyA",
+					"held": [],
+					"at": 260,
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "α" }]
+				},
+				{ "release": "KeyA", "at": 260, "consumed": false, "actions": [] },
+				{ "release": "IntlBackslash", "at": 300, "consumed": true, "actions": [] },
+				{ "press": "KeyA", "held": [], "at": 310, "consumed": false, "actions": [] },
+				{ "release": "KeyA", "at": 310, "consumed": false, "actions": [] }
+			]
+		},
+		{
+			"name": "a tap-hold and a key holding one custom modifier: the hold outlives the key",
+			"steps": [
+				{ "press": "Enter", "held": [], "at": 0, "consumed": true, "actions": [] },
+				{
+					"press": "KeyA",
+					"held": [],
+					"at": 200,
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "α" }]
+				},
+				{ "release": "KeyA", "at": 200, "consumed": false, "actions": [] },
+				{ "press": "IntlBackslash", "held": [], "at": 210, "consumed": true, "actions": [] },
+				{ "release": "IntlBackslash", "at": 220, "consumed": true, "actions": [] },
+				{
+					"press": "KeyA",
+					"held": [],
+					"at": 230,
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "α" }]
+				},
+				{ "release": "KeyA", "at": 230, "consumed": false, "actions": [] },
+				{ "release": "Enter", "at": 250, "consumed": true, "actions": [] },
+				{ "press": "KeyA", "held": [], "at": 260, "consumed": false, "actions": [] },
+				{ "release": "KeyA", "at": 260, "consumed": false, "actions": [] }
+			]
 		}
 	]
 }

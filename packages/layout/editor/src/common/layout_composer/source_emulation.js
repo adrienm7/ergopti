@@ -421,6 +421,19 @@ var LayoutSourceEmulation = (function () {
 			actions.push({ type: 'key', key: mapping.key, modifiers: mapping.modifiers.slice() });
 	}
 
+	/**
+	 * Whether a held key or the running hold still holds a custom modifier: like
+	 * the two Shift keys, it stays on until the last one is released.
+	 */
+	function stillHeld(session, id) {
+		if (session.hold && session.hold.entry.holdModifier === id) return true;
+		return [...session.heldKeys].some(([code, role]) => {
+			if (role !== 'modifier') return false;
+			const held = session.model.modifierKeys.get(code);
+			return held.id === id && held.mode === 'held';
+		});
+	}
+
 	function startHold(session, actions) {
 		const entry = session.pending.entry;
 		session.hold = { entry, code: session.pending.code };
@@ -434,8 +447,9 @@ var LayoutSourceEmulation = (function () {
 		const entry = session.hold.entry;
 		session.hold = null;
 		if (entry.holdModifier === undefined) return;
-		if (session.model.custom.has(entry.holdModifier)) session.active.delete(entry.holdModifier);
-		else actions.push({ type: 'modifier', id: entry.holdModifier, down: false });
+		if (session.model.custom.has(entry.holdModifier)) {
+			if (!stillHeld(session, entry.holdModifier)) session.active.delete(entry.holdModifier);
+		} else actions.push({ type: 'modifier', id: entry.holdModifier, down: false });
 	}
 
 	/** Settle a pending tap-hold before another key: the tap, or the hold from its threshold. */
@@ -575,7 +589,8 @@ var LayoutSourceEmulation = (function () {
 		session.heldKeys.delete(code);
 		if (role === 'modifier') {
 			const modifier = session.model.modifierKeys.get(code);
-			if (modifier.mode === 'held') session.active.delete(modifier.id);
+			if (modifier.mode === 'held' && !stillHeld(session, modifier.id))
+				session.active.delete(modifier.id);
 			return { consumed: true, actions };
 		}
 		if (session.pending && session.pending.code === code) {

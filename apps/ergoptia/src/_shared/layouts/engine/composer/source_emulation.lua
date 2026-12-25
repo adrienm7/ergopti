@@ -479,6 +479,19 @@ local function perform(session, mapping, actions)
 	end
 end
 
+--- Whether a held key or the running hold still holds a custom modifier: like
+--- the two Shift keys, it stays on until the last one is released.
+local function still_held(session, id)
+	if session.hold ~= nil and session.hold.entry.hold_modifier == id then return true end
+	for code, role in pairs(session.held_keys) do
+		if role == "modifier" then
+			local held = session.model.modifier_keys[code]
+			if held.id == id and held.mode == "held" then return true end
+		end
+	end
+	return false
+end
+
 --- Starts the hold of the pending tap-hold.
 local function start_hold(session, actions)
 	local entry = session.pending.entry
@@ -499,7 +512,7 @@ local function end_hold(session, actions)
 	session.hold = nil
 	if entry.hold_modifier ~= nil then
 		if session.model.custom[entry.hold_modifier] ~= nil then
-			session.active[entry.hold_modifier] = nil
+			if not still_held(session, entry.hold_modifier) then session.active[entry.hold_modifier] = nil end
 		else
 			actions[#actions + 1] = { type = "modifier", id = entry.hold_modifier, down = false }
 		end
@@ -666,7 +679,7 @@ function M.release(session, code, now)
 	session.held_keys[code] = nil
 	if role == "modifier" then
 		local modifier = session.model.modifier_keys[code]
-		if modifier.mode == "held" then session.active[modifier.id] = nil end
+		if modifier.mode == "held" and not still_held(session, modifier.id) then session.active[modifier.id] = nil end
 		return true, actions
 	end
 	if session.pending ~= nil and session.pending.code == code then
