@@ -150,13 +150,25 @@ vm.runInContext(
 	appsContext
 );
 vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_calendar.js')), appsContext);
-vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_manifest_keys.js')), appsContext);
+const manifestKeys = repoPaths.rel('lab.ui', 'metrics_manifest_keys.js');
+vm.runInContext(read(manifestKeys), appsContext, { filename: path.join(root, manifestKeys) });
 const manifestKeyVectors = JSON.parse(
 	read('apps/ergoptia/src/_shared/tests/corpus/keystats/manifest_key_vectors.json')
 );
 for (const vector of manifestKeyVectors) {
 	assert.strictEqual(appsContext.metricsManifestKey(vector.label), vector.key);
 	assert.strictEqual(appsContext.metricsManifestLabel(vector.key), vector.label);
+}
+
+for (const [name, key] of [
+	['_system', '~_system'],
+	['_sys', '~_sys'],
+	['~a', '~~a'],
+	['a~', 'a~'],
+	['', '']
+]) {
+	assert.strictEqual(appsContext.metricsManifestKey(name), key);
+	assert.strictEqual(appsContext.metricsManifestLabel(key), name);
 }
 
 require('./support/theme-tokens.cjs').installThemeTokens(appsContext);

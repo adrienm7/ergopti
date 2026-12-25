@@ -32,6 +32,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
+const vm = require('vm');
 const p = require('path');
 
 const ROOT = p.resolve(__dirname, '..', '..');
@@ -46,10 +47,11 @@ function check(condition, message) {
 }
 
 function load_api() {
-	const src = fs.readFileSync(p.join(ROOT, REL), 'utf8');
-	const window = {};
-	new Function('window', src)(window);
-	return window.metrics_freshness;
+	const file = p.join(ROOT, REL);
+	const context = vm.createContext({ window: {} });
+	// Loaded under its file name, so the mutation lane can follow it.
+	vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
+	return context.window.metrics_freshness;
 }
 
 const api = load_api();
@@ -73,6 +75,10 @@ if (api) {
 	);
 	check(stale.text.includes('14:05'), `${REL}: the label must carry the time, got "${stale.text}"`);
 	check(!stale.text.includes('{date}'), `${REL}: the placeholder must be filled`);
+
+	// Any instant after the epoch is a date, and no publication is older than none.
+	const dawn = api.describe_freshness({ state: 'stale', generated_at: 1 }, en, 'en');
+	check(dawn.visible, `${REL}: an instant after the epoch is a date`);
 
 	// ── 2. First open and failures ──────────────────────────────────────────
 	const loading = api.describe_freshness({ state: 'loading' }, en, 'en');
@@ -125,6 +131,10 @@ if (api) {
 {
 	const { loadBanner } = require('./support/banner-dom.cjs');
 	const page = loadBanner(p.join(ROOT, REL));
+	check(
+		page.window.metrics_freshness.show({ state: 'loading' }, -2) === false,
+		`${REL}: a revision no host publishes must be refused`
+	);
 	page.window.metrics_freshness.show({ state: 'stale', generated_at: AT }, 1);
 	page.window.metrics_freshness.mark_incomplete('range', true);
 	const banner = page.body.children.find((child) => child.id === 'metrics_freshness_banner');
