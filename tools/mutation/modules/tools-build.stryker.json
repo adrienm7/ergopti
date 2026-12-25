@@ -750,6 +750,105 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 596,
+			"column": 42,
+			"mutator": "StringLiteral",
+			"source": "return JSON.parse(fs.readFileSync(out, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 668,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (output && typeof output === 'object' && !reached.has(output.dead)) {",
+			"replacement": "true",
+			"reason": "a plain string output has no dead state, and the state \"undefined\" holds no rule"
+		},
+		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 668,
+			"column": 9,
+			"mutator": "LogicalOperator",
+			"source": "if (output && typeof output === 'object' && !reached.has(output.dead)) {",
+			"replacement": "output || typeof output === 'object'",
+			"reason": "a plain string output has no dead state, and the state \"undefined\" holds no rule"
+		},
+		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 668,
+			"column": 19,
+			"mutator": "ConditionalExpression",
+			"source": "if (output && typeof output === 'object' && !reached.has(output.dead)) {",
+			"replacement": "true",
+			"reason": "a plain string output has no dead state, and the state \"undefined\" holds no rule"
+		},
+		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 726,
+			"column": 27,
+			"mutator": "EqualityOperator",
+			"source": "const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] <= b[0]",
+			"reason": "the two compared keys are never equal"
+		},
+		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 726,
+			"column": 46,
+			"mutator": "ConditionalExpression",
+			"source": "const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "false",
+			"reason": "the two compared keys are never equal"
+		},
+		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 726,
+			"column": 46,
+			"mutator": "ConditionalExpression",
+			"source": "const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "true",
+			"reason": "the two compared keys are never equal"
+		},
+		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 726,
+			"column": 46,
+			"mutator": "EqualityOperator",
+			"source": "const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] <= b[0]",
+			"reason": "the two compared keys are never equal"
+		},
+		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 726,
+			"column": 46,
+			"mutator": "EqualityOperator",
+			"source": "const byKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"replacement": "a[0] >= b[0]",
+			"reason": "the two compared keys are never equal"
+		},
+		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 814,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/import-kalamine-layouts.cjs",
+			"line": 831,
+			"column": 60,
+			"mutator": "StringLiteral",
+			"source": "const current = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
 			"file": "tools/build/linux-package-version.cjs",
 			"line": 37,
 			"column": 6,
@@ -802,6 +901,42 @@
 			"source": "fs.rmSync(stage, { recursive: true, force: true });",
 			"replacement": "false",
 			"reason": "the staging folder exists when it is removed, so force changes nothing"
+		},
+		{
+			"file": "tools/build/macos-release-publication.cjs",
+			"line": 26,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "defaults ?? JSON.parse(fs.readFileSync(shared('updater/data/defaults.json'), 'utf8'))",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/macos-release-publication.cjs",
+			"line": 84,
+			"column": 31,
+			"mutator": "Regex",
+			"source": "return { text: value.replace(/\\n$/, ''), signature: match[1] };",
+			"replacement": "/\\n/",
+			"reason": "the fragment pattern admits one line break at most, at the very end"
+		},
+		{
+			"file": "tools/build/macos-release-publication.cjs",
+			"line": 94,
+			"column": 11,
+			"mutator": "ArrayDeclaration",
+			"source": "owned = [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "removing the placeholder entry fails inside the cleanup, which keeps the first refusal"
+		},
+		{
+			"file": "tools/build/macos-release-publication.cjs",
+			"line": 359,
+			"column": 24,
+			"mutator": "StringLiteral",
+			"source": "else throw new Error('Invalid public archive command.');",
+			"replacement": "\"\"",
+			"reason": "the catch prints one fixed message whatever was thrown"
 		},
 		{
 			"file": "tools/build/pin-ollama-release.cjs",
@@ -973,6 +1108,123 @@
 			"source": "fillCatalogue(JSON.parse(fs.readFileSync(shared(LOCALES, file), 'utf8')))",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 76,
+			"column": 28,
+			"mutator": "Regex",
+			"source": "const CONFLICTS_ANYWHERE = /(^|[{,])\\s*conflicts\\s*=/;",
+			"replacement": "/([{,])\\s*conflicts\\s*=/",
+			"reason": "the body always opens with a brace, so the line start never stands alone"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 83,
+			"column": 70,
+			"mutator": "StringLiteral",
+			"source": "return new Set(Object.keys(JSON.parse(fs.readFileSync(LOCALE_NAMES, 'utf8')).locales));",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 93,
+			"column": 59,
+			"mutator": "StringLiteral",
+			"source": "for (const source of JSON.parse(fs.readFileSync(SOURCES, 'utf8')).lists) {",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 139,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "chars[0] !== chars[0].toLowerCase() &&",
+			"replacement": "true",
+			"reason": "a first character without a case leaves a trigger already returned as all lower case"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 229,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (over.length === 0 || firesInLanguage(entry, withoutMasked(list, over), own))",
+			"replacement": "false",
+			"reason": "with no mask the list is unchanged and the same test answers true again"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 244,
+			"column": 35,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const id of packs.order ?? []) {",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no pack or section is named after the placeholder"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 296,
+			"column": 63,
+			"mutator": "ArrayDeclaration",
+			"source": "for (const section of Array.isArray(sections) ? sections : [])",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "no pack or section is named after the placeholder"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 297,
+			"column": 9,
+			"mutator": "OptionalChaining",
+			"source": "if (section?.recommended?.enabled === true) on.add(`${group}.${section.id}`);",
+			"replacement": "section.recommended",
+			"reason": "a TOML section list holds no null"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 320,
+			"column": 76,
+			"mutator": "ArrowFunction",
+			"source": "function tagText(text, ownLanguage, lists, languages, label, recommended = () => false) {",
+			"replacement": "() => undefined",
+			"reason": "undefined is as false as false"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 331,
+			"column": 18,
+			"mutator": "EqualityOperator",
+			"source": "for (let i = 0; i < lines.length; i++) {",
+			"replacement": "i <= lines.length",
+			"reason": "the line past the end matches no header and no entry"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 355,
+			"column": 38,
+			"mutator": "ConditionalExpression",
+			"source": "const bad = written.filter((c) => typeof c !== 'string' || !languages.has(c));",
+			"replacement": "false",
+			"reason": "the language set holds only strings"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 359,
+			"column": 73,
+			"mutator": "StringLiteral",
+			"source": "} else if (CONFLICTS_ANYWHERE.test(body.replace(/\"(?:[^\"\\\\]|\\\\.)*\"/g, '\"\"'))) {",
+			"replacement": "\"\"",
+			"reason": "no valid entry puts a conflicts member right after a string without a comma"
+		},
+		{
+			"file": "tools/build/tag-hotstring-conflicts.cjs",
+			"line": 413,
+			"column": 18,
+			"mutator": "ObjectLiteral",
+			"source": "if (!check) run({ check: false });",
+			"replacement": "{}",
+			"reason": "an absent check is as false as false"
 		},
 		{
 			"file": "tools/deploy/fix-ahk-encoding.cjs",
@@ -1243,6 +1495,60 @@
 			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
 			"replacement": "/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n))/m",
 			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
+		},
+		{
+			"file": "tools/dev/sync-private-ahk.js",
+			"line": 67,
+			"column": 48,
+			"mutator": "StringLiteral",
+			"source": "const extra2 = after2Match ? after2Match[0] : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "the block is only compared, and both sides get the same placeholder"
+		},
+		{
+			"file": "tools/dev/sync-private-ahk.js",
+			"line": 82,
+			"column": 24,
+			"mutator": "StringLiteral",
+			"source": "let publicForCompare = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "both are read only after the public file has filled them"
+		},
+		{
+			"file": "tools/dev/sync-private-ahk.js",
+			"line": 83,
+			"column": 21,
+			"mutator": "StringLiteral",
+			"source": "let publicContent = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "both are read only after the public file has filled them"
+		},
+		{
+			"file": "tools/dev/sync-private-ahk.js",
+			"line": 113,
+			"column": 47,
+			"mutator": "Regex",
+			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
+			"replacement": "/\\uFEFF/",
+			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
+		},
+		{
+			"file": "tools/dev/sync-private-ahk.js",
+			"line": 113,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
+		},
+		{
+			"file": "tools/dev/sync-private-ahk.js",
+			"line": 113,
+			"column": 64,
+			"mutator": "StringLiteral",
+			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
 		},
 		{
 			"file": "tools/diagnostics/windows_group7_trace.cjs",
