@@ -94,17 +94,24 @@ const lua = [
 	''
 ].join('\n');
 
-fs.writeFileSync(shared('shortcuts', 'engine', 'slot_roles_data.lua'), lua, 'utf8');
-
 // The Windows projection: one driver's table, its keys with the chord name and
 // label each one prints, read by windows/keyboard/engine/slot_roles.ahk.
 const chords = JSON.parse(
 	fs.readFileSync(shared('shortcuts', 'data', 'actions', 'modifier_chords.json'), 'utf8')
 );
 const WINDOWS = 'windows';
-const ahkString = (value) => '"' + String(value).replace(/`/g, '``').replace(/"/g, '`"') + '"';
+const ahkString = (value) => {
+	// String(undefined) would ship the word "undefined" as a name or a label.
+	if (typeof value !== 'string') throw new Error(`not an AutoHotkey string: ${value}`);
+	return '"' + value.replace(/`/g, '``').replace(/"/g, '`"') + '"';
+};
 const windowsLabels = new Map(chords.platforms[WINDOWS].modifiers.map((m) => [m.id, m.label]));
 const ahkRoles = order.filter((name) => data.roles[name][WINDOWS] !== null);
+for (const name of ahkRoles) {
+	const native = data.roles[name][WINDOWS];
+	if (!windowsLabels.get(native))
+		throw new Error(`windows modifier "${native}" has no label in modifier_chords.json`);
+}
 const ahkKeys = [
 	...chords.keys.map((key) => ({
 		id: key.id,
@@ -155,5 +162,7 @@ const ahk = [
 	'}',
 	''
 ].join('\n');
+// Both texts are built first, so a refused label leaves neither file half updated.
+fs.writeFileSync(shared('shortcuts', 'engine', 'slot_roles_data.lua'), lua, 'utf8');
 fs.writeFileSync(shared('..', 'windows', '_generated', 'slot_roles.ahk'), ahk, 'utf8');
 console.log('[OK] Generated the neutral slot role table.');
