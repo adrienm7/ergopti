@@ -27,9 +27,10 @@ _AMA_EnablePortFake(Seen) {
 ; An enable waits until every earlier request gave its files back. On a real Windows the
 ; process of an earlier test may still hold one for a moment.
 _AMA_AwaitSettledRequests() {
-	Deadline := A_TickCount + 5000
-	while !(LLM_AuxRetryCleanupDebt() && LLM_CurlRetryCleanupDebt()) && A_TickCount < Deadline
-		Sleep(20)
+	Started := A_TickCount
+	while !(LLM_AuxRetryCleanupDebt() && LLM_CurlRetryCleanupDebt())
+		&& A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
+		Sleep(10)
 	AssertTrue(LLM_AuxRetryCleanupDebt(), "an earlier request still owes its cleanup")
 	AssertTrue(LLM_CurlRetryCleanupDebt(), "an earlier curl still owes its files")
 	AssertFalse(A_IsSuspended, "an earlier test left the driver paused")
