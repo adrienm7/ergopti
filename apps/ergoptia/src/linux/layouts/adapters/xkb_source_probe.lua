@@ -42,7 +42,6 @@ local LOCKED_COMPONENT = 0x8
 local INPUT_COMPONENTS = 0xf -- Effective, depressed, latched and locked masks.
 local OBSERVED_COMPONENTS = GROUP_COMPONENTS + INPUT_COMPONENTS
 local SOURCE_EVENTS = 0x7
-local SUPERSEDED = "native-construction-owner-retired"
 
 
 
@@ -311,7 +310,7 @@ local function connect(native, display_name)
 	if _connection then retire_published() end
 	--- Ends the construction once it is no longer the one in progress.
 	local function still_ours()
-		if not construction_current(native, attempt) then error(SUPERSEDED, 0) end
+		if not construction_current(native, attempt) then error(attempt) end
 	end
 	local called, reason = pcall(function()
 		still_ours()
@@ -361,7 +360,8 @@ local function connect(native, display_name)
 	if not called or reason then
 		abandon_construction(connection)
 		_construction = nil
-		return nil, (called or reason == SUPERSEDED) and reason or "native-construction-refused"
+		if called then return nil, reason end
+		return nil, reason == attempt and "native-construction-owner-retired" or "native-construction-refused"
 	end
 	_connection, _display_name = connection, display_name
 	_property_facts = { status = "unavailable", reason = connection.xi_opcode and "native-property-unobserved" or "native-xi-undeclared" }
@@ -375,7 +375,7 @@ local function connect(native, display_name)
 	if not current then
 		retire_published()
 		_construction = nil
-		return nil, SUPERSEDED
+		return nil, "native-construction-owner-retired"
 	end
 	_construction = nil
 	return connection
