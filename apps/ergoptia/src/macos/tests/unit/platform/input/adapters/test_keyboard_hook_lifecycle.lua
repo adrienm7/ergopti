@@ -9,19 +9,9 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.platform.input_adapters_world")
 local EventTap = require("tests.support.platform.input_adapters_eventtap")
 
---- Runs a case over a fresh adapter.
---- @param callback function Receives the hook, the fake eventtap and the logger.
-local function with_hook(callback)
-	local eventtap = EventTap.make()
-	World.with_adapter("platform.input.keyboard_hook", { hs = {
-		eventtap = eventtap,
-		application = { frontmostApplication = function() return nil end },
-		timer = { secondsSinceEpoch = function() return 0 end },
-	} }, function(hook, logger) callback(hook, eventtap, logger) end)
-end
+local with_hook = EventTap.with_keyboard_hook
 
 --- A raw consumer that counts its events and consumes them.
 local function counting()
