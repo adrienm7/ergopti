@@ -238,7 +238,7 @@ function structural(own, { more = [], kind = 'package', ...input } = {}) {
 	});
 }
 const ROOT_DIRS = '_generated, catalog, docs, locales, schema, src, tests';
-const ROOT_FILES = 'CHANGELOG.md, README.md, competitors.json, module.json, package.json';
+const ROOT_FILES = structure.ROOT_FILES.join(', ');
 const SIDES = 'common, windows, macos, linux, web';
 const OWN = [
 	['x/a', `x/: unknown folder (allowed: ${ROOT_DIRS})`],
