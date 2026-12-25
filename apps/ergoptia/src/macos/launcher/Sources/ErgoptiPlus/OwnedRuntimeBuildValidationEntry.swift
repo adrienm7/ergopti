@@ -4,7 +4,12 @@ import Foundation
 import Security
 
 enum OwnedRuntimeBuildValidationEntry {
-	static func validate(arguments: [String]) -> Bool {
+	/// - Parameters:
+	///   - admitsCertificate: Whether these bytes are a certificate; the system's answer by default.
+	///   - signatures: What the system answers about the artifact's signature.
+	static func validate(arguments: [String],
+		admitsCertificate: (Data) -> Bool = { SecCertificateCreateWithData(nil, $0 as CFData) != nil },
+		signatures: OwnedRuntimeInstallOwner.Signatures = .init()) -> Bool {
 		guard getuid() != 0, getuid() == geteuid(), arguments.count == 4,
 			["--products", "--installer", "--installed-source"].contains(arguments[1]),
 			arguments.allSatisfy({ !$0.contains("\0") }),
@@ -13,12 +18,12 @@ enum OwnedRuntimeBuildValidationEntry {
 			let artifact = URL(fileURLWithPath: arguments[2]).resolvingSymlinksInPath()
 			let leafURL = URL(fileURLWithPath: arguments[3]).resolvingSymlinksInPath()
 			let leaf = try certificateBytes(at: leafURL)
-			guard !leaf.isEmpty, leaf.count <= 65_536, SecCertificateCreateWithData(nil, leaf as CFData) != nil else { return false }
+			guard admitsCertificate(leaf) else { return false }
 			let tree = try OwnedRuntimeInstallTree(root: arguments[1] == "--installed-source" ? artifact.deletingLastPathComponent() : artifact, protected: false)
 			try tree.verify()
-			if arguments[1] == "--products" { try OwnedRuntimeInstallOwner.validateSignedProductsForBuild(at: artifact, leaf: leaf) }
-			else if arguments[1] == "--installer" { try OwnedRuntimeInstallOwner.validateSignedInstallerForBuild(at: artifact, leaf: leaf) }
-			else { try OwnedRuntimeInstallOwner.validateSignedInstalledSourceForBuild(at: artifact, leaf: leaf) }
+			if arguments[1] == "--products" { try OwnedRuntimeInstallOwner.validateSignedProductsForBuild(at: artifact, leaf: leaf, signatures: signatures) }
+			else if arguments[1] == "--installer" { try OwnedRuntimeInstallOwner.validateSignedInstallerForBuild(at: artifact, leaf: leaf, signatures: signatures) }
+			else { try OwnedRuntimeInstallOwner.validateSignedInstalledSourceForBuild(at: artifact, leaf: leaf, signatures: signatures) }
 			try tree.verify()
 			return tree.releaseOwnedDescriptors()
 		} catch { return false }

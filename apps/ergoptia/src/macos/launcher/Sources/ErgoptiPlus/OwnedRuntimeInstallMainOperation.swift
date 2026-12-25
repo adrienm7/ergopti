@@ -214,18 +214,9 @@ enum OwnedRuntimeInstallMainOperation {
 			try source.verify()
 			let stage = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/.runtime-installer-" + UUID().uuidString + "/Helper.app")
 			let requirement = stagedRequirement(leaf: publisher.leaf, slices: slices)
-			let directory = OwnedVirtualHIDDaemonReportMainOperation.quote(stage.deletingLastPathComponent().path)
 			program = OwnedVirtualHIDDaemonReportMainOperation.stagedHelperProgram(source: helper.path, stage: stage,
 				requirement: requirement, digest: hex(SHA256.hash(data: bytes))) { executable in
-				// The helper retires its own stage on success; any other exit leaves a copy only this shell can remove.
-				// The helper's trail goes to stdout with its answer line: `do shell script` drops the stderr of a
-				// shell that succeeded, and the helper exits 0 with a half-finished result, so the service step that
-				// did not finish was never named (field report 2026-12-16). A failed shell keeps it on stderr.
-				driverStep + staleStep + "task_step=helper; task_status=0; task_line=$(/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "
-					+ OwnedVirtualHIDDaemonReportMainOperation.quote(executable) + " " + mode.helperArgument + " 2>&1) || task_status=$?; "
-					+ "if [ -d \(directory) ] && [ ! -L \(directory) ]; then /bin/rm -rf \(directory); fi; "
-					+ "if [ \"$task_status\" = 0 ]; then printf '%s\\n' \"$task_line\"; else printf '%s\\n' \"$task_line\" >&2; fi; "
-					+ "exit \"$task_status\""
+				driverStep + staleStep + helperTransaction(executable, mode: mode, stage: stage.deletingLastPathComponent().path)
 			}
 		} catch {
 			return refuse("helper_unreadable", "the downloaded installer helper could not be read and verified")
@@ -241,27 +232,46 @@ enum OwnedRuntimeInstallMainOperation {
 		LauncherLog.write("\(mode.logName): asking for the administrator prompt.")
 		var error: NSDictionary?
 		let output = script.executeAndReturnError(&error)
+		let outcome = Self.outcome(error: error, output: output.stringValue ?? "", mode: mode)
+		LauncherLog.write("\(mode.logName): \(outcome.log).")
+		return answer(outcome.line, outcome.status)
+	}
+
+	/// The staged helper's run inside the administrator shell, and what the shell says and removes after it.
+	/// The helper retires its own stage on success; any other exit leaves a copy only this shell can remove.
+	/// The helper's trail goes to stdout with its answer line: `do shell script` drops the stderr of a
+	/// shell that succeeded, and the helper exits 0 with a half-finished result, so the service step that
+	/// did not finish was never named (field report 2026-12-16). A failed shell keeps it on stderr.
+	/// - Parameters:
+	///   - executable: The staged helper's program.
+	///   - stage: The folder that holds only this staged helper.
+	static func helperTransaction(_ executable: String, mode: Mode, stage: String) -> String {
+		let directory = OwnedVirtualHIDDaemonReportMainOperation.quote(stage)
+		return "task_step=helper; task_status=0; task_line=$(/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "
+			+ OwnedVirtualHIDDaemonReportMainOperation.quote(executable) + " " + mode.helperArgument + " 2>&1) || task_status=$?; "
+			+ "if [ -d \(directory) ] && [ ! -L \(directory) ]; then /bin/rm -rf \(directory); fi; "
+			+ "if [ \"$task_status\" = 0 ]; then printf '%s\\n' \"$task_line\"; else printf '%s\\n' \"$task_line\" >&2; fi; "
+			+ "exit \"$task_status\""
+	}
+
+	/// The answer, the exit status and the log line for what the administrator prompt gave back.
+	/// - Parameters:
+	///   - error: AppleScript's error, or nil when the shell succeeded.
+	///   - output: The shell's standard output.
+	static func outcome(error: NSDictionary?, output: String, mode: Mode) -> (line: String, status: Int32, log: String) {
 		if let error {
 			let number = error[NSAppleScript.errorNumber] as? Int ?? 0
-			if number == userCancelled {
-				LauncherLog.write("\(mode.logName): the administrator prompt was cancelled.")
-				return answer(mode.requestKind + "|1|cancelled", 1)
-			}
+			if number == userCancelled { return (mode.requestKind + "|1|cancelled", 1, "the administrator prompt was cancelled") }
 			let message = error[NSAppleScript.errorMessage] as? String ?? ""
 			let step = failedStep(message)
-			LauncherLog.write("\(mode.logName): the administrator shell failed with status \(number) at step "
-				+ (step ?? "unnamed") + ": " + oneLine(message) + ".")
 			let cause = step == nil ? nil : trailCause(message)
-			return answer(mode.requestKind + "|1|failed|" + String(number) + (step.map { "|" + $0 } ?? "")
-				+ (cause.map { "|" + $0 } ?? ""), 75)
+			return (mode.requestKind + "|1|failed|" + String(number) + (step.map { "|" + $0 } ?? "") + (cause.map { "|" + $0 } ?? ""), 75,
+				"the administrator shell failed with status \(number) at step " + (step ?? "unnamed") + ": " + oneLine(message))
 		}
-		let shellOutput = output.stringValue ?? ""
-		guard let relayed = relayedAnswer(shellOutput, mode: mode) else {
-			LauncherLog.write("\(mode.logName): the helper answered no closed result line.")
-			return answer(mode.requestKind + "|1|failed|unanswered", 75)
+		guard let relayed = relayedAnswer(output, mode: mode) else {
+			return (mode.requestKind + "|1|failed|unanswered", 75, "the helper answered no closed result line")
 		}
-		LauncherLog.write("\(mode.logName): the helper answered \(relayed).")
-		return answer(relayed, 0)
+		return (relayed, 0, "the helper answered \(relayed)")
 	}
 
 	/// The helper's full successes: any other closed result is half-finished and carries the trail.
