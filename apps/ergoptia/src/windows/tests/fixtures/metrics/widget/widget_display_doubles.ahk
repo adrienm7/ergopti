@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/widget_display_doubles.ahk
+﻿; tests/fixtures/metrics/widget/widget_display_doubles.ahk
 
 ; ==============================================================================
 ; MODULE: Widget Display Doubles
@@ -10,10 +10,10 @@
 
 #Requires AutoHotkey v2.0
 
-#Include child_harness.ahk
-#Include ../../../_generated/config_keys.ahk
-#Include ../../../core/logger/engine/tick_count.ahk
-#Include ../../../metrics/ui/wpm/display.ahk
+#Include ../child_harness.ahk
+#Include ../../../../_generated/config_keys.ahk
+#Include ../../../../core/logger/engine/tick_count.ahk
+#Include ../../../../metrics/ui/wpm/display.ahk
 
 
 

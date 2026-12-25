@@ -1889,7 +1889,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_history_receipts.ahk
 #Include unit/metrics/engine/journal/test_prefetch_blob.ahk
 #Include unit/metrics/engine/journal/test_prefetch_worker_entry.ahk
-#Include unit/metrics/engine/view/test_usage_counter.ahk
+#Include unit/metrics/engine/reader/test_usage_counter.ahk
 #Include unit/metrics/engine/journal/test_prefetch_progress.ahk
 #Include unit/metrics/engine/journal/test_prefetch_foreground.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_copy_failure.ahk

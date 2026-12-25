@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/capture_hook_body.ahk
+﻿; tests/fixtures/metrics/journal/capture_hook_body.ahk
 
 ; ==============================================================================
 ; MODULE: Capture Hook Cases
@@ -11,7 +11,7 @@
 #Requires AutoHotkey v2.0
 
 #Include keystats_core.ahk
-#Include recorded_rows.ahk
+#Include ../recorded_rows.ahk
 
 global HIGH := Chr(0xD83D), LOW := Chr(0xDE00), FACE := Chr(0x1F600)
 

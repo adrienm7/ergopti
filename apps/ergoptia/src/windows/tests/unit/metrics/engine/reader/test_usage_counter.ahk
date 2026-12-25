@@ -1,4 +1,4 @@
-﻿; tests/unit/metrics/engine/view/test_usage_counter.ahk
+﻿; tests/unit/metrics/engine/reader/test_usage_counter.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Counter Tests

@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/widget_edit_body.ahk
+﻿; tests/fixtures/metrics/widget/widget_edit_body.ahk
 
 ; ==============================================================================
 ; MODULE: Widget Edit Child
@@ -9,9 +9,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include child_harness.ahk
-#Include ../../../metrics/ui/wpm/config.ahk
-#Include ../../../metrics/ui/wpm/edit.ahk
+#Include ../child_harness.ahk
+#Include ../../../../metrics/ui/wpm/config.ahk
+#Include ../../../../metrics/ui/wpm/edit.ahk
 
 
 

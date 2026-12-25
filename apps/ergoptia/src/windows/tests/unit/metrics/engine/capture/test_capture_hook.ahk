@@ -12,8 +12,8 @@
 #Include ../../../../support/metrics/child_cases.ahk
 
 Test("Capture hook: each key is recorded once, whole and in its window (capture-hook-keys)",
-	ChildCases_Run.Bind("capture_hook_body.ahk", 21))
+	ChildCases_Run.Bind("journal\capture_hook_body.ahk", 21))
 Test("Capture hook: each window's time is written once (capture-hook-windows)",
-	ChildCases_Run.Bind("capture_context_body.ahk", 15))
+	ChildCases_Run.Bind("journal\capture_context_body.ahk", 15))
 Test("Capture hook: stopping writes the last window and frees the keyboard (capture-hook-stop)",
-	ChildCases_Run.Bind("capture_stop_body.ahk", 6))
+	ChildCases_Run.Bind("journal\capture_stop_body.ahk", 6))

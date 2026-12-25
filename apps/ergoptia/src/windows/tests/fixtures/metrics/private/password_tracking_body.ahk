@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/password_tracking_body.ahk
+﻿; tests/fixtures/metrics/private/password_tracking_body.ahk
 
 ; ==============================================================================
 ; MODULE: Password Focus Tracking Child

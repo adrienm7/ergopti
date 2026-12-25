@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/keystats_core.ahk
+﻿; tests/fixtures/metrics/journal/keystats_core.ahk
 
 ; ==============================================================================
 ; MODULE: Metrics Core Child
@@ -15,24 +15,24 @@
 #Warn All, Off
 
 ; Read while the sources below load.
-global _VendorDir := A_ScriptDir . "\..\..\..\vendor"
+global _VendorDir := A_ScriptDir . "\..\..\..\..\vendor"
 
-#Include ../../../core/fs/adapters/file_system.ahk
-#Include ../../../core/fs/engine/sqlite3.ahk
-#Include ../../../core/crypto/crypto.ahk
-#Include ../../../core/text/engine/json.ahk
-#Include ../../../core/text/engine/utils.ahk
-#Include ../../../core/text/engine/toml/helpers.ahk
-#Include ../../../core/timing/engine/config.ahk
-#Include ../../../core/logger/engine/tick_count.ahk
-#Include ../../../core/events/boot_clock.ahk
-#Include ../../../core/events/timer_scheduler.ahk
-#Include ../../../metrics/engine/walker/walker.ahk
-#Include ../../../metrics/engine/keystats.ahk
-#Include ../../../metrics/engine/privacy/hotstring_family.ahk
-#Include ../../../metrics/engine/filters.ahk
-#Include ../../../metrics/engine/capture/hook.ahk
-#Include ../../../metrics/engine/system/watchers.ahk
+#Include ../../../../core/fs/adapters/file_system.ahk
+#Include ../../../../core/fs/engine/sqlite3.ahk
+#Include ../../../../core/crypto/crypto.ahk
+#Include ../../../../core/text/engine/json.ahk
+#Include ../../../../core/text/engine/utils.ahk
+#Include ../../../../core/text/engine/toml/helpers.ahk
+#Include ../../../../core/timing/engine/config.ahk
+#Include ../../../../core/logger/engine/tick_count.ahk
+#Include ../../../../core/events/boot_clock.ahk
+#Include ../../../../core/events/timer_scheduler.ahk
+#Include ../../../../metrics/engine/walker/walker.ahk
+#Include ../../../../metrics/engine/keystats.ahk
+#Include ../../../../metrics/engine/privacy/hotstring_family.ahk
+#Include ../../../../metrics/engine/filters.ahk
+#Include ../../../../metrics/engine/capture/hook.ahk
+#Include ../../../../metrics/engine/system/watchers.ahk
 
 
 
@@ -232,7 +232,7 @@ _Child_Open(Name) {
 
 ; Runs every case and writes one line for each to the file named on the command line.
 Child_Main(Bodies) {
-	TimingsLoadShared(A_ScriptDir . "\..\..\..\..\_shared")
+	TimingsLoadShared(A_ScriptDir . "\..\..\..\..\..\_shared")
 	_Child_Remember()
 	for Body in Bodies {
 		_Child_Open(Body.Name)

@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/clipboard_capture_body.ahk
+﻿; tests/fixtures/metrics/private/clipboard_capture_body.ahk
 
 ; ==============================================================================
 ; MODULE: Clipboard Capture Child
@@ -9,10 +9,10 @@
 
 #Requires AutoHotkey v2.0
 
-#Include child_harness.ahk
-#Include child_watch.ahk
-#Include ../../../core/logger/engine/tick_count.ahk
-#Include ../../../metrics/engine/capture/clipboard.ahk
+#Include ../child_harness.ahk
+#Include ../child_watch.ahk
+#Include ../../../../core/logger/engine/tick_count.ahk
+#Include ../../../../metrics/engine/capture/clipboard.ahk
 
 ; The native doubles below also take the harness's own timer away
 SetTimer(() => ExitApp(3), -10000)

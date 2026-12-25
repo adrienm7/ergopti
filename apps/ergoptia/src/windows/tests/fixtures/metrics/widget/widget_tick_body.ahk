@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/widget_tick_body.ahk
+﻿; tests/fixtures/metrics/widget/widget_tick_body.ahk
 
 ; ==============================================================================
 ; MODULE: Widget Tick Child

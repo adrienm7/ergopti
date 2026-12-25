@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/keystats_life_body.ahk
+﻿; tests/fixtures/metrics/journal/keystats_life_body.ahk
 
 ; ==============================================================================
 ; MODULE: Journal Life Cases

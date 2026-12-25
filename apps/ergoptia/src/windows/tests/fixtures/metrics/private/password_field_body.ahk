@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/password_field_body.ahk
+﻿; tests/fixtures/metrics/private/password_field_body.ahk
 
 ; ==============================================================================
 ; MODULE: Password Field Child

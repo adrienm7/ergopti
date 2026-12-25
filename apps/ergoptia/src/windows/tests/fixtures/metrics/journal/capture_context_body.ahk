@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/capture_context_body.ahk
+﻿; tests/fixtures/metrics/journal/capture_context_body.ahk
 
 ; ==============================================================================
 ; MODULE: Window Time Cases

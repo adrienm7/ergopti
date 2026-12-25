@@ -57,10 +57,10 @@ _KLPX_DryRun() {
 }
 Test("Private fields: a test run watches no focus of the computer (private-dry-run)", _KLPX_DryRun)
 
-Test("Password field: known only while it is the same field (private-password)", ChildCases_Run.Bind("password_field_body.ahk", 16))
+Test("Password field: known only while it is the same field (private-password)", ChildCases_Run.Bind("private\password_field_body.ahk", 16))
 Test("Password field: the focus event is taken and given back whole (private-focus-event)",
-	ChildCases_Run.Bind("password_tracking_body.ahk", 7))
-Test("Privacy filters: choices, applications and windows left out (private-filters)", ChildCases_Run.Bind("filters_rules_body.ahk", 12))
-Test("Privacy filters: the front window that is judged (private-front-window)", ChildCases_Run.Bind("filters_focus_body.ahk", 11))
-Test("Privacy filters: the watch of the front window (private-window-events)", ChildCases_Run.Bind("filters_events_body.ahk", 13))
-Test("Clipboard: a copy and a paste without their text (private-clipboard)", ChildCases_Run.Bind("clipboard_capture_body.ahk", 16))
+	ChildCases_Run.Bind("private\password_tracking_body.ahk", 7))
+Test("Privacy filters: choices, applications and windows left out (private-filters)", ChildCases_Run.Bind("private\filters_rules_body.ahk", 12))
+Test("Privacy filters: the front window that is judged (private-front-window)", ChildCases_Run.Bind("private\filters_focus_body.ahk", 11))
+Test("Privacy filters: the watch of the front window (private-window-events)", ChildCases_Run.Bind("private\filters_events_body.ahk", 13))
+Test("Clipboard: a copy and a paste without their text (private-clipboard)", ChildCases_Run.Bind("private\clipboard_capture_body.ahk", 16))

@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/filters_events_body.ahk
+﻿; tests/fixtures/metrics/private/filters_events_body.ahk
 
 ; ==============================================================================
 ; MODULE: Front Window Events Child

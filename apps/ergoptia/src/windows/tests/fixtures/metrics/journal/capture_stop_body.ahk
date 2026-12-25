@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/capture_stop_body.ahk
+﻿; tests/fixtures/metrics/journal/capture_stop_body.ahk
 
 ; ==============================================================================
 ; MODULE: Capture Life Cases

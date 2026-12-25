@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/filters_rules_body.ahk
+﻿; tests/fixtures/metrics/private/filters_rules_body.ahk
 
 ; ==============================================================================
 ; MODULE: Privacy Filter Rules Child

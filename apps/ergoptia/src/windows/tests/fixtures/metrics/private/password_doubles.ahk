@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/password_doubles.ahk
+﻿; tests/fixtures/metrics/private/password_doubles.ahk
 
 ; ==============================================================================
 ; MODULE: Password Field Doubles
@@ -9,10 +9,10 @@
 
 #Requires AutoHotkey v2.0
 
-#Include child_harness.ahk
-#Include child_watch.ahk
-#Include ../../../core/logger/engine/tick_count.ahk
-#Include ../../../metrics/engine/capture/password.ahk
+#Include ../child_harness.ahk
+#Include ../child_watch.ahk
+#Include ../../../../core/logger/engine/tick_count.ahk
+#Include ../../../../metrics/engine/capture/password.ahk
 
 class Keystats {
 	static scalar_fragment := true

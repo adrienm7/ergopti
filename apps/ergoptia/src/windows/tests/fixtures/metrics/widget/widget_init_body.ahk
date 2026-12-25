@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/widget_init_body.ahk
+﻿; tests/fixtures/metrics/widget/widget_init_body.ahk
 
 ; ==============================================================================
 ; MODULE: Widget Module Child
@@ -9,9 +9,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include child_harness.ahk
-#Include ../../../core/logger/engine/tick_count.ahk
-#Include ../../../metrics/ui/wpm/init.ahk
+#Include ../child_harness.ahk
+#Include ../../../../core/logger/engine/tick_count.ahk
+#Include ../../../../metrics/ui/wpm/init.ahk
 
 Case_EveryFile() {
 	Same(0, WPMRing_Retract([], 0, 4, 1, 5))

@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/widget_readout_body.ahk
+﻿; tests/fixtures/metrics/widget/widget_readout_body.ahk
 
 ; ==============================================================================
 ; MODULE: Notification-Area Readout Child
@@ -9,9 +9,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include child_harness.ahk
-#Include ../../../_generated/config_keys.ahk
-#Include ../../../metrics/ui/wpm/tray_readout.ahk
+#Include ../child_harness.ahk
+#Include ../../../../_generated/config_keys.ahk
+#Include ../../../../metrics/ui/wpm/tray_readout.ahk
 
 
 

@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/keystats_rows_body.ahk
+﻿; tests/fixtures/metrics/journal/keystats_rows_body.ahk
 
 ; ==============================================================================
 ; MODULE: Journal Admission Cases

@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/filters_focus_body.ahk
+﻿; tests/fixtures/metrics/private/filters_focus_body.ahk
 
 ; ==============================================================================
 ; MODULE: Front Window Child

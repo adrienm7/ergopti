@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/widget_display_body.ahk
+﻿; tests/fixtures/metrics/widget/widget_display_body.ahk
 
 ; ==============================================================================
 ; MODULE: Widget Display Child

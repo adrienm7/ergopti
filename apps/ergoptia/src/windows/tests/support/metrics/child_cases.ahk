@@ -12,7 +12,7 @@
 
 #Include ../filesystem_write_lock.ahk
 
-; @param Script {String} The file's name in tests/fixtures/metrics/.
+; @param Script {String} The file's path from tests/fixtures/metrics/.
 ; @param Count {Integer} How many cases it runs.
 ChildCases_Run(Script, Count) {
 	Report := _FSWL_Path()

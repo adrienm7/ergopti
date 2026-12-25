@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/window_time.ahk
+﻿; tests/fixtures/metrics/journal/window_time.ahk
 
 ; ==============================================================================
 ; MODULE: Window Time Helpers

@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/filters_doubles.ahk
+﻿; tests/fixtures/metrics/private/filters_doubles.ahk
 
 ; ==============================================================================
 ; MODULE: Privacy Filter Doubles
@@ -9,10 +9,10 @@
 
 #Requires AutoHotkey v2.0
 
-#Include child_harness.ahk
-#Include child_watch.ahk
-#Include ../../../core/logger/engine/tick_count.ahk
-#Include ../../../metrics/engine/filters.ahk
+#Include ../child_harness.ahk
+#Include ../child_watch.ahk
+#Include ../../../../core/logger/engine/tick_count.ahk
+#Include ../../../../metrics/engine/filters.ahk
 
 global WI_FOCUS_TITLE_TIMEOUT_MS := 3
 

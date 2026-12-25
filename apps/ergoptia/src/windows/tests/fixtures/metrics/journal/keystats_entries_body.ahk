@@ -1,4 +1,4 @@
-﻿; tests/fixtures/metrics/keystats_entries_body.ahk
+﻿; tests/fixtures/metrics/journal/keystats_entries_body.ahk
 
 ; ==============================================================================
 ; MODULE: Journal Entry Point Cases
