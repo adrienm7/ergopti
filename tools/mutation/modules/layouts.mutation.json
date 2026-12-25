@@ -87,13 +87,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
-			"source": "local LOG = \"layouts.adapters.xkb_capture\"",
-			"original": "\"layouts.adapters.xkb_capture\"",
-			"replacement": "\"\"",
-			"reason": "LOG is only the prefix of the log lines; no value returned or stored depends on it and log wording is not a contract."
-		},
-		{
-			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
 			"source": "local _source_generation = 0",
 			"original": "0",
 			"replacement": "1",
@@ -1543,13 +1536,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/composer.lua",
-			"source": "named[composer.keylayout_file] = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The only later reader is the target file, which must end in .json and so never bears the name of a .keylayout."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/composer.lua",
 			"source": "return select(2, text:gsub(\"[^\\128-\\191]\", \"\"))",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1878,34 +1864,6 @@
 			"reason": "The word is only written in the line that logs the unreadable pointer; log wording is not a contract."
 		},
 		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
-			"source": "status == \"ok\" and \"not UTF-8 text\" or tostring(status))",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "Only the wording of the log line changes: that one error is logged, and what open() answers, stay the same."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
-			"source": "status == \"ok\" and \"not UTF-8 text\" or tostring(status))",
-			"original": "and",
-			"replacement": "or",
-			"reason": "Only the wording of the log line changes: that one error is logged, and what open() answers, stay the same."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/source_store.lua",
-			"source": "status == \"ok\" and \"not UTF-8 text\" or tostring(status))",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Only the wording of the log line changes: that one error is logged, and what open() answers, stay the same."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/studio_corpus_text.lua",
-			"source": "if not ext or not EXTENSIONS[ext] or path:find(\"..\", 1, true) or path:find(\"//\", 1, true) then",
-			"original": "1",
-			"replacement": "2",
-			"reason": "the path pattern requires the literal prefix 'corpus/', so neither '..' nor '//' can start at position 1."
-		},
-		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/studio_store.lua",
 			"source": "or studio.corpus_folder:find(\"//\", 1, true) then",
 			"original": "1",
@@ -2215,52 +2173,10 @@
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
-			"source": "for _, seq in ipairs(seqs) do chain_heads[table.concat(seq, \" \")] = true end",
-			"original": "\" \"",
-			"replacement": "\"\"",
-			"reason": "The table is only read for keysyms explicit_state_keysyms already excludes on the same condition: every chaining action defines the state."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
-			"source": "for _, seq in ipairs(seqs) do chain_heads[table.concat(seq, \" \")] = true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The table is only read for keysyms explicit_state_keysyms already excludes on the same condition: every chaining action defines the state."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
-			"source": "local prefix_key = table.concat(prefix, \" \")",
-			"original": "\" \"",
-			"replacement": "\"\"",
-			"reason": "chain_heads excludes nothing explicit_state_keysyms does not exclude on the same condition, so its key does not matter."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
-			"source": "and not chain_heads[prefix_key .. \" \" .. keysym] then",
-			"original": "\" \"",
-			"replacement": "\"\"",
-			"reason": "chain_heads excludes nothing explicit_state_keysyms does not exclude on the same condition, so its key does not matter."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
 			"source": "table.sort(found)",
 			"original": "table.sort(found)",
 			"replacement": "do end",
 			"reason": "The caller only puts the states in a set, so their order is not observable."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
-			"source": "if not seen[keysym] then",
-			"original": "not seen[keysym]",
-			"replacement": "true",
-			"reason": "A keysym listed twice meets its own sequence in 'emitted' the second time and is not written again."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
-			"source": "seen[keysym] = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A keysym listed twice meets its own sequence in 'emitted' the second time and is not written again."
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
@@ -2320,13 +2236,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
-			"source": "seen[cell.state] = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A state listed twice asks for its trigger twice, and the second call answers the first trigger."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua",
 			"source": "return table.concat(tokens, \"+\")",
 			"original": "\"+\"",
 			"replacement": "\"\"",
@@ -2345,20 +2254,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The set is only read by its sorted keys, never by its values, and false is kept as a value as true is."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/emulation/game_chat.lua",
-			"source": "local LOG = \"layouts.game_chat\"",
-			"original": "\"layouts.game_chat\"",
-			"replacement": "\"\"",
-			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/emulation/game_keys.lua",
-			"source": "local LOG = \"layouts.game_keys\"",
-			"original": "\"layouts.game_keys\"",
-			"replacement": "\"\"",
-			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/emulation/picker_session.lua",
@@ -2386,13 +2281,6 @@
 			"source": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
 			"original": "\" uses a flag its decode ignores\"",
 			"replacement": "\"\"",
-			"reason": "A load-time check of two constants of the same file: every tag uses one of the four readable flags, so the assertion never fails and its message is never built into an error."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/control_signals.lua",
-			"source": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
-			"original": "assert(readable[tag.flag], \"control signal \" .. signal .. \" uses a flag its decode ignores\")",
-			"replacement": "",
 			"reason": "A load-time check of two constants of the same file: every tag uses one of the four readable flags, so the assertion never fails and its message is never built into an error."
 		},
 		{
@@ -2488,13 +2376,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/layers/preset.lua",
-			"source": "if type(content) ~= \"string\" or content == \"\" then error(\"layer_preset: \" .. path .. \" is empty\", 0) end",
-			"original": "type(content) ~= \"string\"",
-			"replacement": "false",
-			"reason": "A content that is no string already raised two tests above, so this operand is always false (dead duplicate)."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/preset.lua",
 			"source": "if result.publication_cleanup ~= nil then",
 			"original": "result.publication_cleanup ~= nil",
 			"replacement": "true",
@@ -2509,94 +2390,10 @@
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
-			"original": "s == \"\"",
-			"replacement": "false",
-			"reason": "Both callers run only when #chars > 0 and pass the event itself, so s is never the empty string."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
-			"original": "\"\"",
-			"replacement": "\"mutant\"",
-			"reason": "Both callers run only when #chars > 0 and pass the event itself, so s is never the empty string. For a value that is no text, the returned word is only looked up in the enabled characters (each one UTF-8 character) or compared after a no-break space with a non-string: no match either way."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(key) ~= \"string\" or key == \"\" or _enabled[key] == nil then",
-			"original": "type(key) ~= \"string\"",
-			"replacement": "false",
-			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(key) ~= \"string\" or key == \"\" or _enabled[key] == nil then",
-			"original": "key == \"\"",
-			"replacement": "false",
-			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(key) ~= \"string\" or key == \"\" or _enabled[key] == nil then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows. (first or only)"
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(key) ~= \"string\" or key == \"\" or _enabled[key] == nil then",
-			"original": "\"\"",
-			"replacement": "\"mutant\"",
-			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(key) ~= \"string\" or key == \"\" or _consume[key] == nil or custom[key] then",
-			"original": "type(key) ~= \"string\"",
-			"replacement": "false",
-			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(key) ~= \"string\" or key == \"\" or _consume[key] == nil or custom[key] then",
-			"original": "key == \"\"",
-			"replacement": "false",
-			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(key) ~= \"string\" or key == \"\" or _consume[key] == nil or custom[key] then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows. (first or only)"
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(key) ~= \"string\" or key == \"\" or _consume[key] == nil or custom[key] then",
-			"original": "\"\"",
-			"replacement": "\"mutant\"",
-			"reason": "The state table is keyed only by catalogue keys and validated own keys, all non-empty strings, so a key of another type or an empty one is absent from it and refused by the lookup that follows."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
 			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
 			"original": "not ok or not len or len < 1",
 			"replacement": "false",
 			"reason": "s is a non-empty string here: utf8.len never raises on it and gives nil or at least 1; with len nil, utf8.offset(s, nil) raises or gives nil under pcall and the last line returns the same byte."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
-			"original": "not ok",
-			"replacement": "false",
-			"reason": "s is a non-empty string here: utf8.len never raises on it and gives nil or at least 1; so ok is always true."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
-			"original": "len < 1",
-			"replacement": "false",
-			"reason": "s is a non-empty string here: utf8.len never raises on it and gives nil or at least 1; so it is always false."
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
@@ -2623,20 +2420,6 @@
 			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
 			"source": "if ok_off and off then return s:sub(off) end",
 			"original": "ok_off and off",
-			"replacement": "true",
-			"reason": "len is the exact character count of valid text here, so utf8.offset(s, len) always succeeds and gives a position: both operands are always true."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if ok_off and off then return s:sub(off) end",
-			"original": "ok_off",
-			"replacement": "true",
-			"reason": "len is the exact character count of valid text here, so utf8.offset(s, len) always succeeds and gives a position: both operands are always true."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if ok_off and off then return s:sub(off) end",
-			"original": "off",
 			"replacement": "true",
 			"reason": "len is the exact character count of valid text here, so utf8.offset(s, len) always succeeds and gives a position: both operands are always true."
 		},
@@ -2670,101 +2453,10 @@
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if #chars > 0 then",
-			"original": "#chars > 0",
-			"replacement": "true",
-			"reason": "An empty event yields empty first and last characters, never in the lookups; a one-byte event is its own first and last character, already looked up. Entering or skipping the block gives the same false."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if #chars > 0 then",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "An empty event yields empty first and last characters, never in the lookups; a one-byte event is its own first and last character, already looked up. Entering or skipping the block gives the same false."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if #chars > 0 then",
-			"original": "0",
-			"replacement": "1",
-			"reason": "An empty event yields empty first and last characters, never in the lookups; a one-byte event is its own first and last character, already looked up. Entering or skipping the block gives the same false."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if first ~= chars and _chars_set[first] then return true end",
-			"original": "first ~= chars",
-			"replacement": "true",
-			"reason": "When first equals chars the same lookup already failed on the function's first line."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if last ~= chars and known_carrier and _chars_set[last] then return true end",
-			"original": "last ~= chars",
-			"replacement": "true",
-			"reason": "known_carrier means chars is a no-break space followed by last, so it implies last differs from chars."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if last ~= chars and known_carrier and _consume_set[last] then return true end",
-			"original": "last ~= chars",
-			"replacement": "true",
-			"reason": "known_carrier means chars is a no-break space followed by last, so it implies last differs from chars."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if def.key and enabled[def.key] and def.chars then",
-			"original": "def.key",
-			"replacement": "true",
-			"reason": "enabled holds no nil key: reading enabled[nil] gives nil, so a definition without a key is skipped by the next operand."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if def.key and def.custom == true then custom[def.key] = true end",
-			"original": "def.key",
-			"replacement": "true",
-			"reason": "Only add_custom_terminator sets custom, on a definition whose key it validated; the shipped catalogue has no custom entry."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(chars) ~= \"string\" or type(magic_key) ~= \"string\" or magic_key == \"\" then",
-			"original": "type(chars) ~= \"string\"",
-			"replacement": "false",
-			"reason": "With one side text and the other not, the equality fails, and either the key is not in the spaced outputs or a non-string never equals a no-break space plus the key: false all the same. Both non-text is still refused by the remaining operand."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(chars) ~= \"string\" or type(magic_key) ~= \"string\" or magic_key == \"\" then",
-			"original": "type(magic_key) ~= \"string\"",
-			"replacement": "false",
-			"reason": "With one side text and the other not, the equality fails, and either the key is not in the spaced outputs or a non-string never equals a no-break space plus the key: false all the same. Both non-text is still refused by the remaining operand."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
 			"source": "if type(chars) ~= \"string\" or type(magic_key) ~= \"string\" or magic_key == \"\" then",
 			"original": "or",
 			"replacement": "and",
 			"reason": "With one side text and the other not, the equality fails, and either the key is not in the spaced outputs or a non-string never equals a no-break space plus the key: false all the same. Both non-text is still refused by the remaining operand."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(char) ~= \"string\" or char == \"\" then return false, \"invalid_character\" end",
-			"original": "char == \"\"",
-			"replacement": "false",
-			"reason": "The length of an empty text is 0, refused by the next test with the same two values."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if type(char) ~= \"string\" or char == \"\" then return false, \"invalid_character\" end",
-			"original": "\"\"",
-			"replacement": "\"mutant\"",
-			"reason": "An empty text falls to the length test (0 is not 1) and the word mutant has six characters: both are refused with the same two values."
-		},
-		{
-			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
-			"source": "if not ok or length ~= 1 then return false, \"invalid_character\" end",
-			"original": "not ok",
-			"replacement": "false",
-			"reason": "A failed call leaves its error message in length, which is never the number 1."
 		},
 		{
 			"file": "{ergoptia.shared}/layouts/engine/layers/terminators.lua",
