@@ -54,7 +54,11 @@ Object.defineProperty(process, 'arch', { value: ${JSON.stringify(arch)} });
 const childProcess = require('node:child_process');
 const real = childProcess.execFileSync;
 childProcess.execFileSync = (command, ...rest) =>
-	command === 'sw_vers' ? ${JSON.stringify(productVersion + '\n')} : real(command, ...rest);
+	command === 'sw_vers'
+		? rest[0].join() === '-productVersion' && rest[1].encoding === 'utf8'
+			? ${JSON.stringify(productVersion + '\n')}
+			: 'unread'
+		: real(command, ...rest);
 `
 			: ''
 	);
@@ -75,19 +79,12 @@ childProcess.execFileSync = (command, ...rest) =>
 	return { ...done, output: fs.readFileSync(output, 'utf8') };
 }
 
-const lines = (text) =>
-	Object.fromEntries(
-		text
-			.trim()
-			.split('\n')
-			.map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)])
-	);
-
 function thePlanWritesEveryJobsLots() {
 	for (const stage of ['e2e', 'testbuild']) {
-		const done = command(['plan', stage], {
-			env: { MACOS_LAUNCH_SCENARIOS: JSON.stringify(real.scenarios) }
-		});
+		// Only the launch plan reads the scenarios the build handed over.
+		const env =
+			stage === 'testbuild' ? { MACOS_LAUNCH_SCENARIOS: JSON.stringify(real.scenarios) } : {};
+		const done = command(['plan', stage], { env });
 		assert.equal(done.status, 0, done.stderr);
 		const displayed = roles.displayPlan(stage, real);
 		const matrices = roles.jobMatrices(stage, real);
@@ -103,6 +100,18 @@ function thePlanWritesEveryJobsLots() {
 			`${expected.join('')}${stage}_metadata=${JSON.stringify(displayed.metadata)}\n`
 		);
 	}
+	for (const release of ['yes', ''])
+		assert.equal(
+			command(['plan', 'e2e'], { env: { ERGOPTI_DEV_RELEASE_RELEASE: release } }).status,
+			1,
+			release
+		);
+	const published = command(['plan', 'e2e'], {
+		env: { ERGOPTI_DEV_RELEASE_RELEASE: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch' }
+	});
+	// A release adds no manual cell, whoever started it.
+	assert.equal(published.status, 0, published.stderr);
+	assert.doesNotMatch(published.output, /Lease silence/);
 	for (const [args, env] of [
 		[['plan', 'testbuild'], { MACOS_LAUNCH_SCENARIOS: '["other"]' }],
 		[['plan', 'unit'], {}],
@@ -231,6 +240,38 @@ function aMacCellConfirmsItsVersion() {
 		});
 		assert.match(wrong.stderr, /The runner is not the macOS 15 its names state/);
 	}
+	const [build] = roles.plan('build', real);
+	const args = ['admit', 'build', artifacts(priorOf('build')), output()];
+	const env = admission('build', build);
+	const right = command(args, { env, platform: 'darwin', productVersion: '26.0' });
+	assert.equal(right.status, 0, right.stderr);
+	const extra = command([...args.slice(0, 3), output(), 'more'], { env });
+	assert.equal(extra.status, 1);
+	assert.equal(extra.output, '');
+}
+
+function aLaunchCellRecordsItsResult() {
+	const [cell] = roles.plan('testbuild', real);
+	const prior = admitted('testbuild', run.all, real);
+	const folder = scratch();
+	const input = path.join(folder, 'prior.json');
+	fs.writeFileSync(input, `${JSON.stringify(prior, null, 2)}\n`);
+	const output = path.join(folder, 'receipt.json');
+	const env = {
+		MACOS_STAGE_CELL: JSON.stringify(cell),
+		MACOS_STAGE_RESULT: 'success',
+		MACOS_STAGE_LOT: roles.humanLot('testbuild', cell),
+		MACOS_STAGE_METADATA: JSON.stringify(roles.displayPlan('testbuild', real).metadata)
+	};
+	const machine = host(cell);
+	const options = { platform: machine.os, arch: machine.architecture, env };
+	const args = ['record', 'testbuild', input, output];
+	const done = command(args, options);
+	assert.equal(done.status, 0, done.stderr);
+	assert.equal(JSON.parse(fs.readFileSync(output, 'utf8')).stage, 'testbuild');
+	const extra = command([...args.slice(0, 3), path.join(folder, 'two.json'), 'x'], options);
+	assert.equal(extra.status, 1);
+	assert.ok(!fs.existsSync(path.join(folder, 'two.json')));
 }
 
 function aCellRecordsItsResult() {
@@ -273,8 +314,20 @@ function theVerdictProvesTheFiveStages() {
 	});
 	assert.equal(done.status, 0, done.stderr);
 	const proof = roles.union('testbuild', run.all.testbuild, 'success', real, 1);
-	assert.deepEqual(Object.keys(lines(done.output)), ['needs']);
-	assert.deepEqual(JSON.parse(lines(done.output).needs), roles.legacyNeeds(proof, real));
+	assert.equal(done.output, `needs=${JSON.stringify(roles.legacyNeeds(proof, real))}\n`);
+	const green = {
+		MACOS_STAGE_NEEDS: JSON.stringify(
+			Object.fromEntries(roles.STAGE_JOBS.testbuild.map((job) => [job, { result: 'success' }]))
+		)
+	};
+	for (const args of [
+		['verdict', artifacts(run.all.testbuild), 'more'],
+		['other', artifacts(run.all.testbuild)]
+	]) {
+		const refused = command(args, { env: green });
+		assert.equal(refused.status, 1, args.join(' '));
+		assert.equal(refused.output, '');
+	}
 	const needs = { MACOS_STAGE_NEEDS: '{"launch":{"result":"failure"}}' };
 	assert.equal(command(['verdict', artifacts(run.all.testbuild)], { env: needs }).status, 1);
 	assert.equal(command(['verdict'], { env: {} }).status, 1);
@@ -287,6 +340,7 @@ try {
 	aBrokenChainHandsNoProof();
 	aMacCellConfirmsItsVersion();
 	aCellRecordsItsResult();
+	aLaunchCellRecordsItsResult();
 	theVerdictProvesTheFiveStages();
 	assertSilentImport(SCRIPT);
 	console.log('PASS Mac stage commands: each writes exactly what the next job reads');

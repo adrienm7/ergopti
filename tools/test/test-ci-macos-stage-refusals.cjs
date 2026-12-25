@@ -88,10 +88,17 @@ function aLotNameIsOfItsRoleAndMac() {
 		refuses(() => roles.roleLot(stage, role, architecture, role === 'lua-unit-meta' ? 'x' : ''));
 	refuses(() => roles.roleLot('unit', 'lua-unit-meta', 'stubbed', 'nope'), /Unknown Unit module/);
 	refuses(() => roles.roleLot('e2e', 'e2e-hs', 'stubbed', 1), /Invalid human lot scenario/);
-	assert.match(
+	assert.equal(
 		roles.roleLot('testbuild', 'launch', 'amd64', 'clean__upgraded'),
-		/^Installed app: clean, upgraded \(/
+		'Installed app: clean, upgraded (macOS 15, Intel)'
 	);
+	// Every job of the stages before the build is named when more than one is red.
+	const needs = { 'e2e-ollama-build': { result: 'failure' }, 'e2e-hs': { result: 'cancelled' } };
+	assert.equal(
+		roles.brokenChain('build', needs, context),
+		'e2e-ollama-build ended as failure, e2e-hs ended as cancelled'
+	);
+	refuses(() => roles.brokenChain('build', { ...needs, extra: {} }, context));
 }
 
 function anAdmissionNeedsItsLotAndReceipts() {
@@ -179,6 +186,17 @@ function theEarliestWitnessIsKept() {
 	}
 }
 
+/** Among receipts of one attempt the first witness of the history stays. */
+function equalAttemptsKeepTheFirstHistory() {
+	const receipts = clone(all.e2e);
+	for (const receipt of receipts) receipt.attempt = 2;
+	const later = receipts.at(-1);
+	later.prior = clone(later.prior);
+	for (const row of later.prior) for (const each of row.cells) each.attempt = 2;
+	const kept = roles.union('e2e', receipts, 'success', context, 2);
+	assert.equal(kept.chain[0].cells[0].attempt, 1);
+}
+
 function aChainIsInStageOrder() {
 	const chain = () => clone(proof.chain).slice(0, 2);
 	assert.ok(roles.validateChain(chain(), 'e2e', context));
@@ -186,7 +204,9 @@ function aChainIsInStageOrder() {
 	refuses(() => roles.validateChain([chain()[1], chain()[0]], 'e2e', context), /reordered/);
 	for (const change of [
 		(rows) => (rows[0].extra = 1),
-		(rows) => (rows[1].cells[0].attempt = 0),
+		(rows) => (rows[0].cells[0].attempt = 0),
+		(rows) => (rows[0].cells[0].attempt = 1.5),
+		(rows) => (rows[0].cells[0].host.extra = 1),
 		(rows) => {
 			rows[0].cells[0].attempt = 2;
 			rows[1].cells[0].attempt = 1;
@@ -229,6 +249,10 @@ function aReceiptIsOfAPlannedCell() {
 	refuses(() => make({ cell: { ...cell, role: 'x' }, host: host(cell) }), /Unplanned role/);
 	refuses(() => make({ cell: { ...cell, timeout_minutes: 1 } }));
 	for (const attempt of [0, 1.5]) refuses(() => make({ attempt }));
+	// A first stage has no earlier attempt to compare with: its own must still count.
+	const [unit] = roles.plan('unit', context);
+	const empty = { context, chain: [] };
+	refuses(() => make({ stage: 'unit', cell: unit, prior: empty, attempt: 0 }));
 	const later = clone(prior);
 	later.chain[0].cells[0].attempt = 2;
 	later.chain[1].cells[0].attempt = 2;
@@ -261,7 +285,7 @@ function onlyRegularReceiptsAreRead() {
 		const image = `${JSON.stringify(all.unit[0], null, 2)}\n`;
 		write(path.join(directory, 'one'), image);
 		assert.deepEqual(roles.readReceipts(directory), [all.unit[0]]);
-		write(path.join(directory, 'one', 'deeper', 'still'), image);
+		write(path.join(directory, 'one', 'deeper'), image);
 		refuses(() => roles.readReceipts(directory), /Nested artifact directory/);
 		fs.rmSync(path.join(directory, 'one', 'deeper'), { recursive: true });
 		fs.symlinkSync(path.join(directory, 'one'), path.join(work, 'link'));
@@ -292,6 +316,7 @@ anAdmissionNeedsItsLotAndReceipts();
 anAggregateNeedsEveryJob();
 aReceiptSetIsOfThisRun();
 theEarliestWitnessIsKept();
+equalAttemptsKeepTheFirstHistory();
 aChainIsInStageOrder();
 aReceiptIsOfAPlannedCell();
 theFiveStagesMakeTheVerdict();
