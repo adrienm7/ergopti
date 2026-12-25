@@ -1,0 +1,42 @@
+{
+	"compiledC": ["OwnedRuntimeLifecycleContract.c", "OwnedImageAliasCompatibility.c"],
+	"macOnlySources": {
+		"ScreenVisionCaptureKit.swift": "ScreenCaptureKit window capture",
+		"ScreenVisionWorker.swift": "ImageIO, Core Graphics and Vision behind every operation",
+		"UpdatePromptPanel.swift": "NSPanel window built with Objective-C selectors"
+	},
+	"macOnlyRegions": {
+		"PermissionDragPanel.swift": [
+			{
+				"from": "/// The app icon the user drags: its pasteboard item",
+				"to": "/// The role: one icon, then the process ends."
+			},
+			{
+				"from": "\t/// Shows the icon and runs until the parent lets go; never returns.",
+				"to": "\t/// Asks the launcher to quit, as the quit this process received meant."
+			},
+			{
+				"from": "/// Names a termination AppKit decided, which otherwise",
+				"to": null
+			}
+		],
+		"CatalogUpdateUserDriverTests.swift": [
+			{
+				"from": "\t/// Finds the actual new native panel without adding",
+				"to": null,
+				"keep": "}\n"
+			}
+		],
+		"PermissionAssistantNativeTests.swift": [
+			{
+				"from": "\tfunc testAPassedOnQuitKeepsTheIcon()",
+				"to": "\tfunc testDragPanelRefusesWhatIsNotAnAbsoluteAppBundleOrAPoint()"
+			}
+		]
+	},
+	"macOnlyTests": {
+		"KeyboardCharacterMappingTests.swift": "NSEvent and CGEvent translation of the selected layout",
+		"SparkleArchiveUpdateAcceptanceTests.swift": "updates a signed macOS application archive through Sparkle",
+		"UpdatePromptAccessibilityTests.swift": "keyboard focus inside the NSPanel window"
+	}
+}
