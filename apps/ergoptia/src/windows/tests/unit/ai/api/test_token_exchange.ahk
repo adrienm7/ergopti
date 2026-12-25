@@ -77,6 +77,9 @@ _LTE_Run(Body) {
 		LoggerSetTestSink((Line) => Lines.Push(Line))
 		Body(Posts, Lines)
 	} finally {
+		; An exchange still waiting for its turn is sent to the seam: past this point
+		; it left for the network, and its worker process was charged to a later test.
+		_LTE_Pump()
 		_LOGGER_TEST_SINK := Saved.Sink
 		_LOGGER_INFO_ENABLED := Saved.Info
 		_LLM_TokenExchange_PostFn := Saved.Post
@@ -104,6 +107,18 @@ _LTE_Answer(Post, Token := "fixture-access-token", Status := 200) {
 	Body := (Status == 200) ? '{"access_token":"' . Token . '","expires_in":3600}' : '{"error":"invalid_grant"}'
 	Post["answer"].Call(Map("status", Status, "body", Body))
 }
+
+; The fixture settles what its body left waiting: nothing is asked once it is over.
+_LTE_NothingOutlivesTheFixture() {
+	global _LLM_TokenExchange_PostFn, LTE_PROVIDER
+	Saved := _LLM_TokenExchange_PostFn, Late := []
+	_LTE_Run((Posts, Lines) => LLM_TokenExchange_Current(LTE_PROVIDER, _LTE_ExchangeCorpus()["google"], _LTE_Key()))
+	_LLM_TokenExchange_PostFn := (Request, *) => Late.Push(Request)
+	try _LTE_Pump()
+	finally _LLM_TokenExchange_PostFn := Saved
+	AssertEqual(0, Late.Length, "an exchange left waiting was sent after its test")
+}
+Test("LLM token exchange: a fixture leaves no exchange waiting for a later test", _LTE_NothingOutlivesTheFixture)
 
 _LTE_AssertNoSecret(Lines) {
 	for Line in Lines {
