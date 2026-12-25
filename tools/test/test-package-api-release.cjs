@@ -23,6 +23,8 @@ const os = require('node:os');
 const path = require('node:path');
 const Release = require('../ci/package-api-release.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
+const { preloadPatch } = require('./lib/preload-patch.cjs');
+const { plantedRepo } = require('./lib/planted-repo.cjs');
 
 const { MANIFEST_REL, rel } = require('../lib/repo-paths.cjs');
 
@@ -31,17 +33,7 @@ const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'api-release
 const scratch = path.join(root, '.scratch');
 const installed = path.join(root, '.installed');
 
-const git = (...args) =>
-	execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@invalid', ...args], {
-		cwd: root,
-		encoding: 'utf8',
-		env: isolatedGitEnv()
-	}).trim();
-
-function write(file, content) {
-	fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-	fs.writeFileSync(path.join(root, file), content);
-}
+const { git, write, commit } = plantedRepo(root);
 
 /** Commits one version of a package, with the functions it exports. */
 function release(dir, version, names, more = {}) {
@@ -54,9 +46,7 @@ function release(dir, version, names, more = {}) {
 	};
 	write(`${dir}/package.json`, JSON.stringify(pkg));
 	write(`${dir}/index.js`, names.map((name) => `export function ${name}() {}\n`).join(''));
-	git('add', '-A');
-	git('commit', '-q', '--no-gpg-sign', '--allow-empty', '-m', `${dir} ${version}`);
-	return git('rev-parse', 'HEAD');
+	return commit(`${dir} ${version}`);
 }
 
 function history() {
@@ -158,14 +148,17 @@ function installation() {
 function command(modules, majors, args = []) {
 	const preload = path.join(root, '.preload.cjs');
 	fs.rmSync(installed, { force: true });
-	const real = (name) => JSON.stringify(require.resolve(name));
+	const patched = preloadPatch([
+		[require.resolve('../lib/repo-paths.cjs'), `{ REPO_ROOT: ${JSON.stringify(root)} }`],
+		[require.resolve('../lib/modules.cjs'), `{ loadModules: () => ${JSON.stringify(modules)} }`],
+		[
+			require.resolve('../ci/package-changesets.cjs'),
+			`{ check: () => ({ majors: new Set(${JSON.stringify(majors)}) }) }`
+		]
+	]);
 	fs.writeFileSync(
 		preload,
-		`const patch = (file, more) => {
-	require(file);
-	require.cache[file].exports = { ...require.cache[file].exports, ...more };
-};
-const child = require('node:child_process');
+		`const child = require('node:child_process');
 const run = child.execFileSync;
 child.execFileSync = (program, argv, options) => {
 	// Which package is installed where, as the check unpacks each tarball.
@@ -173,12 +166,7 @@ child.execFileSync = (program, argv, options) => {
 		require('node:fs').appendFileSync(${JSON.stringify(installed)}, argv[3] + '\\n');
 	return run(program, argv, options);
 };
-patch(${real('../lib/repo-paths.cjs')}, { REPO_ROOT: ${JSON.stringify(root)} });
-patch(${real('../lib/modules.cjs')}, { loadModules: () => ${JSON.stringify(modules)} });
-patch(${real('../ci/package-changesets.cjs')}, {
-	check: () => ({ majors: new Set(${JSON.stringify(majors)}) })
-});
-`
+${patched}`
 	);
 	fs.rmSync(scratch, { recursive: true, force: true });
 	fs.mkdirSync(scratch);

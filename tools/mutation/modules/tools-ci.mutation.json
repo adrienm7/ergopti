@@ -5,6 +5,8 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-change-impact-command.cjs",
+				"{tools.test}/test-change-impact-repository.cjs",
 				"{tools.test}/test-plan-summary.cjs",
 				"{tools.test}/test-ci-environment-lines.cjs",
 				"{tools.test}/test-package-api-release.cjs",
@@ -244,6 +246,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The folder exists when it is removed, so ignoring an absent one changes nothing."
+		},
+		{
+			"file": "{tools}/ci/site-artifact.cjs",
+			"source": "maximumBytes: Math.min(LIMITS.fileBytes, LIMITS.totalBytes - totalBytes)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Differs only once three gibibytes are already read; test-site-github-release holds the growth case with scaled limits, which a served mutant cannot reach."
 		}
 	]
 }

@@ -1000,6 +1000,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-plan-summary.cjs"],
 			"repro": "npm run test:plan-summary"
+		},
+		{
+			"id": "tools-ci-change-impact-repository",
+			"ordinal": 1019,
+			"name": "The change impact planner reads a planted checkout's tools, quoting sources and history",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-repository.cjs"],
+			"repro": "npm run test:change-impact-repository"
+		},
+		{
+			"id": "tools-ci-change-impact-command",
+			"ordinal": 1020,
+			"name": "The change impact command plans a planted checkout and writes what CI reads",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact-command.cjs"],
+			"repro": "npm run test:change-impact-command"
 		}
 	]
 }
