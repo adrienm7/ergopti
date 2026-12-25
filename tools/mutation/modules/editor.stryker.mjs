@@ -18,18 +18,10 @@
  */
 
 import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import repoPaths from '../../lib/repo-paths.cjs';
 
-const harness = path
-	.relative(
-		repoPaths.REPO_ROOT,
-		fileURLToPath(new URL('../../test/test-editor-package.cjs', import.meta.url))
-	)
-	.split(path.sep)
-	.join('/');
+const harness = `${repoPaths.rel('tools.test')}/test-editor-package.cjs`;
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
