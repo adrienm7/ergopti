@@ -350,3 +350,14 @@ _UPC_Address() {
 	AssertEqual(" 70", _UPC_Browser(Bar(Error("(0x80004005) Unspecified error"))))
 }
 Test("UIA probe: a browser's address is whole or not given", _UPC_Address)
+
+; The digits after a host name are a port: Chrome hides the scheme there too.
+_UPC_Port() {
+	Bar(Text) => Map(30012, "OmniboxViewViews", 30045, Text)
+	Page(Text) => Map(30003, 50030, 30045, Text)
+	AssertEqual("http://localhost:8080/x 70 70+", _UPC_Browser(Bar("localhost:8080/x"), Page("http://localhost:8080/x")))
+	AssertEqual("https://a.example:8443/ 70 70+", _UPC_Browser(Bar("a.example:8443"), Page("https://a.example:8443/")))
+	AssertEqual(" 70 70+", _UPC_Browser(Bar("localhost:8080/x")), "a host and its port are no whole address")
+	AssertEqual("view-source:https://a.example/ 70", _UPC_Browser(Bar("view-source:https://a.example/")))
+}
+Test("UIA probe: a port is not taken for the end of a scheme", _UPC_Port)

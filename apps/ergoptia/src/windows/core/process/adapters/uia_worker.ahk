@@ -568,7 +568,8 @@ UIASW_WorkerAccLocation(Accessible) {
 ; @param {Integer} Hwnd The browser's top-level window.
 ; @returns {String}
 UIASW_WorkerBrowserAddress(Hwnd) {
-	static SchemePattern := "i)^[a-z][a-z0-9+.\-]*:\S"
+	; « localhost:8080 » is a host and its port: no page has a digit after its scheme.
+	static SchemePattern := "i)^[a-z][a-z0-9+.\-]*:[^\s\d]"
 	try {
 		; No Chromium accessibility activation: the address bar belongs to the
 		; browser's own views, which UIA reads without it (and without its wait).
