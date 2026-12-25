@@ -65,12 +65,6 @@ local function close_field(request, field, stop)
 	if not inspected or not closing then pcall(luv.close, handle) end
 end
 
---- Releases completed process ownership.
---- @param request table
-local function close_process(request)
-	if request.exited then close_field(request, "process") end
-end
-
 --- Terminates the entire owned process group.
 --- @param request table
 --- @return boolean
@@ -90,7 +84,6 @@ local function finish(request, digest, err, suppress_callback)
 	close_field(request, "timer", luv.timer_stop)
 	close_field(request, "stdout", luv.read_stop)
 	close_field(request, "stderr", luv.read_stop)
-	close_process(request)
 	if err and err ~= "cancelled" then
 		Logger.error(LOG, "SHA-256 file digest failed: %s.", tostring(err))
 	end
@@ -213,7 +206,7 @@ function M.sha256(path, options, callback)
 		request.exited = true
 		request.exit_code = LibuvExit.status(code, signal)
 		if request.abort_error then finish(request, nil, request.abort_error) else maybe_complete(request) end
-		close_process(request)
+		close_field(request, "process")
 	end)
 	if not spawn_ok or not process or not pid then
 		finish(request, nil, "sha256sum spawn failed: " .. tostring(spawn_error or pid or process))

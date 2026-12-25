@@ -136,8 +136,9 @@ local function read_string(text, index)
 	if quote_char ~= "'" and quote_char ~= '"' then return nil end
 	local out = {}
 	index = index + 1
-	while index <= #text do
+	while true do
 		local char = text:sub(index, index)
+		if char == "" then return nil end
 		if char == quote_char then return table.concat(out), index + 1 end
 		if char == "\\" then
 			-- A file URI is ASCII (GLib percent-escapes every other byte): an
@@ -151,7 +152,6 @@ local function read_string(text, index)
 			index = index + 1
 		end
 	end
-	return nil
 end
 
 --- Parses the `gdbus call` answer to a Get of OpenWindowsWithLocations: the
