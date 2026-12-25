@@ -12,7 +12,10 @@
  *    (kill-order.cjs), in runs that grow: most mutants never meet the others.
  * 2. The coverage of a test file is kept while that file and every file that is
  *    not a test stay the same, so writing a test measures that test alone.
- * 3. Only tests/unit counts: a meta test reads the source text, so it would
+ * 3. A test the line hook breaks is measured by the files it loads instead, and
+ *    then counts for every line of them: it runs more often than it must, but
+ *    it judges.
+ * 4. Only tests/unit counts: a meta test reads the source text, so it would
  *    kill a mutant without ever running the code.
  * ==============================================================================
  */
@@ -43,6 +46,9 @@ const STATEMENT_LINES = 40;
 
 const MOST_OUTPUT = 200000;
 const LOADING = />>> Loading (\S+)/g;
+
+// Stands for every line of a file.
+const WHOLE = '*';
 
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
@@ -109,7 +115,8 @@ function readCoverage(out, sandbox, root) {
 		used.add(file);
 		if (file.includes('/tests/')) continue;
 		// A Lua process the test started writes its own rows for the same file.
-		lines[file] = [...new Set([...(lines[file] || []), ...numbers.split(',').map(Number)])];
+		const own = numbers === WHOLE ? [WHOLE] : numbers.split(',').map(Number);
+		lines[file] = [...new Set([...(lines[file] || []), ...own])];
 	}
 	return { lines, used: [...used].sort() };
 }
@@ -202,28 +209,42 @@ class LuaLane {
 		});
 	}
 
+	/**
+	 * Runs one test file under the coverage hook.
+	 * @param {boolean} whole Whether to note the files it loads instead of its lines.
+	 * @returns {Promise<{ms: number, lines: object, used: string[]}|null>} Null when it is red.
+	 */
+	async cover(file, worker, whole) {
+		const out = path.join(this.base, `coverage-${worker}`);
+		fs.rmSync(out, { force: true });
+		const started = Date.now();
+		const { status } = await this.launch(
+			worker,
+			[file],
+			{
+				ERGOPTI_MUTATION_COVERAGE: out,
+				ERGOPTI_MUTATION_COVERAGE_WHOLE: whole ? '1' : '0',
+				LUA_INIT: `@${path.join(__dirname, 'coverage.lua')}`
+			},
+			COVERAGE_TIMEOUT_MS
+		);
+		if (status !== 0) return null;
+		const ms = Date.now() - started;
+		return { ms, ...readCoverage(out, this.roots[worker], this.root) };
+	}
+
 	/** Measures the lines one test file executes, unless an earlier run did. */
 	async measure(file, worker) {
 		const key = `coverage:${this.driver}:${file}`;
 		let entry = this.cache.get(key);
 		if (!entry || entry.state !== this.stateOf([file, ...entry.used])) {
-			const out = path.join(this.base, `coverage-${worker}`);
-			fs.rmSync(out, { force: true });
-			const hook = `@${path.join(__dirname, 'coverage.lua')}`;
-			const started = Date.now();
-			const { status } = await this.launch(
-				worker,
-				[file],
-				{ ERGOPTI_MUTATION_COVERAGE: out, LUA_INIT: hook },
-				COVERAGE_TIMEOUT_MS
-			);
-			if (status !== 0) {
+			const run = (await this.cover(file, worker, false)) || (await this.cover(file, worker, true));
+			if (!run) {
 				// It may come from this host's load, so it is measured again next time.
 				console.log(`  red without any mutant, left out: ${file}`);
 				return;
 			}
-			const { lines, used } = readCoverage(out, this.roots[worker], this.root);
-			entry = { ms: Date.now() - started, lines, used, state: this.stateOf([file, ...used]) };
+			entry = { ...run, state: this.stateOf([file, ...run.used]) };
 			this.cache.set(key, entry);
 		}
 		const sets = Object.entries(entry.lines).map(([source, lines]) => [source, new Set(lines)]);
@@ -247,7 +268,7 @@ class LuaLane {
 		let found = this.executing(paths, [line, endLine]);
 		for (let back = 1; back <= STATEMENT_LINES && found.length === 0; back += 1)
 			found = this.executing(paths, [line - back]);
-		return found;
+		return [...found, ...this.executing(paths, [WHOLE])];
 	}
 
 	loads(texts) {
