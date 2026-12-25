@@ -98,6 +98,9 @@ helpers.describe("curl identity bounds: the identity", function()
 			helpers.assert_eq(Exact.equal(Identity(), changed), false, key)
 		end
 		helpers.assert_eq({ Exact.equal(nil, Identity()), Exact.equal(Identity(), nil), Exact.equal(nil, nil) }, { false, false, false })
+		local other = Identity()
+		other.format = "legacy"
+		helpers.assert_eq(Exact.equal(other, other), false, "one foreign format is not an exact identity")
 	end)
 
 	helpers.it("(identity-bounds) compares a 20-digit inode byte by byte with the largest uint64", function()
@@ -124,7 +127,7 @@ helpers.describe("curl identity bounds: the native calls", function()
 	helpers.it("(identity-bounds) opens read-only without blocking, and only with a real flag", function()
 		for index, case in ipairs({
 			{ 1, true }, { 2, true }, { 2048, true }, { 1073741824, true }, { 0, false }, { -2, false }, { 3, false }, { 2049, false },
-			{ 6, false }, { 4294967296, false }, { "2048", false }, { 0.5, false },
+			{ 6, false }, { 2147483648, false }, { 4294967296, false }, { "2048", false }, { 0.5, false },
 		}) do
 			local native, state = scripted({ constants = { O_RDONLY = 0, O_NONBLOCK = case[1] } })
 			local owner = Exact.new(native)
@@ -204,6 +207,7 @@ helpers.describe("curl identity bounds: missing native calls", function()
 			end } }
 		end
 		for index, config in ipairs({ stat({ type = "fifo" }), stat({ mtime = 5 }), stat({ ctime = 5 }),
+			{ answers = { fs_fstat = function() return nil, "EIO" end } }, stat({ type = "fifo", mtime = 5 }),
 			{ answers = { fs_fstat = function() return "stat" end } }, { answers = { fs_read = function() return 7 end } },
 			{ answers = { fs_read = function(_, _, _, length) return string.rep("x", length) end } } }) do
 			local native, state = scripted(config)
@@ -314,9 +318,40 @@ helpers.describe("curl identity bounds: the ledger", function()
 		helpers.assert_eq({ next(state.open), owner:is_settled(), owner:cancel() }, { nil, true, true })
 	end)
 
+	helpers.it("(identity-bounds) a cancel stops every native call but the closes", function()
+		-- What an observation of the running curl calls, in order.
+		local calls = { "fs_open", "fs_readlink", "fs_fstat", "fs_open", "fs_read", "fs_read", "fs_close", "fs_open",
+			"fs_fstat", "fs_open", "fs_read", "fs_read", "fs_close", "fs_close", "fs_close" }
+		for cancelled = 0, #calls do
+			local owner
+			local seen, open = {}, 0
+			local native, state = scripted({ hook = function(name)
+				seen[#seen + 1] = name
+				if #seen == cancelled then helpers.assert_eq(owner:cancel(), false, "its files are still open") end
+				if name == "fs_open" then open = open + 1 elseif name == "fs_close" then open = open - 1 end
+			end })
+			owner = Exact.new(native)
+			helpers.assert_eq(owner:observe_owned_child(73) ~= nil, cancelled == 0, "cancelled at " .. cancelled)
+			helpers.assert_eq({ next(state.open), open, owner:is_settled() }, { nil, 0, true }, "cancelled at " .. cancelled)
+			if cancelled == 0 then helpers.assert_eq(seen, calls) end
+			for index = math.max(cancelled, 1), #seen do
+				helpers.assert_true(cancelled == 0 or index == cancelled or seen[index] == "fs_close", "cancelled at " .. cancelled)
+			end
+		end
+	end)
+
+	helpers.it("(identity-bounds) never reads what is no regular file", function()
+		local native, state = scripted({ answers = { fs_fstat = function() return { type = "fifo" } end } })
+		helpers.assert_nil(Exact.new(native):read_regular("/bin/curl", 5))
+		for _, call in ipairs(state.reads) do helpers.assert_true(call[1] ~= 101, "only its kernel record is read") end
+	end)
+
 	helpers.it("(identity-bounds) tells each listener once, whatever another raises", function()
 		local reports, order = 0, {}
-		local owner = Exact.new((scripted()), function() reports = reports + 1 end)
+		local owner = Exact.new((scripted()), function(text)
+			helpers.assert_eq(text, "Exact image settlement observer raised.")
+			reports = reports + 1
+		end)
 		helpers.assert_eq({ owner:on_settled("listener"), owner:on_settled(error), owner:is_settled() }, { false, true, false })
 		owner:on_settled(function() order[#order + 1] = "early " .. tostring(owner:is_settled()) end)
 		owner:observe_planned("/bin/curl")
