@@ -451,20 +451,18 @@ UIASW_Start() {
 		UIASWState.start_diagnostic := "ready message not received"
 	} finally Critical(PreviousCritical)
 
-	Handle := 0
-	ConstructionFailure := 0
 	try {
 		Executable := A_IsCompiled ? A_ScriptFullPath : A_AhkPath
-		Args := A_IsCompiled
-			? ["/force", "--uia-selection-worker", A_ScriptHwnd, WorkerGeneration]
-			: ["/force", "/ErrorStdOut", UIASW_WorkerEntryPath(), "--uia-selection-worker", A_ScriptHwnd, WorkerGeneration]
+		Args := ["/force"]
+		Args.Push((A_IsCompiled ? [] : ["/ErrorStdOut", UIASW_WorkerEntryPath()])*)
+		Args.Push("--uia-selection-worker", A_ScriptHwnd, WorkerGeneration)
 		Done := UIASW_OnWorkerExit.Bind(WorkerGeneration)
 		Spawn := IsObject(UIASWState.spawn_fn) ? UIASWState.spawn_fn : ShellRunner_Spawn
 		Handle := Spawn.Call(Executable, Args, Done)
 	} catch as Err {
 		ConstructionFailure := Err
 	}
-	if IsObject(ConstructionFailure) || !IsObject(Handle) {
+	if IsSet(ConstructionFailure) || !IsObject(Handle) {
 		PreviousCritical := Critical("On")
 		try {
 			; A late refusal belongs only to its still-current reservation.
@@ -474,7 +472,7 @@ UIASW_Start() {
 				UIASW_NoteStartFailure()
 			}
 		} finally Critical(PreviousCritical)
-		if IsObject(ConstructionFailure) {
+		if IsSet(ConstructionFailure) {
 			try LoggerError("Layout", "Could not create the UIA probe worker: {1}", ConstructionFailure.Message)
 		} else {
 			try LoggerError("Layout", "Could not create the UIA probe worker handle.")
@@ -483,7 +481,7 @@ UIASW_Start() {
 	}
 
 	Published := false
-	ArmFailure := 0
+	ArmRefusal := ""
 	PreviousCritical := Critical("On")
 	try {
 		if UIASWState.starting_generation == WorkerGeneration
@@ -506,7 +504,7 @@ UIASW_Start() {
 					UIASWState.handle := 0
 					UIASW_NoteStartFailure()
 					UIASWState.worker_generation += 1
-					ArmFailure := Err
+					ArmRefusal := Err.Message
 				}
 			}
 		}
@@ -515,8 +513,8 @@ UIASW_Start() {
 		; Stop may have admitted a replacement while this constructor yielded.
 		; Retire only the late capability; never publish it over that successor.
 		UIASW_TerminateWorker(Handle)
-		if IsObject(ArmFailure)
-			try LoggerError("Layout", "Could not arm the UIA probe worker startup deadline: {1}", ArmFailure.Message)
+		if (ArmRefusal != "")
+			try LoggerError("Layout", "Could not arm the UIA probe worker startup deadline: {1}", ArmRefusal)
 		return false
 	}
 	try Started := Handle.start()
@@ -658,7 +656,6 @@ UIASW_OnStartDeadline(WorkerGeneration) {
 	ProcessHandle := UIASWState.worker_process_handle
 	UIASW_QueueTerminationDebt(Handle, false)
 	UIASWState.handle := 0
-	UIASWState.worker_hwnd := 0
 	UIASWState.worker_process_handle := 0
 	UIASWState.start_deadline_fn := 0
 	UIASW_NoteStartFailure()
@@ -739,8 +736,10 @@ UIASW_RequestPassword(Context, OnTerminal) {
 ; The caret bounds of the focused field. Context may name the caret source
 ; that last answered for its process ("CaretHint"), which the worker asks first.
 UIASW_RequestBounds(Context, OnTerminal) {
-	Hint := (Context is Map) ? Context.Get("CaretHint", "") : ""
-	return _UIASW_Request(Context, OnTerminal, UIASW_BoundsRequestCode(Hint))
+	global UIASW_BOUNDS_REQUEST_CODE
+	Hinted := (Context is Map) && Context.Has("CaretHint")
+	return _UIASW_Request(Context, OnTerminal,
+		Hinted ? UIASW_BoundsRequestCode(Context["CaretHint"]) : UIASW_BOUNDS_REQUEST_CODE)
 }
 
 ; The address of the foreground browser window (a hotstring template's {url}).
@@ -882,8 +881,9 @@ UIASW_Complete(RequestGeneration, WorkerGeneration, Status, Result, StopWorker :
 	}
 	Pending := UIASWState.pending
 	UIASWState.pending := 0
-	Handle := 0
-	if StopWorker && UIASWState.worker_generation = WorkerGeneration {
+	; A question is only ever asked of a worker, so its generation has one to stop.
+	Retires := StopWorker && UIASWState.worker_generation = WorkerGeneration
+	if Retires {
 		Handle := UIASWState.handle
 		ProcessHandle := UIASWState.worker_process_handle
 		UIASW_QueueTerminationDebt(Handle, false)
@@ -896,7 +896,7 @@ UIASW_Complete(RequestGeneration, WorkerGeneration, Status, Result, StopWorker :
 	Critical(PreviousCritical ? PreviousCritical : "Off")
 
 	try SetTimer(Pending["deadline_fn"], 0)
-	if IsObject(Handle)
+	if Retires
 		UIASW_TerminateWorker(Handle, ProcessHandle)
 	try Pending["on_terminal"].Call(Status, Pending["context"], Result)
 	catch as Err
@@ -990,8 +990,8 @@ UIASW_OnCopyData(WorkerHwnd, CopyDataPtr, Msg, ReceiverHwnd) {
 		return 0
 	CopyTag := NumGet(CopyDataPtr, 0, "UPtr")
 	ByteCount := NumGet(CopyDataPtr, A_PtrSize, "UInt")
-	DataOffset := (A_PtrSize = 8) ? 16 : 8
-	DataPtr := NumGet(CopyDataPtr, DataOffset, "Ptr")
+	; COPYDATASTRUCT aligns its last pointer: the size before it takes a whole slot.
+	DataPtr := NumGet(CopyDataPtr, 2 * A_PtrSize, "Ptr")
 	if (ByteCount < 2 || !DataPtr)
 		return 0
 	if !CopyTag {
@@ -1032,28 +1032,18 @@ UIASW_OnCopyData(WorkerHwnd, CopyDataPtr, Msg, ReceiverHwnd) {
 		Result["Status"], Result, false) ? 1 : 0
 }
 
+; Reads the worker's answer: its status, the window and the control it looked at,
+; then its text, which may hold several lines.
+; @param {String} Payload
+; @returns {Map|Integer} Map("Status", "Hwnd", "Control", "Text"), or 0 when it is not one.
 UIASW_ParsePayload(Payload) {
-	static Allowed := Map("ok", 1, "empty", 1, "no_text_pattern", 1, "no_url", 1, "denied", 1,
-		"stale", 1, "failed", 1)
-	First := InStr(Payload, "`n")
-	Second := First ? InStr(Payload, "`n", , First + 1) : 0
-	Third := Second ? InStr(Payload, "`n", , Second + 1) : 0
-	if !First || !Second || !Third
-		return 0
-	try {
-		Status := SubStr(Payload, 1, First - 1)
-		Hwnd := Integer(SubStr(Payload, First + 1, Second - First - 1))
-		Control := Integer(SubStr(Payload, Second + 1, Third - Second - 1))
-	} catch {
-		return 0
-	}
-	if !Allowed.Has(Status)
+	if !RegExMatch(Payload, "^(ok|empty|no_text_pattern|no_url|denied|stale|failed)\n(-?\d{1,19})\n(-?\d{1,19})\n", &Head)
 		return 0
 	return Map(
-		"Status", Status,
-		"Hwnd", Hwnd,
-		"Control", Control,
-		"Text", SubStr(Payload, Third + 1)
+		"Status", Head[1],
+		"Hwnd", Integer(Head[2]),
+		"Control", Integer(Head[3]),
+		"Text", SubStr(Payload, Head.Len + 1)
 	)
 }
 

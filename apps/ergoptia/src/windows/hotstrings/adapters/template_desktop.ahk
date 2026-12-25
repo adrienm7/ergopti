@@ -36,13 +36,13 @@
 ; @returns {Map} value, or reason "unavailable" on a computer without a battery.
 HsTplDesktopBattery() {
 	; SYSTEM_POWER_STATUS: BatteryFlag at byte 1 (128 = no system battery,
-	; 255 = unknown), BatteryLifePercent at byte 2 (255 = unknown).
-	Status := Buffer(12, 0)
+	; 255 = unknown, that bit included), BatteryLifePercent at byte 2 (255 = unknown).
+	Status := Buffer(12)
 	if !DllCall("kernel32\GetSystemPowerStatus", "Ptr", Status, "Int")
 		return Map("reason", "unavailable")
 	Flag := NumGet(Status, 1, "UChar")
 	Percent := NumGet(Status, 2, "UChar")
-	if (Flag == 255 || (Flag & 128) || Percent > 100)
+	if ((Flag & 128) || Percent > 100)
 		return Map("reason", "unavailable")
 	return Map("value", String(Percent))
 }
@@ -52,7 +52,7 @@ HsTplDesktopBattery() {
 HsTplDesktopLocale() {
 	; LOCALE_NAME_MAX_LENGTH of winnls.h, in UTF-16 units.
 	static NameUnits := 85
-	Name := Buffer(NameUnits * 2, 0)
+	Name := Buffer(NameUnits * 2)
 	if !DllCall("kernel32\GetUserDefaultLocaleName", "Ptr", Name, "Int", NameUnits, "Int")
 		return Map("reason", "unavailable")
 	Tag := StrGet(Name, "UTF-16")
@@ -62,11 +62,11 @@ HsTplDesktopLocale() {
 ; A new version 4 UUID, lowercase (CoCreateGuid draws a random GUID).
 ; @returns {String}
 HsTplDesktopUuid() {
-	Guid := Buffer(16, 0)
+	Guid := Buffer(16)
 	Result := DllCall("ole32\CoCreateGuid", "Ptr", Guid, "Int")
 	if (Result != 0)
 		throw OSError(Result, -1, "CoCreateGuid refused a new identifier.")
-	Text := Buffer(80, 0)
+	Text := Buffer(80)
 	if !DllCall("ole32\StringFromGUID2", "Ptr", Guid, "Ptr", Text, "Int", 40, "Int")
 		throw OSError(0, -1, "StringFromGUID2 refused the identifier.")
 	return StrLower(SubStr(StrGet(Text, "UTF-16"), 2, 36))
@@ -100,7 +100,7 @@ HsTplDesktopRealPath(Path) {
 			"UInt")
 		if !Units
 			return Map("reason", "unavailable")
-		Out := Buffer(Units * 2, 0)
+		Out := Buffer(Units * 2)
 		Got := DllCall("kernel32\GetFinalPathNameByHandleW", "Ptr", Handle, "Ptr", Out, "UInt", Units, "UInt", 0,
 			"UInt")
 		if (!Got || Got >= Units)
@@ -132,34 +132,39 @@ _HsTplDesktopHString(Text) {
 	return Handle
 }
 
+; The text of a WinRT string; the empty one is a null handle.
 _HsTplDesktopHStringText(Handle) {
-	if !Handle
-		return ""
 	Units := 0
 	Raw := DllCall("combase\WindowsGetStringRawBuffer", "Ptr", Handle, "UInt*", &Units, "Ptr")
 	return StrGet(Raw, Units, "UTF-16")
 }
 
 _HsTplDesktopGuid(Text) {
-	Guid := Buffer(16, 0)
+	Guid := Buffer(16)
 	DllCall("ole32\CLSIDFromString", "WStr", Text, "Ptr", Guid, "HRESULT")
 	return Guid
 }
 
 ; Waits for a WinRT asynchronous operation (IAsyncInfo.Status: 0 started,
-; 1 completed, 2 canceled, 3 error) until the deadline.
-; @returns {Boolean} Completed.
-_HsTplDesktopAwait(Operation, DeadlineTick, PollMs) {
+; 1 completed, 2 canceled, 3 error) until the deadline and reads its result.
+; @param {VarRef} Result Receives the result, for the caller to release.
+; @returns {String} "" when it completed, else the reason it gave no result.
+_HsTplDesktopFinish(Operation, DeadlineTick, PollMs, &Result) {
 	Info := ComObjQuery(Operation, "{00000036-0000-0000-C000-000000000046}")
 	loop {
 		State := 0
 		ComCall(7, Info, "UInt*", &State)
+		if (State == 1)
+			break
 		if (State != 0)
-			return State == 1
+			return "unavailable"
 		if (A_TickCount >= DeadlineTick)
-			return false
+			return "cancelled"
 		Sleep(PollMs)
 	}
+	Result := 0
+	ComCall(8, Operation, "Ptr*", &Result)
+	return ""
 }
 
 /**
@@ -175,14 +180,13 @@ HsTplDesktopClipboardHistory(Index, DeadlineTick, PollMs) {
 	Release(Pointer) {
 		if Pointer
 			Releases.Push(Pointer)
-		return Pointer
 	}
-	ClassName := 0
 	try {
-		ClassName := _HsTplDesktopHString("Windows.ApplicationModel.DataTransfer.Clipboard")
 		Statics := 0
-		DllCall("combase\RoGetActivationFactory", "Ptr", ClassName,
+		ClassName := _HsTplDesktopHString("Windows.ApplicationModel.DataTransfer.Clipboard")
+		try DllCall("combase\RoGetActivationFactory", "Ptr", ClassName,
 			"Ptr", _HsTplDesktopGuid("{D2AC1B6A-D29F-554B-B303-F0452345FE02}"), "Ptr*", &Statics, "HRESULT")
+		finally DllCall("combase\WindowsDeleteString", "Ptr", ClassName)
 		Release(Statics)
 		Enabled := 0
 		ComCall(10, Statics, "Int*", &Enabled)
@@ -191,10 +195,9 @@ HsTplDesktopClipboardHistory(Index, DeadlineTick, PollMs) {
 		Operation := 0
 		ComCall(6, Statics, "Ptr*", &Operation)
 		Release(Operation)
-		if !_HsTplDesktopAwait(Operation, DeadlineTick, PollMs)
-			return Map("reason", A_TickCount >= DeadlineTick ? "cancelled" : "unavailable")
-		Result := 0
-		ComCall(8, Operation, "Ptr*", &Result)
+		Reason := _HsTplDesktopFinish(Operation, DeadlineTick, PollMs, &Result)
+		if (Reason != "")
+			return Map("reason", Reason)
 		Release(Result)
 		; ClipboardHistoryItemsResultStatus: 0 success, 1 access denied, 2 disabled.
 		Status := 0
@@ -227,10 +230,9 @@ HsTplDesktopClipboardHistory(Index, DeadlineTick, PollMs) {
 		TextOperation := 0
 		ComCall(12, View, "Ptr*", &TextOperation)
 		Release(TextOperation)
-		if !_HsTplDesktopAwait(TextOperation, DeadlineTick, PollMs)
-			return Map("reason", A_TickCount >= DeadlineTick ? "cancelled" : "unavailable")
-		Handle := 0
-		ComCall(8, TextOperation, "Ptr*", &Handle)
+		Reason := _HsTplDesktopFinish(TextOperation, DeadlineTick, PollMs, &Handle)
+		if (Reason != "")
+			return Map("reason", Reason)
 		try return Map("value", _HsTplDesktopHStringText(Handle))
 		finally DllCall("combase\WindowsDeleteString", "Ptr", Handle)
 	} catch {
@@ -238,7 +240,5 @@ HsTplDesktopClipboardHistory(Index, DeadlineTick, PollMs) {
 	} finally {
 		loop Releases.Length
 			ObjRelease(Releases[Releases.Length - A_Index + 1])
-		if ClassName
-			DllCall("combase\WindowsDeleteString", "Ptr", ClassName)
 	}
 }

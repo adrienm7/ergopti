@@ -1242,6 +1242,8 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/matching/test_engine_rules.ahk
 #Include unit/hotstrings/adapters/test_registry_notify.ahk
 #Include unit/hotstrings/adapters/test_template_desktop.ahk
+#Include unit/hotstrings/adapters/test_clipboard_history_objects.ahk
+#Include unit/hotstrings/adapters/test_native_requests.ahk
 #Include unit/hotstrings/engine/catalogue/packs/test_extension_switches.ahk
 #Include unit/hotstrings/engine/catalogue/packs/test_extension_packs.ahk
 #Include unit/hotstrings/engine/catalogue/scope/test_common_override_migration.ahk
@@ -1347,6 +1349,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/expander/test_probe_worker_requests.ahk
 #Include unit/hotstrings/engine/expander/test_probe_worker_start.ahk
 #Include unit/hotstrings/engine/expander/test_probe_worker_retirement.ahk
+#Include unit/hotstrings/engine/expander/test_probe_worker_rest.ahk
 #Include unit/layouts/engine/registry/test_source_emulation.ahk
 #Include unit/layouts/engine/registry/test_source_emulation_behaviour.ahk
 #Include unit/diagnostics/ui/test_network_check.ahk
