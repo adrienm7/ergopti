@@ -22,12 +22,8 @@ KL_JsonEncode(v) {
 				return KL_JsonEncodeArray(v)
 		if (v is Number)
 				return String(v)
-		if (Type(v) = "String")
+		if (v is String)
 				return KL_JsonEncodeString(v)
-		if (v = true)
-				return "true"
-		if (v = false)
-				return "false"
 		return "null"
 }
 

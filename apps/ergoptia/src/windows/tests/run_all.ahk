@@ -1857,6 +1857,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_klr_cache_open_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_utc_offset_migration.ahk
 #Include unit/metrics/engine/reader/test_klr_utc_offset_rows.ahk
+#Include unit/metrics/engine/reader/test_zone_offsets.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_rejection_identity.ahk
 #Include unit/metrics/engine/reader/test_klr_rebuild_publication.ahk
 #Include unit/metrics/engine/reader/test_klr_ledger_listing_failure.ahk
