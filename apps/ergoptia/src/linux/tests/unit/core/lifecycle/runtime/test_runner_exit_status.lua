@@ -34,3 +34,5 @@ helpers.describe("test runner: a script that exits inside a test", function()
 		helpers.assert_type(restored, "function")
 	end)
 end)
+
+require("tests.lua.core_lifecycle.runner_success_exit_contract")(helpers)
