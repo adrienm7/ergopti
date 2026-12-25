@@ -6,8 +6,10 @@ types with any layout of the repository's library and expands the shipped hotstr
 - `src/`: `Clavier` (the service: text, hotstrings, physical keyboard), `KeyboardView`
   (drawing and touch), `Board` and `Bottom` (where the keys go), `Layout`, `Hotstrings`
   (the engine), `Fond` (background), `Emojis`, `Store`; the app's
-  page is `Reglages` (the tabs), `Ui` (its cards and rows), `Dialogues` (its windows) and
+  page is `Reglages` (the menu and its pages), `Ui` (its cards and rows), `Dialogues` (its windows) and
   `Backup` (export and import of the settings).
+- `Palette`: every color, derived from an accent and a neutral; `Gestes`: the gestures of
+  several fingers; `Spoken`: the keys for a screen reader.
 - `data/families.json`: the hotstring families offered, and which are on at first.
 - `tools/make-assets.mjs` writes the layouts and hotstrings from the shared data;
   `tools/build-apk.cjs` builds and signs the APK.

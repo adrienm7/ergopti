@@ -1,12 +1,158 @@
 package keyboard;
-import java.nio.file.*;import java.util.*;
-public class EngineCheck { public static void main(String[] a) throws Exception {
- Hotstrings h=new Hotstrings(); for(String f:new String[]{"french_autocorrection","french_magickey","autocorrection","magic_key"}) Store.read(h,new String(Files.readAllBytes(Paths.get("out/assets/hotstrings/"+f+".tsv")),"UTF-8"));
- int n=0,bad=0; long t=System.nanoTime(); for(String s:new String(Files.readAllBytes(Paths.get("out/cases.tsv")),"UTF-8").split("\n")){ String[] c=s.split("\t",-1); for(int i=0;i<c.length;i++)c[i]=c[i].replace("\\n","\n").replace("\\t","\t"); Hotstrings.Edit e=h.match(c[0],c[1]); String g=e==null?"-1||":e.remove+"|"+e.insert+"|"+e.restore,w=c[2]+"|"+c[3]+"|"+c[4]; n++; if(!g.equals(w)&&bad++<8)System.out.println("DIFF ["+c[0]+"]["+c[1]+"] js="+w+" java="+g);}
- System.out.println(n+" cases, "+bad+" different, "+(System.nanoTime()-t)/n+" ns each");
- int lay=0; org.json.JSONObject BOARDS=new org.json.JSONObject(new String(Files.readAllBytes(Paths.get("out/assets/boards.json")),"UTF-8")); for(java.io.File f:new java.io.File("out/assets/layouts").listFiles()){ Layout l=Layout.parse(f.getName().replace(".json",""),new String(Files.readAllBytes(f.toPath()),"UTF-8")); lay++; java.util.List<Board> bl=new ArrayList<>(); for(boolean ansi:new boolean[]{false,true})for(boolean d:new boolean[]{true,false})for(float g:new float[]{0,2.4f})bl.add(Board.iso(l,g,d,Bottom.ISO,ansi,false)); for(boolean d:new boolean[]{true,false}){bl.add(Board.compact(l,d,Bottom.COMPACT,"show","right")); for(String id:BOARDS.keySet()){org.json.JSONArray q=BOARDS.getJSONArray(id);String[][] k=new String[q.length()][];for(int i=0;i<k.length;i++)k[i]=q.getString(i).split(" ");for(float g:new float[]{0,2.4f})bl.add(Board.columns(l,k,g,d,Bottom.ISO,false));}} java.util.Set<Board> small=new HashSet<>(); small.add(bl.get(8)); small.add(bl.get(8+(bl.size()-8)/2)); int kept=bl.size(); for(String la:Board.LAST)for(String mi:Board.MIDDLE)for(boolean d:new boolean[]{true,false}){Board x=Board.compact(l,d,Bottom.COMPACT,la,mi); small.add(x); if(la.equals("hide")||mi.equals("hide"))bl.add(x);else bl.add(kept++,x);} for(boolean ansi:new boolean[]{false,true})for(boolean d:new boolean[]{true,false})for(float g:new float[]{0,2.4f})bl.add(Board.iso(l,g,d,Bottom.ISO,ansi,true)); bl.add(Board.signs()); Board[] bs=bl.toArray(new Board[0]); for(int bi=0;bi<kept;bi++)for(String c:l.rows.keySet())if(!c.equals("Space")&&Layout.letter(l.rows.get(c)[0])&&!(small.contains(bs[bi])&&c.matches("Digit.|Backquote|Minus|Equal"))){boolean in=false;for(Board.Key k:bs[bi].keys)in|=c.equals(k.code);if(!in)System.out.println("LOST "+l.id+" "+c+" board "+bi);}
-  for(int q=0;q<bs.length;q++){Board b=bs[q]; for(int i=0;i<b.keys.size();i++){Board.Key x=b.keys.get(i); if(x.x<-.01||x.x+x.w>b.width+.01||x.y+x.h>b.height()+.01||x.y<-.01)System.out.println("OUT "+l.id+q+x.code); for(int j=i+1;j<b.keys.size();j++){Board.Key y=b.keys.get(j); if(x.x+x.w>y.x+.01&&y.x+y.w>x.x+.01&&x.y+x.h>y.y+.01&&y.y+y.h>x.y+.01){System.out.println("OVERLAP "+l.id+" "+q+" "+x.code+x.kind+" "+y.code+y.kind);i=999;break;}}}}
-  for(Board b:bs){int en=0,st=0,sp=0,bk=0;for(Board.Key k:b.keys){if(k.kind==Board.ENTER)en++;if(k.kind==Board.STAR)st++;if(k.kind==Board.SPACE)sp++;if(k.kind==Board.BACK)bk++;} if(en==0||sp==0||bk==0||st==0&&b!=bs[bs.length-1])System.out.println("MISSING "+l.id+" "+Arrays.asList(bs).indexOf(b));} if(l.id.equals("ergopti"))System.out.println(bs.length+" boards each");
- } for(String id:new String[]{"ergopti","ergol","bepo","optimot"}){ Layout w=Layout.parse(id,new String(Files.readAllBytes(Paths.get("out/assets/layouts/"+id+".json")),"UTF-8")),g=Layout.parse(id,Keylayout.read(Files.readAllBytes(Paths.get(a[0]+"/"+id+"/"+id+".keylayout"))).toString()); int same=0,dif=0,ds=0,dd=0; StringBuilder ex=new StringBuilder(); for(String c:w.rows.keySet())for(int q=0;q<4;q++){String x=w.rows.get(c)[q],y=g.rows.containsKey(c)?g.rows.get(c)[q]:null; if(Objects.equals(x,y)||Layout.isDead(x)&&Layout.isDead(y))same++;else{dif++;if(dif<6)ex.append(" ").append(c).append(q).append("[").append(x).append("|").append(y).append("]");}} for(String d:w.dead.keySet())for(String k:w.dead.get(d).keySet()){String y=g.dead.containsKey(d)?g.dead.get(d).get(k):null; if(Objects.equals(w.dead.get(d).get(k),y))ds++;else{dd++;if(dd<4)ex.append(" ").append(d).append("+").append(k).append("[").append(w.dead.get(d).get(k)).append("|").append(y).append("]");}} System.out.println("import "+id+": "+same+" same, "+dif+" different, dead "+ds+" same, "+dd+" different"+ex); }
- Words fr=new Words(new String(Files.readAllBytes(Paths.get("out/assets/words/fr.txt")),"UTF-8")); long z=System.nanoTime(); for(String q:new String[]{"ete","Bonj","ETR","maiso","aujo","zzzz","oeu"})System.out.print(q+"="+fr.suggest(q,3)+" "); System.out.println((System.nanoTime()-z)/7000+" us each");
- System.out.println(lay+" layouts"); }}
+
+import java.nio.file.*;
+import java.util.*;
+
+public class EngineCheck {
+
+	public static void main(String[] a) throws Exception {
+		Hotstrings h = new Hotstrings();
+		for (String f : new String[] { "french_autocorrection", "french_magickey", "autocorrection", "magic_key" })
+			Store.read(h, new String(Files.readAllBytes(Paths.get("out/assets/hotstrings/" + f + ".tsv")), "UTF-8"));
+		int n = 0,
+			bad = 0;
+		long t = System.nanoTime();
+		for (String s : new String(Files.readAllBytes(Paths.get("out/cases.tsv")), "UTF-8").split("\n")) {
+			String[] c = s.split("\t", -1);
+			for (int i = 0; i < c.length; i++) c[i] = c[i].replace("\\n", "\n").replace("\\t", "\t");
+			Hotstrings.Edit e = h.match(c[0], c[1]);
+			String g = e == null ? "-1||" : e.remove + "|" + e.insert + "|" + e.restore,
+				w = c[2] + "|" + c[3] + "|" + c[4];
+			n++;
+			if (!g.equals(w) && bad++ < 8) System.out.println("DIFF [" + c[0] + "][" + c[1] + "] js=" + w + " java=" + g);
+		}
+		System.out.println(n + " cases, " + bad + " different, " + (System.nanoTime() - t) / n + " ns each");
+		int lay = 0;
+		org.json.JSONObject BOARDS = new org.json.JSONObject(
+			new String(Files.readAllBytes(Paths.get("out/assets/boards.json")), "UTF-8")
+		);
+		for (java.io.File f : new java.io.File("out/assets/layouts").listFiles()) {
+			Layout l = Layout.parse(f.getName().replace(".json", ""), new String(Files.readAllBytes(f.toPath()), "UTF-8"));
+			lay++;
+			java.util.List<Board> bl = new ArrayList<>();
+			for (boolean ansi : new boolean[] { false, true })
+				for (boolean d : new boolean[] { true, false })
+					for (float g : new float[] { 0, 2.4f }) bl.add(Board.iso(l, g, d, Bottom.ISO, ansi, false));
+			for (boolean d : new boolean[] { true, false }) {
+				bl.add(Board.compact(l, d, Bottom.COMPACT, "show", "right"));
+				for (String id : BOARDS.keySet()) {
+					org.json.JSONArray q = BOARDS.getJSONArray(id);
+					String[][] k = new String[q.length()][];
+					for (int i = 0; i < k.length; i++) k[i] = q.getString(i).split(" ");
+					for (float g : new float[] { 0, 2.4f }) bl.add(Board.columns(l, k, g, d, Bottom.ISO, false));
+				}
+			}
+			java.util.Set<Board> small = new HashSet<>();
+			small.add(bl.get(8));
+			small.add(bl.get(8 + (bl.size() - 8) / 2));
+			int kept = bl.size();
+			for (String la : Board.LAST)
+				for (String mi : Board.MIDDLE)
+					for (boolean d : new boolean[] { true, false }) {
+						Board x = Board.compact(l, d, Bottom.COMPACT, la, mi);
+						small.add(x);
+						if (la.equals("hide") || mi.equals("hide")) bl.add(x);
+						else bl.add(kept++, x);
+					}
+			for (boolean ansi : new boolean[] { false, true })
+				for (boolean d : new boolean[] { true, false })
+					for (float g : new float[] { 0, 2.4f }) bl.add(Board.iso(l, g, d, Bottom.ISO, ansi, true));
+			bl.add(Board.signs());
+			Board[] bs = bl.toArray(new Board[0]);
+			for (int bi = 0; bi < kept; bi++) for (String c : l.rows.keySet())
+				if (
+					!c.equals("Space") &&
+					Layout.letter(l.rows.get(c)[0]) &&
+					!(small.contains(bs[bi]) && c.matches("Digit.|Backquote|Minus|Equal"))
+				) {
+					boolean in = false;
+					for (Board.Key k : bs[bi].keys) in |= c.equals(k.code);
+					if (!in) System.out.println("LOST " + l.id + " " + c + " board " + bi);
+				}
+			for (int q = 0; q < bs.length; q++) {
+				Board b = bs[q];
+				for (int i = 0; i < b.keys.size(); i++) {
+					Board.Key x = b.keys.get(i);
+					if (x.x < -.01 || x.x + x.w > b.width + .01 || x.y + x.h > b.height() + .01 || x.y < -.01) System.out.println(
+						"OUT " + l.id + q + x.code
+					);
+					for (int j = i + 1; j < b.keys.size(); j++) {
+						Board.Key y = b.keys.get(j);
+						if (x.x + x.w > y.x + .01 && y.x + y.w > x.x + .01 && x.y + x.h > y.y + .01 && y.y + y.h > x.y + .01) {
+							System.out.println("OVERLAP " + l.id + " " + q + " " + x.code + x.kind + " " + y.code + y.kind);
+							i = 999;
+							break;
+						}
+					}
+				}
+			}
+			for (Board b : bs) {
+				int en = 0,
+					st = 0,
+					sp = 0,
+					bk = 0;
+				for (Board.Key k : b.keys) {
+					if (k.kind == Board.ENTER) en++;
+					if (k.kind == Board.STAR) st++;
+					if (k.kind == Board.SPACE) sp++;
+					if (k.kind == Board.BACK) bk++;
+				}
+				if (en == 0 || sp == 0 || bk == 0 || (st == 0 && b != bs[bs.length - 1])) System.out.println(
+					"MISSING " + l.id + " " + Arrays.asList(bs).indexOf(b)
+				);
+			}
+			if (l.id.equals("ergopti")) System.out.println(bs.length + " boards each");
+		}
+		for (String id : new String[] { "ergopti", "ergol", "bepo", "optimot" }) {
+			Layout w = Layout.parse(
+					id,
+					new String(Files.readAllBytes(Paths.get("out/assets/layouts/" + id + ".json")), "UTF-8")
+				),
+				g = Layout.parse(
+					id,
+					Keylayout.read(Files.readAllBytes(Paths.get(a[0] + "/" + id + "/" + id + ".keylayout"))).toString()
+				);
+			int same = 0,
+				dif = 0,
+				ds = 0,
+				dd = 0;
+			StringBuilder ex = new StringBuilder();
+			for (String c : w.rows.keySet())
+				for (int q = 0; q < 4; q++) {
+					String x = w.rows.get(c)[q],
+						y = g.rows.containsKey(c) ? g.rows.get(c)[q] : null;
+					if (Objects.equals(x, y) || (Layout.isDead(x) && Layout.isDead(y))) same++;
+					else {
+						dif++;
+						if (dif < 6) ex.append(" ").append(c).append(q).append("[").append(x).append("|").append(y).append("]");
+					}
+				}
+			for (String d : w.dead.keySet())
+				for (String k : w.dead.get(d).keySet()) {
+					String y = g.dead.containsKey(d) ? g.dead.get(d).get(k) : null;
+					if (Objects.equals(w.dead.get(d).get(k), y)) ds++;
+					else {
+						dd++;
+						if (dd < 4) ex.append(" ")
+							.append(d)
+							.append("+")
+							.append(k)
+							.append("[")
+							.append(w.dead.get(d).get(k))
+							.append("|")
+							.append(y)
+							.append("]");
+					}
+				}
+			System.out.println(
+				"import " + id + ": " + same + " same, " + dif + " different, dead " + ds + " same, " + dd + " different" + ex
+			);
+		}
+		Words fr = new Words(new String(Files.readAllBytes(Paths.get("out/assets/words/fr.txt")), "UTF-8"));
+		long z = System.nanoTime();
+		for (String q : new String[] { "ete", "Bonj", "ETR", "maiso", "aujo", "zzzz", "oeu" })
+			System.out.print(q + "=" + fr.suggest(q, 3) + " ");
+		System.out.println((System.nanoTime() - z) / 7000 + " us each");
+		System.out.println(lay + " layouts");
+	}
+}

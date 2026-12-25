@@ -1,1 +1,9 @@
-<resources><style name="App" parent="android:Theme.Material.Light.NoActionBar"><item name="android:colorPrimary">#0d3338</item><item name="android:colorPrimaryDark">#f2f4f6</item><item name="android:windowLightStatusBar">true</item><item name="android:colorAccent">#b03a14</item></style></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<style name="App" parent="android:Theme.Material.Light.NoActionBar">
+		<item name="android:colorPrimaryDark">@color/page</item>
+		<item name="android:navigationBarColor">@color/page</item>
+		<item name="android:colorAccent">@color/accent</item>
+		<item name="android:windowLightStatusBar">true</item>
+	</style>
+</resources>

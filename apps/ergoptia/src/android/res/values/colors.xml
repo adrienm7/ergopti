@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the window needs before any code runs: Palette.java, compared by KeyboardTest. -->
+<resources>
+	<color name="page">#f3f3f4</color>
+	<color name="accent">#991e00</color>
+</resources>

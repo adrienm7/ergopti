@@ -13,6 +13,7 @@ import android.graphics.drawable.RippleDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -23,104 +24,460 @@ import java.util.Arrays;
 
 /** The building blocks of the settings: cards of rows, each row a name, a short help and its control. */
 final class Ui {
-    /** One of the drawings of Icons as a view. */
-    static final class Picture extends View {
-        private final String icon; private int color; private final int size;
-        Picture(Context c, String icon, int color, int size) { super(c); this.icon = icon; this.color = color; this.size = size; }
-        void tint(int color) { this.color = color; invalidate(); }
-        @Override protected void onMeasure(int w, int h) { setMeasuredDimension(size, size); }
-        @Override protected void onDraw(Canvas c) { Icons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, size, color, false); }
-    }
 
-    final Activity a; final SharedPreferences prefs; final float dp; final int page, card, ink, dim, line, hot, soft;
-    /** A longer value goes under its name. */
-    private static final int WIDE = 22;
-    private LinearLayout box, into;
+	/** One of the drawings of Icons as a view. */
+	static final class Picture extends View {
 
-    Ui(Activity a) {
-        this.a = a; prefs = Store.prefs(a); dp = a.getResources().getDisplayMetrics().density; boolean night = Rows.night(a);
-        page = night ? 0xff111315 : 0xfff2f4f6; card = night ? 0xff1e2124 : 0xffffffff; ink = night ? 0xfff0f1f3 : 0xff17191c; dim = night ? 0xffb4bac2 : 0xff555c66; line = night ? 0xff33383d : 0xffe3e7eb; hot = night ? 0xffff9c82 : 0xffb03a14; soft = night ? 0xff3a2620 : 0xfffbe6df;
-    }
-    int px(float v) { return Math.round(v * dp); }
+		private final String icon;
+		private int color;
+		private final int size;
 
-    /** Every following block goes to this column. */
-    void begin(LinearLayout column) { box = column; into = column; }
-    LinearLayout column() { return into; }
-    void put(View v) { into.addView(v, new LinearLayout.LayoutParams(-1, -2)); }
+		Picture(Context c, String icon, int color, int size) {
+			super(c);
+			this.icon = icon;
+			this.color = color;
+			this.size = size;
+		}
 
-    static GradientDrawable shape(int fill, float round) { GradientDrawable g = new GradientDrawable(); g.setColor(fill); g.setCornerRadius(round); return g; }
-    void press(View v, int fill, float round) { v.setBackground(new RippleDrawable(ColorStateList.valueOf((dim & 0xffffff) | 0x33000000), shape(fill, round), null)); }
+		void tint(int color) {
+			this.color = color;
+			invalidate();
+		}
 
-    void card(String title) { card(title, ""); }
-    void card(String title, String help) {
-        into = box; TextView t = text(title, 17, ink, true); t.setPadding(px(6), px(22), px(6), px(help.isEmpty() ? 8 : 2)); put(t);
-        if (!help.isEmpty()) { TextView h = text(help, 14, dim, false); h.setPadding(px(6), 0, px(6), px(8)); put(h); }
-        LinearLayout c = new LinearLayout(a); c.setOrientation(LinearLayout.VERTICAL); c.setBackground(shape(card, px(18))); c.setPadding(px(16), px(4), px(16), px(4)); c.setClipToOutline(true); c.setDividerDrawable(rule()); c.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
-        put(c); into = c;
-    }
-    private GradientDrawable rule() { GradientDrawable g = new GradientDrawable(); g.setColor(line); g.setSize(1, Math.max(1, px(1))); return g; }
-    TextView text(String s, float size, int color, boolean bold) { TextView t = new TextView(a); t.setText(s); t.setTextSize(size); t.setTextColor(color); if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); return t; }
-    TextView note(String s) { TextView t = text(s, 14, dim, false); t.setPadding(0, px(12), 0, px(12)); put(t); return t; }
+		@Override
+		protected void onMeasure(int w, int h) {
+			setMeasuredDimension(size, size);
+		}
 
-    /** A row: its name and help on the left, `control` on the right. */
-    LinearLayout row(String name, String help, View control) {
-        LinearLayout r = new LinearLayout(a), l = new LinearLayout(a); r.setGravity(Gravity.CENTER_VERTICAL); r.setMinimumHeight(px(58)); r.setPadding(0, px(8), 0, px(8)); l.setOrientation(LinearLayout.VERTICAL);
-        l.addView(text(name, 16, ink, false)); if (!help.isEmpty()) l.addView(text(help, 13.5f, dim, false));
-        r.addView(l, new LinearLayout.LayoutParams(0, -2, 1)); if (control != null) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2); p.leftMargin = px(12); r.addView(control, p); }
-        put(r); return r;
-    }
-    /** A row that opens something; the text on its right is returned. */
-    TextView link(String name, String help, String value, Act act) {
-        LinearLayout e = new LinearLayout(a); e.setGravity(Gravity.CENTER_VERTICAL); TextView v = text(value, 15, hot, true); v.setGravity(Gravity.END); v.setMaxWidth(px(190)); e.addView(v); Picture p = new Picture(a, Icons.NEXT, dim, px(18)); e.addView(p);
-        LinearLayout r = row(name, help, e); r.setOnClickListener(act);
-        if (value.length() > WIDE) { e.removeView(v); v.setMaxWidth(Integer.MAX_VALUE); v.setGravity(Gravity.START); ((LinearLayout) r.getChildAt(0)).addView(v); } r.setForeground(new RippleDrawable(ColorStateList.valueOf((dim & 0xffffff) | 0x33000000), null, shape(0xffffffff, px(8)))); return v;
-    }
-    Switch toggle(String name, String help, final String key, boolean def, final Act then) {
-        final Switch w = new Switch(a); w.setChecked(prefs.getBoolean(key, def)); w.setContentDescription(name); w.setMinHeight(px(48)); LinearLayout r = row(name, help, w); r.setOnClickListener(new Act() { void run() { w.toggle(); } });
-        w.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { public void onCheckedChanged(CompoundButton b, boolean on) { prefs.edit().putBoolean(key, on).apply(); if (then != null) then.run(); } });
-        return w;
-    }
-    void toggle(String name, String help, String key, boolean def) { toggle(name, help, key, def, null); }
+		@Override
+		protected void onDraw(Canvas c) {
+			Icons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, size, color, false);
+		}
+	}
 
-    void slider(String name, final String unit, final String key, int def, final int min, int max, final int step) {
-        LinearLayout l = new LinearLayout(a), h = new LinearLayout(a); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(0, px(10), 0, px(4)); final TextView v = text(prefs.getInt(key, def) + unit, 15, hot, true); h.addView(text(name, 16, ink, false), new LinearLayout.LayoutParams(0, -2, 1)); h.addView(v); l.addView(h);
-        SeekBar b = new SeekBar(a); b.setMax((max - min) / step); b.setProgress((prefs.getInt(key, def) - min) / step); b.setMinimumHeight(px(46)); b.setPadding(px(10), px(12), px(10), px(12)); b.setContentDescription(name); l.addView(b, new LinearLayout.LayoutParams(-1, -2));
-        b.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar x, int p, boolean user) { v.setText((min + p * step) + unit); if (user) prefs.edit().putInt(key, min + p * step).apply(); }
-            public void onStartTrackingTouch(SeekBar x) { } public void onStopTrackingTouch(SeekBar x) { }
-        });
-        put(l);
-    }
+	final Activity a;
+	final SharedPreferences prefs;
+	final float dp;
+	final int page, card, ink, dim, line, hot, soft, onHot;
+	/** A longer value goes under its name. */
+	private static final int WIDE = 22;
+	private LinearLayout box, into;
 
-    /** A row that opens the list of its choices. */
-    void choice(final String name, String help, final String key, final String[] ids, final String[] names, final String def, final Act then) {
-        final TextView[] v = new TextView[1];
-        v[0] = link(name, help, names[index(ids, prefs.getString(key, def))], new Act() { void run() { pick(name, names, index(ids, prefs.getString(key, def)), new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface d, int i) { d.dismiss(); v[0].setText(names[i]); prefs.edit().putString(key, ids[i]).apply(); if (then != null) then.run(); } }); } });
-    }
-    void numbers(final String name, String help, final String key, final int[] values, final String[] names, final int def) {
-        final TextView[] v = new TextView[1]; int at = 0; for (int i = 0; i < values.length; i++) if (values[i] == prefs.getInt(key, def)) at = i;
-        v[0] = link(name, help, names[at], new Act() { void run() { int at = 0; for (int i = 0; i < values.length; i++) if (values[i] == prefs.getInt(key, def)) at = i; pick(name, names, at, new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface d, int i) { d.dismiss(); v[0].setText(names[i]); prefs.edit().putInt(key, values[i]).apply(); } }); } });
-    }
-    private static int index(String[] ids, String id) { return Math.max(0, Arrays.asList(ids).indexOf(id)); }
-    void pick(String title, String[] names, int at, DialogInterface.OnClickListener l) { new AlertDialog.Builder(a).setTitle(title).setSingleChoiceItems(names, at, l).setNegativeButton("Fermer", null).show(); }
+	Ui(Activity a) {
+		this.a = a;
+		prefs = Store.prefs(a);
+		dp = a.getResources().getDisplayMetrics().density;
+		Palette p = Palette.of(a);
+		page = p.page;
+		card = p.card;
+		ink = p.text;
+		dim = p.help;
+		line = p.line;
+		hot = p.strong;
+		soft = p.tint;
+		onHot = p.strongInk;
+	}
 
-    /** Two or three exclusive choices side by side. */
-    LinearLayout segments(final String[] names, int at, final DialogInterface.OnClickListener l) {
-        final LinearLayout r = new LinearLayout(a); r.setBackground(shape(line, px(14))); r.setPadding(px(3), px(3), px(3), px(3));
-        for (int i = 0; i < names.length; i++) { final int n = i; TextView t = text(names[i], 15, ink, true); t.setGravity(Gravity.CENTER); t.setMinHeight(px(44)); t.setOnClickListener(new Act() { void run() { mark(r, n); l.onClick(null, n); } }); r.addView(t, new LinearLayout.LayoutParams(0, -2, 1)); }
-        mark(r, at); return r;
-    }
-    private void mark(LinearLayout r, int at) { for (int i = 0; i < r.getChildCount(); i++) { TextView t = (TextView) r.getChildAt(i); t.setBackground(i == at ? shape(card, px(11)) : null); t.setTextColor(i == at ? hot : dim); t.setSelected(i == at); } }
+	int px(float v) {
+		return Math.round(v * dp);
+	}
 
-    TextView button(String name, boolean strong, Act act) {
-        TextView b = text(name, 16, strong ? card : hot, true); b.setGravity(Gravity.CENTER); b.setMinHeight(px(50)); b.setPadding(px(16), px(8), px(16), px(8)); press(b, strong ? hot : soft, px(14)); b.setOnClickListener(act);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.topMargin = px(8); p.bottomMargin = px(8); into.addView(b, p); return b;
-    }
-    EditText field(String hint, boolean lines) {
-        EditText t = new EditText(a); t.setHint(hint); t.setTextSize(16); t.setTextColor(ink); t.setHintTextColor(dim); t.setBackground(shape(page, px(12))); t.setPadding(px(14), px(12), px(14), px(12)); t.setMinHeight(px(50));
-        if (lines) { t.setMinLines(3); t.setGravity(Gravity.TOP); } else t.setSingleLine(); LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.topMargin = px(8); p.bottomMargin = px(4); into.addView(t, p); return t;
-    }
-    void say(String s) { android.widget.Toast.makeText(a, s, s.length() > 40 ? 1 : 0).show(); }
+	/** Every following block goes to this column. */
+	void begin(LinearLayout column) {
+		box = column;
+		into = column;
+	}
+
+	LinearLayout column() {
+		return into;
+	}
+
+	void put(View v) {
+		into.addView(v, new LinearLayout.LayoutParams(-1, -2));
+	}
+
+	static GradientDrawable shape(int fill, float round) {
+		GradientDrawable g = new GradientDrawable();
+		g.setColor(fill);
+		g.setCornerRadius(round);
+		return g;
+	}
+
+	void press(View v, int fill, float round) {
+		v.setBackground(new RippleDrawable(ColorStateList.valueOf(Palette.clear(dim, 51)), shape(fill, round), null));
+	}
+
+	void card(String title) {
+		card(title, "");
+	}
+
+	void card(String title, String help) {
+		into = box;
+		TextView t = text(title, 17, ink, true);
+		if (android.os.Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
+		t.setPadding(px(6), px(22), px(6), px(help.isEmpty() ? 8 : 2));
+		put(t);
+		if (!help.isEmpty()) {
+			TextView h = text(help, 14, dim, false);
+			h.setPadding(px(6), 0, px(6), px(8));
+			put(h);
+		}
+		LinearLayout c = new LinearLayout(a);
+		c.setOrientation(LinearLayout.VERTICAL);
+		c.setBackground(shape(card, px(18)));
+		c.setPadding(px(16), px(4), px(16), px(4));
+		c.setClipToOutline(true);
+		c.setDividerDrawable(rule());
+		c.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
+		put(c);
+		into = c;
+	}
+
+	private GradientDrawable rule() {
+		GradientDrawable g = new GradientDrawable();
+		g.setColor(line);
+		g.setSize(1, Math.max(1, px(1)));
+		return g;
+	}
+
+	TextView text(String s, float size, int color, boolean bold) {
+		TextView t = new TextView(a);
+		t.setText(s);
+		t.setTextSize(size);
+		t.setTextColor(color);
+		if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+		return t;
+	}
+
+	TextView note(String s) {
+		TextView t = text(s, 14, dim, false);
+		t.setPadding(0, px(12), 0, px(12));
+		put(t);
+		return t;
+	}
+
+	/** A row: its name and help on the left, `control` on the right. */
+	LinearLayout row(String name, String help, View control) {
+		LinearLayout r = new LinearLayout(a),
+			l = new LinearLayout(a);
+		r.setGravity(Gravity.CENTER_VERTICAL);
+		r.setMinimumHeight(px(58));
+		r.setPadding(0, px(8), 0, px(8));
+		l.setOrientation(LinearLayout.VERTICAL);
+		l.addView(text(name, 16, ink, false));
+		if (!help.isEmpty()) l.addView(text(help, 13.5f, dim, false));
+		r.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
+		if (control != null) {
+			LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+			p.leftMargin = px(12);
+			r.addView(control, p);
+		}
+		put(r);
+		return r;
+	}
+
+	/** A row that opens something; the text on its right is returned. */
+	TextView link(String name, String help, String value, Act act) {
+		LinearLayout e = new LinearLayout(a);
+		e.setGravity(Gravity.CENTER_VERTICAL);
+		TextView v = text(value, 15, hot, true);
+		v.setGravity(Gravity.END);
+		v.setMaxWidth(px(190));
+		e.addView(v);
+		Picture p = new Picture(a, Icons.NEXT, dim, px(18));
+		e.addView(p);
+		LinearLayout r = row(name, help, e);
+		r.setOnClickListener(act);
+		if (value.length() > WIDE) {
+			e.removeView(v);
+			v.setMaxWidth(Integer.MAX_VALUE);
+			v.setGravity(Gravity.START);
+			((LinearLayout) r.getChildAt(0)).addView(v);
+		}
+		r.setForeground(
+			new RippleDrawable(ColorStateList.valueOf(Palette.clear(dim, 51)), null, shape(Palette.WHITE, px(8)))
+		);
+		return v;
+	}
+
+	Switch toggle(String name, String help, final String key, boolean def, final Act then) {
+		final Switch w = new Switch(a);
+		w.setChecked(prefs.getBoolean(key, def));
+		w.setContentDescription(name);
+		w.setMinHeight(px(48));
+		w.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+		w.setThumbTintList(states(hot, dim));
+		w.setTrackTintList(states(Palette.clear(hot, 140), Palette.clear(dim, 110)));
+		LinearLayout r = row(name, help, w);
+		r.setOnClickListener(
+			new Act() {
+				void run() {
+					w.toggle();
+				}
+			}
+		);
+		as(r, w);
+		w.setOnCheckedChangeListener(
+			new CompoundButton.OnCheckedChangeListener() {
+				public void onCheckedChanged(CompoundButton b, boolean on) {
+					prefs.edit().putBoolean(key, on).apply();
+					if (then != null) then.run();
+				}
+			}
+		);
+		return w;
+	}
+
+	/** A line of the menu: its drawing, its name and what is set now. */
+	View entry(String icon, String name, String now, boolean on, Act act) {
+		LinearLayout r = new LinearLayout(a),
+			l = new LinearLayout(a);
+		r.setGravity(Gravity.CENTER_VERTICAL);
+		r.setMinimumHeight(px(64));
+		r.setPadding(px(16), px(8), px(12), px(8));
+		android.widget.FrameLayout tile = new android.widget.FrameLayout(a);
+		tile.setBackground(shape(on ? hot : soft, px(12)));
+		tile.addView(
+			new Picture(a, icon, on ? onHot : hot, px(22)),
+			new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
+		);
+		r.addView(tile, new LinearLayout.LayoutParams(px(40), px(40)));
+		l.setOrientation(LinearLayout.VERTICAL);
+		l.addView(text(name, 16, ink, on));
+		if (!now.isEmpty()) {
+			TextView n = text(now, 13.5f, dim, false);
+			n.setSingleLine();
+			n.setEllipsize(android.text.TextUtils.TruncateAt.END);
+			l.addView(n);
+		}
+		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+		p.leftMargin = px(14);
+		r.addView(l, p);
+		r.addView(new Picture(a, Icons.NEXT, dim, px(18)));
+		press(r, on ? soft : 0, 0);
+		r.setSelected(on);
+		r.setOnClickListener(act);
+		put(r);
+		return r;
+	}
+
+	/** A card whose lines go from edge to edge. */
+	void menu(String title) {
+		card(title);
+		into.setPadding(0, 0, 0, 0);
+	}
+
+	private static ColorStateList states(int on, int off) {
+		return new ColorStateList(new int[][] { { android.R.attr.state_checked }, {} }, new int[] { on, off });
+	}
+
+	/** A screen reader meets one switch: the whole row. */
+	private static void as(View row, final Switch w) {
+		row.setAccessibilityDelegate(
+			new View.AccessibilityDelegate() {
+				@Override
+				public void onInitializeAccessibilityNodeInfo(View v, AccessibilityNodeInfo n) {
+					super.onInitializeAccessibilityNodeInfo(v, n);
+					n.setClassName(Switch.class.getName());
+					n.setCheckable(true);
+					n.setChecked(w.isChecked());
+				}
+			}
+		);
+	}
+
+	void toggle(String name, String help, String key, boolean def) {
+		toggle(name, help, key, def, null);
+	}
+
+	void slider(String name, final String unit, final String key, int def, final int min, int max, final int step) {
+		LinearLayout l = new LinearLayout(a),
+			h = new LinearLayout(a);
+		l.setOrientation(LinearLayout.VERTICAL);
+		l.setPadding(0, px(10), 0, px(4));
+		final TextView v = text(prefs.getInt(key, def) + unit, 15, hot, true);
+		h.addView(text(name, 16, ink, false), new LinearLayout.LayoutParams(0, -2, 1));
+		h.addView(v);
+		l.addView(h);
+		SeekBar b = new SeekBar(a);
+		b.setMax((max - min) / step);
+		b.setProgress((prefs.getInt(key, def) - min) / step);
+		b.setMinimumHeight(px(46));
+		b.setPadding(px(10), px(12), px(10), px(12));
+		b.setContentDescription(name);
+		b.setProgressTintList(ColorStateList.valueOf(hot));
+		b.setThumbTintList(ColorStateList.valueOf(hot));
+		b.setProgressBackgroundTintList(ColorStateList.valueOf(dim));
+		l.addView(b, new LinearLayout.LayoutParams(-1, -2));
+		b.setOnSeekBarChangeListener(
+			new SeekBar.OnSeekBarChangeListener() {
+				public void onProgressChanged(SeekBar x, int p, boolean user) {
+					v.setText(min + p * step + unit);
+					if (user) prefs
+						.edit()
+						.putInt(key, min + p * step)
+						.apply();
+				}
+
+				public void onStartTrackingTouch(SeekBar x) {}
+
+				public void onStopTrackingTouch(SeekBar x) {}
+			}
+		);
+		put(l);
+	}
+
+	/** A row that opens the list of its choices. */
+	void choice(
+		final String name,
+		String help,
+		final String key,
+		final String[] ids,
+		final String[] names,
+		final String def,
+		final Act then
+	) {
+		final TextView[] v = new TextView[1];
+		v[0] = link(
+			name,
+			help,
+			names[index(ids, prefs.getString(key, def))],
+			new Act() {
+				void run() {
+					pick(
+						name,
+						names,
+						index(ids, prefs.getString(key, def)),
+						new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface d, int i) {
+								d.dismiss();
+								v[0].setText(names[i]);
+								prefs.edit().putString(key, ids[i]).apply();
+								if (then != null) then.run();
+							}
+						}
+					);
+				}
+			}
+		);
+	}
+
+	void numbers(
+		final String name,
+		String help,
+		final String key,
+		final int[] values,
+		final String[] names,
+		final int def
+	) {
+		final TextView[] v = new TextView[1];
+		int at = 0;
+		for (int i = 0; i < values.length; i++) if (values[i] == prefs.getInt(key, def)) at = i;
+		v[0] = link(
+			name,
+			help,
+			names[at],
+			new Act() {
+				void run() {
+					int at = 0;
+					for (int i = 0; i < values.length; i++) if (values[i] == prefs.getInt(key, def)) at = i;
+					pick(
+						name,
+						names,
+						at,
+						new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface d, int i) {
+								d.dismiss();
+								v[0].setText(names[i]);
+								prefs.edit().putInt(key, values[i]).apply();
+							}
+						}
+					);
+				}
+			}
+		);
+	}
+
+	private static int index(String[] ids, String id) {
+		return Math.max(0, Arrays.asList(ids).indexOf(id));
+	}
+
+	void pick(String title, String[] names, int at, DialogInterface.OnClickListener l) {
+		new AlertDialog.Builder(a)
+			.setTitle(title)
+			.setSingleChoiceItems(names, at, l)
+			.setNegativeButton("Fermer", null)
+			.show();
+	}
+
+	/** Two or three exclusive choices side by side. */
+	LinearLayout segments(final String[] names, int at, final DialogInterface.OnClickListener l) {
+		final LinearLayout r = new LinearLayout(a);
+		r.setBackground(shape(line, px(14)));
+		r.setPadding(px(3), px(3), px(3), px(3));
+		for (int i = 0; i < names.length; i++) {
+			final int n = i;
+			TextView t = text(names[i], 15, ink, true);
+			t.setGravity(Gravity.CENTER);
+			t.setMinHeight(px(44));
+			t.setOnClickListener(
+				new Act() {
+					void run() {
+						mark(r, n);
+						l.onClick(null, n);
+					}
+				}
+			);
+			r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+		}
+		mark(r, at);
+		return r;
+	}
+
+	private void mark(LinearLayout r, int at) {
+		for (int i = 0; i < r.getChildCount(); i++) {
+			TextView t = (TextView) r.getChildAt(i);
+			t.setBackground(i == at ? shape(card, px(11)) : null);
+			t.setTextColor(i == at ? hot : dim);
+			t.setSelected(i == at);
+		}
+	}
+
+	TextView button(String name, boolean strong, Act act) {
+		TextView b = text(name, 16, strong ? onHot : hot, true);
+		b.setGravity(Gravity.CENTER);
+		b.setMinHeight(px(50));
+		b.setPadding(px(16), px(8), px(16), px(8));
+		press(b, strong ? hot : soft, px(14));
+		b.setOnClickListener(act);
+		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+		p.topMargin = px(8);
+		p.bottomMargin = px(8);
+		into.addView(b, p);
+		return b;
+	}
+
+	EditText field(String hint, boolean lines) {
+		EditText t = new EditText(a);
+		t.setHint(hint);
+		t.setTextSize(16);
+		t.setTextColor(ink);
+		t.setHintTextColor(dim);
+		t.setBackground(shape(page, px(12)));
+		t.setPadding(px(14), px(12), px(14), px(12));
+		t.setMinHeight(px(50));
+		if (lines) {
+			t.setMinLines(3);
+			t.setGravity(Gravity.TOP);
+		} else t.setSingleLine();
+		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+		p.topMargin = px(8);
+		p.bottomMargin = px(4);
+		into.addView(t, p);
+		return t;
+	}
+
+	void say(String s) {
+		android.widget.Toast.makeText(a, s, s.length() > 40 ? 1 : 0).show();
+	}
 }
