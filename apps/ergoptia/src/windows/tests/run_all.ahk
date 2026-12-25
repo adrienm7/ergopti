@@ -706,6 +706,8 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/personal/test_toml_editor.ahk
 #Include unit/hotstrings/engine/personal/test_editor_requests.ahk
 #Include unit/hotstrings/engine/personal/saving/test_file_as_read.ahk
+#Include unit/hotstrings/engine/personal/saving/test_saved_text.ahk
+#Include unit/hotstrings/engine/personal/saving/test_refused_saves.ahk
 #Include unit/menu/test_helpers.ahk
 #Include unit/shortcuts/engine/test_physical_shortcut_delivery.ahk
 #Include unit/menu/test_manifest_menu_resolve_disabled_when_failclosed.ahk
