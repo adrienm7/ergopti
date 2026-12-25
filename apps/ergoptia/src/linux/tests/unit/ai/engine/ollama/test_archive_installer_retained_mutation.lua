@@ -14,34 +14,8 @@ local fixture = helpers.load_module("tests.support.ai.ollama_retained_fixture")
 
 local STAGE = "/controlled/private-stage"
 
---- @param change function|nil change(f) before the transaction starts.
---- @return table f A started retained transaction.
-local function world(change)
-	local f = fixture()
-	if change then change(f) end
-	f.start()
-	return f
-end
-
---- @return table f A transaction run up to the step at `index`, not yet answered.
-local function at(index, change)
-	local f = world(change)
-	if index > 1 then f.through(index - 1) end
-	return f
-end
-
-local function settle(f, index)
-	local call = f.calls[index or #f.calls]
-	call.deliver()
-	call.retire()
-end
-
---- Asserts the reason, the settlement and the debt of a finished transaction.
-local function ended(f, reason, debt)
-	helpers.assert_eq(f.operation.result.error, reason)
-	helpers.assert_eq(f.operation.cleanup_error, debt)
-	helpers.assert_eq(f.operation:is_settled(), debt == nil)
-end
+local World = require("tests.support.ai.ollama_retained_world")
+local world, at, settle, ended = World.world, World.at, World.settle, World.ended
 
 
 
@@ -103,14 +77,14 @@ end)
 -- ================================
 -- ================================
 
-helpers.describe("retained download", function()
-	--- @return table f A transaction about to prepare its download.
-	local function download(change)
-		local f = at(4, change)
-		settle(f, 4)
-		return f
-	end
+--- @return table f A transaction about to prepare its download.
+local function download(change)
+	local f = at(4, change)
+	settle(f, 4)
+	return f
+end
 
+helpers.describe("retained download", function()
 	local refusals = {
 		{ "a refused stage", "no_room", function(f) f.files.prepare_retained = function() return nil, "no_room" end end },
 		{ "a source withdrawn while staging", "install_source_stale", function(f)
@@ -181,7 +155,9 @@ helpers.describe("retained download", function()
 		f.operation:cancel()
 		settle(f, 5)
 	end)
+end)
 
+helpers.describe("retained download failures", function()
 	local failures = {
 		{ "a failed transfer", { ok = false, status = 200 } },
 		{ "another status", { ok = true, status = 206 } },
@@ -248,21 +224,21 @@ end)
 -- =====================================
 -- =====================================
 
+--- @return table f A transaction about to seal its downloaded archive.
+local function seal(change)
+	local f = at(5, change)
+	settle(f, 5)
+	return f
+end
+
+--- @return table f A transaction about to extract.
+local function extract(change)
+	local f = seal(change)
+	settle(f, 6)
+	return f
+end
+
 helpers.describe("retained seal and extraction", function()
-	--- @return table f A transaction about to seal its downloaded archive.
-	local function seal(change)
-		local f = at(5, change)
-		settle(f, 5)
-		return f
-	end
-
-	--- @return table f A transaction about to extract.
-	local function extract(change)
-		local f = seal(change)
-		settle(f, 6)
-		return f
-	end
-
 	helpers.it("needs a deadline to seal", function()
 		for _, spoil in ipairs({
 			function(f) f.deadline = "x" end,
@@ -294,7 +270,9 @@ helpers.describe("retained seal and extraction", function()
 			ended(f, "archive_checksum_mismatch", nil)
 		end)
 	end
+end)
 
+helpers.describe("retained extraction", function()
 	--- @return function change Replaces the stage check once the install token exists.
 	local function after_begin(stage_check)
 		return function(f)
@@ -324,7 +302,9 @@ helpers.describe("retained seal and extraction", function()
 			helpers.assert_eq(#f.calls, f.installing and 7 or 6)
 		end)
 	end
+end)
 
+helpers.describe("retained extraction child", function()
 	local function child()
 		return { cancel = function() end, is_settled = function() return true end, on_settled = function() return true end }
 	end
