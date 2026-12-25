@@ -228,7 +228,10 @@ assert.equal(censused.stdout, `${hex.formatCensus(result)}\n`);
 const refused = command();
 assert.deepEqual(
 	[refused.status, refused.stderr],
-	[2, 'usage: node tools/lint/hex-colours.cjs --census\n']
+	[
+		2,
+		`usage: node ${require('../lib/repo-paths.cjs').rel('tools.lint', 'hex-colours.cjs')} --census\n`
+	]
 );
 
 console.log(
