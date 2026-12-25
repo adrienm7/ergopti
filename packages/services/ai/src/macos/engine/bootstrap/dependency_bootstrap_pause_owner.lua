@@ -71,10 +71,7 @@ function M.new(options)
 	--- @return boolean|nil paused
 	--- @return boolean|nil transition_pending
 	local function read_control_state()
-		if script_control == nil then
-			if configuration_attempted then return nil end
-			return 0, false, false
-		end
+		if script_control == nil then return 0, false, false end
 		local paused_ok, paused = xpcall(script_control.is_paused, debug.traceback)
 		local transition_ok, transition_pending = xpcall(
 			script_control.is_pause_transition_pending, debug.traceback)
@@ -109,7 +106,6 @@ function M.new(options)
 		revoke(token)
 		token.cancelled = true
 		token.intent_committed = false
-		token.resume_needed = false
 	end
 
 	--- Invokes the checker-owned exact resource join.
