@@ -121,6 +121,8 @@ local function add_xattrs(world, fs)
 			return world.native("xattr_list", path, function()
 				local names = {}
 				for name in pairs(xattrs_of(path)) do names[#names + 1] = name end
+				-- Never the order a reader wants, so a missing sort always shows.
+				table.sort(names, function(left, right) return left > right end)
 				return names
 			end)
 		end,
