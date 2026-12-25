@@ -4,8 +4,100 @@
 		{
 			"lane": "macos",
 			"mutate": ["{ergoptia.macos}/ai/ui/**/*.lua", "!{ergoptia.macos}/ai/ui/menu/models/**"],
-			"tests": ["{ergoptia.macos}/tests/unit/ai/**/*.lua"]
+			"tests": ["{ergoptia.macos}/tests/unit/ai/ui/**/*.lua"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/scope.lua",
+			"source": "local decoded = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback text is only decoded for an absent file, and neither text yields an llm table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/scope_runtime.lua",
+			"source": "if not core_keys[key] and not preference_only[key] then native_keys[key] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is only walked with pairs, so a false value keeps the same key."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/scope_runtime.lua",
+			"source": "profile_resets[id] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is only walked with pairs, so a false value keeps the same key."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/backend_labels.lua",
+			"source": "handle:close()",
+			"original": "handle:close()",
+			"replacement": "do end",
+			"reason": "Closing the read handle early has no observable effect; the collector closes it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/backend_labels.lua",
+			"source": "local dash = text:find(EM_DASH, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The em dash holds no pattern character, so a plain and a pattern find match alike."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/prediction_lock_registry.lua",
+			"source": "local restore_when_empty = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is only read once a lease is held, and the first lease assigns it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/prediction_lock_registry.lua",
+			"source": "if id == nil then return false end",
+			"original": "id == nil",
+			"replacement": "false",
+			"reason": "A nil id falls through to acquire, which refuses it the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/prediction_lock_registry.lua",
+			"source": "restore_when_empty = false",
+			"original": "restore_when_empty = false",
+			"replacement": "do end",
+			"reason": "The next first lease reassigns the flag before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/prediction_lock_registry.lua",
+			"source": "restore_when_empty = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The next first lease reassigns the flag before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/layout.lua",
+			"source": "for id, v in pairs(FALLBACK_GREYS_WHEN_OFF) do policy[id] = v end",
+			"original": "policy[id] = v",
+			"replacement": "do end",
+			"reason": "Every fallback entry is true, which an id absent from the policy also gets."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/streaming_panel.lua",
+			"source": "if canonical == nil then return nil end",
+			"original": "canonical == nil",
+			"replacement": "false",
+			"reason": "current_boolean is only called after canonical == nil was ruled out."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/unreachable_backend_offer.lua",
+			"source": "if index == nil then return nil, nil end",
+			"original": "index == nil",
+			"replacement": "false",
+			"reason": "Indexing both tables with a nil index yields the same two nils."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/unreachable_backend_offer.lua",
+			"source": "if index == nil then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "Indexing both tables with a nil index yields the same two nils."
+		}
+	]
 }
