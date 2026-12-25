@@ -50,7 +50,7 @@
 		"apps/ergoptia/src/windows/settings/engine/migration/migrate.ahk": "b10f1cb735972c899f55106e7a8f28a41a0106e35a0f24c73d8592940ccdce68",
 		"apps/ergoptia/src/windows/settings/engine/migration/transition_runtime.ahk": "e6b200b7c669e80081348095932f0b12502673942929be01174b08b9e0357616",
 		"apps/ergoptia/src/windows/settings/engine/publication/write_lease.ahk": "7d278afefdf2225df01d07100f3359f86ae2675335ea2b8368a71c2f1fa6f7ff",
-		"apps/ergoptia/src/windows/core/text/engine/toml/document.ahk": "02498c274c1dde5e626657da7e7c76f8f760917918f2ed99f73ee9d594a4f1fd",
+		"apps/ergoptia/src/windows/core/text/engine/toml/document.ahk": "ad6436dac092ab842940f34de0a75babf90be7bf884734672a5ad518eae9ceaf",
 		"apps/ergoptia/src/windows/updater/updater.ahk": "09548bd41683afff33ff6cbe9f9c3f50917d1641bac5750703ca47b92760ac2d",
 		"apps/ergoptia/src/windows/updater/engine/changelog.ahk": "ebad2d781c517c571909209cb80e3f1ad2ae158208897f8419165b1a34207911",
 		"apps/ergoptia/src/windows/updater/engine/channels.ahk": "cb1755914b485f483a7f798ff225f1ca34576c3dfe77574f4dac5c0263796c57",
@@ -59,7 +59,7 @@
 		"apps/ergoptia/src/windows/updater/engine/release_install.ahk": "6be9dca0481f6d502b9b44c3e97d27b6cc1c942945ca8996e25139d21e5564a5",
 		"apps/ergoptia/src/windows/updater/engine/schedule.ahk": "208141c1f8d985e9e40f459819044286bb487a9d95ee3f5a3cf6dec1d7d27a83",
 		"apps/ergoptia/src/windows/updater/engine/self_update.ahk": "60d65928122149eb12cbf13382a94e5d4dcc2aa9ba2a44a3f05cd465d104402c",
-		"apps/ergoptia/src/windows/tests/run_all.ahk": "7448960f1b628478545bc8a22ac9b261d7e6183cc4bc07a7422333b3af1de1ed",
+		"apps/ergoptia/src/windows/tests/run_all.ahk": "d3360412c45e4fb61d4ef6c2ac06b42396e4bec74a21b6c8a72cd3bc96bc2ff5",
 		"apps/ergoptia/src/windows/tests/test_framework.ahk": "a79b6d811471fa4d0050b1bf7e2c2b3af275301a1623c92255bda2c243a0c610",
 		"apps/ergoptia/src/windows/tests/unit/test_config_scope_manifest.ahk": "d8ca1035c9bef6c4e9cb8fc8c7ee33383e8fc882a7a2364e8107faec644bbccf",
 		"apps/ergoptia/src/windows/tests/unit/test_updater.ahk": "181d6958237e420e5297ce98c2c3afd69f0bcd8379af97b7f078865090bc51f4",
@@ -70,7 +70,7 @@
 	"diagnostic_only": true,
 	"private_cost_fixture_admitted": false,
 	"role": "candidate",
-	"source_pin_base": "f0b897eb4601d029474d64f1ad2fdb55b06b05a1",
+	"source_pin_base": "ff4a2d07a9b049c37624f708f07f4e00bfae0e4b",
 	"runtime_qualification": "UNRUN",
 	"source_authority": "Pins are data; actual HEAD/Git object/API/artifact receiving remains independently required."
 }
