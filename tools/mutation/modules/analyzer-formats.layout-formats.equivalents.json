@@ -115,22 +115,6 @@
 		},
 		{
 			"file": "layout_formats.js",
-			"line": 1163,
-			"source": "if (/\\w\\s*$/.test(before)) continue;",
-			"original": "/\\w\\s*$/.test(before)",
-			"replacement": "false",
-			"reason": "a bracket after a word character leaves a statement ending in that word, which neither statement regex accepts"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 1163,
-			"source": "if (/\\w\\s*$/.test(before)) continue;",
-			"original": "/\\w\\s*$/",
-			"replacement": "/\\w\\s$/",
-			"reason": "same: the continue is redundant"
-		},
-		{
-			"file": "layout_formats.js",
 			"line": 1258,
 			"source": "other !== thumb &&",
 			"original": "other !== thumb",
@@ -243,14 +227,6 @@
 		},
 		{
 			"file": "layout_formats.js",
-			"line": 1508,
-			"source": "} else if (right) {",
-			"original": "right",
-			"replacement": "true",
-			"reason": "right is falsy on no call that reaches this branch"
-		},
-		{
-			"file": "layout_formats.js",
 			"line": 1517,
 			"source": "if (doc.base !== undefined) read(doc.base, [0, 1], 'odk');",
 			"original": "doc.base !== undefined",
@@ -280,38 +256,6 @@
 			"original": "char === undefined",
 			"replacement": "true",
 			"reason": "a one-character keysym matches no KEYSYMS, U or accented form, so char is undefined there"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 1578,
-			"source": "if (char === undefined && /^[0-9]$/.test(sym)) char = sym;",
-			"original": "char === undefined && /^[0-9]$/.test(sym)",
-			"replacement": "false",
-			"reason": "dead code: a digit is one character, already assigned by the line above"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 1578,
-			"source": "if (char === undefined && /^[0-9]$/.test(sym)) char = sym;",
-			"original": "char === undefined",
-			"replacement": "true",
-			"reason": "dead code: a digit is one character, already assigned by the line above"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 1578,
-			"source": "if (char === undefined && /^[0-9]$/.test(sym)) char = sym;",
-			"original": "char === undefined",
-			"replacement": "char !== undefined",
-			"reason": "dead code: a digit is one character, already assigned by the line above"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 1578,
-			"source": "if (char === undefined && /^[0-9]$/.test(sym)) char = sym;",
-			"original": "/^[0-9]$/",
-			"replacement": "/^[^0-9]$/",
-			"reason": "dead code: a digit is one character, already assigned by the line above"
 		},
 		{
 			"file": "layout_formats.js",
@@ -352,30 +296,6 @@
 			"original": "typeof pos !== 'object'",
 			"replacement": "false",
 			"reason": "on parsed JSON a non-object pos has no integer row/col, so the next line refuses it with the same code and detail"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 1712,
-			"source": "if (!Array.isArray(row) && typeof row !== 'string') fail('format_invalid', `rows[${r}]`);",
-			"original": "!Array.isArray(row) && typeof row !== 'string'",
-			"replacement": "false",
-			"reason": "dead code: rows are strings from split or the arrays of the cmini branch"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 1712,
-			"source": "if (!Array.isArray(row) && typeof row !== 'string') fail('format_invalid', `rows[${r}]`);",
-			"original": "'format_invalid'",
-			"replacement": "\"\"",
-			"reason": "dead code: rows are strings from split or the arrays of the cmini branch"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 1712,
-			"source": "if (!Array.isArray(row) && typeof row !== 'string') fail('format_invalid', `rows[${r}]`);",
-			"original": "`rows[${r}]`",
-			"replacement": "``",
-			"reason": "dead code: rows are strings from split or the arrays of the cmini branch"
 		},
 		{
 			"file": "layout_formats.js",
@@ -512,38 +432,6 @@
 			"original": "/\\s+/g",
 			"replacement": "/\\s/g",
 			"reason": "global removal of every whitespace: one-by-one or by runs gives the same string"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 2111,
-			"source": "const unmapped = [];",
-			"original": "[]",
-			"replacement": "[\"Stryker was here\"]",
-			"reason": "dead code: const unmapped is never read"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 2184,
-			"source": "if (!json || typeof json !== 'object') return null;",
-			"original": "!json || typeof json !== 'object'",
-			"replacement": "false",
-			"reason": "unreachable: a text starting with '{' that parses is always a non-null object"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 2184,
-			"source": "if (!json || typeof json !== 'object') return null;",
-			"original": "!json || typeof json !== 'object'",
-			"replacement": "!json && typeof json !== 'object'",
-			"reason": "unreachable: a text starting with '{' that parses is always a non-null object"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 2184,
-			"source": "if (!json || typeof json !== 'object') return null;",
-			"original": "typeof json !== 'object'",
-			"replacement": "false",
-			"reason": "unreachable: a text starting with '{' that parses is always a non-null object"
 		},
 		{
 			"file": "layout_formats.js",
