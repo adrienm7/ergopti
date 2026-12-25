@@ -28,6 +28,11 @@ local function computer()
 			return env.random(count)
 		end,
 		store_get = function()
+			if breaks.store_once then
+				local reason = breaks.store_once
+				breaks.store_once = nil
+				return nil, reason
+			end
 			if breaks.store then return nil, breaks.store end
 			return machine.store.key
 		end,
@@ -79,6 +84,8 @@ end
 local JOINS = {
 	{ "disk-gone", { read = "disk-gone" } },
 	{ "store-refused", { store = "store-refused" } },
+	-- A key store that answers again at once must not hide the first refusal.
+	{ "store-busy", { store_once = "store-busy" } },
 	{ "random-failed", { random = 0 } },
 	-- The transferred file takes its device line, then sealing the former key fails.
 	{ "random-failed", { random = 1 } },
