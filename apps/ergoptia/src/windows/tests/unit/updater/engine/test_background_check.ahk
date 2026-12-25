@@ -192,6 +192,9 @@ _TBGC_Answers() {
 		Writes := Store.Writes
 		Log := UpdaterLog_Of(() => _Updater_HandleBackgroundResult('{"tag_name":"v2.0.0"}', "1.0.0", Request))
 		AssertFalse(InStr(Log, "Background check"), "it is not even read: " . Log)
+		Feeds := 0
+		UpdaterDoubles_With([[_Updater_FetchFeedJsonAsync, (*) => Feeds += 1]], () => _Updater_HandleBackgroundResult("", "1.0.0", Request))
+		AssertEqual(0, Feeds, "and asks for nothing more")
 		AssertEqual(Writes, Store.Writes, "an answer from before a pause is dropped")
 		AssertEqual(0, Seen.Balloons.Length)
 	}

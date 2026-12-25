@@ -74,6 +74,19 @@ _TSWH_GivenParent() {
 }
 Test("updater swap: the worker waits for the process it was given", _TSWH_GivenParent)
 
+; An exit can take the worker away between its creation and its start.
+_TSWH_NothingToStart() {
+	SwapStand_With(Check)
+	Check(Install, Stand) {
+		Owner := _Updater_NewSwapOwner(10), Parent := SwapStand_Event()
+		Owner["ParentHandle"] := Parent
+		AssertEqual("", UpdaterLog_Of(() => AssertEqual(false, _Updater_ResumeSwapOwner(Owner))))
+		AssertEqual(0, Stand.Resumed.Length, "nothing is started")
+		AssertFalse(SwapStand_Open(Parent), "and nothing stays open")
+	}
+}
+Test("updater swap: a worker taken away before its start is not started", _TSWH_NothingToStart)
+
 ; Two refusals ask for one timer, and a debt paid meanwhile asks for none.
 _TSWH_Retries() {
 	Armed := []

@@ -2296,8 +2296,7 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 	global _UpdaterDownloadInProgress, _UpdaterDownloadWorker
 	global _UpdaterDownloadRequest
 	global _UpdaterDownloadArtifacts, _UpdaterDownloadStartedTick
-	global _UpdaterSwapOwner, _UpdaterExitIntent, _UpdaterExitInvocation
-	global _UpdaterSelfUpdateEpoch, _UpdaterDownloadRetirement
+	global _UpdaterSwapOwner, _UpdaterSelfUpdateEpoch, _UpdaterDownloadRetirement
 	; While the native owners are being closed, no other install may start: a
 	; successor would reuse their fixed paths.
 	PreviousCritical := Critical("On")
@@ -2317,9 +2316,8 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 		_UpdaterDownloadRequest := 0
 		_UpdaterDownloadArtifacts := 0
 		_UpdaterDownloadStartedTick := 0
+		; An exit that owner asked for ends with it (_Updater_IntentOwner).
 		_UpdaterSwapOwner := 0
-		_UpdaterExitIntent := 0
-		_UpdaterExitInvocation := 0
 		_Updater_RetireManagedFailure()
 		_UpdaterDownloadInProgress := false
 		CancelledEpoch := _UpdaterSelfUpdateEpoch
@@ -2872,15 +2870,12 @@ _Updater_CurrentSwapOwner(TransactionId) {
 }
 
 _Updater_ClaimSwapOwner(TransactionId) {
-	global _UpdaterSwapOwner, _UpdaterExitIntent, _UpdaterExitInvocation
+	global _UpdaterSwapOwner
 	PreviousCritical := Critical("On")
 	try {
 		Owner := _Updater_CurrentSwapOwner(TransactionId)
-		if Owner is Map {
+		if Owner is Map
 			_UpdaterSwapOwner := 0
-			_UpdaterExitIntent := 0
-			_UpdaterExitInvocation := 0
-		}
 		return Owner
 	} finally {
 		Critical(PreviousCritical)

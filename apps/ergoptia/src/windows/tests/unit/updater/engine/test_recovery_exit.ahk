@@ -29,6 +29,8 @@ _TREX_AsksUntilAccepted() {
 	Check(Folder) {
 		global _UpdaterRecoveryHandoffPending, _UpdaterRecoveryExitInvocation, UpdaterExit_Asker
 		AssertEqual(0, UpdaterExit_Asked(_Updater_RequestRecoveryHandoffExit), "nothing to hand over, no exit")
+		_Updater_RequestRecoveryHandoffExit()
+		AssertEqual(0, A_IsCritical, "and the keyboard is not held")
 		_UpdaterRecoveryHandoffPending := true, UpdaterExit_Asker := ""
 		Refuse(Reason, Code) => (Asked.Push(_UpdaterRecoveryExitInvocation), Codes.Push(Code), 1)
 		Asked := [], Codes := []
