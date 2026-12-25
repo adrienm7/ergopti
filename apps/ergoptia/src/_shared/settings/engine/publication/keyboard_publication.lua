@@ -43,11 +43,8 @@ local function dense_count(value)
 	assert(type(value) == "table" and getmetatable(value) == nil and next(value) ~= nil,
 		"config_keyboard_publication: invalid native inventory")
 	local count = 0
-	for index in next, value do
-		assert(type(index) == "number" and index >= 1 and index % 1 == 0,
-			"config_keyboard_publication: invalid native inventory")
-		count = count + 1
-	end
+	for _ in next, value do count = count + 1 end
+	-- With every index from 1 to the field count present, no other field can exist.
 	for index = 1, count do
 		assert(rawget(value, index) ~= nil, "config_keyboard_publication: invalid native inventory")
 	end
@@ -61,18 +58,18 @@ end
 --- @return table ids Dense slot identities.
 --- @return table census Consumed source identities and values.
 local function project(keys, groups, contextual)
-	assert(type(contextual) == "string" and contextual ~= "" and not contextual:find("__", 1, true),
+	assert(type(contextual) == "string" and contextual ~= "" and not contextual:find("__"),
 		"config_keyboard_publication: invalid contextual owner")
 	local key_count, group_count = dense_count(keys), dense_count(groups)
 	local ids, census, key_ids, prefixes = { contextual }, {}, {}, {}
 	local function capture(value) census[#census + 1] = value end
-	capture(keys); capture(groups); capture(contextual); capture(key_count); capture(group_count)
+	capture(keys); capture(groups); capture(contextual); capture(key_count)
 	for index = 1, key_count do
 		local key = rawget(keys, index)
 		assert(type(key) == "table" and getmetatable(key) == nil,
 			"config_keyboard_publication: invalid native key")
 		local id, chord_key = rawget(key, "id"), rawget(key, "chord_key")
-		assert(type(id) == "string" and id ~= "" and not id:find("__", 1, true) and not key_ids[id]
+		assert(type(id) == "string" and id ~= "" and not id:find("__") and not key_ids[id]
 			and (chord_key == nil or type(chord_key) == "string" and chord_key ~= ""),
 			"config_keyboard_publication: invalid native key")
 		key_ids[id] = true
@@ -84,11 +81,11 @@ local function project(keys, groups, contextual)
 			"config_keyboard_publication: invalid native modifier group")
 		local prefix, modifiers = rawget(group, 1), rawget(group, 2)
 		assert(type(prefix) == "string" and prefix:match("^[a-z0-9_]+_$")
-			and not prefix:find("__", 1, true) and not prefixes[prefix],
+			and not prefix:find("__") and not prefixes[prefix],
 			"config_keyboard_publication: invalid native modifier group")
 		prefixes[prefix] = true
 		local modifier_count, seen = dense_count(modifiers), {}
-		capture(group); capture(prefix); capture(modifiers); capture(modifier_count)
+		capture(group); capture(prefix); capture(modifiers)
 		for offset = 1, modifier_count do
 			local modifier = rawget(modifiers, offset)
 			assert(type(modifier) == "string" and modifier ~= "" and not seen[modifier],
@@ -109,8 +106,6 @@ function M.publish(keys, groups, contextual)
 	local ids, source = project(keys, groups, contextual)
 	Identity.keyboard_binding_catalogue(ids)
 	return function(current_keys, current_groups, current_contextual)
-		if not rawequal(keys, current_keys) or not rawequal(groups, current_groups)
-			or contextual ~= current_contextual then return nil end
 		local okay, current_ids, current = pcall(project, current_keys, current_groups, current_contextual)
 		if not okay or #current ~= #source then return nil end
 		for index, value in ipairs(source) do
@@ -127,7 +122,7 @@ end
 --- @return table|nil catalogue Detached union, or unavailable authority.
 function M.compose(logical, physical)
 	if logical == nil or physical == nil then return nil end
-	local ids, seen = {}, {}
+	local ids = {}
 	for index, catalogue in ipairs({ logical, physical }) do
 		assert(type(catalogue) == "table" and getmetatable(catalogue) == nil
 			and rawget(catalogue, "prefix") == "keyboard__"
@@ -138,10 +133,10 @@ function M.compose(logical, physical)
 			assert(field == "prefix" or field == "slots", "config_keyboard_publication: invalid native composition")
 		end
 		for id, present in next, catalogue.slots do
-			assert(type(id) == "string" and id ~= "" and present == true and not seen[id]
+			assert(type(id) == "string" and id ~= "" and present == true
 				and (id:sub(1, 9) == "physical_") == (index == 2),
 				"config_keyboard_publication: invalid native composition")
-			seen[id], ids[#ids + 1] = true, id
+			ids[#ids + 1] = id
 		end
 	end
 	return Identity.keyboard_binding_catalogue(ids)

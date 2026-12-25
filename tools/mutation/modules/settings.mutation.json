@@ -1,0 +1,156 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"{ergoptia.shared}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{i18n.package}/src/{common,linux}/**/*.lua",
+				"{ergoptia.linux}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{dictionary.package}/src/{common,linux}/**/*.lua",
+				"{apps.package}/src/{common,linux}/**/*.lua",
+				"!**/*_data.lua",
+				"!**/encryptor*.lua"
+			],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.shared}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{i18n.package}/src/{common,macos}/**/*.lua",
+				"{ergoptia.macos}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{dictionary.package}/src/{common,macos}/**/*.lua",
+				"{apps.package}/src/{common,macos}/**/*.lua",
+				"!**/*_data.lua",
+				"!**/encryptor*.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "local shard_key = (word.lower[1] or \"\") .. (word.lower[2] or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A read word holds at least one character, so the fallback for a missing first letter is never taken."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if not known or cost < known then out[word] = cost end",
+			"original": "not known or cost < known",
+			"replacement": "true",
+			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if not known or cost < known then out[word] = cost end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if not known or cost < known then out[word] = cost end",
+			"original": "<",
+			"replacement": ">=",
+			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if a.score ~= b.score then return a.score > b.score end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The line above already separated equal scores, so both scores differ whenever this comparison runs."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/store.lua",
+			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/store.lua",
+			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "if ra ~= rb then return ra < rb end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The line above already returned for equal ranks, so both comparisons order two different ranks alike."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "if type(value) ~= \"string\" then return false end",
+			"original": "type(value) ~= \"string\"",
+			"replacement": "false",
+			"reason": "A value that is no string equals no locale code, and the only caller passing one has already refused it."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "if type(value) ~= \"string\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A value that is no string equals no locale code, and the only caller passing one has already refused it."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "type(_available) == \"table\" and #_available > 0 and scope_known(_locale))",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty list holds no code, so the next test refuses it whichever comparison runs."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "LocaleScope.publish(locale_mod.set_locale, locale_mod, target.locale, \"native translation backend refused\")",
+			"original": "\"native translation backend refused\"",
+			"replacement": "\"\"",
+			"reason": "The refusal text is raised inside the scope owner, which catches it and discards it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/keyboard_publication.lua",
+			"source": "capture(key); capture(id); capture(chord_key ~= nil and chord_key or false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The sentinel only fills the census slot of a key without a chord key; a chord key is always a string, so either boolean differs from every chord key and equals itself on both projections."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/defaults.lua",
+			"source": "if not folded_rows then",
+			"original": "not folded_rows",
+			"replacement": "true",
+			"reason": "The table is a cache over the private manifest index, which never changes; rebuilding it on every lookup gives the same entries."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/reset_failure.lua",
+			"source": "local at = template:find(placeholder, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The only placeholders are {1} and {2}, and braces are not Lua pattern magic, so a pattern search finds the same position."
+		}
+	]
+}
