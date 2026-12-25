@@ -132,6 +132,25 @@ _LPRG_File() {
 }
 Test("profile registry: a malformed file gives no profile", _LPRG_File)
 
+; What each refused file leaves in the log: a file that is not there is no fault.
+_LPRG_FileInLog() {
+	Rejected := "rejected: a record is malformed or duplicated", Unread := "profiles.json parse failed"
+	for Row in [[Map(), 0, 0], [Map("profiles.json", "{}"), 0, 0], [Map("profiles.json", "[1,"), 0, 1], [Map("profiles.json", "[5]"), 1, 0]] {
+		Lines := _LACN_Logged(_LCMN_WithShared.Bind(Row[1], () => LLM_LoadProfilesJSON()))
+		AssertEqual(Row[2], _LPP_LinesWith(Lines, "ERROR", Rejected), "file " . A_Index . ": a bad record")
+		AssertEqual(Row[3], _LPP_LinesWith(Lines, "ERROR", Unread), "file " . A_Index . ": a text that is no JSON")
+	}
+}
+Test("profile registry: the log tells why a file gave no profile", _LPRG_FileInLog)
+
+_LPRG_FindOnlyByText() {
+	Unnamed := Map("id", ""), Numbered := Map("id", "5")
+	AssertEqual("", LLM_FindProfile("", [Unnamed]), "no identifier asks for no profile")
+	AssertEqual("", LLM_FindProfile(5, [Numbered]), "a number is no identifier")
+	AssertEqual(ObjPtr(Numbered), ObjPtr(LLM_FindProfile("5", [Numbered])), "its text is")
+}
+Test("profile registry: only a text that is not empty names a profile", _LPRG_FindOnlyByText)
+
 _LPRG_Objects() {
 	Raw := ' [ {"id":"a","in":{"x":1},"stop_sequences":["\n","\"q\""]} , } {"id":"b\u00e9","batch" : true} ]'
 	Clean := StrReplace(Raw, " , } ", " , ")
@@ -144,6 +163,10 @@ _LPRG_Objects() {
 	AssertEqual("`n|" . Chr(34) . "q" . Chr(34), _LMCT_Joined(Profiles[1]["stop_sequences"]))
 	AssertEqual(0, Profiles[2]["stop_sequences"].Length)
 	AssertEqual(0, LLM_ParseProfilesJSON("[]").Length)
+	Apart := LLM_ParseProfilesJSON('[{"id":"a"},{"id":"b"},{"label":"C","grid":"9"}]')
+	AssertEqual("", Apart[1]["label"], "a record takes nothing from the next one")
+	AssertEqual("", Apart[2]["label"], "wherever it stands")
+	AssertEqual("", Apart[3]["id"], "nor a field from the end of a longer name")
 	Whole := '{"id":"1","label":"2","system_single":"3","system_multi":"4","system_multi_template":"5","raw_prompt":"6"}'
 	Profile := LLM_ParseProfileObject(Whole)
 	for Index, Name in ["id", "label", "system_single", "system_multi", "system_multi_template", "raw_prompt"]

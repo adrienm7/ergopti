@@ -197,3 +197,6 @@ _LAUR_TimerRefused() {
 	AssertContains(Lines[1], "Automation timer retirement also failed: no cancellation.")
 }
 Test("automation request: a refused timer is reported with its first cause", _LAUR_Run.Bind(_LAUR_TimerRefused))
+
+Test("automation request: a message number the system refuses is an error",
+	_LOCH_Verdict.Bind("refused", "LLM_Automation_AcceptMessage", "automation_message_body.ahk"))
