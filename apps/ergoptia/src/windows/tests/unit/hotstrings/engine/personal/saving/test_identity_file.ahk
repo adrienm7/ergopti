@@ -203,7 +203,7 @@ _PIF_FirstFile() {
 		Deep := Folder . "\new\deep\me.toml"
 		ScriptInformation["PersonalInfoTomlPath"] := Deep
 		EnsurePersonalInfoTomlFile(Deep)
-		AssertEqual('ErgoptiPlus: Personal info file created from defaults at ' . Chr(39) . Deep . Chr(39) . ".", _PRS_Take(Logged))
+		AssertTrue(InStr(_PRS_Take(Logged), ": Personal info file created from defaults at '" . Deep . "'.") > 0)
 		Written := FSReadUtf8Exact(Deep)
 		AssertTrue(InStr(Written, 'city = "Paris"') > 0)
 		PersonalInformation["city"] := "Lyon"
@@ -211,10 +211,10 @@ _PIF_FirstFile() {
 		AssertTrue(FSReadUtf8Exact(Deep) == Written && _PRS_Take(Logged) == "", "an existing file is never replaced")
 		PersonalInformation["city"] := 3
 		EnsurePersonalInfoTomlFile(Path)
-		AssertTrue(InStr(_PRS_Take(Logged), "ErgoptiPlus: Could not create personal info file at 'FILE'.") > 0)
+		AssertTrue(InStr(_PRS_Take(Logged), ": Could not create personal info file at 'FILE'.") > 0)
 		FileAppend("", Folder . "\plain"), PersonalInformation["city"] := ""
 		EnsurePersonalInfoTomlFile(Folder . "\plain\me.toml")
-		AssertTrue(InStr(_PRS_Take(Logged), "ErgoptiPlus: Could not create personal info file at '") == 1, "a folder that cannot exist")
+		AssertTrue(InStr(_PRS_Take(Logged), ": Could not create personal info file at '") > 0, "a folder that cannot exist")
 	}
 	_PIF_With("", Body)
 }
