@@ -20,3 +20,8 @@ for _LNGV_Row in [["rest", "nothing runs before a start"], ["reported", "a failu
 	["profiled", "a profile swap keeps or gives back its owner"]]
 	Test("owner lifecycle: " . _LNGV_Row[2] . " (nav-owner-lifecycle)",
 		_LOCH_Verdict.Bind(_LNGV_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner\lifecycle_body.ahk"))
+
+for _LNGV_Row in [["reached", "each receipt reaches its own effect"], ["hidden", "a tooltip that cannot be redrawn is hidden"],
+	["paused", "a pause keeps a receipt without its effect twice"], ["served", "a tick drains, then checks the hook"]]
+	Test("owner receipts: " . _LNGV_Row[2] . " (nav-owner-receipts)",
+		_LOCH_Verdict.Bind(_LNGV_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner\receipts_body.ahk"))
