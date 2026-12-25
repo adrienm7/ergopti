@@ -52,7 +52,7 @@ local SECONDS_PER_DAY = 86400
 local function days_from_civil(year, month, day)
 	local floor = math.floor
 	year = month <= 2 and year - 1 or year
-	local era = floor((year >= 0 and year or year - 399) / 400)
+	local era = floor(year / 400)
 	local yoe = year - era * 400
 	local doy = floor((153 * (month + (month > 2 and -3 or 9)) + 2) / 5) + day - 1
 	local doe = yoe * 365 + floor(yoe / 4) - floor(yoe / 100) + doy
@@ -76,7 +76,7 @@ end
 local function civil_from_days(days)
 	local floor = math.floor
 	days = days + 719468
-	local era = floor((days >= 0 and days or days - 146096) / 146097)
+	local era = floor(days / 146097)
 	local doe = days - era * 146097
 	local yoe = floor((doe - floor(doe / 1460) + floor(doe / 36524) - floor(doe / 146096)) / 365)
 	local doy = doe - (365 * yoe + floor(yoe / 4) - floor(yoe / 100))
