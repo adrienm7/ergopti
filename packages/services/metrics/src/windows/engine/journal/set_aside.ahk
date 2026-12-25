@@ -69,11 +69,12 @@ KL_SetAside_Keep(JournalPath, Lines) {
 	LoggerWarn("Keystats", "{1} sealed row(s) set aside until the metrics vault opens.", Added)
 }
 
-; Opens one raw line, or answers "" when it cannot be opened yet.
+; Opens one raw line, or answers "" when it cannot be opened yet. The decoder
+; answers an empty Map for a damaged line, which holds no event to give back.
 _KL_SetAside_Open(Line) {
 	try {
 		Entry := KL_JournalUnsealEntry(KL_JsonDecode(Line))
-		return Entry is Map ? Entry : ""
+		return Entry is Map && Entry.Has("type") ? Entry : ""
 	} catch {
 		return ""
 	}
