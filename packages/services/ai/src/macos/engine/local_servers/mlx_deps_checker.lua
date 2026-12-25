@@ -491,6 +491,7 @@ local _ui_session = nil
 local _ui_claimed = false
 
 local function owned_session()
+	if type(llm_progress.session_id) ~= "function" then return nil end
 	local ok, sid = pcall(llm_progress.session_id)
 	return ok and sid or nil
 end

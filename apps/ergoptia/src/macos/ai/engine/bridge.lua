@@ -486,7 +486,8 @@ for _, name in ipairs({ "F13_KARABINER_RETURN", "F14_KARABINER_BACKSPACE",
 	"F15_KARABINER_ESCAPE", "F18_KARABINER_DELETE", "F16_LLM_CHAIN_SIGNAL",
 	"F17_CYCLE_WINDOWS", "F20_LAYER_NAV_ENTERED", "F19_LAYER_NAV_EXITED",
 	"LAYER_SYN_1", "LAYER_SYN_2", "LAYER_SYN_3", "CONTEXT_MENU_TAP_HOLD_MODIFIER" }) do
-	ACTIVITY_NEUTRAL_KEYCODES[Keycodes[name]] = true
+	local code = Keycodes[name]
+	if code ~= nil then ACTIVITY_NEUTRAL_KEYCODES[code] = true end
 end
 
 --- Cancels a pending prediction for a physical key the tooltip did not own.
