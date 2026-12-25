@@ -219,6 +219,7 @@ class Coverage {
 		this.all = [];
 		this.tests = new Map();
 		this.loading = new Set();
+		this.failing = new Map();
 	}
 
 	/**
@@ -257,9 +258,12 @@ class Coverage {
 						hash: source.hash
 					});
 				this.cache.set(own(file), list);
+				this.cache.set(`${own(file)}:failing`, [...(this.failing.get(file) || [])]);
 			});
 		for (const file of files) {
 			const tests = this.cache.get(own(file));
+			for (const test of this.cache.get(`${own(file)}:failing`) || [])
+				console.log(`  windows: ${file}: « ${test} » fails without any mutant and judges nothing`);
 			this.all.push(...tests);
 			for (const source of wanted) {
 				const shared = this.cache.get(pair(file, source));
@@ -324,6 +328,7 @@ class Coverage {
 			const open = results.findIndex(({ status }) => status === 'unfinished');
 			const ended = open === -1 ? results : results.slice(0, open);
 			settled.push(...this.settle(ended, reached));
+			if (open !== -1) this.noteFailing(results[open]);
 			names = open === -1 ? [] : results.slice(open + 1).map(({ test }) => test);
 		} while (names.length > 0);
 		fs.rmSync(runner, { force: true });
@@ -372,9 +377,17 @@ class Coverage {
 		return { results, ...written };
 	}
 
+	/** Keeps the name of a test that fails here, or ends the process, without any mutant. */
+	noteFailing({ file, test }) {
+		const at = path.posix.join(this.suite, file);
+		if (!this.failing.has(at)) this.failing.set(at, new Set());
+		this.failing.get(at).add(test);
+	}
+
 	/** The passed tests with what each entered, its file's loading included. */
 	settle(ended, reached) {
 		return ended.flatMap(({ file, test, status, ms }, index) => {
+			if (status === 'fail') this.noteFailing({ file, test });
 			if (status !== 'pass') return [];
 			const ids = [...(reached.tests.get(index + 1) || []), ...(reached.files.get(file) || [])];
 			return [{ file: path.posix.join(this.suite, file), test, ms, reached: [...new Set(ids)] }];

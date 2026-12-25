@@ -39,8 +39,8 @@ const { TreeGuard } = require('./ahk-tree.cjs');
 
 // The quickest tests judge first; most mutants never meet the others.
 const FIRST_STAGE_MS = 1000;
-// Test time spent on one mutant at most: the slowest tests beyond it are left out.
-const MOST_MS = 30000;
+// The tests beyond this time wait for a stage of their own: few mutants live that long.
+const SECOND_STAGE_MS = 30000;
 // A mutant is given this many times its tests' own time, plus a margin for a busy host.
 const PATIENCE = 4;
 const MARGIN_MS = 15000;
@@ -49,15 +49,15 @@ const TEST_NAME = /^test_.*\.ahk$/;
 
 const read = (file) => fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
 
-/** Splits tests, quickest first, into a short first stage and the rest. */
+/** Splits tests, quickest first, into two short stages and the rest: none is left out. */
 function stagesOf(tests) {
 	const sorted = [...tests].sort((left, right) => left.ms - right.ms);
-	const stages = [[], []];
+	const stages = [[], [], []];
 	let spent = 0;
 	for (const test of sorted) {
 		spent += test.ms;
-		if (spent > MOST_MS && stages[0].length > 0) break;
-		stages[spent <= FIRST_STAGE_MS || stages[0].length === 0 ? 0 : 1].push(test);
+		if (spent <= FIRST_STAGE_MS || stages[0].length === 0) stages[0].push(test);
+		else stages[spent <= SECOND_STAGE_MS ? 1 : 2].push(test);
 	}
 	return stages.filter((stage) => stage.length > 0);
 }
@@ -106,6 +106,7 @@ class AhkLane {
 	constructor(parts) {
 		Object.assign(this, parts);
 		this.baselines = new Map();
+		this.told = new Set();
 		this.batches = new BatchJudge({ ...parts, reaching: (mutant) => this.reaching(mutant) });
 	}
 
@@ -179,18 +180,44 @@ class AhkLane {
 		return [...names].every((name) => now.has(name)) ? 'survived' : 'lost';
 	}
 
-	/** The runs of a mutant judged alone: a quick look keeps to the likeliest tests. */
+	/**
+	 * The runs of a mutant judged alone, and how many tests they leave out. A quick
+	 * look runs the likeliest tests only once a batch gave it every test that enters
+	 * its code, and leaves out those that only load beside it.
+	 */
 	stages(mutant) {
-		if (!this.quick) return this.reaching(mutant).flatMap(stagesOf);
-		return [this.batches.likeliest(mutant)].filter((stage) => stage.length > 0);
+		const [near, beside] = this.reaching(mutant);
+		if (!this.quick) return { stages: [near, beside].flatMap(stagesOf), left: 0 };
+		const stages = this.batches.met.has(mutant) ? [this.batches.likeliest(mutant)] : stagesOf(near);
+		return { stages, left: beside.length };
 	}
 
-	/** Gives one mutant its own processes, stage by stage until one kills it. */
+	/**
+	 * Gives one mutant its own processes, stage by stage until one kills it. It is
+	 * a survivor only once every test that can change it has judged it: a test that
+	 * fails beside others without any mutant runs again apart, and one that still
+	 * fails, or that was left out, makes it « not judged ».
+	 */
 	async judgeMutant(worker, mutant, tests) {
 		const write = (text) => this.tree.write(worker, mutant.paths, text);
 		let state = 'survived';
-		for (const stage of this.stages(mutant)) {
+		const planned = this.stages(mutant);
+		let { left } = planned;
+		const waiting = [...planned.stages];
+		for (let stage = waiting.shift(); stage; stage = waiting.shift()) {
 			const expected = await this.baseline(worker, stage);
+			const failing = stage.filter(({ test }) => !expected.names.has(test));
+			if (failing.length > 0 && failing.length < stage.length) waiting.push(failing);
+			else if (failing.length > 1) {
+				// All of them: one may have ended the process of the others.
+				const middle = Math.ceil(stage.length / 2);
+				waiting.push(stage.slice(0, middle), stage.slice(middle));
+				continue;
+			} else if (failing.length > 0) {
+				left += failing.length;
+				this.tell(failing);
+				continue;
+			}
 			write(applyMutant(mutant.source, mutant));
 			try {
 				state = await this.judgeStage(worker, stage, expected);
@@ -201,7 +228,16 @@ class AhkLane {
 			}
 			if (state !== 'survived') break;
 		}
+		if (state === 'survived' && left > 0) return { state: 'not judged', tests, left };
 		return { state: state === 'lost' ? 'killed' : state, tests };
+	}
+
+	/** Names, once, the tests that fail without any mutant: they judge nothing. */
+	tell(failing) {
+		for (const { file, test } of failing.filter((test) => !this.told.has(test))) {
+			console.log(`  windows: ${file}: « ${test} » fails without any mutant and judges nothing`);
+		}
+		failing.forEach((test) => this.told.add(test));
 	}
 
 	dispose() {
@@ -238,4 +274,4 @@ async function openAhkLane({ tests, files, mutated, roots, cache, each, quick })
 	return new AhkLane({ ...parts, sources, coverage, tree, quick });
 }
 
-module.exports = { openAhkLane, stagesOf, withoutTestList };
+module.exports = { AhkLane, openAhkLane, stagesOf, withoutTestList };
