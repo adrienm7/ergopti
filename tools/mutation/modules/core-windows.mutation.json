@@ -1713,6 +1713,62 @@
 			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
 		},
 		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "HS_EntryActionFields(Entry, &Refusal := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if !Delimiter",
+			"original": "!Delimiter",
+			"replacement": "(false)",
+			"reason": "A line without an assignment is then read as a value, which is no table: the answer is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"reason": "The comment is cut a few lines below, and nothing that is read there begins with « # »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"reason": "The comment is cut a few lines below, and nothing that is read there begins with « # »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The comment is cut a few lines below, and no line of the metadata holds « # » there before its cut."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if Reads.Get(Owner.key, 0) == Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The owner is an object: no number is one."
+		},
+		{
 			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
 			"source": "ClearDequeue := false, ExpectedRequestSerial := -1,",
 			"original": "false",
