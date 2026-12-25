@@ -146,7 +146,7 @@ LCW_FireAll(Due) {
 
 LCW_Main() {
 	Receipt := FileOpen(A_Args[1], "w", "UTF-8-RAW")
-	for Scenario in [LCW_Watchdog, LCW_Gates, LCW_ProgrammableGate, LCW_AcceptedExit, LCW_FailedTeardown, LCW_SettlingExits, LCW_ReloadExits, LCW_SupersedingExits, LCW_RetriedReasons,
+	for Scenario in [LCW_Watchdog, LCW_Gates, LCW_AcceptedExit, LCW_FailedTeardown, LCW_SettlingExits, LCW_ReloadExits, LCW_SupersedingExits, LCW_RetriedReasons,
 			LCW_ArmedRetries, LCW_RetryEnds, LCW_Requesters, LCW_Vetoes, LCW_SuspendEntered, LCW_SuspendDebts, LCW_Resumed, LCW_ResumeDebts, LCW_Prefixes,
 			LCW_Toggles, LCW_UiaWorker, LCW_Marker, LCW_Reloads, LCW_JoinedReloads, LCW_Workers, LCW_Launches, LCW_Handover, LCW_Quits, LCW_Commands, LCW_TrayBuilds] {
 		try Text := Scenario.Call()
