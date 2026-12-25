@@ -20,7 +20,6 @@ local _read_debt, _file_busy = nil, false
 
 local function retire_read()
 	if _file_busy then return false end
-	if not _read_debt then return true end
 	_file_busy = true
 	local ok, receipt = pcall(function() return _read_debt:close() end)
 	if ok and receipt == true then _read_debt = nil end
@@ -28,30 +27,28 @@ local function retire_read()
 	return _read_debt == nil
 end
 
+--- Reads one trusted file through a handle that stays owed until it is closed.
+--- @return any value What consume answers, nil when any native call refused.
 local function read_owned(path, consume)
-	if not retire_read() then return nil, "reader_refused" end
 	_file_busy = true
 	local opened, handle = pcall(io.open, path, "rb")
-	if not opened or not handle then _file_busy = false; return nil, "read_unavailable" end
-	_read_debt = handle
-	local read, value = pcall(consume, handle)
-	local closed, receipt = pcall(function() return handle:close() end)
-	if closed and receipt == true then _read_debt = nil end
+	local read, value = false, nil
+	if opened and handle then
+		_read_debt = handle
+		read, value = pcall(consume, handle)
+	end
 	_file_busy = false
-	if _read_debt then return nil, "reader_refused" end
-	if not read then return nil, "read_refused" end
-	return value
+	return retire_read() and read and value or nil
 end
 
 local function absolute(path)
 	return type(path) == "string" and path:sub(1, 1) == "/" and #path <= Shared.MAX_PATH_BYTES
-		and not path:find("\0", 1, true)
+		and not path:find("\0")
 end
 
 local function inspect(method, path)
 	local ok, value, failure = pcall(method, path)
-	if not ok or failure ~= nil or type(value) ~= "table" then return nil end
-	return value
+	return ok and failure == nil and type(value) == "table" and value or nil
 end
 
 local function realpath(path)
@@ -113,15 +110,15 @@ local function identity(path)
 	if realpath(path) ~= canonical or fingerprint(after, canonical) ~= token then return nil, "identity_refused" end
 	return {
 		kind = attributes.mode, token = token,
-		readable = attributes.mode == "file" and attributes.permissions:find("r", 1, true) ~= nil,
-		executable = attributes.mode == "file" and attributes.permissions:find("x", 1, true) ~= nil,
+		readable = attributes.mode == "file" and attributes.permissions:find("r") ~= nil,
+		executable = attributes.mode == "file" and attributes.permissions:find("x") ~= nil,
 	}
 end
 
 local function interpreter(commands)
 	local path = os.getenv("PATH")
 	if not retire_read() or type(path) ~= "string" or #path > Shared.MAX_PATH_BYTES
-		or path:find("\0", 1, true) then return nil, "interpreter_refused" end
+		or path:find("\0") then return nil, "interpreter_refused" end
 	local directories = {}
 	for directory in (path .. ":"):gmatch("(.-):") do
 		if directory:sub(1, 1) == "/" then
@@ -140,7 +137,7 @@ local function interpreter(commands)
 				if canonical and not (command == "python3" and canonical == "/usr/bin/python3") then
 					local value = identity(canonical)
 					local after = inspect(hs.fs.symlinkAttributes, requested)
-					if value and value.kind == "file" and value.executable
+					if value and value.executable
 						and realpath(requested) == canonical
 						and fingerprint(after, canonical) == fingerprint(attributes, canonical) then
 						return { executable = canonical, token = value.token }
