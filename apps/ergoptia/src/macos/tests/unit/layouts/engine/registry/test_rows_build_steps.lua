@@ -140,7 +140,9 @@ local function early_refusal_cases()
 		Build._reset()
 		helpers.assert_eq(replace(deps)[1], true, "a reset forgets the one in flight")
 	end)
+end
 
+local function log_cases()
 	helpers.it("logs each build and each retirement at the level of its outcome", function()
 		Scope.run("layouts.engine.registry.rows_build", {}, function(Fresh, lines)
 			local options = {}
@@ -220,4 +222,5 @@ end
 
 helpers.describe("layout rows build: a step macOS refuses", refusal_cases)
 helpers.describe("layout rows build: refused before any input source", early_refusal_cases)
+helpers.describe("rows build: what a build leaves in the log", log_cases)
 helpers.describe("layout rows build: what a build answers", success_cases)
