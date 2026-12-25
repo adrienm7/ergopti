@@ -27,7 +27,7 @@ const harness = `${repoPaths.rel('tools.test')}/test-editor-package.cjs`;
 const config = {
 	testRunner: 'command',
 	commandRunner: { command: `node ${harness}` },
-	mutate: [repoPaths.rel('editor', 'src/**/*.js')],
+	mutate: [repoPaths.rel('editor', 'src', '**', '*.js')],
 	coverageAnalysis: 'off',
 	reporters: ['clear-text', 'progress', 'json'],
 	thresholds: { break: 100, low: 100, high: 100 },
