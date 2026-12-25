@@ -52502,7 +52502,7 @@
 		"tests": {
 			"js_checks": 1127,
 			"windows_ahk_files": 2822,
-			"macos_lua_files": 3953,
+			"macos_lua_files": 3975,
 			"linux_lua_files": 2176,
 			"shared_lua_files": 4
 		}
