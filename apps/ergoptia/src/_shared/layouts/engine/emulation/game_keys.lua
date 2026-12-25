@@ -151,15 +151,15 @@ function M.resolve(config, default_for, report)
 	return { choice = choice, apps = copy }
 end
 
---- The stored entry of an application, whatever case it was written in on an
+--- The stored entry of an application (none for no identity), whatever case it was written in on an
 --- OS whose identities ignore case.
 local function stored_entry(settings, platform, key)
 	if settings.apps[key] ~= nil then return key, settings.apps[key] end
-	if platform == "macos" then return nil, nil end
+	if platform == "macos" then return nil end
 	for app, choice in pairs(settings.apps) do
 		if app:lower() == key then return app, choice end
 	end
-	return nil, nil
+	return nil
 end
 
 --- The choice in force for an application.
@@ -169,11 +169,8 @@ end
 --- @return string choice
 --- @return boolean overridden True when the application has its own choice.
 function M.choice_for(settings, platform, app)
-	local key = M.app_key(platform, app)
-	if key ~= nil then
-		local _, choice = stored_entry(settings, platform, key)
-		if choice ~= nil then return choice, true end
-	end
+	local _, choice = stored_entry(settings, platform, M.app_key(platform, app))
+	if choice ~= nil then return choice, true end
 	return settings.choice, false
 end
 
@@ -201,7 +198,7 @@ function M.apps_with(settings, platform, app, choice)
 	for name, value in pairs(settings.apps) do
 		if name ~= stored then apps[name] = value end
 	end
-	if choice ~= nil then apps[key] = choice end
+	apps[key] = choice
 	return apps
 end
 
@@ -292,7 +289,7 @@ end
 ---   whether Caps Lock is on, and whether a tap-hold holds a modifier for it.
 --- @return boolean held
 function M.held_admissible(text, step, held)
-	if type(text) ~= "string" or text == "" or type(step) ~= "table" or type(step.mods) ~= "table" then return false end
+	if type(text) ~= "string" or type(step) ~= "table" or type(step.mods) ~= "table" then return false end
 	-- One UTF-8 character, never a dead key's leftover plus a character.
 	if not text:match("^[%z\1-\127\194-\244][\128-\191]*$") then return false end
 	held = type(held) == "table" and held or {}
