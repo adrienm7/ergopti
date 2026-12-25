@@ -43,8 +43,10 @@ helpers.describe("AI agent runner: a refusal", function()
 	helpers.it("shows no notice for a field that refuses AI text", function()
 		with_world(nil, function(world, runner)
 			world.engine.is_focus_blocked = function() return true end
+			local shown = {}
+			package.loaded["core.ui.ui.tooltip"].show = Fixture.recorder(shown, true)
 			helpers.assert_eq(runner.run_selection(), false)
-			helpers.assert_eq(world.notices, {})
+			helpers.assert_eq(#shown, 0)
 			helpers.assert_eq(count(world, "warn", "was not shown"), 0)
 		end)
 	end)
@@ -78,8 +80,11 @@ helpers.describe("AI agent runner: an answer in plain text", function()
 		end)
 	end)
 
-	helpers.it("is no decoding error when Jev replies with it", function()
+	helpers.it("never reaches the decoder, which would report it, when Jev replies with it", function()
 		with_world(nil, function(world, runner)
+			local decoded = {}
+			runner.config()
+			require("core.fs.adapters.json_codec").decode = Fixture.recorder(decoded, nil, "not JSON")
 			require("ai.engine.api.remote").request_backboard = function(_, _, on_answer)
 				on_answer({ content = "plain words" })
 			end
@@ -89,7 +94,7 @@ helpers.describe("AI agent runner: an answer in plain text", function()
 			helpers.assert_eq(#triages, 1)
 			helpers.assert_nil(triages[1][1])
 			helpers.assert_eq(count(world, "warn", "no answers in the reply"), 1)
-			helpers.assert_eq(count(world, "error", ""), 0)
+			helpers.assert_eq(#decoded, 0)
 		end)
 	end)
 
