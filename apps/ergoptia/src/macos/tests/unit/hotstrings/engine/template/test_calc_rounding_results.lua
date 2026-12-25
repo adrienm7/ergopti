@@ -27,6 +27,10 @@ helpers.describe("template calculations: rounded values stay numbers (hotstring-
 		helpers.assert_eq(computed("9000000000000000000+9000000000000000000"), "18000000000000000000")
 	end)
 
+	helpers.it("rounds the eleventh decimal half up, as the other systems do", function()
+		helpers.assert_eq(computed("1/2048"), "0.0004882813")
+	end)
+
 	helpers.it("still prints a rounded value without decimals", function()
 		helpers.assert_eq(computed("floor(2.7)"), "2")
 		helpers.assert_eq(computed("ceil(2.2)"), "3")

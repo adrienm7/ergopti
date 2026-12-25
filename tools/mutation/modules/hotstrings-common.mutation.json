@@ -2136,6 +2136,510 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "error() adds no position to a table value, so its level changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/arguments.lua",
+			"source": "error({ refusal = { ok = false, reason = reason, pos = position, name = name } }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Lua ignores the error level when the raised value is a table."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/arguments.lua",
+			"source": "if not DURATION_UNITS[unit] or (unit == \"ms\" and number:find(\".\", 1, true)) then M.fail(\"bad_duration\", position) end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The dot is never at position 1: a number precedes the unit."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "local DECIMALS = 10",
+			"original": "10",
+			"replacement": "11",
+			"reason": "An eleventh decimal is either zero or cut by the fifteen-digit cap."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "local INTEGRAL_FLOOR = 2 ^ 52",
+			"original": "52",
+			"replacement": "53",
+			"reason": "Between 2^52 and 2^53 a double is integral, so rounding it changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "return { t = \"number\", value = tonumber(number) + 0.0 }",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Subtracting 0.0 converts to a float exactly as adding it does."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "return { t = \"binary\", op = \"^\", left = base, right = exponent }",
+			"original": "\"binary\"",
+			"replacement": "\"\"",
+			"reason": "Binary is the evaluator's fall-through kind, so its name is never compared."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "left = { t = \"binary\", op = op, left = left, right = right }",
+			"original": "\"binary\"",
+			"replacement": "\"\"",
+			"reason": "Binary is the evaluator's fall-through kind, so its name is never compared."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if name == \"round\" then return math.floor(values[1] + 0.5) + 0.0 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Subtracting 0.0 converts to a float exactly as adding it does."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if name == \"floor\" then return math.floor(values[1]) + 0.0 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Subtracting 0.0 converts to a float exactly as adding it does."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if name == \"ceil\" then return math.ceil(values[1]) + 0.0 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Subtracting 0.0 converts to a float exactly as adding it does."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if name == \"min\" and values[position] < best then best = values[position] end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Equal values: swapping one for the other prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if name == \"max\" and values[position] > best then best = values[position] end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Equal values: swapping one for the other prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if math.abs(value) < INTEGRAL_FLOOR then rounded = math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At exactly 2^52 the value is integral, so rounding it changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if rounded == 0 then return \"0\" end",
+			"original": "rounded == 0",
+			"replacement": "false",
+			"reason": "A shortcut for zero and integers: the general formatting prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if rounded == math.floor(rounded) and math.abs(rounded) < integer_max then",
+			"original": "rounded == math.floor(rounded) and math.abs(rounded) < integer_max",
+			"replacement": "false",
+			"reason": "A shortcut for zero and integers: the general formatting prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if rounded == math.floor(rounded) and math.abs(rounded) < integer_max then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A shortcut for zero and integers: the general formatting prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if rounded == math.floor(rounded) and math.abs(rounded) < integer_max then",
+			"original": "<",
+			"replacement": ">=",
+			"reason": "A shortcut for zero and integers: the general formatting prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/casing.lua",
+			"source": "if registry.fold then return registry.fold end",
+			"original": "registry.fold",
+			"replacement": "false",
+			"reason": "Only the cache of the fold table: it is rebuilt identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/casing.lua",
+			"source": "registry.fold = fold",
+			"original": "registry.fold = fold",
+			"replacement": "do end",
+			"reason": "Only the cache of the fold table: it is rebuilt identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/casing.lua",
+			"source": "local out, at_start, pending = {}, true, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The start-of-sentence flag is already true until the first letter."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/datetime.lua",
+			"source": "local DAYS_IN_MONTH = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }",
+			"original": "31",
+			"replacement": "32",
+			"reason": "A day never exceeds 31, so clamping to 31 or 32 gives the same day."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/datetime.lua",
+			"source": "local distance = ((wanted - weekday_of(days_from_civil(now.year, now.month, now.day))) * direction) % 7",
+			"original": "*",
+			"replacement": "/",
+			"reason": "The direction is one or minus one, so multiplying and dividing agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/datetime.lua",
+			"source": "local rest = table.concat(characters, \"\", index, math.min(#characters, index + 3))",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Tokens are at most four characters long."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/draws.lua",
+			"source": "for _, name in ipairs({ entry.category, entry.category_label, records[entry.id].section or \"\" }) do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only a value literally spelled as the mutation's marker could differ."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/encodings.lua",
+			"source": "for index = start + 1, #html do",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The character after « < » is a letter, a slash or a mark, never a quote or a bracket."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/encodings.lua",
+			"source": "if run:find(PARAGRAPH_MARK, 1, true) then return \"\\n\\n\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the number of gsub matches, or a plain mark without magic, decides the result."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/encodings.lua",
+			"source": "local _, count = run:gsub(BREAK_MARK, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the number of gsub matches, or a plain mark without magic, decides the result."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/encodings.lua",
+			"source": "return code < 32 and string.format(\"\\\\u%04x\", code) or character",
+			"original": "32",
+			"replacement": "33",
+			"reason": "Codes 32 and 33 never match the control and quote class."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/filters.lua",
+			"source": "if #characters == 0 then return value end",
+			"original": "#characters == 0",
+			"replacement": "false",
+			"reason": "Upper-casing nothing leaves the list empty, the same answer."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/filters.lua",
+			"source": "local _, count = value:gsub(WORD_PATTERN, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the number of gsub matches, or a plain mark without magic, decides the result."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/filters.lua",
+			"source": "if #characters <= filter.n then return value end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Truncating a text at its exact length returns the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/generators.lua",
+			"source": "local source = #classes > 1 and classes[index] or all",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With one class, that class equals the whole alphabet."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/line_tools.lua",
+			"source": "if a ~= b then return a < b end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two bytes differ there, so strict and loose comparison agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/number_words.lua",
+			"source": "if unit == 1 and ten > 1 then return name .. \" \" .. words[\"and\"] .. \" \" .. french_tens(words, rest, ends) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Eleven, the only other case, was answered earlier from the unit table."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/number_words.lua",
+			"source": "local parts, scale_ends = {}, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every non-zero digit group overwrites the flag, and zero returns earlier."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/numbers.lua",
+			"source": "for index = 2, last - 1 do if #runs[index] ~= width then return false end end",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The second run is compared with itself."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/numbers.lua",
+			"source": "return last > 2 or width == GROUP_DIGITS",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With two runs the width is already three, so the other side holds."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "elseif kind == \"name\" then",
+			"original": "kind == \"name\"",
+			"replacement": "true",
+			"reason": "Every other filter kind has an earlier branch."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "state.locals[node.name_arg] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this table are read, never the values."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "if not variable or not name:match(\"^[a-z_]+$\") then fail(\"unknown_variable\", position, name) end",
+			"original": "\"^[a-z_]+$\"",
+			"replacement": "\"\"",
+			"reason": "Every identifier of the shipped registry matches, so the pattern refuses nothing more."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "if argument ~= nil and kind ~= \"none\" then",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "A variable of that kind given an argument has already failed."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "node.min = integer(low, 0, 2147483647, position)",
+			"original": "2147483647",
+			"replacement": "2147483648",
+			"reason": "Unreachable bound: an integer of more than nine digits is refused first."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "node.max = integer(high, node.min, 2147483647, position)",
+			"original": "2147483647",
+			"replacement": "2147483648",
+			"reason": "Unreachable bound: an integer of more than nine digits is refused first."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "if not (FILTERABLE_FAMILY[variable.family] or name == \"get\") or name == \"choose\" then",
+			"original": "\"choose\"",
+			"replacement": "\"\"",
+			"reason": "A filtered choice already fails with a missing argument."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "local stack = { { kind = \"root\", list = root } }",
+			"original": "\"root\"",
+			"replacement": "\"\"",
+			"reason": "The kind of the root frame is never compared."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "local stop = template:find(\"[{}]\", index) or (size + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both values are past the end: the same substring, and the loop ends."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "local CONTROL = { n = \"\\n\", t = \"\\t\", r = \"\\r\" }",
+			"original": "\"\\r\"",
+			"replacement": "\"\"",
+			"reason": "A carriage return class falls back to the same character."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if index == first then return nil, index end",
+			"original": "index == first",
+			"replacement": "false",
+			"reason": "Both answer nil for that input."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if not low then return nil end",
+			"original": "not low",
+			"replacement": "false",
+			"reason": "Both answer nil for that input."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if not in_class and SHORTHAND[letter:lower()] and letter:match(\"^%u$\") then",
+			"original": "\"^%u$\"",
+			"replacement": "\"\"",
+			"reason": "Lower-case shorthands were returned before this test."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "local node = chars[index + 1] and escape_node(chars[index + 1], true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The input is refused by the next parse step either way."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if chars[index] == \"-\" and chars[index + 1] and chars[index + 1] ~= \"]\" then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The input is refused by the next parse step either way."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "local node = chars[index + 2] and escape_node(chars[index + 2], true)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The input is refused by the next parse step either way."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "local node = chars[index + 2] and escape_node(chars[index + 2], true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The input is refused by the next parse step either way."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if not node then return nil end",
+			"original": "not node",
+			"replacement": "false",
+			"reason": "A nil result propagates to the same refusal."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "return { t = \"rep\", min = low, max = high, node = atom }",
+			"original": "\"rep\"",
+			"replacement": "\"\"",
+			"reason": "The repetition is the matcher's fall-through node, so its name is never compared."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if failed then return nil end",
+			"original": "failed",
+			"replacement": "false",
+			"reason": "A nil result propagates to the same refusal."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if not root or failed or index <= #chars then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A failed parse leaves no root, so both readings refuse it."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/renderer.lua",
+			"source": "error({ refusal = { ok = false, reason = reason, name = name } }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Lua ignores the error level when the raised value is a table."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/renderer.lua",
+			"source": "if result == nil then refuse(reason or \"provider_unavailable\", node.name) end",
+			"original": "\"provider_unavailable\"",
+			"replacement": "\"\"",
+			"reason": "Every filter that returns no result also returns a reason."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/renderer.lua",
+			"source": "return condition.value == \"\" or value:find(condition.value, 1, true) ~= nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Finding an empty text already succeeds."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/renderer.lua",
+			"source": "local key = name .. \":\" .. (argument or \"\")",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "No two variable and argument pairs can collide without the separator."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/renderer.lua",
+			"source": "local key = name .. \":\" .. (argument or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No two variable and argument pairs can collide without the separator."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/typography.lua",
+			"source": "while start <= #characters do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A last line of one character can never hold a pair of quotes."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/typography.lua",
+			"source": "while kept > 0 and SPACES[out[kept]] do kept = kept - 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Index zero is nil, so the loop stops anyway."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/typography.lua",
+			"source": "elseif UNITS[character] and SPACES[out[#out]] and (out[#out - 1] or \"\"):match(\"^%d$\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty string nor the marker matches a digit."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "if first < 128 then return first end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Differs only on bytes that valid UTF-8 never puts there."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "if first < 128 then return first end",
+			"original": "128",
+			"replacement": "129",
+			"reason": "Differs only on bytes that valid UTF-8 never puts there."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "if byte < 128 or byte >= 192 then count = count + 1 end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Differs only on bytes that valid UTF-8 never puts there."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "if byte < 128 or byte >= 192 then count = count + 1 end",
+			"original": "192",
+			"replacement": "193",
+			"reason": "Differs only on bytes that valid UTF-8 never puts there."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "return (text:match(\"^\" .. WHITESPACE .. \"*(.-)\" .. WHITESPACE .. \"*$\"))",
+			"original": "\"^\"",
+			"replacement": "\"\"",
+			"reason": "The match starts at the first position with or without the anchor."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "local stop = normal:find(\"\\n\", start, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line break has no pattern characters, so plain and pattern search agree."
 		}
 	]
 }
