@@ -735,6 +735,146 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "A window size is a whole number of characters, and every whole number below two already ends at one."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "position = { storage_x = true, storage_y = true, storage_scale = true, storage_pair = true },",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the key names of this set are read; its values are never used."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "typing_burst = { ending_groups = true, modifier_codes = true, neutral_codes = true, level_codes = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the key names of this set are read; its values are never used."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "hs_level_codes = true },",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the key names of this set are read; its values are never used."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "local h = type(hex) == \"string\" and hex:gsub(\"^#\", \"\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A value that is not six hexadecimal digits is refused either way."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "for index = 1, 5, 2 do",
+			"original": "5",
+			"replacement": "6",
+			"reason": "A step of two visits the same three positions up to either bound."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "local selected, priority, selected_at = \"none\", 0, -math.huge",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every hold ranks at least one and is newer than the initial time, so the first one is taken either way."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "local selected, priority, selected_at = \"none\", 0, -math.huge",
+			"original": "-",
+			"replacement": "",
+			"reason": "The first hold outranks the initial priority, so the initial time is never compared."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "local rank = source == \"llm\" and 3 or (source == \"autocorrection\" and 1 or 2)",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Only the order of the ranks is read, and the AI rank stays the highest."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "or (hold.time == selected_at and source < selected))) then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Choosing between two holds of one source and time changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "if type(resolve) == \"function\" then",
+			"original": "type(resolve) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a resolver that is no function fails inside pcall and gives the same accent colour."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "if width <= available then return font_px, 1 end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A width equal to the room has a scale of one, which gives the same result."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "if scale >= min_scale then return font_px, scale end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "At the minimum scale both branches give the same font size and scale."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "if (side - low) % 2 ~= 0 then",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The sum and the difference of two whole numbers have the same parity."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "for _ = 1, 40 do",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The row fits after a few reductions of two hundredths, long before the bound."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "for _ = 1, 40 do",
+			"original": "40",
+			"replacement": "41",
+			"reason": "The row fits after a few reductions of two hundredths, long before the bound."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "gap = (#widths > 1) and math.max(1, math.floor(gap_px * sx + 0.5)) or 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A single digit has no following gap, so its value is never used."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "gap = (#widths > 1) and math.max(1, math.floor(gap_px * sx + 0.5)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A single digit has no following gap, so its value is never used."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "if type(scale) ~= \"number\" and type(scale) ~= \"string\" then return nil end",
+			"original": "type(scale) ~= \"number\" and type(scale) ~= \"string\"",
+			"replacement": "false",
+			"reason": "tonumber answers nothing for every other type, which is refused on the next line."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "local place = M.corner_placement(canon, visible or full, \"compact\", \"no_dock_frame\")",
+			"original": "\"compact\"",
+			"replacement": "\"\"",
+			"reason": "Any mode but the graph is sized as the pill."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "local place = M.corner_placement(canon, visible or full, \"compact\", \"no_dock_frame\")",
+			"original": "\"no_dock_frame\"",
+			"replacement": "\"\"",
+			"reason": "Only the position and size of this placement are returned."
 		}
 	]
 }
