@@ -319,7 +319,6 @@ local function kept_text_prices(tokens, lengths, tail)
 		if not is_spacing_only(tokens[tail_start]) then tail_tokens = tail_tokens - 1 end
 		tail_start = tail_start - 1
 	end
-	if tail_tokens > 0 then tail_start = 0 end
 
 	local prices = { [0] = 0 }
 	for kept, length in ipairs(lengths) do
