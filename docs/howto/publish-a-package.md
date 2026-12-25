@@ -3,7 +3,7 @@
 # Publish a package
 
 Packages are released from CI by trusted publishing, with provenance and the
-repository licence inside; no token is stored. The details live in
+repository license inside; no token is stored. The details live in
 [CI and releases](../tooling/ci-and-releases.md#package-publication).
 
 1. Create the module with `npm run new:module -- <group>/<name> "<description>"`.
@@ -16,7 +16,7 @@ repository licence inside; no token is stored. The details live in
    (`[tool.ergopti.files]`, see `tools/ci/pack-python.cjs`), without
    the `Private :: Do Not Upload` classifier.
 3. Once per package, the maintainer links the trusted publisher: the
-   `@ergopti` npm organisation with this repository and
+   `@ergopti` npm organization with this repository and
    `.github/workflows/publish-packages.yml`, or a PyPI pending publisher with
    the `pypi` environment.
 4. Preview what would be released with `npm run ci:package-publication-plan`

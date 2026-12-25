@@ -162,7 +162,7 @@ What the numbers say:
 
 ### 1.5 Ratchet
 
-`tools/test/test-repo-path-literals.cjs`, modelled on
+`tools/test/test-repo-path-literals.cjs`, modeled on
 `test-repo-url-single-source.cjs` and run by the convention gate:
 
 1. It reads the roots, anchors, every legacy root (`apps/ergoptia`,
@@ -268,7 +268,7 @@ in every complete run and on any change to `manifest/` or the mover.
 | `apps/ergoptia/src/_shared`                                                          | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
 | `apps/ergoptia/old`, `docs`, `extensions`                                            | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
 | `static/ergopti`                                                                     | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
-| `static/layouts`                                                                     | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
+| `static/layouts`                                                                     | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualizations, `sources/ergopti.toml`, `0_old` |
 | `packages/analysis/corpus`, `static/benchmarks`                                      | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
 | `apps/site/src/web/static/img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico` | 92    | Site-only assets                                                                                            |
 | `packages/features/hotstrings/web`                                                   | 24    | Hotstring editor package used by the site                                                                   |
@@ -585,7 +585,7 @@ npm workspaces declare `apps/*` and `packages/**`.
 The packages are published automatically by CI to npm (scope `@ergopti`)
 and PyPI with trusted publishing (OIDC, no stored token), each with its own
 version, changelog and stable public API. The maintainer creates the npm
-organisation and the PyPI projects and links them to GitHub trusted
+organization and the PyPI projects and links them to GitHub trusted
 publishing.
 
 The maintainer confirmed on 2026-12-17 that creating these accounts and
@@ -630,7 +630,7 @@ movable by the rename drill:
    9df76c7961 the macOS keylayout generator; the Linux XKB generator stays
    with its installer until the app batch)
 5. `analysis` (`analyzer`, `optimizer`); `static/benchmarks`, old
-   analyser screenshots and a PDF with no code, went to
+   analyzer screenshots and a PDF with no code, went to
    `packages/analysis/analyzer/docs/layout-analysers/benchmarks` instead (0b4b0933,
    2026-12-19). The analyzer and the optimizer moved to
    `packages/analysis/` on 2026-12-19 (428c932a) through the module
@@ -807,7 +807,7 @@ defaults.
 Gates:
 
 - an unknown folder at a module root is refused;
-- `src/common/` stays pure, by generalising the macOS OS-API purity ledger;
+- `src/common/` stays pure, by generalizing the macOS OS-API purity ledger;
 - each module declares its OS parity in `module.json`, with a written
   reason for every gap;
 - every platform's unit tests replay the shared

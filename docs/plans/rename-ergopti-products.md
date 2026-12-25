@@ -9,7 +9,7 @@ including technical identifiers). Measured on `origin/dev` at `e4bee1b9cd`,
 | Today                         | Tomorrow               | What it is                                                                     |
 | ----------------------------- | ---------------------- | ------------------------------------------------------------------------------ |
 | Ergopti+ (ErgoptiPlus)        | Ergopti                | The application: hotstrings, shortcuts, tap-holds, layers, AI, emulation       |
-| Ergopti Studio                | Ergopti Studio         | The layout editor and analyser (unchanged)                                     |
+| Ergopti Studio                | Ergopti Studio         | The layout editor and analyzer (unchanged)                                     |
 | Ergopti (the layout)          | Ergopti FR             | The keyboard layout, leaving room for other variants                           |
 | Ergopti+ (the layout variant) | Ergopti FR+ (proposed) | The layout with the extra dead keys and rolls (`ergopti_plus` in the registry) |
 
@@ -214,7 +214,7 @@ accept an asset whose content carries the new names, and to hand over cleanly.
   A new bundle id is a new client: Accessibility, Input Monitoring, Screen
   Recording and the Login Item must be granted again, for the launcher and
   for the embedded Hammerspoon. This cannot be avoided by any signing trick
-  while the identifier changes. Minimise it:
+  while the identifier changes. Minimize it:
   1. Change the identifiers exactly once, in the release that also rebuilds
      the owned runtime (TODO item 31), so the user meets one admin prompt and
      one grant session.
@@ -240,7 +240,7 @@ accept an asset whose content carries the new names, and to hand over cleanly.
 - **Owned Karabiner runtime.** The launchd labels and the root-owned
   `/Library/Application Support/ErgoptiPlus` tree are re-identified by the
   runtime installer: boot out and remove the three old plists, install the new
-  ones, remove the old tree, all in the one admin-authorised transaction. The
+  ones, remove the old tree, all in the one admin-authorized transaction. The
   DriverKit extension is upstream `org.pqrs.Karabiner-DriverKit-VirtualHIDDevice`
   and keeps its identity, so no system extension approval is asked again.
 - **Homebrew.** Add `cask_renames.json` to the tap root:
@@ -333,7 +333,7 @@ Final names, superseding the naming table in section 1 where they differ:
 - Layout: **Ergopti** and **Ergopti+**, unchanged. Phase 2 (layout rename)
   and decisions D3 and D11 no longer apply.
 - Application: **Ergoptia** on every OS, replacing Ergopti+ / ErgoptiPlus.
-- Editor, analyser and installer: **Ergopti Lab**, one tool; URL `/lab`, site
+- Editor, analyzer and installer: **Ergopti Lab**, one tool; URL `/lab`, site
   menu label « Lab »; the `/studio` routes redirect to `/lab`.
 - D1: `fr.ergopti`. D4 follows from the names: the app pages move to
   `/ergoptia/*`, the layout keeps its routes, every old app route redirects.
@@ -387,7 +387,7 @@ resolved by each driver's i18n engine and the site; the `i18n` skill and its
 locale check learn that a placeholder is not translated. The layout-meaning
 « Ergopti » texts are classified by hand here (2.2).
 
-0c. **Ratchet.** `tools/test/test-product-name-literals.cjs`, generalising
+0c. **Ratchet.** `tools/test/test-product-name-literals.cjs`, generalizing
 `test-repo-url-single-source.cjs` and `test-legacy-folder-names.cjs` (both
 fold into it): it derives every spelling of every current and `former` name
 from `product_names.json`, scans tracked text files, and fails on a literal
@@ -423,7 +423,7 @@ Ships first, on dev then stable, at least one stable release before phase 3:
 
 - Windows: swap script with a target name, dual mutex, shortcut rewrite.
 - macOS: release installer and launcher accept an archive whose bundle is
-  `Ergopti.app` with the new ids, and hand over; prove Sparkle's behaviour on
+  `Ergopti.app` with the new ids, and hand over; prove Sparkle's behavior on
   a Mac (3.2).
 - Linux: AppImage updater accepts a renamed inner AppImage.
 - Layout detection accepts the future layout names; the config migration op

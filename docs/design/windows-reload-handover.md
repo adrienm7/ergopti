@@ -164,7 +164,7 @@ pending save is settled before the launch.
 | The previous driver refuses to exit           | as today: it stops the successor by its handle and goes on. The successor has no hook yet                                                    |
 | It accepts, then hangs before the release     | bounded wait, then today's wait for its end, then today's refusal, shown to the user instead of silent                                       |
 | It hangs after the release                    | keys are served; the metrics and the tray wait, bounded, and the log says so                                                                 |
-| It dies without signalling                    | the wait also watches the process handle: a dead process has released everything                                                             |
+| It dies without signaling                     | the wait also watches the process handle: a dead process has released everything                                                             |
 | The successor dies while preparing            | the previous driver still serves; its liveness probe refuses the reload, as today                                                            |
 | The successor dies after the release          | same exposure as today's boot, shorter                                                                                                       |
 | A key or a tap-hold is held during the switch | the previous driver releases what it sent before it signals; the successor clears phantom modifiers before it serves, as today               |
@@ -190,7 +190,7 @@ gives up on a hook thread that a key still holds, then waits for it for ever
    « Keys served again … », which `field-log-analyse.py` reports as
    `reload.keys_unserved` on a real PC.
 2. **Move the owners behind `ReloadTakeOver`**, called at once at boot: no change of
-   behaviour. Proof: a boot whose call is delayed runs up to the hotstrings with
+   behavior. Proof: a boot whose call is delayed runs up to the hotstrings with
    the configuration and application folders unchanged, and leaves no new file,
    registry value, hook, tray icon or process. Done:
    `test-ahk-reload-prepared-boot.cjs`. It found two rows of the table nobody

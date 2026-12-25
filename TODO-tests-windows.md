@@ -71,7 +71,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       sélection », « Combinaisons de touches » and « Raccourcis de gestion du script » show in parentheses the count
       their submenu ticks; switch one entry and reopen: the count follows.
 - [ ] <!-- field-point: custom_layout_resave --> **The Lab's custom layout in the emulation picker (d2b9c734):** a
-      layout saved before this change is greyed (« saved without its compiled form »): open it in the Lab and save it
+      layout saved before this change is grayed (« saved without its compiled form »): open it in the Lab and save it
       again, then « Disposition à émuler » lists it under its title after the built-in rows; choose it: it types.
       « Partir de » (2026-12-25): save two layouts, choose « Nouvelle »: both are first in the list, « Ouvrir cette
       disposition » opens one under its own name and saving updates that file, not a copy.
@@ -199,7 +199,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       times: every expansion lands, none is missing or replaced by the previous clipboard, Win+V lists none of the
       payloads, and the clipboard holds the user's own copy afterwards. A refusal is logged as « a clipboard reader
       kept the lock » with the holder's process; note which one if it appears.
-- [ ] <!-- field-point: user_workflows --> **User workflows (maintainer, 2026-11-25):** Shortcuts › « Workflows personnalisés… » opens the workflow window; create a workflow (type text, wait 500 ms, send Ctrl+A, notification), test-run it (each step is highlighted in turn), assign it to a shortcut slot, a gesture and a tap-hold key, and to a hotstring « ;wf1 » (the trigger is erased, the workflow runs) and a hotstring « ;wf2 » with « Effacer le déclencheur » unticked (« ;wf2 » and its end character stay, then the workflow runs); Escape stops a running « wait 10 s »; pressing the shortcut twice runs it once; add a shell step: it runs with no prompt; export it, delete it, import the file: its shell step is refused with a notice until « Approve » in the editor (or an edit of the step); a step that fails (open a missing file) stops with a notice naming it. With Narrator on, the window is usable from the keyboard alone. Run once a workflow with one step of every kind that does not read the screen (`send_keys`, `type_text`, `wait`, `open` of an app, a URL and a file, `focus_app`, `clipboard_get`, `clipboard_set`, `mouse_move`, `mouse_click`, `run_action`, `notify`, `shell`, `set_variable`, `if` on « app_front » and on « matches », `repeat`): each takes effect in order, and a `{{copied}}` set by `clipboard_get` is typed by `type_text`.
+- [ ] <!-- field-point: user_workflows --> **User workflows (maintainer, 2026-11-25):** Shortcuts › « Workflows personnalisés… » opens the workflow window; create a workflow (type text, wait 500 ms, send Ctrl+A, notification), test-run it (each step is highlighted in turn), assign it to a shortcut slot, a gesture and a tap-hold key, and to a hotstring « ;wf1 » (the trigger is erased, the workflow runs) and a hotstring « ;wf2 » with « Effacer le déclencheur » unchecked (« ;wf2 » and its end character stay, then the workflow runs); Escape stops a running « wait 10 s »; pressing the shortcut twice runs it once; add a shell step: it runs with no prompt; export it, delete it, import the file: its shell step is refused with a notice until « Approve » in the editor (or an edit of the step); a step that fails (open a missing file) stops with a notice naming it. With Narrator on, the window is usable from the keyboard alone. Run once a workflow with one step of every kind that does not read the screen (`send_keys`, `type_text`, `wait`, `open` of an app, a URL and a file, `focus_app`, `clipboard_get`, `clipboard_set`, `mouse_move`, `mouse_click`, `run_action`, `notify`, `shell`, `set_variable`, `if` on « app_front » and on « matches », `repeat`): each takes effect in order, and a `{{copied}}` set by `clipboard_get` is typed by `type_text`.
 - [ ] <!-- field-point: workflow_action_values --> **Workflow steps with a value (2026-12-23):** in the workflow window
       add « Run an Ergopti action » steps: « Search the web », « Wrap with » and one AI action (« Choose the value… » opens the
       same prompt as a shortcut's), « Run a program » (`C:\Windows\notepad.exe`) and « Run a custom workflow ». Run it: each step acts, the
@@ -213,9 +213,9 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: tray_reading_font --> **Tray menu in the reading font (maintainer, 2026-11-24):** in Configuration › Accessibilité pick
       « OpenDyslexic »: at the next opening the whole tray menu, submenus included, is drawn in OpenDyslexic at the
       system menu size, the row reads « Police des fenêtres et menus : OpenDyslexic (dyslexie) »; the hovered row is
-      highlighted as usual, disabled rows and section titles are grey, check marks, submenu arrows, the row icons
+      highlighted as usual, disabled rows and section titles are gray, check marks, submenu arrows, the row icons
       and the right-hand shortcut column are in place, Alt-free mnemonics still run their row (press the underlined
-      letter with the menu open), and Narrator reads each row. With high contrast on, the rows use its colours. Pick
+      letter with the menu open), and Narrator reads each row. With high contrast on, the rows use its colors. Pick
       « Atkinson Hyperlegible », then « Par défaut »: the menu follows, and « Par défaut » looks exactly as before
       (no owner-drawn row; `TrayMenuFont` logs only its ready line).
 - [ ] <!-- field-point: configuration_titles --> **Configuration titles and Débogage logs rows (maintainer, 2026-11-24):** the Configuration submenu reads
@@ -223,7 +223,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       config.toml », the paths and the wizard, « — Réseau — » over the download proxy and « — Accessibilité — » over
       the window font and spacing, each group set apart by one separator. Débogage's Logs section opens with
       « Afficher une fenêtre à chaque erreur », then a separator; « Journal détaillé » replaces the log-level
-      selector (unticked INFO, ticked DEBUG in `script.log_level`), and with it unticked « Signaler un bug » ends its
+      selector (unchecked INFO, checked DEBUG in `script.log_level`), and with it unchecked « Signaler un bug » ends its
       warnings with « Detailed log: off — turn on Debug › Detailed log and reproduce for more detail ».
 - [ ] <!-- field-point: layout_tool_pages --> Layout tool pages (LTP-01 to LTP-07, 2026-11-21), Narrator on, interface in English and the Configuration
       menu's reading font set to Atkinson Hyperlegible: « Install or remove layouts… » shows that font and Narrator
@@ -277,7 +277,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       layer » open the Studio on its « nav » layer, holding the current layer key, with the user's layers.toml
       bindings; « Apply the navigation layer » then changes the layer live, and layers.toml starts with « # source: »
       and « # body-fnv1a32: ».
-      Optimiser: the « Optimiser » tab opens the optimizer; after « Analyse my typing », « My typing » is its chosen
+      Optimizer: the « Optimiser » tab opens the optimizer; after « Analyse my typing », « My typing » is its chosen
       corpus; « Optimize » with 10 s runs to « Done » with a score, the window staying responsive (Web Workers); « Open
       in the editor » opens the result in a new tab of « Éditer » and « Compare with other layouts » adds it in «
       Comparer »; its choices are back after closing and reopening the window.
@@ -369,7 +369,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       the keys keep their physical place. (8) With « physical » and the Ergopti system layout installed, chat mode
       switches the window to the Ergopti layout and game mode to US. (9) An application added to « Applications sans
       hotstrings » expands nothing while the emulation types. (10) In the chat, a hotstring preview or an AI
-      suggestion shows beside the label, which stays centred at the top; Shift+Enter (left or right Shift) makes a
+      suggestion shows beside the label, which stays centered at the top; Shift+Enter (left or right Shift) makes a
       new line; Win+L with the chat open, unlock, Enter: the message is sent (no Win left held); pause then resume
       with the chat open: the label goes with the pause and comes back. Note whether a key typed right after the chat
       key is still QWERTY and whether the label shows over an exclusive-fullscreen game.
@@ -487,7 +487,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: ai_tooltip_both --> AI tooltip « both » mode: with a hotstring tooltip showing, the prediction draws under its rows in one stack and
       the rows leave on their own expiry.
 - [ ] <!-- field-point: api_entry_other_account --> Restored API entry under another account (2026-11-13): restore a configuration backup holding a DPAPI API key
-      under a second Windows account; the entry is greyed with « Edit » only, and a new key makes it work.
+      under a second Windows account; the entry is grayed with « Edit » only, and a new key makes it work.
 - [ ] <!-- field-point: ai_agent_submenu --> AI Agent submenu: an installed driver shows its composed menu.
 - [ ] <!-- field-point: remote_authentication --> Remote authentication: exercise real IBM and Google token services; local request/refusal tests do not qualify
       their live responses.
@@ -497,7 +497,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: incremental_swipes --> **Windows incremental swipes (raw touchpad reader):** on a Precision Touchpad, after « Configurer
       automatiquement » so the slots are routed to Ergopti: 1. The log at start has
       `Touchpad raw reports registered`, and at the first touch `Touchpad <handle>: N finger(s), X x Y units per mm`
-      (not `reports no physical size`); X and Y match the pad's width and height (logical span over millimetres). 2. With
+      (not `reports no physical size`); X and Y match the pad's width and height (logical span over millimeters). 2. With
       `swipe_3_left`/`swipe_3_right` incremental (the default) and tab_next/tab_prev bound, a slow three-finger swipe
       across the pad in a browser steps one tab per 3.5 mm, starting after 3.5 mm; coming back half a step reverses;
       a debug log shows `swallowed` for the shortcut and the tab count equals the steps, never one more. 3. A quick
@@ -520,7 +520,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: metrics_linux_ledger --> Metrics ledgers: the Windows reader replays a Linux `by_device/` ledger.
 - [ ] <!-- field-point: metrics_export_purge --> Metrics export and purge (`KL_RunMetricsMaintenance`): only source contracts check that path.
 - [ ] <!-- field-point: wpm_tray_readout --> WPM notification-area readout: tick Metrics > « WPM in menu bar », type: a second icon shows the number (source
-      colour after a hotstring, neutral otherwise), hides when typing stops and on pause; restart Explorer: it comes
+      color after a hotstring, neutral otherwise), hides when typing stops and on pause; restart Explorer: it comes
       back; quit: it leaves; at 125 % and 200 % the number stays legible.
 - [ ] <!-- field-point: wpm_widget_position --> WPM widget: drag it, restart, and check it comes back where it was (the old split position keys are no longer
       read, so it starts once at its default).
@@ -547,13 +547,13 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       running nothing changes; say whether the speech interrupts typing or lags. 4. The error dialog, the download
       window and the config cleanup open without focus: is anything read? 5. Windows high contrast (Settings >
       Accessibility > Contrast themes), switched while Ergopti+ runs: the next hotstring and AI tooltips take the
-      theme's tooltip colours with no tint; which native windows keep fixed colours, and do the Studio's bars and heatmap stay visible (`forced-colors`). 6. Text size at 150 % then 225 % (Settings > Accessibility > Text size): the tooltips' text grows without clipping;
+      theme's tooltip colors with no tint; which native windows keep fixed colors, and do the Studio's bars and heatmap stay visible (`forced-colors`). 6. Text size at 150 % then 225 % (Settings > Accessibility > Text size): the tooltips' text grows without clipping;
       then reopen the update check, the Releases window, the hotstring settings, the action picker and the
       Encryptor: their text is larger too (fourth pass), say which ones clip or wrap a label;
       display scale 200 %: clipped text in native windows. 9. With Narrator on, type until the WPM widget shows,
       reach it with the Narrator key + arrows: it says « 72 WPM » (the speed); press the Spotlight shortcut: « Mouse
       pointer highlighted » is said once. 7. The hotstring settings window: the four « ↺ »
-      buttons read « Restore default: Delay (ms) » and so on, the colour swatch is not read as a progress bar. 8. Fields named by their label: the Win + G link editor (« Link: »), the Releases window's channel picker
+      buttons read « Restore default: Delay (ms) » and so on, the color swatch is not read as a progress bar. 8. Fields named by their label: the Win + G link editor (« Link: »), the Releases window's channel picker
       (« Update channel ») and notes (« Changelog »), the input check's field.
 
 - [ ] <!-- field-point: reading_font_spacing --> Reading font and spacing (field report of 2026-11-24): leave the typing
@@ -566,7 +566,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: metrics_views_wpm --> Metrics views and WPM readouts (MET-01 to MET-03, MET-06 to MET-08, MET-13 to MET-19, 2026-11-21): 1. With the tray
       readout on, type a burst then stop: the readout falls to nothing about 5 s after the last key, not 15 s
       (MET-01). 2. Accept an AI suggestion in an app listed in the metrics exclusions and in a private browser
-      window: the pill and the tray readout stay off; in an ordinary window they turn the AI colour (MET-02). 3. Open the typing dashboard and the diagnostics, close both, change Configuration > reading font or spacing,
+      window: the pill and the tray readout stay off; in an ordinary window they turn the AI color (MET-02). 3. Open the typing dashboard and the diagnostics, close both, change Configuration > reading font or spacing,
       reopen them: both show the new font (MET-03). 4. Interface in English: the dashboards read `12,345` and `1.2M`
       and a date change reads « Reading the selected period… » with Narrator (MET-06, MET-07). 5. Narrator on, the
       WPM widget in compact then graph mode at the same speed: Narrator names both « N WPM », never « ErgoptiPlus WPM
@@ -800,9 +800,9 @@ Account and tester actions (maintainer, from the PC):
 - [ ] <!-- field-point: appimage_retest --> `/retest` on AppImage/appimage.github.io#10422 from PowerShell, then read the bot's screenshot (98d41e630b).
 - [ ] <!-- field-point: screen_reader_previews_switch --> Screen-reader switch of the previews (2026-11-21): with Narrator and NVDA on, Hotstrings > Preview bubbles >
       « Read previews to the screen reader » ticked by default: a preview and a finished AI prediction are said;
-      untick it: both still draw and nothing is said; tick it again: said again, without a restart.
-- [ ] <!-- field-point: optimot_download --> **Optimot, a layout the app only downloads:** « Autres… » greys Optimot and says to install it first; the
-      layout manager shows its author and licence, then downloads it; « Utiliser » then types it, its dead keys and its
+      uncheck it: both still draw and nothing is said; check it again: said again, without a restart.
+- [ ] <!-- field-point: optimot_download --> **Optimot, a layout the app only downloads:** « Autres… » grays Optimot and says to install it first; the
+      layout manager shows its author and license, then downloads it; « Utiliser » then types it, its dead keys and its
       locked modes included.
 
 ## Layout matrix: features still to add (code work)

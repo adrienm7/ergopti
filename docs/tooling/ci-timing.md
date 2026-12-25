@@ -55,8 +55,8 @@ Common 97.9. The critical path is the Common lane alone:
 | Install and launch |  86.3 | 97.3 | browser tests and shard judge, after every shard |
 | Verdict, Release   |  97.3 | 98.4 |                                                  |
 
-The English accessibility shard held both colour schemes (8.5 minutes
-each), the behaviour checks (7.4) and the reading checks (5.6); the
+The English accessibility shard held both color schemes (8.5 minutes
+each), the behavior checks (7.4) and the reading checks (5.6); the
 hotstrings shards took under 3 minutes each.
 
 ### Facts that bound every run
@@ -77,7 +77,7 @@ hotstrings shards took under 3 minutes each.
 - **Main runs.** The 4 main runs lasted 128 to 323 minutes of wall clock
   because they were rerun 2 to 5 times; their last attempts took 10 to 36
   minutes. Their time is reruns of red jobs, not the graph.
-- **Failing runs.** 9 of the 11 dev runs failed or were cancelled, and a red
+- **Failing runs.** 9 of the 11 dev runs failed or were canceled, and a red
   run still runs to its end (45 to 90 minutes) while the next push waits.
 - **Screen readers.** The accessibility workflow takes 58 to 63 minutes (NVDA
   and Orca) and holds one macOS runner for 43 to 50 minutes (VoiceOver,
@@ -91,8 +91,8 @@ jobs inside an existing column.
 
 1. **Accessibility shards per scheme and kind of work.** `planShards` in
    `tools/test/browser/site-accessibility.playwright.cjs` gives each language
-   one page scan shard per colour scheme, one reading shard and a single
-   behaviour checks shard; the hotstrings page keeps its four shards. The
+   one page scan shard per color scheme, one reading shard and a single
+   behavior checks shard; the hotstrings page keeps its four shards. The
    judge still requires every shard and the whole scan exactly once. Expected:
    the first Install and launch column from about 31 to about 11 minutes.
 2. **The layout editor walk in its own E2E job.** `common-e2e-studio`
@@ -129,7 +129,7 @@ Expected Common lane: about 65 minutes instead of 98, close to macOS's 53 to
    running main run; main now waits like dev, and only the newest waiting
    push survives.
 
-Not adopted: cancelling a dev run as soon as a mandatory job fails, since
+Not adopted: canceling a dev run as soon as a mandatory job fails, since
 a running run must never be lost.
 
 ## After
