@@ -120,7 +120,7 @@ function M.detect_system_locale()
 	end
 	-- Declared once in _shared/core/text/data/identifiers.json (locales.system_fallback).
 	local fallback = require("core.text.engine.identifiers").locales.system_fallback
-	if not raw or raw == "" then
+	if not raw then
 		Logger.debug(LOG, "detect_system_locale: API unavailable — falling back to '%s'.", fallback)
 		return fallback
 	end
@@ -236,6 +236,8 @@ local function settle_locale_rewrite()
 end
 
 --- Finishes the exact native cohort and conditionally removes its backup.
+--- @param keep boolean|nil Whether the first attempt keeps the new value; a later
+---   one follows it, so it is called with nothing.
 local function settle_locale_storage_inner(keep)
 	local debt = _locale_storage_debt
 	if debt == nil then return true end
@@ -280,7 +282,6 @@ end
 
 local function persist_selected_locale(code)
 	local debt = _locale_storage_debt
-	if not debt or debt.backup_path then return false end
 	local path = require("settings.engine.paths").get("ConfigTomlPath")
 	if type(path) ~= "string" or path == "" then return false end
 	_locale_storage_serial = _locale_storage_serial + 1
@@ -311,7 +312,7 @@ local function arm_locale_reload(generation, code)
 			return
 		end
 		_locale_write_active = true
-		local ready = settle_locale_storage(true) and _locale_rewrite_debt == nil
+		local ready = settle_locale_storage() and _locale_rewrite_debt == nil
 		_locale_write_active = false
 		if handle.timer ~= nil and TimerScheduler.cancel(handle) ~= true then
 			Logger.error(LOG, "Locale reload is blocked by retained timer cleanup.")
@@ -334,13 +335,9 @@ local function arm_locale_reload(generation, code)
 		end
 		return false
 	end
-	if handle and handle.timer ~= nil then _reload_timer = handle end
-	if committed ~= true then
-		if not handle or handle.timer == nil then _reload_timer = nil end
-		return false
-	end
-	_reload_timer = handle
-	return true
+	-- A refused timer whose native part could not be released stays owned.
+	_reload_timer = handle and (committed == true or handle.timer ~= nil) and handle or nil
+	return committed == true
 end
 
 local function resume_deferred_reload()
@@ -352,7 +349,6 @@ local function resume_deferred_reload()
 		return
 	end
 	if pending.generation ~= _reload_generation or _reload_timer ~= pending.handle then return end
-	_reload_timer = nil
 	if not arm_locale_reload(pending.generation, pending.code) then
 		Logger.error(LOG, "Deferred locale reload could not be scheduled.")
 	end
@@ -362,7 +358,7 @@ local function locale_transaction(action)
 	if _locale_write_active then return false end
 	_locale_write_active = true
 	local ok, result = xpcall(function()
-		if not settle_locale_storage(false) or not settle_locale_rewrite() then return false end
+		if not settle_locale_storage() or not settle_locale_rewrite() then return false end
 		local owner = {}
 		if Storage.acquire_owned(owner, { SETTINGS_KEY }) ~= true then return false end
 		_locale_storage_debt = { owner = owner }
@@ -397,18 +393,12 @@ end
 --- Re-arms the reload an accepted earlier switch still owed after a refused
 --- later switch cancelled it: refusing the later locale must not also drop the
 --- reload that applies the accepted one.
---- @return boolean rearmed
 local function restore_superseded_reload()
 	if _reload_timer ~= nil then
 		Logger.error(LOG, "The accepted locale reload waits behind retained timer cleanup.")
-		return false
-	end
-	_reload_generation = _reload_generation + 1
-	if not arm_locale_reload(_reload_generation, _locale) then
+	elseif not arm_locale_reload(_reload_generation, _locale) then
 		Logger.error(LOG, "The accepted locale reload could not be rescheduled.")
-		return false
 	end
-	return true
 end
 
 --- @param code string A known locale code.
@@ -432,7 +422,6 @@ local function set_locale_transaction(code)
 			Logger.error(LOG, "Locale switch blocked by pending reload cleanup debt.")
 			return false
 		end
-		_reload_timer = nil
 	end
 
 	local function refuse(message)
