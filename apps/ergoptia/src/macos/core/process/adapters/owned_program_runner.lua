@@ -91,7 +91,7 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 	end
 	local function cancel()
 		cancelled = true
-		if not raw then return false end
+		if not raw then return end
 		if not start_attempted then
 			local accepted = raw.terminate()
 			physical, receipt, never_started = raw.isSettled() == true, true, true
@@ -105,14 +105,12 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 	local function fail()
 		if not invalid then Logger.error(LOG, "Private native supervisor protocol refused.") end
 		invalid = true
-		buffer = ""
 		cancel()
 	end
 	local function line(value)
 		if invalid or receipt then fail(); return end
 		if value == "V1 HELD" and request_sent and not held_seen then
 			held_seen = true
-			if cancelled then cancel(); return end
 			local ok, allowed = pcall(admitted)
 			if not ok or allowed ~= true or cancelled then cancel(); return end
 			activation_sent = true
@@ -137,6 +135,8 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 	end
 	local function consume(stdout, stderr)
 		if finalized then return end
+		-- Nothing more is read of a refused helper, but its input is closed again.
+		if invalid then cancel(); return end
 		stdout = stdout or ""
 		if (stderr or "") ~= "" or type(stdout) ~= "string" then fail(); return end
 		if start_dispatching then
@@ -163,7 +163,7 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 	end, function(_, stdout, stderr) consume(stdout, stderr); return true end, nil, true, true)
 	if type(raw) ~= "table" or raw.isSettled() == true then return refused() end
 	M._active_tasks[handle] = true
-	raw.onSettled(function() physical = true; notify() end)
+	raw.onSettled(function() physical = true end)
 	function handle.start()
 		if begun then return false end
 		begun = true
@@ -181,7 +181,6 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 		return not cancelled
 	end
 	function handle.terminate()
-		if settled() then return true, "settled" end
 		local accepted = cancel()
 		return accepted, settled() and "settled" or accepted and "pending" or "refused"
 	end

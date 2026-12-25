@@ -89,7 +89,7 @@ M._active_tasks = {}
 --- @return string|nil reason
 local function sync_command_refusal(cmd)
 	if type(cmd) ~= "string" or cmd == "" then return "command must be a non-empty string" end
-	if cmd:find("\0", 1, true) then return "command contains NUL, which /bin/sh cannot receive" end
+	if cmd:find("\0") then return "command contains NUL, which /bin/sh cannot receive" end
 end
 
 --- Runs one admitted command through hs.execute and records its exit.
@@ -398,7 +398,7 @@ function M.spawn(executable, args, on_done, on_chunk, environment, private, owne
 	local handle = {}
 	-- The live native task, nil once settled, and the one a protocol answers to.
 	local _task, _protocol_task
-	-- prepared, starting, started, start_failed, terminating, terminated, completed.
+	-- prepared, started, start_failed, terminating, terminated, completed.
 	local _lifecycle
 	local _start_dispatching, _start_attempted, _start_committed, _started_ms
 	local _input_closed, _business_stream_closed
@@ -667,21 +667,20 @@ function M.spawn(executable, args, on_done, on_chunk, environment, private, owne
 	--- invisible to pcall and would leave such a flag set for the process lifetime.
 	--- @return boolean True when the subprocess was started, false on any failure.
 	function handle.start()
-		if _lifecycle == "starting" or _lifecycle == "started" then return true end
+		if _lifecycle == "started" then return true end
 		if _lifecycle ~= "prepared" then
 			Logger.error(LOG,
 				"spawn.start(): exact task is not startable in lifecycle '%s' for %s", _lifecycle, executable)
 			return false
 		end
 		local task = _task
-		_lifecycle = "starting"
+		_lifecycle = "started"
 		_start_dispatching = true
 		_start_attempted = true
 		local ok, started = pcall(function() return task:start() end)
 		_start_dispatching = false
 		if ok and started and (private ~= true or started == true or started == task) then
 			_started_ms = now_ms()
-			if _lifecycle == "starting" then _lifecycle = "started" end
 			_replay_start()
 			_notify_settled()
 			return true

@@ -32,7 +32,7 @@ end
 local function read_owned(path, consume)
 	_file_busy = true
 	local opened, handle = pcall(io.open, path, "rb")
-	local read, value = false, nil
+	local read, value
 	if opened and handle then
 		_read_debt = handle
 		read, value = pcall(consume, handle)
