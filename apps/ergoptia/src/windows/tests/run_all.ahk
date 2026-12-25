@@ -1789,6 +1789,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/apps/test_categories.ahk
 #Include unit/metrics/engine/apps/test_category_records.ahk
 #Include unit/metrics/engine/apps/test_category_life.ahk
+#Include unit/metrics/engine/apps/test_category_steps.ahk
 #Include unit/metrics/engine/apps/test_category_deferred_pause.ahk
 #Include unit/metrics/engine/reader/test_reader.ahk
 #Include unit/metrics/engine/reader/test_manifest_contract.ahk
@@ -1938,6 +1939,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/apps/test_category_projection.ahk
 #Include unit/metrics/engine/capture/test_password_fail_closed.ahk
 #Include unit/metrics/engine/capture/test_private_fields.ahk
+#Include unit/metrics/engine/capture/test_state_sources.ahk
 #Include unit/core/lifecycle/test_single_instance_gate.ahk
 #Include unit/platform/system/test_worker_tray_icon_hidden.ahk
 #Include unit/platform/system/test_accessibility.ahk

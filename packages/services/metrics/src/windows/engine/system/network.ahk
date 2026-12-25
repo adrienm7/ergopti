@@ -53,9 +53,6 @@ class KLNetConst {
 		static SIGNAL_EXCELLENT_MIN := 80
 		static SIGNAL_GOOD_MIN      := 60
 		static SIGNAL_FAIR_MIN      := 40
-
-		; Windows NCSI hostname — always resolves when internet is up
-		static NCSI_HOST := "dns.msftncsi.com"
 }
 
 
