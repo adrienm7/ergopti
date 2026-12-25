@@ -234,6 +234,41 @@
 			"original": "\"LLM\"",
 			"replacement": "\"\"",
 			"reason": "The category only names a category switch, and this menu declares none."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/settings_manager.lua",
+			"source": "return type(value) ~= \"number\"",
+			"original": "type(value) ~= \"number\"",
+			"replacement": "nil",
+			"reason": "Lua tests the result for truth only, and every non-number still passes the rest of the expression."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/settings_manager.lua",
+			"source": "if not ok then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "The single value nil unpacks to the same two falsy results as false, nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/settings_manager.lua",
+			"source": "if new_val >= 0 then new_val = new_val / 1000 end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Zero divided by a thousand is zero, so admitting it or not changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/settings_manager.lua",
+			"source": "local display_val = (current_val and current_val > 0) and tostring(current_val) or \"0\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At zero both sides of the choice give the text \"0\"."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/settings_manager.lua",
+			"source": "local display_val = (current_val and current_val > 0) and tostring(current_val) or \"1\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stored counts are integers, so above zero and above one differ only at one, which reads \"1\" either way."
 		}
 	]
 }

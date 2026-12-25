@@ -68,27 +68,12 @@ local function is_finite_number(value)
 		or (value == value and value ~= math.huge and value ~= -math.huge)
 end
 
---- Invokes one optional injected dependency with visible, exact settlement.
+--- Invokes an injected callback that its caller already proved callable.
 --- @param label string Operation-specific callback label.
---- @param fn function|nil Injected dependency.
---- @param ... any Arguments forwarded to fn.
---- @return boolean settled True when absent or completed without refusal.
-local function invoke_optional(label, fn, ...)
-	if type(fn) ~= "function" then return true end
-	local ok, result = Logger.callback(LOG, label, fn, ...)
-	return ok == true and result ~= false
-end
-
---- Invokes one required dependency with visible, exact settlement.
---- @param label string Operation-specific callback label.
---- @param fn function|nil Required dependency.
+--- @param fn function Injected dependency.
 --- @param ... any Arguments forwarded to fn.
 --- @return boolean settled True when the callback completed without refusal.
-local function invoke_required(label, fn, ...)
-	if type(fn) ~= "function" then
-		Logger.error(LOG, "%s refused because its callback is unavailable.", tostring(label))
-		return false
-	end
+local function invoke(label, fn, ...)
 	local ok, result = Logger.callback(LOG, label, fn, ...)
 	return ok == true and result ~= false
 end
@@ -124,7 +109,7 @@ local function refresh_menu(deps, label)
 		Logger.error(LOG, "%s refused because update_menu is unavailable.", tostring(label))
 		return false
 	end
-	return invoke_optional(label, deps.update_menu)
+	return invoke(label, deps.update_menu)
 end
 
 --- Persists preferences through the required injected owner.
@@ -203,7 +188,6 @@ end
 --- @param default_val number|string|nil The fallback default value.
 --- @param schema_key string Value schema key whose declaration the typed value must pass.
 local function generic_numeric_prompt(deps, apply_setting_transaction, title, msg, key, hs_fn, default_val, schema_key)
-	if type(schema_key) ~= "string" then error("generic_numeric_prompt: a value schema key is required", 2) end
 	local state = deps.state
 
 	local current_val = tonumber(state[key])
@@ -330,7 +314,7 @@ function M.new(deps)
 			end
 		end
 		if debt.runtime then
-			if invoke_required("LLM setting runtime rollback", debt.runtime_callback,
+			if invoke("LLM setting runtime rollback", debt.runtime_callback,
 				clone_value(snapshot.runtime_value)) then
 				debt.runtime = false
 			else
@@ -454,7 +438,7 @@ function M.new(deps)
 		local candidate = clone_value(options.value)
 		setting_generation = setting_generation + 1
 		debt.runtime = true
-		if not invoke_required("LLM setting runtime sync", runtime_callback,
+		if not invoke("LLM setting runtime sync", runtime_callback,
 			clone_value(candidate)) then
 			return reject_transition("runtime sync")
 		end
