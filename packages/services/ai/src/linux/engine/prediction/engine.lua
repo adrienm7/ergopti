@@ -448,7 +448,7 @@ local function show_candidates(candidates, meta)
 			if not ok then Logger.warn(LOG, "Prediction offer observer failed: %s", require("ai.engine.settings.error_log").describe(err)) end
 		end
 	end
-	if not _overlay or type(_overlay.show) ~= "function" then return #_suggestions > 0 end
+	if not _overlay or type(_overlay.show) ~= "function" then return false end
 	return _overlay.show(_suggestions, meta) == true
 end
 
@@ -462,14 +462,12 @@ end
 
 local function append_unique(target, candidate, extra_deletes)
 	if type(candidate) ~= "table" or type(candidate.to_type) ~= "string"
-		or candidate.to_type == "" then return false end
-	candidate.deletes = math.max(0, math.floor(tonumber(candidate.deletes) or 0))
-		+ math.max(0, math.floor(tonumber(extra_deletes) or 0))
+		or candidate.to_type == "" then return end
+	candidate.deletes = math.max(0, math.floor(tonumber(candidate.deletes) or 0)) + extra_deletes
 	for _, existing in ipairs(target) do
-		if existing.deletes == candidate.deletes and existing.to_type == candidate.to_type then return false end
+		if existing.deletes == candidate.deletes and existing.to_type == candidate.to_type then return end
 	end
 	target[#target + 1] = candidate
-	return true
 end
 
 --- Whether the typed text ends at a word boundary, the shared rule every
