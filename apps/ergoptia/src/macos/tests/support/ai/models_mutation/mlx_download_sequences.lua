@@ -25,9 +25,6 @@ local PROGRESS = "__BYTES__:500000000\n__FILECOUNT__:2\n"
 local DRAIN_ROUNDS = 12
 local LINE_LIMIT = 160
 
---- Where the downloader is installed for every story.
-M.INSTALLED = "/opt/ergopti/ai/ui/menu/models/manager_mlx_download.lua"
-
 --- Settles one native timer and runs its observers.
 local function settle(h)
 	h.timer = nil
@@ -175,11 +172,7 @@ function M.run(case)
 		keep(out, world.take())
 		out[#out + 1] = world.slots() .. " armed=" .. world.armed()
 	end
-	-- The downloader derives its helper directory from where it is installed, so
-	-- the story must not depend on the checkout
-	local plan = { installed_path = M.INSTALLED }
-	for key, value in pairs(case.plan) do plan[key] = value end
-	W.run(plan, function(world)
+	W.run(case.plan, function(world)
 		inject(world, case.faults or {}, out)
 		for name in case.ops:gmatch("%S+") do
 			local ok, result = pcall(assert(OPS[name], name), world)
