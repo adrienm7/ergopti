@@ -211,7 +211,6 @@ LLM_Option_NormalizeProfileRecords(Value, AllowBuiltinIds) {
 			Batch := Copy["batch"]
 			if !(Batch is Integer) || (Batch != 0 && Batch != 1)
 				return false
-			Copy["batch"] := Batch == 1
 		}
 		SeenIds[Copy["id"]] := true
 		Out.Push(Copy)
@@ -277,7 +276,7 @@ LLM_AppIdentity_Normalize(App) {
 	if !(App is String)
 		return ""
 	Key := RegExReplace(StrLower(Trim(App, " `t`r`n")), "\.exe$", "")
-	return (Key == "" || StrLen(Key) > 256 || RegExMatch(Key, "[\x00-\x1F\x7F]")) ? "" : Key
+	return (StrLen(Key) > 256 || RegExMatch(Key, "[\x00-\x1F\x7F]")) ? "" : Key
 }
 
 /** Returns a detached app -> profile-id map or false for any invalid pair. */
@@ -323,9 +322,7 @@ LLM_Option_TryNormalizeOllamaPort(Value, &Normalized) {
 	Normalized := false
 	if !IsInteger(Value)
 		return false
-	try Candidate := Integer(Value)
-	catch
-		return false
+	Candidate := Integer(Value)
 	if Candidate < LLM_OLLAMA_PORT_MIN || Candidate > LLM_OLLAMA_PORT_MAX
 		return false
 	if LLM_Option_IsStockOllamaPort(Candidate)
@@ -342,16 +339,9 @@ LLM_Option_TryNormalizeTemperature(Value, &Normalized) {
 		; whitespace, which changes meaning when persistence rewrites the value.
 		if !RegExMatch(Value, "^(?:0|1|2)(?:\.\d{1,2})?$")
 			return false
-		try Candidate := Float(Value)
-		catch
-			return false
-	} else if (Value is Integer) || (Value is Float) {
-		try Candidate := Value + 0.0
-		catch
-			return false
-	} else {
+	} else if !(Value is Number)
 		return false
-	}
+	Candidate := Float(Value)
 	; The shared value schema's declaration (0 to the inference canon's maximum
 	; temperature); it also refuses non-finite and NaN candidates.
 	if !ValueCheckValue(ValueCheckEntryFor(ConfigKey.LLM_GENERATION_TEMPERATURE), Candidate)["ok"]
@@ -432,9 +422,7 @@ LLM_Option_TryNormalize(Key, Value, &Normalized) {
 	if IntegerRanges.Has(Key) {
 		if !(Value is Integer) && !(Value is Float)
 			return false
-		try Candidate := Integer(Value)
-		catch
-			return false
+		Candidate := Integer(Value)
 		if (Candidate != Value)
 			return false
 		if !ValueCheckValue(ValueCheckEntryFor(IntegerRanges[Key]), Candidate)["ok"]
@@ -464,8 +452,6 @@ LLM_Option_TryNormalize(Key, Value, &Normalized) {
 	; The features manifest owns the accepted values of this enum.
 	if (Key == ConfigLeaf.WHILE_HOTSTRING_TOOLTIP) {
 		Entry := ManifestFindEntryByPath(ConfigKey.LLM_TRIGGER_WHILE_HOTSTRING_TOOLTIP)
-		if !(Entry is Map) || !Entry.Has("enum_values")
-			return false
 		for Mode in Entry["enum_values"] {
 			if (Value is String) && Value == Mode {
 				Normalized := Value
@@ -516,9 +502,5 @@ LLM_Option_TryParseConfigBoolean(Value, &Normalized) {
 		Normalized := true
 		return true
 	}
-	if (Value == "0" || Value == "false") {
-		Normalized := false
-		return true
-	}
-	return false
+	return Value == "0" || Value == "false"
 }
