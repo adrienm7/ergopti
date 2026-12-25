@@ -19,12 +19,20 @@ _WCR_Category() {
 	return "wpmcolortest" . A_TickCount . Serial
 }
 
-; A resolver failing as in early init: a bad record makes the resolver throw, and
-; the reader's own try falls back to the file.
+; A resolver failing as in early init: a record whose colour cannot be read makes
+; the resolver throw, and the reader's own try falls back to the file. The throw is
+; asserted: a resolver that answered would pass for the fallback.
 _WCR_BreakResolver(Category) {
 	global _HotstringsOverrides
-	_HotstringsOverrides[Category] := "not an override record"
+	Record := _HotstringsNewOverrideEntry()
+	Record.DefineProp("Color", { Get: _WCR_RefuseColor })
+	_HotstringsOverrides[Category] := Record
 	HotstringsResolveBumpGen()
+	AssertThrows(() => HotstringsResolve(Category, ""), "the resolver fails, as in early init")
+}
+
+_WCR_RefuseColor(*) {
+	throw Error("the colour of this record cannot be read")
 }
 
 _WCR_SetColor(Category, Color) {
