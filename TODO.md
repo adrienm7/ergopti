@@ -24,7 +24,7 @@ This file lists features and fixes. The checks only real hardware can answer are
       run 51370923366) and Windows too (run 51348244415); the macOS job was skipped in every `dev` run from 2026-12-22 to
       2026-12-24, a macOS end-to-end or build job being red before it.
 
-## Priority: finish the source reorganisation (maintainer, 2026-12-22)
+## Priority: finish the source reorganization (maintainer, 2026-12-22)
 
 - [ ] **Move the app's features into packages, as soon as possible, without waiting for v1.3.** The roots are done
       (`src/` and `static/` are gone, 17 packages hold their code by OS), but most files still live in
@@ -81,7 +81,7 @@ every maintainer request here.
   `git push origin HEAD:refs/heads/dev`. Never force-push, never a merge commit (rebase branches, do not merge `dev`
   into them), never `main`, a tag, a release or a `Dev-Prerelease: yes` trailer. Do not touch
   `remap-runtime-v16.3.0-ergopti.6` or the ci-seed tags. `vendor/remap-runtime/manifest.json` moves only with a
-  published runtime build (the maintainer authorised the 16.3.0-ergopti.8 pin of the Ergoptia rename on 2026-12-14).
+  published runtime build (the maintainer authorized the 16.3.0-ergopti.8 pin of the Ergoptia rename on 2026-12-14).
 - **Branches** (maintainer, 2026-12-06): land every finished branch on `dev` at once (rebase, push), then
   delete its worktree and branch; GitHub keeps only `main`, `dev`, `gh-pages`, `sparkle-appcasts` and `mutation`
   (never touch `mutation`). Helper tools go in the repository; nothing large on C: (WSL Debian lives in
@@ -168,7 +168,7 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
       repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
       Prepared, still `private`: the first wave (keyviz, tap-hold, hotstrings-web, layouts, analyzer), then keyboard-web,
       emulator, optimizer and layout-optimot, then metrics, updater, ergotype-engine, format and generator (2026-12-24).
-      Then corpus (the frequency tables whose licence is open), i18n, ai and editor. The Linux converter is the pip package `ergopti`
+      Then corpus (the frequency tables whose license is open), i18n, ai and editor. The Linux converter is the pip package `ergopti`
       (`pip install "ergopti[xkb]"`; the name is free on PyPI); the other Python parts are repository scripts. Next:
       `hotstrings` and `hotstrings-catalog` once their folders have moved and the provenance of the derived sections is
       settled, and the modules that leave the app tree.
@@ -177,7 +177,7 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
 
 Design: [layout-editor.md](packages/layout/editor/docs/layout-editor.md), [layout-analysis.md](packages/analysis/analyzer/docs/layout-analysis.md),
 [analyser-scores.md](packages/analysis/analyzer/docs/analyser-scores.md), [layout-optimizer.md](packages/analysis/optimizer/docs/layout-optimizer.md); the
-analyser study is [packages/analysis/analyzer/docs/layout-analysers/report.md](packages/analysis/analyzer/docs/layout-analysers/report.md) (its section 15
+analyzer study is [packages/analysis/analyzer/docs/layout-analysers/report.md](packages/analysis/analyzer/docs/layout-analysers/report.md) (its section 15
 waits for the maintainer's review).
 
 ## Parity audit
@@ -230,7 +230,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build. The
   application name placeholder is done (`{@app}`, filled by `_shared/core/i18n/engine/product_names.lua`).
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
-  authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
+  authorization).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
   runtime under `/Library/Application Support/Ergoptia` with its per-user `karabiner` home in the Ergopti support
   folder (runtime 16.3.0-ergopti.8), the first-start rename of a Sparkle-updated `ErgoptiPlus.app`, the copy of the
   former preferences, the one-time re-grant notice, the retirement of the former runtime in the first install's
@@ -286,17 +286,17 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).
 - **Tests.** Maintainer request (2026-12-16, « fais la conversion des tests Windows »): convert the Windows tests that
-  read driver source into behaviour tests, highest value first, each converted test seen failing once against a
+  read driver source into behavior tests, highest value first, each converted test seen failing once against a
   deliberately broken production line; 3,672 source reads when the request was made. For 2.0.0, only the tests that
   guard lost settings, stuck keys and wrong typed text (decided on 2026-12-24).
-  Source assertions left to convert to behaviour (3,526 `_Driver*` source reads in 973 files; 66 meta
+  Source assertions left to convert to behavior (3,526 `_Driver*` source reads in 973 files; 66 meta
   files still name `A_IsSuspended`, 55 of them outside comments; `tools/test/source-read-baseline.json` may only
   shrink). Counted over `windows/tests/**/*.ahk` as calls to
   `_DriverFuncBody`, `_DriverFuncBodyOrEmpty`, `_DriverSourceConcat`, `_DriverSourceNoComments`, `_DriverDirConcat`,
   `_DriverDirsConcat` and `_DriverFileSource`, and as `tests/meta` files containing `A_IsSuspended`. Guards that
   would send keys, paste or move the cursor when broken (text sender, inline auto-type, tap-hold, dead keys,
   `SimulateActivity`, the keep-awake start, the bridge start) need a seam first. Guarded a second time downstream,
-  so a behaviour test of their own guard could not fail: the ROI half-life tick, the click handlers, the updater
+  so a behavior test of their own guard could not fail: the ROI half-life tick, the click handlers, the updater
   background tick, the ShellRunner pollers, the ingest tick and the click-hold key watcher (its paused branch does
   what the running one does). Owners outside the headless runner (`Ergopti_OnSuspendEnter`/`Resume`, the layout
   poll, the model browser bridge, the WPM display module that only a `WPMWidget` double stands for) stay source reads
@@ -379,7 +379,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
       frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16, then batch 1 of section 9.8, `keyviz` into
       `packages/layout/keyviz` with the module template (63fd8216fa), on 2026-12-19, then on the same day `benchmarks`
-      (old analyser screenshots and a PDF, no code) into `packages/analysis/analyzer/docs/layout-analysers/benchmarks`, its path id retired
+      (old analyzer screenshots and a PDF, no code) into `packages/analysis/analyzer/docs/layout-analysers/benchmarks`, its path id retired
       (0b4b0933), and `analysis` (`analyzer` and `optimizer` in `packages/analysis/`, read by the app, the release and
       the site through the module mounts of plan section 9.12, 428c932a), and the `site` app into `apps/site`
       (0ae6cb8e) the same day: its code and public assets in `src/web/`, the built site unchanged; `site_static` stays
@@ -460,7 +460,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       never `core`. Tests: `tests/{common,windows,macos,linux,web}/{unit,integration,e2e}/`, no `cases/` folder; shared
       cross-implementation tables are `tests/common/unit/*.cases.json`, read by each platform's unit tests.
       `apps/<app>/catalog/` takes the menus (today's `menu.toml`) and the defaults. Gates to add: unknown folder at a
-      module root refused; `src/common` purity (generalise the macOS OS-API purity ledger); OS parity declared in
+      module root refused; `src/common` purity (generalize the macOS OS-API purity ledger); OS parity declared in
       `module.json` with a written reason per gap; the `*.cases.json` tables replayed by every platform; entry points
       `src/common/index` and `src/<os>/index`; generated files only in `_generated/`. Add the `npm run new:module`
       scaffold. Done 2026-12-18: the structure gate (`test-module-structure.cjs`: unknown module-root folders, src/ and
@@ -595,7 +595,7 @@ Each names the default kept meanwhile; an answer moves into the item or into
 ## Maintainer's own tasks
 
 - [ ] Create the PyPI projects of the packages and link them to GitHub trusted publishing (2026-12-17; restructure plan
-      section 9.5). The npm organisation `ergopti` exists since 2026-12-23.
+      section 9.5). The npm organization `ergopti` exists since 2026-12-23.
 - [ ] With 2.0.0: publish the first wave together, `keyviz`, `tap-hold`, `hotstrings-web`, `layouts` and `analyzer`
       (decided on 2026-12-23, in place of `keyviz` alone), with the steps of
       [Publish a package](docs/howto/publish-a-package.md#the-first-version-of-a-package). They are prepared; their
