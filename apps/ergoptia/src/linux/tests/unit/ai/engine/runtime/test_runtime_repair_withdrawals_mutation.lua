@@ -126,7 +126,7 @@ local SWEEPS = {
 
 helpers.describe("runtime repair withdrawals", function()
 	for _, case in ipairs(SWEEPS) do
-		local label, field, action, options, expected = unpack(case)
+		local label, field, action, options, expected = (table.unpack or unpack)(case)
 		helpers.it("stops where each refused answer of the " .. label .. " lands", function()
 			local wanted = {}
 			for _, row in ipairs(expected) do
