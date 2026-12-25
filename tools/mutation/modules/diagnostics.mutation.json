@@ -1061,6 +1061,188 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "the one caller reading the answer also requires the session to be gone, and this one is kept: it refuses either way"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "local _window_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation is only compared with an earlier reading of itself"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "local _open_revision = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the revision is only compared with an earlier reading of itself"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "session.action_epoch = (session.action_epoch or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the epoch is only compared for equality: any new value retires the previous action"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "session.action_epoch = (session.action_epoch or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the epoch is only compared for equality: any new value retires the previous action"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "session.action_epoch = (session.action_epoch or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the epoch is only compared for equality: any new value retires the previous action"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if not session then return end",
+			"original": "not session",
+			"replacement": "false",
+			"reason": "every caller retires the session of a published window, which always has one"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _session == session then _session = nil end",
+			"original": "_session == session",
+			"replacement": "true",
+			"reason": "no other session can appear before the retiring one is dropped: a close cannot reenter an opening"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "session.probes = nil",
+			"original": "session.probes = nil",
+			"replacement": "",
+			"reason": "the retired session is dropped as a whole: only the garbage collector could tell"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "session.controller = nil",
+			"original": "session.controller = nil",
+			"replacement": "",
+			"reason": "the retired session is dropped as a whole: only the garbage collector could tell"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if controller then",
+			"original": "controller",
+			"replacement": "true",
+			"reason": "a published session always holds the controller its window was built with"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window ~= webview then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the one caller passing a window that may be gone, the open rollback, ignores the answer"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _closing_window == webview then _closing_window = nil end",
+			"original": "_closing_window == webview",
+			"replacement": "true",
+			"reason": "only this function sets the field and it cannot reenter: it holds this view"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window == webview then _window = nil end",
+			"original": "_window == webview",
+			"replacement": "true",
+			"reason": "no window can be opened while this one is closing: the published one is this one"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "_window_generation == generation",
+			"replacement": "true",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "_window_generation == generation",
+			"replacement": "false",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "_window_generation = generation + 1",
+			"replacement": "",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "_window_generation = _window_generation + 1",
+			"original": "_window_generation = _window_generation + 1",
+			"replacement": "",
+			"reason": "each view is new, and every callback also requires it to be the published one"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "_window_generation = _window_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "each view is new, and every callback also requires it to be the published one"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "_window_generation = _window_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "each view is new, and every callback also requires it to be the published one"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if generation ~= _window_generation or _window ~= wv then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the generation and the published view always change together"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _session ~= session or _window ~= session.webview then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the session and the published window are always cleared together"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _session ~= session or _window ~= session.webview or session.action_epoch ~= epoch then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "closing retires the session, clears the window and renews the epoch together"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "local shared_ui_dir = (Paths.shared(\"ui/healthcheck\") or \"\") .. \"/\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the fallback is reached only without the installed shared tree, where no page can be built either way"
 		}
 	]
 }
