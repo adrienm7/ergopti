@@ -155,6 +155,8 @@ _LgRu_Init(Probe) {
 		LOGGER_RETENTION_DAYS := 14
 		FileAppend('[script]`nlog_level = "warning"`n', ConfigurationFile, "UTF-8-RAW")
 		FileAppend("old", Root . Old, "UTF-8-RAW")
+		; A line goes to the file of its own day: the one opened here is today's.
+		Probe.Stamp := FormatTime(, "yyyy-MM-dd") . " 10:00:00:000"
 		LoggerInfo("T", "early info"), LoggerWarn("T", "early warning")
 		LoggerInit()
 		AssertEqual("WARNING", LOGGER_MIN_LEVEL)
@@ -164,7 +166,7 @@ _LgRu_Init(Probe) {
 		AssertEqual("", FileExist(Root . Old), "an expired log is purged")
 		AssertEqual(0, _LOGGER_PENDING.Length)
 		Text := FileRead(LOGGER_LOG_PATH, "UTF-8")
-		AssertTrue(RegExMatch(Text, "^2026-12-24 10:00:00:000 \[WARNING\] \[T\] early warning\r\n\r\n"
+		AssertTrue(RegExMatch(Text, "^" . Probe.Stamp . " \[WARNING\] \[T\] early warning\r\n\r\n"
 			. "===== \d{4}-\d\d-\d\d \d\d:\d\d:\d\d:\d{3} — " . _LgRu_SessionName() . " session opened =====\r\n$"),
 			"the pre-init queue at the stored level, then the session banner: " . Text)
 		; A second initialization only reads the level again.
