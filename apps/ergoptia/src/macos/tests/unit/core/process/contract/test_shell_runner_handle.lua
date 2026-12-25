@@ -194,7 +194,9 @@ helpers.describe("shell runner: the end of a program", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("shell runner: the settlement of a program", function()
 	helpers.it("wins over what the signal answers after it", function()
 		for _, answer in ipairs({ refuse, boom, function() return true end }) do
 			World.with(function(runner, f)
