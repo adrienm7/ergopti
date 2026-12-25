@@ -1,0 +1,545 @@
+[
+	["number", "7.0", { "lang": "pl", "language": "sv" }, "7,0", ""],
+	["number", "a−", { "lang": "de" }, "", "bad_number"],
+	["number", "960.900 019,810", { "lang": "pl" }, "", "bad_number"],
+	["number", "00 903 805 994.6001", { "lang": "it", "decimals": 0 }, "903.805.995", ""],
+	["number", "\n000 4", { "lang": "it", "decimals": 4 }, "", "bad_number"],
+	["number", "0.499.097.0909", { "lang": "it" }, "", "bad_number"],
+	["number", "11819013099356", { "lang": "de" }, "11.819.013.099.356", ""],
+	["number", "9  ", { "lang": "fr-CH" }, "9", ""],
+	["number", "0'2", { "lang": "de", "decimals": 0 }, "", "bad_number"],
+	["number", "591,1", { "lang": "fr", "decimals": 3 }, "591,100", ""],
+	["number", "−٣−٣", { "lang": "it", "language": "es" }, "", "bad_number"],
+	["number", "- 01", { "lang": "sv" }, "-1", ""],
+	["number", "+401", { "lang": "fr-CH", "mark": "comma" }, "401", ""],
+	["number", "77.005", { "lang": "it", "language": "pt-BR", "mark": "dot" }, "77,005", ""],
+	[
+		"number",
+		"0'237'409'150.101",
+		{ "lang": "es", "language": "en", "decimals": 2 },
+		"237,409,150.10",
+		""
+	],
+	["number", "9.890", { "lang": "es", "mark": "dot" }, "9,890", ""],
+	["number", " 12345  ", { "lang": "de" }, "12.345", ""],
+	["number", "1000001.71", { "lang": "pt-BR", "decimals": 0 }, "1.000.002", ""],
+	["number", "− 7009", { "lang": "pl", "decimals": 1 }, "-7009,0", ""],
+	["number", "14 070'021 100", { "lang": "de", "contextMark": "dot" }, "14.070.021.100", ""],
+	["number", "6 999 003 180", { "lang": "it" }, "6.999.003.180", ""],
+	["number", "100,100", { "lang": "es" }, "", "ambiguous_number"],
+	["number", " 90,080 ", { "lang": "ar", "language": "it", "decimals": 0 }, "", "ambiguous_number"],
+	[
+		"number",
+		" 0’9",
+		{ "lang": "sv", "language": "ar", "mark": "comma", "decimals": 2 },
+		"",
+		"bad_number"
+	],
+	["number", " −01843 ", { "lang": "it", "contextMark": "dot", "decimals": 5 }, "-1843,00000", ""],
+	["number", "10 35 68 95 03 210.409", { "lang": "it", "decimals": 2 }, "1.035.689.503.210,41", ""],
+	["number", "01.560’178.007", { "lang": "de" }, "", "bad_number"],
+	["number", "07'017’095’091", { "lang": "de" }, "7.017.095.091", ""],
+	["number", "\n018000", { "lang": "es", "language": "fr-CH", "decimals": 1 }, "18 000,0", ""],
+	["number", "592 7096", { "lang": "fr-CH", "decimals": 0 }, "", "bad_number"],
+	["number", "+-0 099", { "lang": "it", "language": "it", "decimals": 4 }, "", "bad_number"],
+	["number", "71,71", { "lang": "fr-CH", "decimals": 1 }, "71,7", ""],
+	[
+		"number",
+		"29.128.708,0",
+		{ "lang": "pt-BR", "contextMark": "dot", "decimals": 5 },
+		"",
+		"bad_number"
+	],
+	["number", "101.995", { "lang": "it", "contextMark": "comma", "decimals": 0 }, "101.995", ""],
+	["number", "- 130 40", { "lang": "pl", "decimals": 3 }, "", "bad_number"],
+	[
+		"number",
+		"801'709'464",
+		{ "lang": "fr", "mark": "comma", "decimals": 3 },
+		"801 709 464,000",
+		""
+	],
+	["number", "900940", { "lang": "es" }, "900.940", ""],
+	["number", "831401", { "lang": "pl", "decimals": 3 }, "831 401,000", ""],
+	["number", "603.105", { "lang": "sv" }, "", "ambiguous_number"],
+	["number", "−5.900,01", { "lang": "de", "mark": "comma" }, "-5.900,01", ""],
+	["number", "\n28’110", { "lang": "sv", "language": "sv" }, "28 110", ""],
+	["number", "9’109’149", { "lang": "it", "decimals": 1 }, "9.109.149,0", ""],
+	["number", " + 0 09 74 9 00 089\r", { "lang": "it", "decimals": 0 }, "", "bad_number"],
+	[
+		"number",
+		"\n500 802 196 140 390.9",
+		{ "lang": "fr-CH", "mark": "dot", "decimals": 0 },
+		"500 802 196 140 391",
+		""
+	],
+	["number", "86 190 287", { "lang": "it", "language": "fr", "decimals": 0 }, "86 190 287", ""],
+	["number", "− 2980", { "lang": "sv", "contextMark": "dot", "decimals": 3 }, "-2 980,000", ""],
+	["number", "0007,5", { "lang": "en", "decimals": 1 }, "7.5", ""],
+	["number", "999 199", { "lang": "hi" }, "9,99,199", ""],
+	["number", "a21.345", { "lang": "pt-BR" }, "", "bad_number"],
+	["number", "07’990’006", { "lang": "sv", "mark": "dot", "decimals": 0 }, "7 990 006", ""],
+	["number", "\t--.00", { "lang": "hi", "mark": "dot", "decimals": 0 }, "", "bad_number"],
+	["number", "419’19", { "lang": "ar", "decimals": 0 }, "", "bad_number"],
+	["number", "21", { "lang": "pt-BR" }, "21", ""],
+	["number", "−-", { "lang": "sv", "contextMark": "dot", "decimals": 2 }, "", "bad_number"],
+	["number", "\n−  + 12' ", { "lang": "sv", "decimals": 4 }, "", "bad_number"],
+	[
+		"number",
+		"\t-101.0070 ",
+		{ "lang": "en", "language": "en", "contextMark": "dot", "decimals": 1 },
+		"-101.0",
+		""
+	],
+	["number", "4'6", { "lang": "fr", "language": "pl", "decimals": 1 }, "", "bad_number"],
+	["number", "210'09'008", { "lang": "sv", "mark": "dot", "decimals": 0 }, "21 009 008", ""],
+	["number", "11,000,668,037.3139", { "lang": "de", "decimals": 4 }, "11.000.668.037,3139", ""],
+	["number", "0959196810", { "lang": "fr", "decimals": 0 }, "959 196 810", ""],
+	["number", "9 090 051 891 1,3397", { "lang": "fr", "decimals": 3 }, "", "bad_number"],
+	["number", "+ 60,12345678901", { "lang": "it", "decimals": 5 }, "", "number_out_of_range"],
+	["number", "012", { "lang": "fr-CH", "language": "fr", "decimals": 4 }, "12,0000", ""],
+	["number", "\t- 387 100.916,1", { "lang": "fr", "decimals": 3 }, "", "bad_number"],
+	["number", "−0 242 409", { "lang": "es" }, "-242.409", ""],
+	["number", "\n--1192,", { "lang": "fr", "language": "en" }, "", "bad_number"],
+	["number", "--2", { "lang": "it", "contextMark": "dot", "decimals": 3 }, "", "bad_number"],
+	["number", "\t710 70 09 08 329", { "lang": "ar", "mark": "dot" }, "710,700,908,329", ""],
+	["number", "+101.994", { "lang": "it", "language": "it", "decimals": 3 }, "", "ambiguous_number"],
+	[
+		"number",
+		"191,101,0497",
+		{ "lang": "ar", "language": "fr", "mark": "comma", "contextMark": "comma", "decimals": 3 },
+		"",
+		"bad_number"
+	],
+	["number", "2 114 013 970,19", { "lang": "en", "decimals": 0 }, "2,114,013,970", ""],
+	[
+		"number",
+		" 1 99",
+		{ "lang": "ar", "language": "pl", "contextMark": "comma", "decimals": 3 },
+		"",
+		"bad_number"
+	],
+	["number", "- 590,0301", { "lang": "en", "language": "sv" }, "-590,0301", ""],
+	["number", "--1 009 560", { "lang": "fr-CH" }, "", "bad_number"],
+	["number", "1 1'9", { "lang": "fr-CH" }, "", "bad_number"],
+	["number", "000 0", { "lang": "en" }, "", "bad_number"],
+	["number", "- 050 595 808 010", { "lang": "it", "decimals": 1 }, "-50.595.808.010,0", ""],
+	["number", "+-2 600", { "lang": "pl", "language": "de" }, "", "bad_number"],
+	["number", "81 19", { "lang": "pl", "contextMark": "dot", "decimals": 2 }, "", "bad_number"],
+	["number", "19903,", { "lang": "de", "language": "es", "decimals": 3 }, "", "bad_number"],
+	[
+		"number",
+		"06.905 097 197 696",
+		{ "lang": "sv", "mark": "comma", "contextMark": "comma" },
+		"",
+		"bad_number"
+	],
+	["number", "−0.1691", { "lang": "ar", "contextMark": "dot" }, "-0.1691", ""],
+	[
+		"number",
+		"- 209 030 993'108",
+		{ "lang": "ar", "mark": "dot", "contextMark": "dot" },
+		"-209,030,993,108",
+		""
+	],
+	["number", "407.", { "lang": "ar", "decimals": 0 }, "", "bad_number"],
+	["number", "+-", { "lang": "es", "mark": "dot", "contextMark": "dot" }, "", "bad_number"],
+	["number", "0 000.9", { "lang": "ar", "language": "pt-BR", "decimals": 1 }, "0,9", ""],
+	["number", "-100005,71", { "lang": "hi", "decimals": 3 }, "-1,00,005.710", ""],
+	[
+		"number",
+		"70’13’09’990",
+		{ "lang": "hi", "language": "fr-CH", "decimals": 4 },
+		"701 309 990,0000",
+		""
+	],
+	["number", "09’844.0678", { "lang": "hi", "decimals": 1 }, "9,844.1", ""],
+	["number", "92.90", { "lang": "ar", "language": "ar", "mark": "dot", "decimals": 1 }, "92.9", ""],
+	[
+		"number",
+		"001 709 076,0562",
+		{ "lang": "en", "contextMark": "dot", "decimals": 1 },
+		"",
+		"bad_number"
+	],
+	["number", "0 429 013 448,090", { "lang": "de", "mark": "dot", "decimals": 1 }, "", "bad_number"],
+	["number", "+-1659043", { "lang": "pl", "language": "hi" }, "", "bad_number"],
+	["number", ".07", { "lang": "pt-BR", "contextMark": "dot" }, "0,07", ""],
+	[
+		"number",
+		"80 9636",
+		{ "lang": "fr-CH", "mark": "dot", "contextMark": "comma", "decimals": 1 },
+		"",
+		"bad_number"
+	],
+	["number", "--é.−٣02", { "lang": "en", "mark": "dot", "decimals": 3 }, "", "bad_number"],
+	[
+		"number",
+		"1.913.695.907.7904",
+		{ "lang": "sv", "language": "es", "decimals": 5 },
+		"",
+		"bad_number"
+	],
+	[
+		"number",
+		"910 30 090,09",
+		{ "lang": "pl", "language": "it", "decimals": 5 },
+		"91.030.090,09000",
+		""
+	],
+	["number", "+ 1,0070", { "lang": "en" }, "1.0070", ""],
+	["number", "9 141 400 000,8159", { "lang": "en" }, "9,141,400,000.8159", ""],
+	["number", "00,809", { "lang": "fr", "decimals": 2 }, "0,81", ""],
+	["number", "+2000000.10", { "lang": "hi" }, "20,00,000.10", ""],
+	[
+		"number",
+		"1’033’758’921’058.9130",
+		{ "lang": "hi", "language": "fr-CH", "mark": "comma", "contextMark": "dot", "decimals": 3 },
+		"",
+		"bad_number"
+	],
+	["number", "0’0099’701’951’080", { "lang": "fr" }, "", "bad_number"],
+	["number", "0183,11", { "lang": "fr" }, "183,11", ""],
+	[
+		"number",
+		"08 156 966.010",
+		{ "lang": "sv", "language": "fr", "mark": "dot" },
+		"8 156 966,010",
+		""
+	],
+	["number", "2 120 999.0", { "lang": "sv", "language": "ar" }, "2,120,999.0", ""],
+	["number", "491,301,060 798’091.7080", { "lang": "en", "mark": "dot" }, "", "bad_number"],
+	[
+		"number",
+		"923 31 014 591 910",
+		{ "lang": "de", "language": "fr", "mark": "dot" },
+		"",
+		"bad_number"
+	],
+	["number", "991 071.814", { "lang": "pl", "decimals": 3 }, "991 071,814", ""],
+	["number", "- 09.", { "lang": "en", "language": "fr", "decimals": 2 }, "", "bad_number"],
+	[
+		"number",
+		"- 528 33 012.0",
+		{ "lang": "hi", "language": "sv", "mark": "comma" },
+		"",
+		"bad_number"
+	],
+	["number", "44.60", { "lang": "pt-BR", "language": "fr", "decimals": 1 }, "44,6", ""],
+	["number", "083.", { "lang": "fr-CH", "contextMark": "dot" }, "", "bad_number"],
+	["number", "60,110", { "lang": "it", "mark": "comma", "decimals": 1 }, "60,1", ""],
+	["number", "+10’1’090’549’119.8", { "lang": "de" }, "", "bad_number"],
+	["number", "920.879", { "lang": "ar", "language": "fr" }, "", "ambiguous_number"],
+	["number", "30'409,8601", { "lang": "fr-CH", "decimals": 2 }, "30 409,86", ""],
+	["number", "200,995", { "lang": "it", "language": "ar" }, "", "ambiguous_number"],
+	["number", "99,06,00,303,808", { "lang": "pl" }, "", "bad_number"],
+	["number", "819,990", { "lang": "de" }, "", "ambiguous_number"],
+	["number", "939 709.03", { "lang": "es", "contextMark": "comma" }, "", "bad_number"],
+	[
+		"number",
+		"9,81",
+		{ "lang": "en", "mark": "comma", "contextMark": "dot", "decimals": 0 },
+		"10",
+		""
+	],
+	[
+		"number",
+		"9860790990111019",
+		{ "lang": "pt-BR", "mark": "comma", "decimals": 4 },
+		"",
+		"number_out_of_range"
+	],
+	["number", "91.007", { "lang": "de", "language": "sv" }, "", "ambiguous_number"],
+	["number", "9.907", { "lang": "ar" }, "", "ambiguous_number"],
+	["number", "00.069.0020", { "lang": "hi", "mark": "dot", "decimals": 1 }, "", "bad_number"],
+	["number", "+ 9.", { "lang": "hi", "language": "fr", "decimals": 2 }, "", "bad_number"],
+	["number", "\n− 6,", { "lang": "pt-BR", "decimals": 3 }, "", "bad_number"],
+	[
+		"number",
+		"055 939,0",
+		{ "lang": "pt-BR", "language": "fr-CH", "contextMark": "dot", "decimals": 1 },
+		"",
+		"bad_number"
+	],
+	[
+		"number",
+		" 82 607.56 ",
+		{ "lang": "hi", "contextMark": "comma", "decimals": 3 },
+		"",
+		"bad_number"
+	],
+	[
+		"number",
+		"- 80000000,99",
+		{ "lang": "es", "language": "ar", "contextMark": "comma", "decimals": 0 },
+		"-80,000,001",
+		""
+	],
+	["number", "70 40 848 081,0933", { "lang": "en" }, "", "bad_number"],
+	["number", "032 070 501 009.501", { "lang": "pt-BR", "mark": "comma" }, "", "bad_number"],
+	["number", "+ 009.492 311,7", { "lang": "ar" }, "", "bad_number"],
+	["number", "\n9’919.017", { "lang": "es", "mark": "comma", "decimals": 0 }, "", "bad_number"],
+	["number", "23,229,000,116,091.697", { "lang": "it", "mark": "comma" }, "", "bad_number"],
+	["number", "+31,109 104,360,390.9", { "lang": "ar", "language": "de" }, "", "bad_number"],
+	[
+		"number",
+		" 1000000000000000.007 ",
+		{ "lang": "sv", "language": "en", "contextMark": "dot" },
+		"",
+		"number_out_of_range"
+	],
+	["number", "401.0039", { "lang": "de", "language": "it", "decimals": 3 }, "401,004", ""],
+	["number", "70,100", { "lang": "hi", "decimals": 5 }, "", "ambiguous_number"],
+	[
+		"number",
+		"\n−1 09 93 11 910,7888\r",
+		{ "lang": "hi", "contextMark": "dot", "decimals": 1 },
+		"",
+		"bad_number"
+	],
+	["number", "150,", { "lang": "pl" }, "", "bad_number"],
+	[
+		"number",
+		"999.199.208.800.160,9419",
+		{ "lang": "en", "contextMark": "comma", "decimals": 0 },
+		"999,199,208,800,161",
+		""
+	],
+	["number", "\t10.499.0002.095", { "lang": "it", "decimals": 4 }, "", "bad_number"],
+	["number", "101.100", { "lang": "hi" }, "", "ambiguous_number"],
+	["number", ",", { "lang": "fr", "decimals": 4 }, "", "bad_number"],
+	["number", "10,", { "lang": "sv", "language": "sv" }, "", "bad_number"],
+	["number", "191.909", { "lang": "de", "decimals": 4 }, "", "ambiguous_number"],
+	["number", "0045.", { "lang": "sv", "mark": "dot" }, "", "bad_number"],
+	["number", "+02,", { "lang": "hi", "decimals": 4 }, "", "bad_number"],
+	[
+		"number",
+		"0’005’370’900 000,2061",
+		{ "lang": "sv", "contextMark": "comma", "decimals": 2 },
+		"5 370 900 000,21",
+		""
+	],
+	[
+		"number",
+		"-904,915,912,063,3010",
+		{ "lang": "pt-BR", "language": "it", "contextMark": "comma", "decimals": 2 },
+		"",
+		"bad_number"
+	],
+	[
+		"number",
+		"400.011",
+		{ "lang": "fr-CH", "language": "it", "decimals": 3 },
+		"",
+		"ambiguous_number"
+	],
+	[
+		"number",
+		"501 069.9",
+		{ "lang": "sv", "language": "de", "contextMark": "dot", "decimals": 0 },
+		"501.070",
+		""
+	],
+	["number", "80,1234567890", { "lang": "ar", "mark": "comma", "decimals": 5 }, "80.12346", ""],
+	["number", ",07", { "lang": "sv", "decimals": 1 }, "0,1", ""],
+	[
+		"number",
+		"399,1,930.4",
+		{ "lang": "pl", "mark": "dot", "contextMark": "dot", "decimals": 5 },
+		"",
+		"bad_number"
+	],
+	["number", "-900.069", { "lang": "fr", "language": "en" }, "", "ambiguous_number"],
+	["number", "21,12345678901", { "lang": "es", "decimals": 5 }, "", "number_out_of_range"],
+	[
+		"number",
+		"+ 401 515,979",
+		{ "lang": "ar", "language": "sv", "contextMark": "comma", "decimals": 0 },
+		"401 516",
+		""
+	],
+	[
+		"number",
+		"00'72'70'998'066",
+		{ "lang": "es", "contextMark": "comma", "decimals": 2 },
+		"",
+		"bad_number"
+	],
+	["number", "1912175031190019", { "lang": "es", "decimals": 3 }, "", "number_out_of_range"],
+	["number", "9,9", { "lang": "hi", "language": "de", "decimals": 0 }, "10", ""],
+	[
+		"number",
+		"009'00'910'943",
+		{ "lang": "sv", "language": "es", "contextMark": "comma", "decimals": 2 },
+		"",
+		"bad_number"
+	],
+	["number", "\n−100.12345678901", { "lang": "fr", "decimals": 4 }, "", "number_out_of_range"],
+	["number", "71,939.170.775,163", { "lang": "pl", "contextMark": "comma" }, "", "bad_number"],
+	[
+		"number",
+		"−601’1’10’38’001",
+		{ "lang": "en", "language": "it", "mark": "comma", "contextMark": "dot" },
+		"",
+		"bad_number"
+	],
+	["number", "2541068070908406", { "lang": "pl" }, "", "number_out_of_range"],
+	["number", "− 0 13 30 523 191,0000", { "lang": "fr" }, "", "bad_number"],
+	[
+		"number",
+		"\t69’503’019’194’35,975",
+		{ "lang": "de", "language": "it", "decimals": 2 },
+		"",
+		"bad_number"
+	],
+	["number", "1470050007900590", { "lang": "de", "language": "it" }, "", "number_out_of_range"],
+	[
+		"number",
+		"1649081019009996",
+		{ "lang": "es", "language": "pl", "mark": "comma", "contextMark": "comma" },
+		"",
+		"number_out_of_range"
+	],
+	[
+		"number",
+		"046.01.606.079.060",
+		{ "lang": "es", "language": "it", "decimals": 0 },
+		"",
+		"bad_number"
+	],
+	["number", "\t318.8.300.129.116,5 ", { "lang": "fr", "language": "sv" }, "", "bad_number"],
+	[
+		"number",
+		"1'189'11.6700",
+		{ "lang": "pt-BR", "language": "pl", "mark": "dot" },
+		"",
+		"bad_number"
+	],
+	[
+		"number",
+		"+9100408301130113",
+		{ "lang": "de", "language": "pl", "decimals": 1 },
+		"",
+		"number_out_of_range"
+	],
+	["number", "-19 05.1091", { "lang": "sv" }, "", "bad_number"],
+	[
+		"number",
+		"\n11,059,090,041,297,193\r",
+		{ "lang": "hi", "language": "ar" },
+		"",
+		"number_out_of_range"
+	],
+	["number", "−78 00 011 849 490", { "lang": "ar", "contextMark": "dot" }, "", "bad_number"],
+	[
+		"number",
+		"801,599,032,009 996,04",
+		{ "lang": "pl", "contextMark": "comma", "decimals": 0 },
+		"",
+		"bad_number"
+	],
+	[
+		"number",
+		"007 995 66.0",
+		{ "lang": "sv", "contextMark": "dot", "decimals": 5 },
+		"",
+		"bad_number"
+	],
+	["number", "+ 1 6 11 91 90 298.00", { "lang": "ar" }, "", "bad_number"],
+	["number", "0'9'100", { "lang": "fr", "contextMark": "dot" }, "", "bad_number"],
+	[
+		"number",
+		"1000111165498240",
+		{ "lang": "pl", "contextMark": "comma", "decimals": 5 },
+		"",
+		"number_out_of_range"
+	],
+	["number", "2819921001794214", { "lang": "en", "mark": "comma" }, "", "number_out_of_range"],
+	[
+		"number",
+		"-102 23 079 600 099,0290",
+		{ "lang": "fr", "mark": "comma", "decimals": 4 },
+		"",
+		"bad_number"
+	],
+	["number", "+ 12'71'0'001.39", { "lang": "fr-CH", "decimals": 0 }, "", "bad_number"],
+	[
+		"number",
+		" −9260090379501190\r",
+		{ "lang": "ar", "language": "it", "decimals": 5 },
+		"",
+		"number_out_of_range"
+	],
+	[
+		"number",
+		"4 07 21,00 160,0680",
+		{ "lang": "pl", "language": "it", "contextMark": "comma" },
+		"",
+		"bad_number"
+	],
+	["number", "+ 01 090 1902 56 10 280", { "lang": "ar", "decimals": 1 }, "", "bad_number"],
+	["number", "+ ',92", { "lang": "es", "decimals": 2 }, "", "bad_number"],
+	["number", "122'330'10'009'097,0901", { "lang": "fr-CH", "mark": "comma" }, "", "bad_number"],
+	[
+		"number",
+		"121'9'766,119",
+		{ "lang": "en", "mark": "comma", "contextMark": "comma", "decimals": 4 },
+		"",
+		"bad_number"
+	],
+	["number", "09 4 00 07 00 579", { "lang": "fr", "language": "es" }, "", "bad_number"],
+	["number", "09 710,983.798", { "lang": "hi", "language": "ar", "decimals": 3 }, "", "bad_number"],
+	["number", "04 1 001 083.100", { "lang": "de", "decimals": 0 }, "", "bad_number"],
+	[
+		"number",
+		"\n099,500’090’180’392,50\r",
+		{ "lang": "fr", "mark": "comma", "contextMark": "comma", "decimals": 3 },
+		"",
+		"bad_number"
+	],
+	["number", "08 01.07 40 001,0190", { "lang": "pt-BR", "language": "fr" }, "", "bad_number"],
+	[
+		"number",
+		"0,781 025.8966",
+		{ "lang": "es", "language": "pt-BR", "mark": "dot" },
+		"",
+		"bad_number"
+	],
+	["number", "+10'1 345", { "lang": "hi", "mark": "dot" }, "", "bad_number"],
+	["number", "190 1 115", { "lang": "pt-BR", "decimals": 2 }, "", "bad_number"],
+	["number", "600.100 191.015", { "lang": "de", "contextMark": "dot" }, "", "bad_number"],
+	[
+		"number",
+		"949,756 099 100.2",
+		{ "lang": "pl", "contextMark": "dot", "decimals": 0 },
+		"",
+		"bad_number"
+	],
+	["number", "-19 1326 501.19", { "lang": "en", "mark": "dot" }, "", "bad_number"],
+	[
+		"number",
+		"−10 1020 09 939.609",
+		{ "lang": "ar", "language": "fr-CH", "contextMark": "dot" },
+		"",
+		"bad_number"
+	],
+	[
+		"number",
+		"-999.995",
+		{ "lang": "sv", "language": "pl", "contextMark": "dot", "decimals": 1 },
+		"-1000,0",
+		""
+	],
+	["number", "9.981", { "lang": "it", "language": "fr", "mark": "dot", "decimals": 1 }, "10,0", ""],
+	["number", "99.994", { "lang": "ar", "contextMark": "dot", "decimals": 1 }, "100.0", ""],
+	["number", "- 999.99", { "lang": "sv", "decimals": 0 }, "-1 000", ""],
+	["number", "09.60309", { "lang": "sv", "decimals": 0 }, "10", ""],
+	[
+		"number",
+		"999999999999999,995",
+		{ "lang": "pt-BR", "decimals": 1 },
+		"1.000.000.000.000.000,0",
+		""
+	],
+	["number", "0099.5", { "lang": "it", "language": "sv", "decimals": 0 }, "100", ""]
+]

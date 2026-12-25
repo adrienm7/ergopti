@@ -2455,6 +2455,13 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/template/render/test_preview_and_needs.ahk
 #Include unit/hotstrings/engine/template/values/test_calculator_parts.ahk
 #Include unit/hotstrings/engine/template/values/test_function_edges.ahk
+#Include unit/hotstrings/engine/template/functions/test_letter_case.ahk
+#Include unit/hotstrings/engine/template/functions/test_html_text.ahk
+#Include unit/hotstrings/engine/template/functions/test_encodings.ahk
+#Include unit/hotstrings/engine/template/functions/test_line_functions.ahk
+#Include unit/hotstrings/engine/template/functions/test_number_formats.ahk
+#Include unit/hotstrings/engine/template/functions/test_numbers_in_words.ahk
+#Include unit/hotstrings/engine/template/functions/test_french_typography.ahk
 #Include unit/hotstrings/engine/template/tags/test_registry_checks.ahk
 #Include unit/hotstrings/engine/template/run/test_result_lists.ahk
 #Include unit/hotstrings/engine/template/run/test_operations_in_order.ahk

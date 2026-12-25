@@ -1,0 +1,1024 @@
+[
+	["amount_words", "eur7.0", { "lang": "fr" }, "", "bad_number"],
+	["amount_words", "USDa−", { "lang": "fr-CA" }, "", "bad_number"],
+	[
+		"amount_words",
+		"--−-",
+		{ "lang": "de", "language": "en-GB", "mark": "dot", "contextMark": "comma" },
+		"",
+		"bad_number"
+	],
+	[
+		"amount_words",
+		"€101 084 000 350",
+		{ "lang": "en-US", "mark": "comma" },
+		"one hundred one billion eighty-four million three hundred fifty euros",
+		""
+	],
+	["amount_words", "\n3,805 €€", { "lang": "en" }, "", "bad_number"],
+	[
+		"amount_words",
+		"600 350 101 931",
+		{ "lang": "en", "contextMark": "dot" },
+		"six hundred billion three hundred fifty million one hundred one thousand nine hundred thirty-one euros",
+		""
+	],
+	[
+		"amount_words",
+		"51 097 107 094 310,2091 €",
+		{ "lang": "fr", "language": "en" },
+		"",
+		"number_out_of_range"
+	],
+	["amount_words", "70EUR", { "lang": "fr-CA" }, "soixante-dix euros", ""],
+	["amount_words", "EUR \n99", { "lang": "fr-CH" }, "nonante-neuf euros", ""],
+	["amount_words", "EUR −20", { "lang": "fr-BE", "language": "fr-CA" }, "moins vingt euros", ""],
+	["amount_words", "- 01", { "lang": "en" }, "minus one euro", ""],
+	["amount_words", "+401", { "lang": "fr", "language": "fr" }, "quatre cent un euros", ""],
+	["amount_words", "EUR 77.005", { "lang": "en", "mark": "dot" }, "", "number_out_of_range"],
+	[
+		"amount_words",
+		"$061",
+		{ "lang": "fr-CH", "language": "de", "contextMark": "dot" },
+		"",
+		"unsupported_language"
+	],
+	[
+		"amount_words",
+		"00100229571218",
+		{ "lang": "en-GB", "mark": "dot" },
+		"one hundred billion two hundred and twenty-nine million five hundred and seventy-one thousand two hundred and eighteen euros",
+		""
+	],
+	["amount_words", "€49,700,700,982,030,91", { "lang": "fr", "mark": "dot" }, "", "bad_number"],
+	[
+		"amount_words",
+		"- 280",
+		{ "lang": "fr-CA", "mark": "dot" },
+		"moins deux cent quatre-vingts euros",
+		""
+	],
+	[
+		"amount_words",
+		"€81 179 991 110",
+		{ "lang": "en-US", "language": "en-GB" },
+		"eighty-one billion one hundred and seventy-nine million nine hundred and ninety-one thousand one hundred and ten euros",
+		""
+	],
+	[
+		"amount_words",
+		" EUR+ 1049,49",
+		{ "lang": "fr" },
+		"mille quarante-neuf euros et quarante-neuf centimes",
+		""
+	],
+	[
+		"amount_words",
+		"\t5091390184301914\r$",
+		{ "lang": "fr-BE", "contextMark": "comma" },
+		"",
+		"bad_number"
+	],
+	["amount_words", "1001", { "lang": "en" }, "one thousand one euros", ""],
+	[
+		"amount_words",
+		"€795 032",
+		{ "lang": "fr-BE" },
+		"sept cent nonante-cinq mille trente-deux euros",
+		""
+	],
+	[
+		"amount_words",
+		"€- 9 108 011 450’178",
+		{ "lang": "fr" },
+		"moins neuf billions cent huit milliards onze millions quatre cent cinquante mille cent soixante-dix-huit euros",
+		""
+	],
+	[
+		"amount_words",
+		"\n− 0 709 109 046 010.400 €",
+		{ "lang": "fr-CH" },
+		"moins sept cent neuf milliards cent neuf millions quarante-six mille dix euros et quarante centimes",
+		""
+	],
+	["amount_words", "36079 eur", { "lang": "fr-CH", "language": "de" }, "", "unsupported_language"],
+	[
+		"amount_words",
+		"006107000",
+		{ "lang": "fr-BE", "contextMark": "comma" },
+		"six millions cent sept mille euros",
+		""
+	],
+	["amount_words", ",13003 €", { "lang": "en-GB" }, "", "number_out_of_range"],
+	[
+		"amount_words",
+		"90,502,094,970",
+		{ "lang": "fr-CA" },
+		"quatre-vingt-dix milliards cinq cent deux millions quatre-vingt-quatorze mille neuf cent soixante-dix euros",
+		""
+	],
+	["amount_words", " − 100,994\rEUR", { "lang": "de" }, "", "unsupported_language"],
+	["amount_words", "313.105", { "lang": "en" }, "", "ambiguous_number"],
+	["amount_words", "\n28’110", { "lang": "fr-BE" }, "vingt-huit mille cent dix euros", ""],
+	[
+		"amount_words",
+		"\n500,802,196,140,390.9",
+		{ "lang": "fr-CA", "language": "fr-CH", "contextMark": "dot" },
+		"cinq cents billions huit cent deux milliards cent nonante-six millions cent quarante mille trois cent nonante euros et nonante centimes",
+		""
+	],
+	[
+		"amount_words",
+		"− 2980",
+		{ "lang": "fr", "mark": "dot", "contextMark": "comma" },
+		"moins deux mille neuf cent quatre-vingts euros",
+		""
+	],
+	["amount_words", "€0007,5", { "lang": "en-GB", "contextMark": "dot" }, "", "bad_number"],
+	[
+		"amount_words",
+		"7 990 006",
+		{ "lang": "en", "language": "en-GB", "contextMark": "dot" },
+		"seven million nine hundred and ninety thousand and six euros",
+		""
+	],
+	["amount_words", "419’19", { "lang": "fr", "contextMark": "dot" }, "", "bad_number"],
+	[
+		"amount_words",
+		"−101 000 €",
+		{ "lang": "en", "language": "en-GB" },
+		"minus one hundred and one thousand euros",
+		""
+	],
+	["amount_words", "EUR 2000000", { "lang": "en-US", "mark": "comma" }, "two million euros", ""],
+	[
+		"amount_words",
+		"− 099 009EUR",
+		{ "lang": "fr", "mark": "comma" },
+		"moins quatre-vingt-dix-neuf mille neuf euros",
+		""
+	],
+	[
+		"amount_words",
+		"\t710 70 09 08 329",
+		{ "lang": "fr-CH", "language": "en-GB" },
+		"seven hundred and ten billion seven hundred million nine hundred and eight thousand three hundred and twenty-nine euros",
+		""
+	],
+	[
+		"amount_words",
+		"97500",
+		{ "lang": "fr-CA", "language": "fr-CA" },
+		"quatre-vingt-dix-sept mille cinq cents euros",
+		""
+	],
+	["amount_words", "+ 000013", { "lang": "fr-BE", "contextMark": "dot" }, "treize euros", ""],
+	["amount_words", "+ 78,0059", { "lang": "en" }, "", "number_out_of_range"],
+	["amount_words", "+1.80", { "lang": "fr" }, "un euro et quatre-vingts centimes", ""],
+	[
+		"amount_words",
+		"\n636,041,976,544,811 EUR",
+		{ "lang": "fr-BE" },
+		"six cent trente-six billions quarante et un milliards neuf cent septante-six millions cinq cent quarante-quatre mille huit cent onze euros",
+		""
+	],
+	["amount_words", "91.5EUR", { "lang": "en-US" }, "ninety-one euros and fifty cents", ""],
+	[
+		"amount_words",
+		"EUR \n0495,16",
+		{ "lang": "fr", "mark": "comma" },
+		"quatre cent quatre-vingt-quinze euros et seize centimes",
+		""
+	],
+	["amount_words", "407.", { "lang": "fr-CH", "contextMark": "dot" }, "", "bad_number"],
+	["amount_words", "0 000.9", { "lang": "en" }, "ninety cents", ""],
+	[
+		"amount_words",
+		"−09 299 009 992 606 €",
+		{ "lang": "fr-CA", "language": "fr-BE" },
+		"moins neuf billions deux cent nonante-neuf milliards neuf millions neuf cent nonante-deux mille six cent six euros",
+		""
+	],
+	["amount_words", "10,099EUR", { "lang": "fr-CH" }, "", "ambiguous_number"],
+	[
+		"amount_words",
+		"EUR 99098",
+		{ "lang": "en-GB" },
+		"ninety-nine thousand and ninety-eight euros",
+		""
+	],
+	["amount_words", "0EUR", { "lang": "fr-BE" }, "zéro euro", ""],
+	["amount_words", "200000", { "lang": "fr-BE", "mark": "comma" }, "deux cent mille euros", ""],
+	[
+		"amount_words",
+		"EUR 0 053 209,20",
+		{ "lang": "fr" },
+		"cinquante-trois mille deux cent neuf euros et vingt centimes",
+		""
+	],
+	[
+		"amount_words",
+		"0691810910168 €",
+		{ "lang": "fr" },
+		"six cent quatre-vingt-onze milliards huit cent dix millions neuf cent dix mille cent soixante-huit euros",
+		""
+	],
+	[
+		"amount_words",
+		"\n-59 089 €",
+		{ "lang": "fr-CH", "language": "fr", "contextMark": "comma" },
+		"moins cinquante-neuf mille quatre-vingt-neuf euros",
+		""
+	],
+	["amount_words", "€ 0", { "lang": "fr-CA", "language": "en-US" }, "zero euros", ""],
+	["amount_words", "4'008 €", { "lang": "fr-CA" }, "quatre mille huit euros", ""],
+	[
+		"amount_words",
+		"€- 2000000",
+		{ "lang": "fr-CA", "language": "en" },
+		"minus two million euros",
+		""
+	],
+	[
+		"amount_words",
+		" 8161901 €",
+		{ "lang": "fr-BE", "mark": "dot" },
+		"huit millions cent soixante et un mille neuf cent un euros",
+		""
+	],
+	[
+		"amount_words",
+		"EUR - 1090720",
+		{ "lang": "de", "language": "fr-CH", "contextMark": "dot" },
+		"moins un million nonante mille sept cent vingt euros",
+		""
+	],
+	[
+		"amount_words",
+		"039 580 190 €",
+		{ "lang": "fr-BE", "language": "fr", "contextMark": "dot" },
+		"trente-neuf millions cinq cent quatre-vingt mille cent quatre-vingt-dix euros",
+		""
+	],
+	["amount_words", "€2 00 5992 80 195", { "lang": "fr-CA", "language": "en-GB" }, "", "bad_number"],
+	[
+		"amount_words",
+		"559 031 302 109EUR",
+		{ "lang": "fr", "contextMark": "dot" },
+		"cinq cent cinquante-neuf milliards trente et un millions trois cent deux mille cent neuf euros",
+		""
+	],
+	["amount_words", "+ 0", { "lang": "en" }, "zero euros", ""],
+	[
+		"amount_words",
+		"EUR 20100",
+		{ "lang": "fr", "contextMark": "dot" },
+		"vingt mille cent euros",
+		""
+	],
+	["amount_words", "\t70,999", { "lang": "fr-CA" }, "", "ambiguous_number"],
+	[
+		"amount_words",
+		"010'107",
+		{ "lang": "fr-CA", "language": "fr" },
+		"dix mille cent sept euros",
+		""
+	],
+	[
+		"amount_words",
+		"491,301,060 798’091.7080 €",
+		{ "lang": "en-US", "language": "fr-CH" },
+		"",
+		"bad_number"
+	],
+	[
+		"amount_words",
+		"18.809.100",
+		{ "lang": "fr-CA", "mark": "comma", "contextMark": "dot" },
+		"dix-huit millions huit cent neuf mille cent euros",
+		""
+	],
+	["amount_words", "1090", { "lang": "fr-CA" }, "mille quatre-vingt-dix euros", ""],
+	[
+		"amount_words",
+		"20994419405924 €",
+		{ "lang": "fr-CA", "contextMark": "comma" },
+		"vingt billions neuf cent quatre-vingt-quatorze milliards quatre cent dix-neuf millions quatre cent cinq mille neuf cent vingt-quatre euros",
+		""
+	],
+	[
+		"amount_words",
+		"2000000.50EUR",
+		{ "lang": "fr-CA" },
+		"deux millions d'euros et cinquante centimes",
+		""
+	],
+	[
+		"amount_words",
+		"29919491860EUR",
+		{ "lang": "fr" },
+		"vingt-neuf milliards neuf cent dix-neuf millions quatre cent quatre-vingt-onze mille huit cent soixante euros",
+		""
+	],
+	[
+		"amount_words",
+		"-900 904 100EUR",
+		{ "lang": "fr" },
+		"moins neuf cents millions neuf cent quatre mille cent euros",
+		""
+	],
+	["amount_words", "0099", { "lang": "fr" }, "quatre-vingt-dix-neuf euros", ""],
+	["amount_words", ",€ ", { "lang": "fr", "language": "fr-CH" }, "", "bad_number"],
+	["amount_words", "- 528 33 012.0EUR", { "lang": "fr-BE", "mark": "comma" }, "", "bad_number"],
+	[
+		"amount_words",
+		"8 500 118.06 €",
+		{ "lang": "en", "mark": "comma", "contextMark": "comma" },
+		"",
+		"bad_number"
+	],
+	[
+		"amount_words",
+		"EUR \t901’10’11’09’11’090,01\r",
+		{ "lang": "fr-CA", "language": "en-GB" },
+		"ninety trillion one hundred and ten billion one hundred and ten million nine hundred and eleven thousand and ninety euros and one cent",
+		""
+	],
+	[
+		"amount_words",
+		"70 46 60 00 10 004.8EUR",
+		{ "lang": "fr-BE" },
+		"sept billions quarante-six milliards six cents millions dix mille quatre euros et quatre-vingts centimes",
+		""
+	],
+	[
+		"amount_words",
+		"€14 41 714 107.474",
+		{ "lang": "en-US", "language": "en-GB", "contextMark": "comma" },
+		"",
+		"bad_number"
+	],
+	[
+		"amount_words",
+		"EUR 9968100091028611",
+		{ "lang": "fr", "contextMark": "dot" },
+		"",
+		"number_out_of_range"
+	],
+	[
+		"amount_words",
+		"€821 96 01 79 090",
+		{ "lang": "fr-CH" },
+		"huit cent vingt et un milliards neuf cent soixante millions cent septante-neuf mille nonante euros",
+		""
+	],
+	["amount_words", "00191,EUR", { "lang": "fr-BE", "contextMark": "comma" }, "", "bad_number"],
+	[
+		"amount_words",
+		"\n0991.110EUR",
+		{ "lang": "fr", "language": "fr", "contextMark": "dot" },
+		"neuf cent quatre-vingt-onze euros et onze centimes",
+		""
+	],
+	[
+		"amount_words",
+		"-093’800’190.08EUR",
+		{ "lang": "fr-CH" },
+		"moins nonante-trois millions huit cent mille cent nonante euros et huit centimes",
+		""
+	],
+	["amount_words", ",9EUR", { "lang": "en", "contextMark": "comma" }, "ninety cents", ""],
+	[
+		"amount_words",
+		"901680609300430EUR",
+		{ "lang": "de", "language": "fr" },
+		"neuf cent un billions six cent quatre-vingts milliards six cent neuf millions trois cent mille quatre cent trente euros",
+		""
+	],
+	[
+		"amount_words",
+		"€+ 90597",
+		{ "lang": "fr-BE", "mark": "dot" },
+		"nonante mille cinq cent nonante-sept euros",
+		""
+	],
+	["amount_words", "€079800", { "lang": "fr" }, "soixante-dix-neuf mille huit cents euros", ""],
+	[
+		"amount_words",
+		"EUR 9091409644358965",
+		{ "lang": "fr", "contextMark": "comma" },
+		"",
+		"number_out_of_range"
+	],
+	[
+		"amount_words",
+		"00191EUR",
+		{ "lang": "fr-BE", "language": "fr-CH", "contextMark": "dot" },
+		"cent nonante et un euros",
+		""
+	],
+	[
+		"amount_words",
+		"- 80000000,99 €",
+		{ "lang": "fr", "contextMark": "comma" },
+		"moins quatre-vingts millions d'euros et quatre-vingt-dix-neuf centimes",
+		""
+	],
+	[
+		"amount_words",
+		"€911’09 51 60 00 019",
+		{ "lang": "fr-CH" },
+		"nonante et un billions cent neuf milliards cinq cent seize millions dix-neuf euros",
+		""
+	],
+	["amount_words", "00.1 €", { "lang": "fr-CH", "language": "fr" }, "dix centimes", ""],
+	[
+		"amount_words",
+		"617,800,910,031EUR",
+		{ "lang": "fr-BE" },
+		"six cent dix-sept milliards huit cents millions neuf cent dix mille trente et un euros",
+		""
+	],
+	["amount_words", "0 00 80 01 9 106EUR", { "lang": "fr" }, "", "bad_number"],
+	[
+		"amount_words",
+		"91'001'460.820EUR",
+		{ "lang": "en" },
+		"ninety-one million one thousand four hundred sixty euros and eighty-two cents",
+		""
+	],
+	[
+		"amount_words",
+		"9099149003010043",
+		{ "lang": "en", "language": "en" },
+		"",
+		"number_out_of_range"
+	],
+	[
+		"amount_words",
+		"€01.792.99.949.160",
+		{ "lang": "en-GB", "contextMark": "comma" },
+		"",
+		"bad_number"
+	],
+	["amount_words", "71EUR", { "lang": "de", "language": "fr-CH" }, "septante et un euros", ""],
+	[
+		"amount_words",
+		"- 5'91'40'081EUR",
+		{ "lang": "en-US", "language": "fr-CH" },
+		"moins cinquante-neuf millions cent quarante mille huitante et un euros",
+		""
+	],
+	[
+		"amount_words",
+		"€679009",
+		{ "lang": "fr", "contextMark": "dot" },
+		"six cent soixante-dix-neuf mille neuf euros",
+		""
+	],
+	[
+		"amount_words",
+		"EUR 40.10.00.94.989",
+		{ "lang": "en", "language": "fr-CH" },
+		"quarante milliards cent millions nonante-quatre mille neuf cent huitante-neuf euros",
+		""
+	],
+	[
+		"amount_words",
+		"+ 990 31 798",
+		{ "lang": "fr" },
+		"quatre-vingt-dix-neuf millions trente et un mille sept cent quatre-vingt-dix-huit euros",
+		""
+	],
+	[
+		"amount_words",
+		"-70'091'011'110'017€ ",
+		{ "lang": "fr-CH", "mark": "comma" },
+		"moins septante billions nonante et un milliards onze millions cent dix mille dix-sept euros",
+		""
+	],
+	[
+		"amount_words",
+		"97 096 017 21 130,5000",
+		{ "lang": "fr-CH", "language": "fr" },
+		"",
+		"bad_number"
+	],
+	[
+		"amount_words",
+		"EUR +009790159071790",
+		{ "lang": "fr-CA" },
+		"neuf billions sept cent quatre-vingt-dix milliards cent cinquante-neuf millions soixante et onze mille sept cent quatre-vingt-dix euros",
+		""
+	],
+	[
+		"amount_words",
+		"EUR 0.000.180.041.744",
+		{ "lang": "en", "language": "fr-CA" },
+		"cent quatre-vingts millions quarante et un mille sept cent quarante-quatre euros",
+		""
+	],
+	["amount_words", " 1 766 980 909 00.0", { "lang": "en" }, "", "bad_number"],
+	["amount_words", "86 0 27 101.419", { "lang": "fr-BE" }, "", "bad_number"],
+	["amount_words", "€−803,3319,968", { "lang": "fr" }, "", "bad_number"],
+	["amount_words", " 109.403'100,01\rEUR", { "lang": "en", "language": "fr-CA" }, "", "bad_number"],
+	["amount_words", "189 00 05.39 91 939,95", { "lang": "en" }, "", "bad_number"],
+	["amount_words", "EUR \n+ 101 6099 10 180 ", { "lang": "fr-BE" }, "", "bad_number"],
+	[
+		"number_words",
+		"86.965.109",
+		{ "lang": "en-US", "mark": "comma", "contextMark": "comma" },
+		"eighty-six million nine hundred sixty-five thousand one hundred nine",
+		""
+	],
+	[
+		"number_words",
+		"71000,994",
+		{ "lang": "fr-CA", "language": "fr-CA" },
+		"soixante et onze mille virgule neuf cent quatre-vingt-quatorze",
+		""
+	],
+	["number_words", "−81.995", { "lang": "en-US" }, "", "ambiguous_number"],
+	[
+		"number_words",
+		".923",
+		{ "lang": "fr-BE", "language": "fr-CH" },
+		"zéro virgule neuf cent vingt-trois",
+		""
+	],
+	["number_words", " - 605 0\r", { "lang": "en-US", "mark": "dot" }, "", "bad_number"],
+	["number_words", "8 1", { "lang": "en", "contextMark": "dot" }, "", "bad_number"],
+	["number_words", "2000.14", { "lang": "fr-CH" }, "deux mille virgule quatorze", ""],
+	[
+		"number_words",
+		"60 339 010 909 111",
+		{ "lang": "en-GB", "mark": "dot" },
+		"sixty trillion three hundred and thirty-nine billion ten million nine hundred and nine thousand one hundred and eleven",
+		""
+	],
+	["number_words", ",1++", { "lang": "de" }, "", "unsupported_language"],
+	[
+		"number_words",
+		"80000000.0070",
+		{ "lang": "en-US" },
+		"eighty million point zero zero seven zero",
+		""
+	],
+	["number_words", ",901", { "lang": "fr-BE", "mark": "dot" }, "", "bad_number"],
+	["number_words", " 0’000", { "lang": "en", "mark": "comma" }, "zero", ""],
+	[
+		"number_words",
+		"101.1234",
+		{ "lang": "fr", "contextMark": "dot" },
+		"cent un virgule un deux trois quatre",
+		""
+	],
+	[
+		"number_words",
+		"+-109’051’110’112’200",
+		{ "lang": "en-US", "language": "en-GB", "contextMark": "comma" },
+		"",
+		"bad_number"
+	],
+	[
+		"number_words",
+		"+0,475",
+		{ "lang": "en", "contextMark": "comma" },
+		"zero point four seven five",
+		""
+	],
+	[
+		"number_words",
+		"-306660",
+		{ "lang": "en-US", "language": "fr" },
+		"moins trois cent six mille six cent soixante",
+		""
+	],
+	[
+		"number_words",
+		"85 888 136 009 920",
+		{ "lang": "fr", "language": "de" },
+		"",
+		"unsupported_language"
+	],
+	["number_words", "101.005", { "lang": "en-GB" }, "", "ambiguous_number"],
+	[
+		"number_words",
+		"0,05,10,07,400",
+		{ "lang": "fr-CH", "language": "fr" },
+		"cinquante et un millions sept mille quatre cents",
+		""
+	],
+	[
+		"number_words",
+		"980,231,000",
+		{ "lang": "en", "language": "en-GB", "mark": "dot" },
+		"nine hundred and eighty million two hundred and thirty-one thousand",
+		""
+	],
+	[
+		"number_words",
+		"1,992",
+		{ "lang": "fr-BE", "mark": "dot", "contextMark": "dot" },
+		"mille neuf cent nonante-deux",
+		""
+	],
+	["number_words", "1−+", { "lang": "fr" }, "", "bad_number"],
+	[
+		"number_words",
+		"−50’411’593,30",
+		{ "lang": "fr" },
+		"moins cinquante millions quatre cent onze mille cinq cent quatre-vingt-treize virgule trente",
+		""
+	],
+	[
+		"number_words",
+		"0924801",
+		{ "lang": "en" },
+		"nine hundred twenty-four thousand eight hundred one",
+		""
+	],
+	[
+		"number_words",
+		"−9394",
+		{ "lang": "fr-CH", "language": "en-US", "mark": "dot" },
+		"minus nine thousand three hundred ninety-four",
+		""
+	],
+	[
+		"number_words",
+		"-990 020",
+		{ "lang": "fr" },
+		"moins neuf cent quatre-vingt-dix mille vingt",
+		""
+	],
+	["number_words", "97.", { "lang": "fr", "contextMark": "dot" }, "", "bad_number"],
+	[
+		"number_words",
+		"19994022906",
+		{ "lang": "en" },
+		"nineteen billion nine hundred ninety-four million twenty-two thousand nine hundred six",
+		""
+	],
+	[
+		"number_words",
+		"− 51136",
+		{ "lang": "en", "language": "fr-CA", "mark": "comma" },
+		"moins cinquante et un mille cent trente-six",
+		""
+	],
+	["number_words", "\n1080 ", { "lang": "de" }, "", "unsupported_language"],
+	["number_words", "\t95", { "lang": "fr-BE", "language": "fr" }, "quatre-vingt-quinze", ""],
+	[
+		"number_words",
+		"-06 109 160",
+		{ "lang": "en-US" },
+		"minus six million one hundred nine thousand one hundred sixty",
+		""
+	],
+	["number_words", "81", { "lang": "fr-BE", "language": "fr" }, "quatre-vingt-un", ""],
+	[
+		"number_words",
+		"\n00,179.706 ",
+		{ "lang": "fr", "contextMark": "dot" },
+		"cent soixante-dix-neuf virgule sept cent six",
+		""
+	],
+	["number_words", " −32'09\r", { "lang": "fr-CH" }, "", "bad_number"],
+	[
+		"number_words",
+		" 0 05 22 00 947\r",
+		{ "lang": "fr-CA" },
+		"cinquante-deux millions deux cent mille neuf cent quarante-sept",
+		""
+	],
+	[
+		"number_words",
+		"3900065",
+		{ "lang": "en" },
+		"three million nine hundred thousand sixty-five",
+		""
+	],
+	["number_words", "- 01’745’919’7’110,009", { "lang": "fr-BE" }, "", "bad_number"],
+	[
+		"number_words",
+		" 03 066 209 765 090",
+		{ "lang": "en-GB", "mark": "dot" },
+		"three trillion sixty-six billion two hundred and nine million seven hundred and sixty-five thousand and ninety",
+		""
+	],
+	["number_words", "-,", { "lang": "en-US", "language": "en-US" }, "", "bad_number"],
+	["number_words", "²−345", { "lang": "fr" }, "", "bad_number"],
+	["number_words", "-1000000000", { "lang": "fr" }, "moins un milliard", ""],
+	[
+		"number_words",
+		"09.749.598.219,98",
+		{ "lang": "fr-CH" },
+		"neuf milliards sept cent quarante-neuf millions cinq cent nonante-huit mille deux cent dix-neuf virgule nonante-huit",
+		""
+	],
+	[
+		"number_words",
+		"30,811,980’910,296",
+		{ "lang": "fr", "language": "en", "mark": "dot" },
+		"",
+		"bad_number"
+	],
+	[
+		"number_words",
+		" 104 04 50 80 95 509\r",
+		{ "lang": "fr", "language": "fr-BE", "contextMark": "comma" },
+		"dix billions quatre cent quatre milliards cinq cent huit millions nonante-cinq mille cinq cent neuf",
+		""
+	],
+	[
+		"number_words",
+		"- 931’90’05’51’065",
+		{ "lang": "fr" },
+		"moins neuf cent trente et un milliards neuf cents millions cinq cent cinquante et un mille soixante-cinq",
+		""
+	],
+	["number_words", "55.301,099,012,000", { "lang": "fr" }, "", "bad_number"],
+	[
+		"number_words",
+		"-0 90 059",
+		{ "lang": "fr", "mark": "dot" },
+		"moins quatre-vingt-dix mille cinquante-neuf",
+		""
+	],
+	[
+		"number_words",
+		"\n−60950\r",
+		{ "lang": "en", "language": "fr", "mark": "comma", "contextMark": "dot" },
+		"moins soixante mille neuf cent cinquante",
+		""
+	],
+	["number_words", "\t90", { "lang": "fr-CA", "contextMark": "dot" }, "quatre-vingt-dix", ""],
+	["number_words", "\n04\r", { "lang": "fr", "mark": "dot" }, "quatre", ""],
+	["number_words", "61.12345678901", { "lang": "en" }, "", "number_out_of_range"],
+	[
+		"number_words",
+		"0 009’230",
+		{ "lang": "fr", "contextMark": "comma" },
+		"neuf mille deux cent trente",
+		""
+	],
+	[
+		"number_words",
+		"71000.21",
+		{ "lang": "fr-CA", "language": "fr", "contextMark": "dot" },
+		"soixante et onze mille virgule vingt et un",
+		""
+	],
+	[
+		"number_words",
+		"\t0'14'08'15'007\r",
+		{ "lang": "fr-BE" },
+		"cent quarante millions huit cent quinze mille sept",
+		""
+	],
+	[
+		"number_words",
+		"+6 944 090 3915 001",
+		{ "lang": "fr-BE", "language": "fr-CH" },
+		"",
+		"bad_number"
+	],
+	["number_words", "\n009 16 59 19 08 216,29", { "lang": "en", "mark": "dot" }, "", "bad_number"],
+	["number_words", "702’0170’918,0", { "lang": "fr-BE", "contextMark": "dot" }, "", "bad_number"],
+	[
+		"number_words",
+		"900 000 809 935 997.5",
+		{ "lang": "de", "language": "fr-CA" },
+		"neuf cents billions huit cent neuf millions neuf cent trente-cinq mille neuf cent quatre-vingt-dix-sept virgule cinq",
+		""
+	],
+	[
+		"number_words",
+		"90990",
+		{ "lang": "fr-CH", "mark": "dot" },
+		"nonante mille neuf cent nonante",
+		""
+	],
+	[
+		"number_words",
+		"215 70 539 116 633",
+		{ "lang": "en-GB", "language": "en", "mark": "dot" },
+		"",
+		"bad_number"
+	],
+	[
+		"number_words",
+		" − 1000000000000000 ",
+		{ "lang": "en-GB", "language": "fr", "contextMark": "dot" },
+		"",
+		"number_out_of_range"
+	],
+	[
+		"number_words",
+		"+ 17099",
+		{ "lang": "fr", "language": "fr" },
+		"dix-sept mille quatre-vingt-dix-neuf",
+		""
+	],
+	[
+		"number_words",
+		"+131 800 907 797",
+		{ "lang": "de", "language": "fr", "mark": "comma" },
+		"cent trente et un milliards huit cents millions neuf cent sept mille sept cent quatre-vingt-dix-sept",
+		""
+	],
+	["number_words", "−9,300", { "lang": "en" }, "", "ambiguous_number"],
+	["number_words", "99 100", { "lang": "fr" }, "quatre-vingt-dix-neuf mille cent", ""],
+	[
+		"number_words",
+		"60'612'089'810'990,4",
+		{ "lang": "fr", "language": "fr" },
+		"soixante billions six cent douze milliards quatre-vingt-neuf millions huit cent dix mille neuf cent quatre-vingt-dix virgule quatre",
+		""
+	],
+	["number_words", "1000000000000000", { "lang": "en-US" }, "", "number_out_of_range"],
+	["number_words", "10 0.0", { "lang": "en", "language": "fr-CA" }, "", "bad_number"],
+	["number_words", "49009", { "lang": "en-GB" }, "forty-nine thousand and nine", ""],
+	["number_words", "20", { "lang": "fr", "mark": "dot" }, "vingt", ""],
+	[
+		"number_words",
+		"\n100,100\r",
+		{ "lang": "en-GB", "contextMark": "dot" },
+		"one hundred thousand one hundred",
+		""
+	],
+	["number_words", "310 9093,0", { "lang": "en-GB" }, "", "bad_number"],
+	[
+		"number_words",
+		"-200000.14",
+		{ "lang": "en", "language": "fr-CA" },
+		"moins deux cent mille virgule quatorze",
+		""
+	],
+	[
+		"number_words",
+		" + 30010\r",
+		{ "lang": "de", "language": "en-GB", "mark": "dot" },
+		"thirty thousand and ten",
+		""
+	],
+	[
+		"number_words",
+		"\n79,136 ",
+		{ "lang": "en-GB", "language": "fr", "contextMark": "dot" },
+		"soixante-dix-neuf mille cent trente-six",
+		""
+	],
+	[
+		"number_words",
+		"90010920100",
+		{ "lang": "en", "contextMark": "dot" },
+		"ninety billion ten million nine hundred twenty thousand one hundred",
+		""
+	],
+	[
+		"number_words",
+		"71100",
+		{ "lang": "fr", "contextMark": "dot" },
+		"soixante et onze mille cent",
+		""
+	],
+	[
+		"number_words",
+		" 27 232 140 ",
+		{ "lang": "fr-BE", "language": "fr-BE" },
+		"vingt-sept millions deux cent trente-deux mille cent quarante",
+		""
+	],
+	[
+		"number_words",
+		"141 96’07 29 16 004",
+		{ "lang": "fr", "language": "fr-CH", "contextMark": "dot" },
+		"quatorze billions cent nonante-six milliards septante-deux millions neuf cent seize mille quatre",
+		""
+	],
+	[
+		"number_words",
+		"9 862 800.921",
+		{ "lang": "fr-BE", "language": "fr-CH", "mark": "dot" },
+		"neuf millions huit cent soixante-deux mille huit cents virgule neuf cent vingt et un",
+		""
+	],
+	[
+		"number_words",
+		"71,100",
+		{ "lang": "fr-BE", "contextMark": "comma" },
+		"septante et un virgule cent",
+		""
+	],
+	[
+		"number_words",
+		"0 949 390,00",
+		{ "lang": "fr-CA", "contextMark": "comma" },
+		"neuf cent quarante-neuf mille trois cent quatre-vingt-dix virgule zéro zéro",
+		""
+	],
+	[
+		"number_words",
+		"80000.1234",
+		{ "lang": "fr-CA" },
+		"quatre-vingt mille virgule un deux trois quatre",
+		""
+	],
+	[
+		"number_words",
+		"\t- 93.190.215.000.110,11\r",
+		{ "lang": "fr", "mark": "comma", "contextMark": "comma" },
+		"moins quatre-vingt-treize billions cent quatre-vingt-dix milliards deux cent quinze millions cent dix virgule onze",
+		""
+	],
+	["number_words", "71.10", { "lang": "fr-BE" }, "septante et un virgule dix", ""],
+	[
+		"number_words",
+		"2060021720",
+		{ "lang": "fr-CA", "mark": "dot", "contextMark": "dot" },
+		"deux milliards soixante millions vingt et un mille sept cent vingt",
+		""
+	],
+	[
+		"number_words",
+		"93 095 056 000 600",
+		{ "lang": "fr", "mark": "comma" },
+		"quatre-vingt-treize billions quatre-vingt-quinze milliards cinquante-six millions six cents",
+		""
+	],
+	["number_words", "90 107", { "lang": "fr-BE" }, "nonante mille cent sept", ""],
+	[
+		"number_words",
+		"\n310’61’493",
+		{ "lang": "fr-CH" },
+		"trente et un millions soixante et un mille quatre cent nonante-trois",
+		""
+	],
+	[
+		"number_words",
+		"−071850092501",
+		{ "lang": "fr", "contextMark": "dot" },
+		"moins soixante et onze milliards huit cent cinquante millions quatre-vingt-douze mille cinq cent un",
+		""
+	],
+	[
+		"number_words",
+		"\n100005.994\r",
+		{ "lang": "fr-CH" },
+		"cent mille cinq virgule neuf cent nonante-quatre",
+		""
+	],
+	[
+		"number_words",
+		"+015’961’040,090’800,01",
+		{ "lang": "fr-BE", "contextMark": "comma" },
+		"",
+		"bad_number"
+	],
+	[
+		"number_words",
+		"\n680,9059,530,100,018.009",
+		{ "lang": "fr-CA", "language": "fr-CA" },
+		"",
+		"bad_number"
+	],
+	["number_words", "104 600 419.030 111,50", { "lang": "fr" }, "", "bad_number"],
+	[
+		"number_words",
+		"2000000000000,00",
+		{ "lang": "fr-BE", "language": "fr-BE" },
+		"deux billions virgule zéro zéro",
+		""
+	],
+	[
+		"number_words",
+		"− 1,14,091.001",
+		{ "lang": "fr" },
+		"moins cent quatorze mille quatre-vingt-onze virgule zéro zéro un",
+		""
+	],
+	[
+		"number_words",
+		"\t606,009 049 205 908.0950 ",
+		{ "lang": "fr-BE", "language": "fr", "contextMark": "dot" },
+		"",
+		"bad_number"
+	],
+	[
+		"number_words",
+		"\t77119",
+		{ "lang": "en-US", "language": "fr" },
+		"soixante-dix-sept mille cent dix-neuf",
+		""
+	],
+	["number_words", " 9 9729 251 159 761", { "lang": "fr-BE" }, "", "bad_number"],
+	[
+		"number_words",
+		"009’0100’594’110.9071",
+		{ "lang": "fr-CH", "language": "fr-CH", "contextMark": "dot" },
+		"",
+		"bad_number"
+	]
+]
