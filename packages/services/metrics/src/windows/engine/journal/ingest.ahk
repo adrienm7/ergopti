@@ -8,6 +8,7 @@
 ; ==============================================================================
 
 #Include ../constants.ahk
+#Include maintenance.ahk
 
 ; Reject malformed allocation/checkpoint fields before publishing any of them.
 ; Startup then recovers historical identities without trusting a partial state.
@@ -413,6 +414,8 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 	        Keystats.data_sql_receipt := old_receipt
 	        return Map("ok", false, "eof", false, "reason", "state_failed")
 	    }
+
+	    KL_FinishStoredPurge(entries)
 
 	    ; This process deliberately does NOT walk the entries it just committed.
 	    ; KLW.batch has exactly one consumer, KLW_BuildBatchSql, and it is reachable

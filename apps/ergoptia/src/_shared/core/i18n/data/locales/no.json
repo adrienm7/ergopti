@@ -5532,6 +5532,7 @@
 	"ui_typing.maintenance_purge_done": "Målinger tømt på hver enhet.",
 	"ui_typing.maintenance_purge_failed": "Tømmingen mislyktes: målingene er uendret.",
 	"ui_typing.maintenance_purge_held": "Målinger tømt på hver enhet. En midlertidig kopi er fortsatt i bruk: den fjernes så snart den er ledig.",
+	"ui_typing.maintenance_purge_recorded": "Tømmingen er registrert, men ikke utført ennå: den utføres så snart som mulig, senest ved neste start.",
 	"ui_typing.maintenance_timeout": "Målingsskriveren har ikke svart ennå.",
 	"ui_typing.btn_restore_zoom": "Tilbakestill zoom",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: legger hotstring-tegn til statistikk. Deaktivert: kun manuelle tastetrykk.",

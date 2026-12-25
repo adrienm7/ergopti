@@ -316,11 +316,20 @@ check(
 		// Deleted with a copy still in use: said, and the page redraws all the same.
 		vm.runInContext("ask_metrics_maintenance('purge')", context);
 		id = vm.runInContext('confirm_metrics_maintenance()', context);
-		vm.runInContext(`complete_metrics_maintenance(${id}, true, '', true)`, context);
+		vm.runInContext(`complete_metrics_maintenance(${id}, true, '', 'held')`, context);
 		assert.equal(context.resets, 1);
 		assert.equal(
 			element('metrics_maintenance_text').textContent,
 			'ui_typing.maintenance_purge_held'
+		);
+		// Recorded only: not a failure, and nothing to redraw yet.
+		vm.runInContext("ask_metrics_maintenance('purge')", context);
+		id = vm.runInContext('confirm_metrics_maintenance()', context);
+		vm.runInContext(`complete_metrics_maintenance(${id}, false, '', 'recorded')`, context);
+		assert.equal(context.resets, 1);
+		assert.equal(
+			element('metrics_maintenance_text').textContent,
+			'ui_typing.maintenance_purge_recorded'
 		);
 		vm.runInContext("ask_metrics_maintenance('export')", context);
 		id = vm.runInContext('confirm_metrics_maintenance()', context);

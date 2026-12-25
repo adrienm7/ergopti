@@ -209,7 +209,7 @@ _DPM_Maintenance(Home) {
 			AssertEqual("//", _DPM_Left(Home), "not within the page's own call")
 		} finally Critical(Previous)
 		Dashboard_LetTimersRun()
-		AssertEqual('/{"type":"metrics_maintenance","maintenance_id":5,"ok":false,"held":false,"path":""}/', _DPM_Left(Home))
+		AssertEqual('/{"type":"metrics_maintenance","maintenance_id":5,"ok":false,"state":"","path":""}/', _DPM_Left(Home))
 	}
 	AssertEqual("00 0", KLWV_RunMaintenance("apps", 2, "export", 5, Home.Root) . KLWV_RunMaintenance("typing", 1, "export", 5, Home.Root) . " " . Home.Posts.Length)
 	Home.Post := Error("gone"), Dashboard_Logged(Home)

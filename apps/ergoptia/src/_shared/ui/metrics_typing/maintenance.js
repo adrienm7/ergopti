@@ -18,8 +18,7 @@
  *    Windows, the WebKit document bridge on Linux, the polled _lua_request
  *    mailbox on macOS.
  * 3. A Purge removes the metrics on every device (maintainer decision
- *    2026-11-06); after it commits, the page asks for a cache reset so it
- *    redraws from the purged store.
+ *    2026-11-06); once done, the page resets its cache and redraws.
  * ==============================================================================
  */
 
@@ -33,7 +32,6 @@
 // flush carrying its tombstone. Past this, the page stops waiting and says so.
 const METRICS_MAINTENANCE_WATCHDOG_MS = 120_000;
 
-const METRICS_MAINTENANCE_KINDS = Object.freeze(['export', 'purge']);
 // Each kind's texts, spelled in full so the translation audit sees every key.
 const METRICS_MAINTENANCE_TEXT = {
 	export: {
@@ -45,6 +43,7 @@ const METRICS_MAINTENANCE_TEXT = {
 		confirm: 'ui_typing.maintenance_confirm_purge',
 		done: 'ui_typing.maintenance_purge_done',
 		held: 'ui_typing.maintenance_purge_held',
+		recorded: 'ui_typing.maintenance_purge_recorded',
 		failed: 'ui_typing.maintenance_purge_failed'
 	}
 };
@@ -89,6 +88,17 @@ function set_metrics_maintenance_busy(busy) {
 }
 
 /**
+ * Gives both buttons back and says how the request ended.
+ * @param {string} text - Localized message.
+ */
+function end_metrics_maintenance(text) {
+	metrics_maintenance_state.active_id = 0;
+	metrics_maintenance_state.active_kind = null;
+	set_metrics_maintenance_busy(false);
+	show_metrics_maintenance(text, false);
+}
+
+/**
  * Hands one request to the host through this window's transport.
  * @param {string} kind - "export" or "purge".
  * @param {number} id - Monotonic owner id.
@@ -121,8 +131,7 @@ function post_metrics_maintenance(kind, id) {
  * @returns {boolean} Whether the confirmation is now shown.
  */
 function ask_metrics_maintenance(kind) {
-	if (!METRICS_MAINTENANCE_KINDS.includes(kind) || metrics_maintenance_state.active_id)
-		return false;
+	if (!METRICS_MAINTENANCE_TEXT[kind] || metrics_maintenance_state.active_id) return false;
 	metrics_maintenance_state.pending_kind = kind;
 	show_metrics_maintenance(_t(METRICS_MAINTENANCE_TEXT[kind].confirm), true);
 	return true;
@@ -150,10 +159,7 @@ function confirm_metrics_maintenance() {
 	show_metrics_maintenance(_t('ui_typing.maintenance_pending'), false);
 	metrics_maintenance_state.watchdog = setTimeout(() => {
 		if (metrics_maintenance_state.active_id !== id) return;
-		metrics_maintenance_state.active_id = 0;
-		metrics_maintenance_state.active_kind = null;
-		set_metrics_maintenance_busy(false);
-		show_metrics_maintenance(_t('ui_typing.maintenance_timeout'), false);
+		end_metrics_maintenance(_t('ui_typing.maintenance_timeout'));
 	}, METRICS_MAINTENANCE_WATCHDOG_MS);
 	post_metrics_maintenance(kind, id);
 	return id;
@@ -164,23 +170,20 @@ function confirm_metrics_maintenance() {
  * @param {number} id - Owner id the page sent.
  * @param {boolean} ok - Whether the writer committed the operation.
  * @param {string|null} path - The Export copy, when one was written.
- * @param {boolean} [held] - Whether a purge that is done leaves a copy in use for now.
+ * @param {string} [state] - "held" for a purge that is done while a copy is still in
+ *   use, "recorded" for one that applies later, else "".
  * @returns {boolean} Whether this answer completed the active request.
  */
-function complete_metrics_maintenance(id, ok, path, held = false) {
+function complete_metrics_maintenance(id, ok, path, state = '') {
 	if (!Number.isSafeInteger(id) || id <= 0 || id !== metrics_maintenance_state.active_id)
 		return false;
 	if (typeof ok !== 'boolean') return false;
 	const kind = metrics_maintenance_state.active_kind;
 	clearTimeout(metrics_maintenance_state.watchdog);
-	metrics_maintenance_state.watchdog = null;
-	metrics_maintenance_state.active_id = 0;
-	metrics_maintenance_state.active_kind = null;
-	set_metrics_maintenance_busy(false);
 	const texts = METRICS_MAINTENANCE_TEXT[kind];
-	const outcome = ok ? (held && texts.held ? 'held' : 'done') : 'failed';
-	const text = _t(texts[outcome]).replace('{path}', String(path ?? ''));
-	show_metrics_maintenance(text, false);
-	if (ok && kind === 'purge' && typeof request_cache_reset === 'function') request_cache_reset();
+	const special = ['held', 'recorded'].includes(state) && texts[state];
+	const outcome = special ? state : ok ? 'done' : 'failed';
+	end_metrics_maintenance(_t(texts[outcome]).replace('{path}', String(path ?? '')));
+	if (ok && kind === 'purge') request_cache_reset();
 	return true;
 }

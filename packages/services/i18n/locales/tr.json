@@ -5532,6 +5532,7 @@
 	"ui_typing.maintenance_purge_done": "Ölçümler her cihazda temizlendi.",
 	"ui_typing.maintenance_purge_failed": "Temizleme başarısız: ölçümler değişmedi.",
 	"ui_typing.maintenance_purge_held": "Ölçümler her cihazda temizlendi. Geçici bir kopya hâlâ kullanımda: serbest kalır kalmaz silinecek.",
+	"ui_typing.maintenance_purge_recorded": "Temizleme kaydedildi ancak henüz uygulanmadı: en kısa sürede, en geç bir sonraki başlatmada uygulanacak.",
 	"ui_typing.maintenance_timeout": "Ölçüm yazıcısı henüz yanıt vermedi.",
 	"ui_typing.btn_restore_zoom": "Yakınlaştırmayı sıfırla",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: hotstring karakterlerini istatistiklere ekler. Devre dışı: yalnızca manuel tuş vuruşları.",

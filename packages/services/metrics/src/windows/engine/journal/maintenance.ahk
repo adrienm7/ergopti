@@ -126,13 +126,33 @@ _KL_ForgetPurgedCopies(MetricsDir) {
 	return false
 }
 
+; Finishes a purge whose row was stored later than its request, by a later pass or by the
+; next start: the copies saved in between hold what it deleted.
+; @param Entries {Array} The journal entries that were just stored.
+; @returns {Boolean} True when a purge was among them.
+KL_FinishStoredPurge(Entries) {
+	; The request that is running removes its own copies
+	if KLMaintenance.active
+		return false
+	for Entry in Entries {
+		if Entry.Get("type", "") != "system_event" || Entry.Get("action", "") != KLMaintenance.TOMBSTONE_ACTION
+			continue
+		KLMaintenance.purge_generation += 1
+		_KL_ForgetPurgedCopies(Keystats.metrics_dir)
+		LoggerInfo("Keystats", "A metrics purge that waited in the journal is applied.")
+		return true
+	}
+	return false
+}
+
 ; Runs one dashboard Export or Purge through the single owning writer.
 ; @param Kind {String} "export" or "purge".
 ; @param MetricsDir {String} The metrics folder the reader replays.
-; @returns {Map} ok {Boolean}, path {String} (the Export copy, else "") and held {Boolean}:
-;   true for a purge that is done while a saved copy is still in use somewhere.
+; @returns {Map} ok {Boolean}, path {String} (the Export copy, else "") and state {String}:
+;   "held" for a purge that is done while a saved copy is still in use, "recorded" for one
+;   whose row waits in the journal and applies when it is stored, else "".
 KL_RunMetricsMaintenance(Kind, MetricsDir) {
-	Refused := Map("ok", false, "path", "", "held", false)
+	Refused := Map("ok", false, "path", "", "state", "")
 	if (Kind != "export" && Kind != "purge") || KLMaintenance.active
 		return Refused
 	KLMaintenance.active := true
@@ -153,13 +173,13 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 		db := KLR_BuildDatabase(MetricsDir)
 		if !db
 			throw Error("the reader image could not be built")
-		Path := "", Held := false
+		Path := "", State := ""
 		if (Kind = "purge") {
 			Rows := SQLite_Query(db, "SELECT count(*) AS n FROM events_system WHERE action="
 				. SQLite_Q(KLMaintenance.TOMBSTONE_ACTION) . " AND ts=" . SQLite_Q(Tombstone["utc"]) . ";")
 			if (Rows.Length != 1 || Rows[1]["n"] < 1)
 				throw Error("the tombstone is not in the replayed ledger")
-			Held := !_KL_ForgetPurgedCopies(MetricsDir)
+			State := _KL_ForgetPurgedCopies(MetricsDir) ? "" : "held"
 		} else {
 			; The known folder follows a relocated Downloads (another drive, OneDrive).
 			Folder := RTrim(GetKnownFolderDownloads(, true), "\/")
@@ -170,12 +190,13 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 				throw Error("VACUUM INTO refused the copy")
 		}
 		LoggerSuccess("Keystats", "Metrics {1} done.", Kind)
-		return Map("ok", true, "path", Path, "held", Held)
+		return Map("ok", true, "path", Path, "state", State)
 	} catch as err {
-		if Tombstone
-			LoggerError("Keystats", "Metrics purge not finished: {1}. Its row is in the journal and applies once it is read.", err.Message)
-		else
-			LoggerError("Keystats", "Metrics {1} refused; the store is unchanged: {2}.", Kind, err.Message)
+		if Tombstone {
+			LoggerError("Keystats", "Metrics purge not finished: {1}. Its row is in the journal and applies once it is stored.", err.Message)
+			return Map("ok", false, "path", "", "state", "recorded")
+		}
+		LoggerError("Keystats", "Metrics {1} refused; the store is unchanged: {2}.", Kind, err.Message)
 		return Refused
 	} finally {
 		; The resident process keeps no image it did not already own.

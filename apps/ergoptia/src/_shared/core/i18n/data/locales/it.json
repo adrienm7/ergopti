@@ -5532,6 +5532,7 @@
 	"ui_typing.maintenance_purge_done": "Metriche eliminate su ogni dispositivo.",
 	"ui_typing.maintenance_purge_failed": "Eliminazione non riuscita: le metriche sono invariate.",
 	"ui_typing.maintenance_purge_held": "Metriche eliminate su ogni dispositivo. Una copia temporanea è ancora in uso: verrà rimossa appena sarà libera.",
+	"ui_typing.maintenance_purge_recorded": "L’eliminazione è registrata ma non ancora applicata: avverrà appena possibile, al più tardi al prossimo avvio.",
 	"ui_typing.maintenance_timeout": "Il gestore delle metriche non ha ancora risposto.",
 	"ui_typing.btn_restore_zoom": "Reimposta zoom",
 	"ui_typing.btn_toggle_hs_title": "Hotstring: aggiunge i caratteri delle hotstring alle statistiche. Disattivato: solo pressioni manuali.",

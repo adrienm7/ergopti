@@ -5532,6 +5532,7 @@
 	"ui_typing.maintenance_purge_done": "המדדים נמחקו בכל מכשיר.",
 	"ui_typing.maintenance_purge_failed": "המחיקה נכשלה: המדדים לא השתנו.",
 	"ui_typing.maintenance_purge_held": "המדדים נמחקו בכל מכשיר. עותק זמני עדיין בשימוש: הוא יוסר ברגע שיתפנה.",
+	"ui_typing.maintenance_purge_recorded": "המחיקה נרשמה אך טרם בוצעה: היא תבוצע בהקדם האפשרי, לכל המאוחר בהפעלה הבאה.",
 	"ui_typing.maintenance_timeout": "כותב המדדים עדיין לא ענה.",
 	"ui_typing.btn_restore_zoom": "אפס זום",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: מוסיף תווי hotstring לסטטיסטיקה. מושבת: רק הקשות ידניות.",

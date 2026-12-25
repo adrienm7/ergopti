@@ -75,7 +75,10 @@ _KEP_PurgeLeavesNoCopy(Home) {
 	Snapshot := KLPF_PrefetchPath("typing", Home.Root), Apps := KLPF_PrefetchPath("apps", Home.Root)
 	Dead := A_Temp . "\ergopti_studio_ngrams.stage.4294967295.00000000-0000-0000-0000-0000000000AB.1.json"
 	Other := KLPF_PrefetchPath("typing", Home.Root . "other")
-	Copies := [Snapshot, Apps, Snapshot . ".partial", Apps . ".partial", KLPF_RebuildProgressPath(Home.Root), Dead]
+	Copies := [Snapshot, Apps, Snapshot . ".partial", Apps . ".partial", KLPF_RebuildProgressPath(Home.Root), Dead,
+		KLR_StudioSnapshotPath(Home.Root), KLR_CachePath(Home.Root)]
+	for Path in [KLR_StudioSnapshotPath(Home.Root), KLR_CachePath(Home.Root)]
+		DirCreate(RegExReplace(Path, "\\[^\\]+$"))
 	Left := ""
 	try {
 		for Path in Copies
@@ -84,7 +87,7 @@ _KEP_PurgeLeavesNoCopy(Home) {
 		AssertTrue(KL_RunMetricsMaintenance("purge", Home.Root)["ok"])
 		for Path in Copies
 			Left .= FSExists(Path)
-		AssertEqual("000000", Left, "no copy of what was typed is left")
+		AssertEqual("00000000", Left, "no copy of what was typed is left")
 		AssertEqual(1, FSExists(Other), "another history keeps its own")
 	} finally {
 		for Path in Copies
@@ -102,7 +105,7 @@ _KEP_PurgeHeldCopy(Home) {
 	Guard := FSOpenExclusiveGuard(Path)
 	try {
 		Result := KL_RunMetricsMaintenance("purge", Home.Root)
-		AssertEqual("1 1", Result["ok"] . " " . Result["held"], "done, with a copy still in use")
+		AssertEqual("1 held", Result["ok"] . " " . Result["state"], "done, with a copy still in use")
 		AssertTrue(_KLPF_CLEANUP_DEBTS.Has(Path), "it is tried again later")
 	} finally FSCloseExclusiveGuard(Guard)
 	KLPF_RetryPrivateStageCleanup()
@@ -110,6 +113,31 @@ _KEP_PurgeHeldCopy(Home) {
 }
 Test("Export and purge: a copy someone holds is removed later (purge-held-copy)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_PurgeHeldCopy)))
+
+; A purge the writer cannot store yet is not a failure: the next pass that stores its
+; row applies it, and removes what was saved in between.
+_KEP_AppliedLater(Home) {
+	Keystats._pending_entries := [_KEP_Typed(10, "2026-01-01 10:00:00.000")]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	Ledger := Keystats.data_sql_path, Snapshot := KLPF_PrefetchPath("typing", Home.Root), Dir := Keystats.metrics_dir
+	Keystats.metrics_dir := Home.Root, Keystats.data_sql_path := Home.Root . "\missing\data.sql"
+	try {
+		Result := KL_RunMetricsMaintenance("purge", Home.Root)
+		AssertEqual("0 recorded", Result["ok"] . " " . Result["state"])
+		FileAppend("typed words", Snapshot)
+		Keystats.data_sql_path := Ledger
+		AssertTrue(KL_IngestOnce(true)["ok"])
+		AssertEqual(0, FSExists(Snapshot), "no copy is left")
+		KLR_ResetCache()
+		AssertEqual(0, _KEP_Count(Home), "what was typed before it is gone")
+		AssertEqual(1, JournalHome_Logged(Home, "A metrics purge that waited in the journal is applied."))
+	} finally {
+		Keystats.metrics_dir := Dir, Keystats.data_sql_path := Ledger
+		FSDelete(Snapshot)
+	}
+}
+Test("Export and purge: a purge that could not be stored applies later (purge-applied-later)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_AppliedLater)))
 
 _KEP_Refusals(Home) {
 	global _Stub_AppendLogAccept, _Stub_AppendLogHook
@@ -181,4 +209,4 @@ Test("Export and purge: an export is a copy that opens (export-and-purge)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Export)))
 
 Test("Export and purge: each step, and what is said when one refuses (export-and-purge)",
-	ChildCases_Run.Bind("journal\maintenance_steps_body.ahk", 9))
+	ChildCases_Run.Bind("journal\maintenance_steps_body.ahk", 10))

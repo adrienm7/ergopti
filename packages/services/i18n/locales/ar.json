@@ -5532,6 +5532,7 @@
 	"ui_typing.maintenance_purge_done": "تم مسح المقاييس على كل جهاز.",
 	"ui_typing.maintenance_purge_failed": "فشل المسح: لم تتغير المقاييس.",
 	"ui_typing.maintenance_purge_held": "تم مسح المقاييس على كل جهاز. لا تزال نسخة مؤقتة قيد الاستخدام: ستُحذف فور تحررها.",
+	"ui_typing.maintenance_purge_recorded": "تم تسجيل المسح لكنه لم يُنفَّذ بعد: سيُنفَّذ في أقرب وقت ممكن، وعلى أبعد تقدير عند التشغيل التالي.",
 	"ui_typing.maintenance_timeout": "لم يستجب كاتب المقاييس بعد.",
 	"ui_typing.btn_restore_zoom": "إعادة تعيين التكبير",
 	"ui_typing.btn_toggle_hs_title": "السلاسل النصية: تضيف أحرف السلاسل النصية إلى الإحصائيات. معطلة: ضغطات المفاتيح اليدوية فقط.",
