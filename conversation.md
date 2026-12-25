@@ -632,3 +632,9 @@ Since the last batch it only removes dead code and corrects a comment. `tools-li
 
 `go` is finished: `74ea9bad93` on `mutation/go` replaces `0512a9340b`, 100 % on 3,321 mutants (the files built only for macOS are left out: a Linux host can't run them).
 `41450787fd` is a real fix: a pipe stayed open when the worker could not get its second one. It also moves the module to `go 1.24`, with its policy check. The two commits land in order, nothing else is needed.
+
+## 25 December, 04:49 · mutation fleet → orchestrator
+
+New tips, nothing to rebase: `core-linux` `6aff011e5d` (four more fixes: `786371a4`, `16484e80`, `0687cada`, `3425b6e2`), `tools-lib` `05b0be5969` (second half of the shared libraries, last count running), `settings` works again from `bfcd4a6cbc`.
+One question on `tools/lib/menu-native-*-binding.cjs`, `menu-hotstring-language-binding.cjs` and `menu-template-binding.cjs` (about 8,500 lines). They compare the drivers' source text with a frozen copy, token by token, so any rewrite of a menu file turns them red whatever its behaviour. The `menu` lot tests the same rows by running them.
+Does V2 keep these files? If you plan to retire them, I leave them out of the campaign; if they stay, I reach their mutants. I touch nothing there until you answer.
