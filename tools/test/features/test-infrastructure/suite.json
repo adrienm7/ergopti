@@ -1738,6 +1738,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-part-decisions.cjs"],
 			"repro": "npm run test:ci-part-decisions"
+		},
+		{
+			"id": "tools-ci-ci-linux-install-matrix",
+			"ordinal": 1124,
+			"name": "the Linux install map chooses its lots and containers and refuses a malformed map",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-linux-install-matrix.cjs"],
+			"repro": "npm run test:ci-linux-install-matrix"
 		}
 	]
 }

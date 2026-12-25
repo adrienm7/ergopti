@@ -121,9 +121,7 @@ function loadPlan(root) {
 		JSON.stringify(metadata, null, '\t') + '\n',
 		'Linux map must have canonical closed JSON bytes'
 	);
-	const coverage = JSON.parse(
-		fs.readFileSync(path.join(root, '.github/linux-ci-coverage.json'), 'utf8')
-	);
+	const coverage = JSON.parse(fs.readFileSync(path.join(root, '.github/linux-ci-coverage.json')));
 	return validateMap(metadata, coverage);
 }
 
