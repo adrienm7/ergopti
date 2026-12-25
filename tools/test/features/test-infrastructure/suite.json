@@ -1786,6 +1786,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-stable-signing-publication.cjs"],
 			"repro": "npm run test:ci-stable-signing-publication"
+		},
+		{
+			"id": "tools-ci-ci-advisories",
+			"ordinal": 1130,
+			"name": "the daily advisory check reads every pin and fails on an answer it cannot trust",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-advisories.cjs"],
+			"repro": "npm run test:ci-advisories"
 		}
 	]
 }

@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-advisories.cjs",
 				"{tools.test}/test-ci-stable-signing-publication.cjs",
 				"{tools.test}/test-ci-feature-matrix-command.cjs",
 				"{tools.test}/test-ci-unit-admission-command.cjs",
