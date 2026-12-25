@@ -1144,6 +1144,342 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The searched text \"{@\" holds no letter, so its case cannot matter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "or !(Row[3] is String) or !RegExMatch(Row[3], \"^[0-9a-f]{64}$\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A row this lets through names a digest or a size no file has, so the comparison below refuses it with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "if (Root is Map) {",
+			"original": "(Root is Map)",
+			"replacement": "(true)",
+			"reason": "Another kind of root would be kept, but only a kept Map is ever given again."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "static LastContent := \"\", LastRoot := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text is only compared once a decoded root is kept beside it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(Command) + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "Owner := Map(\"Phase\", \"Confirming\")",
+			"original": "\"Phase\"",
+			"replacement": "\"\"",
+			"reason": "The phase is only compared with \"Ready\": a removal without one is refused as one that is being confirmed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "if Reason != \"Exit\" || Owner.Get(\"Phase\", \"\") != \"Ready\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The phase is only compared with \"Ready\", which neither default is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "if State.Get(\"Owner\", 0) == Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The other side of the comparison is an object, which no number equals: with 0 as with 1 the answer is that it is not there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FirstStamp: \"\", LastStamp: \"\", LastBody: \"\"}",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first repeat sets the three texts, and a streak without a repeat never tells them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FlushFn := 0, TruncateFn := 0, WriteFn := 0, SourceRecords := 0, MaxBytes := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number and no number is an Array: 0 and 1 both mean that nothing is given. (The limit given as 1 is killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Key := Level . Chr(31) . Tag . Chr(31) . Text",
+			"original": "31",
+			"replacement": "32",
+			"reason": "A level holds no space, so a space ends it as well. The same change after the tag is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "The section holds three assignments and no call, so nothing a test controls can happen inside it. Where the section calls something, the same removal is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_APPEND_DEBT_REPAIRS[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LoggerRepeatForget()",
+			"original": "_LoggerRepeatForget()",
+			"replacement": "",
+			"reason": "Enabling and disabling both forget the streaks, and nothing records or reads one in between: either call is enough."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "global LOGGER_RING_CURSOR := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first line kept sets the cursor to the length of the buffer before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "global _LOGGER_DEDUP_KEY := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A key is made of a level, a tag and a text, so no line has this one; and the level is only read once a line was held back, which sets it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "global _LOGGER_DEDUP_LEVEL := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A key is made of a level, a tag and a text, so no line has this one; and the level is only read once a line was held back, which sets it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "global _LOGGER_REPEAT_OLDEST := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Enabling the repeats empties it, and nothing reads it before."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "global _LOGGER_REPEAT_SEQ := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only orders the streaks: they are ordered the same from any start."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if !(Path is String) || Path == \"\" || !(Line is String)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The append this leads to refuses an empty path with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (BasePath == \"\" || SlashAt == 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty path holds no separator, so the second condition gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (Claim < 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A claim of 0 left the function just above."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_TEST_SINK != 0 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Without a sink the variable is 0, and calling a number raises inside the \"try\" of the next line."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "ClearDequeue := false, ExpectedRequestSerial := -1,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Each of the three callers gives this argument."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "CommitError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Cy := 0",
+			"original": "Cy := 0",
+			"replacement": "",
+			"reason": "AutoHotkey sets the four or the two values, or raises: then none is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "G := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "LifecyclePlan := 0, CommitFn := 0, &Breakdown := unset, PositionContext := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "NavSwapCommitted := true",
+			"original": "NavSwapCommitted := true",
+			"replacement": "",
+			"reason": "The surface was marked as swapped just before, which already keeps the fence from being given up."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Nb := 0",
+			"original": "Nb := 0",
+			"replacement": "",
+			"reason": "Every branch below sets the three colours, and what one sets to 0 already held 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Ng := 0.0",
+			"original": "Ng := 0.0",
+			"replacement": "",
+			"reason": "Every branch below sets the three colours, and what one sets to 0 already held 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Nr := 0",
+			"original": "Nr := 0",
+			"replacement": "",
+			"reason": "Every branch below sets the three colours, and what one sets to 0 already held 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "NumPut(\"UInt\", 0, BmpInfo, 16)   ; biCompression = BI_RGB",
+			"original": "NumPut(\"UInt\", 0, BmpInfo, 16)",
+			"replacement": "",
+			"reason": "The header was made of zeros."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Parts := StrSplit(Result.Get(\"Text\", \"\"), \"`n\", \"`r\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "One line is no more four coordinates than none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Reuse.Border := 0",
+			"original": "Reuse.Border := 0",
+			"replacement": "",
+			"reason": "For a parked window nobody else holds this record, which ends with the call. For a visible one, whose record is given back, the same removal is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "UiaSkippedForIdle := (A_TimeIdlePhysical < TOOLTIP_UIA_IDLE_REQUIRED_MS)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The idle time is read from the clock on this line: no test can hold it at the exact limit, where one millisecond decides."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Ww := 0",
+			"original": "Ww := 0",
+			"replacement": "",
+			"reason": "AutoHotkey sets the four or the two values, or raises: then none is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipAnnouncePresented(Items, Surface, ScreenReaderFn := 0, AnnounceFn := 0, SwitchFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipBuildBorder(X, Y, W, H, Target := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipUiaProbePending := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every reader asks IsObject first, and true is no more an object than false is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !IsObject(Border)",
+			"original": "!IsObject(Border)",
+			"replacement": "(false)",
+			"reason": "What follows does nothing with a number, or raises inside a \"try\" whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !IsObject(Parked)",
+			"original": "!IsObject(Parked)",
+			"replacement": "(false)",
+			"reason": "What follows does nothing with a number, or raises inside a \"try\" whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !PositionCurrent",
+			"original": "!PositionCurrent",
+			"replacement": "(false)",
+			"reason": "Nothing reads the choice it changes any more: the publication below asks the position itself."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !PositionCurrent",
+			"original": "!PositionCurrent",
+			"replacement": "(true)",
+			"reason": "Nothing reads the choice it changes any more: the publication below asks the position itself."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (D > 0 and (EffectiveDur == 0 or D < EffectiveDur))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two equal durations give the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (PoolKey = \"\" || !_TooltipBorderPool.Has(PoolKey))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No border is kept under an empty key, so the second condition gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (Remaining > Bounds.LatestMs)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two equal times give the same one."
 		}
 	]
 }
