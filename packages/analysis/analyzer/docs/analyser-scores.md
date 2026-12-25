@@ -333,7 +333,8 @@ quiz, jumping!` on ten and twelve lines (across spaces and punctuation), ten
 - **Formula.** `3·finger speed + 1·LSB % + 0.3·|right index % − left index %|`,
   lower is better. Finger speed: `800 · Σ (SFB + 0.5·DSFB)·(1.4·dx² + dy² +
 0.02) / speed of the finger / letters` (speeds 1.5 / 3.6 / 4.8 / 5.5 from
-  pinky to index); LSB: adjacent fingers two columns or more apart. Corpus:
+  pinky to index); LSB: the middle and index fingers, or the pinky and ring
+  fingers, two columns or more apart (the ring and middle fingers never count). Corpus:
   lower case, `? : _ "` folded, only `a-z , . / ; - '` kept, anything else
   resets. Its ortho grid and column fingering (the layout's angle mod kept);
   base layer only.
