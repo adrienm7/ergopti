@@ -234,7 +234,11 @@ function M.install(ctx)
 
 	local function cancel_owner_timers(owner, except_slot)
 		local settled = true
-		for slot in pairs(owner.timers or {}) do
+		-- A cancellation can re-enter and arm another slot: traversing the live
+		-- table would then raise "invalid key to 'next'"
+		local slots = {}
+		for slot in pairs(owner.timers or {}) do slots[#slots + 1] = slot end
+		for _, slot in ipairs(slots) do
 			if slot ~= except_slot and cancel_owner_timer(owner, slot) ~= true then
 				settled = false
 			end
