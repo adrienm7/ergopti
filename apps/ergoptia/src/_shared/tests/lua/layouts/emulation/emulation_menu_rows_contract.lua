@@ -125,9 +125,9 @@ local function saved_cases(helpers)
 		helpers.assert_nil(result[3].disabled)
 		helpers.assert_eq(result[3].current, false, "the composed slot is not the layout in force")
 		env.saved_list = { { file = "x", name = "x", emulable = false, reason = "other" } }
-		local ok, failure = pcall(Menu.picker_choices, opts)
-		helpers.assert_eq(ok, false)
-		helpers.assert_true(tostring(failure):find("other", 1, true) ~= nil)
+		local listed, reason = pcall(Menu.picker_choices, opts)
+		helpers.assert_eq(listed, false)
+		helpers.assert_contains(tostring(reason), "unknown reason: other")
 	end)
 
 	helpers.it("ticks the saved source in force instead of the composed slot", function()
@@ -149,7 +149,9 @@ local function saved_cases(helpers)
 		for _, missing in ipairs({ "list", "choose", "composer_id" }) do
 			local opts = options()
 			opts.saved[missing] = nil
-			helpers.assert_eq(pcall(Menu.picker_choices, opts), false, missing)
+			local built, reason = pcall(Menu.picker_choices, opts)
+			helpers.assert_eq(built, false, missing)
+			helpers.assert_contains(tostring(reason), "needs its saved layout sources port")
 			helpers.assert_eq(pcall(Menu.choice_rows, opts), false, missing)
 		end
 		local opts = options()

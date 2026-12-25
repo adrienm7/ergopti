@@ -129,7 +129,8 @@ local function selection_cases(helpers)
 			return DEFAULTS[path]
 		end)
 		helpers.assert_eq(ok, false)
-		helpers.assert_true(tostring(failure):find(KEY.LAYOUT_ERGOPTI_BASE, 1, true) ~= nil)
+		helpers.assert_contains(tostring(failure), "The manifest default of " .. KEY.LAYOUT_ERGOPTI_BASE
+			.. " is invalid: the value is not a boolean")
 	end)
 
 	helpers.it("is active with a selected layout and at least one layer", function()
@@ -157,7 +158,10 @@ local function write_cases(helpers)
 		}) do
 			helpers.assert_eq(Settings.switch_value(settings, path), expected, path)
 		end
-		helpers.assert_eq(pcall(Settings.switch_value, settings, KEY.LAYOUT_EMULATED_LAYOUT), false)
+		helpers.assert_eq(Settings.switch_value({ base = false, alt_gr = true, layout = {} }, KEY.LAYOUT_ERGOPTI_ALT_GR), true)
+		local known, reason = pcall(Settings.switch_value, settings, KEY.LAYOUT_EMULATED_LAYOUT)
+		helpers.assert_eq(known, false)
+		helpers.assert_contains(tostring(reason), "Not a layout emulation switch: " .. KEY.LAYOUT_EMULATED_LAYOUT)
 	end)
 
 	helpers.it("writes the selection leaves of a choice and its place among the recent ones", function()
@@ -282,8 +286,11 @@ local function source_cases(helpers)
 		helpers.assert_eq(err, "no such file")
 		result, err = Settings.source("x", ports({ shipped = function() return nil end }))
 		helpers.assert_eq(err, "the layout x is neither installed nor shipped")
-		helpers.assert_eq(pcall(Settings.source, "", ports()), false)
-		helpers.assert_eq(pcall(Settings.source, 3, ports()), false)
+		for _, id in ipairs({ "", 3 }) do
+			local read, reason = pcall(Settings.source, id, ports())
+			helpers.assert_eq(read, false)
+			helpers.assert_contains(tostring(reason), "needs a layout id")
+		end
 		-- Without a composer the composed reads are never taken.
 		expect(helpers, Settings.source("composed", ports({ composer_id = false, installed = false })),
 			{ id = "composed", text = "shipped composed", convention = "win", composer = false, family = "s" })
