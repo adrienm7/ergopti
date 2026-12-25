@@ -19,10 +19,11 @@ enum OwnedRuntimeVirtualHIDProvisionOwner {
 	/// - Parameter adoptExisting: A service repair (MRT-004): a job launchd already runs is left as it is, and the
 	///   exact owned plist already on disk is bootstrapped instead of being refused.
 	static func provision(within core: OwnedRuntimeCoreProvisionOwner, adoptExisting: Bool = false) throws {
-		guard !Thread.isMainThread, getuid() == 0, geteuid() == 0 else { throw OwnedRuntimeInstallFailure.traced(.principal) }
+		let site = core.site
+		guard !Thread.isMainThread, site.helper.runsAsRoot() else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 		try core.verifyForPlistCustody()
-		try load(adoptExisting: adoptExisting, daemonInstalled: daemonInstalled(), run: OwnedRuntimeCoreLaunchctl.run) {
-			let custody = try OwnedRuntimeCorePlistCustody.createProductionVirtualHID(owner: core, bytes: try jobBytes(), adoptExisting: adoptExisting)
+		try load(adoptExisting: adoptExisting, daemonInstalled: site.daemonInstalled(), run: site.run) {
+			let custody = try OwnedRuntimeCorePlistCustody.createProductionVirtualHID(owner: core, at: site.helper, bytes: try jobBytes(), adoptExisting: adoptExisting)
 			return Job(prepare: custody.prepare, rollback: custody.rollbackUnregistered, commit: custody.commitLoaded)
 		}
 	}

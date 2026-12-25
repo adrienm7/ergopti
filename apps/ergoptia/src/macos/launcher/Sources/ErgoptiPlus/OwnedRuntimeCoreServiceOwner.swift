@@ -7,6 +7,21 @@ import Darwin
 import Foundation
 import Security
 
+/// The staged helper's place, with the two questions only a service owner asks of the system.
+struct OwnedRuntimeCoreSite {
+	var helper = OwnedRuntimeHelperSite()
+	/// The one closed door to launchd: it refuses any command outside the owned services.
+	var run: ([String]) throws -> OwnedRuntimeCoreLaunchctl.Observation = { try OwnedRuntimeCoreLaunchctl.run(arguments: $0) }
+	/// The running code of a process.
+	var guest: (pid_t) -> SecCode? = { process in
+		var code: SecCode?
+		let attributes = [kSecGuestAttributePid as String: process] as CFDictionary
+		return SecCodeCopyGuestWithAttributes(nil, attributes, [], &code) == errSecSuccess ? code : nil
+	}
+	/// Whether pqrs' keyboard daemon is on this Mac.
+	var daemonInstalled: () -> Bool = { OwnedRuntimeVirtualHIDProvisionOwner.daemonInstalled() }
+}
+
 /// This owner must execute on a dedicated privileged worker, independently of the resident Lua heartbeat.
 final class OwnedRuntimeCoreServiceOwner {
 	final class RetirementProof {
@@ -16,7 +31,6 @@ final class OwnedRuntimeCoreServiceOwner {
 		func current() -> Bool { owner.coreRetiredObservation() }
 	}
 	private static let unknownServiceStatus: Int32 = 113
-	private static let helperIdentifier = "\(Identifiers.BundleIds.launcher).runtime-installer"
 	private static let label = Identifiers.ServiceLabels.macosCore
 	private static let target = "system/" + label
 	private static let runtime = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime"
@@ -32,63 +46,58 @@ final class OwnedRuntimeCoreServiceOwner {
 	private var exited = false, requested = false, refused = false, observationClosed = false, observationCloseRefused = false
 	private let lifecycle: OwnedRuntimeServiceLifecycleLock
 	private let provisionParent: OwnedRuntimeCoreProvisionOwner?
+	private let site: OwnedRuntimeCoreSite
 	private init(publisher: OwnedRuntimePublisherIdentity, principal: SecCode, code: SecCode, leaf: Data, pid: pid_t, seconds: UInt64, microseconds: UInt64,
-		helper: OwnedRuntimeInstallTree, runtime: OwnedRuntimeInstallTree, plist: OwnedRuntimeCoreServicePlist, lifecycle: OwnedRuntimeServiceLifecycleLock, provisionParent: OwnedRuntimeCoreProvisionOwner?) {
-		self.publisher = publisher; self.principal = principal; self.code = code; self.leaf = leaf; self.pid = pid; self.seconds = seconds; self.microseconds = microseconds
+		helper: OwnedRuntimeInstallTree, runtime: OwnedRuntimeInstallTree, plist: OwnedRuntimeCoreServicePlist, lifecycle: OwnedRuntimeServiceLifecycleLock, provisionParent: OwnedRuntimeCoreProvisionOwner?, site: OwnedRuntimeCoreSite) {
+		self.site = site; self.publisher = publisher; self.principal = principal; self.code = code; self.leaf = leaf; self.pid = pid; self.seconds = seconds; self.microseconds = microseconds
 		helperTree = helper; runtimeTree = runtime; plistFile = plist; self.lifecycle = lifecycle; self.provisionParent = provisionParent
 	}
 	deinit { _ = closeOwnedObservations() }
 
 	/// No caller path, PID, code identifier, certificate or mock launchd receipt can construct this authority.
-	static func acquire() -> OwnedRuntimeCoreServiceOwner? {
+	static func acquire(_ site: OwnedRuntimeCoreSite = OwnedRuntimeCoreSite()) -> OwnedRuntimeCoreServiceOwner? {
 		guard !Thread.isMainThread else { return nil }
-		guard let lifecycle = OwnedRuntimeServiceLifecycleLock.acquireExclusive() else { return nil }
-		return acquireOriginalNamespace(lifecycle: lifecycle, provisionParent: nil)
+		guard let lifecycle = OwnedRuntimeServiceLifecycleLock.acquireExclusive(site.helper) else { return nil }
+		return acquireOriginalNamespace(lifecycle: lifecycle, provisionParent: nil, site: site)
 	}
 	/// Only an original protected provision owner may transfer the same held EX namespace; no Boolean/PID receipt.
-	static func acquire(afterProvision owner: OwnedRuntimeCoreProvisionOwner) -> OwnedRuntimeCoreServiceOwner? {
-		do { return try owner.withCoreNamespace { acquireOriginalNamespace(lifecycle: $0, provisionParent: owner) } } catch { return nil }
+	static func acquire(afterProvision owner: OwnedRuntimeCoreProvisionOwner, _ site: OwnedRuntimeCoreSite = OwnedRuntimeCoreSite()) -> OwnedRuntimeCoreServiceOwner? {
+		do { return try owner.withCoreNamespace { acquireOriginalNamespace(lifecycle: $0, provisionParent: owner, site: site) } } catch { return nil }
 	}
-	private static func acquireOriginalNamespace(lifecycle: OwnedRuntimeServiceLifecycleLock, provisionParent: OwnedRuntimeCoreProvisionOwner?) -> OwnedRuntimeCoreServiceOwner? {
-		guard !Thread.isMainThread, getuid() == 0, geteuid() == 0, Bundle.main.bundleIdentifier == helperIdentifier,
-			Bundle.main.bundleURL.pathExtension == "app" else { return nil }
-		guard let publisher = OwnedRuntimePublisherIdentity.currentStagedInstaller() else { return nil }
-		var principal: SecCode?
-		guard SecCodeCopySelf([], &principal) == errSecSuccess, let principal, let leaf = signedLeaf(principal, identifier: helperIdentifier), leaf == publisher.leaf,
-			lifecycle.current() else { return nil }
+	private static func acquireOriginalNamespace(lifecycle: OwnedRuntimeServiceLifecycleLock, provisionParent: OwnedRuntimeCoreProvisionOwner?,
+		site: OwnedRuntimeCoreSite) -> OwnedRuntimeCoreServiceOwner? {
+		let helperSite = site.helper
+		guard !Thread.isMainThread, helperSite.isAdministratorHelper(), let publisher = helperSite.publisher() else { return nil }
+		let leaf = publisher.leaf
+		guard let principal = helperSite.principal(signedBy: publisher), lifecycle.current() else { return nil }
 		var completed = false; defer { if !completed && provisionParent == nil { _ = lifecycle.retire() } }
 		do {
-			let helper = try OwnedRuntimeInstallTree(root: Bundle.main.bundleURL, protected: true)
-			let runtime = try OwnedRuntimeInstallTree(root: URL(fileURLWithPath: Self.runtime), protected: true)
-			let plist = try OwnedRuntimeCoreServicePlist(path: Self.plist)
+			let helper = try helperSite.tree(helperSite.surroundings.bundle())
+			let runtime = try helperSite.tree(helperSite.runtime)
+			let plist = try OwnedRuntimeCoreServicePlist(file: helperSite.services.appendingPathComponent(label + ".plist"), protected: helperSite.protected)
 			try validatePlist(plist.bytes)
-			let observation = try OwnedRuntimeCoreLaunchctl.run(arguments: ["print", target])
+			let observation = try site.run(["print", target])
 			guard observation.status == 0, let text = String(data: observation.bytes, encoding: .utf8), let pid = parseJobPID(text) else { return nil }
 			let before = ergopti_owned_program_observe(pid)
 			guard before.error_code == 0, !before.nonlive, before.start_microseconds < 1_000_000,
-				let code = coreCode(pid: pid, leaf: leaf) else { return nil }
+				let code = coreCode(pid: pid, leaf: leaf, site) else { return nil }
 			let after = ergopti_owned_program_observe(pid)
 			guard after.error_code == 0, !after.nonlive, before.start_seconds == after.start_seconds,
 				before.start_microseconds == after.start_microseconds else { return nil }
 			let owner = OwnedRuntimeCoreServiceOwner(publisher: publisher, principal: principal, code: code, leaf: leaf, pid: pid,
-				seconds: before.start_seconds, microseconds: before.start_microseconds, helper: helper, runtime: runtime, plist: plist, lifecycle: lifecycle, provisionParent: provisionParent)
+				seconds: before.start_seconds, microseconds: before.start_microseconds, helper: helper, runtime: runtime, plist: plist, lifecycle: lifecycle, provisionParent: provisionParent, site: site)
 			owner.lock.lock(); defer { owner.lock.unlock() }
 			owner.monitor = OwnedRuntimeCoreExitObservation.attach(process: pid)
 			guard owner.monitor != nil, try owner.current() else { return nil }
 			completed = true; return owner
 		} catch { return nil }
 	}
-	private static func signedLeaf(_ code: SecCode, identifier: String) -> Data? {
-		guard let role = OwnedRuntimePublisherSignature.Role(rawValue: identifier) else { return nil }
-		return OwnedRuntimePublisherSignature.currentLeaf(code, role: role)
-	}
-	private static func coreCode(pid: pid_t, leaf: Data) -> SecCode? {
-		var code: SecCode?, staticCode: SecStaticCode?, path: CFURL?
-		guard SecCodeCopyGuestWithAttributes(nil, [kSecGuestAttributePid as String: pid] as CFDictionary, [], &code) == errSecSuccess, let code,
-			signedLeaf(code, identifier: Identifiers.SigningIds.remapCore) == leaf,
-			SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode,
-			SecCodeCopyPath(staticCode, [], &path) == errSecSuccess, let path,
-			(path as URL).path == executable || (path as URL).path == core else { return nil }
+	/// The running code of a process, when it is the installed Core signed by the same certificate.
+	private static func coreCode(pid: pid_t, leaf: Data, _ site: OwnedRuntimeCoreSite) -> SecCode? {
+		let surroundings = site.helper.surroundings
+		guard let code = site.guest(pid), OwnedRuntimePublisherSignature.currentLeaf(code, role: .core, system: surroundings.system) == leaf else { return nil }
+		let (copied, file) = surroundings.system.staticCode(code)
+		guard copied == errSecSuccess, let file, let path = surroundings.path(file)?.path, path == executable || path == core else { return nil }
 		return code
 	}
 	private func current() throws -> Bool {
@@ -98,13 +107,13 @@ final class OwnedRuntimeCoreServiceOwner {
 		case .exited: exited = true
 		case .refused, .retired: refused = true
 		}
-		guard publisher.current(), !requested, !refused, !exited, getuid() == 0, geteuid() == 0,
-			Self.signedLeaf(principal, identifier: Self.helperIdentifier) == leaf, lifecycle.current() else { return false }
+		guard publisher.current(), !requested, !refused, !exited, site.helper.runsAsRoot(),
+			site.helper.leaf(of: principal) == leaf, lifecycle.current() else { return false }
 		try helperTree.verify(); try runtimeTree.verify(); try plistFile.verify()
 		let before = ergopti_owned_program_observe(pid)
 		guard before.error_code == 0, !before.nonlive, before.start_seconds == seconds, before.start_microseconds == microseconds,
-			Self.coreCode(pid: pid, leaf: leaf) != nil, SecCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate), nil) == errSecSuccess else { return false }
-		let job = try OwnedRuntimeCoreLaunchctl.run(arguments: ["print", Self.target])
+			Self.coreCode(pid: pid, leaf: leaf, site) != nil, site.helper.surroundings.system.running(code, nil) == errSecSuccess else { return false }
+		let job = try site.run(["print", Self.target])
 		guard job.status == 0, let text = String(data: job.bytes, encoding: .utf8), Self.parseJobPID(text) == pid else { return false }
 		let after = ergopti_owned_program_observe(pid)
 		return !exited && after.error_code == 0 && !after.nonlive && after.start_seconds == seconds && after.start_microseconds == microseconds
@@ -140,7 +149,7 @@ final class OwnedRuntimeCoreServiceOwner {
 		do {
 			guard try current() else { refused = true; return false }
 			requested = true
-			let result = try OwnedRuntimeCoreLaunchctl.run(arguments: ["bootout", Self.target])
+			let result = try site.run(["bootout", Self.target])
 			guard result.status == 0 else { refused = true; return false }
 			return true
 		} catch { refused = true; return false }
@@ -160,10 +169,10 @@ final class OwnedRuntimeCoreServiceOwner {
 		case .refused, .retired: refused = true; return false
 		}
 		guard publisher.current(), requested, !refused, exited, lifecycle.current(),
-			Self.signedLeaf(principal, identifier: Self.helperIdentifier) == leaf else { return false }
+			site.helper.leaf(of: principal) == leaf else { return false }
 		do {
 			try helperTree.verify(); try runtimeTree.verify(); try plistFile.verify()
-			let result = try OwnedRuntimeCoreLaunchctl.run(arguments: ["print", Self.target])
+			let result = try site.run(["print", Self.target])
 			guard result.status == Self.unknownServiceStatus, monitor.retire() else { refused = true; return false }
 			return true
 		} catch { refused = true; return false }
@@ -225,11 +234,11 @@ final class OwnedRuntimeCoreServicePlist {
 	private static let initializerObservationKey = "fr.ergopti.tests.core-service-plist-initializer-retirement"
 	private var initializerRetirementObservation: InitializerRetirementObservation?
 	#endif
-	convenience init(path: String) throws {
-		let url = URL(fileURLWithPath: path)
-		try self.init(parent: OwnedRuntimeInstallTree(root: url.deletingLastPathComponent(), protected: true, includeChildren: false), name: url.lastPathComponent)
+	/// - Parameter protected: Whether the file and its folder must belong to root. Only a test says no.
+	convenience init(file: URL, protected: Bool = true) throws {
+		try self.init(parent: OwnedRuntimeInstallTree(root: file.deletingLastPathComponent(), protected: protected, includeChildren: false),
+			name: file.lastPathComponent, protected: protected)
 	}
-	/// - Parameter protected: Whether the file must belong to root. Only a test says no.
 	private init(parent: OwnedRuntimeInstallTree, name: String, protected: Bool = true) throws {
 		self.parent = parent; self.name = name; self.protected = protected
 		#if ERGOPTI_GUARDIAN_TEST_SUPPORT
@@ -257,8 +266,7 @@ final class OwnedRuntimeCoreServicePlist {
 	}
 	#if ERGOPTI_GUARDIAN_TEST_SUPPORT
 	static func fixture(file: URL) throws -> OwnedRuntimeCoreServicePlist {
-		try OwnedRuntimeCoreServicePlist(parent: OwnedRuntimeInstallTree(root: file.deletingLastPathComponent(), protected: false, includeChildren: false),
-			name: file.lastPathComponent, protected: false)
+		try OwnedRuntimeCoreServicePlist(file: file, protected: false)
 	}
 	static func fixtureRejectedInitialization(file: URL) throws -> Bool? {
 		guard Thread.current.threadDictionary[initializerObservationKey] == nil else { throw OwnedRuntimeInstallFailure.traced(.source) }

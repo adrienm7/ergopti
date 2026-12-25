@@ -7,6 +7,40 @@ import Security
 @_silgen_name("ergopti_owned_runtime_lifecycle_child_descriptor")
 private func ownedRuntimeLifecycleChildDescriptor() -> Int32
 
+/// What a program of this product works on, and what the system answers it. The defaults are the administrator's
+/// staged helper on a real Mac: only a test names other places or another system.
+struct OwnedRuntimeHelperSite {
+	var surroundings = OwnedRuntimePublisherIdentity.Surroundings()
+	var publisher: () -> OwnedRuntimePublisherIdentity? = { OwnedRuntimePublisherIdentity.currentStagedInstaller() }
+	var resources: () -> URL? = { Bundle.main.resourceURL }
+	/// The product's folder and the system's service files, and whether both must belong to root.
+	var support = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
+	var services = URL(fileURLWithPath: "/Library/LaunchDaemons", isDirectory: true), protected = true
+	/// Refuse a folder that is not exactly the signed products: as published, and as the build signed them.
+	var validateInstalled: (URL, Data) throws -> Void = { try OwnedRuntimeInstallOwner.validateInstalledProductsForPeer(at: $0, leaf: $1) }
+	var validateSigned: (URL, Data) throws -> Void = { try OwnedRuntimeInstallOwner.validateSignedProductsForBuild(at: $0, leaf: $1) }
+	var runtime: URL { support.appendingPathComponent("Runtime", isDirectory: true) }
+
+	func runsAsRoot() -> Bool { surroundings.users() == (0, 0) }
+	/// Whether root runs the staged helper's own bundle.
+	func isAdministratorHelper() -> Bool {
+		runsAsRoot() && surroundings.identifier() == Identifiers.SigningIds.runtimeInstaller && surroundings.bundle().pathExtension == "app"
+	}
+	/// The certificate the running helper is validly signed with now.
+	func leaf(of principal: SecCode) -> Data? {
+		OwnedRuntimePublisherSignature.currentLeaf(principal, role: .installer, system: surroundings.system)
+	}
+	/// The running helper's own code, when this publisher signed it.
+	func principal(signedBy publisher: OwnedRuntimePublisherIdentity) -> SecCode? {
+		let (copied, running) = surroundings.principal()
+		guard copied == errSecSuccess, let principal = running, leaf(of: principal) == publisher.leaf else { return nil }
+		return principal
+	}
+	func tree(_ root: URL, includeChildren: Bool = true) throws -> OwnedRuntimeInstallTree {
+		try OwnedRuntimeInstallTree(root: root, protected: protected, includeChildren: includeChildren)
+	}
+}
+
 /// Shared image leases prevent a cooperating root installer from replacing live images.
 /// Neither holding a lock nor releasing it proves process/capture/VHD readiness or retirement.
 final class OwnedRuntimeServiceLifecycleLock {
@@ -16,7 +50,6 @@ final class OwnedRuntimeServiceLifecycleLock {
 	private static func retained(_ owner: OwnedRuntimeServiceLifecycleLock) -> OwnedRuntimeServiceLifecycleLock {
 		rootLock.lock(); active[ObjectIdentifier(owner)] = owner; rootLock.unlock(); return owner
 	}
-	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private static let name = ".runtime-service-lifecycle-lock"
 	private let lock = NSLock()
 	private let parent: OwnedRuntimeInstallTree, parentDescriptor: Int32, descriptor: Int32
@@ -32,24 +65,27 @@ final class OwnedRuntimeServiceLifecycleLock {
 	#endif
 
 	/// Normal signed launcher obtains shared namespace custody; no caller options or image paths are accepted.
-	static func acquireShared() -> OwnedRuntimeServiceLifecycleLock? { acquire(exclusive: false) }
+	static func acquireShared(_ site: OwnedRuntimeHelperSite = OwnedRuntimeHelperSite(publisher: { OwnedRuntimePublisherIdentity.currentLauncher() }),
+		installed: () -> OwnedRuntimeInstalledPublisher? = { OwnedRuntimeInstalledPublisher.acquire() }) -> OwnedRuntimeServiceLifecycleLock? {
+		guard let publisher = site.publisher(), let installed = installed(), installed.leaf == publisher.leaf else { return nil }
+		return acquire(site, publisher: publisher, installed: installed)
+	}
 	/// Only the distinct protected privileged helper obtains exclusive replacement/service namespace custody.
-	static func acquireExclusive() -> OwnedRuntimeServiceLifecycleLock? { acquire(exclusive: true) }
-	private static func acquire(exclusive: Bool) -> OwnedRuntimeServiceLifecycleLock? {
-		guard let publisher = exclusive ? OwnedRuntimePublisherIdentity.currentStagedInstaller() : OwnedRuntimePublisherIdentity.currentLauncher() else { return nil }
-		let installed = exclusive ? nil : OwnedRuntimeInstalledPublisher.acquire()
-		guard exclusive || installed != nil && installed?.leaf == publisher.leaf else { return nil }
+	static func acquireExclusive(_ site: OwnedRuntimeHelperSite = OwnedRuntimeHelperSite()) -> OwnedRuntimeServiceLifecycleLock? {
+		site.publisher().flatMap { acquire(site, publisher: $0, installed: nil) }
+	}
+	private static func acquire(_ site: OwnedRuntimeHelperSite, publisher: OwnedRuntimePublisherIdentity,
+		installed: OwnedRuntimeInstalledPublisher?) -> OwnedRuntimeServiceLifecycleLock? {
+		let exclusive = installed == nil
 		do {
-			let image = try OwnedRuntimeInstallTree(root: Bundle.main.bundleURL, protected: exclusive, includeChildren: exclusive)
+			let image = try OwnedRuntimeInstallTree(root: site.surroundings.bundle(), protected: exclusive && site.protected, includeChildren: exclusive)
 			let admission = {
-				guard publisher.current(), exclusive || installed?.current() == true && installed?.leaf == publisher.leaf else {
-					throw OwnedRuntimeInstallFailure.traced(.principal)
-				}
+				guard publisher.current(), installed?.current() != false else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 				try image.verifyAnchor()
 				if exclusive { try image.verify() }
-				guard publisher.current(), exclusive || installed?.current() == true else { throw OwnedRuntimeInstallFailure.traced(.principal) }
+				guard publisher.current(), installed?.current() != false else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 			}
-			return retained(try OwnedRuntimeServiceLifecycleLock(parentURL: parentURL, protected: true,
+			return retained(try OwnedRuntimeServiceLifecycleLock(parentURL: site.support, protected: site.protected,
 				exclusive: exclusive, create: exclusive, admissionTree: image, publisher: publisher, installedPublisher: installed, admission: admission))
 		} catch { return nil }
 	}

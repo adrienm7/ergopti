@@ -7,8 +7,6 @@ import Security
 
 /// Dormant privileged role: packaging must provide this distinct minimal helper before production acquisition.
 final class OwnedRuntimeInstallJournal {
-	private static let identifier = Identifiers.SigningIds.runtimeInstaller
-	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private static let journalName = ".runtime-install-journal"
 	private struct Record: Codable {
 		let kind: String
@@ -36,49 +34,22 @@ final class OwnedRuntimeInstallJournal {
 	deinit { Darwin.close(descriptor); Darwin.close(parentDescriptor) }
 	/// Only the executing, protected, signed minimal helper obtains this production authority.
 	/// Returning a journal grants no service readiness, shipping receipt or administrator consent.
-	static func acquire() -> OwnedRuntimeInstallJournal? {
-		guard getuid() == 0, geteuid() == 0, Bundle.main.bundleIdentifier == identifier,
-			Bundle.main.bundleURL.pathExtension == "app" else { return nil }
-		var principal: SecCode?
-		guard SecCodeCopySelf([], &principal) == errSecSuccess, let principal, let certificate = signingLeaf(principal) else { return nil }
-		do {
-			let helper = try OwnedRuntimeInstallTree(root: Bundle.main.bundleURL, protected: true)
-			try helper.verify()
-			let admission = {
-				guard getuid() == 0, geteuid() == 0, signingLeaf(principal) == certificate else { throw OwnedRuntimeInstallFailure.traced(.principal) }
-				try helper.verify()
-			}
-			return try OwnedRuntimeInstallJournal(parent: parentURL, leaf: Data(SHA256.hash(data: certificate)).hex,
-				protected: true, recover: true, admission: admission)
-		} catch { return nil }
-	}
+	static func acquire(_ site: OwnedRuntimeHelperSite = OwnedRuntimeHelperSite()) -> OwnedRuntimeInstallJournal? { open(site, recover: true) }
 	/// New transactions are admitted only when no durable previous owner occupies the fixed journal name.
-	static func create() -> OwnedRuntimeInstallJournal? {
-		guard getuid() == 0, geteuid() == 0, Bundle.main.bundleIdentifier == identifier,
-			Bundle.main.bundleURL.pathExtension == "app" else { return nil }
-		var principal: SecCode?
-		guard SecCodeCopySelf([], &principal) == errSecSuccess, let principal, let certificate = signingLeaf(principal) else { return nil }
+	static func create(_ site: OwnedRuntimeHelperSite = OwnedRuntimeHelperSite()) -> OwnedRuntimeInstallJournal? { open(site, recover: false) }
+	private static func open(_ site: OwnedRuntimeHelperSite, recover: Bool) -> OwnedRuntimeInstallJournal? {
+		guard site.isAdministratorHelper() else { return nil }
+		let (copied, running) = site.surroundings.principal()
+		guard copied == errSecSuccess, let principal = running, let certificate = site.leaf(of: principal) else { return nil }
 		do {
-			let helper = try OwnedRuntimeInstallTree(root: Bundle.main.bundleURL, protected: true)
+			let helper = try site.tree(site.surroundings.bundle())
 			try helper.verify()
-			return try OwnedRuntimeInstallJournal(parent: parentURL, leaf: Data(SHA256.hash(data: certificate)).hex,
-				protected: true, recover: false, admission: {
-					guard getuid() == 0, geteuid() == 0, signingLeaf(principal) == certificate else { throw OwnedRuntimeInstallFailure.traced(.principal) }
+			return try OwnedRuntimeInstallJournal(parent: site.support, leaf: Data(SHA256.hash(data: certificate)).hex,
+				protected: site.protected, recover: recover, admission: {
+					guard site.runsAsRoot(), site.leaf(of: principal) == certificate else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 					try helper.verify()
 				})
 		} catch { return nil }
-	}
-	private static func signingLeaf(_ principal: SecCode) -> Data? {
-		var code: SecStaticCode?, information: CFDictionary?
-		let strict = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
-		guard SecCodeCheckValidity(principal, SecCSFlags(rawValue: kSecCSStrictValidate), nil) == errSecSuccess,
-			SecCodeCopyStaticCode(principal, [], &code) == errSecSuccess, let code,
-			SecStaticCodeCheckValidity(code, strict, nil) == errSecSuccess,
-			SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &information) == errSecSuccess,
-			let fields = information as? [String: Any], fields[kSecCodeInfoIdentifier as String] as? String == identifier,
-			let cms = fields[kSecCodeInfoCMS as String] as? Data, !cms.isEmpty,
-			let certificates = fields[kSecCodeInfoCertificates as String] as? [SecCertificate], let first = certificates.first else { return nil }
-		return SecCertificateCopyData(first) as Data
 	}
 	private init(parent: URL, leaf: String, protected: Bool, recover: Bool, admission: @escaping () throws -> Void) throws {
 		self.leaf = leaf; self.protected = protected; self.admission = admission

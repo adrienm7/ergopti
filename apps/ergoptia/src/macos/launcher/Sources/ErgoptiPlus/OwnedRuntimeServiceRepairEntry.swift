@@ -18,12 +18,12 @@ enum OwnedRuntimeServiceRepairEntry {
 		case servicePending = "service-repair-pending"
 		case refused, cleanupPending = "cleanup-pending"
 	}
-	static func run() -> Result {
+	static func run(_ site: OwnedRuntimeCoreSite = OwnedRuntimeCoreSite()) -> Result {
 		let done = DispatchSemaphore(value: 0)
 		var result: Result = .refused
 		DispatchQueue(label: Identifiers.ServiceLabels.macosCore + ".service-repair", qos: .userInitiated).async {
 			defer { done.signal() }
-			result = repair(with: OwnedRuntimeCoreProvisionOwner.acquire().map(OwnedRuntimeServiceSteps.init(repairing:)))
+			result = repair(with: OwnedRuntimeCoreProvisionOwner.acquire(site).map(OwnedRuntimeServiceSteps.init(repairing:)))
 		}
 		done.wait(); return result
 	}

@@ -6,73 +6,67 @@ import Foundation
 import Security
 
 final class OwnedRuntimeCoreProvisionOwner {
-	private static let identifier = "\(Identifiers.BundleIds.launcher).runtime-installer"
 	private static let runtimeURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime", isDirectory: true)
-	private static let dataURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/RemapRuntime", isDirectory: true)
 	private static let target = "system/\(Identifiers.ServiceLabels.macosCore)"
 	private let creator = getpid()
 	private let publisher: OwnedRuntimePublisherIdentity
 	private let principal: SecCode, leaf: Data, helper: OwnedRuntimeInstallTree, runtime: OwnedRuntimeInstallTree, payload: OwnedRuntimeInstallTree
 	private let lifecycle: OwnedRuntimeServiceLifecycleLock
 	private let publicationParent: OwnedRuntimeFirstInstallOwner?
+	let site: OwnedRuntimeCoreSite
 	private let lock = NSRecursiveLock()
 	private var custody: OwnedRuntimeCorePlistCustody?, serviceTouched = false, committed = false, closeAttempted = false, closeRefused = false
 	private init(publisher: OwnedRuntimePublisherIdentity, principal: SecCode, leaf: Data, helper: OwnedRuntimeInstallTree, runtime: OwnedRuntimeInstallTree, payload: OwnedRuntimeInstallTree,
-		lifecycle: OwnedRuntimeServiceLifecycleLock, publicationParent: OwnedRuntimeFirstInstallOwner?) {
-		self.publisher = publisher; self.principal = principal; self.leaf = leaf; self.helper = helper; self.runtime = runtime; self.payload = payload; self.lifecycle = lifecycle; self.publicationParent = publicationParent
+		lifecycle: OwnedRuntimeServiceLifecycleLock, publicationParent: OwnedRuntimeFirstInstallOwner?, site: OwnedRuntimeCoreSite) {
+		self.site = site; self.publisher = publisher; self.principal = principal; self.leaf = leaf; self.helper = helper; self.runtime = runtime; self.payload = payload; self.lifecycle = lifecycle; self.publicationParent = publicationParent
 	}
 	/// No paths, signatures, PIDs, flags or serialized receipts can create production provision authority.
-	static func acquire() -> OwnedRuntimeCoreProvisionOwner? {
-		guard !Thread.isMainThread, let lifecycle = OwnedRuntimeServiceLifecycleLock.acquireExclusive() else { return nil }
-		return acquireOriginalNamespace(lifecycle: lifecycle, publicationParent: nil)
+	static func acquire(_ site: OwnedRuntimeCoreSite = OwnedRuntimeCoreSite()) -> OwnedRuntimeCoreProvisionOwner? {
+		guard !Thread.isMainThread, let lifecycle = OwnedRuntimeServiceLifecycleLock.acquireExclusive(site.helper) else { return nil }
+		return acquireOriginalNamespace(lifecycle: lifecycle, publicationParent: nil, site: site)
 	}
 	/// Only the actual first-publication owner lends its existing native EX custody. No pathname/Boolean parameter is authority.
-	static func acquire(afterPublication owner: OwnedRuntimeFirstInstallOwner) -> OwnedRuntimeCoreProvisionOwner? {
+	static func acquire(afterPublication owner: OwnedRuntimeFirstInstallOwner, _ site: OwnedRuntimeCoreSite = OwnedRuntimeCoreSite()) -> OwnedRuntimeCoreProvisionOwner? {
 		do {
-			let result = try owner.withPublishedNamespace { acquireOriginalNamespace(lifecycle: $0, publicationParent: owner) }
+			let result = try owner.withPublishedNamespace { acquireOriginalNamespace(lifecycle: $0, publicationParent: owner, site: site) }
 			guard let result else { return nil }
 			try result.verifyForPlistCustody(); return result
 		} catch { OwnedRuntimeInstallTrail.note("core-provision-custody-" + String(describing: error)); return nil }
 	}
 	private static func acquireOriginalNamespace(lifecycle: OwnedRuntimeServiceLifecycleLock,
-		publicationParent: OwnedRuntimeFirstInstallOwner?) -> OwnedRuntimeCoreProvisionOwner? {
+		publicationParent: OwnedRuntimeFirstInstallOwner?, site: OwnedRuntimeCoreSite) -> OwnedRuntimeCoreProvisionOwner? {
 		var complete = false; defer { if !complete && publicationParent == nil { _ = lifecycle.retire() } }
-		guard !Thread.isMainThread, getuid() == 0, geteuid() == 0, Bundle.main.bundleIdentifier == identifier,
-			Bundle.main.bundleURL.pathExtension == "app" else { OwnedRuntimeInstallTrail.note("core-provision-bundle"); return nil }
-		guard let publisher = OwnedRuntimePublisherIdentity.currentStagedInstaller() else { OwnedRuntimeInstallTrail.note("core-provision-publisher"); return nil }
-		var principal: SecCode?
-		guard SecCodeCopySelf([], &principal) == errSecSuccess, let principal, let leaf = signingLeaf(principal), leaf == publisher.leaf else {
-			OwnedRuntimeInstallTrail.note("core-provision-principal"); return nil
-		}
+		let helperSite = site.helper
+		guard !Thread.isMainThread, helperSite.isAdministratorHelper() else { OwnedRuntimeInstallTrail.note("core-provision-bundle"); return nil }
+		guard let publisher = helperSite.publisher() else { OwnedRuntimeInstallTrail.note("core-provision-publisher"); return nil }
+		guard let principal = helperSite.principal(signedBy: publisher) else { OwnedRuntimeInstallTrail.note("core-provision-principal"); return nil }
+		let leaf = publisher.leaf, runtimeURL = helperSite.runtime
 		guard lifecycle.current(), lifecycle.permitsServiceProvision() else { OwnedRuntimeInstallTrail.note("core-provision-lifecycle"); return nil }
 		var step = "trees"
 		do {
-			let helper = try OwnedRuntimeInstallTree(root: Bundle.main.bundleURL, protected: true)
-			let runtime = try OwnedRuntimeInstallTree(root: runtimeURL, protected: true)
-			guard let resources = Bundle.main.resourceURL else { throw OwnedRuntimeInstallFailure.traced(.source) }
-			let payload = try OwnedRuntimeInstallTree(root: resources.appendingPathComponent("OwnedRuntime"), protected: true)
+			let helper = try helperSite.tree(helperSite.surroundings.bundle())
+			let runtime = try helperSite.tree(runtimeURL)
+			guard let resources = helperSite.resources() else { throw OwnedRuntimeInstallFailure.traced(.source) }
+			let payload = try helperSite.tree(resources.appendingPathComponent("OwnedRuntime"))
 			step = "payload-match"
 			guard try payload.matchesBytes(of: runtime) else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			step = "idle-revision"
 			guard idleRevision(try Data(contentsOf: runtimeURL.appendingPathComponent("Ergoptia-Remap-Core.app/Contents/Info.plist"))) else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			step = "signed-products"
-			try OwnedRuntimeInstallOwner.validateSignedProductsForBuild(at: runtimeURL, leaf: leaf)
+			try helperSite.validateSigned(runtimeURL, leaf)
 			step = "verify"
 			try helper.verify(); try runtime.verify(); try payload.verify()
-			guard publisher.current(), lifecycle.current(), lifecycle.permitsServiceProvision(), signingLeaf(principal) == leaf else {
+			guard publisher.current(), lifecycle.current(), lifecycle.permitsServiceProvision(), helperSite.leaf(of: principal) == leaf else {
 				throw OwnedRuntimeInstallFailure.traced(.principal)
 			}
 			let result = OwnedRuntimeCoreProvisionOwner(publisher: publisher, principal: principal, leaf: leaf, helper: helper,
-				runtime: runtime, payload: payload, lifecycle: lifecycle, publicationParent: publicationParent)
+				runtime: runtime, payload: payload, lifecycle: lifecycle, publicationParent: publicationParent, site: site)
 			complete = true; return result
 		} catch { OwnedRuntimeInstallTrail.note("core-provision-" + step + "-" + String(describing: error)); return nil }
 	}
 	deinit { _ = closeOwnedObservations() }
-	private static func signingLeaf(_ principal: SecCode) -> Data? {
-		OwnedRuntimePublisherSignature.currentLeaf(principal, role: .installer)
-	}
 	func verifyForPlistCustody() throws {
-		guard !closeAttempted, publisher.current(), getpid() == creator, getuid() == 0, geteuid() == 0, Self.signingLeaf(principal) == leaf,
+		guard !closeAttempted, publisher.current(), getpid() == creator, site.helper.runsAsRoot(), site.helper.leaf(of: principal) == leaf,
 			lifecycle.current(), lifecycle.permitsServiceProvision() else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 		if let publicationParent {
 			guard try publicationParent.withPublishedNamespace({ $0 === lifecycle }) else { throw OwnedRuntimeInstallFailure.traced(.principal) }
@@ -159,20 +153,21 @@ final class OwnedRuntimeCoreProvisionOwner {
 		guard !Thread.isMainThread else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 		lock.lock(); defer { lock.unlock() }
 		guard !serviceTouched, !committed, custody == nil else { throw OwnedRuntimeInstallFailure.traced(.destination) }
-		return try body(OwnedRuntimeCoreStart(target: Self.target,
+		let place = site.helper
+		return try body(OwnedRuntimeCoreStart(target: Self.target, run: { try self.site.run($0).status },
 			verify: { try self.verifyForPlistCustody() },
 			prepareCustody: { adoptExisting in
-				let custody = try OwnedRuntimeCorePlistCustody.createProduction(owner: self, adoptExisting: adoptExisting); self.custody = custody
+				let custody = try OwnedRuntimeCorePlistCustody.createProduction(owner: self, at: place, adoptExisting: adoptExisting); self.custody = custody
 				try custody.prepare()
 			},
 			prepareDirectories: {
-				try Self.prepareDirectories(parent: Self.dataURL.deletingLastPathComponent(), protected: true, admission: { try self.verifyForPlistCustody() })
+				try Self.prepareDirectories(parent: place.support, protected: place.protected, admission: { try self.verifyForPlistCustody() })
 			},
 			// Missing ancestors and denied observations refuse. They never become guessed ENOENT grants.
-			configurationAbsent: { try Self.configurationAbsent(parent: Self.dataURL.appendingPathComponent("config"), protected: true) },
+			configurationAbsent: { try Self.configurationAbsent(parent: place.support.appendingPathComponent("RemapRuntime/config"), protected: place.protected) },
 			custodyCurrent: { self.custody?.current() == true },
 			touch: { self.serviceTouched = true },
-			observe: { OwnedRuntimeCoreServiceOwner.acquire(afterProvision: self) },
+			observe: { OwnedRuntimeCoreServiceOwner.acquire(afterProvision: self, self.site) },
 			commit: { core in
 				guard core.startedCoreObservation(forProvision: self), self.custody?.commitRegistered(core: core, owner: self) == true else { return false }
 				self.committed = true; return true

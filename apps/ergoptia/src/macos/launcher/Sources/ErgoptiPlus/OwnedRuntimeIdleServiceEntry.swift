@@ -29,11 +29,11 @@ enum OwnedRuntimeIdleServiceEntry {
 		/// Removes this helper's own protected copy.
 		let retireStage: () -> Bool
 	}
-	static func runFirstInstallation() -> Result {
-		guard let owner = OwnedRuntimeFirstInstallOwner.acquire() else { return .refused }
+	static func runFirstInstallation(_ site: OwnedRuntimeCoreSite = OwnedRuntimeCoreSite(), place: OwnedRuntimeFirstPublication.Place? = nil) -> Result {
+		guard let owner = OwnedRuntimeFirstInstallOwner.acquire(site.helper, place: place) else { return .refused }
 		let publication = Publication(publish: owner.publishFirstInstallation, state: owner.snapshot, rollback: owner.rollbackUnpublishedFiles,
-			services: { OwnedRuntimeCoreProvisionOwner.acquire(afterPublication: owner).map(OwnedRuntimeServiceSteps.init(installing:)) },
-			retireStage: { OwnedRuntimeBootstrapStageOwner.acquire(afterPublication: owner)?.retire() == true })
+			services: { OwnedRuntimeCoreProvisionOwner.acquire(afterPublication: owner, site).map(OwnedRuntimeServiceSteps.init(installing:)) },
+			retireStage: { OwnedRuntimeBootstrapStageOwner.acquire(afterPublication: owner, site.helper)?.retire() == true })
 		let done = DispatchSemaphore(value: 0)
 		var result: Result = .cleanupPending
 		DispatchQueue(label: Identifiers.ServiceLabels.macosCore + ".idle-service-install", qos: .userInitiated).async {

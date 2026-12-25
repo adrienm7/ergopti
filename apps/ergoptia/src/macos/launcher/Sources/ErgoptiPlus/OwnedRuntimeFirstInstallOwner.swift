@@ -6,47 +6,42 @@ import Security
 
 final class OwnedRuntimeFirstInstallOwner {
 	typealias State = OwnedRuntimeFirstPublication.State
-	private static let identifier = Identifiers.SigningIds.runtimeInstaller
-	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private let lock = NSLock()
 	private let publisher: OwnedRuntimePublisherIdentity
 	private let principal: SecCode, leaf: Data, payloadURL: URL, helper: OwnedRuntimeInstallTree, source: OwnedRuntimeInstallTree
-	private let lifecycle: OwnedRuntimeServiceLifecycleLock
-	private lazy var publication = OwnedRuntimeFirstPublication(source: source, place: .init(parent: Self.parentURL),
+	private let lifecycle: OwnedRuntimeServiceLifecycleLock, site: OwnedRuntimeHelperSite, place: OwnedRuntimeFirstPublication.Place
+	private lazy var publication = OwnedRuntimeFirstPublication(source: source, place: place,
 		verify: { [unowned self] in try verify() },
-		validate: { [leaf] in try OwnedRuntimeInstallOwner.validateInstalledProductsForPeer(at: $0, leaf: leaf) })
+		validate: { [leaf, site] in try site.validateInstalled($0, leaf) })
 	private init(publisher: OwnedRuntimePublisherIdentity, principal: SecCode, leaf: Data, payloadURL: URL, helper: OwnedRuntimeInstallTree,
-		source: OwnedRuntimeInstallTree, lifecycle: OwnedRuntimeServiceLifecycleLock) {
+		source: OwnedRuntimeInstallTree, lifecycle: OwnedRuntimeServiceLifecycleLock, site: OwnedRuntimeHelperSite, place: OwnedRuntimeFirstPublication.Place) {
 		self.publisher = publisher; self.principal = principal; self.leaf = leaf; self.payloadURL = payloadURL; self.helper = helper
-		self.source = source; self.lifecycle = lifecycle
+		self.source = source; self.lifecycle = lifecycle; self.site = site; self.place = place
 	}
 	/// Production entry is derived only from the executing administrator-staged distinct signed helper.
-	static func acquire() -> OwnedRuntimeFirstInstallOwner? {
-		guard getuid() == 0, geteuid() == 0, Bundle.main.bundleIdentifier == identifier,
-			Bundle.main.bundleURL.pathExtension == "app", let resources = Bundle.main.resourceURL else { return nil }
-		guard let publisher = OwnedRuntimePublisherIdentity.currentStagedInstaller() else { return nil }
-		var principal: SecCode?
-		guard SecCodeCopySelf([], &principal) == errSecSuccess, let principal, let leaf = signingLeaf(principal), leaf == publisher.leaf,
-			let lifecycle = OwnedRuntimeServiceLifecycleLock.acquireExclusive() else { return nil }
+	/// - Parameter place: Where it publishes; nil for the site's own folders.
+	static func acquire(_ site: OwnedRuntimeHelperSite = OwnedRuntimeHelperSite(), place: OwnedRuntimeFirstPublication.Place? = nil) -> OwnedRuntimeFirstInstallOwner? {
+		guard site.isAdministratorHelper(), let resources = site.resources(), let publisher = site.publisher() else { return nil }
+		let leaf = publisher.leaf
+		guard let principal = site.principal(signedBy: publisher), let lifecycle = OwnedRuntimeServiceLifecycleLock.acquireExclusive(site) else { return nil }
 		var completed = false; defer { if !completed { _ = lifecycle.retire() } }
 		do {
-			let helper = try OwnedRuntimeInstallTree(root: Bundle.main.bundleURL, protected: true)
+			let helper = try site.tree(site.surroundings.bundle())
 			let payload = resources.appendingPathComponent("OwnedRuntime", isDirectory: true)
-			let source = try OwnedRuntimeInstallTree(root: payload, protected: true)
+			let source = try site.tree(payload)
 			try source.verify(); try helper.verify()
-			try OwnedRuntimeInstallOwner.validateInstalledProductsForPeer(at: payload, leaf: leaf)
+			try site.validateInstalled(payload, leaf)
 			try source.verify(); try helper.verify()
-			guard publisher.current(), lifecycle.current(), signingLeaf(principal) == leaf else { throw OwnedRuntimeInstallFailure.traced(.principal) }
+			guard publisher.current(), lifecycle.current(), site.leaf(of: principal) == leaf else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 			let owner = OwnedRuntimeFirstInstallOwner(publisher: publisher, principal: principal, leaf: leaf, payloadURL: payload,
-				helper: helper, source: source, lifecycle: lifecycle)
+				helper: helper, source: source, lifecycle: lifecycle, site: site,
+				place: place ?? .init(parent: site.support, daemons: site.services, protected: site.protected,
+					createJournal: { OwnedRuntimeInstallJournal.create(site) }))
 			completed = true; return owner
 		} catch { return nil }
 	}
-	private static func signingLeaf(_ principal: SecCode) -> Data? {
-		OwnedRuntimePublisherSignature.currentLeaf(principal, role: .installer)
-	}
 	private func verify() throws {
-		guard publisher.current(), getuid() == 0, geteuid() == 0, Self.signingLeaf(principal) == leaf, lifecycle.current() else { throw OwnedRuntimeInstallFailure.traced(.principal) }
+		guard publisher.current(), site.runsAsRoot(), site.leaf(of: principal) == leaf, lifecycle.current() else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 		try source.verify(); try helper.verify()
 	}
 	/// File publication is performed in this helper's dedicated worker, never a resident Lua/launcher event loop.
@@ -163,8 +158,8 @@ enum OwnedRuntimeInstallerEntry {
 		case filesPublishedCleanupPending = "files-published-cleanup-pending"
 		case refused, cleanupPending = "cleanup-pending"
 	}
-	static func runFirstInstallation() -> Result {
-		guard let owner = OwnedRuntimeFirstInstallOwner.acquire() else { return .refused }
+	static func runFirstInstallation(_ site: OwnedRuntimeHelperSite = OwnedRuntimeHelperSite(), place: OwnedRuntimeFirstPublication.Place? = nil) -> Result {
+		guard let owner = OwnedRuntimeFirstInstallOwner.acquire(site, place: place) else { return .refused }
 		let done = DispatchSemaphore(value: 0)
 		var result: Result = .cleanupPending
 		DispatchQueue(label: Identifiers.ServiceLabels.macosCore + ".first-install", qos: .userInitiated).async {
@@ -173,7 +168,7 @@ enum OwnedRuntimeInstallerEntry {
 				try owner.publishFirstInstallation()
 				guard owner.snapshot() == .filesPublished else { return }
 				result = .filesPublishedCleanupPending
-				if let stage = OwnedRuntimeBootstrapStageOwner.acquire(afterPublication: owner), stage.retire() {
+				if let stage = OwnedRuntimeBootstrapStageOwner.acquire(afterPublication: owner, site), stage.retire() {
 					result = .filesPublishedStagingRetired
 				}
 			} catch {

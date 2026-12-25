@@ -231,18 +231,16 @@ final class OwnedRuntimeCorePlistCustody {
 		if !plistParent.releaseOwnedDescriptors() { closeRefused = true }; if !ledgerParent.releaseOwnedDescriptors() { closeRefused = true }
 		return !closeRefused
 	}
-	static func createProduction(owner: OwnedRuntimeCoreProvisionOwner, adoptExisting: Bool = false) throws -> OwnedRuntimeCorePlistCustody {
-		try OwnedRuntimeCorePlistCustody(plistParentURL: URL(fileURLWithPath: "/Library/LaunchDaemons"),
-			ledgerParentURL: URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)"), bytes: try owner.fixedPlistBytes(), protected: true,
+	static func createProduction(owner: OwnedRuntimeCoreProvisionOwner, at site: OwnedRuntimeHelperSite, adoptExisting: Bool = false) throws -> OwnedRuntimeCorePlistCustody {
+		try OwnedRuntimeCorePlistCustody(plistParentURL: site.services, ledgerParentURL: site.support, bytes: try owner.fixedPlistBytes(), protected: site.protected,
 			adoptExisting: adoptExisting, admission: { [weak owner] in
 				guard let owner else { throw OwnedRuntimeInstallFailure.traced(.principal) }; try owner.verifyForPlistCustody()
 			})
 	}
 	/// The VirtualHIDDevice daemon job, admitted by the same Core provision custody that started the Core.
-	static func createProductionVirtualHID(owner: OwnedRuntimeCoreProvisionOwner, bytes: Data, adoptExisting: Bool = false) throws -> OwnedRuntimeCorePlistCustody {
+	static func createProductionVirtualHID(owner: OwnedRuntimeCoreProvisionOwner, at site: OwnedRuntimeHelperSite, bytes: Data, adoptExisting: Bool = false) throws -> OwnedRuntimeCorePlistCustody {
 		try owner.verifyForPlistCustody()
-		return try OwnedRuntimeCorePlistCustody(job: .virtualHID, plistParentURL: URL(fileURLWithPath: "/Library/LaunchDaemons"),
-			ledgerParentURL: URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)"), bytes: bytes, protected: true,
+		return try OwnedRuntimeCorePlistCustody(job: .virtualHID, plistParentURL: site.services, ledgerParentURL: site.support, bytes: bytes, protected: site.protected,
 			adoptExisting: adoptExisting, admission: { [weak owner] in
 				guard let owner else { throw OwnedRuntimeInstallFailure.traced(.principal) }; try owner.verifyForPlistCustody()
 			})
