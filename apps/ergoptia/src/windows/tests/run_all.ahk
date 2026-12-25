@@ -2159,6 +2159,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include ../shortcuts/ui/sequences_editor.ahk
 #Include unit/shortcuts/ui/test_sequences_editor.ahk
 #Include unit/ai/actions/test_trigger_shortcut_retired.ahk
+#Include unit/ai/agent/test_agent_journal.ahk
+#Include unit/ai/agent/test_agent_edges.ahk
 #Include unit/ai/navigation/test_hotkey_identity.ahk
 #Include unit/ai/navigation/test_nav_event_owner.ahk
 #Include unit/ai/nav_event_owner/owner_admission_fixtures.ahk
