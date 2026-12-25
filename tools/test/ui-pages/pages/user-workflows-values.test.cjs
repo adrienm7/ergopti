@@ -88,6 +88,16 @@ test('a picked command of an imported workflow is its approval, another value is
 	assert.equal(banner('open_url', 'https://a'), false);
 });
 
+test('an answer for a step deleted meanwhile approves nothing', () => {
+	const asked = step('run_command');
+	const page = open([asked, { kind: 'shell', command: 'rm' }], { origin: 'import' });
+	ask(page);
+	page.click(page.document.querySelectorAll('.btn-remove')[0]);
+	page.window.onParameterPicked({ target: 'run_command', value: '{"command":"ls"}' });
+	assert.equal(asked.parameter, undefined);
+	assert.equal(page.byId('import-banner').hidden, false, 'the other command still waits');
+});
+
 test('a step may run every workflow but its own', () => {
 	const page = open([step(CATALOGUE.workflow_action)], {}, [
 		workflow([], { id: 'wf_b', name: 'Beta' })
