@@ -162,7 +162,13 @@ function wrappers() {
 		['Gui_Create("o", "Ergopti"', clean(0)],
 		['Other("Ergopti")', clean(0)],
 		['"Gui_Create"("Ergopti")', clean(0)],
-		['Gui_Create . "(" "Ergopti")', clean(0)],
+		['Gui_Create . "(" "Ergopti")', clean(0)]
+	]);
+}
+
+/** What is a call, and what defines the function it names. */
+function definitions() {
+	hold([
 		// A call that opens a block is a call: only a definition is left alone.
 		['if set_window_title(w, "Ergopti x") {\n}', one(`1|set_window_title|${DOUBLE}|Ergopti x`)],
 		['static WindowTitle(label) {\n}', clean(0)],
@@ -472,6 +478,7 @@ function refusals({ root, plant, named, run, manifest, macos }) {
 
 reading();
 wrappers();
+definitions();
 rawWindows();
 assignments();
 hostTitles();
