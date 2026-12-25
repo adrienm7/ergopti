@@ -17,15 +17,21 @@
 /* ===================== */
 
 .page-top {
-	align-items: center;
 	background: var(--scale-card);
 	border-bottom: 0.0625rem solid var(--scale-card-edge);
-	display: flex;
 	flex-shrink: 0;
-	flex-wrap: wrap;
-	gap: 0 1.5rem;
 	padding: 0 1.25rem;
 	z-index: 100;
+}
+
+/* The row is a box of its own, not the header: Orca 51 joins the children of a
+   flex landmark into one line and puts its cursor back on the title, so its
+   « next landmark » never left the tabs. */
+.page-top-row {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.5rem;
 }
 
 .page-top h1 {
@@ -764,6 +770,9 @@ h2 > .stat-inline-tooltip {
 @media (max-width: 40em) {
 	.page-top {
 		padding: 0.75rem 1rem 0;
+	}
+
+	.page-top-row {
 		row-gap: 0.5rem;
 	}
 

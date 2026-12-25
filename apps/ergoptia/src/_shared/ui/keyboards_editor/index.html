@@ -29,7 +29,7 @@
 			<p class="intro note" data-i18n="keyboards_editor.intro"></p>
 		</header>
 		<main>
-			<section class="bar" aria-labelledby="keyboards-title">
+			<section role="region" class="bar" aria-labelledby="keyboards-title">
 				<p id="keyboards-empty" class="note" data-i18n="keyboards_editor.empty" hidden></p>
 				<fieldset id="current" class="group">
 					<legend class="theme-sr-only" data-i18n="keyviz.geometry_selector"></legend>
@@ -63,7 +63,7 @@
 				</fieldset>
 				<p id="none-connected" class="note" data-i18n="keyboards_editor.none_connected" hidden></p>
 			</section>
-			<section id="keys-section" aria-labelledby="keys-title" hidden>
+			<section role="region" id="keys-section" aria-labelledby="keys-title" hidden>
 				<h2 id="keys-title" data-i18n="keyboards_editor.pick"></h2>
 				<div class="tools">
 					<button
@@ -115,7 +115,7 @@
 				</details>
 				<figure id="board" class="board"></figure>
 				<div class="columns">
-					<section id="chosen" class="chosen" aria-labelledby="chosen-title" hidden>
+					<section role="region" id="chosen" class="chosen" aria-labelledby="chosen-title" hidden>
 						<h3 id="chosen-title"></h3>
 						<p id="chosen-tap"></p>
 						<p id="hold-field" class="field">
@@ -145,7 +145,7 @@
 						</p>
 						<p id="modifier-note" class="note" data-i18n="keyboards_editor.modifier_note"></p>
 					</section>
-					<section aria-labelledby="list-title">
+					<section role="region" aria-labelledby="list-title">
 						<h3 id="list-title" data-i18n="keyboards_editor.list_title"></h3>
 						<p id="list-empty" class="note" data-i18n="keyboard_map.empty" hidden></p>
 						<table id="columns" class="list" aria-labelledby="list-title">
