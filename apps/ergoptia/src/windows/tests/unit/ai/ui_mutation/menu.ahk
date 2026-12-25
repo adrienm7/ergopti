@@ -33,3 +33,6 @@
 #Include menu/test_g2kill_init.ahk
 #Include menu/test_g2kill_labels.ahk
 #Include menu/test_g2kill_models.ahk
+#Include menu/test_g5kill_logs.ahk
+#Include menu/test_g5kill_refusals.ahk
+#Include menu/test_g5kill_graph.ahk
