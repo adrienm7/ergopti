@@ -362,6 +362,7 @@ _UMF_RetryReservationCannotRetireSuccessor() {
 		Assert(!_Updater_RetireManagedFailure(Old), "exact retirement must reject foreign current owner")
 		Assert(_UpdaterManagedFailureOwner == Successor)
 	} finally {
+		SetTimer(_Updater_RebuildMenu, 0)
 		_UpdaterManagedFailureOwner := Saved[1]
 		_UpdaterSelfUpdateEpoch := Saved[2]
 		_UpdaterDownloadInProgress := Saved[3]

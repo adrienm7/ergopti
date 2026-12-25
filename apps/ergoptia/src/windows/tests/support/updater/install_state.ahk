@@ -51,6 +51,7 @@ UpdaterInstall_With(Fn, Doubles := []) {
 		DirCreate(Install.Folder)
 		EnvSet("LOCALAPPDATA", Install.Folder)
 		All := [[Ui_MsgBox, Box], [Updater_IsLocalSource, () => false], [_Updater_RebuildMenu, (*) => true],
+			[_Updater_ScheduleMenuRebuildForRequest, (*) => true],
 			[ProxyOverride_SpawnWorker, (Args*) => UpdaterInstall_Spawn(Install, Args*)]]
 		All.Push(Doubles*)
 		UpdaterDoubles_With(All, () => Fn(Install))

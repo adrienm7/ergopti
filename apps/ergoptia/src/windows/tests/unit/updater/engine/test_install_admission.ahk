@@ -71,6 +71,9 @@ _TIAD_Assets() {
 	AssertEqual(0, _Updater_FindAsset(StrReplace(Json, "6000000", "true"), _Updater_ReleaseAssetName(), "v9.9.9"),
 		"true is no size")
 	AssertEqual(0, _Updater_FindAsset(StrReplace(Json, "6000000", "6e6"), _Updater_ReleaseAssetName(), "v9.9.9"))
+	Listed := RegExReplace(Json, '"digest":\s*("[^"]*")', '"digest":[$1]', &Replaced)
+	AssertEqual(1, Replaced)
+	AssertEqual(0, _Updater_FindAsset(Listed, _Updater_ReleaseAssetName(), "v9.9.9"), "a list of digests is no digest")
 	for Text in ["{}", "[]", '{"assets":7}', '{"assets":[7]}', '{"assets":[]}', 7]
 		AssertEqual(0, _Updater_FindAsset(Text, _Updater_ReleaseAssetName(), "v9.9.9"), "release " . A_Index)
 	for Pair in [["", "v9.9.9"], [7, "v9.9.9"], [_Updater_ReleaseAssetName(), ""], [_Updater_ReleaseAssetName(), 7]]

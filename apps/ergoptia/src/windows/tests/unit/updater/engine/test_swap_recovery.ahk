@@ -199,6 +199,7 @@ _USTX_SuspendPulseInvalidatesQueuedStagingCompletion() {
 		Assert(!_UpdaterDownloadInProgress and !IsObject(_UpdaterDownloadWorker),
 			"suspend cancellation must release the transaction before returning")
 	} finally {
+		SetTimer(_Updater_RebuildMenu, 0)
 		_UpdaterDownloadInProgress := SavedDownloadInProgress
 		_UpdaterDownloadWorker := SavedDownloadWorker
 		_UpdaterSwapOwner := SavedSwapOwner

@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\..\support\updater\scripted_request.ahk
+
 _TUSV_Corpus() {
 	global _SharedDir
 	return JsonParse(FileRead(_SharedDir . "\tests\corpus\updater\check_session_vectors.json", "UTF-8"))
@@ -155,7 +157,8 @@ _TUSV_RateLimitedCase(Request, Shown) {
 	_Updater_InterpretResponse(403, "", "", "dev", "https://api.github.com/repos/o/r/releases", Request,
 		Map("remaining", "0", "reset", "86400"))
 	Assert(Request.HasOwnProp("RateLimited") && Request.RateLimited, "the exhausted limit is recorded on its check")
-	_Updater_OneClickUpdateCallback("", "v0.0.0-dev.144", Request, 0, true)
+	UpdaterDoubles_With([[_Updater_ScheduleMenuRebuildForRequest, (*) => true]],
+		() => _Updater_OneClickUpdateCallback("", "v0.0.0-dev.144", Request, 0, true))
 	Message := JsonParse(_UpdateCheck_StateJson(Shown[Shown.Length]))
 	; An exhausted limit is the service refusing, not the app failing: no Report
 	AssertEqual("unavailable", Message["state"])

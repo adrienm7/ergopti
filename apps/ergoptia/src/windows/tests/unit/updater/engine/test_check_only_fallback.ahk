@@ -94,7 +94,8 @@ Test("updater check-only: reject malformed stored list before revalidation", _TU
 
 ; Completes a manual check whose public feed is asked through Feed, not the network.
 _TUCO_Complete(Json, Request, Feed) {
-	UpdaterDoubles_With([[_Updater_FetchFeedJsonAsync, Feed]], () => _Updater_OneClickUpdateCallback(Json, "1.0.0", Request))
+	UpdaterDoubles_With([[_Updater_FetchFeedJsonAsync, Feed], [_Updater_ScheduleMenuRebuildForRequest, (*) => true]],
+		() => _Updater_OneClickUpdateCallback(Json, "1.0.0", Request))
 }
 
 ; Drives the manual check's completion with the window captured.

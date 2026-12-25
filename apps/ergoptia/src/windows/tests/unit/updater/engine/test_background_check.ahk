@@ -62,6 +62,12 @@ _TBGC_Record() {
 		_UpdaterCheckState := 0, Store.Values.Clear()
 		_Updater_CheckState()
 		AssertTrue(First != _UCSch_Record(Store)["seed"], "each install spreads its checks its own way")
+		Drawn(Bound) {
+			_UpdaterCheckState := 0, Store.Values.Clear()
+			UpdaterDoubles_With([[Random, (Bounds*) => Bounds[Bound]]], _Updater_CheckState)
+			return _UCSch_Record(Store)["seed"]
+		}
+		AssertEqual("0000000000000000 7fffffff7fffffff", Drawn(1) . " " . Drawn(2), "the widest range of seeds")
 	}
 	_TBGC_With(Stored, Map("seed", "s", "last_check_at", "noon", "failures", 2, "last_notified_tag", "v1.5.0"))
 	Stored(Store, Clock, Seen) {
@@ -184,7 +190,8 @@ _TBGC_Answers() {
 		Request := _TBGC_Request()
 		global _UpdaterPauseGeneration += 1
 		Writes := Store.Writes
-		_Updater_HandleBackgroundResult('{"tag_name":"v2.0.0"}', "1.0.0", Request)
+		Log := UpdaterLog_Of(() => _Updater_HandleBackgroundResult('{"tag_name":"v2.0.0"}', "1.0.0", Request))
+		AssertFalse(InStr(Log, "Background check"), "it is not even read: " . Log)
 		AssertEqual(Writes, Store.Writes, "an answer from before a pause is dropped")
 		AssertEqual(0, Seen.Balloons.Length)
 	}
@@ -317,8 +324,15 @@ _TBGC_TrayMessages() {
 		_Updater_ClaimBalloon()
 		AssertEqual("", _Updater_OnTrayMsg(0, 0x402, 0x404, 0), "the tray icon keeps its own handling")
 		AssertEqual(0, Clicks)
-		_Updater_OnTrayMsg(0, 0x405, 0x404, 0)
+		_Updater_OnTrayMsg(0, 0x202, 0x404, 0)
+		AssertEqual(0, Clicks, "a click on the icon is no click on the balloon")
+		AssertEqual("", _Updater_OnTrayMsg(0, 0x405, 0x404, 0))
 		AssertEqual(1, Clicks)
+		_Updater_ClaimBalloon()
+		loop 2
+			_Updater_OnTrayMsg(0, 0x402, 0x404, 0)
+		_Updater_OnTrayMsg(0, 0x405, 0x404, 0)
+		AssertEqual(1, Clicks, "another balloon has replaced the updater's")
 	}
 }
 Test("updater background: the tray messages are followed until the driver exits", _TBGC_TrayMessages)
@@ -332,7 +346,12 @@ _TBGC_Wake() {
 		AssertEqual(0, Woken, "the message returns at once")
 		UpdaterWait_Until(() => Woken == 1, "a wake looks at the schedule")
 	}
-	UpdaterDoubles_With([[SetTimer, (Fn, Period) => Armed.Push([Fn, Period])]], () => _Updater_OnPowerBroadcast(0x12, 0, 0x218, 0))
+	UpdaterDoubles_With([[SetTimer, (Fn, Period) => Armed.Push([Fn, Period])]], Broadcast)
+	Broadcast() {
+		for Event in [0x12, 0x7, 0x4, 0xA]
+			_Updater_OnPowerBroadcast(Event, 0, 0x218, 0)
+	}
+	AssertEqual(2, Armed.Length, "a wake, whoever caused it; never a sleep or a change of battery")
 	AssertTrue(Armed[1][1] == _Updater_ReevaluateAfterWake)
 	AssertEqual(-1, Armed[1][2], "once for each wake")
 }

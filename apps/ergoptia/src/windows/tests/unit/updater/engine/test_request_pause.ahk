@@ -152,6 +152,8 @@ _UpdaterTest_RestoreRequestState(Saved) {
 	global _UpdaterPendingManualPauseNoticeIds
 	global _UpdaterBackgroundGeneration
 	global _UpdaterMenuRebuildPending, _UpdaterPendingReleaseNotification
+	; A redraw asked for by the test must not run during the next one.
+	SetTimer(_Updater_RebuildMenu, 0)
 	_UpdaterTest_CleanupTransientConfigBundles(Saved)
 	_UpdaterAsyncRequests := Saved.Requests
 	_UpdaterAsyncCounter := Saved.Counter

@@ -294,6 +294,13 @@ _TBCad_Displaced() {
 		AssertEqual(0, Timer.Pending.Length)
 		AssertFalse(IsObject(_UpdaterBackgroundOwner))
 		_Updater_EndAsyncAdmissionBoundary(Boundary)
+		; A cadence closed while it is armed is freed whole, its scheduler included.
+		Freed := 0
+		Owned := {Call: (This, TimerFn, DelayMs) => DelayMs == 0 || !IsObject(Boundary := _Updater_BeginAsyncAdmissionBoundary("channel switch"))}
+		Owned.DefineProp("__Delete", {Call: (*) => Freed += 1})
+		Updater_StartBackgroundChecks(Owned), Owned := 0
+		_Updater_EndAsyncAdmissionBoundary(Boundary)
+		AssertEqual(1, Freed, "nothing keeps a closed cadence in memory")
 		During := () => (Updater_StopBackgroundChecks(false), _TBCad_Start(Timer))
 		Log := UpdaterLog_Of(() => AssertEqual(false, Updater_StartBackgroundChecks(Scheduler)))
 		AssertFalse(InStr(Log, "[ERROR]"), "the start that took over is no failure")
@@ -330,6 +337,10 @@ _TBCad_Wakes() {
 		AssertEqual(None, Wake(), "a check already under way arms the next look itself")
 		_UpdaterBackgroundOwner.Phase := "armed"
 		Timer.Answer := 0
+		Cancelled := 0
+		UpdaterDoubles_With([[_Updater_CancelAsyncChecks, (*) => Cancelled += 1]], () => Wake())
+		AssertEqual(0, Cancelled, "a check on its way is not lost with the timer")
+		Timer.Answer := 1, _TBCad_Start(Timer), Timer.Answer := 0
 		AssertContains(Wake(), "[ERROR] [Updater] Could not re-arm the background update timer after a wake: the scheduler refused the timer.`n")
 		AssertEqual(false, Answer)
 	}
