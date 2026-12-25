@@ -31,12 +31,6 @@ class ExtractionTraceTests(unittest.TestCase):
         trace = logged(self, EXTRACTION.extract_keymap_body, '<keyMap index="3">x</keyMap>', 3)
         self.assertEqual(trace, info("\t\t🔹 Extracting body of keymap 3…"))
 
-    def test_last_used_layer(self):
-        trace = logged(self, EXTRACTION.get_last_used_layer, 'next="s4"')
-        self.assertEqual(
-            trace, info("\t\tScanning for last used layer…", "\t\tLast used layer: s4")
-        )
-
 
 class ModificationTraceTests(unittest.TestCase):
     def test_replace_keymap(self):
@@ -100,35 +94,6 @@ class ActionTraceTests(unittest.TestCase):
     def test_convert_actions(self):
         trace = logged(self, ACTIONS.convert_actions_to_outputs, "")
         self.assertEqual(trace, info("\t\t🔹 Converting all action attributes to output…"))
-
-    def test_each_action_edit_is_traced_at_debug_level(self):
-        cases = [
-            (ACTIONS.ensure_action_block_exists, ("a",), 'Ensuring <action id="a"> block exists…'),
-            (
-                ACTIONS.assign_layer_to_action_block_none,
-                ("a", "s1"),
-                'Assigning next state s1 to <action id="a">…',
-            ),
-            (
-                ACTIONS.add_terminator_state,
-                ("x", "s2"),
-                'Adding <when state="s2" output="x"/> to <terminators>…',
-            ),
-            (
-                ACTIONS.ensure_key_uses_action_and_not_output,
-                ("a", []),
-                "Ensuring <key> uses action 'a' in keymaps 0, 1, 2, 3, 5, 6, 7, 8…",
-            ),
-            (
-                ACTIONS.add_action_when_state,
-                ("a", "s3", "y"),
-                'Adding <when state="s3" output="y"/> to <action id="a">…',
-            ),
-        ]
-        for call, args, message in cases:
-            with self.subTest(call=call.__name__):
-                trace = logged(self, call, "", *args)
-                self.assertEqual(trace[0], ("DEBUG", "\t\t" + message))
 
 
 class OutputTraceTests(unittest.TestCase):

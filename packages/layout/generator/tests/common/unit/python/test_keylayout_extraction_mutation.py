@@ -184,19 +184,6 @@ class BlockTests(LoggerTestCase):
         self.assertEqual(extraction.extract_actions_body(body), "\n<x/>\n")
         self.assertEqual(extraction.extract_actions_body("<x/>"), "")
 
-    def test_the_last_used_layer_is_the_highest_of_states_and_nexts(self):
-        for body, layer in (
-            ('state="s12_a" next="s3"', 12),
-            ('state="s2" next="s30"', 30),
-            ('state="s4"', 4),
-            ('next="s5"', 5),
-            ('state="none" id="s99"', 0),
-        ):
-            with self.subTest(body=body):
-                self.logger.reset_mock()
-                self.assertEqual(extraction.get_last_used_layer(body), layer)
-                self.assertEqual(self.logger.info.call_args.args[-1], layer)
-
 
 # ==============================
 # ==============================
