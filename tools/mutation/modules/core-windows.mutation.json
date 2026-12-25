@@ -286,6 +286,27 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "TimerCancel(Handle, NativeCancelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "_TimerAdapterCommitNative(Handle, BoundFn, IntervalMs, NativeSetFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "global _TIMER_ADAPTER_NEXT_ID  := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A number only has to be new: where the count starts does not matter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
 			"source": "if !(TimerDelayMsFromSeconds(DurationSec + 0) is Number)",
 			"original": "+",
 			"replacement": "-",
