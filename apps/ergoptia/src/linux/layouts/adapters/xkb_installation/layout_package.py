@@ -778,7 +778,7 @@ def strip_ergopti_rule_lines(rules_content: str) -> tuple[str, int]:
 
 
 def find_stale_bridge_links(system_root: Path) -> list[Path]:
-    """Find generation-2 symlinks/files left in the legacy XKB tree.
+    """Find generation-2 symlinks/files left in the legacy XKB tree, by name.
 
     Name and resolved-path comparisons are case-insensitive: the historical
     installers wrote CamelCase file names (``Ergopti_…``) under a lowercase
@@ -789,7 +789,7 @@ def find_stale_bridge_links(system_root: Path) -> list[Path]:
         component_dir = system_root / component
         if not component_dir.is_dir():
             continue
-        for entry in component_dir.iterdir():
+        for entry in sorted(component_dir.iterdir()):
             if PACKAGE_NAME not in entry.name.lower():
                 continue
             try:
