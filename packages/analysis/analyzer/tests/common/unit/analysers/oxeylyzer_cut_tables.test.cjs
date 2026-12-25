@@ -5,8 +5,8 @@
  * MODULE: Oxeylyzer On Cut Tables
  * DESCRIPTION:
  * A table cut to its most frequent n-grams, or the counts of one's own typing,
- * may hold more of a triple than of its pair. Oxeylyzer's estimate of the Shift
- * held along a run of spaces still ends.
+ * may hold a triple and not its pair, or more of it than of its pair. Oxeylyzer's
+ * trigram shares are still shares, and its estimate of the held Shift ends.
  * ==============================================================================
  */
 
@@ -29,6 +29,16 @@ function scoreWith(text, pairs) {
 	const bigrams = { ...table.bigrams, ...pairs };
 	return scores.score('oxeylyzer', QWERTY, { ...table, bigrams });
 }
+
+check('a capital whose pair the table lacks leaves the trigrams their shares', () => {
+	const text = Array(TIMES).fill('cat sat on The mat').join('\n');
+	const whole = scoreWith(text, {});
+	const cut = scoreWith(text, { Th: 0 });
+	const classes = Object.keys(whole.parts).filter((part) => whole.parts[part] > 0);
+	assert.ok(classes.length > 0, 'the text has trigrams');
+	// Every « Th » has its triple « The »: the triples alone say all of them.
+	for (const part of classes) assert.equal(cut.parts[part], whole.parts[part], part);
+});
 
 check('a run of spaces with more triples than pairs still ends', () => {
 	// « A », four spaces, « B »: Shift is held along the run, so the second capital
