@@ -1721,6 +1721,7 @@ global _AhkSubDir := ""
 ; against the recording KL_AppendLog stub rather than a copy of its row.
 #Include unit/metrics/engine/ergonomics/test_near_miss_row_privacy.ahk
 #Include unit/metrics/engine/test_walker.ahk
+#Include unit/metrics/engine/walker/test_character_counts.ahk
 #Include unit/metrics/engine/privacy/test_token_encoding.ahk
 #Include unit/metrics/engine/ergonomics/test_walker_json_flush_merge.ahk
 #Include unit/metrics/engine/ergonomics/test_walker_histogram_partitions.ahk

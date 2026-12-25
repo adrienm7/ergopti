@@ -487,13 +487,13 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 										}
 
 										; Auto-repeat.
-										if (Activity["last_char"] = k_c && delay > 0
+										if (Activity["last_char"] == k_c && delay > 0
 														&& delay <= KLWConst.AUTO_REPEAT_MAX_DELAY_MS)
 												eg["auto_repeat_count"] += 1
 										Activity["last_char"] := k_c
 
-										; Char class.
-										cls := KLW_CharClass(k_c)
+										; Char class of the character itself: its token escapes a typed "[".
+										cls := KLW_CharClass(char)
 										if (cls = "letter") {
 												cc["letter"] += 1
 										} else if (cls = "digit") {

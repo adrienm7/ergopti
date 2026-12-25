@@ -247,8 +247,9 @@ KLW_CharClass(c) {
 				return "digit"
 		if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122))
 				return "letter"
-		; Latin Extended (BMP) — feeds the breakdown chart, accuracy non-critical.
-		if (code >= 0xC0 && code <= 0x024F)
+		; Accented Latin, Greek, Cyrillic, Armenian and Hebrew, as far as the shared Lua
+		; walker's two-byte range goes: a Russian text is typed in letters too.
+		if (code >= 0xC0 && code <= 0x05FF)
 				return "letter"
 		; Bracket markers like [BS], [TAB] from the keystats pipeline.
 		if (SubStr(c, 1, 1) = "[" && SubStr(c, -1) = "]")
