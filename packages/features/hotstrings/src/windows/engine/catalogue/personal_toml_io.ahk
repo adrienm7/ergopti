@@ -1626,8 +1626,8 @@ _PersonalInfoEditorPathCurrent(Owner) {
 }
 
 _PersonalInfoEditorReceiptValid(Source) {
-	return Source is Map && Source.Get("admitted", 0) is Integer && Source["admitted"] == 1
-		&& Source.Get("present", -1) is Integer && (Source["present"] == 0 || Source["present"] == 1)
+	return Source is Map && Source.Get("admitted", 0) is Integer && Source.Get("admitted", 0) == 1
+		&& Source.Get("present", 0) is Integer && (Source.Get("present", -1) == 0 || Source.Get("present", -1) == 1)
 		&& Source.Get("bytes", 0) is Buffer && (Source["present"] || Source["bytes"].Size == 0)
 		&& Source.Get("target_key", 0) is String && Source["target_key"] != ""
 		&& Source.Get("configured_key", 0) is String && Source["configured_key"] != ""
