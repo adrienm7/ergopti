@@ -17,40 +17,20 @@ import XCTest
 
 final class OwnedRuntimePublisherIdentityTests: XCTestCase {
 	typealias Identity = OwnedRuntimePublisherIdentity
-	private let leaf = Data("one signer".utf8)
-	private var parent: URL!, bundle: URL!, program: URL!
+	private var fixture: OwnedRuntimePublisherFixture!
 	private var here = Identity.Surroundings()
-	private var fields: [String: Any] = [:]
+	private var parent: URL { fixture.parent }
+	private var bundle: URL { fixture.bundle }
+	private var program: URL { fixture.program }
+	private var leaf: Data { fixture.leaf }
 
 	override func setUpWithError() throws {
-		parent = try OwnedRuntimeFixtureDirectory.create()
-		bundle = parent.appendingPathComponent("Launcher.app")
-		program = bundle.appendingPathComponent("Contents/MacOS/Launcher")
-		try FileManager.default.createDirectory(at: program.deletingLastPathComponent(), withIntermediateDirectories: true)
-		try writeProgram()
+		fixture = try OwnedRuntimePublisherFixture()
 		answerWell()
 	}
-	override func tearDownWithError() throws { try FileManager.default.removeItem(at: parent) }
+	override func tearDownWithError() throws { try fixture.remove() }
 
-	private func writeProgram() throws {
-		try? FileManager.default.removeItem(at: program)
-		try Data("program".utf8).write(to: program)
-		XCTAssertEqual(chmod(program.path, 0o755), 0)
-	}
-	private func answerWell() {
-		fields = [kSecCodeInfoIdentifier as String: Identifiers.BundleIds.launcher, kSecCodeInfoCMS as String: Data([1]),
-				  kSecCodeInfoFlags as String: NSNumber(value: UInt32(0)), kSecCodeInfoMainExecutable as String: program as URL]
-		here = Identity.Surroundings()
-		here.users = { (501, 501) }
-		here.bundle = { [bundle] in bundle! }
-		here.identifier = { Identifiers.BundleIds.launcher }
-		here.executable = { [program] in program }
-		here.path = { [bundle] _ in bundle }
-		here.system.file = { _, _ in errSecSuccess }
-		here.system.running = { _, _ in errSecSuccess }
-		here.system.information = { _ in (errSecSuccess, self.fields) }
-		here.system.certificate = { [leaf] _ in leaf }
-	}
+	private func answerWell() { here = fixture.surroundings() }
 	private func refusal(line: UInt = #line) -> OwnedRuntimePublisherRefusal? {
 		let filesBefore = openFileCount()
 		defer { XCTAssertEqual(openFileCount(), filesBefore, "every file is closed again", line: line) }
@@ -79,16 +59,16 @@ final class OwnedRuntimePublisherIdentityTests: XCTestCase {
 			(.processIdentity, { self.here.users = { (0, 0) } }),
 			(.identifierMismatch, { self.here.identifier = { Identifiers.BundleIds.hammerspoon } }),
 			(.identifierMismatch, { self.here.identifier = { nil } }),
-			(.notApplicationBundle, { self.here.bundle = { [parent = self.parent!] in parent } }),
+			(.notApplicationBundle, { self.here.bundle = { [parent = self.parent] in parent } }),
 			(.notApplicationBundle, { self.here.executable = { nil } }),
 			(.translocated, { self.here.bundle = { URL(fileURLWithPath: "/private/var/folders/AppTranslocation/x/d/Launcher.app") } }),
 			(.codeUnavailable(missing), { self.here.principal = { (missing, nil) } }),
 			(.codeUnavailable(errSecSuccess), { self.here.principal = { (errSecSuccess, nil) } }),
 			(.unsigned, { self.here.system.running = { _, _ in errSecCSUnsigned } }),
 			(.pathMismatch, { self.here.path = { _ in nil } }),
-			(.pathMismatch, { self.here.path = { [parent = self.parent!] _ in parent } }),
-			(.pathMismatch, { self.fields[kSecCodeInfoMainExecutable as String] = self.bundle }),
-			(.pathMismatch, { self.fields[kSecCodeInfoMainExecutable as String] = nil }),
+			(.pathMismatch, { self.here.path = { [parent = self.parent] _ in parent } }),
+			(.pathMismatch, { self.fixture.fields[kSecCodeInfoMainExecutable as String] = self.bundle }),
+			(.pathMismatch, { self.fixture.fields[kSecCodeInfoMainExecutable as String] = nil }),
 		]
 		for (index, (expected, breaking)) in guards.enumerated() {
 			answerWell()
@@ -100,7 +80,7 @@ final class OwnedRuntimePublisherIdentityTests: XCTestCase {
 	func testTheProgramPathIsReadAgainAfterTheSignature() {
 		let changes: [() -> Void] = [
 			{ self.here.system.staticCode = self.second(self.here.system.staticCode) { _ in (errSecCSStaticCodeNotFound, nil) } },
-			{ self.here.system.information = self.second(self.here.system.information) { _ in (errSecCSStaticCodeNotFound, self.fields) } },
+			{ self.here.system.information = self.second(self.here.system.information) { _ in (errSecCSStaticCodeNotFound, self.fixture.fields) } },
 		]
 		for (index, breaking) in changes.enumerated() {
 			answerWell()
@@ -132,12 +112,12 @@ final class OwnedRuntimePublisherIdentityTests: XCTestCase {
 			("size-0", { XCTAssertEqual(truncate(self.program.path, 0), 0) }),
 		]
 		for (named, change) in changes {
-			try writeProgram()
+			try fixture.writeProgram()
 			try change()
 			XCTAssertEqual(refusal(), .executableRefused(named))
 			unlink(parent.path + "/other")
 		}
-		try writeProgram()
+		try fixture.writeProgram()
 		XCTAssertNil(refusal())
 	}
 
@@ -167,7 +147,7 @@ final class OwnedRuntimePublisherIdentityTests: XCTestCase {
 	}
 
 	func testAnythingThatChangesLaterIsNamed() throws {
-		var users: (real: uid_t, effective: uid_t) = (501, 501), place = bundle!, observed = leaf, valid = errSecSuccess, path = bundle!
+		var users: (real: uid_t, effective: uid_t) = (501, 501), place = bundle, observed = leaf, valid = errSecSuccess, path = bundle
 		here.users = { users }
 		here.bundle = { place }
 		here.path = { _ in path }
@@ -194,7 +174,7 @@ final class OwnedRuntimePublisherIdentityTests: XCTestCase {
 		let first = try Identity.acquireLauncher(in: here).get()
 		try FileManager.default.moveItem(at: program, to: parent.appendingPathComponent("moved"))
 		XCTAssertEqual(first.currentRefusal(), .imageChanged, "no program")
-		try writeProgram()
+		try fixture.writeProgram()
 		XCTAssertEqual(first.currentRefusal(), .imageChanged, "another program")
 		let second = try Identity.acquireLauncher(in: here).get()
 		try FileManager.default.moveItem(at: bundle, to: parent.appendingPathComponent("Old.app"))

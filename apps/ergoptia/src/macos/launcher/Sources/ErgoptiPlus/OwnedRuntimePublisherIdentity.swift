@@ -130,7 +130,9 @@ enum OwnedRuntimePublisherSignature {
 		guard sameLeafRunning == errSecSuccess else { return .failure(refusal(sameLeafRunning)) }
 		return .success(leaf)
 	}
-	static func currentLeaf(_ principal: SecCode, role: Role) -> Data? { try? inspectCurrent(principal, role: role).get() }
+	static func currentLeaf(_ principal: SecCode, role: Role, system: SystemAnswers = SystemAnswers()) -> Data? {
+		try? inspectCurrent(principal, role: role, system: system).get()
+	}
 }
 
 /// The exact guard that refused the running launcher (or staged helper) as Ergopti's publisher. Field report
