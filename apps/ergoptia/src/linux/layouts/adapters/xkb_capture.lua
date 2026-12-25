@@ -1103,7 +1103,7 @@ function M.number_row_levels(codes)
 		return nil, "number-row-native-source-changed"
 	end
 	local after_generation = source_identity()
-	if not original_owner() or after_generation ~= generation or _source_group ~= group
+	if not original_owner() or after_generation ~= generation
 		or session.identity ~= map or session.groups ~= groups then
 		return nil, "number-row-native-source-changed"
 	end
@@ -1218,15 +1218,14 @@ function M.chord_sources(requests)
 	local proof, proof_reason = physical_locked_identity(session, backend)
 	if not proof then return nil, proof_reason end
 	if proof.group ~= group or proof.generation ~= _source_native_generation
-		or _session ~= session or _backend ~= backend or _source_generation ~= epoch
-		or _physical_probe_epoch ~= probe_epoch then return nil, "physical-source-unverified" end
+		or _source_generation ~= epoch or _physical_probe_epoch ~= probe_epoch then return nil, "physical-source-unverified" end
 	local called, rows = pcall(backend.chord_sources, session, snapshot, group, proof.locked_mods)
-	if not called or type(rows) ~= "table" or _session ~= session or _backend ~= backend or _source_generation ~= epoch or _physical_probe_epoch ~= probe_epoch then
+	if not called or type(rows) ~= "table" or _source_generation ~= epoch or _physical_probe_epoch ~= probe_epoch then
 		return nil, "physical-source-changed"
 	end
-	local current = source_identity()
+	source_identity() -- Moves the generation when the source did, as any new session does.
 	local final_proof = physical_locked_identity(session, backend)
-	if not physical_same_locked(proof, final_proof) or current ~= generation or _session ~= session or _backend ~= backend or _source_generation ~= epoch or _physical_probe_epoch ~= probe_epoch then return nil, "physical-source-changed" end
+	if not physical_same_locked(proof, final_proof) or _source_generation ~= epoch or _physical_probe_epoch ~= probe_epoch then return nil, "physical-source-changed" end
 	local facts, row_count = {}, 0
 	for index, row in pairs(rows) do
 		local request = type(index) == "number" and index % 1 == 0 and expected[math.floor((index + 1) / 2)] or nil

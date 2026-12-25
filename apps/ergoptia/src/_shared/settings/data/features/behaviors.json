@@ -85,7 +85,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua",
 			"symbol": "local function resolve_press(keycode)",
-			"sha256": "ebba69f4d9b9fdac4e1dcb6e2d52edaf35739a65995e2aed112364b3fa668411"
+			"sha256": "73a8e9bb7af8bbce56ddd54767c052d9c325d96715231c287cdd1eaad65647c2"
 		},
 		{
 			"id": "linux-dead-consume",

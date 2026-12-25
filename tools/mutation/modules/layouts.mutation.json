@@ -548,6 +548,13 @@
 			"reason": "Weak keys only let an abandoned plan be collected: no plan is ever listed, and a lookup needs the token itself."
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/adapters/xkb_capture.lua",
+			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 or key > 10",
+			"original": "10",
+			"replacement": "11",
+			"reason": "The length was just checked to be 10, which means that nothing is stored at 11: only later positions reach this bound."
+		},
+		{
 			"file": "{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua",
 			"source": "local function u32(bytes, offset) return u16(bytes, offset) + u16(bytes, offset + 2) * 65536 end",
 			"original": "+",
