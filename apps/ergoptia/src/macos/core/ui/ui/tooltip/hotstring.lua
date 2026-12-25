@@ -455,7 +455,6 @@ end
 --- @param retry_delay_sec number|nil Explicit cleanup retry delay.
 local function arm_dequeue_timer(retry_delay_sec)
 	if not stop_dequeue_timer() then return false end
-	if not _dequeue_rows then return true end
 	local schedule_delay = retry_delay_sec
 		or Dequeue.next_expiry_delay_sec(_dequeue_rows, TimerScheduler.hotstring_time(), _dequeue_opts)
 	local generation = _ui_generation
@@ -799,7 +798,6 @@ end
 -- Prunes expired rows and re-renders the surviving stack, or hides when empty.
 _dequeue_tick = function()
 	local ok, err = xpcall(function()
-		if not _dequeue_rows then return end
 		local now = TimerScheduler.hotstring_time()
 		local owner_expired = nil
 		for _, row in ipairs(_dequeue_rows) do
