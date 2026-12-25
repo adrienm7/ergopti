@@ -57,7 +57,8 @@ helpers.describe("OpenSSL command receipts", function()
 		end
 	end)
 	helpers.it("leaves the text on stdin only, under no other descriptor", function()
-		eq(Command.exec("{ read -r text; [ -e /proc/$$/fd/4 ] && printf open || printf closed; }", "secret\n"), "closed")
+		-- The process that runs the tests may itself hold a fourth descriptor: only the text's own counts.
+		eq(Command.exec("{ read -r text; [ /proc/$$/fd/4 -ef /proc/$$/fd/0 ] && printf open || printf closed; }", "secret\n"), "closed")
 	end)
 	helpers.it("supervises every program of a pipeline that reads stdin or asks for it", function()
 		local output, reason = Command.exec("false | " .. CAT, "text")
