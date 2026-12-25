@@ -66,7 +66,7 @@ def emit(step, state, value):
 
 
 def load_bootstrap():
-    specification = importlib.util.spec_from_file_location("_ergopti_network_check", BOOTSTRAP)
+    specification = importlib.util.spec_from_file_location("_network_check_bootstrap", BOOTSTRAP)
     module = importlib.util.module_from_spec(specification)
     specification.loader.exec_module(module)
     return module

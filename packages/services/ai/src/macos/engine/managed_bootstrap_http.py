@@ -148,7 +148,7 @@ def _url(value, maximum):
 def _github_host():
     """The GitHub host declared once in _shared/core/text/data/identifiers.json."""
     specification = importlib.util.spec_from_file_location(
-        "_ergopti_bootstrap_identifiers", IDENTIFIERS
+        "_bootstrap_identifiers", IDENTIFIERS
     )
     if specification is None or specification.loader is None:
         raise BootstrapFailure("unavailable")
@@ -162,7 +162,7 @@ def _github_host():
 
 def _direct_route(url):
     specification = importlib.util.spec_from_file_location(
-        "_ergopti_bootstrap_proxy_policy", PROXY_POLICY
+        "_bootstrap_proxy_policy", PROXY_POLICY
     )
     if specification is None or specification.loader is None:
         raise BootstrapFailure("unavailable")
