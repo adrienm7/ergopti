@@ -149,11 +149,32 @@
 			"reason": "The searched text is a backslash or a NUL byte alone, neither of which is a Lua pattern on its own: a lone backslash is an ordinary character of Lua patterns, so both searches agree."
 		},
 		{
+			"file": "{ergoptia.linux}/core/network/engine/http_redirect_receipt.lua",
+			"source": "local block = bytes:sub(position, boundary + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The one byte more is the carriage return of the empty line that ends the frame: every line read here ends with a whole CRLF, so it belongs to none."
+		},
+		{
+			"file": "{ergoptia.linux}/core/network/engine/http_redirect_receipt.lua",
+			"source": "local code, rest = bytes:sub(position, boundary + 1):match(\"^HTTP/%d[%.%d]* (%d%d%d)[^\\r\\n]*\\r\\n(.*)$\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The one byte more is the carriage return of the empty line that ends the frame: every line read here ends with a whole CRLF, so it belongs to none."
+		},
+		{
 			"file": "{ergoptia.linux}/core/network/engine/managed_http_resume.lua",
 			"source": "local descriptor = uv.fs_open(path, \"r+\", 384) -- 0600.",
 			"original": "384",
 			"replacement": "385",
 			"reason": "The file is opened without being created, so its creation mode is never read."
+		},
+		{
+			"file": "{ergoptia.linux}/core/network/engine/openssl_cipher.lua",
+			"source": "assert(library.EVP_CipherInit_ex(context, cipher, nil, key, iv, encrypt and 1 or 0) == 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "EVP_CipherInit_ex takes 0 for decryption and -1 for no change; it reads any other value as 1, encryption."
 		},
 		{
 			"file": "{ergoptia.linux}/core/network/engine/openssl_command.lua",
