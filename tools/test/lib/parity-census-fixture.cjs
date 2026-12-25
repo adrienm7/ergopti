@@ -16,6 +16,8 @@ const { rel } = require('../../lib/repo-paths.cjs');
 
 const CAMPAIGNS = `${rel('docs.audits')}/platform-parity`;
 const at = (file) => `${TREES_REL}/${file}`;
+/** The application folder, a prefix a report may spell. */
+const APP = TREES_REL.slice(0, TREES_REL.lastIndexOf('/'));
 
 /** Lines of code, numbered so each file's content is its own. */
 const code = (name, count) =>
@@ -52,7 +54,7 @@ const REPORT_ONE = (sha) => `# One
 
 Audited source: \`${sha.slice(0, 12)}\`
 
-Read \`windows/modules/llm/\`, ./moved.lua, apps/ergoptia/linux/modules/changed.{lua,sh} and
+Read \`windows/modules/llm/\`, ./moved.lua, ${APP}/linux/modules/changed.{lua,sh} and
 linux/modules/gone.lua. init.lua is everywhere, four.lua in four places.
 Not taken: \`modules/never/\`, only \`linux\`.
 `;
@@ -125,4 +127,4 @@ function plantCensus(repo) {
 	return { pin, added, head, census: `${CAMPAIGNS}/2026-11-30-own/census.json` };
 }
 
-module.exports = { plantCensus, CAMPAIGNS, at, code };
+module.exports = { plantCensus, CAMPAIGNS };

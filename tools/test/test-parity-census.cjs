@@ -20,8 +20,10 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const Census = require('../audit/parity-census.cjs');
+const Patch = require('../audit/parity-patch.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { plantCensus } = require('./lib/parity-census-fixture.cjs');
+const { plantCensus, CAMPAIGNS } = require('./lib/parity-census-fixture.cjs');
+const { rel } = require('../lib/repo-paths.cjs');
 
 /** Runs the reconciliation; the document and what went to the two streams. */
 async function reconcile(repo, argv) {
@@ -97,7 +99,7 @@ async function document(repo) {
 	assert.equal(read.census_sha, planted.head);
 	assert.equal(read.previous_sha, planted.pin);
 	assert.match(read.meaning, /Not proof of review/);
-	assert.equal(read.tool, 'tools/audit/parity-census.cjs');
+	assert.equal(read.tool, [rel('tools'), 'audit', 'parity-census.cjs'].join('/'));
 	const row = (campaign, sha, source, named, scope = []) => ({
 		campaign,
 		sha,
@@ -167,7 +169,7 @@ async function refusals(repo) {
 		await assert.rejects(reconcile(repo, argv), { message });
 	const planted = plantCensus(repo);
 	const census = path.join(repo.root, planted.census);
-	const report = 'docs/audits/platform-parity/2026-11-07-new/report.md';
+	const report = `${CAMPAIGNS}/2026-11-07-new/report.md`;
 	repo.write(report, 'no pin\n');
 	await assert.rejects(reconcile(repo, ['--census', census]), {
 		message: /2026-11-07-new: no pinned source and no adding commit$/
@@ -192,7 +194,7 @@ function pathOnly() {
 		['#Include a\\b.ahk', '#Include  c\\d.ahk'],
 		['same words', 'same words']
 	])
-		assert.equal(Census.pathOnlyPair(before, after), true, after);
+		assert.equal(Patch.pathOnlyPair(before, after), true, after);
 	for (const [before, after] of [
 		['require("a/b")', 'require("a/b", 1)'],
 		['x = a.b', 'x = c.d'],
@@ -201,12 +203,12 @@ function pathOnly() {
 		['x = other', 'x = lib.new.name'],
 		['v = A.B.C', 'v = D.E.F']
 	])
-		assert.equal(Census.pathOnlyPair(before, after), false, after);
+		assert.equal(Patch.pathOnlyPair(before, after), false, after);
 }
 
 /** A patch read line by line. */
 function patch() {
-	const parser = Census.patchParser();
+	const parser = Patch.patchParser();
 	for (const line of [
 		'diff --git a/x/o ld.lua b/x/n ew.lua',
 		'similarity index 90%',
@@ -251,7 +253,7 @@ function patch() {
 		file('z', 'z', { lines: 1, behaviour: 1, added: true }),
 		file('p', 'q')
 	]);
-	assert.throws(() => Census.patchParser().line('diff --git nonsense'), {
+	assert.throws(() => Patch.patchParser().line('diff --git nonsense'), {
 		message: 'unparsed patch header: diff --git nonsense'
 	});
 }
