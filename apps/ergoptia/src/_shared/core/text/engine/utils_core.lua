@@ -343,7 +343,7 @@ function M.diff_strings(old_str, new_str)
 			table.insert(rev_ops, {type="ins", char=rem_t2[j], is_tail=(i == len1)})
 			j = j - 1
 		else
-			table.insert(rev_ops, {type="del", char=rem_t1[i]})
+			table.insert(rev_ops, {char=rem_t1[i]})
 			i = i - 1
 		end
 	end
@@ -357,6 +357,7 @@ function M.diff_strings(old_str, new_str)
 			table.insert(out, {char=op.char, color="green"})
 		elseif op.type == "ins" then
 			table.insert(out, {char=op.char, color=op.is_tail and "orange" or "green"})
+		-- What is left is a deletion.
 		-- Convert preceding grey characters to green if they are adjacent to a deletion
 		elseif #out > 0 and out[#out].color == "grey" and not op.char:match("%s") then
 			out[#out].color = "green"

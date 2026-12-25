@@ -266,6 +266,118 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "An equal index assigns the value last already holds."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/utils_core.lua",
+			"source": "while p < #t1 and t1[p+1] == t2[p+1] do",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Past the end of the old text the next characters only agree when both texts are the same, and two equal texts show nothing either way."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if j == nil then return nil end",
+			"original": "j == nil",
+			"replacement": "false",
+			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if document == nil then return nil end",
+			"original": "document == nil",
+			"replacement": "false",
+			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if val then",
+			"original": "val",
+			"replacement": "true",
+			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if val == nil then return nil end",
+			"original": "val == nil",
+			"replacement": "false",
+			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if output == nil then return PARSE_ERROR end",
+			"original": "output == nil",
+			"replacement": "false",
+			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "local boundary, cursor = nil, 3",
+			"original": "3",
+			"replacement": "4",
+			"reason": "This branch needs an unmatched quote in the group name, so the name is never empty and the closing brackets never start at the third character."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "boundary, cursor = closing, closing + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The next closing pair must stand before another hash, so it cannot overlap the pair just found."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if boundary then line = line:sub(1, boundary + 1) end",
+			"original": "boundary",
+			"replacement": "true",
+			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_list.lua",
+			"source": "local previous, appended, inverse_before, inverse_order = 0, false, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A place starts at one, so the first record compares the same way with zero and one, and the order is only read after a place was seen."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_list.lua",
+			"source": "and (index.before > inverse_before or index.before == inverse_before and index.order > inverse_order),",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two removed records never share one order, and the same one cannot return twice: the duplicate check above refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_list.lua",
+			"source": "assert(not appended and index > previous and index >= inverse_before, \"saved model source records cannot be reordered\")",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The same source record cannot be mapped twice: the duplicate check above refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_list.lua",
+			"source": "local list_end = final_element and final_element.last or capture.insert - 1",
+			"original": "-",
+			"replacement": "+",
+			"reason": "What follows removed records is a header of at least three characters or the end of the file, so the comparison with the length of the file gives the same answer."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_list.lua",
+			"source": "local list_end = final_element and final_element.last or capture.insert - 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "What follows removed records is a header of at least three characters or the end of the file, so the comparison with the length of the file gives the same answer."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if val == nil then return PARSE_ERROR end",
+			"original": "val == nil",
+			"replacement": "false",
+			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if list == nil then return PARSE_ERROR end",
+			"original": "list == nil",
+			"replacement": "false",
+			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
 		}
 	]
 }

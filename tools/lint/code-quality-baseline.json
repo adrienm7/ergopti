@@ -212,7 +212,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/reader.lua": {
-			"complex_function": 6,
+			"complex_function": 5,
 			"duplicate_block": 2,
 			"long_file": 5,
 			"long_function": 3
