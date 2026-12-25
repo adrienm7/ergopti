@@ -120,6 +120,18 @@ local function add_ffi(native, symbols, types)
 	end
 end
 
+local host_ffi_loaded, host_ffi = pcall(require, "ffi")
+-- What these functions answer for « nothing »: reading a field of it ends the process.
+local RECORDS = { atspi_text_get_selection = "struct { int start_offset, end_offset; } *",
+	atspi_text_get_character_extents = "struct { int x, y, width, height; } *" }
+
+--- The NULL a library function answers, nil for one that gives no record.
+--- @param symbol string Function name.
+--- @return any null
+function M.null(symbol)
+	return host_ffi_loaded and RECORDS[symbol] and host_ffi.cast(RECORDS[symbol], nil) or nil
+end
+
 --- Builds the stand-in without any library.
 --- @return table native { ffi, define, faults, before, calls, loads, declarations, … }
 function M.new()
@@ -143,7 +155,7 @@ function M.new()
 				assert(slot[0] == nil, "an error slot is cleared before it is used again")
 				slot[0] = native.allocate({ kind = "error" })
 			end
-			if not fault.keep then return fault.value end
+			if not fault.keep then return fault.value ~= nil and fault.value or M.null(symbol) end
 		end
 		return body(...)
 	end
