@@ -3369,6 +3369,168 @@
 			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
 		},
 		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 15,
+			"column": 40,
+			"mutator": "ConditionalExpression",
+			"source": "return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);",
+			"replacement": "false",
+			"reason": "the only caller refuses every host but macOS before reading an input, so the Windows branch is never taken"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 15,
+			"column": 53,
+			"mutator": "StringLiteral",
+			"source": "return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);",
+			"replacement": "\"\"",
+			"reason": "the only caller refuses every host but macOS before reading an input, so the Windows branch is never taken"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 15,
+			"column": 64,
+			"mutator": "ConditionalExpression",
+			"source": "return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);",
+			"replacement": "true",
+			"reason": "the only caller refuses every host but macOS before reading an input, so the Windows branch is never taken"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 15,
+			"column": 64,
+			"mutator": "EqualityOperator",
+			"source": "return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);",
+			"replacement": "Number(named.dev) !== 0",
+			"reason": "the only caller refuses every host but macOS before reading an input, so the Windows branch is never taken"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 74,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!line.trim()) continue;",
+			"replacement": "false",
+			"reason": "a blank line matches neither the frame nor the diagnostic pattern"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 74,
+			"column": 8,
+			"mutator": "MethodExpression",
+			"source": "if (!line.trim()) continue;",
+			"replacement": "line",
+			"reason": "a blank line matches neither the frame nor the diagnostic pattern"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 89,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (duration === null || duration < NATIVE_SILENCE_SECONDS || duration > 60)",
+			"replacement": "false",
+			"reason": "a missing duration counts as zero, which is below the silence budget"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 105,
+			"column": 26,
+			"mutator": "ConditionalExpression",
+			"source": "case_duration_seconds: duration !== null && duration >= 0 && duration <= 60 ? duration : null,",
+			"replacement": "true",
+			"reason": "a duration read from the transcript is never negative, and a missing one is reported as null either way"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 105,
+			"column": 26,
+			"mutator": "ConditionalExpression",
+			"source": "case_duration_seconds: duration !== null && duration >= 0 && duration <= 60 ? duration : null,",
+			"replacement": "true",
+			"reason": "a duration read from the transcript is never negative, and a missing one is reported as null either way"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 105,
+			"column": 26,
+			"mutator": "LogicalOperator",
+			"source": "case_duration_seconds: duration !== null && duration >= 0 && duration <= 60 ? duration : null,",
+			"replacement": "duration !== null || duration >= 0",
+			"reason": "a duration read from the transcript is never negative, and a missing one is reported as null either way"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 164,
+			"column": 10,
+			"mutator": "EqualityOperator",
+			"source": "while (length < bytes.length) {",
+			"replacement": "length <= bytes.length",
+			"reason": "one more read of zero bytes returns zero and ends the loop"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 191,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (end < 0 || hash(test.slice(start, end)) !== METHOD_SHA)",
+			"replacement": "false",
+			"reason": "a missing end marker gives a slice whose hash still differs, and a found one is never at zero"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 191,
+			"column": 6,
+			"mutator": "EqualityOperator",
+			"source": "if (end < 0 || hash(test.slice(start, end)) !== METHOD_SHA)",
+			"replacement": "end <= 0",
+			"reason": "a missing end marker gives a slice whose hash still differs, and a found one is never at zero"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 198,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (roleEnd < 0 || hash(worker.slice(role, roleEnd)) !== ROLE_SHA)",
+			"replacement": "false",
+			"reason": "a missing end marker gives a slice whose hash still differs, and a found one is never at zero"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 198,
+			"column": 6,
+			"mutator": "EqualityOperator",
+			"source": "if (roleEnd < 0 || hash(worker.slice(role, roleEnd)) !== ROLE_SHA)",
+			"replacement": "roleEnd <= 0",
+			"reason": "a missing end marker gives a slice whose hash still differs, and a found one is never at zero"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 232,
+			"column": 10,
+			"mutator": "StringLiteral",
+			"source": ".split('\\0')",
+			"replacement": "\"\"",
+			"reason": "any untracked path, whole or cut into characters, is refused alike"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 280,
+			"column": 21,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Lease silence source epoch changed.');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 299,
+			"column": 19,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Lease silence evidence arguments refused.');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line"
+		},
+		{
 			"file": "diagnostics/macos_release_stage_native_receiving.cjs",
 			"line": 46,
 			"column": 43,
@@ -3745,6 +3907,222 @@
 			"source": "JSON.parse(fs.readFileSync(args[0], 'utf8')),",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 60,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!line.trim()) continue;",
+			"replacement": "false",
+			"reason": "a blank line matches no frame, marker or diagnostic"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 60,
+			"column": 8,
+			"mutator": "MethodExpression",
+			"source": "if (!line.trim()) continue;",
+			"replacement": "line",
+			"reason": "a blank line matches no frame, marker or diagnostic"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 63,
+			"column": 70,
+			"mutator": "StringLiteral",
+			"source": "const raw = line.startsWith(MARKER) ? line.slice(MARKER.length) : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is a status number"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 148,
+			"column": 6,
+			"mutator": "EqualityOperator",
+			"source": "if (boundary < 0) throw new Error('SDK observation method boundary unavailable.');",
+			"replacement": "boundary <= 0",
+			"reason": "the boundary follows the method opening, so it is never at zero"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 160,
+			"column": 3,
+			"mutator": "StringLiteral",
+			"source": "'SDK_PERMISSION_OBSERVATION caller=native-test-product',",
+			"replacement": "\"\"",
+			"reason": "the statement that follows in this list contains this text"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 192,
+			"column": 46,
+			"mutator": "StringLiteral",
+			"source": "if (run && (!/^[1-9][0-9]*$/.test(run.id || '') || !/^[1-9][0-9]*$/.test(run.attempt || '')))",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is a run number"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 192,
+			"column": 90,
+			"mutator": "StringLiteral",
+			"source": "if (run && (!/^[1-9][0-9]*$/.test(run.id || '') || !/^[1-9][0-9]*$/.test(run.attempt || '')))",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "neither placeholder is a run number"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 240,
+			"column": 54,
+			"mutator": "StringLiteral",
+			"source": "if (process.platform !== 'darwin') throw new Error('Real macOS SDK receiving is required.');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 245,
+			"column": 20,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('The actual native workflow candidate is required.');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 246,
+			"column": 28,
+			"mutator": "ConditionalExpression",
+			"source": "if (args.length === 3 && args[0] === 'begin') {",
+			"replacement": "true",
+			"reason": "a three-argument call that is not \"begin\" already failed the candidate test: it has no fifth argument"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 255,
+			"column": 20,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('SDK observation evidence arguments refused.');",
+			"replacement": "\"\"",
+			"reason": "the only catch prints one fixed line"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 13,
+			"column": 25,
+			"mutator": "ConditionalExpression",
+			"source": "const hash = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);",
+			"replacement": "true",
+			"reason": "every hash is then compared with a computed text, which no other type equals"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 20,
+			"column": 25,
+			"mutator": "StringLiteral",
+			"source": "if (!Buffer.from(text, 'utf8').equals(data)) refuse();",
+			"replacement": "\"\"",
+			"reason": "an empty encoding is UTF-8"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 24,
+			"column": 10,
+			"mutator": "BlockStatement",
+			"source": "} catch {",
+			"replacement": "{}",
+			"reason": "an unparsed value stays undefined and the shape check refuses it"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 30,
+			"column": 64,
+			"mutator": "ArrayDeclaration",
+			"source": "const tokens = text.match(/\"(?:[^\"\\\\]|\\\\.)*\"|[{}\\[\\]:,]/g) || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "valid JSON has no token in the placeholder and no key outside an object"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 31,
+			"column": 16,
+			"mutator": "ArrayDeclaration",
+			"source": "const stack = [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "valid JSON has no token in the placeholder and no key outside an object"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 37,
+			"column": 12,
+			"mutator": "MethodExpression",
+			"source": "else if (token.startsWith('\"') && tokens[index + 1] === ':') {",
+			"replacement": "token.endsWith('\"')",
+			"reason": "a string token starts and ends with its quote, and only strings precede a colon"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 37,
+			"column": 29,
+			"mutator": "StringLiteral",
+			"source": "else if (token.startsWith('\"') && tokens[index + 1] === ':') {",
+			"replacement": "\"\"",
+			"reason": "a string token starts and ends with its quote, and only strings precede a colon"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 53,
+			"column": 73,
+			"mutator": "StringLiteral",
+			"source": "if (typeof value.value !== 'string' || Buffer.byteLength(value.value, 'utf8') > 1024) refuse();",
+			"replacement": "\"\"",
+			"reason": "an empty encoding is UTF-8"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 78,
+			"column": 4,
+			"mutator": "ConditionalExpression",
+			"source": "typeof event !== 'object' ||",
+			"replacement": "false",
+			"reason": "a value that is no object fails the key check that follows"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 124,
+			"column": 4,
+			"mutator": "ConditionalExpression",
+			"source": "status.size === 0",
+			"replacement": "false",
+			"reason": "an empty file fails to parse just after"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 199,
+			"column": 6,
+			"mutator": "MethodExpression",
+			"source": "if (fs.readdirSync(root).sort().join(',') !== expected.sort().join(',')) refuse();",
+			"replacement": "fs.readdirSync(root)",
+			"reason": "readdirSync answers sorted names and the expected list is already in order"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 204,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "fs.readdirSync(root).sort().join(',') !== expected.sort().join(',')",
+			"replacement": "fs.readdirSync(root)",
+			"reason": "readdirSync answers sorted names and the expected list is already in order"
+		},
+		{
+			"file": "diagnostics/tis_evidence_transport.cjs",
+			"line": 204,
+			"column": 45,
+			"mutator": "MethodExpression",
+			"source": "fs.readdirSync(root).sort().join(',') !== expected.sort().join(',')",
+			"replacement": "expected",
+			"reason": "readdirSync answers sorted names and the expected list is already in order"
 		},
 		{
 			"file": "diagnostics/windows_group7_trace.cjs",
