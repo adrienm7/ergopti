@@ -170,9 +170,11 @@ final class LeaseOuterSupervisionTests: XCTestCase {
 
 	func testAnInnerThatCannotCloseTheGuardiansFilesIsNotStarted() throws {
 		/// Starts a real inner, but cannot be told which files it must not inherit.
-		struct Plain: LeaseInnerSpawning { let real: PosixLeaseInnerSpawner; func spawn(identity: LeaseIdentity) -> SpawnedLeaseInner? { real.spawn(identity: identity) } }
-		_ = try outer()
-		let plain = Plain(real: PosixLeaseInnerSpawner(executablePath: folder.appendingPathComponent("launcher").path))
+		struct Plain: LeaseInnerSpawning {
+			let path: String
+			func spawn(identity: LeaseIdentity) -> SpawnedLeaseInner? { PosixLeaseInnerSpawner(executablePath: path).spawn(identity: identity) }
+		}
+		let plain = Plain(path: folder.appendingPathComponent("launcher").path)
 		guardian.childCloseDescriptors = [40]
 		XCTAssertEqual(run(try outer(spawner: plain)), LeaseWorkerExit.innerSpawnFailed.rawValue)
 		renew()

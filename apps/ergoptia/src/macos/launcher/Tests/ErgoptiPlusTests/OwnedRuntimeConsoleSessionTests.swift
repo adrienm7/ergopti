@@ -400,7 +400,7 @@ final class OwnedRuntimeConsoleSessionTests: XCTestCase {
 		let account = try XCTUnwrap(Console.Session().account(getuid()))
 		XCTAssertEqual(account.user, getuid())
 		XCTAssertEqual(account.name, NSUserName())
-		XCTAssertEqual(account.home, NSHomeDirectoryForUser(NSUserName()))
+		XCTAssertEqual(account.home, String(cString: try XCTUnwrap(getpwuid(getuid())).pointee.pw_dir))
 		XCTAssertNil(Console.Session().account(4_000_000_000))
 	}
 }

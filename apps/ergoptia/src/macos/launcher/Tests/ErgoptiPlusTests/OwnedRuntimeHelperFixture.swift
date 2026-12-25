@@ -183,9 +183,17 @@ final class OwnedRuntimeHelperFixture {
 /// Runs the body away from the main thread: the helper's owners refuse to block it.
 func offMainThread<T>(_ body: @escaping () throws -> T) throws -> T {
 	let done = DispatchSemaphore(value: 0)
-	var result: Result<T, Error>?
-	Thread.detachNewThread { result = Result(catching: body); done.signal() }
+	var result: Result<T, Error>?, work: (() throws -> T)? = body
+	// The body goes before the wait ends: what it holds must not outlive this call.
+	Thread.detachNewThread { result = work.map { body in Result { try body() } }; work = nil; done.signal() }
 	done.wait()
+	defer { result = nil }
 	return try XCTUnwrap(result).get()
+}
+/// Fails unless the files open now come back to this count: a queue lets go of its last block just after its answer.
+func assertOpenFiles(comeBackTo count: Int, _ message: String, line: UInt = #line, file: StaticString = #filePath) {
+	let deadline = ProcessInfo.processInfo.systemUptime + 5
+	while openFileCount() != count && ProcessInfo.processInfo.systemUptime < deadline { usleep(LauncherTimings.testFastPoll.microseconds) }
+	XCTAssertEqual(openFileCount(), count, message, file: file, line: line)
 }
 #endif

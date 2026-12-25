@@ -24,7 +24,7 @@ final class OwnedRuntimeHelperAdmissionTests: XCTestCase {
 	override func setUpWithError() throws { files = openFileCount(); fixture = try Fixture() }
 	override func tearDownWithError() throws {
 		try fixture.remove(); fixture = nil
-		XCTAssertEqual(openFileCount(), files, "a refused owner holds nothing")
+		assertOpenFiles(comeBackTo: files, "a refused owner holds nothing")
 	}
 	private func renew() throws { try fixture.remove(); fixture = try Fixture() }
 

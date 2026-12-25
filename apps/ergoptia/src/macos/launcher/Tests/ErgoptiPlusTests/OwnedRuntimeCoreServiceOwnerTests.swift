@@ -24,7 +24,7 @@ final class OwnedRuntimeCoreServiceOwnerTests: XCTestCase {
 	override func setUpWithError() throws { files = openFileCount(); try begin() }
 	override func tearDownWithError() throws {
 		try fixture.remove(); fixture = nil
-		XCTAssertEqual(openFileCount(), files, "the owner holds nothing once gone")
+		assertOpenFiles(comeBackTo: files, "the owner holds nothing once gone")
 	}
 	private func begin() throws { fixture = try Fixture(); try fixture.writeInstalled(); try fixture.startCore() }
 	private func renew() throws { try fixture.remove(); try begin() }

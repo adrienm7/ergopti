@@ -25,7 +25,7 @@ final class OwnedRuntimeWholeInstallTests: XCTestCase {
 	override func setUpWithError() throws { files = openFileCount(); fixture = try Fixture() }
 	override func tearDownWithError() throws {
 		try fixture.remove(); fixture = nil
-		XCTAssertEqual(openFileCount(), files, "every file the helper held is closed")
+		assertOpenFiles(comeBackTo: files, "every file the helper held is closed")
 	}
 	private func install() throws -> (result: Install.Result, trail: [String]) {
 		try capturingInstallTrail { Install.runFirstInstallation(fixture.site, place: fixture.place()) }
