@@ -20,9 +20,234 @@
 				"{tools.test}/test-menu-delegation-evidence.cjs",
 				"{tools.test}/test-menu-shared-delegation.cjs",
 				"{tools.test}/test-menu-capability-gating.cjs",
-				"{tools.test}/test-menu-category-off-rule.cjs"
+				"{tools.test}/test-menu-category-off-rule.cjs",
+				"{tools.test}/test-menu-parent-source-candidates.cjs",
+				"{tools.test}/test-menu-declaration-edges.cjs",
+				"{tools.test}/test-menu-construction-reader-edges.cjs",
+				"{tools.test}/test-menu-delegation-edges.cjs",
+				"{tools.test}/test-menu-selected-group.cjs",
+				"{tools.test}/test-menu-reader-memory.cjs",
+				"{tools.test}/test-tool-owned-readers.cjs"
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools.lib}/menu-publication-readers.cjs",
+			"source": "if (!mentioned.has(section)) mentioned.set(section, source.includes(section));",
+			"original": "!mentioned.has(section)",
+			"replacement": "true",
+			"reason": "includes of one immutable source always answers the same, so asking again fills the map with the same value"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "for (let index = 0; index < format.length; index += 1) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the extra step reads past the string, whose undefined byte is no percent sign"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "else if (following !== '%') return -1;",
+			"original": "-1",
+			"replacement": "undefined",
+			"reason": "every caller compares the slot count with 1 or 2, so any other answer refuses alike"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "else if (following !== '%') return -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "every caller compares the slot count with 1 or 2, so any other answer refuses alike"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "for (let index = 0; index < format.length; index++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the extra step reads past the string, whose undefined byte is no percent sign"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "!/[{}]/u.test(title.replaceAll('{1}', '')) &&",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the text put in place of {1} holds no brace, so the brace test answers the same"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "index && policy.program.indexOf(stages[index - 1]) > policy.program.indexOf(step)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the earlier checks leave four distinct known stages, so two positions are never equal"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "if (typeof captionFormat !== 'function') return false;",
+			"original": "typeof captionFormat !== 'function'",
+			"replacement": "false",
+			"reason": "calling a non-function throws inside the try below, which answers false as this line does"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "Buffer.from(row.label_prefix, 'utf8').toString('utf8') !== row.label_prefix",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.from reads an empty encoding name as utf8, its default"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "if (visited.has(key)) return;",
+			"original": "visited.has(key)",
+			"replacement": "false",
+			"reason": "a memo of finished sections: walking one again reaches the same verdict, only slower"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "visited.add(key);",
+			"original": "visited.add(key)",
+			"replacement": "void 0",
+			"reason": "a memo of finished sections: walking one again reaches the same verdict, only slower"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "if (typeof source !== 'string' || source === '') return null;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "neither an empty source nor the word mutated defines an owner, so both end as null"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "const raw = fs.readFileSync(path.join(__dirname, '../test/test-ahk-loop-capture.cjs'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "read without an encoding, the Buffer is sliced and joined into the same text"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "if (begin < 0 || end <= begin) return null;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "the slice from begin starts with \"function\", so a doc comment is never found at begin itself"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "for (let i = 0; i < source.length; i++) if (source[i] === '\\n') starts.push(i + 1);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the extra step reads past the source, whose undefined character is no newline"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "source.slice(source.lastIndexOf('\\n', token.start - 1) + 1, token.start).trim() !== ''",
+			"original": "-",
+			"replacement": "+",
+			"reason": "a definition starts with a name and its parenthesis, so no newline sits just after its start"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "if (!native || !producer) return null;",
+			"original": "!native || !producer",
+			"replacement": "false",
+			"reason": "a null reader map throws on its first get, and the surrounding catch returns null too"
+		},
+		{
+			"file": "{tools.lib}/menu-row-availability.cjs",
+			"source": "if (!native || !producer) return null;",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "a null reader map throws on its first get, and the surrounding catch returns null too"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "const values = (source) => scriptTokens(source, '.lua');",
+			"original": "'.lua'",
+			"replacement": "''",
+			"reason": "the lexer treats every extension but .ahk as Lua"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "return -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "every negative answer is refused by the same end < 0 test"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "if (end < 0) return undefined;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the closing index is -1 or past the opening brace, never 0"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "if (end < 0) return undefined;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the closing index is -1 or past the opening brace, never 0"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "const src = stripComments(shared.slice(tokens[start].start, tokens[end - 1].end), '.lua');",
+			"original": "'.lua'",
+			"replacement": "''",
+			"reason": "the lexer treats every extension but .ahk as Lua"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "const src = stripComments(bodies.get(name), '.lua');",
+			"original": "'.lua'",
+			"replacement": "''",
+			"reason": "the lexer treats every extension but .ahk as Lua"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "read without an encoding, the Buffer is sliced and joined into the same text"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "if (start < 0 || end <= start) return false;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "the slice from start begins with \"function\", so a doc comment is never found at start itself"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "while (nextLine >= 0 && nextLine < token.start) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a token never starts on a newline, so the newline position never equals its start"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "for (let at = 0; at < tokens.length; at++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "no token exists at the length, so the signature cannot match there"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "source.slice(source.lastIndexOf('\\n', tokens[at].start - 1) + 1, tokens[at].start).trim() !==",
+			"original": "-",
+			"replacement": "+",
+			"reason": "a signature starts with a name and its parenthesis, so no newline sits just after its start"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "let previous = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a statement position is never negative, so -2 and -1 order alike"
+		},
+		{
+			"file": "{tools.lib}/menu-shared-delegation.cjs",
+			"source": "for (let index = 0; index < body.length; index++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "no token exists at the length, so no statement can match there"
+		}
+	]
 }

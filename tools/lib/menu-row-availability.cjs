@@ -61,7 +61,6 @@ function validateNoRetiredRows(menu) {
 
 /** Counts ordered scalar slots with the native renderers' percent-token rules. */
 function nativeCountSlots(format) {
-	if (typeof format !== 'string') return -1;
 	let slots = 0;
 	for (let index = 0; index < format.length; index += 1) {
 		if (format[index] !== '%') continue;
@@ -160,11 +159,7 @@ function classifyMenuRow(row, where) {
 	if (row.disabled_reasons !== undefined) {
 		// A more precise reason for the same greying: the first entry whose
 		// state getter answers true replaces disabled_reason_key on the row.
-		if (
-			!['command', 'toggle'].includes(row.type) ||
-			typeof row.disabled_reason_key !== 'string' ||
-			row.disabled_reason_key === ''
-		)
+		if (!['command', 'toggle'].includes(row.type) || row.disabled_reason_key === undefined)
 			throw new Error(
 				`${where}: disabled_reasons refines the disabled_reason_key of a command or toggle row`
 			);
@@ -451,7 +446,7 @@ function numberedCaptionFits(title) {
 }
 
 function plainPolicyObject(value) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (typeof value !== 'object' || value === null) return false;
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) return false;
 	return Reflect.ownKeys(value).every(
@@ -472,10 +467,7 @@ function translatedCountPolicyFits(row) {
 		row.id === '' ||
 		typeof row.i18n !== 'string' ||
 		row.i18n === '' ||
-		!policy ||
-		typeof policy !== 'object' ||
 		!plainPolicyObject(policy) ||
-		Object.keys(policy).length !== fields.length ||
 		Object.keys(policy).some((field) => !fields.includes(field)) ||
 		[
 			'caption_source',
@@ -504,7 +496,6 @@ function translatedCountPolicyFits(row) {
 		const values = policy[field];
 		if (
 			!plainPolicyObject(values) ||
-			Object.keys(values).length !== 3 ||
 			Object.keys(values).some((platform) => !PLATFORMS.includes(platform)) ||
 			PLATFORMS.some(
 				(platform) =>
@@ -625,7 +616,6 @@ function validateChildTemplates(menu, captionFormat) {
 				if (
 					typeof row.section !== 'string' ||
 					row.section === '' ||
-					(row.row_id !== undefined && (typeof row.row_id !== 'string' || row.row_id === '')) ||
 					!inertPresentation(row.section, row.row_id, checking)
 				)
 					return false;
@@ -761,7 +751,7 @@ function validateChildTemplates(menu, captionFormat) {
 			if (
 				row.type === 'section_header' &&
 				((row.id !== undefined && (typeof row.id !== 'string' || row.id === '')) ||
-					(row.caption_getter !== undefined && (typeof row.id !== 'string' || row.id === '')) ||
+					(row.caption_getter !== undefined && row.id === undefined) ||
 					typeof row.i18n !== 'string' ||
 					row.i18n === '' ||
 					!inertCaptionFits(row) ||
@@ -795,7 +785,6 @@ function validateChildTemplates(menu, captionFormat) {
 					row.caption_getters !== undefined ||
 					row.caption_source !== undefined ||
 					row.caption_layout !== undefined ||
-					row.caption_joiner !== undefined ||
 					row.label_prefix !== undefined ||
 					row.reason_key !== undefined ||
 					row.disabled_reason_key !== undefined ||
@@ -815,7 +804,6 @@ function validateChildTemplates(menu, captionFormat) {
 					row.caption_getter === '' ||
 					row.caption_getters !== undefined ||
 					row.caption_layout !== undefined ||
-					row.caption_joiner !== undefined ||
 					row.label_prefix !== undefined ||
 					row.reason_key !== undefined ||
 					row.disabled_reason_key !== undefined ||
@@ -855,9 +843,6 @@ function validateChildTemplates(menu, captionFormat) {
 					typeof row.i18n !== 'string' ||
 					row.i18n === '' ||
 					row.caption_getter !== undefined ||
-					row.caption_source !== undefined ||
-					row.caption_layout !== undefined ||
-					row.caption_joiner !== undefined ||
 					!Array.isArray(row.caption_getters) ||
 					row.caption_getters.length === 0 ||
 					Object.keys(row.caption_getters).length !== row.caption_getters.length ||
@@ -965,7 +950,8 @@ function shortcutReaderOwners(source) {
 	const tokens = require('./script-source.cjs')
 		.scriptTokens(source, '.ahk')
 		.filter((token) => {
-			while (line + 1 < starts.length && starts[line + 1] <= token.start) line++;
+			// Past the last line the comparison with undefined is false.
+			while (starts[line + 1] <= token.start) line++;
 			if (token.kind === 'string')
 				return source.slice(token.start, token.end) === JSON.stringify(token.value);
 			const column = token.start - starts[line];
@@ -1000,7 +986,9 @@ function shortcutReaderOwners(source) {
 			if (tokens[at].value === ')') args--;
 			at++;
 		}
-		if (args || tokens[at]?.value !== '{' || !closes.has(at)) continue;
+		// Only a matched block opening is a key: an unclosed parameter list ends
+		// past the last token.
+		if (!closes.has(at)) continue;
 		const owned = source.slice(token.start, tokens[closes.get(at)].end) + '\n';
 		const entries = owners.get(token.value) || [];
 		entries.push(owned);

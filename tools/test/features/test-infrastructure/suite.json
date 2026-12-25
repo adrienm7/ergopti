@@ -1554,6 +1554,54 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-file-header-lint.cjs"],
 			"repro": "npm run test:file-header-lint"
+		},
+		{
+			"id": "menu-parent-source-candidates",
+			"ordinal": 1100,
+			"name": "Menu parent gate: the altered texts it hands its readers, and the refusals it accepts",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-parent-source-candidates.cjs"],
+			"repro": "node tools/test/test-menu-parent-source-candidates.cjs"
+		},
+		{
+			"id": "menu-declaration-edges",
+			"ordinal": 1101,
+			"name": "Menu declarations: values that only just break a rule",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-declaration-edges.cjs"],
+			"repro": "node tools/test/test-menu-declaration-edges.cjs"
+		},
+		{
+			"id": "menu-construction-reader-edges",
+			"ordinal": 1102,
+			"name": "Windows construction reader: moved, hidden and imitated definitions",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-construction-reader-edges.cjs"],
+			"repro": "node tools/test/test-menu-construction-reader-edges.cjs"
+		},
+		{
+			"id": "menu-delegation-edges",
+			"ordinal": 1103,
+			"name": "Shared menu delegation: what only looks like a binding, a call or a wiring",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-delegation-edges.cjs"],
+			"repro": "node tools/test/test-menu-delegation-edges.cjs"
+		},
+		{
+			"id": "menu-selected-group",
+			"ordinal": 1104,
+			"name": "Selected group proof: built, handed on and consumed once, in order",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-selected-group.cjs"],
+			"repro": "node tools/test/test-menu-selected-group.cjs"
+		},
+		{
+			"id": "menu-reader-memory",
+			"ordinal": 1105,
+			"name": "Menu publication readers remember 64 MiB of source and no more",
+			"cmd": "node",
+			"args": ["tools/test/test-menu-reader-memory.cjs"],
+			"repro": "node tools/test/test-menu-reader-memory.cjs"
 		}
 	]
 }

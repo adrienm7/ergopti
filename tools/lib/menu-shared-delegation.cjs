@@ -16,21 +16,20 @@ const values = (source) => scriptTokens(source, '.lua');
 const same = (tokens, index, expected) =>
 	expected.every(
 		(value, offset) =>
-			tokens[index + offset]?.value === value &&
-			(tokens[index + offset]?.kind !== 'string' || offset === expected.length - 2)
+			tokens[index + offset]?.value === value && tokens[index + offset].kind !== 'string'
 	);
 
 /** Finds real member calls; a comment, string or method declaration is not a call. */
 function calls(source, owner) {
 	const tokens = values(source),
 		result = new Set();
-	for (let i = 0; i + 3 < tokens.length; i += 1) {
+	for (const [i, token] of tokens.entries()) {
 		if (
-			tokens[i].kind === 'identifier' &&
-			tokens[i].value === owner &&
-			tokens[i + 1].value === '.' &&
-			tokens[i + 2].kind === 'identifier' &&
-			tokens[i + 3].value === '(' &&
+			token.kind === 'identifier' &&
+			token.value === owner &&
+			tokens[i + 1]?.value === '.' &&
+			tokens[i + 2]?.kind === 'identifier' &&
+			tokens[i + 3]?.value === '(' &&
 			!['function', '.', ':'].includes(tokens[i - 1]?.value)
 		)
 			result.add(tokens[i + 2].value);
@@ -42,12 +41,12 @@ function calls(source, owner) {
 function methods(source) {
 	const tokens = values(source),
 		starts = [];
-	for (let i = 0; i + 5 < tokens.length; i += 1) {
+	for (const [i, token] of tokens.entries()) {
 		if (
 			same(tokens, i, ['function', 'M', '.', tokens[i + 3]?.value, '(']) &&
 			tokens[i + 3].kind === 'identifier'
 		)
-			starts.push({ name: tokens[i + 3].value, at: tokens[i].start });
+			starts.push({ name: tokens[i + 3].value, at: token.start });
 	}
 	return new Map(
 		starts.map((entry, index) => [
@@ -92,17 +91,17 @@ function renders(source) {
 function handlerKeys(source) {
 	const tokens = values(source),
 		keys = new Set();
-	for (let i = 0; i + 2 < tokens.length; i += 1) {
+	for (const [i, token] of tokens.entries()) {
 		if (
-			tokens[i].kind === 'identifier' &&
-			tokens[i + 1].value === '=' &&
-			['command', 'mutation', 'function'].includes(tokens[i + 2].value)
+			token.kind === 'identifier' &&
+			tokens[i + 1]?.value === '=' &&
+			['command', 'mutation', 'function'].includes(tokens[i + 2]?.value)
 		)
-			keys.add(tokens[i].value);
+			keys.add(token.value);
 		if (
-			tokens[i].value === '[' &&
-			tokens[i + 1].kind === 'string' &&
-			tokens[i + 2].value === ']' &&
+			token.value === '[' &&
+			tokens[i + 1]?.kind === 'string' &&
+			tokens[i + 2]?.value === ']' &&
 			tokens[i + 3]?.value === '=' &&
 			['command', 'mutation', 'function'].includes(tokens[i + 4]?.value)
 		)
@@ -167,7 +166,7 @@ function wiredCommands(shared) {
 	const end = closing(tokens, start + 4);
 	if (end < 0) return undefined;
 	const handlers = new Set();
-	for (let i = start + 5; i < end; i += 1) {
+	for (let i = start; i < end; i += 1) {
 		if (!at(i, 'identifier', 'id') || !at(i + 1, 'symbol', '=') || tokens[i - 1]?.value === '.')
 			continue;
 		const id =
@@ -246,7 +245,7 @@ function delegatedMenuSources(
 			seen.add(rel);
 			result.push({ rel, ...wired });
 		}
-		for (let i = 0; i + 6 < tokens.length; i += 1) {
+		for (let i = 0; i < tokens.length; i += 1) {
 			if (
 				tokens[i].kind !== 'identifier' ||
 				tokens[i + 1]?.value !== '=' ||
@@ -344,11 +343,8 @@ function publishesSelectedMenuGroup(source, extension, section, definition, proo
 	if (
 		extension !== '.ahk' ||
 		!proof ||
-		!Array.isArray(definition) ||
-		definition.length !== 1 ||
 		!require('node:util').isDeepStrictEqual(definition, [proof.row]) ||
 		proof.row?.type !== 'group' ||
-		typeof proof.row.id !== 'string' ||
 		proof.row.id === ''
 	)
 		return false;
@@ -405,7 +401,7 @@ function publishesSelectedMenuGroup(source, extension, section, definition, proo
 			}
 		}
 	}
-	if (bodies.length !== 1 || !bodies[0].trim()) return false;
+	if (bodies.length !== 1) return false;
 	const body = executable(bodies[0]);
 	const call = scriptTokens(proof.call, '.ahk');
 	// The authored source proof must actually name this selected physical row.
