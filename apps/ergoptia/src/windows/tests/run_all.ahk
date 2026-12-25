@@ -1407,6 +1407,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/diagnostics/adapters/crash_report/test_screenshot_layered_native.ahk
 #Include unit/onboarding/test_finish_payload.ahk
 #Include unit/onboarding/test_answers.ahk
+#Include unit/onboarding/test_answers_rules.ahk
 #Include unit/onboarding/test_metrics_path.ahk
 #Include unit/onboarding/test_import_request.ahk
 #Include unit/hotstrings/test_import_detection.ahk
