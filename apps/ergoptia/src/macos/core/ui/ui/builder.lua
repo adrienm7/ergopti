@@ -82,15 +82,13 @@ local function settle_factory_cleanup()
 	local metadata = getmetatable(webview)
 	local ok, result = xpcall(function() return webview:delete() end, debug.traceback)
 	local consumed = metadata ~= nil and getmetatable(webview) == nil
+	_factory_cleanup_closing = nil
 	if not consumed and (not ok or result == false) then
-		_factory_cleanup_owner = webview
 		pcall(Logger.error, LOG, "WebView factory cleanup did not commit; exact owner retained: %s.",
 			tostring(result))
-		if _factory_cleanup_closing == webview then _factory_cleanup_closing = nil end
 		return false
 	end
-	if _factory_cleanup_closing == webview then _factory_cleanup_closing = nil end
-	if _factory_cleanup_owner == webview then _factory_cleanup_owner = nil end
+	_factory_cleanup_owner = nil
 	return true
 end
 
@@ -98,7 +96,7 @@ end
 --- @param webview userdata|table Exact factory-owned candidate.
 --- @param label string Failure boundary.
 local function abandon_factory_candidate(webview, label)
-	if _factory_build_owner == webview then _factory_build_owner = nil end
+	_factory_build_owner = nil
 	_factory_cleanup_owner = webview
 	if settle_factory_cleanup() ~= true then
 		Logger.error(LOG, "WebView factory %s rollback remains pending.", tostring(label))
@@ -128,16 +126,13 @@ local function close_webkit_warmup(session)
 	end
 	_webkit_warmup_closing = session
 	local ok, err = xpcall(function() webview:delete() end, debug.traceback)
-	if _webkit_warmup_closing == session then _webkit_warmup_closing = nil end
+	_webkit_warmup_closing = nil
 	if not ok then
-		session.webview = webview
-		_webkit_warmup_session = session
 		Logger.error(LOG, "WebKit warmup cleanup did not commit; exact WebView retained: %s.",
 			tostring(err))
 		return false
 	end
-	if _webkit_warmup_session == session then _webkit_warmup_session = nil end
-	session.webview = nil
+	_webkit_warmup_session = nil
 	return true
 end
 
@@ -543,10 +538,8 @@ function M.force_focus(wv, is_new, lifecycle)
 	lifecycle = type(lifecycle) == "table" and lifecycle or {}
 	local failed = false
 	local function fail(category)
-		if not failed then
-			failed = true
-			Logger.error(LOG, "WebView focus failed at %s; further attempts suppressed.", category)
-		end
+		failed = true
+		Logger.error(LOG, "WebView focus failed at %s; further attempts suppressed.", category)
 		return false
 	end
 	local function current()
@@ -562,7 +555,7 @@ function M.force_focus(wv, is_new, lifecycle)
 			if type(lifecycle.schedule_after) == "function" then
 				return lifecycle.schedule_after(delay, callback, label)
 			end
-			return DeferredWork.after(delay, callback, label or "ui_builder.force_focus")
+			return DeferredWork.after(delay, callback, label)
 		end)
 		if not current() then return false end
 		if not ok or result ~= true then return fail("retry scheduling") end
@@ -849,12 +842,10 @@ PresentationCurrentApi = M.presentation_current
 --- @return string|nil caption
 --- @return function|nil live
 local function declared_window_title(opts)
-	if getmetatable(opts) ~= nil then return nil end
 	local app_id = rawget(opts, "app_id")
 	local presentation_id, receipt = rawget(opts, "presentation_id"), rawget(opts, "presentation_receipt")
 	if presentation_id ~= nil or receipt ~= nil then
-		if rawget(opts, "title") ~= nil or rawget(opts, "label") ~= nil
-			or not PresentationCurrentApi(receipt) then return nil end
+		if not PresentationCurrentApi(receipt) then return nil end
 		local retained = _presentation_receipts[receipt]
 		if app_id ~= retained.app_id or presentation_id ~= retained.presentation_id then return nil end
 		local function live()
@@ -867,8 +858,7 @@ local function declared_window_title(opts)
 		if not live() then return nil end
 		return retained.title, retained.caption, live
 	end
-	if type(app_id) ~= "string" or not app_id:match("^[a-z][a-z0-9_]*$")
-		or rawget(opts, "title") ~= nil then return nil end
+	if type(app_id) ~= "string" or not app_id:match("^[a-z][a-z0-9_]*$") then return nil end
 	local ok_i18n, i18n = pcall(require, "core.i18n.engine.i18n")
 	if not ok_i18n or type(i18n) ~= "table" then return nil end
 	local translate = rawget(i18n, "get")
@@ -894,7 +884,7 @@ local function declared_window_title(opts)
 		if not live() or type(composed) ~= "string" or composed == "" then return nil end
 		return text, composed
 	end)
-	if not ok or label == nil or not live() then return nil end
+	if not ok or label == nil then return nil end
 	return label, caption, live
 end
 
@@ -995,14 +985,15 @@ function M.show_webview(opts)
 			return nil
 		end
 		caller_owns_webview = true
-		if _factory_build_owner == wv then _factory_build_owner = nil end
+		_factory_build_owner = nil
 		-- A literal refusal after a successful ownership callback means the
 		-- caller already owns the exact candidate and will settle it. Deleting it
 		-- here would create an unobservable second cleanup attempt before the
 		-- caller has installed its close contract.
 		if acquired ~= true then return nil end
 	end
-	local contextual_title = rawget(opts, "presentation_id") ~= nil or rawget(opts, "presentation_receipt") ~= nil
+	-- An admitted title has both an identity and a receipt, or neither.
+	local contextual_title = rawget(opts, "presentation_receipt") ~= nil
 	local function webview_current()
 		if contextual_title and (not title_live or not title_live()) then return false end
 		if type(opts.is_current) ~= "function" then return true end
@@ -1017,8 +1008,7 @@ function M.show_webview(opts)
 		return nil
 	end
 	local function apply_webview_mutation(callback)
-		if not webview_current() then return false end
-		local ok = xpcall(callback, debug.traceback)
+		local ok = webview_current() and xpcall(callback, debug.traceback)
 		if strict_lifecycle then
 			return ok == true and webview_current()
 		end
@@ -1027,11 +1017,12 @@ function M.show_webview(opts)
 		return true
 	end
 	local function apply_required_webview_mutation(callback, label)
-		if not webview_current() then return false end
-		local ok, result = xpcall(callback, debug.traceback)
-		if ok ~= true then
-			Logger.error(LOG, "Required webview %s failed: %s.", label, tostring(result))
-			return false
+		if webview_current() then
+			local ok, result = xpcall(callback, debug.traceback)
+			if not ok then
+				Logger.error(LOG, "Required webview %s failed: %s.", label, tostring(result))
+				return false
+			end
 		end
 		if not webview_current() then
 			Logger.error(LOG, "Required webview %s lost its lifecycle owner.", label)
@@ -1041,15 +1032,12 @@ function M.show_webview(opts)
 	end
 	local function schedule_webview_timer(delay, callback, label)
 		if type(opts.schedule_after) == "function" then
-			local ok, result = xpcall(function()
-				return opts.schedule_after(delay, callback, label)
-			end, debug.traceback)
-			return ok == true and result == true
+			xpcall(function() return opts.schedule_after(delay, callback, label) end, debug.traceback)
+		else
+			DeferredWork.after(delay, callback, label)
 		end
-		return DeferredWork.after(delay, callback, label or "ui_builder.webview")
 	end
 
-	if title_live and not title_live() then return abandon_required_mutation() end
 	local win_title = declared_caption or M.window_title(opts.title)
 	local title_received = false
 	if not apply_webview_mutation(function()
@@ -1163,7 +1151,6 @@ function M.show_webview(opts)
 		end
 	elseif type(opts.assets_dir) == "string" then
 		local final_html = M.build_injected_html(opts.assets_dir)
-		if not webview_current() then return abandon_required_mutation() end
 		if not apply_required_webview_mutation(function() wv:html(final_html) end,
 			"HTML load") then
 			return abandon_required_mutation()
@@ -1191,7 +1178,7 @@ function M.show_webview(opts)
 	end
 	if strict_lifecycle and focused ~= true then return abandon_required_mutation() end
 	if not webview_current() then return abandon_required_mutation() end
-	if _factory_build_owner == wv then _factory_build_owner = nil end
+	_factory_build_owner = nil
 	require("core.ui.ui.reading_views").track(wv)
 	Logger.info(LOG, "Webview '%s' opened in %.0f ms.", view_label,
 		now_ms() - opened_ms)
