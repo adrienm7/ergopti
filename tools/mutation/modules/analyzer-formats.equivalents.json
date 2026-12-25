@@ -439,6 +439,246 @@
 			"original": "!keyLine.hidden",
 			"replacement": "true",
 			"reason": "Only fills a hidden line, without a selected key; all of it is filled again before the line shows."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 119,
+			"source": "if (text !== undefined) node.textContent = text;",
+			"original": "text !== undefined",
+			"replacement": "true",
+			"reason": "textContent = undefined leaves a new element empty."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 567,
+			"source": "if (!typedSerials.has(typed)) typedSerials.set(typed, ++typedSerial);",
+			"original": "++typedSerial",
+			"replacement": "--typedSerial",
+			"reason": "Serials are only compared for equality, and counting down never gives 0, the value of none."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 605,
+			"source": "const imported = (Array.isArray(saved.imported) ? saved.imported : []).flatMap((value) => {",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The added string is no layout id and no stored layout: it is refused or filtered out."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 604,
+			"source": "const ticked = new Set(Array.isArray(saved.selected) ? saved.selected : []);",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The added string is no layout id and no stored layout: it is refused or filtered out."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 609,
+			"source": "return [];",
+			"original": "[]",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The added string is no layout id and no stored layout: it is refused or filtered out."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 910,
+			"source": "const th = el('th', '', t(`layout_analysis.metric.${id}`));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 914,
+			"source": "const td = el('td', '', measure(value, metricDigits(id), unitText(id)));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 926,
+			"source": "const good = better === 'higher' ? change > 0 : better === 'lower' ? change < 0 : null;",
+			"original": "change > 0",
+			"replacement": "change >= 0",
+			"reason": "A change under DELTA_EPSILON never reaches this line, so it is never 0."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 926,
+			"source": "const good = better === 'higher' ? change > 0 : better === 'lower' ? change < 0 : null;",
+			"original": "change < 0",
+			"replacement": "change <= 0",
+			"reason": "A change under DELTA_EPSILON never reaches this line, so it is never 0."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 928,
+			"source": "`${change > 0 ? '+' : '\u2212'}${format(Math.abs(change), metricDigits(id))}`,",
+			"original": "change > 0",
+			"replacement": "change >= 0",
+			"reason": "A change under DELTA_EPSILON never reaches this line, so it is never 0."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1038,
+			"source": "const th = el('th', '', t(`layout_analysis.tap_hold.col_${id}`));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1054,
+			"source": "const name = el('th', '', `${shown} (${key.code})`);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1060,
+			"source": "el('td', '', key.holds.map((id) => layout.modifiers[id].label).join(', ')),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1061,
+			"source": "el('td', '', format(key.taps, 0)),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1062,
+			"source": "el('td', '', format(key.held, 0)),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1063,
+			"source": "el('td', '', pct(key.holdShare)),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1064,
+			"source": "el('td', '', pct(key.rollAfterTap)),",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1065,
+			"source": "el('td', '', pct(key.sameHandHold))",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1094,
+			"source": "const officialHead = el('th', '', t('layout_analysis.analysers.official'));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1095,
+			"source": "const customHead = el('th', '', t('layout_analysis.analysers.custom'));",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1108,
+			"source": "const th = el('th', '', analyser.name);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1117,
+			"source": "const official = el('td', '', PENDING_TEXT);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 1118,
+			"source": "const custom = el('td', '', PENDING_TEXT);",
+			"original": "''",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty class name: the mutant adds a class that nothing styles or selects."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 162,
+			"source": "return withContext(held(E.layoutFromRows(Object.assign(read, { origin: 'user' }))));",
+			"original": "'user'",
+			"replacement": "\"\"",
+			"reason": "layoutFromRows gives a layout without an origin 'user' itself."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 162,
+			"source": "return withContext(held(E.layoutFromRows(Object.assign(read, { origin: 'user' }))));",
+			"original": "{ origin: 'user' }",
+			"replacement": "{}",
+			"reason": "layoutFromRows gives a layout without an origin 'user' itself."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 583,
+			"source": "typed && result && plain",
+			"original": "typed && result && plain",
+			"replacement": "typed && result || plain",
+			"reason": "plain is given only with a typed corpus and a result, so every form of the guard agrees."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 583,
+			"source": "typed && result && plain",
+			"original": "typed && result",
+			"replacement": "true",
+			"reason": "plain is given only with a typed corpus and a result, so every form of the guard agrees."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 583,
+			"source": "typed && result && plain",
+			"original": "typed && result",
+			"replacement": "typed || result",
+			"reason": "plain is given only with a typed corpus and a result, so every form of the guard agrees."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 732,
+			"source": "const mine = ++state.generation;",
+			"original": "++state.generation",
+			"replacement": "--state.generation",
+			"reason": "Generations are only compared for equality, so counting down serves alike."
+		},
+		{
+			"file": "analysis_panel.js",
+			"line": 811,
+			"source": "rankNote.hidden = !(state.rank === RANK_SELECTION && scores.length === 0);",
+			"original": "state.rank === RANK_SELECTION",
+			"replacement": "true",
+			"reason": "The library is never empty, so no scores means the reader ranks among none ticked."
 		}
 	]
 }
