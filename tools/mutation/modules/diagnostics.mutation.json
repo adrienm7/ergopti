@@ -1537,6 +1537,76 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the middle is empty only when the text is no longer than expected, which the first condition already holds"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "return tostring(output or \"\"):match(\"(%d+%.%d+[%.%d]*)\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "text = tostring(text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "for line in tostring(text or \"\"):gmatch(\"[^\\r\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "local text = tostring(output or \"\") .. \"\\n\" .. tostring(errors or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "local gatekeeper_text = tostring(gatekeeper_output or \"\") .. \"\\n\" .. tostring(gatekeeper_errors or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "local lower = tostring(text or \"\"):lower()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "for line in tostring(output or \"\"):gmatch(\"[^\\r\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the filler matches none of the causes or patterns the text is read with, so the answer is the same"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "return TextUtils.trim(tostring(text or \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the command port hands a string whenever the command succeeded, and the text is read only then"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "if line:find(cause[1], 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "no listed cause holds a pattern character: a plain and a pattern search agree"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_check/checks.lua",
+			"source": "return lower:find(\"ergopti\", 1, true) ~= nil or lower:find(\"hammerspoon\", 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "neither word holds a pattern character: a plain and a pattern search agree"
 		}
 	]
 }
