@@ -90,8 +90,8 @@ Case_Deferred() {
 	Keystats._ingest_deferred := true
 	Same(true, KL_IngestStart())
 	KL_AppendLog(Map("type", "system_event", "action", "lock"))
-	Started := A_TickCount
-	while Keystats._pending_entries.Length && A_TickCount - Started < 10000
+	; The child ends by itself if the pass never comes
+	while Keystats._pending_entries.Length
 		Sleep(10)
 	Same(1, InStr(FileRead(Keystats.data_sql_path, "UTF-8"), "'lock'") > 0)
 	StopTimers()
