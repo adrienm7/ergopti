@@ -133,11 +133,11 @@ class NodeLane {
 	}
 
 	/** The checks executing a mutant's place, quickest and deadliest first. */
-	select(paths, { start }) {
+	select(paths, { reach }) {
 		const cost = ({ name, ms }) => ms / (1 + (this.kills.get(name) || 0));
 		return [...this.checks.values()]
 			.filter(({ scripts }) =>
-				paths.some((file) => scripts[file] && executes(scripts[file].ranges, start))
+				paths.some((file) => scripts[file] && executes(scripts[file].ranges, reach))
 			)
 			.sort((left, right) => cost(left) - cost(right))
 			.map(({ name }) => name);
