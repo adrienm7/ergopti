@@ -48,7 +48,8 @@ FSOpenStrict(Path, Mode, Encoding) {
 	NFP.Expect(Mode == "r-wd" && Encoding == "UTF-8-RAW", "opened as " . Mode . " " . Encoding)
 	return NFP.Fails("open" . NFP.Opens) ? 0 : NFP_Reader()
 }
-FSResolveDirectoryPath(Path) => Path == A_WorkingDir ? "HERE" : "<" . Path . ">"
+FSFolderPath(Path) => Path == "D:" ? "D:\" : Path
+FSResolveDirectoryPath(Path) => Path == A_WorkingDir ? "HERE" : Path == "D:\" ? Path : "<" . Path . ">"
 _FSNativeWrite(Handle, Bytes, Count, &Written) {
 	Written := NFP.Fails("short write") ? Count - 1 : Count, NFP.Copied += Written
 	return !NFP.Fails("write")
@@ -123,6 +124,7 @@ NFP_Tell("here", "new.bin", 10)
 FileAppend("siblings: " . (NFP.Names[1] != Sibling) . " " . RegExReplace(Sibling, "\.\w+-stage\." . ProcessExist() . "\.\d+$", ".STAGE")
 	. " " . (Integer(RegExReplace(NFP.Names[1], "^.*\.")) > Integer(RegExReplace(Sibling, "^.*\."))) . "`n", A_Args[1], "UTF-8-RAW")
 NFP_Tell("no name", "C:\out\")
+NFP_Tell("root", "D:\new.bin")
 for Step in ["open1", "raise open1", "create", "read", "write", "short write", "flush", "no answer writer", "snapshot writer", "size",
 		"rename", "raise rename", "raise delete", "close", "raise close", "open2", "raise open2", "no answer reader", "snapshot reader"]
 	NFP_Tell(Step)

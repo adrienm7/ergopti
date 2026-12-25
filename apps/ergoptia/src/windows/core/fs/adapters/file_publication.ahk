@@ -18,8 +18,8 @@ FSPublishCreateOwned(Source, Destination) {
 		SplitPath(Destination, &Name, &Directory)
 		if Name == ""
 			return Receipt
-		Directory := FSResolveDirectoryPath(Directory == "" ? A_WorkingDir : Directory)
-		Final := Directory . "\" . Name
+		Directory := FSResolveDirectoryPath(Directory == "" ? A_WorkingDir : FSFolderPath(Directory))
+		Final := RTrim(Directory, "\") . "\" . Name
 		WasCritical := Critical("On")
 		try Sibling := Final . ".ergopti-stage." . DllCall("kernel32\GetCurrentProcessId", "UInt") . "." . ++Nonce
 		finally Critical(WasCritical)
