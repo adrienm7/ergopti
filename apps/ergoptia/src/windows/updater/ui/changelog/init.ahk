@@ -332,16 +332,12 @@ _CLW_Eval(Js, Context := unset) {
 		if !NeedsRequestTerminal {
 			if IsSet(Context) && !_CLW_RequestEpochIsCurrent(Context)
 				return false
-			Work := IsSet(Context)
+			_CLW_Queue.Push(IsSet(Context)
 				? {Js: Js, WindowEpoch: _CLW_WindowEpoch, RequestEpoch: Context.RequestEpoch, Request: Context.Request}
-				: {Js: Js, WindowEpoch: _CLW_WindowEpoch, RequestEpoch: 0}
-			ShouldSchedule := _CLW_Ready
-			if !ShouldSchedule {
-				_CLW_Queue.Push(Work)
-				; Cap the queue to avoid unbounded growth if the page never becomes ready.
-				if (_CLW_Queue.Length > 200)
-					_CLW_Queue.RemoveAt(1)
-			}
+				: {Js: Js, WindowEpoch: _CLW_WindowEpoch, RequestEpoch: 0})
+			; Cap the queue to avoid unbounded growth if the page never becomes ready.
+			if (_CLW_Queue.Length > 200)
+				_CLW_Queue.RemoveAt(1)
 		}
 	} finally {
 		Critical(PreviousCritical)
@@ -350,21 +346,39 @@ _CLW_Eval(Js, Context := unset) {
 		_Updater_RequestMayPublish(Context.Request)
 		return false
 	}
-	if ShouldSchedule {
-		; Run OUTSIDE the current call stack via a one-shot timer. ExecuteScript
-		; is ExecuteScriptAsync().await(), which spins a NESTED message loop;
-		; calling it synchronously from inside the WebMessageReceived COM
-		; callback (as the "ready" handler does) re-enters the STA apartment
-		; and wedges further WebView2 message delivery -- the channel then
-		; delivers exactly one message then goes silent.
-		SetTimer(_CLW_RunScript.Bind(Work), -1)
-	}
+	if _CLW_Ready
+		SetTimer(_CLW_RunQueue, -1)
 	return true
 }
 
 /**
- * Executes a queued script on a fresh call stack (scheduled by _CLW_Eval via a
- * -1 timer). Uses ExecuteScriptAsync fire-and-forget (no .await()) -- we do
+ * Runs the queued scripts in the order they were asked, once the page is ready.
+ *
+ * Always armed as a one-shot timer, so it runs OUTSIDE the caller's stack:
+ * ExecuteScript is ExecuteScriptAsync().await(), which spins a NESTED message
+ * loop; calling it synchronously from inside the WebMessageReceived COM callback
+ * (as the "ready" handler does) re-enters the STA apartment and wedges further
+ * WebView2 message delivery -- the channel then delivers exactly one message
+ * then goes silent. One timer for all of them: a timer per script lets a later
+ * script fall due before an earlier one, so the page would end on the earlier.
+ */
+_CLW_RunQueue() {
+	global _CLW_Ready, _CLW_Queue
+	loop {
+		PreviousCritical := Critical("On")
+		try {
+			if !_CLW_Ready || _CLW_Queue.Length == 0
+				return
+			Work := _CLW_Queue.RemoveAt(1)
+		} finally {
+			Critical(PreviousCritical)
+		}
+		_CLW_RunScript(Work)
+	}
+}
+
+/**
+ * Executes a queued script on a fresh call stack (_CLW_RunQueue). Uses ExecuteScriptAsync fire-and-forget (no .await()) -- we do
  * not need the script's return value, and awaiting it here would reintroduce
  * the same nested-message-loop wedge _CLW_Eval's deferral avoids.
  * @param {object} Work - Script plus its bound window/request epochs.
@@ -395,7 +409,7 @@ _CLW_RunScript(Work) {
  * Flushes all queued JS calls now that the page is ready.
  */
 _CLW_FlushQueue(ExpectedWindowEpoch, OnlyIfUnready := false) {
-	global _CLW_WindowEpoch, _CLW_Ready, _CLW_Queue
+	global _CLW_WindowEpoch, _CLW_Ready
 	PreviousCritical := Critical("On")
 	try {
 		if ExpectedWindowEpoch != _CLW_WindowEpoch
@@ -403,15 +417,10 @@ _CLW_FlushQueue(ExpectedWindowEpoch, OnlyIfUnready := false) {
 		if OnlyIfUnready && _CLW_Ready
 			return false
 		_CLW_Ready := true
-		Pending := _CLW_Queue
-		_CLW_Queue := []
 	} finally {
 		Critical(PreviousCritical)
 	}
-	; Defer each queued script (see _CLW_Eval) so none runs re-entrantly inside
-	; the WebMessageReceived callback that typically triggers this flush.
-	for _, Work in Pending
-		SetTimer(_CLW_RunScript.Bind(Work), -1)
+	SetTimer(_CLW_RunQueue, -1)
 	return true
 }
 

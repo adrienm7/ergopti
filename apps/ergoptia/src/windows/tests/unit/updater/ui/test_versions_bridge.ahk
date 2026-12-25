@@ -255,6 +255,31 @@ _UVB_Waiting(State, Browser) {
 }
 _UVB_Test("scripts wait for the page", _UVB_Waiting)
 
+_UVB_Ordered(State, Browser) {
+	Changelog_Open("main")
+	Page := Browser.Page
+	loop 5
+		_CLW_Eval("script" . A_Index)
+	; Timers set in one instant fall due in no given order: here, the last one first.
+	Timers := []
+	UpdaterDoubles_With([[SetTimer, (Callback, Period) => Timers.InsertAt(1, Callback)]],
+		() => Page.OnMessage.Call({Ptr: Page.Ptr}, UpdaterBrowserMessage(Page.Address, _UVW_Message("ready"))))
+	for Timer in Timers
+		Timer.Call()
+	Scripts := _UVW_Received(Page, "script")
+	AssertEqual(5, Scripts.Length)
+	for Index, Script in Scripts
+		AssertEqual("script" . Index, Script, "the page gets them in the order they were asked")
+	TestTimerTurn()
+	Count := Page.Scripts.Length
+	; Running a script runs the queue of messages: more can be asked there.
+	Browser.Hooks["script"] := () => (_CLW_Eval("third"), TestTimerTurn())
+	_CLW_Eval("first"), _CLW_Eval("second")
+	TestTimerTurn()
+	AssertEqual("first second third", Page.Scripts[Count + 1] . " " . Page.Scripts[Count + 2] . " " . Page.Scripts[Count + 3])
+}
+_UVB_Test("scripts reach the page in the order they were asked", _UVB_Ordered)
+
 _UVB_OwnedScripts(State, Browser) {
 	global _CLW_Queue, _CLW_WindowEpoch, _CLW_RequestEpoch, _UpdaterChannelEpoch, UPDATER_REQUEST_ORIGIN_MANUAL
 	Page := _UVW_Open(Browser)
