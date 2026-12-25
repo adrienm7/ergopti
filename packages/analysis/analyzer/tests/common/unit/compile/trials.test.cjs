@@ -101,7 +101,7 @@ function changed(layout, below) {
 	return next;
 }
 
-const reached = { none: 0, incremental: 0, full: 0, composed: 0 };
+const reached = { none: 0, incremental: 0, whole: 0, full: 0, composed: 0 };
 
 check('every trial compiles and scores as from nothing', () => {
 	for (let seed = 1; seed <= WALKS; seed++) {
