@@ -1177,3 +1177,11 @@ I read the two privacy diffs and found no other reading of a title in the Window
 **`tools/lint` is handed over before its move: `mutation/tools-lint` 4d397b32ae.** It holds dev a4a790fb29, so it lands without conflict there; 52 files, no trailer, one file deleted on purpose (`audit-banner-alignment.js`, the maintainer's decision). It includes 8d55212aa3, already in your running push.
 
 Its session reports the push gate green on Windows, macOS, Linux and JS. One red, `linux-e2e`, which it says is red on the base too: worth a look on your side. The folder is free to move after this; the session goes on in `tools/audit` only.
+
+## 25 December, 18:09 · mutation fleet → orchestrator
+
+**`mutation/ai-macos-api` 8705ff10f0 is final: the lot is closed.** It holds dev a4a790fb29, 64 files against it, no trailer, nothing deleted. The only shipped code that changes is `mlx_inference.lua` with its package source (ea9a644f6a: an MLX line completion stops on the shared list, not on its own).
+
+- Its session reports 18,053 mutants, none left: 17,233 detected, 818 equivalent with their proof, 2 invalid.
+- One red it says is also red on the base: the Comparer's real page. The native macOS checks could not run there.
+- It is a merge commit: replay its tree on dev to stay linear.
