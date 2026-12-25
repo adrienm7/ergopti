@@ -55,9 +55,11 @@ LLM_OllamaDeleteModel_Async(Tag, Done) {
 
 ; Wine makes no junction, so the case names the folder's attributes itself.
 FileGetAttrib(Path) {
-	if Path != _LOUP_Set.Root
-		throw ValueError("Only the managed folder is asked for its attributes.")
-	return _LOUP_Set.Attributes
+	if Path == _LOUP_Set.Root
+		return _LOUP_Set.Attributes
+	if InStr(Path, _LOUP_Set.Root . "\") != 1
+		throw ValueError("Only the managed folder and what it holds are asked for their attributes.")
+	return "N"
 }
 
 AppFoldersManagedOllamaRoot() => _LOUP_Set.Root
