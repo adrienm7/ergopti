@@ -493,6 +493,62 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Leases only need to differ, and a step of two gives distinct values too."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "local mlx_port_transition_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Request generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "child_group_for(\"llm_generation_settings\", ManifestMenu.build(\"llm_generation_menu\", \"LLM\", nil, nil, generation_ctx, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "The renderer only names this value in its log lines; the rows it draws are the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "child_group_for(\"llm_navigation\", ManifestMenu.render_rows(nav_rows, \"llm_navigation\"), MenuLayout.row_disabled(\"llm_navigation\", is_disabled, paused))",
+			"original": "\"llm_navigation\"",
+			"replacement": "\"\"",
+			"reason": "The renderer only names this value in its log lines; the rows it draws are the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "ManifestMenu.render_rows(runtime_rows or {}, \"llm_ollama_runtime_rows\"),",
+			"original": "\"llm_ollama_runtime_rows\"",
+			"replacement": "\"\"",
+			"reason": "The renderer only names this value in its log lines; the rows it draws are the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "(attempt.requirements_generation or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Request generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "(attempt.requirements_generation or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Request generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "(attempt.requirements_generation or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Request generations are only compared for equality, so any starting value or changing step works."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "if attempt.phase == \"requirements\" then",
+			"original": "attempt.phase == \"requirements\"",
+			"replacement": "true",
+			"reason": "Every other phase has returned above; a token has no phase only during the synchronous preference commit, when no replay is owed."
 		}
 	]
 }
