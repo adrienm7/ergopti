@@ -146,7 +146,6 @@ end
 --- to return before the TIS mutation is dispatched.
 --- @param fn function The TIS-touching callback to defer.
 local function defer_tis_call(fn)
-	if type(fn) ~= "function" then return false end
 	return DeferredWork.after(TIS_CALL_DELAY,
 		fn,
 		"menu_keyboard_layout.tis_call")
@@ -231,16 +230,32 @@ end
 --- @param ctx table Global UI context. Must contain ctx.updateMenu.
 --- @return table|nil A single hs.menubar item with a populated submenu, nil when a declared frame is refused.
 function M.build(ctx)
-	local update_menu  = ctx and ctx.updateMenu
-	local refresh_icon = ctx and ctx.refresh_icon
+	ctx = type(ctx) == "table" and ctx or {}
+	local update_menu  = ctx.updateMenu
+	local refresh_icon = ctx.refresh_icon
+	local state        = ctx.state
+	local save_prefs   = ctx.save_prefs
+	local ManifestMenu = require("menu.engine.manifest_menu")
+	local function saved() return type(save_prefs) == "function" and save_prefs() == true end
+	local function redraw()
+		if type(update_menu) == "function" then pcall(update_menu) end
+	end
+	--- Redeploys the remapper's rules now rather than at the next unrelated change.
+	--- @param what string The change that is waiting, for the log.
+	local function redeploy_remapper(what)
+		local karabiner = ctx.karabiner
+		if type(karabiner) ~= "table" or type(karabiner.regenerate) ~= "function" then return end
+		local called, accepted = pcall(karabiner.regenerate, function(ok, reason)
+			if ok ~= true then Logger.warn(LOG, "%s: not redeployed yet: %s.", what, tostring(reason)) end
+		end)
+		if not called then Logger.error(LOG, "%s: the redeploy raised: %s.", what, tostring(accepted)) end
+	end
 
 	-- Which layout to switch to when the driver pauses and when it resumes. Three
 	-- rows this driver alone has, collected for the manifest slot that declares
 	-- them because they name macOS input sources. The menubar icon is the
 	-- manifest's `choice` row: this driver supplies only its current value and
 	-- what choosing one does.
-	local switching_rows = {}
-
 	-- Pull the live state once so the closures below capture stable values.
 	-- list_active_keyboard_layouts() returns rich records {id, name, selected}
 	-- filtered to actual keyboard layouts, so the menu never displays
@@ -269,13 +284,11 @@ function M.build(ctx)
 	-- so a stable-id row no longer shows up as a bare "Ergopti+".
 	local resolved_ergopti_v = resolve_installed_ergopti_version(installed)
 	local function display_for_record(r)
-		local id = r.id or ""
-		if id:lower():find("ergopti", 1, true) then
-			local pretty = format_ergopti_display(id)
-			if pretty and not pretty:find("v%d") and resolved_ergopti_v then
-				pretty = pretty .. " v" .. version_str(resolved_ergopti_v)
-			end
-			if pretty then return pretty end
+		local id = r.id
+		local pretty = format_ergopti_display(id)
+		if pretty then
+			if pretty:find("v%d") or not resolved_ergopti_v then return pretty end
+			return pretty .. " v" .. version_str(resolved_ergopti_v)
 		end
 		-- Non-Ergopti rows: prefer the localised name macOS published; fall
 		-- back to a prefix-stripped id when it isn't available.
@@ -296,7 +309,6 @@ function M.build(ctx)
 	local function active_layout_rows()
 		local rows = {}
 	if #records == 0 then
-		local ManifestMenu = require("menu.engine.manifest_menu")
 		return ManifestMenu.template_rows("layout_active_source_empty_commands", {
 			[require("settings.engine.keys").COMMAND.LAYOUT_OPEN_PREFERENCES] = function()
 				local ok, started = pcall(function()
@@ -338,13 +350,9 @@ function M.build(ctx)
 	-- keyboard layout to activate automatically when the script is paused or resumed.
 	-- Nil / "" means "do nothing" (default). Stored in state.layout_on_pause and
 	-- state.layout_on_resume so they survive a reload via preferences.lua.
-	local state      = ctx and ctx.state
-	local save_prefs = ctx and ctx.save_prefs
-
 	local function build_layout_switching_rows()
 		if not state then return {} end
-		local ManifestMenu = require("menu.engine.manifest_menu")
-		local feature_on = state.layout_pause_switch_enabled and true or false
+		local feature_on = state.layout_pause_switch_enabled == true
 		local cur_pause, cur_resume = state.layout_on_pause, state.layout_on_resume
 		local function target_label(current)
 			local id = PauseSwitchPolicy.target_id(current)
@@ -359,77 +367,58 @@ function M.build(ctx)
 			layout_pause_caption = function() return target_label(cur_pause) end,
 			layout_resume_caption = function() return target_label(cur_resume) end,
 		}
-		local function toggle_switch()
-			state.layout_pause_switch_enabled = not feature_on
-			if save_prefs and save_prefs() ~= true then return false end
-			if update_menu then update_menu() end
+		local function store(key, value)
+			state[key] = value
+			if not saved() then return false end
+			redraw()
 		end
 		local pause_rows, resume_rows = {}, {}
-		local function pause_provider() return pause_rows end
-		local function resume_provider() return resume_rows end
-		-- Empty child providers admit the complete declared parents before native choices.
-		local admission = ManifestMenu.template_rows("layout_switching_frame", {
-			layout_switch_toggle = toggle_switch,
-		}, getters, { layout_pause_picker = pause_provider, layout_resume_picker = resume_provider })
-		if type(admission) ~= "table" or #admission ~= 3 then return nil end
+		--- The declared frame around the pickers built so far, nil once the manifest refuses it.
+		local function frame()
+			local rows = ManifestMenu.template_rows("layout_switching_frame", {
+				layout_switch_toggle = function() return store("layout_pause_switch_enabled", not feature_on) end,
+			}, getters, { layout_pause_picker = function() return pause_rows end,
+				layout_resume_picker = function() return resume_rows end })
+			return type(rows) == "table" and #rows == 3 and rows or nil
+		end
+		-- Empty pickers admit the complete declared parents before native choices.
+		if not frame() then return nil end
 
-		local function picker(current_id, on_pick)
-			local native_rows = {}
+		local function picker(key)
+			local current_id, native_rows = state[key], {}
 			local picker_getters = {
-				layout_picker_auto_checked = function()
-					return PauseSwitchPolicy.target_id(current_id) == nil
-				end,
+				layout_picker_auto_checked = function() return PauseSwitchPolicy.target_id(current_id) == nil end,
 				layout_picker_has_choices = function() return #records > 0 end,
 			}
-			local function choose_auto() return on_pick(nil) end
-			local function choices_provider() return native_rows end
-			local function declared_rows()
-				return ManifestMenu.template_rows("layout_switch_picker_frame", {
-					layout_picker_auto = choose_auto,
-				}, picker_getters, { layout_picker_choices = choices_provider })
+			-- The automatic row, then a separator and the choices when macOS lists sources.
+			local row_count = 1 + (#records > 0 and 1 or 0)
+			local declared_rows
+			local function pick(id)
+				if not frame() then return false end
+				return store(key, id)
 			end
-			local admitted = declared_rows()
-			if type(admitted) ~= "table" or #admitted ~= 1 + (#records > 0 and 1 or 0) then return nil end
+			function declared_rows()
+				local rows = ManifestMenu.template_rows("layout_switch_picker_frame", {
+					layout_picker_auto = function() return pick(nil) end,
+				}, picker_getters, { layout_picker_choices = function() return native_rows end })
+				return type(rows) == "table" and #rows == row_count + #native_rows and rows or nil
+			end
+			if not declared_rows() then return nil end
 			for _, record in ipairs(records) do
 				local id = record.id
 				local row = layout_native_choice(display_for_record(record), current_id == id, true, function()
-						local retained = declared_rows()
-						if type(retained) ~= "table" or #retained ~= #native_rows + 2 then return false end
-						return on_pick(id)
-					end)
+					return declared_rows() ~= nil and pick(id)
+				end)
 				if not row then return nil end
 				native_rows[#native_rows + 1] = row
 			end
-			local rows = declared_rows()
-			if type(rows) ~= "table" or #rows ~= 1 + #records + (#records > 0 and 1 or 0) then return nil end
-			return rows
+			return declared_rows()
 		end
-		local function parents_present()
-			local rows = ManifestMenu.template_rows("layout_switching_frame", {
-				layout_switch_toggle = toggle_switch,
-			}, getters, { layout_pause_picker = pause_provider, layout_resume_picker = resume_provider })
-			return type(rows) == "table" and #rows == 3
-		end
-		pause_rows = picker(cur_pause, function(id)
-			if not parents_present() then return false end
-			state.layout_on_pause = id
-			if save_prefs and save_prefs() ~= true then return false end
-			if update_menu then update_menu() end
-		end)
-		resume_rows = picker(cur_resume, function(id)
-			if not parents_present() then return false end
-			state.layout_on_resume = id
-			if save_prefs and save_prefs() ~= true then return false end
-			if update_menu then update_menu() end
-		end)
+		pause_rows, resume_rows = picker("layout_on_pause"), picker("layout_on_resume")
 		if not pause_rows or not resume_rows then return nil end
-		local rows = ManifestMenu.template_rows("layout_switching_frame", {
-			layout_switch_toggle = toggle_switch,
-		}, getters, { layout_pause_picker = pause_provider, layout_resume_picker = resume_provider })
-		if type(rows) ~= "table" or #rows ~= 3 then return nil end
-		return rows
+		return frame()
 	end
-	switching_rows = build_layout_switching_rows()
+	local switching_rows = build_layout_switching_rows()
 	if switching_rows == nil then
 		Logger.error(LOG, "Declared layout switching frame refused.")
 		return nil
@@ -438,8 +427,7 @@ function M.build(ctx)
 	-- Rendered LAST, once every provider list is filled. The providers are read
 	-- when the renderer reaches their row, so a build issued before the
 	-- pause/resume pickers were collected drew an empty `layout_switching`.
-	local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
-	if not ok_mm or type(ManifestMenu.build) ~= "function" then
+	if type(ManifestMenu.build) ~= "function" then
 		-- Loud: the rows would simply be absent, and a layout list that
 		-- silently disappears reads as "macOS has no layouts installed".
 		Logger.error(LOG, "Manifest renderer unavailable — the layout list is not rendered.")
@@ -448,25 +436,25 @@ function M.build(ctx)
 	-- Layout management and the menubar icon remain manifest commands; other
 	-- commands of the context stay available to the renderer.
 	local render_ctx = {}
-	for key, value in pairs(type(ctx) == "table" and ctx or {}) do render_ctx[key] = value end
+	for key, value in pairs(ctx) do render_ctx[key] = value end
 	render_ctx.commands = {}
-	for key, value in pairs(type(ctx) == "table" and type(ctx.commands) == "table" and ctx.commands or {}) do
+	for key, value in pairs(type(ctx.commands) == "table" and ctx.commands or {}) do
 		render_ctx.commands[key] = value
 	end
 	render_ctx.state_getters = {}
-	for key, value in pairs(type(ctx) == "table" and type(ctx.state_getters) == "table" and ctx.state_getters or {}) do
+	for key, value in pairs(type(ctx.state_getters) == "table" and ctx.state_getters or {}) do
 		render_ctx.state_getters[key] = value
 	end
 	render_ctx.state_getters[require("settings.engine.keys").KEY.UI_MENUBAR_ICON] = function() return state and state.menubar_icon end
 	render_ctx.commands[require("settings.engine.keys").COMMAND.MENUBAR_ICON] = function(variant)
 		if not state then return false end
 		state.menubar_icon = variant
-		if type(save_prefs) ~= "function" or save_prefs() ~= true then return false end
+		if not saved() then return false end
 		Logger.info(LOG, "Menubar icon set to %s.", tostring(variant))
 		-- refresh_icon comes from ui.menu.init through ctx: a require() round-trip
 		-- could re-enter that module while it is still initialising.
 		if type(refresh_icon) == "function" then pcall(refresh_icon) end
-		if type(update_menu) == "function" then pcall(update_menu) end
+		redraw()
 		return true
 	end
 	render_ctx.state_getters[require("settings.engine.keys").KEY.LAYOUT_VIRTUAL_KEYBOARD] = function() return state and state.layout_virtual_keyboard end
@@ -474,25 +462,14 @@ function M.build(ctx)
 		if not state then return false end
 		local previous = state.layout_virtual_keyboard
 		state.layout_virtual_keyboard = choice
-		if type(save_prefs) ~= "function" or save_prefs() ~= true then
+		if not saved() then
 			state.layout_virtual_keyboard = previous
 			return false
 		end
 		Logger.info(LOG, "Karabiner virtual keyboard set to %s.", tostring(choice))
-		-- The deployed karabiner.json names its keys for this product, so it is
-		-- regenerated now rather than at the next unrelated change.
-		local karabiner = ctx and ctx.karabiner
-		if type(karabiner) == "table" and type(karabiner.regenerate) == "function" then
-			local called, accepted = pcall(karabiner.regenerate, function(ok, reason)
-				if ok ~= true then
-					Logger.warn(LOG, "The Karabiner virtual keyboard is not redeployed yet: %s.", tostring(reason))
-				end
-			end)
-			if not called then
-				Logger.error(LOG, "The Karabiner virtual keyboard redeploy raised: %s.", tostring(accepted))
-			end
-		end
-		if type(update_menu) == "function" then pcall(update_menu) end
+		-- The deployed karabiner.json names its keys for this product.
+		redeploy_remapper("The Karabiner virtual keyboard")
+		redraw()
 		return true
 	end
 	render_ctx.commands[require("settings.engine.keys").COMMAND.LAYOUT_MANAGER] = LayoutManagerWindow.menu_command()
@@ -531,7 +508,7 @@ function M.build(ctx)
 		})
 	end
 	render_ctx.feature_rows = {}
-	for path, row in pairs(type(ctx) == "table" and type(ctx.feature_rows) == "table" and ctx.feature_rows or {}) do
+	for path, row in pairs(type(ctx.feature_rows) == "table" and ctx.feature_rows or {}) do
 		render_ctx.feature_rows[path] = row
 	end
 	for _, row in ipairs({ "number_row", "top_row", "home_row", "bottom_row" }) do
@@ -610,13 +587,7 @@ function M.build(ctx)
 				emulation_changed(committed)
 				if not committed then return end
 				GameChatMode.reload_if_started()
-				local karabiner = ctx and ctx.karabiner
-				if type(karabiner) == "table" and type(karabiner.regenerate) == "function" then
-					local called, accepted = pcall(karabiner.regenerate, function(ok, reason)
-						if ok ~= true then Logger.warn(LOG, "The tap-holds of the games are not redeployed yet: %s.", tostring(reason)) end
-					end)
-					if not called then Logger.error(LOG, "The tap-holds of the games could not be redeployed: %s.", tostring(accepted)) end
-				end
+				redeploy_remapper("The tap-holds of the games")
 			end
 			-- « Touches du chat : … »: typed in a prompt, checked, saved, applied at once.
 			local function edit_chat_keys()

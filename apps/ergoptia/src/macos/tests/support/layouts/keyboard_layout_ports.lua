@@ -59,8 +59,15 @@ local function port(world, name)
 	end
 end
 
+--- The menu speaks for macOS alone.
+local function on_macos(os_name) helpers.assert_eq(os_name, "macos") end
+
 local function install_platform(world)
 	Recorders.install_recorders(world)
+	local logger = package.loaded["core.logger.engine.logger"]
+	for _, level in ipairs({ "info", "debug", "warn" }) do
+		logger[level] = function(_, message, ...) record(world, level, string.format(message, ...)) end
+	end
 	local timings = require("core.timing.engine.timings")
 	package.loaded["core.timing.engine.timings"] = setmetatable({ sec = function(_, key)
 		return ({ post_install_refresh_ms = 5, tis_call_delay_ms = 3 })[key] or 0
@@ -126,13 +133,16 @@ local function install_games(world)
 	package.loaded["layouts.engine.emulation.game_keys"] = {
 		MODE_EMULATION = "emulation",
 		MODE_INSTALLED = "installed",
-		choice_for = function(_, _, app) return world.own_choice, app ~= nil and world.overridden end,
+		choice_for = function(_, os_name, app)
+			on_macos(os_name)
+			return world.own_choice, app ~= nil and world.overridden
+		end,
 		route = function(os_name, mode, choice, options) return table.concat({ os_name, mode, choice,
 			tostring(options.game) }, "/") end,
 	}
 	package.loaded["layouts.engine.emulation.game_chat"] = {
 		format = function(keys) return "[" .. tostring(keys) .. "]" end,
-		keys_for = function() return "keys", world.own_keys end,
+		keys_for = function(_, os_name) on_macos(os_name); return "keys", world.own_keys end,
 		label = function(key) return "label " .. key end,
 		parse = function(text)
 			if text:find("bad", 1, true) then return nil, "bad%1" end
@@ -140,7 +150,7 @@ local function install_games(world)
 		end,
 	}
 	package.loaded["layouts.engine.emulation.game_chat_vision"] = {
-		ref_for = function() return world.ref end,
+		ref_for = function(_, os_name) on_macos(os_name); return world.ref end,
 		reason_key = function(reason) return "reason." .. reason end,
 	}
 	package.loaded["hotstrings.engine.expander.game_chat_mode"] = {
@@ -170,7 +180,8 @@ local function install_wrapped(world)
 	sources.resolve_installed_ergopti_version = function() return world.version end
 	sources.format_ergopti_display = function(id) return world.pretty[id] end
 	local renderer = require("menu.engine.manifest_menu")
-	renderer.build = function(section, _, dynamic, groups, context, providers)
+	renderer.build = function(section, category, dynamic, groups, context, providers)
+		helpers.assert_eq(category, "Layout")
 		if section == "layout_emulated_rows_group" then return { "rendered" } end
 		world.groups, world.context, world.providers, world.dynamic = groups, context, providers, dynamic
 		return { "submenu" }
@@ -211,6 +222,11 @@ function M.with_menu(run)
 			return layout.build(ctx or world.context_of())
 		end
 		run(world)
+		-- The menu shows each failure through a protected call, which would hide an
+		-- assertion raised inside it.
+		for _, notice in ipairs(M.calls(world, "notify")) do
+			helpers.assert_eq({ notice[2], notice[3] }, { nil, "error" }, "a notice of the menu is an error")
+		end
 	end)
 end
 
