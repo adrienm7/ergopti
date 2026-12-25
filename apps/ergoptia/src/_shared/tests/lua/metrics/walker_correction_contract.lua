@@ -79,7 +79,9 @@ local function manual_cases()
 		helpers.assert_eq({ world.gram("ngram_chars", "b").e, world.gram("ngram_chars", "a").e }, { 1, 0 })
 		helpers.assert_eq({ #world.ctx.hist, world.ctx.hist[2].c }, { 2, BS })
 	end)
+end
 
+local function correction_word_cases()
 	helpers.it("(metrics-walker) erases nothing typed before a long pause", function()
 		local world = World.new()
 		world.walk(World.typed("ab"))
@@ -322,6 +324,7 @@ function M.register(test_helpers)
 	helpers = test_helpers
 	helpers.describe("keystats walker, corrections (metrics-walker)", function()
 		manual_cases()
+		correction_word_cases()
 		generated_cases()
 		settle_cases()
 		switch_cases()
