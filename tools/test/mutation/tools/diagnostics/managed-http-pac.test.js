@@ -401,7 +401,7 @@ test('a suite or the bundle closes once', () => {
 	const suite = closing(reopened, 'ManagedHTTPWireTests');
 	const opening = reopened.find((line) => line.startsWith("Test Suite 'ManagedHTTPWireTests' s"));
 	reopened.splice(suite.at + 2, 0, opening, ...suite.block);
-	assert.deepEqual(errors(reopened), ['serial-native-cohort']);
+	assert.deepEqual(errors(reopened), ['three-complete-native-suites', 'serial-native-cohort']);
 	const twice = transcript();
 	const bundle = closing(twice, 'ErgoptiPlusPackageTests.xctest');
 	twice.splice(bundle.at + 2, 0, ...bundle.block);
