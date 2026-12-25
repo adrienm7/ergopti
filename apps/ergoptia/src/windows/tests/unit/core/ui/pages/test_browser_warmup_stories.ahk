@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/webview/steps/test_browser_warmup_stories.ahk
+﻿; tests/unit/core/ui/pages/test_browser_warmup_stories.ahk
 
 ; ==============================================================================
 ; MODULE: Browser Warm-up Stories
@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
 
 ; Texts several lines share.
 class WarmupStoryPiece {
