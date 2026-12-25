@@ -21,11 +21,11 @@ global _HotstringsTerminatorRecords := 0
 
 /** Returns one Unicode scalar verdict, including a complete surrogate pair. */
 HotstringsTerminatorRecordCharacter(Value) {
-	if !(Value is String) || Value == ""
+	if !(Value is String)
 		return false
 	if StrLen(Value) == 1 {
 		ScalarUnit := Ord(Value)
-		return ScalarUnit != 0 && (ScalarUnit < 0xD800 || ScalarUnit > 0xDFFF)
+		return ScalarUnit < 0xD800 || ScalarUnit > 0xDFFF
 	}
 	if StrLen(Value) != 2
 		return false

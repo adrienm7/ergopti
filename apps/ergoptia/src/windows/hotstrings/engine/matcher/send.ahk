@@ -291,17 +291,14 @@ OutputHostResolverPrimeForTest(Exe, ClassName := "fixture") {
 ; Internal — the production-lean registration path used by every CreateHotstring
 ; / CreateCaseSensitiveHotstrings / CreateRawCallbackHotstring call. It hands the
 ; already-known matching flags (the ``*?C`` subset) straight to HSE_Register,
-; skipping the ``:flags:B0O:abbrev`` string build AND the matching
-; ``_MirrorRegistrationToHSE`` re-parse that the old per-call path incurred on
-; every one of the ~3700 boot registrations.
+; without the ``:flags:B0O:abbrev`` string on any of the ~3700 boot registrations.
 ;
 ; ``Rec`` is the resolved ``_HotstringRegistrar`` (0 in production). When a test
-; has installed a recorder, the caller passes the assembled trigger-spec string
-; and a real per-spec callback, which we forward to the recorder so the
-; introspection tests (registration counts, spec strings, direct callback
-; invocation) keep working byte-for-byte. In production Rec is 0, so callers pass
-; "" / 0 for those two: HSE_DispatchMatch dispatches via ``Spec.Replacement`` and
-; never invokes the callback, so building either would be pure boot-time waste.
+; has installed a recorder, the caller passes the assembled trigger-spec string,
+; which we forward to it so the introspection tests (registration counts, spec
+; strings) keep working byte-for-byte; in production Rec is 0 and callers pass "".
+; ``Callback`` is 0 except for a raw callback: HSE_DispatchMatch dispatches every
+; other entry via ``Spec.Replacement``.
 _RegisterHotstringFast(Rec, HseFlags, Abbrev, TrigSpec, Callback, Meta := unset) {
 		if Rec {
 				Rec(TrigSpec, Callback)
@@ -315,9 +312,7 @@ _RegisterHotstringFast(Rec, HseFlags, Abbrev, TrigSpec, Callback, Meta := unset)
 
 ; Extract just the matching-relevant flag letters (``*``, ``?``, ``C``) in
 ; canonical order from an AHK option string — the exact subset HSE_Register
-; needs, identical to what ``_MirrorRegistrationToHSE`` recovered by re-parsing
-; the assembled spec. Computing it directly at the call site is what lets the
-; production path skip building and re-parsing the ``:flags:B0O:abbrev`` string.
+; needs.
 _HseFlagSubset(Flags) {
 		Out := ""
 		if InStr(Flags, "*") {
@@ -330,47 +325,6 @@ _HseFlagSubset(Flags) {
 				Out .= "C"
 		}
 		return Out
-}
-
-; Parse the AHK ``:flags:abbrev`` trigger spec and forward to HSE_Register.
-; Flag letters that HSE understands (``*``, ``?``, ``C``) are passed
-; through verbatim; the rest (``B0``, ``O`` — both irrelevant to matching)
-; are dropped. Abbreviations are registered as-is so the HSE bucket
-; index stays in lockstep with the upstream registration call.
-_MirrorRegistrationToHSE(TriggerSpec, Callback, Meta := unset) {
-		; Parse the ``:<flags>:<abbrev>`` spec with InStr rather than a per-call
-		; RegExMatch: this runs once for EVERY hotstring registered at boot (~5400
-		; calls), and the abbreviation was just assembled by the caller — a regex to
-		; pull it back apart is pure overhead on the startup hot path. Semantics match
-		; the old ``^:([^:]*):(.+)$``: flags hold no colon, the abbreviation is
-		; everything after the second colon and must be non-empty.
-		if (SubStr(TriggerSpec, 1, 1) != ":") {
-				return
-		}
-		SecondColon := InStr(TriggerSpec, ":", true, 2)
-		if (!SecondColon) {
-				return
-		}
-		RawFlags := SubStr(TriggerSpec, 2, SecondColon - 2)
-		Abbrev := SubStr(TriggerSpec, SecondColon + 1)
-		if (Abbrev == "") {
-				return
-		}
-		HseFlags := ""
-		if InStr(RawFlags, "*") {
-				HseFlags .= "*"
-		}
-		if InStr(RawFlags, "?") {
-				HseFlags .= "?"
-		}
-		if InStr(RawFlags, "C") {
-				HseFlags .= "C"
-		}
-		if IsSet(Meta) {
-				HSE_Register(HseFlags, Abbrev, Callback, Meta)
-		} else {
-				HSE_Register(HseFlags, Abbrev, Callback)
-		}
 }
 
 ; Types Text the way a key of the layout does: a SendEvent at the CALLER's
@@ -1212,13 +1166,6 @@ _SelectionCaptureFinish(Job, Text, Deliver, Reason, RestoreFn := 0,
 		}
 }
 
-; Kept as a fail-closed compatibility seam. All user-triggered paths must use
-; GetSelectionAsync; a synchronous clipboard wait on the hook thread is unsafe.
-GetSelection() {
-		try LoggerError("hotstring_engine", "GetSelection() is synchronous-only and must not be used on an input path.")
-		return ""
-}
-
 GetSelectionCancel(*) {
 		global _SelectionCaptureJob, _SelectionCaptureNextId
 		; A completion has already retired its job while restoring the clipboard.
@@ -1277,11 +1224,9 @@ MicrosoftApps() {
 ; calling back into Win32. The ring avoids the O(n) ``RemoveAt(1)`` memmove
 ; the previous Array-based implementation performed on every keystroke.
 ;
-; Indexing contract (unchanged for callers of ``GetLastSentCharacterAt``):
+; Indexing contract of ``GetLastSentCharacterAt``:
 ;   - Negative offset -k returns the k-th character from the NEWEST
 ;     (offset -1 = just-pushed char, offset -2 = the one before, …).
-;   - Positive offset +k returns the k-th character from the OLDEST
-;     still in the buffer (offset +1 = oldest).
 ;   - Any offset beyond the current fill count returns "".
 global _LSC_CAP := 5
 global _LSC_RING := ["", "", "", "", ""]

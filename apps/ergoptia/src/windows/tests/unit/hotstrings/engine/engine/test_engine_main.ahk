@@ -469,33 +469,3 @@ Test("HSE Register ignores an empty trigger",
 ; ===== 3.1) Boot-perf registration invariants =====
 ; ==================================================
 
-; _MirrorRegistrationToHSE parses the ":<flags>:<abbrev>" spec with InStr instead
-; of a regex. It must split on the SECOND colon so an abbreviation that itself
-; contains a colon (the ":=" assign roll) keeps every colon after the separator.
-TestHSE_MirrorParseAbbrevWithColon() {
-    HSE_TestReset()
-    _MirrorRegistrationToHSE(":*?B0O:a:b", () => 0)
-    AssertTrue(HSE_RegistryByLastChar.Has("b"),
-        "abbrev 'a:b' buckets under its real last char 'b'")
-    Spec := HSE_RegistryByLastChar["b"][1]
-    AssertEqual("a:b", Spec.Trigger,
-        "a colon inside the abbreviation survives the split on the second colon")
-    AssertTrue(Spec.Star, "the '*' flag is parsed from the flags portion")
-    AssertTrue(Spec.InWord, "the '?' flag is parsed from the flags portion")
-    AssertFalse(Spec.CaseSensitive, "no 'C' in the flags portion -> case-insensitive")
-}
-Test("HSE mirror-parse splits on the second colon (abbrev may contain colons)",
-    TestHSE_MirrorParseAbbrevWithColon)
-
-; A malformed spec with no second colon registers nothing (matched the old regex,
-; which required both colons and a non-empty abbreviation).
-TestHSE_MirrorParseRejectsMalformed() {
-    HSE_TestReset()
-    _MirrorRegistrationToHSE(":justflags", () => 0)
-    _MirrorRegistrationToHSE(":flags:", () => 0)
-    _MirrorRegistrationToHSE("noLeadingColon", () => 0)
-    AssertEqual(0, HSE_RegistryByLastChar.Count,
-        "specs missing the second colon, an abbrev, or the leading colon register nothing")
-}
-Test("HSE mirror-parse rejects malformed specs (no second colon / empty abbrev)",
-    TestHSE_MirrorParseRejectsMalformed)

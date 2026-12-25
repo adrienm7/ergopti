@@ -622,8 +622,9 @@ TestTL_CategoryLogNameMasksUserCategories() {
 }
 Test("HotstringCategoryLogName: only shipped categories are printed", TestTL_CategoryLogNameMasksUserCategories)
 
+; What the user types is read by the matcher, so each entry fires by its own
+; trigger. A simple entry is final: the engine forgets its output.
 TestTL_LoadExtSimpleEntriesUnescapeTomlStrings() {
-	global _Stub_HotstringRegistrations, _Stub_RecordedSends
 	TmpPath := A_ScriptDir . "\test_ext_simple_escapes.toml"
 	try {
 		try FileDelete(TmpPath)
@@ -632,25 +633,10 @@ TestTL_LoadExtSimpleEntriesUnescapeTomlStrings() {
 			. 'escapedoutput = "say \"hi\""`n'
 			. '"escaped\"trigger" = "value"`n',
 			TmpPath, "UTF-8")
-		ResetHotstringRecorders()
-		LoadExtTomlFile(TmpPath, "Custom")
-		AssertTrue(_Stub_HotstringRegistrations.Length >= 2,
-			"both escape-aware simple entries must register their variants")
-		OutputBinding := 0
-		FoundEscapedTrigger := false
-		for Binding in _Stub_HotstringRegistrations {
-			if InStr(Binding.spec, "escapedoutput") and !IsObject(OutputBinding)
-				OutputBinding := Binding
-			if InStr(Binding.spec, 'escaped"trigger')
-				FoundEscapedTrigger := true
-		}
-		AssertTrue(IsObject(OutputBinding),
-			"the bare simple trigger must register")
-		OutputBinding.callback.Call()
-		AssertEqual('say "hi"', _Stub_RecordedSends[2].args[1],
-			"the engine callback must receive the unescaped output")
-		AssertTrue(FoundEscapedTrigger,
-			"the engine must receive the unescaped quoted trigger")
+		for Trigger, Output in Map("escapedoutput", 'say "hi"', 'escaped"trigger', "value")
+			_HTF_AssertBurst(_HTF_Fire(LoadExtTomlFile.Bind(TmpPath, "Custom"), Trigger . " "),
+				"{BackSpace " . (StrLen(Trigger) + 1) . "}{Text}" . Output . " ", "",
+				"« " . Trigger . " » as written in the file")
 	} finally {
 		try FileDelete(TmpPath)
 		ResetHotstringRecorders()

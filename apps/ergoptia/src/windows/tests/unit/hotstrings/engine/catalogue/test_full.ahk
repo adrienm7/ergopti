@@ -3,11 +3,10 @@
 ; ==============================================================================
 ; MODULE: Hotstring Engine — Exhaustive Tests
 ; DESCRIPTION:
-; In-depth coverage of the hotstring core: CreateHotstring, the much trickier
+; In-depth coverage of the hotstring core: CreateHotstring, and the much trickier
 ; CreateCaseSensitiveHotstrings (which generates between 2 and 6+ variants per
 ; call depending on the abbreviation's first character and the symbol-aware
-; uppercase mappings), and HotstringHandler's Notepad / final-result /
-; time-activation branches. Tests rely on the production test seams
+; uppercase mappings). Tests rely on the production test seams
 ; ``_HotstringRegistrar`` and ``_SendHook`` (defaults are 0, swapped here for
 ; recorders) so no real hotstring is ever registered with the OS during CI.
 ;
@@ -17,75 +16,82 @@
 ; would silently break thousands of user keystrokes. Each test below pins
 ; one specific contract observed at runtime:
 ;   * registration count + trigger-spec shape (CreateHotstring + CreateCaseSensitiveHotstrings)
-;   * callback closure correctness (driving HotstringHandler through the
-;     captured callback proves the closure captured Abbr/Repl/options correctly)
+;   * the options an entry carries to its fire: the trigger is typed through the
+;     matcher and fired with HSE_DispatchMatch, as the keyboard hook does
 ;   * BackSpace count = number of Unicode scalars — the most fragile invariant
-;   * Replacement and EndChar emitted in the correct order through the
-;     correct send primitive (SendNewResult vs SendFinalResult)
 ;   * Time-activation guard (typed-too-slowly heuristic) blocks emission
-;   * Notepad takes the SendInstant path; Office path is tagged via cache
-;
-; The cascading examples in the user's brief — "a → b" so typing "ac" yields
-; "bc"; "ab → abc" so typing "ab" yields "abc" — depend on AHK actually firing
-; hotkeys, which a unit test cannot do. They are nonetheless reduced to
-
-; Delay per-section regression (from hotstrings_config).
-;
-; This replaces an AssertTrue(true) placeholder that stated the precedence rule
-; in prose and verified none of it. The rule is section > category > TOML >
-; global, and the section leg is the one users hit: a per-section delay set from
-; the config window must beat the category default, and clearing it must fall
-; back rather than leave the section pinned.
-TestHotstringsFull_SectionDelayBeatsCategory() {
-	global _HotstringsOverrides, _HotstringsOverridesPath
-	SavedOverrides := _HotstringsOverrides
-	SavedPath := _HotstringsOverridesPath
-	Path := A_Temp . "\hotstrings_full_precedence_overrides.toml"
-	try FileDelete(Path)
-	_HotstringsOverrides := _ParseOverrides(Path)
-	_HotstringsOverridesPath := Path
-	HotstringsResolveBumpGen()
-	Cat := "_hsfull_precedence_probe"
-	Sec := "probe_section"
-	try {
-		HotstringsSetOverride(Cat, "", "delay", 111)
-		AssertEqual(111, HotstringsResolve(Cat).Delay,
-			"a category-level delay must resolve for the category itself")
-		AssertEqual(111, HotstringsResolve(Cat, Sec).Delay,
-			"a section with no delay of its own must inherit the category's")
-
-		HotstringsSetOverride(Cat, Sec, "delay", 222)
-		AssertEqual(222, HotstringsResolve(Cat, Sec).Delay,
-			"a per-section delay must override the category — this is the leg the config window writes")
-		AssertEqual(111, HotstringsResolve(Cat).Delay,
-			"setting a section delay must not leak upward into the category")
-
-		HotstringsClearOverride(Cat, Sec, "delay")
-		AssertEqual(111, HotstringsResolve(Cat, Sec).Delay,
-			"clearing the section delay must fall back to the category, not stay pinned to the cleared value")
-	} finally {
-		_HotstringsOverrides := SavedOverrides
-		_HotstringsOverridesPath := SavedPath
-		HotstringsResolveBumpGen()
-		try FileDelete(Path)
-	}
-}
-Test("Hotstrings full: a per-section delay overrides the category and falls back when cleared",
-	TestHotstringsFull_SectionDelayBeatsCategory)
-; HotstringHandler invocations with the same Abbr/Repl pair: if HotstringHandler
-; correctly issues "BackSpace N + Repl + EndChar" for the right N, then a
-; runtime fire of the same hotstring under AHK will, by construction, replace
-; the abbreviation in place. That contract IS asserted here.
 ; ==============================================================================
 
 ; Hooks are installed by run_all.ahk for the whole test process; this file
 ; only needs to call ResetHotstringRecorders() at the start of each test.
 
-_TestCallHotstring(Abbreviation, Replacement, EndChar, OnlyText := True, FinalResult := False, TimeActivationSeconds :=
-    0) {
-    BackSpaceSeq := "{BackSpace " . _TextCodepointLength(Abbreviation) . "}"
-    PrevCharKey := _MakeHotstringMeta(Replacement, Abbreviation, OnlyText, FinalResult, TimeActivationSeconds).PrevCharKey
-    _HotstringDispatch(Replacement, EndChar, BackSpaceSeq, PrevCharKey, OnlyText, FinalResult, TimeActivationSeconds)
+; Registers an entry on an empty engine and types Text after « z », one scalar at
+; a time. Returns the match its last character completes, "" for none.
+; @param Register {Func} Registers the entry, without arguments.
+; @param Text {String} The trigger, with its end character when it needs one.
+_HTF_Type(Register, Text) {
+	HSE_TestReset()
+	Register.Call()
+	HSE_FeedChar("z", true)
+	Match := HSE_FeedChar(" ", true)
+	AssertFalse(IsObject(Match), "the text before the trigger must complete nothing")
+	Position := 1
+	while (Position <= StrLen(Text)) {
+		AssertFalse(IsObject(Match), "only the last character may complete the trigger")
+		Char := Chr(Ord(SubStr(Text, Position)))
+		Match := HSE_FeedChar(Char, true)
+		Position += StrLen(Char)
+	}
+	return Match
+}
+
+; Types Text as _HTF_Type and fires its match, in an ordinary application.
+; @param SentTimes {Map} The tick at which each character was typed.
+; @param After {String} More characters typed once the entry fired, each firing
+;   what it completes.
+; @returns {Object} The verdict, every send, the first burst and the engine's text.
+_HTF_Fire(Register, Text, SentTimes := Map(), After := "") {
+	global HSE_Buffer, HSE_LastEndChar, LastSentCharacterKeyTime, _Stub_RecordedSends, _TimingsCache
+	; The time gate reads the shared timing registry (complex-key widening), which boot loads.
+	if (Type(_TimingsCache) != "Map")
+		TimingsLoadShared()
+	SavedTimes := LastSentCharacterKeyTime
+	try {
+		ResetHotstringRecorders()
+		SimulateRegularApp()
+		Match := _HTF_Type(Register, Text)
+		AssertTrue(IsObject(Match), "« " . Text . " » must match")
+		LastSentCharacterKeyTime := SentTimes.Clone()
+		Fired := HSE_DispatchMatch(Match, HSE_LastEndChar)
+		Loop Parse After {
+			Next := HSE_FeedChar(A_LoopField, true)
+			if IsObject(Next)
+				HSE_DispatchMatch(Next, HSE_LastEndChar)
+		}
+		Sends := _Stub_RecordedSends
+		return { Fired: Fired, Sends: Sends, Burst: Sends.Length ? Sends[1].args[1] : "", Buffer: HSE_Buffer }
+	} finally {
+		LastSentCharacterKeyTime := SavedTimes
+		HSE_TestReset()
+		ResetHotstringRecorders()
+	}
+}
+
+; One burst went out, exactly as written, and the engine reads the same line.
+_HTF_AssertBurst(Result, Burst, Buffer, Message) {
+	AssertTrue(Result.Fired, Message . ": the entry fires")
+	AssertEqual(1, Result.Sends.Length, Message . ": the output is one burst")
+	AssertEqual("SendFinalResult", Result.Sends[1].fn, Message . ": through the atomic sender")
+	AssertEqual(false, Result.Sends[1].args[2], Message . ": the erase is keys, not text")
+	AssertTrue(Result.Burst == Burst, Message . ": sent « " . Result.Burst . " »")
+	AssertTrue(Result.Buffer == Buffer, Message . ": the engine reads « " . Result.Buffer . " »")
+}
+
+; Nothing went out, and the engine still reads what was typed.
+_HTF_AssertRefused(Result, Buffer, Message) {
+	AssertFalse(Result.Fired, Message . ": the entry must not fire")
+	AssertEqual(0, Result.Sends.Length, Message . ": nothing is sent")
+	AssertTrue(Result.Buffer == Buffer, Message . ": the engine reads « " . Result.Buffer . " »")
 }
 
 
@@ -153,13 +159,6 @@ TestCH_RegistersExactlyOne() {
 Test("CreateHotstring: registers exactly one hotstring (vs CreateCaseSensitive)",
     TestCH_RegistersExactlyOne)
 
-TestCH_CallbackIsObject() {
-    ResetHotstringRecorders()
-    CreateHotstring("", "x", "y")
-    AssertTrue(IsObject(_Stub_HotstringRegistrations[1].callback))
-}
-Test("CreateHotstring: callback is a callable Func", TestCH_CallbackIsObject)
-
 
 
 
@@ -171,80 +170,58 @@ Test("CreateHotstring: callback is a callable Func", TestCH_CallbackIsObject)
 ; ========================================================
 
 TestCH_OptionsDefaultOnlyTextTrue() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    CreateHotstring("*", "ab", "xy")
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    ; Default OnlyText=true → SendNewResult("xy", true) for the replacement.
-    AssertEqual(true, _Stub_RecordedSends[2].args[2])
+	_HTF_AssertBurst(_HTF_Fire(CreateHotstring.Bind("*", "ab", "xy"), "ab"),
+		"{BackSpace 2}{Text}xy", "z xy", "an entry without options")
 }
 Test("CreateHotstring: default OnlyText is true (replacement send)",
     TestCH_OptionsDefaultOnlyTextTrue)
 
 TestCH_OptionsOverrideOnlyText() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    CreateHotstring("*", "ab", "xy", Map("OnlyText", false))
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    AssertEqual(false, _Stub_RecordedSends[2].args[2])
+	for Trigger, Replacement in Map("ab", "xy", "xk", "y")
+		_HTF_AssertBurst(_HTF_Fire(CreateHotstring.Bind("*", Trigger, Replacement, Map("OnlyText", false)), Trigger),
+			"{BackSpace 2}" . Replacement, "", "an entry of keys")
 }
 Test("CreateHotstring: OnlyText=false propagates to the replacement send",
     TestCH_OptionsOverrideOnlyText)
 
-TestCH_OptionsDefaultFinalResultFalse() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    CreateHotstring("*", "ab", "xy")
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    ; Default FinalResult=false → uses SendNewResult (allows downstream cascading).
-    AssertEqual("SendNewResult", _Stub_RecordedSends[1].fn)
-    AssertEqual("SendNewResult", _Stub_RecordedSends[2].fn)
-    AssertEqual("SendNewResult", _Stub_RecordedSends[3].fn)
+; A second entry the output of the first, and one more letter, complete.
+_TestCH_RegisterChain(Options) {
+	CreateHotstring("*", "ab", "xy", Options)
+	CreateHotstring("*?", "yc", "second")
 }
-Test("CreateHotstring: default FinalResult=false uses SendNewResult",
+
+TestCH_OptionsDefaultFinalResultFalse() {
+	Result := _HTF_Fire(_TestCH_RegisterChain.Bind(Map()), "ab", , "c")
+	AssertTrue(Result.Burst == "{BackSpace 2}{Text}xy", Result.Burst)
+	AssertEqual(2, Result.Sends.Length, "the output may start another trigger")
+	AssertTrue(Result.Sends[2].args[1] == "{BackSpace 2}{Text}second", Result.Sends[2].args[1])
+	AssertTrue(Result.Buffer == "z xsecond", Result.Buffer)
+}
+Test("CreateHotstring: by default the output can complete another trigger",
     TestCH_OptionsDefaultFinalResultFalse)
 
 TestCH_OptionsOverrideFinalResult() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    CreateHotstring("*", "ab", "xy", Map("FinalResult", true))
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    ; FinalResult=true → uses SendFinalResult (blocks downstream cascading).
-    AssertEqual("SendFinalResult", _Stub_RecordedSends[1].fn)
-    AssertEqual("SendFinalResult", _Stub_RecordedSends[2].fn)
-    AssertEqual("SendFinalResult", _Stub_RecordedSends[3].fn)
+	Result := _HTF_Fire(_TestCH_RegisterChain.Bind(Map("FinalResult", true)), "ab", , "c")
+	AssertTrue(Result.Fired, "the final entry fires")
+	AssertEqual(1, Result.Sends.Length, "its output starts no other trigger")
+	AssertTrue(Result.Burst == "{BackSpace 2}{Text}xy", Result.Burst)
 }
-Test("CreateHotstring: FinalResult=true switches to SendFinalResult",
+Test("CreateHotstring: FinalResult=true keeps the output from completing another trigger",
     TestCH_OptionsOverrideFinalResult)
 
 TestCH_OptionsTimeActivationDefaultZero() {
-    global LastSentCharacterKeyTime
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    ; Pretend the previous key was typed an hour ago — should NOT block default expansion.
-    LastSentCharacterKeyTime := Map("a", A_TickCount - 3600 * 1000)
-    CreateHotstring("*", "ab", "xy")
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    AssertEqual(3, _Stub_RecordedSends.Length)
+	; The previous key was typed an hour ago — should NOT block default expansion.
+	_HTF_AssertBurst(_HTF_Fire(CreateHotstring.Bind("*", "ab", "xy"), "ab", Map("a", A_TickCount - 3600 * 1000)),
+		"{BackSpace 2}{Text}xy", "z xy", "an entry without a delay")
 }
 Test("CreateHotstring: default TimeActivationSeconds=0 never expires",
     TestCH_OptionsTimeActivationDefaultZero)
 
 TestCH_OptionsTimeActivationBlocks() {
-    global LastSentCharacterKeyTime
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    ; "a" was typed 60 s ago; option says 1 s → must expire and skip.
-    LastSentCharacterKeyTime := Map("a", A_TickCount - 60000)
-    CreateHotstring("*", "ab", "xy", Map("TimeActivationSeconds", 1))
-    Cb := _Stub_HotstringRegistrations[1].callback
-    Cb()
-    AssertEqual(0, _Stub_RecordedSends.Length)
+	; "a" was typed 60 s ago; option says 1 s → must expire and skip.
+	for Flags in ["*", "*?"]
+		_HTF_AssertRefused(_HTF_Fire(CreateHotstring.Bind(Flags, "ab", "xy", Map("TimeActivationSeconds", 1)), "ab",
+			Map("a", A_TickCount - 60000)), "z ab", "« " . Flags . " » after a minute")
 }
 Test("CreateHotstring: TimeActivationSeconds blocks expansion when expired",
     TestCH_OptionsTimeActivationBlocks)
@@ -472,94 +449,73 @@ Test("Hotstrings full: the preview tooltip is force-hidden when a hotstring fire
 
 
 
-; ============================================
-; ============================================
-; ======= 9/ CreateHotstring — options =======
-; ============================================
-; ============================================
+; ================================================
+; ================================================
+; ======= 4/ Delays and supplementary text =======
+; ================================================
+; ================================================
 
-TestCH_OptionTimeActivationPropagates() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    ; With a very short timeout and a very stale prior key, expansion must be blocked.
-    global LastSentCharacterKeyTime
-    LastSentCharacterKeyTime := Map("a", A_TickCount - 60000)
-    CreateHotstring("*?", "ab", "x", Map("TimeActivationSeconds", 1))
-    Cb := _Stub_HotstringRegistrations[1].callback
-    ; Reset sends so we only count those from the callback
-    ResetHotstringRecorders()
-    Cb()
-    ; Stale "a" → expired → no sends
-    AssertEqual(0, _Stub_RecordedSends.Length)
-}
-Test("CreateHotstring: TimeActivationSeconds option blocks expansion when prior key is stale",
-    TestCH_OptionTimeActivationPropagates)
-
-TestCH_OptionFinalResultPropagates() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    CreateHotstring("", "btw2", "by the way", Map("FinalResult", true))
-    Cb := _Stub_HotstringRegistrations[1].callback
-    ResetHotstringRecorders()
-    Cb()
-    ; All sends must be SendFinalResult
-    for S in _Stub_RecordedSends {
-        AssertEqual("SendFinalResult", S.fn)
-    }
-}
-Test("CreateHotstring: FinalResult=true option propagates to every send in the callback",
-    TestCH_OptionFinalResultPropagates)
-
-TestCH_OptionOnlyTextFalse() {
-    ResetHotstringRecorders()
-    SimulateRegularApp()
-    CreateHotstring("*", "xk", "y", Map("OnlyText", false))
-    Cb := _Stub_HotstringRegistrations[1].callback
-    ResetHotstringRecorders()
-    Cb()
-    ; OnlyText=false must flow to the replacement send (second send, index 2).
-    AssertEqual(false, _Stub_RecordedSends[2].args[2])
-}
-Test("CreateHotstring: OnlyText=false option propagates to the replacement send",
-    TestCH_OptionOnlyTextFalse)
-
-; Hooks are torn down by run_all.ahk's own teardown if needed.
-
-
-TestHH_UnicodeCallbackReplay() {
-	global _Stub_RecordedSends
-	SimulateRegularApp()
-	ResetHotstringRecorders()
-	_TestCallHotstring(Chr(0x1F600) . "x", "R", "", true, true)
-	AssertEqual("{BackSpace 2}", _Stub_RecordedSends[1].args[1],
-		"the callback fixture must preserve the real registration's native key count")
-}
-Test("Hotstrings full: Unicode callback replay uses native Backspace counts (unicode-erase)",
-	TestHH_UnicodeCallbackReplay)
-
-/** A real registration callback must look up the complete prior character. */
-_TestHH_UnicodeTimingCallback(Trigger, PriorChar) {
-	global LastSentCharacterKeyTime, _Stub_RecordedSends, _Stub_HotstringRegistrations
-	SavedTimes := LastSentCharacterKeyTime
+; Delay per-section regression (from hotstrings_config).
+;
+; This replaces an AssertTrue(true) placeholder that stated the precedence rule
+; in prose and verified none of it. The rule is section > category > TOML >
+; global, and the section leg is the one users hit: a per-section delay set from
+; the config window must beat the category default, and clearing it must fall
+; back rather than leave the section pinned.
+TestHotstringsFull_SectionDelayBeatsCategory() {
+	global _HotstringsOverrides, _HotstringsOverridesPath
+	SavedOverrides := _HotstringsOverrides
+	SavedPath := _HotstringsOverridesPath
+	Path := A_Temp . "\hotstrings_full_precedence_overrides.toml"
+	try FileDelete(Path)
+	_HotstringsOverrides := _ParseOverrides(Path)
+	_HotstringsOverridesPath := Path
+	HotstringsResolveBumpGen()
+	Cat := "_hsfull_precedence_probe"
+	Sec := "probe_section"
 	try {
-		SimulateRegularApp()
-		ResetHotstringRecorders()
-		LastSentCharacterKeyTime := Map(PriorChar, A_TickCount)
-		CreateHotstring("*?C", Trigger, "BAR", Map("TimeActivationSeconds", 1))
-		AssertEqual(1, _Stub_HotstringRegistrations.Length)
-		Callback := _Stub_HotstringRegistrations[1].callback
-		Callback()
-		AssertEqual(3, _Stub_RecordedSends.Length, "the actual callback passes its recent character gate")
-		AssertEqual("BAR", _Stub_RecordedSends[2].args[1], "the guarded callback emits its own replacement")
+		HotstringsSetOverride(Cat, "", "delay", 111)
+		AssertEqual(111, HotstringsResolve(Cat).Delay,
+			"a category-level delay must resolve for the category itself")
+		AssertEqual(111, HotstringsResolve(Cat, Sec).Delay,
+			"a section with no delay of its own must inherit the category's")
+
+		HotstringsSetOverride(Cat, Sec, "delay", 222)
+		AssertEqual(222, HotstringsResolve(Cat, Sec).Delay,
+			"a per-section delay must override the category — this is the leg the config window writes")
+		AssertEqual(111, HotstringsResolve(Cat).Delay,
+			"setting a section delay must not leak upward into the category")
+
+		HotstringsClearOverride(Cat, Sec, "delay")
+		AssertEqual(111, HotstringsResolve(Cat, Sec).Delay,
+			"clearing the section delay must fall back to the category, not stay pinned to the cleared value")
 	} finally {
-		LastSentCharacterKeyTime := SavedTimes
-		ResetHotstringRecorders()
+		_HotstringsOverrides := SavedOverrides
+		_HotstringsOverridesPath := SavedPath
+		HotstringsResolveBumpGen()
+		try FileDelete(Path)
 	}
 }
-Test("callback unicode-time-gate: supplementary preceding character has one timestamp identity", (*) =>
-	_TestHH_UnicodeTimingCallback("a" . Chr(0x1F601) . "★", Chr(0x1F601)))
-Test("callback unicode-time-gate: supplementary final key keeps the actual preceding identity", (*) =>
-	_TestHH_UnicodeTimingCallback("ab" . Chr(0x1F601), "b"))
+Test("Hotstrings full: a per-section delay overrides the category and falls back when cleared",
+	TestHotstringsFull_SectionDelayBeatsCategory)
+
+TestHH_UnicodeEraseCount() {
+	Trigger := Chr(0x1F600) . "x"
+	_HTF_AssertBurst(_HTF_Fire(CreateHotstring.Bind("*?", Trigger, "R"), Trigger),
+		"{BackSpace 2}{Text}R", "z R", "one Backspace per character on screen")
+}
+Test("Hotstrings full: a supplementary trigger uses native Backspace counts (unicode-erase)",
+	TestHH_UnicodeEraseCount)
+
+/** A registered entry must look up the complete prior character. */
+_TestHH_UnicodeTiming(Trigger, PriorChar) {
+	_HTF_AssertBurst(_HTF_Fire(CreateHotstring.Bind("*?C", Trigger, "BAR", Map("TimeActivationSeconds", 1)), Trigger,
+		Map(PriorChar, A_TickCount)), "{BackSpace 3}{Text}BAR", "z BAR", "a recent prior character")
+}
+Test("dispatch unicode-time-gate: supplementary preceding character has one timestamp identity", (*) =>
+	_TestHH_UnicodeTiming("a" . Chr(0x1F601) . "★", Chr(0x1F601)))
+Test("dispatch unicode-time-gate: supplementary final key keeps the actual preceding identity", (*) =>
+	_TestHH_UnicodeTiming("ab" . Chr(0x1F601), "b"))
 
 
 ; A trigger ending with the magic key measures its delay from the scalar before
@@ -585,7 +541,7 @@ _UTG_ActivationMatrix() {
 				Spec := _UTG_MagicMeta("bar", "a" . Prior . "★")
 				AssertEqual(Prior, Spec.PrevCharKey, "metadata carries the complete prior scalar")
 				AssertEqual(Elapsed > 1000, IsTimeActivationExpired(Spec.PrevCharKey, 1, Now),
-					"the native callback gate preserves strict expiry across wrap")
+					"the native delay gate preserves strict expiry across wrap")
 				for Conform in [false, true] {
 					Spec.CaseConform := Conform
 					Decision := _HSE_PrepareDispatchDecision(Spec, Spec.Trigger, "", false, "bar", Now)
@@ -663,22 +619,11 @@ _UTG_RawMetadataIdentity() {
 }
 Test("hotstrings unicode-time-gate: raw registration transports the complete prior key", _UTG_RawMetadataIdentity)
 
-_UTG_RecentDecoyDoesNotRepairCallback() {
-	global LastSentCharacterKeyTime, _Stub_RecordedSends, _Stub_HotstringRegistrations
-	Saved := LastSentCharacterKeyTime
-	try {
-		SimulateRegularApp()
-		ResetHotstringRecorders()
-		Prior := Chr(0x1F601)
-		LastSentCharacterKeyTime := Map(Prior, (A_TickCount - 5000) & 0xFFFFFFFF,
-			Chr(0x1FA01), A_TickCount)
-		CreateHotstring("*?C", "a" . Prior . "★", "BAR", Map("TimeActivationSeconds", 1))
-		AssertEqual(1, _Stub_HotstringRegistrations.Length)
-		_Stub_HotstringRegistrations[1].callback()
-		AssertEqual(0, _Stub_RecordedSends.Length, "a fresh distinct scalar cannot repair the expired actual callback key")
-	} finally {
-		LastSentCharacterKeyTime := Saved
-		ResetHotstringRecorders()
-	}
+_UTG_RecentDecoyDoesNotRepair() {
+	Prior := Chr(0x1F601)
+	Trigger := "a" . Prior . "★"
+	_HTF_AssertRefused(_HTF_Fire(CreateHotstring.Bind("*?C", Trigger, "BAR", Map("TimeActivationSeconds", 1)), Trigger,
+		Map(Prior, A_TickCount - 5000, Chr(0x1FA01), A_TickCount)), "z " . Trigger,
+		"a fresh distinct scalar beside the expired one")
 }
-Test("callback unicode-time-gate: a recent decoy cannot repair an expired scalar", _UTG_RecentDecoyDoesNotRepairCallback)
+Test("dispatch unicode-time-gate: a recent decoy cannot repair an expired scalar", _UTG_RecentDecoyDoesNotRepair)

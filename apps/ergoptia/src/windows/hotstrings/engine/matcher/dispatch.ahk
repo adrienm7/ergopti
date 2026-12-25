@@ -1115,9 +1115,9 @@ _HSE_RejectTerminalOwner(Owner) {
 ;   3. BackSpace ``Spec.Length + (EndChar != "" ? 1 : 0)`` characters off
 ;      the screen — when an end character is involved, the OS already
 ;      typed it through the InputHook so we have to delete it too.
-;   4. SendEvent / SendInput / SendInstant the replacement and the end
-;      character, mirroring the three branches of the original
-;      _HotstringDispatch (Notepad clipboard route, FinalResult, default).
+;   4. Send the erase, the replacement and the end character as one output: a
+;      native edit in Notepad, the deferred owner in a terminal or an
+;      application that needs it, one atomic SendInput burst everywhere else.
 ;   5. HSE_ApplyExpansion to mirror the new screen state into the buffer.
 ;   6. Deferred Suppress(false) so in-flight events stay filtered.
 ;
@@ -1747,10 +1747,9 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		; standalone tests). Mixing both paths would double-increment HSE_Suppressed
 		; to 2, requiring two release timers to fire — a timing assumption that breaks
 		; in CI environments where timer ordering is not guaranteed.
-		; Mirror _HotstringDispatch's PrefixWatcherSuppress guard: mute the
-		; prefix watcher for the duration of the send burst so the backspaces
-		; and replacement characters do not pollute _PrefixBuffer and stale the
-		; tooltip state. Without this, calling HSE_DispatchMatch from outside the
+		; Mute the prefix watcher for the duration of the send burst so the
+		; backspaces and replacement characters do not pollute _PrefixBuffer and stale
+		; the tooltip state. Without this, calling HSE_DispatchMatch from outside the
 		; InputHook callback (e.g. SpaceTapHold) leaves _PrefixBuffer pointing at
 		; the pre-expansion context, causing incorrect tooltip lookups afterward.
 		if IsSet(PrefixWatcherSuppress) {

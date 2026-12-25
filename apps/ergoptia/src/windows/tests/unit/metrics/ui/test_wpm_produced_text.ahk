@@ -97,10 +97,9 @@ _WPMPT_HotstringSinkRetractsTheTrigger() {
 Test("wpm: a fired hotstring takes back its trigger before its replacement (met-17-2026-11-21)",
 	_WPMPT_HotstringSinkRetractsTheTrigger)
 
-; The other two producers, and the reading that skips a taken-back sample.
+; The other producer, and the reading that skips a taken-back sample.
 _WPMPT_ProducersAndReadingHonourTheMark() {
 	for Entry in [
-		["_HotstringDispatch", "WPMWidget_Retract(StrLen(Trigger))", "WPMWidget_Push("],
 		["_LLM_Bridge_CommitInjectedText", "WPMWidget_Retract(StrLen(Transaction.DeletedText))", "WPMWidget_Push("],
 		["WPMWidget_Retract", "WPMRing_Retract(", ""],
 		["WPMWidget_Calc", 'ev.Has("retracted")', ""]] {
@@ -111,5 +110,5 @@ _WPMPT_ProducersAndReadingHonourTheMark() {
 			AssertTrue(InStr(Body, Entry[3], , At) > At, Entry[1] . " must take back before it adds")
 	}
 }
-Test("wpm: the dispatch fallback and the AI commit take back what they erased (met-17-2026-11-21)",
+Test("wpm: the AI commit takes back what it erased (met-17-2026-11-21)",
 	_WPMPT_ProducersAndReadingHonourTheMark)

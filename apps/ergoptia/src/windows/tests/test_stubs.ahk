@@ -57,8 +57,7 @@ ResetHotstringRecorders() {
     _Stub_RecordedSends := []
     _Stub_LastChars := []
     ; HSE_LastMatch may hold a stale match from a prior test (e.g. the v2 engine
-    ; test suite), causing _HotstringDispatch to abort via the "yield to longer
-    ; trigger" guard. Clear it here so every callback invocation starts clean.
+    ; test suite). Clear it here so every test starts clean.
     HSE_LastMatch := ""
 }
 
@@ -527,9 +526,8 @@ GetCapsLockCondition() {
 ; =========================================
 
 ; Recorder consumed by ``_HotstringRegistrar`` once installed. Stores the
-; trigger spec (``:flags:abbrev``) and the callback so individual tests can
-; both count registrations and invoke the callback directly to drive
-; HotstringHandler with controlled inputs.
+; trigger spec (``:flags:abbrev``) so individual tests can count and read the
+; registrations. An entry that types by itself also gives its callback.
 _HOOK_RecordHotstring(TriggerSpec, Callback) {
     global _Stub_HotstringRegistrations
     _Stub_HotstringRegistrations.Push({ spec: TriggerSpec, callback: Callback })
@@ -545,7 +543,7 @@ _HOOK_RecordSend(FnName, Args*) {
 }
 
 ; Wire both hooks into the production globals so subsequent CreateHotstring /
-; HotstringHandler / Send* calls record instead of touching the OS.
+; Send* calls record instead of touching the OS.
 InstallHotstringHooks() {
     global _HotstringRegistrar, _SendHook
     _HotstringRegistrar := _HOOK_RecordHotstring
@@ -559,7 +557,7 @@ UninstallHotstringHooks() {
 }
 
 ; ── Active-app cache simulators — bypass WinGet* calls so the
-; ── Notepad / Office branches of HotstringHandler can be exercised in tests.
+; ── Notepad / Office branches of the dispatcher can be exercised in tests.
 ;
 ; These write to the REAL KLHook class (metrics/engine/capture/hook.ahk is
 ; included by the runner so the typing-row privacy test can drive its callbacks).
