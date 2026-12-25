@@ -3,10 +3,27 @@
 	"targets": [
 		{
 			"lane": "node",
-			"mutate": [
-				"{tools}/ci/*.cjs"
-			],
+			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-site-artifact.cjs",
+				"{tools.test}/test-windows-native-desktop.cjs",
+				"{tools.test}/test-swift-xctest-evidence.cjs",
+				"{tools.test}/test-release-notes-assets-are-uploaded.cjs",
+				"{tools.test}/test-release-media.cjs",
+				"{tools.test}/test-prerelease-fast-workflow.cjs",
+				"{tools.test}/test-managed-ollama-protocol.cjs",
+				"{tools.test}/test-macos-tooltip-canvas-admission.cjs",
+				"{tools.test}/test-macos-swift-launcher-ci.cjs",
+				"{tools.test}/test-macos-stage-roles.cjs",
+				"{tools.test}/test-macos-native-pac-qualification.cjs",
+				"{tools.test}/test-macos-launch-qualification.cjs",
+				"{tools.test}/test-macos-dev-qualification-deferral.cjs",
+				"{tools.test}/test-linux-xi2-cookie-ci-contract.cjs",
+				"{tools.test}/test-linux-e2e-shards.cjs",
+				"{tools.test}/test-keyboard-hook-guard-contract.cjs",
+				"{tools.test}/test-homebrew-cask.cjs",
+				"{tools.test}/test-site-admission.cjs",
+				"{tools.test}/test-unit-verdict.cjs",
 				"{tools.test}/test-change-impact.cjs",
 				"{tools.test}/test-ci-part-plan.cjs",
 				"{tools.test}/test-unit-scope.cjs",

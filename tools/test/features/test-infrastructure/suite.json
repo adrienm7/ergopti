@@ -1554,6 +1554,30 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-file-header-lint.cjs"],
 			"repro": "npm run test:file-header-lint"
+		},
+		{
+			"id": "tools-ci-unit-verdict",
+			"ordinal": 1090,
+			"name": "a native lane ends at its Unit stage only on the persisted plan's word",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-unit-verdict.cjs"],
+			"repro": "npm run test:unit-verdict"
+		},
+		{
+			"id": "tools-ci-site-admission",
+			"ordinal": 1091,
+			"name": "a site is deployed only from the run that built and tested it",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-admission.cjs"],
+			"repro": "npm run test:site-admission"
+		},
+		{
+			"id": "tools-ci-site-artifact",
+			"ordinal": 1092,
+			"name": "a site build is received only as the exact files its receipt sealed",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-artifact.cjs"],
+			"repro": "npm run test:site-artifact"
 		}
 	]
 }
