@@ -1156,7 +1156,6 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end
 
 	local await_quit = QuitAdmission.single_wait()
-
 	--- Quits as the menu row asks, whatever asked for it.
 	--- @return boolean started True when the quit started or waits.
 	local function quit_from_menu()

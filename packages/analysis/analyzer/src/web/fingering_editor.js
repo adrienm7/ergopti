@@ -62,8 +62,7 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	// Told of every change the user made ({before, after} as stored), for the
 	// Studio's undo history (edit_history.js); a load or a restore is not one.
 	const editListeners = [];
-	// The words saying why the saved set was not used, until one is: the start
-	// runs before the pages mount an editor.
+	// Why the saved set was not used, until one is: a page mounts its editor later.
 	let unread = null;
 
 	function el(tag, className, text) {
@@ -77,11 +76,10 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 
 	/** A profile the engine accepts on its keyboard, or an error. */
 	function checked(keyboardId, candidate) {
-		if (!DATA.model.keyboards[keyboardId]) {
-			const error = new Error(`layout_analysis: unknown keyboard ${keyboardId}`);
-			error.name = 'UnknownKeyboard';
-			throw error;
-		}
+		if (!DATA.model.keyboards[keyboardId])
+			throw Object.assign(new Error(`layout_analysis: unknown keyboard ${keyboardId}`), {
+				name: 'UnknownKeyboard'
+			});
 		const clean = E.fingeringProfile(candidate);
 		E.keyboard(keyboardId, clean);
 		return clean;
@@ -188,17 +186,13 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 
 	/** Says, now and to later mounts, why the saved set was not used. */
 	function notRead(words) {
-		const text = words();
 		unread = words;
-		for (const sink of errorSinks) sink(text, true);
+		for (const sink of errorSinks) sink(words(), true);
 	}
 
 	const loadFailed = () => t('layout_analysis.fingering.load_failed');
 
-	/**
-	 * A saved set that was refused: one for an unknown keyboard cannot be read,
-	 * another says the engine's reason (which rethrows a programming error).
-	 */
+	/** Says why a saved set was refused (INFO.refusal rethrows a programming error). */
 	function refuseSaved(error) {
 		if (error.name === 'UnknownKeyboard') notRead(loadFailed);
 		else notRead(() => t('layout_analysis.fingering.invalid', { reason: INFO.refusal(error) }));
@@ -444,9 +438,8 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 	}
 
 	/**
-	 * Where each shown key of an engine board is, as { row, column } by code: its
-	 * row from the top, its rank from the left. A row of staggered columns stands
-	 * at several heights: it holds the keys within ROW_SPREAD of its highest.
+	 * Where each shown key of an engine board is, as { row, column } by code. A row
+	 * of staggered columns holds the keys within ROW_SPREAD of its highest.
 	 */
 	function keyPlaces(board, shown) {
 		const keys = shown.map((code) => {

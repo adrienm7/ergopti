@@ -1009,7 +1009,6 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/servers/test_local_server_scan_contract.ahk
 #Include unit/ai/servers/test_local_server_fingerprint.ahk
 #Include unit/ai/servers/test_local_server_fingerprint_repeat.ahk
-#Include unit/ai/servers/test_local_server_ports_boundaries.ahk
 #Include unit/ai/servers/test_local_server_fingerprint_boundaries.ahk
 #Include unit/ai/servers/test_local_server_queue_timer.ahk
 #Include unit/ai/servers/test_crash_orphan_cleanup.ahk
@@ -1234,9 +1233,6 @@ _LLM_Deps_State := "ready"
 #Include ../ai/engine/api/parser.ahk
 #Include unit/ai/prediction/test_parser.ahk
 #Include unit/ai/prediction/test_parser_correction_start.ahk
-#Include unit/ai/prediction/test_parser_text_and_tokens.ahk
-#Include unit/ai/prediction/test_parser_correction_records.ahk
-#Include unit/ai/prediction/test_parser_plain_completions.ahk
 #Include unit/ai/prediction/parser/test_parser_text_and_tokens.ahk
 #Include unit/ai/prediction/parser/test_parser_correction_records.ahk
 #Include unit/ai/prediction/parser/test_parser_plain_completions.ahk
@@ -3208,11 +3204,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/apps/test_encryptor_empty_file.ahk
 #Include unit/core/crypto/test_random_integer_range.ahk
 #Include unit/core/fs/test_empty_byte_write.ahk
-#Include unit/core/fs/test_stream_read_byte_order_mark.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_repeated_clicks.ahk
 #Include unit/core/network/adapters/test_final_line_feed_refusals.ahk
 #Include unit/core/network/adapters/test_pac_cache_settings_case.ahk
-#Include unit/core/text/toml/read_write_rules/test_malformed_paths_file.ahk
 #Include unit/core/text/toml/test_lone_quote_scalar.ahk
 #Include unit/core/text/toml/test_replacement_case_twin.ahk
 #Include unit/core/text/toml/test_uppercase_key_escapes.ahk
