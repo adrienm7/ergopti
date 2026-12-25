@@ -785,16 +785,16 @@ end
 local function pump(owner)
 	if _delivery_active or not _active then return end
 	local tick_at = now()
-	local gap = _last_pump_at ~= nil and (tick_at - _last_pump_at) or 0
-	local run_loop_live = _last_pump_at ~= nil and gap <= ACK_RETRY_SEC
+	local gap = tick_at - (_last_pump_at or tick_at)
+	local run_loop_live = gap <= ACK_RETRY_SEC
 	_last_pump_at = tick_at
 	count_stall_wait(gap)
 	invoke_failure_callback(owner)
-	if owner ~= _diagnostics or not _active then return end
 	deliver_rejected_errors()
 	deliver_stall_recovery()
 	finish_drain_if_ready()
-	if owner ~= _diagnostics or not _active or fifo_count(_queue) == 0 then return end
+	-- A callback above may have stopped or replaced this session.
+	if owner ~= _diagnostics or not _active then return end
 
 	if _inflight ~= nil then
 		if tick_at - _inflight.sent_at < resend_interval(_inflight.attempts) then
@@ -825,7 +825,6 @@ local function pump(owner)
 		return
 	end
 	_inflight.attempts = _inflight.attempts + 1
-	report_exhausted_stall_budget(run_loop_live)
 end
 
 local function pump_boundary(owner)
@@ -842,12 +841,10 @@ end
 
 local function settings_value(settings, key)
 	local ok, value = pcall(settings.get, key)
-	if not ok then return nil, false end
-	return value, true
+	return value, ok
 end
 
 local function clear_setting_exact(settings, key)
-	if type(settings.clear) ~= "function" then return false end
 	local ok, result = pcall(settings.clear, key)
 	local value, readable = settings_value(settings, key)
 	return ok and result ~= false and readable and value == nil
@@ -943,8 +940,8 @@ local function bootstrap_configure(options, payload, token, session, port)
 	end
 	local factory = options.bootstrap_socket_factory
 	if type(factory) ~= "function" then
-		local loaded, socket_lib = pcall(require, "socket")
-		if not loaded or type(socket_lib) ~= "table" or type(socket_lib.udp) ~= "function" then
+		local _, socket_lib = pcall(require, "socket")
+		if type(socket_lib) ~= "table" or type(socket_lib.udp) ~= "function" then
 			return false, "LuaSocket UDP bootstrap capability is unavailable"
 		end
 		factory = socket_lib.udp
