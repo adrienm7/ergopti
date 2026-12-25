@@ -165,6 +165,28 @@ function headingMismatch(spoken, heading) {
 }
 
 /**
+ * Why VoiceOver's phrase does not announce one heading, or null when it does. A heading
+ * made of several parts (a number, a key, a link) is said whole, with the depth of the
+ * parts, one less than the heading's level, around each: « heading level 3 247 level 2
+ * actions to assign. level 2 2 items » is « 247 actions to assign. » at level 3. Past
+ * ten parts it stops and counts the others (« level 2 V level 2 2 more items »): what it
+ * said must then be the beginning of the name, word for word.
+ * @param {string} spoken
+ * @param {{name: string, level: number}} heading
+ * @returns {string|null}
+ */
+function voiceOverHeadingMismatch(spoken, heading) {
+	const reason = headingMismatch(spoken, heading);
+	if (reason === null) return null;
+	const depth = new RegExp('(?<!heading )\\blevel ' + (heading.level - 1) + '\\b', 'g');
+	const phrase = normalize(normalize(spoken).replace(depth, ' '));
+	const cut = /^heading level (\d) (.+) \d+ more items\b/.exec(phrase);
+	if (cut && Number(cut[1]) === heading.level && normalize(heading.name).startsWith(cut[2] + ' '))
+		return null;
+	return headingMismatch(phrase, heading);
+}
+
+/**
  * Why one spoken phrase does not announce one landmark, or null when it does.
  * @param {string} spoken
  * @param {{role: string, name: string}} landmark
@@ -196,6 +218,9 @@ const ORCA_ENTERING =
  * @returns {string|null}
  */
 function orcaLandmarkMismatch(spoken, landmark) {
+	// « main » is also a word of the pages: a region named « … a key's main role » passed
+	// for the main landmark, and its own announcement was then missing.
+	if (landmark.role === 'main' && !/\bmain content\b/i.test(spoken)) return 'no role word for main';
 	const reason = landmarkMismatch(spoken, landmark);
 	const name = normalize(landmark.name);
 	if (reason === null || landmark.role !== 'region' || !name) return reason;
@@ -298,13 +323,14 @@ function afterItem(phrase, item, mismatch) {
  * The headings a reader's next-heading walk did not announce.
  * @param {string[]} phrases
  * @param {{name: string, level: number}[]} headings
+ * @param {string} [reader] - The reader's name: VoiceOver words a heading's parts its own way.
  * @returns {string[]}
  */
-function headingProblems(phrases, headings) {
+function headingProblems(phrases, headings, reader = '') {
 	return subsequenceProblems(
 		phrases,
 		headings,
-		headingMismatch,
+		reader === 'voiceover' ? voiceOverHeadingMismatch : headingMismatch,
 		(heading) => 'heading level ' + heading.level + ' « ' + heading.name + ' »'
 	);
 }

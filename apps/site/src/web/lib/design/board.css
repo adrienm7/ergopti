@@ -201,8 +201,11 @@
 
 		/* Keys to tap are 2.75 rem wide: the board scrolls inside its box, uncut. */
 		.board.tappable :where(.keyviz-root) {
+			overflow: auto;
+		}
+
+		.board.tappable :where(.keyviz) {
 			inline-size: 46.5rem;
-			overflow: visible;
 		}
 
 		.board::before {

@@ -147,6 +147,15 @@ check(
 const region = [{ role: 'region', name: 'Settings' }];
 const orcaSays = (phrase, reader = 'orca') => sr.landmarkProblems([phrase], region, reader).length;
 check(orcaSays('leaving region., Settings, heading 2') === 0, 'a region said by its heading');
+check(
+	sr.landmarkProblems(['Its main role, region'], [{ role: 'main', name: '' }], 'orca').length === 1,
+	'the word main of a name is no main landmark'
+);
+check(
+	sr.landmarkProblems(['main content, Title, heading 1'], [{ role: 'main', name: '' }], 'orca')
+		.length === 0,
+	'the main landmark as Orca says it'
+);
 check(orcaSays('Settings, heading 2', 'nvda') === 1, 'NVDA always says the region');
 check(orcaSays('Names, heading 2, Settings, button') === 1, 'only its first content names it');
 check(orcaSays('Settings by area, heading 2') === 1, 'a longer name is another one');
@@ -363,6 +372,35 @@ check(
 	sr.controlMismatch('Sui vant, button', { role: 'button', name: 'Suivant →' }) !== null,
 	'a word cut in two refused'
 );
+
+// VoiceOver says the depth of a heading's parts between them (run 51742288564).
+const parts = [{ name: '247 actions to assign. To any key or gesture.', level: 3 }];
+const partsSaid =
+	'heading level 3 247 level 2 actions to assign. To any key or gesture. level 2 2 items';
+const voiceOverSays = (phrase, reader = 'voiceover') =>
+	sr.headingProblems([phrase], parts, reader).length;
+check(voiceOverSays(partsSaid) === 0, 'a heading said in parts');
+check(voiceOverSays(partsSaid, 'nvda') === 1, 'only VoiceOver says the depth');
+check(voiceOverSays(partsSaid.replace('247', '246')) === 1, 'another number refused');
+check(voiceOverSays(partsSaid.replace('to assign', '')) === 1, 'a missing part refused');
+check(voiceOverSays(partsSaid.replace('level 3', 'level 2')) === 1, 'another level refused');
+check(
+	sr.headingProblems(
+		['heading level 3 Navigation layer level 2 (hold level 2 LAlt level 2 ) level 2 4 items'],
+		[{ name: 'Navigation layer (hold LAlt )', level: 3 }],
+		'voiceover'
+	).length === 0,
+	'a key in a heading'
+);
+
+const cutHeading = [{ name: 'Conservation des raccourcis Ctrl + X, C, V et Z', level: 3 }];
+const longSaid =
+	'heading level 3 Conservation des raccourcis level 2 Ctrl level 2 + level 2 X level 2 , level 2 level 2 C level 2 , level 2 level 2 V level 2 2 more items 12 items';
+const longProblems = (phrase) => sr.headingProblems([phrase], cutHeading, 'voiceover').length;
+check(longProblems(longSaid) === 0, 'a heading cut after ten parts');
+check(longProblems(longSaid.replace('level 2 C ', 'level 2 D ')) === 1, 'another key refused');
+check(longProblems(longSaid.replace('2 more items ', '')) === 1, 'a cut nobody says refused');
+check(longProblems(longSaid.replace('heading level 3', 'heading level 4')) === 1, 'its level kept');
 
 // A control named by a glyph alone (the hotstring settings' « ↺ » reset buttons,
 // NVDA run 49051796138) is refused even when the reader says the glyph.
