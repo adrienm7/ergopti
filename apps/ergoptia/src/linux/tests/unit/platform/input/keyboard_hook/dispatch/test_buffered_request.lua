@@ -18,7 +18,7 @@ local A = 30
 
 --- Presses A and lets the engine ask from inside its decision.
 --- @param ask function (session, engine, at_ms, value) -> answer
---- @param options table|nil { before?, value?, after?(session) }
+--- @param options table|nil { before?, start?, value?, after?(session, answer) }
 --- @return any answer
 local function asking(ask, options)
 	options = options or {}
@@ -27,7 +27,7 @@ local function asking(ask, options)
 		if code == A and value == (options.value or 1) then answer = ask(session, engine, at_ms, value) end
 		return {}
 	end })
-	Dispatch.session({ engine = engine, before = function(s)
+	Dispatch.session({ engine = engine, start = options.start, before = function(s)
 		session = s
 		if options.before then options.before(s) end
 	end }, function(s)
@@ -112,6 +112,16 @@ helpers.describe("buffered press: once kept", function()
 			assert_eq({ ask(token, true), ask(token, false), ask(token) }, { true, true, true })
 			s.type({ A, 0, 6000 })
 			assert_eq({ ask(token, true), ask(token, false), ask(token) }, { false, true, true })
+		end })
+	end)
+
+	helpers.it("does not keep any device grabbed after the capture", function()
+		asking(function(s, engine, at_ms) return kept(s, engine, at_ms) end, { before = function(s)
+			s.keyboards, s.pointers = { Dispatch.KEYBOARD, Dispatch.SECOND }, { Dispatch.MOUSE }
+		end, start = { onClick = true }, after = function(s, answer)
+			assert_eq({ answer, s.slots[Dispatch.MOUSE_SLOT] ~= nil }, { true, true })
+			s.hook.stop()
+			assert_eq(next(s.slots), nil)
 		end })
 	end)
 
