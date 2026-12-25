@@ -155,10 +155,10 @@ function writesOf(unit, name) {
 			found.push(at);
 			continue;
 		}
-		if (previous === ',' && t[at - 2]?.kind === 'identifier' && unit.braces[at] === undefined) {
+		if (previous === ',' && unit.braces[at] === undefined) {
 			// Part of a local/assignment name list: walk back to its head.
 			let head = at - 2;
-			while (t[head - 1]?.value === ',' && t[head - 2]?.kind === 'identifier') head -= 2;
+			while (t[head - 1]?.value === ',') head -= 2;
 			if (t[head - 1]?.value === 'local') {
 				found.push(at);
 				continue;
@@ -402,7 +402,6 @@ function composeLinuxMenuRoot(sources) {
 	const t = root.tokens;
 	const blocks = [];
 	for (let at = 0; at < t.length; at++) {
-		if (t[at].kind !== 'string') continue;
 		if (t[at].value === ROOT_LOG) {
 			// The root's own log source is the one other place its name appears.
 			if (spells(root, at - 3, 'local LOG = "' + ROOT_LOG + '"') === at + 1) continue;
@@ -531,7 +530,6 @@ function composeLinuxMenuRoot(sources) {
 				);
 		}
 		append(part.span);
-		visiting.delete(moduleName);
 		composed.add(moduleName);
 		return null;
 	};
@@ -570,7 +568,7 @@ function readLinuxMenuSources(pluginRoot) {
 	const pending = [LINUX_MENU_ROOT];
 	while (pending.length) {
 		for (const token of scriptTokens(sources[pending.pop()], '.lua')) {
-			const file = token.kind === 'string' ? partFile(token.value) : null;
+			const file = partFile(token.value);
 			if (file && !Object.hasOwn(sources, file)) {
 				sources[file] = read(file);
 				pending.push(file);

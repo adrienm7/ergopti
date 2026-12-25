@@ -71,7 +71,7 @@ function tagNameAt(html, at, prefix, names) {
 	const from = at + prefix.length;
 	for (const name of names) {
 		const after = from + name.length;
-		if (after >= html.length || !NAME_END.test(html[after])) continue;
+		if (!NAME_END.test(html.charAt(after))) continue;
 		if (html.slice(from, after).toLowerCase() === name) return name;
 	}
 	return null;

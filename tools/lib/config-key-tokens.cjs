@@ -67,15 +67,13 @@ function declaredAliases(code) {
 		else if (
 			at(next, 'require') &&
 			at(next + 1, '(') &&
-			code[next + 2] &&
-			code[next + 2].kind === 'string' &&
+			code[next + 2]?.kind === 'string' &&
 			code[next + 2].value === 'settings.engine.keys' &&
 			at(next + 3, ')')
 		)
 			next += 4;
 		else return null;
-		if (at(next, '.') && code[next + 1] && TABLES.includes(code[next + 1].value))
-			return [true, next + 2];
+		if (at(next, '.') && TABLES.includes(code[next + 1]?.value)) return [true, next + 2];
 		return [false, next];
 	};
 	for (let i = 0; i < code.length; i++) {
@@ -121,13 +119,11 @@ function collapseConfigKeys(code) {
 			token.value === 'require' &&
 			!afterAccess &&
 			at(i + 1, '(') &&
-			code[i + 2] &&
-			code[i + 2].kind === 'string' &&
+			code[i + 2]?.kind === 'string' &&
 			code[i + 2].value === 'settings.engine.keys' &&
 			at(i + 3, ')') &&
 			at(i + 4, '.') &&
-			code[i + 5] &&
-			TABLES.includes(code[i + 5].value) &&
+			TABLES.includes(code[i + 5]?.value) &&
 			at(i + 6, '.') &&
 			code[i + 7] &&
 			code[i + 7].kind === 'identifier'
@@ -144,8 +140,7 @@ function collapseConfigKeys(code) {
 			if (
 				roots.has(token.value) &&
 				at(i + 1, '.') &&
-				code[i + 2] &&
-				TABLES.includes(code[i + 2].value) &&
+				TABLES.includes(code[i + 2]?.value) &&
 				at(i + 3, '.') &&
 				code[i + 4] &&
 				code[i + 4].kind === 'identifier'

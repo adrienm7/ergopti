@@ -224,16 +224,16 @@ function headers(lines) {
 function blockEnd(lines, header) {
 	const next = headers(lines).find((candidate) => candidate.index > header.index);
 	let end = next ? next.index : lines.length;
-	while (end > header.index + 1 && lines[end - 1].trim() === '') end--;
+	// The header itself is not blank, so the walk ends on it at the latest.
+	while (lines[end - 1].trim() === '') end--;
 	return end;
 }
 
 /** The key a single-line row defines, or null. */
 function rowKey(line) {
-	if (!line.trim() || line.trim().startsWith('#') || HEADER.test(line)) return null;
 	try {
-		const keys = Object.keys(TOML.parse(line));
-		return keys.length === 1 ? keys[0] : null;
+		// A blank line and a comment define no key.
+		return Object.keys(TOML.parse(line))[0] ?? null;
 	} catch (_) {
 		return null;
 	}

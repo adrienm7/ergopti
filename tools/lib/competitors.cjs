@@ -313,7 +313,7 @@ function validateCompetitors(sources, { schema, required }) {
 			}
 		}
 	if (problems.length) throw new Error(`invalid competitors files:\n  ${problems.join('\n  ')}`);
-	return files.sort((a, b) => (a.dir < b.dir ? -1 : a.dir > b.dir ? 1 : 0));
+	return files.sort((a, b) => (a.dir < b.dir ? -1 : 1));
 }
 
 // ---------------------------------------------------------------------------
@@ -419,7 +419,7 @@ function staleFacts(files, referenceDate, days = STALE_AFTER_DAYS) {
 			if (entry.product) check(where, `${entry.id} product`, product.checked);
 			if (entry.product?.activity) check(where, `${entry.id} activity`, product.activity.checked);
 			for (const feature of entry.features)
-				if (feature.checked) check(where, `${entry.id} feature ${feature.key}`, feature.checked);
+				check(where, `${entry.id} feature ${feature.key}`, feature.checked);
 		}
 	}
 	return stale;

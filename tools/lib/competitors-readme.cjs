@@ -99,16 +99,11 @@ function renderReadmeSection(module, byId, words = SECTION_WORDS) {
  * @throws {Error} When the markers are missing or repeated.
  */
 function replaceReadmeSection(readme, section) {
-	const begin = readme.indexOf(README_BEGIN);
-	const end = readme.indexOf(README_END);
-	if (
-		begin < 0 ||
-		end < begin ||
-		readme.indexOf(README_BEGIN, begin + 1) >= 0 ||
-		readme.indexOf(README_END, end + 1) >= 0
-	)
+	const [before, held, ...begins] = readme.split(README_BEGIN);
+	const [, after, ...ends] = (held ?? '').split(README_END);
+	if (after === undefined || before.includes(README_END) || begins.length > 0 || ends.length > 0)
 		throw new Error(`the README must hold « ${README_BEGIN} » … « ${README_END} » exactly once`);
-	return readme.slice(0, begin) + section + readme.slice(end + README_END.length);
+	return before + section + after;
 }
 
 module.exports = Object.freeze({

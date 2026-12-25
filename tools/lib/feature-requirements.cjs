@@ -85,7 +85,7 @@ function sectionPlatforms(sections, prefix) {
 	let node = sections;
 	let found = null;
 	for (const part of prefix.split('.')) {
-		node = node && typeof node === 'object' ? node[part] : undefined;
+		node = node?.[part];
 		if (node && Array.isArray(node.platforms) && node.platforms.length > 0) found = node.platforms;
 	}
 	return found;
@@ -146,7 +146,7 @@ function listDriverFiles(driver) {
 function loadSources() {
 	const vocabulary = parseToml(fs.readFileSync(VOCABULARY_PATH, 'utf8'));
 	const files = {};
-	for (const [os, driver] of Object.entries(vocabulary.drivers || {})) {
+	for (const [os, driver] of Object.entries(vocabulary.drivers)) {
 		files[os] = {};
 		for (const rel of listDriverFiles(driver)) {
 			files[os][rel] = fs.readFileSync(appPath(driver.root, rel), 'utf8');
@@ -246,14 +246,15 @@ function readLuaTable(src, name) {
 	if (!anchor) throw new Error(`generator.lua defines no M.${name} table`);
 	let i = anchor.index + anchor[0].length - 1;
 	const skip = () => {
-		while (i < code.length && /\s/.test(code[i])) i += 1;
+		while (/\s/.test(code.charAt(i))) i += 1;
 	};
 	const readString = () => {
 		const quote = code[i];
 		let j = i + 1;
 		let value = '';
 		while (code[j] !== quote) {
-			if (j >= code.length || code[j] === '\n') throw new Error(`M.${name}: unterminated string`);
+			if (code[j] === undefined || code[j] === '\n')
+				throw new Error(`M.${name}: unterminated string`);
 			if (code[j] === '\\') {
 				value += code[j + 1];
 				j += 2;
@@ -500,7 +501,7 @@ function deriveKarabiner(sources, detection, osFeatures, derived, errors) {
  */
 function deriveSignature(os, id, detection, sources, osFeatures, derived, errors) {
 	const where = `${os}/${id}`;
-	const owners = detection.owners || {};
+	const { owners } = detection;
 	const plumbing = detection.plumbing || {};
 	const hits = signatureHits(detection, sources.files[os] || {}, where, errors);
 	const used = new Set();

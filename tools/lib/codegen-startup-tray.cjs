@@ -93,7 +93,6 @@ function validateCommandCapabilities(rows) {
 function render(menu, policy, locales) {
 	record(policy, ['commands', 'inert', 'captions']);
 	record(policy.captions, ['fallback_locale']);
-	text(policy.captions.fallback_locale);
 	validateMenuAvailability(menu);
 	validateChildTemplates(menu, (key) => locales.en[key]);
 	const commands = resolveRows(menu, policy.commands, 'command');
@@ -160,7 +159,7 @@ function render(menu, policy, locales) {
 				', "commands", [' +
 				data[code].commands.map(row).join(', ') +
 				'], "inert", [' +
-				data[code].inert.map(row).join(', ') +
+				row(data[code].inert[0]) +
 				'])'
 		);
 	}
