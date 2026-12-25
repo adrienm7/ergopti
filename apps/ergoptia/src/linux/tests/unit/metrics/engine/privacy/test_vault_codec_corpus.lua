@@ -18,3 +18,4 @@ local aes = require("tests.support.metrics.native_aes")
 
 require("tests.lua.metrics.vault_codec_contract").register(helpers,
 	{ vectors = vectors, aes = aes, decode_base64 = require("core.network.engine.openssl_cipher").decode_base64 })
+require("tests.lua.metrics.vault_codec_edge_contract").register(helpers)
