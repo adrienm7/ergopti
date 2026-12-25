@@ -59,6 +59,9 @@ helpers.describe("ui_restore: stale timer deliveries", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("ui_restore: one live poller per batch", function()
 	helpers.it("keeps one poller when a request follows a one-shot delivery", function()
 		Recorder.run(function(ui, world)
 			local ran = {}
