@@ -13467,7 +13467,7 @@
 			"long_function": 1
 		},
 		"tools/lib/linux-menu-parts.cjs": {
-			"complex_function": 4,
+			"complex_function": 3,
 			"long_file": 2,
 			"long_function": 2
 		},
@@ -13539,7 +13539,7 @@
 			"long_function": 1
 		},
 		"tools/lib/module-structure.cjs": {
-			"complex_function": 2
+			"complex_function": 1
 		},
 		"tools/lib/modules.cjs": {
 			"complex_function": 2

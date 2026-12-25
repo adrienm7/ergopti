@@ -68,7 +68,7 @@ function readmeParts(text, where) {
 	for (const line of text.replace(/\r\n/g, '\n').split('\n')) {
 		const wasFenced = fence !== null;
 		fence = nextFence(fence, line, keepExample);
-		if (wasFenced || fence) keepLine(line);
+		if (wasFenced) keepLine(line);
 		else if (title === null && /^<!--.*-->$/.test(line.trim())) continue;
 		else if (title === null && line.startsWith('# ')) title = line.slice(2).trim();
 		else if (line.startsWith('## ')) {

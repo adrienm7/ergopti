@@ -242,7 +242,7 @@ function esmExports(code, where) {
 	for (const match of lists) {
 		const open = match.index + match[0].length - 1;
 		const inside = braced(code, open, where);
-		const after = code.slice(open + inside.length + 2, open + inside.length + 200);
+		const after = code.slice(open + inside.length + 2);
 		const from = /^\s*from\s*['"]([^'"]+)['"]/.exec(after);
 		for (const entry of listNames(inside))
 			names.push({ ...entry, type: entry.type || Boolean(match[1]), from: from ? from[1] : null });
