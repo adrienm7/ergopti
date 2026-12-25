@@ -82,6 +82,33 @@ helpers.describe("keyboard layout menu: the input-source rows", function()
 	end)
 end)
 
+helpers.describe("keyboard layout menu: what it is built from", function()
+	helpers.it("draws nothing without a renderer that can build, and says so", function()
+		local name = "menu.engine.manifest_menu"
+		for label, loaded in pairs({ unbuilt = {}, unloadable = false }) do
+			Ports.with_menu(function(world)
+				local real, preload = package.loaded[name], package.preload[name]
+				package.loaded[name] = loaded or nil
+				package.preload[name] = function() error("no renderer") end
+				local ok, menu = pcall(world.build)
+				package.loaded[name], package.preload[name] = real, preload
+				helpers.assert_eq({ ok, menu, world.errors }, { true, nil, 1 }, label)
+			end)
+		end
+	end)
+
+	helpers.it("builds without a context, and hands the renderer all of one it has", function()
+		Ports.with_menu(function(world)
+			world.build()
+			helpers.assert_eq(world.layout.build().submenu, { "submenu" })
+			local ctx = world.context_of()
+			ctx.extra = "kept"
+			world.build(ctx)
+			helpers.assert_eq(world.context.extra, "kept")
+		end)
+	end)
+end)
+
 helpers.describe("keyboard layout menu: its commands", function()
 	helpers.it("stores the menubar icon, then redraws the icon and the menu", function()
 		Ports.with_menu(function(world)
@@ -139,31 +166,6 @@ helpers.describe("keyboard layout menu: its commands", function()
 			helpers.assert_eq(world.context.commands[keys().COMMAND.LAYOUT_MANAGER], "manager command")
 			helpers.assert_eq(world.context.commands[keys().COMMAND.NUMBER_ROW_MODE](), false)
 			helpers.assert_eq(world.context.commands[keys().COMMAND.NUMBER_ROW_EDGES](), false)
-		end)
-	end)
-
-	helpers.it("draws nothing without a renderer that can build, and says so", function()
-		local name = "menu.engine.manifest_menu"
-		for label, loaded in pairs({ unbuilt = {}, unloadable = false }) do
-			Ports.with_menu(function(world)
-				local real, preload = package.loaded[name], package.preload[name]
-				package.loaded[name] = loaded or nil
-				package.preload[name] = function() error("no renderer") end
-				local ok, menu = pcall(world.build)
-				package.loaded[name], package.preload[name] = real, preload
-				helpers.assert_eq({ ok, menu, world.errors }, { true, nil, 1 }, label)
-			end)
-		end
-	end)
-
-	helpers.it("builds without a context, and hands the renderer all of one it has", function()
-		Ports.with_menu(function(world)
-			world.build()
-			helpers.assert_eq(world.layout.build().submenu, { "submenu" })
-			local ctx = world.context_of()
-			ctx.extra = "kept"
-			world.build(ctx)
-			helpers.assert_eq(world.context.extra, "kept")
 		end)
 	end)
 
