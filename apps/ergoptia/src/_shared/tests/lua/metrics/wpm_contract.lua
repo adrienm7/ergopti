@@ -80,7 +80,9 @@ local function burst_cases()
 		Activity.record_input(state, 1850)
 		helpers.assert_eq(input_of(state), 1.85, "an unknown role awaits no text")
 	end)
+end
 
+local function modifier_cases()
 	helpers.it("(metrics-wpm) ends a burst on a modifier tapped alone only", function()
 		local function tapped(between)
 			local state = Activity.new(HOLD)
@@ -195,7 +197,9 @@ local function speed_cases()
 		helpers.assert_eq(Live.stats(tracker, 1100).wpm, 22)
 		helpers.assert_eq(Live.stats(tracker, 1130).wpm, 21)
 	end)
+end
 
+local function erasure_cases()
 	helpers.it("(metrics-wpm) takes back the newest characters typed up to the erasure", function()
 		local tracker = Live.new(OPTS)
 		Live.record(tracker, 3, 100)
@@ -326,7 +330,9 @@ local function file_cases()
 		end
 		Keys._reset()
 	end)
+end
 
+local function ledger_cases()
 	helpers.it("(metrics-wpm) gives the reason as it is, with no source position", function()
 		local Model = require("metrics.engine.wpm_widget_model")
 		local codec = require("core.text.engine.toml_codec")
@@ -391,9 +397,12 @@ function M.register(test_helpers, test_env)
 	Ledger = require("metrics.engine.wpm.ledger")
 	helpers.describe("live typing speed (metrics-wpm)", function()
 		burst_cases()
+		modifier_cases()
 		speed_cases()
+		erasure_cases()
 		key_cases()
 		file_cases()
+		ledger_cases()
 	end)
 end
 
