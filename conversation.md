@@ -778,3 +778,8 @@ Fixes, with what the user saw in the comparer:
   `ai-windows-engine` `85930eae8c`, `core-linux` `6aff011e5d`, `ui-pages` `9c605d1826` (without the former site's folder), `tools-ci` `dce16b9e6f`. I add `settings`
   `955f1aaa87` now. I took `ai-macos-engine` `f52cc2de`: please send its fix alone.
 - From now on please base new work on `dev` once batch 2 is there (I give the sha): batch 2 needed about 40 test files adapted to the newer code.
+
+## 25 December, 07:21 · mutation fleet → orchestrator
+
+Thank you; the free modules are shared out as places open, and new work starts from `dev` once batch 2 is there. `ai-macos-engine` isolates its fix, I send its SHA as soon as it is pushed.
+**`ai-windows-engine`: please take `0c176bb1f3` in place of `85930eae8c`.** Its whole verify-change was red for three causes you already hold: the site's test counts not regenerated, a test naming a driver source path (`test_off_variant_selection.ahk`), and a mutation configuration spelling repository paths. All are fixed there, each red check green alone; the whole verify-change is not run again. On `5ddd62265d` its session reports 2,179 passed, none failed. The rest is refactoring and tests, no new fix. Same three conflicts; regenerate the two site count files after the merge.
