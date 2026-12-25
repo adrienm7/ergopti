@@ -119,10 +119,11 @@ UpdaterLog_Of(Fn) {
 ; Runs Fn on a timer thread whose request to exit is refused, as a shutdown gate
 ; would, and returns how often it asked. The refused thread ends there.
 ; @param Fn {Func}
+; @param DuringExit {Func} What the shutdown does before it is refused.
 ; @returns {Integer}
-UpdaterExit_Asked(Fn) {
+UpdaterExit_Asked(Fn, DuringExit := () => 0) {
 	Asked := 0, Ended := false
-	Refuse(*) => (Asked += 1, 1)
+	Refuse(*) => (Asked += 1, DuringExit(), 1)
 	Run() {
 		try
 			Fn.Call()
