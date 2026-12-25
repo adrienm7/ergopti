@@ -214,6 +214,21 @@ helpers.describe("hotstrings config: what a change writes", function()
 		end)
 	end)
 
+	helpers.it("keeps the category's values when a section without any is reset", function()
+		with_config({}, function(Config, world)
+			world.init()
+			helpers.assert_eq(Config.set_override("rolls", nil, "color", "#111111"), true)
+			helpers.assert_eq(Config.set_override("rolls", nil, "delay", 1), true)
+			local before, writes = read(world.path), world.writes
+			helpers.assert_nil(Config.get_user_override("rolls", "ct"))
+			helpers.assert_eq(Config.clear_override("rolls", "ct", "color"), true)
+			helpers.assert_eq(Config.clear_override("rolls", "ct"), true)
+			helpers.assert_eq(read(world.path), before)
+			helpers.assert_eq(world.writes, writes)
+			helpers.assert_eq(Config.get_user_override("rolls"), { color = "#111111", delay = 1.0 })
+		end)
+	end)
+
 	helpers.it("blocks later writes when what is there cannot be read or projected", function()
 		for _, mode in ipairs({ "unreadable", "broken", "projection" }) do
 			with_config({ project = true }, function(Config, world)

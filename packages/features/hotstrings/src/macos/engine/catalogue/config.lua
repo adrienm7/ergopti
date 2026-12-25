@@ -1269,7 +1269,10 @@ function M.clear_override(category, section, field)
 	local entry = candidate[category]
 	if not entry then return true end
 
-	local target = section and (entry.sections or {})[section] or entry
+	-- A section with no override of its own has nothing to clear: the category's
+	-- values are not its fallback here.
+	local target = entry
+	if section then target = (entry.sections or {})[section] end
 	if not target then return true end
 
 	if field then
@@ -1668,7 +1671,8 @@ function M.get_user_override(category, section)
 	end
 	local cat = _state.overrides[category]
 	if not cat then return nil end
-	local target = section and (cat.sections or {})[section] or cat
+	local target = cat
+	if section then target = (cat.sections or {})[section] end
 	if not target then return nil end
 	local delay = DelayResolver.effective_delay(target, base_delay())
 	if delay == nil and target.color == nil and target.show_tooltip == nil
