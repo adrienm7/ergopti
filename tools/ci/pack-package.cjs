@@ -25,6 +25,8 @@
  * 5. A package that hands out a file another module owns names it in
  *    "publishConfig.include", so the repository keeps one copy; an included
  *    LICENSE replaces the repository's, for a package under another licence.
+ *    A path beside the package is relative; one of another part of the
+ *    repository starts with an id of the paths manifest, « {lab.ui}/… ».
  * 6. "gitHead" names the commit a tarball was packed from, so any published
  *    version is compared with its sources; the command line refuses a checkout
  *    with changes, whose tarball no commit would reproduce.
@@ -65,7 +67,7 @@ const TYPES_DIR = 'types';
 const DIST_DIR = 'dist';
 
 /** An entry with declarations to write: a script, not a style, a data file or a folder. */
-const SCRIPT_ENTRY = /\.(js|mjs|ts)$/;
+const SCRIPT_ENTRY = /(?<!\.d)\.(js|cjs|mjs|ts)$/;
 
 /**
  * Runs a Node script and rejects with its output when it fails. Asynchronous,
@@ -160,15 +162,24 @@ function keepData(data, keep) {
 }
 
 /**
- * Joins classic scripts into one ES module, whose named exports are the
- * members of their global.
+ * Joins classic scripts into one ES module. Its named exports are the members of
+ * their global, or the globals themselves under the names « globals » gives them.
+ * A CommonJS script among them (a vendored library) names in « commonjs » the global
+ * its exports become, and keeps its other names to itself.
  * @param {string} stage The staged package.
- * @param {{scripts: string[], global: string, data?: {script: string, global: string,
+ * @param {{scripts: string[], global?: string, globals?: Record<string, string>,
+ *   commonjs?: Record<string, string>, data?: {script: string, global: string,
  *   keep: Record<string, true|string[]>}}} classic What publishConfig declares.
  * @returns {string} The module's path inside the package.
  */
-function joinClassicScripts(stage, { scripts, global: name, data }) {
-	const read = (rel) => fs.readFileSync(path.join(stage, rel), 'utf8');
+function joinClassicScripts(stage, { scripts, global: name, globals, commonjs = {}, data }) {
+	const read = (rel) => {
+		const text = fs.readFileSync(path.join(stage, rel), 'utf8');
+		const as = commonjs[rel];
+		return as
+			? `var ${as} = (function () {\nconst exports = {};\n${text}\nreturn exports;\n})();\n`
+			: text;
+	};
 	const context = vm.createContext({});
 	const parts = scripts.map(read);
 	if (data) {
@@ -178,13 +189,17 @@ function joinClassicScripts(stage, { scripts, global: name, data }) {
 	}
 	const probe = vm.createContext({});
 	vm.runInContext(parts.join('\n'), probe);
-	const members = vm.runInContext(`Object.keys(${name})`, probe);
+	for (const one of name ? [name] : Object.values(globals))
+		if (vm.runInContext(`typeof ${one}`, probe) !== 'object')
+			throw new Error(`the scripts define no ${one}`);
+	const exported = name
+		? `const { ${vm.runInContext(`Object.keys(${name})`, probe).join(', ')} } = ${name}`
+		: `{ ${Object.entries(globals)
+				.map(([as, one]) => `${one} as ${as}`)
+				.join(', ')} }`;
 	const entry = `${DIST_DIR}/index.mjs`;
 	fs.mkdirSync(path.join(stage, DIST_DIR), { recursive: true });
-	fs.writeFileSync(
-		path.join(stage, entry),
-		`${parts.join('\n')}\nexport const { ${members.join(', ')} } = ${name};\n`
-	);
+	fs.writeFileSync(path.join(stage, entry), `${parts.join('\n')}\nexport ${exported};\n`);
 	return entry;
 }
 
@@ -217,6 +232,39 @@ async function compile(stage, entries) {
 }
 
 /**
+ * The scripts of a package to compile: those npm's users load, or the TypeScript sources of
+ * the repository's entries, since npm's then name files that do not exist yet.
+ * @param {string} stage The staged package.
+ * @param {object} pkg The repository's package.json.
+ * @returns {string[]} Paths inside the package, the main one first.
+ */
+function scriptEntries(stage, pkg) {
+	const scripts = (exportsMap) =>
+		exportTargets(exportsMap)
+			.filter((target) => SCRIPT_ENTRY.test(target) && fs.existsSync(path.join(stage, target)))
+			.map((target) => target.replace(/^\.\//, ''));
+	const published = scripts(pkg.publishConfig.exports);
+	return published.length ? published : scripts(pkg.exports);
+}
+
+/** The tree packages are packed from, unless a caller has another. */
+const CHECKOUT = Object.freeze({ root: repoPaths.REPO_ROOT, places: repoPaths.ids });
+
+/**
+ * Finds a file « publishConfig.include » names.
+ * @param {string} dir The package's folder.
+ * @param {string} owned A path relative to it, or « {id}/… » of the paths manifest.
+ * @param {{root: string, places: Record<string, string>}} tree The tree it lies in.
+ * @returns {string} Its absolute path.
+ */
+function ownedFile(dir, owned, { root, places }) {
+	const match = /^\{([^}]+)\}\/(.+)$/.exec(owned);
+	if (!match) return path.join(dir, owned);
+	if (!places[match[1]]) throw new Error(`publishConfig.include: unknown id « ${match[1]} »`);
+	return path.join(root, places[match[1]], match[2]);
+}
+
+/**
  * Rewrites the staged package.json into the one npm receives.
  * @param {object} pkg The repository's package.json.
  * @returns {object} The published one.
@@ -224,11 +272,9 @@ async function compile(stage, entries) {
 function publishedManifest(pkg) {
 	const { exports: publicExports, classicScripts, include, ...publishConfig } = pkg.publishConfig;
 	const published = { ...pkg, exports: publicExports, publishConfig };
-	// The repository's entry is one of the scripts the module was joined from.
-	if (classicScripts) {
-		delete published.main;
-		published.type = 'module';
-	}
+	// The repository's entry may be a driver's; an installer reads "exports" alone.
+	delete published.main;
+	if (classicScripts) published.type = 'module';
 	for (const field of REPOSITORY_FIELDS) delete published[field];
 	return published;
 }
@@ -237,21 +283,21 @@ function publishedManifest(pkg) {
  * Packs one prepared package.
  * @param {string} dir The package's folder.
  * @param {string} outDir An existing folder that receives the tarball.
- * @param {{license?: string}} [options] The licence file, the repository's by default.
+ * @param {{license?: string, tree?: {root: string, places: Record<string, string>}}} [options]
+ *   The licence file, and the tree the package lies in with the folder of each id of its
+ *   paths manifest; the repository's by default.
  * @returns {Promise<{name: string, version: string, file: string, files: string[], bytes: number}>}
  *   The tarball, the paths it holds (sorted) and its size.
  */
 async function packPackage(
 	dir,
 	outDir,
-	{ license = path.join(repoPaths.REPO_ROOT, 'LICENSE') } = {}
+	{ license = path.join(repoPaths.REPO_ROOT, 'LICENSE'), tree = CHECKOUT } = {}
 ) {
 	const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
 	if (!pkg.publishConfig || !pkg.publishConfig.exports)
 		throw new Error(`${pkg.name}: not prepared, its package.json has no publishConfig.exports`);
 	const { classicScripts } = pkg.publishConfig;
-	const sources = exportTargets(pkg.exports).filter((target) => SCRIPT_ENTRY.test(target));
-	if (!classicScripts && !sources.length) throw new Error(`${pkg.name}: "exports" names no entry`);
 	const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-pack-'));
 	try {
 		fs.cpSync(dir, stage, {
@@ -262,11 +308,14 @@ async function packPackage(
 			}
 		});
 		fs.copyFileSync(license, path.join(stage, 'LICENSE'));
-		for (const [target, owned] of Object.entries(pkg.publishConfig.include ?? {}))
-			fs.copyFileSync(path.join(dir, owned), path.join(stage, target));
+		for (const [target, owned] of Object.entries(pkg.publishConfig.include ?? {})) {
+			fs.mkdirSync(path.dirname(path.join(stage, target)), { recursive: true });
+			fs.copyFileSync(ownedFile(dir, owned, tree), path.join(stage, target));
+		}
 		const entries = classicScripts
 			? [joinClassicScripts(stage, classicScripts)]
-			: sources.map((source) => source.replace(/^\.\//, ''));
+			: scriptEntries(stage, pkg);
+		if (!entries.length) throw new Error(`${pkg.name}: "exports" names no entry`);
 		await compile(stage, entries);
 		const published = { ...publishedManifest(pkg), gitHead: await git('rev-parse', 'HEAD') };
 		fs.writeFileSync(
@@ -319,5 +368,6 @@ module.exports = Object.freeze({
 	npmCli,
 	exportTargets,
 	fileTree,
+	ownedFile,
 	packPackage
 });

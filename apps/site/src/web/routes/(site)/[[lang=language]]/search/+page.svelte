@@ -43,6 +43,7 @@ script, the page says so and leads to the lists.
 			spellcheck="false"
 		/>
 		<button class="button" type="submit">{t('search.submit')}</button>
+		<label class="scope"><input name="in" type="checkbox" value="docs" /> {t('search.docs')}</label>
 	</form>
 	<p role="status"></p>
 	<ol></ol>
@@ -54,6 +55,7 @@ script, the page says so and leads to the lists.
 		<li><a {...link(ROUTES.learn)}>{t('nav.learn')}</a></li>
 		<li><a {...link(ROUTES.glossary)}>{t('learn.glossary')}</a></li>
 		<li><a {...link(ROUTES.developers)}>{t('nav.developers')}</a></li>
+		<li><a {...link(ROUTES.docs)}>{t('nav.docs')}</a></li>
 	</ul>
 </search>
 
@@ -62,8 +64,11 @@ script, the page says so and leads to the lists.
 		.finder {
 			display: grid;
 			gap: 1.25rem;
+			/* A bounded column: large text wraps in it instead of widening the page. */
+			grid-template-columns: minmax(0, 48rem);
 			justify-content: center;
 			justify-items: start;
+			overflow-wrap: anywhere;
 			padding-block-end: var(--band);
 		}
 
@@ -77,6 +82,19 @@ script, the page says so and leads to the lists.
 
 		label {
 			grid-column: 1 / -1;
+		}
+
+		.scope {
+			align-items: center;
+			display: flex;
+			gap: 0.625rem;
+			min-block-size: var(--target);
+		}
+
+		.scope input {
+			accent-color: var(--accent);
+			block-size: 1.25rem;
+			inline-size: 1.25rem;
 		}
 
 		ol {
@@ -115,7 +133,6 @@ script, the page says so and leads to the lists.
 			align-items: center;
 			display: flex;
 			min-block-size: var(--target);
-			overflow-wrap: anywhere;
 		}
 	}
 </style>

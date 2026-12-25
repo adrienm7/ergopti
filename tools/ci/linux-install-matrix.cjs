@@ -7,6 +7,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 
+// The lots a dev push installs: one per kind of package a user downloads on the
+// machine GitHub serves at once. The complete run installs every lot.
+const FAST_KINDS = Object.freeze(['deb', 'appimage', 'archive']);
+
+/** The lots of one run, in the authored order. */
+function lotsOfRun(plan, isComplete) {
+	const lots = plan.matrix.lot;
+	return isComplete ? lots : lots.filter((lot) => FAST_KINDS.includes(plan.metadata[lot].kind));
+}
+
 /** Validate the full map before it chooses any install container or package subject. */
 function validateMap(metadata, coverage) {
 	assert.ok(metadata && typeof metadata === 'object' && !Array.isArray(metadata));
@@ -55,24 +65,23 @@ function validateMap(metadata, coverage) {
 	// The Unit stage runs the suite but its integration group once per archive
 	// distribution, in that lot's image and preparation, and the Integration
 	// stage runs the integration group in the same containers: those rows are
-	// the shards no dated suite qualification may stand in for, each recording
-	// its own unit-<distro> or integration-<distro>.
+	// the shards after the module groups, each recording its own unit-<distro> or
+	// integration-<distro>.
 	const unit = coverage.jobs['test-linux'];
 	const distros = Object.values(metadata)
 		.filter((cell) => cell.kind === 'install')
 		.map((cell) => cell.distro);
 	assert.deepEqual(
-		unit.shards.filter((shard) => !unit.deferrable_shards.includes(shard)),
+		unit.shards.slice(-distros.length),
 		distros,
 		'Every archive distribution must have exactly one Unit row, in lot order'
 	);
 	for (const distro of distros) assert.deepEqual(unit.shard_subjects[distro], ['unit-' + distro]);
-	const integration = coverage.jobs['integration-linux'];
-	assert.equal(integration.deferrable_shards, undefined, 'No Integration row may defer');
+	const integration = coverage.jobs['integration-linux-distros'];
 	assert.deepEqual(
-		integration.shards.slice(-distros.length),
+		integration.shards,
 		distros,
-		'Every archive distribution must have exactly one Integration row, last and in lot order'
+		'Every archive distribution must have exactly one Integration row, in lot order'
 	);
 	for (const distro of distros)
 		assert.deepEqual(integration.shard_subjects[distro], ['integration-' + distro]);
@@ -123,15 +132,18 @@ if (require.main === module) {
 	if (args.length === 3 && args[0] === 'distro') {
 		process.stdout.write(selectDistro(plan, args[1], args[2]) + '\n');
 	} else if (args.length === 0 && process.env.GITHUB_OUTPUT) {
+		const { COMPLETE } = process.env;
+		assert.ok(['true', 'false'].includes(COMPLETE), 'COMPLETE must say the level of the run');
+		const lot = lotsOfRun(plan, COMPLETE === 'true');
 		fs.appendFileSync(
 			process.env.GITHUB_OUTPUT,
-			'matrix=' + JSON.stringify(plan.matrix) + '\nmetadata=' + JSON.stringify(plan.metadata) + '\n'
+			'matrix=' + JSON.stringify({ lot }) + '\nmetadata=' + JSON.stringify(plan.metadata) + '\n'
 		);
 	} else {
 		throw new Error(
-			'Usage: node tools/ci/linux-install-matrix.cjs (with GITHUB_OUTPUT) | distro <distro> <image|prep>'
+			'Usage: node tools/ci/linux-install-matrix.cjs (with GITHUB_OUTPUT and COMPLETE) | distro <distro> <image|prep>'
 		);
 	}
 }
 
-module.exports = { validateMap, selectLot, selectDistro, loadPlan };
+module.exports = { validateMap, lotsOfRun, selectLot, selectDistro, loadPlan };

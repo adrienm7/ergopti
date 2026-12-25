@@ -35,7 +35,10 @@ const APP_PAGES = [
 	'text-expansion',
 	'text-expansion/french-autocorrection',
 	'text-expansion/variables',
+	'keys',
+	'actions',
 	'ai',
+	'statistics',
 	'settings',
 	'help'
 ].map((page) => `/${products.name('app', 'route')}/${page}`);
@@ -46,16 +49,21 @@ const APP_PAGES = [
 const LEGAL_ROUTES = require(repoPaths.abs('site', 'content/legal/facts.json')).reviewed
 	? ['/legal/notice', '/legal/privacy', '/legal/connections', '/legal/licences']
 	: [];
+/** The pages that compare two layouts. */
+const PAIR_ROUTES = require(repoPaths.abs('site', 'content/compare/pairs.json')).pairs.map(
+	({ layouts }) => `/compare/${layouts.join('-vs-')}`
+);
 /** The pages that exist in every language, in English. */
 const TRANSLATED_ROUTES = Object.freeze([
 	'/',
 	`/${products.name('layout', 'route')}`,
+	`/${products.name('layout', 'route')}/plus`,
 	`/${products.name('app', 'route')}`,
 	...APP_PAGES,
 	'/compare',
 	'/compare/apps',
 	'/compare/trainers',
-	'/compare/optimot-vs-ergopti',
+	...PAIR_ROUTES,
 	'/compare/analyzers',
 	'/compare/optimizers',
 	'/compare/editors',
@@ -77,18 +85,16 @@ const TRANSLATED_ROUTES = Object.freeze([
 	'/accessibility',
 	'/search',
 	'/playground',
-	...LEGAL_ROUTES
-]);
-const SITE_ROUTES = Object.freeze([
-	...TRANSLATED_ROUTES,
-	'/ergopti/presentation',
-	'/ergoptia/presentation',
-	'/ergoptia/fonctionnalites',
-	'/ergoptia/installation',
 	'/lab',
 	'/lab/comparer',
 	'/lab/essayer',
 	'/lab/ergotype',
+	...LEGAL_ROUTES
+]);
+const SITE_ROUTES = Object.freeze([
+	...TRANSLATED_ROUTES,
+	'/docs',
+	'/docs/add-a-language',
 	...TRANSLATED_ROUTES.map((route) => (route === '/' ? '/fr' : `/fr${route}`))
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);
@@ -203,7 +209,8 @@ function members(directory) {
 	}
 	visit(root, '');
 	refuse(rows.length > 0, 'empty site artifact.');
-	return rows.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
+	// Member paths are unique, so two rows are never equal.
+	return rows.sort((left, right) => (left.path < right.path ? -1 : 1));
 }
 
 function canonical(value) {
@@ -456,7 +463,7 @@ function main(argv = process.argv.slice(2), env = process.env, cwd = process.cwd
 	const expectedCname = fileHash(sourceCname, { maximumBytes: 4096, capture: true }).content;
 	if (command === 'seal') {
 		const receipt = seal(directory, identity, expectedCname);
-		fs.writeFileSync(file, canonical(receipt), { encoding: 'utf8', flag: 'wx' });
+		fs.writeFileSync(file, canonical(receipt), { flag: 'wx' });
 		console.log('Site artifact sealed: ' + receipt.members.length + ' exact files.');
 	} else {
 		const receipt = readReceipt(file);

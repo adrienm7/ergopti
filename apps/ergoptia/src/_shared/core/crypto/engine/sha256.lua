@@ -21,13 +21,12 @@ local M = {}
 local MOD32 = 4294967296
 
 --- The 32-bit operations of the running interpreter.
---- @return table ops { band, bor, bxor, bnot, rshift, rrotate }, every result in [0, 2^32).
+--- @return table ops { band, bxor, bnot, rshift, rrotate }, every result in [0, 2^32).
 local function bit_ops()
 	if _VERSION ~= "Lua 5.1" then
 		local compiled = assert(load([[
 			return {
 				band = function(a, b) return a & b end,
-				bor = function(a, b) return a | b end,
 				bxor = function(a, b) return a ~ b end,
 				bnot = function(a) return ~a & 0xffffffff end,
 				rshift = function(a, n) return a >> n end,
@@ -40,7 +39,6 @@ local function bit_ops()
 	local function u(value) return value % MOD32 end
 	return {
 		band = function(a, b) return u(bit.band(a, b)) end,
-		bor = function(a, b) return u(bit.bor(a, b)) end,
 		bxor = function(a, b) return u(bit.bxor(a, b)) end,
 		bnot = function(a) return u(bit.bnot(a)) end,
 		rshift = function(a, n) return u(bit.rshift(a, n)) end,
@@ -122,7 +120,7 @@ function M.digest(message)
 	local out = {}
 	for i = 1, 8 do
 		local word = h[i]
-		out[i] = string.char(math.floor(word / 16777216) % 256, math.floor(word / 65536) % 256,
+		out[i] = string.char(math.floor(word / 16777216), math.floor(word / 65536) % 256,
 			math.floor(word / 256) % 256, word % 256)
 	end
 	return table.concat(out)

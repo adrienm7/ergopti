@@ -14,7 +14,7 @@
 
 <svelte:head>{@html data.head}</svelte:head>
 
-<article class="wrap reference">
+<article class="wrap reference" data-pagefind-filter="section:docs">
 	<header>
 		<p class="crumb"><a {...link(ROUTES.developers)}>{t('nav.developers')}</a></p>
 		<h1>{data.name}</h1>
@@ -25,7 +25,7 @@
 		</p>
 	</header>
 
-	{#if data.board}<LiveBoard svg={data.board} />{/if}
+	{#if data.board}<LiveBoard {...data.board} />{/if}
 
 	{#each data.sections as { heading, html } (heading)}
 		<section>
@@ -97,8 +97,10 @@
 			padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem) var(--band);
 		}
 
+		/* One column of text, in the middle of a screen wider than it; the board is wider. */
 		.reference > :global(:not(.live-board)) {
-			max-inline-size: 52rem;
+			inline-size: min(100%, 35.5rem);
+			justify-self: center;
 		}
 
 		h1 {
@@ -146,7 +148,6 @@
 			display: grid;
 			gap: 0.625rem;
 			list-style: disc;
-			max-inline-size: 35.5rem;
 			overflow-wrap: anywhere;
 			padding-inline-start: 1.25rem;
 		}

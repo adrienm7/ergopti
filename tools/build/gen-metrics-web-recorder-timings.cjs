@@ -28,6 +28,11 @@ const SOURCE = shared('core', 'timing', 'data', 'constants.toml');
 const SOURCE_REL = sharedRel('core', 'timing', 'data', 'constants.toml');
 const OUT = repoPaths.abs('metrics', '_generated', 'web', 'recorder_timings.js');
 const OUT_REL = repoPaths.rel('metrics', '_generated', 'web', 'recorder_timings.js');
+// The words-per-minute canon is a classic script of the app's pages; the package's
+// modules read the same text with an export.
+const WPM_SOURCE = repoPaths.abs('metrics', 'src', 'web', 'metrics_wpm.js');
+const WPM_OUT = repoPaths.abs('metrics', '_generated', 'web', 'wpm.js');
+const WPM_BANNER = /^[\s\S]*?\n \*\/\n/;
 /** This generator, as the header of its output names it. */
 const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));
 
@@ -60,6 +65,31 @@ function collect(text) {
 	return out;
 }
 
+/** The header of an output. */
+function header(out, source) {
+	return (
+		`// ${out}\n\n` +
+		'// ==========================================\n' +
+		'// AUTO-GENERATED — do not edit manually\n' +
+		`// Source: ${source}\n` +
+		`// Run: node ${SCRIPT}\n` +
+		'// ==========================================\n\n'
+	);
+}
+
+/**
+ * Renders the words-per-minute canon as an ES module.
+ * @returns {string} The module, LF terminated.
+ * @throws {Error} When the script defines no METRICS_WPM.
+ */
+function renderWpm() {
+	const code = fs.readFileSync(WPM_SOURCE, 'utf8').replace(WPM_BANNER, '').trim();
+	if (!code.includes('var METRICS_WPM = ')) throw new Error(`${WPM_SOURCE} defines no METRICS_WPM`);
+	const rel = (file) => repoPaths.rel('metrics', path.relative(repoPaths.abs('metrics'), file));
+	const posix = (file) => rel(file).split(path.sep).join('/');
+	return `${header(posix(WPM_OUT), posix(WPM_SOURCE))}${code}\n\nexport { METRICS_WPM };\n`;
+}
+
 /**
  * Renders the module text.
  * @param {Record<string, number>} timings - From collect().
@@ -68,12 +98,7 @@ function collect(text) {
 function render(timings) {
 	const lines = KEYS.map((key) => `\t${key}: ${timings[key]}`).join(',\n');
 	return (
-		`// ${OUT_REL}\n\n` +
-		'// ==========================================\n' +
-		'// AUTO-GENERATED — do not edit manually\n' +
-		`// Source: ${SOURCE_REL} [keystats]\n` +
-		`// Run: node ${SCRIPT}\n` +
-		'// ==========================================\n\n' +
+		header(OUT_REL, `${SOURCE_REL} [keystats]`) +
 		'// The typing timings the web recorder shares with the drivers, in milliseconds.\n' +
 		'export const RECORDER_TIMINGS = Object.freeze({\n' +
 		lines +
@@ -86,5 +111,6 @@ module.exports = { KEYS, OUT, collect, render };
 if (require.main === module) {
 	fs.mkdirSync(path.dirname(OUT), { recursive: true });
 	fs.writeFileSync(OUT, render(collect()), 'utf8');
+	fs.writeFileSync(WPM_OUT, renderWpm(), 'utf8');
 	console.log(`[gen] ${KEYS.length} recorder timing(s) → ${OUT_REL}`);
 }

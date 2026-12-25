@@ -60,7 +60,7 @@ TOML_ParseKeyPath(Text, Strict := false) {
 							if !RegExMatch(SubStr(Body, Index + 2, Width), "^[0-9A-Fa-f]{" . Width . "}\z")
 								throw ValueError("A TOML key contains an invalid Unicode escape")
 							Index += Width
-						} else if !InStr('btnfr"\', Escaped) || Escaped == ""
+						} else if !InStr('btnfr"\', Escaped, true) || Escaped == ""
 							throw ValueError("A TOML key contains an invalid escape")
 						Index += 1
 					}

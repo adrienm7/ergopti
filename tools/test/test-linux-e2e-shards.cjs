@@ -21,6 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
 const pipeline = require('./ci-pipeline.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const { verifyAggregate } = require('./linux-ci-evidence.cjs');
 
@@ -185,16 +186,11 @@ function problems(text, manifest = MANIFEST) {
 		'--shard "$LINUX_E2E_SHARD"',
 		'--output "$RUNNER_TEMP/linux-ci-evidence/e2e-linux-$LINUX_E2E_SHARD.json"'
 	])
-		if (run.split(fragment).length !== 3)
-			found.push('both the executed and the deferred record must carry ' + fragment);
+		if (run.split(fragment).length !== 2) found.push('the record must carry once ' + fragment);
 
-	// Downstream: the build, the verdict and the release wait for every row.
-	if (JSON.stringify(workflow.jobs['package-linux']?.needs) !== JSON.stringify([JOB]))
-		found.push('package-linux must need ' + JOB + ' (the whole matrix)');
-	// No job-level if: the default admission requires the aggregate matrix result
-	// to be a success, on a manual dispatch as well.
-	if (workflow.jobs['package-linux']?.if !== undefined)
-		found.push('package-linux must require the aggregate matrix result alone');
+	// Downstream: the verdict, and the release after it, wait for every row.
+	if (!workflow.jobs['linux-ok']?.needs?.includes(JOB))
+		found.push('linux-ok must need ' + JOB + ' (the whole matrix)');
 	return found;
 }
 
@@ -210,8 +206,8 @@ assert.equal(new Set(listed).size, listed.length, 'a step is listed twice');
 assert.equal(FIXTURE.shared.length, 11);
 assert.equal(
 	listed.length,
-	231,
-	'the former E2E job had 158 steps, gained 25 install steps (two, then one per test step that installed inside itself) and the Go route plan twin, gained the two manual acceptance steps, then the live number-row and reload restart steps, then the installed Ollama route plan and its install step, then the field run step, then the five shared Ubuntu archive cache steps, then the Go proxy sign-in relay, then the owned dialog host profile and its install step, then the managed Python live probe, then the X11 clipboard owner timestamp receipt, then the compositor focus worker on a real session bus, then the owned Ollama start and the local server detection proofs, then the Linux container proofs and their install step, then the WebKit reload-signal receipt, then the GTK privacy owner, AI destination and clipboard owner receipts, then the real keyring proof and its install step, then the live desktop actions proof and its install step, then the Wayland clipboard owner receipt and its install step, then the live layout source install, then the layout editor WebView install, then the real-WebKit hotstring editor and diagnostics flows, then the file-manager actions proof and its install step, then the case and wrap transforms in a real GTK field, then the multi-field expansions in real GTK fields, then the first Ollama install from the model page in real WebKit and its install step, then the live daemon pointer metrics and their install step, then the keyboard walk of the owned dialogs, then the preview glyphs measured on their pixels; none may be lost'
+	229,
+	'the former E2E job had 158 steps, gained 25 install steps (two, then one per test step that installed inside itself) and the Go route plan twin, gained the two manual acceptance steps, then the live number-row and reload restart steps, then the installed Ollama route plan and its install step, then the field run step, then the five shared Ubuntu archive cache steps, then the Go proxy sign-in relay, then the owned dialog host profile and its install step, then the managed Python live probe, then the X11 clipboard owner timestamp receipt, then the compositor focus worker on a real session bus, then the owned Ollama start and the local server detection proofs, then the Linux container proofs and their install step, then the WebKit reload-signal receipt, then the GTK privacy owner, AI destination and clipboard owner receipts, then the real keyring proof and its install step, then the live desktop actions proof and its install step, then the Wayland clipboard owner receipt and its install step, then the live layout source install, then the layout editor WebView install, then the real-WebKit hotstring editor and diagnostics flows, then the file-manager actions proof and its install step, then the case and wrap transforms in a real GTK field, then the multi-field expansions in real GTK fields, then the first Ollama install from the model page in real WebKit and its install step, then the live daemon pointer metrics and their install step, then the keyboard walk of the owned dialogs, then the preview glyphs measured on their pixels, and lost the two receipts of the retired deferral profiles; none other may be lost'
 );
 assert.deepEqual(
 	Object.keys(FIXTURE.subjects),
@@ -222,13 +218,20 @@ assert.deepEqual(
 // The scheduler and the verdict still treat e2e-linux as one mandatory job.
 assert.deepEqual(
 	require('../ci/ci-stage-status.cjs').JOBS.linux,
-	['test-linux', 'integration-linux', 'e2e-linux', 'package-linux', 'install-linux'],
-	'the Linux scheduler chain keeps e2e-linux as one link'
+	[
+		'test-linux',
+		'integration-linux',
+		'integration-linux-distros',
+		'e2e-linux',
+		'package-linux',
+		'install-linux'
+	],
+	'the Linux verdict reads e2e-linux as one job'
 );
-assert.deepEqual(pipeline.needsOf(pipeline.job(JOB)), ['integration-linux']);
+assert.deepEqual(pipeline.needsOf(pipeline.job(JOB)), []);
 assert.equal(MANIFEST.jobs[JOB].classification, 'mandatory');
-assert.deepEqual(pipeline.needsOf(pipeline.job('package-linux')), [JOB]);
-assert.deepEqual(pipeline.needsOf(pipeline.job('linux-ok')), ['install-linux']);
+assert.deepEqual(pipeline.needsOf(pipeline.job('package-linux')), []);
+assert.ok(pipeline.needsOf(pipeline.job('linux-ok')).includes(JOB));
 
 // ─────────────────────────────────────────────────
 // Each refusal fires on a mutated copy of the real workflow
@@ -257,13 +260,6 @@ function replaced(before, after) {
 	return WORKFLOW.replace(before, after);
 }
 const mutations = [
-	[
-		'a build admitted after a failed matrix on manual dispatch',
-		replaced(
-			"  package-linux:\n    name: 'Build (.deb, .rpm, AppImage and archive)'\n    runs-on: ubuntu-latest\n    needs: [e2e-linux]\n",
-			"  package-linux:\n    name: 'Build (.deb, .rpm, AppImage and archive)'\n    runs-on: ubuntu-latest\n    needs: [e2e-linux]\n    if: ${{ !cancelled() && (needs.e2e-linux.result == 'success' || github.event_name == 'workflow_dispatch') }}\n"
-		)
-	],
 	[
 		'a harness moved to another row',
 		withIf(
@@ -321,10 +317,7 @@ const mutations = [
 			''
 		)
 	],
-	[
-		'the build no longer waits for E2E',
-		replaced('    needs: [e2e-linux]\n', '    needs: [test-linux]\n')
-	],
+	['the verdict no longer waits for E2E', replaced('      - e2e-linux\n', '')],
 	['the shard variable unbound', replaced('      LINUX_E2E_SHARD: ${{ matrix.shard }}\n', '')]
 ];
 for (const [what, text] of mutations) {

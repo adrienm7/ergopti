@@ -75,16 +75,24 @@ function M.parse(root, order)
 			errors[#errors + 1] = id .. ".fingerprint is declared on an address no other row shares"
 		end
 	end
-	-- Two rows of one address with the same rule could never be told apart
+	-- Two rows of one address with the same rule could never be told apart.
+	-- Every repeat is found before any rule is cleared: clearing on the way
+	-- left a third copy with nothing to be compared with, and it kept its rule.
+	local repeated = {}
 	for id, identity in pairs(identities) do
+		local mine, first = identity.rule, nil
 		for _, other in ipairs(identity.group) do
-			local mine, theirs = identity.rule, identities[other] and identities[other].rule
+			local theirs = identities[other] and identities[other].rule
 			if other < id and mine and theirs and mine.model_field == theirs.model_field and mine.equals == theirs.equals then
-				errors[#errors + 1] = id .. ".fingerprint repeats the one of " .. other
-				identity.rule, identities[other].rule = nil, nil
+				if not first or other < first then first = other end
 			end
 		end
+		if first then
+			errors[#errors + 1] = id .. ".fingerprint repeats the one of " .. first
+			repeated[id], repeated[first] = true, true
+		end
 	end
+	for id in pairs(repeated) do identities[id].rule = nil end
 	table.sort(errors)
 	return identities, errors
 end

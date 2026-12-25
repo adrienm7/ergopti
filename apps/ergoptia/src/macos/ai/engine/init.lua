@@ -180,9 +180,7 @@ local CoreState = {
 	runtime_llm_enabled    = false,
 	background_bootstrap_started = false,
 	background_bootstrap_timer = nil,
-	background_bootstrap_generation = 0,
 	api_entries_load_timer = nil,
-	api_entries_load_generation = 0,
 	api_entries_load_started = false,
 	api_persist_generation = 0,
 	api_persist_pending = nil,
@@ -206,7 +204,6 @@ local CoreState = {
 	backend_generation     = 0,
 	backend_transition_generation = 0,
 	ollama_model_transition_generation = 0,
-	mlx_model_transition_generation = 0,
 	profile_generation     = 0,
 	profile_warmup_generation = 0,
 	profile_warmup_timer   = nil,
@@ -349,7 +346,6 @@ function M.auto_detect_backend(callback)
 		Logger.error(LOG, "auto_detect_backend: hs.http.asyncGet threw synchronously for the Ollama probe.")
 		ollama_ok   = false
 		ollama_done = true
-		on_both_done()
 	end
 
 	-- The MLX probe follows the configured port via api_mlx.get_base_url() — the
@@ -465,14 +461,11 @@ end
 --- @return number|nil length
 local function dense_array_length(value)
 	if type(value) ~= "table" then return nil end
-	local count = 0
-	local highest = 0
-	for key in pairs(value) do
-		if type(key) ~= "number" or key < 1 or key % 1 ~= 0 then return nil end
-		count = count + 1
-		if key > highest then highest = key end
+	local count = TableUtil.count(value)
+	-- As many keys as values from one on: any other key would leave one missing.
+	for index = 1, count do
+		if value[index] == nil then return nil end
 	end
-	if highest ~= count then return nil end
 	return count
 end
 
@@ -510,7 +503,6 @@ local function validate_api_entries(entries, allow_plaintext, active_id)
 	for _, entry in ipairs(entries) do
 		if type(entry) ~= "table"
 			or type(entry.id) ~= "string" or entry.id == ""
-			or type(entry.provider) ~= "string" or entry.provider == ""
 			or type(entry.model) ~= "string" or entry.model == ""
 			or type(entry.token) ~= "string"
 			or not LocalAuth.entry_token_allowed(entry.provider, entry.token,
@@ -543,11 +535,7 @@ end
 --- @param raw any Settings value.
 --- @return table|nil state
 local function validate_api_state(raw)
-	if type(raw) ~= "table" or raw.version ~= API_STATE_VERSION
-		or type(raw.entries) ~= "table" or type(raw.active_id) ~= "string"
-		or type(raw.pending_keychain_deletes) ~= "table" then
-		return nil
-	end
+	if type(raw) ~= "table" or raw.version ~= API_STATE_VERSION then return nil end
 	if not validate_api_entries(raw.entries, false, raw.active_id)
 		or dense_array_length(raw.pending_keychain_deletes) == nil then
 		return nil
@@ -579,14 +567,13 @@ local function read_setting(key)
 	if not call_ok or read_ok ~= true then
 		Logger.error(LOG, "API settings read failed for '%s': %s",
 			tostring(key), tostring(call_ok and value_or_err or read_ok))
-		return false, nil
+		return false
 	end
 	return true, value_or_err
 end
 
 --- Restores one previous combined-key value after a rejected write.
 --- @param previous table|nil Previously confirmed combined state.
---- @return boolean restored
 local function restore_combined_state(previous)
 	local ok, err = xpcall(function()
 		if previous == nil then
@@ -599,14 +586,12 @@ local function restore_combined_state(previous)
 	end, debug.traceback)
 	if not ok then
 		Logger.error(LOG, "API settings rollback raised: %s", tostring(err))
-		return false
+		return
 	end
 	local read_ok, readback = read_setting(API_STATE_KEY)
 	if not read_ok or not settings_equal(readback, previous) then
 		Logger.error(LOG, "API settings rollback could not be verified by readback.")
-		return false
 	end
-	return true
 end
 
 --- Publishes one combined state and proves its exact durable readback. The
@@ -752,14 +737,13 @@ function M.retry_pending_api_token_deletes(callback)
 	local function finish(ok, reason)
 		if record.done then return end
 		record.done = true
-		if CoreState.api_cleanup_pending == record then CoreState.api_cleanup_pending = nil end
+		CoreState.api_cleanup_pending = nil
 		for _, waiter in ipairs(record.waiters) do
 			invoke_persist_callback(waiter, ok, reason)
 		end
 	end
 
 	local function run_cycle()
-		if record.done then return end
 		local current = CoreState.api_persisted_state or empty_api_state()
 		local ids = pending_id_set(current)
 		for _, entry_id in ipairs(CoreState.api_cleanup_journal or {}) do ids[entry_id] = true end
@@ -959,36 +943,18 @@ function M.persist_api_entries(callback, options)
 
 	local prior = CoreState.api_persist_pending
 	if prior and prior.done ~= true then
-		if type(prior.when_settled) ~= "function"
-			or type(prior.cancel_owned) ~= "function"
-			or type(prior.finish) ~= "function" then
-			Logger.error(LOG, "Prior API persistence has no exact settlement capability.")
-			invoke_persist_callback(callback, false, "prior_settlement_unavailable", false)
-			return
-		end
-
 		local waiter_active = true
-		local wait_ok, wait_committed = xpcall(function()
-			return prior.when_settled(function()
-				if not waiter_active then return end
-				waiter_active = false
-				if generation ~= CoreState.api_persist_generation
-					or not runtime_snapshot_matches(entries, active_id) then
-					invoke_persist_callback(callback, false, "stale_runtime_state", false)
-					return
-				end
-				-- Re-enter only after native completion has released the exact task.
-				-- The new generation re-snapshots the still-leased runtime state and
-				-- joins any cleanup the predecessor armed before settling.
-				M.persist_api_entries(callback, options)
-			end)
-		end, debug.traceback)
-		if not wait_ok or wait_committed ~= true then
-			waiter_active = false
-			Logger.error(LOG, "Prior API persistence settlement wait could not commit: %s",
-				tostring(wait_ok and wait_committed or wait_committed))
-			invoke_persist_callback(callback, false, "prior_settlement_unavailable", false)
-			return
+		prior.waiters[#prior.waiters + 1] = function()
+			if not waiter_active then return end
+			if generation ~= CoreState.api_persist_generation
+				or not runtime_snapshot_matches(entries, active_id) then
+				invoke_persist_callback(callback, false, "stale_runtime_state", false)
+				return
+			end
+			-- Re-enter only after native completion has released the exact task.
+			-- The new generation re-snapshots the still-leased runtime state and
+			-- joins any cleanup the predecessor armed before settling.
+			M.persist_api_entries(callback, options)
 		end
 
 		local cancel_ok, settled, cancel_state = xpcall(prior.cancel_owned, debug.traceback)
@@ -999,7 +965,8 @@ function M.persist_api_entries(callback, options)
 			return
 		end
 		if settled == true then
-			if prior.done ~= true then prior.finish(false, "superseded", false) end
+			-- A write whose stop reported its own outcome is already finished.
+			prior.finish(false, "superseded", false)
 			return
 		end
 		if cancel_state == "pending" then return end
@@ -1011,67 +978,40 @@ function M.persist_api_entries(callback, options)
 	end
 
 	local function begin_transaction()
-		if generation ~= CoreState.api_persist_generation
-			or not runtime_snapshot_matches(entries, active_id) then
-			invoke_persist_callback(callback, false, "stale_runtime_state", false)
-			return
-		end
-	local operation = { done = false, settlement_waiters = {} }
+	local operation = { done = false, waiters = {} }
 	CoreState.api_persist_pending = operation
-
-	local function invoke_settlement_waiter(waiter)
-		local ok, err = xpcall(waiter, debug.traceback)
-		if not ok then Logger.error(LOG, "API persistence settlement callback raised: %s", tostring(err)) end
-		return ok
-	end
-	operation.when_settled = function(waiter)
-		if type(waiter) ~= "function" then return false end
-		if operation.done then return invoke_settlement_waiter(waiter) end
-		operation.settlement_waiters[#operation.settlement_waiters + 1] = waiter
-		return true
-	end
 
 	local function finish(ok, reason, durable)
 		if operation.done then return end
 		operation.done = true
-		if CoreState.api_persist_pending == operation then CoreState.api_persist_pending = nil end
+		CoreState.api_persist_pending = nil
 		invoke_persist_callback(callback, ok, reason, durable == true)
-		local waiters = operation.settlement_waiters
-		operation.settlement_waiters = {}
-		for _, waiter in ipairs(waiters) do invoke_settlement_waiter(waiter) end
+		for _, waiter in ipairs(operation.waiters) do Logger.pcall(LOG, waiter) end
 	end
 	operation.finish = finish
 	operation.cancel_owned = function()
 		local owned = operation.crypto_operation
 		if type(owned) ~= "table" or type(owned.cancel) ~= "function" then return true end
 		local ok, settled, state = xpcall(function() return owned.cancel() end, debug.traceback)
-		if ok and settled == true then
-			operation.crypto_operation = nil
-			return true, "settled"
-		end
+		if ok and settled == true then return true end
 		if ok and state == "pending" then return false, "pending" end
-		if not ok or state ~= "pending" then
-			Logger.error(LOG, "Superseded Keychain encryption could not be terminated: %s",
-				tostring(ok and (state or settled) or settled))
-		end
+		Logger.error(LOG, "Superseded Keychain encryption could not be terminated: %s",
+			tostring(ok and (state or settled) or settled))
 		return false, "refused"
 	end
 
-	-- Every account a committed, logical or pending state may still name. A new
-	-- secret is never written over one of them.
+	-- Every account the persisted or pending state may still name (the committed
+	-- one, once it exists, is the persisted one). A new secret is never written
+	-- over one of them.
 	local persisted = CoreState.api_persisted_state or empty_api_state()
-	local durable = CoreState.api_durable_combined_state
 	local taken_accounts = pending_id_set(persisted)
 	for _, account in ipairs(CoreState.api_cleanup_journal or {}) do taken_accounts[account] = true end
 	local prior_accounts = {}
-	for _, state in ipairs({ persisted, durable or empty_api_state() }) do
-		for _, entry in ipairs(state.entries or {}) do
-			local account = keychain_account(entry.token)
-			if account and type(entry.id) == "string" then
-				taken_accounts[account] = true
-				prior_accounts[entry.id] = prior_accounts[entry.id] or {}
-				prior_accounts[entry.id][account] = true
-			end
+	for _, entry in ipairs(persisted.entries) do
+		local account = keychain_account(entry.token)
+		if account then
+			taken_accounts[account] = true
+			prior_accounts[entry.id] = account
 		end
 	end
 
@@ -1092,10 +1032,6 @@ function M.persist_api_entries(callback, options)
 	for index, entry in ipairs(serialised) do
 		local token = entry.token
 		if type(token) == "string" and token ~= "" and not TokenCrypto.is_encrypted(token) then
-			if type(entry.id) ~= "string" or entry.id == "" then
-				finish(false, "invalid_entry_id", false)
-				return
-			end
 			encrypt_jobs[#encrypt_jobs + 1] = {
 				index = index, id = entry.id, account = fresh_account(entry.id), token = token,
 			}
@@ -1109,13 +1045,12 @@ function M.persist_api_entries(callback, options)
 		for _, entry_id in ipairs(delete_ids) do
 			if type(entry_id) == "string" and entry_id ~= "" then
 				desired_pending[entry_id] = true
-				for account in pairs(prior_accounts[entry_id] or {}) do desired_pending[account] = true end
+				if prior_accounts[entry_id] then desired_pending[prior_accounts[entry_id]] = true end
 			end
 		end
 	end
 
 	local function publish_final()
-		if operation.done then return end
 		if generation ~= CoreState.api_persist_generation
 			or not runtime_snapshot_matches(entries, active_id) then
 			finish(false, "stale_runtime_state", false)
@@ -1125,9 +1060,7 @@ function M.persist_api_entries(callback, options)
 		for _, job in ipairs(encrypt_jobs) do
 			desired_pending[job.account] = nil
 			-- The superseded account is retired only once the new reference commits
-			for account in pairs(prior_accounts[job.id] or {}) do
-				if account ~= job.account then desired_pending[account] = true end
-			end
+			if prior_accounts[job.id] then desired_pending[prior_accounts[job.id]] = true end
 		end
 		local candidate = {
 			version = API_STATE_VERSION,
@@ -1160,22 +1093,17 @@ function M.persist_api_entries(callback, options)
 	end
 
 	local function encrypt_next(index)
-		if operation.done then return end
 		local job = encrypt_jobs[index]
 		if not job then
 			publish_final()
 			return
 		end
-		operation.crypto_owner_epoch = (operation.crypto_owner_epoch or 0) + 1
-		local owner_epoch = operation.crypto_owner_epoch
 		local encrypt_callback_done = false
 		local launch_ok, operation_or_err = xpcall(function()
 			return TokenCrypto.encrypt_async(job.account, job.token, function(ok, reference, reason)
 				if encrypt_callback_done then return end
 				encrypt_callback_done = true
-				if operation.crypto_owner_epoch == owner_epoch then
-					operation.crypto_operation = nil
-				end
+				operation.crypto_operation = nil
 				if operation.done then return end
 				if ok ~= true or reference ~= KEYCHAIN_REFERENCE_PREFIX .. job.account then
 					-- Publish cleanup ownership before settlement waiters may resume a
@@ -1189,15 +1117,13 @@ function M.persist_api_entries(callback, options)
 				encrypt_next(index + 1)
 			end)
 		end, debug.traceback)
-		if launch_ok and not encrypt_callback_done and not operation.done
-			and operation.crypto_owner_epoch == owner_epoch then
+		if launch_ok and not encrypt_callback_done and not operation.done then
 			operation.crypto_operation = operation_or_err
 		end
 		if not launch_ok then
 			Logger.error(LOG, "Keychain encryption launch raised for '%s': %s",
 				tostring(job.id), tostring(operation_or_err))
-			if not encrypt_callback_done and not operation.done
-				and operation.crypto_owner_epoch == owner_epoch then
+			if not encrypt_callback_done and not operation.done then
 				M.retry_pending_api_token_deletes()
 				finish(false, "keychain_encrypt_launch_failed", false)
 			end
@@ -1244,7 +1170,7 @@ function M.persist_api_entries(callback, options)
 				return
 			end
 			if ok ~= true then
-				invoke_persist_callback(callback, false, reason or "keychain_cleanup_pending", false)
+				invoke_persist_callback(callback, false, reason, false)
 				return
 			end
 			begin_transaction()
@@ -1254,91 +1180,81 @@ function M.persist_api_entries(callback, options)
 	begin_transaction()
 end
 
--- Restore persisted metadata after boot-critical input ownership commits. Token
--- resolution is fully asynchronous now, but settings migration and cleanup
--- readbacks still belong outside the require path. TimerScheduler also gives the
--- deferred load an exact owned handle for reload teardown.
-local function schedule_api_entries_load()
-	local prior = CoreState.api_entries_load_timer
-	if type(prior) == "table" then
-		if prior.acquiring == true or prior.callback_running == true then
-			Logger.error(LOG, "Persisted API-entry load acquisition is still in flight.")
-			return false
-		end
-		if prior.committed == true then return true end
-		local prior_handle = prior.handle
-		if type(prior_handle) == "table" and prior_handle.timer ~= nil
-			and TimerScheduler.cancel(prior_handle) ~= true then
-			Logger.error(LOG, "Persisted API-entry load cleanup remains pending.")
-			return false
-		end
-		if CoreState.api_entries_load_timer ~= nil
-			and CoreState.api_entries_load_timer ~= prior then
-			Logger.error(LOG,
-				"Persisted API-entry load cleanup was superseded during native settlement.")
-			return false
-		end
-		if CoreState.api_entries_load_timer == prior then CoreState.api_entries_load_timer = nil end
-	end
-	if CoreState.api_entries_load_started then return true end
+--- One deferred step of the boot: its timer, and what the logs call it.
+--- @class BootStep
+--- @field timer string CoreState field of its owner.
+--- @field done string CoreState field that is true once the step ran.
+--- @field label string Subject of its cleanup messages.
+--- @field refused string Message of an arming that did not commit, with one %s.
+--- @field run function What the step does.
 
-	CoreState.api_entries_load_generation = CoreState.api_entries_load_generation + 1
-	local generation = CoreState.api_entries_load_generation
-	local owner = {
-		handle = nil,
-		committed = false,
-		acquiring = true,
-		callback_running = false,
-		delivery_attempted = false,
-		generation = generation,
-	}
-	CoreState.api_entries_load_timer = owner
-	local handle
+--- Arms a boot step for the next run-loop turn, at most once until it ran. The
+--- owner keeps a refused timer that could not be stopped, and no second one is
+--- armed beside it.
+--- @param step BootStep
+--- @return string|boolean outcome "scheduled" when armed now, "pending" when it
+---   already was, true once the step ran, or false when refused.
+local function arm_boot_step(step)
+	if CoreState[step.done] then return true end
+	local prior = CoreState[step.timer]
+	if prior then
+		if prior.busy then
+			Logger.error(LOG, "%s acquisition is still in flight.", step.label)
+			return false
+		end
+		if prior.committed then return "pending" end
+		-- A prior activation may have raised after making its native timer live.
+		-- Never publish a sibling until that exact cleanup capability settles.
+		if TimerScheduler.cancel(prior.handle) ~= true then
+			Logger.error(LOG, "%s cleanup remains pending.", step.label)
+			return false
+		end
+		if CoreState[step.timer] ~= nil and CoreState[step.timer] ~= prior then
+			Logger.error(LOG, "%s cleanup was superseded during native settlement.", step.label)
+			return false
+		end
+		if CoreState[step.done] then return true end
+	end
+
+	local owner = { busy = true, committed = false, delivered = false }
+	CoreState[step.timer] = owner
 	local committed
 	local schedule_ok, schedule_err = xpcall(function()
-		handle, committed = TimerScheduler.after(0, function()
-			owner.delivery_attempted = true
-			if owner.committed ~= true
-				or owner.acquiring == true
-				or CoreState.api_entries_load_timer ~= owner
-				or generation ~= CoreState.api_entries_load_generation then return end
-			owner.callback_running = true
-			local call_ok, loaded = Logger.pcall(LOG, M.load_api_entries)
-			if call_ok == true and loaded == true then
-				CoreState.api_entries_load_started = true
-			else
-				Logger.error(LOG, "Persisted API-entry load did not complete.")
-			end
-			owner.callback_running = false
-			owner.committed = false
-			if CoreState.api_entries_load_timer == owner then
-				CoreState.api_entries_load_timer = nil
-			end
+		owner.handle, committed = TimerScheduler.after(0, function()
+			owner.delivered = true
+			if not owner.committed then return end
+			owner.committed, owner.busy = false, true
+			step.run()
+			CoreState[step.timer] = nil
 		end)
 	end, debug.traceback)
-	owner.handle = handle
-	owner.acquiring = false
-	owner.committed = schedule_ok == true and committed == true
-	if CoreState.api_entries_load_timer ~= owner then
-		if type(handle) == "table" and handle.timer ~= nil then
-			TimerScheduler.cancel(handle)
-		end
-		Logger.error(LOG, "Persisted API-entry load acquisition was superseded.")
-		return false
+	owner.busy = false
+	owner.committed = committed == true and not owner.delivered
+	if owner.committed then return "scheduled" end
+	if TimerScheduler.cancel(owner.handle) == true and CoreState[step.timer] == owner then
+		CoreState[step.timer] = nil
 	end
-	if not schedule_ok or committed ~= true or owner.delivery_attempted == true then
-		owner.committed = false
-		if type(handle) ~= "table" or handle.timer == nil
-			or TimerScheduler.cancel(handle) == true then
-			if CoreState.api_entries_load_timer == owner then
-				CoreState.api_entries_load_timer = nil
-			end
+	Logger.error(LOG, step.refused, tostring(schedule_ok and owner.handle or schedule_err))
+	return false
+end
+
+-- Restore persisted metadata after boot-critical input ownership commits. Token
+-- resolution is fully asynchronous now, but settings migration and cleanup
+-- readbacks still belong outside the require path.
+local API_ENTRIES_LOAD = {
+	timer = "api_entries_load_timer", done = "api_entries_load_started",
+	label = "Persisted API-entry load", refused = "Persisted API-entry load timer did not commit: %s.",
+	run = function()
+		local call_ok, loaded = Logger.pcall(LOG, M.load_api_entries)
+		CoreState.api_entries_load_started = call_ok == true and loaded == true
+		if not CoreState.api_entries_load_started then
+			Logger.error(LOG, "Persisted API-entry load did not complete.")
 		end
-		Logger.error(LOG, "Persisted API-entry load timer did not commit: %s.",
-			tostring(schedule_ok and handle or schedule_err))
-		return false
-	end
-	return true
+	end,
+}
+
+local function schedule_api_entries_load()
+	return arm_boot_step(API_ENTRIES_LOAD)
 end
 
 schedule_api_entries_load()
@@ -1459,6 +1375,24 @@ local function profile_warmup_runtime_current(epoch)
 	return true
 end
 
+--- Gives the timer slot up, unless a successor already holds it.
+--- @param owner table Warmup owner.
+local function release_profile_warmup(owner)
+	if CoreState.profile_warmup_timer == owner then CoreState.profile_warmup_timer = nil end
+end
+
+--- Stops a warmup's native timer; the owner of one that refuses keeps its slot.
+--- @param owner table Warmup owner.
+--- @return boolean settled
+--- @return any detail Why it is not settled.
+local function stop_profile_warmup(owner)
+	owner.authorized = false
+	local ok, settled = xpcall(function() return TimerScheduler.cancel(owner.handle) end, debug.traceback)
+	if not ok or settled ~= true then return false, settled end
+	release_profile_warmup(owner)
+	return true
+end
+
 --- Fences and joins the exact deferred profile-warmup timer. The generation is
 --- bumped before native cancellation, so false/nil/throw cleanup debt and every
 --- late delivery are already logically inert.
@@ -1470,37 +1404,19 @@ settle_deferred_profile_warmup = function(reason)
 	local owner = CoreState.profile_warmup_timer
 	if owner == nil then return true end
 	owner.authorized = false
-	owner.committed = false
-	if owner.callback_running == true then return false end
-	if owner.handle == nil then
-		if owner.installing == true then return false end
-		if CoreState.profile_warmup_timer == owner then
-			CoreState.profile_warmup_timer = nil
-		end
-		return true
-	end
-	local cancel_ok, settled_or_error = xpcall(function()
-		return TimerScheduler.cancel(owner.handle)
-	end, debug.traceback)
-	if cancel_ok ~= true or settled_or_error ~= true then
+	if owner.busy then return false end
+	local settled, detail = stop_profile_warmup(owner)
+	if not settled then
 		Logger.error(LOG,
 			"Deferred profile warmup cancellation for %s remains unsettled: %s.",
-			tostring(reason), tostring(settled_or_error))
+			tostring(reason), tostring(detail))
 		return false
 	end
 	-- Native cancellation may synchronously re-enter a profile writer through
 	-- the timer's running() probe. That nested transaction is allowed to install
-	-- a successor, but the outer transaction must neither overwrite it nor
-	-- report that its own settlement remained authoritative.
-	if CoreState.profile_warmup_generation ~= settlement_generation
-		or (CoreState.profile_warmup_timer ~= nil
-			and CoreState.profile_warmup_timer ~= owner) then
-		return false
-	end
-	if CoreState.profile_warmup_timer == owner then
-		CoreState.profile_warmup_timer = nil
-	end
-	return true
+	-- a successor, but the outer transaction must not report that its own
+	-- settlement remained authoritative.
+	return CoreState.profile_warmup_generation == settlement_generation
 end
 
 --- Reports an exact fenced owner that still needs a physical settlement retry.
@@ -1538,7 +1454,6 @@ function M.set_active_profile(id)
 		if CoreState.profile_generation == my_profile_generation
 			and CoreState.active_profile_id == id then
 			CoreState.active_profile_id = previous_profile_id
-			CoreState.profile_generation = CoreState.profile_generation + 1
 		end
 		return false
 	end
@@ -1560,149 +1475,80 @@ function M.set_active_profile(id)
 		local my_warmup_generation = CoreState.profile_warmup_generation
 		local my_pause_epoch = profile_warmup_pause_epoch()
 		local runtime_current = profile_warmup_runtime_current(my_pause_epoch)
-		local model_ok, current_model = xpcall(M.get_current_model, debug.traceback)
+		-- A change of profile, backend, model or AI switch fences the warmup
+		-- generation; only an edited API entry does not.
 		local current_remote_identity = CoreState.backend == "api"
 			and ApiRemote.get_identity_generation() or nil
-		if runtime_current ~= true or model_ok ~= true
-			or CoreState.profile_generation ~= my_profile_generation
-			or CoreState.active_profile_id ~= id
-			or CoreState.profile_warmup_generation ~= my_warmup_generation
-			or CoreState.backend_generation ~= my_backend_generation
-			or current_model ~= model
-			or current_remote_identity ~= my_remote_identity
-			or CoreState.profile_warmup_timer ~= nil then
+		if not runtime_current or CoreState.profile_warmup_generation ~= my_warmup_generation
+			or current_remote_identity ~= my_remote_identity then
 			Logger.debug(LOG,
 				"set_active_profile: stale or paused runtime refused deferred warmup for '%s'.",
 				tostring(model))
 			return rollback_profile_identity()
 		end
 
-		local owner = {
-			handle = nil,
-			authorized = true,
-			committed = false,
-			installing = true,
-			native_settled = false,
-			callback_pending = false,
-			callback_running = false,
-			callback_consumed = false,
-		}
+		-- Busy while its timer is armed and while the warmup runs: neither can be
+		-- withdrawn from inside.
+		local owner = { authorized = true, busy = true, armed = false, delivered = false, settled = false }
 		CoreState.profile_warmup_timer = owner
 
+		--- Runs the warmup once its timer is armed, delivered and natively stopped.
 		local function deliver_warmup()
-			if owner.callback_pending ~= true or owner.callback_consumed == true
-				or owner.native_settled ~= true or owner.committed ~= true then
-				return false
-			end
-			owner.callback_consumed = true
-			owner.callback_pending = false
-			owner.committed = false
-			if owner.authorized ~= true
-				or CoreState.profile_warmup_generation ~= my_warmup_generation
-				or not profile_warmup_runtime_current(my_pause_epoch) then
-				if owner.native_settled == true
-					and CoreState.profile_warmup_timer == owner then
-					CoreState.profile_warmup_timer = nil
-				end
-				return true
-			end
-			owner.callback_running = true
-			local ok, err = xpcall(function()
-				if CoreState.backend_generation ~= my_backend_generation
-					or CoreState.profile_generation ~= my_profile_generation
-					or M.get_current_model() ~= model
-					or (CoreState.backend == "api"
-						and ApiRemote.get_identity_generation() ~= my_remote_identity) then
-					Logger.debug(LOG, "set_active_profile: backend/model/profile identity changed before deferred warmup fired — discarding stale dispatch for '%s'.",
-						tostring(model))
-					return
-				end
-				if not CoreState.runtime_llm_enabled then
-					Logger.debug(LOG, "set_active_profile: runtime LLM disabled before deferred warmup — discarding dispatch for '%s'.",
-						tostring(model))
-					return
-				end
-				M.warmup_model(model, new_profile)
-			end, debug.traceback)
-			owner.callback_running = false
-			if not ok then
-				Logger.error(LOG, "Deferred profile warmup callback raised: %s", tostring(err))
-			end
-			if owner.native_settled == true
-				and CoreState.profile_warmup_timer == owner then
-				CoreState.profile_warmup_timer = nil
-			end
-			return ok == true
-		end
-
-		local function timer_callback()
-			if owner.callback_consumed == true or owner.callback_pending == true then
-				return false
-			end
-			owner.callback_pending = true
-			if owner.installing == true then return true end
-			deliver_warmup()
-			return true
-		end
-
-		local schedule_ok, handle_or_error, timer_committed = xpcall(function()
-			return TimerScheduler.after(0, timer_callback)
-		end, debug.traceback)
-		owner.installing = false
-		if schedule_ok == true and type(handle_or_error) == "table" then
-			owner.handle = handle_or_error
-			local observed_ok, observed = xpcall(function()
-				return TimerScheduler.onSettled(handle_or_error, function()
-					owner.native_settled = true
-					deliver_warmup()
-					if owner.callback_consumed == true
-						and owner.callback_running ~= true
-						and CoreState.profile_warmup_timer == owner then
-						CoreState.profile_warmup_timer = nil
+			if not (owner.armed and owner.delivered and owner.settled) then return end
+			owner.armed = false
+			if CoreState.profile_warmup_generation == my_warmup_generation
+				and profile_warmup_runtime_current(my_pause_epoch) then
+				owner.busy = true
+				local ok, err = xpcall(function()
+					if CoreState.backend_generation ~= my_backend_generation
+						or CoreState.profile_generation ~= my_profile_generation
+						or M.get_current_model() ~= model
+						or (CoreState.backend == "api"
+							and ApiRemote.get_identity_generation() ~= my_remote_identity) then
+						Logger.debug(LOG, "set_active_profile: backend/model/profile identity changed before deferred warmup fired — discarding stale dispatch for '%s'.",
+							tostring(model))
+						return
 					end
-				end)
-			end, debug.traceback)
-			if observed_ok ~= true or observed ~= true then
-				owner.authorized = false
-				owner.committed = false
-				local cancel_ok, settled = xpcall(function()
-					return TimerScheduler.cancel(handle_or_error)
+					if not CoreState.runtime_llm_enabled then
+						Logger.debug(LOG, "set_active_profile: runtime LLM disabled before deferred warmup — discarding dispatch for '%s'.",
+							tostring(model))
+						return
+					end
+					M.warmup_model(model, new_profile)
 				end, debug.traceback)
-				if cancel_ok == true and settled == true
-					and CoreState.profile_warmup_timer == owner then
-					CoreState.profile_warmup_timer = nil
-				end
-				Logger.error(LOG,
-					"Deferred profile warmup settlement observation failed: %s.",
-					tostring(observed))
-				return rollback_profile_identity()
+				if not ok then Logger.error(LOG, "Deferred profile warmup callback raised: %s", tostring(err)) end
 			end
+			release_profile_warmup(owner)
 		end
-		if schedule_ok ~= true or type(handle_or_error) ~= "table"
-			or timer_committed ~= true then
-			owner.authorized = false
-			owner.committed = false
-			if owner.handle ~= nil then
-				xpcall(function() return TimerScheduler.cancel(owner.handle) end,
-					debug.traceback)
-			elseif CoreState.profile_warmup_timer == owner then
-				CoreState.profile_warmup_timer = nil
-			end
-			Logger.error(LOG, "Deferred profile warmup timer could not be armed: %s.",
-				tostring(schedule_ok and timer_committed or handle_or_error))
-			return rollback_profile_identity()
-		end
-		if owner.authorized ~= true then
-			local cancel_ok, settled = xpcall(function()
-				return TimerScheduler.cancel(owner.handle)
-			end, debug.traceback)
-			if cancel_ok == true and settled == true
-				and CoreState.profile_warmup_timer == owner then
-				CoreState.profile_warmup_timer = nil
+
+		local committed
+		local schedule_ok, schedule_err = xpcall(function()
+			owner.handle, committed = TimerScheduler.after(0, function()
+				owner.delivered = true
+				deliver_warmup()
+			end)
+		end, debug.traceback)
+		local observed_ok, observed = xpcall(function()
+			return TimerScheduler.onSettled(owner.handle, function()
+				owner.settled = true
+				deliver_warmup()
+			end)
+		end, debug.traceback)
+		owner.busy = false
+		if committed ~= true or not observed_ok or observed ~= true or not owner.authorized then
+			local withdrawn = not owner.authorized
+			stop_profile_warmup(owner)
+			if committed ~= true then
+				-- What the scheduler answered, false included, or what it raised.
+				local refusal = committed
+				if not schedule_ok then refusal = schedule_err end
+				Logger.error(LOG, "Deferred profile warmup timer could not be armed: %s.", tostring(refusal))
+			elseif not withdrawn then
+				Logger.error(LOG, "Deferred profile warmup settlement observation failed: %s.", tostring(observed))
 			end
 			return rollback_profile_identity()
 		end
-		owner.committed = true
+		owner.armed = true
 		deliver_warmup()
 		return true
 	end
@@ -1878,15 +1724,14 @@ function M.apply_configuration(candidate)
 	if M.set_llm_model_mlx(candidate.llm_model_mlx) ~= true then return false end
 	if M.set_llm_model_ollama(candidate.llm_model_ollama) ~= true or CoreState.runtime_llm_enabled ~= false then return false end
 	if M.set_user_profiles(clone_configuration(candidate.user_profiles)) ~= true then return false end
-	if M.set_active_profile(candidate.active_profile_id) ~= true then return false end
 	CoreState.user_override_backend = candidate.user_override_backend
-	return true
+	return M.set_active_profile(candidate.active_profile_id)
 end
 
 --- Returns the currently active LLM backend identifier.
 --- @return string The backend identifier.
 function M.get_backend()
-	return CoreState.backend or "inconnu"
+	return CoreState.backend
 end
 
 --- Tracks whether the runtime prediction engine currently allows LLM activity.
@@ -1929,105 +1774,32 @@ function M.streaming_snapshot()
 	}
 end
 
+-- Marked done before its probes: a start from inside one of them has nothing to add.
+local BACKGROUND_BOOTSTRAP = {
+	timer = "background_bootstrap_timer", done = "background_bootstrap_started",
+	label = "Background LLM bootstrap", refused = "Background LLM network bootstrap scheduling was refused: %s.",
+	run = function()
+		CoreState.background_bootstrap_started = true
+		Logger.pcall(LOG, M.auto_detect_backend)
+		Logger.pcall(LOG, M.warm_up_connections)
+	end,
+}
+
 --- Schedules the background backend probes explicitly once boot state has
 --- confirmed that LLM is actually enabled for this session.
 function M.start_background_network_bootstrap()
-	if schedule_api_entries_load() ~= true then
+	if not schedule_api_entries_load() then
 		Logger.error(LOG, "Background LLM bootstrap refused — persisted API entries are not owned.")
 		return false
 	end
-	if CoreState.background_bootstrap_started then
-		Logger.debug(LOG, "start_background_network_bootstrap: already started — skipping duplicate call.")
-		return true
+	local outcome = arm_boot_step(BACKGROUND_BOOTSTRAP)
+	if not outcome then return false end
+	if outcome == "scheduled" then
+		Logger.debug(LOG, "Background LLM network bootstrap scheduled.")
+	else
+		Logger.debug(LOG, "start_background_network_bootstrap: already %s — skipping duplicate call.",
+			outcome == "pending" and "scheduled" or "started")
 	end
-
-	local prior = CoreState.background_bootstrap_timer
-	if prior then
-		if prior.acquiring == true or prior.callback_running == true then
-			Logger.error(LOG, "Background LLM bootstrap acquisition is still in flight.")
-			return false
-		end
-		if prior.committed == true then
-			Logger.debug(LOG, "start_background_network_bootstrap: already scheduled — skipping duplicate call.")
-			return true
-		end
-		-- A prior activation may have raised after making its native timer live.
-		-- Never publish a sibling until that exact cleanup capability settles.
-		local prior_handle = prior.handle
-		if type(prior_handle) == "table" and prior_handle.timer ~= nil
-			and TimerScheduler.cancel(prior_handle) ~= true then
-			Logger.error(LOG, "Background LLM bootstrap cleanup remains pending.")
-			return false
-		end
-		if CoreState.background_bootstrap_timer ~= nil
-			and CoreState.background_bootstrap_timer ~= prior then
-			Logger.error(LOG,
-				"Background LLM bootstrap cleanup was superseded during native settlement.")
-			return false
-		end
-		if CoreState.background_bootstrap_timer == prior then
-			CoreState.background_bootstrap_timer = nil
-		end
-		if CoreState.background_bootstrap_started then return true end
-	end
-
-	CoreState.background_bootstrap_generation =
-		CoreState.background_bootstrap_generation + 1
-	local generation = CoreState.background_bootstrap_generation
-	local owner = {
-		handle = nil,
-		committed = false,
-		acquiring = true,
-		callback_running = false,
-		delivery_attempted = false,
-		generation = generation,
-	}
-	CoreState.background_bootstrap_timer = owner
-	local bootstrap_timer
-	local committed
-	local schedule_ok, schedule_err = xpcall(function()
-		bootstrap_timer, committed = TimerScheduler.after(0, function()
-			owner.delivery_attempted = true
-			if owner.committed ~= true
-				or owner.acquiring == true
-				or CoreState.background_bootstrap_timer ~= owner
-				or generation ~= CoreState.background_bootstrap_generation then return end
-			owner.callback_running = true
-			if not CoreState.background_bootstrap_started then
-				CoreState.background_bootstrap_started = true
-				Logger.pcall(LOG, M.auto_detect_backend)
-				Logger.pcall(LOG, M.warm_up_connections)
-			end
-			owner.callback_running = false
-			owner.committed = false
-			if CoreState.background_bootstrap_timer == owner then
-				CoreState.background_bootstrap_timer = nil
-			end
-		end)
-	end, debug.traceback)
-	owner.handle = bootstrap_timer
-	owner.acquiring = false
-	owner.committed = schedule_ok == true and committed == true
-	if CoreState.background_bootstrap_timer ~= owner then
-		if type(bootstrap_timer) == "table" and bootstrap_timer.timer ~= nil then
-			TimerScheduler.cancel(bootstrap_timer)
-		end
-		Logger.error(LOG, "Background LLM bootstrap acquisition was superseded.")
-		return false
-	end
-	if not schedule_ok or committed ~= true or owner.delivery_attempted == true then
-		owner.committed = false
-		if type(bootstrap_timer) ~= "table" or bootstrap_timer.timer == nil
-			or TimerScheduler.cancel(bootstrap_timer) == true then
-			if CoreState.background_bootstrap_timer == owner then
-				CoreState.background_bootstrap_timer = nil
-			end
-		end
-		Logger.error(LOG, "Background LLM network bootstrap scheduling was refused: %s.",
-			tostring(schedule_ok and bootstrap_timer or schedule_err))
-		return false
-	end
-	Logger.debug(LOG, "Background LLM network bootstrap scheduled.")
 	return true
 end
 
@@ -2041,14 +1813,12 @@ local function get_model_index()
 	local Paths = require("core.fs.engine.paths")
 	local path = Paths.shared_llm_path("models.json")
 	local presets = {}
-	if path then
-		local ok, fh = pcall(io.open, path, "r")
-		if ok and fh then
-			local raw = fh:read("*a")
-			pcall(function() fh:close() end)
-			local data, decode_err = JsonCodec.decode(raw)
-			if decode_err == nil and type(data) == "table" then presets = data end
-		end
+	local ok, fh = pcall(io.open, path, "r")
+	if ok and fh then
+		local raw = fh:read("*a")
+		pcall(function() fh:close() end)
+		local data, decode_err = JsonCodec.decode(raw)
+		if decode_err == nil and type(data) == "table" then presets = data end
 	end
 	-- Flatten all models into a single index keyed by label
 	local index = {}
@@ -2056,11 +1826,10 @@ local function get_model_index()
 		for _, family in ipairs(provider.families or {}) do
 			for _, m in ipairs(family.models or {}) do
 				if type(m) == "table" and type(m.name) == "string" then
-					local ollama_url = m.urls and m.urls.ollama or ""
-					local mlx_url    = m.urls and m.urls.mlx    or ""
+					local urls = m.urls or {}
 					index[m.name] = {
-						ollama = (ollama_url ~= "" and ollama_url:match("/([^/]+)$")) or nil,
-						mlx    = (mlx_url    ~= "" and mlx_url:match("/([^/]+)$"))    or nil,
+						ollama = urls.ollama and urls.ollama:match("/([^/]+)$"),
+						mlx    = urls.mlx and urls.mlx:match("/([^/]+)$"),
 					}
 				end
 			end
@@ -2091,7 +1860,7 @@ function M.get_current_model()
 		-- that don't appear in the llm_models.json catalogue, so no
 		-- backend-specific resolution is meaningful.
 		local entry = ApiRemote.get_active_entry()
-		if entry and type(entry.model) == "string" and entry.model ~= "" then
+		if entry and type(entry.model) == "string" then
 			return entry.model
 		end
 		return ""
@@ -2169,14 +1938,7 @@ function M.set_llm_model_mlx(model_name)
 			"set_llm_model_mlx: deferred profile warmup cleanup remains owned.")
 		return false
 	end
-	CoreState.mlx_model_transition_generation =
-		CoreState.mlx_model_transition_generation + 1
-	local my_transition_generation = CoreState.mlx_model_transition_generation
 	CoreState.llm_model_mlx = model_name
-	if CoreState.mlx_model_transition_generation ~= my_transition_generation
-		or CoreState.llm_model_mlx ~= model_name then
-		return false
-	end
 	return true
 end
 
@@ -2333,7 +2095,7 @@ function M.check_modifiers(eventFlags, targetMods)
 	if #targetMods == 1 and targetMods[1] == "none" then return false end
 	
 	local target_map = { cmd = false, alt = false, shift = false, ctrl = false }
-	for _, mod in ipairs(targetMods) do if target_map[mod] ~= nil then target_map[mod] = true end end
+	for _, mod in ipairs(targetMods) do target_map[mod] = true end
 	
 	if (eventFlags.cmd or false)   ~= target_map.cmd   then return false end
 	if (eventFlags.alt or false)   ~= target_map.alt   then return false end

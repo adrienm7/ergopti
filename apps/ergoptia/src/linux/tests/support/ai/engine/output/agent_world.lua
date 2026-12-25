@@ -143,10 +143,13 @@ local function surroundings(world)
 			if world.window_fails then error("no window") end
 			return world.window
 		end,
-		ask_text = function(title, prompt)
-			world.dialogs[#world.dialogs + 1] = { title = title, prompt = prompt }
+		-- The dialog answers at once unless the case holds the answer back.
+		ask_text = function(title, prompt, on_answer)
+			world.dialogs[#world.dialogs + 1] = { title = title, prompt = prompt, answer = on_answer }
 			if world.dialog_fails then error("no dialog") end
-			return world.command
+			if world.dialog_refused then return false end
+			if not world.hold_answer then on_answer(world.command) end
+			return true
 		end,
 		now = function() return 77 end,
 		timezone = function() if world.zone_fails then error("no zone") end return world.zone end,

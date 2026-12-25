@@ -42,10 +42,7 @@ const DIGITS = /^\d+$/;
 const plain = (text) => text.replace(DIRECTION_MARKS, '').replace(NO_BREAK_SPACES, ' ');
 const formatter = (language, options) =>
 	new Intl.DateTimeFormat(language, { numberingSystem: LATIN_DIGITS, ...options });
-const partOf = (parts, type) => {
-	const found = parts.find((part) => part.type === type);
-	return found ? plain(found.value) : null;
-};
+const partOf = (parts, type) => plain(parts.find((part) => part.type === type).value);
 
 /** The month names of one width after a day number, then alone. */
 function monthNames(language, width) {
@@ -113,10 +110,7 @@ function patternOf(language, options, names) {
 
 /** The names of the two halves of the day, as the language's own clock writes them. */
 function dayHalves(language) {
-	const own = formatter(language, { timeStyle: 'short' });
-	const clock = own.resolvedOptions().hour12
-		? own
-		: formatter(language, { hour: 'numeric', hour12: true });
+	const clock = formatter(language, { hour: 'numeric', hour12: true });
 	return [NARROW, AFTERNOON].map((date) =>
 		partOf(clock.formatToParts(date), 'dayPeriod').toUpperCase()
 	);

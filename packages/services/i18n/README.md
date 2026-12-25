@@ -2,8 +2,50 @@
 
 # @ergopti/i18n
 
-Loads the user-facing strings of every locale with their fallback cascade,
-for the three drivers and the WebView pages.
+The interface strings of a keyboard app in 21 languages, ready for a tool or a port of your own.
+
+Keys, layers, shortcuts, tap-holds, settings, typing statistics: over 8,000 strings, each in every language. A string
+missing in one language comes in English, then in French, so nothing is ever blank. The names of the products are
+yours to give.
+
+It runs in Node, reads a language only when it is asked for, and has no dependency.
+
+```sh
+npm install @ergopti/i18n
+```
+
+<!-- example -->
+
+```js
+import { createTranslator, listLocales } from '@ergopti/i18n';
+
+const locales = listLocales();
+console.log(
+	locales.length,
+	locales
+		.map(({ code }) => code)
+		.slice(0, 5)
+		.join(' ')
+);
+
+for (const code of ['en', 'fr', 'de', 'ja']) {
+	const { get } = createTranslator(code, { names: { app: 'My app' } });
+	console.log(`${get('button.cancel')} | ${get('accessibility.tray_tip_paused')}`);
+}
+```
+
+It prints:
+
+```text
+21 da de en es fr
+Cancel | My app (paused)
+Annuler | My app (en pause)
+Abbrechen | My app (pausiert)
+キャンセル | My app（一時停止中）
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
@@ -32,6 +74,9 @@ helpers. The macOS and Linux drivers wrap it in `src/<os>/locale.lua` and
 `src/<os>/i18n.lua`; Windows reads the same locale files through its own
 AutoHotkey loader, `src/windows/locale.ahk` and `src/windows/i18n.ahk`. `src/web/i18n.js` fills a page's
 `data-i18n` elements from the seeded strings or the locale files.
+
+npm receives `src/node/index.js` (`listLocales`, `createTranslator`), the
+same cascade in JavaScript for a tool outside the app, with the locale files.
 
 ## Data
 

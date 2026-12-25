@@ -44,6 +44,10 @@ on:
         description: True when the change impact plan runs the stages after Unit (always outside a narrowed run)
         required: true
         type: boolean
+      complete:
+        description: True in a complete run; this lane makes the same checks in both
+        required: true
+        type: boolean
     secrets:
       WINDOWS_SIGNING_CERTIFICATE_BASE64:
         description: Code-signing PFX, base64; passed on release runs only
@@ -351,16 +355,13 @@ jobs:
           # #Include) errors to stderr and exits non-zero instead of popping a modal
           # dialog that no one can dismiss headlessly — which otherwise hangs the
           # runner until the 15 min step timeout. Must precede the script path.
-          $qualificationProfile = node -e "const q=require('./tools/ci/dev-release-qualification.cjs'); const p=q.resolveQualificationProfile(q.environmentContext()); if(p)process.stdout.write(p.id)"
-          if ($LASTEXITCODE -ne 0) { throw "Qualification policy refused." }
-          $qualificationArgument = if ($qualificationProfile) { " --qualification-profile=$qualificationProfile" } else { "" }
           $filesArgument = if ($env:UNIT_FILES) { " `"--files=$env:UNIT_FILES`"" } else { "" }
           $stdoutFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-suite.stdout.log'
           $stderrFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-suite.stderr.log'
           . "${{ github.workspace }}\tools\ci\ahk-tap-follower.ps1"
           $tapFollower = New-AhkTapFollower -Path $resultsFile
           $tapFailure = $null
-          $proc = Start-Process -FilePath $ahk -ArgumentList "/ErrorStdOut `"$runner`" --module=$env:ERGOPTI_AHK_MODULE$qualificationArgument$filesArgument" -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+          $proc = Start-Process -FilePath $ahk -ArgumentList "/ErrorStdOut `"$runner`" --module=$env:ERGOPTI_AHK_MODULE$filesArgument" -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
           # Retain the native handle while the asynchronous child is alive.
           $null = $proc.Handle
           $sw = [System.Diagnostics.Stopwatch]::StartNew()
@@ -395,12 +396,6 @@ jobs:
           $manifestExit = $LASTEXITCODE
           if ($manifestExit -ne 0) {
               Write-Error "AHK planned/executed manifest is incomplete."; exit $manifestExit
-          }
-          if ($qualificationProfile) {
-              node tools/ci/dev-release-qualification.cjs --scope windows-pac-full-url `
-                  --ahk-tap $resultsFile --execution-manifest $manifestFile `
-                  --receipt "$env:RUNNER_TEMP/windows-qualification.json"
-              if ($LASTEXITCODE -ne 0) { throw "Full qualification registry is incomplete or expired." }
           }
           if ($exit -ne 0) {
               Write-Host "::error::AHK native process failed (exit $exit)."
@@ -514,7 +509,6 @@ jobs:
             ${{ runner.temp }}/windows-ahk-execution-manifest.json
             ${{ runner.temp }}/windows-ahk-suite.stdout.log
             ${{ runner.temp }}/windows-ahk-suite.stderr.log
-            ${{ runner.temp }}/windows-qualification.json
             ${{ runner.temp }}/windows-ahk-isolated-*.json
             ${{ runner.temp }}/ergopti-ahk-menu-lifecycle-*/**
             ${{ runner.temp }}/ergopti-snapshot16-*/**
@@ -532,14 +526,8 @@ jobs:
   # the longest of them rather than their sum.
   integration-ahk:
     name: 'Integration tests'
-    needs: [test-ahk]
     if: inputs.tail
     runs-on: windows-latest
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
     strategy:
       fail-fast: false
       matrix:
@@ -788,27 +776,7 @@ jobs:
         if: matrix.lot == 'Native cohorts and contracts'
         shell: pwsh
         timeout-minutes: 25
-        run: |
-          $receipt = Join-Path $env:RUNNER_TEMP 'stable-windows-native-desktop.json'
-          node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --receipt $receipt
-          if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification selection refused.' }
-          $mode = node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --validate-scope-receipt $receipt
-          if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification receipt refused.' }
-          if ($mode -ceq 'deferred') {
-              Write-Host '[DEFERRED] windows-native-desktop: qualified=false; no desktop cohort executed.'
-          } elseif ($mode -ceq 'full') {
-              ./tools/test/run-windows-native-desktop.ps1
-          } else {
-              throw 'Invalid native desktop qualification disposition.'
-          }
-
-      - name: Retain the source-bound Windows qualification receipt
-        if: ${{ always() && matrix.lot == 'Native cohorts and contracts' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: assets-qualification-windows-native-desktop
-          path: ${{ runner.temp }}/stable-windows-native-desktop.json
-          if-no-files-found: warn
+        run: ./tools/test/run-windows-native-desktop.ps1
 
       - name: Publish native desktop AHK evidence
         if: ${{ always() && matrix.lot == 'Native cohorts and contracts' }}
@@ -816,9 +784,7 @@ jobs:
         with:
           overwrite: true
           name: windows-ahk-native-desktop
-          path: |
-            ${{ runner.temp }}/windows-ahk-native-desktop/
-            ${{ runner.temp }}/stable-windows-native-desktop.json
+          path: ${{ runner.temp }}/windows-ahk-native-desktop/
           if-no-files-found: error
 
       # The receiving scenarios of the recovery and flow audits (TODO [PHYS-W]),
@@ -884,13 +850,8 @@ jobs:
 
   e2e-ahk:
     name: 'E2E tests (Engine E2E corpus)'
-    needs: [integration-ahk]
+    if: inputs.tail
     runs-on: windows-latest
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
 
     steps:
       - uses: actions/checkout@v4
@@ -1025,19 +986,13 @@ jobs:
   # alters; nothing here disables or restores Defender.
   package-windows:
     name: 'Build (Ergoptia.exe and layout installer)'
-    needs: [e2e-ahk]
+    if: inputs.tail
     runs-on: windows-latest
     # The SignPath action hands this job's token to SignPath, which reads the
     # job details and downloads the unsigned artifact with it.
     permissions:
       contents: read
       actions: read
-
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
 
     steps:
       # A shallow clone: no step of this job reads git history.
@@ -1049,14 +1004,8 @@ jobs:
           node-version-file: '.node-version'
           cache: 'npm'
 
-      - name: Admit genuine preceding scheduler results
-        shell: bash
-        env:
-          NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/ci-stage-status.cjs admit-build windows
-
       # The build itself is the shared build-windows action, which
-      # prerelease-fast.yml runs too; this job adds only the admission above.
+      # prerelease-fast.yml runs too; this job adds nothing to it.
       # SignPath still reads this job's run and artifact: the action's steps
       # run inside it.
       - name: Build, sign and upload the app and layout installer
@@ -1081,11 +1030,6 @@ jobs:
     name: 'Install and launch (Compiled Ergoptia.exe)'
     needs: [package-windows]
     runs-on: windows-latest
-    outputs:
-      ci_predecessors: ${{ toJSON(needs) }}
-      ci_source_sha: ${{ github.sha }}
-      ci_run_id: ${{ github.run_id }}
-      ci_attempt: ${{ github.run_attempt }}
 
     steps:
       - uses: actions/checkout@v4
@@ -1601,12 +1545,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PYTHONIOENCODING: utf-8
         run: |
-          python -B tools/diagnostics/windows_update_proof.py run \
+          # The steps above started the application on this runner.
+          python -B tools/diagnostics/windows_update_proof.py run --disposable \
               "$RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" "$RUNNER_TEMP/update-proof"
 
   windows-ok:
     name: 'Verdict (All mandatory results)'
-    needs: [launch-windows]
+    needs: [test-ahk, integration-ahk, e2e-ahk, package-windows, launch-windows]
     if: always() && inputs.tail
     runs-on: ubuntu-latest
     steps:
@@ -1628,6 +1573,7 @@ jobs:
       - name: Verify mandatory jobs and launch scenarios
         env:
           NEEDS: ${{ toJSON(needs) }}
+          COMPLETE: ${{ inputs.complete }}
           RELEASE: ${{ inputs.release }}
         run: |
           set -euo pipefail

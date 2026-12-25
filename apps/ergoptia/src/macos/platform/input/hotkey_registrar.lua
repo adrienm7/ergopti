@@ -24,6 +24,11 @@
 --- 3. Refusal is a return value: an unparseable chord never reaches the OS, and a
 ---    chord Hammerspoon rejects yields nil. A hotkey the user's other software has
 ---    already claimed is an ordinary fact the menu must be able to display.
+--- 4. A hotkey waits for the Accessibility permission with the event taps: its
+---    action types, copies or moves windows, which macOS refuses before the
+---    grant, so a live hotkey would only swallow the user's key. It is bound at
+---    once (a refusal stays known) and natively off until then. One whose action
+---    needs no permission passes `{ without_accessibility = true }`.
 --- ==============================================================================
 
 local M = {}
@@ -32,6 +37,7 @@ local hs     = hs
 local Chord  = require("keyboard.engine.chord")
 local Logger = require("core.logger.engine.logger")
 local TableUtil = require("core.text.engine.table_util")
+local EventTapGate = require("keyboard.adapters.event_tap_gate")
 
 local LOG = "platform.input.hotkey_registrar"
 
@@ -91,6 +97,38 @@ end
 -- ==================================
 -- ==================================
 
+--- Turns one bound hotkey natively off until the Accessibility grant.
+--- @param entry table Exact owner, still enabled for its caller.
+local function hold_until_grant(entry)
+	entry.held = true
+	local ok, result = pcall(function() return entry.hotkey:disable() end)
+	if not ok or result == nil or result == false then
+		Logger.error(LOG, "%s could not be turned off while the Accessibility permission is missing: %s.",
+			entry.chord, tostring(result))
+	end
+end
+
+--- Turns the held hotkeys on with the grant, and off again with its removal.
+--- @param open boolean Whether the event taps run now.
+local function on_event_tap_gate(open)
+	for _, entry in pairs(_bindings) do
+		if entry.waits and entry.enabled and entry.native_deleted ~= true then
+			if not open then
+				hold_until_grant(entry)
+			elseif entry.held then
+				entry.held = nil
+				local ok, result = pcall(function() return entry.hotkey:enable() end)
+				if not ok or result == nil or result == false then
+					entry.enabled, entry.native_settled = false, false
+					Logger.error(LOG, "%s did not turn on after the Accessibility grant: %s.",
+						entry.chord, tostring(result))
+				end
+			end
+		end
+	end
+end
+EventTapGate.on_change("hotkeys", on_event_tap_gate)
+
 --- Captures an immutable restoration receipt before changing native state.
 --- @param entry table Exact conditional owner.
 --- @param owner string Diagnostic claimant, never the receipt identity.
@@ -141,7 +179,7 @@ end
 --- @param chord string Canonical chord string, e.g. "Ctrl+Shift+S".
 --- @param callback function Invoked with no arguments on each press.
 --- @return string|nil handle An opaque handle, or nil when the chord was refused.
-local function bind_native(chord, callback, native_key, conditional, admit_capslock)
+local function bind_native(chord, callback, native_key, conditional, admit_capslock, without_accessibility)
 	if type(callback) ~= "function" then
 		Logger.error(LOG, "bind(): callback must be a function, got %s.", type(callback))
 		return nil
@@ -199,9 +237,11 @@ local function bind_native(chord, callback, native_key, conditional, admit_capsl
 		native_settled = true,
 		identity = identity,
 		conditional = conditional == true,
+		waits = without_accessibility ~= true,
 	}
 	local function deliver_if_enabled(...)
 		if entry.enabled ~= true then return nil end
+		if entry.waits and not EventTapGate.is_open() then return nil end
 		local generation = entry.claim_generation or 0
 		local guard = _delivery_guard
 		local guard_ok, allowed_or_err = xpcall(guard, debug.traceback)
@@ -236,6 +276,7 @@ local function bind_native(chord, callback, native_key, conditional, admit_capsl
 	entry.hotkey = hotkey
 	_bindings[handle] = entry
 	entry.enabled = true
+	if entry.waits and not EventTapGate.is_open() then hold_until_grant(entry) end
 	if owns_transaction then _claim_transaction = false end
 	Logger.debug(LOG, "Bound %s → %s.", _bindings[handle].chord, handle)
 	return handle
@@ -399,7 +440,9 @@ M.OS_REFUSAL = "the registrar or macOS refused the registration"
 --- @param callback function Delivery callback.
 --- @param ... table|nil Driver-only options beyond the two-parameter port
 ---   contract: `{require_layout_key = true}` refuses a key the active layout
----   cannot resolve instead of binding its US-ANSI fallback.
+---   cannot resolve instead of binding its US-ANSI fallback;
+---   `{without_accessibility = true}` keeps the hotkey live while the
+---   Accessibility permission is missing.
 --- @return string|nil handle
 --- @return string|nil refusal Why no handle was returned, when known.
 function M.bind(chord, callback, ...)
@@ -409,7 +452,8 @@ function M.bind(chord, callback, ...)
 		local refusal = parsed and M.layout_key_refusal(parsed.key)
 		if refusal then return nil, refusal end
 	end
-	local handle = bind_native(chord, callback)
+	local handle = bind_native(chord, callback, nil, nil, nil,
+		type(options) == "table" and options.without_accessibility == true)
 	if handle == nil then return nil, M.OS_REFUSAL end
 	return handle
 end
@@ -543,6 +587,11 @@ set_enabled = function(handle, enabled, preserve_claim_suspension)
 
 	local generation = entry.claim_generation or 0
 	local ok, native_result = pcall(function()
+		if want and entry.waits and not EventTapGate.is_open() then
+			entry.held = true
+			return entry.hotkey
+		end
+		entry.held = nil
 		if want then return entry.hotkey:enable() end
 		return entry.hotkey:disable()
 	end)

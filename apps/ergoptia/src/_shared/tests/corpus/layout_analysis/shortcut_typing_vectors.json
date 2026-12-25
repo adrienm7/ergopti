@@ -119,10 +119,36 @@
 			],
 			"cascade_max_arrows": 1,
 			"text": "Gmail.com",
-			"typed": "Gmail.com",
-			"undos": [1, 4],
-			"saved": -2,
-			"used": {}
+			"typed": "gmail",
+			"undos": [],
+			"saved": 4,
+			"used": { "gmail": 1 }
+		},
+		{
+			"id": "a_shorter_one_a_longer_one_would_take_back",
+			"sections": [],
+			"personal": [
+				{ "trigger": "ab", "output": "short text", "auto_expand": true },
+				{ "trigger": "abc", "output": "LONG", "auto_expand": true }
+			],
+			"text": "a short text, short textc",
+			"typed": "a ab, short textc",
+			"undos": [],
+			"saved": 8,
+			"used": { "ab": 1 }
+		},
+		{
+			"id": "a_longer_one_over_a_shorter_one",
+			"sections": [],
+			"personal": [
+				{ "trigger": "ab", "output": "short text", "auto_expand": true },
+				{ "trigger": "abc", "output": "LONG WORDS", "auto_expand": true }
+			],
+			"text": "LONG WORDS",
+			"typed": "abc",
+			"undos": [],
+			"saved": 7,
+			"used": { "abc": 1 }
 		},
 		{
 			"id": "cascade_three_arrows",

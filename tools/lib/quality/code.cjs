@@ -100,7 +100,6 @@ function localCounts(facts) {
 function crossFile(facts, wordsByFile, places) {
 	const out = {};
 	const add = (file, kind, n) => {
-		if (!n) return;
 		out[file] = out[file] || {};
 		out[file][kind] = n;
 	};

@@ -32,10 +32,7 @@ const { layout } = run(search, {
 	restarts: 1
 });
 
-for (const [name, candidate] of [
-	['QWERTY', qwerty],
-	['Found', layout]
-]) {
+for (const [name, candidate] of Object.entries({ QWERTY: qwerty, Found: layout })) {
 	const { score } = analyzer.analyse(candidate, ngrams);
 	console.log(`${name}: mark ${Math.round(score.mark)}`);
 }

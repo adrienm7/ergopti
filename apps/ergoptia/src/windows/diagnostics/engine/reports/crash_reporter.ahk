@@ -132,21 +132,6 @@ CrashReport_Build(ErrorObj) {
 	; keeps the WMI query of _CrashReport_SysInfo off the crash handler's deferred
 	; timer, which shares the keyboard hook's thread (crash-report-sysinfo-dedup).
 	Sys := _CrashReport_SysInfo(Sections.Get("hardware", Map()))
-	; Each field is enriched independently and read with .Get: a degraded
-	; section must not take the next one with it.
-	try {
-		Input := Sections.Get("input", Map())
-		if Input.Has("paused")
-			Sys["pause_at_crash"] := Input["paused"] ? "paused" : "running"
-	} catch as Err {
-		try LoggerDebug("CrashReporter", "Crash report enrichment 'input' degraded: {1}.", Err.Message)
-	}
-	try {
-		Sys["errors_log_path"] := Sections.Get("paths", Map()).Get("errors_today", "")
-	} catch as Err {
-		try LoggerDebug("CrashReporter", "Crash report enrichment 'paths' degraded: {1}.", Err.Message)
-	}
-
 	; ── Uptime ────────────────────────────────────────────────────────────────
 	; -1, not 0: a genuine cold start reports 0, so an unset _HealthCheckStartMs
 	; reporting 0 too would hide the difference on the one artifact meant to
@@ -159,9 +144,8 @@ CrashReport_Build(ErrorObj) {
 	}
 
 	; ── Active window context ─────────────────────────────────────────────────
-	ActiveWindowTitle   := ""
+	; The application only: a window's title can name a document or a person
 	ActiveWindowProcess := ""
-	try ActiveWindowTitle   := WinGetTitle("A")
 	try ActiveWindowProcess := WinGetProcessName("A")
 
 	; ── Stuck modifiers ───────────────────────────────────────────────────────
@@ -176,18 +160,16 @@ CrashReport_Build(ErrorObj) {
 	WarnCount      := "0"
 	ErrCount       := "0"
 	try {
-		if (HC != "") {
-			; .Get throughout: these come from the healthcheck, which degrades a
-			; failed collector to an empty Map. A raw read threw into a catch-less
-			; try, leaving ErrCount at "0" — indistinguishable from a genuine
-			; clean session, on a report written because something crashed.
-			Developer      := Sections.Get("developer", Map())
-			Issues         := Sections.Get("issues", Map())
-			AdaptersOk     := _CrashReport_JoinArr(Developer.Get("modules_ok", []))
-			AdaptersFailed := _CrashReport_JoinArr(Developer.Get("modules_failed", []))
-			WarnCount      := String(Issues.Get("warn_count", "unknown"))
-			ErrCount       := String(Issues.Get("err_count", "unknown"))
-		}
+		; .Get throughout: these come from the healthcheck, which degrades a
+		; failed collector to an empty Map. A raw read threw into a catch-less
+		; try, leaving ErrCount at "0" — indistinguishable from a genuine
+		; clean session, on a report written because something crashed.
+		Developer      := Sections.Get("developer", Map())
+		Issues         := Sections.Get("issues", Map())
+		AdaptersOk     := _CrashReport_JoinArr(Developer.Get("modules_ok", []))
+		AdaptersFailed := _CrashReport_JoinArr(Developer.Get("modules_failed", []))
+		WarnCount      := String(Issues.Get("warn_count", "unknown"))
+		ErrCount       := String(Issues.Get("err_count", "unknown"))
 	}
 
 	; ── Module state ──────────────────────────────────────────────────────────
@@ -242,7 +224,7 @@ CrashReport_Build(ErrorObj) {
 		"commit_source",        Sys.Get("commit_source", "unknown"),
 		; ── Runtime context ──
 		"uptime_sec",           String(UptimeSec),
-		"active_title",         ActiveWindowTitle,
+		"active_title",         "",
 		"active_app",           ActiveWindowProcess,
 		"stuck_modifiers",      StuckModsStr,
 		; ── Adapter / session health ──
@@ -403,7 +385,7 @@ _CrashReport_ReservedPaths() {
 ; @param Timestamp {String} "YYYY-MM-DDTHH:MM:SSZ".
 ; @return {String} "YYYY-MM-DDTHH-MM-SSZ".
 _CrashReport_Stem(Timestamp) {
-	if !RegExMatch(Timestamp, "^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+	if !RegExMatch(Timestamp, "D)^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 		throw ValueError("A crash report timestamp is YYYY-MM-DDTHH:MM:SSZ, got '" . Timestamp . "'.")
 	return StrReplace(Timestamp, ":", "-")
 }
@@ -420,7 +402,7 @@ _CrashReport_FileName(Stem, Attempt := 1) {
 ; @param Name {String} File name without directory.
 ; @return {Map|Integer} { stem, attempt }, 0 when the name is not a report name.
 _CrashReport_ParseName(Name) {
-	if !RegExMatch(Name, "^(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z)(?:-([0-9]+))?\.json$", &Match)
+	if !RegExMatch(Name, "D)^(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z)(?:-([0-9]+))?\.json$", &Match)
 		return 0
 	if (Match[2] == "")
 		return Map("stem", Match[1], "attempt", 1)

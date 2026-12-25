@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Keystats Journal Sealing Tests
 ; DESCRIPTION:
-; "Encrypt logs on disk" sealed data.sql but wrote every typing row to today.log
+; An encrypted data.sql went with typing rows written to today.log
 ; in clear, so the typed text and per-key events stayed readable on disk until
 ; the day's rollover (audit WM-002). These cases drive the real durable handoff
 ; into a real file, scan its bytes, then read it back through the real reader.
@@ -44,14 +44,13 @@ _KJS_Handoff(Path, Entry) {
 _KJS_SealedOnDisk() {
 	Path := _KJS_Path()
 	try {
-		KL_Enc_SetMachineIdOverride("00000000-0000-0000-0000-000000000042")
-		KL_Enc_SetEnabled(true)
+		OpenVault_Attach()
 		Entry := _KJS_Entry()
 		Result := _KJS_Handoff(Path, Entry)
 		AssertTrue(Result["ok"] && Result["journaled"] = 1, "the sealed row must be journaled")
 		AssertFalse(InStr(Result["disk"], "zq-sealed-marker"), "typed text must not reach today.log in clear")
 		AssertFalse(InStr(Result["disk"], "zq-per-key"), "per-key events must not reach today.log in clear")
-		AssertContains(Result["disk"], "ergopti-enc-v1:", "the literal fields must be envelopes")
+		AssertContains(Result["disk"], KL_VAULT_MARKER . ":", "the literal fields must be envelopes")
 		AssertEqual("zq-sealed-marker", Entry["text"], "the accepted RAM entry stays in clear for SQL")
 		AssertFalse(Entry.Has("_sealed"), "sealing works on a clone")
 
@@ -64,7 +63,7 @@ _KJS_SealedOnDisk() {
 		AssertEqual(4242, Back["_event_id"])
 		AssertFalse(Back.Has("_sealed"), "the reader returns the ordinary journal form")
 	} finally {
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 		if FileExist(Path)
 			FileDelete(Path)
 	}
@@ -76,7 +75,7 @@ Test("keystats journal: encryption seals typed text and events in today.log (key
 _KJS_ClearWhenDisabled() {
 	Path := _KJS_Path()
 	try {
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 		Result := _KJS_Handoff(Path, _KJS_Entry())
 		AssertTrue(Result["ok"])
 		AssertContains(Result["disk"], "zq-sealed-marker", "without encryption the journal stays plain")
@@ -89,40 +88,69 @@ _KJS_ClearWhenDisabled() {
 Test("keystats journal: encryption off keeps the plain journal (keystats-journal-sealing)",
 	_KJS_ClearWhenDisabled)
 
-_KJS_SealFailureKeepsBatch() {
+; A row sealed before the vault closed must not hold back the ones after it, and
+; comes back once the vault opens.
+_KJS_UnreadableRowIsSetAside() {
 	Path := _KJS_Path()
+	SavedPending := Keystats._pending_entries, SavedNext := Keystats.next_event_id
 	try {
-		KL_Enc_SetMachineIdOverride("")   ; no machine id: no key can be derived
-		KL_Enc_SetEnabled(true)
-		Result := _KJS_Handoff(Path, _KJS_Entry())
-		AssertFalse(Result["ok"], "an impossible seal refuses the handoff")
-		AssertEqual(1, Result["pending"], "the refused row stays queued for retry")
-		AssertFalse(InStr(Result["disk"], "zq-sealed-marker"), "a failed seal never writes the plaintext")
+		OpenVault_Attach()
+		AssertTrue(_KJS_Handoff(Path, _KJS_Entry())["ok"])
+		Sealed := FileRead(Path, "UTF-8")
+		_KL_Vault_Lock("store-corrupt")
+		FileAppend('{"type":"typing","_event_id":4243,"text":"after"}`n', Path, "UTF-8-RAW")
+		loop 2 {
+			Read := _KL_ReadJournalEvents(Path, 0, 100)
+			AssertTrue(Read["ok"] && Read["eof"], "the journal is not held")
+			AssertEqual(1, Read["entries"].Length)
+			AssertEqual("after", Read["entries"][1]["text"])
+		}
+		AssertEqual(Sealed, FileRead(Path . KL_SET_ASIDE_SUFFIX, "UTF-8"), "its exact line is kept, once")
+		Calls := 0
+		KL_SetAside_TakeBack(Path, () => (Calls += 1, Map("ok", true)))
+		AssertEqual(0, Calls, "nothing goes back while the vault is closed")
+
+		OpenVault_Attach()
+		Keystats._pending_entries := [], Keystats.next_event_id := 9000
+		KL_SetAside_TakeBack(Path, () => Map("ok", false))
+		AssertEqual(0, Keystats._pending_entries.Length, "a refused journal leaves them in the file alone")
+		AssertEqual(Sealed, FileRead(Path . KL_SET_ASIDE_SUFFIX, "UTF-8"))
+		KL_SetAside_TakeBack(Path, () => (Calls += 1, Map("ok", true)))
+		AssertEqual(1, Calls)
+		Back := Keystats._pending_entries[1]
+		AssertEqual("zq-sealed-marker", Back["text"])
+		AssertEqual("2026-11-06 10:00:00", Back["timestamp"])
+		AssertTrue(Back["_event_id"] >= 9000, "its former identity may have been given again")
+		AssertEqual("", FileRead(Path . KL_SET_ASIDE_SUFFIX, "UTF-8"))
+		KL_SetAside_TakeBack(Path, () => (Calls += 1, Map("ok", true)))
+		AssertEqual(1, Calls, "a finished pass is not repeated")
 	} finally {
-		KL_Enc_SetEnabled(false)
-		if FileExist(Path)
-			FileDelete(Path)
+		Keystats._pending_entries := SavedPending, Keystats.next_event_id := SavedNext
+		KLSetAside.settled := ""
+		OpenVault_Detach()
+		for File in [Path, Path . KL_SET_ASIDE_SUFFIX]
+			if FileExist(File)
+				FileDelete(File)
 	}
 }
-Test("keystats journal: a failed seal keeps the row in RAM, never in clear (keystats-journal-sealing)",
-	_KJS_SealFailureKeepsBatch)
+Test("keystats journal: a sealed row a closed vault cannot open is set aside and given back (vault-always)",
+	_KJS_UnreadableRowIsSetAside)
 
-_KJS_UnreadableSealHoldsCheckpoint() {
+_KJS_UnkeptRowHoldsCheckpoint() {
 	Path := _KJS_Path()
 	try {
-		KL_Enc_SetMachineIdOverride("00000000-0000-0000-0000-000000000042")
-		KL_Enc_SetEnabled(true)
+		OpenVault_Attach()
 		AssertTrue(_KJS_Handoff(Path, _KJS_Entry())["ok"])
-		KL_Enc_SetMachineIdOverride("")
+		_KL_Vault_Lock("store-corrupt")
+		DirCreate(Path . KL_SET_ASIDE_SUFFIX)
 		Read := _KL_ReadJournalEvents(Path, 0, 100)
-		AssertFalse(Read["ok"], "a sealed row that cannot be opened must not be acknowledged")
+		AssertFalse(Read["ok"], "a sealed row that is kept nowhere must not be acknowledged")
 		AssertEqual(0, Read["offset"], "the checkpoint stays before the unreadable row")
 	} finally {
-		KL_Enc_SetEnabled(false)
-		KL_Enc_SetMachineIdOverride("00000000-0000-0000-0000-000000000042")
-		if FileExist(Path)
-			FileDelete(Path)
+		OpenVault_Detach()
+		DirDelete(Path . KL_SET_ASIDE_SUFFIX)
+		FileDelete(Path)
 	}
 }
-Test("keystats journal: an unopenable sealed row keeps the checkpoint (keystats-journal-sealing)",
-	_KJS_UnreadableSealHoldsCheckpoint)
+Test("keystats journal: a row that cannot be set aside keeps the checkpoint (keystats-journal-sealing)",
+	_KJS_UnkeptRowHoldsCheckpoint)

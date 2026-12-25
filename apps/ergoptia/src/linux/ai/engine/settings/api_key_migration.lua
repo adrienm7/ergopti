@@ -83,7 +83,7 @@ end
 --- Ends an attempt that did not move the keys and plans the next one.
 --- @param count number Keys still in plaintext.
 --- @param reason string
---- @param locked boolean Whether the keyring was locked (no backoff).
+--- @param locked boolean Whether the keyring was locked or not made yet (no backoff).
 local function retry(count, reason, locked)
 	local delay = _delay_ms
 	if not locked then _delay_ms = math.min(_delay_ms * 2, _ports.retry_max_ms) end
@@ -170,6 +170,11 @@ local function attempt(generation)
 		if not current(generation) then return end
 		if lock == "locked" then
 			retry(#keys, "the keyring is locked", true)
+			return
+		end
+		if lock == "none" then
+			-- A store would open the « new keyring » window behind the user's back
+			retry(#keys, tostring(reason), true)
 			return
 		end
 		if lock == "unknown" then

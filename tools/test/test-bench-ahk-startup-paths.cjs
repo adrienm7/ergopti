@@ -414,6 +414,27 @@ assert.deepEqual(Trace.describeLosses(WITH_A_LOSS, '100 7 hooks go\n900 7 hooks 
 		'241 ms  typist c 113'
 	].join('\n')
 ]);
+// Two drivers trace at once during a reload: a file they share refuses one, which ended its start.
+assert.match(
+	Trace.traceFunctions(),
+	/FileAppend\([^{}]*EnvGet\("ERGOPTI_RELOAD_BENCH_LEDGER"\) \. "\.keys" \. ProcessExist\(\)\)/,
+	'each driver traces in a file of its own'
+);
+const traces = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-reload-traces-'));
+try {
+	const ledger = path.join(traces, 'ledger');
+	assert.equal(Trace.readTrace(ledger), '', 'a run without a trace has none');
+	fs.writeFileSync(ledger, 'rr');
+	fs.writeFileSync(`${ledger}.keys12`, '300 12 key taken\n');
+	fs.writeFileSync(`${ledger}.keys7`, '100 7 hooks go\n');
+	assert.deepEqual(
+		Trace.readTrace(ledger).trim().split('\n').sort(),
+		['100 7 hooks go', '300 12 key taken'],
+		'the trace of every driver is read'
+	);
+} finally {
+	fs.rmSync(traces, { recursive: true, force: true });
+}
 const ASKED = '2026-12-23 10:00:00:000 [INFO] [Lifecycle] Reload requested by _ReloadBenchTick.';
 const FOREIGN = '2026-12-23 10:00:09:000 [INFO] [Lifecycle] Reload requested by LayoutPoll.';
 const BEFORE_FOREIGN = '2026-12-23 10:00:08:500 [INFO] [Layout] the layout changed';

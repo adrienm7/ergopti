@@ -373,7 +373,7 @@ function workflowTagFamilies() {
 	);
 	// The dev template lives in the numbering rule ci.yml's dev branch sources;
 	// the branch then sets the prerelease flag.
-	const devTemplate = /tag="v\$\{maj\}\.\$\{min\}\.\$\(\(pat \+ 1\)\)-dev\.\$\{next_n\}"/.test(
+	const devTemplate = /tag="v\$\{series_core\}-dev\.\$\{next_n\}"/.test(
 		fs.readFileSync(DEV_SERIES_PATH, 'utf8')
 	);
 	const devBranch = /\n\s*dev_release_series\n[^]*?\n\s*prerelease="(true|false)"/.exec(text);
@@ -389,7 +389,7 @@ function workflowTagFamilies() {
 		families.push({
 			name: 'dev branch',
 			// v0.0.0-dev.N is the series before 2026-11-08, which installed builds still run.
-			samples: ['v0.0.1-dev.1', 'v1.0.10-dev.170', 'v0.0.0-dev.169'],
+			samples: ['v0.0.1-dev.1', 'v1.0.10-dev.170', 'v2.0.0-dev.1', 'v0.0.0-dev.169'],
 			prerelease: dev[1] === 'true'
 		});
 	return families;

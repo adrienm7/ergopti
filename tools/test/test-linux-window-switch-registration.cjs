@@ -410,7 +410,7 @@ async function main() {
 		assert(!lines.some((line) => line.includes('[OK]')));
 	}
 	const invocations = [];
-	async function observe(mode) {
+	async function observe(mode, afterFirst = null) {
 		const debts = new Map();
 		const signals = new EventEmitter();
 		const kills = [];
@@ -482,6 +482,7 @@ async function main() {
 					};
 					if (['signal-refused', 'signal-false'].includes(mode)) setTimeout(finish, 65);
 					else finish();
+					if (afterFirst) signals.emit(afterFirst);
 				});
 				return child;
 			}
@@ -526,6 +527,15 @@ async function main() {
 		1,
 		'unavailable native prerequisite remains red without positive-owner debt'
 	);
+	// A signal that arrives once the family fixture has settled, before the X11 one starts.
+	for (const [kind, expected] of [
+		['SIGINT', 130],
+		['SIGTERM', 143]
+	]) {
+		const before = invocations.length;
+		assert.equal((await observe('pass', kind)).status, expected, `${kind} between two fixtures`);
+		assert.equal(invocations.length - before, 1, `${kind}: the next fixture never starts`);
+	}
 	const cancelled = await observe('cancel-before-ready');
 	assert.equal(cancelled.status, 143);
 	assert.deepEqual(
@@ -572,6 +582,7 @@ async function main() {
 		if (name === './lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };
 		// It reads real commits; this fixture's range names none.
 		if (name === '../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };
+		if (name === './lib/nearest-ahk-tests.cjs') return { nearestAhkTests: (tests) => tests };
 		// The range's changed paths, as Git's inventory reader returns them.
 		if (name === '../lib/git-paths.cjs') return { gitPaths: () => [changed] };
 		if (name === 'node:child_process')

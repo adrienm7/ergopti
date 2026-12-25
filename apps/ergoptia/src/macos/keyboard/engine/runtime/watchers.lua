@@ -619,7 +619,7 @@ function M.start_gesture_watcher(gestures_engine, lease_token)
 	local watcher
 	-- Every type is armed and the settings filter each event: a menu change
 	-- applies at the next event without restarting this lease-owned tap.
-	local create_ok, watcher_or_err = pcall(hs.eventtap.new,
+	local create_ok, watcher_or_err = pcall(require("keyboard.adapters.event_tap_gate").new,
 		{
 			ev.mouseMoved,
 			ev.scrollWheel,
@@ -1641,7 +1641,7 @@ local function bind_f17(chord, label, action)
 			return false
 		end
 		return result
-	end)
+	end, { without_accessibility = true }) -- The remap engine sends F17 before the grant too.
 	if not handle then
 		Logger.error(LOG, "%s could not be bound — the %s action is unreachable from a key.", chord, label)
 		return nil

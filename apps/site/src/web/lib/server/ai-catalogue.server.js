@@ -10,28 +10,15 @@
  */
 
 import { resolve } from 'node:path';
+import { parseParams } from '../js/paramCount.js';
 import { readJson, readLocale, repoPaths } from './driver-files.server.js';
 
 const LLM_ROOT = repoPaths.abs('ergoptia.shared', 'ai/data');
-/** What a count's unit letter is worth, in billions. */
-const BILLIONS = Object.freeze({ B: 1, M: 1e-3, K: 1e-6 });
-
 // =========================================
 // =========================================
 // ======= 1/ LLM — Model Catalog ==========
 // =========================================
 // =========================================
-
-/**
- * Parse a parameter count string like "30.53B", "350M" or "1.2B" into a
- * numeric value expressed in billions. Returns 0 for malformed inputs.
- * @param {unknown} raw
- * @returns {number}
- */
-function parseParams(raw) {
-	const [, value, unit] = /([\d.]+)\s*([BMK]?)/i.exec(raw ?? '') ?? [];
-	return value ? Number.parseFloat(value) * BILLIONS[(unit || 'B').toUpperCase()] : 0;
-}
 
 /**
  * Format a B-value back to a human-readable label.

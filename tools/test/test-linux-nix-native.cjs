@@ -14,6 +14,7 @@ const {
 	lockReceipt,
 	outputReceipt,
 	helpReceipt,
+	COMMAND,
 	HELP,
 	SUMMARY,
 	nativeExecutableHash,
@@ -253,8 +254,8 @@ const out = '/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-ergopti-plus-dev';
 check('one native store output', () =>
 	assert.equal(outputReceipt([{ drvPath: out + '.drv', outputs: { out } }]), out)
 );
+const flake = fs.readFileSync(path.join(root, 'tools/build/nix/flake.nix'), 'utf8');
 check('Nix metrics commands belong to the installed executable closure (nix-metrics-cli)', () => {
-	const flake = fs.readFileSync(path.join(root, 'tools/build/nix/flake.nix'), 'utf8');
 	const wrapper = flake.match(
 		/--prefix PATH : \$\{nixpkgs\.lib\.makeBinPath \(with pkgs; \[([\s\S]*?)\]\)\}/
 	);
@@ -274,6 +275,12 @@ check('Nix metrics commands belong to the installed executable closure (nix-metr
 			`The installed launcher must provide ${provider} to ${operation}, without borrowing host PATH.`
 		);
 	}
+});
+// On 612f71296c the package was built and refused: the runner opened the former
+// command, a link since the command took the application's name.
+check('the qualified command is the one the package wraps, not a link to it', () => {
+	assert.ok(flake.includes(`/bin/luajit $out/bin/${COMMAND} \\\n`), COMMAND);
+	assert.ok(!flake.match(new RegExp(`ln -s \\S+ "?\\$out/bin/${COMMAND}\\b`)));
 });
 for (const value of [
 	[],

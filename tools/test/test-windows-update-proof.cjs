@@ -43,5 +43,7 @@ const step = proofStep('ci-windows.yml', 'windows_update_proof.py');
 assert.match(step, /"\$RUNNER_TEMP\/package\//, 'on the application of this run');
 assert.doesNotMatch(step, /\n {8}if:/, 'whatever the run');
 
+assert.match(step, / run --disposable /, 'after the steps that started it on this runner');
+
 runDecisions('Windows update proof decisions', ['windows_update_proof_test.py']);
 console.log('test-windows-update-proof: the published applications update to the one of the run.');

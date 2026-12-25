@@ -17,9 +17,7 @@
 ; WPM widget, with not one line in the error log, and the throw landed AFTER
 ; KL_FlushBuffer so the typing buffer had already been flushed without it.
 ;
-; The legacy _HotstringDispatch path had guarded this for years
-; (repl_str := HasMethod(Replacement) ? "" : Replacement); the two newer fire
-; paths did not. Rather than repeat the guard at each of them, it belongs at
+; Rather than repeat a guard at each fire path, it belongs at
 ; _HSE_QueueFireLog — the one funnel they all share — so a future fire path
 ; inherits the fix instead of the bug.
 ; ==============================================================================

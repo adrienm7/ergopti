@@ -40,7 +40,7 @@ local function mac(root)
 end
 
 local MODULES = { "core.logger.engine.logger", "core.fs.adapters.file_system", "core.process.adapters.shell_runner",
-	"settings.engine.paths", "core.ui.engine.dialog_util", "core.ui.adapters.file_panel", "clipboard.adapters.clipboard",
+	"settings.engine.paths", "core.ui.engine.dialog_util", "core.ui.adapters.file_panel", "clipboard.adapters.clipboard", "core.ui.engine.notifications",
 	"metrics.engine.privacy.vault", "metrics.engine.privacy.text_migration", "core.i18n.engine.i18n",
 	"metrics.adapters.transfer_host", "core.fs.engine.dir", "core.fs.adapters.json_codec" }
 
@@ -109,6 +109,9 @@ local function replace_dialogs(machine)
 		choose_file = function() return machine.answers.path end,
 		choose_folder = function() return machine.answers.folder end,
 	}
+	package.loaded["core.ui.engine.notifications"] = {
+		notify = function() machine.reminders = (machine.reminders or 0) + 1 return true end,
+	}
 	package.loaded["clipboard.adapters.clipboard"] = {
 		write = function() error("a private text is written as one") end,
 		write_transient = function(text) machine.clipboard = text return true end,
@@ -130,6 +133,8 @@ local function replace_vault(machine)
 	machine.keyring.load()
 	package.loaded["metrics.engine.privacy.vault"] = {
 		keyring = function() return machine.keyring end, provision = function(on_done) on_done(true) end,
+		reload = function(on_done) on_done(machine.keyring.load()) end,
+		read_mark = function() return machine.mark end, write_mark = function(id) machine.mark = id return true end,
 	}
 	package.loaded["metrics.engine.privacy.text_migration"] = { is_ledger_sealed = function() return true end }
 end
@@ -154,7 +159,7 @@ local function as(machine, body)
 	os.getenv = function(name) return name == "HOME" and machine.root or getenv(name) end
 	package.loaded["metrics.adapters.transfer_host"] = nil
 	local Host = require("metrics.adapters.transfer_host")
-	Host.attach(function() machine.opened = true end)
+	Host.attach({ vault_opened = function() machine.opened = true end, is_enabled = function() return machine.enabled ~= false end })
 	local ok, failure = pcall(Quick.run, body, Host)
 	hs.fs.attributes, os.getenv = attributes, getenv
 	for _, name in ipairs(MODULES) do package.loaded[name] = saved[name] end
@@ -171,14 +176,20 @@ helpers.describe("statistics transfer host (vault-transfer-macos)", function()
 		local ok, failure = pcall(function()
 			local old = mac(root .. "/old")
 			as(old, function(Host)
-				helpers.assert_true(Host.vault_absent())
-				Host.daily()
+				old.enabled = false
+				Host.maintain()
+				helpers.assert_true(Host.vault_absent(), "nothing is made while statistics are off")
+				old.enabled = true
+				Host.maintain()
+				helpers.assert_true(old.opened, "statistics on, the vault is there without a question")
+				helpers.assert_eq({ #old.shown, old.reminders }, { 0, 1 }, "a notification reminds of the code, no dialog")
+				helpers.assert_eq(require("tests.lua.metrics.open_vault").notices(Host), { "code" })
 				local redrawn = 0
 				Host.set_on_changed(function() redrawn = redrawn + 1 end)
 				local commands = Host.service().commands
 				commands.show_code()
-				helpers.assert_true(old.opened)
-				helpers.assert_eq(redrawn, 1)
+				helpers.assert_true(redrawn > 0)
+				helpers.assert_eq(require("tests.lua.metrics.open_vault").notices(Host), {}, "the code is noted")
 				helpers.assert_nil(old.clipboard, "nothing is copied unasked")
 				local first = old.code
 				old.answers.copy = true
@@ -199,7 +210,7 @@ helpers.describe("statistics transfer host (vault-transfer-macos)", function()
 				helpers.assert_eq(read(root .. "/cloud/metrics/by_device/" .. DEVICE .. "/data.sql"), "sealed rows\n")
 				helpers.assert_eq(read(root .. "/cloud/hotstrings/perso.toml"), "a\n")
 				os.remove(root .. "/cloud/metrics/vault.key")
-				Host.daily()
+				Host.maintain()
 				helpers.assert_nil(read(root .. "/cloud/metrics/vault.key"), "today's copy is made")
 				old.answers.path = root .. "/file"
 				commands.transfer()

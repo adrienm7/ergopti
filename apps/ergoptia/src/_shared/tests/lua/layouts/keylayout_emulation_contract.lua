@@ -92,6 +92,9 @@ function M.register(helpers, shared)
 			mods.ctrl == true, mods.alt == true, mods.win == true, native)
 	end
 
+	require("tests.lua.layouts.shortcut_layout_contract").register(helpers, { model = model, press = press, rows = rows,
+		json = function(rel) return Json.decode(read_all(shared(rel))) end })
+
 	helpers.describe("keylayout emulation (shared contract)", function()
 		helpers.it("types every shared keystroke vector as the Windows emulation does", function()
 			local corpus = Json.decode(read_all(shared("tests/corpus/layouts/keylayout_vectors.json")))

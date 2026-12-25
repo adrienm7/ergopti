@@ -140,6 +140,17 @@ const OPENS_SUBMENU = {
 			linux: 'linux/shortcuts/ui/menu/shortcuts.lua'
 		}
 	},
+	// What is still to be done for the metrics vault: the driver's state picks the row.
+	vault_notice: {
+		menu: 'metrics_vault_notice_rows',
+		platforms: ['ahk', 'hs', 'linux'],
+		kind: 'compose',
+		native_sources: {
+			ahk: 'windows/metrics/ui/menu/vault.ahk',
+			hs: 'macos/metrics/ui/menu/metrics.lua',
+			linux: 'linux/metrics/ui/menu/metrics.lua'
+		}
+	},
 	// The empty native Input Sources provider composes its actual shared command.
 	active_layouts: {
 		menu: 'layout_active_source_empty_commands',

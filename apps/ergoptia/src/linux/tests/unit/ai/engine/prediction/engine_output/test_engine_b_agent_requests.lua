@@ -163,15 +163,12 @@ helpers.describe("engine agent: the request made from a selection or a command",
 
 	helpers.it("sends a typed command from the window the user was in", function()
 		with_engine(nil, function(world)
-			world.command = "Appelle Paul"
 			local mail = world.window
-			local original = world.dialogs
-			world.dialogs = setmetatable({}, { __newindex = function(list, index, value)
-				rawset(list, index, value)
-				world.window = { app = "Dialog", title = "Dialog" }
-			end })
-			helpers.assert_eq(#original, 0)
+			world.hold_answer = true
 			helpers.assert_eq(world.engine.agent_command(), true)
+			helpers.assert_eq(#world.system2.chats, 0, "nothing is sent before the answer")
+			world.window = { app = "Dialog", title = "Dialog" }
+			world.dialogs[1].answer("Appelle Paul")
 			helpers.assert_eq(world.dialogs[1].title, "<dialog.agent.command_title>")
 			helpers.assert_eq(world.dialogs[1].prompt, "<dialog.agent.command_prompt>")
 			local chat = world.system2.chats[1]
@@ -183,16 +180,18 @@ helpers.describe("engine agent: the request made from a selection or a command",
 		end)
 	end)
 
-	helpers.it("a cancelled, blank or failing dialog sends nothing", function()
+	helpers.it("a cancelled, blank, refused or failing dialog sends nothing", function()
 		with_engine(nil, function(world)
 			for _, command in ipairs({ false, "", " \n", 12 }) do
 				world.command = command or nil
-				helpers.assert_eq(world.engine.agent_command(), false)
+				helpers.assert_eq(world.engine.agent_command(), true, "the dialog opened")
 			end
-			world.command, world.dialog_fails = "Appelle Paul", true
+			world.command, world.dialog_refused = "Appelle Paul", true
+			helpers.assert_eq(world.engine.agent_command(), false)
+			world.dialog_refused, world.dialog_fails = false, true
 			helpers.assert_eq(world.engine.agent_command(), false)
 			helpers.assert_true(world.logged("error: Agent command dialog failed", "no dialog"))
-			helpers.assert_eq(#world.dialogs, 5)
+			helpers.assert_eq(#world.dialogs, 6, "a closed dialog lets the next one open")
 			helpers.assert_eq(#world.system2.chats, 0)
 			helpers.assert_eq(#world.notices, 0)
 		end)

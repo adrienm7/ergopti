@@ -37,8 +37,8 @@ _KMLV_ReadLedger(Path) {
 	}
 }
 
-_KMLV_RunPass(Mode) {
-	AssertTrue(KL_Mig_Start(Mode, false), "Public migration must admit the private ledger.")
+_KMLV_RunPass() {
+	AssertTrue(KL_Mig_Start(false), "Public migration must admit the private ledger.")
 	Passes := 0
 	while KL_Mig_IsActive() && Passes < 1000 {
 		KL_Mig_Slice()
@@ -47,7 +47,7 @@ _KMLV_RunPass(Mode) {
 	AssertFalse(KL_Mig_IsActive(), "The genuine pass must settle within the bounded driver.")
 	AssertEqual("", KLMigration.pendingMarker, "No posture marker debt may be hidden.")
 	AssertEqual(1, KLMigration.converted, "The actual typing row must be converted.")
-	AssertEqual(Mode == KL_MIG_MODE_ENCRYPT ? "on" : "off", KL_Mig_ReadMarker())
+	AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker())
 }
 
 _KMLV_Exercise(Mode, Path) {
@@ -72,9 +72,8 @@ _KMLV_Exercise(Mode, Path) {
 	AssertEqual("MigrationFixture", Before["app"])
 	AssertEqual(42, Before["wpm"])
 
-	KL_Enc_SetEnabled(true)
-	AssertTrue(KL_Enc_IsAvailable(), "The real CNG key must be available before migration.")
-	_KMLV_RunPass(KL_MIG_MODE_ENCRYPT)
+	OpenVault_Attach()
+	_KMLV_RunPass()
 	Encrypted := _KMLV_ReadLedger(Path)
 	AssertTrue(KL_Enc_IsEncrypted(Encrypted["text"]), "SQLite must read a genuine envelope.")
 	AssertTrue(KL_Enc_IsEncrypted(Encrypted["events_json"]))
@@ -88,31 +87,24 @@ _KMLV_Exercise(Mode, Path) {
 	AssertEqual(Before["app"], Encrypted["app"])
 	AssertEqual(Before["wpm"], Encrypted["wpm"])
 
-	KL_Enc_SetEnabled(false)
-	_KMLV_RunPass(KL_MIG_MODE_DECRYPT)
-	After := _KMLV_ReadLedger(Path)
-	AssertEqual(Expected, After["h"], "The reverse public pass must restore every original byte.")
-	AssertEqual("{}", After["events_json"])
-	AssertEqual(Before["app"], After["app"])
-	AssertEqual(Before["wpm"], After["wpm"])
 	AssertFalse(FileExist(Path . KL_MIG_STAGING_SUFFIX))
-	_TestPrint("# MIGRATION_LITERAL_COMPLETE mode=" . Mode . " restored_hex=" . After["h"])
+	_TestPrint("# MIGRATION_LITERAL_COMPLETE mode=" . Mode)
 }
 
 _KMLV_Case(Mode) {
-	global KL_ENC_Enabled, KL_ENC_KeyBuffer, KL_ENC_DerivationFailed
+	global KL_ENC_KeyBuffer, KL_ENC_DerivationFailed
 	global KL_ENC_MachineIdOverride, KL_ENC_MachineIdOverrideActive
 	global _LOGGER_TEST_SINK, _LOGGER_REPEAT_ENABLED, _LOGGER_CLOCK_FN, _LOGGER_STAMP_FN, _LOGGER_PATH_DATE
 	global _LOGGER_DEBUG_ENABLED, _LOGGER_INFO_ENABLED, _LOGGER_WARN_ENABLED, _LOGGER_ERROR_ENABLED
 	global _HealthCheckWarnCount, _HealthCheckLastError, _HealthCheckErrCount, _ED_Policy
-	MigrationNames := ["active", "mode", "sourcePath", "stagePath", "readFh", "writeFh",
+	MigrationNames := ["active", "sourcePath", "stagePath", "readFh", "writeFh",
 		"stageBytesWritten", "inSlice", "buffer", "eof", "scanned", "converted", "paused",
 		"syncPending", "pendingMarker", "pendingMarkerScanned", "pendingMarkerConverted",
 		"pendingMarkerAnnounceSuccess", "commitPending", "timer_fn", "marker_commit_fn",
 		"success_fn", "flush_fn", "size_fn"]
 	KeystatsNames := ["by_device_dir", "data_sql_path", "device_id", "_device_id_lit",
 		"next_event_id", "initialized"]
-	CipherNames := ["KL_ENC_Enabled", "KL_ENC_KeyBuffer", "KL_ENC_DerivationFailed",
+	CipherNames := ["KL_ENC_KeyBuffer", "KL_ENC_DerivationFailed",
 		"KL_ENC_MachineIdOverride", "KL_ENC_MachineIdOverrideActive"]
 	LoggerNames := ["_LOGGER_TEST_SINK", "_LOGGER_REPEAT_ENABLED", "_LOGGER_CLOCK_FN", "_LOGGER_STAMP_FN",
 		"_LOGGER_PATH_DATE", "_LOGGER_DEBUG_ENABLED", "_LOGGER_INFO_ENABLED", "_LOGGER_WARN_ENABLED",
@@ -152,7 +144,7 @@ _KMLV_Case(Mode) {
 		Keystats._device_id_lit := KL_SqlStr(Keystats.device_id)
 		Keystats.next_event_id := 1, Keystats.initialized := true
 		KL_Enc_SetMachineIdOverride("00000000-0000-0000-0000-0000000000BC")
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 		_KMLV_Exercise(Mode, Path)
 	} catch Any as Failure {
 		Primary := Failure
@@ -177,6 +169,7 @@ _KMLV_Case(Mode) {
 					Keystats.%Name% := Value
 				for Name, Value in SavedCipher
 					%Name% := Value
+				OpenVault_Detach()
 				_TLOG_RestoreLoggerState(SavedLogger)
 				for Name, Item in SavedExtras
 					%Name% := Item.Present ? Item.Value : unset

@@ -206,9 +206,8 @@ function M.decode(bytes)
 	if not frames then return nil, split_error end
 	local head, terminal, body = nil, nil, {}
 	for index, frame in ipairs(frames) do
-		if terminal then return nil, "a frame after the terminal frame" end
 		if frame.tag == M.TAG_HEAD then
-			if head or #body > 0 then return nil, "a second or late response head" end
+			if head then return nil, "a second or late response head" end
 			head = read_head(frame.payload)
 			if not head then return nil, "a malformed response head" end
 		elseif frame.tag == M.TAG_BODY then

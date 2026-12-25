@@ -188,8 +188,17 @@ _KNOWN_ELEMENTS = (
     "actions|action|when|terminators"
 )
 _KNOWN_TAG_START_RE = re.compile(r"<(/?)(?:%s)(?=[\s/>])" % _KNOWN_ELEMENTS)
+_INTEGER_RE = re.compile(r"\s*[+-]?(?:(0[xX])[0-9A-Fa-f]+|[0-9]+)\s*\Z", re.ASCII)
 _ENTITY_RE = re.compile(r"&(#x[0-9A-Fa-f]+|#[0-9]+|lt|gt|amp|quot|apos);")
 _NAMED_ENTITIES = {"lt": "<", "gt": ">", "amp": "&", "quot": '"', "apos": "'"}
+
+
+def _integer(value: str) -> int:
+    """An integer attribute, in the spellings every driver takes: signed, decimal or 0x."""
+    match = _INTEGER_RE.match(value)
+    if match is None:
+        raise KeylayoutError("%r is not an integer" % value)
+    return int(value, 16 if match.group(1) else 10)
 
 
 def decode_entities(value: str) -> str:
@@ -441,9 +450,9 @@ def parse_keylayout(text: str) -> Keylayout:
             layouts.append(attrs)
         elif tag == "modifierMap":
             current_modifier_map = attrs["id"]
-            modifier_maps[current_modifier_map] = (int(attrs.get("defaultIndex", "0")), [])
+            modifier_maps[current_modifier_map] = (_integer(attrs.get("defaultIndex", "0")), [])
         elif tag == "keyMapSelect" and current_modifier_map is not None:
-            current_select = (int(attrs["mapIndex"]), [])
+            current_select = (_integer(attrs["mapIndex"]), [])
             modifier_maps[current_modifier_map][1].append(current_select)
         elif tag == "modifier" and current_select is not None:
             current_select[1].append(_parse_modifier_keys(attrs.get("keys", "")))
@@ -451,18 +460,18 @@ def parse_keylayout(text: str) -> Keylayout:
             current_map_set = attrs["id"]
             layout.key_map_sets.setdefault(current_map_set, {})
         elif tag == "keyMap" and current_map_set is not None:
-            current_key_map = int(attrs["index"])
+            current_key_map = _integer(attrs["index"])
             layout.key_map_sets[current_map_set].setdefault(current_key_map, {})
             if "baseIndex" in attrs:
                 base_set = attrs.get("baseMapSet", current_map_set)
                 layout.key_map_bases.setdefault(current_map_set, {})[current_key_map] = (
                     base_set,
-                    int(attrs["baseIndex"]),
+                    _integer(attrs["baseIndex"]),
                 )
             if self_closing:
                 current_key_map = None
         elif tag == "key" and current_map_set is not None and current_key_map is not None:
-            code = int(attrs["code"])
+            code = _integer(attrs["code"])
             entries = layout.key_map_sets[current_map_set][current_key_map]
             if code in entries:
                 continue
@@ -881,7 +890,10 @@ class _Converter:
                             self.result.unheld_states.append(state)
                         continue
                     for prefix in list(sequences[state]):
-                        if longest is not None and len(prefix) >= longest[next_state]:
+                        # A state only an action no key uses enters has no measured
+                        # length; it gains no sequence below either.
+                        limit = None if longest is None else longest.get(next_state)
+                        if limit is not None and len(prefix) >= limit:
                             continue
                         for keysym in self._keysyms_typing_action(action_id):
                             candidate = prefix + [keysym]
@@ -897,7 +909,7 @@ class _Converter:
         text = re.sub(r'xkb_symbols\s+"[^"]+"', 'xkb_symbols "%s"' % layout_id, template)
         text = re.sub(
             r'name\[Group1\]\s*=\s*"[^"]+";',
-            lambda _match: 'name[Group1] = "%s";' % display_name,
+            lambda _match: 'name[Group1] = "%s";' % _xkb_string(display_name),
             text,
         )
         # Optional keys the template has no line for, written after its level3 include.
@@ -1076,6 +1088,11 @@ def compose_string(text: str) -> str:
     """
     escaped = text.replace("\\", "\\\\").replace('"', '\\"')
     return '"%s"' % escaped
+
+
+def _xkb_string(text: str) -> str:
+    """The body of an XKB quoted string holding ``text``."""
+    return text.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def convert(

@@ -330,7 +330,7 @@ Test("keystats: bracket markers survive the private-expansion redaction (persona
 ; =========================================================
 
 ; Section 1 proves the mechanism works when told. This proves it IS told — by
-; every path that types an expansion. Source-level because each of the three
+; every path that types an expansion. Source-level because each of the two
 ; needs a live Spec, a running InputHook and an OS that accepts SendInput.
 _STRP_EveryFirePathForwardsTheFlag() {
 	Match := _DriverFuncBody("HSE_DispatchMatch")
@@ -339,11 +339,7 @@ _STRP_EveryFirePathForwardsTheFlag() {
 
 	Raw := _DriverFuncBody("_HSE_DispatchRawCallback")
 	Assert(RegExMatch(Raw, 's)KL_MarkSynthetic\("hotstring",\s*Spec\.'),
-		"the raw-callback path must forward it too: it is a fire like any other, and a marker applied to two paths out of three is the shape this driver keeps repeating")
-
-	Legacy := _DriverFuncBody("_HotstringDispatch")
-	Assert(RegExMatch(Legacy, 'KL_MarkSynthetic\("hotstring",[ \t]*IsPrivate\)'),
-		"and the end-char dispatch path, which already carries IsPrivate to its own KL_LogHotstring call, must pass the same value here")
+		"the raw-callback path must forward it too: it is a fire like any other, and a marker applied to one path out of two is the shape this driver keeps repeating")
 }
 Test("meta keystats: every hotstring fire path forwards the privacy flag to the keystats (personal-info-typing-row-leak)",
 	_STRP_EveryFirePathForwardsTheFlag)
@@ -601,7 +597,7 @@ _STRP_PrivateFireIsNotKeyedInTheHalflifeMap() {
 
 	Body := _DriverFuncBody("KL_Roi_OnHotstring")
 	AssertTrue(Body != "", "The real ROI hotstring owner must resolve before checking privacy.")
-	Assert(RegExMatch(Body, "if !is_private && TextAllowed[\r\n\t ]+KLRoi\.trigger_last_use"),
+	Assert(RegExMatch(Body, "if !is_private[\r\n\t ]+KLRoi\.trigger_last_use"),
 		"KL_Roi_OnHotstring must skip trigger_last_use for a private mapping: its keys are triggers, a redaction is not a trigger, and KL_Roi_HalflifeTick writes those keys straight back out into a persisted row")
 	Assert(RegExMatch(Body, "session_saved_chars[ \t]*\+="),
 		"while still accumulating the savings — dropping the metric would be the wrong fix here for exactly the reason it would be at the sink")

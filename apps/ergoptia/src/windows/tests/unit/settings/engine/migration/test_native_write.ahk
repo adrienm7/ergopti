@@ -45,26 +45,13 @@ _MNW_Outcome(Locked) {
 for Locked in [true, false]
 	Test("migration: native stage write locked=" . Locked . " (migration-native-write)", _MNW_Outcome.Bind(Locked))
 
-_MNW_LedgerRows(Sql) {
-	_KLRDC_EnsureSharedDir()
-	Db := _WJFM_OpenMemory()
-	try {
-		AssertTrue(KLR_LoadSchema(Db))
-		AssertTrue(SQLite_Exec(Db, Sql))
-		return KL_JsonEncode(SQLite_Query(Db, "SELECT * FROM events_typing ORDER BY device_id,id;"))
-			. KL_JsonEncode(SQLite_Query(Db, "SELECT * FROM events_shortcut ORDER BY device_id,id;"))
-	} finally {
-		SQLite_Close(Db)
-	}
-}
-
 _MNW_AbortAndRetry() {
 	_KLMig_Reset()
 	Original := _KLMig_WriteLedger(["synthetic migration payload"])
 	Lock := _FSWL_Lock()
-	KL_Enc_SetEnabled(true)
+	OpenVault_Attach()
 	try {
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+		AssertTrue(KL_Mig_Start(false))
 		Stage := KLMigration.stagePath
 		KLMigration.writeFh.Close()
 		KLMigration.writeFh := Lock.Open(Stage, "w", "UTF-8-RAW")
@@ -77,21 +64,17 @@ _MNW_AbortAndRetry() {
 		AssertEqual(Original, FileRead(Keystats.data_sql_path, "UTF-8"))
 		Lock.Release()
 		AssertFalse(FileExist(Stage), "abort must retire only its incomplete stage")
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+		AssertTrue(KL_Mig_Start(false))
 		_KLMig_Drain()
 		AssertFalse(KLMigration.active)
-		AssertEqual("on", KL_Mig_ReadMarker())
-		KL_Enc_SetEnabled(false)
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_DECRYPT, false))
-		_KLMig_Drain()
-		; Conversion normalizes spacing around rewritten SQL literals. Compare
-		; all stored columns through SQLite, retaining whitespace inside values.
-		AssertEqual(_MNW_LedgerRows(Original), _MNW_LedgerRows(FileRead(Keystats.data_sql_path, "UTF-8")),
-			"an unlocked retry must preserve every stored value through encryption and decryption")
+		AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker())
+		AssertEqual("synthetic migration payload",
+			KL_Enc_Decrypt(_KLMig_FieldOf(FileRead(Keystats.data_sql_path, "UTF-8"), 1, "text")),
+			"an unlocked retry must preserve the stored value")
 	} finally {
 		Lock.Release()
 		KL_Mig_Cancel()
-		KL_Enc_SetEnabled(false)
+		OpenVault_Detach()
 	}
 }
 Test("migration: native refusal aborts immediately and permits retry (migration-native-write)", _MNW_AbortAndRetry)

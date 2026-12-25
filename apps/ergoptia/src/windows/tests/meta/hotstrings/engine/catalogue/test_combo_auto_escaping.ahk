@@ -86,22 +86,3 @@ _HSCAEscapingApplied() {
 }
 Test("hotstrings: every personal-info combo producer escapes its field values (F17 regression)",
 	_HSCAEscapingApplied)
-
-
-; The delegation itself. Generate() and EscapeSpecialChars are functions nested
-; in the registration routine, so no test can call them, and the escaped string
-; Generate builds is never typed: CreateHotstringCombo registers the raw value
-; through PersonalInfoRegisterLetterTag, which the test above drives. A second
-; copy of the transform here would still be one someone edits, so the source
-; stays read for this one claim.
-_HSCAEscapeIsSingleSourced() {
-	FnBody := _DriverFuncBody("EscapeSpecialChars")
-	Assert(FnBody != "",
-		"hotstrings/engine/catalogue/text_expansion.ahk must still define EscapeSpecialChars(text)")
-	Assert(InStr(FnBody, "SendEscapeLiteral(") > 0,
-		"EscapeSpecialChars must delegate to SendEscapeLiteral rather than reimplement the escaping — two copies is how the registration path and the fire-time path come to disagree about what a '{' means")
-	Assert(!InStr(FnBody, "{Asc 94}"),
-		"and it must not keep the old inline transform alongside the delegation: a second copy that is never called is a second copy someone will edit")
-}
-Test("hotstrings: the combo escaper is single-sourced in core/text/engine/utils.ahk",
-	_HSCAEscapeIsSingleSourced)

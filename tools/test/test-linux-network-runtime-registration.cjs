@@ -2,6 +2,7 @@
 
 /** Keeps portable registration separate from mandatory native execution. */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
@@ -17,7 +18,6 @@ function ownsCheck(inventory, file, command = 'node') {
 }
 
 const assert = require('node:assert/strict');
-const { assertLinuxQualifiedRun } = require('./ci-linux-qualified-run.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -149,7 +149,7 @@ function exercisePrivateFailure(mode) {
 		assert.equal(metadata.pid, child.pid);
 		assert.equal(metadata.status, child.status);
 		assert.equal(metadata.signal, child.signal);
-		assert.equal(captures[0].options.timeout, 10000);
+		assert.equal(captures[0].options.timeout, HANG_BOUND_MS);
 		assert.equal(captures[1].options.timeout, undefined);
 		assert.equal(captures[1].options.maxBuffer, 65536);
 		for (const name of ['stdout', 'stderr']) {
@@ -347,22 +347,15 @@ function validateRuntimeCI(workflow, coverage) {
 	);
 	assert.equal(Pipeline.stepField(native, 'continue-on-error'), null);
 	assert.equal(Pipeline.stepField(native, 'timeout-minutes'), '3');
-	assertLinuxQualifiedRun(Pipeline.runOf(native), [
+	assert.deepEqual(Pipeline.runOf(native), [
 		'set -euo pipefail',
 		'npm run test:linux:network-runtime | tee "$RUNNER_TEMP/linux-network-runtime.log"'
 	]);
-	// The install keeps the scoped full branch: a deferred scope installs nothing.
 	const install = Pipeline.runOf(steps[at - 1].body);
-	assert.ok(install.includes('elif [ "$mode" = full ]; then'));
 	assert.ok(
 		install.includes(
 			'sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas'
 		)
-	);
-	assert.ok(
-		install.indexOf('elif [ "$mode" = full ]; then') <
-			install.findIndex((line) => line.includes('ubuntu_apt.py')),
-		'the install runs only in the full scope'
 	);
 	const record = Pipeline.runOf(Pipeline.step(e2e[0].body, 'Record mandatory E2E evidence'));
 	assert.equal(record.filter((line) => line === COUNT_LINE).length, 1);
@@ -426,8 +419,8 @@ for (const [before, after] of [
 	['- name: ' + NATIVE_STEP, '- name: omitted native runtime'],
 	['npm run test:linux:network-runtime | tee', 'npm run test:linux-network-runtime | tee'],
 	[
-		'elif [ "$mode" = full ]; then\n          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas',
-		'elif false; then\n          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas'
+		'-y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas',
+		'-y --no-install-recommends luajit lua-luv'
 	],
 	[COUNT_LINE, 'network_runtime_assertions=4'],
 	[COUNT_LINE, COUNT_LINE + '\n          ' + COUNT_LINE],
