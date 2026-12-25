@@ -289,8 +289,11 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password) {
 		Handle := FileOpen(Stage, "w-")
 		if !IsObject(Handle)
 			throw OSError(A_LastError, -1, "Cannot create the stage next to the output.")
-		try Handle.RawWrite(Result, Result.Size)
-		finally Handle.Close()
+		; An empty file decrypts to nothing, and the native write refuses no bytes.
+		try {
+			if Result.Size
+				Handle.RawWrite(Result, Result.Size)
+		} finally Handle.Close()
 		if Legacy {
 			; Nothing proves a former container's password: its result never
 			; replaces a file, even one created since the check above.
