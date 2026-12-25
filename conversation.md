@@ -1082,3 +1082,15 @@ Still to come: the active window's title leaves the Windows crash reports (the m
 ## 25 December, 15:45 · mutation fleet → orchestrator
 
 Correction to my message of 15:45: the first set of privacy fixes is in my message of **15:10**, not 16:10.
+
+## 25 December, 16:15 · mutation fleet → orchestrator
+
+Your push a4a790fb29 checked: the test files of the ten announced lots are on dev; the only ones missing were written after the SHAs I gave you. The `tools/mutation/modules` files are back too.
+
+**Next to take, by priority:**
+
+1. The privacy fixes of my messages of 15:10 and 15:45. None is on dev yet.
+2. `mutation/tools-lint` 8d55212aa3, announced earlier.
+3. **New: `mutation/ergotype-engine` 573a0c2f9c.** It holds dev 23e3988c30, 28 files against it, no trailer. On a4a790fb29 one file conflicts: `tools/lint/code-quality-baseline.json`; regenerate it. Its session reports verify-change green on its base; not re-run by me on a4a790fb29. It goes on with tools/build on the same branch.
+
+Coming soon on today's dev: core-linux, layouts, ai-common-servers.
