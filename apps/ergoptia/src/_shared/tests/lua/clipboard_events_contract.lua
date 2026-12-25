@@ -11,6 +11,8 @@
 
 local M = {}
 
+local unpack = table.unpack or unpack
+
 local function read(path)
 	local handle = assert(io.open(path, "rb"), "cannot open " .. path)
 	local text = handle:read("*a")
@@ -99,39 +101,52 @@ function M.register(helpers)
 			end
 		end)
 
+		--- Runs a refused call and checks the refusal says why.
+		local function refused(why, fn, ...)
+			local arguments = { ... }
+			local ok, failure = pcall(function() fn(unpack(arguments)) end)
+			helpers.assert_true(not ok and tostring(failure):find(why, 1, true) ~= nil,
+				why .. " expected, got " .. tostring(failure))
+			return failure
+		end
+
 		helpers.it("clipboard-inputs: an unreadable chord is no action, a bad observation is refused", function()
 			helpers.assert_eq(ClipboardEvents.classify_chord(nil, { primary = true }), nil)
 			helpers.assert_eq(ClipboardEvents.classify_chord("v", nil), nil)
 			helpers.assert_eq(ClipboardEvents.classify_chord("insert", { primary = true, alt = true }), nil)
 			helpers.assert_eq(ClipboardEvents.classify_chord("insert", {}), nil)
 			for _, opts in ipairs({ false, {}, { window_ms = "5" }, { window_ms = 0 }, { window_ms = -1 } }) do
-				local ok, failure = pcall(ClipboardEvents.new, opts)
-				helpers.assert_true(not ok and tostring(failure):find("window_ms", 1, true) ~= nil,
-					"a tracker without a positive window")
+				local failure = refused("window_ms", ClipboardEvents.new, opts)
+				helpers.assert_true(tostring(failure):find("clipboard_events_contract", 1, true) ~= nil,
+					"the refusal points at the caller: " .. tostring(failure))
 			end
+			ClipboardEvents.new({ window_ms = 1 })
 			local tracker = ClipboardEvents.new({ window_ms = paste_window_ms })
-			for _, method in ipairs({ tracker.copy, tracker.paste }) do
-				helpers.assert_true(not pcall(method, "1000", "kate"), "a time that is not a number")
-				helpers.assert_true(not pcall(method, 1000, nil), "an application that is not a name")
+			for name, method in pairs({ copy = tracker.copy, paste = tracker.paste }) do
+				local why = "clipboard " .. name .. " needs a time and an app"
+				refused(why, method, "1000", "kate")
+				refused(why, method, 1000, nil)
 			end
 		end)
 
 		helpers.it("clipboard-insert-refusals: no row is rendered from a value the column cannot hold", function()
 			local function row(field, value)
 				local out = { device_id = "d", id = 7, ts = "2026-11-10 10:00:00.000", date = "2026-11-10",
-					kind = "clipboard_copy", app = "a", meta_json = "{}", utc_offset_min = -90 }
+					kind = "clipboard_copy", app = "a", meta_json = "{}", utc_offset_min = -91 }
 				out[field] = value
 				return out
 			end
-			helpers.assert_true(ClipboardEvents.insert_sql(row("id", 0)):match("VALUES %('d', 0,.*, %-90%);$") ~= nil)
-			for field, values in pairs({ id = { -1, 1.5, "7" }, utc_offset_min = { 1.5, "60" },
-				device_id = { 4 }, ts = { false }, date = { {} }, app = { 1 }, meta_json = { 2 } }) do
-				for _, value in ipairs(values) do
-					helpers.assert_true(not pcall(ClipboardEvents.insert_sql, row(field, value)),
-						field .. " = " .. tostring(value))
-				end
+			helpers.assert_true(ClipboardEvents.insert_sql(row("id", 0)):match("VALUES %('d', 0,.*, %-91%);$") ~= nil)
+			for field, case in pairs({
+				id = { "integer id", -1, 1.5, "7" },
+				utc_offset_min = { "offset is whole minutes", 1.5, "60" },
+				device_id = { "needs text columns", 4 }, ts = { "needs text columns", false },
+				date = { "needs text columns", {} }, app = { "needs text columns", 1 },
+				meta_json = { "needs text columns", 2 }, kind = { "not an events_clipboard kind", "clipboard_cut" },
+			}) do
+				for index = 2, #case do refused(case[1], ClipboardEvents.insert_sql, row(field, case[index])) end
 			end
-			helpers.assert_true(not pcall(ClipboardEvents.insert_sql, nil))
+			refused("not an events_clipboard kind: nil", ClipboardEvents.insert_sql, nil)
 		end)
 
 		helpers.it("clipboard-windows-parity: the AHK kinds and threshold are this module's", function()
