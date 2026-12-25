@@ -69,7 +69,7 @@ for Name, Arm in Map("after", TimerAfter, "every", TimerEvery) {
 	Clear(), FakeTimers.Reset("1"), Told(Name . " refused", Arm.Bind(1, Work))
 	; The timer may be armed all the same: it stays reachable to be cancelled again.
 	Clear(), FakeTimers.Reset("1 2"), Told(Name . " refused twice", Arm.Bind(1, Work))
-	for Value in ["x", 0, -1, 4294968, 0.0001, 1e300]
+	for Value in ["x", 0, -1, 4294968, 0.0001, 9007199254740.5, 1e300]
 		Clear(), Told(Name . " for " . Value, Arm.Bind(Value, Work))
 	Clear(), Told(Name . " longest", Arm.Bind(4294967.295, Work)), Clear(), Told(Name . " without a callback", Arm.Bind(1, "x"))
 }
@@ -77,6 +77,9 @@ Clear(), Told("after priority not a number", () => TimerAfter(1, Work, "x"))
 ; A handle refused while another one holds its number leaves that one alone.
 Clear(), Foreign := Map("Fired", false), Refused := Map("Id", 7, "Fn", Work, "Fired", false), _TIMER_ADAPTER_REGISTRY[7] := Foreign, FakeTimers.Reset("1")
 Told("refused beside another", () => _TimerAdapterCommitNative(Refused, Work, 5)), Told("another kept", () => _TIMER_ADAPTER_REGISTRY[7] == Foreign)
+; A native port of its own takes the priority only when there is one.
+Clear(), Told("two arguments", () => _TimerAdapterCommitNative(Map("Id", 7, "Fired", false), Work, 5, (Fn, Period) => FakeTimers.Trace .= " port(" . Period . ")"))
+Told("three arguments", () => _TimerAdapterCommitNative(Map("Id", 8, "Fired", false, "Priority", 1), Work, 5, (Fn, Period, Priority) => FakeTimers.Trace .= " port(" . Period . "," . Priority . ")"))
 _TIMER_ADAPTER_REGISTRY[7] := Refused, FakeTimers.Reset("1"), Told("refused itself", () => _TimerAdapterCommitNative(Refused, Work, 5))
 
 Handle := Armed(), Told("restart", () => TimerRestartAfter(Handle, 3)), Handle := Armed(4), Told("restart with a priority", () => TimerRestartAfter(Handle, 3))
@@ -94,7 +97,7 @@ Asleep(Label, Priority := 0, Raised := "") {
 	finally Suspend(false)
 	return Handle
 }
-Asleep("asleep"), Handle := Asleep("asleep with a priority", 6), FakeTimers.Reset(), Told("asleep, restarted", () => TimerRestartAfter(Handle, 3))
+Asleep("asleep"), Asleep("asleep with the first priority", 1), Handle := Asleep("asleep with a priority", 6), FakeTimers.Reset(), Told("asleep, restarted", () => TimerRestartAfter(Handle, 3))
 Handle := Asleep("asleep once"), Next := FakeTimers.Last(), First(), Told("awake, by the timer that slept", () => Handle), Next(), Told("awake", () => Handle), Next(), Told("awake once", () => Handle)
 Handle := Asleep("asleep then cancelled"), FakeTimers.Reset(), Told("cancelled asleep", () => TimerCancel(Handle)), Told("cancelled", () => Handle)
 Asleep("asleep refused", , "1"), Asleep("asleep refused twice", , "1 2"), Asleep("asleep refused with a priority", 6, "1")
@@ -117,7 +120,7 @@ for Value in [250, -250, 0, 0.4, "x", 4294967296]
 	Clear(), Told("one shot " . Value, () => TimerArmOneShotMs(Work, Value))
 FakeTimers.Reset("1"), Told("one shot refused", () => TimerArmOneShotMs(Work, 5)), Clear(), Told("one shot of nothing", () => TimerArmOneShotMs(0, 5))
 Told("next moment", () => TimerArmNextTick(Work)), Clear(), Told("next moment cancelled", () => TimerCancelNextTick(Work)), Told("next moment of nothing", () => TimerArmNextTick(0)), Told("next moment of nothing cancelled", () => TimerCancelNextTick(0))
-for Value in [5, -5, 0, 1.5, "x", 4294967296]
+for Value in [5, -5, 0, 4294967295, 1.5, "x", 4294967296]
 	Clear(), Told("callback every " . Value, () => TimerSetCallback(Work, Value))
 Clear(), Told("callback of nothing", () => TimerSetCallback(0, 5))
 for Name, Owner in Map("models", _LocalServerModelsTimerNativeAdapter, "servers", _LocalServersTimerNativeAdapter)
