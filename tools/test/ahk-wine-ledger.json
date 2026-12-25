@@ -576,10 +576,6 @@
 			"test_native_sender_identity.ahk": {
 				"Metrics native sender: the current COM core reaches the real refresh host (metrics-native-sender-identity)": "webview2",
 				"Metrics native sender: another COM core at the same URL is refused before the current core succeeds (metrics-native-other-core)": "webview2"
-			},
-			"test_range_date_types.ahk": {
-				"metrics range: calendar case 4 (metrics-range-calendar)": "win32-details",
-				"metrics range: calendar case 5 (metrics-range-calendar)": "win32-details"
 			}
 		},
 		"unit/metrics/engine/privacy": {
