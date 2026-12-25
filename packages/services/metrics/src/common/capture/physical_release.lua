@@ -6,7 +6,7 @@ local M = {}
 
 --- Largest millisecond delta representable by the signed-64 nanosecond converter.
 --- The derived bound is exactly representable even on a double-only Lua runtime.
-M.MAX_HOLD_MS = math.floor((2 ^ 63 - 1) / 1000000)
+M.MAX_HOLD_MS = math.floor(2 ^ 63 / 1000000)
 
 --- Requires a finite nonnegative integer duration in milliseconds.
 ---@param hold_ms number Original HID-derived duration.

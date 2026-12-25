@@ -40,6 +40,13 @@ local function identity_cases(helpers, Observation)
 			helpers.assert_true(Observation.primary(7, 4, 1), "an odd keycode is a whole keycode")
 		end)
 
+		helpers.it("(physical-position-observation) takes another usage of the vendor pages for no fn key", function()
+			for _, held in ipairs({ { page = 0xFF, usage = 4 }, { page = 0xFF01, usage = 4 }, { page = 7, usage = 3 } }) do
+				held.device, held.cookie, held.keyboard_type = "kbd", 9, 40
+				helpers.assert_eq(Observation.facts(press({ held })), { native_code = 0, mods = {} }, held.page .. ":" .. held.usage)
+			end
+		end)
+
 		helpers.it("(physical-position-observation) refuses a press without a readable identity", function()
 			local unnamed = press(); unnamed.device, unnamed.held[1].device = 3, 3
 			helpers.assert_nil(Observation.facts(unnamed), "a device that is not an identifier")
