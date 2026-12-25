@@ -438,6 +438,41 @@
 			"version": 1
 		},
 		{
+			"id": "keyboard-actions",
+			"files": ["{keyboard.package}/catalog/platforms/macos/actions.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-capsword",
+			"files": ["{keyboard.package}/catalog/platforms/macos/capsword.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-combos",
+			"files": ["{keyboard.package}/catalog/platforms/macos/combos.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-legacy-layer-keys",
+			"files": ["{keyboard.package}/catalog/platforms/macos/legacy_layer_keys.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-mod-combos",
+			"files": ["{keyboard.package}/catalog/platforms/macos/mod_combos.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-tap-hold-keys",
+			"files": ["{keyboard.package}/catalog/platforms/macos/tap_hold_keys.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-wrap-symbols",
+			"files": ["{keyboard.package}/catalog/common/wrap_symbols/wrap_symbols.json"],
+			"version": 1
+		},
+		{
 			"id": "layout-extension-manifest",
 			"files": ["{layouts}/catalog/common/*/manifest.toml"],
 			"version": 1,

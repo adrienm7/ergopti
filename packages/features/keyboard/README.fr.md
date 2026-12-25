@@ -2,14 +2,14 @@
 
 # @ergopti/keyboard
 
-<!-- translates: 0 -->
+<!-- translates: 53f308d2f1e9 -->
 
 Ce que le clavier fait en plus de taper : CapsWord, la couche de navigation, les combinaisons de touches et les
 touches tapées deux fois. Le paquet contient aussi la réaffectation des touches que chaque système demande pour cela.
 
 ## Rôle
 
-<!-- translates: 0 -->
+<!-- translates: 3c6162834fb4 -->
 
 - **CapsWord** tape un mot en majuscules, puis s’arrête tout seul.
 - **Les couches** : tant qu’une touche est maintenue, les autres deviennent des flèches, Début, Fin ou un raccourci.
@@ -30,7 +30,7 @@ font ici, jamais dans un montage, que `npm run gen` et le hook pre-commit rééc
 
 ## API publique
 
-<!-- translates: 0 -->
+<!-- translates: c766f534bb0e -->
 
 Le point d’entrée public est `src/common/engine/caps_word_auto_off.lua`, la règle qui arrête CapsWord. Le reste de
 `src/common/engine/` contient les autres règles que partagent macOS et Linux. La partie propre à chaque pilote est
@@ -39,14 +39,14 @@ dossier partagé des pilotes.
 
 ## Données
 
-<!-- translates: 0 -->
+<!-- translates: 906ad6cbb102 -->
 
 `catalog/common/wrap_symbols/` liste les symboles tapés autour d’une sélection. `catalog/platforms/macos/` contient
 les touches et les règles que lit le générateur Karabiner.
 
 ## Tests
 
-<!-- translates: 0 -->
+<!-- translates: 14933eb93cf6 -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -61,7 +61,7 @@ dans son dossier `tests/` et s’exécutent sur son propre système.
 
 ## Comment ajouter…
 
-<!-- translates: 0 -->
+<!-- translates: 347049e11dad -->
 
 - Une touche qui arrête CapsWord : modifier `src/common/engine/caps_word_auto_off.lua`, avec un cas dans
   `tests/common/unit/caps_word/auto_off_vectors.json`, que les trois pilotes rejouent.

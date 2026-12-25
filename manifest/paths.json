@@ -84,7 +84,8 @@
 		"clipboard.package": "{packages}/services/clipboard",
 		"workflows": "{packages}/features/workflows",
 		"actions": "{packages}/features/actions",
-		"gestures": "{packages}/features/gestures"
+		"gestures": "{packages}/features/gestures",
+		"keyboard.package": "{packages}/features/keyboard"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -1043,6 +1044,98 @@
 		{
 			"to": "{ergoptia.shared}/tests/corpus/gestures",
 			"from": ["{gestures}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.shared}/keyboard/data",
+			"from": ["{keyboard.package}/catalog/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/keyboard/engine",
+			"from": ["{keyboard.package}/src/common/engine", "{keyboard.package}/src/windows/shared"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keyboard",
+			"from": ["{keyboard.package}/tests/common/unit/keyboard"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/caps_word",
+			"from": ["{keyboard.package}/tests/common/unit/caps_word"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keyboard_map",
+			"from": ["{keyboard.package}/tests/common/unit/keyboard_map"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/keymap_layers",
+			"from": ["{keyboard.package}/tests/common/unit/keymap_layers"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/desktop_navigation",
+			"from": ["{keyboard.package}/tests/common/unit/desktop_navigation"]
+		},
+		{
+			"to": "{ergoptia.windows}/keyboard/adapters",
+			"from": ["{keyboard.package}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/keyboard/engine",
+			"from": ["{keyboard.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/keyboard/adapters",
+			"from": ["{keyboard.package}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/keyboard/engine",
+			"from": ["{keyboard.package}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/keyboard/data",
+			"from": ["{keyboard.package}/catalog/platforms/macos"]
+		},
+		{
+			"to": "{ergoptia.linux}/keyboard/engine",
+			"from": ["{keyboard.package}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/capsword.ahk",
+			"from": ["{keyboard.package}/src/windows/shortcuts/capsword.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/capsword_auto_off.ahk",
+			"from": ["{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/engine/capsword_touch.ahk",
+			"from": ["{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/caps_word_auto_off.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/caps_word_contacts.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/caps_word_contacts.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/key_combinations.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/key_combinations.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/layout_switch.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/layout_switch.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/wrap_on_type.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/engine/wrap_symbol_settings.lua",
+			"from": ["{keyboard.package}/src/linux/shortcuts/wrap_symbol_settings.lua"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/native",
+			"from": ["{keyboard.package}/src/macos/native"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],

@@ -37,6 +37,7 @@ body:
         - hotstrings-catalog
         - hotstrings-web
         - i18n
+        - keyboard
         - keyboard-web
         - keyviz
         - lab

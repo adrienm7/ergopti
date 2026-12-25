@@ -65,6 +65,8 @@ const EXTRA_MODULE_DIRS = Object.freeze([repoPaths.expand('{ergoptia}')]);
  * covers the comparison.
  */
 const INTERNAL_MODULES = Object.freeze({
+	keyboard:
+		"The application's own keyboard functions; {ergoptia} compares them with the remappers.",
 	actions:
 		'The actions a shortcut or a gesture runs; {ergoptia} compares them with the other apps.',
 	corpus: 'Internal text corpora the analyzer and optimizer read; the analysis modules compare.',

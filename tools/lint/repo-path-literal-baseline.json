@@ -117,9 +117,6 @@
 		"apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/_shared/keyboard/engine/layers/script_chords.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/_shared/layouts/data/defaults.json": {
 			"slash": 6
 		},
@@ -249,9 +246,6 @@
 		"apps/ergoptia/src/_shared/tests/conformance/manifest.json": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/caps_word/auto_off_vectors.json": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/_shared/tests/corpus/config_migration_registries/cases.toml": {
 			"slash": 1
 		},
@@ -284,9 +278,6 @@
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/keylayout/xkb_conversion_vectors.json": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/keymap_layers/vectors.json": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/keystats/query_fixture.sql": {
 			"slash": 1
@@ -980,12 +971,6 @@
 		"apps/ergoptia/src/macos/init.lua": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/ke_paths.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/manifest.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/launcher/Package.swift": {
 			"slash": 2
 		},
@@ -1393,21 +1378,6 @@
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"slash": 3
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/constants.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/loader.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/nav_layer_save.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/tap_keys.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/wrap_symbols_config.ahk": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/catalogue.ahk": {
 			"slash": 1
@@ -2114,6 +2084,36 @@
 		},
 		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
 			"slash": 2
+		},
+		"packages/features/keyboard/src/common/engine/layers/script_chords.lua": {
+			"slash": 1
+		},
+		"packages/features/keyboard/src/macos/adapters/karabiner/ke_paths.lua": {
+			"slash": 1
+		},
+		"packages/features/keyboard/src/macos/adapters/runtime/manifest.lua": {
+			"slash": 1
+		},
+		"packages/features/keyboard/src/windows/engine/keys/constants.ahk": {
+			"slash": 1
+		},
+		"packages/features/keyboard/src/windows/engine/layers/loader.ahk": {
+			"slash": 1
+		},
+		"packages/features/keyboard/src/windows/engine/layers/nav_layer_save.ahk": {
+			"slash": 1
+		},
+		"packages/features/keyboard/src/windows/engine/tap_keys.ahk": {
+			"slash": 1
+		},
+		"packages/features/keyboard/src/windows/engine/wrap_symbols_config.ahk": {
+			"slash": 1
+		},
+		"packages/features/keyboard/tests/common/unit/caps_word/auto_off_vectors.json": {
+			"slash": 1
+		},
+		"packages/features/keyboard/tests/common/unit/keymap_layers/vectors.json": {
+			"slash": 1
 		},
 		"packages/features/workflows/tests/common/unit/validation_vectors.json": {
 			"slash": 1

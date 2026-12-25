@@ -96,6 +96,7 @@ IDS = {
     "workflows": "packages/features/workflows",
     "actions": "packages/features/actions",
     "gestures": "packages/features/gestures",
+    "keyboard.package": "packages/features/keyboard",
 }
 
 PRODUCTS = {

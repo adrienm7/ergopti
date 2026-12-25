@@ -6293,6 +6293,565 @@
 			}
 		},
 		{
+			"name": "keyboard",
+			"package_name": "@ergopti/keyboard",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/keyboard",
+			"description": "What the keyboard does beyond typing: CapsWord, the navigation layer, key combinations, keys tapped twice, and the remapping each system needs for them.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "The browser version is a package of its own, keyboard-web."
+				}
+			},
+			"entry": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua",
+			"test": "npm run test:caps-word-auto-off-single-source && npm run test:nav-layer-keys && npm run test:keyboard-map-model",
+			"where": [
+				{
+					"task": "Change what ends CapsWord",
+					"path": "src/common/engine/caps_word_auto_off.lua"
+				},
+				{
+					"task": "Change the pairs of symbols typed around a selection",
+					"path": "catalog/common/wrap_symbols/wrap_symbols.json"
+				},
+				{
+					"task": "Change a key on Windows",
+					"path": "src/windows/engine/keys"
+				},
+				{
+					"task": "Change the rules given to Karabiner on macOS",
+					"path": "src/macos/engine/runtime/generator.lua"
+				},
+				{
+					"task": "Change the navigation layer on Linux",
+					"path": "src/linux/engine/layers/nav_layer.lua"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/keyboard",
+				"summary": "What the keyboard does beyond typing: CapsWord, the navigation layer, key\ncombinations, keys tapped twice, and the remapping each system needs for them.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "- **CapsWord** types one word in capitals, then ends by itself.\n- **Layers**: while a key is held, the others become arrows, Home, End or a\n  shortcut.\n- **Key combinations**: two keys pressed together, or one tapped twice, do\n  something else.\n- **Symbols around a selection**: typing a bracket wraps the selected text.\n- **The keyboard map** says what each key does, for the window that draws it.\n\nEach system reaches the keys its own way. Windows uses AutoHotkey hotkeys, Linux\nits own engine over evdev, and macOS a private Karabiner runtime: this package\ninstalls it, gives it its rules and removes it. The windows and menus stay in the\napplication, under `keyboard/ui/`. The tap-hold keys have their own module.\n\nThe drivers still load these files from the app tree, under `keyboard/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/common/engine/caps_word_auto_off.lua`, the rule that ends\nCapsWord. The rest of `src/common/engine/` holds the other rules macOS and Linux\nshare. `src/<os>/engine/` and `src/<os>/adapters/` hold each driver's side.\n`src/windows/shared/` holds one AutoHotkey file the drivers' shared folder serves."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/wrap_symbols/` lists the symbols typed around a selection.\n`catalog/platforms/macos/` holds the keys and rules the Karabiner generator reads."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:caps-word-auto-off-single-source\nnpm run test:nav-layer-keys\nnpm run test:keyboard-map-model\n```\n\n`tests/common/unit/` holds the cases the drivers replay. Each driver's own tests\nstill live in its `tests/` folder and run on its own system."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- A key that ends CapsWord: change `src/common/engine/caps_word_auto_off.lua`,\n  with a case in `tests/common/unit/caps_word/auto_off_vectors.json`; the three\n  drivers replay it.\n- A pair of symbols: add it to\n  `catalog/common/wrap_symbols/wrap_symbols.json`."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:caps-word-auto-off-single-source\nnpm run test:nav-layer-keys\nnpm run test:keyboard-map-model"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Ce que le clavier fait en plus de taper : CapsWord, la couche de navigation, les combinaisons de touches et les touches tapées deux fois. Le paquet contient aussi la réaffectation des touches que chaque système demande pour cela.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "- **CapsWord** tape un mot en majuscules, puis s’arrête tout seul.\n- **Les couches** : tant qu’une touche est maintenue, les autres deviennent des flèches, Début, Fin ou un raccourci.\n- **Les combinaisons** : deux touches pressées ensemble, ou une touche tapée deux fois, font autre chose.\n- **Les symboles autour d’une sélection** : taper une parenthèse entoure le texte sélectionné.\n- **La carte du clavier** dit ce que fait chaque touche, pour la fenêtre qui la dessine.\n\nChaque système atteint les touches à sa façon. Windows passe par les raccourcis d’AutoHotkey, et Linux par son\npropre moteur au-dessus d’evdev. Sur macOS, un moteur Karabiner privé fait ce travail : ce paquet l’installe, lui\ndonne ses règles et le retire. Les fenêtres et les menus restent dans l’application, sous `keyboard/ui/`. Les touches\nà double fonction ont leur propre module.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `keyboard/` de la\npartie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Le point d’entrée public est `src/common/engine/caps_word_auto_off.lua`, la règle qui arrête CapsWord. Le reste de\n`src/common/engine/` contient les autres règles que partagent macOS et Linux. La partie propre à chaque pilote est\ndans `src/<os>/engine/` et `src/<os>/adapters/`. `src/windows/shared/` contient un fichier AutoHotkey servi par le\ndossier partagé des pilotes."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/wrap_symbols/` liste les symboles tapés autour d’une sélection. `catalog/platforms/macos/` contient\nles touches et les règles que lit le générateur Karabiner."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:caps-word-auto-off-single-source\nnpm run test:nav-layer-keys\nnpm run test:keyboard-map-model\n```\n\n`tests/common/unit/` contient les cas que les pilotes rejouent. Les tests propres à chaque pilote se trouvent encore\ndans son dossier `tests/` et s’exécutent sur son propre système."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Une touche qui arrête CapsWord : modifier `src/common/engine/caps_word_auto_off.lua`, avec un cas dans\n  `tests/common/unit/caps_word/auto_off_vectors.json`, que les trois pilotes rejouent.\n- Une paire de symboles : l’ajouter à `catalog/common/wrap_symbols/wrap_symbols.json`."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Moved out of the application: CapsWord, the layers, the key combinations and each driver's key remapping."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "is_deletion_key",
+						"kind": "function",
+						"signature": "is_deletion_key(key)",
+						"description": "Whether `key` deletes text, whatever modifiers extend what it deletes.",
+						"params": [
+							{
+								"name": "key",
+								"type": "any",
+								"optional": false,
+								"description": "Neutral key name."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "is_terminator_key",
+						"kind": "function",
+						"signature": "is_terminator_key(key)",
+						"description": "Whether `key` names a built-in delimiter of the hotstring catalogue.",
+						"params": [
+							{
+								"name": "key",
+								"type": "any",
+								"optional": false,
+								"description": "Candidate delimiter key."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "validate_idle_timeout",
+						"kind": "function",
+						"signature": "validate_idle_timeout(value)",
+						"description": "Validates the stored inactivity delay.\nIts type and range are the shared value schema declaration (0 to 3600 s,\n0 = never). A positive delay that rounds to 0 ms would expire at once here\nand mean \"never\" on the AHK port, so it is refused instead of quantized.",
+						"params": [
+							{
+								"name": "value",
+								"type": "any",
+								"optional": false,
+								"description": "Candidate number of seconds (0 = never)."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "validate_terminators",
+						"kind": "function",
+						"signature": "validate_terminators(value)",
+						"description": "Validates the stored delimiter list.",
+						"params": [
+							{
+								"name": "value",
+								"type": "any",
+								"optional": false,
+								"description": "Candidate array of delimiter keys."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "compile",
+						"kind": "function",
+						"signature": "compile(values, pointer_kinds)",
+						"description": "Compiles validated settings into an immutable-by-convention policy.",
+						"params": [
+							{
+								"name": "values",
+								"type": "table",
+								"optional": false,
+								"description": "{ idle_timeout_seconds, terminators, pointer, key_kinds }."
+							},
+							{
+								"name": "pointer_kinds",
+								"type": "table",
+								"optional": false,
+								"description": "Dense array of the declared pointer kind ids."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_text",
+						"kind": "function",
+						"signature": "ends_on_text(policy, text)",
+						"description": "Whether one typed payload ends CapsWord: any of its characters belongs to\na checked delimiter. A composed or multi-codepoint payload (a French\nspaced punctuation carrier, an IME commit) is read character by character.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "text",
+								"type": "any",
+								"optional": false,
+								"description": "Characters of one typed event."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_key",
+						"kind": "function",
+						"signature": "ends_on_key(policy, key)",
+						"description": "Whether a native key the driver binds itself ends CapsWord, by the\ndelimiter key it types.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Built-in delimiter key."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_chord",
+						"kind": "function",
+						"signature": "ends_on_chord(policy, mods)",
+						"description": "Whether a character key ends CapsWord by the modifiers held with it.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "mods",
+								"type": "table",
+								"optional": false,
+								"description": "Set of neutral modifier names (SHORTCUT_MODIFIERS spelling)."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_keystroke",
+						"kind": "function",
+						"signature": "ends_on_keystroke(policy, key, mods)",
+						"description": "Whether a key that types no letter ends CapsWord, by the key that comes out\n(of a tap-hold, a layer or a remap too). A deletion stays one under any\nmodifier; another key under Ctrl, Alt or Cmd is a shortcut; a bare delimiter\nkey follows its own box. A key that types a character is judged by\nends_on_text, and by ends_on_chord under held modifiers.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Neutral key name."
+							},
+							{
+								"name": "mods",
+								"type": "table",
+								"optional": false,
+								"description": "Set of neutral modifier names held with it."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_action",
+						"kind": "function",
+						"signature": "ends_on_action(policy, action)",
+						"description": "Whether the catalogue action a tap-hold's tap runs ends CapsWord. An action\nthat only presses a key follows that key's box, any other the tap-hold one.\nA tap whose output is a key the caller knows (its own key, a send_key\nparameter) is judged by ends_on_keystroke instead.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "action",
+								"type": "string",
+								"optional": false,
+								"description": "Catalogue action id."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_command",
+						"kind": "function",
+						"signature": "ends_on_command(policy)",
+						"description": "Whether a tap-hold's command ends CapsWord, for a driver that sees the\ncommand arrive without its action id.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "new_contact_watch",
+						"kind": "function",
+						"signature": "new_contact_watch(armed_ms, resting_ms)",
+						"description": "Watches the contacts of touch devices for one that is new. A driver whose\ndevice repeats its frames while a finger rests cannot tell a landing from a\nfinger already there when CapsWord starts: the contacts seen within\nresting_ms of the activation are that finger. It ends nothing until it lifts\nand lands again; moving it is pointer motion. A contact the device itself\nnames a palm is no touch.",
+						"params": [
+							{
+								"name": "armed_ms",
+								"type": "number",
+								"optional": false,
+								"description": "Clock of the activation."
+							},
+							{
+								"name": "resting_ms",
+								"type": "number",
+								"optional": false,
+								"description": "How long after it a contact counts as already there."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "watch `observe(source, contacts, now_ms)`."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "ends_on_pointer",
+						"kind": "function",
+						"signature": "ends_on_pointer(policy, kind)",
+						"description": "Whether a pointer event of a declared kind ends CapsWord.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "kind",
+								"type": "string",
+								"optional": false,
+								"description": "Declared pointer kind id."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "idle_delay_ms",
+						"kind": "function",
+						"signature": "idle_delay_ms(policy)",
+						"description": "The inactivity delay in milliseconds, or nil when CapsWord never times out.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							}
+						],
+						"returns": {
+							"type": "number|nil",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "idle_expired",
+						"kind": "function",
+						"signature": "idle_expired(policy, last_ms, now_ms)",
+						"description": "Whether the delay has passed since the last keystroke.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "table",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "last_ms",
+								"type": "number",
+								"optional": false,
+								"description": "Clock of the last keystroke (or the activation)."
+							},
+							{
+								"name": "now_ms",
+								"type": "number",
+								"optional": false,
+								"description": "Same clock, now."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "terminator_rows",
+						"kind": "function",
+						"signature": "terminator_rows()",
+						"description": "The delimiter checkbox rows, in catalogue order with its separators.",
+						"params": [],
+						"returns": {
+							"type": "table",
+							"description": "Dense array of { key, label_key } or { separator = true }."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					},
+					{
+						"name": "with_terminator",
+						"kind": "function",
+						"signature": "with_terminator(list, key, checked)",
+						"description": "Returns the delimiter list with `key` checked or unchecked, in catalogue\norder, so every driver stores the same array for the same choice.",
+						"params": [
+							{
+								"name": "list",
+								"type": "table",
+								"optional": false,
+								"description": "Valid current delimiter list."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Built-in delimiter key."
+							},
+							{
+								"name": "checked",
+								"type": "boolean",
+								"optional": false,
+								"description": "Wanted state."
+							}
+						],
+						"returns": {
+							"type": "string|nil",
+							"description": "reason Stable refusal reason."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard/src/common/engine/caps_word_auto_off.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "keyboard-web",
 			"package_name": "@ergopti/keyboard-web",
 			"kind": "package",
@@ -6333,7 +6892,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The site's emulator (`@ergopti/emulator`) lets a visitor try Ergoptia in the\npage. This package gives it the keyboard rules the drivers run, as pure ES\nmodules fed events with their timestamps: no DOM, no timer, no clock.\n\n- **CapsWord**: the browser port of the shared auto-off policy\n  (`_shared/keyboard/engine/caps_word_auto_off.lua` and its AutoHotkey twin)\n  and the session the Linux manager runs around it.\n- **Navigation layer**: the recommended layer file resolved per OS by the\n  reference loader `tools/lib/keymap-layers.cjs`, and the drivers' repeat count.\n- **Repeat and magic key**: the mid-word repeat (`po★` gives `poo`) and the\n  magic key's default character per layout family.\n\nIt leaves the hotstrings to `packages/features/hotstrings`, whose composer calls\n`repeatKey()` when nothing matched. The tap-hold decision (which key holds a\nlayer) belongs to `@ergopti/tap-hold`, and typing through a layout to the layout\npackages. It carries no user-facing text: labels are locale keys."
+						"markdown": "The site's emulator (`@ergopti/emulator`) lets a visitor try Ergoptia in the\npage. This package gives it the keyboard rules the drivers run, as pure ES\nmodules fed events with their timestamps: no DOM, no timer, no clock.\n\n- **CapsWord**: the browser port of the shared auto-off policy\n  (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` and its AutoHotkey twin)\n  and the session the Linux manager runs around it.\n- **Navigation layer**: the recommended layer file resolved per OS by the\n  reference loader `tools/lib/keymap-layers.cjs`, and the drivers' repeat count.\n- **Repeat and magic key**: the mid-word repeat (`po★` gives `poo`) and the\n  magic key's default character per layout family.\n\nIt leaves the hotstrings to `packages/features/hotstrings`, whose composer calls\n`repeatKey()` when nothing matched. The tap-hold decision (which key holds a\nlayer) belongs to `@ergopti/tap-hold`, and typing through a layout to the layout\npackages. It carries no user-facing text: labels are locale keys."
 					},
 					{
 						"heading": "Public API",
@@ -6390,7 +6949,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "L’émulateur du site (`@ergopti/emulator`) permet d’essayer Ergoptia dans la page. Ce paquet lui\nfournit les règles du clavier qu’appliquent les pilotes, sous forme de modules ES purs qui\nreçoivent des événements horodatés : ni DOM, ni minuteur, ni horloge.\n\n- **CapsWord** : le portage pour navigateur de la règle commune de désactivation automatique\n  (`_shared/keyboard/engine/caps_word_auto_off.lua` et son équivalent AutoHotkey), et la session\n  que gère autour d’elle le gestionnaire Linux.\n- **La couche de navigation** : le fichier de la couche recommandée, résolu pour chaque système par\n  le chargeur de référence `tools/lib/keymap-layers.cjs`, et le nombre de répétitions des pilotes.\n- **La touche de répétition et la touche magique** : la répétition au milieu d’un mot (`po★` donne\n  `poo`) et le caractère magique par défaut de chaque famille de dispositions.\n\nLes hotstrings restent à `packages/features/hotstrings`, et le code qui assemble le tout appelle\n`repeatKey()` quand aucune abréviation ne correspond. La décision du tap-hold (quelle touche\nmaintient une couche) revient à `@ergopti/tap-hold`, et la frappe à travers une disposition, aux\npaquets des dispositions. Ce paquet ne contient aucun texte destiné à l’utilisateur : les libellés\nsont des clés de traduction."
+							"markdown": "L’émulateur du site (`@ergopti/emulator`) permet d’essayer Ergoptia dans la page. Ce paquet lui\nfournit les règles du clavier qu’appliquent les pilotes, sous forme de modules ES purs qui\nreçoivent des événements horodatés : ni DOM, ni minuteur, ni horloge.\n\n- **CapsWord** : le portage pour navigateur de la règle commune de désactivation automatique\n  (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` et son équivalent AutoHotkey), et la session\n  que gère autour d’elle le gestionnaire Linux.\n- **La couche de navigation** : le fichier de la couche recommandée, résolu pour chaque système par\n  le chargeur de référence `tools/lib/keymap-layers.cjs`, et le nombre de répétitions des pilotes.\n- **La touche de répétition et la touche magique** : la répétition au milieu d’un mot (`po★` donne\n  `poo`) et le caractère magique par défaut de chaque famille de dispositions.\n\nLes hotstrings restent à `packages/features/hotstrings`, et le code qui assemble le tout appelle\n`repeatKey()` quand aucune abréviation ne correspond. La décision du tap-hold (quelle touche\nmaintient une couche) revient à `@ergopti/tap-hold`, et la frappe à travers une disposition, aux\npaquets des dispositions. Ce paquet ne contient aucun texte destiné à l’utilisateur : les libellés\nsont des clés de traduction."
 						},
 						{
 							"heading": "API publique",

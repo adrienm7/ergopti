@@ -94,6 +94,7 @@ return {
 		["workflows"] = "packages/features/workflows",
 		["actions"] = "packages/features/actions",
 		["gestures"] = "packages/features/gestures",
+		["keyboard.package"] = "packages/features/keyboard",
 	},
 	products = {
 		["reverse_dns"] = "fr.ergopti",

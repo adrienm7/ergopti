@@ -215,6 +215,17 @@ Loads the user-facing strings of every locale with their fallback cascade, for t
 - Change how a locale is resolved and falls back: [`packages/services/i18n/src/common/core.lua`](../packages/services/i18n/src/common/core.lua)
 - Change how a WebView page loads its strings: [`packages/services/i18n/src/web/i18n.js`](../packages/services/i18n/src/web/i18n.js)
 
+### keyboard
+
+What the keyboard does beyond typing: CapsWord, the navigation layer, key combinations, keys tapped twice, and the remapping each system needs for them. (package, `@ergopti/keyboard`)
+
+- The module: [`packages/features/keyboard`](../packages/features/keyboard)
+- Change what ends CapsWord: [`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua`](../packages/features/keyboard/src/common/engine/caps_word_auto_off.lua)
+- Change the pairs of symbols typed around a selection: [`packages/features/keyboard/catalog/common/wrap_symbols/wrap_symbols.json`](../packages/features/keyboard/catalog/common/wrap_symbols/wrap_symbols.json)
+- Change a key on Windows: [`packages/features/keyboard/src/windows/engine/keys`](../packages/features/keyboard/src/windows/engine/keys)
+- Change the rules given to Karabiner on macOS: [`packages/features/keyboard/src/macos/engine/runtime/generator.lua`](../packages/features/keyboard/src/macos/engine/runtime/generator.lua)
+- Change the navigation layer on Linux: [`packages/features/keyboard/src/linux/engine/layers/nav_layer.lua`](../packages/features/keyboard/src/linux/engine/layers/nav_layer.lua)
+
 ### keyboard-web
 
 The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers' shared corpora. (package, `@ergopti/keyboard-web`)

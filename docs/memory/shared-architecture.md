@@ -587,7 +587,7 @@ entries on every driver (Enter pause, Backspace reload, Delete personal
 shortcuts, Escape quit), with AltGr on Windows and Linux and the right Option
 key on macOS. `_shared/shortcuts/data/actions/script_chords.json` names each slot's
 key per driver and the actions a paused driver still runs; Linux and macOS
-apply `_shared/keyboard/engine/layers/script_chords.lua`, Windows `ScriptShortcutSlotRunsAction`,
+apply `packages/features/keyboard/src/common/engine/layers/script_chords.lua`, Windows `ScriptShortcutSlotRunsAction`,
 and `test-script-chords-three-os.cjs` pins the three, the submenu
 (`script_control_group`) and the defaults. A chord belongs to the driver only
 while its slot runs an action: an unassigned slot or the switch off leaves it
@@ -619,7 +619,7 @@ name the chord bound to `script_pause_toggle`, `script_reload` and
 `script_quit`: the first script-chord slot, in `script_chords.json` order,
 whose live chord runs it, named as « Raccourcis de gestion du script » names
 the slot; none while the chords' switch is off. One rule decides it,
-`hint_slot` in `_shared/keyboard/engine/layers/script_chords.lua`, mirrored by
+`hint_slot` in `packages/features/keyboard/src/common/engine/layers/script_chords.lua`, mirrored by
 `script_chord_hint.ahk`; both replay `script_chord_hint_vectors.json`. Windows
 writes it after a tab (the accelerator column), macOS in a styled title
 (`secondaryLabelColor`: no NSMenu key equivalent names the right Option key

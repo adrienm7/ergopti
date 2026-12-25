@@ -5086,7 +5086,7 @@ the device names a palm do not. The real Caps Lock is never concerned.
 - Deletions keep CapsWord by default (Backspace, forward Delete, by word or by line): correcting the word is part of
   typing it.
 - Each kind is a checkbox: five of key in `[shortcuts.caps_word.keys]`, six of pointer in
-  `[shortcuts.caps_word.pointer]`. The rule is `_shared/keyboard/engine/caps_word_auto_off.lua`, replayed by every
+  `[shortcuts.caps_word.pointer]`. The rule is `packages/features/keyboard/src/common/engine/caps_word_auto_off.lua`, replayed by every
   driver from `caps_word/auto_off_vectors.json`.
 - On the Mac the pair with Caps Lock decides alone, « none » included. The one-time migration writes the pair only where
   the key really gave CapsWord.
