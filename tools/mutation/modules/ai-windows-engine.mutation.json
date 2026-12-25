@@ -812,6 +812,13 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LocalRoot := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read only when the catalogue failed to load: no server is listed then, and only a Map is a catalogue"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
 			"source": "OriginalSuccess, Fail, timeout_ms, Kind, 0, CurrentFn))",
 			"original": "0",
 			"replacement": "1",
@@ -823,6 +830,13 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "ProviderId := Resolved.Get(\"Provider\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a provider with a capability listing, so both leave without a fetch"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
@@ -949,6 +963,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the output is given its value before the return"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemoteThinkingRefused().Get(Provider . \"|\" . Model, \"\"), &Family, &Kind, &Added,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the path of a field the request can add, so nothing counts as refused"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
@@ -1211,6 +1232,13 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "providers := root.Has(\"providers\") ? root[\"providers\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map is a provider list: both texts are refused by the check that follows"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
 			"source": "return FileExist(CurlExe) != \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1236,6 +1264,20 @@
 			"original": "1.7976931348623157e308",
 			"replacement": "1.7976931348623157e+308",
 			"reason": "both spellings are the same number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "seenProviders[pid] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the Map is only asked whether it holds the key, never what the value is"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "testReq := root.Has(\"test_request\") ? root[\"test_request\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map is a test request: both texts are refused by its validator"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
