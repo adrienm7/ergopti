@@ -83,6 +83,8 @@ local UserModels = require("settings.engine.publication.user_models")
 local CapsWordPolicy = require("keyboard.engine.caps_word_auto_off")
 local PauseSwitchPolicy = require("layouts.engine.layout.pause_switch_policy")
 local RecordList = require("core.text.engine.toml_codec.record_list")
+local InlineUpdates = require("core.text.engine.toml_codec.inline_updates")
+local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
 local LOG       = "preferences"
 local OperationReporter = require("diagnostics.engine.operation_reporter")
 local ConfigKeys = require("settings.engine.keys")
@@ -1692,9 +1694,6 @@ end
 --- @param updates table Manifest-owned leaf operations.
 --- @return table rows Addressable operations with inline tables retained.
 local function prepare_inline_updates(source, updates, root)
-	local scanned, detail = require("core.text.engine.toml_codec.record_scanner").scan_records(source.content or "", { quoted_headers = true })
-	assert(scanned, detail)
-	local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
 	local decoded = LeafRows.decode_source(source.content or "")
 	if root == "llm" and user_models_scalar_is_obsolete(decoded) then
 		local preserved = {}
@@ -1709,87 +1708,13 @@ local function prepare_inline_updates(source, updates, root)
 		end
 		updates = preserved
 	end
-	local inline, candidates, rows = {}, {}, {}
-	local KeyPath = require("core.text.engine.toml_codec.key_path")
-	local function parts(path)
-		if root == "hotstrings" then
-			return assert(KeyPath.parse(path, true), "invalid semantic hotstring preference path")
-		end
-		local result = {}
-		for key in path:gmatch("[^.]+") do result[#result + 1] = key end
-		return result
-	end
-	local function leaf_path(section, key)
-		if root ~= "hotstrings" then return section == "" and key or section .. "." .. key end
-		local segments = section == "" and {} or parts(section)
-		segments[#segments + 1] = key
-		return KeyPath.render(segments)
-	end
-	for _, record in ipairs(scanned.records) do
-		-- One quoted key, such as an extension group's, is exposed apart; only the
-		-- hotstring paths are rendered so that such a name can be matched.
-		local named = record.addressable and record or (root == "hotstrings" and record.quoted)
-		if named then
-			local path = leaf_path(named.section, named.key)
-			if path == root or path:sub(1, #root + 1) == root .. "." then
-				local value = decoded
-				for _, key in ipairs(parts(path)) do value = type(value) == "table" and value[key] or nil end
-				-- A list is not a table of settings: no owned leaf lives inside it.
-				if type(value) == "table" and #value == 0 then inline[path] = { named = named, value = value } end
-			end
-		end
-	end
-	-- Only this owner's actual inline groups need the shared forwarding proof.
-	-- The publisher repeats ownership, span, value and native source checks.
-	local direct_parents = {}
-	if next(inline) ~= nil then
-		local direct_detail
-		direct_parents, direct_detail = TomlWriter.source_inline_scalar_parents(source.content or "", updates)
-		assert(direct_parents, direct_detail)
-	end
-
-	for _, row in ipairs(updates) do
-		local path = leaf_path(row.section, row.key)
-		local parent = row.section
-		while parent ~= "" and not inline[parent] do
-			if root == "hotstrings" then
-				local segments = parts(parent)
-				table.remove(segments)
-				parent = #segments > 0 and require("core.text.engine.toml_codec.key_path").render(segments) or ""
-			else parent = parent:match("^(.*)%.[^.]+$") or "" end
-		end
-		if path == ConfigKeys.KEY.LLM_PROFILES_SHORTCUTS and type(row.value) == "table" and next(row.value) == nil then
-			-- An empty runtime dictionary owns no unknown profile leaves on disk.
-		elseif inline[parent] and not direct_parents[parent] then
-			local candidate = candidates[parent] or clone_value(inline[parent].value)
-			candidates[parent] = candidate
-			local keys, target = parts(path:sub(#parent + 2)), candidate
-			local missing, ancestry = false, {}
-			for index = 1, #keys - 1 do
-				local child = target[keys[index]]
-				assert(child == nil or type(child) == "table", "inline preference ownership crosses a scalar")
-				if child == nil and row.delete then missing = true; break end
-				if child == nil then child = {}; target[keys[index]] = child end
-				ancestry[#ancestry + 1] = { parent = target, key = keys[index] }
-				target = child
-			end
-			if not missing then
-				if row.delete then target[keys[#keys]] = nil else target[keys[#keys]] = clone_value(row.value) end
-				for index = #ancestry, 1, -1 do
-					local node = ancestry[index]
-					if next(node.parent[node.key]) == nil then node.parent[node.key] = nil else break end
-				end
-			end
-		else rows[#rows + 1] = row end
-	end
-	for path, candidate in pairs(candidates) do
-		local named = inline[path].named
-		local path_segments = assert(require("core.text.engine.toml_codec.key_path").parse(named.section, true))
-		path_segments[#path_segments + 1] = named.key
-		local operation = next(candidate) == nil and { path = path_segments, delete = true }
-			or { path = path_segments, value = candidate }
-		-- Reissue a real same-source row after this native owner transforms the
-		-- value; forwarding a stale receipt or a plain model loses future kinds.
+	local rows, operations = InlineUpdates.fold(source.content or "", updates, root, function(path, row)
+		-- An empty runtime dictionary owns no unknown profile leaves on disk.
+		return path == ConfigKeys.KEY.LLM_PROFILES_SHORTCUTS and type(row.value) == "table" and next(row.value) == nil
+	end)
+	-- Reissue a real same-source row after this native owner transforms the
+	-- value; forwarding a stale receipt or a plain model loses future kinds.
+	for _, operation in ipairs(operations) do
 		for _, prepared in ipairs(LeafRows.prepare(source.content or "", { operation })) do
 			rows[#rows + 1] = prepared
 		end
