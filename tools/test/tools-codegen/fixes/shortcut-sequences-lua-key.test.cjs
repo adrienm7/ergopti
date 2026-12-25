@@ -39,7 +39,11 @@ test('every signed key makes a loadable Lua table (shortcut-sequences-lua-key)',
 	tree.write(GRAMMAR, JSON.stringify(grammar));
 	const run = tree.run(SCRIPT);
 	assert.equal(run.status, 0, run.stderr);
-	const file = path.join(tree.root, SHARED, 'shortcuts/engine/sequences/sequences_data.lua');
+	const file = path.join(
+		tree.root,
+		repoPath('{shortcuts}'),
+		'_generated/common/sequences/sequences_data.lua'
+	);
 	const lua = spawnSync(
 		'luajit',
 		['-e', 'local s = dofile(arg[1]).key_signs print(s["1"], s["end"], s.period)', '-', file],

@@ -33,6 +33,7 @@ function setup() {
 			updates: [],
 			destroyed: 0,
 			view: () => K.buildViewModel(state.model, state.geometry, state.options),
+			layerState: () => state.layerState ?? K.INITIAL_LAYER_STATE,
 			update(change) {
 				controller.updates.push(change);
 				state = { ...state, ...change, options: { ...state.options, ...change.options } };

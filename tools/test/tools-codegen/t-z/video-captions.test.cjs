@@ -27,9 +27,8 @@ const captionsOf = (folder) =>
 	repoPaths.rel('video', 'catalog', 'languages', folder, 'captions.json');
 const VTT = (code) => path.posix.join(repoPaths.rel('site_media'), 'film', `captions.${code}.vtt`);
 const TRANSCRIPT = path.posix.join(
-	repoPaths.rel('site.routes'),
-	products.name('app', 'route'),
-	'film-captions.json'
+	repoPaths.rel('site'),
+	'content/data/_generated/film-captions.json'
 );
 const OUTPUTS = [VTT('en'), VTT('fr'), TRANSCRIPT];
 

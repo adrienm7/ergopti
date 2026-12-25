@@ -26,7 +26,7 @@ const GRAMMAR = `${DATA}/shortcut_sequences.json`;
 const CHORDS = `${DATA}/actions/modifier_chords.json`;
 const ROLES = `${DATA}/actions/slot_roles.json`;
 const TAPS = `${SHARED_REL}/tap_hold/data/shared_file.toml`;
-const LUA = `${SHARED_REL}/shortcuts/engine/sequences/sequences_data.lua`;
+const LUA = `${repoPath('{shortcuts}')}/_generated/common/sequences/sequences_data.lua`;
 const AHK = `${TREES_REL}/windows/_generated/shortcut_sequences.ahk`;
 const JS = `${SHARED_REL}/ui/_generated/shortcut_sequences_data.js`;
 

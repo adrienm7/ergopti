@@ -119,18 +119,23 @@ check('a settings file is an object', () => {
 });
 
 check('its format, version and analyser are read first', () => {
-	refuses({}, 'config_format', { found: 'undefined' }, `format undefined is not ${FORMAT}`);
+	refuses(
+		{},
+		'config_format',
+		{ expected: FORMAT, found: 'undefined' },
+		`score settings format undefined is not ${FORMAT}`
+	);
 	refuses(
 		{ format: FORMAT, schema_version: 2 },
 		'config_version',
 		{ found: '2', expected: '3' },
-		'score settings version 2 is not 3'
+		'score settings schema_version 2 is not 3'
 	);
 	refuses(
 		{ format: FORMAT, schema_version: VERSION, analyser: 'kla' },
 		'config_analyser',
 		{ found: 'kla', expected: ANALYSER },
-		`score settings for kla, not ${ANALYSER}`
+		`score settings analyser kla is not ${ANALYSER}`
 	);
 });
 
@@ -156,8 +161,6 @@ check('every entry is there and no other', () => {
 // ====================================
 
 for (const part of ['weights', 'floors']) {
-	const one = part === 'weights' ? 'weight' : 'floor';
-
 	check(`${part} is an object`, () => {
 		for (const value of NOT_OBJECTS)
 			refuses(
@@ -173,7 +176,7 @@ for (const part of ['weights', 'floors']) {
 			file((f) => (f[part].nothing = 1)),
 			'config_unknown_key',
 			{ key: `${part}.nothing` },
-			`unknown ${one} nothing`
+			`unknown entry ${part}.nothing`
 		);
 		const key = `${part}.sfb`;
 		refuses(

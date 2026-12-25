@@ -110,27 +110,45 @@ function plant(t) {
 // ====================================
 
 test('the input kind follows the extension, whatever its case', (t) => {
-	const { tree, cli, at } = plant(t);
-	assert.deepEqual(cli.loadInput(at('in/layout.klc')), {
-		model: { from: 'klc', text: 'klc-text' },
-		omitted: []
-	});
+	const { tree, at } = plant(t);
+	const modelOf = (rel) => {
+		const out = `${rel}.out.json`;
+		const run = tree.run(SCRIPT, ['model', at(rel), at(out)]);
+		assert.equal(run.status, 0, run.stderr);
+		return JSON.parse(tree.read(out));
+	};
+	assert.deepEqual(modelOf('in/layout.klc'), { from: 'klc', text: 'klc-text' });
 	tree.write('in/UPPER.KLC', 'k');
-	assert.equal(cli.loadInput(at('in/UPPER.KLC')).model.from, 'klc');
-	const toml = cli.loadInput(at('in/layout.toml'));
-	assert.equal(toml.model.from, 'read:toml-text');
-	assert.deepEqual(toml.omitted, ['k']);
-	assert.deepEqual(cli.loadInput(at('in/model.json')), {
-		model: { from: 'json', ...MODEL },
-		omitted: []
-	});
-	assert.deepEqual(cli.loadModel(at('in/model.json')), { from: 'json', ...MODEL });
+	assert.equal(modelOf('in/UPPER.KLC').from, 'klc');
+	assert.equal(modelOf('in/layout.toml').from, 'read:toml-text');
+	assert.deepEqual(modelOf('in/model.json'), { from: 'json', ...MODEL });
+});
+
+test('only a layout source can hold what Windows has no key for', (t) => {
+	const { tree, at } = plant(t);
+	tree.write(
+		`${repoPath('{tools.lib}')}/generator.cjs`,
+		STUB_GENERATOR.replace("from: 'klc', text: bytes.toString()", "...MODEL, from: 'klc'")
+	);
+	for (const [rel, from, omitted] of [
+		['in/layout.klc', 'klc', []],
+		['in/model.json', 'json', []],
+		['in/layout.toml', 'read:toml-text', ['k']]
+	]) {
+		const run = tree.run(SCRIPT, ['build', at(rel), at(`${rel}.out`)]);
+		assert.equal(run.status, 0, run.stderr);
+		assert.deepEqual(JSON.parse(run.stdout).omitted, omitted, rel);
+		assert.equal(JSON.parse(tree.read(`${rel}.out/model.json`)).from, from);
+	}
 });
 
 test('a JSON model is checked before use', (t) => {
-	const { tree, cli, at } = plant(t);
+	const { tree, at } = plant(t);
 	tree.write('in/bad.json', '{"bad":true}');
-	assert.throws(() => cli.loadInput(at('in/bad.json')), { message: 'model refused' });
+	const run = tree.run(SCRIPT, ['model', at('in/bad.json'), at('out.json')]);
+	assert.equal(run.status, 1);
+	assert.equal(run.stderr, 'kbd-dll: model refused\n');
+	assert.ok(!tree.exists('out.json'));
 });
 
 test('only the clang and pe writers exist', (t) => {

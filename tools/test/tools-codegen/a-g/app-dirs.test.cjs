@@ -86,7 +86,8 @@ test('the shared Lua table carries every declared value', () => {
 			owned_runtime: {
 				macos_folder_name: 'Acme',
 				macos_user_config_folder: 'remapper',
-				macos_system_folder_name: 'Acme'
+				macos_system_folder_name: 'Acme',
+				macos_former_system_folder_names: ['SecondName', 'FirstName']
 			},
 			migration: {
 				backup_suffix: '.bak',

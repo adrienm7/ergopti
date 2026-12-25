@@ -5,7 +5,8 @@
  * MODULE: Feature Inventory Projection Behaviour
  * DESCRIPTION:
  * Drives codegen-feature-inventory.cjs with fixture catalogues in a sandbox: the
- * inventory it publishes, the declarations it refuses and its freshness check.
+ * rows it projects, the documents it publishes, the declarations it refuses and
+ * its freshness check.
  * ==============================================================================
  */
 
@@ -18,16 +19,14 @@ const fs = require('node:fs');
 const {
 	shared,
 	SCRIPT,
-	OUT,
 	DOCS,
 	HIDDEN,
 	ALL,
-	behaviors,
 	input,
 	inventorySandbox,
 	renderOf,
 	rendered,
-	json,
+	projected,
 	REFUSALS
 } = require('../helpers/feature-inventory-fixture.cjs');
 const mod = require(shared.abs(SCRIPT));
@@ -38,24 +37,15 @@ const mod = require(shared.abs(SCRIPT));
 // ======================================
 // ======================================
 
-test('render publishes exactly the seven owned outputs', () => {
-	assert.deepEqual(
-		Object.keys(rendered()).sort(),
-		[
-			`${DOCS}/behavior-inventory.md`,
-			`${DOCS}/feature-inventory.md`,
-			`${OUT}/action-inventory.json`,
-			`${OUT}/behavior-inventory.json`,
-			`${OUT}/feature-inventory.json`,
-			`${OUT}/input-inventory.json`,
-			`${OUT}/menu-gaps.json`
-		].sort()
-	);
-	assert.deepEqual(json('behavior-inventory.json'), behaviors());
+test('render publishes exactly the two owned documents', () => {
+	assert.deepEqual(Object.keys(rendered()).sort(), [
+		`${DOCS}/behavior-inventory.md`,
+		`${DOCS}/feature-inventory.md`
+	]);
 });
 
 test('feature rows map driver keys to systems and fall back to the path as label', () => {
-	const rows = json('feature-inventory.json');
+	const rows = projected().features;
 	assert.equal(rows.length, 300);
 	assert.deepEqual(rows[0], {
 		path: 's.f0',
@@ -73,11 +63,10 @@ test('feature rows map driver keys to systems and fall back to the path as label
 		reason_key: 'why.win',
 		reason: { fr: 'Raison Windows', en: 'Windows only reason' }
 	});
-	assert.match(rendered()[`${OUT}/feature-inventory.json`], /^\[\n\t\{\n\t\t"path"[\s\S]*\]\n$/);
 });
 
 test('action rows carry reasons and equivalents only for the missing systems', () => {
-	const rows = json('action-inventory.json');
+	const rows = projected().actions;
 	const by = (path) => rows.find((row) => row.path === path);
 	assert.deepEqual(by('sg_actions.a0'), {
 		path: 'sg_actions.a0',
@@ -93,7 +82,7 @@ test('action rows carry reasons and equivalents only for the missing systems', (
 });
 
 test('layer entries are listed with their systems, labelled like the gesture action', () => {
-	const rows = json('action-inventory.json');
+	const rows = projected().actions;
 	const by = (path) => rows.find((row) => row.path === path);
 	assert.deepEqual(by('layers.actions.a0'), {
 		path: 'layers.actions.a0',
@@ -112,7 +101,7 @@ test('layer entries are listed with their systems, labelled like the gesture act
 });
 
 test('menu rows keep only platform restricted interactive entries', () => {
-	const rows = json('menu-gaps.json');
+	const rows = projected().menu;
 	assert.deepEqual(rows, [
 		{
 			path: 'top.one',
@@ -135,7 +124,7 @@ test('menu rows keep only platform restricted interactive entries', () => {
 });
 
 test('tap-hold keys publish their native identities', () => {
-	assert.deepEqual(json('input-inventory.json'), [
+	assert.deepEqual(projected().inputs, [
 		{
 			path: 'tap_hold.tab',
 			labels: { fr: 'Touche Tab', en: 'Tab key' },
@@ -213,11 +202,10 @@ for (const [name, damage, message] of REFUSALS)
 test('a hidden-row reason may cover a whole section', () => {
 	const i = input();
 	i.hidden = { top: 'why.hidden' };
-	const rows = JSON.parse(renderOf(i)[`${OUT}/menu-gaps.json`]);
-	assert.deepEqual(rows.find((row) => row.path === 'top.p.two').reasons.windows, {
-		en: 'Hidden reason',
-		fr: 'Raison cachée'
-	});
+	assert.match(
+		renderOf(i)[`${DOCS}/feature-inventory.md`],
+		/- \[ \] `top\.p\.two` \(hide\): Hidden reason/
+	);
 });
 
 test('every interactive menu type is inventoried, other types only when greyed', () => {
@@ -237,9 +225,11 @@ test('every interactive menu type is inventoried, other types only when greyed',
 		]
 	};
 	i.hidden = {};
-	const rows = JSON.parse(renderOf(i)[`${OUT}/menu-gaps.json`]);
+	const missing = renderOf(i)
+		[`${DOCS}/feature-inventory.md`].split('## macos — restricted menu entries')[1]
+		.split('\n## ')[0];
 	assert.deepEqual(
-		rows.map((row) => row.path),
+		[...missing.matchAll(/- \[ \] `([^`]+)` \(/g)].map(([, id]) => id),
 		[...types, 'greyed'].map((id) => `top.${id}`)
 	);
 });
@@ -315,17 +305,16 @@ test('a run writes the outputs from the catalogues and --check detects drift', (
 	box.write(HIDDEN, JSON.stringify(i.hidden));
 	box.write(`${shared_}/layouts/data/layer_actions.toml`, document(i.layers));
 	box.write(`${shared_}/tap_hold/data/defaults.toml`, document(i.tapHolds));
-	for (const dir of [OUT, DOCS]) fs.mkdirSync(box.abs(dir), { recursive: true });
+	fs.mkdirSync(box.abs(DOCS), { recursive: true });
 
 	const missing = box.run(SCRIPT, ['--check']);
 	assert.equal(missing.status, 1);
 	assert.match(missing.stderr, /is stale; run node tools\/codegen\/codegen-feature-inventory/);
-	assert.equal(box.exists(`${OUT}/feature-inventory.json`), false, '--check must not write');
+	assert.equal(box.exists(`${DOCS}/feature-inventory.md`), false, '--check must not write');
 
 	const written = box.run(SCRIPT);
 	assert.equal(written.status, 0, written.stderr);
-	const rows = JSON.parse(box.read(`${OUT}/feature-inventory.json`));
-	assert.equal(rows[1].reason_key, 'why.win');
+	assert.match(box.read(`${DOCS}/feature-inventory.md`), /`s\.f1` \(.*reason: `why\.win`\)/);
 	assert.equal(box.run(SCRIPT, ['--check']).status, 0);
 
 	box.write(`${DOCS}/feature-inventory.md`, 'edited by hand\n');

@@ -65,6 +65,7 @@ function fakeKeyviz(document, boards) {
 			const controller = {
 				element,
 				state: () => state,
+				layerState: () => state.layerState ?? KEYVIZ.INITIAL_LAYER_STATE,
 				view: () => KEYVIZ.buildViewModel(state.model, state.geometry, state.options),
 				update(change) {
 					state = { ...state, ...change, options: { ...state.options, ...change.options } };

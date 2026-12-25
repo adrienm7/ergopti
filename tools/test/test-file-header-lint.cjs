@@ -108,7 +108,7 @@ try {
 	plant('tree/empty/mod/a.md', '');
 	assert.throws(
 		() => audit({ trees: { ...trees, 'tree/empty': '' } }),
-		/^Error: src\/empty holds no source file to check$/
+		/^Error: tree\/empty holds no source file to check$/
 	);
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });

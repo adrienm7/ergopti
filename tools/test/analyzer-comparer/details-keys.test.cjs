@@ -397,17 +397,17 @@ async function checkSharedLevels(page, results) {
 		);
 }
 
-/** A board whose keys are not listed row by row: rows are counted from the top. */
+/** A board of staggered columns: the digits stand at several heights of one row. */
 async function checkErgodox() {
 	const page = await mount({
 		host: { corpora: [corpusOf('mix', TEXT)] },
 		saved: { selected: ['qwerty'], keyboard: 'ergodox', tab: 'details' }
 	});
 	for (const [code, where] of [
-		['Digit3', 'row 1, key 1'],
-		['Digit8', 'row 1, key 2'],
-		['Digit2', 'row 2, key 1'],
-		['Digit9', 'row 2, key 4']
+		['Digit2', 'row 1, key 3'],
+		['Digit3', 'row 1, key 4'],
+		['Digit8', 'row 1, key 11'],
+		['Digit9', 'row 1, key 12']
 	])
 		assert.ok(named(page, 'la-heatmap', code).endsWith(`(${where})`), code);
 }

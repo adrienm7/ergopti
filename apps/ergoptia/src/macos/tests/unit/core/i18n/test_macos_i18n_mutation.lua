@@ -52,7 +52,7 @@ helpers.describe("macOS i18n: system language", function()
 		{ name = "no current()", act = function(w) w.hs.host.locale = { current = "fr_FR" } end },
 		{ name = "a raising current()", act = function(w) w.hs.host.locale.current = function() error("x") end end },
 		{ name = "an answer that is no text", act = function(w) w.system = 12 end },
-		{ name = "an empty answer", act = function(w) w.system = "" end },
+		{ name = "an empty answer", act = function(w) w.system = "" end, said = "'' not in supported list" },
 	}) do
 		helpers.it("falls back to the shared language with " .. case.name, function()
 			with_i18n(nil, function(i18n, w)
@@ -63,7 +63,7 @@ helpers.describe("macOS i18n: system language", function()
 				local code = i18n.detect_system_locale()
 				locales.system_fallback = saved
 				helpers.assert_eq(code, "zz")
-				helpers.assert_eq(w.logs, { "debug detect_system_locale: API unavailable — falling back to 'zz'." })
+				helpers.assert_eq(w.logs, { "debug detect_system_locale: " .. (case.said or "API unavailable") .. " — falling back to 'zz'." })
 			end)
 		end)
 	end

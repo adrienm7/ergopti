@@ -72,7 +72,9 @@ const format = (value, digits) => Number(value).toFixed(digits);
  *   Worker: the page's Worker; lang: the page's language.
  */
 function page({ url = null, Worker, lang = 'de' } = {}) {
-	const typing = load('shortcut_typing/shortcut_typing.js', 'LAYOUT_SHORTCUT_TYPING');
+	const typing = load('shortcut_typing/shortcut_typing.js', 'LAYOUT_SHORTCUT_TYPING', {
+		LAYOUT_FORWARD_TYPING: load('shortcut_typing/forward_typing.js', 'LAYOUT_FORWARD_TYPING')
+	});
 	const real = realEngine();
 	const calls = { prepared: [], urls: [], builtin: [], runs: 0 };
 	const window = {

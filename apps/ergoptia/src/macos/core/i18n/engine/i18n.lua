@@ -422,6 +422,8 @@ local function set_locale_transaction(code)
 			Logger.error(LOG, "Locale switch blocked by pending reload cleanup debt.")
 			return false
 		end
+		-- Given up now: a timer port that raises below must not leave it owned.
+		_reload_timer = nil
 	end
 
 	local function refuse(message)

@@ -18,7 +18,7 @@ const test = require('node:test');
 const { makeTree } = require('../helpers/script-tree-glossary.cjs');
 
 const SCRIPT = `${repoPath('{tools}')}/locale/i18n-missing.cjs`;
-const tree = makeTree([SCRIPT]);
+const tree = makeTree([SCRIPT, `${repoPath('{tools}')}/maintainer/scaffold-lib.cjs`]);
 test.after(() => tree.remove());
 const report = tree.require(SCRIPT);
 const repoPaths = tree.require(`${repoPath('{tools.lib}')}/repo-paths.cjs`);
@@ -65,6 +65,14 @@ test('the allowlist covers only the locales it names, or all with a star', () =>
 	assert.deepEqual(untranslated({ locales: '*' }), []);
 	assert.deepEqual(untranslated({ locales: ['de'] }), []);
 	assert.deepEqual(untranslated({ locales: ['fr'] }), ['a.two']);
+});
+
+test('an entry whose translation is pending is still work', () => {
+	const entry = { locales: ['de'], reason: 'pending-translation' };
+	assert.deepEqual(
+		report.missingTranslations(map(INCOMPLETE), { 'a.two': entry }).de.untranslated,
+		['a.two']
+	);
 });
 
 test('a catalogue set without English is refused', () => {

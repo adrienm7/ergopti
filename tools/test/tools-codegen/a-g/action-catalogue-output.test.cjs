@@ -252,7 +252,7 @@ test('the generated paths are the three driver catalogues and the shared data', 
 	);
 	assert.equal(
 		generateShared(source()).path,
-		`${repoPath('{ergoptia.shared}')}/shortcuts/engine/actions/catalogue_data.lua`
+		`${repoPath('{actions}')}/_generated/common/catalogue_data.lua`
 	);
 });
 

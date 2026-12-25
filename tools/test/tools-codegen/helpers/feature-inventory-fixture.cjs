@@ -20,8 +20,6 @@ const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-feature-inventory.cjs`;
 
 const mod = require(require('#paths').abs('tools.codegen', 'codegen-feature-inventory.cjs'));
 
-const OUT = `${repoPath('{site.routes}')}/${productName('app', 'slug')}`;
-
 const DOCS = repoPath('{ergoptia.docs}');
 
 const HIDDEN = `${repoPath('{ergoptia.shared}')}/menu/data/hidden_row_reasons.json`;
@@ -151,14 +149,25 @@ function inventorySandbox(onEnd) {
 
 const shared = inventorySandbox((cleanup) => test.after(cleanup));
 
-const renderOf = (i) =>
-	mod.render(i.features, i.locales, i.actions, i.menu, i.layers, i.tapHolds, i.behaviors, i.hidden);
+const sourcesOf = (i) => [
+	i.features,
+	i.locales,
+	i.actions,
+	i.menu,
+	i.layers,
+	i.tapHolds,
+	i.behaviors,
+	i.hidden
+];
+
+const renderOf = (i) => mod.render(...sourcesOf(i));
 
 let cached;
 
 const rendered = () => (cached ||= renderOf(input()));
 
-const json = (name) => JSON.parse(rendered()[`${OUT}/${name}`]);
+/** The rows of every catalogue, as the site's content reads them. */
+const projected = () => mod.project(...sourcesOf(input()));
 
 // ======================================
 // ======================================
@@ -172,7 +181,15 @@ const REFUSALS = [
 	['no platform', (i) => (i.features[5].platforms = []), /Invalid platforms: s\.f5/],
 	['an unknown platform', (i) => (i.features[5].platforms = ['bsd']), /Invalid platforms: s\.f5/],
 	['a restriction without reason', (i) => delete i.features[1].reason_key, /reason: s\.f1/],
-	['a reason missing in English', (i) => delete i.locales.en['why.win'], /reason: s\.f1/],
+	[
+		// A key of its own: the actions, checked first, share `why.win`.
+		'a reason missing in English',
+		(i) => {
+			i.locales.fr['why.french_only'] = 'Raison';
+			i.features[1].reason_key = 'why.french_only';
+		},
+		/reason: s\.f1/
+	],
 	['a reason missing in French', (i) => delete i.locales.fr['why.win'], /reason: s\.f1/],
 	[
 		'an unknown action platform',
@@ -258,7 +275,6 @@ const REFUSALS = [
 module.exports = {
 	shared,
 	SCRIPT,
-	OUT,
 	DOCS,
 	HIDDEN,
 	ALL,
@@ -267,6 +283,6 @@ module.exports = {
 	inventorySandbox,
 	renderOf,
 	rendered,
-	json,
+	projected,
 	REFUSALS
 };

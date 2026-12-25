@@ -46,6 +46,7 @@ module.exports = async () => {
 	assert.deepStrictEqual(world.imported, [
 		'../_generated/analysis_data.js',
 		'../analysis_engine.js',
+		'forward_typing.js',
 		'shortcut_typing.js'
 	]);
 	for (const file of world.imported)

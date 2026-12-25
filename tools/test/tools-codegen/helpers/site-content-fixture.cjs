@@ -25,8 +25,6 @@ const OUTPUT = `${repoPath('{site}')}/content/data/_generated/site_content.json`
 
 const EN = `${repoPath('{i18n}')}/data/locales/en.json`;
 
-const INVENTORY = `${repoPath('{site.routes}')}/${productName('app', 'slug')}/action-inventory.json`;
-
 const LOCALES = `${repoPath('{i18n}')}/data/locales`;
 
 // ==================================
@@ -68,12 +66,16 @@ const STUBS = {
 		HEAD + 'exports.loadFeatureModel = () => F.featureModel;\n',
 	[`${repoPath('{tools.codegen}')}/codegen-feature-inventory.cjs`]:
 		HEAD +
+		'exports.readSources = () => [F.inventory, "rest"];\n' +
+		'exports.project = (actions, ...rest) => { if (rest.join() !== "rest") ' +
+		'throw new Error("project: sources not passed whole"); return { actions }; };\n' +
 		'exports.withSectionReasons = (features, sections) => features.map((f) => ' +
 		'sections[f.section] ? { reason_key: sections[f.section], ...f } : f);\n',
 	[`${repoPath('{tools.lib}')}/site-content.cjs`]:
 		HEAD +
 		'exports.luaApi = (text, rel) => ({ style: "lua", items: [text, rel] });\n' +
 		'exports.readmeParts = (text, rel) => ({ of: rel, text });\n' +
+		'exports.recipes = (dir, read) => [dir, read(`${dir}/README.md`)];\n' +
 		'exports.changelogReleases = (text, rel) => [`${rel}:${text}`];\n',
 	[`${repoPath('{tools.lib}')}/site-js-api.cjs`]:
 		HEAD + 'exports.jsApi = (rel, read) => ({ style: "js", items: [rel, read(rel)] });\n',
@@ -320,6 +322,7 @@ const FIXTURE_DATA = {
 			version: '2.0.0',
 			private: false
 		},
+		[`${repoPath('{docs}')}/howto/README.md`]: 'recipe index',
 		'apps/tool/README.md': 'tool readme',
 		'apps/tool/package.json': { name: 'tool', version: '1.0.0', private: true },
 		'manifest/products.json': {
@@ -351,7 +354,7 @@ const COPIES = [
 function tree(t, edit = () => {}) {
 	const f = fixture();
 	edit(f);
-	const files = { ...STUBS, 'fixture.json': f, [EN]: f.english, [INVENTORY]: f.inventory };
+	const files = { ...STUBS, 'fixture.json': f, [EN]: f.english };
 	for (const [rel, content] of Object.entries(f.files)) if (content !== null) files[rel] = content;
 	return makeTree(t, COPIES, files);
 }
@@ -366,7 +369,6 @@ const refused = (t, edit, pattern) => assert.throws(() => model(t, edit), patter
 module.exports = {
 	SCRIPT,
 	OUTPUT,
-	INVENTORY,
 	all,
 	tree,
 	load,

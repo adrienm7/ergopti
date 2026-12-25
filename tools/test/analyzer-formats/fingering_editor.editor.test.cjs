@@ -146,7 +146,15 @@ function everyBoard() {
 		const top = keys.find((key) => key.y === rows[0]);
 		const bottom = keys.find((key) => key.y === rows[rows.length - 1]);
 		assert.ok(top.name.includes(', row 1, '), `${keyboard} ${top.name}`);
-		const count = new Set(ENGINE.keyboard(keyboard).y).size;
+		// Staggered columns put one row at several heights, half a key apart at most.
+		const heights = [...new Set(ENGINE.keyboard(keyboard).y)].sort((a, b) => a - b);
+		let count = 0;
+		let highest = Number.NEGATIVE_INFINITY;
+		for (const y of heights)
+			if (y - highest > 0.5) {
+				count += 1;
+				highest = y;
+			}
 		assert.ok(bottom.name.includes(`, row ${count}, `), `${keyboard} ${bottom.name}`);
 		assert.equal(e.baseLabel.hidden, Boolean(DATA.model.keyboards[keyboard].board), keyboard);
 	}

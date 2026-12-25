@@ -23,7 +23,7 @@ const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-slot-roles.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const ROLES = `${SHARED}/shortcuts/data/actions/slot_roles.json`;
 const CHORDS = `${SHARED}/shortcuts/data/actions/modifier_chords.json`;
-const LUA = `${SHARED}/shortcuts/engine/slot_roles_data.lua`;
+const LUA = `${repoPath('{shortcuts}')}/_generated/common/slot_roles_data.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/slot_roles.ahk`;
 
 // ==========================

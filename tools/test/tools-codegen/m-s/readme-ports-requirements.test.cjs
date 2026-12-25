@@ -200,7 +200,7 @@ const requirementsTree = (t, table) =>
 		[`${FEATURES}/manifest.toml`]:
 			'[[features.demo]]\nid = "one"\nrequires = { macos = ["tool"], linux = [], windows = [] }\n',
 		[`${FEATURES}/requirements.toml`]:
-			'[requirements.tool]\nkind = "program"\nsummary = "A tool"\n',
+			'[drivers]\n[requirements.tool]\nkind = "program"\nsummary = "A tool"\n',
 		[`${repoPath('{ergoptia.macos}')}/keyboard/engine/runtime/generator.lua`]: '',
 		...(table === undefined
 			? { [`${repoPath('{ergoptia.docs}')}/design/.keep`]: '' }
