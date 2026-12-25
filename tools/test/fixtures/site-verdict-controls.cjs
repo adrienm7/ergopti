@@ -540,4 +540,4 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 	};
 }
 
-module.exports = { run };
+module.exports = { run, setup };

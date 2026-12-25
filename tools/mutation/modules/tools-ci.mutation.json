@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-site-verdict.cjs",
 				"{tools.test}/test-site-artifact.cjs",
 				"{tools.test}/test-windows-native-desktop.cjs",
 				"{tools.test}/test-swift-xctest-evidence.cjs",
@@ -64,5 +65,20 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "tools/ci/site-verdict.cjs",
+			"source": "stdio: ['ignore', 'pipe', 'pipe']",
+			"original": "'ignore'",
+			"replacement": "''",
+			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
+		},
+		{
+			"file": "tools/ci/site-verdict.cjs",
+			"source": "stdio: ['ignore', 'pipe', 'pipe']",
+			"original": "'pipe'",
+			"replacement": "''",
+			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
+		}
+	]
 }

@@ -722,6 +722,7 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
+		"test:site-verdict": "node ./tools/test/test-site-verdict.cjs",
 		"test:site-artifact": "node ./tools/test/test-site-artifact.cjs",
 		"test:site-admission": "node ./tools/test/test-site-admission.cjs",
 		"test:unit-verdict": "node ./tools/test/test-unit-verdict.cjs",

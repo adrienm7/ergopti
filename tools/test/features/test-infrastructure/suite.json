@@ -904,6 +904,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-site-artifact.cjs"],
 			"repro": "npm run test:site-artifact"
+		},
+		{
+			"id": "tools-ci-site-verdict",
+			"ordinal": 1007,
+			"name": "The site Verdict refuses every change made while it reads the two proof bundles",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-site-verdict.cjs"],
+			"repro": "npm run test:site-verdict"
 		}
 	]
 }
