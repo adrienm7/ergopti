@@ -996,6 +996,13 @@
 			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
 		{
+			"file": "{ergoptia.linux}/layouts/ui/menu/layouts.lua",
+			"source": "local LOG = \"layouts.ui.menu.layouts\"",
+			"original": "\"layouts.ui.menu.layouts\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/adapters/input_source_broker.lua",
 			"source": "local LOG = \"layouts.adapters.input_source_broker\"",
 			"original": "\"layouts.adapters.input_source_broker\"",
@@ -1199,6 +1206,13 @@
 			"reason": "Unreachable: a refresh outcome without an index always carries its error table, so this fallback is never read."
 		},
 		{
+			"file": "{ergoptia.macos}/layouts/ui/emulation_picker.lua",
+			"source": "local window = SessionWindow.new({ app_id = Session.APP_ID, bridge = Session.BRIDGE_NAME, name = \"emulation picker\",",
+			"original": "\"emulation picker\"",
+			"replacement": "\"\"",
+			"reason": "The window name is only written in log lines."
+		},
+		{
 			"file": "{ergoptia.macos}/layouts/ui/ergotype.lua",
 			"source": "local LOG = \"ergotype\"",
 			"original": "\"ergotype\"",
@@ -1216,6 +1230,27 @@
 			"file": "{ergoptia.macos}/layouts/ui/layout_manager/init.lua",
 			"source": "local LOG = \"layout_manager\"",
 			"original": "\"layout_manager\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_layout.lua",
+			"source": "local LOG           = \"menu.keyboard_layout\"",
+			"original": "\"menu.keyboard_layout\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_slots.lua",
+			"source": "local LOG = \"menu.keyboard_slots\"",
+			"original": "\"menu.keyboard_slots\"",
+			"replacement": "\"\"",
+			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/layouts/ui/menu/quit_layout.lua",
+			"source": "local LOG = \"menu.quit_layout\"",
+			"original": "\"menu.quit_layout\"",
 			"replacement": "\"\"",
 			"reason": "The value is only the tag of log lines; no behaviour or returned value reads it."
 		},
