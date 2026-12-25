@@ -233,17 +233,13 @@ function M.install(ctx)
 	end
 
 	local function cancel_owner_timers(owner, except_slot)
-		local settled = true
 		-- A cancellation can re-enter and arm another slot: traversing the live
 		-- table would then raise "invalid key to 'next'"
 		local slots = {}
 		for slot in pairs(owner.timers or {}) do slots[#slots + 1] = slot end
 		for _, slot in ipairs(slots) do
-			if slot ~= except_slot and cancel_owner_timer(owner, slot) ~= true then
-				settled = false
-			end
+			if slot ~= except_slot then cancel_owner_timer(owner, slot) end
 		end
-		return settled
 	end
 
 	local function schedule_owner_timer(owner, slot, delay, callback)
@@ -988,9 +984,8 @@ function M.install(ctx)
 				return signalled
 			end
 			owner.cancel = do_cancel
+			-- Every caller has revoked the owner or read it settled first
 			owner.retry_cleanup = function()
-				if owner.revoked ~= true and owner.retry_pending ~= true
-					and owner.terminal_sent ~= true then return false end
 				cancel_owner_timers(owner, owner.retry_pending and "retry" or nil)
 				if owner.tasks.tail then
 					signal_owned_task("tail", "download_tail", "MLX download log tail")
@@ -1005,7 +1000,6 @@ function M.install(ctx)
 					remove_owned_session()
 				end
 				release_download_owner(owner)
-				return not owner_has_native_work(owner)
 			end
 			if owner.requirement_registered ~= true
 				and type(requirement_lifecycle) == "table"
