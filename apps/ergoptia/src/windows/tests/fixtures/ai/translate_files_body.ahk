@@ -59,6 +59,13 @@ _LTFB_Request() {
 		Refused := true
 	_LOCH_Equal(true, Refused, "a file without its fields is refused")
 	_LOCH_Equal("ai\data\translate.json", _LOCH_Take(), "the file read")
+	Accepted := Map("max_language_bytes", 1, "max_tokens", 1)
+	for Key in ["ui_value", "tag", "user_prefix", "prompt", "prediction_prompt"]
+		Accepted[Key] := Key
+	_LTFB_Files["translate.json"] := Accepted
+	_LOCH_Equal("tag", LLM_Translate_Config()["tag"], "an accepted request file")
+	LLM_Translate_Config()
+	_LOCH_Equal("ai\data\translate.json", _LOCH_Take(), "read once")
 }
 _LOCH_Case("request", _LTFB_Request)
 
