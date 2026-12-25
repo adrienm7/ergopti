@@ -222,7 +222,7 @@ const ahk = (relative) => fs.readFileSync(path.join(WINDOWS, relative), 'utf8');
 const loader = ahk('core/text/engine/toml/loader.ahk');
 assert.match(
 	loader,
-	/priority\\s\*=\\s\*\[0-9\]\+\|template\\s\*=\\s\*\(\?:true\|false\)/,
+	/\|template\\s\*=\\s\*\(\?:true\|false\)\|enabled/,
 	'the entry pattern knows template'
 );
 const apply = loader.slice(loader.indexOf('HS_EntryApplyAction(Line, Options, Where) {'));
@@ -292,7 +292,11 @@ for (const name of ahk(
 ).matchAll(/^Test\("([^"]+)"/gm))
 	assert.ok(design.includes(name[1]), `the Windows section does not list the test "${name[1]}"`);
 const runAll = ahk('tests/run_all.ahk');
-for (const name of fs.readdirSync(path.join(WINDOWS, 'tests/unit/hotstrings/engine/template')))
+const templateTests = path.join(WINDOWS, 'tests/unit/hotstrings/engine/template');
+for (const name of fs
+	.readdirSync(templateTests, { recursive: true })
+	.map((entry) => entry.split(path.sep).join('/'))
+	.filter((entry) => entry.endsWith('.ahk')))
 	assert.ok(
 		runAll.includes(`#Include unit/hotstrings/engine/template/${name}`),
 		`tests/run_all.ahk runs ${name}`

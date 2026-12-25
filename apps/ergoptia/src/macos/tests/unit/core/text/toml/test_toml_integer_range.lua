@@ -4,7 +4,7 @@
 --- MODULE: TOML Integer Range (macOS)
 --- DESCRIPTION:
 --- Runs the shared contract of the integers the typed document reader refuses
---- (_shared/tests/lua/settings/toml_integer_range_vectors_contract.lua).
+--- (_shared/tests/lua/core_text/toml_codec/integer_range_vectors_contract.lua).
 --- ==============================================================================
 
-require("tests.lua.settings.toml_integer_range_vectors_contract")(require("tests.helpers"))
+require("tests.lua.core_text.toml_codec.integer_range_vectors_contract")(require("tests.helpers"))

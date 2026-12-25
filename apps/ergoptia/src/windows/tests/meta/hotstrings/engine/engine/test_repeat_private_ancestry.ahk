@@ -47,6 +47,6 @@ Test("repeat: deferred owners maintain the private ancestry (URW-001)", _RPA_Def
 _RPA_ResetsDropAncestry() {
 	for Name, Call in Map("HSE_FeedReset", "_HSE_ForgetText(WordCaret,", "HSE_HardReset", "HSE_FeedReset(false, true)", "_HSE_ForgetFinalOutput", '_HSE_ForgetText("here",')
 		Assert(InStr(_DriverFuncBody(Name), Call) > 0, Name . " empties the buffer and must drop the private ancestry with it")
-	Assert(InStr(_DriverFuncBody("_HSE_ForgetText"), "HSE_PrivateAncestry := " . Chr(34) . Chr(34)) > 0, "the one function that empties the buffer drops the ancestry")
+	_HTT_With(() => (_HTT_Set("ab", true, true, "ab"), _HSE_ForgetText("here", false), AssertEqual("|0|0|", _HTT_Shown(), "the one function that empties the buffer drops the ancestry")))
 }
 Test("repeat: every buffer reset drops the private ancestry (URW-001)", _RPA_ResetsDropAncestry)

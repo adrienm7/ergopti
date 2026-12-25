@@ -1,4 +1,4 @@
---- _shared/tests/lua/settings/toml_integer_range_vectors_contract.lua
+--- _shared/tests/lua/core_text/toml_codec/integer_range_vectors_contract.lua
 
 --- ==============================================================================
 --- MODULE: TOML Integer Range Contract

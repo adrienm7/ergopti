@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/entry_text_forms_contract.lua
+--- _shared/tests/lua/core_text/toml_reader/entry_text_forms_contract.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Entry Text Forms Contract

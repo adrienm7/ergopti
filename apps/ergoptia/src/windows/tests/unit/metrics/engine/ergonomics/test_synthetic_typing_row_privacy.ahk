@@ -333,8 +333,9 @@ Test("keystats: bracket markers survive the private-expansion redaction (persona
 ; every path that types an expansion. Source-level because each of the two
 ; needs a live Spec, a running InputHook and an OS that accepts SendInput.
 _STRP_EveryFirePathForwardsTheFlag() {
-	Claim := _DriverFuncBody("_HSE_ClaimOutput")
-	Assert(InStr(Claim, 'KL_MarkSynthetic("hotstring", IsPrivate)'), "the claim every path makes must hand the flag it was given to the keystats")
+	Flags := []
+	_HUI_With([[PrefixWatcherSuppress, (*) => 0], [KL_MarkSynthetic, (Kind, IsPrivate) => Flags.Push(Kind . IsPrivate)]], () => (_HSE_ClaimOutput(true), _HSE_ClaimOutput(false)))
+	AssertEqual("hotstring1|hotstring0", _HUI_Join(Flags), "the claim every path makes must hand the flag it was given to the keystats")
 	Match := _DriverFuncBody("HSE_DispatchMatch")
 	Assert(RegExMatch(Match, "SyntheticOwner := _HSE_ClaimOutput\(_HSE_SpecIsPrivate\(Spec\)\)"),
 		"HSE_DispatchMatch — the path every InputHook fire takes — must hand KL_MarkSynthetic the Spec's privacy flag, or the burst it is about to type lands in the typing row verbatim")

@@ -1,4 +1,4 @@
-﻿; tests/unit/core/text/toml/test_integer_range.ahk
+﻿; tests/unit/core/text/toml/read_write_rules/test_integer_range.ahk
 
 ; ==============================================================================
 ; MODULE: TOML Integer Range (Windows)

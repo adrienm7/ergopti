@@ -39,8 +39,8 @@ _HRA_RegisterIsAtomic() {
 	Assert(PushPos > 0 && CritPos < PushPos, "Critical must be enabled BEFORE the first index mutation in HSE_Register")
 	
 	; That call owns every index, the star specs included: none is written outside it.
-	Indexes := _DriverFuncBody("_HSE_PutInIndexes")
-	for Update in ["HSE_RegistryByLastChar[LookupKey].Push(Spec)", "HSE_StarSpecs.Push(Spec)"]
-		Assert(InStr(Indexes, Update) > 0 && InStr(Body, Update) == 0, "Critical must cover the star-spec index updates in HSE_Register: " . Update)
+	Held := []
+	_HTT_With(() => _HUI_With([[_HSE_PutInIndexes, (Spec) => Held.Push(A_IsCritical)]], () => (HSE_Register("*", "ab", 0), Held.Push(HSE_Size() + HSE_StarSpecs.Length))))
+	Assert(Held.Length == 2 && Held[1] && Held[2] == 0, "Critical must cover the star-spec index updates in HSE_Register")
 }
 Test("hotstring_engine: HSE_Register uses Critical for atomic index updates (hse-register-torn-read-vs-onchar)", _HRA_RegisterIsAtomic)
