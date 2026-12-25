@@ -84,6 +84,49 @@ check('every scrub rule is exercised by a vector, and every vector lists what it
 	);
 });
 
+// Markers no source line spells as one literal: why each one still belongs.
+const UNSPELLED = {
+	"Repeat feature: repeated '": 'logs of earlier versions',
+	"# roll: last sent '": 'logs of earlier versions',
+	"Script shortcut key after '": 'logs of earlier versions',
+	'wrap key=': 'logs of earlier versions',
+	'KEEP: keystroke ': 'logs of earlier versions',
+	'DISMISS: keystroke ': 'logs of earlier versions',
+	'Invalid active wrap pair for key ': 'logs of earlier versions',
+	'[LLM] Synthetic ': 'the reason is composed by the caller',
+	'HSE.Dispatch detail: ': 'the segment name is an argument'
+};
+
+/** Every Lua and AutoHotkey source a driver runs, without tests or generated data. */
+function driverSources() {
+	const texts = [];
+	const walk = (folder) => {
+		for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+			const child = path.join(folder, entry.name);
+			if (entry.isDirectory()) {
+				if (!['tests', '_generated', 'node_modules'].includes(entry.name)) walk(child);
+			} else if (/\.(lua|ahk)$/.test(entry.name) && entry.name !== 'log_export_data.lua') {
+				texts.push(fs.readFileSync(child, 'utf8'));
+			}
+		}
+	};
+	for (const driver of ['_shared', 'windows', 'macos', 'linux']) walk(appPath(driver));
+	return texts;
+}
+
+check('every scrub marker is still spelled by a log message', () => {
+	const sources = driverSources();
+	const spelled = (marker) => sources.some((text) => text.includes(marker));
+	const rules = data.scrub.rules.map((rule) => rule.marker);
+	const stale = rules.filter((marker) => !(marker in UNSPELLED) && !spelled(marker));
+	// A reworded message leaves its rule matching nothing, and its text exported.
+	assert.deepEqual(stale, [], 'these markers no longer match any message');
+	const unused = Object.keys(UNSPELLED).filter(
+		(marker) => !rules.includes(marker) || spelled(marker)
+	);
+	assert.deepEqual(unused, [], 'these exemptions are no longer needed');
+});
+
 check('the selection vectors never select a retired topical file', () => {
 	const appDirs = toml.parse(
 		fs.readFileSync(appPath('_shared/core/fs/data/paths/app_dirs.toml'), 'utf8')
