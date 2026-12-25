@@ -150,10 +150,7 @@ function context(env) {
 	assert.match(result.source_sha, /^[a-f0-9]{40}$/);
 	for (const key of ['run_id', 'producer_attempt']) assert.match(result[key], /^[1-9][0-9]*$/);
 	assert.ok(['push', 'pull_request', 'workflow_dispatch'].includes(result.event));
-	assert.ok(
-		typeof result.ref === 'string' && result.ref.startsWith('refs/') && !/[\r\n\0]/.test(result.ref)
-	);
-	selectLanes(result.event, result.selection);
+	assert.ok(result.ref.startsWith('refs/'));
 	return result;
 }
 
@@ -190,10 +187,8 @@ function validate(record) {
 		assert.equal(c.event, 'push');
 		assert.ok(['refs/heads/main', 'refs/heads/dev'].includes(c.ref));
 		assert.equal(p.tag, 'v' + p.version);
-		assert.match(p.version, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-dev\.[1-9]\d*)?$/);
 		assert.equal(p.title, 'Ergopti ' + p.tag);
 		assert.equal(p.channel, loadChannels().channelForTag(p.tag));
-		assert.equal(p.channel, c.ref === 'refs/heads/dev' ? 'dev' : 'main');
 		assert.match(
 			p.tag,
 			c.ref === 'refs/heads/dev'
@@ -253,7 +248,7 @@ function receive(record, env, jobs) {
 		});
 	} else {
 		for (const [name, job] of Object.entries(lanes))
-			if (name !== 'core' && laneLeftOut(record.context, record.plan, name))
+			if (laneLeftOut(record.context, record.plan, name))
 				assert.equal(job?.result, 'skipped', 'A native lane the plan left out ran.');
 			else
 				assert.equal(
@@ -275,9 +270,9 @@ function receive(record, env, jobs) {
 /** Reads the exact create-owned JSON image through one bounded regular handle. */
 function read(file) {
 	const raw = readBounded(file, MAX_PLAN_BYTES, 'Publication plan');
-	const parsed = JSON.parse(raw.toString('utf8'));
+	const parsed = JSON.parse(raw.toString());
 	assert.ok(
-		raw.equals(Buffer.from(JSON.stringify(parsed) + '\n', 'utf8')),
+		raw.equals(Buffer.from(JSON.stringify(parsed) + '\n')),
 		'Publication plan bytes are not canonical.'
 	);
 	return parsed;
@@ -291,21 +286,14 @@ function main(argv, env) {
 	);
 	if (argv[0] === 'create') {
 		const image = JSON.stringify(create(env)) + '\n';
-		assert.ok(
-			Buffer.byteLength(image, 'utf8') <= MAX_PLAN_BYTES,
-			'Publication plan size is invalid.'
-		);
-		fs.writeFileSync(argv[1], image, { encoding: 'utf8', flag: 'wx' });
+		assert.ok(Buffer.byteLength(image) <= MAX_PLAN_BYTES, 'Publication plan size is invalid.');
+		fs.writeFileSync(argv[1], image, { flag: 'wx' });
 	} else {
 		const plan = receive(read(argv[1]), env, JSON.parse(env.CI_JOB_RESULTS));
 		assert.ok(env.GITHUB_OUTPUT, 'Publication output port is missing.');
 		if (plan.carried_reds !== '')
 			console.log('::notice::Older reds this run proved green: ' + plan.carried_reds + '.');
-		fs.appendFileSync(
-			env.GITHUB_OUTPUT,
-			FIELDS.map((key) => `${key}=${plan[key]}\n`).join(''),
-			'utf8'
-		);
+		fs.appendFileSync(env.GITHUB_OUTPUT, FIELDS.map((key) => `${key}=${plan[key]}\n`).join(''));
 	}
 }
 

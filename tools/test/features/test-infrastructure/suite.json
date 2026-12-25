@@ -912,6 +912,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-site-verdict.cjs"],
 			"repro": "npm run test:site-verdict"
+		},
+		{
+			"id": "tools-ci-publication-plan-refusals",
+			"ordinal": 1008,
+			"name": "Every check of the persisted publication plan refuses a plan that is wrong in that way only",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-publication-plan-refusals.cjs"],
+			"repro": "npm run test:publication-plan-refusals"
 		}
 	]
 }

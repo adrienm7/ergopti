@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-publication-plan-refusals.cjs",
 				"{tools.test}/test-site-verdict.cjs",
 				"{tools.test}/test-site-artifact.cjs",
 				"{tools.test}/test-windows-native-desktop.cjs",
