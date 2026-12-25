@@ -55,6 +55,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_word_limit",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_refusals_after_the_end",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_acceptance",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_acceptance_successors",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_answers",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_followup",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_log_lines",

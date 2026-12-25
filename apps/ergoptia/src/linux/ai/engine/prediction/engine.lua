@@ -3455,7 +3455,6 @@ local function accept_candidate(index, complete)
 				and rawequal(_suggestions[tonumber(index)], candidate) and _apply_prediction == apply and _is_paused == paused
 		end
 		continuation_current = function()
-			if not retained() then return false end
 			local checked, is_paused = pcall(paused)
 			return checked and is_paused == false and retained()
 		end
@@ -3489,7 +3488,6 @@ local function accept_candidate(index, complete)
 		-- A translation replaces the selection it was made from, left selected as
 		-- a tone step leaves it. Compared like a tone step's focus: in another
 		-- window the text would land where nothing was selected.
-		if not _replace_selection then return false end
 		local focus = context and context.focus or ""
 		if focus == "" or current_focus() ~= focus or not current() then
 			Logger.info(LOG, "Translation not inserted: another window has the focus.")
@@ -3522,7 +3520,7 @@ local function accept_candidate(index, complete)
 			complete(true)
 		end)
 		if not ok or committed ~= true then
-			if context.selection_accepting == pending then context.selection_accepting = nil end
+			context.selection_accepting = nil
 			return false
 		end
 		return completed ~= false
@@ -3548,25 +3546,23 @@ local function accept_candidate(index, complete)
 	end
 	if output then
 		-- What the user took out of what was shown, for the metrics
-		if type(context) == "table" then
-			local shown = {}
-			for position, offered in ipairs(_suggestions) do shown[position] = offered.to_type end
-			context.acceptance = { chosen_index = tonumber(index), all_predictions = shown, deletes = candidate.deletes or 0 }
-		end
+		local shown = {}
+		for position, offered in ipairs(_suggestions) do shown[position] = offered.to_type end
+		context.acceptance = { chosen_index = tonumber(index), all_predictions = shown, deletes = candidate.deletes }
 		local observed, observe_err = pcall(output, candidate.to_type, context)
 		if not observed then Logger.warn(LOG, "Prediction output observer failed: %s", require("ai.engine.settings.error_log").describe(observe_err)) end
 	end
-	if continuation_current and not continuation_current() then complete(true); return true end
-	if not current() then complete(true); return true end
+	-- Only a typed prediction reaches here: its output observer may have revoked it.
+	if not continuation_current() then complete(true); return true end
 	local retired_epoch = close_accepted_offer()
 	-- The accepted text is not asked about again until the user types.
 	if _request_epoch == retired_epoch then
 		_buffer_focus = nil
 		-- The field now holds the accepted words, which the typing context keeps
 		-- (macOS appends them too); only the hotstring word buffer is dropped.
-		if _context then _context:replaced(candidate.deletes or 0, candidate.to_type) end
+		if _context then _context:replaced(candidate.deletes, candidate.to_type) end
 		if _engine and type(_engine.reset_after_text) == "function" then
-			_engine:reset_after_text(candidate.deletes or 0, candidate.to_type)
+			_engine:reset_after_text(candidate.deletes, candidate.to_type)
 		end
 	end
 	complete(true)
@@ -3582,7 +3578,8 @@ function M.accept(index, on_complete)
 	local function complete(committed)
 		if completed then return end
 		completed = true
-		if type(on_complete) == "function" then pcall(on_complete, committed == true) end
+		-- The callback is optional: pcall absorbs its absence as it does its failure.
+		pcall(on_complete, committed == true)
 	end
 	local accepted = accept_candidate(index, complete)
 	if accepted ~= true then complete(false) end
@@ -3689,7 +3686,6 @@ function M.handle_shortcut(detail)
 	if not index then
 		local key = tostring(detail.key or detail.char or "")
 		local digit = key:match("^([0-9])$") or key:match("^[Kk][Pp]_?([0-9])$")
-		if not digit then return false end
 		index = digit == "0" and 10 or tonumber(digit)
 	end
 	if not _suggestions[index] then return false end
