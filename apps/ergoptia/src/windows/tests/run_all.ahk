@@ -1344,6 +1344,9 @@ _LLM_Deps_State := "ready"
 #Include unit/diagnostics/engine/field_run/test_field_run_session_behaviour.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_leftover_behaviour.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_edges.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_declaration.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_interrupted.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_session.ahk
 #Include unit/hotstrings/engine/expander/test_ergopti_keylayout_tables.ahk
 #Include unit/layouts/engine/registry/test_supersession.ahk
 ; parser.ahk (the AHK semantic-diff parser) was previously exercised by no suite,
@@ -3026,6 +3029,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/engine/test_crash_report_fields.ahk
 #Include unit/diagnostics/engine/test_error_net_rules.ahk
 #Include unit/diagnostics/engine/test_log_export_rules.ahk
+#Include unit/diagnostics/engine/test_error_net_reporting.ahk
 #Include unit/core/ui/webview/test_reading_preferences.ahk
 #Include unit/core/ui/windows/test_hcw_palette_generated.ahk
 #Include unit/core/ui/webview/test_onboarding_open_generation.ahk
