@@ -19,6 +19,7 @@ class HotstringFileStepPiece {
 	static Skipped := ": an entry is skipped, its action fields are refused ("
 	static Template := ": a template entry is skipped (brace at 4, -); it is never typed with its braces.>"
 	static Ended := " unreadable 0 owners 0 |"
+	; Each Windows words its own refusal, in its language: "Sharing violation." is Wine's.
 	static Locked := "': " . OSError(32).Message . ". Treated as empty for this call; not cached so a later read retries, and flagged unreadable so writers refuse to rebuild from it.>"
 	static Blank := "{Color='',Delay='',Priority='',Sections={"
 	static Half := ",TimeActivationSeconds=0.5})"
