@@ -65,6 +65,8 @@ helpers.describe("native selected text", function()
 			native.before.atspi_text_get_n_selections = function() error("wrong argument type") end
 		end)
 		helpers.assert_eq(raised, { nil, UNAVAILABLE })
+		local uncounted = selection({}, function(native) native.faults.atspi_text_get_n_selections = { keep = true } end)
+		helpers.assert_eq(uncounted, { nil, UNAVAILABLE }, "a failed count of zero is not an empty selection")
 	end)
 
 	helpers.it("answers nothing when the selection changed while it was read", function()

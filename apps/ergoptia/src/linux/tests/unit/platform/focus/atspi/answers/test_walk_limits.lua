@@ -89,6 +89,32 @@ helpers.describe("focus walk bounds", function()
 	end)
 end)
 
+helpers.describe("focus walk beside a branch it could not read", function()
+	local FIELD = { focused = true, role = 61 }
+
+	helpers.it("has no verdict, however clear the rest of the tree is", function()
+		local crowded = crowd(LARGEST + 1)
+		table.insert(crowded, 1, FIELD)
+		crowded[#crowded] = {}
+		local cases = { ["too deep"] = { FIELD, chain(DEEPEST) }, ["too many"] = crowded }
+		for name, tree in pairs(cases) do helpers.assert_eq({ snapshot(reader(tree)) }, { nil, false }, name) end
+		local unnamed = { focused = true, role = 61 }
+		local backend = reader({ unnamed, FIELD }, { identity = function(node)
+			if node ~= unnamed then return { name = "", attributes = {} } end
+		end })
+		helpers.assert_eq({ snapshot(backend) }, { nil, false }, "one of two fields without a name")
+	end)
+
+	helpers.it("gives up on an unreadable list without raising", function()
+		local Logger = require("core.logger.engine.shim")
+		local debug, lines = Logger.debug, 0
+		Logger.debug = function() lines = lines + 1 end
+		local called, answer, conclusive = pcall(snapshot, reader({ FIELD }, { children = function() return nil end }))
+		Logger.debug = debug
+		helpers.assert_eq({ called, answer, conclusive, lines }, { true, nil, false, 0 })
+	end)
+end)
+
 helpers.describe("focus walk over a smaller reader", function()
 	helpers.it("needs no names, no windows and no releases", function()
 		helpers.assert_eq({ snapshot(reader({ {}, { focused = true, role = 61 } })) },
@@ -123,6 +149,10 @@ helpers.describe("focus walk over a smaller reader", function()
 			helpers.assert_eq({ answer.role, conclusive, handles.focus, handles.window }, { 61, true })
 			helpers.assert_eq({ Focus._get_native_context_snapshot() }, { nil, false })
 			helpers.assert_eq({ Focus._get_native_selection_snapshot({ role = 61 }) }, { nil, false })
+			helpers.assert_eq({ Focus._get_native_selection_snapshot(nil) }, { nil, false }, "no field was asked about")
+			Focus._set_backend_for_test(reader({ {} }, { clear_tree = function() end, release = function() end }))
+			helpers.assert_eq({ Focus._get_native_watch_snapshot() }, { nil, false, nil, false },
+				"a reader that knows no window cannot say none is listed")
 		end)
 		Focus._set_backend_for_test(nil)
 		assert(called, detail)
