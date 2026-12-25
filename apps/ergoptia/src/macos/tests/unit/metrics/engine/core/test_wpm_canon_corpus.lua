@@ -16,3 +16,4 @@ handle:close()
 
 require("tests.lua.metrics.wpm_canon_contract").register(helpers, { vectors = vectors })
 require("tests.lua.metrics.wpm_contract").register(helpers, { shared = helpers.shared })
+require("tests.lua.metrics.row_time_contract").register(helpers)
