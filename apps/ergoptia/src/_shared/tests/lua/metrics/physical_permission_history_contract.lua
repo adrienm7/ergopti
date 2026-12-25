@@ -48,7 +48,7 @@ end
 local function send(w, component, record, overrides)
 	overrides = overrides or {}
 	w.at = w.at + 10
-	local full = { kind = "physical_" .. component, revision = w.revision[component] + 1, at = w.at }
+	local full = { kind = "physical_" .. component, revision = (w.revision[component] or 0) + 1, at = w.at }
 	for key, value in pairs(record or {}) do full[key] = value end
 	local accepted, why = w.history.observe(overrides.capture or w.ports.capture, overrides.clock or w.ports.clock,
 		component, overrides.observer or w.ports.observers[component], full)
@@ -145,7 +145,12 @@ local function composite_cases(helpers)
 				helpers.assert_eq(grant(world(), completion(overrides)).allowed, false, next(overrides))
 			end
 		end)
+	end)
+end
 
+--- Which context receipts still count.
+local function context_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_permission_history: the context in force", function()
 		helpers.it("drops the context at every boundary and every configuration", function()
 			local w = world()
 			grant(w)
@@ -465,6 +470,7 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	composite_cases(helpers)
+	context_cases(helpers)
 	receipt_cases(helpers)
 	bound_cases(helpers)
 	authority_cases(helpers)
