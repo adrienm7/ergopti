@@ -171,6 +171,20 @@
 			"reason": "name === '' is unreachable (formerFolders replaces an empty field with the neighbouring name); the mutant differs only for a former folder literally called 'mutated', an artefact of the mutation operator."
 		},
 		{
+			"file": "{tools.codegen}/codegen-app-dirs.cjs",
+			"source": "fs.writeFileSync(abs, content.replace(/\\r\\n/g, '\\n'), 'utf8');",
+			"original": "/\\r\\n/g",
+			"replacement": "/(?!)/",
+			"reason": "No declared value may hold a control character and the templates are LF, so no CRLF reaches the writer."
+		},
+		{
+			"file": "{tools.codegen}/codegen-app-dirs.cjs",
+			"source": "fs.writeFileSync(abs, content.replace(/\\r\\n/g, '\\n'), 'utf8');",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "No declared value may hold a control character and the templates are LF, so no CRLF reaches the writer."
+		},
+		{
 			"file": "{tools.codegen}/codegen-bootstrap-retry.cjs",
 			"source": "JSON.parse(fs.readFileSync(path.join(root, proxyPrecedence.SOURCE), 'utf8'))",
 			"original": "'utf8'",

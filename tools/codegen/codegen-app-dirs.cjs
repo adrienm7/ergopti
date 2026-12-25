@@ -48,6 +48,8 @@ function requireString(table, key, where) {
 	const value = table ? table[key] : undefined;
 	if (typeof value !== 'string' || value === '')
 		fail(`${where}.${key} must be a non-empty string.`);
+	// Each emitter writes the value into a one-line string literal.
+	if (/\p{Cc}/u.test(value)) fail(`${where}.${key} holds a control character.`);
 	return value;
 }
 
@@ -57,7 +59,7 @@ function requireSegments(table, key, where) {
 	if (!Array.isArray(value) || value.length === 0)
 		fail(`${where}.${key} must be a non-empty array.`);
 	for (const segment of value) {
-		if (typeof segment !== 'string' || segment === '' || /[\\/]/.test(segment)) {
+		if (typeof segment !== 'string' || segment === '' || /[\\/\p{Cc}]/u.test(segment)) {
 			fail(`${where}.${key} holds an invalid segment ${JSON.stringify(segment)}.`);
 		}
 	}

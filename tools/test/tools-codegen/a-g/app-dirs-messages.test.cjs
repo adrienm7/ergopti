@@ -5,7 +5,7 @@
  * MODULE: Application Folders Codegen Edge Declarations
  * DESCRIPTION:
  * Absent or scalar tables, path files that are only a sibling of the root folder,
- * nested roots and fallbacks, and the line endings of the written files.
+ * and nested roots and fallbacks.
  * ==============================================================================
  */
 
@@ -108,18 +108,5 @@ test('nested Windows roots and XDG fallbacks keep their separators', () => {
 		const written = [LUA, AHK].map((file) => fs.readFileSync(box.path(file), 'utf8')).join('');
 		assert.ok(written.includes('Vendor\\Acme'), written);
 		assert.equal(loadLua(box.path(LUA)).linux.config_fallback, '.home/.config');
-	});
-});
-
-test('the written files hold LF only, even for a value declared with CRLF', () => {
-	const edits = [['override_key = "K_logs"', 'override_key = "K\\r\\nlogs"']];
-	generate({ edits }, (result, box) => {
-		assert.equal(result.status, 0, result.stderr);
-		for (const file of [LUA, AHK, SWIFT]) {
-			const text = fs.readFileSync(box.path(file), 'utf8');
-			assert.ok(!text.includes('\r'), file);
-		}
-		// The break survives, whether written raw or escaped.
-		assert.match(fs.readFileSync(box.path(LUA), 'utf8'), /K(\\r)?(\n|\\n)logs/);
 	});
 });
