@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\support\long_temp.ahk
 
 
 
@@ -51,7 +52,7 @@ _TIOQ_Case(Name, Body) {
 	Test("io save queue: " . Name, _TIOQ_With.Bind(Body))
 }
 
-_TIOQ_Request(File := "one") => _ConfigFullSaveRequest(true, A_Temp . "\io_queue_" . File . ".toml")
+_TIOQ_Request(File := "one") => _ConfigFullSaveRequest(true, TestLongTemp() . "\io_queue_" . File . ".toml")
 
 
 
@@ -64,7 +65,7 @@ _TIOQ_Request(File := "one") => _ConfigFullSaveRequest(true, A_Temp . "\io_queue
 ; ================================================
 
 _TIOQ_Numbering(State) {
-	Path := A_Temp . "\io_queue_one.toml"
+	Path := TestLongTemp() . "\io_queue_one.toml"
 	AssertFalse(_ConfigFullSaveHasPending())
 	AssertEqual(1, _TIOQ_Request())
 	AssertEqual(2, _TIOQ_Request())
@@ -73,7 +74,7 @@ _TIOQ_Numbering(State) {
 	AssertEqual(2, State.terminal_required_generation)
 	AssertEqual(Path, _ConfigFullSaveBoundPath())
 	AssertTrue(_ConfigFullSavePathMatches(StrUpper(StrReplace(Path, "\", "/"))))
-	AssertFalse(_ConfigFullSavePathMatches(A_Temp . "\io_queue_other.toml"))
+	AssertFalse(_ConfigFullSavePathMatches(TestLongTemp() . "\io_queue_other.toml"))
 	AssertEqual(0, _TIOQ_Request("other"), "pending work never moves to another file")
 	AssertEqual(2, _ConfigFullSaveCapture())
 }
@@ -91,7 +92,7 @@ _TIOQ_Acknowledge(State) {
 	AssertEqual(2, State.committed_generation)
 	AssertEqual(2, State.settled_generation)
 	AssertTrue(_ConfigFullSaveHasPending(), "the newest request is not over-acknowledged")
-	AssertTrue(_ConfigFullSavePathMatches(A_Temp . "\io_queue_one.toml"))
+	AssertTrue(_ConfigFullSavePathMatches(TestLongTemp() . "\io_queue_one.toml"))
 	AssertTrue(_ConfigFullSaveAcknowledge(1))
 	AssertEqual(2, State.settled_generation, "an older acknowledgement never goes back")
 	AssertTrue(_ConfigFullSaveAcknowledge(99))
@@ -99,7 +100,7 @@ _TIOQ_Acknowledge(State) {
 	AssertEqual(3, State.committed_generation)
 	AssertFalse(_ConfigFullSaveHasPending())
 	AssertEqual("", _ConfigFullSaveBoundPath())
-	AssertFalse(_ConfigFullSavePathMatches(A_Temp . "\io_queue_one.toml"))
+	AssertFalse(_ConfigFullSavePathMatches(TestLongTemp() . "\io_queue_one.toml"))
 	AssertEqual(4, _TIOQ_Request("other"), "a settled queue can bind another file")
 }
 _TIOQ_Case("an acknowledgement settles exactly what it names", _TIOQ_Acknowledge)
@@ -137,7 +138,7 @@ _TIOQ_Reject(State) {
 	AssertTrue(State.reload_required)
 	AssertEqual(0, State.committed_generation)
 	AssertTrue(_ConfigFullSaveCapture() == 1)
-	AssertEqual(A_Temp . "\io_queue_one.toml", _ConfigFullSaveBoundPath(), "the sealed file stays bound")
+	AssertEqual(TestLongTemp() . "\io_queue_one.toml", _ConfigFullSaveBoundPath(), "the sealed file stays bound")
 	AssertEqual(0, _TIOQ_Request(), "no new save once disk is authoritative")
 }
 _TIOQ_Case("rejecting the only request seals the queue for a reload", _TIOQ_Reject)

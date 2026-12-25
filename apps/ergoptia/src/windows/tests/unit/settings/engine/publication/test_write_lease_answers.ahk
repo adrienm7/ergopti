@@ -8,6 +8,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\..\support\long_temp.ahk
 
 
 
@@ -20,7 +21,7 @@
 ; ===========================
 
 _WLA_Path(Name) {
-	return A_Temp . "\write_lease_" . A_ScriptHwnd . "\" . Name . ".toml"
+	return TestLongTemp() . "\write_lease_" . A_ScriptHwnd . "\" . Name . ".toml"
 }
 
 _WLA_OneOwnerPerPath() {

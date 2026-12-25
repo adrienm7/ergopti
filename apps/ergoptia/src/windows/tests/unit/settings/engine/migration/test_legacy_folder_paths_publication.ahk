@@ -9,12 +9,13 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\..\support\long_temp.ahk
 
 ; Runs Body(Root) on a private folder.
 _LFU_WithDir(Body) {
 	static Seq := 0
 	Seq += 1
-	Root := A_Temp . "\driver_test_legacy_publication_" . A_TickCount . "_" . Seq
+	Root := TestLongTemp() . "\driver_test_legacy_publication_" . A_TickCount . "_" . Seq
 	DirCreate(Root)
 	SavedGate := FSWriteGate.Fn
 	try Body(Root)

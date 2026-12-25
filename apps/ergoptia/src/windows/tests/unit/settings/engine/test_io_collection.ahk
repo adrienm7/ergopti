@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\support\long_temp.ahk
 
 
 
@@ -114,7 +115,7 @@ _TIOR_FullStateRefusedAfterBadBoot() {
 		IsSet(_ConfigBootReadFailed) ? _ConfigBootReadFailed : false,
 		IsSet(_ConfigBootRejectedOverrides) ? _ConfigBootRejectedOverrides : 0]
 	try {
-		ConfigurationFile := A_Temp . "\io_gate_" . A_TickCount . ".toml"
+		ConfigurationFile := TestLongTemp() . "\io_gate_" . A_TickCount . ".toml"
 		AssertEqual("absent", ConfigMigrateBoot(ConfigurationFile)["status"])
 		_ConfigBootReadFailed := false, _ConfigBootRejectedOverrides := 0
 		AssertTrue(ConfigFullStateCanPersist())

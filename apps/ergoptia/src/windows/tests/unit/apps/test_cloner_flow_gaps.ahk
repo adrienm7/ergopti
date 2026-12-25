@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 _CFG_Strings() {
 	global _SharedDir
@@ -133,7 +134,7 @@ Test("app cloner flow: an existing profile or entry is never reused (bundled-app
 TestClonerFlow_NativePorts() {
 	Ports := AppCloner_NativePorts()
 	AssertTrue(Ports["exists"].Call(A_AhkPath))
-	AssertFalse(Ports["exists"].Call(A_Temp . "\cfg_absent_" . A_TickCount))
+	AssertFalse(Ports["exists"].Call(TestLongTemp() . "\cfg_absent_" . A_TickCount))
 	SplitPath(A_AhkPath, &Name)
 	AssertTrue(Ports["has_marker"].Call("C:\x.exe", "y") == false)
 	AssertTrue(Ports["has_marker"].Call(A_AhkPath, Name), "a marker is looked for beside the program")
@@ -213,7 +214,7 @@ Test("app cloner flow: a bad command line is refused by name (bundled-apps)", Te
 
 TestClonerFlow_Strings() {
 	Saved := [BundledAppStrings.active, BundledAppStrings.english, BundledAppStrings.loaded]
-	Dir := A_Temp . "\cfg_locales_" . A_TickCount
+	Dir := TestLongTemp() . "\cfg_locales_" . A_TickCount
 	DirCreate(Dir)
 	try {
 		FileAppend('{"a":"A {1} {2}","b":"B","c":"C"}', Dir . "\en.json", "UTF-8-RAW")

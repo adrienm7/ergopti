@@ -13,6 +13,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\support\long_temp.ahk
 
 
 
@@ -29,7 +30,7 @@
 _SIP_WithVocabulary(Json, Callback) {
 	global _SharedDir, _SEND_INPUT_VOCABULARY, _SEND_INPUT_VOCABULARY_JSON
 	Saved := [_SharedDir, _SEND_INPUT_VOCABULARY, _SEND_INPUT_VOCABULARY_JSON]
-	Root := A_Temp . "\ergopti_sip_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 9999)
+	Root := TestLongTemp() . "\ergopti_sip_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 9999)
 	try {
 		DirCreate(Root . "\shortcuts\data\actions")
 		if Json != ""

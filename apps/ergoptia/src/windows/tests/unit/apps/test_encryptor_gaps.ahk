@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 ; The shared format at a cheap iteration count.
 _ENG_Format() {
@@ -20,7 +21,7 @@ _ENG_Format() {
 
 _ENG_Dir() {
 	static Serial := 0
-	Dir := A_Temp . "\eng_" . A_TickCount . "_" . (++Serial)
+	Dir := TestLongTemp() . "\eng_" . A_TickCount . "_" . (++Serial)
 	DirCreate(Dir)
 	return Dir
 }

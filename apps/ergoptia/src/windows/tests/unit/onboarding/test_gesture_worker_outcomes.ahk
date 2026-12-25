@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 
 
@@ -23,7 +24,7 @@
 _OGW_Path(Suffix) {
 	static Sequence := 0
 	Sequence += 1
-	return A_Temp . "\ergopti-gesture-worker-" . A_ScriptHwnd . "-" . A_TickCount . "-" . Sequence . Suffix
+	return TestLongTemp() . "\ergopti-gesture-worker-" . A_ScriptHwnd . "-" . A_TickCount . "-" . Sequence . Suffix
 }
 
 _OGW_Job(Epoch, Pid, Extra*) {

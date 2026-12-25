@@ -14,6 +14,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\..\support\long_temp.ahk
 
 
 
@@ -48,7 +49,7 @@ _PES_World(Callback) {
 		_PathsEdWeb_SessionEpoch]
 	static Serial := 0
 	Serial += 1
-	Root := A_Temp . "\ergopti_pes_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Serial
+	Root := TestLongTemp() . "\ergopti_pes_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Serial
 	Seen := []
 	PreviousCritical := Critical("Off")
 	try {

@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 
 
@@ -108,7 +109,7 @@ Test('onboarding bridge: the metrics path answers its request number', _OBW_With
 _OBW_LoadMessage(Epoch) {
 	global _OnbWeb_Queue, _AhkSubDir
 	Had := IsSet(_AhkSubDir) ? [_AhkSubDir] : []
-	Folder := A_Temp . '\ergopti-onboarding-bridge-' . A_ScriptHwnd . '-' . A_TickCount
+	Folder := TestLongTemp() . '\ergopti-onboarding-bridge-' . A_ScriptHwnd . '-' . A_TickCount
 	DirCreate(Folder)
 	try {
 		_AhkSubDir := ''

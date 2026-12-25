@@ -9,12 +9,13 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\..\support\long_temp.ahk
 
 ; Runs Body(Scene) over a private old root, new root and Start Menu.
 _LFC_WithClones(Body) {
 	static Seq := 0
 	Seq += 1
-	Root := A_Temp . "\driver_test_legacy_clones_" . A_TickCount . "_" . Seq
+	Root := TestLongTemp() . "\driver_test_legacy_clones_" . A_TickCount . "_" . Seq
 	Folder := AppCloner_LoadFamilies(_SharedDir)["profile_folder"]
 	Scene := Map("name", "FormerName", "local", Root . "\Local", "root", Root . "\Current", "menu", Root . "\Menu",
 		"old_profiles", Root . "\Local\FormerName\" . Folder, "new_profiles", Root . "\Current\" . Folder,

@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\support\long_temp.ahk
 
 
 
@@ -29,7 +30,7 @@ _TIOC_File(Content := "[keep]`nvalue = 1`n") {
 	global _TIOC_Events, _TIOC_Notices, _TIOC_Serial
 	_TIOC_Events := [], _TIOC_Notices := []
 	_TIOC_Serial += 1
-	Path := A_Temp . "\io_commit_" . A_TickCount . "_" . _TIOC_Serial . ".toml"
+	Path := TestLongTemp() . "\io_commit_" . A_TickCount . "_" . _TIOC_Serial . ".toml"
 	try FileDelete(Path)
 	FileAppend(Content, Path, "UTF-8-RAW")
 	return Path

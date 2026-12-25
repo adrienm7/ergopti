@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\..\support\long_temp.ahk
 
 ; An eight-method port over nothing: no journal unless Exists says so.
 _TRA_Port(Exists := 0, Wal := "") {
@@ -21,7 +22,7 @@ _TRA_Port(Exists := 0, Wal := "") {
 }
 
 _TRA_Locator() {
-	return A_Temp . "\driver_test_transition_runtime_" . A_TickCount . "\paths.toml"
+	return TestLongTemp() . "\driver_test_transition_runtime_" . A_TickCount . "\paths.toml"
 }
 
 
